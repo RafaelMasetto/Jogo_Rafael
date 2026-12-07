@@ -129,6 +129,70 @@ const PLUME := [
 	".....rrrr.......",
 ]
 
+# ---------------------------------------------------------------- raças
+# Anões: barba (cor do cabelo) por cima da armadura; depois o boneco perde 2 linhas
+# das pernas (ver DWARF_CUT_FROM), ficando mais baixo e atarracado.
+const DWARF_BEARD := [
+	"................", "................", "................", "................",
+	"................", "................", "................",
+	"........hhh.....",
+	".......hhhhh....",
+	".......hhhhh....",
+	"........hhh.....",
+	".........h......",
+]
+## Linhas tiradas das pernas dos anões (a partir desta, quantas).
+const DWARF_CUT_FROM := 15
+const DWARF_CUT_ROWS := 2
+
+# Elfos: orelha pontuda saindo pela nuca (aparece até por cima do capuz).
+const ELF_EARS := [
+	"................", "................", "................", "................",
+	"....s...........",
+	"....ss..........",
+	".....s..........",
+]
+
+# Alados: bico (a) e asas dobradas nas costas (v/V, cor das penas), desenhadas antes do corpo.
+const BIRD_BEAK := [
+	"................", "................", "................", "................",
+	"................", "................",
+	"...........a....",
+	"...........aa...",
+]
+
+const WINGS := [
+	"................", "................", "................", "................",
+	"................", "................",
+	"....v...........",
+	"...vvv..........",
+	"..vvvvv.........",
+	"..vvVvv.........",
+	".vvvVv..........",
+	".vvVVv..........",
+	".vVVv...........",
+	"..vVV...........",
+	"..vV............",
+	"...V............",
+]
+
+# Centauros: corpo de cavalo (o/O pelagem, n cauda, f cascos) num desenho de 20 de largura;
+# o tronco humano vai por cima, deslocado CENTAUR_OFFSET para a frente.
+const HORSE := [
+	"....................", "....................", "....................", "....................",
+	"....................", "....................", "....................", "....................",
+	"....................", "....................", "....................", "....................",
+	"..ooooo.............",
+	".ooooooooooooooo....",
+	"noooooooooooooooo...",
+	"n.OOooooooooooOO....",
+	"n.OO.oo....OO.oo....",
+	"..OO.oo....OO.oo....",
+	"..ff.ff....ff.ff....",
+]
+const CENTAUR_OFFSET := Vector2i(4, 0)
+const CENTAUR_SIZE := Vector2i(20, 20)
+
 # w/W madeira, x corda do arco
 const SWORD := [
 	"................",
@@ -455,10 +519,11 @@ const ARROW := [
 ]
 
 
-## Sprite de um combatente, montado em camadas conforme a classe e o time.
+## Sprite de um combatente, montado em camadas conforme a raça, a classe e o time.
+## Humanos, anões, elfos e alados: 16x20. Centauros: 20x20 (o corpo de cavalo é mais comprido).
 static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	var look: Dictionary = GameData.CLASSES[c.class_id]["look"]
-	var key := "unit|%s|%s|%s|%s|%s|%d|%s" % [c.class_id, c.weapon_id, c.body_id, c.head_id, c.shield_id, team, c.hair_color.to_html()]
+	var key := "unit|%s|%s|%s|%s|%s|%s|%d|%s" % [c.race_id, c.class_id, c.weapon_id, c.body_id, c.head_id, c.shield_id, team, c.hair_color.to_html()]
 	if _cache.has(key):
 		return _cache[key]
 
@@ -474,29 +539,94 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 		pal["C"] = Color("5f261d")
 		pal["u"] = Color("4f4236")
 		pal["U"] = Color("362d25")
+	_race_palette(pal, c)
 
-	var layers: Array = [BODY]
+	var centaur := c.race_id == "centauro"
+	var size := CENTAUR_SIZE if centaur else Vector2i(16, 20)
+	# Onde fica o "humano" dentro do desenho (no centauro, mais para a frente).
+	var off := CENTAUR_OFFSET if centaur else Vector2i.ZERO
+	var layers: Array = []
+	if centaur:
+		layers.append(HORSE)
+		layers.append(_at(BODY.slice(0, 15), off))  # só o tronco: as pernas são do cavalo
+	else:
+		if c.race_id == "alado":
+			layers.append(WINGS)
+		layers.append(BODY)
 	if BODY_ARMOR_SPRITES.has(c.body_id):
-		layers.append(BODY_ARMOR_SPRITES[c.body_id])
-	match GameData.item(c.head_id).get("look", ""):
+		layers.append(_at(BODY_ARMOR_SPRITES[c.body_id], off))
+	if c.race_id == "anao":
+		layers.append(DWARF_BEARD)
+	var head_look: String = GameData.item(c.head_id).get("look", "")
+	match head_look:
 		"elmo":
-			layers.append(HELMET)
+			layers.append(_at(HELMET, off))
 		"elmo_fechado":
-			layers.append(CLOSED_HELMET)
+			layers.append(_at(CLOSED_HELMET, off))
 		"capuz":
-			layers.append(HOOD)
+			layers.append(_at(HOOD, off))
+	if head_look != "elmo_fechado":
+		if c.race_id == "elfo":
+			layers.append(ELF_EARS)
+		elif c.race_id == "alado":
+			layers.append(BIRD_BEAK)
 	if look.get("mask", false):
-		layers.append(MASK)
+		layers.append(_at(MASK, off))
 	if look.get("plume", false):
-		layers.append(PLUME)
+		layers.append(_at(PLUME, off))
 	var shield_look: String = GameData.item(c.shield_id).get("look", "")
 	if SHIELD_SPRITES.has(shield_look):
-		layers.append(SHIELD_SPRITES[shield_look])
-	layers.append(WEAPON_SPRITES.get(c.weapon()["sprite"], SWORD))
+		layers.append(_at(SHIELD_SPRITES[shield_look], off))
+	layers.append(_at(WEAPON_SPRITES.get(c.weapon()["sprite"], SWORD), off))
 
-	var tex := _compose(layers, pal, Vector2i(16, 20))
+	var img := _draw_layers(layers, pal, size)
+	if c.race_id == "anao":
+		img = _cut_rows(img, DWARF_CUT_FROM, DWARF_CUT_ROWS)
+	_add_outline(img)
+	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
+
+
+## Cores próprias de cada raça (pele, penas, pelagem).
+static func _race_palette(pal: Dictionary, c: Combatant) -> void:
+	match c.race_id:
+		"anao":
+			pal["s"] = Color("e3a98a")
+			pal["k"] = Color("b97a5c")
+		"elfo":
+			pal["s"] = Color("f3d9c2")
+			pal["k"] = Color("d2ab90")
+		"alado":
+			# Rosto e mãos cobertos de penas, um tom mais claro que a plumagem.
+			pal["s"] = c.hair_color.lightened(0.3)
+			pal["k"] = c.hair_color.lightened(0.1)
+			pal["v"] = c.hair_color
+			pal["V"] = c.hair_color.darkened(0.3)
+			pal["a"] = Color("e8a33a")
+		"centauro":
+			pal["o"] = c.hair_color.lightened(0.18)
+			pal["O"] = c.hair_color.darkened(0.15)
+			pal["n"] = c.hair_color.darkened(0.35)
+
+
+## Camada deslocada (para o tronco do centauro e o que vai em cima dele).
+static func _at(rows: Array, offset: Vector2i):
+	if offset == Vector2i.ZERO:
+		return rows
+	return {"rows": rows, "offset": offset}
+
+
+## Tira "count" linhas a partir de "from_row"; as de cima descem (o boneco fica mais baixo).
+static func _cut_rows(img: Image, from_row: int, count: int) -> Image:
+	var w := img.get_width()
+	var h := img.get_height()
+	var out := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+	out.fill(Color(0, 0, 0, 0))
+	out.blit_rect(img, Rect2i(0, 0, w, from_row), Vector2i(0, count))
+	var below := from_row + count
+	out.blit_rect(img, Rect2i(0, below, w, h - below), Vector2i(0, below))
+	return out
 
 
 ## Árvores e pedras.
@@ -712,17 +842,34 @@ static func _compose(layers: Array, palette: Dictionary, size: Vector2i) -> Imag
 
 
 static func _compose_image(layers: Array, palette: Dictionary, size: Vector2i) -> Image:
+	var img := _draw_layers(layers, palette, size)
+	_add_outline(img)
+	return img
+
+
+## Desenha as camadas (de baixo para cima), sem contorno. Cada camada é uma lista de
+## linhas ou {"rows": linhas, "offset": Vector2i} (ver _at()).
+static func _draw_layers(layers: Array, palette: Dictionary, size: Vector2i) -> Image:
 	var img := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	for layer in layers:
-		var rows: Array = layer
-		for y in mini(rows.size(), size.y):
+		var rows: Array
+		var off := Vector2i.ZERO
+		if layer is Dictionary:
+			rows = layer["rows"]
+			off = layer["offset"]
+		else:
+			rows = layer
+		for y in rows.size():
 			var row: String = rows[y]
-			for x in mini(row.length(), size.x):
+			var py: int = y + off.y
+			if py < 0 or py >= size.y:
+				continue
+			for x in row.length():
 				var ch: String = row[x]
-				if ch != "." and palette.has(ch):
-					img.set_pixel(x, y, palette[ch])
-	_add_outline(img)
+				var px: int = x + off.x
+				if ch != "." and palette.has(ch) and px >= 0 and px < size.x:
+					img.set_pixel(px, py, palette[ch])
 	return img
 
 

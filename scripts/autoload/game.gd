@@ -254,7 +254,7 @@ func hire(town: Town, index: int) -> void:
 	gold -= recruit.hire_price
 	company.append(recruit)
 	town.recruits.remove_at(index)
-	add_log("%s (%s) entrou para a companhia por %d de ouro." % [recruit.display_name, recruit.class_title(), recruit.hire_price])
+	add_log("%s (%s) entrou para a companhia por %d de ouro." % [recruit.display_name, recruit.full_title(), recruit.hire_price])
 
 
 # ------------------------------------------------------------------ equipamento, níveis e mercado

@@ -113,9 +113,9 @@ func refresh_roster() -> void:
 		var mark := "  ▲" if merc_pending else ""
 		info.add_child(UIStyle.label(merc.display_name + mark, 13, UIStyle.GOLD if merc_pending else UIStyle.TEXT))
 		if merc.injuries.is_empty():
-			info.add_child(UIStyle.label("%s · nv %d · %d/dia" % [merc.class_title(), merc.level, merc.wage], 11, UIStyle.MUTED))
+			info.add_child(UIStyle.label("%s · nv %d · %d/dia" % [merc.full_title(), merc.level, merc.wage], 11, UIStyle.MUTED))
 		else:
-			var injury_label := UIStyle.label("%s · nv %d · %s" % [merc.class_title(), merc.level, merc.injury_names()], 11, UIStyle.BAD)
+			var injury_label := UIStyle.label("%s · nv %d · %s" % [merc.full_title(), merc.level, merc.injury_names()], 11, UIStyle.BAD)
 			injury_label.tooltip_text = "\n".join(merc.injuries.map(func(inj): return merc.injury_text(inj)))
 			injury_label.mouse_filter = Control.MOUSE_FILTER_PASS
 			info.add_child(injury_label)
@@ -163,8 +163,8 @@ func show_town(town: Town) -> void:
 	var title := UIStyle.label(town.display_name, 28, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
-	var sub := UIStyle.label("Ouro: %d   ·   Companhia: %d/%d   ·   Salários: %d/dia" % [
-		Game.gold, Game.company.size(), Game.MAX_COMPANY, Game.total_wages()], 14, UIStyle.MUTED)
+	var sub := UIStyle.label("Povo: %s   ·   Ouro: %d   ·   Companhia: %d/%d   ·   Salários: %d/dia" % [
+		town.people_text().to_lower(), Game.gold, Game.company.size(), Game.MAX_COMPANY, Game.total_wages()], 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(sub)
 
@@ -182,9 +182,16 @@ func show_town(town: Town) -> void:
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_theme_constant_override("separation", 0)
 		var arms: String = r.weapon()["name"] + (" e escudo" if r.has_shield() else "")
-		info.add_child(UIStyle.label("%s  —  %s (%s)" % [r.display_name, r.class_title(), arms], 15))
+		info.add_child(UIStyle.label("%s  —  %s (%s)" % [r.display_name, r.full_title(), arms], 15))
 		info.add_child(UIStyle.label("Vida %d · Ataque %d · Defesa %d · Pontaria %d · Iniciativa %d · Armadura %d · Determ. %d" % [
 			r.max_hp, r.melee_skill, r.melee_defense, r.ranged_skill, r.current_initiative(), r.total_armor(), r.resolve], 12, UIStyle.MUTED))
+		var race_trait := GameData.race_trait(r.race_id)
+		var trait_label := UIStyle.label("%s: %s" % [race_trait["name"], race_trait["desc"]], 12, Color(0.7, 0.82, 0.95))
+		trait_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		trait_label.custom_minimum_size.x = 10  # corta com "..." em vez de alargar a janela
+		trait_label.tooltip_text = race_trait["desc"]
+		trait_label.mouse_filter = Control.MOUSE_FILTER_PASS
+		info.add_child(trait_label)
 		row.add_child(info)
 		var price := UIStyle.label("%d de ouro\n%d/dia" % [r.hire_price, r.wage], 13, UIStyle.GOLD)
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

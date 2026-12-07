@@ -33,7 +33,7 @@ ou só abra o `project.godot` num Godot 4.7 instalado.
 - **Terreno**: estrada é rápida; floresta e colinas atrasam; montanhas e lagos são intransitáveis.
 - **Bandos** vagueiam e perseguem você se chegar perto. Passe o mouse para ver a força deles.
 - **Cidades**: contratar recrutas na taverna, descansar na estalagem (cura todos), pegar **contratos**
-  e comprar ou vender equipamento no **mercado**.
+  e comprar ou vender equipamento no **mercado**. Cada cidade tem um **povo** (ver *Raças*).
   Cumpra o contrato derrotando o bando marcado com ◆ e volte à cidade para receber.
 - Feridos continuam feridos depois da batalha. Quem cai em combate pode ser resgatado com vida, mas **ferido**
   (ver *Batalha*); quem morre, morre de vez.
@@ -97,6 +97,30 @@ O **machado de guerra racha escudos**: contra ele, o escudo (e a parede de escud
 | Executor | 6 | +30% de dano contra quem tem menos da metade da vida |
 | Grito de guerra | 6 | Habilidade (5 PA, uma vez por batalha): ele e os aliados a até 3 casas melhoram um passo na moral |
 
+### Raças
+
+A classe é o ofício (espadachim, lanceiro ou arqueiro) e a raça vem por cima dela: *Espadachim anão*,
+*Arqueiro elfo*, *Lanceiro centauro*... A raça mexe nos atributos, no preço (o salário é sempre 10% do preço),
+no visual e dá um **traço**. Passe o mouse no traço (taverna e ficha da batalha) para ler o que ele faz.
+
+| Raça | Na taverna | Preço | Atributos | Traço |
+|---|---|---|---|---|
+| Humanos | comuns | x1 | - | **Versátil**: +10% de XP |
+| Anões | incomuns | x1,3 | Vida +6, Determinação +15, Iniciativa -15 | **Couro grosso**: +1 de armadura natural |
+| Elfos | raros | x1,6 | Pontaria +10, Iniciativa +10, Vida -4 | **Filho do bosque**: árvores não bloqueiam os ataques à distância dele |
+| Centauros | raros | x1,7 | Vida +10, Defesa -5, Iniciativa +5 | **Galope**: as 2 primeiras casas de cada turno não gastam PA |
+| Alados | raros | x1,7 | Iniciativa +10, Vida -4, Def. à distância -10 | **Voo** |
+
+- **Voo** (alados): passa por cima de pedras, árvores e outras pessoas, mas não pode parar em cima delas.
+  Sair de perto de um inimigo ainda dá ataque livre; se ele acertar lá no alto, o alado pousa na próxima casa livre
+  do caminho. Só voa com armadura leve (gibão, couro ou nenhuma): alados que seriam de cota já vêm de couro.
+  Com armadura mais pesada, anda a pé (a ficha avisa).
+- **Galope** (centauros): a dica de movimento mostra quantas casas saem de graça. Centauros ocupam 1 casa, como todo mundo.
+- **Povo das cidades**: além dos humanos, cada cidade tem uma raça mais comum, que aparece **4 vezes mais** na taverna.
+  Depende do terreno em volta: montanhas puxam anões, florestas puxam elfos, colinas puxam alados e campo aberto
+  puxa centauros. Cada raça é o povo de pelo menos uma cidade. A janela da cidade mostra o povo dela.
+- A companhia inicial é humana; os saqueadores também.
+
 ### Salvar e carregar
 
 - **`Esc`** no mapa abre o menu: salve em um dos **3 espaços manuais** ou carregue qualquer save.
@@ -107,8 +131,8 @@ O **machado de guerra racha escudos**: contra ele, o escudo (e a parede de escud
   você volta para logo antes dela.
 - Se a companhia for aniquilada, o automático continua sendo o de antes da última batalha.
 - Os arquivos ficam em `%APPDATA%\Godot\app_userdata\Lâminas de Aluguel\saves\` (JSON, dá para abrir no Bloco de Notas).
-- Saves de versões antigas continuam abrindo: quem é de classe com escudo ganha o seu, e cada nível
-  já subido vira um ponto de talento para escolher.
+- Saves de versões antigas continuam abrindo: quem é de classe com escudo ganha o seu, cada nível
+  já subido vira um ponto de talento para escolher, todo mundo vira humano e cada cidade ganha o seu povo.
 
 ### Batalha
 
@@ -123,7 +147,8 @@ O **machado de guerra racha escudos**: contra ele, o escudo (e a parede de escud
 | Recuar da batalha | Botão *Recuar* (pede confirmação; `Esc` cancela) |
 
 - Em cada rodada, todos agem uma vez, na ordem de **Iniciativa** (já descontado o peso do equipamento).
-- No seu turno, cada combatente tem **9 PA**. Andar custa **2 PA por casa**; atacar custa o valor da arma.
+- No seu turno, cada combatente tem **9 PA**. Andar custa **2 PA por casa** (centauros andam 2 de graça; alados voam);
+  atacar custa o valor da arma.
 - **Chance de acerto** = Ataque − Defesa do alvo (com o escudo) + bônus da arma. Cada aliado colado no alvo dá **+10%** (cerco).
 - **Arcos** perdem 5% por casa a partir de 4 casas de distância.
 - **Dano** = dano da arma − Armadura do alvo (armadura + elmo; mínimo 1).
@@ -142,6 +167,7 @@ O **machado de guerra racha escudos**: contra ele, o escudo (e a parede de escud
 #### Linha de visão
 
 - **Árvores e pedras** bloqueiam flechas e o golpe da lança a 2 casas (raspar o canto de uma casa não conta).
+  Para os **elfos**, só as pedras bloqueiam.
 - Cada combatente (de qualquer lado) no meio do caminho da flecha tira **10%** da chance de acerto.
 
 #### Moral
@@ -216,8 +242,9 @@ scripts/
   ui/market_view.gd           mercado das cidades
   ui/battle_hud.gd            interface da batalha
 tests/save_roundtrip.tscn     teste automático de salvar e carregar
-tests/progression_test.tscn   teste automático de XP, níveis, equipamento, mercado e tela da companhia
-tests/combat_test.tscn        teste automático de linha de visão, zona de controle, moral, ferimentos, escudos, talentos e recuo
+tests/progression_test.tscn   teste automático de XP, níveis, equipamento, mercado, raças na taverna e tela da companhia
+tests/combat_test.tscn        teste automático de linha de visão, zona de controle, moral, ferimentos, escudos, talentos,
+                              raças (voo, galope, couro grosso, filho do bosque) e recuo
 ```
 
 Para criar uma arma ou armadura nova, basta uma entrada em `GameData.WEAPONS` ou `GameData.ARMORS`
@@ -284,27 +311,9 @@ mas a magia é poderosa e relativamente rara. Por isso, recrutas com o dom mági
 
 ## Próximos passos
 
-### Marco 7: Raças jogáveis (o próximo)
+O marco 7 (raças jogáveis) já está feito: ver *Raças*, acima.
 
-A classe continua sendo o ofício (espadachim, lanceiro ou arqueiro), e a raça entra por cima dela
-(ex.: centauro arqueiro, alado lanceiro). Os números abaixo são o ponto de partida e serão ajustados nos testes:
-
-| Raça | Na taverna | Preço | Atributos | Traço |
-|---|---|---|---|---|
-| Humanos | comuns | x1 | - | Versáteis: +10% de XP |
-| Anões | incomuns | x1,3 | Vida +6, Determinação +15, Iniciativa -15 | Couro grosso: +1 de armadura natural |
-| Elfos | raros | x1,6 | Pontaria +10, Iniciativa +10, Vida -4 | Filhos do bosque: árvores não bloqueiam o tiro deles |
-| Centauros | raros | x1,7 | Vida +10, Defesa -5, Iniciativa +5 | Galope: as 2 primeiras casas de cada turno não gastam PA |
-| Alados | raros | x1,7 | Iniciativa +10, Vida -4, Def. à distância -10 | Voo |
-
-- **Voo** (alados): passa por cima de pedras, árvores e outras pessoas, mas não pode parar em cima delas.
-  Sair de perto de um inimigo ainda dá ataque livre. Só voa quem usa armadura leve (gibão ou couro).
-- **Centauros**: ocupam 1 casa, como todo mundo.
-- **Povo das cidades**: além dos humanos, cada cidade tem uma raça mais comum (ex.: anões em Monte Ermo).
-- **Arte**: visual próprio para cada raça (orelhas, barba, asas, corpo de cavalo), ainda gerado em código.
-- **Save versão 5**: nos saves antigos, todo mundo vira humano. Testes novos para raças, voo, galope e preços.
-
-### Marco 8: Facções e monstros
+### Marco 8: Facções e monstros (o próximo)
 
 - **Facções**: orcs, goblins e mortos-vivos, cada uma com seus bandos, chefe e jeito de lutar
   (mortos-vivos não sentem medo nem fogem).

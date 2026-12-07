@@ -104,7 +104,7 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 		sb.set_border_width_all(3 if i == 0 else 2)
 		sb.set_content_margin_all(2)
 		box.add_theme_stylebox_override("panel", sb)
-		box.tooltip_text = "%s (%s)" % [u.data.display_name, u.data.class_title()]
+		box.tooltip_text = "%s (%s)" % [u.data.display_name, u.data.full_title()]
 		if u.is_fleeing():
 			box.modulate = Color(1, 1, 1, 0.5)
 			box.tooltip_text += " — fugindo"
@@ -127,7 +127,7 @@ func show_unit(u: BattleUnit) -> void:
 	_portrait.texture = u.sprite.texture
 	_name_label.text = d.display_name
 	var side := "Sua companhia" if u.team == GameData.TEAM_PLAYER else "Inimigo"
-	_class_label.text = "%s  ·  Nível %d  ·  %s" % [d.class_title(), d.level, side]
+	_class_label.text = "%s  ·  Nível %d  ·  %s" % [d.full_title(), d.level, side]
 	_hp_bar.max_value = d.max_hp
 	_hp_bar.value = d.hp
 	_hp_bar.add_theme_stylebox_override("fill", UIStyle.flat(GameData.hp_color(float(d.hp) / float(d.max_hp))))
@@ -155,8 +155,19 @@ func show_unit(u: BattleUnit) -> void:
 		_shield_label.text = "%s: defesa +%d, à distância +%d" % [GameData.item_name(d.shield_id), d.shield_defense(false), d.shield_defense(true)]
 		if u.shield_wall:
 			_shield_label.text += "  ·  Parede de escudos (+%d)" % GameData.SHIELD_WALL_BONUS
-	_talent_label.visible = not d.talents.is_empty()
-	_talent_label.text = "Talentos: " + d.talent_names()
+	# Traço da raça (sempre) e talentos (se tiver).
+	var race_trait := GameData.race_trait(d.race_id)
+	var trait_text := "Traço: %s" % race_trait["name"]
+	if d.has_trait("voo") and not d.can_fly():
+		trait_text += " (pesado demais para voar)"
+	elif u.free_steps > 0 and u.active:
+		trait_text += " (%d casa(s) de graça)" % u.free_steps
+	if not d.talents.is_empty():
+		trait_text += "  ·  Talentos: " + d.talent_names()
+	_talent_label.visible = true
+	_talent_label.text = trait_text
+	_talent_label.tooltip_text = race_trait["desc"]
+	_talent_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_injury_label.visible = not d.injuries.is_empty()
 	_injury_label.text = "Ferido: " + ", ".join(d.injuries.map(func(inj): return d.injury_text(inj)))
 

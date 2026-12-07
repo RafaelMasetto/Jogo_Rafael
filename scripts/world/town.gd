@@ -4,6 +4,8 @@ extends RefCounted
 
 var display_name := ""
 var cell := Vector2i.ZERO
+## Raça mais comum na cidade além dos humanos (id de GameData.RACES; ver WorldState.assign_town_races()).
+var favored_race := ""
 var recruits: Array = []
 var recruits_day := -100
 ## {party_id, party_name, reward, text} ou vazio.
@@ -18,8 +20,40 @@ func refresh_recruits(rng: RandomNumberGenerator, day: int) -> void:
 	recruits.clear()
 	for i in rng.randi_range(2, 4):
 		var class_id: String = GameData.PLAYER_CLASSES[rng.randi() % GameData.PLAYER_CLASSES.size()]
-		recruits.append(Combatant.create(class_id, rng, false))
+		recruits.append(Combatant.create(class_id, rng, false, roll_race(rng)))
 	recruits_day = day
+
+
+## Chance relativa de cada raça aparecer na taverna (a do povo da cidade vale mais).
+func race_weights() -> Dictionary:
+	var weights := {}
+	for id in GameData.RACES:
+		var w := int(GameData.RACES[id]["frequency"])
+		if id == favored_race:
+			w *= GameData.FAVORED_RACE_MULT
+		weights[id] = w
+	return weights
+
+
+## Sorteia a raça de um recruta.
+func roll_race(rng: RandomNumberGenerator) -> String:
+	var weights := race_weights()
+	var total := 0
+	for id in weights:
+		total += int(weights[id])
+	var roll := rng.randi_range(1, total)
+	for id in weights:
+		roll -= int(weights[id])
+		if roll <= 0:
+			return id
+	return "humano"
+
+
+## "Humanos e anões" (ou só "Humanos" se a cidade não tiver povo definido).
+func people_text() -> String:
+	if favored_race == "" or favored_race == "humano":
+		return "Humanos"
+	return "Humanos e %s" % str(GameData.race(favored_race)["plural"]).to_lower()
 
 
 ## Renova o estoque do mercado. Itens caros aparecem menos.
@@ -52,6 +86,7 @@ func to_dict() -> Dictionary:
 	return {
 		"name": display_name,
 		"cell": SaveSystem.cell_to_array(cell),
+		"favored_race": favored_race,
 		"recruits": people,
 		"recruits_day": recruits_day,
 		"contract_offer": contract_offer.duplicate(),
@@ -64,6 +99,10 @@ static func from_dict(d: Dictionary) -> Town:
 	var t := Town.new()
 	t.display_name = str(d.get("name", "Cidade"))
 	t.cell = SaveSystem.array_to_cell(d.get("cell"))
+	# Saves sem povo (versão 4 ou anterior): WorldState.from_dict() escolhe pelo terreno.
+	t.favored_race = str(d.get("favored_race", ""))
+	if not GameData.RACES.has(t.favored_race):
+		t.favored_race = ""
 	for r in d.get("recruits", []):
 		if r is Dictionary:
 			var recruit := Combatant.from_dict(r)

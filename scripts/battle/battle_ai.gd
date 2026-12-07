@@ -109,10 +109,12 @@ func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> 
 ## Caminho até a melhor casa de onde dá para atacar ainda neste turno.
 func path_to_attack_position(unit: BattleUnit) -> Array:
 	var w := unit.data.weapon()
-	var max_steps := floori((unit.ap - unit.data.attack_ap()) / float(GameData.MOVE_COST))
+	if unit.ap < unit.data.attack_ap():
+		return []
+	var max_steps := battle.move_steps(unit, unit.ap - unit.data.attack_ap())
 	if max_steps <= 0:
 		return []
-	var flood := battle.grid.flood(unit.cell, max_steps, battle.occupied_cells(unit), battle.zoc_cells(unit))
+	var flood := battle.move_flood(unit, max_steps)
 	var best_cell := unit.cell
 	var best_score := -INF
 	for c in flood:
@@ -140,7 +142,7 @@ func path_to_attack_position(unit: BattleUnit) -> Array:
 
 ## Caminho para se aproximar dos inimigos.
 func path_to_approach(unit: BattleUnit) -> Array:
-	var max_steps := floori(unit.ap / float(GameData.MOVE_COST))
+	var max_steps := battle.move_steps(unit, unit.ap)
 	if max_steps <= 0:
 		return []
 	var sources: Array = []
@@ -148,11 +150,11 @@ func path_to_approach(unit: BattleUnit) -> Array:
 		sources.append(e.cell)
 	if sources.is_empty():
 		return []
-	var field := battle.grid.distance_field(sources)
+	var field := battle.grid.distance_field(sources, unit.data.can_fly())
 	# Arqueiros param a ~4 casas; lanças ficam a 2 (atrás da linha de frente).
 	var w := unit.data.weapon()
 	var ideal: int = 4 if w["ranged"] else unit.data.max_range()
-	var flood := battle.grid.flood(unit.cell, max_steps, battle.occupied_cells(unit), battle.zoc_cells(unit))
+	var flood := battle.move_flood(unit, max_steps)
 	var best_cell := unit.cell
 	var best_score := _approach_score(field, unit.cell, ideal)
 	for c in flood:
@@ -175,10 +177,10 @@ func flee(unit: BattleUnit) -> void:
 	if unit.cell.x == edge:
 		await battle.escape(unit)
 		return
-	var max_steps := floori(unit.ap / float(GameData.MOVE_COST))
+	var max_steps := battle.move_steps(unit, unit.ap)
 	if max_steps <= 0:
 		return
-	var flood := battle.grid.flood(unit.cell, max_steps, battle.occupied_cells(unit), battle.zoc_cells(unit))
+	var flood := battle.move_flood(unit, max_steps)
 	var best_cell := unit.cell
 	var best_score := _flee_score(unit, unit.cell, edge, 0, 0)
 	for c in flood:

@@ -90,7 +90,7 @@ func _build_roster() -> Control:
 		var pending := m.level_ups > 0 or m.talent_points > 0
 		var mark := "  ▲" if pending else ""
 		lines.add_child(UIStyle.label(m.display_name + mark, 14, UIStyle.GOLD if pending else UIStyle.TEXT))
-		var sub_text := "%s · nível %d · %d/%d" % [m.class_title(), m.level, m.hp, m.max_hp]
+		var sub_text := "%s · nível %d · %d/%d" % [m.full_title(), m.level, m.hp, m.max_hp]
 		if not m.injuries.is_empty():
 			sub_text += " · ferido"
 		lines.add_child(UIStyle.label(sub_text, 12, UIStyle.BAD if not m.injuries.is_empty() else UIStyle.MUTED))
@@ -122,7 +122,7 @@ func _build_detail(m: Combatant) -> Control:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 2)
 	info.add_child(UIStyle.label(m.display_name, 22, UIStyle.GOLD))
-	info.add_child(UIStyle.label("%s  ·  Nível %d  ·  %d de ouro por dia" % [m.class_title(), m.level, m.wage], 14))
+	info.add_child(UIStyle.label("%s  ·  Nível %d  ·  %d de ouro por dia" % [m.full_title(), m.level, m.wage], 14))
 	var xp_row := HBoxContainer.new()
 	xp_row.add_theme_constant_override("separation", 8)
 	var next := m.next_level_xp()
@@ -142,6 +142,11 @@ func _build_detail(m: Combatant) -> Control:
 	xp_row.add_child(bar)
 	xp_row.add_child(UIStyle.label("XP %d / %s" % [m.xp, str(next) if next >= 0 else "máx."], 13, UIStyle.MUTED))
 	info.add_child(xp_row)
+	var race_trait := GameData.race_trait(m.race_id)
+	var trait_text := "%s — %s: %s" % [m.race_name(), race_trait["name"], race_trait["desc"]]
+	if m.has_trait("voo") and not m.can_fly():
+		trait_text += " Com %s, pesado demais para voar." % GameData.item_name(m.body_id).to_lower()
+	info.add_child(UIStyle.wrapped_label(trait_text, 13, Color(0.7, 0.82, 0.95)))
 	if not m.talents.is_empty():
 		info.add_child(UIStyle.label("Talentos: " + m.talent_names(), 13, Color(0.85, 0.78, 0.55)))
 	if not m.injuries.is_empty():

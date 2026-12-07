@@ -21,6 +21,8 @@ func _ready() -> void:
 	_test_injuries()
 	_test_shields()
 	_test_talents()
+	_test_races()
+	_test_race_movement()
 	_test_campaign_results()
 	for b in _battles:
 		b.free()
@@ -315,10 +317,14 @@ func _test_talents() -> void:
 	var resolve := fearless.resolve
 	_check(fearless.learn_talent("destemido") and fearless.resolve == resolve + 10, "destemido: +10 de Determinação")
 
-	var a := Combatant.create("arqueiro", _rng, false)
+	var a := Combatant.create("arqueiro", _rng, false, "elfo")  # elfo: sem o bônus dos humanos
 	a.talents.append("aprendiz")
 	a.gain_xp(50, _rng)
 	_check(a.xp == 60, "aprendiz: 20% a mais de XP")
+	var human_apprentice := Combatant.create("arqueiro", _rng, false)
+	human_apprentice.talents.append("aprendiz")
+	human_apprentice.gain_xp(50, _rng)
+	_check(human_apprentice.xp == 65, "humano aprendiz: 20% + 10% (Versátil) a mais de XP")
 	var heavy := Combatant.create("espadachim", _rng, false)
 	heavy.talents.append("costas_largas")
 	_check(heavy.current_initiative() == heavy.initiative - int(heavy.gear_weight() / 2.0), "costas largas: o peso tira só metade")
@@ -403,6 +409,111 @@ func _test_talents() -> void:
 
 
 # ------------------------------------------------------------------ resultado no mapa
+
+# ------------------------------------------------------------------ raças
+
+func _test_races() -> void:
+	# Ficha: título, preço de tabela e equipamento.
+	var dwarf := Combatant.create("espadachim", _rng, false, "anao")
+	var human := Combatant.create("espadachim", _rng, false)
+	_check(dwarf.full_title() == "Espadachim anão" and human.full_title() == "Espadachim", "título com a raça (humano: só o ofício)")
+	_check(Combatant.base_price("espadachim", "humano") == 120 and Combatant.base_price("espadachim", "centauro") == 204,
+		"preço de tabela multiplica pela raça")
+	_check(Combatant.create("lanceiro", _rng, false, "raça_que_não_existe").race_id == "humano", "raça desconhecida vira humano")
+	human.equip("cota")
+	dwarf.equip("cota")
+	human.equip("elmo")
+	dwarf.equip("elmo")
+	_check(dwarf.total_armor() == human.total_armor() + GameData.THICK_SKIN_ARMOR, "couro grosso: anão tem +1 de armadura")
+	_check(human.xp_with_bonus(100) == 110 and dwarf.xp_with_bonus(100) == 100, "versátil: humano ganha 10% a mais de XP")
+
+	# Alados: a cota da classe vira couro (para voar); com armadura pesada não voam.
+	var bird := Combatant.create("espadachim", _rng, false, "alado")
+	_check(bird.body_id == "couro" and bird.can_fly(), "alado espadachim vem de couro e voa")
+	bird.equip("cota")
+	_check(not bird.can_fly(), "alado de cota não voa")
+	bird.equip("gibao")
+	_check(bird.can_fly(), "alado de gibão voa")
+	_check(not dwarf.can_fly(), "só alado voa")
+
+	# Atributos: na média, a raça soma o que a tabela diz (cada um varia ±10%).
+	var sums := {"humano": [0, 0, 0], "anao": [0, 0, 0], "elfo": [0, 0, 0]}
+	var n := 300
+	for race_id in sums:
+		for i in n:
+			var m := Combatant.create("lanceiro", _rng, false, race_id)
+			sums[race_id][0] += m.resolve
+			sums[race_id][1] += m.ranged_skill
+			sums[race_id][2] += m.hire_price
+	var resolve_gap: float = (sums["anao"][0] - sums["humano"][0]) / float(n)
+	var aim_gap: float = (sums["elfo"][1] - sums["humano"][1]) / float(n)
+	_check(absf(resolve_gap - 15.0) < 3.0, "anões: +15 de Determinação na média (%.1f)" % resolve_gap)
+	_check(absf(aim_gap - 10.0) < 3.0, "elfos: +10 de Pontaria na média (%.1f)" % aim_gap)
+	_check(sums["elfo"][2] > sums["humano"][2] * 1.4, "elfos custam bem mais que humanos")
+
+	# Filho do bosque: árvore não bloqueia a flecha do elfo; pedra bloqueia.
+	var b := _make_battle()
+	b.grid.blocked[Vector2i(4, 3)] = true
+	b.grid.obstacles[Vector2i(4, 3)] = "arvore"
+	var archer := _add_unit(b, "arqueiro", GameData.TEAM_PLAYER, Vector2i(2, 3))
+	var target := _add_unit(b, "saqueador", GameData.TEAM_ENEMY, Vector2i(6, 3))
+	_check(not b.reaches(archer, target.cell, archer.cell), "árvore bloqueia a flecha do humano")
+	archer.data.race_id = "elfo"
+	_check(b.reaches(archer, target.cell, archer.cell), "árvore não bloqueia a flecha do elfo")
+	b.grid.obstacles[Vector2i(4, 3)] = "pedra"
+	_check(not b.reaches(archer, target.cell, archer.cell), "pedra bloqueia a flecha do elfo")
+
+
+func _test_race_movement() -> void:
+	# Galope: 2 casas de graça no começo do turno.
+	var b := _make_battle()
+	var horse := _add_unit(b, "lanceiro", GameData.TEAM_PLAYER, Vector2i(2, 2))
+	horse.data.race_id = "centauro"
+	var other := _add_unit(b, "espadachim", GameData.TEAM_PLAYER, Vector2i(0, 0))
+	horse.ap = horse.data.max_ap
+	horse.free_steps = b.gallop_steps(horse)
+	b.turn_queue = [other]
+	_check(horse.free_steps == 2 and b.gallop_steps(other) == 0, "só centauro galopa")
+	_check(b.move_steps(horse, 9) == 6 and b.move_steps(other, 9) == 4, "centauro anda 6 casas com 9 PA (humano 4)")
+	_check(b.move_cost(horse, 2) == 0 and b.move_cost(horse, 3) == 2, "as 2 primeiras casas não custam PA")
+	_check(b.move_flood(horse, b.move_steps(horse, horse.ap)).has(Vector2i(8, 2)), "galope alcança 6 casas")
+	_check(b._can_wait(horse), "centauro parado ainda pode esperar")
+	b._pay_step(horse)
+	_check(horse.free_steps == 1 and horse.ap == 9, "1º passo sai de graça")
+	_check(not b._can_wait(horse), "depois de andar de graça, não pode mais esperar")
+	b._pay_step(horse)
+	b._pay_step(horse)
+	_check(horse.free_steps == 0 and horse.ap == 7, "3º passo já custa 2 PA")
+	horse.ap = 1
+	_check(not b.can_pay_step(horse), "sem casa grátis e sem PA, não anda")
+
+	# Voo: uma parede de pedras na coluna 3 separa o campo.
+	var rocks: Array = []
+	for y in Battle.MAP_H:
+		rocks.append(Vector2i(3, y))
+	var b2 := _make_battle(rocks)
+	var bird := _add_unit(b2, "lanceiro", GameData.TEAM_PLAYER, Vector2i(2, 3))
+	bird.data = Combatant.create("lanceiro", _rng, false, "alado")
+	var walker := _add_unit(b2, "lanceiro", GameData.TEAM_PLAYER, Vector2i(2, 5))
+	var friend := _add_unit(b2, "espadachim", GameData.TEAM_PLAYER, Vector2i(5, 3))
+	bird.ap = 9
+	walker.ap = 9
+	var fly := b2.move_flood(bird, b2.move_steps(bird, bird.ap))
+	var walk := b2.move_flood(walker, b2.move_steps(walker, walker.ap))
+	_check(fly.has(Vector2i(4, 3)) and not walk.has(Vector2i(4, 3)), "alado voa por cima da parede de pedras; quem anda não passa")
+	_check(not fly.has(Vector2i(3, 3)), "alado não pousa em cima da pedra")
+	_check(BattleGrid.path_to(fly, Vector2i(4, 3)) == [Vector2i(3, 3), Vector2i(4, 3)], "o caminho do voo passa pela pedra")
+	_check(fly.has(Vector2i(6, 3)) and not fly.has(friend.cell), "voa por cima de um aliado, mas não pousa nele")
+	_check(b2._landing_path(bird, [Vector2i(3, 3)]).is_empty(), "voo que terminaria na pedra é cortado")
+	bird.ap = 2
+	_check(b2._landing_path(bird, [Vector2i(3, 3), Vector2i(4, 3)]).is_empty(), "sem PA para chegar ao outro lado, não decola")
+	var field_fly := b2.grid.distance_field([Vector2i(6, 3)], true)
+	var field_walk := b2.grid.distance_field([Vector2i(6, 3)])
+	_check(int(field_fly.get(Vector2i(2, 3), -1)) == 4 and not field_walk.has(Vector2i(2, 3)), "a IA mede a distância por cima das pedras para quem voa")
+	bird.data.equip("cota")
+	bird.ap = 9
+	_check(not b2.move_flood(bird, b2.move_steps(bird, bird.ap)).has(Vector2i(4, 3)), "alado de cota não voa por cima")
+
 
 func _pending_for(party: EnemyParty) -> Dictionary:
 	return {"party_id": party.id, "party_name": party.display_name, "enemies": party.army.duplicate(),

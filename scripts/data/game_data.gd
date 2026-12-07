@@ -241,6 +241,78 @@ const CLASSES := {
 	},
 }
 
+# ---------------------------------------------------------------- raças
+
+## Raças. A classe é o ofício (espadachim, lanceiro, arqueiro) e a raça vem por cima dela.
+## "adjective": vai depois do ofício ("Espadachim anão"); vazio nos humanos.
+## "frequency": chance relativa de aparecer na taverna (a raça do povo da cidade vale FAVORED_RACE_MULT vezes mais).
+## "price_mult": multiplica o preço de contratação (o salário acompanha: 10% do preço).
+## "mods": somado aos atributos da classe ao criar o combatente (com os nomes dos campos da ficha).
+## "trait": traço da raça (ver RACE_TRAITS; os efeitos ficam nas regras, procure por has_trait).
+## "hair": cores de cabelo (nos alados, das penas). "first_names" e "epithets": nomes próprios da raça.
+## Sem "hair" ou sem nomes, usa as listas dos humanos (HAIR_COLORS, FIRST_NAMES, EPITHETS).
+const RACES := {
+	"humano": {
+		"name": "Humano", "plural": "Humanos", "adjective": "",
+		"frequency": 70, "price_mult": 1.0, "mods": {}, "trait": "versatil",
+	},
+	"anao": {
+		"name": "Anão", "plural": "Anões", "adjective": "anão",
+		"frequency": 12, "price_mult": 1.3,
+		"mods": {"max_hp": 6, "resolve": 15, "initiative": -15}, "trait": "couro_grosso",
+		"hair": ["9c4a26", "b05a2a", "5a3a22", "7a7068", "c9a24a", "2b2228"],
+		"first_names": ["Brunhaldo", "Dagoberto", "Gualtério", "Hildebrando", "Ormundo", "Rodolfo",
+			"Tibério", "Ulrico", "Baltasar", "Gondim"],
+		"epithets": ["Barba-de-Ferro", "Pé-de-Pedra", "o Atarracado", "Martelo", "Bigorna", "o Ruivo",
+			"Punho-de-Cobre", "o Velho"],
+	},
+	"elfo": {
+		"name": "Elfo", "plural": "Elfos", "adjective": "elfo",
+		"frequency": 6, "price_mult": 1.6,
+		"mods": {"ranged_skill": 10, "initiative": 10, "max_hp": -4}, "trait": "filho_do_bosque",
+		"hair": ["e8dcae", "d8d8e0", "c9a24a", "2b2228", "7a3a22"],
+		"first_names": ["Aerion", "Caelith", "Elandor", "Fenrel", "Ilvaran", "Lethor", "Sylvar",
+			"Thaeron", "Naerys", "Orlen"],
+		"epithets": ["Folha-de-Prata", "o Silente", "Olho-de-Lua", "Arco-Leve", "Passo-de-Vento", "o Pálido"],
+	},
+	"centauro": {
+		"name": "Centauro", "plural": "Centauros", "adjective": "centauro",
+		"frequency": 6, "price_mult": 1.7,
+		"mods": {"max_hp": 10, "melee_defense": -5, "initiative": 5}, "trait": "galope",
+		"first_names": ["Arcádio", "Bóreas", "Crisanto", "Eurico", "Galeno", "Teodósio", "Xisto",
+			"Leôncio", "Filoteu"],
+		"epithets": ["Casco-Duro", "Crina-Negra", "o Veloz", "Quatro-Ventos", "Galope-Largo", "o Bravo"],
+	},
+	"alado": {
+		"name": "Alado", "plural": "Alados", "adjective": "alado",
+		"frequency": 6, "price_mult": 1.7,
+		"mods": {"initiative": 10, "max_hp": -4, "ranged_defense": -10}, "trait": "voo",
+		"hair": ["6b4a2c", "e8e4d8", "4a4a52", "8a5a2a", "2a2630"],
+		"first_names": ["Ascar", "Kerrik", "Plúmio", "Rapino", "Skarn", "Tiriu", "Zefir", "Corvino", "Grifo"],
+		"epithets": ["Bico-Torto", "Asa-Rota", "Pena-Branca", "o Gavião", "Garra-Fina", "Olho-de-Falcão"],
+	},
+}
+
+## Traços das raças. Os efeitos ficam espalhados pelas regras (procure por has_trait("...")).
+const RACE_TRAITS := {
+	"versatil": {"name": "Versátil", "desc": "Aprende rápido: ganha 10% a mais de XP."},
+	"couro_grosso": {"name": "Couro grosso", "desc": "+1 de armadura natural, somada à do equipamento."},
+	"filho_do_bosque": {"name": "Filho do bosque", "desc": "Árvores não bloqueiam os ataques à distância dele (pedras ainda bloqueiam)."},
+	"galope": {"name": "Galope", "desc": "As 2 primeiras casas que anda em cada turno não gastam PA."},
+	"voo": {"name": "Voo", "desc": "Voa por cima de pedras, árvores e outras pessoas (sem parar em cima). Sair de perto de um inimigo ainda dá ataque livre. Só voa com armadura leve (gibão, couro ou nenhuma)."},
+}
+
+## Na cidade cujo povo é desta raça, ela aparece na taverna este tanto de vezes mais.
+const FAVORED_RACE_MULT := 4
+## Versátil (humanos): XP a mais.
+const VERSATILE_BONUS := 0.1
+## Couro grosso (anões): armadura natural.
+const THICK_SKIN_ARMOR := 1
+## Galope (centauros): casas grátis no começo de cada turno.
+const GALLOP_FREE_STEPS := 2
+## Voo (alados): peso máximo da armadura de corpo para conseguir voar (couro = 3).
+const FLIGHT_MAX_ARMOR_WEIGHT := 3
+
 # ---------------------------------------------------------------- progressão
 
 ## XP total para chegar a cada nível (índice = nível). Nível máximo = tamanho - 1.
@@ -346,6 +418,21 @@ static func item_summary(id: String) -> String:
 
 static func talent_name(id: String) -> String:
 	return TALENTS.get(id, {}).get("name", id)
+
+
+## Ficha da raça (humano, se o id não existir).
+static func race(id: String) -> Dictionary:
+	return RACES.get(id, RACES["humano"])
+
+
+## Traço da raça: {"name", "desc"}.
+static func race_trait(race_id: String) -> Dictionary:
+	return RACE_TRAITS.get(race(race_id).get("trait", ""), {"name": "", "desc": ""})
+
+
+## Raças que não são humanas (as que podem ser o povo de uma cidade).
+static func other_races() -> Array:
+	return RACES.keys().filter(func(id): return id != "humano")
 
 ## Classes que aparecem nas tavernas para recrutar.
 const PLAYER_CLASSES := ["espadachim", "lanceiro", "arqueiro"]

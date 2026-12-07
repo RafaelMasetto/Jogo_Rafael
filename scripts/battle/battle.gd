@@ -35,6 +35,8 @@ const MAP_H := 8
 const NO_CELL := Vector2i(-1000, -1000)
 
 const PLAYER_ARMY := ["espadachim", "espadachim", "lanceiro", "lanceiro", "arqueiro"]
+## Raça de cada um do PLAYER_ARMY (na batalha avulsa, para ver todas em ação).
+const PLAYER_RACES := ["anao", "humano", "centauro", "alado", "elfo"]
 const ENEMY_ARMY := ["saqueador", "saqueador", "saqueador", "atirador", "atirador", "chefe"]
 
 var rng := RandomNumberGenerator.new()
@@ -92,7 +94,7 @@ func _ready() -> void:
 		hud.log_message("[color=#e0b060]Combate contra o %s![/color]" % Game.pending_battle["party_name"])
 	else:
 		_build_scene("campo")
-		_spawn_army(_create_army(PLAYER_ARMY, false), GameData.TEAM_PLAYER)
+		_spawn_army(_create_army(PLAYER_ARMY, false, 0, PLAYER_RACES), GameData.TEAM_PLAYER)
 		_enemy_roster = _create_army(ENEMY_ARMY, true)
 		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
 		hud.log_message("[color=#e0b060]Emboscada na estrada! Saqueadores bloqueiam o caminho da companhia.[/color]")
@@ -107,10 +109,12 @@ func _ready() -> void:
 const GEAR_UPGRADE_CHANCE := [0.0, 0.2, 0.4]
 
 
-func _create_army(class_ids: Array, is_enemy: bool, tier := 0) -> Array:
+## "races": raça de cada um (na mesma ordem); faltando, é humano.
+func _create_army(class_ids: Array, is_enemy: bool, tier := 0, races: Array = []) -> Array:
 	var army: Array = []
-	for class_id in class_ids:
-		var c := Combatant.create(class_id, rng, is_enemy)
+	for i in class_ids.size():
+		var race_id: String = races[i] if i < races.size() else "humano"
+		var c := Combatant.create(class_ids[i], rng, is_enemy, race_id)
 		if is_enemy:
 			c.upgrade_gear(rng, GEAR_UPGRADE_CHANCE[clampi(tier, 0, GEAR_UPGRADE_CHANCE.size() - 1)])
 		army.append(c)
@@ -228,6 +232,7 @@ func _next_turn() -> void:
 
 	current = turn_queue.pop_front()
 	current.ap = current.data.max_ap
+	current.free_steps = gallop_steps(current)
 	current.set_shield_wall(false)  # a parede dura só até o próximo turno de quem a fez
 	current.set_active(true)
 	grid.set_active_cell(current.cell)
@@ -270,18 +275,16 @@ func _end_turn() -> void:
 
 
 func _can_wait(u: BattleUnit) -> bool:
-	# Só pode esperar quem ainda não agiu nesta rodada e se houver alguém depois.
-	return not u.has_waited and not turn_queue.is_empty() and u.ap == u.data.max_ap
+	# Só pode esperar quem ainda não agiu nesta rodada (nem andou de graça) e se houver alguém depois.
+	return not u.has_waited and not turn_queue.is_empty() and u.ap == u.data.max_ap \
+		and u.free_steps == gallop_steps(u)
 
 
 func _can_still_act(u: BattleUnit) -> bool:
 	if not u.is_alive() or u.is_fleeing() or not units.has(u):
 		return false
-	if u.ap >= GameData.MOVE_COST:
-		for dir in BattleGrid.DIRS:
-			var n: Vector2i = u.cell + dir
-			if grid.is_walkable(n) and unit_at(n) == null:
-				return true
+	if can_pay_step(u) and move_flood(u, move_steps(u, u.ap)).size() > 1:
+		return true
 	for e in enemies_of(u):
 		if can_attack(u, e, u.cell):
 			return true
@@ -391,9 +394,8 @@ func _on_restart_requested() -> void:
 
 ## Recalcula as casas azuis (movimento) e vermelhas (ataque) do turno atual.
 func _refresh_player_view() -> void:
-	var max_steps := floori(current.ap / float(GameData.MOVE_COST))
 	var danger := zoc_cells(current)
-	reachable = grid.flood(current.cell, max_steps, occupied_cells(current), danger)
+	reachable = move_flood(current, move_steps(current, current.ap))
 	var move_cells: Array = reachable.keys()
 	move_cells.erase(current.cell)
 	var attack_cells: Array = []
@@ -431,8 +433,12 @@ func _update_hover() -> void:
 			tip = _attack_tooltip(current, hovered)
 		elif hovered == null and reachable.has(cell) and cell != current.cell:
 			path = BattleGrid.path_to(reachable, cell)
-			var cost := path.size() * GameData.MOVE_COST
-			tip = "Andar %d casa(s)\nCusto: %d PA (sobram %d)" % [path.size(), cost, current.ap - cost]
+			var cost := move_cost(current, path.size())
+			var verb := "Voar" if current.data.can_fly() else "Andar"
+			tip = "%s %d casa(s)\nCusto: %d PA (sobram %d)" % [verb, path.size(), cost, current.ap - cost]
+			var free := mini(current.free_steps, path.size())
+			if free > 0:
+				tip += "\nGalope: %d casa(s) de graça" % free
 			var risk := path_risk(current, path)
 			risky = risk["risky"]
 			if not risk["threats"].is_empty():
@@ -513,6 +519,58 @@ func occupied_cells(except: BattleUnit = null) -> Dictionary:
 	return occ
 
 
+# --- movimento (galope e voo)
+
+## Casas de graça no começo de cada turno (Galope dos centauros).
+func gallop_steps(u: BattleUnit) -> int:
+	return GameData.GALLOP_FREE_STEPS if u.data.has_trait("galope") else 0
+
+
+## Quantas casas dá para andar com "ap_budget" PA (mais as casas grátis que sobram do galope).
+func move_steps(u: BattleUnit, ap_budget: int) -> int:
+	return u.free_steps + floori(maxi(0, ap_budget) / float(GameData.MOVE_COST))
+
+
+## PA para andar "steps" casas (as primeiras saem de graça com o galope).
+func move_cost(u: BattleUnit, steps: int) -> int:
+	return maxi(0, steps - u.free_steps) * GameData.MOVE_COST
+
+
+func can_pay_step(u: BattleUnit) -> bool:
+	return u.free_steps > 0 or u.ap >= GameData.MOVE_COST
+
+
+func _pay_step(u: BattleUnit) -> void:
+	if u.free_steps > 0:
+		u.free_steps -= 1
+	else:
+		u.ap -= GameData.MOVE_COST
+
+
+## Casas aonde "u" chega com até "max_steps" passos (voando, se puder), desviando
+## da zona de controle inimiga sempre que der. Ver BattleGrid.flood().
+func move_flood(u: BattleUnit, max_steps: int) -> Dictionary:
+	return grid.flood(u.cell, max_steps, occupied_cells(u), zoc_cells(u), u.data.can_fly())
+
+
+## Dá para parar nesta casa? (Sem obstáculo e sem mais ninguém.)
+func can_land(u: BattleUnit, cell: Vector2i) -> bool:
+	if not grid.is_walkable(cell):
+		return false
+	for other in units:
+		if other != u and other.cell == cell:
+			return false
+	return true
+
+
+## Caminho de quem voa cortado para terminar numa casa de pouso que ele consiga pagar.
+func _landing_path(u: BattleUnit, path: Array) -> Array:
+	var cut := path.slice(0, mini(move_steps(u, u.ap), path.size()))
+	while not cut.is_empty() and not can_land(u, cut[-1]):
+		cut.pop_back()
+	return cut
+
+
 ## Só a distância (sem olhar obstáculos).
 func in_range(attacker: BattleUnit, target_cell: Vector2i, from_cell: Vector2i) -> bool:
 	var w := attacker.data.weapon()
@@ -520,11 +578,13 @@ func in_range(attacker: BattleUnit, target_cell: Vector2i, from_cell: Vector2i) 
 	return d >= int(w["min_range"]) and d <= attacker.data.max_range()
 
 
-## Alcança o alvo daqui? Distância certa e, a mais de 1 casa, sem árvore ou pedra no meio.
+## Alcança o alvo daqui? Distância certa e, a mais de 1 casa, sem árvore ou pedra no meio
+## (Filho do bosque: árvores não atrapalham).
 func reaches(attacker: BattleUnit, target_cell: Vector2i, from_cell: Vector2i) -> bool:
 	if not in_range(attacker, target_cell, from_cell):
 		return false
-	return BattleGrid.manhattan(from_cell, target_cell) <= 1 or grid.clear_line(from_cell, target_cell)
+	return BattleGrid.manhattan(from_cell, target_cell) <= 1 \
+		or grid.clear_line(from_cell, target_cell, attacker.data.has_trait("filho_do_bosque"))
 
 
 func can_attack(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> bool:
@@ -778,27 +838,39 @@ func flee_edge_x(team: int) -> int:
 
 ## Anda casa por casa. Sair de perto de um inimigo de corpo a corpo dá a ele um
 ## ataque livre; se acertar, o movimento para ali (só se paga pelos passos dados).
+## Galope: as primeiras casas do turno saem de graça.
+## Voo: passa por cima de obstáculos e de gente; se um ataque livre acertar lá no alto,
+## segue só até a próxima casa onde dá para pousar.
 func perform_move(unit: BattleUnit, path: Array) -> void:
 	if path.is_empty():
 		return
 	grid.clear_highlights()
 	grid.set_hover(Vector2i(-1, -1), [])
 	hud.set_tooltip("")
+	var flying := unit.data.can_fly()
+	if flying:
+		path = _landing_path(unit, path)
+		if path.is_empty():
+			return
+		await unit.take_off()
+	var stopped := false
 	for step in path:
 		var next_cell: Vector2i = step
-		if unit.ap < GameData.MOVE_COST or unit_at(next_cell) != null:
+		if not can_pay_step(unit) or (not flying and unit_at(next_cell) != null):
 			break
-		var stopped := false
-		for e in zoc_threats(unit, unit.cell):
-			if not unit.is_alive():
-				break
-			if await free_attack(e, unit):
-				stopped = true
-				break
-		if stopped or not unit.is_alive():
+		if not stopped:
+			for e in zoc_threats(unit, unit.cell):
+				if not unit.is_alive():
+					break
+				if await free_attack(e, unit):
+					stopped = true
+					break
+		if not unit.is_alive() or (stopped and can_land(unit, unit.cell)):
 			break
-		unit.ap -= GameData.MOVE_COST
-		await unit.move_along([next_cell], grid)
+		_pay_step(unit)
+		await unit.move_along([next_cell], grid, flying)
+	if flying and unit.is_alive():
+		await unit.land()
 	if unit == current and unit.is_alive():
 		grid.set_active_cell(unit.cell)
 	hud.refresh()

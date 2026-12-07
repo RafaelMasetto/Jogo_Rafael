@@ -37,6 +37,7 @@ func generate(rng: RandomNumberGenerator) -> void:
 			break
 	_build_roads()
 	_build_astar()
+	assign_town_races()
 	player_pos = cell_center(towns[0].cell)
 	player_path = []
 	parties.clear()
@@ -238,6 +239,8 @@ static func from_dict(d: Dictionary) -> WorldState:
 	w.next_party_id = int(d.get("next_party_id", 1))
 	w.next_spawn_day = float(d.get("next_spawn_day", 4.0))
 	w._build_astar()  # o mapa de caminhos não é salvo: é recalculado a partir do terreno
+	if w.towns.any(func(t): return t.favored_race == ""):
+		w.assign_town_races()  # saves da versão 4 ou anterior: escolhe o povo pelo terreno
 	return w
 
 
@@ -332,6 +335,66 @@ func _place_towns(rng: RandomNumberGenerator) -> bool:
 		town.cell = c
 		towns.append(town)
 	return towns.size() == TOWN_COUNT
+
+
+## Raio (em casas) em volta da cidade que conta para decidir o povo dela.
+const PEOPLE_RADIUS := 5
+## Quanto cada terreno por perto puxa cada raça (montanha: anões; floresta: elfos;
+## colinas: alados; campo aberto: centauros).
+const RACE_TERRAIN := {
+	"anao": {Terrain.MOUNTAIN: 1.0, Terrain.HILLS: 0.4},
+	"elfo": {Terrain.FOREST: 1.0},
+	"alado": {Terrain.HILLS: 1.0, Terrain.MOUNTAIN: 0.4},
+	"centauro": {Terrain.GRASS: 0.35},
+}
+
+
+## Escolhe o povo de cada cidade (além dos humanos) pelo terreno em volta.
+## Cada raça ganha ao menos uma cidade; as que sobram ficam com a raça que mais combina.
+## Não sorteia nada: o mesmo mapa dá sempre o mesmo resultado (bom para saves antigos).
+func assign_town_races() -> void:
+	var scores := {}  # Town -> {raça: pontos}
+	for t in towns:
+		var town: Town = t
+		var s := {}
+		for race_id in RACE_TERRAIN:
+			s[race_id] = 0.0
+		for dy in range(-PEOPLE_RADIUS, PEOPLE_RADIUS + 1):
+			for dx in range(-PEOPLE_RADIUS, PEOPLE_RADIUS + 1):
+				if dx * dx + dy * dy > PEOPLE_RADIUS * PEOPLE_RADIUS:
+					continue
+				var kind := terrain_at(town.cell + Vector2i(dx, dy))
+				for race_id in RACE_TERRAIN:
+					s[race_id] = float(s[race_id]) + float(RACE_TERRAIN[race_id].get(kind, 0.0))
+		scores[town] = s
+	var free_towns: Array = towns.duplicate()
+	var free_races: Array = RACE_TERRAIN.keys()
+	# Primeiro, cada raça fica com a cidade que mais combina com ela (o melhor par de cada vez).
+	while not free_towns.is_empty() and not free_races.is_empty():
+		var best_town: Town = null
+		var best_race := ""
+		var best_score := -1.0
+		for t in free_towns:
+			for race_id in free_races:
+				var score: float = scores[t][race_id]
+				if score > best_score:
+					best_score = score
+					best_town = t
+					best_race = race_id
+		best_town.favored_race = best_race
+		free_towns.erase(best_town)
+		free_races.erase(best_race)
+	# As cidades que sobraram ficam com a raça que mais combina com o terreno delas.
+	for t in free_towns:
+		var rest_town: Town = t
+		var pick := ""
+		var pick_score := -1.0
+		for race_id in RACE_TERRAIN:
+			var value: float = scores[rest_town][race_id]
+			if value > pick_score:
+				pick_score = value
+				pick = race_id
+		rest_town.favored_race = pick
 
 
 ## Liga cada cidade à cidade já conectada mais próxima, pelo caminho mais barato.

@@ -113,9 +113,11 @@ static func manhattan(a: Vector2i, b: Vector2i) -> int:
 ## "danger": casas de onde sair é arriscado (zona de controle inimiga). Se vier
 ## preenchido, cada casa recebe o caminho com MENOS saídas arriscadas (e, empatando,
 ## o mais curto), e o resultado ganha "risk" e "path" (ver path_to()).
-func flood(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary = {}) -> Dictionary:
-	if not danger.is_empty():
-		return _flood_safe(origin, max_steps, occupied, danger)
+## "flying": voa por cima de obstáculos e de gente, mas só pousa em casa livre
+## (o resultado só traz casas onde dá para pousar, cada uma com o caminho inteiro em "path").
+func flood(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary = {}, flying := false) -> Dictionary:
+	if not danger.is_empty() or flying:
+		return _flood_safe(origin, max_steps, occupied, danger, flying)
 	var result := {origin: {"dist": 0, "prev": origin}}
 	var frontier: Array = [origin]
 	while not frontier.is_empty():
@@ -133,7 +135,8 @@ func flood(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dicti
 
 
 ## Distância (em passos, ignorando unidades) de cada casa até a fonte mais próxima.
-func distance_field(sources: Array) -> Dictionary:
+## "flying": conta o caminho por cima dos obstáculos também.
+func distance_field(sources: Array, flying := false) -> Dictionary:
 	var dist := {}
 	var frontier: Array = []
 	for s in sources:
@@ -144,18 +147,20 @@ func distance_field(sources: Array) -> Dictionary:
 		var d: int = dist[cur]
 		for dir in DIRS:
 			var n: Vector2i = cur + dir
-			if dist.has(n) or not is_walkable(n):
+			if dist.has(n) or not in_bounds(n) or (not flying and not is_walkable(n)):
 				continue
 			dist[n] = d + 1
 			frontier.append(n)
 	return dist
 
 
-## Versão de flood() que evita sair de casas perigosas.
+## Versão de flood() que evita sair de casas perigosas (e que também serve para quem voa).
 ## Vai em camadas (casas alcançadas com exatamente k passos), guardando para cada casa
 ## o menor número de saídas arriscadas; no fim, cada casa fica com o menor risco e,
 ## entre os de mesmo risco, o menor número de passos.
-func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary) -> Dictionary:
+## Quem voa atravessa obstáculos e gente, mas essas casas ficam fora do resultado
+## (são só passagem: não dá para parar nelas).
+func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary, flying := false) -> Dictionary:
 	var layers: Array = [{origin: {"risk": 0, "prev": origin}}]
 	for k in range(1, max_steps + 1):
 		var prev_layer: Dictionary = layers[k - 1]
@@ -165,7 +170,9 @@ func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger:
 			var risk: int = prev_layer[cur]["risk"] + (1 if danger.has(cur) else 0)
 			for dir in DIRS:
 				var n: Vector2i = cur + dir
-				if n == origin or not is_walkable(n) or occupied.has(n):
+				if n == origin or not in_bounds(n):
+					continue
+				if not flying and (not is_walkable(n) or occupied.has(n)):
 					continue
 				if not layer.has(n) or risk < int(layer[n]["risk"]):
 					layer[n] = {"risk": risk, "prev": cur}
@@ -177,6 +184,8 @@ func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger:
 		for c in layer:
 			var cell: Vector2i = c
 			var risk: int = layer[cell]["risk"]
+			if not is_walkable(cell) or occupied.has(cell):
+				continue  # (só acontece voando) passa por cima, mas não pousa
 			if result.has(cell) and int(result[cell]["risk"]) <= risk:
 				continue
 			# Refaz o caminho voltando camada por camada.
@@ -227,10 +236,10 @@ func line_cells(a: Vector2i, b: Vector2i) -> Array:
 	return cells
 
 
-## A linha está livre de árvores e pedras?
-func clear_line(a: Vector2i, b: Vector2i) -> bool:
+## A linha está livre de árvores e pedras? "ignore_trees": só pedras bloqueiam (Filho do bosque).
+func clear_line(a: Vector2i, b: Vector2i, ignore_trees := false) -> bool:
 	for c in line_cells(a, b):
-		if blocked.has(c):
+		if blocked.has(c) and not (ignore_trees and obstacles.get(c, "") == "arvore"):
 			return false
 	return true
 

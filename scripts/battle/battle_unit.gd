@@ -7,6 +7,8 @@ var data: Combatant
 var team := 0
 var cell := Vector2i.ZERO
 var ap := 0
+## Casas que ainda pode andar de graça neste turno (Galope dos centauros).
+var free_steps := 0
 var has_waited := false
 var active := false
 var round_initiative := 0
@@ -128,18 +130,39 @@ func _draw() -> void:
 
 # ------------------------------------------------------------------ animações
 
-func move_along(path: Array, grid: BattleGrid) -> void:
+## Altura do voo, em pixels de tela (o sprite sobe; a sombra fica no chão).
+const FLIGHT_HEIGHT := -26.0
+
+
+## Anda pelas casas do caminho, com um pulinho a cada passo.
+## "flying": já está no ar (ver take_off()), então desliza sem pular.
+func move_along(path: Array, grid: BattleGrid, flying := false) -> void:
 	for step in path:
 		var next_cell: Vector2i = step
 		var target := grid.cell_to_world(next_cell)
 		face(target.x - position.x)
 		var t := create_tween()
 		t.tween_property(self, "position", target, 0.16)
-		var hop := create_tween()
-		hop.tween_property(sprite, "position:y", -6.0, 0.08)
-		hop.tween_property(sprite, "position:y", 0.0, 0.08)
+		if not flying:
+			var hop := create_tween()
+			hop.tween_property(sprite, "position:y", -6.0, 0.08)
+			hop.tween_property(sprite, "position:y", 0.0, 0.08)
 		await t.finished
 		cell = next_cell
+
+
+## Levanta voo (antes de um movimento voando).
+func take_off() -> void:
+	var t := create_tween()
+	t.tween_property(sprite, "position:y", FLIGHT_HEIGHT, 0.12).set_ease(Tween.EASE_OUT)
+	await t.finished
+
+
+## Pousa (depois de um movimento voando).
+func land() -> void:
+	var t := create_tween()
+	t.tween_property(sprite, "position:y", 0.0, 0.12).set_ease(Tween.EASE_IN)
+	await t.finished
 
 
 ## Avança na direção do alvo (o golpe). Depois chame recover().
@@ -169,9 +192,10 @@ func play_hurt() -> void:
 
 
 func play_dodge() -> void:
+	var base_y := sprite.position.y  # quem está voando desvia lá no alto
 	var t := create_tween()
-	t.tween_property(sprite, "position:y", -10.0, 0.08)
-	t.tween_property(sprite, "position:y", 0.0, 0.1)
+	t.tween_property(sprite, "position:y", base_y - 10.0, 0.08)
+	t.tween_property(sprite, "position:y", base_y, 0.1)
 	await t.finished
 
 

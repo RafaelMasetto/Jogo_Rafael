@@ -8,6 +8,8 @@ extends RefCounted
 
 var display_name := ""
 var class_id := ""
+## Raça (id de GameData.RACES): mexe nos atributos, no preço, no visual e dá um traço.
+var race_id := "humano"
 var max_hp := 1
 var hp := 1
 var melee_skill := 0
@@ -49,11 +51,13 @@ var heal_buffer := 0.0
 var injuries: Array = []
 
 
-## Cria um combatente da classe indicada, com pequenas variações nos atributos.
-static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: bool) -> Combatant:
+## Cria um combatente da classe (e raça) indicada, com pequenas variações nos atributos.
+static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: bool, new_race_id := "humano") -> Combatant:
 	var c: Dictionary = GameData.CLASSES[new_class_id]
 	var m := Combatant.new()
 	m.class_id = new_class_id
+	m.race_id = new_race_id if GameData.RACES.has(new_race_id) else "humano"
+	var r := GameData.race(m.race_id)
 	m.weapon_id = c["weapon"]
 	m.body_id = c.get("body", "")
 	m.head_id = c.get("head", "")
@@ -62,30 +66,50 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 		m.shield_id = "escudo"
 	if GameData.is_two_handed(m.weapon_id):
 		m.shield_id = ""
+	# Alados trocam a armadura pesada da classe por couro, para poder voar.
+	if m.has_trait("voo") and int(GameData.item(m.body_id).get("weight", 0)) > GameData.FLIGHT_MAX_ARMOR_WEIGHT:
+		m.body_id = "couro"
 	for t in c.get("talents", []):
 		if GameData.TALENTS.has(t):
 			m.talents.append(t)
-	m.max_hp = _vary(c["hp"], rng)
+	# Atributos da classe mais os da raça (antes da variação de cada um).
+	var base := {
+		"max_hp": int(c["hp"]), "melee_skill": int(c["melee"]), "ranged_skill": int(c["ranged"]),
+		"melee_defense": int(c["defense"]), "ranged_defense": int(c["ranged_defense"]),
+		"initiative": int(c["initiative"]), "resolve": int(c.get("resolve", 40)),
+	}
+	var mods: Dictionary = r.get("mods", {})
+	for stat in mods:
+		if base.has(stat):
+			base[stat] = int(base[stat]) + int(mods[stat])
+	m.max_hp = _vary(base["max_hp"], rng)
 	m.hp = m.max_hp
-	m.melee_skill = _vary(c["melee"], rng)
-	m.ranged_skill = _vary(c["ranged"], rng)
-	m.melee_defense = _vary(c["defense"], rng)
-	m.ranged_defense = _vary(c["ranged_defense"], rng)
-	m.initiative = _vary(c["initiative"], rng)
-	m.resolve = _vary(c.get("resolve", 40), rng)
-	var hair_hex: String = _pick(GameData.HAIR_COLORS, rng)
+	m.melee_skill = _vary(base["melee_skill"], rng)
+	m.ranged_skill = _vary(base["ranged_skill"], rng)
+	m.melee_defense = _vary(base["melee_defense"], rng)
+	m.ranged_defense = _vary(base["ranged_defense"], rng)
+	m.initiative = _vary(base["initiative"], rng)
+	m.resolve = _vary(base["resolve"], rng)
+	var hair_hex: String = _pick(r.get("hair", GameData.HAIR_COLORS), rng)
 	m.hair_color = Color(hair_hex)
-	if is_enemy:
+	if is_enemy and m.race_id == "humano":
 		m.display_name = _pick(GameData.ENEMY_NAMES, rng)
 	else:
-		m.display_name = "%s %s" % [_pick(GameData.FIRST_NAMES, rng), _pick(GameData.EPITHETS, rng)]
+		m.display_name = "%s %s" % [_pick(r.get("first_names", GameData.FIRST_NAMES), rng),
+			_pick(r.get("epithets", GameData.EPITHETS), rng)]
 	if c.has("price"):
-		# Quem nasceu com atributos melhores cobra mais caro.
-		var base_total: int = c["hp"] + c["melee"] + c["ranged"] + c["defense"] + c["ranged_defense"]
+		# Quem nasceu com atributos melhores cobra mais caro; raças raras custam mais.
+		var base_total: int = base["max_hp"] + base["melee_skill"] + base["ranged_skill"] + base["melee_defense"] + base["ranged_defense"]
 		var total := m.max_hp + m.melee_skill + m.ranged_skill + m.melee_defense + m.ranged_defense
-		m.hire_price = maxi(40, int(c["price"]) + (total - base_total) * 4)
+		m.hire_price = maxi(40, base_price(new_class_id, m.race_id) + (total - base_total) * 4)
 		m.wage = maxi(4, int(round(m.hire_price / 10.0)))
 	return m
+
+
+## Preço de tabela de um recruta desta classe e raça (antes do ajuste pelos atributos sorteados).
+static func base_price(for_class: String, for_race: String) -> int:
+	var price := int(GameData.CLASSES[for_class].get("price", 0))
+	return int(round(price * float(GameData.race(for_race).get("price_mult", 1.0))))
 
 
 ## Variação de ±10% para que cada recruta seja um pouco diferente.
@@ -105,15 +129,38 @@ func class_title() -> String:
 	return GameData.CLASSES[class_id]["title"]
 
 
+## Ofício e raça: "Espadachim anão", "Arqueiro elfo" (humanos: só o ofício).
+func full_title() -> String:
+	var adjective: String = GameData.race(race_id).get("adjective", "")
+	if adjective == "":
+		return class_title()
+	return "%s %s" % [class_title(), adjective]
+
+
+func race_name() -> String:
+	return GameData.race(race_id)["name"]
+
+
+## Tem o traço da raça (ex.: "voo", "galope")?
+func has_trait(id: String) -> bool:
+	return GameData.race(race_id).get("trait", "") == id
+
+
+## Alados voam se a armadura de corpo for leve (gibão, couro ou nenhuma).
+func can_fly() -> bool:
+	return has_trait("voo") and int(GameData.item(body_id).get("weight", 0)) <= GameData.FLIGHT_MAX_ARMOR_WEIGHT
+
+
 func is_alive() -> bool:
 	return hp > 0
 
 
 # ------------------------------------------------------------------ equipamento
 
-## Armadura total (corpo + elmo): descontada de cada golpe recebido.
+## Armadura total (corpo + elmo + couro grosso dos anões): descontada de cada golpe recebido.
 func total_armor() -> int:
-	return int(GameData.item(body_id).get("armor", 0)) + int(GameData.item(head_id).get("armor", 0))
+	var natural := GameData.THICK_SKIN_ARMOR if has_trait("couro_grosso") else 0
+	return int(GameData.item(body_id).get("armor", 0)) + int(GameData.item(head_id).get("armor", 0)) + natural
 
 
 ## Peso da armadura, do elmo e do escudo (a arma não pesa na iniciativa).
@@ -265,11 +312,16 @@ func next_level_xp() -> int:
 	return GameData.XP_FOR_LEVEL[level + 1]
 
 
-## XP que de fato entra para um ganho (Aprendiz ganha 20% a mais).
+## XP que de fato entra para um ganho (Aprendiz ganha 20% a mais; humanos, Versáteis, mais 10%).
 func xp_with_bonus(amount: int) -> int:
 	amount = maxi(0, amount)
+	var bonus := 0.0
 	if has_talent("aprendiz"):
-		return int(round(amount * (1.0 + GameData.APPRENTICE_BONUS)))
+		bonus += GameData.APPRENTICE_BONUS
+	if has_trait("versatil"):
+		bonus += GameData.VERSATILE_BONUS
+	if bonus > 0.0:
+		return int(round(amount * (1.0 + bonus)))
 	return amount
 
 
@@ -431,7 +483,7 @@ func _change_stat(stat: String, amount: int) -> void:
 ## Campos simples gravados no save. Para guardar um atributo novo, basta incluí-lo aqui
 ## (saves antigos sem o campo continuam carregando, com o valor padrão).
 const SAVE_FIELDS := [
-	"display_name", "class_id", "weapon_id", "body_id", "head_id", "shield_id", "max_hp", "hp",
+	"display_name", "class_id", "race_id", "weapon_id", "body_id", "head_id", "shield_id", "max_hp", "hp",
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "max_ap",
 	"level", "xp", "level_ups", "talent_points", "hire_price", "wage", "heal_buffer",
 ]
@@ -469,6 +521,9 @@ static func from_dict(d: Dictionary) -> Combatant:
 			m.level_rolls[str(key)] = int(rolls[key])
 	if not GameData.CLASSES.has(m.class_id) or not GameData.WEAPONS.has(m.weapon_id):
 		return null
+	# Saves sem raça (versão 4 ou anterior) ou com raça que não existe mais: humano.
+	if not GameData.RACES.has(m.race_id):
+		m.race_id = "humano"
 	# Saves da versão 1 não tinham armadura/elmo: veste o equipamento padrão da classe
 	# e devolve à iniciativa o peso que ele tira (a iniciativa antiga já vinha descontada).
 	if not d.has("body_id") and not d.has("head_id"):

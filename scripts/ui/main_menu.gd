@@ -204,9 +204,10 @@ func _build_lineup() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	var heroes := ["espadachim", "lanceiro", "espadachim", "arqueiro"]
+	var hero_races := ["anao", "centauro", "humano", "elfo"]
 	for i in heroes.size():
 		var x := 90.0 + i * 74.0
-		_add_figure(Combatant.create(heroes[i], rng, false), GameData.TEAM_PLAYER, x)
+		_add_figure(Combatant.create(heroes[i], rng, false, hero_races[i]), GameData.TEAM_PLAYER, x)
 	var bandits := ["chefe", "saqueador", "atirador"]
 	for i in bandits.size():
 		var x := UIStyle.SCREEN.x - 90.0 - i * 74.0

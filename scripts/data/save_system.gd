@@ -11,8 +11,8 @@ extends RefCounted
 
 ## Versão atual do formato. Aumente quando o formato mudar.
 ## v1: primeira versão. v2: equipamento (armadura, elmo), bagagem, mercado, níveis.
-## v3: Determinação e ferimentos. v4: escudos e talentos.
-const SAVE_VERSION := 4
+## v3: Determinação e ferimentos. v4: escudos e talentos. v5: raças e o povo de cada cidade.
+const SAVE_VERSION := 5
 ## Saves a partir desta versão ainda são lidos (os campos novos ganham valores padrão).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

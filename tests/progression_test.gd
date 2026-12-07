@@ -16,6 +16,7 @@ func _ready() -> void:
 	_test_levels()
 	_test_gear()
 	_test_market()
+	_test_town_races()
 	_test_saves()
 	_test_art()
 	_test_company_ui()
@@ -134,10 +135,59 @@ func _test_market() -> void:
 
 # ------------------------------------------------------------------ saves
 
+# ------------------------------------------------------------------ raças nas cidades
+
+func _test_town_races() -> void:
+	for seed_value in [31, 32, 33]:
+		_new_campaign(seed_value)
+		var used := {}
+		var all_known := true
+		for t in Game.world.towns:
+			var town: Town = t
+			if not GameData.other_races().has(town.favored_race):
+				all_known = false
+			used[town.favored_race] = true
+		_check(all_known, "toda cidade tem um povo (semente %d)" % seed_value)
+		_check(used.size() == mini(GameData.other_races().size(), Game.world.towns.size()),
+			"cada raça é o povo de alguma cidade (semente %d)" % seed_value)
+		# O povo não é sorteado: o mesmo mapa sempre dá o mesmo resultado.
+		var before: Array = Game.world.towns.map(func(t): return t.favored_race)
+		Game.world.assign_town_races()
+		_check(Game.world.towns.map(func(t): return t.favored_race) == before, "povo das cidades é sempre o mesmo para o mesmo mapa")
+
+	var elf_town := Town.new()
+	elf_town.favored_race = "elfo"
+	var dwarf_town := Town.new()
+	dwarf_town.favored_race = "anao"
+	_check(int(elf_town.race_weights()["elfo"]) == int(GameData.RACES["elfo"]["frequency"]) * GameData.FAVORED_RACE_MULT,
+		"o povo da cidade aparece 4 vezes mais")
+	_check(elf_town.people_text() == "Humanos e elfos", "texto do povo da cidade")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8
+	var elves_here := 0
+	var elves_there := 0
+	var humans := 0
+	for i in 2000:
+		if elf_town.roll_race(rng) == "elfo":
+			elves_here += 1
+		var r := dwarf_town.roll_race(rng)
+		if r == "elfo":
+			elves_there += 1
+		elif r == "humano":
+			humans += 1
+	_check(elves_here > elves_there * 2, "na cidade élfica aparecem bem mais elfos (%d contra %d)" % [elves_here, elves_there])
+	_check(humans > 1000, "humanos continuam sendo a maioria (%d de 2000)" % humans)
+	elf_town.refresh_recruits(rng, 1)
+	_check(elf_town.recruits.all(func(r): return GameData.RACES.has(r.race_id)), "recrutas da taverna nascem com raça")
+
+
 func _test_saves() -> void:
 	_new_campaign(14)
 	var town: Town = Game.world.towns[0]
 	Game.visit_town(town)
+	# Um elfo e um alado na companhia: a raça tem que voltar igual do save.
+	Game.company.append(Combatant.create("arqueiro", Game.rng, false, "elfo"))
+	Game.company.append(Combatant.create("lanceiro", Game.rng, false, "alado"))
 	var m: Combatant = Game.company[1]
 	m.gain_xp(300, Game.rng)  # nível 3, dois níveis para distribuir
 	Game.stash.append_array(["arco_longo", "capuz"])
@@ -153,6 +203,8 @@ func _test_saves() -> void:
 		"nível e sorteios guardados")
 	_check(Game.level_up(loaded, ["max_hp", "melee_skill", "melee_defense"]), "distribuir nível depois de carregar")
 	_check(Game.stash.has("arco_longo") and loaded.body_id == "", "bagagem e equipamento guardados")
+	_check(Game.company[-2].race_id == "elfo" and Game.company[-1].race_id == "alado", "raças guardadas no save")
+	_check(Game.world.towns.all(func(t): return t.favored_race != ""), "povo das cidades guardado no save")
 
 	# Save antigo (versão 1): sem armadura/elmo, iniciativa já descontada, sem bagagem nem mercado.
 	var old := before.duplicate(true)
@@ -165,11 +217,15 @@ func _test_saves() -> void:
 		cd.erase("level_rolls")
 		cd.erase("talents")
 		cd.erase("talent_points")
+		cd.erase("race_id")
 		cd["armor"] = 4
 		cd["initiative"] = 100
+	var town_races: Array = []
 	for td in old["world"]["towns"]:
+		town_races.append(td["favored_race"])
 		td.erase("market")
 		td.erase("market_day")
+		td.erase("favored_race")
 	old["meta"] = {"version": 1, "saved_unix": 1.0, "summary": "antigo"}
 	_write_json("slot_2", old)
 	_check(Game.load_game("slot_2", false), "save da versão 1 carrega")
@@ -178,6 +234,8 @@ func _test_saves() -> void:
 	_check(first.body_id == cls["body"] and first.head_id == cls["head"] and first.shield_id == cls["shield"], "save antigo ganha o equipamento da classe")
 	_check(first.current_initiative() == 100, "iniciativa do save antigo continua igual na batalha")
 	_check(Game.stash.is_empty(), "save antigo começa com bagagem vazia")
+	_check(Game.company.all(func(c): return c.race_id == "humano"), "no save antigo, todo mundo vira humano")
+	_check(Game.world.towns.map(func(t): return t.favored_race) == town_races, "save antigo: o povo das cidades sai do terreno (igual ao de antes)")
 	var t: Town = Game.world.towns[0]
 	Game.visit_town(t)
 	_check(not t.market.is_empty(), "save antigo: mercado abre na próxima visita")
@@ -244,6 +302,26 @@ func _test_art() -> void:
 	m.unequip("shield")
 	var without := PixelArt.unit_texture(m, GameData.TEAM_PLAYER).get_image()
 	_check(with_shield.get_data() != without.get_data(), "o escudo aparece no boneco")
+
+	# Raças: cada uma com o seu desenho, com todo ofício e elmo.
+	var heights := {}
+	var images := {}
+	for race_id in GameData.RACES:
+		for class_id in GameData.PLAYER_CLASSES:
+			for head in ["", "capuz", "elmo_fechado"]:
+				var c := Combatant.create(class_id, rng, false, race_id)
+				c.head_id = head
+				var tex := PixelArt.unit_texture(c, GameData.TEAM_ENEMY)
+				_check(tex != null and tex.get_width() > 0, "boneco de %s %s %s" % [race_id, class_id, head])
+		var plain := Combatant.create("espadachim", rng, false, race_id)
+		plain.hair_color = Color("5a3a22")
+		var img := PixelArt.unit_texture(plain, GameData.TEAM_PLAYER).get_image()
+		heights[race_id] = img.get_used_rect().size.y
+		images[race_id] = img
+	_check(PixelArt.unit_texture(Combatant.create("lanceiro", rng, false, "centauro"), 0).get_width() == 20, "centauro tem desenho mais largo")
+	_check(int(heights["anao"]) < int(heights["humano"]), "anão é mais baixo que humano")
+	for race_id in GameData.other_races():
+		_check(images[race_id].get_data() != images["humano"].get_data(), "%s não fica igual ao humano" % race_id)
 
 
 # ------------------------------------------------------------------ tela da companhia (cliques)
@@ -312,6 +390,11 @@ func _make_showcase() -> void:
 	Game.visit_town(town)
 	Game.gold = 640
 	Game.hire(town, 0)
+	# Outras raças, para aparecerem nas capturas.
+	Game.company.append(Combatant.create("arqueiro", Game.rng, false, "elfo"))
+	Game.company.append(Combatant.create("lanceiro", Game.rng, false, "centauro"))
+	Game.company.append(Combatant.create("espadachim", Game.rng, false, "anao"))
+	Game.company.append(Combatant.create("lanceiro", Game.rng, false, "alado"))
 	# Veterano: níveis já distribuídos, um talento aprendido e um ponto ainda por gastar.
 	var vet: Combatant = Game.company[0]
 	vet.gain_xp(280, Game.rng)

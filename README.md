@@ -270,12 +270,63 @@ Devem terminar com `TESTE SALVAR/CARREGAR: PASSOU`, `TESTE PROGRESSAO: PASSOU` e
 Com `-- --vitrine`, o teste de progressão deixa no espaço 3 de `saves_teste` uma campanha de exemplo
 (níveis e talentos para distribuir, escudo reforçado, um ferido, bagagem cheia) para capturas: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=companhia`.
 
+## Ambientação
+
+Um misto de *low fantasy* e *mid fantasy*, com pitadas de *high fantasy*. Monstros, outras raças e magia existem,
+mas a magia é poderosa e relativamente rara. Por isso, recrutas com o dom mágico são raros e bem mais caros.
+
+- **Raças jogáveis**: humanos (a maioria), anões, elfos, centauros, alados (homens-pássaro) e fadas
+  (minúsculas, de 30 a 40 cm, todas mágicas). Mais raças incomuns virão de um brainstorm futuro.
+- **Facções inimigas**: orcs, goblins e mortos-vivos.
+- **Feras**: lobos e aranhas gigantes.
+- **Magia**: começa com o básico, limitada por cargas ou por PM, e alguns feitiços exigem tempo de conjuração.
+  Depois vêm outras escolas, como a magia de sangue e a magia selvagem (que pode sair do controle).
+
 ## Próximos passos
 
-1. **Mundo**: mais tipos de inimigos e contratos (escoltar caravanas, defender vilas), comida, eventos com escolhas.
-2. **Combate, parte 2**: altura do terreno, ataques especiais por arma (golpe largo do machado, empurrão do escudo,
-   tiro mirado), posicionamento antes da luta.
-3. **Progressão, parte 3**: mais talentos e uma árvore por papel (linha de frente, atirador, líder), traços de
-   personalidade nos recrutas.
-4. **Arte e som definitivos** (a arte atual é provisória e fácil de trocar).
-5. **Opções**: volume, tela cheia, modo "homem de ferro" (um save só, sem voltar atrás).
+### Marco 7: Raças jogáveis (o próximo)
+
+A classe continua sendo o ofício (espadachim, lanceiro ou arqueiro), e a raça entra por cima dela
+(ex.: centauro arqueiro, alado lanceiro). Os números abaixo são o ponto de partida e serão ajustados nos testes:
+
+| Raça | Na taverna | Preço | Atributos | Traço |
+|---|---|---|---|---|
+| Humanos | comuns | x1 | - | Versáteis: +10% de XP |
+| Anões | incomuns | x1,3 | Vida +6, Determinação +15, Iniciativa -15 | Couro grosso: +1 de armadura natural |
+| Elfos | raros | x1,6 | Pontaria +10, Iniciativa +10, Vida -4 | Filhos do bosque: árvores não bloqueiam o tiro deles |
+| Centauros | raros | x1,7 | Vida +10, Defesa -5, Iniciativa +5 | Galope: as 2 primeiras casas de cada turno não gastam PA |
+| Alados | raros | x1,7 | Iniciativa +10, Vida -4, Def. à distância -10 | Voo |
+
+- **Voo** (alados): passa por cima de pedras, árvores e outras pessoas, mas não pode parar em cima delas.
+  Sair de perto de um inimigo ainda dá ataque livre. Só voa quem usa armadura leve (gibão ou couro).
+- **Centauros**: ocupam 1 casa, como todo mundo.
+- **Povo das cidades**: além dos humanos, cada cidade tem uma raça mais comum (ex.: anões em Monte Ermo).
+- **Arte**: visual próprio para cada raça (orelhas, barba, asas, corpo de cavalo), ainda gerado em código.
+- **Save versão 5**: nos saves antigos, todo mundo vira humano. Testes novos para raças, voo, galope e preços.
+
+### Marco 8: Facções e monstros
+
+- **Facções**: orcs, goblins e mortos-vivos, cada uma com seus bandos, chefe e jeito de lutar
+  (mortos-vivos não sentem medo nem fogem).
+- **Feras**: lobos (matilhas rápidas que cercam) e aranhas gigantes (emboscada e veneno). O veneno
+  traz os efeitos que duram alguns turnos.
+- **Mapa**: regiões onde cada facção ou fera aparece, e contratos de caça.
+
+### Marco 9: Magia e fadas
+
+- **Sistema de magia**: limite por cargas ou por PM (a decidir) e tempo de conjuração em alguns feitiços.
+- **Magos**: o mago recrutável é raro e caro. Entre os mortos-vivos aparece um necromante.
+- **Fadas**: minúsculas e mágicas por natureza. A magia delas é de apoio (bênçãos, maldições e cura), e elas
+  usam equipamento próprio (varinhas e cajados de fada). Voam e podem pousar no ombro de um aliado,
+  dividindo a casa com ele: ali nenhum inimigo as alcança corpo a corpo, e o aliado ganha +10 para acertar.
+
+### Depois
+
+- **Mundo**: contratos de escolta e de defesa de vilas, comida, eventos com escolhas.
+- **Combate, parte 2**: altura do terreno, ataques especiais por arma (golpe largo do machado, empurrão do escudo,
+  tiro mirado), posicionamento antes da luta.
+- **Progressão, parte 3**: mais talentos e uma árvore por papel (linha de frente, atirador, líder), traços de
+  personalidade nos recrutas.
+- **Raças novas**: brainstorm de mais raças incomuns, fora do padrão.
+- **Arte e som definitivos** (a arte atual é provisória e fácil de trocar).
+- **Opções**: volume, tela cheia, modo "homem de ferro" (um save só, sem voltar atrás).

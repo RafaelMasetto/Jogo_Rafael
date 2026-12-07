@@ -11,6 +11,17 @@ extends RefCounted
 ## Cada pixel do desenho vira SCALE x SCALE pixels na tela.
 const SCALE := 4
 
+## Arte pronta (PNG) que substitui o boneco montado em código, por "raça_ofício".
+## O valor é a escala na tela: arte mais detalhada tem mais pixels e escala menor.
+## O arquivo fica em UNIT_ART_DIR, virado para a direita, com a roupa do time em azul
+## (os inimigos ganham a roupa em vermelho). Ainda não muda com o equipamento.
+## Respiração (opcional): "<raça>_<ofício>_idle.png" na mesma pasta, com os quadros lado a lado,
+## cada um do tamanho do boneco parado (o boneco parado é o 1º quadro).
+const UNIT_ART_DIR := "res://assets/units/"
+const UNIT_ART := {
+	"anao_espadachim": 2,
+}
+
 static var _cache := {}
 
 # ---------------------------------------------------------------- personagens
@@ -522,6 +533,9 @@ const ARROW := [
 ## Sprite de um combatente, montado em camadas conforme a raça, a classe e o time.
 ## Humanos, anões, elfos e alados: 16x20. Centauros: 20x20 (o corpo de cavalo é mais comprido).
 static func unit_texture(c: Combatant, team: int) -> Texture2D:
+	var art_id := "%s_%s" % [c.race_id, c.class_id]
+	if UNIT_ART.has(art_id):
+		return _unit_art(art_id, team)
 	var look: Dictionary = GameData.CLASSES[c.class_id]["look"]
 	var key := "unit|%s|%s|%s|%s|%s|%s|%d|%s" % [c.race_id, c.class_id, c.weapon_id, c.body_id, c.head_id, c.shield_id, team, c.hair_color.to_html()]
 	if _cache.has(key):
@@ -584,6 +598,48 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 		img = _cut_rows(img, DWARF_CUT_FROM, DWARF_CUT_ROWS)
 	_add_outline(img)
 	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+## Escala na tela de um sprite de combatente (a arte pronta pode ter outra densidade de pixels).
+static func pixel_scale(tex: Texture2D) -> float:
+	return float(tex.get_meta("pixel_scale", SCALE))
+
+
+## Tira de quadros da respiração de um combatente com arte pronta, ou null se ele não tiver.
+## Os quadros ficam lado a lado, cada um do tamanho de unit_texture().
+static func unit_idle_strip(c: Combatant, team: int) -> Texture2D:
+	var art_id := "%s_%s" % [c.race_id, c.class_id]
+	var path := UNIT_ART_DIR + art_id + "_idle.png"
+	if not UNIT_ART.has(art_id) or not ResourceLoader.exists(path):
+		return null
+	return _team_art(path, team, UNIT_ART[art_id])
+
+
+static func _unit_art(art_id: String, team: int) -> Texture2D:
+	return _team_art(UNIT_ART_DIR + art_id + ".png", team, UNIT_ART[art_id])
+
+
+## PNG de arte pronta na cor do time. O time do jogador é o azul do arquivo; o inimigo troca
+## o azul por vermelho, como a roupa dos bonecos montados em código.
+static func _team_art(path: String, team: int, scale: int) -> Texture2D:
+	var key := "art|%s|%d" % [path, team]
+	if _cache.has(key):
+		return _cache[key]
+	var source: Texture2D = load(path)
+	var img := source.get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	if team != GameData.TEAM_PLAYER:
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a > 0.0 and c.h > 0.52 and c.h < 0.7 and c.s > 0.25:
+					img.set_pixel(x, y, Color.from_hsv(0.025, minf(c.s * 1.15, 1.0), c.v * 0.85, c.a))
+	var tex := ImageTexture.create_from_image(img)
+	tex.set_meta("pixel_scale", scale)
 	_cache[key] = tex
 	return tex
 

@@ -20,7 +20,14 @@ var shield_wall := false
 var cried := false
 
 var sprite: Sprite2D
+## Imagem parada do boneco, para os retratos (o sprite pode estar tocando a respiração).
+var portrait: Texture2D
 var _time := 0.0
+
+## Respiração: só para arte pronta que tem tira de quadros (PixelArt.unit_idle_strip).
+const IDLE_FRAME_TIME := 0.18
+var _idle_frames := 1
+var _idle_clock := 0.0
 
 
 func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: Vector2) -> void:
@@ -29,13 +36,22 @@ func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: 
 	cell = start_cell
 	position = world_pos
 	ap = data.max_ap
+	portrait = PixelArt.unit_texture(data, team)
 	sprite = Sprite2D.new()
-	sprite.texture = PixelArt.unit_texture(data, team)
+	sprite.texture = portrait
 	sprite.centered = false
-	var tex_size := sprite.texture.get_size()
+	var tex_size := portrait.get_size()
 	# A origem do nó fica nos pés do personagem (bom para ordenar a profundidade).
 	sprite.offset = Vector2(-tex_size.x / 2.0, -tex_size.y)
-	sprite.scale = Vector2(PixelArt.SCALE, PixelArt.SCALE)
+	var strip := PixelArt.unit_idle_strip(data, team)
+	if strip != null:
+		_idle_frames = int(strip.get_width() / tex_size.x)
+		sprite.texture = strip
+		sprite.hframes = _idle_frames
+		# Cada um começa num ponto da respiração, para o bando não respirar em coro.
+		_idle_clock = posmod(start_cell.x * 3 + start_cell.y * 5, _idle_frames) * IDLE_FRAME_TIME
+	var s := PixelArt.pixel_scale(sprite.texture)
+	sprite.scale = Vector2(s, s)
 	add_child(sprite)
 	face(1.0 if team == GameData.TEAM_PLAYER else -1.0)
 
@@ -64,7 +80,7 @@ func set_shield_wall(value: bool) -> void:
 func face(dir_x: float) -> void:
 	if absf(dir_x) < 0.01:
 		return
-	sprite.scale.x = PixelArt.SCALE * (1.0 if dir_x > 0.0 else -1.0)
+	sprite.scale.x = PixelArt.pixel_scale(sprite.texture) * (1.0 if dir_x > 0.0 else -1.0)
 
 
 func face_towards(world_pos: Vector2) -> void:
@@ -78,6 +94,9 @@ func set_active(value: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if _idle_frames > 1 and is_alive():
+		_idle_clock = fmod(_idle_clock + delta, IDLE_FRAME_TIME * _idle_frames)
+		sprite.frame = int(_idle_clock / IDLE_FRAME_TIME)
 	if active:
 		_time += delta
 		queue_redraw()
@@ -93,9 +112,9 @@ func _draw() -> void:
 	if data == null:
 		return
 
-	# Barra de vida acima da cabeça.
+	# Barra de vida acima da cabeça (14 px acima do topo do sprite: -94 nos bonecos de 20 pixels).
 	var bar_w := 44.0
-	var top := -94.0
+	var top := -sprite.texture.get_height() * absf(sprite.scale.y) - 14.0
 	draw_rect(Rect2(-bar_w / 2.0 - 2.0, top - 2.0, bar_w + 4.0, 9.0), Color(0.07, 0.05, 0.05))
 	var frac := clampf(float(data.hp) / float(data.max_hp), 0.0, 1.0)
 	draw_rect(Rect2(-bar_w / 2.0, top, bar_w * frac, 5.0), GameData.hp_color(frac))

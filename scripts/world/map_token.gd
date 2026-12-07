@@ -24,12 +24,18 @@ func set_texture(texture: Texture2D) -> void:
 	sprite.texture = texture
 	var s := texture.get_size()
 	sprite.offset = Vector2(-s.x / 2.0, -s.y)
-	sprite.scale = Vector2(SCALE * signf(sprite.scale.x if sprite.scale.x != 0.0 else 1.0), SCALE)
+	var k := _scale()
+	sprite.scale = Vector2(k * signf(sprite.scale.x if sprite.scale.x != 0.0 else 1.0), k)
 
 
 func face(dir_x: float) -> void:
 	if absf(dir_x) > 0.01 and sprite != null:
-		sprite.scale.x = SCALE * (1.0 if dir_x > 0.0 else -1.0)
+		sprite.scale.x = _scale() * (1.0 if dir_x > 0.0 else -1.0)
+
+
+## No mapa o peão tem metade do tamanho da batalha (vale também para a arte pronta).
+func _scale() -> float:
+	return SCALE * PixelArt.pixel_scale(sprite.texture) / PixelArt.SCALE
 
 
 func _draw() -> void:

@@ -109,7 +109,7 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 			box.modulate = Color(1, 1, 1, 0.5)
 			box.tooltip_text += " — fugindo"
 		var tr := TextureRect.new()
-		tr.texture = u.sprite.texture
+		tr.texture = u.portrait
 		tr.custom_minimum_size = Vector2(32, 40)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -124,7 +124,7 @@ func show_unit(u: BattleUnit) -> void:
 	_shown_unit = u
 	var d := u.data
 	var w := d.weapon()
-	_portrait.texture = u.sprite.texture
+	_portrait.texture = u.portrait
 	_name_label.text = d.display_name
 	var side := "Sua companhia" if u.team == GameData.TEAM_PLAYER else "Inimigo"
 	_class_label.text = "%s  ·  Nível %d  ·  %s" % [d.full_title(), d.level, side]

@@ -233,7 +233,7 @@ scripts/
   battle/battle_grid.gd       grid, terreno, caminhos (desviando de zona de controle), linha de visão, destaques
   battle/battle_unit.gd       visual e animações de cada combatente (inclusive os ícones de moral e de parede)
   battle/battle_ai.gd         IA dos combates (inclusive a fuga e as habilidades)
-  art/pixel_art.gd            sprites desenhados em código (provisórios)
+  art/pixel_art.gd            sprites desenhados em código (provisórios) e a arte pronta de assets/units
   ui/ui_style.gd              estilo compartilhado da interface
   ui/main_menu.gd             menu principal
   ui/save_slots_list.gd       lista de espaços de save (menu principal e menu de pausa)
@@ -241,6 +241,9 @@ scripts/
   ui/company_screen.gd        tela da companhia (equipamento, bagagem, subir de nível, talentos)
   ui/market_view.gd           mercado das cidades
   ui/battle_hud.gd            interface da batalha
+assets/units/                 arte pronta dos bonecos (PNG por raça e ofício)
+art_source/                   imagens originais das IAs (o Godot ignora esta pasta)
+tools/sprite_converter.gd     converte uma imagem "estilo pixel art" de IA num sprite de verdade
 tests/save_roundtrip.tscn     teste automático de salvar e carregar
 tests/progression_test.tscn   teste automático de XP, níveis, equipamento, mercado, raças na taverna e tela da companhia
 tests/combat_test.tscn        teste automático de linha de visão, zona de controle, moral, ferimentos, escudos, talentos,
@@ -251,6 +254,32 @@ Para criar uma arma ou armadura nova, basta uma entrada em `GameData.WEAPONS` ou
 (e, se quiser um visual próprio, um desenho em `PixelArt.WEAPON_SPRITES` / `BODY_ARMOR_SPRITES` / `SHIELD_SPRITES`).
 Arma com `"two_handed": true` é de duas mãos; com `"ignores_shield": true`, racha escudos.
 Um talento novo é uma entrada em `GameData.TALENTS` mais o efeito na regra (procure por `has_talent`).
+
+### Arte pronta (teste com IA)
+
+Um boneco pode trocar o desenho em código por um PNG: `assets/units/<raça>_<ofício>.png`
+(virado para a direita, com a roupa do time em azul; nos inimigos o azul vira vermelho),
+mais uma linha em `PixelArt.UNIT_ART` com a escala na tela. Por enquanto só o espadachim anão
+tem arte pronta (feita no Pixel Engine, 32x33, escala 2), e ela ainda não muda com o equipamento.
+A versão do Gemini (48x53, escala 1) e as outras tentativas do Pixel Engine, com as animações
+e as folhas de comparação, ficam guardadas em `art_source/` e `art_source/pixel_engine/`.
+
+Se existir também `assets/units/<raça>_<ofício>_idle.png`, com os quadros lado a lado e cada um do
+tamanho do boneco parado, o boneco respira na batalha (um quadro a cada 0,18 s; os retratos continuam
+parados). O espadachim anão tem 8 quadros, feitos com o `animate_sprite` do Pixel Engine; o boneco
+parado é o 1º quadro, para os dois casarem.
+
+O Pixel Engine (modelo `pe_image_v1`) já entrega pixel de verdade, no tamanho pedido e sem fundo:
+o PNG vai direto para `assets/units/`, sem passar pelo conversor.
+
+Para converter uma imagem de outra IA (fundo magenta chapado), guarde o original em `art_source/` e rode:
+
+```
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/sprite_converter.gd -- ENTRADA SAIDA.png
+```
+
+O conversor descobre sozinho o tamanho do "pixel" da IA, tira o fundo, reduz a paleta (24 cores;
+um 3º argumento muda isso) e acerta o contorno.
 
 Cada parte da campanha sabe se converter para o save com `to_dict()` / `from_dict()`
 (combatente, cidade, bando, mundo). Ao criar um atributo novo, inclua-o ali

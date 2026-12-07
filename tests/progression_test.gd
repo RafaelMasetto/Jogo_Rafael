@@ -313,7 +313,8 @@ func _test_art() -> void:
 				c.head_id = head
 				var tex := PixelArt.unit_texture(c, GameData.TEAM_ENEMY)
 				_check(tex != null and tex.get_width() > 0, "boneco de %s %s %s" % [race_id, class_id, head])
-		var plain := Combatant.create("espadachim", rng, false, race_id)
+		# Lanceiro: nenhuma raça tem arte pronta dele, então todas saem do desenho em código.
+		var plain := Combatant.create("lanceiro", rng, false, race_id)
 		plain.hair_color = Color("5a3a22")
 		var img := PixelArt.unit_texture(plain, GameData.TEAM_PLAYER).get_image()
 		heights[race_id] = img.get_used_rect().size.y
@@ -322,6 +323,33 @@ func _test_art() -> void:
 	_check(int(heights["anao"]) < int(heights["humano"]), "anão é mais baixo que humano")
 	for race_id in GameData.other_races():
 		_check(images[race_id].get_data() != images["humano"].get_data(), "%s não fica igual ao humano" % race_id)
+	var drawn := PixelArt.unit_texture(Combatant.create("lanceiro", rng, false, "anao"), 0)
+	_check(PixelArt.pixel_scale(drawn) == PixelArt.SCALE, "desenho em código usa a escala normal")
+
+	# Arte pronta (PNG): carrega, tem a própria escala e o inimigo troca o azul da roupa.
+	for art_id in PixelArt.UNIT_ART:
+		var parts: PackedStringArray = art_id.split("_")
+		var c := Combatant.create(parts[1], rng, false, parts[0])
+		var mine := PixelArt.unit_texture(c, GameData.TEAM_PLAYER)
+		var theirs := PixelArt.unit_texture(c, GameData.TEAM_ENEMY)
+		_check(mine != null and mine.get_width() > 0, "arte pronta de %s carrega" % art_id)
+		_check(PixelArt.pixel_scale(mine) == float(PixelArt.UNIT_ART[art_id]), "arte pronta de %s tem a própria escala" % art_id)
+		_check(mine.get_image().get_data() != theirs.get_image().get_data(), "arte pronta de %s muda de cor no inimigo" % art_id)
+		var strip := PixelArt.unit_idle_strip(c, GameData.TEAM_PLAYER)
+		if strip != null:
+			_check(strip.get_height() == mine.get_height() and strip.get_width() % mine.get_width() == 0 and strip.get_width() > mine.get_width(), "respiração de %s: quadros do tamanho do boneco parado" % art_id)
+			_check(PixelArt.pixel_scale(strip) == PixelArt.pixel_scale(mine), "respiração de %s tem a escala do boneco" % art_id)
+			_check(strip.get_image().get_data() != PixelArt.unit_idle_strip(c, GameData.TEAM_ENEMY).get_image().get_data(), "respiração de %s muda de cor no inimigo" % art_id)
+	_check(PixelArt.unit_idle_strip(Combatant.create("lanceiro", rng, false, "humano"), 0) == null, "boneco em código não tem respiração")
+
+	# Na batalha, o espadachim anão respira: o quadro muda com o tempo e o retrato fica parado.
+	var breather := BattleUnit.new()
+	breather.setup(Combatant.create("espadachim", rng, false, "anao"), GameData.TEAM_PLAYER, Vector2i.ZERO, Vector2.ZERO)
+	var first_frame := breather.sprite.frame
+	breather._process(0.4)
+	_check(breather.sprite.hframes > 1 and breather.sprite.frame != first_frame, "espadachim anão respira na batalha")
+	_check(breather.portrait.get_width() * breather.sprite.hframes == breather.sprite.texture.get_width(), "retrato é um quadro só")
+	breather.free()
 
 
 # ------------------------------------------------------------------ tela da companhia (cliques)

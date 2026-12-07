@@ -218,8 +218,10 @@ func _add_figure(c: Combatant, team: int, x: float) -> void:
 	var s := Sprite2D.new()
 	s.texture = PixelArt.unit_texture(c, team)
 	s.centered = false
-	s.offset = Vector2(-8, -20)  # pés no ponto de origem
+	var tex_size := s.texture.get_size()
+	s.offset = Vector2(-tex_size.x / 2.0, -tex_size.y)  # pés no ponto de origem
 	var facing := 1.0 if team == GameData.TEAM_PLAYER else -1.0
-	s.scale = Vector2(PixelArt.SCALE * facing, PixelArt.SCALE)
+	var px := PixelArt.pixel_scale(s.texture)
+	s.scale = Vector2(px * facing, px)
 	s.position = Vector2(x, _road_y(x) + 6.0)
 	add_child(s)

@@ -1,0 +1,119 @@
+{
+  "character": "Human woman base (paperdoll)",
+  "canvas": {
+    "width": 76,
+    "height": 76
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "de235ead-7307-4cf2-ac69-29194834c82e",
+      "slot": "hair",
+      "name": "hair_2 short cropped",
+      "description": "short cropped black hair",
+      "worn": false,
+      "folder": "items/hair-hair-2-short-cropped-717b619e",
+      "covers_hair": false
+    },
+    {
+      "item_id": "ec14d6f2-82cc-437c-918f-2b280221cd57",
+      "slot": "hair",
+      "name": "hair_3 long wavy",
+      "description": "long wavy red hair worn loose over the shoulders",
+      "worn": false,
+      "folder": "items/hair-hair-3-long-wavy-38210fb2",
+      "covers_hair": false
+    },
+    {
+      "item_id": "1881e5bf-c4b4-4153-8c33-31d1a3ba89df",
+      "slot": "hair",
+      "name": "hair_4 high ponytail",
+      "description": "platinum blond hair in a high ponytail",
+      "worn": false,
+      "folder": "items/hair-hair-4-high-ponytail-5547d3a0",
+      "covers_hair": false
+    },
+    {
+      "item_id": "22bc17b1-16d5-4a8b-a556-5c9d6601a672",
+      "slot": "hair",
+      "name": "hair_5 twin braids",
+      "description": "two long light blond braids hanging in front of the shoulders, Nordic style",
+      "worn": false,
+      "folder": "items/hair-hair-5-twin-braids-52796dc8",
+      "covers_hair": false
+    },
+    {
+      "item_id": "b46d8a50-61fa-48fc-8e5b-9a93dec94837",
+      "slot": "hair",
+      "name": "hair_6 bun",
+      "description": "dark brown hair tied in a neat bun with a few loose strands",
+      "worn": false,
+      "folder": "items/hair-hair-6-bun-d2cc8b50",
+      "covers_hair": false
+    },
+    {
+      "item_id": "b86b60d5-53fc-42a4-8288-abf96e069648",
+      "slot": "hair",
+      "name": "hair_7 warrior braid",
+      "description": "black hair with shaved sides and one long braid on top, warrior style",
+      "worn": false,
+      "folder": "items/hair-hair-7-warrior-braid-f8bc1d33",
+      "covers_hair": false
+    },
+    {
+      "item_id": "b8bf6b2f-7e6f-4b97-8164-1599e1f4348c",
+      "slot": "hair",
+      "name": "hair_8 long straight",
+      "description": "long straight chestnut hair with a fringe, falling to the middle of the back",
+      "worn": false,
+      "folder": "items/hair-hair-8-long-straight-b67f8418",
+      "covers_hair": false
+    },
+    {
+      "item_id": "3e2b65de-084f-49c7-86bd-6d9baf656d40",
+      "slot": "hair",
+      "name": "hair_1 long braid",
+      "description": "long brown hair tied back in a single thick braid",
+      "worn": true,
+      "folder": "items/hair-hair-1-long-braid-cbe52e29",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

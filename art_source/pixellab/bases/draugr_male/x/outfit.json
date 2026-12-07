@@ -1,0 +1,83 @@
+{
+  "character": "Draugr base (paperdoll)",
+  "canvas": {
+    "width": 80,
+    "height": 80
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "98af35e3-ffb6-4035-aefe-c225d225a6ff",
+      "slot": "hair",
+      "name": "hair_1 white hair + beard",
+      "description": "long lank white hair and a long ragged white beard",
+      "worn": false,
+      "folder": "items/hair-hair-1-white-hair-beard-b9215194",
+      "covers_hair": false
+    },
+    {
+      "item_id": "28040092-8f99-4c35-80bd-dffc54b38a30",
+      "slot": "hair",
+      "name": "hair_2 grey Norse braids",
+      "description": "grey hair in two long Norse braids and a braided grey beard",
+      "worn": false,
+      "folder": "items/hair-hair-2-grey-norse-braids-ad7d2a11",
+      "covers_hair": false
+    },
+    {
+      "item_id": "76538ce9-ba58-46ac-9787-2117a8578bbe",
+      "slot": "hair",
+      "name": "hair_3 torn scalp",
+      "description": "a rotting torn scalp with a few ragged patches of long dark brown hair left",
+      "worn": false,
+      "folder": "items/hair-hair-3-torn-scalp-e5baa17b",
+      "covers_hair": false
+    },
+    {
+      "item_id": "03f0ec55-1524-4211-9166-ed2f170b2a75",
+      "slot": "hair",
+      "name": "hair_4 matted black",
+      "description": "long matted tangled black hair falling over the face and shoulders",
+      "worn": true,
+      "folder": "items/hair-hair-4-matted-black-fb5ef160",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

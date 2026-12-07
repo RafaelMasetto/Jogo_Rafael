@@ -1,0 +1,36 @@
+{
+  "group_id": "6b70008f-2a57-470b-8cee-184c7652d9c1",
+  "states": [
+    {
+      "character": {
+        "id": "b1918fc2-fc6d-42cc-947a-a9ee47090795",
+        "name": "Idle",
+        "prompt": "grey timber wolf, lean and dangerous, standing on all four legs, low top-down view, pixel art",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "dog",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-07T20:29:20.842257+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-07T20:46:07.600237"
+}

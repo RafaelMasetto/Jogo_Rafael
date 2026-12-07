@@ -1,0 +1,83 @@
+{
+  "character": "Anao espadachim 48 (paperdoll)",
+  "canvas": {
+    "width": 68,
+    "height": 68
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "582e2576-1b2e-4941-ad50-44d44cf17dc0",
+      "slot": "hair",
+      "name": "hair_1 bald + red braided beard",
+      "description": "a long braided red beard reaching the belly, the head stays bald",
+      "worn": true,
+      "folder": "items/hair-hair-1-bald-red-braided-beard-dcb2dfcc",
+      "covers_hair": false
+    },
+    {
+      "item_id": "d746f230-3e1d-4345-99da-322f5278736c",
+      "slot": "hair",
+      "name": "hair_2 black + forked beard",
+      "description": "short black hair and a thick forked black beard",
+      "worn": false,
+      "folder": "items/hair-hair-2-black-forked-beard-26c9d659",
+      "covers_hair": false
+    },
+    {
+      "item_id": "725bea07-46f1-460c-b7cb-8e8d03a6bd26",
+      "slot": "hair",
+      "name": "hair_3 blond braids + ringed beard",
+      "description": "long blond hair in braids and a huge blond beard with small iron rings",
+      "worn": false,
+      "folder": "items/hair-hair-3-blond-braids-ringed-beard-4f8dd996",
+      "covers_hair": false
+    },
+    {
+      "item_id": "13da6b4c-0344-4c3e-975a-07bd90d52242",
+      "slot": "hair",
+      "name": "hair_4 grey topknot + long beard",
+      "description": "grey hair in a topknot and a long grey beard",
+      "worn": false,
+      "folder": "items/hair-hair-4-grey-topknot-long-beard-4aa7444b",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

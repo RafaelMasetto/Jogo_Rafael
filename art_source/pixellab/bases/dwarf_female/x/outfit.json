@@ -1,0 +1,83 @@
+{
+  "character": "Dwarf woman base (paperdoll)",
+  "canvas": {
+    "width": 72,
+    "height": 72
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "39310787-62e6-4d91-ba48-d46b95f9e488",
+      "slot": "hair",
+      "name": "hair_1 auburn braids",
+      "description": "thick auburn hair in two heavy braids",
+      "worn": false,
+      "folder": "items/hair-hair-1-auburn-braids-cb3c7c9a",
+      "covers_hair": false
+    },
+    {
+      "item_id": "e4569be4-9d13-4446-8126-d60b421017e9",
+      "slot": "hair",
+      "name": "hair_2 many black braids",
+      "description": "black hair in many small braids tied back",
+      "worn": false,
+      "folder": "items/hair-hair-2-many-black-braids-29b60e71",
+      "covers_hair": false
+    },
+    {
+      "item_id": "d8e3c201-6805-4fc9-9c70-0351aca4386e",
+      "slot": "hair",
+      "name": "hair_3 blond crown braid",
+      "description": "long blond hair braided into a crown around the head",
+      "worn": false,
+      "folder": "items/hair-hair-3-blond-crown-braid-475248e2",
+      "covers_hair": false
+    },
+    {
+      "item_id": "4d374981-ead0-4ee7-9ccb-5fcaef3ffc89",
+      "slot": "hair",
+      "name": "hair_4 loose copper",
+      "description": "long copper red hair worn loose with small braids at the temples",
+      "worn": true,
+      "folder": "items/hair-hair-4-loose-copper-ed7eb63b",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

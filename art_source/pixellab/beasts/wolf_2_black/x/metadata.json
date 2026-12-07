@@ -1,0 +1,36 @@
+{
+  "group_id": "fe7311aa-0c0f-4e92-9f00-8f7216c866c4",
+  "states": [
+    {
+      "character": {
+        "id": "60270452-9e52-4994-9032-f1136527cfb5",
+        "name": "Idle",
+        "prompt": "black wolf with yellow eyes, sleek and menacing, standing on all four legs, low top-down view, pixel art",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "dog",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-07T20:31:23.325517+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-07T20:46:09.418725"
+}

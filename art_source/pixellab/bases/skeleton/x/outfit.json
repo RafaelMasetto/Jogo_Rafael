@@ -1,0 +1,143 @@
+{
+  "character": "Skeleton base (paperdoll)",
+  "canvas": {
+    "width": 76,
+    "height": 76
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "bottoms",
+    "shoes",
+    "top",
+    "back",
+    "arms",
+    "shoulders",
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "75ecd6f9-6d09-4a6d-b974-63a9f79abf8c:bottoms:item",
+      "slot": "bottoms",
+      "name": "tattered cloth loincloth",
+      "description": "tattered cloth loincloth",
+      "worn": true,
+      "folder": "items/bottoms-tattered-cloth-loincloth-1752b178",
+      "covers_hair": false
+    },
+    {
+      "item_id": "75ecd6f9-6d09-4a6d-b974-63a9f79abf8c:shoes:item",
+      "slot": "shoes",
+      "name": "worn leather boots",
+      "description": "worn leather boots",
+      "worn": true,
+      "folder": "items/shoes-worn-leather-boots-7b94320c",
+      "covers_hair": false
+    },
+    {
+      "item_id": "75ecd6f9-6d09-4a6d-b974-63a9f79abf8c:top:item",
+      "slot": "top",
+      "name": "rusty chainmail shirt",
+      "description": "rusty chainmail shirt",
+      "worn": true,
+      "folder": "items/top-rusty-chainmail-shirt-1172a837",
+      "covers_hair": false
+    },
+    {
+      "item_id": "75ecd6f9-6d09-4a6d-b974-63a9f79abf8c:back:item",
+      "slot": "back",
+      "name": "brown leather backpack",
+      "description": "brown leather backpack",
+      "worn": true,
+      "folder": "items/back-brown-leather-backpack-454fc448",
+      "covers_hair": false
+    },
+    {
+      "item_id": "75ecd6f9-6d09-4a6d-b974-63a9f79abf8c:arms:item",
+      "slot": "arms",
+      "name": "worn leather arm bindings",
+      "description": "worn leather arm bindings",
+      "worn": true,
+      "folder": "items/arms-worn-leather-arm-bindings-5cdcf4e6",
+      "covers_hair": false
+    },
+    {
+      "item_id": "75ecd6f9-6d09-4a6d-b974-63a9f79abf8c:shoulders:item",
+      "slot": "shoulders",
+      "name": "rusty metal shoulder armour",
+      "description": "rusty metal shoulder armour",
+      "worn": true,
+      "folder": "items/shoulders-rusty-metal-shoulder-armour-19c7ccab",
+      "covers_hair": false
+    },
+    {
+      "item_id": "52e7041d-9931-491e-8119-7b7401e900ba",
+      "slot": "hair",
+      "name": "hair_1 white hair wisps",
+      "description": "long thin wisps of stringy white hair hanging from the top of the skull",
+      "worn": false,
+      "folder": "items/hair-hair-1-white-hair-wisps-528cc2fb",
+      "covers_hair": false
+    },
+    {
+      "item_id": "29cfc6ae-8811-4ac2-89e2-8f27c644fb60",
+      "slot": "hair",
+      "name": "hair_2 beard remnant",
+      "description": "a tattered ragged grey beard still clinging to the skull's jaw",
+      "worn": false,
+      "folder": "items/hair-hair-2-beard-remnant-68d31b21",
+      "covers_hair": false
+    },
+    {
+      "item_id": "d97ad493-daea-48de-8258-4469caee08f4",
+      "slot": "hair",
+      "name": "hair_3 moss + roots",
+      "description": "green moss and thin brown roots growing over the top of the skull and down the shoulders",
+      "worn": false,
+      "folder": "items/hair-hair-3-moss-roots-5669cb69",
+      "covers_hair": false
+    },
+    {
+      "item_id": "fbf4bda8-4004-4fd3-9529-01c6ab586325",
+      "slot": "hair",
+      "name": "hair_4 red runes (red)",
+      "description": "glowing red runes painted across the cracked skull and a jagged crack over one eye socket",
+      "worn": true,
+      "folder": "items/hair-hair-4-red-runes-red-843c6e9b",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

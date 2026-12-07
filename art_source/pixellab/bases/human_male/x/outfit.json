@@ -1,0 +1,119 @@
+{
+  "character": "Human man base (paperdoll)",
+  "canvas": {
+    "width": 76,
+    "height": 76
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "352d75b2-6c45-4feb-ba49-25f7c56ff0bd",
+      "slot": "hair",
+      "name": "hair_1 short + beard",
+      "description": "short brown hair and a short trimmed brown beard",
+      "worn": false,
+      "folder": "items/hair-hair-1-short-beard-fa5bf363",
+      "covers_hair": false
+    },
+    {
+      "item_id": "2bdb04f6-089f-4544-9e0c-1b38fc36d1e0",
+      "slot": "hair",
+      "name": "hair_2 ponytail + full beard",
+      "description": "long black hair tied in a ponytail and a full black beard",
+      "worn": false,
+      "folder": "items/hair-hair-2-ponytail-full-beard-be9668a2",
+      "covers_hair": false
+    },
+    {
+      "item_id": "f7b23cc9-525c-4d73-a368-8dfa7d48ab02",
+      "slot": "hair",
+      "name": "hair_3 bald + moustache",
+      "description": "a thick red handlebar moustache on a bald head (only the moustache, no hair on the scalp)",
+      "worn": false,
+      "folder": "items/hair-hair-3-bald-moustache-1c739fd1",
+      "covers_hair": false
+    },
+    {
+      "item_id": "8e1d7539-09f1-4048-a8a6-8c79aaa686bc",
+      "slot": "hair",
+      "name": "hair_4 curly blond",
+      "description": "curly golden blond hair and light stubble on the jaw",
+      "worn": false,
+      "folder": "items/hair-hair-4-curly-blond-77445c23",
+      "covers_hair": false
+    },
+    {
+      "item_id": "3794d708-55d8-4750-9d27-d095b2f34bd1",
+      "slot": "hair",
+      "name": "hair_5 grey veteran",
+      "description": "short grey hair with a receding hairline and a short grey beard, a veteran",
+      "worn": false,
+      "folder": "items/hair-hair-5-grey-veteran-413a2606",
+      "covers_hair": false
+    },
+    {
+      "item_id": "06023bec-79d6-4647-9802-fd78ea5d7308",
+      "slot": "hair",
+      "name": "hair_6 long + braided beard",
+      "description": "long brown hair and a braided brown beard, Norse style",
+      "worn": false,
+      "folder": "items/hair-hair-6-long-braided-beard-c55579c1",
+      "covers_hair": false
+    },
+    {
+      "item_id": "4d072ee3-2824-42e7-bb03-fe48f6ffcc8e",
+      "slot": "hair",
+      "name": "hair_7 messy, shaven",
+      "description": "messy short dark brown hair, clean-shaven, young",
+      "worn": false,
+      "folder": "items/hair-hair-7-messy-shaven-4cb0fb5c",
+      "covers_hair": false
+    },
+    {
+      "item_id": "12d8d55e-26e9-43b7-a68b-6a3276e75d35",
+      "slot": "hair",
+      "name": "hair_8 topknot + goatee",
+      "description": "black topknot with shaved sides and a black goatee",
+      "worn": true,
+      "folder": "items/hair-hair-8-topknot-goatee-23fa7f02",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

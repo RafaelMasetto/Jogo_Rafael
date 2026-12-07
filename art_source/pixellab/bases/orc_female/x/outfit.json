@@ -1,0 +1,83 @@
+{
+  "character": "Human woman base (paperdoll)",
+  "canvas": {
+    "width": 76,
+    "height": 76
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "93a26bd6-789e-430b-9237-310fb69cc43b",
+      "slot": "hair",
+      "name": "hair_1 long black braids",
+      "description": "long black hair in two thick braids falling over the shoulders, framing a pretty feminine face",
+      "worn": false,
+      "folder": "items/hair-hair-1-long-black-braids-eaebc846",
+      "covers_hair": false
+    },
+    {
+      "item_id": "eaa053fb-a7f5-4548-a9f5-1226fac723de",
+      "slot": "hair",
+      "name": "hair_2 braided mohawk",
+      "description": "a long braided black mohawk running down the back of the head, the sides shaved",
+      "worn": false,
+      "folder": "items/hair-hair-2-braided-mohawk-c27cccff",
+      "covers_hair": false
+    },
+    {
+      "item_id": "e9c6932d-54b9-4ad8-80a9-3899385e692f",
+      "slot": "hair",
+      "name": "hair_4 wild red mane",
+      "description": "a wild untamed mane of long curly red hair",
+      "worn": false,
+      "folder": "items/hair-hair-4-wild-red-mane-3e59802e",
+      "covers_hair": false
+    },
+    {
+      "item_id": "6221a67e-7826-467c-be40-dbd04f95c737",
+      "slot": "hair",
+      "name": "hair_3 low ponytail + white paint",
+      "description": "black hair pulled back into a low ponytail hanging down her back, and bold white war paint stripes across her cheeks",
+      "worn": true,
+      "folder": "items/hair-hair-3-low-ponytail-white-paint-589e8e73",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

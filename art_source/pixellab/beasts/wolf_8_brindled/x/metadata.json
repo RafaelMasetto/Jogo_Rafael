@@ -1,0 +1,36 @@
+{
+  "group_id": "6a4c615d-a3f0-468b-a060-4b05a43344ca",
+  "states": [
+    {
+      "character": {
+        "id": "e546e1ef-a06b-4ae3-b43b-e9959089c627",
+        "name": "Idle",
+        "prompt": "brindled grey-brown wolf with a pale belly and a thick neck ruff, alert, standing on all four legs, low top-down view, pixel art",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "dog",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-07T20:33:55.411852+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-07T20:46:20.550028"
+}

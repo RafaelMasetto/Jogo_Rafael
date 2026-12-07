@@ -1,0 +1,74 @@
+{
+  "character": "Winged woman base (paperdoll)",
+  "canvas": {
+    "width": 72,
+    "height": 72
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "8de41956-e88e-423e-b5fb-00793880432b",
+      "slot": "hair",
+      "name": "hair_2 white plume crest",
+      "description": "a flowing crest of long white plumes down the back of the head",
+      "worn": false,
+      "folder": "items/hair-hair-2-white-plume-crest-3582a438",
+      "covers_hair": false
+    },
+    {
+      "item_id": "848818e5-e745-4bab-86e9-9a6b8badbffa",
+      "slot": "hair",
+      "name": "hair_3 beaded tassels",
+      "description": "two long braided feather tassels with small beads hanging behind the head",
+      "worn": true,
+      "folder": "items/hair-hair-3-beaded-tassels-ce12b6f6",
+      "covers_hair": false
+    },
+    {
+      "item_id": "4bf7175c-b0bc-4699-a72d-87463009098d",
+      "slot": "hair",
+      "name": "hair_4 spiky dark crest",
+      "description": "a short spiky crest of dark slate feathers on top of the head",
+      "worn": false,
+      "folder": "items/hair-hair-4-spiky-dark-crest-8d706e75",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

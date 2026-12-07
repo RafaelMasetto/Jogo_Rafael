@@ -1,0 +1,36 @@
+{
+  "group_id": "2171e396-ef8e-42df-b46e-3c3d88068db0",
+  "states": [
+    {
+      "character": {
+        "id": "13580c39-0f99-4024-840c-8d001b24cc32",
+        "name": "Idle",
+        "prompt": "a giant venomous spider with a red and black striped body and legs, a bulbous striped abdomen, dripping fangs, standing on all eight legs",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "custom",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-07T20:44:36.279192+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-07T20:46:26.637033"
+}

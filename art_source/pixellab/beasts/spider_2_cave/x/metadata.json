@@ -1,0 +1,36 @@
+{
+  "group_id": "b2bb9bba-ebc0-4a6a-9646-26a22ff71fd3",
+  "states": [
+    {
+      "character": {
+        "id": "fc36472e-6f0f-4777-918c-50bf5b7825f5",
+        "name": "Idle",
+        "prompt": "a giant pale bone-white cave spider, eight long thin legs, many small milky eyes, translucent ghostly carapace, standing on all eight legs",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "custom",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-07T20:41:50.901387+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-07T20:46:24.848645"
+}

@@ -1,0 +1,83 @@
+{
+  "character": "Human woman base (paperdoll)",
+  "canvas": {
+    "width": 76,
+    "height": 76
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "09ec73e0-2d2d-4168-a11b-03c0fd98eeb4",
+      "slot": "hair",
+      "name": "hair_1 long silver",
+      "description": "long straight silver hair falling to the waist",
+      "worn": false,
+      "folder": "items/hair-hair-1-long-silver-30f81585",
+      "covers_hair": false
+    },
+    {
+      "item_id": "b3a5d160-3711-46d3-bc4d-d893cd29edd9",
+      "slot": "hair",
+      "name": "hair_2 golden braid",
+      "description": "long golden hair in an intricate braid over one shoulder",
+      "worn": false,
+      "folder": "items/hair-hair-2-golden-braid-276f122a",
+      "covers_hair": false
+    },
+    {
+      "item_id": "6b0045f4-d842-4a14-98f6-e26ab245dd3c",
+      "slot": "hair",
+      "name": "hair_3 black topknot",
+      "description": "black hair in a high topknot with long loose strands framing the face",
+      "worn": true,
+      "folder": "items/hair-hair-3-black-topknot-24f8536b",
+      "covers_hair": false
+    },
+    {
+      "item_id": "b8584bdb-8b1d-40a6-974c-bc790a8b79a0",
+      "slot": "hair",
+      "name": "hair_4 wavy auburn",
+      "description": "long wavy auburn hair with a small braid at the temple",
+      "worn": false,
+      "folder": "items/hair-hair-4-wavy-auburn-833ed9cd",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

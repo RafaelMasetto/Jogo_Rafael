@@ -1,0 +1,36 @@
+{
+  "group_id": "0d872849-24cd-4c80-a5d9-b4d90db9b500",
+  "states": [
+    {
+      "character": {
+        "id": "9cdb1dec-04f3-4e8c-a2c4-e60acfbb68af",
+        "name": "Idle",
+        "prompt": "huge Norse warg, a monstrous dark grey wolf with a bristling mane and long fangs, bigger and heavier than a normal wolf, standing on all four legs, low top-down view, pixel art",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "dog",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-07T20:33:25.508204+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-07T20:46:18.673027"
+}

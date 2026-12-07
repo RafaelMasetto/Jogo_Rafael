@@ -1,0 +1,119 @@
+{
+  "character": "Goblin man base (paperdoll)",
+  "canvas": {
+    "width": 72,
+    "height": 72
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "e0eeecbf-bc55-4cf2-81d6-7a9c6eb4b4ad",
+      "slot": "hair",
+      "name": "hair_1 scraggly black tufts",
+      "description": "scraggly thin tufts of black hair sticking out on top of the head",
+      "worn": false,
+      "folder": "items/hair-hair-1-scraggly-black-tufts-ea78013f",
+      "covers_hair": false
+    },
+    {
+      "item_id": "1a23ac8d-4d5d-4901-86c5-f758c1448b0d",
+      "slot": "hair",
+      "name": "hair_2 greasy red tuft",
+      "description": "a single greasy red tuft of hair on top of the bald head",
+      "worn": false,
+      "folder": "items/hair-hair-2-greasy-red-tuft-0823f48e",
+      "covers_hair": false
+    },
+    {
+      "item_id": "7876cc03-b152-4d15-b674-fa9129be0e93",
+      "slot": "hair",
+      "name": "hair_3 stringy white",
+      "description": "long thin stringy white hair hanging down from a balding head, an old goblin",
+      "worn": false,
+      "folder": "items/hair-hair-3-stringy-white-882322d6",
+      "covers_hair": false
+    },
+    {
+      "item_id": "25ba831f-f67c-4cbd-a4eb-d9a421a916ac",
+      "slot": "hair",
+      "name": "hair_4 bone topknot",
+      "description": "a black topknot tied up with a small white bone on top of the head",
+      "worn": false,
+      "folder": "items/hair-hair-4-bone-topknot-4f7f29eb",
+      "covers_hair": false
+    },
+    {
+      "item_id": "3259c44d-9623-435b-b1f0-0bbe22d02d69",
+      "slot": "hair",
+      "name": "hair_5 bald + blue woad",
+      "description": "blue woad war paint swirls on the bald scalp and face",
+      "worn": false,
+      "folder": "items/hair-hair-5-bald-blue-woad-a67ad9f2",
+      "covers_hair": false
+    },
+    {
+      "item_id": "4d29e095-c9f8-4161-9d1d-7660f09e57a9",
+      "slot": "hair",
+      "name": "hair_6 orange mohawk",
+      "description": "a short spiky bright orange mohawk",
+      "worn": false,
+      "folder": "items/hair-hair-6-orange-mohawk-e98ec48a",
+      "covers_hair": false
+    },
+    {
+      "item_id": "846524ca-4ecb-4019-b370-cafd58b6e370",
+      "slot": "hair",
+      "name": "hair_7 hairy ears + brows",
+      "description": "bushy grey eyebrows and tufts of grey hair growing from the big pointed ears",
+      "worn": false,
+      "folder": "items/hair-hair-7-hairy-ears-brows-be5ea925",
+      "covers_hair": false
+    },
+    {
+      "item_id": "46c45489-8457-4d5b-904b-fc21d7a4cc77",
+      "slot": "hair",
+      "name": "hair_8 feathered braids",
+      "description": "messy black hair in a few short braids with small bird feathers tied in",
+      "worn": true,
+      "folder": "items/hair-hair-8-feathered-braids-3ce5cbdf",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

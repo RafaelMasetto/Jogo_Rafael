@@ -1,0 +1,83 @@
+{
+  "character": "Elf man base (paperdoll)",
+  "canvas": {
+    "width": 80,
+    "height": 80
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "e16e3830-f54d-4284-b88e-a4e694448147",
+      "slot": "hair",
+      "name": "hair_1 long pale blond",
+      "description": "long straight pale blond hair falling past the shoulders",
+      "worn": true,
+      "folder": "items/hair-hair-1-long-pale-blond-846c57f7",
+      "covers_hair": false
+    },
+    {
+      "item_id": "b5c8f189-d24f-42a4-aabe-2858f7efae24",
+      "slot": "hair",
+      "name": "hair_2 black side braids",
+      "description": "long black hair with thin braids at the sides",
+      "worn": false,
+      "folder": "items/hair-hair-2-black-side-braids-051b5f86",
+      "covers_hair": false
+    },
+    {
+      "item_id": "5cef62e0-3f90-4053-88fd-773a197dee01",
+      "slot": "hair",
+      "name": "hair_3 silver ponytail",
+      "description": "silver hair tied back in a low ponytail",
+      "worn": false,
+      "folder": "items/hair-hair-3-silver-ponytail-032e9757",
+      "covers_hair": false
+    },
+    {
+      "item_id": "58ff42ca-76dd-4b5e-b291-e59f8c331837",
+      "slot": "hair",
+      "name": "hair_4 short copper",
+      "description": "short copper red hair swept back",
+      "worn": false,
+      "folder": "items/hair-hair-4-short-copper-0d137d26",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

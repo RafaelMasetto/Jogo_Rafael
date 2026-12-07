@@ -1,0 +1,83 @@
+{
+  "character": "Goblin woman base (paperdoll)",
+  "canvas": {
+    "width": 76,
+    "height": 76
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "b7291728-0aeb-42f5-b26d-4f0881463e75",
+      "slot": "hair",
+      "name": "hair_1 black pigtails",
+      "description": "messy black hair in two short pigtails, framing a cute feminine face",
+      "worn": false,
+      "folder": "items/hair-hair-1-black-pigtails-41f8a4c9",
+      "covers_hair": false
+    },
+    {
+      "item_id": "f2dbf648-ac03-4ff7-94ca-3b5ba47eebbd",
+      "slot": "hair",
+      "name": "hair_2 orange pixie cut",
+      "description": "a short messy bright orange pixie cut",
+      "worn": false,
+      "folder": "items/hair-hair-2-orange-pixie-cut-fe93b526",
+      "covers_hair": false
+    },
+    {
+      "item_id": "140f01d7-ac75-439c-9b3d-43d164dbad0b",
+      "slot": "hair",
+      "name": "hair_3 long white braid",
+      "description": "one long white braid hanging over her shoulder",
+      "worn": false,
+      "folder": "items/hair-hair-3-long-white-braid-25624e2d",
+      "covers_hair": false
+    },
+    {
+      "item_id": "77a1857c-d92b-49a9-ae90-9d81523f06a8",
+      "slot": "hair",
+      "name": "hair_4 purple ponytail + bones",
+      "description": "a high purple ponytail tied with small white bone ornaments",
+      "worn": true,
+      "folder": "items/hair-hair-4-purple-ponytail-bones-714d162a",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

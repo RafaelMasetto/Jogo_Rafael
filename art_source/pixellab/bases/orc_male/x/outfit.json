@@ -1,0 +1,119 @@
+{
+  "character": "Orc man base (paperdoll)",
+  "canvas": {
+    "width": 72,
+    "height": 72
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "8ca97835-2150-4443-819c-cb24cada6c2e",
+      "slot": "hair",
+      "name": "hair_1 black topknot",
+      "description": "black hair in a tall topknot, the sides shaved",
+      "worn": false,
+      "folder": "items/hair-hair-1-black-topknot-e41a836c",
+      "covers_hair": false
+    },
+    {
+      "item_id": "5bbffd38-c1ac-47b9-b7fb-3030d3222c7b",
+      "slot": "hair",
+      "name": "hair_2 braids + beard",
+      "description": "long black hair in thick braids and a short braided black beard",
+      "worn": false,
+      "folder": "items/hair-hair-2-braids-beard-02d26bc4",
+      "covers_hair": false
+    },
+    {
+      "item_id": "b8b7c773-ec79-4163-aaf3-42ba06f6da4f",
+      "slot": "hair",
+      "name": "hair_3 mohawk",
+      "description": "a tall spiky black mohawk",
+      "worn": false,
+      "folder": "items/hair-hair-3-mohawk-4bcc95a5",
+      "covers_hair": false
+    },
+    {
+      "item_id": "5931ece4-195f-4f6c-a9ec-951126403abe",
+      "slot": "hair",
+      "name": "hair_4 bald + skull paint",
+      "description": "white tribal war paint on the bald scalp and face, like a skull",
+      "worn": false,
+      "folder": "items/hair-hair-4-bald-skull-paint-74765fc7",
+      "covers_hair": false
+    },
+    {
+      "item_id": "396ae0ae-d974-40a6-836c-7b38c8b89725",
+      "slot": "hair",
+      "name": "hair_5 grey warchief",
+      "description": "long greasy grey hair hanging past the shoulders and a thin grey beard, an old orc warchief",
+      "worn": false,
+      "folder": "items/hair-hair-5-grey-warchief-bfe2fcd7",
+      "covers_hair": false
+    },
+    {
+      "item_id": "d04b71a6-be9d-45c3-92ee-01f645cee56b",
+      "slot": "hair",
+      "name": "hair_6 red paint + mane",
+      "description": "a shaggy black mane of hair and red war paint stripes across the eyes and cheeks",
+      "worn": false,
+      "folder": "items/hair-hair-6-red-paint-mane-73194c67",
+      "covers_hair": false
+    },
+    {
+      "item_id": "47471b42-15ff-4eed-ae85-dd33a3a6dc23",
+      "slot": "hair",
+      "name": "hair_7 bone-bead braids",
+      "description": "many small black braids decorated with white bone beads, hanging to the shoulders",
+      "worn": false,
+      "folder": "items/hair-hair-7-bone-bead-braids-ab474c1a",
+      "covers_hair": false
+    },
+    {
+      "item_id": "9f7816eb-a4ab-4d5c-9fa3-90f9bb95737c",
+      "slot": "hair",
+      "name": "hair_8 ponytail + scar",
+      "description": "a long black ponytail tied at the back of the head and a jagged pale scar across the face",
+      "worn": true,
+      "folder": "items/hair-hair-8-ponytail-scar-3ed54276",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

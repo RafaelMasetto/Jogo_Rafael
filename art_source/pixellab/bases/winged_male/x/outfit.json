@@ -1,0 +1,74 @@
+{
+  "character": "Winged man base (paperdoll)",
+  "canvas": {
+    "width": 76,
+    "height": 76
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "hair"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "cdf49590-48e9-44c7-b6dc-3c4292653a82",
+      "slot": "hair",
+      "name": "hair_2 feather crest",
+      "description": "a tall crest of long brown head feathers sweeping backwards",
+      "worn": false,
+      "folder": "items/hair-hair-2-feather-crest-64d21d8f",
+      "covers_hair": false
+    },
+    {
+      "item_id": "0fdf5b7d-4841-42f9-894e-64463b80bdaa",
+      "slot": "hair",
+      "name": "hair_4 feather tassels",
+      "description": "long braided feather tassels with bone beads hanging from the back of the head",
+      "worn": false,
+      "folder": "items/hair-hair-4-feather-tassels-33fc7771",
+      "covers_hair": false
+    },
+    {
+      "item_id": "3d06f410-21bd-48e8-a69c-c10b19a15ce6",
+      "slot": "hair",
+      "name": "hair_3 owl tufts (brown)",
+      "description": "brown owl-like tufts of feathers sticking up like ears",
+      "worn": true,
+      "folder": "items/hair-hair-3-owl-tufts-brown-558f0e97",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

@@ -1,0 +1,12 @@
+# Cache do Godot (é recriado automaticamente)
+.godot/
+
+# Godot portátil baixado localmente (o tools/.gdignore fica no repositório)
+tools/godot/
+
+# Builds exportados
+export/
+
+# Lixo do Windows
+Thumbs.db
+desktop.ini

@@ -1,0 +1,143 @@
+class_name UIStyle
+extends RefCounted
+## Estilo visual compartilhado pelas interfaces (cores, painéis, botões, rótulos).
+
+const SCREEN := Vector2(1280, 720)
+const TEXT := Color(0.92, 0.86, 0.74)
+const MUTED := Color(0.72, 0.66, 0.53)
+const GOLD := Color(0.88, 0.69, 0.38)
+const BAD := Color(0.85, 0.3, 0.25)
+
+
+static func make_theme() -> Theme:
+	var t := Theme.new()
+	t.default_font_size = 16
+	t.set_stylebox("panel", "PanelContainer", box(Color(0.137, 0.106, 0.078), Color(0.48, 0.36, 0.2), 3))
+	var boxes := _button_boxes()
+	for state in boxes:
+		t.set_stylebox(state, "Button", boxes[state])
+	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	t.set_color("font_color", "Button", Color(0.95, 0.89, 0.75))
+	t.set_color("font_hover_color", "Button", Color(1.0, 0.95, 0.82))
+	t.set_color("font_pressed_color", "Button", GOLD)
+	t.set_color("font_disabled_color", "Button", Color(0.43, 0.38, 0.31))
+	t.set_color("font_color", "Label", TEXT)
+	t.set_color("default_color", "RichTextLabel", Color(0.85, 0.8, 0.69))
+	t.set_font_size("normal_font_size", "RichTextLabel", 14)
+	t.set_stylebox("panel", "TooltipPanel", box(Color(0.08, 0.06, 0.05), GOLD, 2))
+	t.set_color("font_color", "TooltipLabel", TEXT)
+	return t
+
+
+static func box(bg: Color, border: Color, border_w: int) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(border_w)
+	s.set_content_margin_all(10)
+	return s
+
+
+static func flat(color: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = color
+	return s
+
+
+static func label(text: String, font_size: int = 16, color: Color = TEXT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+
+static func wrapped_label(text: String, font_size: int = 14, color: Color = MUTED) -> Label:
+	var l := label(text, font_size, color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
+## Fundo dos botões em cada estado (normal, passando o mouse, apertado, desligado).
+static func _button_boxes() -> Dictionary:
+	return {
+		"normal": box(Color(0.29, 0.22, 0.15), Color(0.63, 0.48, 0.27), 2),
+		"hover": box(Color(0.37, 0.27, 0.19), GOLD, 2),
+		"pressed": box(Color(0.2, 0.15, 0.1), GOLD, 2),
+		"disabled": box(Color(0.17, 0.14, 0.11), Color(0.29, 0.24, 0.19), 2),
+	}
+
+
+static func button(text: String, width: float) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(width, 44)
+	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return b
+
+
+## Botão baixo, para quadros apertados (talentos, equipamento, bagagem).
+static func small_button(text: String, width: float, font_size := 14) -> Button:
+	var b := button(text, width)
+	b.custom_minimum_size.y = 28
+	b.add_theme_font_size_override("font_size", font_size)
+	var boxes := _button_boxes()
+	for state in boxes:
+		var sb: StyleBoxFlat = boxes[state]
+		sb.content_margin_top = 3
+		sb.content_margin_bottom = 3
+		sb.content_margin_left = 8
+		sb.content_margin_right = 8
+		b.add_theme_stylebox_override(state, sb)
+	return b
+
+
+## Retrato emoldurado de um sprite.
+static func portrait(texture: Texture2D, size: Vector2) -> PanelContainer:
+	var frame := PanelContainer.new()
+	var b := box(Color(0.08, 0.065, 0.05), Color(0.35, 0.27, 0.19), 2)
+	b.set_content_margin_all(2)
+	frame.add_theme_stylebox_override("panel", b)
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tr := TextureRect.new()
+	tr.texture = texture
+	tr.custom_minimum_size = size
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(tr)
+	return frame
+
+
+static func hp_bar(hp: int, max_hp: int, min_size: Vector2) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = min_size
+	bar.max_value = max_hp
+	bar.value = hp
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_theme_stylebox_override("background", flat(Color(0.23, 0.1, 0.09)))
+	bar.add_theme_stylebox_override("fill", flat(GameData.hp_color(float(hp) / float(maxi(1, max_hp)))))
+	return bar
+
+
+## Painel de dica que segue o mouse (não bloqueia cliques).
+static func tooltip_panel() -> PanelContainer:
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var b := box(Color(0.08, 0.06, 0.05, 0.94), GOLD, 2)
+	b.set_content_margin_all(8)
+	p.add_theme_stylebox_override("panel", b)
+	p.visible = false
+	return p
+
+
+## Remove e libera todos os filhos de um nó (seguro mesmo dentro de um sinal de botão).
+static func clear_children(node: Node) -> void:
+	for child in node.get_children():
+		node.remove_child(child)
+		child.queue_free()

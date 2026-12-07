@@ -1,45 +1,45 @@
 class_name BattleGrid
 extends Node2D
-## Grid quadrado do campo de batalha: terreno, obstáculos, caminhos e destaques.
+## Square grid of the battlefield: terrain, obstacles, paths and highlights.
 ##
-## Toda a matemática de "casas" fica aqui. Se um dia quisermos um grid
-## hexagonal, é este arquivo que muda (vizinhos, distância e desenho).
+## All the "tile" math lives here. If we ever want a hex grid,
+## this is the file that changes (neighbors, distance and drawing).
 
 const TILE := 64
 const DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 var width := 0
 var height := 0
-var blocked := {}     # Vector2i -> true (casas que ninguém pisa)
-var obstacles := {}   # Vector2i -> "arvore" | "pedra"
-var terrain := {}     # Vector2i -> "grama" | "flores" | "estrada"
+var blocked := {}     # Vector2i -> true (tiles nobody can step on)
+var obstacles := {}   # Vector2i -> "tree" | "rock"
+var terrain := {}     # Vector2i -> "grass" | "flowers" | "road"
 
 var _tile_tex := {}
 var _move_cells: Array = []
 var _attack_cells: Array = []
 var _path_cells: Array = []
-## Casas do caminho em que o passo sai da zona de controle inimiga (pontos em laranja).
+## Path tiles where the step leaves the enemy zone of control (orange dots).
 var _risky_cells: Array = []
-## Casas azuis coladas em inimigos: sair delas provoca ataque livre (borda âmbar).
+## Blue tiles next to enemies: leaving them provokes a free attack (amber border).
 var _zoc_cells: Dictionary = {}
 var _active_cell := Vector2i(-1, -1)
 var _hover_cell := Vector2i(-1, -1)
 
 
-## Gera um mapa aleatório com árvores e pedras (e uma estrada no "campo").
-## kind: "campo", "floresta" ou "colinas" — muda a quantidade de obstáculos.
-## As duas colunas de cada borda ficam livres para o posicionamento das tropas.
-func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "campo") -> void:
+## Generates a random map with trees and rocks (and a road on the "field").
+## kind: "field", "forest" or "hills" — changes the amount of obstacles.
+## The two columns on each edge stay clear for deploying the troops.
+func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field") -> void:
 	width = w
 	height = h
 	var min_obstacles := 6
 	var max_obstacles := 10
 	var tree_chance := 0.55
-	if kind == "floresta":
+	if kind == "forest":
 		min_obstacles = 13
 		max_obstacles = 17
 		tree_chance = 0.9
-	elif kind == "colinas":
+	elif kind == "hills":
 		min_obstacles = 9
 		max_obstacles = 13
 		tree_chance = 0.2
@@ -47,14 +47,14 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "campo"
 	terrain.clear()
 	for y in h:
 		for x in w:
-			terrain[Vector2i(x, y)] = "flores" if rng.randf() < 0.12 else "grama"
-	if kind == "campo":
+			terrain[Vector2i(x, y)] = "flowers" if rng.randf() < 0.12 else "grass"
+	if kind == "field":
 		var road_y := rng.randi_range(2, h - 3)
 		for x in w:
-			terrain[Vector2i(x, road_y)] = "estrada"
+			terrain[Vector2i(x, road_y)] = "road"
 			if x < w - 1 and rng.randf() < 0.3:
 				road_y = clampi(road_y + (1 if rng.randf() < 0.5 else -1), 1, h - 2)
-				terrain[Vector2i(x, road_y)] = "estrada"
+				terrain[Vector2i(x, road_y)] = "road"
 
 	for attempt in 100:
 		blocked.clear()
@@ -64,10 +64,10 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "campo"
 		while obstacles.size() < wanted and tries < 500:
 			tries += 1
 			var c := Vector2i(rng.randi_range(2, w - 3), rng.randi_range(0, h - 1))
-			if blocked.has(c) or terrain[c] == "estrada":
+			if blocked.has(c) or terrain[c] == "road":
 				continue
 			blocked[c] = true
-			obstacles[c] = "arvore" if rng.randf() < tree_chance else "pedra"
+			obstacles[c] = "tree" if rng.randf() < tree_chance else "rock"
 		if _all_connected():
 			break
 
@@ -77,7 +77,7 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "campo"
 	queue_redraw()
 
 
-# ------------------------------------------------------------------ geometria
+# ------------------------------------------------------------------ geometry
 
 func in_bounds(c: Vector2i) -> bool:
 	return c.x >= 0 and c.y >= 0 and c.x < width and c.y < height
@@ -87,7 +87,7 @@ func is_walkable(c: Vector2i) -> bool:
 	return in_bounds(c) and not blocked.has(c)
 
 
-## Posição dos "pés" de quem está na casa (parte de baixo, centralizada).
+## Position of the "feet" of whoever is on the tile (bottom part, centered).
 func cell_to_world(c: Vector2i) -> Vector2:
 	return Vector2(c.x * TILE + TILE / 2.0, c.y * TILE + TILE - 4.0)
 
@@ -104,17 +104,17 @@ static func manhattan(a: Vector2i, b: Vector2i) -> int:
 	return absi(a.x - b.x) + absi(a.y - b.y)
 
 
-# ------------------------------------------------------------------ caminhos
+# ------------------------------------------------------------------ paths
 
-## Busca em largura a partir de "origin", andando no máximo "max_steps" casas
-## e desviando de obstáculos e das casas em "occupied".
-## Retorna {casa: {"dist": passos, "prev": casa anterior}}.
+## Breadth-first search from "origin", walking at most "max_steps" tiles
+## and going around obstacles and the tiles in "occupied".
+## Returns {tile: {"dist": steps, "prev": previous tile}}.
 ##
-## "danger": casas de onde sair é arriscado (zona de controle inimiga). Se vier
-## preenchido, cada casa recebe o caminho com MENOS saídas arriscadas (e, empatando,
-## o mais curto), e o resultado ganha "risk" e "path" (ver path_to()).
-## "flying": voa por cima de obstáculos e de gente, mas só pousa em casa livre
-## (o resultado só traz casas onde dá para pousar, cada uma com o caminho inteiro em "path").
+## "danger": tiles that are risky to leave (enemy zone of control). If given,
+## each tile gets the path with the FEWEST risky exits (and, on a tie,
+## the shortest), and the result gains "risk" and "path" (see path_to()).
+## "flying": flies over obstacles and people, but only lands on a free tile
+## (the result only has tiles where it can land, each with the full path in "path").
 func flood(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary = {}, flying := false) -> Dictionary:
 	if not danger.is_empty() or flying:
 		return _flood_safe(origin, max_steps, occupied, danger, flying)
@@ -134,8 +134,8 @@ func flood(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dicti
 	return result
 
 
-## Distância (em passos, ignorando unidades) de cada casa até a fonte mais próxima.
-## "flying": conta o caminho por cima dos obstáculos também.
+## Distance (in steps, ignoring units) from each tile to the nearest source.
+## "flying": also counts the path over obstacles.
 func distance_field(sources: Array, flying := false) -> Dictionary:
 	var dist := {}
 	var frontier: Array = []
@@ -154,12 +154,12 @@ func distance_field(sources: Array, flying := false) -> Dictionary:
 	return dist
 
 
-## Versão de flood() que evita sair de casas perigosas (e que também serve para quem voa).
-## Vai em camadas (casas alcançadas com exatamente k passos), guardando para cada casa
-## o menor número de saídas arriscadas; no fim, cada casa fica com o menor risco e,
-## entre os de mesmo risco, o menor número de passos.
-## Quem voa atravessa obstáculos e gente, mas essas casas ficam fora do resultado
-## (são só passagem: não dá para parar nelas).
+## Version of flood() that avoids leaving dangerous tiles (and also works for flyers).
+## Goes in layers (tiles reached in exactly k steps), keeping for each tile
+## the lowest number of risky exits; at the end, each tile gets the lowest risk and,
+## among those with the same risk, the fewest steps.
+## Flyers pass over obstacles and people, but those tiles are left out of the result
+## (they are only passed through: you cannot stop on them).
 func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary, flying := false) -> Dictionary:
 	var layers: Array = [{origin: {"risk": 0, "prev": origin}}]
 	for k in range(1, max_steps + 1):
@@ -185,10 +185,10 @@ func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger:
 			var cell: Vector2i = c
 			var risk: int = layer[cell]["risk"]
 			if not is_walkable(cell) or occupied.has(cell):
-				continue  # (só acontece voando) passa por cima, mas não pousa
+				continue  # (only happens when flying) passes over, but does not land
 			if result.has(cell) and int(result[cell]["risk"]) <= risk:
 				continue
-			# Refaz o caminho voltando camada por camada.
+			# Rebuilds the path going back layer by layer.
 			var path: Array = [cell]
 			var back := cell
 			for j in range(k, 1, -1):
@@ -198,7 +198,7 @@ func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger:
 	return result
 
 
-## Reconstrói o caminho até "target" usando o resultado de flood() (sem a origem).
+## Rebuilds the path to "target" using the result of flood() (without the origin).
 static func path_to(flood_result: Dictionary, target: Vector2i) -> Array:
 	var path: Array = []
 	if not flood_result.has(target):
@@ -217,11 +217,11 @@ func _all_connected() -> bool:
 	return reached.size() == width * height - blocked.size()
 
 
-# ------------------------------------------------------------------ linha de visão
+# ------------------------------------------------------------------ line of sight
 
-## Casas que a linha reta entre os centros de "a" e "b" atravessa (sem as pontas).
-## Cada casa conta como um quadrado um pouco menor que o real, então raspar
-## o cantinho de uma casa não conta. O resultado é o mesmo de "a" para "b" e de "b" para "a".
+## Tiles that the straight line between the centers of "a" and "b" crosses (without the ends).
+## Each tile counts as a square a bit smaller than the real one, so grazing
+## the corner of a tile does not count. The result is the same from "a" to "b" and from "b" to "a".
 func line_cells(a: Vector2i, b: Vector2i) -> Array:
 	var cells: Array = []
 	var p0 := Vector2(a)
@@ -236,15 +236,15 @@ func line_cells(a: Vector2i, b: Vector2i) -> Array:
 	return cells
 
 
-## A linha está livre de árvores e pedras? "ignore_trees": só pedras bloqueiam (Filho do bosque).
+## Is the line clear of trees and rocks? "ignore_trees": only rocks block (Forest-born).
 func clear_line(a: Vector2i, b: Vector2i, ignore_trees := false) -> bool:
 	for c in line_cells(a, b):
-		if blocked.has(c) and not (ignore_trees and obstacles.get(c, "") == "arvore"):
+		if blocked.has(c) and not (ignore_trees and obstacles.get(c, "") == "tree"):
 			return false
 	return true
 
 
-## Teste do segmento p0 → p0+d contra uma caixa (método das "fatias").
+## Tests the segment p0 → p0+d against a box ("slab" method).
 static func _segment_hits_box(p0: Vector2, d: Vector2, lo: Vector2, hi: Vector2) -> bool:
 	var t_min := 0.0
 	var t_max := 1.0
@@ -262,7 +262,7 @@ static func _segment_hits_box(p0: Vector2, d: Vector2, lo: Vector2, hi: Vector2)
 	return true
 
 
-# ------------------------------------------------------------------ destaques
+# ------------------------------------------------------------------ highlights
 
 func set_highlights(move_cells: Array, attack_cells: Array, zoc_cells: Dictionary = {}) -> void:
 	_move_cells = move_cells

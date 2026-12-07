@@ -1,17 +1,17 @@
 extends SceneTree
-## Converte uma imagem "estilo pixel art" gerada por IA (ex.: Gemini) num sprite de verdade.
+## Turns an AI-generated "pixel art style" image (e.g. from Gemini) into a real sprite.
 ##
-## A IA entrega uma imagem grande em que cada "pixel" do desenho ocupa vários pixels
-## (e com ruído de JPEG). Aqui:
-##   1. o fundo de cor chapada (magenta, de preferência) vira transparente;
-##   2. o tamanho do "pixel" e o alinhamento da grade são descobertos pelas bordas do desenho;
-##   3. cada célula da grade vira um pixel (mediana do miolo da célula);
-##   4. a paleta é reduzida (k-means) e o contorno ganha a cor de contorno do jogo.
+## The AI delivers a large image where each "pixel" of the drawing takes up several pixels
+## (and has JPEG noise). Here:
+##   1. the flat-colored background (magenta, preferably) becomes transparent;
+##   2. the "pixel" size and the grid alignment are found from the drawing's edges;
+##   3. each grid cell becomes one pixel (median of the cell's core);
+##   4. the palette is reduced (k-means) and the outline gets the game's outline color.
 ##
-## Uso (na pasta do projeto):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/sprite_converter.gd -- ENTRADA SAIDA.png [CORES=24] [TAMANHO_DO_PIXEL]
-## ENTRADA e SAIDA são caminhos absolutos. O resultado vai para assets/units/<raça>_<ofício>.png
-## e entra no jogo pela tabela PixelArt.UNIT_ART.
+## Usage (from the project folder):
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/sprite_converter.gd -- INPUT OUTPUT.png [COLORS=24] [PIXEL_SIZE]
+## INPUT and OUTPUT are absolute paths. The result goes to assets/units/<race>_<class>.png, with
+## English ids (e.g. assets/units/dwarf_swordsman.png), and enters the game through the PixelArt.UNIT_ART table.
 
 const OUTLINE := Color("1b1420")
 
@@ -21,32 +21,33 @@ var _bg := Color()
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() < 2:
-		print("Uso: ... --script res://tools/sprite_converter.gd -- ENTRADA SAIDA.png [CORES] [TAMANHO_DO_PIXEL]")
+		print("Usage: ... --script res://tools/sprite_converter.gd -- INPUT OUTPUT.png [COLORS] [PIXEL_SIZE]")
+		print("OUTPUT is usually assets/units/<race>_<class>.png with English ids, e.g. dwarf_swordsman.png")
 		quit(1)
 		return
 	var img := Image.load_from_file(args[0])
 	if img == null:
-		print("Não consegui abrir ", args[0])
+		print("Could not open ", args[0])
 		quit(1)
 		return
 	img.convert(Image.FORMAT_RGBA8)
 	var colors := int(args[2]) if args.size() > 2 else 24
 	_bg = _corner_color(img)
-	print("imagem %dx%d, fundo %s" % [img.get_width(), img.get_height(), _bg.to_html(false)])
+	print("image %dx%d, background %s" % [img.get_width(), img.get_height(), _bg.to_html(false)])
 
 	var box := _content_rect(img)
-	print("desenho em ", box)
+	print("drawing at ", box)
 	var grid := _find_grid(img, box)
 	if args.size() > 3:
 		grid["period"] = float(args[3])
-	print("pixel de %.2f px, grade começando em %s" % [grid["period"], grid["origin"]])
+	print("pixel of %.2f px, grid starting at %s" % [grid["period"], grid["origin"]])
 
 	var sprite := _sample_grid(img, grid["period"], grid["origin"])
 	sprite = sprite.get_region(sprite.get_used_rect())
 	_quantize(sprite, colors)
 	_fix_outline(sprite)
 	sprite.save_png(args[1])
-	print("sprite %dx%d salvo em %s" % [sprite.get_width(), sprite.get_height(), args[1]])
+	print("sprite %dx%d saved to %s" % [sprite.get_width(), sprite.get_height(), args[1]])
 	quit()
 
 
@@ -77,9 +78,9 @@ func _content_rect(img: Image) -> Rect2i:
 	return Rect2i(min_p, max_p - min_p + Vector2i.ONE)
 
 
-## As bordas entre "pixels" se repetem num período fixo. Para cada período candidato
-## (fracionário: a IA redimensiona a imagem) mede o quanto as mudanças de cor caem na grade;
-## fica o menor período quase tão bom quanto o melhor (o dobro do período também acerta as bordas).
+## The edges between "pixels" repeat at a fixed period. For each candidate period
+## (fractional: the AI resizes the image) measures how much the color changes fall on the grid;
+## keeps the smallest period almost as good as the best (twice the period also hits the edges).
 func _find_grid(img: Image, box: Rect2i) -> Dictionary:
 	var ex := PackedFloat32Array()
 	ex.resize(img.get_width())
@@ -107,7 +108,7 @@ func _find_grid(img: Image, box: Rect2i) -> Dictionary:
 	return {"period": candidates[0][0], "origin": candidates[0][2]}
 
 
-## [nota, fase]: média das bordas nas linhas da grade, dividida pela média geral.
+## [score, phase]: mean of the edges on the grid lines, divided by the overall mean.
 func _grid_score(e: PackedFloat32Array, from: int, to: int, period: float) -> Array:
 	var mean := 0.0
 	for i in range(from, to + 1):
@@ -135,8 +136,8 @@ func _diff(a: Color, b: Color) -> float:
 	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)
 
 
-## Um pixel por célula: mediana do miolo da célula (as bordas têm ruído). Célula com
-## metade ou mais de fundo fica transparente.
+## One pixel per cell: median of the cell's core (the edges are noisy). A cell that is
+## half background or more becomes transparent.
 func _sample_grid(img: Image, period: float, origin: Vector2) -> Image:
 	var start := origin - Vector2(floor(origin.x / period), floor(origin.y / period)) * period
 	var cols := int((img.get_width() - start.x) / period)
@@ -171,7 +172,7 @@ func _sample_grid(img: Image, period: float, origin: Vector2) -> Image:
 	return out
 
 
-## K-means com início determinístico (os pontos mais distantes entre si).
+## K-means with a deterministic start (the points farthest from each other).
 func _quantize(img: Image, k: int) -> void:
 	var pts: Array[Vector3] = []
 	for y in img.get_height():
@@ -225,7 +226,7 @@ func _nearest(centers: Array[Vector3], p: Vector3) -> int:
 	return best
 
 
-## O JPEG mistura a cor do fundo no contorno escuro: as bordas escuras viram a cor de contorno do jogo.
+## JPEG blends the background color into the dark outline: dark edge pixels become the game's outline color.
 func _fix_outline(img: Image) -> void:
 	var src: Image = img.duplicate()
 	for y in img.get_height():

@@ -1,13 +1,13 @@
 class_name WorldMap
 extends Node2D
-## Mapa-mundo: a companhia viaja, o tempo passa, bandos rondam e cidades oferecem serviços.
+## World map: the company travels, time passes, warbands prowl and towns offer services.
 ##
-## O tempo só corre enquanto a companhia anda ou está acampada.
-## Um dia de jogo leva SECONDS_PER_DAY segundos.
+## Time only runs while the company is moving or camped.
+## A game day takes SECONDS_PER_DAY seconds.
 
 const SECONDS_PER_DAY := 20.0
-const PLAYER_SPEED := 18.0       # casas de campo por dia
-const UI_RIGHT := 952.0          # início do painel da direita (coordenadas de tela)
+const PLAYER_SPEED := 18.0       # open-field tiles per day
+const UI_RIGHT := 952.0          # where the right panel starts (screen coordinates)
 const UI_TOP := 60.0
 const UI_BOTTOM := 662.0
 const CAMERA_PAN_SPEED := 700.0
@@ -61,7 +61,7 @@ func _ready() -> void:
 	refresh_player_token()
 
 	camera = Camera2D.new()
-	# Margens do tamanho das barras da interface, para o mapa não ficar escondido atrás delas.
+	# Margins the size of the interface bars, so the map does not hide behind them.
 	camera.limit_left = 0
 	camera.limit_top = -int(UI_TOP)
 	camera.limit_right = WorldState.W * WorldState.TILE + int(UIStyle.SCREEN.x - UI_RIGHT)
@@ -83,17 +83,17 @@ func _ready() -> void:
 	elif Game.open_town and not world.towns.is_empty():
 		Game.open_town = false
 		_open_town(world.towns[0])
-		if Game.open_menu == "mercado":
+		if Game.open_menu == "market":
 			Game.open_menu = ""
 			hud.show_market(world.towns[0])
-	elif Game.open_menu == "companhia":
+	elif Game.open_menu == "company":
 		Game.open_menu = ""
 		open_company()
 	elif Game.open_menu != "":
 		open_pause_menu()
-		if Game.open_menu == "salvar":
+		if Game.open_menu == "save":
 			hud.show_save_slots("save", hud.show_pause_menu)
-		elif Game.open_menu == "carregar":
+		elif Game.open_menu == "load":
 			hud.show_save_slots("load", hud.show_pause_menu)
 		Game.open_menu = ""
 
@@ -116,7 +116,7 @@ func _process(delta: float) -> void:
 	marker_layer.queue_redraw()
 
 
-## Avança "dd" dias: tempo, companhia e bandos.
+## Advances "dd" days: time, company and warbands.
 func _advance(dd: float) -> void:
 	Game.advance_time(dd, camping)
 	if Game.game_over:
@@ -153,8 +153,8 @@ func _check_encounter() -> bool:
 		var party: EnemyParty = p
 		if party.pos.distance_to(world.player_pos) >= 18.0:
 			continue
-		# A trégua (depois de uma batalha, de recuar ou de sair da cidade) protege de
-		# ser pego, mas não impede a companhia de atacar um bando por vontade própria.
+		# The truce (after a battle, a retreat or leaving a town) protects from being
+		# caught, but does not stop the company from attacking a warband on purpose.
 		if Game.encounter_grace > 0.0 and party != target_party:
 			continue
 		_begin_encounter(party)
@@ -173,7 +173,7 @@ func _begin_encounter(party: EnemyParty) -> void:
 	hud.show_encounter(party, initiated)
 
 
-# ------------------------------------------------------------------ ações (chamadas pela interface)
+# ------------------------------------------------------------------ actions (called by the interface)
 
 func confirm_fight(party: EnemyParty) -> void:
 	Game.start_battle(party)
@@ -196,7 +196,7 @@ func toggle_camp() -> void:
 	target_party = null
 	paused = not camping
 	if camping:
-		Game.add_log("A companhia monta acampamento para cuidar dos feridos.")
+		Game.add_log("The company makes camp to tend to the wounded.")
 
 
 func leave_town() -> void:
@@ -233,7 +233,7 @@ func start_new_campaign() -> void:
 	get_tree().reload_current_scene()
 
 
-# ------------------------------------------------------------------ menu de pausa e saves
+# ------------------------------------------------------------------ pause menu and saves
 
 func open_pause_menu() -> void:
 	if modal_open or Game.game_over:
@@ -250,13 +250,13 @@ func close_pause_menu() -> void:
 func save_to_slot(slot: String) -> void:
 	var ok := Game.save_game(slot)
 	var label := SaveSystem.slot_label(slot).to_lower()
-	hud.refresh_save_slots("Jogo salvo no %s." % label if ok else "Não foi possível salvar no %s." % label)
+	hud.refresh_save_slots("Game saved to %s." % label if ok else "Could not save to %s." % label)
 
 
 func load_from_slot(slot: String) -> void:
-	# Se der certo, o Game recarrega o mapa com a campanha salva.
+	# If it works, Game reloads the map with the saved campaign.
 	if not Game.load_game(slot):
-		hud.refresh_save_slots("Não foi possível carregar o %s." % SaveSystem.slot_label(slot).to_lower())
+		hud.refresh_save_slots("Could not load %s." % SaveSystem.slot_label(slot).to_lower())
 
 
 func go_to_main_menu() -> void:
@@ -267,7 +267,7 @@ func quit_game() -> void:
 	Game.quit_game()
 
 
-## Esc: abre/fecha o menu, volta da tela atual ou sai da cidade.
+## Esc: opens/closes the menu, backs out of the current screen or leaves the town.
 func _on_escape() -> void:
 	match hud.modal_kind:
 		"":
@@ -280,7 +280,7 @@ func _on_escape() -> void:
 			leave_town()
 
 
-# ------------------------------------------------------------------ companhia
+# ------------------------------------------------------------------ company
 
 func open_company() -> void:
 	if modal_open or Game.game_over:
@@ -311,7 +311,7 @@ func _show_game_over() -> void:
 	hud.show_game_over()
 
 
-# ------------------------------------------------------------------ entrada
+# ------------------------------------------------------------------ input
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -356,7 +356,7 @@ func _on_left_click(pos: Vector2) -> void:
 		var town := _town_at(pos)
 		var cell := town.cell if town != null else world.world_to_cell(pos)
 		if not world.is_walkable(cell):
-			hud.flash_hint("Não dá para passar por aí.")
+			hud.flash_hint("You can't go through there.")
 			return
 		target_party = null
 		target_town = town
@@ -404,13 +404,13 @@ func _update_hover() -> void:
 	if party != null:
 		var lines: Array = ["%s  (%s)" % [party.display_name, party.strength_name()], party.army_summary()]
 		if not Game.contract.is_empty() and int(Game.contract["party_id"]) == party.id:
-			lines.append("◆ Alvo do seu contrato")
-		lines.append("Clique para atacar")
+			lines.append("◆ Your contract's target")
+		lines.append("Click to attack")
 		hud.set_tooltip("\n".join(lines))
 		return
 	var town := _town_at(pos)
 	if town != null:
-		hud.set_tooltip("%s\nClique para visitar: recrutar, descansar e contratos" % town.display_name)
+		hud.set_tooltip("%s\nClick to visit: hire, rest and contracts" % town.display_name)
 		return
 	var cell := world.world_to_cell(pos)
 	if cell.x < 0 or cell.y < 0 or cell.x >= WorldState.W or cell.y >= WorldState.H:
@@ -419,7 +419,7 @@ func _update_hover() -> void:
 	hud.set_tooltip(world.terrain_description(cell))
 
 
-# ------------------------------------------------------------------ desenho
+# ------------------------------------------------------------------ drawing
 
 func _draw_terrain() -> void:
 	var t := WorldState.TILE
@@ -526,9 +526,9 @@ func _update_day_tint() -> void:
 	day_tint.color = c
 
 
-# ------------------------------------------------------------------ câmera
+# ------------------------------------------------------------------ camera
 
-## Desloca a câmera para a companhia ficar no centro da área visível (sem o painel).
+## Shifts the camera so the company sits at the center of the visible area (without the panel).
 func _view_offset() -> Vector2:
 	return Vector2((UIStyle.SCREEN.x - UI_RIGHT) / 2.0, 0.0) / camera.zoom.x if camera != null else Vector2.ZERO
 
@@ -549,7 +549,7 @@ func _pan_camera_with_keys(delta: float) -> void:
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 		dir.y += 1
 	if dir != Vector2.ZERO:
-		# divide pelo time_scale para a câmera não acelerar junto com --speed
+		# divides by time_scale so the camera does not speed up along with --speed
 		camera.position += dir.normalized() * CAMERA_PAN_SPEED * delta / maxf(Engine.time_scale, 0.01) / camera.zoom.x
 		follow_camera = false
 		_clamp_camera()
@@ -561,9 +561,9 @@ func _clamp_camera() -> void:
 	camera.position.y = clampf(camera.position.y, camera.limit_top + half.y, camera.limit_bottom - half.y)
 
 
-# ------------------------------------------------------------------ depuração
+# ------------------------------------------------------------------ debugging
 
-## --auto-travel: caça sozinho o bando mais próximo (para testar o ciclo completo).
+## --auto-travel: hunts the nearest warband on its own (to test the full loop).
 func _auto_travel_step() -> void:
 	if target_party != null and world.party_by_id(target_party.id) != null:
 		return

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d07p3k8gv5ko3"
-path="res://.godot/imported/anao_espadachim_idle.png-87797944c9fe9cf7f80c2343ca6ced16.ctex"
+uid="uid://4lqpcljqq4mq"
+path="res://.godot/imported/dwarf_swordsman.png-fda0101a47b61c1b10c4a5731b87241e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/units/anao_espadachim_idle.png"
-dest_files=["res://.godot/imported/anao_espadachim_idle.png-87797944c9fe9cf7f80c2343ca6ced16.ctex"]
+source_file="res://assets/units/dwarf_swordsman.png"
+dest_files=["res://.godot/imported/dwarf_swordsman.png-fda0101a47b61c1b10c4a5731b87241e.ctex"]
 
 [params]
 

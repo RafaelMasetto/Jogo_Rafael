@@ -1,19 +1,19 @@
 class_name BattleAI
 extends RefCounted
-## IA simples dos combates. Usada pelos inimigos, por quem está fugindo e, no modo
-## --autoplay, também pela sua companhia.
+## Simple combat AI. Used by the enemies, by anyone who is fleeing and, in
+## --autoplay mode, by your company too.
 ##
-## Em cada turno ela repete, enquanto tiver PA:
-##   1. Se está fugindo, corre para a própria borda do mapa (e escapa se já estiver nela).
-##   2. Se já pode atacar alguém daqui, ataca o melhor alvo.
-##   3. Senão, procura uma casa alcançável de onde consiga atacar e vai para lá.
-##   4. Senão, avança na direção do inimigo mais próximo (arqueiros mantêm distância).
-## Os caminhos evitam sair de perto de inimigos (zona de controle) e, quando não dá,
-## a IA pesa o risco de levar um ataque livre.
-## Habilidades: grita (Grito de guerra) no começo se vários aliados por perto vacilam,
-## e ergue a Parede de escudos no fim se sobrar PA e houver inimigo por perto.
+## Each turn it repeats, while it has AP:
+##   1. If fleeing, runs to its own map edge (and escapes if already on it).
+##   2. If it can already attack someone from here, attacks the best target.
+##   3. Otherwise, looks for a reachable tile it can attack from and goes there.
+##   4. Otherwise, advances toward the nearest enemy (archers keep their distance).
+## Paths avoid leaving enemies' sides (zone of control) and, when that is not possible,
+## the AI weighs the risk of taking a free attack.
+## Abilities: shouts (War Cry) at the start if several nearby allies are wavering,
+## and raises the Shield Wall at the end if AP is left over and an enemy is near.
 
-## Distância (em casas) de um inimigo para valer a pena erguer a parede de escudos.
+## Distance (in tiles) of an enemy for raising the Shield Wall to be worth it.
 const SHIELD_WALL_THREAT := 4
 
 var battle: Battle
@@ -25,16 +25,16 @@ func _init(owner_battle: Battle) -> void:
 
 func take_turn(unit: BattleUnit) -> void:
 	if not unit.is_fleeing() and _should_war_cry(unit):
-		await battle.use_ability(unit, "grito")
+		await battle.use_ability(unit, "war_cry")
 	await _fight(unit)
 	if battle.is_over() or not unit.is_alive() or not battle.units.has(unit) or unit.is_fleeing():
 		return
-	if battle.can_use_ability(unit, "parede") and _enemy_within(unit, SHIELD_WALL_THREAT):
-		await battle.use_ability(unit, "parede")
+	if battle.can_use_ability(unit, "shield_wall") and _enemy_within(unit, SHIELD_WALL_THREAT):
+		await battle.use_ability(unit, "shield_wall")
 
 
 func _should_war_cry(unit: BattleUnit) -> bool:
-	if not battle.can_use_ability(unit, "grito"):
+	if not battle.can_use_ability(unit, "war_cry"):
 		return false
 	var targets := battle.war_cry_targets(unit)
 	return targets.size() >= 2 or targets.any(func(u): return u.is_fleeing())
@@ -47,7 +47,7 @@ func _enemy_within(unit: BattleUnit, distance: int) -> bool:
 	return false
 
 
-## Ataca e anda enquanto tiver PA (passos 1 a 4 acima).
+## Attacks and moves while it has AP (steps 1 to 4 above).
 func _fight(unit: BattleUnit) -> void:
 	var interrupted := false
 	for _i in 6:
@@ -61,7 +61,7 @@ func _fight(unit: BattleUnit) -> void:
 			await battle.perform_attack(unit, target)
 			await battle.get_tree().create_timer(0.2).timeout
 			continue
-		# Quem já foi parado por um ataque livre não tenta andar de novo neste turno.
+		# A unit already stopped by a free attack does not try to move again this turn.
 		if interrupted:
 			return
 		var attack_path := path_to_attack_position(unit)
@@ -75,7 +75,7 @@ func _fight(unit: BattleUnit) -> void:
 		return
 
 
-## Melhor alvo atacável a partir de "from_cell", ou null.
+## Best target that can be attacked from "from_cell", or null.
 func best_target(unit: BattleUnit, from_cell: Vector2i, available_ap: int) -> BattleUnit:
 	if available_ap < unit.data.attack_ap() or unit.is_fleeing():
 		return null
@@ -92,7 +92,7 @@ func best_target(unit: BattleUnit, from_cell: Vector2i, available_ap: int) -> Ba
 	return best
 
 
-## Dano esperado, com bônus por chance de derrubar o alvo.
+## Expected damage, with a bonus for the chance of bringing the target down.
 func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> float:
 	var chance := battle.hit_chance(unit, target, from_cell) / 100.0
 	var avg_dmg := battle.expected_damage(unit, target)
@@ -100,13 +100,13 @@ func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> 
 	if avg_dmg >= target.data.hp:
 		score += 12.0 * chance
 	if target.data.weapon()["ranged"]:
-		score += 1.5  # arqueiros frágeis são alvos preferidos
+		score += 1.5  # frail archers are preferred targets
 	if target.is_fleeing():
-		score *= 0.6  # quem foge já não ameaça ninguém
+		score *= 0.6  # whoever flees no longer threatens anyone
 	return score
 
 
-## Caminho até a melhor casa de onde dá para atacar ainda neste turno.
+## Path to the best tile from which it can still attack this turn.
 func path_to_attack_position(unit: BattleUnit) -> Array:
 	var w := unit.data.weapon()
 	if unit.ap < unit.data.attack_ap():
@@ -128,7 +128,7 @@ func path_to_attack_position(unit: BattleUnit) -> Array:
 			var enemy: BattleUnit = e
 			if not battle.reaches(unit, enemy.cell, cell):
 				continue
-			# Se um ataque livre parar o caminho no meio, o ataque planejado não acontece.
+			# If a free attack stops the path halfway, the planned attack does not happen.
 			var score: float = attack_score(unit, enemy, cell) * float(risk["p_pass"]) - float(risk["damage"]) * 0.7 - steps * 0.3
 			if w["ranged"]:
 				score -= danger * 4.0
@@ -140,7 +140,7 @@ func path_to_attack_position(unit: BattleUnit) -> Array:
 	return BattleGrid.path_to(flood, best_cell)
 
 
-## Caminho para se aproximar dos inimigos.
+## Path to close in on the enemies.
 func path_to_approach(unit: BattleUnit) -> Array:
 	var max_steps := battle.move_steps(unit, unit.ap)
 	if max_steps <= 0:
@@ -151,7 +151,7 @@ func path_to_approach(unit: BattleUnit) -> Array:
 	if sources.is_empty():
 		return []
 	var field := battle.grid.distance_field(sources, unit.data.can_fly())
-	# Arqueiros param a ~4 casas; lanças ficam a 2 (atrás da linha de frente).
+	# Archers stop at ~4 tiles; spears stay at 2 (behind the front line).
 	var w := unit.data.weapon()
 	var ideal: int = 4 if w["ranged"] else unit.data.max_range()
 	var flood := battle.move_flood(unit, max_steps)
@@ -171,7 +171,7 @@ func path_to_approach(unit: BattleUnit) -> Array:
 	return BattleGrid.path_to(flood, best_cell)
 
 
-## Fuga: corre para a própria borda; quem começa o turno nela escapa da batalha.
+## Fleeing: runs to its own edge; a unit that starts its turn on it escapes the battle.
 func flee(unit: BattleUnit) -> void:
 	var edge := battle.flee_edge_x(unit.team)
 	if unit.cell.x == edge:
@@ -197,7 +197,7 @@ func _flee_score(unit: BattleUnit, cell: Vector2i, edge: int, steps: int, risk: 
 	return absi(cell.x - edge) * 3.0 + risk * 4.0 + _adjacent_enemies(unit, cell) * 2.0 + steps * 0.05
 
 
-## Risco do caminho até "cell" (só calcula de verdade se o caminho sair de zona de controle).
+## Risk of the path to "cell" (only computed for real if the path leaves a zone of control).
 func _risk_of(unit: BattleUnit, flood: Dictionary, cell: Vector2i) -> Dictionary:
 	if int(flood[cell].get("risk", 0)) == 0:
 		return {"p_pass": 1.0, "damage": 0.0}

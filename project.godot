@@ -1,12 +1,12 @@
-; Arquivo de configuração do Godot.
-; Pode ser editado pelo editor (Projeto > Configurações do Projeto).
+; Godot configuration file.
+; It can be edited in the editor (Project > Project Settings).
 
 config_version=5
 
 [application]
 
 config/name="Lâminas de Aluguel"
-config/description="Protótipo de RPG tático de mercenários: mapa-mundo e batalhas por turnos em grid."
+config/description="Tactical mercenary RPG prototype: world map and turn-based grid battles."
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"

@@ -1,14 +1,14 @@
 class_name SaveSlotsList
 extends VBoxContainer
-## Lista dos espaços de save, usada no menu principal, no menu de pausa e no fim de jogo.
-##   mode "load": mostra também o automático; botão "Carregar".
-##   mode "save": só os espaços manuais; botão "Salvar aqui" ou "Sobrescrever".
+## List of save slots, used in the main menu, the pause menu and the game over screen.
+##   mode "load": also shows the autosave; "Load" button.
+##   mode "save": manual slots only; "Save here" or "Overwrite" button.
 
 signal slot_chosen(slot: String)
 signal closed
 
 
-## Tamanho da janela que cabe a lista (o modo "load" tem um espaço a mais).
+## Size of the window that fits the list ("load" mode has one extra slot).
 static func panel_size(mode: String) -> Vector2:
 	return Vector2(660, 500 if mode == "load" else 420)
 
@@ -17,12 +17,12 @@ func _init(mode: String, status := "") -> void:
 	add_theme_constant_override("separation", 8)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
-	var title := UIStyle.label("Carregar jogo" if mode == "load" else "Salvar jogo", 28, UIStyle.GOLD)
+	var title := UIStyle.label("Load game" if mode == "load" else "Save game", 28, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
 	var note := UIStyle.label(status, 14, UIStyle.GOLD)
 	if status == "":
-		note.text = "O espaço automático é atualizado sozinho." if mode == "load" else "Escolha onde guardar a campanha."
+		note.text = "The autosave updates on its own." if mode == "load" else "Choose where to save the campaign."
 		note.add_theme_color_override("font_color", UIStyle.MUTED)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(note)
@@ -34,7 +34,7 @@ func _init(mode: String, status := "") -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(spacer)
-	var back := UIStyle.button("Voltar  [Esc]", 200)
+	var back := UIStyle.button("Back  [Esc]", 200)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(func(): closed.emit())
 	add_child(back)
@@ -55,18 +55,18 @@ func _slot_row(slot: String, mode: String) -> Control:
 	info.add_theme_constant_override("separation", 0)
 	info.add_child(UIStyle.label(SaveSystem.slot_label(slot), 16, UIStyle.GOLD))
 	if meta.is_empty():
-		info.add_child(UIStyle.label("Vazio", 14, UIStyle.MUTED))
+		info.add_child(UIStyle.label("Empty", 14, UIStyle.MUTED))
 	else:
 		info.add_child(UIStyle.label(str(meta.get("summary", "")), 14))
-		var detail := "Salvo em %s" % meta.get("saved_text", "?")
+		var detail := "Saved on %s" % meta.get("saved_text", "?")
 		if str(meta.get("leader", "")) != "":
-			detail += " · líder: %s" % meta["leader"]
+			detail += " · leader: %s" % meta["leader"]
 		info.add_child(UIStyle.label(detail, 12, UIStyle.MUTED))
 	row.add_child(info)
 
-	var text := "Carregar"
+	var text := "Load"
 	if mode == "save":
-		text = "Salvar aqui" if meta.is_empty() else "Sobrescrever"
+		text = "Save here" if meta.is_empty() else "Overwrite"
 	var button := UIStyle.button(text, 150)
 	button.disabled = mode == "load" and meta.is_empty()
 	button.pressed.connect(func(): slot_chosen.emit(slot))

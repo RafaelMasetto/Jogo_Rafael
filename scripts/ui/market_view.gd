@@ -1,7 +1,7 @@
 class_name MarketView
 extends VBoxContainer
-## Mercado de uma cidade: comprar itens e vender o que está na bagagem.
-## Fica dentro da janela do mapa-mundo (ver WorldHUD.show_market).
+## A town's market: buy items and sell what is in the stash.
+## Lives inside the world map window (see WorldHUD.show_market).
 
 signal closed
 signal company_requested
@@ -20,10 +20,10 @@ func _init(for_town: Town) -> void:
 
 func _rebuild() -> void:
 	UIStyle.clear_children(self)
-	var title := UIStyle.label("Mercado de %s" % town.display_name, 28, UIStyle.GOLD)
+	var title := UIStyle.label("%s Market" % town.display_name, 28, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
-	var sub := UIStyle.label("Ouro: %d   ·   O mercado paga metade do preço pelo que você vender." % Game.gold, 14, UIStyle.MUTED)
+	var sub := UIStyle.label("Gold: %d   ·   The market pays half price for what you sell." % Game.gold, 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(sub)
 
@@ -31,30 +31,30 @@ func _rebuild() -> void:
 	cols.add_theme_constant_override("separation", 16)
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(cols)
-	cols.add_child(_build_list("À venda", _sorted_indices(town.market), town.market, true))
+	cols.add_child(_build_list("For sale", _sorted_indices(town.market), town.market, true))
 	cols.add_child(VSeparator.new())
-	cols.add_child(_build_list("Sua bagagem", _sorted_indices(Game.stash), Game.stash, false))
+	cols.add_child(_build_list("Your stash", _sorted_indices(Game.stash), Game.stash, false))
 
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
-	var company := UIStyle.button("Companhia (equipar)", 240)
+	var company := UIStyle.button("Company (equip)", 240)
 	company.pressed.connect(func(): company_requested.emit())
 	buttons.add_child(company)
-	var back := UIStyle.button("Voltar à cidade  [Esc]", 240)
+	var back := UIStyle.button("Back to town  [Esc]", 240)
 	back.pressed.connect(func(): closed.emit())
 	buttons.add_child(back)
 	add_child(buttons)
 
 
-## Índices da lista ordenados por tipo (armas, armaduras, elmos) e preço.
+## List indices sorted by type (weapons, armor, helmets) and price.
 static func _sorted_indices(items: Array) -> Array:
 	var order := {"weapon": 0, "body": 1, "head": 2}
 	var keys: Array = []
 	for i in items.size():
 		var slot_order: int = order.get(GameData.item_slot(items[i]), 3)
 		var price := int(GameData.item(items[i]).get("price", 0))
-		keys.append(slot_order * 100000000 + price * 1000 + i)  # tipo, depois preço, depois posição
+		keys.append(slot_order * 100000000 + price * 1000 + i)  # type, then price, then position
 	keys.sort()
 	return keys.map(func(k): return k % 1000)
 
@@ -65,8 +65,8 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 	col.add_theme_constant_override("separation", 4)
 	col.add_child(UIStyle.label(heading, 17, UIStyle.GOLD))
 	if indices.is_empty():
-		var empty_text := "Nada à venda. O estoque muda a cada poucos dias." if buying \
-			else "Bagagem vazia. Itens vêm do saque das batalhas."
+		var empty_text := "Nothing for sale. The stock changes every few days." if buying \
+			else "Your stash is empty. Items come from battle loot."
 		col.add_child(UIStyle.label(empty_text, 13, UIStyle.MUTED))
 		return col
 	var scroll := ScrollContainer.new()
@@ -88,7 +88,7 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 		text.add_child(UIStyle.label(GameData.item_summary(id), 12, UIStyle.MUTED))
 		row.add_child(text)
 		var price := int(GameData.item(id).get("price", 0)) if buying else GameData.sell_price(id)
-		var b := UIStyle.button(("Comprar  %d" if buying else "Vender  %d") % price, 140)
+		var b := UIStyle.button(("Buy  %d" if buying else "Sell  %d") % price, 140)
 		b.custom_minimum_size.y = 34
 		if buying:
 			b.disabled = Game.gold < price

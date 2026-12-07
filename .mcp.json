@@ -3,6 +3,13 @@
     "pixel-engine": {
       "type": "http",
       "url": "https://api.pixelengine.ai/functions/v1/mcp"
+    },
+    "pixellab": {
+      "type": "http",
+      "url": "https://api.pixellab.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PIXELLAB_TOKEN:-}"
+      }
     }
   }
 }

@@ -1,21 +1,21 @@
 class_name Town
 extends RefCounted
-## Uma cidade do mapa-mundo: recrutas na taverna e um contrato no quadro de avisos.
+## A town on the world map: recruits in the tavern and a contract on the notice board.
 
 var display_name := ""
 var cell := Vector2i.ZERO
-## Raça mais comum na cidade além dos humanos (id de GameData.RACES; ver WorldState.assign_town_races()).
+## Most common race in the town besides humans (id from GameData.RACES; see WorldState.assign_town_races()).
 var favored_race := ""
 var recruits: Array = []
 var recruits_day := -100
-## {party_id, party_name, reward, text} ou vazio.
+## {party_id, party_name, reward, text} or empty.
 var contract_offer: Dictionary = {}
-## Itens à venda no mercado (ids de GameData.WEAPONS / ARMORS).
+## Items for sale in the market (ids from GameData.WEAPONS / ARMORS).
 var market: Array = []
 var market_day := -100
 
 
-## Renova os mercenários disponíveis na taverna.
+## Refreshes the mercenaries available in the tavern.
 func refresh_recruits(rng: RandomNumberGenerator, day: int) -> void:
 	recruits.clear()
 	for i in rng.randi_range(2, 4):
@@ -24,7 +24,7 @@ func refresh_recruits(rng: RandomNumberGenerator, day: int) -> void:
 	recruits_day = day
 
 
-## Chance relativa de cada raça aparecer na taverna (a do povo da cidade vale mais).
+## Relative chance of each race showing up in the tavern (the town's people weigh more).
 func race_weights() -> Dictionary:
 	var weights := {}
 	for id in GameData.RACES:
@@ -35,7 +35,7 @@ func race_weights() -> Dictionary:
 	return weights
 
 
-## Sorteia a raça de um recruta.
+## Rolls a recruit's race.
 func roll_race(rng: RandomNumberGenerator) -> String:
 	var weights := race_weights()
 	var total := 0
@@ -46,17 +46,17 @@ func roll_race(rng: RandomNumberGenerator) -> String:
 		roll -= int(weights[id])
 		if roll <= 0:
 			return id
-	return "humano"
+	return "human"
 
 
-## "Humanos e anões" (ou só "Humanos" se a cidade não tiver povo definido).
+## "Humans and dwarves" (or just "Humans" if the town has no people set).
 func people_text() -> String:
-	if favored_race == "" or favored_race == "humano":
-		return "Humanos"
-	return "Humanos e %s" % str(GameData.race(favored_race)["plural"]).to_lower()
+	if favored_race == "" or favored_race == "human":
+		return "Humans"
+	return "Humans and %s" % str(GameData.race(favored_race)["plural"]).to_lower()
 
 
-## Renova o estoque do mercado. Itens caros aparecem menos.
+## Refreshes the market stock. Expensive items show up less often.
 func refresh_market(rng: RandomNumberGenerator, day: int) -> void:
 	var catalog: Array = GameData.WEAPONS.keys() + GameData.ARMORS.keys()
 	var weights: Array = []
@@ -77,7 +77,7 @@ func refresh_market(rng: RandomNumberGenerator, day: int) -> void:
 	market_day = day
 
 
-# ------------------------------------------------------------------ salvar e carregar
+# ------------------------------------------------------------------ save and load
 
 func to_dict() -> Dictionary:
 	var people: Array = []
@@ -97,9 +97,9 @@ func to_dict() -> Dictionary:
 
 static func from_dict(d: Dictionary) -> Town:
 	var t := Town.new()
-	t.display_name = str(d.get("name", "Cidade"))
+	t.display_name = str(d.get("name", "Town"))
 	t.cell = SaveSystem.array_to_cell(d.get("cell"))
-	# Saves sem povo (versão 4 ou anterior): WorldState.from_dict() escolhe pelo terreno.
+	# Saves without people (version 4 or earlier): WorldState.from_dict() picks them from the terrain.
 	t.favored_race = str(d.get("favored_race", ""))
 	if not GameData.RACES.has(t.favored_race):
 		t.favored_race = ""
@@ -113,5 +113,5 @@ static func from_dict(d: Dictionary) -> Town:
 	for item_id in d.get("market", []):
 		if GameData.item_slot(str(item_id)) != "":
 			t.market.append(str(item_id))
-	t.market_day = int(d.get("market_day", -100))  # saves antigos: o mercado abre na próxima visita
+	t.market_day = int(d.get("market_day", -100))  # old saves: the market opens on the next visit
 	return t

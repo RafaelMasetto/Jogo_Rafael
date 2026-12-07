@@ -1,11 +1,11 @@
 extends Node
-## Teste automático da progressão: XP, níveis, equipamento, bagagem, mercado,
-## saves com esses dados e saves antigos (versão 1) continuando a carregar.
+## Automated test of progression: XP, levels, gear, stash, market,
+## saves with that data and old saves (version 1) that still load.
 ##
-## Rodar (usa uma pasta de saves separada, nunca os saves de verdade):
+## Run (uses a separate save folder, never the real saves):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/progression_test.tscn
-## Com "-- --vitrine", deixa no espaço 3 de user://saves_teste uma campanha de exemplo
-## (níveis para distribuir, bagagem cheia) para tirar capturas de tela.
+## With "-- --showcase", leaves a sample campaign in slot 3 of user://saves_teste
+## (levels to spend, a full stash) for taking screenshots.
 
 var _failures: Array = []
 var _checks := 0
@@ -20,13 +20,13 @@ func _ready() -> void:
 	_test_saves()
 	_test_art()
 	_test_company_ui()
-	if OS.get_cmdline_user_args().has("--vitrine"):
+	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	if _failures.is_empty():
-		print("TESTE PROGRESSAO: PASSOU (%d verificações)" % _checks)
+		print("PROGRESSION TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
 	else:
-		print("TESTE PROGRESSAO: FALHOU")
+		print("PROGRESSION TEST: FAILED")
 		for f in _failures:
 			print("  - ", f)
 		get_tree().quit(1)
@@ -43,99 +43,99 @@ func _new_campaign(seed_value: int) -> void:
 	Game.new_campaign()
 
 
-# ------------------------------------------------------------------ níveis
+# ------------------------------------------------------------------ levels
 
 func _test_levels() -> void:
 	_new_campaign(11)
 	var m: Combatant = Game.company[0]
 	var wage_before := m.wage
-	_check(m.gain_xp(60, Game.rng) == 0 and m.level == 1, "60 XP não sobe de nível")
-	_check(m.gain_xp(60, Game.rng) == 1 and m.level == 2, "120 XP: nível 2")
-	_check(m.level_ups == 1 and m.wage == wage_before + GameData.WAGE_PER_LEVEL, "nível a distribuir e salário maior")
-	_check(m.level_rolls.size() == GameData.LEVEL_UP_STATS.size(), "aumentos sorteados para todos os atributos")
+	_check(m.gain_xp(60, Game.rng) == 0 and m.level == 1, "60 XP does not level up")
+	_check(m.gain_xp(60, Game.rng) == 1 and m.level == 2, "120 XP: level 2")
+	_check(m.level_ups == 1 and m.wage == wage_before + GameData.WAGE_PER_LEVEL, "a level to spend and a higher wage")
+	_check(m.level_rolls.size() == GameData.LEVEL_UP_STATS.size(), "increases rolled for every stat")
 	for stat in GameData.LEVEL_UP_STATS:
 		var roll: int = m.level_rolls.get(stat[0], -1)
-		_check(roll >= int(stat[2]) and roll <= int(stat[3]), "aumento de %s dentro da faixa" % stat[1])
+		_check(roll >= int(stat[2]) and roll <= int(stat[3]), "%s increase within range" % stat[1])
 
-	_check(not Game.level_up(m, ["max_hp", "melee_skill"]), "precisa escolher 3 atributos")
-	_check(not Game.level_up(m, ["max_hp", "max_hp", "melee_skill"]), "não pode repetir atributo")
-	_check(not Game.level_up(m, ["max_hp", "melee_skill", "gold"]), "não aceita atributo inventado")
+	_check(not Game.level_up(m, ["max_hp", "melee_skill"]), "must pick 3 stats")
+	_check(not Game.level_up(m, ["max_hp", "max_hp", "melee_skill"]), "cannot repeat a stat")
+	_check(not Game.level_up(m, ["max_hp", "melee_skill", "gold"]), "does not accept a made-up stat")
 	var before := {"max_hp": m.max_hp, "hp": m.hp, "melee_skill": m.melee_skill, "initiative": m.initiative}
 	var rolls := m.level_rolls.duplicate()
-	_check(Game.level_up(m, ["max_hp", "melee_skill", "initiative"]), "subida de nível com 3 atributos")
-	_check(m.max_hp == before["max_hp"] + rolls["max_hp"] and m.hp == before["hp"] + rolls["max_hp"], "vida máxima e atual sobem")
-	_check(m.melee_skill == before["melee_skill"] + rolls["melee_skill"], "ataque sobe")
-	_check(m.initiative == before["initiative"] + rolls["initiative"], "iniciativa sobe")
-	_check(m.level_ups == 0 and m.level_rolls.is_empty(), "nada mais a distribuir")
+	_check(Game.level_up(m, ["max_hp", "melee_skill", "initiative"]), "level up with 3 stats")
+	_check(m.max_hp == before["max_hp"] + rolls["max_hp"] and m.hp == before["hp"] + rolls["max_hp"], "max and current health go up")
+	_check(m.melee_skill == before["melee_skill"] + rolls["melee_skill"], "attack goes up")
+	_check(m.initiative == before["initiative"] + rolls["initiative"], "initiative goes up")
+	_check(m.level_ups == 0 and m.level_rolls.is_empty(), "nothing left to spend")
 
 	var gained := m.gain_xp(100000, Game.rng)
-	_check(m.level == m.max_level() and gained == m.max_level() - 2, "XP enorme para no nível máximo")
-	_check(m.level_ups == gained and not m.level_rolls.is_empty(), "vários níveis acumulados")
+	_check(m.level == m.max_level() and gained == m.max_level() - 2, "huge XP stops at the max level")
+	_check(m.level_ups == gained and not m.level_rolls.is_empty(), "several levels stacked up")
 	_check(Game.level_up(m, ["max_hp", "ranged_skill", "melee_defense"]) and not m.level_rolls.is_empty(),
-		"depois de distribuir um, já há sorteio para o próximo")
-	_check(m.next_level_xp() == -1, "nível máximo não tem próximo")
+		"after spending one, the next one is already rolled")
+	_check(m.next_level_xp() == -1, "the max level has no next one")
 
 
-# ------------------------------------------------------------------ equipamento
+# ------------------------------------------------------------------ gear
 
 func _test_gear() -> void:
 	_new_campaign(12)
-	var m: Combatant = Game.company[0]  # espadachim: espada, cota, elmo, escudo de madeira
-	_check(m.weapon_id == "espada" and m.body_id == "cota" and m.head_id == "elmo" and m.shield_id == "escudo", "equipamento inicial da classe")
-	_check(m.total_armor() == 4 and m.gear_weight() == 11, "armadura 4 e peso 11 (cota + elmo + escudo)")
-	_check(m.current_initiative() == m.initiative - 11, "peso tira iniciativa")
+	var m: Combatant = Game.company[0]  # swordsman: sword, chainmail, helmet, wooden shield
+	_check(m.weapon_id == "sword" and m.body_id == "chainmail" and m.head_id == "helmet" and m.shield_id == "wooden_shield", "the class's starting gear")
+	_check(m.total_armor() == 4 and m.gear_weight() == 11, "armor 4 and weight 11 (chainmail + helmet + shield)")
+	_check(m.current_initiative() == m.initiative - 11, "weight takes off initiative")
 
-	Game.stash.append("espada_larga")
-	_check(Game.equip_from_stash(m, 0), "equipar da bagagem")
-	_check(m.weapon_id == "espada_larga" and Game.stash == ["espada"], "a espada velha volta para a bagagem")
-	_check(Game.unequip_to_stash(m, "head") and m.head_id == "" and Game.stash.has("elmo"), "tirar o elmo")
-	_check(m.total_armor() == 3, "sem elmo: armadura 3")
-	_check(not Game.unequip_to_stash(m, "weapon") and m.weapon_id == "espada_larga", "a arma não pode ficar vazia")
-	_check(not Game.unequip_to_stash(m, "head"), "não tira o que não está vestido")
-	Game.stash.append("placas")
-	_check(Game.equip_from_stash(m, Game.stash.find("placas")) and m.body_id == "placas", "vestir placas")
-	_check(m.total_armor() == 5 and m.current_initiative() == m.initiative - 16, "placas: armadura 5, peso 16 (com o escudo)")
-	_check(not Game.equip_from_stash(m, 99), "índice inválido não equipa")
+	Game.stash.append("broadsword")
+	_check(Game.equip_from_stash(m, 0), "equip from the stash")
+	_check(m.weapon_id == "broadsword" and Game.stash == ["sword"], "the old sword goes back to the stash")
+	_check(Game.unequip_to_stash(m, "head") and m.head_id == "" and Game.stash.has("helmet"), "remove the helmet")
+	_check(m.total_armor() == 3, "no helmet: armor 3")
+	_check(not Game.unequip_to_stash(m, "weapon") and m.weapon_id == "broadsword", "the weapon slot cannot be left empty")
+	_check(not Game.unequip_to_stash(m, "head"), "does not remove what is not worn")
+	Game.stash.append("plate_armor")
+	_check(Game.equip_from_stash(m, Game.stash.find("plate_armor")) and m.body_id == "plate_armor", "put on plate armor")
+	_check(m.total_armor() == 5 and m.current_initiative() == m.initiative - 16, "plate: armor 5, weight 16 (with the shield)")
+	_check(not Game.equip_from_stash(m, 99), "an invalid index does not equip")
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	var bandit := Combatant.create("saqueador", rng, true)
+	var bandit := Combatant.create("raider", rng, true)
 	bandit.upgrade_gear(rng, 1.0)
-	_check(bandit.weapon_id == "machado_guerra" and bandit.body_id == "cota" and bandit.head_id == "elmo",
-		"bando forte melhora o equipamento")
+	_check(bandit.weapon_id == "war_axe" and bandit.body_id == "chainmail" and bandit.head_id == "helmet",
+		"a strong warband upgrades its gear")
 
 
-# ------------------------------------------------------------------ mercado
+# ------------------------------------------------------------------ market
 
 func _test_market() -> void:
 	_new_campaign(13)
 	var town: Town = Game.world.towns[0]
 	Game.visit_town(town)
-	_check(town.market.size() >= 4 and town.market.size() <= 6, "mercado com 4 a 6 itens")
+	_check(town.market.size() >= 4 and town.market.size() <= 6, "market with 4 to 6 items")
 	for id in town.market:
-		_check(GameData.item_slot(id) != "", "item do mercado existe: %s" % id)
+		_check(GameData.item_slot(id) != "", "market item exists: %s" % id)
 	Game.stash.clear()
 	Game.gold = 0
-	_check(not Game.buy_item(town, 0), "sem ouro não compra")
+	_check(not Game.buy_item(town, 0), "no gold, no buying")
 	Game.gold = 1000
 	var id: String = town.market[0]
 	var size_before := town.market.size()
-	_check(Game.buy_item(town, 0), "comprar")
+	_check(Game.buy_item(town, 0), "buy")
 	_check(Game.gold == 1000 - int(GameData.item(id)["price"]) and Game.stash == [id] and town.market.size() == size_before - 1,
-		"ouro descontado e item na bagagem")
+		"gold deducted and item in the stash")
 	var gold_before := Game.gold
-	_check(Game.sell_item(town, 0), "vender")
+	_check(Game.sell_item(town, 0), "sell")
 	_check(Game.gold == gold_before + GameData.sell_price(id) and Game.stash.is_empty() and town.market.has(id),
-		"vende pela metade e o item fica à venda")
-	_check(GameData.sell_price("espada") == 40, "espada vale 40 de revenda")
+		"sells for half and the item goes up for sale")
+	_check(GameData.sell_price("sword") == 40, "a sword resells for 40")
 	var day := Game.day()
 	Game.visit_town(town)
-	_check(town.market_day == day, "estoque não muda na mesma semana")
+	_check(town.market_day == day, "the stock does not change in the same week")
 
 
 # ------------------------------------------------------------------ saves
 
-# ------------------------------------------------------------------ raças nas cidades
+# ------------------------------------------------------------------ races in the towns
 
 func _test_town_races() -> void:
 	for seed_value in [31, 32, 33]:
@@ -147,66 +147,67 @@ func _test_town_races() -> void:
 			if not GameData.other_races().has(town.favored_race):
 				all_known = false
 			used[town.favored_race] = true
-		_check(all_known, "toda cidade tem um povo (semente %d)" % seed_value)
+		_check(all_known, "every town has a people (seed %d)" % seed_value)
 		_check(used.size() == mini(GameData.other_races().size(), Game.world.towns.size()),
-			"cada raça é o povo de alguma cidade (semente %d)" % seed_value)
-		# O povo não é sorteado: o mesmo mapa sempre dá o mesmo resultado.
+			"each race is the people of some town (seed %d)" % seed_value)
+		# The people are not random: the same map always gives the same result.
 		var before: Array = Game.world.towns.map(func(t): return t.favored_race)
 		Game.world.assign_town_races()
-		_check(Game.world.towns.map(func(t): return t.favored_race) == before, "povo das cidades é sempre o mesmo para o mesmo mapa")
+		_check(Game.world.towns.map(func(t): return t.favored_race) == before, "the towns' people are always the same for the same map")
 
 	var elf_town := Town.new()
-	elf_town.favored_race = "elfo"
+	elf_town.favored_race = "elf"
 	var dwarf_town := Town.new()
-	dwarf_town.favored_race = "anao"
-	_check(int(elf_town.race_weights()["elfo"]) == int(GameData.RACES["elfo"]["frequency"]) * GameData.FAVORED_RACE_MULT,
-		"o povo da cidade aparece 4 vezes mais")
-	_check(elf_town.people_text() == "Humanos e elfos", "texto do povo da cidade")
+	dwarf_town.favored_race = "dwarf"
+	_check(int(elf_town.race_weights()["elf"]) == int(GameData.RACES["elf"]["frequency"]) * GameData.FAVORED_RACE_MULT,
+		"the town's people show up 4 times more")
+	_check(elf_town.people_text() == "Humans and elves", "text of the town's people")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8
 	var elves_here := 0
 	var elves_there := 0
 	var humans := 0
 	for i in 2000:
-		if elf_town.roll_race(rng) == "elfo":
+		if elf_town.roll_race(rng) == "elf":
 			elves_here += 1
 		var r := dwarf_town.roll_race(rng)
-		if r == "elfo":
+		if r == "elf":
 			elves_there += 1
-		elif r == "humano":
+		elif r == "human":
 			humans += 1
-	_check(elves_here > elves_there * 2, "na cidade élfica aparecem bem mais elfos (%d contra %d)" % [elves_here, elves_there])
-	_check(humans > 1000, "humanos continuam sendo a maioria (%d de 2000)" % humans)
+	_check(elves_here > elves_there * 2, "many more elves show up in the elven town (%d against %d)" % [elves_here, elves_there])
+	_check(humans > 1000, "humans are still the majority (%d of 2000)" % humans)
 	elf_town.refresh_recruits(rng, 1)
-	_check(elf_town.recruits.all(func(r): return GameData.RACES.has(r.race_id)), "recrutas da taverna nascem com raça")
+	_check(elf_town.recruits.all(func(r): return GameData.RACES.has(r.race_id)), "tavern recruits are born with a race")
 
 
 func _test_saves() -> void:
 	_new_campaign(14)
 	var town: Town = Game.world.towns[0]
 	Game.visit_town(town)
-	# Um elfo e um alado na companhia: a raça tem que voltar igual do save.
-	Game.company.append(Combatant.create("arqueiro", Game.rng, false, "elfo"))
-	Game.company.append(Combatant.create("lanceiro", Game.rng, false, "alado"))
+	# An elf and a winged in the company: the race must come back the same from the save.
+	Game.company.append(Combatant.create("archer", Game.rng, false, "elf"))
+	Game.company.append(Combatant.create("spearman", Game.rng, false, "winged"))
 	var m: Combatant = Game.company[1]
-	m.gain_xp(300, Game.rng)  # nível 3, dois níveis para distribuir
-	Game.stash.append_array(["arco_longo", "capuz"])
+	m.gain_xp(300, Game.rng)  # level 3, two levels to spend
+	Game.stash.append_array(["longbow", "hood"])
 	Game.unequip_to_stash(m, "body")
 	var before := Game.to_save_dict()
-	_check(Game.save_game("slot_1"), "salvar com progressão")
+	_check(Game.save_game("slot_1"), "save with progression")
 	_new_campaign(15)
-	_check(Game.load_game("slot_1", false), "carregar com progressão")
+	_check(Game.load_game("slot_1", false), "load with progression")
 	var diff := _diff(before, Game.to_save_dict())
-	_check(diff == "", "progressão volta igual do save (%s)" % diff)
+	_check(diff == "", "progression comes back the same from the save (%s)" % diff)
 	var loaded: Combatant = Game.company[1]
 	_check(loaded.level == 3 and loaded.level_ups == 2 and loaded.level_rolls.size() == GameData.LEVEL_UP_STATS.size(),
-		"nível e sorteios guardados")
-	_check(Game.level_up(loaded, ["max_hp", "melee_skill", "melee_defense"]), "distribuir nível depois de carregar")
-	_check(Game.stash.has("arco_longo") and loaded.body_id == "", "bagagem e equipamento guardados")
-	_check(Game.company[-2].race_id == "elfo" and Game.company[-1].race_id == "alado", "raças guardadas no save")
-	_check(Game.world.towns.all(func(t): return t.favored_race != ""), "povo das cidades guardado no save")
+		"level and rolls kept")
+	_check(Game.level_up(loaded, ["max_hp", "melee_skill", "melee_defense"]), "spend a level after loading")
+	_check(Game.stash.has("longbow") and loaded.body_id == "", "stash and gear kept")
+	_check(Game.company[-2].race_id == "elf" and Game.company[-1].race_id == "winged", "races kept in the save")
+	_check(Game.world.towns.all(func(t): return t.favored_race != ""), "the towns' people kept in the save")
 
-	# Save antigo (versão 1): sem armadura/elmo, iniciativa já descontada, sem bagagem nem mercado.
+	# Old save (version 1): no armor/helmet, initiative already reduced, no stash or market.
+	# The ids are already English: SaveSystem.read() translates old ids before from_dict() sees them.
 	var old := before.duplicate(true)
 	old.erase("stash")
 	for cd in old["company"]:
@@ -226,21 +227,21 @@ func _test_saves() -> void:
 		td.erase("market")
 		td.erase("market_day")
 		td.erase("favored_race")
-	old["meta"] = {"version": 1, "saved_unix": 1.0, "summary": "antigo"}
+	old["meta"] = {"version": 1, "saved_unix": 1.0, "summary": "old"}
 	_write_json("slot_2", old)
-	_check(Game.load_game("slot_2", false), "save da versão 1 carrega")
+	_check(Game.load_game("slot_2", false), "a version 1 save loads")
 	var first: Combatant = Game.company[0]
 	var cls: Dictionary = GameData.CLASSES[first.class_id]
-	_check(first.body_id == cls["body"] and first.head_id == cls["head"] and first.shield_id == cls["shield"], "save antigo ganha o equipamento da classe")
-	_check(first.current_initiative() == 100, "iniciativa do save antigo continua igual na batalha")
-	_check(Game.stash.is_empty(), "save antigo começa com bagagem vazia")
-	_check(Game.company.all(func(c): return c.race_id == "humano"), "no save antigo, todo mundo vira humano")
-	_check(Game.world.towns.map(func(t): return t.favored_race) == town_races, "save antigo: o povo das cidades sai do terreno (igual ao de antes)")
+	_check(first.body_id == cls["body"] and first.head_id == cls["head"] and first.shield_id == cls["shield"], "an old save gets the class's gear")
+	_check(first.current_initiative() == 100, "the old save's initiative stays the same in battle")
+	_check(Game.stash.is_empty(), "an old save starts with an empty stash")
+	_check(Game.company.all(func(c): return c.race_id == "human"), "in an old save, everyone becomes human")
+	_check(Game.world.towns.map(func(t): return t.favored_race) == town_races, "old save: the towns' people come from the terrain (same as before)")
 	var t: Town = Game.world.towns[0]
 	Game.visit_town(t)
-	_check(not t.market.is_empty(), "save antigo: mercado abre na próxima visita")
+	_check(not t.market.is_empty(), "old save: the market opens on the next visit")
 	_write_json("slot_2", {"meta": {"version": SaveSystem.SAVE_VERSION + 1}, "world": {}})
-	_check(not Game.load_game("slot_2", false), "save de versão futura é recusado")
+	_check(not Game.load_game("slot_2", false), "a save from a future version is refused")
 	SaveSystem.delete("slot_1")
 	SaveSystem.delete("slot_2")
 
@@ -260,20 +261,20 @@ func _diff(a, b, path := "") -> String:
 			return ""
 		return "%s: %s vs %s" % [path, a, b]
 	if typeof(a) != typeof(b):
-		return "%s: tipos diferentes" % path
+		return "%s: different types" % path
 	if a is Dictionary:
 		if a.size() != b.size():
-			return "%s: chaves diferentes" % path
+			return "%s: different keys" % path
 		for key in a:
 			if not b.has(key):
-				return "%s.%s: faltando" % [path, key]
+				return "%s.%s: missing" % [path, key]
 			var d := _diff(a[key], b[key], "%s.%s" % [path, key])
 			if d != "":
 				return d
 		return ""
 	if a is Array:
 		if a.size() != b.size():
-			return "%s: tamanho %d vs %d" % [path, a.size(), b.size()]
+			return "%s: size %d vs %d" % [path, a.size(), b.size()]
 		for i in a.size():
 			var d := _diff(a[i], b[i], "%s[%d]" % [path, i])
 			if d != "":
@@ -282,123 +283,123 @@ func _diff(a, b, path := "") -> String:
 	return "" if a == b else "%s: %s vs %s" % [path, a, b]
 
 
-# ------------------------------------------------------------------ arte
+# ------------------------------------------------------------------ art
 
 func _test_art() -> void:
 	var ids: Array = GameData.WEAPONS.keys() + GameData.ARMORS.keys()
 	for id in ids:
 		var tex := PixelArt.item_texture(id)
-		_check(tex != null and tex.get_width() > 0, "ícone de %s" % id)
+		_check(tex != null and tex.get_width() > 0, "icon for %s" % id)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
-	var m := Combatant.create("lanceiro", rng, false)
+	var m := Combatant.create("spearman", rng, false)
 	for id in ids:
 		if GameData.item_slot(id) == "shield":
-			m.equip("espada")  # escudo só com arma de uma mão
+			m.equip("sword")  # shield only with a one-handed weapon
 		m.equip(id)
-		_check(m.gear(GameData.item_slot(id)) == id, "veste %s" % id)
-		_check(PixelArt.unit_texture(m, GameData.TEAM_PLAYER) != null, "boneco com %s" % id)
+		_check(m.gear(GameData.item_slot(id)) == id, "wears %s" % id)
+		_check(PixelArt.unit_texture(m, GameData.TEAM_PLAYER) != null, "figure with %s" % id)
 	var with_shield := PixelArt.unit_texture(m, GameData.TEAM_PLAYER).get_image()
 	m.unequip("shield")
 	var without := PixelArt.unit_texture(m, GameData.TEAM_PLAYER).get_image()
-	_check(with_shield.get_data() != without.get_data(), "o escudo aparece no boneco")
+	_check(with_shield.get_data() != without.get_data(), "the shield shows on the figure")
 
-	# Raças: cada uma com o seu desenho, com todo ofício e elmo.
+	# Races: each one with its own drawing, with every class and helmet.
 	var heights := {}
 	var images := {}
 	for race_id in GameData.RACES:
 		for class_id in GameData.PLAYER_CLASSES:
-			for head in ["", "capuz", "elmo_fechado"]:
+			for head in ["", "hood", "closed_helmet"]:
 				var c := Combatant.create(class_id, rng, false, race_id)
 				c.head_id = head
 				var tex := PixelArt.unit_texture(c, GameData.TEAM_ENEMY)
-				_check(tex != null and tex.get_width() > 0, "boneco de %s %s %s" % [race_id, class_id, head])
-		# Lanceiro: nenhuma raça tem arte pronta dele, então todas saem do desenho em código.
-		var plain := Combatant.create("lanceiro", rng, false, race_id)
+				_check(tex != null and tex.get_width() > 0, "figure of %s %s %s" % [race_id, class_id, head])
+		# Spearman: no race has ready-made art for it, so they all come from the code drawing.
+		var plain := Combatant.create("spearman", rng, false, race_id)
 		plain.hair_color = Color("5a3a22")
 		var img := PixelArt.unit_texture(plain, GameData.TEAM_PLAYER).get_image()
 		heights[race_id] = img.get_used_rect().size.y
 		images[race_id] = img
-	_check(PixelArt.unit_texture(Combatant.create("lanceiro", rng, false, "centauro"), 0).get_width() == 20, "centauro tem desenho mais largo")
-	_check(int(heights["anao"]) < int(heights["humano"]), "anão é mais baixo que humano")
+	_check(PixelArt.unit_texture(Combatant.create("spearman", rng, false, "centaur"), 0).get_width() == 20, "a centaur has a wider drawing")
+	_check(int(heights["dwarf"]) < int(heights["human"]), "a dwarf is shorter than a human")
 	for race_id in GameData.other_races():
-		_check(images[race_id].get_data() != images["humano"].get_data(), "%s não fica igual ao humano" % race_id)
-	var drawn := PixelArt.unit_texture(Combatant.create("lanceiro", rng, false, "anao"), 0)
-	_check(PixelArt.pixel_scale(drawn) == PixelArt.SCALE, "desenho em código usa a escala normal")
+		_check(images[race_id].get_data() != images["human"].get_data(), "%s does not look the same as a human" % race_id)
+	var drawn := PixelArt.unit_texture(Combatant.create("spearman", rng, false, "dwarf"), 0)
+	_check(PixelArt.pixel_scale(drawn) == PixelArt.SCALE, "the code drawing uses the normal scale")
 
-	# Arte pronta (PNG): carrega, tem a própria escala e o inimigo troca o azul da roupa.
+	# Ready-made art (PNG): loads, has its own scale and the enemy swaps the clothing's blue.
 	for art_id in PixelArt.UNIT_ART:
 		var parts: PackedStringArray = art_id.split("_")
 		var c := Combatant.create(parts[1], rng, false, parts[0])
 		var mine := PixelArt.unit_texture(c, GameData.TEAM_PLAYER)
 		var theirs := PixelArt.unit_texture(c, GameData.TEAM_ENEMY)
-		_check(mine != null and mine.get_width() > 0, "arte pronta de %s carrega" % art_id)
-		_check(PixelArt.pixel_scale(mine) == float(PixelArt.UNIT_ART[art_id]), "arte pronta de %s tem a própria escala" % art_id)
-		_check(mine.get_image().get_data() != theirs.get_image().get_data(), "arte pronta de %s muda de cor no inimigo" % art_id)
+		_check(mine != null and mine.get_width() > 0, "ready-made art for %s loads" % art_id)
+		_check(PixelArt.pixel_scale(mine) == float(PixelArt.UNIT_ART[art_id]), "ready-made art for %s has its own scale" % art_id)
+		_check(mine.get_image().get_data() != theirs.get_image().get_data(), "ready-made art for %s changes color on the enemy" % art_id)
 		var strip := PixelArt.unit_idle_strip(c, GameData.TEAM_PLAYER)
 		if strip != null:
-			_check(strip.get_height() == mine.get_height() and strip.get_width() % mine.get_width() == 0 and strip.get_width() > mine.get_width(), "respiração de %s: quadros do tamanho do boneco parado" % art_id)
-			_check(PixelArt.pixel_scale(strip) == PixelArt.pixel_scale(mine), "respiração de %s tem a escala do boneco" % art_id)
-			_check(strip.get_image().get_data() != PixelArt.unit_idle_strip(c, GameData.TEAM_ENEMY).get_image().get_data(), "respiração de %s muda de cor no inimigo" % art_id)
-	_check(PixelArt.unit_idle_strip(Combatant.create("lanceiro", rng, false, "humano"), 0) == null, "boneco em código não tem respiração")
+			_check(strip.get_height() == mine.get_height() and strip.get_width() % mine.get_width() == 0 and strip.get_width() > mine.get_width(), "%s breathing: frames the size of the standing figure" % art_id)
+			_check(PixelArt.pixel_scale(strip) == PixelArt.pixel_scale(mine), "%s breathing has the figure's scale" % art_id)
+			_check(strip.get_image().get_data() != PixelArt.unit_idle_strip(c, GameData.TEAM_ENEMY).get_image().get_data(), "%s breathing changes color on the enemy" % art_id)
+	_check(PixelArt.unit_idle_strip(Combatant.create("spearman", rng, false, "human"), 0) == null, "a code-drawn figure does not breathe")
 
-	# Na batalha, o espadachim anão respira: o quadro muda com o tempo e o retrato fica parado.
+	# In battle, the dwarf swordsman breathes: the frame changes over time and the portrait stays still.
 	var breather := BattleUnit.new()
-	breather.setup(Combatant.create("espadachim", rng, false, "anao"), GameData.TEAM_PLAYER, Vector2i.ZERO, Vector2.ZERO)
+	breather.setup(Combatant.create("swordsman", rng, false, "dwarf"), GameData.TEAM_PLAYER, Vector2i.ZERO, Vector2.ZERO)
 	var first_frame := breather.sprite.frame
 	breather._process(0.4)
-	_check(breather.sprite.hframes > 1 and breather.sprite.frame != first_frame, "espadachim anão respira na batalha")
-	_check(breather.portrait.get_width() * breather.sprite.hframes == breather.sprite.texture.get_width(), "retrato é um quadro só")
+	_check(breather.sprite.hframes > 1 and breather.sprite.frame != first_frame, "the dwarf swordsman breathes in battle")
+	_check(breather.portrait.get_width() * breather.sprite.hframes == breather.sprite.texture.get_width(), "the portrait is a single frame")
 	breather.free()
 
 
-# ------------------------------------------------------------------ tela da companhia (cliques)
+# ------------------------------------------------------------------ company screen (clicks)
 
 func _test_company_ui() -> void:
 	_new_campaign(16)
 	var m: Combatant = Game.company[0]
 	m.gain_xp(120, Game.rng)
 	Game.stash.clear()
-	Game.stash.append("machado")
+	Game.stash.append("axe")
 	var screen := CompanyScreen.new(0)
 	add_child(screen)
 	var max_hp := m.max_hp
-	for label in ["Vida", "Ataque", "Defesa"]:
+	for label in ["Health", "Attack", "Defense"]:
 		var b := _find_button(screen, label + "  +")
-		_check(b != null, "botão de atributo %s" % label)
+		_check(b != null, "stat button %s" % label)
 		if b != null:
-			b.button_pressed = true  # dispara "toggled", como um clique
-	var extra := _find_button(screen, "Pontaria  +")
+			b.button_pressed = true  # fires "toggled", like a click
+	var extra := _find_button(screen, "Aim  +")
 	if extra != null:
-		extra.button_pressed = true  # o 4º não deve entrar
-	var confirm := _find_button(screen, "Confirmar (3/3)")
-	_check(confirm != null and not confirm.disabled, "Confirmar libera com 3 escolhidos (e só 3)")
+		extra.button_pressed = true  # the 4th must not get in
+	var confirm := _find_button(screen, "Confirm (3/3)")
+	_check(confirm != null and not confirm.disabled, "Confirm unlocks with 3 picked (and only 3)")
 	if confirm != null:
 		confirm.pressed.emit()
-	_check(m.level_ups == 0 and m.max_hp > max_hp, "clicar Confirmar aplica a subida de nível")
-	_check(_find_button(screen, "Confirmar") == null, "o quadro de nível some depois de distribuir")
-	var talent := _find_button(screen, "Robusto")
-	_check(talent != null and m.talent_points == 1, "depois dos atributos, aparece o quadro de talentos")
-	var locked := _find_button(screen, "Sentinela")
-	_check(locked != null and locked.disabled, "talento de nível alto aparece trancado")
-	var learn := _find_button(screen, "Aprender")
-	_check(learn != null and learn.disabled, "Aprender começa desligado")
+	_check(m.level_ups == 0 and m.max_hp > max_hp, "clicking Confirm applies the level up")
+	_check(_find_button(screen, "Confirm") == null, "the level panel goes away after spending")
+	var talent := _find_button(screen, "Sturdy")
+	_check(talent != null and m.talent_points == 1, "after the stats, the talent panel shows up")
+	var locked := _find_button(screen, "Sentinel")
+	_check(locked != null and locked.disabled, "a high level talent shows up locked")
+	var learn := _find_button(screen, "Learn")
+	_check(learn != null and learn.disabled, "Learn starts disabled")
 	if talent != null:
 		talent.button_pressed = true
-	learn = _find_button(screen, "Aprender")
-	_check(learn != null and not learn.disabled, "marcar um talento libera Aprender")
+	learn = _find_button(screen, "Learn")
+	_check(learn != null and not learn.disabled, "picking a talent enables Learn")
 	if learn != null:
 		learn.pressed.emit()
-	_check(m.has_talent("robusto") and m.talent_points == 0 and _find_button(screen, "Aprender") == null,
-		"clicar Aprender ensina o talento e o quadro some")
-	var equip := _find_button(screen, "Equipar")
+	_check(m.has_talent("sturdy") and m.talent_points == 0 and _find_button(screen, "Learn") == null,
+		"clicking Learn teaches the talent and the panel goes away")
+	var equip := _find_button(screen, "Equip")
 	if equip != null:
 		equip.pressed.emit()
-	_check(m.weapon_id == "machado" and Game.stash == ["espada"], "clicar Equipar troca a arma")
-	var take_off := _find_button(screen, "Tirar")
+	_check(m.weapon_id == "axe" and Game.stash == ["sword"], "clicking Equip swaps the weapon")
+	var take_off := _find_button(screen, "Remove")
 	if take_off != null:
 		take_off.pressed.emit()
-	_check(m.body_id == "" and Game.stash.has("cota"), "clicar Tirar guarda a armadura")
+	_check(m.body_id == "" and Game.stash.has("chainmail"), "clicking Remove stores the armor")
 	screen.queue_free()
 
 
@@ -410,7 +411,7 @@ func _find_button(root: Node, prefix: String) -> Button:
 	return null
 
 
-# ------------------------------------------------------------------ vitrine para capturas
+# ------------------------------------------------------------------ showcase for screenshots
 
 func _make_showcase() -> void:
 	_new_campaign(21)
@@ -418,26 +419,26 @@ func _make_showcase() -> void:
 	Game.visit_town(town)
 	Game.gold = 640
 	Game.hire(town, 0)
-	# Outras raças, para aparecerem nas capturas.
-	Game.company.append(Combatant.create("arqueiro", Game.rng, false, "elfo"))
-	Game.company.append(Combatant.create("lanceiro", Game.rng, false, "centauro"))
-	Game.company.append(Combatant.create("espadachim", Game.rng, false, "anao"))
-	Game.company.append(Combatant.create("lanceiro", Game.rng, false, "alado"))
-	# Veterano: níveis já distribuídos, um talento aprendido e um ponto ainda por gastar.
+	# Other races, so they show up in the screenshots.
+	Game.company.append(Combatant.create("archer", Game.rng, false, "elf"))
+	Game.company.append(Combatant.create("spearman", Game.rng, false, "centaur"))
+	Game.company.append(Combatant.create("swordsman", Game.rng, false, "dwarf"))
+	Game.company.append(Combatant.create("spearman", Game.rng, false, "winged"))
+	# Veteran: levels already spent, one talent learned and one point still to spend.
 	var vet: Combatant = Game.company[0]
 	vet.gain_xp(280, Game.rng)
 	vet.apply_level_up(["max_hp", "melee_skill", "melee_defense"], Game.rng)
 	vet.apply_level_up(["max_hp", "melee_skill", "resolve"], Game.rng)
-	vet.learn_talent("escudeiro")
-	vet.equip("espada_larga")
-	vet.equip("placas")
-	vet.equip("escudo_reforcado")
+	vet.learn_talent("shieldbearer")
+	vet.equip("broadsword")
+	vet.equip("plate_armor")
+	vet.equip("reinforced_shield")
 	Game.company[1].gain_xp(130, Game.rng)
-	Game.company[2].equip("elmo_fechado")
+	Game.company[2].equip("closed_helmet")
 	Game.company[3].gain_xp(60, Game.rng)
 	Game.company[1].hp -= 9
 	Game.company[2].hp = 6
-	Game.company[2].add_injury("braco", "melee_skill", -10, 4.0)
-	Game.stash.append_array(["machado", "couro", "espadao", "arco_longo", "capuz", "escudo"])
+	Game.company[2].add_injury("wounded_arm", "melee_skill", -10, 4.0)
+	Game.stash.append_array(["axe", "leather_armor", "greatsword", "longbow", "hood", "wooden_shield"])
 	Game.save_game("slot_3")
-	print("Vitrine salva em %s" % SaveSystem.slot_path("slot_3"))
+	print("Showcase saved to %s" % SaveSystem.slot_path("slot_3"))

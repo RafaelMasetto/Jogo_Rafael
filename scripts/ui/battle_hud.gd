@@ -1,13 +1,13 @@
 class_name BattleHUD
 extends CanvasLayer
-## Interface da batalha: ordem dos turnos, ficha da unidade, registro de combate e botões.
-## Toda montada em código para ficar fácil de ler e alterar (estilo em ui_style.gd).
+## Battle interface: turn order, unit sheet, combat log and buttons.
+## All built in code so it is easy to read and change (style in ui_style.gd).
 
 signal end_turn_requested
 signal wait_requested
 signal retreat_requested
 signal restart_requested
-## Botão de habilidade (Parede de escudos, Grito de guerra...).
+## Ability button (Shield Wall, War Cry...).
 signal ability_requested(id: String)
 
 var _root: Control
@@ -60,7 +60,7 @@ func _ready() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	# Esc fecha a janela de recuo sem recuar.
+	# Esc closes the retreat window without retreating.
 	if _confirm_overlay.visible and event.is_pressed() and (event as InputEventKey).keycode == KEY_ESCAPE:
 		_confirm_overlay.visible = false
 		get_viewport().set_input_as_handled()
@@ -71,10 +71,10 @@ func _process(_delta: float) -> void:
 		_place_tooltip()
 
 
-# ------------------------------------------------------------------ API usada pela batalha
+# ------------------------------------------------------------------ API used by the battle
 
 func set_round(n: int) -> void:
-	_round_label.text = "Rodada %d" % n
+	_round_label.text = "Round %d" % n
 
 
 func log_message(text: String) -> void:
@@ -83,7 +83,7 @@ func log_message(text: String) -> void:
 		print("  | ", _strip_bbcode(text))
 
 
-## Tira as marcações de cor ([color=...]) para imprimir no console.
+## Strips the color tags ([color=...]) to print to the console.
 static func _strip_bbcode(text: String) -> String:
 	var re := RegEx.create_from_string("\\[/?[a-z]+(=[^\\]]*)?\\]")
 	return re.sub(text, "", true)
@@ -107,7 +107,7 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 		box.tooltip_text = "%s (%s)" % [u.data.display_name, u.data.full_title()]
 		if u.is_fleeing():
 			box.modulate = Color(1, 1, 1, 0.5)
-			box.tooltip_text += " — fugindo"
+			box.tooltip_text += " — fleeing"
 		var tr := TextureRect.new()
 		tr.texture = u.portrait
 		tr.custom_minimum_size = Vector2(32, 40)
@@ -126,12 +126,12 @@ func show_unit(u: BattleUnit) -> void:
 	var w := d.weapon()
 	_portrait.texture = u.portrait
 	_name_label.text = d.display_name
-	var side := "Sua companhia" if u.team == GameData.TEAM_PLAYER else "Inimigo"
-	_class_label.text = "%s  ·  Nível %d  ·  %s" % [d.full_title(), d.level, side]
+	var side := "Your company" if u.team == GameData.TEAM_PLAYER else "Enemy"
+	_class_label.text = "%s  ·  Level %d  ·  %s" % [d.full_title(), d.level, side]
 	_hp_bar.max_value = d.max_hp
 	_hp_bar.value = d.hp
 	_hp_bar.add_theme_stylebox_override("fill", UIStyle.flat(GameData.hp_color(float(d.hp) / float(d.max_hp))))
-	_hp_label.text = "Vida: %d / %d" % [d.hp, d.max_hp]
+	_hp_label.text = "Health: %d / %d" % [d.hp, d.max_hp]
 	var ap_now := u.ap if u.active else d.max_ap
 	_stat_labels["ap"].text = "%d / %d" % [ap_now, d.max_ap]
 	_stat_labels["armor"].text = str(d.total_armor())
@@ -148,31 +148,31 @@ func show_unit(u: BattleUnit) -> void:
 	_stat_labels["morale"].text = GameData.MORALE_NAMES[u.morale]
 	var morale_colors := [UIStyle.TEXT, Color(0.96, 0.72, 0.22), UIStyle.BAD]
 	_stat_labels["morale"].add_theme_color_override("font_color", morale_colors[u.morale])
-	_weapon_label.text = "%s  —  dano %d-%d, %d PA" % [w["name"], w["min_dmg"], w["max_dmg"], d.attack_ap()]
+	_weapon_label.text = "%s  —  damage %d-%d, %d AP" % [w["name"], w["min_dmg"], w["max_dmg"], d.attack_ap()]
 	_weapon_desc.text = w["desc"]
 	_shield_label.visible = d.has_shield()
 	if d.has_shield():
-		_shield_label.text = "%s: defesa +%d, à distância +%d" % [GameData.item_name(d.shield_id), d.shield_defense(false), d.shield_defense(true)]
+		_shield_label.text = "%s: defense +%d, ranged +%d" % [GameData.item_name(d.shield_id), d.shield_defense(false), d.shield_defense(true)]
 		if u.shield_wall:
-			_shield_label.text += "  ·  Parede de escudos (+%d)" % GameData.SHIELD_WALL_BONUS
-	# Traço da raça (sempre) e talentos (se tiver).
+			_shield_label.text += "  ·  Shield Wall (+%d)" % GameData.SHIELD_WALL_BONUS
+	# Race trait (always) and talents (if any).
 	var race_trait := GameData.race_trait(d.race_id)
-	var trait_text := "Traço: %s" % race_trait["name"]
-	if d.has_trait("voo") and not d.can_fly():
-		trait_text += " (pesado demais para voar)"
+	var trait_text := "Trait: %s" % race_trait["name"]
+	if d.has_trait("flight") and not d.can_fly():
+		trait_text += " (too heavy to fly)"
 	elif u.free_steps > 0 and u.active:
-		trait_text += " (%d casa(s) de graça)" % u.free_steps
+		trait_text += " (%d free tile(s))" % u.free_steps
 	if not d.talents.is_empty():
-		trait_text += "  ·  Talentos: " + d.talent_names()
+		trait_text += "  ·  Talents: " + d.talent_names()
 	_talent_label.visible = true
 	_talent_label.text = trait_text
 	_talent_label.tooltip_text = race_trait["desc"]
 	_talent_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_injury_label.visible = not d.injuries.is_empty()
-	_injury_label.text = "Ferido: " + ", ".join(d.injuries.map(func(inj): return d.injury_text(inj)))
+	_injury_label.text = "Wounded: " + ", ".join(d.injuries.map(func(inj): return d.injury_text(inj)))
 
 
-## Defesa total (atributo + escudo + parede); entre parênteses, quanto disso vem do escudo.
+## Total defense (stat + shield + wall); in parentheses, how much of it comes from the shield.
 func _defense_text(u: BattleUnit, ranged: bool) -> String:
 	var d := u.data
 	var wall := GameData.SHIELD_WALL_BONUS if u.shield_wall and d.has_shield() else 0
@@ -196,24 +196,24 @@ func set_player_controls(enabled: bool, can_wait: bool) -> void:
 		_confirm_overlay.visible = false
 		set_abilities([])
 	if enabled:
-		_hint.text = "Sua vez! Azul: andar. Vermelho: atacar. Borda âmbar: sair dali dá ataque livre ao inimigo. Passe o mouse para ver as chances."
+		_hint.text = "Your turn! Blue: move. Red: attack. Amber border: leaving it gives the enemy a free attack. Hover to see the odds."
 	else:
-		_hint.text = "Aguarde... os combatentes estão agindo."
+		_hint.text = "Please wait... the fighters are acting."
 
 
-## Botões das habilidades de quem está agindo. Cada item: {"id", "name", "short", "ap", "desc", "reason"}
-## ("reason" vazio = pode usar agora). As teclas 1, 2... seguem a ordem da lista.
+## Ability buttons of whoever is acting. Each item: {"id", "name", "short", "ap", "desc", "reason"}
+## (empty "reason" = can be used now). Keys 1, 2... follow the order of the list.
 func set_abilities(list: Array) -> void:
 	UIStyle.clear_children(_ability_box)
 	for i in list.size():
 		var a: Dictionary = list[i]
 		var id: String = a["id"]
-		var b := UIStyle.button("%s %d PA  [%d]" % [a["short"], a["ap"], i + 1], 150)
+		var b := UIStyle.button("%s %d AP  [%d]" % [a["short"], a["ap"], i + 1], 150)
 		var reason: String = a["reason"]
 		b.disabled = reason != ""
-		b.tooltip_text = "%s (%d PA)\n%s" % [a["name"], a["ap"], a["desc"]]
+		b.tooltip_text = "%s (%d AP)\n%s" % [a["name"], a["ap"], a["desc"]]
 		if reason != "":
-			b.tooltip_text += "\nAgora não: " + reason
+			b.tooltip_text += "\nNot now: " + reason
 		b.pressed.connect(func(): ability_requested.emit(id))
 		_ability_box.add_child(b)
 
@@ -239,7 +239,7 @@ func set_tooltip(text: String) -> void:
 		_place_tooltip()
 
 
-## "good": vitória (título dourado); senão, título vermelho (recuo ou derrota).
+## "good": victory (golden title); otherwise, red title (retreat or defeat).
 func show_end(title: String, good: bool, body: String, button_text: String) -> void:
 	set_tooltip("")
 	set_player_controls(false, false)
@@ -252,14 +252,14 @@ func show_end(title: String, good: bool, body: String, button_text: String) -> v
 	_fit_end_panel.call_deferred()
 
 
-## A janela cresce conforme o texto (companhia grande = lista longa) e fica centralizada.
+## The window grows with the text (big company = long list) and stays centered.
 func _fit_end_panel() -> void:
 	_end_panel.size = Vector2(560, 0)
 	_end_panel.reset_size()
 	_end_panel.position = (UIStyle.SCREEN - _end_panel.size) / 2.0
 
 
-# ------------------------------------------------------------------ montagem
+# ------------------------------------------------------------------ building
 
 func _build_top_bar() -> void:
 	var bar := PanelContainer.new()
@@ -271,10 +271,10 @@ func _build_top_bar() -> void:
 	bar.add_child(row)
 	row.add_child(UIStyle.label("LÂMINAS DE ALUGUEL", 20, UIStyle.GOLD))
 	row.add_child(VSeparator.new())
-	_round_label = UIStyle.label("Rodada 1", 18)
+	_round_label = UIStyle.label("Round 1", 18)
 	row.add_child(_round_label)
 	row.add_child(VSeparator.new())
-	row.add_child(UIStyle.label("Ordem:", 15, UIStyle.MUTED))
+	row.add_child(UIStyle.label("Order:", 15, UIStyle.MUTED))
 	_queue_box = HBoxContainer.new()
 	_queue_box.add_theme_constant_override("separation", 4)
 	row.add_child(_queue_box)
@@ -314,11 +314,11 @@ func _build_side_panel() -> void:
 	stats.add_theme_constant_override("v_separation", 2)
 	col.add_child(stats)
 	var entries := [
-		["ap", "Pontos de ação"], ["armor", "Armadura"],
-		["melee", "Ataque"], ["defense", "Defesa"],
-		["ranged", "Pontaria"], ["ranged_defense", "Def. distância"],
-		["initiative", "Iniciativa"], ["range", "Alcance"],
-		["resolve", "Determinação"], ["morale", "Moral"],
+		["ap", "Action points"], ["armor", "Armor"],
+		["melee", "Attack"], ["defense", "Defense"],
+		["ranged", "Aim"], ["ranged_defense", "Ranged Def."],
+		["initiative", "Initiative"], ["range", "Range"],
+		["resolve", "Resolve"], ["morale", "Morale"],
 	]
 	for entry in entries:
 		stats.add_child(UIStyle.label(entry[1], 14, UIStyle.MUTED))
@@ -341,7 +341,7 @@ func _build_side_panel() -> void:
 	_injury_label.visible = false
 	col.add_child(_injury_label)
 	col.add_child(HSeparator.new())
-	col.add_child(UIStyle.label("Registro de combate", 15, UIStyle.GOLD))
+	col.add_child(UIStyle.label("Combat log", 15, UIStyle.GOLD))
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
@@ -350,7 +350,7 @@ func _build_side_panel() -> void:
 
 
 func _build_bottom_bar() -> void:
-	# Duas linhas: a dica em cima; habilidades (à esquerda) e botões do turno embaixo.
+	# Two rows: the hint on top; abilities (on the left) and turn buttons below.
 	var bar := PanelContainer.new()
 	_root.add_child(bar)
 	bar.position = Vector2(26, 608)
@@ -368,20 +368,20 @@ func _build_bottom_bar() -> void:
 	_ability_box.add_theme_constant_override("separation", 8)
 	_ability_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_ability_box)
-	_btn_wait = UIStyle.button("Esperar  [W]", 130)
-	_btn_wait.tooltip_text = "Passa a vez para o fim da fila desta rodada (só antes de agir)."
+	_btn_wait = UIStyle.button("Wait  [W]", 130)
+	_btn_wait.tooltip_text = "Moves your turn to the end of this round's queue (only before acting)."
 	_btn_wait.pressed.connect(func(): wait_requested.emit())
 	row.add_child(_btn_wait)
-	_btn_end = UIStyle.button("Encerrar turno  [Espaço]", 210)
+	_btn_end = UIStyle.button("End turn  [Space]", 210)
 	_btn_end.pressed.connect(func(): end_turn_requested.emit())
 	row.add_child(_btn_end)
-	_btn_retreat = UIStyle.button("Recuar", 90)
-	_btn_retreat.tooltip_text = "Tirar a companhia da luta (pede confirmação)."
+	_btn_retreat = UIStyle.button("Retreat", 90)
+	_btn_retreat.tooltip_text = "Pull the company out of the fight (asks for confirmation)."
 	_btn_retreat.pressed.connect(open_retreat_dialog)
 	row.add_child(_btn_retreat)
 
 
-## Janela "Recuar da batalha?" (o recuo só acontece depois de confirmar).
+## "Retreat from battle?" window (the retreat only happens after confirming).
 func _build_confirm_panel() -> void:
 	_confirm_overlay = ColorRect.new()
 	_confirm_overlay.color = Color(0, 0, 0, 0.55)
@@ -394,21 +394,21 @@ func _build_confirm_panel() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 14)
 	panel.add_child(col)
-	var title := UIStyle.label("Recuar da batalha?", 26, UIStyle.GOLD)
+	var title := UIStyle.label("Retreat from battle?", 26, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
 	var survive := int(round(float(GameData.SURVIVE_CHANCE[GameData.Outcome.RETREAT]) * 100.0))
-	var text := UIStyle.label("Cada inimigo colado nos seus homens ganha um ataque livre.\nSem saque e sem o XP da vitória (o XP do dano fica).\nQuem caiu tem só %d%% de chance de ser resgatado com vida.\nO bando continua no mapa, com quem sobrou." % survive, 15)
+	var text := UIStyle.label("Every enemy next to your men gets a free attack.\nNo loot and no victory XP (damage XP is kept).\nThose who fell have only a %d%% chance of being rescued alive.\nThe warband stays on the map with whoever is left." % survive, 15)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(text)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
-	var yes := UIStyle.button("Recuar", 180)
+	var yes := UIStyle.button("Retreat", 180)
 	yes.pressed.connect(func():
 		_confirm_overlay.visible = false
 		retreat_requested.emit())
-	var no := UIStyle.button("Continuar lutando", 220)
+	var no := UIStyle.button("Keep fighting", 220)
 	no.pressed.connect(func(): _confirm_overlay.visible = false)
 	buttons.add_child(yes)
 	buttons.add_child(no)
@@ -437,8 +437,8 @@ func _build_end_panel() -> void:
 	_end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_end_body = UIStyle.label("", 15)
 	_end_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Sem quebra automática: as linhas já vêm separadas, e a janela se ajusta ao texto.
-	_end_button = UIStyle.button("Nova batalha", 220)
+	# No autowrap: the lines already come separated, and the window fits the text.
+	_end_button = UIStyle.button("New battle", 220)
 	_end_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_end_button.pressed.connect(func(): restart_requested.emit())
 	col.add_child(_end_title)

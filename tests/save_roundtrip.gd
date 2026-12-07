@@ -1,11 +1,12 @@
 extends Node
-## Teste automático de salvar e carregar.
+## Automated save and load test.
 ##
-## Monta uma campanha "bagunçada" (dias passados, contrato aceito, recruta contratado,
-## companhia viajando e ferida), salva, troca por outra campanha, carrega e confere
-## se TUDO voltou igual. Também testa saves ausentes, corrompidos e de outra versão.
+## Builds a "messy" campaign (days gone by, contract accepted, recruit hired,
+## company traveling and wounded), saves, swaps it for another campaign, loads and checks
+## that EVERYTHING came back the same. Also tests missing, corrupted and other-version saves,
+## and an old save (version 5) whose Portuguese ids must come back in English.
 ##
-## Rodar (usa uma pasta de saves separada, nunca os saves de verdade):
+## Run (uses a separate save folder, never the real saves):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/save_roundtrip.tscn
 
 var _failures: Array = []
@@ -17,14 +18,15 @@ func _ready() -> void:
 	for slot in SaveSystem.all_slots():
 		SaveSystem.delete(slot)
 	_run()
+	_run_legacy_ids()
 	_run_ui()
 	for slot in SaveSystem.all_slots():
 		SaveSystem.delete(slot)
 	if _failures.is_empty():
-		print("TESTE SALVAR/CARREGAR: PASSOU (%d verificações)" % _checks)
+		print("SAVE/LOAD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
 	else:
-		print("TESTE SALVAR/CARREGAR: FALHOU")
+		print("SAVE/LOAD TEST: FAILED")
 		for f in _failures:
 			print("  - ", f)
 		get_tree().quit(1)
@@ -40,8 +42,8 @@ func _snapshot() -> Dictionary:
 	return Game.to_save_dict()
 
 
-## Primeira diferença entre dois saves ("" se forem iguais). Números são comparados
-## com tolerância: o leitor de JSON do Godot pode mudar a última casa de um float.
+## First difference between two saves ("" if they are equal). Numbers are compared
+## with a tolerance: Godot's JSON reader may change the last digit of a float.
 func _diff(a, b, path := "") -> String:
 	var a_num := typeof(a) == TYPE_INT or typeof(a) == TYPE_FLOAT
 	var b_num := typeof(b) == TYPE_INT or typeof(b) == TYPE_FLOAT
@@ -50,20 +52,20 @@ func _diff(a, b, path := "") -> String:
 			return ""
 		return "%s: %s vs %s" % [path, a, b]
 	if typeof(a) != typeof(b):
-		return "%s: tipos diferentes" % path
+		return "%s: different types" % path
 	if a is Dictionary:
 		if a.size() != b.size():
-			return "%s: chaves diferentes" % path
+			return "%s: different keys" % path
 		for key in a:
 			if not b.has(key):
-				return "%s.%s: faltando" % [path, key]
+				return "%s.%s: missing" % [path, key]
 			var d := _diff(a[key], b[key], "%s.%s" % [path, key])
 			if d != "":
 				return d
 		return ""
 	if a is Array:
 		if a.size() != b.size():
-			return "%s: tamanho %d vs %d" % [path, a.size(), b.size()]
+			return "%s: size %d vs %d" % [path, a.size(), b.size()]
 		for i in a.size():
 			var d := _diff(a[i], b[i], "%s[%d]" % [path, i])
 			if d != "":
@@ -73,90 +75,110 @@ func _diff(a, b, path := "") -> String:
 
 
 func _run() -> void:
-	# --- uma campanha com um pouco de tudo
+	# --- a campaign with a bit of everything
 	Game.debug_seed = 42
 	Game.new_campaign()
 	var world := Game.world
 	var town: Town = world.towns[0]
 	Game.visit_town(town)
-	_check(not town.recruits.is_empty(), "a cidade inicial tem recrutas")
-	_check(not town.contract_offer.is_empty(), "a cidade inicial tem contrato")
+	_check(not town.recruits.is_empty(), "the starting town has recruits")
+	_check(not town.contract_offer.is_empty(), "the starting town has a contract")
 	Game.accept_contract(town)
 	Game.hire(town, 0)
-	_check(Game.company.size() == 5, "contratou um recruta")
-	Game.advance_time(1.7, false)  # passa dias: salários, cura, novos bandos
+	_check(Game.company.size() == 5, "hired a recruit")
+	Game.advance_time(1.7, false)  # days go by: wages, healing, new warbands
 	for p in world.parties:
 		var party: EnemyParty = p
-		party.update(0.3, world, world.player_pos, true, Game.rng)  # bandos andando
+		party.update(0.3, world, world.player_pos, true, Game.rng)  # warbands moving
 	world.player_path = world.find_path(world.player_pos, world.towns[1].cell)
 	world.player_pos = world.travel(world.player_pos, world.player_path, 3.0)
-	_check(not world.player_path.is_empty(), "a companhia está no meio de uma viagem")
+	_check(not world.player_path.is_empty(), "the company is in the middle of a trip")
 	var hurt: Combatant = Game.company[0]
 	hurt.hp -= 7
 	hurt.heal_buffer = 0.35
 	Game.encounter_grace = 0.15
 
 	var before := _snapshot()
-	OS.delay_msec(40)  # para o horário do save ficar depois do salvamento automático
-	_check(Game.save_game("slot_2"), "salvar no espaço 2")
-	_check(SaveSystem.exists("slot_2"), "o arquivo do espaço 2 existe")
-	_check(SaveSystem.latest_slot() == "slot_2", "o espaço 2 é o save mais recente")
+	OS.delay_msec(40)  # so the save time comes after the autosave
+	_check(Game.save_game("slot_2"), "save to slot 2")
+	_check(SaveSystem.exists("slot_2"), "the slot 2 file exists")
+	_check(SaveSystem.latest_slot() == "slot_2", "slot 2 is the most recent save")
 	var meta := SaveSystem.info("slot_2")
-	_check(str(meta.get("summary", "")).begins_with("Dia %d" % Game.day()), "resumo do save: %s" % meta.get("summary", ""))
-	_check(not FileAccess.file_exists(SaveSystem.slot_path("slot_2") + ".tmp"), "não sobrou arquivo temporário")
+	_check(str(meta.get("summary", "")).begins_with("Day %d" % Game.day()), "save summary: %s" % meta.get("summary", ""))
+	_check(not FileAccess.file_exists(SaveSystem.slot_path("slot_2") + ".tmp"), "no temporary file left over")
 
-	# O que o "acaso" sorteia depois de salvar tem que se repetir depois de carregar.
+	# What "chance" rolls after saving must repeat after loading.
 	var rolls_after_save: Array = []
 	for i in 5:
 		rolls_after_save.append(Game.rng.randi())
 
-	# --- troca por outra campanha e carrega
+	# --- swap for another campaign and load
 	Game.debug_seed = 7
 	Game.new_campaign()
-	_check(_diff(before, _snapshot()) != "", "a outra campanha é diferente")
-	_check(Game.load_game("slot_2", false), "carregar o espaço 2")
+	_check(_diff(before, _snapshot()) != "", "the other campaign is different")
+	_check(Game.load_game("slot_2", false), "load slot 2")
 	var difference := _diff(before, _snapshot())
-	_check(difference == "", "campanha carregada idêntica à salva (%s)" % difference)
+	_check(difference == "", "loaded campaign identical to the saved one (%s)" % difference)
 
 	var rolls_after_load: Array = []
 	for i in 5:
 		rolls_after_load.append(Game.rng.randi())
-	_check(rolls_after_load == rolls_after_save, "o sorteio continua de onde parou")
-	_check(Game.load_game("slot_2", false), "carregar o espaço 2 de novo")
+	_check(rolls_after_load == rolls_after_save, "the rolls continue from where they stopped")
+	_check(Game.load_game("slot_2", false), "load slot 2 again")
 
-	# --- o mundo carregado funciona (caminhos, bandos, contrato)
+	# --- the loaded world works (paths, warbands, contract)
 	world = Game.world
-	_check(not world.find_path(world.player_pos, world.towns[2].cell).is_empty(), "caminhos funcionam depois de carregar")
-	_check(world.party_by_id(int(Game.contract["party_id"])) != null, "o bando do contrato existe")
-	_check(Game.company[0].hp == Game.company[0].max_hp - 7, "o ferido continua ferido")
-	_check(Game.company[0] is Combatant and Game.company[0].weapon().has("name"), "fichas reconstruídas")
+	_check(not world.find_path(world.player_pos, world.towns[2].cell).is_empty(), "paths work after loading")
+	_check(world.party_by_id(int(Game.contract["party_id"])) != null, "the contract's warband exists")
+	_check(Game.company[0].hp == Game.company[0].max_hp - 7, "the wounded one is still wounded")
+	_check(Game.company[0] is Combatant and Game.company[0].weapon().has("name"), "sheets rebuilt")
 	var old_pos := world.player_pos
 	world.player_pos = world.travel(world.player_pos, world.player_path, 2.0)
-	_check(world.player_pos != old_pos, "dá para continuar a viagem")
+	_check(world.player_pos != old_pos, "the trip can go on")
 	Game.advance_time(1.0, false)
-	_check(Game.save_game("slot_1"), "salvar de novo depois de jogar")
+	_check(Game.save_game("slot_1"), "save again after playing")
 
-	# --- casos de erro: nada pode mudar na campanha atual
+	# --- error cases: nothing may change in the current campaign
 	var current := _snapshot()
-	_check(not Game.load_game("slot_3", false), "espaço vazio não carrega")
-	_write_raw("slot_3", "{ isso não é json")
-	_check(not Game.load_game("slot_3", false), "save corrompido não carrega")
+	_check(not Game.load_game("slot_3", false), "an empty slot does not load")
+	_write_raw("slot_3", "{ this is not json")
+	_check(not Game.load_game("slot_3", false), "a corrupted save does not load")
 	_write_raw("slot_3", JSON.stringify({"meta": {"version": 999}, "world": {}}))
-	_check(not Game.load_game("slot_3", false), "save de outra versão não carrega")
+	_check(not Game.load_game("slot_3", false), "a save from another version does not load")
 	_write_raw("slot_3", JSON.stringify({"meta": {"version": SaveSystem.SAVE_VERSION}, "world": {"terrain": "AAAA"}}))
-	_check(not Game.load_game("slot_3", false), "save com mapa quebrado não carrega")
-	_check(_diff(current, _snapshot()) == "", "a campanha atual não mudou com os erros")
+	_check(not Game.load_game("slot_3", false), "a save with a broken map does not load")
+	_check(_diff(current, _snapshot()) == "", "the current campaign did not change with the errors")
 
-	# --- não salva fora de hora
+	# --- does not save at the wrong time
 	Game.pending_battle = {"party_id": 1}
-	_check(not Game.save_game("slot_3"), "não salva durante uma batalha")
+	_check(not Game.save_game("slot_3"), "does not save during a battle")
 	Game.pending_battle = {}
 	Game.game_over = true
-	_check(not Game.save_game("slot_3"), "não salva depois do fim de jogo")
+	_check(not Game.save_game("slot_3"), "does not save after game over")
 	Game.game_over = false
 
 
-## Abre o mapa de verdade e usa o menu de pausa como o jogador usaria (Esc e botões).
+## A version 5 save (from before the translation) comes back with English ids.
+func _run_legacy_ids() -> void:
+	var member := {"class_id": "espadachim", "race_id": "anao", "weapon_id": "espada", "body_id": "cota",
+		"head_id": "elmo", "shield_id": "escudo", "talents": ["robusto"],
+		"injuries": [{"id": "costelas", "stat": "max_hp", "amount": -8, "days_left": 3}]}
+	var old_town := {"name": "Vila Pedrosa", "favored_race": "elfo", "market": ["arco"]}
+	_write_raw("slot_3", JSON.stringify({"meta": {"version": 5}, "company": [member],
+		"stash": ["machado", "capuz"], "world": {"towns": [old_town]}}))
+	var data := SaveSystem.read("slot_3")
+	var m: Dictionary = data.get("company", [{}])[0]
+	var town: Dictionary = data.get("world", {}).get("towns", [{}])[0]
+	_check(m.get("class_id") == "swordsman" and m.get("race_id") == "dwarf", "v5 save: class and race in English")
+	_check([m.get("weapon_id"), m.get("body_id"), m.get("head_id"), m.get("shield_id")] == ["sword", "chainmail", "helmet", "wooden_shield"],
+		"v5 save: gear in English")
+	_check(m.get("talents") == ["sturdy"] and m.get("injuries", [{}])[0].get("id") == "broken_ribs", "v5 save: talents and injuries in English")
+	_check(data.get("stash") == ["axe", "hood"], "v5 save: stash in English")
+	_check(town.get("favored_race") == "elf" and town.get("market") == ["bow"] and town.get("name") == "Stonebury",
+		"v5 save: town people, market and name in English")
+
+
+## Opens the real map and uses the pause menu as the player would (Esc and buttons).
 func _run_ui() -> void:
 	Game.debug_seed = 42
 	Game.new_campaign()
@@ -164,28 +186,28 @@ func _run_ui() -> void:
 	var map: WorldMap = (load("res://scenes/world_map.tscn") as PackedScene).instantiate()
 	add_child(map)
 	map._on_escape()
-	_check(map.hud.modal_kind == "pause" and map.modal_open, "Esc abre o menu de pausa")
-	_check(_press(map.hud, "Salvar jogo"), "botão Salvar jogo existe")
-	_check(map.hud.modal_kind == "slots", "Salvar jogo abre a lista de espaços")
-	_check(_press(map.hud, "Salvar aqui"), "botão Salvar aqui existe (espaço 3 vazio)")
-	_check(SaveSystem.exists("slot_3"), "o botão gravou o espaço 3")
-	_check(_has_text(map.hud, "Jogo salvo no espaço 3."), "mensagem de confirmação aparece")
-	_check(not _has_text(map.hud, "Salvar aqui"), "o espaço 3 agora oferece Sobrescrever")
+	_check(map.hud.modal_kind == "pause" and map.modal_open, "Esc opens the pause menu")
+	_check(_press(map.hud, "Save game"), "Save game button exists")
+	_check(map.hud.modal_kind == "slots", "Save game opens the slot list")
+	_check(_press(map.hud, "Save here"), "Save here button exists (slot 3 empty)")
+	_check(SaveSystem.exists("slot_3"), "the button wrote slot 3")
+	_check(_has_text(map.hud, "Game saved to slot 3."), "confirmation message shows up")
+	_check(not _has_text(map.hud, "Save here"), "slot 3 now offers Overwrite")
 	map._on_escape()
-	_check(map.hud.modal_kind == "pause", "Esc volta da lista para o menu")
+	_check(map.hud.modal_kind == "pause", "Esc goes back from the list to the menu")
 	map._on_escape()
-	_check(map.hud.modal_kind == "" and not map.modal_open, "Esc fecha o menu")
+	_check(map.hud.modal_kind == "" and not map.modal_open, "Esc closes the menu")
 	map._on_escape()
-	_check(_press(map.hud, "Voltar ao jogo  [Esc]") and not map.modal_open, "botão Voltar ao jogo fecha o menu")
-	# O mapa precisa continuar funcionando no quadro seguinte ao "Menu principal".
+	_check(_press(map.hud, "Back to game  [Esc]") and not map.modal_open, "Back to game button closes the menu")
+	# The map must keep working on the frame after "Main menu".
 	map._on_escape()
-	_check(_press(map.hud, "Menu principal"), "botão Menu principal existe")
-	_check(Game.world != null, "a campanha só é limpa depois da troca de cena")
+	_check(_press(map.hud, "Main menu"), "Main menu button exists")
+	_check(Game.world != null, "the campaign is only cleared after the scene change")
 	map._process(0.016)
 	map.queue_free()
 
 
-## Aperta o botão (visível) com esse texto. Devolve false se não achar.
+## Presses the (visible) button with this text. Returns false if not found.
 func _press(root: Node, text: String) -> bool:
 	for node in root.find_children("*", "Button", true, false):
 		var b: Button = node

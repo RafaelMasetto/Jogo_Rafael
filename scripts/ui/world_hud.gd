@@ -1,13 +1,13 @@
 class_name WorldHUD
 extends CanvasLayer
-## Interface do mapa-mundo: barra do topo, companhia, diário, dicas e janelas
-## (cidade, combate, fim de jogo, menu de pausa e saves).
+## World map interface: top bar, company, journal, hints and windows
+## (town, combat, game over, pause menu and saves).
 
-const DEFAULT_HINT := "Clique no mapa para viajar, num bando para atacar ou numa cidade.\nCâmera: WASD ou botão direito · roda: zoom · C: centralizar · Esc: menu"
+const DEFAULT_HINT := "Click the map to travel, a warband to attack or a town to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · Esc: menu"
 
 var map: WorldMap
-## Qual janela está aberta: "", "town", "encounter", "game_over", "pause", "slots",
-## "company" ou "market".
+## Which window is open: "", "town", "encounter", "game_over", "pause", "slots",
+## "company" or "market".
 var modal_kind := ""
 
 var _root: Control
@@ -69,26 +69,26 @@ func mouse_screen_position() -> Vector2:
 	return _root.get_local_mouse_position()
 
 
-# ------------------------------------------------------------------ barra do topo e painel
+# ------------------------------------------------------------------ top bar and side panel
 
 func update_status() -> void:
-	_gold_label.text = "Ouro: %d" % Game.gold
-	_time_label.text = "Dia %d, %02dh (%s)" % [Game.day(), Game.hour(), Game.period_name()]
+	_gold_label.text = "Gold: %d" % Game.gold
+	_time_label.text = "Day %d, %02d:00 (%s)" % [Game.day(), Game.hour(), Game.period_name()]
 	var moving := not Game.world.player_path.is_empty()
-	var state := "Parado"
+	var state := "Idle"
 	if map.camping:
-		state = "Acampado (pausado)" if map.paused else "Acampado, curando"
+		state = "Camped (paused)" if map.paused else "Camped, healing"
 	elif moving:
-		state = "Pausado" if map.paused else "Viajando"
+		state = "Paused" if map.paused else "Traveling"
 	_state_label.text = state
 	_contract_label.text = Game.contract_status()
-	_btn_pause.text = "Continuar  [Espaço]" if map.paused else "Pausar  [Espaço]"
+	_btn_pause.text = "Resume  [Space]" if map.paused else "Pause  [Space]"
 	_btn_pause.disabled = not moving and not map.camping
-	_btn_camp.text = "Levantar acampamento  [R]" if map.camping else "Acampar  [R]"
+	_btn_camp.text = "Break camp  [R]" if map.camping else "Camp  [R]"
 
 
 func refresh_roster() -> void:
-	# Só redesenha quando algo visível mudou (vida, nível, equipamento...).
+	# Only redraws when something visible changed (health, level, gear...).
 	var sig := ""
 	for m in Game.company:
 		sig += "%s:%d/%d:%d:%d:%d:%s%s%s%s:%d;" % [m.display_name, m.hp, m.max_hp, m.level, m.level_ups, m.talent_points,
@@ -97,9 +97,9 @@ func refresh_roster() -> void:
 		return
 	_roster_signature = sig
 	UIStyle.clear_children(_roster_box)
-	_roster_title.text = "Companhia  (%d/%d)" % [Game.company.size(), Game.MAX_COMPANY]
+	_roster_title.text = "Company  (%d/%d)" % [Game.company.size(), Game.MAX_COMPANY]
 	var pending := Game.pending_level_ups()
-	_btn_company.text = "Ver companhia  [I]" if pending == 0 else "▲ Subir de nível (%d)  [I]" % pending
+	_btn_company.text = "View company  [I]" if pending == 0 else "▲ Level up (%d)  [I]" % pending
 	_btn_company.add_theme_color_override("font_color", UIStyle.GOLD if pending > 0 else Color(0.95, 0.89, 0.75))
 	for m in Game.company:
 		var merc: Combatant = m
@@ -113,9 +113,9 @@ func refresh_roster() -> void:
 		var mark := "  ▲" if merc_pending else ""
 		info.add_child(UIStyle.label(merc.display_name + mark, 13, UIStyle.GOLD if merc_pending else UIStyle.TEXT))
 		if merc.injuries.is_empty():
-			info.add_child(UIStyle.label("%s · nv %d · %d/dia" % [merc.full_title(), merc.level, merc.wage], 11, UIStyle.MUTED))
+			info.add_child(UIStyle.label("%s · lv %d · %d/day" % [merc.full_title(), merc.level, merc.wage], 11, UIStyle.MUTED))
 		else:
-			var injury_label := UIStyle.label("%s · nv %d · %s" % [merc.full_title(), merc.level, merc.injury_names()], 11, UIStyle.BAD)
+			var injury_label := UIStyle.label("%s · lv %d · %s" % [merc.full_title(), merc.level, merc.injury_names()], 11, UIStyle.BAD)
 			injury_label.tooltip_text = "\n".join(merc.injuries.map(func(inj): return merc.injury_text(inj)))
 			injury_label.mouse_filter = Control.MOUSE_FILTER_PASS
 			info.add_child(injury_label)
@@ -129,7 +129,7 @@ func refresh_roster() -> void:
 		hp.add_child(hp_text)
 		row.add_child(hp)
 		_roster_box.add_child(row)
-	_wages_label.text = "Salários: %d de ouro por dia" % Game.total_wages()
+	_wages_label.text = "Wages: %d gold per day" % Game.total_wages()
 	if map != null:
 		map.refresh_player_token()
 
@@ -151,7 +151,7 @@ func _on_log_added(line: String) -> void:
 	_log.append_text(line + "\n")
 
 
-# ------------------------------------------------------------------ janelas
+# ------------------------------------------------------------------ windows
 
 func close_modal() -> void:
 	_modal.visible = false
@@ -163,16 +163,16 @@ func show_town(town: Town) -> void:
 	var title := UIStyle.label(town.display_name, 28, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
-	var sub := UIStyle.label("Povo: %s   ·   Ouro: %d   ·   Companhia: %d/%d   ·   Salários: %d/dia" % [
+	var sub := UIStyle.label("People: %s   ·   Gold: %d   ·   Company: %d/%d   ·   Wages: %d/day" % [
 		town.people_text().to_lower(), Game.gold, Game.company.size(), Game.MAX_COMPANY, Game.total_wages()], 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(sub)
 
-	# Taverna
+	# Tavern
 	_modal_box.add_child(HSeparator.new())
-	_modal_box.add_child(UIStyle.label("Taverna — mercenários procurando trabalho", 17, UIStyle.GOLD))
+	_modal_box.add_child(UIStyle.label("Tavern — mercenaries looking for work", 17, UIStyle.GOLD))
 	if town.recruits.is_empty():
-		_modal_box.add_child(UIStyle.label("Ninguém procurando trabalho. Volte daqui a alguns dias.", 14, UIStyle.MUTED))
+		_modal_box.add_child(UIStyle.label("Nobody is looking for work. Come back in a few days.", 14, UIStyle.MUTED))
 	for i in town.recruits.size():
 		var r: Combatant = town.recruits[i]
 		var row := HBoxContainer.new()
@@ -181,61 +181,61 @@ func show_town(town: Town) -> void:
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_theme_constant_override("separation", 0)
-		var arms: String = r.weapon()["name"] + (" e escudo" if r.has_shield() else "")
+		var arms: String = r.weapon()["name"] + (" and shield" if r.has_shield() else "")
 		info.add_child(UIStyle.label("%s  —  %s (%s)" % [r.display_name, r.full_title(), arms], 15))
-		info.add_child(UIStyle.label("Vida %d · Ataque %d · Defesa %d · Pontaria %d · Iniciativa %d · Armadura %d · Determ. %d" % [
+		info.add_child(UIStyle.label("Health %d · Attack %d · Defense %d · Aim %d · Initiative %d · Armor %d · Resolve %d" % [
 			r.max_hp, r.melee_skill, r.melee_defense, r.ranged_skill, r.current_initiative(), r.total_armor(), r.resolve], 12, UIStyle.MUTED))
 		var race_trait := GameData.race_trait(r.race_id)
 		var trait_label := UIStyle.label("%s: %s" % [race_trait["name"], race_trait["desc"]], 12, Color(0.7, 0.82, 0.95))
 		trait_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		trait_label.custom_minimum_size.x = 10  # corta com "..." em vez de alargar a janela
+		trait_label.custom_minimum_size.x = 10  # trims with "..." instead of widening the window
 		trait_label.tooltip_text = race_trait["desc"]
 		trait_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		info.add_child(trait_label)
 		row.add_child(info)
-		var price := UIStyle.label("%d de ouro\n%d/dia" % [r.hire_price, r.wage], 13, UIStyle.GOLD)
+		var price := UIStyle.label("%d gold\n%d/day" % [r.hire_price, r.wage], 13, UIStyle.GOLD)
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(price)
-		var b := UIStyle.button("Contratar", 120)
+		var b := UIStyle.button("Hire", 120)
 		b.disabled = Game.gold < r.hire_price or Game.company.size() >= Game.MAX_COMPANY
 		b.pressed.connect(map.hire.bind(town, i))
 		row.add_child(b)
 		_modal_box.add_child(row)
 
-	# Estalagem
+	# Inn
 	_modal_box.add_child(HSeparator.new())
 	var inn := HBoxContainer.new()
 	inn.add_theme_constant_override("separation", 10)
 	var cost := Game.rest_cost()
-	var inn_text := "Estalagem: uma noite de descanso cura todos os feridos." if cost > 0 else "Estalagem: ninguém está ferido."
+	var inn_text := "Inn: a night's rest heals all the wounded." if cost > 0 else "Inn: nobody is wounded."
 	inn.add_child(UIStyle.wrapped_label(inn_text))
-	var rest_btn := UIStyle.button("Descansar (%d de ouro)" % cost, 220)
+	var rest_btn := UIStyle.button("Rest (%d gold)" % cost, 220)
 	rest_btn.disabled = cost <= 0 or Game.gold < cost
 	rest_btn.pressed.connect(map.rest_in_town.bind(town))
 	inn.add_child(rest_btn)
 	_modal_box.add_child(inn)
 
-	# Contratos
+	# Contracts
 	_modal_box.add_child(HSeparator.new())
-	_modal_box.add_child(UIStyle.label("Quadro de contratos", 17, UIStyle.GOLD))
+	_modal_box.add_child(UIStyle.label("Contract board", 17, UIStyle.GOLD))
 	var contract_row := HBoxContainer.new()
 	contract_row.add_theme_constant_override("separation", 10)
 	var c := Game.contract
 	if not c.is_empty() and c.get("done", false) and c["town"] == town.display_name:
-		contract_row.add_child(UIStyle.wrapped_label("O conselho agradece: o %s não vai mais incomodar ninguém." % c["party_name"]))
-		var claim := UIStyle.button("Receber %d de ouro" % c["reward"], 220)
+		contract_row.add_child(UIStyle.wrapped_label("The council thanks you: %s won't trouble anyone again." % c["party_name"]))
+		var claim := UIStyle.button("Collect %d gold" % c["reward"], 220)
 		claim.pressed.connect(map.claim_contract.bind(town))
 		contract_row.add_child(claim)
 	elif not town.contract_offer.is_empty():
 		contract_row.add_child(UIStyle.wrapped_label(town.contract_offer["text"]))
-		var accept := UIStyle.button("Aceitar", 140)
+		var accept := UIStyle.button("Accept", 140)
 		accept.disabled = not c.is_empty()
 		if not c.is_empty():
-			accept.tooltip_text = "Você já tem um contrato em andamento."
+			accept.tooltip_text = "You already have a contract in progress."
 		accept.pressed.connect(map.accept_contract.bind(town))
 		contract_row.add_child(accept)
 	else:
-		contract_row.add_child(UIStyle.wrapped_label("Nenhum contrato no momento."))
+		contract_row.add_child(UIStyle.wrapped_label("No contracts right now."))
 	_modal_box.add_child(contract_row)
 
 	var spacer := Control.new()
@@ -244,13 +244,13 @@ func show_town(town: Town) -> void:
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 14)
-	var market := UIStyle.button("Mercado (%d itens)" % town.market.size(), 200)
+	var market := UIStyle.button("Market (%d items)" % town.market.size(), 200)
 	market.pressed.connect(show_market.bind(town))
 	buttons.add_child(market)
-	var company := UIStyle.button("Companhia", 160)
+	var company := UIStyle.button("Company", 160)
 	company.pressed.connect(func(): show_company(show_town.bind(town)))
 	buttons.add_child(company)
-	var leave := UIStyle.button("Partir  [Esc]", 180)
+	var leave := UIStyle.button("Leave  [Esc]", 180)
 	leave.pressed.connect(map.leave_town)
 	buttons.add_child(leave)
 	_modal_box.add_child(buttons)
@@ -258,15 +258,15 @@ func show_town(town: Town) -> void:
 
 func show_encounter(party: EnemyParty, initiated: bool) -> void:
 	_open_modal(Vector2(540, 330), "encounter")
-	var title := UIStyle.label("Combate!" if initiated else "Emboscada!", 32, UIStyle.BAD)
+	var title := UIStyle.label("Combat!" if initiated else "Ambush!", 32, UIStyle.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
-	var intro := "A companhia alcançou o %s." if initiated else "O %s caiu sobre a companhia!"
-	var body := UIStyle.wrapped_label("%s\n\nForça: %s — %s\nSua companhia: %d combatentes (os feridos lutam com a vida que têm)." % [
+	var intro := "The company caught up with %s." if initiated else "%s fell upon the company!"
+	var body := UIStyle.wrapped_label("%s\n\nStrength: %s — %s\nYour company: %d fighters (the wounded fight with the health they have)." % [
 		intro % party.display_name, party.strength_name(), party.army_summary(), Game.company.size()], 15, UIStyle.TEXT)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(body)
-	var fight := UIStyle.button("Lutar!", 200)
+	var fight := UIStyle.button("Fight!", 200)
 	fight.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	fight.pressed.connect(map.confirm_fight.bind(party))
 	_modal_box.add_child(fight)
@@ -276,24 +276,24 @@ func show_encounter(party: EnemyParty, initiated: bool) -> void:
 
 func show_game_over() -> void:
 	_open_modal(Vector2(600, 330), "game_over")
-	var title := UIStyle.label("FIM DA COMPANHIA", 32, UIStyle.BAD)
+	var title := UIStyle.label("END OF THE COMPANY", 32, UIStyle.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
-	var body := UIStyle.wrapped_label("A companhia se desfez no dia %d, depois de %d vitória(s).\nOutros mercenários contarão essa história nas tavernas." % [
+	var body := UIStyle.wrapped_label("The company broke up on day %d, after %d victory(ies).\nOther mercenaries will tell this story in the taverns." % [
 		Game.day(), Game.battles_won], 15, UIStyle.TEXT)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(body)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
-	var again := UIStyle.button("Nova campanha", 180)
+	var again := UIStyle.button("New campaign", 180)
 	again.pressed.connect(map.start_new_campaign)
 	row.add_child(again)
-	var load_btn := UIStyle.button("Carregar", 160)
+	var load_btn := UIStyle.button("Load", 160)
 	load_btn.disabled = SaveSystem.latest_slot() == ""
 	load_btn.pressed.connect(func(): show_save_slots("load", show_game_over))
 	row.add_child(load_btn)
-	var menu := UIStyle.button("Menu principal", 180)
+	var menu := UIStyle.button("Main menu", 180)
 	menu.pressed.connect(map.go_to_main_menu)
 	row.add_child(menu)
 	_modal_box.add_child(row)
@@ -301,33 +301,33 @@ func show_game_over() -> void:
 		get_tree().create_timer(1.0).timeout.connect(map.start_new_campaign)
 
 
-## Menu do Esc: voltar, salvar, carregar, menu principal e sair.
+## Esc menu: back, save, load, main menu and quit.
 func show_pause_menu() -> void:
 	_open_modal(Vector2(400, 420), "pause")
-	var title := UIStyle.label("Jogo pausado", 28, UIStyle.GOLD)
+	var title := UIStyle.label("Game paused", 28, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
-	var sub := UIStyle.label("Dia %d, %02dh  ·  %d de ouro" % [Game.day(), Game.hour(), Game.gold], 14, UIStyle.MUTED)
+	var sub := UIStyle.label("Day %d, %02d:00  ·  %d gold" % [Game.day(), Game.hour(), Game.gold], 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(sub)
 	var entries := [
-		["Voltar ao jogo  [Esc]", map.close_pause_menu],
-		["Salvar jogo", func(): show_save_slots("save", show_pause_menu)],
-		["Carregar jogo", func(): show_save_slots("load", show_pause_menu)],
-		["Menu principal", map.go_to_main_menu],
-		["Sair do jogo", map.quit_game],
+		["Back to game  [Esc]", map.close_pause_menu],
+		["Save game", func(): show_save_slots("save", show_pause_menu)],
+		["Load game", func(): show_save_slots("load", show_pause_menu)],
+		["Main menu", map.go_to_main_menu],
+		["Quit game", map.quit_game],
 	]
 	for entry in entries:
 		var b := UIStyle.button(entry[0], 300)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(entry[1])
 		_modal_box.add_child(b)
-	var note := UIStyle.wrapped_label("O jogo também salva sozinho a cada novo dia, ao entrar numa cidade, antes e depois das batalhas e ao sair.", 12)
+	var note := UIStyle.wrapped_label("The game also saves by itself every new day, when entering a town, before and after battles and when quitting.", 12)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(note)
 
 
-## Lista de saves dentro da janela. "back" é chamado no botão Voltar (ou Esc).
+## Save list inside the window. "back" is called by the Back button (or Esc).
 func show_save_slots(mode: String, back: Callable, status := "") -> void:
 	_open_modal(SaveSlotsList.panel_size(mode), "slots")
 	_slots_mode = mode
@@ -338,18 +338,18 @@ func show_save_slots(mode: String, back: Callable, status := "") -> void:
 	_modal_box.add_child(list)
 
 
-## Redesenha a lista de saves (depois de salvar, ou com uma mensagem de erro).
+## Redraws the save list (after saving, or with an error message).
 func refresh_save_slots(status: String) -> void:
 	show_save_slots(_slots_mode, _back, status)
 
 
-## Volta da janela atual para a anterior (botão Voltar ou Esc).
+## Goes back from the current window to the previous one (Back button or Esc).
 func modal_back() -> void:
 	if _back.is_valid():
 		_back.call()
 
 
-## Tela da companhia. "back" fecha a tela (volta ao mapa ou à cidade).
+## Company screen. "back" closes the screen (back to the map or the town).
 func show_company(back: Callable, start_index := 0) -> void:
 	_open_modal(CompanyScreen.PANEL_SIZE, "company")
 	_back = back
@@ -367,7 +367,7 @@ func show_market(town: Town) -> void:
 	_modal_box.add_child(view)
 
 
-# ------------------------------------------------------------------ montagem
+# ------------------------------------------------------------------ building
 
 func _build_top_bar() -> void:
 	var bar := PanelContainer.new()
@@ -403,20 +403,20 @@ func _build_side_panel() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
-	_roster_title = UIStyle.label("Companhia", 16, UIStyle.GOLD)
+	_roster_title = UIStyle.label("Company", 16, UIStyle.GOLD)
 	col.add_child(_roster_title)
 	_roster_box = VBoxContainer.new()
 	_roster_box.add_theme_constant_override("separation", 4)
 	col.add_child(_roster_box)
 	_wages_label = UIStyle.label("", 13, UIStyle.MUTED)
 	col.add_child(_wages_label)
-	_btn_company = UIStyle.button("Ver companhia  [I]", 0)
+	_btn_company = UIStyle.button("View company  [I]", 0)
 	_btn_company.custom_minimum_size.y = 34
-	_btn_company.tooltip_text = "Equipamento, bagagem e subida de nível."
+	_btn_company.tooltip_text = "Gear, stash and leveling up."
 	_btn_company.pressed.connect(func(): map.open_company())
 	col.add_child(_btn_company)
 	col.add_child(HSeparator.new())
-	col.add_child(UIStyle.label("Diário", 15, UIStyle.GOLD))
+	col.add_child(UIStyle.label("Journal", 15, UIStyle.GOLD))
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
@@ -440,13 +440,13 @@ func _build_bottom_bar() -> void:
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint.clip_text = true
 	row.add_child(_hint)
-	_btn_pause = UIStyle.button("Pausar  [Espaço]", 180)
+	_btn_pause = UIStyle.button("Pause  [Space]", 180)
 	_btn_pause.custom_minimum_size.y = 36
 	_btn_pause.pressed.connect(func(): map.toggle_pause())
 	row.add_child(_btn_pause)
-	_btn_camp = UIStyle.button("Acampar  [R]", 230)
+	_btn_camp = UIStyle.button("Camp  [R]", 230)
 	_btn_camp.custom_minimum_size.y = 36
-	_btn_camp.tooltip_text = "O tempo passa sem viajar e os feridos se curam mais rápido."
+	_btn_camp.tooltip_text = "Time passes without traveling and the wounded heal faster."
 	_btn_camp.pressed.connect(func(): map.toggle_camp())
 	row.add_child(_btn_camp)
 

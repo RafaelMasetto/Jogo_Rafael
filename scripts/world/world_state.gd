@@ -1,8 +1,8 @@
 class_name WorldState
 extends RefCounted
-## Dados do mapa-mundo: terreno, cidades, estradas e bandos inimigos.
-## Fica guardado no autoload Game, então sobrevive às idas e vindas da batalha.
-## (O desenho do mapa fica em world_map.gd; aqui são só os dados e as regras.)
+## World map data: terrain, towns, roads and enemy warbands.
+## Kept in the Game autoload, so it survives going to battle and back.
+## (The map is drawn in world_map.gd; here there are only the data and the rules.)
 
 enum Terrain { GRASS, FOREST, HILLS, MOUNTAIN, WATER }
 
@@ -12,17 +12,17 @@ const TILE := 32
 const TOWN_COUNT := 5
 const PARTY_TARGET := 7
 
-## Quanto cada terreno atrasa a viagem (1.0 = campo aberto).
+## How much each terrain slows travel down (1.0 = open field).
 const TRAVEL_COST := {Terrain.GRASS: 1.0, Terrain.FOREST: 1.7, Terrain.HILLS: 2.0}
 const ROAD_COST := 0.6
 
 var terrain := PackedByteArray()
 var road := {}              # Vector2i -> true
-var road_lines: Array = []  # PackedVector2Array por estrada (para desenhar)
+var road_lines: Array = []  # PackedVector2Array per road (for drawing)
 var towns: Array = []       # Town
 var parties: Array = []     # EnemyParty
 var player_pos := Vector2.ZERO
-var player_path: Array = [] # pontos (Vector2) que faltam percorrer
+var player_path: Array = [] # points (Vector2) still to travel
 var astar := AStarGrid2D.new()
 var next_party_id := 1
 var next_spawn_day := 4.0
@@ -45,7 +45,7 @@ func generate(rng: RandomNumberGenerator) -> void:
 		spawn_party(rng, tier)
 
 
-# ------------------------------------------------------------------ consultas
+# ------------------------------------------------------------------ queries
 
 func terrain_at(c: Vector2i) -> int:
 	if c.x < 0 or c.y < 0 or c.x >= W or c.y >= H:
@@ -66,30 +66,30 @@ func travel_cost(c: Vector2i) -> float:
 
 func terrain_description(c: Vector2i) -> String:
 	if road.has(c):
-		return "Estrada (viagem rápida)"
+		return "Road (fast travel)"
 	match terrain_at(c):
 		Terrain.FOREST:
-			return "Floresta (viagem lenta)"
+			return "Forest (slow travel)"
 		Terrain.HILLS:
-			return "Colinas (viagem muito lenta)"
+			return "Hills (very slow travel)"
 		Terrain.MOUNTAIN:
-			return "Montanhas (intransitável)"
+			return "Mountains (impassable)"
 		Terrain.WATER:
-			return "Lago (intransitável)"
-	return "Campo aberto"
+			return "Lake (impassable)"
+	return "Open field"
 
 
-## Tipo de campo de batalha conforme o terreno onde o combate acontece.
+## Kind of battlefield, by the terrain where the fight happens.
 func battle_terrain(pos: Vector2) -> String:
 	var c := world_to_cell(pos)
 	if road.has(c):
-		return "campo"
+		return "field"
 	match terrain_at(c):
 		Terrain.FOREST:
-			return "floresta"
+			return "forest"
 		Terrain.HILLS:
-			return "colinas"
-	return "campo"
+			return "hills"
+	return "field"
 
 
 func world_to_cell(p: Vector2) -> Vector2i:
@@ -113,9 +113,9 @@ func remove_party(id: int) -> void:
 		parties.erase(p)
 
 
-# ------------------------------------------------------------------ viagem
+# ------------------------------------------------------------------ travel
 
-## Caminho (lista de pontos) de "from" até o centro da casa "to_cell".
+## Path (list of points) from "from" to the center of tile "to_cell".
 func find_path(from: Vector2, to_cell: Vector2i) -> Array:
 	var from_cell := world_to_cell(from)
 	if not is_walkable(to_cell) or not is_walkable(from_cell):
@@ -125,12 +125,12 @@ func find_path(from: Vector2, to_cell: Vector2i) -> Array:
 	for p in points:
 		path.append(p)
 	if path.size() > 1:
-		path.remove_at(0)  # o centro da casa onde já estamos
+		path.remove_at(0)  # the center of the tile we are already on
 	return path
 
 
-## Anda ao longo de "path" gastando "tiles" casas de movimento.
-## Terrenos difíceis consomem mais. Remove do caminho os pontos alcançados.
+## Walks along "path" spending "tiles" tiles of movement.
+## Rough terrain costs more. Removes the points reached from the path.
 func travel(pos: Vector2, path: Array, tiles: float) -> Vector2:
 	var budget := tiles * TILE
 	while budget > 0.001 and not path.is_empty():
@@ -148,14 +148,14 @@ func travel(pos: Vector2, path: Array, tiles: float) -> Vector2:
 	return pos
 
 
-# ------------------------------------------------------------------ bandos
+# ------------------------------------------------------------------ warbands
 
 func spawn_party(rng: RandomNumberGenerator, tier: int) -> EnemyParty:
 	for tries in 400:
 		var c := Vector2i(rng.randi_range(1, W - 2), rng.randi_range(1, H - 2))
 		if not is_walkable(c):
 			continue
-		# Bandos mais fortes nascem mais longe da companhia.
+		# Stronger warbands spawn farther from the company.
 		if Vector2(c).distance_to(player_pos / TILE) < 10.0 + tier * 6.0:
 			continue
 		var near_town := false
@@ -174,7 +174,7 @@ func spawn_party(rng: RandomNumberGenerator, tier: int) -> EnemyParty:
 	return null
 
 
-## De tempos em tempos surgem bandos novos (mais fortes com o passar dos dias).
+## Every so often new warbands show up (stronger as the days go by).
 func update_spawns(time_days: float, rng: RandomNumberGenerator) -> void:
 	if time_days < next_spawn_day:
 		return
@@ -185,7 +185,7 @@ func update_spawns(time_days: float, rng: RandomNumberGenerator) -> void:
 	spawn_party(rng, tier)
 
 
-# ------------------------------------------------------------------ salvar e carregar
+# ------------------------------------------------------------------ save and load
 
 func to_dict() -> Dictionary:
 	var road_cells: Array = []
@@ -201,7 +201,7 @@ func to_dict() -> Dictionary:
 	for p in parties:
 		party_list.append(p.to_dict())
 	return {
-		"terrain": Marshalls.raw_to_base64(terrain),  # W*H bytes, um por casa
+		"terrain": Marshalls.raw_to_base64(terrain),  # W*H bytes, one per tile
 		"road": road_cells,
 		"road_lines": lines,
 		"towns": town_list,
@@ -213,7 +213,7 @@ func to_dict() -> Dictionary:
 	}
 
 
-## Reconstrói o mundo salvo. Devolve null se os dados estiverem quebrados.
+## Rebuilds the saved world. Returns null if the data is broken.
 static func from_dict(d: Dictionary) -> WorldState:
 	var w := WorldState.new()
 	var raw := Marshalls.base64_to_raw(str(d.get("terrain", "")))
@@ -238,13 +238,13 @@ static func from_dict(d: Dictionary) -> WorldState:
 	w.player_path = SaveSystem.array_to_points(d.get("player_path"))
 	w.next_party_id = int(d.get("next_party_id", 1))
 	w.next_spawn_day = float(d.get("next_spawn_day", 4.0))
-	w._build_astar()  # o mapa de caminhos não é salvo: é recalculado a partir do terreno
+	w._build_astar()  # the pathfinding map is not saved: it is rebuilt from the terrain
 	if w.towns.any(func(t): return t.favored_race == ""):
-		w.assign_town_races()  # saves da versão 4 ou anterior: escolhe o povo pelo terreno
+		w.assign_town_races()  # saves from version 4 or earlier: picks the people by the terrain
 	return w
 
 
-# ------------------------------------------------------------------ geração
+# ------------------------------------------------------------------ generation
 
 func _generate_terrain(rng: RandomNumberGenerator) -> void:
 	var elevation := FastNoiseLite.new()
@@ -264,7 +264,7 @@ func _generate_terrain(rng: RandomNumberGenerator) -> void:
 			elev[y * W + x] = elevation.get_noise_2d(x, y)
 			moist[y * W + x] = moisture.get_noise_2d(x, y)
 
-	# Limites por porcentagem: assim todo mapa tem proporções parecidas.
+	# Thresholds by percentage: this way every map has similar proportions.
 	var water_level := _quantile(elev, 0.10)
 	var hill_level := _quantile(elev, 0.80)
 	var mountain_level := _quantile(elev, 0.91)
@@ -310,7 +310,7 @@ func _build_astar() -> void:
 func _place_towns(rng: RandomNumberGenerator) -> bool:
 	towns.clear()
 	var names: Array = GameData.TOWN_NAMES.duplicate()
-	for i in range(names.size() - 1, 0, -1):  # embaralha com o rng da campanha
+	for i in range(names.size() - 1, 0, -1):  # shuffles with the campaign's rng
 		var j := rng.randi_range(0, i)
 		var tmp = names[i]
 		names[i] = names[j]
@@ -337,23 +337,23 @@ func _place_towns(rng: RandomNumberGenerator) -> bool:
 	return towns.size() == TOWN_COUNT
 
 
-## Raio (em casas) em volta da cidade que conta para decidir o povo dela.
+## Radius (in tiles) around the town that counts when deciding its people.
 const PEOPLE_RADIUS := 5
-## Quanto cada terreno por perto puxa cada raça (montanha: anões; floresta: elfos;
-## colinas: alados; campo aberto: centauros).
+## How much each nearby terrain draws each race (mountain: dwarves; forest: elves;
+## hills: winged; open field: centaurs).
 const RACE_TERRAIN := {
-	"anao": {Terrain.MOUNTAIN: 1.0, Terrain.HILLS: 0.4},
-	"elfo": {Terrain.FOREST: 1.0},
-	"alado": {Terrain.HILLS: 1.0, Terrain.MOUNTAIN: 0.4},
-	"centauro": {Terrain.GRASS: 0.35},
+	"dwarf": {Terrain.MOUNTAIN: 1.0, Terrain.HILLS: 0.4},
+	"elf": {Terrain.FOREST: 1.0},
+	"winged": {Terrain.HILLS: 1.0, Terrain.MOUNTAIN: 0.4},
+	"centaur": {Terrain.GRASS: 0.35},
 }
 
 
-## Escolhe o povo de cada cidade (além dos humanos) pelo terreno em volta.
-## Cada raça ganha ao menos uma cidade; as que sobram ficam com a raça que mais combina.
-## Não sorteia nada: o mesmo mapa dá sempre o mesmo resultado (bom para saves antigos).
+## Picks each town's people (besides humans) by the surrounding terrain.
+## Every race gets at least one town; the leftover towns get the race that fits them best.
+## Nothing is random: the same map always gives the same result (good for old saves).
 func assign_town_races() -> void:
-	var scores := {}  # Town -> {raça: pontos}
+	var scores := {}  # Town -> {race: points}
 	for t in towns:
 		var town: Town = t
 		var s := {}
@@ -369,7 +369,7 @@ func assign_town_races() -> void:
 		scores[town] = s
 	var free_towns: Array = towns.duplicate()
 	var free_races: Array = RACE_TERRAIN.keys()
-	# Primeiro, cada raça fica com a cidade que mais combina com ela (o melhor par de cada vez).
+	# First, each race gets the town that fits it best (the best pair each time).
 	while not free_towns.is_empty() and not free_races.is_empty():
 		var best_town: Town = null
 		var best_race := ""
@@ -384,7 +384,7 @@ func assign_town_races() -> void:
 		best_town.favored_race = best_race
 		free_towns.erase(best_town)
 		free_races.erase(best_race)
-	# As cidades que sobraram ficam com a raça que mais combina com o terreno delas.
+	# The leftover towns get the race that best fits their terrain.
 	for t in free_towns:
 		var rest_town: Town = t
 		var pick := ""
@@ -397,7 +397,7 @@ func assign_town_races() -> void:
 		rest_town.favored_race = pick
 
 
-## Liga cada cidade à cidade já conectada mais próxima, pelo caminho mais barato.
+## Links each town to the nearest already connected town, along the cheapest path.
 func _build_roads() -> void:
 	road.clear()
 	road_lines.clear()

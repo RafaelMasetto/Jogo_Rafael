@@ -1,78 +1,78 @@
 class_name Combatant
 extends RefCounted
-## Ficha de um combatente (mercenário da companhia ou inimigo):
-## atributos, equipamento, experiência e salário.
+## Sheet of one combatant (a company mercenary or an enemy):
+## stats, gear, experience and wage.
 ##
-## Fica separada da cena de batalha de propósito: a mesma ficha é usada no
-## mapa-mundo, no recrutamento, na tela da companhia e na batalha.
+## It is kept apart from the battle scene on purpose: the same sheet is used on the
+## world map, in recruiting, on the company screen and in battle.
 
 var display_name := ""
 var class_id := ""
-## Raça (id de GameData.RACES): mexe nos atributos, no preço, no visual e dá um traço.
-var race_id := "humano"
+## Race (id from GameData.RACES): changes stats, price, looks and gives a trait.
+var race_id := "human"
 var max_hp := 1
 var hp := 1
 var melee_skill := 0
 var ranged_skill := 0
 var melee_defense := 0
 var ranged_defense := 0
-## Iniciativa "pelada", sem o peso do equipamento (ver current_initiative()).
+## "Bare" Initiative, without gear weight (see current_initiative()).
 var initiative := 0
-## Determinação: resistência ao medo nos testes de moral da batalha.
+## Resolve: resistance to fear in battle morale checks.
 var resolve := 0
 var max_ap := GameData.MAX_AP
 var hair_color := Color("5a3a22")
 
-## Equipamento (ids de GameData.WEAPONS / GameData.ARMORS). "" = nada.
+## Gear (ids from GameData.WEAPONS / GameData.ARMORS). "" = nothing.
 var weapon_id := ""
 var body_id := ""
 var head_id := ""
-## Escudo: só com arma de uma mão (ver can_equip()).
+## Shield: only with a one-handed weapon (see can_equip()).
 var shield_id := ""
 
 var level := 1
 var xp := 0
-## Níveis ganhos que o jogador ainda não distribuiu (ver apply_level_up()).
+## Levels gained that the player has not distributed yet (see apply_level_up()).
 var level_ups := 0
-## Talentos aprendidos (ids de GameData.TALENTS) e pontos ainda por gastar (1 por nível).
+## Learned talents (ids from GameData.TALENTS) and points still to spend (1 per level).
 var talents: Array = []
 var talent_points := 0
-## Aumento sorteado para cada atributo na próxima subida de nível.
-## Fica salvo: recarregar o jogo não muda o sorteio.
+## Increase rolled for each stat on the next level up.
+## It is saved: reloading the game does not change the roll.
 var level_rolls := {}
 
-## Preço para contratar e salário diário (só para quem pode ser recrutado).
+## Hiring price and daily wage (only for those who can be recruited).
 var hire_price := 0
 var wage := 0
-## Acumula a cura "quebrada" entre um ponto de vida e outro durante a viagem.
+## Accumulates the "broken" healing between one health point and the next while traveling.
 var heal_buffer := 0.0
-## Ferimentos ainda não curados: [{"id", "stat", "amount", "days_left"}].
-## O "amount" já está descontado do atributo; ao sarar, ele é devolvido.
+## Injuries not healed yet: [{"id", "stat", "amount", "days_left"}].
+## The "amount" is already taken off the stat; when it heals, it is given back.
 var injuries: Array = []
 
 
-## Cria um combatente da classe (e raça) indicada, com pequenas variações nos atributos.
-static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: bool, new_race_id := "humano") -> Combatant:
+## Creates a combatant of the given class (and race), with small variations in the stats.
+static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: bool, new_race_id := "human") -> Combatant:
 	var c: Dictionary = GameData.CLASSES[new_class_id]
 	var m := Combatant.new()
 	m.class_id = new_class_id
-	m.race_id = new_race_id if GameData.RACES.has(new_race_id) else "humano"
+	m.race_id = new_race_id if GameData.RACES.has(new_race_id) else "human"
 	var r := GameData.race(m.race_id)
 	m.weapon_id = c["weapon"]
 	m.body_id = c.get("body", "")
 	m.head_id = c.get("head", "")
 	m.shield_id = c.get("shield", "")
 	if c.has("shield_chance") and rng.randf() < float(c["shield_chance"]):
-		m.shield_id = "escudo"
+		m.shield_id = "wooden_shield"
 	if GameData.is_two_handed(m.weapon_id):
 		m.shield_id = ""
-	# Alados trocam a armadura pesada da classe por couro, para poder voar.
-	if m.has_trait("voo") and int(GameData.item(m.body_id).get("weight", 0)) > GameData.FLIGHT_MAX_ARMOR_WEIGHT:
-		m.body_id = "couro"
+	# The winged swap the class's heavy armor for leather, so they can fly.
+	if m.has_trait("flight") and int(GameData.item(m.body_id).get("weight", 0)) > GameData.FLIGHT_MAX_ARMOR_WEIGHT:
+		m.body_id = "leather_armor"
 	for t in c.get("talents", []):
 		if GameData.TALENTS.has(t):
 			m.talents.append(t)
-	# Atributos da classe mais os da raça (antes da variação de cada um).
+	# Class stats plus race stats (before each one's variation).
 	var base := {
 		"max_hp": int(c["hp"]), "melee_skill": int(c["melee"]), "ranged_skill": int(c["ranged"]),
 		"melee_defense": int(c["defense"]), "ranged_defense": int(c["ranged_defense"]),
@@ -92,13 +92,13 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 	m.resolve = _vary(base["resolve"], rng)
 	var hair_hex: String = _pick(r.get("hair", GameData.HAIR_COLORS), rng)
 	m.hair_color = Color(hair_hex)
-	if is_enemy and m.race_id == "humano":
+	if is_enemy and m.race_id == "human":
 		m.display_name = _pick(GameData.ENEMY_NAMES, rng)
 	else:
 		m.display_name = "%s %s" % [_pick(r.get("first_names", GameData.FIRST_NAMES), rng),
 			_pick(r.get("epithets", GameData.EPITHETS), rng)]
 	if c.has("price"):
-		# Quem nasceu com atributos melhores cobra mais caro; raças raras custam mais.
+		# Those born with better stats charge more; rare races cost more.
 		var base_total: int = base["max_hp"] + base["melee_skill"] + base["ranged_skill"] + base["melee_defense"] + base["ranged_defense"]
 		var total := m.max_hp + m.melee_skill + m.ranged_skill + m.melee_defense + m.ranged_defense
 		m.hire_price = maxi(40, base_price(new_class_id, m.race_id) + (total - base_total) * 4)
@@ -106,13 +106,13 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 	return m
 
 
-## Preço de tabela de um recruta desta classe e raça (antes do ajuste pelos atributos sorteados).
+## List price of a recruit of this class and race (before the adjustment for the rolled stats).
 static func base_price(for_class: String, for_race: String) -> int:
 	var price := int(GameData.CLASSES[for_class].get("price", 0))
 	return int(round(price * float(GameData.race(for_race).get("price_mult", 1.0))))
 
 
-## Variação de ±10% para que cada recruta seja um pouco diferente.
+## ±10% variation so each recruit is a little different.
 static func _vary(value: int, rng: RandomNumberGenerator) -> int:
 	return int(round(value * rng.randf_range(0.9, 1.1)))
 
@@ -129,41 +129,41 @@ func class_title() -> String:
 	return GameData.CLASSES[class_id]["title"]
 
 
-## Ofício e raça: "Espadachim anão", "Arqueiro elfo" (humanos: só o ofício).
+## Race and class: "Dwarf Swordsman", "Elf Archer" (humans: just the class).
 func full_title() -> String:
 	var adjective: String = GameData.race(race_id).get("adjective", "")
 	if adjective == "":
 		return class_title()
-	return "%s %s" % [class_title(), adjective]
+	return "%s %s" % [adjective, class_title()]
 
 
 func race_name() -> String:
 	return GameData.race(race_id)["name"]
 
 
-## Tem o traço da raça (ex.: "voo", "galope")?
+## Has the race's trait (e.g. "flight", "gallop")?
 func has_trait(id: String) -> bool:
 	return GameData.race(race_id).get("trait", "") == id
 
 
-## Alados voam se a armadura de corpo for leve (gibão, couro ou nenhuma).
+## The winged fly if their body armor is light (gambeson, leather or none).
 func can_fly() -> bool:
-	return has_trait("voo") and int(GameData.item(body_id).get("weight", 0)) <= GameData.FLIGHT_MAX_ARMOR_WEIGHT
+	return has_trait("flight") and int(GameData.item(body_id).get("weight", 0)) <= GameData.FLIGHT_MAX_ARMOR_WEIGHT
 
 
 func is_alive() -> bool:
 	return hp > 0
 
 
-# ------------------------------------------------------------------ equipamento
+# ------------------------------------------------------------------ gear
 
-## Armadura total (corpo + elmo + couro grosso dos anões): descontada de cada golpe recebido.
+## Total armor (body + helmet + the dwarves' thick skin): taken off every blow received.
 func total_armor() -> int:
-	var natural := GameData.THICK_SKIN_ARMOR if has_trait("couro_grosso") else 0
+	var natural := GameData.THICK_SKIN_ARMOR if has_trait("thick_skin") else 0
 	return int(GameData.item(body_id).get("armor", 0)) + int(GameData.item(head_id).get("armor", 0)) + natural
 
 
-## Peso da armadura, do elmo e do escudo (a arma não pesa na iniciativa).
+## Weight of the armor, helmet and shield (the weapon does not weigh on initiative).
 func gear_weight() -> int:
 	var total := 0
 	for id in [body_id, head_id, shield_id]:
@@ -171,14 +171,14 @@ func gear_weight() -> int:
 	return total
 
 
-## Peso que de fato sai da iniciativa (Costas largas corta pela metade).
+## Weight actually taken off initiative (Broad back cuts it in half).
 func weight_penalty() -> int:
-	if has_talent("costas_largas"):
+	if has_talent("broad_back"):
 		return int(gear_weight() / 2.0)
 	return gear_weight()
 
 
-## Iniciativa usada na batalha: a base menos o peso do equipamento.
+## Initiative used in battle: the base minus the gear weight.
 func current_initiative() -> int:
 	return initiative - weight_penalty()
 
@@ -187,17 +187,17 @@ func has_shield() -> bool:
 	return shield_id != ""
 
 
-## Quanto o escudo soma à defesa (corpo a corpo ou à distância). Escudeiro: +50%.
+## How much the shield adds to defense (melee or ranged). Shieldbearer: +50%.
 func shield_defense(ranged: bool) -> int:
 	if not has_shield():
 		return 0
 	var value := int(GameData.item(shield_id).get("ranged_defense" if ranged else "defense", 0))
-	if has_talent("escudeiro"):
+	if has_talent("shieldbearer"):
 		value = int(round(value * 1.5))
 	return value
 
 
-## Defesa total contra um ataque: o atributo mais o escudo.
+## Total defense against an attack: the stat plus the shield.
 func defense(ranged: bool) -> int:
 	return (ranged_defense if ranged else melee_defense) + shield_defense(ranged)
 
@@ -206,20 +206,20 @@ func is_two_handed() -> bool:
 	return GameData.is_two_handed(weapon_id)
 
 
-## PA de um ataque com a arma atual (Força bruta: duas mãos de corpo a corpo custam 1 a menos).
+## AP of one attack with the current weapon (Brute force: two-handed melee costs 1 less).
 func attack_ap() -> int:
 	var w := weapon()
 	var ap := int(w["ap"])
-	if has_talent("forca_bruta") and is_two_handed() and not w["ranged"]:
+	if has_talent("brute_force") and is_two_handed() and not w["ranged"]:
 		ap -= 1
 	return ap
 
 
-## Alcance máximo da arma atual (Olho de águia: arcos alcançam 1 casa a mais).
+## Maximum range of the current weapon (Eagle eye: bows reach 1 tile farther).
 func max_range() -> int:
 	var w := weapon()
 	var r := int(w["max_range"])
-	if w["ranged"] and has_talent("olho_de_aguia"):
+	if w["ranged"] and has_talent("eagle_eye"):
 		r += 1
 	return r
 
@@ -237,8 +237,8 @@ func gear(slot: String) -> String:
 	return ""
 
 
-## Pode usar o item agora? Escudo só com arma de uma mão.
-## (Arma de duas mãos pode ser empunhada: o escudo sai junto, ver equip().)
+## Can they use the item now? A shield only with a one-handed weapon.
+## (A two-handed weapon can be wielded: the shield goes off with it, see equip().)
 func can_equip(item_id: String) -> bool:
 	var slot := GameData.item_slot(item_id)
 	if slot == "":
@@ -248,15 +248,15 @@ func can_equip(item_id: String) -> bool:
 	return true
 
 
-## Por que não dá para usar o item ("" se dá).
+## Why the item cannot be used ("" if it can).
 func equip_block_reason(item_id: String) -> String:
 	if GameData.item_slot(item_id) == "shield" and is_two_handed():
-		return "%s usa arma de duas mãos: não sobra mão para o escudo." % display_name
+		return "%s wields a two-handed weapon: no hand left for a shield." % display_name
 	return ""
 
 
-## Veste/empunha um item e devolve o que estava naquele lugar ("" se nada).
-## Empunhar arma de duas mãos tira o escudo: use shield_id antes para guardá-lo.
+## Puts on / wields an item and returns what was in that place ("" if nothing).
+## Wielding a two-handed weapon takes the shield off: use shield_id before to store it.
 func equip(item_id: String) -> String:
 	if not can_equip(item_id):
 		return ""
@@ -268,7 +268,7 @@ func equip(item_id: String) -> String:
 	return old
 
 
-## Tira a armadura, o elmo ou o escudo e devolve o item. A arma não pode ficar vazia.
+## Takes off the armor, helmet or shield and returns the item. The weapon cannot be left empty.
 func unequip(slot: String) -> String:
 	if slot == "weapon":
 		return ""
@@ -289,7 +289,7 @@ func _set_gear(slot: String, item_id: String) -> void:
 			shield_id = item_id
 
 
-## Bandos fortes às vezes aparecem com equipamento melhor (e deixam isso de saque).
+## Strong warbands sometimes show up with better gear (and leave it as loot).
 func upgrade_gear(rng: RandomNumberGenerator, chance: float) -> void:
 	for slot in GameData.GEAR_SLOTS:
 		var current := gear(slot)
@@ -299,34 +299,34 @@ func upgrade_gear(rng: RandomNumberGenerator, chance: float) -> void:
 		shield_id = ""
 
 
-# ------------------------------------------------------------------ experiência e níveis
+# ------------------------------------------------------------------ experience and levels
 
 func max_level() -> int:
 	return GameData.XP_FOR_LEVEL.size() - 1
 
 
-## XP total necessária para o próximo nível (ou -1 no nível máximo).
+## Total XP needed for the next level (or -1 at the maximum level).
 func next_level_xp() -> int:
 	if level >= max_level():
 		return -1
 	return GameData.XP_FOR_LEVEL[level + 1]
 
 
-## XP que de fato entra para um ganho (Aprendiz ganha 20% a mais; humanos, Versáteis, mais 10%).
+## XP that actually counts for a gain (Quick learner gets 20% more; humans, Versatile, 10% more).
 func xp_with_bonus(amount: int) -> int:
 	amount = maxi(0, amount)
 	var bonus := 0.0
-	if has_talent("aprendiz"):
+	if has_talent("quick_learner"):
 		bonus += GameData.APPRENTICE_BONUS
-	if has_trait("versatil"):
+	if has_trait("versatile"):
 		bonus += GameData.VERSATILE_BONUS
 	if bonus > 0.0:
 		return int(round(amount * (1.0 + bonus)))
 	return amount
 
 
-## Soma XP e sobe de nível quantas vezes der. Devolve quantos níveis subiu.
-## Cada nível dá uma escolha de atributos e 1 ponto de talento.
+## Adds XP and levels up as many times as it can. Returns how many levels were gained.
+## Each level gives a choice of stats and 1 talent point.
 func gain_xp(amount: int, rng: RandomNumberGenerator) -> int:
 	xp += xp_with_bonus(amount)
 	var gained := 0
@@ -347,8 +347,8 @@ func _roll_level_up(rng: RandomNumberGenerator) -> void:
 		level_rolls[stat[0]] = rng.randi_range(stat[2], stat[3])
 
 
-## Distribui uma subida de nível: aplica os aumentos sorteados nos atributos escolhidos.
-## Precisa de exatamente GameData.LEVEL_UP_PICKS atributos diferentes.
+## Spends a level up: applies the rolled increases to the chosen stats.
+## Needs exactly GameData.LEVEL_UP_PICKS different stats.
 func apply_level_up(fields: Array, rng: RandomNumberGenerator) -> bool:
 	if level_ups <= 0 or fields.size() != GameData.LEVEL_UP_PICKS:
 		return false
@@ -363,7 +363,7 @@ func apply_level_up(fields: Array, rng: RandomNumberGenerator) -> bool:
 		var bonus: int = level_rolls[f]
 		set(f, int(get(f)) + bonus)
 		if f == "max_hp":
-			hp += bonus  # a vida nova já vem curada
+			hp += bonus  # the new health comes already healed
 	level_ups -= 1
 	level_rolls = {}
 	if level_ups > 0:
@@ -371,24 +371,24 @@ func apply_level_up(fields: Array, rng: RandomNumberGenerator) -> bool:
 	return true
 
 
-# ------------------------------------------------------------------ talentos
+# ------------------------------------------------------------------ talents
 
 func has_talent(id: String) -> bool:
 	return talents.has(id)
 
 
-## Nível mínimo para aprender o talento.
+## Minimum level to learn the talent.
 static func talent_level(id: String) -> int:
 	return int(GameData.TALENTS.get(id, {}).get("level", 99))
 
 
-## Pode aprender agora? Precisa de ponto, do nível e de ainda não ter.
+## Can they learn it now? Needs a point, the level, and not having it yet.
 func can_learn_talent(id: String) -> bool:
 	return GameData.TALENTS.has(id) and talent_points > 0 and not has_talent(id) \
 		and level >= talent_level(id)
 
 
-## Talentos que ainda não tem (na ordem de GameData.TALENTS), aprendíveis ou não.
+## Talents not learned yet (in GameData.TALENTS order), learnable or not.
 func missing_talents() -> Array:
 	return GameData.TALENTS.keys().filter(func(id): return not has_talent(id))
 
@@ -402,13 +402,13 @@ func learn_talent(id: String) -> bool:
 	return true
 
 
-## Efeitos permanentes na ficha (os outros talentos agem nas regras da batalha).
+## Permanent effects on the sheet (the other talents act in the battle rules).
 func _apply_talent(id: String) -> void:
 	match id:
-		"robusto":
+		"sturdy":
 			max_hp += 10
 			hp += 10
-		"destemido":
+		"fearless":
 			resolve += 10
 
 
@@ -416,10 +416,10 @@ func talent_names() -> String:
 	return ", ".join(talents.map(func(id): return GameData.talent_name(id)))
 
 
-# ------------------------------------------------------------------ ferimentos
+# ------------------------------------------------------------------ injuries
 
-## Sorteia um ferimento (de preferência um que ainda não tenha) e aplica a penalidade.
-## Devolve o id do ferimento.
+## Rolls an injury (preferably one they don't have yet) and applies the penalty.
+## Returns the injury id.
 func add_random_injury(rng: RandomNumberGenerator) -> String:
 	var options: Array = GameData.INJURIES.keys().filter(func(id): return not has_injury(id))
 	if options.is_empty():
@@ -444,7 +444,7 @@ func has_injury(id: String) -> bool:
 	return false
 
 
-## Passa o tempo para os ferimentos. Devolve os nomes dos que sararam agora.
+## Time passes for the injuries. Returns the names of the ones that healed now.
 func tick_injuries(days: float) -> Array:
 	var healed: Array = []
 	for inj in injuries.duplicate():
@@ -456,11 +456,11 @@ func tick_injuries(days: float) -> Array:
 	return healed
 
 
-## Ex.: "Braço ferido (−10 Ataque, 4 dias)"
+## E.g. "Wounded arm (-10 Attack, 4 days)"
 func injury_text(inj: Dictionary) -> String:
 	return "%s (%d %s, %d %s)" % [injury_name(inj["id"]), int(inj["amount"]),
 		GameData.STAT_NAMES.get(inj["stat"], inj["stat"]), ceili(float(inj["days_left"])),
-		"dia" if ceili(float(inj["days_left"])) == 1 else "dias"]
+		"day" if ceili(float(inj["days_left"])) == 1 else "days"]
 
 
 func injury_names() -> String:
@@ -468,7 +468,7 @@ func injury_names() -> String:
 
 
 static func injury_name(id: String) -> String:
-	return GameData.INJURIES.get(id, {}).get("name", "Ferimento")
+	return GameData.INJURIES.get(id, {}).get("name", "Injury")
 
 
 func _change_stat(stat: String, amount: int) -> void:
@@ -478,10 +478,10 @@ func _change_stat(stat: String, amount: int) -> void:
 		hp = clampi(hp, 0, max_hp)
 
 
-# ------------------------------------------------------------------ salvar e carregar
+# ------------------------------------------------------------------ saving and loading
 
-## Campos simples gravados no save. Para guardar um atributo novo, basta incluí-lo aqui
-## (saves antigos sem o campo continuam carregando, com o valor padrão).
+## Simple fields written to the save. To store a new stat, just include it here
+## (old saves without the field keep loading, with the default value).
 const SAVE_FIELDS := [
 	"display_name", "class_id", "race_id", "weapon_id", "body_id", "head_id", "shield_id", "max_hp", "hp",
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "max_ap",
@@ -500,13 +500,14 @@ func to_dict() -> Dictionary:
 	return d
 
 
-## Reconstrói um combatente salvo. Devolve null se a classe ou a arma não existirem mais.
+## Rebuilds a saved combatant. Returns null if the class or the weapon no longer exist.
+## (Ids from saves older than version 6 were already translated by SaveSystem.read.)
 static func from_dict(d: Dictionary) -> Combatant:
 	var m := Combatant.new()
 	for field in SAVE_FIELDS:
 		if not d.has(field):
 			continue
-		# O JSON devolve todo número como float: converte para o tipo do campo.
+		# JSON returns every number as a float: convert to the field's type.
 		match typeof(m.get(field)):
 			TYPE_INT:
 				m.set(field, int(d[field]))
@@ -521,11 +522,11 @@ static func from_dict(d: Dictionary) -> Combatant:
 			m.level_rolls[str(key)] = int(rolls[key])
 	if not GameData.CLASSES.has(m.class_id) or not GameData.WEAPONS.has(m.weapon_id):
 		return null
-	# Saves sem raça (versão 4 ou anterior) ou com raça que não existe mais: humano.
+	# Saves without a race (version 4 or older) or with a race that no longer exists: human.
 	if not GameData.RACES.has(m.race_id):
-		m.race_id = "humano"
-	# Saves da versão 1 não tinham armadura/elmo: veste o equipamento padrão da classe
-	# e devolve à iniciativa o peso que ele tira (a iniciativa antiga já vinha descontada).
+		m.race_id = "human"
+	# Version 1 saves had no armor/helmet: put on the class's default gear
+	# and give initiative back the weight it takes (the old initiative was already discounted).
 	if not d.has("body_id") and not d.has("head_id"):
 		var c: Dictionary = GameData.CLASSES[m.class_id]
 		m.body_id = c.get("body", "")
@@ -537,15 +538,15 @@ static func from_dict(d: Dictionary) -> Combatant:
 		m.head_id = ""
 	if GameData.item_slot(m.shield_id) != "shield" or m.is_two_handed():
 		m.shield_id = ""
-	# Saves sem escudos (versão 3 ou anterior): quem é de classe com escudo ganha o seu,
-	# e a iniciativa base sobe o peso dele (a de batalha fica igual à de antes).
+	# Saves without shields (version 3 or older): those of a class with a shield get theirs,
+	# and base initiative goes up by its weight (the battle one stays as before).
 	if not d.has("shield_id"):
 		var class_shield: String = GameData.CLASSES[m.class_id].get("shield", "")
 		if class_shield != "" and not m.is_two_handed():
 			m.shield_id = class_shield
 			m.initiative += int(GameData.item(class_shield).get("weight", 0))
-	# Talentos: só ids conhecidos, sem repetir. Saves sem talentos (versão 3 ou anterior)
-	# ganham 1 ponto por nível já subido, para escolher agora.
+	# Talents: only known ids, no repeats. Saves without talents (version 3 or older)
+	# get 1 point per level already gained, to choose now.
 	var saved_talents = d.get("talents", [])
 	if saved_talents is Array:
 		for id in saved_talents:
@@ -554,10 +555,10 @@ static func from_dict(d: Dictionary) -> Combatant:
 	if not d.has("talent_points"):
 		m.talent_points = maxi(0, m.level - 1 - m.talents.size())
 	m.talent_points = maxi(0, m.talent_points)
-	# Saves sem Determinação (versão 2 ou anterior): usa o valor da classe.
+	# Saves without Resolve (version 2 or older): use the class value.
 	if not d.has("resolve"):
 		m.resolve = int(GameData.CLASSES[m.class_id].get("resolve", 40))
-	# Ferimentos: a penalidade já está nos atributos salvos; aqui só se guarda a lista.
+	# Injuries: the penalty is already in the saved stats; here only the list is kept.
 	var saved_injuries = d.get("injuries", [])
 	if saved_injuries is Array:
 		for inj in saved_injuries:

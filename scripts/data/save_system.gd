@@ -1,24 +1,27 @@
 class_name SaveSystem
 extends RefCounted
-## Arquivos de save: um espaço automático e três manuais, em JSON.
+## Save files: one automatic slot and three manual ones, in JSON.
 ##
-## Os arquivos ficam em user://saves, que no Windows é
+## The files live in user://saves, which on Windows is
 ## %APPDATA%\Godot\app_userdata\Lâminas de Aluguel\saves\
-## O JSON é legível de propósito: dá para abrir no Bloco de Notas e ver o que foi salvo.
+## The JSON is readable on purpose: you can open it in Notepad and see what was saved.
 ##
-## O que vai dentro de cada arquivo é montado por Game.to_save_dict(); aqui só se lê
-## e grava, com cuidado para não perder o save antigo se algo der errado no meio.
+## What goes inside each file is assembled by Game.to_save_dict(); here it is only read
+## and written, taking care not to lose the old save if something goes wrong halfway.
 
-## Versão atual do formato. Aumente quando o formato mudar.
-## v1: primeira versão. v2: equipamento (armadura, elmo), bagagem, mercado, níveis.
-## v3: Determinação e ferimentos. v4: escudos e talentos. v5: raças e o povo de cada cidade.
-const SAVE_VERSION := 5
-## Saves a partir desta versão ainda são lidos (os campos novos ganham valores padrão).
+## Current format version. Increase it when the format changes.
+## v1: first version. v2: gear (armor, helmet), stash, market, levels.
+## v3: Resolve and injuries. v4: shields and talents. v5: races and each town's people.
+## v6: the game in English (old Portuguese ids are translated when loading, see migrate_ids()).
+const SAVE_VERSION := 6
+## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"
 const MANUAL_SLOTS := ["slot_1", "slot_2", "slot_3"]
+## First version with English ids.
+const ENGLISH_IDS_VERSION := 6
 
-## Pasta dos saves. Os testes trocam com --save-dir=... para não mexer nos saves de verdade.
+## Save folder. Tests switch it with --save-dir=... so they don't touch the real saves.
 static var save_dir := "user://saves"
 
 
@@ -32,23 +35,23 @@ static func slot_path(slot: String) -> String:
 
 static func slot_label(slot: String) -> String:
 	if slot == AUTOSAVE:
-		return "Automático"
+		return "Autosave"
 	var i := MANUAL_SLOTS.find(slot)
-	return "Espaço %d" % (i + 1) if i >= 0 else slot
+	return "Slot %d" % (i + 1) if i >= 0 else slot
 
 
-## Grava num arquivo temporário e só depois troca pelo definitivo:
-## se o jogo fechar no meio da gravação, o save anterior continua inteiro.
+## Writes to a temporary file and only then swaps it for the final one:
+## if the game closes in the middle of saving, the previous save stays whole.
 static func write(slot: String, data: Dictionary) -> bool:
 	var err := DirAccess.make_dir_recursive_absolute(save_dir)
 	if err != OK and err != ERR_ALREADY_EXISTS:
-		push_error("Não foi possível criar a pasta de saves: %s" % save_dir)
+		push_error("Could not create the save folder: %s" % save_dir)
 		return false
 	var path := slot_path(slot)
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
-		push_error("Não foi possível gravar %s (erro %d)" % [tmp, FileAccess.get_open_error()])
+		push_error("Could not write %s (error %d)" % [tmp, FileAccess.get_open_error()])
 		return false
 	f.store_string(JSON.stringify(data, "\t", false, true))
 	var write_error := f.get_error()
@@ -61,14 +64,15 @@ static func write(slot: String, data: Dictionary) -> bool:
 	return DirAccess.rename_absolute(tmp, path) == OK
 
 
-## Lê um save. Devolve {} se o arquivo não existir, estiver corrompido ou for de outra versão.
+## Reads a save. Returns {} if the file does not exist, is corrupted or is from another version.
+## Saves from before version 6 come back with their Portuguese ids already translated.
 static func read(slot: String) -> Dictionary:
 	var path := slot_path(slot)
 	if not FileAccess.file_exists(path):
 		return {}
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(path)) != OK:
-		push_warning("Save corrompido: %s (linha %d: %s)" % [path, json.get_error_line(), json.get_error_message()])
+		push_warning("Corrupted save: %s (line %d: %s)" % [path, json.get_error_line(), json.get_error_message()])
 		return {}
 	var data = json.data
 	if not data is Dictionary:
@@ -79,10 +83,32 @@ static func read(slot: String) -> Dictionary:
 	var version := int(meta.get("version", 0))
 	if version < MIN_SAVE_VERSION or version > SAVE_VERSION:
 		return {}
+	if version < ENGLISH_IDS_VERSION:
+		data = migrate_ids(data)
 	return data
 
 
-## Resumo do save para mostrar na tela (data, dia, ouro...). Vazio se não houver save.
+## Translates the Portuguese ids of an old save (GameData.LEGACY_IDS), anywhere in it:
+## the company, the stash, the towns (market, recruits, people), the warbands and the contract.
+## Ids are matched whole and lowercase, so names and log lines are left alone.
+## Town names are translated too (GameData.LEGACY_TOWN_NAMES).
+static func migrate_ids(value):
+	if value is Dictionary:
+		var out := {}
+		for key in value:
+			var new_key = GameData.LEGACY_IDS.get(key, key) if key is String else key
+			out[new_key] = migrate_ids(value[key])
+		return out
+	if value is Array:
+		return value.map(func(v): return migrate_ids(v))
+	if value is String:
+		if GameData.LEGACY_IDS.has(value):
+			return GameData.LEGACY_IDS[value]
+		return GameData.LEGACY_TOWN_NAMES.get(value, value)
+	return value
+
+
+## Save summary to show on screen (date, day, gold...). Empty if there is no save.
 static func info(slot: String) -> Dictionary:
 	return read(slot).get("meta", {})
 
@@ -91,7 +117,7 @@ static func exists(slot: String) -> bool:
 	return not info(slot).is_empty()
 
 
-## O espaço salvo mais recentemente, ou "" se não houver nenhum.
+## The most recently saved slot, or "" if there is none.
 static func latest_slot() -> String:
 	var best := ""
 	var best_time := -1.0
@@ -111,8 +137,8 @@ static func delete(slot: String) -> void:
 		DirAccess.remove_absolute(slot_path(slot))
 
 
-# ------------------------------------------------------------------ conversões para JSON
-# O JSON só conhece números, textos, listas e dicionários: vetores viram listas [x, y].
+# ------------------------------------------------------------------ conversions to JSON
+# JSON only knows numbers, text, lists and dictionaries: vectors become [x, y] lists.
 
 static func vec_to_array(v: Vector2) -> Array:
 	return [v.x, v.y]
@@ -134,7 +160,7 @@ static func array_to_cell(a) -> Vector2i:
 	return Vector2i.ZERO
 
 
-## Lista de pontos -> [x0, y0, x1, y1, ...] (aceita Array ou PackedVector2Array).
+## List of points -> [x0, y0, x1, y1, ...] (accepts Array or PackedVector2Array).
 static func points_to_array(points) -> Array:
 	var out: Array = []
 	for p in points:
@@ -153,7 +179,7 @@ static func array_to_points(a) -> Array:
 	return out
 
 
-## Oferta ou contrato vindo do JSON: ids e valores voltam a ser inteiros.
+## An offer or contract coming from JSON: ids and values become integers again.
 static func clean_offer(d) -> Dictionary:
 	if not d is Dictionary or d.is_empty():
 		return {}

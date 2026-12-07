@@ -1,0 +1,126 @@
+{
+  "character": "Anao espadachim 48 (paperdoll)",
+  "canvas": {
+    "width": 48,
+    "height": 48
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "bottoms",
+    "shoes",
+    "top",
+    "waist",
+    "arms",
+    "shoulders",
+    "head",
+    "held"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "164d24fb-5854-46a8-ad44-c3f4b5ca7ecd:bottoms:item",
+      "slot": "bottoms",
+      "name": "brown pants",
+      "description": "brown pants",
+      "worn": true,
+      "folder": "items/bottoms-brown-pants-36a12ce3",
+      "covers_hair": false
+    },
+    {
+      "item_id": "164d24fb-5854-46a8-ad44-c3f4b5ca7ecd:shoes:item",
+      "slot": "shoes",
+      "name": "brown leather boots",
+      "description": "brown leather boots",
+      "worn": true,
+      "folder": "items/shoes-brown-leather-boots-407d5a4c",
+      "covers_hair": false
+    },
+    {
+      "item_id": "164d24fb-5854-46a8-ad44-c3f4b5ca7ecd:top:item",
+      "slot": "top",
+      "name": "chainmail over medium blue tunic",
+      "description": "chainmail over medium blue tunic",
+      "worn": true,
+      "folder": "items/top-chainmail-over-medium-blue-tunic-ee0f53fe",
+      "covers_hair": false
+    },
+    {
+      "item_id": "164d24fb-5854-46a8-ad44-c3f4b5ca7ecd:waist:item",
+      "slot": "waist",
+      "name": "brown leather belt",
+      "description": "brown leather belt",
+      "worn": true,
+      "folder": "items/waist-brown-leather-belt-8b8737a2",
+      "covers_hair": false
+    },
+    {
+      "item_id": "164d24fb-5854-46a8-ad44-c3f4b5ca7ecd:arms:item",
+      "slot": "arms",
+      "name": "brown leather bracers",
+      "description": "brown leather bracers",
+      "worn": true,
+      "folder": "items/arms-brown-leather-bracers-818f8885",
+      "covers_hair": false
+    },
+    {
+      "item_id": "164d24fb-5854-46a8-ad44-c3f4b5ca7ecd:shoulders:item",
+      "slot": "shoulders",
+      "name": "chainmail shoulder guards",
+      "description": "chainmail shoulder guards",
+      "worn": true,
+      "folder": "items/shoulders-chainmail-shoulder-guards-24a2fa92",
+      "covers_hair": false
+    },
+    {
+      "item_id": "164d24fb-5854-46a8-ad44-c3f4b5ca7ecd:head:item",
+      "slot": "head",
+      "name": "iron helmet with nose guard",
+      "description": "iron helmet with nose guard",
+      "worn": true,
+      "folder": "items/head-iron-helmet-with-nose-guard-6461fea0",
+      "covers_hair": true
+    },
+    {
+      "item_id": "164d24fb-5854-46a8-ad44-c3f4b5ca7ecd:held:item",
+      "slot": "held",
+      "name": "broadsword and round wooden shield",
+      "description": "broadsword and round wooden shield",
+      "worn": true,
+      "folder": "items/held-broadsword-and-round-wooden-shield-b4ace3f5",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}

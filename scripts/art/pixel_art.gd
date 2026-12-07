@@ -1,33 +1,33 @@
 class_name PixelArt
 extends RefCounted
-## Gera toda a arte em pixel do protótipo direto no código.
+## Generates all of the prototype's pixel art directly in code.
 ##
-## Cada sprite é um "desenho" feito de letras: cada letra é uma cor da paleta
-## e "." é transparente. Os desenhos são empilhados em camadas (corpo, elmo,
-## arma...) e depois recebem um contorno escuro automático.
-## Quando tivermos arte desenhada à mão, basta trocar estas funções por
-## load("res://arte/....png").
+## Each sprite is a "drawing" made of letters: each letter is a palette color
+## and "." is transparent. Drawings are stacked in layers (body, helmet,
+## weapon...) and then get an automatic dark outline.
+## Once we have hand-drawn art, just swap these functions for
+## load("res://art/....png").
 
-## Cada pixel do desenho vira SCALE x SCALE pixels na tela.
+## Each drawing pixel becomes SCALE x SCALE pixels on screen.
 const SCALE := 4
 
-## Arte pronta (PNG) que substitui o boneco montado em código, por "raça_ofício".
-## O valor é a escala na tela: arte mais detalhada tem mais pixels e escala menor.
-## O arquivo fica em UNIT_ART_DIR, virado para a direita, com a roupa do time em azul
-## (os inimigos ganham a roupa em vermelho). Ainda não muda com o equipamento.
-## Respiração (opcional): "<raça>_<ofício>_idle.png" na mesma pasta, com os quadros lado a lado,
-## cada um do tamanho do boneco parado (o boneco parado é o 1º quadro).
+## Ready-made art (PNG) that replaces the code-assembled figure, by "race_class".
+## The value is the on-screen scale: more detailed art has more pixels and a smaller scale.
+## The file lives in UNIT_ART_DIR, facing right, with the team clothing in blue
+## (enemies get red clothing). It does not change with gear yet.
+## Breathing (optional): "<race>_<class>_idle.png" in the same folder, with the frames side by side,
+## each the size of the standing figure (the standing figure is the 1st frame).
 const UNIT_ART_DIR := "res://assets/units/"
 const UNIT_ART := {
-	"anao_espadachim": 2,
+	"dwarf_swordsman": 2,
 }
 
 static var _cache := {}
 
-# ---------------------------------------------------------------- personagens
-# Tela de 16x20, virado para a direita. Letras do corpo:
-# s pele, k pele sombreada, e olho, h cabelo, c/C roupa (cor do time),
-# b cinto, y fivela/ouro, p/P calça, f botas.
+# ---------------------------------------------------------------- characters
+# 16x20 canvas, facing right. Body letters:
+# s skin, k shaded skin, e eye, h hair, c/C clothing (team color),
+# b belt, y buckle/gold, p/P pants, f boots.
 const BODY := [
 	"................",
 	"................",
@@ -51,7 +51,7 @@ const BODY := [
 	"................",
 ]
 
-# m/M/l metal (normal, sombra, brilho)
+# m/M/l metal (normal, shadow, highlight)
 const HELMET := [
 	"................",
 	"................",
@@ -62,7 +62,7 @@ const HELMET := [
 	"..........M.....",
 ]
 
-# u/U capuz (cor depende do time)
+# u/U hood (color depends on the team)
 const HOOD := [
 	"................",
 	"................",
@@ -88,8 +88,8 @@ const CLOSED_HELMET := [
 	".......mmM......",
 ]
 
-# Armaduras por cima da roupa (a cor do time continua aparecendo nos braços).
-# d/D couro
+# Armor over the clothing (the team color still shows on the arms).
+# d/D leather
 const LEATHER := [
 	"................", "................", "................", "................", "................",
 	"................", "................", "................", "................",
@@ -121,7 +121,7 @@ const PLATE := [
 	"......MmMmM.....",
 ]
 
-const BODY_ARMOR_SPRITES := {"couro": LEATHER, "cota": CHAIN_MAIL, "placas": PLATE}
+const BODY_ARMOR_SPRITES := {"leather_armor": LEATHER, "chainmail": CHAIN_MAIL, "plate_armor": PLATE}
 
 const MASK := [
 	"................",
@@ -140,9 +140,9 @@ const PLUME := [
 	".....rrrr.......",
 ]
 
-# ---------------------------------------------------------------- raças
-# Anões: barba (cor do cabelo) por cima da armadura; depois o boneco perde 2 linhas
-# das pernas (ver DWARF_CUT_FROM), ficando mais baixo e atarracado.
+# ---------------------------------------------------------------- races
+# Dwarves: beard (hair color) over the armor; then the figure loses 2 leg rows
+# (see DWARF_CUT_FROM), becoming shorter and stockier.
 const DWARF_BEARD := [
 	"................", "................", "................", "................",
 	"................", "................", "................",
@@ -152,11 +152,11 @@ const DWARF_BEARD := [
 	"........hhh.....",
 	".........h......",
 ]
-## Linhas tiradas das pernas dos anões (a partir desta, quantas).
+## Rows removed from the dwarves' legs (starting at this one, how many).
 const DWARF_CUT_FROM := 15
 const DWARF_CUT_ROWS := 2
 
-# Elfos: orelha pontuda saindo pela nuca (aparece até por cima do capuz).
+# Elves: pointed ear sticking out at the back of the head (shows even over the hood).
 const ELF_EARS := [
 	"................", "................", "................", "................",
 	"....s...........",
@@ -164,7 +164,7 @@ const ELF_EARS := [
 	".....s..........",
 ]
 
-# Alados: bico (a) e asas dobradas nas costas (v/V, cor das penas), desenhadas antes do corpo.
+# Winged: beak (a) and wings folded on the back (v/V, feather color), drawn before the body.
 const BIRD_BEAK := [
 	"................", "................", "................", "................",
 	"................", "................",
@@ -187,8 +187,8 @@ const WINGS := [
 	"...V............",
 ]
 
-# Centauros: corpo de cavalo (o/O pelagem, n cauda, f cascos) num desenho de 20 de largura;
-# o tronco humano vai por cima, deslocado CENTAUR_OFFSET para a frente.
+# Centaurs: horse body (o/O coat, n tail, f hooves) in a 20-wide drawing;
+# the human torso goes on top, shifted CENTAUR_OFFSET forward.
 const HORSE := [
 	"....................", "....................", "....................", "....................",
 	"....................", "....................", "....................", "....................",
@@ -204,7 +204,7 @@ const HORSE := [
 const CENTAUR_OFFSET := Vector2i(4, 0)
 const CENTAUR_SIZE := Vector2i(20, 20)
 
-# w/W madeira, x corda do arco
+# w/W wood, x bowstring
 const SWORD := [
 	"................",
 	"................",
@@ -381,20 +381,20 @@ const GREATSWORD := [
 	"...........yyy..",
 ]
 
-## Desenho de cada arma (chave "sprite" em GameData.WEAPONS).
+## Drawing of each weapon ("sprite" key in GameData.WEAPONS).
 const WEAPON_SPRITES := {
-	"espada": SWORD,
-	"espada_larga": LONGSWORD,
-	"espadao": GREATSWORD,
-	"lanca": SPEAR,
-	"lanca_guerra": WAR_SPEAR,
-	"machado": AXE,
-	"machado_guerra": GREAT_AXE,
-	"arco": BOW,
-	"arco_longo": LONGBOW,
+	"sword": SWORD,
+	"broadsword": LONGSWORD,
+	"greatsword": GREATSWORD,
+	"spear": SPEAR,
+	"war_spear": WAR_SPEAR,
+	"axe": AXE,
+	"war_axe": GREAT_AXE,
+	"bow": BOW,
+	"longbow": LONGBOW,
 }
 
-# Escudos: seguros na frente do peito (desenhados antes da arma).
+# Shields: held in front of the chest (drawn before the weapon).
 const ROUND_SHIELD := [
 	"................", "................", "................", "................", "................",
 	"................", "................", "................", "................",
@@ -417,11 +417,11 @@ const HEATER_SHIELD := [
 	"........M.......",
 ]
 
-## Desenho de cada escudo (chave "look" do escudo em GameData.ARMORS).
-const SHIELD_SPRITES := {"madeira": ROUND_SHIELD, "reforcado": HEATER_SHIELD}
+## Drawing of each shield (the shield's "look" key in GameData.ARMORS).
+const SHIELD_SPRITES := {"wooden": ROUND_SHIELD, "reinforced": HEATER_SHIELD}
 
-# ---------------------------------------------------------------- cenário
-# r/R/l pedra; g/G/L copa da árvore; t/T tronco
+# ---------------------------------------------------------------- scenery
+# r/R/l rock; g/G/L tree canopy; t/T trunk
 const ROCK := [
 	"................",
 	"................",
@@ -464,7 +464,7 @@ const TREE := [
 	"................",
 ]
 
-# ---------------------------------------------------------------- mapa-mundo
+# ---------------------------------------------------------------- world map
 const MINI_TREE := [
 	"..L..",
 	".LLg.",
@@ -481,7 +481,7 @@ const HILL := [
 	"hhhhhHHHH",
 ]
 
-# m/M/l rocha, s/S neve
+# m/M/l rock, s/S snow
 const MOUNTAIN := [
 	"......sS......",
 	".....sssS.....",
@@ -496,7 +496,7 @@ const MOUNTAIN := [
 	"mmmmmMMMMMMMMM",
 ]
 
-# b/B telhado da torre, f bandeira, s/S pedra, d porta
+# b/B tower roof, f flag, s/S stone, d door
 const TOWER := [
 	"..ff.",
 	"..b..",
@@ -509,7 +509,7 @@ const TOWER := [
 	".sdS.",
 ]
 
-# r/R telhado, w/W parede, d porta
+# r/R roof, w/W wall, d door
 const HOUSE := [
 	"...r...",
 	"..rrR..",
@@ -520,7 +520,7 @@ const HOUSE := [
 	".wdwWW.",
 ]
 
-# x penas, w haste, m/l ponta
+# x fletching, w shaft, m/l tip
 const ARROW := [
 	"..........",
 	".xx....m..",
@@ -530,8 +530,8 @@ const ARROW := [
 ]
 
 
-## Sprite de um combatente, montado em camadas conforme a raça, a classe e o time.
-## Humanos, anões, elfos e alados: 16x20. Centauros: 20x20 (o corpo de cavalo é mais comprido).
+## A combatant's sprite, assembled in layers according to race, class and team.
+## Humans, dwarves, elves and winged: 16x20. Centaurs: 20x20 (the horse body is longer).
 static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	var art_id := "%s_%s" % [c.race_id, c.class_id]
 	if UNIT_ART.has(art_id):
@@ -555,34 +555,34 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 		pal["U"] = Color("362d25")
 	_race_palette(pal, c)
 
-	var centaur := c.race_id == "centauro"
+	var centaur := c.race_id == "centaur"
 	var size := CENTAUR_SIZE if centaur else Vector2i(16, 20)
-	# Onde fica o "humano" dentro do desenho (no centauro, mais para a frente).
+	# Where the "human" sits inside the drawing (further forward on the centaur).
 	var off := CENTAUR_OFFSET if centaur else Vector2i.ZERO
 	var layers: Array = []
 	if centaur:
 		layers.append(HORSE)
-		layers.append(_at(BODY.slice(0, 15), off))  # só o tronco: as pernas são do cavalo
+		layers.append(_at(BODY.slice(0, 15), off))  # torso only: the legs belong to the horse
 	else:
-		if c.race_id == "alado":
+		if c.race_id == "winged":
 			layers.append(WINGS)
 		layers.append(BODY)
 	if BODY_ARMOR_SPRITES.has(c.body_id):
 		layers.append(_at(BODY_ARMOR_SPRITES[c.body_id], off))
-	if c.race_id == "anao":
+	if c.race_id == "dwarf":
 		layers.append(DWARF_BEARD)
 	var head_look: String = GameData.item(c.head_id).get("look", "")
 	match head_look:
-		"elmo":
+		"helmet":
 			layers.append(_at(HELMET, off))
-		"elmo_fechado":
+		"closed_helmet":
 			layers.append(_at(CLOSED_HELMET, off))
-		"capuz":
+		"hood":
 			layers.append(_at(HOOD, off))
-	if head_look != "elmo_fechado":
-		if c.race_id == "elfo":
+	if head_look != "closed_helmet":
+		if c.race_id == "elf":
 			layers.append(ELF_EARS)
-		elif c.race_id == "alado":
+		elif c.race_id == "winged":
 			layers.append(BIRD_BEAK)
 	if look.get("mask", false):
 		layers.append(_at(MASK, off))
@@ -594,7 +594,7 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	layers.append(_at(WEAPON_SPRITES.get(c.weapon()["sprite"], SWORD), off))
 
 	var img := _draw_layers(layers, pal, size)
-	if c.race_id == "anao":
+	if c.race_id == "dwarf":
 		img = _cut_rows(img, DWARF_CUT_FROM, DWARF_CUT_ROWS)
 	_add_outline(img)
 	var tex := ImageTexture.create_from_image(img)
@@ -602,13 +602,13 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	return tex
 
 
-## Escala na tela de um sprite de combatente (a arte pronta pode ter outra densidade de pixels).
+## On-screen scale of a combatant sprite (ready-made art may have a different pixel density).
 static func pixel_scale(tex: Texture2D) -> float:
 	return float(tex.get_meta("pixel_scale", SCALE))
 
 
-## Tira de quadros da respiração de um combatente com arte pronta, ou null se ele não tiver.
-## Os quadros ficam lado a lado, cada um do tamanho de unit_texture().
+## Breathing frame strip of a combatant with ready-made art, or null if it has none.
+## The frames sit side by side, each the size of unit_texture().
 static func unit_idle_strip(c: Combatant, team: int) -> Texture2D:
 	var art_id := "%s_%s" % [c.race_id, c.class_id]
 	var path := UNIT_ART_DIR + art_id + "_idle.png"
@@ -621,8 +621,8 @@ static func _unit_art(art_id: String, team: int) -> Texture2D:
 	return _team_art(UNIT_ART_DIR + art_id + ".png", team, UNIT_ART[art_id])
 
 
-## PNG de arte pronta na cor do time. O time do jogador é o azul do arquivo; o inimigo troca
-## o azul por vermelho, como a roupa dos bonecos montados em código.
+## Ready-made art PNG in the team color. The player's team is the file's blue; the enemy swaps
+## the blue for red, like the clothing of the code-assembled figures.
 static func _team_art(path: String, team: int, scale: int) -> Texture2D:
 	var key := "art|%s|%d" % [path, team]
 	if _cache.has(key):
@@ -644,36 +644,36 @@ static func _team_art(path: String, team: int, scale: int) -> Texture2D:
 	return tex
 
 
-## Cores próprias de cada raça (pele, penas, pelagem).
+## Each race's own colors (skin, feathers, coat).
 static func _race_palette(pal: Dictionary, c: Combatant) -> void:
 	match c.race_id:
-		"anao":
+		"dwarf":
 			pal["s"] = Color("e3a98a")
 			pal["k"] = Color("b97a5c")
-		"elfo":
+		"elf":
 			pal["s"] = Color("f3d9c2")
 			pal["k"] = Color("d2ab90")
-		"alado":
-			# Rosto e mãos cobertos de penas, um tom mais claro que a plumagem.
+		"winged":
+			# Face and hands covered in feathers, a shade lighter than the plumage.
 			pal["s"] = c.hair_color.lightened(0.3)
 			pal["k"] = c.hair_color.lightened(0.1)
 			pal["v"] = c.hair_color
 			pal["V"] = c.hair_color.darkened(0.3)
 			pal["a"] = Color("e8a33a")
-		"centauro":
+		"centaur":
 			pal["o"] = c.hair_color.lightened(0.18)
 			pal["O"] = c.hair_color.darkened(0.15)
 			pal["n"] = c.hair_color.darkened(0.35)
 
 
-## Camada deslocada (para o tronco do centauro e o que vai em cima dele).
+## Shifted layer (for the centaur's torso and whatever goes on top of it).
 static func _at(rows: Array, offset: Vector2i):
 	if offset == Vector2i.ZERO:
 		return rows
 	return {"rows": rows, "offset": offset}
 
 
-## Tira "count" linhas a partir de "from_row"; as de cima descem (o boneco fica mais baixo).
+## Removes "count" rows starting at "from_row"; the rows above move down (the figure gets shorter).
 static func _cut_rows(img: Image, from_row: int, count: int) -> Image:
 	var w := img.get_width()
 	var h := img.get_height()
@@ -685,7 +685,7 @@ static func _cut_rows(img: Image, from_row: int, count: int) -> Image:
 	return out
 
 
-## Árvores e pedras.
+## Trees and rocks.
 static func obstacle_texture(kind: String) -> Texture2D:
 	var key := "obstacle|" + kind
 	if _cache.has(key):
@@ -696,7 +696,7 @@ static func obstacle_texture(kind: String) -> Texture2D:
 		"t": Color("6b4a2c"), "T": Color("4a321e"),
 	}
 	var tex: Texture2D
-	if kind == "arvore":
+	if kind == "tree":
 		tex = _compose([TREE], pal, Vector2i(16, 20))
 	else:
 		tex = _compose([ROCK], pal, Vector2i(16, 16))
@@ -714,7 +714,7 @@ static func arrow_texture() -> Texture2D:
 	return tex
 
 
-## Ladrilho de chão 16x16 gerado com ruído. kind: "grama", "flores" ou "estrada".
+## 16x16 ground tile generated with noise. kind: "grass", "flowers" or "road".
 static func ground_texture(kind: String, variant: int) -> Texture2D:
 	var key := "ground|%s|%d" % [kind, variant]
 	if _cache.has(key):
@@ -722,7 +722,7 @@ static func ground_texture(kind: String, variant: int) -> Texture2D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key)
 	var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
-	if kind == "estrada":
+	if kind == "road":
 		img.fill(Color("8d6f4a"))
 		_speckle(img, rng, Color("765c3c"), 34)
 		_speckle(img, rng, Color("a2845c"), 18)
@@ -731,13 +731,13 @@ static func ground_texture(kind: String, variant: int) -> Texture2D:
 		img.fill(Color("5b8a3d"))
 		_speckle(img, rng, Color("4d7a33"), 40)
 		_speckle(img, rng, Color("6c9b48"), 20)
-		for i in 4:  # tufos de grama
+		for i in 4:  # grass tufts
 			var x := rng.randi_range(1, 14)
 			var y := rng.randi_range(2, 15)
 			img.set_pixel(x, y, Color("7fae55"))
 			img.set_pixel(x, y - 1, Color("7fae55"))
 			img.set_pixel(x - 1, y - 2, Color("7fae55"))
-		if kind == "flores":
+		if kind == "flowers":
 			var colors := [Color("e8d36a"), Color("f2efe6"), Color("c77dd8")]
 			for i in 3:
 				img.set_pixel(rng.randi_range(1, 14), rng.randi_range(1, 14), colors[rng.randi() % colors.size()])
@@ -746,7 +746,7 @@ static func ground_texture(kind: String, variant: int) -> Texture2D:
 	return tex
 
 
-## Ladrilho 16x16 do mapa-mundo (desenhado com escala 2). kind = WorldState.Terrain.
+## 16x16 world map tile (drawn at scale 2). kind = WorldState.Terrain.
 static func world_tile(kind: int, variant: int) -> Texture2D:
 	var key := "world|%d|%d" % [kind, variant]
 	if _cache.has(key):
@@ -757,7 +757,7 @@ static func world_tile(kind: int, variant: int) -> Texture2D:
 	if kind == WorldState.Terrain.WATER:
 		img.fill(Color("3b6ea8"))
 		_speckle(img, rng, Color("34629a"), 30)
-		for i in 3:  # ondinhas
+		for i in 3:  # ripples
 			var x := rng.randi_range(1, 11)
 			var y := rng.randi_range(1, 14)
 			for k in 3:
@@ -791,7 +791,7 @@ static func world_tile(kind: int, variant: int) -> Texture2D:
 	return tex
 
 
-## Sprite de cidade (torre e casinhas), 20x14.
+## Town sprite (tower and little houses), 20x14.
 static func town_texture() -> Texture2D:
 	var key := "town"
 	if _cache.has(key):
@@ -812,7 +812,7 @@ static func town_texture() -> Texture2D:
 	return tex
 
 
-## Desenha um desenho de letras em "img" a partir de "offset" (sem contorno).
+## Draws a letter drawing into "img" starting at "offset" (no outline).
 static func _stamp(img: Image, rows: Array, palette: Dictionary, offset: Vector2i) -> void:
 	for y in rows.size():
 		var row: String = rows[y]
@@ -826,7 +826,7 @@ static func _stamp(img: Image, rows: Array, palette: Dictionary, offset: Vector2
 				img.set_pixel(px, py, palette[ch])
 
 
-## Desenha vários desenhos numa camada própria, contorna e cola por cima de "img".
+## Draws several drawings on a layer of their own, outlines it and pastes it over "img".
 static func _overlay(img: Image, stamps: Array, palette: Dictionary) -> void:
 	var layer := Image.create_empty(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
 	layer.fill(Color(0, 0, 0, 0))
@@ -850,8 +850,8 @@ static func _character_palette() -> Dictionary:
 	}
 
 
-## Ícone de um item (para o mercado e a tela da companhia).
-## Armaduras e elmos aparecem vestidos num boneco de roupa cinza.
+## An item's icon (for the market and the company screen).
+## Armor and helmets are shown worn by a figure in gray clothing.
 static func item_texture(id: String) -> Texture2D:
 	var key := "item|" + id
 	if _cache.has(key):
@@ -874,15 +874,15 @@ static func item_texture(id: String) -> Texture2D:
 		"head":
 			layers = [BODY]
 			match GameData.item(id).get("look", ""):
-				"elmo":
+				"helmet":
 					layers.append(HELMET)
-				"elmo_fechado":
+				"closed_helmet":
 					layers.append(CLOSED_HELMET)
-				"capuz":
+				"hood":
 					layers.append(HOOD)
 			region = Rect2i(4, 1, 8, 9)
 		"shield":
-			# Escudo solto: a face colorida fica na cor neutra do mercado.
+			# Loose shield: the colored face takes the market's neutral color.
 			layers = [SHIELD_SPRITES.get(GameData.item(id).get("look", ""), ROUND_SHIELD)]
 	var img := _compose_image(layers, pal, Vector2i(16, 20))
 	if region.size == Vector2i.ZERO:
@@ -892,7 +892,7 @@ static func item_texture(id: String) -> Texture2D:
 	return tex
 
 
-## Desenha as camadas (de baixo para cima) e aplica o contorno.
+## Draws the layers (bottom to top) and applies the outline.
 static func _compose(layers: Array, palette: Dictionary, size: Vector2i) -> ImageTexture:
 	return ImageTexture.create_from_image(_compose_image(layers, palette, size))
 
@@ -903,8 +903,8 @@ static func _compose_image(layers: Array, palette: Dictionary, size: Vector2i) -
 	return img
 
 
-## Desenha as camadas (de baixo para cima), sem contorno. Cada camada é uma lista de
-## linhas ou {"rows": linhas, "offset": Vector2i} (ver _at()).
+## Draws the layers (bottom to top), without outline. Each layer is a list of
+## rows or {"rows": rows, "offset": Vector2i} (see _at()).
 static func _draw_layers(layers: Array, palette: Dictionary, size: Vector2i) -> Image:
 	var img := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
@@ -929,7 +929,7 @@ static func _draw_layers(layers: Array, palette: Dictionary, size: Vector2i) -> 
 	return img
 
 
-## Pinta de escuro todo pixel transparente vizinho de um pixel desenhado.
+## Paints dark every transparent pixel next to a drawn pixel.
 static func _add_outline(img: Image) -> void:
 	var outline := Color("1b1420")
 	var src: Image = img.duplicate()

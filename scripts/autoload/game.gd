@@ -1,28 +1,28 @@
 extends Node
-## Estado da campanha.
+## Campaign state.
 ##
-## É um "autoload" (Projeto > Configurações > Globais): existe o tempo todo,
-## mesmo quando a cena troca entre mapa-mundo e batalha. Por isso a companhia,
-## o ouro e o mapa ficam guardados aqui. Use de qualquer script: Game.gold, Game.company...
+## It is an "autoload" (Project > Project Settings > Globals): it exists all the time,
+## even when the scene changes between the world map and a battle. That is why the company,
+## the gold and the map are kept here. Use it from any script: Game.gold, Game.company...
 ##
-## Opções de depuração (escreva depois de "--" na linha de comando):
-##   --seed=N             campanha/batalha sempre iguais
-##   --speed=N            acelera o tempo do jogo
-##   --autoplay           a IA controla a sua companhia nas batalhas
-##   --auto-travel        no mapa, a companhia caça sozinha o bando mais próximo
-##   --open-town          abre a primeira cidade ao iniciar
-##   --quit-on-end        (batalha avulsa) fecha quando a batalha termina
-##   --quit-after=S       fecha depois de S segundos e imprime um resumo
-##   --screenshot=ARQ     salva uma captura de tela (ver --screenshot-delay=S) e fecha
-##   --new-game           pula o menu principal e começa uma campanha nova
-##   --load=ESPAÇO        pula o menu principal e carrega um save (autosave, slot_1, slot_2, slot_3)
-##   --save-dir=PASTA     usa outra pasta de saves (padrão: user://saves; com --auto-travel: user://saves_teste)
-##   --open-menu=QUAL     abre uma janela ao iniciar (para capturas de tela): pausa, salvar,
-##                        carregar, companhia ou mercado (este junto com --open-town)
-##   --retreat-round=N    (com --autoplay) a companhia recua na rodada N de cada batalha
-##   --battle-log         imprime no console o registro de combate (para testes)
-##   --autoplay-rounds=N  a IA joga pela companhia só nas N primeiras rodadas (para capturas)
-##   --mouse=X,Y          põe o mouse nesse ponto da tela antes da captura (ver --screenshot)
+## Debug options (write them after "--" on the command line):
+##   --seed=N             same campaign/battle every time
+##   --speed=N            speeds up game time
+##   --autoplay           the AI controls your company in battles
+##   --auto-travel        on the map, the company hunts the nearest warband on its own
+##   --open-town          opens the first town at start
+##   --quit-on-end        (standalone battle) quits when the battle ends
+##   --quit-after=S       quits after S seconds and prints a summary
+##   --screenshot=FILE    saves a screenshot (see --screenshot-delay=S) and quits
+##   --new-game           skips the main menu and starts a new campaign
+##   --load=SLOT          skips the main menu and loads a save (autosave, slot_1, slot_2, slot_3)
+##   --save-dir=FOLDER    uses another save folder (default: user://saves; with --auto-travel: user://saves_teste)
+##   --open-menu=WHICH    opens a window at start (for screenshots): pause, save, load,
+##                        company, market (together with --open-town) or retreat (in battle)
+##   --retreat-round=N    (with --autoplay) the company retreats on round N of every battle
+##   --battle-log         prints the combat log to the console (for tests)
+##   --autoplay-rounds=N  the AI plays for the company only in the first N rounds (for screenshots)
+##   --mouse=X,Y          puts the mouse at that screen point before the screenshot (see --screenshot)
 
 signal log_added(text: String)
 
@@ -31,17 +31,17 @@ const WORLD_SCENE := "res://scenes/world_map.tscn"
 const BATTLE_SCENE := "res://scenes/battle.tscn"
 const MAX_COMPANY := 10
 const START_GOLD := 350
-const START_COMPANY := ["espadachim", "espadachim", "lanceiro", "arqueiro"]
-## Fração da vida máxima recuperada por dia (viajando / acampado).
+const START_COMPANY := ["swordsman", "swordsman", "spearman", "archer"]
+## Fraction of max health recovered per day (traveling / camping).
 const HEAL_PER_DAY := 0.2
 const HEAL_PER_DAY_CAMPING := 0.4
-## Custo da estalagem por ferido.
+## Inn cost per wounded mercenary.
 const REST_COST_PER_WOUNDED := 6
 
 var rng := RandomNumberGenerator.new()
 var world: WorldState = null
 var company: Array = []
-## Bagagem: itens guardados (ids de GameData.WEAPONS / ARMORS) que ninguém está usando.
+## Stash: stored items (ids from GameData.WEAPONS / ARMORS) that nobody is using.
 var stash: Array = []
 var gold := 0
 var time_days := 1.25
@@ -65,7 +65,7 @@ var open_menu := ""
 var debug_retreat_round := 0
 var print_battle_log := false
 var autoplay_rounds := 0
-## --mouse=X,Y: a batalha finge que o mouse está ali (para fotografar as dicas).
+## --mouse=X,Y: the battle pretends the mouse is there (to capture the tooltips).
 var screenshot_mouse := Vector2(-1, -1)
 
 
@@ -110,7 +110,7 @@ func _ready() -> void:
 			screenshot_delay = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--quit-after="):
 			quit_after = float(arg.get_slice("=", 1))
-	# O robô de testes não pode sobrescrever os saves de quem está jogando.
+	# The test robot must never overwrite the saves of whoever is playing.
 	if auto_travel and not save_dir_given:
 		SaveSystem.save_dir = "user://saves_teste"
 	if screenshot_path != "":
@@ -119,7 +119,7 @@ func _ready() -> void:
 		get_tree().create_timer(quit_after, true, false, true).timeout.connect(_quit_with_summary)
 
 
-# ------------------------------------------------------------------ campanha
+# ------------------------------------------------------------------ campaign
 
 func new_campaign() -> void:
 	if debug_seed >= 0:
@@ -140,12 +140,12 @@ func new_campaign() -> void:
 	encounter_grace = 0.0
 	game_over = false
 	battles_won = 0
-	add_log("A companhia parte de %s em busca de fortuna." % world.towns[0].display_name)
+	add_log("The company sets out from %s in search of fortune." % world.towns[0].display_name)
 	autosave()
 
 
 func add_log(text: String) -> void:
-	var line := "[color=#9a8a70]Dia %d[/color]  %s" % [day(), text]
+	var line := "[color=#9a8a70]Day %d[/color]  %s" % [day(), text]
 	log_lines.append(line)
 	if log_lines.size() > 200:
 		log_lines.pop_front()
@@ -163,14 +163,14 @@ func hour() -> int:
 func period_name() -> String:
 	var h := hour()
 	if h < 5:
-		return "madrugada"
+		return "before dawn"
 	if h < 12:
-		return "manhã"
+		return "morning"
 	if h < 18:
-		return "tarde"
+		return "afternoon"
 	if h < 21:
-		return "entardecer"
-	return "noite"
+		return "evening"
+	return "night"
 
 
 func total_wages() -> int:
@@ -188,8 +188,8 @@ func wounded_count() -> int:
 	return n
 
 
-## Faz o tempo passar: cura os feridos, paga salários a cada novo dia
-## e deixa o mundo gerar novos bandos.
+## Makes time pass: heals the wounded, pays wages on each new day
+## and lets the world spawn new warbands.
 func advance_time(dd: float, camping: bool) -> void:
 	var old_day := day()
 	time_days += dd
@@ -205,11 +205,11 @@ func advance_time(dd: float, camping: bool) -> void:
 		if whole > 0:
 			merc.hp = mini(merc.max_hp, merc.hp + whole)
 			merc.heal_buffer -= whole
-	# Ferimentos saram com o tempo (acampado, em dobro).
+	# Injuries heal with time (twice as fast when camping).
 	for m in company:
 		var merc: Combatant = m
 		for healed in merc.tick_injuries(dd * (2.0 if camping else 1.0)):
-			add_log("%s se recuperou: %s." % [merc.display_name, healed])
+			add_log("%s has recovered: %s." % [merc.display_name, healed])
 	for d in range(old_day + 1, day() + 1):
 		_pay_wages(d)
 	if world != null:
@@ -224,17 +224,17 @@ func _pay_wages(on_day: int) -> void:
 	var total := total_wages()
 	if gold >= total:
 		gold -= total
-		add_log("Salários do dia %d pagos: %d de ouro." % [on_day, total])
+		add_log("Wages for day %d paid: %d gold." % [on_day, total])
 		return
 	gold = 0
 	var deserter: Combatant = company[rng.randi() % company.size()]
 	company.erase(deserter)
-	add_log("[color=#ff8a70]Sem ouro para os salários! %s abandonou a companhia.[/color]" % deserter.display_name)
+	add_log("[color=#ff8a70]No gold for wages! %s deserted the company.[/color]" % deserter.display_name)
 	if company.is_empty():
 		game_over = true
 
 
-# ------------------------------------------------------------------ cidades
+# ------------------------------------------------------------------ towns
 
 func visit_town(town: Town) -> void:
 	if day() - town.recruits_day >= 3:
@@ -254,13 +254,13 @@ func hire(town: Town, index: int) -> void:
 	gold -= recruit.hire_price
 	company.append(recruit)
 	town.recruits.remove_at(index)
-	add_log("%s (%s) entrou para a companhia por %d de ouro." % [recruit.display_name, recruit.full_title(), recruit.hire_price])
+	add_log("%s (%s) joined the company for %d gold." % [recruit.display_name, recruit.full_title(), recruit.hire_price])
 
 
-# ------------------------------------------------------------------ equipamento, níveis e mercado
+# ------------------------------------------------------------------ gear, levels and market
 
-## Veste um item da bagagem num mercenário; o que ele usava volta para a bagagem.
-## Empunhar arma de duas mãos também manda o escudo para a bagagem.
+## Puts an item from the stash on a mercenary; what they were using goes back to the stash.
+## Wielding a two-handed weapon also sends the shield to the stash.
 func equip_from_stash(merc: Combatant, stash_index: int) -> bool:
 	if stash_index < 0 or stash_index >= stash.size():
 		return false
@@ -274,11 +274,11 @@ func equip_from_stash(merc: Combatant, stash_index: int) -> bool:
 		stash.append(old)
 	if old_shield != "" and merc.shield_id == "" and GameData.item_slot(item_id) == "weapon":
 		stash.append(old_shield)
-		add_log("%s guardou o escudo: a nova arma pede as duas mãos." % merc.display_name)
+		add_log("%s put the shield away: the new weapon needs both hands." % merc.display_name)
 	return true
 
 
-## Tira a armadura, o elmo ou o escudo e guarda na bagagem.
+## Takes off the armor, helmet or shield and stores it in the stash.
 func unequip_to_stash(merc: Combatant, slot: String) -> bool:
 	var old := merc.unequip(slot)
 	if old == "":
@@ -290,14 +290,14 @@ func unequip_to_stash(merc: Combatant, slot: String) -> bool:
 func level_up(merc: Combatant, fields: Array) -> bool:
 	if not merc.apply_level_up(fields, rng):
 		return false
-	add_log("%s ficou mais forte (nível %d)." % [merc.display_name, merc.level])
+	add_log("%s grew stronger (level %d)." % [merc.display_name, merc.level])
 	return true
 
 
 func learn_talent(merc: Combatant, talent_id: String) -> bool:
 	if not merc.learn_talent(talent_id):
 		return false
-	add_log("%s aprendeu o talento %s." % [merc.display_name, GameData.talent_name(talent_id)])
+	add_log("%s learned the talent %s." % [merc.display_name, GameData.talent_name(talent_id)])
 	return true
 
 
@@ -311,11 +311,11 @@ func buy_item(town: Town, index: int) -> bool:
 	gold -= price
 	town.market.remove_at(index)
 	stash.append(item_id)
-	add_log("Comprou %s por %d de ouro." % [GameData.item_name(item_id), price])
+	add_log("Bought %s for %d gold." % [GameData.item_name(item_id), price])
 	return true
 
 
-## Vende um item da bagagem (pela metade do preço). Ele fica à venda na cidade.
+## Sells an item from the stash (at half price). It goes on sale in the town.
 func sell_item(town: Town, stash_index: int) -> bool:
 	if stash_index < 0 or stash_index >= stash.size():
 		return false
@@ -324,11 +324,11 @@ func sell_item(town: Town, stash_index: int) -> bool:
 	stash.remove_at(stash_index)
 	gold += price
 	town.market.append(item_id)
-	add_log("Vendeu %s por %d de ouro." % [GameData.item_name(item_id), price])
+	add_log("Sold %s for %d gold." % [GameData.item_name(item_id), price])
 	return true
 
 
-## Quantos mercenários têm níveis ou talentos para distribuir.
+## How many mercenaries have levels or talents to spend.
 func pending_level_ups() -> int:
 	var n := 0
 	for m in company:
@@ -341,7 +341,7 @@ func rest_cost() -> int:
 	return REST_COST_PER_WOUNDED * wounded_count()
 
 
-## Uma noite na estalagem: cura todos e avança até as 7h do dia seguinte.
+## A night at the inn: heals everyone and moves on to 7:00 the next day.
 func rest() -> void:
 	var cost := rest_cost()
 	if cost <= 0 or gold < cost:
@@ -350,9 +350,9 @@ func rest() -> void:
 	for m in company:
 		m.hp = m.max_hp
 		m.heal_buffer = 0.0
-	add_log("A companhia descansou na estalagem (%d de ouro). Todos curados." % cost)
+	add_log("The company rested at the inn (%d gold). Everyone is healed." % cost)
 	var morning := floorf(time_days) + 1.0 + 7.0 / 24.0
-	# Uma noite de cama conta como acampar para os ferimentos (saram em dobro).
+	# A night in bed counts as camping for injuries (they heal twice as fast).
 	advance_time(morning - time_days, true)
 
 
@@ -363,7 +363,7 @@ func accept_contract(town: Town) -> void:
 	contract["town"] = town.display_name
 	contract["done"] = false
 	town.contract_offer = {}
-	add_log("[color=#e0b060]Contrato aceito: dar cabo do %s (%d de ouro).[/color]" % [contract["party_name"], contract["reward"]])
+	add_log("[color=#e0b060]Contract accepted: deal with %s (%d gold).[/color]" % [contract["party_name"], contract["reward"]])
 
 
 func claim_contract(town: Town) -> void:
@@ -371,16 +371,16 @@ func claim_contract(town: Town) -> void:
 		return
 	var reward: int = contract["reward"]
 	gold += reward
-	add_log("[color=#e0b060]Recompensa do contrato recebida: %d de ouro.[/color]" % reward)
+	add_log("[color=#e0b060]Contract reward received: %d gold.[/color]" % reward)
 	contract = {}
 
 
 func contract_status() -> String:
 	if contract.is_empty():
-		return "Sem contrato"
+		return "No contract"
 	if contract.get("done", false):
-		return "Contrato cumprido: receba %d de ouro em %s" % [contract["reward"], contract["town"]]
-	return "Contrato: dar cabo do %s (%d de ouro)" % [contract["party_name"], contract["reward"]]
+		return "Contract fulfilled: collect %d gold in %s" % [contract["reward"], contract["town"]]
+	return "Contract: deal with %s (%d gold)" % [contract["party_name"], contract["reward"]]
 
 
 func _refresh_contract_offer(town: Town) -> void:
@@ -410,24 +410,24 @@ func _refresh_contract_offer(town: Town) -> void:
 		"party_id": best.id,
 		"party_name": best.display_name,
 		"reward": reward,
-		"text": "O conselho de %s paga %d de ouro para dar cabo do %s (%s), visto a umas %d léguas a %s." % [
+		"text": "The council of %s pays %d gold to deal with %s (%s), last seen some %d leagues to the %s." % [
 			town.display_name, reward, best.display_name, best.strength_name().to_lower(),
 			leagues, _direction_name(best.pos - town_pos)],
 	}
 
 
 static func _direction_name(v: Vector2) -> String:
-	var names := ["leste", "nordeste", "norte", "noroeste", "oeste", "sudoeste", "sul", "sudeste"]
+	var names := ["east", "northeast", "north", "northwest", "west", "southwest", "south", "southeast"]
 	var angle := rad_to_deg(atan2(-v.y, v.x))
 	return names[posmod(int(round(angle / 45.0)), 8)]
 
 
-# ------------------------------------------------------------------ batalhas
+# ------------------------------------------------------------------ battles
 
 func start_battle(party: EnemyParty) -> void:
 	if not pending_battle.is_empty():
 		return
-	autosave()  # se o jogo fechar no meio da luta, volta-se para logo antes dela
+	autosave()  # if the game closes mid-fight, it goes back to just before it
 	var loot := 0
 	for class_id in party.army:
 		var base: int = GameData.CLASSES[class_id].get("loot", 15)
@@ -441,20 +441,20 @@ func start_battle(party: EnemyParty) -> void:
 		"loot": loot,
 		"battle_seed": rng.randi(),
 	}
-	print("BATALHA: dia=%.2f | %s (%s) | inimigos=%d | companhia=%d" % [
+	print("BATTLE: day=%.2f | %s (%s) | enemies=%d | company=%d" % [
 		time_days, party.display_name, party.strength_name(), party.army.size(), company.size()])
 	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
 
 
-## Dias sem encontros depois de recuar (para a companhia conseguir se afastar do bando).
+## Days without encounters after retreating (so the company can get away from the warband).
 const RETREAT_GRACE := 0.5
 
 
-## Chamado pela batalha quando o jogador volta ao mapa. "outcome": GameData.Outcome.
-## "report" pode trazer: "items" (equipamento recolhido), "promoted" (quem subiu de nível),
-## "injured" (quem caiu e sobreviveu ferido) e "enemies_left" (classes dos inimigos que
-## saíram vivos; num recuo, o bando continua no mapa só com eles).
-## "go_to_map" = false só nos testes automáticos.
+## Called by the battle when the player goes back to the map. "outcome": GameData.Outcome.
+## "report" may bring: "items" (gear collected), "promoted" (who leveled up),
+## "injured" (who fell and survived wounded) and "enemies_left" (classes of the enemies who
+## got away alive; on a retreat, the warband stays on the map with only them).
+## "go_to_map" = false only in the automated tests.
 func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> void:
 	var items: Array = report.get("items", [])
 	var promoted: Array = report.get("promoted", [])
@@ -466,7 +466,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			fallen.append(merc.display_name)
 			company.erase(merc)
 	var party_id: int = pending_battle.get("party_id", -1)
-	var party_name: String = pending_battle.get("party_name", "bando")
+	var party_name: String = pending_battle.get("party_name", "the warband")
 	encounter_grace = 0.2
 	match outcome:
 		GameData.Outcome.VICTORY:
@@ -474,14 +474,14 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			var loot: int = pending_battle.get("loot", 0)
 			gold += loot
 			world.remove_party(party_id)
-			add_log("Vitória contra o %s! Saque: %d de ouro." % [party_name, loot])
+			add_log("Victory against %s! Loot: %d gold." % [party_name, loot])
 			if not items.is_empty():
 				stash.append_array(items)
 				var names: Array = items.map(func(id): return GameData.item_name(id))
-				add_log("Itens recolhidos: %s." % ", ".join(names))
+				add_log("Items collected: %s." % ", ".join(names))
 			if not contract.is_empty() and int(contract["party_id"]) == party_id:
 				contract["done"] = true
-				add_log("[color=#e0b060]Contrato cumprido! Volte a %s para receber %d de ouro.[/color]" % [contract["town"], contract["reward"]])
+				add_log("[color=#e0b060]Contract fulfilled! Return to %s to collect %d gold.[/color]" % [contract["town"], contract["reward"]])
 		GameData.Outcome.RETREAT:
 			var party := world.party_by_id(party_id)
 			if party != null:
@@ -493,34 +493,34 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 					party.mode = EnemyParty.Mode.IDLE
 					party.idle_left = 0.6
 					party.path = []
-			add_log("[color=#e0b060]A companhia recuou diante do %s.[/color]" % party_name)
+			add_log("[color=#e0b060]The company retreated from %s.[/color]" % party_name)
 			encounter_grace = RETREAT_GRACE
 	for m in company:
 		if promoted.has(m.display_name):
-			add_log("[color=#e0b060]%s subiu para o nível %d! Abra a Companhia [I] para escolher o que melhorar.[/color]" % [
+			add_log("[color=#e0b060]%s reached level %d! Open the Company [I] to choose what to improve.[/color]" % [
 				m.display_name, m.level])
 		if injured.has(m.display_name):
-			add_log("[color=#ff8a70]%s caiu, mas foi resgatado com vida: %s.[/color]" % [m.display_name, m.injury_names()])
+			add_log("[color=#ff8a70]%s fell, but was carried off alive: %s.[/color]" % [m.display_name, m.injury_names()])
 	if not fallen.is_empty():
-		add_log("[color=#ff8a70]Mortos em combate: %s.[/color]" % ", ".join(fallen))
+		add_log("[color=#ff8a70]Killed in battle: %s.[/color]" % ", ".join(fallen))
 	if company.is_empty():
 		game_over = true
-		add_log("[color=#ff8a70]A companhia foi aniquilada pelo %s.[/color]" % party_name)
+		add_log("[color=#ff8a70]The company was wiped out by %s.[/color]" % party_name)
 	pending_battle = {}
 	autosave()
 	var top_level := 0
 	for m in company:
 		top_level = maxi(top_level, m.level)
-	print("POS-BATALHA: resultado=%s | ouro=%d | companhia=%d | dia=%.2f | itens=%d | bagagem=%d | nivel_max=%d | subiram=%d | feridos=%d | mortos=%d" % [
-		["VITORIA", "RECUO", "DERROTA"][outcome], gold, company.size(), time_days, items.size(), stash.size(),
+	print("POST-BATTLE: result=%s | gold=%d | company=%d | day=%.2f | items=%d | stash=%d | max_level=%d | leveled=%d | injured=%d | dead=%d" % [
+		["VICTORY", "RETREAT", "DEFEAT"][outcome], gold, company.size(), time_days, items.size(), stash.size(),
 		top_level, promoted.size(), injured.size(), fallen.size()])
 	if go_to_map:
 		get_tree().change_scene_to_file.call_deferred(WORLD_SCENE)
 
 
-# ------------------------------------------------------------------ salvar e carregar
+# ------------------------------------------------------------------ saving and loading
 
-## Só dá para salvar no mapa-mundo, com a companhia viva e fora de batalha.
+## Saving is only possible on the world map, with the company alive and out of battle.
 func can_save() -> bool:
 	return world != null and not game_over and pending_battle.is_empty()
 
@@ -538,8 +538,8 @@ func autosave() -> void:
 		save_game(SaveSystem.AUTOSAVE)
 
 
-## Carrega um save e (por padrão) abre o mapa-mundo. Se o save estiver quebrado,
-## devolve false e não mexe em nada da campanha atual.
+## Loads a save and (by default) opens the world map. If the save is broken,
+## returns false and leaves the current campaign untouched.
 func load_game(slot: String, go_to_map := true) -> bool:
 	var data := SaveSystem.read(slot)
 	if data.is_empty() or not apply_save_dict(data):
@@ -549,14 +549,14 @@ func load_game(slot: String, go_to_map := true) -> bool:
 	return true
 
 
-## Fotografia de toda a campanha, pronta para virar JSON.
+## Snapshot of the whole campaign, ready to become JSON.
 func to_save_dict() -> Dictionary:
 	var members: Array = []
 	for m in company:
 		members.append(m.to_dict())
 	return {
-		# O estado do sorteio vai junto: depois de carregar, o "acaso" continua de onde parou.
-		# Vai como texto porque o JSON perderia precisão em números tão grandes.
+		# The random state goes along: after loading, "chance" carries on from where it stopped.
+		# It goes as text because JSON would lose precision on such big numbers.
 		"rng_seed": str(rng.seed),
 		"rng_state": str(rng.state),
 		"world": world.to_dict(),
@@ -584,10 +584,10 @@ func apply_save_dict(d: Dictionary) -> bool:
 			var merc := Combatant.from_dict(md)
 			if merc != null:
 				new_company.append(merc)
-	# Daqui em diante os dados já foram validados: pode substituir a campanha atual.
+	# From here on the data has been validated: the current campaign can be replaced.
 	world = new_world
 	company = new_company
-	rng.seed = str(d.get("rng_seed", "0")).to_int()  # o seed precisa vir antes do state
+	rng.seed = str(d.get("rng_seed", "0")).to_int()  # the seed must come before the state
 	rng.state = str(d.get("rng_state", "0")).to_int()
 	gold = int(d.get("gold", 0))
 	time_days = float(d.get("time_days", 1.25))
@@ -606,24 +606,24 @@ func apply_save_dict(d: Dictionary) -> bool:
 	return true
 
 
-## Resumo mostrado nas telas de carregar (não é usado para reconstruir a campanha).
+## Summary shown on the load screens (not used to rebuild the campaign).
 func _save_meta() -> Dictionary:
 	var now := Time.get_datetime_dict_from_system()
 	var n := company.size()
 	return {
 		"version": SaveSystem.SAVE_VERSION,
 		"saved_unix": Time.get_unix_time_from_system(),
-		"saved_text": "%02d/%02d/%04d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]],
-		"summary": "Dia %d · %d de ouro · %d %s" % [day(), gold, n, "mercenário" if n == 1 else "mercenários"],
+		"saved_text": "%04d-%02d-%02d %02d:%02d" % [now["year"], now["month"], now["day"], now["hour"], now["minute"]],
+		"summary": "Day %d · %d gold · %d %s" % [day(), gold, n, "mercenary" if n == 1 else "mercenaries"],
 		"leader": company[0].display_name if n > 0 else "",
 	}
 
 
-## Volta ao menu principal (salvando antes).
+## Goes back to the main menu (saving first).
 func leave_to_menu() -> void:
 	autosave()
 	get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
-	# Só depois da troca de cena: até lá o mapa ainda pode desenhar mais um quadro.
+	# Only after the scene change: until then the map may still draw one more frame.
 	_clear_campaign.call_deferred()
 
 
@@ -639,23 +639,23 @@ func quit_game() -> void:
 
 
 func _notification(what: int) -> void:
-	# Fechar a janela no "X" também salva.
+	# Closing the window with the "X" also saves.
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		autosave()
 
 
-# ------------------------------------------------------------------ depuração
+# ------------------------------------------------------------------ debugging
 
 func _take_screenshot_later() -> void:
 	await get_tree().create_timer(screenshot_delay, true, false, true).timeout
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(screenshot_path)
-	print("Captura salva em: ", screenshot_path)
+	print("Screenshot saved to: ", screenshot_path)
 	get_tree().quit()
 
 
 func _quit_with_summary() -> void:
-	print("RESUMO: dia=%.2f | ouro=%d | companhia=%d | vitorias=%d | fim_de_jogo=%s" % [
+	print("SUMMARY: day=%.2f | gold=%d | company=%d | victories=%d | game_over=%s" % [
 		time_days, gold, company.size(), battles_won, game_over])
 	get_tree().quit()

@@ -1,21 +1,21 @@
 class_name EnemyParty
 extends RefCounted
-## Um bando inimigo andando pelo mapa-mundo.
-## Vagueia perto do próprio acampamento e persegue a companhia quando ela chega perto.
+## An enemy warband walking the world map.
+## Wanders near its own camp and chases the company when it comes close.
 
 enum Mode { IDLE, WANDER, CHASE }
 
-const DETECT_RANGE := 6.0    # em casas
+const DETECT_RANGE := 6.0    # in tiles
 const GIVE_UP_RANGE := 10.0
-const WANDER_SPEED := 9.0    # casas de campo por dia
-const CHASE_SPEED := 16.0    # a companhia anda 18: dá para fugir, por pouco
-const TIER_NAMES := ["Fraco", "Médio", "Forte"]
+const WANDER_SPEED := 9.0    # open-field tiles per day
+const CHASE_SPEED := 16.0    # the company moves 18: it can escape, barely
+const TIER_NAMES := ["Weak", "Medium", "Strong"]
 
 var id := 0
 var display_name := ""
 var tier := 0
-var army: Array = []         # ids de classe (ver GameData.CLASSES)
-var leader: Combatant        # usado só para o visual do peão
+var army: Array = []         # class ids (see GameData.CLASSES)
+var leader: Combatant        # used only for the token's look
 var pos := Vector2.ZERO
 var home := Vector2i.ZERO
 var path: Array = []
@@ -30,18 +30,18 @@ static func create(new_id: int, new_tier: int, rng: RandomNumberGenerator) -> En
 	p.tier = clampi(new_tier, 0, 2)
 	match p.tier:
 		0:
-			p.army = ["saqueador", "saqueador"]
-			p.army.append("atirador" if rng.randf() < 0.5 else "saqueador")
+			p.army = ["raider", "raider"]
+			p.army.append("raider_archer" if rng.randf() < 0.5 else "raider")
 		1:
-			p.army = ["saqueador", "saqueador", "saqueador", "atirador"]
+			p.army = ["raider", "raider", "raider", "raider_archer"]
 			if rng.randf() < 0.5:
-				p.army.append("atirador")
+				p.army.append("raider_archer")
 		_:
-			p.army = ["chefe", "saqueador", "saqueador", "saqueador", "atirador", "atirador"]
+			p.army = ["raider_chief", "raider", "raider", "raider", "raider_archer", "raider_archer"]
 			if rng.randf() < 0.5:
-				p.army.append("saqueador")
-	p.leader = Combatant.create("chefe" if p.tier == 2 else "saqueador", rng, true)
-	p.display_name = "Bando de %s" % p.leader.display_name
+				p.army.append("raider")
+	p.leader = Combatant.create("raider_chief" if p.tier == 2 else "raider", rng, true)
+	p.display_name = "%s's warband" % p.leader.display_name
 	p.idle_left = rng.randf_range(0.0, 0.4)
 	return p
 
@@ -50,7 +50,7 @@ func strength_name() -> String:
 	return TIER_NAMES[tier]
 
 
-## Ex.: "3 Saqueadores, 1 Atirador Saqueador"
+## E.g. "3 Raiders, 1 Raider Archer"
 func army_summary() -> String:
 	var counts := {}
 	var order: Array = []
@@ -107,7 +107,7 @@ func _path_to_player(world: WorldState, player_pos: Vector2) -> void:
 	repath_left = 0.04
 
 
-# ------------------------------------------------------------------ salvar e carregar
+# ------------------------------------------------------------------ save and load
 
 func to_dict() -> Dictionary:
 	return {
@@ -125,11 +125,11 @@ func to_dict() -> Dictionary:
 	}
 
 
-## Devolve null se o bando salvo tiver dados inválidos (ele simplesmente some do mapa).
+## Returns null if the saved warband has invalid data (it simply vanishes from the map).
 static func from_dict(d: Dictionary) -> EnemyParty:
 	var p := EnemyParty.new()
 	p.id = int(d.get("id", 0))
-	p.display_name = str(d.get("name", "Bando"))
+	p.display_name = str(d.get("name", "Warband"))
 	p.tier = clampi(int(d.get("tier", 0)), 0, TIER_NAMES.size() - 1)
 	for class_id in d.get("army", []):
 		if GameData.CLASSES.has(str(class_id)):

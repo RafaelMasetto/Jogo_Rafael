@@ -1,320 +1,322 @@
-# Lâminas de Aluguel (nome provisório)
+# Lâminas de Aluguel (working title)
 
-RPG tático de mercenários em pixel art, feito em **Godot 4.7**.
-Você lidera uma companhia de mercenários: viaja pelo mapa-mundo, aceita contratos,
-recruta gente nas tavernas e enfrenta bandos de saqueadores em batalhas por turnos.
+A tactical mercenary RPG in pixel art, made in **Godot 4.7**.
+You lead a mercenary company: travel the world map, take contracts,
+hire people in taverns and fight raider warbands in turn-based battles.
 
-## Como jogar
+## How to play
 
-- **`jogar.cmd`**: abre o jogo (no menu principal: *Continuar*, *Nova campanha*, *Carregar*, *Sair*).
-- **`editor.cmd`**: abre o projeto no editor do Godot. **F5** roda o jogo; com `scenes/battle.tscn` aberta, **F6** roda só uma batalha avulsa.
+- **`play.cmd`**: opens the game (main menu: *Continue*, *New campaign*, *Load*, *Quit*).
+- **`editor.cmd`**: opens the project in the Godot editor. **F5** runs the game; with `scenes/battle.tscn` open, **F6** runs a single standalone battle.
 
-O Godot portátil fica em `tools/godot/` (fora do git). Se clonar o projeto em outro PC,
-baixe o [Godot 4.7.2](https://godotengine.org/download/windows) e coloque os dois `.exe`
-(o normal e o `_console`) em `tools/godot/` para os `.cmd` e os testes funcionarem,
-ou só abra o `project.godot` num Godot 4.7 instalado.
+The portable Godot lives in `tools/godot/` (outside git). If you clone the project on another PC,
+download [Godot 4.7.2](https://godotengine.org/download/windows) and put both `.exe` files
+(the normal one and the `_console` one) in `tools/godot/` so the `.cmd` files and the tests work,
+or just open `project.godot` in an installed Godot 4.7.
 
-### Mapa-mundo
+### World map
 
-| Ação | Como |
+| Action | How |
 |---|---|
-| Viajar | Clique no mapa |
-| Atacar um bando | Clique no bando (você vai persegui-lo) |
-| Visitar uma cidade | Clique na cidade |
-| Pausar / continuar a viagem | `Espaço` |
-| Acampar (o tempo passa e os feridos se curam mais rápido) | `R` |
-| Mover a câmera | `WASD`, setas ou arrastar com o botão direito |
-| Zoom / centralizar | Roda do mouse / `C` |
-| Companhia (equipamento, bagagem, subir de nível) | `I` ou botão *Ver companhia* |
-| Menu (salvar, carregar, menu principal, sair) | `Esc` |
+| Travel | Click on the map |
+| Attack a warband | Click the warband (you will chase it) |
+| Visit a town | Click the town |
+| Pause / resume travel | `Space` |
+| Camp (time passes and the wounded heal faster) | `R` |
+| Move the camera | `WASD`, arrow keys or drag with the right button |
+| Zoom / center | Mouse wheel / `C` |
+| Company (gear, stash, leveling up) | `I` or the *View company* button |
+| Menu (save, load, main menu, quit) | `Esc` |
 
-- O tempo só passa enquanto a companhia **viaja ou acampa** (1 dia ≈ 20 segundos).
-- **Salários** são pagos todo dia. Sem ouro, alguém deserta.
-- **Terreno**: estrada é rápida; floresta e colinas atrasam; montanhas e lagos são intransitáveis.
-- **Bandos** vagueiam e perseguem você se chegar perto. Passe o mouse para ver a força deles.
-- **Cidades**: contratar recrutas na taverna, descansar na estalagem (cura todos), pegar **contratos**
-  e comprar ou vender equipamento no **mercado**. Cada cidade tem um **povo** (ver *Raças*).
-  Cumpra o contrato derrotando o bando marcado com ◆ e volte à cidade para receber.
-- Feridos continuam feridos depois da batalha. Quem cai em combate pode ser resgatado com vida, mas **ferido**
-  (ver *Batalha*); quem morre, morre de vez.
+- Time only passes while the company **travels or camps** (1 day ≈ 20 seconds).
+- **Wages** are paid every day. With no gold, someone deserts.
+- **Terrain**: roads are fast; forests and hills slow you down; mountains and lakes are impassable.
+- **Warbands** roam and chase you if you get close. Hover over them to see their strength.
+- **Towns**: hire recruits at the tavern, rest at the inn (heals everyone), take **contracts**
+  and buy or sell gear at the **market**. Each town has a **people** (see *Races*).
+  Fulfill the contract by defeating the warband marked with ◆ and go back to the town to get paid.
+- The wounded stay wounded after the battle. Those who fall in combat may be rescued alive, but **injured**
+  (see *Battle*); those who die are gone for good.
 
-### Progressão
+### Progression
 
-- **Experiência (XP)**: cada mercenário ganha 1 XP por ponto de dano causado, 20 por inimigo abatido
-  e mais 20 se estiver de pé no fim de uma vitória. Níveis vão até o 11.
-- **Subir de nível**: aparece um ▲ ao lado do nome. Na tela da **Companhia** (`I`), escolha
-  **3 de 7 atributos** para melhorar; o tamanho de cada aumento é sorteado e aparece no botão.
-  A cada nível o salário sobe 1 de ouro por dia.
-- **Talentos**: cada nível também dá **1 ponto de talento**. Depois de distribuir os atributos, a Companhia
-  mostra o quadro de talentos: marque um e clique *Aprender*. Alguns só liberam no nível 4 ou 6
-  (aparecem trancados, com o nível). Passe o mouse num talento para ver o que ele faz.
-- **Equipamento**: cada um usa uma **arma**, uma **armadura**, um **elmo** e, se a arma for de uma mão,
-  um **escudo**. A armadura das peças se soma e é descontada de cada golpe recebido, mas o **peso**
-  (armadura, elmo e escudo) diminui a Iniciativa.
-- **Escudo**: soma à Defesa e à Def. à distância e libera a **Parede de escudos** na batalha.
-  Armas de **duas mãos** (lança de guerra, machado de guerra, espadão e arcos) não deixam usar escudo:
-  empunhar uma manda o escudo para a bagagem.
-- **Bagagem**: o que ninguém está usando. Na Companhia, *Equipar* troca a peça (a antiga volta para a bagagem)
-  e *Tirar* guarda a armadura, o elmo ou o escudo.
-- **Saque**: além do ouro, os inimigos derrotados às vezes deixam armas, armaduras, elmos e escudos.
-  Bandos médios e fortes às vezes aparecem com equipamento melhor (e deixam isso para trás).
-- **Mercado**: o estoque muda a cada 3 dias. Ele compra o que você vender pela metade do preço.
+- **Experience (XP)**: each mercenary earns 1 XP per point of damage dealt, 20 per enemy slain
+  and another 20 if still standing at the end of a victory. Levels go up to 11.
+- **Leveling up**: a ▲ shows up next to the name. On the **Company** screen (`I`), pick
+  **3 of 7 stats** to improve; the size of each increase is rolled and shown on the button.
+  Each level the wage goes up by 1 gold per day.
+- **Talents**: each level also gives **1 talent point**. After spending the stats, the Company screen
+  shows the talent panel: pick one and click *Learn*. Some only unlock at level 4 or 6
+  (they show up locked, with the level). Hover over a talent to see what it does.
+- **Gear**: each mercenary uses a **weapon**, a **body armor**, a **helmet** and, if the weapon is one-handed,
+  a **shield**. The armor of the pieces adds up and is taken off every blow received, but the **weight**
+  (armor, helmet and shield) lowers Initiative.
+- **Shield**: adds to Defense and Ranged Def. and unlocks **Shield Wall** in battle.
+  **Two-handed** weapons (war spear, war axe, greatsword and bows) do not allow a shield:
+  wielding one sends the shield to the stash.
+- **Stash**: whatever nobody is using. On the Company screen, *Equip* swaps the piece (the old one goes back to the stash)
+  and *Remove* stores the armor, the helmet or the shield.
+- **Loot**: besides gold, defeated enemies sometimes leave weapons, armor, helmets and shields.
+  Medium and strong warbands sometimes show up with better gear (and leave it behind).
+- **Market**: the stock changes every 3 days. It buys whatever you sell for half the price.
 
-| Arma | Dano | PA | Alcance | Mãos | Preço |
+| Weapon | Damage | AP | Range | Hands | Price |
 |---|---|---|---|---|---|
-| Espada / Espada larga | 10-16 / 13-20 | 4 | 1 | uma | 80 / 300 |
-| Espadão | 17-25 | 6 | 1 | duas | 360 |
-| Lança / Lança de guerra | 8-13 / 11-17 | 5 | 1-2 | uma / duas | 60 / 260 |
-| Machado / Machado de guerra | 12-18 / 16-24 | 5 / 6 | 1 | uma / duas | 70 / 280 |
-| Arco / Arco longo | 8-13 / 10-16 | 5 | 2-6 / 2-7 | duas | 70 / 280 |
+| Sword / Broadsword | 10-16 / 13-20 | 4 | 1 | one | 80 / 300 |
+| Greatsword | 17-25 | 6 | 1 | two | 360 |
+| Spear / War spear | 8-13 / 11-17 | 5 | 1-2 | one / two | 60 / 260 |
+| Axe / War axe | 12-18 / 16-24 | 5 / 6 | 1 | one / two | 70 / 280 |
+| Bow / Longbow | 8-13 / 10-16 | 5 | 2-6 / 2-7 | two | 70 / 280 |
 
-O **machado de guerra racha escudos**: contra ele, o escudo (e a parede de escudos) do alvo não conta.
+The **war axe splits shields**: against it, the target's shield (and shield wall) does not count.
 
-| Armadura, elmo ou escudo | Armadura | Defesa / à distância | Peso | Preço |
+| Armor, helmet or shield | Armor | Defense / ranged | Weight | Price |
 |---|---|---|---|---|
-| Gibão acolchoado | 1 | — | 0 | 40 |
-| Couraça de couro | 2 | — | 3 | 100 |
-| Cota de malha | 3 | — | 6 | 230 |
-| Peitoral de placas | 5 | — | 12 | 480 |
-| Capuz | 0 | — | 0 | 10 |
-| Elmo de ferro | 1 | — | 1 | 80 |
-| Elmo fechado | 2 | — | 3 | 220 |
-| Escudo de madeira | — | +10 / +10 | 4 | 60 |
-| Escudo reforçado | — | +15 / +20 | 7 | 250 |
+| Padded gambeson | 1 | — | 0 | 40 |
+| Leather cuirass | 2 | — | 3 | 100 |
+| Chainmail | 3 | — | 6 | 230 |
+| Plate cuirass | 5 | — | 12 | 480 |
+| Hood | 0 | — | 0 | 10 |
+| Iron helmet | 1 | — | 1 | 80 |
+| Closed helmet | 2 | — | 3 | 220 |
+| Wooden shield | — | +10 / +10 | 4 | 60 |
+| Reinforced shield | — | +15 / +20 | 7 | 250 |
 
-| Talento | Nível | Efeito |
+| Talent | Level | Effect |
 |---|---|---|
-| Robusto | 2 | +10 de Vida máxima |
-| Aprendiz | 2 | +20% de XP |
-| Costas largas | 2 | O peso do equipamento tira só metade da Iniciativa |
-| Pés ligeiros | 2 | Ataques livres contra ele acertam 25% menos |
-| Escudeiro | 2 | Escudo defende 50% mais; Parede de escudos custa 2 PA a menos |
-| Tiro por cima | 2 | Gente no caminho não atrapalha as flechas dele |
-| Destemido | 4 | +10 de Determinação; nunca foge (no máximo fica abalado) |
-| Sentinela | 4 | Os ataques livres dele acertam 15% mais |
-| Olho de águia | 4 | Arcos alcançam 1 casa a mais e perdem só metade da precisão com a distância |
-| Força bruta | 6 | Armas de duas mãos de corpo a corpo custam 1 PA a menos |
-| Executor | 6 | +30% de dano contra quem tem menos da metade da vida |
-| Grito de guerra | 6 | Habilidade (5 PA, uma vez por batalha): ele e os aliados a até 3 casas melhoram um passo na moral |
+| Sturdy | 2 | +10 max Health |
+| Quick learner | 2 | +20% XP |
+| Broad back | 2 | Gear weight takes only half as much Initiative |
+| Fleet-footed | 2 | Free attacks against them hit 25% less often |
+| Shieldbearer | 2 | The shield defends 50% more; Shield Wall costs 2 AP less |
+| Arcing shot | 2 | People in the way do not hinder their arrows |
+| Fearless | 4 | +10 Resolve; never flees (at worst becomes shaken) |
+| Sentinel | 4 | Their free attacks hit 15% more often |
+| Eagle eye | 4 | Bows reach 1 tile farther and lose only half the accuracy with distance |
+| Brute force | 6 | Two-handed melee weapons cost 1 AP less |
+| Executioner | 6 | +30% damage against anyone below half health |
+| War cry | 6 | Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale |
 
-### Raças
+### Races
 
-A classe é o ofício (espadachim, lanceiro ou arqueiro) e a raça vem por cima dela: *Espadachim anão*,
-*Arqueiro elfo*, *Lanceiro centauro*... A raça mexe nos atributos, no preço (o salário é sempre 10% do preço),
-no visual e dá um **traço**. Passe o mouse no traço (taverna e ficha da batalha) para ler o que ele faz.
+The class is the trade (swordsman, spearman or archer) and the race comes on top of it: *Dwarf Swordsman*,
+*Elf Archer*, *Centaur Spearman*... The race changes the stats, the price (the wage is always 10% of the price)
+and the look, and gives a **trait**. Hover over the trait (tavern and battle sheet) to read what it does.
 
-| Raça | Na taverna | Preço | Atributos | Traço |
+| Race | In the tavern | Price | Stats | Trait |
 |---|---|---|---|---|
-| Humanos | comuns | x1 | - | **Versátil**: +10% de XP |
-| Anões | incomuns | x1,3 | Vida +6, Determinação +15, Iniciativa -15 | **Couro grosso**: +1 de armadura natural |
-| Elfos | raros | x1,6 | Pontaria +10, Iniciativa +10, Vida -4 | **Filho do bosque**: árvores não bloqueiam os ataques à distância dele |
-| Centauros | raros | x1,7 | Vida +10, Defesa -5, Iniciativa +5 | **Galope**: as 2 primeiras casas de cada turno não gastam PA |
-| Alados | raros | x1,7 | Iniciativa +10, Vida -4, Def. à distância -10 | **Voo** |
+| Humans | common | x1 | - | **Versatile**: +10% XP |
+| Dwarves | uncommon | x1.3 | Health +6, Resolve +15, Initiative -15 | **Thick skin**: +1 natural armor |
+| Elves | rare | x1.6 | Aim +10, Initiative +10, Health -4 | **Forest-born**: trees do not block their ranged attacks |
+| Centaurs | rare | x1.7 | Health +10, Defense -5, Initiative +5 | **Gallop**: the first 2 tiles of each turn cost no AP |
+| Winged | rare | x1.7 | Initiative +10, Health -4, Ranged Def. -10 | **Flight** |
 
-- **Voo** (alados): passa por cima de pedras, árvores e outras pessoas, mas não pode parar em cima delas.
-  Sair de perto de um inimigo ainda dá ataque livre; se ele acertar lá no alto, o alado pousa na próxima casa livre
-  do caminho. Só voa com armadura leve (gibão, couro ou nenhuma): alados que seriam de cota já vêm de couro.
-  Com armadura mais pesada, anda a pé (a ficha avisa).
-- **Galope** (centauros): a dica de movimento mostra quantas casas saem de graça. Centauros ocupam 1 casa, como todo mundo.
-- **Povo das cidades**: além dos humanos, cada cidade tem uma raça mais comum, que aparece **4 vezes mais** na taverna.
-  Depende do terreno em volta: montanhas puxam anões, florestas puxam elfos, colinas puxam alados e campo aberto
-  puxa centauros. Cada raça é o povo de pelo menos uma cidade. A janela da cidade mostra o povo dela.
-- A companhia inicial é humana; os saqueadores também.
+- **Flight** (winged): flies over rocks, trees and other people, but cannot stop on top of them.
+  Leaving an enemy's side still gives a free attack; if it hits up there, the winged lands on the next free tile
+  of the path. Only flies in light armor (gambeson, leather or none): winged who would wear chainmail come in leather.
+  In heavier armor, they go on foot (the sheet says so).
+- **Gallop** (centaurs): the movement tooltip shows how many tiles are free. Centaurs take up 1 tile, like everyone else.
+- **Towns' people**: besides humans, each town has a more common race, which shows up **4 times more** in the tavern.
+  It depends on the surrounding terrain: mountains draw dwarves, forests draw elves, hills draw the winged and open
+  fields draw centaurs. Each race is the people of at least one town. The town window shows its people.
+- The starting company is human; so are the raiders.
 
-### Salvar e carregar
+### Saving and loading
 
-- **`Esc`** no mapa abre o menu: salve em um dos **3 espaços manuais** ou carregue qualquer save.
-- O **salvamento automático** acontece sozinho a cada novo dia, ao entrar numa cidade,
-  antes e depois de cada batalha, ao voltar ao menu e ao fechar o jogo.
-  *Continuar*, no menu principal, carrega o save mais recente.
-- Não dá para salvar no meio de uma batalha. Se o jogo fechar durante uma luta,
-  você volta para logo antes dela.
-- Se a companhia for aniquilada, o automático continua sendo o de antes da última batalha.
-- Os arquivos ficam em `%APPDATA%\Godot\app_userdata\Lâminas de Aluguel\saves\` (JSON, dá para abrir no Bloco de Notas).
-- Saves de versões antigas continuam abrindo: quem é de classe com escudo ganha o seu, cada nível
-  já subido vira um ponto de talento para escolher, todo mundo vira humano e cada cidade ganha o seu povo.
+- **`Esc`** on the map opens the menu: save to one of the **3 manual slots** or load any save.
+- The **autosave** happens by itself every new day, when entering a town,
+  before and after each battle, when going back to the menu and when closing the game.
+  *Continue*, in the main menu, loads the most recent save.
+- You cannot save in the middle of a battle. If the game closes during a fight,
+  you go back to right before it.
+- If the company is wiped out, the autosave is still the one from before the last battle.
+- The files live in `%APPDATA%\Godot\app_userdata\Lâminas de Aluguel\saves\` (JSON, you can open them in Notepad).
+- Saves from older versions still open: members of a class with a shield get theirs, each level
+  already gained becomes a talent point to choose, everyone becomes human and each town gets its people.
+- Version 6 translated the game to English; older saves are migrated automatically.
 
-### Batalha
+### Battle
 
-| Ação | Como |
+| Action | How |
 |---|---|
-| Andar | Clique numa casa azul |
-| Atacar | Clique num inimigo marcado em vermelho |
-| Ver chance de acerto / dano | Passe o mouse sobre o inimigo |
-| Esperar (passar a vez para o fim da rodada) | `W` ou botão *Esperar* |
-| Encerrar turno | `Espaço` ou botão *Encerrar turno* |
-| Habilidades (Parede de escudos, Grito de guerra) | `1`, `2` ou os botões à esquerda, embaixo |
-| Recuar da batalha | Botão *Recuar* (pede confirmação; `Esc` cancela) |
+| Move | Click a blue tile |
+| Attack | Click an enemy marked in red |
+| See hit chance / damage | Hover over the enemy |
+| Wait (move your turn to the end of the round) | `W` or the *Wait* button |
+| End turn | `Space` or the *End turn* button |
+| Abilities (Shield Wall, War Cry) | `1`, `2` or the buttons at the bottom left |
+| Retreat from battle | *Retreat* button (asks for confirmation; `Esc` cancels) |
 
-- Em cada rodada, todos agem uma vez, na ordem de **Iniciativa** (já descontado o peso do equipamento).
-- No seu turno, cada combatente tem **9 PA**. Andar custa **2 PA por casa** (centauros andam 2 de graça; alados voam);
-  atacar custa o valor da arma.
-- **Chance de acerto** = Ataque − Defesa do alvo (com o escudo) + bônus da arma. Cada aliado colado no alvo dá **+10%** (cerco).
-- **Arcos** perdem 5% por casa a partir de 4 casas de distância.
-- **Dano** = dano da arma − Armadura do alvo (armadura + elmo; mínimo 1).
-- **Lanças** alcançam 2 casas: dá para atacar por trás de um aliado.
-- O campo de batalha depende de onde a luta acontece: **floresta** tem muitas árvores, **colinas** muitas pedras.
+- Each round, everyone acts once, in order of **Initiative** (gear weight already taken off).
+- On your turn, each combatant has **9 AP**. Moving costs **2 AP per tile** (centaurs move 2 for free; the winged fly);
+  attacking costs the weapon's value.
+- **Hit chance** = Attack − the target's Defense (with the shield) + weapon bonus. Each ally next to the target gives **+10%** (surround).
+- **Bows** lose 5% per tile from 4 tiles away on.
+- **Damage** = weapon damage − the target's Armor (armor + helmet; minimum 1).
+- **Spears** reach 2 tiles: you can attack from behind an ally.
+- The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks.
 
-#### Zona de controle
+#### Zone of control
 
-- Quem tem arma de corpo a corpo "prende" as casas coladas nele (borda **âmbar** nas casas azuis).
-- **Sair** de uma dessas casas dá a esse inimigo um **ataque livre** (sem gastar PA dele). Se acertar,
-  o movimento é interrompido ali (você só paga os passos que deu).
-- Passe o mouse numa casa azul: a dica avisa quem ataca e com que chance, e o passo arriscado aparece em laranja.
-  O caminho sugerido já desvia das zonas de controle quando dá.
-- Arcos e quem está fugindo não prendem ninguém. A IA também evita (ou pesa) esse risco.
+- Anyone with a melee weapon "pins" the tiles next to them (**amber** border on the blue tiles).
+- **Leaving** one of those tiles gives that enemy a **free attack** (without spending their AP). If it hits,
+  the move stops there (you only pay for the steps you took).
+- Hover over a blue tile: the tooltip tells who attacks and with what chance, and the risky step shows in orange.
+  The suggested path already goes around zones of control when it can.
+- Bows and anyone fleeing do not pin anybody. The AI also avoids (or weighs) that risk.
 
-#### Linha de visão
+#### Line of sight
 
-- **Árvores e pedras** bloqueiam flechas e o golpe da lança a 2 casas (raspar o canto de uma casa não conta).
-  Para os **elfos**, só as pedras bloqueiam.
-- Cada combatente (de qualquer lado) no meio do caminho da flecha tira **10%** da chance de acerto.
+- **Trees and rocks** block arrows and the spear's 2-tile thrust (grazing the corner of a tile does not count).
+  For **elves**, only rocks block.
+- Each combatant (on either side) in the middle of the arrow's path takes **10%** off the hit chance.
 
-#### Moral
+#### Morale
 
-- Cada combatente tem **Determinação**. Em certos momentos ele faz um teste de moral
-  (passa se 1d100 ≤ Determinação + bônus):
-  ficar com **menos da metade da vida** depois de um golpe (+30), um **aliado cair** a até 3 casas (+30)
-  ou o **chefe** do bando cair (+10, o bando inteiro testa).
-- Ajustes: +5 por aliado colado, −5 por inimigo colado, ±5 por combatente a mais ou a menos que o outro lado (até ±20).
-- Falhou: **Firme → Abalado** (−10% para acertar e mais fácil de ser acertado: +5%) **→ Fugindo**
-  (não ataca, não prende ninguém, +20% para ser acertado e corre para a própria borda do mapa).
-  Quem foge e começa o turno na borda **escapa** da batalha (vivo). Seus homens em fuga não obedecem.
-- No começo do turno, quem está abalado ou fugindo (sem inimigo colado) pode se recompor;
-  ver um inimigo cair por perto também devolve a coragem a quem estava abalado.
-- Ícones sobre a barra de vida: **!** amarelo = abalado; **bandeira branca** = fugindo.
-- Se **todos os inimigos** que restam estão fugindo, é vitória. Se todos os seus estão fugindo, a companhia **debanda** (conta como recuo).
+- Each combatant has **Resolve**. At certain moments they make a morale check
+  (passes if 1d100 ≤ Resolve + bonus):
+  dropping **below half health** after a blow (+30), an **ally falling** within 3 tiles (+30)
+  or the warband's **chief** falling (+10, the whole warband checks).
+- Adjustments: +5 per adjacent ally, −5 per adjacent enemy, ±5 per combatant more or fewer than the other side (up to ±20).
+- Failed: **Steady → Shaken** (−10% to hit and easier to be hit: +5%) **→ Fleeing**
+  (does not attack, pins nobody, +20% to be hit and runs to their own map edge).
+  Whoever flees and starts the turn on the edge **escapes** the battle (alive). Your fleeing men do not obey.
+- At the start of the turn, anyone shaken or fleeing (with no adjacent enemy) may pull themselves together;
+  seeing an enemy fall nearby also gives courage back to anyone shaken.
+- Icons above the health bar: yellow **!** = shaken; **white flag** = fleeing.
+- If **all remaining enemies** are fleeing, it is a victory. If all of yours are fleeing, the company **routs** (counts as a retreat).
 
-#### Habilidades
+#### Abilities
 
-- **Parede de escudos** (quem tem escudo; 4 PA, 2 com *Escudeiro*): **+15%** de Defesa e de Def. à distância
-  até o próximo turno dele. Aparece um escudinho azul ao lado da barra de vida. Quem foge larga a parede,
-  e o machado de guerra a ignora.
-- **Grito de guerra** (talento; 5 PA, uma vez por batalha): ele e os aliados a até 3 casas melhoram um passo
-  na moral (fugindo → abalado → firme). O **chefe dos saqueadores** já sabe gritar.
-- A IA ergue a parede quando sobra PA e há inimigo a até 4 casas, e grita quando vários aliados por perto vacilam.
+- **Shield Wall** (anyone with a shield; 4 AP, 2 with *Shieldbearer*): **+15%** Defense and Ranged Def.
+  until their next turn. A small blue shield shows next to the health bar. Whoever flees drops the wall,
+  and the war axe ignores it.
+- **War Cry** (talent; 5 AP, once per battle): they and allies within 3 tiles improve one step
+  of morale (fleeing → shaken → steady). The **raider chief** already knows how to cry out.
+- The AI raises the wall when it has AP to spare and an enemy within 4 tiles, and cries out when several nearby allies waver.
 
-#### Recuar, ferimentos e morte
+#### Retreat, injuries and death
 
-- **Recuar**: cada inimigo colado nos seus homens ganha um ataque livre e a batalha acaba. Sem saque e sem o XP da vitória
-  (o XP do dano e dos abates fica). O bando continua no mapa só com quem sobrou, e você ganha meio dia de trégua para se afastar.
-- Quem **cai** pode ter sobrevivido: **50%** de chance numa vitória, **25%** num recuo, nenhuma numa derrota total.
-  O sobrevivente volta com 1 de vida e um **ferimento**:
+- **Retreat**: every enemy next to your men gets a free attack and the battle ends. No loot and no victory XP
+  (the XP from damage and kills is kept). The warband stays on the map with whoever is left, and you get half a day of truce to get away.
+- Whoever **falls** may have survived: **50%** chance in a victory, **25%** in a retreat, none in a total defeat.
+  The survivor comes back with 1 health and an **injury**:
 
-| Ferimento | Efeito | Dias para sarar |
+| Injury | Effect | Days to heal |
 |---|---|---|
-| Costelas quebradas | −8 de Vida máxima | 5-8 |
-| Braço ferido | −10 de Ataque | 4-7 |
-| Perna ferida | −15 de Iniciativa | 4-7 |
-| Concussão | −8 de Defesa | 3-6 |
-| Olho inchado | −10 de Pontaria | 3-6 |
+| Broken ribs | −8 max Health | 5-8 |
+| Wounded arm | −10 Attack | 4-7 |
+| Wounded leg | −15 Initiative | 4-7 |
+| Concussion | −8 Defense | 3-6 |
+| Swollen eye | −10 Aim | 3-6 |
 
-- Ferimentos saram com o tempo; **acampar** ou dormir na **estalagem** conta em dobro.
-  Aparecem em vermelho na Companhia, no painel do mapa e na ficha da batalha.
+- Injuries heal over time; **camping** or sleeping at the **inn** counts double.
+  They show in red on the Company screen, the map panel and the battle sheet.
 
-## Estrutura
+## Structure
 
 ```
-project.godot                 configurações (cena inicial: menu principal; autoload Game)
-scenes/main_menu.tscn         menu principal
-scenes/world_map.tscn         mapa-mundo
-scenes/battle.tscn            batalha
+project.godot                 settings (starting scene: main menu; Game autoload)
+scenes/main_menu.tscn         main menu
+scenes/world_map.tscn         world map
+scenes/battle.tscn            battle
 scripts/
-  autoload/game.gd            estado da campanha: companhia, ouro, tempo, contratos, troca de cenas, salvar/carregar
-  data/game_data.gd           armas, armaduras, escudos, classes, XP, talentos, moral, ferimentos, preços, nomes  ← balanceamento fica aqui
-  data/combatant.gd           ficha de um combatente (atributos, equipamento e escudo, XP, níveis e talentos, ferimentos, salário)
-  data/save_system.gd         arquivos de save (espaços, leitura/gravação segura, versão)
-  world/world_state.gd        geração do mapa-mundo, caminhos e viagem
-  world/world_map.gd          cena do mapa: câmera, tempo, cliques, encontros
-  world/enemy_party.gd        bandos inimigos (vagar, perseguir)
-  world/town.gd               cidades (recrutas, mercado e contratos)
-  world/map_token.gd          peões do mapa
-  battle/battle.gd            turnos, ações e regras (acerto, dano, zona de controle, moral, habilidades, recuo)
-  battle/battle_grid.gd       grid, terreno, caminhos (desviando de zona de controle), linha de visão, destaques
-  battle/battle_unit.gd       visual e animações de cada combatente (inclusive os ícones de moral e de parede)
-  battle/battle_ai.gd         IA dos combates (inclusive a fuga e as habilidades)
-  art/pixel_art.gd            sprites desenhados em código (provisórios) e a arte pronta de assets/units
-  ui/ui_style.gd              estilo compartilhado da interface
-  ui/main_menu.gd             menu principal
-  ui/save_slots_list.gd       lista de espaços de save (menu principal e menu de pausa)
-  ui/world_hud.gd             interface do mapa-mundo (inclui o menu de pausa)
-  ui/company_screen.gd        tela da companhia (equipamento, bagagem, subir de nível, talentos)
-  ui/market_view.gd           mercado das cidades
-  ui/battle_hud.gd            interface da batalha
-assets/units/                 arte pronta dos bonecos (PNG por raça e ofício)
-art_source/                   imagens originais das IAs (o Godot ignora esta pasta)
-tools/sprite_converter.gd     converte uma imagem "estilo pixel art" de IA num sprite de verdade
-tests/save_roundtrip.tscn     teste automático de salvar e carregar
-tests/progression_test.tscn   teste automático de XP, níveis, equipamento, mercado, raças na taverna e tela da companhia
-tests/combat_test.tscn        teste automático de linha de visão, zona de controle, moral, ferimentos, escudos, talentos,
-                              raças (voo, galope, couro grosso, filho do bosque) e recuo
+  autoload/game.gd            campaign state: company, gold, time, contracts, scene changes, save/load
+  data/game_data.gd           weapons, armor, shields, classes, XP, talents, morale, injuries, prices, names  ← balancing lives here
+  data/combatant.gd           a combatant's sheet (stats, gear and shield, XP, levels and talents, injuries, wage)
+  data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
+  world/world_state.gd        world map generation, paths and travel
+  world/world_map.gd          map scene: camera, time, clicks, encounters
+  world/enemy_party.gd        enemy warbands (roaming, chasing)
+  world/town.gd               towns (recruits, market and contracts)
+  world/map_token.gd          map tokens
+  battle/battle.gd            turns, actions and rules (hits, damage, zone of control, morale, abilities, retreat)
+  battle/battle_grid.gd       grid, terrain, paths (going around zones of control), line of sight, highlights
+  battle/battle_unit.gd       visuals and animations of each combatant (including the morale and wall icons)
+  battle/battle_ai.gd         combat AI (including fleeing and abilities)
+  art/pixel_art.gd            sprites drawn in code (placeholders) and the ready-made art from assets/units
+  ui/ui_style.gd              shared interface style
+  ui/main_menu.gd             main menu
+  ui/save_slots_list.gd       list of save slots (main menu and pause menu)
+  ui/world_hud.gd             world map interface (includes the pause menu)
+  ui/company_screen.gd        company screen (gear, stash, leveling up, talents)
+  ui/market_view.gd           town markets
+  ui/battle_hud.gd            battle interface
+assets/units/                 ready-made figure art (one PNG per race and class)
+art_source/                   original images from the AIs (Godot ignores this folder)
+tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
+tests/save_roundtrip.tscn     automated save and load test
+tests/progression_test.tscn   automated test of XP, levels, gear, market, races in the tavern and the company screen
+tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
+                              races (flight, gallop, thick skin, forest-born) and retreat
 ```
 
-Para criar uma arma ou armadura nova, basta uma entrada em `GameData.WEAPONS` ou `GameData.ARMORS`
-(e, se quiser um visual próprio, um desenho em `PixelArt.WEAPON_SPRITES` / `BODY_ARMOR_SPRITES` / `SHIELD_SPRITES`).
-Arma com `"two_handed": true` é de duas mãos; com `"ignores_shield": true`, racha escudos.
-Um talento novo é uma entrada em `GameData.TALENTS` mais o efeito na regra (procure por `has_talent`).
+To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
+(and, if you want a look of its own, a drawing in `PixelArt.WEAPON_SPRITES` / `BODY_ARMOR_SPRITES` / `SHIELD_SPRITES`).
+A weapon with `"two_handed": true` is two-handed; with `"ignores_shield": true`, it splits shields.
+A new talent is an entry in `GameData.TALENTS` plus its effect in the rules (search for `has_talent`).
 
-### Arte pronta (teste com IA)
+### Ready-made art (AI test)
 
-Um boneco pode trocar o desenho em código por um PNG: `assets/units/<raça>_<ofício>.png`
-(virado para a direita, com a roupa do time em azul; nos inimigos o azul vira vermelho),
-mais uma linha em `PixelArt.UNIT_ART` com a escala na tela. Por enquanto só o espadachim anão
-tem arte pronta (feita no Pixel Engine, 32x33, escala 2), e ela ainda não muda com o equipamento.
-A versão do Gemini (48x53, escala 1) e as outras tentativas do Pixel Engine, com as animações
-e as folhas de comparação, ficam guardadas em `art_source/` e `art_source/pixel_engine/`.
+A figure can swap its code drawing for a PNG: `assets/units/<race>_<class>.png`
+(facing right, with the team clothing in blue; on enemies the blue turns red),
+plus a line in `PixelArt.UNIT_ART` with the on-screen scale (for example `"dwarf_swordsman": 2`).
+For now only the Dwarf Swordsman has ready-made art (`assets/units/dwarf_swordsman.png`, made with
+Pixel Engine, 32x33, scale 2), and it does not change with gear yet.
+The Gemini version (48x53, scale 1) and the other Pixel Engine attempts, with the animations
+and the comparison sheets, are kept in `art_source/` and `art_source/pixel_engine/`.
 
-Se existir também `assets/units/<raça>_<ofício>_idle.png`, com os quadros lado a lado e cada um do
-tamanho do boneco parado, o boneco respira na batalha (um quadro a cada 0,18 s; os retratos continuam
-parados). O espadachim anão tem 8 quadros, feitos com o `animate_sprite` do Pixel Engine; o boneco
-parado é o 1º quadro, para os dois casarem.
+If there is also an `assets/units/<race>_<class>_idle.png`, with the frames side by side and each one the
+size of the standing figure, the figure breathes in battle (one frame every 0.18 s; portraits stay
+still). The Dwarf Swordsman has 8 frames (`assets/units/dwarf_swordsman_idle.png`), made with Pixel Engine's
+`animate_sprite`; the standing figure is the 1st frame, so the two match.
 
-O Pixel Engine (modelo `pe_image_v1`) já entrega pixel de verdade, no tamanho pedido e sem fundo:
-o PNG vai direto para `assets/units/`, sem passar pelo conversor.
+Pixel Engine (model `pe_image_v1`) already delivers real pixels, at the requested size and with no background:
+the PNG goes straight into `assets/units/`, without going through the converter.
 
-Para converter uma imagem de outra IA (fundo magenta chapado), guarde o original em `art_source/` e rode:
+To convert an image from another AI (flat magenta background), keep the original in `art_source/` and run:
 
 ```
-tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/sprite_converter.gd -- ENTRADA SAIDA.png
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/sprite_converter.gd -- INPUT OUTPUT.png
 ```
 
-O conversor descobre sozinho o tamanho do "pixel" da IA, tira o fundo, reduz a paleta (24 cores;
-um 3º argumento muda isso) e acerta o contorno.
+The converter figures out the AI's "pixel" size by itself, removes the background, reduces the palette (24 colors;
+a 3rd argument changes that) and cleans up the outline.
 
-Cada parte da campanha sabe se converter para o save com `to_dict()` / `from_dict()`
-(combatente, cidade, bando, mundo). Ao criar um atributo novo, inclua-o ali
-(no combatente, basta pôr o nome em `SAVE_FIELDS`).
+Each part of the campaign knows how to convert itself for the save with `to_dict()` / `from_dict()`
+(combatant, town, warband, world). When creating a new stat, include it there
+(for the combatant, just add the name to `SAVE_FIELDS`).
 
-## Opções de teste
+## Test options
 
-Rode com argumentos depois de `--`, por exemplo:
+Run with arguments after `--`, for example:
 
 ```
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --autoplay --speed=8 --quit-after=120 --seed=7
 ```
 
-- `--auto-travel`: no mapa, a companhia caça sozinha o bando mais próximo
-- `--autoplay`: a IA controla a sua companhia nas batalhas
-- `--seed=N`: repete sempre o mesmo mapa e os mesmos combatentes
-- `--speed=N`: acelera o jogo
-- `--open-town`: abre a primeira cidade ao iniciar
-- `--quit-after=S`: fecha depois de S segundos e imprime um resumo
-- `--quit-on-end`: (batalha avulsa) fecha ao fim da batalha
-- `--screenshot=ARQUIVO.png --screenshot-delay=S`: salva uma captura de tela e fecha
-- `--new-game`: pula o menu principal e começa uma campanha nova
-- `--load=ESPAÇO`: pula o menu e carrega um save (`autosave`, `slot_1`, `slot_2`, `slot_3`)
-- `--save-dir=PASTA`: usa outra pasta de saves (com `--auto-travel` o padrão já é `user://saves_teste`, para o robô não sobrescrever os seus saves)
-- `--open-menu=pausa|salvar|carregar|companhia`: abre essa janela ao iniciar (útil com `--screenshot`);
-  `--open-town --open-menu=mercado` abre o mercado da primeira cidade
-- `--retreat-round=N`: (com `--autoplay`) a companhia recua na rodada N de cada batalha
-- `--battle-log`: imprime no console o registro de combate
-- `--autoplay-rounds=N`: a IA joga pela companhia só nas N primeiras rodadas (para fotografar o meio de uma luta)
-- `--mouse=X,Y`: na batalha, finge que o mouse está nesse ponto da tela (para fotografar as dicas)
-- `--open-menu=recuar`: (batalha) abre a janela de recuo no seu primeiro turno
+- `--auto-travel`: on the map, the company hunts the nearest warband by itself
+- `--autoplay`: the AI controls your company in battles
+- `--seed=N`: always repeats the same map and the same combatants
+- `--speed=N`: speeds up the game
+- `--open-town`: opens the first town on startup
+- `--quit-after=S`: closes after S seconds and prints a summary
+- `--quit-on-end`: (standalone battle) closes when the battle ends
+- `--screenshot=FILE.png --screenshot-delay=S`: saves a screenshot and closes
+- `--new-game`: skips the main menu and starts a new campaign
+- `--load=SLOT`: skips the menu and loads a save (`autosave`, `slot_1`, `slot_2`, `slot_3`)
+- `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
+- `--open-menu=pause|save|load|company`: opens that window on startup (useful with `--screenshot`);
+  `--open-town --open-menu=market` opens the first town's market
+- `--retreat-round=N`: (with `--autoplay`) the company retreats on round N of each battle
+- `--battle-log`: prints the combat log to the console
+- `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
+- `--mouse=X,Y`: in battle, pretends the mouse is at that point of the screen (to capture the tooltips)
+- `--open-menu=retreat`: (battle) opens the retreat window on your first turn
 
-Para rodar só a batalha avulsa pela linha de comando: `... --path . res://scenes/battle.tscn -- --autoplay`.
+To run only the standalone battle from the command line: `... --path . res://scenes/battle.tscn -- --autoplay`.
 
-Testes automáticos (usam uma pasta separada, não mexem nos seus saves):
+Automated tests (they use a separate folder and do not touch your saves):
 
 ```
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/save_roundtrip.tscn
@@ -322,49 +324,49 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://test
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/combat_test.tscn
 ```
 
-Devem terminar com `TESTE SALVAR/CARREGAR: PASSOU`, `TESTE PROGRESSAO: PASSOU` e `TESTE COMBATE: PASSOU`.
-Com `-- --vitrine`, o teste de progressão deixa no espaço 3 de `saves_teste` uma campanha de exemplo
-(níveis e talentos para distribuir, escudo reforçado, um ferido, bagagem cheia) para capturas: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=companhia`.
+They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED` and `COMBAT TEST: PASSED`.
+With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`
+(levels and talents to spend, reinforced shield, a wounded member, full stash) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
 
-## Ambientação
+## Setting
 
-Um misto de *low fantasy* e *mid fantasy*, com pitadas de *high fantasy*. Monstros, outras raças e magia existem,
-mas a magia é poderosa e relativamente rara. Por isso, recrutas com o dom mágico são raros e bem mais caros.
+A mix of *low fantasy* and *mid fantasy*, with touches of *high fantasy*. Monsters, other races and magic exist,
+but magic is powerful and fairly rare. That is why recruits with the magic gift are rare and much more expensive.
 
-- **Raças jogáveis**: humanos (a maioria), anões, elfos, centauros, alados (homens-pássaro) e fadas
-  (minúsculas, de 30 a 40 cm, todas mágicas). Mais raças incomuns virão de um brainstorm futuro.
-- **Facções inimigas**: orcs, goblins e mortos-vivos.
-- **Feras**: lobos e aranhas gigantes.
-- **Magia**: começa com o básico, limitada por cargas ou por PM, e alguns feitiços exigem tempo de conjuração.
-  Depois vêm outras escolas, como a magia de sangue e a magia selvagem (que pode sair do controle).
+- **Playable races**: humans (the majority), dwarves, elves, centaurs, winged (bird-folk) and fairies
+  (tiny, 30 to 40 cm tall, all of them magical). More unusual races will come from a future brainstorm.
+- **Enemy factions**: orcs, goblins and the undead.
+- **Beasts**: wolves and giant spiders.
+- **Magic**: starts with the basics, limited by charges or by MP, and some spells take time to cast.
+  Later come other schools, such as blood magic and wild magic (which can get out of control).
 
-## Próximos passos
+## Next steps
 
-O marco 7 (raças jogáveis) já está feito: ver *Raças*, acima.
+Milestone 7 (playable races) is done: see *Races* above.
 
-### Marco 8: Facções e monstros (o próximo)
+### Milestone 8: Factions and monsters (the next one)
 
-- **Facções**: orcs, goblins e mortos-vivos, cada uma com seus bandos, chefe e jeito de lutar
-  (mortos-vivos não sentem medo nem fogem).
-- **Feras**: lobos (matilhas rápidas que cercam) e aranhas gigantes (emboscada e veneno). O veneno
-  traz os efeitos que duram alguns turnos.
-- **Mapa**: regiões onde cada facção ou fera aparece, e contratos de caça.
+- **Factions**: orcs, goblins and the undead, each with their own warbands, chief and way of fighting
+  (the undead feel no fear and never flee).
+- **Beasts**: wolves (fast packs that surround) and giant spiders (ambush and poison). Poison
+  brings effects that last a few turns.
+- **Map**: regions where each faction or beast shows up, and hunting contracts.
 
-### Marco 9: Magia e fadas
+### Milestone 9: Magic and fairies
 
-- **Sistema de magia**: limite por cargas ou por PM (a decidir) e tempo de conjuração em alguns feitiços.
-- **Magos**: o mago recrutável é raro e caro. Entre os mortos-vivos aparece um necromante.
-- **Fadas**: minúsculas e mágicas por natureza. A magia delas é de apoio (bênçãos, maldições e cura), e elas
-  usam equipamento próprio (varinhas e cajados de fada). Voam e podem pousar no ombro de um aliado,
-  dividindo a casa com ele: ali nenhum inimigo as alcança corpo a corpo, e o aliado ganha +10 para acertar.
+- **Magic system**: limited by charges or by MP (to be decided) and casting time for some spells.
+- **Mages**: the recruitable mage is rare and expensive. A necromancer shows up among the undead.
+- **Fairies**: tiny and magical by nature. Their magic is support (blessings, curses and healing), and they
+  use their own gear (fairy wands and staves). They fly and can land on an ally's shoulder,
+  sharing the tile with them: there no enemy can reach them in melee, and the ally gets +10 to hit.
 
-### Depois
+### Later
 
-- **Mundo**: contratos de escolta e de defesa de vilas, comida, eventos com escolhas.
-- **Combate, parte 2**: altura do terreno, ataques especiais por arma (golpe largo do machado, empurrão do escudo,
-  tiro mirado), posicionamento antes da luta.
-- **Progressão, parte 3**: mais talentos e uma árvore por papel (linha de frente, atirador, líder), traços de
-  personalidade nos recrutas.
-- **Raças novas**: brainstorm de mais raças incomuns, fora do padrão.
-- **Arte e som definitivos** (a arte atual é provisória e fácil de trocar).
-- **Opções**: volume, tela cheia, modo "homem de ferro" (um save só, sem voltar atrás).
+- **World**: escort and village defense contracts, food, events with choices.
+- **Combat, part 2**: terrain height, special attacks per weapon (the axe's wide swing, the shield bash,
+  aimed shot), positioning before the fight.
+- **Progression, part 3**: more talents and a tree per role (front line, shooter, leader), personality
+  traits on recruits.
+- **New races**: a brainstorm of more unusual, out-of-the-box races.
+- **Final art and sound** (the current art is a placeholder and easy to swap).
+- **Options**: volume, fullscreen, "ironman" mode (a single save, no going back).

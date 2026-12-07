@@ -1,6 +1,6 @@
-# Normaliza o fim de linha de todos os arquivos de texto para LF (padrão do Godot)
+# Normalize line endings of all text files to LF (the Godot default)
 * text=auto eol=lf
 
-# Scripts do Windows ficam com CRLF
+# Windows scripts keep CRLF
 *.cmd text eol=crlf
 *.bat text eol=crlf

@@ -1,13 +1,13 @@
 class_name MapToken
 extends Node2D
-## Peão no mapa-mundo: a companhia ou um bando inimigo.
+## Token on the world map: the company or an enemy warband.
 
 const SCALE := 2.0
 
 var sprite: Sprite2D
 var ring_color := Color.WHITE
-var badge := ""          # texto curto embaixo do peão (ex.: tamanho do bando)
-var highlight := false   # losango dourado: alvo do contrato
+var badge := ""          # short text under the token (e.g. warband size)
+var highlight := false   # golden diamond: contract target
 
 
 func setup(texture: Texture2D, color: Color) -> void:
@@ -33,7 +33,7 @@ func face(dir_x: float) -> void:
 		sprite.scale.x = _scale() * (1.0 if dir_x > 0.0 else -1.0)
 
 
-## No mapa o peão tem metade do tamanho da batalha (vale também para a arte pronta).
+## On the map the token is half its battle size (this also applies to ready-made art).
 func _scale() -> float:
 	return SCALE * PixelArt.pixel_scale(sprite.texture) / PixelArt.SCALE
 

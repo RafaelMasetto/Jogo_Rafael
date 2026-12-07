@@ -1,6 +1,6 @@
 class_name UIStyle
 extends RefCounted
-## Estilo visual compartilhado pelas interfaces (cores, painéis, botões, rótulos).
+## Visual style shared by the interfaces (colors, panels, buttons, labels).
 
 const SCREEN := Vector2(1280, 720)
 const TEXT := Color(0.92, 0.86, 0.74)
@@ -60,7 +60,7 @@ static func wrapped_label(text: String, font_size: int = 14, color: Color = MUTE
 	return l
 
 
-## Fundo dos botões em cada estado (normal, passando o mouse, apertado, desligado).
+## Button background in each state (normal, hovered, pressed, disabled).
 static func _button_boxes() -> Dictionary:
 	return {
 		"normal": box(Color(0.29, 0.22, 0.15), Color(0.63, 0.48, 0.27), 2),
@@ -79,7 +79,7 @@ static func button(text: String, width: float) -> Button:
 	return b
 
 
-## Botão baixo, para quadros apertados (talentos, equipamento, bagagem).
+## Short button, for tight panels (talents, gear, stash).
 static func small_button(text: String, width: float, font_size := 14) -> Button:
 	var b := button(text, width)
 	b.custom_minimum_size.y = 28
@@ -95,7 +95,7 @@ static func small_button(text: String, width: float, font_size := 14) -> Button:
 	return b
 
 
-## Retrato emoldurado de um sprite.
+## Framed portrait of a sprite.
 static func portrait(texture: Texture2D, size: Vector2) -> PanelContainer:
 	var frame := PanelContainer.new()
 	var b := box(Color(0.08, 0.065, 0.05), Color(0.35, 0.27, 0.19), 2)
@@ -125,7 +125,7 @@ static func hp_bar(hp: int, max_hp: int, min_size: Vector2) -> ProgressBar:
 	return bar
 
 
-## Painel de dica que segue o mouse (não bloqueia cliques).
+## Tooltip panel that follows the mouse (does not block clicks).
 static func tooltip_panel() -> PanelContainer:
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -136,7 +136,7 @@ static func tooltip_panel() -> PanelContainer:
 	return p
 
 
-## Remove e libera todos os filhos de um nó (seguro mesmo dentro de um sinal de botão).
+## Removes and frees all children of a node (safe even inside a button signal).
 static func clear_children(node: Node) -> void:
 	for child in node.get_children():
 		node.remove_child(child)

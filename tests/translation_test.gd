@@ -7,11 +7,15 @@ extends Node
 ## - the data tables, whose texts are translated where they are shown (item names, classes,
 ##   talents, races, factions...).
 ## A missing text is printed in .po format, ready to paste into the file and translate.
+## Texts about one person (titles, epithets, race adjectives, morale, Loc.tg lines) also need a woman's
+## form: an entry with msgctxt "female" (see Loc.tg).
 ## Run: godot --headless --path . res://tests/translation_test.tscn
 
 const LOCALES := ["pt_BR"]
-## tr("..."), Loc.t("...") and Loc.tn("...", ...): the first string literal is the msgid.
-const CALL_PATTERN := "(?:\\btr|\\bLoc\\.tn?)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\""
+## tr("..."), Loc.t("..."), Loc.tg("...", ...) and Loc.tn("...", ...): the first string literal is the msgid.
+const CALL_PATTERN := "(?:\\btr|\\bLoc\\.t[gn]?)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\""
+## Loc.tg("...", ...): a line about one person, which also needs a woman's form.
+const GENDERED_PATTERN := "\\bLoc\\.tg\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\""
 ## %d, %s, %5.1f, %02d, %% and {named} placeholders (GDScript has no space flag: "10% more" is plain text).
 const PERCENT_PATTERN := "%(?:%|[-+0]*[0-9]*(?:\\.[0-9]+)?[sdifxXoc])"
 const NAMED_PATTERN := "\\{[a-z_]+\\}"
@@ -23,11 +27,12 @@ var _failures: Array = []
 func _ready() -> void:
 	Loc.set_language("en", false)
 	var texts := {}  # msgid -> where it was found
-	_scan_scripts("res://scripts", texts)
-	_add_data_texts(texts)
+	var female := {}  # msgid -> where it was found: texts that need a woman's form too
+	_scan_scripts("res://scripts", texts, female)
+	_add_data_texts(texts, female)
 	_check(texts.size() > 300, "found only %d texts: the scan is broken" % texts.size())
 	for locale in LOCALES:
-		_test_locale(locale, texts)
+		_test_locale(locale, texts, female)
 	_test_switching()
 	if _failures.is_empty():
 		print("TRANSLATION TEST: PASSED (%d checks, %d texts)" % [_checks, texts.size()])
@@ -38,7 +43,7 @@ func _ready() -> void:
 	get_tree().quit(0 if _failures.is_empty() else 1)
 
 
-func _test_locale(locale: String, texts: Dictionary) -> void:
+func _test_locale(locale: String, texts: Dictionary, female: Dictionary) -> void:
 	var path := "res://locale/%s.po" % locale
 	var po = load(path)
 	_check(po is Translation, "%s does not load as a Translation" % path)
@@ -65,10 +70,27 @@ func _test_locale(locale: String, texts: Dictionary) -> void:
 			var comment := "#: " + where.get_slice(":", 0) if where.begins_with("scripts/") else "#. data table: " + where
 			print("\n%s\nmsgid %s\nmsgstr \"\"" % [comment, _po_quote(msgid)])
 		print("")
+	# Women's forms ("Lanceira", "a Ruiva", "Abalada").
+	var missing_female: Array = []
+	for msgid in female:
+		var form := String(translation.get_message(msgid, Loc.FEMALE))
+		_checks += 1
+		if form == "":
+			missing_female.append(msgid)
+			continue
+		_check(_percent_placeholders(msgid) == _percent_placeholders(form),
+			"%s: the woman's form has other %%-placeholders\n  %s\n  %s" % [locale, msgid, form])
+	if not missing_female.is_empty():
+		_failures.append("%s: %d texts have no woman's form (printed below in .po format)" % [locale, missing_female.size()])
+		print("\n# ---- missing women's forms in %s: paste these at the end of the file and translate them" % path)
+		for msgid in missing_female:
+			print("\n#. %s\nmsgctxt \"%s\"\nmsgid %s\nmsgstr \"\"" % [female[msgid], Loc.FEMALE, _po_quote(msgid)])
+		print("")
 	# Entries no script uses any more: only a warning, they do no harm.
 	var unused: Array = []
 	for msgid in translation.get_message_list():
-		if msgid != "" and not texts.has(msgid):
+		# (a woman's form is listed as "female" + char(4) + the msgid: checked above)
+		if msgid != "" and not texts.has(msgid) and not msgid.contains(char(4)):
 			unused.append(msgid)
 	if not unused.is_empty():
 		print("NOTE: %s has %d entries no script uses any more: %s" % [path, unused.size(), ", ".join(unused.map(_po_quote))])
@@ -82,7 +104,11 @@ func _test_switching() -> void:
 	_check(tr("Options") == "Opções", "tr in pt_BR gave %s" % tr("Options"))
 	_check(GameData.item_name("sword") != str(GameData.item("sword")["name"]), "item names are not translated")
 	_check(Loc.t("") == "", "the empty text must stay empty, not become the .po header")
+	_check(Loc.tg("the Red", true) == "a Ruiva", "a woman's epithet in pt_BR gave %s" % Loc.tg("the Red", true))
+	_check(Loc.tg("the Red", false) == "o Ruivo", "a man's epithet in pt_BR gave %s" % Loc.tg("the Red", false))
+	_check(Loc.tg("Options", true) == "Opções", "a text with no woman's form must fall back to the plain translation")
 	Loc.set_language("en", false)
+	_check(Loc.tg("Shaken", true) == "Shaken", "in English a woman's form is the text itself: %s" % Loc.tg("Shaken", true))
 	_check(Loc.t("Options") == "Options", "back in English Loc.t gave %s" % Loc.t("Options"))
 	Loc.set_language("xx", false)
 	_check(Loc.language() == "en", "an unknown language must fall back to English")
@@ -91,11 +117,12 @@ func _test_switching() -> void:
 
 # ------------------------------------------------------------------ gathering the texts
 
-func _scan_scripts(dir_path: String, texts: Dictionary) -> void:
+func _scan_scripts(dir_path: String, texts: Dictionary, female: Dictionary) -> void:
 	var regex := RegEx.create_from_string(CALL_PATTERN)
+	var gendered := RegEx.create_from_string(GENDERED_PATTERN)
 	var dir := DirAccess.open(dir_path)
 	for sub in dir.get_directories():
-		_scan_scripts(dir_path.path_join(sub), texts)
+		_scan_scripts(dir_path.path_join(sub), texts, female)
 	for file_name in dir.get_files():
 		if file_name.get_extension() != "gd":
 			continue
@@ -106,17 +133,23 @@ func _scan_scripts(dir_path: String, texts: Dictionary) -> void:
 				continue
 			for m in regex.search_all(lines[i]):
 				_add(texts, _unescape(m.get_string(1)), "%s:%d" % [path.trim_prefix("res://"), i + 1])
+			for m in gendered.search_all(lines[i]):
+				_add(female, _unescape(m.get_string(1)), "%s:%d" % [path.trim_prefix("res://"), i + 1])
 
 
 ## Texts kept in English in the data tables and translated where they are shown.
-func _add_data_texts(texts: Dictionary) -> void:
+func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 	for table in [GameData.WEAPONS, GameData.ARMORS]:
 		for id in table:
 			_add(texts, str(table[id].get("name", "")), "item " + id)
 			_add(texts, str(table[id].get("desc", "")), "item " + id)
 	for id in GameData.CLASSES:
-		for key in ["title", "title_f", "plural"]:
-			_add(texts, str(GameData.CLASSES[id].get(key, "")), "class " + id)
+		var c: Dictionary = GameData.CLASSES[id]
+		for key in ["title", "plural"]:
+			_add(texts, str(c.get(key, "")), "class " + id)
+		# Classes whose people can be women: their title in a woman's form.
+		if float(GameData.race(str(c.get("race", "human"))).get("female_share", 0.0)) > 0.0:
+			_add(female, str(c.get("title_female", c["title"])), "class " + id)
 	for id in GameData.FACTIONS:
 		_add(texts, str(GameData.FACTIONS[id].get("name", "")), "faction " + id)
 		_add(texts, str(GameData.FACTIONS[id].get("band", "")), "faction " + id)
@@ -128,8 +161,14 @@ func _add_data_texts(texts: Dictionary) -> void:
 			_add(texts, str(r.get(key, "")), "race " + id)
 		for epithet in r.get("epithets", []):
 			_add(texts, str(epithet), "race %s epithet" % id)
+		if float(r.get("female_share", 0.0)) > 0.0:
+			_add(female, str(r.get("adjective", "")), "race " + id)
+			for epithet in r.get("female_epithets", []):
+				_add(female, str(epithet), "race %s woman's epithet" % id)
 	for epithet in GameData.EPITHETS:
 		_add(texts, str(epithet), "epithet")
+	for epithet in GameData.FEMALE_EPITHETS:
+		_add(female, str(epithet), "woman's epithet")
 	for id in GameData.RACE_TRAITS:
 		_add(texts, str(GameData.RACE_TRAITS[id]["name"]), "race trait " + id)
 		_add(texts, str(GameData.RACE_TRAITS[id]["desc"]), "race trait " + id)
@@ -144,6 +183,7 @@ func _add_data_texts(texts: Dictionary) -> void:
 		_add(texts, str(GameData.STAT_NAMES[id]), "stat " + id)
 	for name in GameData.MORALE_NAMES:
 		_add(texts, str(name), "morale")
+		_add(female, str(name), "morale")
 	for id in GameData.SLOT_NAMES:
 		_add(texts, str(GameData.SLOT_NAMES[id]), "gear slot " + id)
 	for id in WorldSettings.PRESETS:

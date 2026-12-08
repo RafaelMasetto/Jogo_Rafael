@@ -177,6 +177,16 @@ func _run_legacy_ids() -> void:
 	_check(data.get("stash") == ["axe", "hood"], "v5 save: stash in English")
 	_check(town.get("favored_race") == "elf" and town.get("market") == ["bow"] and town.get("name") == "Stonebury",
 		"v5 save: town people, market and name in English")
+	# Saves from before version 9 have no sex or hair look: men, with a look that stays the same.
+	var old := Combatant.from_dict(m)
+	var again := Combatant.from_dict(m)
+	_check(old != null and old.sex == "male" and old.hair_look >= 0 and old.hair_look == again.hair_look,
+		"old save: a man with a lasting hair look")
+	var woman := Combatant.create("spearman", RandomNumberGenerator.new(), false, "elf")
+	woman.sex = "female"
+	woman.hair_look = 3
+	var back := Combatant.from_dict(JSON.parse_string(JSON.stringify(woman.to_dict())))
+	_check(back.sex == "female" and back.hair_look == 3, "a woman and her hair look come back from the save")
 
 
 ## Opens the real map and uses the pause menu as the player would (Esc and buttons).

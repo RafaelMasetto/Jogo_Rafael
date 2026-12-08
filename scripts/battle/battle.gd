@@ -518,7 +518,7 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 	if attacker.morale == GameData.Morale.SHAKEN:
 		lines.append("   " + tr("(you are shaken: −%d%%)") % GameData.MORALE_HIT_PENALTY[attacker.morale])
 	if target.morale != GameData.Morale.STEADY:
-		lines.append("   " + tr("(target %s: +%d%%)") % [GameData.morale_name(target.morale).to_lower(), GameData.MORALE_DEFENSE_PENALTY[target.morale]])
+		lines.append("   " + tr("(target %s: +%d%%)") % [GameData.morale_name(target.morale, target.data.is_female()).to_lower(), GameData.MORALE_DEFENSE_PENALTY[target.morale]])
 	var dmg := damage_range(attacker, target)
 	var dmg_line := tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp]
 	if damage_mult(attacker, target) > 1.0:
@@ -1089,7 +1089,7 @@ func use_ability(u: BattleUnit, id: String) -> void:
 				o.set_morale(o.morale - 1)
 				if o != u:
 					_float_text(o, tr("Courage!"), Color(0.6, 0.9, 0.55), 26.0)
-				hud.log_message("%s [color=#a0e090]%s[/color]" % [_name_bb(o), tr("is now %s.") % GameData.morale_name(o.morale).to_lower()])
+				hud.log_message("%s [color=#a0e090]%s[/color]" % [_name_bb(o), tr("is now %s.") % GameData.morale_name(o.morale, o.data.is_female()).to_lower()])
 	hud.refresh()
 	await get_tree().create_timer(0.35).timeout
 

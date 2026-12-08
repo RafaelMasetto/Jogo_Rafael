@@ -16,7 +16,9 @@ extends RefCounted
 ## v7: generated worlds of any size: settings, climate, rivers, settlement kinds and noble houses
 ## (older saves load as the old 56x36 temperate map, see WorldState.from_dict()).
 ## v8: enemy factions and lairs (older saves get lairs when loaded; their warbands are bandits).
-const SAVE_VERSION := 8
+## v9: men and women, each with a hair look (older saves load as men), and the dagger, club, cleaver,
+## hammer, flail, crossbow and goblin sickle (an older build must not drop the people who carry them).
+const SAVE_VERSION := 9
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

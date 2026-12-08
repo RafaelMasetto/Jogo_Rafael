@@ -14,6 +14,8 @@ extends RefCounted
 const LANGUAGES := ["en", "pt_BR"]
 const LANGUAGE_NAMES := {"en": "English", "pt_BR": "Português (Brasil)"}
 const SETTINGS_PATH := "user://settings.cfg"
+## The .po context of a woman's form of a text (see tg()).
+const FEMALE := "female"
 
 
 ## The text in the current language (the English text itself if there is no translation).
@@ -21,6 +23,17 @@ static func t(text: String, context := "") -> String:
 	if text == "":
 		return ""  # the empty msgid is the .po file's header
 	return String(TranslationServer.translate(text, context))
+
+
+## A text about one person, in their grammatical gender: languages like Portuguese say "Lanceira",
+## "Abalada", "a Ruiva" for a woman. The woman's form is the .po entry with msgctxt "female";
+## without one, the plain translation is used (and in English the text itself).
+static func tg(text: String, female: bool) -> String:
+	if female and text != "":
+		var form := String(TranslationServer.translate(text, FEMALE))
+		if form != text:
+			return form
+	return t(text)
 
 
 ## Singular or plural, in the current language: Loc.tn("%d day", "%d days", n) % n

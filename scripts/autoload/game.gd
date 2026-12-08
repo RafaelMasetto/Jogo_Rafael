@@ -652,7 +652,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			add_log("[color=#e0b060]%s[/color]" % tr("%s reached level %d! Open the Company [I] to choose what to improve.") % [
 				m.display_name, m.level])
 		if injured.has(m.display_name):
-			add_log("[color=#ff8a70]%s[/color]" % tr("%s fell, but was carried off alive: %s.") % [m.display_name, m.injury_names()])
+			add_log("[color=#ff8a70]%s[/color]" % Loc.tg("%s fell, but was carried off alive: %s.", m.is_female()) % [m.display_name, m.injury_names()])
 	if not fallen.is_empty():
 		add_log("[color=#ff8a70]%s[/color]" % tr("Killed in battle: %s.") % ", ".join(fallen))
 	if company.is_empty():

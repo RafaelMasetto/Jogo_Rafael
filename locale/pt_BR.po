@@ -2610,3 +2610,254 @@ msgstr "Sul"
 #. data table: region
 msgid "the Desert"
 msgstr "Deserto"
+
+# ---- Women's forms (msgctxt "female", see Loc.tg): titles, epithets, race adjectives and
+# lines about one person. Without an entry here, the plain translation is used.
+
+msgctxt "female"
+msgid "%s fell, but was carried off alive: %s."
+msgstr "%s caiu, mas foi resgatada com vida: %s."
+
+msgctxt "female"
+msgid "Steady"
+msgstr "Firme"
+
+msgctxt "female"
+msgid "Shaken"
+msgstr "Abalada"
+
+msgctxt "female"
+msgid "Fleeing"
+msgstr "Fugindo"
+
+msgctxt "female"
+msgid "Dwarf"
+msgstr "Anã"
+
+msgctxt "female"
+msgid "Elf"
+msgstr "Elfa"
+
+msgctxt "female"
+msgid "Winged"
+msgstr "Alada"
+
+msgctxt "female"
+msgid "Swordswoman"
+msgstr "Espadachim"
+
+msgctxt "female"
+msgid "Spearwoman"
+msgstr "Lanceira"
+
+msgctxt "female"
+msgid "Archer"
+msgstr "Arqueira"
+
+msgctxt "female"
+msgid "Raider"
+msgstr "Saqueadora"
+
+msgctxt "female"
+msgid "Raider Archer"
+msgstr "Atiradora Saqueadora"
+
+msgctxt "female"
+msgid "Raider Chief"
+msgstr "Chefe Saqueadora"
+
+msgctxt "female"
+msgid "Orc Warrior"
+msgstr "Guerreira Orc"
+
+msgctxt "female"
+msgid "Orc Archer"
+msgstr "Arqueira Orc"
+
+msgctxt "female"
+msgid "Orc Warlord"
+msgstr "Senhora da Guerra Orc"
+
+msgctxt "female"
+msgid "Goblin Skirmisher"
+msgstr "Escaramuçadora Goblin"
+
+msgctxt "female"
+msgid "Goblin Archer"
+msgstr "Arqueira Goblin"
+
+msgctxt "female"
+msgid "Goblin Boss"
+msgstr "Chefe Goblin"
+
+msgctxt "female"
+msgid "the Red"
+msgstr "a Ruiva"
+
+msgctxt "female"
+msgid "Steadyhand"
+msgstr "Mão-Firme"
+
+msgctxt "female"
+msgid "the Old"
+msgstr "a Velha"
+
+msgctxt "female"
+msgid "Crooktooth"
+msgstr "Dente-Torto"
+
+msgctxt "female"
+msgid "the Quiet"
+msgstr "a Calada"
+
+msgctxt "female"
+msgid "Sharpeye"
+msgstr "Olho-Vivo"
+
+msgctxt "female"
+msgid "the Lame"
+msgstr "a Manca"
+
+msgctxt "female"
+msgid "Lightfoot"
+msgstr "Pé-Leve"
+
+msgctxt "female"
+msgid "the Young"
+msgstr "a Moça"
+
+msgctxt "female"
+msgid "the Widow"
+msgstr "a Viúva"
+
+msgctxt "female"
+msgid "the Stubborn"
+msgstr "a Teimosa"
+
+msgctxt "female"
+msgid "Scarface"
+msgstr "Cara-Cortada"
+
+msgctxt "female"
+msgid "Ironbraid"
+msgstr "Trança-de-Ferro"
+
+msgctxt "female"
+msgid "Stonefoot"
+msgstr "Pé-de-Pedra"
+
+msgctxt "female"
+msgid "the Stout"
+msgstr "a Atarracada"
+
+msgctxt "female"
+msgid "Hammer"
+msgstr "Martelo"
+
+msgctxt "female"
+msgid "Anvil"
+msgstr "Bigorna"
+
+msgctxt "female"
+msgid "Copperfist"
+msgstr "Punho-de-Cobre"
+
+msgctxt "female"
+msgid "Silverleaf"
+msgstr "Folha-de-Prata"
+
+msgctxt "female"
+msgid "the Silent"
+msgstr "a Silente"
+
+msgctxt "female"
+msgid "Mooneye"
+msgstr "Olho-de-Lua"
+
+msgctxt "female"
+msgid "Lightbow"
+msgstr "Arco-Leve"
+
+msgctxt "female"
+msgid "Windstep"
+msgstr "Passo-de-Vento"
+
+msgctxt "female"
+msgid "the Pale"
+msgstr "a Pálida"
+
+msgctxt "female"
+msgid "Crookbeak"
+msgstr "Bico-Torto"
+
+msgctxt "female"
+msgid "Tornwing"
+msgstr "Asa-Rota"
+
+msgctxt "female"
+msgid "Whitefeather"
+msgstr "Pena-Branca"
+
+msgctxt "female"
+msgid "the Hawk"
+msgstr "a Gaviã"
+
+msgctxt "female"
+msgid "Sharpclaw"
+msgstr "Garra-Fina"
+
+msgctxt "female"
+msgid "Falconeye"
+msgstr "Olho-de-Falcão"
+
+msgctxt "female"
+msgid "Skullsplitter"
+msgstr "Racha-Crânio"
+
+msgctxt "female"
+msgid "the Black"
+msgstr "a Negra"
+
+msgctxt "female"
+msgid "Ironjaw"
+msgstr "Queixo-de-Ferro"
+
+msgctxt "female"
+msgid "Gutripper"
+msgstr "Rasga-Tripas"
+
+msgctxt "female"
+msgid "One-Eye"
+msgstr "Caolha"
+
+msgctxt "female"
+msgid "Bonecrusher"
+msgstr "Quebra-Ossos"
+
+msgctxt "female"
+msgid "the Red Tusk"
+msgstr "Presa-Rubra"
+
+msgctxt "female"
+msgid "the Sneak"
+msgstr "a Sorrateira"
+
+msgctxt "female"
+msgid "Quickfingers"
+msgstr "Dedos-Ligeiros"
+
+msgctxt "female"
+msgid "Earbiter"
+msgstr "Morde-Orelha"
+
+msgctxt "female"
+msgid "the Rat"
+msgstr "a Rata"
+
+msgctxt "female"
+msgid "Stabber"
+msgstr "Furadora"
+
+msgctxt "female"
+msgid "Muckfoot"
+msgstr "Pé-de-Lama"

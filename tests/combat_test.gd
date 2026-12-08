@@ -417,7 +417,27 @@ func _test_races() -> void:
 	# Sheet: title, list price and gear.
 	var dwarf := Combatant.create("swordsman", _rng, false, "dwarf")
 	var human := Combatant.create("swordsman", _rng, false)
+	dwarf.sex = "male"
+	human.sex = "male"
 	_check(dwarf.full_title() == "Dwarf Swordsman" and human.full_title() == "Swordsman", "title with the race (human: only the class)")
+	dwarf.sex = "female"
+	human.sex = "female"
+	_check(dwarf.full_title() == "Dwarf Swordswoman" and human.full_title() == "Swordswoman", "a woman's title: %s, %s" % [dwarf.full_title(), human.full_title()])
+	Loc.set_language("pt_BR", false)
+	_check(dwarf.full_title() == "Espadachim Anã", "a woman's title in Portuguese: %s" % dwarf.full_title())
+	Loc.set_language("en", false)
+	dwarf.sex = "male"
+	human.sex = "male"
+	# Men and women among recruits and orcs; the undead and beasts are all drawn as men for now.
+	var women := {"human": 0, "orc": 0, "skeleton": 0}
+	var dice := RandomNumberGenerator.new()  # its own dice, so the tests after this one roll as before
+	dice.seed = 5
+	for i in 200:
+		women["human"] += int(Combatant.create("spearman", dice, false).is_female())
+		women["orc"] += int(Combatant.create("orc_warrior", dice, true).is_female())
+		women["skeleton"] += int(Combatant.create("skeleton", dice, true).is_female())
+	_check(women["human"] > 70 and women["human"] < 130 and women["orc"] > 50 and women["orc"] < 110 and women["skeleton"] == 0,
+		"share of women (about 100, 80 and 0 in 200): %s" % women)
 	_check(Combatant.base_price("swordsman", "human") == 120 and Combatant.base_price("swordsman", "centaur") == 204,
 		"the list price is multiplied by the race")
 	_check(Combatant.create("spearman", _rng, false, "race_that_does_not_exist").race_id == "human", "an unknown race becomes human")

@@ -155,7 +155,7 @@ func show_unit(u: BattleUnit) -> void:
 	else:
 		_stat_labels["range"].text = "%d-%d" % [w["min_range"], d.max_range()]
 	_stat_labels["resolve"].text = str(d.resolve)
-	_stat_labels["morale"].text = GameData.morale_name(u.morale)
+	_stat_labels["morale"].text = GameData.morale_name(u.morale, u.data.is_female())
 	var morale_colors := [UIStyle.TEXT, Color(0.96, 0.72, 0.22), UIStyle.BAD]
 	_stat_labels["morale"].add_theme_color_override("font_color", morale_colors[u.morale])
 	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.weapon_id), w["min_dmg"], w["max_dmg"], d.attack_ap()]

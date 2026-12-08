@@ -350,6 +350,8 @@ const UPGRADES := {
 
 ## "weapon", "body", "head" and "shield": starting gear ("shield_chance": chance to come with a shield).
 ## "resolve": Resolve (resistance to fear; see morale checks above).
+## "title_female": the title of a woman of the class, where English has one ("Swordswoman");
+## other languages give every title a woman's form (see Loc.tg).
 ## "talents": talents that come with the class (e.g. the chief knows War Cry).
 ## "initiative" already counts the weight of that gear (e.g. 111 - 11 of weight = 100 in battle).
 ## "look": appearance details that do not come from items (mask, plume).
@@ -357,7 +359,7 @@ const UPGRADES := {
 ## "loot": average gold the enemy leaves when defeated.
 const CLASSES := {
 	"swordsman": {
-		"title": "Swordsman", "plural": "Swordsmen",
+		"title": "Swordsman", "title_female": "Swordswoman", "plural": "Swordsmen",
 		"weapon": "sword", "body": "chainmail", "head": "helmet", "shield": "wooden_shield",
 		"hp": 42, "melee": 65, "ranged": 25,
 		"defense": 15, "ranged_defense": 10, "initiative": 111, "resolve": 45,
@@ -365,7 +367,7 @@ const CLASSES := {
 		"look": {},
 	},
 	"spearman": {
-		"title": "Spearman", "plural": "Spearmen",
+		"title": "Spearman", "title_female": "Spearwoman", "plural": "Spearmen",
 		"weapon": "spear", "body": "leather_armor", "head": "helmet",
 		"hp": 38, "melee": 60, "ranged": 25,
 		"defense": 10, "ranged_defense": 10, "initiative": 99, "resolve": 40,
@@ -606,12 +608,16 @@ const BEAST_LOOK_NAMES := {
 ## "price_mult": multiplies the hiring price (the wage follows: 10% of the price).
 ## "mods": added to the class stats when creating the combatant (with the field names of the sheet).
 ## "trait": the race's trait (see RACE_TRAITS; the effects live in the rules, search for has_trait).
-## "hair": hair colors (feathers for the winged). "first_names" and "epithets": the race's own names.
-## Without "hair" or without names, uses the human lists (HAIR_COLORS, FIRST_NAMES, EPITHETS).
+## "hair": hair colors (feathers for the winged; only the code-drawn figures use them).
+## "first_names" and "epithets": the race's own names; "female_first_names" and "female_epithets" the women's.
+## Without "hair" or without names, uses the human lists (HAIR_COLORS, FIRST_NAMES, EPITHETS, FEMALE_...).
+## "female_share": chance that one of them is a woman (0 where there is no woman's art yet: the code figure
+## would look like a man).
 const RACES := {
 	"human": {
 		"name": "Human", "plural": "Humans", "adjective": "",
 		"frequency": 70, "price_mult": 1.0, "mods": {}, "trait": "versatile",
+		"female_share": 0.5,
 	},
 	"dwarf": {
 		"name": "Dwarf", "plural": "Dwarves", "adjective": "Dwarf",
@@ -622,6 +628,9 @@ const RACES := {
 			"Tiberius", "Ulric", "Balthazar", "Gondin"],
 		"epithets": ["Ironbeard", "Stonefoot", "the Stout", "Hammer", "Anvil", "the Red",
 			"Copperfist", "the Old"],
+		"female_share": 0.5,
+		"female_first_names": ["Brunna", "Dagny", "Hilde", "Gunnhild", "Ortrud", "Runa", "Thora", "Ulla", "Valda", "Gerdrun"],
+		"female_epithets": ["Ironbraid", "Stonefoot", "the Stout", "Hammer", "Anvil", "the Red", "Copperfist", "the Old"],
 	},
 	"elf": {
 		"name": "Elf", "plural": "Elves", "adjective": "Elf",
@@ -631,6 +640,9 @@ const RACES := {
 		"first_names": ["Aerion", "Caelith", "Elandor", "Fenrel", "Ilvaran", "Lethor", "Sylvar",
 			"Thaeron", "Naerys", "Orlen"],
 		"epithets": ["Silverleaf", "the Silent", "Mooneye", "Lightbow", "Windstep", "the Pale"],
+		"female_share": 0.5,
+		"female_first_names": ["Aelwen", "Caelynn", "Faelis", "Ilyra", "Lethra", "Sylwen", "Thaelia", "Naeris", "Orlaith", "Vaelith"],
+		"female_epithets": ["Silverleaf", "the Silent", "Mooneye", "Lightbow", "Windstep", "the Pale"],
 	},
 	"centaur": {
 		"name": "Centaur", "plural": "Centaurs", "adjective": "Centaur",
@@ -647,6 +659,9 @@ const RACES := {
 		"hair": ["6b4a2c", "e8e4d8", "4a4a52", "8a5a2a", "2a2630"],
 		"first_names": ["Ascar", "Kerrik", "Plumio", "Rapino", "Skarn", "Tiriu", "Zephyr", "Corvin", "Griff"],
 		"epithets": ["Crookbeak", "Tornwing", "Whitefeather", "the Hawk", "Sharpclaw", "Falconeye"],
+		"female_share": 0.5,
+		"female_first_names": ["Aquila", "Kestra", "Plumia", "Rapina", "Skarra", "Tiria", "Zephyra", "Corva", "Griffa"],
+		"female_epithets": ["Crookbeak", "Tornwing", "Whitefeather", "the Hawk", "Sharpclaw", "Falconeye"],
 	},
 	# ---- Enemy-only races ("playable": false): never in taverns or as a settlement's people.
 	# Their stats come from their classes; "named": false means they get the class's name ("Skeleton").
@@ -656,6 +671,9 @@ const RACES := {
 		"hair": ["1e1a18", "2b2228", "3a2e26"],
 		"first_names": ["Gorbag", "Uzdar", "Krothak", "Morgash", "Grishnak", "Durzak", "Ulgar", "Brakka", "Snorgul", "Vorgrim"],
 		"epithets": ["Skullsplitter", "the Black", "Ironjaw", "Gutripper", "One-Eye", "Bonecrusher", "the Red Tusk"],
+		"female_share": 0.4,
+		"female_first_names": ["Grisha", "Uzra", "Krotha", "Morga", "Shagra", "Durza", "Ulga", "Ragga", "Yazga", "Vorga"],
+		"female_epithets": ["Skullsplitter", "the Black", "Ironjaw", "Gutripper", "One-Eye", "Bonecrusher", "the Red Tusk"],
 	},
 	"goblin": {
 		"name": "Goblin", "plural": "Goblins", "adjective": "", "playable": false,
@@ -663,6 +681,9 @@ const RACES := {
 		"hair": ["1e1a18", "3a3020"],
 		"first_names": ["Snik", "Grizzle", "Nob", "Skab", "Ratbag", "Zit", "Mogg", "Gnash", "Squee", "Krik"],
 		"epithets": ["the Sneak", "Quickfingers", "Earbiter", "the Rat", "Stabber", "Muckfoot"],
+		"female_share": 0.4,
+		"female_first_names": ["Snikka", "Grizz", "Nibba", "Skabby", "Ratsy", "Zitta", "Mogga", "Gnasha", "Squeeka", "Kriki"],
+		"female_epithets": ["the Sneak", "Quickfingers", "Earbiter", "the Rat", "Stabber", "Muckfoot"],
 	},
 	"skeleton": {
 		"name": "Skeleton", "plural": "Skeletons", "adjective": "", "playable": false, "named": false,
@@ -835,8 +856,9 @@ static func stat_name(stat: String) -> String:
 	return Loc.t(str(STAT_NAMES.get(stat, stat)))
 
 
-static func morale_name(morale: int) -> String:
-	return Loc.t(MORALE_NAMES[clampi(morale, 0, MORALE_NAMES.size() - 1)])
+## The morale state's name ("Shaken"); female: in a woman's form, where the language has one.
+static func morale_name(morale: int, female := false) -> String:
+	return Loc.tg(MORALE_NAMES[clampi(morale, 0, MORALE_NAMES.size() - 1)], female)
 
 
 static func slot_name(slot: String) -> String:
@@ -957,9 +979,23 @@ const EPITHETS := [
 	"the Red", "Steadyhand", "the Old", "Crooktooth", "the Quiet", "Sharpeye",
 	"the Lame", "Lightfoot", "the Young", "Greybeard", "the Stubborn", "Scarface",
 ]
+const FEMALE_FIRST_NAMES := [
+	"Adela", "Brunhild", "Clotilde", "Edda", "Gisela", "Helga", "Ida", "Ingrid",
+	"Liesel", "Matilda", "Odile", "Rosamund", "Sigrun", "Thea", "Ursula", "Wilhelmina",
+	"Aveline", "Beatrix", "Constance", "Isolde", "Margery", "Sabine",
+]
+## Women's epithets: translated with Loc.tg(), in the woman's form ("a Ruiva").
+const FEMALE_EPITHETS := [
+	"the Red", "Steadyhand", "the Old", "Crooktooth", "the Quiet", "Sharpeye",
+	"the Lame", "Lightfoot", "the Young", "the Widow", "the Stubborn", "Scarface",
+]
 const ENEMY_NAMES := [
 	"Garrick", "Raymond", "Bartholomew", "Crispin", "Anselm", "Theodore",
 	"Zachary", "Leander", "Fabian", "Quentin", "Belmont", "Agenor",
+]
+const FEMALE_ENEMY_NAMES := [
+	"Griselda", "Morwenna", "Hedda", "Agnes", "Berthe", "Kunigunde",
+	"Rowena", "Elspeth", "Gudrun", "Mildred", "Ottilie", "Wynn",
 ]
 const HAIR_COLORS := ["5a3a22", "2b2228", "c9a24a", "9c4a26", "7a7068"]
 

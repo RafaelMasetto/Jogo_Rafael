@@ -24,6 +24,13 @@ var max_ap := GameData.MAX_AP
 var hair_color := Color("5a3a22")
 ## Beasts: which ready-made look they have (e.g. "wolf_black"); "" for everyone else.
 var look_id := ""
+## "male" or "female". Sets the body drawn (see PixelArt.unit_texture), the names and, in languages
+## like Portuguese, the woman's form of titles ("Lanceira") and epithets. Saves from before
+## version 9 load as men, as they were drawn.
+var sex := "male"
+## Which of the race's looks (hair, beard, feathers) they have: an index into the art's list of
+## looks, wrapped to its size (see PixelArt). -1 = not chosen yet (from_dict picks a lasting one).
+var hair_look := -1
 
 ## Gear (ids from GameData.WEAPONS / GameData.ARMORS). "" = nothing.
 var weapon_id := ""
@@ -69,6 +76,13 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 	# Beasts: which of the class's looks this one has (see PixelArt.BEAST_ART).
 	if c.has("art"):
 		m.look_id = _pick(c["art"], rng)
+	# Sex and hair look use their own dice, seeded from the shared ones without moving them on:
+	# a seeded world or battle makes the same people as before, with the same stats and gear.
+	var looks := RandomNumberGenerator.new()
+	looks.seed = hash([rng.state, new_class_id])
+	if looks.randf() < float(r.get("female_share", 0.0)):
+		m.sex = "female"
+	m.hair_look = looks.randi() % 64
 	m.body_id = c.get("body", "")
 	m.head_id = c.get("head", "")
 	m.shield_id = c.get("shield", "")
@@ -107,7 +121,10 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 		# Names are written in the language being played when they are made, and stay so.
 		m.display_name = Loc.t(str(GameData.BEAST_LOOK_NAMES.get(m.look_id, c["title"])))
 	elif is_enemy and m.race_id == "human":
-		m.display_name = _pick(GameData.ENEMY_NAMES, rng)
+		m.display_name = _pick(GameData.FEMALE_ENEMY_NAMES if m.is_female() else GameData.ENEMY_NAMES, rng)
+	elif m.is_female():
+		m.display_name = "%s %s" % [_pick(r.get("female_first_names", GameData.FEMALE_FIRST_NAMES), rng),
+			Loc.tg(_pick(r.get("female_epithets", GameData.FEMALE_EPITHETS), rng), true)]
 	else:
 		m.display_name = "%s %s" % [_pick(r.get("first_names", GameData.FIRST_NAMES), rng),
 			Loc.t(_pick(r.get("epithets", GameData.EPITHETS), rng))]
@@ -139,8 +156,12 @@ func weapon() -> Dictionary:
 	return GameData.WEAPONS[weapon_id]
 
 
+## The class's title, a woman's where they are one ("Swordswoman", "Lanceira").
 func class_title() -> String:
-	return Loc.t(GameData.CLASSES[class_id]["title"])
+	var c: Dictionary = GameData.CLASSES[class_id]
+	if is_female():
+		return Loc.tg(str(c.get("title_female", c["title"])), true)
+	return Loc.t(c["title"])
 
 
 ## Race and class: "Dwarf Swordsman", "Elf Archer" (humans: just the class).
@@ -148,11 +169,15 @@ func full_title() -> String:
 	var adjective: String = GameData.race(race_id).get("adjective", "")
 	if adjective == "":
 		return class_title()
-	return Loc.t("{race} {class}").format({"race": Loc.t(adjective), "class": class_title()})
+	return Loc.t("{race} {class}").format({"race": Loc.tg(adjective, is_female()), "class": class_title()})
 
 
 func race_name() -> String:
 	return Loc.t(GameData.race(race_id)["name"])
+
+
+func is_female() -> bool:
+	return sex == "female"
 
 
 ## Has the race's trait (e.g. "flight", "gallop")?
@@ -510,7 +535,7 @@ func _change_stat(stat: String, amount: int) -> void:
 const SAVE_FIELDS := [
 	"display_name", "class_id", "race_id", "weapon_id", "body_id", "head_id", "shield_id", "max_hp", "hp",
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "max_ap",
-	"level", "xp", "level_ups", "talent_points", "hire_price", "wage", "heal_buffer", "look_id",
+	"level", "xp", "level_ups", "talent_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
 ]
 
 
@@ -550,6 +575,12 @@ static func from_dict(d: Dictionary) -> Combatant:
 	# Saves without a race (version 4 or older) or with a race that no longer exists: human.
 	if not GameData.RACES.has(m.race_id):
 		m.race_id = "human"
+	# Saves without a sex (version 8 or older): men, as they were drawn; a look that stays the same
+	# every time the save loads.
+	if m.sex != "female":
+		m.sex = "male"
+	if m.hair_look < 0:
+		m.hair_look = absi(hash(m.display_name)) % 64
 	# Version 1 saves had no armor/helmet: put on the class's default gear
 	# and give initiative back the weight it takes (the old initiative was already discounted).
 	if not d.has("body_id") and not d.has("head_id"):

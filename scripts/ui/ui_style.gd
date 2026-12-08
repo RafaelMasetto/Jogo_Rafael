@@ -3,6 +3,10 @@ extends RefCounted
 ## Visual style shared by the interfaces (colors, panels, buttons, labels).
 
 const SCREEN := Vector2(1280, 720)
+## The smallest gap kept between a window and the screen's edges.
+const MODAL_MARGIN := 8.0
+## The widest a tooltip grows before its text wraps.
+const TOOLTIP_MAX_WIDTH := 460.0
 const TEXT := Color(0.92, 0.86, 0.74)
 const MUTED := Color(0.72, 0.66, 0.53)
 const GOLD := Color(0.88, 0.69, 0.38)
@@ -134,6 +138,38 @@ static func tooltip_panel() -> PanelContainer:
 	p.add_theme_stylebox_override("panel", b)
 	p.visible = false
 	return p
+
+
+## Sets a tooltip's text: on one line when it is short, wrapped at TOOLTIP_MAX_WIDTH when a line
+## would be longer, so a tooltip never runs off the screen.
+static func set_tooltip_text(l: Label, text: String) -> void:
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.custom_minimum_size.x = 0
+	var font := l.get_theme_font("font")
+	var font_size := l.get_theme_font_size("font_size")
+	for line in text.split("\n"):
+		if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > TOOLTIP_MAX_WIDTH:
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size.x = TOOLTIP_MAX_WIDTH
+			# Break the lines at that width now, then take the height they need: otherwise the
+			# height comes from the label's old width, and the tooltip runs off the screen.
+			l.size.x = TOOLTIP_MAX_WIDTH
+			l.update_minimum_size()  # drops the cached height, measured at the old width
+			l.reset_size()
+			return
+
+
+## A one-line label that never widens its container: a text too long for the room it gets ends
+## in "...", and the whole text shows as its tooltip.
+static func trimmed_label(text: String, font_size: int = 14, color: Color = TEXT) -> Label:
+	var l := label(text, font_size, color)
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.custom_minimum_size.x = 10
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.tooltip_text = text
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	return l
 
 
 ## Removes and frees all children of a node (safe even inside a button signal).

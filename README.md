@@ -212,6 +212,14 @@ Names given when something is created stay in the language of that moment: merce
 "o Ruivo"), warband names, castles and noble houses. Everything else (menus, items, the contract board, save
 descriptions) follows the current language.
 
+### Window size
+
+The game draws a 1280x720 picture and scales it to the window. In a window, it opens at the largest 16:9 size
+that fits the free area of the screen it starts on (below the taskbar, with room for the title bar), centred.
+Every window stays inside the screen: when its content is taller than the room it gets, it scrolls. Long texts
+wrap; a line that has to stay on one line (a name in the roster, a race trait) ends in "..." and shows the
+whole text when you hover over it. Tooltips wrap at about a third of the screen's width.
+
 ### Battle
 
 | Action | How |
@@ -465,6 +473,20 @@ are shown (`GameData.item_name()`, `class_title()`, `talent_name()`...). The tra
   starting point, add it to `project.godot` and to `LOCALES` in `tests/translation_test.gd`.
 - The test also checks that each translation keeps the same placeholders (`%d`, `%s`, `%%`, `{race}`), in the
   same order, so a translation can never break a text at run time.
+
+### Interface layout
+
+Portuguese texts run about a third longer than English ones, so a window must never take its width from a text:
+
+- A text that can grow (a name, a description, a translated sentence) goes in `UIStyle.wrapped_label()`, which
+  wraps, or in `UIStyle.trimmed_label()`, which stays on one line, ends in "..." and shows the whole text as its
+  tooltip. A plain `UIStyle.label()` is only for short, fixed texts (a number, a title).
+- Map windows (`WorldHUD._open_modal()`) get a wished size; they grow to fit their content, up to the screen
+  minus `UIStyle.MODAL_MARGIN`, and scroll beyond that. The battle's end window scrolls the same way.
+- Tooltips go through `UIStyle.set_tooltip_text()`, which wraps them at `UIStyle.TOOLTIP_MAX_WIDTH`.
+- No font below 12 px; body text is 13 to 15 px.
+- Check a changed window in both languages with `--screenshot` and `--lang=en` / `--lang=pt_BR` (see
+  [Test options](#test-options)).
 
 ## Test options
 

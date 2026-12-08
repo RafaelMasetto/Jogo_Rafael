@@ -57,11 +57,11 @@ func _slot_row(slot: String, mode: String) -> Control:
 	if meta.is_empty():
 		info.add_child(UIStyle.label(tr("Empty"), 14, UIStyle.MUTED))
 	else:
-		info.add_child(UIStyle.label(SaveSystem.summary(meta), 14))
+		info.add_child(UIStyle.wrapped_label(SaveSystem.summary(meta), 14, UIStyle.TEXT))
 		var detail := tr("Saved on %s") % meta.get("saved_text", "?")
 		if str(meta.get("leader", "")) != "":
 			detail += tr(" · leader: %s") % meta["leader"]
-		info.add_child(UIStyle.label(detail, 12, UIStyle.MUTED))
+		info.add_child(UIStyle.wrapped_label(detail, 13, UIStyle.MUTED))
 	row.add_child(info)
 
 	var text := tr("Load")

@@ -26,6 +26,9 @@ var _tooltip_label: Label
 var _modal: ColorRect
 var _modal_panel: PanelContainer
 var _modal_box: VBoxContainer
+var _modal_scroll: ScrollContainer
+var _modal_size := Vector2.ZERO
+var _modal_place_queued := false
 var _roster_signature := ""
 var _hint_timer := 0.0
 var _slots_mode := ""
@@ -82,6 +85,7 @@ func update_status() -> void:
 		state = tr("Paused") if map.paused else tr("Traveling")
 	_state_label.text = state
 	_contract_label.text = Game.contract_status()
+	_contract_label.tooltip_text = _contract_label.text  # the bar may cut a long status short
 	_btn_pause.text = tr("Resume  [Space]") if map.paused else tr("Pause  [Space]")
 	_btn_pause.disabled = not moving and not map.camping
 	_btn_camp.text = tr("Break camp  [R]") if map.camping else tr("Camp  [R]")
@@ -111,20 +115,20 @@ func refresh_roster() -> void:
 		info.add_theme_constant_override("separation", 0)
 		var merc_pending := merc.level_ups > 0 or merc.talent_points > 0
 		var mark := "  ▲" if merc_pending else ""
-		info.add_child(UIStyle.label(merc.display_name + mark, 13, UIStyle.GOLD if merc_pending else UIStyle.TEXT))
+		# Trimmed, not plain: a long name or a list of injuries must not widen the side panel.
+		info.add_child(UIStyle.trimmed_label(merc.display_name + mark, 13, UIStyle.GOLD if merc_pending else UIStyle.TEXT))
 		if merc.injuries.is_empty():
-			info.add_child(UIStyle.label(tr("%s · lv %d · %d/day") % [merc.full_title(), merc.level, merc.wage], 11, UIStyle.MUTED))
+			info.add_child(UIStyle.trimmed_label(tr("%s · lv %d · %d/day") % [merc.full_title(), merc.level, merc.wage], 12, UIStyle.MUTED))
 		else:
-			var injury_label := UIStyle.label(tr("%s · lv %d · %s") % [merc.full_title(), merc.level, merc.injury_names()], 11, UIStyle.BAD)
+			var injury_label := UIStyle.trimmed_label(tr("%s · lv %d · %s") % [merc.full_title(), merc.level, merc.injury_names()], 12, UIStyle.BAD)
 			injury_label.tooltip_text = "\n".join(merc.injuries.map(func(inj): return merc.injury_text(inj)))
-			injury_label.mouse_filter = Control.MOUSE_FILTER_PASS
 			info.add_child(injury_label)
 		row.add_child(info)
 		var hp := VBoxContainer.new()
 		hp.add_theme_constant_override("separation", 0)
 		hp.alignment = BoxContainer.ALIGNMENT_CENTER
 		hp.add_child(UIStyle.hp_bar(merc.hp, merc.max_hp, Vector2(70, 8)))
-		var hp_text := UIStyle.label("%d/%d" % [merc.hp, merc.max_hp], 11, UIStyle.MUTED)
+		var hp_text := UIStyle.label("%d/%d" % [merc.hp, merc.max_hp], 12, UIStyle.MUTED)
 		hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		hp.add_child(hp_text)
 		row.add_child(hp)
@@ -135,7 +139,7 @@ func refresh_roster() -> void:
 
 
 func set_tooltip(text: String) -> void:
-	_tooltip_label.text = text
+	UIStyle.set_tooltip_text(_tooltip_label, text)
 	_tooltip.visible = text != ""
 	if _tooltip.visible:
 		_tooltip.reset_size()
@@ -181,10 +185,10 @@ func show_town(town: Town) -> void:
 			where += " " + tr("(seat)")
 	else:
 		where += "   ·   " + tr("free settlement")
-	var where_label := UIStyle.label(where, 15, UIStyle.TEXT)
+	var where_label := UIStyle.wrapped_label(where, 15, UIStyle.TEXT)
 	where_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(where_label)
-	var sub := UIStyle.label(tr("People: %s   ·   Gold: %d   ·   Company: %d/%d   ·   Wages: %d/day") % [
+	var sub := UIStyle.wrapped_label(tr("People: %s   ·   Gold: %d   ·   Company: %d/%d   ·   Wages: %d/day") % [
 		town.people_text().to_lower(), Game.gold, Game.company.size(), Game.MAX_COMPANY, Game.total_wages()], 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(sub)
@@ -206,15 +210,13 @@ func show_town(town: Town) -> void:
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_theme_constant_override("separation", 0)
 		var arms: String = tr("%s and shield") % tr(r.weapon()["name"]) if r.has_shield() else tr(r.weapon()["name"])
-		info.add_child(UIStyle.label("%s  —  %s (%s)" % [r.display_name, r.full_title(), arms], 15))
-		info.add_child(UIStyle.label(tr("Health %d · Attack %d · Defense %d · Aim %d · Initiative %d · Armor %d · Resolve %d") % [
-			r.max_hp, r.melee_skill, r.melee_defense, r.ranged_skill, r.current_initiative(), r.total_armor(), r.resolve], 12, UIStyle.MUTED))
+		# Wrapped, not one line: a long name, class or weapon must not widen the window.
+		info.add_child(UIStyle.wrapped_label("%s  —  %s (%s)" % [r.display_name, r.full_title(), arms], 15, UIStyle.TEXT))
+		info.add_child(UIStyle.wrapped_label(tr("Health %d · Attack %d · Defense %d · Aim %d · Initiative %d · Armor %d · Resolve %d") % [
+			r.max_hp, r.melee_skill, r.melee_defense, r.ranged_skill, r.current_initiative(), r.total_armor(), r.resolve], 13, UIStyle.MUTED))
 		var race_trait := GameData.race_trait(r.race_id)
-		var trait_label := UIStyle.label("%s: %s" % [race_trait["name"], race_trait["desc"]], 12, Color(0.7, 0.82, 0.95))
-		trait_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		trait_label.custom_minimum_size.x = 10  # trims with "..." instead of widening the window
+		var trait_label := UIStyle.trimmed_label("%s: %s" % [race_trait["name"], race_trait["desc"]], 13, Color(0.7, 0.82, 0.95))
 		trait_label.tooltip_text = race_trait["desc"]
-		trait_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		info.add_child(trait_label)
 		row.add_child(info)
 		var price := UIStyle.label(tr("%d gold\n%d/day") % [r.hire_price, r.wage], 13, UIStyle.GOLD)
@@ -374,7 +376,7 @@ func show_pause_menu() -> void:
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(entry[1])
 		_modal_box.add_child(b)
-	var note := UIStyle.wrapped_label(tr("The game also saves by itself every new day, when entering a town, before and after battles and when quitting."), 12)
+	var note := UIStyle.wrapped_label(tr("The game also saves by itself every new day, when entering a town, before and after battles and when quitting."), 13)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(note)
 
@@ -472,7 +474,8 @@ func _build_top_bar() -> void:
 	row.add_child(VSeparator.new())
 	_contract_label = UIStyle.label("", 14, UIStyle.GOLD)
 	_contract_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_contract_label.clip_text = true
+	_contract_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_contract_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(_contract_label)
 
 
@@ -502,7 +505,7 @@ func _build_side_panel() -> void:
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_log.add_theme_font_size_override("normal_font_size", 12)
+	_log.add_theme_font_size_override("normal_font_size", 13)
 	col.add_child(_log)
 
 
@@ -512,14 +515,13 @@ func _build_bottom_bar() -> void:
 	bar_box.set_content_margin_all(6)
 	bar.add_theme_stylebox_override("panel", bar_box)
 	_root.add_child(bar)
-	bar.position = Vector2(4, UIStyle.SCREEN.y - 56)
-	bar.size = Vector2(WorldMap.UI_RIGHT - 8, 52)
+	bar.position = Vector2(4, WorldMap.UI_BOTTOM + 2)
+	bar.size = Vector2(WorldMap.UI_RIGHT - 8, UIStyle.SCREEN.y - WorldMap.UI_BOTTOM - 6)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	bar.add_child(row)
-	_hint = UIStyle.label(_default_hint(), 12, UIStyle.MUTED)
-	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hint.clip_text = true
+	# Wraps (the controls line runs long in some languages); the bar has room for three lines.
+	_hint = UIStyle.wrapped_label(_default_hint(), 12, UIStyle.MUTED)
 	row.add_child(_hint)
 	_btn_pause = UIStyle.button(tr("Pause  [Space]"), 180)
 	_btn_pause.custom_minimum_size.y = 36
@@ -540,18 +542,49 @@ func _build_modal() -> void:
 	_root.add_child(_modal)
 	_modal_panel = PanelContainer.new()
 	_modal.add_child(_modal_panel)
+	# Content taller than the screen scrolls inside the window instead of running off it.
+	_modal_scroll = ScrollContainer.new()
+	_modal_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_modal_panel.add_child(_modal_scroll)
 	_modal_box = VBoxContainer.new()
 	_modal_box.add_theme_constant_override("separation", 10)
-	_modal_panel.add_child(_modal_box)
+	_modal_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_modal_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_modal_box.minimum_size_changed.connect(_queue_place_modal)
+	_modal_scroll.add_child(_modal_box)
 
 
+## Opens the window at this size; it grows to fit its content (up to the screen) and stays
+## centered (see _place_modal).
 func _open_modal(panel_size: Vector2, kind: String) -> void:
 	modal_kind = kind
 	UIStyle.clear_children(_modal_box)
-	_modal_panel.size = panel_size
-	_modal_panel.position = (UIStyle.SCREEN - panel_size) / 2.0
+	_modal_size = panel_size
+	_modal_scroll.scroll_vertical = 0
 	_modal.visible = true
 	set_tooltip("")
+	_place_modal()
+	_queue_place_modal()  # again once the content is in
+
+
+func _queue_place_modal() -> void:
+	if not _modal_place_queued:
+		_modal_place_queued = true
+		_place_modal.call_deferred()
+
+
+## Sizes the window: at least its asked-for size, as big as its content needs, never bigger
+## than the screen (then its content scrolls); centered.
+func _place_modal() -> void:
+	_modal_place_queued = false
+	var margin := Vector2(UIStyle.MODAL_MARGIN, UIStyle.MODAL_MARGIN)
+	var most := UIStyle.SCREEN - margin * 2.0
+	var frame := _modal_panel.get_theme_stylebox("panel").get_minimum_size()
+	var content := _modal_box.get_combined_minimum_size() + frame
+	var want := _modal_size.max(content).min(most)
+	_modal_panel.size = want
+	# A content too wide to shrink keeps the panel wider than asked: keep its left edge on screen.
+	_modal_panel.position = ((UIStyle.SCREEN - _modal_panel.size) / 2.0).max(margin)
 
 
 func _place_tooltip() -> void:

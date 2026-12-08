@@ -52,16 +52,20 @@ Longer-term milestones are in the README (*Next steps*).
    - next: settlement window headers and event pictures (PixelLab, or Gemini once billing is on).
 
 ## Interface
-2. **Every window fits and can be read.** Many menus overflow today and their text can't be read. Review every
-   window, in English and in Portuguese (whose texts run longer): main menu, campaign setup, options, save and
-   load, pause, company screen, settlement window (tavern, market, contracts), retreat, battle HUD, unit panel,
-   tooltips and the combat log. Fix each one so nothing overflows or gets cut off: text wraps or scrolls, panels
-   size to their content and stay inside the screen, and no font is too small to read.
-3. **Screen resolutions.** The game draws a 1280x720 canvas and scales it (`canvas_items`, aspect `keep`). Make
-   the interface fit correctly at common sizes: 1280x720, 1366x768, 1600x900, 1920x1080, 2560x1440, 16:10 and
-   ultrawide. Anchor the HUD and windows to the screen edges, so wider screens get more map instead of black
-   bars. Add a resolution / window mode / interface scale option. Add a test option that takes screenshots of
-   every window at each size, to check them in one go.
+2. ~~**Every window fits and can be read.**~~ Done: every window was reviewed in English and Portuguese, with
+   crowded cases (a city with 7 recruits, a full company with level-ups, injuries and a full stash, the biggest
+   warband, long names and tooltips). Map windows grow to their content up to the screen and scroll beyond it,
+   and so does the battle's end window; varying texts wrap or end in "..." with the whole text on hover;
+   tooltips wrap; the map's bottom bar is taller, so its hint fits in Portuguese; the smallest fonts went from
+   11 to 12 px. The rules are in the README ("Interface layout").
+3. **Screen resolutions.** The game draws a 1280x720 canvas and scales it (`canvas_items`, aspect `keep`).
+   - done: in a window, the game opens at the largest 16:9 size that fits the screen's free area (it used to
+     open at 1280x720, cut off on a 1366x768 screen and small on a 1080p one);
+   - make the interface fit correctly at common sizes: 1280x720, 1366x768, 1600x900, 1920x1080, 2560x1440,
+     16:10 and ultrawide. Anchor the HUD and windows to the screen edges, so wider screens get more map instead
+     of black bars;
+   - add a resolution / window mode / interface scale option;
+   - add a test option that takes screenshots of every window at each size, to check them in one go.
 4. **Quest window.** A window to review the company's contract: what to do, the target and where it is (with a
    button to show it on the map), who gave it, the reward, the days left and the progress. It opens from a HUD
    button and with `J`, and becomes the contracts journal in the next step.

@@ -9,7 +9,7 @@ const SECONDS_PER_DAY := 20.0
 const PLAYER_SPEED := 18.0       # open-field tiles per day
 const UI_RIGHT := 952.0          # where the right panel starts (screen coordinates)
 const UI_TOP := 60.0
-const UI_BOTTOM := 662.0
+const UI_BOTTOM := 650.0        # where the bottom bar starts
 const CAMERA_PAN_SPEED := 700.0
 
 var world: WorldState

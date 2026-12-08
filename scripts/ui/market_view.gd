@@ -84,8 +84,8 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 		var text := VBoxContainer.new()
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.add_theme_constant_override("separation", 0)
-		text.add_child(UIStyle.label(GameData.item_name(id), 14))
-		text.add_child(UIStyle.label(GameData.item_summary(id), 12, UIStyle.MUTED))
+		text.add_child(UIStyle.wrapped_label(GameData.item_name(id), 14, UIStyle.TEXT))
+		text.add_child(UIStyle.wrapped_label(GameData.item_summary(id), 13, UIStyle.MUTED))
 		row.add_child(text)
 		var price := int(GameData.item(id).get("price", 0)) if buying else GameData.sell_price(id)
 		var b := UIStyle.button((tr("Buy  %d") if buying else tr("Sell  %d")) % price, 140)

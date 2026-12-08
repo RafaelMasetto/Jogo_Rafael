@@ -36,6 +36,7 @@ var _tooltip_label: Label
 var _end_overlay: ColorRect
 var _end_title: Label
 var _end_body: Label
+var _end_scroll: ScrollContainer
 var _end_button: Button
 var _end_panel: PanelContainer
 var _shown_unit: BattleUnit = null
@@ -232,7 +233,7 @@ func open_retreat_dialog() -> void:
 
 
 func set_tooltip(text: String) -> void:
-	_tooltip_label.text = text
+	UIStyle.set_tooltip_text(_tooltip_label, text)
 	_tooltip.visible = text != ""
 	if _tooltip.visible:
 		_tooltip.reset_size()
@@ -254,9 +255,11 @@ func show_end(title: String, good: bool, body: String, button_text: String) -> v
 
 ## The window grows with the text (big company = long list) and stays centered.
 func _fit_end_panel() -> void:
+	# A long report (big company, much loot) scrolls instead of running off the screen.
+	_end_scroll.custom_minimum_size.y = minf(_end_body.get_combined_minimum_size().y, UIStyle.SCREEN.y - 260.0)
 	_end_panel.size = Vector2(560, 0)
 	_end_panel.reset_size()
-	_end_panel.position = (UIStyle.SCREEN - _end_panel.size) / 2.0
+	_end_panel.position = ((UIStyle.SCREEN - _end_panel.size) / 2.0).max(Vector2(UIStyle.MODAL_MARGIN, UIStyle.MODAL_MARGIN))
 
 
 # ------------------------------------------------------------------ building
@@ -442,7 +445,11 @@ func _build_end_panel() -> void:
 	_end_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_end_button.pressed.connect(func(): restart_requested.emit())
 	col.add_child(_end_title)
-	col.add_child(_end_body)
+	_end_scroll = ScrollContainer.new()
+	_end_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_end_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_end_scroll.add_child(_end_body)
+	col.add_child(_end_scroll)
 	col.add_child(_end_button)
 
 

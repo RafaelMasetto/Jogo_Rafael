@@ -89,11 +89,16 @@ func _build_roster() -> Control:
 		lines.add_theme_constant_override("separation", 0)
 		var pending := m.level_ups > 0 or m.talent_points > 0
 		var mark := "  ▲" if pending else ""
-		lines.add_child(UIStyle.label(m.display_name + mark, 14, UIStyle.GOLD if pending else UIStyle.TEXT))
+		lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var name_line := UIStyle.trimmed_label(m.display_name + mark, 14, UIStyle.GOLD if pending else UIStyle.TEXT)
+		name_line.mouse_filter = Control.MOUSE_FILTER_IGNORE  # the click belongs to the button
+		lines.add_child(name_line)
 		var sub_text := tr("%s · level %d · %d/%d") % [m.full_title(), m.level, m.hp, m.max_hp]
 		if not m.injuries.is_empty():
 			sub_text += " · " + tr("wounded")
-		lines.add_child(UIStyle.label(sub_text, 12, UIStyle.BAD if not m.injuries.is_empty() else UIStyle.MUTED))
+		var sub_line := UIStyle.trimmed_label(sub_text, 13, UIStyle.BAD if not m.injuries.is_empty() else UIStyle.MUTED)
+		sub_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lines.add_child(sub_line)
 		row.add_child(lines)
 		b.add_child(row)
 		list.add_child(b)
@@ -148,10 +153,10 @@ func _build_detail(m: Combatant) -> Control:
 		trait_text += " " + tr("Too heavy to fly in %s.") % GameData.item_name(m.body_id).to_lower()
 	info.add_child(UIStyle.wrapped_label(trait_text, 13, Color(0.7, 0.82, 0.95)))
 	if not m.talents.is_empty():
-		info.add_child(UIStyle.label(tr("Talents: %s") % m.talent_names(), 13, Color(0.85, 0.78, 0.55)))
+		info.add_child(UIStyle.wrapped_label(tr("Talents: %s") % m.talent_names(), 13, Color(0.85, 0.78, 0.55)))
 	if not m.injuries.is_empty():
 		var texts: Array = m.injuries.map(func(inj): return m.injury_text(inj))
-		info.add_child(UIStyle.label(tr("Wounded: %s") % ", ".join(texts), 13, UIStyle.BAD))
+		info.add_child(UIStyle.wrapped_label(tr("Wounded: %s") % ", ".join(texts), 13, UIStyle.BAD))
 	top.add_child(info)
 	col.add_child(top)
 
@@ -219,7 +224,7 @@ func _build_gear(m: Combatant) -> Control:
 		var summary := GameData.item_summary(id)
 		if slot == "shield" and id == "" and m.is_two_handed():
 			summary = tr("the two-handed weapon takes both hands")
-		text.add_child(UIStyle.label(summary, 12, UIStyle.MUTED))
+		text.add_child(UIStyle.wrapped_label(summary, 13, UIStyle.MUTED))
 		row.add_child(text)
 		if slot != "weapon" and id != "":
 			var off := UIStyle.small_button(tr("Remove"), 80)
@@ -241,8 +246,7 @@ func _build_level_up(m: Combatant) -> Control:
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 10)
 	var extra := "  " + tr("(%d more after this one)") % (m.level_ups - 1) if m.level_ups > 1 else ""
-	var title := UIStyle.label(tr("▲ Level up! Pick %d stats%s:") % [GameData.LEVEL_UP_PICKS, extra], 15, UIStyle.GOLD)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title := UIStyle.wrapped_label(tr("▲ Level up! Pick %d stats%s:") % [GameData.LEVEL_UP_PICKS, extra], 15, UIStyle.GOLD)
 	title_row.add_child(title)
 	var confirm := UIStyle.small_button(tr("Confirm (%d/%d)") % [_picks.size(), GameData.LEVEL_UP_PICKS], 180)
 	confirm.disabled = _picks.size() != GameData.LEVEL_UP_PICKS
@@ -256,6 +260,7 @@ func _build_level_up(m: Combatant) -> Control:
 	for stat in GameData.LEVEL_UP_STATS:
 		var field: String = stat[0]
 		var b := UIStyle.small_button("%s  +%d" % [tr(stat[1]), int(m.level_rolls.get(field, 0))], 0)
+		b.clip_text = true  # a long stat name must not widen the window
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
 		b.button_pressed = _picks.has(field)
@@ -290,7 +295,7 @@ func _build_talents(m: Combatant) -> Control:
 	title_row.add_child(learn)
 	col.add_child(title_row)
 	var grid := GridContainer.new()
-	grid.columns = 4
+	grid.columns = 3  # talent names run long, in Portuguese most of all
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 4)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -298,6 +303,7 @@ func _build_talents(m: Combatant) -> Control:
 		var info: Dictionary = GameData.TALENTS[id]
 		var locked := m.level < int(info["level"])
 		var b := UIStyle.small_button(GameData.talent_name(id) if not locked else tr("%s (lv. %d)") % [GameData.talent_name(id), info["level"]], 0)
+		b.clip_text = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
 		b.disabled = locked
@@ -330,15 +336,18 @@ func _build_stash(m: Combatant) -> Control:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		row.add_child(_item_icon(id))
-		var name_label := UIStyle.label("%s  —  %s" % [GameData.item_name(id), GameData.item_summary(id)], 13)
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name_label)
+		# Name and stats on top, what it replaces below; both wrap, so a long item never widens
+		# the window.
+		var text := VBoxContainer.new()
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.add_theme_constant_override("separation", 0)
+		text.add_child(UIStyle.wrapped_label("%s  —  %s" % [GameData.item_name(id), GameData.item_summary(id)], 14, UIStyle.TEXT))
 		var current := m.gear(GameData.item_slot(id))
 		var replaced := GameData.item_name(current) if current != "" else tr("nothing")
 		if GameData.is_two_handed(id) and m.has_shield():
 			replaced = tr("%s and the shield") % replaced
-		var hint := UIStyle.label(tr("replaces: %s") % replaced, 12, UIStyle.MUTED)
-		row.add_child(hint)
+		text.add_child(UIStyle.wrapped_label(tr("replaces: %s") % replaced, 13, UIStyle.MUTED))
+		row.add_child(text)
 		var b := UIStyle.small_button(tr("Equip"), 100)
 		b.disabled = not m.can_equip(id)
 		b.tooltip_text = m.equip_block_reason(id)

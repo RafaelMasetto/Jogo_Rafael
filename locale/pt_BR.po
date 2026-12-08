@@ -1647,6 +1647,54 @@ msgstr "Espadão"
 msgid "Two-handed sword: huge, accurate blows, but slow."
 msgstr "Espada de duas mãos: golpes enormes e certeiros, mas lentos."
 
+#. data table: item dagger
+msgid "Dagger"
+msgstr "Adaga"
+
+#. data table: item dagger
+msgid "Quick and cheap: 3 AP a stab. Each blow is weak, so armor takes more off it."
+msgstr "Rápida e barata: 3 PA por golpe. Cada golpe é fraco, então a armadura tira mais dele."
+
+#. data table: item club
+msgid "Club"
+msgstr "Porrete"
+
+#. data table: item club
+msgid "A cudgel of hard wood. Cheap, and it does the job."
+msgstr "Um porrete de madeira dura. Barato, e resolve."
+
+#. data table: item cleaver
+msgid "Cleaver"
+msgstr "Cutelo"
+
+#. data table: item cleaver
+msgid "A butcher's cleaver taken to war. Cheap and brutal."
+msgstr "Um cutelo de açougueiro levado à guerra. Barato e brutal."
+
+#. data table: item hammer
+msgid "War hammer"
+msgstr "Martelo de guerra"
+
+#. data table: item hammer
+msgid "Its head punches through mail. Ignores 1 point of armor."
+msgstr "A cabeça atravessa a malha. Ignora 1 ponto de armadura."
+
+#. data table: item flail
+msgid "Flail"
+msgstr "Mangual"
+
+#. data table: item flail
+msgid "The chain swings around shields: the target's shield defense does not count. Clumsy."
+msgstr "A corrente contorna escudos: a defesa do escudo do alvo não conta. Desajeitado."
+
+#. data table: item crossbow
+msgid "Crossbow"
+msgstr "Besta"
+
+#. data table: item crossbow
+msgid "Shoots from 2 to 6 tiles. Slow to reload, but the bolt hits hard and ignores 2 points of armor."
+msgstr "Atira de 2 a 6 casas. Lenta para recarregar, mas o virote bate forte e ignora 2 pontos de armadura."
+
 #. data table: item orc_cleaver
 msgid "Orc cleaver"
 msgstr "Cutelo orc"
@@ -1694,6 +1742,14 @@ msgstr "Lança goblin"
 #. data table: item goblin_spear
 msgid "A crooked pole with a scrap-iron point. Reaches 2 tiles."
 msgstr "Uma vara torta com ponta de sucata. Alcança 2 casas."
+
+#. data table: item goblin_sickle
+msgid "Goblin sickle"
+msgstr "Foice goblin"
+
+#. data table: item goblin_sickle
+msgid "A rusty reaping hook, sharpened for throats. 3 AP a cut."
+msgstr "Uma foice enferrujada, afiada para gargantas. 3 PA por corte."
 
 #. data table: item goblin_bow
 msgid "Goblin bow"

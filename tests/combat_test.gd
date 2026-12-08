@@ -98,6 +98,7 @@ func _test_line_of_sight() -> void:
 
 	var archer := _add_unit(b, "archer", GameData.TEAM_PLAYER, Vector2i(2, 3))
 	var target := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(5, 3))
+	target.data.shield_id = ""  # raiders may carry one: these chances are without it
 	_check(b.reaches(archer, target.cell, archer.cell), "a bow reaches a target 3 tiles away with a clear path")
 	var base := b.hit_chance(archer, target, archer.cell)
 	_check(base == 70 - 10 + 0, "base bow chance (no extra distance or cover): %d" % base)

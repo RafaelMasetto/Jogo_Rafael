@@ -115,8 +115,11 @@ func _test_combatants() -> void:
 	for person in [goblin, human]:
 		person.sex = "male"
 		person.head_id = ""  # a goblin's tall red cap would stand above a man's hood
-	var goblin_img := PixelArt.unit_texture(goblin, 1).get_image()
-	_check(goblin_img.get_used_rect().size.y < PixelArt.unit_texture(human, 1).get_image().get_used_rect().size.y,
+	_check(PixelArt.unit_texture(goblin, 1).get_image().get_data() != PixelArt.unit_texture(human, 1).get_image().get_data(),
+		"a goblin does not look like a man")
+	# Their bodies (a hair look or a tall cap can stand above a man's head).
+	var sets := Paperdoll._sets()
+	_check(int(sets["goblin_male"]["feet"]) - int(sets["goblin_male"]["top"]) < int(sets["human_male"]["feet"]) - int(sets["human_male"]["top"]),
 		"goblins are shorter than men")
 	# Enemy races stay out of the company.
 	for race_id in ["orc", "goblin", "skeleton", "draugr", "beast"]:

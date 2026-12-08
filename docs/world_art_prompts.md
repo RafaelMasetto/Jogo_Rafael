@@ -4,6 +4,21 @@ Prompts for the world map art (the *World art* step of `docs/todo.md`). The tone
 weathered, overcast; mud, palisades, gibbets, dead trees. Everything ends up in one muted palette of 32 colours
 (`tools/snap_palette.gd`).
 
+## Art direction
+
+Since 2026-12-08 every **new** piece of pixel art steers toward the look of The Iron Oath. Take its qualities,
+never its assets or its exact look:
+
+- packed with detail at a size that can hold it: armour plates, straps, worn cloth, cracked timber, wet stone;
+- careful, detailed shading and crisp pixels (no blur, no soft gradients on the figures themselves);
+- dark and muted, lit by warm firelight or cold daylight, with clear light and shadow sides;
+- battle figures bigger than today's, with many animation frames (idle breathing, wind-up and follow-through,
+  hit reactions, brutal deaths); battlefields layered, with depth.
+
+In PixelLab ask for high detail and detailed shading, and pick the larger sizes. Don't match a new piece to the
+older, simpler art already in the game: that art gets redrawn later (art step 10 of `docs/todo.md`). Painted
+art (portraits, location pictures, talents) stays painted and must sit well beside the pixel art.
+
 ## Which tool
 
 - **Ground**: PixelLab `create_topdown_tileset`, `mode="pro"`, 32 px tiles, transition 0.25 (a low bank), with the
@@ -12,7 +27,7 @@ weathered, overcast; mud, palisades, gibbets, dead trees. Everything ends up in 
   are in `art_source/pixellab/world/ids.md`), and then takes no `lower_walkable` / `upper_walkable` for them.
   15 generations each.
 - **Forests, hills, mountains, settlements, lairs, bridges**: PixelLab `create_map_object` (1 generation each),
-  high top-down view, medium shading and detail. Then snap the colours to the palette:
+  high top-down view, detailed shading and high detail (see "Art direction"; the pieces made before 2026-12-08 used medium shading and detail). Then snap the colours to the palette:
 
   ```
   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/snap_palette.gd -- INPUT OUTPUT.png

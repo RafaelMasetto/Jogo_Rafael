@@ -206,11 +206,12 @@ func is_beast() -> bool:
 
 # ------------------------------------------------------------------ gear
 
-## Total armor (body + helmet + the dwarves' thick skin): taken off every blow received.
+## Total armor (body + helmet + the dwarves' thick skin + talents): taken off every blow received.
 func total_armor() -> int:
 	var natural := GameData.THICK_SKIN_ARMOR if has_trait("thick_skin") else 0
 	natural += int(GameData.CLASSES.get(class_id, {}).get("natural_armor", 0))  # beasts' hide and chitin
-	return int(GameData.item(body_id).get("armor", 0)) + int(GameData.item(head_id).get("armor", 0)) + natural
+	return int(GameData.item(body_id).get("armor", 0)) + int(GameData.item(head_id).get("armor", 0)) + natural \
+		+ talent_mod("armor")
 
 
 ## Weight of the armor, helmet and shield (the weapon does not weigh on initiative).
@@ -228,9 +229,14 @@ func weight_penalty() -> int:
 	return gear_weight()
 
 
-## Initiative used in battle: the base minus the gear weight.
+## Initiative used in battle: the base minus the gear weight, plus talents.
 func current_initiative() -> int:
-	return initiative - weight_penalty()
+	return initiative - weight_penalty() + talent_mod("initiative")
+
+
+## Resolve for morale checks: the stat plus talents that depend on the gear (Unyielding).
+func morale_resolve() -> int:
+	return resolve + talent_mod("resolve")
 
 
 func has_shield() -> bool:
@@ -247,22 +253,47 @@ func shield_defense(ranged: bool) -> int:
 	return value
 
 
-## Total defense against an attack: the stat plus the shield.
+## Total defense against an attack: the stat plus the shield and talents.
 func defense(ranged: bool) -> int:
-	return (ranged_defense if ranged else melee_defense) + shield_defense(ranged)
+	return (ranged_defense if ranged else melee_defense) + shield_defense(ranged) \
+		+ talent_mod("ranged_defense" if ranged else "defense")
 
 
 func is_two_handed() -> bool:
 	return GameData.is_two_handed(weapon_id)
 
 
-## AP of one attack with the current weapon (Brute force: two-handed melee costs 1 less).
+## AP of one attack with the current weapon (Brute force: two-handed melee costs 1 less; Flurry and
+## Quick stab: 1 less with their weapons). Talents never take it below GameData.MIN_ATTACK_AP.
 func attack_ap() -> int:
 	var w := weapon()
-	var ap := int(w["ap"])
+	var base := int(w["ap"])
+	var ap := base + talent_mod("attack_ap")
 	if has_talent("brute_force") and is_two_handed() and not w["ranged"]:
 		ap -= 1
-	return ap
+	return maxi(mini(base, GameData.MIN_ATTACK_AP), ap)
+
+
+## Damage of the current weapon before armor (x = minimum, y = maximum), with talent bonuses.
+func weapon_damage() -> Vector2i:
+	var w := weapon()
+	var bonus := talent_mod("damage")
+	return Vector2i(int(w["min_dmg"]) + bonus, int(w["max_dmg"]) + bonus)
+
+
+## Points of the target's armor each blow ignores: the weapon's "pierce" plus talents.
+func armor_pierce() -> int:
+	return int(weapon().get("pierce", 0)) + talent_mod("pierce")
+
+
+## Type of the current weapon ("sword", "axe", ... see GameData.WEAPON_FAMILIES).
+func weapon_family() -> String:
+	return str(weapon().get("family", ""))
+
+
+## "light" or "heavy" (no body armor counts as light).
+func armor_type() -> String:
+	return str(GameData.item(body_id).get("type", "light"))
 
 
 ## Maximum range of the current weapon (Eagle eye: bows reach 1 tile farther).
@@ -421,26 +452,79 @@ func apply_level_up(fields: Array, rng: RandomNumberGenerator) -> bool:
 	return true
 
 
-# ------------------------------------------------------------------ talents
+# ------------------------------------------------------------------ talents (the talent tree)
 
 func has_talent(id: String) -> bool:
 	return talents.has(id)
 
 
-## Minimum level to learn the talent.
+## Minimum level to learn the talent (from its tier; see GameData.TALENT_TIER_LEVELS).
 static func talent_level(id: String) -> int:
-	return int(GameData.TALENTS.get(id, {}).get("level", 99))
+	return GameData.talent_tier_level(id)
 
 
-## Can they learn it now? Needs a point, the level, and not having it yet.
+## Does the branch work with what they wield and wear now? (See GameData.TALENT_BRANCHES "when".)
+func branch_active(branch: String) -> bool:
+	var rule = GameData.TALENT_BRANCHES.get(branch, {}).get("when", "")
+	if rule is Array:
+		return rule.has(weapon_family())
+	var when := str(rule)
+	match when:
+		"":
+			return true
+		"light", "heavy":
+			return armor_type() == when
+		"shield":
+			return has_shield()
+	return weapon_family() == when
+
+
+## Does the talent's bonus count right now? (A sword talent does nothing with a spear in hand.)
+func talent_active(id: String) -> bool:
+	return branch_active(GameData.talent_branch(id))
+
+
+## Sum of one talent bonus ("hit", "defense", ... see GameData.TALENT_MOD_KEYS) from the talents
+## they know whose branch works with the current gear.
+func talent_mod(key: String) -> int:
+	var total := 0
+	for id in talents:
+		var mods: Dictionary = GameData.TALENTS.get(id, {}).get("mods", {})
+		if mods.has(key) and talent_active(id):
+			total += int(mods[key])
+	return total
+
+
+## Can they learn it now? Needs a point, the level, the tier before it in the same branch,
+## and not having it yet.
 func can_learn_talent(id: String) -> bool:
-	return GameData.TALENTS.has(id) and talent_points > 0 and not has_talent(id) \
-		and level >= talent_level(id)
+	return talent_block_reason(id) == ""
+
+
+## Why the talent cannot be learned now ("" if it can).
+func talent_block_reason(id: String) -> String:
+	if not GameData.TALENTS.has(id):
+		return Loc.t("No such talent.")
+	if has_talent(id):
+		return Loc.t("Already learned.")
+	if level < talent_level(id):
+		return Loc.t("Unlocks at level %d.") % talent_level(id)
+	var before := GameData.talent_prereq(id)
+	if before != "" and not has_talent(before):
+		return Loc.t("Learn %s first.") % GameData.talent_name(before)
+	if talent_points <= 0:
+		return Loc.t("No talent points left: they come with each new level.")
+	return ""
 
 
 ## Talents not learned yet (in GameData.TALENTS order), learnable or not.
 func missing_talents() -> Array:
 	return GameData.TALENTS.keys().filter(func(id): return not has_talent(id))
+
+
+## Talents they could learn right now.
+func learnable_talents() -> Array:
+	return GameData.TALENTS.keys().filter(func(id): return can_learn_talent(id))
 
 
 func learn_talent(id: String) -> bool:

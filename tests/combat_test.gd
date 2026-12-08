@@ -22,6 +22,7 @@ func _ready() -> void:
 	_test_injuries()
 	_test_shields()
 	_test_talents()
+	_test_talent_tree_in_battle()
 	_test_races()
 	_test_race_movement()
 	_test_campaign_results()
@@ -303,6 +304,117 @@ func _test_shields() -> void:
 
 # ------------------------------------------------------------------ talents
 
+## The talent tree's bonuses in battle: they count only with the right weapon, armor or shield.
+func _test_talent_tree_in_battle() -> void:
+	var b := _make_battle()
+	var hero := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 3))
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(5, 3))
+	foe.data.shield_id = ""
+	foe.data.body_id = ""
+	foe.data.head_id = ""
+	hero.data.weapon_id = "sword"
+
+	# Hit: Sword drills only with a sword in hand.
+	var base := b.hit_chance(hero, foe, hero.cell)
+	hero.data.talents.append("sword_drills")
+	_check(b.hit_chance(hero, foe, hero.cell) == base + 5, "sword drills: +5 to hit with a sword")
+	hero.data.weapon_id = "axe"
+	var axe_base := b.hit_chance(hero, foe, hero.cell)
+	hero.data.talents.erase("sword_drills")
+	_check(b.hit_chance(hero, foe, hero.cell) == axe_base, "sword drills do nothing with an axe")
+	hero.data.weapon_id = "sword"
+
+	# Parry (Defense) and Flurry (AP) with a sword.
+	var def := hero.data.defense(false)
+	hero.data.talents.append("parry")
+	_check(hero.data.defense(false) == def + 5 and hero.data.defense(true) == hero.data.ranged_defense + hero.data.shield_defense(true), "parry: +5 Defense, not Ranged Def.")
+	hero.data.talents.append("flurry")
+	_check(hero.data.attack_ap() == 3, "flurry: a sword attack costs 3 AP")
+	hero.data.weapon_id = "spear"
+	_check(hero.data.attack_ap() == int(GameData.WEAPONS["spear"]["ap"]) and hero.data.defense(false) == def, "sword talents do nothing with a spear")
+	hero.data.weapon_id = "dagger"
+	hero.data.talents.append("quick_stab")
+	hero.data.talents.append("brute_force")
+	_check(hero.data.attack_ap() == GameData.MIN_ATTACK_AP, "quick stab: a dagger attack costs 2 AP, never less")
+	hero.data.talents = []
+	hero.data.weapon_id = "sword"
+
+	# Damage and armor: Cleave (axes) and Find the gap (daggers).
+	foe.data.body_id = "chainmail"
+	hero.data.weapon_id = "axe"
+	var hit := b.damage_range(hero, foe)
+	hero.data.talents.append("cleave")
+	_check(b.damage_range(hero, foe) == hit + Vector2i(3, 3), "cleave: +3 damage with an axe")
+	hero.data.weapon_id = "dagger"
+	var stab := b.damage_range(hero, foe)
+	hero.data.talents.append("find_the_gap")
+	_check(b.damage_range(hero, foe) == stab + Vector2i(3, 3), "find the gap: a dagger ignores 3 armor (chainmail has 3)")
+	hero.data.talents = []
+	foe.data.body_id = ""
+
+	# Hew: the target's shield counts half against an axe.
+	hero.data.weapon_id = "axe"
+	foe.data.shield_id = "wooden_shield"
+	var shielded := b.hit_chance(hero, foe, hero.cell)
+	hero.data.talents.append("hew")
+	_check(b.hit_chance(hero, foe, hero.cell) == shielded + 5, "hew: a wooden shield takes 5% off instead of 10%")
+	hero.data.talents = []
+	foe.data.shield_id = ""
+
+	# Flanker: only when another ally is already next to the target.
+	hero.data.weapon_id = "sword"
+	hero.data.talents.append("flanker")
+	var alone := b.hit_chance(hero, foe, hero.cell)
+	var mate := _add_unit(b, "spearman", GameData.TEAM_PLAYER, Vector2i(5, 2))
+	_check(b.hit_chance(hero, foe, hero.cell) == alone + 10 + 10, "flanker: +10 on top of the surround bonus")
+	b.units.erase(mate)
+	hero.data.talents = []
+
+	# Shield brother: allies next to them get +5 Defense (melee only), with a shield in hand.
+	var brother := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 2))
+	brother.data.shield_id = "wooden_shield"
+	foe.data.weapon_id = "axe"
+	var guarded := b.hit_chance(foe, hero, foe.cell)
+	brother.data.talents.append("shield_brother")
+	_check(b.hit_chance(foe, hero, foe.cell) == guarded - 5, "shield brother: an ally next to them is 5% harder to hit")
+	brother.data.shield_id = ""
+	_check(b.hit_chance(foe, hero, foe.cell) == guarded, "shield brother needs a shield")
+	b.units.erase(brother)
+
+	# Steady wall: Shield Wall gives 10 more.
+	hero.data.shield_id = "wooden_shield"
+	hero.set_shield_wall(true)
+	var wall := b.hit_chance(foe, hero, foe.cell)
+	hero.data.talents.append("steady_wall")
+	_check(b.hit_chance(foe, hero, foe.cell) == wall - 10 and b.shield_wall_bonus(hero) == GameData.SHIELD_WALL_BONUS + 10, "steady wall: +10 to the wall")
+	hero.set_shield_wall(false)
+	hero.data.talents = []
+
+	# Light step: 1 free tile each turn, only in light armor.
+	hero.data.body_id = "leather_armor"
+	hero.data.talents.append("light_step")
+	_check(b.turn_free_steps(hero) == 1, "light step: 1 free tile in leather")
+	hero.data.body_id = "chainmail"
+	_check(b.turn_free_steps(hero) == 0, "light step does nothing in chainmail")
+	hero.data.talents = []
+
+	# Unyielding: Resolve for morale checks in heavy armor.
+	hero.data.talents.append("unyielding")
+	_check(hero.data.morale_resolve() == hero.data.resolve + 10, "unyielding: +10 Resolve in chainmail")
+	hero.data.body_id = ""
+	_check(hero.data.morale_resolve() == hero.data.resolve, "unyielding does nothing without heavy armor")
+	hero.data.talents = []
+
+	# Keep at bay: free attacks with a spear.
+	hero.data.weapon_id = "spear"
+	var free_base := b.hit_chance(hero, foe, hero.cell, Battle.NO_CELL, true)
+	var normal := b.hit_chance(hero, foe, hero.cell)
+	hero.data.talents.append("keep_at_bay")
+	_check(b.hit_chance(hero, foe, hero.cell, Battle.NO_CELL, true) == free_base + 15, "keep at bay: free attacks +15 with a spear")
+	_check(b.hit_chance(hero, foe, hero.cell) == normal, "keep at bay: normal attacks unchanged")
+	hero.data.talents = []
+
+
 func _test_talents() -> void:
 	var m := Combatant.create("archer", _rng, false)
 	_check(m.talent_points == 0 and not m.can_learn_talent("sturdy"), "level 1: no talent points")
@@ -315,9 +427,10 @@ func _test_talents() -> void:
 	_check(not m.missing_talents().has("sturdy") and m.missing_talents().size() == GameData.TALENTS.size() - 1, "a learned talent leaves the list")
 	var fearless := Combatant.create("spearman", _rng, false)
 	fearless.level = 4
-	fearless.talent_points = 1
+	fearless.talent_points = 2
 	var resolve := fearless.resolve
-	_check(fearless.learn_talent("fearless") and fearless.resolve == resolve + 10, "fearless: +10 Resolve")
+	_check(not fearless.can_learn_talent("fearless"), "fearless needs the tier before it (quick learner)")
+	_check(fearless.learn_talent("quick_learner") and fearless.learn_talent("fearless") and fearless.resolve == resolve + 10, "fearless: +10 Resolve")
 
 	var a := Combatant.create("archer", _rng, false, "elf")  # elf: without the human bonus
 	a.talents.append("quick_learner")

@@ -59,9 +59,11 @@ const COVER_PENALTY := 10
 ## Weapons. "price" is the market price; "sprite" is the 16x20 drawing used (see PixelArt);
 ## "art" is the PixelLab picture in assets/units/weapons/ held by paper-doll figures, and "art_tint"
 ## recolours it (see Paperdoll._tint: "steel" turns a rusted picture into clean metal, a stand-in).
+## "family" is the weapon type the talent tree works with (see WEAPON_FAMILIES and TALENT_BRANCHES).
 const WEAPONS := {
 	"sword": {
 		"name": "Sword",
+		"family": "sword",
 		"min_dmg": 10, "max_dmg": 16,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -72,6 +74,7 @@ const WEAPONS := {
 	},
 	"broadsword": {
 		"name": "Broadsword",
+		"family": "sword",
 		"min_dmg": 13, "max_dmg": 20,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -82,6 +85,7 @@ const WEAPONS := {
 	},
 	"spear": {
 		"name": "Spear",
+		"family": "spear",
 		"min_dmg": 8, "max_dmg": 13,
 		"ap": 5,
 		"min_range": 1, "max_range": 2,
@@ -92,6 +96,7 @@ const WEAPONS := {
 	},
 	"war_spear": {
 		"name": "War spear",
+		"family": "spear",
 		"min_dmg": 11, "max_dmg": 17,
 		"ap": 5,
 		"min_range": 1, "max_range": 2,
@@ -103,6 +108,7 @@ const WEAPONS := {
 	},
 	"axe": {
 		"name": "Axe",
+		"family": "axe",
 		"min_dmg": 12, "max_dmg": 18,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
@@ -113,6 +119,7 @@ const WEAPONS := {
 	},
 	"war_axe": {
 		"name": "War axe",
+		"family": "axe",
 		"min_dmg": 16, "max_dmg": 24,
 		"ap": 6,
 		"min_range": 1, "max_range": 1,
@@ -124,6 +131,7 @@ const WEAPONS := {
 	},
 	"bow": {
 		"name": "Bow",
+		"family": "bow",
 		"min_dmg": 8, "max_dmg": 13,
 		"ap": 5,
 		"min_range": 2, "max_range": 6,
@@ -135,6 +143,7 @@ const WEAPONS := {
 	},
 	"longbow": {
 		"name": "Longbow",
+		"family": "bow",
 		"min_dmg": 10, "max_dmg": 16,
 		"ap": 5,
 		"min_range": 2, "max_range": 7,
@@ -146,6 +155,7 @@ const WEAPONS := {
 	},
 	"greatsword": {
 		"name": "Greatsword",
+		"family": "sword",
 		"min_dmg": 17, "max_dmg": 25,
 		"ap": 6,
 		"min_range": 1, "max_range": 1,
@@ -157,6 +167,7 @@ const WEAPONS := {
 	},
 	"dagger": {
 		"name": "Dagger",
+		"family": "dagger",
 		"min_dmg": 6, "max_dmg": 11,
 		"ap": 3,
 		"min_range": 1, "max_range": 1,
@@ -167,6 +178,7 @@ const WEAPONS := {
 	},
 	"club": {
 		"name": "Club",
+		"family": "mace",
 		"min_dmg": 8, "max_dmg": 13,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -177,6 +189,7 @@ const WEAPONS := {
 	},
 	"cleaver": {
 		"name": "Cleaver",
+		"family": "axe",
 		"min_dmg": 10, "max_dmg": 15,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -187,6 +200,7 @@ const WEAPONS := {
 	},
 	"hammer": {
 		"name": "War hammer",
+		"family": "mace",
 		"min_dmg": 9, "max_dmg": 15,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -198,6 +212,7 @@ const WEAPONS := {
 	},
 	"flail": {
 		"name": "Flail",
+		"family": "mace",
 		"min_dmg": 9, "max_dmg": 15,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
@@ -209,6 +224,7 @@ const WEAPONS := {
 	},
 	"crossbow": {
 		"name": "Crossbow",
+		"family": "crossbow",
 		"min_dmg": 13, "max_dmg": 20,
 		"ap": 6,
 		"min_range": 2, "max_range": 6,
@@ -223,6 +239,7 @@ const WEAPONS := {
 	# but the company can take them from the field, use them and sell them.
 	"orc_cleaver": {
 		"name": "Orc cleaver",
+		"family": "axe",
 		"min_dmg": 13, "max_dmg": 19,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
@@ -233,6 +250,7 @@ const WEAPONS := {
 	},
 	"orc_axe": {
 		"name": "Orc axe",
+		"family": "axe",
 		"min_dmg": 14, "max_dmg": 21,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
@@ -243,6 +261,7 @@ const WEAPONS := {
 	},
 	"spiked_club": {
 		"name": "Spiked club",
+		"family": "mace",
 		"min_dmg": 10, "max_dmg": 16,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -254,6 +273,7 @@ const WEAPONS := {
 	},
 	"horn_bow": {
 		"name": "Horn bow",
+		"family": "bow",
 		"min_dmg": 9, "max_dmg": 15,
 		"ap": 5,
 		"min_range": 2, "max_range": 6,
@@ -265,6 +285,7 @@ const WEAPONS := {
 	},
 	"goblin_shiv": {
 		"name": "Goblin shiv",
+		"family": "dagger",
 		"min_dmg": 6, "max_dmg": 10,
 		"ap": 3,
 		"min_range": 1, "max_range": 1,
@@ -275,6 +296,7 @@ const WEAPONS := {
 	},
 	"goblin_spear": {
 		"name": "Goblin spear",
+		"family": "spear",
 		"min_dmg": 7, "max_dmg": 11,
 		"ap": 5,
 		"min_range": 1, "max_range": 2,
@@ -285,6 +307,7 @@ const WEAPONS := {
 	},
 	"goblin_sickle": {
 		"name": "Goblin sickle",
+		"family": "dagger",
 		"min_dmg": 7, "max_dmg": 12,
 		"ap": 3,
 		"min_range": 1, "max_range": 1,
@@ -295,6 +318,7 @@ const WEAPONS := {
 	},
 	"goblin_bow": {
 		"name": "Goblin bow",
+		"family": "bow",
 		"min_dmg": 6, "max_dmg": 10,
 		"ap": 4,
 		"min_range": 2, "max_range": 5,
@@ -306,6 +330,7 @@ const WEAPONS := {
 	},
 	"rusted_sword": {
 		"name": "Rusted sword",
+		"family": "sword",
 		"min_dmg": 8, "max_dmg": 13,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -316,6 +341,7 @@ const WEAPONS := {
 	},
 	"old_spear": {
 		"name": "Barrow spear",
+		"family": "spear",
 		"min_dmg": 7, "max_dmg": 12,
 		"ap": 5,
 		"min_range": 1, "max_range": 2,
@@ -326,6 +352,7 @@ const WEAPONS := {
 	},
 	"bearded_axe": {
 		"name": "Bearded axe",
+		"family": "axe",
 		"min_dmg": 11, "max_dmg": 17,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
@@ -337,6 +364,7 @@ const WEAPONS := {
 	},
 	"flanged_mace": {
 		"name": "Flanged mace",
+		"family": "mace",
 		"min_dmg": 11, "max_dmg": 16,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -349,6 +377,7 @@ const WEAPONS := {
 	# ---- Natural weapons (beasts): never dropped, sold or worn by the company.
 	"bite": {
 		"name": "Bite",
+		"family": "natural",
 		"min_dmg": 8, "max_dmg": 13,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -360,6 +389,7 @@ const WEAPONS := {
 	},
 	"warg_bite": {
 		"name": "Crushing bite",
+		"family": "natural",
 		"min_dmg": 12, "max_dmg": 18,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -371,6 +401,7 @@ const WEAPONS := {
 	},
 	"fangs": {
 		"name": "Venom fangs",
+		"family": "natural",
 		"min_dmg": 9, "max_dmg": 14,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -383,6 +414,7 @@ const WEAPONS := {
 	},
 	"brood_fangs": {
 		"name": "Brood-mother's fangs",
+		"family": "natural",
 		"min_dmg": 13, "max_dmg": 19,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -398,11 +430,12 @@ const WEAPONS := {
 ## Body armor ("body"), helmets ("head") and shields ("shield"). The armor of each piece is added up and
 ## taken off the damage received. "weight" lowers Initiative (who acts first).
 ## "look" is the helmet's appearance (see PixelArt.unit_texture).
+## Body armor "type": "light" or "heavy", for the talent tree (no body armor counts as light).
 const ARMORS := {
-	"gambeson": {"slot": "body", "name": "Padded gambeson", "armor": 1, "weight": 0, "price": 40},
-	"leather_armor": {"slot": "body", "name": "Leather cuirass", "armor": 2, "weight": 3, "price": 100},
-	"chainmail": {"slot": "body", "name": "Chainmail", "armor": 3, "weight": 6, "price": 230},
-	"plate_armor": {"slot": "body", "name": "Plate cuirass", "armor": 5, "weight": 12, "price": 480},
+	"gambeson": {"slot": "body", "name": "Padded gambeson", "type": "light", "armor": 1, "weight": 0, "price": 40},
+	"leather_armor": {"slot": "body", "name": "Leather cuirass", "type": "light", "armor": 2, "weight": 3, "price": 100},
+	"chainmail": {"slot": "body", "name": "Chainmail", "type": "heavy", "armor": 3, "weight": 6, "price": 230},
+	"plate_armor": {"slot": "body", "name": "Plate cuirass", "type": "heavy", "armor": 5, "weight": 12, "price": 480},
 	"hood": {"slot": "head", "name": "Hood", "armor": 0, "weight": 0, "price": 10, "look": "hood"},
 	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 1, "weight": 1, "price": 80, "look": "helmet"},
 	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 2, "weight": 3, "price": 220, "look": "closed_helmet"},
@@ -429,6 +462,7 @@ const UPGRADES := {
 ## "title_female": the title of a woman of the class, where English has one ("Swordswoman");
 ## other languages give every title a woman's form (see Loc.tg).
 ## "talents": talents that come with the class (e.g. the chief knows War Cry).
+## "branches": talent tree branches that suit the class's fighting style (marked on the tree screen).
 ## "initiative" already counts the weight of that gear (e.g. 111 - 11 of weight = 100 in battle).
 ## "look": appearance details that do not come from items (mask, plume).
 ## "price": base hiring price (classes that can be recruited).
@@ -440,6 +474,7 @@ const CLASSES := {
 		"hp": 42, "melee": 65, "ranged": 25,
 		"defense": 15, "ranged_defense": 10, "initiative": 111, "resolve": 45,
 		"price": 120,
+		"branches": ["swords", "shields", "vanguard"],
 		"look": {},
 	},
 	"spearman": {
@@ -448,6 +483,7 @@ const CLASSES := {
 		"hp": 38, "melee": 60, "ranged": 25,
 		"defense": 10, "ranged_defense": 10, "initiative": 99, "resolve": 40,
 		"price": 100,
+		"branches": ["spears", "light_armor", "vanguard"],
 		"look": {},
 	},
 	"archer": {
@@ -456,6 +492,7 @@ const CLASSES := {
 		"hp": 32, "melee": 40, "ranged": 65,
 		"defense": 5, "ranged_defense": 15, "initiative": 110, "resolve": 35,
 		"price": 110,
+		"branches": ["bows", "light_armor", "skirmisher"],
 		"look": {},
 	},
 	"raider": {
@@ -827,22 +864,96 @@ const LEVEL_UP_STATS := [
 	["resolve", "Resolve", 2, 4],
 ]
 
-## Talents: each level the mercenary gets 1 point to learn one (from "level" on).
-## The effects are spread through the rules (search for has_talent("...")).
-const TALENTS := {
-	"sturdy": {"name": "Sturdy", "level": 2, "desc": "+10 max Health."},
-	"quick_learner": {"name": "Quick learner", "level": 2, "desc": "Gains 20% more XP."},
-	"broad_back": {"name": "Broad back", "level": 2, "desc": "Gear weight takes only half as much Initiative."},
-	"fleet_footed": {"name": "Fleet-footed", "level": 2, "desc": "Free attacks against them hit 25% less often."},
-	"shieldbearer": {"name": "Shieldbearer", "level": 2, "desc": "The shield defends 50% more and Shield Wall costs 2 AP less."},
-	"arcing_shot": {"name": "Arcing shot", "level": 2, "desc": "People in the way do not hinder their arrows."},
-	"fearless": {"name": "Fearless", "level": 4, "desc": "+10 Resolve and never flees (at worst becomes shaken)."},
-	"sentinel": {"name": "Sentinel", "level": 4, "desc": "Their free attacks hit 15% more often."},
-	"eagle_eye": {"name": "Eagle eye", "level": 4, "desc": "Bows reach 1 tile farther and lose only half the accuracy with distance."},
-	"brute_force": {"name": "Brute force", "level": 6, "desc": "Two-handed melee weapons cost 1 AP less."},
-	"executioner": {"name": "Executioner", "level": 6, "desc": "+30% damage against anyone below half health."},
-	"war_cry": {"name": "War cry", "level": 6, "desc": "Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale."},
+## Weapon types ("family" on each weapon) as the talent tree and the item lists name them.
+const WEAPON_FAMILIES := {
+	"sword": "Sword", "spear": "Spear", "axe": "Axe", "mace": "Blunt weapon", "dagger": "Dagger",
+	"bow": "Bow", "crossbow": "Crossbow", "natural": "Natural weapon",
 }
+
+## Talent tree: each level the mercenary gets 1 point to learn a talent. Talents sit in branches of
+## 3 tiers; a tier needs the level in TALENT_TIER_LEVELS and the tier before it in the same branch.
+## A branch's "when" says what turns its talents' "mods" on:
+##   a weapon family or a list of them (wielding that type of weapon), "light" / "heavy" (wearing that body armor;
+##   none counts as light), "shield" (carrying one) or "" (always).
+## "group" places the branch on the tree screen; "hint" is its tooltip.
+const TALENT_TIER_LEVELS := [2, 4, 6]
+const TALENT_GROUPS := {"weapons": "Weapons", "armor": "Armor", "roles": "Roles"}
+const TALENT_BRANCHES := {
+	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
+	"spears": {"name": "Spears", "group": "weapons", "when": "spear", "hint": "Works while wielding a spear."},
+	"axes": {"name": "Axes", "group": "weapons", "when": "axe", "hint": "Works while wielding an axe or a cleaver."},
+	"maces": {"name": "Maces and hammers", "group": "weapons", "when": "mace", "hint": "Works while wielding a club, mace, hammer or flail."},
+	"daggers": {"name": "Daggers", "group": "weapons", "when": "dagger", "hint": "Works while wielding a dagger or a knife."},
+	"bows": {"name": "Bows and crossbows", "group": "weapons", "when": ["bow", "crossbow"], "hint": "Works while wielding a bow or a crossbow."},
+	"light_armor": {"name": "Light armor", "group": "armor", "when": "light", "hint": "Works in a gambeson, in leather or with no body armor."},
+	"heavy_armor": {"name": "Heavy armor", "group": "armor", "when": "heavy", "hint": "Works in chainmail or plate."},
+	"shields": {"name": "Shields", "group": "armor", "when": "shield", "hint": "Works while carrying a shield."},
+	"vanguard": {"name": "Vanguard", "group": "roles", "when": "", "hint": "The front line: takes the blows and holds the enemy. Always works."},
+	"skirmisher": {"name": "Skirmisher", "group": "roles", "when": "", "hint": "Hits where it hurts and slips away. Always works."},
+	"veteran": {"name": "Veteran", "group": "roles", "when": "", "hint": "Experience and nerve; leads the others. Always works."},
+}
+
+## Talents: "branch", "tier" (1 to 3), name and description. "mods" are bonuses that count while the
+## branch works (see Combatant.talent_mod): hit, free_hit, flank_hit (to hit; free attacks; against a
+## target an ally already stands next to), damage, pierce (armor ignored), attack_ap, defense,
+## ranged_defense, armor, initiative, resolve, free_steps (free tiles each turn), shield_wall (extra
+## Shield Wall bonus), shield_cut (% of the target's shield ignored) and guard (Defense for adjacent allies).
+## Talents without "mods" have their own rules (search for has_talent("...")).
+const TALENTS := {
+	# Swords
+	"sword_drills": {"branch": "swords", "tier": 1, "name": "Sword drills", "desc": "+5 to hit with swords.", "mods": {"hit": 5}},
+	"parry": {"branch": "swords", "tier": 2, "name": "Parry", "desc": "+5 Defense while wielding a sword.", "mods": {"defense": 5}},
+	"flurry": {"branch": "swords", "tier": 3, "name": "Flurry", "desc": "Sword attacks cost 1 AP less.", "mods": {"attack_ap": -1}},
+	# Spears
+	"spear_drills": {"branch": "spears", "tier": 1, "name": "Spear drills", "desc": "+5 to hit with spears.", "mods": {"hit": 5}},
+	"keep_at_bay": {"branch": "spears", "tier": 2, "name": "Keep at bay", "desc": "Free attacks with a spear hit 15% more often.", "mods": {"free_hit": 15}},
+	"impale": {"branch": "spears", "tier": 3, "name": "Impale", "desc": "Spear blows ignore 2 points of armor.", "mods": {"pierce": 2}},
+	# Axes
+	"axe_drills": {"branch": "axes", "tier": 1, "name": "Axe drills", "desc": "+5 to hit with axes.", "mods": {"hit": 5}},
+	"hew": {"branch": "axes", "tier": 2, "name": "Hew", "desc": "Against their axe, the target's shield defends only half.", "mods": {"shield_cut": 50}},
+	"cleave": {"branch": "axes", "tier": 3, "name": "Cleave", "desc": "+3 damage with axes.", "mods": {"damage": 3}},
+	# Maces and hammers
+	"mace_drills": {"branch": "maces", "tier": 1, "name": "Mace drills", "desc": "+5 to hit with maces, clubs, hammers and flails.", "mods": {"hit": 5}},
+	"bruiser": {"branch": "maces", "tier": 2, "name": "Bruiser", "desc": "+2 damage with maces, clubs, hammers and flails.", "mods": {"damage": 2}},
+	"armor_breaker": {"branch": "maces", "tier": 3, "name": "Armor breaker", "desc": "Their blunt blows ignore 2 points of armor.", "mods": {"pierce": 2}},
+	# Daggers
+	"knife_drills": {"branch": "daggers", "tier": 1, "name": "Knife drills", "desc": "+5 to hit with daggers and knives.", "mods": {"hit": 5}},
+	"quick_stab": {"branch": "daggers", "tier": 2, "name": "Quick stab", "desc": "Dagger attacks cost 1 AP less.", "mods": {"attack_ap": -1}},
+	"find_the_gap": {"branch": "daggers", "tier": 3, "name": "Find the gap", "desc": "Dagger blows ignore 3 points of armor.", "mods": {"pierce": 3}},
+	# Bows and crossbows
+	"arcing_shot": {"branch": "bows", "tier": 1, "name": "Arcing shot", "desc": "People in the way do not hinder their arrows."},
+	"eagle_eye": {"branch": "bows", "tier": 2, "name": "Eagle eye", "desc": "Bows reach 1 tile farther and lose only half the accuracy with distance."},
+	"deadeye": {"branch": "bows", "tier": 3, "name": "Deadeye", "desc": "+10 to hit with bows and crossbows.", "mods": {"hit": 10}},
+	# Light armor
+	"dodge": {"branch": "light_armor", "tier": 1, "name": "Dodge", "desc": "+5 Defense and +5 Ranged Def. in light armor.", "mods": {"defense": 5, "ranged_defense": 5}},
+	"light_step": {"branch": "light_armor", "tier": 2, "name": "Light step", "desc": "In light armor, the first tile they move each turn is free.", "mods": {"free_steps": 1}},
+	"quick_reflexes": {"branch": "light_armor", "tier": 3, "name": "Quick reflexes", "desc": "+15 Initiative in light armor.", "mods": {"initiative": 15}},
+	# Heavy armor
+	"broad_back": {"branch": "heavy_armor", "tier": 1, "name": "Broad back", "desc": "Gear weight takes only half as much Initiative."},
+	"unyielding": {"branch": "heavy_armor", "tier": 2, "name": "Unyielding", "desc": "+10 Resolve in heavy armor.", "mods": {"resolve": 10}},
+	"iron_hide": {"branch": "heavy_armor", "tier": 3, "name": "Iron hide", "desc": "+2 armor in heavy armor.", "mods": {"armor": 2}},
+	# Shields
+	"shieldbearer": {"branch": "shields", "tier": 1, "name": "Shieldbearer", "desc": "The shield defends 50% more and Shield Wall costs 2 AP less."},
+	"steady_wall": {"branch": "shields", "tier": 2, "name": "Steady wall", "desc": "Their Shield Wall gives 10% more defense.", "mods": {"shield_wall": 10}},
+	"shield_brother": {"branch": "shields", "tier": 3, "name": "Shield brother", "desc": "With a shield, allies next to them get +5 Defense.", "mods": {"guard": 5}},
+	# Vanguard
+	"sturdy": {"branch": "vanguard", "tier": 1, "name": "Sturdy", "desc": "+10 max Health."},
+	"sentinel": {"branch": "vanguard", "tier": 2, "name": "Sentinel", "desc": "Their free attacks hit 15% more often."},
+	"brute_force": {"branch": "vanguard", "tier": 3, "name": "Brute force", "desc": "Two-handed melee weapons cost 1 AP less."},
+	# Skirmisher
+	"fleet_footed": {"branch": "skirmisher", "tier": 1, "name": "Fleet-footed", "desc": "Free attacks against them hit 25% less often."},
+	"flanker": {"branch": "skirmisher", "tier": 2, "name": "Flanker", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
+	"executioner": {"branch": "skirmisher", "tier": 3, "name": "Executioner", "desc": "+30% damage against anyone below half health."},
+	# Veteran
+	"quick_learner": {"branch": "veteran", "tier": 1, "name": "Quick learner", "desc": "Gains 20% more XP."},
+	"fearless": {"branch": "veteran", "tier": 2, "name": "Fearless", "desc": "+10 Resolve and never flees (at worst becomes shaken)."},
+	"war_cry": {"branch": "veteran", "tier": 3, "name": "War cry", "desc": "Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale."},
+}
+## The talent "mods" the rules know (a test checks every talent uses only these).
+const TALENT_MOD_KEYS := ["hit", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
+	"ranged_defense", "armor", "initiative", "resolve", "free_steps", "shield_wall", "shield_cut", "guard"]
+## No attack gets cheaper than this, whatever the talents.
+const MIN_ATTACK_AP := 2
 
 # ---------------------------------------------------------------- battle abilities
 
@@ -971,7 +1082,8 @@ static func is_two_handed(weapon_id: String) -> bool:
 static func item_summary(id: String) -> String:
 	if WEAPONS.has(id):
 		var w: Dictionary = WEAPONS[id]
-		var parts: Array = [Loc.t("damage %d-%d, %d AP") % [w["min_dmg"], w["max_dmg"], w["ap"]]]
+		var parts: Array = [weapon_family_name(str(w.get("family", ""))).to_lower(),
+			Loc.t("damage %d-%d, %d AP") % [w["min_dmg"], w["max_dmg"], w["ap"]]]
 		if int(w["max_range"]) > 1:
 			parts.append(Loc.t("range %d-%d") % [w["min_range"], w["max_range"]])
 		if w.get("two_handed", false):
@@ -982,12 +1094,68 @@ static func item_summary(id: String) -> String:
 		return ""
 	if a["slot"] == "shield":
 		return Loc.t("defense +%d, ranged +%d, weight %d") % [a["defense"], a["ranged_defense"], a["weight"]]
-	return Loc.t("armor %d, weight %d") % [a["armor"], a["weight"]]
+	var text := Loc.t("armor %d, weight %d") % [a["armor"], a["weight"]]
+	if a.has("type"):
+		text = (Loc.t("light armor") if a["type"] == "light" else Loc.t("heavy armor")) + ", " + text
+	return text
 
 
 static func talent_name(id: String) -> String:
 	var name := str(TALENTS.get(id, {}).get("name", ""))
 	return Loc.t(name) if name != "" else id
+
+
+static func talent_branch(id: String) -> String:
+	return str(TALENTS.get(id, {}).get("branch", ""))
+
+
+static func talent_tier(id: String) -> int:
+	return int(TALENTS.get(id, {}).get("tier", 0))
+
+
+## Level a talent unlocks at (99 for an unknown one).
+static func talent_tier_level(id: String) -> int:
+	var tier := talent_tier(id)
+	if tier < 1 or tier > TALENT_TIER_LEVELS.size():
+		return 99
+	return int(TALENT_TIER_LEVELS[tier - 1])
+
+
+## The talent of a branch at a tier ("" if none).
+static func branch_talent(branch: String, tier: int) -> String:
+	for id in TALENTS:
+		if TALENTS[id]["branch"] == branch and int(TALENTS[id]["tier"]) == tier:
+			return id
+	return ""
+
+
+## The talent that must be learned before this one: the tier below in the same branch ("" for tier 1).
+static func talent_prereq(id: String) -> String:
+	var tier := talent_tier(id)
+	if tier <= 1:
+		return ""
+	return branch_talent(talent_branch(id), tier - 1)
+
+
+static func branch_name(branch: String) -> String:
+	return Loc.t(str(TALENT_BRANCHES.get(branch, {}).get("name", branch)))
+
+
+static func branch_hint(branch: String) -> String:
+	return Loc.t(str(TALENT_BRANCHES.get(branch, {}).get("hint", "")))
+
+
+static func talent_group_name(group: String) -> String:
+	return Loc.t(str(TALENT_GROUPS.get(group, group)))
+
+
+## Branches of a group ("weapons", "armor", "roles"), in TALENT_BRANCHES order.
+static func group_branches(group: String) -> Array:
+	return TALENT_BRANCHES.keys().filter(func(b): return TALENT_BRANCHES[b]["group"] == group)
+
+
+static func weapon_family_name(family: String) -> String:
+	return Loc.t(str(WEAPON_FAMILIES.get(family, family)))
 
 
 ## The race's sheet (human, if the id does not exist).

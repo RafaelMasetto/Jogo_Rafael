@@ -2917,3 +2917,263 @@ msgstr "Furadora"
 msgctxt "female"
 msgid "Muckfoot"
 msgstr "Pé-de-Lama"
+
+# ---- Talent tree: weapon and armor types, branches, talents and battle notes
+
+msgid "(flanker: +%d%%)"
+msgstr "(flanqueador: +%d%%)"
+
+msgid "(shield brother next to the target: −%d%%)"
+msgstr "(irmão de escudo ao lado do alvo: −%d%%)"
+
+msgid "(talents: +%d%%)"
+msgstr "(talentos: +%d%%)"
+
+msgid "(hew: the shield counts only half)"
+msgstr "(talhar: o escudo conta só metade)"
+
+msgid "No such talent."
+msgstr "Esse talento não existe."
+
+msgid "Already learned."
+msgstr "Já aprendido."
+
+msgid "Learn %s first."
+msgstr "Aprenda %s antes."
+
+msgid "No talent points left: they come with each new level."
+msgstr "Sem pontos de talento: eles vêm a cada novo nível."
+
+msgid "light armor"
+msgstr "armadura leve"
+
+msgid "heavy armor"
+msgstr "armadura pesada"
+
+msgid "Sword drills"
+msgstr "Treino de espada"
+
+msgid "+5 to hit with swords."
+msgstr "+5 para acertar com espadas."
+
+msgid "Parry"
+msgstr "Aparar"
+
+msgid "+5 Defense while wielding a sword."
+msgstr "+5 de Defesa empunhando uma espada."
+
+msgid "Flurry"
+msgstr "Rajada de golpes"
+
+msgid "Sword attacks cost 1 AP less."
+msgstr "Ataques de espada custam 1 PA a menos."
+
+msgid "Spear drills"
+msgstr "Treino de lança"
+
+msgid "+5 to hit with spears."
+msgstr "+5 para acertar com lanças."
+
+msgid "Keep at bay"
+msgstr "Manter à distância"
+
+msgid "Free attacks with a spear hit 15% more often."
+msgstr "Ataques livres com lança acertam 15% mais."
+
+msgid "Impale"
+msgstr "Empalar"
+
+msgid "Spear blows ignore 2 points of armor."
+msgstr "Golpes de lança ignoram 2 pontos de armadura."
+
+msgid "Axe drills"
+msgstr "Treino de machado"
+
+msgid "+5 to hit with axes."
+msgstr "+5 para acertar com machados."
+
+msgid "Hew"
+msgstr "Talhar"
+
+msgid "Against their axe, the target's shield defends only half."
+msgstr "Contra o machado dele, o escudo do alvo defende só metade."
+
+msgid "Cleave"
+msgstr "Fender"
+
+msgid "+3 damage with axes."
+msgstr "+3 de dano com machados."
+
+msgid "Mace drills"
+msgstr "Treino de maça"
+
+msgid "+5 to hit with maces, clubs, hammers and flails."
+msgstr "+5 para acertar com maças, porretes, martelos e manguais."
+
+msgid "Bruiser"
+msgstr "Brutamontes"
+
+msgid "+2 damage with maces, clubs, hammers and flails."
+msgstr "+2 de dano com maças, porretes, martelos e manguais."
+
+msgid "Armor breaker"
+msgstr "Quebra-armadura"
+
+msgid "Their blunt blows ignore 2 points of armor."
+msgstr "Os golpes contundentes dele ignoram 2 pontos de armadura."
+
+msgid "Knife drills"
+msgstr "Treino de faca"
+
+msgid "+5 to hit with daggers and knives."
+msgstr "+5 para acertar com adagas e facas."
+
+msgid "Quick stab"
+msgstr "Estocada rápida"
+
+msgid "Dagger attacks cost 1 AP less."
+msgstr "Ataques de adaga custam 1 PA a menos."
+
+msgid "Find the gap"
+msgstr "Achar a brecha"
+
+msgid "Dagger blows ignore 3 points of armor."
+msgstr "Golpes de adaga ignoram 3 pontos de armadura."
+
+msgid "Deadeye"
+msgstr "Mira certeira"
+
+msgid "+10 to hit with bows and crossbows."
+msgstr "+10 para acertar com arcos e bestas."
+
+msgid "Dodge"
+msgstr "Esquiva"
+
+msgid "+5 Defense and +5 Ranged Def. in light armor."
+msgstr "+5 de Defesa e +5 de Def. à distância em armadura leve."
+
+msgid "Light step"
+msgstr "Passo leve"
+
+msgid "In light armor, the first tile they move each turn is free."
+msgstr "Em armadura leve, a primeira casa que anda em cada turno é grátis."
+
+msgid "Quick reflexes"
+msgstr "Reflexos rápidos"
+
+msgid "+15 Initiative in light armor."
+msgstr "+15 de Iniciativa em armadura leve."
+
+msgid "Unyielding"
+msgstr "Inabalável"
+
+msgid "+10 Resolve in heavy armor."
+msgstr "+10 de Determinação em armadura pesada."
+
+msgid "Iron hide"
+msgstr "Couro de ferro"
+
+msgid "+2 armor in heavy armor."
+msgstr "+2 de armadura em armadura pesada."
+
+msgid "Steady wall"
+msgstr "Parede firme"
+
+msgid "Their Shield Wall gives 10% more defense."
+msgstr "A Parede de escudos dele dá 10% a mais de defesa."
+
+msgid "Shield brother"
+msgstr "Irmão de escudo"
+
+msgid "With a shield, allies next to them get +5 Defense."
+msgstr "Com escudo, os aliados ao lado dele ganham +5 de Defesa."
+
+msgid "Flanker"
+msgstr "Flanqueador"
+
+msgid "+10 to hit in melee when another ally is already next to the target."
+msgstr "+10 para acertar corpo a corpo quando outro aliado já está ao lado do alvo."
+
+msgid "Swords"
+msgstr "Espadas"
+
+msgid "Works while wielding a sword."
+msgstr "Funciona empunhando uma espada."
+
+msgid "Spears"
+msgstr "Lanças"
+
+msgid "Works while wielding a spear."
+msgstr "Funciona empunhando uma lança."
+
+msgid "Axes"
+msgstr "Machados"
+
+msgid "Works while wielding an axe or a cleaver."
+msgstr "Funciona empunhando um machado ou um cutelo."
+
+msgid "Maces and hammers"
+msgstr "Maças e martelos"
+
+msgid "Works while wielding a club, mace, hammer or flail."
+msgstr "Funciona empunhando porrete, maça, martelo ou mangual."
+
+msgid "Daggers"
+msgstr "Adagas"
+
+msgid "Works while wielding a dagger or a knife."
+msgstr "Funciona empunhando uma adaga ou uma faca."
+
+msgid "Bows and crossbows"
+msgstr "Arcos e bestas"
+
+msgid "Works while wielding a bow or a crossbow."
+msgstr "Funciona empunhando um arco ou uma besta."
+
+msgid "Light armor"
+msgstr "Armadura leve"
+
+msgid "Works in a gambeson, in leather or with no body armor."
+msgstr "Funciona de gibão, de couro ou sem armadura."
+
+msgid "Heavy armor"
+msgstr "Armadura pesada"
+
+msgid "Works in chainmail or plate."
+msgstr "Funciona de cota de malha ou de placas."
+
+msgid "Shields"
+msgstr "Escudos"
+
+msgid "Works while carrying a shield."
+msgstr "Funciona carregando um escudo."
+
+msgid "Vanguard"
+msgstr "Vanguarda"
+
+msgid "The front line: takes the blows and holds the enemy. Always works."
+msgstr "A linha de frente: aguenta os golpes e segura o inimigo. Funciona sempre."
+
+msgid "Skirmisher"
+msgstr "Escaramuçador"
+
+msgid "Hits where it hurts and slips away. Always works."
+msgstr "Bate onde dói e escapa. Funciona sempre."
+
+msgid "Veteran"
+msgstr "Veterano"
+
+msgid "Experience and nerve; leads the others. Always works."
+msgstr "Experiência e sangue-frio; conduz os outros. Funciona sempre."
+
+msgid "Weapons"
+msgstr "Armas"
+
+msgid "Roles"
+msgstr "Funções"
+
+msgid "Blunt weapon"
+msgstr "Arma contundente"
+
+msgid "Natural weapon"
+msgstr "Arma natural"

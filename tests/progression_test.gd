@@ -15,6 +15,7 @@ func _ready() -> void:
 	SaveSystem.save_dir = "user://saves_teste"
 	Loc.set_language("en", false)  # the checks read English texts
 	_test_levels()
+	_test_talent_tree()
 	_test_gear()
 	_test_market()
 	_test_town_races()
@@ -75,6 +76,80 @@ func _test_levels() -> void:
 	_check(Game.level_up(m, ["max_hp", "ranged_skill", "melee_defense"]) and not m.level_rolls.is_empty(),
 		"after spending one, the next one is already rolled")
 	_check(m.next_level_xp() == -1, "the max level has no next one")
+
+
+# ------------------------------------------------------------------ talent tree
+
+func _test_talent_tree() -> void:
+	# Data: every branch has exactly one talent per tier, and the talents use only known bonuses.
+	for branch in GameData.TALENT_BRANCHES:
+		var info: Dictionary = GameData.TALENT_BRANCHES[branch]
+		_check(GameData.TALENT_GROUPS.has(info["group"]), "branch %s is in a known group" % branch)
+		for tier in range(1, GameData.TALENT_TIER_LEVELS.size() + 1):
+			var found: Array = GameData.TALENTS.keys().filter(func(id): return GameData.TALENTS[id]["branch"] == branch and int(GameData.TALENTS[id]["tier"]) == tier)
+			_check(found.size() == 1, "branch %s has one talent at tier %d (%s)" % [branch, tier, found])
+		var rule = info["when"]
+		var families: Array = rule if rule is Array else [rule]
+		for when in families:
+			_check(when == "" or ["light", "heavy", "shield"].has(when) or GameData.WEAPON_FAMILIES.has(when), "branch %s: known rule %s" % [branch, when])
+	for id in GameData.TALENTS:
+		var t: Dictionary = GameData.TALENTS[id]
+		_check(GameData.TALENT_BRANCHES.has(t["branch"]), "talent %s is in a known branch" % id)
+		_check(str(t.get("name", "")) != "" and str(t.get("desc", "")) != "", "talent %s has a name and description" % id)
+		for key in t.get("mods", {}):
+			_check(GameData.TALENT_MOD_KEYS.has(key), "talent %s: known bonus %s" % [id, key])
+	for weapon_id in GameData.WEAPONS:
+		_check(GameData.WEAPON_FAMILIES.has(str(GameData.WEAPONS[weapon_id].get("family", ""))), "weapon %s has a known type" % weapon_id)
+	for armor_id in GameData.ARMORS:
+		var a: Dictionary = GameData.ARMORS[armor_id]
+		_check((a["slot"] == "body") == a.has("type"), "%s: body armors and only they have a light/heavy type" % armor_id)
+	for class_id in GameData.PLAYER_CLASSES:
+		for branch in GameData.CLASSES[class_id].get("branches", []):
+			_check(GameData.TALENT_BRANCHES.has(branch), "%s suggests a real branch (%s)" % [class_id, branch])
+		_check(GameData.CLASSES[class_id].get("branches", []).size() == 3, "%s suggests 3 branches" % class_id)
+	# The old talents keep the levels they had before the tree.
+	var old_levels := {"sturdy": 2, "quick_learner": 2, "broad_back": 2, "fleet_footed": 2, "shieldbearer": 2,
+		"arcing_shot": 2, "fearless": 4, "sentinel": 4, "eagle_eye": 4, "brute_force": 6, "executioner": 6, "war_cry": 6}
+	for id in old_levels:
+		_check(Combatant.talent_level(id) == old_levels[id], "%s still unlocks at level %d" % [id, old_levels[id]])
+
+	# Rules: level, the tier before and points.
+	var m := Combatant.create("swordsman", Game.rng, false)
+	m.level = 6
+	m.talent_points = 3
+	_check(GameData.talent_prereq("parry") == "sword_drills" and GameData.talent_prereq("sword_drills") == "", "parry comes after sword drills")
+	_check(not m.can_learn_talent("parry") and m.talent_block_reason("parry").contains("Sword drills"), "tier 2 needs tier 1 (%s)" % m.talent_block_reason("parry"))
+	_check(m.learn_talent("sword_drills") and m.learn_talent("parry") and m.learn_talent("flurry"), "a whole branch, in order")
+	_check(not m.can_learn_talent("dodge") and m.talent_points == 0, "no points left")
+	m.talent_points = 1
+	m.level = 3
+	_check(m.can_learn_talent("dodge") and not m.can_learn_talent("light_step"), "level 3: tier 1 only")
+	_check(m.learnable_talents().size() == GameData.TALENT_BRANCHES.size() - 1, "every other branch's tier 1 can be learned (%d)" % m.learnable_talents().size())
+
+	# Bonuses follow the gear.
+	var s := Combatant.create("swordsman", Game.rng, false)
+	s.talents = ["sword_drills", "parry", "dodge", "iron_hide", "quick_reflexes"]
+	s.weapon_id = "sword"
+	s.body_id = "chainmail"
+	var armor := s.total_armor()
+	_check(s.talent_active("parry") and s.talent_mod("defense") == 5, "with a sword in chainmail: only parry adds Defense")
+	_check(s.talent_mod("armor") == 2 and not s.talent_active("dodge"), "iron hide works in chainmail, dodge doesn't")
+	s.body_id = "leather_armor"
+	_check(s.total_armor() == armor - 3 + 2 - 2, "leather: armor 2 and no iron hide")
+	_check(s.talent_mod("defense") == 10 and s.talent_mod("ranged_defense") == 5, "leather: parry + dodge")
+	var init := s.initiative - s.weight_penalty()
+	_check(s.current_initiative() == init + 15, "quick reflexes: +15 Initiative in light armor")
+	s.unequip("body")
+	_check(s.armor_type() == "light" and s.talent_active("dodge"), "no body armor counts as light")
+	s.weapon_id = "crossbow"
+	_check(s.weapon_family() == "crossbow" and s.branch_active("bows") and not s.branch_active("swords"), "a crossbow works the bow branch")
+
+	# Old mercenaries who learned a tier-2 talent before the tree keep it.
+	var veteran := Combatant.create("archer", Game.rng, false)
+	veteran.level = 4
+	veteran.talents = ["eagle_eye"]
+	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(veteran.to_dict())))
+	_check(copy.has_talent("eagle_eye") and not copy.has_talent("arcing_shot"), "a tier-2 talent learned before the tree stays")
 
 
 # ------------------------------------------------------------------ gear

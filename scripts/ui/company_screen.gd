@@ -300,15 +300,15 @@ func _build_talents(m: Combatant) -> Control:
 	grid.add_theme_constant_override("v_separation", 4)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for id in m.missing_talents():
-		var info: Dictionary = GameData.TALENTS[id]
-		var locked := m.level < int(info["level"])
-		var b := UIStyle.small_button(GameData.talent_name(id) if not locked else tr("%s (lv. %d)") % [GameData.talent_name(id), info["level"]], 0)
+		var unlock := Combatant.talent_level(id)
+		var locked := m.level < unlock
+		var b := UIStyle.small_button(GameData.talent_name(id) if not locked else tr("%s (lv. %d)") % [GameData.talent_name(id), unlock], 0)
 		b.clip_text = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
 		b.disabled = locked
 		b.button_pressed = _talent_pick == id
-		b.tooltip_text = GameData.talent_desc(id) if not locked else "%s\n%s" % [GameData.talent_desc(id), tr("Unlocks at level %d.") % info["level"]]
+		b.tooltip_text = GameData.talent_desc(id) if not locked else "%s\n%s" % [GameData.talent_desc(id), tr("Unlocks at level %d.") % unlock]
 		b.toggled.connect(_toggle_talent.bind(id))
 		grid.add_child(b)
 	col.add_child(grid)

@@ -262,7 +262,7 @@ func _next_turn() -> void:
 
 	current = turn_queue.pop_front()
 	current.ap = current.data.max_ap
-	current.free_steps = gallop_steps(current)
+	current.free_steps = turn_free_steps(current)
 	current.set_shield_wall(false)  # the wall only lasts until its user's next turn
 	current.set_active(true)
 	grid.set_active_cell(current.cell)
@@ -307,7 +307,7 @@ func _end_turn() -> void:
 func _can_wait(u: BattleUnit) -> bool:
 	# Only a unit that hasn't acted this round (not even a free move) can wait, and only if someone comes after.
 	return not u.has_waited and not turn_queue.is_empty() and u.ap == u.data.max_ap \
-		and u.free_steps == gallop_steps(u)
+		and u.free_steps == turn_free_steps(u)
 
 
 func _can_still_act(u: BattleUnit) -> bool:
@@ -508,13 +508,25 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		var bonus := surround_bonus(attacker, target)
 		if bonus > 0:
 			lines.append("   " + tr("(surrounded: +%d%%)") % bonus)
+			var flank := attacker.data.talent_mod("flank_hit")
+			if flank > 0:
+				lines.append("   " + tr("(flanker: +%d%%)") % flank)
+		var guard := guard_bonus(target)
+		if guard > 0:
+			lines.append("   " + tr("(shield brother next to the target: −%d%%)") % guard)
+	var talent_hit := attacker.data.talent_mod("hit")
+	if talent_hit > 0:
+		lines.append("   " + tr("(talents: +%d%%)") % talent_hit)
 	if target.data.has_shield():
 		if breaks_shield(attacker):
 			lines.append("   " + tr("(%s splits the shield: its defense doesn't count)") % GameData.item_name(attacker.data.weapon_id).to_lower())
 		else:
-			lines.append("   " + tr("(target's shield: −%d%%)") % target.data.shield_defense(ranged))
+			var cut := shield_cut(attacker, target, ranged)
+			lines.append("   " + tr("(target's shield: −%d%%)") % (target.data.shield_defense(ranged) - cut))
+			if cut > 0:
+				lines.append("   " + tr("(hew: the shield counts only half)"))
 			if target.shield_wall:
-				lines.append("   " + tr("(shield wall: −%d%%)") % GameData.SHIELD_WALL_BONUS)
+				lines.append("   " + tr("(shield wall: −%d%%)") % shield_wall_bonus(target))
 	if attacker.morale == GameData.Morale.SHAKEN:
 		lines.append("   " + tr("(you are shaken: −%d%%)") % GameData.MORALE_HIT_PENALTY[attacker.morale])
 	if target.morale != GameData.Morale.STEADY:
@@ -554,6 +566,11 @@ func occupied_cells(except: BattleUnit = null) -> Dictionary:
 ## Free tiles at the start of each turn (the centaurs' Gallop).
 func gallop_steps(u: BattleUnit) -> int:
 	return GameData.GALLOP_FREE_STEPS if u.data.has_trait("gallop") else 0
+
+
+## Free tiles at the start of each of its turns: the gallop plus talents (Light step).
+func turn_free_steps(u: BattleUnit) -> int:
+	return gallop_steps(u) + u.data.talent_mod("free_steps")
 
 
 ## How many tiles can be moved with "ap_budget" AP (plus the free tiles left from the gallop).
@@ -653,7 +670,7 @@ func hit_chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, a
 	var tcell := target.cell if at_cell == NO_CELL else at_cell
 	var w := attacker.data.weapon()
 	var ranged: bool = w["ranged"]
-	var chance := int(w["hit_bonus"]) - target_defense(attacker, target, ranged)
+	var chance := int(w["hit_bonus"]) + attacker.data.talent_mod("hit") - target_defense(attacker, target, ranged, tcell)
 	if ranged:
 		chance += attacker.data.ranged_skill
 		chance -= distance_penalty(attacker, BattleGrid.manhattan(from_cell, tcell))
@@ -661,7 +678,10 @@ func hit_chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, a
 			chance -= cover_count(attacker, target, from_cell, tcell) * GameData.COVER_PENALTY
 	else:
 		chance += attacker.data.melee_skill
-		chance += surround_bonus(attacker, target, tcell)
+		var surround := surround_bonus(attacker, target, tcell)
+		chance += surround
+		if surround > 0:
+			chance += attacker.data.talent_mod("flank_hit")  # Flanker
 	if free:
 		if target.data.has_talent("fleet_footed"):
 			chance -= GameData.FREE_ATTACK_DODGE
@@ -669,6 +689,7 @@ func hit_chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, a
 			chance -= GameData.NIMBLE_DODGE
 		if attacker.data.has_talent("sentinel"):
 			chance += GameData.FREE_ATTACK_SENTINEL
+		chance += attacker.data.talent_mod("free_hit")  # Keep at bay
 	chance -= GameData.MORALE_HIT_PENALTY[attacker.morale]
 	chance += GameData.MORALE_DEFENSE_PENALTY[target.morale]
 	return clampi(chance, 5, 95)
@@ -679,16 +700,44 @@ func breaks_shield(attacker: BattleUnit) -> bool:
 	return bool(attacker.data.weapon().get("ignores_shield", false))
 
 
-## The target's defense against this attacker: stat + shield (+ Shield Wall).
-func target_defense(attacker: BattleUnit, target: BattleUnit, ranged: bool) -> int:
+## The target's defense against this attacker: stat + shield (+ Shield Wall) + a Shield brother
+## next to it. "at_cell": where the target is (or would be); by default, its own tile.
+func target_defense(attacker: BattleUnit, target: BattleUnit, ranged: bool, at_cell := NO_CELL) -> int:
 	var value := target.data.defense(ranged)
+	if not ranged:
+		value += guard_bonus(target, at_cell)
 	if not target.data.has_shield():
 		return value
 	if breaks_shield(attacker):
 		return value - target.data.shield_defense(ranged)
+	value -= shield_cut(attacker, target, ranged)
 	if target.shield_wall:
-		value += GameData.SHIELD_WALL_BONUS
+		value += shield_wall_bonus(target)
 	return value
+
+
+## Shield Wall's bonus for this unit (Steady wall adds to it).
+func shield_wall_bonus(u: BattleUnit) -> int:
+	return GameData.SHIELD_WALL_BONUS + u.data.talent_mod("shield_wall")
+
+
+## Part of the target's shield defense the attacker's talents ignore (Hew: half).
+func shield_cut(attacker: BattleUnit, target: BattleUnit, ranged: bool) -> int:
+	var percent := attacker.data.talent_mod("shield_cut")
+	if percent <= 0 or not target.data.has_shield():
+		return 0
+	return int(round(target.data.shield_defense(ranged) * mini(percent, 100) / 100.0))
+
+
+## Defense a Shield brother standing next to the unit gives it (the best one; they do not add up).
+func guard_bonus(u: BattleUnit, at_cell := NO_CELL) -> int:
+	var cell := u.cell if at_cell == NO_CELL else at_cell
+	var best := 0
+	for dir in BattleGrid.DIRS:
+		var other := unit_at(cell + dir)
+		if other != null and other != u and other.team == u.team and other.is_alive() and not other.is_fleeing():
+			best = maxi(best, other.data.talent_mod("guard"))
+	return best
 
 
 ## Arrows lose 5% per tile beyond the 3rd (Eagle eye: half of that).
@@ -708,14 +757,13 @@ func damage_mult(attacker: BattleUnit, target: BattleUnit) -> float:
 
 ## Damage of a blow (x = minimum, y = maximum), with armor already subtracted.
 func damage_range(attacker: BattleUnit, target: BattleUnit) -> Vector2i:
-	var w := attacker.data.weapon()
-	return Vector2i(_damage_after_armor(attacker, target, int(w["min_dmg"])),
-		_damage_after_armor(attacker, target, int(w["max_dmg"])))
+	var raw := attacker.data.weapon_damage()
+	return Vector2i(_damage_after_armor(attacker, target, raw.x), _damage_after_armor(attacker, target, raw.y))
 
 
-## Armor is taken off each blow; some weapons ("pierce") ignore part of it.
+## Armor is taken off each blow; some weapons and talents ("pierce") ignore part of it.
 func _damage_after_armor(attacker: BattleUnit, target: BattleUnit, raw: int) -> int:
-	var armor := maxi(0, target.data.total_armor() - int(attacker.data.weapon().get("pierce", 0)))
+	var armor := maxi(0, target.data.total_armor() - attacker.data.armor_pierce())
 	return maxi(1, int(round(raw * damage_mult(attacker, target))) - armor)
 
 
@@ -793,7 +841,7 @@ func morale_advantage(team: int) -> int:
 
 ## Chance of passing a morale check (5 to 95%).
 func morale_chance(u: BattleUnit, bonus: int) -> int:
-	var chance := u.data.resolve + bonus + morale_advantage(u.team)
+	var chance := u.data.morale_resolve() + bonus + morale_advantage(u.team)
 	for dir in BattleGrid.DIRS:
 		var other := unit_at(u.cell + dir)
 		if other == null:
@@ -830,7 +878,7 @@ func morale_check(u: BattleUnit, bonus: int) -> void:
 func _try_rally(u: BattleUnit) -> void:
 	if u.morale == GameData.Morale.STEADY or not _adjacent_enemies(u, u.cell).is_empty():
 		return
-	var chance := clampi(u.data.resolve / 2 + morale_advantage(u.team), 5, 95)
+	var chance := clampi(u.data.morale_resolve() / 2 + morale_advantage(u.team), 5, 95)
 	if rng.randi_range(1, 100) > chance:
 		return
 	u.set_morale(u.morale - 1)
@@ -860,7 +908,7 @@ func _morale_after_death(dead: BattleUnit) -> void:
 			elif near:
 				morale_check(u, GameData.MORALE_BONUS_ALLY_DIED)
 		elif near and u.morale == GameData.Morale.SHAKEN:
-			if rng.randi_range(1, 100) <= clampi(u.data.resolve + morale_advantage(u.team), 5, 95):
+			if rng.randi_range(1, 100) <= clampi(u.data.morale_resolve() + morale_advantage(u.team), 5, 95):
 				u.set_morale(GameData.Morale.STEADY)
 				_float_text(u, tr("Regained courage!"), Color(0.6, 0.9, 0.55), 26.0)
 
@@ -945,7 +993,8 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false) ->
 	var who := _name_bb(attacker)
 	var whom := _name_bb(target)
 	if hit:
-		var dmg := _damage_after_armor(attacker, target, rng.randi_range(int(w["min_dmg"]), int(w["max_dmg"])))
+		var raw := attacker.data.weapon_damage()
+		var dmg := _damage_after_armor(attacker, target, rng.randi_range(raw.x, raw.y))
 		var dealt := mini(dmg, target.data.hp)
 		target.data.hp = maxi(0, target.data.hp - dmg)
 		if attacker.team == GameData.TEAM_PLAYER:
@@ -1020,7 +1069,7 @@ func abilities_for(u: BattleUnit) -> Array:
 		return list
 	if u.data.has_shield():
 		list.append({"id": "shield_wall", "name": tr("Shield Wall"), "short": tr("Wall"), "ap": shield_wall_ap(u),
-			"desc": tr("+%d%% defense (melee and ranged) until their next turn.") % GameData.SHIELD_WALL_BONUS})
+			"desc": tr("+%d%% defense (melee and ranged) until their next turn.") % shield_wall_bonus(u)})
 	if u.data.has_talent("war_cry"):
 		list.append({"id": "war_cry", "name": tr("War Cry"), "short": tr("War Cry"), "ap": GameData.WAR_CRY_AP,
 			"desc": tr("They and allies within %d tiles improve one step of morale. Once per battle.") % GameData.WAR_CRY_RANGE})
@@ -1079,7 +1128,7 @@ func use_ability(u: BattleUnit, id: String) -> void:
 			u.ap -= shield_wall_ap(u)
 			u.set_shield_wall(true)
 			_float_text(u, tr("Shield Wall!"), Color(0.7, 0.85, 1.0), 26.0)
-			hud.log_message(tr("%s raises the shield and stands firm (+%d%% defense).") % [_name_bb(u), GameData.SHIELD_WALL_BONUS])
+			hud.log_message(tr("%s raises the shield and stands firm (+%d%% defense).") % [_name_bb(u), shield_wall_bonus(u)])
 		"war_cry":
 			u.ap -= GameData.WAR_CRY_AP
 			u.cried = true

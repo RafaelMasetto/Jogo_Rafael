@@ -18,7 +18,8 @@ extends RefCounted
 ## v8: enemy factions and lairs (older saves get lairs when loaded; their warbands are bandits).
 ## v9: men and women, each with a hair look (older saves load as men), and the dagger, club, cleaver,
 ## hammer, flail, crossbow and goblin sickle (an older build must not drop the people who carry them).
-const SAVE_VERSION := 9
+## v10: the talent tree: 24 new talents (an older build would drop them and the points spent on them).
+const SAVE_VERSION := 10
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

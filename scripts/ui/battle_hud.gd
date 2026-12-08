@@ -154,17 +154,17 @@ func show_unit(u: BattleUnit) -> void:
 		_stat_labels["range"].text = str(d.max_range())
 	else:
 		_stat_labels["range"].text = "%d-%d" % [w["min_range"], d.max_range()]
-	_stat_labels["resolve"].text = str(d.resolve)
+	_stat_labels["resolve"].text = str(d.morale_resolve())
 	_stat_labels["morale"].text = GameData.morale_name(u.morale, u.data.is_female())
 	var morale_colors := [UIStyle.TEXT, Color(0.96, 0.72, 0.22), UIStyle.BAD]
 	_stat_labels["morale"].add_theme_color_override("font_color", morale_colors[u.morale])
-	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.weapon_id), w["min_dmg"], w["max_dmg"], d.attack_ap()]
+	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.weapon_id), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()]
 	_weapon_desc.text = GameData.item_desc(d.weapon_id)
 	_shield_label.visible = d.has_shield()
 	if d.has_shield():
 		_shield_label.text = tr("%s: defense +%d, ranged +%d") % [GameData.item_name(d.shield_id), d.shield_defense(false), d.shield_defense(true)]
 		if u.shield_wall:
-			_shield_label.text += "  ·  " + tr("Shield Wall (+%d)") % GameData.SHIELD_WALL_BONUS
+			_shield_label.text += "  ·  " + tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.talent_mod("shield_wall"))
 	# Race trait (always) and talents (if any).
 	var race_trait := GameData.race_trait(d.race_id)
 	var trait_text := tr("Trait: %s") % race_trait["name"] if race_trait["name"] != "" else ""
@@ -185,7 +185,7 @@ func show_unit(u: BattleUnit) -> void:
 ## Total defense (stat + shield + wall); in parentheses, how much of it comes from the shield.
 func _defense_text(u: BattleUnit, ranged: bool) -> String:
 	var d := u.data
-	var wall := GameData.SHIELD_WALL_BONUS if u.shield_wall and d.has_shield() else 0
+	var wall := GameData.SHIELD_WALL_BONUS + d.talent_mod("shield_wall") if u.shield_wall and d.has_shield() else 0
 	var extra := d.shield_defense(ranged) + wall
 	var total := d.defense(ranged) + wall
 	if extra == 0:

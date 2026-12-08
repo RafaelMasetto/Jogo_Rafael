@@ -49,8 +49,26 @@ Longer-term milestones are in the README (*Next steps*).
      trees and rocks for each climate (code tiles stay as the fallback);
    - next:
    - Gemini, through a small `tools/` script, for large illustrations (main menu, settlement windows, events).
-2. **Contracts, journal, reputation and Glory:**
-   - up to 3 contracts at once, in a journal (`J`) with deadlines; several offers per settlement, renewed over time;
+
+## Interface
+2. **Every window fits and can be read.** Many menus overflow today and their text can't be read. Review every
+   window, in English and in Portuguese (whose texts run longer): main menu, campaign setup, options, save and
+   load, pause, company screen, settlement window (tavern, market, contracts), retreat, battle HUD, unit panel,
+   tooltips and the combat log. Fix each one so nothing overflows or gets cut off: text wraps or scrolls, panels
+   size to their content and stay inside the screen, and no font is too small to read.
+3. **Screen resolutions.** The game draws a 1280x720 canvas and scales it (`canvas_items`, aspect `keep`). Make
+   the interface fit correctly at common sizes: 1280x720, 1366x768, 1600x900, 1920x1080, 2560x1440, 16:10 and
+   ultrawide. Anchor the HUD and windows to the screen edges, so wider screens get more map instead of black
+   bars. Add a resolution / window mode / interface scale option. Add a test option that takes screenshots of
+   every window at each size, to check them in one go.
+4. **Quest window.** A window to review the company's contract: what to do, the target and where it is (with a
+   button to show it on the map), who gave it, the reward, the days left and the progress. It opens from a HUD
+   button and with `J`, and becomes the contracts journal in the next step.
+
+## Contracts
+5. **Contracts, journal, reputation and Glory:**
+   - up to 3 contracts at once, in the journal (`J`, grown from the quest window) with deadlines; several offers
+     per settlement, renewed over time;
    - types: beast hunts of many kinds, bounties, destroying an enemy garrison (bandit, orc, goblin, undead),
      retrieving a stolen item, rescuing villagers from bandits or beasts;
    - **reputation** with each village, town, city and noble house (Hated … Honored): earned and lost through
@@ -60,16 +78,16 @@ Longer-term milestones are in the README (*Next steps*).
      Famous Company, Legendary Company. Castles deal only with Renowned companies and up (their best contracts
      need Famous); each tier unlocks better contracts and pays +8% more; from Proven Company on, taverns
      offer better and more recruits.
-3. **Allies in battle, escort and defense contracts:** allied units driven by the AI (caravan guards, militia,
+6. **Allies in battle, escort and defense contracts:** allied units driven by the AI (caravan guards, militia,
    a VIP who must survive); caravan guard between towns, bodyguard for important people, transporting a valuable
    asset, town defense against a raid.
 
 ## Combat
-4. **Combat improvements, quality of life and HUD:** to be planned (clearer information on screen,
+7. **Combat improvements, quality of life and HUD:** to be planned (clearer information on screen,
    fewer clicks, better feedback during fights).
 
 ## Art in the game (from the earlier plan, not started)
-5. **Phase 1: 7 slots and sex.** Right hand, left hand, head, chest, legs, feet, accessory; male and female
+8. **Phase 1: 7 slots and sex.** Right hand, left hand, head, chest, legs, feet, accessory; male and female
    recruits and enemies; save migration.
-6. **Phase 2: layered characters.** Draw units from the PixelLab paper-doll layers and weapon sprites, with the
+9. **Phase 2: layered characters.** Draw units from the PixelLab paper-doll layers and weapon sprites, with the
    code-drawn art as a fallback while art is missing.

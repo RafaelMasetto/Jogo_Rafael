@@ -112,6 +112,9 @@ func _test_combatants() -> void:
 	var goblin := Combatant.create("goblin_skirmisher", _rng, true)
 	for field in ["weapon_id", "body_id", "head_id", "shield_id"]:
 		goblin.set(field, human.get(field))  # the same gear, so only the body differs
+	for person in [goblin, human]:
+		person.sex = "male"
+		person.head_id = ""  # a goblin's tall red cap would stand above a man's hood
 	var goblin_img := PixelArt.unit_texture(goblin, 1).get_image()
 	_check(goblin_img.get_used_rect().size.y < PixelArt.unit_texture(human, 1).get_image().get_used_rect().size.y,
 		"goblins are shorter than men")

@@ -24,7 +24,7 @@ var sprite: Sprite2D
 var portrait: Texture2D
 var _time := 0.0
 
-## Breathing: only for finished art that has a frame strip (PixelArt.unit_idle_strip).
+## Breathing: paper-doll figures have a frame strip (PixelArt.unit_idle_strip).
 const IDLE_FRAME_TIME := 0.18
 var _idle_frames := 1
 var _idle_clock := 0.0

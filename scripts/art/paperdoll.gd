@@ -1,0 +1,378 @@
+class_name Paperdoll
+extends RefCounted
+## Humanoid figures stacked from the PixelLab paper-doll layers (imported by tools/import_paperdoll.gd):
+## a bare body for each race and sex, the person's hair look, the clothing everyone wears, then the
+## armour, headwear, shield and weapon they carry, so every change of gear shows on the figure.
+##
+## The figures face south-east (towards the viewer and to the right); the battle mirrors the enemy's.
+## Gear with no art of its own yet borrows the nearest layer, recoloured (BODY_ART, HEAD_ART); shields
+## are drawn here. The picture is cropped around the body with its bottom row on the feet, like every
+## other unit picture, so battle units, portraits and map tokens place it the same way.
+## Races and sexes with no art yet (centaurs, women of the undead) are drawn by PixelArt instead.
+
+const DIR := "res://assets/units/paperdoll/"
+const WEAPON_DIR := "res://assets/units/weapons/"
+## On-screen scale: the same pixel size as the beasts. A figure is about 45 px tall: 68 px on screen.
+const SCALE := 1.5
+## Room around the set's canvas for weapons that reach past it.
+const MARGIN := 32
+
+## Clothing everyone of the race wears (no item gives it yet); "" = every race not listed.
+const CLOTHES := {
+	"orc": ["bottoms-orc-hide-leggings", "shoes-orc-fur-boots"],
+	"goblin": ["bottoms-goblin-patched-trousers", "shoes-goblin-foot-wraps"],
+	"skeleton": ["bottoms-tattered-cloth-loincloth", "shoes-worn-leather-boots", "arms-worn-leather-arm-bindings"],
+	"draugr": ["bottoms-draugr-tattered-trousers", "shoes-draugr-wrapped-boots"],
+	"": ["bottoms-wool-trousers", "shoes-leather-boots"],
+}
+## Body armour: the layers drawn, each [layer, tint] (tint "" = as drawn; see _tint()).
+## Only the gambeson and the faction pieces have art yet: the rest are recoloured stand-ins.
+const BODY_ART := {
+	"": {
+		"gambeson": [["top-gambeson", ""]],
+		"leather_armor": [["top-gambeson", "leather"]],
+		"chainmail": [["top-gambeson", "mail"]],
+		"plate_armor": [["top-gambeson", "plate"]],
+	},
+	"orc": {
+		"gambeson": [["top-orc-bone-armor", ""]],
+		"leather_armor": [["top-orc-bone-armor", ""]],
+		"chainmail": [["top-orc-bone-armor", "iron"]],
+		"plate_armor": [["top-orc-bone-armor", "plate"]],
+	},
+	"goblin": {
+		"gambeson": [["top-goblin-patched-jerkin", ""]],
+		"leather_armor": [["top-goblin-patched-jerkin", ""]],
+		"chainmail": [["top-goblin-patched-jerkin", "iron"]],
+		"plate_armor": [["top-goblin-patched-jerkin", "plate"]],
+	},
+	"skeleton": {
+		"gambeson": [["top-rusty-chainmail-shirt", ""]],
+		"leather_armor": [["top-rusty-chainmail-shirt", ""]],
+		"chainmail": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
+		"plate_armor": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
+	},
+	"draugr": {
+		"gambeson": [["top-draugr-rusted-mail", ""]],
+		"leather_armor": [["top-draugr-rusted-mail", ""]],
+		"chainmail": [["top-draugr-rusted-mail", ""]],
+		"plate_armor": [["top-draugr-rusted-mail", ""]],
+	},
+}
+## Headwear, by the helmet's "look" (GameData.ARMORS): [layer, tint]. Missing = drawn bare-headed.
+## The helmets of the free peoples are the hood recoloured as a mail coif for now.
+const HEAD_ART := {
+	"": {"hood": ["head-hood", ""], "helmet": ["head-hood", "mail"], "closed_helmet": ["head-hood", "mail_dark"]},
+	"orc": {"helmet": ["head-orc-horned-helmet", ""], "closed_helmet": ["head-orc-horned-helmet", "iron"]},
+	"goblin": {"hood": ["head-goblin-red-cap", ""], "helmet": ["head-goblin-red-cap", "iron"],
+		"closed_helmet": ["head-goblin-red-cap", "mail_dark"]},
+	"skeleton": {"helmet": ["head-undead-rusted-helmet", ""], "closed_helmet": ["head-undead-rusted-helmet", ""]},
+	"draugr": {"helmet": ["head-draugr-spectacle-helm", ""], "closed_helmet": ["head-draugr-spectacle-helm", ""]},
+}
+## Hands, where the weapon (near hand, screen left) and the shield or bow (far hand) are held,
+## in the set's canvas pixels. Sets not listed find theirs from the bare body (see _hands()).
+const HANDS := {}
+## Where the hand holds a weapon, from the bottom of its upright picture (pixels; default GRIP).
+## Long weapons are held further up the shaft.
+const GRIP := 4
+const GRIPS := {"spear": 18, "undead_old_spear": 20, "goblin_spear": 12, "orc_axe": 8, "undead_bearded_axe": 8,
+	"orc_spiked_club": 6, "orc_cleaver": 6, "undead_flanged_mace": 6, "crossbow": 8}
+## Breathing: frames of the strip (0 = standing, 1 = the upper body 1 px lower), each IDLE_FRAME long.
+const BREATH := [0, 0, 0, 0, 1, 1, 1, 1]
+
+static var _manifest := {}
+static var _images := {}
+static var _cache := {}
+
+
+## The set of layers this person is drawn from ("" if there is none yet).
+static func set_for(c: Combatant) -> String:
+	var id := "%s_%s" % [c.race_id, c.sex]
+	match c.race_id:
+		"skeleton":
+			id = "skeleton"
+		"draugr":
+			id = "draugr_male"
+	return id if _sets().has(id) else ""
+
+
+## The standing figure, or null if there is no art for this race and sex.
+static func texture(c: Combatant) -> Texture2D:
+	var frames := _frames(c)
+	return frames[0] if not frames.is_empty() else null
+
+
+## The breathing frames side by side (each the size of texture()), or null without art.
+static func idle_strip(c: Combatant) -> Texture2D:
+	var frames := _frames(c)
+	return frames[1] if not frames.is_empty() else null
+
+
+## [still texture, breathing strip] (cached by look and gear), or [] without art.
+static func _frames(c: Combatant) -> Array:
+	var set_id := set_for(c)
+	if set_id == "":
+		return []
+	var key := "%s|%d|%s|%s|%s|%s" % [set_id, c.hair_look, c.weapon_id, c.body_id, c.head_id, c.shield_id]
+	if _cache.has(key):
+		return _cache[key]
+	var info: Dictionary = _sets()[set_id]
+	var figure := _figure(c, set_id, info)
+	var breathing := _breathe(figure, info)
+	var held := _held(c, set_id, info)
+	for img in [figure, breathing]:
+		img.blend_rect(held, Rect2i(Vector2i.ZERO, held.get_size()), Vector2i.ZERO)
+	# Crop: centred on the body (the battle puts the picture's bottom centre at the feet).
+	var used := figure.get_used_rect().merge(breathing.get_used_rect())
+	var centre := int(info["center_x"]) + MARGIN
+	var feet := int(info["feet"]) + MARGIN
+	var half := maxi(centre - used.position.x, used.end.x - centre)
+	half = mini(half, mini(centre, figure.get_width() - centre))  # a weapon past the margin is cut
+	var crop := Rect2i(centre - half, used.position.y, half * 2, feet + 1 - used.position.y)
+	var still := figure.get_region(crop)
+	var strip := Image.create(crop.size.x * BREATH.size(), crop.size.y, false, Image.FORMAT_RGBA8)
+	var second := breathing.get_region(crop)
+	for i in BREATH.size():
+		var frame: Image = still if BREATH[i] == 0 else second
+		strip.blit_rect(frame, Rect2i(Vector2i.ZERO, crop.size), Vector2i(crop.size.x * i, 0))
+	var result := [_texture(still), _texture(strip)]
+	_cache[key] = result
+	return result
+
+
+static func _texture(img: Image) -> ImageTexture:
+	var tex := ImageTexture.create_from_image(img)
+	tex.set_meta("pixel_scale", SCALE)
+	return tex
+
+
+## The body, clothing, armour, hair and headwear, on the canvas with MARGIN around it.
+static func _figure(c: Combatant, set_id: String, info: Dictionary) -> Image:
+	var size := Vector2i(int(info["canvas"][0]), int(info["canvas"][1])) + Vector2i(MARGIN, MARGIN) * 2
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	_stack(img, _layer(set_id, "bare", ""))
+	var kind := _kind(c.race_id)
+	for layer in CLOTHES.get(c.race_id, CLOTHES[""]):
+		_stack(img, _layer(set_id, layer, ""))
+	for part in BODY_ART[kind].get(c.body_id, []):
+		_stack(img, _layer(set_id, part[0], part[1]))
+	var head: Image = null
+	var head_art: Array = HEAD_ART[kind].get(str(GameData.item(c.head_id).get("look", "")), [])
+	if not head_art.is_empty():
+		head = _layer(set_id, head_art[0], head_art[1])
+	var looks: Array = info["hair"]
+	if not looks.is_empty():
+		var look: String = looks[posmod(c.hair_look, looks.size())]
+		if look != "":
+			var hair := _layer(set_id, look, "")
+			if head != null and hair != null:
+				# Crests and ponytails would poke through the top of a hood or helmet.
+				hair = hair.duplicate()
+				var top := head.get_used_rect().position.y
+				hair.fill_rect(Rect2i(0, 0, hair.get_width(), top + 1), Color(0, 0, 0, 0))
+			_stack(img, hair)
+	_stack(img, head)
+	return img
+
+
+## The figure breathing out: everything above the chest 1 px lower.
+static func _breathe(figure: Image, info: Dictionary) -> Image:
+	var out: Image = figure.duplicate()
+	var top := int(info["top"]) + MARGIN
+	var chest := top + int((int(info["feet"]) - int(info["top"])) * 0.4)
+	out.fill_rect(Rect2i(0, top, out.get_width(), chest - top), Color(0, 0, 0, 0))
+	out.blit_rect(figure, Rect2i(0, top, figure.get_width(), chest - top), Vector2i(0, top + 1))
+	return out
+
+
+## The shield (far hand) and the weapon (near hand), on a canvas the size of _figure()'s. They stay
+## still while the body breathes.
+static func _held(c: Combatant, set_id: String, info: Dictionary) -> Image:
+	var size := Vector2i(int(info["canvas"][0]), int(info["canvas"][1])) + Vector2i(MARGIN, MARGIN) * 2
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var hands := _hands(set_id, info)
+	var near: Vector2i = hands[0] + Vector2i(MARGIN, MARGIN)
+	var far: Vector2i = hands[1] + Vector2i(MARGIN, MARGIN)
+	var shield_look := str(GameData.item(c.shield_id).get("look", ""))
+	if shield_look != "":
+		var shield := shield_image(shield_look)
+		img.blend_rect(shield, Rect2i(Vector2i.ZERO, shield.get_size()), far - shield.get_size() / 2 + Vector2i(1, 0))
+	var w: Dictionary = GameData.WEAPONS.get(c.weapon_id, {})
+	var art := str(w.get("art", ""))
+	var weapon := _weapon(art, str(w.get("art_tint", "")))
+	if weapon != null:
+		var bow := bool(w.get("ranged", false)) and art != "crossbow"
+		var grip := GRIPS.get(art, GRIP) as int
+		if bow:
+			# Bows are held upright in the far hand, by the middle.
+			img.blend_rect(weapon, Rect2i(Vector2i.ZERO, weapon.get_size()), far - weapon.get_size() / 2)
+		else:
+			# Everything else is held level in the near hand, pointing at the enemy (to the right).
+			weapon = weapon.duplicate()
+			weapon.rotate_90(CLOCKWISE)
+			img.blend_rect(weapon, Rect2i(Vector2i.ZERO, weapon.get_size()), near - Vector2i(grip, weapon.get_height() / 2))
+	return img
+
+
+## [near hand, far hand] of the set, in canvas pixels: from HANDS, or the lowest point of each arm of
+## the bare body (the outermost columns between the chest and the thighs).
+static func _hands(set_id: String, info: Dictionary) -> Array:
+	if HANDS.has(set_id):
+		return HANDS[set_id]
+	var key := "hands|" + set_id
+	if _images.has(key):
+		return _images[key]
+	var bare := _layer(set_id, "bare", "")
+	var top := int(info["top"])
+	var height := int(info["feet"]) - top
+	var from := top + int(height * 0.42)
+	var to := top + int(height * 0.72)
+	var left := bare.get_width()
+	var right := 0
+	for y in range(from, to):
+		for x in bare.get_width():
+			if bare.get_pixel(x, y).a > 0.5:
+				left = mini(left, x)
+				right = maxi(right, x)
+	var result := [Vector2i(left + 2, _lowest(bare, left, left + 2, from, to) - 1),
+		Vector2i(right - 2, _lowest(bare, right - 2, right, from, to) - 1)]
+	_images[key] = result
+	return result
+
+
+static func _lowest(img: Image, x0: int, x1: int, from: int, to: int) -> int:
+	var lowest := from
+	for y in range(from, to):
+		for x in range(x0, x1 + 1):
+			if img.get_pixel(x, y).a > 0.5:
+				lowest = y
+	return lowest
+
+
+## The weapon's picture (upright, grip at the bottom), recoloured if asked, or null.
+static func _weapon(art: String, tint: String) -> Image:
+	if art == "":
+		return null
+	var key := "weapon|%s|%s" % [art, tint]
+	if not _images.has(key):
+		var path := WEAPON_DIR + art + ".png"
+		var img: Image = null
+		if ResourceLoader.exists(path):
+			img = _rgba((load(path) as Texture2D).get_image())
+			if tint != "":
+				img = _tint(img, tint)
+		_images[key] = img
+	return _images[key]
+
+
+## A round shield seen from the side, in the PixelLab style: dark outline, wooden planks lit from the
+## upper left, an iron boss. "reinforced": darker wood, an iron rim and studs.
+static func shield_image(look: String) -> Image:
+	var key := "shield|" + look
+	if _images.has(key):
+		return _images[key]
+	var reinforced := look == "reinforced"
+	var size := Vector2i(13, 17)
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var outline := Color("1c1512")
+	var iron := Color("767882")
+	var iron_light := Color("b4b6bc")
+	var woods := [Color("4e3520"), Color("432d1b")] if reinforced else [Color("74512f"), Color("62432a")]
+	var centre := Vector2(size) / 2.0 - Vector2(0.5, 0.5)
+	var radius := Vector2(size) / 2.0
+	for y in size.y:
+		for x in size.x:
+			var d := Vector2((x - centre.x) / radius.x, (y - centre.y) / radius.y).length()
+			if d > 1.0:
+				continue
+			var col: Color
+			if d > 0.84:
+				col = outline
+			elif reinforced and d > 0.7:
+				col = iron if (x + y) % 5 != 0 else iron_light
+			else:
+				col = woods[(x / 3) % 2]
+				# Light from the upper left, shade to the lower right.
+				var light := (centre.x - x) / radius.x * 0.5 + (centre.y - y) / radius.y * 0.3
+				col = col.lightened(clampf(light, 0.0, 1.0) * 0.35).darkened(clampf(-light, 0.0, 1.0) * 0.35)
+			img.set_pixel(x, y, col)
+	# The boss.
+	var boss := Vector2i(int(centre.x), int(centre.y))
+	for p in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0),
+			Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
+		img.set_pixelv(boss + p, outline)
+	img.set_pixelv(boss, iron_light)
+	if reinforced:
+		for p in [Vector2i(0, -5), Vector2i(0, 5), Vector2i(-4, 0), Vector2i(4, 0)]:
+			img.set_pixelv(boss + p, iron_light)
+	_images[key] = img
+	return img
+
+
+## A layer of the set ("bare", "top-gambeson"...), recoloured if asked, or null if it is missing.
+static func _layer(set_id: String, layer: String, tint: String) -> Image:
+	var key := "%s|%s|%s" % [set_id, layer, tint]
+	if not _images.has(key):
+		var img: Image = null
+		var path := "%s%s/%s.png" % [DIR, set_id, layer]
+		if ResourceLoader.exists(path):
+			img = _rgba((load(path) as Texture2D).get_image())
+			if tint != "":
+				img = _tint(img, tint)
+		_images[key] = img
+	return _images[key]
+
+
+static func _stack(img: Image, layer: Image) -> void:
+	if layer != null:
+		img.blend_rect(layer, Rect2i(Vector2i.ZERO, layer.get_size()), Vector2i(MARGIN, MARGIN))
+
+
+## Recolours a layer, keeping its shading and its dark outline:
+## leather (brown), mail and mail_dark (grey iron rings), plate (bright steel), iron (dull grey),
+## steel (rust turned to clean metal, for weapons).
+static func _tint(src: Image, kind: String) -> Image:
+	var img: Image = src.duplicate()
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a <= 0.0 or c.v < 0.16:
+				continue
+			var v := c.v
+			match kind:
+				"leather":
+					c = Color.from_hsv(0.075, 0.5, v * 0.62, c.a)
+				"mail", "mail_dark":
+					v *= 0.68 if kind == "mail" else 0.5
+					if (x + y) % 2 == 0:
+						v *= 0.78  # the rings
+					c = Color.from_hsv(0.6, 0.07, v, c.a)
+				"plate":
+					c = Color.from_hsv(0.6, 0.14, clampf((v - 0.7) * 1.8 + 0.48, 0.18, 0.78), c.a)
+				"iron":
+					c = Color.from_hsv(0.6, 0.05, v * 0.62, c.a)
+				"steel":
+					if c.s > 0.25 and (c.h < 0.11 or c.h > 0.95):
+						c = Color.from_hsv(0.6, 0.07, minf(v * 1.25, 0.9), c.a)
+			img.set_pixel(x, y, c)
+	return img
+
+
+static func _rgba(img: Image) -> Image:
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+## Which table rows a race uses: its own, or the free peoples' ("").
+static func _kind(race_id: String) -> String:
+	return race_id if BODY_ART.has(race_id) else ""
+
+
+static func _sets() -> Dictionary:
+	if _manifest.is_empty():
+		var text := FileAccess.get_file_as_string(DIR + "manifest.json")
+		var parsed = JSON.parse_string(text)
+		_manifest = parsed if parsed is Dictionary else {"sets": {}}
+	return _manifest.get("sets", {})

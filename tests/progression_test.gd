@@ -319,9 +319,11 @@ func _test_art() -> void:
 				c.head_id = head
 				var tex := PixelArt.unit_texture(c, GameData.TEAM_ENEMY)
 				_check(tex != null and tex.get_width() > 0, "figure of %s %s %s" % [race_id, class_id, head])
-		# Spearman: no race has ready-made art for it, so they all come from the code drawing.
+		# The same spearman (a man, with the same gear) in each race: PixelLab layers or the code drawing.
 		var plain := Combatant.create("spearman", rng, false, race_id)
 		plain.hair_color = Color("5a3a22")
+		plain.sex = "male"
+		plain.head_id = ""
 		var img := PixelArt.unit_texture(plain, GameData.TEAM_PLAYER).get_image()
 		heights[race_id] = img.get_used_rect().size.y
 		images[race_id] = img
@@ -329,24 +331,56 @@ func _test_art() -> void:
 	_check(int(heights["dwarf"]) < int(heights["human"]), "a dwarf is shorter than a human")
 	for race_id in GameData.other_races():
 		_check(images[race_id].get_data() != images["human"].get_data(), "%s does not look the same as a human" % race_id)
-	var drawn := PixelArt.unit_texture(Combatant.create("spearman", rng, false, "dwarf"), 0)
+	var drawn := PixelArt.unit_texture(Combatant.create("spearman", rng, false, "centaur"), 0)
 	_check(PixelArt.pixel_scale(drawn) == PixelArt.SCALE, "the code drawing uses the normal scale")
+	_check(PixelArt.unit_idle_strip(Combatant.create("spearman", rng, false, "centaur"), 0) == null, "a code-drawn figure does not breathe")
 
-	# Ready-made art (PNG): loads, has its own scale and the enemy swaps the clothing's blue.
-	for art_id in PixelArt.UNIT_ART:
-		var parts: PackedStringArray = art_id.split("_")
-		var c := Combatant.create(parts[1], rng, false, parts[0])
-		var mine := PixelArt.unit_texture(c, GameData.TEAM_PLAYER)
-		var theirs := PixelArt.unit_texture(c, GameData.TEAM_ENEMY)
-		_check(mine != null and mine.get_width() > 0, "ready-made art for %s loads" % art_id)
-		_check(PixelArt.pixel_scale(mine) == float(PixelArt.UNIT_ART[art_id]), "ready-made art for %s has its own scale" % art_id)
-		_check(mine.get_image().get_data() != theirs.get_image().get_data(), "ready-made art for %s changes color on the enemy" % art_id)
-		var strip := PixelArt.unit_idle_strip(c, GameData.TEAM_PLAYER)
-		if strip != null:
-			_check(strip.get_height() == mine.get_height() and strip.get_width() % mine.get_width() == 0 and strip.get_width() > mine.get_width(), "%s breathing: frames the size of the standing figure" % art_id)
-			_check(PixelArt.pixel_scale(strip) == PixelArt.pixel_scale(mine), "%s breathing has the figure's scale" % art_id)
-			_check(strip.get_image().get_data() != PixelArt.unit_idle_strip(c, GameData.TEAM_ENEMY).get_image().get_data(), "%s breathing changes color on the enemy" % art_id)
-	_check(PixelArt.unit_idle_strip(Combatant.create("spearman", rng, false, "human"), 0) == null, "a code-drawn figure does not breathe")
+	# Paper-doll figures (PixelLab layers): every race and sex with art, every hair look, and the gear shows.
+	var doll := Combatant.create("swordsman", rng, false, "human")
+	doll.sex = "male"
+	var man := PixelArt.unit_texture(doll, GameData.TEAM_PLAYER)
+	_check(PixelArt.pixel_scale(man) == Paperdoll.SCALE, "a paper-doll figure has its own scale")
+	_check(PixelArt.unit_texture(doll, GameData.TEAM_ENEMY) == man, "the enemy's figure is the same picture (the battle mirrors it)")
+	var looks := {}
+	for set_id in Paperdoll._sets():
+		var info: Dictionary = Paperdoll._sets()[set_id]
+		for look in info["hair"].size():
+			var c := Combatant.new()
+			c.class_id = "swordsman"
+			c.race_id = set_id.get_slice("_", 0)
+			c.sex = "female" if set_id.ends_with("_female") else "male"
+			c.weapon_id = "sword"
+			c.hair_look = look
+			_check(Paperdoll.set_for(c) == set_id, "%s is drawn from its own layers" % set_id)
+			var img := PixelArt.unit_texture(c, GameData.TEAM_PLAYER).get_image()
+			_check(img.get_height() > 30 and img.get_width() > 20, "%s look %d draws" % [set_id, look])
+			looks[img.get_data()] = true
+	var total_looks := 0
+	for set_id in Paperdoll._sets():
+		total_looks += Paperdoll._sets()[set_id]["hair"].size()
+	_check(looks.size() == total_looks, "every look of every set is a different figure (%d of %d)" % [looks.size(), total_looks])
+	doll.sex = "female"
+	_check(PixelArt.unit_texture(doll, GameData.TEAM_PLAYER).get_image().get_data() != man.get_image().get_data(), "a woman does not look like a man")
+	doll.sex = "male"
+	var dressed := {}
+	for body in ["", "gambeson", "leather_armor", "chainmail", "plate_armor"]:
+		doll.body_id = body
+		dressed[PixelArt.unit_texture(doll, GameData.TEAM_PLAYER).get_image().get_data()] = true
+	_check(dressed.size() == 5, "each body armour shows on the figure")
+	var heads := {}
+	for head in ["", "hood", "helmet", "closed_helmet"]:
+		doll.head_id = head
+		heads[PixelArt.unit_texture(doll, GameData.TEAM_PLAYER).get_image().get_data()] = true
+	_check(heads.size() == 4, "each helmet shows on the figure")
+	var still := PixelArt.unit_texture(doll, GameData.TEAM_PLAYER)
+	var strip := PixelArt.unit_idle_strip(doll, GameData.TEAM_PLAYER)
+	_check(strip != null and strip.get_height() == still.get_height() and strip.get_width() == still.get_width() * Paperdoll.BREATH.size(),
+		"paper-doll breathing: frames the size of the standing figure")
+	_check(PixelArt.pixel_scale(strip) == PixelArt.pixel_scale(still), "the breathing has the figure's scale")
+	for id in GameData.WEAPONS:
+		var art := str(GameData.WEAPONS[id].get("art", ""))
+		if not GameData.is_natural(id):
+			_check(art != "" and ResourceLoader.exists(Paperdoll.WEAPON_DIR + art + ".png"), "%s has a picture to hold" % id)
 
 	# In battle, the dwarf swordsman breathes: the frame changes over time and the portrait stays still.
 	var breather := BattleUnit.new()

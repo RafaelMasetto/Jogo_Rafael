@@ -11,16 +11,8 @@ extends RefCounted
 ## Each drawing pixel becomes SCALE x SCALE pixels on screen.
 const SCALE := 4
 
-## Ready-made art (PNG) that replaces the code-assembled figure, by "race_class".
-## The value is the on-screen scale: more detailed art has more pixels and a smaller scale.
-## The file lives in UNIT_ART_DIR, facing right, with the team clothing in blue
-## (enemies get red clothing). It does not change with gear yet.
-## Breathing (optional): "<race>_<class>_idle.png" in the same folder, with the frames side by side,
-## each the size of the standing figure (the standing figure is the 1st frame).
-const UNIT_ART_DIR := "res://assets/units/"
-const UNIT_ART := {
-	"dwarf_swordsman": 2,
-}
+## Humanoids with PixelLab paper-doll art (every race and sex but centaurs and undead women) are
+## stacked from layers by Paperdoll, so their gear shows; the 16x20 drawings below are the fallback.
 
 ## Beasts (wolves, wargs, giant spiders): PixelLab figures, one PNG per look ("wolf_black.png"),
 ## facing right and cropped to the figure (see tools/import_beasts.gd). They have no team clothing:
@@ -624,9 +616,9 @@ const ARROW := [
 static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	if c.look_id != "" and ResourceLoader.exists(BEAST_DIR + c.look_id + ".png"):
 		return _beast_art(c.look_id)
-	var art_id := "%s_%s" % [c.race_id, c.class_id]
-	if UNIT_ART.has(art_id):
-		return _unit_art(art_id, team)
+	var doll := Paperdoll.texture(c)
+	if doll != null:
+		return doll
 	var look: Dictionary = GameData.CLASSES[c.class_id]["look"]
 	var key := "unit|%s|%s|%s|%s|%s|%s|%d|%s" % [c.race_id, c.class_id, c.weapon_id, c.body_id, c.head_id, c.shield_id, team, c.hair_color.to_html()]
 	if _cache.has(key):
@@ -701,19 +693,17 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	return tex
 
 
-## On-screen scale of a combatant sprite (ready-made art may have a different pixel density).
+## On-screen scale of a combatant sprite (PixelLab art has smaller pixels than the 16x20 drawings).
 static func pixel_scale(tex: Texture2D) -> float:
 	return float(tex.get_meta("pixel_scale", SCALE))
 
 
-## Breathing frame strip of a combatant with ready-made art, or null if it has none.
-## The frames sit side by side, each the size of unit_texture().
-static func unit_idle_strip(c: Combatant, team: int) -> Texture2D:
-	var art_id := "%s_%s" % [c.race_id, c.class_id]
-	var path := UNIT_ART_DIR + art_id + "_idle.png"
-	if not UNIT_ART.has(art_id) or not ResourceLoader.exists(path):
+## Breathing frames of a paper-doll figure, side by side, each the size of unit_texture(), or null
+## for figures that stand still (beasts and the 16x20 drawings).
+static func unit_idle_strip(c: Combatant, _team: int) -> Texture2D:
+	if c.look_id != "":
 		return null
-	return _team_art(path, team, UNIT_ART[art_id])
+	return Paperdoll.idle_strip(c)
 
 
 static func _beast_art(look_id: String) -> Texture2D:
@@ -723,33 +713,6 @@ static func _beast_art(look_id: String) -> Texture2D:
 		tex.set_meta("pixel_scale", BEAST_SCALE)
 		_cache[key] = tex
 	return _cache[key]
-
-
-static func _unit_art(art_id: String, team: int) -> Texture2D:
-	return _team_art(UNIT_ART_DIR + art_id + ".png", team, UNIT_ART[art_id])
-
-
-## Ready-made art PNG in the team color. The player's team is the file's blue; the enemy swaps
-## the blue for red, like the clothing of the code-assembled figures.
-static func _team_art(path: String, team: int, scale: int) -> Texture2D:
-	var key := "art|%s|%d" % [path, team]
-	if _cache.has(key):
-		return _cache[key]
-	var source: Texture2D = load(path)
-	var img := source.get_image()
-	if img.is_compressed():
-		img.decompress()
-	img.convert(Image.FORMAT_RGBA8)
-	if team != GameData.TEAM_PLAYER:
-		for y in img.get_height():
-			for x in img.get_width():
-				var c := img.get_pixel(x, y)
-				if c.a > 0.0 and c.h > 0.52 and c.h < 0.7 and c.s > 0.25:
-					img.set_pixel(x, y, Color.from_hsv(0.025, minf(c.s * 1.15, 1.0), c.v * 0.85, c.a))
-	var tex := ImageTexture.create_from_image(img)
-	tex.set_meta("pixel_scale", scale)
-	_cache[key] = tex
-	return tex
 
 
 ## Each race's own colors (skin, feathers, coat).

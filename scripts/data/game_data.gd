@@ -56,7 +56,9 @@ const STAT_NAMES := {
 ## Each unit (on either side) in the line of fire takes this off a bow's chance to hit.
 const COVER_PENALTY := 10
 
-## Weapons. "price" is the market price; "sprite" is the drawing used (see PixelArt).
+## Weapons. "price" is the market price; "sprite" is the 16x20 drawing used (see PixelArt);
+## "art" is the PixelLab picture in assets/units/weapons/ held by paper-doll figures, and "art_tint"
+## recolours it (see Paperdoll._tint: "steel" turns a rusted picture into clean metal, a stand-in).
 const WEAPONS := {
 	"sword": {
 		"name": "Sword",
@@ -65,7 +67,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
 		"ranged": false,
-		"price": 80, "sprite": "sword",
+		"price": 80, "sprite": "sword", "art": "short_sword",
 		"desc": "Balanced and accurate. Standing still, you can strike twice in a turn.",
 	},
 	"broadsword": {
@@ -75,7 +77,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
 		"ranged": false,
-		"price": 300, "sprite": "broadsword",
+		"price": 300, "sprite": "broadsword", "art": "short_sword",
 		"desc": "Quality steel: more damage, as quick as a common sword.",
 	},
 	"spear": {
@@ -85,7 +87,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
 		"ranged": false,
-		"price": 60, "sprite": "spear",
+		"price": 60, "sprite": "spear", "art": "spear",
 		"desc": "Reaches 2 tiles: attacks from behind an ally in the front line. Can be used with a shield.",
 	},
 	"war_spear": {
@@ -96,7 +98,7 @@ const WEAPONS := {
 		"hit_bonus": 10,
 		"ranged": false,
 		"two_handed": true,
-		"price": 260, "sprite": "war_spear",
+		"price": 260, "sprite": "war_spear", "art": "spear",
 		"desc": "Broad steel head, two-handed. Reaches 2 tiles.",
 	},
 	"axe": {
@@ -106,7 +108,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
 		"ranged": false,
-		"price": 70, "sprite": "axe",
+		"price": 70, "sprite": "axe", "art": "hand_axe",
 		"desc": "Heavy blows, but less accurate.",
 	},
 	"war_axe": {
@@ -117,7 +119,7 @@ const WEAPONS := {
 		"hit_bonus": -5,
 		"ranged": false,
 		"two_handed": true, "ignores_shield": true,
-		"price": 280, "sprite": "war_axe",
+		"price": 280, "sprite": "war_axe", "art": "undead_bearded_axe", "art_tint": "steel",
 		"desc": "Two-handed. Splits shields: the target's shield defense does not count. Slow and hard to land.",
 	},
 	"bow": {
@@ -128,7 +130,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": true,
 		"two_handed": true,
-		"price": 70, "sprite": "bow",
+		"price": 70, "sprite": "bow", "art": "shortbow",
 		"desc": "Shoots from 2 to 6 tiles. Loses accuracy from 4 tiles on.",
 	},
 	"longbow": {
@@ -139,7 +141,7 @@ const WEAPONS := {
 		"hit_bonus": 5,
 		"ranged": true,
 		"two_handed": true,
-		"price": 280, "sprite": "longbow",
+		"price": 280, "sprite": "longbow", "art": "shortbow",
 		"desc": "Shoots from 2 to 7 tiles, with more force. Loses accuracy from 4 tiles on.",
 	},
 	"greatsword": {
@@ -150,7 +152,7 @@ const WEAPONS := {
 		"hit_bonus": 5,
 		"ranged": false,
 		"two_handed": true,
-		"price": 360, "sprite": "greatsword",
+		"price": 360, "sprite": "greatsword", "art": "undead_rusted_sword", "art_tint": "steel",
 		"desc": "Two-handed sword: huge, accurate blows, but slow.",
 	},
 	# ---- Faction weapons: carried by orcs, goblins and the undead. "loot_only": markets never sell them,
@@ -162,7 +164,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
 		"ranged": false,
-		"price": 90, "sprite": "cleaver", "loot_only": true,
+		"price": 90, "sprite": "cleaver", "art": "orc_cleaver", "loot_only": true,
 		"desc": "A slab of black iron with an edge. Hits hard, misses often.",
 	},
 	"orc_axe": {
@@ -172,7 +174,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
 		"ranged": false,
-		"price": 120, "sprite": "axe", "loot_only": true,
+		"price": 120, "sprite": "axe", "art": "orc_axe", "loot_only": true,
 		"desc": "A crescent of crude iron on a thick haft. Heavier than a common axe.",
 	},
 	"spiked_club": {
@@ -183,7 +185,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": false,
 		"pierce": 1,
-		"price": 45, "sprite": "club", "loot_only": true,
+		"price": 45, "sprite": "club", "art": "orc_spiked_club", "loot_only": true,
 		"desc": "Iron spikes driven through a knotted club. Ignores 1 point of armor.",
 	},
 	"horn_bow": {
@@ -194,7 +196,7 @@ const WEAPONS := {
 		"hit_bonus": -5,
 		"ranged": true,
 		"two_handed": true,
-		"price": 120, "sprite": "bow", "loot_only": true,
+		"price": 120, "sprite": "bow", "art": "orc_horn_bow", "loot_only": true,
 		"desc": "A short orc bow of horn and sinew: a heavy pull, a heavy arrow. Shoots from 2 to 6 tiles.",
 	},
 	"goblin_shiv": {
@@ -204,7 +206,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 10,
 		"ranged": false,
-		"price": 25, "sprite": "dagger", "loot_only": true,
+		"price": 25, "sprite": "dagger", "art": "goblin_shiv", "loot_only": true,
 		"desc": "A jagged little blade. Quick: three stabs a turn standing still.",
 	},
 	"goblin_spear": {
@@ -214,7 +216,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
 		"ranged": false,
-		"price": 35, "sprite": "spear", "loot_only": true,
+		"price": 35, "sprite": "spear", "art": "goblin_spear", "loot_only": true,
 		"desc": "A crooked pole with a scrap-iron point. Reaches 2 tiles.",
 	},
 	"goblin_bow": {
@@ -225,7 +227,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": true,
 		"two_handed": true,
-		"price": 35, "sprite": "bow", "loot_only": true,
+		"price": 35, "sprite": "bow", "art": "goblin_bow", "loot_only": true,
 		"desc": "A small bow strung with gut. Weak, but quick to draw. Shoots from 2 to 5 tiles.",
 	},
 	"rusted_sword": {
@@ -235,7 +237,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
 		"ranged": false,
-		"price": 30, "sprite": "sword", "loot_only": true,
+		"price": 30, "sprite": "sword", "art": "undead_rusted_sword", "loot_only": true,
 		"desc": "An old grave-sword, pitted with rust. Still cuts.",
 	},
 	"old_spear": {
@@ -245,7 +247,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
 		"ranged": false,
-		"price": 30, "sprite": "spear", "loot_only": true,
+		"price": 30, "sprite": "spear", "art": "undead_old_spear", "loot_only": true,
 		"desc": "A spear from a barrow, its shaft black with age. Reaches 2 tiles.",
 	},
 	"bearded_axe": {
@@ -256,7 +258,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": false,
 		"ignores_shield": true,
-		"price": 170, "sprite": "axe", "loot_only": true,
+		"price": 170, "sprite": "axe", "art": "undead_bearded_axe", "loot_only": true,
 		"desc": "An old northern axe whose long beard hooks shields aside: the target's shield defense does not count.",
 	},
 	"flanged_mace": {
@@ -267,7 +269,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": false,
 		"pierce": 2,
-		"price": 180, "sprite": "club", "loot_only": true,
+		"price": 180, "sprite": "club", "art": "undead_flanged_mace", "loot_only": true,
 		"desc": "Iron flanges that crush through mail. Ignores 2 points of armor.",
 	},
 	# ---- Natural weapons (beasts): never dropped, sold or worn by the company.

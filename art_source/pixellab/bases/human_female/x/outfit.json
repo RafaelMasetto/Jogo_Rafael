@@ -15,7 +15,11 @@
     "south-west"
   ],
   "draw_order": [
-    "hair"
+    "bottoms",
+    "shoes",
+    "top",
+    "hair",
+    "head"
   ],
   "slot_order_reference": [
     "bottoms",
@@ -110,9 +114,45 @@
       "slot": "hair",
       "name": "hair_1 long braid",
       "description": "long brown hair tied back in a single thick braid",
-      "worn": true,
+      "worn": false,
       "folder": "items/hair-hair-1-long-braid-cbe52e29",
       "covers_hair": false
+    },
+    {
+      "item_id": "9c154e6f-c6d4-4030-aca2-8247655f152f",
+      "slot": "bottoms",
+      "name": "wool_trousers",
+      "description": "plain brown wool trousers, snug over her wide hips and thighs, tied at the waist",
+      "worn": true,
+      "folder": "items/bottoms-wool-trousers-464f969b",
+      "covers_hair": false
+    },
+    {
+      "item_id": "9a197a04-44bf-4b4c-9978-fcfefd554982",
+      "slot": "shoes",
+      "name": "leather_boots",
+      "description": "simple brown leather boots reaching the lower calf",
+      "worn": true,
+      "folder": "items/shoes-leather-boots-8ee37238",
+      "covers_hair": false
+    },
+    {
+      "item_id": "9fe429ab-c615-4c11-80af-afebdb463d38",
+      "slot": "top",
+      "name": "gambeson",
+      "description": "a quilted padded off-white linen gambeson with long sleeves, reaching the upper thighs, worn over the trousers, tailored to her curvy feminine figure: shaped over her full bust, cinched at her slim waist, flaring over her hips",
+      "worn": true,
+      "folder": "items/top-gambeson-52654b67",
+      "covers_hair": false
+    },
+    {
+      "item_id": "ba4f2cde-35ab-4152-910c-15a8647931f2",
+      "slot": "head",
+      "name": "hood",
+      "description": "a simple brown wool hood covering the head, ears and neck, with a short shoulder cape, her pretty face left open",
+      "worn": true,
+      "folder": "items/head-hood-7921388a",
+      "covers_hair": true
     }
   ],
   "animations": []

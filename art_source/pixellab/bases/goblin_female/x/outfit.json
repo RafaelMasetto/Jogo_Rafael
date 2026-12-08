@@ -15,7 +15,11 @@
     "south-west"
   ],
   "draw_order": [
-    "hair"
+    "bottoms",
+    "shoes",
+    "top",
+    "hair",
+    "head"
   ],
   "slot_order_reference": [
     "bottoms",
@@ -74,9 +78,45 @@
       "slot": "hair",
       "name": "hair_4 purple ponytail + bones",
       "description": "a high purple ponytail tied with small white bone ornaments",
-      "worn": true,
+      "worn": false,
       "folder": "items/hair-hair-4-purple-ponytail-bones-714d162a",
       "covers_hair": false
+    },
+    {
+      "item_id": "b938b4ee-16c1-42b6-b3ee-7e1b82d19a30",
+      "slot": "bottoms",
+      "name": "goblin_patched_trousers",
+      "description": "ragged grey-green cloth shorts covered in mismatched patches, snug on her hips, held up with a frayed rope",
+      "worn": true,
+      "folder": "items/bottoms-goblin-patched-trousers-def9ce57",
+      "covers_hair": false
+    },
+    {
+      "item_id": "23db7252-4fd0-4dca-a10e-e1e211fd0a5f",
+      "slot": "shoes",
+      "name": "goblin_foot_wraps",
+      "description": "dirty cloth rags wrapped around the feet and ankles, tied with string, the toes poking out",
+      "worn": true,
+      "folder": "items/shoes-goblin-foot-wraps-808cd688",
+      "covers_hair": false
+    },
+    {
+      "item_id": "7a2d9ab9-e72c-4951-b272-02334c7c561a",
+      "slot": "top",
+      "name": "goblin_patched_jerkin",
+      "description": "a scavenged leather jerkin covered in crude stitched patches of different hides, laced tight over her full bust and cinched at her slim waist with string, a dirty rag sash",
+      "worn": true,
+      "folder": "items/top-goblin-patched-jerkin-0f8932e7",
+      "covers_hair": false
+    },
+    {
+      "item_id": "fb7296ba-ab74-463d-8a3f-a009c9c00985",
+      "slot": "head",
+      "name": "goblin_red_cap",
+      "description": "a tall floppy pointed red felt cap, stained darker red at the tip, redcap style, her big ears sticking out below it",
+      "worn": true,
+      "folder": "items/head-goblin-red-cap-b491d3a7",
+      "covers_hair": true
     }
   ],
   "animations": []

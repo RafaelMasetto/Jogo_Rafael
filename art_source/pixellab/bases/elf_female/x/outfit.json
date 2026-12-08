@@ -15,7 +15,11 @@
     "south-west"
   ],
   "draw_order": [
-    "hair"
+    "bottoms",
+    "shoes",
+    "top",
+    "hair",
+    "head"
   ],
   "slot_order_reference": [
     "bottoms",
@@ -65,7 +69,7 @@
       "slot": "hair",
       "name": "hair_3 black topknot",
       "description": "black hair in a high topknot with long loose strands framing the face",
-      "worn": true,
+      "worn": false,
       "folder": "items/hair-hair-3-black-topknot-24f8536b",
       "covers_hair": false
     },
@@ -77,6 +81,42 @@
       "worn": false,
       "folder": "items/hair-hair-4-wavy-auburn-833ed9cd",
       "covers_hair": false
+    },
+    {
+      "item_id": "74bab255-7a0a-49ed-a10e-5fec38cade07",
+      "slot": "bottoms",
+      "name": "wool_trousers",
+      "description": "plain brown wool trousers, snug over her wide hips and thighs, tied at the waist",
+      "worn": true,
+      "folder": "items/bottoms-wool-trousers-33812ff4",
+      "covers_hair": false
+    },
+    {
+      "item_id": "38c1d3ef-8577-4cda-a1e2-aa9670b7fc15",
+      "slot": "shoes",
+      "name": "leather_boots",
+      "description": "simple brown leather boots reaching the lower calf",
+      "worn": true,
+      "folder": "items/shoes-leather-boots-901514e2",
+      "covers_hair": false
+    },
+    {
+      "item_id": "3f9b5203-e454-45ae-9b45-5433914a0aa0",
+      "slot": "top",
+      "name": "gambeson",
+      "description": "a quilted padded off-white linen gambeson with long sleeves, reaching the upper thighs, worn over the trousers, tailored to her curvy feminine figure: shaped over her full bust, cinched at her slim waist, flaring over her hips",
+      "worn": true,
+      "folder": "items/top-gambeson-36530cf4",
+      "covers_hair": false
+    },
+    {
+      "item_id": "5e150c95-a1ee-4467-b902-4c90d7cd8f12",
+      "slot": "head",
+      "name": "hood",
+      "description": "a simple brown wool hood covering the head, the long pointed ears and the neck, with a short shoulder cape, her pretty face left open",
+      "worn": true,
+      "folder": "items/head-hood-f9dcd99b",
+      "covers_hair": true
     }
   ],
   "animations": []

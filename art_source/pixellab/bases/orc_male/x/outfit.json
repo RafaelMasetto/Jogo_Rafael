@@ -15,7 +15,11 @@
     "south-west"
   ],
   "draw_order": [
-    "hair"
+    "bottoms",
+    "shoes",
+    "top",
+    "hair",
+    "head"
   ],
   "slot_order_reference": [
     "bottoms",
@@ -110,9 +114,63 @@
       "slot": "hair",
       "name": "hair_8 ponytail + scar",
       "description": "a long black ponytail tied at the back of the head and a jagged pale scar across the face",
-      "worn": true,
+      "worn": false,
       "folder": "items/hair-hair-8-ponytail-scar-3ed54276",
       "covers_hair": false
+    },
+    {
+      "item_id": "55c3f0ca-ee5f-4bad-97fb-14c44f5fc0de",
+      "slot": "bottoms",
+      "name": "wool_trousers",
+      "description": "plain brown wool trousers, loose, tied at the waist",
+      "worn": false,
+      "folder": "items/bottoms-wool-trousers-11647b3b",
+      "covers_hair": false
+    },
+    {
+      "item_id": "2dc526b4-14e9-41c4-97bd-ee41cf652807",
+      "slot": "shoes",
+      "name": "leather_boots",
+      "description": "simple brown leather boots reaching the lower calf",
+      "worn": false,
+      "folder": "items/shoes-leather-boots-9b396071",
+      "covers_hair": false
+    },
+    {
+      "item_id": "42c7c04a-736f-490e-822d-66049b955ebe",
+      "slot": "bottoms",
+      "name": "orc_hide_leggings",
+      "description": "crude dark brown hide leggings with ragged fur trim at the knees, bound with leather cords, steppe raider style",
+      "worn": true,
+      "folder": "items/bottoms-orc-hide-leggings-3449bb1b",
+      "covers_hair": false
+    },
+    {
+      "item_id": "1a843d5e-8778-46d6-a156-6c16bfef66a4",
+      "slot": "shoes",
+      "name": "orc_fur_boots",
+      "description": "crude fur-wrapped hide boots tied with leather thongs, steppe raider style",
+      "worn": true,
+      "folder": "items/shoes-orc-fur-boots-da499e08",
+      "covers_hair": false
+    },
+    {
+      "item_id": "0303c63e-cb6d-4045-9da6-c846ea7458df",
+      "slot": "top",
+      "name": "orc_bone_armor",
+      "description": "crude orc armor: overlapping plates of boiled leather and pieces of animal bone strapped over the bare chest and shoulders with leather belts, a fur collar, steppe raider style",
+      "worn": true,
+      "folder": "items/top-orc-bone-armor-4acf0ba4",
+      "covers_hair": false
+    },
+    {
+      "item_id": "a9bb8344-2be0-48bb-8c08-97488758ccf6",
+      "slot": "head",
+      "name": "orc_horned_helmet",
+      "description": "a crude dented iron helmet with two curved bull horns and a fur rim, steppe orc style, the face open",
+      "worn": true,
+      "folder": "items/head-orc-horned-helmet-9d0089fe",
+      "covers_hair": true
     }
   ],
   "animations": []

@@ -15,7 +15,11 @@
     "south-west"
   ],
   "draw_order": [
-    "hair"
+    "bottoms",
+    "shoes",
+    "top",
+    "hair",
+    "head"
   ],
   "slot_order_reference": [
     "bottoms",
@@ -56,7 +60,7 @@
       "slot": "hair",
       "name": "hair_3 beaded tassels",
       "description": "two long braided feather tassels with small beads hanging behind the head",
-      "worn": true,
+      "worn": false,
       "folder": "items/hair-hair-3-beaded-tassels-ce12b6f6",
       "covers_hair": false
     },
@@ -68,6 +72,42 @@
       "worn": false,
       "folder": "items/hair-hair-4-spiky-dark-crest-8d706e75",
       "covers_hair": false
+    },
+    {
+      "item_id": "e4087dce-10da-499e-a9c6-c629a7f0aaf9",
+      "slot": "shoes",
+      "name": "leather_boots",
+      "description": "simple brown leather boots reaching the lower calf",
+      "worn": true,
+      "folder": "items/shoes-leather-boots-bfebd0cc",
+      "covers_hair": false
+    },
+    {
+      "item_id": "facda7b2-7efb-475b-b0df-d418027a58aa",
+      "slot": "bottoms",
+      "name": "wool_trousers",
+      "description": "plain brown wool trousers",
+      "worn": true,
+      "folder": "items/bottoms-wool-trousers-41034bec",
+      "covers_hair": false
+    },
+    {
+      "item_id": "08281a6d-351a-4d3a-b712-f075bb7668db",
+      "slot": "top",
+      "name": "gambeson",
+      "description": "a quilted padded off-white linen gambeson with long sleeves, reaching the upper thighs, tailored to her curvy feminine figure (shaped over her full bust, cinched at her slim waist), with open slits at the back so the wings come out freely",
+      "worn": true,
+      "folder": "items/top-gambeson-4e151b7f",
+      "covers_hair": false
+    },
+    {
+      "item_id": "99d82107-5236-40d7-944f-9855b2142979",
+      "slot": "head",
+      "name": "hood",
+      "description": "a simple brown wool hood covering the head and neck, with a short shoulder cape, her pretty face left open",
+      "worn": true,
+      "folder": "items/head-hood-949d3f38",
+      "covers_hair": true
     }
   ],
   "animations": []

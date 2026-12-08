@@ -15,7 +15,11 @@
     "south-west"
   ],
   "draw_order": [
-    "hair"
+    "bottoms",
+    "shoes",
+    "top",
+    "hair",
+    "head"
   ],
   "slot_order_reference": [
     "bottoms",
@@ -74,9 +78,45 @@
       "slot": "hair",
       "name": "hair_3 low ponytail + white paint",
       "description": "black hair pulled back into a low ponytail hanging down her back, and bold white war paint stripes across her cheeks",
-      "worn": true,
+      "worn": false,
       "folder": "items/hair-hair-3-low-ponytail-white-paint-589e8e73",
       "covers_hair": false
+    },
+    {
+      "item_id": "b8142385-4a78-45ad-8507-1b4b74b111ec",
+      "slot": "bottoms",
+      "name": "orc_hide_leggings",
+      "description": "dark brown hide leggings hugging her wide hips and thighs, with ragged fur trim at the knees, bound with leather cords",
+      "worn": true,
+      "folder": "items/bottoms-orc-hide-leggings-de5b017d",
+      "covers_hair": false
+    },
+    {
+      "item_id": "4db900dc-4292-44be-829d-8a617efb0a3d",
+      "slot": "shoes",
+      "name": "orc_fur_boots",
+      "description": "crude fur-wrapped hide boots tied with leather thongs",
+      "worn": true,
+      "folder": "items/shoes-orc-fur-boots-6ffc5a07",
+      "covers_hair": false
+    },
+    {
+      "item_id": "ec296c49-304d-46ab-8cf6-dd4d1a63b094",
+      "slot": "top",
+      "name": "orc_bone_armor",
+      "description": "crude orc armor shaped to her curvy feminine figure: a hide-and-bone breastplate over her full bust, boiled leather and animal bone plates on the shoulders strapped with leather belts, her slim waist bare, a fur collar",
+      "worn": true,
+      "folder": "items/top-orc-bone-armor-8f1573b3",
+      "covers_hair": false
+    },
+    {
+      "item_id": "e0c2f788-ad58-434d-903d-2762cd2f3400",
+      "slot": "head",
+      "name": "orc_horned_helmet",
+      "description": "a crude dented iron helmet with two curved bull horns and a fur rim, steppe orc style, her face open",
+      "worn": true,
+      "folder": "items/head-orc-horned-helmet-7aa057ec",
+      "covers_hair": true
     }
   ],
   "animations": []

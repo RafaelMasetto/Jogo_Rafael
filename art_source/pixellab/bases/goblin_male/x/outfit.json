@@ -15,7 +15,11 @@
     "south-west"
   ],
   "draw_order": [
-    "hair"
+    "bottoms",
+    "shoes",
+    "top",
+    "hair",
+    "head"
   ],
   "slot_order_reference": [
     "bottoms",
@@ -110,9 +114,63 @@
       "slot": "hair",
       "name": "hair_8 feathered braids",
       "description": "messy black hair in a few short braids with small bird feathers tied in",
-      "worn": true,
+      "worn": false,
       "folder": "items/hair-hair-8-feathered-braids-3ce5cbdf",
       "covers_hair": false
+    },
+    {
+      "item_id": "b79e6ebd-3236-400b-9110-a4db887496cd",
+      "slot": "bottoms",
+      "name": "wool_trousers",
+      "description": "plain brown wool trousers, loose, tied at the waist",
+      "worn": false,
+      "folder": "items/bottoms-wool-trousers-c704ce5a",
+      "covers_hair": false
+    },
+    {
+      "item_id": "9d06108a-7745-46cc-bec1-217fd0edc830",
+      "slot": "shoes",
+      "name": "leather_boots",
+      "description": "simple brown leather boots reaching the lower calf",
+      "worn": false,
+      "folder": "items/shoes-leather-boots-c1889f28",
+      "covers_hair": false
+    },
+    {
+      "item_id": "d6ce710b-1216-46f3-92b9-a3f8c0771725",
+      "slot": "bottoms",
+      "name": "goblin_patched_trousers",
+      "description": "ragged knee-length grey-green cloth trousers covered in mismatched patches, held up with a frayed rope",
+      "worn": true,
+      "folder": "items/bottoms-goblin-patched-trousers-ee40e386",
+      "covers_hair": false
+    },
+    {
+      "item_id": "bdef12e9-04f2-47e4-ab1d-b587daec5f83",
+      "slot": "shoes",
+      "name": "goblin_foot_wraps",
+      "description": "dirty cloth rags wrapped around the feet and ankles, tied with string, the toes poking out",
+      "worn": true,
+      "folder": "items/shoes-goblin-foot-wraps-8a421bb7",
+      "covers_hair": false
+    },
+    {
+      "item_id": "1485f84e-471b-4923-a705-4cf8684ae690",
+      "slot": "top",
+      "name": "goblin_patched_jerkin",
+      "description": "a scavenged sleeveless leather jerkin, too big and covered in crude stitched patches of different hides, tied with string, a dirty rag sash",
+      "worn": true,
+      "folder": "items/top-goblin-patched-jerkin-b9deaab1",
+      "covers_hair": false
+    },
+    {
+      "item_id": "ed61fe15-fe19-40ab-835f-2469b7775aed",
+      "slot": "head",
+      "name": "goblin_red_cap",
+      "description": "a tall floppy pointed red felt cap, stained darker red at the tip, redcap style, the big ears sticking out below it",
+      "worn": true,
+      "folder": "items/head-goblin-red-cap-872f7f69",
+      "covers_hair": true
     }
   ],
   "animations": []

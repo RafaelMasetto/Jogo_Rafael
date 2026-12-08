@@ -15,7 +15,11 @@
     "south-west"
   ],
   "draw_order": [
-    "hair"
+    "bottoms",
+    "shoes",
+    "top",
+    "hair",
+    "head"
   ],
   "slot_order_reference": [
     "bottoms",
@@ -65,9 +69,45 @@
       "slot": "hair",
       "name": "hair_3 owl tufts (brown)",
       "description": "brown owl-like tufts of feathers sticking up like ears",
-      "worn": true,
+      "worn": false,
       "folder": "items/hair-hair-3-owl-tufts-brown-558f0e97",
       "covers_hair": false
+    },
+    {
+      "item_id": "d6c8d0be-42ff-4b2f-834a-b4300b054510",
+      "slot": "bottoms",
+      "name": "wool_trousers",
+      "description": "plain brown wool trousers, loose, tied at the waist",
+      "worn": true,
+      "folder": "items/bottoms-wool-trousers-7b6efea3",
+      "covers_hair": false
+    },
+    {
+      "item_id": "7edf175f-063e-43c1-ab0b-91b93d270fb3",
+      "slot": "shoes",
+      "name": "leather_boots",
+      "description": "simple brown leather boots reaching the lower calf",
+      "worn": true,
+      "folder": "items/shoes-leather-boots-9b0e05aa",
+      "covers_hair": false
+    },
+    {
+      "item_id": "e8810d71-7d2a-4331-92fa-2d78ae41c630",
+      "slot": "top",
+      "name": "gambeson",
+      "description": "a quilted padded off-white linen gambeson with long sleeves, reaching the upper thighs, worn over the trousers, with open slits at the back so the wings come out freely (the wings stay uncovered)",
+      "worn": true,
+      "folder": "items/top-gambeson-c0ac235d",
+      "covers_hair": false
+    },
+    {
+      "item_id": "2fa3473e-23fe-44ee-aa32-e4c112c16155",
+      "slot": "head",
+      "name": "hood",
+      "description": "a simple brown wool hood covering the head and neck, with a short shoulder cape, the face left open",
+      "worn": true,
+      "folder": "items/head-hood-4655f552",
+      "covers_hair": true
     }
   ],
   "animations": []

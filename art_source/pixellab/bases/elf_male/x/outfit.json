@@ -15,7 +15,11 @@
     "south-west"
   ],
   "draw_order": [
-    "hair"
+    "bottoms",
+    "shoes",
+    "top",
+    "hair",
+    "head"
   ],
   "slot_order_reference": [
     "bottoms",
@@ -47,7 +51,7 @@
       "slot": "hair",
       "name": "hair_1 long pale blond",
       "description": "long straight pale blond hair falling past the shoulders",
-      "worn": true,
+      "worn": false,
       "folder": "items/hair-hair-1-long-pale-blond-846c57f7",
       "covers_hair": false
     },
@@ -77,6 +81,42 @@
       "worn": false,
       "folder": "items/hair-hair-4-short-copper-0d137d26",
       "covers_hair": false
+    },
+    {
+      "item_id": "a9888688-d4da-47c1-a35f-141072cd1fef",
+      "slot": "bottoms",
+      "name": "wool_trousers",
+      "description": "plain brown wool trousers, loose, tied at the waist",
+      "worn": true,
+      "folder": "items/bottoms-wool-trousers-21f6e7cc",
+      "covers_hair": false
+    },
+    {
+      "item_id": "7dcdd7b8-eb38-4bb0-802a-81c19c8c960f",
+      "slot": "shoes",
+      "name": "leather_boots",
+      "description": "simple brown leather boots reaching the lower calf",
+      "worn": true,
+      "folder": "items/shoes-leather-boots-65d19cf6",
+      "covers_hair": false
+    },
+    {
+      "item_id": "037d16ae-a6a1-4689-919c-af787f227ffe",
+      "slot": "top",
+      "name": "gambeson",
+      "description": "a quilted padded off-white linen gambeson with long sleeves, reaching the upper thighs, worn over the trousers",
+      "worn": true,
+      "folder": "items/top-gambeson-0b0762dd",
+      "covers_hair": false
+    },
+    {
+      "item_id": "4b279164-151f-4302-a4b4-da9f7c72794c",
+      "slot": "head",
+      "name": "hood",
+      "description": "a simple brown wool hood covering the head, the long pointed ears and the neck, with a short shoulder cape, the face left open",
+      "worn": true,
+      "folder": "items/head-hood-fcaaa406",
+      "covers_hair": true
     }
   ],
   "animations": []

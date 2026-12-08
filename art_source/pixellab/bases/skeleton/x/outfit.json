@@ -21,7 +21,8 @@
     "back",
     "arms",
     "shoulders",
-    "hair"
+    "hair",
+    "head"
   ],
   "slot_order_reference": [
     "bottoms",
@@ -134,9 +135,18 @@
       "slot": "hair",
       "name": "hair_4 red runes (red)",
       "description": "glowing red runes painted across the cracked skull and a jagged crack over one eye socket",
-      "worn": true,
+      "worn": false,
       "folder": "items/hair-hair-4-red-runes-red-843c6e9b",
       "covers_hair": false
+    },
+    {
+      "item_id": "e96c6f08-9c00-4ff5-94f4-77b2dc3d6ddd",
+      "slot": "head",
+      "name": "undead_rusted_helmet",
+      "description": "an ancient rusted iron helmet with a cracked nose guard, dented and corroded, from an old grave",
+      "worn": true,
+      "folder": "items/head-undead-rusted-helmet-02c5ce3c",
+      "covers_hair": true
     }
   ],
   "animations": []

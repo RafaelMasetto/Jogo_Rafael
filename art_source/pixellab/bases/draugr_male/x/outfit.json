@@ -15,7 +15,11 @@
     "south-west"
   ],
   "draw_order": [
-    "hair"
+    "bottoms",
+    "shoes",
+    "top",
+    "hair",
+    "head"
   ],
   "slot_order_reference": [
     "bottoms",
@@ -74,9 +78,45 @@
       "slot": "hair",
       "name": "hair_4 matted black",
       "description": "long matted tangled black hair falling over the face and shoulders",
-      "worn": true,
+      "worn": false,
       "folder": "items/hair-hair-4-matted-black-fb5ef160",
       "covers_hair": false
+    },
+    {
+      "item_id": "ce1e11dc-e71a-4516-ae06-d1212dcb122f",
+      "slot": "bottoms",
+      "name": "draugr_tattered_trousers",
+      "description": "tattered rotting dark wool trousers, torn at the knees, Norse barrow style",
+      "worn": true,
+      "folder": "items/bottoms-draugr-tattered-trousers-6c1d82f9",
+      "covers_hair": false
+    },
+    {
+      "item_id": "24e2c28b-d2cc-46d0-9e23-52b8b442d3e8",
+      "slot": "shoes",
+      "name": "draugr_wrapped_boots",
+      "description": "rotting old leather boots wrapped with strips of grave cloth, Norse barrow style",
+      "worn": true,
+      "folder": "items/shoes-draugr-wrapped-boots-4c0b1e8e",
+      "covers_hair": false
+    },
+    {
+      "item_id": "2ae6f6f7-7384-442b-9e6c-98d926190b11",
+      "slot": "top",
+      "name": "draugr_rusted_mail",
+      "description": "an ancient rusted Norse mail shirt with short sleeves, torn and corroded, over a rotting dark tunic, a cracked leather belt, barrow-dead style",
+      "worn": true,
+      "folder": "items/top-draugr-rusted-mail-2f659ce1",
+      "covers_hair": false
+    },
+    {
+      "item_id": "c927dcc2-1bbe-44c1-a48a-22eb04484aed",
+      "slot": "head",
+      "name": "draugr_spectacle_helm",
+      "description": "an ancient rusted Norse iron spectacle helmet with round eye guards and a short hanging mail curtain at the neck, corroded and dented",
+      "worn": true,
+      "folder": "items/head-draugr-spectacle-helm-fa0783f4",
+      "covers_hair": true
     }
   ],
   "animations": []

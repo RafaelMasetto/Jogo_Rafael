@@ -6,12 +6,17 @@ extends Node2D
 ## skip the menu and go straight to the map.
 
 const PANEL_TOP := 236.0
+## The menu illustration (PixelLab, art_source/pixellab/menu/), drawn over the whole screen.
+const BACKDROP := "res://assets/illustrations/menu_background.png"
 
 var _root: Control
 var _title_box: VBoxContainer
 var _panel: PanelContainer
 var _box: VBoxContainer
 var _view := ""
+# Kept here, not in a local of _draw(): a texture nobody holds is freed when _draw() returns, and
+# the drawing it queued then shows plain white.
+var _backdrop: Texture2D = null
 # New-campaign setup screen.
 var _setup: WorldSettings = null
 var _setup_sliders := {}         # settings field -> [HSlider, value Label]
@@ -466,8 +471,17 @@ func _load(slot: String) -> void:
 
 # ------------------------------------------------------------------ scenery
 
-## Background: a piece of map with a road, darkened so the menu stands out.
+## Background: the menu illustration (a grim moor at dusk, a castle on a hill, a muddy road along
+## the bottom for the figures), or without it a piece of code-drawn map with a road; darkened so
+## the menu stands out.
 func _draw() -> void:
+	if _backdrop == null and ResourceLoader.exists(BACKDROP):
+		_backdrop = load(BACKDROP)
+	if _backdrop != null:
+		# 320x180 art pixels, 4 screen pixels each (nearest filter: crisp pixels).
+		draw_texture_rect(_backdrop, Rect2(Vector2.ZERO, UIStyle.SCREEN), false)
+		draw_rect(Rect2(Vector2.ZERO, UIStyle.SCREEN), Color(0.05, 0.035, 0.02, 0.25))
+		return
 	var noise := FastNoiseLite.new()
 	noise.seed = 11
 	noise.frequency = 0.08

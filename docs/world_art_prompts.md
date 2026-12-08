@@ -19,8 +19,10 @@ weathered, overcast; mud, palisades, gibbets, dead trees. Everything ends up in 
   ```
 
   Keep the original in `art_source/pixellab/world/` and add its id to `art_source/pixellab/world/ids.md`.
-- **Large illustrations** (main menu background, settlement window headers, event pictures): Gemini, with the
-  `GEMINI_API_KEY` saved for the user's account. Snap them to the palette too.
+- **Large illustrations** (main menu background, settlement window headers, event pictures): PixelLab
+  `create_image_pro` with the grimdark palette and no background, which paints them as pixel art directly (320x180,
+  shown at 4x, costs 10 generations); or Gemini through `tools\gemini_image.ps1` (needs Cloud Billing on the key's
+  project; the free tier allows no pictures), shrunk and snapped with `snap_palette.gd --size=WxH`.
 
 ## Words that set the tone
 
@@ -133,6 +135,24 @@ overcast colours, game obstacle": a gnarled leafless oak, a dark fir and a mossy
 frosted tree and a snow-capped boulder; a dead date palm, a twisted thorny acacia and a sandstone boulder. The game
 draws them at 2 screen pixels per art pixel. Check the road sheets for straight lines at the tile edges: one came
 out with a stray grey-blue stripe.
+
+## Main menu (done)
+
+`assets/illustrations/menu_background.png`: PixelLab `create_image_pro`, 320x180, no background, the grimdark palette.
+The menu's title sits on the sky, its panel in the middle and its figures on the road, so the picture keeps the
+sky and the middle calm and runs a road along the bottom:
+
+> Wide landscape backdrop for a grim dark fantasy game's title screen, seen from the side like a painting. A bleak
+> medieval moor under a heavy overcast sky at dusk. A muddy rutted dirt road runs straight across the whole bottom
+> of the picture from the left edge to the right edge, in the foreground. Beyond it a cold windswept moor with a few
+> dead crooked trees and a crooked wooden gibbet, crows circling. In the far distance on a hill, a dark walled town
+> with a soot-stained castle keep and a few dim warm lit windows; low mist in the valleys. Muted, desaturated
+> colours: greys, olive green, mud brown and slate blue, a touch of rust red and dim firelight. Calm, empty clouded
+> sky in the upper half and open moorland in the middle, leaving space for a title and a menu. No people, no text,
+> no border.
+
+The cheaper `create_image_pixflux` (1 generation) gave a letterboxed picture and one with its castle right behind
+the menu panel, under a bright yellow sky.
 
 ## Tips
 

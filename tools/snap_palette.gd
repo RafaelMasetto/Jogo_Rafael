@@ -7,7 +7,11 @@ extends SceneTree
 ## eye judges colour); half-transparent pixels become fully opaque or fully clear.
 ##
 ## Usage (from the project folder; paths absolute or res://):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/snap_palette.gd -- [--map=FROM:TO,...] [--banner] INPUT OUTPUT.png [INPUT OUTPUT.png ...]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/snap_palette.gd -- [--size=WxH] [--map=FROM:TO,...] [--banner] INPUT OUTPUT.png [INPUT OUTPUT.png ...]
+##
+## --size=WxH first shrinks each picture to that size (averaging the pixels it merges), for large
+## paintings (Gemini) that become pixel art: a 1280x720 screen picture at 2 screen pixels per art
+## pixel is --size=640x360.
 ##
 ## --map=FROM:TO,... swaps palette colours after snapping, in every picture of the call. The desert
 ## pieces use it to dull the two brightest sand tones:
@@ -40,16 +44,21 @@ func _init() -> void:
 	var args := Array(OS.get_cmdline_user_args())
 	var swaps := {}
 	var banner := false
+	var size := Vector2i.ZERO
 	while not args.is_empty() and String(args[0]).begins_with("--"):
 		if args[0] == "--banner":
 			args.pop_front()
 			banner = true
 			continue
+		if String(args[0]).begins_with("--size="):
+			var wh := String(args.pop_front()).get_slice("=", 1).split("x")
+			size = Vector2i(int(wh[0]), int(wh[1]))
+			continue
 		for pair in String(args.pop_front()).get_slice("=", 1).split(","):
 			if pair.contains(":"):
 				swaps[Color(pair.get_slice(":", 0)).to_rgba32()] = Color(pair.get_slice(":", 1))
 	if args.size() < 2 or args.size() % 2 != 0:
-		print("Usage: ... --script res://tools/snap_palette.gd -- [--map=FROM:TO,...] [--banner] INPUT OUTPUT.png [INPUT OUTPUT.png ...]")
+		print("Usage: ... --script res://tools/snap_palette.gd -- [--size=WxH] [--map=FROM:TO,...] [--banner] INPUT OUTPUT.png [INPUT OUTPUT.png ...]")
 		quit(1)
 		return
 	var colors: Array = PALETTE.map(func(h): return Color(h))
@@ -60,6 +69,8 @@ func _init() -> void:
 			quit(1)
 			return
 		img.convert(Image.FORMAT_RGBA8)
+		if size.x > 0 and size.y > 0:
+			_shrink(img, size)
 		var split := _banner_split(img) if banner else [0.0, 0.0]
 		var cache := {}
 		for y in img.get_height():
@@ -81,6 +92,14 @@ func _init() -> void:
 		img.save_png(args[i + 1])
 		print("%s -> %s (%d colours in, snapped%s)" % [args[i], args[i + 1], cache.size(), ", swapped" if not swaps.is_empty() else ""])
 	quit()
+
+
+## Shrinks a picture to this size. Halving it step by step with a smooth filter, then one last
+## smooth step, averages the merged pixels (one big step would skip most of them).
+static func _shrink(img: Image, size: Vector2i) -> void:
+	while img.get_width() >= size.x * 2 and img.get_height() >= size.y * 2:
+		img.resize(img.get_width() / 2, img.get_height() / 2, Image.INTERPOLATE_BILINEAR)
+	img.resize(size.x, size.y, Image.INTERPOLATE_BILINEAR)
 
 
 ## Which banner colour a pixel belongs to: 0 for the red field, 1 for the yellow charge, -1 for

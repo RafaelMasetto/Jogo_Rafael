@@ -332,11 +332,13 @@ scripts/
 assets/units/                 ready-made figure art (one PNG per race and class)
 assets/units/beasts/          wolves, wargs and giant spiders (one PNG per look, from PixelLab)
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons
+assets/illustrations/         large pictures (the main menu backdrop)
 locale/pt_BR.po               Brazilian Portuguese translation of every text players see
 art_source/                   original images from the AIs (Godot ignores this folder)
 tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
 tools/import_beasts.gd        copies the beasts' PixelLab figures from art_source/ to assets/units/beasts/
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
+tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels, gear, market, races in the tavern and the company screen
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
@@ -428,8 +430,20 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   The desert ground and its groves add `--map=d4b46a:a8946c,b8873e:917a58` (before the files), which dulls the two
   brightest sand tones; the desert hills and mountains keep them, so they stand out from the sand. The city adds
   `--map=b8873e:8a4232,d4b46a:a8946c` (rust roofs, not firelight), and the castle `--banner`.
+  A large painting is first shrunk to pixel-art size with `--size=WxH` (a full-screen picture at 2 screen pixels
+  per art pixel is `--size=640x360`).
+- **Main menu**: `assets/illustrations/menu_background.png`, a 320x180 PixelLab picture (a grim moor at dusk, a
+  gibbet, a castle on a misty hill, a muddy road along the bottom) drawn at 4 screen pixels per art pixel; the
+  company and a warband stand on its road. Without it, the menu draws a piece of code map.
+- **Gemini**: `tools\gemini_image.ps1` paints large illustrations with Google's Gemini API (`-ListModels` lists the
+  picture models; `-Prompt TEXT -Out FILE.png [-Model NAME] [-Aspect 16:9]` paints one and saves the prompt beside
+  it). It reads the key from the `GEMINI_API_KEY` environment variable of the Windows user, never prints it and
+  sends it only in a request header. Google's free tier allows no pictures through the API (a Google AI
+  subscription covers only the AI Studio website), so the script needs Cloud Billing turned on for the key's
+  project. Pictures made by hand in AI Studio or the Gemini app go through the same `snap_palette.gd` step.
 
-The originals and the PixelLab ids are in `art_source/pixellab/world/`; the prompts are in `docs/world_art_prompts.md`.
+The originals and the PixelLab ids are in `art_source/pixellab/world/` and `art_source/pixellab/menu/`;
+the prompts are in `docs/world_art_prompts.md`.
 
 Each part of the campaign knows how to convert itself for the save with `to_dict()` / `from_dict()`
 (combatant, town, warband, world). When creating a new stat, include it there

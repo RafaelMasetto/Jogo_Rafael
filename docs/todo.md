@@ -47,8 +47,9 @@ Longer-term milestones are in the README (*Next steps*).
      battle figure);
    - done, battlefields: the battle grid draws the grim moorland, snow or sand with a muddy road through it, and
      trees and rocks for each climate (code tiles stay as the fallback);
-   - next:
-   - Gemini, through a small `tools/` script, for large illustrations (main menu, settlement windows, events).
+   - done, main menu: a grim moor at dusk behind the title (PixelLab), and `tools/gemini_image.ps1` for painting
+     large illustrations with Gemini (it needs Cloud Billing on the key's project: the free tier allows no pictures);
+   - next: settlement window headers and event pictures (PixelLab, or Gemini once billing is on).
 
 ## Interface
 2. **Every window fits and can be read.** Many menus overflow today and their text can't be read. Review every

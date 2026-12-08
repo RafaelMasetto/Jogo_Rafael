@@ -32,8 +32,8 @@ Longer-term milestones are in the README (*Next steps*).
 
 ## World
 1. **World art.** Replace the code-drawn world map art:
-   - settlement and lair icons: Gemini (through `tools/sprite_converter.gd`) or Pixel Engine, to save
-     PixelLab generations;
+   - settlement and lair icons: Gemini (prompts in `docs/world_art_prompts.md`, then
+     `tools/sprite_converter.gd`) or Pixel Engine, to save PixelLab generations;
    - terrain tiles (grass, forest, hills, mountains, water) with snow and desert variants, and smooth
      transitions: PixelLab tilesets;
    - rivers, fords, bridges, roads and village tracks;

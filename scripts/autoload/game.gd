@@ -27,6 +27,9 @@ extends Node
 ##                        frozen_north, civilized, wild_lands
 ##   --world-seed=N       generates the same world every time (like --seed, for the map only)
 ##   --houses=N           number of noble houses in new worlds
+##   --enemies=FACTION[:TIER]  (standalone battle) fights that faction (bandits, orcs, goblins,
+##                        undead, wolves, spiders) at that strength (0-3; default 2)
+##   --map-zoom=Z         the world map starts at zoom Z (0.5, 1 or 2; for screenshots)
 
 signal log_added(text: String)
 
@@ -75,6 +78,10 @@ var screenshot_mouse := Vector2(-1, -1)
 var debug_world_preset := "medium"
 var debug_world_seed := 0
 var debug_houses := -1
+var debug_enemy_faction := ""
+var debug_enemy_tier := 2
+## --map-zoom=Z: the world map starts at this zoom (0.5 shows a whole small map; for screenshots).
+var debug_map_zoom := 0.0
 
 
 func _ready() -> void:
@@ -112,6 +119,13 @@ func _ready() -> void:
 			debug_world_seed = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--houses="):
 			debug_houses = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--enemies="):
+			var spec := arg.get_slice("=", 1)
+			debug_enemy_faction = spec.get_slice(":", 0)
+			if spec.contains(":"):
+				debug_enemy_tier = int(spec.get_slice(":", 1))
+		elif arg.begins_with("--map-zoom="):
+			debug_map_zoom = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--retreat-round="):
 			debug_retreat_round = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--seed="):
@@ -436,7 +450,7 @@ func _refresh_contract_offer(town: Town) -> void:
 			best = party
 	if best == null:
 		return
-	var reward := 90 + 45 * best.army.size() + (100 if best.tier == 2 else 0)
+	var reward := 90 + 45 * best.army.size() + 100 * maxi(0, best.tier - 1)
 	var leagues := maxi(1, int(round(best_dist / WorldState.TILE / 3.0)))
 	town.contract_offer = {
 		"party_id": best.id,
@@ -460,23 +474,58 @@ func start_battle(party: EnemyParty) -> void:
 	if not pending_battle.is_empty():
 		return
 	autosave()  # if the game closes mid-fight, it goes back to just before it
-	var loot := 0
-	for class_id in party.army:
-		var base: int = GameData.CLASSES[class_id].get("loot", 15)
-		loot += base + rng.randi_range(0, int(base * 0.5))
 	pending_battle = {
 		"party_id": party.id,
+		"lair_id": -1,
+		"faction": party.faction,
 		"party_name": party.display_name,
 		"enemies": party.army.duplicate(),
 		"tier": party.tier,
 		"terrain": world.battle_terrain(party.pos),
 		"climate": world.battle_climate(party.pos),
-		"loot": loot,
+		"loot": _roll_gold_loot(party.army),
 		"battle_seed": rng.randi(),
 	}
 	print("BATTLE: day=%.2f | %s (%s) | enemies=%d | company=%d" % [
 		time_days, party.display_name, party.strength_name(), party.army.size(), company.size()])
 	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
+
+
+## Attacks a lair: the battle is against its garrison, on a crowded field; winning destroys it
+## and wins its hoard on top of the usual loot.
+func start_lair_battle(lair: Lair) -> void:
+	if not pending_battle.is_empty():
+		return
+	autosave()
+	var pos := world.cell_center(lair.cell)
+	pending_battle = {
+		"party_id": -1,
+		"lair_id": lair.id,
+		"faction": lair.faction(),
+		"party_name": "the %s" % lair.kind_name().to_lower(),
+		"enemies": lair.garrison.duplicate(),
+		"tier": lair.tier,
+		"terrain": "lair",
+		"climate": world.battle_climate(pos),
+		"loot": _roll_gold_loot(lair.garrison) + LAIR_HOARD * lair.tier,
+		"battle_seed": rng.randi(),
+	}
+	print("BATTLE: day=%.2f | %s (lair, %s) | enemies=%d | company=%d" % [
+		time_days, lair.kind_name(), lair.strength_name(), lair.garrison.size(), company.size()])
+	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
+
+
+## Gold a lair keeps on top of what its garrison carries, per tier.
+const LAIR_HOARD := 60
+
+
+## Gold the enemies leave behind (each class has an average; beasts leave pelts and trophies).
+func _roll_gold_loot(classes: Array) -> int:
+	var loot := 0
+	for class_id in classes:
+		var base: int = GameData.CLASSES[class_id].get("loot", 15)
+		loot += base + rng.randi_range(0, int(base * 0.5))
+	return loot
 
 
 ## Days without encounters after retreating (so the company can get away from the warband).
@@ -499,6 +548,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			fallen.append(merc.display_name)
 			company.erase(merc)
 	var party_id: int = pending_battle.get("party_id", -1)
+	var lair_id: int = pending_battle.get("lair_id", -1)
 	var party_name: String = pending_battle.get("party_name", "the warband")
 	encounter_grace = 0.2
 	match outcome:
@@ -508,6 +558,10 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			gold += loot
 			world.remove_party(party_id)
 			add_log("Victory against %s! Loot: %d gold." % [party_name, loot])
+			var lair := world.lair_by_id(lair_id)
+			if lair != null:
+				world.remove_lair(lair_id)
+				add_log("[color=#e0b060]The %s is destroyed![/color]" % lair.kind_name().to_lower())
 			if not items.is_empty():
 				stash.append_array(items)
 				var names: Array = items.map(func(id): return GameData.item_name(id))
@@ -516,6 +570,14 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 				contract["done"] = true
 				add_log("[color=#e0b060]Contract fulfilled! Return to %s to collect %d gold.[/color]" % [contract["town"], contract["reward"]])
 		GameData.Outcome.RETREAT:
+			var lair := world.lair_by_id(lair_id)
+			if lair != null:
+				# The garrison that survived holds the lair (the fallen are not replaced).
+				var holders: Array = report.get("enemies_left", []).filter(func(id): return GameData.CLASSES.has(str(id)))
+				if holders.is_empty():
+					world.remove_lair(lair_id)
+				else:
+					lair.garrison = holders
 			var party := world.party_by_id(party_id)
 			if party != null:
 				var left: Array = report.get("enemies_left", []).filter(func(id): return GameData.CLASSES.has(str(id)))

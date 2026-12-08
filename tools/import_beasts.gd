@@ -1,0 +1,33 @@
+extends SceneTree
+## Copies the PixelLab beasts (art_source/pixellab/beasts, gdignored) into assets/units/beasts/,
+## facing right (the "east" rotation) and cropped to the figure, so the feet sit on the tile.
+##
+## Usage (from the project folder):
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_beasts.gd
+## The game picks them up through PixelArt.BEAST_ART (look id -> file).
+
+const LOOKS := {
+	"wolf_grey": "wolf_1_grey", "wolf_black": "wolf_2_black", "wolf_snow": "wolf_3_snow",
+	"wolf_red": "wolf_4_red", "wolf_scarred": "wolf_5_scarred", "wolf_mangy": "wolf_6_mangy",
+	"warg": "wolf_7_warg", "wolf_brindled": "wolf_8_brindled",
+	"spider_black": "spider_1_black", "spider_cave": "spider_2_cave", "spider_venom": "spider_3_venom",
+	"spider_skullback": "spider_4_skullback",
+}
+
+
+func _init() -> void:
+	var src_dir := ProjectSettings.globalize_path("res://art_source/pixellab/beasts/")
+	var out_dir := ProjectSettings.globalize_path("res://assets/units/beasts/")
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	for look in LOOKS:
+		var path: String = src_dir + LOOKS[look] + "/x/Idle/rotations/east.png"
+		var img := Image.load_from_file(path)
+		if img == null:
+			print("missing ", path)
+			continue
+		img.convert(Image.FORMAT_RGBA8)
+		var used := img.get_used_rect()
+		var out := img.get_region(used)
+		out.save_png(out_dir + look + ".png")
+		print("%s: %dx%d" % [look, used.size.x, used.size.y])
+	quit(0)

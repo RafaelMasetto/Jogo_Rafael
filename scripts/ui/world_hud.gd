@@ -66,6 +66,8 @@ func _process(delta: float) -> void:
 
 
 func mouse_screen_position() -> Vector2:
+	if Game.screenshot_mouse.x >= 0.0:  # --mouse=X,Y (screenshots)
+		return Game.screenshot_mouse
 	return _root.get_local_mouse_position()
 
 
@@ -298,6 +300,32 @@ func show_encounter(party: EnemyParty, initiated: bool) -> void:
 		get_tree().create_timer(0.5).timeout.connect(map.confirm_fight.bind(party))
 
 
+## Standing before a lair: attack its garrison or leave it be.
+func show_lair_encounter(lair: Lair, bands_out: int) -> void:
+	_open_modal(Vector2(560, 360), "lair")
+	var title := UIStyle.label(lair.kind_name(), 32, UIStyle.BAD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_modal_box.add_child(title)
+	var out_text := ""
+	if bands_out > 0:
+		out_text = "\n%s of its warbands %s out roaming: they are not here now." % [
+			str(bands_out) if bands_out > 1 else "One", "are" if bands_out > 1 else "is"]
+	var body := UIStyle.wrapped_label("The company stands before the %s.\n\nGarrison: %s — %s%s\nYour company: %d fighters (the wounded fight with the health they have).\n\nDestroying it wins its hoard, and it will send out no more warbands." % [
+		lair.kind_name().to_lower(), lair.strength_name(), lair.garrison_summary(), out_text, Game.company.size()], 15, UIStyle.TEXT)
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_modal_box.add_child(body)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	var attack := UIStyle.button("Attack!", 200)
+	attack.pressed.connect(map.confirm_lair_attack.bind(lair))
+	row.add_child(attack)
+	var leave := UIStyle.button("Leave it  [Esc]", 200)
+	leave.pressed.connect(map.leave_lair)
+	row.add_child(leave)
+	_modal_box.add_child(row)
+
+
 func show_game_over() -> void:
 	_open_modal(Vector2(600, 330), "game_over")
 	var title := UIStyle.label("END OF THE COMPANY", 32, UIStyle.BAD)
@@ -498,7 +526,7 @@ func _open_modal(panel_size: Vector2, kind: String) -> void:
 
 
 func _place_tooltip() -> void:
-	var pos := _root.get_local_mouse_position() + Vector2(22, 18)
+	var pos := mouse_screen_position() + Vector2(22, 18)
 	var sz := _tooltip.size
 	pos.x = minf(pos.x, UIStyle.SCREEN.x - sz.x - 6.0)
 	pos.y = minf(pos.y, UIStyle.SCREEN.y - sz.y - 6.0)

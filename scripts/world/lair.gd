@@ -1,0 +1,109 @@
+class_name Lair
+extends RefCounted
+## An enemy lair on the world map: a bandit camp, orc warcamp, goblin den, undead barrow,
+## wolf den or spider nest. It holds a garrison (one tier above the bands it sends out),
+## sends warbands of its faction out to roam, and can be attacked: winning destroys it.
+
+## "faction": who lives there (GameData.FACTIONS). "tier": the garrison's strength.
+## "max_bands": how many of its warbands can roam at once. "terrain"/"climate"/"regions": where it
+## likes to be (weights used by WorldState when placing it; 1 = indifferent).
+const KINDS := {
+	"bandit_camp": {"name": "Bandit camp", "faction": "bandits", "tier": 2, "max_bands": 2,
+		"terrain": {WorldState.Terrain.FOREST: 2.0, WorldState.Terrain.GRASS: 1.2, WorldState.Terrain.HILLS: 1.0},
+		"climate": {}, "regions": {WorldState.Region.HEARTLANDS: 1.6}},
+	"orc_warcamp": {"name": "Orc warcamp", "faction": "orcs", "tier": 3, "max_bands": 2,
+		"terrain": {WorldState.Terrain.GRASS: 1.5, WorldState.Terrain.HILLS: 1.5, WorldState.Terrain.FOREST: 0.6},
+		"climate": {}, "regions": {WorldState.Region.EAST: 3.0, WorldState.Region.DESERT: 1.5, WorldState.Region.SOUTH: 1.2}},
+	"goblin_den": {"name": "Goblin den", "faction": "goblins", "tier": 2, "max_bands": 2,
+		"terrain": {WorldState.Terrain.HILLS: 3.0, WorldState.Terrain.FOREST: 0.8, WorldState.Terrain.GRASS: 0.4},
+		"climate": {}, "regions": {}, "near_mountains": 2.0},
+	"undead_barrow": {"name": "Undead barrow", "faction": "undead", "tier": 2, "max_bands": 1,
+		"terrain": {WorldState.Terrain.HILLS: 1.5, WorldState.Terrain.GRASS: 1.0, WorldState.Terrain.FOREST: 0.8},
+		"climate": {WorldState.Climate.SNOW: 2.0}, "regions": {WorldState.Region.NORTH: 3.0, WorldState.Region.HEARTLANDS: 0.4}},
+	"wolf_den": {"name": "Wolf den", "faction": "wolves", "tier": 2, "max_bands": 2,
+		"terrain": {WorldState.Terrain.FOREST: 3.0, WorldState.Terrain.HILLS: 1.0, WorldState.Terrain.GRASS: 0.5},
+		"climate": {WorldState.Climate.SNOW: 2.0, WorldState.Climate.DESERT: 0.2}, "regions": {WorldState.Region.NORTH: 1.5}},
+	"spider_nest": {"name": "Spider nest", "faction": "spiders", "tier": 2, "max_bands": 1,
+		"terrain": {WorldState.Terrain.FOREST: 4.0, WorldState.Terrain.HILLS: 0.6, WorldState.Terrain.GRASS: 0.2},
+		"climate": {WorldState.Climate.SNOW: 0.2}, "regions": {WorldState.Region.WEST: 1.5, WorldState.Region.SOUTH: 1.5}},
+}
+const KIND_ORDER := ["bandit_camp", "orc_warcamp", "goblin_den", "undead_barrow", "wolf_den", "spider_nest"]
+## Days between two warbands leaving the same lair.
+const SPAWN_DAYS := Vector2(4.0, 7.0)
+
+var id := 0
+var kind := "bandit_camp"
+var cell := Vector2i.ZERO
+var display_name := ""
+var tier := 2
+## The garrison: class ids (GameData.CLASSES).
+var garrison: Array = []
+## Day when it may send out its next warband.
+var next_band_day := 0.0
+
+
+static func create(new_id: int, new_kind: String, at: Vector2i, rng: RandomNumberGenerator) -> Lair:
+	var l := Lair.new()
+	l.id = new_id
+	l.kind = new_kind if KINDS.has(new_kind) else "bandit_camp"
+	l.cell = at
+	var info: Dictionary = KINDS[l.kind]
+	l.tier = int(info["tier"])
+	l.display_name = info["name"]
+	l.garrison = GameData.roll_army(info["faction"], l.tier, rng)
+	l.next_band_day = rng.randf_range(0.0, SPAWN_DAYS.y)
+	return l
+
+
+func faction() -> String:
+	return KINDS[kind]["faction"]
+
+
+func kind_name() -> String:
+	return KINDS[kind]["name"]
+
+
+func max_bands() -> int:
+	return int(KINDS[kind]["max_bands"])
+
+
+func strength_name() -> String:
+	return EnemyParty.TIER_NAMES[clampi(tier, 0, EnemyParty.TIER_NAMES.size() - 1)]
+
+
+## E.g. "1 Orc Warlord, 5 Orc Warriors, 2 Orc Archers"
+func garrison_summary() -> String:
+	return EnemyParty.summarize(garrison)
+
+
+# ------------------------------------------------------------------ save and load
+
+func to_dict() -> Dictionary:
+	return {
+		"id": id,
+		"kind": kind,
+		"cell": SaveSystem.cell_to_array(cell),
+		"name": display_name,
+		"tier": tier,
+		"garrison": garrison.duplicate(),
+		"next_band_day": next_band_day,
+	}
+
+
+## Returns null if the saved lair is broken (it simply vanishes).
+static func from_dict(d: Dictionary) -> Lair:
+	var l := Lair.new()
+	l.id = int(d.get("id", 0))
+	l.kind = str(d.get("kind", ""))
+	if not KINDS.has(l.kind):
+		return null
+	l.cell = SaveSystem.array_to_cell(d.get("cell"))
+	l.display_name = str(d.get("name", KINDS[l.kind]["name"]))
+	l.tier = clampi(int(d.get("tier", 2)), 0, GameData.MAX_TIER)
+	for class_id in d.get("garrison", []):
+		if GameData.CLASSES.has(str(class_id)):
+			l.garrison.append(str(class_id))
+	if l.garrison.is_empty():
+		return null
+	l.next_band_day = float(d.get("next_band_day", 0.0))
+	return l

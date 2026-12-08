@@ -29,7 +29,7 @@ var _hover_cell := Vector2i(-1, -1)
 
 
 ## Generates a random map with trees and rocks (and a road on the "field").
-## kind: "field", "forest" or "hills" — changes the amount of obstacles.
+## kind: "field", "forest", "hills" or "lair" (the most crowded) — changes the amount of obstacles.
 ## climate: "temperate", "snow" or "desert" — changes the ground and obstacle colours.
 ## The two columns on each edge stay clear for deploying the troops.
 func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field", new_climate: String = "temperate") -> void:
@@ -47,6 +47,11 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 		min_obstacles = 9
 		max_obstacles = 13
 		tree_chance = 0.2
+	elif kind == "lair":
+		# The ground around a lair: crowded with rocks and trees, few open lanes.
+		min_obstacles = 14
+		max_obstacles = 18
+		tree_chance = 0.45
 
 	terrain.clear()
 	for y in h:

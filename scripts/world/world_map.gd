@@ -19,6 +19,9 @@ var day_tint: CanvasModulate
 var terrain_layer: Node2D
 var domain_layer: Node2D
 var town_layer: Node2D
+var lair_layer: Node2D
+## Ids of the lairs drawn on lair_layer (redrawn when a lair is destroyed or a new one appears).
+var _lair_signature := ""
 ## Shows the noble houses' lands (key B). Kept between visits to the map.
 static var show_domains := true
 ## Camera zoom steps (mouse wheel): the whole of a large map fits at the smallest.
@@ -34,6 +37,7 @@ var modal_open := false
 var follow_camera := true
 var target_town: Town = null
 var target_party: EnemyParty = null
+var target_lair: Lair = null
 var _repath_left := 0.0
 var _dragging := false
 
@@ -59,6 +63,10 @@ func _ready() -> void:
 	add_child(town_layer)
 	_build_towns()
 
+	lair_layer = Node2D.new()
+	add_child(lair_layer)
+	_build_lairs()
+
 	marker_layer = Node2D.new()
 	marker_layer.draw.connect(_draw_markers)
 	add_child(marker_layer)
@@ -78,6 +86,8 @@ func _ready() -> void:
 	camera.limit_bottom = world.height * WorldState.TILE + int(UIStyle.SCREEN.y - UI_BOTTOM)
 	add_child(camera)
 	camera.make_current()
+	if Game.debug_map_zoom > 0.0:  # --map-zoom=Z
+		_set_zoom(Game.debug_map_zoom)
 	camera.position = world.player_pos + _view_offset()
 	_clamp_camera()
 
@@ -117,6 +127,7 @@ func _process(delta: float) -> void:
 		if not paused and (moving or camping):
 			_advance(delta / SECONDS_PER_DAY)
 	_sync_tokens()
+	_build_lairs()
 	if follow_camera:
 		camera.position = camera.position.lerp(world.player_pos + _view_offset(), minf(1.0, delta * 6.0))
 		_clamp_camera()
@@ -154,6 +165,10 @@ func _advance(dd: float) -> void:
 		return
 	if world.player_path.is_empty() and not camping:
 		paused = true
+		var at_lair := target_lair != null and world.lair_by_id(target_lair.id) != null
+		if at_lair and world.player_pos.distance_to(world.cell_center(target_lair.cell)) < 20.0:
+			_begin_lair_encounter(target_lair)
+			return
 		if target_town != null and world.player_pos.distance_to(world.cell_center(target_town.cell)) < 4.0:
 			_open_town(target_town)
 
@@ -187,6 +202,25 @@ func _begin_encounter(party: EnemyParty) -> void:
 
 func confirm_fight(party: EnemyParty) -> void:
 	Game.start_battle(party)
+
+
+func confirm_lair_attack(lair: Lair) -> void:
+	Game.start_lair_battle(lair)
+
+
+## Walks away from a lair without attacking.
+func leave_lair() -> void:
+	modal_open = false
+	hud.close_modal()
+
+
+func _begin_lair_encounter(lair: Lair) -> void:
+	paused = true
+	camping = false
+	modal_open = true
+	target_lair = null
+	world.player_path = []
+	hud.show_lair_encounter(lair, world.bands_of(lair))
 
 
 func toggle_pause() -> void:
@@ -288,6 +322,8 @@ func _on_escape() -> void:
 			hud.modal_back()
 		"town":
 			leave_town()
+		"lair":
+			leave_lair()
 
 
 # ------------------------------------------------------------------ company
@@ -361,11 +397,21 @@ func _on_left_click(pos: Vector2) -> void:
 	if modal_open or Game.game_over:
 		return
 	camping = false
+	target_lair = null
 	var party := _party_at(pos)
+	var lair := _lair_at(pos) if party == null else null
 	if party != null:
 		target_party = party
 		target_town = null
 		_path_to_party(party)
+	elif lair != null:
+		target_party = null
+		target_town = null
+		if world.player_pos.distance_to(world.cell_center(lair.cell)) < 20.0:
+			_begin_lair_encounter(lair)
+			return
+		target_lair = lair
+		world.player_path = world.find_path(world.player_pos, lair.cell)
 	else:
 		var town := _town_at(pos)
 		var cell := town.cell if town != null else world.world_to_cell(pos)
@@ -396,6 +442,14 @@ func _party_at(pos: Vector2) -> EnemyParty:
 	return null
 
 
+func _lair_at(pos: Vector2) -> Lair:
+	for l in world.lairs:
+		var lair: Lair = l
+		if pos.distance_to(world.cell_center(lair.cell)) < 22.0:
+			return lair
+	return null
+
+
 func _town_at(pos: Vector2) -> Town:
 	for t in world.towns:
 		var town: Town = t
@@ -414,13 +468,19 @@ func _update_hover() -> void:
 		hud.set_tooltip("")
 		return
 	var pos := get_global_mouse_position()
+	if Game.screenshot_mouse.x >= 0.0:  # --mouse=X,Y (screenshots)
+		pos = get_canvas_transform().affine_inverse() * Game.screenshot_mouse
 	var party := _party_at(pos)
 	if party != null:
-		var lines: Array = ["%s  (%s)" % [party.display_name, party.strength_name()], party.army_summary()]
+		var lines: Array = ["%s  (%s, %s)" % [party.display_name, party.faction_name(), party.strength_name().to_lower()], party.army_summary()]
 		if not Game.contract.is_empty() and int(Game.contract["party_id"]) == party.id:
 			lines.append("◆ Your contract's target")
 		lines.append("Click to attack")
 		hud.set_tooltip("\n".join(lines))
+		return
+	var lair := _lair_at(pos)
+	if lair != null:
+		hud.set_tooltip(lair_tooltip(lair))
 		return
 	var town := _town_at(pos)
 	if town != null:
@@ -435,6 +495,16 @@ func _update_hover() -> void:
 	if owner_id >= 0 and world.house_by_id(owner_id) != null:
 		text += "\nLands of %s" % world.house_by_id(owner_id).display_name
 	hud.set_tooltip(text)
+
+
+## "Orc warcamp  (Very strong) / Garrison: ... / 1 of its warbands is out / Click to attack"
+func lair_tooltip(lair: Lair) -> String:
+	var lines: Array = ["%s  (%s)" % [lair.kind_name(), lair.strength_name()], "Garrison: " + lair.garrison_summary()]
+	var out := world.bands_of(lair)
+	if out > 0:
+		lines.append("%d of its warbands roam nearby" % out if out > 1 else "One of its warbands roams nearby")
+	lines.append("Click to attack (destroying it wins its hoard)")
+	return "\n".join(lines)
 
 
 ## "Stonebury (Town) · the Heartlands / House Varn / People: humans and dwarves / Click to visit..."
@@ -568,6 +638,23 @@ func _build_towns() -> void:
 			var name_w := l.get_theme_font("font").get_string_size(town.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 			b.position = center + Vector2(-name_w / 2.0 - 14.0, below + 10.0)
 			town_layer.add_child(b)
+
+
+## Draws every lair (only when the list changed: one was destroyed or a new one appeared).
+func _build_lairs() -> void:
+	var signature := "lairs:" + ",".join(world.lairs.map(func(l): return str(l.id)))
+	if signature == _lair_signature:
+		return
+	_lair_signature = signature
+	for child in lair_layer.get_children():
+		child.queue_free()
+	for l in world.lairs:
+		var lair: Lair = l
+		var s := Sprite2D.new()
+		s.texture = PixelArt.lair_texture(lair.kind)
+		s.scale = Vector2(2, 2)
+		s.position = world.cell_center(lair.cell) + Vector2(0, -4)
+		lair_layer.add_child(s)
 
 
 func refresh_player_token() -> void:

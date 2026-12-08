@@ -31,6 +31,14 @@ const DOMAIN_RADIUS := 6
 const FREE_VILLAGE_RANGE := 20.0
 ## Warbands on the map for a small map at normal enemy density.
 const BASE_PARTY_TARGET := 7
+## Lairs on a map the size of the old one (56x36) at normal enemy density.
+const BASE_LAIR_TARGET := 3.0
+## Lairs keep this far (in tiles) from settlements, from each other and from the company.
+const LAIR_SETTLEMENT_GAP := 8.0
+const LAIR_GAP := 7.0
+const LAIR_PLAYER_GAP := 12.0
+## Warbands that roam without a lair (bandits, lone wolf packs): at least this many.
+const MIN_FREE_PARTIES := 3
 
 var width := LEGACY_SIZE.x
 var height := LEGACY_SIZE.y
@@ -55,6 +63,10 @@ var player_path: Array = [] # points (Vector2) still to travel
 var astar := AStarGrid2D.new()
 var next_party_id := 1
 var next_spawn_day := 4.0
+var lairs: Array = []       # Lair
+var next_lair_id := 1
+## Day when a new lair may appear (replacing destroyed ones).
+var next_lair_day := 12.0
 
 # Generation scratch data (not saved).
 var _elev := PackedFloat32Array()
@@ -89,12 +101,17 @@ func generate(rng: RandomNumberGenerator, new_settings: WorldSettings = null) ->
 	parties.clear()
 	next_party_id = 1
 	next_spawn_day = 4.0
+	_place_lairs(rng)
+	# Each lair starts with one weak band out; free bandits and wolf packs fill up the rest.
+	for lair in lairs:
+		spawn_party(rng, rng.randi_range(0, 1), lair.faction(), lair)
 	var tiers: Array = [0, 0, 0, 1, 1, 1, 2]
 	var extra := party_target() - tiers.size()
 	for i in extra:
 		tiers.append(i % 3)
-	for i in mini(tiers.size(), party_target()):
-		spawn_party(rng, tiers[i])
+	var free := maxi(MIN_FREE_PARTIES, party_target() - parties.size())
+	for i in mini(tiers.size(), free):
+		spawn_party(rng, tiers[i], _free_faction(rng))
 
 
 # ------------------------------------------------------------------ queries
@@ -262,39 +279,181 @@ func travel(pos: Vector2, path: Array, tiles: float) -> Vector2:
 
 # ------------------------------------------------------------------ warbands
 
-func spawn_party(rng: RandomNumberGenerator, tier: int) -> EnemyParty:
-	for tries in 400:
-		var c := Vector2i(rng.randi_range(1, width - 2), rng.randi_range(1, height - 2))
-		if not is_walkable(c):
-			continue
-		# Stronger warbands spawn farther from the company.
-		if Vector2(c).distance_to(player_pos / TILE) < 10.0 + tier * 6.0:
-			continue
-		var near_town := false
-		for t in towns:
-			if Vector2(c).distance_to(Vector2(t.cell)) < 7.0:
-				near_town = true
-				break
-		if near_town or astar.get_id_path(towns[0].cell, c).is_empty():
-			continue
-		var p := EnemyParty.create(next_party_id, tier, rng)
-		next_party_id += 1
-		p.home = c
-		p.pos = cell_center(c)
-		parties.append(p)
-		return p
-	return null
+## A new warband. With a lair, it leaves from the lair and roams around it; without one,
+## it shows up somewhere far from the company and from the settlements.
+func spawn_party(rng: RandomNumberGenerator, tier: int, faction := "bandits", lair: Lair = null) -> EnemyParty:
+	var at := Vector2i(-1, -1)
+	if lair != null:
+		# A lair's band steps out a little, so its token does not hide the lair.
+		at = _cell_near(rng, lair.cell, 2, 3)
+	else:
+		for tries in 400:
+			var c := Vector2i(rng.randi_range(1, width - 2), rng.randi_range(1, height - 2))
+			if not is_walkable(c):
+				continue
+			# Stronger warbands spawn farther from the company.
+			if Vector2(c).distance_to(player_pos / TILE) < 10.0 + tier * 6.0:
+				continue
+			var near_town := false
+			for t in towns:
+				if Vector2(c).distance_to(Vector2(t.cell)) < 7.0:
+					near_town = true
+					break
+			if near_town or astar.get_id_path(towns[0].cell, c).is_empty():
+				continue
+			at = c
+			break
+	if at.x < 0:
+		return null
+	var p := EnemyParty.create(next_party_id, tier, rng, lair.faction() if lair != null else faction)
+	next_party_id += 1
+	p.home = at
+	p.pos = cell_center(at)
+	if lair != null:
+		p.lair_id = lair.id
+		p.home = lair.cell
+	parties.append(p)
+	return p
 
 
-## Every so often new warbands show up (stronger as the days go by).
+## A walkable cell min_d to max_d tiles from center that can reach it (center itself if none).
+func _cell_near(rng: RandomNumberGenerator, center: Vector2i, min_d: int, max_d: int) -> Vector2i:
+	for tries in 40:
+		var c := center + Vector2i(rng.randi_range(-max_d, max_d), rng.randi_range(-max_d, max_d))
+		var d := maxi(absi(c.x - center.x), absi(c.y - center.y))
+		if d < min_d or not is_walkable(c):
+			continue
+		if astar.get_id_path(center, c).is_empty():
+			continue
+		return c
+	return center
+
+
+## Who roams without a lair: mostly bandits, sometimes a lone wolf pack.
+static func _free_faction(rng: RandomNumberGenerator) -> String:
+	return "wolves" if rng.randf() < 0.25 else "bandits"
+
+
+## Warbands of this lair still roaming.
+func bands_of(lair: Lair) -> int:
+	var n := 0
+	for p in parties:
+		if p.lair_id == lair.id:
+			n += 1
+	return n
+
+
+## Every so often new warbands show up (stronger as the days go by): lairs send out their own,
+## free bandits and wolf packs wander in, and new lairs appear where old ones were destroyed.
 func update_spawns(time_days: float, rng: RandomNumberGenerator) -> void:
+	var tier := rng.randi_range(0, 1) if time_days < 10.0 else rng.randi_range(1, 2)
+	for lair in lairs:
+		if time_days < lair.next_band_day or parties.size() >= party_target():
+			continue
+		if bands_of(lair) >= lair.max_bands():
+			continue
+		# Not while the company stands at the door.
+		if Vector2(lair.cell).distance_to(player_pos / TILE) < 6.0:
+			continue
+		lair.next_band_day = time_days + rng.randf_range(Lair.SPAWN_DAYS.x, Lair.SPAWN_DAYS.y)
+		spawn_party(rng, mini(tier, lair.tier - 1), lair.faction(), lair)
+	if time_days >= next_lair_day:
+		next_lair_day = time_days + rng.randf_range(8.0, 14.0)
+		if lairs.size() < lair_target():
+			var kind: String = Lair.KIND_ORDER[rng.randi() % Lair.KIND_ORDER.size()]
+			add_lair(rng, kind, LAIR_PLAYER_GAP + 6.0)
 	if time_days < next_spawn_day:
 		return
 	next_spawn_day = time_days + 2.5
-	if parties.size() >= party_target():
+	var free := parties.filter(func(p): return p.lair_id < 0 or lair_by_id(p.lair_id) == null).size()
+	if parties.size() >= party_target() and free >= MIN_FREE_PARTIES:
 		return
-	var tier := rng.randi_range(0, 1) if time_days < 10.0 else rng.randi_range(1, 2)
-	spawn_party(rng, tier)
+	spawn_party(rng, tier, _free_faction(rng))
+
+
+# ------------------------------------------------------------------ lairs
+
+## How many lairs the map holds: grows with its size and the enemy density.
+func lair_target() -> int:
+	var area := float(width * height) / float(LEGACY_SIZE.x * LEGACY_SIZE.y)
+	var density: float = [0.0, 0.6, 1.0, 1.5][clampi(settings.enemy_density, 1, 3)]
+	return maxi(2, roundi(BASE_LAIR_TARGET * area * density))
+
+
+func lair_by_id(id: int) -> Lair:
+	for l in lairs:
+		if l.id == id:
+			return l
+	return null
+
+
+func remove_lair(id: int) -> void:
+	var l := lair_by_id(id)
+	if l != null:
+		lairs.erase(l)
+
+
+## The first lairs: one of each kind (as far as they fit), then random kinds.
+func _place_lairs(rng: RandomNumberGenerator) -> void:
+	lairs.clear()
+	next_lair_id = 1
+	var kinds: Array = Lair.KIND_ORDER.duplicate()
+	_shuffle(kinds, rng)
+	var target := lair_target()
+	for i in target:
+		var kind: String = kinds[i] if i < kinds.size() else kinds[rng.randi() % kinds.size()]
+		add_lair(rng, kind, LAIR_PLAYER_GAP)
+
+
+## Places a lair of this kind where it fits best. Returns null if there is no room.
+func add_lair(rng: RandomNumberGenerator, kind: String, player_gap: float) -> Lair:
+	var site := _pick_lair_site(rng, kind, player_gap)
+	if site.x < 0:
+		return null
+	var lair := Lair.create(next_lair_id, kind, site, rng)
+	next_lair_id += 1
+	lairs.append(lair)
+	return lair
+
+
+## The best of a few dozen random sites for a lair: open ground away from settlements, other lairs,
+## roads and the company, reachable on foot, scored by how much its kind likes the terrain,
+## the climate and the region (goblins in the hills, draugr in the north, spiders in the woods...).
+func _pick_lair_site(rng: RandomNumberGenerator, kind: String, player_gap: float) -> Vector2i:
+	var info: Dictionary = Lair.KINDS[kind]
+	var best := Vector2i(-1, -1)
+	var best_score := 0.0
+	var found := 0
+	var player_cell := player_pos / TILE
+	for tries in 700:
+		if found >= 60:
+			break
+		var c := Vector2i(rng.randi_range(2, width - 3), rng.randi_range(2, height - 3))
+		if not is_walkable(c) or river.has(c) or road.has(c) or track.has(c):
+			continue
+		if Vector2(c).distance_to(player_cell) < player_gap:
+			continue
+		var ok := true
+		for t in towns:
+			if Vector2(c).distance_to(Vector2(t.cell)) < LAIR_SETTLEMENT_GAP:
+				ok = false
+				break
+		for l in lairs:
+			if ok and Vector2(c).distance_to(Vector2(l.cell)) < LAIR_GAP:
+				ok = false
+		if not ok or astar.get_id_path(towns[0].cell, c).is_empty():
+			continue
+		found += 1
+		var score: float = float(info["terrain"].get(terrain_at(c), 1.0))
+		score *= float(info["climate"].get(climate_at(c), 1.0))
+		score *= float(info["regions"].get(region_at(c), 1.0))
+		if info.has("near_mountains") and _near_terrain(c, Terrain.MOUNTAIN, 2):
+			score *= float(info["near_mountains"])
+		score *= rng.randf_range(0.6, 1.4)
+		if score > best_score:
+			best_score = score
+			best = c
+	return best
 
 
 # ------------------------------------------------------------------ save and load
@@ -330,6 +489,9 @@ func to_dict() -> Dictionary:
 		"player_path": SaveSystem.points_to_array(player_path),
 		"next_party_id": next_party_id,
 		"next_spawn_day": next_spawn_day,
+		"lairs": lairs.map(func(l): return l.to_dict()),
+		"next_lair_id": next_lair_id,
+		"next_lair_day": next_lair_day,
 	}
 
 
@@ -392,11 +554,25 @@ static func from_dict(d: Dictionary) -> WorldState:
 	w.player_path = SaveSystem.array_to_points(d.get("player_path"))
 	w.next_party_id = int(d.get("next_party_id", 1))
 	w.next_spawn_day = float(d.get("next_spawn_day", 4.0))
+	for ld in d.get("lairs", []):
+		if ld is Dictionary:
+			var lair := Lair.from_dict(ld)
+			if lair != null and w.in_bounds(lair.cell):
+				w.lairs.append(lair)
+	w.next_lair_id = int(d.get("next_lair_id", 1))
+	for lair in w.lairs:
+		w.next_lair_id = maxi(w.next_lair_id, lair.id + 1)
+	w.next_lair_day = float(d.get("next_lair_day", 12.0))
 	w._build_astar()  # the pathfinding map is not saved: it is rebuilt from the terrain
 	w.compute_regions()
 	w.compute_domains()
 	if w.towns.any(func(t): return t.kind != "castle" and t.favored_race == ""):
 		w.assign_town_races()  # saves from version 4 or earlier: picks the people by the terrain
+	if not d.has("lairs"):
+		# Saves before version 8 had no lairs: they appear now (always the same ones for the same world).
+		var lair_rng := RandomNumberGenerator.new()
+		lair_rng.seed = hash(str(d.get("terrain", "")))
+		w._place_lairs(lair_rng)
 	return w
 
 

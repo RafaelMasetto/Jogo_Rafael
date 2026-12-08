@@ -153,6 +153,170 @@ const WEAPONS := {
 		"price": 360, "sprite": "greatsword",
 		"desc": "Two-handed sword: huge, accurate blows, but slow.",
 	},
+	# ---- Faction weapons: carried by orcs, goblins and the undead. "loot_only": markets never sell them,
+	# but the company can take them from the field, use them and sell them.
+	"orc_cleaver": {
+		"name": "Orc cleaver",
+		"min_dmg": 13, "max_dmg": 19,
+		"ap": 5,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": -5,
+		"ranged": false,
+		"price": 90, "sprite": "cleaver", "loot_only": true,
+		"desc": "A slab of black iron with an edge. Hits hard, misses often.",
+	},
+	"orc_axe": {
+		"name": "Orc axe",
+		"min_dmg": 14, "max_dmg": 21,
+		"ap": 5,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": -5,
+		"ranged": false,
+		"price": 120, "sprite": "axe", "loot_only": true,
+		"desc": "A crescent of crude iron on a thick haft. Heavier than a common axe.",
+	},
+	"spiked_club": {
+		"name": "Spiked club",
+		"min_dmg": 10, "max_dmg": 16,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 0,
+		"ranged": false,
+		"pierce": 1,
+		"price": 45, "sprite": "club", "loot_only": true,
+		"desc": "Iron spikes driven through a knotted club. Ignores 1 point of armor.",
+	},
+	"horn_bow": {
+		"name": "Horn bow",
+		"min_dmg": 9, "max_dmg": 15,
+		"ap": 5,
+		"min_range": 2, "max_range": 6,
+		"hit_bonus": -5,
+		"ranged": true,
+		"two_handed": true,
+		"price": 120, "sprite": "bow", "loot_only": true,
+		"desc": "A short orc bow of horn and sinew: a heavy pull, a heavy arrow. Shoots from 2 to 6 tiles.",
+	},
+	"goblin_shiv": {
+		"name": "Goblin shiv",
+		"min_dmg": 6, "max_dmg": 10,
+		"ap": 3,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 10,
+		"ranged": false,
+		"price": 25, "sprite": "dagger", "loot_only": true,
+		"desc": "A jagged little blade. Quick: three stabs a turn standing still.",
+	},
+	"goblin_spear": {
+		"name": "Goblin spear",
+		"min_dmg": 7, "max_dmg": 11,
+		"ap": 5,
+		"min_range": 1, "max_range": 2,
+		"hit_bonus": 10,
+		"ranged": false,
+		"price": 35, "sprite": "spear", "loot_only": true,
+		"desc": "A crooked pole with a scrap-iron point. Reaches 2 tiles.",
+	},
+	"goblin_bow": {
+		"name": "Goblin bow",
+		"min_dmg": 6, "max_dmg": 10,
+		"ap": 4,
+		"min_range": 2, "max_range": 5,
+		"hit_bonus": 0,
+		"ranged": true,
+		"two_handed": true,
+		"price": 35, "sprite": "bow", "loot_only": true,
+		"desc": "A small bow strung with gut. Weak, but quick to draw. Shoots from 2 to 5 tiles.",
+	},
+	"rusted_sword": {
+		"name": "Rusted sword",
+		"min_dmg": 8, "max_dmg": 13,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"price": 30, "sprite": "sword", "loot_only": true,
+		"desc": "An old grave-sword, pitted with rust. Still cuts.",
+	},
+	"old_spear": {
+		"name": "Barrow spear",
+		"min_dmg": 7, "max_dmg": 12,
+		"ap": 5,
+		"min_range": 1, "max_range": 2,
+		"hit_bonus": 10,
+		"ranged": false,
+		"price": 30, "sprite": "spear", "loot_only": true,
+		"desc": "A spear from a barrow, its shaft black with age. Reaches 2 tiles.",
+	},
+	"bearded_axe": {
+		"name": "Bearded axe",
+		"min_dmg": 11, "max_dmg": 17,
+		"ap": 5,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 0,
+		"ranged": false,
+		"ignores_shield": true,
+		"price": 170, "sprite": "axe", "loot_only": true,
+		"desc": "An old northern axe whose long beard hooks shields aside: the target's shield defense does not count.",
+	},
+	"flanged_mace": {
+		"name": "Flanged mace",
+		"min_dmg": 11, "max_dmg": 16,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 0,
+		"ranged": false,
+		"pierce": 2,
+		"price": 180, "sprite": "club", "loot_only": true,
+		"desc": "Iron flanges that crush through mail. Ignores 2 points of armor.",
+	},
+	# ---- Natural weapons (beasts): never dropped, sold or worn by the company.
+	"bite": {
+		"name": "Bite",
+		"min_dmg": 8, "max_dmg": 13,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"desc": "Fangs.",
+	},
+	"warg_bite": {
+		"name": "Crushing bite",
+		"min_dmg": 12, "max_dmg": 18,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"desc": "Jaws that break bones.",
+	},
+	"fangs": {
+		"name": "Venom fangs",
+		"min_dmg": 9, "max_dmg": 14,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"pierce": 1,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"desc": "Fangs that slip between the plates. Ignores 1 point of armor.",
+	},
+	"brood_fangs": {
+		"name": "Brood-mother's fangs",
+		"min_dmg": 13, "max_dmg": 19,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"pierce": 2,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"desc": "Fangs as long as daggers. Ignores 2 points of armor.",
+	},
 }
 
 ## Body armor ("body"), helmets ("head") and shields ("shield"). The armor of each piece is added up and
@@ -240,6 +404,198 @@ const CLASSES := {
 		"loot": 80, "leader": true, "talents": ["war_cry"],
 		"look": {"mask": true, "plume": true},
 	},
+	# ---- Orcs: tough and hard-hitting, poor defense.
+	# "race": the race they are born as. "weapons": one of these, at random (instead of "weapon").
+	"orc_warrior": {
+		"title": "Orc Warrior", "plural": "Orc Warriors", "race": "orc",
+		"weapon": "orc_cleaver", "weapons": ["orc_cleaver", "orc_cleaver", "orc_axe", "spiked_club"],
+		"body": "leather_armor", "head": "", "shield_chance": 0.25,
+		"hp": 48, "melee": 60, "ranged": 15,
+		"defense": 5, "ranged_defense": 5, "initiative": 95, "resolve": 50,
+		"loot": 24,
+		"look": {},
+	},
+	"orc_archer": {
+		"title": "Orc Archer", "plural": "Orc Archers", "race": "orc",
+		"weapon": "horn_bow", "body": "gambeson", "head": "",
+		"hp": 40, "melee": 45, "ranged": 50,
+		"defense": 5, "ranged_defense": 5, "initiative": 98, "resolve": 40,
+		"loot": 22,
+		"look": {},
+	},
+	"orc_warlord": {
+		"title": "Orc Warlord", "plural": "Orc Warlords", "race": "orc",
+		"weapon": "orc_axe", "body": "chainmail", "head": "helmet", "shield": "wooden_shield",
+		"hp": 66, "melee": 70, "ranged": 15,
+		"defense": 10, "ranged_defense": 10, "initiative": 104, "resolve": 65,
+		"loot": 90, "leader": true, "talents": ["war_cry"],
+		"look": {"plume": true},
+	},
+	# ---- Goblins: fast and weak, but many.
+	"goblin_skirmisher": {
+		"title": "Goblin Skirmisher", "plural": "Goblin Skirmishers", "race": "goblin",
+		"weapon": "goblin_shiv", "weapons": ["goblin_shiv", "goblin_shiv", "goblin_spear"],
+		"body": "", "head": "hood", "shield_chance": 0.3,
+		"hp": 24, "melee": 50, "ranged": 30,
+		"defense": 15, "ranged_defense": 15, "initiative": 118, "resolve": 25,
+		"loot": 9,
+		"look": {},
+	},
+	"goblin_archer": {
+		"title": "Goblin Archer", "plural": "Goblin Archers", "race": "goblin",
+		"weapon": "goblin_bow", "body": "", "head": "hood",
+		"hp": 20, "melee": 30, "ranged": 55,
+		"defense": 10, "ranged_defense": 15, "initiative": 120, "resolve": 20,
+		"loot": 9,
+		"look": {},
+	},
+	"goblin_boss": {
+		"title": "Goblin Boss", "plural": "Goblin Bosses", "race": "goblin",
+		"weapon": "goblin_spear", "body": "leather_armor", "head": "helmet", "shield": "wooden_shield",
+		"hp": 38, "melee": 60, "ranged": 30,
+		"defense": 15, "ranged_defense": 15, "initiative": 115, "resolve": 45,
+		"loot": 50, "leader": true, "talents": ["war_cry"],
+		"look": {},
+	},
+	# ---- Undead: fearless (they never waver or flee). Arrows pass through bones.
+	"skeleton": {
+		"title": "Skeleton", "plural": "Skeletons", "race": "skeleton",
+		"weapon": "rusted_sword", "weapons": ["rusted_sword", "rusted_sword", "old_spear"],
+		"body": "", "head": "", "shield_chance": 0.4,
+		"hp": 28, "melee": 50, "ranged": 10,
+		"defense": 10, "ranged_defense": 25, "initiative": 88, "resolve": 100,
+		"loot": 7,
+		"look": {},
+	},
+	"draugr": {
+		"title": "Draugr", "plural": "Draugar", "race": "draugr",
+		"weapon": "bearded_axe", "body": "chainmail", "head": "helmet",
+		"hp": 50, "melee": 62, "ranged": 15,
+		"defense": 10, "ranged_defense": 10, "initiative": 92, "resolve": 100,
+		"loot": 30,
+		"look": {},
+	},
+	"draugr_lord": {
+		"title": "Draugr Lord", "plural": "Draugr Lords", "race": "draugr",
+		"weapon": "flanged_mace", "weapons": ["flanged_mace", "bearded_axe"],
+		"body": "chainmail", "head": "closed_helmet", "shield": "reinforced_shield",
+		"hp": 70, "melee": 70, "ranged": 15,
+		"defense": 15, "ranged_defense": 15, "initiative": 98, "resolve": 100,
+		"loot": 120, "leader": true,
+		"look": {},
+	},
+	# ---- Beasts: natural weapons, no gear and no items to loot (only pelts and trophies: "loot").
+	# "natural_armor": added to the armor. "art": the looks they come in (see PixelArt.BEAST_ART).
+	"wolf": {
+		"title": "Wolf", "plural": "Wolves", "race": "beast",
+		"weapon": "bite", "body": "", "head": "",
+		"hp": 30, "melee": 55, "ranged": 0,
+		"defense": 15, "ranged_defense": 15, "initiative": 125, "resolve": 40,
+		"natural_armor": 1, "loot": 6,
+		"art": ["wolf_grey", "wolf_black", "wolf_red", "wolf_scarred", "wolf_mangy", "wolf_brindled"],
+		"look": {},
+	},
+	"warg": {
+		"title": "Warg", "plural": "Wargs", "race": "beast",
+		"weapon": "warg_bite", "body": "", "head": "",
+		"hp": 56, "melee": 65, "ranged": 0,
+		"defense": 15, "ranged_defense": 10, "initiative": 118, "resolve": 60,
+		"natural_armor": 2, "loot": 24, "leader": true,
+		"art": ["warg"],
+		"look": {},
+	},
+	"giant_spider": {
+		"title": "Giant Spider", "plural": "Giant Spiders", "race": "beast",
+		"weapon": "fangs", "body": "", "head": "",
+		"hp": 40, "melee": 58, "ranged": 0,
+		"defense": 10, "ranged_defense": 10, "initiative": 108, "resolve": 50,
+		"natural_armor": 2, "loot": 10,
+		"art": ["spider_black", "spider_cave", "spider_venom"],
+		"look": {},
+	},
+	"spider_broodmother": {
+		"title": "Spider Broodmother", "plural": "Spider Broodmothers", "race": "beast",
+		"weapon": "brood_fangs", "body": "", "head": "",
+		"hp": 76, "melee": 66, "ranged": 0,
+		"defense": 10, "ranged_defense": 5, "initiative": 100, "resolve": 80,
+		"natural_armor": 3, "loot": 40, "leader": true,
+		"art": ["spider_skullback"],
+		"look": {},
+	},
+}
+
+# ---------------------------------------------------------------- enemy factions
+
+## Enemy factions. "tiers": the warband of each strength (0 weak … 3 very strong; the lairs'
+## garrisons are one tier above the bands they send out). Each entry is a class id; a
+## [class, chance] pair is there only with that chance. "leader": the class whose look is the token
+## on the map. "band": the warband's name ("%s" = the leader's name, when it has one).
+## "lair": the lair kind they live in (see Lair.KINDS).
+const FACTIONS := {
+	"bandits": {
+		"name": "Bandits", "leader": "raider_chief", "lair": "bandit_camp", "band": "%s's warband",
+		"tiers": [
+			["raider", "raider", ["raider_archer", 0.5], ["raider", 0.5]],
+			["raider", "raider", "raider", "raider_archer", ["raider_archer", 0.5]],
+			["raider_chief", "raider", "raider", "raider", "raider_archer", "raider_archer", ["raider", 0.5]],
+			["raider_chief", "raider", "raider", "raider", "raider", "raider", "raider_archer", "raider_archer", "raider_archer"],
+		],
+	},
+	"orcs": {
+		"name": "Orcs", "leader": "orc_warlord", "lair": "orc_warcamp", "band": "%s's warband",
+		"tiers": [
+			["orc_warrior", "orc_warrior", ["orc_archer", 0.4]],
+			["orc_warrior", "orc_warrior", "orc_warrior", "orc_archer"],
+			["orc_warlord", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", ["orc_archer", 0.5]],
+			["orc_warlord", "orc_warrior", "orc_warrior", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", "orc_archer"],
+		],
+	},
+	"goblins": {
+		"name": "Goblins", "leader": "goblin_boss", "lair": "goblin_den", "band": "%s's gang",
+		"tiers": [
+			["goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", ["goblin_archer", 0.6]],
+			["goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_archer", "goblin_archer"],
+			["goblin_boss", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_archer", "goblin_archer", ["goblin_skirmisher", 0.5]],
+			["goblin_boss", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_archer", "goblin_archer", "goblin_archer"],
+		],
+	},
+	"undead": {
+		"name": "Undead", "leader": "draugr_lord", "lair": "undead_barrow", "band": "The restless dead",
+		"tiers": [
+			["skeleton", "skeleton", "skeleton"],
+			["skeleton", "skeleton", "skeleton", "skeleton", ["draugr", 0.5]],
+			["draugr", "draugr", "skeleton", "skeleton", "skeleton", "skeleton"],
+			["draugr_lord", "draugr", "draugr", "skeleton", "skeleton", "skeleton", "skeleton", "skeleton"],
+		],
+	},
+	"wolves": {
+		"name": "Wolves", "leader": "warg", "lair": "wolf_den", "band": "A wolf pack",
+		"tiers": [
+			["wolf", "wolf", "wolf"],
+			["wolf", "wolf", "wolf", "wolf", ["wolf", 0.5]],
+			["warg", "wolf", "wolf", "wolf", "wolf"],
+			["warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],
+		],
+	},
+	"spiders": {
+		"name": "Giant spiders", "leader": "spider_broodmother", "lair": "spider_nest", "band": "A spider brood",
+		"tiers": [
+			["giant_spider", "giant_spider"],
+			["giant_spider", "giant_spider", "giant_spider"],
+			["spider_broodmother", "giant_spider", "giant_spider", ["giant_spider", 0.5]],
+			["spider_broodmother", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
+		],
+	},
+}
+## Strongest warband tier (lair garrisons).
+const MAX_TIER := 3
+
+## The name of each beast look (see the classes' "art" and PixelArt.BEAST_ART).
+const BEAST_LOOK_NAMES := {
+	"wolf_grey": "Grey wolf", "wolf_black": "Black wolf", "wolf_snow": "Snow wolf", "wolf_red": "Red wolf",
+	"wolf_scarred": "Scarred wolf", "wolf_mangy": "Mangy wolf", "wolf_brindled": "Brindled wolf", "warg": "Warg",
+	"spider_black": "Black spider", "spider_cave": "Cave spider", "spider_venom": "Venom spider",
+	"spider_skullback": "Skull-backed broodmother",
 }
 
 # ---------------------------------------------------------------- races
@@ -292,6 +648,38 @@ const RACES := {
 		"first_names": ["Ascar", "Kerrik", "Plumio", "Rapino", "Skarn", "Tiriu", "Zephyr", "Corvin", "Griff"],
 		"epithets": ["Crookbeak", "Tornwing", "Whitefeather", "the Hawk", "Sharpclaw", "Falconeye"],
 	},
+	# ---- Enemy-only races ("playable": false): never in taverns or as a settlement's people.
+	# Their stats come from their classes; "named": false means they get the class's name ("Skeleton").
+	"orc": {
+		"name": "Orc", "plural": "Orcs", "adjective": "", "playable": false,
+		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "thick_skin",
+		"hair": ["1e1a18", "2b2228", "3a2e26"],
+		"first_names": ["Gorbag", "Uzdar", "Krothak", "Morgash", "Grishnak", "Durzak", "Ulgar", "Brakka", "Snorgul", "Vorgrim"],
+		"epithets": ["Skullsplitter", "the Black", "Ironjaw", "Gutripper", "One-Eye", "Bonecrusher", "the Red Tusk"],
+	},
+	"goblin": {
+		"name": "Goblin", "plural": "Goblins", "adjective": "", "playable": false,
+		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "nimble",
+		"hair": ["1e1a18", "3a3020"],
+		"first_names": ["Snik", "Grizzle", "Nob", "Skab", "Ratbag", "Zit", "Mogg", "Gnash", "Squee", "Krik"],
+		"epithets": ["the Sneak", "Quickfingers", "Earbiter", "the Rat", "Stabber", "Muckfoot"],
+	},
+	"skeleton": {
+		"name": "Skeleton", "plural": "Skeletons", "adjective": "", "playable": false, "named": false,
+		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "undead",
+		"hair": ["d8d0b8"],
+	},
+	"draugr": {
+		"name": "Draugr", "plural": "Draugar", "adjective": "", "playable": false,
+		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "undead",
+		"hair": ["e8e4d8", "c8c4b8", "9a9488"],
+		"first_names": ["Hrafnkel", "Thorgrim", "Ulfgar", "Sigvald", "Bjorn", "Halfdan", "Eirik", "Grimr", "Ketil", "Ragnvald"],
+		"epithets": ["the Barrow-King", "Graveborn", "Frostbeard", "the Hollow", "Coldhand", "the Unburied"],
+	},
+	"beast": {
+		"name": "Beast", "plural": "Beasts", "adjective": "", "playable": false, "named": false,
+		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "",
+	},
 }
 
 ## Race traits. The effects are spread through the rules (search for has_trait("...")).
@@ -301,6 +689,8 @@ const RACE_TRAITS := {
 	"forest_born": {"name": "Forest-born", "desc": "Trees do not block their ranged attacks (rocks still do)."},
 	"gallop": {"name": "Gallop", "desc": "The first 2 tiles moved each turn cost no AP."},
 	"flight": {"name": "Flight", "desc": "Flies over rocks, trees and other people (without stopping on top). Leaving an enemy's side still gives a free attack. Only flies in light armor (gambeson, leather or none)."},
+	"undead": {"name": "Undead", "desc": "Feels no fear: never shaken, never flees."},
+	"nimble": {"name": "Nimble", "desc": "Small and slippery: enemies get 15 less to hit it with free attacks."},
 }
 
 ## In a town whose people are of this race, it shows up in the tavern this many times more.
@@ -313,6 +703,8 @@ const THICK_SKIN_ARMOR := 1
 const GALLOP_FREE_STEPS := 2
 ## Flight (winged): maximum body armor weight to be able to fly (leather = 3).
 const FLIGHT_MAX_ARMOR_WEIGHT := 3
+## Nimble (goblins): taken off the chance to hit them with a free attack.
+const NIMBLE_DODGE := 15
 
 # ---------------------------------------------------------------- progression
 
@@ -473,9 +865,46 @@ static func race_trait(race_id: String) -> Dictionary:
 	return RACE_TRAITS.get(race(race_id).get("trait", ""), {"name": "", "desc": ""})
 
 
-## Races that are not human (the ones that can be a town's people).
+## Races that are not human (the ones that can be a settlement's people). Enemy-only races are left out.
 static func other_races() -> Array:
-	return RACES.keys().filter(func(id): return id != "human")
+	return RACES.keys().filter(func(id): return id != "human" and RACES[id].get("playable", true))
+
+
+## Races that can be hired (human included).
+static func playable_races() -> Array:
+	return RACES.keys().filter(func(id): return RACES[id].get("playable", true))
+
+
+## The race a class is born as (orcs, goblins, the undead, beasts); human for the rest.
+static func class_race(class_id: String) -> String:
+	return str(CLASSES.get(class_id, {}).get("race", "human"))
+
+
+## Beasts' natural weapons: never dropped, sold, stored or worn by the company.
+static func is_natural(id: String) -> bool:
+	return bool(WEAPONS.get(id, {}).get("natural", false))
+
+
+## Faction gear: comes only from the battlefield, never from a market.
+static func is_loot_only(id: String) -> bool:
+	return bool(item(id).get("loot_only", false))
+
+
+static func faction(id: String) -> Dictionary:
+	return FACTIONS.get(id, FACTIONS["bandits"])
+
+
+## Rolls the classes of a warband of this faction and tier (see FACTIONS).
+static func roll_army(faction_id: String, tier: int, rng: RandomNumberGenerator) -> Array:
+	var tiers: Array = faction(faction_id)["tiers"]
+	var army: Array = []
+	for entry in tiers[clampi(tier, 0, tiers.size() - 1)]:
+		if entry is Array:
+			if rng.randf() < float(entry[1]):
+				army.append(str(entry[0]))
+		else:
+			army.append(str(entry))
+	return army
 
 ## Classes that show up in taverns for hire.
 const PLAYER_CLASSES := ["swordsman", "spearman", "archer"]

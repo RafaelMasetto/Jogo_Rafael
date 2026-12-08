@@ -2,7 +2,7 @@
 
 A tactical mercenary RPG in pixel art, made in **Godot 4.7**.
 You lead a mercenary company: travel the world map, take contracts,
-hire people in taverns and fight raider warbands in turn-based battles.
+hire people in taverns and fight bandits, orcs, goblins, the undead and wild beasts in turn-based battles.
 
 ## How to play
 
@@ -20,6 +20,7 @@ or just open `project.godot` in an installed Godot 4.7.
 |---|---|
 | Travel | Click on the map |
 | Attack a warband | Click the warband (you will chase it) |
+| Attack a lair | Click the lair (camp, warcamp, den, barrow or nest) |
 | Visit a settlement | Click the village, town, city or castle |
 | Pause / resume travel | `Space` |
 | Camp (time passes and the wounded heal faster) | `R` |
@@ -43,7 +44,17 @@ or just open `project.godot` in an installed Godot 4.7.
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
-- **Warbands** roam and chase you if you get close. Hover over them to see their strength.
+- **Warbands** roam and chase you if you get close. Hover over them to see who they are and how strong.
+  They belong to six factions: bandits, orcs, goblins, the undead, wolves and giant spiders (see *Enemies*).
+- **Lairs**: bandit camps, orc warcamps, goblin dens, undead barrows, wolf dens and spider nests. Each one holds
+  a **garrison** and sends out warbands of its faction, 1 or 2 at a time. Click a lair to attack it:
+  - the battle is against the garrison, on a cramped battlefield full of rocks and trees;
+  - destroying it wins its **hoard** (more gold the stronger it is) and it sends out no more warbands;
+  - retreating leaves the survivors as its new garrison.
+
+  Where they show up: goblins in hills and near mountains, barrows in the north and the snow, orc warcamps in
+  the east, spiders in forests, wolves in forests and snow. New lairs appear over time far from the settlements.
+  The *enemies* slider of the world setup sets how many there are. Hover over a lair to see its garrison.
 - **Settlements** come in four kinds:
 
   | Kind | Tavern | Market | Notes |
@@ -147,7 +158,30 @@ and the look, and gives a **trait**. Hover over the trait (tavern and battle she
   **4 times more** in the tavern. It depends on the surrounding terrain: mountains draw dwarves, forests draw elves,
   hills draw the winged and open fields draw centaurs. Each race is the people of at least one settlement.
   The settlement window shows its people. Castles have only soldiers and servants.
-- The starting company is human; so are the raiders.
+- The starting company is human; so are the bandits. Orcs, goblins, skeletons and draugr are enemy races only.
+
+### Enemies
+
+Each faction has its own warbands, from weak (tier 0) to very strong (tier 3), and its own chief.
+Stronger warbands are bigger, bring their chief and come with better gear more often.
+
+| Faction | Who fights | What to expect |
+|---|---|---|
+| Bandits | raiders, raider archers, the raider chief | the old warbands; the chief knows the war cry |
+| Orcs | orc warriors (cleaver, axe or spiked club), orc archers (horn bow), the orc warlord | tough and hard-hitting, but easy to hit; **thick skin** (+1 armor) |
+| Goblins | goblin skirmishers (shiv or spear), goblin archers, the goblin boss | many of them, fast and weak; **nimble**: free attacks against them hit 15% less often |
+| Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
+| Wolves | wolves, the warg (pack leader) | fast packs that surround you |
+| Giant spiders | giant spiders, the broodmother | their fangs **pierce** armor |
+
+- Orcs, goblins and the undead drop their weapons as loot (never sold in markets): orc cleaver and axe,
+  spiked club, horn bow, goblin shiv, spear and bow, rusted sword, barrow spear, bearded axe (splits shields)
+  and flanged mace.
+- **Piercing** weapons ignore part of the target's armor: the spiked club and spider fangs 1 point,
+  the flanged mace and the broodmother's fangs 2.
+- **Beasts** fight with bites and fangs, wear nothing and leave no items, only some gold for their pelts.
+  They use ready-made PixelLab art (`assets/units/beasts/`), in several looks (grey, black or red wolves, and so on);
+  the ring at their feet shows their side.
 
 ### Saving and loading
 
@@ -164,6 +198,8 @@ and the look, and gives a **trait**. Hover over the trait (tavern and battle she
 - Version 6 translated the game to English; older saves are migrated automatically.
 - Version 7 added the world settings, climate, rivers, settlement kinds and noble houses. Older saves load as
   the old 56x36 temperate map, with every town a free town.
+- Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
+  and lairs are placed when the save is loaded (the same ones every time).
 
 ### Battle
 
@@ -182,9 +218,10 @@ and the look, and gives a **trait**. Hover over the trait (tavern and battle she
   attacking costs the weapon's value.
 - **Hit chance** = Attack − the target's Defense (with the shield) + weapon bonus. Each ally next to the target gives **+10%** (surround).
 - **Bows** lose 5% per tile from 4 tiles away on.
-- **Damage** = weapon damage − the target's Armor (armor + helmet; minimum 1).
+- **Damage** = weapon damage − the target's Armor (armor + helmet; minimum 1). Piercing weapons ignore part of it.
 - **Spears** reach 2 tiles: you can attack from behind an ally.
-- The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks.
+- The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks,
+  and a **lair** is cramped with both.
 
 #### Zone of control
 
@@ -222,7 +259,8 @@ and the look, and gives a **trait**. Hover over the trait (tavern and battle she
   until their next turn. A small blue shield shows next to the health bar. Whoever flees drops the wall,
   and the war axe ignores it.
 - **War Cry** (talent; 5 AP, once per battle): they and allies within 3 tiles improve one step
-  of morale (fleeing → shaken → steady). The **raider chief** already knows how to cry out.
+  of morale (fleeing → shaken → steady). The **raider chief**, the **orc warlord** and the **goblin boss**
+  already know how to cry out.
 - The AI raises the wall when it has AP to spare and an enemy within 4 tiles, and cries out when several nearby allies waver.
 
 #### Retreat, injuries and death
@@ -252,7 +290,8 @@ scenes/world_map.tscn         world map
 scenes/battle.tscn            battle
 scripts/
   autoload/game.gd            campaign state: company, gold, time, contracts, scene changes, save/load
-  data/game_data.gd           weapons, armor, shields, classes, XP, talents, morale, injuries, prices, names  ← balancing lives here
+  data/game_data.gd           weapons, armor, shields, classes, races, enemy factions, XP, talents, morale,
+                              injuries, prices, names  ← balancing lives here
   data/combatant.gd           a combatant's sheet (stats, gear and shield, XP, levels and talents, injuries, wage)
   data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
   data/world_names.gd         settlement and noble house names for each region
@@ -260,7 +299,8 @@ scripts/
   world/world_state.gd        world map generation (terrain, climate, regions, rivers, settlements, roads,
                               noble houses and their lands), paths and travel
   world/world_map.gd          map scene: camera, time, clicks, encounters, house lands
-  world/enemy_party.gd        enemy warbands (roaming, chasing)
+  world/enemy_party.gd        enemy warbands of every faction (roaming, chasing)
+  world/lair.gd               lairs: kinds, where they show up, garrison, how many warbands they send out
   world/town.gd               settlements: villages, towns, cities and castles (recruits, market and contracts)
   world/noble_house.gd        noble houses (name, colours, sigil, seat, rivals and allies)
   world/map_token.gd          map tokens
@@ -277,14 +317,18 @@ scripts/
   ui/market_view.gd           town markets
   ui/battle_hud.gd            battle interface
 assets/units/                 ready-made figure art (one PNG per race and class)
+assets/units/beasts/          wolves, wargs and giant spiders (one PNG per look, from PixelLab)
 art_source/                   original images from the AIs (Godot ignores this folder)
 tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
+tools/import_beasts.gd        copies the beasts' PixelLab figures from art_source/ to assets/units/beasts/
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels, gear, market, races in the tavern and the company screen
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
                               races (flight, gallop, thick skin, forest-born) and retreat
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed)
+tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
+                              nimble, loot, where lairs show up, lair warbands, lair battles, old saves)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -351,7 +395,10 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--retreat-round=N`: (with `--autoplay`) the company retreats on round N of each battle
 - `--battle-log`: prints the combat log to the console
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
-- `--mouse=X,Y`: in battle, pretends the mouse is at that point of the screen (to capture the tooltips)
+- `--mouse=X,Y`: in battle and on the map, pretends the mouse is at that point of the screen (to capture the tooltips)
+- `--map-zoom=Z`: the world map starts at zoom Z (`0.5`, `1` or `2`; `0.5` shows much more of the map)
+- `--enemies=FACTION[:TIER]`: (standalone battle) fights that faction (`bandits`, `orcs`, `goblins`, `undead`,
+  `wolves`, `spiders`) at that strength (0 to 3; default 2)
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn
 
 To run only the standalone battle from the command line: `... --path . res://scenes/battle.tscn -- --autoplay`.
@@ -363,10 +410,11 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://test
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/progression_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/combat_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/world_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/factions_test.tscn
 ```
 
-They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED`, `COMBAT TEST: PASSED` and
-`WORLD TEST: PASSED`.
+They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED`, `COMBAT TEST: PASSED`,
+`WORLD TEST: PASSED` and `FACTIONS TEST: PASSED`.
 With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`
 (levels and talents to spend, reinforced shield, a wounded member, full stash) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
 
@@ -387,13 +435,11 @@ but magic is powerful and fairly rare. That is why recruits with the magic gift 
 Milestone 7 (playable races) is done: see *Races* above.
 The working list, step by step, is in `docs/todo.md`.
 
-### Milestone 8: Factions and monsters (the next one)
+### Milestone 8: Factions and monsters (in progress)
 
-- **Factions**: orcs, goblins and the undead, each with their own warbands, chief and way of fighting
-  (the undead feel no fear and never flee).
-- **Beasts**: wolves (fast packs that surround) and giant spiders (ambush and poison). Poison
-  brings effects that last a few turns.
-- **Map**: regions where each faction or beast shows up, and hunting contracts.
+- Done: orcs, goblins, the undead, wolves and giant spiders, each with their own warbands, chief and way of
+  fighting, and their lairs on the map (see *Enemies* and *World map*).
+- Still to come: poison for the spiders (effects that last a few turns), and hunting and garrison contracts.
 
 ### Milestone 9: Magic and fairies
 

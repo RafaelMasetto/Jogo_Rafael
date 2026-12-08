@@ -289,7 +289,8 @@ func _diff(a, b, path := "") -> String:
 # ------------------------------------------------------------------ art
 
 func _test_art() -> void:
-	var ids: Array = GameData.WEAPONS.keys() + GameData.ARMORS.keys()
+	# Beasts' natural weapons are never items: no icon, nobody in the company wields them.
+	var ids: Array = (GameData.WEAPONS.keys() + GameData.ARMORS.keys()).filter(func(id): return not GameData.is_natural(id))
 	for id in ids:
 		var tex := PixelArt.item_texture(id)
 		_check(tex != null and tex.get_width() > 0, "icon for %s" % id)

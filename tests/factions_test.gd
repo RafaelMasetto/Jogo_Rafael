@@ -1,0 +1,385 @@
+extends Node
+## Automated test of the enemy factions and their lairs:
+## - every faction builds its warbands at every tier, with the right races, gear and looks;
+## - the undead never waver or flee; goblins dodge free attacks; maces and fangs pierce armor;
+## - beasts never drop items; faction gear never shows up in markets; enemy races never in taverns;
+## - lairs are placed where they belong, send out warbands (never more than their cap),
+##   can be destroyed or held after a retreat, and come back in saves (old saves get lairs too).
+##
+## Run (uses a separate save folder, never the real saves):
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/factions_test.tscn
+
+var _failures: Array = []
+var _checks := 0
+var _rng := RandomNumberGenerator.new()
+var _battles: Array = []
+
+
+func _ready() -> void:
+	SaveSystem.save_dir = "user://saves_teste"
+	_rng.seed = 77
+	_test_warbands()
+	_test_combatants()
+	_test_battle_rules()
+	_test_loot_and_markets()
+	_test_lair_placement()
+	_test_lair_spawning()
+	_test_lair_battles()
+	_test_saves()
+	for b in _battles:
+		b.free()
+	if _failures.is_empty():
+		print("FACTIONS TEST: PASSED (%d checks)" % _checks)
+		get_tree().quit(0)
+	else:
+		print("FACTIONS TEST: FAILED")
+		for f in _failures:
+			print("  - ", f)
+		get_tree().quit(1)
+
+
+func _check(condition: bool, what: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(what)
+
+
+func _world(preset: String, seed_value: int) -> WorldState:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var w := WorldState.new()
+	w.generate(rng, WorldSettings.from_preset(preset))
+	return w
+
+
+# ------------------------------------------------------------------ warbands and combatants
+
+func _test_warbands() -> void:
+	for faction in GameData.FACTIONS:
+		var sizes: Array = []
+		for tier in GameData.MAX_TIER + 1:
+			var total := 0
+			for i in 20:
+				var army := GameData.roll_army(faction, tier, _rng)
+				total += army.size()
+				if army.is_empty() or not army.all(func(id): return GameData.CLASSES.has(id)):
+					_failures.append("%s tier %d: a bad army %s" % [faction, tier, army])
+			sizes.append(total / 20.0)
+			var p := EnemyParty.create(1, tier, _rng, faction)
+			_check(p.faction == faction and p.tier == tier and not p.army.is_empty(), "%s tier %d: the warband builds" % [faction, tier])
+			_check(p.display_name != "" and not p.display_name.contains("%"), "%s: the warband has a name (%s)" % [faction, p.display_name])
+			_check(p.leader != null and p.army.has(p.leader.class_id), "%s: its token is one of its own" % faction)
+		_check(sizes[GameData.MAX_TIER] > sizes[0], "%s: stronger tiers are bigger (%s)" % [faction, sizes])
+	var orcs := EnemyParty.create(1, 2, _rng, "orcs")
+	_check(orcs.display_name.ends_with("'s warband") and orcs.leader.race_id == "orc", "orc bands are named after their warlord")
+	_check(EnemyParty.create(1, 0, _rng, "wolves").display_name == "A wolf pack", "a wolf pack has no chief's name")
+	_check(EnemyParty.create(1, 0, _rng, "nobody").faction == "bandits", "an unknown faction falls back to bandits")
+
+
+func _test_combatants() -> void:
+	for class_id in GameData.CLASSES:
+		var info: Dictionary = GameData.CLASSES[class_id]
+		var c := Combatant.create(class_id, _rng, true)
+		_check(c.race_id == GameData.class_race(class_id), "%s is born a %s" % [class_id, c.race_id])
+		_check(GameData.WEAPONS.has(c.weapon_id) and (not info.has("weapons") or info["weapons"].has(c.weapon_id)),
+			"%s wields one of its weapons (%s)" % [class_id, c.weapon_id])
+		_check(PixelArt.unit_texture(c, GameData.TEAM_ENEMY) != null, "%s has a figure" % class_id)
+		if c.is_beast():
+			_check(c.body_id == "" and c.head_id == "" and c.shield_id == "" and GameData.is_natural(c.weapon_id),
+				"%s: a beast has fangs and wears nothing" % class_id)
+			_check(info["art"].has(c.look_id) and ResourceLoader.exists(PixelArt.BEAST_DIR + c.look_id + ".png"),
+				"%s: has a beast look (%s)" % [class_id, c.look_id])
+			_check(c.display_name == GameData.BEAST_LOOK_NAMES[c.look_id], "%s is named by its look (%s)" % [class_id, c.display_name])
+			_check(is_equal_approx(PixelArt.pixel_scale(PixelArt.unit_texture(c, GameData.TEAM_ENEMY)), PixelArt.BEAST_SCALE),
+				"%s is drawn at the beasts' scale" % class_id)
+			_check(c.total_armor() == int(info["natural_armor"]), "%s: its hide is its armor" % class_id)
+	var skeleton := Combatant.create("skeleton", _rng, true)
+	_check(skeleton.display_name == "Skeleton" and skeleton.is_fearless(), "a skeleton is nameless and fearless")
+	_check(Combatant.create("draugr", _rng, true).is_fearless(), "a draugr is fearless")
+	_check(not Combatant.create("orc_warrior", _rng, true).is_fearless(), "an orc can be frightened")
+	var orc := Combatant.create("orc_warrior", _rng, true)
+	_check(orc.has_trait("thick_skin") and orc.total_armor() == 2 + GameData.THICK_SKIN_ARMOR, "orcs have thick skin")
+	# The same orc in a different team colour, and an orc vs a human: different figures.
+	var human := Combatant.create("raider", _rng, true)
+	human.weapon_id = orc.weapon_id
+	human.body_id = orc.body_id
+	human.head_id = orc.head_id
+	human.shield_id = orc.shield_id
+	human.hair_color = orc.hair_color
+	_check(PixelArt.unit_texture(orc, 1).get_image().get_data() != PixelArt.unit_texture(human, 1).get_image().get_data(),
+		"an orc does not look like a human")
+	var goblin := Combatant.create("goblin_skirmisher", _rng, true)
+	for field in ["weapon_id", "body_id", "head_id", "shield_id"]:
+		goblin.set(field, human.get(field))  # the same gear, so only the body differs
+	var goblin_img := PixelArt.unit_texture(goblin, 1).get_image()
+	_check(goblin_img.get_used_rect().size.y < PixelArt.unit_texture(human, 1).get_image().get_used_rect().size.y,
+		"goblins are shorter than men")
+	# Enemy races stay out of the company.
+	for race_id in ["orc", "goblin", "skeleton", "draugr", "beast"]:
+		_check(not GameData.other_races().has(race_id) and not GameData.playable_races().has(race_id),
+			"%s is never a settlement's people or a recruit" % race_id)
+	var town := Town.new()
+	town.favored_race = "elf"
+	var rolled := {}
+	for i in 600:
+		rolled[town.roll_race(_rng)] = true
+	_check(rolled.keys().all(func(r): return GameData.playable_races().has(r)), "taverns offer only playable races")
+	_check(not orc.can_equip("bite") and orc.can_equip("orc_axe"), "nobody can wield fangs")
+
+
+# ------------------------------------------------------------------ battle rules
+
+func _make_battle() -> Battle:
+	var b := Battle.new()
+	b.grid = BattleGrid.new()
+	b.add_child(b.grid)
+	b.grid.width = Battle.MAP_W
+	b.grid.height = Battle.MAP_H
+	_battles.append(b)
+	return b
+
+
+func _add_unit(b: Battle, class_id: String, team: int, cell: Vector2i) -> BattleUnit:
+	var c := Combatant.create(class_id, _rng, team == GameData.TEAM_ENEMY)
+	c.melee_skill = 60
+	c.melee_defense = 10
+	c.resolve = 40
+	var u := BattleUnit.new()
+	b.add_child(u)
+	u.setup(c, team, cell, Vector2.ZERO)
+	b.units.append(u)
+	return u
+
+
+func _test_battle_rules() -> void:
+	var b := _make_battle()
+	var merc := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	var bones := _add_unit(b, "skeleton", GameData.TEAM_ENEMY, Vector2i(4, 3))
+	bones.data.resolve = -200  # would fail every check
+	for i in 30:
+		b.morale_check(bones, -100)
+	_check(bones.morale == GameData.Morale.STEADY, "the undead never waver, whatever happens")
+	_check(b.morale_chance(bones, -100) == 5, "(even with no chance at all to pass)")
+
+	# Piercing: the flanged mace ignores 2 points of armor, a sword none.
+	var lord := _add_unit(b, "draugr_lord", GameData.TEAM_ENEMY, Vector2i(5, 5))
+	lord.data.weapon_id = "flanged_mace"
+	var armor := merc.data.total_armor()
+	var mult := b.damage_mult(lord, merc)
+	_check(b.damage_range(lord, merc).x == maxi(1, int(round(11 * mult)) - maxi(0, armor - 2)), "a flanged mace ignores 2 armor")
+	lord.data.weapon_id = "rusted_sword"
+	_check(b.damage_range(lord, merc).x == maxi(1, int(round(8 * mult)) - armor), "a rusted sword does not pierce")
+
+	# Nimble: free attacks against goblins are harder.
+	var gob := _add_unit(b, "goblin_skirmisher", GameData.TEAM_ENEMY, Vector2i(2, 3))
+	var raider := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(3, 4))
+	gob.data.melee_defense = raider.data.melee_defense
+	gob.data.shield_id = raider.data.shield_id
+	var vs_goblin := b.hit_chance(merc, gob, merc.cell, gob.cell, true)
+	var vs_raider := b.hit_chance(merc, raider, merc.cell, raider.cell, true)
+	_check(vs_goblin == vs_raider - GameData.NIMBLE_DODGE or vs_goblin == 5, "goblins dodge free attacks (%d vs %d)" % [vs_goblin, vs_raider])
+	var normal_goblin := b.hit_chance(merc, gob, merc.cell)
+	var normal_raider := b.hit_chance(merc, raider, merc.cell)
+	_check(normal_goblin == normal_raider, "but not ordinary attacks")
+
+
+# ------------------------------------------------------------------ loot and markets
+
+func _test_loot_and_markets() -> void:
+	var b := _make_battle()
+	b.rng.seed = 3
+	b._enemy_roster = []
+	for class_id in ["wolf", "wolf", "warg", "giant_spider", "spider_broodmother"]:
+		b._enemy_roster.append(Combatant.create(class_id, _rng, true))
+	var any_item := false
+	for i in 200:
+		if not b._roll_item_loot().is_empty():
+			any_item = true
+	_check(not any_item, "beasts never drop items")
+	b._enemy_roster = []
+	for class_id in ["orc_warlord", "orc_warrior", "draugr", "goblin_boss", "skeleton"]:
+		b._enemy_roster.append(Combatant.create(class_id, _rng, true))
+	var dropped := {}
+	for i in 200:
+		for id in b._roll_item_loot():
+			dropped[id] = true
+	_check(not dropped.is_empty() and dropped.keys().all(func(id): return GameData.item_slot(id) != "" and not GameData.is_natural(id)),
+		"orcs, goblins and the undead drop their gear")
+	_check(dropped.keys().any(func(id): return GameData.is_loot_only(id)), "faction weapons come from the battlefield")
+	for kind in Town.KINDS:
+		var town := Town.new()
+		town.kind = kind
+		var sold := {}
+		for i in 60:
+			town.refresh_market(_rng, i)
+			for id in town.market:
+				sold[id] = true
+		_check(not sold.keys().any(func(id): return GameData.is_natural(id) or GameData.is_loot_only(id)),
+			"a %s's market never sells fangs or faction gear" % kind)
+
+
+# ------------------------------------------------------------------ lairs
+
+func _test_lair_placement() -> void:
+	var kinds_seen := {}
+	var barrows_north := 0
+	var barrows := 0
+	var nests_forest := 0
+	var nests := 0
+	for seed_value in range(1, 13):
+		var w := _world("medium", seed_value * 31)
+		_check(w.lairs.size() >= w.lair_target() - 1 and w.lairs.size() <= w.lair_target(),
+			"lairs %d vs %d (seed %d)" % [w.lairs.size(), w.lair_target(), seed_value])
+		var ok := true
+		for l in w.lairs:
+			var lair: Lair = l
+			kinds_seen[lair.kind] = true
+			if not w.is_walkable(lair.cell) or w.river.has(lair.cell) or w.road.has(lair.cell):
+				ok = false
+			for t in w.towns:
+				if Vector2(t.cell).distance_to(Vector2(lair.cell)) < WorldState.LAIR_SETTLEMENT_GAP:
+					ok = false
+			for other in w.lairs:
+				if other != lair and Vector2(other.cell).distance_to(Vector2(lair.cell)) < WorldState.LAIR_GAP:
+					ok = false
+			if w.astar.get_id_path(w.towns[0].cell, lair.cell).is_empty():
+				ok = false
+			var faction_classes := _faction_classes(lair.faction())
+			if lair.garrison.is_empty() or not lair.garrison.all(func(id): return faction_classes.has(id)):
+				ok = false
+			if lair.kind == "undead_barrow":
+				barrows += 1
+				if w.region_at(lair.cell) == WorldState.Region.NORTH or w.climate_at(lair.cell) == WorldState.Climate.SNOW:
+					barrows_north += 1
+			if lair.kind == "spider_nest":
+				nests += 1
+				if w.terrain_at(lair.cell) == WorldState.Terrain.FOREST:
+					nests_forest += 1
+		_check(ok, "lairs stand on open, reachable ground away from settlements and each other (seed %d)" % seed_value)
+		_check(w.parties.filter(func(p): return p.lair_id >= 0).size() == w.lairs.size(), "each lair starts with one band out (seed %d)" % seed_value)
+		var beside := true
+		for p in w.parties:
+			if p.lair_id < 0:
+				continue
+			var lair := w.lair_by_id(p.lair_id)
+			var d := Vector2(w.world_to_cell(p.pos)).distance_to(Vector2(lair.cell))
+			if p.home != lair.cell or d < 1.5 or d > 4.5 or not w.is_walkable(w.world_to_cell(p.pos)):
+				beside = false
+		_check(beside, "each lair's band starts beside it, not on top of its icon (seed %d)" % seed_value)
+	_check(kinds_seen.size() == Lair.KINDS.size(), "every kind of lair shows up (%s)" % [kinds_seen.keys()])
+	_check(barrows > 0 and barrows_north * 2 >= barrows, "barrows lie mostly in the north (%d of %d)" % [barrows_north, barrows])
+	_check(nests > 0 and nests_forest * 2 >= nests, "spider nests lie mostly in forests (%d of %d)" % [nests_forest, nests])
+	var low := WorldSettings.from_preset("medium")
+	low.enemy_density = 1
+	var high := WorldSettings.from_preset("medium")
+	high.enemy_density = 3
+	var w_low := WorldState.new()
+	w_low.settings = low
+	w_low.width = 80
+	w_low.height = 50
+	var w_high := WorldState.new()
+	w_high.settings = high
+	w_high.width = 80
+	w_high.height = 50
+	_check(w_low.lair_target() < w_high.lair_target(), "more enemies means more lairs")
+
+
+## Every class a faction's warbands can have.
+func _faction_classes(faction: String) -> Dictionary:
+	var out := {}
+	for tier in GameData.FACTIONS[faction]["tiers"]:
+		for entry in tier:
+			out[entry[0] if entry is Array else entry] = true
+	return out
+
+
+func _test_lair_spawning() -> void:
+	var w := _world("medium", 404)
+	w.player_pos = Vector2(-1000, -1000)  # far from every lair
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	var over_cap := false
+	var spawned_from_lair := false
+	for day in range(1, 90):
+		# Warbands get destroyed now and then, so the lairs keep sending new ones.
+		if day % 5 == 0 and not w.parties.is_empty():
+			w.remove_party(w.parties[rng.randi() % w.parties.size()].id)
+		var before := w.parties.size()
+		w.update_spawns(float(day), rng)
+		for p in w.parties.slice(before):
+			if p.lair_id >= 0:
+				spawned_from_lair = true
+				var lair := w.lair_by_id(p.lair_id)
+				_check(lair != null and p.faction == lair.faction() and p.home == lair.cell,
+					"a lair's band is of its faction and roams around it")
+		for l in w.lairs:
+			if w.bands_of(l) > l.max_bands():
+				over_cap = true
+		if w.parties.size() > w.party_target() + 1:
+			over_cap = true
+	_check(spawned_from_lair, "lairs send out new warbands")
+	_check(not over_cap, "no lair has more bands out than its cap, and the map never overflows")
+	# Destroyed lairs come back elsewhere, in time.
+	var count := w.lairs.size()
+	w.remove_lair(w.lairs[0].id)
+	w.remove_lair(w.lairs[0].id)
+	for day in range(90, 140):
+		w.update_spawns(float(day), rng)
+	_check(w.lairs.size() > count - 2, "new lairs appear after some are destroyed (%d -> %d)" % [count - 2, w.lairs.size()])
+
+
+func _test_lair_battles() -> void:
+	Game.debug_seed = 33
+	Game.new_campaign()
+	var lair: Lair = Game.world.lairs[0]
+	var gold := Game.gold
+	Game.pending_battle = {"party_id": -1, "lair_id": lair.id, "party_name": "the " + lair.kind_name().to_lower(),
+		"enemies": lair.garrison.duplicate(), "tier": lair.tier, "terrain": "lair", "loot": 150, "battle_seed": 1}
+	var left: Array = [lair.garrison[0]]
+	Game.finish_battle(GameData.Outcome.RETREAT, {"enemies_left": left}, false)
+	_check(Game.world.lair_by_id(lair.id) == lair and lair.garrison == left, "after a retreat, the survivors hold the lair")
+	Game.pending_battle = {"party_id": -1, "lair_id": lair.id, "party_name": "the lair",
+		"enemies": lair.garrison.duplicate(), "tier": lair.tier, "terrain": "lair", "loot": 150, "battle_seed": 1}
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(Game.world.lair_by_id(lair.id) == null, "a won lair battle destroys the lair")
+	_check(Game.gold == gold + 150, "and wins its loot")
+	_check(Game.log_lines.any(func(l): return l.contains("is destroyed")), "the log tells the lair is gone")
+	# The lair's battlefield is crowded.
+	var grid := BattleGrid.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2
+	grid.generate(rng, Battle.MAP_W, Battle.MAP_H, "lair", "snow")
+	_check(grid.obstacles.size() >= 14, "a lair's battlefield is crowded (%d obstacles)" % grid.obstacles.size())
+	grid.free()
+
+
+# ------------------------------------------------------------------ saves
+
+func _test_saves() -> void:
+	var w := _world("large", 1234)
+	var text := JSON.stringify(w.to_dict())
+	var loaded := WorldState.from_dict(JSON.parse_string(text))
+	_check(loaded != null and JSON.stringify(loaded.to_dict()) == text, "a world with lairs saves and loads the same")
+	var kept := loaded.lairs.size() == w.lairs.size()
+	for p in loaded.parties:
+		var original := w.party_by_id(p.id)
+		if original == null or original.faction != p.faction or original.lair_id != p.lair_id:
+			kept = false
+	_check(kept, "lairs and the warbands' factions are kept")
+	# A world saved before version 8: no lairs, warbands without faction.
+	var old: Dictionary = JSON.parse_string(text)
+	old.erase("lairs")
+	old.erase("next_lair_id")
+	old.erase("next_lair_day")
+	for pd in old["parties"]:
+		pd.erase("faction")
+		pd.erase("lair_id")
+	var a := WorldState.from_dict(old.duplicate(true))
+	var b := WorldState.from_dict(old.duplicate(true))
+	_check(a != null and not a.lairs.is_empty(), "an old world gets lairs when loaded")
+	_check(a.parties.all(func(p): return p.faction == "bandits" and p.lair_id == -1), "an old world's warbands are bandits")
+	_check(JSON.stringify(a.to_dict()) == JSON.stringify(b.to_dict()), "an old world always gets the same lairs")
+	var broken: Dictionary = JSON.parse_string(text)
+	broken["lairs"] = [{"kind": "dragon_lair", "cell": [3, 3], "garrison": ["raider"]}, {"kind": "goblin_den", "cell": [5, 5], "garrison": []}]
+	var c := WorldState.from_dict(broken)
+	_check(c != null and c.lairs.is_empty(), "broken lairs are dropped")

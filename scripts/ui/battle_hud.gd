@@ -157,14 +157,14 @@ func show_unit(u: BattleUnit) -> void:
 			_shield_label.text += "  ·  Shield Wall (+%d)" % GameData.SHIELD_WALL_BONUS
 	# Race trait (always) and talents (if any).
 	var race_trait := GameData.race_trait(d.race_id)
-	var trait_text := "Trait: %s" % race_trait["name"]
+	var trait_text := "Trait: %s" % race_trait["name"] if race_trait["name"] != "" else ""
 	if d.has_trait("flight") and not d.can_fly():
 		trait_text += " (too heavy to fly)"
 	elif u.free_steps > 0 and u.active:
 		trait_text += " (%d free tile(s))" % u.free_steps
 	if not d.talents.is_empty():
-		trait_text += "  ·  Talents: " + d.talent_names()
-	_talent_label.visible = true
+		trait_text += ("  ·  " if trait_text != "" else "") + "Talents: " + d.talent_names()
+	_talent_label.visible = trait_text != ""
 	_talent_label.text = trait_text
 	_talent_label.tooltip_text = race_trait["desc"]
 	_talent_label.mouse_filter = Control.MOUSE_FILTER_PASS

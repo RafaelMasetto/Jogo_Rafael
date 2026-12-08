@@ -18,19 +18,29 @@ Longer-term milestones are in the README (*Next steps*).
   - **noble houses**: a castle seat, colours and a sigil, vassal castles, lands around their settlements
     (shown with `B`), rivals and allies;
   - a world test (`tests/world_test.tscn`).
+- **World step 2: enemy factions and their lairs** (save version 8):
+  - orcs, goblins, undead (skeletons, draugr) and beasts (wolves, wargs, giant spiders) in battle, each with
+    their own classes, warbands from weak to very strong, chief and looted weapons;
+  - new rules: the undead never waver or flee, goblins are nimble, some weapons and fangs pierce armor,
+    beasts have natural armor and leave no items;
+  - wolves and spiders use the PixelLab figures (`assets/units/beasts/`, through `tools/import_beasts.gd`);
+    orcs, goblins, skeletons and draugr are code-drawn for now;
+  - bandit camps, orc warcamps, goblin dens, undead barrows, wolf dens and spider nests on the map, placed by
+    region and terrain; they send out warbands, can be attacked (garrison battle, hoard) and come back over time;
+    their map icons are code-drawn placeholders until the world art pass;
+  - a factions test (`tests/factions_test.tscn`) and the `--enemies`, `--map-zoom` and map `--mouse` test options.
 
 ## World
-1. **Enemy factions and their lairs.** Orcs, goblins, undead (skeletons, draugr) and beasts (wolves, spiders)
-   in battle, with their own classes, warbands and looted weapons; the undead never flee. Bandit camps,
-   orc warcamps, goblin dens, undead barrows, wolf dens and spider nests on the map, placed by region and terrain;
-   they send out warbands and can be attacked. Their map icons are made with PixelLab.
-2. **World art with PixelLab.** Replace the code-drawn world map art:
-   - terrain tiles (grass, forest, hills, mountains, water) with snow and desert variants, and smooth transitions;
+1. **World art.** Replace the code-drawn world map art:
+   - settlement and lair icons: Gemini (through `tools/sprite_converter.gd`) or Pixel Engine, to save
+     PixelLab generations;
+   - terrain tiles (grass, forest, hills, mountains, water) with snow and desert variants, and smooth
+     transitions: PixelLab tilesets;
    - rivers, fords, bridges, roads and village tracks;
    - village, town, walled city and castle icons, with room for the house banner;
    - lair icons and the warband and company tokens;
    - a matching look for the battlefields of each climate (ground and obstacles).
-3. **Contracts, journal, reputation and Glory:**
+2. **Contracts, journal, reputation and Glory:**
    - up to 3 contracts at once, in a journal (`J`) with deadlines; several offers per settlement, renewed over time;
    - types: beast hunts of many kinds, bounties, destroying an enemy garrison (bandit, orc, goblin, undead),
      retrieving a stolen item, rescuing villagers from bandits or beasts;
@@ -41,16 +51,16 @@ Longer-term milestones are in the README (*Next steps*).
      Famous Company, Legendary Company. Castles deal only with Renowned companies and up (their best contracts
      need Famous); each tier unlocks better contracts and pays +8% more; from Proven Company on, taverns
      offer better and more recruits.
-4. **Allies in battle, escort and defense contracts:** allied units driven by the AI (caravan guards, militia,
+3. **Allies in battle, escort and defense contracts:** allied units driven by the AI (caravan guards, militia,
    a VIP who must survive); caravan guard between towns, bodyguard for important people, transporting a valuable
    asset, town defense against a raid.
 
 ## Combat
-5. **Combat improvements, quality of life and HUD:** to be planned (clearer information on screen,
+4. **Combat improvements, quality of life and HUD:** to be planned (clearer information on screen,
    fewer clicks, better feedback during fights).
 
 ## Art in the game (from the earlier plan, not started)
-6. **Phase 1: 7 slots and sex.** Right hand, left hand, head, chest, legs, feet, accessory; male and female
+5. **Phase 1: 7 slots and sex.** Right hand, left hand, head, chest, legs, feet, accessory; male and female
    recruits and enemies; save migration.
-7. **Phase 2: layered characters.** Draw units from the PixelLab paper-doll layers and weapon sprites, with the
+6. **Phase 2: layered characters.** Draw units from the PixelLab paper-doll layers and weapon sprites, with the
    code-drawn art as a fallback while art is missing.

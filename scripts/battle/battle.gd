@@ -95,9 +95,16 @@ func _ready() -> void:
 	else:
 		_build_scene("field")
 		_spawn_army(_create_army(PLAYER_ARMY, false, 0, PLAYER_RACES), GameData.TEAM_PLAYER)
-		_enemy_roster = _create_army(ENEMY_ARMY, true)
+		var enemies: Array = ENEMY_ARMY
+		var tier := 0
+		var foes := "Raiders"
+		if GameData.FACTIONS.has(Game.debug_enemy_faction):  # --enemies=FACTION[:TIER]
+			tier = Game.debug_enemy_tier
+			enemies = GameData.roll_army(Game.debug_enemy_faction, tier, rng)
+			foes = GameData.faction(Game.debug_enemy_faction)["name"]
+		_enemy_roster = _create_army(enemies, true, tier)
 		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
-		hud.log_message("[color=#e0b060]Ambush on the road! Raiders block the company's path.[/color]")
+		hud.log_message("[color=#e0b060]Ambush on the road! %s block the company's path.[/color]" % foes)
 	for u in units:
 		if u.team == GameData.TEAM_PLAYER:
 			_player_roster.append(u.data)
@@ -106,14 +113,14 @@ func _ready() -> void:
 
 
 ## Chance that each piece of an enemy's gear comes upgraded, by the warband's strength.
-const GEAR_UPGRADE_CHANCE := [0.0, 0.2, 0.4]
+const GEAR_UPGRADE_CHANCE := [0.0, 0.2, 0.4, 0.6]
 
 
-## "races": the race of each one (in the same order); if missing, human.
+## "races": the race of each one (in the same order); if missing, the class's race (human for most).
 func _create_army(class_ids: Array, is_enemy: bool, tier := 0, races: Array = []) -> Array:
 	var army: Array = []
 	for i in class_ids.size():
-		var race_id: String = races[i] if i < races.size() else "human"
+		var race_id: String = races[i] if i < races.size() else GameData.class_race(class_ids[i])
 		var c := Combatant.create(class_ids[i], rng, is_enemy, race_id)
 		if is_enemy:
 			c.upgrade_gear(rng, GEAR_UPGRADE_CHANCE[clampi(tier, 0, GEAR_UPGRADE_CHANCE.size() - 1)])
@@ -635,6 +642,8 @@ func hit_chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, a
 	if free:
 		if target.data.has_talent("fleet_footed"):
 			chance -= GameData.FREE_ATTACK_DODGE
+		if target.data.has_trait("nimble"):
+			chance -= GameData.NIMBLE_DODGE
 		if attacker.data.has_talent("sentinel"):
 			chance += GameData.FREE_ATTACK_SENTINEL
 	chance -= GameData.MORALE_HIT_PENALTY[attacker.morale]
@@ -681,8 +690,10 @@ func damage_range(attacker: BattleUnit, target: BattleUnit) -> Vector2i:
 		_damage_after_armor(attacker, target, int(w["max_dmg"])))
 
 
+## Armor is taken off each blow; some weapons ("pierce") ignore part of it.
 func _damage_after_armor(attacker: BattleUnit, target: BattleUnit, raw: int) -> int:
-	return maxi(1, int(round(raw * damage_mult(attacker, target))) - target.data.total_armor())
+	var armor := maxi(0, target.data.total_armor() - int(attacker.data.weapon().get("pierce", 0)))
+	return maxi(1, int(round(raw * damage_mult(attacker, target))) - armor)
 
 
 ## Average damage of a blow that hits (with armor already subtracted).
@@ -776,6 +787,8 @@ func morale_chance(u: BattleUnit, bonus: int) -> int:
 func morale_check(u: BattleUnit, bonus: int) -> void:
 	if not u.is_alive() or u.is_fleeing() or not units.has(u) or state == State.ENDED:
 		return
+	if u.data.is_fearless():
+		return  # the undead feel no fear
 	if u.morale == GameData.Morale.SHAKEN and u.data.has_talent("fearless"):
 		return
 	if rng.randi_range(1, 100) <= morale_chance(u, bonus):
@@ -1100,6 +1113,8 @@ func _roll_item_loot() -> Array:
 		var enemy: Combatant = e
 		for slot in ITEM_DROP_CHANCE:
 			var id := enemy.gear(slot)
+			if GameData.is_natural(id):
+				continue  # beasts' fangs are not loot
 			if id != "" and rng.randf() < float(ITEM_DROP_CHANCE[slot]):
 				items.append(id)
 	return items

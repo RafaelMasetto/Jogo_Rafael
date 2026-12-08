@@ -1,7 +1,8 @@
 class_name EnemyParty
 extends RefCounted
-## An enemy warband walking the world map.
-## Wanders near its own camp and chases the company when it comes close.
+## An enemy warband walking the world map: bandits, orcs, goblins, the undead or a beast pack
+## (see GameData.FACTIONS). Wanders near its home (its lair, if it came from one) and chases
+## the company when it comes close.
 
 enum Mode { IDLE, WANDER, CHASE }
 
@@ -9,11 +10,15 @@ const DETECT_RANGE := 6.0    # in tiles
 const GIVE_UP_RANGE := 10.0
 const WANDER_SPEED := 9.0    # open-field tiles per day
 const CHASE_SPEED := 16.0    # the company moves 18: it can escape, barely
-const TIER_NAMES := ["Weak", "Medium", "Strong"]
+const TIER_NAMES := ["Weak", "Medium", "Strong", "Very strong"]
 
 var id := 0
 var display_name := ""
 var tier := 0
+## Faction id (GameData.FACTIONS).
+var faction := "bandits"
+## The lair it came from (Lair.id), or -1.
+var lair_id := -1
 var army: Array = []         # class ids (see GameData.CLASSES)
 var leader: Combatant        # used only for the token's look
 var pos := Vector2.ZERO
@@ -24,26 +29,30 @@ var idle_left := 0.0
 var repath_left := 0.0
 
 
-static func create(new_id: int, new_tier: int, rng: RandomNumberGenerator) -> EnemyParty:
+static func create(new_id: int, new_tier: int, rng: RandomNumberGenerator, new_faction := "bandits") -> EnemyParty:
 	var p := EnemyParty.new()
 	p.id = new_id
-	p.tier = clampi(new_tier, 0, 2)
-	match p.tier:
-		0:
-			p.army = ["raider", "raider"]
-			p.army.append("raider_archer" if rng.randf() < 0.5 else "raider")
-		1:
-			p.army = ["raider", "raider", "raider", "raider_archer"]
-			if rng.randf() < 0.5:
-				p.army.append("raider_archer")
-		_:
-			p.army = ["raider_chief", "raider", "raider", "raider", "raider_archer", "raider_archer"]
-			if rng.randf() < 0.5:
-				p.army.append("raider")
-	p.leader = Combatant.create("raider_chief" if p.tier == 2 else "raider", rng, true)
-	p.display_name = "%s's warband" % p.leader.display_name
+	p.faction = new_faction if GameData.FACTIONS.has(new_faction) else "bandits"
+	p.tier = clampi(new_tier, 0, GameData.MAX_TIER)
+	p.army = GameData.roll_army(p.faction, p.tier, rng)
+	p.leader = Combatant.create(p.leader_class(), rng, true)
+	var band: String = GameData.faction(p.faction)["band"]
+	# "Gorbag's warband": the chief's first name only.
+	p.display_name = band % p.leader.display_name.get_slice(" ", 0) if band.contains("%s") else band
 	p.idle_left = rng.randf_range(0.0, 0.4)
 	return p
+
+
+## The class whose look stands for the warband on the map: its chief if it has one, else the first.
+func leader_class() -> String:
+	for class_id in army:
+		if GameData.CLASSES[class_id].get("leader", false):
+			return class_id
+	return army[0] if not army.is_empty() else "raider"
+
+
+func faction_name() -> String:
+	return GameData.faction(faction)["name"]
 
 
 func strength_name() -> String:
@@ -52,9 +61,13 @@ func strength_name() -> String:
 
 ## E.g. "3 Raiders, 1 Raider Archer"
 func army_summary() -> String:
+	return summarize(army)
+
+
+static func summarize(classes: Array) -> String:
 	var counts := {}
 	var order: Array = []
-	for class_id in army:
+	for class_id in classes:
 		if not counts.has(class_id):
 			counts[class_id] = 0
 			order.append(class_id)
@@ -114,6 +127,8 @@ func to_dict() -> Dictionary:
 		"id": id,
 		"name": display_name,
 		"tier": tier,
+		"faction": faction,
+		"lair_id": lair_id,
 		"army": army.duplicate(),
 		"leader": leader.to_dict(),
 		"pos": SaveSystem.vec_to_array(pos),
@@ -131,6 +146,10 @@ static func from_dict(d: Dictionary) -> EnemyParty:
 	p.id = int(d.get("id", 0))
 	p.display_name = str(d.get("name", "Warband"))
 	p.tier = clampi(int(d.get("tier", 0)), 0, TIER_NAMES.size() - 1)
+	p.faction = str(d.get("faction", "bandits"))  # saves before version 8: every warband was bandits
+	if not GameData.FACTIONS.has(p.faction):
+		p.faction = "bandits"
+	p.lair_id = int(d.get("lair_id", -1))
 	for class_id in d.get("army", []):
 		if GameData.CLASSES.has(str(class_id)):
 			p.army.append(str(class_id))

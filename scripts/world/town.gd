@@ -57,7 +57,7 @@ func refresh_recruits(rng: RandomNumberGenerator, day: int) -> void:
 ## Relative chance of each race showing up in the tavern (the town's people weigh more).
 func race_weights() -> Dictionary:
 	var weights := {}
-	for id in GameData.RACES:
+	for id in GameData.playable_races():
 		var w := int(GameData.RACES[id]["frequency"])
 		if id == favored_race:
 			w *= GameData.FAVORED_RACE_MULT
@@ -95,6 +95,8 @@ func refresh_market(rng: RandomNumberGenerator, day: int) -> void:
 	var weights: Array = []
 	var total := 0
 	for id in GameData.WEAPONS.keys() + GameData.ARMORS.keys():
+		if GameData.is_natural(id) or GameData.is_loot_only(id):
+			continue  # beasts' fangs and faction gear never show up in a market
 		var price := int(GameData.item(id)["price"])
 		var w := 4 if price <= 120 else (2 if price <= 300 else 1)
 		match kind:

@@ -22,6 +22,8 @@ var initiative := 0
 var resolve := 0
 var max_ap := GameData.MAX_AP
 var hair_color := Color("5a3a22")
+## Beasts: which ready-made look they have (e.g. "wolf_black"); "" for everyone else.
+var look_id := ""
 
 ## Gear (ids from GameData.WEAPONS / GameData.ARMORS). "" = nothing.
 var weapon_id := ""
@@ -56,9 +58,17 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 	var c: Dictionary = GameData.CLASSES[new_class_id]
 	var m := Combatant.new()
 	m.class_id = new_class_id
+	# Orcs, goblins, the undead and beasts are always born as their class's race.
+	if c.has("race"):
+		new_race_id = str(c["race"])
 	m.race_id = new_race_id if GameData.RACES.has(new_race_id) else "human"
 	var r := GameData.race(m.race_id)
 	m.weapon_id = c["weapon"]
+	if c.has("weapons"):
+		m.weapon_id = _pick(c["weapons"], rng)
+	# Beasts: which of the class's looks this one has (see PixelArt.BEAST_ART).
+	if c.has("art"):
+		m.look_id = _pick(c["art"], rng)
 	m.body_id = c.get("body", "")
 	m.head_id = c.get("head", "")
 	m.shield_id = c.get("shield", "")
@@ -92,7 +102,10 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 	m.resolve = _vary(base["resolve"], rng)
 	var hair_hex: String = _pick(r.get("hair", GameData.HAIR_COLORS), rng)
 	m.hair_color = Color(hair_hex)
-	if is_enemy and m.race_id == "human":
+	if not bool(r.get("named", true)):
+		# Skeletons and beasts have no names: "Skeleton", "Grey wolf".
+		m.display_name = str(GameData.BEAST_LOOK_NAMES.get(m.look_id, c["title"]))
+	elif is_enemy and m.race_id == "human":
 		m.display_name = _pick(GameData.ENEMY_NAMES, rng)
 	else:
 		m.display_name = "%s %s" % [_pick(r.get("first_names", GameData.FIRST_NAMES), rng),
@@ -155,11 +168,22 @@ func is_alive() -> bool:
 	return hp > 0
 
 
+## The undead feel no fear: no morale checks at all.
+func is_fearless() -> bool:
+	return has_trait("undead")
+
+
+## Beasts: they fight with fangs and wear nothing.
+func is_beast() -> bool:
+	return race_id == "beast"
+
+
 # ------------------------------------------------------------------ gear
 
 ## Total armor (body + helmet + the dwarves' thick skin): taken off every blow received.
 func total_armor() -> int:
 	var natural := GameData.THICK_SKIN_ARMOR if has_trait("thick_skin") else 0
+	natural += int(GameData.CLASSES.get(class_id, {}).get("natural_armor", 0))  # beasts' hide and chitin
 	return int(GameData.item(body_id).get("armor", 0)) + int(GameData.item(head_id).get("armor", 0)) + natural
 
 
@@ -241,7 +265,7 @@ func gear(slot: String) -> String:
 ## (A two-handed weapon can be wielded: the shield goes off with it, see equip().)
 func can_equip(item_id: String) -> bool:
 	var slot := GameData.item_slot(item_id)
-	if slot == "":
+	if slot == "" or GameData.is_natural(item_id):
 		return false
 	if slot == "shield" and is_two_handed():
 		return false
@@ -485,7 +509,7 @@ func _change_stat(stat: String, amount: int) -> void:
 const SAVE_FIELDS := [
 	"display_name", "class_id", "race_id", "weapon_id", "body_id", "head_id", "shield_id", "max_hp", "hp",
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "max_ap",
-	"level", "xp", "level_ups", "talent_points", "hire_price", "wage", "heal_buffer",
+	"level", "xp", "level_ups", "talent_points", "hire_price", "wage", "heal_buffer", "look_id",
 ]
 
 

@@ -22,6 +22,12 @@ const UNIT_ART := {
 	"dwarf_swordsman": 2,
 }
 
+## Beasts (wolves, wargs, giant spiders): PixelLab figures, one PNG per look ("wolf_black.png"),
+## facing right and cropped to the figure (see tools/import_beasts.gd). They have no team clothing:
+## the ring at their feet shows the side. On-screen scale: more detailed than the code figures.
+const BEAST_DIR := "res://assets/units/beasts/"
+const BEAST_SCALE := 1.5
+
 static var _cache := {}
 
 # ---------------------------------------------------------------- characters
@@ -162,6 +168,43 @@ const ELF_EARS := [
 	"....s...........",
 	"....ss..........",
 	".....s..........",
+]
+
+# Orcs: a tusk jutting up from the jaw (x, bone).
+const ORC_TUSKS := [
+	"................", "................", "................", "................",
+	"................", "................", "................",
+	"..........x.....",
+	"..........x.....",
+]
+
+# Goblins: big ears sticking far out at the back of the head (over the hood too);
+# then the figure loses 3 rows (see GOBLIN_CUT_FROM), smaller even than a dwarf.
+const GOBLIN_EARS := [
+	"................", "................", "................",
+	"..s.............",
+	"...ss...........",
+	"....ss..........",
+	".....s..........",
+]
+const GOBLIN_CUT_FROM := 14
+const GOBLIN_CUT_ROWS := 3
+
+# Skeletons: a tall eye socket and a gap in the teeth on the skull, and a bare ribcage
+# (bone rows with dark gaps, g) over the clothing; armor still goes on top.
+const SKELETON_BONES := [
+	"................", "................", "................", "................",
+	"................",
+	".........e......",
+	"................",
+	"................",
+	".........g......",
+	".....ssssss.....",
+	"....kggggggg....",
+	"....kgssssss....",
+	"....kggggggs....",
+	"................",
+	".....kssssk.....",
 ]
 
 # Winged: beak (a) and wings folded on the back (v/V, feather color), drawn before the body.
@@ -381,6 +424,49 @@ const GREATSWORD := [
 	"...........yyy..",
 ]
 
+# Goblin shiv: a short jagged blade.
+const DAGGER := [
+	"................", "................", "................", "................",
+	"................", "................", "................", "................",
+	"............l...",
+	"............lm..",
+	"............lm..",
+	"...........yyy..",
+	"............w...",
+	"............y...",
+]
+
+# Spiked club and flanged mace: a heavy head (m spikes or flanges) on a short haft.
+const CLUB := [
+	"................", "................", "................", "................",
+	"...........m.m..",
+	"...........www..",
+	"..........mwwwm.",
+	"...........wWw..",
+	"..........mwwwm.",
+	"...........www..",
+	"............w...",
+	"............w...",
+	"............w...",
+	"............W...",
+	"............W...",
+]
+
+# Orc cleaver: a broad slab of iron.
+const CLEAVER := [
+	"................", "................", "................", "................",
+	"................",
+	"............lll.",
+	"............lmml",
+	"............lmml",
+	"............lmmM",
+	"............lmM.",
+	"............w...",
+	"............w...",
+	"............w...",
+	"............W...",
+]
+
 ## Drawing of each weapon ("sprite" key in GameData.WEAPONS).
 const WEAPON_SPRITES := {
 	"sword": SWORD,
@@ -392,6 +478,9 @@ const WEAPON_SPRITES := {
 	"war_axe": GREAT_AXE,
 	"bow": BOW,
 	"longbow": LONGBOW,
+	"dagger": DAGGER,
+	"club": CLUB,
+	"cleaver": CLEAVER,
 }
 
 # Shields: held in front of the chest (drawn before the weapon).
@@ -533,6 +622,8 @@ const ARROW := [
 ## A combatant's sprite, assembled in layers according to race, class and team.
 ## Humans, dwarves, elves and winged: 16x20. Centaurs: 20x20 (the horse body is longer).
 static func unit_texture(c: Combatant, team: int) -> Texture2D:
+	if c.look_id != "" and ResourceLoader.exists(BEAST_DIR + c.look_id + ".png"):
+		return _beast_art(c.look_id)
 	var art_id := "%s_%s" % [c.race_id, c.class_id]
 	if UNIT_ART.has(art_id):
 		return _unit_art(art_id, team)
@@ -567,6 +658,8 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 		if c.race_id == "winged":
 			layers.append(WINGS)
 		layers.append(BODY)
+		if c.race_id == "skeleton":
+			layers.append(SKELETON_BONES)
 	if BODY_ARMOR_SPRITES.has(c.body_id):
 		layers.append(_at(BODY_ARMOR_SPRITES[c.body_id], off))
 	if c.race_id == "dwarf":
@@ -584,6 +677,10 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 			layers.append(ELF_EARS)
 		elif c.race_id == "winged":
 			layers.append(BIRD_BEAK)
+		elif c.race_id == "goblin":
+			layers.append(GOBLIN_EARS)
+		elif c.race_id == "orc":
+			layers.append(ORC_TUSKS)
 	if look.get("mask", false):
 		layers.append(_at(MASK, off))
 	if look.get("plume", false):
@@ -596,6 +693,8 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	var img := _draw_layers(layers, pal, size)
 	if c.race_id == "dwarf":
 		img = _cut_rows(img, DWARF_CUT_FROM, DWARF_CUT_ROWS)
+	elif c.race_id == "goblin":
+		img = _cut_rows(img, GOBLIN_CUT_FROM, GOBLIN_CUT_ROWS)
 	_add_outline(img)
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
@@ -615,6 +714,15 @@ static func unit_idle_strip(c: Combatant, team: int) -> Texture2D:
 	if not UNIT_ART.has(art_id) or not ResourceLoader.exists(path):
 		return null
 	return _team_art(path, team, UNIT_ART[art_id])
+
+
+static func _beast_art(look_id: String) -> Texture2D:
+	var key := "beast|" + look_id
+	if not _cache.has(key):
+		var tex: Texture2D = load(BEAST_DIR + look_id + ".png")
+		tex.set_meta("pixel_scale", BEAST_SCALE)
+		_cache[key] = tex
+	return _cache[key]
 
 
 static func _unit_art(art_id: String, team: int) -> Texture2D:
@@ -664,6 +772,27 @@ static func _race_palette(pal: Dictionary, c: Combatant) -> void:
 			pal["o"] = c.hair_color.lightened(0.18)
 			pal["O"] = c.hair_color.darkened(0.15)
 			pal["n"] = c.hair_color.darkened(0.35)
+		"orc":
+			pal["s"] = Color("6f8f3f")
+			pal["k"] = Color("4f6b2c")
+			pal["e"] = Color("c8302a")  # red eyes
+		"goblin":
+			pal["s"] = Color("9aac4a")
+			pal["k"] = Color("73852f")
+			pal["e"] = Color("e8c830")  # yellow eyes
+		"skeleton":
+			# Bone for skin, legs and feet; empty sockets for eyes; a bare skull for hair.
+			pal["s"] = Color("e2dac2")
+			pal["k"] = Color("b3aa90")
+			pal["e"] = Color("1b1420")
+			pal["p"] = Color("d2cab2")
+			pal["P"] = Color("a59c84")
+			pal["f"] = Color("b3aa90")
+			pal["g"] = Color("3a3028")  # gaps between the ribs
+		"draugr":
+			pal["s"] = Color("8fa0a6")
+			pal["k"] = Color("67787f")
+			pal["e"] = Color("8fe8ff")  # the cold glow of the barrow
 
 
 ## Shifted layer (for the centaur's torso and whatever goes on top of it).
@@ -970,6 +1099,102 @@ static func _add_outline_grown(img: Image) -> void:
 
 
 ## Town sprite (tower and little houses), 20x14.
+# ---------------------------------------------------------------- lairs (placeholders until the world art pass)
+
+const LAIR_DRAWINGS := {
+	"bandit_camp": [
+		"................",
+		"................",
+		"....w...........",
+		"...tTt..........",
+		"..ttTTt.........",
+		".ttTdTTt........",
+		"ttTddTTTt.......",
+		"tTTddTTTTt...f..",
+		"TTTddTTTTTt.fFf.",
+		"...........wWWw.",
+	],
+	"orc_warcamp": [
+		"..........kr....",
+		"..........krr...",
+		"..........krrr..",
+		"..........k.....",
+		".w...w...wk..w..",
+		".w...w...wk..w..",
+		"wWw.wWw.wWw.wWw.",
+		"wWw.wWw.wWw.wWw.",
+		"wWwwwWwwwWwwwWww",
+		"wWwwwWwwwWwwwWww",
+		"WWWWWWWWWWWWWWWW",
+	],
+	"goblin_den": [
+		"...........y....",
+		"......sss..yy...",
+		"....ssssss.y....",
+		"...sssSssssy....",
+		"..ssSsddsSss....",
+		".sssSdddddSss...",
+		".ssSdddddddSs...",
+		"sssSdddddddSss..",
+		"SSSSdddddddSSSS.",
+	],
+	"undead_barrow": [
+		"................",
+		"......s.........",
+		".....gsggg......",
+		"...gggsggggg....",
+		"..ggggsssssggg..",
+		".gggggsdddsgggg.",
+		".ggggSsdddsSggg.",
+		"gggggSsdddsSgggg",
+		"GGGGGSSdddSSGGGG",
+	],
+	"wolf_den": [
+		"................",
+		".....ssss.......",
+		"...sssssss......",
+		"..ssSssssss.....",
+		".ssSdddSsss.....",
+		"sssddddddSss....",
+		"ssSddddddSsss...",
+		"SSSddddddSSSS...",
+		"..b.bb..b..b....",
+	],
+	"spider_nest": [
+		"x.......x......x",
+		".x......x.....x.",
+		"..x.....x....x..",
+		"...xxxxxxxxxxx..",
+		"...x....x....x..",
+		"xxxx...kkk...xxx",
+		"...x..kkkkk..x..",
+		"...x...kkk...x..",
+		"...xxxxxxxxxxx..",
+		"..x.....x....x..",
+		".x......x.....x.",
+	],
+}
+const LAIR_PALETTE := {
+	"t": Color("a87a4a"), "T": Color("7a5530"), "r": Color("b03a2a"), "f": Color("f0b030"), "F": Color("e05a20"),
+	"w": Color("8a5a32"), "W": Color("5e3c22"), "g": Color("5f8f40"), "G": Color("3f6a30"), "s": Color("8a8a86"),
+	"S": Color("5e5e5c"), "d": Color("1b1420"), "b": Color("e8e0c8"), "x": Color("e8e8f0"), "k": Color("2a2228"),
+	"y": Color("b8c040"),
+}
+
+
+## A lair's icon on the world map (16 pixels wide, drawn at 2x).
+static func lair_texture(kind: String) -> Texture2D:
+	var key := "lair|" + kind
+	if _cache.has(key):
+		return _cache[key]
+	var rows: Array = LAIR_DRAWINGS.get(kind, LAIR_DRAWINGS["bandit_camp"])
+	var img := _draw_layers([rows], LAIR_PALETTE, Vector2i(16, rows.size() + 1))
+	_add_outline(img)
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
 static func town_texture() -> Texture2D:
 	var key := "town"
 	if _cache.has(key):

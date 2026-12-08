@@ -38,6 +38,9 @@ extends Node
 
 signal log_added(text: String)
 
+## Room left around the window when fitting it to the screen (see _fit_window_to_screen): the
+## title bar and frame.
+const WINDOW_FRAME_ROOM := Vector2(16, 48)
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const WORLD_SCENE := "res://scenes/world_map.tscn"
 const BATTLE_SCENE := "res://scenes/battle.tscn"
@@ -164,8 +167,30 @@ func _ready() -> void:
 		SaveSystem.save_dir = "user://saves_teste"
 	if screenshot_path != "":
 		_take_screenshot_later()
+	else:
+		_fit_window_to_screen()
 	if quit_after > 0.0:
 		get_tree().create_timer(quit_after, true, false, true).timeout.connect(_quit_with_summary)
+
+
+## Opens the window as big as fits on its screen: the largest 16:9 size inside the screen's free
+## area (without the taskbar, leaving room for the title bar), centered there. The game draws its
+## 1280x720 picture scaled to the window, so on a 1080p screen everything is bigger and easier to
+## read, and on a 1366x768 one nothing is cut off. Screenshot runs keep 1280x720.
+func _fit_window_to_screen() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+		return
+	var screen := DisplayServer.window_get_current_screen()
+	var free := DisplayServer.screen_get_usable_rect(screen)
+	var room := Vector2(free.size) - WINDOW_FRAME_ROOM
+	var base := Vector2(UIStyle.SCREEN)
+	var scale := minf(room.x / base.x, room.y / base.y)
+	var size := Vector2i((base * scale).floor())
+	DisplayServer.window_set_size(size)
+	# The title bar sits above the window's client area, so center a little lower.
+	DisplayServer.window_set_position(free.position + (free.size - size) / 2 + Vector2i(0, int(WINDOW_FRAME_ROOM.y / 3.0)))
 
 
 # ------------------------------------------------------------------ campaign

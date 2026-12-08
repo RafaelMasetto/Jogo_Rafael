@@ -186,6 +186,9 @@ Slot sets depend on the body, not on a special case per race. That gets the data
 ---
 
 ## Phase 2 (sketch): layered characters from PNG art
+**Done on 2026-12-08** (without the 7 slots of Phase 1): see the README, *Figures*, and `docs/todo.md`. The sketch
+below is kept as it was written.
+
 - **Body templates.** One 48x48 grid per body template: "medium" for human, elf and winged; "short" for dwarf; the centaur on its own; later one per four-legged creature (dog, wolf). Clothing and armor art is made per template, not per race.
 - **Weapons and shields** are separate sprites, placed by hand anchor points for each template. PixelLab has no weapon or shield slot.
 - **Rendering.** `PixelArt.unit_texture` stacks the layers in slot order when the base and every equipped item have art. If anything is missing, it falls back to the whole code-drawn character. The enemy blue→red recolor and the feet-origin conventions stay.

@@ -29,6 +29,14 @@ Longer-term milestones are in the README (*Next steps*).
     region and terrain; they send out warbands, can be attacked (garrison battle, hoard) and come back over time;
     their map icons are code-drawn placeholders until the world art pass;
   - a factions test (`tests/factions_test.tscn`) and the `--enemies`, `--map-zoom` and map `--mouse` test options.
+- **Art in the game: men and women, and figures from the PixelLab layers** (save version 9):
+  - every humanoid has a sex and a hair look; women have their own names, and in Portuguese their titles,
+    epithets and morale take the woman's form (`Loc.tg`, msgctxt "female");
+  - humans, dwarves, elves, the winged, orcs, goblins, skeletons and draugr are stacked from the PixelLab
+    paper-doll layers (`scripts/art/paperdoll.gd`, `tools/import_paperdoll.gd`), so their gear shows; they all
+    breathe in battle; the item icons use the same art;
+  - seven new weapons for the weapon pictures that had none: dagger, club, cleaver, war hammer, flail, crossbow
+    and goblin sickle.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -90,11 +98,14 @@ Longer-term milestones are in the README (*Next steps*).
 7. **Combat improvements, quality of life and HUD:** to be planned (clearer information on screen,
    fewer clicks, better feedback during fights).
 
-## Art in the game (from the earlier plan, not started)
-8. **Phase 1: 7 slots and sex.** Right hand, left hand, head, chest, legs, feet, accessory; male and female
-   recruits and enemies; save migration.
-9. **Phase 2: layered characters.** Draw units from the PixelLab paper-doll layers and weapon sprites, with the
-   code-drawn art as a fallback while art is missing.
+## Art in the game
+8. **Phase 1: 7 slots.** Right hand, left hand, head, chest, legs, feet, accessory; save migration. (Men and
+   women are done; today the trousers and boots are clothing everyone wears, not items.)
+9. ~~**Phase 2: layered characters.**~~ Done (see *Done* and the README, *Figures*). Still drawn as stand-ins,
+   waiting for their own art: leather armor, chainmail and plate (the gambeson recoloured), the iron and closed
+   helmets (the hood as a mail coif), the shields (drawn in code), the broadsword, war spear, longbow, greatsword
+   and war axe (other weapons' pictures). Centaurs and women of the undead have no art yet and keep the code
+   drawing. Make the missing art in the new direction (step 10), at the size that step settles on.
 10. **Pixel art closer to The Iron Oath.** The current pixel art is acceptable, but the wished direction is the
     look of The Iron Oath: take its qualities, not its assets or its exact look. **Every new piece of pixel art
     follows this direction from now on (2026-12-08)** (see `docs/world_art_prompts.md`, "Art direction").

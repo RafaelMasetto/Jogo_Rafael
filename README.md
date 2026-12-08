@@ -105,8 +105,15 @@ or just open `project.godot` in an installed Godot 4.7.
 | Spear / War spear | 8-13 / 11-17 | 5 | 1-2 | one / two | 60 / 260 |
 | Axe / War axe | 12-18 / 16-24 | 5 / 6 | 1 | one / two | 70 / 280 |
 | Bow / Longbow | 8-13 / 10-16 | 5 | 2-6 / 2-7 | two | 70 / 280 |
+| Crossbow | 13-20 | 6 | 2-6 | two | 180 |
+| Dagger | 6-11 | 3 | 1 | one | 40 |
+| Club / Cleaver | 8-13 / 10-15 | 4 | 1 | one | 30 / 50 |
+| War hammer | 9-15 | 4 | 1 | one | 90 |
+| Flail | 9-15 | 5 | 1 | one | 130 |
 
-The **war axe splits shields**: against it, the target's shield (and shield wall) does not count.
+The **war axe and the flail split shields**: against them, the target's shield (and shield wall) does not count.
+The **war hammer** ignores 1 point of the target's armor and the **crossbow** 2. The dagger strikes three times a
+turn standing still, but armor takes more off its weak blows.
 
 | Armor, helmet or shield | Armor | Defense / ranged | Weight | Price |
 |---|---|---|---|---|
@@ -159,6 +166,10 @@ and the look, and gives a **trait**. Hover over the trait (tavern and battle she
   hills draw the winged and open fields draw centaurs. Each race is the people of at least one settlement.
   The settlement window shows its people. Castles have only soldiers and servants.
 - The starting company is human; so are the bandits. Orcs, goblins, skeletons and draugr are enemy races only.
+- **Men and women**: half of the recruits of every race are women (40% of orcs and goblins), with their own
+  names, and in Portuguese their titles and epithets take the woman's form (*Lanceira*, *Espadachim Anã*,
+  *a Ruiva*). Centaurs and the undead are all men until they have a woman's art. Each person also has one of
+  their race's looks (hair, beard, feathers or war paint): see *Figures* below.
 
 ### Enemies
 
@@ -167,18 +178,18 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
 
 | Faction | Who fights | What to expect |
 |---|---|---|
-| Bandits | raiders, raider archers, the raider chief | the old warbands; the chief knows the war cry |
+| Bandits | raiders (axe, club, cleaver, war hammer or flail), raider archers (bow or crossbow), the raider chief | the old warbands; the chief knows the war cry |
 | Orcs | orc warriors (cleaver, axe or spiked club), orc archers (horn bow), the orc warlord | tough and hard-hitting, but easy to hit; **thick skin** (+1 armor) |
-| Goblins | goblin skirmishers (shiv or spear), goblin archers, the goblin boss | many of them, fast and weak; **nimble**: free attacks against them hit 15% less often |
+| Goblins | goblin skirmishers (shiv, spear or sickle), goblin archers, the goblin boss | many of them, fast and weak; **nimble**: free attacks against them hit 15% less often |
 | Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
 | Wolves | wolves, the warg (pack leader) | fast packs that surround you |
 | Giant spiders | giant spiders, the broodmother | their fangs **pierce** armor |
 
 - Orcs, goblins and the undead drop their weapons as loot (never sold in markets): orc cleaver and axe,
-  spiked club, horn bow, goblin shiv, spear and bow, rusted sword, barrow spear, bearded axe (splits shields)
+  spiked club, horn bow, goblin shiv, spear, sickle and bow, rusted sword, barrow spear, bearded axe (splits shields)
   and flanged mace.
-- **Piercing** weapons ignore part of the target's armor: the spiked club and spider fangs 1 point,
-  the flanged mace and the broodmother's fangs 2.
+- **Piercing** weapons ignore part of the target's armor: the spiked club, the war hammer and spider fangs
+  1 point, the flanged mace, the crossbow and the broodmother's fangs 2.
 - **Beasts** fight with bites and fangs, wear nothing and leave no items, only some gold for their pelts.
   They use ready-made PixelLab art (`assets/units/beasts/`), in several looks (grey, black or red wolves, and so on);
   the ring at their feet shows their side.
@@ -200,6 +211,8 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
   the old 56x36 temperate map, with every town a free town.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
+- Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with
+  a look picked from their name (the same one every time).
 
 ### Language
 
@@ -344,7 +357,8 @@ scripts/
   battle/battle_grid.gd       grid, terrain, paths (going around zones of control), line of sight, highlights
   battle/battle_unit.gd       visuals and animations of each combatant (including the morale and wall icons)
   battle/battle_ai.gd         combat AI (including fleeing and abilities)
-  art/pixel_art.gd            sprites drawn in code (placeholders) and the ready-made art from assets/units
+  art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
+  art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
   art/world_art.gd            ready-made world map art from assets/world (ground tilesets, forests, icons)
   ui/ui_style.gd              shared interface style
   ui/main_menu.gd             main menu
@@ -354,7 +368,8 @@ scripts/
   ui/company_screen.gd        company screen (gear, stash, leveling up, talents)
   ui/market_view.gd           town markets
   ui/battle_hud.gd            battle interface
-assets/units/                 ready-made figure art (one PNG per race and class)
+assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
+assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab)
 assets/units/beasts/          wolves, wargs and giant spiders (one PNG per look, from PixelLab)
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons
 assets/illustrations/         large pictures (the main menu backdrop)
@@ -362,11 +377,14 @@ locale/pt_BR.po               Brazilian Portuguese translation of every text pla
 art_source/                   original images from the AIs (Godot ignores this folder)
 tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
 tools/import_beasts.gd        copies the beasts' PixelLab figures from art_source/ to assets/units/beasts/
+tools/import_paperdoll.gd     copies the paper-doll layers and weapons from art_source/ to assets/units/
+tools/paperdoll_sheet.gd      draws every paper-doll set in several outfits, to check the layers line up
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
-tests/progression_test.tscn   automated test of XP, levels, gear, market, races in the tavern and the company screen
+tests/progression_test.tscn   automated test of XP, levels, gear, market, races in the tavern and the company screen,
+                              paper-doll figures (every look, armor and helmet shows, breathing) and item icons
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
                               races (flight, gallop, thick skin, forest-born) and retreat
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
@@ -377,27 +395,56 @@ tests/translation_test.tscn   automated test of the translations (every text tra
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
-(and, if you want a look of its own, a drawing in `PixelArt.WEAPON_SPRITES` / `BODY_ARMOR_SPRITES` / `SHIELD_SPRITES`).
+(and, for its look, `"art"`: the PixelLab weapon picture in `assets/units/weapons/` the figures hold, or a
+line in `Paperdoll.BODY_ART` / `HEAD_ART` for armor; the code drawings in `PixelArt.WEAPON_SPRITES` /
+`BODY_ARMOR_SPRITES` / `SHIELD_SPRITES` are used by centaurs).
 A weapon with `"two_handed": true` is two-handed; with `"ignores_shield": true`, it splits shields.
 A new talent is an entry in `GameData.TALENTS` plus its effect in the rules (search for `has_talent`).
 
-### Ready-made art (AI test)
+### Figures (PixelLab paper dolls)
 
-A figure can swap its code drawing for a PNG: `assets/units/<race>_<class>.png`
-(facing right, with the team clothing in blue; on enemies the blue turns red),
-plus a line in `PixelArt.UNIT_ART` with the on-screen scale (for example `"dwarf_swordsman": 2`).
-For now only the Dwarf Swordsman has ready-made art (`assets/units/dwarf_swordsman.png`, made with
-Pixel Engine, 32x33, scale 2), and it does not change with gear yet.
-The Gemini version (48x53, scale 1) and the other Pixel Engine attempts, with the animations
-and the comparison sheets, are kept in `art_source/` and `art_source/pixel_engine/`.
+Every humanoid with PixelLab art (human, dwarf, elf, winged, orc and goblin men and women, skeletons and draugr)
+is stacked in the game from layers (`scripts/art/paperdoll.gd`), so whatever they wear and hold shows on them:
 
-If there is also an `assets/units/<race>_<class>_idle.png`, with the frames side by side and each one the
-size of the standing figure, the figure breathes in battle (one frame every 0.18 s; portraits stay
-still). The Dwarf Swordsman has 8 frames (`assets/units/dwarf_swordsman_idle.png`), made with Pixel Engine's
-`animate_sprite`; the standing figure is the 1st frame, so the two match.
+1. the bare body of their race and sex (`assets/units/paperdoll/<race>_<sex>/bare.png`);
+2. the clothing everyone of the race wears: wool trousers and leather boots, or the orc, goblin and undead pieces;
+3. the body armor, then their hair look (cut off above a hood or helmet, so crests don't poke through), then
+   the headwear;
+4. the shield in the far hand and the weapon in the near hand, held level towards the enemy (bows upright).
 
-Pixel Engine (model `pe_image_v1`) already delivers real pixels, at the requested size and with no background:
-the PNG goes straight into `assets/units/`, without going through the converter.
+They face south-east; the battle mirrors the enemy's. Team colours are the rings at their feet. The upper body
+sinks 1 px on half of a 1.4 s cycle, so everyone breathes, whatever they wear. The picture is cropped around the
+body with its bottom row on the feet, at scale 1.5 (like the beasts). The item icons on the Company screen come
+from the same art.
+
+Some gear has no art yet, so it borrows the nearest layer, recoloured (`Paperdoll.BODY_ART` and `HEAD_ART`):
+leather, chainmail and plate are the gambeson in brown, grey rings and dark steel; the iron and closed helmets are
+the hood as a mail coif; the greatsword and the war axe are the undead ones turned to clean steel; the round shields
+are drawn in code in the same style. Centaurs, and women of the undead, keep the 16x20 code drawing until their art
+exists.
+
+**Adding art**: put the PixelLab outfit export in `art_source/pixellab/bases/<race>_<sex>/x/` (or a weapon in
+`art_source/pixellab/weapons/<name>/`), then run the import and let Godot import the new pictures:
+
+```
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_paperdoll.gd
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
+```
+
+A new layer is used once a table in `Paperdoll` names it (or, for a weapon, its `"art"` in `GameData.WEAPONS`).
+To check how every set looks in several outfits, with the hands marked:
+
+```
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/paperdoll_sheet.gd -- --out=C:\somewhere\sheet.png
+```
+
+How the PixelLab sets were made, and their ids, is in `art_source/pixellab/variants.md`.
+
+### Converting an AI picture into a sprite
+
+Pixel Engine (model `pe_image_v1`) already delivers real pixels, at the requested size and with no background.
+Its early tests (a dwarf swordsman with breathing frames, and a Gemini version) are kept in `art_source/` and
+`art_source/pixel_engine/`.
 
 To convert an image from another AI (flat magenta background), keep the original in `art_source/` and run:
 

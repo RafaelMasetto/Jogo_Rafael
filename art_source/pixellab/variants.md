@@ -139,6 +139,22 @@ Preview: `previews/weapons.png` (rows: common, orc, goblin, undead), made with
 tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path tools -s beasts_sheet.gd -- --out=OUT.png --scale=3 --sub=rotations weapons/short_sword ... --row weapons/orc_cleaver ...
 ```
 
+## In the game
+Since 2026-12-08 the game draws every humanoid from these layers (`scripts/art/paperdoll.gd`; README, *Figures*).
+`tools/import_paperdoll.gd` copies the south-east view of each set's bare master and items, and of each weapon,
+into `assets/units/paperdoll/` and `assets/units/weapons/`, with a `manifest.json`. Re-run it (then
+`--headless --import`) after adding or re-exporting art. `tools/paperdoll_sheet.gd` draws every set in several
+outfits with the hands marked.
+- Used as made: the bare masters, every hair look, the starting clothing (trousers and boots for everyone, the
+  gambeson and hood), the orc, goblin, skeleton and draugr pieces, and the 22 weapons (the dagger, club, cleaver,
+  hammer, flail, crossbow and goblin sickle became new weapons in the game).
+- Not used yet: the skeleton's backpack, and the orc and goblin men's wool trousers and leather boots (they wear
+  their own faction pieces).
+- Stand-ins until there is art: leather, chainmail and plate are the gambeson recoloured; the iron and closed
+  helmets are the hood as a mail coif; shields are drawn in code; the greatsword and war axe are the undead sword
+  and bearded axe turned to clean steel; the broadsword, war spear and longbow use the short sword, spear and
+  shortbow. Hair poking out under headwear is cut off above the headwear's top edge.
+
 ## Still missing
 - Centaurs (both sexes): v3 from text draws only humanoids; needs a Pro Flash horse-body sprite first.
 - Fairies (milestone 9), and the regional monsters in docs/world_lore.md beyond this first wave

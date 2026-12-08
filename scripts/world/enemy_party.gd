@@ -36,7 +36,8 @@ static func create(new_id: int, new_tier: int, rng: RandomNumberGenerator, new_f
 	p.tier = clampi(new_tier, 0, GameData.MAX_TIER)
 	p.army = GameData.roll_army(p.faction, p.tier, rng)
 	p.leader = Combatant.create(p.leader_class(), rng, true)
-	var band: String = GameData.faction(p.faction)["band"]
+	# The name is written in the language being played when the warband appears, and stays so.
+	var band := Loc.t(str(GameData.faction(p.faction)["band"]))
 	# "Gorbag's warband": the chief's first name only.
 	p.display_name = band % p.leader.display_name.get_slice(" ", 0) if band.contains("%s") else band
 	p.idle_left = rng.randf_range(0.0, 0.4)
@@ -52,11 +53,11 @@ func leader_class() -> String:
 
 
 func faction_name() -> String:
-	return GameData.faction(faction)["name"]
+	return GameData.faction_name(faction)
 
 
 func strength_name() -> String:
-	return TIER_NAMES[tier]
+	return Loc.t(TIER_NAMES[tier])
 
 
 ## E.g. "3 Raiders, 1 Raider Archer"
@@ -76,7 +77,7 @@ static func summarize(classes: Array) -> String:
 	for class_id in order:
 		var info: Dictionary = GameData.CLASSES[class_id]
 		var n: int = counts[class_id]
-		parts.append("%d %s" % [n, info["title"] if n == 1 else info["plural"]])
+		parts.append("%d %s" % [n, GameData.class_title(class_id) if n == 1 else GameData.class_plural(class_id)])
 	return ", ".join(parts)
 
 

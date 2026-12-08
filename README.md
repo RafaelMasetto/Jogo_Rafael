@@ -201,6 +201,17 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 
+### Language
+
+The game can be played in **English** or **Brazilian Portuguese**. Choose in **Options**, in the main menu or in
+the pause menu (`Esc` on the map). The choice applies at once and is remembered in
+`%APPDATA%\Godot\app_userdata\Lâminas de Aluguel\settings.cfg`, apart from the saves. The first time,
+the game picks Portuguese if the computer is set to Portuguese, and English otherwise.
+
+Names given when something is created stay in the language of that moment: mercenary epithets ("the Red" /
+"o Ruivo"), warband names, castles and noble houses. Everything else (menus, items, the contract board, save
+descriptions) follows the current language.
+
 ### Battle
 
 | Action | How |
@@ -295,6 +306,7 @@ scripts/
   data/combatant.gd           a combatant's sheet (stats, gear and shield, XP, levels and talents, injuries, wage)
   data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
   data/world_names.gd         settlement and noble house names for each region
+  data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
   world/world_settings.gd     world setup: map size, terrain shares, settlement counts, presets
   world/world_state.gd        world map generation (terrain, climate, regions, rivers, settlements, roads,
                               noble houses and their lands), paths and travel
@@ -318,6 +330,7 @@ scripts/
   ui/battle_hud.gd            battle interface
 assets/units/                 ready-made figure art (one PNG per race and class)
 assets/units/beasts/          wolves, wargs and giant spiders (one PNG per look, from PixelLab)
+locale/pt_BR.po               Brazilian Portuguese translation of every text players see
 art_source/                   original images from the AIs (Godot ignores this folder)
 tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
 tools/import_beasts.gd        copies the beasts' PixelLab figures from art_source/ to assets/units/beasts/
@@ -329,6 +342,7 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               same seed same world, old worlds, speed)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves)
+tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -367,6 +381,23 @@ Each part of the campaign knows how to convert itself for the save with `to_dict
 (combatant, town, warband, world). When creating a new stat, include it there
 (for the combatant, just add the name to `SAVE_FIELDS`).
 
+### Translations
+
+The code, comments and data are written in English. Every text players see goes through `tr("...")` (in
+methods) or `Loc.t("...")` (in static functions); the data tables stay in English and are translated where they
+are shown (`GameData.item_name()`, `class_title()`, `talent_name()`...). The translations live in
+`locale/<language>.po` (gettext: `msgid` is the English text, `msgstr` the translation), registered in
+`project.godot` under `[internationalization]`.
+
+- **A new text:** wrap it in `tr()` / `Loc.t()`, keeping the placeholders inside: `tr("Bought %s for %d gold.") % [name, price]`,
+  not `"Bought " + name`. When another language needs the words in a different order, use named
+  placeholders (`Loc.t("{race} {class}").format(...)`). Then run the translation test: it prints every
+  text that is missing from a `.po` file, ready to paste and translate.
+- **A new language:** add its code to `Loc.LANGUAGES` and `Loc.LANGUAGE_NAMES`, copy `locale/pt_BR.po` as a
+  starting point, add it to `project.godot` and to `LOCALES` in `tests/translation_test.gd`.
+- The test also checks that each translation keeps the same placeholders (`%d`, `%s`, `%%`, `{race}`), in the
+  same order, so a translation can never break a text at run time.
+
 ## Test options
 
 Run with arguments after `--`, for example:
@@ -386,8 +417,10 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--new-game`: skips the main menu and starts a new campaign
 - `--load=SLOT`: skips the menu and loads a save (`autosave`, `slot_1`, `slot_2`, `slot_3`)
 - `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
-- `--open-menu=pause|save|load|company|setup`: opens that window on startup (useful with `--screenshot`);
-  `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen
+- `--open-menu=pause|save|load|company|setup|options`: opens that window on startup (useful with `--screenshot`);
+  `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen;
+  `options` is the main menu's language window
+- `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
 - `--world=PRESET`: the world preset for `--new-game` and the setup screen (`small`, `medium`, `large`,
   `frozen_north`, `civilized`, `wild_lands`; default `medium`)
 - `--world-seed=N`: the world's seed (the same seed gives the same map)
@@ -411,10 +444,12 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://test
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/combat_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/world_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/factions_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/translation_test.tscn
 ```
 
 They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED`, `COMBAT TEST: PASSED`,
-`WORLD TEST: PASSED` and `FACTIONS TEST: PASSED`.
+`WORLD TEST: PASSED`, `FACTIONS TEST: PASSED` and `TRANSLATION TEST: PASSED`. The tests always run in English,
+whatever language is chosen in Options.
 With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`
 (levels and talents to spend, reinforced shield, a wounded member, full stash) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
 

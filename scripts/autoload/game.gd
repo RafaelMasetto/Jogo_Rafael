@@ -18,7 +18,9 @@ extends Node
 ##   --load=SLOT          skips the main menu and loads a save (autosave, slot_1, slot_2, slot_3)
 ##   --save-dir=FOLDER    uses another save folder (default: user://saves; with --auto-travel: user://saves_teste)
 ##   --open-menu=WHICH    opens a window at start (for screenshots): pause, save, load,
-##                        company, market (together with --open-town) or retreat (in battle)
+##                        company, market (together with --open-town), retreat (in battle)
+##                        or options (in the main menu)
+##   --lang=CODE          plays in that language this time only (en, pt_BR), without changing the setting
 ##   --retreat-round=N    (with --autoplay) the company retreats on round N of every battle
 ##   --battle-log         prints the combat log to the console (for tests)
 ##   --autoplay-rounds=N  the AI plays for the company only in the first N rounds (for screenshots)
@@ -87,8 +89,11 @@ var debug_map_zoom := 0.0
 func _ready() -> void:
 	var quit_after := 0.0
 	var save_dir_given := false
+	Loc.load_language()
 	for arg in OS.get_cmdline_user_args():
-		if arg == "--autoplay":
+		if arg.begins_with("--lang="):
+			Loc.set_language(arg.get_slice("=", 1), false)
+		elif arg == "--autoplay":
 			autoplay = true
 		elif arg == "--auto-travel":
 			auto_travel = true
@@ -174,7 +179,7 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	encounter_grace = 0.0
 	game_over = false
 	battles_won = 0
-	add_log("The company sets out from %s in search of fortune." % world.towns[0].display_name)
+	add_log(tr("The company sets out from %s in search of fortune.") % world.towns[0].display_name)
 	autosave()
 
 
@@ -191,7 +196,7 @@ func debug_world_settings() -> WorldSettings:
 
 
 func add_log(text: String) -> void:
-	var line := "[color=#9a8a70]Day %d[/color]  %s" % [day(), text]
+	var line := "[color=#9a8a70]%s[/color]  %s" % [tr("Day %d") % day(), text]
 	log_lines.append(line)
 	if log_lines.size() > 200:
 		log_lines.pop_front()
@@ -209,14 +214,14 @@ func hour() -> int:
 func period_name() -> String:
 	var h := hour()
 	if h < 5:
-		return "before dawn"
+		return tr("before dawn")
 	if h < 12:
-		return "morning"
+		return tr("morning")
 	if h < 18:
-		return "afternoon"
+		return tr("afternoon")
 	if h < 21:
-		return "evening"
-	return "night"
+		return tr("evening")
+	return tr("night")
 
 
 func total_wages() -> int:
@@ -255,7 +260,7 @@ func advance_time(dd: float, camping: bool) -> void:
 	for m in company:
 		var merc: Combatant = m
 		for healed in merc.tick_injuries(dd * (2.0 if camping else 1.0)):
-			add_log("%s has recovered: %s." % [merc.display_name, healed])
+			add_log(tr("%s has recovered: %s.") % [merc.display_name, healed])
 	for d in range(old_day + 1, day() + 1):
 		_pay_wages(d)
 	if world != null:
@@ -270,12 +275,12 @@ func _pay_wages(on_day: int) -> void:
 	var total := total_wages()
 	if gold >= total:
 		gold -= total
-		add_log("Wages for day %d paid: %d gold." % [on_day, total])
+		add_log(tr("Wages for day %d paid: %d gold.") % [on_day, total])
 		return
 	gold = 0
 	var deserter: Combatant = company[rng.randi() % company.size()]
 	company.erase(deserter)
-	add_log("[color=#ff8a70]No gold for wages! %s deserted the company.[/color]" % deserter.display_name)
+	add_log("[color=#ff8a70]%s[/color]" % tr("No gold for wages! %s deserted the company.") % deserter.display_name)
 	if company.is_empty():
 		game_over = true
 
@@ -300,7 +305,7 @@ func hire(town: Town, index: int) -> void:
 	gold -= recruit.hire_price
 	company.append(recruit)
 	town.recruits.remove_at(index)
-	add_log("%s (%s) joined the company for %d gold." % [recruit.display_name, recruit.full_title(), recruit.hire_price])
+	add_log(tr("%s (%s) joined the company for %d gold.") % [recruit.display_name, recruit.full_title(), recruit.hire_price])
 
 
 # ------------------------------------------------------------------ gear, levels and market
@@ -320,7 +325,7 @@ func equip_from_stash(merc: Combatant, stash_index: int) -> bool:
 		stash.append(old)
 	if old_shield != "" and merc.shield_id == "" and GameData.item_slot(item_id) == "weapon":
 		stash.append(old_shield)
-		add_log("%s put the shield away: the new weapon needs both hands." % merc.display_name)
+		add_log(tr("%s put the shield away: the new weapon needs both hands.") % merc.display_name)
 	return true
 
 
@@ -336,14 +341,14 @@ func unequip_to_stash(merc: Combatant, slot: String) -> bool:
 func level_up(merc: Combatant, fields: Array) -> bool:
 	if not merc.apply_level_up(fields, rng):
 		return false
-	add_log("%s grew stronger (level %d)." % [merc.display_name, merc.level])
+	add_log(tr("%s grew stronger (level %d).") % [merc.display_name, merc.level])
 	return true
 
 
 func learn_talent(merc: Combatant, talent_id: String) -> bool:
 	if not merc.learn_talent(talent_id):
 		return false
-	add_log("%s learned the talent %s." % [merc.display_name, GameData.talent_name(talent_id)])
+	add_log(tr("%s learned the talent %s.") % [merc.display_name, GameData.talent_name(talent_id)])
 	return true
 
 
@@ -357,7 +362,7 @@ func buy_item(town: Town, index: int) -> bool:
 	gold -= price
 	town.market.remove_at(index)
 	stash.append(item_id)
-	add_log("Bought %s for %d gold." % [GameData.item_name(item_id), price])
+	add_log(tr("Bought %s for %d gold.") % [GameData.item_name(item_id), price])
 	return true
 
 
@@ -370,7 +375,7 @@ func sell_item(town: Town, stash_index: int) -> bool:
 	stash.remove_at(stash_index)
 	gold += price
 	town.market.append(item_id)
-	add_log("Sold %s for %d gold." % [GameData.item_name(item_id), price])
+	add_log(tr("Sold %s for %d gold.") % [GameData.item_name(item_id), price])
 	return true
 
 
@@ -396,7 +401,7 @@ func rest() -> void:
 	for m in company:
 		m.hp = m.max_hp
 		m.heal_buffer = 0.0
-	add_log("The company rested at the inn (%d gold). Everyone is healed." % cost)
+	add_log(tr("The company rested at the inn (%d gold). Everyone is healed.") % cost)
 	var morning := floorf(time_days) + 1.0 + 7.0 / 24.0
 	# A night in bed counts as camping for injuries (they heal twice as fast).
 	advance_time(morning - time_days, true)
@@ -409,7 +414,7 @@ func accept_contract(town: Town) -> void:
 	contract["town"] = town.display_name
 	contract["done"] = false
 	town.contract_offer = {}
-	add_log("[color=#e0b060]Contract accepted: deal with %s (%d gold).[/color]" % [contract["party_name"], contract["reward"]])
+	add_log("[color=#e0b060]%s[/color]" % tr("Contract accepted: deal with %s (%d gold).") % [contract["party_name"], contract["reward"]])
 
 
 func claim_contract(town: Town) -> void:
@@ -417,16 +422,16 @@ func claim_contract(town: Town) -> void:
 		return
 	var reward: int = contract["reward"]
 	gold += reward
-	add_log("[color=#e0b060]Contract reward received: %d gold.[/color]" % reward)
+	add_log("[color=#e0b060]%s[/color]" % tr("Contract reward received: %d gold.") % reward)
 	contract = {}
 
 
 func contract_status() -> String:
 	if contract.is_empty():
-		return "No contract"
+		return tr("No contract")
 	if contract.get("done", false):
-		return "Contract fulfilled: collect %d gold in %s" % [contract["reward"], contract["town"]]
-	return "Contract: deal with %s (%d gold)" % [contract["party_name"], contract["reward"]]
+		return tr("Contract fulfilled: collect %d gold in %s") % [contract["reward"], contract["town"]]
+	return tr("Contract: deal with %s (%d gold)") % [contract["party_name"], contract["reward"]]
 
 
 func _refresh_contract_offer(town: Town) -> void:
@@ -452,20 +457,38 @@ func _refresh_contract_offer(town: Town) -> void:
 		return
 	var reward := 90 + 45 * best.army.size() + 100 * maxi(0, best.tier - 1)
 	var leagues := maxi(1, int(round(best_dist / WorldState.TILE / 3.0)))
+	# The text is written when it is shown (contract_offer_text), in the player's language.
 	town.contract_offer = {
 		"party_id": best.id,
 		"party_name": best.display_name,
 		"reward": reward,
-		"text": "%s of %s pays %d gold to deal with %s (%s), last seen some %d leagues to the %s." % [town.giver_title(),
-			town.display_name, reward, best.display_name, best.strength_name().to_lower(),
-			leagues, _direction_name(best.pos - town_pos)],
+		"tier": best.tier,
+		"leagues": leagues,
+		"direction": _direction_index(best.pos - town_pos),
 	}
 
 
-static func _direction_name(v: Vector2) -> String:
-	var names := ["east", "northeast", "north", "northwest", "west", "southwest", "south", "southeast"]
-	var angle := rad_to_deg(atan2(-v.y, v.x))
-	return names[posmod(int(round(angle / 45.0)), 8)]
+## The offer on a settlement's contract board, in the current language.
+## (Saves before version 8 only have the text written when the offer was made.)
+func contract_offer_text(town: Town) -> String:
+	var offer := town.contract_offer
+	if not offer.has("leagues"):
+		return str(offer.get("text", ""))
+	var tier := clampi(int(offer.get("tier", 1)), 0, EnemyParty.TIER_NAMES.size() - 1)
+	return tr("%s of %s pays %d gold to deal with %s (%s), last seen some %d leagues to the %s.") % [
+		town.giver_title(), town.display_name, int(offer["reward"]), offer["party_name"],
+		tr(EnemyParty.TIER_NAMES[tier]).to_lower(), int(offer["leagues"]), _direction_name(int(offer.get("direction", 0)))]
+
+
+## 0 = east, then counterclockwise in steps of 45 degrees.
+static func _direction_index(v: Vector2) -> int:
+	return posmod(int(round(rad_to_deg(atan2(-v.y, v.x)) / 45.0)), 8)
+
+
+static func _direction_name(index: int) -> String:
+	var names := [Loc.t("east"), Loc.t("northeast"), Loc.t("north"), Loc.t("northwest"), Loc.t("west"),
+		Loc.t("southwest"), Loc.t("south"), Loc.t("southeast")]
+	return names[posmod(index, 8)]
 
 
 # ------------------------------------------------------------------ battles
@@ -502,7 +525,7 @@ func start_lair_battle(lair: Lair) -> void:
 		"party_id": -1,
 		"lair_id": lair.id,
 		"faction": lair.faction(),
-		"party_name": "the %s" % lair.kind_name().to_lower(),
+		"party_name": tr("the %s") % lair.kind_name().to_lower(),
 		"enemies": lair.garrison.duplicate(),
 		"tier": lair.tier,
 		"terrain": "lair",
@@ -549,7 +572,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			company.erase(merc)
 	var party_id: int = pending_battle.get("party_id", -1)
 	var lair_id: int = pending_battle.get("lair_id", -1)
-	var party_name: String = pending_battle.get("party_name", "the warband")
+	var party_name: String = pending_battle.get("party_name", tr("the warband"))
 	encounter_grace = 0.2
 	match outcome:
 		GameData.Outcome.VICTORY:
@@ -557,18 +580,18 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			var loot: int = pending_battle.get("loot", 0)
 			gold += loot
 			world.remove_party(party_id)
-			add_log("Victory against %s! Loot: %d gold." % [party_name, loot])
+			add_log(tr("Victory against %s! Loot: %d gold.") % [party_name, loot])
 			var lair := world.lair_by_id(lair_id)
 			if lair != null:
 				world.remove_lair(lair_id)
-				add_log("[color=#e0b060]The %s is destroyed![/color]" % lair.kind_name().to_lower())
+				add_log("[color=#e0b060]%s[/color]" % tr("The %s is destroyed!") % lair.kind_name().to_lower())
 			if not items.is_empty():
 				stash.append_array(items)
 				var names: Array = items.map(func(id): return GameData.item_name(id))
-				add_log("Items collected: %s." % ", ".join(names))
+				add_log(tr("Items collected: %s.") % ", ".join(names))
 			if not contract.is_empty() and int(contract["party_id"]) == party_id:
 				contract["done"] = true
-				add_log("[color=#e0b060]Contract fulfilled! Return to %s to collect %d gold.[/color]" % [contract["town"], contract["reward"]])
+				add_log("[color=#e0b060]%s[/color]" % tr("Contract fulfilled! Return to %s to collect %d gold.") % [contract["town"], contract["reward"]])
 		GameData.Outcome.RETREAT:
 			var lair := world.lair_by_id(lair_id)
 			if lair != null:
@@ -588,19 +611,19 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 					party.mode = EnemyParty.Mode.IDLE
 					party.idle_left = 0.6
 					party.path = []
-			add_log("[color=#e0b060]The company retreated from %s.[/color]" % party_name)
+			add_log("[color=#e0b060]%s[/color]" % tr("The company retreated from %s.") % party_name)
 			encounter_grace = RETREAT_GRACE
 	for m in company:
 		if promoted.has(m.display_name):
-			add_log("[color=#e0b060]%s reached level %d! Open the Company [I] to choose what to improve.[/color]" % [
+			add_log("[color=#e0b060]%s[/color]" % tr("%s reached level %d! Open the Company [I] to choose what to improve.") % [
 				m.display_name, m.level])
 		if injured.has(m.display_name):
-			add_log("[color=#ff8a70]%s fell, but was carried off alive: %s.[/color]" % [m.display_name, m.injury_names()])
+			add_log("[color=#ff8a70]%s[/color]" % tr("%s fell, but was carried off alive: %s.") % [m.display_name, m.injury_names()])
 	if not fallen.is_empty():
-		add_log("[color=#ff8a70]Killed in battle: %s.[/color]" % ", ".join(fallen))
+		add_log("[color=#ff8a70]%s[/color]" % tr("Killed in battle: %s.") % ", ".join(fallen))
 	if company.is_empty():
 		game_over = true
-		add_log("[color=#ff8a70]The company was wiped out by %s.[/color]" % party_name)
+		add_log("[color=#ff8a70]%s[/color]" % tr("The company was wiped out by %s.") % party_name)
 	pending_battle = {}
 	autosave()
 	var top_level := 0
@@ -709,7 +732,11 @@ func _save_meta() -> Dictionary:
 		"version": SaveSystem.SAVE_VERSION,
 		"saved_unix": Time.get_unix_time_from_system(),
 		"saved_text": "%04d-%02d-%02d %02d:%02d" % [now["year"], now["month"], now["day"], now["hour"], now["minute"]],
-		"summary": "Day %d · %d gold · %d %s" % [day(), gold, n, "mercenary" if n == 1 else "mercenaries"],
+		# The raw numbers let the load screens write the summary in the player's language.
+		"day": day(),
+		"gold": gold,
+		"members": n,
+		"summary": SaveSystem.summary_text(day(), gold, n),
 		"leader": company[0].display_name if n > 0 else "",
 	}
 

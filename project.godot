@@ -22,6 +22,12 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
+[internationalization]
+
+; The game is written in English; these files translate it (see scripts/data/loc.gd).
+locale/translations=PackedStringArray("res://locale/pt_BR.po")
+locale/fallback="en"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

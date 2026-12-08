@@ -1,6 +1,6 @@
 class_name MainMenu
 extends Node2D
-## Main menu: continue, new campaign, load and quit.
+## Main menu: continue, new campaign, load, options and quit.
 ##
 ## The debug options --new-game, --load=SLOT, --auto-travel and --open-town
 ## skip the menu and go straight to the map.
@@ -54,13 +54,13 @@ func _ready() -> void:
 	title.add_theme_constant_override("outline_size", 12)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_box.add_child(title)
-	var sub := UIStyle.label("A mercenary company in search of gold and glory", 18, UIStyle.TEXT)
+	var sub := UIStyle.label(tr("A mercenary company in search of gold and glory"), 18, UIStyle.TEXT)
 	sub.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03))
 	sub.add_theme_constant_override("outline_size", 6)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_box.add_child(sub)
 
-	var footer := UIStyle.label("prototype · Godot 4.7", 12, UIStyle.MUTED)
+	var footer := UIStyle.label(tr("prototype · Godot 4.7"), 12, UIStyle.MUTED)
 	footer.position = Vector2(UIStyle.SCREEN.x - 180, UIStyle.SCREEN.y - 28)
 	_root.add_child(footer)
 
@@ -75,6 +75,9 @@ func _ready() -> void:
 	elif Game.open_menu == "setup":
 		Game.open_menu = ""
 		_show_setup()
+	elif Game.open_menu == "options":
+		Game.open_menu = ""
+		_show_options()
 	else:
 		_show_main()
 
@@ -91,30 +94,35 @@ func _show_main() -> void:
 	_open_panel("main", Vector2(440, 0), PANEL_TOP)
 	var latest := SaveSystem.latest_slot()
 
-	var cont := UIStyle.button("Continue", 380)
+	var cont := UIStyle.button(tr("Continue"), 380)
 	cont.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	cont.disabled = latest == ""
 	cont.pressed.connect(func(): _load(latest))
 	_box.add_child(cont)
-	var info_text := "No saved campaign yet."
+	var info_text := tr("No saved campaign yet.")
 	if latest != "":
-		info_text = "%s — %s" % [SaveSystem.slot_label(latest), SaveSystem.info(latest).get("summary", "")]
+		info_text = "%s — %s" % [SaveSystem.slot_label(latest), SaveSystem.summary(SaveSystem.info(latest))]
 	var info := UIStyle.label(info_text, 13, UIStyle.MUTED)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(info)
 
-	var new_game := UIStyle.button("New campaign", 380)
+	var new_game := UIStyle.button(tr("New campaign"), 380)
 	new_game.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	new_game.pressed.connect(_on_new_campaign_pressed)
 	_box.add_child(new_game)
 
-	var load_btn := UIStyle.button("Load", 380)
+	var load_btn := UIStyle.button(tr("Load"), 380)
 	load_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	load_btn.disabled = latest == ""
 	load_btn.pressed.connect(_show_load)
 	_box.add_child(load_btn)
 
-	var quit := UIStyle.button("Quit", 380)
+	var options := UIStyle.button(tr("Options"), 380)
+	options.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	options.pressed.connect(_show_options)
+	_box.add_child(options)
+
+	var quit := UIStyle.button(tr("Quit"), 380)
 	quit.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	quit.pressed.connect(func(): get_tree().quit())
 	_box.add_child(quit)
@@ -128,23 +136,62 @@ func _show_load(status := "") -> void:
 	_box.add_child(list)
 
 
-func _show_confirm_new() -> void:
-	_open_panel("confirm", Vector2(560, 0), PANEL_TOP)
-	var title := UIStyle.label("Start a new campaign?", 24, UIStyle.GOLD)
+## Options: for now, the language of the game.
+func _show_options() -> void:
+	_open_panel("options", Vector2(440, 0), PANEL_TOP)
+	var title := UIStyle.label(tr("Options"), 24, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(title)
-	var body := UIStyle.wrapped_label("The autosave (%s) will be replaced by the new campaign.\nManual save slots are kept." % [
-		SaveSystem.info(SaveSystem.AUTOSAVE).get("summary", "")], 15, UIStyle.TEXT)
+	var lang := UIStyle.label(tr("Language"), 15, UIStyle.MUTED)
+	lang.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(lang)
+	for code in Loc.LANGUAGES:
+		_box.add_child(language_button(code, 380, _on_language_chosen))
+	var back := UIStyle.button(tr("Back  [Esc]"), 180)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.pressed.connect(_show_main)
+	_box.add_child(back)
+
+
+## A button for one language, written in that language (never translated) and lit when chosen.
+## Also used by the pause menu on the world map.
+static func language_button(code: String, width: int, on_chosen: Callable) -> Button:
+	var b := UIStyle.button(Loc.LANGUAGE_NAMES[code], width)
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.toggle_mode = true
+	b.set_pressed_no_signal(code == Loc.language())
+	b.pressed.connect(func():
+		b.set_pressed_no_signal(true)
+		if code != Loc.language():
+			on_chosen.call(code))
+	return b
+
+
+## Switches the language and rebuilds the menu in it (back on this screen).
+func _on_language_chosen(code: String) -> void:
+	Loc.set_language(code)
+	Game.open_menu = "options"
+	get_tree().reload_current_scene.call_deferred()
+
+
+func _show_confirm_new() -> void:
+	_open_panel("confirm", Vector2(560, 0), PANEL_TOP)
+	var title := UIStyle.label(tr("Start a new campaign?"), 24, UIStyle.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(title)
+	var body := UIStyle.wrapped_label(tr("The autosave (%s) will be replaced by the new campaign.\nManual save slots are kept.") % [
+		SaveSystem.summary(SaveSystem.info(SaveSystem.AUTOSAVE))], 15, UIStyle.TEXT)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.custom_minimum_size = Vector2(500, 0)
 	_box.add_child(body)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
-	var go := UIStyle.button("Continue", 180)
+	var go := UIStyle.button(tr("Continue"), 180)
 	go.pressed.connect(_show_setup)
 	row.add_child(go)
-	var back := UIStyle.button("Back  [Esc]", 180)
+	var back := UIStyle.button(tr("Back  [Esc]"), 180)
 	back.pressed.connect(_show_main)
 	row.add_child(back)
 	_box.add_child(row)
@@ -160,7 +207,7 @@ func _show_setup() -> void:
 		if _setup.world_seed == 0:
 			_setup.world_seed = _random_seed()
 	_setup_sliders.clear()
-	var title := UIStyle.label("A new world", 26, UIStyle.GOLD)
+	var title := UIStyle.label(tr("A new world"), 26, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(title)
 
@@ -168,7 +215,7 @@ func _show_setup() -> void:
 	presets.alignment = BoxContainer.ALIGNMENT_CENTER
 	presets.add_theme_constant_override("separation", 8)
 	for id in WorldSettings.PRESET_ORDER:
-		var b := UIStyle.small_button(WorldSettings.PRESETS[id]["name"], 150)
+		var b := UIStyle.small_button(tr(WorldSettings.PRESETS[id]["name"]), 150)
 		b.toggle_mode = true
 		b.pressed.connect(_on_preset.bind(id))
 		presets.add_child(b)
@@ -183,17 +230,19 @@ func _show_setup() -> void:
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 6)
 	body.add_child(grid)
-	_add_setup_slider(grid, "size", "Map size", 0, 2)
-	_add_setup_slider(grid, "enemy_density", "Enemies", 1, 3)
+	_add_setup_slider(grid, "size", tr("Map size"), 0, 2)
+	_add_setup_slider(grid, "enemy_density", tr("Enemies"), 1, 3)
+	var percent_labels := {"water": tr("Water %"), "snow": tr("Snow %"), "desert": tr("Desert %"),
+		"forest": tr("Forest %"), "mountains": tr("Mountains %")}
 	for key in ["water", "snow", "desert", "forest", "mountains"]:
 		var lim: Vector2i = WorldSettings.PERCENT_LIMITS[key]
-		_add_setup_slider(grid, key, key.capitalize() + " %", lim.x, lim.y)
-	_add_setup_slider(grid, "rivers", "Rivers", 0, 11)
-	_add_setup_slider(grid, "cities", "Cities", 0, 6)
-	_add_setup_slider(grid, "towns", "Towns", 0, 12)
-	_add_setup_slider(grid, "villages", "Villages", 0, 26)
-	_add_setup_slider(grid, "castles", "Castles", 0, 11)
-	_add_setup_slider(grid, "houses", "Noble houses", 0, 7)
+		_add_setup_slider(grid, key, percent_labels[key], lim.x, lim.y)
+	_add_setup_slider(grid, "rivers", tr("Rivers"), 0, 11)
+	_add_setup_slider(grid, "cities", tr("Cities"), 0, 6)
+	_add_setup_slider(grid, "towns", tr("Towns"), 0, 12)
+	_add_setup_slider(grid, "villages", tr("Villages"), 0, 26)
+	_add_setup_slider(grid, "castles", tr("Castles"), 0, 11)
+	_add_setup_slider(grid, "houses", tr("Noble houses"), 0, 7)
 
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 8)
@@ -209,14 +258,14 @@ func _show_setup() -> void:
 	right.add_child(_setup_summary)
 	var seed_row := HBoxContainer.new()
 	seed_row.add_theme_constant_override("separation", 8)
-	seed_row.add_child(UIStyle.label("Seed", 15))
+	seed_row.add_child(UIStyle.label(tr("Seed"), 15))
 	_setup_seed_edit = LineEdit.new()
 	_setup_seed_edit.custom_minimum_size = Vector2(150, 0)
 	_setup_seed_edit.text = str(_setup.world_seed)
 	_setup_seed_edit.text_submitted.connect(func(_t): _on_seed_typed())
 	_setup_seed_edit.focus_exited.connect(_on_seed_typed)
 	seed_row.add_child(_setup_seed_edit)
-	var reroll := UIStyle.small_button("New seed", 120)
+	var reroll := UIStyle.small_button(tr("New seed"), 120)
 	reroll.pressed.connect(func():
 		_setup.world_seed = _random_seed()
 		_setup_seed_edit.text = str(_setup.world_seed)
@@ -227,13 +276,13 @@ func _show_setup() -> void:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
-	var go := UIStyle.button("Start the campaign", 240)
+	var go := UIStyle.button(tr("Start the campaign"), 240)
 	go.pressed.connect(func():
 		_on_seed_typed()
 		Game.new_campaign(_setup)
 		get_tree().change_scene_to_file.call_deferred(Game.WORLD_SCENE))
 	row.add_child(go)
-	var back := UIStyle.button("Back  [Esc]", 180)
+	var back := UIStyle.button(tr("Back  [Esc]"), 180)
 	back.pressed.connect(_show_main)
 	row.add_child(back)
 	_box.add_child(row)
@@ -297,10 +346,10 @@ func _refresh_setup_controls() -> void:
 		var value: Label = _setup_sliders[key][1]
 		if key == "size":
 			slider.value = WorldSettings.SIZE_ORDER.find(_setup.size)
-			value.text = WorldSettings.SIZE_NAMES[_setup.size]
+			value.text = tr(WorldSettings.SIZE_NAMES[_setup.size])
 		elif key == "enemy_density":
 			slider.value = _setup.enemy_density
-			value.text = WorldSettings.DENSITY_NAMES[_setup.enemy_density]
+			value.text = tr(WorldSettings.DENSITY_NAMES[_setup.enemy_density])
 		else:
 			if key in ["rivers", "cities", "towns", "villages", "castles", "houses"]:
 				slider.max_value = _setup.max_count(key)
@@ -332,14 +381,15 @@ func _make_preview() -> void:
 	for t in w.towns:
 		counts[t.kind] = int(counts.get(t.kind, 0)) + 1
 	var parts: Array = []
-	var plurals := {"city": "cities", "town": "towns", "village": "villages", "castle": "castles"}
+	var names := {"city": [tr("%d city"), tr("%d cities")], "town": [tr("%d town"), tr("%d towns")],
+		"village": [tr("%d village"), tr("%d villages")], "castle": [tr("%d castle"), tr("%d castles")]}
 	for kind in ["city", "town", "village", "castle"]:
 		var n: int = counts.get(kind, 0)
-		parts.append("%d %s" % [n, kind if n == 1 else plurals[kind]])
+		parts.append((names[kind][0] if n == 1 else names[kind][1]) % n)
 	var houses: Array = w.houses.map(func(h): return h.display_name)
-	_setup_summary.text = "%dx%d tiles · %s\n%s\n(generated in %d ms)" % [
+	_setup_summary.text = tr("%dx%d tiles · %s\n%s\n(generated in %d ms)") % [
 		w.width, w.height, ", ".join(parts),
-		"Noble houses: " + ", ".join(houses) if not houses.is_empty() else "No noble houses: every settlement is free.",
+		tr("Noble houses: %s") % ", ".join(houses) if not houses.is_empty() else tr("No noble houses: every settlement is free."),
 		Time.get_ticks_msec() - started]
 
 
@@ -411,7 +461,7 @@ func _start_new_campaign() -> void:
 
 func _load(slot: String) -> void:
 	if not Game.load_game(slot):
-		_show_load("Could not load %s (corrupted file?)." % SaveSystem.slot_label(slot).to_lower())
+		_show_load(tr("Could not load %s (corrupted file?).") % SaveSystem.slot_label(slot).to_lower())
 
 
 # ------------------------------------------------------------------ scenery

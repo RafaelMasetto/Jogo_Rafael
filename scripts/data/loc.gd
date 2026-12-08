@@ -1,0 +1,62 @@
+class_name Loc
+extends RefCounted
+## Languages the players can choose.
+##
+## The game is written in English. Every text shown to players goes through tr() (in methods)
+## or Loc.t() (in static functions); the translations live in locale/<language>.po
+## (gettext files: msgid = the English text, msgstr = the translation).
+## Data tables (item names, classes, talents...) stay in English and are translated where
+## they are shown (GameData.item_name(), talent_name()...).
+##
+## The chosen language is kept in user://settings.cfg, apart from the saves.
+## tests/translation_test.tscn lists every English text that has no translation yet.
+
+const LANGUAGES := ["en", "pt_BR"]
+const LANGUAGE_NAMES := {"en": "English", "pt_BR": "Português (Brasil)"}
+const SETTINGS_PATH := "user://settings.cfg"
+
+
+## The text in the current language (the English text itself if there is no translation).
+static func t(text: String, context := "") -> String:
+	if text == "":
+		return ""  # the empty msgid is the .po file's header
+	return String(TranslationServer.translate(text, context))
+
+
+## Singular or plural, in the current language: Loc.tn("%d day", "%d days", n) % n
+static func tn(singular: String, plural: String, n: int, context := "") -> String:
+	return String(TranslationServer.translate_plural(singular, plural, n, context))
+
+
+## Current language code ("en" or "pt_BR").
+static func language() -> String:
+	var locale := TranslationServer.get_locale()
+	for code in LANGUAGES:
+		if locale == code or locale.begins_with(code + "_"):
+			return code
+	return "pt_BR" if locale.begins_with("pt") else "en"
+
+
+## Switches the language now. save = also remember it for the next time the game opens.
+static func set_language(code: String, save := true) -> void:
+	if not LANGUAGES.has(code):
+		code = "en"
+	TranslationServer.set_locale(code)
+	if save:
+		var cfg := ConfigFile.new()
+		cfg.load(SETTINGS_PATH)  # keeps any other setting already there
+		cfg.set_value("game", "language", code)
+		cfg.save(SETTINGS_PATH)
+
+
+## At startup: the saved language or, the first time, the computer's language.
+static func load_language() -> void:
+	var cfg := ConfigFile.new()
+	var code := default_language()
+	if cfg.load(SETTINGS_PATH) == OK:
+		code = str(cfg.get_value("game", "language", code))
+	set_language(code, false)
+
+
+static func default_language() -> String:
+	return "pt_BR" if OS.get_locale_language() == "pt" else "en"

@@ -13,6 +13,7 @@ var _checks := 0
 
 func _ready() -> void:
 	SaveSystem.save_dir = "user://saves_teste"
+	Loc.set_language("en", false)  # the checks read English texts
 	_test_levels()
 	_test_gear()
 	_test_market()

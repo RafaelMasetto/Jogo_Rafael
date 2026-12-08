@@ -17,12 +17,12 @@ func _init(mode: String, status := "") -> void:
 	add_theme_constant_override("separation", 8)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
-	var title := UIStyle.label("Load game" if mode == "load" else "Save game", 28, UIStyle.GOLD)
+	var title := UIStyle.label(tr("Load game") if mode == "load" else tr("Save game"), 28, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
 	var note := UIStyle.label(status, 14, UIStyle.GOLD)
 	if status == "":
-		note.text = "The autosave updates on its own." if mode == "load" else "Choose where to save the campaign."
+		note.text = tr("The autosave updates on its own.") if mode == "load" else tr("Choose where to save the campaign.")
 		note.add_theme_color_override("font_color", UIStyle.MUTED)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(note)
@@ -34,7 +34,7 @@ func _init(mode: String, status := "") -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(spacer)
-	var back := UIStyle.button("Back  [Esc]", 200)
+	var back := UIStyle.button(tr("Back  [Esc]"), 200)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(func(): closed.emit())
 	add_child(back)
@@ -55,18 +55,18 @@ func _slot_row(slot: String, mode: String) -> Control:
 	info.add_theme_constant_override("separation", 0)
 	info.add_child(UIStyle.label(SaveSystem.slot_label(slot), 16, UIStyle.GOLD))
 	if meta.is_empty():
-		info.add_child(UIStyle.label("Empty", 14, UIStyle.MUTED))
+		info.add_child(UIStyle.label(tr("Empty"), 14, UIStyle.MUTED))
 	else:
-		info.add_child(UIStyle.label(str(meta.get("summary", "")), 14))
-		var detail := "Saved on %s" % meta.get("saved_text", "?")
+		info.add_child(UIStyle.label(SaveSystem.summary(meta), 14))
+		var detail := tr("Saved on %s") % meta.get("saved_text", "?")
 		if str(meta.get("leader", "")) != "":
-			detail += " · leader: %s" % meta["leader"]
+			detail += tr(" · leader: %s") % meta["leader"]
 		info.add_child(UIStyle.label(detail, 12, UIStyle.MUTED))
 	row.add_child(info)
 
-	var text := "Load"
+	var text := tr("Load")
 	if mode == "save":
-		text = "Save here" if meta.is_empty() else "Overwrite"
+		text = tr("Save here") if meta.is_empty() else tr("Overwrite")
 	var button := UIStyle.button(text, 150)
 	button.disabled = mode == "load" and meta.is_empty()
 	button.pressed.connect(func(): slot_chosen.emit(slot))

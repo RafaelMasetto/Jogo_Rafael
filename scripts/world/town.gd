@@ -32,7 +32,7 @@ var market_day := -100
 
 
 func kind_name() -> String:
-	return KIND_NAMES.get(kind, "Town")
+	return Loc.t(KIND_NAMES.get(kind, "Town"))
 
 
 func has_tavern() -> bool:
@@ -41,7 +41,7 @@ func has_tavern() -> bool:
 
 ## Who hands out contracts here: "The elders", "The council", "The city council" or "The castellan".
 func giver_title() -> String:
-	return {"village": "The elders", "city": "The city council", "castle": "The castellan"}.get(kind, "The council")
+	return {"village": Loc.t("The elders"), "city": Loc.t("The city council"), "castle": Loc.t("The castellan")}.get(kind, Loc.t("The council"))
 
 
 ## Refreshes the mercenaries available in the tavern.
@@ -82,10 +82,10 @@ func roll_race(rng: RandomNumberGenerator) -> String:
 ## "Humans and dwarves" (or just "Humans" if the town has no people set).
 func people_text() -> String:
 	if kind == "castle":
-		return "Soldiers and servants"
+		return Loc.t("Soldiers and servants")
 	if favored_race == "" or favored_race == "human":
-		return "Humans"
-	return "Humans and %s" % str(GameData.race(favored_race)["plural"]).to_lower()
+		return Loc.t("Humans")
+	return Loc.t("Humans and %s") % Loc.t(str(GameData.race(favored_race)["plural"])).to_lower()
 
 
 ## Refreshes the market stock. Expensive items show up less often.

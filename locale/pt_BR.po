@@ -1,0 +1,2576 @@
+# Brazilian Portuguese translation of Lâminas de Aluguel.
+# msgid: the English text in the scripts; msgstr: its translation.
+# Keep every placeholder (%d, %s, %%, {race}...) and [color] tag; %-placeholders in the same order.
+# tests/translation_test.tscn prints any text that is still missing, in this format.
+msgid ""
+msgstr ""
+"Project-Id-Version: Laminas de Aluguel\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: scripts/autoload/game.gd
+msgid "The company sets out from %s in search of fortune."
+msgstr "A companhia parte de %s em busca de fortuna."
+
+#: scripts/autoload/game.gd
+msgid "Day %d"
+msgstr "Dia %d"
+
+#: scripts/autoload/game.gd
+msgid "before dawn"
+msgstr "madrugada"
+
+#: scripts/autoload/game.gd
+msgid "morning"
+msgstr "manhã"
+
+#: scripts/autoload/game.gd
+msgid "afternoon"
+msgstr "tarde"
+
+#: scripts/autoload/game.gd
+msgid "evening"
+msgstr "anoitecer"
+
+#: scripts/autoload/game.gd
+msgid "night"
+msgstr "noite"
+
+#: scripts/autoload/game.gd
+msgid "%s has recovered: %s."
+msgstr "%s se recuperou: %s."
+
+#: scripts/autoload/game.gd
+msgid "Wages for day %d paid: %d gold."
+msgstr "Salários do dia %d pagos: %d de ouro."
+
+#: scripts/autoload/game.gd
+msgid "No gold for wages! %s deserted the company."
+msgstr "Sem ouro para os salários! %s abandonou a companhia."
+
+#: scripts/autoload/game.gd
+msgid "%s (%s) joined the company for %d gold."
+msgstr "%s (%s) entrou para a companhia por %d de ouro."
+
+#: scripts/autoload/game.gd
+msgid "%s put the shield away: the new weapon needs both hands."
+msgstr "%s guardou o escudo: a nova arma pede as duas mãos."
+
+#: scripts/autoload/game.gd
+msgid "%s grew stronger (level %d)."
+msgstr "%s ficou mais forte (nível %d)."
+
+#: scripts/autoload/game.gd
+msgid "%s learned the talent %s."
+msgstr "%s aprendeu o talento %s."
+
+#: scripts/autoload/game.gd
+msgid "Bought %s for %d gold."
+msgstr "Comprou %s por %d de ouro."
+
+#: scripts/autoload/game.gd
+msgid "Sold %s for %d gold."
+msgstr "Vendeu %s por %d de ouro."
+
+#: scripts/autoload/game.gd
+msgid "The company rested at the inn (%d gold). Everyone is healed."
+msgstr "A companhia descansou na estalagem (%d de ouro). Todos curados."
+
+#: scripts/autoload/game.gd
+msgid "Contract accepted: deal with %s (%d gold)."
+msgstr "Contrato aceito — alvo: %s (%d de ouro)."
+
+#: scripts/autoload/game.gd
+msgid "Contract reward received: %d gold."
+msgstr "Recompensa do contrato recebida: %d de ouro."
+
+#: scripts/autoload/game.gd
+msgid "No contract"
+msgstr "Sem contrato"
+
+#: scripts/autoload/game.gd
+msgid "Contract fulfilled: collect %d gold in %s"
+msgstr "Contrato cumprido: receba %d de ouro em %s"
+
+#: scripts/autoload/game.gd
+msgid "Contract: deal with %s (%d gold)"
+msgstr "Contrato — alvo: %s (%d de ouro)"
+
+#: scripts/autoload/game.gd
+msgid "%s of %s pays %d gold to deal with %s (%s), last seen some %d leagues to the %s."
+msgstr "%s de %s: %d de ouro para quem acabar com %s (%s), visto por último a umas %d léguas a %s."
+
+#: scripts/autoload/game.gd
+msgid "east"
+msgstr "leste"
+
+#: scripts/autoload/game.gd
+msgid "northeast"
+msgstr "nordeste"
+
+#: scripts/autoload/game.gd
+msgid "north"
+msgstr "norte"
+
+#: scripts/autoload/game.gd
+msgid "northwest"
+msgstr "noroeste"
+
+#: scripts/autoload/game.gd
+msgid "west"
+msgstr "oeste"
+
+#: scripts/autoload/game.gd
+msgid "southwest"
+msgstr "sudoeste"
+
+#: scripts/autoload/game.gd
+msgid "south"
+msgstr "sul"
+
+#: scripts/autoload/game.gd
+msgid "southeast"
+msgstr "sudeste"
+
+#: scripts/autoload/game.gd
+msgid "the %s"
+msgstr "o %s"
+
+#: scripts/autoload/game.gd
+msgid "the warband"
+msgstr "o bando"
+
+#: scripts/autoload/game.gd
+msgid "Victory against %s! Loot: %d gold."
+msgstr "Vitória contra %s! Saque: %d de ouro."
+
+#: scripts/autoload/game.gd
+msgid "The %s is destroyed!"
+msgstr "O %s foi destruído!"
+
+#: scripts/autoload/game.gd
+msgid "Items collected: %s."
+msgstr "Itens recolhidos: %s."
+
+#: scripts/autoload/game.gd
+msgid "Contract fulfilled! Return to %s to collect %d gold."
+msgstr "Contrato cumprido! Volte a %s para receber %d de ouro."
+
+#: scripts/autoload/game.gd
+msgid "The company retreated from %s."
+msgstr "A companhia recuou; %s continua no mapa."
+
+#: scripts/autoload/game.gd
+msgid "%s reached level %d! Open the Company [I] to choose what to improve."
+msgstr "%s subiu para o nível %d! Abra a Companhia [I] para escolher o que melhorar."
+
+#: scripts/autoload/game.gd
+msgid "%s fell, but was carried off alive: %s."
+msgstr "%s caiu, mas foi resgatado com vida: %s."
+
+#: scripts/autoload/game.gd
+msgid "Killed in battle: %s."
+msgstr "Mortos em combate: %s."
+
+#: scripts/autoload/game.gd
+msgid "The company was wiped out by %s."
+msgstr "A companhia foi aniquilada: %s venceu."
+
+#: scripts/battle/battle.gd
+msgid "Battle against %s!"
+msgstr "Combate contra %s!"
+
+#: scripts/battle/battle.gd
+msgid "Raiders"
+msgstr "Saqueadores"
+
+#: scripts/battle/battle.gd
+msgid "Ambush on the road! %s block the company's path."
+msgstr "Emboscada na estrada! %s bloqueiam o caminho da companhia."
+
+#: scripts/battle/battle.gd
+msgid "Round %d"
+msgstr "Rodada %d"
+
+#: scripts/battle/battle.gd
+msgid "%s is panicking and won't obey: running for the map edge."
+msgstr "%s está em pânico e não obedece: corre para a borda do mapa."
+
+#: scripts/battle/battle.gd
+msgid "%s waits for the right moment."
+msgstr "%s aguarda o momento certo."
+
+#: scripts/battle/battle.gd
+msgid "Fly"
+msgstr "Voar"
+
+#: scripts/battle/battle.gd
+msgid "Move"
+msgstr "Andar"
+
+#: scripts/battle/battle.gd
+msgid "%s %d tile(s)\nCost: %d AP (%d left)"
+msgstr "%s %d casa(s)\nCusto: %d PA (sobram %d)"
+
+#: scripts/battle/battle.gd
+msgid "Gallop: %d free tile(s)"
+msgstr "Galope: %d casa(s) de graça"
+
+#: scripts/battle/battle.gd
+msgid "Free attack from: %s\nIf it hits, the move is interrupted."
+msgstr "Ataque livre de: %s\nSe acertar, o movimento é interrompido."
+
+#: scripts/battle/battle.gd
+msgid "Out of range (range %d-%d)"
+msgstr "Fora de alcance (alcance %d-%d)"
+
+#: scripts/battle/battle.gd
+msgid "No line of sight (tree or rock in the way)"
+msgstr "Sem linha de visão (árvore ou pedra no caminho)"
+
+#: scripts/battle/battle.gd
+msgid "Not enough AP (needs %d)"
+msgstr "PA insuficientes (precisa de %d)"
+
+#: scripts/battle/battle.gd
+msgid "Attack %s"
+msgstr "Atacar %s"
+
+#: scripts/battle/battle.gd
+msgid "Hit chance: %d%%"
+msgstr "Chance de acerto: %d%%"
+
+#: scripts/battle/battle.gd
+msgid "(distance: −%d%%)"
+msgstr "(distância: −%d%%)"
+
+#: scripts/battle/battle.gd
+msgid "(arcing shot: people in the way don't hinder)"
+msgstr "(tiro por cima: gente no caminho não atrapalha)"
+
+#: scripts/battle/battle.gd
+msgid "(people in the way: −%d%%)"
+msgstr "(gente no caminho: −%d%%)"
+
+#: scripts/battle/battle.gd
+msgid "(surrounded: +%d%%)"
+msgstr "(cerco: +%d%%)"
+
+#: scripts/battle/battle.gd
+msgid "(%s splits the shield: its defense doesn't count)"
+msgstr "(%s racha o escudo: a defesa dele não conta)"
+
+#: scripts/battle/battle.gd
+msgid "(target's shield: −%d%%)"
+msgstr "(escudo dele: −%d%%)"
+
+#: scripts/battle/battle.gd
+msgid "(shield wall: −%d%%)"
+msgstr "(parede de escudos: −%d%%)"
+
+#: scripts/battle/battle.gd
+msgid "(you are shaken: −%d%%)"
+msgstr "(você está abalado: −%d%%)"
+
+#: scripts/battle/battle.gd
+msgid "(target %s: +%d%%)"
+msgstr "(alvo %s: +%d%%)"
+
+#: scripts/battle/battle.gd
+msgid "Damage: %d-%d  (target health: %d)"
+msgstr "Dano: %d-%d  (vida dele: %d)"
+
+#: scripts/battle/battle.gd
+msgid "Executioner!"
+msgstr "Executor!"
+
+#: scripts/battle/battle.gd
+msgid "Cost: %d AP"
+msgstr "Custo: %d PA"
+
+#: scripts/battle/battle.gd
+msgid "Fleeing!"
+msgstr "Fugindo!"
+
+#: scripts/battle/battle.gd
+msgid "loses heart and flees!"
+msgstr "perde a coragem e foge!"
+
+#: scripts/battle/battle.gd
+msgid "Shaken!"
+msgstr "Abalado!"
+
+#: scripts/battle/battle.gd
+msgid "is shaken."
+msgstr "fica abalado."
+
+#: scripts/battle/battle.gd
+msgid "Regained courage!"
+msgstr "Recuperou a coragem!"
+
+#: scripts/battle/battle.gd
+msgid "Stopped fleeing!"
+msgstr "Parou de fugir!"
+
+#: scripts/battle/battle.gd
+msgid "regained courage!"
+msgstr "recuperou a coragem!"
+
+#: scripts/battle/battle.gd
+msgid "stopped fleeing!"
+msgstr "parou de fugir!"
+
+#: scripts/battle/battle.gd
+msgid "The chief has fallen! The warband wavers."
+msgstr "O chefe caiu! O bando vacila."
+
+#: scripts/battle/battle.gd
+msgid "Free attack!"
+msgstr "Ataque livre!"
+
+#: scripts/battle/battle.gd
+msgid "%s strikes at %s's open guard."
+msgstr "%s aproveita a guarda aberta de %s."
+
+#: scripts/battle/battle.gd
+msgid "%s hits %s (%d%%): [color=#ff8a70]%d damage[/color]."
+msgstr "%s acerta %s (%d%%): [color=#ff8a70]%d de dano[/color]."
+
+#: scripts/battle/battle.gd
+msgid "is down!"
+msgstr "caiu!"
+
+#: scripts/battle/battle.gd
+msgid "Miss!"
+msgstr "Errou!"
+
+#: scripts/battle/battle.gd
+msgid "%s misses %s (%d%%)."
+msgstr "%s erra %s (%d%%)."
+
+#: scripts/battle/battle.gd
+msgid "escaped the battlefield."
+msgstr "escapou do campo de batalha."
+
+#: scripts/battle/battle.gd
+msgid "The company beats a retreat!"
+msgstr "A companhia bate em retirada!"
+
+#: scripts/battle/battle.gd
+msgid "Shield Wall"
+msgstr "Parede de escudos"
+
+#: scripts/battle/battle.gd
+msgid "Wall"
+msgstr "Parede"
+
+#: scripts/battle/battle.gd
+msgid "+%d%% defense (melee and ranged) until their next turn."
+msgstr "+%d%% de defesa (perto e à distância) até o próximo turno dele."
+
+#: scripts/battle/battle.gd
+msgid "War Cry"
+msgstr "Grito de guerra"
+
+#: scripts/battle/battle.gd
+msgid "They and allies within %d tiles improve one step of morale. Once per battle."
+msgstr "Ele e os aliados a até %d casas melhoram um passo na moral. Uma vez por batalha."
+
+#: scripts/battle/battle.gd
+msgid "Fleeing units don't obey."
+msgstr "Quem está fugindo não obedece."
+
+#: scripts/battle/battle.gd
+msgid "Needs a shield."
+msgstr "Precisa de escudo."
+
+#: scripts/battle/battle.gd
+msgid "The wall is already up."
+msgstr "A parede já está de pé."
+
+#: scripts/battle/battle.gd
+msgid "Not enough AP (needs %d)."
+msgstr "PA insuficientes (precisa de %d)."
+
+#: scripts/battle/battle.gd
+msgid "Needs the War Cry talent."
+msgstr "Precisa do talento Grito de guerra."
+
+#: scripts/battle/battle.gd
+msgid "Already shouted this battle."
+msgstr "Já gritou nesta batalha."
+
+#: scripts/battle/battle.gd
+msgid "Nobody nearby is shaken or fleeing."
+msgstr "Ninguém por perto está abalado ou fugindo."
+
+#: scripts/battle/battle.gd
+msgid "Unknown ability."
+msgstr "Habilidade desconhecida."
+
+#: scripts/battle/battle.gd
+msgid "Shield Wall!"
+msgstr "Parede de escudos!"
+
+#: scripts/battle/battle.gd
+msgid "%s raises the shield and stands firm (+%d%% defense)."
+msgstr "%s ergue o escudo e firma os pés (+%d%% de defesa)."
+
+#: scripts/battle/battle.gd
+msgid "War Cry!"
+msgstr "Grito de guerra!"
+
+#: scripts/battle/battle.gd
+msgid "%s lets out a [color=#f0d070]war cry[/color]!"
+msgstr "%s solta um [color=#f0d070]grito de guerra[/color]!"
+
+#: scripts/battle/battle.gd
+msgid "Courage!"
+msgstr "Coragem!"
+
+#: scripts/battle/battle.gd
+msgid "is now %s."
+msgstr "agora está %s."
+
+#: scripts/battle/battle.gd
+msgid "%s survived: %s"
+msgstr "%s sobreviveu: %s"
+
+#: scripts/battle/battle.gd
+msgid "%s died"
+msgstr "%s morreu"
+
+#: scripts/battle/battle.gd
+msgid "VICTORY!"
+msgstr "VITÓRIA!"
+
+#: scripts/battle/battle.gd
+msgid "The company won in %d rounds (%d of %d standing)."
+msgstr "A companhia venceu em %d rodadas (%d de %d de pé)."
+
+#: scripts/battle/battle.gd
+msgid "The remaining enemies fled."
+msgstr "Os inimigos que restavam fugiram."
+
+#: scripts/battle/battle.gd
+msgid "RETREAT"
+msgstr "RETIRADA"
+
+#: scripts/battle/battle.gd
+msgid "The company retreated in round %d."
+msgstr "A companhia recuou na rodada %d."
+
+#: scripts/battle/battle.gd
+msgid "The company broke and fled in round %d."
+msgstr "A companhia debandou na rodada %d."
+
+#: scripts/battle/battle.gd
+msgid "DEFEAT"
+msgstr "DERROTA"
+
+#: scripts/battle/battle.gd
+msgid "The company was defeated in round %d.\nThe raiders keep your gold..."
+msgstr "A companhia foi derrotada na rodada %d.\nOs saqueadores ficam com o seu ouro..."
+
+#: scripts/battle/battle.gd
+msgid "▲ level %d!"
+msgstr "▲ nível %d!"
+
+#: scripts/battle/battle.gd
+msgid "Fallen: %s"
+msgstr "Caídos: %s"
+
+#: scripts/battle/battle.gd
+msgid "Loot: %d gold"
+msgstr "Saque: %d de ouro"
+
+#: scripts/battle/battle.gd
+msgid "Items: %s"
+msgstr "Itens: %s"
+
+#: scripts/battle/battle.gd
+msgid "No loot this time."
+msgstr "Sem saque desta vez."
+
+#: scripts/battle/battle.gd
+msgid "Back to map"
+msgstr "Voltar ao mapa"
+
+#: scripts/battle/battle.gd
+msgid "New battle"
+msgstr "Nova batalha"
+
+#: scripts/data/combatant.gd
+msgid "{race} {class}"
+msgstr "{class} {race}"
+
+#: scripts/data/combatant.gd
+msgid "%s wields a two-handed weapon: no hand left for a shield."
+msgstr "%s usa arma de duas mãos: não sobra mão para o escudo."
+
+#: scripts/data/combatant.gd
+msgid "day"
+msgstr "dia"
+
+#: scripts/data/combatant.gd
+msgid "days"
+msgstr "dias"
+
+#: scripts/data/game_data.gd
+msgid "nothing"
+msgstr "nada"
+
+#: scripts/data/game_data.gd
+msgid "damage %d-%d, %d AP"
+msgstr "dano %d-%d, %d PA"
+
+#: scripts/data/game_data.gd
+msgid "range %d-%d"
+msgstr "alcance %d-%d"
+
+#: scripts/data/game_data.gd
+msgid "two-handed"
+msgstr "duas mãos"
+
+#: scripts/data/game_data.gd
+msgid "defense +%d, ranged +%d, weight %d"
+msgstr "defesa +%d, à distância +%d, peso %d"
+
+#: scripts/data/game_data.gd
+msgid "armor %d, weight %d"
+msgstr "armadura %d, peso %d"
+
+#: scripts/data/save_system.gd
+msgid "Autosave"
+msgstr "Salvamento automático"
+
+#: scripts/data/save_system.gd
+msgid "Slot %d"
+msgstr "Espaço %d"
+
+#: scripts/data/save_system.gd
+msgid "Day %d · %d gold · %d %s"
+msgstr "Dia %d · %d de ouro · %d %s"
+
+#: scripts/data/save_system.gd
+msgid "mercenary"
+msgstr "mercenário"
+
+#: scripts/data/save_system.gd
+msgid "mercenaries"
+msgstr "mercenários"
+
+#: scripts/ui/battle_hud.gd
+msgid "fleeing"
+msgstr "fugindo"
+
+#: scripts/ui/battle_hud.gd
+msgid "Your company"
+msgstr "Sua companhia"
+
+#: scripts/ui/battle_hud.gd
+msgid "Enemy"
+msgstr "Inimigo"
+
+#: scripts/ui/battle_hud.gd
+msgid "%s  ·  Level %d  ·  %s"
+msgstr "%s  ·  Nível %d  ·  %s"
+
+#: scripts/ui/battle_hud.gd
+msgid "Health: %d / %d"
+msgstr "Vida: %d / %d"
+
+#: scripts/ui/battle_hud.gd
+msgid "%s  —  damage %d-%d, %d AP"
+msgstr "%s  —  dano %d-%d, %d PA"
+
+#: scripts/ui/battle_hud.gd
+msgid "%s: defense +%d, ranged +%d"
+msgstr "%s: defesa +%d, à distância +%d"
+
+#: scripts/ui/battle_hud.gd
+msgid "Shield Wall (+%d)"
+msgstr "Parede de escudos (+%d)"
+
+#: scripts/ui/battle_hud.gd
+msgid "Trait: %s"
+msgstr "Traço: %s"
+
+#: scripts/ui/battle_hud.gd
+msgid "(too heavy to fly)"
+msgstr "(pesado demais para voar)"
+
+#: scripts/ui/battle_hud.gd
+msgid "(%d free tile(s))"
+msgstr "(%d casa(s) de graça)"
+
+#: scripts/ui/battle_hud.gd
+msgid "Talents: %s"
+msgstr "Talentos: %s"
+
+#: scripts/ui/battle_hud.gd
+msgid "Wounded: %s"
+msgstr "Ferido: %s"
+
+#: scripts/ui/battle_hud.gd
+msgid "Your turn! Blue: move. Red: attack. Amber border: leaving it gives the enemy a free attack. Hover to see the odds."
+msgstr "Sua vez! Azul: andar. Vermelho: atacar. Borda âmbar: sair dali dá ataque livre ao inimigo. Passe o mouse para ver as chances."
+
+#: scripts/ui/battle_hud.gd
+msgid "Please wait... the fighters are acting."
+msgstr "Aguarde... os combatentes estão agindo."
+
+#: scripts/ui/battle_hud.gd
+msgid "%s %d AP  [%d]"
+msgstr "%s %d PA  [%d]"
+
+#: scripts/ui/battle_hud.gd
+msgid "%s (%d AP)\n%s"
+msgstr "%s (%d PA)\n%s"
+
+#: scripts/ui/battle_hud.gd
+msgid "Not now: %s"
+msgstr "Agora não: %s"
+
+#: scripts/ui/battle_hud.gd
+msgid "Order:"
+msgstr "Ordem:"
+
+#: scripts/ui/battle_hud.gd
+msgid "Action points"
+msgstr "Pontos de ação"
+
+#: scripts/ui/battle_hud.gd
+msgid "Armor"
+msgstr "Armadura"
+
+#: scripts/ui/battle_hud.gd
+msgid "Attack"
+msgstr "Ataque"
+
+#: scripts/ui/battle_hud.gd
+msgid "Defense"
+msgstr "Defesa"
+
+#: scripts/ui/battle_hud.gd
+msgid "Aim"
+msgstr "Pontaria"
+
+#: scripts/ui/battle_hud.gd
+msgid "Ranged Def."
+msgstr "Def. à distância"
+
+#: scripts/ui/battle_hud.gd
+msgid "Initiative"
+msgstr "Iniciativa"
+
+#: scripts/ui/battle_hud.gd
+msgid "Range"
+msgstr "Alcance"
+
+#: scripts/ui/battle_hud.gd
+msgid "Resolve"
+msgstr "Determinação"
+
+#: scripts/ui/battle_hud.gd
+msgid "Morale"
+msgstr "Moral"
+
+#: scripts/ui/battle_hud.gd
+msgid "Combat log"
+msgstr "Registro de combate"
+
+#: scripts/ui/battle_hud.gd
+msgid "Wait  [W]"
+msgstr "Esperar  [W]"
+
+#: scripts/ui/battle_hud.gd
+msgid "Moves your turn to the end of this round's queue (only before acting)."
+msgstr "Passa a vez para o fim da fila desta rodada (só antes de agir)."
+
+#: scripts/ui/battle_hud.gd
+msgid "End turn  [Space]"
+msgstr "Encerrar turno  [Espaço]"
+
+#: scripts/ui/battle_hud.gd
+msgid "Retreat"
+msgstr "Recuar"
+
+#: scripts/ui/battle_hud.gd
+msgid "Pull the company out of the fight (asks for confirmation)."
+msgstr "Tirar a companhia da luta (pede confirmação)."
+
+#: scripts/ui/battle_hud.gd
+msgid "Retreat from battle?"
+msgstr "Recuar da batalha?"
+
+#: scripts/ui/battle_hud.gd
+msgid "Every enemy next to your men gets a free attack.\nNo loot and no victory XP (damage XP is kept).\nThose who fell have only a %d%% chance of being rescued alive.\nThe warband stays on the map with whoever is left."
+msgstr "Cada inimigo colado nos seus homens ganha um ataque livre.\nSem saque e sem o XP da vitória (o XP do dano fica).\nQuem caiu tem só %d%% de chance de ser resgatado com vida.\nO bando continua no mapa, com quem sobrou."
+
+#: scripts/ui/battle_hud.gd
+msgid "Keep fighting"
+msgstr "Continuar lutando"
+
+#: scripts/ui/company_screen.gd
+msgid "Nobody in the company."
+msgstr "Ninguém na companhia."
+
+#: scripts/ui/company_screen.gd
+msgid "Company"
+msgstr "Companhia"
+
+#: scripts/ui/company_screen.gd
+msgid "Gold: %d   ·   Wages: %d/day   ·   Stash: %d %s"
+msgstr "Ouro: %d   ·   Salários: %d/dia   ·   Bagagem: %d %s"
+
+#: scripts/ui/company_screen.gd
+msgid "item"
+msgstr "item"
+
+#: scripts/ui/company_screen.gd
+msgid "items"
+msgstr "itens"
+
+#: scripts/ui/company_screen.gd
+msgid "Close  [Esc]"
+msgstr "Fechar  [Esc]"
+
+#: scripts/ui/company_screen.gd
+msgid "%s · level %d · %d/%d"
+msgstr "%s · nível %d · %d/%d"
+
+#: scripts/ui/company_screen.gd
+msgid "wounded"
+msgstr "ferido"
+
+#: scripts/ui/company_screen.gd
+msgid "%s  ·  Level %d  ·  %d gold per day"
+msgstr "%s  ·  Nível %d  ·  %d de ouro por dia"
+
+#: scripts/ui/company_screen.gd
+msgid "XP %d / %s"
+msgstr "XP %d / %s"
+
+#: scripts/ui/company_screen.gd
+msgid "max"
+msgstr "máx."
+
+#: scripts/ui/company_screen.gd
+msgid "Too heavy to fly in %s."
+msgstr "Pesado demais para voar com %s."
+
+#: scripts/ui/company_screen.gd
+msgid "Health"
+msgstr "Vida"
+
+#: scripts/ui/company_screen.gd
+msgid "%d  (%d − %d weight)"
+msgstr "%d  (%d − %d de peso)"
+
+#: scripts/ui/company_screen.gd
+msgid "%d  (+%d shield)"
+msgstr "%d  (+%d escudo)"
+
+#: scripts/ui/company_screen.gd
+msgid "the two-handed weapon takes both hands"
+msgstr "a arma de duas mãos ocupa as duas mãos"
+
+#: scripts/ui/company_screen.gd
+msgid "Remove"
+msgstr "Tirar"
+
+#: scripts/ui/company_screen.gd
+msgid "Puts it in the stash."
+msgstr "Guarda na bagagem."
+
+#: scripts/ui/company_screen.gd
+msgid "(%d more after this one)"
+msgstr "(mais %d depois deste)"
+
+#: scripts/ui/company_screen.gd
+msgid "▲ Level up! Pick %d stats%s:"
+msgstr "▲ Subiu de nível! Escolha %d atributos%s:"
+
+#: scripts/ui/company_screen.gd
+msgid "Confirm (%d/%d)"
+msgstr "Confirmar (%d/%d)"
+
+#: scripts/ui/company_screen.gd
+msgid "%d points"
+msgstr "%d pontos"
+
+#: scripts/ui/company_screen.gd
+msgid "1 point"
+msgstr "1 ponto"
+
+#: scripts/ui/company_screen.gd
+msgid "★ Pick a talent (%s). Click one to see what it does."
+msgstr "★ Escolha um talento (%s). Clique num para ver o que ele faz."
+
+#: scripts/ui/company_screen.gd
+msgid "Learn"
+msgstr "Aprender"
+
+#: scripts/ui/company_screen.gd
+msgid "%s (lv. %d)"
+msgstr "%s (nív. %d)"
+
+#: scripts/ui/company_screen.gd
+msgid "Unlocks at level %d."
+msgstr "Libera no nível %d."
+
+#: scripts/ui/company_screen.gd
+msgid "Stash — click Equip to give it to %s"
+msgstr "Bagagem — clique em Equipar para vestir em %s"
+
+#: scripts/ui/company_screen.gd
+msgid "Empty. Items come from battle loot or town markets."
+msgstr "Vazia. Itens vêm do saque das batalhas ou do mercado das cidades."
+
+#: scripts/ui/company_screen.gd
+msgid "%s and the shield"
+msgstr "%s e o escudo"
+
+#: scripts/ui/company_screen.gd
+msgid "replaces: %s"
+msgstr "no lugar de: %s"
+
+#: scripts/ui/company_screen.gd
+msgid "Equip"
+msgstr "Equipar"
+
+#: scripts/ui/main_menu.gd
+msgid "A mercenary company in search of gold and glory"
+msgstr "Uma companhia de mercenários em busca de ouro e glória"
+
+#: scripts/ui/main_menu.gd
+msgid "prototype · Godot 4.7"
+msgstr "protótipo · Godot 4.7"
+
+#: scripts/ui/main_menu.gd
+msgid "Continue"
+msgstr "Continuar"
+
+#: scripts/ui/main_menu.gd
+msgid "No saved campaign yet."
+msgstr "Nenhuma campanha salva ainda."
+
+#: scripts/ui/main_menu.gd
+msgid "New campaign"
+msgstr "Nova campanha"
+
+#: scripts/ui/main_menu.gd
+msgid "Load"
+msgstr "Carregar"
+
+#: scripts/ui/main_menu.gd
+msgid "Options"
+msgstr "Opções"
+
+#: scripts/ui/main_menu.gd
+msgid "Quit"
+msgstr "Sair"
+
+#: scripts/ui/main_menu.gd
+msgid "Language"
+msgstr "Idioma"
+
+#: scripts/ui/main_menu.gd
+msgid "Back  [Esc]"
+msgstr "Voltar  [Esc]"
+
+#: scripts/ui/main_menu.gd
+msgid "Start a new campaign?"
+msgstr "Começar uma nova campanha?"
+
+#: scripts/ui/main_menu.gd
+msgid "The autosave (%s) will be replaced by the new campaign.\nManual save slots are kept."
+msgstr "O salvamento automático (%s) será substituído pela nova campanha.\nOs espaços de save manuais continuam guardados."
+
+#: scripts/ui/main_menu.gd
+msgid "A new world"
+msgstr "Um novo mundo"
+
+#: scripts/ui/main_menu.gd
+msgid "Map size"
+msgstr "Tamanho do mapa"
+
+#: scripts/ui/main_menu.gd
+msgid "Enemies"
+msgstr "Inimigos"
+
+#: scripts/ui/main_menu.gd
+msgid "Water %"
+msgstr "Água %"
+
+#: scripts/ui/main_menu.gd
+msgid "Snow %"
+msgstr "Neve %"
+
+#: scripts/ui/main_menu.gd
+msgid "Desert %"
+msgstr "Deserto %"
+
+#: scripts/ui/main_menu.gd
+msgid "Forest %"
+msgstr "Floresta %"
+
+#: scripts/ui/main_menu.gd
+msgid "Mountains %"
+msgstr "Montanhas %"
+
+#: scripts/ui/main_menu.gd
+msgid "Rivers"
+msgstr "Rios"
+
+#: scripts/ui/main_menu.gd
+msgid "Cities"
+msgstr "Cidades"
+
+#: scripts/ui/main_menu.gd
+msgid "Towns"
+msgstr "Vilas"
+
+#: scripts/ui/main_menu.gd
+msgid "Villages"
+msgstr "Aldeias"
+
+#: scripts/ui/main_menu.gd
+msgid "Castles"
+msgstr "Castelos"
+
+#: scripts/ui/main_menu.gd
+msgid "Noble houses"
+msgstr "Casas nobres"
+
+#: scripts/ui/main_menu.gd
+msgid "Seed"
+msgstr "Semente"
+
+#: scripts/ui/main_menu.gd
+msgid "New seed"
+msgstr "Nova semente"
+
+#: scripts/ui/main_menu.gd
+msgid "Start the campaign"
+msgstr "Começar a campanha"
+
+#: scripts/ui/main_menu.gd
+msgid "%d city"
+msgstr "%d cidade"
+
+#: scripts/ui/main_menu.gd
+msgid "%d cities"
+msgstr "%d cidades"
+
+#: scripts/ui/main_menu.gd
+msgid "%d town"
+msgstr "%d vila"
+
+#: scripts/ui/main_menu.gd
+msgid "%d towns"
+msgstr "%d vilas"
+
+#: scripts/ui/main_menu.gd
+msgid "%d village"
+msgstr "%d aldeia"
+
+#: scripts/ui/main_menu.gd
+msgid "%d villages"
+msgstr "%d aldeias"
+
+#: scripts/ui/main_menu.gd
+msgid "%d castle"
+msgstr "%d castelo"
+
+#: scripts/ui/main_menu.gd
+msgid "%d castles"
+msgstr "%d castelos"
+
+#: scripts/ui/main_menu.gd
+msgid "%dx%d tiles · %s\n%s\n(generated in %d ms)"
+msgstr "%dx%d casas · %s\n%s\n(gerado em %d ms)"
+
+#: scripts/ui/main_menu.gd
+msgid "Noble houses: %s"
+msgstr "Casas nobres: %s"
+
+#: scripts/ui/main_menu.gd
+msgid "No noble houses: every settlement is free."
+msgstr "Sem casas nobres: todo povoado é livre."
+
+#: scripts/ui/main_menu.gd
+msgid "Could not load %s (corrupted file?)."
+msgstr "Não foi possível carregar o %s (arquivo corrompido?)."
+
+#: scripts/ui/market_view.gd
+msgid "%s Market"
+msgstr "Mercado de %s"
+
+#: scripts/ui/market_view.gd
+msgid "Gold: %d   ·   The market pays half price for what you sell."
+msgstr "Ouro: %d   ·   O mercado paga metade do preço pelo que você vender."
+
+#: scripts/ui/market_view.gd
+msgid "For sale"
+msgstr "À venda"
+
+#: scripts/ui/market_view.gd
+msgid "Your stash"
+msgstr "Sua bagagem"
+
+#: scripts/ui/market_view.gd
+msgid "Company (equip)"
+msgstr "Companhia (equipar)"
+
+#: scripts/ui/market_view.gd
+msgid "Back to town  [Esc]"
+msgstr "Voltar à cidade  [Esc]"
+
+#: scripts/ui/market_view.gd
+msgid "Nothing for sale. The stock changes every few days."
+msgstr "Nada à venda. O estoque muda a cada poucos dias."
+
+#: scripts/ui/market_view.gd
+msgid "Your stash is empty. Items come from battle loot."
+msgstr "Sua bagagem está vazia. Itens vêm do saque das batalhas."
+
+#: scripts/ui/market_view.gd
+msgid "Buy  %d"
+msgstr "Comprar  %d"
+
+#: scripts/ui/market_view.gd
+msgid "Sell  %d"
+msgstr "Vender  %d"
+
+#: scripts/ui/save_slots_list.gd
+msgid "Load game"
+msgstr "Carregar jogo"
+
+#: scripts/ui/save_slots_list.gd
+msgid "Save game"
+msgstr "Salvar jogo"
+
+#: scripts/ui/save_slots_list.gd
+msgid "The autosave updates on its own."
+msgstr "O salvamento automático é atualizado sozinho."
+
+#: scripts/ui/save_slots_list.gd
+msgid "Choose where to save the campaign."
+msgstr "Escolha onde guardar a campanha."
+
+#: scripts/ui/save_slots_list.gd
+msgid "Empty"
+msgstr "Vazio"
+
+#: scripts/ui/save_slots_list.gd
+msgid "Saved on %s"
+msgstr "Salvo em %s"
+
+#: scripts/ui/save_slots_list.gd
+msgid " · leader: %s"
+msgstr " · líder: %s"
+
+#: scripts/ui/save_slots_list.gd
+msgid "Save here"
+msgstr "Salvar aqui"
+
+#: scripts/ui/save_slots_list.gd
+msgid "Overwrite"
+msgstr "Sobrescrever"
+
+#: scripts/ui/world_hud.gd
+msgid "Gold: %d"
+msgstr "Ouro: %d"
+
+#: scripts/ui/world_hud.gd
+msgid "Day %d, %02d:00 (%s)"
+msgstr "Dia %d, %02d:00 (%s)"
+
+#: scripts/ui/world_hud.gd
+msgid "Idle"
+msgstr "Parado"
+
+#: scripts/ui/world_hud.gd
+msgid "Camped (paused)"
+msgstr "Acampado (pausado)"
+
+#: scripts/ui/world_hud.gd
+msgid "Camped, healing"
+msgstr "Acampado, curando"
+
+#: scripts/ui/world_hud.gd
+msgid "Paused"
+msgstr "Pausado"
+
+#: scripts/ui/world_hud.gd
+msgid "Traveling"
+msgstr "Viajando"
+
+#: scripts/ui/world_hud.gd
+msgid "Resume  [Space]"
+msgstr "Continuar  [Espaço]"
+
+#: scripts/ui/world_hud.gd
+msgid "Pause  [Space]"
+msgstr "Pausar  [Espaço]"
+
+#: scripts/ui/world_hud.gd
+msgid "Break camp  [R]"
+msgstr "Levantar acampamento  [R]"
+
+#: scripts/ui/world_hud.gd
+msgid "Camp  [R]"
+msgstr "Acampar  [R]"
+
+#: scripts/ui/world_hud.gd
+msgid "Company  (%d/%d)"
+msgstr "Companhia  (%d/%d)"
+
+#: scripts/ui/world_hud.gd
+msgid "View company  [I]"
+msgstr "Ver companhia  [I]"
+
+#: scripts/ui/world_hud.gd
+msgid "▲ Level up (%d)  [I]"
+msgstr "▲ Subir de nível (%d)  [I]"
+
+#: scripts/ui/world_hud.gd
+msgid "%s · lv %d · %d/day"
+msgstr "%s · nv %d · %d/dia"
+
+#: scripts/ui/world_hud.gd
+msgid "%s · lv %d · %s"
+msgstr "%s · nv %d · %s"
+
+#: scripts/ui/world_hud.gd
+msgid "Wages: %d gold per day"
+msgstr "Salários: %d de ouro por dia"
+
+#: scripts/ui/world_hud.gd
+msgid "(seat)"
+msgstr "(sede)"
+
+#: scripts/ui/world_hud.gd
+msgid "free settlement"
+msgstr "povoado livre"
+
+#: scripts/ui/world_hud.gd
+msgid "People: %s   ·   Gold: %d   ·   Company: %d/%d   ·   Wages: %d/day"
+msgstr "Povo: %s   ·   Ouro: %d   ·   Companhia: %d/%d   ·   Salários: %d/dia"
+
+#: scripts/ui/world_hud.gd
+msgid "Barracks — the garrison serves the house, not the highest bidder."
+msgstr "Quartel — a guarnição serve à casa, não a quem paga mais."
+
+#: scripts/ui/world_hud.gd
+msgid "Tavern — mercenaries looking for work"
+msgstr "Taverna — mercenários procurando trabalho"
+
+#: scripts/ui/world_hud.gd
+msgid "Nobody is looking for work. Come back in a few days."
+msgstr "Ninguém procurando trabalho. Volte daqui a alguns dias."
+
+#: scripts/ui/world_hud.gd
+msgid "%s and shield"
+msgstr "%s e escudo"
+
+#: scripts/ui/world_hud.gd
+msgid "Health %d · Attack %d · Defense %d · Aim %d · Initiative %d · Armor %d · Resolve %d"
+msgstr "Vida %d · Ataque %d · Defesa %d · Pontaria %d · Iniciativa %d · Armadura %d · Determ. %d"
+
+#: scripts/ui/world_hud.gd
+msgid "%d gold\n%d/day"
+msgstr "%d de ouro\n%d/dia"
+
+#: scripts/ui/world_hud.gd
+msgid "Hire"
+msgstr "Contratar"
+
+#: scripts/ui/world_hud.gd
+msgid "Inn: a night's rest heals all the wounded."
+msgstr "Estalagem: uma noite de descanso cura todos os feridos."
+
+#: scripts/ui/world_hud.gd
+msgid "Inn: nobody is wounded."
+msgstr "Estalagem: ninguém está ferido."
+
+#: scripts/ui/world_hud.gd
+msgid "Rest (%d gold)"
+msgstr "Descansar (%d de ouro)"
+
+#: scripts/ui/world_hud.gd
+msgid "Contract board"
+msgstr "Quadro de contratos"
+
+#: scripts/ui/world_hud.gd
+msgid "%s thanks you: %s won't trouble anyone again."
+msgstr "%s: «Obrigado! Com %s fora do caminho, ninguém mais será incomodado.»"
+
+#: scripts/ui/world_hud.gd
+msgid "Collect %d gold"
+msgstr "Receber %d de ouro"
+
+#: scripts/ui/world_hud.gd
+msgid "Accept"
+msgstr "Aceitar"
+
+#: scripts/ui/world_hud.gd
+msgid "You already have a contract in progress."
+msgstr "Você já tem um contrato em andamento."
+
+#: scripts/ui/world_hud.gd
+msgid "No contracts right now."
+msgstr "Nenhum contrato no momento."
+
+#: scripts/ui/world_hud.gd
+msgid "Quartermaster (%d items)"
+msgstr "Intendência (%d itens)"
+
+#: scripts/ui/world_hud.gd
+msgid "Market (%d items)"
+msgstr "Mercado (%d itens)"
+
+#: scripts/ui/world_hud.gd
+msgid "Leave  [Esc]"
+msgstr "Partir  [Esc]"
+
+#: scripts/ui/world_hud.gd
+msgid "Combat!"
+msgstr "Combate!"
+
+#: scripts/ui/world_hud.gd
+msgid "Ambush!"
+msgstr "Emboscada!"
+
+#: scripts/ui/world_hud.gd
+msgid "The company caught up with %s."
+msgstr "A companhia alcançou %s."
+
+#: scripts/ui/world_hud.gd
+msgid "%s fell upon the company!"
+msgstr "%s caiu sobre a companhia!"
+
+#: scripts/ui/world_hud.gd
+msgid "%s\n\nStrength: %s — %s\nYour company: %d fighters (the wounded fight with the health they have)."
+msgstr "%s\n\nPoder: %s — %s\nSua companhia: %d combatentes (os feridos lutam com a vida que têm)."
+
+#: scripts/ui/world_hud.gd
+msgid "Fight!"
+msgstr "Lutar!"
+
+#: scripts/ui/world_hud.gd
+msgid "One of its warbands is out roaming: it is not here now."
+msgstr "Um dos seus bandos está rondando por aí: não está aqui agora."
+
+#: scripts/ui/world_hud.gd
+msgid "%d of its warbands are out roaming: they are not here now."
+msgstr "%d dos seus bandos estão rondando por aí: não estão aqui agora."
+
+#: scripts/ui/world_hud.gd
+msgid "The company stands before the %s.\n\nGarrison: %s — %s%s\nYour company: %d fighters (the wounded fight with the health they have).\n\nDestroying it wins its hoard, and it will send out no more warbands."
+msgstr "A companhia está diante do %s.\n\nGuarnição: %s — %s%s\nSua companhia: %d combatentes (os feridos lutam com a vida que têm).\n\nDestruí-lo rende o seu tesouro, e ele não mandará mais bandos."
+
+#: scripts/ui/world_hud.gd
+msgid "Attack!"
+msgstr "Atacar!"
+
+#: scripts/ui/world_hud.gd
+msgid "Leave it  [Esc]"
+msgstr "Deixar para lá  [Esc]"
+
+#: scripts/ui/world_hud.gd
+msgid "END OF THE COMPANY"
+msgstr "FIM DA COMPANHIA"
+
+#: scripts/ui/world_hud.gd
+msgid "The company broke up on day %d, after %d victory(ies).\nOther mercenaries will tell this story in the taverns."
+msgstr "A companhia se desfez no dia %d, depois de %d vitória(s).\nOutros mercenários contarão essa história nas tavernas."
+
+#: scripts/ui/world_hud.gd
+msgid "Main menu"
+msgstr "Menu principal"
+
+#: scripts/ui/world_hud.gd
+msgid "Game paused"
+msgstr "Jogo pausado"
+
+#: scripts/ui/world_hud.gd
+msgid "Day %d, %02d:00  ·  %d gold"
+msgstr "Dia %d, %02d:00  ·  %d de ouro"
+
+#: scripts/ui/world_hud.gd
+msgid "Back to game  [Esc]"
+msgstr "Voltar ao jogo  [Esc]"
+
+#: scripts/ui/world_hud.gd
+msgid "Quit game"
+msgstr "Sair do jogo"
+
+#: scripts/ui/world_hud.gd
+msgid "The game also saves by itself every new day, when entering a town, before and after battles and when quitting."
+msgstr "O jogo também salva sozinho a cada novo dia, ao entrar num povoado, antes e depois das batalhas e ao sair."
+
+#: scripts/ui/world_hud.gd
+msgid "Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · Esc: menu"
+msgstr "Clique no mapa para viajar, num bando para atacar ou num povoado para entrar.\nCâmera: WASD ou botão direito · roda: zoom · C: centralizar · B: terras das casas · Esc: menu"
+
+#: scripts/ui/world_hud.gd
+msgid "Gear, stash and leveling up."
+msgstr "Equipamento, bagagem e subida de nível."
+
+#: scripts/ui/world_hud.gd
+msgid "Journal"
+msgstr "Diário"
+
+#: scripts/ui/world_hud.gd
+msgid "Time passes without traveling and the wounded heal faster."
+msgstr "O tempo passa sem viajar e os feridos se curam mais rápido."
+
+#: scripts/world/town.gd
+msgid "The elders"
+msgstr "Os anciãos"
+
+#: scripts/world/town.gd
+msgid "The city council"
+msgstr "O conselho da cidade"
+
+#: scripts/world/town.gd
+msgid "The castellan"
+msgstr "O castelão"
+
+#: scripts/world/town.gd
+msgid "The council"
+msgstr "O conselho"
+
+#: scripts/world/town.gd
+msgid "Soldiers and servants"
+msgstr "Soldados e criados"
+
+#: scripts/world/town.gd
+msgid "Humans"
+msgstr "Humanos"
+
+#: scripts/world/town.gd
+msgid "Humans and %s"
+msgstr "Humanos e %s"
+
+#: scripts/world/world_map.gd
+msgid "The company makes camp to tend to the wounded."
+msgstr "A companhia monta acampamento para cuidar dos feridos."
+
+#: scripts/world/world_map.gd
+msgid "Game saved to %s."
+msgstr "Jogo salvo no %s."
+
+#: scripts/world/world_map.gd
+msgid "Could not save to %s."
+msgstr "Não foi possível salvar no %s."
+
+#: scripts/world/world_map.gd
+msgid "Could not load %s."
+msgstr "Não foi possível carregar o %s."
+
+#: scripts/world/world_map.gd
+msgid "Noble houses' lands: shown."
+msgstr "Terras das casas nobres: visíveis."
+
+#: scripts/world/world_map.gd
+msgid "Noble houses' lands: hidden."
+msgstr "Terras das casas nobres: ocultas."
+
+#: scripts/world/world_map.gd
+msgid "You can't go through there."
+msgstr "Não dá para passar por aí."
+
+#: scripts/world/world_map.gd
+msgid "◆ Your contract's target"
+msgstr "◆ Alvo do seu contrato"
+
+#: scripts/world/world_map.gd
+msgid "Click to attack"
+msgstr "Clique para atacar"
+
+#: scripts/world/world_map.gd
+msgid "Lands of %s"
+msgstr "Terras da %s"
+
+#: scripts/world/world_map.gd
+msgid "Garrison: %s"
+msgstr "Guarnição: %s"
+
+#: scripts/world/world_map.gd
+msgid "%d of its warbands roam nearby"
+msgstr "%d dos seus bandos rondam por perto"
+
+#: scripts/world/world_map.gd
+msgid "One of its warbands roams nearby"
+msgstr "Um dos seus bandos ronda por perto"
+
+#: scripts/world/world_map.gd
+msgid "Click to attack (destroying it wins its hoard)"
+msgstr "Clique para atacar (destruí-lo rende o seu tesouro)"
+
+#: scripts/world/world_map.gd
+msgid "seat of the house"
+msgstr "sede da casa"
+
+#: scripts/world/world_map.gd
+msgid "Free settlement (no noble house)"
+msgstr "Povoado livre (sem casa nobre)"
+
+#: scripts/world/world_map.gd
+msgid "Click to visit: quartermaster and contracts"
+msgstr "Clique para visitar: intendência e contratos"
+
+#: scripts/world/world_map.gd
+msgid "People: %s"
+msgstr "Povo: %s"
+
+#: scripts/world/world_map.gd
+msgid "Click to visit: hire, rest, trade and contracts"
+msgstr "Clique para visitar: recrutar, descansar, comerciar e contratos"
+
+#: scripts/world/world_state.gd
+msgid "Bridge (fast travel)"
+msgstr "Ponte (viagem rápida)"
+
+#: scripts/world/world_state.gd
+msgid "Road (fast travel)"
+msgstr "Estrada (viagem rápida)"
+
+#: scripts/world/world_state.gd
+msgid "Track (fast travel)"
+msgstr "Trilha (viagem rápida)"
+
+#: scripts/world/world_state.gd
+msgid "Ford (slow crossing)"
+msgstr "Vau (travessia lenta)"
+
+#: scripts/world/world_state.gd
+msgid "River (impassable: find a bridge or a ford)"
+msgstr "Rio (intransitável: procure uma ponte ou um vau)"
+
+#: scripts/world/world_state.gd
+msgid "Forest (slow travel)"
+msgstr "Floresta (viagem lenta)"
+
+#: scripts/world/world_state.gd
+msgid "Snowy pine forest (slow travel)"
+msgstr "Pinheiral nevado (viagem lenta)"
+
+#: scripts/world/world_state.gd
+msgid "Scrub and palms (slow travel)"
+msgstr "Mato e palmeiras (viagem lenta)"
+
+#: scripts/world/world_state.gd
+msgid "Hills (very slow travel)"
+msgstr "Colinas (viagem muito lenta)"
+
+#: scripts/world/world_state.gd
+msgid "Snowy hills (very slow travel)"
+msgstr "Colinas nevadas (viagem muito lenta)"
+
+#: scripts/world/world_state.gd
+msgid "Dunes (very slow travel)"
+msgstr "Dunas (viagem muito lenta)"
+
+#: scripts/world/world_state.gd
+msgid "Mountains (impassable)"
+msgstr "Montanhas (intransitável)"
+
+#: scripts/world/world_state.gd
+msgid "Lake (impassable)"
+msgstr "Lago (intransitável)"
+
+#: scripts/world/world_state.gd
+msgid "Frozen lake (impassable)"
+msgstr "Lago congelado (intransitável)"
+
+#: scripts/world/world_state.gd
+msgid "Oasis (impassable)"
+msgstr "Oásis (intransitável)"
+
+#: scripts/world/world_state.gd
+msgid "Open field"
+msgstr "Campo aberto"
+
+#: scripts/world/world_state.gd
+msgid "Snowfield (slow travel)"
+msgstr "Campo nevado (viagem lenta)"
+
+#: scripts/world/world_state.gd
+msgid "Desert sands (slow travel)"
+msgstr "Areias do deserto (viagem lenta)"
+
+#: scripts/world/world_state.gd
+msgid "of the Heartlands"
+msgstr "das Terras Centrais"
+
+#: scripts/world/world_state.gd
+msgid "of the North"
+msgstr "do Norte"
+
+#: scripts/world/world_state.gd
+msgid "of the West"
+msgstr "do Oeste"
+
+#: scripts/world/world_state.gd
+msgid "of the East"
+msgstr "do Leste"
+
+#: scripts/world/world_state.gd
+msgid "of the South"
+msgstr "do Sul"
+
+#: scripts/world/world_state.gd
+msgid "of the Desert"
+msgstr "do Deserto"
+
+#: scripts/world/world_state.gd
+msgid "%s Castle"
+msgstr "Castelo de %s"
+
+#: scripts/world/world_state.gd
+msgid "House %s"
+msgstr "Casa %s"
+
+#. data table: item sword
+msgid "Sword"
+msgstr "Espada"
+
+#. data table: item sword
+msgid "Balanced and accurate. Standing still, you can strike twice in a turn."
+msgstr "Equilibrada e precisa. Parado, dá para golpear duas vezes no turno."
+
+#. data table: item broadsword
+msgid "Broadsword"
+msgstr "Espada larga"
+
+#. data table: item broadsword
+msgid "Quality steel: more damage, as quick as a common sword."
+msgstr "Aço de qualidade: mais dano, a mesma rapidez da espada comum."
+
+#. data table: item spear
+msgid "Spear"
+msgstr "Lança"
+
+#. data table: item spear
+msgid "Reaches 2 tiles: attacks from behind an ally in the front line. Can be used with a shield."
+msgstr "Alcança 2 casas: ataca por trás de um aliado na linha de frente. Dá para usar com escudo."
+
+#. data table: item war_spear
+msgid "War spear"
+msgstr "Lança de guerra"
+
+#. data table: item war_spear
+msgid "Broad steel head, two-handed. Reaches 2 tiles."
+msgstr "Ponta larga de aço, de duas mãos. Alcança 2 casas."
+
+#. data table: item axe
+msgid "Axe"
+msgstr "Machado"
+
+#. data table: item axe
+msgid "Heavy blows, but less accurate."
+msgstr "Golpes pesados, porém menos precisos."
+
+#. data table: item war_axe
+msgid "War axe"
+msgstr "Machado de guerra"
+
+#. data table: item war_axe
+msgid "Two-handed. Splits shields: the target's shield defense does not count. Slow and hard to land."
+msgstr "De duas mãos. Racha escudos: a defesa do escudo do alvo não conta. Lento e difícil de acertar."
+
+#. data table: item bow
+msgid "Bow"
+msgstr "Arco"
+
+#. data table: item bow
+msgid "Shoots from 2 to 6 tiles. Loses accuracy from 4 tiles on."
+msgstr "Dispara de 2 a 6 casas. Perde precisão a partir de 4 casas."
+
+#. data table: item longbow
+msgid "Longbow"
+msgstr "Arco longo"
+
+#. data table: item longbow
+msgid "Shoots from 2 to 7 tiles, with more force. Loses accuracy from 4 tiles on."
+msgstr "Dispara de 2 a 7 casas, com mais força. Perde precisão a partir de 4 casas."
+
+#. data table: item greatsword
+msgid "Greatsword"
+msgstr "Espadão"
+
+#. data table: item greatsword
+msgid "Two-handed sword: huge, accurate blows, but slow."
+msgstr "Espada de duas mãos: golpes enormes e certeiros, mas lentos."
+
+#. data table: item orc_cleaver
+msgid "Orc cleaver"
+msgstr "Cutelo orc"
+
+#. data table: item orc_cleaver
+msgid "A slab of black iron with an edge. Hits hard, misses often."
+msgstr "Uma laje de ferro negro com fio. Bate forte, erra muito."
+
+#. data table: item orc_axe
+msgid "Orc axe"
+msgstr "Machado orc"
+
+#. data table: item orc_axe
+msgid "A crescent of crude iron on a thick haft. Heavier than a common axe."
+msgstr "Um crescente de ferro bruto num cabo grosso. Mais pesado que um machado comum."
+
+#. data table: item spiked_club
+msgid "Spiked club"
+msgstr "Clava cravejada"
+
+#. data table: item spiked_club
+msgid "Iron spikes driven through a knotted club. Ignores 1 point of armor."
+msgstr "Cravos de ferro atravessados numa clava nodosa. Ignora 1 ponto de armadura."
+
+#. data table: item horn_bow
+msgid "Horn bow"
+msgstr "Arco de chifre"
+
+#. data table: item horn_bow
+msgid "A short orc bow of horn and sinew: a heavy pull, a heavy arrow. Shoots from 2 to 6 tiles."
+msgstr "Um arco orc curto, de chifre e tendão: puxada pesada, flecha pesada. Dispara de 2 a 6 casas."
+
+#. data table: item goblin_shiv
+msgid "Goblin shiv"
+msgstr "Faca goblin"
+
+#. data table: item goblin_shiv
+msgid "A jagged little blade. Quick: three stabs a turn standing still."
+msgstr "Uma laminazinha serrilhada. Rápida: três facadas por turno, parado."
+
+#. data table: item goblin_spear
+msgid "Goblin spear"
+msgstr "Lança goblin"
+
+#. data table: item goblin_spear
+msgid "A crooked pole with a scrap-iron point. Reaches 2 tiles."
+msgstr "Uma vara torta com ponta de sucata. Alcança 2 casas."
+
+#. data table: item goblin_bow
+msgid "Goblin bow"
+msgstr "Arco goblin"
+
+#. data table: item goblin_bow
+msgid "A small bow strung with gut. Weak, but quick to draw. Shoots from 2 to 5 tiles."
+msgstr "Um arquinho com corda de tripa. Fraco, mas rápido de puxar. Dispara de 2 a 5 casas."
+
+#. data table: item rusted_sword
+msgid "Rusted sword"
+msgstr "Espada enferrujada"
+
+#. data table: item rusted_sword
+msgid "An old grave-sword, pitted with rust. Still cuts."
+msgstr "Uma velha espada de túmulo, roída pela ferrugem. Ainda corta."
+
+#. data table: item old_spear
+msgid "Barrow spear"
+msgstr "Lança de túmulo"
+
+#. data table: item old_spear
+msgid "A spear from a barrow, its shaft black with age. Reaches 2 tiles."
+msgstr "Uma lança tirada de um túmulo, de haste negra de tão velha. Alcança 2 casas."
+
+#. data table: item bearded_axe
+msgid "Bearded axe"
+msgstr "Machado barbado"
+
+#. data table: item bearded_axe
+msgid "An old northern axe whose long beard hooks shields aside: the target's shield defense does not count."
+msgstr "Um velho machado do norte, cuja barba longa engancha e afasta escudos: a defesa do escudo do alvo não conta."
+
+#. data table: item flanged_mace
+msgid "Flanged mace"
+msgstr "Maça de flanges"
+
+#. data table: item flanged_mace
+msgid "Iron flanges that crush through mail. Ignores 2 points of armor."
+msgstr "Flanges de ferro que esmagam a cota de malha. Ignora 2 pontos de armadura."
+
+#. data table: item bite
+msgid "Bite"
+msgstr "Mordida"
+
+#. data table: item bite
+msgid "Fangs."
+msgstr "Presas."
+
+#. data table: item warg_bite
+msgid "Crushing bite"
+msgstr "Mordida esmagadora"
+
+#. data table: item warg_bite
+msgid "Jaws that break bones."
+msgstr "Mandíbulas que quebram ossos."
+
+#. data table: item fangs
+msgid "Venom fangs"
+msgstr "Presas venenosas"
+
+#. data table: item fangs
+msgid "Fangs that slip between the plates. Ignores 1 point of armor."
+msgstr "Presas que passam entre as placas. Ignora 1 ponto de armadura."
+
+#. data table: item brood_fangs
+msgid "Brood-mother's fangs"
+msgstr "Presas da aranha-mãe"
+
+#. data table: item brood_fangs
+msgid "Fangs as long as daggers. Ignores 2 points of armor."
+msgstr "Presas longas como punhais. Ignora 2 pontos de armadura."
+
+#. data table: item gambeson
+msgid "Padded gambeson"
+msgstr "Gibão acolchoado"
+
+#. data table: item leather_armor
+msgid "Leather cuirass"
+msgstr "Couraça de couro"
+
+#. data table: item chainmail
+msgid "Chainmail"
+msgstr "Cota de malha"
+
+#. data table: item plate_armor
+msgid "Plate cuirass"
+msgstr "Peitoral de placas"
+
+#. data table: item hood
+msgid "Hood"
+msgstr "Capuz"
+
+#. data table: item helmet
+msgid "Iron helmet"
+msgstr "Elmo de ferro"
+
+#. data table: item closed_helmet
+msgid "Closed helmet"
+msgstr "Elmo fechado"
+
+#. data table: item wooden_shield
+msgid "Wooden shield"
+msgstr "Escudo de madeira"
+
+#. data table: item reinforced_shield
+msgid "Reinforced shield"
+msgstr "Escudo reforçado"
+
+#. data table: class swordsman
+msgid "Swordsman"
+msgstr "Espadachim"
+
+#. data table: class swordsman
+msgid "Swordsmen"
+msgstr "Espadachins"
+
+#. data table: class spearman
+msgid "Spearman"
+msgstr "Lanceiro"
+
+#. data table: class spearman
+msgid "Spearmen"
+msgstr "Lanceiros"
+
+#. data table: class archer
+msgid "Archer"
+msgstr "Arqueiro"
+
+#. data table: class archer
+msgid "Archers"
+msgstr "Arqueiros"
+
+#. data table: class raider
+msgid "Raider"
+msgstr "Saqueador"
+
+#. data table: class raider_archer
+msgid "Raider Archer"
+msgstr "Atirador Saqueador"
+
+#. data table: class raider_archer
+msgid "Raider Archers"
+msgstr "Atiradores Saqueadores"
+
+#. data table: class raider_chief
+msgid "Raider Chief"
+msgstr "Chefe Saqueador"
+
+#. data table: class raider_chief
+msgid "Raider Chiefs"
+msgstr "Chefes Saqueadores"
+
+#. data table: class orc_warrior
+msgid "Orc Warrior"
+msgstr "Guerreiro Orc"
+
+#. data table: class orc_warrior
+msgid "Orc Warriors"
+msgstr "Guerreiros Orcs"
+
+#. data table: class orc_archer
+msgid "Orc Archer"
+msgstr "Arqueiro Orc"
+
+#. data table: class orc_archer
+msgid "Orc Archers"
+msgstr "Arqueiros Orcs"
+
+#. data table: class orc_warlord
+msgid "Orc Warlord"
+msgstr "Senhor da Guerra Orc"
+
+#. data table: class orc_warlord
+msgid "Orc Warlords"
+msgstr "Senhores da Guerra Orcs"
+
+#. data table: class goblin_skirmisher
+msgid "Goblin Skirmisher"
+msgstr "Escaramuçador Goblin"
+
+#. data table: class goblin_skirmisher
+msgid "Goblin Skirmishers"
+msgstr "Escaramuçadores Goblins"
+
+#. data table: class goblin_archer
+msgid "Goblin Archer"
+msgstr "Arqueiro Goblin"
+
+#. data table: class goblin_archer
+msgid "Goblin Archers"
+msgstr "Arqueiros Goblins"
+
+#. data table: class goblin_boss
+msgid "Goblin Boss"
+msgstr "Chefe Goblin"
+
+#. data table: class goblin_boss
+msgid "Goblin Bosses"
+msgstr "Chefes Goblins"
+
+#. data table: class skeleton
+msgid "Skeleton"
+msgstr "Esqueleto"
+
+#. data table: class skeleton
+msgid "Skeletons"
+msgstr "Esqueletos"
+
+#. data table: class draugr
+msgid "Draugr"
+msgstr "Draugr"
+
+#. data table: class draugr
+msgid "Draugar"
+msgstr "Draugar"
+
+#. data table: class draugr_lord
+msgid "Draugr Lord"
+msgstr "Senhor Draugr"
+
+#. data table: class draugr_lord
+msgid "Draugr Lords"
+msgstr "Senhores Draugar"
+
+#. data table: class wolf
+msgid "Wolf"
+msgstr "Lobo"
+
+#. data table: class wolf
+msgid "Wolves"
+msgstr "Lobos"
+
+#. data table: class warg
+msgid "Warg"
+msgstr "Warg"
+
+#. data table: class warg
+msgid "Wargs"
+msgstr "Wargs"
+
+#. data table: class giant_spider
+msgid "Giant Spider"
+msgstr "Aranha Gigante"
+
+#. data table: class giant_spider
+msgid "Giant Spiders"
+msgstr "Aranhas Gigantes"
+
+#. data table: class spider_broodmother
+msgid "Spider Broodmother"
+msgstr "Aranha-Mãe"
+
+#. data table: class spider_broodmother
+msgid "Spider Broodmothers"
+msgstr "Aranhas-Mães"
+
+#. data table: faction bandits
+msgid "Bandits"
+msgstr "Bandidos"
+
+#. data table: faction bandits
+msgid "%s's warband"
+msgstr "Bando de %s"
+
+#. data table: faction orcs
+msgid "Orcs"
+msgstr "Orcs"
+
+#. data table: faction goblins
+msgid "Goblins"
+msgstr "Goblins"
+
+#. data table: faction goblins
+msgid "%s's gang"
+msgstr "Gangue de %s"
+
+#. data table: faction undead
+msgid "Undead"
+msgstr "Mortos-vivos"
+
+#. data table: faction undead
+msgid "The restless dead"
+msgstr "Os mortos inquietos"
+
+#. data table: faction wolves
+msgid "A wolf pack"
+msgstr "Uma alcateia"
+
+#. data table: faction spiders
+msgid "Giant spiders"
+msgstr "Aranhas gigantes"
+
+#. data table: faction spiders
+msgid "A spider brood"
+msgstr "Uma ninhada de aranhas"
+
+#. data table: beast wolf_grey
+msgid "Grey wolf"
+msgstr "Lobo cinzento"
+
+#. data table: beast wolf_black
+msgid "Black wolf"
+msgstr "Lobo negro"
+
+#. data table: beast wolf_snow
+msgid "Snow wolf"
+msgstr "Lobo das neves"
+
+#. data table: beast wolf_red
+msgid "Red wolf"
+msgstr "Lobo vermelho"
+
+#. data table: beast wolf_scarred
+msgid "Scarred wolf"
+msgstr "Lobo marcado"
+
+#. data table: beast wolf_mangy
+msgid "Mangy wolf"
+msgstr "Lobo sarnento"
+
+#. data table: beast wolf_brindled
+msgid "Brindled wolf"
+msgstr "Lobo rajado"
+
+#. data table: beast spider_black
+msgid "Black spider"
+msgstr "Aranha negra"
+
+#. data table: beast spider_cave
+msgid "Cave spider"
+msgstr "Aranha das cavernas"
+
+#. data table: beast spider_venom
+msgid "Venom spider"
+msgstr "Aranha venenosa"
+
+#. data table: beast spider_skullback
+msgid "Skull-backed broodmother"
+msgstr "Aranha-mãe dorso-de-caveira"
+
+#. data table: race human
+msgid "Human"
+msgstr "Humano"
+
+#. data table: race dwarf
+msgid "Dwarf"
+msgstr "Anão"
+
+#. data table: race dwarf
+msgid "Dwarves"
+msgstr "Anões"
+
+#. data table: race dwarf epithet
+msgid "Ironbeard"
+msgstr "Barba-de-Ferro"
+
+#. data table: race dwarf epithet
+msgid "Stonefoot"
+msgstr "Pé-de-Pedra"
+
+#. data table: race dwarf epithet
+msgid "the Stout"
+msgstr "o Atarracado"
+
+#. data table: race dwarf epithet
+msgid "Hammer"
+msgstr "Martelo"
+
+#. data table: race dwarf epithet
+msgid "Anvil"
+msgstr "Bigorna"
+
+#. data table: race dwarf epithet
+msgid "the Red"
+msgstr "o Ruivo"
+
+#. data table: race dwarf epithet
+msgid "Copperfist"
+msgstr "Punho-de-Cobre"
+
+#. data table: race dwarf epithet
+msgid "the Old"
+msgstr "o Velho"
+
+#. data table: race elf
+msgid "Elf"
+msgstr "Elfo"
+
+#. data table: race elf
+msgid "Elves"
+msgstr "Elfos"
+
+#. data table: race elf epithet
+msgid "Silverleaf"
+msgstr "Folha-de-Prata"
+
+#. data table: race elf epithet
+msgid "the Silent"
+msgstr "o Silente"
+
+#. data table: race elf epithet
+msgid "Mooneye"
+msgstr "Olho-de-Lua"
+
+#. data table: race elf epithet
+msgid "Lightbow"
+msgstr "Arco-Leve"
+
+#. data table: race elf epithet
+msgid "Windstep"
+msgstr "Passo-de-Vento"
+
+#. data table: race elf epithet
+msgid "the Pale"
+msgstr "o Pálido"
+
+#. data table: race centaur
+msgid "Centaur"
+msgstr "Centauro"
+
+#. data table: race centaur
+msgid "Centaurs"
+msgstr "Centauros"
+
+#. data table: race centaur epithet
+msgid "Hardhoof"
+msgstr "Casco-Duro"
+
+#. data table: race centaur epithet
+msgid "Blackmane"
+msgstr "Crina-Negra"
+
+#. data table: race centaur epithet
+msgid "the Swift"
+msgstr "o Veloz"
+
+#. data table: race centaur epithet
+msgid "Fourwinds"
+msgstr "Quatro-Ventos"
+
+#. data table: race centaur epithet
+msgid "Longstride"
+msgstr "Galope-Largo"
+
+#. data table: race centaur epithet
+msgid "the Bold"
+msgstr "o Bravo"
+
+#. data table: race winged
+msgid "Winged"
+msgstr "Alado"
+
+#. data table: race winged
+msgid "Winged folk"
+msgstr "Alados"
+
+#. data table: race winged epithet
+msgid "Crookbeak"
+msgstr "Bico-Torto"
+
+#. data table: race winged epithet
+msgid "Tornwing"
+msgstr "Asa-Rota"
+
+#. data table: race winged epithet
+msgid "Whitefeather"
+msgstr "Pena-Branca"
+
+#. data table: race winged epithet
+msgid "the Hawk"
+msgstr "o Gavião"
+
+#. data table: race winged epithet
+msgid "Sharpclaw"
+msgstr "Garra-Fina"
+
+#. data table: race winged epithet
+msgid "Falconeye"
+msgstr "Olho-de-Falcão"
+
+#. data table: race orc
+msgid "Orc"
+msgstr "Orc"
+
+#. data table: race orc epithet
+msgid "Skullsplitter"
+msgstr "Racha-Crânio"
+
+#. data table: race orc epithet
+msgid "the Black"
+msgstr "o Negro"
+
+#. data table: race orc epithet
+msgid "Ironjaw"
+msgstr "Queixo-de-Ferro"
+
+#. data table: race orc epithet
+msgid "Gutripper"
+msgstr "Rasga-Tripas"
+
+#. data table: race orc epithet
+msgid "One-Eye"
+msgstr "Caolho"
+
+#. data table: race orc epithet
+msgid "Bonecrusher"
+msgstr "Quebra-Ossos"
+
+#. data table: race orc epithet
+msgid "the Red Tusk"
+msgstr "Presa-Rubra"
+
+#. data table: race goblin
+msgid "Goblin"
+msgstr "Goblin"
+
+#. data table: race goblin epithet
+msgid "the Sneak"
+msgstr "o Sorrateiro"
+
+#. data table: race goblin epithet
+msgid "Quickfingers"
+msgstr "Dedos-Ligeiros"
+
+#. data table: race goblin epithet
+msgid "Earbiter"
+msgstr "Morde-Orelha"
+
+#. data table: race goblin epithet
+msgid "the Rat"
+msgstr "o Rato"
+
+#. data table: race goblin epithet
+msgid "Stabber"
+msgstr "Furador"
+
+#. data table: race goblin epithet
+msgid "Muckfoot"
+msgstr "Pé-de-Lama"
+
+#. data table: race draugr epithet
+msgid "the Barrow-King"
+msgstr "o Rei do Túmulo"
+
+#. data table: race draugr epithet
+msgid "Graveborn"
+msgstr "Nascido-da-Cova"
+
+#. data table: race draugr epithet
+msgid "Frostbeard"
+msgstr "Barba-de-Gelo"
+
+#. data table: race draugr epithet
+msgid "the Hollow"
+msgstr "o Oco"
+
+#. data table: race draugr epithet
+msgid "Coldhand"
+msgstr "Mão-Fria"
+
+#. data table: race draugr epithet
+msgid "the Unburied"
+msgstr "o Insepulto"
+
+#. data table: race beast
+msgid "Beast"
+msgstr "Fera"
+
+#. data table: race beast
+msgid "Beasts"
+msgstr "Feras"
+
+#. data table: epithet
+msgid "Steadyhand"
+msgstr "Mão-Firme"
+
+#. data table: epithet
+msgid "Crooktooth"
+msgstr "Dente-Torto"
+
+#. data table: epithet
+msgid "the Quiet"
+msgstr "o Calado"
+
+#. data table: epithet
+msgid "Sharpeye"
+msgstr "Olho-Vivo"
+
+#. data table: epithet
+msgid "the Lame"
+msgstr "o Manco"
+
+#. data table: epithet
+msgid "Lightfoot"
+msgstr "Pé-Leve"
+
+#. data table: epithet
+msgid "the Young"
+msgstr "o Moço"
+
+#. data table: epithet
+msgid "Greybeard"
+msgstr "Barba-Cinza"
+
+#. data table: epithet
+msgid "the Stubborn"
+msgstr "o Teimoso"
+
+#. data table: epithet
+msgid "Scarface"
+msgstr "Cara-Cortada"
+
+#. data table: race trait versatile
+msgid "Versatile"
+msgstr "Versátil"
+
+#. data table: race trait versatile
+msgid "Learns fast: gains 10% more XP."
+msgstr "Aprende rápido: ganha 10% a mais de XP."
+
+#. data table: race trait thick_skin
+msgid "Thick skin"
+msgstr "Couro grosso"
+
+#. data table: race trait thick_skin
+msgid "+1 natural armor, added to the gear's armor."
+msgstr "+1 de armadura natural, somada à do equipamento."
+
+#. data table: race trait forest_born
+msgid "Forest-born"
+msgstr "Filho do bosque"
+
+#. data table: race trait forest_born
+msgid "Trees do not block their ranged attacks (rocks still do)."
+msgstr "Árvores não bloqueiam os ataques à distância dele (pedras ainda bloqueiam)."
+
+#. data table: race trait gallop
+msgid "Gallop"
+msgstr "Galope"
+
+#. data table: race trait gallop
+msgid "The first 2 tiles moved each turn cost no AP."
+msgstr "As 2 primeiras casas que anda em cada turno não gastam PA."
+
+#. data table: race trait flight
+msgid "Flight"
+msgstr "Voo"
+
+#. data table: race trait flight
+msgid "Flies over rocks, trees and other people (without stopping on top). Leaving an enemy's side still gives a free attack. Only flies in light armor (gambeson, leather or none)."
+msgstr "Voa por cima de pedras, árvores e outras pessoas (sem parar em cima). Sair de perto de um inimigo ainda dá ataque livre. Só voa com armadura leve (gibão, couro ou nenhuma)."
+
+#. data table: race trait undead
+msgid "Feels no fear: never shaken, never flees."
+msgstr "Não sente medo: nunca fica abalado, nunca foge."
+
+#. data table: race trait nimble
+msgid "Nimble"
+msgstr "Ágil"
+
+#. data table: race trait nimble
+msgid "Small and slippery: enemies get 15 less to hit it with free attacks."
+msgstr "Pequeno e escorregadio: os inimigos têm 15 a menos para acertá-lo com ataques livres."
+
+#. data table: talent sturdy
+msgid "Sturdy"
+msgstr "Robusto"
+
+#. data table: talent sturdy
+msgid "+10 max Health."
+msgstr "+10 de Vida máxima."
+
+#. data table: talent quick_learner
+msgid "Quick learner"
+msgstr "Aprendiz"
+
+#. data table: talent quick_learner
+msgid "Gains 20% more XP."
+msgstr "Ganha 20% a mais de XP."
+
+#. data table: talent broad_back
+msgid "Broad back"
+msgstr "Costas largas"
+
+#. data table: talent broad_back
+msgid "Gear weight takes only half as much Initiative."
+msgstr "O peso do equipamento tira só metade da Iniciativa."
+
+#. data table: talent fleet_footed
+msgid "Fleet-footed"
+msgstr "Pés ligeiros"
+
+#. data table: talent fleet_footed
+msgid "Free attacks against them hit 25% less often."
+msgstr "Ataques livres contra ele acertam 25% menos."
+
+#. data table: talent shieldbearer
+msgid "Shieldbearer"
+msgstr "Escudeiro"
+
+#. data table: talent shieldbearer
+msgid "The shield defends 50% more and Shield Wall costs 2 AP less."
+msgstr "O escudo defende 50% mais e a Parede de escudos custa 2 PA a menos."
+
+#. data table: talent arcing_shot
+msgid "Arcing shot"
+msgstr "Tiro por cima"
+
+#. data table: talent arcing_shot
+msgid "People in the way do not hinder their arrows."
+msgstr "Gente no caminho não atrapalha as flechas dele."
+
+#. data table: talent fearless
+msgid "Fearless"
+msgstr "Destemido"
+
+#. data table: talent fearless
+msgid "+10 Resolve and never flees (at worst becomes shaken)."
+msgstr "+10 de Determinação e nunca foge (no máximo fica abalado)."
+
+#. data table: talent sentinel
+msgid "Sentinel"
+msgstr "Sentinela"
+
+#. data table: talent sentinel
+msgid "Their free attacks hit 15% more often."
+msgstr "Os ataques livres dele acertam 15% mais."
+
+#. data table: talent eagle_eye
+msgid "Eagle eye"
+msgstr "Olho de águia"
+
+#. data table: talent eagle_eye
+msgid "Bows reach 1 tile farther and lose only half the accuracy with distance."
+msgstr "Arcos alcançam 1 casa a mais e perdem só metade da precisão com a distância."
+
+#. data table: talent brute_force
+msgid "Brute force"
+msgstr "Força bruta"
+
+#. data table: talent brute_force
+msgid "Two-handed melee weapons cost 1 AP less."
+msgstr "Armas de duas mãos de corpo a corpo custam 1 PA a menos."
+
+#. data table: talent executioner
+msgid "Executioner"
+msgstr "Executor"
+
+#. data table: talent executioner
+msgid "+30% damage against anyone below half health."
+msgstr "+30% de dano contra quem tem menos da metade da vida."
+
+#. data table: talent war_cry
+msgid "War cry"
+msgstr "Grito de guerra"
+
+#. data table: talent war_cry
+msgid "Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale."
+msgstr "Habilidade (5 PA, uma vez por batalha): ele e os aliados a até 3 casas melhoram um passo na moral."
+
+#. data table: injury broken_ribs
+msgid "Broken ribs"
+msgstr "Costelas quebradas"
+
+#. data table: injury wounded_arm
+msgid "Wounded arm"
+msgstr "Braço ferido"
+
+#. data table: injury wounded_leg
+msgid "Wounded leg"
+msgstr "Perna ferida"
+
+#. data table: injury concussion
+msgid "Concussion"
+msgstr "Concussão"
+
+#. data table: injury swollen_eye
+msgid "Swollen eye"
+msgstr "Olho inchado"
+
+#. data table: morale
+msgid "Steady"
+msgstr "Firme"
+
+#. data table: morale
+msgid "Shaken"
+msgstr "Abalado"
+
+#. data table: morale
+msgid "Fleeing"
+msgstr "Fugindo"
+
+#. data table: gear slot weapon
+msgid "Weapon"
+msgstr "Arma"
+
+#. data table: gear slot head
+msgid "Helmet"
+msgstr "Elmo"
+
+#. data table: gear slot shield
+msgid "Shield"
+msgstr "Escudo"
+
+#. data table: world preset small
+msgid "Small"
+msgstr "Pequeno"
+
+#. data table: world preset medium
+msgid "Medium"
+msgstr "Médio"
+
+#. data table: world preset large
+msgid "Large"
+msgstr "Grande"
+
+#. data table: world preset frozen_north
+msgid "Frozen North"
+msgstr "Norte Gelado"
+
+#. data table: world preset civilized
+msgid "Civilized"
+msgstr "Civilizado"
+
+#. data table: world preset wild_lands
+msgid "Wild Lands"
+msgstr "Terras Selvagens"
+
+#. data table: world density
+msgid "Low"
+msgstr "Poucos"
+
+#. data table: world density
+msgid "Normal"
+msgstr "Normal"
+
+#. data table: world density
+msgid "High"
+msgstr "Muitos"
+
+#. data table: lair bandit_camp
+msgid "Bandit camp"
+msgstr "Acampamento de bandidos"
+
+#. data table: lair orc_warcamp
+msgid "Orc warcamp"
+msgstr "Acampamento de guerra orc"
+
+#. data table: lair goblin_den
+msgid "Goblin den"
+msgstr "Covil de goblins"
+
+#. data table: lair undead_barrow
+msgid "Undead barrow"
+msgstr "Túmulo de mortos-vivos"
+
+#. data table: lair wolf_den
+msgid "Wolf den"
+msgstr "Covil de lobos"
+
+#. data table: lair spider_nest
+msgid "Spider nest"
+msgstr "Ninho de aranhas"
+
+#. data table: settlement kind village
+msgid "Village"
+msgstr "Aldeia"
+
+#. data table: settlement kind town
+msgid "Town"
+msgstr "Vila"
+
+#. data table: settlement kind city
+msgid "City"
+msgstr "Cidade"
+
+#. data table: settlement kind castle
+msgid "Castle"
+msgstr "Castelo"
+
+#. data table: warband strength
+msgid "Weak"
+msgstr "Fraco"
+
+#. data table: warband strength
+msgid "Strong"
+msgstr "Forte"
+
+#. data table: warband strength
+msgid "Very strong"
+msgstr "Muito forte"
+
+#. data table: region
+msgid "the Heartlands"
+msgstr "Terras Centrais"
+
+#. data table: region
+msgid "the North"
+msgstr "Norte"
+
+#. data table: region
+msgid "the West"
+msgstr "Oeste"
+
+#. data table: region
+msgid "the East"
+msgstr "Leste"
+
+#. data table: region
+msgid "the South"
+msgstr "Sul"
+
+#. data table: region
+msgid "the Desert"
+msgstr "Deserto"

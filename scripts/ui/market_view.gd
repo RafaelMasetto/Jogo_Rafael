@@ -20,10 +20,10 @@ func _init(for_town: Town) -> void:
 
 func _rebuild() -> void:
 	UIStyle.clear_children(self)
-	var title := UIStyle.label("%s Market" % town.display_name, 28, UIStyle.GOLD)
+	var title := UIStyle.label(tr("%s Market") % town.display_name, 28, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
-	var sub := UIStyle.label("Gold: %d   ·   The market pays half price for what you sell." % Game.gold, 14, UIStyle.MUTED)
+	var sub := UIStyle.label(tr("Gold: %d   ·   The market pays half price for what you sell.") % Game.gold, 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(sub)
 
@@ -31,17 +31,17 @@ func _rebuild() -> void:
 	cols.add_theme_constant_override("separation", 16)
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(cols)
-	cols.add_child(_build_list("For sale", _sorted_indices(town.market), town.market, true))
+	cols.add_child(_build_list(tr("For sale"), _sorted_indices(town.market), town.market, true))
 	cols.add_child(VSeparator.new())
-	cols.add_child(_build_list("Your stash", _sorted_indices(Game.stash), Game.stash, false))
+	cols.add_child(_build_list(tr("Your stash"), _sorted_indices(Game.stash), Game.stash, false))
 
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
-	var company := UIStyle.button("Company (equip)", 240)
+	var company := UIStyle.button(tr("Company (equip)"), 240)
 	company.pressed.connect(func(): company_requested.emit())
 	buttons.add_child(company)
-	var back := UIStyle.button("Back to town  [Esc]", 240)
+	var back := UIStyle.button(tr("Back to town  [Esc]"), 240)
 	back.pressed.connect(func(): closed.emit())
 	buttons.add_child(back)
 	add_child(buttons)
@@ -65,8 +65,8 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 	col.add_theme_constant_override("separation", 4)
 	col.add_child(UIStyle.label(heading, 17, UIStyle.GOLD))
 	if indices.is_empty():
-		var empty_text := "Nothing for sale. The stock changes every few days." if buying \
-			else "Your stash is empty. Items come from battle loot."
+		var empty_text := tr("Nothing for sale. The stock changes every few days.") if buying \
+			else tr("Your stash is empty. Items come from battle loot.")
 		col.add_child(UIStyle.label(empty_text, 13, UIStyle.MUTED))
 		return col
 	var scroll := ScrollContainer.new()
@@ -88,7 +88,7 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 		text.add_child(UIStyle.label(GameData.item_summary(id), 12, UIStyle.MUTED))
 		row.add_child(text)
 		var price := int(GameData.item(id).get("price", 0)) if buying else GameData.sell_price(id)
-		var b := UIStyle.button(("Buy  %d" if buying else "Sell  %d") % price, 140)
+		var b := UIStyle.button((tr("Buy  %d") if buying else tr("Sell  %d")) % price, 140)
 		b.custom_minimum_size.y = 34
 		if buying:
 			b.disabled = Game.gold < price

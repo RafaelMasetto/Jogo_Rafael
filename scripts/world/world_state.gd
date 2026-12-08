@@ -164,29 +164,40 @@ func travel_cost(c: Vector2i) -> float:
 
 func terrain_description(c: Vector2i) -> String:
 	if bridges.has(c):
-		return "Bridge (fast travel)"
+		return Loc.t("Bridge (fast travel)")
 	if road.has(c):
-		return "Road (fast travel)"
+		return Loc.t("Road (fast travel)")
 	if track.has(c):
-		return "Track (fast travel)"
+		return Loc.t("Track (fast travel)")
 	if fords.has(c):
-		return "Ford (slow crossing)"
+		return Loc.t("Ford (slow crossing)")
 	if river.has(c):
-		return "River (impassable: find a bridge or a ford)"
+		return Loc.t("River (impassable: find a bridge or a ford)")
 	var cl := climate_at(c)
-	var text := "Open field"
 	match terrain_at(c):
 		Terrain.FOREST:
-			text = ["Forest", "Snowy pine forest", "Scrub and palms"][cl] + " (slow travel)"
+			return [Loc.t("Forest (slow travel)"), Loc.t("Snowy pine forest (slow travel)"),
+				Loc.t("Scrub and palms (slow travel)")][cl]
 		Terrain.HILLS:
-			text = ["Hills", "Snowy hills", "Dunes"][cl] + " (very slow travel)"
+			return [Loc.t("Hills (very slow travel)"), Loc.t("Snowy hills (very slow travel)"),
+				Loc.t("Dunes (very slow travel)")][cl]
 		Terrain.MOUNTAIN:
-			text = "Mountains (impassable)"
+			return Loc.t("Mountains (impassable)")
 		Terrain.WATER:
-			text = ["Lake", "Frozen lake", "Oasis"][cl] + " (impassable)"
-		_:
-			text = ["Open field", "Snowfield (slow travel)", "Desert sands (slow travel)"][cl]
-	return text
+			return [Loc.t("Lake (impassable)"), Loc.t("Frozen lake (impassable)"), Loc.t("Oasis (impassable)")][cl]
+	return [Loc.t("Open field"), Loc.t("Snowfield (slow travel)"), Loc.t("Desert sands (slow travel)")][cl]
+
+
+## A region's name in the player's language ("the North").
+static func region_name(region: int) -> String:
+	return Loc.t(REGION_NAMES[clampi(region, 0, REGION_NAMES.size() - 1)])
+
+
+## "of the North": goes after a settlement kind ("Village of the North").
+static func region_of(region: int) -> String:
+	var names := [Loc.t("of the Heartlands"), Loc.t("of the North"), Loc.t("of the West"), Loc.t("of the East"),
+		Loc.t("of the South"), Loc.t("of the Desert")]
+	return names[clampi(region, 0, names.size() - 1)]
 
 
 ## Kind of battlefield, by the terrain where the fight happens.
@@ -862,7 +873,7 @@ func _place_settlements(rng: RandomNumberGenerator, accept_partial: bool) -> boo
 			t.cell = c
 			t.region = region_at(c)
 			var base := WorldNames.settlement_name(t.region, rng, used_names)
-			t.display_name = base + " Castle" if kind == "castle" else base
+			t.display_name = Loc.t("%s Castle") % base if kind == "castle" else base  # a name: kept in the language it was made in
 			towns.append(t)
 	# The company starts in the city or town closest to the middle of the map, in the Heartlands
 	# if any stands there; otherwise at least on temperate land (not in the snow or the desert).
@@ -1183,7 +1194,7 @@ func _found_houses(rng: RandomNumberGenerator) -> void:
 		var seat: Town = seats[i]
 		var h := NobleHouse.new()
 		h.id = i
-		h.display_name = "House " + WorldNames.house_name(seat.region, rng, used)
+		h.display_name = Loc.t("House %s") % WorldNames.house_name(seat.region, rng, used)
 		var pair: Array = NobleHouse.COLORS[colors[i % colors.size()]]
 		h.color = Color(pair[0])
 		h.charge_color = Color(pair[1])

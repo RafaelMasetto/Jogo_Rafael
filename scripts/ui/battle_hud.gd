@@ -74,7 +74,7 @@ func _process(_delta: float) -> void:
 # ------------------------------------------------------------------ API used by the battle
 
 func set_round(n: int) -> void:
-	_round_label.text = "Round %d" % n
+	_round_label.text = tr("Round %d") % n
 
 
 func log_message(text: String) -> void:
@@ -107,14 +107,14 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 		box.tooltip_text = "%s (%s)" % [u.data.display_name, u.data.full_title()]
 		if u.is_fleeing():
 			box.modulate = Color(1, 1, 1, 0.5)
-			box.tooltip_text += " — fleeing"
-		var tr := TextureRect.new()
-		tr.texture = u.portrait
-		tr.custom_minimum_size = Vector2(32, 40)
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_child(tr)
+			box.tooltip_text += " — " + tr("fleeing")
+		var pic := TextureRect.new()
+		pic.texture = u.portrait
+		pic.custom_minimum_size = Vector2(32, 40)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(pic)
 		_queue_box.add_child(box)
 
 
@@ -126,12 +126,12 @@ func show_unit(u: BattleUnit) -> void:
 	var w := d.weapon()
 	_portrait.texture = u.portrait
 	_name_label.text = d.display_name
-	var side := "Your company" if u.team == GameData.TEAM_PLAYER else "Enemy"
-	_class_label.text = "%s  ·  Level %d  ·  %s" % [d.full_title(), d.level, side]
+	var side := tr("Your company") if u.team == GameData.TEAM_PLAYER else tr("Enemy")
+	_class_label.text = tr("%s  ·  Level %d  ·  %s") % [d.full_title(), d.level, side]
 	_hp_bar.max_value = d.max_hp
 	_hp_bar.value = d.hp
 	_hp_bar.add_theme_stylebox_override("fill", UIStyle.flat(GameData.hp_color(float(d.hp) / float(d.max_hp))))
-	_hp_label.text = "Health: %d / %d" % [d.hp, d.max_hp]
+	_hp_label.text = tr("Health: %d / %d") % [d.hp, d.max_hp]
 	var ap_now := u.ap if u.active else d.max_ap
 	_stat_labels["ap"].text = "%d / %d" % [ap_now, d.max_ap]
 	_stat_labels["armor"].text = str(d.total_armor())
@@ -145,31 +145,31 @@ func show_unit(u: BattleUnit) -> void:
 	else:
 		_stat_labels["range"].text = "%d-%d" % [w["min_range"], d.max_range()]
 	_stat_labels["resolve"].text = str(d.resolve)
-	_stat_labels["morale"].text = GameData.MORALE_NAMES[u.morale]
+	_stat_labels["morale"].text = GameData.morale_name(u.morale)
 	var morale_colors := [UIStyle.TEXT, Color(0.96, 0.72, 0.22), UIStyle.BAD]
 	_stat_labels["morale"].add_theme_color_override("font_color", morale_colors[u.morale])
-	_weapon_label.text = "%s  —  damage %d-%d, %d AP" % [w["name"], w["min_dmg"], w["max_dmg"], d.attack_ap()]
-	_weapon_desc.text = w["desc"]
+	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.weapon_id), w["min_dmg"], w["max_dmg"], d.attack_ap()]
+	_weapon_desc.text = GameData.item_desc(d.weapon_id)
 	_shield_label.visible = d.has_shield()
 	if d.has_shield():
-		_shield_label.text = "%s: defense +%d, ranged +%d" % [GameData.item_name(d.shield_id), d.shield_defense(false), d.shield_defense(true)]
+		_shield_label.text = tr("%s: defense +%d, ranged +%d") % [GameData.item_name(d.shield_id), d.shield_defense(false), d.shield_defense(true)]
 		if u.shield_wall:
-			_shield_label.text += "  ·  Shield Wall (+%d)" % GameData.SHIELD_WALL_BONUS
+			_shield_label.text += "  ·  " + tr("Shield Wall (+%d)") % GameData.SHIELD_WALL_BONUS
 	# Race trait (always) and talents (if any).
 	var race_trait := GameData.race_trait(d.race_id)
-	var trait_text := "Trait: %s" % race_trait["name"] if race_trait["name"] != "" else ""
+	var trait_text := tr("Trait: %s") % race_trait["name"] if race_trait["name"] != "" else ""
 	if d.has_trait("flight") and not d.can_fly():
-		trait_text += " (too heavy to fly)"
+		trait_text += " " + tr("(too heavy to fly)")
 	elif u.free_steps > 0 and u.active:
-		trait_text += " (%d free tile(s))" % u.free_steps
+		trait_text += " " + tr("(%d free tile(s))") % u.free_steps
 	if not d.talents.is_empty():
-		trait_text += ("  ·  " if trait_text != "" else "") + "Talents: " + d.talent_names()
+		trait_text += ("  ·  " if trait_text != "" else "") + tr("Talents: %s") % d.talent_names()
 	_talent_label.visible = trait_text != ""
 	_talent_label.text = trait_text
 	_talent_label.tooltip_text = race_trait["desc"]
 	_talent_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_injury_label.visible = not d.injuries.is_empty()
-	_injury_label.text = "Wounded: " + ", ".join(d.injuries.map(func(inj): return d.injury_text(inj)))
+	_injury_label.text = tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj)))
 
 
 ## Total defense (stat + shield + wall); in parentheses, how much of it comes from the shield.
@@ -196,9 +196,9 @@ func set_player_controls(enabled: bool, can_wait: bool) -> void:
 		_confirm_overlay.visible = false
 		set_abilities([])
 	if enabled:
-		_hint.text = "Your turn! Blue: move. Red: attack. Amber border: leaving it gives the enemy a free attack. Hover to see the odds."
+		_hint.text = tr("Your turn! Blue: move. Red: attack. Amber border: leaving it gives the enemy a free attack. Hover to see the odds.")
 	else:
-		_hint.text = "Please wait... the fighters are acting."
+		_hint.text = tr("Please wait... the fighters are acting.")
 
 
 ## Ability buttons of whoever is acting. Each item: {"id", "name", "short", "ap", "desc", "reason"}
@@ -208,12 +208,12 @@ func set_abilities(list: Array) -> void:
 	for i in list.size():
 		var a: Dictionary = list[i]
 		var id: String = a["id"]
-		var b := UIStyle.button("%s %d AP  [%d]" % [a["short"], a["ap"], i + 1], 150)
+		var b := UIStyle.button(tr("%s %d AP  [%d]") % [a["short"], a["ap"], i + 1], 150)
 		var reason: String = a["reason"]
 		b.disabled = reason != ""
-		b.tooltip_text = "%s (%d AP)\n%s" % [a["name"], a["ap"], a["desc"]]
+		b.tooltip_text = tr("%s (%d AP)\n%s") % [a["name"], a["ap"], a["desc"]]
 		if reason != "":
-			b.tooltip_text += "\nNot now: " + reason
+			b.tooltip_text += "\n" + tr("Not now: %s") % reason
 		b.pressed.connect(func(): ability_requested.emit(id))
 		_ability_box.add_child(b)
 
@@ -271,10 +271,10 @@ func _build_top_bar() -> void:
 	bar.add_child(row)
 	row.add_child(UIStyle.label("LÂMINAS DE ALUGUEL", 20, UIStyle.GOLD))
 	row.add_child(VSeparator.new())
-	_round_label = UIStyle.label("Round 1", 18)
+	_round_label = UIStyle.label(tr("Round %d") % 1, 18)
 	row.add_child(_round_label)
 	row.add_child(VSeparator.new())
-	row.add_child(UIStyle.label("Order:", 15, UIStyle.MUTED))
+	row.add_child(UIStyle.label(tr("Order:"), 15, UIStyle.MUTED))
 	_queue_box = HBoxContainer.new()
 	_queue_box.add_theme_constant_override("separation", 4)
 	row.add_child(_queue_box)
@@ -314,11 +314,11 @@ func _build_side_panel() -> void:
 	stats.add_theme_constant_override("v_separation", 2)
 	col.add_child(stats)
 	var entries := [
-		["ap", "Action points"], ["armor", "Armor"],
-		["melee", "Attack"], ["defense", "Defense"],
-		["ranged", "Aim"], ["ranged_defense", "Ranged Def."],
-		["initiative", "Initiative"], ["range", "Range"],
-		["resolve", "Resolve"], ["morale", "Morale"],
+		["ap", tr("Action points")], ["armor", tr("Armor")],
+		["melee", tr("Attack")], ["defense", tr("Defense")],
+		["ranged", tr("Aim")], ["ranged_defense", tr("Ranged Def.")],
+		["initiative", tr("Initiative")], ["range", tr("Range")],
+		["resolve", tr("Resolve")], ["morale", tr("Morale")],
 	]
 	for entry in entries:
 		stats.add_child(UIStyle.label(entry[1], 14, UIStyle.MUTED))
@@ -341,7 +341,7 @@ func _build_side_panel() -> void:
 	_injury_label.visible = false
 	col.add_child(_injury_label)
 	col.add_child(HSeparator.new())
-	col.add_child(UIStyle.label("Combat log", 15, UIStyle.GOLD))
+	col.add_child(UIStyle.label(tr("Combat log"), 15, UIStyle.GOLD))
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
@@ -368,15 +368,15 @@ func _build_bottom_bar() -> void:
 	_ability_box.add_theme_constant_override("separation", 8)
 	_ability_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_ability_box)
-	_btn_wait = UIStyle.button("Wait  [W]", 130)
-	_btn_wait.tooltip_text = "Moves your turn to the end of this round's queue (only before acting)."
+	_btn_wait = UIStyle.button(tr("Wait  [W]"), 130)
+	_btn_wait.tooltip_text = tr("Moves your turn to the end of this round's queue (only before acting).")
 	_btn_wait.pressed.connect(func(): wait_requested.emit())
 	row.add_child(_btn_wait)
-	_btn_end = UIStyle.button("End turn  [Space]", 210)
+	_btn_end = UIStyle.button(tr("End turn  [Space]"), 210)
 	_btn_end.pressed.connect(func(): end_turn_requested.emit())
 	row.add_child(_btn_end)
-	_btn_retreat = UIStyle.button("Retreat", 90)
-	_btn_retreat.tooltip_text = "Pull the company out of the fight (asks for confirmation)."
+	_btn_retreat = UIStyle.button(tr("Retreat"), 90)
+	_btn_retreat.tooltip_text = tr("Pull the company out of the fight (asks for confirmation).")
 	_btn_retreat.pressed.connect(open_retreat_dialog)
 	row.add_child(_btn_retreat)
 
@@ -394,21 +394,21 @@ func _build_confirm_panel() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 14)
 	panel.add_child(col)
-	var title := UIStyle.label("Retreat from battle?", 26, UIStyle.GOLD)
+	var title := UIStyle.label(tr("Retreat from battle?"), 26, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
 	var survive := int(round(float(GameData.SURVIVE_CHANCE[GameData.Outcome.RETREAT]) * 100.0))
-	var text := UIStyle.label("Every enemy next to your men gets a free attack.\nNo loot and no victory XP (damage XP is kept).\nThose who fell have only a %d%% chance of being rescued alive.\nThe warband stays on the map with whoever is left." % survive, 15)
+	var text := UIStyle.label(tr("Every enemy next to your men gets a free attack.\nNo loot and no victory XP (damage XP is kept).\nThose who fell have only a %d%% chance of being rescued alive.\nThe warband stays on the map with whoever is left.") % survive, 15)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(text)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
-	var yes := UIStyle.button("Retreat", 180)
+	var yes := UIStyle.button(tr("Retreat"), 180)
 	yes.pressed.connect(func():
 		_confirm_overlay.visible = false
 		retreat_requested.emit())
-	var no := UIStyle.button("Keep fighting", 220)
+	var no := UIStyle.button(tr("Keep fighting"), 220)
 	no.pressed.connect(func(): _confirm_overlay.visible = false)
 	buttons.add_child(yes)
 	buttons.add_child(no)
@@ -438,7 +438,7 @@ func _build_end_panel() -> void:
 	_end_body = UIStyle.label("", 15)
 	_end_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# No autowrap: the lines already come separated, and the window fits the text.
-	_end_button = UIStyle.button("New battle", 220)
+	_end_button = UIStyle.button(tr("New battle"), 220)
 	_end_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_end_button.pressed.connect(func(): restart_requested.emit())
 	col.add_child(_end_title)

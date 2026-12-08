@@ -641,7 +641,7 @@ const RACES := {
 		"epithets": ["Hardhoof", "Blackmane", "the Swift", "Fourwinds", "Longstride", "the Bold"],
 	},
 	"winged": {
-		"name": "Winged", "plural": "Winged", "adjective": "Winged",
+		"name": "Winged", "plural": "Winged folk", "adjective": "Winged",
 		"frequency": 6, "price_mult": 1.7,
 		"mods": {"initiative": 10, "max_hp": -4, "ranged_defense": -10}, "trait": "flight",
 		"hair": ["6b4a2c", "e8e4d8", "4a4a52", "8a5a2a", "2a2630"],
@@ -820,8 +820,43 @@ static func item_slot(id: String) -> String:
 	return ARMORS.get(id, {}).get("slot", "")
 
 
+## The names and descriptions in these tables are in English; the functions below give them
+## in the player's language (see Loc). Show them through these, not straight from the tables.
 static func item_name(id: String) -> String:
-	return item(id).get("name", "nothing")
+	var name := str(item(id).get("name", ""))
+	return Loc.t(name) if name != "" else Loc.t("nothing")
+
+
+static func item_desc(id: String) -> String:
+	return Loc.t(str(item(id).get("desc", "")))
+
+
+static func stat_name(stat: String) -> String:
+	return Loc.t(str(STAT_NAMES.get(stat, stat)))
+
+
+static func morale_name(morale: int) -> String:
+	return Loc.t(MORALE_NAMES[clampi(morale, 0, MORALE_NAMES.size() - 1)])
+
+
+static func slot_name(slot: String) -> String:
+	return Loc.t(str(SLOT_NAMES.get(slot, slot)))
+
+
+static func class_title(class_id: String) -> String:
+	return Loc.t(str(CLASSES.get(class_id, {}).get("title", class_id)))
+
+
+static func class_plural(class_id: String) -> String:
+	return Loc.t(str(CLASSES.get(class_id, {}).get("plural", class_id)))
+
+
+static func faction_name(faction_id: String) -> String:
+	return Loc.t(str(faction(faction_id)["name"]))
+
+
+static func talent_desc(id: String) -> String:
+	return Loc.t(str(TALENTS.get(id, {}).get("desc", "")))
 
 
 static func sell_price(id: String) -> int:
@@ -837,22 +872,23 @@ static func is_two_handed(weapon_id: String) -> bool:
 static func item_summary(id: String) -> String:
 	if WEAPONS.has(id):
 		var w: Dictionary = WEAPONS[id]
-		var text := "damage %d-%d, %d AP" % [w["min_dmg"], w["max_dmg"], w["ap"]]
+		var parts: Array = [Loc.t("damage %d-%d, %d AP") % [w["min_dmg"], w["max_dmg"], w["ap"]]]
 		if int(w["max_range"]) > 1:
-			text += ", range %d-%d" % [w["min_range"], w["max_range"]]
+			parts.append(Loc.t("range %d-%d") % [w["min_range"], w["max_range"]])
 		if w.get("two_handed", false):
-			text += ", two-handed"
-		return text
+			parts.append(Loc.t("two-handed"))
+		return ", ".join(parts)
 	var a := item(id)
 	if a.is_empty():
 		return ""
 	if a["slot"] == "shield":
-		return "defense +%d, ranged +%d, weight %d" % [a["defense"], a["ranged_defense"], a["weight"]]
-	return "armor %d, weight %d" % [a["armor"], a["weight"]]
+		return Loc.t("defense +%d, ranged +%d, weight %d") % [a["defense"], a["ranged_defense"], a["weight"]]
+	return Loc.t("armor %d, weight %d") % [a["armor"], a["weight"]]
 
 
 static func talent_name(id: String) -> String:
-	return TALENTS.get(id, {}).get("name", id)
+	var name := str(TALENTS.get(id, {}).get("name", ""))
+	return Loc.t(name) if name != "" else id
 
 
 ## The race's sheet (human, if the id does not exist).
@@ -860,9 +896,10 @@ static func race(id: String) -> Dictionary:
 	return RACES.get(id, RACES["human"])
 
 
-## The race's trait: {"name", "desc"}.
+## The race's trait: {"name", "desc"}, in the player's language.
 static func race_trait(race_id: String) -> Dictionary:
-	return RACE_TRAITS.get(race(race_id).get("trait", ""), {"name": "", "desc": ""})
+	var t: Dictionary = RACE_TRAITS.get(race(race_id).get("trait", ""), {"name": "", "desc": ""})
+	return {"name": Loc.t(t["name"]), "desc": Loc.t(t["desc"])}
 
 
 ## Races that are not human (the ones that can be a settlement's people). Enemy-only races are left out.

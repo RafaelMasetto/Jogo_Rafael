@@ -38,9 +38,22 @@ static func slot_path(slot: String) -> String:
 
 static func slot_label(slot: String) -> String:
 	if slot == AUTOSAVE:
-		return "Autosave"
+		return Loc.t("Autosave")
 	var i := MANUAL_SLOTS.find(slot)
-	return "Slot %d" % (i + 1) if i >= 0 else slot
+	return Loc.t("Slot %d") % (i + 1) if i >= 0 else slot
+
+
+## "Day 3 · 350 gold · 4 mercenaries", in the current language.
+static func summary_text(day: int, gold: int, members: int) -> String:
+	return Loc.t("Day %d · %d gold · %d %s") % [day, gold, members,
+		Loc.t("mercenary") if members == 1 else Loc.t("mercenaries")]
+
+
+## A save's summary in the current language (older saves only have the text written when saving).
+static func summary(meta: Dictionary) -> String:
+	if not meta.has("day"):
+		return str(meta.get("summary", ""))
+	return summary_text(int(meta["day"]), int(meta.get("gold", 0)), int(meta.get("members", 0)))
 
 
 ## Writes to a temporary file and only then swaps it for the final one:

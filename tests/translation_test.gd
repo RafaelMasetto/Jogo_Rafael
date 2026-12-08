@@ -1,0 +1,208 @@
+extends Node
+## Every English text players can see has a translation in each locale/<language>.po file,
+## with the same placeholders (%d, %s, %%, {race}...).
+##
+## Texts are found in two places:
+## - tr("...") and Loc.t("...") literals in the scripts;
+## - the data tables, whose texts are translated where they are shown (item names, classes,
+##   talents, races, factions...).
+## A missing text is printed in .po format, ready to paste into the file and translate.
+## Run: godot --headless --path . res://tests/translation_test.tscn
+
+const LOCALES := ["pt_BR"]
+## tr("..."), Loc.t("...") and Loc.tn("...", ...): the first string literal is the msgid.
+const CALL_PATTERN := "(?:\\btr|\\bLoc\\.tn?)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\""
+## %d, %s, %5.1f, %02d, %% and {named} placeholders (GDScript has no space flag: "10% more" is plain text).
+const PERCENT_PATTERN := "%(?:%|[-+0]*[0-9]*(?:\\.[0-9]+)?[sdifxXoc])"
+const NAMED_PATTERN := "\\{[a-z_]+\\}"
+
+var _checks := 0
+var _failures: Array = []
+
+
+func _ready() -> void:
+	Loc.set_language("en", false)
+	var texts := {}  # msgid -> where it was found
+	_scan_scripts("res://scripts", texts)
+	_add_data_texts(texts)
+	_check(texts.size() > 300, "found only %d texts: the scan is broken" % texts.size())
+	for locale in LOCALES:
+		_test_locale(locale, texts)
+	_test_switching()
+	if _failures.is_empty():
+		print("TRANSLATION TEST: PASSED (%d checks, %d texts)" % [_checks, texts.size()])
+	else:
+		for f in _failures:
+			print("FAIL: ", f)
+		print("TRANSLATION TEST: FAILED (%d of %d checks)" % [_failures.size(), _checks])
+	get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+func _test_locale(locale: String, texts: Dictionary) -> void:
+	var path := "res://locale/%s.po" % locale
+	var po = load(path)
+	_check(po is Translation, "%s does not load as a Translation" % path)
+	if not po is Translation:
+		return
+	var translation: Translation = po
+	_check(translation.locale == locale, "%s says its language is %s" % [path, translation.locale])
+	var missing: Array = []
+	for msgid in texts:
+		var msgstr := String(translation.get_message(msgid))
+		_checks += 1
+		if msgstr == "":
+			missing.append(msgid)
+			continue
+		_check(_percent_placeholders(msgid) == _percent_placeholders(msgstr),
+			"%s: the %%-placeholders differ (same ones, same order)\n  %s\n  %s" % [locale, msgid, msgstr])
+		_check(_named_placeholders(msgid) == _named_placeholders(msgstr),
+			"%s: the {named} placeholders differ\n  %s\n  %s" % [locale, msgid, msgstr])
+	if not missing.is_empty():
+		_failures.append("%s: %d texts have no translation (printed below in .po format)" % [locale, missing.size()])
+		print("\n# ---- missing in %s: paste these at the end of the file and translate them" % path)
+		for msgid in missing:
+			var where: String = texts[msgid]
+			var comment := "#: " + where.get_slice(":", 0) if where.begins_with("scripts/") else "#. data table: " + where
+			print("\n%s\nmsgid %s\nmsgstr \"\"" % [comment, _po_quote(msgid)])
+		print("")
+	# Entries no script uses any more: only a warning, they do no harm.
+	var unused: Array = []
+	for msgid in translation.get_message_list():
+		if msgid != "" and not texts.has(msgid):
+			unused.append(msgid)
+	if not unused.is_empty():
+		print("NOTE: %s has %d entries no script uses any more: %s" % [path, unused.size(), ", ".join(unused.map(_po_quote))])
+
+
+## The language switch: tr() and Loc.t() follow it at once.
+func _test_switching() -> void:
+	Loc.set_language("pt_BR", false)
+	_check(Loc.language() == "pt_BR", "set_language(pt_BR) did not switch: %s" % Loc.language())
+	_check(Loc.t("Options") == "Opções", "Loc.t in pt_BR gave %s" % Loc.t("Options"))
+	_check(tr("Options") == "Opções", "tr in pt_BR gave %s" % tr("Options"))
+	_check(GameData.item_name("sword") != str(GameData.item("sword")["name"]), "item names are not translated")
+	_check(Loc.t("") == "", "the empty text must stay empty, not become the .po header")
+	Loc.set_language("en", false)
+	_check(Loc.t("Options") == "Options", "back in English Loc.t gave %s" % Loc.t("Options"))
+	Loc.set_language("xx", false)
+	_check(Loc.language() == "en", "an unknown language must fall back to English")
+	Loc.set_language("en", false)
+
+
+# ------------------------------------------------------------------ gathering the texts
+
+func _scan_scripts(dir_path: String, texts: Dictionary) -> void:
+	var regex := RegEx.create_from_string(CALL_PATTERN)
+	var dir := DirAccess.open(dir_path)
+	for sub in dir.get_directories():
+		_scan_scripts(dir_path.path_join(sub), texts)
+	for file_name in dir.get_files():
+		if file_name.get_extension() != "gd":
+			continue
+		var path := dir_path.path_join(file_name)
+		var lines := FileAccess.get_file_as_string(path).split("\n")
+		for i in lines.size():
+			if lines[i].strip_edges().begins_with("#"):
+				continue
+			for m in regex.search_all(lines[i]):
+				_add(texts, _unescape(m.get_string(1)), "%s:%d" % [path.trim_prefix("res://"), i + 1])
+
+
+## Texts kept in English in the data tables and translated where they are shown.
+func _add_data_texts(texts: Dictionary) -> void:
+	for table in [GameData.WEAPONS, GameData.ARMORS]:
+		for id in table:
+			_add(texts, str(table[id].get("name", "")), "item " + id)
+			_add(texts, str(table[id].get("desc", "")), "item " + id)
+	for id in GameData.CLASSES:
+		for key in ["title", "title_f", "plural"]:
+			_add(texts, str(GameData.CLASSES[id].get(key, "")), "class " + id)
+	for id in GameData.FACTIONS:
+		_add(texts, str(GameData.FACTIONS[id].get("name", "")), "faction " + id)
+		_add(texts, str(GameData.FACTIONS[id].get("band", "")), "faction " + id)
+	for id in GameData.BEAST_LOOK_NAMES:
+		_add(texts, str(GameData.BEAST_LOOK_NAMES[id]), "beast " + id)
+	for id in GameData.RACES:
+		var r: Dictionary = GameData.RACES[id]
+		for key in ["name", "plural", "adjective"]:
+			_add(texts, str(r.get(key, "")), "race " + id)
+		for epithet in r.get("epithets", []):
+			_add(texts, str(epithet), "race %s epithet" % id)
+	for epithet in GameData.EPITHETS:
+		_add(texts, str(epithet), "epithet")
+	for id in GameData.RACE_TRAITS:
+		_add(texts, str(GameData.RACE_TRAITS[id]["name"]), "race trait " + id)
+		_add(texts, str(GameData.RACE_TRAITS[id]["desc"]), "race trait " + id)
+	for stat in GameData.LEVEL_UP_STATS:
+		_add(texts, str(stat[1]), "level-up stat " + str(stat[0]))
+	for id in GameData.TALENTS:
+		_add(texts, str(GameData.TALENTS[id]["name"]), "talent " + id)
+		_add(texts, str(GameData.TALENTS[id]["desc"]), "talent " + id)
+	for id in GameData.INJURIES:
+		_add(texts, str(GameData.INJURIES[id]["name"]), "injury " + id)
+	for id in GameData.STAT_NAMES:
+		_add(texts, str(GameData.STAT_NAMES[id]), "stat " + id)
+	for name in GameData.MORALE_NAMES:
+		_add(texts, str(name), "morale")
+	for id in GameData.SLOT_NAMES:
+		_add(texts, str(GameData.SLOT_NAMES[id]), "gear slot " + id)
+	for id in WorldSettings.PRESETS:
+		_add(texts, str(WorldSettings.PRESETS[id]["name"]), "world preset " + id)
+	for id in WorldSettings.SIZE_NAMES:
+		_add(texts, str(WorldSettings.SIZE_NAMES[id]), "world size " + id)
+	for name in WorldSettings.DENSITY_NAMES:
+		_add(texts, str(name), "world density")
+	for id in Lair.KINDS:
+		_add(texts, str(Lair.KINDS[id]["name"]), "lair " + id)
+	for id in Town.KIND_NAMES:
+		_add(texts, str(Town.KIND_NAMES[id]), "settlement kind " + id)
+	for name in EnemyParty.TIER_NAMES:
+		_add(texts, str(name), "warband strength")
+	for name in WorldState.REGION_NAMES:
+		_add(texts, str(name), "region")
+
+
+func _add(texts: Dictionary, text: String, where: String) -> void:
+	if text != "" and not texts.has(text):
+		texts[text] = where
+
+
+# ------------------------------------------------------------------ helpers
+
+static func _percent_placeholders(text: String) -> Array:
+	return RegEx.create_from_string(PERCENT_PATTERN).search_all(text).map(func(m): return m.get_string())
+
+
+static func _named_placeholders(text: String) -> Array:
+	var names: Array = RegEx.create_from_string(NAMED_PATTERN).search_all(text).map(func(m): return m.get_string())
+	names.sort()
+	return names
+
+
+## A GDScript string literal's body as the text it stands for.
+static func _unescape(body: String) -> String:
+	var out := ""
+	var i := 0
+	while i < body.length():
+		var ch := body[i]
+		if ch == "\\" and i + 1 < body.length():
+			i += 1
+			match body[i]:
+				"n": out += "\n"
+				"t": out += "\t"
+				_: out += body[i]
+		else:
+			out += ch
+		i += 1
+	return out
+
+
+## A text as a .po string: "...", with \n, \t, \" and \\ escaped.
+static func _po_quote(text: String) -> String:
+	return "\"%s\"" % text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\t", "\\t")
+
+
+func _check(condition: bool, message: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(message)

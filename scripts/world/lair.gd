@@ -60,7 +60,7 @@ func faction() -> String:
 
 
 func kind_name() -> String:
-	return KINDS[kind]["name"]
+	return Loc.t(KINDS[kind]["name"])
 
 
 func max_bands() -> int:
@@ -68,7 +68,7 @@ func max_bands() -> int:
 
 
 func strength_name() -> String:
-	return EnemyParty.TIER_NAMES[clampi(tier, 0, EnemyParty.TIER_NAMES.size() - 1)]
+	return Loc.t(EnemyParty.TIER_NAMES[clampi(tier, 0, EnemyParty.TIER_NAMES.size() - 1)])
 
 
 ## E.g. "1 Orc Warlord, 5 Orc Warriors, 2 Orc Archers"

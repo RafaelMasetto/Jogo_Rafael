@@ -14,6 +14,7 @@ var _battles: Array = []
 
 func _ready() -> void:
 	SaveSystem.save_dir = "user://saves_teste"
+	Loc.set_language("en", false)  # the checks read English texts
 	_rng.seed = 5
 	_test_line_of_sight()
 	_test_zone_of_control()

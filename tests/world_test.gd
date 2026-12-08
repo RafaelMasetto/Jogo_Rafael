@@ -26,6 +26,7 @@ var _checks := 0
 
 
 func _ready() -> void:
+	Loc.set_language("en", false)  # the checks read English texts
 	_test_settings()
 	for preset in WorldSettings.PRESET_ORDER:
 		for seed_value in SEEDS:

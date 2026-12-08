@@ -15,6 +15,7 @@ var _checks := 0
 
 func _ready() -> void:
 	SaveSystem.save_dir = "user://saves_teste"
+	Loc.set_language("en", false)  # the checks read English texts
 	for slot in SaveSystem.all_slots():
 		SaveSystem.delete(slot)
 	_run()

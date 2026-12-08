@@ -240,7 +240,7 @@ func toggle_camp() -> void:
 	target_party = null
 	paused = not camping
 	if camping:
-		Game.add_log("The company makes camp to tend to the wounded.")
+		Game.add_log(tr("The company makes camp to tend to the wounded."))
 
 
 func leave_town() -> void:
@@ -294,13 +294,13 @@ func close_pause_menu() -> void:
 func save_to_slot(slot: String) -> void:
 	var ok := Game.save_game(slot)
 	var label := SaveSystem.slot_label(slot).to_lower()
-	hud.refresh_save_slots("Game saved to %s." % label if ok else "Could not save to %s." % label)
+	hud.refresh_save_slots((tr("Game saved to %s.") if ok else tr("Could not save to %s.")) % label)
 
 
 func load_from_slot(slot: String) -> void:
 	# If it works, Game reloads the map with the saved campaign.
 	if not Game.load_game(slot):
-		hud.refresh_save_slots("Could not load %s." % SaveSystem.slot_label(slot).to_lower())
+		hud.refresh_save_slots(tr("Could not load %s.") % SaveSystem.slot_label(slot).to_lower())
 
 
 func go_to_main_menu() -> void:
@@ -318,7 +318,7 @@ func _on_escape() -> void:
 			open_pause_menu()
 		"pause":
 			close_pause_menu()
-		"slots", "company", "market":
+		"slots", "company", "market", "options":
 			hud.modal_back()
 		"town":
 			leave_town()
@@ -383,7 +383,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_B:
 			show_domains = not show_domains
 			domain_layer.visible = show_domains
-			hud.flash_hint("Noble houses' lands: %s." % ("shown" if show_domains else "hidden"))
+			hud.flash_hint(tr("Noble houses' lands: shown.") if show_domains else tr("Noble houses' lands: hidden."))
 		elif event.keycode == KEY_ESCAPE:
 			_on_escape()
 		elif event.keycode == KEY_I:
@@ -416,7 +416,7 @@ func _on_left_click(pos: Vector2) -> void:
 		var town := _town_at(pos)
 		var cell := town.cell if town != null else world.world_to_cell(pos)
 		if not world.is_walkable(cell):
-			hud.flash_hint("You can't go through there.")
+			hud.flash_hint(tr("You can't go through there."))
 			return
 		target_party = null
 		target_town = town
@@ -474,8 +474,8 @@ func _update_hover() -> void:
 	if party != null:
 		var lines: Array = ["%s  (%s, %s)" % [party.display_name, party.faction_name(), party.strength_name().to_lower()], party.army_summary()]
 		if not Game.contract.is_empty() and int(Game.contract["party_id"]) == party.id:
-			lines.append("◆ Your contract's target")
-		lines.append("Click to attack")
+			lines.append(tr("◆ Your contract's target"))
+		lines.append(tr("Click to attack"))
 		hud.set_tooltip("\n".join(lines))
 		return
 	var lair := _lair_at(pos)
@@ -493,34 +493,34 @@ func _update_hover() -> void:
 	var text := world.terrain_description(cell)
 	var owner_id := world.domain_at(cell)
 	if owner_id >= 0 and world.house_by_id(owner_id) != null:
-		text += "\nLands of %s" % world.house_by_id(owner_id).display_name
+		text += "\n" + tr("Lands of %s") % world.house_by_id(owner_id).display_name
 	hud.set_tooltip(text)
 
 
 ## "Orc warcamp  (Very strong) / Garrison: ... / 1 of its warbands is out / Click to attack"
 func lair_tooltip(lair: Lair) -> String:
-	var lines: Array = ["%s  (%s)" % [lair.kind_name(), lair.strength_name()], "Garrison: " + lair.garrison_summary()]
+	var lines: Array = ["%s  (%s)" % [lair.kind_name(), lair.strength_name()], tr("Garrison: %s") % lair.garrison_summary()]
 	var out := world.bands_of(lair)
 	if out > 0:
-		lines.append("%d of its warbands roam nearby" % out if out > 1 else "One of its warbands roams nearby")
-	lines.append("Click to attack (destroying it wins its hoard)")
+		lines.append(tr("%d of its warbands roam nearby") % out if out > 1 else tr("One of its warbands roams nearby"))
+	lines.append(tr("Click to attack (destroying it wins its hoard)"))
 	return "\n".join(lines)
 
 
 ## "Stonebury (Town) · the Heartlands / House Varn / People: humans and dwarves / Click to visit..."
 func settlement_tooltip(town: Town) -> String:
-	var lines: Array = ["%s  (%s, %s)" % [town.display_name, town.kind_name(), WorldState.REGION_NAMES[town.region]]]
+	var lines: Array = ["%s  (%s, %s)" % [town.display_name, town.kind_name(), WorldState.region_name(town.region)]]
 	var house := world.house_by_id(town.house_id)
 	if house != null:
-		var seat := " — seat of the house" if world.towns[house.seat] == town else ""
+		var seat := " — " + tr("seat of the house") if world.towns[house.seat] == town else ""
 		lines.append("%s%s" % [house.display_name, seat])
 	else:
-		lines.append("Free settlement (no noble house)")
+		lines.append(tr("Free settlement (no noble house)"))
 	if town.kind == "castle":
-		lines.append("Click to visit: quartermaster and contracts")
+		lines.append(tr("Click to visit: quartermaster and contracts"))
 	else:
-		lines.append("People: %s" % town.people_text().to_lower())
-		lines.append("Click to visit: hire, rest, trade and contracts")
+		lines.append(tr("People: %s") % town.people_text().to_lower())
+		lines.append(tr("Click to visit: hire, rest, trade and contracts"))
 	return "\n".join(lines)
 
 

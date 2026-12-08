@@ -104,12 +104,13 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 	m.hair_color = Color(hair_hex)
 	if not bool(r.get("named", true)):
 		# Skeletons and beasts have no names: "Skeleton", "Grey wolf".
-		m.display_name = str(GameData.BEAST_LOOK_NAMES.get(m.look_id, c["title"]))
+		# Names are written in the language being played when they are made, and stay so.
+		m.display_name = Loc.t(str(GameData.BEAST_LOOK_NAMES.get(m.look_id, c["title"])))
 	elif is_enemy and m.race_id == "human":
 		m.display_name = _pick(GameData.ENEMY_NAMES, rng)
 	else:
 		m.display_name = "%s %s" % [_pick(r.get("first_names", GameData.FIRST_NAMES), rng),
-			_pick(r.get("epithets", GameData.EPITHETS), rng)]
+			Loc.t(_pick(r.get("epithets", GameData.EPITHETS), rng))]
 	if c.has("price"):
 		# Those born with better stats charge more; rare races cost more.
 		var base_total: int = base["max_hp"] + base["melee_skill"] + base["ranged_skill"] + base["melee_defense"] + base["ranged_defense"]
@@ -139,7 +140,7 @@ func weapon() -> Dictionary:
 
 
 func class_title() -> String:
-	return GameData.CLASSES[class_id]["title"]
+	return Loc.t(GameData.CLASSES[class_id]["title"])
 
 
 ## Race and class: "Dwarf Swordsman", "Elf Archer" (humans: just the class).
@@ -147,11 +148,11 @@ func full_title() -> String:
 	var adjective: String = GameData.race(race_id).get("adjective", "")
 	if adjective == "":
 		return class_title()
-	return "%s %s" % [adjective, class_title()]
+	return Loc.t("{race} {class}").format({"race": Loc.t(adjective), "class": class_title()})
 
 
 func race_name() -> String:
-	return GameData.race(race_id)["name"]
+	return Loc.t(GameData.race(race_id)["name"])
 
 
 ## Has the race's trait (e.g. "flight", "gallop")?
@@ -275,7 +276,7 @@ func can_equip(item_id: String) -> bool:
 ## Why the item cannot be used ("" if it can).
 func equip_block_reason(item_id: String) -> String:
 	if GameData.item_slot(item_id) == "shield" and is_two_handed():
-		return "%s wields a two-handed weapon: no hand left for a shield." % display_name
+		return Loc.t("%s wields a two-handed weapon: no hand left for a shield.") % display_name
 	return ""
 
 
@@ -483,8 +484,8 @@ func tick_injuries(days: float) -> Array:
 ## E.g. "Wounded arm (-10 Attack, 4 days)"
 func injury_text(inj: Dictionary) -> String:
 	return "%s (%d %s, %d %s)" % [injury_name(inj["id"]), int(inj["amount"]),
-		GameData.STAT_NAMES.get(inj["stat"], inj["stat"]), ceili(float(inj["days_left"])),
-		"day" if ceili(float(inj["days_left"])) == 1 else "days"]
+		GameData.stat_name(inj["stat"]), ceili(float(inj["days_left"])),
+		Loc.t("day") if ceili(float(inj["days_left"])) == 1 else Loc.t("days")]
 
 
 func injury_names() -> String:
@@ -492,7 +493,7 @@ func injury_names() -> String:
 
 
 static func injury_name(id: String) -> String:
-	return GameData.INJURIES.get(id, {}).get("name", "Injury")
+	return Loc.t(str(GameData.INJURIES.get(id, {}).get("name", "Injury")))
 
 
 func _change_stat(stat: String, amount: int) -> void:

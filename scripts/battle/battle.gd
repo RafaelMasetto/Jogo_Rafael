@@ -91,20 +91,20 @@ func _ready() -> void:
 		_spawn_army(Game.company.filter(func(m): return m.hp > 0), GameData.TEAM_PLAYER)
 		_enemy_roster = _create_army(Game.pending_battle["enemies"], true, int(Game.pending_battle.get("tier", 0)))
 		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
-		hud.log_message("[color=#e0b060]Battle against %s![/color]" % Game.pending_battle["party_name"])
+		hud.log_message("[color=#e0b060]%s[/color]" % tr("Battle against %s!") % Game.pending_battle["party_name"])
 	else:
 		_build_scene("field")
 		_spawn_army(_create_army(PLAYER_ARMY, false, 0, PLAYER_RACES), GameData.TEAM_PLAYER)
 		var enemies: Array = ENEMY_ARMY
 		var tier := 0
-		var foes := "Raiders"
+		var foes := tr("Raiders")
 		if GameData.FACTIONS.has(Game.debug_enemy_faction):  # --enemies=FACTION[:TIER]
 			tier = Game.debug_enemy_tier
 			enemies = GameData.roll_army(Game.debug_enemy_faction, tier, rng)
-			foes = GameData.faction(Game.debug_enemy_faction)["name"]
+			foes = GameData.faction_name(Game.debug_enemy_faction)
 		_enemy_roster = _create_army(enemies, true, tier)
 		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
-		hud.log_message("[color=#e0b060]Ambush on the road! %s block the company's path.[/color]" % foes)
+		hud.log_message("[color=#e0b060]%s[/color]" % tr("Ambush on the road! %s block the company's path.") % foes)
 	for u in units:
 		if u.team == GameData.TEAM_PLAYER:
 			_player_roster.append(u.data)
@@ -226,7 +226,7 @@ func _start_round() -> void:
 		turn_queue.append(u)
 	turn_queue.sort_custom(func(a, b): return a.round_initiative > b.round_initiative)
 	hud.set_round(round_number)
-	hud.log_message("[color=#9a8a70]— Round %d —[/color]" % round_number)
+	hud.log_message("[color=#9a8a70]— %s —[/color]" % tr("Round %d") % round_number)
 	_next_turn()
 
 
@@ -259,7 +259,7 @@ func _next_turn() -> void:
 		state = State.BUSY
 		hud.set_player_controls(false, false)
 		if current.team == GameData.TEAM_PLAYER and current.is_fleeing() and not ai_plays_company:
-			hud.set_hint("%s is panicking and won't obey: running for the map edge." % current.data.display_name)
+			hud.set_hint(tr("%s is panicking and won't obey: running for the map edge.") % current.data.display_name)
 		await get_tree().create_timer(0.4).timeout
 		if state == State.ENDED:
 			return
@@ -366,7 +366,7 @@ func _on_wait_requested() -> void:
 		return
 	current.has_waited = true
 	turn_queue.append(current)
-	hud.log_message("%s waits for the right moment." % _name_bb(current))
+	hud.log_message(tr("%s waits for the right moment.") % _name_bb(current))
 	state = State.BUSY
 	_end_turn()
 
@@ -441,18 +441,18 @@ func _update_hover() -> void:
 		elif hovered == null and reachable.has(cell) and cell != current.cell:
 			path = BattleGrid.path_to(reachable, cell)
 			var cost := move_cost(current, path.size())
-			var verb := "Fly" if current.data.can_fly() else "Move"
-			tip = "%s %d tile(s)\nCost: %d AP (%d left)" % [verb, path.size(), cost, current.ap - cost]
+			var verb := tr("Fly") if current.data.can_fly() else tr("Move")
+			tip = tr("%s %d tile(s)\nCost: %d AP (%d left)") % [verb, path.size(), cost, current.ap - cost]
 			var free := mini(current.free_steps, path.size())
 			if free > 0:
-				tip += "\nGallop: %d free tile(s)" % free
+				tip += "\n" + tr("Gallop: %d free tile(s)") % free
 			var risk := path_risk(current, path)
 			risky = risk["risky"]
 			if not risk["threats"].is_empty():
 				var parts: Array = []
 				for t in risk["threats"]:
 					parts.append("%s (%d%%)" % [t[0].data.display_name, t[1]])
-				tip += "\nFree attack from: %s\nIf it hits, the move is interrupted." %", ".join(parts)
+				tip += "\n" + tr("Free attack from: %s\nIf it hits, the move is interrupted.") % ", ".join(parts)
 	grid.set_hover(cell, path, risky)
 	hud.set_tooltip(tip)
 
@@ -463,45 +463,45 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 	var d := BattleGrid.manhattan(attacker.cell, target.cell)
 	var ap_cost := attacker.data.attack_ap()
 	if not in_range(attacker, target.cell, attacker.cell):
-		return "%s\nOut of range (range %d-%d)" % [target_name, w["min_range"], attacker.data.max_range()]
+		return "%s\n%s" % [target_name, tr("Out of range (range %d-%d)") % [w["min_range"], attacker.data.max_range()]]
 	if not reaches(attacker, target.cell, attacker.cell):
-		return "%s\nNo line of sight (tree or rock in the way)" % target_name
+		return "%s\n%s" % [target_name, tr("No line of sight (tree or rock in the way)")]
 	if attacker.ap < ap_cost:
-		return "%s\nNot enough AP (needs %d)" % [target_name, ap_cost]
+		return "%s\n%s" % [target_name, tr("Not enough AP (needs %d)") % ap_cost]
 	var ranged: bool = w["ranged"]
-	var lines: Array = ["Attack %s" % target_name]
-	lines.append("Hit chance: %d%%" % hit_chance(attacker, target, attacker.cell))
+	var lines: Array = [tr("Attack %s") % target_name]
+	lines.append(tr("Hit chance: %d%%") % hit_chance(attacker, target, attacker.cell))
 	if ranged:
 		var dist_penalty := distance_penalty(attacker, d)
 		if dist_penalty > 0:
-			lines.append("   (distance: −%d%%)" % dist_penalty)
+			lines.append("   " + tr("(distance: −%d%%)") % dist_penalty)
 		var cover := cover_count(attacker, target, attacker.cell, target.cell)
 		if cover > 0:
 			if attacker.data.has_talent("arcing_shot"):
-				lines.append("   (arcing shot: people in the way don't hinder)")
+				lines.append("   " + tr("(arcing shot: people in the way don't hinder)"))
 			else:
-				lines.append("   (people in the way: −%d%%)" % (cover * GameData.COVER_PENALTY))
+				lines.append("   " + tr("(people in the way: −%d%%)") % (cover * GameData.COVER_PENALTY))
 	else:
 		var bonus := surround_bonus(attacker, target)
 		if bonus > 0:
-			lines.append("   (surrounded: +%d%%)" % bonus)
+			lines.append("   " + tr("(surrounded: +%d%%)") % bonus)
 	if target.data.has_shield():
 		if breaks_shield(attacker):
-			lines.append("   (%s splits the shield: its defense doesn't count)" % w["name"].to_lower())
+			lines.append("   " + tr("(%s splits the shield: its defense doesn't count)") % GameData.item_name(attacker.data.weapon_id).to_lower())
 		else:
-			lines.append("   (target's shield: −%d%%)" % target.data.shield_defense(ranged))
+			lines.append("   " + tr("(target's shield: −%d%%)") % target.data.shield_defense(ranged))
 			if target.shield_wall:
-				lines.append("   (shield wall: −%d%%)" % GameData.SHIELD_WALL_BONUS)
+				lines.append("   " + tr("(shield wall: −%d%%)") % GameData.SHIELD_WALL_BONUS)
 	if attacker.morale == GameData.Morale.SHAKEN:
-		lines.append("   (you are shaken: −%d%%)" % GameData.MORALE_HIT_PENALTY[attacker.morale])
+		lines.append("   " + tr("(you are shaken: −%d%%)") % GameData.MORALE_HIT_PENALTY[attacker.morale])
 	if target.morale != GameData.Morale.STEADY:
-		lines.append("   (target %s: +%d%%)" % [GameData.MORALE_NAMES[target.morale].to_lower(), GameData.MORALE_DEFENSE_PENALTY[target.morale]])
+		lines.append("   " + tr("(target %s: +%d%%)") % [GameData.morale_name(target.morale).to_lower(), GameData.MORALE_DEFENSE_PENALTY[target.morale]])
 	var dmg := damage_range(attacker, target)
-	var dmg_line := "Damage: %d-%d  (target health: %d)" % [dmg.x, dmg.y, target.data.hp]
+	var dmg_line := tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp]
 	if damage_mult(attacker, target) > 1.0:
-		dmg_line += "  Executioner!"
+		dmg_line += "  " + tr("Executioner!")
 	lines.append(dmg_line)
-	lines.append("Cost: %d AP" % ap_cost)
+	lines.append(tr("Cost: %d AP") % ap_cost)
 	return "\n".join(lines)
 
 
@@ -795,11 +795,11 @@ func morale_check(u: BattleUnit, bonus: int) -> void:
 		return
 	u.set_morale(u.morale + 1)
 	if u.is_fleeing():
-		_float_text(u, "Fleeing!", Color(0.96, 0.95, 0.88), 26.0)
-		hud.log_message("%s [color=#f0e0a0]loses heart and flees![/color]" % _name_bb(u))
+		_float_text(u, tr("Fleeing!"), Color(0.96, 0.95, 0.88), 26.0)
+		hud.log_message("%s [color=#f0e0a0]%s[/color]" % [_name_bb(u), tr("loses heart and flees!")])
 	else:
-		_float_text(u, "Shaken!", Color(0.96, 0.72, 0.22), 26.0)
-		hud.log_message("%s is [color=#f0c060]shaken[/color]." % _name_bb(u))
+		_float_text(u, tr("Shaken!"), Color(0.96, 0.72, 0.22), 26.0)
+		hud.log_message("%s [color=#f0c060]%s[/color]" % [_name_bb(u), tr("is shaken.")])
 	hud.refresh()
 
 
@@ -811,9 +811,9 @@ func _try_rally(u: BattleUnit) -> void:
 	if rng.randi_range(1, 100) > chance:
 		return
 	u.set_morale(u.morale - 1)
-	var text := "Regained courage!" if u.morale == GameData.Morale.STEADY else "Stopped fleeing!"
+	var text := tr("Regained courage!") if u.morale == GameData.Morale.STEADY else tr("Stopped fleeing!")
 	_float_text(u, text, Color(0.6, 0.9, 0.55), 26.0)
-	hud.log_message("%s [color=#a0e090]%s[/color]" % [_name_bb(u), text.to_lower()])
+	hud.log_message("%s [color=#a0e090]%s[/color]" % [_name_bb(u), (tr("regained courage!") if u.morale == GameData.Morale.STEADY else tr("stopped fleeing!"))])
 	hud.refresh()
 
 
@@ -826,7 +826,7 @@ func _adjacent_enemies(u: BattleUnit, cell: Vector2i) -> Array:
 func _morale_after_death(dead: BattleUnit) -> void:
 	var leader: bool = GameData.CLASSES[dead.data.class_id].get("leader", false)
 	if leader:
-		hud.log_message("[color=#f0c060]The chief has fallen! The warband wavers.[/color]")
+		hud.log_message("[color=#f0c060]%s[/color]" % tr("The chief has fallen! The warband wavers."))
 	for u in units.duplicate():
 		if not u.is_alive():
 			continue
@@ -839,7 +839,7 @@ func _morale_after_death(dead: BattleUnit) -> void:
 		elif near and u.morale == GameData.Morale.SHAKEN:
 			if rng.randi_range(1, 100) <= clampi(u.data.resolve + morale_advantage(u.team), 5, 95):
 				u.set_morale(GameData.Morale.STEADY)
-				_float_text(u, "Regained courage!", Color(0.6, 0.9, 0.55), 26.0)
+				_float_text(u, tr("Regained courage!"), Color(0.6, 0.9, 0.55), 26.0)
 
 
 ## Map edge each side flees through.
@@ -901,8 +901,8 @@ func perform_attack(attacker: BattleUnit, target: BattleUnit) -> void:
 ## Free attack (zone of control or retreat): costs the attacker no AP.
 ## Returns true if it hit.
 func free_attack(attacker: BattleUnit, target: BattleUnit) -> bool:
-	_float_text(attacker, "Free attack!", Color(1.0, 0.78, 0.35), 26.0)
-	hud.log_message("%s strikes at %s's open guard." % [_name_bb(attacker), _name_bb(target)])
+	_float_text(attacker, tr("Free attack!"), Color(1.0, 0.78, 0.35), 26.0)
+	hud.log_message(tr("%s strikes at %s's open guard.") % [_name_bb(attacker), _name_bb(target)])
 	return await _resolve_attack(attacker, target, true)
 
 
@@ -930,17 +930,17 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false) ->
 			if target.data.hp <= 0:
 				_add_xp(attacker.data, GameData.XP_PER_KILL)
 		_float_text(target, "-%d" % dmg, Color(1.0, 0.42, 0.35))
-		hud.log_message("%s hits %s (%d%%): [color=#ff8a70]%d damage[/color]." % [who, whom, chance, dmg])
+		hud.log_message(tr("%s hits %s (%d%%): [color=#ff8a70]%d damage[/color].") % [who, whom, chance, dmg])
 		if target.data.hp <= 0:
-			hud.log_message("%s [color=#ff8a70]is down![/color]" % whom)
+			hud.log_message("%s [color=#ff8a70]%s[/color]" % [whom, tr("is down!")])
 			await _kill_unit(target)
 		else:
 			await target.play_hurt()
 			if target.data.hp * 2 < target.data.max_hp:
 				morale_check(target, GameData.MORALE_BONUS_WOUNDED)
 	else:
-		_float_text(target, "Miss!", Color(0.85, 0.85, 0.85))
-		hud.log_message("%s misses %s (%d%%)." % [who, whom, chance])
+		_float_text(target, tr("Miss!"), Color(0.85, 0.85, 0.85))
+		hud.log_message(tr("%s misses %s (%d%%).") % [who, whom, chance])
 		await target.play_dodge()
 	hud.refresh()
 	return hit
@@ -962,7 +962,7 @@ func escape(u: BattleUnit) -> void:
 	turn_queue.erase(u)
 	_escaped.append(u)
 	hud.update_queue(current, turn_queue)
-	hud.log_message("%s [color=#f0e0a0]escaped the battlefield.[/color]" % _name_bb(u))
+	hud.log_message("%s [color=#f0e0a0]%s[/color]" % [_name_bb(u), tr("escaped the battlefield.")])
 	await u.play_escape(-1.0 if u.team == GameData.TEAM_PLAYER else 1.0)
 
 
@@ -974,7 +974,7 @@ func _retreat() -> void:
 	grid.clear_highlights()
 	grid.set_hover(Vector2i(-1, -1), [])
 	hud.set_tooltip("")
-	hud.log_message("[color=#e0b060]The company beats a retreat![/color]")
+	hud.log_message("[color=#e0b060]%s[/color]" % tr("The company beats a retreat!"))
 	var used: Array = []
 	for u in units.duplicate():
 		if u.team != GameData.TEAM_PLAYER or not u.is_alive():
@@ -996,11 +996,11 @@ func abilities_for(u: BattleUnit) -> Array:
 	if u == null:
 		return list
 	if u.data.has_shield():
-		list.append({"id": "shield_wall", "name": "Shield Wall", "short": "Wall", "ap": shield_wall_ap(u),
-			"desc": "+%d%% defense (melee and ranged) until their next turn." % GameData.SHIELD_WALL_BONUS})
+		list.append({"id": "shield_wall", "name": tr("Shield Wall"), "short": tr("Wall"), "ap": shield_wall_ap(u),
+			"desc": tr("+%d%% defense (melee and ranged) until their next turn.") % GameData.SHIELD_WALL_BONUS})
 	if u.data.has_talent("war_cry"):
-		list.append({"id": "war_cry", "name": "War Cry", "short": "War Cry", "ap": GameData.WAR_CRY_AP,
-			"desc": "They and allies within %d tiles improve one step of morale. Once per battle." % GameData.WAR_CRY_RANGE})
+		list.append({"id": "war_cry", "name": tr("War Cry"), "short": tr("War Cry"), "ap": GameData.WAR_CRY_AP,
+			"desc": tr("They and allies within %d tiles improve one step of morale. Once per battle.") % GameData.WAR_CRY_RANGE})
 	return list
 
 
@@ -1011,26 +1011,26 @@ func shield_wall_ap(u: BattleUnit) -> int:
 ## Why the ability cannot be used now ("" = it can).
 func ability_block_reason(u: BattleUnit, id: String) -> String:
 	if u == null or u.is_fleeing():
-		return "Fleeing units don't obey."
+		return tr("Fleeing units don't obey.")
 	match id:
 		"shield_wall":
 			if not u.data.has_shield():
-				return "Needs a shield."
+				return tr("Needs a shield.")
 			if u.shield_wall:
-				return "The wall is already up."
+				return tr("The wall is already up.")
 			if u.ap < shield_wall_ap(u):
-				return "Not enough AP (needs %d)." % shield_wall_ap(u)
+				return tr("Not enough AP (needs %d).") % shield_wall_ap(u)
 		"war_cry":
 			if not u.data.has_talent("war_cry"):
-				return "Needs the War Cry talent."
+				return tr("Needs the War Cry talent.")
 			if u.cried:
-				return "Already shouted this battle."
+				return tr("Already shouted this battle.")
 			if u.ap < GameData.WAR_CRY_AP:
-				return "Not enough AP (needs %d)." % GameData.WAR_CRY_AP
+				return tr("Not enough AP (needs %d).") % GameData.WAR_CRY_AP
 			if war_cry_targets(u).is_empty():
-				return "Nobody nearby is shaken or fleeing."
+				return tr("Nobody nearby is shaken or fleeing.")
 		_:
-			return "Unknown ability."
+			return tr("Unknown ability.")
 	return ""
 
 
@@ -1055,18 +1055,18 @@ func use_ability(u: BattleUnit, id: String) -> void:
 		"shield_wall":
 			u.ap -= shield_wall_ap(u)
 			u.set_shield_wall(true)
-			_float_text(u, "Shield Wall!", Color(0.7, 0.85, 1.0), 26.0)
-			hud.log_message("%s raises the shield and stands firm (+%d%% defense)." % [_name_bb(u), GameData.SHIELD_WALL_BONUS])
+			_float_text(u, tr("Shield Wall!"), Color(0.7, 0.85, 1.0), 26.0)
+			hud.log_message(tr("%s raises the shield and stands firm (+%d%% defense).") % [_name_bb(u), GameData.SHIELD_WALL_BONUS])
 		"war_cry":
 			u.ap -= GameData.WAR_CRY_AP
 			u.cried = true
-			_float_text(u, "War Cry!", Color(1.0, 0.85, 0.4), 26.0)
-			hud.log_message("%s lets out a [color=#f0d070]war cry[/color]!" % _name_bb(u))
+			_float_text(u, tr("War Cry!"), Color(1.0, 0.85, 0.4), 26.0)
+			hud.log_message(tr("%s lets out a [color=#f0d070]war cry[/color]!") % _name_bb(u))
 			for o in war_cry_targets(u):
 				o.set_morale(o.morale - 1)
 				if o != u:
-					_float_text(o, "Courage!", Color(0.6, 0.9, 0.55), 26.0)
-				hud.log_message("%s [color=#a0e090]is now %s[/color]." % [_name_bb(o), GameData.MORALE_NAMES[o.morale].to_lower()])
+					_float_text(o, tr("Courage!"), Color(0.6, 0.9, 0.55), 26.0)
+				hud.log_message("%s [color=#a0e090]%s[/color]" % [_name_bb(o), tr("is now %s.") % GameData.morale_name(o.morale).to_lower()])
 	hud.refresh()
 	await get_tree().create_timer(0.35).timeout
 
@@ -1183,28 +1183,28 @@ func _check_battle_end() -> bool:
 			merc.hp = 1
 			var injury := merc.add_random_injury(rng)
 			_injured.append(merc.display_name)
-			fates.append("%s survived: %s" % [merc.display_name, Combatant.injury_name(injury)])
+			fates.append(tr("%s survived: %s") % [merc.display_name, Combatant.injury_name(injury)])
 		else:
 			dead += 1
-			fates.append("%s died" % merc.display_name)
+			fates.append(tr("%s died") % merc.display_name)
 
 	var body := ""
 	var title := ""
 	match _outcome:
 		GameData.Outcome.VICTORY:
-			title = "VICTORY!"
-			body = "The company won in %d rounds (%d of %d standing)." % [round_number, players, _player_start]
+			title = tr("VICTORY!")
+			body = tr("The company won in %d rounds (%d of %d standing).") % [round_number, players, _player_start]
 			if _escaped.any(func(u): return u.team == GameData.TEAM_ENEMY) or enemies < _count_team(GameData.TEAM_ENEMY):
-				body += "\nThe remaining enemies fled."
+				body += "\n" + tr("The remaining enemies fled.")
 		GameData.Outcome.RETREAT:
-			title = "RETREAT"
+			title = tr("RETREAT")
 			if _retreating:
-				body = "The company retreated in round %d." % round_number
+				body = tr("The company retreated in round %d.") % round_number
 			else:
-				body = "The company broke and fled in round %d." % round_number
+				body = tr("The company broke and fled in round %d.") % round_number
 		_:
-			title = "DEFEAT"
-			body = "The company was defeated in round %d.\nThe raiders keep your gold..." % round_number
+			title = tr("DEFEAT")
+			body = tr("The company was defeated in round %d.\nThe raiders keep your gold...") % round_number
 
 	if _outcome != GameData.Outcome.DEFEAT:
 		# XP: damage and kills always count; those on the field in a victory get the bonus.
@@ -1219,23 +1219,23 @@ func _check_battle_end() -> bool:
 			var levels := data.gain_xp(gained, rng)
 			var line := "%s  +%d XP" % [data.display_name, data.xp_with_bonus(gained)]
 			if levels > 0:
-				line += "  ▲ level %d!" % data.level
+				line += "  " + tr("▲ level %d!") % data.level
 				_promoted.append(data.display_name)
 			lines.append(line)
 		body += "\n\n" + "\n".join(lines)
 	if not fates.is_empty():
-		body += "\n\nFallen: " + ", ".join(fates)
+		body += "\n\n" + tr("Fallen: %s") % ", ".join(fates)
 	if campaign and _outcome == GameData.Outcome.VICTORY:
 		_loot_items = _roll_item_loot()
-		body += "\n\nLoot: %d gold" % int(Game.pending_battle.get("loot", 0))
+		body += "\n\n" + tr("Loot: %d gold") % int(Game.pending_battle.get("loot", 0))
 		if not _loot_items.is_empty():
 			var names: Array = _loot_items.map(func(id): return GameData.item_name(id))
-			body += "\nItems: %s" % ", ".join(names)
+			body += "\n" + tr("Items: %s") % ", ".join(names)
 	elif _outcome == GameData.Outcome.RETREAT:
-		body += "\n\nNo loot this time."
+		body += "\n\n" + tr("No loot this time.")
 
 	hud.refresh()  # the sheet on the side shows the new level
-	hud.show_end(title, _outcome == GameData.Outcome.VICTORY, body, "Back to map" if campaign else "New battle")
+	hud.show_end(title, _outcome == GameData.Outcome.VICTORY, body, tr("Back to map") if campaign else tr("New battle"))
 	var fled_enemies := _escaped.filter(func(u): return u.team == GameData.TEAM_ENEMY).size()
 	print("RESULT: %s | rounds=%d | players_alive=%d | enemies_alive=%d | enemies_fled=%d | injured=%d | dead=%d" % [
 		["VICTORY", "RETREAT", "DEFEAT"][_outcome], round_number, survivors, _enemies_left().size(),

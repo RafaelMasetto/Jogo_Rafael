@@ -1,25 +1,54 @@
 class_name WorldState
 extends RefCounted
-## World map data: terrain, towns, roads and enemy warbands.
+## World map data: terrain, climate, rivers, settlements, roads, noble houses and enemy warbands.
 ## Kept in the Game autoload, so it survives going to battle and back.
 ## (The map is drawn in world_map.gd; here there are only the data and the rules.)
+##
+## The world is generated from WorldSettings (size, water, snow, desert, settlements...),
+## following the lore compass: snow grows from the north, desert from the south, and the land
+## is split into six regions (see docs/world_lore.md).
 
 enum Terrain { GRASS, FOREST, HILLS, MOUNTAIN, WATER }
+enum Climate { TEMPERATE, SNOW, DESERT }
+enum Region { HEARTLANDS, NORTH, WEST, EAST, SOUTH, DESERT }
 
-const W := 56
-const H := 36
+const REGION_NAMES := ["the Heartlands", "the North", "the West", "the East", "the South", "the Desert"]
 const TILE := 32
-const TOWN_COUNT := 5
-const PARTY_TARGET := 7
+## Size of saves from before version 7.
+const LEGACY_SIZE := Vector2i(56, 36)
 
 ## How much each terrain slows travel down (1.0 = open field).
 const TRAVEL_COST := {Terrain.GRASS: 1.0, Terrain.FOREST: 1.7, Terrain.HILLS: 2.0}
+const CLIMATE_COST := {Climate.TEMPERATE: 1.0, Climate.SNOW: 1.3, Climate.DESERT: 1.2}
 const ROAD_COST := 0.6
+const TRACK_COST := 0.8
+const FORD_COST := 2.2
+## Settlements keep at least the sum of both kinds' spacing (in tiles) between them.
+const SPACING := {"city": 5.5, "town": 4.5, "castle": 4.5, "village": 2.6}
+## How far (in tiles) a settlement's lands reach on the house map.
+const DOMAIN_RADIUS := 6
+## A village farther than this (in tiles) from every castle stays free of any house.
+const FREE_VILLAGE_RANGE := 20.0
+## Warbands on the map for a small map at normal enemy density.
+const BASE_PARTY_TARGET := 7
 
+var width := LEGACY_SIZE.x
+var height := LEGACY_SIZE.y
+var settings: WorldSettings = WorldSettings.legacy()
 var terrain := PackedByteArray()
+var climate := PackedByteArray()
+var region := PackedByteArray()        # Region per tile (not saved: rebuilt from the map)
+var domain := PackedInt32Array()       # owning house per tile, -1 free, -2 nobody (not saved)
+var river := {}             # Vector2i -> true (impassable except at bridges and fords)
+var river_lines: Array = [] # PackedVector2Array per river (for drawing)
+var bridges := {}           # Vector2i -> true (a road over a river)
+var fords := {}             # Vector2i -> true (shallow water: slow but passable)
 var road := {}              # Vector2i -> true
 var road_lines: Array = []  # PackedVector2Array per road (for drawing)
-var towns: Array = []       # Town
+var track := {}             # Vector2i -> true (village tracks: a bit slower than roads)
+var track_lines: Array = []
+var towns: Array = []       # Town: every settlement (villages, towns, cities, castles); towns[0] is where the company starts
+var houses: Array = []      # NobleHouse
 var parties: Array = []     # EnemyParty
 var player_pos := Vector2.ZERO
 var player_path: Array = [] # points (Vector2) still to travel
@@ -27,62 +56,126 @@ var astar := AStarGrid2D.new()
 var next_party_id := 1
 var next_spawn_day := 4.0
 
+# Generation scratch data (not saved).
+var _elev := PackedFloat32Array()
+var _moist := PackedFloat32Array()
 
-func generate(rng: RandomNumberGenerator) -> void:
+
+func generate(rng: RandomNumberGenerator, new_settings: WorldSettings = null) -> void:
+	settings = new_settings if new_settings != null else WorldSettings.from_preset("medium")
+	settings.clamp_values()
+	width = settings.map_size().x
+	height = settings.map_size().y
 	for attempt in 30:
 		_generate_terrain(rng)
-		road.clear()
-		_build_astar()
-		if _place_towns(rng):
+		_generate_climate(rng)
+		compute_regions()
+		_generate_rivers(rng)
+		_clear_routes()
+		if _place_settlements(rng, attempt == 29):
 			break
-	_build_roads()
+	if towns.is_empty():
+		_place_fallback_town()
+	_build_roads(rng)
+	_add_fords(rng)
 	_build_astar()
+	_found_houses(rng)
+	compute_domains()
 	assign_town_races()
+	_elev = PackedFloat32Array()
+	_moist = PackedFloat32Array()
 	player_pos = cell_center(towns[0].cell)
 	player_path = []
 	parties.clear()
-	for tier in [0, 0, 0, 1, 1, 1, 2]:
-		spawn_party(rng, tier)
+	next_party_id = 1
+	next_spawn_day = 4.0
+	var tiers: Array = [0, 0, 0, 1, 1, 1, 2]
+	var extra := party_target() - tiers.size()
+	for i in extra:
+		tiers.append(i % 3)
+	for i in mini(tiers.size(), party_target()):
+		spawn_party(rng, tiers[i])
 
 
 # ------------------------------------------------------------------ queries
 
+func in_bounds(c: Vector2i) -> bool:
+	return c.x >= 0 and c.y >= 0 and c.x < width and c.y < height
+
+
 func terrain_at(c: Vector2i) -> int:
-	if c.x < 0 or c.y < 0 or c.x >= W or c.y >= H:
+	if not in_bounds(c):
 		return Terrain.MOUNTAIN
-	return terrain[c.y * W + c.x]
+	return terrain[c.y * width + c.x]
+
+
+func climate_at(c: Vector2i) -> int:
+	if not in_bounds(c) or climate.size() != width * height:
+		return Climate.TEMPERATE
+	return climate[c.y * width + c.x]
+
+
+func region_at(c: Vector2i) -> int:
+	if not in_bounds(c) or region.size() != width * height:
+		return Region.HEARTLANDS
+	return region[c.y * width + c.x]
+
+
+## House whose lands cover this tile (-1 free lands, -2 nobody's).
+func domain_at(c: Vector2i) -> int:
+	if not in_bounds(c) or domain.size() != width * height:
+		return -2
+	return domain[c.y * width + c.x]
 
 
 func is_walkable(c: Vector2i) -> bool:
 	var t := terrain_at(c)
-	return t != Terrain.WATER and t != Terrain.MOUNTAIN
+	if t == Terrain.WATER or t == Terrain.MOUNTAIN:
+		return false
+	return not river.has(c) or bridges.has(c) or fords.has(c)
 
 
 func travel_cost(c: Vector2i) -> float:
 	if road.has(c):
 		return ROAD_COST
-	return TRAVEL_COST.get(terrain_at(c), 1.0)
+	if track.has(c):
+		return TRACK_COST
+	if fords.has(c):
+		return FORD_COST
+	return float(TRAVEL_COST.get(terrain_at(c), 1.0)) * float(CLIMATE_COST.get(climate_at(c), 1.0))
 
 
 func terrain_description(c: Vector2i) -> String:
+	if bridges.has(c):
+		return "Bridge (fast travel)"
 	if road.has(c):
 		return "Road (fast travel)"
+	if track.has(c):
+		return "Track (fast travel)"
+	if fords.has(c):
+		return "Ford (slow crossing)"
+	if river.has(c):
+		return "River (impassable: find a bridge or a ford)"
+	var cl := climate_at(c)
+	var text := "Open field"
 	match terrain_at(c):
 		Terrain.FOREST:
-			return "Forest (slow travel)"
+			text = ["Forest", "Snowy pine forest", "Scrub and palms"][cl] + " (slow travel)"
 		Terrain.HILLS:
-			return "Hills (very slow travel)"
+			text = ["Hills", "Snowy hills", "Dunes"][cl] + " (very slow travel)"
 		Terrain.MOUNTAIN:
-			return "Mountains (impassable)"
+			text = "Mountains (impassable)"
 		Terrain.WATER:
-			return "Lake (impassable)"
-	return "Open field"
+			text = ["Lake", "Frozen lake", "Oasis"][cl] + " (impassable)"
+		_:
+			text = ["Open field", "Snowfield (slow travel)", "Desert sands (slow travel)"][cl]
+	return text
 
 
 ## Kind of battlefield, by the terrain where the fight happens.
 func battle_terrain(pos: Vector2) -> String:
 	var c := world_to_cell(pos)
-	if road.has(c):
+	if road.has(c) or track.has(c):
 		return "field"
 	match terrain_at(c):
 		Terrain.FOREST:
@@ -90,6 +183,11 @@ func battle_terrain(pos: Vector2) -> String:
 		Terrain.HILLS:
 			return "hills"
 	return "field"
+
+
+## Climate of the battlefield: "temperate", "snow" or "desert".
+func battle_climate(pos: Vector2) -> String:
+	return ["temperate", "snow", "desert"][climate_at(world_to_cell(pos))]
 
 
 func world_to_cell(p: Vector2) -> Vector2i:
@@ -111,6 +209,20 @@ func remove_party(id: int) -> void:
 	var p := party_by_id(id)
 	if p != null:
 		parties.erase(p)
+
+
+func house_by_id(id: int) -> NobleHouse:
+	for h in houses:
+		if h.id == id:
+			return h
+	return null
+
+
+## How many warbands roam the map: grows with the map's size and the enemy density.
+func party_target() -> int:
+	var area := float(width * height) / float(LEGACY_SIZE.x * LEGACY_SIZE.y)
+	var density: float = [0.0, 0.7, 1.0, 1.4][clampi(settings.enemy_density, 1, 3)]
+	return maxi(3, roundi(BASE_PARTY_TARGET * area * density))
 
 
 # ------------------------------------------------------------------ travel
@@ -152,7 +264,7 @@ func travel(pos: Vector2, path: Array, tiles: float) -> Vector2:
 
 func spawn_party(rng: RandomNumberGenerator, tier: int) -> EnemyParty:
 	for tries in 400:
-		var c := Vector2i(rng.randi_range(1, W - 2), rng.randi_range(1, H - 2))
+		var c := Vector2i(rng.randi_range(1, width - 2), rng.randi_range(1, height - 2))
 		if not is_walkable(c):
 			continue
 		# Stronger warbands spawn farther from the company.
@@ -179,7 +291,7 @@ func update_spawns(time_days: float, rng: RandomNumberGenerator) -> void:
 	if time_days < next_spawn_day:
 		return
 	next_spawn_day = time_days + 2.5
-	if parties.size() >= PARTY_TARGET:
+	if parties.size() >= party_target():
 		return
 	var tier := rng.randi_range(0, 1) if time_days < 10.0 else rng.randi_range(1, 2)
 	spawn_party(rng, tier)
@@ -188,23 +300,31 @@ func update_spawns(time_days: float, rng: RandomNumberGenerator) -> void:
 # ------------------------------------------------------------------ save and load
 
 func to_dict() -> Dictionary:
-	var road_cells: Array = []
-	for c in road.keys():
-		road_cells.append(SaveSystem.cell_to_array(c))
-	var lines: Array = []
-	for line in road_lines:
-		lines.append(SaveSystem.points_to_array(line))
 	var town_list: Array = []
 	for t in towns:
 		town_list.append(t.to_dict())
+	var house_list: Array = []
+	for h in houses:
+		house_list.append(h.to_dict())
 	var party_list: Array = []
 	for p in parties:
 		party_list.append(p.to_dict())
 	return {
-		"terrain": Marshalls.raw_to_base64(terrain),  # W*H bytes, one per tile
-		"road": road_cells,
-		"road_lines": lines,
+		"width": width,
+		"height": height,
+		"settings": settings.to_dict(),
+		"terrain": Marshalls.raw_to_base64(terrain),  # width*height bytes, one per tile
+		"climate": Marshalls.raw_to_base64(climate),
+		"river": _cells_to_array(river),
+		"river_lines": _lines_to_array(river_lines),
+		"bridges": _cells_to_array(bridges),
+		"fords": _cells_to_array(fords),
+		"road": _cells_to_array(road),
+		"road_lines": _lines_to_array(road_lines),
+		"track": _cells_to_array(track),
+		"track_lines": _lines_to_array(track_lines),
 		"towns": town_list,
+		"houses": house_list,
 		"parties": party_list,
 		"player_pos": SaveSystem.vec_to_array(player_pos),
 		"player_path": SaveSystem.points_to_array(player_path),
@@ -213,22 +333,56 @@ func to_dict() -> Dictionary:
 	}
 
 
+func _load_cells(d: Dictionary, key: String, into: Dictionary) -> void:
+	for c in d.get(key, []):
+		into[SaveSystem.array_to_cell(c)] = true
+
+
 ## Rebuilds the saved world. Returns null if the data is broken.
+## Saves from before version 7 have no size, climate, rivers or houses: they load as the old
+## 56x36 temperate map, with every town free of any house.
 static func from_dict(d: Dictionary) -> WorldState:
 	var w := WorldState.new()
+	w.width = int(d.get("width", LEGACY_SIZE.x))
+	w.height = int(d.get("height", LEGACY_SIZE.y))
+	if w.width < 8 or w.height < 8 or w.width > 400 or w.height > 400:
+		return null
+	w.settings = WorldSettings.from_dict(d["settings"]) if d.get("settings") is Dictionary else WorldSettings.legacy()
 	var raw := Marshalls.base64_to_raw(str(d.get("terrain", "")))
-	if raw.size() != W * H:
+	if raw.size() != w.width * w.height:
 		return null
 	w.terrain = raw
-	for c in d.get("road", []):
-		w.road[SaveSystem.array_to_cell(c)] = true
-	for line in d.get("road_lines", []):
-		w.road_lines.append(PackedVector2Array(SaveSystem.array_to_points(line)))
+	var cl := Marshalls.base64_to_raw(str(d.get("climate", "")))
+	if cl.size() != w.width * w.height:
+		cl = PackedByteArray()
+		cl.resize(w.width * w.height)  # old saves: all temperate
+		cl.fill(Climate.TEMPERATE)
+	w.climate = cl
+	w._load_cells(d, "river", w.river)
+	w._load_cells(d, "bridges", w.bridges)
+	w._load_cells(d, "fords", w.fords)
+	w._load_cells(d, "road", w.road)
+	w._load_cells(d, "track", w.track)
+	w.river_lines = _array_to_lines(d.get("river_lines", []))
+	w.road_lines = _array_to_lines(d.get("road_lines", []))
+	w.track_lines = _array_to_lines(d.get("track_lines", []))
+	var index := 0
 	for td in d.get("towns", []):
 		if td is Dictionary:
-			w.towns.append(Town.from_dict(td))
+			var town := Town.from_dict(td)
+			town.id = index
+			w.towns.append(town)
+			index += 1
 	if w.towns.is_empty():
 		return null
+	for hd in d.get("houses", []):
+		if hd is Dictionary:
+			var house := NobleHouse.from_dict(hd)
+			if house.seat >= 0 and house.seat < w.towns.size():
+				w.houses.append(house)
+	for t in w.towns:
+		if t.house_id >= 0 and w.house_by_id(t.house_id) == null:
+			t.house_id = -1
 	for pd in d.get("parties", []):
 		if pd is Dictionary:
 			var party := EnemyParty.from_dict(pd)
@@ -239,12 +393,36 @@ static func from_dict(d: Dictionary) -> WorldState:
 	w.next_party_id = int(d.get("next_party_id", 1))
 	w.next_spawn_day = float(d.get("next_spawn_day", 4.0))
 	w._build_astar()  # the pathfinding map is not saved: it is rebuilt from the terrain
-	if w.towns.any(func(t): return t.favored_race == ""):
+	w.compute_regions()
+	w.compute_domains()
+	if w.towns.any(func(t): return t.kind != "castle" and t.favored_race == ""):
 		w.assign_town_races()  # saves from version 4 or earlier: picks the people by the terrain
 	return w
 
 
-# ------------------------------------------------------------------ generation
+static func _cells_to_array(cells: Dictionary) -> Array:
+	var out: Array = []
+	for c in cells.keys():
+		out.append(SaveSystem.cell_to_array(c))
+	return out
+
+
+static func _lines_to_array(lines: Array) -> Array:
+	var out: Array = []
+	for line in lines:
+		out.append(SaveSystem.points_to_array(line))
+	return out
+
+
+static func _array_to_lines(a) -> Array:
+	var out: Array = []
+	if a is Array:
+		for line in a:
+			out.append(PackedVector2Array(SaveSystem.array_to_points(line)))
+	return out
+
+
+# ------------------------------------------------------------------ generation: land
 
 func _generate_terrain(rng: RandomNumberGenerator) -> void:
 	var elevation := FastNoiseLite.new()
@@ -255,51 +433,536 @@ func _generate_terrain(rng: RandomNumberGenerator) -> void:
 	moisture.seed = rng.randi()
 	moisture.frequency = 0.08
 
-	var elev := PackedFloat32Array()
-	var moist := PackedFloat32Array()
-	elev.resize(W * H)
-	moist.resize(W * H)
-	for y in H:
-		for x in W:
-			elev[y * W + x] = elevation.get_noise_2d(x, y)
-			moist[y * W + x] = moisture.get_noise_2d(x, y)
+	var n := width * height
+	_elev.resize(n)
+	_moist.resize(n)
+	# Much water: the low land near the borders becomes sea (a coast all around).
+	var coast := clampf((settings.water - 16) / 24.0, 0.0, 1.0) * 0.7
+	for y in height:
+		for x in width:
+			var e := elevation.get_noise_2d(x, y)
+			if coast > 0.0:
+				var edge := minf(minf(x, width - 1 - x) / (width * 0.5), minf(y, height - 1 - y) / (height * 0.5))
+				e -= coast * clampf(1.0 - edge / 0.3, 0.0, 1.0)
+			_elev[y * width + x] = e
+			_moist[y * width + x] = moisture.get_noise_2d(x, y)
 
-	# Thresholds by percentage: this way every map has similar proportions.
-	var water_level := _quantile(elev, 0.10)
-	var hill_level := _quantile(elev, 0.80)
-	var mountain_level := _quantile(elev, 0.91)
-	var forest_level := _quantile(moist, 0.68)
+	# Thresholds by percentage: this way every map has the proportions the settings ask for.
+	var water_level := -9.0 if settings.water <= 0 else _quantile(_elev, settings.water / 100.0)
+	var land_elev := PackedFloat32Array()
+	for i in n:
+		if _elev[i] > water_level:
+			land_elev.append(_elev[i])
+	var mountain_share := settings.mountains / 100.0
+	var hill_share := maxf(0.04, mountain_share * 1.2)
+	var mountain_level := 9.0 if settings.mountains <= 0 else _quantile(land_elev, 1.0 - mountain_share)
+	var hill_level := _quantile(land_elev, 1.0 - mountain_share - hill_share)
 
-	terrain.resize(W * H)
-	for i in W * H:
+	var open_moist := PackedFloat32Array()
+	for i in n:
+		if _elev[i] > water_level and _elev[i] < hill_level:
+			open_moist.append(_moist[i])
+	var forest_level := 9.0 if settings.forest <= 0 else _quantile(open_moist, 1.0 - settings.forest / 100.0)
+
+	terrain.resize(n)
+	for i in n:
 		var t := Terrain.GRASS
-		if elev[i] <= water_level:
+		if _elev[i] <= water_level:
 			t = Terrain.WATER
-		elif elev[i] >= mountain_level:
+		elif _elev[i] >= mountain_level:
 			t = Terrain.MOUNTAIN
-		elif elev[i] >= hill_level:
+		elif _elev[i] >= hill_level:
 			t = Terrain.HILLS
-		elif moist[i] >= forest_level:
+		elif _moist[i] >= forest_level:
 			t = Terrain.FOREST
 		terrain[i] = t
 
 
+## Snow from the north and desert from the south (the lore compass), with ragged edges.
+func _generate_climate(rng: RandomNumberGenerator) -> void:
+	var temp_noise := FastNoiseLite.new()
+	temp_noise.seed = rng.randi()
+	temp_noise.frequency = 0.07
+	var dry_noise := FastNoiseLite.new()
+	dry_noise.seed = rng.randi()
+	dry_noise.frequency = 0.05
+	var n := width * height
+	var temp := PackedFloat32Array()
+	var dry := PackedFloat32Array()
+	temp.resize(n)
+	dry.resize(n)
+	var land_temp := PackedFloat32Array()
+	var land_dry := PackedFloat32Array()
+	for y in height:
+		for x in width:
+			var i := y * width + x
+			temp[i] = float(y) / float(height - 1) + temp_noise.get_noise_2d(x, y) * 0.18
+			dry[i] = temp[i] + dry_noise.get_noise_2d(x, y) * 0.16
+			if terrain[i] != Terrain.WATER:
+				land_temp.append(temp[i])
+				land_dry.append(dry[i])
+	var snow_level := -9.0 if settings.snow <= 0 else _quantile(land_temp, settings.snow / 100.0)
+	var desert_level := 9.0 if settings.desert <= 0 else _quantile(land_dry, 1.0 - settings.desert / 100.0)
+	climate.resize(n)
+	for i in n:
+		var cl := Climate.TEMPERATE
+		if temp[i] <= snow_level:
+			cl = Climate.SNOW
+		elif dry[i] >= desert_level:
+			cl = Climate.DESERT
+		climate[i] = cl
+		# The desert has few trees: only the wettest spots keep them (oases).
+		if cl == Climate.DESERT and terrain[i] == Terrain.FOREST and _moist[i] < 0.35:
+			terrain[i] = Terrain.GRASS
+
+
+## Region of every tile: the Heartlands in the middle, the four compass regions around them,
+## and the Desert wherever the climate is desert. Deterministic (old saves get the same regions).
+func compute_regions() -> void:
+	var warp := FastNoiseLite.new()
+	warp.seed = 7919
+	warp.frequency = 0.06
+	region.resize(width * height)
+	for y in height:
+		for x in width:
+			var i := y * width + x
+			if climate.size() == width * height and climate[i] == Climate.DESERT:
+				region[i] = Region.DESERT
+				continue
+			var nx := (x - (width - 1) / 2.0) / (width / 2.0) + warp.get_noise_2d(x, y) * 0.22
+			var ny := (y - (height - 1) / 2.0) / (height / 2.0) + warp.get_noise_2d(x + 500, y + 500) * 0.22
+			var r := Region.HEARTLANDS
+			if nx * nx + ny * ny > 0.45 * 0.45:
+				if absf(ny) > absf(nx):
+					r = Region.NORTH if ny < 0.0 else Region.SOUTH
+				else:
+					r = Region.EAST if nx > 0.0 else Region.WEST
+			region[i] = r
+
+
 static func _quantile(values: PackedFloat32Array, q: float) -> float:
+	if values.is_empty():
+		return 0.0
 	var sorted := values.duplicate()
 	sorted.sort()
 	return sorted[clampi(int(q * (sorted.size() - 1)), 0, sorted.size() - 1)]
 
 
+## Rivers start in the hills and run downhill until they reach water or the map's edge.
+func _generate_rivers(rng: RandomNumberGenerator) -> void:
+	river.clear()
+	river_lines.clear()
+	if settings.rivers <= 0:
+		return
+	var sources: Array = []
+	for y in range(2, height - 2):
+		for x in range(2, width - 2):
+			var c := Vector2i(x, y)
+			if terrain_at(c) == Terrain.HILLS:
+				sources.append(c)
+	_shuffle(sources, rng)
+	var made := 0
+	for source in sources:
+		if made >= settings.rivers:
+			break
+		var line := _trace_river(source, rng)
+		if line.is_empty():
+			continue
+		var points := PackedVector2Array()
+		for c in line:
+			if terrain_at(c) != Terrain.WATER and in_bounds(c):
+				river[c] = true
+			points.append(cell_center(c))
+		river_lines.append(points)
+		made += 1
+
+
+## The tiles of one river from "source", or [] if it does not reach water or the edge.
+func _trace_river(source: Vector2i, rng: RandomNumberGenerator) -> Array:
+	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	# Not right next to another river (rivers should stand apart).
+	for d in [Vector2i.ZERO] + dirs:
+		if river.has(source + d * 2) or river.has(source + d):
+			return []
+	var path: Array = [source]
+	var seen := {source: true}
+	var cur := source
+	for step in width + height:
+		var best := Vector2i(-1, -1)
+		var best_e := INF
+		for d in dirs:
+			var nb: Vector2i = cur + d
+			if not in_bounds(nb):
+				path.append(nb)  # reaches the edge: the river flows off the map
+				return path if path.size() >= 8 else []
+			if seen.has(nb) or terrain_at(nb) == Terrain.MOUNTAIN:
+				continue
+			if terrain_at(nb) == Terrain.WATER or river.has(nb):
+				path.append(nb)  # flows into a lake, the sea or another river
+				return path if path.size() >= 8 else []
+			var e := _elev[nb.y * width + nb.x] + rng.randf() * 0.02
+			if e < best_e:
+				best_e = e
+				best = nb
+		if best.x < 0:
+			return []
+		path.append(best)
+		seen[best] = true
+		cur = best
+	return []
+
+
+## The largest piece of land the company can walk across (rivers count as crossable:
+## roads will bridge them). 1 per tile of it.
+func _main_land() -> PackedByteArray:
+	var n := width * height
+	var label := PackedInt32Array()
+	label.resize(n)
+	label.fill(-1)
+	var best_label := -1
+	var best_size := 0
+	var next := 0
+	for start in n:
+		if label[start] != -1 or terrain[start] == Terrain.WATER or terrain[start] == Terrain.MOUNTAIN:
+			continue
+		var size := 0
+		var stack: Array = [start]
+		label[start] = next
+		while not stack.is_empty():
+			var i: int = stack.pop_back()
+			size += 1
+			var x := i % width
+			var y := i / width
+			for nb in [i - 1 if x > 0 else -1, i + 1 if x < width - 1 else -1, i - width if y > 0 else -1, i + width if y < height - 1 else -1]:
+				if nb >= 0 and label[nb] == -1 and terrain[nb] != Terrain.WATER and terrain[nb] != Terrain.MOUNTAIN:
+					label[nb] = next
+					stack.append(nb)
+		if size > best_size:
+			best_size = size
+			best_label = next
+		next += 1
+	var mask := PackedByteArray()
+	mask.resize(n)
+	for i in n:
+		mask[i] = 1 if label[i] == best_label else 0
+	return mask
+
+
+# ------------------------------------------------------------------ generation: settlements
+
+func _clear_routes() -> void:
+	road.clear()
+	road_lines.clear()
+	track.clear()
+	track_lines.clear()
+	bridges.clear()
+	fords.clear()
+
+
+## Places castles, cities, towns and villages. Returns false if not all of them fit
+## (unless "accept_partial": then it is enough to have a town or city to start from).
+func _place_settlements(rng: RandomNumberGenerator, accept_partial: bool) -> bool:
+	towns.clear()
+	var land := _main_land()
+	var land_count := 0
+	var all_land := 0
+	for i in width * height:
+		land_count += land[i]
+		if terrain[i] != Terrain.WATER:
+			all_land += 1
+	if land_count < all_land * 0.5:
+		return false
+	var used_names := {}
+	var all_placed := true
+	for kind_count in [["city", settings.cities], ["town", settings.towns], ["castle", settings.castles], ["village", settings.villages]]:
+		var kind: String = kind_count[0]
+		for i in int(kind_count[1]):
+			var c := _pick_site(rng, kind, land)
+			if c.x < 0:
+				all_placed = false
+				continue
+			var t := Town.new()
+			t.kind = kind
+			t.cell = c
+			t.region = region_at(c)
+			var base := WorldNames.settlement_name(t.region, rng, used_names)
+			t.display_name = base + " Castle" if kind == "castle" else base
+			towns.append(t)
+	# The company starts in the city or town closest to the middle of the map, in the Heartlands
+	# if any stands there; otherwise at least on temperate land (not in the snow or the desert).
+	var start := -1
+	var best_score := INF
+	var center := Vector2(width / 2.0, height / 2.0)
+	for i in towns.size():
+		if towns[i].kind == "city" or towns[i].kind == "town":
+			var score := Vector2(towns[i].cell).distance_to(center)
+			if towns[i].region != Region.HEARTLANDS:
+				score += 1000.0
+			if climate_at(towns[i].cell) != Climate.TEMPERATE:
+				score += 500.0
+			if score < best_score:
+				best_score = score
+				start = i
+	if start < 0:
+		return false
+	var first: Town = towns[start]
+	towns.remove_at(start)
+	towns.push_front(first)
+	for i in towns.size():
+		towns[i].id = i
+	return all_placed or accept_partial
+
+
+## Last resort (a map with almost no land): one town on the first open tile near the middle.
+func _place_fallback_town() -> void:
+	var center := Vector2i(width / 2, height / 2)
+	var best := center
+	var best_d := INF
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			if is_walkable(c) and Vector2(c).distance_to(Vector2(center)) < best_d:
+				best_d = Vector2(c).distance_to(Vector2(center))
+				best = c
+	if terrain_at(best) == Terrain.WATER or terrain_at(best) == Terrain.MOUNTAIN:
+		terrain[best.y * width + best.x] = Terrain.GRASS
+	var t := Town.new()
+	t.kind = "town"
+	t.cell = best
+	t.region = region_at(best)
+	t.display_name = WorldNames.settlement_name(t.region, RandomNumberGenerator.new(), {})
+	towns.append(t)
+
+
+## The best of a few dozen random sites for a settlement of this kind, or (-1, -1).
+func _pick_site(rng: RandomNumberGenerator, kind: String, land: PackedByteArray) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_score := -INF
+	var found := 0
+	# The company starts in a city or town of the Heartlands: the first one goes there if it can.
+	var want_heartlands := kind == "city" or kind == "town"
+	for o in towns:
+		if (o.kind == "city" or o.kind == "town") and o.region == Region.HEARTLANDS:
+			want_heartlands = false
+	for tries in 900:
+		if found >= 50:
+			break
+		var c := Vector2i(rng.randi_range(2, width - 3), rng.randi_range(2, height - 3))
+		var i := c.y * width + c.x
+		if land[i] == 0 or river.has(c):
+			continue
+		var t := terrain[i]
+		if t == Terrain.WATER or t == Terrain.MOUNTAIN:
+			continue
+		if kind == "city" and t != Terrain.GRASS:
+			continue
+		if kind == "town" and t == Terrain.FOREST:
+			continue
+		if kind == "village" and t == Terrain.HILLS:
+			continue
+		var nearest := INF
+		var nearest_big := INF
+		var ok := true
+		for other in towns:
+			var d := Vector2(c).distance_to(Vector2(other.cell))
+			if d < float(SPACING[kind]) + float(SPACING[other.kind]):
+				ok = false
+				break
+			nearest = minf(nearest, d)
+			if other.kind != "village":
+				nearest_big = minf(nearest_big, d)
+		if not ok:
+			continue
+		found += 1
+		var score := minf(nearest, 14.0) + rng.randf() * 2.0
+		match kind:
+			"castle":
+				if t == Terrain.HILLS:
+					score += 4.0
+			"city":
+				if _near_water(c, 3):
+					score += 4.0
+			"village":
+				# Villages gather around towns and castles, but not on top of them.
+				score = rng.randf() * 3.0 + (4.0 if nearest_big >= 4.0 and nearest_big <= 9.0 else 0.0)
+				if t == Terrain.FOREST or _near_terrain(c, Terrain.FOREST, 1):
+					score += 1.0
+		if want_heartlands and region_at(c) == Region.HEARTLANDS:
+			score += 30.0
+		if score > best_score:
+			best_score = score
+			best = c
+	return best
+
+
+func _near_water(c: Vector2i, radius: int) -> bool:
+	for dy in range(-radius, radius + 1):
+		for dx in range(-radius, radius + 1):
+			var nb := c + Vector2i(dx, dy)
+			if terrain_at(nb) == Terrain.WATER or river.has(nb):
+				return true
+	return false
+
+
+func _near_terrain(c: Vector2i, kind: int, radius: int) -> bool:
+	for dy in range(-radius, radius + 1):
+		for dx in range(-radius, radius + 1):
+			if terrain_at(c + Vector2i(dx, dy)) == kind:
+				return true
+	return false
+
+
+# ------------------------------------------------------------------ generation: roads
+
+## Roads join the cities, towns and castles (a spanning tree plus a few loops);
+## each village gets a track to its nearest neighbour. Where a road crosses a river there is a bridge.
+func _build_roads(rng: RandomNumberGenerator) -> void:
+	_clear_routes()
+	var planner := AStarGrid2D.new()
+	planner.region = Rect2i(0, 0, width, height)
+	planner.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	planner.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	planner.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	planner.update()
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			var t := terrain_at(c)
+			if t == Terrain.WATER or t == Terrain.MOUNTAIN:
+				planner.set_point_solid(c, true)
+			elif river.has(c):
+				planner.set_point_weight_scale(c, 5.0)  # bridges are expensive: few crossings
+			else:
+				planner.set_point_weight_scale(c, float(TRAVEL_COST.get(t, 1.0)) * float(CLIMATE_COST.get(climate_at(c), 1.0)))
+
+	var major: Array = towns.filter(func(t): return t.kind != "village")
+	var links: Array = []  # [Town, Town]
+	if major.size() > 1:
+		var connected: Array = [major[0]]
+		var rest: Array = major.slice(1)
+		while not rest.is_empty():
+			var pick_a: Town = null
+			var pick_b: Town = null
+			var pick_d := INF
+			for a in connected:
+				for b in rest:
+					var d := Vector2(a.cell).distance_to(Vector2(b.cell))
+					if d < pick_d:
+						pick_d = d
+						pick_a = a
+						pick_b = b
+			links.append([pick_a, pick_b])
+			connected.append(pick_b)
+			rest.erase(pick_b)
+		# A few extra links make loops, so there is more than one way around.
+		for a in major:
+			var nearest: Town = null
+			var nearest_d := INF
+			for b in major:
+				if b == a or _linked(links, a, b):
+					continue
+				var d := Vector2(a.cell).distance_to(Vector2(b.cell))
+				if d < nearest_d:
+					nearest_d = d
+					nearest = b
+			if nearest != null and nearest_d < 22.0 and rng.randf() < 0.45:
+				links.append([a, nearest])
+	for link in links:
+		var cells := _close_river_gaps(planner.get_id_path(link[0].cell, link[1].cell))
+		if cells.is_empty():
+			continue
+		var line := PackedVector2Array()
+		for c in cells:
+			road[c] = true
+			planner.set_point_weight_scale(c, ROAD_COST)  # later roads join the existing ones
+			line.append(cell_center(c))
+		road_lines.append(line)
+	for t in towns:
+		if t.kind != "village":
+			continue
+		var target: Town = null
+		var target_d := INF
+		for other in towns:
+			if other == t or (other.kind == "village" and not track.has(other.cell)):
+				continue
+			var d := Vector2(t.cell).distance_to(Vector2(other.cell))
+			if d < target_d:
+				target_d = d
+				target = other
+		if target == null:
+			continue
+		var cells := _close_river_gaps(planner.get_id_path(t.cell, target.cell))
+		var line := PackedVector2Array()
+		for c in cells:
+			if not road.has(c):
+				track[c] = true
+				planner.set_point_weight_scale(c, TRACK_COST)
+			line.append(cell_center(c))
+		if not line.is_empty():
+			track_lines.append(line)
+	for c in road.keys() + track.keys():
+		if river.has(c):
+			bridges[c] = true
+
+
+## A route may step diagonally between two river tiles that touch at a corner (the planner
+## lets it, since rivers can be bridged), but travel can't squeeze between them. There the
+## route also crosses one of those tiles, which becomes a bridge.
+func _close_river_gaps(cells: Array) -> Array:
+	var out: Array = []
+	for k in cells.size():
+		var c: Vector2i = cells[k]
+		if k > 0:
+			var prev: Vector2i = cells[k - 1]
+			if prev.x != c.x and prev.y != c.y:
+				var side_a := Vector2i(c.x, prev.y)
+				var side_b := Vector2i(prev.x, c.y)
+				if river.has(side_a) and river.has(side_b):
+					out.append(side_a)
+		out.append(c)
+	return out
+
+
+static func _linked(links: Array, a: Town, b: Town) -> bool:
+	for l in links:
+		if (l[0] == a and l[1] == b) or (l[0] == b and l[1] == a):
+			return true
+	return false
+
+
+## One or two shallow fords on every river, away from bridges.
+func _add_fords(rng: RandomNumberGenerator) -> void:
+	for line in river_lines:
+		var cells: Array = []
+		for p in line:
+			var c := world_to_cell(p)
+			if river.has(c) and not bridges.has(c):
+				cells.append(c)
+		if cells.size() < 6:
+			continue
+		for k in rng.randi_range(1, 2):
+			for tries in 12:
+				var c: Vector2i = cells[rng.randi_range(2, cells.size() - 3)]
+				var near_crossing := false
+				for other in bridges.keys() + fords.keys():
+					if Vector2(other).distance_to(Vector2(c)) < 5.0:
+						near_crossing = true
+						break
+				if not near_crossing:
+					fords[c] = true
+					break
+
+
 func _build_astar() -> void:
-	astar.region = Rect2i(0, 0, W, H)
+	astar.region = Rect2i(0, 0, width, height)
 	astar.cell_size = Vector2(TILE, TILE)
 	astar.offset = Vector2(TILE / 2.0, TILE / 2.0)
 	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	astar.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	astar.update()
-	for y in H:
-		for x in W:
+	for y in height:
+		for x in width:
 			var c := Vector2i(x, y)
 			if is_walkable(c):
 				astar.set_point_weight_scale(c, travel_cost(c))
@@ -307,35 +970,146 @@ func _build_astar() -> void:
 				astar.set_point_solid(c, true)
 
 
-func _place_towns(rng: RandomNumberGenerator) -> bool:
-	towns.clear()
-	var names: Array = GameData.TOWN_NAMES.duplicate()
-	for i in range(names.size() - 1, 0, -1):  # shuffles with the campaign's rng
-		var j := rng.randi_range(0, i)
-		var tmp = names[i]
-		names[i] = names[j]
-		names[j] = tmp
-	var tries := 0
-	while towns.size() < TOWN_COUNT and tries < 3000:
-		tries += 1
-		var c := Vector2i(rng.randi_range(3, W - 4), rng.randi_range(3, H - 4))
-		if terrain_at(c) != Terrain.GRASS:
-			continue
-		var too_close := false
-		for t in towns:
-			if Vector2(c).distance_to(Vector2(t.cell)) < 11.0:
-				too_close = true
-				break
-		if too_close:
-			continue
-		if not towns.is_empty() and astar.get_id_path(towns[0].cell, c).is_empty():
-			continue
-		var town := Town.new()
-		town.display_name = names[towns.size()]
-		town.cell = c
-		towns.append(town)
-	return towns.size() == TOWN_COUNT
+# ------------------------------------------------------------------ generation: noble houses
 
+## Founds the noble houses: each gets a castle as its seat (spread across the map),
+## a name from its region, colours, a sigil, and friends and rivals among the others.
+## Extra castles serve the nearest house; every other settlement belongs to the house of the
+## nearest castle (villages far from any castle stay free).
+func _found_houses(rng: RandomNumberGenerator) -> void:
+	houses.clear()
+	for t in towns:
+		t.house_id = -1
+	var castles: Array = towns.filter(func(t): return t.kind == "castle")
+	var count := mini(settings.houses, castles.size())
+	if count <= 0:
+		return
+	var seats: Array = [castles[rng.randi() % castles.size()]]
+	while seats.size() < count:
+		var far: Town = null
+		var far_d := -1.0
+		for c in castles:
+			if c in seats:
+				continue
+			var d := INF
+			for s in seats:
+				d = minf(d, Vector2(c.cell).distance_to(Vector2(s.cell)))
+			if d > far_d:
+				far_d = d
+				far = c
+		seats.append(far)
+	var colors: Array = range(NobleHouse.COLORS.size())
+	_shuffle(colors, rng)
+	var sigils: Array = NobleHouse.SIGILS.duplicate()
+	_shuffle(sigils, rng)
+	var used := {}
+	for i in count:
+		var seat: Town = seats[i]
+		var h := NobleHouse.new()
+		h.id = i
+		h.display_name = "House " + WorldNames.house_name(seat.region, rng, used)
+		var pair: Array = NobleHouse.COLORS[colors[i % colors.size()]]
+		h.color = Color(pair[0])
+		h.charge_color = Color(pair[1])
+		h.sigil = sigils[i % sigils.size()]
+		h.seat = seat.id
+		seat.house_id = i
+		houses.append(h)
+	# Vassal castles serve the nearest seat.
+	for c in castles:
+		if c.house_id < 0:
+			c.house_id = _nearest(c, seats).house_id
+	# Every other settlement belongs to the house of the nearest castle.
+	for t in towns:
+		if t.kind == "castle":
+			continue
+		var castle := _nearest(t, castles)
+		if t.kind == "village" and Vector2(t.cell).distance_to(Vector2(castle.cell)) > FREE_VILLAGE_RANGE:
+			continue
+		t.house_id = castle.house_id
+	_set_relations(rng)
+
+
+static func _nearest(t: Town, candidates: Array) -> Town:
+	var best: Town = null
+	var best_d := INF
+	for c in candidates:
+		var d := Vector2(t.cell).distance_to(Vector2(c.cell))
+		if d < best_d:
+			best_d = d
+			best = c
+	return best
+
+
+## Neighbouring houses are often rivals; distant ones are sometimes allies.
+## Every house gets at least one rival.
+func _set_relations(rng: RandomNumberGenerator) -> void:
+	for h in houses:
+		h.relations.clear()
+	for i in houses.size():
+		for j in range(i + 1, houses.size()):
+			var a: NobleHouse = houses[i]
+			var b: NobleHouse = houses[j]
+			var neighbours: bool = b.id in _nearest_houses(a, 2) or a.id in _nearest_houses(b, 2)
+			var roll := rng.randf()
+			var rel := NobleHouse.NEUTRAL
+			if neighbours:
+				rel = NobleHouse.RIVAL if roll < 0.55 else (NobleHouse.ALLY if roll < 0.7 else NobleHouse.NEUTRAL)
+			else:
+				rel = NobleHouse.RIVAL if roll < 0.15 else (NobleHouse.ALLY if roll < 0.4 else NobleHouse.NEUTRAL)
+			a.relations[b.id] = rel
+			b.relations[a.id] = rel
+	if houses.size() < 2:
+		return
+	for h in houses:
+		if h.rivals().is_empty():
+			var other: NobleHouse = house_by_id(_nearest_houses(h, 1)[0])
+			h.relations[other.id] = NobleHouse.RIVAL
+			other.relations[h.id] = NobleHouse.RIVAL
+
+
+## Ids of the "count" houses whose seats are closest to this house's seat.
+func _nearest_houses(h: NobleHouse, count: int) -> Array:
+	var others: Array = houses.filter(func(o): return o != h)
+	var seat_cell: Vector2 = Vector2(towns[h.seat].cell)
+	others.sort_custom(func(a, b): return seat_cell.distance_to(Vector2(towns[a.seat].cell)) < seat_cell.distance_to(Vector2(towns[b.seat].cell)))
+	return others.slice(0, count).map(func(o): return o.id)
+
+
+## The lands of each settlement (for the house map): spreads out from every settlement over land,
+## up to DOMAIN_RADIUS tiles; the closest settlement claims each tile.
+func compute_domains() -> void:
+	var n := width * height
+	domain.resize(n)
+	domain.fill(-2)
+	var dist := PackedInt32Array()
+	dist.resize(n)
+	dist.fill(1 << 30)
+	var queue: Array = []
+	for t in towns:
+		if not in_bounds(t.cell):
+			continue
+		var i: int = t.cell.y * width + t.cell.x
+		domain[i] = t.house_id
+		dist[i] = 0
+		queue.append(i)
+	var head := 0
+	while head < queue.size():
+		var i: int = queue[head]
+		head += 1
+		if dist[i] >= DOMAIN_RADIUS:
+			continue
+		var x := i % width
+		var y := i / width
+		for nb in [i - 1 if x > 0 else -1, i + 1 if x < width - 1 else -1, i - width if y > 0 else -1, i + width if y < height - 1 else -1]:
+			if nb < 0 or dist[nb] <= dist[i] + 1 or terrain[nb] == Terrain.WATER:
+				continue
+			dist[nb] = dist[i] + 1
+			domain[nb] = domain[i]
+			queue.append(nb)
+
+
+# ------------------------------------------------------------------ settlements' people
 
 ## Radius (in tiles) around the town that counts when deciding its people.
 const PEOPLE_RADIUS := 5
@@ -349,12 +1123,13 @@ const RACE_TERRAIN := {
 }
 
 
-## Picks each town's people (besides humans) by the surrounding terrain.
-## Every race gets at least one town; the leftover towns get the race that fits them best.
+## Picks each settlement's people (besides humans) by the surrounding terrain. Castles have none.
+## Every race gets at least one settlement; the leftover ones get the race that fits them best.
 ## Nothing is random: the same map always gives the same result (good for old saves).
 func assign_town_races() -> void:
+	var peopled: Array = towns.filter(func(t): return t.kind != "castle")
 	var scores := {}  # Town -> {race: points}
-	for t in towns:
+	for t in peopled:
 		var town: Town = t
 		var s := {}
 		for race_id in RACE_TERRAIN:
@@ -367,9 +1142,9 @@ func assign_town_races() -> void:
 				for race_id in RACE_TERRAIN:
 					s[race_id] = float(s[race_id]) + float(RACE_TERRAIN[race_id].get(kind, 0.0))
 		scores[town] = s
-	var free_towns: Array = towns.duplicate()
+	var free_towns: Array = peopled.duplicate()
 	var free_races: Array = RACE_TERRAIN.keys()
-	# First, each race gets the town that fits it best (the best pair each time).
+	# First, each race gets the settlement that fits it best (the best pair each time).
 	while not free_towns.is_empty() and not free_races.is_empty():
 		var best_town: Town = null
 		var best_race := ""
@@ -384,7 +1159,7 @@ func assign_town_races() -> void:
 		best_town.favored_race = best_race
 		free_towns.erase(best_town)
 		free_races.erase(best_race)
-	# The leftover towns get the race that best fits their terrain.
+	# The leftover settlements get the race that best fits their terrain.
 	for t in free_towns:
 		var rest_town: Town = t
 		var pick := ""
@@ -397,21 +1172,9 @@ func assign_town_races() -> void:
 		rest_town.favored_race = pick
 
 
-## Links each town to the nearest already connected town, along the cheapest path.
-func _build_roads() -> void:
-	road.clear()
-	road_lines.clear()
-	var connected: Array = [towns[0]]
-	for i in range(1, towns.size()):
-		var town: Town = towns[i]
-		var best: Town = connected[0]
-		for other in connected:
-			var o: Town = other
-			if Vector2(o.cell).distance_to(Vector2(town.cell)) < Vector2(best.cell).distance_to(Vector2(town.cell)):
-				best = o
-		var line := PackedVector2Array()
-		for c in astar.get_id_path(best.cell, town.cell):
-			road[c] = true
-			line.append(cell_center(c))
-		road_lines.append(line)
-		connected.append(town)
+static func _shuffle(a: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = a[i]
+		a[i] = a[j]
+		a[j] = tmp

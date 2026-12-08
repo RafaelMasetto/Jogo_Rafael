@@ -9,35 +9,42 @@ Longer-term milestones are in the README (*Next steps*).
 - **Art: low-tier weapons.** Short sword, dagger, hand axe, cleaver, flail, club, hammer, spear, shortbow, crossbow.
 - **Art: faction sets.** Orc, goblin and undead armor and weapons (see `docs/world_lore.md`, *Faction gear themes*,
   and `art_source/pixellab/variants.md`).
+- **World step 1: a richer world generator, with settings** (save version 7):
+  - a world setup screen with presets, sliders, a seed and a live preview;
+  - map sizes 56x36, 80x50 and 110x70; water, snow, desert, forest and mountain shares;
+  - snow in the north and desert in the south; the six lore regions, which name settlements and houses;
+  - rivers with bridges and fords; roads between the bigger settlements and tracks to the villages;
+  - villages, towns, cities and castles, each with its own tavern, market and look;
+  - **noble houses**: a castle seat, colours and a sigil, vassal castles, lands around their settlements
+    (shown with `B`), rivals and allies;
+  - a world test (`tests/world_test.tscn`).
 
 ## World
-1. **Richer world generator, with settings.** The map is already random for each campaign; make it much richer:
-   - settings for map size, water %, snow %, forest, hills and mountains;
-   - how many cities, towns, villages and castles;
-   - the six lore regions as biomes (snowy north, Celtic west, Heartlands, eastern forests and steppe,
-     sun-baked south, desert);
-   - faction locations: bandit camps, orc warcamps, goblin dens, undead barrows, beast lairs.
-2. **Many more contracts, always coming:**
-   - beast hunts of many kinds;
-   - rescuing villagers from bandits or beasts;
-   - town defense;
-   - caravan guard between towns;
-   - bodyguard for important people;
-   - retrieving a stolen item;
-   - transporting a valuable asset from town to town;
-   - destroying an enemy garrison (bandit, orc, goblin, undead);
-   - several offers per settlement, renewed over time.
-3. **Noble houses** (as soon as possible): houses that own castles and settlements, give contracts and have
-   relations with each other.
-4. **Reputation** with each city, town, village and noble house: earned and lost through contracts and deeds,
-   changing prices, recruits and the contracts offered.
+1. **Enemy factions and their lairs.** Orcs, goblins, undead (skeletons, draugr) and beasts (wolves, spiders)
+   in battle, with their own classes, warbands and looted weapons; the undead never flee. Bandit camps,
+   orc warcamps, goblin dens, undead barrows, wolf dens and spider nests on the map, placed by region and terrain;
+   they send out warbands and can be attacked.
+2. **Contracts, journal, reputation and Glory:**
+   - up to 3 contracts at once, in a journal (`J`) with deadlines; several offers per settlement, renewed over time;
+   - types: beast hunts of many kinds, bounties, destroying an enemy garrison (bandit, orc, goblin, undead),
+     retrieving a stolen item, rescuing villagers from bandits or beasts;
+   - **reputation** with each village, town, city and noble house (Hated … Honored): earned and lost through
+     contracts and deeds; it changes prices, hiring, the contracts offered and their pay (×0.9 at Distrusted
+     up to ×1.25 at Honored; hostile places offer nothing). A Relations screen (`H`);
+   - **Glory**, the company's fame: Nobodies, Sellswords, Known Blades, Proven Company, Renowned Company,
+     Famous Company, Legendary Company. Castles deal only with Renowned companies and up (their best contracts
+     need Famous); each tier unlocks better contracts and pays +8% more; from Proven Company on, taverns
+     offer better and more recruits.
+3. **Allies in battle, escort and defense contracts:** allied units driven by the AI (caravan guards, militia,
+   a VIP who must survive); caravan guard between towns, bodyguard for important people, transporting a valuable
+   asset, town defense against a raid.
 
 ## Combat
-5. **Combat improvements, quality of life and HUD:** to be planned (clearer information on screen,
+4. **Combat improvements, quality of life and HUD:** to be planned (clearer information on screen,
    fewer clicks, better feedback during fights).
 
 ## Art in the game (from the earlier plan, not started)
-6. **Phase 1: 7 slots and sex.** Right hand, left hand, head, chest, legs, feet, accessory; male and female
+5. **Phase 1: 7 slots and sex.** Right hand, left hand, head, chest, legs, feet, accessory; male and female
    recruits and enemies; save migration.
-7. **Phase 2: layered characters.** Draw units from the PixelLab paper-doll layers and weapon sprites, with the
+6. **Phase 2: layered characters.** Draw units from the PixelLab paper-doll layers and weapon sprites, with the
    code-drawn art as a fallback while art is missing.

@@ -480,10 +480,7 @@ static func other_races() -> Array:
 ## Classes that show up in taverns for hire.
 const PLAYER_CLASSES := ["swordsman", "spearman", "archer"]
 
-const TOWN_NAMES := [
-	"Stonebury", "Greyport", "Raven's Height", "Oldbrook",
-	"Saint Bridget", "Lonesome Hill", "Wolf's Ford",
-]
+## Settlement and noble house names are in WorldNames (by region of the world).
 
 const FIRST_NAMES := [
 	"Aurel", "Benedict", "Cassius", "Darius", "Eloy", "Faust", "Jasper", "Hector",

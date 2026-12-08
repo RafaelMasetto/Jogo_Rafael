@@ -13,7 +13,9 @@ extends RefCounted
 ## v1: first version. v2: gear (armor, helmet), stash, market, levels.
 ## v3: Resolve and injuries. v4: shields and talents. v5: races and each town's people.
 ## v6: the game in English (old Portuguese ids are translated when loading, see migrate_ids()).
-const SAVE_VERSION := 6
+## v7: generated worlds of any size: settings, climate, rivers, settlement kinds and noble houses
+## (older saves load as the old 56x36 temperate map, see WorldState.from_dict()).
+const SAVE_VERSION := 7
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

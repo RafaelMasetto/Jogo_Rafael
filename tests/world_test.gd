@@ -1,0 +1,366 @@
+extends Node
+## Automated test of the world generator (WorldState.generate with WorldSettings).
+##
+## For every preset and a few seeds it checks that:
+## - the map has the chosen size and the terrain shares the settings ask for (within a tolerance);
+## - every settlement of each kind was placed, stands on open ground and can be reached from the start;
+## - towns[0] (where the company starts) is a city or town;
+## - every noble house has a castle as its seat, lands on the map and at least one rival;
+## - rivers can only be crossed at bridges and fords, and roads cross them only at bridges;
+## - the same seed always gives the same world, and a saved world comes back the same;
+## - an old world (save version 6 or earlier) loads as the old 56x36 temperate map;
+## - a large map is generated quickly.
+##
+## Run:
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/world_test.tscn
+
+const SEEDS := [11, 2024, 777]
+## Tolerances, in percentage points.
+const SHARE_TOLERANCE := 3.0
+const CLIMATE_TOLERANCE := 5.0
+## Slowest acceptable generation of a large map (ms). Debug builds run slower than exports.
+const LARGE_MAP_MS := 1000
+
+var _failures: Array = []
+var _checks := 0
+
+
+func _ready() -> void:
+	_test_settings()
+	for preset in WorldSettings.PRESET_ORDER:
+		for seed_value in SEEDS:
+			_test_world(preset, seed_value)
+	_test_extremes()
+	_test_determinism()
+	_test_save_roundtrip()
+	_test_legacy_world()
+	_test_speed()
+	_test_preview()
+	if _failures.is_empty():
+		print("WORLD TEST: PASSED (%d checks)" % _checks)
+		get_tree().quit(0)
+	else:
+		print("WORLD TEST: FAILED")
+		for f in _failures:
+			print("  - ", f)
+		get_tree().quit(1)
+
+
+func _check(condition: bool, what: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(what)
+
+
+func _generate(settings: WorldSettings, seed_value: int) -> WorldState:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var w := WorldState.new()
+	w.generate(rng, settings)
+	return w
+
+
+# ------------------------------------------------------------------ settings
+
+func _test_settings() -> void:
+	for id in WorldSettings.PRESET_ORDER:
+		var s := WorldSettings.from_preset(id)
+		_check(s.matching_preset() == id, "preset %s is recognised after being applied" % id)
+		var copy := WorldSettings.from_dict(s.to_dict())
+		_check(copy.to_dict() == s.to_dict(), "preset %s survives to_dict/from_dict" % id)
+	var s := WorldSettings.from_preset("medium")
+	s.water = 7
+	_check(s.matching_preset() == "", "a changed slider means custom settings")
+	# Clamping: values outside the limits come back inside them.
+	s = WorldSettings.new()
+	s.size = "small"
+	s.water = 99
+	s.snow = 60
+	s.desert = 50
+	s.cities = 0
+	s.towns = 0
+	s.villages = 500
+	s.houses = 3
+	s.castles = 0
+	s.enemy_density = 9
+	s.world_seed = -5
+	s.clamp_values()
+	_check(s.water == WorldSettings.PERCENT_LIMITS["water"].y, "water is clamped to its limit")
+	_check(s.snow + s.desert <= 80, "snow and desert leave a fifth of the land temperate")
+	_check(s.cities + s.towns >= 1, "there is always a city or town to start from")
+	_check(s.villages == s.max_count("villages"), "villages are clamped to what a small map holds")
+	_check(s.castles >= s.houses, "every noble house gets a castle")
+	_check(s.enemy_density == 3 and s.world_seed == 0, "density and seed are clamped")
+	s = WorldSettings.new()
+	s.size = "huge"
+	s.clamp_values()
+	_check(s.size == "medium", "an unknown size falls back to medium")
+	var legacy := WorldSettings.legacy()
+	_check(legacy.map_size() == WorldState.LEGACY_SIZE and legacy.houses == 0 and legacy.towns == 5,
+		"legacy settings are the old 56x36 map with 5 towns")
+
+
+# ------------------------------------------------------------------ one world
+
+func _test_world(preset: String, seed_value: int) -> void:
+	var s := WorldSettings.from_preset(preset)
+	var w := _generate(s, seed_value)
+	var tag := "%s/%d" % [preset, seed_value]
+	var n := w.width * w.height
+	_check(Vector2i(w.width, w.height) == s.map_size(), "map size (%s)" % tag)
+	_check(w.terrain.size() == n and w.climate.size() == n and w.region.size() == n and w.domain.size() == n,
+		"every layer covers the map (%s)" % tag)
+
+	# Terrain shares.
+	var counts := {}
+	var land := 0
+	var snow := 0
+	var desert := 0
+	for i in n:
+		var t: int = w.terrain[i]
+		counts[t] = int(counts.get(t, 0)) + 1
+		if t != WorldState.Terrain.WATER:
+			land += 1
+			if w.climate[i] == WorldState.Climate.SNOW:
+				snow += 1
+			elif w.climate[i] == WorldState.Climate.DESERT:
+				desert += 1
+	var water_pct := 100.0 * int(counts.get(WorldState.Terrain.WATER, 0)) / n
+	var mountain_pct := 100.0 * int(counts.get(WorldState.Terrain.MOUNTAIN, 0)) / land
+	var snow_pct := 100.0 * snow / land
+	var desert_pct := 100.0 * desert / land
+	_check(absf(water_pct - s.water) <= SHARE_TOLERANCE, "water %.1f%% vs %d%% (%s)" % [water_pct, s.water, tag])
+	_check(absf(mountain_pct - s.mountains) <= SHARE_TOLERANCE,
+		"mountains %.1f%% vs %d%% (%s)" % [mountain_pct, s.mountains, tag])
+	_check(absf(snow_pct - s.snow) <= CLIMATE_TOLERANCE, "snow %.1f%% vs %d%% (%s)" % [snow_pct, s.snow, tag])
+	# Snow wins where both would fall, so the desert can come out a little smaller.
+	_check(desert_pct <= s.desert + CLIMATE_TOLERANCE and desert_pct >= s.desert - 2.0 * CLIMATE_TOLERANCE,
+		"desert %.1f%% vs %d%% (%s)" % [desert_pct, s.desert, tag])
+	_check(int(counts.get(WorldState.Terrain.FOREST, 0)) > 0 or s.forest == 0, "there are forests (%s)" % tag)
+	# The snow is in the north and the desert in the south (the lore compass).
+	if snow > 0 and desert > 0:
+		_check(_mean_row(w, WorldState.Climate.SNOW) < _mean_row(w, WorldState.Climate.DESERT),
+			"snow lies north of the desert (%s)" % tag)
+
+	# Settlements.
+	var by_kind := {}
+	var names := {}
+	var all_open := true
+	for t in w.towns:
+		by_kind[t.kind] = int(by_kind.get(t.kind, 0)) + 1
+		names[t.display_name] = true
+		if not w.is_walkable(t.cell) or w.river.has(t.cell):
+			all_open = false
+	_check(int(by_kind.get("city", 0)) == s.cities, "cities %d vs %d (%s)" % [by_kind.get("city", 0), s.cities, tag])
+	_check(int(by_kind.get("town", 0)) == s.towns, "towns %d vs %d (%s)" % [by_kind.get("town", 0), s.towns, tag])
+	_check(int(by_kind.get("village", 0)) == s.villages, "villages %d vs %d (%s)" % [by_kind.get("village", 0), s.villages, tag])
+	_check(int(by_kind.get("castle", 0)) == s.castles, "castles %d vs %d (%s)" % [by_kind.get("castle", 0), s.castles, tag])
+	_check(names.size() == w.towns.size(), "every settlement has its own name (%s)" % tag)
+	_check(all_open, "settlements stand on open ground (%s)" % tag)
+	_check(w.towns[0].kind == "city" or w.towns[0].kind == "town", "the company starts in a city or town (%s)" % tag)
+	if w.towns.any(func(t): return (t.kind == "city" or t.kind == "town") and t.region == WorldState.Region.HEARTLANDS):
+		_check(w.towns[0].region == WorldState.Region.HEARTLANDS, "the company starts in the Heartlands (%s)" % tag)
+	_check(w.towns.all(func(t): return w.towns[t.id] == t), "every settlement's id is its index (%s)" % tag)
+	_check(w.player_pos == w.cell_center(w.towns[0].cell), "the company starts at towns[0] (%s)" % tag)
+	var reachable := true
+	for t in w.towns.slice(1):
+		if w.astar.get_id_path(w.towns[0].cell, t.cell).is_empty():
+			reachable = false
+			_failures.append("%s %s can't be reached (%s)" % [t.kind_name(), t.display_name, tag])
+	_check(reachable, "every settlement can be reached from the start (%s)" % tag)
+	_check(w.towns.all(func(t): return t.kind == "castle" or t.favored_race != ""),
+		"villages, towns and cities have a people (%s)" % tag)
+
+	# Rivers, bridges and fords.
+	var rivers_ok := true
+	for c in w.river:
+		if w.is_walkable(c) != (w.bridges.has(c) or w.fords.has(c)):
+			rivers_ok = false
+		if w.road.has(c) and not w.bridges.has(c):
+			rivers_ok = false
+	_check(rivers_ok, "rivers are crossed only at bridges and fords (%s)" % tag)
+	# Every step of every road and track can be walked (no slipping between river tiles).
+	var routes_ok := true
+	for line in w.road_lines + w.track_lines:
+		for k in range(1, line.size()):
+			var a := w.world_to_cell(line[k - 1])
+			var b := w.world_to_cell(line[k])
+			if not w.is_walkable(a) or not w.is_walkable(b):
+				routes_ok = false
+			elif a.x != b.x and a.y != b.y and not w.is_walkable(Vector2i(b.x, a.y)) and not w.is_walkable(Vector2i(a.x, b.y)):
+				routes_ok = false
+	_check(routes_ok, "every step of the roads and tracks can be walked (%s)" % tag)
+	if s.rivers > 0:
+		_check(not w.river.is_empty(), "there are rivers (%s)" % tag)
+
+	# Noble houses.
+	_check(w.houses.size() == s.houses, "houses %d vs %d (%s)" % [w.houses.size(), s.houses, tag])
+	for h in w.houses:
+		var seat: Town = w.towns[h.seat]
+		_check(seat.kind == "castle" and seat.house_id == h.id, "%s sits in its own castle (%s)" % [h.display_name, tag])
+		var lands := 0
+		for i in n:
+			if w.domain[i] == h.id:
+				lands += 1
+		_check(lands > 0, "%s has lands on the map (%s)" % [h.display_name, tag])
+		if w.houses.size() >= 2:
+			_check(not h.rivals().is_empty(), "%s has a rival (%s)" % [h.display_name, tag])
+		for other_id in h.relations:
+			var other := w.house_by_id(int(other_id))
+			_check(other != null and other.relation_with(h.id) == h.relation_with(int(other_id)),
+				"relations are mutual (%s)" % tag)
+	_check(w.towns.all(func(t): return t.kind != "castle" or t.house_id >= 0 or w.houses.is_empty()),
+		"every castle serves a house (%s)" % tag)
+	_check(w.towns.all(func(t): return t.kind == "village" or t.house_id >= 0 or w.houses.is_empty()),
+		"only villages can be free (%s)" % tag)
+
+	# Warbands.
+	_check(w.parties.size() == w.party_target(), "warbands %d vs %d (%s)" % [w.parties.size(), w.party_target(), tag])
+
+
+## Average row of the land tiles with this climate.
+func _mean_row(w: WorldState, cl: int) -> float:
+	var total := 0.0
+	var count := 0
+	for y in w.height:
+		for x in w.width:
+			var i := y * w.width + x
+			if w.climate[i] == cl and w.terrain[i] != WorldState.Terrain.WATER:
+				total += y
+				count += 1
+	return total / maxi(count, 1)
+
+
+## Settings at the ends of the sliders still give a playable world.
+func _test_extremes() -> void:
+	var cases := {
+		"no water, snow, desert or rivers": {"water": 0, "snow": 0, "desert": 0, "rivers": 0},
+		"everything at the top": {"size": "large", "water": 40, "snow": 60, "desert": 50, "forest": 60,
+			"mountains": 25, "rivers": 11, "cities": 6, "towns": 12, "villages": 26, "castles": 11, "houses": 7},
+		"one town, no houses": {"size": "small", "cities": 0, "towns": 1, "villages": 0, "castles": 0, "houses": 0},
+	}
+	for label in cases:
+		var s := WorldSettings.from_preset("medium")
+		for key in cases[label]:
+			s.set(key, cases[label][key])
+		s.clamp_values()
+		var w := _generate(s, 99)
+		_check(not w.towns.is_empty() and (w.towns[0].kind == "city" or w.towns[0].kind == "town"),
+			"a start town exists (%s)" % label)
+		var reachable := w.towns.slice(1).all(func(t): return not w.astar.get_id_path(w.towns[0].cell, t.cell).is_empty())
+		_check(reachable, "every settlement can be reached (%s)" % label)
+		_check(w.houses.size() <= s.houses, "no more houses than asked (%s)" % label)
+	var none := WorldSettings.from_preset("small")
+	none.water = 0
+	none.snow = 0
+	none.desert = 0
+	none.clamp_values()
+	var w := _generate(none, 5)
+	_check(w.climate.count(WorldState.Climate.TEMPERATE) == w.width * w.height, "0% snow and desert: all temperate")
+	_check(w.terrain.count(WorldState.Terrain.WATER) == 0, "0% water: no lakes or sea")
+	var no_houses := WorldSettings.from_preset("small")
+	no_houses.houses = 0
+	w = _generate(no_houses, 5)
+	_check(w.houses.is_empty() and w.towns.all(func(t): return t.house_id == -1), "0 houses: every settlement is free")
+
+
+# ------------------------------------------------------------------ same seed, saves
+
+func _test_determinism() -> void:
+	for preset in ["small", "large", "wild_lands"]:
+		var a := _generate(WorldSettings.from_preset(preset), 4242)
+		var b := _generate(WorldSettings.from_preset(preset), 4242)
+		_check(JSON.stringify(a.to_dict()) == JSON.stringify(b.to_dict()), "the same seed gives the same world (%s)" % preset)
+		var c := _generate(WorldSettings.from_preset(preset), 4243)
+		_check(c.terrain != a.terrain, "another seed gives another world (%s)" % preset)
+
+
+func _test_save_roundtrip() -> void:
+	var w := _generate(WorldSettings.from_preset("large"), 31337)
+	var text := JSON.stringify(w.to_dict())
+	var parsed = JSON.parse_string(text)
+	_check(parsed is Dictionary, "the saved world is valid JSON")
+	var loaded := WorldState.from_dict(parsed)
+	_check(loaded != null, "the saved world loads")
+	if loaded == null:
+		return
+	_check(JSON.stringify(loaded.to_dict()) == text, "the loaded world saves the same")
+	_check(loaded.region == w.region and loaded.domain == w.domain, "regions and house lands are rebuilt the same")
+	_check(loaded.settings.to_dict() == w.settings.to_dict(), "the settings are kept")
+	var houses_kept := loaded.houses.size() == w.houses.size()
+	if houses_kept:
+		for i in w.houses.size():
+			var a: NobleHouse = w.houses[i]
+			var b: NobleHouse = loaded.houses[i]
+			if a.display_name != b.display_name or a.relations != b.relations or a.sigil != b.sigil \
+					or a.seat != b.seat or not a.color.is_equal_approx(b.color):
+				houses_kept = false
+	_check(houses_kept, "the houses are kept (names, sigils, colours, seats, relations)")
+	var towns_kept := loaded.towns.size() == w.towns.size()
+	if towns_kept:
+		for i in w.towns.size():
+			if loaded.towns[i].kind != w.towns[i].kind or loaded.towns[i].house_id != w.towns[i].house_id \
+					or loaded.towns[i].id != i:
+				towns_kept = false
+	_check(towns_kept, "each settlement's kind and house are kept")
+	var path_a: Array = w.find_path(w.player_pos, w.towns[-1].cell)
+	var path_b: Array = loaded.find_path(loaded.player_pos, loaded.towns[-1].cell)
+	_check(path_a == path_b, "the loaded world finds the same paths")
+	var broken: Dictionary = parsed.duplicate()
+	broken["width"] = 3
+	_check(WorldState.from_dict(broken) == null, "a world with a broken size is refused")
+	broken = parsed.duplicate()
+	broken["terrain"] = "AAAA"
+	_check(WorldState.from_dict(broken) == null, "a world whose terrain doesn't fit is refused")
+
+
+## A world saved before version 7: no size, settings, climate, rivers, tracks or houses,
+## and towns without kind or house.
+func _test_legacy_world() -> void:
+	var w := _generate(WorldSettings.legacy(), 8)
+	_check(Vector2i(w.width, w.height) == WorldState.LEGACY_SIZE, "legacy settings give a 56x36 map")
+	var d := w.to_dict()
+	for key in ["width", "height", "settings", "climate", "river", "river_lines", "bridges", "fords",
+			"track", "track_lines", "houses"]:
+		d.erase(key)
+	var old_towns: Array = []
+	for td in d["towns"]:
+		var old: Dictionary = td.duplicate()
+		old.erase("kind")
+		old.erase("region")
+		old.erase("house_id")
+		old_towns.append(old)
+	d["towns"] = old_towns
+	var loaded := WorldState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	_check(loaded != null, "an old world loads")
+	if loaded == null:
+		return
+	_check(Vector2i(loaded.width, loaded.height) == WorldState.LEGACY_SIZE, "an old world is 56x36")
+	_check(loaded.climate.count(WorldState.Climate.TEMPERATE) == loaded.width * loaded.height, "an old world is all temperate")
+	_check(loaded.houses.is_empty() and loaded.towns.all(func(t): return t.kind == "town" and t.house_id == -1),
+		"an old world's towns are free towns")
+	_check(loaded.region.size() == loaded.width * loaded.height, "an old world gets regions")
+	_check(loaded.settings.to_dict() == WorldSettings.legacy().to_dict(), "an old world gets the legacy settings")
+	_check(loaded.towns.all(func(t): return t.favored_race == w.towns[t.id].favored_race), "an old world keeps the towns' people")
+	_check(not loaded.find_path(loaded.player_pos, loaded.towns[-1].cell).is_empty(), "an old world's roads still work")
+	var resaved := WorldState.from_dict(JSON.parse_string(JSON.stringify(loaded.to_dict())))
+	_check(resaved != null and resaved.width == loaded.width and resaved.towns.size() == loaded.towns.size(),
+		"an old world saves again in the new format")
+
+
+# ------------------------------------------------------------------ speed, preview
+
+func _test_speed() -> void:
+	var best := 1 << 30
+	for i in 2:
+		var started := Time.get_ticks_msec()
+		_generate(WorldSettings.from_preset("large"), 500 + i)
+		best = mini(best, Time.get_ticks_msec() - started)
+	print("  large map generated in %d ms" % best)
+	_check(best <= LARGE_MAP_MS, "a large map is generated in %d ms (limit %d)" % [best, LARGE_MAP_MS])
+
+
+func _test_preview() -> void:
+	var w := _generate(WorldSettings.from_preset("small"), 3)
+	var img := MainMenu.world_preview(w, 3)
+	_check(img.get_width() == w.width * 3 and img.get_height() == w.height * 3, "the setup preview has 3 pixels per tile")

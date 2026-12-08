@@ -3,7 +3,7 @@ extends CanvasLayer
 ## World map interface: top bar, company, journal, hints and windows
 ## (town, combat, game over, pause menu and saves).
 
-const DEFAULT_HINT := "Click the map to travel, a warband to attack or a town to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · Esc: menu"
+const DEFAULT_HINT := "Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · Esc: menu"
 
 var map: WorldMap
 ## Which window is open: "", "town", "encounter", "game_over", "pause", "slots",
@@ -160,18 +160,42 @@ func close_modal() -> void:
 
 func show_town(town: Town) -> void:
 	_open_modal(Vector2(760, 620), "town")
-	var title := UIStyle.label(town.display_name, 28, UIStyle.GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_modal_box.add_child(title)
+	var title_row := HBoxContainer.new()
+	title_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	title_row.add_theme_constant_override("separation", 10)
+	var house := Game.world.house_by_id(town.house_id)
+	if house != null:
+		var banner := TextureRect.new()
+		banner.texture = PixelArt.banner_texture(house.sigil, house.color, house.charge_color)
+		banner.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		banner.custom_minimum_size = Vector2(22, 28)
+		banner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		banner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		title_row.add_child(banner)
+	title_row.add_child(UIStyle.label(town.display_name, 28, UIStyle.GOLD))
+	_modal_box.add_child(title_row)
+	var where := "%s of %s" % [town.kind_name(), WorldState.REGION_NAMES[town.region]]
+	if house != null:
+		where += "   ·   %s" % house.display_name
+		if Game.world.towns[house.seat] == town:
+			where += " (seat)"
+	else:
+		where += "   ·   free settlement"
+	var where_label := UIStyle.label(where, 15, UIStyle.TEXT)
+	where_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_modal_box.add_child(where_label)
 	var sub := UIStyle.label("People: %s   ·   Gold: %d   ·   Company: %d/%d   ·   Wages: %d/day" % [
 		town.people_text().to_lower(), Game.gold, Game.company.size(), Game.MAX_COMPANY, Game.total_wages()], 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(sub)
 
-	# Tavern
+	# Tavern (castles have none: their soldiers serve the house)
 	_modal_box.add_child(HSeparator.new())
-	_modal_box.add_child(UIStyle.label("Tavern — mercenaries looking for work", 17, UIStyle.GOLD))
-	if town.recruits.is_empty():
+	if not town.has_tavern():
+		_modal_box.add_child(UIStyle.label("Barracks — the garrison serves the house, not the highest bidder.", 15, UIStyle.MUTED))
+	else:
+		_modal_box.add_child(UIStyle.label("Tavern — mercenaries looking for work", 17, UIStyle.GOLD))
+	if town.recruits.is_empty() and town.has_tavern():
 		_modal_box.add_child(UIStyle.label("Nobody is looking for work. Come back in a few days.", 14, UIStyle.MUTED))
 	for i in town.recruits.size():
 		var r: Combatant = town.recruits[i]
@@ -222,7 +246,7 @@ func show_town(town: Town) -> void:
 	contract_row.add_theme_constant_override("separation", 10)
 	var c := Game.contract
 	if not c.is_empty() and c.get("done", false) and c["town"] == town.display_name:
-		contract_row.add_child(UIStyle.wrapped_label("The council thanks you: %s won't trouble anyone again." % c["party_name"]))
+		contract_row.add_child(UIStyle.wrapped_label("%s thanks you: %s won't trouble anyone again." % [town.giver_title(), c["party_name"]]))
 		var claim := UIStyle.button("Collect %d gold" % c["reward"], 220)
 		claim.pressed.connect(map.claim_contract.bind(town))
 		contract_row.add_child(claim)
@@ -244,7 +268,7 @@ func show_town(town: Town) -> void:
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 14)
-	var market := UIStyle.button("Market (%d items)" % town.market.size(), 200)
+	var market := UIStyle.button("%s (%d items)" % ["Quartermaster" if town.kind == "castle" else "Market", town.market.size()], 220)
 	market.pressed.connect(show_market.bind(town))
 	buttons.add_child(market)
 	var company := UIStyle.button("Company", 160)

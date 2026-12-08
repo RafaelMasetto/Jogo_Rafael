@@ -1,10 +1,26 @@
 class_name Town
 extends RefCounted
-## A town on the world map: recruits in the tavern and a contract on the notice board.
+## A settlement on the world map: a village, town, city or castle.
+## Villages, towns and cities have a tavern with recruits and a market; castles have a
+## quartermaster instead and belong to a noble house. Every settlement can offer a contract.
 
+const KINDS := ["village", "town", "city", "castle"]
+const KIND_NAMES := {"village": "Village", "town": "Town", "city": "City", "castle": "Castle"}
+## How many recruits the tavern has (castles: none).
+const RECRUITS := {"village": Vector2i(1, 2), "town": Vector2i(2, 4), "city": Vector2i(3, 5), "castle": Vector2i(0, 0)}
+## How many items the market has.
+const MARKET_SIZE := {"village": Vector2i(2, 3), "town": Vector2i(4, 6), "city": Vector2i(6, 9), "castle": Vector2i(4, 6)}
+
+## Index in WorldState.towns (set when the world is generated or loaded).
+var id := 0
 var display_name := ""
+var kind := "town"
 var cell := Vector2i.ZERO
-## Most common race in the town besides humans (id from GameData.RACES; see WorldState.assign_town_races()).
+## WorldState.Region where it stands.
+var region := 0
+## Owning noble house (id), or -1 for a free settlement.
+var house_id := -1
+## Most common race in the settlement besides humans (id from GameData.RACES; see WorldState.assign_town_races()).
 var favored_race := ""
 var recruits: Array = []
 var recruits_day := -100
@@ -15,10 +31,24 @@ var market: Array = []
 var market_day := -100
 
 
+func kind_name() -> String:
+	return KIND_NAMES.get(kind, "Town")
+
+
+func has_tavern() -> bool:
+	return kind != "castle"
+
+
+## Who hands out contracts here: "The elders", "The council", "The city council" or "The castellan".
+func giver_title() -> String:
+	return {"village": "The elders", "city": "The city council", "castle": "The castellan"}.get(kind, "The council")
+
+
 ## Refreshes the mercenaries available in the tavern.
 func refresh_recruits(rng: RandomNumberGenerator, day: int) -> void:
 	recruits.clear()
-	for i in rng.randi_range(2, 4):
+	var count: Vector2i = RECRUITS.get(kind, RECRUITS["town"])
+	for i in rng.randi_range(count.x, count.y):
 		var class_id: String = GameData.PLAYER_CLASSES[rng.randi() % GameData.PLAYER_CLASSES.size()]
 		recruits.append(Combatant.create(class_id, rng, false, roll_race(rng)))
 	recruits_day = day
@@ -51,23 +81,38 @@ func roll_race(rng: RandomNumberGenerator) -> String:
 
 ## "Humans and dwarves" (or just "Humans" if the town has no people set).
 func people_text() -> String:
+	if kind == "castle":
+		return "Soldiers and servants"
 	if favored_race == "" or favored_race == "human":
 		return "Humans"
 	return "Humans and %s" % str(GameData.race(favored_race)["plural"]).to_lower()
 
 
 ## Refreshes the market stock. Expensive items show up less often.
+## Villages sell only cheap gear; cities and castle quartermasters favour the good stuff.
 func refresh_market(rng: RandomNumberGenerator, day: int) -> void:
-	var catalog: Array = GameData.WEAPONS.keys() + GameData.ARMORS.keys()
+	var catalog: Array = []
 	var weights: Array = []
 	var total := 0
-	for id in catalog:
+	for id in GameData.WEAPONS.keys() + GameData.ARMORS.keys():
 		var price := int(GameData.item(id)["price"])
 		var w := 4 if price <= 120 else (2 if price <= 300 else 1)
+		match kind:
+			"village":
+				if price > 120:
+					continue
+			"city":
+				w = 3 if price <= 120 else (3 if price <= 300 else 2)
+			"castle":
+				if price < 60:
+					continue
+				w = 2 if price <= 120 else (3 if price <= 300 else 3)
+		catalog.append(id)
 		weights.append(w)
 		total += w
 	market.clear()
-	for i in rng.randi_range(4, 6):
+	var size: Vector2i = MARKET_SIZE.get(kind, MARKET_SIZE["town"])
+	for i in rng.randi_range(size.x, size.y):
 		var roll := rng.randi_range(1, total)
 		for j in catalog.size():
 			roll -= int(weights[j])
@@ -85,7 +130,10 @@ func to_dict() -> Dictionary:
 		people.append(r.to_dict())
 	return {
 		"name": display_name,
+		"kind": kind,
 		"cell": SaveSystem.cell_to_array(cell),
+		"region": region,
+		"house_id": house_id,
 		"favored_race": favored_race,
 		"recruits": people,
 		"recruits_day": recruits_day,
@@ -98,7 +146,12 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> Town:
 	var t := Town.new()
 	t.display_name = str(d.get("name", "Town"))
+	t.kind = str(d.get("kind", "town"))  # saves before version 7: every settlement was a town
+	if not t.kind in KINDS:
+		t.kind = "town"
 	t.cell = SaveSystem.array_to_cell(d.get("cell"))
+	t.region = int(d.get("region", 0))
+	t.house_id = int(d.get("house_id", -1))
 	# Saves without people (version 4 or earlier): WorldState.from_dict() picks them from the terrain.
 	t.favored_race = str(d.get("favored_race", ""))
 	if not GameData.RACES.has(t.favored_race):

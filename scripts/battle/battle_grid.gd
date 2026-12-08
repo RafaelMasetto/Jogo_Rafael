@@ -13,6 +13,8 @@ var height := 0
 var blocked := {}     # Vector2i -> true (tiles nobody can step on)
 var obstacles := {}   # Vector2i -> "tree" | "rock"
 var terrain := {}     # Vector2i -> "grass" | "flowers" | "road"
+## "temperate", "snow" or "desert" (the colours of the ground and obstacles).
+var climate := "temperate"
 
 var _tile_tex := {}
 var _move_cells: Array = []
@@ -28,10 +30,12 @@ var _hover_cell := Vector2i(-1, -1)
 
 ## Generates a random map with trees and rocks (and a road on the "field").
 ## kind: "field", "forest" or "hills" — changes the amount of obstacles.
+## climate: "temperate", "snow" or "desert" — changes the ground and obstacle colours.
 ## The two columns on each edge stay clear for deploying the troops.
-func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field") -> void:
+func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field", new_climate: String = "temperate") -> void:
 	width = w
 	height = h
+	climate = new_climate
 	var min_obstacles := 6
 	var max_obstacles := 10
 	var tree_chance := 0.55
@@ -73,7 +77,7 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 
 	_tile_tex.clear()
 	for c in terrain:
-		_tile_tex[c] = PixelArt.ground_texture(terrain[c], rng.randi_range(0, 3))
+		_tile_tex[c] = PixelArt.ground_texture(terrain[c], rng.randi_range(0, 3), climate)
 	queue_redraw()
 
 

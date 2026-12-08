@@ -12,6 +12,15 @@ var _title_box: VBoxContainer
 var _panel: PanelContainer
 var _box: VBoxContainer
 var _view := ""
+# New-campaign setup screen.
+var _setup: WorldSettings = null
+var _setup_sliders := {}         # settings field -> [HSlider, value Label]
+var _setup_preset_buttons := {}  # preset id -> Button
+var _setup_preview: TextureRect
+var _setup_summary: Label
+var _setup_seed_edit: LineEdit
+var _setup_refreshing := false
+var _preview_serial := 0
 
 
 func _ready() -> void:
@@ -63,6 +72,9 @@ func _ready() -> void:
 	if Game.open_menu == "load":
 		Game.open_menu = ""
 		_show_load()
+	elif Game.open_menu == "setup":
+		Game.open_menu = ""
+		_show_setup()
 	else:
 		_show_main()
 
@@ -129,8 +141,8 @@ func _show_confirm_new() -> void:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
-	var go := UIStyle.button("Start", 180)
-	go.pressed.connect(_start_new_campaign)
+	var go := UIStyle.button("Continue", 180)
+	go.pressed.connect(_show_setup)
 	row.add_child(go)
 	var back := UIStyle.button("Back  [Esc]", 180)
 	back.pressed.connect(_show_main)
@@ -138,11 +150,243 @@ func _show_confirm_new() -> void:
 	_box.add_child(row)
 
 
+## New campaign: choose the world (a preset, then the sliders), see a preview, start.
+## The preview's seed is the campaign's seed, so the world you see is the world you get.
+func _show_setup() -> void:
+	_open_panel("setup", Vector2(1180, 660), -1.0)
+	if _setup == null:
+		# Medium by default; the --world, --world-seed and --houses flags pick others (for screenshots).
+		_setup = Game.debug_world_settings()
+		if _setup.world_seed == 0:
+			_setup.world_seed = _random_seed()
+	_setup_sliders.clear()
+	var title := UIStyle.label("A new world", 26, UIStyle.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(title)
+
+	var presets := HBoxContainer.new()
+	presets.alignment = BoxContainer.ALIGNMENT_CENTER
+	presets.add_theme_constant_override("separation", 8)
+	for id in WorldSettings.PRESET_ORDER:
+		var b := UIStyle.small_button(WorldSettings.PRESETS[id]["name"], 150)
+		b.toggle_mode = true
+		b.pressed.connect(_on_preset.bind(id))
+		presets.add_child(b)
+		_setup_preset_buttons[id] = b
+	_box.add_child(presets)
+
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 22)
+	_box.add_child(body)
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 6)
+	body.add_child(grid)
+	_add_setup_slider(grid, "size", "Map size", 0, 2)
+	_add_setup_slider(grid, "enemy_density", "Enemies", 1, 3)
+	for key in ["water", "snow", "desert", "forest", "mountains"]:
+		var lim: Vector2i = WorldSettings.PERCENT_LIMITS[key]
+		_add_setup_slider(grid, key, key.capitalize() + " %", lim.x, lim.y)
+	_add_setup_slider(grid, "rivers", "Rivers", 0, 11)
+	_add_setup_slider(grid, "cities", "Cities", 0, 6)
+	_add_setup_slider(grid, "towns", "Towns", 0, 12)
+	_add_setup_slider(grid, "villages", "Villages", 0, 26)
+	_add_setup_slider(grid, "castles", "Castles", 0, 11)
+	_add_setup_slider(grid, "houses", "Noble houses", 0, 7)
+
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 8)
+	body.add_child(right)
+	_setup_preview = TextureRect.new()
+	_setup_preview.custom_minimum_size = Vector2(440, 280)
+	_setup_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_setup_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_setup_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	right.add_child(_setup_preview)
+	_setup_summary = UIStyle.wrapped_label("", 13, UIStyle.MUTED)
+	_setup_summary.custom_minimum_size = Vector2(440, 0)
+	right.add_child(_setup_summary)
+	var seed_row := HBoxContainer.new()
+	seed_row.add_theme_constant_override("separation", 8)
+	seed_row.add_child(UIStyle.label("Seed", 15))
+	_setup_seed_edit = LineEdit.new()
+	_setup_seed_edit.custom_minimum_size = Vector2(150, 0)
+	_setup_seed_edit.text = str(_setup.world_seed)
+	_setup_seed_edit.text_submitted.connect(func(_t): _on_seed_typed())
+	_setup_seed_edit.focus_exited.connect(_on_seed_typed)
+	seed_row.add_child(_setup_seed_edit)
+	var reroll := UIStyle.small_button("New seed", 120)
+	reroll.pressed.connect(func():
+		_setup.world_seed = _random_seed()
+		_setup_seed_edit.text = str(_setup.world_seed)
+		_queue_preview())
+	seed_row.add_child(reroll)
+	right.add_child(seed_row)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	var go := UIStyle.button("Start the campaign", 240)
+	go.pressed.connect(func():
+		_on_seed_typed()
+		Game.new_campaign(_setup)
+		get_tree().change_scene_to_file.call_deferred(Game.WORLD_SCENE))
+	row.add_child(go)
+	var back := UIStyle.button("Back  [Esc]", 180)
+	back.pressed.connect(_show_main)
+	row.add_child(back)
+	_box.add_child(row)
+	_refresh_setup_controls()
+	_queue_preview(0.05)
+
+
+func _add_setup_slider(grid: GridContainer, key: String, text: String, lo: int, hi: int) -> void:
+	grid.add_child(UIStyle.label(text, 14))
+	var slider := HSlider.new()
+	slider.min_value = lo
+	slider.max_value = hi
+	slider.step = 1
+	slider.custom_minimum_size = Vector2(150, 22)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.value_changed.connect(_on_slider.bind(key))
+	grid.add_child(slider)
+	var value := UIStyle.label("", 14, UIStyle.GOLD)
+	value.custom_minimum_size = Vector2(64, 0)
+	grid.add_child(value)
+	_setup_sliders[key] = [slider, value]
+
+
+func _on_preset(id: String) -> void:
+	var keep_seed := _setup.world_seed
+	_setup.apply_preset(id)
+	_setup.world_seed = keep_seed
+	_refresh_setup_controls()
+	_queue_preview()
+
+
+func _on_slider(value: float, key: String) -> void:
+	if _setup_refreshing:
+		return
+	if key == "size":
+		_setup.size = WorldSettings.SIZE_ORDER[int(value)]
+	else:
+		_setup.set(key, int(value))
+	_setup.clamp_values()
+	_refresh_setup_controls()
+	_queue_preview()
+
+
+func _on_seed_typed() -> void:
+	if _setup_seed_edit == null:
+		return
+	var typed := _setup_seed_edit.text.strip_edges()
+	if typed.is_valid_int() and int(typed) > 0:
+		if int(typed) != _setup.world_seed:
+			_setup.world_seed = int(typed)
+			_queue_preview()
+	else:
+		_setup_seed_edit.text = str(_setup.world_seed)
+
+
+## Puts the settings' values on the sliders (after a preset or a clamp moved them).
+func _refresh_setup_controls() -> void:
+	_setup_refreshing = true
+	for key in _setup_sliders:
+		var slider: HSlider = _setup_sliders[key][0]
+		var value: Label = _setup_sliders[key][1]
+		if key == "size":
+			slider.value = WorldSettings.SIZE_ORDER.find(_setup.size)
+			value.text = WorldSettings.SIZE_NAMES[_setup.size]
+		elif key == "enemy_density":
+			slider.value = _setup.enemy_density
+			value.text = WorldSettings.DENSITY_NAMES[_setup.enemy_density]
+		else:
+			if key in ["rivers", "cities", "towns", "villages", "castles", "houses"]:
+				slider.max_value = _setup.max_count(key)
+			slider.value = int(_setup.get(key))
+			value.text = str(_setup.get(key)) + ("%" if WorldSettings.PERCENT_LIMITS.has(key) else "")
+	var preset := _setup.matching_preset()
+	for id in _setup_preset_buttons:
+		_setup_preset_buttons[id].set_pressed_no_signal(id == preset)
+	_setup_refreshing = false
+
+
+func _queue_preview(delay := 0.35) -> void:
+	_preview_serial += 1
+	var serial := _preview_serial
+	await get_tree().create_timer(delay).timeout
+	if serial == _preview_serial and _view == "setup":
+		_make_preview()
+
+
+## Generates the world with the chosen settings and seed and draws it one pixel per tile.
+func _make_preview() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _setup.world_seed
+	var w := WorldState.new()
+	var started := Time.get_ticks_msec()
+	w.generate(rng, _setup)
+	_setup_preview.texture = ImageTexture.create_from_image(MainMenu.world_preview(w, 3))
+	var counts := {}
+	for t in w.towns:
+		counts[t.kind] = int(counts.get(t.kind, 0)) + 1
+	var parts: Array = []
+	var plurals := {"city": "cities", "town": "towns", "village": "villages", "castle": "castles"}
+	for kind in ["city", "town", "village", "castle"]:
+		var n: int = counts.get(kind, 0)
+		parts.append("%d %s" % [n, kind if n == 1 else plurals[kind]])
+	var houses: Array = w.houses.map(func(h): return h.display_name)
+	_setup_summary.text = "%dx%d tiles · %s\n%s\n(generated in %d ms)" % [
+		w.width, w.height, ", ".join(parts),
+		"Noble houses: " + ", ".join(houses) if not houses.is_empty() else "No noble houses: every settlement is free.",
+		Time.get_ticks_msec() - started]
+
+
+## A picture of the world: "scale" pixels per tile, settlements as dots (castles in their house's colour).
+static func world_preview(w: WorldState, scale: int) -> Image:
+	var colors := {
+		WorldState.Terrain.GRASS: [Color("5f8f40"), Color("e4eaef"), Color("d6b878")],
+		WorldState.Terrain.FOREST: [Color("2f6b35"), Color("3f6a52"), Color("8a9a4a")],
+		WorldState.Terrain.HILLS: [Color("86a052"), Color("bcc8d2"), Color("c4a061")],
+		WorldState.Terrain.MOUNTAIN: [Color("6e6a58"), Color("9aa0a8"), Color("8a7258")],
+		WorldState.Terrain.WATER: [Color("3b6ea8"), Color("a9c9df"), Color("3a86a8")],
+	}
+	var img := Image.create_empty(w.width * scale, w.height * scale, false, Image.FORMAT_RGBA8)
+	for y in w.height:
+		for x in w.width:
+			var c := Vector2i(x, y)
+			var col: Color = colors[w.terrain_at(c)][w.climate_at(c)]
+			if w.river.has(c):
+				col = Color("4a80bf")
+			if w.road.has(c) or w.track.has(c):
+				col = Color("a2845c")
+			var owner_id := w.domain_at(c)
+			if owner_id >= 0 and w.house_by_id(owner_id) != null:
+				col = col.lerp(w.house_by_id(owner_id).color, 0.18)
+			img.fill_rect(Rect2i(x * scale, y * scale, scale, scale), col)
+	for t in w.towns:
+		var size: int = int({"city": 3, "town": 2, "castle": 3, "village": 1}.get(t.kind, 2)) * scale / 2 + 1
+		var house := w.house_by_id(t.house_id)
+		var dot := Color("f2ead8")
+		if t.kind == "castle" and house != null:
+			dot = house.color.lightened(0.2)
+		var center: Vector2i = t.cell * scale + Vector2i(scale / 2, scale / 2)
+		img.fill_rect(Rect2i(center - Vector2i(size, size), Vector2i(size * 2 + 1, size * 2 + 1)), Color("1b1420"))
+		img.fill_rect(Rect2i(center - Vector2i(size - 1, size - 1), Vector2i(size * 2 - 1, size * 2 - 1)), dot)
+	return img
+
+
+static func _random_seed() -> int:
+	return randi_range(1, 999999)
+
+
 ## Opens the central panel. Height 0 = fit to content; top -1 = center on screen.
 func _open_panel(view: String, panel_size: Vector2, top: float) -> void:
 	_view = view
 	UIStyle.clear_children(_box)
-	_title_box.visible = view != "load"
+	_setup_preset_buttons.clear()
+	_title_box.visible = view != "load" and view != "setup"
 	_panel.custom_minimum_size = panel_size
 	_panel.size = panel_size
 	var y := (UIStyle.SCREEN.y - panel_size.y) / 2.0 if top < 0.0 else top
@@ -157,7 +401,7 @@ func _on_new_campaign_pressed() -> void:
 	if SaveSystem.exists(SaveSystem.AUTOSAVE):
 		_show_confirm_new()
 	else:
-		_start_new_campaign()
+		_show_setup()
 
 
 func _start_new_campaign() -> void:

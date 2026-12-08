@@ -685,9 +685,10 @@ static func _cut_rows(img: Image, from_row: int, count: int) -> Image:
 	return out
 
 
-## Trees and rocks.
-static func obstacle_texture(kind: String) -> Texture2D:
-	var key := "obstacle|" + kind
+## Trees and rocks. climate: "temperate", "snow" (snowy pines, snow-capped rocks)
+## or "desert" (olive scrub trees, sandstone).
+static func obstacle_texture(kind: String, climate: String = "temperate") -> Texture2D:
+	var key := "obstacle|%s|%s" % [kind, climate]
 	if _cache.has(key):
 		return _cache[key]
 	var pal := {
@@ -695,6 +696,18 @@ static func obstacle_texture(kind: String) -> Texture2D:
 		"g": Color("2f6b35"), "G": Color("214d27"), "L": Color("4a8a44"),
 		"t": Color("6b4a2c"), "T": Color("4a321e"),
 	}
+	if climate == "snow":
+		pal["g"] = Color("2b5a3c")
+		pal["G"] = Color("1d3f2b")
+		pal["L"] = Color("eef3f7")
+		pal["l"] = Color("f2f5f8")
+	elif climate == "desert":
+		pal["g"] = Color("6f8f3a")
+		pal["G"] = Color("4f6a28")
+		pal["L"] = Color("90ad50")
+		pal["r"] = Color("b08e68")
+		pal["R"] = Color("7f6448")
+		pal["l"] = Color("d2b48c")
 	var tex: Texture2D
 	if kind == "tree":
 		tex = _compose([TREE], pal, Vector2i(16, 20))
@@ -715,18 +728,33 @@ static func arrow_texture() -> Texture2D:
 
 
 ## 16x16 ground tile generated with noise. kind: "grass", "flowers" or "road".
-static func ground_texture(kind: String, variant: int) -> Texture2D:
-	var key := "ground|%s|%d" % [kind, variant]
+## climate "snow" or "desert" turns the grass into snow or sand (and the road into a trodden path).
+static func ground_texture(kind: String, variant: int, climate: String = "temperate") -> Texture2D:
+	var key := "ground|%s|%d|%s" % [kind, variant, climate]
 	if _cache.has(key):
 		return _cache[key]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key)
 	var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
 	if kind == "road":
-		img.fill(Color("8d6f4a"))
-		_speckle(img, rng, Color("765c3c"), 34)
-		_speckle(img, rng, Color("a2845c"), 18)
+		img.fill(Color("8d6f4a") if climate != "snow" else Color("a89f96"))
+		_speckle(img, rng, Color("765c3c") if climate != "snow" else Color("8e857c"), 34)
+		_speckle(img, rng, Color("a2845c") if climate != "snow" else Color("c9c4be"), 18)
 		_speckle(img, rng, Color("b5a283"), 4)
+	elif climate == "snow":
+		img.fill(Color("e6ecf1"))
+		_speckle(img, rng, Color("cfd9e2"), 40)
+		_speckle(img, rng, Color("f8fbfd"), 20)
+		if kind == "flowers":  # tufts of grass poking through
+			for i in 3:
+				img.set_pixel(rng.randi_range(1, 14), rng.randi_range(1, 14), Color("7d8f6a"))
+	elif climate == "desert":
+		img.fill(Color("d8bb7c"))
+		_speckle(img, rng, Color("c6a666"), 40)
+		_speckle(img, rng, Color("e8cf98"), 20)
+		if kind == "flowers":  # pebbles and dry scrub
+			for i in 3:
+				img.set_pixel(rng.randi_range(1, 14), rng.randi_range(1, 14), Color("9a8a5a") if i % 2 == 0 else Color("7f6a4a"))
 	else:
 		img.fill(Color("5b8a3d"))
 		_speckle(img, rng, Color("4d7a33"), 40)
@@ -746,49 +774,199 @@ static func ground_texture(kind: String, variant: int) -> Texture2D:
 	return tex
 
 
-## 16x16 world map tile (drawn at scale 2). kind = WorldState.Terrain.
-static func world_tile(kind: int, variant: int) -> Texture2D:
-	var key := "world|%d|%d" % [kind, variant]
+## Ground colours of the world map by climate (WorldState.Climate): base, dark and light speckles.
+const WORLD_GROUND := [
+	["5f8f40", "517d36", "70a04c"],  # temperate grass
+	["e4eaef", "cbd5de", "f7fafc"],  # snow
+	["d6b878", "c4a462", "e6cc92"],  # desert sand
+]
+
+
+## 16x16 world map tile (drawn at scale 2). kind = WorldState.Terrain; climate = WorldState.Climate.
+static func world_tile(kind: int, variant: int, climate: int = 0) -> Texture2D:
+	var key := "world|%d|%d|%d" % [kind, variant, climate]
 	if _cache.has(key):
 		return _cache[key]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key)
 	var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
 	if kind == WorldState.Terrain.WATER:
-		img.fill(Color("3b6ea8"))
-		_speckle(img, rng, Color("34629a"), 30)
-		for i in 3:  # ripples
-			var x := rng.randi_range(1, 11)
-			var y := rng.randi_range(1, 14)
-			for k in 3:
-				img.set_pixel(x + k, y, Color("6a9bd0"))
+		if climate == WorldState.Climate.SNOW:  # frozen over
+			img.fill(Color("a9c9df"))
+			_speckle(img, rng, Color("98bad2"), 24)
+			for i in 2:  # cracks in the ice
+				var x := rng.randi_range(1, 10)
+				var y := rng.randi_range(1, 14)
+				for k in 4:
+					img.set_pixel(x + k, clampi(y + (k % 2), 0, 15), Color("dcebf5"))
+		else:
+			img.fill(Color("3b6ea8") if climate == WorldState.Climate.TEMPERATE else Color("3a86a8"))
+			_speckle(img, rng, Color("34629a"), 30)
+			for i in 3:  # ripples
+				var x := rng.randi_range(1, 11)
+				var y := rng.randi_range(1, 14)
+				for k in 3:
+					img.set_pixel(x + k, y, Color("6a9bd0"))
 	elif kind == WorldState.Terrain.MOUNTAIN:
-		img.fill(Color("6e6a58"))
-		_speckle(img, rng, Color("5f5b4b"), 30)
+		var desert := climate == WorldState.Climate.DESERT
+		img.fill(Color("8a7258") if desert else Color("6e6a58"))
+		_speckle(img, rng, Color("765f48") if desert else Color("5f5b4b"), 30)
 		var pal := {
-			"m": Color("8f8a80"), "M": Color("65615a"), "l": Color("aaa59a"),
-			"s": Color("eef0f2"), "S": Color("c8ccd4"),
+			"m": Color("b08e68") if desert else Color("8f8a80"),
+			"M": Color("7f6448") if desert else Color("65615a"),
+			"l": Color("c9a882") if desert else Color("aaa59a"),
+			"s": Color("c9a882") if desert else Color("eef0f2"),
+			"S": Color("9e7f5c") if desert else Color("c8ccd4"),
 		}
+		if climate == WorldState.Climate.SNOW:  # snow reaches further down
+			pal["l"] = Color("eef0f2")
+			pal["m"] = Color("c8ccd4")
 		_overlay(img, [[MOUNTAIN, Vector2i(1, 3)]], pal)
 	else:
-		img.fill(Color("5f8f40"))
-		_speckle(img, rng, Color("517d36"), 36)
-		_speckle(img, rng, Color("70a04c"), 18)
+		var ground: Array = WORLD_GROUND[clampi(climate, 0, 2)]
+		img.fill(Color(ground[0]))
+		_speckle(img, rng, Color(ground[1]), 36)
+		_speckle(img, rng, Color(ground[2]), 18)
 		if kind == WorldState.Terrain.HILLS:
-			var hill_pal := {"h": Color("86a052"), "H": Color("5d7a38")}
+			var hill_pal: Dictionary = [
+				{"h": Color("86a052"), "H": Color("5d7a38")},
+				{"h": Color("f4f7fa"), "H": Color("b6c3cf")},
+				{"h": Color("e8cc90"), "H": Color("b48f56")},
+			][clampi(climate, 0, 2)]
 			_stamp(img, HILL, hill_pal, Vector2i(rng.randi_range(0, 3), rng.randi_range(2, 4)))
 			_stamp(img, HILL, hill_pal, Vector2i(rng.randi_range(6, 7), rng.randi_range(9, 11)))
 		elif kind == WorldState.Terrain.FOREST:
-			var tree_pal := {"g": Color("2f6b35"), "G": Color("214d27"), "L": Color("4a8a44"), "t": Color("4a321e")}
-			_overlay(img, [
+			var tree_pal: Dictionary = [
+				{"g": Color("2f6b35"), "G": Color("214d27"), "L": Color("4a8a44"), "t": Color("4a321e")},
+				{"g": Color("2b5a3c"), "G": Color("1d3f2b"), "L": Color("eef3f7"), "t": Color("4a321e")},  # snowy pines
+				{"g": Color("6f8f3a"), "G": Color("4f6a28"), "L": Color("90ad50"), "t": Color("6b4a2c")},  # palms and scrub
+			][clampi(climate, 0, 2)]
+			var trees: Array = [
 				[MINI_TREE, Vector2i(rng.randi_range(0, 3), rng.randi_range(0, 1))],
 				[MINI_TREE, Vector2i(rng.randi_range(8, 10), rng.randi_range(0, 2))],
 				[MINI_TREE, Vector2i(rng.randi_range(1, 4), rng.randi_range(7, 8))],
 				[MINI_TREE, Vector2i(rng.randi_range(9, 10), rng.randi_range(8, 8))],
-			], tree_pal)
+			]
+			if climate == WorldState.Climate.DESERT:
+				trees = trees.slice(1, 3)  # sparse
+			_overlay(img, trees, tree_pal)
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
+
+
+## A settlement's map sprite by kind: "village" (two cottages), "town" (tower and houses),
+## "city" (walls, towers, many roofs) or "castle" (a keep with the owning house's banner).
+static func settlement_texture(kind: String, banner: Color = Color("c23b2b"), banner_charge: Color = Color("e8c95a")) -> Texture2D:
+	var key := "settlement|%s|%s|%s" % [kind, banner.to_html(false), banner_charge.to_html(false)]
+	if _cache.has(key):
+		return _cache[key]
+	var pal := {
+		"r": Color("a8432f"), "R": Color("7a2f22"), "w": Color("e2d3b0"), "W": Color("b9a682"),
+		"d": Color("5a3a22"), "s": Color("9c968a"), "S": Color("77726a"),
+		"b": Color("3e5f8f"), "B": Color("2c456a"), "f": banner,
+	}
+	var img: Image
+	match kind:
+		"village":
+			img = Image.create_empty(16, 10, false, Image.FORMAT_RGBA8)
+			img.fill(Color(0, 0, 0, 0))
+			_stamp(img, HOUSE, pal, Vector2i(0, 3))
+			_stamp(img, HOUSE, pal, Vector2i(8, 1))
+		"city":
+			img = Image.create_empty(30, 20, false, Image.FORMAT_RGBA8)
+			img.fill(Color(0, 0, 0, 0))
+			_stamp(img, HOUSE, pal, Vector2i(5, 6))
+			_stamp(img, HOUSE, pal, Vector2i(17, 5))
+			_stamp(img, TOWER, pal, Vector2i(12, 0))
+			_stamp(img, HOUSE, pal, Vector2i(10, 8))
+			# Town wall with crenellations, a gate and two corner towers.
+			img.fill_rect(Rect2i(0, 14, 30, 6), pal["s"])
+			img.fill_rect(Rect2i(0, 18, 30, 2), pal["S"])
+			for x in range(0, 30, 2):
+				img.set_pixel(x, 13, pal["s"])
+			img.fill_rect(Rect2i(13, 16, 4, 4), pal["d"])
+			for tx in [0, 25]:
+				img.fill_rect(Rect2i(tx, 9, 5, 11), pal["s"])
+				img.fill_rect(Rect2i(tx + 3, 9, 2, 11), pal["S"])
+				img.fill_rect(Rect2i(tx, 7, 5, 2), pal["b"])
+				img.set_pixel(tx + 2, 6, pal["b"])
+		"castle":
+			img = Image.create_empty(24, 22, false, Image.FORMAT_RGBA8)
+			img.fill(Color(0, 0, 0, 0))
+			# Keep, two flanking towers, crenellations, gate, and the house banner on a pole.
+			img.fill_rect(Rect2i(6, 7, 12, 15), pal["s"])
+			img.fill_rect(Rect2i(14, 7, 4, 15), pal["S"])
+			for x in range(6, 18, 2):
+				img.set_pixel(x, 6, pal["s"])
+			for tx in [1, 18]:
+				img.fill_rect(Rect2i(tx, 10, 5, 12), pal["s"])
+				img.fill_rect(Rect2i(tx + 3, 10, 2, 12), pal["S"])
+				for x in range(tx, tx + 5, 2):
+					img.set_pixel(x, 9, pal["s"])
+			img.fill_rect(Rect2i(10, 16, 4, 6), pal["d"])
+			img.set_pixel(9, 11, pal["d"])
+			img.set_pixel(14, 11, pal["d"])
+			img.fill_rect(Rect2i(11, 0, 1, 6), pal["d"])
+			img.fill_rect(Rect2i(12, 0, 5, 3), banner)
+			img.set_pixel(14, 1, banner_charge)
+			img.set_pixel(12, 3, banner)
+		_:
+			img = Image.create_empty(20, 14, false, Image.FORMAT_RGBA8)
+			img.fill(Color(0, 0, 0, 0))
+			_stamp(img, TOWER, pal, Vector2i(8, 0))
+			_stamp(img, HOUSE, pal, Vector2i(1, 5))
+			_stamp(img, HOUSE, pal, Vector2i(12, 6))
+	_add_outline(img)
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+## Heraldic charges, 5x5 (see NobleHouse.SIGILS).
+const SIGIL_DRAWINGS := {
+	"lion": [".XX..", "XXXX.", "..XXX", ".XXX.", "X.X.X"],
+	"eagle": ["X.X.X", "XXXXX", ".XXX.", "..X..", ".X.X."],
+	"tower": ["X.X.X", "XXXXX", ".XXX.", ".X.X.", ".XXX."],
+	"boar": ["X....", ".XXX.", "XXXXX", "XXXX.", ".X.X."],
+	"stag": ["X...X", ".X.X.", "..X..", ".XXX.", ".X.X."],
+	"wolf": ["X..X.", "XXXX.", ".XXXX", "..XX.", ".X.X."],
+	"ship": ["..X..", ".XXX.", "..X..", "XXXXX", ".XXX."],
+	"crown": ["X.X.X", "XXXXX", "X.X.X", "XXXXX", "....."],
+}
+
+
+## A noble house's banner (9x12, swallowtailed) with its sigil.
+static func banner_texture(sigil: String, field: Color, charge: Color) -> Texture2D:
+	var key := "banner|%s|%s|%s" % [sigil, field.to_html(false), charge.to_html(false)]
+	if _cache.has(key):
+		return _cache[key]
+	var img := Image.create_empty(9, 12, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	img.fill_rect(Rect2i(0, 0, 9, 10), field)
+	for x in [0, 1, 2, 6, 7, 8]:
+		img.set_pixel(x, 10, field)
+	for x in [0, 1, 7, 8]:
+		img.set_pixel(x, 11, field)
+	var drawing: Array = SIGIL_DRAWINGS.get(sigil, SIGIL_DRAWINGS["lion"])
+	for y in drawing.size():
+		var row: String = drawing[y]
+		for x in row.length():
+			if row[x] == "X":
+				img.set_pixel(2 + x, 2 + y, charge)
+	_add_outline_grown(img)
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+## Outline for a drawing that fills its whole canvas: grows the canvas by one pixel on every side first.
+static func _add_outline_grown(img: Image) -> void:
+	var big := Image.create_empty(img.get_width() + 2, img.get_height() + 2, false, Image.FORMAT_RGBA8)
+	big.fill(Color(0, 0, 0, 0))
+	big.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(1, 1))
+	_add_outline(big)
+	img.copy_from(big)
 
 
 ## Town sprite (tower and little houses), 20x14.

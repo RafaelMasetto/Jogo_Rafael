@@ -23,6 +23,10 @@ extends Node
 ##   --battle-log         prints the combat log to the console (for tests)
 ##   --autoplay-rounds=N  the AI plays for the company only in the first N rounds (for screenshots)
 ##   --mouse=X,Y          puts the mouse at that screen point before the screenshot (see --screenshot)
+##   --world=PRESET       world preset for new campaigns: small, medium (default), large,
+##                        frozen_north, civilized, wild_lands
+##   --world-seed=N       generates the same world every time (like --seed, for the map only)
+##   --houses=N           number of noble houses in new worlds
 
 signal log_added(text: String)
 
@@ -67,6 +71,10 @@ var print_battle_log := false
 var autoplay_rounds := 0
 ## --mouse=X,Y: the battle pretends the mouse is there (to capture the tooltips).
 var screenshot_mouse := Vector2(-1, -1)
+## --world=, --world-seed=, --houses=: the world of new campaigns started without the setup screen.
+var debug_world_preset := "medium"
+var debug_world_seed := 0
+var debug_houses := -1
 
 
 func _ready() -> void:
@@ -98,6 +106,12 @@ func _ready() -> void:
 				screenshot_mouse = Vector2(float(xy[0]), float(xy[1]))
 		elif arg == "--battle-log":
 			print_battle_log = true
+		elif arg.begins_with("--world="):
+			debug_world_preset = arg.get_slice("=", 1)
+		elif arg.begins_with("--world-seed="):
+			debug_world_seed = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--houses="):
+			debug_houses = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--retreat-round="):
 			debug_retreat_round = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--seed="):
@@ -121,13 +135,19 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------ campaign
 
-func new_campaign() -> void:
-	if debug_seed >= 0:
+## Starts a new campaign in a world made from "settings" (null: the --world flags or the Medium preset).
+## A fixed seed in the settings (or --seed) gives the same world every time.
+func new_campaign(settings: WorldSettings = null) -> void:
+	if settings == null:
+		settings = debug_world_settings()
+	if settings.world_seed > 0:
+		rng.seed = settings.world_seed
+	elif debug_seed >= 0:
 		rng.seed = debug_seed
 	else:
 		rng.randomize()
 	world = WorldState.new()
-	world.generate(rng)
+	world.generate(rng, settings)
 	company.clear()
 	for class_id in START_COMPANY:
 		company.append(Combatant.create(class_id, rng, false))
@@ -142,6 +162,18 @@ func new_campaign() -> void:
 	battles_won = 0
 	add_log("The company sets out from %s in search of fortune." % world.towns[0].display_name)
 	autosave()
+
+
+## World settings from the --world, --world-seed and --houses flags (Medium by default).
+func debug_world_settings() -> WorldSettings:
+	var s := WorldSettings.from_preset(debug_world_preset)
+	if debug_world_seed > 0:
+		s.world_seed = debug_world_seed
+	if debug_houses >= 0:
+		s.houses = debug_houses
+		s.castles = maxi(s.castles, debug_houses)
+	s.clamp_values()
+	return s
 
 
 func add_log(text: String) -> void:
@@ -410,7 +442,7 @@ func _refresh_contract_offer(town: Town) -> void:
 		"party_id": best.id,
 		"party_name": best.display_name,
 		"reward": reward,
-		"text": "The council of %s pays %d gold to deal with %s (%s), last seen some %d leagues to the %s." % [
+		"text": "%s of %s pays %d gold to deal with %s (%s), last seen some %d leagues to the %s." % [town.giver_title(),
 			town.display_name, reward, best.display_name, best.strength_name().to_lower(),
 			leagues, _direction_name(best.pos - town_pos)],
 	}
@@ -438,6 +470,7 @@ func start_battle(party: EnemyParty) -> void:
 		"enemies": party.army.duplicate(),
 		"tier": party.tier,
 		"terrain": world.battle_terrain(party.pos),
+		"climate": world.battle_climate(party.pos),
 		"loot": loot,
 		"battle_seed": rng.randi(),
 	}

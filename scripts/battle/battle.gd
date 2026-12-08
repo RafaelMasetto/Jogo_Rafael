@@ -130,7 +130,7 @@ func _build_scene(terrain_kind: String) -> void:
 
 	grid = BattleGrid.new()
 	board.add_child(grid)
-	grid.generate(rng, MAP_W, MAP_H, terrain_kind)
+	grid.generate(rng, MAP_W, MAP_H, terrain_kind, Game.pending_battle.get("climate", "temperate"))
 
 	# Units and obstacles share the same node with y_sort: whoever is lower
 	# on the screen is drawn in front.
@@ -144,7 +144,7 @@ func _build_scene(terrain_kind: String) -> void:
 	for c in grid.obstacles:
 		var cell: Vector2i = c
 		var s := Sprite2D.new()
-		s.texture = PixelArt.obstacle_texture(grid.obstacles[c])
+		s.texture = PixelArt.obstacle_texture(grid.obstacles[c], grid.climate)
 		s.centered = false
 		var tex_size := s.texture.get_size()
 		s.offset = Vector2(-tex_size.x / 2.0, -tex_size.y)

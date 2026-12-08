@@ -17,7 +17,12 @@ var hud: WorldHUD
 var camera: Camera2D
 var day_tint: CanvasModulate
 var terrain_layer: Node2D
+var domain_layer: Node2D
 var town_layer: Node2D
+## Shows the noble houses' lands (key B). Kept between visits to the map.
+static var show_domains := true
+## Camera zoom steps (mouse wheel): the whole of a large map fits at the smallest.
+const ZOOM_STEPS := [0.5, 1.0, 2.0]
 var marker_layer: Node2D
 var token_layer: Node2D
 var player_token: MapToken
@@ -45,6 +50,11 @@ func _ready() -> void:
 	terrain_layer.draw.connect(_draw_terrain)
 	add_child(terrain_layer)
 
+	domain_layer = Node2D.new()
+	domain_layer.draw.connect(_draw_domains)
+	domain_layer.visible = show_domains
+	add_child(domain_layer)
+
 	town_layer = Node2D.new()
 	add_child(town_layer)
 	_build_towns()
@@ -64,8 +74,8 @@ func _ready() -> void:
 	# Margins the size of the interface bars, so the map does not hide behind them.
 	camera.limit_left = 0
 	camera.limit_top = -int(UI_TOP)
-	camera.limit_right = WorldState.W * WorldState.TILE + int(UIStyle.SCREEN.x - UI_RIGHT)
-	camera.limit_bottom = WorldState.H * WorldState.TILE + int(UIStyle.SCREEN.y - UI_BOTTOM)
+	camera.limit_right = world.width * WorldState.TILE + int(UIStyle.SCREEN.x - UI_RIGHT)
+	camera.limit_bottom = world.height * WorldState.TILE + int(UIStyle.SCREEN.y - UI_BOTTOM)
 	add_child(camera)
 	camera.make_current()
 	camera.position = world.player_pos + _view_offset()
@@ -320,9 +330,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_on_left_click(get_global_mouse_position())
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_set_zoom(2.0)
+			_step_zoom(1)
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_set_zoom(1.0)
+			_step_zoom(-1)
 	elif event is InputEventMouseMotion and _dragging:
 		camera.position -= event.relative / camera.zoom.x
 		follow_camera = false
@@ -334,6 +344,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			toggle_camp()
 		elif event.keycode == KEY_C:
 			follow_camera = true
+		elif event.keycode == KEY_B:
+			show_domains = not show_domains
+			domain_layer.visible = show_domains
+			hud.flash_hint("Noble houses' lands: %s." % ("shown" if show_domains else "hidden"))
 		elif event.keycode == KEY_ESCAPE:
 			_on_escape()
 		elif event.keycode == KEY_I:
@@ -410,28 +424,94 @@ func _update_hover() -> void:
 		return
 	var town := _town_at(pos)
 	if town != null:
-		hud.set_tooltip("%s\nClick to visit: hire, rest and contracts" % town.display_name)
+		hud.set_tooltip(settlement_tooltip(town))
 		return
 	var cell := world.world_to_cell(pos)
-	if cell.x < 0 or cell.y < 0 or cell.x >= WorldState.W or cell.y >= WorldState.H:
+	if not world.in_bounds(cell):
 		hud.set_tooltip("")
 		return
-	hud.set_tooltip(world.terrain_description(cell))
+	var text := world.terrain_description(cell)
+	var owner_id := world.domain_at(cell)
+	if owner_id >= 0 and world.house_by_id(owner_id) != null:
+		text += "\nLands of %s" % world.house_by_id(owner_id).display_name
+	hud.set_tooltip(text)
+
+
+## "Stonebury (Town) · the Heartlands / House Varn / People: humans and dwarves / Click to visit..."
+func settlement_tooltip(town: Town) -> String:
+	var lines: Array = ["%s  (%s, %s)" % [town.display_name, town.kind_name(), WorldState.REGION_NAMES[town.region]]]
+	var house := world.house_by_id(town.house_id)
+	if house != null:
+		var seat := " — seat of the house" if world.towns[house.seat] == town else ""
+		lines.append("%s%s" % [house.display_name, seat])
+	else:
+		lines.append("Free settlement (no noble house)")
+	if town.kind == "castle":
+		lines.append("Click to visit: quartermaster and contracts")
+	else:
+		lines.append("People: %s" % town.people_text().to_lower())
+		lines.append("Click to visit: hire, rest, trade and contracts")
+	return "\n".join(lines)
 
 
 # ------------------------------------------------------------------ drawing
 
 func _draw_terrain() -> void:
 	var t := WorldState.TILE
-	for y in WorldState.H:
-		for x in WorldState.W:
-			var kind := world.terrain_at(Vector2i(x, y))
+	for y in world.height:
+		for x in world.width:
+			var c := Vector2i(x, y)
 			var variant := (x * 7 + y * 13) % 4
-			terrain_layer.draw_texture_rect(PixelArt.world_tile(kind, variant), Rect2(x * t, y * t, t, t), false)
+			terrain_layer.draw_texture_rect(PixelArt.world_tile(world.terrain_at(c), variant, world.climate_at(c)), Rect2(x * t, y * t, t, t), false)
+	# Rivers (frozen in the north), then the fords' stepping stones.
+	for line in world.river_lines:
+		var frozen := world.climate_at(world.world_to_cell(line[0])) == WorldState.Climate.SNOW
+		terrain_layer.draw_polyline(line, Color(0.16, 0.3, 0.5) if not frozen else Color(0.48, 0.62, 0.74), 12.0)
+		terrain_layer.draw_polyline(line, Color(0.29, 0.5, 0.75) if not frozen else Color(0.72, 0.84, 0.92), 8.0)
+	for c in world.fords:
+		var center := world.cell_center(c)
+		for k in 4:
+			var off := Vector2(-9 + k * 6, -3 + (k % 2) * 6)
+			terrain_layer.draw_rect(Rect2(center + off - Vector2(2, 2), Vector2(5, 4)), Color(0.62, 0.58, 0.5))
+	# Village tracks under the roads.
+	for line in world.track_lines:
+		terrain_layer.draw_polyline(line, Color(0.36, 0.27, 0.17, 0.8), 6.0)
+	for line in world.track_lines:
+		terrain_layer.draw_polyline(line, Color(0.6, 0.49, 0.32, 0.9), 3.0)
 	for line in world.road_lines:
 		terrain_layer.draw_polyline(line, Color(0.36, 0.27, 0.17), 10.0)
 	for line in world.road_lines:
 		terrain_layer.draw_polyline(line, Color(0.64, 0.52, 0.34), 6.0)
+	# Bridges: planks with rails across the river.
+	for c in world.bridges:
+		var center := world.cell_center(c)
+		terrain_layer.draw_rect(Rect2(center - Vector2(9, 9), Vector2(18, 18)), Color(0.42, 0.3, 0.18))
+		terrain_layer.draw_rect(Rect2(center - Vector2(7, 7), Vector2(14, 14)), Color(0.6, 0.45, 0.28))
+		terrain_layer.draw_rect(Rect2(center - Vector2(9, 9), Vector2(18, 18)), Color(0.2, 0.14, 0.1), false, 2.0)
+
+
+## The noble houses' lands: a faint wash of the house colour and a border line in it.
+func _draw_domains() -> void:
+	var t := WorldState.TILE
+	for y in world.height:
+		for x in world.width:
+			var owner_id := world.domain_at(Vector2i(x, y))
+			if owner_id < 0:
+				continue
+			var house := world.house_by_id(owner_id)
+			if house == null:
+				continue
+			var rect := Rect2(x * t, y * t, t, t)
+			domain_layer.draw_rect(rect, Color(house.color, 0.13))
+			var edge := Color(house.color.lightened(0.15), 0.75)
+			if world.domain_at(Vector2i(x - 1, y)) != owner_id:
+				domain_layer.draw_line(rect.position, rect.position + Vector2(0, t), edge, 2.0)
+			if world.domain_at(Vector2i(x + 1, y)) != owner_id:
+				domain_layer.draw_line(rect.position + Vector2(t, 0), rect.end, edge, 2.0)
+			if world.domain_at(Vector2i(x, y - 1)) != owner_id:
+				domain_layer.draw_line(rect.position, rect.position + Vector2(t, 0), edge, 2.0)
+			if world.domain_at(Vector2i(x, y + 1)) != owner_id:
+				domain_layer.draw_line(rect.position + Vector2(0, t), rect.end, edge, 2.0)
 
 
 func _draw_markers() -> void:
@@ -455,21 +535,39 @@ func _build_towns() -> void:
 	for t in world.towns:
 		var town: Town = t
 		var center := world.cell_center(town.cell)
+		var house := world.house_by_id(town.house_id)
 		var s := Sprite2D.new()
-		s.texture = PixelArt.town_texture()
-		s.scale = Vector2(3, 3)
+		if house != null:
+			s.texture = PixelArt.settlement_texture(town.kind, house.color, house.charge_color)
+		else:
+			s.texture = PixelArt.settlement_texture(town.kind)
+		s.scale = Vector2(2, 2) if town.kind == "village" else Vector2(3, 3)
 		s.position = center + Vector2(0, -4)
 		town_layer.add_child(s)
 		var l := Label.new()
 		l.text = town.display_name
-		l.add_theme_font_size_override("font_size", 14)
-		l.add_theme_color_override("font_color", Color(1.0, 0.95, 0.82))
+		var font_size: int = {"city": 16, "town": 14, "castle": 14, "village": 12}.get(town.kind, 14)
+		l.add_theme_font_size_override("font_size", font_size)
+		l.add_theme_color_override("font_color", Color(1.0, 0.95, 0.82) if town.kind != "village" else Color(0.92, 0.88, 0.76))
 		l.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.03))
 		l.add_theme_constant_override("outline_size", 5)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.size = Vector2(180, 20)
-		l.position = center + Vector2(-90, 18)
+		var below := 10.0 if town.kind == "village" else 18.0
+		if town.kind == "city":
+			below = 26.0
+		elif town.kind == "castle":
+			below = 30.0
+		l.position = center + Vector2(-90, below)
 		town_layer.add_child(l)
+		# The owning house's banner beside the name.
+		if house != null:
+			var b := Sprite2D.new()
+			b.texture = PixelArt.banner_texture(house.sigil, house.color, house.charge_color)
+			b.scale = Vector2(2, 2)
+			var name_w := l.get_theme_font("font").get_string_size(town.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			b.position = center + Vector2(-name_w / 2.0 - 14.0, below + 10.0)
+			town_layer.add_child(b)
 
 
 func refresh_player_token() -> void:
@@ -534,8 +632,21 @@ func _view_offset() -> Vector2:
 
 
 func _set_zoom(z: float) -> void:
+	# Never zoom out past the point where the map no longer fills the view.
+	var view := Vector2(UI_RIGHT, UIStyle.SCREEN.y)
+	var map_px := Vector2(world.width, world.height) * WorldState.TILE
+	var min_zoom := maxf(view.x / map_px.x, view.y / map_px.y)
+	z = maxf(z, min_zoom)
 	camera.zoom = Vector2(z, z)
 	_clamp_camera()
+
+
+func _step_zoom(direction: int) -> void:
+	var i := 0
+	for k in ZOOM_STEPS.size():
+		if absf(ZOOM_STEPS[k] - camera.zoom.x) < absf(ZOOM_STEPS[i] - camera.zoom.x):
+			i = k
+	_set_zoom(ZOOM_STEPS[clampi(i + direction, 0, ZOOM_STEPS.size() - 1)])
 
 
 func _pan_camera_with_keys(delta: float) -> void:

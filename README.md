@@ -20,21 +20,48 @@ or just open `project.godot` in an installed Godot 4.7.
 |---|---|
 | Travel | Click on the map |
 | Attack a warband | Click the warband (you will chase it) |
-| Visit a town | Click the town |
+| Visit a settlement | Click the village, town, city or castle |
 | Pause / resume travel | `Space` |
 | Camp (time passes and the wounded heal faster) | `R` |
 | Move the camera | `WASD`, arrow keys or drag with the right button |
-| Zoom / center | Mouse wheel / `C` |
+| Zoom / center | Mouse wheel (3 steps) / `C` |
+| Show or hide the lands of the noble houses | `B` |
 | Company (gear, stash, leveling up) | `I` or the *View company* button |
 | Menu (save, load, main menu, quit) | `Esc` |
 
+- **A new world every campaign.** *New campaign* opens the **world setup**:
+  - presets (*Small*, *Medium*, *Large*, *Frozen North*, *Civilized*, *Wild Lands*) fill the sliders;
+  - sliders set the map size (56x36, 80x50 or 110x70), water, snow, desert, forest and mountain shares,
+    the number of rivers, cities, towns, villages, castles and noble houses, and how many enemies roam;
+  - the **seed** repeats a world (*New seed* picks another);
+  - a **preview** of the map updates as you change things.
+- **Climate and regions** follow the lore compass: snow in the north, desert in the south, and six regions
+  (the Heartlands in the middle, the North, the West, the East, the South and the Desert). Names of settlements
+  and houses come from their region (Norse names in the north, Celtic in the west, and so on).
 - Time only passes while the company **travels or camps** (1 day ≈ 20 seconds).
 - **Wages** are paid every day. With no gold, someone deserts.
-- **Terrain**: roads are fast; forests and hills slow you down; mountains and lakes are impassable.
+- **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
+  snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
+  crosses) and at slow **fords**.
 - **Warbands** roam and chase you if you get close. Hover over them to see their strength.
-- **Towns**: hire recruits at the tavern, rest at the inn (heals everyone), take **contracts**
-  and buy or sell gear at the **market**. Each town has a **people** (see *Races*).
-  Fulfill the contract by defeating the warband marked with ◆ and go back to the town to get paid.
+- **Settlements** come in four kinds:
+
+  | Kind | Tavern | Market | Notes |
+  |---|---|---|---|
+  | Village | 1–2 recruits | 2–3 cheap items | |
+  | Town | 2–4 recruits | 4–6 items | |
+  | City | 3–5 recruits | 6–9 items, better gear | walled |
+  | Castle | none (barracks) | the quartermaster: 4–6 better items | seat or vassal castle of a noble house |
+
+  At villages, towns and cities you hire recruits at the tavern. Everywhere you can rest at the inn
+  (heals everyone), take **contracts** and buy or sell gear. Each village, town and city has a **people**
+  (see *Races*). Fulfill the contract by defeating the warband marked with ◆ and go back to get paid.
+  The company starts in a city or town of the Heartlands.
+- **Noble houses** each have a seat (a castle), a name, colours and a sigil (lion, eagle, tower, boar, stag, wolf,
+  ship or crown), shown on banners on the map. Extra castles serve the nearest house, and every other settlement
+  belongs to the house of the nearest castle; villages far from any castle are free. Houses have **rivals** and
+  allies among each other. Their lands are tinted in their colour on the map (`B`); the settlement window says who
+  rules there.
 - The wounded stay wounded after the battle. Those who fall in combat may be rescued alive, but **injured**
   (see *Battle*); those who die are gone for good.
 
@@ -116,9 +143,10 @@ and the look, and gives a **trait**. Hover over the trait (tavern and battle she
   of the path. Only flies in light armor (gambeson, leather or none): winged who would wear chainmail come in leather.
   In heavier armor, they go on foot (the sheet says so).
 - **Gallop** (centaurs): the movement tooltip shows how many tiles are free. Centaurs take up 1 tile, like everyone else.
-- **Towns' people**: besides humans, each town has a more common race, which shows up **4 times more** in the tavern.
-  It depends on the surrounding terrain: mountains draw dwarves, forests draw elves, hills draw the winged and open
-  fields draw centaurs. Each race is the people of at least one town. The town window shows its people.
+- **Settlements' people**: besides humans, each village, town and city has a more common race, which shows up
+  **4 times more** in the tavern. It depends on the surrounding terrain: mountains draw dwarves, forests draw elves,
+  hills draw the winged and open fields draw centaurs. Each race is the people of at least one settlement.
+  The settlement window shows its people. Castles have only soldiers and servants.
 - The starting company is human; so are the raiders.
 
 ### Saving and loading
@@ -134,6 +162,8 @@ and the look, and gives a **trait**. Hover over the trait (tavern and battle she
 - Saves from older versions still open: members of a class with a shield get theirs, each level
   already gained becomes a talent point to choose, everyone becomes human and each town gets its people.
 - Version 6 translated the game to English; older saves are migrated automatically.
+- Version 7 added the world settings, climate, rivers, settlement kinds and noble houses. Older saves load as
+  the old 56x36 temperate map, with every town a free town.
 
 ### Battle
 
@@ -225,10 +255,14 @@ scripts/
   data/game_data.gd           weapons, armor, shields, classes, XP, talents, morale, injuries, prices, names  ← balancing lives here
   data/combatant.gd           a combatant's sheet (stats, gear and shield, XP, levels and talents, injuries, wage)
   data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
-  world/world_state.gd        world map generation, paths and travel
-  world/world_map.gd          map scene: camera, time, clicks, encounters
+  data/world_names.gd         settlement and noble house names for each region
+  world/world_settings.gd     world setup: map size, terrain shares, settlement counts, presets
+  world/world_state.gd        world map generation (terrain, climate, regions, rivers, settlements, roads,
+                              noble houses and their lands), paths and travel
+  world/world_map.gd          map scene: camera, time, clicks, encounters, house lands
   world/enemy_party.gd        enemy warbands (roaming, chasing)
-  world/town.gd               towns (recruits, market and contracts)
+  world/town.gd               settlements: villages, towns, cities and castles (recruits, market and contracts)
+  world/noble_house.gd        noble houses (name, colours, sigil, seat, rivals and allies)
   world/map_token.gd          map tokens
   battle/battle.gd            turns, actions and rules (hits, damage, zone of control, morale, abilities, retreat)
   battle/battle_grid.gd       grid, terrain, paths (going around zones of control), line of sight, highlights
@@ -249,6 +283,8 @@ tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels, gear, market, races in the tavern and the company screen
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
                               races (flight, gallop, thick skin, forest-born) and retreat
+tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
+                              same seed same world, old worlds, speed)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -306,8 +342,12 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--new-game`: skips the main menu and starts a new campaign
 - `--load=SLOT`: skips the menu and loads a save (`autosave`, `slot_1`, `slot_2`, `slot_3`)
 - `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
-- `--open-menu=pause|save|load|company`: opens that window on startup (useful with `--screenshot`);
-  `--open-town --open-menu=market` opens the first town's market
+- `--open-menu=pause|save|load|company|setup`: opens that window on startup (useful with `--screenshot`);
+  `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen
+- `--world=PRESET`: the world preset for `--new-game` and the setup screen (`small`, `medium`, `large`,
+  `frozen_north`, `civilized`, `wild_lands`; default `medium`)
+- `--world-seed=N`: the world's seed (the same seed gives the same map)
+- `--houses=N`: how many noble houses (adds castles if needed)
 - `--retreat-round=N`: (with `--autoplay`) the company retreats on round N of each battle
 - `--battle-log`: prints the combat log to the console
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
@@ -322,9 +362,11 @@ Automated tests (they use a separate folder and do not touch your saves):
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/save_roundtrip.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/progression_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/combat_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/world_test.tscn
 ```
 
-They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED` and `COMBAT TEST: PASSED`.
+They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED`, `COMBAT TEST: PASSED` and
+`WORLD TEST: PASSED`.
 With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`
 (levels and talents to spend, reinforced shield, a wounded member, full stash) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
 

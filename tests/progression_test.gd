@@ -142,14 +142,17 @@ func _test_town_races() -> void:
 		_new_campaign(seed_value)
 		var used := {}
 		var all_known := true
-		for t in Game.world.towns:
+		# Castles have no people of their own (only the house's soldiers).
+		var peopled: Array = Game.world.towns.filter(func(t): return t.kind != "castle")
+		for t in peopled:
 			var town: Town = t
 			if not GameData.other_races().has(town.favored_race):
 				all_known = false
 			used[town.favored_race] = true
-		_check(all_known, "every town has a people (seed %d)" % seed_value)
-		_check(used.size() == mini(GameData.other_races().size(), Game.world.towns.size()),
-			"each race is the people of some town (seed %d)" % seed_value)
+		_check(all_known, "every village, town and city has a people (seed %d)" % seed_value)
+		_check(used.size() == mini(GameData.other_races().size(), peopled.size()),
+			"each race is the people of some settlement (seed %d)" % seed_value)
+		_check(Game.world.towns.all(func(t): return t.kind != "castle" or t.favored_race == ""), "castles have no people")
 		# The people are not random: the same map always gives the same result.
 		var before: Array = Game.world.towns.map(func(t): return t.favored_race)
 		Game.world.assign_town_races()
@@ -204,7 +207,7 @@ func _test_saves() -> void:
 	_check(Game.level_up(loaded, ["max_hp", "melee_skill", "melee_defense"]), "spend a level after loading")
 	_check(Game.stash.has("longbow") and loaded.body_id == "", "stash and gear kept")
 	_check(Game.company[-2].race_id == "elf" and Game.company[-1].race_id == "winged", "races kept in the save")
-	_check(Game.world.towns.all(func(t): return t.favored_race != ""), "the towns' people kept in the save")
+	_check(Game.world.towns.all(func(t): return t.kind == "castle" or t.favored_race != ""), "the towns' people kept in the save")
 
 	# Old save (version 1): no armor/helmet, initiative already reduced, no stash or market.
 	# The ids are already English: SaveSystem.read() translates old ids before from_dict() sees them.

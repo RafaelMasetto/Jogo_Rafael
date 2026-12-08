@@ -77,6 +77,8 @@ const HANDS := {}
 const GRIP := 4
 const GRIPS := {"spear": 18, "undead_old_spear": 20, "goblin_spear": 12, "orc_axe": 8, "undead_bearded_axe": 8,
 	"orc_spiked_club": 6, "orc_cleaver": 6, "undead_flanged_mace": 6, "crossbow": 8}
+## The set whose armour layers are the item icons.
+const ICON_SET := "human_male"
 ## Breathing: frames of the strip (0 = standing, 1 = the upper body 1 px lower), each IDLE_FRAME long.
 const BREATH := [0, 0, 0, 0, 1, 1, 1, 1]
 
@@ -106,6 +108,35 @@ static func texture(c: Combatant) -> Texture2D:
 static func idle_strip(c: Combatant) -> Texture2D:
 	var frames := _frames(c)
 	return frames[1] if not frames.is_empty() else null
+
+
+## An item's icon from the same art the figures wear: the weapon's picture, the human man's armour or
+## headwear layer (with the same stand-in colours), the drawn shield. null if it has none (beasts'
+## fangs, gear with no layer): PixelArt draws those.
+static func item_icon(id: String) -> Image:
+	var key := "icon|" + id
+	if _images.has(key):
+		return _images[key]
+	var img: Image = null
+	var item := GameData.item(id)
+	match GameData.item_slot(id):
+		"weapon":
+			img = _weapon(str(item.get("art", "")), str(item.get("art_tint", "")))
+		"body":
+			var parts: Array = BODY_ART[""].get(id, [])
+			if not parts.is_empty():
+				img = _layer(ICON_SET, parts[0][0], parts[0][1])
+		"head":
+			var part: Array = HEAD_ART[""].get(str(item.get("look", "")), [])
+			if not part.is_empty():
+				img = _layer(ICON_SET, part[0], part[1])
+		"shield":
+			if str(item.get("look", "")) != "":
+				img = shield_image(str(item["look"]))
+	if img != null:
+		img = img.get_region(img.get_used_rect())
+	_images[key] = img
+	return img
 
 
 ## [still texture, breathing strip] (cached by look and gear), or [] without art.

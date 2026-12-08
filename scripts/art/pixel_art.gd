@@ -1222,6 +1222,11 @@ static func item_texture(id: String) -> Texture2D:
 	var key := "item|" + id
 	if _cache.has(key):
 		return _cache[key]
+	# The PixelLab art the figures wear, where there is some.
+	var art := Paperdoll.item_icon(id)
+	if art != null:
+		_cache[key] = ImageTexture.create_from_image(art)
+		return _cache[key]
 	var pal := _character_palette()
 	pal["c"] = Color("8a8274")
 	pal["C"] = Color("666056")

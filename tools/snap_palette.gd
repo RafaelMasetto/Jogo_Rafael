@@ -7,7 +7,11 @@ extends SceneTree
 ## eye judges colour); half-transparent pixels become fully opaque or fully clear.
 ##
 ## Usage (from the project folder; paths absolute or res://):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/snap_palette.gd -- INPUT OUTPUT.png [INPUT OUTPUT.png ...]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/snap_palette.gd -- [--map=FROM:TO,...] INPUT OUTPUT.png [INPUT OUTPUT.png ...]
+##
+## --map=FROM:TO,... swaps palette colours after snapping, in every picture of the call. The desert
+## pieces use it to dull the two brightest sand tones:
+##   --map=d4b46a:a8946c,b8873e:917a58
 
 ## The grimdark world palette (32 colours): darks and greys, olive and moss greens, mud and peat
 ## browns, murky water, snow and ice, rust and dried blood, firelight.
@@ -23,9 +27,14 @@ const PALETTE := [
 
 
 func _init() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args := Array(OS.get_cmdline_user_args())
+	var swaps := {}
+	while not args.is_empty() and String(args[0]).begins_with("--map="):
+		for pair in String(args.pop_front()).get_slice("=", 1).split(","):
+			if pair.contains(":"):
+				swaps[Color(pair.get_slice(":", 0)).to_rgba32()] = Color(pair.get_slice(":", 1))
 	if args.size() < 2 or args.size() % 2 != 0:
-		print("Usage: ... --script res://tools/snap_palette.gd -- INPUT OUTPUT.png [INPUT OUTPUT.png ...]")
+		print("Usage: ... --script res://tools/snap_palette.gd -- [--map=FROM:TO,...] INPUT OUTPUT.png [INPUT OUTPUT.png ...]")
 		quit(1)
 		return
 	var colors: Array = PALETTE.map(func(h): return Color(h))
@@ -45,10 +54,11 @@ func _init() -> void:
 					continue
 				var key := c.to_rgba32()
 				if not cache.has(key):
-					cache[key] = _nearest(c, colors)
+					var snapped := _nearest(c, colors)
+					cache[key] = swaps.get(snapped.to_rgba32(), snapped)
 				img.set_pixel(x, y, cache[key])
 		img.save_png(args[i + 1])
-		print("%s -> %s (%d colours in, snapped)" % [args[i], args[i + 1], cache.size()])
+		print("%s -> %s (%d colours in, snapped%s)" % [args[i], args[i + 1], cache.size(), ", swapped" if not swaps.is_empty() else ""])
 	quit()
 
 

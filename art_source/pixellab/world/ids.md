@@ -6,19 +6,53 @@ Map objects: `https://api.pixellab.ai/mcp/map-objects/<id>/download`.
 
 ## In use
 
-| File | PixelLab id | Made with |
+### Ground tilesets
+
+All pro, 32 px, transition 0.25, high top-down, medium shading and detail, with the grimdark palette. They are a
+chain: each reuses the grounds made before it (through `lower_base_tile_id` / `upper_base_tile_id`), so a ground is
+the same in every set.
+
+| File | PixelLab id | Grounds (lower / upper / bank) |
 |---|---|---|
-| `water_grass_grim.png/.json` → `assets/world/water_grass` | tileset `31a02865-f58d-43ad-9abe-bd9c470f340b` | pro, 32 px, transition 0.25, the grimdark palette; "dark murky lake water under an overcast sky" / "dull olive-green moorland grass, sparse, weathered and windswept" / "low bank of dark wet mud and peat" |
+| `water_grass_grim.png/.json` → `assets/world/water_grass` | tileset `31a02865-f58d-43ad-9abe-bd9c470f340b` | "dark murky lake water under an overcast sky" / "dull olive-green moorland grass, sparse, weathered and windswept" / "low bank of dark wet mud and peat" |
+| `moor_snow.png/.json` | tileset `0473c55f-0af9-48f4-ae4b-f66b378d56cb` | moorland (reused) / "dirty grey-white snow, trampled and wind-packed, with a few dark frozen tufts poking through" |
+| `sand_moor.png/.json` | tileset `56a9e08e-9060-442f-9012-01127eb84dab` | "dry cracked ochre sand and pale dust, sun-bleached, harsh and bleak" / moorland (reused) |
+| `ice_snow.png/.json` | tileset `f54a5bb0-5333-4e88-80e1-266e7772c05b` | "dark frozen lake ice, cracked grey-blue, with dull frost streaks under an overcast sky" / snow (reused) / "low bank of packed snow and frozen dark mud" |
+| `water_sand.png/.json` | tileset `3148b51a-df3a-45fa-af44-55543ced877d` | water (reused) / sand (reused) / "low bank of dry cracked mud" |
+
+Base tile ids, to chain more sets: water `9092fe16-8149-4513-bb6d-6cd3bacbeca8`, moorland
+`e7256b46-7970-4d48-95cb-28952ce9f720`, snow `de9e06bb-bf55-4651-96ae-0572a267eeb0`, sand
+`5c41ef10-61e2-4967-a404-15bb3371fc3d`, ice `c6491504-1ef3-4817-8d9c-7298822a5e5f`.
+
+`sand_moor` and `water_sand` are snapped with `--map=d4b46a:a8946c,b8873e:917a58` (duller sand).
+
+### Map objects
+
+All basic mode, high top-down, medium shading, medium detail. Every description also ends with "muted overcast
+colours, strategy map ... seen from above at an angle".
+
+| File | PixelLab id | Size, description |
+|---|---|---|
 | `forest_1.png` | object `1a4a9441-6b14-41d3-9a36-675e3c5346cc` | 32x32, "a dense clump of dark gnarled pine and oak trees..." |
 | `forest_2.png` | object `e613d1e3-d1ee-4833-a49b-78edba7d80a4` | 32x32, "a small grove of twisted half-dead trees..." |
 | `forest_3.png` | object `3893d60b-c9a4-4666-bb47-cae6559f354b` | 32x32, "a tight cluster of three tall dark fir trees..." |
 | `hills_1.png` | object `f8e80eea-3c54-4373-9d72-6c8d0d78de45` | 32x32, "a low grassy knoll of withered olive moorland with a grey rocky outcrop..." |
 | `mountain_1.png` | object `48c23100-c4ed-46ff-8cf7-0b8df1b0e0ed` | 32x40, "a jagged dark slate-grey mountain peak..." |
 | `mountain_2.png` | object `cadddb8f-2010-486c-9695-09a939e4fe92` | 32x40, "a pair of sharp dark grey rocky crags with scree slopes..." |
+| `forest_snow_1.png` | object `3b0de2a9-7fbe-4835-b04f-39d84300057a` | 32x32, snow-laden dark firs |
+| `forest_snow_2.png` | object `090310b9-0fc4-4274-a799-d535baa52ff0` | 32x32, bare dead trunks |
+| `hills_snow_1.png` | object `ed95c247-801c-4f9e-989c-f4e9e8abab9b` | 32x32, a snow-capped rocky knoll |
+| `hills_snow_2.png` | object `95d54dba-b5bd-4ae7-a0f6-533c09c84b0b` | 32x32, snow-capped boulders |
+| `mountain_snow_1.png` | object `c05081d1-5221-4820-967a-fabf8e532ed8` | 32x40, a snow-streaked dark peak |
+| `forest_desert_1.png` | object `12c09009-1dd0-4dea-8a11-e27ee7b24c0c` | 32x32, a dead tree on dust (snapped with the sand `--map`) |
+| `forest_desert_2.png` | object `1329fddc-10b7-445f-94b5-4f2b41f4303a` | 32x32, a thorny acacia (sand `--map`) |
+| `forest_desert_3.png` | object `abeb6a43-9b66-480b-bea4-6858f021e6cb` | 32x32, "two dead date palms with drooping brown fronds among dry thorny scrub bushes, harsh and barren" (sand `--map`) |
+| `hills_desert_1.png` | object `8cfdc6d3-8ebe-4517-9c70-9868611447b4` | 32x32, "a low rounded rocky hill of dusty brown earth with grey stones and a few dry thorn bushes, harsh and barren" |
+| `hills_desert_2.png` | object `2d9d7ade-b1e9-4064-87b9-6320fa8ca1fb` | 32x32, "a low weathered ochre sandstone outcrop half buried in dusty sand, harsh and barren" |
+| `mountain_desert_1.png` | object `6cae410a-cd5e-4ac8-a77b-82abb9e41e34` | 32x40, "a tall weathered rock butte of dull brown-grey stone with layered ledges and shadowed cliffs, scree at its foot, harsh and barren" |
+| `mountain_desert_2.png` | object `764c1b3c-c92c-41a9-8fd7-fc3f729f6622` | 32x40, "a pair of jagged dark red-brown rock spires with dusty scree, harsh and barren" |
 | `village.png` | object `9fec1728-5210-458b-8f0c-6c954c08410e` | 48x40, "a poor grim medieval hamlet..." |
 | `town.png` | object `98336d47-514f-416a-be87-53185ff5f9be` | 64x56, "a grim walled medieval market town..." |
-
-All map objects: basic mode, high top-down, medium shading, medium detail.
 
 ## Not used
 
@@ -28,8 +62,15 @@ All map objects: basic mode, high top-down, medium shading, medium detail.
 | `water_grass_pro.png/.json` | tileset `d1b831b8-3659-40f8-8dbb-e5efc648536c` | first test (pro, bright meadow); too cheerful for the grimdark tone |
 | `hills_rejected.png` | object `4b6e3589-90fa-45e9-9647-49c4061b0bf5` | a green blob that reads as a face |
 | `hills_rejected_orange.png` | object `4b31dd4b-63dc-4ae2-bdd9-ea02b4f2b697` | orange mounds that read as haystacks |
+| `mountain_snow_2_rejected.png` | object `5fcb6dae-1568-448c-89d6-eb3fdb59d0ed` | two purple cylinders that read as tree stumps |
+| `mountain_snow_2_rejected2.png` | object `32399a22-5e2e-4527-b56b-f1945de915d0` | a narrow dark crag; stacked in a range it reads as a giant fir |
+| `mountain_snow_2_rejected3.png` | object `5a199b3c-4703-4790-97b6-c785a9a59bfb` | one side sliced off square |
+| `mountain_desert_1_rejected.png` | object `24671960-8fc8-4206-8cc8-c8ba4bf347c9` | a mesa whose purple shadows snap to black and whose faces snap to the sand colour |
+| `hills_desert_1_rejected.png` | object `115bc4e9-395d-4f07-9978-2ab12f53edbf` | a flat sand blob that vanishes into the sand ground |
 
 ## Cost
 
 The Heartlands test patch used 41 PixelLab generations (515 left before, 474 after): 31 for the three
 tilesets (1 standard, 2 pro) and 10 for the map objects. The commit message of 3286825 says 47 by mistake.
+
+The snow and desert used 77 (474 → 397): 60 for the four pro tilesets and 17 for the map objects (5 of them rejected).

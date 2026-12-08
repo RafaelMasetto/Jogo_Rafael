@@ -384,13 +384,18 @@ a 3rd argument changes that) and cleans up the outline.
 
 The world map is moving from code-drawn tiles to PixelLab art, one art pixel per screen pixel (32 px tiles).
 Everything lives in `assets/world/` and is optional: whatever is missing keeps its code drawing.
-So far the temperate lands have it (a test patch); snow, desert, cities, castles and lairs still use the code art.
+The ground, forests, hills and mountains of all three climates have it; cities, castles and lairs still use the code art.
 
 - **Ground**: Wang tilesets, `<lower>_<upper>.png` plus PixelLab's `.json` (each tile's four corners and its place
   on the sheet). The map's terrain is per cell, so the ground is drawn on a grid shifted by half a tile: each ground
-  tile sits on a cell corner, and its corners are the four cells around it. `WorldArt.GROUND_SETS` says which
-  tileset each climate uses (today: `water_grass`, murky water and moorland, for the temperate lands).
-- **Forests, hills and mountains**: pictures over the ground, `forest_1.png`, `forest_2.png`... (any number); each
+  tile sits on a cell corner, and its corners are the four cells around it. There are five grounds: murky water,
+  frozen lake ice (water in the snow), moorland, snow and dusty sand. `WorldArt.GROUND_SETS` lists the tilesets that
+  join them two at a time (`water_grass`, `moor_snow`, `sand_moor`, `ice_snow`, `water_sand`); they were made in a
+  chain, so a ground looks the same in every set. Where three grounds meet, or two with no set (moorland and ice),
+  a few corners are drawn as a stand-in of the same family (water and ice; the three lands), changing as few as
+  possible; water never stands in for land, so shores stay put.
+- **Forests, hills and mountains**: pictures over the ground, `forest_1.png`, `forest_2.png`... (any number), and
+  `forest_snow_1.png`, `hills_desert_1.png`... for the snow and the desert (which fall back to the temperate ones); each
   is also used mirrored, and each sits a few pixels off the grid. Hills and mountains go under the roads,
   forests over them: a road through the woods vanishes under the trees.
 - **Icons**: `<kind>.png` for settlements (`village`, `town`; cities and castles come later, castles with the house
@@ -403,6 +408,9 @@ So far the temperate lands have it (a test patch); snow, desert, cities, castles
   ```
   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/snap_palette.gd -- INPUT OUTPUT.png
   ```
+
+  The desert ground and its groves add `--map=d4b46a:a8946c,b8873e:917a58` (before the files), which dulls the two
+  brightest sand tones; the desert hills and mountains keep them, so they stand out from the sand.
 
 The originals and the PixelLab ids are in `art_source/pixellab/world/`; the prompts are in `docs/world_art_prompts.md`.
 
@@ -459,6 +467,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
 - `--mouse=X,Y`: in battle and on the map, pretends the mouse is at that point of the screen (to capture the tooltips)
 - `--map-zoom=Z`: the world map starts at zoom Z (`0.5`, `1` or `2`; `0.5` shows much more of the map)
+- `--map-focus=X,Y`: the world map camera starts on that cell and stays there (to capture the far north or south)
 - `--enemies=FACTION[:TIER]`: (standalone battle) fights that faction (`bandits`, `orcs`, `goblins`, `undead`,
   `wolves`, `spiders`) at that strength (0 to 3; default 2)
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn

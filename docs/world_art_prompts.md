@@ -6,9 +6,11 @@ weathered, overcast; mud, palisades, gibbets, dead trees. Everything ends up in 
 
 ## Which tool
 
-- **Ground**: PixelLab `create_topdown_tileset`, `mode="pro"`, 32 px tiles, with the grimdark palette passed as
-  `palette` (the colours are listed in `tools/snap_palette.gd`). One tileset joins two terrains (today: water and
-  moorland). 15 generations each.
+- **Ground**: PixelLab `create_topdown_tileset`, `mode="pro"`, 32 px tiles, transition 0.25 (a low bank), with the
+  grimdark palette passed as `palette` (the colours are listed in `tools/snap_palette.gd`). One tileset joins two
+  grounds; a new set reuses the grounds already made through `lower_base_tile_id` / `upper_base_tile_id` (the ids
+  are in `art_source/pixellab/world/ids.md`), and then takes no `lower_walkable` / `upper_walkable` for them.
+  15 generations each.
 - **Forests, hills, mountains, settlements, lairs, bridges**: PixelLab `create_map_object` (1 generation each),
   high top-down view, medium shading and detail. Then snap the colours to the palette:
 
@@ -24,6 +26,31 @@ weathered, overcast; mud, palisades, gibbets, dead trees. Everything ends up in 
 
 Add some of these to every description: *grim, bleak, weathered, overcast, muted colours, soot-stained, muddy,
 crooked, sagging, dark timber, cold*. Avoid *lush, bright, cheerful, vibrant*.
+
+## Grounds
+
+| Ground | Description |
+|---|---|
+| water | dark murky lake water under an overcast sky |
+| ice (water in the snow) | dark frozen lake ice, cracked grey-blue, with dull frost streaks under an overcast sky |
+| moorland | dull olive-green moorland grass, sparse, weathered and windswept |
+| snow | dirty grey-white snow, trampled and wind-packed, with a few dark frozen tufts poking through |
+| sand | dry cracked ochre sand and pale dust, sun-bleached, harsh and bleak (snapped duller with `--map`) |
+
+## Forests, hills and mountains by climate
+
+Files are `<terrain>_<n>.png` for the temperate lands and `<terrain>_snow_<n>.png` / `<terrain>_desert_<n>.png`.
+What worked:
+
+- **Snow**: snow-laden dark firs; bare dead trunks; a snow-capped rocky knoll; snow-capped boulders; a snow-streaked
+  dark peak.
+- **Desert**: a dead tree on dust; a thorny acacia; two dead date palms among thorny scrub; a low rounded rocky hill
+  of dusty brown earth with grey stones; a weathered sandstone outcrop; a tall weathered rock butte of dull
+  brown-grey stone; a pair of jagged red-brown rock spires.
+
+What did not: narrow dark crags (stacked in a range, they read as one giant fir), mesas with purple shadows (they
+snap to black), and pale sand dunes (they vanish into the sand ground). Mountains need a broad base and light
+faces that differ from the ground under them.
 
 ## Sizes
 

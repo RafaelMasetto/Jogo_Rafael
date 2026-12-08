@@ -32,6 +32,7 @@ extends Node
 ##   --enemies=FACTION[:TIER]  (standalone battle) fights that faction (bandits, orcs, goblins,
 ##                        undead, wolves, spiders) at that strength (0-3; default 2)
 ##   --map-zoom=Z         the world map starts at zoom Z (0.5, 1 or 2; for screenshots)
+##   --map-focus=X,Y      the world map camera starts on that cell and stays there (for screenshots)
 
 signal log_added(text: String)
 
@@ -84,6 +85,8 @@ var debug_enemy_faction := ""
 var debug_enemy_tier := 2
 ## --map-zoom=Z: the world map starts at this zoom (0.5 shows a whole small map; for screenshots).
 var debug_map_zoom := 0.0
+## --map-focus=X,Y: the world map camera starts on this cell instead of following the company.
+var debug_map_focus := Vector2i(-1, -1)
 
 
 func _ready() -> void:
@@ -131,6 +134,10 @@ func _ready() -> void:
 				debug_enemy_tier = int(spec.get_slice(":", 1))
 		elif arg.begins_with("--map-zoom="):
 			debug_map_zoom = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--map-focus="):
+			var cell := arg.get_slice("=", 1).split(",")
+			if cell.size() == 2:
+				debug_map_focus = Vector2i(int(cell[0]), int(cell[1]))
 		elif arg.begins_with("--retreat-round="):
 			debug_retreat_round = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--seed="):

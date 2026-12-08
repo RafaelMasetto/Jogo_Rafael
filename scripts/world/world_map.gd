@@ -89,6 +89,9 @@ func _ready() -> void:
 	if Game.debug_map_zoom > 0.0:  # --map-zoom=Z
 		_set_zoom(Game.debug_map_zoom)
 	camera.position = world.player_pos + _view_offset()
+	if Game.debug_map_focus.x >= 0:  # --map-focus=X,Y
+		follow_camera = false
+		camera.position = world.cell_center(Game.debug_map_focus)
 	_clamp_camera()
 
 	hud = WorldHUD.new()
@@ -527,26 +530,17 @@ func settlement_tooltip(town: Town) -> String:
 # ------------------------------------------------------------------ drawing
 
 ## Ready-made ground (see WorldArt), over the code tiles: one tile on each cell corner, whose four
-## corners are the four cells around that point. Corners between two climates keep the code tiles.
+## corners are the four cells around that point. Where no art can draw a corner, the code tiles show.
 func _draw_ready_ground() -> void:
 	var t := WorldState.TILE
 	var half := t / 2.0
 	for vy in world.height + 1:
 		for vx in world.width + 1:
-			var climate := -1
-			var mixed := false
-			var corners: Array = []
+			var grounds: Array = []
 			for cell in [Vector2i(vx - 1, vy - 1), Vector2i(vx, vy - 1), Vector2i(vx - 1, vy), Vector2i(vx, vy)]:
 				var c := Vector2i(clampi(cell.x, 0, world.width - 1), clampi(cell.y, 0, world.height - 1))
-				var cl := world.climate_at(c)
-				if climate < 0:
-					climate = cl
-				elif cl != climate:
-					mixed = true
-				corners.append(WorldArt.is_upper(cl, world.terrain_at(c)))
-			if mixed:
-				continue
-			var tile := WorldArt.ground_tile(climate, corners)
+				grounds.append(WorldArt.ground_kind(world.terrain_at(c), world.climate_at(c)))
+			var tile := WorldArt.ground_tile(grounds)
 			if not tile.is_empty():
 				terrain_layer.draw_texture_rect_region(tile["texture"], Rect2(vx * t - half, vy * t - half, t, t), tile["region"])
 

@@ -36,9 +36,9 @@ Longer-term milestones are in the README (*Next steps*).
    - done, the Heartlands test patch: murky water and moorland ground (pro tileset), dark forests, hills and
      slate mountains as pictures over it, village and town icons, smooth roads, tracks and rivers, bridges
      laid along their road, forests drawn over the roads;
-   - waiting for the user's verdict on the test patch, then:
-   - snow and desert ground (tilesets joining them to the moorland and to water), and their forests, hills
-     and mountains;
+   - done, snow and desert: frozen lake ice, snow and dusty sand joined to the moorland and to water (five grounds,
+     five chained tilesets), and their own forests, hills and mountains;
+   - next:
    - walled city and castle icons (castles repaint the house banner), the six lair icons, bridges and fords;
    - regional settlement looks (Norse, Celtic, Slavic, Greco-Roman, desert);
    - the warband and company tokens;

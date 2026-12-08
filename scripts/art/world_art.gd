@@ -5,72 +5,158 @@ extends RefCounted
 ## Everything here lives in assets/world/ and is optional: where a piece is missing, the map
 ## keeps drawing PixelArt's code tiles and icons.
 ##
-## Ground: Wang tilesets ("<lower>_<upper>.png" with a ".json" beside it). Each tile is chosen by
-## the terrain at its four corners. The map's terrain is per cell, so the ground is drawn on a
-## grid shifted by half a tile: each ground tile sits on a cell corner, and its four corners are
-## the four cells around that point (the "dual grid").
+## Ground: five kinds of ground (water, ice, moor, snow, sand), joined two at a time by Wang
+## tilesets ("<lower>_<upper>.png" with a ".json" beside it). Each tile is chosen by the ground at
+## its four corners. The map's terrain is per cell, so the ground is drawn on a grid shifted by
+## half a tile: each ground tile sits on a cell corner, and its four corners are the four cells
+## around that point (the "dual grid"). The tilesets were made in a chain, so a ground looks the
+## same in every set it is part of.
 ##
 ## Overlays: forests, hills and mountains are pictures drawn over the ground, one per cell
-## ("forest_1.png", "forest_2.png"...), so the ground tilesets only need to join ground with water.
+## ("forest_1.png", "forest_snow_1.png", "forest_desert_1.png"...), so the ground tilesets only
+## join the grounds.
 ##
 ## Icons: "<kind>.png" for settlements (village, town, city, castle) and lairs.
 
 const DIR := "res://assets/world/"
 const TILE := 32
 
-## Ground tilesets in use, by climate: [file, lower terrain, upper terrain]. "land" is any terrain
-## but water. A climate without a tileset keeps the code tiles.
-const GROUND_SETS := {
-	WorldState.Climate.TEMPERATE: ["water_grass", "water", "land"],
-}
+## The ground tilesets: [file, lower ground, upper ground].
+const GROUND_SETS := [
+	["water_grass", "water", "moor"],
+	["moor_snow", "moor", "snow"],
+	["sand_moor", "sand", "moor"],
+	["ice_snow", "ice", "snow"],
+	["water_sand", "water", "sand"],
+]
 
-## Overlay pictures by terrain (the temperate lands only, for now). The numbered variants, and a
+## Where no tileset joins the grounds at a corner (three grounds meet there, or a pair without a
+## set, like moorland and ice), a few of them are drawn as a stand-in of the same family: frozen
+## and open water stand in for each other, and the three lands for one another. Water never
+## stands in for land, so shores stay where they are. Swapping water costs a little less than
+## swapping land, which shows more.
+const GROUND_FAMILY := {
+	"water": ["water", "ice"],
+	"ice": ["ice", "water"],
+	"moor": ["moor", "snow", "sand"],
+	"snow": ["snow", "moor", "sand"],
+	"sand": ["sand", "moor", "snow"],
+}
+const WATER_SWAP_COST := 1.0
+const LAND_SWAP_COST := 1.1
+
+## Overlay pictures by terrain. Each climate but the temperate adds its suffix ("forest_snow"),
+## and falls back to the temperate pictures if it has none. The numbered variants, and a
 ## mirrored copy of each, are picked per cell.
 const OVERLAYS := {
 	WorldState.Terrain.FOREST: "forest",
 	WorldState.Terrain.HILLS: "hills",
 	WorldState.Terrain.MOUNTAIN: "mountain",
 }
+const CLIMATE_SUFFIX := {
+	WorldState.Climate.TEMPERATE: "",
+	WorldState.Climate.SNOW: "_snow",
+	WorldState.Climate.DESERT: "_desert",
+}
 
 static var _sets := {}
 static var _textures := {}
+static var _ground_cache := {}
 
 
-## The ground tile for a cell corner, or null if that climate has no tileset (or the files are
-## missing). corners: is each of NW, NE, SW, SE the upper terrain?
-static func ground_tile(climate: int, corners: Array) -> Dictionary:
-	if not GROUND_SETS.has(climate):
+## The ground of a cell: lakes and rivers freeze in the snow.
+static func ground_kind(terrain: int, climate: int) -> String:
+	if terrain == WorldState.Terrain.WATER:
+		return "ice" if climate == WorldState.Climate.SNOW else "water"
+	match climate:
+		WorldState.Climate.SNOW:
+			return "snow"
+		WorldState.Climate.DESERT:
+			return "sand"
+	return "moor"
+
+
+## The ground tile for a cell corner: {texture, region}, or {} where no tileset can draw it (the
+## files are missing), which keeps the code tiles. grounds: the ground of the NW, NE, SW and SE
+## cells around the corner (see ground_kind).
+static func ground_tile(grounds: Array) -> Dictionary:
+	var key := ",".join(grounds)
+	if not _ground_cache.has(key):
+		_ground_cache[key] = _resolve_ground(grounds)
+	return _ground_cache[key]
+
+
+## Finds a tileset for these four corners. Where none joins them as they are, tries every way of
+## swapping some corners for stand-ins of their family (see GROUND_FAMILY) and keeps the one that
+## changes the fewest corners, so the tile still agrees with its neighbours along most edges.
+static func _resolve_ground(grounds: Array) -> Dictionary:
+	var choices: Array = []
+	var total := 1
+	for g in grounds:
+		var family: Array = GROUND_FAMILY.get(g, [g])
+		choices.append(family)
+		total *= family.size()
+	var best := {}
+	var best_cost := INF
+	for index in total:
+		# One combination per index: each corner's choice is one digit of the index.
+		var combo: Array = []
+		var cost := 0.0
+		var rest := index
+		for i in grounds.size():
+			var family: Array = choices[i]
+			var kind: String = family[rest % family.size()]
+			rest /= family.size()
+			combo.append(kind)
+			if kind != grounds[i]:
+				cost += WATER_SWAP_COST if kind == "water" or kind == "ice" else LAND_SWAP_COST
+		if cost >= best_cost:
+			continue
+		var found := _match_ground(combo)
+		if not found.is_empty():
+			best = found
+			best_cost = cost
+	return best
+
+
+## The tile of a set joining exactly the grounds of these corners, or {}.
+static func _match_ground(grounds: Array) -> Dictionary:
+	var kinds := _distinct(grounds)
+	if kinds.size() > 2:
 		return {}
-	var tileset := _load_set(GROUND_SETS[climate][0])
-	if tileset.is_empty():
-		return {}
-	var key := "".join(corners.map(func(u): return "u" if u else "l"))
-	var options: Array = tileset["tiles"].get(key, [])
-	if options.is_empty():
-		return {}
-	return {"texture": tileset["texture"], "region": options[0]}
+	for entry in GROUND_SETS:
+		if not (kinds.has(entry[1]) or kinds.has(entry[2])):
+			continue
+		if kinds.size() == 2 and not (kinds.has(entry[1]) and kinds.has(entry[2])):
+			continue
+		var tileset := _load_set(entry[0])
+		if tileset.is_empty():
+			continue
+		var corner_key := ""
+		for g in grounds:
+			corner_key += "u" if g == entry[2] else "l"
+		var options: Array = tileset["tiles"].get(corner_key, [])
+		if not options.is_empty():
+			return {"texture": tileset["texture"], "region": options[0]}
+	return {}
 
 
-## Is this terrain the upper one of its climate's tileset?
-static func is_upper(climate: int, terrain: int) -> bool:
-	if not GROUND_SETS.has(climate):
-		return true
-	var upper: String = GROUND_SETS[climate][2]
-	if upper == "land":
-		return terrain != WorldState.Terrain.WATER
-	return false
-
-
-static func has_ground(climate: int) -> bool:
-	return GROUND_SETS.has(climate) and not _load_set(GROUND_SETS[climate][0]).is_empty()
+static func _distinct(items: Array) -> Array:
+	var out: Array = []
+	for item in items:
+		if not out.has(item):
+			out.append(item)
+	return out
 
 
 ## The overlay picture for a cell (forest, hills, mountain), or null. variant: any non-negative
 ## number; picks one of the drawn variants or its mirrored copy.
 static func overlay(terrain: int, climate: int, variant: int) -> Texture2D:
-	if not OVERLAYS.has(terrain) or climate != WorldState.Climate.TEMPERATE:
+	if not OVERLAYS.has(terrain):
 		return null
-	var options := _variants(OVERLAYS[terrain])
+	var options := _variants(OVERLAYS[terrain] + CLIMATE_SUFFIX.get(climate, ""))
+	if options.is_empty():
+		options = _variants(OVERLAYS[terrain])
 	if options.is_empty():
 		return null
 	return options[variant % options.size()]

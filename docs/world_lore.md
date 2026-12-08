@@ -101,6 +101,21 @@ The planned factions are the first ones, not the only ones. Each gets regional f
 | Undead | nachzehrer and plain dead (heartland), draugr (north), dullahan (west), strigoi (east), the Dead Legion (south), tomb kings (desert); necromancers anywhere |
 | Future | witch covens, cultists, the Fair Folk courts, desert city-states, giants' clans, and more |
 
+### Faction gear themes
+
+Each faction has its own equipment and weapons, so a warband reads at a glance. The first sets are drawn
+(see `art_source/pixellab/variants.md`):
+
+| Faction | Armor and clothing | Weapons |
+|---|---|---|
+| Humans and the other player races | plain starting gear: wool trousers, leather boots, padded gambeson, hood; better gear bought or looted later | short sword, dagger, hand axe, cleaver, flail, club, hammer, spear, shortbow, crossbow |
+| Orcs | hide leggings, fur boots, bone armor (bone plates and hide straps), horned iron helmet | heavy cleaver, crude axe, spiked club, horn bow |
+| Goblins | patched trousers, rag foot wraps, patched jerkin, a red cap (the redcap look) | rusty shiv, crude stick spear, sickle, tiny bow |
+| Undead (skeletons, draugr) | rusted mail, rotting cloth and wrappings, rusted helmets (a Norse spectacle helm for draugr) | rusted sword, bearded axe, old spear, flanged mace |
+
+Regional flavors reuse these sets with new pieces where it matters (northern raiders' furs, the Dead Legion's
+rusted legionary armor, tomb kings' gold and linen).
+
 ## Art variants
 
 Rule from the user: **at least 4 different looks for every race and monster, and 8 for the most common ones.**

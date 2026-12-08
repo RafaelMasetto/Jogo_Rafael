@@ -343,6 +343,7 @@ but magic is powerful and fairly rare. That is why recruits with the magic gift 
 ## Next steps
 
 Milestone 7 (playable races) is done: see *Races* above.
+The working list, step by step, is in `docs/todo.md`.
 
 ### Milestone 8: Factions and monsters (the next one)
 

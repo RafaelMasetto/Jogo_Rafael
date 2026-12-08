@@ -88,10 +88,62 @@ Wolves use the dog template (they can be animated with skeleton clips); spiders 
 | Wolves (8) | grey timber · black · snow · red-brown · scarred · mangy · warg · brindled |
 | Giant spiders (4) | black · pale cave · red-and-black venom · brown skull-back (Arachne's brood) |
 
+## Gear on the masters
+
+Made with `character_equipment make_item` (6 generations each), on the master itself, so each piece fits every
+look of that race and sex. They come out in the outfit export as `items/<slot>-<name>-<hash>/`.
+Order used: legs and feet first, then chest, then head (worn hair taken off first, for free, so it is not baked in).
+
+| Set | Items (slot) |
+|---|---|
+| All eight race masters (human, dwarf, elf, winged; both sexes) | `wool_trousers` (bottoms), `leather_boots` (shoes), `gambeson` (top), `hood` (head) |
+| Orc man | the starting `wool_trousers`, `leather_boots`, plus the orc set below |
+| Orc man and woman | `orc_hide_leggings` (bottoms), `orc_fur_boots` (shoes), `orc_bone_armor` (top), `orc_horned_helmet` (head) |
+| Goblin man | the starting `wool_trousers`, `leather_boots`, plus the goblin set below |
+| Goblin man and woman | `goblin_patched_trousers` (bottoms), `goblin_foot_wraps` (shoes), `goblin_patched_jerkin` (top), `goblin_red_cap` (head) |
+| Skeleton | its taken-apart items (rusty chainmail shirt, shoulder armour, arm bindings, loincloth, boots, backpack) plus `undead_rusted_helmet` (head) |
+| Draugr man | `draugr_tattered_trousers` (bottoms), `draugr_wrapped_boots` (shoes), `draugr_rusted_mail` (top), `draugr_spectacle_helm` (head) |
+
+Women's gear is fitted on the female masters, so it follows their figure.
+Previews: `previews/gear_*.png` (columns: bare, + legs and feet, + chest, + a hair look, + headwear), made with
+```
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path tools -s gear_sheet.gd -- --out=OUT.png --scale=3 [--items=orc-,goblin-] SET_DIR/x ...
+```
+
+Known issues, for the game to handle:
+- **Hair under headwear.** Long hair and tall crests poke out of hoods and helmets (high ponytail, feather crests,
+  the skeleton's wisps). The game should hide or clip long hair under headwear; `fit_hair` (paid) can redraw a
+  worn hair under worn headwear where that matters.
+- **Colour drift.** The same item is a slightly different shade on each master (the human man's trousers are a
+  lighter brown). `recolour` is free if it shows in the game.
+
+## Weapons (separate 8-direction objects)
+
+PixelLab has no weapon slot, so weapons are objects the game draws at the hand. Pro Flash, 48x48 (spears 48x64),
+low top-down, styled after the human man's south view (outline, shading and detail copied, palette not), drawn
+upright with the grip at the bottom, at the size a 48 px character holds them. Each one cost 6 generations.
+When the side views came out tilted, the object was re-rotated from its good south frame (`first_frame_url`, 1 generation).
+Download: `https://api.pixellab.ai/mcp/objects/<id>/download`, extracted in `weapons/<name>/rotations/<direction>.png`.
+
+| Set | Folder: object id |
+|---|---|
+| Common (low tier) | `short_sword` d04a0ca8-322d-4e72-9a1b-d8ec6ff62ee1 · `dagger` cf947a9f-cf79-4302-97c0-38fc3c9d3ea0 · `hand_axe` f622bda5-a30a-4593-8369-4fa8ed129f6b · `cleaver` 5839dd87-a9a8-4a4d-bdcb-f3fcf0295ad6 · `flail` 81c80ebc-df8a-45d3-a5cd-8c0115792364 · `club` d6018aec-92d0-40b7-9be6-418ca42127bc · `hammer` 71b9c1a2-aa0c-4b84-9347-9aaf8525af71 · `spear` 998a53e9-95dc-4e83-a6fb-dff7db724b02 · `shortbow` 25258c23-c703-4325-a944-cdc6549c3bdd · `crossbow` f61aa777-27db-4aba-9b19-3f1bcf4d11fd |
+| Orc | `orc_cleaver` c11c263c-7dee-4fe2-bdde-3a9b82b7cc07 · `orc_axe` 610ddd03-1bab-47d5-a752-3a4e6afb33ec · `orc_spiked_club` 194f5d86-79f1-4562-badb-c9c3c8501c49 · `orc_horn_bow` 5059e5d3-2421-48ce-a12e-a55a227a53fe |
+| Goblin | `goblin_shiv` 0cf8cd3d-be5c-43f0-99a5-1781ceb25f62 · `goblin_spear` ae5bdcc8-6999-4b04-80ea-35483475dafa · `goblin_sickle` 144a9b58-f344-4912-9c38-f677c1b58d6b · `goblin_bow` da8f410f-77d0-401c-8fa9-77308b0b666d |
+| Undead | `undead_rusted_sword` 71a3ae23-9fb7-4358-875d-122e6612daaa · `undead_bearded_axe` 796d17ae-64cf-4103-a2f5-6dabb26be40f · `undead_old_spear` aaf9588f-14c7-4f1f-960e-957a4aac7984 · `undead_flanged_mace` d15bc2e2-4557-4929-8136-f6f6b59a710b |
+
+Rejected tries (kept on PixelLab, not used): dagger 4441a232 and goblin shiv a184a070 (tilted side views),
+undead old spear 22068cf9 (side views broken apart). Their south frames are the ones re-rotated above.
+Preview: `previews/weapons.png` (rows: common, orc, goblin, undead), made with
+```
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path tools -s beasts_sheet.gd -- --out=OUT.png --scale=3 --sub=rotations weapons/short_sword ... --row weapons/orc_cleaver ...
+```
+
 ## Still missing
 - Centaurs (both sexes): v3 from text draws only humanoids; needs a Pro Flash horse-body sprite first.
 - Fairies (milestone 9), and the regional monsters in docs/world_lore.md beyond this first wave
   (nachzehrer, trolls, redcaps, kobolds, harpies, ghuls, ...).
 - Female undead (draugr woman, skeleton is sexless) if the roster needs them.
-- Gear: armor, clothing and headwear items on each master; weapons and shields as separate sprites.
+- Better gear (leather armor, chainmail, plate, helmets, leggings, hobnailed boots, accessories) on each master;
+  shields as separate objects; the better weapons (broadsword, war spear, war axe, longbow, greatsword).
 - Animations: none yet (idle breathing will be done by the game).

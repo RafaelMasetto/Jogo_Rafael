@@ -748,13 +748,13 @@ func _build_towns() -> void:
 		var center := world.cell_center(town.cell)
 		var house := world.house_by_id(town.house_id)
 		var s := Sprite2D.new()
-		# Ready-made icon (WorldArt) at one pixel per pixel, any banner on it in the owning house's
-		# colours; a settlement no house holds flies a plain grey one.
+		# Ready-made icon (WorldArt) at one pixel per pixel, in its region's look, any banner on it in
+		# the owning house's colours; a settlement no house holds flies a plain grey one.
 		var ready: Texture2D
 		if house != null:
-			ready = WorldArt.house_icon(town.kind, house.color, house.charge_color)
+			ready = WorldArt.settlement_icon(town.kind, town.region, house.color, house.charge_color)
 		else:
-			ready = WorldArt.house_icon(town.kind, Color("55565a"), Color("aba79c"))
+			ready = WorldArt.settlement_icon(town.kind, town.region, Color("55565a"), Color("aba79c"))
 		if ready != null:
 			s.texture = ready
 		elif house != null:

@@ -62,6 +62,19 @@ colours, strategy map ... seen from above at an angle".
 | `wolf_den.png` | object `535d4034-1bbd-4cdf-945b-82db64b6cd57` | 48x40, "a wolf den: a hollow under the roots of a huge dead tree..." |
 | `spider_nest.png` | object `6f83f81e-0434-4be4-a857-de15bb35ec94` | 48x40, "a giant spider nest: a gnarled dead tree draped in thick white-grey spider webs..." |
 
+### Regional settlement icons
+
+Used for settlements in that region (`<kind>_<region>`); the Heartlands use the plain icons. Descriptions are in
+`docs/world_art_prompts.md`. Castles are snapped with `--banner`, `city_south` with `--map=b8873e:8a4232`.
+
+| Region | Village | Town | City | Castle |
+|---|---|---|---|---|
+| North | `c47dea3f-0371-400f-92ce-fb4704773170` | `4e46d852-d76d-4101-ad14-3e2d7ae8045f` | `d3841b78-a22f-45e5-9853-d47e0b7babb6` | `7a757213-95b8-46be-bb10-30021c6a7c60` |
+| West | `95db0219-7d08-4453-9baa-abff4eaee52d` | `1e749025-aac2-4f8a-a53f-66f88fe55f5e` | `2bbe0db6-ee45-4efe-a089-736859a570e6` | `1fad1974-cfc0-458d-9298-62c03bed156a` |
+| East | `d7c8a29c-1daa-4b51-804e-bf34bdb92b05` | `712e6c51-4e67-4b37-9c15-738f9c0a521f` | `9ac1a984-67b9-425c-9ee4-aed53242b794` | `e11b3a2b-2a73-4335-ba6a-f51ea88a7cea` |
+| South | `54f9dfcf-a4c2-4cdf-88f7-c007f1ccbe71` | `95a38fba-8759-4be0-9457-42927376d630` | `dbee0453-65a2-4091-ac8a-05317b268613` | `ba53a7db-db15-4e78-a1a5-fb420520d4f9` |
+| Desert | `918e3124-3606-462d-9cd5-f72a57c5e3c3` | `dca0f728-6bec-4e63-a1f8-d6d939f89f01` | `45b9a70d-9d5e-4abe-b5de-66ea27075d89` | `70631b28-8e0d-48d8-9ea6-69779a0bfaa0` |
+
 ## Not used
 
 | File | PixelLab id | Why |
@@ -78,6 +91,11 @@ colours, strategy map ... seen from above at an angle".
 | `city_rejected.png` | object `cf7acd4c-836b-411b-8bc2-5ab569553c20` | a mostly empty walled yard, not a crowded city |
 | `goblin_den_rejected.png` | object `77ef2c31-77d5-49f5-96d7-148afbff5b6a` | a bare doorframe on sand, no hillside |
 | `spider_nest_rejected.png` | object `844062c3-4a8e-4fbf-90df-faf66aa31303` | a purple dead tree with no webs |
+| `town_north_rejected.png` | object `bebe6782-ab5a-4347-836f-ad3e9eead7a5` | scattered fragments ("crowded ... houses") |
+| `town_west_rejected.png` | object `fd209019-9acd-4abb-b18f-289eafd46ec6` | scattered fragments |
+| `town_south_rejected.png` | object `adaf52fb-8c35-41bc-a08e-1d96d4a5f04c` | scattered fragments |
+| `city_east_rejected.png` | object `51400aeb-4ea6-4dc1-a150-87d480217e3a` | an empty walled yard around one church |
+| `city_south_rejected.png` | object `4694b1cb-3fd5-4a4d-9120-8585ddce1630` | ruined temple fragments, not a city |
 
 ## Cost
 
@@ -87,3 +105,5 @@ tilesets (1 standard, 2 pro) and 10 for the map objects. The commit message of 3
 The snow and desert used 77 (474 → 397): 60 for the four pro tilesets and 17 for the map objects (5 of them rejected).
 
 The city, castle and lair icons used 11 (397 → 386): 8 icons and 3 redone.
+
+The regional settlement icons used 25 (386 → 361): 20 icons and 5 redone.

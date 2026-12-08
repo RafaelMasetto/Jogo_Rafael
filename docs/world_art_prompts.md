@@ -82,15 +82,25 @@ not firelight orange.
 | `city` (done) | a large grim walled city, its inside completely packed with dozens of crowded dark houses with dull red and slate roofs, narrow lanes, a tall dark cathedral spire in the middle, thick soot-blackened grey stone walls with round towers and a gatehouse, muted overcast colours, strategy map icon seen from above at an angle |
 | `castle` (done) | a grim stone castle keep on a rocky rise: a square crenellated keep of dark weathered stone, a curtain wall with two corner towers, one tall banner pole on the keep with a large hanging banner in flat pure red #FF0000 with a simple flat pure yellow #FFFF00 shape, no shading on the banner, muted overcast colours, strategy map icon seen from above at an angle |
 
-### Regional variants (later)
+### Regional variants (done)
 
-The same icons, with the region's look added to the description:
+`<kind>_<region>.png` (`village_north`, `castle_desert`...): a settlement uses its region's icon, and the Heartlands
+use the plain ones. Each region's look:
 
-- **North** (Norse): "dark timber longhouses with turf roofs, dusted with grey snow".
-- **West** (Celtic): "round stone houses with conical thatched roofs, inside a ring of standing stones".
-- **East** (Slavic): "log houses with carved gables and a dark onion-domed wooden church".
-- **South** (Greco-Roman): "cracked whitewashed stone houses with faded terracotta roofs and a ruined columned temple".
-- **Desert**: "sun-bleached adobe houses with flat roofs, a dry well and a dead palm".
+- **North** (Norse): dark timber longhouses with turf roofs dusted with grey snow, carved halls with dragon-head
+  gables, log palisades; the castle is a timber great hall in a ring of sharpened logs.
+- **West** (Celtic): round stone houses with conical thatched roofs, dry-stone and earth-bank rings, standing stones;
+  the castle is a round stone broch.
+- **East** (Slavic): dark log houses with carved gables and shingle roofs, wooden churches with onion domes, log
+  walls; the castle is a tall log keep.
+- **South** (Greco-Roman): cracked whitewashed houses with faded terracotta roofs, columned temples, crumbling pale
+  stone walls; the castle is a pale stone citadel.
+- **Desert**: sun-bleached flat-roofed adobe houses, mud-brick towers and walls, dry wells and dead palms; the
+  castle is a mud-brick fortress.
+
+What worked for towns and cities: "a cluster of eight ... houses around a ..., enclosed by a ... wall with a gate".
+"Crowded ... houses" gave scattered fragments three times, and "its inside completely packed with ..." often gave
+an empty walled yard around one building.
 
 ## Lairs
 

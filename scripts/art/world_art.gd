@@ -59,6 +59,10 @@ const CLIMATE_SUFFIX := {
 	WorldState.Climate.DESERT: "_desert",
 }
 
+## Settlement icon suffixes by WorldState.Region (Heartlands, North, West, East, South, Desert):
+## the Heartlands use the plain icons.
+const REGION_SUFFIX := ["", "_north", "_west", "_east", "_south", "_desert"]
+
 ## The banner marker colours (see house_icon); kept in step with tools/snap_palette.gd.
 const BANNER_MARKERS := ["ff0000", "a00000", "ffff00", "a0a000"]
 
@@ -168,6 +172,16 @@ static func overlay(terrain: int, climate: int, variant: int) -> Texture2D:
 ## A settlement or lair icon ("village", "town", "orc_warcamp"...), or null.
 static func icon(id: String) -> Texture2D:
 	return _texture(DIR + id + ".png")
+
+
+## A settlement's icon in its region's look ("town_north"), falling back to the plain one
+## ("town"), with its banner in a noble house's colours (see house_icon); or null.
+static func settlement_icon(kind: String, region: int, field: Color, charge: Color) -> Texture2D:
+	if region >= 0 and region < REGION_SUFFIX.size() and REGION_SUFFIX[region] != "":
+		var regional := house_icon(kind + REGION_SUFFIX[region], field, charge)
+		if regional != null:
+			return regional
+	return house_icon(kind, field, charge)
 
 
 ## A settlement icon with its banner in a noble house's colours, or null. The banner is drawn in

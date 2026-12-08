@@ -399,7 +399,9 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   is also used mirrored, and each sits a few pixels off the grid. Hills and mountains go under the roads,
   forests over them: a road through the woods vanishes under the trees.
 - **Icons**: `<kind>.png` for settlements (`village`, `town`, `city`, `castle`) and the six lairs (`bandit_camp`,
-  `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`). The castle's banner is kept in four
+  `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`). Settlements outside the Heartlands look
+  up `<kind>_<region>.png` first (`town_north`, `castle_desert`...): Norse, Celtic, Slavic, Greco-Roman and desert
+  looks, by `WorldState.Region`. Castle banners are kept in four
   marker colours (bright red, deep red, bright yellow, deep yellow; snapped with `--banner`), which
   `WorldArt.house_icon()` repaints in the owning house's field and charge colours; a settlement no house holds flies
   grey. Settlements and lairs stand in clearings (no trees or rocks drawn on their cell), and a lair sits on a patch

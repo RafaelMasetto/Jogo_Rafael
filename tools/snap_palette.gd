@@ -13,10 +13,11 @@ extends SceneTree
 ## pieces use it to dull the two brightest sand tones:
 ##   --map=d4b46a:a8946c,b8873e:917a58
 ##
-## --banner keeps a house banner repaintable: strongly saturated red and yellow pixels (the banner
-## asked for in flat #FF0000 and #FFFF00) become marker colours instead of palette colours, a light
-## and a shade of each (see BANNER_MARKERS), which WorldArt.house_icon() repaints in the house's
-## colours. The palette's rust and firelight are not saturated enough to count.
+## --banner keeps a house banner repaintable: its crimson and yellow pixels (the banner asked for in
+## flat #FF0000 and #FFFF00) become marker colours instead of palette colours, a light and a shade
+## of each (see BANNER_MARKERS and _banner_group), which WorldArt.house_icon() repaints in the
+## house's colours. The palette's rusts and firelight never count. Check the result: a castle with
+## crimson or bright yellow elsewhere would get house colours there too.
 
 ## The grimdark world palette (32 colours): darks and greys, olive and moss greens, mud and peat
 ## browns, murky water, snow and ice, rust and dried blood, firelight.
@@ -59,6 +60,7 @@ func _init() -> void:
 			quit(1)
 			return
 		img.convert(Image.FORMAT_RGBA8)
+		var split := _banner_split(img) if banner else [0.0, 0.0]
 		var cache := {}
 		for y in img.get_height():
 			for x in img.get_width():
@@ -68,9 +70,10 @@ func _init() -> void:
 					continue
 				var key := c.to_rgba32()
 				if not cache.has(key):
-					var marker := _banner_marker(c) if banner else -1
-					if marker >= 0:
-						cache[key] = Color(BANNER_MARKERS[marker])
+					var group := _banner_group(c) if banner else -1
+					if group >= 0:
+						# The light of the banner's colour at or above its median brightness, else the shade.
+						cache[key] = Color(BANNER_MARKERS[group * 2 + (0 if c.v >= split[group] else 1)])
 					else:
 						var snapped := _nearest(c, colors)
 						cache[key] = swaps.get(snapped.to_rgba32(), snapped)
@@ -80,25 +83,36 @@ func _init() -> void:
 	quit()
 
 
-## The banner marker for a banner pixel (an index into BANNER_MARKERS), or -1. A banner pixel is a
-## red or yellow that is either a bright light (saturated, value 0.75 and up) or a deep shade (very
-## saturated). No palette colour is either, so the palette's rust and firelight never count; dark
-## outlines (value under 0.3) stay outlines.
-static func _banner_marker(c: Color) -> int:
-	if c.v < 0.3:
-		return -1
-	var shade: int
-	if c.v >= 0.75 and c.s >= 0.6:
-		shade = 0
-	elif c.s >= 0.75:
-		shade = 1
-	else:
-		return -1
-	if c.h < 0.05 or c.h > 0.9:
-		return shade
-	if c.h >= 0.05 and c.h < 0.2:
-		return 2 + shade
+## Which banner colour a pixel belongs to: 0 for the red field, 1 for the yellow charge, -1 for
+## none. Asked for in flat #FF0000 and #FFFF00, PixelLab still paints the banner in shaded crimsons
+## and warm yellows: a red is a saturated crimson (not the palette's orange-red rusts); a yellow is
+## a bright or very saturated one (not the palette's dull firelight, nor olive greens). Dark
+## outlines stay outlines.
+static func _banner_group(c: Color) -> int:
+	if (c.h >= 0.9 or c.h <= 0.015) and c.s >= 0.6 and c.v >= 0.35:
+		return 0
+	if c.h >= 0.08 and c.h <= 0.17 and ((c.v >= 0.75 and c.s >= 0.55) or (c.s >= 0.85 and c.v >= 0.35)):
+		return 1
 	return -1
+
+
+## The median brightness of the banner's red and of its yellow pixels: [red, yellow]. Pixels at or
+## above it become the light marker, the rest the shade, so the banner's main colour is the light.
+static func _banner_split(img: Image) -> Array:
+	var values: Array = [[], []]
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a >= 0.5:
+				var group := _banner_group(c)
+				if group >= 0:
+					values[group].append(c.v)
+	var split := [0.0, 0.0]
+	for g in 2:
+		if not values[g].is_empty():
+			values[g].sort()
+			split[g] = values[g][values[g].size() / 2]
+	return split
 
 
 static func _nearest(c: Color, colors: Array) -> Color:

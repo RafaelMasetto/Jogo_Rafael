@@ -321,6 +321,7 @@ scripts/
   battle/battle_unit.gd       visuals and animations of each combatant (including the morale and wall icons)
   battle/battle_ai.gd         combat AI (including fleeing and abilities)
   art/pixel_art.gd            sprites drawn in code (placeholders) and the ready-made art from assets/units
+  art/world_art.gd            ready-made world map art from assets/world (ground tilesets, forests, icons)
   ui/ui_style.gd              shared interface style
   ui/main_menu.gd             main menu
   ui/save_slots_list.gd       list of save slots (main menu and pause menu)
@@ -330,10 +331,12 @@ scripts/
   ui/battle_hud.gd            battle interface
 assets/units/                 ready-made figure art (one PNG per race and class)
 assets/units/beasts/          wolves, wargs and giant spiders (one PNG per look, from PixelLab)
+assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons
 locale/pt_BR.po               Brazilian Portuguese translation of every text players see
 art_source/                   original images from the AIs (Godot ignores this folder)
 tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
 tools/import_beasts.gd        copies the beasts' PixelLab figures from art_source/ to assets/units/beasts/
+tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels, gear, market, races in the tavern and the company screen
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
@@ -376,6 +379,32 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script r
 
 The converter figures out the AI's "pixel" size by itself, removes the background, reduces the palette (24 colors;
 a 3rd argument changes that) and cleans up the outline.
+
+### World map art
+
+The world map is moving from code-drawn tiles to PixelLab art, one art pixel per screen pixel (32 px tiles).
+Everything lives in `assets/world/` and is optional: whatever is missing keeps its code drawing.
+So far the temperate lands have it (a test patch); snow, desert, cities, castles and lairs still use the code art.
+
+- **Ground**: Wang tilesets, `<lower>_<upper>.png` plus PixelLab's `.json` (each tile's four corners and its place
+  on the sheet). The map's terrain is per cell, so the ground is drawn on a grid shifted by half a tile: each ground
+  tile sits on a cell corner, and its corners are the four cells around it. `WorldArt.GROUND_SETS` says which
+  tileset each climate uses (today: `water_grass`, murky water and moorland, for the temperate lands).
+- **Forests, hills and mountains**: pictures over the ground, `forest_1.png`, `forest_2.png`... (any number); each
+  is also used mirrored, and each sits a few pixels off the grid. Hills and mountains go under the roads,
+  forests over them: a road through the woods vanishes under the trees.
+- **Icons**: `<kind>.png` for settlements (`village`, `town`; cities and castles come later, castles with the house
+  banner) and lairs (`orc_warcamp`...).
+- **Roads, tracks and rivers** are drawn in code as smooth curves: the path finder's staircase steps are eased into
+  diagonals and the bends rounded.
+- **Palette**: everything uses one grimdark palette of 32 muted colours. PixelLab's pro tilesets take it directly;
+  other pictures (map objects, Gemini, Pixel Engine) are snapped to it, keeping the original in `art_source/`:
+
+  ```
+  tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/snap_palette.gd -- INPUT OUTPUT.png
+  ```
+
+The originals and the PixelLab ids are in `art_source/pixellab/world/`; the prompts are in `docs/world_art_prompts.md`.
 
 Each part of the campaign knows how to convert itself for the save with `to_dict()` / `from_dict()`
 (combatant, town, warband, world). When creating a new stat, include it there
@@ -457,6 +486,9 @@ With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of
 
 A mix of *low fantasy* and *mid fantasy*, with touches of *high fantasy*. Monsters, other races and magic exist,
 but magic is powerful and fairly rare. That is why recruits with the magic gift are rare and much more expensive.
+
+The tone is **grimdark-ish**: a bleak, weathered world under overcast skies, of mud, palisades, gibbets and dead
+trees. The art keeps to one muted palette (see *World map art*).
 
 - **Playable races**: humans (the majority), dwarves, elves, centaurs, winged (bird-folk) and fairies
   (tiny, 30 to 40 cm tall, all of them magical). More unusual races will come from a future brainstorm.

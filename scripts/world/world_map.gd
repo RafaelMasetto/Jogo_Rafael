@@ -526,6 +526,49 @@ func settlement_tooltip(town: Town) -> String:
 
 # ------------------------------------------------------------------ drawing
 
+## Ready-made ground (see WorldArt), over the code tiles: one tile on each cell corner, whose four
+## corners are the four cells around that point. Corners between two climates keep the code tiles.
+func _draw_ready_ground() -> void:
+	var t := WorldState.TILE
+	var half := t / 2.0
+	for vy in world.height + 1:
+		for vx in world.width + 1:
+			var climate := -1
+			var mixed := false
+			var corners: Array = []
+			for cell in [Vector2i(vx - 1, vy - 1), Vector2i(vx, vy - 1), Vector2i(vx - 1, vy), Vector2i(vx, vy)]:
+				var c := Vector2i(clampi(cell.x, 0, world.width - 1), clampi(cell.y, 0, world.height - 1))
+				var cl := world.climate_at(c)
+				if climate < 0:
+					climate = cl
+				elif cl != climate:
+					mixed = true
+				corners.append(WorldArt.is_upper(cl, world.terrain_at(c)))
+			if mixed:
+				continue
+			var tile := WorldArt.ground_tile(climate, corners)
+			if not tile.is_empty():
+				terrain_layer.draw_texture_rect_region(tile["texture"], Rect2(vx * t - half, vy * t - half, t, t), tile["region"])
+
+
+## Ready-made pictures (see WorldArt) over the ground, for the cells of these terrains, top rows
+## first so the lower ones overlap them. River cells stay clear, so rivers and bridges show.
+func _draw_overlays(terrains: Array) -> void:
+	var t := WorldState.TILE
+	for y in world.height:
+		for x in world.width:
+			var c := Vector2i(x, y)
+			if world.river.has(c) or not terrains.has(world.terrain_at(c)):
+				continue
+			var h := absi(hash(c))
+			var picture := WorldArt.overlay(world.terrain_at(c), world.climate_at(c), h)
+			if picture != null:
+				var size := picture.get_size()
+				# A few pixels off the grid, so forests and ranges do not stand in neat rows.
+				var nudge := Vector2((h / 16) % 7 - 3, (h / 128) % 5 - 2)
+				terrain_layer.draw_texture(picture, Vector2(x * t + (t - size.x) / 2.0, (y + 1) * t - size.y) + nudge)
+
+
 func _draw_terrain() -> void:
 	var t := WorldState.TILE
 	for y in world.height:
@@ -533,31 +576,123 @@ func _draw_terrain() -> void:
 			var c := Vector2i(x, y)
 			var variant := (x * 7 + y * 13) % 4
 			terrain_layer.draw_texture_rect(PixelArt.world_tile(world.terrain_at(c), variant, world.climate_at(c)), Rect2(x * t, y * t, t, t), false)
-	# Rivers (frozen in the north), then the fords' stepping stones.
+	_draw_ready_ground()
+	# Hills and mountains under the roads (a road crosses a hill)...
+	_draw_overlays([WorldState.Terrain.HILLS, WorldState.Terrain.MOUNTAIN])
+	# Rivers (frozen in the north), then the fords' stepping stones. Rivers, tracks and roads are
+	# drawn as smooth curves (see _smooth_line), with soft edges.
 	for line in world.river_lines:
 		var frozen := world.climate_at(world.world_to_cell(line[0])) == WorldState.Climate.SNOW
-		terrain_layer.draw_polyline(line, Color(0.16, 0.3, 0.5) if not frozen else Color(0.48, 0.62, 0.74), 12.0)
-		terrain_layer.draw_polyline(line, Color(0.29, 0.5, 0.75) if not frozen else Color(0.72, 0.84, 0.92), 8.0)
+		var curve := _smooth_line(line)
+		terrain_layer.draw_polyline(curve, Color("1f2a33") if not frozen else Color("6a7f88"), 12.0, true)
+		terrain_layer.draw_polyline(curve, Color("3a4d59") if not frozen else Color("b9c0c4"), 8.0, true)
 	for c in world.fords:
 		var center := world.cell_center(c)
 		for k in 4:
 			var off := Vector2(-9 + k * 6, -3 + (k % 2) * 6)
-			terrain_layer.draw_rect(Rect2(center + off - Vector2(2, 2), Vector2(5, 4)), Color(0.62, 0.58, 0.5))
-	# Village tracks under the roads.
-	for line in world.track_lines:
-		terrain_layer.draw_polyline(line, Color(0.36, 0.27, 0.17, 0.8), 6.0)
-	for line in world.track_lines:
-		terrain_layer.draw_polyline(line, Color(0.6, 0.49, 0.32, 0.9), 3.0)
+			terrain_layer.draw_rect(Rect2(center + off - Vector2(2, 2), Vector2(5, 4)), Color("8f8d86"))
+	# Village tracks under the roads; every edge first, then every surface, so crossings merge.
+	# A stretch shared by two roads (or a track along a road) is drawn once.
+	var drawn := {}
+	var roads: Array = []
 	for line in world.road_lines:
-		terrain_layer.draw_polyline(line, Color(0.36, 0.27, 0.17), 10.0)
-	for line in world.road_lines:
-		terrain_layer.draw_polyline(line, Color(0.64, 0.52, 0.34), 6.0)
-	# Bridges: planks with rails across the river.
+		for stretch in _new_stretches(line, drawn):
+			roads.append(_smooth_line(stretch))
+	var tracks: Array = []
+	for line in world.track_lines:
+		for stretch in _new_stretches(line, drawn):
+			tracks.append(_smooth_line(stretch))
+	for curve in tracks:
+		terrain_layer.draw_polyline(curve, Color("2f261f"), 6.0, true)
+	for curve in tracks:
+		terrain_layer.draw_polyline(curve, Color("5c4a37"), 3.0, true)
+	for curve in roads:
+		terrain_layer.draw_polyline(curve, Color("2f261f"), 10.0, true)
+	for curve in roads:
+		terrain_layer.draw_polyline(curve, Color("765f45"), 6.0, true)
+	# Bridges: a plank deck with rails, laid along the road that crosses the river.
 	for c in world.bridges:
-		var center := world.cell_center(c)
-		terrain_layer.draw_rect(Rect2(center - Vector2(9, 9), Vector2(18, 18)), Color(0.42, 0.3, 0.18))
-		terrain_layer.draw_rect(Rect2(center - Vector2(7, 7), Vector2(14, 14)), Color(0.6, 0.45, 0.28))
-		terrain_layer.draw_rect(Rect2(center - Vector2(9, 9), Vector2(18, 18)), Color(0.2, 0.14, 0.1), false, 2.0)
+		_draw_bridge(c)
+	# ...and forests over them: a road through the woods vanishes under the trees, where ambushes wait.
+	_draw_overlays([WorldState.Terrain.FOREST])
+
+
+## The stretches of a path whose cells are not in "drawn" yet, each keeping the drawn cell at its
+## ends so it still joins the road it branches from. Then marks all of the path's cells as drawn.
+func _new_stretches(line: PackedVector2Array, drawn: Dictionary) -> Array:
+	var out: Array = []
+	var current := PackedVector2Array()
+	var last_drawn := Vector2.ZERO
+	var has_last := false
+	for p in line:
+		if drawn.has(world.world_to_cell(p)):
+			if not current.is_empty():
+				current.append(p)
+				out.append(current)
+				current = PackedVector2Array()
+			last_drawn = p
+			has_last = true
+		else:
+			if current.is_empty() and has_last:
+				current.append(last_drawn)
+			current.append(p)
+	if current.size() >= 2:
+		out.append(current)
+	for p in line:
+		drawn[world.world_to_cell(p)] = true
+	return out
+
+
+## A path through cell centres (roads, tracks, rivers), drawn as a smooth curve. The path finder
+## moves in straight and diagonal steps, which makes staircases: averaging each point with its
+## neighbours eases them into straight diagonals, then cutting every corner twice rounds the bends
+## (Chaikin's method). The ends stay put, so roads still reach the settlements.
+static func _smooth_line(points: PackedVector2Array) -> PackedVector2Array:
+	var line := points
+	if line.size() < 3:
+		return line
+	for k in 3:
+		var eased := PackedVector2Array([line[0]])
+		for i in range(1, line.size() - 1):
+			eased.append((line[i - 1] + line[i] * 2.0 + line[i + 1]) / 4.0)
+		eased.append(line[line.size() - 1])
+		line = eased
+	for k in 2:
+		var cut := PackedVector2Array([line[0]])
+		for i in line.size() - 1:
+			cut.append(line[i].lerp(line[i + 1], 0.25))
+			cut.append(line[i].lerp(line[i + 1], 0.75))
+		cut.append(line[line.size() - 1])
+		line = cut
+	return line
+
+
+## A bridge on a river cell: planks across the water, turned along the road (or track) through it.
+func _draw_bridge(c: Vector2i) -> void:
+	var ends: Array = []
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var n := c + Vector2i(dx, dy)
+			if n != c and (world.road.has(n) or world.track.has(n)) and not world.river.has(n):
+				ends.append(Vector2(n))
+	var dir := Vector2.RIGHT
+	if ends.size() >= 2:
+		# The two road cells farthest apart: the road runs from one to the other.
+		var best := -1.0
+		for a in ends:
+			for b in ends:
+				if a.distance_to(b) > best:
+					best = a.distance_to(b)
+					dir = (b - a).normalized()
+	elif ends.size() == 1:
+		dir = (ends[0] - Vector2(c)).normalized()
+	terrain_layer.draw_set_transform(world.cell_center(c), dir.angle(), Vector2.ONE)
+	terrain_layer.draw_rect(Rect2(-14, -7, 28, 14), Color("45372b"))
+	for k in 6:  # planks
+		terrain_layer.draw_rect(Rect2(-12 + k * 4, -5, 3, 10), Color("765f45"))
+	terrain_layer.draw_rect(Rect2(-14, -8, 28, 2), Color("2f261f"))  # rails
+	terrain_layer.draw_rect(Rect2(-14, 6, 28, 2), Color("2f261f"))
+	terrain_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## The noble houses' lands: a faint wash of the house colour and a border line in it.
@@ -607,11 +742,17 @@ func _build_towns() -> void:
 		var center := world.cell_center(town.cell)
 		var house := world.house_by_id(town.house_id)
 		var s := Sprite2D.new()
-		if house != null:
+		# Ready-made icon (WorldArt) at one pixel per pixel; castles wait for the art that shows the
+		# house banner.
+		var ready: Texture2D = WorldArt.icon(town.kind) if town.kind != "castle" else null
+		if ready != null:
+			s.texture = ready
+		elif house != null:
 			s.texture = PixelArt.settlement_texture(town.kind, house.color, house.charge_color)
 		else:
 			s.texture = PixelArt.settlement_texture(town.kind)
-		s.scale = Vector2(2, 2) if town.kind == "village" else Vector2(3, 3)
+		if ready == null:
+			s.scale = Vector2(2, 2) if town.kind == "village" else Vector2(3, 3)
 		s.position = center + Vector2(0, -4)
 		town_layer.add_child(s)
 		var l := Label.new()
@@ -628,6 +769,8 @@ func _build_towns() -> void:
 			below = 26.0
 		elif town.kind == "castle":
 			below = 30.0
+		if ready != null:
+			below = ready.get_height() / 2.0 - 2.0
 		l.position = center + Vector2(-90, below)
 		town_layer.add_child(l)
 		# The owning house's banner beside the name.
@@ -651,8 +794,9 @@ func _build_lairs() -> void:
 	for l in world.lairs:
 		var lair: Lair = l
 		var s := Sprite2D.new()
-		s.texture = PixelArt.lair_texture(lair.kind)
-		s.scale = Vector2(2, 2)
+		var ready := WorldArt.icon(lair.kind)
+		s.texture = ready if ready != null else PixelArt.lair_texture(lair.kind)
+		s.scale = Vector2.ONE if ready != null else Vector2(2, 2)
 		s.position = world.cell_center(lair.cell) + Vector2(0, -4)
 		lair_layer.add_child(s)
 

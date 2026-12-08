@@ -31,15 +31,19 @@ Longer-term milestones are in the README (*Next steps*).
   - a factions test (`tests/factions_test.tscn`) and the `--enemies`, `--map-zoom` and map `--mouse` test options.
 
 ## World
-1. **World art.** Replace the code-drawn world map art:
-   - settlement and lair icons: Gemini (prompts in `docs/world_art_prompts.md`, then
-     `tools/sprite_converter.gd`) or Pixel Engine, to save PixelLab generations;
-   - terrain tiles (grass, forest, hills, mountains, water) with snow and desert variants, and smooth
-     transitions: PixelLab tilesets;
-   - rivers, fords, bridges, roads and village tracks;
-   - village, town, walled city and castle icons, with room for the house banner;
-   - lair icons and the warband and company tokens;
-   - a matching look for the battlefields of each climate (ground and obstacles).
+1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
+   (prompts and tools in `docs/world_art_prompts.md`):
+   - done, the Heartlands test patch: murky water and moorland ground (pro tileset), dark forests, hills and
+     slate mountains as pictures over it, village and town icons, smooth roads, tracks and rivers, bridges
+     laid along their road, forests drawn over the roads;
+   - waiting for the user's verdict on the test patch, then:
+   - snow and desert ground (tilesets joining them to the moorland and to water), and their forests, hills
+     and mountains;
+   - walled city and castle icons (castles repaint the house banner), the six lair icons, bridges and fords;
+   - regional settlement looks (Norse, Celtic, Slavic, Greco-Roman, desert);
+   - the warband and company tokens;
+   - a matching look for the battlefields of each climate (ground and obstacles);
+   - Gemini, through a small `tools/` script, for large illustrations (main menu, settlement windows, events).
 2. **Contracts, journal, reputation and Glory:**
    - up to 3 contracts at once, in a journal (`J`) with deadlines; several offers per settlement, renewed over time;
    - types: beast hunts of many kinds, bounties, destroying an enemy garrison (bandit, orc, goblin, undead),

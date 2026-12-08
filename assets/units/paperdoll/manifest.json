@@ -1,0 +1,530 @@
+{
+	"view": "south-east",
+	"sets": {
+		"draugr_male": {
+			"canvas": [
+				80,
+				80
+			],
+			"center_x": 41,
+			"top": 17,
+			"feet": 62,
+			"hair": [
+				"hair-hair-1-white-hair-beard",
+				"hair-hair-2-grey-norse-braids",
+				"hair-hair-3-torn-scalp",
+				"hair-hair-4-matted-black"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-draugr-tattered-trousers"
+				],
+				"head": [
+					"head-draugr-spectacle-helm"
+				],
+				"shoes": [
+					"shoes-draugr-wrapped-boots"
+				],
+				"top": [
+					"top-draugr-rusted-mail"
+				]
+			}
+		},
+		"dwarf_female": {
+			"canvas": [
+				72,
+				72
+			],
+			"center_x": 36,
+			"top": 14,
+			"feet": 57,
+			"hair": [
+				"hair-hair-1-auburn-braids",
+				"hair-hair-2-many-black-braids",
+				"hair-hair-3-blond-crown-braid",
+				"hair-hair-4-loose-copper"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-wool-trousers"
+				],
+				"head": [
+					"head-hood"
+				],
+				"shoes": [
+					"shoes-leather-boots"
+				],
+				"top": [
+					"top-gambeson"
+				]
+			}
+		},
+		"dwarf_male": {
+			"canvas": [
+				68,
+				68
+			],
+			"center_x": 34,
+			"top": 14,
+			"feet": 55,
+			"hair": [
+				"hair-hair-1-bald-red-braided-beard",
+				"hair-hair-2-black-forked-beard",
+				"hair-hair-3-blond-braids-ringed-beard",
+				"hair-hair-4-grey-topknot-long-beard"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-wool-trousers"
+				],
+				"head": [
+					"head-hood"
+				],
+				"shoes": [
+					"shoes-leather-boots"
+				],
+				"top": [
+					"top-gambeson"
+				]
+			}
+		},
+		"elf_female": {
+			"canvas": [
+				76,
+				76
+			],
+			"center_x": 38,
+			"top": 15,
+			"feet": 61,
+			"hair": [
+				"hair-hair-1-long-silver",
+				"hair-hair-2-golden-braid",
+				"hair-hair-3-black-topknot",
+				"hair-hair-4-wavy-auburn"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-wool-trousers"
+				],
+				"head": [
+					"head-hood"
+				],
+				"shoes": [
+					"shoes-leather-boots"
+				],
+				"top": [
+					"top-gambeson"
+				]
+			}
+		},
+		"elf_male": {
+			"canvas": [
+				80,
+				80
+			],
+			"center_x": 40,
+			"top": 16,
+			"feet": 62,
+			"hair": [
+				"hair-hair-1-long-pale-blond",
+				"hair-hair-2-black-side-braids",
+				"hair-hair-3-silver-ponytail",
+				"hair-hair-4-short-copper"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-wool-trousers"
+				],
+				"head": [
+					"head-hood"
+				],
+				"shoes": [
+					"shoes-leather-boots"
+				],
+				"top": [
+					"top-gambeson"
+				]
+			}
+		},
+		"goblin_female": {
+			"canvas": [
+				76,
+				76
+			],
+			"center_x": 36,
+			"top": 15,
+			"feet": 60,
+			"hair": [
+				"hair-hair-1-black-pigtails",
+				"hair-hair-2-orange-pixie-cut",
+				"hair-hair-3-long-white-braid",
+				"hair-hair-4-purple-ponytail-bones"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-goblin-patched-trousers"
+				],
+				"head": [
+					"head-goblin-red-cap"
+				],
+				"shoes": [
+					"shoes-goblin-foot-wraps"
+				],
+				"top": [
+					"top-goblin-patched-jerkin"
+				]
+			}
+		},
+		"goblin_male": {
+			"canvas": [
+				72,
+				72
+			],
+			"center_x": 37,
+			"top": 15,
+			"feet": 57,
+			"hair": [
+				"hair-hair-1-scraggly-black-tufts",
+				"hair-hair-2-greasy-red-tuft",
+				"hair-hair-3-stringy-white",
+				"hair-hair-4-bone-topknot",
+				"hair-hair-5-bald-blue-woad",
+				"hair-hair-6-orange-mohawk",
+				"hair-hair-7-hairy-ears-brows",
+				"hair-hair-8-feathered-braids"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-goblin-patched-trousers",
+					"bottoms-wool-trousers"
+				],
+				"head": [
+					"head-goblin-red-cap"
+				],
+				"shoes": [
+					"shoes-goblin-foot-wraps",
+					"shoes-leather-boots"
+				],
+				"top": [
+					"top-goblin-patched-jerkin"
+				]
+			}
+		},
+		"human_female": {
+			"canvas": [
+				76,
+				76
+			],
+			"center_x": 38,
+			"top": 15,
+			"feet": 60,
+			"hair": [
+				"hair-hair-1-long-braid",
+				"hair-hair-2-short-cropped",
+				"hair-hair-3-long-wavy",
+				"hair-hair-4-high-ponytail",
+				"hair-hair-5-twin-braids",
+				"hair-hair-6-bun",
+				"hair-hair-7-warrior-braid",
+				"hair-hair-8-long-straight"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-wool-trousers"
+				],
+				"head": [
+					"head-hood"
+				],
+				"shoes": [
+					"shoes-leather-boots"
+				],
+				"top": [
+					"top-gambeson"
+				]
+			}
+		},
+		"human_male": {
+			"canvas": [
+				76,
+				76
+			],
+			"center_x": 38,
+			"top": 15,
+			"feet": 60,
+			"hair": [
+				"hair-hair-1-short-beard",
+				"hair-hair-2-ponytail-full-beard",
+				"hair-hair-3-bald-moustache",
+				"hair-hair-4-curly-blond",
+				"hair-hair-5-grey-veteran",
+				"hair-hair-6-long-braided-beard",
+				"hair-hair-7-messy-shaven",
+				"hair-hair-8-topknot-goatee"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-wool-trousers"
+				],
+				"head": [
+					"head-hood"
+				],
+				"shoes": [
+					"shoes-leather-boots"
+				],
+				"top": [
+					"top-gambeson"
+				]
+			}
+		},
+		"orc_female": {
+			"canvas": [
+				76,
+				76
+			],
+			"center_x": 38,
+			"top": 15,
+			"feet": 60,
+			"hair": [
+				"hair-hair-1-long-black-braids",
+				"hair-hair-2-braided-mohawk",
+				"hair-hair-3-low-ponytail-white-paint",
+				"hair-hair-4-wild-red-mane"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-orc-hide-leggings"
+				],
+				"head": [
+					"head-orc-horned-helmet"
+				],
+				"shoes": [
+					"shoes-orc-fur-boots"
+				],
+				"top": [
+					"top-orc-bone-armor"
+				]
+			}
+		},
+		"orc_male": {
+			"canvas": [
+				72,
+				72
+			],
+			"center_x": 37,
+			"top": 16,
+			"feet": 58,
+			"hair": [
+				"hair-hair-1-black-topknot",
+				"hair-hair-2-braids-beard",
+				"hair-hair-3-mohawk",
+				"hair-hair-4-bald-skull-paint",
+				"hair-hair-5-grey-warchief",
+				"hair-hair-6-red-paint-mane",
+				"hair-hair-7-bone-bead-braids",
+				"hair-hair-8-ponytail-scar"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-orc-hide-leggings",
+					"bottoms-wool-trousers"
+				],
+				"head": [
+					"head-orc-horned-helmet"
+				],
+				"shoes": [
+					"shoes-leather-boots",
+					"shoes-orc-fur-boots"
+				],
+				"top": [
+					"top-orc-bone-armor"
+				]
+			}
+		},
+		"skeleton": {
+			"canvas": [
+				76,
+				76
+			],
+			"center_x": 39,
+			"top": 16,
+			"feet": 60,
+			"hair": [
+				"hair-hair-1-white-hair-wisps",
+				"hair-hair-2-beard-remnant",
+				"hair-hair-3-moss-roots",
+				"hair-hair-4-red-runes-red"
+			],
+			"items": {
+				"arms": [
+					"arms-worn-leather-arm-bindings"
+				],
+				"back": [
+					"back-brown-leather-backpack"
+				],
+				"bottoms": [
+					"bottoms-tattered-cloth-loincloth"
+				],
+				"head": [
+					"head-undead-rusted-helmet"
+				],
+				"shoes": [
+					"shoes-worn-leather-boots"
+				],
+				"shoulders": [
+					"shoulders-rusty-metal-shoulder-armour"
+				],
+				"top": [
+					"top-rusty-chainmail-shirt"
+				]
+			}
+		},
+		"winged_female": {
+			"canvas": [
+				72,
+				72
+			],
+			"center_x": 36,
+			"top": 14,
+			"feet": 59,
+			"hair": [
+				"",
+				"hair-hair-2-white-plume-crest",
+				"hair-hair-3-beaded-tassels",
+				"hair-hair-4-spiky-dark-crest"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-wool-trousers"
+				],
+				"head": [
+					"head-hood"
+				],
+				"shoes": [
+					"shoes-leather-boots"
+				],
+				"top": [
+					"top-gambeson"
+				]
+			}
+		},
+		"winged_male": {
+			"canvas": [
+				76,
+				76
+			],
+			"center_x": 37,
+			"top": 15,
+			"feet": 60,
+			"hair": [
+				"",
+				"hair-hair-2-feather-crest",
+				"hair-hair-3-owl-tufts-brown",
+				"hair-hair-4-feather-tassels"
+			],
+			"items": {
+				"bottoms": [
+					"bottoms-wool-trousers"
+				],
+				"head": [
+					"head-hood"
+				],
+				"shoes": [
+					"shoes-leather-boots"
+				],
+				"top": [
+					"top-gambeson"
+				]
+			}
+		}
+	},
+	"weapons": {
+		"cleaver": [
+			14,
+			32
+		],
+		"club": [
+			13,
+			36
+		],
+		"crossbow": [
+			24,
+			36
+		],
+		"dagger": [
+			10,
+			25
+		],
+		"flail": [
+			9,
+			29
+		],
+		"goblin_bow": [
+			17,
+			34
+		],
+		"goblin_shiv": [
+			8,
+			29
+		],
+		"goblin_sickle": [
+			15,
+			32
+		],
+		"goblin_spear": [
+			9,
+			40
+		],
+		"hammer": [
+			11,
+			31
+		],
+		"hand_axe": [
+			12,
+			32
+		],
+		"orc_axe": [
+			18,
+			44
+		],
+		"orc_cleaver": [
+			18,
+			44
+		],
+		"orc_horn_bow": [
+			12,
+			38
+		],
+		"orc_spiked_club": [
+			14,
+			44
+		],
+		"short_sword": [
+			12,
+			32
+		],
+		"shortbow": [
+			7,
+			40
+		],
+		"spear": [
+			6,
+			55
+		],
+		"undead_bearded_axe": [
+			15,
+			44
+		],
+		"undead_flanged_mace": [
+			15,
+			41
+		],
+		"undead_old_spear": [
+			7,
+			60
+		],
+		"undead_rusted_sword": [
+			12,
+			44
+		]
+	}
+}

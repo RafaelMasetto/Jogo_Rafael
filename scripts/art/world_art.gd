@@ -59,6 +59,9 @@ const CLIMATE_SUFFIX := {
 	WorldState.Climate.DESERT: "_desert",
 }
 
+## The banner marker colours (see house_icon); kept in step with tools/snap_palette.gd.
+const BANNER_MARKERS := ["ff0000", "a00000", "ffff00", "a0a000"]
+
 static var _sets := {}
 static var _textures := {}
 static var _ground_cache := {}
@@ -165,6 +168,37 @@ static func overlay(terrain: int, climate: int, variant: int) -> Texture2D:
 ## A settlement or lair icon ("village", "town", "orc_warcamp"...), or null.
 static func icon(id: String) -> Texture2D:
 	return _texture(DIR + id + ".png")
+
+
+## A settlement icon with its banner in a noble house's colours, or null. The banner is drawn in
+## marker colours (tools/snap_palette.gd --banner): red for the field, yellow for the charge, each
+## with a shade. An icon without markers comes back unchanged.
+static func house_icon(id: String, field: Color, charge: Color) -> Texture2D:
+	var base := icon(id)
+	if base == null:
+		return null
+	var key := "house|%s|%s|%s" % [id, field.to_html(), charge.to_html()]
+	if not _textures.has(key):
+		var paint := {
+			BANNER_MARKERS[0]: field,
+			BANNER_MARKERS[1]: field.darkened(0.35),
+			BANNER_MARKERS[2]: charge,
+			BANNER_MARKERS[3]: charge.darkened(0.35),
+		}
+		var img := base.get_image()
+		img.convert(Image.FORMAT_RGBA8)
+		var changed := false
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a < 0.5:
+					continue
+				var hex := c.to_html(false)
+				if paint.has(hex):
+					img.set_pixel(x, y, paint[hex])
+					changed = true
+		_textures[key] = ImageTexture.create_from_image(img) if changed else base
+	return _textures[key]
 
 
 static func _variants(base: String) -> Array:

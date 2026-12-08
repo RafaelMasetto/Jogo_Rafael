@@ -384,7 +384,7 @@ a 3rd argument changes that) and cleans up the outline.
 
 The world map is moving from code-drawn tiles to PixelLab art, one art pixel per screen pixel (32 px tiles).
 Everything lives in `assets/world/` and is optional: whatever is missing keeps its code drawing.
-The ground, forests, hills and mountains of all three climates have it; cities, castles and lairs still use the code art.
+The ground, forests, hills and mountains of all three climates have it, and so do the settlements and lairs.
 
 - **Ground**: Wang tilesets, `<lower>_<upper>.png` plus PixelLab's `.json` (each tile's four corners and its place
   on the sheet). The map's terrain is per cell, so the ground is drawn on a grid shifted by half a tile: each ground
@@ -398,8 +398,12 @@ The ground, forests, hills and mountains of all three climates have it; cities, 
   `forest_snow_1.png`, `hills_desert_1.png`... for the snow and the desert (which fall back to the temperate ones); each
   is also used mirrored, and each sits a few pixels off the grid. Hills and mountains go under the roads,
   forests over them: a road through the woods vanishes under the trees.
-- **Icons**: `<kind>.png` for settlements (`village`, `town`; cities and castles come later, castles with the house
-  banner) and lairs (`orc_warcamp`...).
+- **Icons**: `<kind>.png` for settlements (`village`, `town`, `city`, `castle`) and the six lairs (`bandit_camp`,
+  `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`). The castle's banner is kept in four
+  marker colours (bright red, deep red, bright yellow, deep yellow; snapped with `--banner`), which
+  `WorldArt.house_icon()` repaints in the owning house's field and charge colours; a settlement no house holds flies
+  grey. Settlements and lairs stand in clearings (no trees or rocks drawn on their cell), and a lair sits on a patch
+  of dark trampled earth, so it shows in a forest.
 - **Roads, tracks and rivers** are drawn in code as smooth curves: the path finder's staircase steps are eased into
   diagonals and the bends rounded.
 - **Palette**: everything uses one grimdark palette of 32 muted colours. PixelLab's pro tilesets take it directly;
@@ -410,7 +414,8 @@ The ground, forests, hills and mountains of all three climates have it; cities, 
   ```
 
   The desert ground and its groves add `--map=d4b46a:a8946c,b8873e:917a58` (before the files), which dulls the two
-  brightest sand tones; the desert hills and mountains keep them, so they stand out from the sand.
+  brightest sand tones; the desert hills and mountains keep them, so they stand out from the sand. The city adds
+  `--map=b8873e:8a4232,d4b46a:a8946c` (rust roofs, not firelight), and the castle `--banner`.
 
 The originals and the PixelLab ids are in `art_source/pixellab/world/`; the prompts are in `docs/world_art_prompts.md`.
 

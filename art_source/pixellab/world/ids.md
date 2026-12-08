@@ -53,6 +53,14 @@ colours, strategy map ... seen from above at an angle".
 | `mountain_desert_2.png` | object `764c1b3c-c92c-41a9-8fd7-fc3f729f6622` | 32x40, "a pair of jagged dark red-brown rock spires with dusty scree, harsh and barren" |
 | `village.png` | object `9fec1728-5210-458b-8f0c-6c954c08410e` | 48x40, "a poor grim medieval hamlet..." |
 | `town.png` | object `98336d47-514f-416a-be87-53185ff5f9be` | 64x56, "a grim walled medieval market town..." |
+| `city.png` | object `bd3a9b22-2869-48a3-a31c-65d79b2e6473` | 80x64, "a large grim walled city, its inside completely packed with dozens of crowded dark houses..." (snapped with `--map=b8873e:8a4232,d4b46a:a8946c`) |
+| `castle.png` | object `7107594d-faf2-4f57-ae11-faf963d1b547` | 64x64, "a grim stone castle keep on a rocky rise... a large hanging banner in flat pure red #FF0000 with a simple flat pure yellow #FFFF00 shape..." (snapped with `--banner`) |
+| `bandit_camp.png` | object `edaeafa7-be6d-405d-8813-d6838012b216` | 48x40, "a grim bandit camp in the wild..." |
+| `orc_warcamp.png` | object `feb9d59c-f47a-457c-b3e2-9de381af516f` | 48x40, "a brutal orc war camp..." |
+| `goblin_den.png` | object `707c2ad5-0689-4aac-8c89-416e573bef9e` | 48x40, "a goblin burrow: a dark cave hole dug into a mossy grey rock mound..." |
+| `undead_barrow.png` | object `f682cff6-e109-4cba-b243-74ebacab218b` | 48x40, "an ancient burial mound..." |
+| `wolf_den.png` | object `535d4034-1bbd-4cdf-945b-82db64b6cd57` | 48x40, "a wolf den: a hollow under the roots of a huge dead tree..." |
+| `spider_nest.png` | object `6f83f81e-0434-4be4-a857-de15bb35ec94` | 48x40, "a giant spider nest: a gnarled dead tree draped in thick white-grey spider webs..." |
 
 ## Not used
 
@@ -67,6 +75,9 @@ colours, strategy map ... seen from above at an angle".
 | `mountain_snow_2_rejected3.png` | object `5a199b3c-4703-4790-97b6-c785a9a59bfb` | one side sliced off square |
 | `mountain_desert_1_rejected.png` | object `24671960-8fc8-4206-8cc8-c8ba4bf347c9` | a mesa whose purple shadows snap to black and whose faces snap to the sand colour |
 | `hills_desert_1_rejected.png` | object `115bc4e9-395d-4f07-9978-2ab12f53edbf` | a flat sand blob that vanishes into the sand ground |
+| `city_rejected.png` | object `cf7acd4c-836b-411b-8bc2-5ab569553c20` | a mostly empty walled yard, not a crowded city |
+| `goblin_den_rejected.png` | object `77ef2c31-77d5-49f5-96d7-148afbff5b6a` | a bare doorframe on sand, no hillside |
+| `spider_nest_rejected.png` | object `844062c3-4a8e-4fbf-90df-faf66aa31303` | a purple dead tree with no webs |
 
 ## Cost
 
@@ -74,3 +85,5 @@ The Heartlands test patch used 41 PixelLab generations (515 left before, 474 aft
 tilesets (1 standard, 2 pro) and 10 for the map objects. The commit message of 3286825 says 47 by mistake.
 
 The snow and desert used 77 (474 → 397): 60 for the four pro tilesets and 17 for the map objects (5 of them rejected).
+
+The city, castle and lair icons used 11 (397 → 386): 8 icons and 3 redone.

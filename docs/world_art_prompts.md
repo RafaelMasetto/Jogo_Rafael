@@ -69,16 +69,18 @@ Art pixels, drawn one-to-one on the 32 px map tile.
 
 ## Settlements
 
-Castles (and later the bigger settlements) show the owning noble house's banner. Ask for it in **flat pure red
-(#FF0000) with a flat pure yellow (#FFFF00) mark**, no shading, so the game can repaint it in the house's colours;
-snap the rest of the picture to the palette, but not the banner.
+Castles show the owning noble house's banner. Ask for it in **flat pure red (#FF0000) with a flat pure yellow
+(#FFFF00) mark**; PixelLab still shades it (pinkish reds, warm yellows), so snap the picture with `--banner`: bright
+or deeply saturated reds and yellows become four marker colours, and the game repaints them in the house's colours
+(`WorldArt.house_icon()`). The city snaps with `--map=b8873e:8a4232,d4b46a:a8946c`, so its roofs come out rust,
+not firelight orange.
 
 | Id | Description |
 |---|---|
 | `village` (done) | a poor grim medieval hamlet: three small dark timber hovels with sagging soot-stained thatched roofs, a crooked wooden palisade, a muddy yard, a thin wisp of chimney smoke, muted overcast colours, strategy map icon seen from above at an angle |
 | `town` (done) | a grim walled medieval market town: crowded dark half-timbered houses with dull red and grey roofs around a squat stone church tower, a rough wooden palisade with a gate, a gibbet by the road, muted overcast colours, strategy map icon seen from above at an angle |
-| `city` | a grim walled city: dark grey stone walls blackened by soot, two squat round towers and a gatehouse, many dull red and slate roofs packed inside, a tall dark cathedral spire, crows over the walls, muted overcast colours, strategy map icon seen from above at an angle |
-| `castle` | a grim stone castle keep on a rocky rise: a square crenellated keep of dark weathered stone, a curtain wall with two corner towers, one tall banner pole on the keep with a hanging banner in flat pure red #FF0000 with a simple flat pure yellow #FFFF00 shape, muted overcast colours, strategy map icon seen from above at an angle |
+| `city` (done) | a large grim walled city, its inside completely packed with dozens of crowded dark houses with dull red and slate roofs, narrow lanes, a tall dark cathedral spire in the middle, thick soot-blackened grey stone walls with round towers and a gatehouse, muted overcast colours, strategy map icon seen from above at an angle |
+| `castle` (done) | a grim stone castle keep on a rocky rise: a square crenellated keep of dark weathered stone, a curtain wall with two corner towers, one tall banner pole on the keep with a large hanging banner in flat pure red #FF0000 with a simple flat pure yellow #FFFF00 shape, no shading on the banner, muted overcast colours, strategy map icon seen from above at an angle |
 
 ### Regional variants (later)
 
@@ -92,14 +94,19 @@ The same icons, with the region's look added to the description:
 
 ## Lairs
 
+All done. Each description also ends with "muted overcast colours, strategy map icon seen from above at an angle".
+A first city ("many roofs packed inside") came out an empty walled yard, a first goblin den a bare doorframe, and a
+first spider nest a purple tree with no webs: say "completely packed", "dug into a mossy grey rock mound" and
+"draped in thick webs".
+
 | Id | Description |
 |---|---|
 | `bandit_camp` | a grim bandit camp in the wild: two patched filthy canvas tents, a smoky campfire, a crude wooden lookout post, stolen crates and a body hanging from a tree |
 | `orc_warcamp` | a brutal orc war camp: crude hide tents on bone poles, a palisade of sharpened stakes, a tall pole topped with a horned skull, a smoky red fire |
-| `goblin_den` | a goblin den dug into a rocky hillside: a dark cave mouth framed by crooked rotten beams, junk and bones piled outside, a tattered rag flag on a stick |
+| `goblin_den` | a goblin burrow: a dark cave hole dug into a mossy grey rock mound, crooked rotten wooden beams propping the entrance, piles of junk and bones outside, a tattered rag flag on a stick |
 | `undead_barrow` | an ancient burial mound: a dark grassy barrow with a doorway of three huge stone slabs, leaning runestones, a faint cold blue glow from the entrance |
 | `wolf_den` | a wolf den: a hollow under the roots of a huge dead tree among boulders, scattered gnawed bones, a pair of yellow eyes glinting in the dark |
-| `spider_nest` | a giant spider nest: two dead trees wrapped in thick grey webs, silk cocoons hanging from the branches, a dark hole in the ground at their roots |
+| `spider_nest` | a giant spider nest: a gnarled dead tree draped in thick white-grey spider webs, several white silk cocoons hanging from its branches, a dark burrow hole at its roots, bones on the ground |
 
 ## Tips
 

@@ -7,11 +7,16 @@ extends SceneTree
 ## eye judges colour); half-transparent pixels become fully opaque or fully clear.
 ##
 ## Usage (from the project folder; paths absolute or res://):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/snap_palette.gd -- [--map=FROM:TO,...] INPUT OUTPUT.png [INPUT OUTPUT.png ...]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/snap_palette.gd -- [--map=FROM:TO,...] [--banner] INPUT OUTPUT.png [INPUT OUTPUT.png ...]
 ##
 ## --map=FROM:TO,... swaps palette colours after snapping, in every picture of the call. The desert
 ## pieces use it to dull the two brightest sand tones:
 ##   --map=d4b46a:a8946c,b8873e:917a58
+##
+## --banner keeps a house banner repaintable: strongly saturated red and yellow pixels (the banner
+## asked for in flat #FF0000 and #FFFF00) become marker colours instead of palette colours, a light
+## and a shade of each (see BANNER_MARKERS), which WorldArt.house_icon() repaints in the house's
+## colours. The palette's rust and firelight are not saturated enough to count.
 
 ## The grimdark world palette (32 colours): darks and greys, olive and moss greens, mud and peat
 ## browns, murky water, snow and ice, rust and dried blood, firelight.
@@ -25,16 +30,25 @@ const PALETTE := [
 	"b8873e", "d4b46a",
 ]
 
+## The banner markers: [red light, red shade, yellow light, yellow shade]. Keep in step with
+## WorldArt.BANNER_MARKERS.
+const BANNER_MARKERS := ["ff0000", "a00000", "ffff00", "a0a000"]
+
 
 func _init() -> void:
 	var args := Array(OS.get_cmdline_user_args())
 	var swaps := {}
-	while not args.is_empty() and String(args[0]).begins_with("--map="):
+	var banner := false
+	while not args.is_empty() and String(args[0]).begins_with("--"):
+		if args[0] == "--banner":
+			args.pop_front()
+			banner = true
+			continue
 		for pair in String(args.pop_front()).get_slice("=", 1).split(","):
 			if pair.contains(":"):
 				swaps[Color(pair.get_slice(":", 0)).to_rgba32()] = Color(pair.get_slice(":", 1))
 	if args.size() < 2 or args.size() % 2 != 0:
-		print("Usage: ... --script res://tools/snap_palette.gd -- [--map=FROM:TO,...] INPUT OUTPUT.png [INPUT OUTPUT.png ...]")
+		print("Usage: ... --script res://tools/snap_palette.gd -- [--map=FROM:TO,...] [--banner] INPUT OUTPUT.png [INPUT OUTPUT.png ...]")
 		quit(1)
 		return
 	var colors: Array = PALETTE.map(func(h): return Color(h))
@@ -54,12 +68,37 @@ func _init() -> void:
 					continue
 				var key := c.to_rgba32()
 				if not cache.has(key):
-					var snapped := _nearest(c, colors)
-					cache[key] = swaps.get(snapped.to_rgba32(), snapped)
+					var marker := _banner_marker(c) if banner else -1
+					if marker >= 0:
+						cache[key] = Color(BANNER_MARKERS[marker])
+					else:
+						var snapped := _nearest(c, colors)
+						cache[key] = swaps.get(snapped.to_rgba32(), snapped)
 				img.set_pixel(x, y, cache[key])
 		img.save_png(args[i + 1])
 		print("%s -> %s (%d colours in, snapped%s)" % [args[i], args[i + 1], cache.size(), ", swapped" if not swaps.is_empty() else ""])
 	quit()
+
+
+## The banner marker for a banner pixel (an index into BANNER_MARKERS), or -1. A banner pixel is a
+## red or yellow that is either a bright light (saturated, value 0.75 and up) or a deep shade (very
+## saturated). No palette colour is either, so the palette's rust and firelight never count; dark
+## outlines (value under 0.3) stay outlines.
+static func _banner_marker(c: Color) -> int:
+	if c.v < 0.3:
+		return -1
+	var shade: int
+	if c.v >= 0.75 and c.s >= 0.6:
+		shade = 0
+	elif c.s >= 0.75:
+		shade = 1
+	else:
+		return -1
+	if c.h < 0.05 or c.h > 0.9:
+		return shade
+	if c.h >= 0.05 and c.h < 0.2:
+		return 2 + shade
+	return -1
 
 
 static func _nearest(c: Color, colors: Array) -> Color:

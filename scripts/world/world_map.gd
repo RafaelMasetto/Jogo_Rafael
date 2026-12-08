@@ -546,13 +546,14 @@ func _draw_ready_ground() -> void:
 
 
 ## Ready-made pictures (see WorldArt) over the ground, for the cells of these terrains, top rows
-## first so the lower ones overlap them. River cells stay clear, so rivers and bridges show.
-func _draw_overlays(terrains: Array) -> void:
+## first so the lower ones overlap them. River cells stay clear, so rivers and bridges show, and so
+## do the cells of settlements and lairs, so their icons stand in a clearing.
+func _draw_overlays(terrains: Array, clear: Dictionary) -> void:
 	var t := WorldState.TILE
 	for y in world.height:
 		for x in world.width:
 			var c := Vector2i(x, y)
-			if world.river.has(c) or not terrains.has(world.terrain_at(c)):
+			if world.river.has(c) or clear.has(c) or not terrains.has(world.terrain_at(c)):
 				continue
 			var h := absi(hash(c))
 			var picture := WorldArt.overlay(world.terrain_at(c), world.climate_at(c), h)
@@ -571,8 +572,19 @@ func _draw_terrain() -> void:
 			var variant := (x * 7 + y * 13) % 4
 			terrain_layer.draw_texture_rect(PixelArt.world_tile(world.terrain_at(c), variant, world.climate_at(c)), Rect2(x * t, y * t, t, t), false)
 	_draw_ready_ground()
+	# Settlements and lairs stand in clearings (no trees or rocks on their own cell); a lair also on
+	# a patch of dark trampled earth, so it shows among the trees around it.
+	var clear := {}
+	for town in world.towns:
+		clear[town.cell] = true
+	for lair in world.lairs:
+		clear[lair.cell] = true
+		terrain_layer.draw_set_transform(world.cell_center(lair.cell) + Vector2(0, 6), 0.0, Vector2(1.0, 0.5))
+		terrain_layer.draw_circle(Vector2.ZERO, 22.0, Color(0.13, 0.1, 0.08, 0.55))
+		terrain_layer.draw_circle(Vector2.ZERO, 15.0, Color(0.13, 0.1, 0.08, 0.35))
+	terrain_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Hills and mountains under the roads (a road crosses a hill)...
-	_draw_overlays([WorldState.Terrain.HILLS, WorldState.Terrain.MOUNTAIN])
+	_draw_overlays([WorldState.Terrain.HILLS, WorldState.Terrain.MOUNTAIN], clear)
 	# Rivers (frozen in the north), then the fords' stepping stones. Rivers, tracks and roads are
 	# drawn as smooth curves (see _smooth_line), with soft edges.
 	for line in world.river_lines:
@@ -608,7 +620,7 @@ func _draw_terrain() -> void:
 	for c in world.bridges:
 		_draw_bridge(c)
 	# ...and forests over them: a road through the woods vanishes under the trees, where ambushes wait.
-	_draw_overlays([WorldState.Terrain.FOREST])
+	_draw_overlays([WorldState.Terrain.FOREST], clear)
 
 
 ## The stretches of a path whose cells are not in "drawn" yet, each keeping the drawn cell at its
@@ -736,9 +748,13 @@ func _build_towns() -> void:
 		var center := world.cell_center(town.cell)
 		var house := world.house_by_id(town.house_id)
 		var s := Sprite2D.new()
-		# Ready-made icon (WorldArt) at one pixel per pixel; castles wait for the art that shows the
-		# house banner.
-		var ready: Texture2D = WorldArt.icon(town.kind) if town.kind != "castle" else null
+		# Ready-made icon (WorldArt) at one pixel per pixel, any banner on it in the owning house's
+		# colours; a settlement no house holds flies a plain grey one.
+		var ready: Texture2D
+		if house != null:
+			ready = WorldArt.house_icon(town.kind, house.color, house.charge_color)
+		else:
+			ready = WorldArt.house_icon(town.kind, Color("55565a"), Color("aba79c"))
 		if ready != null:
 			s.texture = ready
 		elif house != null:
@@ -783,6 +799,8 @@ func _build_lairs() -> void:
 	if signature == _lair_signature:
 		return
 	_lair_signature = signature
+	# The ground under a lair is cleared and trampled (see _draw_terrain).
+	terrain_layer.queue_redraw()
 	for child in lair_layer.get_children():
 		child.queue_free()
 	for l in world.lairs:

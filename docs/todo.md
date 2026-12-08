@@ -38,8 +38,10 @@ Longer-term milestones are in the README (*Next steps*).
      laid along their road, forests drawn over the roads;
    - done, snow and desert: frozen lake ice, snow and dusty sand joined to the moorland and to water (five grounds,
      five chained tilesets), and their own forests, hills and mountains;
+   - done, settlement and lair icons: a walled city, a castle whose banner is repainted in the owning house's
+     colours, and the six lairs, each in a clearing (lairs on a patch of trampled earth); bridges and fords stay
+     code-drawn, laid along their road;
    - next:
-   - walled city and castle icons (castles repaint the house banner), the six lair icons, bridges and fords;
    - regional settlement looks (Norse, Celtic, Slavic, Greco-Roman, desert);
    - the warband and company tokens;
    - a matching look for the battlefields of each climate (ground and obstacles);

@@ -108,8 +108,13 @@ Longer-term milestones are in the README (*Next steps*).
       ground), dark and muted, lit by warm firelight or cold daylight;
     - a 16-bit feel: crisp pixels, careful shading, no blur on the figures themselves.
 
+    **Only the look changes, not the structure.** Units stay paper dolls: a plain base model for each race and
+    sex, and every equipped item drawn on the model itself, changing its look (phases 1 and 2). In the new style
+    each item layer needs every animation frame and has to line up with the base at the bigger size.
+
     Steps: gather reference screenshots and write the target down (figure size in pixels, frames per animation,
-    palette, light); make one test unit (all animations) and one test battlefield and compare them side by side
-    with today's art; then decide what changes in the battle view (camera angle, tile size, how big the grid
-    is on screen). Fold the result into phases 1 and 2 above, so the paper-doll layers are drawn once, at the
-    new size. Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.
+    palette, light); make one test unit, a base model plus two or three items with all animations, and one
+    test battlefield, and compare them side by side with today's art. Check that the item layers line up on
+    every frame. Then decide what changes in the battle view (camera angle, tile size, how big the grid is on
+    screen). Fold the result into phases 1 and 2 above, so the paper-doll layers are drawn once, at the new
+    size. Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.

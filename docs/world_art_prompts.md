@@ -15,6 +15,10 @@ never its assets or its exact look:
 - battle figures bigger than today's, with many animation frames (idle breathing, wind-up and follow-through,
   hit reactions, brutal deaths); battlefields layered, with depth.
 
+Only the look changes, not the structure: units stay paper dolls. Each one is a plain base model (by race and
+sex), and every equipped item is its own layer, drawn on the model and changing its look, for every animation
+frame. Never bake gear into a figure.
+
 In PixelLab ask for high detail and detailed shading, and pick the larger sizes. Don't match a new piece to the
 older, simpler art already in the game: that art gets redrawn later (art step 10 of `docs/todo.md`). Painted
 art (portraits, location pictures, talents) stays painted and must sit well beside the pixel art.

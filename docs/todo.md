@@ -96,3 +96,18 @@ Longer-term milestones are in the README (*Next steps*).
    recruits and enemies; save migration.
 9. **Phase 2: layered characters.** Draw units from the PixelLab paper-doll layers and weapon sprites, with the
    code-drawn art as a fallback while art is missing.
+10. **Pixel art closer to The Iron Oath (not urgent).** The current pixel art is acceptable, but the wished
+    direction is the look of The Iron Oath: take its qualities, not its assets or its exact look. What to aim
+    for:
+    - bigger battle figures, packed with detail (armour plates, straps, worn cloth), instead of small tokens;
+    - many animation frames: idle breathing, a wind-up and follow-through on each attack, hit reactions, and
+      brutal deaths (blood, falling bodies left on the ground);
+    - painterly, layered 2D battlefields with depth (a blurred foreground and background around the fighting
+      ground), dark and muted, lit by warm firelight or cold daylight;
+    - a 16-bit feel: crisp pixels, careful shading, no blur on the figures themselves.
+
+    Steps: gather reference screenshots and write the target down (figure size in pixels, frames per animation,
+    palette, light); make one test unit (all animations) and one test battlefield and compare them side by side
+    with today's art; then decide what changes in the battle view (camera angle, tile size, how big the grid
+    is on screen). Fold the result into phases 1 and 2 above, so the paper-doll layers are drawn once, at the
+    new size. Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.

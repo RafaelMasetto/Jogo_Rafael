@@ -8,6 +8,8 @@ extends Node2D
 const PANEL_TOP := 236.0
 ## The menu illustration (PixelLab, art_source/pixellab/menu/), drawn over the whole screen.
 const BACKDROP := "res://assets/illustrations/menu_background.png"
+## The art row the road runs along in that illustration.
+const ROAD_ART_ROW := 163.0
 
 var _root: Control
 var _title_box: VBoxContainer
@@ -17,6 +19,11 @@ var _view := ""
 # Kept here, not in a local of _draw(): a texture nobody holds is freed when _draw() returns, and
 # the drawing it queued then shows plain white.
 var _backdrop: Texture2D = null
+## The figures on the road: [Sprite2D, distance from the left edge (or from the right edge when negative)].
+var _figures: Array = []
+## The central panel's asked-for size and top (-1 = centered), to place it again when the screen changes.
+var _panel_size := Vector2.ZERO
+var _panel_top := 0.0
 # New-campaign setup screen.
 var _setup: WorldSettings = null
 var _setup_sliders := {}         # settings field -> [HSlider, value Label]
@@ -50,8 +57,10 @@ func _ready() -> void:
 	layer.add_child(_root)
 
 	_title_box = VBoxContainer.new()
-	_title_box.position = Vector2(0, 56)
-	_title_box.size = Vector2(UIStyle.SCREEN.x, 150)
+	# Across the top, as wide as the screen.
+	_title_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_title_box.offset_top = 56
+	_title_box.offset_bottom = 206
 	_title_box.add_theme_constant_override("separation", 4)
 	_root.add_child(_title_box)
 	var title := UIStyle.label("LÂMINAS DE ALUGUEL", 60, UIStyle.GOLD)
@@ -66,14 +75,21 @@ func _ready() -> void:
 	_title_box.add_child(sub)
 
 	var footer := UIStyle.label(tr("prototype · Godot 4.7"), 12, UIStyle.MUTED)
-	footer.position = Vector2(UIStyle.SCREEN.x - 180, UIStyle.SCREEN.y - 28)
 	_root.add_child(footer)
+	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 10)
+	footer.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	footer.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 	_panel = PanelContainer.new()
 	_root.add_child(_panel)
+	_panel.resized.connect(_place_panel)  # fit to content, then centered again
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 10)
 	_panel.add_child(_box)
+	# The content changed size (wrapped text measured, a list rebuilt): fit the panel to it again.
+	_box.minimum_size_changed.connect(func(): _panel.reset_size.call_deferred())
+	# A window resized, or the interface size changed: redraw the scenery and place everything again.
+	get_viewport().size_changed.connect(_on_screen_resized)
 	if Game.open_menu == "load":
 		Game.open_menu = ""
 		_show_load()
@@ -141,21 +157,13 @@ func _show_load(status := "") -> void:
 	_box.add_child(list)
 
 
-## Options: for now, the language of the game.
+## Options: the language and how the game fills the screen (see OptionsView).
 func _show_options() -> void:
-	_open_panel("options", Vector2(440, 0), PANEL_TOP)
-	var title := UIStyle.label(tr("Options"), 24, UIStyle.GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_box.add_child(title)
-	var lang := UIStyle.label(tr("Language"), 15, UIStyle.MUTED)
-	lang.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_box.add_child(lang)
-	for code in Loc.LANGUAGES:
-		_box.add_child(language_button(code, 380, _on_language_chosen))
-	var back := UIStyle.button(tr("Back  [Esc]"), 180)
-	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	back.pressed.connect(_show_main)
-	_box.add_child(back)
+	_open_panel("options", Vector2(OptionsView.WIDTH, 0), -1.0)
+	var view := OptionsView.new()
+	view.language_chosen.connect(_on_language_chosen)
+	view.closed.connect(_show_main)
+	_box.add_child(view)
 
 
 ## A button for one language, written in that language (never translated) and lit when chosen.
@@ -441,14 +449,28 @@ func _open_panel(view: String, panel_size: Vector2, top: float) -> void:
 	_view = view
 	UIStyle.clear_children(_box)
 	_setup_preset_buttons.clear()
-	_title_box.visible = view != "load" and view != "setup"
+	_title_box.visible = view == "main" or view == "confirm"
 	_panel.custom_minimum_size = panel_size
 	_panel.size = panel_size
-	var y := (UIStyle.SCREEN.y - panel_size.y) / 2.0 if top < 0.0 else top
-	_panel.position = Vector2((UIStyle.SCREEN.x - panel_size.x) / 2.0, y)
+	_panel_size = panel_size
+	_panel_top = top
+	_place_panel()
 	# New content is only measured on the next frame: readjust height and position afterwards.
 	_panel.reset_size.call_deferred()
 
+
+
+func _place_panel() -> void:
+	var screen := UIStyle.screen_size()
+	var panel_size := _panel.size.max(_panel_size)
+	var y := (screen.y - panel_size.y) / 2.0 if _panel_top < 0.0 else _panel_top
+	_panel.position = Vector2((screen.x - panel_size.x) / 2.0, y).max(Vector2.ZERO)
+
+
+func _on_screen_resized() -> void:
+	_place_panel()
+	_place_figures()
+	queue_redraw()
 
 # ------------------------------------------------------------------ actions
 
@@ -479,15 +501,17 @@ func _draw() -> void:
 		_backdrop = load(BACKDROP)
 	if _backdrop != null:
 		# 320x180 art pixels, 4 screen pixels each (nearest filter: crisp pixels).
-		draw_texture_rect(_backdrop, Rect2(Vector2.ZERO, UIStyle.SCREEN), false)
-		draw_rect(Rect2(Vector2.ZERO, UIStyle.SCREEN), Color(0.05, 0.035, 0.02, 0.25))
+		var screen := UIStyle.screen_size()
+		draw_texture_rect_region(_backdrop, Rect2(Vector2.ZERO, screen), _backdrop_source())
+		draw_rect(Rect2(Vector2.ZERO, screen), Color(0.05, 0.035, 0.02, 0.25))
 		return
 	var noise := FastNoiseLite.new()
 	noise.seed = 11
 	noise.frequency = 0.08
 	var t := WorldState.TILE
-	for y in int(UIStyle.SCREEN.y / t) + 1:
-		for x in int(UIStyle.SCREEN.x / t) + 1:
+	var canvas := UIStyle.screen_size()
+	for y in int(canvas.y / t) + 1:
+		for x in int(canvas.x / t) + 1:
 			var n := noise.get_noise_2d(x, y)
 			var kind: int = WorldState.Terrain.GRASS
 			if n > 0.2:
@@ -496,15 +520,29 @@ func _draw() -> void:
 				kind = WorldState.Terrain.HILLS
 			draw_texture_rect(PixelArt.world_tile(kind, (x * 7 + y * 13) % 4), Rect2(x * t, y * t, t, t), false)
 	var road := PackedVector2Array()
-	for i in 42:
+	for i in int(canvas.x / 32.0) + 3:
 		road.append(Vector2(i * 32.0 - 16.0, _road_y(i * 32.0 - 16.0)))
 	draw_polyline(road, Color(0.36, 0.27, 0.17), 30.0)
 	draw_polyline(road, Color(0.64, 0.52, 0.34), 22.0)
-	draw_rect(Rect2(Vector2.ZERO, UIStyle.SCREEN), Color(0.05, 0.035, 0.02, 0.5))
+	draw_rect(Rect2(Vector2.ZERO, canvas), Color(0.05, 0.035, 0.02, 0.5))
 
 
+## The part of the illustration shown: all of it on a 16:9 canvas; on a wider one the sky is cut off (the
+## road along the bottom stays), on a taller one both sides are cut evenly.
+func _backdrop_source() -> Rect2:
+	var art := _backdrop.get_size()
+	var screen := UIStyle.screen_size()
+	var shown := screen / maxf(screen.x / art.x, screen.y / art.y)
+	return Rect2(Vector2((art.x - shown.x) / 2.0, art.y - shown.y), shown)
+
+
+## Height of the road at x (the figures stand on it): in the illustration it runs at art row 163.
 func _road_y(x: float) -> float:
-	return 652.0 + sin(x / 150.0) * 14.0
+	var wave := sin(x / 150.0) * 14.0
+	if _backdrop == null:
+		return UIStyle.screen_size().y - 68.0 + wave
+	var source := _backdrop_source()
+	return (ROAD_ART_ROW - source.position.y) * UIStyle.screen_size().x / source.size.x + wave
 
 
 ## The company and a warband facing each other on the road.
@@ -514,15 +552,15 @@ func _build_lineup() -> void:
 	var heroes := ["swordsman", "spearman", "swordsman", "archer"]
 	var hero_races := ["dwarf", "centaur", "human", "elf"]
 	for i in heroes.size():
-		var x := 90.0 + i * 74.0
-		_add_figure(Combatant.create(heroes[i], rng, false, hero_races[i]), GameData.TEAM_PLAYER, x)
+		_add_figure(Combatant.create(heroes[i], rng, false, hero_races[i]), GameData.TEAM_PLAYER, 90.0 + i * 74.0)
 	var bandits := ["raider_chief", "raider", "raider_archer"]
 	for i in bandits.size():
-		var x := UIStyle.SCREEN.x - 90.0 - i * 74.0
-		_add_figure(Combatant.create(bandits[i], rng, true), GameData.TEAM_ENEMY, x)
+		_add_figure(Combatant.create(bandits[i], rng, true), GameData.TEAM_ENEMY, -(90.0 + i * 74.0))
+	_place_figures()
 
 
-func _add_figure(c: Combatant, team: int, x: float) -> void:
+## edge_x: distance from the left edge, or from the right edge when negative.
+func _add_figure(c: Combatant, team: int, edge_x: float) -> void:
 	var s := Sprite2D.new()
 	s.texture = PixelArt.unit_texture(c, team)
 	s.centered = false
@@ -531,5 +569,15 @@ func _add_figure(c: Combatant, team: int, x: float) -> void:
 	var facing := 1.0 if team == GameData.TEAM_PLAYER else -1.0
 	var px := PixelArt.pixel_scale(s.texture)
 	s.scale = Vector2(px * facing, px)
-	s.position = Vector2(x, _road_y(x) + 6.0)
 	add_child(s)
+	_figures.append([s, edge_x])
+
+
+func _place_figures() -> void:
+	if _backdrop == null and ResourceLoader.exists(BACKDROP):
+		_backdrop = load(BACKDROP)
+	var width := UIStyle.screen_size().x
+	for f in _figures:
+		var edge_x: float = f[1]
+		var x := edge_x if edge_x >= 0.0 else width + edge_x
+		(f[0] as Sprite2D).position = Vector2(x, _road_y(x) + 6.0)

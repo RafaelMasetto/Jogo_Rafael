@@ -871,6 +871,42 @@ msgstr "Carregar"
 msgid "Options"
 msgstr "Opções"
 
+#: scripts/ui/options_view.gd
+msgid "Display"
+msgstr "Tela"
+
+#: scripts/ui/options_view.gd
+msgid "Window"
+msgstr "Janela"
+
+#: scripts/ui/options_view.gd
+msgid "Windowed"
+msgstr "Em janela"
+
+#: scripts/ui/options_view.gd
+msgid "Fullscreen"
+msgstr "Tela cheia"
+
+#: scripts/ui/options_view.gd
+msgid "Window size"
+msgstr "Tamanho da janela"
+
+#: scripts/ui/options_view.gd
+msgid "Fit to screen"
+msgstr "Ajustar à tela"
+
+#: scripts/ui/options_view.gd
+msgid "Fullscreen uses the screen's own size."
+msgstr "A tela cheia usa o tamanho da própria tela."
+
+#: scripts/ui/options_view.gd
+msgid "Interface size"
+msgstr "Tamanho da interface"
+
+#: scripts/ui/options_view.gd
+msgid "A smaller interface shows more of the map, and everything is drawn smaller. Sizes that would be too small to read in this window are greyed out."
+msgstr "Uma interface menor mostra mais do mapa, e tudo fica desenhado menor. Os tamanhos que ficariam pequenos demais para ler nesta janela ficam apagados."
+
 #: scripts/ui/main_menu.gd
 msgid "Quit"
 msgstr "Sair"

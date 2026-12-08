@@ -2,6 +2,8 @@ class_name UIStyle
 extends RefCounted
 ## Visual style shared by the interfaces (colors, panels, buttons, labels).
 
+## The smallest canvas the interface is laid out for. The real canvas is at least this big, and wider
+## or taller on other screens and interface sizes (see screen_size() and DisplaySettings).
 const SCREEN := Vector2(1280, 720)
 ## The smallest gap kept between a window and the screen's edges.
 const MODAL_MARGIN := 8.0
@@ -11,6 +13,16 @@ const TEXT := Color(0.92, 0.86, 0.74)
 const MUTED := Color(0.72, 0.66, 0.53)
 const GOLD := Color(0.88, 0.69, 0.38)
 const BAD := Color(0.85, 0.3, 0.25)
+
+
+## The canvas as it is now: SCREEN on a 16:9 screen at full interface size, wider on an ultrawide
+## screen, taller on a 16:10 one, bigger when the interface is made smaller. Lay out against this.
+static func screen_size() -> Vector2:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return SCREEN
+	var visible := tree.root.get_visible_rect().size
+	return visible if visible.x > 0.0 and visible.y > 0.0 else SCREEN
 
 
 static func make_theme() -> Theme:

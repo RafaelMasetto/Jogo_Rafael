@@ -50,6 +50,8 @@ func _ready() -> void:
 	_tooltip.add_child(_tooltip_label)
 	_root.add_child(_tooltip)
 	_build_modal()
+	# A window resized, or the interface size changed: keep an open window centered and inside.
+	_root.resized.connect(_on_root_resized)
 	for line in Game.log_lines:
 		_log.append_text(line + "\n")
 	Game.log_added.connect(_on_log_added)
@@ -381,22 +383,14 @@ func show_pause_menu() -> void:
 	_modal_box.add_child(note)
 
 
-## Options (the language), from the pause menu.
+## Options (the language and how the game fills the screen), from the pause menu.
 func show_options() -> void:
-	_open_modal(Vector2(400, 300), "options")
+	_open_modal(Vector2(OptionsView.WIDTH, 0), "options")
 	_back = show_pause_menu
-	var title := UIStyle.label(tr("Options"), 28, UIStyle.GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_modal_box.add_child(title)
-	var lang := UIStyle.label(tr("Language"), 15, UIStyle.MUTED)
-	lang.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_modal_box.add_child(lang)
-	for code in Loc.LANGUAGES:
-		_modal_box.add_child(MainMenu.language_button(code, 300, _on_language_chosen))
-	var back := UIStyle.button(tr("Back  [Esc]"), 200)
-	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	back.pressed.connect(show_pause_menu)
-	_modal_box.add_child(back)
+	var view := OptionsView.new()
+	view.language_chosen.connect(_on_language_chosen)
+	view.closed.connect(show_pause_menu)
+	_modal_box.add_child(view)
 
 
 ## Switches the language and rebuilds the map screen in it (the campaign itself lives in Game).
@@ -455,8 +449,9 @@ func show_market(town: Town) -> void:
 func _build_top_bar() -> void:
 	var bar := PanelContainer.new()
 	_root.add_child(bar)
-	bar.position = Vector2.ZERO
-	bar.size = Vector2(UIStyle.SCREEN.x, 56)
+	# Across the top, as wide as the screen.
+	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_bottom = 56
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	bar.add_child(row)
@@ -482,8 +477,12 @@ func _build_top_bar() -> void:
 func _build_side_panel() -> void:
 	var panel := PanelContainer.new()
 	_root.add_child(panel)
-	panel.position = Vector2(WorldMap.UI_RIGHT, 60)
-	panel.size = Vector2(UIStyle.SCREEN.x - WorldMap.UI_RIGHT - 4, 656)
+	# Down the right edge, from under the top bar to the bottom.
+	panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	panel.offset_left = -WorldMap.SIDE_PANEL_WIDTH
+	panel.offset_right = -4
+	panel.offset_top = WorldMap.UI_TOP
+	panel.offset_bottom = -4
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
@@ -515,8 +514,12 @@ func _build_bottom_bar() -> void:
 	bar_box.set_content_margin_all(6)
 	bar.add_theme_stylebox_override("panel", bar_box)
 	_root.add_child(bar)
-	bar.position = Vector2(4, WorldMap.UI_BOTTOM + 2)
-	bar.size = Vector2(WorldMap.UI_RIGHT - 8, UIStyle.SCREEN.y - WorldMap.UI_BOTTOM - 6)
+	# Along the bottom edge, from the left edge to the right panel.
+	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_left = 4
+	bar.offset_right = -WorldMap.SIDE_PANEL_WIDTH - 4
+	bar.offset_top = -WorldMap.BOTTOM_BAR_HEIGHT + 2
+	bar.offset_bottom = -4
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	bar.add_child(row)
@@ -567,6 +570,11 @@ func _open_modal(panel_size: Vector2, kind: String) -> void:
 	_queue_place_modal()  # again once the content is in
 
 
+func _on_root_resized() -> void:
+	if _modal.visible:
+		_queue_place_modal()
+
+
 func _queue_place_modal() -> void:
 	if not _modal_place_queued:
 		_modal_place_queued = true
@@ -578,18 +586,20 @@ func _queue_place_modal() -> void:
 func _place_modal() -> void:
 	_modal_place_queued = false
 	var margin := Vector2(UIStyle.MODAL_MARGIN, UIStyle.MODAL_MARGIN)
-	var most := UIStyle.SCREEN - margin * 2.0
+	var screen := UIStyle.screen_size()
+	var most := screen - margin * 2.0
 	var frame := _modal_panel.get_theme_stylebox("panel").get_minimum_size()
 	var content := _modal_box.get_combined_minimum_size() + frame
 	var want := _modal_size.max(content).min(most)
 	_modal_panel.size = want
 	# A content too wide to shrink keeps the panel wider than asked: keep its left edge on screen.
-	_modal_panel.position = ((UIStyle.SCREEN - _modal_panel.size) / 2.0).max(margin)
+	_modal_panel.position = ((screen - _modal_panel.size) / 2.0).max(margin)
 
 
 func _place_tooltip() -> void:
 	var pos := mouse_screen_position() + Vector2(22, 18)
 	var sz := _tooltip.size
-	pos.x = minf(pos.x, UIStyle.SCREEN.x - sz.x - 6.0)
-	pos.y = minf(pos.y, UIStyle.SCREEN.y - sz.y - 6.0)
+	var screen := UIStyle.screen_size()
+	pos.x = minf(pos.x, screen.x - sz.x - 6.0)
+	pos.y = minf(pos.y, screen.y - sz.y - 6.0)
 	_tooltip.position = pos

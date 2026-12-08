@@ -58,14 +58,13 @@ Longer-term milestones are in the README (*Next steps*).
    and so does the battle's end window; varying texts wrap or end in "..." with the whole text on hover;
    tooltips wrap; the map's bottom bar is taller, so its hint fits in Portuguese; the smallest fonts went from
    11 to 12 px. The rules are in the README ("Interface layout").
-3. **Screen resolutions.** The game draws a 1280x720 canvas and scales it (`canvas_items`, aspect `keep`).
-   - done: in a window, the game opens at the largest 16:9 size that fits the screen's free area (it used to
-     open at 1280x720, cut off on a 1366x768 screen and small on a 1080p one);
-   - make the interface fit correctly at common sizes: 1280x720, 1366x768, 1600x900, 1920x1080, 2560x1440,
-     16:10 and ultrawide. Anchor the HUD and windows to the screen edges, so wider screens get more map instead
-     of black bars;
-   - add a resolution / window mode / interface scale option;
-   - add a test option that takes screenshots of every window at each size, to check them in one go.
+3. ~~**Screen resolutions.**~~ Done. The game draws a canvas of at least 1280x720 and scales it to the window
+   (`canvas_items`, aspect `expand`): a screen of another shape gets a bigger canvas, so more map, instead of
+   black bars. The HUDs are anchored to the screen edges and the battle board centres in the room they leave;
+   the main menu backdrop crops to fill any shape. Options has a window mode (windowed, fullscreen), a window
+   size (fit to screen by default, or a fixed size that fits) and an interface size (100% down to 70%, never
+   smaller than the screen's pixels). `tools\window_shots.ps1` takes every window at every screen shape
+   (16:9, 1366x768, 16:10, ultrawide, 16:9 at 70%) in both languages, with a page to look through them.
 4. **Quest window.** A window to review the company's contract: what to do, the target and where it is (with a
    button to show it on the map), who gave it, the reward, the days left and the progress. It opens from a HUD
    button and with `J`, and becomes the contracts journal in the next step.

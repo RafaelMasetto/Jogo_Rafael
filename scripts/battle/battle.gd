@@ -29,7 +29,9 @@ extends Node2D
 
 enum State { BUSY, PLAYER_INPUT, ENDED }
 
-const BOARD_ORIGIN := Vector2(32, 84)
+## Where the board's top-left corner sits on the canvas; at least this, and centered in the room left of
+## the side panel on a wider or taller canvas (see _layout()).
+const BOARD_MIN_ORIGIN := Vector2(32, 84)
 const MAP_W := 12
 const MAP_H := 8
 const NO_CELL := Vector2i(-1000, -1000)
@@ -52,6 +54,7 @@ var board: Node2D
 var entities: Node2D
 var effects: Node2D
 var hud: BattleHUD
+var board_origin := BOARD_MIN_ORIGIN
 var ai: BattleAI
 
 var autoplay := false
@@ -132,7 +135,7 @@ func _create_army(class_ids: Array, is_enemy: bool, tier := 0, races: Array = []
 
 func _build_scene(terrain_kind: String) -> void:
 	board = Node2D.new()
-	board.position = BOARD_ORIGIN
+	board.position = board_origin
 	add_child(board)
 
 	grid = BattleGrid.new()
@@ -169,6 +172,8 @@ func _build_scene(terrain_kind: String) -> void:
 	hud.retreat_requested.connect(_on_retreat_requested)
 	hud.ability_requested.connect(_on_ability_requested)
 	hud.restart_requested.connect(_on_restart_requested)
+	_layout()
+	get_viewport().size_changed.connect(_layout)
 
 	ai = BattleAI.new(self)
 
@@ -211,9 +216,24 @@ func _spawn_army(combatants: Array, team: int) -> void:
 		units.append(u)
 
 
+## Centers the board in the room left of the side panel, between the top bar and the bottom bar, and puts
+## the bottom bar under it. On the 1280x720 canvas that is BOARD_MIN_ORIGIN.
+func _layout() -> void:
+	var screen := UIStyle.screen_size()
+	var board_size := Vector2(MAP_W, MAP_H) * BattleGrid.TILE
+	var room_w := screen.x - BattleHUD.SIDE_PANEL_WIDTH
+	var room_h := screen.y - BattleHUD.BOTTOM_BAR_HEIGHT - 12.0 - BOARD_MIN_ORIGIN.y
+	board_origin = Vector2(
+		maxf(BOARD_MIN_ORIGIN.x, floorf((room_w - board_size.x) / 2.0)),
+		BOARD_MIN_ORIGIN.y + maxf(0.0, floorf((room_h - board_size.y) / 2.0)))
+	board.position = board_origin
+	queue_redraw()
+	hud.layout(Rect2(board_origin, board_size))
+
+
 func _draw() -> void:
 	# Frame around the battlefield.
-	var r := Rect2(BOARD_ORIGIN - Vector2(6, 6), Vector2(MAP_W * BattleGrid.TILE, MAP_H * BattleGrid.TILE) + Vector2(12, 12))
+	var r := Rect2(board_origin - Vector2(6, 6), Vector2(MAP_W * BattleGrid.TILE, MAP_H * BattleGrid.TILE) + Vector2(12, 12))
 	draw_rect(r, Color(0.07, 0.055, 0.04), true)
 	draw_rect(r, Color(0.48, 0.36, 0.2), false, 3.0)
 
@@ -325,7 +345,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _mouse_cell() -> Vector2i:
 	if Game.screenshot_mouse.x >= 0.0:  # --mouse=X,Y (screenshots)
-		return grid.world_to_cell(Game.screenshot_mouse - BOARD_ORIGIN)
+		return grid.world_to_cell(Game.screenshot_mouse - board_origin)
 	return grid.world_to_cell(grid.get_local_mouse_position())
 
 

@@ -10,6 +10,12 @@ signal restart_requested
 ## Ability button (Shield Wall, War Cry...).
 signal ability_requested(id: String)
 
+## The interface around the board, in canvas pixels: the right panel's width (from the screen's right
+## edge), the top bar's height and the room the bottom bar takes under the board (see Battle._layout()).
+const SIDE_PANEL_WIDTH := 456.0
+const TOP_BAR_HEIGHT := 68.0
+const BOTTOM_BAR_HEIGHT := 112.0
+
 var _root: Control
 var _round_label: Label
 var _queue_box: HBoxContainer
@@ -39,6 +45,7 @@ var _end_body: Label
 var _end_scroll: ScrollContainer
 var _end_button: Button
 var _end_panel: PanelContainer
+var _bottom_bar: PanelContainer
 var _shown_unit: BattleUnit = null
 
 
@@ -58,6 +65,8 @@ func _ready() -> void:
 	_root.add_child(_tooltip)
 	_build_confirm_panel()
 	_build_end_panel()
+	# A window resized, or the interface size changed: keep the end window fitted and centered.
+	_root.resized.connect(_on_root_resized)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -256,10 +265,23 @@ func show_end(title: String, good: bool, body: String, button_text: String) -> v
 ## The window grows with the text (big company = long list) and stays centered.
 func _fit_end_panel() -> void:
 	# A long report (big company, much loot) scrolls instead of running off the screen.
-	_end_scroll.custom_minimum_size.y = minf(_end_body.get_combined_minimum_size().y, UIStyle.SCREEN.y - 260.0)
+	_end_scroll.custom_minimum_size.y = minf(_end_body.get_combined_minimum_size().y, UIStyle.screen_size().y - 260.0)
 	_end_panel.size = Vector2(560, 0)
 	_end_panel.reset_size()
-	_end_panel.position = ((UIStyle.SCREEN - _end_panel.size) / 2.0).max(Vector2(UIStyle.MODAL_MARGIN, UIStyle.MODAL_MARGIN))
+	_end_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+	_end_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_end_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+
+
+func _on_root_resized() -> void:
+	if _end_overlay.visible:
+		_fit_end_panel()
+
+
+## Puts the bottom bar under the board, as wide as it (the battle calls it whenever the board moves).
+func layout(board: Rect2) -> void:
+	_bottom_bar.position = Vector2(board.position.x - 6.0, board.end.y + 12.0)
+	_bottom_bar.size = Vector2(board.size.x + 12.0, 106)
 
 
 # ------------------------------------------------------------------ building
@@ -267,8 +289,9 @@ func _fit_end_panel() -> void:
 func _build_top_bar() -> void:
 	var bar := PanelContainer.new()
 	_root.add_child(bar)
-	bar.position = Vector2.ZERO
-	bar.size = Vector2(UIStyle.SCREEN.x, 68)
+	# Across the top, as wide as the screen.
+	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_bottom = TOP_BAR_HEIGHT
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	bar.add_child(row)
@@ -286,8 +309,12 @@ func _build_top_bar() -> void:
 func _build_side_panel() -> void:
 	var panel := PanelContainer.new()
 	_root.add_child(panel)
-	panel.position = Vector2(824, 84)
-	panel.size = Vector2(432, 620)
+	# Down the right edge, from under the top bar to the bottom.
+	panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	panel.offset_left = -SIDE_PANEL_WIDTH
+	panel.offset_right = -24
+	panel.offset_top = TOP_BAR_HEIGHT + 16.0
+	panel.offset_bottom = -16
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	panel.add_child(col)
@@ -356,6 +383,7 @@ func _build_bottom_bar() -> void:
 	# Two rows: the hint on top; abilities (on the left) and turn buttons below.
 	var bar := PanelContainer.new()
 	_root.add_child(bar)
+	_bottom_bar = bar  # placed under the board by layout()
 	bar.position = Vector2(26, 608)
 	bar.size = Vector2(780, 106)
 	var col := VBoxContainer.new()
@@ -417,7 +445,7 @@ func _build_confirm_panel() -> void:
 	buttons.add_child(no)
 	col.add_child(buttons)
 	panel.reset_size()
-	panel.position = (UIStyle.SCREEN - panel.size) / 2.0
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
 
 
 func _build_end_panel() -> void:
@@ -430,7 +458,7 @@ func _build_end_panel() -> void:
 	_end_overlay.add_child(panel)
 	panel.custom_minimum_size = Vector2(560, 300)
 	panel.size = Vector2(560, 300)
-	panel.position = (UIStyle.SCREEN - panel.size) / 2.0
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
 	_end_panel = panel
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -457,6 +485,7 @@ func _place_tooltip() -> void:
 	var mouse := Game.screenshot_mouse if Game.screenshot_mouse.x >= 0.0 else _root.get_local_mouse_position()
 	var pos := mouse + Vector2(22, 18)
 	var sz := _tooltip.size
-	pos.x = minf(pos.x, UIStyle.SCREEN.x - sz.x - 6.0)
-	pos.y = minf(pos.y, UIStyle.SCREEN.y - sz.y - 6.0)
+	var screen := UIStyle.screen_size()
+	pos.x = minf(pos.x, screen.x - sz.x - 6.0)
+	pos.y = minf(pos.y, screen.y - sz.y - 6.0)
 	_tooltip.position = pos

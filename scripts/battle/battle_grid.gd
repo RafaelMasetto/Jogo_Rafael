@@ -343,6 +343,8 @@ func _draw() -> void:
 ## art pixel). Where no art can draw a corner, the code tiles show.
 func _draw_ready_ground() -> void:
 	var half := TILE / 2.0
+	# The corner tiles on the edges stick out half a cell: cut them at the board's edge.
+	var board := Rect2(0, 0, width * TILE, height * TILE)
 	for vy in height + 1:
 		for vx in width + 1:
 			var grounds: Array = []
@@ -350,5 +352,11 @@ func _draw_ready_ground() -> void:
 				var c := Vector2i(clampi(cell.x, 0, width - 1), clampi(cell.y, 0, height - 1))
 				grounds.append(WorldArt.battle_ground_kind(terrain.get(c, "grass"), climate))
 			var tile := WorldArt.ground_tile(grounds)
-			if not tile.is_empty():
-				draw_texture_rect_region(tile["texture"], Rect2(vx * TILE - half, vy * TILE - half, TILE, TILE), tile["region"])
+			if tile.is_empty():
+				continue
+			var dest := Rect2(vx * TILE - half, vy * TILE - half, TILE, TILE)
+			var shown := dest.intersection(board)
+			var region: Rect2 = tile["region"]
+			var k := region.size / dest.size  # art pixels per screen pixel
+			var source := Rect2(region.position + (shown.position - dest.position) * k, shown.size * k)
+			draw_texture_rect_region(tile["texture"], shown, source)

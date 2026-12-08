@@ -7,9 +7,11 @@ extends Node2D
 
 const SECONDS_PER_DAY := 20.0
 const PLAYER_SPEED := 18.0       # open-field tiles per day
-const UI_RIGHT := 952.0          # where the right panel starts (screen coordinates)
+## The interface around the map, in canvas pixels: the right panel's width, the top bar's height and the
+## bottom bar's height. The map shows in what is left (see ui_right() and ui_bottom()).
+const SIDE_PANEL_WIDTH := 328.0
 const UI_TOP := 60.0
-const UI_BOTTOM := 650.0        # where the bottom bar starts
+const BOTTOM_BAR_HEIGHT := 70.0
 const CAMERA_PAN_SPEED := 700.0
 
 var world: WorldState
@@ -82,10 +84,12 @@ func _ready() -> void:
 	# Margins the size of the interface bars, so the map does not hide behind them.
 	camera.limit_left = 0
 	camera.limit_top = -int(UI_TOP)
-	camera.limit_right = world.width * WorldState.TILE + int(UIStyle.SCREEN.x - UI_RIGHT)
-	camera.limit_bottom = world.height * WorldState.TILE + int(UIStyle.SCREEN.y - UI_BOTTOM)
+	camera.limit_right = world.width * WorldState.TILE + int(SIDE_PANEL_WIDTH)
+	camera.limit_bottom = world.height * WorldState.TILE + int(BOTTOM_BAR_HEIGHT)
 	add_child(camera)
 	camera.make_current()
+	# A bigger window or a smaller interface shows more map: keep the zoom and the camera in bounds.
+	get_viewport().size_changed.connect(func(): _set_zoom(camera.zoom.x))
 	if Game.debug_map_zoom > 0.0:  # --map-zoom=Z
 		_set_zoom(Game.debug_map_zoom)
 	camera.position = world.player_pos + _view_offset()
@@ -118,6 +122,8 @@ func _ready() -> void:
 			hud.show_save_slots("save", hud.show_pause_menu)
 		elif Game.open_menu == "load":
 			hud.show_save_slots("load", hud.show_pause_menu)
+		elif Game.open_menu == "options":
+			hud.show_options()
 		Game.open_menu = ""
 
 
@@ -463,7 +469,7 @@ func _town_at(pos: Vector2) -> Town:
 
 func _mouse_over_ui() -> bool:
 	var mp := hud.mouse_screen_position()
-	return mp.x >= UI_RIGHT or mp.y <= UI_TOP or mp.y >= UI_BOTTOM
+	return mp.x >= ui_right() or mp.y <= UI_TOP or mp.y >= ui_bottom()
 
 
 func _update_hover() -> void:
@@ -878,14 +884,24 @@ func _update_day_tint() -> void:
 
 # ------------------------------------------------------------------ camera
 
+## Where the right panel starts (canvas x).
+static func ui_right() -> float:
+	return UIStyle.screen_size().x - SIDE_PANEL_WIDTH
+
+
+## Where the bottom bar starts (canvas y).
+static func ui_bottom() -> float:
+	return UIStyle.screen_size().y - BOTTOM_BAR_HEIGHT
+
+
 ## Shifts the camera so the company sits at the center of the visible area (without the panel).
 func _view_offset() -> Vector2:
-	return Vector2((UIStyle.SCREEN.x - UI_RIGHT) / 2.0, 0.0) / camera.zoom.x if camera != null else Vector2.ZERO
+	return Vector2(SIDE_PANEL_WIDTH / 2.0, 0.0) / camera.zoom.x if camera != null else Vector2.ZERO
 
 
 func _set_zoom(z: float) -> void:
 	# Never zoom out past the point where the map no longer fills the view.
-	var view := Vector2(UI_RIGHT, UIStyle.SCREEN.y)
+	var view := Vector2(ui_right(), UIStyle.screen_size().y)
 	var map_px := Vector2(world.width, world.height) * WorldState.TILE
 	var min_zoom := maxf(view.x / map_px.x, view.y / map_px.y)
 	z = maxf(z, min_zoom)
@@ -919,7 +935,7 @@ func _pan_camera_with_keys(delta: float) -> void:
 
 
 func _clamp_camera() -> void:
-	var half := UIStyle.SCREEN / 2.0 / camera.zoom.x
+	var half := UIStyle.screen_size() / 2.0 / camera.zoom.x
 	camera.position.x = clampf(camera.position.x, camera.limit_left + half.x, camera.limit_right - half.x)
 	camera.position.y = clampf(camera.position.y, camera.limit_top + half.y, camera.limit_bottom - half.y)
 

@@ -19,7 +19,7 @@ extends Node
 ##   --save-dir=FOLDER    uses another save folder (default: user://saves; with --auto-travel: user://saves_teste)
 ##   --open-menu=WHICH    opens a window at start (for screenshots): pause, save, load,
 ##                        company, market (together with --open-town), retreat (in battle)
-##                        or options (in the main menu)
+##                        or options (in the main menu, or with --new-game on the map)
 ##   --lang=CODE          plays in that language this time only (en, pt_BR), without changing the setting
 ##   --retreat-round=N    (with --autoplay) the company retreats on round N of every battle
 ##   --battle-log         prints the combat log to the console (for tests)
@@ -35,12 +35,12 @@ extends Node
 ##   --map-focus=X,Y      the world map camera starts on that cell and stays there (for screenshots)
 ##   --battle-climate=C   (standalone battle) temperate, snow or desert ground
 ##   --battle-terrain=K   (standalone battle) field, forest, hills or lair
+##   --window-size=WxH    opens a window of that size this time only (to test screen sizes; see
+##                        tools/window_shots.ps1), ignoring the saved display settings
+##   --ui-scale=F         interface size this time only (1, 0.9, 0.8 or 0.7; see DisplaySettings)
 
 signal log_added(text: String)
 
-## Room left around the window when fitting it to the screen (see _fit_window_to_screen): the
-## title bar and frame.
-const WINDOW_FRAME_ROOM := Vector2(16, 48)
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const WORLD_SCENE := "res://scenes/world_map.tscn"
 const BATTLE_SCENE := "res://scenes/battle.tscn"
@@ -162,35 +162,28 @@ func _ready() -> void:
 			screenshot_delay = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--quit-after="):
 			quit_after = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--window-size="):
+			DisplaySettings.forced_size = DisplaySettings.parse_size(arg.get_slice("=", 1))
+		elif arg.begins_with("--ui-scale="):
+			DisplaySettings.forced_ui_scale = float(arg.get_slice("=", 1))
 	# The test robot must never overwrite the saves of whoever is playing.
 	if auto_travel and not save_dir_given:
 		SaveSystem.save_dir = "user://saves_teste"
+	# Window mode, size and interface size. Screenshot runs keep a plain 1280x720 window unless a test
+	# option asks for another size, so their pictures can be compared.
+	if screenshot_path == "":
+		DisplaySettings.load_and_apply()
+	elif DisplaySettings.forced_size != Vector2i.ZERO:
+		DisplaySettings.apply()
+	elif DisplaySettings.forced_ui_scale > 0.0:
+		DisplaySettings.apply_ui_scale()
+	# Dragging the window bigger or smaller changes the smallest interface size it allows.
+	get_tree().root.size_changed.connect(DisplaySettings.apply_ui_scale)
 	if screenshot_path != "":
 		_take_screenshot_later()
-	else:
-		_fit_window_to_screen()
 	if quit_after > 0.0:
 		get_tree().create_timer(quit_after, true, false, true).timeout.connect(_quit_with_summary)
 
-
-## Opens the window as big as fits on its screen: the largest 16:9 size inside the screen's free
-## area (without the taskbar, leaving room for the title bar), centered there. The game draws its
-## 1280x720 picture scaled to the window, so on a 1080p screen everything is bigger and easier to
-## read, and on a 1366x768 one nothing is cut off. Screenshot runs keep 1280x720.
-func _fit_window_to_screen() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
-		return
-	var screen := DisplayServer.window_get_current_screen()
-	var free := DisplayServer.screen_get_usable_rect(screen)
-	var room := Vector2(free.size) - WINDOW_FRAME_ROOM
-	var base := Vector2(UIStyle.SCREEN)
-	var scale := minf(room.x / base.x, room.y / base.y)
-	var size := Vector2i((base * scale).floor())
-	DisplayServer.window_set_size(size)
-	# The title bar sits above the window's client area, so center a little lower.
-	DisplayServer.window_set_position(free.position + (free.size - size) / 2 + Vector2i(0, int(WINDOW_FRAME_ROOM.y / 3.0)))
 
 
 # ------------------------------------------------------------------ campaign

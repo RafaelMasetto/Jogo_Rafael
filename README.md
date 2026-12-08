@@ -212,10 +212,25 @@ Names given when something is created stay in the language of that moment: merce
 "o Ruivo"), warband names, castles and noble houses. Everything else (menus, items, the contract board, save
 descriptions) follows the current language.
 
-### Window size
+### Screen and window
 
-The game draws a 1280x720 picture and scales it to the window. In a window, it opens at the largest 16:9 size
-that fits the free area of the screen it starts on (below the taskbar, with room for the title bar), centred.
+The game draws its interface on a canvas of at least 1280x720 and scales it to the window. A screen of another
+shape gets a bigger canvas instead of black bars: an ultrawide screen shows more map to the sides, a 16:10 one
+more map above and below. The top bar, the side panel and the bottom bar stay on the screen's edges, and the
+battle board sits in the middle of the room they leave.
+
+**Options** (in the main menu, or in the pause menu: `Esc` on the map) has, besides the language:
+
+- **Window**: *Windowed* or *Fullscreen* (fullscreen uses the screen's own size).
+- **Window size** (windowed): *Fit to screen*, the default, is the largest 16:9 window that fits the screen it
+  is on (below the taskbar, with room for the title bar), centred; or a fixed size (1280x720, 1366x768,
+  1600x900, 1920x1080, 2560x1440), offering only the sizes that fit the screen.
+- **Interface size**: 100%, 90%, 80% or 70%. A smaller interface shows more of the map, and everything is drawn
+  smaller. A size that would draw the canvas smaller than the screen's own pixels (too small to read) is greyed
+  out: on a 1080p screen the smallest is 80% in a fitted window and 70% in fullscreen; on a 1366x768 one, 100%.
+
+The choices apply at once and are remembered in `settings.cfg`, next to the language.
+
 Every window stays inside the screen: when its content is taller than the room it gets, it scrolls. Long texts
 wrap; a line that has to stay on one line (a name in the roster, a race trait) ends in "..." and shows the
 whole text when you hover over it. Tooltips wrap at about a third of the screen's width.
@@ -315,6 +330,7 @@ scripts/
   data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
   data/world_names.gd         settlement and noble house names for each region
   data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
+  data/display_settings.gd    window mode, window size and interface size (Options), kept in settings.cfg
   world/world_settings.gd     world setup: map size, terrain shares, settlement counts, presets
   world/world_state.gd        world map generation (terrain, climate, regions, rivers, settlements, roads,
                               noble houses and their lands), paths and travel
@@ -333,6 +349,7 @@ scripts/
   ui/ui_style.gd              shared interface style
   ui/main_menu.gd             main menu
   ui/save_slots_list.gd       list of save slots (main menu and pause menu)
+  ui/options_view.gd          the Options window (main menu and pause menu)
   ui/world_hud.gd             world map interface (includes the pause menu)
   ui/company_screen.gd        company screen (gear, stash, leveling up, talents)
   ui/market_view.gd           town markets
@@ -347,6 +364,7 @@ tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sp
 tools/import_beasts.gd        copies the beasts' PixelLab figures from art_source/ to assets/units/beasts/
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
+tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels, gear, market, races in the tavern and the company screen
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
@@ -481,12 +499,16 @@ Portuguese texts run about a third longer than English ones, so a window must ne
 - A text that can grow (a name, a description, a translated sentence) goes in `UIStyle.wrapped_label()`, which
   wraps, or in `UIStyle.trimmed_label()`, which stays on one line, ends in "..." and shows the whole text as its
   tooltip. A plain `UIStyle.label()` is only for short, fixed texts (a number, a title).
+- The canvas is at least `UIStyle.SCREEN` (1280x720) but often bigger: lay out against `UIStyle.screen_size()`,
+  never against `SCREEN`. Pin bars and panels to the screen edges with anchors (`set_anchors_preset()` and
+  offsets) so they follow when the canvas changes size; anything placed by code listens to the viewport's
+  `size_changed` (or the HUD root's `resized`) and places itself again.
 - Map windows (`WorldHUD._open_modal()`) get a wished size; they grow to fit their content, up to the screen
   minus `UIStyle.MODAL_MARGIN`, and scroll beyond that. The battle's end window scrolls the same way.
 - Tooltips go through `UIStyle.set_tooltip_text()`, which wraps them at `UIStyle.TOOLTIP_MAX_WIDTH`.
 - No font below 12 px; body text is 13 to 15 px.
-- Check a changed window in both languages with `--screenshot` and `--lang=en` / `--lang=pt_BR` (see
-  [Test options](#test-options)).
+- Check a changed window in both languages with `--screenshot` and `--lang=en` / `--lang=pt_BR`, and at every
+  screen shape with `tools\window_shots.ps1` (see [Test options](#test-options)).
 
 ## Test options
 
@@ -509,7 +531,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
 - `--open-menu=pause|save|load|company|setup|options`: opens that window on startup (useful with `--screenshot`);
   `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen;
-  `options` is the main menu's language window
+  `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
 - `--world=PRESET`: the world preset for `--new-game` and the setup screen (`small`, `medium`, `large`,
   `frozen_north`, `civilized`, `wild_lands`; default `medium`)
@@ -527,6 +549,20 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`
   or `lair`
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn
+- `--window-size=WxH`: opens a window of that size this time only, ignoring the saved display settings (with
+  `--screenshot` too: the picture has that size)
+- `--ui-scale=F`: the interface size this time only (`1`, `0.9`, `0.8`, `0.7`); with `--screenshot` it is used
+  even in a small window, so a 1280x720 picture shows the layout of a big screen with a small interface
+
+To check every window at every screen shape in one go (16:9, 1366x768, 16:10, ultrawide and 16:9 at 70%
+interface size), in English and Portuguese:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\window_shots.ps1
+```
+
+It takes about 140 pictures (ten minutes or so) into `%TEMP%\laminas_window_shots` and writes `index.html`
+there, with every window side by side at each shape. `-Shapes`, `-Windows` and `-Languages` take a part only.
 
 To run only the standalone battle from the command line: `... --path . res://scenes/battle.tscn -- --autoplay`.
 

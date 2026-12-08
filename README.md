@@ -406,6 +406,10 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   `WorldArt.house_icon()` repaints in the owning house's field and charge colours; a settlement no house holds flies
   grey. Settlements and lairs stand in clearings (no trees or rocks drawn on their cell), and a lair sits on a patch
   of dark trampled earth, so it shows in a forest.
+- **Tokens**: `token_company.png` and `token_<faction>.png` (`bandits`, `orcs`, `goblins`, `undead`, `wolves`,
+  `spiders`): the company and each warband shown as a small group, facing right, trimmed to their drawn pixels so
+  they stand on their ring, and drawn one-to-one (`MapToken.native`). Without one, a token shows its leader's battle
+  figure.
 - **Roads, tracks and rivers** are drawn in code as smooth curves: the path finder's staircase steps are eased into
   diagonals and the bends rounded.
 - **Palette**: everything uses one grimdark palette of 32 muted colours. PixelLab's pro tilesets take it directly;

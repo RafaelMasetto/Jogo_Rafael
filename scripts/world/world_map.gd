@@ -816,8 +816,12 @@ func _build_lairs() -> void:
 func refresh_player_token() -> void:
 	if Game.company.is_empty():
 		return
-	var tex := PixelArt.unit_texture(Game.company[0], GameData.TEAM_PLAYER)
-	player_token.setup(tex, Color(0.4, 0.65, 1.0))
+	# The company's map token picture (WorldArt), or else its leader's battle figure.
+	var ready := WorldArt.token("company")
+	if ready != null:
+		player_token.setup(ready, Color(0.4, 0.65, 1.0), true)
+	else:
+		player_token.setup(PixelArt.unit_texture(Game.company[0], GameData.TEAM_PLAYER), Color(0.4, 0.65, 1.0))
 	player_token.badge = str(Game.company.size())
 	player_token.queue_redraw()
 
@@ -832,7 +836,12 @@ func _sync_tokens() -> void:
 		if token == null:
 			token = MapToken.new()
 			token_layer.add_child(token)
-			token.setup(PixelArt.unit_texture(party.leader, GameData.TEAM_ENEMY), Color(1.0, 0.4, 0.32))
+			# The faction's map token picture (WorldArt), or else the leader's battle figure.
+			var ready := WorldArt.token(party.faction)
+			if ready != null:
+				token.setup(ready, Color(1.0, 0.4, 0.32), true)
+			else:
+				token.setup(PixelArt.unit_texture(party.leader, GameData.TEAM_ENEMY), Color(1.0, 0.4, 0.32))
 			token.position = party.pos
 			party_tokens[party.id] = token
 		token.face(party.pos.x - token.position.x)

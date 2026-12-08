@@ -75,6 +75,20 @@ Used for settlements in that region (`<kind>_<region>`); the Heartlands use the 
 | South | `54f9dfcf-a4c2-4cdf-88f7-c007f1ccbe71` | `95a38fba-8759-4be0-9457-42927376d630` | `dbee0453-65a2-4091-ac8a-05317b268613` | `ba53a7db-db15-4e78-a1a5-fb420520d4f9` |
 | Desert | `918e3124-3606-462d-9cd5-f72a57c5e3c3` | `dca0f728-6bec-4e63-a1f8-d6d939f89f01` | `45b9a70d-9d5e-4abe-b5de-66ea27075d89` | `70631b28-8e0d-48d8-9ea6-69779a0bfaa0` |
 
+### Map tokens
+
+48x48, snapped plainly; all end with "muted overcast colours, strategy map token seen from above at an angle".
+
+| File | PixelLab id | Description |
+|---|---|---|
+| `token_company.png` | object `c3cb78f2-5fc5-496c-a470-10566ad2581d` | a small band of three grim mercenaries in dull gambesons and leather with spears and a sword, one carrying a tattered grey company banner on a pole, marching |
+| `token_bandits.png` | object `379f8d7f-c0df-4ed0-99ab-c5cc08e396fb` | a small band of three grim ragged bandits in hoods and patched leather with clubs and a bow, marching |
+| `token_orcs.png` | object `e7355b1e-9d34-4878-a892-cb2806b252b7` | a small band of three brutal green-skinned orc warriors in crude hide and rusty iron armour with cleavers and axes, marching |
+| `token_goblins.png` | object `9f82a709-0358-4e4d-aaf0-806ad16bbd20` | a small pack of four scrawny green goblins with big pointed ears and ragged clothes, carrying spears and knives, skulking |
+| `token_undead.png` | object `6539fa9b-367e-4511-b2b4-96231821b2c6` | a small band of three undead skeleton warriors in rusted armour with old swords and spears, shambling, a faint cold blue glow in their eye sockets |
+| `token_wolves.png` | object `7ff90767-da0d-4a2b-b6c5-21b4fa1e0261` | a pack of three gaunt grey wolves running together, bared fangs |
+| `token_spiders.png` | object `cb76b50d-0eb9-4941-9e54-b7a9560d84b0` | two giant black hairy spiders with dull red markings crawling together, long legs |
+
 ## Not used
 
 | File | PixelLab id | Why |
@@ -107,3 +121,5 @@ The snow and desert used 77 (474 → 397): 60 for the four pro tilesets and 17 f
 The city, castle and lair icons used 11 (397 → 386): 8 icons and 3 redone.
 
 The regional settlement icons used 25 (386 → 361): 20 icons and 5 redone.
+
+The map tokens used 7 (361 → 354).

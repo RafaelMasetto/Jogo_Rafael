@@ -174,6 +174,23 @@ static func icon(id: String) -> Texture2D:
 	return _texture(DIR + id + ".png")
 
 
+## A map token picture ("token_company.png", "token_<faction>.png": bandits, orcs, goblins,
+## undead, wolves, spiders), facing right, or null. It is trimmed to its drawn pixels, so the
+## figures' feet stand on the token's ring.
+static func token(id: String) -> Texture2D:
+	var key := "token|" + id
+	if not _textures.has(key):
+		var base := icon("token_" + id)
+		var trimmed: Texture2D = base
+		if base != null:
+			var img := base.get_image()
+			var used := img.get_used_rect()
+			if used.size.x > 0 and used.size != img.get_size():
+				trimmed = ImageTexture.create_from_image(img.get_region(used))
+		_textures[key] = trimmed
+	return _textures[key]
+
+
 ## A settlement's icon in its region's look ("town_north"), falling back to the plain one
 ## ("town"), with its banner in a noble house's colours (see house_icon); or null.
 static func settlement_icon(kind: String, region: int, field: Color, charge: Color) -> Texture2D:

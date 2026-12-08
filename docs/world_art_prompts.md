@@ -118,6 +118,12 @@ first spider nest a purple tree with no webs: say "completely packed", "dug into
 | `wolf_den` | a wolf den: a hollow under the roots of a huge dead tree among boulders, scattered gnawed bones, a pair of yellow eyes glinting in the dark |
 | `spider_nest` | a giant spider nest: a gnarled dead tree draped in thick white-grey spider webs, several white silk cocoons hanging from its branches, a dark burrow hole at its roots, bones on the ground |
 
+## Map tokens (done)
+
+48x48, "a small band of three ... marching" (or a pack of wolves, two spiders), ending with "strategy map token seen
+from above at an angle". The figures should face right (the game mirrors them when they walk left). The game trims
+the empty canvas around them. The descriptions are in `art_source/pixellab/world/ids.md`.
+
 ## Tips
 
 - Judge every piece on the map, at its real size, not in the thumbnail.

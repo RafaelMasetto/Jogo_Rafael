@@ -43,8 +43,9 @@ Longer-term milestones are in the README (*Next steps*).
      code-drawn, laid along their road;
    - done, regional settlement looks: village, town, city and castle in the Norse, Celtic, Slavic, Greco-Roman
      and desert styles, by the settlement's region;
+   - done, map tokens: the company and each enemy faction march as a small group (falling back to the leader's
+     battle figure);
    - next:
-   - the warband and company tokens;
    - a matching look for the battlefields of each climate (ground and obstacles);
    - Gemini, through a small `tools/` script, for large illustrations (main menu, settlement windows, events).
 2. **Contracts, journal, reputation and Glory:**

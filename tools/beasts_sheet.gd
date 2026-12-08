@@ -1,12 +1,16 @@
 extends SceneTree
-## Preview sheet of beast characters: each extracted PixelLab character ZIP is one cell
-## (its Idle/rotations/<dir>.png); a "--row" argument starts a new row.
-## Usage: godot --headless -s beasts_sheet.gd -- --out=FILE.png [--dir=south-east] [--scale=3] DIR DIR --row DIR ...
+## Preview sheet of beast characters or objects: each extracted PixelLab ZIP is one cell
+## (its <sub>/<dir>.png); a "--row" argument starts a new row.
+## --sub is the folder inside each ZIP: "Idle/rotations" for characters (default),
+## "rotations" for objects such as weapons.
+## Usage: godot --headless -s beasts_sheet.gd -- --out=FILE.png [--dir=south-east] [--scale=3]
+##        [--sub=Idle/rotations] DIR DIR --row DIR ...
 
 func _init() -> void:
 	var out := ""
 	var dir := "south-east"
 	var scale := 3
+	var sub := "Idle/rotations"
 	var rows: Array = [[]]
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
@@ -15,10 +19,12 @@ func _init() -> void:
 			dir = a.get_slice("=", 1)
 		elif a.begins_with("--scale="):
 			scale = int(a.get_slice("=", 1))
+		elif a.begins_with("--sub="):
+			sub = a.get_slice("=", 1)
 		elif a == "--row":
 			rows.append([])
 		else:
-			var path := str(a).path_join("Idle/rotations/%s.png" % dir)
+			var path := str(a).path_join(sub).path_join("%s.png" % dir)
 			if not FileAccess.file_exists(path):
 				push_error("missing " + path)
 				continue

@@ -124,6 +124,16 @@ first spider nest a purple tree with no webs: say "completely packed", "dug into
 from above at an angle". The figures should face right (the game mirrors them when they walk left). The game trims
 the empty canvas around them. The descriptions are in `art_source/pixellab/world/ids.md`.
 
+## Battlefields (done)
+
+The battle grid reuses the map's grounds and adds a muddy road, joined to each climate's ground by a pro tileset with
+transition 0 ("a trampled muddy dirt road with wheel ruts, puddles and scattered stones"). Its obstacles are
+map objects in the **low** top-down view (the battle's camera), trees 32x40 and rocks 32x32, ending with "muted
+overcast colours, game obstacle": a gnarled leafless oak, a dark fir and a mossy boulder; a snow-laden fir, a dead
+frosted tree and a snow-capped boulder; a dead date palm, a twisted thorny acacia and a sandstone boulder. The game
+draws them at 2 screen pixels per art pixel. Check the road sheets for straight lines at the tile edges: one came
+out with a stray grey-blue stripe.
+
 ## Tips
 
 - Judge every piece on the map, at its real size, not in the thumbnail.

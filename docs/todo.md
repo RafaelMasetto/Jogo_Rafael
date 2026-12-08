@@ -45,8 +45,9 @@ Longer-term milestones are in the README (*Next steps*).
      and desert styles, by the settlement's region;
    - done, map tokens: the company and each enemy faction march as a small group (falling back to the leader's
      battle figure);
+   - done, battlefields: the battle grid draws the grim moorland, snow or sand with a muddy road through it, and
+     trees and rocks for each climate (code tiles stay as the fallback);
    - next:
-   - a matching look for the battlefields of each climate (ground and obstacles);
    - Gemini, through a small `tools/` script, for large illustrations (main menu, settlement windows, events).
 2. **Contracts, journal, reputation and Glory:**
    - up to 3 contracts at once, in a journal (`J`) with deadlines; several offers per settlement, renewed over time;

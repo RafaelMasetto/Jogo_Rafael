@@ -305,6 +305,7 @@ func clear_highlights() -> void:
 func _draw() -> void:
 	for c in _tile_tex:
 		draw_texture_rect(_tile_tex[c], cell_rect(c), false)
+	_draw_ready_ground()
 
 	var line := Color(0, 0, 0, 0.16)
 	for x in width + 1:
@@ -312,10 +313,15 @@ func _draw() -> void:
 	for y in height + 1:
 		draw_line(Vector2(0, y * TILE), Vector2(width * TILE, y * TILE), line, 1.0)
 
+	# On white snow the pale marks vanish, so they are drawn deeper there.
+	var snow := climate == "snow"
+	var move_fill := Color(0.2, 0.45, 0.95, 0.3) if snow else Color(0.35, 0.65, 1.0, 0.22)
+	var move_border := Color(0.2, 0.42, 0.85, 0.85) if snow else Color(0.6, 0.82, 1.0, 0.55)
+	var marker := Color(0.12, 0.12, 0.14, 0.85) if snow else Color(1, 1, 1, 0.85)
 	for c in _move_cells:
 		var r := cell_rect(c).grow(-3)
-		draw_rect(r, Color(0.35, 0.65, 1.0, 0.22), true)
-		var border := Color(1.0, 0.72, 0.3, 0.8) if _zoc_cells.has(c) else Color(0.6, 0.82, 1.0, 0.55)
+		draw_rect(r, move_fill, true)
+		var border := Color(1.0, 0.72, 0.3, 0.8) if _zoc_cells.has(c) else move_border
 		draw_rect(r, border, false, 2.0)
 	for c in _attack_cells:
 		var r := cell_rect(c).grow(-3)
@@ -325,7 +331,24 @@ func _draw() -> void:
 		draw_rect(cell_rect(_active_cell).grow(-2), Color(0.95, 0.76, 0.3), false, 3.0)
 	for c in _path_cells:
 		var center := cell_rect(c).get_center()
-		var dot := Color(1.0, 0.55, 0.2, 0.95) if _risky_cells.has(c) else Color(1, 1, 1, 0.85)
+		var dot := Color(1.0, 0.55, 0.2, 0.95) if _risky_cells.has(c) else marker
 		draw_rect(Rect2(center - Vector2(5, 5), Vector2(10, 10)), dot, true)
 	if in_bounds(_hover_cell):
-		draw_rect(cell_rect(_hover_cell).grow(-1), Color(1, 1, 1, 0.8), false, 2.0)
+		draw_rect(cell_rect(_hover_cell).grow(-1), marker, false, 2.0)
+
+
+## The world map's ready-made ground (WorldArt) over the code tiles, the same way as on the map:
+## one tile on each cell corner, whose corners are the four cells around it, so the road's edges
+## blend into the grass, snow or sand. Each 32 px art tile covers a 64 px cell (2 screen pixels per
+## art pixel). Where no art can draw a corner, the code tiles show.
+func _draw_ready_ground() -> void:
+	var half := TILE / 2.0
+	for vy in height + 1:
+		for vx in width + 1:
+			var grounds: Array = []
+			for cell in [Vector2i(vx - 1, vy - 1), Vector2i(vx, vy - 1), Vector2i(vx - 1, vy), Vector2i(vx, vy)]:
+				var c := Vector2i(clampi(cell.x, 0, width - 1), clampi(cell.y, 0, height - 1))
+				grounds.append(WorldArt.battle_ground_kind(terrain.get(c, "grass"), climate))
+			var tile := WorldArt.ground_tile(grounds)
+			if not tile.is_empty():
+				draw_texture_rect_region(tile["texture"], Rect2(vx * TILE - half, vy * TILE - half, TILE, TILE), tile["region"])

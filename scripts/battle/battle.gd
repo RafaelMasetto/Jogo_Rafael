@@ -93,7 +93,7 @@ func _ready() -> void:
 		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
 		hud.log_message("[color=#e0b060]%s[/color]" % tr("Battle against %s!") % Game.pending_battle["party_name"])
 	else:
-		_build_scene("field")
+		_build_scene(Game.debug_battle_terrain)  # --battle-terrain=K
 		_spawn_army(_create_army(PLAYER_ARMY, false, 0, PLAYER_RACES), GameData.TEAM_PLAYER)
 		var enemies: Array = ENEMY_ARMY
 		var tier := 0
@@ -137,7 +137,7 @@ func _build_scene(terrain_kind: String) -> void:
 
 	grid = BattleGrid.new()
 	board.add_child(grid)
-	grid.generate(rng, MAP_W, MAP_H, terrain_kind, Game.pending_battle.get("climate", "temperate"))
+	grid.generate(rng, MAP_W, MAP_H, terrain_kind, Game.pending_battle.get("climate", Game.debug_battle_climate))
 
 	# Units and obstacles share the same node with y_sort: whoever is lower
 	# on the screen is drawn in front.
@@ -151,11 +151,14 @@ func _build_scene(terrain_kind: String) -> void:
 	for c in grid.obstacles:
 		var cell: Vector2i = c
 		var s := Sprite2D.new()
-		s.texture = PixelArt.obstacle_texture(grid.obstacles[c], grid.climate)
+		# Ready-made trees and rocks (WorldArt, 2 screen pixels per art pixel), else the code ones.
+		var art := WorldArt.battle_obstacle(grid.obstacles[c], grid.climate, absi(hash(cell)))
+		s.texture = art if art != null else PixelArt.obstacle_texture(grid.obstacles[c], grid.climate)
 		s.centered = false
 		var tex_size := s.texture.get_size()
 		s.offset = Vector2(-tex_size.x / 2.0, -tex_size.y)
-		s.scale = Vector2(PixelArt.SCALE, PixelArt.SCALE)
+		var k := 2.0 if art != null else float(PixelArt.SCALE)
+		s.scale = Vector2(k, k)
 		s.position = grid.cell_to_world(cell)
 		entities.add_child(s)
 

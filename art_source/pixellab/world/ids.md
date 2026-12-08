@@ -19,12 +19,18 @@ the same in every set.
 | `sand_moor.png/.json` | tileset `56a9e08e-9060-442f-9012-01127eb84dab` | "dry cracked ochre sand and pale dust, sun-bleached, harsh and bleak" / moorland (reused) |
 | `ice_snow.png/.json` | tileset `f54a5bb0-5333-4e88-80e1-266e7772c05b` | "dark frozen lake ice, cracked grey-blue, with dull frost streaks under an overcast sky" / snow (reused) / "low bank of packed snow and frozen dark mud" |
 | `water_sand.png/.json` | tileset `3148b51a-df3a-45fa-af44-55543ced877d` | water (reused) / sand (reused) / "low bank of dry cracked mud" |
+| `road_moor.png/.json` | tileset `58b841fb-aedf-44ee-a58f-0ece7220d62e` | "a trampled muddy dirt road with wheel ruts, puddles and scattered stones" / moorland (reused); transition 0 |
+| `road_snow.png/.json` | tileset `7a3827ee-5179-437d-9ee9-e950bf5105e5` | road (reused) / snow (reused); transition 0 |
+| `road_sand.png/.json` | tileset `a2a99f00-4cca-4ace-95f8-a59357733b5c` | road (reused) / sand (reused); transition 0 |
 
 Base tile ids, to chain more sets: water `9092fe16-8149-4513-bb6d-6cd3bacbeca8`, moorland
 `e7256b46-7970-4d48-95cb-28952ce9f720`, snow `de9e06bb-bf55-4651-96ae-0572a267eeb0`, sand
-`5c41ef10-61e2-4967-a404-15bb3371fc3d`, ice `c6491504-1ef3-4817-8d9c-7298822a5e5f`.
+`5c41ef10-61e2-4967-a404-15bb3371fc3d`, ice `c6491504-1ef3-4817-8d9c-7298822a5e5f`, road
+`a3b12e88-f05e-4599-b01b-d7a9f0558a6d`.
 
-`sand_moor` and `water_sand` are snapped with `--map=d4b46a:a8946c,b8873e:917a58` (duller sand).
+`sand_moor`, `water_sand` and `road_sand` are snapped with `--map=d4b46a:a8946c,b8873e:917a58` (duller sand). The
+road sets are for the battlefields (the map's roads are drawn in code). In `road_sand` a stray grey-blue line on rows
+13-14 (x 0-6 and 96-113) was painted over with the sand above it and the road edge below it.
 
 ### Map objects
 
@@ -89,6 +95,24 @@ Used for settlements in that region (`<kind>_<region>`); the Heartlands use the 
 | `token_wolves.png` | object `7ff90767-da0d-4a2b-b6c5-21b4fa1e0261` | a pack of three gaunt grey wolves running together, bared fangs |
 | `token_spiders.png` | object `cb76b50d-0eb9-4941-9e54-b7a9560d84b0` | two giant black hairy spiders with dull red markings crawling together, long legs |
 
+### Battlefield obstacles
+
+Trees and rocks for the battle grid, by climate, drawn at 2 screen pixels per art pixel on the 64 px cells. Basic
+mode, low top-down, medium shading and detail; trees 32x40, rocks 32x32. Snapped plainly (the desert ones with the
+sand `--map`). Each description ends with "muted overcast colours, game obstacle".
+
+| File | PixelLab id | Description |
+|---|---|---|
+| `battle_tree_1.png` | object `335cbe21-1516-4da9-9429-a7dd0fabfe19` | a gnarled leafless oak (came out a dead tree, kept) |
+| `battle_tree_2.png` | object `a2556aa4-acc4-4742-accb-bacfb46d93e7` | a dark fir |
+| `battle_rock_1.png` | object `afc25b49-caf1-438d-a3a0-21b2f83324ed` | a mossy grey boulder |
+| `battle_tree_snow_1.png` | object `cf0f046f-54bc-4783-89f4-639a9b5dc327` | a snow-laden dark fir |
+| `battle_tree_snow_2.png` | object `627aa617-8080-4dd0-9d96-093732bc851e` | a dead frosted tree |
+| `battle_rock_snow_1.png` | object `9fab0cc5-43ea-414c-a927-ffd2b3441a7f` | a snow-capped boulder |
+| `battle_tree_desert_1.png` | object `e84e517b-736f-4626-a09a-03b4ff983151` | a dead date palm |
+| `battle_tree_desert_2.png` | object `51f6d036-e4a8-489d-a456-69070ea358af` | "a single twisted thorny acacia tree with sparse dull leaves, harsh and barren, grey-brown bark" |
+| `battle_rock_desert_1.png` | object `b4d186da-a03b-45e1-852d-373badf1120e` | "a large weathered sandstone boulder, cracked and dusty, dull brown-grey, harsh and bleak" |
+
 ## Not used
 
 | File | PixelLab id | Why |
@@ -123,3 +147,5 @@ The city, castle and lair icons used 11 (397 → 386): 8 icons and 3 redone.
 The regional settlement icons used 25 (386 → 361): 20 icons and 5 redone.
 
 The map tokens used 7 (361 → 354).
+
+The battlefields used 54 (354 → 300): 45 for the three road tilesets and 9 for the obstacles.

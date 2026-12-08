@@ -33,6 +33,8 @@ extends Node
 ##                        undead, wolves, spiders) at that strength (0-3; default 2)
 ##   --map-zoom=Z         the world map starts at zoom Z (0.5, 1 or 2; for screenshots)
 ##   --map-focus=X,Y      the world map camera starts on that cell and stays there (for screenshots)
+##   --battle-climate=C   (standalone battle) temperate, snow or desert ground
+##   --battle-terrain=K   (standalone battle) field, forest, hills or lair
 
 signal log_added(text: String)
 
@@ -87,6 +89,9 @@ var debug_enemy_tier := 2
 var debug_map_zoom := 0.0
 ## --map-focus=X,Y: the world map camera starts on this cell instead of following the company.
 var debug_map_focus := Vector2i(-1, -1)
+## --battle-climate=C, --battle-terrain=K: the standalone battle's battlefield (for screenshots).
+var debug_battle_climate := "temperate"
+var debug_battle_terrain := "field"
 
 
 func _ready() -> void:
@@ -138,6 +143,10 @@ func _ready() -> void:
 			var cell := arg.get_slice("=", 1).split(",")
 			if cell.size() == 2:
 				debug_map_focus = Vector2i(int(cell[0]), int(cell[1]))
+		elif arg.begins_with("--battle-climate="):
+			debug_battle_climate = arg.get_slice("=", 1)
+		elif arg.begins_with("--battle-terrain="):
+			debug_battle_terrain = arg.get_slice("=", 1)
 		elif arg.begins_with("--retreat-round="):
 			debug_retreat_round = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--seed="):

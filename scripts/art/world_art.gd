@@ -28,6 +28,10 @@ const GROUND_SETS := [
 	["sand_moor", "sand", "moor"],
 	["ice_snow", "ice", "snow"],
 	["water_sand", "water", "sand"],
+	# Battlefields: a muddy road through each climate's ground (see battle_ground_kind).
+	["road_moor", "road", "moor"],
+	["road_snow", "road", "snow"],
+	["road_sand", "road", "sand"],
 ]
 
 ## Where no tileset joins the grounds at a corner (three grounds meet there, or a pair without a
@@ -41,6 +45,7 @@ const GROUND_FAMILY := {
 	"moor": ["moor", "snow", "sand"],
 	"snow": ["snow", "moor", "sand"],
 	"sand": ["sand", "moor", "snow"],
+	"road": ["road"],
 }
 const WATER_SWAP_COST := 1.0
 const LAND_SWAP_COST := 1.1
@@ -81,6 +86,32 @@ static func ground_kind(terrain: int, climate: int) -> String:
 		WorldState.Climate.DESERT:
 			return "sand"
 	return "moor"
+
+
+## The ground of a battlefield cell. terrain: the battle grid's "grass", "flowers" or "road";
+## climate: "temperate", "snow" or "desert".
+static func battle_ground_kind(terrain: String, climate: String) -> String:
+	if terrain == "road":
+		return "road"
+	match climate:
+		"snow":
+			return "snow"
+		"desert":
+			return "sand"
+	return "moor"
+
+
+## A battlefield obstacle picture ("battle_tree_1.png", "battle_rock_snow_1.png"...), or null.
+## kind: "tree" or "rock"; climate: "temperate", "snow" or "desert" (falls back to the temperate
+## pictures); variant: any non-negative number.
+static func battle_obstacle(kind: String, climate: String, variant: int) -> Texture2D:
+	var suffix := "" if climate == "temperate" else "_" + climate
+	var options := _variants("battle_" + kind + suffix)
+	if options.is_empty():
+		options = _variants("battle_" + kind)
+	if options.is_empty():
+		return null
+	return options[variant % options.size()]
 
 
 ## The ground tile for a cell corner: {texture, region}, or {} where no tileset can draw it (the

@@ -410,6 +410,12 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   `spiders`): the company and each warband shown as a small group, facing right, trimmed to their drawn pixels so
   they stand on their ring, and drawn one-to-one (`MapToken.native`). Without one, a token shows its leader's battle
   figure.
+- **Battlefields**: the battle grid uses the same ground, drawn on the same shifted grid, at 2 screen pixels per art
+  pixel (one 32 px tile per 64 px cell): moorland, snow or sand by the battle's climate, with a muddy road joined to
+  each (`road_moor`, `road_snow`, `road_sand`). Trees and rocks are `battle_tree_<n>.png` and `battle_rock_<n>.png`,
+  with `_snow` and `_desert` versions (falling back to the temperate ones), picked per cell and also mirrored. Where a
+  picture is missing, the battle keeps its code tiles and code trees. On snow the move marks, path dots and hover
+  outline are drawn darker, so they show on the white ground.
 - **Roads, tracks and rivers** are drawn in code as smooth curves: the path finder's staircase steps are eased into
   diagonals and the bends rounded.
 - **Palette**: everything uses one grimdark palette of 32 muted colours. PixelLab's pro tilesets take it directly;
@@ -481,6 +487,9 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--map-focus=X,Y`: the world map camera starts on that cell and stays there (to capture the far north or south)
 - `--enemies=FACTION[:TIER]`: (standalone battle) fights that faction (`bandits`, `orcs`, `goblins`, `undead`,
   `wolves`, `spiders`) at that strength (0 to 3; default 2)
+- `--battle-climate=C`: (standalone battle) the battlefield's climate: `temperate` (default), `snow` or `desert`
+- `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`
+  or `lair`
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn
 
 To run only the standalone battle from the command line: `... --path . res://scenes/battle.tscn -- --autoplay`.

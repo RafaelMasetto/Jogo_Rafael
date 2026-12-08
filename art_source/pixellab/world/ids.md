@@ -28,3 +28,8 @@ All map objects: basic mode, high top-down, medium shading, medium detail.
 | `water_grass_pro.png/.json` | tileset `d1b831b8-3659-40f8-8dbb-e5efc648536c` | first test (pro, bright meadow); too cheerful for the grimdark tone |
 | `hills_rejected.png` | object `4b6e3589-90fa-45e9-9647-49c4061b0bf5` | a green blob that reads as a face |
 | `hills_rejected_orange.png` | object `4b31dd4b-63dc-4ae2-bdd9-ea02b4f2b697` | orange mounds that read as haystacks |
+
+## Cost
+
+The Heartlands test patch used 41 PixelLab generations (515 left before, 474 after): 31 for the three
+tilesets (1 standard, 2 pro) and 10 for the map objects. The commit message of 3286825 says 47 by mistake.

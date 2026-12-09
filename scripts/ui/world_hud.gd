@@ -234,6 +234,15 @@ func show_town(town: Town) -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(sub)
 	_modal_box.add_child(_standing_row(town))
+	if town.is_sacked(Game.day()):
+		var sacked := UIStyle.wrapped_label(tr("Raiders sacked %s: nobody to hire and nothing to buy until day %d.") % [town.display_name, town.sacked_until], 14, UIStyle.BAD)
+		sacked.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_modal_box.add_child(sacked)
+	var raid := Game.defense_of(town)
+	if not raid.is_empty():
+		var coming := UIStyle.wrapped_label(tr("A raid is coming: %s will fall on %s on day %d.") % [str(raid.get("party_name", "")), town.display_name, int(raid.get("due_day", Game.day()))], 14, ContractTypes.color("defense"))
+		coming.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_modal_box.add_child(coming)
 
 	# Tavern (castles have none: their soldiers serve the house)
 	_modal_box.add_child(HSeparator.new())

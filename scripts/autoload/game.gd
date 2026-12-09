@@ -51,7 +51,7 @@ extends Node
 ##                        starting settlement's first offers, then the nearest settlements' (for testers
 ##                        and screenshots of the contracts journal)
 ##   --contract-types=A,B with --take-contract: only offers of those kinds, one of each (warband, hunt,
-##                        bounty, lair, stolen, rescue, caravan, escort, cargo; see ContractTypes)
+##                        bounty, lair, stolen, rescue, caravan, escort, cargo, defense; see ContractTypes)
 
 signal log_added(text: String)
 
@@ -427,9 +427,11 @@ func _pay_wages(on_day: int) -> void:
 
 func visit_town(town: Town) -> void:
 	_arrive_with_escort(town)
-	if day() - town.recruits_day >= 3:
+	if town.is_sacked(day()):
+		pass  # nothing to hire or buy until it recovers
+	elif day() - town.recruits_day >= 3:
 		town.refresh_recruits(rng, day(), Glory.extra_recruits(glory), Glory.recruit_xp(glory))
-	if day() - town.market_day >= 3:
+	if not town.is_sacked(day()) and day() - town.market_day >= 3:
 		town.refresh_market(rng, day())
 	_refresh_contract_offers(town)
 	autosave()
@@ -604,6 +606,8 @@ func accept_contract(town: Town, index := 0) -> bool:
 	var lair := world.lair_by_id(int(c.get("lair_id", -1)))
 	if ContractTypes.is_escort(c):
 		_start_escort(c, town)
+	elif ContractTypes.is_defense(c):
+		_start_raid(c, town)
 	elif lair != null:
 		c["army_size"] = lair.garrison.size()
 		c["faction"] = lair.faction()
@@ -858,6 +862,123 @@ func escort_client_text(d: Dictionary) -> String:
 	return tr("%s, %s") % [client.display_name, client.full_title().to_lower()]
 
 
+# ------------------------------------------------------------------ town defense (step 6d)
+
+## The open defense contract of a settlement (a raid coming on it), or {}.
+func defense_of(town: Town) -> Dictionary:
+	for c in contracts:
+		if ContractTypes.is_defense(c) and not c.get("done", false) and int(c.get("dest_id", -1)) == town.id:
+			return c
+	return {}
+
+
+## A settlement fears a raid: the warband (a tier by the settlement's kind, raiders of
+## ContractTypes.RAIDERS) does not exist yet; it sets out when the contract is taken, and arrives on
+## the last day. Only rumours about it, as for any warband.
+func _make_defense_offer(town: Town) -> Dictionary:
+	var key := absi(hash([town.id, "raid", day()]))
+	var top := 1 if town.kind == "village" else 2
+	var tier := mini(top - (key % 2), maxi(0, Glory.max_target_tier(glory, town.kind)))
+	var faction: String = ContractTypes.RAIDERS[key % ContractTypes.RAIDERS.size()]
+	var size: int = (GameData.FACTIONS[faction]["tiers"][tier] as Array).size()
+	var info: Dictionary = ContractTypes.TYPES["defense"]
+	var reward := int(round(((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
+	var est := rough_estimate(tier, size, key)
+	var days := ContractTypes.RAID_DAYS.x + key % (ContractTypes.RAID_DAYS.y - ContractTypes.RAID_DAYS.x + 1)
+	return {
+		"id": _new_contract_id(),
+		"type": "defense",
+		"party_id": -1,
+		"lair_id": -1,
+		"dest_id": town.id,
+		"party_name": town.display_name,
+		"reward": reward,
+		"tier": tier,
+		"leagues": 0,
+		"direction": 0,
+		"days": days,
+		"faction": faction,
+		"est_tier": est["tier_low"],
+		"est_size": est["size_band"],
+		"posted_day": day(),
+		"expires_day": day() + OFFER_DAYS,
+	}
+
+
+## Taking a defense: the raiders set out ContractTypes.RAID_LEAGUES away and march on the settlement,
+## to arrive on the contract's last day ("raid_day"); the contract is then against them, like any
+## warband: beaten on the road or at the walls, it is done.
+func _start_raid(c: Dictionary, town: Town) -> void:
+	var town_pos := world.cell_center(town.cell)
+	var party: EnemyParty = null
+	for tries in 30:
+		var leagues := rng.randf_range(ContractTypes.RAID_LEAGUES.x, ContractTypes.RAID_LEAGUES.y)
+		var angle := rng.randf() * TAU
+		var cell := world.world_to_cell(town_pos + Vector2.from_angle(angle) * leagues * 3.0 * WorldState.TILE)
+		if not world.in_bounds(cell) or not world.is_walkable(cell) or world.astar.get_id_path(cell, town.cell).is_empty():
+			continue
+		party = world.spawn_party_near(rng, int(c.get("tier", 1)), str(c.get("faction", "bandits")), cell)
+		if party != null:
+			break
+	if party == null:  # nowhere to come from: it sets out next to the settlement
+		party = world.spawn_party_near(rng, int(c.get("tier", 1)), str(c.get("faction", "bandits")), town.cell)
+	if party == null:
+		return
+	party.raid_cell = town.cell
+	party.raid_day = float(c.get("due_day", day())) + 0.5
+	party.mode = EnemyParty.Mode.RAID
+	c["party_id"] = party.id
+	c["party_name"] = party.display_name
+	c["army_size"] = party.army.size()
+	c["leagues"] = maxi(1, roundi(party.pos.distance_to(town_pos) / WorldState.TILE / 3.0))
+	c["direction"] = _direction_index(party.pos - town_pos)
+
+
+## A raid that reached its settlement with nobody there to stop it sacks it (called as the map moves).
+func check_raids() -> void:
+	if world == null:
+		return
+	for i in range(contracts.size() - 1, -1, -1):
+		var c: Dictionary = contracts[i]
+		if not ContractTypes.is_defense(c) or c.get("done", false):
+			continue
+		var party := world.party_by_id(int(c.get("party_id", -1)))
+		var town := escort_dest(c)
+		if party == null or town == null:
+			continue
+		if party.pos.distance_to(world.cell_center(town.cell)) < WorldState.TILE * 0.75:
+			_sack(c, town, party)
+
+
+## The raiders sack the settlement: no recruits or market for ContractTypes.SACK_DAYS days, the
+## contract fails (as a failed one, for the standing) and the raiders ride off with their plunder.
+func _sack(c: Dictionary, town: Town, party: EnemyParty) -> void:
+	town.sacked_until = day() + ContractTypes.SACK_DAYS
+	town.recruits.clear()
+	town.market.clear()
+	town.recruits_day = -100  # both come back on the first visit once it has recovered
+	town.market_day = -100
+	contracts.erase(c)
+	world.remove_party(party.id)
+	add_log("[color=#ff8a70]%s[/color]" % tr("%s fell on %s with nobody to stop them and sacked it. The contract from %s is lost.") % [
+		party.display_name, town.display_name, town.display_name])
+	change_reputation(town, Reputation.CONTRACT_FAILED, Reputation.CONTRACT_FAILED_HOUSE, "contract_failed")
+
+
+## A fight with the raiders within a league of the settlement they march on is fought at its walls:
+## among its fences and huts ("terrain" settlement), with its militia beside the company whatever its
+## standing ("defended_id", see _add_militia).
+func _raid_at_walls(battle: Dictionary, party: EnemyParty) -> void:
+	var c := open_contract_against(party.id)
+	if not ContractTypes.is_defense(c):
+		return
+	var town := escort_dest(c)
+	if town == null or world.player_pos.distance_to(world.cell_center(town.cell)) > Allies.MILITIA_RANGE * 3.0 * WorldState.TILE:
+		return
+	battle["terrain"] = "settlement"
+	battle["defended_id"] = town.id
+
+
 # ------------------------------------------------------------------ Glory (step 5d)
 
 ## Adds Glory; a new tier goes in the journal.
@@ -1007,6 +1128,8 @@ func contract_deed(c: Dictionary) -> String:
 	match ContractTypes.type_of(c):
 		"caravan", "escort":
 			return tr("%s to %s") % [str(c.get("client_name", "")), str(c.get("party_name", ""))]
+		"defense":
+			return tr("the raid on %s") % str(c.get("town", c.get("dest_name", "")))
 		"bounty":
 			return str(c.get("chief", c.get("party_name", "")))
 		"stolen":
@@ -1095,6 +1218,11 @@ func open_contract_for(d: Dictionary) -> Dictionary:
 func _target_exists(d: Dictionary) -> bool:
 	if world == null:
 		return false
+	if ContractTypes.is_defense(d):
+		# The offer: the settlement; the contract: the raiders marching on it.
+		if int(d.get("party_id", -1)) >= 0:
+			return world.party_by_id(int(d["party_id"])) != null
+		return escort_dest(d) != null
 	if ContractTypes.is_escort(d):
 		return escort_dest(d) != null
 	if ContractTypes.targets_lair(d):
@@ -1235,6 +1363,8 @@ func _check_contracts() -> void:
 			add_log("[color=#ff8a70]%s[/color]" % tr("%s was not seen again: the contract from %s is void.") % [
 				c["party_name"], c["town"]])
 			contracts.remove_at(i)
+		elif ContractTypes.is_defense(c):
+			continue  # it ends when the raiders are beaten or sack the settlement (check_raids)
 		elif day() > int(c.get("due_day", day())):
 			if ContractTypes.is_escort(c):
 				add_log("[color=#ff8a70]%s[/color]" % tr("Time ran out on the contract from %s: %s hires other blades for the road. No pay.") % [
@@ -1270,6 +1400,8 @@ func _fulfil_contract(c: Dictionary) -> void:
 				contract_deed(c), town, reward]
 		"rescue":
 			text = tr("The captives are free! Bring them home to %s to collect %d gold; they slow the company a little.") % [town, reward]
+		"defense":
+			text = tr("The raid is broken! %s is safe: collect %d gold there.") % [town, reward]
 		_:
 			text = tr("Contract fulfilled! Return to %s to collect %d gold.") % [town, reward]
 	add_log("[color=#e0b060]%s[/color]" % text)
@@ -1384,6 +1516,14 @@ func _refresh_contract_offers(town: Town) -> void:
 			if world.astar.get_id_path(town.cell, dest.cell).is_empty():
 				continue
 			candidates.append({"type": type, "dest": dest, "dist": d * 1.5})
+	# A raid on the settlement itself is news, not a target found nearby: now and then (RAID_CHANCE, the
+	# same each OFFER_DAYS) it goes up first; never while one is on the board or coming, nor while the
+	# settlement is still sacked.
+	if allowed.has("defense") and max_tier >= 0 and not town.is_sacked(day()) and defense_of(town).is_empty() \
+			and not on_board.has("defense") and absi(hash([town.id, "raid news", floori(day() / float(OFFER_DAYS))])) % 100 < int(ContractTypes.RAID_CHANCE * 100):
+		taken["r%d" % town.id] = true
+		on_board["defense"] = true
+		town.contract_offers.append(_make_defense_offer(town))
 	candidates.sort_custom(func(a, b): return a["dist"] < b["dist"])
 	while town.contract_offers.size() < want:
 		var pick: Dictionary = {}
@@ -1402,7 +1542,9 @@ func _refresh_contract_offers(town: Town) -> void:
 			break
 		taken[_target_key(pick)] = true
 		on_board[pick["type"]] = true
-		if pick.get("dest") is Town:
+		if pick.get("raid") is Town:
+			town.contract_offers.append(_make_defense_offer(town))
+		elif pick.get("dest") is Town:
 			town.contract_offers.append(_make_escort_offer(town, pick["dest"], pick["type"]))
 		else:
 			town.contract_offers.append(_make_offer(town, pick.get("party"), pick["type"], pick.get("lair")))
@@ -1421,6 +1563,10 @@ func offers_wanted(town: Town) -> int:
 
 ## "p12" for a warband, "l3" for a lair, "d5" for an escort's destination: one offer per target on a board.
 func _target_key(d: Dictionary) -> String:
+	if d.get("raid") is Town:
+		return "r%d" % d["raid"].id
+	if ContractTypes.is_defense(d):
+		return "r%d" % int(d.get("dest_id", -1))
 	if d.get("dest") is Town:
 		return "d%d" % d["dest"].id
 	if ContractTypes.is_escort(d):
@@ -1508,6 +1654,10 @@ func contract_offer_text(town: Town, offer: Dictionary) -> String:
 		"rescue":
 			text = tr("%s took people from %s. %s pays %d gold to bring them home; they are held by %s (%s), some %d leagues to the %s.") % [
 				_capitalized(target_phrase(offer)), town.display_name, giver, reward, target_phrase(offer), est, leagues, where]
+		"defense":
+			text = tr("%s of %s pays %d gold to defend it: raiders (%s, %s) will fall on it in %d days. Meet them on the road, or wait at the walls with the militia.") % [
+				giver, town.display_name, reward, GameData.faction_name(str(offer.get("faction", "bandits"))).to_lower(), est,
+				int(offer.get("days", 3))]
 		"caravan":
 			text = tr("%s of %s pays %d gold to guard the caravan of %s to %s, some %d leagues to the %s. The road is watched: %s (%s).") % [
 				giver, town.display_name, reward, escort_client_text(offer), name, leagues, where,
@@ -1529,6 +1679,9 @@ func contract_offer_text(town: Town, offer: Dictionary) -> String:
 
 ## The short line under an offer on the board: the rumours and where the target is.
 func offer_where_text(offer: Dictionary) -> String:
+	if ContractTypes.is_defense(offer):
+		return tr("%s: %s; they arrive in %d days") % [GameData.faction_name(str(offer.get("faction", "bandits"))),
+			estimate_text(offer_estimate(offer)), int(offer.get("days", 3))]
 	if ContractTypes.is_escort(offer):
 		return tr("to %s, some %d leagues to the %s; the road is watched: %s (%s)") % [str(offer["party_name"]), int(offer["leagues"]),
 			_direction_name(int(offer.get("direction", 0))), GameData.faction_name(str(offer.get("faction", "bandits"))).to_lower(),
@@ -1585,6 +1738,7 @@ func start_battle(party: EnemyParty) -> void:
 		"loot": _roll_gold_loot(party.army),
 		"battle_seed": rng.randi(),
 	}
+	_raid_at_walls(pending_battle, party)
 	_add_escort(pending_battle)
 	_add_militia(pending_battle)
 	print("BATTLE: day=%.2f | %s (%s) | enemies=%d | company=%d | allies=%d" % [
@@ -1640,6 +1794,9 @@ func _add_escort(battle: Dictionary) -> void:
 ## do not move).
 func _add_militia(battle: Dictionary) -> void:
 	var town := militia_town(world.player_pos)
+	var defended := int(battle.get("defended_id", -1))
+	if defended >= 0 and defended < world.towns.size():
+		town = world.towns[defended]  # its own walls: its people fight whatever they think of the company
 	if town == null:
 		return
 	var dice := RandomNumberGenerator.new()

@@ -11,7 +11,7 @@ const DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 var width := 0
 var height := 0
 var blocked := {}     # Vector2i -> true (tiles nobody can step on)
-var obstacles := {}   # Vector2i -> "tree" | "rock"
+var obstacles := {}   # Vector2i -> "tree" | "rock" | "fence" | "hut" | "crates" (the last three at a settlement)
 var terrain := {}     # Vector2i -> "grass" | "flowers" | "road"
 ## "temperate", "snow" or "desert" (the colours of the ground and obstacles).
 var climate := "temperate"
@@ -29,7 +29,8 @@ var _hover_cell := Vector2i(-1, -1)
 
 
 ## Generates a random map with trees and rocks (and a road on the "field").
-## kind: "field", "forest", "hills" or "lair" (the most crowded) — changes the amount of obstacles.
+## kind: "field", "forest", "hills", "lair" (the most crowded) or "settlement" (fighting at a settlement's
+## walls: fences, huts and stacked crates, a track through it) — changes the amount and kind of obstacles.
 ## climate: "temperate", "snow" or "desert" — changes the ground and obstacle colours.
 ## The two columns on each edge stay clear for deploying the troops.
 func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field", new_climate: String = "temperate") -> void:
@@ -52,12 +53,15 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 		min_obstacles = 14
 		max_obstacles = 18
 		tree_chance = 0.45
+	elif kind == "settlement":
+		min_obstacles = 11
+		max_obstacles = 15
 
 	terrain.clear()
 	for y in h:
 		for x in w:
 			terrain[Vector2i(x, y)] = "flowers" if rng.randf() < 0.12 else "grass"
-	if kind == "field":
+	if kind == "field" or kind == "settlement":
 		var road_y := rng.randi_range(2, h - 3)
 		for x in w:
 			terrain[Vector2i(x, road_y)] = "road"
@@ -76,7 +80,7 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 			if blocked.has(c) or terrain[c] == "road":
 				continue
 			blocked[c] = true
-			obstacles[c] = "tree" if rng.randf() < tree_chance else "rock"
+			obstacles[c] = _settlement_obstacle(rng) if kind == "settlement" else ("tree" if rng.randf() < tree_chance else "rock")
 		if _all_connected():
 			break
 
@@ -84,6 +88,18 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 	for c in terrain:
 		_tile_tex[c] = PixelArt.ground_texture(terrain[c], rng.randi_range(0, 3), climate)
 	queue_redraw()
+
+
+## What stands at a settlement's edge: mostly fences, some huts and stacked crates, a few trees.
+static func _settlement_obstacle(rng: RandomNumberGenerator) -> String:
+	var roll := rng.randf()
+	if roll < 0.45:
+		return "fence"
+	if roll < 0.65:
+		return "hut"
+	if roll < 0.85:
+		return "crates"
+	return "tree"
 
 
 # ------------------------------------------------------------------ geometry

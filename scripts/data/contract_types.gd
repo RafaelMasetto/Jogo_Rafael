@@ -16,6 +16,9 @@ extends RefCounted
 ##   cargo: carry a valuable cargo (a strongbox, silver, a relic) to another settlement, towns, cities and
 ##     castles; its wagon stands among the company in battle, and the cargo is lost if it is broken open
 ##     or the company retreats; thieves hear of it and give chase from farther away.
+##   defense: a raid is coming: a warband marches on the settlement and arrives on a known day; beat it on
+##     the road or at the walls (with the militia), villages and towns. If it finds the settlement
+##     undefended, it sacks it: no recruits or market for SACK_DAYS days, and the contract fails.
 ## Escorts (caravan, escort, cargo) have no warband or lair as their target but a destination ("dest_id"):
 ## the client and their guards walk with the company and fight beside it (Allies); the client must
 ## live (a VIP in battle). The pay comes on arrival; a fallen client loses the contract at once.
@@ -32,13 +35,14 @@ const TYPES := {
 	"caravan": {"name": "Caravan guard", "pay": 1.0, "bonus": 30, "extra_days": 1, "color": Color(0.86, 0.72, 0.42)},
 	"escort": {"name": "Bodyguard", "pay": 1.15, "bonus": 50, "extra_days": 1, "color": Color(0.78, 0.62, 0.86)},
 	"cargo": {"name": "Valuable cargo", "pay": 1.25, "bonus": 60, "extra_days": 0, "color": Color(0.72, 0.76, 0.8)},
+	"defense": {"name": "Defense", "pay": 1.2, "bonus": 40, "extra_days": 0, "color": Color(0.84, 0.46, 0.36)},
 }
-const ORDER := ["warband", "hunt", "bounty", "lair", "stolen", "rescue", "caravan", "escort", "cargo"]
+const ORDER := ["warband", "hunt", "bounty", "lair", "stolen", "rescue", "caravan", "escort", "cargo", "defense"]
 
 ## Which kinds of contract each kind of settlement posts.
 const BY_SETTLEMENT := {
-	"village": ["hunt", "rescue", "stolen", "warband"],
-	"town": ["bounty", "stolen", "warband", "hunt", "caravan", "escort", "cargo"],
+	"village": ["hunt", "rescue", "stolen", "warband", "defense"],
+	"town": ["bounty", "stolen", "warband", "hunt", "caravan", "escort", "cargo", "defense"],
 	"city": ["lair", "bounty", "warband", "caravan", "escort", "cargo"],
 	"castle": ["lair", "bounty", "warband", "escort", "cargo"],
 }
@@ -75,6 +79,15 @@ const CARGOES := ["a sealed strongbox", "a load of silver", "a holy relic", "the
 	"a chest of spices", "the bishop's plate", "a casket of gems"]
 ## Thieves (THIEVES) notice a company carrying a valuable cargo from this much farther away.
 const CARGO_DETECT := 1.6
+## A raid (defense): it arrives this many days after the contract is taken; it sets out this many leagues
+## away; a settlement it sacks has no recruits or market for SACK_DAYS days.
+const RAID_DAYS := Vector2i(3, 5)
+const RAID_LEAGUES := Vector2i(4, 6)
+const SACK_DAYS := 5
+## Who raids a settlement.
+const RAIDERS := ["bandits", "bandits", "orcs", "goblins"]
+## How often a village or town that posts new offers has news of a raid coming (a defense offer).
+const RAID_CHANCE := 0.35
 ## Who watches the road for an escort (one warband is sent to waylay it).
 const ROAD_WATCHERS := ["bandits", "bandits", "orcs", "goblins"]
 
@@ -106,6 +119,11 @@ static func is_escort(d: Dictionary) -> bool:
 	return ESCORTS.has(type_of(d))
 
 
+## A raid on the settlement that gives the contract (defense)?
+static func is_defense(d: Dictionary) -> bool:
+	return type_of(d) == "defense"
+
+
 static func cargo_name(index: int) -> String:
 	return Loc.t(CARGOES[posmod(index, CARGOES.size())])
 
@@ -134,7 +152,7 @@ static func lair_types(faction: String) -> Array:
 
 ## Draws a contract's marker centred on "c": a diamond (warband), a claw-like triangle pointing down
 ## (hunt), a ringed cross (bounty), a square (lair), a coin (stolen goods), a ring (rescue), a cart wheel
-## (caravan), a crown (escort) or a strongbox (cargo).
+## (caravan), a crown (escort), a strongbox (cargo) or a shield (defense).
 ## "r" is about half its width.
 static func draw_marker(ci: CanvasItem, type: String, c: Vector2, r := 7.0) -> void:
 	var col := color(type)
@@ -172,6 +190,13 @@ static func draw_marker(ci: CanvasItem, type: String, c: Vector2, r := 7.0) -> v
 			ci.draw_rect(box, dark, false, 1.0)
 			ci.draw_line(c + Vector2(-r, -r * 0.1), c + Vector2(r, -r * 0.1), dark, 1.0)
 			ci.draw_rect(Rect2(c + Vector2(-1.5, -r * 0.25), Vector2(3, 4)), dark)
+		"defense":
+			# A shield.
+			var shield := PackedVector2Array([c + Vector2(-r * 0.85, -r * 0.8), c + Vector2(r * 0.85, -r * 0.8),
+				c + Vector2(r * 0.85, r * 0.1), c + Vector2(0, r), c + Vector2(-r * 0.85, r * 0.1)])
+			ci.draw_colored_polygon(shield, col)
+			shield.append(shield[0])
+			ci.draw_polyline(shield, dark, 1.0, true)
 		"escort":
 			# A crown.
 			var crown := PackedVector2Array([c + Vector2(-r, r * 0.6), c + Vector2(-r, -r * 0.5), c + Vector2(-r * 0.45, 0),

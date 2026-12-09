@@ -192,6 +192,9 @@ func _task_text(c: Dictionary, town_name: String) -> String:
 		"caravan":
 			return tr("Guard the caravan of %s on the road to %s, marked on the map. In every fight on the way %s must live; the pay comes on arrival.") % [
 				str(c.get("client_name", "")), name, str(c.get("client_name", ""))]
+		"defense":
+			return tr("Defend %s: %s, marked on the map, will fall on it on day %d. Beat them on the road, or wait at the walls, where the militia fights beside the company; then collect the pay there.") % [
+				town_name, name, int(c.get("due_day", Game.day()))]
 		"cargo":
 			return tr("Carry %s safely to %s, marked on the map. Its wagon stands among the company in every fight: if it is broken open, or the company retreats, the cargo is lost. Thieves hear of it from farther away. The pay comes on arrival.") % [
 				str(c.get("client_name", "")), name]
@@ -382,6 +385,8 @@ func _progress(c: Dictionary, giver: Town) -> Control:
 		"rescue":
 			fight = tr("Free the people held by %s") % Game.target_phrase(c)
 			finish = tr("Bring them home to %s and collect %d gold") % [town_name, reward]
+		"defense":
+			fight = tr("Beat %s before they reach %s on day %d") % [name, town_name, int(c.get("due_day", Game.day()))]
 		"cargo":
 			fight = tr("Reach %s with %s") % [name, str(c.get("client_name", ""))]
 			finish = tr("Collect %d gold on arrival") % reward

@@ -108,6 +108,14 @@ or just open `project.godot` in an installed Godot 4.7.
   company retreats from a fight (or is routed), the cargo is lost and the contract with it. **Thieves** (bandits,
   orcs, goblins) hear of it: they notice the company and give chase from 1.6 times as far, and one of them waits
   on the road. Paid on arrival, at once.
+- **Town defense** (a shield: villages and towns): now and then a settlement has news of a raid coming and
+  posts it first on its board. Taking it sets the raiders (bandits, orcs or goblins; only rumours about how
+  strong) marching from 4 to 6 leagues away, to fall on the settlement on the contract's last day; they are
+  marked on the map and the settlement window and tooltip say when. Beat them anywhere: on the road, or at the
+  walls (within a league of the settlement), where the fight is among its fences, huts and crates and its
+  militia fight beside the company, whatever they think of it. Then collect the pay there. If the raiders reach
+  the settlement with nobody to stop them, they **sack** it and ride off with the plunder: no recruits or market
+  for 5 days, and the contract fails.
 - **The contracts journal** (`J`, or the contract button in the top bar, which shows how many and the most
   urgent one's days left, and turns red on its last day) lists the contracts on the left; the chosen one shows
   what to do, the target (its faction, the rumours, how far it is and the nearest
@@ -348,7 +356,8 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 - **Damage** = weapon damage − the target's Armor (armor + helmet; minimum 1). Piercing weapons ignore part of it.
 - **Spears** reach 2 tiles: you can attack from behind an ally.
 - The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks,
-  and a **lair** is cramped with both.
+  a **lair** is cramped with both, and a fight at a settlement's walls (a raid, see *World map*) is among
+  its **fences, huts and crates**.
 
 #### Zone of control
 
@@ -713,8 +722,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--vip`: (standalone battle, with `--allies`) the first ally must survive, as an escort's client:
   `--allies=merchant,caravan_guard,caravan_guard --vip`, or a cargo's wagon: `--allies=cargo_wagon --vip`
 - `--battle-climate=C`: (standalone battle) the battlefield's climate: `temperate` (default), `snow` or `desert`
-- `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`
-  or `lair`
+- `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`,
+  `lair` or `settlement` (a village's fences, huts and crates)
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn
 - `--take-contract[=N]`: a new campaign starts with N contracts already taken (1 by default, at most 3: the
   starting settlement's offers first, then the nearest ones'), to try the journal:
@@ -724,7 +733,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--reputation=N`: a new campaign starts with standing N (-100 to 100) with every settlement and house (10 is
   Liked, so their militia join the company's fights near their walls): `-- --new-game --reputation=30`
 - `--contract-types=A,B` with `--take-contract`: only offers of those kinds, one of each (warband, hunt, bounty,
-  lair, stolen, rescue, caravan, escort, cargo): `-- --new-game --take-contract=3 --contract-types=bounty,lair,rescue --open-menu=quest`
+  lair, stolen, rescue, caravan, escort, cargo, defense): `-- --new-game --take-contract=3 --contract-types=bounty,lair,rescue --open-menu=quest`
 - `--grant-xp=N`: a new campaign starts with N XP for every mercenary (450 XP is level 4, 1000 is level 6), to
   try level-ups and the talent tree without grinding battles; for example
   `-- --new-game --grant-xp=800 --open-menu=talents`

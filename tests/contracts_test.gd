@@ -58,6 +58,7 @@ func _ready() -> void:
 	_test_escort_saves()
 	_test_escort_journal()
 	_test_cargo()
+	_test_defense()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -375,7 +376,7 @@ func _take(count: int, bands_only := false) -> void:
 		while Game.contracts.size() < count and i < t.contract_offers.size():
 			# Escorts (step 6b) have their own test: visiting their destination would end them here.
 			var o: Dictionary = t.contract_offers[i]
-			if ContractTypes.is_escort(o) or (bands_only and ContractTypes.targets_lair(o)) or not Game.accept_contract(t, i):
+			if ContractTypes.is_escort(o) or ContractTypes.is_defense(o) or (bands_only and ContractTypes.targets_lair(o)) or not Game.accept_contract(t, i):
 				i += 1
 		if Game.contracts.size() >= count:
 			return
@@ -608,8 +609,8 @@ func _test_type_boards() -> void:
 				types[type] = true
 				if not ContractTypes.BY_SETTLEMENT[town.kind].has(type):
 					kinds_ok = false
-				if ContractTypes.is_escort(o):
-					continue  # escorts have no warband or lair: see _test_escort_boards
+				if ContractTypes.is_escort(o) or ContractTypes.is_defense(o):
+					continue  # escorts and defenses have no warband or lair yet: see their own tests
 				var lair := Game.world.lair_by_id(int(o.get("lair_id", -1)))
 				var party := Game.world.party_by_id(int(o.get("party_id", -1)))
 				var size := 0
@@ -1317,7 +1318,7 @@ func _test_escort_boards() -> void:
 	var one := true
 	var range_ok := true
 	var texts_ok := true
-	for s in [55, 56, 57, 58]:
+	for s in [55, 56, 57, 58, 59, 60]:
 		_start(s)
 		for t in _visited_towns():
 			var town: Town = t
@@ -1540,3 +1541,116 @@ func _test_cargo() -> void:
 	_check(Game.apply_save_dict(data) and Game.escort_client(Game.escort_contract()).is_object() and Game.escort_contract()["cargo"] is int,
 		"a cargo comes back from a save, wagon and all")
 	Game.contracts.clear()
+
+
+# ------------------------------------------------------------------ town defense (step 6d)
+
+## A defense offer at the first village or town, taken; returns the contract.
+func _take_defense() -> Dictionary:
+	var town: Town = null
+	for t in Game.world.towns:
+		if t.kind == "village" or t.kind == "town":
+			town = t
+			break
+	town.contract_offers.push_front(Game._make_defense_offer(town))
+	_check(Game.accept_contract(town, 0), "a defense contract is taken")
+	return _contract()
+
+
+## Moves a raid along until it is at its settlement or "days" have gone by (the company far away).
+func _march(party: EnemyParty, days: float) -> void:
+	var step := 0.02
+	var t := 0.0
+	while t < days and party.pos.distance_to(Game.world.cell_center(party.raid_cell)) > WorldState.TILE * 0.5:
+		party.update(step, Game.world, Vector2(-9999, -9999), true, Game.rng, 1.0, Game.time_days + t)
+		t += step
+
+
+func _test_defense() -> void:
+	# Boards: villages and towns post defenses, one per settlement, never at a castle or a city.
+	var posted := 0
+	var kinds_ok := true
+	var all_towns: Array = []
+	for s in [78, 79, 76]:
+		_start(s)
+		all_towns.append_array(_visited_towns())
+	for t in all_towns:
+		for o in t.contract_offers:
+			if ContractTypes.is_defense(o):
+				posted += 1
+				if not (t.kind == "village" or t.kind == "town") or int(o["dest_id"]) != t.id or o.get("party_id") != -1:
+					kinds_ok = false
+				if not Game.contract_offer_text(t, o).contains("will fall on it in %d days" % int(o["days"])):
+					kinds_ok = false
+	_check(posted > 0 and kinds_ok, "villages and towns post defenses of themselves (%d)" % posted)
+	Game.contracts.clear()
+
+	var c := _take_defense()
+	var town := Game.escort_dest(c)
+	var party := Game.world.party_by_id(int(c.get("party_id", -1)))
+	_check(party != null and party.is_raiding() and party.raid_cell == town.cell, "the raiders set out and march on the settlement")
+	var leagues: float = party.pos.distance_to(Game.world.cell_center(town.cell)) / WorldState.TILE / 3.0 if party != null else 0.0
+	_check(leagues >= ContractTypes.RAID_LEAGUES.x - 1.0 and leagues <= ContractTypes.RAID_LEAGUES.y + 1.0, "they set out %.1f leagues away" % leagues)
+	_check(int(c["due_day"]) - Game.day() >= ContractTypes.RAID_DAYS.x and is_equal_approx(party.raid_day, float(c["due_day"]) + 0.5),
+		"they arrive on the contract's last day")
+	_check(Game.contract_deed(c) == "the raid on %s" % town.display_name and Game.defense_of(town) == c, "the deed: the raid on the settlement")
+	# They arrive about on time.
+	var before := party.pos
+	_march(party, 0.5)
+	_check(party.pos != before and party.mode == EnemyParty.Mode.RAID, "they march")
+	_march(party, float(c["due_day"]) - Game.time_days + 1.0)
+	_check(party.pos.distance_to(Game.world.cell_center(town.cell)) <= WorldState.TILE * 0.75, "they reach the settlement")
+	# Nobody there: sacked.
+	var rep := Game.town_reputation(town)
+	Game.check_raids()
+	_check(Game.contracts.is_empty() and Game.world.party_by_id(party.id) == null, "the raid sacks the settlement and rides off; the contract fails")
+	_check(town.is_sacked(Game.day()) and town.recruits.is_empty() and town.market.is_empty(), "no recruits or market for a while")
+	_check(Game.town_reputation(town) == rep + Reputation.CONTRACT_FAILED and _last_log(4).contains("sacked"), "the journal and the standing")
+	Game.visit_town(town)
+	_check(town.recruits.is_empty() and town.market.is_empty(), "a visit while sacked brings nothing")
+	_check(town.contract_offers.all(func(o): return not ContractTypes.is_defense(o)), "no defense offer while it is sacked")
+	Game.advance_time(float(ContractTypes.SACK_DAYS + 1), false)
+	Game.visit_town(town)
+	_check(not town.is_sacked(Game.day()) and (not town.recruits.is_empty() or not town.has_tavern()) and not town.market.is_empty(), "it recovers")
+
+	# Beaten on the road: done, paid in the settlement.
+	c = _take_defense()
+	town = Game.escort_dest(c)
+	party = Game.world.party_by_id(int(c["party_id"]))
+	Game.advance_time(2.0, false)
+	_check(Game.contracts.has(c), "no deadline while the raiders are still out")
+	Game.world.player_pos = party.pos
+	var battle := {"battle_seed": 2}
+	Game._raid_at_walls(battle, party)
+	_check(not battle.has("defended_id"), "far from the walls: an ordinary battlefield")
+	Game.world.player_pos = Game.world.cell_center(town.cell) + Vector2(WorldState.TILE, 0)
+	Game._raid_at_walls(battle, party)
+	Game._add_militia(battle)
+	_check(battle.get("terrain") == "settlement" and battle.get("defended_id") == town.id, "at the walls: the settlement's battlefield")
+	_check(battle.get("allies_from") == town.display_name and not battle.get("allies", []).is_empty(),
+		"its militia fight beside the company, whatever its standing (%s)" % Reputation.level_name(Game.town_reputation(town)))
+	_fight_party(party, GameData.Outcome.VICTORY)
+	_check(c.get("done", false) and _last_log(4).contains("The raid is broken"), "the raid is broken")
+	var gold := Game.gold
+	Game.claim_contracts(town)
+	_check(Game.contracts.is_empty() and Game.gold == gold + int(c["reward"]), "the pay")
+
+	# Saves: the raid and the sack.
+	c = _take_defense()
+	town = Game.escort_dest(c)
+	town.sacked_until = Game.day() + 2
+	var data: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	Game.apply_save_dict(data)
+	var back := Game.world.party_by_id(int(c["party_id"]))
+	_check(back != null and back.is_raiding() and back.raid_cell == town.cell and is_equal_approx(back.raid_day, float(c["due_day"]) + 0.5),
+		"a raid comes back from a save")
+	_check(Game.world.towns[town.id].is_sacked(Game.day()), "and a sacked settlement")
+	# The journal.
+	QuestView.selected_id = int(Game.contracts[0]["id"])
+	var view := QuestView.new()
+	add_child(view)
+	_check(_has_text(view, "Defense") and _has_text(view, "on day %d" % int(c["due_day"])) and _fits(view), "the journal shows the raid and when it comes")
+	view.free()
+	QuestView.selected_id = -1
+	Game.contracts.clear()
+	Game.world.towns[town.id].sacked_until = -1

@@ -180,10 +180,12 @@ func _advance(dd: float) -> void:
 	var can_detect := Game.encounter_grace <= 0.0
 	for p in world.parties:
 		var party: EnemyParty = p
-		party.update(dd, world, world.player_pos, can_detect, Game.rng, Game.detect_factor())
+		party.update(dd, world, world.player_pos, can_detect, Game.rng, Game.detect_factor(), Game.time_days)
 
 	if _check_encounter():
 		return
+	# A raid that reaches its settlement with nobody there to stop it sacks it (Game.check_raids).
+	Game.check_raids()
 	if world.player_path.is_empty() and not camping:
 		paused = true
 		var at_lair := target_lair != null and world.lair_by_id(target_lair.id) != null
@@ -614,6 +616,11 @@ func settlement_tooltip(town: Town) -> String:
 	for c in Game.contracts:
 		if ContractTypes.is_escort(c) and Game.escort_dest(c) == town:
 			lines.append(contract_line(c))
+	if town.is_sacked(Game.day()):
+		lines.append(tr("Sacked by raiders: nobody to hire or trade with until day %d") % town.sacked_until)
+	var raid := Game.defense_of(town)
+	if not raid.is_empty():
+		lines.append(tr("A raid is coming on day %d") % int(raid.get("due_day", Game.day())))
 	if Reputation.level(Game.town_reputation(town)) >= Reputation.LIKED:
 		lines.append(tr("Its militia fight beside the company within a league of its walls") if town.kind != "castle" \
 			else tr("Its men-at-arms fight beside the company within a league of its walls"))

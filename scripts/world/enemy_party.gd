@@ -4,7 +4,8 @@ extends RefCounted
 ## (see GameData.FACTIONS). Wanders near its home (its lair, if it came from one) and chases
 ## the company when it comes close.
 
-enum Mode { IDLE, WANDER, CHASE }
+## RAID: marching on a settlement (raid_cell) to arrive on raid_day (a defense contract).
+enum Mode { IDLE, WANDER, CHASE, RAID }
 
 const DETECT_RANGE := 6.0    # in tiles
 const GIVE_UP_RANGE := 10.0
@@ -27,6 +28,9 @@ var path: Array = []
 var mode: int = Mode.IDLE
 var idle_left := 0.0
 var repath_left := 0.0
+## A raid: the settlement's cell it marches on (-1, -1 when it does not) and the day it means to arrive.
+var raid_cell := Vector2i(-1, -1)
+var raid_day := 0.0
 
 
 static func create(new_id: int, new_tier: int, rng: RandomNumberGenerator, new_faction := "bandits") -> EnemyParty:
@@ -107,8 +111,8 @@ static func summarize(classes: Array) -> String:
 
 
 ## "detect": how much farther than usual thieves (ContractTypes.THIEVES) notice the company: more while it
-## carries a valuable cargo (Game.detect_factor).
-func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool, rng: RandomNumberGenerator, detect := 1.0) -> void:
+## carries a valuable cargo (Game.detect_factor). "now": the day (Game.time_days), for a raid's march.
+func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool, rng: RandomNumberGenerator, detect := 1.0, now := 0.0) -> void:
 	var dist := pos.distance_to(player_pos) / WorldState.TILE
 	var keen := detect if ContractTypes.THIEVES.has(faction) else 1.0
 
@@ -117,6 +121,8 @@ func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool,
 			mode = Mode.IDLE
 			idle_left = 0.3
 			path = []
+			if is_raiding():
+				mode = Mode.RAID
 		else:
 			repath_left -= dd
 			if repath_left <= 0.0 or path.is_empty():
@@ -125,6 +131,9 @@ func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool,
 		mode = Mode.CHASE
 		_path_to_player(world, player_pos)
 
+	if is_raiding() and mode != Mode.CHASE:
+		_march(dd, world, now)
+		return
 	if mode == Mode.IDLE:
 		idle_left -= dd
 		if idle_left <= 0.0:
@@ -141,6 +150,26 @@ func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool,
 	if mode != Mode.IDLE:
 		var speed := CHASE_SPEED if mode == Mode.CHASE else WANDER_SPEED
 		pos = world.travel(pos, path, speed * dd)
+
+
+func is_raiding() -> bool:
+	return raid_cell.x >= 0
+
+
+## A raid marches on its settlement at the pace that brings it there on raid_day (never faster than a
+## chase, never slower than a crawl); a raid that is late hurries.
+func _march(dd: float, world: WorldState, now: float) -> void:
+	if mode != Mode.RAID or path.is_empty():
+		mode = Mode.RAID
+		path = world.find_path(pos, raid_cell)
+		path.append(world.cell_center(raid_cell))
+	var left := 0.0
+	var prev := pos
+	for p in path:
+		left += prev.distance_to(p) / WorldState.TILE
+		prev = p
+	var speed := clampf(left / maxf(0.25, raid_day - now), 2.0, CHASE_SPEED)
+	pos = world.travel(pos, path, speed * dd)
 
 
 func _path_to_player(world: WorldState, player_pos: Vector2) -> void:
@@ -166,6 +195,8 @@ func to_dict() -> Dictionary:
 		"mode": mode,
 		"idle_left": idle_left,
 		"repath_left": repath_left,
+		"raid_cell": SaveSystem.cell_to_array(raid_cell),
+		"raid_day": raid_day,
 	}
 
 
@@ -190,7 +221,10 @@ static func from_dict(d: Dictionary) -> EnemyParty:
 	p.pos = SaveSystem.array_to_vec(d.get("pos"))
 	p.home = SaveSystem.array_to_cell(d.get("home"))
 	p.path = SaveSystem.array_to_points(d.get("path"))
-	p.mode = clampi(int(d.get("mode", Mode.IDLE)), Mode.IDLE, Mode.CHASE)
+	p.mode = clampi(int(d.get("mode", Mode.IDLE)), Mode.IDLE, Mode.RAID)
 	p.idle_left = float(d.get("idle_left", 0.0))
 	p.repath_left = float(d.get("repath_left", 0.0))
+	if d.has("raid_cell"):  # saves before version 17 had no raids
+		p.raid_cell = SaveSystem.array_to_cell(d["raid_cell"])
+		p.raid_day = float(d.get("raid_day", 0.0))
 	return p

@@ -127,6 +127,14 @@ Longer-term milestones are in the README (*Next steps*).
   - thieves (bandits, orcs, goblins) notice the company and give chase from 1.6 times as far
     (`Game.detect_factor`); one waits on the road;
   - the journal's cargo card, texts in both languages; the contracts test at 457 checks, the combat test at 206.
+- **Step 6d: town defense** (save version 17, `ContractTypes` defense; `EnemyParty` raids, `Town.sacked_until`):
+  - villages and towns now and then have news of a raid (35% of the time they post new offers), first on the
+    board; taken, the raiders (bandits, orcs, goblins) set out 4 to 6 leagues away and march to arrive on the
+    contract's last day (`EnemyParty.Mode.RAID`, paced to the day; they chase the company when they see it);
+  - beaten anywhere, the contract is done and paid in the settlement; within a league of its walls the battle is
+    among fences, huts and crates (`settlement` battlefield, PixelLab art) with its militia, whatever the
+    standing; raiders who reach it unopposed sack it: no recruits or market for 5 days, the contract fails;
+  - the raid in the journal, the settlement window and tooltip; the contracts test at 482 checks.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -186,7 +194,7 @@ Longer-term milestones are in the README (*Next steps*).
      up (their best contracts need Famous); from Proven on, taverns offer more and better recruits. The tier in
      the top bar and the company window, and a journal line for each new tier. A failed contract costs
      reputation, not Glory.
-6. **Allies in battle, escort and defense contracts**, in four parts, each played, tested and committed on its own:
+6. ~~**Allies in battle, escort and defense contracts**~~ Done (see *Done*), in four parts, each played, tested and committed on its own:
    - ~~**6a. Allies in battle.**~~ Done (see *Done*). Fighters on the company's side whom the AI drives: a green ring under them, green
      names in the log, their own colour in the turn order and *Ally* on their sheet. They surround, guard, pin and
      steady or shake morale like anyone on the company's side, but take no orders, earn no XP and never join the
@@ -205,7 +213,7 @@ Longer-term milestones are in the README (*Next steps*).
      Thieves hear of it: one warband is sent to waylay the company and others give chase from farther away. In
      battle the cargo wagon stands among the company: it cannot move or fight, and the enemies try to break into
      it; if it is broken open, or the company retreats, the cargo is lost and the contract fails;
-   - **6d. Town defense.** A settlement learns a raid is coming: a warband marches on it and arrives on a known
+   - ~~**6d. Town defense.**~~ Done (see *Done*). A settlement learns a raid is coming: a warband marches on it and arrives on a known
      day. The company can meet it on the road or wait at the walls, and there it fights at the settlement (fences
      and houses for cover) with the militia beside it. If the raid finds the settlement undefended, it is sacked:
      no recruits or market for a few days, and the contract fails.

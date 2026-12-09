@@ -31,6 +31,13 @@ var contract_offers: Array = []
 ## Items for sale in the market (ids from GameData.WEAPONS / ARMORS).
 var market: Array = []
 var market_day := -100
+## Sacked by a raid (ContractTypes "defense"): no recruits or market until this day.
+var sacked_until := -1
+
+
+## Still recovering from a raid that sacked it?
+func is_sacked(day: int) -> bool:
+	return day < sacked_until
 
 
 func kind_name() -> String:
@@ -156,6 +163,7 @@ func to_dict() -> Dictionary:
 		"recruits": people,
 		"recruits_day": recruits_day,
 		"contract_offers": contract_offers.duplicate(true),
+		"sacked_until": sacked_until,
 		"market": market.duplicate(),
 		"market_day": market_day,
 	}
@@ -190,4 +198,5 @@ static func from_dict(d: Dictionary) -> Town:
 		if GameData.item_slot(str(item_id)) != "":
 			t.market.append(str(item_id))
 	t.market_day = int(d.get("market_day", -100))  # old saves: the market opens on the next visit
+	t.sacked_until = int(d.get("sacked_until", -1))
 	return t

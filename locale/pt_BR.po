@@ -4092,3 +4092,38 @@ msgstr "Objeto"
 
 msgid "Objects"
 msgstr "Objetos"
+
+# ---- step 6d: town defense
+
+msgid "%s fell on %s with nobody to stop them and sacked it. The contract from %s is lost."
+msgstr "%s caiu sobre %s sem ninguém para detê-los e saqueou o lugar. O contrato de %s está perdido."
+
+msgid "the raid on %s"
+msgstr "o ataque a %s"
+
+msgid "The raid is broken! %s is safe: collect %d gold there."
+msgstr "O ataque foi rechaçado! %s está a salvo: receba %d de ouro lá."
+
+msgid "%s of %s pays %d gold to defend it: raiders (%s, %s) will fall on it in %d days. Meet them on the road, or wait at the walls with the militia."
+msgstr "%s de %s paga %d de ouro para defendê-la: saqueadores (%s, %s) vão atacar em %d dias. Enfrente-os na estrada, ou espere nos muros com a milícia."
+
+msgid "%s: %s; they arrive in %d days"
+msgstr "%s: %s; chegam em %d dias"
+
+msgid "Defend %s: %s, marked on the map, will fall on it on day %d. Beat them on the road, or wait at the walls, where the militia fights beside the company; then collect the pay there."
+msgstr "Defenda %s: %s, marcado no mapa, vai atacar no dia %d. Derrote-os na estrada, ou espere nos muros, onde a milícia luta ao lado da companhia; depois receba o pagamento lá."
+
+msgid "Beat %s before they reach %s on day %d"
+msgstr "Derrotar %s antes que cheguem a %s no dia %d"
+
+msgid "Raiders sacked %s: nobody to hire and nothing to buy until day %d."
+msgstr "Saqueadores pilharam %s: ninguém para contratar e nada para comprar até o dia %d."
+
+msgid "A raid is coming: %s will fall on %s on day %d."
+msgstr "Um ataque se aproxima: %s vai cair sobre %s no dia %d."
+
+msgid "Sacked by raiders: nobody to hire or trade with until day %d"
+msgstr "Pilhada por saqueadores: ninguém para contratar ou negociar até o dia %d"
+
+msgid "A raid is coming on day %d"
+msgstr "Um ataque chega no dia %d"

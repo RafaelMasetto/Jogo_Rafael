@@ -10,23 +10,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Last finished:** step 8d, icons and the missing-art list, and with it all of step 8, seven equipment slots
   (2026-12-09; the last save version is 20, from 8c).
 - **In progress:** nothing half done in the game code.
-- **Also under way:** step 10 (art). 10a is done: the target is written down (`docs/world_art_prompts.md`): the
-  figures keep today's size in art pixels and today's masters and gear, shown at 2x instead of 1.5x, with real
-  animation frames; the first draft's 96 px figures are withdrawn. 10b is under way: PixelLab dressing proved
-  far too dear (about 6 generations per item per animation), so gear is to follow the bare animation in code;
-  the first free test (`tools/anim_fit_test.gd`, on a fists-up idle) works where the pose stays near the rest
-  pose and tears a raised arm; on the arms-down `breathing-idle` (1 generation) the gear follows cleanly. In
-  10b: the walk works too (1 generation; trousers and boots clipped to the legs); the template hit recoil (1
-  generation) breaks the gear, since it brings its own stance; a custom v3 recoil from his own pose (1 generation)
-  works; a custom attack (1 generation) does not: he turns to profile, the swinging arm loses its sleeve and
-  the code-placed sword cannot swing. Next: the owner chooses how attacks and deaths are done (see 10b).
-- **Next:** 10b as above; then step 11, talent trees of their own (see *Progression* below). The art still missing
+- **Also finished:** steps 10b and 10c (2026-12-09): the human man's figure is animated in battle (idle, walk,
+  recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); every other set breathes as
+  before. Attacks and deaths stay tweens (the owner's choice), to be made better in 10e.
+- **Next:** 10d (the other 13 masters' animations, about 40 PixelLab generations, waits for the owner's yes), 10e
+  (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield); then step 11,
+  talent trees of their own (see *Progression* below). The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d and 8. Worth a battle to
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8 and 10c. Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
-  slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve).
+  slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve);
+  and a human man's idle, walk and recoil (10c).
 - **Loose ends:** the world art's last item (settlement window headers and event pictures) is open.
 
 ## Done
@@ -256,6 +252,26 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - window shots of the Company screen and the level-up at every screen shape, in both languages;
   - the README's gear, item tables, loot, saving, *Figures* and test sections brought up to date;
   - the progression test at 1370 checks.
+- **Step 10b: the test unit** (7 PixelLab generations, 275 left this cycle; sources and sheets in
+  `art_source/pixellab/step10/`):
+  - dressing items on animations in PixelLab costs about 6 generations per item per animation: far too dear with
+    seven slots, so PixelLab animates only the bare master and `tools/anim_fit.gd` fits every layer to each frame
+    (block matching of the body against the rest pose), for free;
+  - on the human man: the `breathing-idle` and `walking-8-frames` templates and a custom v3 recoil started from
+    his rotation fit cleanly (the trousers and boots trimmed to the legs); a fists-up idle, the `taking-punch`
+    template and a custom attack do not (they leave our stance, turn the head or swing an arm away);
+  - the owner's choice: idle, walk and hit animated; attacks and deaths stay tweens, to be made better (10e).
+- **Step 10c: animated figures, the human man first** (`Paperdoll.animations`, `BattleUnit.play_anim`), no new save
+  version:
+  - `tools/import_animations.gd` fits every layer of a set to its animations (`art_source/pixellab/anims/`) and
+    writes `assets/units/paperdoll/<set>/anim/<animation>/<layer>.png` strips and `anim/anims.json` (frames,
+    seconds per frame, the hands on each frame);
+  - the paper doll stacks a frame's layers as it stacks the still ones, with the weapon and shield at that frame's
+    hands; every picture of a figure shares one crop;
+  - in battle an animated figure loops its idle, walks while it moves (no hop) and recoils when struck (no shake);
+    the attack and the fall are the old tweens; sets with no animations breathe as before. Only the human man so
+    far;
+  - the progression test at 1430 checks.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -411,31 +427,27 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     sex, and every equipped item drawn on the model itself, changing its look (phases 1 and 2). In the new style
     each item layer needs every animation frame and has to line up with the base.
 
-    In three parts:
+    In six parts:
     - ~~**10a. The reference and the target.**~~ Done (see *Done*): the target is written down in
       `docs/world_art_prompts.md` (*What the reference taught*, *The target for battle figures*, *The test unit and
       its price*). The figures keep today's size in art pixels and today's masters and gear, shown at 2x instead of
       1.5x, with real animation frames;
-    - **10b. The test unit and a test battlefield** (PixelLab generations; the owner approves each spend). PixelLab
-      dressing costs about 6 generations per item per animation, far too dear with step 8's seven slots, so the
-      main way is free: PixelLab animates only the bare master, and `tools/anim_fit_test.gd` moves today's item
-      layers and the weapon with the body (see `docs/world_art_prompts.md`, *The free way*). Done so far: the
-      fight-stance idle (1 generation) and the first fitting test: gear that keeps the rest pose follows well, a
-      raised arm tears its sleeve; then a `breathing-idle` with the arms down (1 generation): the gear follows every
-      frame cleanly, so the free way works for idles; a walk (1 generation) works too once the trousers and boots
-      are clipped to the moving legs. The `taking-punch` template (1 generation) breaks: it brings its own hunched
-      stance and tilts the head, and the tool follows sliding parts, not turning ones. Then
-      a custom v3 recoil started from the rotation (1 generation) keeps our stance and the gear follows it cleanly,
-      so every animation is v3 from the rotation, its prompt naming what stays still. Then
-      a custom v3 attack (1 generation) does not fit: PixelLab turns him to profile, the swinging arm loses its
-      sleeve, and the code-placed sword cannot swing. Left, on the owner's choice: attacks and deaths by fitting
-      body parts in the tool (free, more work), by PixelLab dressing for attacks only (hundreds of generations
-      for the roster), or as today's tweens; one test battlefield. Touches no game code;
-    - **10c. Into the game** (after step 8 is finished, since 8b rebuilds how the figure is stacked): decide the
-      battle view (tile size, camera, how much of the board fits at 2x), play the animations instead of the tweens
-      (the layer fitting done when the figure is built, or baked by a tool), weapons kept in code at the moved
-      hand, and plan
-      which masters and items get animated, and in what order, for the credits each month allows.
+    - ~~**10b. The test unit.**~~ Done (see *Done*): PixelLab dressing costs about 6 generations per item per
+      animation, far too dear, so PixelLab animates only the bare master and code fits every layer to each frame
+      (`docs/world_art_prompts.md`, *The free way*). The breathing idle, the walk and a custom recoil from our own
+      pose fit; templates that bring their own stance, and attacks, do not. The owner chose: idle, walk and hit
+      animated; attacks and deaths stay tweens, made better (10e);
+    - ~~**10c. Animated figures, the human man first.**~~ Done (see *Done*): `tools/import_animations.gd` bakes
+      every layer of a set into strips; battle figures loop the idle, walk while moving and recoil when struck;
+    - **10d. The other sets' animations** (PixelLab generations, the owner approves): the same three animations
+      for the other 13 masters (about 3 generations each, about 40 in all), made as the README says (*Animated
+      figures*), then `import_animations.gd`. Women of the undead and centaurs still have no art;
+    - **10e. Better attack and death tweens** (free): the dressed figure winds up, lunges, the weapon turns through
+      the swing and follows through, then recovers; a death falls with weight and the body stays on the ground for
+      the rest of the battle;
+    - **10f. The battle view at 2x and a test battlefield**: the figures at a whole-number 2x, the battle tile and
+      camera changed to fit (how much of the board shows), and one painted, layered test battlefield (about 10
+      generations) to compare with today's.
 
     Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.
 

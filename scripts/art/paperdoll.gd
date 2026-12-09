@@ -166,7 +166,28 @@ static func item_icon(id: String) -> Image:
 	return img
 
 
-## [still texture, breathing strip] (cached by look and gear), or [] without art.
+## The animations of this person's figure (see animations_of()): name -> {"texture": the frames side by side,
+## each the size of texture(), "frames": how many, "time": seconds per frame}. {} without art or animations.
+static func animations(c: Combatant) -> Dictionary:
+	var frames := _frames(c)
+	return frames[2] if not frames.is_empty() else {}
+
+
+## The animations baked for a set (anim/anims.json, written by tools/import_animations.gd): name ->
+## {"frames", "time", "hands": [[near x, y], [far x, y]] on each frame}. {} for a set with none yet.
+static func animations_of(set_id: String) -> Dictionary:
+	var key := "anims|" + set_id
+	if not _images.has(key):
+		var parsed = null
+		var path := "%s%s/anim/anims.json" % [DIR, set_id]
+		if FileAccess.file_exists(path):
+			parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+		_images[key] = parsed if parsed is Dictionary else {}
+	return _images[key]
+
+
+## [still texture, breathing strip, animations (see animations())] (cached by look and gear), or [] without art.
+## Every picture shares one crop, so a figure keeps its place whichever it shows.
 static func _frames(c: Combatant) -> Array:
 	var set_id := set_for(c)
 	if set_id == "":
@@ -180,22 +201,51 @@ static func _frames(c: Combatant) -> Array:
 	var held := _held(c, set_id, info)
 	for img in [figure, breathing]:
 		img.blend_rect(held, Rect2i(Vector2i.ZERO, held.get_size()), Vector2i.ZERO)
-	# Crop: centred on the body (the battle puts the picture's bottom centre at the feet).
 	var used := figure.get_used_rect().merge(breathing.get_used_rect())
+	# Each animation's frames: the layers fitted to that frame, the weapon and shield at its hands.
+	var anim_images := {}
+	var anims := animations_of(set_id)
+	for anim in anims:
+		var frames: Array = []
+		for i in int(anims[anim]["frames"]):
+			var img := _figure(c, set_id, info, anim, i)
+			var h: Array = anims[anim]["hands"][i]
+			var hands := [Vector2i(int(h[0][0]), int(h[0][1])), Vector2i(int(h[1][0]), int(h[1][1]))]
+			var held_here := _held(c, set_id, info, hands)
+			img.blend_rect(held_here, Rect2i(Vector2i.ZERO, held_here.get_size()), Vector2i.ZERO)
+			used = used.merge(img.get_used_rect())
+			frames.append(img)
+		anim_images[anim] = frames
+	# Crop: centred on the body, the bottom row on the feet (the battle puts the picture's bottom centre at
+	# the feet); an animated foot that steps lower than the feet row is cut.
 	var centre := int(info["center_x"]) + MARGIN
 	var feet := int(info["feet"]) + MARGIN
 	var half := maxi(centre - used.position.x, used.end.x - centre)
 	half = mini(half, mini(centre, figure.get_width() - centre))  # a weapon past the margin is cut
 	var crop := Rect2i(centre - half, used.position.y, half * 2, feet + 1 - used.position.y)
 	var still := figure.get_region(crop)
-	var strip := Image.create(crop.size.x * BREATH.size(), crop.size.y, false, Image.FORMAT_RGBA8)
 	var second := breathing.get_region(crop)
+	var strip_frames: Array = []
 	for i in BREATH.size():
-		var frame: Image = still if BREATH[i] == 0 else second
-		strip.blit_rect(frame, Rect2i(Vector2i.ZERO, crop.size), Vector2i(crop.size.x * i, 0))
-	var result := [_texture(still), _texture(strip)]
+		strip_frames.append(still if BREATH[i] == 0 else second)
+	var animated := {}
+	for anim in anim_images:
+		var cropped: Array = []
+		for img in anim_images[anim]:
+			cropped.append(img.get_region(crop))
+		animated[anim] = {"texture": _texture(_side_by_side(cropped)), "frames": cropped.size(),
+			"time": float(anims[anim]["time"])}
+	var result := [_texture(still), _texture(_side_by_side(strip_frames)), animated]
 	_cache[key] = result
 	return result
+
+
+static func _side_by_side(frames: Array) -> Image:
+	var size: Vector2i = frames[0].get_size()
+	var strip := Image.create(size.x * frames.size(), size.y, false, Image.FORMAT_RGBA8)
+	for i in frames.size():
+		strip.blit_rect(frames[i], Rect2i(Vector2i.ZERO, size), Vector2i(size.x * i, 0))
+	return strip
 
 
 static func _texture(img: Image) -> ImageTexture:
@@ -205,23 +255,23 @@ static func _texture(img: Image) -> ImageTexture:
 
 
 ## The body, clothing, armour, hair and headwear, on the canvas with MARGIN around it.
-static func _figure(c: Combatant, set_id: String, info: Dictionary) -> Image:
+static func _figure(c: Combatant, set_id: String, info: Dictionary, anim := "", frame := 0) -> Image:
 	var size := Vector2i(int(info["canvas"][0]), int(info["canvas"][1])) + Vector2i(MARGIN, MARGIN) * 2
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
-	_stack(img, _layer(set_id, "bare", ""))
+	_stack(img, _layer(set_id, "bare", "", anim, frame))
 	var kind := _kind(c.race_id)
 	for slot in WORN_ORDER:
 		for part in worn_layers(kind, c.gear(slot)):
-			_stack(img, _layer(set_id, part[0], part[1]))
+			_stack(img, _layer(set_id, part[0], part[1], anim, frame))
 	var head: Image = null
 	var head_art: Array = HEAD_ART[kind].get(str(GameData.item(c.gear("head")).get("look", "")), [])
 	if not head_art.is_empty():
-		head = _layer(set_id, head_art[0], head_art[1])
+		head = _layer(set_id, head_art[0], head_art[1], anim, frame)
 	var looks: Array = info["hair"]
 	if not looks.is_empty():
 		var look: String = looks[posmod(c.hair_look, looks.size())]
 		if look != "":
-			var hair := _layer(set_id, look, "")
+			var hair := _layer(set_id, look, "", anim, frame)
 			if head != null and hair != null:
 				# Crests and ponytails would poke through the top of a hood or helmet.
 				hair = hair.duplicate()
@@ -243,11 +293,12 @@ static func _breathe(figure: Image, info: Dictionary) -> Image:
 
 
 ## The shield (far hand) and the weapon (near hand), on a canvas the size of _figure()'s. They stay
-## still while the body breathes.
-static func _held(c: Combatant, set_id: String, info: Dictionary) -> Image:
+## still while the body breathes. "hands": [near, far] on an animation's frame; the set's own by default.
+static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array = []) -> Image:
 	var size := Vector2i(int(info["canvas"][0]), int(info["canvas"][1])) + Vector2i(MARGIN, MARGIN) * 2
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
-	var hands := _hands(set_id, info)
+	if hands.is_empty():
+		hands = _hands(set_id, info)
 	var near: Vector2i = hands[0] + Vector2i(MARGIN, MARGIN)
 	var far: Vector2i = hands[1] + Vector2i(MARGIN, MARGIN)
 	var shield_look := str(GameData.item(c.gear("left_hand")).get("look", ""))
@@ -367,7 +418,21 @@ static func shield_image(look: String) -> Image:
 
 
 ## A layer of the set ("bare", "top-gambeson"...), recoloured if asked, or null if it is missing.
-static func _layer(set_id: String, layer: String, tint: String) -> Image:
+## With "anim": that layer on one frame of the animation (anim/<anim>/<layer>.png, a strip baked by
+## tools/import_animations.gd); a layer with no strip there falls back to the still one.
+static func _layer(set_id: String, layer: String, tint: String, anim := "", frame := 0) -> Image:
+	if anim != "":
+		var fkey := "%s|%s|%s|%s|%d" % [set_id, layer, tint, anim, frame]
+		if not _images.has(fkey):
+			var strip := _layer(set_id, "anim/%s/%s" % [anim, layer], tint)
+			var img: Image = null
+			if strip != null:
+				var w := int(_sets()[set_id]["canvas"][0])
+				img = strip.get_region(Rect2i(frame * w, 0, w, strip.get_height()))
+			else:
+				img = _layer(set_id, layer, tint)
+			_images[fkey] = img
+		return _images[fkey]
 	var key := "%s|%s|%s" % [set_id, layer, tint]
 	if not _images.has(key):
 		var img: Image = null

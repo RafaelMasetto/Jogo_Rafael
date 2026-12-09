@@ -706,6 +706,14 @@ static func unit_idle_strip(c: Combatant, _team: int) -> Texture2D:
 	return Paperdoll.idle_strip(c)
 
 
+## The animations of a paper-doll figure whose set has them baked (idle, walk, hit; see
+## Paperdoll.animations()), or {} (beasts, the 16x20 drawings, sets not animated yet).
+static func unit_animations(c: Combatant, _team: int) -> Dictionary:
+	if c.look_id != "":
+		return {}
+	return Paperdoll.animations(c)
+
+
 static func _beast_art(look_id: String) -> Texture2D:
 	var key := "beast|" + look_id
 	if not _cache.has(key):

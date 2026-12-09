@@ -1,23 +1,15 @@
 extends SceneTree
 ## Step 10b, the free test: can today's paper-doll layers follow an animation of the bare master without
-## PixelLab drawing them on every frame?
-##
-## For each frame of the bare animation, a motion field says where each block of the body came from in the
-## rest pose (the master's rotation, on which every item was drawn): block matching, BLOCK px blocks, searched
-## within +-SEARCH px, then smoothed. Each item layer is pulled through that field (backward warp, so no holes);
-## blocks with no body (a hood's edge, a sleeve past the arm) take the nearest body block's move. The weapon is
-## placed at the hand: the frame pixel whose source lands nearest the rest pose's hand.
-##
-## Writes a sheet: today's figure at 1.5x and 2x, then the bare frames, then the dressed frames, at 2x.
+## PixelLab drawing them on every frame? The fitting itself is tools/anim_fit.gd; this draws a sheet to look at:
+## today's figure at 1.5x and 2x, then the bare frames, then the dressed frames.
+## The weapon goes to the moved near hand, held level as the game does.
 ## Usage: godot --headless --path . --script res://tools/anim_fit_test.gd -- [--frames=DIR] [--set=human_male]
 ##        [--items=bottoms-wool-trousers,shoes-leather-boots,top-gambeson,hair-hair-1-short-beard,head-hood]
 ##        [--weapon=short_sword] [--out=FILE.png] [--strip=FILE.png] [--zoom=2] [--clip=bottoms,shoes]
 
-const BLOCK := 4
-const SEARCH := 10
+const AnimFit := preload("res://tools/anim_fit.gd")
 const BACKGROUND := Color8(38, 36, 34)
 
-var _rest: Image
 var _w := 0
 var _h := 0
 ## Scale of the sheet's frame rows (--zoom=N); row 1 always shows 1.5x and 2x.
@@ -54,16 +46,14 @@ func _init() -> void:
 			strip_out = value
 
 	var set_dir := "res://assets/units/paperdoll/%s/" % set_id
-	_rest = _load(frames_dir.path_join("rest.png"))
-	var game_bare := _load(set_dir + "bare.png")
-	if _rest == null or game_bare == null:
-		push_error("missing rest.png or the set's bare.png")
+	var rest := _load(frames_dir.path_join("rest.png"))
+	if rest == null:
+		push_error("missing rest.png in " + frames_dir)
 		quit(1)
 		return
-	_w = _rest.get_width()
-	_h = _rest.get_height()
-	print("rest %dx%d, game bare %dx%d, same pixels: %s" % [_w, _h, game_bare.get_width(), game_bare.get_height(),
-		_same(_rest, game_bare)])
+	var fit = AnimFit.new(rest)
+	_w = fit.w
+	_h = fit.h
 
 	var layers: Array = []
 	var clipped: Array = []
@@ -75,7 +65,7 @@ func _init() -> void:
 			layers.append(img)
 			clipped.append(clip.has(name.get_slice("-", 0)))
 	var weapon := _load("res://assets/units/weapons/%s.png" % weapon_name)
-	var hand := _near_hand(_rest)
+	var hand := _near_hand(rest)
 	print("near hand at rest: ", hand)
 
 	var frames: Array = []
@@ -91,21 +81,21 @@ func _init() -> void:
 		quit(1)
 		return
 
-	var today := _dress(_rest, layers, weapon, hand)
+	var today := _dress(rest, layers, weapon, hand)
 	var dressed: Array = []
 	for f in frames:
-		var field := _field(f)
+		var field: Array = fit.field(f)
 		var img: Image = f.duplicate()
 		for k in layers.size():
-			var moved := _warp(layers[k], field)
+			var moved: Image = fit.warp(layers[k], field)
 			if clipped[k]:
-				_clip(moved, f, 1)
+				fit.clip(moved, f)
 			_stack(img, moved)
-		var h := _moved_hand(f, field, hand)
+		var h: Vector2i = fit.moved_point(f, field, hand)
 		if weapon != null:
 			_place_weapon(img, weapon, h)
 		dressed.append(img)
-		print("frame %d: mean move %.2f px, hand at %s" % [dressed.size() - 1, _mean_move(f, field), h])
+		print("frame %d: mean move %.2f px, hand at %s" % [dressed.size() - 1, fit.mean_move(f, field), h])
 
 	_save_sheet(out, today, frames, dressed)
 	if strip_out != "":
@@ -114,154 +104,6 @@ func _init() -> void:
 			strip.blit_rect(dressed[k], Rect2i(0, 0, _w, _h), Vector2i(k * _w, 0))
 		strip.save_png(ProjectSettings.globalize_path(strip_out))
 	quit(0)
-
-
-## Where each block of the frame came from in the rest pose: Array (rows) of Array (cols) of Vector2i, the
-## offset to add to a frame pixel to find its rest pixel.
-func _field(f: Image) -> Array:
-	var cols := ceili(_w / float(BLOCK))
-	var rows := ceili(_h / float(BLOCK))
-	var field: Array = []
-	var known: Array = []
-	for by in rows:
-		var row: Array = []
-		var krow: Array = []
-		for bx in cols:
-			var best := Vector2i.ZERO
-			var found := false
-			var opaque := 0
-			for y in range(by * BLOCK, mini((by + 1) * BLOCK, _h)):
-				for x in range(bx * BLOCK, mini((bx + 1) * BLOCK, _w)):
-					if f.get_pixel(x, y).a > 0.5:
-						opaque += 1
-			if opaque >= 3:
-				var best_cost := INF
-				for dy in range(-SEARCH, SEARCH + 1):
-					for dx in range(-SEARCH, SEARCH + 1):
-						var cost := _cost(f, bx, by, dx, dy) + 0.02 * (absi(dx) + absi(dy))
-						if cost < best_cost:
-							best_cost = cost
-							best = Vector2i(dx, dy)
-				found = true
-			row.append(best)
-			krow.append(found)
-		field.append(row)
-		known.append(krow)
-	field = _smooth(field, known)
-	return _fill(field, known)
-
-
-## How badly a frame block matches the rest pose moved by (dx, dy): colour difference, and a full penalty
-## where one is opaque and the other not.
-func _cost(f: Image, bx: int, by: int, dx: int, dy: int) -> float:
-	var total := 0.0
-	var n := 0
-	for y in range(by * BLOCK, mini((by + 1) * BLOCK, _h)):
-		for x in range(bx * BLOCK, mini((bx + 1) * BLOCK, _w)):
-			var a := f.get_pixel(x, y)
-			var sx := x + dx
-			var sy := y + dy
-			var b := Color(0, 0, 0, 0)
-			if sx >= 0 and sy >= 0 and sx < _w and sy < _h:
-				b = _rest.get_pixel(sx, sy)
-			if (a.a > 0.5) != (b.a > 0.5):
-				total += 1.5
-			elif a.a > 0.5:
-				total += absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)
-			n += 1
-	return total / maxf(n, 1)
-
-
-## Median of each known block and its known neighbours, so one stray match does not tear a layer.
-func _smooth(field: Array, known: Array) -> Array:
-	var out: Array = []
-	for by in field.size():
-		var row: Array = []
-		for bx in field[by].size():
-			if not known[by][bx]:
-				row.append(field[by][bx])
-				continue
-			var xs: Array = []
-			var ys: Array = []
-			for ny in range(by - 1, by + 2):
-				for nx in range(bx - 1, bx + 2):
-					if ny >= 0 and ny < field.size() and nx >= 0 and nx < field[ny].size() and known[ny][nx]:
-						xs.append(field[ny][nx].x)
-						ys.append(field[ny][nx].y)
-			xs.sort()
-			ys.sort()
-			row.append(Vector2i(xs[xs.size() / 2], ys[ys.size() / 2]))
-		out.append(row)
-	return out
-
-
-## Blocks with no body take the move of the nearest block that has some.
-func _fill(field: Array, known: Array) -> Array:
-	var out: Array = []
-	for by in field.size():
-		var row: Array = []
-		for bx in field[by].size():
-			if known[by][bx]:
-				row.append(field[by][bx])
-				continue
-			var best := Vector2i.ZERO
-			var best_d := INF
-			for ny in field.size():
-				for nx in field[ny].size():
-					if known[ny][nx]:
-						var d := float((nx - bx) * (nx - bx) + (ny - by) * (ny - by))
-						if d < best_d:
-							best_d = d
-							best = field[ny][nx]
-			row.append(best)
-		out.append(row)
-	return out
-
-
-func _move_at(field: Array, x: int, y: int) -> Vector2i:
-	return field[clampi(y / BLOCK, 0, field.size() - 1)][clampi(x / BLOCK, 0, field[0].size() - 1)]
-
-
-## The layer pulled through the field: each frame pixel takes the layer's pixel where it came from.
-func _warp(layer: Image, field: Array) -> Image:
-	var out := Image.create(_w, _h, false, Image.FORMAT_RGBA8)
-	for y in _h:
-		for x in _w:
-			var d := _move_at(field, x, y)
-			var sx := x + d.x
-			var sy := y + d.y
-			if sx >= 0 and sy >= 0 and sx < layer.get_width() and sy < layer.get_height():
-				out.set_pixel(x, y, layer.get_pixel(sx, sy))
-	return out
-
-
-## Clears the layer's pixels farther than "reach" px from the frame's body: the bits a block drags along
-## where two legs cross, left floating beside the feet.
-func _clip(layer: Image, body: Image, reach: int) -> void:
-	for y in _h:
-		for x in _w:
-			if layer.get_pixel(x, y).a == 0.0:
-				continue
-			var near := false
-			for dy in range(-reach, reach + 1):
-				for dx in range(-reach, reach + 1):
-					var sx := x + dx
-					var sy := y + dy
-					if sx >= 0 and sy >= 0 and sx < _w and sy < _h and body.get_pixel(sx, sy).a > 0.5:
-						near = true
-			if not near:
-				layer.set_pixel(x, y, Color(0, 0, 0, 0))
-
-
-func _mean_move(f: Image, field: Array) -> float:
-	var total := 0.0
-	var n := 0
-	for y in _h:
-		for x in _w:
-			if f.get_pixel(x, y).a > 0.5:
-				total += Vector2(_move_at(field, x, y)).length()
-				n += 1
-	return total / maxf(n, 1)
 
 
 ## The near hand in the rest pose, as the game finds it (Paperdoll._hands): the lowest point of the left arm.
@@ -282,21 +124,6 @@ func _near_hand(bare: Image) -> Vector2i:
 			if bare.get_pixel(x, y).a > 0.5:
 				lowest = y
 	return Vector2i(left + 2, lowest - 1)
-
-
-## Where the rest pose's hand went: the body pixel of the frame whose source lands nearest it.
-func _moved_hand(f: Image, field: Array, hand: Vector2i) -> Vector2i:
-	var best := hand
-	var best_d := INF
-	for y in _h:
-		for x in _w:
-			if f.get_pixel(x, y).a > 0.5:
-				var src := Vector2i(x, y) + _move_at(field, x, y)
-				var d := Vector2(src - hand).length_squared()
-				if d < best_d:
-					best_d = d
-					best = Vector2i(x, y)
-	return best
 
 
 func _dress(body: Image, layers: Array, weapon: Image, hand: Vector2i) -> Image:
@@ -320,7 +147,7 @@ func _stack(img: Image, layer: Image) -> void:
 
 
 ## The sheet: row 1 today's figure at 1.5x (nearest, as the game draws it) and at 2x; row 2 the bare frames
-## at 2x; row 3 the dressed frames at 2x.
+## at the zoom; row 3 the dressed frames at the zoom.
 func _save_sheet(path: String, today: Image, frames: Array, dressed: Array) -> void:
 	var cell := int(_w * maxf(_zoom, 2.0)) + 8
 	var cols := maxi(frames.size(), 2)
@@ -346,16 +173,6 @@ func _scaled(img: Image, s: float) -> Image:
 		for x in out.get_width():
 			out.set_pixel(x, y, img.get_pixel(int(x / s), int(y / s)))
 	return out
-
-
-func _same(a: Image, b: Image) -> bool:
-	if a.get_size() != b.get_size():
-		return false
-	for y in a.get_height():
-		for x in a.get_width():
-			if not a.get_pixel(x, y).is_equal_approx(b.get_pixel(x, y)):
-				return false
-	return true
 
 
 func _load(path: String) -> Image:

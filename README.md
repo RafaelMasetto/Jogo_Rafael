@@ -559,13 +559,18 @@ tools/import_beasts.gd        copies the beasts' PixelLab figures from art_sourc
 tools/import_paperdoll.gd     copies the paper-doll layers and weapons from art_source/ to assets/units/
 tools/paperdoll_sheet.gd      draws every paper-doll set in several outfits, to check the layers line up;
                               with --missing, lists the gear that has no art of its own yet
+tools/import_animations.gd    fits every paper-doll layer to a set's animations (art_source/pixellab/anims/) and
+                              writes the strips the battle plays (see *Animated figures*)
+tools/anim_fit.gd             the fitting itself (used by the two tools around it)
+tools/anim_fit_test.gd        draws a sheet of one animation fitted with an outfit, to look at
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels, gear (the seven slots, bodies, legs and feet,
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
-                              figures (every look, armor and helmet shows, breathing), an icon for every item and the
+                              figures (every look, armor and helmet shows, breathing, the animations: every layer
+                              fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the
                               list of art still missing
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
                               races (flight, gallop, thick skin, forest-born), retreat, allies and the militia,
@@ -609,6 +614,37 @@ They face south-east; the battle mirrors the enemy's. Team colours are the rings
 sinks 1 px on half of a 1.4 s cycle, so everyone breathes, whatever they wear. The picture is cropped around the
 body with its bottom row on the feet, at scale 1.5 (like the beasts). The item icons on the Company screen come
 from the same art.
+
+**Animated figures** (step 10). A set can have real animations instead of the breathing: PixelLab animates only
+its bare master, and every item layer is fitted to each frame in code, so all the gear follows for free. In battle
+an animated figure loops its **idle**, plays its **walk** while it moves (instead of the hop) and its **hit**
+recoil when struck (instead of the shake). Its attack and death stay the lunge and the fall. Only the human man
+is animated so far (idle 4 frames, walk 8, hit 7); the other sets breathe as before until theirs are made.
+
+How a set gets its animations (see `docs/world_art_prompts.md`, *The free way*):
+1. In PixelLab, animate the set's master, south-east only: the `breathing-idle` and `walking-8-frames` templates
+   (1 generation each), and the hit as a custom v3 animation started from the rotation, its prompt naming what
+   stays still (head level, arms low, feet planted). Templates that bring their own stance, and attacks, break
+   the gear.
+2. Put the frames in `art_source/pixellab/anims/<set>/<idle|walk|hit>/frame_NNN.png`.
+3. Run the import (after `import_paperdoll.gd`, and again whenever a set gets a new layer), then let Godot
+   import the strips:
+
+```
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_animations.gd
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
+```
+
+It writes `assets/units/paperdoll/<set>/anim/<animation>/<layer>.png` (each layer as a strip of frames, the
+trousers and boots trimmed to the legs) and `anim/anims.json` (the frame count, seconds per frame and where the
+hands are on each frame, for the weapon and the shield). To look at one animation fitted with a given outfit:
+
+```
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/anim_fit_test.gd -- --frames=res://art_source/pixellab/anims/human_male/walk --clip=bottoms,shoes --zoom=5 --out=res://art_source/pixellab/step10/sheet.png
+```
+
+(the folder also needs the master's rotation as `rest.png`; the step 10 tests in `art_source/pixellab/step10/`
+have it.)
 
 Some gear has no art yet, so it borrows the nearest layer, recoloured (`Paperdoll.BODY_ART` and `HEAD_ART`):
 leather, chainmail and plate are the gambeson in brown, grey rings and dark steel; the iron and closed helmets are

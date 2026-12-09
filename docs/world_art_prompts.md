@@ -204,6 +204,11 @@ along the forearm), or PixelLab dressing for attacks only (about 6 generations p
 for the whole roster), or attacks kept as today's tween lunge of the dressed figure. Deaths raise the same
 questions (a fall turns the whole body), and today's tween (the figure tips over) does them for free.
 
+**Decided (2026-12-09):** idle, walk and hit are animated the free way; attacks and deaths stay tweens of the
+dressed figure, made better (wind-up, the weapon turning through the swing, follow-through; a heavier fall). In the
+game since step 10c: `tools/import_animations.gd` bakes the fitted layers, and the README's *Animated figures* says
+how a set gets its animations. Body-part fitting stays an experiment for later, if the tweened attacks feel flat.
+
 Also seen: today's figure at 1.5x has uneven pixels (rows and columns one or two screen pixels wide) next to the
 clean 2x, as measured in 10a.
 

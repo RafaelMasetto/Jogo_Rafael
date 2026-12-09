@@ -50,6 +50,16 @@ const HEALTH_BAR_WIDTH := 44.0
 const IDLE_FRAME_TIME := 0.18
 var _idle_frames := 1
 var _idle_clock := 0.0
+## Animated figures (PixelArt.unit_animations: "idle", "walk", "hit"), in place of the breathing strip and the
+## hop and shake tweens. "anim" is the one playing ("" for none): the idle loops, the walk loops while the unit
+## moves, the hit plays once and goes back to the idle.
+var _anims := {}
+var anim := ""
+var _anim_clock := 0.0
+var _moving := false
+## Seconds since the last step: the walk keeps going between the steps of one move.
+var _still_for := 0.0
+const WALK_LINGER := 0.1
 
 
 func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: Vector2, is_ally := false) -> void:
@@ -67,7 +77,12 @@ func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: 
 	# The node's origin sits at the character's feet (good for depth sorting).
 	sprite.offset = Vector2(-tex_size.x / 2.0, -tex_size.y)
 	var strip := PixelArt.unit_idle_strip(data, team)
-	if strip != null:
+	_anims = PixelArt.unit_animations(data, team)
+	if _anims.has("idle"):
+		play_anim("idle")
+		# Each one starts at a different point of the breath, so the warband doesn't breathe in unison.
+		_anim_clock = posmod(start_cell.x * 3 + start_cell.y * 5, int(_anims["idle"]["frames"])) * float(_anims["idle"]["time"])
+	elif strip != null:
 		_idle_frames = int(strip.get_width() / tex_size.x)
 		sprite.texture = strip
 		sprite.hframes = _idle_frames
@@ -135,9 +150,48 @@ func set_active(value: bool) -> void:
 	queue_redraw()
 
 
+## Shows an animation from its first frame ("idle", "walk", "hit"); false if the figure has none by that name.
+func play_anim(anim_name: String) -> bool:
+	if not _anims.has(anim_name):
+		return false
+	var a: Dictionary = _anims[anim_name]
+	anim = anim_name
+	_anim_clock = 0.0
+	sprite.texture = a["texture"]
+	sprite.hframes = int(a["frames"])
+	sprite.frame = 0
+	return true
+
+
+## Moves the animation on: the walk and the hit at the battle's speed ("delta"), the idle at its own pace.
+func _step_anim(delta: float, calm_delta: float) -> void:
+	var a: Dictionary = _anims[anim]
+	var frames := int(a["frames"])
+	var time := float(a["time"])
+	match anim:
+		"idle":
+			_anim_clock = fmod(_anim_clock + calm_delta, time * frames)
+		"walk":
+			_still_for = 0.0 if _moving else _still_for + delta
+			if _still_for > WALK_LINGER:
+				play_anim("idle")
+				return
+			_anim_clock = fmod(_anim_clock + delta, time * frames)
+		_:
+			_anim_clock += delta
+			if _anim_clock >= time * frames:
+				if not (_moving and play_anim("walk")):
+					play_anim("idle")
+				return
+	sprite.frame = mini(int(_anim_clock / time), frames - 1)
+
+
 func _process(delta: float) -> void:
+	var battle_delta := delta
 	delta /= maxf(time_factor, 0.01)
-	if _idle_frames > 1 and is_alive():
+	if anim != "" and is_alive():
+		_step_anim(battle_delta, delta)
+	elif _idle_frames > 1 and is_alive():
 		_idle_clock = fmod(_idle_clock + delta, IDLE_FRAME_TIME * _idle_frames)
 		sprite.frame = int(_idle_clock / IDLE_FRAME_TIME)
 	if active:
@@ -207,21 +261,28 @@ func _draw() -> void:
 const FLIGHT_HEIGHT := -26.0
 
 
-## Walks through the tiles of the path, with a little hop at each step.
-## "flying": already in the air (see take_off()), so it glides without hopping.
+## Walks through the tiles of the path, with a little hop at each step (an animated figure plays its walk
+## instead). "flying": already in the air (see take_off()), so it glides without hopping.
 func move_along(path: Array, grid: BattleGrid, flying := false) -> void:
+	var walking := not flying and _anims.has("walk")
+	if walking:
+		_moving = true
+		_still_for = 0.0
+		if anim != "walk" and anim != "hit":
+			play_anim("walk")
 	for step in path:
 		var next_cell: Vector2i = step
 		var target := grid.cell_to_world(next_cell)
 		face(target.x - position.x)
 		var t := create_tween()
 		t.tween_property(self, "position", target, 0.16)
-		if not flying:
+		if not flying and not walking:
 			var hop := create_tween()
 			hop.tween_property(sprite, "position:y", -6.0, 0.08)
 			hop.tween_property(sprite, "position:y", 0.0, 0.08)
 		await t.finished
 		cell = next_cell
+	_moving = false
 
 
 ## Takes off (before a flying move).
@@ -262,11 +323,13 @@ func play_hurt(heavy := false) -> void:
 	else:
 		sprite.modulate = Color(1.0, 0.3, 0.3)
 	t.tween_property(sprite, "modulate", Color.WHITE, 0.3)
-	var swing := 9.0 if heavy else 5.0
-	var shake := create_tween()
-	shake.tween_property(sprite, "position:x", swing, 0.04)
-	shake.tween_property(sprite, "position:x", -swing, 0.05)
-	shake.tween_property(sprite, "position:x", 0.0, 0.04)
+	# An animated figure recoils; the others shake.
+	if not play_anim("hit"):
+		var swing := 9.0 if heavy else 5.0
+		var shake := create_tween()
+		shake.tween_property(sprite, "position:x", swing, 0.04)
+		shake.tween_property(sprite, "position:x", -swing, 0.05)
+		shake.tween_property(sprite, "position:x", 0.0, 0.04)
 	await t.finished
 
 
@@ -299,6 +362,8 @@ func play_escape(dir_x: float) -> void:
 func play_death() -> void:
 	active = false
 	queue_redraw()
+	if anim != "":
+		play_anim("idle")  # falls from the standing pose, not from the middle of a recoil
 	var fall_dir := -1.0 if sprite.scale.x > 0.0 else 1.0
 	var t := create_tween().set_parallel(true)
 	t.tween_property(sprite, "rotation", fall_dir * PI / 2.0, 0.3)

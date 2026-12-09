@@ -693,6 +693,66 @@ func _test_art() -> void:
 	_check(breather.portrait.get_width() * breather.sprite.hframes == breather.sprite.texture.get_width(), "the portrait is a single frame")
 	breather.free()
 
+	# Animated figures (step 10c): the human man's set has idle, walk and hit baked (tools/import_animations.gd);
+	# every item layer is fitted to every frame, and the weapon goes to the hand on each frame.
+	var baked := Paperdoll.animations_of("human_male")
+	_check(baked.has("idle") and baked.has("walk") and baked.has("hit"), "the human man has idle, walk and hit animations")
+	var set_dir := Paperdoll.DIR + "human_male/"
+	for file in DirAccess.get_files_at(set_dir):
+		if file.ends_with(".png"):
+			for anim_name in baked:
+				_check(ResourceLoader.exists("%sanim/%s/%s" % [set_dir, anim_name, file]), "%s has a %s strip" % [file, anim_name])
+	var walker := Combatant.create("swordsman", rng, false, "human")
+	walker.sex = "male"
+	walker.set_gear("head", "hood")
+	var walker_still := PixelArt.unit_texture(walker, GameData.TEAM_PLAYER)
+	var walker_anims := PixelArt.unit_animations(walker, GameData.TEAM_PLAYER)
+	for anim_name in ["idle", "walk", "hit"]:
+		var a: Dictionary = walker_anims.get(anim_name, {})
+		var n := int(baked.get(anim_name, {}).get("frames", 0))
+		_check(not a.is_empty() and int(a["frames"]) == n and n > 1 and baked[anim_name]["hands"].size() == n,
+			"%s: %d frames, each with its hands" % [anim_name, n])
+		if a.is_empty():
+			continue
+		var tex: Texture2D = a["texture"]
+		_check(tex.get_width() == walker_still.get_width() * n and tex.get_height() == walker_still.get_height(),
+			"%s: frames the size of the standing figure" % anim_name)
+		_check(PixelArt.pixel_scale(tex) == PixelArt.pixel_scale(walker_still), "%s has the figure's scale" % anim_name)
+	if walker_anims.has("walk"):
+		var w := walker_still.get_width()
+		var walk_img: Image = walker_anims["walk"]["texture"].get_image()
+		_check(walk_img.get_region(Rect2i(0, 0, w, walk_img.get_height())).get_data()
+			!= walk_img.get_region(Rect2i(w * 4, 0, w, walk_img.get_height())).get_data(), "the walk moves")
+	walker.set_gear("head", "")
+	var bare_headed: Dictionary = PixelArt.unit_animations(walker, GameData.TEAM_PLAYER)
+	_check(not bare_headed.is_empty() and bare_headed["idle"]["texture"].get_image().get_data()
+		!= walker_anims["idle"]["texture"].get_image().get_data(), "the gear shows on the animation's frames")
+	var woman := Combatant.create("swordsman", rng, false, "human")
+	woman.sex = "female"
+	_check(PixelArt.unit_animations(woman, GameData.TEAM_PLAYER).is_empty() and PixelArt.unit_idle_strip(woman, GameData.TEAM_PLAYER) != null,
+		"a set not animated yet keeps the breathing")
+	_check(PixelArt.unit_animations(Combatant.create("spearman", rng, false, "centaur"), 0).is_empty(), "a code-drawn figure has no animations")
+
+	# In battle: the idle plays; a blow plays the recoil once, then the idle; a move walks, then idles.
+	var mover := BattleUnit.new()
+	mover.setup(walker, GameData.TEAM_PLAYER, Vector2i.ZERO, Vector2.ZERO)
+	_check(mover.anim == "idle" and mover.sprite.hframes == int(baked["idle"]["frames"]), "an animated figure idles in battle")
+	_check(mover.play_anim("hit") and mover.anim == "hit" and mover.sprite.frame == 0, "a blow plays the recoil")
+	mover._process(float(baked["hit"]["time"]) * 2.5)
+	_check(mover.anim == "hit" and mover.sprite.frame == 2, "the recoil goes on frame by frame")
+	mover._process(float(baked["hit"]["time"]) * int(baked["hit"]["frames"]))
+	_check(mover.anim == "idle", "after the recoil, the idle again")
+	mover._moving = true
+	mover.play_anim("walk")
+	mover._process(0.3)
+	_check(mover.anim == "walk", "the walk loops while the unit moves")
+	mover._moving = false
+	mover._process(0.05)
+	_check(mover.anim == "walk", "the walk goes on for a moment between steps")
+	mover._process(0.2)
+	_check(mover.anim == "idle", "the walk ends in the idle")
+	mover.free()
+
 
 # ------------------------------------------------------------------ company screen (clicks)
 

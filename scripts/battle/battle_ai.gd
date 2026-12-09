@@ -157,6 +157,10 @@ func path_to_approach(unit: BattleUnit) -> Array:
 		sources.append(e.cell)
 	if sources.is_empty():
 		return []
+	# A cargo's wagon draws half of the melee fighters: they go for the loot, not the nearest foe.
+	var wagon := _wagon_for(unit)
+	if wagon != null:
+		sources = [wagon.cell]
 	var field := battle.grid.distance_field(sources, unit.data.can_fly())
 	# Archers stop at ~4 tiles; spears stay at 2 (behind the front line).
 	var w := unit.data.weapon()
@@ -225,6 +229,17 @@ func _safety_score(unit: BattleUnit, cell: Vector2i, steps: int, risk: int) -> f
 		if other != null and other != unit and other.team == unit.team:
 			friends += 1
 	return -mini(nearest, 6) * 2.0 - friends * 0.8 + risk * 5.0 + steps * 0.05
+
+
+## The enemy's cargo wagon this unit goes after (see path_to_approach), or null: half of the melee
+## fighters (by name, so a seeded battle plays the same) go for it while it stands.
+func _wagon_for(unit: BattleUnit) -> BattleUnit:
+	if unit.data.weapon()["ranged"] or absi(unit.data.display_name.hash()) % 2 == 1:
+		return null
+	for e in battle.enemies_of(unit):
+		if e.vip and e.data.is_object() and e.is_alive():
+			return e
+	return null
 
 
 ## Fleeing: runs to its own edge; a unit that starts its turn on it escapes the battle.

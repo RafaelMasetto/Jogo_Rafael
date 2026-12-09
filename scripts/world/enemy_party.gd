@@ -106,11 +106,14 @@ static func summarize(classes: Array) -> String:
 	return ", ".join(parts)
 
 
-func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool, rng: RandomNumberGenerator) -> void:
+## "detect": how much farther than usual thieves (ContractTypes.THIEVES) notice the company: more while it
+## carries a valuable cargo (Game.detect_factor).
+func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool, rng: RandomNumberGenerator, detect := 1.0) -> void:
 	var dist := pos.distance_to(player_pos) / WorldState.TILE
+	var keen := detect if ContractTypes.THIEVES.has(faction) else 1.0
 
 	if mode == Mode.CHASE:
-		if not can_detect or dist > GIVE_UP_RANGE:
+		if not can_detect or dist > GIVE_UP_RANGE * keen:
 			mode = Mode.IDLE
 			idle_left = 0.3
 			path = []
@@ -118,7 +121,7 @@ func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool,
 			repath_left -= dd
 			if repath_left <= 0.0 or path.is_empty():
 				_path_to_player(world, player_pos)
-	elif can_detect and dist <= DETECT_RANGE:
+	elif can_detect and dist <= DETECT_RANGE * keen:
 		mode = Mode.CHASE
 		_path_to_player(world, player_pos)
 

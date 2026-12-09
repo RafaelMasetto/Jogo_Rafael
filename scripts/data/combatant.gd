@@ -204,6 +204,11 @@ func is_beast() -> bool:
 	return race_id == "beast"
 
 
+## Objects (a cargo wagon): they cannot move or fight, take no turn and feel nothing.
+func is_object() -> bool:
+	return bool(GameData.CLASSES.get(class_id, {}).get("object", false))
+
+
 # ------------------------------------------------------------------ gear
 
 ## Total armor (body + helmet + the dwarves' thick skin + talents): taken off every blow received.

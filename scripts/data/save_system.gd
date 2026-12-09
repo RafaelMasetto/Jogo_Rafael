@@ -216,7 +216,7 @@ static func clean_offer(d) -> Dictionary:
 	var out: Dictionary = d.duplicate()
 	for key in ["party_id", "reward", "tier", "leagues", "direction", "days", "town_id", "accepted_day", "due_day",
 			"done_day", "army_size", "est_tier", "est_size", "id", "posted_day", "expires_day", "lair_id", "treasure",
-			"sale", "captives", "change", "house_id", "day", "house_change", "dest_id", "guard_count", "ambush_id"]:
+			"sale", "captives", "change", "house_id", "day", "house_change", "dest_id", "guard_count", "ambush_id", "cargo"]:
 		if out.has(key):
 			out[key] = int(out[key])
 	if out.has("done"):

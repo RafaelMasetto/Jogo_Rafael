@@ -180,7 +180,7 @@ func _advance(dd: float) -> void:
 	var can_detect := Game.encounter_grace <= 0.0
 	for p in world.parties:
 		var party: EnemyParty = p
-		party.update(dd, world, world.player_pos, can_detect, Game.rng)
+		party.update(dd, world, world.player_pos, can_detect, Game.rng, Game.detect_factor())
 
 	if _check_encounter():
 		return

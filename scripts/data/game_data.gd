@@ -375,6 +375,19 @@ const WEAPONS := {
 		"desc": "Iron flanges that crush through mail. Ignores 2 points of armor.",
 	},
 	# ---- Natural weapons (beasts): never dropped, sold or worn by the company.
+	# Objects (a cargo wagon) have nothing to strike with: they never take a turn.
+	"no_weapon": {
+		"name": "Nothing",
+		"family": "natural",
+		"min_dmg": 0, "max_dmg": 0,
+		"ap": 99,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 0,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"desc": "It cannot fight.",
+	},
 	"bite": {
 		"name": "Bite",
 		"family": "natural",
@@ -582,6 +595,17 @@ const CLASSES := {
 		"defense": 5, "ranged_defense": 5, "initiative": 96, "resolve": 45,
 		"look": {},
 	},
+	# A valuable cargo's wagon: it cannot move or fight and takes no turn ("object"); the enemies try to
+	# break into it. Its look is a picture, like the beasts' ("art").
+	"cargo_wagon": {
+		"title": "Cargo wagon", "plural": "Cargo wagons", "race": "object",
+		"weapon": "no_weapon", "body": "", "head": "",
+		"hp": 80, "melee": 0, "ranged": 0,
+		"defense": 0, "ranged_defense": 10, "initiative": 0, "resolve": 100,
+		"natural_armor": 3, "object": true,
+		"art": ["cargo_wagon"],
+		"look": {},
+	},
 	# ---- Orcs: tough and hard-hitting, poor defense.
 	# "race": the race they are born as. "weapons": one of these, at random (instead of "weapon").
 	"orc_warrior": {
@@ -774,6 +798,7 @@ const BEAST_LOOK_NAMES := {
 	"wolf_scarred": "Scarred wolf", "wolf_mangy": "Mangy wolf", "wolf_brindled": "Brindled wolf", "warg": "Warg",
 	"spider_black": "Black spider", "spider_cave": "Cave spider", "spider_venom": "Venom spider",
 	"spider_skullback": "Skull-backed broodmother",
+	"cargo_wagon": "Cargo wagon",
 }
 
 # ---------------------------------------------------------------- races
@@ -875,6 +900,11 @@ const RACES := {
 	},
 	"beast": {
 		"name": "Beast", "plural": "Beasts", "adjective": "", "playable": false, "named": false,
+		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "",
+	},
+	# Things on the battlefield that do not fight: the wagon of a valuable cargo (ContractTypes "cargo").
+	"object": {
+		"name": "Object", "plural": "Objects", "adjective": "", "playable": false, "named": false,
 		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "",
 	},
 }

@@ -159,6 +159,8 @@ func show_unit(u: BattleUnit) -> void:
 		side = tr("Your company")
 		if u.ally:
 			side = tr("Ally, must survive") if u.vip else tr("Ally")
+			if u.data.is_object():
+				side = tr("Cargo, guard it")
 	_class_label.text = tr("%s  ·  Level %d  ·  %s") % [d.full_title(), d.level, side]
 	_hp_bar.max_value = d.max_hp
 	_hp_bar.value = d.hp

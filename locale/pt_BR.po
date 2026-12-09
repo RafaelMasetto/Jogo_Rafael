@@ -3864,9 +3864,6 @@ msgstr "Mulher de Armas"
 
 # ---- step 6b: escorts
 
-msgid "The company already escorts %s: one client at a time."
-msgstr "A companhia já escolta %s: um cliente por vez."
-
 msgid "%s is no more."
 msgstr "%s não existe mais."
 
@@ -4004,3 +4001,94 @@ msgstr "Sacerdotisa"
 msgctxt "female"
 msgid "Reeve"
 msgstr "Meirinha"
+
+# ---- step 6c: valuable cargo
+
+msgid "The company is already on the road with %s: one at a time."
+msgstr "A companhia já está na estrada com %s: um por vez."
+
+msgid "The company left %s behind as it withdrew: the contract from %s is lost."
+msgstr "A companhia deixou %s para trás ao recuar: o contrato de %s está perdido."
+
+msgid "The wagon was broken open and %s carried off: the contract from %s is lost."
+msgstr "A carroça foi arrombada e levaram %s: o contrato de %s está perdido."
+
+msgid "%s of %s pays %d gold to carry %s safely to %s, some %d leagues to the %s. Thieves will hear of it; the road is watched: %s (%s)."
+msgstr "%s de %s paga %d de ouro para levar %s em segurança até %s, a umas %d léguas a %s. Os ladrões vão saber; a estrada é vigiada: %s (%s)."
+
+msgid "Guard the wagon: if it is broken open, or the company retreats, the cargo is lost."
+msgstr "Guarde a carroça: se for arrombada, ou se a companhia recuar, a carga está perdida."
+
+msgid "The wagon is broken open! The cargo is lost."
+msgstr "A carroça foi arrombada! A carga está perdida."
+
+msgid "The wagon was broken open: the cargo is lost, and the contract with it."
+msgstr "A carroça foi arrombada: a carga está perdida, e o contrato junto."
+
+msgid "The wagon is left behind: the cargo is lost, and the contract with it."
+msgstr "A carroça ficou para trás: a carga está perdida, e o contrato junto."
+
+msgid "Cargo, guard it"
+msgstr "Carga, proteja-a"
+
+msgid "Carry %s safely to %s, marked on the map. Its wagon stands among the company in every fight: if it is broken open, or the company retreats, the cargo is lost. Thieves hear of it from farther away. The pay comes on arrival."
+msgstr "Leve %s em segurança até %s, marcada no mapa. A carroça fica com a companhia em toda luta: se for arrombada, ou se a companhia recuar, a carga está perdida. Os ladrões percebem de mais longe. O pagamento vem na chegada."
+
+msgid "Cargo"
+msgstr "Carga"
+
+msgid "Lost if the wagon is broken open, or if the company retreats"
+msgstr "Perdida se a carroça for arrombada, ou se a companhia recuar"
+
+msgid "Reach %s with %s"
+msgstr "Chegar a %s com %s"
+
+msgid "The wagon with %s stands among the company. If the enemies break into it, or the company retreats, the cargo is lost."
+msgstr "A carroça com %s está no meio da companhia. Se os inimigos a arrombarem, ou se a companhia recuar, a carga está perdida."
+
+msgid "Nothing"
+msgstr "Nada"
+
+msgid "It cannot fight."
+msgstr "Não sabe lutar."
+
+#. data table: class cargo_wagon
+msgid "Cargo wagon"
+msgstr "Carroça de carga"
+
+#. data table: class cargo_wagon
+msgid "Cargo wagons"
+msgstr "Carroças de carga"
+
+msgid "Valuable cargo"
+msgstr "Carga valiosa"
+
+msgid "a sealed strongbox"
+msgstr "um cofre lacrado"
+
+msgid "a load of silver"
+msgstr "uma carga de prata"
+
+msgid "a holy relic"
+msgstr "uma relíquia sagrada"
+
+msgid "the tax chest"
+msgstr "o baú dos impostos"
+
+msgid "the guild's gold"
+msgstr "o ouro da guilda"
+
+msgid "a chest of spices"
+msgstr "um baú de especiarias"
+
+msgid "the bishop's plate"
+msgstr "a prataria do bispo"
+
+msgid "a casket of gems"
+msgstr "um porta-joias de gemas"
+
+msgid "Object"
+msgstr "Objeto"
+
+msgid "Objects"
+msgstr "Objetos"

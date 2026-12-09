@@ -118,6 +118,15 @@ Longer-term milestones are in the README (*Next steps*).
   - the journal: the client card (health, guards, who watches the road), the destination, the steps; the
     destination's marker on the map and its tooltip; the encounter window and the battle log name the VIP;
   - `--vip` for the standalone battle; the contracts test at 434 checks, the combat test at 199.
+- **Step 6c: valuable cargo** (`ContractTypes` cargo; the wagon is an *object*, `Combatant.is_object`):
+  - towns, cities and castles post it (one escort kind per board, by turns): a named cargo (a sealed strongbox,
+    the tax chest...) in a wagon to another settlement 3 to 9 leagues away; paid on arrival;
+  - the wagon (PixelLab art, `assets/units/beasts/cargo_wagon.png`) stands at the back in every battle: no turn,
+    no move, no strike, no zone of control, no surround, no fear, not a fighter; 3 armor; half of the enemy
+    melee fighters make for it; broken open, or a battle not won: the cargo is lost;
+  - thieves (bandits, orcs, goblins) notice the company and give chase from 1.6 times as far
+    (`Game.detect_factor`); one waits on the road;
+  - the journal's cargo card, texts in both languages; the contracts test at 457 checks, the combat test at 206.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -192,7 +201,7 @@ Longer-term milestones are in the README (*Next steps*).
      way the guards fight as allies and the client is a **VIP**: a gold ring, never flees, the enemies go for them;
      if the client falls, the contract fails at once. Guards who fall stay dead for the rest of the trip. Paid on
      arrival; journal steps and a marker for the destination;
-   - **6c. Valuable cargo.** Carry a sealed strongbox, a load of silver or a relic to another settlement in time.
+   - ~~**6c. Valuable cargo.**~~ Done (see *Done*). Carry a sealed strongbox, a load of silver or a relic to another settlement in time.
      Thieves hear of it: one warband is sent to waylay the company and others give chase from farther away. In
      battle the cargo wagon stands among the company: it cannot move or fight, and the enemies try to break into
      it; if it is broken open, or the company retreats, the cargo is lost and the contract fails;

@@ -192,10 +192,20 @@ func vip_unit() -> BattleUnit:
 	return null
 
 
+## The VIP, still on the field or not (units drops the fallen, the nodes stay; see _kill_unit).
+func vip_unit_any() -> BattleUnit:
+	for u in entities.get_children() if entities != null else units:
+		if u is BattleUnit and u.vip:
+			return u
+	return null
+
+
 ## "Keep Aldric alive!" in the log, at the start.
 func _log_vip() -> void:
 	var u := vip_unit()
-	if u != null:
+	if u != null and u.data.is_object():
+		hud.log_message("[color=%s]%s[/color]" % [VIP_COLOR, tr("Guard the wagon: if it is broken open, or the company retreats, the cargo is lost.")])
+	elif u != null:
 		hud.log_message("[color=%s]%s[/color]" % [VIP_COLOR, tr("Keep %s alive: if they fall, the contract is lost.") % u.data.display_name])
 
 
@@ -266,7 +276,8 @@ func _spawn_army(combatants: Array, team: int, allies := false) -> void:
 
 	for c in combatants:
 		var combatant: Combatant = c
-		var in_back: bool = int(combatant.weapon()["max_range"]) > 1
+		# Bows and spears at the back, and a cargo's wagon, out of the way of the first blows.
+		var in_back: bool = int(combatant.weapon()["max_range"]) > 1 or combatant.is_object()
 		var options := [[back_col, back_rows], [front_col, front_rows]] if in_back else [[front_col, front_rows], [back_col, back_rows]]
 		options.append([reserve_col, reserve_rows])
 		var cell := Vector2i(-1, -1)
@@ -316,6 +327,8 @@ func _start_round() -> void:
 	round_number += 1
 	turn_queue.clear()
 	for u in units:
+		if u.data.is_object():
+			continue  # a cargo wagon takes no turn
 		u.has_waited = false
 		u.round_initiative = u.data.current_initiative() + rng.randi_range(0, 10)
 		turn_queue.append(u)
@@ -491,7 +504,7 @@ func _on_restart_requested() -> void:
 			"promoted": _promoted,
 			"injured": _injured,
 			"enemies_left": _enemies_left(),
-			"allies_fallen": _ally_roster.size() - allies_standing(),
+			"allies_fallen": allies_count() - allies_standing(),
 			"vip_fallen": _vip_fallen,
 		})
 	else:
@@ -725,7 +738,7 @@ func surround_bonus(attacker: BattleUnit, target: BattleUnit, at_cell := NO_CELL
 	var allies := 0
 	for dir in BattleGrid.DIRS:
 		var other := unit_at(tcell + dir)
-		if other != null and other != attacker and other.team == attacker.team and not other.is_fleeing():
+		if other != null and other != attacker and other.team == attacker.team and not other.is_fleeing() and not other.data.is_object():
 			allies += 1
 	return allies * 10
 
@@ -853,7 +866,7 @@ func expected_damage(attacker: BattleUnit, target: BattleUnit) -> float:
 
 ## Exerts a zone of control: alive, with a melee weapon and not fleeing.
 func exerts_zoc(u: BattleUnit) -> bool:
-	return u.is_alive() and not u.is_fleeing() and not u.data.weapon()["ranged"]
+	return u.is_alive() and not u.is_fleeing() and not u.data.weapon()["ranged"] and not u.data.is_object()
 
 
 ## Enemies that get a free attack if "unit" leaves "cell".
@@ -903,7 +916,7 @@ func path_risk(unit: BattleUnit, path: Array) -> Dictionary:
 func fighting_count(team: int) -> int:
 	var n := 0
 	for u in units:
-		if u.team == team and u.is_alive() and not u.is_fleeing():
+		if u.team == team and u.is_alive() and not u.is_fleeing() and not u.data.is_object():
 			n += 1
 	return n
 
@@ -920,7 +933,7 @@ func morale_chance(u: BattleUnit, bonus: int) -> int:
 	var chance := u.data.morale_resolve() + bonus + morale_advantage(u.team)
 	for dir in BattleGrid.DIRS:
 		var other := unit_at(u.cell + dir)
-		if other == null:
+		if other == null or other.data.is_object():
 			continue
 		if other.team != u.team:
 			chance -= GameData.MORALE_PER_ADJACENT
@@ -934,6 +947,8 @@ func morale_chance(u: BattleUnit, bonus: int) -> int:
 func morale_check(u: BattleUnit, bonus: int) -> void:
 	if not u.is_alive() or u.is_fleeing() or not units.has(u) or state == State.ENDED:
 		return
+	if u.data.is_object():
+		return  # a wagon feels nothing
 	if u.data.is_fearless():
 		return  # the undead feel no fear
 	if u.vip and u.morale == GameData.Morale.SHAKEN:
@@ -973,6 +988,8 @@ func _adjacent_enemies(u: BattleUnit, cell: Vector2i) -> Array:
 ## After a death: the fallen unit's nearby allies check morale (if it was the chief,
 ## the whole warband checks); shaken enemies nearby may regain courage.
 func _morale_after_death(dead: BattleUnit) -> void:
+	if dead.data.is_object():
+		return  # a wagon broken open shakes nobody
 	var leader: bool = GameData.CLASSES[dead.data.class_id].get("leader", false)
 	if leader:
 		hud.log_message("[color=#f0c060]%s[/color]" % tr("The chief has fallen! The warband wavers."))
@@ -1105,7 +1122,10 @@ func _kill_unit(u: BattleUnit) -> void:
 	await u.play_death()
 	if u.vip:
 		_vip_fallen = true
-		hud.log_message("[color=#ff6a50]%s[/color]" % tr("%s has fallen! The contract is lost.") % u.data.display_name)
+		if u.data.is_object():
+			hud.log_message("[color=#ff6a50]%s[/color]" % tr("The wagon is broken open! The cargo is lost."))
+		else:
+			hud.log_message("[color=#ff6a50]%s[/color]" % tr("%s has fallen! The contract is lost.") % u.data.display_name)
 	_morale_after_death(u)
 
 
@@ -1193,7 +1213,7 @@ func can_use_ability(u: BattleUnit, id: String) -> bool:
 
 ## Who the War Cry reaches: the shouter and allies within WAR_CRY_RANGE tiles whose morale is not steady.
 func war_cry_targets(u: BattleUnit) -> Array:
-	return units.filter(func(o): return o.team == u.team and o.is_alive() \
+	return units.filter(func(o): return o.team == u.team and o.is_alive() and not o.data.is_object() \
 		and o.morale != GameData.Morale.STEADY \
 		and BattleGrid.manhattan(o.cell, u.cell) <= GameData.WAR_CRY_RANGE)
 
@@ -1408,10 +1428,15 @@ func _check_battle_end() -> bool:
 		body += "\n\n" + "\n".join(lines)
 	if not fates.is_empty():
 		body += "\n\n" + tr("Fallen: %s") % ", ".join(fates)
-	if not _ally_roster.is_empty():
-		body += "\n\n" + tr("Allies: %d of %d came through.") % [allies_standing(), _ally_roster.size()]
-	if _vip_fallen:
+	if allies_count() > 0:
+		body += "\n\n" + tr("Allies: %d of %d came through.") % [allies_standing(), allies_count()]
+	var vip := vip_unit_any()
+	if _vip_fallen and vip != null and vip.data.is_object():
+		body += "\n\n" + tr("The wagon was broken open: the cargo is lost, and the contract with it.")
+	elif _vip_fallen:
 		body += "\n" + tr("The one you were hired to protect fell: the contract is lost.")
+	elif vip != null and vip.data.is_object() and _outcome != GameData.Outcome.VICTORY:
+		body += "\n\n" + tr("The wagon is left behind: the cargo is lost, and the contract with it.")
 	if campaign and _outcome == GameData.Outcome.VICTORY:
 		_loot_items = _roll_item_loot()
 		body += "\n\n" + tr("Loot: %d gold") % int(Game.pending_battle.get("loot", 0))
@@ -1426,7 +1451,7 @@ func _check_battle_end() -> bool:
 	var fled_enemies := _escaped.filter(func(u): return u.team == GameData.TEAM_ENEMY).size()
 	print("RESULT: %s | rounds=%d | players_alive=%d | enemies_alive=%d | enemies_fled=%d | injured=%d | dead=%d | allies=%d/%d" % [
 		["VICTORY", "RETREAT", "DEFEAT"][_outcome], round_number, survivors, _enemies_left().size(),
-		fled_enemies + enemies_fleeing_on_field(), _injured.size(), dead, allies_standing(), _ally_roster.size()])
+		fled_enemies + enemies_fleeing_on_field(), _injured.size(), dead, allies_standing(), allies_count()])
 	if campaign and autoplay:
 		get_tree().create_timer(1.0).timeout.connect(_on_restart_requested)
 	elif Game.quit_on_end:
@@ -1436,7 +1461,12 @@ func _check_battle_end() -> bool:
 
 ## Allies who came through the fight alive (still on the field or fled).
 func allies_standing() -> int:
-	return _ally_roster.filter(func(c): return c.hp > 0).size()
+	return _ally_roster.filter(func(c): return c.hp > 0 and not c.is_object()).size()
+
+
+## Allies who fight (a cargo's wagon is not one).
+func allies_count() -> int:
+	return _ally_roster.filter(func(c): return not c.is_object()).size()
 
 
 func enemies_fleeing_on_field() -> int:

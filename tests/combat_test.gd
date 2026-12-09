@@ -720,6 +720,28 @@ func _test_allies() -> void:
 	_check(not away.is_empty() and BattleGrid.manhattan(away[-1], brute.cell) > BattleGrid.manhattan(client.cell, brute.cell),
 		"the VIP keeps away from the enemies (%s)" % [away])
 
+	# A cargo's wagon (step 6c): an object; it takes no turn, pins nobody, surrounds nobody, is not a fighter.
+	var w := _make_battle()
+	var hand := _add_unit(w, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	var cart := _add_unit(w, "cargo_wagon", GameData.TEAM_PLAYER, Vector2i(4, 2))
+	cart.ally = true
+	var thug := _add_unit(w, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
+	thug.data.shield_id = ""
+	w._mark_vip(cart.data)
+	_check(cart.data.is_object() and cart.vip and cart.data.total_armor() == 3, "the wagon is an object, the VIP, with thick planks")
+	_check(w.surround_bonus(hand, thug) == 0, "a wagon surrounds nobody")
+	_check(not w.exerts_zoc(cart) and not w.zoc_cells(thug).has(Vector2i(5, 2)), "a wagon pins nobody")
+	_check(w.fighting_count(GameData.TEAM_PLAYER) == 1 and w.allies_fighting() == 0, "a wagon is not a fighter")
+	w.hud = null
+	w._player_roster = [hand.data]
+	hand.set_morale(GameData.Morale.FLEEING)
+	_check(w.end_outcome() == GameData.Outcome.RETREAT and w.is_over(), "a wagon alone holds no field")
+	hand.set_morale(GameData.Morale.STEADY)
+	w.morale_check(cart, -999)
+	_check(cart.morale == GameData.Morale.STEADY, "a wagon feels no fear")
+	var wai := BattleAI.new(w)
+	_check(wai.attack_score(thug, cart, thug.cell) > 0.0, "the enemies can strike at the wagon")
+
 	# Who the battle brings: specs, class ids and Combatants that live on.
 	var veteran := Combatant.create("man_at_arms", _rng, false)
 	var dead := Combatant.create("militia", _rng, false)

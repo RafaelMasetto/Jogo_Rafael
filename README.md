@@ -101,6 +101,13 @@ or just open `project.godot` in an installed Godot 4.7.
   halfway. The pay comes on arrival, at once; a fallen client loses the contract at once (as a failed one), and
   so does running out of time. The destination carries the contract's marker on the map, and the journal shows
   the client, their health and guards, and the destination.
+- **Valuable cargo** (a strongbox: towns, cities and castles; one escort kind on a board at a time, by turns): carry
+  a sealed strongbox, a load of silver, a relic and the like to another settlement 3 to 9 leagues away. It rides
+  in a **wagon** that slows the company a little and stands among it in every battle, at the back: it cannot
+  move or fight and takes no turn, and half of the enemy fighters go for it. If it is broken open, or the
+  company retreats from a fight (or is routed), the cargo is lost and the contract with it. **Thieves** (bandits,
+  orcs, goblins) hear of it: they notice the company and give chase from 1.6 times as far, and one of them waits
+  on the road. Paid on arrival, at once.
 - **The contracts journal** (`J`, or the contract button in the top bar, which shows how many and the most
   urgent one's days left, and turns red on its last day) lists the contracts on the left; the chosen one shows
   what to do, the target (its faction, the rumours, how far it is and the nearest
@@ -391,6 +398,10 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 - An escort's client is a **VIP**: a double **gold ring**, a gold name and *Ally, must survive* on their sheet. They
   may be shaken but never flee; they strike only at an enemy already in reach and otherwise keep away from the
   enemies, near their own side; the enemies go for them first. If they fall, the contract is lost.
+- A cargo's **wagon** (an *object*: the cargo's gold ring, *Cargo, guard it* on its sheet) stands at the back of
+  the company's side. It takes no turn, cannot move or strike, pins and surrounds nobody, feels no fear and is not
+  a fighter (the battle never goes on for it alone). Its planks give 3 armor; half of the enemy melee fighters
+  make for it, and the enemies favour it as a target.
 - They count as the company's side for every rule: they surround (+10%), pin (zone of control), guard, are
   counted in the morale of numbers, and their fall shakes the company nearby (and the other way round). A War
   Cry steadies them too.
@@ -468,7 +479,7 @@ scripts/
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
 assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab)
-assets/units/beasts/          wolves, wargs and giant spiders (one PNG per look, from PixelLab)
+assets/units/beasts/          wolves, wargs, giant spiders and the cargo wagon (one PNG per look, from PixelLab)
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons
 assets/illustrations/         large pictures (the main menu backdrop)
 locale/pt_BR.po               Brazilian Portuguese translation of every text players see
@@ -700,7 +711,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--allies[=CLASS,CLASS...]`: (standalone battle) allies fight beside the company (`militia`,
   `militia_archer`, `man_at_arms`, or any class; default two militia and a militia archer)
 - `--vip`: (standalone battle, with `--allies`) the first ally must survive, as an escort's client:
-  `--allies=merchant,caravan_guard,caravan_guard --vip`
+  `--allies=merchant,caravan_guard,caravan_guard --vip`, or a cargo's wagon: `--allies=cargo_wagon --vip`
 - `--battle-climate=C`: (standalone battle) the battlefield's climate: `temperate` (default), `snow` or `desert`
 - `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`
   or `lair`
@@ -713,7 +724,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--reputation=N`: a new campaign starts with standing N (-100 to 100) with every settlement and house (10 is
   Liked, so their militia join the company's fights near their walls): `-- --new-game --reputation=30`
 - `--contract-types=A,B` with `--take-contract`: only offers of those kinds, one of each (warband, hunt, bounty,
-  lair, stolen, rescue, caravan, escort): `-- --new-game --take-contract=3 --contract-types=bounty,lair,rescue --open-menu=quest`
+  lair, stolen, rescue, caravan, escort, cargo): `-- --new-game --take-contract=3 --contract-types=bounty,lair,rescue --open-menu=quest`
 - `--grant-xp=N`: a new campaign starts with N XP for every mercenary (450 XP is level 4, 1000 is level 6), to
   try level-ups and the talent tree without grinding battles; for example
   `-- --new-game --grant-xp=800 --open-menu=talents`

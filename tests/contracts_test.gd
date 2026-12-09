@@ -57,6 +57,7 @@ func _ready() -> void:
 	_test_escort_endings()
 	_test_escort_saves()
 	_test_escort_journal()
+	_test_cargo()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -1335,11 +1336,11 @@ func _test_escort_boards() -> void:
 				if leagues < ContractTypes.ESCORT_MIN_LEAGUES or leagues > ContractTypes.ESCORT_MAX_LEAGUES:
 					range_ok = false
 				var text := Game.contract_offer_text(town, o)
-				if not text.contains(str(o["client_name"])) or not text.contains(dest.display_name) or not text.contains("The road is watched"):
+				if not text.contains(str(o["client_name"])) or not text.contains(dest.display_name) or not text.contains("the road is watched") and not text.contains("The road is watched"):
 					texts_ok = false
 			if escorts > 1:
 				one = false
-	_check(seen.has("caravan") and seen.has("escort"), "the boards post caravans and bodyguards (%s)" % [seen.keys()])
+	_check(seen.has("caravan") and seen.has("escort") and seen.has("cargo"), "the boards post caravans, bodyguards and cargo (%s)" % [seen.keys()])
 	_check(ok, "an escort goes from a settlement of its kind to another (a caravan never to a castle), with its client")
 	_check(range_ok, "escorts go %d to %d leagues" % [ContractTypes.ESCORT_MIN_LEAGUES, ContractTypes.ESCORT_MAX_LEAGUES])
 	_check(one, "one escort on a board at a time")
@@ -1367,7 +1368,7 @@ func _test_escorts() -> void:
 	_check(Game.travel_pace() == ContractTypes.ESCORT_PACE, "the caravan slows the company a little")
 	_check(Game.contract_target_pos(c) == dest_pos, "the target on the map is the destination")
 	_check(Game.contract_deed(c) == "%s to %s" % [client.display_name, dest.display_name], "the deed: the client to the destination")
-	_check(Game.accept_refusal(Game._make_escort_offer(town, dest, "escort")).contains("one client at a time"), "one escort at a time")
+	_check(Game.accept_refusal(Game._make_escort_offer(town, dest, "escort")).contains("one at a time"), "one escort at a time")
 
 	# Battles: the client and the guards fight beside the company; the client is the VIP.
 	var battle := {"battle_seed": 3}
@@ -1472,3 +1473,70 @@ func _test_escort_journal() -> void:
 	Game.contracts.clear()
 	QuestView.selected_id = -1
 	Loc.set_language("en", false)
+
+
+func _test_cargo() -> void:
+	var town := _start(75)
+	if town.kind == "village":
+		for t in Game.world.towns:
+			if t.kind != "village":
+				town = t
+				break
+	var c := _take_escort(town, "cargo")
+	if c.is_empty():
+		return
+	var wagon := Game.escort_client(c)
+	_check(wagon != null and wagon.is_object() and wagon.class_id == "cargo_wagon" and c["guards"].is_empty(), "a cargo travels in a wagon, unguarded")
+	_check(ContractTypes.CARGOES.map(func(n): return tr(n)).has(c["client_name"]), "the cargo has a name (%s)" % c["client_name"])
+	_check(Game.contract_offer_text(town, Game._make_escort_offer(town, Game.escort_dest(c), "cargo")).contains("Thieves will hear of it"), "the offer warns of thieves")
+	_check(Game.detect_factor() == ContractTypes.CARGO_DETECT and ContractTypes.CARGO_DETECT > 1.0, "thieves notice the company from farther away")
+	_check(Game.travel_pace() == ContractTypes.ESCORT_PACE, "the wagon slows the company a little")
+	# Thieves give chase from farther; beasts do not care.
+	var thief := Game.world.spawn_party(Game.rng, 1, "bandits")
+	var wolves := Game.world.spawn_party(Game.rng, 1, "wolves")
+	var far := EnemyParty.DETECT_RANGE * 1.3 * WorldState.TILE
+	if thief != null and wolves != null:
+		for p in [thief, wolves]:
+			p.mode = EnemyParty.Mode.IDLE
+			p.idle_left = 99.0
+			p.pos = Game.world.player_pos + Vector2(far, 0)
+			p.update(0.001, Game.world, Game.world.player_pos, true, Game.rng, Game.detect_factor())
+		_check(thief.mode == EnemyParty.Mode.CHASE, "bandits give chase from farther away")
+		_check(wolves.mode != EnemyParty.Mode.CHASE, "wolves do not care about the cargo")
+	var battle := {"battle_seed": 1}
+	Game._add_escort(battle)
+	_check(battle["allies"] == [wagon] and battle["vip"] == wagon, "in battle: the wagon, which must not be lost")
+	# A retreat leaves the wagon behind.
+	Game.pending_battle = {"party_id": -1, "lair_id": -1, "party_name": "x", "loot": 0, "allies": [wagon], "vip": wagon}
+	Game.finish_battle(GameData.Outcome.RETREAT, {"allies_fallen": 0}, false)
+	_check(Game.contracts.is_empty() and _last_log(6).contains("left %s behind" % c["client_name"]), "a retreat leaves the cargo behind: lost")
+	# Broken open.
+	c = _take_escort(town, "cargo")
+	wagon = Game.escort_client(c)
+	wagon.hp = 0
+	Game.pending_battle = {"party_id": -1, "lair_id": -1, "party_name": "x", "loot": 0, "allies": [wagon], "vip": wagon}
+	Game.finish_battle(GameData.Outcome.VICTORY, {"allies_fallen": 0}, false)
+	_check(Game.contracts.is_empty() and _last_log(6).contains("The wagon was broken open"), "a wagon broken open: the cargo is lost")
+	# Won the fight with the wagon whole, then arrived.
+	c = _take_escort(town, "cargo")
+	wagon = Game.escort_client(c)
+	Game.pending_battle = {"party_id": -1, "lair_id": -1, "party_name": "x", "loot": 0, "allies": [wagon], "vip": wagon}
+	Game.finish_battle(GameData.Outcome.VICTORY, {"allies_fallen": 0}, false)
+	_check(Game.escort_contract() == c, "a victory with the wagon whole: the cargo goes on")
+	var gold := Game.gold
+	Game.visit_town(Game.escort_dest(c))
+	_check(Game.contracts.is_empty() and Game.gold == gold + int(c["reward"]) and _last_log(4).contains("reaches"), "delivered: paid at once")
+	_check(Game.detect_factor() == 1.0, "without the cargo, thieves see as usual")
+	# The journal.
+	c = _take_escort(town, "cargo")
+	QuestView.selected_id = int(c["id"])
+	var view := QuestView.new()
+	add_child(view)
+	_check(_has_text(view, "Valuable cargo") and _has_text(view, "Cargo") and _fits(view), "the journal shows the cargo and fits")
+	view.free()
+	QuestView.selected_id = -1
+	# Saves.
+	var data: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	_check(Game.apply_save_dict(data) and Game.escort_client(Game.escort_contract()).is_object() and Game.escort_contract()["cargo"] is int,
+		"a cargo comes back from a save, wagon and all")
+	Game.contracts.clear()

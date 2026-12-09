@@ -51,7 +51,7 @@ extends Node
 ##                        starting settlement's first offers, then the nearest settlements' (for testers
 ##                        and screenshots of the contracts journal)
 ##   --contract-types=A,B with --take-contract: only offers of those kinds, one of each (warband, hunt,
-##                        bounty, lair, stolen, rescue, caravan, escort; see ContractTypes)
+##                        bounty, lair, stolen, rescue, caravan, escort, cargo; see ContractTypes)
 
 signal log_added(text: String)
 
@@ -570,7 +570,7 @@ func accept_refusal(offer: Dictionary) -> String:
 	if ContractTypes.is_escort(offer):
 		var escort := escort_contract()
 		if not escort.is_empty():
-			return tr("The company already escorts %s: one client at a time.") % str(escort.get("client_name", ""))
+			return tr("The company is already on the road with %s: one at a time.") % str(escort.get("client_name", ""))
 		if not _target_exists(offer):
 			return tr("%s is no more.") % name
 		return ""
@@ -680,6 +680,15 @@ func escort_contract() -> Dictionary:
 	return {}
 
 
+## How much farther than usual thieves notice the company (EnemyParty.update): more while it carries a
+## valuable cargo (ContractTypes.CARGO_DETECT).
+func detect_factor() -> float:
+	for c in contracts:
+		if ContractTypes.type_of(c) == "cargo":
+			return ContractTypes.CARGO_DETECT
+	return 1.0
+
+
 ## An escort's destination, or null.
 func escort_dest(c: Dictionary) -> Town:
 	var id := int(c.get("dest_id", -1))
@@ -717,12 +726,14 @@ func _start_escort(c: Dictionary, giver: Town) -> void:
 	if c.get("client") is Dictionary:
 		client = Combatant.from_dict(c["client"])
 	if client == null:
-		client = Combatant.create("merchant" if type == "caravan" else "noble", dice, false, giver.roll_race(dice))
+		var fallback := {"caravan": "merchant", "escort": "noble", "cargo": "cargo_wagon"}
+		client = Combatant.create(str(fallback.get(type, "noble")), dice, false, giver.roll_race(dice))
 	c["client"] = client
-	c["client_name"] = client.display_name
+	if not c.has("client_name"):
+		c["client_name"] = client.display_name
 	var info: Array = ContractTypes.ESCORT_GUARDS[type]
 	var guards: Array = []
-	for i in int(c.get("guard_count", info[1].x)):
+	for i in (int(c.get("guard_count", info[1].x)) if str(info[0]) != "" else 0):
 		guards.append(Combatant.create(str(info[0]), dice, false, giver.roll_race(dice)))
 	c["guards"] = guards
 	c["guard_count"] = guards.size()
@@ -753,6 +764,9 @@ func _arrive_with_escort(town: Town) -> void:
 		if ContractTypes.type_of(c) == "caravan":
 			add_log("[color=#e0b060]%s[/color]" % tr("The caravan of %s reaches %s safely. Contract reward received: %d gold.") % [
 				name, town.display_name, reward])
+		elif ContractTypes.type_of(c) == "cargo":
+			add_log("[color=#e0b060]%s[/color]" % tr("%s reaches %s safely. Contract reward received: %d gold.") % [
+				_capitalized(name), town.display_name, reward])
 		else:
 			add_log("[color=#e0b060]%s[/color]" % tr("%s reaches %s safely. Contract reward received: %d gold.") % [
 				name, town.display_name, reward])
@@ -761,18 +775,27 @@ func _arrive_with_escort(town: Town) -> void:
 
 
 ## After a battle: the guards who fell are gone, and a fallen client loses the contract at once (as a
-## failed one, for the standing).
-func _escorts_after_battle() -> void:
+## failed one, for the standing). A cargo is lost when its wagon is broken open, or left behind
+## ("abandoned": the company did not win a battle the wagon was in).
+func _escorts_after_battle(abandoned := false) -> void:
 	for i in range(contracts.size() - 1, -1, -1):
 		var c: Dictionary = contracts[i]
 		if not ContractTypes.is_escort(c):
 			continue
 		c["guards"] = c.get("guards", []).filter(func(g): return g is Combatant and g.hp > 0)
 		var client := escort_client(c)
-		if client != null and client.hp > 0:
+		var cargo := ContractTypes.type_of(c) == "cargo"
+		var left_behind := cargo and abandoned and client != null and client.hp > 0
+		if client != null and client.hp > 0 and not left_behind:
 			continue
 		contracts.remove_at(i)
-		add_log("[color=#ff8a70]%s[/color]" % tr("%s fell. The contract from %s is lost.") % [str(c.get("client_name", "")), str(c.get("town", ""))])
+		var name := str(c.get("client_name", ""))
+		if left_behind:
+			add_log("[color=#ff8a70]%s[/color]" % tr("The company left %s behind as it withdrew: the contract from %s is lost.") % [name, str(c.get("town", ""))])
+		elif cargo:
+			add_log("[color=#ff8a70]%s[/color]" % tr("The wagon was broken open and %s carried off: the contract from %s is lost.") % [name, str(c.get("town", ""))])
+		else:
+			add_log("[color=#ff8a70]%s[/color]" % tr("%s fell. The contract from %s is lost.") % [name, str(c.get("town", ""))])
 		change_reputation(contract_town(c), Reputation.CONTRACT_FAILED, Reputation.CONTRACT_FAILED_HOUSE, "contract_failed",
 			int(c.get("town_id", -1)))
 
@@ -793,8 +816,11 @@ func _make_escort_offer(town: Town, dest: Town, type: String) -> Dictionary:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = key
 	var clients: Array = ContractTypes.ESCORT_CLIENTS.get(town.kind, ["reeve"])
-	var client_class: String = "merchant" if type == "caravan" else str(clients[key % clients.size()])
+	var client_class: String = {"caravan": "merchant", "cargo": "cargo_wagon"}.get(type, str(clients[key % clients.size()]))
 	var client := Combatant.create(client_class, dice, false, town.roll_race(dice))
+	# A cargo: what it is ("the tax chest"), in the language being played, like a warband's name.
+	var cargo := key % ContractTypes.CARGOES.size()
+	var client_name := ContractTypes.cargo_name(cargo) if type == "cargo" else client.display_name
 	var guards: Vector2i = ContractTypes.ESCORT_GUARDS[type][1]
 	return {
 		"id": _new_contract_id(),
@@ -804,7 +830,8 @@ func _make_escort_offer(town: Town, dest: Town, type: String) -> Dictionary:
 		"dest_id": dest.id,
 		"party_name": dest.display_name,
 		"client": client.to_dict(),
-		"client_name": client.display_name,
+		"client_name": client_name,
+		"cargo": cargo,
 		"guard_count": dice.randi_range(guards.x, guards.y),
 		"reward": reward,
 		"tier": tier,
@@ -821,6 +848,8 @@ func _make_escort_offer(town: Town, dest: Town, type: String) -> Dictionary:
 
 ## "Aldric, a dwarf priest": an escort's client as the offer or contract knows them.
 func escort_client_text(d: Dictionary) -> String:
+	if ContractTypes.type_of(d) == "cargo":
+		return str(d.get("client_name", ""))
 	var client := escort_client(d)
 	if client == null and d.get("client") is Dictionary:
 		client = Combatant.from_dict(d["client"])
@@ -1483,6 +1512,10 @@ func contract_offer_text(town: Town, offer: Dictionary) -> String:
 			text = tr("%s of %s pays %d gold to guard the caravan of %s to %s, some %d leagues to the %s. The road is watched: %s (%s).") % [
 				giver, town.display_name, reward, escort_client_text(offer), name, leagues, where,
 				GameData.faction_name(str(offer.get("faction", "bandits"))).to_lower(), est]
+		"cargo":
+			text = tr("%s of %s pays %d gold to carry %s safely to %s, some %d leagues to the %s. Thieves will hear of it; the road is watched: %s (%s).") % [
+				giver, town.display_name, reward, escort_client_text(offer), name, leagues, where,
+				GameData.faction_name(str(offer.get("faction", "bandits"))).to_lower(), est]
 		"escort":
 			text = tr("%s of %s pays %d gold to bring %s safely to %s, some %d leagues to the %s. The road is watched: %s (%s).") % [
 				giver, town.display_name, reward, escort_client_text(offer), name, leagues, where,
@@ -1728,13 +1761,15 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 	# The allies who fell: an escort's people (the same Combatants, still in the contract) and the militia.
 	var escort_fallen := 0
 	for a in pending_battle.get("allies", []):
-		if a is Combatant and a.hp <= 0:
+		if a is Combatant and a.hp <= 0 and not a.is_object():
 			escort_fallen += 1
 	var militia_fallen := int(report.get("allies_fallen", 0)) - escort_fallen
 	var allies_from := str(pending_battle.get("allies_from", ""))
 	if militia_fallen > 0 and allies_from != "":
 		add_log(Allies.losses_text(str(pending_battle.get("allies_kind", "")), allies_from, militia_fallen))
-	_escorts_after_battle()
+	# A cargo's wagon in a battle the company did not win is left behind.
+	var vip = pending_battle.get("vip")
+	_escorts_after_battle(outcome != GameData.Outcome.VICTORY and vip is Combatant and vip.is_object())
 	if company.is_empty():
 		game_over = true
 		add_log("[color=#ff8a70]%s[/color]" % tr("The company was wiped out by %s.") % party_name)

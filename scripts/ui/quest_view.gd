@@ -192,6 +192,9 @@ func _task_text(c: Dictionary, town_name: String) -> String:
 		"caravan":
 			return tr("Guard the caravan of %s on the road to %s, marked on the map. In every fight on the way %s must live; the pay comes on arrival.") % [
 				str(c.get("client_name", "")), name, str(c.get("client_name", ""))]
+		"cargo":
+			return tr("Carry %s safely to %s, marked on the map. Its wagon stands among the company in every fight: if it is broken open, or the company retreats, the cargo is lost. Thieves hear of it from farther away. The pay comes on arrival.") % [
+				str(c.get("client_name", "")), name]
 		"escort":
 			return tr("Bring %s safely to %s, marked on the map. If they fall in a fight, the contract is lost; the pay comes on arrival.") % [
 				Game.escort_client_text(c), name]
@@ -284,8 +287,9 @@ func _target_card(c: Dictionary) -> Control:
 ## about the road (who watches it, never how many).
 func _client_card(c: Dictionary) -> Control:
 	var card := _card()
-	var col := _card_column(card, tr("Client"))
 	var client := Game.escort_client(c)
+	var cargo := ContractTypes.type_of(c) == "cargo"
+	var col := _card_column(card, tr("Cargo") if cargo else tr("Client"))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	col.add_child(row)
@@ -297,11 +301,12 @@ func _client_card(c: Dictionary) -> Control:
 	info.add_theme_constant_override("separation", 1)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(info)
-	info.add_child(UIStyle.wrapped_label(str(c.get("client_name", "")), 17, UIStyle.TEXT))
+	info.add_child(UIStyle.wrapped_label(Game._capitalized(str(c.get("client_name", ""))), 17, UIStyle.TEXT))
 	if client != null:
 		info.add_child(UIStyle.wrapped_label(client.full_title(), 13, UIStyle.MUTED))
 		info.add_child(UIStyle.wrapped_label(tr("Health: %d / %d") % [client.hp, client.max_hp], 13, GameData.hp_color(float(client.hp) / client.max_hp)))
-	info.add_child(UIStyle.wrapped_label(tr("Must survive every fight on the way"), 13, ContractTypes.color(ContractTypes.type_of(c))))
+	var must := tr("Lost if the wagon is broken open, or if the company retreats") if cargo else tr("Must survive every fight on the way")
+	info.add_child(UIStyle.wrapped_label(must, 13, ContractTypes.color(ContractTypes.type_of(c))))
 	col.add_child(UIStyle.wrapped_label(tr("The road is watched: %s (%s)") % [
 		GameData.faction_name(str(c.get("faction", "bandits"))).to_lower(), Game.estimate_text(Game.offer_estimate(c))], 13, UIStyle.MUTED))
 	_fill(col)
@@ -377,6 +382,9 @@ func _progress(c: Dictionary, giver: Town) -> Control:
 		"rescue":
 			fight = tr("Free the people held by %s") % Game.target_phrase(c)
 			finish = tr("Bring them home to %s and collect %d gold") % [town_name, reward]
+		"cargo":
+			fight = tr("Reach %s with %s") % [name, str(c.get("client_name", ""))]
+			finish = tr("Collect %d gold on arrival") % reward
 		"caravan", "escort":
 			fight = tr("Reach %s with %s alive") % [name, str(c.get("client_name", ""))]
 			var guards: Array = c.get("guards", [])

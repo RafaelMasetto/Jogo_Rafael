@@ -422,8 +422,11 @@ func _add_militia_line() -> void:
 	var escort := Game.escort_contract()
 	var client := Game.escort_client(escort)
 	if client != null:
-		var vip := UIStyle.wrapped_label(tr("%s and their guards fight beside the company. Keep %s alive: if they fall, the contract is lost.") % [
-			client.display_name, client.display_name], 15, Color(0.94, 0.82, 0.44))
+		var text := tr("%s and their guards fight beside the company. Keep %s alive: if they fall, the contract is lost.") % [
+			client.display_name, client.display_name]
+		if client.is_object():
+			text = tr("The wagon with %s stands among the company. If the enemies break into it, or the company retreats, the cargo is lost.") % str(escort.get("client_name", ""))
+		var vip := UIStyle.wrapped_label(text, 15, Color(0.94, 0.82, 0.44))
 		vip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_modal_box.add_child(vip)
 	var town := Game.militia_town(Game.world.player_pos)

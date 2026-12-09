@@ -161,6 +161,8 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(ContractTypes.TYPES[id]["name"]), "contract type " + id)
 	for treasure in ContractTypes.TREASURES:
 		_add(texts, str(treasure), "stolen treasure (ContractTypes.TREASURES)")
+	for cargo in ContractTypes.CARGOES:
+		_add(texts, str(cargo), "valuable cargo (ContractTypes.CARGOES)")
 	for entry in Reputation.LEVELS:
 		_add(texts, str(entry[1]), "standing (Reputation.LEVELS)")
 	for entry in Glory.TIERS:

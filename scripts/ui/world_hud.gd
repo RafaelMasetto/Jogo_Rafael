@@ -88,9 +88,24 @@ func update_status() -> void:
 		state = tr("Paused") if map.paused else tr("Traveling")
 	_state_label.text = state
 	_update_contract_button()
+	_update_relations_button()
 	_btn_pause.text = tr("Resume  [Space]") if map.paused else tr("Pause  [Space]")
 	_btn_pause.disabled = not moving and not map.camping
 	_btn_camp.text = tr("Break camp  [R]") if map.camping else tr("Camp  [R]")
+
+
+## The top bar's Glory and relations button: the company's tier ("★ Sellswords"); the tooltip has its Glory
+## and the next tier.
+func _update_relations_button() -> void:
+	var text := "★ %s  [H]" % Glory.tier_name(Game.glory)
+	var next := Glory.next_threshold(Game.glory)
+	var glory_line := tr("Glory: %d") % Game.glory
+	if next > 0:
+		glory_line += "  ·  " + tr("%s at %d") % [Loc.t(Glory.TIERS[Glory.tier(Game.glory) + 1][1]), next]
+	var tip := "%s\n%s" % [glory_line, tr("Glory and relations: how the houses and settlements see the company  [H]")]
+	if _relations_button.text != text or _relations_button.tooltip_text != tip:
+		_relations_button.text = text
+		_relations_button.tooltip_text = tip
 
 
 ## The top bar's contract button: the contracts' state and its key, red when time runs short on one.
@@ -300,6 +315,8 @@ func show_town(town: Town) -> void:
 		_modal_box.add_child(sell_row)
 	if not Reputation.offers_work(Game.town_reputation(town)):
 		_modal_box.add_child(UIStyle.wrapped_label(tr("%s will not deal with the company: its standing here is too low.") % town.giver_title(), 14, UIStyle.BAD))
+	elif Glory.max_target_tier(Game.glory, town.kind) < 0:
+		_modal_box.add_child(UIStyle.wrapped_label(tr("%s deals only with renowned companies: the company needs more Glory (Renowned).") % town.giver_title(), 14, UIStyle.MUTED))
 	elif town.contract_offers.is_empty():
 		_modal_box.add_child(UIStyle.wrapped_label(tr("No contracts right now."), 14, UIStyle.MUTED))
 	for i in town.contract_offers.size():
@@ -586,9 +603,8 @@ func _build_top_bar() -> void:
 	_contract_button.pressed.connect(func(): map.toggle_quest())
 	row.add_child(_contract_button)
 	# The company's standing with the houses and settlements (also H).
-	_relations_button = UIStyle.small_button(tr("Relations  [H]"), 10, 14)
+	_relations_button = UIStyle.small_button("", 10, 14)
 	_relations_button.custom_minimum_size.y = 34
-	_relations_button.tooltip_text = tr("How the noble houses and settlements see the company  [H]")
 	_relations_button.pressed.connect(func(): map.toggle_relations())
 	row.add_child(_relations_button)
 

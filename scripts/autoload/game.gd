@@ -41,6 +41,7 @@ extends Node
 ##   --ui-scale=F         interface size this time only (1, 0.9, 0.8 or 0.7; see DisplaySettings)
 ##   --grant-xp=N         a new campaign starts with N XP for every mercenary (for testers and
 ##                        screenshots of level-ups and the talent tree; 450 XP = level 4)
+##   --glory=N            a new campaign starts with N Glory (Glory.TIERS: 350 = Renowned)
 ##   --take-contract[=N]  a new campaign starts with N contracts taken (default 1, at most 3): the
 ##                        starting settlement's first offers, then the nearest settlements' (for testers
 ##                        and screenshots of the contracts journal)
@@ -86,6 +87,8 @@ var reputation_events: Array = []
 ## (NobleHouse.id -> value); missing means 0, Neutral.
 var town_rep: Dictionary = {}
 var house_rep: Dictionary = {}
+## The company's fame (Glory): only ever grows.
+var glory := 0
 var log_lines: Array = []
 var pending_battle: Dictionary = {}
 var encounter_grace := 0.0
@@ -122,6 +125,8 @@ var debug_battle_climate := "temperate"
 var debug_battle_terrain := "field"
 ## --grant-xp=N: XP every mercenary of a new campaign starts with.
 var debug_grant_xp := 0
+## --glory=N: the Glory a new campaign starts with.
+var debug_glory := 0
 ## --take-contract[=N]: a new campaign starts with N contracts taken.
 var debug_take_contract := 0
 ## --contract-types=A,B: the kinds of contract --take-contract takes.
@@ -164,6 +169,8 @@ func _ready() -> void:
 			debug_world_preset = arg.get_slice("=", 1)
 		elif arg.begins_with("--grant-xp="):
 			debug_grant_xp = maxi(0, int(arg.get_slice("=", 1)))
+		elif arg.begins_with("--glory="):
+			debug_glory = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg == "--take-contract":
 			debug_take_contract = 1
 		elif arg.begins_with("--take-contract="):
@@ -262,6 +269,7 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	encounter_grace = 0.0
 	game_over = false
 	battles_won = 0
+	glory = debug_glory
 	add_log(tr("The company sets out from %s in search of fortune.") % world.towns[0].display_name)
 	if debug_take_contract > 0 and not world.towns.is_empty():
 		# No dice are rolled here, so the world and the company stay the same as without the flag.
@@ -391,7 +399,7 @@ func _pay_wages(on_day: int) -> void:
 
 func visit_town(town: Town) -> void:
 	if day() - town.recruits_day >= 3:
-		town.refresh_recruits(rng, day())
+		town.refresh_recruits(rng, day(), Glory.extra_recruits(glory), Glory.recruit_xp(glory))
 	if day() - town.market_day >= 3:
 		town.refresh_market(rng, day())
 	_refresh_contract_offers(town)
@@ -586,6 +594,7 @@ func claim_contracts(town: Town) -> int:
 					add_log("[color=#e0b060]%s[/color]" % tr("Contract reward received: %d gold.") % int(c["reward"]))
 			contracts.remove_at(i)
 			_reputation_for_contract(c, town)
+			add_glory(Glory.CONTRACT + Glory.CONTRACT_PER_TIER * int(c.get("tier", 1)) + (Glory.BOUNTY if ContractTypes.type_of(c) == "bounty" else 0))
 	gold += total
 	return total
 
@@ -616,6 +625,19 @@ func sell_treasure(town: Town, contract_id: int) -> int:
 		contract_deed(c), town.display_name, price, str(c.get("town", ""))])
 	change_reputation(contract_town(c), Reputation.SOLD_TREASURE, Reputation.SOLD_TREASURE_HOUSE, "sold_treasure", int(c.get("town_id", -1)))
 	return price
+
+
+# ------------------------------------------------------------------ Glory (step 5d)
+
+## Adds Glory; a new tier goes in the journal.
+func add_glory(points: int) -> void:
+	if points <= 0:
+		return
+	var before := Glory.tier(glory)
+	glory += points
+	if Glory.tier(glory) > before:
+		add_log("[color=#e0b060]%s[/color]" % tr("The company's name spreads: they are %s now. %s.") % [
+			Glory.tier_name(glory), _capitalized(Glory.tier_text(Glory.tier(glory)))])
 
 
 # ------------------------------------------------------------------ reputation (step 5c)
@@ -695,8 +717,10 @@ func _reputation_for_contract(c: Dictionary, town: Town) -> void:
 			_change_house(rival, Reputation.RIVALS_COOL)
 
 
-## A lair destroyed: every settlement within Reputation.LAIR_RANGE leagues breathes easier.
-func _reputation_for_lair(lair: Lair) -> void:
+## A lair destroyed: Glory for the company, and every settlement within Reputation.LAIR_RANGE leagues
+## breathes easier.
+func _lair_destroyed(lair: Lair) -> void:
+	add_glory(Glory.LAIR + Glory.LAIR_PER_TIER * lair.tier)
 	var pos := world.cell_center(lair.cell)
 	for t in world.towns:
 		var town: Town = t
@@ -1073,10 +1097,14 @@ func _refresh_contract_offers(town: Town) -> void:
 		taken[_target_key(o)] = true
 		on_board[ContractTypes.type_of(o)] = true
 	# Every (kind, target) pair this board could post, nearest first.
+	# Stronger targets only for a famous company (Glory.max_target_tier).
+	var max_tier := Glory.max_target_tier(glory, town.kind)
 	var candidates: Array = []
 	for p in world.parties:
 		var party: EnemyParty = p
 		if not open_contract_against(party.id).is_empty():
+			continue
+		if party.tier > max_tier:
 			continue
 		for type in ContractTypes.party_types(party.faction, party.chief_class() != ""):
 			if allowed.has(type):
@@ -1084,6 +1112,8 @@ func _refresh_contract_offers(town: Town) -> void:
 	for l in world.lairs:
 		var lair: Lair = l
 		if not open_contract_at(lair.id).is_empty():
+			continue
+		if lair.tier > max_tier:
 			continue
 		for type in ContractTypes.lair_types(lair.faction()):
 			if allowed.has(type):
@@ -1112,6 +1142,8 @@ func offers_wanted(town: Town) -> int:
 	var rep := town_reputation(town)
 	if not Reputation.offers_work(rep):
 		return 0
+	if Glory.max_target_tier(glory, town.kind) < 0:
+		return 0
 	return town.offer_count(day()) + (1 if Reputation.level(rep) >= Reputation.TRUSTED else 0)
 
 
@@ -1137,7 +1169,7 @@ func _make_offer(town: Town, party: EnemyParty, type := "warband", lair: Lair = 
 	var info: Dictionary = ContractTypes.TYPES.get(type, ContractTypes.TYPES["warband"])
 	var leagues := maxi(1, int(round(pos.distance_to(town_pos) / WorldState.TILE / 3.0)))
 	# Standing with the settlement changes the pay (Reputation.factor).
-	var reward := int(round(((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town)))
+	var reward := int(round(((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
 	# The text is written when it is shown (contract_offer_text), in the player's language.
 	# Only rumours about its strength and size (see rough_estimate), the same each time it is read.
 	var est := rough_estimate(tier, size, hash([target_id, town.id, type]))
@@ -1329,6 +1361,8 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 	match outcome:
 		GameData.Outcome.VICTORY:
 			battles_won += 1
+			if lair_id < 0:
+				add_glory(Glory.VICTORY + Glory.VICTORY_PER_TIER * int(pending_battle.get("tier", 1)))
 			var loot: int = pending_battle.get("loot", 0)
 			gold += loot
 			world.remove_party(party_id)
@@ -1336,7 +1370,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			var lair := world.lair_by_id(lair_id)
 			if lair != null:
 				world.remove_lair(lair_id)
-				_reputation_for_lair(lair)
+				_lair_destroyed(lair)
 				add_log("[color=#e0b060]%s[/color]" % tr("The %s is destroyed!") % lair.kind_name().to_lower())
 			if not items.is_empty():
 				stash.append_array(items)
@@ -1349,7 +1383,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 				var holders: Array = report.get("enemies_left", []).filter(func(id): return GameData.CLASSES.has(str(id)))
 				if holders.is_empty():
 					world.remove_lair(lair_id)
-					_reputation_for_lair(lair)
+					_lair_destroyed(lair)
 				else:
 					lair.garrison = holders
 			var party := world.party_by_id(party_id)
@@ -1448,6 +1482,7 @@ func to_save_dict() -> Dictionary:
 		"log_lines": log_lines.duplicate(),
 		"encounter_grace": encounter_grace,
 		"battles_won": battles_won,
+		"glory": glory,
 		"stash": stash.duplicate(),
 	}
 
@@ -1497,6 +1532,8 @@ func apply_save_dict(d: Dictionary) -> bool:
 	pending_battle = {}
 	encounter_grace = float(d.get("encounter_grace", 0.0))
 	battles_won = int(d.get("battles_won", 0))
+	# Saves before version 15 had no Glory: some for each battle won.
+	glory = maxi(0, int(d.get("glory", battles_won * 3)))
 	stash.clear()
 	for item_id in d.get("stash", []):
 		if GameData.item_slot(str(item_id)) != "":

@@ -48,6 +48,10 @@ func _ready() -> void:
 	_test_reputation_effects()
 	_test_reputation_saves()
 	_test_relations_view()
+	_test_glory_tiers()
+	_test_glory_won()
+	_test_glory_effects()
+	_test_glory_saves()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -370,7 +374,9 @@ func _take(count: int, bands_only := false) -> void:
 
 
 func _test_boards() -> void:
+	Game.debug_glory = int(Glory.TIERS[Glory.FAMOUS][0])  # castles and every target: full boards
 	_start(51)
+	Game.debug_glory = 0
 	var counts := {}
 	for kind in Town.KINDS:
 		var t := Town.new()
@@ -582,6 +588,7 @@ func _test_type_boards() -> void:
 	var extras_ok := true
 	var texts_ok := true
 	var variety_ok := true
+	Game.debug_glory = int(Glory.TIERS[Glory.FAMOUS][0])  # castles and every target: full boards
 	for s in [55, 56, 57, 58]:
 		_start(s)
 		for t in _visited_towns():
@@ -608,7 +615,7 @@ func _test_type_boards() -> void:
 					fits_ok = false
 				var tier := int(o["tier"])
 				var info: Dictionary = ContractTypes.TYPES[type]
-				if int(o["reward"]) != int(round((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]))) + int(info["bonus"]):
+				if int(o["reward"]) != int(round(((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * Glory.pay_factor(Game.glory))):
 					pay_ok = false
 				match type:
 					"bounty":
@@ -632,6 +639,7 @@ func _test_type_boards() -> void:
 	_check(extras_ok, "a bounty names its chief, stolen goods their treasure (worth more sold), a rescue its captives")
 	_check(texts_ok, "every offer reads with its giver and its pay")
 	_check(variety_ok, "a board mixes kinds of contract")
+	Game.debug_glory = 0
 	_check(seen.size() >= 5, "the boards post at least five kinds of contract (%s)" % [seen.keys()])
 
 
@@ -1027,6 +1035,121 @@ func _test_relations_view() -> void:
 		_check(_has_text(view, Reputation.text(35)) and _has_text(view, Reputation.text(-45)), "%s: with the standings" % lang)
 		_check(_has_text(view, tr("Latest deeds")) and _has_text(view, Reputation.why_text("contract_failed")), "%s: and the latest deeds" % lang)
 		_check(view.get_combined_minimum_size().x <= RelationsView.PANEL_SIZE.x - 20.0, "%s: the Relations window fits its width" % lang)
+		view.free()
+	Loc.set_language("en", false)
+
+
+# ------------------------------------------------------------------ Glory (step 5d)
+
+func _test_glory_tiers() -> void:
+	var names: Array = []
+	for t in Glory.TIERS:
+		names.append(Glory.tier_name(int(t[0])))
+	_check(names == ["Nobodies", "Sellswords", "Known Blades", "Proven", "Renowned", "Famous", "Legendary"], "seven tiers of Glory")
+	_check(Glory.tier(24) == 0 and Glory.tier(25) == 1 and Glory.tier(5000) == 6, "a tier starts at its threshold")
+	_check(Glory.next_threshold(30) == 75 and Glory.next_threshold(1100) == -1, "the next tier, none past Legendary")
+	_check(is_equal_approx(Glory.pay_factor(0), 1.0) and is_equal_approx(Glory.pay_factor(25), 1.08)
+		and is_equal_approx(Glory.pay_factor(1100), 1.48), "each tier pays +8%")
+	_check(Glory.max_target_tier(0, "town") == 2 and Glory.max_target_tier(75, "town") == 3, "very strong targets from Known Blades on")
+	_check(Glory.max_target_tier(175, "castle") == -1 and Glory.max_target_tier(350, "castle") == 2
+		and Glory.max_target_tier(650, "castle") == 3, "castles: Renowned for work, Famous for their best")
+	_check(Glory.extra_recruits(75) == 0 and Glory.extra_recruits(175) == 1 and Glory.extra_recruits(650) == 2, "more recruits from Proven on")
+	_check(Glory.recruit_xp(75) == 0 and Glory.recruit_xp(175) == 150 and Glory.recruit_xp(1100) == 600, "and better ones")
+
+
+func _test_glory_won() -> void:
+	var town := _start(81)
+	_check(Game.glory == 0 and Game.contract_status() != "", "a new company has no Glory")
+	var band := _take_band_contract(town, "bounty", "bandits", 2)
+	Game.pending_battle = {"party_id": band.id, "lair_id": -1, "party_name": band.display_name, "loot": 0, "tier": 2}
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	var after_fight := Glory.VICTORY + 2 * Glory.VICTORY_PER_TIER
+	_check(Game.glory == after_fight, "a victory wins Glory (%d)" % Game.glory)
+	Game.claim_contracts(town)
+	var paid := Glory.CONTRACT + Glory.CONTRACT_PER_TIER * int(band.tier) + Glory.BOUNTY
+	_check(Game.glory == after_fight + paid, "a bounty paid wins more (%d)" % Game.glory)
+	var lair: Lair = Game.world.lairs[0]
+	var before := Game.glory
+	Game.pending_battle = {"party_id": -1, "lair_id": lair.id, "party_name": "the lair", "loot": 0}
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(Game.glory == before + Glory.LAIR + Glory.LAIR_PER_TIER * lair.tier, "a lair destroyed wins Glory")
+	# A retreat or a failed contract never takes Glory away.
+	before = Game.glory
+	var other := _take_band_contract(town, "warband", "orcs")
+	_fight_party(other, GameData.Outcome.RETREAT, other.army)
+	Game.contracts[0]["due_day"] = Game.day()
+	Game.advance_time(1.0, false)
+	_check(Game.contracts.is_empty() and Game.glory == before, "a retreat and a failed contract cost no Glory")
+	# A new tier goes in the journal.
+	Game.add_glory(Glory.next_threshold(Game.glory) - Game.glory)
+	_check(_last_log(2).contains("The company's name spreads: they are %s now." % Glory.tier_name(Game.glory)), "a new tier: %s" % _last_log(1))
+	Game.add_glory(-50)
+	_check(Game.glory == Glory.TIERS[Glory.tier(Game.glory)][0], "Glory never goes down")
+
+
+func _test_glory_effects() -> void:
+	var town := _start(82)
+	var band := Game.world.spawn_party(Game.rng, 2, "bandits")
+	var plain := int(Game._make_offer(town, band, "warband")["reward"])
+	Game.glory = int(Glory.TIERS[Glory.FAMOUS][0])
+	_check(absi(int(Game._make_offer(town, band, "warband")["reward"]) - roundi(plain * Glory.pay_factor(Game.glory))) <= 1, "a famous company is paid more")
+	# Very strong targets only for Known Blades and up.
+	var strong := Game.world.spawn_party(Game.rng, 3, "orcs")
+	Game.glory = 0
+	town.contract_offers = []
+	Game.visit_town(town)
+	_check(town.contract_offers.all(func(o): return int(o["tier"]) <= 2), "Nobodies: no very strong targets on the board")
+	Game.glory = int(Glory.TIERS[Glory.KNOWN_BLADES][0])
+	_check(strong.tier == 3 and Glory.max_target_tier(Game.glory, town.kind) == 3, "Known Blades may take them")
+	# Castles deal only with Renowned companies.
+	var castle: Town = null
+	for t in Game.world.towns:
+		if t.kind == "castle":
+			castle = t
+			break
+	if castle != null:
+		Game.glory = int(Glory.TIERS[Glory.PROVEN][0])
+		Game.visit_town(castle)
+		_check(castle.contract_offers.is_empty() and Game.offers_wanted(castle) == 0, "a castle ignores a company less than Renowned")
+		Game.glory = int(Glory.TIERS[Glory.RENOWNED][0])
+		castle.contract_offers = []
+		Game.visit_town(castle)
+		_check(not castle.contract_offers.is_empty() and castle.contract_offers.all(func(o): return int(o["tier"]) <= 2),
+			"Renowned: the castle offers work, but not its best")
+		_check(castle.recruits.is_empty(), "castles still have no tavern")
+	# Taverns: more and better recruits from Proven on.
+	var tavern := town
+	Game.glory = 0
+	tavern.recruits_day = -100
+	Game.visit_town(tavern)
+	_check(tavern.recruits.all(func(r): return r.level == 1), "Nobodies: recruits are green")
+	Game.glory = int(Glory.TIERS[Glory.FAMOUS][0])
+	tavern.recruits_day = -100
+	Game.visit_town(tavern)
+	var count: Vector2i = Town.RECRUITS[tavern.kind]
+	_check(tavern.recruits.size() >= count.x + 2, "Famous: two more recruits")
+	_check(tavern.recruits.all(func(r): return r.level > 1 and r.level_ups > 0), "and they come with levels to choose")
+
+
+func _test_glory_saves() -> void:
+	_start(83)
+	Game.glory = 123
+	var data: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	Game.glory = 0
+	_check(Game.apply_save_dict(data) and Game.glory == 123, "Glory comes back from a save")
+	var old: Dictionary = data.duplicate(true)
+	old.erase("glory")
+	old["battles_won"] = 9
+	_check(Game.apply_save_dict(old) and Game.glory == 27, "an older save gets Glory for its battles won")
+	_check(SaveSystem.SAVE_VERSION >= 15, "Glory is save version 15")
+	# The window and the company screen show it.
+	for lang in ["en", "pt_BR"]:
+		Loc.set_language(lang, false)
+		Game.glory = 400
+		var view := RelationsView.new()
+		add_child(view)
+		_check(_has_text(view, "★ " + Glory.tier_name(400)) and _has_text(view, tr("Glory: %d") % 400), "%s: the window shows the tier and Glory" % lang)
+		_check(view.get_combined_minimum_size().x <= RelationsView.PANEL_SIZE.x - 20.0, "%s: and fits" % lang)
 		view.free()
 	Loc.set_language("en", false)
 

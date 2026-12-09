@@ -52,13 +52,21 @@ func giver_title() -> String:
 	return {"village": Loc.t("The elders"), "city": Loc.t("The city council"), "castle": Loc.t("The castellan")}.get(kind, Loc.t("The council"))
 
 
-## Refreshes the mercenaries available in the tavern.
-func refresh_recruits(rng: RandomNumberGenerator, day: int) -> void:
+## Refreshes the mercenaries available in the tavern. A famous company (see Glory) draws "extra" more,
+## who come with "xp" experience (their levels still to choose) and ask a fifth more per level.
+func refresh_recruits(rng: RandomNumberGenerator, day: int, extra := 0, xp := 0) -> void:
 	recruits.clear()
 	var count: Vector2i = RECRUITS.get(kind, RECRUITS["town"])
-	for i in rng.randi_range(count.x, count.y):
+	var n := rng.randi_range(count.x, count.y)
+	if count.y > 0:  # castles have no tavern
+		n += extra
+	for i in n:
 		var class_id: String = GameData.PLAYER_CLASSES[rng.randi() % GameData.PLAYER_CLASSES.size()]
-		recruits.append(Combatant.create(class_id, rng, false, roll_race(rng)))
+		var r := Combatant.create(class_id, rng, false, roll_race(rng))
+		if xp > 0:
+			var levels := r.gain_xp(xp, rng)
+			r.hire_price = roundi(r.hire_price * (1.0 + 0.2 * levels))
+		recruits.append(r)
 	recruits_day = day
 
 

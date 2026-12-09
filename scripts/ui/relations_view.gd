@@ -23,7 +23,7 @@ func _init() -> void:
 
 func _rebuild() -> void:
 	UIStyle.clear_children(self)
-	var title := UIStyle.label(tr("Relations"), 28, UIStyle.GOLD)
+	var title := UIStyle.label(tr("Glory and relations"), 28, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
 	_add_header()
@@ -46,9 +46,39 @@ func _rebuild() -> void:
 	add_child(close)
 
 
-## Room for what comes above the houses (the company's Glory, step 5d).
+## The company's Glory: its tier, its points, a bar to the next tier and what the tier brings.
 func _add_header() -> void:
-	pass
+	var card := _card()
+	var col := _column(card)
+	add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	col.add_child(row)
+	row.add_child(UIStyle.label("★ " + Glory.tier_name(Game.glory), 20, UIStyle.GOLD))
+	var points := UIStyle.label(tr("Glory: %d") % Game.glory, 15, UIStyle.TEXT)
+	points.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(points)
+	var next := Glory.next_threshold(Game.glory)
+	var t := Glory.tier(Game.glory)
+	if next > 0:
+		var start := int(Glory.TIERS[t][0])
+		row.add_child(_progress_bar(float(Game.glory - start) / float(next - start)))
+		row.add_child(UIStyle.label(tr("%s at %d") % [Loc.t(Glory.TIERS[t + 1][1]), next], 14, UIStyle.MUTED))
+	col.add_child(UIStyle.wrapped_label(Glory.tier_text(t).left(1).to_upper() + Glory.tier_text(t).substr(1) + ".", 13, UIStyle.MUTED))
+
+
+## A bar filled to "share" (0 to 1), in gold.
+func _progress_bar(share: float) -> Control:
+	var bar := Control.new()
+	bar.custom_minimum_size = Vector2(180, 12)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.draw.connect(func():
+		var r := Rect2(Vector2.ZERO, bar.size)
+		bar.draw_rect(r, Color(0.05, 0.04, 0.03))
+		bar.draw_rect(Rect2(1, 2, (r.size.x - 2) * clampf(share, 0.0, 1.0), r.size.y - 4), UIStyle.GOLD)
+		bar.draw_rect(r, CARD_BORDER, false, 1.0))
+	return bar
 
 
 ## A house: its banner, name and standing, its rivals and allies, and its settlements.

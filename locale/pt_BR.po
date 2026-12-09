@@ -3679,9 +3679,6 @@ msgstr "um covil destruído por perto"
 msgid "serving a rival house"
 msgstr "servir uma casa rival"
 
-msgid "Relations"
-msgstr "Relações"
-
 msgid "How the noble houses and the settlements see the company. Fulfilled contracts raise it, failed ones lower it; serving a house cools its rivals. Better standing means better pay and prices, and more work."
 msgstr "Como as casas nobres e os povoados veem a companhia. Contratos cumpridos melhoram a reputação, os fracassados pioram; servir uma casa esfria as rivais. Reputação melhor traz pagamentos e preços melhores, e mais trabalho."
 
@@ -3712,11 +3709,69 @@ msgstr "com %s:"
 msgid "Contract pay ×%.2f, recruits and goods ×%.2f, what you sell ×%.2f.  H: relations"
 msgstr "Pagamento de contratos ×%.2f, recrutas e mercadorias ×%.2f, o que você vende ×%.2f.  H: relações"
 
-msgid "Relations  [H]"
-msgstr "Relações  [H]"
-
-msgid "How the noble houses and settlements see the company  [H]"
-msgstr "Como as casas nobres e os povoados veem a companhia  [H]"
-
 msgid "Your standing: %s"
 msgstr "Sua reputação: %s"
+
+# Glory (step 5d)
+msgid "Nobodies"
+msgstr "Ninguéns"
+
+msgid "Sellswords"
+msgstr "Mercenários"
+
+msgid "Known Blades"
+msgstr "Lâminas Conhecidas"
+
+msgid "Proven"
+msgstr "Comprovados"
+
+msgid "Renowned"
+msgstr "Renomados"
+
+msgid "Famous"
+msgstr "Famosos"
+
+msgid "Legendary"
+msgstr "Lendários"
+
+msgid "The company's name spreads: they are %s now. %s."
+msgstr "O nome da companhia se espalha: agora são %s. %s."
+
+msgid "contracts pay +%d%%"
+msgstr "contratos pagam +%d%%"
+
+msgid "very strong targets"
+msgstr "alvos muito fortes"
+
+msgid "targets up to strong"
+msgstr "alvos até fortes"
+
+msgid "castles offer all their work"
+msgstr "castelos oferecem todo o seu trabalho"
+
+msgid "castles offer work"
+msgstr "castelos oferecem trabalho"
+
+msgid "castles ignore the company"
+msgstr "castelos ignoram a companhia"
+
+msgid "more and better recruits"
+msgstr "mais e melhores recrutas"
+
+msgid "Glory: %d"
+msgstr "Glória: %d"
+
+msgid "The company's fame: it grows with victories, destroyed lairs and contracts paid.  H: Glory and relations"
+msgstr "A fama da companhia: cresce com vitórias, covis destruídos e contratos pagos.  H: Glória e relações"
+
+msgid "Glory and relations"
+msgstr "Glória e relações"
+
+msgid "%s at %d"
+msgstr "%s com %d"
+
+msgid "Glory and relations: how the houses and settlements see the company  [H]"
+msgstr "Glória e relações: como as casas e os povoados veem a companhia  [H]"
+
+msgid "%s deals only with renowned companies: the company needs more Glory (Renowned)."
+msgstr "%s só trata com companhias renomadas: a companhia precisa de mais Glória (Renomados)."

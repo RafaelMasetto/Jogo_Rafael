@@ -39,7 +39,11 @@ func _rebuild() -> void:
 	head.add_child(UIStyle.label(tr("Company"), 28, UIStyle.GOLD))
 	var sub := UIStyle.label(tr("Gold: %d   ·   Wages: %d/day   ·   Stash: %d %s") % [
 		Game.gold, Game.total_wages(), Game.stash.size(), tr("item") if Game.stash.size() == 1 else tr("items")], 14, UIStyle.MUTED)
+	var fame := UIStyle.label("★ %s  (%s)" % [Glory.tier_name(Game.glory), tr("Glory: %d") % Game.glory], 14, UIStyle.GOLD)
+	fame.tooltip_text = tr("The company's fame: it grows with victories, destroyed lairs and contracts paid.  H: Glory and relations")
+	fame.mouse_filter = Control.MOUSE_FILTER_PASS
 	head.add_child(sub)
+	head.add_child(fame)
 	add_child(head)
 
 	var body := HBoxContainer.new()

@@ -557,13 +557,16 @@ art_source/                   original images from the AIs (Godot ignores this f
 tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
 tools/import_beasts.gd        copies the beasts' PixelLab figures from art_source/ to assets/units/beasts/
 tools/import_paperdoll.gd     copies the paper-doll layers and weapons from art_source/ to assets/units/
-tools/paperdoll_sheet.gd      draws every paper-doll set in several outfits, to check the layers line up
+tools/paperdoll_sheet.gd      draws every paper-doll set in several outfits, to check the layers line up;
+                              with --missing, lists the gear that has no art of its own yet
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
-tests/progression_test.tscn   automated test of XP, levels, gear, market, races in the tavern and the company screen,
-                              paper-doll figures (every look, armor and helmet shows, breathing) and item icons
+tests/progression_test.tscn   automated test of XP, levels, gear (the seven slots, bodies, legs and feet,
+                              accessories, old saves), market, races in the tavern and the company screen, paper-doll
+                              figures (every look, armor and helmet shows, breathing), an icon for every item and the
+                              list of art still missing
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
                               races (flight, gallop, thick skin, forest-born), retreat, allies and the militia,
                               heavy blows, each man's deeds and the log's links to units
@@ -596,7 +599,8 @@ Every humanoid with PixelLab art (human, dwarf, elf, winged, orc and goblin men 
 is stacked in the game from layers (`scripts/art/paperdoll.gd`), so whatever they wear and hold shows on them:
 
 1. the bare body of their race and sex (`assets/units/paperdoll/<race>_<sex>/bare.png`);
-2. the clothing everyone of the race wears: wool trousers and leather boots, or the orc, goblin and undead pieces;
+2. what is in the legs and feet slots: each people's basic trousers and boots, or better ones (an empty slot
+   shows the bare body);
 3. the body armor, then their hair look (cut off above a hood or helmet, so crests don't poke through), then
    the headwear;
 4. the shield in the far hand and the weapon in the near hand, held level towards the enemy (bows upright).
@@ -608,9 +612,10 @@ from the same art.
 
 Some gear has no art yet, so it borrows the nearest layer, recoloured (`Paperdoll.BODY_ART` and `HEAD_ART`):
 leather, chainmail and plate are the gambeson in brown, grey rings and dark steel; the iron and closed helmets are
-the hood as a mail coif; the greatsword and the war axe are the undead ones turned to clean steel; the round shields
-are drawn in code in the same style. Centaurs, and women of the undead, keep the 16x20 code drawing until their art
-exists.
+the hood as a mail coif; leather leggings and mail chausses are the people's trousers in brown and grey rings, and
+hobnailed boots their boots in iron grey; the greatsword and the war axe are the undead ones turned to clean steel;
+the round shields are drawn in code in the same style. Accessories are not shown on the figure, and their icons
+are drawn in code. Centaurs, and women of the undead, keep the 16x20 code drawing until their art exists.
 
 **Adding art**: put the PixelLab outfit export in `art_source/pixellab/bases/<race>_<sex>/x/` (or a weapon in
 `art_source/pixellab/weapons/<name>/`), then run the import and let Godot import the new pictures:
@@ -625,6 +630,14 @@ To check how every set looks in several outfits, with the hands marked:
 
 ```
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/paperdoll_sheet.gd -- --out=C:\somewhere\sheet.png
+```
+
+To list the gear that still has no art of its own, by item and set, with what each borrows (the shopping list
+for the next PixelLab credits: leggings, chausses, hobnailed boots, the better armor and helmets, the shields and
+the accessory icons, drawn in the step 10 direction):
+
+```
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/paperdoll_sheet.gd -- --missing
 ```
 
 How the PixelLab sets were made, and their ids, is in `art_source/pixellab/variants.md`.

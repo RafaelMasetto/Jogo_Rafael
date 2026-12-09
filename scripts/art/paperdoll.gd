@@ -422,6 +422,74 @@ static func _rgba(img: Image) -> Image:
 	return img
 
 
+## Which worn items still lack their own art, for each set: {item id: {set id: "what it borrows"}}.
+## An item has its own art in a set when every layer it is drawn with exists in that set, untinted.
+## Otherwise it is a stand-in ("bottoms-wool-trousers, mail": a layer recoloured) or has nothing to
+## draw ("nothing": drawn bare). Covers chest, legs, feet and head; a people's basic pair counts only for
+## that people's sets. Shields, accessories and weapons are listed by missing_other_art().
+static func missing_layers() -> Dictionary:
+	var out := {}
+	var sets := _sets()
+	var names: Array = sets.keys()
+	names.sort()
+	for id in GameData.ARMORS:
+		var slot := GameData.item_slot(id)
+		if not ["chest", "legs", "feet", "head"].has(slot):
+			continue
+		for set_id in names:
+			var race_id := _race_of(set_id)
+			if GameData.is_basic(id) and GameData.basic_pair(race_id).get(slot, "") != id:
+				continue  # nobody of this people is born in it, and it is never sold or looted
+			var kind := _kind(race_id)
+			var parts: Array
+			if slot == "head":
+				var look := str(GameData.item(id).get("look", ""))
+				parts = [HEAD_ART[kind][look]] if HEAD_ART.get(kind, {}).has(look) else []
+			else:
+				parts = worn_layers(kind, id)
+			var lacking := "" if not parts.is_empty() else "nothing"
+			for part in parts:
+				var exists := ResourceLoader.exists("%s%s/%s.png" % [DIR, set_id, part[0]])
+				if not exists:
+					lacking = "nothing (%s missing)" % part[0]
+				elif str(part[1]) != "" and lacking == "":
+					lacking = "%s, %s" % [part[0], part[1]]
+			if lacking != "":
+				if not out.has(id):
+					out[id] = {}
+				out[id][set_id] = lacking
+	return out
+
+
+## Gear with no PixelLab art of its own, apart from what missing_layers() covers:
+## {"weapons": {id: "borrows X recoloured" | "drawn in code"}, "shields": [...], "accessories": [...]}.
+static func missing_other_art() -> Dictionary:
+	var weapons := {}
+	for id in GameData.WEAPONS:
+		if GameData.is_natural(id):
+			continue
+		var w: Dictionary = GameData.WEAPONS[id]
+		var art := str(w.get("art", ""))
+		if art == "" or not ResourceLoader.exists(WEAPON_DIR + art + ".png"):
+			weapons[id] = "drawn in code"
+		elif str(w.get("art_tint", "")) != "":
+			weapons[id] = "%s, %s" % [art, w["art_tint"]]
+	var shields: Array = []
+	var accessories: Array = []
+	for id in GameData.ARMORS:
+		match GameData.item_slot(id):
+			"left_hand":
+				shields.append(id)
+			"accessory":
+				accessories.append(id)
+	return {"weapons": weapons, "shields": shields, "accessories": accessories}
+
+
+## The race of a set ("human_male" -> human, "skeleton" -> skeleton).
+static func _race_of(set_id: String) -> String:
+	return set_id.get_slice("_", 0)
+
+
 ## The slots drawn on the body, bottom to top: trousers, then boots over them, then the chest piece.
 const WORN_ORDER := ["legs", "feet", "chest"]
 

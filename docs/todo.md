@@ -7,8 +7,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 8c, accessories (2026-12-09, save version 20).
-- **In progress:** nothing half done on step 8.
+- **Last finished:** step 8d, icons and the missing-art list, and with it all of step 8, seven equipment slots
+  (2026-12-09; the last save version is 20, from 8c).
+- **In progress:** nothing half done in the game code.
 - **Also under way:** step 10 (art). 10a is done: the target is written down (`docs/world_art_prompts.md`): the
   figures keep today's size in art pixels and today's masters and gear, shown at 2x instead of 1.5x, with real
   animation frames; the first draft's 96 px figures are withdrawn. 10b is under way: PixelLab dressing proved
@@ -18,8 +19,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   10b: the walk works too (1 generation; trousers and boots clipped to the legs); the template hit recoil (1
   generation) breaks the gear, since it brings its own stance; a custom v3 recoil from his own pose (1 generation)
   works. Next: an attack the same way (1 generation or so), on the owner's yes.
-- **Next:** step 8d, icons, missing art and the README (see *Art in the game* below); 10b as above.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8a, 8b and 8c. Worth a battle to
+- **Next:** 10b as above; then step 11, talent trees of their own (see *Progression* below). The art still missing
+  for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
+  better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d and 8. Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
   slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve).
@@ -242,6 +245,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     ("68 (+15 gear)"); icons drawn in code until 8d (`PixelArt.accessory_image`); the figure shows nothing;
   - the progression showcase wears chausses, hobnailed boots and a medallion, with a ring and an amulet in the
     stash; the progression test at 1307 checks.
+- **Step 8d: icons, the missing art and the README**, and step 8 done:
+  - every item but the beasts' fangs has an icon (the progression test checks each one);
+  - `Paperdoll.missing_layers()` and `missing_other_art()` list the worn items still drawn from stand-ins, by
+    item and set, with what each borrows; `tools/paperdoll_sheet.gd -- --missing` prints them (the next
+    PixelLab credits: leggings, chausses, hobnailed boots, leather, chainmail, plate, the helmets, the war axe
+    and greatsword, the shields and the accessory icons, in the step 10 direction); the sheet's outfits now wear
+    leggings, chausses and boots, or bare legs;
+  - window shots of the Company screen and the level-up at every screen shape, in both languages;
+  - the README's gear, item tables, loot, saving, *Figures* and test sections brought up to date;
+  - the progression test at 1370 checks.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -344,7 +357,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
      damage dealt, kills, damage taken and XP gained.
 
 ## Art in the game
-8. **Seven equipment slots** (Phase 1 of `docs/roadmap.md`, brought up to date: men and women and the paper doll
+8. ~~**Seven equipment slots**~~ Done (see *Done*). (Phase 1 of `docs/roadmap.md`, brought up to date: men and women and the paper doll
    are done, so only the slots are left), in four parts, each played, tested and committed on its own. It changes
    `combatant.gd`, `game_data.gd`, `game.gd` and the saves, which step 6 is changing too, so it starts once 6a is
    committed and takes the next free save version then:
@@ -370,7 +383,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
      the morale checks in battle use `current_resolve()`. The raider chief wears the amulet (his class Resolve drops
      by 10, so he stays as brave); strong warbands may carry the medallion; rare in markets (towns and up) and loot.
      The sheet and the tooltips show the bonus; the figure shows nothing of it for now;
-   - **8d. Icons, missing art and the README.** Every item has an icon (`tests` check it); the paper-doll check
+   - ~~**8d. Icons, missing art and the README.**~~ Done (see *Done*). Every item has an icon (`tests` check it); the paper-doll check
      tool lists which item layers are missing for each set, so the next PixelLab credits go to leggings, chausses,
      hobnailed boots and the accessory icons, drawn in the step 10 direction. Window shots of the Company screen in
      both languages and every screen shape, and the README's Equipment, item tables, Loot and Saving sections.

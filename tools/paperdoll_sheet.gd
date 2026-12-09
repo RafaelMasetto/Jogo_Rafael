@@ -6,17 +6,21 @@ extends SceneTree
 ##
 ## Usage (from the project folder):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/paperdoll_sheet.gd -- --out=C:/somewhere/sheet.png [--scale=4] [--sets=human_male,orc_female]
+##
+## With --missing (no picture needed) it lists the gear that has no art of its own yet, by item and set,
+## with what each borrows: the shopping list for the next PixelLab credits.
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/paperdoll_sheet.gd -- --missing
 
-## [weapon, body, head, shield, hair look]
+## [weapon, body, head, shield, hair look, legs, feet] ("basic" = the people's own pair, "" = bare)
 const OUTFITS := [
-	["sword", "chainmail", "helmet", "wooden_shield", 0],
-	["spear", "leather_armor", "hood", "", 1],
-	["bow", "gambeson", "hood", "", 2],
-	["greatsword", "plate_armor", "closed_helmet", "", 3],
-	["axe", "", "", "reinforced_shield", 4],
-	["dagger", "gambeson", "", "", 5],
-	["crossbow", "leather_armor", "helmet", "", 6],
-	["flail", "chainmail", "", "wooden_shield", 7],
+	["sword", "chainmail", "helmet", "wooden_shield", 0, "mail_chausses", "hobnailed_boots"],
+	["spear", "leather_armor", "hood", "", 1, "leather_leggings", "basic"],
+	["bow", "gambeson", "hood", "", 2, "basic", "basic"],
+	["greatsword", "plate_armor", "closed_helmet", "", 3, "mail_chausses", "hobnailed_boots"],
+	["axe", "", "", "reinforced_shield", 4, "basic", ""],
+	["dagger", "gambeson", "", "", 5, "", ""],
+	["crossbow", "leather_armor", "helmet", "", 6, "leather_leggings", "hobnailed_boots"],
+	["flail", "chainmail", "", "wooden_shield", 7, "basic", "basic"],
 ]
 
 
@@ -31,6 +35,10 @@ func _init() -> void:
 			scale = int(a.get_slice("=", 1))
 		elif a.begins_with("--sets="):
 			only = Array(a.get_slice("=", 1).split(","))
+		elif a == "--missing":
+			_print_missing()
+			quit(0)
+			return
 	if out == "":
 		print("usage: ... -- --out=FILE.png [--scale=4] [--sets=a,b]")
 		quit(1)
@@ -84,7 +92,32 @@ func _person(set_id: String, outfit: Array) -> Combatant:
 	c.set_gear("head", outfit[2])
 	c.set_gear("left_hand", outfit[3])
 	c.hair_look = outfit[4]
+	var pair := GameData.basic_pair(c.race_id)
+	for i in 2:
+		var slot: String = ["legs", "feet"][i]
+		var id: String = outfit[5 + i]
+		c.set_gear(slot, pair[slot] if id == "basic" else id)
 	return c
+
+
+## Prints the gear still drawn from stand-ins (Paperdoll.missing_layers and missing_other_art).
+func _print_missing() -> void:
+	var layers := Paperdoll.missing_layers()
+	var set_count := Paperdoll._sets().size()
+	print("Worn items with no art of their own (%d sets):" % set_count)
+	for id in layers:
+		var sets: Dictionary = layers[id]
+		var borrowed := {}
+		for set_id in sets:
+			borrowed[sets[set_id]] = true
+		var which := "every set" if sets.size() == set_count else ", ".join(sets.keys())
+		print("  %s (%s): %s  <- %s" % [id, GameData.item_slot(id), which, " / ".join(borrowed.keys())])
+	var other := Paperdoll.missing_other_art()
+	print("Weapons with no art of their own:")
+	for id in other["weapons"]:
+		print("  %s  <- %s" % [id, other["weapons"][id]])
+	print("Shields (drawn in code): %s" % ", ".join(other["shields"]))
+	print("Accessories (icon drawn in code, not on the figure): %s" % ", ".join(other["accessories"]))
 
 
 ## The bare body with the hands Paperdoll uses: red = weapon hand, blue = shield and bow hand.

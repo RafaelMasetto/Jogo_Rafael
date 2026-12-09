@@ -228,6 +228,7 @@ func _test_slots() -> void:
 	_check(loaded.initiative == m.initiative, "an old save keeps its initiative")
 	_test_legs_and_feet()
 	_test_accessories()
+	_test_icons_and_missing_art()
 
 	# A centaur has no legs or feet; a beast changes nothing but keeps its fangs.
 	var centaur := Combatant.create("spearman", rng, false, "centaur")
@@ -390,6 +391,23 @@ func _test_accessories() -> void:
 	_check(_has_label(screen, "(+10 gear)") and _has_label(screen, "Resolve +10"), "the sheet shows the amulet's +10 Resolve")
 	screen.queue_free()
 	merc.set_gear("accessory", "")
+
+## Step 8d: every item has an icon, and the list of art still missing is right.
+func _test_icons_and_missing_art() -> void:
+	for id in GameData.WEAPONS.keys() + GameData.ARMORS.keys():
+		if GameData.is_natural(id):
+			continue  # fangs never reach a stash or a market
+		var tex := PixelArt.item_texture(id)
+		var used := tex.get_image().get_used_rect().size if tex != null else Vector2i.ZERO
+		_check(used.x >= 3 and used.y >= 3, "%s has an icon (%s)" % [id, used])
+	var missing := Paperdoll.missing_layers()
+	var sets := Paperdoll._sets().size()
+	for id in ["leather_leggings", "mail_chausses", "hobnailed_boots"]:
+		_check(missing.has(id) and missing[id].size() == sets, "%s waits for art in every set" % id)
+	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
+		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
+	var other := Paperdoll.missing_other_art()
+	_check(other["accessories"].size() == 3 and other["shields"].size() == 2, "the accessories and shields are listed as drawn in code")
 
 # ------------------------------------------------------------------ market
 

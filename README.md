@@ -28,6 +28,7 @@ or just open `project.godot` in an installed Godot 4.7.
 | Zoom / center | Mouse wheel (3 steps) / `C` |
 | Show or hide the lands of the noble houses | `B` |
 | Company (gear, stash, leveling up) | `I` or the *View company* button |
+| Contract (what to do, the target, who pays, days left, progress) | `J` or the contract button in the top bar |
 | Menu (save, load, main menu, quit) | `Esc` |
 
 - **A new world every campaign.** *New campaign* opens the **world setup**:
@@ -66,7 +67,20 @@ or just open `project.godot` in an installed Godot 4.7.
 
   At villages, towns and cities you hire recruits at the tavern. Everywhere you can rest at the inn
   (heals everyone), take **contracts** and buy or sell gear. Each village, town and city has a **people**
-  (see *Races*). Fulfill the contract by defeating the warband marked with ◆ and go back to get paid.
+  (see *Races*).
+- **Contracts.** Each settlement's contract board offers one: a warband to beat, for gold. The board only knows
+  **rumours**: two neighbouring strengths and a range of fighters ("medium to strong, 3 to 6 fighters"), always
+  including the truth but never exact. The company takes one contract at a time; it allows **4 to 10 days**,
+  more for a farther warband. Beat the warband marked with ◆ before the end of the last day, then go back to
+  the settlement that gave it to get paid (the pay waits, however long it takes). If time runs out, or the
+  warband is never seen again, the contract ends without pay. A warband that loses every fighter counts as
+  beaten, even if the company withdrew.
+- **The contract window** (`J`, or the contract button in the top bar, which also shows the days left and turns
+  red on the last one) shows what to do, the target (its faction, the rumours, how far it is and the nearest
+  settlement), who gave the contract, the reward, the days left and the progress: taken, beat the warband (with
+  how many the company has already cut down) and collect the pay. *Show on map* moves the map to the warband or
+  the settlement and marks it with pulsing rings (`C` brings the camera back). Without a contract it points to
+  the nearest settlement.
   The company starts in a city or town of the Heartlands.
 - **Noble houses** each have a seat (a castle), a name, colours and a sigil (lion, eagle, tower, boar, stag, wolf,
   ship or crown), shown on banners on the map. Extra castles serve the nearest house, and every other settlement
@@ -218,6 +232,8 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
   a look picked from their name (the same one every time).
 - Version 10 added the talent tree. Talents learned before it are kept, even a level-4 or level-6 talent without
   the one before it in its branch.
+- Version 11 gave contracts a deadline, the settlement that pays and rumours about the warband. A contract in an
+  older save gets a fresh deadline from the day it is loaded.
 
 ### Language
 
@@ -372,6 +388,7 @@ scripts/
   ui/world_hud.gd             world map interface (includes the pause menu)
   ui/company_screen.gd        company screen (gear, stash, leveling up, the talent tree)
   ui/market_view.gd           town markets
+  ui/quest_view.gd            the contract window (`J`)
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
 assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab)
@@ -397,6 +414,8 @@ tests/world_test.tscn         automated test of the world generator (settings, r
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders)
+tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
+                              running out, a vanished warband, old saves) and the contract window
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -585,8 +604,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--new-game`: skips the main menu and starts a new campaign
 - `--load=SLOT`: skips the menu and loads a save (`autosave`, `slot_1`, `slot_2`, `slot_3`)
 - `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
-- `--open-menu=pause|save|load|company|talents|setup|options`: opens that window on startup (useful with
-  `--screenshot`); `talents` opens the company window on the talent tree;
+- `--open-menu=pause|save|load|company|talents|quest|setup|options`: opens that window on startup (useful with
+  `--screenshot`); `talents` opens the company window on the talent tree; `quest` opens the contract window;
   `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
@@ -606,6 +625,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`
   or `lair`
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn
+- `--take-contract`: a new campaign starts with the starting settlement's contract already taken (to try the
+  contract window: `-- --new-game --take-contract --open-menu=quest`)
 - `--grant-xp=N`: a new campaign starts with N XP for every mercenary (450 XP is level 4, 1000 is level 6), to
   try level-ups and the talent tree without grinding battles; for example
   `-- --new-game --grant-xp=800 --open-menu=talents`
@@ -635,13 +656,17 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://test
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/world_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/factions_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/translation_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/contracts_test.tscn
 ```
 
 They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED`, `COMBAT TEST: PASSED`,
-`WORLD TEST: PASSED`, `FACTIONS TEST: PASSED` and `TRANSLATION TEST: PASSED`. The tests always run in English,
-whatever language is chosen in Options.
+`WORLD TEST: PASSED`, `FACTIONS TEST: PASSED`, `TRANSLATION TEST: PASSED` and `CONTRACTS TEST: PASSED`. The tests
+always run in English, whatever language is chosen in Options. Run the save, progression, combat and contracts
+tests one after another, never at the same time: they share the test save folder.
 With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`
 (levels and talents to spend, reinforced shield, a wounded member, full stash) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
+With `-- --showcase`, the contracts test leaves a contract whose warband lost fighters in a retreat in slot 1 and
+a fulfilled one in slot 2: `... -- --save-dir=user://saves_teste --load=slot_1 --open-menu=quest`.
 
 ## Setting
 

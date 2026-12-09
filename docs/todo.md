@@ -44,6 +44,18 @@ Longer-term milestones are in the README (*Next steps*).
     gear; each class has three suggested branches; 24 new talents next to the 12 old ones;
   - weapons have a type ("family") and body armors are light or heavy;
   - the tree screen in the company window, and the tester options `--grant-xp=N` and `--open-menu=talents`.
+- **The quest window: the company's contract** (save version 11):
+  - a contract allows 4 to 10 days (more for a farther warband); when time runs out, or the warband vanishes,
+    it ends without pay; a fulfilled contract's pay waits; a warband that loses every fighter counts as beaten,
+    even in a retreat;
+  - contracts only give **rumours** about the warband: two neighbouring strengths and a range of fighters,
+    always including the truth (`Game.rough_estimate`), never the exact strength or army;
+  - the contract window (`J`, or the contract button in the top bar, which shows the days left): what to do,
+    the target and the settlement that pays, each with *Show on map* (the map moves there and marks it), the
+    reward, the days left and the progress (taken, beat the warband with how many fell, collect the pay);
+    without a contract it points to the nearest settlement;
+  - the tester options `--take-contract` and `--open-menu=quest`, a contracts test and the window in
+    `tools\window_shots.ps1`.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -80,9 +92,8 @@ Longer-term milestones are in the README (*Next steps*).
    size (fit to screen by default, or a fixed size that fits) and an interface size (100% down to 70%, never
    smaller than the screen's pixels). `tools\window_shots.ps1` takes every window at every screen shape
    (16:9, 1366x768, 16:10, ultrawide, 16:9 at 70%) in both languages, with a page to look through them.
-4. **Quest window.** A window to review the company's contract: what to do, the target and where it is (with a
-   button to show it on the map), who gave it, the reward, the days left and the progress. It opens from a HUD
-   button and with `J`, and becomes the contracts journal in the next step.
+4. ~~**Quest window.**~~ Done (see *Done*): the contract window (`J`), with deadlines and only rumours about the
+   warband. It becomes the contracts journal in the next step (`QuestView` shows one contract for now).
 
 ## Contracts
 5. **Contracts, journal, reputation and Glory:**

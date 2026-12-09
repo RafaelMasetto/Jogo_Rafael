@@ -180,8 +180,23 @@ Longer-term milestones are in the README (*Next steps*).
      no recruits or market for a few days, and the contract fails.
 
 ## Combat
-7. **Combat improvements, quality of life and HUD:** to be planned (clearer information on screen,
-   fewer clicks, better feedback during fights).
+7. **Combat improvements, quality of life and HUD**, in four parts, each played, tested and committed on its own
+   (it changes `battle.gd` and `battle_hud.gd`, so it starts once 6a is committed):
+   - **7a. Clearer information on screen.** Hold `Alt` to see every enemy's hit chance and expected damage over
+     their head, and the tiles the enemies can reach and strike next turn (a red tint). Hovering a portrait in the
+     turn order lights up that unit on the board, and hovering a unit lights up its portrait. The health bar shows
+     armor as a second, grey bar. Hovering an enemy out of reach shows the path to it and the AP left to strike.
+     A right click on any unit opens its full sheet (gear, talents, trait, injuries) without ending anything;
+   - **7b. Fewer clicks.** Clicking an enemy out of reach moves next to it and attacks in one go, when the AP
+     allow and the path is safe (a risky path asks first). `Tab` cycles through the enemies you can attack and
+     centres the hover on them; `Enter` attacks the hovered one. An option ends the turn by itself when the unit
+     has no AP left for anything. `F1` (or a `?` button) lists every battle key;
+   - **7c. Battle speed.** An option for animation speed (1×, 2×, 4×) and a key to hurry the enemy's turn while it
+     plays (`Space` held). Enemy and ally turns pause a beat on each attack so you can follow who struck whom;
+   - **7d. Better feedback.** The log says the roll against the chance ("62% — rolled 34: hit"), names are
+     coloured and hovering one lights up the unit. A heavy blow flashes the target and shakes the board a little;
+     a kill or a broken morale gets a floating word ("Killed", "Shaken", "Flees"). The end window lists each man's
+     damage dealt, kills, damage taken and XP gained.
 
 ## Art in the game
 8. **Phase 1: 7 slots.** Right hand, left hand, head, chest, legs, feet, accessory; save migration. (Men and

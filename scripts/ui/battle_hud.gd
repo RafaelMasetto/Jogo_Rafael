@@ -15,6 +15,10 @@ signal ability_requested(id: String)
 const SIDE_PANEL_WIDTH := 456.0
 const TOP_BAR_HEIGHT := 68.0
 const BOTTOM_BAR_HEIGHT := 112.0
+## The turn order in the top bar: where it starts (after the title and the round) and the room each
+## portrait takes, separation included.
+const QUEUE_LEFT := 430.0
+const QUEUE_ENTRY_WIDTH := 44.0
 
 var _root: Control
 var _round_label: Label
@@ -105,16 +109,23 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 	if current != null and is_instance_valid(current) and current.is_alive():
 		list.append(current)
 	list.append_array(queue)
-	for i in list.size():
+	# As many as the top bar has room for; the rest are counted ("+3").
+	var room := maxi(4, floori((UIStyle.screen_size().x - QUEUE_LEFT) / QUEUE_ENTRY_WIDTH))
+	var shown := list.size() if list.size() <= room else room - 1
+	for i in shown:
 		var u: BattleUnit = list[i]
 		var box := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.1, 0.19, 0.31) if u.team == GameData.TEAM_PLAYER else Color(0.29, 0.11, 0.09)
+		sb.bg_color = Color(0.29, 0.11, 0.09)
+		if u.team == GameData.TEAM_PLAYER:
+			sb.bg_color = Color(0.12, 0.24, 0.12) if u.ally else Color(0.1, 0.19, 0.31)
 		sb.border_color = Color(0.95, 0.76, 0.3) if i == 0 else Color(0.42, 0.35, 0.28)
 		sb.set_border_width_all(3 if i == 0 else 2)
 		sb.set_content_margin_all(2)
 		box.add_theme_stylebox_override("panel", sb)
 		box.tooltip_text = "%s (%s)" % [u.data.display_name, u.data.full_title()]
+		if u.ally:
+			box.tooltip_text += " — " + tr("ally")
 		if u.is_fleeing():
 			box.modulate = Color(1, 1, 1, 0.5)
 			box.tooltip_text += " — " + tr("fleeing")
@@ -126,6 +137,11 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(pic)
 		_queue_box.add_child(box)
+	if shown < list.size():
+		var more := UIStyle.label("+%d" % (list.size() - shown), 15, UIStyle.MUTED)
+		more.tooltip_text = tr("%d more act later this round.") % (list.size() - shown)
+		more.mouse_filter = Control.MOUSE_FILTER_PASS
+		_queue_box.add_child(more)
 
 
 func show_unit(u: BattleUnit) -> void:
@@ -136,7 +152,9 @@ func show_unit(u: BattleUnit) -> void:
 	var w := d.weapon()
 	_portrait.texture = u.portrait
 	_name_label.text = d.display_name
-	var side := tr("Your company") if u.team == GameData.TEAM_PLAYER else tr("Enemy")
+	var side := tr("Enemy")
+	if u.team == GameData.TEAM_PLAYER:
+		side = tr("Ally") if u.ally else tr("Your company")
 	_class_label.text = tr("%s  ·  Level %d  ·  %s") % [d.full_title(), d.level, side]
 	_hp_bar.max_value = d.max_hp
 	_hp_bar.value = d.hp

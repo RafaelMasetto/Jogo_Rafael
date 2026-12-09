@@ -32,6 +32,8 @@ extends Node
 ##   --houses=N           number of noble houses in new worlds
 ##   --enemies=FACTION[:TIER]  (standalone battle) fights that faction (bandits, orcs, goblins,
 ##                        undead, wolves, spiders) at that strength (0-3; default 2)
+##   --allies[=CLASS,CLASS...]  (standalone battle) allies fight beside the company (see Allies;
+##                        default: militia, militia, militia_archer)
 ##   --map-zoom=Z         the world map starts at zoom Z (0.5, 1 or 2; for screenshots)
 ##   --map-focus=X,Y      the world map camera starts on that cell and stays there (for screenshots)
 ##   --battle-climate=C   (standalone battle) temperate, snow or desert ground
@@ -42,6 +44,8 @@ extends Node
 ##   --grant-xp=N         a new campaign starts with N XP for every mercenary (for testers and
 ##                        screenshots of level-ups and the talent tree; 450 XP = level 4)
 ##   --glory=N            a new campaign starts with N Glory (Glory.TIERS: 350 = Renowned)
+##   --reputation=N       a new campaign starts with standing N (-100 to 100) with every settlement and
+##                        house (Reputation: 10 = Liked, so their militia join the company's fights)
 ##   --take-contract[=N]  a new campaign starts with N contracts taken (default 1, at most 3): the
 ##                        starting settlement's first offers, then the nearest settlements' (for testers
 ##                        and screenshots of the contracts journal)
@@ -116,6 +120,8 @@ var debug_world_seed := 0
 var debug_houses := -1
 var debug_enemy_faction := ""
 var debug_enemy_tier := 2
+## --allies[=CLASS,CLASS...]: the standalone battle's allies (class ids).
+var debug_allies: Array = []
 ## --map-zoom=Z: the world map starts at this zoom (0.5 shows a whole small map; for screenshots).
 var debug_map_zoom := 0.0
 ## --map-focus=X,Y: the world map camera starts on this cell instead of following the company.
@@ -127,6 +133,8 @@ var debug_battle_terrain := "field"
 var debug_grant_xp := 0
 ## --glory=N: the Glory a new campaign starts with.
 var debug_glory := 0
+## --reputation=N: the standing a new campaign starts with, with every settlement and house (0 = none).
+var debug_reputation := 0
 ## --take-contract[=N]: a new campaign starts with N contracts taken.
 var debug_take_contract := 0
 ## --contract-types=A,B: the kinds of contract --take-contract takes.
@@ -171,6 +179,8 @@ func _ready() -> void:
 			debug_grant_xp = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--glory="):
 			debug_glory = maxi(0, int(arg.get_slice("=", 1)))
+		elif arg.begins_with("--reputation="):
+			debug_reputation = clampi(int(arg.get_slice("=", 1)), Reputation.MIN, Reputation.MAX)
 		elif arg == "--take-contract":
 			debug_take_contract = 1
 		elif arg.begins_with("--take-contract="):
@@ -186,6 +196,10 @@ func _ready() -> void:
 			debug_enemy_faction = spec.get_slice(":", 0)
 			if spec.contains(":"):
 				debug_enemy_tier = int(spec.get_slice(":", 1))
+		elif arg == "--allies":
+			debug_allies = ["militia", "militia", "militia_archer"]
+		elif arg.begins_with("--allies="):
+			debug_allies = Array(arg.get_slice("=", 1).split(",", false))
 		elif arg.begins_with("--map-zoom="):
 			debug_map_zoom = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--map-focus="):
@@ -270,6 +284,11 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	game_over = false
 	battles_won = 0
 	glory = debug_glory
+	if debug_reputation != 0:  # --reputation=N (no dice: the world stays the same)
+		for t in world.towns:
+			town_rep[t.id] = debug_reputation
+		for h in world.houses:
+			house_rep[h.id] = debug_reputation
 	add_log(tr("The company sets out from %s in search of fortune.") % world.towns[0].display_name)
 	if debug_take_contract > 0 and not world.towns.is_empty():
 		# No dice are rolled here, so the world and the company stay the same as without the flag.
@@ -1293,8 +1312,10 @@ func start_battle(party: EnemyParty) -> void:
 		"loot": _roll_gold_loot(party.army),
 		"battle_seed": rng.randi(),
 	}
-	print("BATTLE: day=%.2f | %s (%s) | enemies=%d | company=%d" % [
-		time_days, party.display_name, party.strength_name(), party.army.size(), company.size()])
+	_add_militia(pending_battle)
+	print("BATTLE: day=%.2f | %s (%s) | enemies=%d | company=%d | allies=%d" % [
+		time_days, party.display_name, party.strength_name(), party.army.size(), company.size(),
+		pending_battle.get("allies", []).size()])
 	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
 
 
@@ -1317,13 +1338,46 @@ func start_lair_battle(lair: Lair) -> void:
 		"loot": _roll_gold_loot(lair.garrison) + LAIR_HOARD * lair.tier,
 		"battle_seed": rng.randi(),
 	}
-	print("BATTLE: day=%.2f | %s (lair, %s) | enemies=%d | company=%d" % [
-		time_days, lair.kind_name(), lair.strength_name(), lair.garrison.size(), company.size()])
+	_add_militia(pending_battle)
+	print("BATTLE: day=%.2f | %s (lair, %s) | enemies=%d | company=%d | allies=%d" % [
+		time_days, lair.kind_name(), lair.strength_name(), lair.garrison.size(), company.size(),
+		pending_battle.get("allies", []).size()])
 	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
 
 
 ## Gold a lair keeps on top of what its garrison carries, per tier.
 const LAIR_HOARD := 60
+
+
+## A settlement that likes the company sends its militia to a fight near its walls (see Allies and
+## militia_town): their races are its people's, rolled from the battle's seed (the campaign's dice
+## do not move).
+func _add_militia(battle: Dictionary) -> void:
+	var town := militia_town(world.player_pos)
+	if town == null:
+		return
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([int(battle.get("battle_seed", 0)), "militia"])
+	battle["allies"] = Allies.militia_for(town, dice)
+	battle["allies_kind"] = Allies.militia_kind(town.kind)
+	battle["allies_from"] = town.display_name
+
+
+## The settlement whose militia would fight beside the company at "pos": the nearest one within
+## Allies.MILITIA_RANGE leagues (a league is three map cells) where the company is Liked or better
+## (Reputation.LIKED), or null.
+func militia_town(pos: Vector2) -> Town:
+	if world == null:
+		return null
+	var best: Town = null
+	var best_dist := Allies.MILITIA_RANGE * 3.0 * WorldState.TILE
+	for t in world.towns:
+		var town: Town = t
+		var d := world.cell_center(town.cell).distance_to(pos)
+		if d <= best_dist and Reputation.level(town_reputation(town)) >= Reputation.LIKED:
+			best = town
+			best_dist = d
+	return best
 
 
 ## Gold the enemies leave behind (each class has an average; beasts leave pelts and trophies).
@@ -1342,7 +1396,8 @@ const RETREAT_GRACE := 0.5
 ## Called by the battle when the player goes back to the map. "outcome": GameData.Outcome.
 ## "report" may bring: "items" (gear collected), "promoted" (who leveled up),
 ## "injured" (who fell and survived wounded) and "enemies_left" (classes of the enemies who
-## got away alive; on a retreat, the warband stays on the map with only them).
+## got away alive; on a retreat, the warband stays on the map with only them) and "allies_fallen"
+## (how many of the allies fell).
 ## "go_to_map" = false only in the automated tests.
 func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> void:
 	var items: Array = report.get("items", [])
@@ -1415,6 +1470,10 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			add_log("[color=#ff8a70]%s[/color]" % Loc.tg("%s fell, but was carried off alive: %s.", m.is_female()) % [m.display_name, m.injury_names()])
 	if not fallen.is_empty():
 		add_log("[color=#ff8a70]%s[/color]" % tr("Killed in battle: %s.") % ", ".join(fallen))
+	var allies_fallen := int(report.get("allies_fallen", 0))
+	var allies_from := str(pending_battle.get("allies_from", ""))
+	if allies_fallen > 0 and allies_from != "":
+		add_log(Allies.losses_text(str(pending_battle.get("allies_kind", "")), allies_from, allies_fallen))
 	if company.is_empty():
 		game_over = true
 		add_log("[color=#ff8a70]%s[/color]" % tr("The company was wiped out by %s.") % party_name)

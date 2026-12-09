@@ -5,6 +5,8 @@ extends Node2D
 
 var data: Combatant
 var team := 0
+## On the company's side (team TEAM_PLAYER) but not of it: the AI drives them (see Allies).
+var ally := false
 var cell := Vector2i.ZERO
 var ap := 0
 ## Tiles it can still move for free this turn (the centaurs' Gallop).
@@ -24,15 +26,21 @@ var sprite: Sprite2D
 var portrait: Texture2D
 var _time := 0.0
 
+## The ring at each side's feet.
+const RING_COMPANY := Color(0.4, 0.65, 1.0, 0.8)
+const RING_ALLY := Color(0.45, 0.85, 0.4, 0.85)
+const RING_ENEMY := Color(1.0, 0.4, 0.32, 0.8)
+
 ## Breathing: paper-doll figures have a frame strip (PixelArt.unit_idle_strip).
 const IDLE_FRAME_TIME := 0.18
 var _idle_frames := 1
 var _idle_clock := 0.0
 
 
-func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: Vector2) -> void:
+func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: Vector2, is_ally := false) -> void:
 	data = combatant
 	team = team_id
+	ally = is_ally and team_id == GameData.TEAM_PLAYER
 	cell = start_cell
 	position = world_pos
 	ap = data.max_ap
@@ -58,6 +66,11 @@ func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: 
 
 func is_alive() -> bool:
 	return data != null and data.hp > 0
+
+
+## One of the company's own (the player gives them orders), not an ally or an enemy.
+func is_company() -> bool:
+	return team == GameData.TEAM_PLAYER and not ally
 
 
 func is_fleeing() -> bool:
@@ -103,8 +116,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# Shadow and team-colored ring at the feet.
-	var ring := Color(0.4, 0.65, 1.0, 0.8) if team == GameData.TEAM_PLAYER else Color(1.0, 0.4, 0.32, 0.8)
+	# Shadow and a ring at the feet in the side's colour: blue the company, green its allies, red the enemy.
+	var ring := RING_ENEMY
+	if team == GameData.TEAM_PLAYER:
+		ring = RING_ALLY if ally else RING_COMPANY
 	draw_set_transform(Vector2(0, -3), 0.0, Vector2(1.0, 0.38))
 	draw_circle(Vector2.ZERO, 27.0, Color(0, 0, 0, 0.3))
 	draw_arc(Vector2.ZERO, 27.0, 0.0, TAU, 32, ring, 4.0)

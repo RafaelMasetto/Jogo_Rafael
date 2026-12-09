@@ -25,7 +25,9 @@ func _ready() -> void:
 	_test_talent_tree_in_battle()
 	_test_races()
 	_test_race_movement()
+	_test_allies()
 	_test_campaign_results()
+	_test_militia()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -648,6 +650,133 @@ func _test_race_movement() -> void:
 	bird.data.equip("chainmail")
 	bird.ap = 9
 	_check(not b2.move_flood(bird, b2.move_steps(bird, bird.ap)).has(Vector2i(4, 3)), "a winged in chainmail does not fly over")
+
+
+# ------------------------------------------------------------------ allies (step 6a)
+
+func _test_allies() -> void:
+	var b := _make_battle()
+	var merc := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	var friend := _add_unit(b, "militia", GameData.TEAM_PLAYER, Vector2i(5, 2))
+	friend.ally = true
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
+	foe.data.shield_id = ""
+	friend.data.weapon_id = "spear"
+	_check(merc.is_company() and not friend.is_company() and not foe.is_company(), "only the company's own take orders")
+	_check(b.enemies_of(foe).has(friend) and b.enemies_of(foe).has(merc), "the enemies fight the allies too")
+	_check(not b.enemies_of(friend).has(merc) and b.enemies_of(friend) == [foe], "allies fight the company's enemies")
+	_check(b.surround_bonus(merc, foe) == 0, "an ally two tiles away does not surround")
+	friend.cell = Vector2i(4, 2)
+	_check(b.surround_bonus(merc, foe) == 10, "an ally next to the target surrounds it for the company (+10%)")
+	_check(b.zoc_cells(foe).has(Vector2i(4, 1)) and b.zoc_threats(foe, Vector2i(5, 2)).has(friend),
+		"an ally pins the enemies (zone of control)")
+	_check(b.morale_advantage(GameData.TEAM_PLAYER) == GameData.MORALE_PER_ADVANTAGE,
+		"allies count in the morale of numbers (2 against 1)")
+	_check(b.company_fighting() == 1 and b.allies_fighting() == 1, "the company and its allies are counted apart")
+	_check(not b.is_over(), "the fight goes on while the company and the enemy both fight")
+
+	# The end: the battle follows the company, not its allies.
+	b._player_roster = [merc.data]
+	merc.set_morale(GameData.Morale.FLEEING)
+	_check(b.is_over() and b.end_outcome() == GameData.Outcome.RETREAT,
+		"the company all fleeing ends the battle, even with allies still fighting")
+	merc.set_morale(GameData.Morale.STEADY)
+	foe.data.hp = 0
+	b.units.erase(foe)
+	_check(b.is_over() and b.end_outcome() == GameData.Outcome.VICTORY, "beating the enemies wins, allies or not")
+	foe.data.hp = 40
+	b.units.append(foe)
+	merc.data.hp = 0
+	b.units.erase(merc)
+	_check(b.is_over() and b.end_outcome() == GameData.Outcome.RETREAT,
+		"the company fallen, allies still fighting: they carry the fallen off (a retreat, not a defeat)")
+	friend.set_morale(GameData.Morale.FLEEING)
+	_check(b.end_outcome() == GameData.Outcome.DEFEAT, "the company fallen and its allies fleeing: a defeat")
+	friend.set_morale(GameData.Morale.STEADY)
+	b._retreating = true
+	_check(b.end_outcome() == GameData.Outcome.DEFEAT, "allies do not save a company that retreats with no one left")
+
+	# Who the battle brings: specs, class ids and Combatants that live on.
+	var veteran := Combatant.create("man_at_arms", _rng, false)
+	var dead := Combatant.create("militia", _rng, false)
+	dead.hp = 0
+	var made := b._create_allies([{"class": "militia", "race": "dwarf"}, "militia_archer", {"class": "nobody"}, veteran, dead])
+	_check(made.size() == 3, "allies: two made, one kept, the unknown and the dead left out (%d)" % made.size())
+	_check(made[0].class_id == "militia" and made[0].race_id == "dwarf" and made[1].class_id == "militia_archer"
+		and made[2] == veteran, "allies come with their class and race, and kept ones are the same people")
+	_check(not made[0].display_name.is_empty() and made[0].wage >= 0, "allies have names")
+
+	# Deployment: allies after the company; a third column when the first two are full.
+	var d := _make_battle()
+	d.entities = Node2D.new()
+	d.add_child(d.entities)
+	var company: Array = []
+	for i in 10:
+		company.append(Combatant.create(["swordsman", "spearman", "archer"][i % 3], _rng, false))
+	var guards: Array = []
+	for i in 8:
+		guards.append(Combatant.create("militia", _rng, false))
+	d._spawn_army(company, GameData.TEAM_PLAYER)
+	d._spawn_army(guards, GameData.TEAM_PLAYER, true)
+	var allied := d.units.filter(func(u): return u.ally)
+	_check(d.units.size() == 18 and allied.size() == 8, "a full company and 8 allies all find a place (%d)" % d.units.size())
+	_check(allied.all(func(u): return u.cell.x <= 2) and d.units.filter(func(u): return u.cell.x == 2).size() == 2,
+		"the allies take the company's side, and a third column once its two are full")
+	_check(d.units.filter(func(u): return u.is_company()).size() == 10, "the company stays the company")
+
+
+## Settlements that like the company send their militia (Allies, Game.militia_town).
+func _test_militia() -> void:
+	Game.debug_seed = 21
+	Game.new_campaign()
+	var w := Game.world
+	var town: Town = null
+	for t in w.towns:
+		if t.kind == "town" or t.kind == "city":
+			town = t
+			break
+	_check(town != null, "the world has a town")
+	if town == null:
+		return
+	var at_gate := w.cell_center(town.cell) + Vector2(WorldState.TILE, 0)
+	Game.town_rep = {}
+	_check(Game.militia_town(at_gate) == null, "a Neutral settlement sends nobody")
+	Game.town_rep[town.id] = 10
+	_check(Game.militia_town(at_gate) == town, "a settlement that likes the company sends its militia")
+	var far := w.cell_center(town.cell) + Vector2(WorldState.TILE * 3.0 * Allies.MILITIA_RANGE + 8.0, 0)
+	_check(Game.militia_town(far) != town, "more than a league from its walls, it sends nobody")
+	Game.town_rep[town.id] = -40
+	_check(Game.militia_town(at_gate) == null, "a Hostile settlement sends nobody")
+	Game.town_rep[town.id] = 30
+
+	w.player_pos = at_gate
+	var state := Game.rng.state
+	var battle := {"battle_seed": 77}
+	Game._add_militia(battle)
+	var again := {"battle_seed": 77}
+	Game._add_militia(again)
+	_check(Game.rng.state == state, "the militia's races do not move the campaign's dice")
+	_check(battle.get("allies", []).size() == Allies.militia_classes(town.kind).size()
+		and battle["allies_kind"] == "militia" and battle["allies_from"] == town.display_name,
+		"the battle gets the town's militia (%s)" % [battle.get("allies", [])])
+	_check(battle["allies"] == again["allies"], "the same battle gets the same militia")
+	_check(battle["allies"].all(func(a): return GameData.CLASSES.has(a["class"]) and GameData.RACES.has(a["race"])),
+		"each militiaman has a class and a race")
+	_check(Allies.militia_kind("castle") == "men_at_arms" and Allies.militia_classes("castle").has("man_at_arms")
+		and Allies.militia_classes("village").size() == 2 and Allies.militia_classes("city").size() == 4,
+		"villages send 2, cities 4, castles their men-at-arms")
+	_check(Allies.will_join_text("militia", "Ashford") == "The militia of Ashford will fight beside the company."
+		and Allies.will_join_text("men_at_arms", "Ashford").begins_with("The men-at-arms of Ashford"),
+		"the encounter windows say who will fight beside the company")
+
+	# After the fight: the journal tells the militia's losses.
+	var party: EnemyParty = w.parties[0]
+	Game.pending_battle = _pending_for(party)
+	Game.pending_battle.merge(battle)
+	Game.finish_battle(GameData.Outcome.VICTORY, {"allies_fallen": 2}, false)
+	_check(Game.log_lines.any(func(l): return l.contains("The militia of %s lost 2 of their own." % town.display_name)),
+		"the journal tells how many of the militia fell")
+	Game.town_rep = {}
 
 
 func _pending_for(party: EnemyParty) -> Dictionary:

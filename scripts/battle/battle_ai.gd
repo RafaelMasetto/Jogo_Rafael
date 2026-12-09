@@ -1,7 +1,7 @@
 class_name BattleAI
 extends RefCounted
-## Simple combat AI. Used by the enemies, by anyone who is fleeing and, in
-## --autoplay mode, by your company too.
+## Simple combat AI. Used by the enemies, by the company's allies (see Allies), by anyone who is
+## fleeing and, in --autoplay mode, by your company too.
 ##
 ## Each turn it repeats, while it has AP:
 ##   1. If fleeing, runs to its own map edge (and escapes if already on it).

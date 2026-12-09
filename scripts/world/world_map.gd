@@ -611,6 +611,9 @@ func settlement_tooltip(town: Town) -> String:
 	else:
 		lines.append(tr("Free settlement (no noble house)"))
 	lines.append(tr("Your standing: %s") % Reputation.text(Game.town_reputation(town)))
+	if Reputation.level(Game.town_reputation(town)) >= Reputation.LIKED:
+		lines.append(tr("Its militia fight beside the company within a league of its walls") if town.kind != "castle" \
+			else tr("Its men-at-arms fight beside the company within a league of its walls"))
 	if town.kind == "castle":
 		lines.append(tr("Click to visit: quartermaster and contracts"))
 	else:

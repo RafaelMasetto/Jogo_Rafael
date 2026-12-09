@@ -20,6 +20,8 @@ const LEVELS := [
 ]
 ## At this level or below a settlement offers the company no work.
 const HOSTILE := 1
+## At this level or above a settlement sends its militia to the company's fights near its walls (Allies).
+const LIKED := 4
 ## At this level or above a settlement posts one more offer.
 const TRUSTED := 5
 

@@ -3775,3 +3775,89 @@ msgstr "Glória e relações: como as casas e os povoados veem a companhia  [H]"
 
 msgid "%s deals only with renowned companies: the company needs more Glory (Renowned)."
 msgstr "%s só trata com companhias renomadas: a companhia precisa de mais Glória (Renomados)."
+
+# ---- step 6a: allies in battle
+
+msgid "%s fights beside the company, on their own."
+msgstr "%s luta ao lado da companhia, por conta própria."
+
+msgid "The company fell in round %d, but its allies held long enough to carry the fallen off the field."
+msgstr "A companhia caiu na rodada %d, mas os aliados resistiram o bastante para tirar os caídos do campo."
+
+msgid "Allies: %d of %d came through."
+msgstr "Aliados: %d de %d saíram com vida."
+
+msgid "Allies fight beside the company!"
+msgstr "Aliados lutam ao lado da companhia!"
+
+msgid "The men-at-arms of %s fight beside the company!"
+msgstr "Os homens de armas de %s lutam ao lado da companhia!"
+
+msgid "The militia of %s fight beside the company!"
+msgstr "A milícia de %s luta ao lado da companhia!"
+
+msgid "The men-at-arms of %s will fight beside the company."
+msgstr "Os homens de armas de %s vão lutar ao lado da companhia."
+
+msgid "The militia of %s will fight beside the company."
+msgstr "A milícia de %s vai lutar ao lado da companhia."
+
+msgid "The men-at-arms of %s lost %d of their own."
+msgstr "Os homens de armas de %s perderam %d dos seus."
+
+msgid "The militia of %s lost %d of their own."
+msgstr "A milícia de %s perdeu %d dos seus."
+
+msgid "ally"
+msgstr "aliado"
+
+msgid "%d more act later this round."
+msgstr "Mais %d agem depois nesta rodada."
+
+msgid "Ally"
+msgstr "Aliado"
+
+msgid "A settlement where the company is Liked or better sends its people to fights within a league of its walls. The AI leads them."
+msgstr "Um povoado onde a companhia é Bem-vista ou melhor manda sua gente às lutas a até uma légua de seus muros. A IA os comanda."
+
+msgid "Its militia fight beside the company within a league of its walls"
+msgstr "Sua milícia luta ao lado da companhia a até uma légua de seus muros"
+
+msgid "Its men-at-arms fight beside the company within a league of its walls"
+msgstr "Seus homens de armas lutam ao lado da companhia a até uma légua de seus muros"
+
+#. data table: class militia
+msgid "Militiaman"
+msgstr "Miliciano"
+
+#. data table: class militia
+msgid "Militia"
+msgstr "Milicianos"
+
+#. data table: class militia_archer
+msgid "Militia Archer"
+msgstr "Arqueiro da Milícia"
+
+#. data table: class militia_archer
+msgid "Militia Archers"
+msgstr "Arqueiros da Milícia"
+
+#. data table: class man_at_arms
+msgid "Man-at-arms"
+msgstr "Homem de Armas"
+
+#. data table: class man_at_arms
+msgid "Men-at-arms"
+msgstr "Homens de Armas"
+
+msgctxt "female"
+msgid "Militiawoman"
+msgstr "Miliciana"
+
+msgctxt "female"
+msgid "Militia Archer"
+msgstr "Arqueira da Milícia"
+
+msgctxt "female"
+msgid "Woman-at-arms"
+msgstr "Mulher de Armas"

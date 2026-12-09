@@ -520,6 +520,30 @@ const CLASSES := {
 		"loot": 80, "leader": true, "talents": ["war_cry"],
 		"look": {"mask": true, "plume": true},
 	},
+	# ---- Allies: they fight beside the company, driven by the AI, and are never hired (see Allies).
+	# Settlements' militia are townsfolk with a spear or a bow; castles send their men-at-arms.
+	"militia": {
+		"title": "Militiaman", "title_female": "Militiawoman", "plural": "Militia",
+		"weapon": "spear", "weapons": ["spear", "spear", "club"],
+		"body": "gambeson", "head": "hood", "shield_chance": 0.35,
+		"hp": 32, "melee": 50, "ranged": 20,
+		"defense": 5, "ranged_defense": 5, "initiative": 96, "resolve": 35,
+		"look": {},
+	},
+	"militia_archer": {
+		"title": "Militia Archer", "plural": "Militia Archers",
+		"weapon": "bow", "weapons": ["bow", "bow", "crossbow"], "body": "gambeson", "head": "hood",
+		"hp": 28, "melee": 30, "ranged": 50,
+		"defense": 5, "ranged_defense": 10, "initiative": 100, "resolve": 30,
+		"look": {},
+	},
+	"man_at_arms": {
+		"title": "Man-at-arms", "title_female": "Woman-at-arms", "plural": "Men-at-arms",
+		"weapon": "sword", "body": "chainmail", "head": "helmet", "shield": "wooden_shield",
+		"hp": 44, "melee": 62, "ranged": 25,
+		"defense": 15, "ranged_defense": 10, "initiative": 113, "resolve": 50,
+		"look": {},
+	},
 	# ---- Orcs: tough and hard-hitting, poor defense.
 	# "race": the race they are born as. "weapons": one of these, at random (instead of "weapon").
 	"orc_warrior": {

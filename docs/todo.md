@@ -96,6 +96,17 @@ Longer-term milestones are in the README (*Next steps*).
     Famous); from Proven, taverns have 1-2 more recruits with 150-600 XP (levels to choose, +20% price a level);
   - the tier in the top bar (★ button, `H`), the company window and the Glory card of the Glory and relations
     window; older saves get 3 Glory per battle won; `--glory=N`; the contracts test at 367 checks.
+- **Step 6a: allies in battle** (`Allies`, no new save version: allies only live in a battle):
+  - allies fight on the company's side and the AI leads them (`BattleUnit.ally`): a green ring, green names in
+    the log, a green frame in the turn order, *Ally* on their sheet; they surround, pin, guard and count for
+    morale, but take no orders and earn no XP; the battle follows the company (won when the enemies are beaten,
+    over when the company has no one left fighting; allies still fighting then carry its fallen off: a retreat,
+    not a defeat); a third deployment column when the first two are full; the turn order shows what fits, "+N";
+  - militia: a settlement where the company is Liked or better sends its people to a fight within a league of
+    its walls (villages 2, towns 3, cities 4, castles men-at-arms); three new classes (militiaman, militia
+    archer, man-at-arms); the encounter windows and the settlement tooltip say so, the journal tells their losses;
+  - `--allies[=CLASS,...]` for the standalone battle, `--reputation=N` for a new campaign; the combat test at
+    195 checks (allies' rules, the end of the battle, deployment, the militia).
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -156,7 +167,7 @@ Longer-term milestones are in the README (*Next steps*).
      the top bar and the company window, and a journal line for each new tier. A failed contract costs
      reputation, not Glory.
 6. **Allies in battle, escort and defense contracts**, in four parts, each played, tested and committed on its own:
-   - **6a. Allies in battle.** Fighters on the company's side whom the AI drives: a green ring under them, green
+   - ~~**6a. Allies in battle.**~~ Done (see *Done*). Fighters on the company's side whom the AI drives: a green ring under them, green
      names in the log, their own colour in the turn order and *Ally* on their sheet. They surround, guard, pin and
      steady or shake morale like anyone on the company's side, but take no orders, earn no XP and never join the
      company. The battle is won when the enemies are beaten and lost when the company has no one left fighting

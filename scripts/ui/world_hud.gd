@@ -3,6 +3,9 @@ extends CanvasLayer
 ## World map interface: top bar, company, journal, hints and windows
 ## (town, combat, game over, pause menu and saves).
 
+## Text about allies (the green of their ring in battle).
+const ALLY_TEXT := Color(0.62, 0.84, 0.54)
+
 var map: WorldMap
 ## Which window is open: "", "town", "encounter", "game_over", "pause", "options", "slots",
 ## "company", "market", "quest" (the contracts) or "relations".
@@ -401,12 +404,26 @@ func show_encounter(party: EnemyParty, initiated: bool) -> void:
 		intro % party.display_name, party.strength_name(), party.rough_army(), Game.company.size()], 15, UIStyle.TEXT)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(body)
+	_add_militia_line()
 	var fight := UIStyle.button(tr("Fight!"), 200)
 	fight.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	fight.pressed.connect(map.confirm_fight.bind(party))
 	_modal_box.add_child(fight)
 	if Game.auto_travel:
 		get_tree().create_timer(0.5).timeout.connect(map.confirm_fight.bind(party))
+
+
+## "The militia of Ashford will fight beside the company." in the encounter windows, when a settlement
+## nearby that likes the company would send them (Game.militia_town).
+func _add_militia_line() -> void:
+	var town := Game.militia_town(Game.world.player_pos)
+	if town == null:
+		return
+	var line := UIStyle.wrapped_label(Allies.will_join_text(Allies.militia_kind(town.kind), town.display_name), 15, ALLY_TEXT)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.tooltip_text = tr("A settlement where the company is Liked or better sends its people to fights within a league of its walls. The AI leads them.")
+	line.mouse_filter = Control.MOUSE_FILTER_PASS
+	_modal_box.add_child(line)
 
 
 ## Standing before a lair: attack its garrison or leave it be.
@@ -424,6 +441,7 @@ func show_lair_encounter(lair: Lair, bands_out: int) -> void:
 		lair.kind_name().to_lower(), lair.strength_name(), lair.rough_garrison(), out_text, Game.company.size()], 15, UIStyle.TEXT)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(body)
+	_add_militia_line()
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)

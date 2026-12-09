@@ -108,6 +108,11 @@ or just open `project.godot` in an installed Godot 4.7.
   sold gear fetches) there; a Trusted settlement posts one more offer, and a Hostile or Hated one gives no work.
   The town window and the settlement tooltip show it; the **Relations** window (`H`, or its top bar button)
   lists every house with its rivals and allies, its settlements, the free ones and the latest deeds.
+- **Militia.** A settlement where the company is Liked or better sends its people to any fight within a league
+  of its walls, warband or lair: villages 2 militia, towns 3 (one with a bow), cities 4 (with a man-at-arms),
+  castles 2 men-at-arms and an archer. They are of the settlement's people and fight as **allies** (see
+  *Battle*). The encounter window says so before the fight, and the settlement tooltip says whose militia would
+  come (`Allies`).
 - **Glory**, the company's fame, only ever grows: from victories, destroyed lairs and contracts paid (more for
   dangerous ones and for bounties). Seven tiers: Nobodies, Sellswords, Known Blades, Proven, Renowned, Famous,
   Legendary. Each tier pays +8% more on contracts; very strong targets are offered from Known Blades on; castles
@@ -369,6 +374,21 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   already know how to cry out.
 - The AI raises the wall when it has AP to spare and an enemy within 4 tiles, and cries out when several nearby allies waver.
 
+#### Allies
+
+- Some fights bring **allies**: fighters on the company's side whom the AI leads (the militia of a friendly
+  settlement, see *World map*; later caravan guards and the people the company escorts). A **green ring** under
+  them, green names in the log, a green frame in the turn order and *Ally* on their sheet.
+- They count as the company's side for every rule: they surround (+10%), pin (zone of control), guard, are
+  counted in the morale of numbers, and their fall shakes the company nearby (and the other way round). A War
+  Cry steadies them too.
+- They take no orders, earn no XP, are never hired and leave after the fight. The end window says how many came
+  through, and the journal how many fell.
+- The battle follows the **company**: it is won when the enemies are beaten, and over when the company has no
+  one left fighting, whatever its allies do. If all of the company fell but allies still fight, they carry the
+  fallen off the field: it counts as a retreat (25% each to be rescued alive), not a defeat. When the company
+  retreats, its allies withdraw with it (the enemies next to them get their free attack too).
+
 #### Retreat, injuries and death
 
 - **Retreat**: every enemy next to your men gets a free attack and the battle ends. No loot and no victory XP
@@ -403,6 +423,7 @@ scripts/
   data/contract_types.gd      the kinds of contract: who posts them, their pay, their markers
   data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
   data/glory.gd               the company's fame: tiers, the Glory each deed wins, what each tier opens
+  data/allies.gd              allies in battle: who a friendly settlement's militia are, how far they come
   data/world_names.gd         settlement and noble house names for each region
   data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
   data/display_settings.gd    window mode, window size and interface size (Options), kept in settings.cfg
@@ -415,10 +436,11 @@ scripts/
   world/town.gd               settlements: villages, towns, cities and castles (recruits, market and contracts)
   world/noble_house.gd        noble houses (name, colours, sigil, seat, rivals and allies)
   world/map_token.gd          map tokens
-  battle/battle.gd            turns, actions and rules (hits, damage, zone of control, morale, abilities, retreat)
+  battle/battle.gd            turns, actions and rules (hits, damage, zone of control, morale, abilities, retreat,
+                              allies)
   battle/battle_grid.gd       grid, terrain, paths (going around zones of control), line of sight, highlights
   battle/battle_unit.gd       visuals and animations of each combatant (including the morale and wall icons)
-  battle/battle_ai.gd         combat AI (including fleeing and abilities)
+  battle/battle_ai.gd         combat AI (the enemies and the allies; fleeing and abilities)
   art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
   art/world_art.gd            ready-made world map art from assets/world (ground tilesets, forests, icons)
@@ -450,7 +472,7 @@ tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels, gear, market, races in the tavern and the company screen,
                               paper-doll figures (every look, armor and helmet shows, breathing) and item icons
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
-                              races (flight, gallop, thick skin, forest-born) and retreat
+                              races (flight, gallop, thick skin, forest-born), retreat, allies and the militia
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
@@ -663,6 +685,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--map-focus=X,Y`: the world map camera starts on that cell and stays there (to capture the far north or south)
 - `--enemies=FACTION[:TIER]`: (standalone battle) fights that faction (`bandits`, `orcs`, `goblins`, `undead`,
   `wolves`, `spiders`) at that strength (0 to 3; default 2)
+- `--allies[=CLASS,CLASS...]`: (standalone battle) allies fight beside the company (`militia`,
+  `militia_archer`, `man_at_arms`, or any class; default two militia and a militia archer)
 - `--battle-climate=C`: (standalone battle) the battlefield's climate: `temperate` (default), `snow` or `desert`
 - `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`
   or `lair`
@@ -672,6 +696,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `-- --new-game --take-contract=3 --open-menu=quest`
 - `--glory=N`: a new campaign starts with N Glory (350 = Renowned), to try the later tiers:
   `-- --new-game --glory=420 --open-menu=relations`
+- `--reputation=N`: a new campaign starts with standing N (-100 to 100) with every settlement and house (10 is
+  Liked, so their militia join the company's fights near their walls): `-- --new-game --reputation=30`
 - `--contract-types=A,B` with `--take-contract`: only offers of those kinds, one of each (warband, hunt, bounty,
   lair, stolen, rescue): `-- --new-game --take-contract=3 --contract-types=bounty,lair,rescue --open-menu=quest`
 - `--grant-xp=N`: a new campaign starts with N XP for every mercenary (450 XP is level 4, 1000 is level 6), to

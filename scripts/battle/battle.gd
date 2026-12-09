@@ -20,6 +20,9 @@ extends Node2D
 ## - A shield adds to defense; Shield Wall (ability) adds more until the next turn.
 ##   The war axe splits shields: the shield's defense does not count against it.
 ## - Talents change several rules (search for has_talent).
+## - Allies (see Allies) fight on the company's side, driven by the AI: they count as the company's
+##   side for every rule, but take no orders and earn no XP. The battle is lost when the company has
+##   no one left fighting, whatever its allies do; allies still fighting then carry its fallen off.
 ##
 ## Two modes:
 ## - Campaign: comes from the world map (Game.pending_battle) with your real company;
@@ -63,9 +66,12 @@ var _outcome: int = GameData.Outcome.DEFEAT
 ## The player ordered a retreat (unlike a rout: that one is driven by morale).
 var _retreating := false
 var _player_start := 0
-## Every combatant on each side that joined the fight.
+## Every combatant on each side that joined the fight: the company's own, its allies and the enemies.
 var _player_roster: Array = []
+var _ally_roster: Array = []
 var _enemy_roster: Array = []
+## Allies still fighting when the company had no one left: they carried its fallen off.
+var _covered_by_allies := false
 ## Units that fled off the map edge (BattleUnit): they leave the fight alive.
 var _escaped: Array = []
 ## XP earned in this battle by each company member (Combatant -> int).
@@ -77,6 +83,8 @@ var _loot_items: Array = []
 
 ## Chance that each piece of a defeated enemy's gear goes to the company.
 const ITEM_DROP_CHANCE := {"weapon": 0.2, "body": 0.1, "head": 0.1, "shield": 0.15}
+## Allies' names in the combat log (the company's are blue, the enemies' red).
+const ALLY_COLOR := "#9ed68a"
 
 
 func _ready() -> void:
@@ -92,12 +100,19 @@ func _ready() -> void:
 	if campaign:
 		_build_scene(Game.pending_battle.get("terrain", "field"))
 		_spawn_army(Game.company.filter(func(m): return m.hp > 0), GameData.TEAM_PLAYER)
+		_ally_roster = _create_allies(Game.pending_battle.get("allies", []))
+		_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		_enemy_roster = _create_army(Game.pending_battle["enemies"], true, int(Game.pending_battle.get("tier", 0)))
 		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
 		hud.log_message("[color=#e0b060]%s[/color]" % tr("Battle against %s!") % Game.pending_battle["party_name"])
+		if not _ally_roster.is_empty():
+			hud.log_message("[color=%s]%s[/color]" % [ALLY_COLOR, Allies.joins_text(str(Game.pending_battle.get("allies_kind", "")),
+				str(Game.pending_battle.get("allies_from", "")))])
 	else:
 		_build_scene(Game.debug_battle_terrain)  # --battle-terrain=K
 		_spawn_army(_create_army(PLAYER_ARMY, false, 0, PLAYER_RACES), GameData.TEAM_PLAYER)
+		_ally_roster = _create_allies(Game.debug_allies)  # --allies=CLASS,CLASS...
+		_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		var enemies: Array = ENEMY_ARMY
 		var tier := 0
 		var foes := tr("Raiders")
@@ -108,8 +123,10 @@ func _ready() -> void:
 		_enemy_roster = _create_army(enemies, true, tier)
 		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
 		hud.log_message("[color=#e0b060]%s[/color]" % tr("Ambush on the road! %s block the company's path.") % foes)
+		if not _ally_roster.is_empty():
+			hud.log_message("[color=%s]%s[/color]" % [ALLY_COLOR, Allies.joins_text("", "")])
 	for u in units:
-		if u.team == GameData.TEAM_PLAYER:
+		if u.is_company():
 			_player_roster.append(u.data)
 	_player_start = _player_roster.size()
 	_start_round()
@@ -129,6 +146,24 @@ func _create_army(class_ids: Array, is_enemy: bool, tier := 0, races: Array = []
 			c.upgrade_gear(rng, GEAR_UPGRADE_CHANCE[clampi(tier, 0, GEAR_UPGRADE_CHANCE.size() - 1)])
 		army.append(c)
 	return army
+
+
+## The allies of the fight (see Allies): each entry is a Combatant (it lives on after the battle,
+## wounded or dead) or {"class", "race"} (made here, gone after the battle). A class id alone
+## (--allies) is a human of that class.
+func _create_allies(entries: Array) -> Array:
+	var out: Array = []
+	for e in entries:
+		if e is Combatant:
+			if e.hp > 0:
+				out.append(e)
+			continue
+		var spec: Dictionary = e if e is Dictionary else {"class": str(e)}
+		var class_id := str(spec.get("class", ""))
+		if not GameData.CLASSES.has(class_id):
+			continue
+		out.append(Combatant.create(class_id, rng, false, str(spec.get("race", GameData.class_race(class_id)))))
+	return out
 
 
 # ------------------------------------------------------------------ setup
@@ -179,10 +214,12 @@ func _build_scene(terrain_kind: String) -> void:
 
 
 ## Deploys an army: melee in the front column,
-## spears and bows in the back column (if a column fills up, uses the other).
-func _spawn_army(combatants: Array, team: int) -> void:
+## spears and bows in the back column (if a column fills up, uses the other, then the one ahead).
+## "allies": they fight on "team"'s side, driven by the AI (BattleUnit.ally).
+func _spawn_army(combatants: Array, team: int, allies := false) -> void:
 	var front_col := 1 if team == GameData.TEAM_PLAYER else MAP_W - 2
 	var back_col := 0 if team == GameData.TEAM_PLAYER else MAP_W - 1
+	var reserve_col := 2 if team == GameData.TEAM_PLAYER else MAP_W - 3
 
 	var rows: Array = []
 	var keys := {}
@@ -192,11 +229,13 @@ func _spawn_army(combatants: Array, team: int) -> void:
 	rows.sort_custom(func(a, b): return keys[a] < keys[b])
 	var front_rows := rows.duplicate()
 	var back_rows := rows.duplicate()
+	var reserve_rows := rows.duplicate()
 
 	for c in combatants:
 		var combatant: Combatant = c
 		var in_back: bool = int(combatant.weapon()["max_range"]) > 1
 		var options := [[back_col, back_rows], [front_col, front_rows]] if in_back else [[front_col, front_rows], [back_col, back_rows]]
+		options.append([reserve_col, reserve_rows])
 		var cell := Vector2i(-1, -1)
 		for option in options:
 			var col: int = option[0]
@@ -212,7 +251,7 @@ func _spawn_army(combatants: Array, team: int) -> void:
 			continue
 		var u := BattleUnit.new()
 		entities.add_child(u)
-		u.setup(combatant, team, cell, grid.cell_to_world(cell))
+		u.setup(combatant, team, cell, grid.cell_to_world(cell), allies)
 		units.append(u)
 
 
@@ -271,7 +310,7 @@ func _next_turn() -> void:
 	_try_rally(current)
 
 	var ai_plays_company := autoplay or round_number <= Game.autoplay_rounds
-	if current.team == GameData.TEAM_PLAYER and not ai_plays_company and not current.is_fleeing():
+	if current.is_company() and not ai_plays_company and not current.is_fleeing():
 		state = State.PLAYER_INPUT
 		hud.set_player_controls(true, _can_wait(current))
 		_refresh_player_view()
@@ -281,12 +320,14 @@ func _next_turn() -> void:
 	else:
 		state = State.BUSY
 		hud.set_player_controls(false, false)
-		if current.team == GameData.TEAM_PLAYER and current.is_fleeing() and not ai_plays_company:
+		if current.is_company() and current.is_fleeing() and not ai_plays_company:
 			hud.set_hint(tr("%s is panicking and won't obey: running for the map edge.") % current.data.display_name)
+		elif current.ally:
+			hud.set_hint(tr("%s fights beside the company, on their own.") % current.data.display_name)
 		await get_tree().create_timer(0.4).timeout
 		if state == State.ENDED:
 			return
-		if current.team == GameData.TEAM_PLAYER and Game.debug_retreat_round > 0 and round_number >= Game.debug_retreat_round:
+		if current.is_company() and Game.debug_retreat_round > 0 and round_number >= Game.debug_retreat_round:
 			await _retreat()  # --retreat-round=N: tests the retreat in automatic mode
 			return
 		await ai.take_turn(current)
@@ -417,6 +458,7 @@ func _on_restart_requested() -> void:
 			"promoted": _promoted,
 			"injured": _injured,
 			"enemies_left": _enemies_left(),
+			"allies_fallen": _ally_roster.size() - allies_standing(),
 		})
 	else:
 		get_tree().reload_current_scene()
@@ -903,7 +945,7 @@ func _morale_after_death(dead: BattleUnit) -> void:
 			continue
 		var near := BattleGrid.manhattan(u.cell, dead.cell) <= GameData.MORALE_RANGE
 		if u.team == dead.team:
-			if leader:
+			if leader and u.ally == dead.ally:  # a chief's fall shakes their own warband
 				morale_check(u, GameData.MORALE_BONUS_LEADER_DIED)
 			elif near:
 				morale_check(u, GameData.MORALE_BONUS_ALLY_DIED)
@@ -997,7 +1039,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false) ->
 		var dmg := _damage_after_armor(attacker, target, rng.randi_range(raw.x, raw.y))
 		var dealt := mini(dmg, target.data.hp)
 		target.data.hp = maxi(0, target.data.hp - dmg)
-		if attacker.team == GameData.TEAM_PLAYER:
+		if attacker.is_company():  # allies earn no XP
 			_add_xp(attacker.data, dealt * GameData.XP_PER_DAMAGE)
 			if target.data.hp <= 0:
 				_add_xp(attacker.data, GameData.XP_PER_KILL)
@@ -1197,7 +1239,9 @@ func _add_xp(c: Combatant, amount: int) -> void:
 
 
 func _name_bb(u: BattleUnit) -> String:
-	var color := "#8fc0ff" if u.team == GameData.TEAM_PLAYER else "#ff9a7a"
+	var color := "#ff9a7a"
+	if u.team == GameData.TEAM_PLAYER:
+		color = ALLY_COLOR if u.ally else "#8fc0ff"
 	return "[color=%s]%s[/color]" % [color, u.data.display_name]
 
 
@@ -1211,9 +1255,35 @@ func _count_team(team: int) -> int:
 	return n
 
 
+## How many of the company's own are still fighting (alive, on the field and not fleeing); its allies
+## do not count: without the company, the battle is over.
+func company_fighting() -> int:
+	var n := 0
+	for u in units:
+		if u.is_company() and u.is_alive() and not u.is_fleeing():
+			n += 1
+	return n
+
+
+## How many allies are still fighting.
+func allies_fighting() -> int:
+	return fighting_count(GameData.TEAM_PLAYER) - company_fighting()
+
+
 func is_over() -> bool:
 	return state == State.ENDED or _retreating \
-		or fighting_count(GameData.TEAM_PLAYER) == 0 or fighting_count(GameData.TEAM_ENEMY) == 0
+		or company_fighting() == 0 or fighting_count(GameData.TEAM_ENEMY) == 0
+
+
+## How the battle ends, once it is over (is_over): a victory when the company still has someone
+## fighting; else a retreat while any of its own is alive (fled or still on the field), or while allies
+## still fight (they carry the fallen off the field); else a defeat.
+func end_outcome() -> int:
+	if not _retreating and company_fighting() > 0:
+		return GameData.Outcome.VICTORY
+	if _player_roster.any(func(c): return c.hp > 0) or (not _retreating and allies_fighting() > 0):
+		return GameData.Outcome.RETREAT
+	return GameData.Outcome.DEFEAT
 
 
 ## Classes of the enemies that get out alive (still on the field or fled): the warband carries on with them.
@@ -1228,7 +1298,7 @@ func _enemies_left() -> Array:
 func _check_battle_end() -> bool:
 	if state == State.ENDED:
 		return true
-	var players := fighting_count(GameData.TEAM_PLAYER)
+	var players := company_fighting()
 	var enemies := fighting_count(GameData.TEAM_ENEMY)
 	if not _retreating and players > 0 and enemies > 0:
 		return false
@@ -1239,10 +1309,8 @@ func _check_battle_end() -> bool:
 	grid.clear_highlights()
 	grid.set_hover(Vector2i(-1, -1), [])
 	var survivors := _player_roster.filter(func(c): return c.hp > 0).size()
-	if _retreating or players == 0:
-		_outcome = GameData.Outcome.RETREAT if survivors > 0 else GameData.Outcome.DEFEAT
-	else:
-		_outcome = GameData.Outcome.VICTORY
+	_outcome = end_outcome()
+	_covered_by_allies = _outcome == GameData.Outcome.RETREAT and survivors == 0
 
 	# The fallen may have survived, wounded (the chance depends on who held the field).
 	var fates: Array = []
@@ -1272,6 +1340,8 @@ func _check_battle_end() -> bool:
 			title = tr("RETREAT")
 			if _retreating:
 				body = tr("The company retreated in round %d.") % round_number
+			elif _covered_by_allies:
+				body = tr("The company fell in round %d, but its allies held long enough to carry the fallen off the field.") % round_number
 			else:
 				body = tr("The company broke and fled in round %d.") % round_number
 		_:
@@ -1297,6 +1367,8 @@ func _check_battle_end() -> bool:
 		body += "\n\n" + "\n".join(lines)
 	if not fates.is_empty():
 		body += "\n\n" + tr("Fallen: %s") % ", ".join(fates)
+	if not _ally_roster.is_empty():
+		body += "\n\n" + tr("Allies: %d of %d came through.") % [allies_standing(), _ally_roster.size()]
 	if campaign and _outcome == GameData.Outcome.VICTORY:
 		_loot_items = _roll_item_loot()
 		body += "\n\n" + tr("Loot: %d gold") % int(Game.pending_battle.get("loot", 0))
@@ -1309,14 +1381,19 @@ func _check_battle_end() -> bool:
 	hud.refresh()  # the sheet on the side shows the new level
 	hud.show_end(title, _outcome == GameData.Outcome.VICTORY, body, tr("Back to map") if campaign else tr("New battle"))
 	var fled_enemies := _escaped.filter(func(u): return u.team == GameData.TEAM_ENEMY).size()
-	print("RESULT: %s | rounds=%d | players_alive=%d | enemies_alive=%d | enemies_fled=%d | injured=%d | dead=%d" % [
+	print("RESULT: %s | rounds=%d | players_alive=%d | enemies_alive=%d | enemies_fled=%d | injured=%d | dead=%d | allies=%d/%d" % [
 		["VICTORY", "RETREAT", "DEFEAT"][_outcome], round_number, survivors, _enemies_left().size(),
-		fled_enemies + enemies_fleeing_on_field(), _injured.size(), dead])
+		fled_enemies + enemies_fleeing_on_field(), _injured.size(), dead, allies_standing(), _ally_roster.size()])
 	if campaign and autoplay:
 		get_tree().create_timer(1.0).timeout.connect(_on_restart_requested)
 	elif Game.quit_on_end:
 		get_tree().create_timer(0.5, true, false, true).timeout.connect(get_tree().quit)
 	return true
+
+
+## Allies who came through the fight alive (still on the field or fled).
+func allies_standing() -> int:
+	return _ally_roster.filter(func(c): return c.hp > 0).size()
 
 
 func enemies_fleeing_on_field() -> int:

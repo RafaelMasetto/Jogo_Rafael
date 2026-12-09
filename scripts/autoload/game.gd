@@ -18,8 +18,8 @@ extends Node
 ##   --load=SLOT          skips the main menu and loads a save (autosave, slot_1, slot_2, slot_3)
 ##   --save-dir=FOLDER    uses another save folder (default: user://saves; with --auto-travel: user://saves_teste)
 ##   --open-menu=WHICH    opens a window at start (for screenshots): pause, save, load,
-##                        company, talents (the company's talent tree), market (together with
-##                        --open-town), retreat (in battle)
+##                        company, talents (the company's talent tree), quest (the contract window),
+##                        market (together with --open-town), retreat (in battle)
 ##                        or options (in the main menu, or with --new-game on the map)
 ##   --lang=CODE          plays in that language this time only (en, pt_BR), without changing the setting
 ##   --retreat-round=N    (with --autoplay) the company retreats on round N of every battle
@@ -41,6 +41,8 @@ extends Node
 ##   --ui-scale=F         interface size this time only (1, 0.9, 0.8 or 0.7; see DisplaySettings)
 ##   --grant-xp=N         a new campaign starts with N XP for every mercenary (for testers and
 ##                        screenshots of level-ups and the talent tree; 450 XP = level 4)
+##   --take-contract      a new campaign starts with the starting settlement's contract taken
+##                        (for testers and screenshots of the contract window)
 
 signal log_added(text: String)
 
@@ -103,6 +105,8 @@ var debug_battle_climate := "temperate"
 var debug_battle_terrain := "field"
 ## --grant-xp=N: XP every mercenary of a new campaign starts with.
 var debug_grant_xp := 0
+## --take-contract: a new campaign starts with the starting settlement's contract taken.
+var debug_take_contract := false
 
 
 func _ready() -> void:
@@ -141,6 +145,8 @@ func _ready() -> void:
 			debug_world_preset = arg.get_slice("=", 1)
 		elif arg.begins_with("--grant-xp="):
 			debug_grant_xp = maxi(0, int(arg.get_slice("=", 1)))
+		elif arg == "--take-contract":
+			debug_take_contract = true
 		elif arg.begins_with("--world-seed="):
 			debug_world_seed = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--houses="):
@@ -230,6 +236,10 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	game_over = false
 	battles_won = 0
 	add_log(tr("The company sets out from %s in search of fortune.") % world.towns[0].display_name)
+	if debug_take_contract and not world.towns.is_empty():
+		# No dice are rolled here, so the world and the company stay the same as without the flag.
+		_refresh_contract_offer(world.towns[0])
+		accept_contract(world.towns[0])
 	autosave()
 
 

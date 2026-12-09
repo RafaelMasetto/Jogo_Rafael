@@ -13,3 +13,7 @@ desktop.ini
 
 # PixelLab export ZIPs (their contents are extracted next to them; re-download from art_source/pixellab/variants.md)
 art_source/pixellab/**/*.zip
+
+# Claude Code: this PC's worktrees and local settings
+.claude/worktrees/
+.claude/settings.local.json

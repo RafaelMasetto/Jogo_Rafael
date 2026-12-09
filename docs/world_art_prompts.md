@@ -100,9 +100,17 @@ The human man master (`6d6a245d-62fe-4842-a22e-184e413234ea`) with the four star
 | One test battlefield | `create_image_pro`, 320x180 at 4x | 10 |
 | Retakes (animation is hit and miss: two or three takes are normal) | | about 10 |
 
-About **32 generations before dressing**. The first paid step is the idle (1 generation); then `dress_animation`
-with `estimate=true` gives the dressing price per animation, and the whole total goes to the owner before the rest.
-282 generations are left until 2027-01-07, and step 8d needs some for leggings, chausses, boots and accessories.
+About **32 generations before dressing**. 282 generations were left until 2027-01-07, and step 8d needs some for
+leggings, chausses, boots and accessories.
+
+**Dressing is the dear part (measured 2026-12-09).** The idle was made (template `fight-stance-idle-8-frames`,
+south-east, group `a946404a-fde6-4abc-a816-d28b1a5adbff` on the human man master, 1 generation; a fists-up
+stance, fine as a base but a boxer's guard). `dress_animation` of his four worn items on those 8 frames is priced
+at **24 generations**, about 6 per item per animation, plus 2 for each retry of a cut-out that comes back empty.
+So the full test unit (5 items on 5 animations) would cost about 150 for dressing alone, and the whole roster
+(14 masters, their gear and every animation) thousands: far beyond 2000 a month. Dressing every item on every
+frame through PixelLab can only be done for a few items and animations; the rest needs a cheaper way (see 10b in
+`docs/todo.md`).
 
 Then compare, side by side, in a test scene of its own: today's figure at 1.5x, the same figure at 2x, and the
 animated test unit at 2x on the test battlefield. Check that every item layer lines up on every frame. Only after

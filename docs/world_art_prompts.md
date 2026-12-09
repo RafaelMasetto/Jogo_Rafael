@@ -160,8 +160,20 @@ the frame's body, keeping only pixels on it or 1 px from it (`--clip=bottoms,sho
 clears those bits; what is left is a muddled pixel or two where the legs cross in the last frames, which a walk
 played at speed hides. So the legs and feet layers are always clipped this way.
 
-Next to try, 1 generation each: a hit recoil (`taking-punch`), which stays near the rest pose; then an attack,
-the real test of how far a pose can leave the rest pose before the gear breaks.
+**The template hit recoil breaks.** The `taking-punch` template (6 frames, south-east, 1 generation, group
+`ea16f6a0-8122-449e-9c18-2759140ee729`, frames in `art_source/pixellab/step10/hit/`) is not a recoil from our
+rest pose: it hunches the man into a wide boxer's crouch and snaps the head sideways and down, tilting it. The
+hood splits in two, the face goes dark and the gambeson's shoulders tear (`fit_hit_zoom.png`). A wider search
+(16 px instead of 10) made it no better: the tool follows parts that slide, not parts that turn. The lesson for
+every animation: PixelLab's templates bring their own stance, so only those that keep ours (the breathing idle,
+the walk) can be fitted for free.
+
+Ways forward for the hit, and later the attack:
+- **keep the tween** (today's shake) for hits: free, already in the game;
+- **a custom v3 animation from the rotation** ("flinches backward a little, head stays level, arms low"), about
+  3 generations, which keeps our stance because it starts from our pose;
+- **fit by body parts** in the tool: the head, the torso, each arm and each leg moved as a whole and turned, not
+  block by block. Free, but more work; worth it only if the attack needs it too.
 
 Also seen: today's figure at 1.5x has uneven pixels (rows and columns one or two screen pixels wide) next to the
 clean 2x, as measured in 10a.

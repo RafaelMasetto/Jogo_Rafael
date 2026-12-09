@@ -15,8 +15,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   far too dear (about 6 generations per item per animation), so gear is to follow the bare animation in code;
   the first free test (`tools/anim_fit_test.gd`, on a fists-up idle) works where the pose stays near the rest
   pose and tears a raised arm; on the arms-down `breathing-idle` (1 generation) the gear follows cleanly. In
-  10b: the walk works too (1 generation; trousers and boots clipped to the legs). Next: a hit recoil, then an
-  attack (1 generation each, each waits for the owner's yes). It touches no game code.
+  10b: the walk works too (1 generation; trousers and boots clipped to the legs); the template hit recoil (1
+  generation) breaks the gear, since it brings its own stance and tilts the head. Next: choose how to do hits and
+  attacks (the tween, custom v3 animations from our pose, or fitting by body parts), on the owner's yes.
 - **Next:** step 8d, icons, missing art and the README (see *Art in the game* below); 10b as above.
 - **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8a, 8b and 8c. Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
@@ -408,9 +409,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       fight-stance idle (1 generation) and the first fitting test: gear that keeps the rest pose follows well, a
       raised arm tears its sleeve; then a `breathing-idle` with the arms down (1 generation): the gear follows every
       frame cleanly, so the free way works for idles; a walk (1 generation) works too once the trousers and boots
-      are clipped to the moving legs. Left: a hit recoil and an attack swung from the rest pose (1 generation each,
-      each approved by the owner); PixelLab dressing only where a
-      pose has to leave the rest pose, for the most-seen items; one test battlefield. Touches no game code;
+      are clipped to the moving legs. The `taking-punch` template (1 generation) breaks: it brings its own hunched
+      stance and tilts the head, and the tool follows sliding parts, not turning ones. Left, each on the owner's yes:
+      for hits, the tween, a custom v3 recoil from the rotation (about 3) or fitting by body parts in the tool; then
+      an attack the same way; PixelLab dressing only where a pose has to leave the rest pose, for the most-seen items; one test battlefield. Touches no game code;
     - **10c. Into the game** (after step 8 is finished, since 8b rebuilds how the figure is stacked): decide the
       battle view (tile size, camera, how much of the board fits at 2x), play the animations instead of the tweens
       (the layer fitting done when the figure is built, or baked by a tool), weapons kept in code at the moved

@@ -5,14 +5,14 @@ extends CanvasLayer
 
 var map: WorldMap
 ## Which window is open: "", "town", "encounter", "game_over", "pause", "options", "slots",
-## "company" or "market".
+## "company", "market" or "quest" (the contract).
 var modal_kind := ""
 
 var _root: Control
 var _gold_label: Label
 var _time_label: Label
 var _state_label: Label
-var _contract_label: Label
+var _contract_button: Button
 var _roster_title: Label
 var _roster_box: VBoxContainer
 var _wages_label: Label
@@ -86,11 +86,30 @@ func update_status() -> void:
 	elif moving:
 		state = tr("Paused") if map.paused else tr("Traveling")
 	_state_label.text = state
-	_contract_label.text = Game.contract_status()
-	_contract_label.tooltip_text = _contract_label.text  # the bar may cut a long status short
+	_update_contract_button()
 	_btn_pause.text = tr("Resume  [Space]") if map.paused else tr("Pause  [Space]")
 	_btn_pause.disabled = not moving and not map.camping
 	_btn_camp.text = tr("Break camp  [R]") if map.camping else tr("Camp  [R]")
+
+
+## The top bar's contract button: the contract's state and its key, red when time runs short.
+func _update_contract_button() -> void:
+	var status := Game.contract_status()
+	if not Game.contract.is_empty():
+		status = "◆ " + status
+	var text := status + "  [J]"
+	if _contract_button.text == text:
+		return
+	_contract_button.text = text
+	# The bar may cut a long status short: the tooltip has all of it.
+	_contract_button.tooltip_text = "%s\n%s" % [status, tr("Open the contract window  [J]")]
+	var color := UIStyle.GOLD
+	if Game.contract.is_empty():
+		color = UIStyle.MUTED
+	elif not Game.contract.get("done", false) and Game.contract_days_left() <= 1:
+		color = UIStyle.BAD
+	_contract_button.add_theme_color_override("font_color", color)
+	_contract_button.add_theme_color_override("font_hover_color", color.lightened(0.2))
 
 
 func refresh_roster() -> void:
@@ -148,9 +167,9 @@ func set_tooltip(text: String) -> void:
 		_place_tooltip()
 
 
-func flash_hint(text: String) -> void:
+func flash_hint(text: String, seconds := 2.0) -> void:
 	_hint.text = text
-	_hint_timer = 2.0
+	_hint_timer = seconds
 
 
 func _on_log_added(line: String) -> void:
@@ -436,6 +455,16 @@ func show_company(back: Callable, start_index := 0, open_tree := false) -> void:
 	_modal_box.add_child(screen)
 
 
+## The contract window (the top bar's contract button, or J). "back" closes it.
+func show_quest(back: Callable) -> void:
+	_open_modal(QuestView.PANEL_SIZE, "quest")
+	_back = back
+	var view := QuestView.new()
+	view.closed.connect(back)
+	view.show_on_map.connect(map.show_on_map)
+	_modal_box.add_child(view)
+
+
 func show_market(town: Town) -> void:
 	_open_modal(MarketView.PANEL_SIZE, "market")
 	_back = show_town.bind(town)
@@ -468,11 +497,14 @@ func _build_top_bar() -> void:
 	_state_label.custom_minimum_size = Vector2(150, 0)
 	row.add_child(_state_label)
 	row.add_child(VSeparator.new())
-	_contract_label = UIStyle.label("", 14, UIStyle.GOLD)
-	_contract_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_contract_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_contract_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	row.add_child(_contract_label)
+	# The contract's state, as a button that opens the contract window (also J).
+	_contract_button = UIStyle.small_button("", 10, 14)
+	_contract_button.custom_minimum_size.y = 34
+	_contract_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_contract_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_contract_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_contract_button.pressed.connect(func(): map.toggle_quest())
+	row.add_child(_contract_button)
 
 
 func _build_side_panel() -> void:

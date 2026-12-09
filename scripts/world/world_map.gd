@@ -42,6 +42,10 @@ var target_party: EnemyParty = null
 var target_lair: Lair = null
 var _repath_left := 0.0
 var _dragging := false
+## "Show on map": where the rings pulse, and for how many more (real) seconds.
+const PING_SECONDS := 4.0
+var _ping_pos := Vector2.ZERO
+var _ping_left := 0.0
 
 
 func _ready() -> void:
@@ -117,6 +121,9 @@ func _ready() -> void:
 		var tree := Game.open_menu == "talents"
 		Game.open_menu = ""
 		open_company(tree)
+	elif Game.open_menu == "quest":
+		Game.open_menu = ""
+		open_quest()
 	elif Game.open_menu != "":
 		open_pause_menu()
 		if Game.open_menu == "save":
@@ -130,6 +137,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_pan_camera_with_keys(delta)
+	_ping_left = maxf(0.0, _ping_left - delta / maxf(Engine.time_scale, 0.01))
 	if not modal_open and not Game.game_over:
 		if Game.auto_travel:
 			_auto_travel_step()
@@ -328,7 +336,7 @@ func _on_escape() -> void:
 			open_pause_menu()
 		"pause":
 			close_pause_menu()
-		"slots", "company", "market", "options":
+		"slots", "company", "market", "options", "quest":
 			hud.modal_back()
 		"town":
 			leave_town()
@@ -350,6 +358,40 @@ func close_company() -> void:
 	modal_open = false
 	hud.close_modal()
 	refresh_player_token()
+
+
+# ------------------------------------------------------------------ contract
+
+## The contract window (the top bar's contract button, or J).
+func open_quest() -> void:
+	if modal_open or Game.game_over:
+		return
+	modal_open = true
+	hud.show_quest(close_quest)
+
+
+func close_quest() -> void:
+	modal_open = false
+	hud.close_modal()
+
+
+func toggle_quest() -> void:
+	if hud.modal_kind == "quest":
+		close_quest()
+	else:
+		open_quest()
+
+
+## "Show on map" in the contract window: closes it, moves the camera to that map point and marks it
+## with a few pulsing rings. C (or a click to travel) brings the camera back to the company.
+func show_on_map(pos: Vector2, what: String) -> void:
+	close_quest()
+	follow_camera = false
+	camera.position = pos + _view_offset()
+	_clamp_camera()
+	_ping_pos = pos
+	_ping_left = PING_SECONDS
+	hud.flash_hint(tr("%s is marked on the map.  C: back to the company  ·  J: the contract") % what, PING_SECONDS)
 
 
 func _open_town(town: Town) -> void:
@@ -402,6 +444,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				hud.modal_back()
 			else:
 				open_company()
+		elif event.keycode == KEY_J:
+			toggle_quest()
 
 
 func _on_left_click(pos: Vector2) -> void:
@@ -734,6 +778,7 @@ func _draw_domains() -> void:
 
 
 func _draw_markers() -> void:
+	_draw_ping()
 	if world.player_path.is_empty():
 		return
 	var prev := world.player_pos
@@ -750,25 +795,49 @@ func _draw_markers() -> void:
 	marker_layer.draw_line(dest + Vector2(-6, 6), dest + Vector2(6, -6), Color(0.95, 0.76, 0.3), 3.0)
 
 
+## "Show on map": rings pulsing out from the marked point, fading over the last second; the same
+## size on screen at any zoom.
+func _draw_ping() -> void:
+	if _ping_left <= 0.0:
+		return
+	var z := camera.zoom.x
+	var t := PING_SECONDS - _ping_left
+	for k in 2:
+		var phase := fposmod(t * 1.1 + k * 0.5, 1.0)
+		var alpha := (1.0 - phase) * minf(1.0, _ping_left)
+		marker_layer.draw_arc(_ping_pos, (12.0 + 36.0 * phase) / z, 0.0, TAU, 48, Color(0.95, 0.76, 0.3, alpha), 3.0 / z, true)
+
+
+## A settlement's map picture: its ready-made icon (WorldArt) in its region's look, any banner on it
+## in the owning house's colours (a settlement no house holds flies a plain grey one), or else the
+## code-drawn one.
+static func settlement_picture(w: WorldState, town: Town) -> Texture2D:
+	var ready := settlement_icon(w, town)
+	if ready != null:
+		return ready
+	var house := w.house_by_id(town.house_id)
+	if house != null:
+		return PixelArt.settlement_texture(town.kind, house.color, house.charge_color)
+	return PixelArt.settlement_texture(town.kind)
+
+
+## The ready-made icon alone (null where there is no art for it).
+static func settlement_icon(w: WorldState, town: Town) -> Texture2D:
+	var house := w.house_by_id(town.house_id)
+	if house != null:
+		return WorldArt.settlement_icon(town.kind, town.region, house.color, house.charge_color)
+	return WorldArt.settlement_icon(town.kind, town.region, Color("55565a"), Color("aba79c"))
+
+
 func _build_towns() -> void:
 	for t in world.towns:
 		var town: Town = t
 		var center := world.cell_center(town.cell)
 		var house := world.house_by_id(town.house_id)
 		var s := Sprite2D.new()
-		# Ready-made icon (WorldArt) at one pixel per pixel, in its region's look, any banner on it in
-		# the owning house's colours; a settlement no house holds flies a plain grey one.
-		var ready: Texture2D
-		if house != null:
-			ready = WorldArt.settlement_icon(town.kind, town.region, house.color, house.charge_color)
-		else:
-			ready = WorldArt.settlement_icon(town.kind, town.region, Color("55565a"), Color("aba79c"))
-		if ready != null:
-			s.texture = ready
-		elif house != null:
-			s.texture = PixelArt.settlement_texture(town.kind, house.color, house.charge_color)
-		else:
-			s.texture = PixelArt.settlement_texture(town.kind)
+		# Ready-made icon (WorldArt) at one pixel per pixel, or the code-drawn one scaled up.
+		var ready := settlement_icon(world, town)
+		s.texture = settlement_picture(world, town)
 		if ready == null:
 			s.scale = Vector2(2, 2) if town.kind == "village" else Vector2(3, 3)
 		s.position = center + Vector2(0, -4)

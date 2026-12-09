@@ -13,6 +13,7 @@ const TEXT := Color(0.92, 0.86, 0.74)
 const MUTED := Color(0.72, 0.66, 0.53)
 const GOLD := Color(0.88, 0.69, 0.38)
 const BAD := Color(0.85, 0.3, 0.25)
+const GOOD := Color(0.55, 0.66, 0.36)
 
 
 ## The canvas as it is now: SCREEN on a 16:9 screen at full interface size, wider on an ultrawide

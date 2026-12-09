@@ -210,7 +210,7 @@ func _test_loot_and_markets() -> void:
 	for i in 200:
 		for id in b._roll_item_loot():
 			dropped[id] = true
-	_check(not dropped.is_empty() and dropped.keys().all(func(id): return GameData.item_slot(id) != "" and not GameData.is_natural(id)),
+	_check(not dropped.is_empty() and dropped.keys().all(func(id): return GameData.item_slot(id) != "" and not GameData.is_natural(id) and not GameData.is_basic(id)),
 		"orcs, goblins and the undead drop their gear")
 	_check(dropped.keys().any(func(id): return GameData.is_loot_only(id)), "faction weapons come from the battlefield")
 	for kind in Town.KINDS:

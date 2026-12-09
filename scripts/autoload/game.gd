@@ -517,10 +517,13 @@ func buy_item(town: Town, index: int) -> bool:
 
 
 ## Sells an item from the stash (at half price). It goes on sale in the town.
+## Nobody buys the basic trousers and boots everyone is born in.
 func sell_item(town: Town, stash_index: int) -> bool:
 	if stash_index < 0 or stash_index >= stash.size():
 		return false
 	var item_id: String = stash[stash_index]
+	if GameData.is_basic(item_id):
+		return false
 	var price := sell_price(town, item_id)
 	stash.remove_at(stash_index)
 	gold += price

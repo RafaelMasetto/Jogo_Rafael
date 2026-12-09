@@ -34,7 +34,9 @@ extends RefCounted
 ## settlements ("sacked_until").
 ## v18: seven gear slots: each combatant's "equipment" (slot -> item) instead of "weapon_id", "body_id",
 ## "head_id" and "shield_id" (older saves load into the new slots, see Combatant.from_dict).
-const SAVE_VERSION := 18
+## v19: legs and feet are items (trousers, boots and better ones); older saves give everyone their race's basic
+## pair (see Combatant.from_dict).
+const SAVE_VERSION := 19
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

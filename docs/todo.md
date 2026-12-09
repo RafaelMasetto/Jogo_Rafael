@@ -7,19 +7,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 8a, the seven-slot gear model and the Company screen (2026-12-09, save version 18),
-  merged on top of 7d and 10a.
+- **Last finished:** step 8b, legs and feet are items (2026-12-09, save version 19).
 - **In progress:** nothing half done on step 8.
 - **Also under way:** step 10 (art). 10a is done: the target is written down (`docs/world_art_prompts.md`): the
   figures keep today's size in art pixels and today's masters and gear, shown at 2x instead of 1.5x, with real
   animation frames; the first draft's 96 px figures are withdrawn. 10b (the test unit) spends PixelLab
   generations: about 32 before dressing, the dressing price known after the first animation (1 generation); the
   owner approves the total first. It touches no game code, so it can go on while step 8 does.
-- **Next:** step 8b, legs and feet are items (see *Art in the game* below); 10b when the owner approves its price.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d and 8a. Worth a battle to
+- **Next:** step 8c, accessories (see *Art in the game* below); 10b when the owner approves its price.
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8a and 8b. Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
-  slot rows (Equip, Remove, a two-handed weapon).
+  slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure).
 - **Loose ends:** the world art's last item (settlement window headers and event pictures) is open.
 
 ## Done
@@ -216,6 +215,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     short with a tooltip, and *Remove* on every worn slot but the right hand; the battle sheet skips empty
     legs, feet and accessory;
   - the progression test at 967 checks (the tables, the bodies, old and new saves, the slot rows).
+- **Step 8b: legs and feet are items** (save version 19):
+  - each people's basic pair (`"basic"` items, a race's `"legs"` and `"feet"`, `GameData.basic_pair`): wool
+    trousers and leather boots, hide leggings and fur boots (orcs), patched trousers and foot wraps (goblins),
+    grave rags and rotted boots (undead); weightless, no armor, never in a market or the loot, and no market buys
+    them (*Not wanted*); centaurs, beasts and the cargo wagon (a new `object` body) wear none;
+  - leather leggings (armor 1, weight 1), mail chausses (2, 5) and hobnailed boots (1, 2): in markets, the loot
+    and on strong warbands (`UPGRADES`, the basic pieces upgrade to them);
+  - `Paperdoll.CLOTHES` is gone: the figure draws the legs, feet and chest slots (`BODY_ART`,
+    `Paperdoll.worn_layers`), an empty slot showing the bare body; the better pieces borrow the race's
+    trousers and boots recoloured; the figures look as before;
+  - saves list every slot, the empty ones as `""`; a save from before (no `legs` key) puts on the basic pair;
+  - the progression test at 1095 checks.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -331,7 +342,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
      Older saves load into the new slots, empty legs, feet and accessory. The Company screen shows the seven slots
      as compact rows with their icons, empty ones greyed; *Remove* on every slot but the right hand. Nothing new to
      wear yet: the game plays as before. Every test moves to `gear`/`set_gear`;
-   - **8b. Legs and feet are items.** The trousers and boots everyone wears today become items, so
+   - ~~**8b. Legs and feet are items.**~~ Done (see *Done*). The trousers and boots everyone wears today become items, so
      `Paperdoll.CLOTHES` goes and the figure draws what is in the legs and feet slots (an empty slot shows the bare
      body). Basic, never sold or looted, weightless: wool trousers and leather boots for the free peoples; hide
      leggings and fur boots for orcs, patched trousers and foot wraps for goblins, rags for the undead. Better ones:

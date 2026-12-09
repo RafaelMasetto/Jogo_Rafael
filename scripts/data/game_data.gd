@@ -456,6 +456,20 @@ const ARMORS := {
 	# Only with a one-handed weapon (see "two_handed" on the weapons).
 	"wooden_shield": {"slot": "left_hand", "name": "Wooden shield", "armor": 0, "defense": 10, "ranged_defense": 10, "weight": 4, "price": 60, "look": "wooden"},
 	"reinforced_shield": {"slot": "left_hand", "name": "Reinforced shield", "armor": 0, "defense": 15, "ranged_defense": 20, "weight": 7, "price": 250, "look": "reinforced"},
+	# Legs and feet. "basic": the clothes everyone is born in (each race's pair, see RACES "legs" and "feet"):
+	# weightless, no armor, never in a market or the loot, and no market buys them.
+	"wool_trousers": {"slot": "legs", "name": "Wool trousers", "armor": 0, "weight": 0, "price": 0, "basic": true},
+	"leather_boots": {"slot": "feet", "name": "Leather boots", "armor": 0, "weight": 0, "price": 0, "basic": true},
+	"hide_leggings": {"slot": "legs", "name": "Hide leggings", "armor": 0, "weight": 0, "price": 0, "basic": true},
+	"fur_boots": {"slot": "feet", "name": "Fur boots", "armor": 0, "weight": 0, "price": 0, "basic": true},
+	"patched_trousers": {"slot": "legs", "name": "Patched trousers", "armor": 0, "weight": 0, "price": 0, "basic": true},
+	"foot_wraps": {"slot": "feet", "name": "Foot wraps", "armor": 0, "weight": 0, "price": 0, "basic": true},
+	"grave_rags": {"slot": "legs", "name": "Grave rags", "armor": 0, "weight": 0, "price": 0, "basic": true},
+	"rotted_boots": {"slot": "feet", "name": "Rotted boots", "armor": 0, "weight": 0, "price": 0, "basic": true},
+	# Better ones: in the markets, the loot and on strong warbands (UPGRADES).
+	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 1, "weight": 1, "price": 70},
+	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 2, "weight": 5, "price": 200},
+	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 1, "weight": 2, "price": 60},
 }
 
 ## The seven places a unit wears gear, in the order the sheets show them. Weapons go in the right hand,
@@ -472,6 +486,7 @@ const BODY_TYPES := {
 	"humanoid": ["right_hand", "left_hand", "head", "chest", "legs", "feet", "accessory"],
 	"centaur": ["right_hand", "left_hand", "head", "chest", "accessory"],
 	"beast": [],
+	"object": [],  # a cargo wagon wears nothing
 }
 
 ## Better version of each item: strong warbands sometimes show up with it.
@@ -480,6 +495,10 @@ const UPGRADES := {
 	"gambeson": "leather_armor", "leather_armor": "chainmail", "chainmail": "plate_armor",
 	"hood": "helmet", "helmet": "closed_helmet",
 	"wooden_shield": "reinforced_shield",
+	"wool_trousers": "leather_leggings", "hide_leggings": "leather_leggings", "patched_trousers": "leather_leggings",
+	"grave_rags": "leather_leggings", "leather_leggings": "mail_chausses",
+	"leather_boots": "hobnailed_boots", "fur_boots": "hobnailed_boots", "foot_wraps": "hobnailed_boots",
+	"rotted_boots": "hobnailed_boots",
 }
 
 ## "right_hand", "chest", "head" and "left_hand": starting gear, by slot (see GEAR_SLOTS; "weapons": one of these
@@ -828,6 +847,7 @@ const BEAST_LOOK_NAMES := {
 ## "female_share": chance that one of them is a woman (0 where there is no woman's art yet: the code figure
 ## would look like a man).
 ## "body": the body type, which decides the gear slots (see BODY_TYPES); humanoid without it.
+## "legs" and "feet": the basic pair everyone of the race is born in (wool trousers and leather boots without them).
 const RACES := {
 	"human": {
 		"name": "Human", "plural": "Humans", "adjective": "",
@@ -883,6 +903,7 @@ const RACES := {
 	"orc": {
 		"name": "Orc", "plural": "Orcs", "adjective": "", "playable": false,
 		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "thick_skin",
+		"legs": "hide_leggings", "feet": "fur_boots",
 		"hair": ["1e1a18", "2b2228", "3a2e26"],
 		"first_names": ["Gorbag", "Uzdar", "Krothak", "Morgash", "Grishnak", "Durzak", "Ulgar", "Brakka", "Snorgul", "Vorgrim"],
 		"epithets": ["Skullsplitter", "the Black", "Ironjaw", "Gutripper", "One-Eye", "Bonecrusher", "the Red Tusk"],
@@ -893,6 +914,7 @@ const RACES := {
 	"goblin": {
 		"name": "Goblin", "plural": "Goblins", "adjective": "", "playable": false,
 		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "nimble",
+		"legs": "patched_trousers", "feet": "foot_wraps",
 		"hair": ["1e1a18", "3a3020"],
 		"first_names": ["Snik", "Grizzle", "Nob", "Skab", "Ratbag", "Zit", "Mogg", "Gnash", "Squee", "Krik"],
 		"epithets": ["the Sneak", "Quickfingers", "Earbiter", "the Rat", "Stabber", "Muckfoot"],
@@ -903,11 +925,13 @@ const RACES := {
 	"skeleton": {
 		"name": "Skeleton", "plural": "Skeletons", "adjective": "", "playable": false, "named": false,
 		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "undead",
+		"legs": "grave_rags", "feet": "rotted_boots",
 		"hair": ["d8d0b8"],
 	},
 	"draugr": {
 		"name": "Draugr", "plural": "Draugar", "adjective": "", "playable": false,
 		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "undead",
+		"legs": "grave_rags", "feet": "rotted_boots",
 		"hair": ["e8e4d8", "c8c4b8", "9a9488"],
 		"first_names": ["Hrafnkel", "Thorgrim", "Ulfgar", "Sigvald", "Bjorn", "Halfdan", "Eirik", "Grimr", "Ketil", "Ragnvald"],
 		"epithets": ["the Barrow-King", "Graveborn", "Frostbeard", "the Hollow", "Coldhand", "the Unburied"],
@@ -918,7 +942,7 @@ const RACES := {
 	},
 	# Things on the battlefield that do not fight: the wagon of a valuable cargo (ContractTypes "cargo").
 	"object": {
-		"name": "Object", "plural": "Objects", "adjective": "", "playable": false, "named": false,
+		"name": "Object", "plural": "Objects", "adjective": "", "playable": false, "named": false, "body": "object",
 		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "",
 	},
 }
@@ -1303,6 +1327,17 @@ static func class_race(class_id: String) -> String:
 ## Beasts' natural weapons: never dropped, sold, stored or worn by the company.
 static func is_natural(id: String) -> bool:
 	return bool(WEAPONS.get(id, {}).get("natural", false))
+
+
+## The clothes everyone is born in (wool trousers, foot wraps...): never sold, bought or looted.
+static func is_basic(id: String) -> bool:
+	return bool(item(id).get("basic", false))
+
+
+## The basic legs and feet a race is born in: {"legs": id, "feet": id}.
+static func basic_pair(race_id: String) -> Dictionary:
+	var r := race(race_id)
+	return {"legs": str(r.get("legs", "wool_trousers")), "feet": str(r.get("feet", "leather_boots"))}
 
 
 ## Faction gear: comes only from the battlefield, never from a market.

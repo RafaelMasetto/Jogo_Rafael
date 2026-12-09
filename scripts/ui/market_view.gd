@@ -47,12 +47,12 @@ func _rebuild() -> void:
 	add_child(buttons)
 
 
-## List indices sorted by type (weapons, armor, helmets) and price.
+## List indices sorted by type (weapons, armor, helmets, leggings, boots, the rest) and price.
 static func _sorted_indices(items: Array) -> Array:
-	var order := {"right_hand": 0, "chest": 1, "head": 2}
+	var order := {"right_hand": 0, "chest": 1, "head": 2, "legs": 3, "feet": 4}
 	var keys: Array = []
 	for i in items.size():
-		var slot_order: int = order.get(GameData.item_slot(items[i]), 3)
+		var slot_order: int = order.get(GameData.item_slot(items[i]), 5)
 		var price := int(GameData.item(items[i]).get("price", 0))
 		keys.append(slot_order * 100000000 + price * 1000 + i)  # type, then price, then position
 	keys.sort()
@@ -93,6 +93,10 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 		if buying:
 			b.disabled = Game.gold < price
 			b.pressed.connect(_buy.bind(i))
+		elif GameData.is_basic(id):
+			b.text = tr("Not wanted")
+			b.disabled = true
+			b.tooltip_text = tr("Nobody buys worn everyday clothes.")
 		else:
 			b.pressed.connect(_sell.bind(i))
 		row.add_child(b)

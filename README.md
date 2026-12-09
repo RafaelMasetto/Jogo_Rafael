@@ -166,9 +166,15 @@ or just open `project.godot` in an installed Godot 4.7.
   role branches always. Each class has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Talents that the current gear switches off are greyed out.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
-  weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. Legs, feet
-  and accessory have nothing to wear yet (step 8 of the to-do list fills them). The armor of every piece adds up
-  and is taken off every blow received, but the **weight** of everything worn lowers Initiative.
+  weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The accessory
+  has nothing to wear yet (step 8c). The armor of every piece adds up and is taken off every blow received, but
+  the **weight** of everything worn lowers Initiative.
+- **Legs and feet**: everyone is born in their people's basic pair, weightless and with no armor: wool trousers
+  and leather boots for the free peoples, hide leggings and fur boots for orcs, patched trousers and foot wraps
+  for goblins, grave rags and rotted boots for the undead. They can be taken off (the figure shows bare legs),
+  but no market sells or buys them and they never drop as loot. Leather leggings, mail chausses and hobnailed
+  boots are better, and the figure shows what is worn (the better ones are the basic pieces recoloured until
+  they have art).
 - **Bodies**: the body decides the slots. People have all seven; centaurs have no legs or feet to dress; beasts
   (wolves, spiders) change nothing and keep their fangs as a natural weapon. An item can be made to fit only some
   bodies.
@@ -178,9 +184,11 @@ or just open `project.godot` in an installed Godot 4.7.
 - **Stash**: whatever nobody is using. On the Company screen the slots are compact rows with their icons (empty
   ones greyed; a hover shows an item's numbers whole). *Equip* swaps the piece (the old one goes back to the
   stash) and *Remove* stores what is in any slot but the right hand.
-- **Loot**: besides gold, defeated enemies sometimes leave weapons, armor, helmets and shields.
-  Medium and strong warbands sometimes show up with better gear (and leave it behind).
-- **Market**: the stock changes every 3 days. It buys whatever you sell for half the price.
+- **Loot**: besides gold, defeated enemies sometimes leave weapons, armor, helmets, shields, leggings and boots
+  (never anyone's basic trousers or boots). Medium and strong warbands sometimes show up with better gear,
+  leggings and boots included (and leave it behind).
+- **Market**: the stock changes every 3 days. It buys whatever you sell for half the price, except the basic
+  trousers and boots (*Not wanted*).
 
 | Weapon | Damage | AP | Range | Hands | Price |
 |---|---|---|---|---|---|
@@ -199,7 +207,7 @@ The **war axe and the flail split shields**: against them, the target's shield (
 The **war hammer** ignores 1 point of the target's armor and the **crossbow** 2. The dagger strikes three times a
 turn standing still, but armor takes more off its weak blows.
 
-| Armor, helmet or shield | Armor | Defense / ranged | Weight | Price |
+| Armor, helmet, shield, legs or feet | Armor | Defense / ranged | Weight | Price |
 |---|---|---|---|---|
 | Padded gambeson | 1 | — | 0 | 40 |
 | Leather cuirass | 2 | — | 3 | 100 |
@@ -210,6 +218,10 @@ turn standing still, but armor takes more off its weak blows.
 | Closed helmet | 2 | — | 3 | 220 |
 | Wooden shield | — | +10 / +10 | 4 | 60 |
 | Reinforced shield | — | +15 / +20 | 7 | 250 |
+| Basic trousers and boots (each people's) | 0 | — | 0 | — |
+| Leather leggings | 1 | — | 1 | 70 |
+| Mail chausses | 2 | — | 5 | 200 |
+| Hobnailed boots | 1 | — | 2 | 60 |
 
 | Talent tree | Works | Level 2 | Level 4 | Level 6 |
 |---|---|---|---|---|
@@ -308,6 +320,8 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
 - Version 15 added Glory; an older save gets 3 for each battle won.
 - Version 18 gave everyone seven gear slots (one `equipment` list instead of a weapon, armor, helmet and shield
   field). An older save puts each piece in its slot and leaves legs, feet and accessory empty.
+- Version 19 made legs and feet items. Everyone in an older save puts on their people's basic trousers and boots,
+  so no stat moves.
 
 ### Language
 

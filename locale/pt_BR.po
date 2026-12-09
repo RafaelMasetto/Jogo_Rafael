@@ -4374,3 +4374,55 @@ msgstr "%s não tem onde usar isso."
 #: scripts/data/combatant.gd
 msgid "That does not fit %s."
 msgstr "Isso não serve para %s."
+
+#: scripts/data/game_data.gd
+msgid "Wool trousers"
+msgstr "Calças de lã"
+
+#: scripts/data/game_data.gd
+msgid "Leather boots"
+msgstr "Botas de couro"
+
+#: scripts/data/game_data.gd
+msgid "Hide leggings"
+msgstr "Perneiras de pele"
+
+#: scripts/data/game_data.gd
+msgid "Fur boots"
+msgstr "Botas de pelo"
+
+#: scripts/data/game_data.gd
+msgid "Patched trousers"
+msgstr "Calças remendadas"
+
+#: scripts/data/game_data.gd
+msgid "Foot wraps"
+msgstr "Faixas de pano"
+
+#: scripts/data/game_data.gd
+msgid "Grave rags"
+msgstr "Trapos de mortalha"
+
+#: scripts/data/game_data.gd
+msgid "Rotted boots"
+msgstr "Botas apodrecidas"
+
+#: scripts/data/game_data.gd
+msgid "Leather leggings"
+msgstr "Perneiras de couro"
+
+#: scripts/data/game_data.gd
+msgid "Mail chausses"
+msgstr "Calças de malha"
+
+#: scripts/data/game_data.gd
+msgid "Hobnailed boots"
+msgstr "Botas cravejadas"
+
+#: scripts/ui/market_view.gd
+msgid "Not wanted"
+msgstr "Ninguém compra"
+
+#: scripts/ui/market_view.gd
+msgid "Nobody buys worn everyday clothes."
+msgstr "Ninguém compra roupa velha de todo dia."

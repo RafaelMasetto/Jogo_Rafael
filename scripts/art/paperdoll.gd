@@ -1,8 +1,9 @@
 class_name Paperdoll
 extends RefCounted
 ## Humanoid figures stacked from the PixelLab paper-doll layers (imported by tools/import_paperdoll.gd):
-## a bare body for each race and sex, the person's hair look, the clothing everyone wears, then the
-## armour, headwear, shield and weapon they carry, so every change of gear shows on the figure.
+## a bare body for each race and sex, the person's hair look, then what is in their legs, feet, chest and
+## head slots and the shield and weapon they carry, so every change of gear shows on the figure. An empty
+## legs or feet slot shows the bare body.
 ##
 ## The figures face south-east (towards the viewer and to the right); the battle mirrors the enemy's.
 ## Gear with no art of its own yet borrows the nearest layer, recoloured (BODY_ART, HEAD_ART); shields
@@ -17,42 +18,68 @@ const SCALE := 1.5
 ## Room around the set's canvas for weapons that reach past it.
 const MARGIN := 32
 
-## Clothing everyone of the race wears (no item gives it yet); "" = every race not listed.
-const CLOTHES := {
-	"orc": ["bottoms-orc-hide-leggings", "shoes-orc-fur-boots"],
-	"goblin": ["bottoms-goblin-patched-trousers", "shoes-goblin-foot-wraps"],
-	"skeleton": ["bottoms-tattered-cloth-loincloth", "shoes-worn-leather-boots", "arms-worn-leather-arm-bindings"],
-	"draugr": ["bottoms-draugr-tattered-trousers", "shoes-draugr-wrapped-boots"],
-	"": ["bottoms-wool-trousers", "shoes-leather-boots"],
-}
-## Body armour: the layers drawn, each [layer, tint] (tint "" = as drawn; see _tint()).
-## Only the gambeson and the faction pieces have art yet: the rest are recoloured stand-ins.
+## What is worn on the chest, legs and feet: the layers drawn for each item, each [layer, tint] (tint "" = as
+## drawn; see _tint()), by the race's table ("" = the free peoples). An item a table does not list is drawn
+## from the free peoples' layers. Only the gambeson, the basic trousers and boots and the faction pieces have art
+## yet: the rest are recoloured stand-ins (leather leggings and mail chausses are the race's trousers, hobnailed
+## boots its boots).
 const BODY_ART := {
 	"": {
+		"wool_trousers": [["bottoms-wool-trousers", ""]],
+		"leather_boots": [["shoes-leather-boots", ""]],
+		"hide_leggings": [["bottoms-wool-trousers", "leather"]],
+		"fur_boots": [["shoes-leather-boots", ""]],
+		"patched_trousers": [["bottoms-wool-trousers", ""]],
+		"foot_wraps": [["shoes-leather-boots", ""]],
+		"grave_rags": [["bottoms-wool-trousers", "iron"]],
+		"rotted_boots": [["shoes-leather-boots", "iron"]],
+		"leather_leggings": [["bottoms-wool-trousers", "leather"]],
+		"mail_chausses": [["bottoms-wool-trousers", "mail"]],
+		"hobnailed_boots": [["shoes-leather-boots", "iron"]],
 		"gambeson": [["top-gambeson", ""]],
 		"leather_armor": [["top-gambeson", "leather"]],
 		"chainmail": [["top-gambeson", "mail"]],
 		"plate_armor": [["top-gambeson", "plate"]],
 	},
 	"orc": {
+		"hide_leggings": [["bottoms-orc-hide-leggings", ""]],
+		"fur_boots": [["shoes-orc-fur-boots", ""]],
+		"leather_leggings": [["bottoms-orc-hide-leggings", "leather"]],
+		"mail_chausses": [["bottoms-orc-hide-leggings", "mail"]],
+		"hobnailed_boots": [["shoes-orc-fur-boots", "iron"]],
 		"gambeson": [["top-orc-bone-armor", ""]],
 		"leather_armor": [["top-orc-bone-armor", ""]],
 		"chainmail": [["top-orc-bone-armor", "iron"]],
 		"plate_armor": [["top-orc-bone-armor", "plate"]],
 	},
 	"goblin": {
+		"patched_trousers": [["bottoms-goblin-patched-trousers", ""]],
+		"foot_wraps": [["shoes-goblin-foot-wraps", ""]],
+		"leather_leggings": [["bottoms-goblin-patched-trousers", "leather"]],
+		"mail_chausses": [["bottoms-goblin-patched-trousers", "mail"]],
+		"hobnailed_boots": [["shoes-goblin-foot-wraps", "iron"]],
 		"gambeson": [["top-goblin-patched-jerkin", ""]],
 		"leather_armor": [["top-goblin-patched-jerkin", ""]],
 		"chainmail": [["top-goblin-patched-jerkin", "iron"]],
 		"plate_armor": [["top-goblin-patched-jerkin", "plate"]],
 	},
 	"skeleton": {
+		"grave_rags": [["bottoms-tattered-cloth-loincloth", ""], ["arms-worn-leather-arm-bindings", ""]],
+		"rotted_boots": [["shoes-worn-leather-boots", ""]],
+		"leather_leggings": [["bottoms-tattered-cloth-loincloth", "leather"], ["arms-worn-leather-arm-bindings", ""]],
+		"mail_chausses": [["bottoms-tattered-cloth-loincloth", "mail"], ["arms-worn-leather-arm-bindings", ""]],
+		"hobnailed_boots": [["shoes-worn-leather-boots", "iron"]],
 		"gambeson": [["top-rusty-chainmail-shirt", ""]],
 		"leather_armor": [["top-rusty-chainmail-shirt", ""]],
 		"chainmail": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
 		"plate_armor": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
 	},
 	"draugr": {
+		"grave_rags": [["bottoms-draugr-tattered-trousers", ""]],
+		"rotted_boots": [["shoes-draugr-wrapped-boots", ""]],
+		"leather_leggings": [["bottoms-draugr-tattered-trousers", "leather"]],
+		"mail_chausses": [["bottoms-draugr-tattered-trousers", "mail"]],
+		"hobnailed_boots": [["shoes-draugr-wrapped-boots", "iron"]],
 		"gambeson": [["top-draugr-rusted-mail", ""]],
 		"leather_armor": [["top-draugr-rusted-mail", ""]],
 		"chainmail": [["top-draugr-rusted-mail", ""]],
@@ -122,7 +149,7 @@ static func item_icon(id: String) -> Image:
 	match GameData.item_slot(id):
 		"right_hand":
 			img = _weapon(str(item.get("art", "")), str(item.get("art_tint", "")))
-		"chest":
+		"chest", "legs", "feet":
 			var parts: Array = BODY_ART[""].get(id, [])
 			if not parts.is_empty():
 				img = _layer(ICON_SET, parts[0][0], parts[0][1])
@@ -183,10 +210,9 @@ static func _figure(c: Combatant, set_id: String, info: Dictionary) -> Image:
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	_stack(img, _layer(set_id, "bare", ""))
 	var kind := _kind(c.race_id)
-	for layer in CLOTHES.get(c.race_id, CLOTHES[""]):
-		_stack(img, _layer(set_id, layer, ""))
-	for part in BODY_ART[kind].get(c.gear("chest"), []):
-		_stack(img, _layer(set_id, part[0], part[1]))
+	for slot in WORN_ORDER:
+		for part in worn_layers(kind, c.gear(slot)):
+			_stack(img, _layer(set_id, part[0], part[1]))
 	var head: Image = null
 	var head_art: Array = HEAD_ART[kind].get(str(GameData.item(c.gear("head")).get("look", "")), [])
 	if not head_art.is_empty():
@@ -394,6 +420,17 @@ static func _rgba(img: Image) -> Image:
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
 	return img
+
+
+## The slots drawn on the body, bottom to top: trousers, then boots over them, then the chest piece.
+const WORN_ORDER := ["legs", "feet", "chest"]
+
+
+## The [layer, tint] pairs an item is drawn with on a body of this kind (BODY_ART), [] for none.
+static func worn_layers(kind: String, id: String) -> Array:
+	if id == "":
+		return []
+	return BODY_ART.get(kind, {}).get(id, BODY_ART[""].get(id, []))
 
 
 ## Which table rows a race uses: its own, or the free peoples' ("").

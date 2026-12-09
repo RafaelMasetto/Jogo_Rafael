@@ -92,7 +92,7 @@ var _injured: Array = []
 var _loot_items: Array = []
 
 ## Chance that each piece of a defeated enemy's gear goes to the company.
-const ITEM_DROP_CHANCE := {"right_hand": 0.2, "chest": 0.1, "head": 0.1, "left_hand": 0.15}
+const ITEM_DROP_CHANCE := {"right_hand": 0.2, "chest": 0.1, "head": 0.1, "left_hand": 0.15, "legs": 0.1, "feet": 0.1}
 ## Alt held (or --hold-alt): each enemy's hit chance and damage over their head, and a red tint on the
 ## tiles the enemies can strike next turn.
 var _alt_shown := false
@@ -1636,15 +1636,15 @@ func _float_text(target: BattleUnit, text: String, color: Color, drop := 0.0) ->
 	t.chain().tween_callback(l.queue_free)
 
 
-## Rolls what is left of the enemies' gear (weapons, armor, helmets and shields).
+## Rolls what is left of the enemies' gear (weapons, armor, helmets, shields, leggings and boots).
 func _roll_item_loot() -> Array:
 	var items: Array = []
 	for e in _enemy_roster:
 		var enemy: Combatant = e
 		for slot in ITEM_DROP_CHANCE:
 			var id := enemy.gear(slot)
-			if GameData.is_natural(id):
-				continue  # beasts' fangs are not loot
+			if GameData.is_natural(id) or GameData.is_basic(id):
+				continue  # beasts' fangs and the trousers and boots everyone is born in are not loot
 			if id != "" and rng.randf() < float(ITEM_DROP_CHANCE[slot]):
 				items.append(id)
 	return items

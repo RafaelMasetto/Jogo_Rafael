@@ -118,8 +118,8 @@ func refresh_market(rng: RandomNumberGenerator, day: int) -> void:
 	var weights: Array = []
 	var total := 0
 	for id in GameData.WEAPONS.keys() + GameData.ARMORS.keys():
-		if GameData.is_natural(id) or GameData.is_loot_only(id):
-			continue  # beasts' fangs and faction gear never show up in a market
+		if GameData.is_natural(id) or GameData.is_loot_only(id) or GameData.is_basic(id):
+			continue  # beasts' fangs, faction gear and everyone's basic clothes never show up in a market
 		var price := int(GameData.item(id)["price"])
 		var w := 4 if price <= 120 else (2 if price <= 300 else 1)
 		match kind:

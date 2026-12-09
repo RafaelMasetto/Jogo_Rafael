@@ -201,7 +201,7 @@ func _test_slots() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8
 	var m := Combatant.create("swordsman", rng, false)
-	_check(m.gear("legs") == "" and m.gear("feet") == "" and m.gear("accessory") == "", "legs, feet and accessory start empty")
+	_check(m.gear("legs") == "wool_trousers" and m.gear("feet") == "leather_boots" and m.gear("accessory") == "", "born in wool trousers and leather boots, no accessory")
 	m.set_gear("head", "")
 	_check(not m.equipment.has("head"), "an empty slot leaves the dictionary")
 	m.set_gear("head", "hood")
@@ -223,9 +223,10 @@ func _test_slots() -> void:
 	old["shield_id"] = "wooden_shield"
 	var loaded := Combatant.from_dict(old)
 	_check(loaded != null and loaded.gear("right_hand") == "sword" and loaded.gear("chest") == "leather_armor"
-		and loaded.gear("head") == "helmet" and loaded.gear("left_hand") == "wooden_shield" and loaded.equipment.size() == 4,
+		and loaded.gear("head") == "helmet" and loaded.gear("left_hand") == "wooden_shield" and loaded.equipment.size() == 6,
 		"a version 17 save loads into the new slots")
 	_check(loaded.initiative == m.initiative, "an old save keeps its initiative")
+	_test_legs_and_feet()
 
 	# A centaur has no legs or feet; a beast changes nothing but keeps its fangs.
 	var centaur := Combatant.create("spearman", rng, false, "centaur")
@@ -242,6 +243,86 @@ func _test_slots() -> void:
 	var wolf_copy := Combatant.from_dict(wolf.to_dict())
 	_check(wolf_copy != null and wolf_copy.gear("right_hand") == wolf.gear("right_hand"), "a saved wolf keeps its fangs")
 
+
+## Legs and feet are items (step 8b): everyone's basic pair, the better ones, saves, markets and the figure.
+func _test_legs_and_feet() -> void:
+	for id in GameData.ARMORS:
+		var a: Dictionary = GameData.ARMORS[id]
+		if GameData.is_basic(id):
+			_check(["legs", "feet"].has(a["slot"]) and int(a["armor"]) == 0 and int(a["weight"]) == 0, "%s: basic, weightless, no armor" % id)
+	for race_id in GameData.RACES:
+		var pair := GameData.basic_pair(race_id)
+		_check(GameData.item_slot(pair["legs"]) == "legs" and GameData.item_slot(pair["feet"]) == "feet"
+			and GameData.is_basic(pair["legs"]) and GameData.is_basic(pair["feet"]), "%s: a basic pair of legs and feet" % race_id)
+	var stats := {"leather_leggings": [1, 1], "mail_chausses": [2, 5], "hobnailed_boots": [1, 2]}
+	for id in stats:
+		_check(GameData.item(id)["armor"] == stats[id][0] and GameData.item(id)["weight"] == stats[id][1] and not GameData.is_basic(id),
+			"%s: armor %d, weight %d" % [id, stats[id][0], stats[id][1]])
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	var born := {"orc_warrior": ["hide_leggings", "fur_boots"], "goblin_skirmisher": ["patched_trousers", "foot_wraps"],
+		"skeleton": ["grave_rags", "rotted_boots"], "draugr": ["grave_rags", "rotted_boots"], "archer": ["wool_trousers", "leather_boots"]}
+	for class_id in born:
+		if not GameData.CLASSES.has(class_id):
+			_check(false, "class %s exists" % class_id)
+			continue
+		var c := Combatant.create(class_id, rng, true)
+		_check([c.gear("legs"), c.gear("feet")] == born[class_id], "%s is born in %s" % [class_id, born[class_id]])
+	_check(Combatant.create("spearman", rng, false, "centaur").gear("legs") == "", "a centaur wears no trousers")
+	_check(Combatant.create("wolf", rng, true).equipment.keys() == ["right_hand"], "a wolf wears nothing")
+
+	# The pieces count: armor and weight over every slot.
+	var m := Combatant.create("archer", rng, false)
+	var armor := m.total_armor()
+	var weight := m.gear_weight()
+	m.equip("mail_chausses")
+	m.equip("hobnailed_boots")
+	_check(m.total_armor() == armor + 3 and m.gear_weight() == weight + 7, "chausses and hobnailed boots: +3 armor, +7 weight")
+	_check(Game.unequip_to_stash(m, "feet") and m.gear("feet") == "", "boots can be taken off")
+	var upgraded := Combatant.create("raider", rng, true)
+	upgraded.upgrade_gear(rng, 1.0)
+	_check(upgraded.gear("legs") == "leather_leggings" and upgraded.gear("feet") == "hobnailed_boots", "a strong warband wears better leggings and boots")
+
+	# Saves: from before legs and feet were items, everyone gets the basic pair; an empty slot stays empty after.
+	var bare := Combatant.create("swordsman", rng, false)
+	bare.unequip("legs")
+	var d := bare.to_dict()
+	_check(d["equipment"].has("legs") and d["equipment"]["legs"] == "", "an empty slot is saved as empty")
+	_check(Combatant.from_dict(JSON.parse_string(JSON.stringify(d))).gear("legs") == "", "an undressed slot stays undressed")
+	var v18 := bare.to_dict()
+	v18["equipment"].erase("legs")
+	v18["equipment"].erase("feet")
+	var v18_loaded := Combatant.from_dict(v18)
+	_check(v18_loaded.gear("legs") == "wool_trousers" and v18_loaded.gear("feet") == "leather_boots"
+		and v18_loaded.total_armor() == bare.total_armor() and v18_loaded.current_initiative() == bare.current_initiative(),
+		"a version 18 save gets its basic pair, and no stat moves")
+	var orc_dict := Combatant.create("orc_warrior", rng, true).to_dict()
+	orc_dict["equipment"].erase("legs")
+	orc_dict["equipment"].erase("feet")
+	_check(Combatant.from_dict(orc_dict).gear("legs") == "hide_leggings", "an old orc gets hide leggings back")
+
+	# The figure shows them; the stash keeps them, but no market buys or sells the basic ones.
+	var doll := Combatant.create("swordsman", rng, false)
+	var dressed := PixelArt.unit_texture(doll, GameData.TEAM_PLAYER).get_image().get_data()
+	doll.unequip("legs")
+	var no_trousers := PixelArt.unit_texture(doll, GameData.TEAM_PLAYER).get_image().get_data()
+	doll.equip("mail_chausses")
+	var chausses := PixelArt.unit_texture(doll, GameData.TEAM_PLAYER).get_image().get_data()
+	_check(dressed != no_trousers and chausses != no_trousers and chausses != dressed, "the figure shows the trousers, bare legs and the chausses")
+	for id in ["wool_trousers", "leather_leggings", "mail_chausses", "hobnailed_boots", "fur_boots"]:
+		var tex := PixelArt.item_texture(id)
+		_check(tex != null and tex.get_width() > 0, "icon for %s" % id)
+	_new_campaign(19)
+	var town: Town = Game.world.towns[0]
+	for day in 30:
+		town.refresh_market(Game.rng, day)
+		_check(not town.market.any(func(id): return GameData.is_basic(id)), "no market stocks basic clothes (day %d)" % day)
+	Game.stash.clear()
+	Game.stash.append("wool_trousers")
+	var gold := Game.gold
+	_check(not Game.sell_item(town, 0) and Game.stash == ["wool_trousers"] and Game.gold == gold, "nobody buys worn trousers")
+	Game.stash.clear()
 
 # ------------------------------------------------------------------ market
 
@@ -596,7 +677,7 @@ func _test_company_ui() -> void:
 			var slot: String = GameData.GEAR_SLOTS[i]
 			var has_remove: bool = _find_button(rows[i], "Remove") != null
 			_check(has_remove == (slot != "right_hand" and m.gear(slot) != ""), "slot %s: Remove only on worn gear, never the right hand" % slot)
-		_check(_has_label(rows[4], "—") and _has_label(rows[6], "—"), "empty legs and accessory show a dash")
+		_check(_has_label(rows[4], "Wool trousers") and _has_label(rows[5], "Leather boots") and _has_label(rows[6], "—"), "trousers and boots on the legs and feet rows, a dash for the empty accessory")
 	var chest_row := screen.find_child("Slot_chest", true, false)
 	var take_off := _find_button(chest_row, "Remove") if chest_row != null else null
 	if take_off != null:

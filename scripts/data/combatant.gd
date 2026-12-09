@@ -84,6 +84,7 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 	m.hair_look = looks.randi() % 64
 	for slot in ["chest", "head", "left_hand"]:
 		m.set_gear(slot, c.get(slot, ""))
+	m.put_on_basic_pair()
 	if c.has("shield_chance") and rng.randf() < float(c["shield_chance"]):
 		m.set_gear("left_hand", "wooden_shield")
 	if m.is_two_handed():
@@ -323,7 +324,15 @@ func set_gear(slot: String, item_id: String) -> void:
 		equipment[slot] = item_id
 
 
-## The body type (GameData.BODY_TYPES), from the race: humanoid, centaur or beast.
+## Dresses empty legs and feet (on a body that has them) in the race's basic pair (GameData.basic_pair).
+func put_on_basic_pair() -> void:
+	var pair := GameData.basic_pair(race_id)
+	for slot in pair:
+		if has_slot(slot) and gear(slot) == "":
+			set_gear(slot, pair[slot])
+
+
+## The body type (GameData.BODY_TYPES), from the race: humanoid, centaur, beast or object.
 func body_type() -> String:
 	return str(GameData.race(race_id).get("body", "humanoid"))
 
@@ -654,7 +663,14 @@ func to_dict() -> Dictionary:
 	d["level_rolls"] = level_rolls.duplicate()
 	d["injuries"] = injuries.map(func(inj): return inj.duplicate())
 	d["talents"] = talents.duplicate()
-	d["equipment"] = equipment.duplicate()
+	# Every slot the body has, the empty ones as "": a save from before legs and feet were items (version 18 or
+	# older) has no "legs" key, and so gets the basic pair when loaded (see from_dict).
+	var worn := {}
+	for slot in gear_slots():
+		worn[slot] = gear(slot)
+	for slot in equipment:
+		worn[slot] = gear(slot)  # the right hand of a beast, which has no slots to change
+	d["equipment"] = worn
 	return d
 
 
@@ -683,7 +699,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 		for key in rolls:
 			m.level_rolls[str(key)] = int(rolls[key])
 	# Gear: the "equipment" dictionary (version 18 on) or the four old fields, which go into their slots;
-	# older saves leave legs, feet and accessory empty.
+	# older saves leave the accessory empty (and get their basic legs and feet below).
 	var saved_gear = d.get("equipment", null)
 	if saved_gear is Dictionary:
 		for slot in saved_gear:
@@ -717,6 +733,10 @@ static func from_dict(d: Dictionary) -> Combatant:
 			m.set_gear(slot, "")
 	if m.is_two_handed():
 		m.set_gear("left_hand", "")
+	# Saves from before legs and feet were items (version 18 or older): everyone was drawn in their race's
+	# trousers and boots, so they put them on now (weightless, no armor: no stat moves).
+	if not (saved_gear is Dictionary and (saved_gear.has("legs") or saved_gear.has("feet"))):
+		m.put_on_basic_pair()
 	# Saves without shields (version 3 or older): those of a class with a shield get theirs,
 	# and base initiative goes up by its weight (the battle one stays as before).
 	if old_gear and not d.has("shield_id"):

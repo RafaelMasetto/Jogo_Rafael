@@ -104,6 +104,7 @@ func _test_talent_tree() -> void:
 		var a: Dictionary = GameData.ARMORS[armor_id]
 		_check((a["slot"] == "chest") == a.has("type"), "%s: body armors and only they have a light/heavy type" % armor_id)
 	_test_backgrounds_data()
+	_test_traits()
 	# The old talents keep the levels they had before the tree.
 	var old_levels := {"sturdy": 2, "quick_learner": 2, "broad_back": 2, "fleet_footed": 2, "shieldbearer": 2,
 		"arcing_shot": 2, "fearless": 4, "sentinel": 4, "eagle_eye": 4, "brute_force": 6, "executioner": 6, "war_cry": 6}
@@ -125,6 +126,7 @@ func _test_talent_tree() -> void:
 
 	# Bonuses follow the gear.
 	var s := Combatant.create("swordsman", Game.rng, false)
+	s.traits = []  # talents alone (a Lucky or Cautious trait would add Defense too)
 	s.talents = ["sword_drills", "parry", "dodge", "iron_hide", "quick_reflexes"]
 	s.set_gear("right_hand", "sword")
 	s.set_gear("chest", "chainmail")
@@ -354,7 +356,7 @@ func _test_accessories() -> void:
 	# The raider chief wears the amulet and is as brave as before it (class Resolve 50 + 10).
 	_check(int(GameData.KITS["raider_chief"]["resolve"]) == 50, "the chief's class Resolve is 50")
 	var chief := Combatant.create("raider_chief", rng, true)
-	_check(chief.gear("accessory") == "bone_amulet" and chief.current_resolve() == chief.resolve + 10, "the raider chief wears a bone amulet")
+	_check(chief.gear("accessory") == "bone_amulet" and chief.current_resolve() == chief.resolve + 10 + chief.trait_mod("resolve"), "the raider chief wears a bone amulet")
 
 	# Only the strongest warbands carry medallions, now and then.
 	var medallions := 0
@@ -543,7 +545,7 @@ func _test_saves() -> void:
 	var cls: Dictionary = GameData.KITS["swordsman"]
 	_check(first.background_id == "retired_mercenary" and first.kit_id == "", "an old swordsman is a retired mercenary now")
 	_check(first.gear("chest") == cls["chest"] and first.gear("head") == cls["head"] and first.gear("left_hand") == cls.get("left_hand", ""), "an old save gets the class's gear")
-	_check(first.current_initiative() == 100, "the old save's initiative stays the same in battle")
+	_check(first.current_initiative() == 100 + first.trait_mod("initiative"), "the old save's initiative stays the same in battle (but for a Quick or Slow trait)")
 	_check(Game.stash.is_empty(), "an old save starts with an empty stash")
 	_check(Game.company.all(func(c): return c.race_id == "human"), "in an old save, everyone becomes human")
 	_check(Game.world.towns.map(func(t): return t.favored_race) == town_races, "old save: the towns' people come from the terrain (same as before)")
@@ -941,6 +943,8 @@ func _test_backgrounds_data() -> void:
 			for stat in stats:
 				var span: Array = b["stats"][stat]
 				var bonus := int(b.get("bonus", {}).get(stat, 0))
+				for t in r.traits:  # Tough and Frail move Health once, at birth (step 12b)
+					bonus += int(GameData.TRAITS[t].get("stats", {}).get(stat, 0))
 				var value := int(r.get(stat))
 				if value < int(span[0]) + bonus or value > int(span[1]) + bonus:
 					inside = false
@@ -956,3 +960,91 @@ func _test_backgrounds_data() -> void:
 	_check(dwarf.full_title() == "Dwarf Farmer", "race and background in the title (%s)" % dwarf.full_title())
 	for race_id in GameData.RACES:
 		_check(not GameData.RACES[race_id].has("mods"), "race %s changes no stat" % race_id)
+
+
+## Step 12b: the traits table, who rolls what, what each kind of effect does, and traits in a save.
+func _test_traits() -> void:
+	var kinds := ["good", "bad", "neutral"]
+	for id in GameData.TRAITS:
+		var t: Dictionary = GameData.TRAITS[id]
+		_check(t.has("name") and t.has("desc") and kinds.has(str(t.get("kind", ""))), "trait %s: a name, a text and a kind" % id)
+		for key in t.get("mods", {}):
+			_check(GameData.TALENT_MOD_KEYS.has(key), "trait %s: known bonus %s" % [id, key])
+		for stat in t.get("stats", {}):
+			_check(["max_hp", "max_ap"].has(stat), "trait %s: a stat it can change once (%s)" % [id, stat])
+		for other in t.get("excludes", []):
+			_check(GameData.TRAITS.has(other) and GameData.TRAITS[other].get("excludes", []).has(id),
+				"trait %s and %s exclude each other both ways" % [id, other])
+	for race_id in GameData.RACES:
+		var r: Dictionary = GameData.RACES[race_id]
+		for id in r.get("fixed_traits", []) + r.get("chance_traits", {}).keys():
+			_check(GameData.TRAITS.has(id) and bool(GameData.TRAITS[id].get("race", false)),
+				"race %s: its traits are race traits (%s)" % [race_id, id])
+
+	# Rolling: two common ones that never contradict, the race's fixed ones always, the chance ones sometimes.
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 21
+	var dwarves_with_skin := 0
+	var ok := true
+	for i in 400:
+		var t := GameData.roll_traits("dwarf", dice)
+		var common := t.filter(func(id): return not GameData.TRAITS[id].get("race", false))
+		if common.size() != GameData.COMMON_TRAITS:
+			ok = false
+		for id in common:
+			for other in GameData.TRAITS[id].get("excludes", []):
+				if t.has(other):
+					ok = false
+		dwarves_with_skin += int(t.has("thick_skin"))
+	_check(ok, "everyone rolls two common traits, never two that contradict")
+	_check(dwarves_with_skin > 200 and dwarves_with_skin < 280, "about 60%% of dwarves have thick skin (%d of 400)" % dwarves_with_skin)
+	_check(GameData.roll_traits("winged", dice).has("flight") and GameData.roll_traits("centaur", dice).has("gallop"),
+		"the winged always fly, centaurs always gallop")
+	_check(Combatant.create("skeleton", dice, true).traits == ["undead"], "the undead get only Undead")
+	_check(Combatant.create("wolf", dice, true).traits.is_empty(), "beasts get no traits")
+	_check(Combatant.create("orc_warrior", dice, true).traits.size() == 3, "an orc: thick skin and two common traits")
+	_check(Combatant.create_recruit("farmer", dice).traits.size() >= 2, "a recruit has at least two traits")
+
+	# Effects: stats once at birth, bonuses always, their own rules.
+	var m := Combatant.create_recruit("farmer", dice)
+	m.traits.clear()
+	var hp := m.max_hp
+	var ap := m.max_ap
+	m.give_traits(["tough", "iron_lungs"])
+	_check(m.max_hp == hp + 5 and m.hp == m.max_hp and m.max_ap == ap + 1, "Tough: +5 Health; Iron Lungs: +1 AP")
+	m.give_traits(["tough"])
+	_check(m.max_hp == hp + 5, "a trait is never given twice")
+	m.traits = ["brave", "lucky", "strong"]
+	_check(m.talent_mod("resolve") == 10 and m.talent_mod("defense") == 3 and m.talent_mod("damage") == 1,
+		"Brave, Lucky and Strong count as bonuses")
+	m.traits = ["bright"]
+	_check(m.xp_with_bonus(100) == 115, "Bright: 15% more XP")
+	m.traits = ["dimwitted"]
+	_check(m.xp_with_bonus(100) == 85, "Dimwitted: 15% less XP")
+	m.traits = ["farsighted", "reckless"]
+	_check(m.talent_mod("ranged_hit") == 5 and m.talent_mod("melee_hit") == 5 and m.talent_mod("defense") == -5,
+		"Farsighted helps bows only, Reckless melee only")
+	var greedy_wages := 0
+	var frugal_wages := 0
+	var plain_wages := 0
+	for i in 300:
+		var r := Combatant.create_recruit("hunter", dice)
+		var ratio := float(r.wage) / float(r.hire_price)
+		if r.has_trait("greedy"):
+			greedy_wages += int(ratio > 0.11)
+		elif r.has_trait("frugal"):
+			frugal_wages += int(ratio < 0.09)
+		else:
+			plain_wages += int(ratio > 0.09 and ratio < 0.11)
+	_check(greedy_wages > 0 and frugal_wages > 0, "Greedy asks more each day, Frugal less (%d, %d)" % [greedy_wages, frugal_wages])
+
+	# Saves: traits kept; an older save rolls them, the same each time it loads.
+	var saved := Combatant.create_recruit("monk", dice)
+	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(saved.to_dict())))
+	_check(copy.traits == saved.traits and copy.max_hp == saved.max_hp, "traits kept in a save")
+	var old := saved.to_dict()
+	old.erase("traits")
+	var first := Combatant.from_dict(old)
+	var second := Combatant.from_dict(old)
+	_check(first.traits.size() >= 2 and first.traits == second.traits and first.max_hp == second.max_hp,
+		"an older save gets traits, the same every time it loads")

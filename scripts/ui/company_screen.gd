@@ -163,11 +163,9 @@ func _build_detail(m: Combatant) -> Control:
 	xp_row.add_child(bar)
 	xp_row.add_child(UIStyle.label(tr("XP %d / %s") % [m.xp, str(next) if next >= 0 else tr("max")], 13, UIStyle.MUTED))
 	info.add_child(xp_row)
-	var race_trait := GameData.race_trait(m.race_id)
-	var trait_text := "%s — %s: %s" % [m.race_name(), race_trait["name"], race_trait["desc"]]
+	info.add_child(UIStyle.trait_row(m, 13, "%s —" % m.race_name()))
 	if m.has_trait("flight") and not m.can_fly():
-		trait_text += " " + tr("Too heavy to fly in %s.") % GameData.item_name(m.gear("chest")).to_lower()
-	info.add_child(UIStyle.wrapped_label(trait_text, 13, Color(0.7, 0.82, 0.95)))
+		info.add_child(UIStyle.wrapped_label(tr("Too heavy to fly in %s.") % GameData.item_name(m.gear("chest")).to_lower(), 13, Color(0.7, 0.82, 0.95)))
 	# Talents (the ones that don't work with this gear in grey) and the way to the tree.
 	var talent_row := HBoxContainer.new()
 	talent_row.add_theme_constant_override("separation", 8)

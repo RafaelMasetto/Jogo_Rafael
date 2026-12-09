@@ -190,3 +190,21 @@ static func clear_children(node: Node) -> void:
 	for child in node.get_children():
 		node.remove_child(child)
 		child.queue_free()
+
+
+## A person's traits as a row of words, each in its colour (green good, red bad, grey-blue neutral) with what it
+## does on hover; it wraps when it runs out of room. "prefix": a first word in the muted colour ("Human —").
+static func trait_row(c: Combatant, font_size := 13, prefix := "") -> HFlowContainer:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 0)
+	if prefix != "":
+		row.add_child(label(prefix, font_size, MUTED))
+	for id in c.traits:
+		var word := label(GameData.trait_name(id, c.is_female()), font_size, GameData.trait_color(id))
+		word.tooltip_text = GameData.trait_desc(id)
+		word.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(word)
+	if c.traits.is_empty():
+		row.add_child(label(Loc.t("No traits."), font_size, MUTED))
+	return row

@@ -63,6 +63,9 @@ Lasting quirks a character is born with, shown on the sheet and in the tavern be
   less), Dimwitted / Bright (less or more XP), Brave / Craven (Resolve in morale checks), Tough / Frail (Health),
   Quick / Slow (Initiative), Lucky, Clumsy, Steady hands, Bloodthirsty, Pacifist (neutral flavour or mixed).
 - Today's race traits (Versatile, Thick skin, Forest-born, Gallop, Flight, Undead, Nimble) move into this system.
+- Built in 12b (`GameData.TRAITS`): 20 common traits and the 7 race traits; their bonuses count like talents that
+  always work. Fixed race traits: Gallop, Flight, Undead, Nimble (goblins), Thick skin (orcs). Chance race traits:
+  Versatile (humans, 50%), Thick skin (dwarves, 60%), Forest-born (elves, 60%). More race traits come in 12e.
 
 ## Prowess
 

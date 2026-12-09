@@ -187,9 +187,9 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(epithet), "epithet")
 	for epithet in GameData.FEMALE_EPITHETS:
 		_add(female, str(epithet), "woman's epithet")
-	for id in GameData.RACE_TRAITS:
-		_add(texts, str(GameData.RACE_TRAITS[id]["name"]), "race trait " + id)
-		_add(texts, str(GameData.RACE_TRAITS[id]["desc"]), "race trait " + id)
+	for id in GameData.TRAITS:
+		_add(texts, str(GameData.TRAITS[id]["name"]), "trait " + id)
+		_add(texts, str(GameData.TRAITS[id]["desc"]), "trait " + id)
 	for stat in GameData.LEVEL_UP_STATS:
 		_add(texts, str(stat[1]), "level-up stat " + str(stat[0]))
 	for id in GameData.TALENTS:

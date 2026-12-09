@@ -255,9 +255,8 @@ func show_unit(u: BattleUnit) -> void:
 		_shield_label.text = tr("%s: defense +%d, ranged +%d") % [GameData.item_name(d.gear("left_hand")), d.shield_defense(false), d.shield_defense(true)]
 		if u.shield_wall:
 			_shield_label.text += "  ·  " + tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.talent_mod("shield_wall"))
-	# Race trait (always) and talents (if any).
-	var race_trait := GameData.race_trait(d.race_id)
-	var trait_text := tr("Trait: %s") % race_trait["name"] if race_trait["name"] != "" else ""
+	# Traits and talents (if any).
+	var trait_text := tr("Traits: %s") % d.trait_names() if not d.traits.is_empty() else ""
 	if d.has_trait("flight") and not d.can_fly():
 		trait_text += " " + tr("(too heavy to fly)")
 	elif u.free_steps > 0 and u.active:
@@ -266,7 +265,7 @@ func show_unit(u: BattleUnit) -> void:
 		trait_text += ("  ·  " if trait_text != "" else "") + tr("Talents: %s") % d.talent_names()
 	_talent_label.visible = trait_text != ""
 	_talent_label.text = trait_text
-	_talent_label.tooltip_text = race_trait["desc"]
+	_talent_label.tooltip_text = d.traits_tooltip()
 	_talent_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_injury_label.visible = not d.injuries.is_empty()
 	_injury_label.text = tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj)))
@@ -825,12 +824,14 @@ func open_sheet(u: BattleUnit) -> void:
 		_sheet_box.add_child(UIStyle.wrapped_label(tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.talent_mod("shield_wall")), 13, Color(0.7, 0.82, 0.95)))
 
 	_sheet_box.add_child(HSeparator.new())
-	var race_trait := GameData.race_trait(d.race_id)
-	if race_trait["name"] != "":
-		var trait_text := "%s — %s: %s" % [d.race_name(), race_trait["name"], race_trait["desc"]]
-		if d.has_trait("flight") and not d.can_fly():
-			trait_text += " " + tr("(too heavy to fly)")
-		_sheet_box.add_child(UIStyle.wrapped_label(trait_text, 13, Color(0.7, 0.82, 0.95)))
+	if not d.traits.is_empty():
+		_sheet_box.add_child(UIStyle.trait_row(d, 13, "%s —" % d.race_name()))
+		# Each trait spelled out: the sheet is read in the middle of a fight, without hovering.
+		for id in d.traits:
+			var line := "%s: %s" % [GameData.trait_name(id, d.is_female()), GameData.trait_desc(id)]
+			if id == "flight" and not d.can_fly():
+				line += " " + tr("(too heavy to fly)")
+			_sheet_box.add_child(UIStyle.wrapped_label(line, 12, UIStyle.MUTED))
 	if d.talents.is_empty():
 		_sheet_box.add_child(UIStyle.wrapped_label(tr("No talents yet."), 13, UIStyle.MUTED))
 	else:

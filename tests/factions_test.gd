@@ -99,7 +99,7 @@ func _test_combatants() -> void:
 	_check(Combatant.create("draugr", _rng, true).is_fearless(), "a draugr is fearless")
 	_check(not Combatant.create("orc_warrior", _rng, true).is_fearless(), "an orc can be frightened")
 	var orc := Combatant.create("orc_warrior", _rng, true)
-	_check(orc.has_trait("thick_skin") and orc.total_armor() == 2 + GameData.THICK_SKIN_ARMOR, "orcs have thick skin")
+	_check(orc.has_trait("thick_skin") and orc.total_armor() == 2 + 1, "orcs have thick skin")
 	# The same orc in a different team colour, and an orc vs a human: different figures.
 	var human := Combatant.create("raider", _rng, true)
 	human.set_gear("right_hand", orc.gear("right_hand"))

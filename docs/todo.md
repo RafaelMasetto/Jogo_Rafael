@@ -7,19 +7,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 12a, backgrounds replace classes (2026-12-09, save version 21). Before it, step 8d and
-  all of step 8, seven equipment slots.
+- **Last finished:** step 12b, traits (2026-12-09, save version 22); before it 12a, backgrounds replace classes.
 - **In progress:** nothing half done in the game code.
 - **Also finished:** steps 10b and 10c (2026-12-09): the human man's figure is animated in battle (idle, walk,
   recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); every other set breathes as
   before. Attacks and deaths stay tweens (the owner's choice), to be made better in 10e.
 - **Next:** 10d (the other 13 masters' animations, about 40 PixelLab generations, waits for the owner's yes), 10e
   (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield). In the game
-  code: **step 12b, traits** (the design of all of step 12 is `docs/characters.md`). The art still missing
+  code: **step 12c, Prowess** (the design of all of step 12 is `docs/characters.md`). The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c and 12a (the tavern's
-  backgrounds and their prices, a new campaign's company, an old save loading). Worth a battle to
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c, 12a and 12b (the tavern's
+  backgrounds, prices and traits, a new campaign's company, an old save loading). Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
   slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve);
@@ -292,6 +291,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     keep their kit;
   - the progression test checks every background and recruit (2068+ checks), the save test the old classes, the
     translation test every background in both languages and its woman's form.
+- **Step 12b: traits** (save version 22, `GameData.TRAITS`, `Combatant.traits`):
+  - 20 common traits, good, bad or neutral (Tough/Frail, Brave/Craven, Quick/Slow, Farsighted/Shortsighted,
+    Bright/Dimwitted, Athletic, Iron Lungs, Iron Jaw, Lucky, Clumsy, Strong, Reckless/Cautious, Greedy/Frugal);
+    everyone rolls two, never two that contradict; the undead and beasts roll none;
+  - races give fixed traits (Gallop, Flight, orcs' Thick skin, goblins' Nimble, Undead) and chance ones (humans
+    Versatile 50%, dwarves Thick skin 60%, elves Forest-born 60%); `RACE_TRAITS` and the races' `"trait"` are gone;
+  - their bonuses count through `talent_mod` (new keys `melee_hit`, `ranged_hit`, `xp`, `wage`); Tough, Frail and
+    Iron Lungs change the sheet once, at birth; Iron Jaw is its own rule; traits are rolled on their own dice,
+    so seeded worlds and battles keep their people;
+  - coloured words with their text on hover in the tavern and on the Company sheet, the list on the battle panel,
+    each one spelled out on the battle sheet; women's forms in Portuguese;
+  - older saves roll traits on load, seeded by the name;
+  - the progression test at 2158 checks (the table, the rolls, every kind of effect, saves).
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -486,7 +498,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       lose their stat `mods`. Enemies and allies become a background plus the gear their warband or settlement
       gives (the old `CLASSES` turn into enemy and ally kits). Old saves: each class becomes the nearest
       background, stats kept. New save version;
-    - **12b. Traits.** A common list of positive, negative and neutral traits (Farsighted, Shortsighted,
+    - ~~**12b. Traits.**~~ Done (see *Done*). A common list of positive, negative and neutral traits (Farsighted, Shortsighted,
       Athletic, Iron Jaw, Iron Lungs, Dimwitted, Bright...), 2 rolled per character, never two that contradict;
       each race's fixed traits (Flight, Gallop, Undead, Nimble) and chance traits (Thick skin, Versatile...).
       Today's `RACE_TRAITS` move in. Shown on the sheet and in the tavern;

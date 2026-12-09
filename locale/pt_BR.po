@@ -4629,3 +4629,176 @@ msgstr "Escudeira"
 msgctxt "female"
 msgid "Sellsword"
 msgstr "Espada de aluguel"
+
+# ---- Traits (step 12b, GameData.TRAITS)
+
+msgid "(talents and traits: %s%%)"
+msgstr "(talentos e traços: %s%%)"
+
+msgid "Traits: %s"
+msgstr "Traços: %s"
+
+msgid "No traits."
+msgstr "Nenhum traço."
+
+msgid "Tough"
+msgstr "Robusto"
+
+msgid "+5 Health."
+msgstr "+5 de Vida."
+
+msgid "Frail"
+msgstr "Frágil"
+
+msgid "-5 Health."
+msgstr "-5 de Vida."
+
+msgid "Brave"
+msgstr "Valente"
+
+msgid "+10 Resolve."
+msgstr "+10 de Determinação."
+
+msgid "Craven"
+msgstr "Covarde"
+
+msgid "-10 Resolve."
+msgstr "-10 de Determinação."
+
+msgid "Quick"
+msgstr "Ligeiro"
+
+msgid "+10 Initiative."
+msgstr "+10 de Iniciativa."
+
+msgid "Slow"
+msgstr "Lerdo"
+
+msgid "-10 Initiative."
+msgstr "-10 de Iniciativa."
+
+msgid "Farsighted"
+msgstr "Vista de águia"
+
+msgid "+5 to hit with bows and crossbows."
+msgstr "+5 para acertar com arcos e bestas."
+
+msgid "Shortsighted"
+msgstr "Míope"
+
+msgid "-10 to hit with bows and crossbows."
+msgstr "-10 para acertar com arcos e bestas."
+
+msgid "Bright"
+msgstr "Esperto"
+
+msgid "Learns fast: gains 15% more XP."
+msgstr "Aprende rápido: ganha 15% a mais de XP."
+
+msgid "Dimwitted"
+msgstr "Lento de ideias"
+
+msgid "Slow to learn: gains 15% less XP."
+msgstr "Custa a aprender: ganha 15% a menos de XP."
+
+msgid "Athletic"
+msgstr "Atlético"
+
+msgid "The first tile moved each turn costs no AP."
+msgstr "A primeira casa que anda em cada turno não gasta PA."
+
+msgid "Iron Lungs"
+msgstr "Pulmões de ferro"
+
+msgid "+1 AP each turn."
+msgstr "+1 PA em cada turno."
+
+msgid "Iron Jaw"
+msgstr "Queixo de ferro"
+
+msgid "Takes a beating without wavering: no morale check for being badly wounded."
+msgstr "Apanha sem vacilar: não testa a moral por estar gravemente ferido."
+
+msgid "Lucky"
+msgstr "Sortudo"
+
+msgid "+3 Defense and +3 Ranged Def."
+msgstr "+3 de Defesa e +3 de Def. à distância."
+
+msgid "Clumsy"
+msgstr "Desajeitado"
+
+msgid "-5 to hit with every attack."
+msgstr "-5 para acertar em todo ataque."
+
+msgid "+1 damage with every blow."
+msgstr "+1 de dano em todo golpe."
+
+msgid "Reckless"
+msgstr "Imprudente"
+
+msgid "+5 to hit in melee, -5 Defense."
+msgstr "+5 para acertar corpo a corpo, -5 de Defesa."
+
+msgid "Cautious"
+msgstr "Cauteloso"
+
+msgid "+5 Defense, -5 to hit in melee."
+msgstr "+5 de Defesa, -5 para acertar corpo a corpo."
+
+msgid "Greedy"
+msgstr "Ganancioso"
+
+msgid "Wants a quarter more pay."
+msgstr "Quer um quarto a mais de salário."
+
+msgid "Frugal"
+msgstr "Modesto"
+
+msgid "Content with a quarter less pay."
+msgstr "Contenta-se com um quarto a menos de salário."
+
+# Traits whose Portuguese name changes for a woman (the rest keep the plain form: Valente, Frágil...).
+msgctxt "female"
+msgid "Tough"
+msgstr "Robusta"
+
+msgctxt "female"
+msgid "Quick"
+msgstr "Ligeira"
+
+msgctxt "female"
+msgid "Slow"
+msgstr "Lerda"
+
+msgctxt "female"
+msgid "Bright"
+msgstr "Esperta"
+
+msgctxt "female"
+msgid "Dimwitted"
+msgstr "Lenta de ideias"
+
+msgctxt "female"
+msgid "Athletic"
+msgstr "Atlética"
+
+msgctxt "female"
+msgid "Lucky"
+msgstr "Sortuda"
+
+msgctxt "female"
+msgid "Clumsy"
+msgstr "Desajeitada"
+
+msgctxt "female"
+msgid "Cautious"
+msgstr "Cautelosa"
+
+msgctxt "female"
+msgid "Greedy"
+msgstr "Gananciosa"
+
+msgctxt "female"
+msgid "Frugal"
+msgstr "Modesta"

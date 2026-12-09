@@ -13,8 +13,11 @@ var background_id := ""
 ## The ready-made fighter they were made from (GameData.KITS): enemies, allies and beasts. "" for the company
 ## (step 12a: there are no classes).
 var kit_id := ""
-## Race (id from GameData.RACES): no stats (step 12a); price, looks, names and a trait.
+## Race (id from GameData.RACES): no stats (step 12a); price, looks, names and race traits.
 var race_id := "human"
+## Traits (GameData.TRAITS, step 12b): born with them; the race's and COMMON_TRAITS common ones. Their "stats" are
+## already in the sheet; their "mods" count through talent_mod().
+var traits: Array = []
 var max_hp := 1
 var hp := 1
 var melee_skill := 0
@@ -73,6 +76,7 @@ static func create_recruit(new_background_id: String, rng: RandomNumberGenerator
 	m.background_id = new_background_id
 	m.race_id = new_race_id if GameData.RACES.has(new_race_id) else "human"
 	var r := GameData.race(m.race_id)
+	_roll_traits_for(m, rng, new_background_id)
 	_dress(m, b, rng, new_background_id)
 	var ranges: Dictionary = b["stats"]
 	var bonus: Dictionary = b.get("bonus", {})
@@ -86,11 +90,12 @@ static func create_recruit(new_background_id: String, rng: RandomNumberGenerator
 		if half > 0.0:
 			luck += (value - (float(span[0]) + half)) / half
 	luck /= maxf(1.0, ranges.size())
-	m.hp = m.max_hp
+	m._apply_trait_stats()
 	m.hair_color = Color(_pick(r.get("hair", GameData.HAIR_COLORS), rng))
 	_give_name(m, r, false, "", rng)
 	m.hire_price = maxi(20, roundi(base_price(new_background_id, m.race_id) * (1.0 + PRICE_FOR_LUCK * luck)))
-	m.wage = maxi(3, int(round(m.hire_price / 10.0)))
+	# Greedy and Frugal change what they ask each day, not to join.
+	m.wage = maxi(3, int(round(m.hire_price / 10.0 * (1.0 + m.trait_mod("wage") / 100.0))))
 	return m
 
 
@@ -110,6 +115,7 @@ static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: boo
 		new_race_id = str(c["race"])
 	m.race_id = new_race_id if GameData.RACES.has(new_race_id) else "human"
 	var r := GameData.race(m.race_id)
+	_roll_traits_for(m, rng, new_kit_id)
 	_dress(m, c, rng, new_kit_id)
 	for t in c.get("talents", []):
 		if GameData.TALENTS.has(t):
@@ -122,6 +128,7 @@ static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: boo
 	m.ranged_defense = _vary(int(c["ranged_defense"]), rng)
 	m.initiative = _vary(int(c["initiative"]), rng)
 	m.resolve = _vary(int(c.get("resolve", 40)), rng)
+	m._apply_trait_stats()
 	m.hair_color = Color(_pick(r.get("hair", GameData.HAIR_COLORS), rng))
 	_give_name(m, r, is_enemy, str(c["title"]), rng)
 	return m
@@ -230,7 +237,58 @@ func is_female() -> bool:
 
 ## Has the race's trait (e.g. "flight", "gallop")?
 func has_trait(id: String) -> bool:
-	return GameData.race(race_id).get("trait", "") == id
+	return traits.has(id)
+
+
+## Their traits' names, "Tough, Craven, Versatile" (race traits last, as rolled).
+func trait_names() -> String:
+	return ", ".join(traits.map(func(id): return GameData.trait_name(id, is_female())))
+
+
+## One line per trait, "Tough: +5 Health.", for a tooltip.
+func traits_tooltip() -> String:
+	return "\n".join(traits.map(func(id): return "%s: %s" % [GameData.trait_name(id, is_female()), GameData.trait_desc(id)]))
+
+
+## What their traits add to one bonus ("mods" in GameData.TRAITS).
+func trait_mod(key: String) -> int:
+	var total := 0
+	for id in traits:
+		total += int(GameData.TRAITS.get(id, {}).get("mods", {}).get(key, 0))
+	return total
+
+
+## Gives traits on top of those they have (none twice), adding their "stats" to the sheet once.
+func give_traits(ids: Array) -> void:
+	for id in ids:
+		if not GameData.TRAITS.has(str(id)) or traits.has(str(id)):
+			continue
+		traits.append(str(id))
+		var stats: Dictionary = GameData.TRAITS[str(id)].get("stats", {})
+		for stat in stats:
+			_change_stat(stat, int(stats[stat]))
+			if stat == "max_hp":
+				hp = max_hp
+
+
+## Rolls the traits a new person is born with (GameData.roll_traits), on its own dice seeded from the shared ones
+## without moving them on, so a seeded world or battle makes the same people as before. Common traits only for
+## people: not for the undead, beasts or objects.
+static func _roll_traits_for(m: Combatant, rng: RandomNumberGenerator, seed_key: String) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([rng.state, seed_key, "traits"])
+	var r := GameData.race(m.race_id)
+	var common: bool = bool(r.get("named", true)) and not r.get("fixed_traits", []).has("undead")
+	m.traits = GameData.roll_traits(m.race_id, dice, common)
+
+
+## Adds the "stats" of every trait they have to the sheet: once, when a new person's stats are rolled.
+func _apply_trait_stats() -> void:
+	for id in traits:
+		var stats: Dictionary = GameData.TRAITS.get(id, {}).get("stats", {})
+		for stat in stats:
+			_change_stat(stat, int(stats[stat]))
+	hp = max_hp
 
 
 ## The winged fly if their body armor is light (gambeson, leather or none).
@@ -261,8 +319,7 @@ func is_object() -> bool:
 
 ## Total armor (every slot's piece + the dwarves' thick skin + talents): taken off every blow received.
 func total_armor() -> int:
-	var natural := GameData.THICK_SKIN_ARMOR if has_trait("thick_skin") else 0
-	natural += int(GameData.KITS.get(kit_id, {}).get("natural_armor", 0))  # beasts' hide and chitin
+	var natural := int(GameData.KITS.get(kit_id, {}).get("natural_armor", 0))  # beasts' hide and chitin
 	var worn := 0
 	for id in equipment.values():
 		worn += int(GameData.item(id).get("armor", 0))
@@ -497,9 +554,8 @@ func xp_with_bonus(amount: int) -> int:
 	var bonus := 0.0
 	if has_talent("quick_learner"):
 		bonus += GameData.APPRENTICE_BONUS
-	if has_trait("versatile"):
-		bonus += GameData.VERSATILE_BONUS
-	if bonus > 0.0:
+	bonus += trait_mod("xp") / 100.0  # Versatile, Bright, Dimwitted
+	if bonus != 0.0:
 		return int(round(amount * (1.0 + bonus)))
 	return amount
 
@@ -585,7 +641,7 @@ func talent_active(id: String) -> bool:
 ## Sum of one talent bonus ("hit", "defense", ... see GameData.TALENT_MOD_KEYS) from the talents
 ## they know whose branch works with the current gear.
 func talent_mod(key: String) -> int:
-	var total := 0
+	var total := trait_mod(key)  # traits always count (Lucky's Defense, Thick skin's armor...)
 	for id in talents:
 		var mods: Dictionary = GameData.TALENTS.get(id, {}).get("mods", {})
 		if mods.has(key) and talent_active(id):
@@ -729,6 +785,7 @@ func to_dict() -> Dictionary:
 	d["level_rolls"] = level_rolls.duplicate()
 	d["injuries"] = injuries.map(func(inj): return inj.duplicate())
 	d["talents"] = talents.duplicate()
+	d["traits"] = traits.duplicate()
 	# Every slot the body has, the empty ones as "": a save from before legs and feet were items (version 18 or
 	# older) has no "legs" key, and so gets the basic pair when loaded (see from_dict).
 	var worn := {}
@@ -799,6 +856,22 @@ static func from_dict(d: Dictionary) -> Combatant:
 		m.sex = "male"
 	if m.hair_look < 0:
 		m.hair_look = absi(hash(m.display_name)) % 64
+	# Traits (version 22 on). Older saves roll them now, on dice seeded by the name, so they come out the same each
+	# time the save loads: the race's and two common ones, their "stats" added to the sheet.
+	var saved_traits = d.get("traits", null)
+	if saved_traits is Array:
+		for id in saved_traits:
+			if GameData.TRAITS.has(str(id)) and not m.traits.has(str(id)):
+				m.traits.append(str(id))
+	else:
+		var dice := RandomNumberGenerator.new()
+		dice.seed = hash([m.display_name, "traits"])
+		var r := GameData.race(m.race_id)
+		var common: bool = bool(r.get("named", true)) and not r.get("fixed_traits", []).has("undead")
+		var hp_before := m.hp
+		var was_full := m.hp >= m.max_hp
+		m.give_traits(GameData.roll_traits(m.race_id, dice, common))
+		m.hp = m.max_hp if was_full else clampi(hp_before, 0, m.max_hp)  # a wound stays a wound
 	var old_gear: bool = not saved_gear is Dictionary
 	# Version 1 saves had no armor/helmet: put on the class's default gear
 	# and give initiative back the weight it takes (the old initiative was already discounted).

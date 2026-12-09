@@ -847,7 +847,7 @@ const BEAST_LOOK_NAMES := {
 ## looks, names and price. "adjective": goes before the background ("Dwarf Hunter"); empty for humans.
 ## "frequency": relative chance to show up in the tavern (the race of the town's people counts FAVORED_RACE_MULT times more).
 ## "price_mult": multiplies the hiring price (the wage follows: 10% of the price).
-## "trait": the race's trait (see RACE_TRAITS; the effects live in the rules, search for has_trait).
+## "fixed_traits": traits every one of them has; "chance_traits": trait -> chance each one has it (see TRAITS).
 ## "hair": hair colors (feathers for the winged; only the code-drawn figures use them).
 ## "first_names" and "epithets": the race's own names; "female_first_names" and "female_epithets" the women's.
 ## Without "hair" or without names, uses the human lists (HAIR_COLORS, FIRST_NAMES, EPITHETS, FEMALE_...).
@@ -858,13 +858,13 @@ const BEAST_LOOK_NAMES := {
 const RACES := {
 	"human": {
 		"name": "Human", "plural": "Humans", "adjective": "",
-		"frequency": 70, "price_mult": 1.0, "trait": "versatile",
+		"frequency": 70, "price_mult": 1.0, "chance_traits": {"versatile": 0.5},
 		"female_share": 0.5,
 	},
 	"dwarf": {
 		"name": "Dwarf", "plural": "Dwarves", "adjective": "Dwarf",
 		"frequency": 12, "price_mult": 1.3,
-		"trait": "thick_skin",
+		"chance_traits": {"thick_skin": 0.6},
 		"hair": ["9c4a26", "b05a2a", "5a3a22", "7a7068", "c9a24a", "2b2228"],
 		"first_names": ["Brunhald", "Dagobert", "Walter", "Hildebrand", "Ormund", "Rudolf",
 			"Tiberius", "Ulric", "Balthazar", "Gondin"],
@@ -877,7 +877,7 @@ const RACES := {
 	"elf": {
 		"name": "Elf", "plural": "Elves", "adjective": "Elf",
 		"frequency": 6, "price_mult": 1.6,
-		"trait": "forest_born",
+		"chance_traits": {"forest_born": 0.6},
 		"hair": ["e8dcae", "d8d8e0", "c9a24a", "2b2228", "7a3a22"],
 		"first_names": ["Aerion", "Caelith", "Elandor", "Fenrel", "Ilvaran", "Lethor", "Sylvar",
 			"Thaeron", "Naerys", "Orlen"],
@@ -889,7 +889,7 @@ const RACES := {
 	"centaur": {
 		"name": "Centaur", "plural": "Centaurs", "adjective": "Centaur",
 		"frequency": 6, "price_mult": 1.7, "body": "centaur",
-		"trait": "gallop",
+		"fixed_traits": ["gallop"],
 		"first_names": ["Arcadius", "Boreas", "Chrysanthus", "Euric", "Galen", "Theodosius", "Sixtus",
 			"Leontius", "Philotheus"],
 		"epithets": ["Hardhoof", "Blackmane", "the Swift", "Fourwinds", "Longstride", "the Bold"],
@@ -897,7 +897,7 @@ const RACES := {
 	"winged": {
 		"name": "Winged", "plural": "Winged folk", "adjective": "Winged",
 		"frequency": 6, "price_mult": 1.7,
-		"trait": "flight",
+		"fixed_traits": ["flight"],
 		"hair": ["6b4a2c", "e8e4d8", "4a4a52", "8a5a2a", "2a2630"],
 		"first_names": ["Ascar", "Kerrik", "Plumio", "Rapino", "Skarn", "Tiriu", "Zephyr", "Corvin", "Griff"],
 		"epithets": ["Crookbeak", "Tornwing", "Whitefeather", "the Hawk", "Sharpclaw", "Falconeye"],
@@ -909,7 +909,7 @@ const RACES := {
 	# Their stats come from their classes; "named": false means they get the class's name ("Skeleton").
 	"orc": {
 		"name": "Orc", "plural": "Orcs", "adjective": "", "playable": false,
-		"frequency": 0, "price_mult": 1.0, "trait": "thick_skin",
+		"frequency": 0, "price_mult": 1.0, "fixed_traits": ["thick_skin"],
 		"legs": "hide_leggings", "feet": "fur_boots",
 		"hair": ["1e1a18", "2b2228", "3a2e26"],
 		"first_names": ["Gorbag", "Uzdar", "Krothak", "Morgash", "Grishnak", "Durzak", "Ulgar", "Brakka", "Snorgul", "Vorgrim"],
@@ -920,7 +920,7 @@ const RACES := {
 	},
 	"goblin": {
 		"name": "Goblin", "plural": "Goblins", "adjective": "", "playable": false,
-		"frequency": 0, "price_mult": 1.0, "trait": "nimble",
+		"frequency": 0, "price_mult": 1.0, "fixed_traits": ["nimble"],
 		"legs": "patched_trousers", "feet": "foot_wraps",
 		"hair": ["1e1a18", "3a3020"],
 		"first_names": ["Snik", "Grizzle", "Nob", "Skab", "Ratbag", "Zit", "Mogg", "Gnash", "Squee", "Krik"],
@@ -931,13 +931,13 @@ const RACES := {
 	},
 	"skeleton": {
 		"name": "Skeleton", "plural": "Skeletons", "adjective": "", "playable": false, "named": false,
-		"frequency": 0, "price_mult": 1.0, "trait": "undead",
+		"frequency": 0, "price_mult": 1.0, "fixed_traits": ["undead"],
 		"legs": "grave_rags", "feet": "rotted_boots",
 		"hair": ["d8d0b8"],
 	},
 	"draugr": {
 		"name": "Draugr", "plural": "Draugar", "adjective": "", "playable": false,
-		"frequency": 0, "price_mult": 1.0, "trait": "undead",
+		"frequency": 0, "price_mult": 1.0, "fixed_traits": ["undead"],
 		"legs": "grave_rags", "feet": "rotted_boots",
 		"hair": ["e8e4d8", "c8c4b8", "9a9488"],
 		"first_names": ["Hrafnkel", "Thorgrim", "Ulfgar", "Sigvald", "Bjorn", "Halfdan", "Eirik", "Grimr", "Ketil", "Ragnvald"],
@@ -945,32 +945,73 @@ const RACES := {
 	},
 	"beast": {
 		"name": "Beast", "plural": "Beasts", "adjective": "", "playable": false, "named": false, "body": "beast",
-		"frequency": 0, "price_mult": 1.0, "trait": "",
+		"frequency": 0, "price_mult": 1.0,
 	},
 	# Things on the battlefield that do not fight: the wagon of a valuable cargo (ContractTypes "cargo").
 	"object": {
 		"name": "Object", "plural": "Objects", "adjective": "", "playable": false, "named": false, "body": "object",
-		"frequency": 0, "price_mult": 1.0, "trait": "",
+		"frequency": 0, "price_mult": 1.0,
 	},
 }
 
-## Race traits. The effects are spread through the rules (search for has_trait("...")).
-const RACE_TRAITS := {
-	"versatile": {"name": "Versatile", "desc": "Learns fast: gains 10% more XP."},
-	"thick_skin": {"name": "Thick skin", "desc": "+1 natural armor, added to the gear's armor."},
-	"forest_born": {"name": "Forest-born", "desc": "Trees do not block their ranged attacks (rocks still do)."},
-	"gallop": {"name": "Gallop", "desc": "The first 2 tiles moved each turn cost no AP."},
-	"flight": {"name": "Flight", "desc": "Flies over rocks, trees and other people (without stopping on top). Leaving an enemy's side still gives a free attack. Only flies in light armor (gambeson, leather or none)."},
-	"undead": {"name": "Undead", "desc": "Feels no fear: never shaken, never flees."},
-	"nimble": {"name": "Nimble", "desc": "Small and slippery: enemies get 15 less to hit it with free attacks."},
+## Traits (step 12b, docs/characters.md): lasting quirks everyone is born with. Every person rolls COMMON_TRAITS
+## of the common ones (race false) and gets their race's "fixed_traits", plus each of its "chance_traits" that
+## comes up. "kind": "good", "bad" or "neutral" (its colour on the sheet). "excludes": traits it never comes with.
+## "mods": bonuses that always count, through Combatant.talent_mod (the TALENT_MOD_KEYS, plus "melee_hit" and
+## "ranged_hit": to hit with one kind of attack only; "xp" and "wage": percent). "stats": added to the sheet once,
+## when the trait is given (max_hp, max_ap). Anything else is its own rule (search for has_trait("...")).
+const TRAITS := {
+	# ---- Common traits
+	"tough": {"name": "Tough", "desc": "+5 Health.", "kind": "good", "stats": {"max_hp": 5}, "excludes": ["frail"]},
+	"frail": {"name": "Frail", "desc": "-5 Health.", "kind": "bad", "stats": {"max_hp": -5}, "excludes": ["tough"]},
+	"brave": {"name": "Brave", "desc": "+10 Resolve.", "kind": "good", "mods": {"resolve": 10}, "excludes": ["craven"]},
+	"craven": {"name": "Craven", "desc": "-10 Resolve.", "kind": "bad", "mods": {"resolve": -10}, "excludes": ["brave"]},
+	"quick": {"name": "Quick", "desc": "+10 Initiative.", "kind": "good", "mods": {"initiative": 10}, "excludes": ["slow"]},
+	"slow": {"name": "Slow", "desc": "-10 Initiative.", "kind": "bad", "mods": {"initiative": -10}, "excludes": ["quick"]},
+	"farsighted": {"name": "Farsighted", "desc": "+5 to hit with bows and crossbows.", "kind": "good",
+		"mods": {"ranged_hit": 5}, "excludes": ["shortsighted"]},
+	"shortsighted": {"name": "Shortsighted", "desc": "-10 to hit with bows and crossbows.", "kind": "bad",
+		"mods": {"ranged_hit": -10}, "excludes": ["farsighted"]},
+	"bright": {"name": "Bright", "desc": "Learns fast: gains 15% more XP.", "kind": "good", "mods": {"xp": 15},
+		"excludes": ["dimwitted"]},
+	"dimwitted": {"name": "Dimwitted", "desc": "Slow to learn: gains 15% less XP.", "kind": "bad", "mods": {"xp": -15},
+		"excludes": ["bright"]},
+	"athletic": {"name": "Athletic", "desc": "The first tile moved each turn costs no AP.", "kind": "good",
+		"mods": {"free_steps": 1}},
+	"iron_lungs": {"name": "Iron Lungs", "desc": "+1 AP each turn.", "kind": "good", "stats": {"max_ap": 1}},
+	"iron_jaw": {"name": "Iron Jaw", "desc": "Takes a beating without wavering: no morale check for being badly wounded.",
+		"kind": "good"},
+	"lucky": {"name": "Lucky", "desc": "+3 Defense and +3 Ranged Def.", "kind": "good",
+		"mods": {"defense": 3, "ranged_defense": 3}},
+	"clumsy": {"name": "Clumsy", "desc": "-5 to hit with every attack.", "kind": "bad", "mods": {"hit": -5}},
+	"strong": {"name": "Strong", "desc": "+1 damage with every blow.", "kind": "good", "mods": {"damage": 1}},
+	"reckless": {"name": "Reckless", "desc": "+5 to hit in melee, -5 Defense.", "kind": "neutral",
+		"mods": {"melee_hit": 5, "defense": -5}, "excludes": ["cautious"]},
+	"cautious": {"name": "Cautious", "desc": "+5 Defense, -5 to hit in melee.", "kind": "neutral",
+		"mods": {"defense": 5, "melee_hit": -5}, "excludes": ["reckless"]},
+	"greedy": {"name": "Greedy", "desc": "Wants a quarter more pay.", "kind": "bad", "mods": {"wage": 25},
+		"excludes": ["frugal"]},
+	"frugal": {"name": "Frugal", "desc": "Content with a quarter less pay.", "kind": "good", "mods": {"wage": -25},
+		"excludes": ["greedy"]},
+	# ---- Race traits: only from a race's "fixed_traits" or "chance_traits" (race true)
+	"versatile": {"name": "Versatile", "desc": "Learns fast: gains 10% more XP.", "kind": "good", "race": true,
+		"mods": {"xp": 10}},
+	"thick_skin": {"name": "Thick skin", "desc": "+1 natural armor, added to the gear's armor.", "kind": "good",
+		"race": true, "mods": {"armor": 1}},
+	"forest_born": {"name": "Forest-born", "desc": "Trees do not block their ranged attacks (rocks still do).",
+		"kind": "good", "race": true},
+	"gallop": {"name": "Gallop", "desc": "The first 2 tiles moved each turn cost no AP.", "kind": "good", "race": true},
+	"flight": {"name": "Flight", "desc": "Flies over rocks, trees and other people (without stopping on top). Leaving an enemy's side still gives a free attack. Only flies in light armor (gambeson, leather or none).",
+		"kind": "good", "race": true},
+	"undead": {"name": "Undead", "desc": "Feels no fear: never shaken, never flees.", "kind": "good", "race": true},
+	"nimble": {"name": "Nimble", "desc": "Small and slippery: enemies get 15 less to hit it with free attacks.",
+		"kind": "good", "race": true},
 }
+## How many common traits each person rolls (on top of their race's).
+const COMMON_TRAITS := 2
 
 ## In a town whose people are of this race, it shows up in the tavern this many times more.
 const FAVORED_RACE_MULT := 4
-## Versatile (humans): extra XP.
-const VERSATILE_BONUS := 0.1
-## Thick skin (dwarves): natural armor.
-const THICK_SKIN_ARMOR := 1
 ## Gallop (centaurs): free tiles at the start of each turn.
 const GALLOP_FREE_STEPS := 2
 ## Flight (winged): maximum body armor weight to be able to fly (leather = 3).
@@ -1087,7 +1128,7 @@ const TALENTS := {
 	"war_cry": {"branch": "veteran", "tier": 3, "name": "War cry", "desc": "Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale."},
 }
 ## The talent "mods" the rules know (a test checks every talent uses only these).
-const TALENT_MOD_KEYS := ["hit", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
+const TALENT_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
 	"ranged_defense", "armor", "initiative", "resolve", "free_steps", "shield_wall", "shield_cut", "guard"]
 ## No attack gets cheaper than this, whatever the talents.
 const MIN_ATTACK_AP := 2
@@ -1312,10 +1353,47 @@ static func race(id: String) -> Dictionary:
 	return RACES.get(id, RACES["human"])
 
 
-## The race's trait: {"name", "desc"}, in the player's language.
-static func race_trait(race_id: String) -> Dictionary:
-	var t: Dictionary = RACE_TRAITS.get(race(race_id).get("trait", ""), {"name": "", "desc": ""})
-	return {"name": Loc.t(t["name"]), "desc": Loc.t(t["desc"])}
+## "female": the woman's form, in languages that have one ("Robusta").
+static func trait_name(id: String, female := false) -> String:
+	return Loc.tg(str(TRAITS.get(id, {}).get("name", id)), female)
+
+
+static func trait_desc(id: String) -> String:
+	return Loc.t(str(TRAITS.get(id, {}).get("desc", "")))
+
+
+## The colour a trait is shown in: green good, red bad, grey-blue neutral.
+static func trait_color(id: String) -> Color:
+	match str(TRAITS.get(id, {}).get("kind", "neutral")):
+		"good":
+			return Color(0.62, 0.86, 0.55)
+		"bad":
+			return Color(0.95, 0.5, 0.42)
+	return Color(0.7, 0.82, 0.95)
+
+
+## The traits a new person of this race is born with: the race's fixed ones, each chance one that comes up, and
+## COMMON_TRAITS common ones ("common" false: none, for the undead and beasts), never two that exclude each other.
+static func roll_traits(race_id: String, rng: RandomNumberGenerator, common := true) -> Array:
+	var r := race(race_id)
+	var out: Array = []
+	for id in r.get("fixed_traits", []):
+		out.append(str(id))
+	var chances: Dictionary = r.get("chance_traits", {})
+	for id in chances:
+		if rng.randf() < float(chances[id]):
+			out.append(str(id))
+	if not common:
+		return out
+	var pool: Array = TRAITS.keys().filter(func(id): return not bool(TRAITS[id].get("race", false)))
+	var picked := 0
+	while picked < COMMON_TRAITS and not pool.is_empty():
+		var id: String = pool[rng.randi() % pool.size()]
+		out.append(id)
+		picked += 1
+		var excluded: Array = TRAITS[id].get("excludes", [])
+		pool = pool.filter(func(other): return other != id and not excluded.has(other))
+	return out
 
 
 ## Races that are not human (the ones that can be a settlement's people). Enemy-only races are left out.

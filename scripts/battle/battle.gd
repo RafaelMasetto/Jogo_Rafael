@@ -885,9 +885,9 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		var guard := guard_bonus(target)
 		if guard > 0:
 			lines.append("   " + tr("(shield brother next to the target: −%d%%)") % guard)
-	var talent_hit := attacker.data.talent_mod("hit")
-	if talent_hit > 0:
-		lines.append("   " + tr("(talents: +%d%%)") % talent_hit)
+	var talent_hit := attacker.data.talent_mod("hit") + attacker.data.talent_mod("ranged_hit" if ranged else "melee_hit")
+	if talent_hit != 0:
+		lines.append("   " + tr("(talents and traits: %s%%)") % (("+" if talent_hit > 0 else "") + str(talent_hit)))
 	if target.data.has_shield():
 		if breaks_shield(attacker):
 			lines.append("   " + tr("(%s splits the shield: its defense doesn't count)") % GameData.item_name(attacker.data.gear("right_hand")).to_lower())
@@ -1042,6 +1042,7 @@ func hit_chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, a
 	var w := attacker.data.weapon()
 	var ranged: bool = w["ranged"]
 	var chance := int(w["hit_bonus"]) + attacker.data.talent_mod("hit") - target_defense(attacker, target, ranged, tcell)
+	chance += attacker.data.talent_mod("ranged_hit" if ranged else "melee_hit")  # Farsighted, Reckless...
 	if ranged:
 		chance += attacker.data.ranged_skill
 		chance -= distance_penalty(attacker, BattleGrid.manhattan(from_cell, tcell))
@@ -1469,7 +1470,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false) ->
 			await _kill_unit(target)
 		else:
 			await target.play_hurt(heavy)
-			if target.data.hp * 2 < target.data.max_hp:
+			if target.data.hp * 2 < target.data.max_hp and not target.data.has_trait("iron_jaw"):
 				morale_check(target, GameData.MORALE_BONUS_WOUNDED)
 	else:
 		_float_text(target, tr("Miss!"), Color(0.85, 0.85, 0.85))

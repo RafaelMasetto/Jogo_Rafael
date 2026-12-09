@@ -280,16 +280,32 @@ militia...): ready-made fighters with their own tuned stats and gear; the kits o
 
 ### Races
 
-The race changes **no stat**: the background does. It changes the price, the look and the names, and gives a
-**trait**. Hover over the trait (tavern and battle sheet) to read what it does.
+The race changes **no stat**: the background does. It changes the price, the look and the names, and gives
+**race traits**: some every one of them has, some only by chance.
 
-| Race | In the tavern | Price | Trait |
+| Race | In the tavern | Price | Race traits |
 |---|---|---|---|
-| Humans | common | x1 | **Versatile**: +10% XP |
-| Dwarves | uncommon | x1.3 | **Thick skin**: +1 natural armor |
-| Elves | rare | x1.6 | **Forest-born**: trees do not block their ranged attacks |
-| Centaurs | rare | x1.7 | **Gallop**: the first 2 tiles of each turn cost no AP |
-| Winged | rare | x1.7 | **Flight** |
+| Humans | common | x1 | **Versatile** (half of them): +10% XP |
+| Dwarves | uncommon | x1.3 | **Thick skin** (60%): +1 natural armor |
+| Elves | rare | x1.6 | **Forest-born** (60%): trees do not block their ranged attacks |
+| Centaurs | rare | x1.7 | **Gallop** (all): the first 2 tiles of each turn cost no AP |
+| Winged | rare | x1.7 | **Flight** (all) |
+
+Orcs always have thick skin, goblins are always nimble and the undead are always fearless.
+
+### Traits
+
+Everyone is born with **two traits** on top of their race's, rolled at random, good, bad or neutral; two that
+contradict each other never come together. They show as coloured words in the tavern, on the Company sheet and
+in battle (green good, red bad, grey-blue neutral); hover over one to read it. The undead and beasts have none
+but their race's. In Portuguese they take the woman's form (*Robusta*, *Sortuda*).
+
+| Good | Bad | Neutral |
+|---|---|---|
+| Tough (+5 Health), Brave (+10 Resolve), Quick (+10 Initiative), Farsighted (+5 to hit with bows), Bright (+15% XP), Athletic (first tile each turn free), Iron Lungs (+1 AP), Iron Jaw (no morale check when badly wounded), Lucky (+3 to both Defenses), Strong (+1 damage), Frugal (a quarter less pay) | Frail (−5 Health), Craven (−10 Resolve), Slow (−10 Initiative), Shortsighted (−10 to hit with bows), Dimwitted (−15% XP), Clumsy (−5 to hit), Greedy (a quarter more pay) | Reckless (+5 to hit in melee, −5 Defense), Cautious (+5 Defense, −5 to hit in melee) |
+
+Traits work like talents that always count (`Combatant.talent_mod` adds them); Tough, Frail and Iron Lungs change
+the sheet once, at birth. The table is `GameData.TRAITS`.
 
 - **Flight** (winged): flies over rocks, trees and other people, but cannot stop on top of them.
   Leaving an enemy's side still gives a free attack; if it hits up there, the winged lands on the next free tile
@@ -346,6 +362,8 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
   the old 56x36 temperate map, with every town a free town.
 - Version 21 took the classes away (step 12a): the company's swordsmen and spearmen load as retired mercenaries
   and its archers as hunters, with the stats, gear, level and talents they had.
+- Version 22 added traits (step 12b): older saves roll each person's race and common traits when they load, the
+  same every time (seeded by the name); Tough, Frail and Iron Lungs change their sheet then.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with

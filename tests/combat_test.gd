@@ -65,6 +65,9 @@ func _make_battle(rocks: Array = []) -> Battle:
 ## Combatant with fixed stats (without the class's random variation).
 func _add_unit(b: Battle, kit_id: String, team: int, cell: Vector2i) -> BattleUnit:
 	var c := Combatant.create(kit_id, _rng, team == GameData.TEAM_ENEMY)
+	# Only the race's fixed traits (step 12b): the rules are tested on plain people, not Brave or Quick ones.
+	c.traits = GameData.race(c.race_id).get("fixed_traits", []).duplicate()
+	c.max_ap = GameData.MAX_AP
 	c.melee_skill = 60
 	c.ranged_skill = 70
 	c.melee_defense = 10
@@ -439,6 +442,7 @@ func _test_talents() -> void:
 	_check(fearless.learn_talent("quick_learner") and fearless.learn_talent("fearless") and fearless.resolve == resolve + 10, "fearless: +10 Resolve")
 
 	var a := Combatant.create("archer", _rng, false, "elf")  # elf: without the human bonus
+	a.traits = []  # no Bright or Dimwitted either
 	a.talents.append("quick_learner")
 	a.gain_xp(50, _rng)
 	_check(a.xp == 60, "quick learner: 20% more XP")
@@ -575,7 +579,10 @@ func _test_races() -> void:
 	dwarf.equip("chainmail")
 	human.equip("helmet")
 	dwarf.equip("helmet")
-	_check(dwarf.total_armor() == human.total_armor() + GameData.THICK_SKIN_ARMOR, "thick skin: a dwarf has +1 armor")
+	# Race traits are a chance now (step 12b): these two get theirs, and nothing else.
+	human.traits = ["versatile"]
+	dwarf.traits = ["thick_skin"]
+	_check(dwarf.total_armor() == human.total_armor() + 1, "thick skin: a dwarf has +1 armor")
 	_check(human.xp_with_bonus(100) == 110 and dwarf.xp_with_bonus(100) == 100, "versatile: a human gains 10% more XP")
 
 	# Winged: the class's chainmail becomes leather (to fly); in heavy armor they do not fly.
@@ -610,6 +617,7 @@ func _test_races() -> void:
 	var target := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(6, 3))
 	_check(not b.reaches(archer, target.cell, archer.cell), "a tree blocks the human's arrow")
 	archer.data.race_id = "elf"
+	archer.data.traits = ["forest_born"]  # a chance for elves: this one has it
 	_check(b.reaches(archer, target.cell, archer.cell), "a tree does not block the elf's arrow")
 	b.grid.obstacles[Vector2i(4, 3)] = "rock"
 	_check(not b.reaches(archer, target.cell, archer.cell), "a rock blocks the elf's arrow")
@@ -620,6 +628,7 @@ func _test_race_movement() -> void:
 	var b := _make_battle()
 	var horse := _add_unit(b, "spearman", GameData.TEAM_PLAYER, Vector2i(2, 2))
 	horse.data.race_id = "centaur"
+	horse.data.traits = ["gallop"]  # every centaur's
 	var other := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(0, 0))
 	horse.ap = horse.data.max_ap
 	horse.free_steps = b.gallop_steps(horse)

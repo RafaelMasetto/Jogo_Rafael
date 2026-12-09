@@ -268,10 +268,7 @@ func show_town(town: Town) -> void:
 		info.add_child(who)
 		info.add_child(UIStyle.wrapped_label(tr("Health %d · Attack %d · Defense %d · Aim %d · Initiative %d · Armor %d · Resolve %d") % [
 			r.max_hp, r.melee_skill, r.melee_defense, r.ranged_skill, r.current_initiative(), r.total_armor(), r.current_resolve()], 13, UIStyle.MUTED))
-		var race_trait := GameData.race_trait(r.race_id)
-		var trait_label := UIStyle.trimmed_label("%s: %s" % [race_trait["name"], race_trait["desc"]], 13, Color(0.7, 0.82, 0.95))
-		trait_label.tooltip_text = race_trait["desc"]
-		info.add_child(trait_label)
+		info.add_child(UIStyle.trait_row(r, 13))  # hover a trait to read it
 		row.add_child(info)
 		var price := UIStyle.label(tr("%d gold\n%d/day") % [Game.hire_cost(town, r), r.wage], 13, UIStyle.GOLD)
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

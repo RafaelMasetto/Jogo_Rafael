@@ -39,7 +39,9 @@ extends RefCounted
 ## v20: accessories (bone amulet, silver ring, bronze medallion): an older build must not drop them.
 ## v21: no classes (step 12a): each combatant's "background_id" and "kit_id" instead of "class_id"; the company's
 ## swordsmen and spearmen load as retired mercenaries and archers as hunters, stats kept (see Combatant.from_dict).
-const SAVE_VERSION := 21
+## v22: traits (step 12b): each combatant's "traits"; older saves roll them on load, seeded by the name (see
+## Combatant.from_dict).
+const SAVE_VERSION := 22
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

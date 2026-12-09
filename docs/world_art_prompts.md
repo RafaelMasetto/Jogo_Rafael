@@ -175,6 +175,18 @@ Ways forward for the hit, and later the attack:
 - **fit by body parts** in the tool: the head, the torso, each arm and each leg moved as a whole and turned, not
   block by block. Free, but more work; worth it only if the attack needs it too.
 
+**A custom animation from our own pose works.** v3, south-east, `frame_count=6` (7 frames with the rotation as
+frame 0), group `9ad24086-a9ca-41b2-9b5d-3f7053250880`, frames in `art_source/pixellab/step10/hit_custom/`, with
+the prompt *"flinches from a blow to the chest: the torso rocks back a little and the shoulders hunch for a
+moment, then he recovers to the same standing pose; head stays upright and level, arms stay low at his sides,
+feet stay planted"*. It cost **1 generation**, not 3: the canvas stayed at 76 px. It starts and ends on the rest
+pose, so it loops back into the idle; the hood, gambeson, trousers, boots and sword follow every frame
+(`fit_hit_custom_zoom.png`), with only a pixel or two of sleeve at the far elbow in the deepest hunch.
+
+So the rule for every animation of a master: **v3 from the rotation** (not a template), a prompt that names what
+must stay as it is (head level, arms low, feet planted), frame 0 the rest pose. Templates only where they keep
+our stance (the breathing idle, the walk).
+
 Also seen: today's figure at 1.5x has uneven pixels (rows and columns one or two screen pixels wide) next to the
 clean 2x, as measured in 10a.
 

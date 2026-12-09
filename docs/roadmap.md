@@ -222,3 +222,6 @@ Pixel Engine stays in `.mcp.json` until the user says to remove it.
   - Save v6 translates old Portuguese ids on load (`GameData.LEGACY_IDS`).
   - The term list is in `docs/english_glossary.md`.
 - Next: Phase 1 (7 slots and sex), then Phase 2 (paper-doll renderer), then Phase 3 (PixelLab art).
+- 2026-12-09: Phase 1 is planned again as step 8 of `docs/todo.md` (8a to 8d). Men and women and the paper doll
+  (Phase 2) came first, so the Phase 1 notes above are partly out of date: the save versions, the code-drawn
+  layers and the sex roll no longer apply. Follow the step 8 plan.

@@ -199,8 +199,36 @@ Longer-term milestones are in the README (*Next steps*).
      damage dealt, kills, damage taken and XP gained.
 
 ## Art in the game
-8. **Phase 1: 7 slots.** Right hand, left hand, head, chest, legs, feet, accessory; save migration. (Men and
-   women are done; today the trousers and boots are clothing everyone wears, not items.)
+8. **Seven equipment slots** (Phase 1 of `docs/roadmap.md`, brought up to date: men and women and the paper doll
+   are done, so only the slots are left), in four parts, each played, tested and committed on its own. It changes
+   `combatant.gd`, `game_data.gd`, `game.gd` and the saves, which step 6 is changing too, so it starts once 6a is
+   committed and takes the next free save version then:
+   - **8a. The slot model and the Company screen.** A unit's gear becomes one `equipment` dictionary over seven
+     slots: right hand, left hand, head, chest, legs, feet, accessory (`GameData.GEAR_SLOTS`; `weapon`→`right_hand`,
+     `body`→`chest`, `shield`→`left_hand`), read and written through `gear(slot)` and `set_gear(slot, id)`; the old
+     `weapon_id`/`body_id`/`head_id`/`shield_id` fields go, with no aliases. Body types decide which slots a unit
+     has (`GameData.BODY_TYPES`): humanoid all seven, centaur no legs or feet, beast none it can change (wolves and
+     spiders keep their fangs as a natural weapon). Items may say which bodies they `fit`. The two-handed rule stays.
+     Older saves load into the new slots, empty legs, feet and accessory. The Company screen shows the seven slots
+     as compact rows with their icons, empty ones greyed; *Remove* on every slot but the right hand. Nothing new to
+     wear yet: the game plays as before. Every test moves to `gear`/`set_gear`;
+   - **8b. Legs and feet are items.** The trousers and boots everyone wears today become items, so
+     `Paperdoll.CLOTHES` goes and the figure draws what is in the legs and feet slots (an empty slot shows the bare
+     body). Basic, never sold or looted, weightless: wool trousers and leather boots for the free peoples; hide
+     leggings and fur boots for orcs, patched trousers and foot wraps for goblins, rags for the undead. Better ones:
+     leather leggings (armor 1, weight 1), mail chausses (2, 5) and hobnailed boots (1, 2), in the market and the
+     loot, and on strong warbands (`UPGRADES`). Armor and weight sum over every slot. Until they have art they borrow
+     the nearest layer recoloured, like the chainmail today. Older saves give everyone their class's basic pair, so
+     no stat moves;
+   - **8c. Accessories.** A bone amulet (Resolve +10), a silver ring (Initiative +10) and a bronze medallion
+     (Resolve +15, Initiative +5), through an item `"bonus"` read by `current_resolve()` and `current_initiative()`;
+     the morale checks in battle use `current_resolve()`. The raider chief wears the amulet (his class Resolve drops
+     by 10, so he stays as brave); strong warbands may carry the medallion; rare in markets (towns and up) and loot.
+     The sheet and the tooltips show the bonus; the figure shows nothing of it for now;
+   - **8d. Icons, missing art and the README.** Every item has an icon (`tests` check it); the paper-doll check
+     tool lists which item layers are missing for each set, so the next PixelLab credits go to leggings, chausses,
+     hobnailed boots and the accessory icons, drawn in the step 10 direction. Window shots of the Company screen in
+     both languages and every screen shape, and the README's Equipment, item tables, Loot and Saving sections.
 9. ~~**Phase 2: layered characters.**~~ Done (see *Done* and the README, *Figures*). Still drawn as stand-ins,
    waiting for their own art: leather armor, chainmail and plate (the gambeson recoloured), the iron and closed
    helmets (the hood as a mail coif), the shields (drawn in code), the broadsword, war spear, longbow, greatsword

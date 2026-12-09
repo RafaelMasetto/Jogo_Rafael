@@ -12,45 +12,101 @@ never its assets or its exact look:
 - packed with detail at a size that can hold it: armour plates, straps, worn cloth, cracked timber, wet stone;
 - careful, detailed shading and crisp pixels (no blur, no soft gradients on the figures themselves);
 - dark and muted, lit by warm firelight or cold daylight, with clear light and shadow sides;
-- battle figures bigger than today's, with many animation frames (idle breathing, wind-up and follow-through,
-  hit reactions, brutal deaths); battlefields layered, with depth.
+- battle figures bigger on screen (drawn at a whole-number scale, not more art pixels: see *What the reference
+  taught* below), with many animation frames (idle breathing, wind-up and follow-through, hit reactions, brutal
+  deaths); battlefields layered, with depth;
+- and always our own: see *Keeping it our own* below.
 
 Only the look changes, not the structure: units stay paper dolls. Each one is a plain base model (by race and
 sex), and every equipped item is its own layer, drawn on the model and changing its look, for every animation
 frame. Never bake gear into a figure.
 
-In PixelLab ask for high detail and detailed shading, and pick the larger sizes. Don't match a new piece to the
+In PixelLab ask for high detail and detailed shading; battle figures stay at today's size (the target below),
+scenery and illustrations take the larger sizes. Don't match a new piece to the
 older, simpler art already in the game: that art gets redrawn later (art step 10 of `docs/todo.md`). Painted
 art (portraits, location pictures, talents) stays painted and must sit well beside the pixel art.
 
-### The target for battle figures (step 10, draft of 2026-12-09)
+### Keeping it our own
 
-Today a figure is a PixelLab v3 character of 48 px (the body about 45 px tall), with one still frame, shown at
-1.5x on the 64 px battle tile; its breathing, lunge, hurt shake and fall are Godot tweens of that one picture.
-The target, to be checked against the test unit before anything else is redrawn:
+The Iron Oath is a reference for qualities, never a source. Nothing of it goes into the project: no screenshots
+in the repository, no pictures of it given to PixelLab or Gemini as references, no prompts that name it, and no
+figure, costume, palette, interface or battlefield copied from it. What makes ours our own:
+
+- **Our world and its gear.** Every figure comes from `docs/world_lore.md`: the six regions, the noble houses'
+  colours and sigils, the faction gear themes (orc bone and hide, goblin patches, the draugr's rusted mail).
+  Its gear is plain and worn mercenary kit, not hero costumes: quilted cloth, mended mail, hoods, rope belts.
+- **Our proportions.** Stocky, grounded bodies with big hands and heads a little large for the body, so faces and
+  helmets read at a small size; dwarves broad, elves tall and narrow, goblins hunched, orcs heavy-shouldered.
+- **Our palette and light.** The grimdark world palette (`tools/snap_palette.gd`) for the ground and the scenery;
+  cold overcast daylight by default, firelight as the game's own tint of the board; blood and heraldry the only
+  strong colours.
+- **Our board.** A square grid seen from a low three-quarter view, not hexes; battlefields built from our own
+  map regions (moor, snow, desert, forest, the lairs).
+- **Our motion.** Heavy, weighty blows with a clear wind-up, the paper-doll gear moving with the body, and deaths
+  that leave the body on the ground for the rest of the battle.
+
+### What the reference taught (2026-12-09)
+
+Measured on two battle screenshots of its store page (1920x1080), only to learn sizes:
+
+- **The figures are not big in art pixels.** A standing man is about **38-42 art pixels** tall, drawn at a clean
+  **3x** on a 1080p screen (that is 2x on our 1280x720 canvas), so about 11% of the screen's height. Ours are about
+  45 art pixels tall (a 48 px PixelLab body on a 76 px canvas), at **1.5x**, about 9% of the height.
+- **So the difference is not size but treatment:** whole-number scaling, so every art pixel is the same square
+  (at 1.5x with nearest filtering, ours come out one or two screen pixels wide at random, which reads as rough);
+  hand-placed shading with clear light and shadow sides; real animation frames instead of tweens of one picture;
+  and a lit, layered battlefield behind the figures.
+- **The first draft (96 px figures) is withdrawn.** It would have doubled the art pixels of every figure and
+  every paper-doll layer, made every animation about three times dearer, and thrown away the 14 masters and their
+  gear already made, for a finer look that is further from the 16-bit feel we want.
+
+### The target for battle figures (step 10, revised 2026-12-09)
 
 | | Today | Target |
 |---|---|---|
-| Canvas | 48 px (68-80 with items) | **96 px** v3 (`detail="high detail"`, single black outline, low top-down) |
-| Body height | about 45 px | about **75-80 px** (a man; dwarves and goblins shorter, as now) |
-| On screen | 1.5x (68 px) | **1x or 2x, whole numbers only**, so pixels stay crisp; which one is decided with the battle view |
-| Facings | one, south-east, mirrored for the enemy | the same: one facing keeps every animation and item layer affordable |
+| Canvas | 76 px masters (48 px bodies, 68-80 with items) | **the same**: today's masters and gear are kept |
+| Body height | about 45 px | the same (dwarves and goblins shorter, as now) |
+| On screen | 1.5x, uneven pixels | **2x**, every pixel a 2x2 square; the battle tile grows to fit (the battle view, after step 8) |
+| Facings | one, south-east, mirrored for the enemy | the same |
 | Idle | 1 frame, sunk 1 px by a tween | **8 frames** of breathing (a loop of about 1.2 s) |
-| Attack | a tween lunge | **12 frames**: about 4 of wind-up, 2 of the blow, 6 of follow-through and recovery |
+| Attack | a tween lunge | **8-12 frames**: wind-up, the blow, follow-through and recovery |
 | Hit | a tween shake | **6 frames** of recoil and recovery |
-| Death | the picture tips over and fades | **12 frames** ending with the body on the ground; the last frame stays as the corpse |
-| Walk | a tween slide | **8 frames**, one step cycle per tile |
+| Death | the picture tips over and fades | **7-12 frames** ending on the ground; the last frame stays as the corpse |
+| Walk | a tween slide | **6-8 frames**, one step cycle per tile |
 
-- **Light**: one key light from the upper left (the figure faces south-east, so its front is lit), cold
-  daylight by default. Firelight or dusk comes from the game tinting the whole board, not from other art.
-- **Colours**: generate freely, then check the figure beside the world palette (`tools/snap_palette.gd`).
-  Figures need ramps the world palette lacks (skin, bright steel, fresh blood), so they are not snapped to it;
-  each figure stays under about 48 colours, muted, with no saturated hues but blood and heraldry.
-- **Layers**: a bare master per race and sex, made as today (see `art_source/pixellab/variants.md`); every item
-  made with `character_equipment make_item` on that master and put on every animation with `dress_animation`,
-  so each item has its own transparent layer per frame on the master's canvas. The game stacks them at (0, 0).
-- **Weapons and shields** are items too (`slot="hands"`), drawn on each animation, instead of the
-  separate weapon pictures placed in code today, so they follow the swing.
+- **Light**: one key light from the upper left (the figure faces south-east, so its front is lit), cold daylight.
+- **Colours**: each figure under about 48 colours, muted; checked beside the world palette, not snapped to it.
+- **Layers**: every item worn on the master is put on every animation with `character_equipment dress_animation`,
+  so each item has its own transparent layer per frame on the master's canvas; the game stacks them at (0, 0).
+- **Weapons and shields** become items too (`slot="hands"`), drawn on each animation so they follow the swing,
+  instead of the separate weapon pictures placed in code today.
+- **Battlefields**: painted backdrops in layers (a blurred foreground strip, the fighting ground, a background),
+  dark and muted, in the 16-bit feel.
+
+### The test unit and its price
+
+The human man master (`6d6a245d-62fe-4842-a22e-184e413234ea`) with the four starting items he already wears
+(wool trousers, leather boots, gambeson, hood) and one new short sword as a hands item, south-east only:
+
+| Piece | How | Generations |
+|---|---|---|
+| Idle | template `fight-stance-idle-8-frames` (or `breathing-idle`, 4) | 1 |
+| Attack | v3 or pixminimax, 8-12 frames, a heavy overhead blow | 2-3 |
+| Hit | template `taking-punch` (6) | 1 |
+| Death | template `falling-back-death` (7) | 1 |
+| Walk | template `walking-8-frames` | 1 |
+| Short sword | `make_item`, `slot="hands"` | 6 |
+| Dressing the five items on the five animations | `dress_animation`, priced by PixelLab only once an animation exists (`estimate=true`, free) | unknown |
+| One test battlefield | `create_image_pro`, 320x180 at 4x | 10 |
+| Retakes (animation is hit and miss: two or three takes are normal) | | about 10 |
+
+About **32 generations before dressing**. The first paid step is the idle (1 generation); then `dress_animation`
+with `estimate=true` gives the dressing price per animation, and the whole total goes to the owner before the rest.
+282 generations are left until 2027-01-07, and step 8d needs some for leggings, chausses, boots and accessories.
+
+Then compare, side by side, in a test scene of its own: today's figure at 1.5x, the same figure at 2x, and the
+animated test unit at 2x on the test battlefield. Check that every item layer lines up on every frame. Only after
+step 8 is merged: decide the battle view (tile size, camera, how much of the board fits) and fold it into the game.
 
 ## Which tool
 

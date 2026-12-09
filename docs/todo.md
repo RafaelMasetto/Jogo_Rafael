@@ -13,12 +13,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   from `bcd21e5` (before 7d). Its work is not on `main` and not pushed yet, so it is not on GitHub: do not start
   8a again elsewhere. It must be merged with 7d (both change `battle.gd` and `battle_hud.gd`) before it lands.
   It takes the next save version, 18.
-- **Next:** step 8b once 8a is on `main`.
+- **Also under way:** step 10 (art). 10a is done: the target is written down (`docs/world_art_prompts.md`): the
+  figures keep today's size in art pixels and today's masters and gear, shown at 2x instead of 1.5x, with real
+  animation frames; the first draft's 96 px figures are withdrawn. 10b (the test unit) spends PixelLab
+  generations: about 32 before dressing, the dressing price known after the first animation (1 generation); the
+  owner approves the total first. It touches no game code, so it can go on while step 8 does.
+- **Next:** step 8b once 8a is on `main`; 10b when the owner approves its price.
 - **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c and 7d. Worth a battle to check
   the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn, the
   shake on a heavy blow, hovering names in the log, the end window's table.
-- **Loose ends:** the art direction draft for battle figures (`docs/world_art_prompts.md`, step 10) waits for a
-  test unit; the world art's last item (settlement window headers and event pictures) is open.
+- **Loose ends:** the world art's last item (settlement window headers and event pictures) is open.
 
 ## Done
 - **Art: starting gear.** Wool trousers, leather boots, gambeson and hood on all eight race masters
@@ -189,6 +193,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - the end window's table of every man: damage dealt, kills, damage taken, XP (▲ a new level), then who leveled
     up, the fallen and the rest;
   - the combat test at 226 checks, the battle input test at 22.
+- **Step 10a: the art reference and the target** (`docs/world_art_prompts.md`, no game change):
+  - measured on The Iron Oath's store screenshots, for sizes only: its men are about 40 art pixels tall at a clean
+    2x of our canvas, about our size; what sets it apart is whole-number scaling, hand shading, real frames and
+    lit battlefields, not more pixels;
+  - so the first draft's 96 px figures are withdrawn: today's masters and gear stay, shown at 2x instead of 1.5x,
+    with 6-12 frames for each of idle, attack, hit, death and walk;
+  - *Keeping it our own*: nothing of it in the project or given to PixelLab; our lore, proportions, palette,
+    square board and motion make the art ours;
+  - the test unit (10b) planned and priced: about 32 generations before dressing.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -326,12 +339,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
    helmets (the hood as a mail coif), the shields (drawn in code), the broadsword, war spear, longbow, greatsword
    and war axe (other weapons' pictures). Centaurs and women of the undead have no art yet and keep the code
    drawing. Make the missing art in the new direction (step 10), at the size that step settles on.
-10. **Pixel art closer to The Iron Oath.** The current pixel art is acceptable, but the wished direction is the
-    look of The Iron Oath: take its qualities, not its assets or its exact look. **Every new piece of pixel art
-    follows this direction from now on (2026-12-08)** (see `docs/world_art_prompts.md`, "Art direction").
+10. **Pixel art in a richer 16-bit direction, with The Iron Oath as a reference for qualities.** The current pixel
+    art is acceptable; the wished direction takes The Iron Oath's qualities, never its assets, designs or exact
+    look: our art stays our own (see `docs/world_art_prompts.md`, *Keeping it our own*). **Every new piece of pixel
+    art follows this direction from now on (2026-12-08)** (see `docs/world_art_prompts.md`, "Art direction").
     Redrawing the art already in the game is low priority: battle units, battlefields, world map grounds,
     forests, hills, mountains, settlements, lairs, map tokens and the main menu backdrop. What to aim for:
-    - bigger battle figures, packed with detail (armour plates, straps, worn cloth), instead of small tokens;
+    - battle figures bigger on screen and packed with detail (armour plates, straps, worn cloth), drawn at a
+      whole-number scale so every pixel is crisp;
     - many animation frames: idle breathing, a wind-up and follow-through on each attack, hit reactions, and
       brutal deaths (blood, falling bodies left on the ground);
     - painterly, layered 2D battlefields with depth (a blurred foreground and background around the fighting
@@ -340,14 +355,23 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
     **Only the look changes, not the structure.** Units stay paper dolls: a plain base model for each race and
     sex, and every equipped item drawn on the model itself, changing its look (phases 1 and 2). In the new style
-    each item layer needs every animation frame and has to line up with the base at the bigger size.
+    each item layer needs every animation frame and has to line up with the base.
 
-    Steps: gather reference screenshots and write the target down (figure size in pixels, frames per animation,
-    palette, light); make one test unit, a base model plus two or three items with all animations, and one
-    test battlefield, and compare them side by side with today's art. Check that the item layers line up on
-    every frame. Then decide what changes in the battle view (camera angle, tile size, how big the grid is on
-    screen). Fold the result into phases 1 and 2 above, so the paper-doll layers are drawn once, at the new
-    size. Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.
+    In three parts:
+    - ~~**10a. The reference and the target.**~~ Done (see *Done*): the target is written down in
+      `docs/world_art_prompts.md` (*What the reference taught*, *The target for battle figures*, *The test unit and
+      its price*). The figures keep today's size in art pixels and today's masters and gear, shown at 2x instead of
+      1.5x, with real animation frames;
+    - **10b. The test unit and a test battlefield** (PixelLab generations; the owner sees the total first). The
+      human man master with his four starting items and a short sword, five animations (idle, attack, hit, death,
+      walk), every item dressed on every frame, south-east only; one test battlefield. A test scene of its own
+      compares today's figure at 1.5x, at 2x, and the animated unit at 2x on the battlefield; check that the item
+      layers line up on every frame. Touches no game code, so it can run while step 8 is under way;
+    - **10c. Into the game** (after step 8 is merged): decide the battle view (tile size, camera, how much of the
+      board fits at 2x), play the animations instead of the tweens, weapons as items on the figure, and plan
+      which masters and items get animated, and in what order, for the credits each month allows.
+
+    Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.
 
 ## Progression
 11. **Talent trees of their own.** The basic tree (see *Done*) is shared by everyone. Next: trees for each class

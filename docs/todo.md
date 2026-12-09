@@ -14,8 +14,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); every other set breathes as
   before. Attacks and deaths stay tweens (the owner's choice), to be made better in 10e.
 - **Next:** 10d (the other 13 masters' animations, about 40 PixelLab generations, waits for the owner's yes), 10e
-  (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield); then step 11,
-  talent trees of their own (see *Progression* below). The art still missing
+  (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield). In the game
+  code: **step 12, the new character foundations** (no classes: background, race, traits, Prowess and skills;
+  the design is `docs/characters.md`), which takes in step 11. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
 - **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8 and 10c. Worth a battle to
@@ -452,6 +453,35 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.
 
 ## Progression
-11. **Talent trees of their own.** The basic tree (see *Done*) is shared by everyone. Next: trees for each class
-    and weapon, talents that give new abilities (aimed shot, shield bash, the axe's wide swing), painted talent
-    icons, and maybe a way to unlearn talents. Its data is in `GameData.TALENT_BRANCHES` and `TALENTS`.
+11. **Talent trees of their own.** Taken into step 12 (2026-12-09): with no classes, there are no trees per
+    class; each character draws a personal pool of skills instead. What is left of it (skills that give new
+    abilities, like an aimed shot, a shield bash or the axe's wide swing; painted icons; maybe unlearning) is
+    part 12f.
+12. **New character foundations: no classes** (decided with the owner on 2026-12-09; the design, with every rule
+    and number, is `docs/characters.md`). A character is a **background** (farmer, fisherman, retired
+    mercenary, raider...) and a **race**, with **traits**, **Prowess** and **skills**. In parts, each played,
+    tested and committed on its own:
+    - **12a. Backgrounds replace classes.** `GameData.BACKGROUNDS`: stat ranges (min-max), flat bonuses, skill
+      pool size (about 20 untrained to 40 highly trained), price, wage, starting gear, where they show up. A
+      first list of about 16. Recruits are rolled from them; the title under a name is the background. Races
+      lose their stat `mods`. Enemies and allies become a background plus the gear their warband or settlement
+      gives (the old `CLASSES` turn into enemy and ally kits). Old saves: each class becomes the nearest
+      background, stats kept. New save version;
+    - **12b. Traits.** A common list of positive, negative and neutral traits (Farsighted, Shortsighted,
+      Athletic, Iron Jaw, Iron Lungs, Dimwitted, Bright...), 2 rolled per character, never two that contradict;
+      each race's fixed traits (Flight, Gallop, Undead, Nimble) and chance traits (Thick skin, Versatile...).
+      Today's `RACE_TRAITS` move in. Shown on the sheet and in the tavern;
+    - **12c. Prowess.** 3 to 5 stats with 1 to 3 stars, weighted by background; a stat's rise on a level up
+      comes from its stars (★ 1-2, ★★ 2-3, ★★★ 3-4; none, the base rise). Stars on the sheet, in the tavern and
+      on the level-up buttons;
+    - **12d. Skills and the personal pool.** Talents are renamed Skills in the game and the code (the saves keep
+      reading the old field). Basic, background and race skills; at creation each character draws their pool
+      (as many as the background allows); a skill needs only its level, not the one before it. The tree screen
+      shows the character's own pool;
+    - **12e. More of everything.** Fill the lists out: backgrounds, traits, background and race skills, until a
+      pool of 40 has something to draw from. Tuned in play;
+    - **12f. Skills that do things** (the rest of step 11): abilities used in battle (aimed shot, shield bash, a
+      wide swing), painted icons, maybe unlearning.
+
+    Open (see `docs/characters.md`): how much of a recruit the tavern shows before hiring; whether recruits
+    bring their gear; what else race affects.

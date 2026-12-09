@@ -49,7 +49,7 @@ func _rebuild() -> void:
 
 ## List indices sorted by type (weapons, armor, helmets) and price.
 static func _sorted_indices(items: Array) -> Array:
-	var order := {"weapon": 0, "body": 1, "head": 2}
+	var order := {"right_hand": 0, "chest": 1, "head": 2}
 	var keys: Array = []
 	for i in items.size():
 		var slot_order: int = order.get(GameData.item_slot(items[i]), 3)

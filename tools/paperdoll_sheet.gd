@@ -79,10 +79,10 @@ func _person(set_id: String, outfit: Array) -> Combatant:
 	c.class_id = "swordsman"
 	c.race_id = set_id.get_slice("_", 0)
 	c.sex = "female" if set_id.ends_with("_female") else "male"
-	c.weapon_id = outfit[0]
-	c.body_id = outfit[1]
-	c.head_id = outfit[2]
-	c.shield_id = outfit[3]
+	c.set_gear("right_hand", outfit[0])
+	c.set_gear("chest", outfit[1])
+	c.set_gear("head", outfit[2])
+	c.set_gear("left_hand", outfit[3])
 	c.hair_look = outfit[4]
 	return c
 

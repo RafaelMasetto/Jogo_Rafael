@@ -32,12 +32,11 @@ var sex := "male"
 ## looks, wrapped to its size (see PixelArt). -1 = not chosen yet (from_dict picks a lasting one).
 var hair_look := -1
 
-## Gear (ids from GameData.WEAPONS / GameData.ARMORS). "" = nothing.
-var weapon_id := ""
-var body_id := ""
-var head_id := ""
-## Shield: only with a one-handed weapon (see can_equip()).
-var shield_id := ""
+## Gear: slot (GameData.GEAR_SLOTS) -> item id (GameData.WEAPONS / GameData.ARMORS). An empty slot has no key.
+## Read and write it through gear() and set_gear(); equip() and unequip() also keep the rules (two hands, body).
+## The right hand always holds a weapon (beasts: their natural one). A shield in the left hand needs a
+## one-handed weapon (see can_equip()).
+var equipment := {}
 
 var level := 1
 var xp := 0
@@ -70,9 +69,9 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 		new_race_id = str(c["race"])
 	m.race_id = new_race_id if GameData.RACES.has(new_race_id) else "human"
 	var r := GameData.race(m.race_id)
-	m.weapon_id = c["weapon"]
+	m.set_gear("right_hand", c["right_hand"])
 	if c.has("weapons"):
-		m.weapon_id = _pick(c["weapons"], rng)
+		m.set_gear("right_hand", _pick(c["weapons"], rng))
 	# Beasts: which of the class's looks this one has (see PixelArt.BEAST_ART).
 	if c.has("art"):
 		m.look_id = _pick(c["art"], rng)
@@ -83,16 +82,15 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 	if looks.randf() < float(r.get("female_share", 0.0)):
 		m.sex = "female"
 	m.hair_look = looks.randi() % 64
-	m.body_id = c.get("body", "")
-	m.head_id = c.get("head", "")
-	m.shield_id = c.get("shield", "")
+	for slot in ["chest", "head", "left_hand"]:
+		m.set_gear(slot, c.get(slot, ""))
 	if c.has("shield_chance") and rng.randf() < float(c["shield_chance"]):
-		m.shield_id = "wooden_shield"
-	if GameData.is_two_handed(m.weapon_id):
-		m.shield_id = ""
+		m.set_gear("left_hand", "wooden_shield")
+	if m.is_two_handed():
+		m.set_gear("left_hand", "")
 	# The winged swap the class's heavy armor for leather, so they can fly.
-	if m.has_trait("flight") and int(GameData.item(m.body_id).get("weight", 0)) > GameData.FLIGHT_MAX_ARMOR_WEIGHT:
-		m.body_id = "leather_armor"
+	if m.has_trait("flight") and int(GameData.item(m.gear("chest")).get("weight", 0)) > GameData.FLIGHT_MAX_ARMOR_WEIGHT:
+		m.set_gear("chest", "leather_armor")
 	for t in c.get("talents", []):
 		if GameData.TALENTS.has(t):
 			m.talents.append(t)
@@ -153,7 +151,7 @@ static func _pick(list: Array, rng: RandomNumberGenerator) -> String:
 
 
 func weapon() -> Dictionary:
-	return GameData.WEAPONS[weapon_id]
+	return GameData.WEAPONS[gear("right_hand")]
 
 
 ## The class's title, a woman's where they are one ("Swordswoman", "Lanceira").
@@ -187,7 +185,7 @@ func has_trait(id: String) -> bool:
 
 ## The winged fly if their body armor is light (gambeson, leather or none).
 func can_fly() -> bool:
-	return has_trait("flight") and int(GameData.item(body_id).get("weight", 0)) <= GameData.FLIGHT_MAX_ARMOR_WEIGHT
+	return has_trait("flight") and int(GameData.item(gear("chest")).get("weight", 0)) <= GameData.FLIGHT_MAX_ARMOR_WEIGHT
 
 
 func is_alive() -> bool:
@@ -211,18 +209,20 @@ func is_object() -> bool:
 
 # ------------------------------------------------------------------ gear
 
-## Total armor (body + helmet + the dwarves' thick skin + talents): taken off every blow received.
+## Total armor (every slot's piece + the dwarves' thick skin + talents): taken off every blow received.
 func total_armor() -> int:
 	var natural := GameData.THICK_SKIN_ARMOR if has_trait("thick_skin") else 0
 	natural += int(GameData.CLASSES.get(class_id, {}).get("natural_armor", 0))  # beasts' hide and chitin
-	return int(GameData.item(body_id).get("armor", 0)) + int(GameData.item(head_id).get("armor", 0)) + natural \
-		+ talent_mod("armor")
+	var worn := 0
+	for id in equipment.values():
+		worn += int(GameData.item(id).get("armor", 0))
+	return worn + natural + talent_mod("armor")
 
 
-## Weight of the armor, helmet and shield (the weapon does not weigh on initiative).
+## Weight of everything worn, summed over every slot (weapons weigh nothing on initiative).
 func gear_weight() -> int:
 	var total := 0
-	for id in [body_id, head_id, shield_id]:
+	for id in equipment.values():
 		total += int(GameData.item(id).get("weight", 0))
 	return total
 
@@ -245,14 +245,14 @@ func morale_resolve() -> int:
 
 
 func has_shield() -> bool:
-	return shield_id != ""
+	return gear("left_hand") != ""
 
 
 ## How much the shield adds to defense (melee or ranged). Shieldbearer: +50%.
 func shield_defense(ranged: bool) -> int:
 	if not has_shield():
 		return 0
-	var value := int(GameData.item(shield_id).get("ranged_defense" if ranged else "defense", 0))
+	var value := int(GameData.item(gear("left_hand")).get("ranged_defense" if ranged else "defense", 0))
 	if has_talent("shieldbearer"):
 		value = int(round(value * 1.5))
 	return value
@@ -265,7 +265,7 @@ func defense(ranged: bool) -> int:
 
 
 func is_two_handed() -> bool:
-	return GameData.is_two_handed(weapon_id)
+	return GameData.is_two_handed(gear("right_hand"))
 
 
 ## AP of one attack with the current weapon (Brute force: two-handed melee costs 1 less; Flurry and
@@ -298,7 +298,7 @@ func weapon_family() -> String:
 
 ## "light" or "heavy" (no body armor counts as light).
 func armor_type() -> String:
-	return str(GameData.item(body_id).get("type", "light"))
+	return str(GameData.item(gear("chest")).get("type", "light"))
 
 
 ## Maximum range of the current weapon (Eagle eye: bows reach 1 tile farther).
@@ -310,80 +310,98 @@ func max_range() -> int:
 	return r
 
 
+## The item in a slot (GameData.GEAR_SLOTS), "" if it is empty.
 func gear(slot: String) -> String:
-	match slot:
-		"weapon":
-			return weapon_id
-		"body":
-			return body_id
-		"head":
-			return head_id
-		"shield":
-			return shield_id
-	return ""
+	return str(equipment.get(slot, ""))
 
 
-## Can they use the item now? A shield only with a one-handed weapon.
+## Puts an item straight in a slot ("" empties it), without the rules of equip(): for building units and saves.
+func set_gear(slot: String, item_id: String) -> void:
+	if item_id == "":
+		equipment.erase(slot)
+	else:
+		equipment[slot] = item_id
+
+
+## The body type (GameData.BODY_TYPES), from the race: humanoid, centaur or beast.
+func body_type() -> String:
+	return str(GameData.race(race_id).get("body", "humanoid"))
+
+
+## Does their body have this slot? (Centaurs have no legs or feet to dress; beasts change nothing.)
+func has_slot(slot: String) -> bool:
+	return GameData.BODY_TYPES.get(body_type(), []).has(slot)
+
+
+## Everything worn, slot by slot in one text ("sword|wooden_shield|helmet|..."): a key for caches of pictures.
+func gear_key() -> String:
+	return "|".join(GameData.GEAR_SLOTS.map(func(slot): return gear(slot)))
+
+
+## The slots their body has, in GameData.GEAR_SLOTS order.
+func gear_slots() -> Array:
+	return GameData.GEAR_SLOTS.filter(func(slot): return has_slot(slot))
+
+
+## Can they use the item now? It needs a slot their body has and fits, and a shield a one-handed weapon.
 ## (A two-handed weapon can be wielded: the shield goes off with it, see equip().)
 func can_equip(item_id: String) -> bool:
 	var slot := GameData.item_slot(item_id)
 	if slot == "" or GameData.is_natural(item_id):
 		return false
-	if slot == "shield" and is_two_handed():
+	if not GameData.item_fits(item_id, body_type()):
+		return false
+	if slot == "left_hand" and is_two_handed():
 		return false
 	return true
 
 
 ## Why the item cannot be used ("" if it can).
 func equip_block_reason(item_id: String) -> String:
-	if GameData.item_slot(item_id) == "shield" and is_two_handed():
+	var slot := GameData.item_slot(item_id)
+	if slot != "" and not has_slot(slot):
+		return Loc.t("%s has nowhere to wear that.") % display_name
+	if slot != "" and not GameData.item_fits(item_id, body_type()):
+		return Loc.t("That does not fit %s.") % display_name
+	if slot == "left_hand" and is_two_handed():
 		return Loc.t("%s wields a two-handed weapon: no hand left for a shield.") % display_name
 	return ""
 
 
 ## Puts on / wields an item and returns what was in that place ("" if nothing).
-## Wielding a two-handed weapon takes the shield off: use shield_id before to store it.
+## Wielding a two-handed weapon takes the shield off: read gear("left_hand") before, to store it.
 func equip(item_id: String) -> String:
 	if not can_equip(item_id):
 		return ""
 	var slot := GameData.item_slot(item_id)
 	var old := gear(slot)
-	_set_gear(slot, item_id)
-	if slot == "weapon" and is_two_handed():
-		shield_id = ""
+	set_gear(slot, item_id)
+	if slot == "right_hand" and is_two_handed():
+		set_gear("left_hand", "")
 	return old
 
 
-## Takes off the armor, helmet or shield and returns the item. The weapon cannot be left empty.
+## Takes off what is in a slot and returns the item. The right hand cannot be left empty.
 func unequip(slot: String) -> String:
-	if slot == "weapon":
+	if slot == "right_hand" or not has_slot(slot):
 		return ""
 	var old := gear(slot)
-	_set_gear(slot, "")
+	set_gear(slot, "")
 	return old
-
-
-func _set_gear(slot: String, item_id: String) -> void:
-	match slot:
-		"weapon":
-			weapon_id = item_id
-		"body":
-			body_id = item_id
-		"head":
-			head_id = item_id
-		"shield":
-			shield_id = item_id
 
 
 ## Strong warbands sometimes show up with better gear (and leave it as loot).
+## The slots roll in this order, the one from before the seven slots, so a seeded warband stays the same.
+const UPGRADE_ORDER := ["right_hand", "chest", "head", "left_hand", "legs", "feet", "accessory"]
+
+
 func upgrade_gear(rng: RandomNumberGenerator, chance: float) -> void:
-	for slot in GameData.GEAR_SLOTS:
+	for slot in UPGRADE_ORDER:
 		var current := gear(slot)
 		if GameData.UPGRADES.has(current) and rng.randf() < chance:
-			_set_gear(slot, GameData.UPGRADES[current])
+			set_gear(slot, GameData.UPGRADES[current])
 	if is_two_handed():
-		shield_id = ""
-
+		set_gear("left_hand", "")
 
 # ------------------------------------------------------------------ experience and levels
 
@@ -622,7 +640,7 @@ func _change_stat(stat: String, amount: int) -> void:
 ## Simple fields written to the save. To store a new stat, just include it here
 ## (old saves without the field keep loading, with the default value).
 const SAVE_FIELDS := [
-	"display_name", "class_id", "race_id", "weapon_id", "body_id", "head_id", "shield_id", "max_hp", "hp",
+	"display_name", "class_id", "race_id", "max_hp", "hp",
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "max_ap",
 	"level", "xp", "level_ups", "talent_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
 ]
@@ -636,7 +654,12 @@ func to_dict() -> Dictionary:
 	d["level_rolls"] = level_rolls.duplicate()
 	d["injuries"] = injuries.map(func(inj): return inj.duplicate())
 	d["talents"] = talents.duplicate()
+	d["equipment"] = equipment.duplicate()
 	return d
+
+
+## The fields each slot was saved under before the seven slots (version 17 or older).
+const OLD_GEAR_FIELDS := {"right_hand": "weapon_id", "chest": "body_id", "head": "head_id", "left_hand": "shield_id"}
 
 
 ## Rebuilds a saved combatant. Returns null if the class or the weapon no longer exist.
@@ -659,7 +682,16 @@ static func from_dict(d: Dictionary) -> Combatant:
 	if rolls is Dictionary:
 		for key in rolls:
 			m.level_rolls[str(key)] = int(rolls[key])
-	if not GameData.CLASSES.has(m.class_id) or not GameData.WEAPONS.has(m.weapon_id):
+	# Gear: the "equipment" dictionary (version 18 on) or the four old fields, which go into their slots;
+	# older saves leave legs, feet and accessory empty.
+	var saved_gear = d.get("equipment", null)
+	if saved_gear is Dictionary:
+		for slot in saved_gear:
+			m.set_gear(str(slot), str(saved_gear[slot]))
+	else:
+		for slot in OLD_GEAR_FIELDS:
+			m.set_gear(slot, str(d.get(OLD_GEAR_FIELDS[slot], "")))
+	if not GameData.CLASSES.has(m.class_id) or not GameData.WEAPONS.has(m.gear("right_hand")):
 		return null
 	# Saves without a race (version 4 or older) or with a race that no longer exists: human.
 	if not GameData.RACES.has(m.race_id):
@@ -670,25 +702,27 @@ static func from_dict(d: Dictionary) -> Combatant:
 		m.sex = "male"
 	if m.hair_look < 0:
 		m.hair_look = absi(hash(m.display_name)) % 64
+	var old_gear: bool = not saved_gear is Dictionary
 	# Version 1 saves had no armor/helmet: put on the class's default gear
 	# and give initiative back the weight it takes (the old initiative was already discounted).
-	if not d.has("body_id") and not d.has("head_id"):
+	if old_gear and not d.has("body_id") and not d.has("head_id"):
 		var c: Dictionary = GameData.CLASSES[m.class_id]
-		m.body_id = c.get("body", "")
-		m.head_id = c.get("head", "")
+		m.set_gear("chest", c.get("chest", ""))
+		m.set_gear("head", c.get("head", ""))
 		m.initiative += m.gear_weight()
-	if GameData.item_slot(m.body_id) != "body":
-		m.body_id = ""
-	if GameData.item_slot(m.head_id) != "head":
-		m.head_id = ""
-	if GameData.item_slot(m.shield_id) != "shield" or m.is_two_handed():
-		m.shield_id = ""
+	# Only items that exist, in their own slot, on a body that has it (the weapon stays whatever the body).
+	for slot in m.equipment.keys():
+		var id := m.gear(slot)
+		if GameData.item_slot(id) != slot or (slot != "right_hand" and not m.has_slot(slot)):
+			m.set_gear(slot, "")
+	if m.is_two_handed():
+		m.set_gear("left_hand", "")
 	# Saves without shields (version 3 or older): those of a class with a shield get theirs,
 	# and base initiative goes up by its weight (the battle one stays as before).
-	if not d.has("shield_id"):
-		var class_shield: String = GameData.CLASSES[m.class_id].get("shield", "")
+	if old_gear and not d.has("shield_id"):
+		var class_shield: String = GameData.CLASSES[m.class_id].get("left_hand", "")
 		if class_shield != "" and not m.is_two_handed():
-			m.shield_id = class_shield
+			m.set_gear("left_hand", class_shield)
 			m.initiative += int(GameData.item(class_shield).get("weight", 0))
 	# Talents: only known ids, no repeats. Saves without talents (version 3 or older)
 	# get 1 point per level already gained, to choose now.

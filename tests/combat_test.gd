@@ -103,7 +103,7 @@ func _test_line_of_sight() -> void:
 
 	var archer := _add_unit(b, "archer", GameData.TEAM_PLAYER, Vector2i(2, 3))
 	var target := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(5, 3))
-	target.data.shield_id = ""  # raiders may carry one: these chances are without it
+	target.data.set_gear("left_hand", "")  # raiders may carry one: these chances are without it
 	_check(b.reaches(archer, target.cell, archer.cell), "a bow reaches a target 3 tiles away with a clear path")
 	var base := b.hit_chance(archer, target, archer.cell)
 	_check(base == 70 - 10 + 0, "base bow chance (no extra distance or cover): %d" % base)
@@ -245,19 +245,19 @@ func _test_shields() -> void:
 	Game.debug_seed = 31
 	Game.new_campaign()
 	var m: Combatant = Game.company[0]  # swordsman
-	_check(m.shield_id == "wooden_shield", "the swordsman starts with a shield")
+	_check(m.gear("left_hand") == "wooden_shield", "the swordsman starts with a shield")
 	_check(m.defense(false) == m.melee_defense + 10 and m.defense(true) == m.ranged_defense + 10, "wooden shield: +10 to both defenses")
 	Game.stash.clear()
 	Game.stash.append("greatsword")
 	_check(Game.equip_from_stash(m, 0), "wield the greatsword")
-	_check(m.weapon_id == "greatsword" and not m.has_shield() and Game.stash.has("wooden_shield") and Game.stash.has("sword"),
+	_check(m.gear("right_hand") == "greatsword" and not m.has_shield() and Game.stash.has("wooden_shield") and Game.stash.has("sword"),
 		"a two-handed weapon sends the shield to the stash")
 	_check(not m.can_equip("wooden_shield") and not Game.equip_from_stash(m, Game.stash.find("wooden_shield")) and Game.stash.has("wooden_shield"),
 		"no free hand for the shield")
 	_check(m.equip_block_reason("wooden_shield") != "" and m.equip_block_reason("chainmail") == "", "the reason shows up only for the shield")
-	_check(Game.equip_from_stash(m, Game.stash.find("sword")) and Game.equip_from_stash(m, Game.stash.find("wooden_shield")) and m.shield_id == "wooden_shield",
+	_check(Game.equip_from_stash(m, Game.stash.find("sword")) and Game.equip_from_stash(m, Game.stash.find("wooden_shield")) and m.gear("left_hand") == "wooden_shield",
 		"back to the sword, the shield comes back")
-	_check(Game.unequip_to_stash(m, "shield") and not m.has_shield() and Game.stash.has("wooden_shield"), "remove the shield")
+	_check(Game.unequip_to_stash(m, "left_hand") and not m.has_shield() and Game.stash.has("wooden_shield"), "remove the shield")
 	_check(GameData.item_summary("wooden_shield").begins_with("defense +10") and GameData.item_summary("greatsword").ends_with("two-handed"),
 		"summary of the shield and of the two-handed weapon")
 
@@ -265,24 +265,24 @@ func _test_shields() -> void:
 	var b := _make_battle()
 	var guard := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 3))
 	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(5, 3))
-	foe.data.shield_id = ""
-	foe.data.weapon_id = "axe"
+	foe.data.set_gear("left_hand", "")
+	foe.data.set_gear("right_hand", "axe")
 	var with_shield := b.hit_chance(foe, guard, foe.cell)
-	guard.data.shield_id = ""
+	guard.data.set_gear("left_hand", "")
 	var no_shield := b.hit_chance(foe, guard, foe.cell)
 	_check(no_shield - with_shield == 10, "a shield takes 10%% off the enemy's hit chance (%d vs %d)" % [with_shield, no_shield])
 	_check(b.abilities_for(guard).is_empty(), "no shield, no wall")
-	guard.data.shield_id = "wooden_shield"
+	guard.data.set_gear("left_hand", "wooden_shield")
 	_check(b.abilities_for(guard).size() == 1 and b.can_use_ability(guard, "shield_wall"), "with a shield, can raise the wall")
 	guard.set_shield_wall(true)
 	_check(b.hit_chance(foe, guard, foe.cell) == with_shield - GameData.SHIELD_WALL_BONUS, "shield wall: 15% more")
 	_check(not b.can_use_ability(guard, "shield_wall"), "the wall does not go up twice")
-	foe.data.weapon_id = "war_axe"
+	foe.data.set_gear("right_hand", "war_axe")
 	var cracked := b.hit_chance(foe, guard, foe.cell)
-	guard.data.shield_id = ""
+	guard.data.set_gear("left_hand", "")
 	guard.set_shield_wall(false)
 	_check(cracked == b.hit_chance(foe, guard, foe.cell), "war axe: shield and wall do not count")
-	guard.data.shield_id = "wooden_shield"
+	guard.data.set_gear("left_hand", "wooden_shield")
 	guard.ap = 3
 	_check(not b.can_use_ability(guard, "shield_wall"), "no AP, no wall")
 	guard.data.talents.append("shieldbearer")
@@ -295,14 +295,14 @@ func _test_shields() -> void:
 	# Shield weight and AP of two-handed weapons.
 	var c := Combatant.create("swordsman", _rng, false)
 	var initiative := c.current_initiative()
-	c.unequip("shield")
+	c.unequip("left_hand")
 	_check(c.current_initiative() == initiative + 4, "the wooden shield weighs 4 on initiative")
-	c.weapon_id = "war_axe"
+	c.set_gear("right_hand", "war_axe")
 	c.talents.append("brute_force")
 	_check(c.attack_ap() == int(GameData.WEAPONS["war_axe"]["ap"]) - 1, "brute force: two-handed weapons cost 1 AP less")
-	c.weapon_id = "axe"
+	c.set_gear("right_hand", "axe")
 	_check(c.attack_ap() == int(GameData.WEAPONS["axe"]["ap"]), "brute force does not apply to a one-handed weapon")
-	c.weapon_id = "bow"
+	c.set_gear("right_hand", "bow")
 	_check(c.attack_ap() == int(GameData.WEAPONS["bow"]["ap"]), "brute force does not apply to a bow")
 
 
@@ -313,20 +313,20 @@ func _test_talent_tree_in_battle() -> void:
 	var b := _make_battle()
 	var hero := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 3))
 	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(5, 3))
-	foe.data.shield_id = ""
-	foe.data.body_id = ""
-	foe.data.head_id = ""
-	hero.data.weapon_id = "sword"
+	foe.data.set_gear("left_hand", "")
+	foe.data.set_gear("chest", "")
+	foe.data.set_gear("head", "")
+	hero.data.set_gear("right_hand", "sword")
 
 	# Hit: Sword drills only with a sword in hand.
 	var base := b.hit_chance(hero, foe, hero.cell)
 	hero.data.talents.append("sword_drills")
 	_check(b.hit_chance(hero, foe, hero.cell) == base + 5, "sword drills: +5 to hit with a sword")
-	hero.data.weapon_id = "axe"
+	hero.data.set_gear("right_hand", "axe")
 	var axe_base := b.hit_chance(hero, foe, hero.cell)
 	hero.data.talents.erase("sword_drills")
 	_check(b.hit_chance(hero, foe, hero.cell) == axe_base, "sword drills do nothing with an axe")
-	hero.data.weapon_id = "sword"
+	hero.data.set_gear("right_hand", "sword")
 
 	# Parry (Defense) and Flurry (AP) with a sword.
 	var def := hero.data.defense(false)
@@ -334,39 +334,39 @@ func _test_talent_tree_in_battle() -> void:
 	_check(hero.data.defense(false) == def + 5 and hero.data.defense(true) == hero.data.ranged_defense + hero.data.shield_defense(true), "parry: +5 Defense, not Ranged Def.")
 	hero.data.talents.append("flurry")
 	_check(hero.data.attack_ap() == 3, "flurry: a sword attack costs 3 AP")
-	hero.data.weapon_id = "spear"
+	hero.data.set_gear("right_hand", "spear")
 	_check(hero.data.attack_ap() == int(GameData.WEAPONS["spear"]["ap"]) and hero.data.defense(false) == def, "sword talents do nothing with a spear")
-	hero.data.weapon_id = "dagger"
+	hero.data.set_gear("right_hand", "dagger")
 	hero.data.talents.append("quick_stab")
 	hero.data.talents.append("brute_force")
 	_check(hero.data.attack_ap() == GameData.MIN_ATTACK_AP, "quick stab: a dagger attack costs 2 AP, never less")
 	hero.data.talents = []
-	hero.data.weapon_id = "sword"
+	hero.data.set_gear("right_hand", "sword")
 
 	# Damage and armor: Cleave (axes) and Find the gap (daggers).
-	foe.data.body_id = "chainmail"
-	hero.data.weapon_id = "axe"
+	foe.data.set_gear("chest", "chainmail")
+	hero.data.set_gear("right_hand", "axe")
 	var hit := b.damage_range(hero, foe)
 	hero.data.talents.append("cleave")
 	_check(b.damage_range(hero, foe) == hit + Vector2i(3, 3), "cleave: +3 damage with an axe")
-	hero.data.weapon_id = "dagger"
+	hero.data.set_gear("right_hand", "dagger")
 	var stab := b.damage_range(hero, foe)
 	hero.data.talents.append("find_the_gap")
 	_check(b.damage_range(hero, foe) == stab + Vector2i(3, 3), "find the gap: a dagger ignores 3 armor (chainmail has 3)")
 	hero.data.talents = []
-	foe.data.body_id = ""
+	foe.data.set_gear("chest", "")
 
 	# Hew: the target's shield counts half against an axe.
-	hero.data.weapon_id = "axe"
-	foe.data.shield_id = "wooden_shield"
+	hero.data.set_gear("right_hand", "axe")
+	foe.data.set_gear("left_hand", "wooden_shield")
 	var shielded := b.hit_chance(hero, foe, hero.cell)
 	hero.data.talents.append("hew")
 	_check(b.hit_chance(hero, foe, hero.cell) == shielded + 5, "hew: a wooden shield takes 5% off instead of 10%")
 	hero.data.talents = []
-	foe.data.shield_id = ""
+	foe.data.set_gear("left_hand", "")
 
 	# Flanker: only when another ally is already next to the target.
-	hero.data.weapon_id = "sword"
+	hero.data.set_gear("right_hand", "sword")
 	hero.data.talents.append("flanker")
 	var alone := b.hit_chance(hero, foe, hero.cell)
 	var mate := _add_unit(b, "spearman", GameData.TEAM_PLAYER, Vector2i(5, 2))
@@ -376,17 +376,17 @@ func _test_talent_tree_in_battle() -> void:
 
 	# Shield brother: allies next to them get +5 Defense (melee only), with a shield in hand.
 	var brother := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 2))
-	brother.data.shield_id = "wooden_shield"
-	foe.data.weapon_id = "axe"
+	brother.data.set_gear("left_hand", "wooden_shield")
+	foe.data.set_gear("right_hand", "axe")
 	var guarded := b.hit_chance(foe, hero, foe.cell)
 	brother.data.talents.append("shield_brother")
 	_check(b.hit_chance(foe, hero, foe.cell) == guarded - 5, "shield brother: an ally next to them is 5% harder to hit")
-	brother.data.shield_id = ""
+	brother.data.set_gear("left_hand", "")
 	_check(b.hit_chance(foe, hero, foe.cell) == guarded, "shield brother needs a shield")
 	b.units.erase(brother)
 
 	# Steady wall: Shield Wall gives 10 more.
-	hero.data.shield_id = "wooden_shield"
+	hero.data.set_gear("left_hand", "wooden_shield")
 	hero.set_shield_wall(true)
 	var wall := b.hit_chance(foe, hero, foe.cell)
 	hero.data.talents.append("steady_wall")
@@ -395,22 +395,22 @@ func _test_talent_tree_in_battle() -> void:
 	hero.data.talents = []
 
 	# Light step: 1 free tile each turn, only in light armor.
-	hero.data.body_id = "leather_armor"
+	hero.data.set_gear("chest", "leather_armor")
 	hero.data.talents.append("light_step")
 	_check(b.turn_free_steps(hero) == 1, "light step: 1 free tile in leather")
-	hero.data.body_id = "chainmail"
+	hero.data.set_gear("chest", "chainmail")
 	_check(b.turn_free_steps(hero) == 0, "light step does nothing in chainmail")
 	hero.data.talents = []
 
 	# Unyielding: Resolve for morale checks in heavy armor.
 	hero.data.talents.append("unyielding")
 	_check(hero.data.morale_resolve() == hero.data.resolve + 10, "unyielding: +10 Resolve in chainmail")
-	hero.data.body_id = ""
+	hero.data.set_gear("chest", "")
 	_check(hero.data.morale_resolve() == hero.data.resolve, "unyielding does nothing without heavy armor")
 	hero.data.talents = []
 
 	# Keep at bay: free attacks with a spear.
-	hero.data.weapon_id = "spear"
+	hero.data.set_gear("right_hand", "spear")
 	var free_base := b.hit_chance(hero, foe, hero.cell, Battle.NO_CELL, true)
 	var normal := b.hit_chance(hero, foe, hero.cell)
 	hero.data.talents.append("keep_at_bay")
@@ -462,23 +462,33 @@ func _test_talents() -> void:
 	bad["talents"] = ["sturdy", "sturdy", "fly", 3]
 	_check(Combatant.from_dict(bad).talents == ["sturdy"], "repeated or unknown talents are dropped")
 	var two := m.to_dict()
-	two["weapon_id"] = "greatsword"
-	two["shield_id"] = "wooden_shield"
-	_check(Combatant.from_dict(two).shield_id == "", "a save with a shield and a two-handed weapon loses the shield")
+	two["equipment"]["right_hand"] = "greatsword"
+	two["equipment"]["left_hand"] = "wooden_shield"
+	_check(Combatant.from_dict(two).gear("left_hand") == "", "a save with a shield and a two-handed weapon loses the shield")
+	var two_old := m.to_dict()  # the same in a version 17 save, with the four old fields
+	two_old.erase("equipment")
+	two_old["weapon_id"] = "greatsword"
+	two_old["body_id"] = m.gear("chest")
+	two_old["head_id"] = m.gear("head")
+	two_old["shield_id"] = "wooden_shield"
+	_check(Combatant.from_dict(two_old).gear("left_hand") == "", "an old save with a shield and a two-handed weapon loses the shield")
 	var sw := Combatant.create("swordsman", _rng, false)
-	sw.shield_id = ""
+	sw.set_gear("left_hand", "")
 	var battle_init := sw.current_initiative()
-	var sd := sw.to_dict()
-	sd.erase("shield_id")
+	var sd := sw.to_dict()  # a version 3 save: the old fields, and no shield yet
+	sd.erase("equipment")
+	sd["weapon_id"] = sw.gear("right_hand")
+	sd["body_id"] = sw.gear("chest")
+	sd["head_id"] = sw.gear("head")
 	var upgraded := Combatant.from_dict(sd)
-	_check(upgraded.shield_id == "wooden_shield" and upgraded.current_initiative() == battle_init,
+	_check(upgraded.gear("left_hand") == "wooden_shield" and upgraded.current_initiative() == battle_init,
 		"old save: the swordsman gets the shield and battle initiative stays the same")
 
 	# In battle.
 	var b := _make_battle()
 	var archer := _add_unit(b, "archer", GameData.TEAM_PLAYER, Vector2i(0, 3))
 	var target := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(5, 3))
-	target.data.shield_id = ""
+	target.data.set_gear("left_hand", "")
 	_add_unit(b, "spearman", GameData.TEAM_PLAYER, Vector2i(2, 3))
 	var base := b.hit_chance(archer, target, archer.cell)
 	_check(b.distance_penalty(archer, 5) == 10 and b.cover_count(archer, target, archer.cell, target.cell) == 1, "distance 5 and one ally in the way")
@@ -568,7 +578,7 @@ func _test_races() -> void:
 
 	# Winged: the class's chainmail becomes leather (to fly); in heavy armor they do not fly.
 	var bird := Combatant.create("swordsman", _rng, false, "winged")
-	_check(bird.body_id == "leather_armor" and bird.can_fly(), "a winged swordsman comes in leather and flies")
+	_check(bird.gear("chest") == "leather_armor" and bird.can_fly(), "a winged swordsman comes in leather and flies")
 	bird.equip("chainmail")
 	_check(not bird.can_fly(), "a winged in chainmail does not fly")
 	bird.equip("gambeson")
@@ -692,7 +702,7 @@ func _test_previews() -> void:
 	var b2 := _make_battle()
 	var raider := _add_unit(b2, "raider", GameData.TEAM_ENEMY, Vector2i(11, 4))
 	_add_unit(b2, "swordsman", GameData.TEAM_PLAYER, Vector2i(0, 0))
-	raider.data.weapon_id = "axe"
+	raider.data.set_gear("right_hand", "axe")
 	var steps := b2.turn_free_steps(raider) + floori((raider.data.max_ap - raider.data.attack_ap()) / float(GameData.MOVE_COST))
 	var reach := b2.enemy_reach_cells(GameData.TEAM_PLAYER)
 	_check(reach.has(Vector2i(11 - steps - 1, 4)) and not reach.has(Vector2i(11 - steps - 2, 4)),
@@ -709,8 +719,8 @@ func _test_allies() -> void:
 	var friend := _add_unit(b, "militia", GameData.TEAM_PLAYER, Vector2i(5, 2))
 	friend.ally = true
 	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
-	foe.data.shield_id = ""
-	friend.data.weapon_id = "spear"
+	foe.data.set_gear("left_hand", "")
+	friend.data.set_gear("right_hand", "spear")
 	_check(merc.is_company() and not friend.is_company() and not foe.is_company(), "only the company's own take orders")
 	_check(b.enemies_of(foe).has(friend) and b.enemies_of(foe).has(merc), "the enemies fight the allies too")
 	_check(not b.enemies_of(friend).has(merc) and b.enemies_of(friend) == [foe], "allies fight the company's enemies")
@@ -751,7 +761,7 @@ func _test_allies() -> void:
 	var client := _add_unit(v, "merchant", GameData.TEAM_PLAYER, Vector2i(5, 3))
 	client.ally = true
 	var brute := _add_unit(v, "raider", GameData.TEAM_ENEMY, Vector2i(6, 3))
-	brute.data.shield_id = ""
+	brute.data.set_gear("left_hand", "")
 	var ai := BattleAI.new(v)
 	var plain := ai.attack_score(brute, client, brute.cell)
 	v._mark_vip(client.data)
@@ -775,7 +785,7 @@ func _test_allies() -> void:
 	var cart := _add_unit(w, "cargo_wagon", GameData.TEAM_PLAYER, Vector2i(4, 2))
 	cart.ally = true
 	var thug := _add_unit(w, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
-	thug.data.shield_id = ""
+	thug.data.set_gear("left_hand", "")
 	w._mark_vip(cart.data)
 	_check(cart.data.is_object() and cart.vip and cart.data.total_armor() == 3, "the wagon is an object, the VIP, with thick planks")
 	_check(w.surround_bonus(hand, thug) == 0, "a wagon surrounds nobody")

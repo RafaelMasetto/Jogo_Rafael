@@ -4339,3 +4339,38 @@ msgstr "Dano sofrido"
 #: scripts/ui/battle_hud.gd
 msgid "XP"
 msgstr "XP"
+#: scripts/data/game_data.gd
+msgid "Right hand"
+msgstr "Mão direita"
+
+#: scripts/data/game_data.gd
+msgid "Left hand"
+msgstr "Mão esquerda"
+
+#: scripts/data/game_data.gd
+msgid "Head"
+msgstr "Cabeça"
+
+#: scripts/data/game_data.gd
+msgid "Chest"
+msgstr "Peito"
+
+#: scripts/data/game_data.gd
+msgid "Legs"
+msgstr "Pernas"
+
+#: scripts/data/game_data.gd
+msgid "Feet"
+msgstr "Pés"
+
+#: scripts/data/game_data.gd
+msgid "Accessory"
+msgstr "Acessório"
+
+#: scripts/data/combatant.gd
+msgid "%s has nowhere to wear that."
+msgstr "%s não tem onde usar isso."
+
+#: scripts/data/combatant.gd
+msgid "That does not fit %s."
+msgstr "Isso não serve para %s."

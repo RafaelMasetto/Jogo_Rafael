@@ -468,18 +468,18 @@ func equip_from_stash(merc: Combatant, stash_index: int) -> bool:
 	var item_id: String = stash[stash_index]
 	if not merc.can_equip(item_id):
 		return false
-	var old_shield := merc.shield_id
+	var old_shield := merc.gear("left_hand")
 	stash.remove_at(stash_index)
 	var old := merc.equip(item_id)
 	if old != "":
 		stash.append(old)
-	if old_shield != "" and merc.shield_id == "" and GameData.item_slot(item_id) == "weapon":
+	if old_shield != "" and merc.gear("left_hand") == "" and GameData.item_slot(item_id) == "right_hand":
 		stash.append(old_shield)
 		add_log(tr("%s put the shield away: the new weapon needs both hands.") % merc.display_name)
 	return true
 
 
-## Takes off the armor, helmet or shield and stores it in the stash.
+## Takes off what is in a slot (any but the right hand) and stores it in the stash.
 func unequip_to_stash(merc: Combatant, slot: String) -> bool:
 	var old := merc.unequip(slot)
 	if old == "":

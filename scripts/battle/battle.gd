@@ -92,7 +92,7 @@ var _injured: Array = []
 var _loot_items: Array = []
 
 ## Chance that each piece of a defeated enemy's gear goes to the company.
-const ITEM_DROP_CHANCE := {"weapon": 0.2, "body": 0.1, "head": 0.1, "shield": 0.15}
+const ITEM_DROP_CHANCE := {"right_hand": 0.2, "chest": 0.1, "head": 0.1, "left_hand": 0.15}
 ## Alt held (or --hold-alt): each enemy's hit chance and damage over their head, and a red tint on the
 ## tiles the enemies can strike next turn.
 var _alt_shown := false
@@ -881,7 +881,7 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		lines.append("   " + tr("(talents: +%d%%)") % talent_hit)
 	if target.data.has_shield():
 		if breaks_shield(attacker):
-			lines.append("   " + tr("(%s splits the shield: its defense doesn't count)") % GameData.item_name(attacker.data.weapon_id).to_lower())
+			lines.append("   " + tr("(%s splits the shield: its defense doesn't count)") % GameData.item_name(attacker.data.gear("right_hand")).to_lower())
 		else:
 			var cut := shield_cut(attacker, target, ranged)
 			lines.append("   " + tr("(target's shield: −%d%%)") % (target.data.shield_defense(ranged) - cut))
@@ -1636,7 +1636,7 @@ func _float_text(target: BattleUnit, text: String, color: Color, drop := 0.0) ->
 	t.chain().tween_callback(l.queue_free)
 
 
-## Rolls what is left of the enemies' gear (weapons, armor and helmets).
+## Rolls what is left of the enemies' gear (weapons, armor, helmets and shields).
 func _roll_item_loot() -> Array:
 	var items: Array = []
 	for e in _enemy_roster:

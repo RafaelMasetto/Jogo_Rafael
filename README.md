@@ -165,14 +165,19 @@ or just open `project.godot` in an installed Godot 4.7.
   wielding that type of weapon, armor branches only in that armor (or with a shield), and the three
   role branches always. Each class has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Talents that the current gear switches off are greyed out.
-- **Gear**: each mercenary uses a **weapon**, a **body armor**, a **helmet** and, if the weapon is one-handed,
-  a **shield**. The armor of the pieces adds up and is taken off every blow received, but the **weight**
-  (armor, helmet and shield) lowers Initiative.
+- **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
+  weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. Legs, feet
+  and accessory have nothing to wear yet (step 8 of the to-do list fills them). The armor of every piece adds up
+  and is taken off every blow received, but the **weight** of everything worn lowers Initiative.
+- **Bodies**: the body decides the slots. People have all seven; centaurs have no legs or feet to dress; beasts
+  (wolves, spiders) change nothing and keep their fangs as a natural weapon. An item can be made to fit only some
+  bodies.
 - **Shield**: adds to Defense and Ranged Def. and unlocks **Shield Wall** in battle.
   **Two-handed** weapons (war spear, war axe, greatsword and bows) do not allow a shield:
   wielding one sends the shield to the stash.
-- **Stash**: whatever nobody is using. On the Company screen, *Equip* swaps the piece (the old one goes back to the stash)
-  and *Remove* stores the armor, the helmet or the shield.
+- **Stash**: whatever nobody is using. On the Company screen the slots are compact rows with their icons (empty
+  ones greyed; a hover shows an item's numbers whole). *Equip* swaps the piece (the old one goes back to the
+  stash) and *Remove* stores what is in any slot but the right hand.
 - **Loot**: besides gold, defeated enemies sometimes leave weapons, armor, helmets and shields.
   Medium and strong warbands sometimes show up with better gear (and leave it behind).
 - **Market**: the stock changes every 3 days. It buys whatever you sell for half the price.
@@ -301,6 +306,8 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
 - Version 14 added the standing with settlements and houses; an older save starts Neutral everywhere, except
   where it sold a stolen treasure.
 - Version 15 added Glory; an older save gets 3 for each battle won.
+- Version 18 gave everyone seven gear slots (one `equipment` list instead of a weapon, armor, helmet and shield
+  field). An older save puts each piece in its slot and leaves legs, feet and accessory empty.
 
 ### Language
 

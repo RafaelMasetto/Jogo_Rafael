@@ -120,9 +120,9 @@ static func item_icon(id: String) -> Image:
 	var img: Image = null
 	var item := GameData.item(id)
 	match GameData.item_slot(id):
-		"weapon":
+		"right_hand":
 			img = _weapon(str(item.get("art", "")), str(item.get("art_tint", "")))
-		"body":
+		"chest":
 			var parts: Array = BODY_ART[""].get(id, [])
 			if not parts.is_empty():
 				img = _layer(ICON_SET, parts[0][0], parts[0][1])
@@ -130,7 +130,7 @@ static func item_icon(id: String) -> Image:
 			var part: Array = HEAD_ART[""].get(str(item.get("look", "")), [])
 			if not part.is_empty():
 				img = _layer(ICON_SET, part[0], part[1])
-		"shield":
+		"left_hand":
 			if str(item.get("look", "")) != "":
 				img = shield_image(str(item["look"]))
 	if img != null:
@@ -144,7 +144,7 @@ static func _frames(c: Combatant) -> Array:
 	var set_id := set_for(c)
 	if set_id == "":
 		return []
-	var key := "%s|%d|%s|%s|%s|%s" % [set_id, c.hair_look, c.weapon_id, c.body_id, c.head_id, c.shield_id]
+	var key := "%s|%d|%s" % [set_id, c.hair_look, c.gear_key()]
 	if _cache.has(key):
 		return _cache[key]
 	var info: Dictionary = _sets()[set_id]
@@ -185,10 +185,10 @@ static func _figure(c: Combatant, set_id: String, info: Dictionary) -> Image:
 	var kind := _kind(c.race_id)
 	for layer in CLOTHES.get(c.race_id, CLOTHES[""]):
 		_stack(img, _layer(set_id, layer, ""))
-	for part in BODY_ART[kind].get(c.body_id, []):
+	for part in BODY_ART[kind].get(c.gear("chest"), []):
 		_stack(img, _layer(set_id, part[0], part[1]))
 	var head: Image = null
-	var head_art: Array = HEAD_ART[kind].get(str(GameData.item(c.head_id).get("look", "")), [])
+	var head_art: Array = HEAD_ART[kind].get(str(GameData.item(c.gear("head")).get("look", "")), [])
 	if not head_art.is_empty():
 		head = _layer(set_id, head_art[0], head_art[1])
 	var looks: Array = info["hair"]
@@ -224,11 +224,11 @@ static func _held(c: Combatant, set_id: String, info: Dictionary) -> Image:
 	var hands := _hands(set_id, info)
 	var near: Vector2i = hands[0] + Vector2i(MARGIN, MARGIN)
 	var far: Vector2i = hands[1] + Vector2i(MARGIN, MARGIN)
-	var shield_look := str(GameData.item(c.shield_id).get("look", ""))
+	var shield_look := str(GameData.item(c.gear("left_hand")).get("look", ""))
 	if shield_look != "":
 		var shield := shield_image(shield_look)
 		img.blend_rect(shield, Rect2i(Vector2i.ZERO, shield.get_size()), far - shield.get_size() / 2 + Vector2i(1, 0))
-	var w: Dictionary = GameData.WEAPONS.get(c.weapon_id, {})
+	var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
 	var art := str(w.get("art", ""))
 	var weapon := _weapon(art, str(w.get("art_tint", "")))
 	if weapon != null:

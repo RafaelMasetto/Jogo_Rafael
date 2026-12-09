@@ -164,7 +164,7 @@ func _build_detail(m: Combatant) -> Control:
 	var race_trait := GameData.race_trait(m.race_id)
 	var trait_text := "%s — %s: %s" % [m.race_name(), race_trait["name"], race_trait["desc"]]
 	if m.has_trait("flight") and not m.can_fly():
-		trait_text += " " + tr("Too heavy to fly in %s.") % GameData.item_name(m.body_id).to_lower()
+		trait_text += " " + tr("Too heavy to fly in %s.") % GameData.item_name(m.gear("chest")).to_lower()
 	info.add_child(UIStyle.wrapped_label(trait_text, 13, Color(0.7, 0.82, 0.95)))
 	# Talents (the ones that don't work with this gear in grey) and the way to the tree.
 	var talent_row := HBoxContainer.new()
@@ -238,32 +238,47 @@ static func _defense_text(m: Combatant, ranged: bool) -> String:
 	return Loc.t("%d  (+%d shield)") % [m.defense(ranged), extra]
 
 
+## Colour of an empty slot's row.
+const EMPTY_SLOT_COLOR := Color(0.5, 0.47, 0.42, 0.7)
+
+
+## One compact row per slot the body has (GameData.GEAR_SLOTS order): icon, slot, item and its numbers
+## (cut short to fit; the tooltip has them whole), and Remove on everything but the right hand.
+## Empty slots are greyed.
 func _build_gear(m: Combatant) -> Control:
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 4)
-	for slot in GameData.GEAR_SLOTS:
+	box.add_theme_constant_override("separation", 2)
+	for slot in m.gear_slots():
 		var id := m.gear(slot)
+		var empty := id == ""
 		var row := HBoxContainer.new()
+		row.name = "Slot_" + slot
 		row.add_theme_constant_override("separation", 8)
-		row.add_child(_item_icon(id))
-		var text := VBoxContainer.new()
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.add_theme_constant_override("separation", 0)
-		text.add_child(UIStyle.label("%s: %s" % [GameData.slot_name(slot), GameData.item_name(id) if id != "" else "—"], 14))
+		row.custom_minimum_size.y = 28
+		row.add_child(_item_icon(id, 24))
+		var slot_label := UIStyle.label(GameData.slot_name(slot), 13, EMPTY_SLOT_COLOR if empty else UIStyle.MUTED)
+		slot_label.custom_minimum_size.x = 92
+		row.add_child(slot_label)
 		var summary := GameData.item_summary(id)
-		if slot == "shield" and id == "" and m.is_two_handed():
+		if slot == "left_hand" and empty and m.is_two_handed():
 			summary = tr("the two-handed weapon takes both hands")
-		text.add_child(UIStyle.wrapped_label(summary, 13, UIStyle.MUTED))
+		var text := UIStyle.label(GameData.item_name(id) if not empty else "—", 14, EMPTY_SLOT_COLOR if empty else UIStyle.TEXT)
+		if summary != "":
+			text.text += "  ·  " + summary
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.clip_text = true
+		text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		text.tooltip_text = text.text
+		text.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(text)
-		if slot != "weapon" and id != "":
+		if slot != "right_hand" and not empty:
 			var off := UIStyle.small_button(tr("Remove"), 80)
 			off.tooltip_text = tr("Puts it in the stash.")
 			off.pressed.connect(_unequip.bind(slot))
 			row.add_child(off)
 		box.add_child(row)
 	return box
-
 
 func _build_level_up(m: Combatant) -> Control:
 	var panel := PanelContainer.new()
@@ -571,9 +586,9 @@ func _build_stash(m: Combatant) -> Control:
 	return col
 
 
-static func _item_icon(id: String) -> Control:
+static func _item_icon(id: String, size := 32) -> Control:
 	var tr := TextureRect.new()
-	tr.custom_minimum_size = Vector2(32, 32)
+	tr.custom_minimum_size = Vector2(size, size)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE

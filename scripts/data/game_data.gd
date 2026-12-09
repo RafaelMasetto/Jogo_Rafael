@@ -440,27 +440,39 @@ const WEAPONS := {
 	},
 }
 
-## Body armor ("body"), helmets ("head") and shields ("shield"). The armor of each piece is added up and
+## Body armor ("chest"), helmets ("head") and shields ("left_hand"). The armor of each piece is added up and
 ## taken off the damage received. "weight" lowers Initiative (who acts first).
 ## "look" is the helmet's appearance (see PixelArt.unit_texture).
 ## Body armor "type": "light" or "heavy", for the talent tree (no body armor counts as light).
 const ARMORS := {
-	"gambeson": {"slot": "body", "name": "Padded gambeson", "type": "light", "armor": 1, "weight": 0, "price": 40},
-	"leather_armor": {"slot": "body", "name": "Leather cuirass", "type": "light", "armor": 2, "weight": 3, "price": 100},
-	"chainmail": {"slot": "body", "name": "Chainmail", "type": "heavy", "armor": 3, "weight": 6, "price": 230},
-	"plate_armor": {"slot": "body", "name": "Plate cuirass", "type": "heavy", "armor": 5, "weight": 12, "price": 480},
+	"gambeson": {"slot": "chest", "name": "Padded gambeson", "type": "light", "armor": 1, "weight": 0, "price": 40},
+	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 2, "weight": 3, "price": 100},
+	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "heavy", "armor": 3, "weight": 6, "price": 230},
+	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 5, "weight": 12, "price": 480},
 	"hood": {"slot": "head", "name": "Hood", "armor": 0, "weight": 0, "price": 10, "look": "hood"},
 	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 1, "weight": 1, "price": 80, "look": "helmet"},
 	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 2, "weight": 3, "price": 220, "look": "closed_helmet"},
 	# Shields: add "defense" to Defense and "ranged_defense" to Ranged Def.
 	# Only with a one-handed weapon (see "two_handed" on the weapons).
-	"wooden_shield": {"slot": "shield", "name": "Wooden shield", "armor": 0, "defense": 10, "ranged_defense": 10, "weight": 4, "price": 60, "look": "wooden"},
-	"reinforced_shield": {"slot": "shield", "name": "Reinforced shield", "armor": 0, "defense": 15, "ranged_defense": 20, "weight": 7, "price": 250, "look": "reinforced"},
+	"wooden_shield": {"slot": "left_hand", "name": "Wooden shield", "armor": 0, "defense": 10, "ranged_defense": 10, "weight": 4, "price": 60, "look": "wooden"},
+	"reinforced_shield": {"slot": "left_hand", "name": "Reinforced shield", "armor": 0, "defense": 15, "ranged_defense": 20, "weight": 7, "price": 250, "look": "reinforced"},
 }
 
-## Names of the body parts where each item goes.
-const SLOT_NAMES := {"weapon": "Weapon", "body": "Armor", "head": "Helmet", "shield": "Shield"}
-const GEAR_SLOTS := ["weapon", "body", "head", "shield"]
+## The seven places a unit wears gear, in the order the sheets show them. Weapons go in the right hand,
+## shields in the left, body armor on the chest ("slot" on each item of ARMORS).
+const GEAR_SLOTS := ["right_hand", "left_hand", "head", "chest", "legs", "feet", "accessory"]
+const SLOT_NAMES := {
+	"right_hand": "Right hand", "left_hand": "Left hand", "head": "Head", "chest": "Chest",
+	"legs": "Legs", "feet": "Feet", "accessory": "Accessory",
+}
+## Which slots each body has (a race's "body", humanoid by default). Beasts change none: their natural
+## weapon stays in the right hand, but nothing can be put on or taken off.
+## An item may list the bodies it "fit"s ("fit": ["humanoid"]); without it, it fits any body with its slot.
+const BODY_TYPES := {
+	"humanoid": ["right_hand", "left_hand", "head", "chest", "legs", "feet", "accessory"],
+	"centaur": ["right_hand", "left_hand", "head", "chest", "accessory"],
+	"beast": [],
+}
 
 ## Better version of each item: strong warbands sometimes show up with it.
 const UPGRADES := {
@@ -470,7 +482,8 @@ const UPGRADES := {
 	"wooden_shield": "reinforced_shield",
 }
 
-## "weapon", "body", "head" and "shield": starting gear ("shield_chance": chance to come with a shield).
+## "right_hand", "chest", "head" and "left_hand": starting gear, by slot (see GEAR_SLOTS; "weapons": one of these
+## in the right hand, at random; "shield_chance": chance to come with a wooden shield).
 ## "resolve": Resolve (resistance to fear; see morale checks above).
 ## "title_female": the title of a woman of the class, where English has one ("Swordswoman");
 ## other languages give every title a woman's form (see Loc.tg).
@@ -483,7 +496,7 @@ const UPGRADES := {
 const CLASSES := {
 	"swordsman": {
 		"title": "Swordsman", "title_female": "Swordswoman", "plural": "Swordsmen",
-		"weapon": "sword", "body": "chainmail", "head": "helmet", "shield": "wooden_shield",
+		"right_hand": "sword", "chest": "chainmail", "head": "helmet", "left_hand": "wooden_shield",
 		"hp": 42, "melee": 65, "ranged": 25,
 		"defense": 15, "ranged_defense": 10, "initiative": 111, "resolve": 45,
 		"price": 120,
@@ -492,7 +505,7 @@ const CLASSES := {
 	},
 	"spearman": {
 		"title": "Spearman", "title_female": "Spearwoman", "plural": "Spearmen",
-		"weapon": "spear", "body": "leather_armor", "head": "helmet",
+		"right_hand": "spear", "chest": "leather_armor", "head": "helmet",
 		"hp": 38, "melee": 60, "ranged": 25,
 		"defense": 10, "ranged_defense": 10, "initiative": 99, "resolve": 40,
 		"price": 100,
@@ -501,7 +514,7 @@ const CLASSES := {
 	},
 	"archer": {
 		"title": "Archer", "plural": "Archers",
-		"weapon": "bow", "body": "gambeson", "head": "hood",
+		"right_hand": "bow", "chest": "gambeson", "head": "hood",
 		"hp": 32, "melee": 40, "ranged": 65,
 		"defense": 5, "ranged_defense": 15, "initiative": 110, "resolve": 35,
 		"price": 110,
@@ -510,8 +523,8 @@ const CLASSES := {
 	},
 	"raider": {
 		"title": "Raider", "plural": "Raiders",
-		"weapon": "axe", "weapons": ["axe", "axe", "club", "cleaver", "hammer", "flail"],
-		"body": "leather_armor", "head": "hood", "shield_chance": 0.4,
+		"right_hand": "axe", "weapons": ["axe", "axe", "club", "cleaver", "hammer", "flail"],
+		"chest": "leather_armor", "head": "hood", "shield_chance": 0.4,
 		"hp": 34, "melee": 55, "ranged": 20,
 		"defense": 10, "ranged_defense": 5, "initiative": 98, "resolve": 35,
 		"loot": 20,
@@ -519,7 +532,7 @@ const CLASSES := {
 	},
 	"raider_archer": {
 		"title": "Raider Archer", "plural": "Raider Archers",
-		"weapon": "bow", "weapons": ["bow", "bow", "crossbow"], "body": "", "head": "hood",
+		"right_hand": "bow", "weapons": ["bow", "bow", "crossbow"], "chest": "", "head": "hood",
 		"hp": 28, "melee": 35, "ranged": 55,
 		"defense": 5, "ranged_defense": 10, "initiative": 105, "resolve": 30,
 		"loot": 18,
@@ -527,7 +540,7 @@ const CLASSES := {
 	},
 	"raider_chief": {
 		"title": "Raider Chief", "plural": "Raider Chiefs",
-		"weapon": "axe", "body": "chainmail", "head": "closed_helmet", "shield": "wooden_shield",
+		"right_hand": "axe", "chest": "chainmail", "head": "closed_helmet", "left_hand": "wooden_shield",
 		"hp": 55, "melee": 65, "ranged": 20,
 		"defense": 15, "ranged_defense": 15, "initiative": 103, "resolve": 60,
 		"loot": 80, "leader": true, "talents": ["war_cry"],
@@ -537,22 +550,22 @@ const CLASSES := {
 	# Settlements' militia are townsfolk with a spear or a bow; castles send their men-at-arms.
 	"militia": {
 		"title": "Militiaman", "title_female": "Militiawoman", "plural": "Militia",
-		"weapon": "spear", "weapons": ["spear", "spear", "club"],
-		"body": "gambeson", "head": "hood", "shield_chance": 0.35,
+		"right_hand": "spear", "weapons": ["spear", "spear", "club"],
+		"chest": "gambeson", "head": "hood", "shield_chance": 0.35,
 		"hp": 32, "melee": 50, "ranged": 20,
 		"defense": 5, "ranged_defense": 5, "initiative": 96, "resolve": 35,
 		"look": {},
 	},
 	"militia_archer": {
 		"title": "Militia Archer", "plural": "Militia Archers",
-		"weapon": "bow", "weapons": ["bow", "bow", "crossbow"], "body": "gambeson", "head": "hood",
+		"right_hand": "bow", "weapons": ["bow", "bow", "crossbow"], "chest": "gambeson", "head": "hood",
 		"hp": 28, "melee": 30, "ranged": 50,
 		"defense": 5, "ranged_defense": 10, "initiative": 100, "resolve": 30,
 		"look": {},
 	},
 	"man_at_arms": {
 		"title": "Man-at-arms", "title_female": "Woman-at-arms", "plural": "Men-at-arms",
-		"weapon": "sword", "body": "chainmail", "head": "helmet", "shield": "wooden_shield",
+		"right_hand": "sword", "chest": "chainmail", "head": "helmet", "left_hand": "wooden_shield",
 		"hp": 44, "melee": 62, "ranged": 25,
 		"defense": 15, "ranged_defense": 10, "initiative": 113, "resolve": 50,
 		"look": {},
@@ -561,36 +574,36 @@ const CLASSES := {
 	# who guard them. Clients are poor fighters; the AI keeps them out of harm's way.
 	"caravan_guard": {
 		"title": "Caravan Guard", "plural": "Caravan Guards",
-		"weapon": "sword", "weapons": ["sword", "spear", "axe"],
-		"body": "leather_armor", "head": "helmet", "shield_chance": 0.5,
+		"right_hand": "sword", "weapons": ["sword", "spear", "axe"],
+		"chest": "leather_armor", "head": "helmet", "shield_chance": 0.5,
 		"hp": 38, "melee": 58, "ranged": 25,
 		"defense": 10, "ranged_defense": 10, "initiative": 106, "resolve": 45,
 		"look": {},
 	},
 	"merchant": {
 		"title": "Merchant", "plural": "Merchants",
-		"weapon": "dagger", "body": "gambeson", "head": "",
+		"right_hand": "dagger", "chest": "gambeson", "head": "",
 		"hp": 28, "melee": 30, "ranged": 20,
 		"defense": 5, "ranged_defense": 5, "initiative": 95, "resolve": 30,
 		"look": {},
 	},
 	"noble": {
 		"title": "Noble", "title_female": "Noblewoman", "plural": "Nobles",
-		"weapon": "sword", "body": "leather_armor", "head": "",
+		"right_hand": "sword", "chest": "leather_armor", "head": "",
 		"hp": 34, "melee": 52, "ranged": 25,
 		"defense": 10, "ranged_defense": 5, "initiative": 108, "resolve": 50,
 		"look": {},
 	},
 	"priest": {
 		"title": "Priest", "title_female": "Priestess", "plural": "Priests",
-		"weapon": "club", "body": "gambeson", "head": "hood",
+		"right_hand": "club", "chest": "gambeson", "head": "hood",
 		"hp": 30, "melee": 35, "ranged": 15,
 		"defense": 5, "ranged_defense": 5, "initiative": 95, "resolve": 65,
 		"look": {},
 	},
 	"reeve": {
 		"title": "Reeve", "plural": "Reeves",
-		"weapon": "club", "body": "gambeson", "head": "",
+		"right_hand": "club", "chest": "gambeson", "head": "",
 		"hp": 32, "melee": 42, "ranged": 20,
 		"defense": 5, "ranged_defense": 5, "initiative": 96, "resolve": 45,
 		"look": {},
@@ -599,7 +612,7 @@ const CLASSES := {
 	# break into it. Its look is a picture, like the beasts' ("art").
 	"cargo_wagon": {
 		"title": "Cargo wagon", "plural": "Cargo wagons", "race": "object",
-		"weapon": "no_weapon", "body": "", "head": "",
+		"right_hand": "no_weapon", "chest": "", "head": "",
 		"hp": 80, "melee": 0, "ranged": 0,
 		"defense": 0, "ranged_defense": 10, "initiative": 0, "resolve": 100,
 		"natural_armor": 3, "object": true,
@@ -610,8 +623,8 @@ const CLASSES := {
 	# "race": the race they are born as. "weapons": one of these, at random (instead of "weapon").
 	"orc_warrior": {
 		"title": "Orc Warrior", "plural": "Orc Warriors", "race": "orc",
-		"weapon": "orc_cleaver", "weapons": ["orc_cleaver", "orc_cleaver", "orc_axe", "spiked_club"],
-		"body": "leather_armor", "head": "", "shield_chance": 0.25,
+		"right_hand": "orc_cleaver", "weapons": ["orc_cleaver", "orc_cleaver", "orc_axe", "spiked_club"],
+		"chest": "leather_armor", "head": "", "shield_chance": 0.25,
 		"hp": 48, "melee": 60, "ranged": 15,
 		"defense": 5, "ranged_defense": 5, "initiative": 95, "resolve": 50,
 		"loot": 24,
@@ -619,7 +632,7 @@ const CLASSES := {
 	},
 	"orc_archer": {
 		"title": "Orc Archer", "plural": "Orc Archers", "race": "orc",
-		"weapon": "horn_bow", "body": "gambeson", "head": "",
+		"right_hand": "horn_bow", "chest": "gambeson", "head": "",
 		"hp": 40, "melee": 45, "ranged": 50,
 		"defense": 5, "ranged_defense": 5, "initiative": 98, "resolve": 40,
 		"loot": 22,
@@ -627,7 +640,7 @@ const CLASSES := {
 	},
 	"orc_warlord": {
 		"title": "Orc Warlord", "plural": "Orc Warlords", "race": "orc",
-		"weapon": "orc_axe", "body": "chainmail", "head": "helmet", "shield": "wooden_shield",
+		"right_hand": "orc_axe", "chest": "chainmail", "head": "helmet", "left_hand": "wooden_shield",
 		"hp": 66, "melee": 70, "ranged": 15,
 		"defense": 10, "ranged_defense": 10, "initiative": 104, "resolve": 65,
 		"loot": 90, "leader": true, "talents": ["war_cry"],
@@ -636,8 +649,8 @@ const CLASSES := {
 	# ---- Goblins: fast and weak, but many.
 	"goblin_skirmisher": {
 		"title": "Goblin Skirmisher", "plural": "Goblin Skirmishers", "race": "goblin",
-		"weapon": "goblin_shiv", "weapons": ["goblin_shiv", "goblin_shiv", "goblin_spear", "goblin_sickle"],
-		"body": "", "head": "hood", "shield_chance": 0.3,
+		"right_hand": "goblin_shiv", "weapons": ["goblin_shiv", "goblin_shiv", "goblin_spear", "goblin_sickle"],
+		"chest": "", "head": "hood", "shield_chance": 0.3,
 		"hp": 24, "melee": 50, "ranged": 30,
 		"defense": 15, "ranged_defense": 15, "initiative": 118, "resolve": 25,
 		"loot": 9,
@@ -645,7 +658,7 @@ const CLASSES := {
 	},
 	"goblin_archer": {
 		"title": "Goblin Archer", "plural": "Goblin Archers", "race": "goblin",
-		"weapon": "goblin_bow", "body": "", "head": "hood",
+		"right_hand": "goblin_bow", "chest": "", "head": "hood",
 		"hp": 20, "melee": 30, "ranged": 55,
 		"defense": 10, "ranged_defense": 15, "initiative": 120, "resolve": 20,
 		"loot": 9,
@@ -653,7 +666,7 @@ const CLASSES := {
 	},
 	"goblin_boss": {
 		"title": "Goblin Boss", "plural": "Goblin Bosses", "race": "goblin",
-		"weapon": "goblin_spear", "body": "leather_armor", "head": "helmet", "shield": "wooden_shield",
+		"right_hand": "goblin_spear", "chest": "leather_armor", "head": "helmet", "left_hand": "wooden_shield",
 		"hp": 38, "melee": 60, "ranged": 30,
 		"defense": 15, "ranged_defense": 15, "initiative": 115, "resolve": 45,
 		"loot": 50, "leader": true, "talents": ["war_cry"],
@@ -662,8 +675,8 @@ const CLASSES := {
 	# ---- Undead: fearless (they never waver or flee). Arrows pass through bones.
 	"skeleton": {
 		"title": "Skeleton", "plural": "Skeletons", "race": "skeleton",
-		"weapon": "rusted_sword", "weapons": ["rusted_sword", "rusted_sword", "old_spear"],
-		"body": "", "head": "", "shield_chance": 0.4,
+		"right_hand": "rusted_sword", "weapons": ["rusted_sword", "rusted_sword", "old_spear"],
+		"chest": "", "head": "", "shield_chance": 0.4,
 		"hp": 28, "melee": 50, "ranged": 10,
 		"defense": 10, "ranged_defense": 25, "initiative": 88, "resolve": 100,
 		"loot": 7,
@@ -671,7 +684,7 @@ const CLASSES := {
 	},
 	"draugr": {
 		"title": "Draugr", "plural": "Draugar", "race": "draugr",
-		"weapon": "bearded_axe", "body": "chainmail", "head": "helmet",
+		"right_hand": "bearded_axe", "chest": "chainmail", "head": "helmet",
 		"hp": 50, "melee": 62, "ranged": 15,
 		"defense": 10, "ranged_defense": 10, "initiative": 92, "resolve": 100,
 		"loot": 30,
@@ -679,8 +692,8 @@ const CLASSES := {
 	},
 	"draugr_lord": {
 		"title": "Draugr Lord", "plural": "Draugr Lords", "race": "draugr",
-		"weapon": "flanged_mace", "weapons": ["flanged_mace", "bearded_axe"],
-		"body": "chainmail", "head": "closed_helmet", "shield": "reinforced_shield",
+		"right_hand": "flanged_mace", "weapons": ["flanged_mace", "bearded_axe"],
+		"chest": "chainmail", "head": "closed_helmet", "left_hand": "reinforced_shield",
 		"hp": 70, "melee": 70, "ranged": 15,
 		"defense": 15, "ranged_defense": 15, "initiative": 98, "resolve": 100,
 		"loot": 120, "leader": true,
@@ -690,7 +703,7 @@ const CLASSES := {
 	# "natural_armor": added to the armor. "art": the looks they come in (see PixelArt.BEAST_ART).
 	"wolf": {
 		"title": "Wolf", "plural": "Wolves", "race": "beast",
-		"weapon": "bite", "body": "", "head": "",
+		"right_hand": "bite", "chest": "", "head": "",
 		"hp": 30, "melee": 55, "ranged": 0,
 		"defense": 15, "ranged_defense": 15, "initiative": 125, "resolve": 40,
 		"natural_armor": 1, "loot": 6,
@@ -699,7 +712,7 @@ const CLASSES := {
 	},
 	"warg": {
 		"title": "Warg", "plural": "Wargs", "race": "beast",
-		"weapon": "warg_bite", "body": "", "head": "",
+		"right_hand": "warg_bite", "chest": "", "head": "",
 		"hp": 56, "melee": 65, "ranged": 0,
 		"defense": 15, "ranged_defense": 10, "initiative": 118, "resolve": 60,
 		"natural_armor": 2, "loot": 24, "leader": true,
@@ -708,7 +721,7 @@ const CLASSES := {
 	},
 	"giant_spider": {
 		"title": "Giant Spider", "plural": "Giant Spiders", "race": "beast",
-		"weapon": "fangs", "body": "", "head": "",
+		"right_hand": "fangs", "chest": "", "head": "",
 		"hp": 40, "melee": 58, "ranged": 0,
 		"defense": 10, "ranged_defense": 10, "initiative": 108, "resolve": 50,
 		"natural_armor": 2, "loot": 10,
@@ -717,7 +730,7 @@ const CLASSES := {
 	},
 	"spider_broodmother": {
 		"title": "Spider Broodmother", "plural": "Spider Broodmothers", "race": "beast",
-		"weapon": "brood_fangs", "body": "", "head": "",
+		"right_hand": "brood_fangs", "chest": "", "head": "",
 		"hp": 76, "melee": 66, "ranged": 0,
 		"defense": 10, "ranged_defense": 5, "initiative": 100, "resolve": 80,
 		"natural_armor": 3, "loot": 40, "leader": true,
@@ -814,6 +827,7 @@ const BEAST_LOOK_NAMES := {
 ## Without "hair" or without names, uses the human lists (HAIR_COLORS, FIRST_NAMES, EPITHETS, FEMALE_...).
 ## "female_share": chance that one of them is a woman (0 where there is no woman's art yet: the code figure
 ## would look like a man).
+## "body": the body type, which decides the gear slots (see BODY_TYPES); humanoid without it.
 const RACES := {
 	"human": {
 		"name": "Human", "plural": "Humans", "adjective": "",
@@ -847,7 +861,7 @@ const RACES := {
 	},
 	"centaur": {
 		"name": "Centaur", "plural": "Centaurs", "adjective": "Centaur",
-		"frequency": 6, "price_mult": 1.7,
+		"frequency": 6, "price_mult": 1.7, "body": "centaur",
 		"mods": {"max_hp": 10, "melee_defense": -5, "initiative": 5}, "trait": "gallop",
 		"first_names": ["Arcadius", "Boreas", "Chrysanthus", "Euric", "Galen", "Theodosius", "Sixtus",
 			"Leontius", "Philotheus"],
@@ -899,7 +913,7 @@ const RACES := {
 		"epithets": ["the Barrow-King", "Graveborn", "Frostbeard", "the Hollow", "Coldhand", "the Unburied"],
 	},
 	"beast": {
-		"name": "Beast", "plural": "Beasts", "adjective": "", "playable": false, "named": false,
+		"name": "Beast", "plural": "Beasts", "adjective": "", "playable": false, "named": false, "body": "beast",
 		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "",
 	},
 	# Things on the battlefield that do not fight: the wagon of a valuable cargo (ContractTypes "cargo").
@@ -1115,10 +1129,20 @@ static func item(id: String) -> Dictionary:
 	return ARMORS.get(id, {})
 
 
+## The slot an item goes in (see GEAR_SLOTS): "right_hand" for every weapon. "" if it does not exist.
 static func item_slot(id: String) -> String:
 	if WEAPONS.has(id):
-		return "weapon"
+		return "right_hand"
 	return ARMORS.get(id, {}).get("slot", "")
+
+
+## Can a body of this type wear the item? Needs the item's slot and, if it lists them, one of its "fit" bodies.
+static func item_fits(id: String, body_type: String) -> bool:
+	var slot := item_slot(id)
+	if slot == "" or not BODY_TYPES.get(body_type, []).has(slot):
+		return false
+	var fit = item(id).get("fit", [])
+	return not (fit is Array and not fit.is_empty() and not fit.has(body_type))
 
 
 ## The names and descriptions in these tables are in English; the functions below give them
@@ -1166,8 +1190,8 @@ static func sell_price(id: String) -> int:
 
 
 ## Weapon that takes both hands (no shield allowed).
-static func is_two_handed(weapon_id: String) -> bool:
-	return bool(WEAPONS.get(weapon_id, {}).get("two_handed", false))
+static func is_two_handed(id: String) -> bool:
+	return bool(WEAPONS.get(id, {}).get("two_handed", false))
 
 
 ## Short item summary: "damage 10-16, 4 AP", "armor 3, weight 6" or "defense +10, ...".
@@ -1184,7 +1208,7 @@ static func item_summary(id: String) -> String:
 	var a := item(id)
 	if a.is_empty():
 		return ""
-	if a["slot"] == "shield":
+	if a["slot"] == "left_hand":
 		return Loc.t("defense +%d, ranged +%d, weight %d") % [a["defense"], a["ranged_defense"], a["weight"]]
 	var text := Loc.t("armor %d, weight %d") % [a["armor"], a["weight"]]
 	if a.has("type"):

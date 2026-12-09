@@ -136,8 +136,8 @@ func refresh_roster() -> void:
 	# Only redraws when something visible changed (health, level, gear...).
 	var sig := ""
 	for m in Game.company:
-		sig += "%s:%d/%d:%d:%d:%d:%s%s%s%s:%d;" % [m.display_name, m.hp, m.max_hp, m.level, m.level_ups, m.talent_points,
-			m.weapon_id, m.body_id, m.head_id, m.shield_id, m.injuries.size()]
+		sig += "%s:%d/%d:%d:%d:%d:%s:%d;" % [m.display_name, m.hp, m.max_hp, m.level, m.level_ups, m.talent_points,
+			str(m.equipment), m.injuries.size()]
 	if sig == _roster_signature:
 		return
 	_roster_signature = sig

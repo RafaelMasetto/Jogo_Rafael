@@ -82,11 +82,11 @@ func _test_combatants() -> void:
 		var info: Dictionary = GameData.CLASSES[class_id]
 		var c := Combatant.create(class_id, _rng, true)
 		_check(c.race_id == GameData.class_race(class_id), "%s is born a %s" % [class_id, c.race_id])
-		_check(GameData.WEAPONS.has(c.weapon_id) and (not info.has("weapons") or info["weapons"].has(c.weapon_id)),
-			"%s wields one of its weapons (%s)" % [class_id, c.weapon_id])
+		_check(GameData.WEAPONS.has(c.gear("right_hand")) and (not info.has("weapons") or info["weapons"].has(c.gear("right_hand"))),
+			"%s wields one of its weapons (%s)" % [class_id, c.gear("right_hand")])
 		_check(PixelArt.unit_texture(c, GameData.TEAM_ENEMY) != null, "%s has a figure" % class_id)
 		if c.is_beast():
-			_check(c.body_id == "" and c.head_id == "" and c.shield_id == "" and GameData.is_natural(c.weapon_id),
+			_check(c.gear("chest") == "" and c.gear("head") == "" and c.gear("left_hand") == "" and GameData.is_natural(c.gear("right_hand")),
 				"%s: a beast has fangs and wears nothing" % class_id)
 			_check(info["art"].has(c.look_id) and ResourceLoader.exists(PixelArt.BEAST_DIR + c.look_id + ".png"),
 				"%s: has a beast look (%s)" % [class_id, c.look_id])
@@ -102,19 +102,19 @@ func _test_combatants() -> void:
 	_check(orc.has_trait("thick_skin") and orc.total_armor() == 2 + GameData.THICK_SKIN_ARMOR, "orcs have thick skin")
 	# The same orc in a different team colour, and an orc vs a human: different figures.
 	var human := Combatant.create("raider", _rng, true)
-	human.weapon_id = orc.weapon_id
-	human.body_id = orc.body_id
-	human.head_id = orc.head_id
-	human.shield_id = orc.shield_id
+	human.set_gear("right_hand", orc.gear("right_hand"))
+	human.set_gear("chest", orc.gear("chest"))
+	human.set_gear("head", orc.gear("head"))
+	human.set_gear("left_hand", orc.gear("left_hand"))
 	human.hair_color = orc.hair_color
 	_check(PixelArt.unit_texture(orc, 1).get_image().get_data() != PixelArt.unit_texture(human, 1).get_image().get_data(),
 		"an orc does not look like a human")
 	var goblin := Combatant.create("goblin_skirmisher", _rng, true)
-	for field in ["weapon_id", "body_id", "head_id", "shield_id"]:
-		goblin.set(field, human.get(field))  # the same gear, so only the body differs
+	for slot in GameData.GEAR_SLOTS:
+		goblin.set_gear(slot, human.gear(slot))  # the same gear, so only the body differs
 	for person in [goblin, human]:
 		person.sex = "male"
-		person.head_id = ""  # a goblin's tall red cap would stand above a man's hood
+		person.set_gear("head", "")  # a goblin's tall red cap would stand above a man's hood
 	_check(PixelArt.unit_texture(goblin, 1).get_image().get_data() != PixelArt.unit_texture(human, 1).get_image().get_data(),
 		"a goblin does not look like a man")
 	# Their bodies (a hair look or a tall cap can stand above a man's head).
@@ -170,18 +170,18 @@ func _test_battle_rules() -> void:
 
 	# Piercing: the flanged mace ignores 2 points of armor, a sword none.
 	var lord := _add_unit(b, "draugr_lord", GameData.TEAM_ENEMY, Vector2i(5, 5))
-	lord.data.weapon_id = "flanged_mace"
+	lord.data.set_gear("right_hand", "flanged_mace")
 	var armor := merc.data.total_armor()
 	var mult := b.damage_mult(lord, merc)
 	_check(b.damage_range(lord, merc).x == maxi(1, int(round(11 * mult)) - maxi(0, armor - 2)), "a flanged mace ignores 2 armor")
-	lord.data.weapon_id = "rusted_sword"
+	lord.data.set_gear("right_hand", "rusted_sword")
 	_check(b.damage_range(lord, merc).x == maxi(1, int(round(8 * mult)) - armor), "a rusted sword does not pierce")
 
 	# Nimble: free attacks against goblins are harder.
 	var gob := _add_unit(b, "goblin_skirmisher", GameData.TEAM_ENEMY, Vector2i(2, 3))
 	var raider := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(3, 4))
 	gob.data.melee_defense = raider.data.melee_defense
-	gob.data.shield_id = raider.data.shield_id
+	gob.data.set_gear("left_hand", raider.data.gear("left_hand"))
 	var vs_goblin := b.hit_chance(merc, gob, merc.cell, gob.cell, true)
 	var vs_raider := b.hit_chance(merc, raider, merc.cell, raider.cell, true)
 	_check(vs_goblin == vs_raider - GameData.NIMBLE_DODGE or vs_goblin == 5, "goblins dodge free attacks (%d vs %d)" % [vs_goblin, vs_raider])

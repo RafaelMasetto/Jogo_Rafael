@@ -620,7 +620,7 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	if doll != null:
 		return doll
 	var look: Dictionary = GameData.CLASSES[c.class_id]["look"]
-	var key := "unit|%s|%s|%s|%s|%s|%s|%d|%s" % [c.race_id, c.class_id, c.weapon_id, c.body_id, c.head_id, c.shield_id, team, c.hair_color.to_html()]
+	var key := "unit|%s|%s|%s|%d|%s" % [c.race_id, c.class_id, c.gear_key(), team, c.hair_color.to_html()]
 	if _cache.has(key):
 		return _cache[key]
 
@@ -652,11 +652,11 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 		layers.append(BODY)
 		if c.race_id == "skeleton":
 			layers.append(SKELETON_BONES)
-	if BODY_ARMOR_SPRITES.has(c.body_id):
-		layers.append(_at(BODY_ARMOR_SPRITES[c.body_id], off))
+	if BODY_ARMOR_SPRITES.has(c.gear("chest")):
+		layers.append(_at(BODY_ARMOR_SPRITES[c.gear("chest")], off))
 	if c.race_id == "dwarf":
 		layers.append(DWARF_BEARD)
-	var head_look: String = GameData.item(c.head_id).get("look", "")
+	var head_look: String = GameData.item(c.gear("head")).get("look", "")
 	match head_look:
 		"helmet":
 			layers.append(_at(HELMET, off))
@@ -677,7 +677,7 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 		layers.append(_at(MASK, off))
 	if look.get("plume", false):
 		layers.append(_at(PLUME, off))
-	var shield_look: String = GameData.item(c.shield_id).get("look", "")
+	var shield_look: String = GameData.item(c.gear("left_hand")).get("look", "")
 	if SHIELD_SPRITES.has(shield_look):
 		layers.append(_at(SHIELD_SPRITES[shield_look], off))
 	layers.append(_at(WEAPON_SPRITES.get(c.weapon()["sprite"], SWORD), off))
@@ -1235,9 +1235,9 @@ static func item_texture(id: String) -> Texture2D:
 	var layers: Array = []
 	var region := Rect2i()
 	match GameData.item_slot(id):
-		"weapon":
+		"right_hand":
 			layers = [WEAPON_SPRITES.get(GameData.item(id).get("sprite", ""), SWORD)]
-		"body":
+		"chest":
 			layers = [BODY]
 			if BODY_ARMOR_SPRITES.has(id):
 				layers.append(BODY_ARMOR_SPRITES[id])
@@ -1252,7 +1252,7 @@ static func item_texture(id: String) -> Texture2D:
 				"hood":
 					layers.append(HOOD)
 			region = Rect2i(4, 1, 8, 9)
-		"shield":
+		"left_hand":
 			# Loose shield: the colored face takes the market's neutral color.
 			layers = [SHIELD_SPRITES.get(GameData.item(id).get("look", ""), ROUND_SHIELD)]
 	var img := _compose_image(layers, pal, Vector2i(16, 20))

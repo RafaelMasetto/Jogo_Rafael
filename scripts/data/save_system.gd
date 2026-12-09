@@ -32,7 +32,9 @@ extends RefCounted
 ## combatants, "ambush_id"); offers on the boards carry their client too.
 ## v17: valuable cargo ("cargo") and town defense: raids ("raid_cell", "raid_day" on a warband) and sacked
 ## settlements ("sacked_until").
-const SAVE_VERSION := 17
+## v18: seven gear slots: each combatant's "equipment" (slot -> item) instead of "weapon_id", "body_id",
+## "head_id" and "shield_id" (older saves load into the new slots, see Combatant.from_dict).
+const SAVE_VERSION := 18
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

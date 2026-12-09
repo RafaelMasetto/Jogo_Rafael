@@ -102,7 +102,7 @@ func _test_talent_tree() -> void:
 		_check(GameData.WEAPON_FAMILIES.has(str(GameData.WEAPONS[weapon_id].get("family", ""))), "weapon %s has a known type" % weapon_id)
 	for armor_id in GameData.ARMORS:
 		var a: Dictionary = GameData.ARMORS[armor_id]
-		_check((a["slot"] == "body") == a.has("type"), "%s: body armors and only they have a light/heavy type" % armor_id)
+		_check((a["slot"] == "chest") == a.has("type"), "%s: body armors and only they have a light/heavy type" % armor_id)
 	for class_id in GameData.PLAYER_CLASSES:
 		for branch in GameData.CLASSES[class_id].get("branches", []):
 			_check(GameData.TALENT_BRANCHES.has(branch), "%s suggests a real branch (%s)" % [class_id, branch])
@@ -129,19 +129,19 @@ func _test_talent_tree() -> void:
 	# Bonuses follow the gear.
 	var s := Combatant.create("swordsman", Game.rng, false)
 	s.talents = ["sword_drills", "parry", "dodge", "iron_hide", "quick_reflexes"]
-	s.weapon_id = "sword"
-	s.body_id = "chainmail"
+	s.set_gear("right_hand", "sword")
+	s.set_gear("chest", "chainmail")
 	var armor := s.total_armor()
 	_check(s.talent_active("parry") and s.talent_mod("defense") == 5, "with a sword in chainmail: only parry adds Defense")
 	_check(s.talent_mod("armor") == 2 and not s.talent_active("dodge"), "iron hide works in chainmail, dodge doesn't")
-	s.body_id = "leather_armor"
+	s.set_gear("chest", "leather_armor")
 	_check(s.total_armor() == armor - 3 + 2 - 2, "leather: armor 2 and no iron hide")
 	_check(s.talent_mod("defense") == 10 and s.talent_mod("ranged_defense") == 5, "leather: parry + dodge")
 	var init := s.initiative - s.weight_penalty()
 	_check(s.current_initiative() == init + 15, "quick reflexes: +15 Initiative in light armor")
-	s.unequip("body")
+	s.unequip("chest")
 	_check(s.armor_type() == "light" and s.talent_active("dodge"), "no body armor counts as light")
-	s.weapon_id = "crossbow"
+	s.set_gear("right_hand", "crossbow")
 	_check(s.weapon_family() == "crossbow" and s.branch_active("bows") and not s.branch_active("swords"), "a crossbow works the bow branch")
 
 	# Old mercenaries who learned a tier-2 talent before the tree keep it.
@@ -157,19 +157,19 @@ func _test_talent_tree() -> void:
 func _test_gear() -> void:
 	_new_campaign(12)
 	var m: Combatant = Game.company[0]  # swordsman: sword, chainmail, helmet, wooden shield
-	_check(m.weapon_id == "sword" and m.body_id == "chainmail" and m.head_id == "helmet" and m.shield_id == "wooden_shield", "the class's starting gear")
+	_check(m.gear("right_hand") == "sword" and m.gear("chest") == "chainmail" and m.gear("head") == "helmet" and m.gear("left_hand") == "wooden_shield", "the class's starting gear")
 	_check(m.total_armor() == 4 and m.gear_weight() == 11, "armor 4 and weight 11 (chainmail + helmet + shield)")
 	_check(m.current_initiative() == m.initiative - 11, "weight takes off initiative")
 
 	Game.stash.append("broadsword")
 	_check(Game.equip_from_stash(m, 0), "equip from the stash")
-	_check(m.weapon_id == "broadsword" and Game.stash == ["sword"], "the old sword goes back to the stash")
-	_check(Game.unequip_to_stash(m, "head") and m.head_id == "" and Game.stash.has("helmet"), "remove the helmet")
+	_check(m.gear("right_hand") == "broadsword" and Game.stash == ["sword"], "the old sword goes back to the stash")
+	_check(Game.unequip_to_stash(m, "head") and m.gear("head") == "" and Game.stash.has("helmet"), "remove the helmet")
 	_check(m.total_armor() == 3, "no helmet: armor 3")
-	_check(not Game.unequip_to_stash(m, "weapon") and m.weapon_id == "broadsword", "the weapon slot cannot be left empty")
+	_check(not Game.unequip_to_stash(m, "right_hand") and m.gear("right_hand") == "broadsword", "the weapon slot cannot be left empty")
 	_check(not Game.unequip_to_stash(m, "head"), "does not remove what is not worn")
 	Game.stash.append("plate_armor")
-	_check(Game.equip_from_stash(m, Game.stash.find("plate_armor")) and m.body_id == "plate_armor", "put on plate armor")
+	_check(Game.equip_from_stash(m, Game.stash.find("plate_armor")) and m.gear("chest") == "plate_armor", "put on plate armor")
 	_check(m.total_armor() == 5 and m.current_initiative() == m.initiative - 16, "plate: armor 5, weight 16 (with the shield)")
 	_check(not Game.equip_from_stash(m, 99), "an invalid index does not equip")
 
@@ -177,8 +177,70 @@ func _test_gear() -> void:
 	rng.seed = 3
 	var bandit := Combatant.create("raider", rng, true)
 	bandit.upgrade_gear(rng, 1.0)
-	_check(bandit.weapon_id == "war_axe" and bandit.body_id == "chainmail" and bandit.head_id == "helmet",
+	_check(bandit.gear("right_hand") == "war_axe" and bandit.gear("chest") == "chainmail" and bandit.gear("head") == "helmet",
 		"a strong warband upgrades its gear")
+	_test_slots()
+
+
+## The seven slots (step 8a): the tables, the bodies that have them and the saves that carry them.
+func _test_slots() -> void:
+	_check(GameData.GEAR_SLOTS.size() == 7 and GameData.GEAR_SLOTS.all(func(s): return GameData.SLOT_NAMES.has(s)), "seven slots, each with a name")
+	_check(GameData.BODY_TYPES["humanoid"] == GameData.GEAR_SLOTS, "a humanoid has all seven")
+	for id in GameData.ARMORS:
+		_check(GameData.GEAR_SLOTS.has(GameData.item_slot(id)) and GameData.item_slot(id) != "right_hand", "%s goes in a known slot" % id)
+	for id in GameData.WEAPONS:
+		_check(GameData.item_slot(id) == "right_hand", "%s goes in the right hand" % id)
+	for class_id in GameData.CLASSES:
+		var c: Dictionary = GameData.CLASSES[class_id]
+		for key in ["weapon", "body", "shield"]:
+			_check(not c.has(key), "class %s: no old gear key %s" % [class_id, key])
+		for slot in ["chest", "head", "left_hand"]:
+			var id := str(c.get(slot, ""))
+			_check(id == "" or GameData.item_slot(id) == slot, "class %s: %s in its own slot" % [class_id, id])
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8
+	var m := Combatant.create("swordsman", rng, false)
+	_check(m.gear("legs") == "" and m.gear("feet") == "" and m.gear("accessory") == "", "legs, feet and accessory start empty")
+	m.set_gear("head", "")
+	_check(not m.equipment.has("head"), "an empty slot leaves the dictionary")
+	m.set_gear("head", "hood")
+	_check(m.gear("head") == "hood" and m.gear_slots() == GameData.GEAR_SLOTS, "set_gear puts it on; a man has every slot")
+	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	_check(copy.equipment == m.equipment and not m.to_dict().has("weapon_id"), "the equipment goes through a save whole, without the old fields")
+	var junk := m.to_dict()
+	junk["equipment"]["legs"] = "helmet"  # a helmet on the legs, and a slot that does not exist
+	junk["equipment"]["tail"] = "hood"
+	var cleaned := Combatant.from_dict(junk)
+	_check(cleaned.gear("legs") == "" and not cleaned.equipment.has("tail"), "items in the wrong slot are dropped on load")
+
+	# A version 17 save: the four old fields go into their slots; the three new ones stay empty.
+	var old := m.to_dict()
+	old.erase("equipment")
+	old["weapon_id"] = "sword"
+	old["body_id"] = "leather_armor"
+	old["head_id"] = "helmet"
+	old["shield_id"] = "wooden_shield"
+	var loaded := Combatant.from_dict(old)
+	_check(loaded != null and loaded.gear("right_hand") == "sword" and loaded.gear("chest") == "leather_armor"
+		and loaded.gear("head") == "helmet" and loaded.gear("left_hand") == "wooden_shield" and loaded.equipment.size() == 4,
+		"a version 17 save loads into the new slots")
+	_check(loaded.initiative == m.initiative, "an old save keeps its initiative")
+
+	# A centaur has no legs or feet; a beast changes nothing but keeps its fangs.
+	var centaur := Combatant.create("spearman", rng, false, "centaur")
+	_check(centaur.body_type() == "centaur" and not centaur.has_slot("legs") and not centaur.has_slot("feet")
+		and centaur.has_slot("accessory") and centaur.gear_slots().size() == 5, "a centaur has five slots")
+	_check(centaur.can_equip("chainmail") and centaur.unequip("legs") == "", "a centaur wears a chest piece, has no legs to undress")
+	var wolf := Combatant.create("wolf", rng, true)
+	_check(wolf.body_type() == "beast" and wolf.gear_slots().is_empty() and GameData.is_natural(wolf.gear("right_hand")), "a wolf keeps its fangs and has no slots")
+	_check(not wolf.can_equip("sword") and not wolf.can_equip("hood") and wolf.equip("hood") == "" and wolf.gear("head") == "",
+		"a wolf puts nothing on")
+	_check(wolf.equip_block_reason("hood") != "", "and says why (%s)" % wolf.equip_block_reason("hood"))
+	_check(GameData.item_fits("chainmail", "humanoid") and GameData.item_fits("chainmail", "centaur") and not GameData.item_fits("chainmail", "beast"),
+		"item_fits follows the body's slots")
+	var wolf_copy := Combatant.from_dict(wolf.to_dict())
+	_check(wolf_copy != null and wolf_copy.gear("right_hand") == wolf.gear("right_hand"), "a saved wolf keeps its fangs")
 
 
 # ------------------------------------------------------------------ market
@@ -270,7 +332,7 @@ func _test_saves() -> void:
 	var m: Combatant = Game.company[1]
 	m.gain_xp(300, Game.rng)  # level 3, two levels to spend
 	Game.stash.append_array(["longbow", "hood"])
-	Game.unequip_to_stash(m, "body")
+	Game.unequip_to_stash(m, "chest")
 	var before := Game.to_save_dict()
 	_check(Game.save_game("slot_1"), "save with progression")
 	_new_campaign(15)
@@ -281,7 +343,7 @@ func _test_saves() -> void:
 	_check(loaded.level == 3 and loaded.level_ups == 2 and loaded.level_rolls.size() == GameData.LEVEL_UP_STATS.size(),
 		"level and rolls kept")
 	_check(Game.level_up(loaded, ["max_hp", "melee_skill", "melee_defense"]), "spend a level after loading")
-	_check(Game.stash.has("longbow") and loaded.body_id == "", "stash and gear kept")
+	_check(Game.stash.has("longbow") and loaded.gear("chest") == "", "stash and gear kept")
 	_check(Game.company[-2].race_id == "elf" and Game.company[-1].race_id == "winged", "races kept in the save")
 	_check(Game.world.towns.all(func(t): return t.kind == "castle" or t.favored_race != ""), "the towns' people kept in the save")
 
@@ -290,9 +352,8 @@ func _test_saves() -> void:
 	var old := before.duplicate(true)
 	old.erase("stash")
 	for cd in old["company"]:
-		cd.erase("body_id")
-		cd.erase("head_id")
-		cd.erase("shield_id")
+		cd["weapon_id"] = cd["equipment"]["right_hand"]  # version 1 had only the weapon
+		cd.erase("equipment")
 		cd.erase("level_ups")
 		cd.erase("level_rolls")
 		cd.erase("talents")
@@ -311,7 +372,7 @@ func _test_saves() -> void:
 	_check(Game.load_game("slot_2", false), "a version 1 save loads")
 	var first: Combatant = Game.company[0]
 	var cls: Dictionary = GameData.CLASSES[first.class_id]
-	_check(first.body_id == cls["body"] and first.head_id == cls["head"] and first.shield_id == cls["shield"], "an old save gets the class's gear")
+	_check(first.gear("chest") == cls["chest"] and first.gear("head") == cls["head"] and first.gear("left_hand") == cls.get("left_hand", ""), "an old save gets the class's gear")
 	_check(first.current_initiative() == 100, "the old save's initiative stays the same in battle")
 	_check(Game.stash.is_empty(), "an old save starts with an empty stash")
 	_check(Game.company.all(func(c): return c.race_id == "human"), "in an old save, everyone becomes human")
@@ -374,13 +435,13 @@ func _test_art() -> void:
 	rng.seed = 1
 	var m := Combatant.create("spearman", rng, false)
 	for id in ids:
-		if GameData.item_slot(id) == "shield":
+		if GameData.item_slot(id) == "left_hand":
 			m.equip("sword")  # shield only with a one-handed weapon
 		m.equip(id)
 		_check(m.gear(GameData.item_slot(id)) == id, "wears %s" % id)
 		_check(PixelArt.unit_texture(m, GameData.TEAM_PLAYER) != null, "figure with %s" % id)
 	var with_shield := PixelArt.unit_texture(m, GameData.TEAM_PLAYER).get_image()
-	m.unequip("shield")
+	m.unequip("left_hand")
 	var without := PixelArt.unit_texture(m, GameData.TEAM_PLAYER).get_image()
 	_check(with_shield.get_data() != without.get_data(), "the shield shows on the figure")
 
@@ -391,14 +452,14 @@ func _test_art() -> void:
 		for class_id in GameData.PLAYER_CLASSES:
 			for head in ["", "hood", "closed_helmet"]:
 				var c := Combatant.create(class_id, rng, false, race_id)
-				c.head_id = head
+				c.set_gear("head", head)
 				var tex := PixelArt.unit_texture(c, GameData.TEAM_ENEMY)
 				_check(tex != null and tex.get_width() > 0, "figure of %s %s %s" % [race_id, class_id, head])
 		# The same spearman (a man, with the same gear) in each race: PixelLab layers or the code drawing.
 		var plain := Combatant.create("spearman", rng, false, race_id)
 		plain.hair_color = Color("5a3a22")
 		plain.sex = "male"
-		plain.head_id = ""
+		plain.set_gear("head", "")
 		var img := PixelArt.unit_texture(plain, GameData.TEAM_PLAYER).get_image()
 		heights[race_id] = img.get_used_rect().size.y
 		images[race_id] = img
@@ -424,7 +485,7 @@ func _test_art() -> void:
 			c.class_id = "swordsman"
 			c.race_id = set_id.get_slice("_", 0)
 			c.sex = "female" if set_id.ends_with("_female") else "male"
-			c.weapon_id = "sword"
+			c.set_gear("right_hand", "sword")
 			c.hair_look = look
 			_check(Paperdoll.set_for(c) == set_id, "%s is drawn from its own layers" % set_id)
 			var img := PixelArt.unit_texture(c, GameData.TEAM_PLAYER).get_image()
@@ -439,12 +500,12 @@ func _test_art() -> void:
 	doll.sex = "male"
 	var dressed := {}
 	for body in ["", "gambeson", "leather_armor", "chainmail", "plate_armor"]:
-		doll.body_id = body
+		doll.set_gear("chest", body)
 		dressed[PixelArt.unit_texture(doll, GameData.TEAM_PLAYER).get_image().get_data()] = true
 	_check(dressed.size() == 5, "each body armour shows on the figure")
 	var heads := {}
 	for head in ["", "hood", "helmet", "closed_helmet"]:
-		doll.head_id = head
+		doll.set_gear("head", head)
 		heads[PixelArt.unit_texture(doll, GameData.TEAM_PLAYER).get_image().get_data()] = true
 	_check(heads.size() == 4, "each helmet shows on the figure")
 	var still := PixelArt.unit_texture(doll, GameData.TEAM_PLAYER)
@@ -526,11 +587,21 @@ func _test_company_ui() -> void:
 	var equip := _find_button(screen, "Equip")
 	if equip != null:
 		equip.pressed.emit()
-	_check(m.weapon_id == "axe" and Game.stash == ["sword"], "clicking Equip swaps the weapon")
-	var take_off := _find_button(screen, "Remove")
+	_check(m.gear("right_hand") == "axe" and Game.stash == ["sword"], "clicking Equip swaps the weapon")
+	# Seven compact slot rows; Remove only on what is worn, never on the right hand.
+	var rows := GameData.GEAR_SLOTS.map(func(slot): return screen.find_child("Slot_" + slot, true, false))
+	_check(rows.all(func(r): return r != null), "the sheet has a row for each of the seven slots")
+	if rows.all(func(r): return r != null):
+		for i in rows.size():
+			var slot: String = GameData.GEAR_SLOTS[i]
+			var has_remove: bool = _find_button(rows[i], "Remove") != null
+			_check(has_remove == (slot != "right_hand" and m.gear(slot) != ""), "slot %s: Remove only on worn gear, never the right hand" % slot)
+		_check(_has_label(rows[4], "—") and _has_label(rows[6], "—"), "empty legs and accessory show a dash")
+	var chest_row := screen.find_child("Slot_chest", true, false)
+	var take_off := _find_button(chest_row, "Remove") if chest_row != null else null
 	if take_off != null:
 		take_off.pressed.emit()
-	_check(m.body_id == "" and Game.stash.has("chainmail"), "clicking Remove stores the armor")
+	_check(m.gear("chest") == "" and Game.stash.has("chainmail"), "clicking Remove stores the armor")
 	screen.queue_free()
 
 

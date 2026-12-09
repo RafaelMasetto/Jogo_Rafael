@@ -248,11 +248,11 @@ func show_unit(u: BattleUnit) -> void:
 	for key in values:
 		_stat_labels[key].text = values[key]
 	_stat_labels["morale"].add_theme_color_override("font_color", MORALE_COLORS[u.morale])
-	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.weapon_id), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()]
-	_weapon_desc.text = GameData.item_desc(d.weapon_id)
+	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.gear("right_hand")), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()]
+	_weapon_desc.text = GameData.item_desc(d.gear("right_hand"))
 	_shield_label.visible = d.has_shield()
 	if d.has_shield():
-		_shield_label.text = tr("%s: defense +%d, ranged +%d") % [GameData.item_name(d.shield_id), d.shield_defense(false), d.shield_defense(true)]
+		_shield_label.text = tr("%s: defense +%d, ranged +%d") % [GameData.item_name(d.gear("left_hand")), d.shield_defense(false), d.shield_defense(true)]
 		if u.shield_wall:
 			_shield_label.text += "  ·  " + tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.talent_mod("shield_wall"))
 	# Race trait (always) and talents (if any).
@@ -809,11 +809,13 @@ func open_sheet(u: BattleUnit) -> void:
 
 	_sheet_box.add_child(HSeparator.new())
 	_sheet_box.add_child(UIStyle.label(tr("Gear"), 16, UIStyle.GOLD))
-	for slot in GameData.GEAR_SLOTS:
+	for slot in d.gear_slots():
 		var id := d.gear(slot)
+		if id == "" and not slot in ["left_hand", "head", "chest"]:
+			continue  # empty legs, feet and accessory take no room here (the Company screen shows them)
 		_sheet_box.add_child(UIStyle.label("%s: %s" % [GameData.slot_name(slot), GameData.item_name(id) if id != "" else "—"], 14))
 		var summary := GameData.item_summary(id)
-		if slot == "shield" and id == "" and d.is_two_handed():
+		if slot == "left_hand" and id == "" and d.is_two_handed():
 			summary = tr("the two-handed weapon takes both hands")
 		if summary != "":
 			_sheet_box.add_child(UIStyle.wrapped_label(summary, 13, UIStyle.MUTED))

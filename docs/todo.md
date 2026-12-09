@@ -7,21 +7,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 7d, better feedback, and with it all of step 7 (2026-12-09).
-- **In progress:** step 8a (the slot model and the Company screen, see *Art in the game* below), in another
-  Claude session on the work PC: branch `worktree-step-8a`, in the worktree `.claude/worktrees/step-8a`, started
-  from `bcd21e5` (before 7d). Its work is not on `main` and not pushed yet, so it is not on GitHub: do not start
-  8a again elsewhere. It must be merged with 7d (both change `battle.gd` and `battle_hud.gd`) before it lands.
-  It takes the next save version, 18.
+- **Last finished:** step 8a, the seven-slot gear model and the Company screen (2026-12-09, save version 18),
+  merged on top of 7d and 10a.
+- **In progress:** nothing half done on step 8.
 - **Also under way:** step 10 (art). 10a is done: the target is written down (`docs/world_art_prompts.md`): the
   figures keep today's size in art pixels and today's masters and gear, shown at 2x instead of 1.5x, with real
   animation frames; the first draft's 96 px figures are withdrawn. 10b (the test unit) spends PixelLab
   generations: about 32 before dressing, the dressing price known after the first animation (1 generation); the
   owner approves the total first. It touches no game code, so it can go on while step 8 does.
-- **Next:** step 8b once 8a is on `main`; 10b when the owner approves its price.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c and 7d. Worth a battle to check
-  the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn, the
-  shake on a heavy blow, hovering names in the log, the end window's table.
+- **Next:** step 8b, legs and feet are items (see *Art in the game* below); 10b when the owner approves its price.
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d and 8a. Worth a battle to
+  check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
+  the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
+  slot rows (Equip, Remove, a two-handed weapon).
 - **Loose ends:** the world art's last item (settlement window headers and event pictures) is open.
 
 ## Done
@@ -202,6 +200,22 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - *Keeping it our own*: nothing of it in the project or given to PixelLab; our lore, proportions, palette,
     square board and motion make the art ours;
   - the test unit (10b) planned and priced: about 32 generations before dressing.
+- **Step 8a: the slot model and the Company screen** (save version 18):
+  - a unit's gear is one `equipment` dictionary over seven slots (`GameData.GEAR_SLOTS`: right hand, left hand,
+    head, chest, legs, feet, accessory), read and written through `gear(slot)` and `set_gear(slot, id)`; the old
+    `weapon_id`/`body_id`/`head_id`/`shield_id` fields are gone, and the classes' starting gear uses the slot
+    names too (`right_hand`, `chest`, `head`, `left_hand`);
+  - body types (`GameData.BODY_TYPES`, a race's `"body"`): people have all seven slots, centaurs no legs or feet,
+    beasts none they can change (the fangs stay in the right hand); an item may list the bodies it `"fit"`s
+    (`GameData.item_fits`); the two-handed rule stays;
+  - armor and weight sum over every slot; strong warbands upgrade in the old slot order, so seeded warbands are
+    the same as before;
+  - older saves load into the new slots, with legs, feet and accessory empty (and the version 1 and 3 fixes
+    still apply);
+  - the Company screen shows the body's slots as compact rows with icons, empty ones greyed, the numbers cut
+    short with a tooltip, and *Remove* on every worn slot but the right hand; the battle sheet skips empty
+    legs, feet and accessory;
+  - the progression test at 967 checks (the tables, the bodies, old and new saves, the slot rows).
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -308,7 +322,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
    are done, so only the slots are left), in four parts, each played, tested and committed on its own. It changes
    `combatant.gd`, `game_data.gd`, `game.gd` and the saves, which step 6 is changing too, so it starts once 6a is
    committed and takes the next free save version then:
-   - **8a. The slot model and the Company screen.** A unit's gear becomes one `equipment` dictionary over seven
+   - ~~**8a. The slot model and the Company screen.**~~ Done (see *Done*). A unit's gear becomes one `equipment` dictionary over seven
      slots: right hand, left hand, head, chest, legs, feet, accessory (`GameData.GEAR_SLOTS`; `weapon`→`right_hand`,
      `body`→`chest`, `shield`→`left_hand`), read and written through `gear(slot)` and `set_gear(slot, id)`; the old
      `weapon_id`/`body_id`/`head_id`/`shield_id` fields go, with no aliases. Body types decide which slots a unit

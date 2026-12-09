@@ -23,7 +23,9 @@ extends RefCounted
 ## older contracts get a fresh deadline when loaded, see Game._upgrade_contract).
 ## v12: up to 3 contracts ("contracts", "next_contract_id") and several offers per board
 ## ("contract_offers"), each with an id; offers expire (see Game._refresh_contract_offers).
-const SAVE_VERSION := 12
+## v13: contract types (ContractTypes: "type", and "lair_id" for a lair; older contracts are against a
+## warband) and "reputation_events" (a stolen treasure sold, for the reputation of step 5c).
+const SAVE_VERSION := 13
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"
@@ -208,7 +210,8 @@ static func clean_offer(d) -> Dictionary:
 		return {}
 	var out: Dictionary = d.duplicate()
 	for key in ["party_id", "reward", "tier", "leagues", "direction", "days", "town_id", "accepted_day", "due_day",
-			"done_day", "army_size", "est_tier", "est_size", "id", "posted_day", "expires_day"]:
+			"done_day", "army_size", "est_tier", "est_size", "id", "posted_day", "expires_day", "lair_id", "treasure",
+			"sale", "captives", "change", "house_id", "day"]:
 		if out.has(key):
 			out[key] = int(out[key])
 	if out.has("done"):

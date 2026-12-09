@@ -11,8 +11,9 @@ extends Node
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/contracts_test.tscn
 ## With "-- --showcase", leaves two campaigns in user://saves_teste for screenshots of the window
 ## (--load=slot_1 --open-menu=quest --save-dir=user://saves_teste): slot 1, a contract whose warband
-## lost fighters in a retreat; slot 2, a fulfilled contract waiting for its pay; slot 4, three
-## contracts, one fulfilled (slot 3 belongs to the progression test's showcase).
+## lost fighters in a retreat; slot 2, a fulfilled contract waiting for its pay; slot 4, three kinds of
+## contract: a bounty, a lair to clear and a stolen treasure taken back (slot 3 belongs to the
+## progression test's showcase).
 
 var _failures: Array = []
 var _checks := 0
@@ -34,6 +35,14 @@ func _ready() -> void:
 	_test_several()
 	_test_several_saves()
 	_test_journal()
+	_test_type_boards()
+	_test_hunt()
+	_test_bounty()
+	_test_lair()
+	_test_stolen()
+	_test_rescue()
+	_test_type_saves()
+	_test_type_journal()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -61,7 +70,24 @@ func _start(seed_value: int) -> Town:
 	Game.gold = 100000
 	var town: Town = Game.world.towns[0]
 	Game.visit_town(town)
+	_warband_first(town)
 	return town
+
+
+## Puts a plain warband contract first on a board (the checks before step 5b expect one): the board's
+## own, or a new one against the nearest warband that is not beasts.
+func _warband_first(town: Town) -> void:
+	for i in town.contract_offers.size():
+		if ContractTypes.type_of(town.contract_offers[i]) == "warband":
+			town.contract_offers.push_front(town.contract_offers.pop_at(i))
+			return
+	var pos := Game.world.cell_center(town.cell)
+	var parties: Array = Game.world.parties.filter(func(p): return not ContractTypes.BEASTS.has(p.faction))
+	parties.sort_custom(func(a, b): return a.pos.distance_to(pos) < b.pos.distance_to(pos))
+	for p in parties:
+		if town.contract_offers.all(func(o): return int(o.get("party_id", -1)) != p.id):
+			town.contract_offers.push_front(Game._make_offer(town, p, "warband"))
+			return
 
 
 ## The battle against the contract's warband ends: "left" = the classes still standing (a retreat).
@@ -202,7 +228,7 @@ func _test_retreat_and_victory() -> void:
 	_check(_contract().get("done", false), "a victory fulfils the contract")
 	_check(int(_contract().get("done_day", -1)) == Game.day(), "the day it was fulfilled")
 	_check(Game.contract_target(_contract()) == null, "no target once beaten")
-	_check(Game.contract_status().begins_with("Contract fulfilled"), "the top bar: collect the pay")
+	_check(Game.contract_status().begins_with("Collect the pay in %s" % town.display_name), "the top bar: collect the pay: %s" % Game.contract_status())
 	_check(_last_log(4).contains("Contract fulfilled!"), "the journal says so")
 
 	var gold := Game.gold
@@ -326,11 +352,14 @@ func _visited_towns() -> Array:
 	return towns
 
 
-## Takes offers from the nearest boards until the company holds "count" contracts.
-func _take(count: int) -> void:
+## Takes offers from the nearest boards until the company holds "count" contracts; "bands_only":
+## only contracts against a warband (not a lair).
+func _take(count: int, bands_only := false) -> void:
 	for t in _visited_towns():
-		while Game.contracts.size() < count and Game.accept_contract(t, 0):
-			pass
+		var i := 0
+		while Game.contracts.size() < count and i < t.contract_offers.size():
+			if (bands_only and ContractTypes.targets_lair(t.contract_offers[i])) or not Game.accept_contract(t, i):
+				i += 1
 		if Game.contracts.size() >= count:
 			return
 
@@ -360,12 +389,12 @@ func _test_boards() -> void:
 		var parties := {}
 		for o in town.contract_offers:
 			ids[int(o["id"])] = true
-			parties[int(o["party_id"])] = true
+			parties[Game._target_key(o)] = true
 			if int(o["expires_day"]) != Game.day() + Game.OFFER_DAYS or int(o["posted_day"]) != Game.day():
 				all_good = false
-		if town.contract_offers.size() != mini(wanted, Game.world.parties.size()) or parties.size() != town.contract_offers.size():
+		if town.contract_offers.size() != wanted or parties.size() != town.contract_offers.size():
 			all_good = false
-	_check(all_good, "every board posts its count of offers, each against a different warband, for OFFER_DAYS")
+	_check(all_good, "every board posts its count of offers, each against a different target, for OFFER_DAYS")
 	var offer_total := 0
 	for t in Game.world.towns:
 		offer_total += t.contract_offers.size()
@@ -380,12 +409,12 @@ func _test_boards() -> void:
 	Game.advance_time(1.0, false)
 	Game.visit_town(town)
 	_check(town.contract_offers.all(func(o): return int(o["id"]) != first_id), "an expired offer comes down")
-	_check(town.contract_offers.size() == mini(town.offer_count(Game.day()), Game.world.parties.size()), "and new ones go up")
+	_check(town.contract_offers.size() == town.offer_count(Game.day()), "and new ones go up")
 
 
 func _test_several() -> void:
 	_start(52)
-	_take(3)
+	_take(3, true)
 	_check(Game.contracts.size() == 3, "the company takes up to three contracts")
 	var parties := {}
 	for c in Game.contracts:
@@ -423,11 +452,11 @@ func _test_several() -> void:
 	board.contract_offers.append(copy)
 	Game.visit_town(board)
 	_check(board.contract_offers.all(func(o): return int(o["party_id"]) != int(held["party_id"])), "a board drops an offer against a warband under contract")
-	_take(3)
+	_take(3, true)
 
 	# Every target is marked; the top bar follows the most urgent one.
 	for c in Game.contracts:
-		_check(Game.open_contract_against(int(c["party_id"])) == c, "the map knows the warband of the contract from %s" % c["town"])
+		_check(Game.open_contract_for(c) == c and Game.open_contract_against(int(c["party_id"])) == c, "the map knows the warband of the contract from %s" % c["town"])
 	Game.contracts[1]["due_day"] = Game.day() + 1
 	_check(Game.urgent_contract() == Game.contracts[1], "the most urgent contract: fewest days left")
 	var status := Game.contract_status()
@@ -517,7 +546,7 @@ func _test_journal() -> void:
 		_check(_has_text(view, tr("%d of %d contracts") % [3, Game.MAX_CONTRACTS]), "%s: the journal counts the contracts" % lang)
 		var listed := 0
 		for c in Game.contracts:
-			if _has_text(view, "◆ " + str(c["party_name"])):
+			if _has_text(view, str(c["party_name"])):
 				listed += 1
 		_check(listed == 3, "%s: the journal lists all three" % lang)
 		_check(view.selected() == Game.urgent_contract(), "%s: it opens on the most urgent" % lang)
@@ -532,6 +561,310 @@ func _test_journal() -> void:
 		add_child(view)
 		_check(view.selected() == other, "%s: the journal remembers the chosen contract" % lang)
 		view.free()
+	QuestView.selected_id = -1
+	Loc.set_language("en", false)
+
+
+# ------------------------------------------------------------------ contract types (step 5b)
+
+## Every board, on a few worlds: only the kinds its settlement posts, each fit for its target, with the
+## pay of its kind and what the kind needs (a chief, a treasure, captives, a lair).
+func _test_type_boards() -> void:
+	var seen := {}
+	var kinds_ok := true
+	var fits_ok := true
+	var pay_ok := true
+	var extras_ok := true
+	var texts_ok := true
+	var variety_ok := true
+	for s in [55, 56, 57, 58]:
+		_start(s)
+		for t in _visited_towns():
+			var town: Town = t
+			var types := {}
+			for o in town.contract_offers:
+				var type := ContractTypes.type_of(o)
+				seen[type] = true
+				types[type] = true
+				if not ContractTypes.BY_SETTLEMENT[town.kind].has(type):
+					kinds_ok = false
+				var lair := Game.world.lair_by_id(int(o.get("lair_id", -1)))
+				var party := Game.world.party_by_id(int(o.get("party_id", -1)))
+				var size := 0
+				if lair != null:
+					size = lair.garrison.size()
+					if party != null or not ContractTypes.lair_types(lair.faction()).has(type) or o.get("lair_kind") != lair.kind:
+						fits_ok = false
+				elif party != null:
+					size = party.army.size()
+					if not ContractTypes.party_types(party.faction, party.chief_class() != "").has(type):
+						fits_ok = false
+				else:
+					fits_ok = false
+				var tier := int(o["tier"])
+				var info: Dictionary = ContractTypes.TYPES[type]
+				if int(o["reward"]) != int(round((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]))) + int(info["bonus"]):
+					pay_ok = false
+				match type:
+					"bounty":
+						if party == null or str(o.get("chief", "")) != party.leader.display_name or o.get("chief_class") != party.chief_class():
+							extras_ok = false
+					"stolen":
+						if not o.has("treasure") or int(o.get("sale", 0)) <= int(o["reward"]):
+							extras_ok = false
+					"rescue":
+						if int(o.get("captives", 0)) < 2:
+							extras_ok = false
+				var text := Game.contract_offer_text(town, o)
+				if text == "" or not text.contains(town.display_name) or not text.contains("%d gold" % int(o["reward"])):
+					texts_ok = false
+			# A kind not on the board yet comes first: a board repeats a kind only if it must.
+			if types.size() < mini(town.contract_offers.size(), 2):
+				variety_ok = false
+	_check(kinds_ok, "each settlement posts only its kinds of contract")
+	_check(fits_ok, "each kind fits its target (beasts are hunted, lairs cleared, thieves and slavers...)")
+	_check(pay_ok, "the pay follows the target's size and strength and the kind's pay")
+	_check(extras_ok, "a bounty names its chief, stolen goods their treasure (worth more sold), a rescue its captives")
+	_check(texts_ok, "every offer reads with its giver and its pay")
+	_check(variety_ok, "a board mixes kinds of contract")
+	_check(seen.size() >= 5, "the boards post at least five kinds of contract (%s)" % [seen.keys()])
+
+
+## An offer of a kind against a warband of a faction made for it, put on the starting board and taken.
+func _take_band_contract(town: Town, type: String, faction: String, tier := 1) -> EnemyParty:
+	var party := Game.world.spawn_party(Game.rng, tier, faction)
+	if type == "bounty" and party.chief_class() == "":
+		party.army.append(str(GameData.faction(faction)["leader"]))
+	town.contract_offers.push_front(Game._make_offer(town, party, type))
+	_check(Game.accept_contract(town, 0), "a %s contract is taken" % type)
+	return party
+
+
+## The battle against a warband ends: "left" = the classes still standing (a retreat).
+func _fight_party(party: EnemyParty, outcome: int, left: Array = []) -> void:
+	Game.pending_battle = {"party_id": party.id, "lair_id": -1, "party_name": party.display_name, "loot": 0}
+	Game.finish_battle(outcome, {"enemies_left": left} if outcome == GameData.Outcome.RETREAT else {}, false)
+
+
+func _test_hunt() -> void:
+	var town := _start(61)
+	var pack := _take_band_contract(town, "hunt", "wolves")
+	var c := _contract()
+	_check(c["type"] == "hunt" and Game.contract_target(c) == pack, "a hunt is after the pack")
+	_check(Game.contract_status().begins_with("Beast hunt: "), "the top bar names the kind: %s" % Game.contract_status())
+	_check(ContractTypes.party_types("wolves", true) == ["hunt"] and ContractTypes.party_types("spiders", false) == ["hunt"],
+		"beasts are only ever hunted")
+	_fight_party(pack, GameData.Outcome.VICTORY)
+	_check(c.get("done", false) and _last_log(4).contains("Contract fulfilled!"), "the pack is dead: fulfilled")
+	_check(Game.travel_pace() == 1.0, "a hunt does not slow the company")
+
+
+func _test_bounty() -> void:
+	var town := _start(62)
+	var band := _take_band_contract(town, "bounty", "bandits", 2)
+	var c := _contract()
+	var chief := str(c.get("chief", ""))
+	var chief_class := str(c.get("chief_class", ""))
+	_check(chief != "" and chief == band.leader.display_name and GameData.CLASSES[chief_class].get("leader", false),
+		"a bounty names the chief and its class")
+	_check(Game.contract_offer_text(town, c).contains(chief), "the offer names the chief")
+	var others: Array = band.army.filter(func(id): return id != chief_class)
+	if others.is_empty():
+		others = ["raider"]
+	_fight_party(band, GameData.Outcome.RETREAT, [chief_class] + others)
+	_check(not c.get("done", false), "the chief got away: not done")
+	_fight_party(band, GameData.Outcome.RETREAT, others)
+	_check(c.get("done", false), "the chief fell, though the company withdrew: done")
+	_check(Game.world.party_by_id(band.id) != null, "the rest of the band is still out there")
+	_check(Game.contract_target(c) == null, "and no longer the target")
+	_check(_last_log(4).contains("%s is dead!" % chief), "the journal says the chief is dead")
+	var gold := Game.gold
+	Game.claim_contracts(town)
+	_check(Game.gold == gold + int(c["reward"]), "the bounty is paid")
+	# A plain warband contract is not done by a chief falling.
+	var band2 := _take_band_contract(town, "warband", "bandits", 2)
+	var c2 := _contract()
+	var chief2 := band2.chief_class()
+	_fight_party(band2, GameData.Outcome.RETREAT, band2.army.filter(func(id): return id != chief2) + ["raider"])
+	_check(not c2.get("done", false), "a warband contract needs the whole band beaten")
+
+
+func _test_lair() -> void:
+	var town := _start(63)
+	var lair: Lair = Game.world.lairs[0] if not Game.world.lairs.is_empty() else Game.world.add_lair(Game.rng, "bandit_camp", 0.0)
+	town.contract_offers.push_front(Game._make_offer(town, null, "lair", lair))
+	var offer: Dictionary = town.contract_offers[0]
+	_check(int(offer["party_id"]) == -1 and int(offer["lair_id"]) == lair.id and ContractTypes.targets_lair(offer), "a lair offer is against the lair")
+	_check(offer["party_name"] == lair.kind_name() and int(offer["tier"]) == lair.tier, "it names the lair and its strength")
+	_check(int(offer["days"]) == Game.contract_days(int(offer["leagues"])) + 2, "clearing a lair allows two more days")
+	_check(Game.accept_contract(town, 0), "the lair contract is taken")
+	var c := _contract()
+	_check(int(c["army_size"]) == lair.garrison.size() and c["faction"] == lair.faction(), "the garrison's size and faction")
+	_check(Game.open_contract_at(lair.id) == c and Game.open_contract_against(-1).is_empty(), "the map knows the lair is a target")
+	_check(Game.contract_lair(c) == lair and Game.contract_target(c) == null, "contract_lair() is the lair")
+	_check(Game.contract_target_pos(c) == Game.world.cell_center(lair.cell), "the journal shows the lair on the map")
+	_check(Game.accept_refusal(offer).contains("already under contract"), "no second contract against the same lair")
+	_check(WorldMap.contract_line(c).contains("Clear a lair"), "the lair's tooltip names the contract: %s" % WorldMap.contract_line(c))
+	# A battle against one of its warbands does not touch it; a retreat from the lair neither.
+	var band := Game.world.spawn_party(Game.rng, 1, lair.faction(), lair)
+	_fight_party(band, GameData.Outcome.VICTORY)
+	_check(not c.get("done", false), "beating a warband does not clear the lair")
+	Game.pending_battle = {"party_id": -1, "lair_id": lair.id, "party_name": "the lair", "loot": 0}
+	Game.finish_battle(GameData.Outcome.RETREAT, {"enemies_left": [lair.garrison[0]]}, false)
+	_check(not c.get("done", false) and Game.contract_lair(c) == lair, "a retreat from the lair: not done")
+	Game.pending_battle = {"party_id": -1, "lair_id": lair.id, "party_name": "the lair", "loot": 0}
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(c.get("done", false) and Game.world.lair_by_id(lair.id) == null, "the lair destroyed: done")
+	_check(Game.contract_target_pos(c) == Vector2.INF, "nothing left to show on the map")
+	# A lair destroyed by nobody's hand (it vanished): the contract is void.
+	Game.claim_contracts(town)
+	if Game.world.lairs.size() > 0:
+		var other: Lair = Game.world.lairs[0]
+		town.contract_offers.push_front(Game._make_offer(town, null, "lair", other))
+		Game.accept_contract(town, 0)
+		Game.world.remove_lair(other.id)
+		Game.advance_time(1.0, false)
+		_check(Game.open_contract_at(other.id).is_empty() and _last_log(3).contains("was not seen again"), "a lair that is gone voids its contract")
+
+
+func _test_stolen() -> void:
+	var town := _start(64)
+	var thieves := _take_band_contract(town, "stolen", "goblins")
+	var c := _contract()
+	var treasure := Game.contract_deed(c)
+	_check(ContractTypes.TREASURES.has(treasure), "the contract names the treasure: %s" % treasure)
+	_check(int(c["sale"]) == int(int(c["reward"]) * ContractTypes.SALE_FACTOR), "selling it would pay more")
+	_fight_party(thieves, GameData.Outcome.VICTORY)
+	_check(c.get("done", false) and _last_log(4).contains("took back %s" % treasure), "the treasure is taken back")
+	_check(Game.contract_done_text(c) == "Carry %s to %s" % [treasure, town.display_name], "the journal: carry it home")
+	_check(Game.contract_status().begins_with("Carry %s" % treasure), "the top bar: carry it home: %s" % Game.contract_status())
+	var elsewhere: Town = Game.world.towns[1]
+	_check(Game.treasures_to_sell(town).is_empty(), "the owner does not buy back its own treasure")
+	_check(Game.treasures_to_sell(elsewhere) == [c], "a buyer elsewhere would")
+	var gold := Game.gold
+	var price := Game.sell_treasure(elsewhere, int(c["id"]))
+	_check(price == int(c["sale"]) and Game.gold == gold + price, "sold for more than the pay")
+	_check(Game.contracts.is_empty(), "the contract is over")
+	var event: Dictionary = Game.reputation_events.back() if not Game.reputation_events.is_empty() else {}
+	_check(int(event.get("town_id", -1)) == town.id and int(event.get("change", 0)) == ContractTypes.SALE_REPUTATION
+		and int(event.get("house_id", -2)) == town.house_id, "the owner will remember (a reputation event)")
+	_check(_last_log(3).contains("will not forget it"), "the journal says so")
+	_check(Game.sell_treasure(elsewhere, int(c["id"])) == 0, "it cannot be sold twice")
+	# Brought back: the owner pays.
+	var thieves2 := _take_band_contract(town, "stolen", "bandits")
+	var c2 := _contract()
+	_fight_party(thieves2, GameData.Outcome.VICTORY)
+	gold = Game.gold
+	Game.claim_contracts(town)
+	_check(Game.gold == gold + int(c2["reward"]) and Game.contracts.is_empty(), "brought back, it is paid")
+	_check(_last_log(2).contains("back where it belongs"), "and the journal says so")
+	_check(Game.reputation_events.size() == 1, "bringing it back is no reputation event")
+
+
+func _test_rescue() -> void:
+	var town := _start(65)
+	_check(Game.travel_pace() == 1.0, "the company's usual pace")
+	var slavers := _take_band_contract(town, "rescue", "orcs")
+	var c := _contract()
+	_check(int(c.get("captives", 0)) >= 2, "people were taken")
+	_check(int(c["days"]) == Game.contract_days(int(c["leagues"])) + 1, "a rescue allows a day more")
+	_check(Game.travel_pace() == 1.0, "not slowed before they are freed")
+	_fight_party(slavers, GameData.Outcome.VICTORY)
+	_check(c.get("done", false) and _last_log(4).contains("The captives are free!"), "the captives are free")
+	_check(Game.travel_pace() == ContractTypes.CAPTIVE_PACE and ContractTypes.CAPTIVE_PACE < 1.0, "they slow the company a little")
+	_check(Game.contract_done_text(c) == "Bring the captives home to %s" % town.display_name, "the journal: bring them home")
+	Game.advance_time(float(Game.CONTRACT_MAX_DAYS + 3), false)
+	_check(not Game.contracts.is_empty(), "freed captives have no deadline")
+	Game.claim_contracts(town)
+	_check(Game.contracts.is_empty() and Game.travel_pace() == 1.0, "home: the company's pace again")
+	_check(_last_log(2).contains("The captives are home"), "the journal says they are home")
+	# Captives held at a lair.
+	if not Game.world.lairs.is_empty():
+		var lair: Lair = Game.world.lairs[0]
+		town.contract_offers.push_front(Game._make_offer(town, null, "rescue", lair))
+		_check(Game.contract_offer_text(town, town.contract_offers[0]).contains(lair.kind_name().to_lower()), "the offer names the lair")
+		Game.accept_contract(town, 0)
+		Game.pending_battle = {"party_id": -1, "lair_id": lair.id, "party_name": "the lair", "loot": 0}
+		Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+		_check(_contract().get("done", false), "freed from the lair")
+
+
+func _test_type_saves() -> void:
+	var town := _start(66)
+	_take_band_contract(town, "bounty", "orcs", 2)
+	var thieves := _take_band_contract(town, "stolen", "bandits")
+	var lair: Lair = Game.world.lairs[0]
+	town.contract_offers.push_front(Game._make_offer(town, null, "rescue", lair))
+	Game.accept_contract(town, 0)
+	_fight_party(thieves, GameData.Outcome.VICTORY)
+	Game.reputation_events.append({"town_id": 2, "house_id": -1, "change": -40, "day": 3, "why": "sold_treasure"})
+	var before: Array = Game.contracts.duplicate(true)
+	var data: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	_check(Game.apply_save_dict(data) and Game.contracts.size() == 3, "contracts of three kinds load back")
+	var same := true
+	for i in mini(3, Game.contracts.size()):
+		for key in before[i]:
+			var value = Game.contracts[i].get(key)
+			if value != before[i][key] or (before[i][key] is int and not value is int):
+				same = false
+	_check(same, "every field comes back (type, lair, chief, treasure, price, captives) with whole numbers")
+	_check(Game.contract_lair(Game.contracts[2]) == Game.world.lair_by_id(lair.id), "the lair after loading")
+	_check(Game.travel_pace() == 1.0 and Game.contracts[1].get("done", false), "the treasure is still carried")
+	var e: Dictionary = Game.reputation_events[0] if not Game.reputation_events.is_empty() else {}
+	_check(Game.reputation_events.size() == 1 and e.get("change") is int and int(e["change"]) == -40 and e["why"] == "sold_treasure",
+		"reputation events come back")
+	# A version 12 save: no kinds (every contract against a warband), no reputation events.
+	var old: Dictionary = data.duplicate(true)
+	old.erase("reputation_events")
+	for sc in old["contracts"]:
+		sc.erase("type")
+	_check(Game.apply_save_dict(old) and Game.reputation_events.is_empty(), "a version 12 save loads")
+	_check(Game.contracts[0]["type"] == "warband", "its contracts are against a warband")
+
+
+## The journal for each kind, open and done, in both languages: the kind, its own steps, and it fits.
+func _test_type_journal() -> void:
+	for lang in ["en", "pt_BR"]:
+		Loc.set_language(lang, false)
+		var town := _start(67)
+		var bands := {}
+		for type in ["hunt", "bounty", "stolen"]:
+			bands[type] = _take_band_contract(town, type, {"hunt": "spiders", "bounty": "bandits", "stolen": "orcs"}[type], 2)
+		var all_ok := true
+		for c in Game.contracts:
+			QuestView.selected_id = int(c["id"])
+			var view := QuestView.new()
+			add_child(view)
+			var type := ContractTypes.type_of(c)
+			if not _has_text(view, ContractTypes.type_name(type)) or not _fits(view):
+				all_ok = false
+				_check(false, "%s: the journal of a %s contract" % [lang, type])
+			view.free()
+		_check(all_ok, "%s: the journal names each kind and fits" % lang)
+		QuestView.selected_id = int(Game.contracts[1]["id"])
+		var view := QuestView.new()
+		add_child(view)
+		_check(_has_text(view, tr("Kill %s") % str(Game.contracts[1]["chief"])), "%s: a bounty's step names the chief" % lang)
+		view.free()
+		_fight_party(bands["stolen"], GameData.Outcome.VICTORY)
+		QuestView.selected_id = int(Game.contracts[2]["id"])
+		view = QuestView.new()
+		add_child(view)
+		_check(_has_text(view, Game.contract_done_text(Game.contracts[2])), "%s: the list says to carry the treasure home" % lang)
+		_check(_fits(view), "%s: a carried treasure fits" % lang)
+		view.free()
+		Game.contracts.clear()
+		var lair: Lair = Game.world.lairs[0]
+		for type in ["lair", "rescue"]:
+			town.contract_offers.push_front(Game._make_offer(town, null, type, lair))
+			Game.accept_contract(town, 0)
+			QuestView.selected_id = int(_contract()["id"])
+			view = QuestView.new()
+			add_child(view)
+			_check(_has_text(view, ContractTypes.type_name(type)) and _fits(view), "%s: a %s contract at a lair" % [lang, type])
+			_check(_map_buttons(view).size() == 2, "%s: the lair can be shown on the map" % lang)
+			view.free()
+			Game.contracts.clear()
 	QuestView.selected_id = -1
 	Loc.set_language("en", false)
 
@@ -636,13 +969,16 @@ func _make_showcase() -> void:
 	Game.advance_time(2.3, false)
 	_fight_target(GameData.Outcome.VICTORY)
 	Game.save_game("slot_2")
-	# Slot 4 (slot 3 is the progression test's): three contracts, one of them fulfilled.
-	_start(43)
-	_take(3)
+	# Slot 4 (slot 3 is the progression test's): three kinds of contract, a bounty and a lair still to
+	# do, and a stolen treasure taken back, carried home.
+	town = _start(43)
+	_take_band_contract(town, "bounty", "bandits", 2)
+	var lair: Lair = Game.world.lairs[0]
+	town.contract_offers.push_front(Game._make_offer(town, null, "lair", lair))
+	Game.accept_contract(town, 0)
+	var thieves := _take_band_contract(town, "stolen", "goblins")
 	Game.advance_time(1.2, false)
-	var beaten := Game.world.party_by_id(int(Game.contracts[1]["party_id"]))
-	Game.pending_battle = {"party_id": beaten.id, "lair_id": -1, "party_name": beaten.display_name, "loot": 0}
-	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_fight_party(thieves, GameData.Outcome.VICTORY)
 	Game.save_game("slot_4")
 	print("Showcase saved to %s, %s and %s" % [SaveSystem.slot_path("slot_1"), SaveSystem.slot_path("slot_2"),
 		SaveSystem.slot_path("slot_4")])

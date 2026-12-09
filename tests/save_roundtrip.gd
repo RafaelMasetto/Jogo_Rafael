@@ -130,7 +130,7 @@ func _run() -> void:
 	# --- the loaded world works (paths, warbands, contract)
 	world = Game.world
 	_check(not world.find_path(world.player_pos, world.towns[2].cell).is_empty(), "paths work after loading")
-	_check(Game.contracts.size() == 1 and world.party_by_id(int(Game.contracts[0]["party_id"])) != null, "the contract's warband exists")
+	_check(Game.contracts.size() == 1 and Game.contract_target_pos(Game.contracts[0]) != Vector2.INF, "the contract's target (warband or lair) exists")
 	_check(Game.company[0].hp == Game.company[0].max_hp - 7, "the wounded one is still wounded")
 	_check(Game.company[0] is Combatant and Game.company[0].weapon().has("name"), "sheets rebuilt")
 	var old_pos := world.player_pos

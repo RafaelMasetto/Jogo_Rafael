@@ -1,0 +1,137 @@
+class_name ContractTypes
+extends RefCounted
+## The kinds of contract a settlement posts (see Game._make_offer), what each pays and the marker
+## that shows its target on the map, on the board and in the journal.
+##   warband: deal with a warband, any settlement;
+##   hunt: a wolf pack or spider brood (beasts), villages;
+##   bounty: the named chief of a warband must fall, towns, cities and castles;
+##   lair: destroy a lair, cities and castles;
+##   stolen: a warband carries off a named treasure: beat it and carry the treasure back (or sell it
+##     elsewhere for more, and that settlement never forgets), towns and villages;
+##   rescue: a warband or a lair holds people taken from the settlement: free them and bring them home
+##     (they slow the company a little on the way), villages.
+
+## "name": shown on the board and in the journal. "pay": multiplies the usual pay. "bonus": gold on top.
+## "extra_days": more time than the distance alone gives. "color": its marker's colour.
+const TYPES := {
+	"warband": {"name": "Warband", "pay": 1.0, "bonus": 0, "extra_days": 0, "color": Color(0.95, 0.76, 0.3)},
+	"hunt": {"name": "Beast hunt", "pay": 0.85, "bonus": 0, "extra_days": 0, "color": Color(0.78, 0.6, 0.36)},
+	"bounty": {"name": "Bounty", "pay": 1.3, "bonus": 60, "extra_days": 1, "color": Color(0.88, 0.36, 0.3)},
+	"lair": {"name": "Clear a lair", "pay": 1.35, "bonus": 80, "extra_days": 2, "color": Color(0.9, 0.55, 0.25)},
+	"stolen": {"name": "Stolen goods", "pay": 1.1, "bonus": 40, "extra_days": 0, "color": Color(0.62, 0.74, 0.88)},
+	"rescue": {"name": "Rescue", "pay": 1.15, "bonus": 40, "extra_days": 1, "color": Color(0.62, 0.84, 0.56)},
+}
+const ORDER := ["warband", "hunt", "bounty", "lair", "stolen", "rescue"]
+
+## Which kinds of contract each kind of settlement posts.
+const BY_SETTLEMENT := {
+	"village": ["hunt", "rescue", "stolen", "warband"],
+	"town": ["bounty", "stolen", "warband", "hunt"],
+	"city": ["lair", "bounty", "warband"],
+	"castle": ["lair", "bounty", "warband"],
+}
+
+## Factions whose bands are beasts (hunted, never paid off as warbands), that have a named chief
+## (bounties), that steal and that take captives.
+const BEASTS := ["wolves", "spiders"]
+const CHIEFS := ["bandits", "orcs", "goblins"]
+const THIEVES := ["bandits", "orcs", "goblins"]
+const SLAVERS := ["bandits", "orcs", "goblins"]
+
+## The treasures a warband carries off ("the silver chalice"); the contract keeps the index.
+const TREASURES := ["the silver chalice", "the reliquary of the shrine", "the tithe chest", "the council's seal",
+	"the elder's ancestral sword", "the bridal crown", "the horn of the mead hall", "the book of names"]
+## Selling a stolen treasure pays this much more than bringing it back.
+const SALE_FACTOR := 1.75
+## How much selling it costs with the settlement that was owed it (for the reputation of step 5c).
+const SALE_REPUTATION := -40
+## The company's pace while captives travel with it.
+const CAPTIVE_PACE := 0.85
+
+
+static func type_of(d: Dictionary) -> String:
+	var t := str(d.get("type", "warband"))
+	return t if TYPES.has(t) else "warband"
+
+
+static func type_name(type: String) -> String:
+	return Loc.t(TYPES.get(type, TYPES["warband"])["name"])
+
+
+static func color(type: String) -> Color:
+	return TYPES.get(type, TYPES["warband"])["color"]
+
+
+static func treasure_name(index: int) -> String:
+	return Loc.t(TREASURES[posmod(index, TREASURES.size())])
+
+
+## Does a contract of this kind target a lair (and not a warband on the move)?
+static func targets_lair(d: Dictionary) -> bool:
+	return int(d.get("lair_id", -1)) >= 0
+
+
+## The kinds of contract a warband of this faction can be the target of.
+static func party_types(faction: String, has_chief: bool) -> Array:
+	if BEASTS.has(faction):
+		return ["hunt"]
+	var out: Array = ["warband"]
+	if has_chief and CHIEFS.has(faction):
+		out.append("bounty")
+	if THIEVES.has(faction):
+		out.append("stolen")
+	if SLAVERS.has(faction):
+		out.append("rescue")
+	return out
+
+
+## The kinds of contract a lair of this faction can be the target of.
+static func lair_types(faction: String) -> Array:
+	var out: Array = ["lair"]
+	if SLAVERS.has(faction):
+		out.append("rescue")
+	return out
+
+
+## Draws a contract's marker centred on "c": a diamond (warband), a claw-like triangle pointing down
+## (hunt), a ringed cross (bounty), a square (lair), a coin (stolen goods) or a ring (rescue).
+## "r" is about half its width.
+static func draw_marker(ci: CanvasItem, type: String, c: Vector2, r := 7.0) -> void:
+	var col := color(type)
+	var dark := Color(0.06, 0.04, 0.03)
+	match type:
+		"hunt":
+			var tri := PackedVector2Array([c + Vector2(-r, -r * 0.75), c + Vector2(r, -r * 0.75), c + Vector2(0, r)])
+			ci.draw_colored_polygon(tri, col)
+			tri.append(tri[0])
+			ci.draw_polyline(tri, dark, 1.0, true)
+		"bounty":
+			ci.draw_arc(c, r * 0.8, 0.0, TAU, 20, col, 2.5, true)
+			ci.draw_line(c + Vector2(-r, 0), c + Vector2(r, 0), col, 2.0, true)
+			ci.draw_line(c + Vector2(0, -r), c + Vector2(0, r), col, 2.0, true)
+		"lair":
+			var s := r * 0.8
+			ci.draw_rect(Rect2(c - Vector2(s, s), Vector2(s, s) * 2.0), col)
+			ci.draw_rect(Rect2(c - Vector2(s, s), Vector2(s, s) * 2.0), dark, false, 1.0)
+		"stolen":
+			ci.draw_circle(c, r * 0.85, col)
+			ci.draw_arc(c, r * 0.85, 0.0, TAU, 20, dark, 1.0, true)
+			ci.draw_arc(c, r * 0.45, 0.0, TAU, 14, dark, 1.0, true)
+		"rescue":
+			ci.draw_arc(c, r * 0.75, 0.0, TAU, 20, col, 3.0, true)
+		_:
+			var pts := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * 0.86, 0), c + Vector2(0, r), c + Vector2(-r * 0.86, 0)])
+			ci.draw_colored_polygon(pts, col)
+
+
+## A small control showing a contract's marker (for labels on the board and in the journal).
+static func marker_icon(type: String, size := 18.0, faded := false) -> Control:
+	var icon := Control.new()
+	icon.custom_minimum_size = Vector2(size, size)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if faded:
+		icon.modulate = Color(1, 1, 1, 0.55)
+	icon.tooltip_text = type_name(type)
+	icon.draw.connect(func(): draw_marker(icon, type, icon.size / 2.0, size * 0.38))
+	return icon

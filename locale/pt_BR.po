@@ -80,24 +80,12 @@ msgid "The company rested at the inn (%d gold). Everyone is healed."
 msgstr "A companhia descansou na estalagem (%d de ouro). Todos curados."
 
 #: scripts/autoload/game.gd
-msgid "Contract accepted: deal with %s (%d gold)."
-msgstr "Contrato aceito — alvo: %s (%d de ouro)."
-
-#: scripts/autoload/game.gd
 msgid "Contract reward received: %d gold."
 msgstr "Recompensa do contrato recebida: %d de ouro."
 
 #: scripts/autoload/game.gd
 msgid "No contract"
 msgstr "Sem contrato"
-
-#: scripts/autoload/game.gd
-msgid "Contract fulfilled: collect %d gold in %s"
-msgstr "Contrato cumprido: receba %d de ouro em %s"
-
-#: scripts/autoload/game.gd
-msgid "Contract: deal with %s (%d gold)"
-msgstr "Contrato — alvo: %s (%d de ouro)"
 
 #: scripts/autoload/game.gd
 msgid "%s of %s pays %d gold to deal with %s (%s), last seen some %d leagues to the %s."
@@ -1242,10 +1230,6 @@ msgstr "Descansar (%d de ouro)"
 #: scripts/ui/world_hud.gd
 msgid "Contract board"
 msgstr "Quadro de contratos"
-
-#: scripts/ui/world_hud.gd
-msgid "%s thanks you: %s won't trouble anyone again."
-msgstr "%s: «Obrigado! Com %s fora do caminho, ninguém mais será incomodado.»"
 
 #: scripts/ui/world_hud.gd
 msgid "Collect %d gold"
@@ -3272,10 +3256,6 @@ msgid "The company would have %d days to do it."
 msgstr "A companhia teria %d dias para cumpri-lo."
 
 #: scripts/ui/quest_view.gd
-msgid "Destroy the warband marked ◆ on the map, then return to %s for the pay."
-msgstr "Destrua o bando marcado com ◆ no mapa e depois volte a %s para receber o pagamento."
-
-#: scripts/ui/quest_view.gd
 msgid "The warband is beaten. Return to %s to collect the pay."
 msgstr "O bando foi derrotado. Volte a %s para receber o pagamento."
 
@@ -3475,6 +3455,186 @@ msgstr "%d dias"
 msgid "%s; last seen some %d leagues to the %s"
 msgstr "%s; visto por último a umas %d léguas a %s"
 
-#: scripts/world/world_map.gd
-msgid "◆ The target of your contract from %s"
-msgstr "◆ O alvo do seu contrato de %s"
+# Contract types (step 5b)
+msgid "Warband"
+msgstr "Bando"
+
+msgid "Beast hunt"
+msgstr "Caçada"
+
+msgid "Bounty"
+msgstr "Cabeça a prêmio"
+
+msgid "Clear a lair"
+msgstr "Limpar covil"
+
+msgid "Stolen goods"
+msgstr "Bens roubados"
+
+msgid "Rescue"
+msgstr "Resgate"
+
+msgid "the silver chalice"
+msgstr "o cálice de prata"
+
+msgid "the reliquary of the shrine"
+msgstr "o relicário do santuário"
+
+msgid "the tithe chest"
+msgstr "o baú do dízimo"
+
+msgid "the council's seal"
+msgstr "o selo do conselho"
+
+msgid "the elder's ancestral sword"
+msgstr "a espada ancestral do ancião"
+
+msgid "the bridal crown"
+msgstr "a coroa nupcial"
+
+msgid "the horn of the mead hall"
+msgstr "o chifre do salão de hidromel"
+
+msgid "the book of names"
+msgstr "o livro dos nomes"
+
+msgid "The %s is no more."
+msgstr "O %s não existe mais."
+
+msgid "Contract accepted (%s): %s, %d gold."
+msgstr "Contrato aceito (%s): %s, %d de ouro."
+
+msgid "%s is back where it belongs. Contract reward received: %d gold."
+msgstr "%s voltou para onde pertence. Recompensa do contrato recebida: %d de ouro."
+
+msgid "The captives are home with their kin. Contract reward received: %d gold."
+msgstr "Os cativos estão em casa com os seus. Recompensa do contrato recebida: %d de ouro."
+
+msgid "The company sold %s in %s for %d gold. %s will not forget it."
+msgstr "A companhia vendeu %s em %s por %d de ouro. %s não vai esquecer."
+
+msgid "the captives held by %s"
+msgstr "os cativos que %s mantém presos"
+
+msgid "Carry %s to %s"
+msgstr "Leve %s a %s"
+
+msgid "Bring the captives home to %s"
+msgstr "Leve os cativos de volta a %s"
+
+msgid "%s: %s (%d gold)"
+msgstr "%s: %s (%d de ouro)"
+
+msgid "%s is dead! Return to %s to collect the bounty of %d gold."
+msgstr "%s está morto! Volte a %s para receber o prêmio de %d de ouro."
+
+msgid "The company took back %s! Carry it to %s to collect %d gold, or sell it elsewhere for more."
+msgstr "A companhia recuperou %s! Leve a %s para receber %d de ouro, ou venda em outro lugar por mais."
+
+msgid "The captives are free! Bring them home to %s to collect %d gold; they slow the company a little."
+msgstr "Os cativos estão livres! Leve-os de volta a %s para receber %d de ouro; eles atrasam um pouco a companhia."
+
+msgid "%s of %s pays %d gold to hunt down %s (%s), last seen some %d leagues to the %s."
+msgstr "%s de %s: %d de ouro para quem caçar %s (%s), vista por último a umas %d léguas a %s."
+
+msgid "%s of %s puts a price of %d gold on the head of %s, who leads %s (%s), last seen some %d leagues to the %s."
+msgstr "%s de %s oferece %d de ouro pela cabeça de %s, que lidera %s (%s), visto por último a umas %d léguas a %s."
+
+msgid "%s of %s pays %d gold to destroy the %s some %d leagues to the %s (%s)."
+msgstr "%s de %s: %d de ouro para quem destruir o %s a umas %d léguas a %s (%s)."
+
+msgid "%s carried off %s from %s. %s pays %d gold to have it back; the thieves (%s) were last seen some %d leagues to the %s."
+msgstr "%s levou %s de %s. %s paga %d de ouro para tê-lo de volta; os ladrões (%s) foram vistos por último a umas %d léguas a %s."
+
+msgid "%s took people from %s. %s pays %d gold to bring them home; they are held by %s (%s), some %d leagues to the %s."
+msgstr "%s levou gente de %s. %s paga %d de ouro para trazê-los de volta; quem os mantém presos é %s (%s), a umas %d léguas a %s."
+
+msgid "%s; some %d leagues to the %s"
+msgstr "%s; a umas %d léguas a %s"
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "The beasts are dead. Return to %s to collect the pay."
+msgstr "As feras estão mortas. Volte a %s para receber o pagamento."
+
+msgid "%s is dead. Return to %s to collect the bounty."
+msgstr "%s está morto. Volte a %s para receber o prêmio."
+
+msgid "The %s is destroyed. Return to %s to collect the pay."
+msgstr "O %s foi destruído. Volte a %s para receber o pagamento."
+
+msgid "The company carries %s. Bring it to %s to collect the pay, or sell it elsewhere for more; %s would never forget it."
+msgstr "A companhia leva %s. Entregue em %s para receber o pagamento, ou venda em outro lugar por mais; %s nunca esqueceria."
+
+msgid "The captives walk with the company, slowing it a little. Bring them home to %s to collect the pay."
+msgstr "Os cativos seguem com a companhia e a atrasam um pouco. Leve-os de volta a %s para receber o pagamento."
+
+msgid "Hunt down %s, marked on the map, then return to %s for the pay."
+msgstr "Cace %s, marcada no mapa, e volte a %s para receber."
+
+msgid "Kill %s, who leads %s, then return to %s for the bounty. The rest of the band does not matter."
+msgstr "Mate %s, que lidera %s, e volte a %s para receber o prêmio. O resto do bando não importa."
+
+msgid "Destroy the %s marked on the map, then return to %s for the pay."
+msgstr "Destrua o %s marcado no mapa e volte a %s para receber."
+
+msgid "Beat %s and take back %s, then carry it to %s for the pay."
+msgstr "Derrote %s e recupere %s, depois leve a %s para receber."
+
+msgid "Free the people held by %s and bring them home to %s for the pay. They will slow the company a little."
+msgstr "Liberte as pessoas que %s mantém presas e leve-as de volta a %s para receber. Elas vão atrasar um pouco a companhia."
+
+msgid "Destroy the warband marked on the map, then return to %s for the pay."
+msgstr "Destrua o bando marcado no mapa e volte a %s para receber."
+
+msgid "Wanted: %s, its chief"
+msgstr "Procurado: %s, o chefe"
+
+msgid "Carries off: %s"
+msgstr "Levou: %s"
+
+msgid "Holds captives: %s"
+msgstr "Cativos: %s"
+
+msgid "Destroyed on day %d."
+msgstr "Destruído no dia %d."
+
+msgid "Destroyed."
+msgstr "Destruído."
+
+msgid "Hunt down %s"
+msgstr "Caçar %s"
+
+msgid "Kill %s"
+msgstr "Matar %s"
+
+msgid "Destroy the %s"
+msgstr "Destruir o %s"
+
+msgid "Take back %s from %s"
+msgstr "Recuperar %s de %s"
+
+msgid "Carry it to %s and collect %d gold"
+msgstr "Levar a %s e receber %d de ouro"
+
+msgid "Free the people held by %s"
+msgstr "Libertar as pessoas que %s mantém presas"
+
+msgid "Bring them home to %s and collect %d gold"
+msgstr "Levá-las de volta a %s e receber %d de ouro"
+
+msgid "%s thanks you for this: %s."
+msgstr "%s agradece por isto: %s."
+
+msgid "A buyer here would pay %d gold for %s, which the company owes to %s."
+msgstr "Um comprador aqui pagaria %d de ouro por %s, que a companhia deve a %s."
+
+msgid "Sell (%d gold)"
+msgstr "Vender (%d de ouro)"
+
+msgid "%s would never forget it: your standing there would drop hard."
+msgstr "%s nunca esqueceria: sua reputação lá cairia muito."
+
+msgid "◆ %s from %s: %s"
+msgstr "◆ %s de %s: %s"

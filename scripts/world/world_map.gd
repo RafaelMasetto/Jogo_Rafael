@@ -171,7 +171,7 @@ func _advance(dd: float) -> void:
 				_path_to_party(target_party)
 
 	var before := world.player_pos
-	world.player_pos = world.travel(world.player_pos, world.player_path, PLAYER_SPEED * dd)
+	world.player_pos = world.travel(world.player_pos, world.player_path, PLAYER_SPEED * Game.travel_pace() * dd)
 	player_token.face(world.player_pos.x - before.x)
 
 	var can_detect := Game.encounter_grace <= 0.0
@@ -287,6 +287,11 @@ func accept_contract(town: Town, index: int) -> void:
 
 func claim_contract(town: Town) -> void:
 	Game.claim_contracts(town)
+	hud.show_town(town)
+
+
+func sell_treasure(town: Town, contract_id: int) -> void:
+	Game.sell_treasure(town, contract_id)
 	hud.show_town(town)
 
 
@@ -530,7 +535,7 @@ func _update_hover() -> void:
 		var lines: Array = ["%s  (%s, %s)" % [party.display_name, party.faction_name(), party.strength_name().to_lower()], tr("Numbers: %s") % party.rough_army()]
 		var against := Game.open_contract_against(party.id)
 		if not against.is_empty():
-			lines.append(tr("◆ The target of your contract from %s") % against["town"])
+			lines.append(contract_line(against))
 		lines.append(tr("Click to attack"))
 		hud.set_tooltip("\n".join(lines))
 		return
@@ -559,8 +564,16 @@ func lair_tooltip(lair: Lair) -> String:
 	var out := world.bands_of(lair)
 	if out > 0:
 		lines.append(tr("%d of its warbands roam nearby") % out if out > 1 else tr("One of its warbands roams nearby"))
+	var against := Game.open_contract_at(lair.id)
+	if not against.is_empty():
+		lines.append(contract_line(against))
 	lines.append(tr("Click to attack (destroying it wins its hoard)"))
 	return "\n".join(lines)
+
+
+## A tooltip line on a contract's target: "◆ Bounty from Ashford: Gorbag Bloodaxe".
+static func contract_line(c: Dictionary) -> String:
+	return Loc.t("◆ %s from %s: %s") % [ContractTypes.type_name(ContractTypes.type_of(c)), str(c.get("town", "")), Game.contract_deed(c)]
 
 
 ## "Stonebury (Town) · the Heartlands / House Varn / People: humans and dwarves / Click to visit..."
@@ -780,6 +793,11 @@ func _draw_domains() -> void:
 
 func _draw_markers() -> void:
 	_draw_ping()
+	# A lair under contract: its contract's marker over it (warbands carry theirs, see MapToken).
+	for c in Game.contracts:
+		var lair := Game.contract_lair(c)
+		if lair != null:
+			ContractTypes.draw_marker(marker_layer, ContractTypes.type_of(c), world.cell_center(lair.cell) + Vector2(0, -38), 7.0)
 	if world.player_path.is_empty():
 		return
 	var prev := world.player_pos
@@ -924,10 +942,11 @@ func _sync_tokens() -> void:
 			party_tokens[party.id] = token
 		token.face(party.pos.x - token.position.x)
 		token.position = party.pos
-		var is_target: bool = not Game.open_contract_against(party.id).is_empty()
+		var against := Game.open_contract_against(party.id)
+		var marker := ContractTypes.type_of(against) if not against.is_empty() else ""
 		var badge := GameData.size_word(party.army.size())  # never the exact number
-		if token.highlight != is_target or token.badge != badge:
-			token.highlight = is_target
+		if token.marker != marker or token.badge != badge:
+			token.marker = marker
 			token.badge = badge
 			token.queue_redraw()
 	for id in party_tokens.keys():

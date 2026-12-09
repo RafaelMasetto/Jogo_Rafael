@@ -7,7 +7,8 @@ const SCALE := 2.0
 var sprite: Sprite2D
 var ring_color := Color.WHITE
 var badge := ""          # short text under the token: the company's size, or a word for a warband's
-var highlight := false   # golden diamond: contract target
+## A contract's target: the kind of contract (ContractTypes), whose marker floats over it; "" for none.
+var marker := ""
 ## A ready-made map token picture (WorldArt.token), drawn one art pixel per pixel. Otherwise the
 ## picture is a battle figure, drawn at half its battle size.
 var native := false
@@ -52,10 +53,8 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, radius, Color(0, 0, 0, 0.35))
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, ring_color, 3.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if highlight:
-		var c := Vector2(0, -50 if native else -42)
-		draw_colored_polygon(PackedVector2Array([
-			c + Vector2(0, -7), c + Vector2(6, 0), c + Vector2(0, 7), c + Vector2(-6, 0)]), Color(0.95, 0.76, 0.3))
+	if marker != "":
+		ContractTypes.draw_marker(self, marker, Vector2(0, -50 if native else -42), 7.0)
 	if badge != "":
 		var font := ThemeDB.fallback_font
 		# Wide enough for a word ("Throngs", "Multidões"), centred under the token.

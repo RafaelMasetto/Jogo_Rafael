@@ -276,13 +276,26 @@ func show_town(town: Town) -> void:
 	if not to_claim.is_empty():
 		var claim_row := HBoxContainer.new()
 		claim_row.add_theme_constant_override("separation", 10)
-		var beaten := ", ".join(to_claim.map(func(c): return str(c["party_name"])))
+		var deeds := ", ".join(to_claim.map(func(c): return Game.contract_deed(c)))
 		var pay: int = to_claim.reduce(func(total, c): return total + int(c["reward"]), 0)
-		claim_row.add_child(UIStyle.wrapped_label(tr("%s thanks you: %s won't trouble anyone again.") % [town.giver_title(), beaten]))
+		claim_row.add_child(UIStyle.wrapped_label(tr("%s thanks you for this: %s.") % [town.giver_title(), deeds]))
 		var claim := UIStyle.button(tr("Collect %d gold") % pay, 220)
 		claim.pressed.connect(map.claim_contract.bind(town))
 		claim_row.add_child(claim)
 		_modal_box.add_child(claim_row)
+	# Stolen treasures owed to another settlement: a buyer here pays more, and the owner never forgets.
+	for c in Game.treasures_to_sell(town):
+		var sell_row := HBoxContainer.new()
+		sell_row.add_theme_constant_override("separation", 10)
+		sell_row.add_child(ContractTypes.marker_icon("stolen"))
+		var price := int(c.get("sale", 0))
+		sell_row.add_child(UIStyle.wrapped_label(tr("A buyer here would pay %d gold for %s, which the company owes to %s.") % [
+			price, Game.contract_deed(c), str(c.get("town", ""))], 14, UIStyle.MUTED))
+		var sell := UIStyle.button(tr("Sell (%d gold)") % price, 220)
+		sell.tooltip_text = tr("%s would never forget it: your standing there would drop hard.") % str(c.get("town", ""))
+		sell.pressed.connect(map.sell_treasure.bind(town, int(c.get("id", -1))))
+		sell_row.add_child(sell)
+		_modal_box.add_child(sell_row)
 	if town.contract_offers.is_empty():
 		_modal_box.add_child(UIStyle.wrapped_label(tr("No contracts right now."), 14, UIStyle.MUTED))
 	for i in town.contract_offers.size():
@@ -318,12 +331,13 @@ func _offer_row(town: Town, index: int) -> Control:
 	text.tooltip_text = Game.contract_offer_text(town, offer)
 	text.mouse_filter = Control.MOUSE_FILTER_PASS
 	if offer.has("leagues"):
+		var type := ContractTypes.type_of(offer)
+		row.add_child(ContractTypes.marker_icon(type))
 		var days := int(offer.get("days", Game.contract_days(int(offer["leagues"]))))
-		text.add_child(UIStyle.trimmed_label("◆ %s  ·  %s  ·  %s" % [offer["party_name"], tr("%d gold") % int(offer["reward"]),
-			tr("%d days") % days], 15, UIStyle.TEXT))
-		text.add_child(UIStyle.trimmed_label(tr("%s; last seen some %d leagues to the %s") % [
-			Game.estimate_text(Game.offer_estimate(offer)), int(offer["leagues"]),
-			Game.direction_name(int(offer.get("direction", 0)))], 13, UIStyle.MUTED))
+		var what := str(offer.get("chief", offer["party_name"])) if type == "bounty" else str(offer["party_name"])
+		text.add_child(UIStyle.trimmed_label("%s: %s  ·  %s  ·  %s" % [ContractTypes.type_name(type), what,
+			tr("%d gold") % int(offer["reward"]), tr("%d days") % days], 15, UIStyle.TEXT))
+		text.add_child(UIStyle.trimmed_label(Game.offer_where_text(offer), 13, UIStyle.MUTED))
 	else:
 		text.add_child(UIStyle.wrapped_label(Game.contract_offer_text(town, offer)))
 	row.add_child(text)

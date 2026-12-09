@@ -52,6 +52,15 @@ func leader_class() -> String:
 	return army[0] if not army.is_empty() else "raider"
 
 
+## The class of its chief (a fighter marked "leader" in GameData.CLASSES), or "" if it has none:
+## beasts follow the strongest of the pack, and a band whose chief fell has none.
+func chief_class() -> String:
+	for class_id in army:
+		if GameData.CLASSES[class_id].get("leader", false):
+			return class_id
+	return ""
+
+
 func faction_name() -> String:
 	return GameData.faction_name(faction)
 

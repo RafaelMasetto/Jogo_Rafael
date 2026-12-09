@@ -100,13 +100,19 @@ func _list_entry(c: Dictionary, is_shown: bool) -> Control:
 	col.add_theme_constant_override("separation", 0)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(col)
-	var name_label := UIStyle.trimmed_label("◆ " + str(c.get("party_name", "")), 15, UIStyle.TEXT if is_shown else UIStyle.MUTED)
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 6)
+	name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(name_row)
+	name_row.add_child(ContractTypes.marker_icon(ContractTypes.type_of(c), 16.0, not is_shown))
+	var name_label := UIStyle.trimmed_label(str(c.get("party_name", "")), 15, UIStyle.TEXT if is_shown else UIStyle.MUTED)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(name_label)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_row.add_child(name_label)
 	var state := ""
 	var color := UIStyle.MUTED
 	if c.get("done", false):
-		state = tr("Collect the pay in %s") % str(c.get("town", ""))
+		state = Game.contract_done_text(c)
 		color = UIStyle.GOOD
 	else:
 		var left := Game.contract_days_left(c)
@@ -124,16 +130,20 @@ func _build_contract(into: VBoxContainer, c: Dictionary) -> void:
 	var done: bool = c.get("done", false)
 	var giver := Game.contract_town(c)
 	var town_name := str(c.get("town", ""))
-	var task := tr("Destroy the warband marked ◆ on the map, then return to %s for the pay.") % town_name
-	if done:
-		task = tr("The warband is beaten. Return to %s to collect the pay.") % town_name
-	var task_label := UIStyle.wrapped_label(task, 15, UIStyle.TEXT)
-	into.add_child(task_label)
+	var type := ContractTypes.type_of(c)
+	var task_row := HBoxContainer.new()
+	task_row.add_theme_constant_override("separation", 10)
+	into.add_child(task_row)
+	task_row.add_child(ContractTypes.marker_icon(type, 22.0))
+	var task_label := UIStyle.wrapped_label(_task_text(c, town_name), 15, UIStyle.TEXT)
+	task_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	task_row.add_child(task_label)
 
-	# The terms: reward, time left and when it was taken.
+	# The terms: the kind of work, reward, time left and when it was taken.
 	var terms := HBoxContainer.new()
 	terms.add_theme_constant_override("separation", 10)
 	into.add_child(terms)
+	terms.add_child(_term(tr("Kind"), ContractTypes.type_name(type), ContractTypes.color(type), ""))
 	terms.add_child(_term(tr("Reward"), tr("%d gold") % int(c.get("reward", 0)), UIStyle.GOLD, ""))
 	var days_left := Game.contract_days_left(c)
 	if done:
@@ -155,6 +165,40 @@ func _build_contract(into: VBoxContainer, c: Dictionary) -> void:
 	into.add_child(_progress(c, giver))
 
 
+## What the company was hired to do, or what is left to do once the deed is done.
+func _task_text(c: Dictionary, town_name: String) -> String:
+	var name := str(c.get("party_name", ""))
+	var deed := Game.contract_deed(c)
+	if c.get("done", false):
+		match ContractTypes.type_of(c):
+			"hunt":
+				return tr("The beasts are dead. Return to %s to collect the pay.") % town_name
+			"bounty":
+				return tr("%s is dead. Return to %s to collect the bounty.") % [deed, town_name]
+			"lair":
+				return tr("The %s is destroyed. Return to %s to collect the pay.") % [name.to_lower(), town_name]
+			"stolen":
+				return tr("The company carries %s. Bring it to %s to collect the pay, or sell it elsewhere for more; %s would never forget it.") % [
+					deed, town_name, town_name]
+			"rescue":
+				return tr("The captives walk with the company, slowing it a little. Bring them home to %s to collect the pay.") % town_name
+		return tr("The warband is beaten. Return to %s to collect the pay.") % town_name
+	match ContractTypes.type_of(c):
+		"hunt":
+			return tr("Hunt down %s, marked on the map, then return to %s for the pay.") % [name.to_lower(), town_name]
+		"bounty":
+			return tr("Kill %s, who leads %s, then return to %s for the bounty. The rest of the band does not matter.") % [
+				deed, name, town_name]
+		"lair":
+			return tr("Destroy the %s marked on the map, then return to %s for the pay.") % [name.to_lower(), town_name]
+		"stolen":
+			return tr("Beat %s and take back %s, then carry it to %s for the pay.") % [name, deed, town_name]
+		"rescue":
+			return tr("Free the people held by %s and bring them home to %s for the pay. They will slow the company a little.") % [
+				Game.target_phrase(c), town_name]
+	return tr("Destroy the warband marked on the map, then return to %s for the pay.") % town_name
+
+
 ## A small box: a caption, a big value and an optional note under it.
 func _term(caption: String, value: String, color: Color, note: String) -> Control:
 	var card := _card()
@@ -168,21 +212,26 @@ func _term(caption: String, value: String, color: Color, note: String) -> Contro
 	return card
 
 
-## The warband: its picture, name, strength, fighters, where it is and a "Show on map" button.
+## The target (a warband or a lair): its picture, name, what the rumours say, what the contract is
+## after there (the chief, the treasure, the captives), where it is and a "Show on map" button.
 func _target_card(c: Dictionary) -> Control:
 	var card := _card()
 	var col := _card_column(card, tr("Target"))
-	var party := Game.contract_target(c)
-	var faction := str(c.get("faction", party.faction if party != null else "bandits"))
-	# The faction's map token, not the chief's figure: the company only knows what the rumours say.
-	var picture := WorldArt.token(faction)
+	var type := ContractTypes.type_of(c)
+	var pos := Game.contract_target_pos(c)
+	var gone := pos == Vector2.INF
+	var faction := str(c.get("faction", "bandits"))
+	# A lair's picture, or the faction's map token, not the chief's figure: the company only knows
+	# what the rumours say.
+	var lair_kind := str(c.get("lair_kind", ""))
+	var picture: Texture2D = WorldArt.icon(lair_kind) if lair_kind != "" else WorldArt.token(faction)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	col.add_child(row)
 	if picture != null:
-		var frame := UIStyle.portrait(picture, Vector2(44, 56))
+		var frame := UIStyle.portrait(picture, Vector2(56, 56) if lair_kind != "" else Vector2(44, 56))
 		frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		if party == null:
+		if gone:
 			frame.modulate = Color(0.55, 0.5, 0.45)  # beaten: faded
 		row.add_child(frame)
 	var info := VBoxContainer.new()
@@ -191,20 +240,32 @@ func _target_card(c: Dictionary) -> Control:
 	row.add_child(info)
 	info.add_child(UIStyle.wrapped_label(str(c.get("party_name", "")), 17, UIStyle.TEXT))
 	info.add_child(UIStyle.wrapped_label(GameData.faction_name(faction), 13, UIStyle.MUTED))
-	if party == null:
+	match type:
+		"bounty":
+			info.add_child(UIStyle.wrapped_label(tr("Wanted: %s, its chief") % str(c.get("chief", "")), 13, ContractTypes.color(type)))
+		"stolen":
+			info.add_child(UIStyle.wrapped_label(tr("Carries off: %s") % Game.contract_deed(c), 13, ContractTypes.color(type)))
+		"rescue":
+			info.add_child(UIStyle.wrapped_label(tr("Holds captives: %s") % GameData.size_word(int(c.get("captives", 3))).to_lower(), 13,
+				ContractTypes.color(type)))
+	if gone:
 		var when := int(c.get("done_day", -1))
-		var beaten := tr("Beaten on day %d.") % when if when > 0 else tr("Beaten.")
+		var beaten := ""
+		if type == "lair":
+			beaten = tr("Destroyed on day %d.") % when if when > 0 else tr("Destroyed.")
+		else:
+			beaten = tr("Beaten on day %d.") % when if when > 0 else tr("Beaten.")
 		info.add_child(UIStyle.wrapped_label(beaten, 14, UIStyle.GOOD))
 		_fill(col)
 		return card
 	# Never the exact strength or how many: only rumours, in words (Game.rough_estimate).
 	info.add_child(UIStyle.wrapped_label(tr("By the rumours: %s") % Game.estimate_text(Game.offer_estimate(c)), 13, UIStyle.MUTED))
-	col.add_child(UIStyle.wrapped_label(tr("Distance: %s") % Game.direction_text(Game.world.player_pos, party.pos), 13, UIStyle.TEXT))
-	var near := Game.nearest_town(party.pos)
+	col.add_child(UIStyle.wrapped_label(tr("Distance: %s") % Game.direction_text(Game.world.player_pos, pos), 13, UIStyle.TEXT))
+	var near := Game.nearest_town(pos)
 	if near != null:
 		col.add_child(UIStyle.wrapped_label(tr("Near: %s (%s)") % [near.display_name, near.kind_name().to_lower()], 13, UIStyle.TEXT))
 	_fill(col)
-	col.add_child(_map_button(party.pos, str(c.get("party_name", ""))))
+	col.add_child(_map_button(pos, str(c.get("party_name", ""))))
 	return card
 
 
@@ -241,8 +302,8 @@ func _giver_card(town: Town, fallback_name: String, heading: String, is_giver :=
 	return card
 
 
-## The steps: taken, beat the warband (with a word for how many of it the company has already cut
-## down; it never learns how many are left), collect the pay.
+## The steps: taken, the deed (beat the warband, kill the chief, destroy the lair...; with a word for how
+## many of its fighters the company has already cut down: it never learns how many are left), the pay.
 func _progress(c: Dictionary, giver: Town) -> Control:
 	var done: bool = c.get("done", false)
 	var col := VBoxContainer.new()
@@ -252,13 +313,33 @@ func _progress(c: Dictionary, giver: Town) -> Control:
 	col.add_child(_step(Step.DONE, tr("Contract taken in %s on day %d") % [town_name, int(c.get("accepted_day", Game.day()))], null))
 	var fight_detail: Control = null
 	var party := Game.contract_target(c)
+	var lair := Game.contract_lair(c)
+	var left := party.army.size() if party != null else (lair.garrison.size() if lair != null else 0)
 	var band_size := int(c.get("army_size", 0))
-	if party != null and band_size > 0:
-		var fallen := band_size - party.army.size()
+	if left > 0 and band_size > 0:
+		var fallen := band_size - left
 		if fallen > 0:
 			fight_detail = UIStyle.wrapped_label(tr("Fallen in earlier fights: %s") % GameData.size_word(fallen), 13, UIStyle.MUTED)
-	col.add_child(_step(Step.DONE if done else Step.NOW, tr("Beat the warband"), fight_detail))
-	col.add_child(_step(Step.NOW if done else Step.LATER, tr("Collect %d gold in %s") % [int(c.get("reward", 0)), town_name], null))
+	var reward := int(c.get("reward", 0))
+	var deed := Game.contract_deed(c)
+	var name := str(c.get("party_name", ""))
+	var fight := tr("Beat the warband")
+	var finish := tr("Collect %d gold in %s") % [reward, town_name]
+	match ContractTypes.type_of(c):
+		"hunt":
+			fight = tr("Hunt down %s") % name.to_lower()
+		"bounty":
+			fight = tr("Kill %s") % deed
+		"lair":
+			fight = tr("Destroy the %s") % name.to_lower()
+		"stolen":
+			fight = tr("Take back %s from %s") % [deed, name]
+			finish = tr("Carry it to %s and collect %d gold") % [town_name, reward]
+		"rescue":
+			fight = tr("Free the people held by %s") % Game.target_phrase(c)
+			finish = tr("Bring them home to %s and collect %d gold") % [town_name, reward]
+	col.add_child(_step(Step.DONE if done else Step.NOW, fight, fight_detail))
+	col.add_child(_step(Step.NOW if done else Step.LATER, finish, null))
 	return col
 
 

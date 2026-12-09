@@ -155,9 +155,29 @@ Longer-term milestones are in the README (*Next steps*).
      up (their best contracts need Famous); from Proven on, taverns offer more and better recruits. The tier in
      the top bar and the company window, and a journal line for each new tier. A failed contract costs
      reputation, not Glory.
-6. **Allies in battle, escort and defense contracts:** allied units driven by the AI (caravan guards, militia,
-   a VIP who must survive); caravan guard between towns, bodyguard for important people, transporting a valuable
-   asset, town defense against a raid.
+6. **Allies in battle, escort and defense contracts**, in four parts, each played, tested and committed on its own:
+   - **6a. Allies in battle.** Fighters on the company's side whom the AI drives: a green ring under them, green
+     names in the log, their own colour in the turn order and *Ally* on their sheet. They surround, guard, pin and
+     steady or shake morale like anyone on the company's side, but take no orders, earn no XP and never join the
+     company. The battle is won when the enemies are beaten and lost when the company has no one left fighting
+     (allies still on the field carry its fallen off, as in a retreat). First use: a settlement where the company
+     is Liked or better sends its militia to a fight within a league of its walls (villages 2, towns 3, cities 4,
+     castles their men-at-arms); the encounter window says so before the fight. `--allies=` for the standalone
+     battle;
+   - **6b. Escorts: caravans and bodyguards.** A merchant's caravan (the merchant and 2-3 caravan guards) or an
+     important person (a noble, a priest or a reeve, with a retainer or two) travels to another settlement with the
+     company, slowing it a little; the road is watched (a warband is sent to waylay them). In every battle on the
+     way the guards fight as allies and the client is a **VIP**: a gold ring, never flees, the enemies go for them;
+     if the client falls, the contract fails at once. Guards who fall stay dead for the rest of the trip. Paid on
+     arrival; journal steps and a marker for the destination;
+   - **6c. Valuable cargo.** Carry a sealed strongbox, a load of silver or a relic to another settlement in time.
+     Thieves hear of it: one warband is sent to waylay the company and others give chase from farther away. In
+     battle the cargo wagon stands among the company: it cannot move or fight, and the enemies try to break into
+     it; if it is broken open, or the company retreats, the cargo is lost and the contract fails;
+   - **6d. Town defense.** A settlement learns a raid is coming: a warband marches on it and arrives on a known
+     day. The company can meet it on the road or wait at the walls, and there it fights at the settlement (fences
+     and houses for cover) with the militia beside it. If the raid finds the settlement undefended, it is sacked:
+     no recruits or market for a few days, and the contract fails.
 
 ## Combat
 7. **Combat improvements, quality of life and HUD:** to be planned (clearer information on screen,

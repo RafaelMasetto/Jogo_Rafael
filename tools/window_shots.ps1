@@ -77,7 +77,8 @@ $allWindows = @(
     @("market", "", 3, @("--new-game", $world, "--open-town", "--open-menu=market")),
     @("battle", "res://scenes/battle.tscn", 2, @("--seed=5", "--mouse=700,330")),
     @("battle_mid", "res://scenes/battle.tscn", 14, @("--seed=5", "--autoplay-rounds=3")),
-    @("retreat", "res://scenes/battle.tscn", 3, @("--seed=5", "--open-menu=retreat"))
+    @("retreat", "res://scenes/battle.tscn", 3, @("--seed=5", "--open-menu=retreat")),
+    @("battle_keys", "res://scenes/battle.tscn", 3, @("--seed=5", "--open-menu=keys"))
 )
 
 $shapeNames = @($allShapes.Keys | Where-Object { $Shapes.Count -eq 0 -or $Shapes -contains $_ })

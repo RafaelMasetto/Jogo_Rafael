@@ -144,6 +144,16 @@ Longer-term milestones are in the README (*Next steps*).
   - the turn order and the board light each other up; a thin grey armor bar under the health bar;
   - right click on a unit or its portrait: its full sheet (stats, gear, trait, talents, wounds), over the fight;
   - `--hold-alt`, `--open-menu=sheet`; the combat test at 216 checks.
+- **Step 7b: fewer clicks** (`Battle.strike_targets`, `BattleSettings`):
+  - a click on an enemy out of reach walks to the best tile (`strike_plan`) and strikes; a way past a free attack
+    asks first (*Go anyway* / *Stay*), and a free attack that stops the move stops the blow too;
+  - `Tab` / `Shift+Tab` go through the enemies the man can strike this turn (in reach first, by chance), shown as
+    if hovered with the tooltip by them; `Enter` strikes the picked one (or the one under the mouse); a focused
+    button no longer swallows them;
+  - an option (Options, *Battle*, kept in `settings.cfg`): the turn ends by itself when nothing is left to do, or
+    waits for `Space`; `Enter` no longer ends the turn;
+  - `F1` or the `?` button by the hint: the list of battle keys; `--open-menu=keys`;
+  - the combat test at 218 checks, a new battle input test (real key events, 12 checks).
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -234,7 +244,7 @@ Longer-term milestones are in the README (*Next steps*).
      turn order lights up that unit on the board, and hovering a unit lights up its portrait. The health bar shows
      armor as a second, grey bar. Hovering an enemy out of reach shows the path to it and the AP left to strike.
      A right click on any unit opens its full sheet (gear, talents, trait, injuries) without ending anything;
-   - **7b. Fewer clicks.** Clicking an enemy out of reach moves next to it and attacks in one go, when the AP
+   - ~~**7b. Fewer clicks.**~~ Done (see *Done*). Clicking an enemy out of reach moves next to it and attacks in one go, when the AP
      allow and the path is safe (a risky path asks first). `Tab` cycles through the enemies you can attack and
      centres the hover on them; `Enter` attacks the hovered one. An option ends the turn by itself when the unit
      has no AP left for anything. `F1` (or a `?` button) lists every battle key;

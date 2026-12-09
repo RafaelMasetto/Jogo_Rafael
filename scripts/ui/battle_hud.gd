@@ -67,6 +67,16 @@ var _sheet_box: VBoxContainer
 var _sheet_panel: PanelContainer
 var _sheet_scroll: ScrollContainer
 
+## A question before an action (ask()): its window, texts, and what "yes" does.
+var _ask_overlay: ColorRect
+var _ask_title: Label
+var _ask_text: Label
+var _ask_yes: Button
+var _ask_no: Button
+var _ask_action := Callable()
+## Where the tooltip goes when it is not following the mouse (Tab picked a target): canvas point, or x < 0.
+var _tooltip_anchor := Vector2(-1, -1)
+
 const QUEUE_LIT_BORDER := Color(1.0, 0.97, 0.85)
 
 
@@ -85,6 +95,7 @@ func _ready() -> void:
 	_tooltip.add_child(_tooltip_label)
 	_root.add_child(_tooltip)
 	_build_confirm_panel()
+	_build_ask_panel()
 	_build_sheet_panel()
 	_build_end_panel()
 	# A window resized, or the interface size changed: keep the end window fitted and centered.
@@ -97,6 +108,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if _sheet_overlay.visible:
 		_sheet_overlay.visible = false
+		get_viewport().set_input_as_handled()
+	elif _ask_overlay.visible:
+		_ask_overlay.visible = false
 		get_viewport().set_input_as_handled()
 	elif _confirm_overlay.visible:
 		_confirm_overlay.visible = false
@@ -302,9 +316,10 @@ func set_player_controls(enabled: bool, can_wait: bool) -> void:
 	_btn_retreat.disabled = not enabled
 	if not enabled:
 		_confirm_overlay.visible = false
+		_ask_overlay.visible = false
 		set_abilities([])
 	if enabled:
-		_hint.text = tr("Your turn! Blue: move. Red: attack. Amber border: leaving it gives the enemy a free attack. Hover to see the odds.")
+		_hint.text = tr("Your turn! Blue: move. Red: attack. Amber border: leaving it gives the enemy a free attack. Hover to see the odds; F1 lists every key.")
 	else:
 		_hint.text = tr("Please wait... the fighters are acting.")
 
@@ -331,7 +346,26 @@ func set_hint(text: String) -> void:
 
 
 func is_dialog_open() -> bool:
-	return _confirm_overlay.visible or _sheet_overlay.visible
+	return _confirm_overlay.visible or _sheet_overlay.visible or _ask_overlay.visible
+
+
+## A question before an action: "yes" runs "action", "no" (or Esc) does nothing.
+func ask(title: String, text: String, yes_text: String, no_text: String, action: Callable) -> void:
+	set_tooltip("")
+	_ask_title.text = title
+	_ask_text.text = text
+	_ask_yes.text = yes_text
+	_ask_no.text = no_text
+	_ask_action = action
+	_ask_overlay.visible = true
+	var panel: PanelContainer = _ask_overlay.get_child(0)
+	panel.size = Vector2(520, 0)
+	panel.reset_size()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+
+
+func is_ask_open() -> bool:
+	return _ask_overlay.visible
 
 
 func is_sheet_open() -> bool:
@@ -343,7 +377,9 @@ func open_retreat_dialog() -> void:
 	_confirm_overlay.visible = true
 
 
-func set_tooltip(text: String) -> void:
+## "anchor": a canvas point to put it by (a unit Tab picked); by default it follows the mouse.
+func set_tooltip(text: String, anchor := Vector2(-1, -1)) -> void:
+	_tooltip_anchor = anchor
 	UIStyle.set_tooltip_text(_tooltip_label, text)
 	_tooltip.visible = text != ""
 	if _tooltip.visible:
@@ -495,9 +531,19 @@ func _build_bottom_bar() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	bar.add_child(col)
+	# The hint, and at its right the "?" that lists every key.
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	col.add_child(top)
 	_hint = UIStyle.wrapped_label("", 14)
-	_hint.custom_minimum_size = Vector2(750, 0)
-	col.add_child(_hint)
+	_hint.custom_minimum_size = Vector2(700, 0)
+	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(_hint)
+	var keys := UIStyle.small_button("?", 32, 15)
+	keys.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	keys.tooltip_text = tr("Every battle key  [F1]")
+	keys.pressed.connect(open_keys)
+	top.add_child(keys)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	col.add_child(row)
@@ -552,6 +598,90 @@ func _build_confirm_panel() -> void:
 	col.add_child(buttons)
 	panel.reset_size()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+
+
+## The window of ask(): a title, a text and two buttons, filled each time.
+func _build_ask_panel() -> void:
+	_ask_overlay = ColorRect.new()
+	_ask_overlay.color = Color(0, 0, 0, 0.55)
+	_ask_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ask_overlay.visible = false
+	_root.add_child(_ask_overlay)
+	var panel := PanelContainer.new()
+	_ask_overlay.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 14)
+	col.custom_minimum_size = Vector2(480, 0)
+	panel.add_child(col)
+	_ask_title = UIStyle.label("", 24, UIStyle.GOLD)
+	_ask_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(_ask_title)
+	_ask_text = UIStyle.wrapped_label("", 15, UIStyle.TEXT)
+	_ask_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(_ask_text)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 16)
+	_ask_yes = UIStyle.button("", 200)
+	_ask_yes.pressed.connect(func():
+		_ask_overlay.visible = false
+		var action := _ask_action
+		_ask_action = Callable()
+		if action.is_valid():
+			action.call())
+	_ask_no = UIStyle.button("", 200)
+	_ask_no.pressed.connect(func(): _ask_overlay.visible = false)
+	buttons.add_child(_ask_yes)
+	buttons.add_child(_ask_no)
+	col.add_child(buttons)
+
+
+## Every battle key (F1 or the "?" button), in the sheet's window.
+func open_keys() -> void:
+	set_tooltip("")
+	UIStyle.clear_children(_sheet_box)
+	var title := UIStyle.label(tr("Battle keys"), 22, UIStyle.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sheet_box.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 6)
+	var rows := [
+		[tr("Left click, blue tile"), tr("Move there")],
+		[tr("Left click, enemy"), tr("Attack; out of reach, walk to the best tile first (asks if the way gives a free attack)")],
+		[tr("Hover"), tr("The odds, the cost and the way")],
+		[tr("Right click"), tr("Anyone's full sheet")],
+		[tr("Alt (hold)"), tr("Every enemy's odds and the tiles they can strike next turn")],
+		[tr("Tab / Shift+Tab"), tr("Pick the next / previous enemy you can strike this turn")],
+		[tr("Enter"), tr("Attack the picked enemy")],
+		[tr("1, 2..."), tr("Abilities (Shield Wall, War Cry)")],
+		["W", tr("Wait: act at the end of the round")],
+		[tr("Space"), tr("End the turn")],
+		["Esc", tr("Close a window")],
+		["F1", tr("This list")],
+	]
+	for r in rows:
+		var key := UIStyle.label(r[0], 15, UIStyle.GOLD)
+		key.custom_minimum_size = Vector2(150, 0)
+		grid.add_child(key)
+		var what := UIStyle.wrapped_label(r[1], 14, UIStyle.TEXT)
+		what.custom_minimum_size = Vector2(SHEET_WIDTH - 170.0, 0)
+		grid.add_child(what)
+	_sheet_box.add_child(grid)
+	var hint := UIStyle.label(tr("Click anywhere or press Esc to close."), 13, UIStyle.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sheet_box.add_child(hint)
+	_sheet_overlay.visible = true
+	_fit_sheet_panel.call_deferred()
+
+
+## F1: opens the key list, or closes whatever the sheet's window shows.
+func toggle_keys() -> void:
+	if _sheet_overlay.visible:
+		_sheet_overlay.visible = false
+	else:
+		open_keys()
 
 
 ## The full sheet: built empty here, filled by open_sheet(). A click anywhere, a right click or Esc closes it.
@@ -701,6 +831,8 @@ func _build_end_panel() -> void:
 
 func _place_tooltip() -> void:
 	var mouse := Game.screenshot_mouse if Game.screenshot_mouse.x >= 0.0 else _root.get_local_mouse_position()
+	if _tooltip_anchor.x >= 0.0:
+		mouse = _tooltip_anchor
 	var pos := mouse + Vector2(22, 18)
 	var sz := _tooltip.size
 	var screen := UIStyle.screen_size()

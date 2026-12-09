@@ -329,6 +329,7 @@ battle board sits in the middle of the room they leave.
 - **Interface size**: 100%, 90%, 80% or 70%. A smaller interface shows more of the map, and everything is drawn
   smaller. A size that would draw the canvas smaller than the screen's own pixels (too small to read) is greyed
   out: on a 1080p screen the smallest is 80% in a fitted window and 70% in fullscreen; on a 1366x768 one, 100%.
+- **Battle**: *End the turn by itself when nothing is left to do* (yes by default), or wait for `Space`.
 
 The choices apply at once and are remembered in `settings.cfg`, next to the language.
 
@@ -341,7 +342,9 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 | Action | How |
 |---|---|
 | Move | Click a blue tile |
-| Attack | Click an enemy marked in red |
+| Attack | Click an enemy marked in red; out of reach, a click walks to the best tile and strikes (a way past a free attack asks first) |
+| Pick the next / previous enemy you can strike this turn | `Tab` / `Shift+Tab` |
+| Attack the picked enemy (or the one under the mouse) | `Enter` |
 | See hit chance / damage | Hover over the enemy (out of reach: the path to strike it from, and the AP left) |
 | Everyone's odds and the enemies' reach | Hold `Alt` |
 | A unit's full sheet (gear, trait, talents, wounds) | Right click on it or on its portrait in the turn order (`Esc` or any click closes it) |
@@ -349,6 +352,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 | End turn | `Space` or the *End turn* button |
 | Abilities (Shield Wall, War Cry) | `1`, `2` or the buttons at the bottom left |
 | Retreat from battle | *Retreat* button (asks for confirmation; `Esc` cancels) |
+| Every battle key | `F1` or the `?` button by the hint |
 
 - **Holding `Alt`** shows, over each enemy, the chance to hit them from where your man stands and the damage
   of a blow (a gold frame: he can strike them now), and tints red every tile the enemies could strike on
@@ -356,6 +360,10 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   weapon).
 - Hovering a portrait in the turn order lights that unit up on the board; hovering a unit lights up its portrait.
 - Under each health bar, a thin grey bar shows the armor (full at 10).
+- `Tab` goes through the enemies your man can strike this turn: those in reach first (best chance first), then
+  those he can walk to. The picked one shows its tooltip as if hovered, until the mouse moves.
+- When your man has nothing left to do (no move, no blow, no ability), his turn ends by itself; with that option
+  off (Options, *Battle*) he waits for `Space`.
 - Each round, everyone acts once, in order of **Initiative** (gear weight already taken off).
 - On your turn, each combatant has **9 AP**. Moving costs **2 AP per tile** (centaurs move 2 for free; the winged fly);
   attacking costs the weapon's value.
@@ -467,6 +475,7 @@ scripts/
   data/world_names.gd         settlement and noble house names for each region
   data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
   data/display_settings.gd    window mode, window size and interface size (Options), kept in settings.cfg
+  data/battle_settings.gd     how battles play (Options: the turn ending by itself), kept in settings.cfg
   world/world_settings.gd     world setup: map size, terrain shares, settlement counts, presets
   world/world_state.gd        world map generation (terrain, climate, regions, rivers, settlements, roads,
                               noble houses and their lands), paths and travel
@@ -513,6 +522,7 @@ tests/progression_test.tscn   automated test of XP, levels, gear, market, races 
                               paper-doll figures (every look, armor and helmet shows, breathing) and item icons
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
                               races (flight, gallop, thick skin, forest-born), retreat, allies and the militia
+tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
@@ -733,7 +743,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`,
   `lair` or `settlement` (a village's fences, huts and crates)
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn; `--open-menu=sheet`, the first
-  enemy's full sheet
+  enemy's full sheet; `--open-menu=keys`, the list of battle keys
 - `--hold-alt`: (battle) acts as if `Alt` were held: the odds over the enemies and their reach, for screenshots
 - `--take-contract[=N]`: a new campaign starts with N contracts already taken (1 by default, at most 3: the
   starting settlement's offers first, then the nearest ones'), to try the journal:
@@ -774,10 +784,12 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://test
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/factions_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/translation_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/contracts_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/battle_input_test.tscn
 ```
 
 They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED`, `COMBAT TEST: PASSED`,
-`WORLD TEST: PASSED`, `FACTIONS TEST: PASSED`, `TRANSLATION TEST: PASSED` and `CONTRACTS TEST: PASSED`. The tests
+`WORLD TEST: PASSED`, `FACTIONS TEST: PASSED`, `TRANSLATION TEST: PASSED`, `CONTRACTS TEST: PASSED` and
+`BATTLE INPUT TEST: PASSED`. The tests
 always run in English, whatever language is chosen in Options. Run the save, progression, combat and contracts
 tests one after another, never at the same time: they share the test save folder.
 With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`

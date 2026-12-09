@@ -1,0 +1,118 @@
+extends Node
+## The battle's keys and clicks, sent as real input events to a real battle (the standalone one):
+## Tab and Shift+Tab pick targets even with a button focused, Enter strikes, F1 and Esc open and close
+## the key list, and a click on an enemy out of reach walks there and strikes (or asks first).
+## Run: godot --headless --path . res://tests/battle_input_test.tscn
+
+const BATTLE_SCENE := preload("res://scenes/battle.tscn")
+## The AI plays the first round, so the lines close in and there are enemies to strike.
+const SEED := 4
+
+var _checks := 0
+var _failures: Array = []
+var _battle: Battle
+
+
+func _ready() -> void:
+	Loc.set_language("en", false)
+	Engine.time_scale = 8.0
+	Game.debug_seed = SEED
+	Game.autoplay_rounds = 1
+	BattleSettings.auto_end_turn = true  # not saved: only this run
+	_battle = BATTLE_SCENE.instantiate()
+	add_child(_battle)
+	await _test_keys()
+	if _failures.is_empty():
+		print("BATTLE INPUT TEST: PASSED (%d checks)" % _checks)
+	else:
+		for f in _failures:
+			print("FAIL: ", f)
+		print("BATTLE INPUT TEST: FAILED (%d of %d checks)" % [_failures.size(), _checks])
+	get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+func _check(condition: bool, what: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(what)
+
+
+## Waits (in real frames) until it is a player's turn with someone to strike, or the battle ends.
+func _wait_for_player_turn() -> bool:
+	for _i in 6000:
+		await get_tree().process_frame
+		if _battle.state == Battle.State.ENDED:
+			return false
+		if _battle.state == Battle.State.PLAYER_INPUT and not _battle.strike_targets(_battle.current).is_empty():
+			return true
+		if _battle.state == Battle.State.PLAYER_INPUT:
+			_press(KEY_SPACE)  # nobody to strike yet: pass the turn
+	return false
+
+
+func _press(key: Key, shift := false) -> void:
+	var down := InputEventKey.new()
+	down.keycode = key
+	down.physical_keycode = key
+	down.pressed = true
+	down.shift_pressed = shift
+	get_viewport().push_input(down)
+	var up := down.duplicate()
+	up.pressed = false
+	get_viewport().push_input(up)
+
+
+func _test_keys() -> void:
+	var ready := await _wait_for_player_turn()
+	_check(ready, "a player's turn with an enemy to strike comes")
+	if not ready:
+		return
+	var hud := _battle.hud
+	var targets := _battle.strike_targets(_battle.current)
+
+	# A button with focus (the last one clicked) must not swallow Tab or Enter.
+	var focused := Button.new()
+	hud.add_child(focused)
+	focused.grab_focus()
+
+	_press(KEY_TAB)
+	_check(_battle._key_target == targets[0], "Tab picks the best target first")
+	if targets.size() > 1:
+		_press(KEY_TAB)
+		_check(_battle._key_target == targets[1], "Tab again: the next one")
+		_press(KEY_TAB, true)
+		_check(_battle._key_target == targets[0], "Shift+Tab: back to the first")
+	_press(KEY_TAB, true)
+	_check(_battle._key_target == targets[-1], "Shift+Tab from the first wraps round to the last")
+	_press(KEY_TAB)
+	_check(_battle._key_target == targets[0], "and Tab wraps round to the first")
+	_check(hud._tooltip.visible and hud._tooltip_label.text.contains(targets[0].data.display_name),
+		"the picked enemy's tooltip shows, by it")
+
+	_press(KEY_F1)
+	_check(hud.is_sheet_open(), "F1 opens the key list")
+	_press(KEY_TAB)
+	_check(_battle._key_target == targets[0], "with a window open, Tab does nothing")
+	_press(KEY_ESCAPE)
+	_check(not hud.is_sheet_open(), "Esc closes it")
+
+	# Enter strikes the picked enemy: at once, or after a walk, or a question first.
+	var target: BattleUnit = targets[0]
+	var acting := _battle.current
+	var ap := acting.ap
+	var risky: bool = not _battle.can_attack(acting, target, acting.cell) \
+		and not _battle.strike_plan(acting, target)["risk"]["threats"].is_empty()
+	_press(KEY_ENTER)
+	if risky:
+		_check(hud.is_ask_open(), "Enter on a target behind a free attack asks first")
+		_press(KEY_ESCAPE)
+		_check(not hud.is_ask_open() and _battle.state == Battle.State.PLAYER_INPUT and acting.ap == ap,
+			"Esc on the question: nothing happens")
+	else:
+		_check(_battle.state == Battle.State.BUSY, "Enter strikes the picked enemy")
+		for _i in 3000:
+			await get_tree().process_frame
+			if _battle.state != Battle.State.BUSY or _battle.current != acting:
+				break
+		_check(acting.ap < ap or _battle.current != acting or not acting.is_alive(), "the blow was paid for")
+	focused.queue_free()

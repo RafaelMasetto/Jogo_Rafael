@@ -92,6 +92,8 @@ const ITEM_DROP_CHANCE := {"weapon": 0.2, "body": 0.1, "head": 0.1, "shield": 0.
 var _alt_shown := false
 ## The unit whose portrait in the turn order is under the mouse (lit up on the board), or null.
 var _queue_hover: BattleUnit = null
+## The enemy Tab picked: shown as if hovered until the mouse moves; Enter attacks it.
+var _key_target: BattleUnit = null
 
 ## Allies' names in the combat log (the company's are blue, the enemies' red).
 const ALLY_COLOR := "#9ed68a"
@@ -381,6 +383,9 @@ func _next_turn() -> void:
 		elif Game.open_menu == "sheet" and not enemies_of(current).is_empty():  # for screenshots
 			Game.open_menu = ""
 			hud.open_sheet(enemies_of(current)[0])
+		elif Game.open_menu == "keys":  # for screenshots
+			Game.open_menu = ""
+			hud.open_keys()
 	else:
 		state = State.BUSY
 		hud.set_player_controls(false, false)
@@ -404,6 +409,7 @@ func _end_turn() -> void:
 	if current != null:
 		current.set_active(false)
 	reachable = {}
+	_key_target = null
 	grid.clear_highlights()
 	hud.set_tooltip("")
 	_next_turn()
@@ -439,8 +445,26 @@ func _process(_delta: float) -> void:
 		_refresh_overlay()
 
 
+## Tab and Enter are caught before the interface: otherwise a button that has focus (the last one clicked)
+## would take them, Tab to move the focus and Enter to press it.
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or hud == null:
+		return
+	if state != State.PLAYER_INPUT or hud.is_dialog_open():
+		return
+	var key := (event as InputEventKey).keycode
+	if key == KEY_TAB:
+		_cycle_target(-1 if event.shift_pressed else 1)  # held down, it keeps cycling
+		get_viewport().set_input_as_handled()
+	elif (key == KEY_ENTER or key == KEY_KP_ENTER) and not event.echo:
+		get_viewport().set_input_as_handled()
+		_on_enter()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
+		if _key_target != null and (event as InputEventMouseMotion).relative.length() > 0.5:
+			_key_target = null  # the mouse takes over again
 		_update_hover()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_on_board_click(_mouse_cell())
@@ -450,7 +474,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if who != null and state != State.ENDED:
 			hud.open_sheet(who)
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_SPACE or event.keycode == KEY_ENTER:
+		if event.keycode == KEY_F1:
+			if state != State.ENDED:
+				hud.toggle_keys()
+		elif event.keycode == KEY_SPACE:
 			_on_end_turn_requested()
 		elif event.keycode == KEY_W:
 			_on_wait_requested()
@@ -472,10 +499,7 @@ func _on_board_click(cell: Vector2i) -> void:
 		return
 	var target := unit_at(cell)
 	if target != null and target.team != current.team:
-		if can_attack(current, target, current.cell):
-			state = State.BUSY
-			await perform_attack(current, target)
-			_after_player_action()
+		_strike(target)
 		return
 	if target == null and reachable.has(cell) and cell != current.cell:
 		state = State.BUSY
@@ -483,12 +507,104 @@ func _on_board_click(cell: Vector2i) -> void:
 		_after_player_action()
 
 
+## Attacks "target" on the player's order: at once if it is in reach, otherwise after walking to the best
+## tile to strike from (strike_plan). A way that gives an enemy a free attack asks first.
+func _strike(target: BattleUnit) -> void:
+	if state != State.PLAYER_INPUT or hud.is_dialog_open() or target == null or not units.has(target):
+		return
+	if can_attack(current, target, current.cell):
+		state = State.BUSY
+		await perform_attack(current, target)
+		_after_player_action()
+		return
+	var plan := strike_plan(current, target)
+	if plan.is_empty():
+		return
+	var threats: Array = plan["risk"]["threats"]
+	if threats.is_empty():
+		_move_and_strike(target, plan)
+		return
+	var parts: Array = []
+	for t in threats:
+		parts.append("%s (%d%%)" % [t[0].data.display_name, t[1]])
+	hud.ask(tr("Walk into a free attack?"),
+		tr("On the way to %s, a free attack comes from %s. If it hits, the move stops there and the blow may not happen.") \
+			% [target.data.display_name, ", ".join(parts)],
+		tr("Go anyway"), tr("Stay"), _move_and_strike.bind(target, plan))
+
+
+## Walks the plan's path, then strikes if the target is still in reach (a free attack may have stopped it).
+func _move_and_strike(target: BattleUnit, plan: Dictionary) -> void:
+	if state != State.PLAYER_INPUT:
+		return
+	state = State.BUSY
+	await perform_move(current, plan["path"])
+	if current.is_alive() and units.has(current) and units.has(target) and can_attack(current, target, current.cell):
+		await perform_attack(current, target)
+	_after_player_action()
+
+
+## The enemies "u" can strike this turn, the best first: those in reach now (by hit chance), then those it
+## can walk to first (by the chance from there). What Tab cycles through.
+func strike_targets(u: BattleUnit) -> Array:
+	var now: Array = []
+	var later: Array = []
+	for e in enemies_of(u):
+		var enemy: BattleUnit = e
+		if can_attack(u, enemy, u.cell):
+			now.append([enemy, hit_chance(u, enemy, u.cell)])
+			continue
+		var plan := strike_plan(u, enemy)
+		if not plan.is_empty():
+			later.append([enemy, int(plan["chance"])])
+	var by_chance := func(a, b): return a[1] > b[1]
+	now.sort_custom(by_chance)
+	later.sort_custom(by_chance)
+	return (now + later).map(func(pair): return pair[0])
+
+
+## Tab (step 1) or Shift+Tab (step -1): the next enemy to strike, shown as if hovered.
+func _cycle_target(step: int) -> void:
+	if state != State.PLAYER_INPUT or hud.is_dialog_open():
+		return
+	var list := strike_targets(current)
+	if list.is_empty():
+		_key_target = null
+		hud.set_hint(tr("No enemy can be struck this turn."))
+		return
+	var index := list.find(_key_target)
+	if index < 0:
+		index = 0 if step > 0 else list.size() - 1
+	else:
+		index = posmod(index + step, list.size())
+	_key_target = list[index]
+	_update_hover()
+
+
+## Enter: attacks the enemy Tab picked, or else the one under the mouse.
+func _on_enter() -> void:
+	if state != State.PLAYER_INPUT or hud.is_dialog_open():
+		return
+	var target := _key_target if _key_target != null and units.has(_key_target) else unit_at(_mouse_cell())
+	if target != null and target.team != current.team:
+		_strike(target)
+
+
 func _after_player_action() -> void:
 	if _check_battle_end():
 		return
+	if _key_target != null and not units.has(_key_target):
+		_key_target = null
 	if not _can_still_act(current):
-		await get_tree().create_timer(0.25).timeout
-		_end_turn()
+		# Fallen, fled or panicking: the turn always ends. Otherwise, only if the option says so.
+		if BattleSettings.auto_end_turn or not current.is_alive() or not units.has(current) or current.is_fleeing():
+			await get_tree().create_timer(0.25).timeout
+			_end_turn()
+			return
+		state = State.PLAYER_INPUT
+		hud.set_player_controls(true, false)
+		_refresh_player_view()
+		hud.set_hint(tr("%s has nothing left to do: Space ends the turn.") % current.data.display_name)
 		return
 	state = State.PLAYER_INPUT
 	hud.set_player_controls(true, _can_wait(current))
@@ -611,7 +727,11 @@ func _on_queue_hovered(u: BattleUnit) -> void:
 func _update_hover() -> void:
 	if grid == null:
 		return
-	var cell := _mouse_cell()
+	if _key_target != null and (not units.has(_key_target) or state != State.PLAYER_INPUT):
+		_key_target = null
+	# The enemy Tab picked stands in for the mouse; its tooltip sits by it.
+	var cell := _key_target.cell if _key_target != null else _mouse_cell()
+	var anchor := board_origin + _key_target.position + Vector2(24, -70) if _key_target != null else Vector2(-1, -1)
 	if not grid.in_bounds(cell):
 		grid.set_hover(Vector2i(-1, -1), [])
 		hud.set_tooltip("")
@@ -655,7 +775,7 @@ func _update_hover() -> void:
 					parts.append("%s (%d%%)" % [t[0].data.display_name, t[1]])
 				tip += "\n" + tr("Free attack from: %s\nIf it hits, the move is interrupted.") % ", ".join(parts)
 	grid.set_hover(cell, path, risky)
-	hud.set_tooltip(tip)
+	hud.set_tooltip(tip, anchor)
 
 
 ## An enemy out of reach, but not for long: the way there (drawn as the path), the odds from the tile
@@ -674,6 +794,7 @@ func _approach_tooltip(attacker: BattleUnit, target: BattleUnit, plan: Dictionar
 		for t in threats:
 			parts.append("%s (%d%%)" % [t[0].data.display_name, t[1]])
 		lines.append(tr("Free attack from: %s\nIf it hits, the move is interrupted.") % ", ".join(parts))
+	lines.append(tr("Click (or Enter): walk there and strike."))
 	return "\n".join(lines)
 
 

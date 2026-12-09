@@ -678,6 +678,15 @@ func _test_previews() -> void:
 	_check(b.strike_plan(merc, foe).is_empty(), "AP for the blow but not for the steps: no plan")
 	merc.ap = merc.data.max_ap
 
+	# What Tab cycles through: the enemies in reach now first, then those it can walk to; none too far away.
+	var near := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(2, 4))
+	var far := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(11, 7))
+	var targets := b.strike_targets(merc)
+	_check(targets == [near, foe], "Tab: the enemy in reach, then the one a walk away, not the far one (%d)" % targets.size())
+	_check(not targets.has(far), "an enemy out of reach this turn is not offered")
+	b.units.erase(near)
+	b.units.erase(far)
+
 	# The enemies' reach: a melee raider walks what its AP allows (less the blow) and strikes one tile on.
 	var b2 := _make_battle()
 	var raider := _add_unit(b2, "raider", GameData.TEAM_ENEMY, Vector2i(11, 4))

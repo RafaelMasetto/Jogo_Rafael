@@ -604,8 +604,8 @@ msgid "Wounded: %s"
 msgstr "Ferido: %s"
 
 #: scripts/ui/battle_hud.gd
-msgid "Your turn! Blue: move. Red: attack. Amber border: leaving it gives the enemy a free attack. Hover to see the odds."
-msgstr "Sua vez! Azul: andar. Vermelho: atacar. Borda âmbar: sair dali dá ataque livre ao inimigo. Passe o mouse para ver as chances."
+msgid "Your turn! Blue: move. Red: attack. Amber border: leaving it gives the enemy a free attack. Hover to see the odds; F1 lists every key."
+msgstr "Sua vez! Azul: andar. Vermelho: atacar. Borda âmbar: sair dali dá ataque livre ao inimigo. Passe o mouse para ver as chances; F1 mostra todas as teclas."
 
 #: scripts/ui/battle_hud.gd
 msgid "Please wait... the fighters are acting."
@@ -4155,3 +4155,139 @@ msgstr "Talentos"
 #: scripts/ui/battle_hud.gd
 msgid "Click anywhere or press Esc to close."
 msgstr "Clique em qualquer lugar ou aperte Esc para fechar."
+
+#: scripts/battle/battle.gd
+msgid "Walk into a free attack?"
+msgstr "Arriscar um ataque livre?"
+
+#: scripts/battle/battle.gd
+msgid "On the way to %s, a free attack comes from %s. If it hits, the move stops there and the blow may not happen."
+msgstr "No caminho até %s, vem um ataque livre de %s. Se acertar, o movimento para ali e o golpe pode não acontecer."
+
+#: scripts/battle/battle.gd
+msgid "Go anyway"
+msgstr "Ir mesmo assim"
+
+#: scripts/battle/battle.gd
+msgid "Stay"
+msgstr "Ficar"
+
+#: scripts/battle/battle.gd
+msgid "No enemy can be struck this turn."
+msgstr "Nenhum inimigo pode ser atacado neste turno."
+
+#: scripts/battle/battle.gd
+msgid "%s has nothing left to do: Space ends the turn."
+msgstr "%s não tem mais o que fazer: Espaço encerra o turno."
+
+#: scripts/battle/battle.gd
+msgid "Click (or Enter): walk there and strike."
+msgstr "Clique (ou Enter): vai até lá e ataca."
+
+#: scripts/ui/battle_hud.gd
+msgid "Every battle key  [F1]"
+msgstr "Todas as teclas da batalha  [F1]"
+
+#: scripts/ui/battle_hud.gd
+msgid "Battle keys"
+msgstr "Teclas da batalha"
+
+#: scripts/ui/battle_hud.gd
+msgid "Left click, blue tile"
+msgstr "Clique, casa azul"
+
+#: scripts/ui/battle_hud.gd
+msgid "Move there"
+msgstr "Anda até lá"
+
+#: scripts/ui/battle_hud.gd
+msgid "Left click, enemy"
+msgstr "Clique, inimigo"
+
+#: scripts/ui/battle_hud.gd
+msgid "Attack; out of reach, walk to the best tile first (asks if the way gives a free attack)"
+msgstr "Ataca; fora de alcance, anda antes até a melhor casa (pergunta se o caminho dá um ataque livre)"
+
+#: scripts/ui/battle_hud.gd
+msgid "Hover"
+msgstr "Passar o mouse"
+
+#: scripts/ui/battle_hud.gd
+msgid "The odds, the cost and the way"
+msgstr "As chances, o custo e o caminho"
+
+#: scripts/ui/battle_hud.gd
+msgid "Right click"
+msgstr "Clique direito"
+
+#: scripts/ui/battle_hud.gd
+msgid "Anyone's full sheet"
+msgstr "A ficha completa de qualquer um"
+
+#: scripts/ui/battle_hud.gd
+msgid "Alt (hold)"
+msgstr "Alt (segurar)"
+
+#: scripts/ui/battle_hud.gd
+msgid "Every enemy's odds and the tiles they can strike next turn"
+msgstr "As chances contra cada inimigo e as casas que eles alcançam no próximo turno"
+
+#: scripts/ui/battle_hud.gd
+msgid "Tab / Shift+Tab"
+msgstr "Tab / Shift+Tab"
+
+#: scripts/ui/battle_hud.gd
+msgid "Pick the next / previous enemy you can strike this turn"
+msgstr "Escolhe o próximo / o anterior inimigo que dá para atacar neste turno"
+
+#: scripts/ui/battle_hud.gd
+msgid "Enter"
+msgstr "Enter"
+
+#: scripts/ui/battle_hud.gd
+msgid "Attack the picked enemy"
+msgstr "Ataca o inimigo escolhido"
+
+#: scripts/ui/battle_hud.gd
+msgid "1, 2..."
+msgstr "1, 2..."
+
+#: scripts/ui/battle_hud.gd
+msgid "Abilities (Shield Wall, War Cry)"
+msgstr "Habilidades (Parede de escudos, Grito de guerra)"
+
+#: scripts/ui/battle_hud.gd
+msgid "Wait: act at the end of the round"
+msgstr "Esperar: agir no fim da rodada"
+
+#: scripts/ui/battle_hud.gd
+msgid "Space"
+msgstr "Espaço"
+
+#: scripts/ui/battle_hud.gd
+msgid "End the turn"
+msgstr "Encerra o turno"
+
+#: scripts/ui/battle_hud.gd
+msgid "Close a window"
+msgstr "Fecha uma janela"
+
+#: scripts/ui/battle_hud.gd
+msgid "This list"
+msgstr "Esta lista"
+
+#: scripts/ui/options_view.gd
+msgid "Battle"
+msgstr "Batalha"
+
+#: scripts/ui/options_view.gd
+msgid "End the turn by itself when nothing is left to do"
+msgstr "Encerrar o turno sozinho quando não houver mais nada a fazer"
+
+#: scripts/ui/options_view.gd
+msgid "Yes"
+msgstr "Sim"
+
+#: scripts/ui/options_view.gd
+msgid "No, wait for Space"
+msgstr "Não, esperar o Espaço"

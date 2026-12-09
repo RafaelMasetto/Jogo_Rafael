@@ -23,6 +23,35 @@ In PixelLab ask for high detail and detailed shading, and pick the larger sizes.
 older, simpler art already in the game: that art gets redrawn later (art step 10 of `docs/todo.md`). Painted
 art (portraits, location pictures, talents) stays painted and must sit well beside the pixel art.
 
+### The target for battle figures (step 10, draft of 2026-12-09)
+
+Today a figure is a PixelLab v3 character of 48 px (the body about 45 px tall), with one still frame, shown at
+1.5x on the 64 px battle tile; its breathing, lunge, hurt shake and fall are Godot tweens of that one picture.
+The target, to be checked against the test unit before anything else is redrawn:
+
+| | Today | Target |
+|---|---|---|
+| Canvas | 48 px (68-80 with items) | **96 px** v3 (`detail="high detail"`, single black outline, low top-down) |
+| Body height | about 45 px | about **75-80 px** (a man; dwarves and goblins shorter, as now) |
+| On screen | 1.5x (68 px) | **1x or 2x, whole numbers only**, so pixels stay crisp; which one is decided with the battle view |
+| Facings | one, south-east, mirrored for the enemy | the same: one facing keeps every animation and item layer affordable |
+| Idle | 1 frame, sunk 1 px by a tween | **8 frames** of breathing (a loop of about 1.2 s) |
+| Attack | a tween lunge | **12 frames**: about 4 of wind-up, 2 of the blow, 6 of follow-through and recovery |
+| Hit | a tween shake | **6 frames** of recoil and recovery |
+| Death | the picture tips over and fades | **12 frames** ending with the body on the ground; the last frame stays as the corpse |
+| Walk | a tween slide | **8 frames**, one step cycle per tile |
+
+- **Light**: one key light from the upper left (the figure faces south-east, so its front is lit), cold
+  daylight by default. Firelight or dusk comes from the game tinting the whole board, not from other art.
+- **Colours**: generate freely, then check the figure beside the world palette (`tools/snap_palette.gd`).
+  Figures need ramps the world palette lacks (skin, bright steel, fresh blood), so they are not snapped to it;
+  each figure stays under about 48 colours, muted, with no saturated hues but blood and heraldry.
+- **Layers**: a bare master per race and sex, made as today (see `art_source/pixellab/variants.md`); every item
+  made with `character_equipment make_item` on that master and put on every animation with `dress_animation`,
+  so each item has its own transparent layer per frame on the master's canvas. The game stacks them at (0, 0).
+- **Weapons and shields** are items too (`slot="hands"`), drawn on each animation, instead of the
+  separate weapon pictures placed in code today, so they follow the swing.
+
 ## Which tool
 
 - **Ground**: PixelLab `create_topdown_tileset`, `mode="pro"`, 32 px tiles, transition 0.25 (a low bank), with the

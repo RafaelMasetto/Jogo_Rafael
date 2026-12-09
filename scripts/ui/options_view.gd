@@ -71,6 +71,14 @@ func _build() -> void:
 	add_child(_choice_row(tr("Interface size"), scales, 4))
 	add_child(_note(tr("A smaller interface shows more of the map, and everything is drawn smaller. Sizes that would be too small to read in this window are greyed out.")))
 
+	add_child(HSeparator.new())
+	add_child(_heading(tr("Battle")))
+	var auto_end := BattleSettings.auto_end_turn
+	add_child(_choice_row(tr("End the turn by itself when nothing is left to do"), [
+		[tr("Yes"), auto_end, true, func(): BattleSettings.set_auto_end_turn(true)],
+		[tr("No, wait for Space"), not auto_end, true, func(): BattleSettings.set_auto_end_turn(false)],
+	], 2))
+
 	var back := UIStyle.button(tr("Back  [Esc]"), 200)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(func(): closed.emit())

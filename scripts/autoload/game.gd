@@ -153,6 +153,7 @@ func _ready() -> void:
 	var quit_after := 0.0
 	var save_dir_given := false
 	Loc.load_language()
+	BattleSettings.load_settings()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--lang="):
 			Loc.set_language(arg.get_slice("=", 1), false)

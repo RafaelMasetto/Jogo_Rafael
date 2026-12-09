@@ -4127,3 +4127,31 @@ msgstr "Pilhada por saqueadores: ninguém para contratar ou negociar até o dia 
 
 msgid "A raid is coming on day %d"
 msgstr "Um ataque chega no dia %d"
+
+#: scripts/battle/battle.gd
+msgid "Out of reach this turn."
+msgstr "Fora de alcance neste turno."
+
+#: scripts/battle/battle.gd
+msgid "Reach them in %d tile(s), then strike: %d%% to hit"
+msgstr "Chega até ele em %d casa(s) e ataca: %d%% de acerto"
+
+#: scripts/battle/battle.gd
+msgid "Cost: %d AP (%d left after the blow)"
+msgstr "Custo: %d PA (sobram %d depois do golpe)"
+
+#: scripts/ui/battle_hud.gd
+msgid "Right click: full sheet"
+msgstr "Clique direito: ficha completa"
+
+#: scripts/ui/battle_hud.gd
+msgid "Gear"
+msgstr "Equipamento"
+
+#: scripts/ui/battle_hud.gd
+msgid "Talents"
+msgstr "Talentos"
+
+#: scripts/ui/battle_hud.gd
+msgid "Click anywhere or press Esc to close."
+msgstr "Clique em qualquer lugar ou aperte Esc para fechar."

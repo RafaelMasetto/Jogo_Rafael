@@ -135,6 +135,15 @@ Longer-term milestones are in the README (*Next steps*).
     among fences, huts and crates (`settlement` battlefield, PixelLab art) with its militia, whatever the
     standing; raiders who reach it unopposed sack it: no recruits or market for 5 days, the contract fails;
   - the raid in the journal, the settlement window and tooltip; the contracts test at 482 checks.
+- **Step 7a: clearer information on screen** (`Battle.strike_plan`, `Battle.enemy_reach_cells`):
+  - holding `Alt`: over each enemy the chance to hit from where the man stands and a blow's damage (a gold frame
+    if he can strike now), and a red tint with a red edge on every tile the enemies could strike next turn;
+  - hovering an enemy out of reach draws the path to the best tile to strike from (fewest free attacks, then
+    fewest steps, then the best chance) and the tooltip gives the chance from there and the AP left; "Out of
+    reach this turn." when there is none;
+  - the turn order and the board light each other up; a thin grey armor bar under the health bar;
+  - right click on a unit or its portrait: its full sheet (stats, gear, trait, talents, wounds), over the fight;
+  - `--hold-alt`, `--open-menu=sheet`; the combat test at 216 checks.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -219,9 +228,8 @@ Longer-term milestones are in the README (*Next steps*).
      no recruits or market for a few days, and the contract fails.
 
 ## Combat
-7. **Combat improvements, quality of life and HUD**, in four parts, each played, tested and committed on its own
-   (it changes `battle.gd` and `battle_hud.gd`, so it starts once 6a is committed):
-   - **7a. Clearer information on screen.** Hold `Alt` to see every enemy's hit chance and expected damage over
+7. **Combat improvements, quality of life and HUD**, in four parts, each played, tested and committed on its own:
+   - ~~**7a. Clearer information on screen.**~~ Done (see *Done*). Hold `Alt` to see every enemy's hit chance and expected damage over
      their head, and the tiles the enemies can reach and strike next turn (a red tint). Hovering a portrait in the
      turn order lights up that unit on the board, and hovering a unit lights up its portrait. The health bar shows
      armor as a second, grey bar. Hovering an enemy out of reach shows the path to it and the AP left to strike.

@@ -342,12 +342,20 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 |---|---|
 | Move | Click a blue tile |
 | Attack | Click an enemy marked in red |
-| See hit chance / damage | Hover over the enemy |
+| See hit chance / damage | Hover over the enemy (out of reach: the path to strike it from, and the AP left) |
+| Everyone's odds and the enemies' reach | Hold `Alt` |
+| A unit's full sheet (gear, trait, talents, wounds) | Right click on it or on its portrait in the turn order (`Esc` or any click closes it) |
 | Wait (move your turn to the end of the round) | `W` or the *Wait* button |
 | End turn | `Space` or the *End turn* button |
 | Abilities (Shield Wall, War Cry) | `1`, `2` or the buttons at the bottom left |
 | Retreat from battle | *Retreat* button (asks for confirmation; `Esc` cancels) |
 
+- **Holding `Alt`** shows, over each enemy, the chance to hit them from where your man stands and the damage
+  of a blow (a gold frame: he can strike them now), and tints red every tile the enemies could strike on
+  their next turn (each walks what its AP allows while keeping enough for a blow, then reaches out with its
+  weapon).
+- Hovering a portrait in the turn order lights that unit up on the board; hovering a unit lights up its portrait.
+- Under each health bar, a thin grey bar shows the armor (full at 10).
 - Each round, everyone acts once, in order of **Initiative** (gear weight already taken off).
 - On your turn, each combatant has **9 AP**. Moving costs **2 AP per tile** (centaurs move 2 for free; the winged fly);
   attacking costs the weapon's value.
@@ -724,7 +732,9 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--battle-climate=C`: (standalone battle) the battlefield's climate: `temperate` (default), `snow` or `desert`
 - `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`,
   `lair` or `settlement` (a village's fences, huts and crates)
-- `--open-menu=retreat`: (battle) opens the retreat window on your first turn
+- `--open-menu=retreat`: (battle) opens the retreat window on your first turn; `--open-menu=sheet`, the first
+  enemy's full sheet
+- `--hold-alt`: (battle) acts as if `Alt` were held: the odds over the enemies and their reach, for screenshots
 - `--take-contract[=N]`: a new campaign starts with N contracts already taken (1 by default, at most 3: the
   starting settlement's offers first, then the nearest ones'), to try the journal:
   `-- --new-game --take-contract=3 --open-menu=quest`

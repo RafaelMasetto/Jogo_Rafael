@@ -56,6 +56,8 @@ var grid: BattleGrid
 var board: Node2D
 var entities: Node2D
 var effects: Node2D
+## Drawn over the units: the odds over each enemy while Alt is held (see _draw_overlay).
+var overlay: Node2D
 var hud: BattleHUD
 var board_origin := BOARD_MIN_ORIGIN
 var ai: BattleAI
@@ -85,6 +87,12 @@ var _loot_items: Array = []
 
 ## Chance that each piece of a defeated enemy's gear goes to the company.
 const ITEM_DROP_CHANCE := {"weapon": 0.2, "body": 0.1, "head": 0.1, "shield": 0.15}
+## Alt held (or --hold-alt): each enemy's hit chance and damage over their head, and a red tint on the
+## tiles the enemies can strike next turn.
+var _alt_shown := false
+## The unit whose portrait in the turn order is under the mouse (lit up on the board), or null.
+var _queue_hover: BattleUnit = null
+
 ## Allies' names in the combat log (the company's are blue, the enemies' red).
 const ALLY_COLOR := "#9ed68a"
 ## The VIP's name in the log (an ally who must survive).
@@ -229,6 +237,10 @@ func _build_scene(terrain_kind: String) -> void:
 	effects = Node2D.new()
 	board.add_child(effects)
 
+	overlay = Node2D.new()
+	board.add_child(overlay)
+	overlay.draw.connect(_draw_overlay)
+
 	for c in grid.obstacles:
 		var cell: Vector2i = c
 		var s := Sprite2D.new()
@@ -250,6 +262,8 @@ func _build_scene(terrain_kind: String) -> void:
 	hud.retreat_requested.connect(_on_retreat_requested)
 	hud.ability_requested.connect(_on_ability_requested)
 	hud.restart_requested.connect(_on_restart_requested)
+	hud.queue_hovered.connect(_on_queue_hovered)
+	hud.sheet_requested.connect(hud.open_sheet)
 	_layout()
 	get_viewport().size_changed.connect(_layout)
 
@@ -354,6 +368,7 @@ func _next_turn() -> void:
 	hud.update_queue(current, turn_queue)
 	hud.show_unit(current)
 	_try_rally(current)
+	_refresh_overlay()
 
 	var ai_plays_company := autoplay or round_number <= Game.autoplay_rounds
 	if current.is_company() and not ai_plays_company and not current.is_fleeing():
@@ -363,6 +378,9 @@ func _next_turn() -> void:
 		if Game.open_menu == "retreat":  # for screenshots
 			Game.open_menu = ""
 			hud.open_retreat_dialog()
+		elif Game.open_menu == "sheet" and not enemies_of(current).is_empty():  # for screenshots
+			Game.open_menu = ""
+			hud.open_sheet(enemies_of(current)[0])
 	else:
 		state = State.BUSY
 		hud.set_player_controls(false, false)
@@ -413,11 +431,24 @@ func _can_still_act(u: BattleUnit) -> bool:
 
 # ------------------------------------------------------------------ player input
 
+func _process(_delta: float) -> void:
+	# Alt is polled, not caught as an event: letting go of it over another window still hides the overlay.
+	var alt := Game.debug_hold_alt or (Input.is_key_pressed(KEY_ALT) and state != State.ENDED)
+	if alt != _alt_shown:
+		_alt_shown = alt
+		_refresh_overlay()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_update_hover()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_on_board_click(_mouse_cell())
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		# Anyone's full sheet, at any moment: it changes nothing in the fight.
+		var who := unit_at(_mouse_cell())
+		if who != null and state != State.ENDED:
+			hud.open_sheet(who)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_SPACE or event.keycode == KEY_ENTER:
 			_on_end_turn_requested()
@@ -528,7 +559,53 @@ func _refresh_player_view() -> void:
 		a["reason"] = ability_block_reason(current, a["id"])
 	hud.set_abilities(abilities)
 	hud.refresh()
+	_refresh_overlay()
 	_update_hover()
+
+
+## The Alt overlay: the red tint on the tiles the enemies can strike next turn, and the odds over them
+## (drawn by _draw_overlay). Recomputed whenever Alt goes down and at each turn and action while held.
+func _refresh_overlay() -> void:
+	if overlay == null:
+		return
+	grid.set_threat_cells(enemy_reach_cells(GameData.TEAM_PLAYER) if _alt_shown and state != State.ENDED else {})
+	overlay.queue_redraw()
+
+
+## Over each enemy, on the player's turn with Alt held: the chance to hit them from where the acting
+## man stands and the damage of a blow; bright with a gold frame if he can strike them now.
+func _draw_overlay() -> void:
+	if not _alt_shown or state != State.PLAYER_INPUT or current == null:
+		return
+	# Two short lines (the chance, the damage) so the labels of enemies side by side don't overlap.
+	var font := ThemeDB.fallback_font
+	for e in enemies_of(current):
+		var u: BattleUnit = e
+		var dmg := damage_range(current, u)
+		var chance := "%d%%" % hit_chance(current, u, current.cell)
+		var damage := "%d-%d" % [dmg.x, dmg.y]
+		var ready := can_attack(current, u, current.cell)
+		var w := maxf(font.get_string_size(chance, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x,
+			font.get_string_size(damage, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
+		var bottom := u.position + Vector2(0, u.bar_top() - 4.0)
+		var box := Rect2(bottom + Vector2(-w / 2.0 - 4.0, -34.0), Vector2(w + 8.0, 32.0))
+		overlay.draw_rect(box, Color(0.05, 0.03, 0.03, 0.85))
+		overlay.draw_rect(box, Color(0.95, 0.76, 0.3) if ready else Color(0.42, 0.35, 0.28), false, 1.5)
+		overlay.draw_string(font, Vector2(box.position.x, bottom.y - 19.0), chance, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 16,
+			Color(1.0, 0.92, 0.7) if ready else Color(0.7, 0.66, 0.6))
+		overlay.draw_string(font, Vector2(box.position.x, bottom.y - 5.0), damage, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 13,
+			Color(1.0, 0.55, 0.45) if ready else Color(0.62, 0.5, 0.46))
+
+
+## The mouse went over a portrait in the turn order (or left it: null): light that unit up on the board.
+func _on_queue_hovered(u: BattleUnit) -> void:
+	_queue_hover = u if u != null and is_instance_valid(u) else null
+	for other in units:
+		other.set_highlighted(other == _queue_hover)
+	if _queue_hover != null:
+		hud.show_unit(_queue_hover)
+	elif current != null and is_instance_valid(current):
+		hud.show_unit(current)
 
 
 func _update_hover() -> void:
@@ -538,18 +615,30 @@ func _update_hover() -> void:
 	if not grid.in_bounds(cell):
 		grid.set_hover(Vector2i(-1, -1), [])
 		hud.set_tooltip("")
-		hud.show_unit(current)
+		hud.highlight_in_queue(null)
+		if _queue_hover == null:
+			hud.show_unit(current)
 		return
 
 	var hovered := unit_at(cell)
 	hud.show_unit(hovered if hovered != null else current)
+	hud.highlight_in_queue(hovered)
 
 	var tip := ""
 	var path: Array = []
 	var risky: Array = []
 	if state == State.PLAYER_INPUT and current != null:
 		if hovered != null and hovered.team != current.team:
-			tip = _attack_tooltip(current, hovered)
+			var plan := {} if can_attack(current, hovered, current.cell) else strike_plan(current, hovered)
+			if not plan.is_empty():
+				path = plan["path"]
+				risky = plan["risk"]["risky"]
+				tip = _approach_tooltip(current, hovered, plan)
+			else:
+				tip = _attack_tooltip(current, hovered)
+				if not in_range(current, hovered.cell, current.cell) and current.ap >= current.data.attack_ap() \
+						and not current.is_fleeing():
+					tip += "\n" + tr("Out of reach this turn.")
 		elif hovered == null and reachable.has(cell) and cell != current.cell:
 			path = BattleGrid.path_to(reachable, cell)
 			var cost := move_cost(current, path.size())
@@ -567,6 +656,25 @@ func _update_hover() -> void:
 				tip += "\n" + tr("Free attack from: %s\nIf it hits, the move is interrupted.") % ", ".join(parts)
 	grid.set_hover(cell, path, risky)
 	hud.set_tooltip(tip)
+
+
+## An enemy out of reach, but not for long: the way there (drawn as the path), the odds from the tile
+## the attacker would strike from, and the AP left after the blow. See strike_plan().
+func _approach_tooltip(attacker: BattleUnit, target: BattleUnit, plan: Dictionary) -> String:
+	var path: Array = plan["path"]
+	var lines: Array = [tr("Attack %s") % target.data.display_name]
+	lines.append(tr("Reach them in %d tile(s), then strike: %d%% to hit") % [path.size(), int(plan["chance"])])
+	var dmg := damage_range(attacker, target)
+	lines.append(tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp])
+	var cost := attacker.ap - int(plan["ap_left"])
+	lines.append(tr("Cost: %d AP (%d left after the blow)") % [cost, int(plan["ap_left"])])
+	var threats: Array = plan["risk"]["threats"]
+	if not threats.is_empty():
+		var parts: Array = []
+		for t in threats:
+			parts.append("%s (%d%%)" % [t[0].data.display_name, t[1]])
+		lines.append(tr("Free attack from: %s\nIf it hits, the move is interrupted.") % ", ".join(parts))
+	return "\n".join(lines)
 
 
 func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
@@ -910,6 +1018,63 @@ func path_risk(unit: BattleUnit, path: Array) -> Dictionary:
 	return {"p_pass": p_pass, "damage": damage, "risky": risky, "threats": threats}
 
 
+# --- previews (what the player sees before acting)
+
+## The best way for "attacker" to strike "target" this turn: a tile it can attack from, reached with
+## AP left for the blow. Fewest free attacks on the way first, then fewest steps, then the best chance.
+## {} if it cannot this turn; otherwise {"path" (empty: it strikes from where it stands), "cell",
+## "ap_left" (after the blow), "chance", "risk" (see path_risk)}.
+func strike_plan(attacker: BattleUnit, target: BattleUnit) -> Dictionary:
+	if target == null or not target.is_alive() or attacker.team == target.team or attacker.is_fleeing():
+		return {}
+	var ap_cost := attacker.data.attack_ap()
+	if attacker.ap < ap_cost:
+		return {}
+	if reaches(attacker, target.cell, attacker.cell):
+		return {"path": [], "cell": attacker.cell, "ap_left": attacker.ap - ap_cost,
+			"chance": hit_chance(attacker, target, attacker.cell), "risk": path_risk(attacker, [])}
+	var flood := move_flood(attacker, move_steps(attacker, attacker.ap - ap_cost))
+	var best := Vector2i(-1, -1)
+	var best_key := []
+	for c in flood:
+		var cell: Vector2i = c
+		if cell == attacker.cell or not reaches(attacker, target.cell, cell):
+			continue
+		var key := [int(flood[c].get("risk", 0)), int(flood[c]["dist"]), -hit_chance(attacker, target, cell)]
+		if best_key.is_empty() or key < best_key:
+			best_key = key
+			best = cell
+	if best_key.is_empty():
+		return {}
+	var path := BattleGrid.path_to(flood, best)
+	return {"path": path, "cell": best, "ap_left": attacker.ap - move_cost(attacker, path.size()) - ap_cost,
+		"chance": -int(best_key[2]), "risk": path_risk(attacker, path)}
+
+
+## Tiles the enemies of "team" could strike on their next turn: each walks (or flies) as far as its
+## full AP allows while keeping enough for a blow, then reaches out with its weapon from there.
+## Fleeing enemies and cargo wagons strike nobody. Units in the way block the walk, as they would.
+func enemy_reach_cells(team: int) -> Dictionary:
+	var cells := {}
+	for u in units:
+		var e: BattleUnit = u
+		if e.team == team or not e.is_alive() or e.is_fleeing() or e.data.is_object():
+			continue
+		var budget := maxi(0, e.data.max_ap - e.data.attack_ap())
+		var steps := turn_free_steps(e) + floori(budget / float(GameData.MOVE_COST))
+		var standing := grid.flood(e.cell, steps, occupied_cells(e), {}, e.data.can_fly())
+		for y in grid.height:
+			for x in grid.width:
+				var t := Vector2i(x, y)
+				if cells.has(t):
+					continue
+				for c in standing:
+					if reaches(e, t, c):
+						cells[t] = true
+						break
+	return cells
+
+
 # --- morale
 
 ## How many on a side are still fighting (alive, on the field and not fleeing).
@@ -1053,6 +1218,8 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 	if unit == current and unit.is_alive():
 		grid.set_active_cell(unit.cell)
 	hud.refresh()
+	if _alt_shown:
+		_refresh_overlay()  # whoever moved changes what the enemies can reach
 
 
 func perform_attack(attacker: BattleUnit, target: BattleUnit) -> void:
@@ -1368,6 +1535,7 @@ func _check_battle_end() -> bool:
 	if current != null:
 		current.set_active(false)
 	grid.clear_highlights()
+	_refresh_overlay()
 	grid.set_hover(Vector2i(-1, -1), [])
 	var survivors := _player_roster.filter(func(c): return c.hp > 0).size()
 	_outcome = end_outcome()

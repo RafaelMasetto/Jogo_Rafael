@@ -22,6 +22,8 @@ var morale: int = GameData.Morale.STEADY
 var shield_wall := false
 ## Already used War Cry this battle.
 var cried := false
+## Lit up because the mouse is on its portrait in the turn order.
+var highlighted := false
 
 var sprite: Sprite2D
 ## Still image of the figure, for portraits (the sprite may be playing the breathing animation).
@@ -33,6 +35,10 @@ const RING_COMPANY := Color(0.4, 0.65, 1.0, 0.8)
 const RING_ALLY := Color(0.45, 0.85, 0.4, 0.85)
 const RING_VIP := Color(0.98, 0.8, 0.3, 0.95)
 const RING_ENEMY := Color(1.0, 0.4, 0.32, 0.8)
+
+## Armor that fills the grey bar under the health bar (plate, a closed helmet and Iron hide come near).
+const ARMOR_BAR_FULL := 10.0
+const HEALTH_BAR_WIDTH := 44.0
 
 ## Breathing: paper-doll figures have a frame strip (PixelArt.unit_idle_strip).
 const IDLE_FRAME_TIME := 0.18
@@ -92,6 +98,20 @@ func set_shield_wall(value: bool) -> void:
 	queue_redraw()
 
 
+func set_highlighted(value: bool) -> void:
+	if highlighted == value:
+		return
+	highlighted = value
+	queue_redraw()
+
+
+## Height of the health bar over the feet (negative: up), 14 px above the top of the figure.
+func bar_top() -> float:
+	if sprite == null or sprite.texture == null:
+		return -94.0
+	return -sprite.texture.get_height() * absf(sprite.scale.y) - 14.0
+
+
 ## Turns the sprite to the right (dir_x > 0) or left (dir_x < 0).
 func face(dir_x: float) -> void:
 	if absf(dir_x) < 0.01:
@@ -128,16 +148,23 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, 27.0, 0.0, TAU, 32, ring, 4.0)
 	if vip:
 		draw_arc(Vector2.ZERO, 33.0, 0.0, TAU, 32, ring, 2.0)
+	if highlighted:  # its portrait in the turn order is under the mouse
+		draw_circle(Vector2.ZERO, 31.0, Color(1.0, 0.95, 0.75, 0.25))
+		draw_arc(Vector2.ZERO, 31.0, 0.0, TAU, 32, Color(1.0, 0.95, 0.8), 3.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if data == null:
 		return
 
-	# Health bar above the head (14 px above the top of the sprite: -94 on 20-pixel figures).
-	var bar_w := 44.0
-	var top := -sprite.texture.get_height() * absf(sprite.scale.y) - 14.0
-	draw_rect(Rect2(-bar_w / 2.0 - 2.0, top - 2.0, bar_w + 4.0, 9.0), Color(0.07, 0.05, 0.05))
+	# Health bar above the head (14 px above the top of the sprite: -94 on 20-pixel figures), and under it
+	# a thin grey bar for the armor, when there is any.
+	var bar_w := HEALTH_BAR_WIDTH
+	var top := bar_top()
+	var armor := data.total_armor()
+	draw_rect(Rect2(-bar_w / 2.0 - 2.0, top - 2.0, bar_w + 4.0, 13.0 if armor > 0 else 9.0), Color(0.07, 0.05, 0.05))
 	var frac := clampf(float(data.hp) / float(data.max_hp), 0.0, 1.0)
 	draw_rect(Rect2(-bar_w / 2.0, top, bar_w * frac, 5.0), GameData.hp_color(frac))
+	if armor > 0:
+		draw_rect(Rect2(-bar_w / 2.0, top + 6.0, bar_w * clampf(armor / ARMOR_BAR_FULL, 0.0, 1.0), 3.0), Color(0.68, 0.7, 0.72))
 
 	# Morale: yellow "!" = shaken; white flag = fleeing.
 	if morale != GameData.Morale.STEADY:

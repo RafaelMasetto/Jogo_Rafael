@@ -9,6 +9,10 @@ signal retreat_requested
 signal restart_requested
 ## Ability button (Shield Wall, War Cry...).
 signal ability_requested(id: String)
+## The mouse went over a portrait in the turn order (null: it left it).
+signal queue_hovered(unit: BattleUnit)
+## Right click on a portrait in the turn order: that unit's full sheet.
+signal sheet_requested(unit: BattleUnit)
 
 ## The interface around the board, in canvas pixels: the right panel's width (from the screen's right
 ## edge), the top bar's height and the room the bottom bar takes under the board (see Battle._layout()).
@@ -51,6 +55,19 @@ var _end_button: Button
 var _end_panel: PanelContainer
 var _bottom_bar: PanelContainer
 var _shown_unit: BattleUnit = null
+## The turn order's entries: [unit, its frame's style, its usual border colour, its usual border width].
+var _queue_entries: Array = []
+## The unit under the mouse on the board, whose portrait is lit up (see highlight_in_queue).
+var _queue_lit: BattleUnit = null
+## Under the mouse in the turn order (so a rebuilt queue can let go of it).
+var _queue_hover: BattleUnit = null
+## The full sheet (right click on a unit): a dark overlay with a panel; any click closes it.
+var _sheet_overlay: ColorRect
+var _sheet_box: VBoxContainer
+var _sheet_panel: PanelContainer
+var _sheet_scroll: ScrollContainer
+
+const QUEUE_LIT_BORDER := Color(1.0, 0.97, 0.85)
 
 
 func _ready() -> void:
@@ -68,14 +85,20 @@ func _ready() -> void:
 	_tooltip.add_child(_tooltip_label)
 	_root.add_child(_tooltip)
 	_build_confirm_panel()
+	_build_sheet_panel()
 	_build_end_panel()
 	# A window resized, or the interface size changed: keep the end window fitted and centered.
 	_root.resized.connect(_on_root_resized)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	# Esc closes the retreat window without retreating.
-	if _confirm_overlay.visible and event.is_pressed() and (event as InputEventKey).keycode == KEY_ESCAPE:
+	# Esc closes the retreat window without retreating, and the full sheet.
+	if not event.is_pressed() or (event as InputEventKey).keycode != KEY_ESCAPE:
+		return
+	if _sheet_overlay.visible:
+		_sheet_overlay.visible = false
+		get_viewport().set_input_as_handled()
+	elif _confirm_overlay.visible:
 		_confirm_overlay.visible = false
 		get_viewport().set_input_as_handled()
 
@@ -105,6 +128,11 @@ static func _strip_bbcode(text: String) -> String:
 
 func update_queue(current: BattleUnit, queue: Array) -> void:
 	UIStyle.clear_children(_queue_box)
+	_queue_entries.clear()
+	# The portrait under the mouse is about to go: let go of it (its unit stops being lit up).
+	if _queue_hover != null:
+		_queue_hover = null
+		queue_hovered.emit(null)
 	var list: Array = []
 	if current != null and is_instance_valid(current) and current.is_alive():
 		list.append(current)
@@ -138,7 +166,20 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(pic)
+		box.tooltip_text += "\n" + tr("Right click: full sheet")
+		box.mouse_entered.connect(func():
+			_queue_hover = u
+			queue_hovered.emit(u))
+		box.mouse_exited.connect(func():
+			if _queue_hover == u:
+				_queue_hover = null
+				queue_hovered.emit(null))
+		box.gui_input.connect(func(event: InputEvent):
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+				sheet_requested.emit(u))
+		_queue_entries.append([u, sb, sb.border_color, sb.get_border_width(SIDE_TOP)])
 		_queue_box.add_child(box)
+	_light_queue()
 	if shown < list.size():
 		var more := UIStyle.label("+%d" % (list.size() - shown), 15, UIStyle.MUTED)
 		more.tooltip_text = tr("%d more act later this round.") % (list.size() - shown)
@@ -146,42 +187,38 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 		_queue_box.add_child(more)
 
 
+## Lights up this unit's portrait in the turn order (the mouse is on it on the board); null: none.
+func highlight_in_queue(u: BattleUnit) -> void:
+	if u == _queue_lit:
+		return
+	_queue_lit = u
+	_light_queue()
+
+
+func _light_queue() -> void:
+	for entry in _queue_entries:
+		var sb: StyleBoxFlat = entry[1]
+		var lit: bool = _queue_lit != null and entry[0] == _queue_lit
+		sb.border_color = QUEUE_LIT_BORDER if lit else entry[2]
+		sb.set_border_width_all(3 if lit else int(entry[3]))
+
+
 func show_unit(u: BattleUnit) -> void:
 	if u == null or not is_instance_valid(u) or u.data == null:
 		return
 	_shown_unit = u
 	var d := u.data
-	var w := d.weapon()
 	_portrait.texture = u.portrait
 	_name_label.text = d.display_name
-	var side := tr("Enemy")
-	if u.team == GameData.TEAM_PLAYER:
-		side = tr("Your company")
-		if u.ally:
-			side = tr("Ally, must survive") if u.vip else tr("Ally")
-			if u.data.is_object():
-				side = tr("Cargo, guard it")
-	_class_label.text = tr("%s  ·  Level %d  ·  %s") % [d.full_title(), d.level, side]
+	_class_label.text = tr("%s  ·  Level %d  ·  %s") % [d.full_title(), d.level, _side_text(u)]
 	_hp_bar.max_value = d.max_hp
 	_hp_bar.value = d.hp
 	_hp_bar.add_theme_stylebox_override("fill", UIStyle.flat(GameData.hp_color(float(d.hp) / float(d.max_hp))))
 	_hp_label.text = tr("Health: %d / %d") % [d.hp, d.max_hp]
-	var ap_now := u.ap if u.active else d.max_ap
-	_stat_labels["ap"].text = "%d / %d" % [ap_now, d.max_ap]
-	_stat_labels["armor"].text = str(d.total_armor())
-	_stat_labels["melee"].text = str(d.melee_skill)
-	_stat_labels["defense"].text = _defense_text(u, false)
-	_stat_labels["ranged"].text = str(d.ranged_skill)
-	_stat_labels["ranged_defense"].text = _defense_text(u, true)
-	_stat_labels["initiative"].text = str(d.current_initiative())
-	if int(w["min_range"]) == d.max_range():
-		_stat_labels["range"].text = str(d.max_range())
-	else:
-		_stat_labels["range"].text = "%d-%d" % [w["min_range"], d.max_range()]
-	_stat_labels["resolve"].text = str(d.morale_resolve())
-	_stat_labels["morale"].text = GameData.morale_name(u.morale, u.data.is_female())
-	var morale_colors := [UIStyle.TEXT, Color(0.96, 0.72, 0.22), UIStyle.BAD]
-	_stat_labels["morale"].add_theme_color_override("font_color", morale_colors[u.morale])
+	var values := _stat_values(u)
+	for key in values:
+		_stat_labels[key].text = values[key]
+	_stat_labels["morale"].add_theme_color_override("font_color", MORALE_COLORS[u.morale])
 	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.weapon_id), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()]
 	_weapon_desc.text = GameData.item_desc(d.weapon_id)
 	_shield_label.visible = d.has_shield()
@@ -204,6 +241,43 @@ func show_unit(u: BattleUnit) -> void:
 	_talent_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_injury_label.visible = not d.injuries.is_empty()
 	_injury_label.text = tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj)))
+
+
+## Steady, shaken, fleeing.
+const MORALE_COLORS := [UIStyle.TEXT, Color(0.96, 0.72, 0.22), UIStyle.BAD]
+
+
+## Whose side the unit is on, as the sheet says it.
+func _side_text(u: BattleUnit) -> String:
+	if u.team != GameData.TEAM_PLAYER:
+		return tr("Enemy")
+	if not u.ally:
+		return tr("Your company")
+	if u.data.is_object():
+		return tr("Cargo, guard it")
+	return tr("Ally, must survive") if u.vip else tr("Ally")
+
+
+## The stats of the side panel and the full sheet, by key (see STAT_ENTRIES), as shown.
+func _stat_values(u: BattleUnit) -> Dictionary:
+	var d := u.data
+	var w := d.weapon()
+	var ap_now := u.ap if u.active else d.max_ap
+	var range_text := str(d.max_range())
+	if int(w["min_range"]) != d.max_range():
+		range_text = "%d-%d" % [w["min_range"], d.max_range()]
+	return {
+		"ap": "%d / %d" % [ap_now, d.max_ap],
+		"armor": str(d.total_armor()),
+		"melee": str(d.melee_skill),
+		"defense": _defense_text(u, false),
+		"ranged": str(d.ranged_skill),
+		"ranged_defense": _defense_text(u, true),
+		"initiative": str(d.current_initiative()),
+		"range": range_text,
+		"resolve": str(d.morale_resolve()),
+		"morale": GameData.morale_name(u.morale, d.is_female()),
+	}
 
 
 ## Total defense (stat + shield + wall); in parentheses, how much of it comes from the shield.
@@ -257,7 +331,11 @@ func set_hint(text: String) -> void:
 
 
 func is_dialog_open() -> bool:
-	return _confirm_overlay.visible
+	return _confirm_overlay.visible or _sheet_overlay.visible
+
+
+func is_sheet_open() -> bool:
+	return _sheet_overlay.visible
 
 
 func open_retreat_dialog() -> void:
@@ -367,14 +445,7 @@ func _build_side_panel() -> void:
 	stats.add_theme_constant_override("h_separation", 10)
 	stats.add_theme_constant_override("v_separation", 2)
 	col.add_child(stats)
-	var entries := [
-		["ap", tr("Action points")], ["armor", tr("Armor")],
-		["melee", tr("Attack")], ["defense", tr("Defense")],
-		["ranged", tr("Aim")], ["ranged_defense", tr("Ranged Def.")],
-		["initiative", tr("Initiative")], ["range", tr("Range")],
-		["resolve", tr("Resolve")], ["morale", tr("Morale")],
-	]
-	for entry in entries:
+	for entry in _stat_entries():
 		stats.add_child(UIStyle.label(entry[1], 14, UIStyle.MUTED))
 		var value := UIStyle.label("-", 15)
 		value.custom_minimum_size = Vector2(56, 0)
@@ -401,6 +472,17 @@ func _build_side_panel() -> void:
 	_log.scroll_following = true
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_log)
+
+
+## The stats shown, in pairs per row: [key in _stat_values(), name].
+func _stat_entries() -> Array:
+	return [
+		["ap", tr("Action points")], ["armor", tr("Armor")],
+		["melee", tr("Attack")], ["defense", tr("Defense")],
+		["ranged", tr("Aim")], ["ranged_defense", tr("Ranged Def.")],
+		["initiative", tr("Initiative")], ["range", tr("Range")],
+		["resolve", tr("Resolve")], ["morale", tr("Morale")],
+	]
 
 
 func _build_bottom_bar() -> void:
@@ -470,6 +552,118 @@ func _build_confirm_panel() -> void:
 	col.add_child(buttons)
 	panel.reset_size()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+
+
+## The full sheet: built empty here, filled by open_sheet(). A click anywhere, a right click or Esc closes it.
+func _build_sheet_panel() -> void:
+	_sheet_overlay = ColorRect.new()
+	_sheet_overlay.color = Color(0, 0, 0, 0.5)
+	_sheet_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sheet_overlay.visible = false
+	_sheet_overlay.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.pressed:
+			_sheet_overlay.visible = false
+			get_viewport().set_input_as_handled())
+	_root.add_child(_sheet_overlay)
+	_sheet_panel = PanelContainer.new()
+	_sheet_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE  # a click on it closes it too
+	_sheet_overlay.add_child(_sheet_panel)
+	_sheet_scroll = ScrollContainer.new()
+	_sheet_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_sheet_panel.add_child(_sheet_scroll)
+	_sheet_box = VBoxContainer.new()
+	_sheet_box.add_theme_constant_override("separation", 8)
+	_sheet_box.custom_minimum_size = Vector2(SHEET_WIDTH, 0)
+	_sheet_scroll.add_child(_sheet_box)
+
+
+const SHEET_WIDTH := 540.0
+
+
+## Anyone's full sheet (right click on them or their portrait): stats, gear, trait, talents and wounds.
+## It only shows: the fight goes on underneath.
+func open_sheet(u: BattleUnit) -> void:
+	if u == null or not is_instance_valid(u) or u.data == null:
+		return
+	set_tooltip("")
+	_confirm_overlay.visible = false
+	UIStyle.clear_children(_sheet_box)
+	var d := u.data
+
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	head.add_child(UIStyle.portrait(u.portrait, Vector2(64, 80)))
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", 2)
+	info.add_child(UIStyle.label(d.display_name, 22, UIStyle.GOLD))
+	info.add_child(UIStyle.wrapped_label(tr("%s  ·  Level %d  ·  %s") % [d.full_title(), d.level, _side_text(u)], 14))
+	var bar := UIStyle.hp_bar(d.hp, d.max_hp, Vector2(0, 12))
+	bar.add_theme_stylebox_override("fill", UIStyle.flat(GameData.hp_color(float(d.hp) / float(d.max_hp))))
+	info.add_child(bar)
+	info.add_child(UIStyle.label(tr("Health: %d / %d") % [d.hp, d.max_hp], 14))
+	head.add_child(info)
+	_sheet_box.add_child(head)
+
+	var stats := GridContainer.new()
+	stats.columns = 4
+	stats.add_theme_constant_override("h_separation", 12)
+	stats.add_theme_constant_override("v_separation", 2)
+	var values := _stat_values(u)
+	for entry in _stat_entries():
+		stats.add_child(UIStyle.label(entry[1], 14, UIStyle.MUTED))
+		var value := UIStyle.label(values[entry[0]], 15)
+		value.custom_minimum_size = Vector2(70, 0)
+		if entry[0] == "morale":
+			value.add_theme_color_override("font_color", MORALE_COLORS[u.morale])
+		stats.add_child(value)
+	_sheet_box.add_child(stats)
+
+	_sheet_box.add_child(HSeparator.new())
+	_sheet_box.add_child(UIStyle.label(tr("Gear"), 16, UIStyle.GOLD))
+	for slot in GameData.GEAR_SLOTS:
+		var id := d.gear(slot)
+		_sheet_box.add_child(UIStyle.label("%s: %s" % [GameData.slot_name(slot), GameData.item_name(id) if id != "" else "—"], 14))
+		var summary := GameData.item_summary(id)
+		if slot == "shield" and id == "" and d.is_two_handed():
+			summary = tr("the two-handed weapon takes both hands")
+		if summary != "":
+			_sheet_box.add_child(UIStyle.wrapped_label(summary, 13, UIStyle.MUTED))
+	if u.shield_wall and d.has_shield():
+		_sheet_box.add_child(UIStyle.wrapped_label(tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.talent_mod("shield_wall")), 13, Color(0.7, 0.82, 0.95)))
+
+	_sheet_box.add_child(HSeparator.new())
+	var race_trait := GameData.race_trait(d.race_id)
+	if race_trait["name"] != "":
+		var trait_text := "%s — %s: %s" % [d.race_name(), race_trait["name"], race_trait["desc"]]
+		if d.has_trait("flight") and not d.can_fly():
+			trait_text += " " + tr("(too heavy to fly)")
+		_sheet_box.add_child(UIStyle.wrapped_label(trait_text, 13, Color(0.7, 0.82, 0.95)))
+	if d.talents.is_empty():
+		_sheet_box.add_child(UIStyle.wrapped_label(tr("No talents yet."), 13, UIStyle.MUTED))
+	else:
+		_sheet_box.add_child(UIStyle.label(tr("Talents"), 16, UIStyle.GOLD))
+		for id in d.talents:
+			var line := "%s — %s" % [GameData.talent_name(id), GameData.talent_desc(id)]
+			_sheet_box.add_child(UIStyle.wrapped_label(line, 13, Color(0.85, 0.78, 0.55) if d.talent_active(id) else UIStyle.MUTED))
+	if not d.injuries.is_empty():
+		_sheet_box.add_child(UIStyle.wrapped_label(tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj))), 13, UIStyle.BAD))
+	var hint := UIStyle.label(tr("Click anywhere or press Esc to close."), 13, UIStyle.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sheet_box.add_child(hint)
+
+	_sheet_overlay.visible = true
+	_fit_sheet_panel.call_deferred()
+
+
+## The sheet grows with its text, up to the screen, and scrolls beyond it; always centered.
+func _fit_sheet_panel() -> void:
+	_sheet_scroll.custom_minimum_size = Vector2(SHEET_WIDTH, minf(_sheet_box.get_combined_minimum_size().y, UIStyle.screen_size().y - 2.0 * UIStyle.MODAL_MARGIN - 32.0))
+	_sheet_panel.size = Vector2.ZERO
+	_sheet_panel.reset_size()
+	_sheet_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+	_sheet_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_sheet_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 
 
 func _build_end_panel() -> void:

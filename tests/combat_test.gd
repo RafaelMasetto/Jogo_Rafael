@@ -25,6 +25,7 @@ func _ready() -> void:
 	_test_talent_tree_in_battle()
 	_test_races()
 	_test_race_movement()
+	_test_previews()
 	_test_allies()
 	_test_campaign_results()
 	_test_militia()
@@ -653,6 +654,44 @@ func _test_race_movement() -> void:
 
 
 # ------------------------------------------------------------------ allies (step 6a)
+
+## The previews: the way to an enemy out of reach (strike_plan) and the tiles the enemies can strike
+## next turn (enemy_reach_cells, the red tint while Alt is held).
+func _test_previews() -> void:
+	var b := _make_battle()
+	var merc := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(2, 3))
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(5, 3))
+	var plan := b.strike_plan(merc, foe)
+	_check(not plan.is_empty() and plan["cell"] == Vector2i(4, 3) and plan["path"] == [Vector2i(3, 3), Vector2i(4, 3)],
+		"out of reach: 2 tiles to the tile next to the enemy (%s)" % str(plan.get("path", [])))
+	_check(int(plan.get("ap_left", -1)) == merc.data.max_ap - 2 * GameData.MOVE_COST - merc.data.attack_ap(),
+		"the AP left after walking and striking")
+	_check(int(plan.get("chance", -1)) == b.hit_chance(merc, foe, Vector2i(4, 3)), "the chance is the one from the tile it strikes from")
+	foe.cell = Vector2i(3, 3)
+	plan = b.strike_plan(merc, foe)
+	_check(not plan.is_empty() and plan["path"].is_empty() and int(plan["ap_left"]) == merc.data.max_ap - merc.data.attack_ap(),
+		"already in reach: no path, only the blow")
+	foe.cell = Vector2i(10, 3)
+	_check(b.strike_plan(merc, foe).is_empty(), "too far to walk and strike this turn: no plan")
+	foe.cell = Vector2i(5, 3)
+	merc.ap = merc.data.attack_ap() + 1
+	_check(b.strike_plan(merc, foe).is_empty(), "AP for the blow but not for the steps: no plan")
+	merc.ap = merc.data.max_ap
+
+	# The enemies' reach: a melee raider walks what its AP allows (less the blow) and strikes one tile on.
+	var b2 := _make_battle()
+	var raider := _add_unit(b2, "raider", GameData.TEAM_ENEMY, Vector2i(11, 4))
+	_add_unit(b2, "swordsman", GameData.TEAM_PLAYER, Vector2i(0, 0))
+	raider.data.weapon_id = "axe"
+	var steps := b2.turn_free_steps(raider) + floori((raider.data.max_ap - raider.data.attack_ap()) / float(GameData.MOVE_COST))
+	var reach := b2.enemy_reach_cells(GameData.TEAM_PLAYER)
+	_check(reach.has(Vector2i(11 - steps - 1, 4)) and not reach.has(Vector2i(11 - steps - 2, 4)),
+		"the raider's reach: %d steps and one tile on" % steps)
+	_check(reach.has(Vector2i(11, 4 - steps - 1)) and not reach.has(Vector2i(10, 4 - steps - 1)), "the reach is a diamond around the raider")
+	_check(b2.enemy_reach_cells(GameData.TEAM_ENEMY).has(Vector2i(0, 1)), "the company's reach, for the other side")
+	raider.set_morale(GameData.Morale.FLEEING)
+	_check(b2.enemy_reach_cells(GameData.TEAM_PLAYER).is_empty(), "whoever flees strikes nobody")
+
 
 func _test_allies() -> void:
 	var b := _make_battle()

@@ -24,6 +24,8 @@ var _path_cells: Array = []
 var _risky_cells: Array = []
 ## Blue tiles next to enemies: leaving them provokes a free attack (amber border).
 var _zoc_cells: Dictionary = {}
+## Tiles the enemies can strike next turn (a red tint while Alt is held; see Battle.enemy_reach_cells).
+var _threat_cells: Dictionary = {}
 var _active_cell := Vector2i(-1, -1)
 var _hover_cell := Vector2i(-1, -1)
 
@@ -303,6 +305,13 @@ func set_hover(cell: Vector2i, path: Array, risky: Array = []) -> void:
 	queue_redraw()
 
 
+## Kept apart from the other highlights: clear_highlights() leaves it alone (Battle._refresh_overlay
+## clears it when Alt is let go).
+func set_threat_cells(cells: Dictionary) -> void:
+	_threat_cells = cells
+	queue_redraw()
+
+
 func set_active_cell(cell: Vector2i) -> void:
 	_active_cell = cell
 	queue_redraw()
@@ -334,6 +343,7 @@ func _draw() -> void:
 	var move_fill := Color(0.2, 0.45, 0.95, 0.3) if snow else Color(0.35, 0.65, 1.0, 0.22)
 	var move_border := Color(0.2, 0.42, 0.85, 0.85) if snow else Color(0.6, 0.82, 1.0, 0.55)
 	var marker := Color(0.12, 0.12, 0.14, 0.85) if snow else Color(1, 1, 1, 0.85)
+	_draw_threat(Color(0.85, 0.1, 0.08, 0.3) if snow else Color(0.9, 0.12, 0.08, 0.26))
 	for c in _move_cells:
 		var r := cell_rect(c).grow(-3)
 		draw_rect(r, move_fill, true)
@@ -351,6 +361,23 @@ func _draw() -> void:
 		draw_rect(Rect2(center - Vector2(5, 5), Vector2(10, 10)), dot, true)
 	if in_bounds(_hover_cell):
 		draw_rect(cell_rect(_hover_cell).grow(-1), marker, false, 2.0)
+
+
+## The enemies' reach: a red tint, and a red line along its edge so it reads on brown ground too.
+func _draw_threat(fill: Color) -> void:
+	var edge := Color(1.0, 0.25, 0.18, 0.9)
+	for c in _threat_cells:
+		var cell: Vector2i = c
+		var r := cell_rect(cell)
+		draw_rect(r, fill, true)
+		if not _threat_cells.has(cell + Vector2i(0, -1)):
+			draw_line(r.position, r.position + Vector2(TILE, 0), edge, 2.0)
+		if not _threat_cells.has(cell + Vector2i(0, 1)):
+			draw_line(r.end - Vector2(TILE, 0), r.end, edge, 2.0)
+		if not _threat_cells.has(cell + Vector2i(-1, 0)):
+			draw_line(r.position, r.position + Vector2(0, TILE), edge, 2.0)
+		if not _threat_cells.has(cell + Vector2i(1, 0)):
+			draw_line(r.end - Vector2(0, TILE), r.end, edge, 2.0)
 
 
 ## The world map's ready-made ground (WorldArt) over the code tiles, the same way as on the map:

@@ -19,7 +19,8 @@ extends Node
 ##   --save-dir=FOLDER    uses another save folder (default: user://saves; with --auto-travel: user://saves_teste)
 ##   --open-menu=WHICH    opens a window at start (for screenshots): pause, save, load,
 ##                        company, talents (the company's talent tree), quest (the contract window), relations,
-##                        market (together with --open-town), retreat (in battle)
+##                        market (together with --open-town), retreat or sheet (in battle: the first enemy's
+##                        full sheet)
 ##                        or options (in the main menu, or with --new-game on the map)
 ##   --lang=CODE          plays in that language this time only (en, pt_BR), without changing the setting
 ##   --retreat-round=N    (with --autoplay) the company retreats on round N of every battle
@@ -35,6 +36,8 @@ extends Node
 ##   --allies[=CLASS,CLASS...]  (standalone battle) allies fight beside the company (see Allies;
 ##                        default: militia, militia, militia_archer)
 ##   --vip                (standalone battle, with --allies) the first ally must survive
+##   --hold-alt           (battle) acts as if Alt were held: the odds over the enemies and their reach
+##                        (for screenshots)
 ##   --map-zoom=Z         the world map starts at zoom Z (0.5, 1 or 2; for screenshots)
 ##   --map-focus=X,Y      the world map camera starts on that cell and stays there (for screenshots)
 ##   --battle-climate=C   (standalone battle) temperate, snow or desert ground
@@ -125,6 +128,8 @@ var debug_enemy_tier := 2
 var debug_allies: Array = []
 ## --vip: the standalone battle's first ally must survive (an escort's client).
 var debug_vip := false
+## --hold-alt: the battle shows its Alt overlay all the time (for screenshots).
+var debug_hold_alt := false
 ## --map-zoom=Z: the world map starts at this zoom (0.5 shows a whole small map; for screenshots).
 var debug_map_zoom := 0.0
 ## --map-focus=X,Y: the world map camera starts on this cell instead of following the company.
@@ -201,6 +206,8 @@ func _ready() -> void:
 				debug_enemy_tier = int(spec.get_slice(":", 1))
 		elif arg == "--vip":
 			debug_vip = true
+		elif arg == "--hold-alt":
+			debug_hold_alt = true
 		elif arg == "--allies":
 			debug_allies = ["militia", "militia", "militia_archer"]
 		elif arg.begins_with("--allies="):

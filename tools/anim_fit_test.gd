@@ -11,7 +11,7 @@ extends SceneTree
 ## Writes a sheet: today's figure at 1.5x and 2x, then the bare frames, then the dressed frames, at 2x.
 ## Usage: godot --headless --path . --script res://tools/anim_fit_test.gd -- [--frames=DIR] [--set=human_male]
 ##        [--items=bottoms-wool-trousers,shoes-leather-boots,top-gambeson,hair-hair-1-short-beard,head-hood]
-##        [--weapon=short_sword] [--out=FILE.png] [--strip=FILE.png] [--zoom=2]
+##        [--weapon=short_sword] [--out=FILE.png] [--strip=FILE.png] [--zoom=2] [--clip=bottoms,shoes]
 
 const BLOCK := 4
 const SEARCH := 10
@@ -32,6 +32,8 @@ func _init() -> void:
 	var weapon_name := "short_sword"
 	var out := "res://art_source/pixellab/step10/fit_test.png"
 	var strip_out := ""
+	## Layers (by name prefix, e.g. "bottoms,shoes") kept only on or next to the frame's body (--clip=).
+	var clip := PackedStringArray()
 	for a in OS.get_cmdline_user_args():
 		var value := a.get_slice("=", 1)
 		if a.begins_with("--frames="):
@@ -46,6 +48,8 @@ func _init() -> void:
 			out = value
 		elif a.begins_with("--zoom="):
 			_zoom = float(value)
+		elif a.begins_with("--clip="):
+			clip = value.split(",")
 		elif a.begins_with("--strip="):
 			strip_out = value
 
@@ -62,12 +66,14 @@ func _init() -> void:
 		_same(_rest, game_bare)])
 
 	var layers: Array = []
+	var clipped: Array = []
 	for name in items:
 		var img := _load(set_dir + name + ".png")
 		if img == null:
 			push_warning("no layer " + name)
 		else:
 			layers.append(img)
+			clipped.append(clip.has(name.get_slice("-", 0)))
 	var weapon := _load("res://assets/units/weapons/%s.png" % weapon_name)
 	var hand := _near_hand(_rest)
 	print("near hand at rest: ", hand)
@@ -90,8 +96,11 @@ func _init() -> void:
 	for f in frames:
 		var field := _field(f)
 		var img: Image = f.duplicate()
-		for layer in layers:
-			_stack(img, _warp(layer, field))
+		for k in layers.size():
+			var moved := _warp(layers[k], field)
+			if clipped[k]:
+				_clip(moved, f, 1)
+			_stack(img, moved)
 		var h := _moved_hand(f, field, hand)
 		if weapon != null:
 			_place_weapon(img, weapon, h)
@@ -224,6 +233,24 @@ func _warp(layer: Image, field: Array) -> Image:
 			if sx >= 0 and sy >= 0 and sx < layer.get_width() and sy < layer.get_height():
 				out.set_pixel(x, y, layer.get_pixel(sx, sy))
 	return out
+
+
+## Clears the layer's pixels farther than "reach" px from the frame's body: the bits a block drags along
+## where two legs cross, left floating beside the feet.
+func _clip(layer: Image, body: Image, reach: int) -> void:
+	for y in _h:
+		for x in _w:
+			if layer.get_pixel(x, y).a == 0.0:
+				continue
+			var near := false
+			for dy in range(-reach, reach + 1):
+				for dx in range(-reach, reach + 1):
+					var sx := x + dx
+					var sy := y + dy
+					if sx >= 0 and sy >= 0 and sx < _w and sy < _h and body.get_pixel(sx, sy).a > 0.5:
+						near = true
+			if not near:
+				layer.set_pixel(x, y, Color(0, 0, 0, 0))
 
 
 func _mean_move(f: Image, field: Array) -> float:

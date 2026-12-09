@@ -150,9 +150,18 @@ What it showed, on the 8-frame idle:
 the hood, gambeson, trousers, boots and sword follow every frame with no tearing, only a stray pixel or two at the
 hood's edge, and the sword rises and falls with the hand (sheet `fit_breathing_zoom.png`, run with
 `--frames=res://art_source/pixellab/step10/breathing`). Its motion is gentle (4 frames, 1-2 px), a calm stance
-rather than a guard. So the free way is good for idles. Next to try, 1 generation each: a walk
-(`walking-8-frames`) and a hit recoil (`taking-punch`), which stay near the rest pose; then an attack, the real
-test of how far a pose can leave the rest pose before the gear breaks.
+rather than a guard. So the free way is good for idles.
+
+**The walk mostly works.** The `walking-8-frames` template (south-east, 1 generation, group
+`87e28683-5c7e-4024-b978-fc90d28c178f`, frames in `art_source/pixellab/step10/walk/`): the hood, the gambeson and
+the sword follow every step. The legs are harder: where the two legs cross, a block drags bits of trousers and
+boots along and leaves them floating beside the feet (`fit_walk_zoom.png`). Clipping the trousers and boots to
+the frame's body, keeping only pixels on it or 1 px from it (`--clip=bottoms,shoes`, `fit_walk_clip_zoom.png`),
+clears those bits; what is left is a muddled pixel or two where the legs cross in the last frames, which a walk
+played at speed hides. So the legs and feet layers are always clipped this way.
+
+Next to try, 1 generation each: a hit recoil (`taking-punch`), which stays near the rest pose; then an attack,
+the real test of how far a pose can leave the rest pose before the gear breaks.
 
 Also seen: today's figure at 1.5x has uneven pixels (rows and columns one or two screen pixels wide) next to the
 clean 2x, as measured in 10a.

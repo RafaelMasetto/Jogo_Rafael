@@ -14,8 +14,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   animation frames; the first draft's 96 px figures are withdrawn. 10b is under way: PixelLab dressing proved
   far too dear (about 6 generations per item per animation), so gear is to follow the bare animation in code;
   the first free test (`tools/anim_fit_test.gd`, on a fists-up idle) works where the pose stays near the rest
-  pose and tears a raised arm; on the arms-down `breathing-idle` (1 generation) the gear follows cleanly. Next in
-  10b: a walk, a hit recoil, then an attack (1 generation each, each waits for the owner's yes). It touches no game code.
+  pose and tears a raised arm; on the arms-down `breathing-idle` (1 generation) the gear follows cleanly. In
+  10b: the walk works too (1 generation; trousers and boots clipped to the legs). Next: a hit recoil, then an
+  attack (1 generation each, each waits for the owner's yes). It touches no game code.
 - **Next:** step 8c, accessories (see *Art in the game* below); 10b as above.
 - **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8a and 8b. Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
@@ -395,7 +396,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       layers and the weapon with the body (see `docs/world_art_prompts.md`, *The free way*). Done so far: the
       fight-stance idle (1 generation) and the first fitting test: gear that keeps the rest pose follows well, a
       raised arm tears its sleeve; then a `breathing-idle` with the arms down (1 generation): the gear follows every
-      frame cleanly, so the free way works for idles. Left: a walk, a hit recoil and an attack swung from the rest pose (1 generation each, each approved by the owner); PixelLab dressing only where a
+      frame cleanly, so the free way works for idles; a walk (1 generation) works too once the trousers and boots
+      are clipped to the moving legs. Left: a hit recoil and an attack swung from the rest pose (1 generation each,
+      each approved by the owner); PixelLab dressing only where a
       pose has to leave the rest pose, for the most-seen items; one test battlefield. Touches no game code;
     - **10c. Into the game** (after step 8 is finished, since 8b rebuilds how the figure is stacked): decide the
       battle view (tile size, camera, how much of the board fits at 2x), play the animations instead of the tweens

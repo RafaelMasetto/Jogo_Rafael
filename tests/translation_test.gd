@@ -155,6 +155,8 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(GameData.FACTIONS[id].get("band", "")), "faction " + id)
 	for id in GameData.BEAST_LOOK_NAMES:
 		_add(texts, str(GameData.BEAST_LOOK_NAMES[id]), "beast " + id)
+	for entry in GameData.SIZE_WORDS:
+		_add(texts, str(entry[1]), "how many enemies (GameData.SIZE_WORDS)")
 	for id in GameData.RACES:
 		var r: Dictionary = GameData.RACES[id]
 		for key in ["name", "plural", "adjective"]:

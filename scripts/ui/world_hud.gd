@@ -310,7 +310,7 @@ func show_encounter(party: EnemyParty, initiated: bool) -> void:
 	_modal_box.add_child(title)
 	var intro := tr("The company caught up with %s.") if initiated else tr("%s fell upon the company!")
 	var body := UIStyle.wrapped_label(tr("%s\n\nStrength: %s — %s\nYour company: %d fighters (the wounded fight with the health they have).") % [
-		intro % party.display_name, party.strength_name(), party.army_summary(), Game.company.size()], 15, UIStyle.TEXT)
+		intro % party.display_name, party.strength_name(), party.rough_army(), Game.company.size()], 15, UIStyle.TEXT)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(body)
 	var fight := UIStyle.button(tr("Fight!"), 200)
@@ -333,7 +333,7 @@ func show_lair_encounter(lair: Lair, bands_out: int) -> void:
 	elif bands_out > 1:
 		out_text = "\n" + tr("%d of its warbands are out roaming: they are not here now.") % bands_out
 	var body := UIStyle.wrapped_label(tr("The company stands before the %s.\n\nGarrison: %s — %s%s\nYour company: %d fighters (the wounded fight with the health they have).\n\nDestroying it wins its hoard, and it will send out no more warbands.") % [
-		lair.kind_name().to_lower(), lair.strength_name(), lair.garrison_summary(), out_text, Game.company.size()], 15, UIStyle.TEXT)
+		lair.kind_name().to_lower(), lair.strength_name(), lair.rough_garrison(), out_text, Game.company.size()], 15, UIStyle.TEXT)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(body)
 	var row := HBoxContainer.new()

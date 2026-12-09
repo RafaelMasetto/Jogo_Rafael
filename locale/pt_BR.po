@@ -3395,14 +3395,46 @@ msgstr "%s está marcado no mapa.  C: volta para a companhia  ·  J: o contrato"
 msgid "%s to %s"
 msgstr "%s a %s"
 
-#: scripts/autoload/game.gd
-msgid "%d to %d fighters"
-msgstr "de %d a %d combatentes"
-
 #: scripts/ui/quest_view.gd
 msgid "By the rumours: %s"
 msgstr "Pelos boatos: %s"
 
+#: scripts/autoload/game.gd
+msgid "%s, %s of them"
+msgstr "%s, %s deles"
+
 #: scripts/ui/quest_view.gd
-msgid "Fallen in earlier fights: %d"
-msgstr "Caídos em lutas anteriores: %d"
+msgid "Fallen in earlier fights: %s"
+msgstr "Caídos em lutas anteriores: %s"
+
+#: scripts/world/world_map.gd
+msgid "Numbers: %s"
+msgstr "Quantos: %s"
+
+#. data table: how many enemies (GameData.SIZE_WORDS)
+msgid "Few"
+msgstr "Poucos"
+
+#. data table: how many enemies (GameData.SIZE_WORDS)
+msgid "Some"
+msgstr "Alguns"
+
+#. data table: how many enemies (GameData.SIZE_WORDS)
+msgid "Many"
+msgstr "Muitos"
+
+#. data table: how many enemies (GameData.SIZE_WORDS)
+msgid "Lots"
+msgstr "Muitíssimos"
+
+#. data table: how many enemies (GameData.SIZE_WORDS)
+msgid "Throngs"
+msgstr "Multidões"
+
+#. data table: how many enemies (GameData.SIZE_WORDS)
+msgid "Hordes"
+msgstr "Hordas"
+
+#. data table: how many enemies (GameData.SIZE_WORDS)
+msgid "Legions"
+msgstr "Legiões"

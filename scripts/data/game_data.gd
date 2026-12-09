@@ -1198,6 +1198,30 @@ static func faction(id: String) -> Dictionary:
 	return FACTIONS.get(id, FACTIONS["bandits"])
 
 
+## How many enemies there are, as the player is told before a fight: never a number, only a word
+## (on the map tokens, the tooltips, the encounter windows and the contracts). Each entry is the
+## most fighters the word covers, and the word: 1-3 Few, 4-8 Some, 9-14 Many, 15-20 Lots...
+const SIZE_WORDS := [[3, "Few"], [8, "Some"], [14, "Many"], [20, "Lots"], [30, "Throngs"], [50, "Hordes"],
+	[1000000, "Legions"]]
+
+
+## Which of SIZE_WORDS covers this many fighters (0 = Few).
+static func size_band(count: int) -> int:
+	for i in SIZE_WORDS.size():
+		if count <= int(SIZE_WORDS[i][0]):
+			return i
+	return SIZE_WORDS.size() - 1
+
+
+## "Few", "Some", "Many"... for this many fighters, in the current language.
+static func size_word(count: int) -> String:
+	return size_band_word(size_band(count))
+
+
+static func size_band_word(band: int) -> String:
+	return Loc.t(str(SIZE_WORDS[clampi(band, 0, SIZE_WORDS.size() - 1)][1]))
+
+
 ## Rolls the classes of a warband of this faction and tier (see FACTIONS).
 static func roll_army(faction_id: String, tier: int, rng: RandomNumberGenerator) -> Array:
 	var tiers: Array = faction(faction_id)["tiers"]

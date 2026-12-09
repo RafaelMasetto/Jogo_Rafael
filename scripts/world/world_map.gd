@@ -527,7 +527,7 @@ func _update_hover() -> void:
 		pos = get_canvas_transform().affine_inverse() * Game.screenshot_mouse
 	var party := _party_at(pos)
 	if party != null:
-		var lines: Array = ["%s  (%s, %s)" % [party.display_name, party.faction_name(), party.strength_name().to_lower()], party.army_summary()]
+		var lines: Array = ["%s  (%s, %s)" % [party.display_name, party.faction_name(), party.strength_name().to_lower()], tr("Numbers: %s") % party.rough_army()]
 		if not Game.contract.is_empty() and int(Game.contract["party_id"]) == party.id:
 			lines.append(tr("◆ Your contract's target"))
 		lines.append(tr("Click to attack"))
@@ -554,7 +554,7 @@ func _update_hover() -> void:
 
 ## "Orc warcamp  (Very strong) / Garrison: ... / 1 of its warbands is out / Click to attack"
 func lair_tooltip(lair: Lair) -> String:
-	var lines: Array = ["%s  (%s)" % [lair.kind_name(), lair.strength_name()], tr("Garrison: %s") % lair.garrison_summary()]
+	var lines: Array = ["%s  (%s)" % [lair.kind_name(), lair.strength_name()], tr("Garrison: %s") % lair.rough_garrison()]
 	var out := world.bands_of(lair)
 	if out > 0:
 		lines.append(tr("%d of its warbands roam nearby") % out if out > 1 else tr("One of its warbands roams nearby"))
@@ -925,7 +925,7 @@ func _sync_tokens() -> void:
 		token.position = party.pos
 		var is_target: bool = not Game.contract.is_empty() and int(Game.contract["party_id"]) == party.id \
 			and not Game.contract.get("done", false)
-		var badge := str(party.army.size())
+		var badge := GameData.size_word(party.army.size())  # never the exact number
 		if token.highlight != is_target or token.badge != badge:
 			token.highlight = is_target
 			token.badge = badge

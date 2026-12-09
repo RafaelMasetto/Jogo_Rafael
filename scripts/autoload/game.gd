@@ -474,7 +474,7 @@ func rest() -> void:
 ##   "town" and "town_id": the settlement that gave it (its name and its index in world.towns);
 ##   "accepted_day": the day it was taken; "due_day": the last day to defeat the warband;
 ##   "army_size": how many fighters the warband had then (to count those the company cut down);
-##   "est_tier", "est_low", "est_high": what the rumours say of its strength and size (see rough_estimate);
+##   "est_tier", "est_size": what the rumours say of its strength and size (see rough_estimate);
 ##   "done": the warband is beaten and the pay waits in the giver's settlement; "done_day": when.
 func accept_contract(town: Town) -> void:
 	if not contract.is_empty() or town.contract_offer.is_empty():
@@ -514,38 +514,36 @@ func contract_status() -> String:
 
 
 ## What the rumours say about a warband: never its exact strength or size, but two neighbouring
-## strengths ("medium to strong": tier_low and the next) and a range of 3 or 4 fighters counts
-## (fighters_low to fighters_high), both always including the truth. "blur" blurs it the same way
-## each time, so an offer always reads the same.
+## strengths ("medium to strong": tier_low and the next, always including the true one) and a word for
+## its size ("size_band": GameData.SIZE_WORDS, "few", "some", "many"...). "blur" picks the strengths the
+## same way each time, so an offer always reads the same.
 static func rough_estimate(tier: int, size: int, blur: int) -> Dictionary:
-	var h := absi(blur)
 	var top := EnemyParty.TIER_NAMES.size() - 1
-	var tier_low := clampi(tier - h % 2, 0, top - 1)
-	var below := (h / 2) % 3
-	var width := 3 + (h / 6) % 2
-	var low := maxi(1, size - below)
-	return {"tier_low": tier_low, "fighters_low": low, "fighters_high": low + width - 1}
+	var tier_low := clampi(tier - absi(blur) % 2, 0, top - 1)
+	return {"tier_low": tier_low, "size_band": GameData.size_band(size)}
 
 
-## The rumours about an offer's or a contract's warband (rough_estimate), as the offer stored them;
-## offers and contracts from older saves work them out from what they have.
+## The rumours about an offer's or a contract's warband (rough_estimate), as the offer stored them
+## ("est_tier", "est_size"); offers and contracts from older saves work them out from what they have.
 func offer_estimate(d: Dictionary) -> Dictionary:
-	if d.has("est_tier") and d.has("est_low") and d.has("est_high"):
-		return {"tier_low": int(d["est_tier"]), "fighters_low": int(d["est_low"]), "fighters_high": int(d["est_high"])}
 	var size := int(d.get("army_size", 0))
 	var party := world.party_by_id(int(d.get("party_id", -1))) if world != null else null
 	if size <= 0 and party != null:
 		size = party.army.size()
-	return rough_estimate(int(d.get("tier", 1)), maxi(1, size), hash([int(d.get("party_id", 0)), str(d.get("town", ""))]))
+	var est := rough_estimate(int(d.get("tier", 1)), maxi(1, size), hash([int(d.get("party_id", 0)), str(d.get("town", ""))]))
+	if d.has("est_tier"):
+		est["tier_low"] = int(d["est_tier"])
+	if d.has("est_size"):
+		est["size_band"] = int(d["est_size"])
+	return est
 
 
-## "medium to strong, 3 to 6 fighters"
+## "medium to strong, few of them": no numbers.
 static func estimate_text(est: Dictionary) -> String:
 	var top := EnemyParty.TIER_NAMES.size() - 1
 	var low := clampi(int(est.get("tier_low", 0)), 0, top - 1)
 	var strength := Loc.t("%s to %s") % [Loc.t(EnemyParty.TIER_NAMES[low]).to_lower(), Loc.t(EnemyParty.TIER_NAMES[low + 1]).to_lower()]
-	var fighters := Loc.t("%d to %d fighters") % [int(est.get("fighters_low", 1)), int(est.get("fighters_high", 3))]
-	return "%s, %s" % [strength, fighters]
+	return Loc.t("%s, %s of them") % [strength, GameData.size_band_word(int(est.get("size_band", 0))).to_lower()]
 
 
 ## Days a contract allows to beat its warband: 3, and one more for every 2 leagues to it.
@@ -654,12 +652,11 @@ func _upgrade_contract() -> void:
 
 ## Stores the rumours about the warband in an offer or contract that has none yet (older saves).
 func _keep_estimate(d: Dictionary) -> void:
-	if d.has("est_tier"):
+	if d.has("est_tier") and d.has("est_size"):
 		return
 	var est := offer_estimate(d)
 	d["est_tier"] = est["tier_low"]
-	d["est_low"] = est["fighters_low"]
-	d["est_high"] = est["fighters_high"]
+	d["est_size"] = est["size_band"]
 
 
 func _refresh_contract_offer(town: Town) -> void:
@@ -699,8 +696,7 @@ func _refresh_contract_offer(town: Town) -> void:
 	# Only rumours about its strength and size (see rough_estimate), the same each time it is read.
 	var est := rough_estimate(best.tier, best.army.size(), hash([best.id, town.id]))
 	town.contract_offer["est_tier"] = est["tier_low"]
-	town.contract_offer["est_low"] = est["fighters_low"]
-	town.contract_offer["est_high"] = est["fighters_high"]
+	town.contract_offer["est_size"] = est["size_band"]
 
 
 ## The offer on a settlement's contract board, in the current language.

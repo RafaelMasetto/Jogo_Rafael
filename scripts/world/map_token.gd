@@ -6,7 +6,7 @@ const SCALE := 2.0
 
 var sprite: Sprite2D
 var ring_color := Color.WHITE
-var badge := ""          # short text under the token (e.g. warband size)
+var badge := ""          # short text under the token: the company's size, or a word for a warband's
 var highlight := false   # golden diamond: contract target
 ## A ready-made map token picture (WorldArt.token), drawn one art pixel per pixel. Otherwise the
 ## picture is a battle figure, drawn at half its battle size.
@@ -58,5 +58,6 @@ func _draw() -> void:
 			c + Vector2(0, -7), c + Vector2(6, 0), c + Vector2(0, 7), c + Vector2(-6, 0)]), Color(0.95, 0.76, 0.3))
 	if badge != "":
 		var font := ThemeDB.fallback_font
-		draw_string_outline(font, Vector2(-20, 26), badge, HORIZONTAL_ALIGNMENT_CENTER, 40, 13, 4, Color(0.05, 0.03, 0.03))
-		draw_string(font, Vector2(-20, 26), badge, HORIZONTAL_ALIGNMENT_CENTER, 40, 13, Color(1, 0.92, 0.85))
+		# Wide enough for a word ("Throngs", "Multidões"), centred under the token.
+		draw_string_outline(font, Vector2(-50, 26), badge, HORIZONTAL_ALIGNMENT_CENTER, 100, 13, 4, Color(0.05, 0.03, 0.03))
+		draw_string(font, Vector2(-50, 26), badge, HORIZONTAL_ALIGNMENT_CENTER, 100, 13, Color(1, 0.92, 0.85))

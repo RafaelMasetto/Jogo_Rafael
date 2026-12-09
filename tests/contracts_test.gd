@@ -2,8 +2,8 @@ extends Node
 ## Automated test of the company's contract: the offer and the days it allows, taking it, the
 ## warband it is after (and how many of it fell in a retreat), fulfilling it, getting paid,
 ## running out of time, a warband that vanishes, saves (and older contracts without a deadline),
-## the rumours about the warband (rough estimates, never its exact strength or size) and the
-## contract window (QuestView) in each state, in English and Portuguese.
+## the rumours about the warband and the words for how many enemies there are (never a number)
+## and the contract window (QuestView) in each state, in English and Portuguese.
 ##
 ## Run (uses a separate save folder, never the real saves; not at the same time as save_roundtrip,
 ## progression_test or combat_test, which use the same folder):
@@ -126,34 +126,46 @@ func _test_texts() -> void:
 # ------------------------------------------------------------------ rumours, never the exact numbers
 
 func _test_estimates() -> void:
+	# How many enemies: a word for each band, never a number.
+	var bands := [[1, 3, "Few"], [4, 8, "Some"], [9, 14, "Many"], [15, 20, "Lots"], [21, 30, "Throngs"], [31, 50, "Hordes"],
+		[51, 500, "Legions"]]
+	for b in bands:
+		_check(GameData.size_word(b[0]) == b[2] and GameData.size_word(b[1]) == b[2], "%d to %d enemies: %s" % [b[0], b[1], b[2]])
 	var top := EnemyParty.TIER_NAMES.size() - 1
 	var always_true := true
-	var narrow := true
-	var varied := {}
+	var tiers_seen := {}
 	for tier in top + 1:
-		for size in range(1, 13):
+		for size in range(1, 40):
 			for blur in [0, 1, 7, 12345, -987654, hash([3, 4])]:
 				var est := Game.rough_estimate(tier, size, blur)
 				var low_tier := int(est["tier_low"])
-				var lo := int(est["fighters_low"])
-				var hi := int(est["fighters_high"])
-				if low_tier < 0 or low_tier + 1 > top or tier < low_tier or tier > low_tier + 1 or size < lo or size > hi or lo < 1:
+				if low_tier < 0 or low_tier + 1 > top or tier < low_tier or tier > low_tier + 1:
 					always_true = false
-				if hi - lo < 2 or hi - lo > 3:
-					narrow = false
-				varied["%d:%d" % [lo, hi]] = true
-	_check(always_true, "the rumours always include the true strength and size")
-	_check(narrow, "the rumoured size is a range of 3 or 4 counts, never the exact one")
-	_check(varied.size() > 20, "the rumours vary from warband to warband")
-	_check(Game.estimate_text({"tier_low": 1, "fighters_low": 3, "fighters_high": 6}) == "medium to strong, 3 to 6 fighters",
-		"the rumours as words")
+				if int(est["size_band"]) != GameData.size_band(size):
+					always_true = false
+				if _has_digit(Game.estimate_text(est)):
+					always_true = false
+				if tier == 1:
+					tiers_seen[low_tier] = true
+	_check(always_true, "the rumours always include the true strength, give the size as a word, and show no number")
+	_check(tiers_seen.size() == 2, "the rumoured strengths vary from warband to warband")
+	_check(Game.estimate_text({"tier_low": 1, "size_band": 0}) == "medium to strong, few of them", "the rumours as words")
+	# What the map and the encounter windows say: a word and the kinds of fighters, no numbers.
+	var rough := EnemyParty.rough_summary(["raider", "raider", "raider_archer"])
+	_check(rough == "Few (%s, %s)" % [GameData.class_plural("raider"), GameData.class_plural("raider_archer")],
+		"a warband seen on the map: %s" % rough)
+	_check(not _has_digit(EnemyParty.rough_summary(["raider", "raider", "raider", "raider", "raider", "raider_archer"])),
+		"no numbers in what the map says")
+	_check(EnemyParty.rough_summary(["orc_warrior"]).begins_with("Few"), "a lone fighter is still \"few\"")
 	var town := _start(38)
 	var offer := town.contract_offer
 	var target := Game.world.party_by_id(int(offer["party_id"]))
-	_check(offer.has("est_tier") and offer.has("est_low") and offer.has("est_high"), "the offer keeps its rumours")
+	_check(offer.has("est_tier") and offer.has("est_size"), "the offer keeps its rumours")
 	var board := Game.contract_offer_text(town)
 	_check(board.contains(Game.estimate_text(Game.offer_estimate(offer))), "the board gives the rumours: %s" % board)
 	_check(not board.contains(target.army_summary()), "the board never lists the warband's fighters")
+	_check(not _has_digit(Game.estimate_text(Game.offer_estimate(offer))), "the board's rumours have no numbers")
+	_check(not _has_digit(target.rough_army()), "the map's words for the warband have no number")
 	_check(board == Game.contract_offer_text(town), "the board reads the same each time")
 	Game.accept_contract(town)
 	_check(Game.offer_estimate(Game.contract) == Game.offer_estimate(offer), "the contract keeps the board's rumours")
@@ -177,7 +189,7 @@ func _test_retreat_and_victory() -> void:
 	_check(Game.contract_target() == target and target.army.size() == 1, "the warband lost two fighters")
 	var view := QuestView.new()
 	add_child(view)
-	_check(_has_text(view, "Fallen in earlier fights: 2"), "the window counts those the company cut down")
+	_check(_has_text(view, "Fallen in earlier fights: Few"), "the window gives a word for those the company cut down")
 	_check(not _has_text(view, "fighters left") and not _has_text(view, target.army_summary()), "but not how many are left")
 	view.free()
 
@@ -246,7 +258,7 @@ func _test_saves() -> void:
 	var data: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
 	_check(Game.apply_save_dict(data), "the campaign loads back")
 	for key in ["party_id", "reward", "town_id", "accepted_day", "due_day", "army_size", "days", "tier", "est_tier",
-			"est_low", "est_high"]:
+			"est_size"]:
 		var value = Game.contract.get(key)
 		_check(value is int and value == before[key], "the contract's %s comes back as a whole number (%s)" % [key, value])
 	_check(Game.contract.get("faction") == before["faction"], "the contract's faction comes back")
@@ -265,7 +277,14 @@ func _test_saves() -> void:
 	var target := Game.contract_target()
 	_check(target != null and int(c.get("army_size", -1)) == target.army.size(), "and gets the warband's size")
 	_check(target != null and c.get("faction") == target.faction, "and its faction")
-	_check(c.has("est_tier") and c.has("est_low") and c.has("est_high"), "and rumours about the warband")
+	_check(c.has("est_tier") and c.has("est_size"), "and rumours about the warband")
+	# A contract from the first version 11 saves: rumours as a range of numbers, no size word.
+	var first_v11: Dictionary = data.duplicate(true)
+	var with_range: Dictionary = first_v11["contract"]
+	with_range.erase("est_size")
+	with_range["est_low"] = 3
+	with_range["est_high"] = 6
+	_check(Game.apply_save_dict(first_v11) and Game.contract.has("est_size"), "a contract with a numeric range gets a size word")
 
 	_check(Game.save_game("slot_1"), "saves to a slot")
 	_check(int(SaveSystem.info("slot_1").get("version", 0)) == SaveSystem.SAVE_VERSION and SaveSystem.SAVE_VERSION >= 11,
@@ -332,6 +351,13 @@ func _test_window() -> void:
 func _has_text(root: Node, text: String) -> bool:
 	for node in root.find_children("*", "", true, false):
 		if (node is Label or node is Button) and str(node.text).contains(text):
+			return true
+	return false
+
+
+func _has_digit(text: String) -> bool:
+	for ch in text:
+		if ch >= "0" and ch <= "9":
 			return true
 	return false
 

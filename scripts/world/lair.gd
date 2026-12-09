@@ -71,9 +71,14 @@ func strength_name() -> String:
 	return Loc.t(EnemyParty.TIER_NAMES[clampi(tier, 0, EnemyParty.TIER_NAMES.size() - 1)])
 
 
-## E.g. "1 Orc Warlord, 5 Orc Warriors, 2 Orc Archers"
+## E.g. "1 Orc Warlord, 5 Orc Warriors, 2 Orc Archers" (exact: not shown to the player, see rough_garrison).
 func garrison_summary() -> String:
 	return EnemyParty.summarize(garrison)
+
+
+## What the player is told about the garrison: "Some (Orc Warlords, Orc Warriors, Orc Archers)".
+func rough_garrison() -> String:
+	return EnemyParty.rough_summary(garrison)
 
 
 # ------------------------------------------------------------------ save and load

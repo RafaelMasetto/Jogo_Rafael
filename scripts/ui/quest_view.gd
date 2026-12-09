@@ -120,7 +120,7 @@ func _target_card(c: Dictionary) -> Control:
 		info.add_child(UIStyle.wrapped_label(beaten, 14, UIStyle.GOOD))
 		_fill(col)
 		return card
-	# Never the exact strength or fighters: only a rough estimate (Game.rough_estimate).
+	# Never the exact strength or how many: only rumours, in words (Game.rough_estimate).
 	info.add_child(UIStyle.wrapped_label(tr("By the rumours: %s") % Game.estimate_text(Game.offer_estimate(c)), 13, UIStyle.MUTED))
 	col.add_child(UIStyle.wrapped_label(tr("Distance: %s") % Game.direction_text(Game.world.player_pos, party.pos), 13, UIStyle.TEXT))
 	var near := Game.nearest_town(party.pos)
@@ -164,8 +164,8 @@ func _giver_card(town: Town, fallback_name: String, heading: String, is_giver :=
 	return card
 
 
-## The steps: taken, beat the warband (with how many of it the company has already cut down: it
-## saw them fall, but it never learns how many are left), collect the pay.
+## The steps: taken, beat the warband (with a word for how many of it the company has already cut
+## down; it never learns how many are left), collect the pay.
 func _progress(c: Dictionary, giver: Town) -> Control:
 	var done: bool = c.get("done", false)
 	var col := VBoxContainer.new()
@@ -179,7 +179,7 @@ func _progress(c: Dictionary, giver: Town) -> Control:
 	if party != null and band_size > 0:
 		var fallen := band_size - party.army.size()
 		if fallen > 0:
-			fight_detail = UIStyle.wrapped_label(tr("Fallen in earlier fights: %d") % fallen, 13, UIStyle.MUTED)
+			fight_detail = UIStyle.wrapped_label(tr("Fallen in earlier fights: %s") % GameData.size_word(fallen), 13, UIStyle.MUTED)
 	col.add_child(_step(Step.DONE if done else Step.NOW, tr("Beat the warband"), fight_detail))
 	col.add_child(_step(Step.NOW if done else Step.LATER, tr("Collect %d gold in %s") % [int(c.get("reward", 0)), town_name], null))
 	return col

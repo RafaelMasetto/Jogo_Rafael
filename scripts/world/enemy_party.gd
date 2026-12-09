@@ -60,9 +60,25 @@ func strength_name() -> String:
 	return Loc.t(TIER_NAMES[tier])
 
 
-## E.g. "3 Raiders, 1 Raider Archer"
+## E.g. "3 Raiders, 1 Raider Archer" (exact: not shown to the player before a fight, see rough_army).
 func army_summary() -> String:
 	return summarize(army)
+
+
+## What the player is told about the warband: "Few (Raiders, Raider Archers)", no numbers.
+func rough_army() -> String:
+	return rough_summary(army)
+
+
+## A rough word for how many there are (GameData.size_word) and the kinds of fighters among them,
+## without counting them: "Some (Orc Warriors, Orc Archers)".
+static func rough_summary(classes: Array) -> String:
+	var kinds: Array = []
+	for class_id in classes:
+		var plural := GameData.class_plural(class_id)
+		if not kinds.has(plural):
+			kinds.append(plural)
+	return "%s (%s)" % [GameData.size_word(classes.size()), ", ".join(kinds)]
 
 
 static func summarize(classes: Array) -> String:

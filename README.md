@@ -72,15 +72,17 @@ or just open `project.godot` in an installed Godot 4.7.
   At villages, towns and cities you hire recruits at the tavern. Everywhere you can rest at the inn
   (heals everyone), take **contracts** and buy or sell gear. Each village, town and city has a **people**
   (see *Races*).
-- **Contracts.** Each settlement's contract board offers one: a warband to beat, for gold. The board only knows
-  **rumours**: two neighbouring strengths and a word for how many ("medium to strong, few of them"), always
-  including the truth but never exact. The company takes one contract at a time; it allows **4 to 10 days**,
-  more for a farther warband. Beat the warband marked with ◆ before the end of the last day, then go back to
+- **Contracts.** Each settlement's contract board posts offers (villages 1 or 2, towns and castles 2, cities 3):
+  a warband to beat, for gold. An offer stays up for 5 days; the board posts new ones on a visit. The board only
+  knows **rumours**: two neighbouring strengths and a word for how many ("medium to strong, few of them"), always
+  including the truth but never exact. The company holds up to **3 contracts** at once, never two against the
+  same warband; each allows **4 to 10 days**, more for a farther warband. Beat each warband marked with ◆ before the end of the last day, then go back to
   the settlement that gave it to get paid (the pay waits, however long it takes). If time runs out, or the
   warband is never seen again, the contract ends without pay. A warband that loses every fighter counts as
   beaten, even if the company withdrew.
-- **The contract window** (`J`, or the contract button in the top bar, which also shows the days left and turns
-  red on the last one) shows what to do, the target (its faction, the rumours, how far it is and the nearest
+- **The contracts journal** (`J`, or the contract button in the top bar, which shows how many and the most
+  urgent one's days left, and turns red on its last day) lists the contracts on the left; the chosen one shows
+  what to do, the target (its faction, the rumours, how far it is and the nearest
   settlement), who gave the contract, the reward, the days left and the progress: taken, beat the warband (with
   how many the company has already cut down) and collect the pay. *Show on map* moves the map to the warband or
   the settlement and marks it with pulsing rings (`C` brings the camera back). Without a contract it points to
@@ -392,7 +394,7 @@ scripts/
   ui/world_hud.gd             world map interface (includes the pause menu)
   ui/company_screen.gd        company screen (gear, stash, leveling up, the talent tree)
   ui/market_view.gd           town markets
-  ui/quest_view.gd            the contract window (`J`)
+  ui/quest_view.gd            the contracts journal (`J`)
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
 assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab)
@@ -609,7 +611,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--load=SLOT`: skips the menu and loads a save (`autosave`, `slot_1`, `slot_2`, `slot_3`)
 - `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
 - `--open-menu=pause|save|load|company|talents|quest|setup|options`: opens that window on startup (useful with
-  `--screenshot`); `talents` opens the company window on the talent tree; `quest` opens the contract window;
+  `--screenshot`); `talents` opens the company window on the talent tree; `quest` opens the contracts journal;
   `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
@@ -629,8 +631,9 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`
   or `lair`
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn
-- `--take-contract`: a new campaign starts with the starting settlement's contract already taken (to try the
-  contract window: `-- --new-game --take-contract --open-menu=quest`)
+- `--take-contract[=N]`: a new campaign starts with N contracts already taken (1 by default, at most 3: the
+  starting settlement's offers first, then the nearest ones'), to try the journal:
+  `-- --new-game --take-contract=3 --open-menu=quest`
 - `--grant-xp=N`: a new campaign starts with N XP for every mercenary (450 XP is level 4, 1000 is level 6), to
   try level-ups and the talent tree without grinding battles; for example
   `-- --new-game --grant-xp=800 --open-menu=talents`
@@ -670,7 +673,7 @@ tests one after another, never at the same time: they share the test save folder
 With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`
 (levels and talents to spend, reinforced shield, a wounded member, full stash) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
 With `-- --showcase`, the contracts test leaves a contract whose warband lost fighters in a retreat in slot 1 and
-a fulfilled one in slot 2: `... -- --save-dir=user://saves_teste --load=slot_1 --open-menu=quest`.
+a fulfilled one in slot 2, and three contracts (one fulfilled) in slot 4: `... -- --save-dir=user://saves_teste --load=slot_1 --open-menu=quest`.
 
 ## Setting
 

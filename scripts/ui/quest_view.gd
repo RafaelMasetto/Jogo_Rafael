@@ -159,8 +159,13 @@ func _build_contract(into: VBoxContainer, c: Dictionary) -> void:
 	var cards := HBoxContainer.new()
 	cards.add_theme_constant_override("separation", 10)
 	into.add_child(cards)
-	cards.add_child(_target_card(c))
-	cards.add_child(_giver_card(giver, town_name, tr("Given by")))
+	if ContractTypes.is_escort(c):
+		# An escort: the client the company walks with, and where they are going.
+		cards.add_child(_client_card(c))
+		cards.add_child(_giver_card(Game.escort_dest(c), str(c.get("party_name", "")), tr("Destination"), false))
+	else:
+		cards.add_child(_target_card(c))
+		cards.add_child(_giver_card(giver, town_name, tr("Given by")))
 
 	into.add_child(_progress(c, giver))
 
@@ -184,6 +189,12 @@ func _task_text(c: Dictionary, town_name: String) -> String:
 				return tr("The captives walk with the company, slowing it a little. Bring them home to %s to collect the pay.") % town_name
 		return tr("The warband is beaten. Return to %s to collect the pay.") % town_name
 	match ContractTypes.type_of(c):
+		"caravan":
+			return tr("Guard the caravan of %s on the road to %s, marked on the map. In every fight on the way %s must live; the pay comes on arrival.") % [
+				str(c.get("client_name", "")), name, str(c.get("client_name", ""))]
+		"escort":
+			return tr("Bring %s safely to %s, marked on the map. If they fall in a fight, the contract is lost; the pay comes on arrival.") % [
+				Game.escort_client_text(c), name]
 		"hunt":
 			return tr("Hunt down %s, marked on the map, then return to %s for the pay.") % [name.to_lower(), town_name]
 		"bounty":
@@ -269,6 +280,34 @@ func _target_card(c: Dictionary) -> Control:
 	return card
 
 
+## An escort's client: their figure, name and trade, their health and guards, and what the rumours say
+## about the road (who watches it, never how many).
+func _client_card(c: Dictionary) -> Control:
+	var card := _card()
+	var col := _card_column(card, tr("Client"))
+	var client := Game.escort_client(c)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	col.add_child(row)
+	if client != null:
+		var frame := UIStyle.portrait(PixelArt.unit_texture(client, GameData.TEAM_PLAYER), Vector2(44, 56))
+		frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(frame)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 1)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(info)
+	info.add_child(UIStyle.wrapped_label(str(c.get("client_name", "")), 17, UIStyle.TEXT))
+	if client != null:
+		info.add_child(UIStyle.wrapped_label(client.full_title(), 13, UIStyle.MUTED))
+		info.add_child(UIStyle.wrapped_label(tr("Health: %d / %d") % [client.hp, client.max_hp], 13, GameData.hp_color(float(client.hp) / client.max_hp)))
+	info.add_child(UIStyle.wrapped_label(tr("Must survive every fight on the way"), 13, ContractTypes.color(ContractTypes.type_of(c))))
+	col.add_child(UIStyle.wrapped_label(tr("The road is watched: %s (%s)") % [
+		GameData.faction_name(str(c.get("faction", "bandits"))).to_lower(), Game.estimate_text(Game.offer_estimate(c))], 13, UIStyle.MUTED))
+	_fill(col)
+	return card
+
+
 ## A settlement: its picture, who rules it, how far it is and a "Show on map" button. Titled by who
 ## gives contracts there ("The elders of ...") when it gave the company's, else by its own name.
 ## "fallback_name" names it when it no longer exists on the map (it cannot be shown then).
@@ -338,6 +377,11 @@ func _progress(c: Dictionary, giver: Town) -> Control:
 		"rescue":
 			fight = tr("Free the people held by %s") % Game.target_phrase(c)
 			finish = tr("Bring them home to %s and collect %d gold") % [town_name, reward]
+		"caravan", "escort":
+			fight = tr("Reach %s with %s alive") % [name, str(c.get("client_name", ""))]
+			var guards: Array = c.get("guards", [])
+			fight_detail = UIStyle.wrapped_label(tr("Guards still with them: %d of %d") % [guards.size(), int(c.get("guard_count", guards.size()))], 13, UIStyle.MUTED)
+			finish = tr("Collect %d gold on arrival") % reward
 	col.add_child(_step(Step.DONE if done else Step.NOW, fight, fight_detail))
 	col.add_child(_step(Step.NOW if done else Step.LATER, finish, null))
 	return col

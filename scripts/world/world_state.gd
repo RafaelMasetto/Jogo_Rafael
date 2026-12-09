@@ -327,6 +327,20 @@ func spawn_party(rng: RandomNumberGenerator, tier: int, faction := "bandits", la
 	return p
 
 
+## A warband of a faction placed near a cell (a walkable one that can reach it), roaming around it:
+## the warband sent to waylay an escort on its road.
+func spawn_party_near(rng: RandomNumberGenerator, tier: int, faction: String, cell: Vector2i) -> EnemyParty:
+	var at := _cell_near(rng, cell, 0, 2)
+	if not is_walkable(at):
+		return null
+	var p := EnemyParty.create(next_party_id, tier, rng, faction)
+	next_party_id += 1
+	p.home = at
+	p.pos = cell_center(at)
+	parties.append(p)
+	return p
+
+
 ## A walkable cell min_d to max_d tiles from center that can reach it (center itself if none).
 func _cell_near(rng: RandomNumberGenerator, center: Vector2i, min_d: int, max_d: int) -> Vector2i:
 	for tries in 40:

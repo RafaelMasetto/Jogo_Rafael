@@ -379,6 +379,8 @@ func _offer_row(town: Town, index: int) -> Control:
 		row.add_child(ContractTypes.marker_icon(type))
 		var days := int(offer.get("days", Game.contract_days(int(offer["leagues"]))))
 		var what := str(offer.get("chief", offer["party_name"])) if type == "bounty" else str(offer["party_name"])
+		if ContractTypes.is_escort(offer):
+			what = Game.contract_deed(offer)
 		text.add_child(UIStyle.trimmed_label("%s: %s  ·  %s  ·  %s" % [ContractTypes.type_name(type), what,
 			tr("%d gold") % int(offer["reward"]), tr("%d days") % days], 15, UIStyle.TEXT))
 		text.add_child(UIStyle.trimmed_label(Game.offer_where_text(offer), 13, UIStyle.MUTED))
@@ -413,9 +415,17 @@ func show_encounter(party: EnemyParty, initiated: bool) -> void:
 		get_tree().create_timer(0.5).timeout.connect(map.confirm_fight.bind(party))
 
 
-## "The militia of Ashford will fight beside the company." in the encounter windows, when a settlement
-## nearby that likes the company would send them (Game.militia_town).
+## The encounter windows' lines about allies: an escort's client (who must live) and their guards, and
+## "The militia of Ashford will fight beside the company." when a settlement nearby that likes the
+## company would send them (Game.militia_town).
 func _add_militia_line() -> void:
+	var escort := Game.escort_contract()
+	var client := Game.escort_client(escort)
+	if client != null:
+		var vip := UIStyle.wrapped_label(tr("%s and their guards fight beside the company. Keep %s alive: if they fall, the contract is lost.") % [
+			client.display_name, client.display_name], 15, Color(0.94, 0.82, 0.44))
+		vip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_modal_box.add_child(vip)
 	var town := Game.militia_town(Game.world.player_pos)
 	if town == null:
 		return

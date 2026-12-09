@@ -3861,3 +3861,146 @@ msgstr "Arqueira da Milícia"
 msgctxt "female"
 msgid "Woman-at-arms"
 msgstr "Mulher de Armas"
+
+# ---- step 6b: escorts
+
+msgid "The company already escorts %s: one client at a time."
+msgstr "A companhia já escolta %s: um cliente por vez."
+
+msgid "%s is no more."
+msgstr "%s não existe mais."
+
+msgid "The caravan of %s reaches %s safely. Contract reward received: %d gold."
+msgstr "A caravana de %s chega a %s em segurança. Recompensa do contrato recebida: %d de ouro."
+
+msgid "%s reaches %s safely. Contract reward received: %d gold."
+msgstr "%s chega a %s em segurança. Recompensa do contrato recebida: %d de ouro."
+
+msgid "%s fell. The contract from %s is lost."
+msgstr "%s caiu. O contrato de %s está perdido."
+
+msgid "%s, %s"
+msgstr "%s, %s"
+
+msgid "Time ran out on the contract from %s: %s hires other blades for the road. No pay."
+msgstr "O prazo do contrato de %s acabou: %s contrata outras lâminas para a estrada. Sem pagamento."
+
+msgid "%s of %s pays %d gold to guard the caravan of %s to %s, some %d leagues to the %s. The road is watched: %s (%s)."
+msgstr "%s de %s paga %d de ouro para guardar a caravana de %s até %s, a umas %d léguas a %s. A estrada é vigiada: %s (%s)."
+
+msgid "%s of %s pays %d gold to bring %s safely to %s, some %d leagues to the %s. The road is watched: %s (%s)."
+msgstr "%s de %s paga %d de ouro para levar %s em segurança até %s, a umas %d léguas a %s. A estrada é vigiada: %s (%s)."
+
+msgid "to %s, some %d leagues to the %s; the road is watched: %s (%s)"
+msgstr "até %s, a umas %d léguas a %s; a estrada é vigiada: %s (%s)"
+
+msgid "Keep %s alive: if they fall, the contract is lost."
+msgstr "Mantenha %s com vida: se cair, o contrato está perdido."
+
+msgid "%s has fallen! The contract is lost."
+msgstr "%s caiu! O contrato está perdido."
+
+msgid "The one you were hired to protect fell: the contract is lost."
+msgstr "Quem vocês foram pagos para proteger caiu: o contrato está perdido."
+
+msgid "must survive"
+msgstr "precisa sobreviver"
+
+msgid "Ally, must survive"
+msgstr "Aliado, precisa sobreviver"
+
+msgid "Destination"
+msgstr "Destino"
+
+msgid "Guard the caravan of %s on the road to %s, marked on the map. In every fight on the way %s must live; the pay comes on arrival."
+msgstr "Guarde a caravana de %s na estrada até %s, marcada no mapa. Em toda luta no caminho, %s precisa sobreviver; o pagamento vem na chegada."
+
+msgid "Bring %s safely to %s, marked on the map. If they fall in a fight, the contract is lost; the pay comes on arrival."
+msgstr "Leve %s em segurança até %s, marcada no mapa. Se cair numa luta, o contrato está perdido; o pagamento vem na chegada."
+
+msgid "Client"
+msgstr "Cliente"
+
+msgid "Must survive every fight on the way"
+msgstr "Precisa sobreviver a toda luta no caminho"
+
+msgid "The road is watched: %s (%s)"
+msgstr "A estrada é vigiada: %s (%s)"
+
+msgid "Reach %s with %s alive"
+msgstr "Chegar a %s com %s vivo"
+
+msgid "Guards still with them: %d of %d"
+msgstr "Guardas ainda com o cliente: %d de %d"
+
+msgid "Collect %d gold on arrival"
+msgstr "Receber %d de ouro na chegada"
+
+msgid "%s and their guards fight beside the company. Keep %s alive: if they fall, the contract is lost."
+msgstr "%s e seus guardas lutam ao lado da companhia. Mantenha %s com vida: se cair, o contrato está perdido."
+
+#. data table: class caravan_guard
+msgid "Caravan Guard"
+msgstr "Guarda de Caravana"
+
+#. data table: class caravan_guard
+msgid "Caravan Guards"
+msgstr "Guardas de Caravana"
+
+#. data table: class merchant
+msgid "Merchant"
+msgstr "Mercador"
+
+#. data table: class merchant
+msgid "Merchants"
+msgstr "Mercadores"
+
+#. data table: class noble
+msgid "Noble"
+msgstr "Nobre"
+
+#. data table: class noble
+msgid "Nobles"
+msgstr "Nobres"
+
+#. data table: class priest
+msgid "Priest"
+msgstr "Sacerdote"
+
+#. data table: class priest
+msgid "Priests"
+msgstr "Sacerdotes"
+
+#. data table: class reeve
+msgid "Reeve"
+msgstr "Meirinho"
+
+#. data table: class reeve
+msgid "Reeves"
+msgstr "Meirinhos"
+
+msgid "Caravan guard"
+msgstr "Guarda de caravana"
+
+msgid "Bodyguard"
+msgstr "Guarda-costas"
+
+msgctxt "female"
+msgid "Caravan Guard"
+msgstr "Guarda de Caravana"
+
+msgctxt "female"
+msgid "Merchant"
+msgstr "Mercadora"
+
+msgctxt "female"
+msgid "Noblewoman"
+msgstr "Nobre"
+
+msgctxt "female"
+msgid "Priestess"
+msgstr "Sacerdotisa"
+
+msgctxt "female"
+msgid "Reeve"
+msgstr "Meirinha"

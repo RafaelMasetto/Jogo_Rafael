@@ -107,6 +107,17 @@ Longer-term milestones are in the README (*Next steps*).
     archer, man-at-arms); the encounter windows and the settlement tooltip say so, the journal tells their losses;
   - `--allies[=CLASS,...]` for the standalone battle, `--reputation=N` for a new campaign; the combat test at
     195 checks (allies' rules, the end of the battle, deployment, the militia).
+- **Step 6b: escorts, caravans and bodyguards** (save version 16, `ContractTypes` caravan and escort):
+  - towns and cities post caravan guard contracts (a merchant and 2-3 caravan guards), towns, cities and castles
+    bodyguard ones (a priest, reeve or noble by the settlement, with 1-2 men-at-arms), 3 to 9 leagues away; one
+    escort per board (by turns), one at a time for the company; pay by distance and the danger on the road;
+  - the client and guards walk with the company (pace ×0.85), heal with it and fight beside it as allies; the
+    client is the VIP (a double gold ring; may be shaken, never flees; keeps away from the enemies, who go for
+    them first); a warband of the road's watchers waits halfway; paid on arrival; a fallen client or the time
+    running out fails it; guards who fall are gone;
+  - the journal: the client card (health, guards, who watches the road), the destination, the steps; the
+    destination's marker on the map and its tooltip; the encounter window and the battle log name the VIP;
+  - `--vip` for the standalone battle; the contracts test at 434 checks, the combat test at 199.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -175,7 +186,7 @@ Longer-term milestones are in the README (*Next steps*).
      is Liked or better sends its militia to a fight within a league of its walls (villages 2, towns 3, cities 4,
      castles their men-at-arms); the encounter window says so before the fight. `--allies=` for the standalone
      battle;
-   - **6b. Escorts: caravans and bodyguards.** A merchant's caravan (the merchant and 2-3 caravan guards) or an
+   - ~~**6b. Escorts: caravans and bodyguards.**~~ Done (see *Done*). A merchant's caravan (the merchant and 2-3 caravan guards) or an
      important person (a noble, a priest or a reeve, with a retainer or two) travels to another settlement with the
      company, slowing it a little; the road is watched (a warband is sent to waylay them). In every battle on the
      way the guards fight as allies and the client is a **VIP**: a gold ring, never flees, the enemies go for them;

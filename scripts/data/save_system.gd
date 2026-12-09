@@ -28,7 +28,9 @@ extends RefCounted
 ## v14: the company's standing with each settlement and house ("reputation"; older saves work it out from
 ## "reputation_events", see Game._load_reputation).
 ## v15: the company's Glory ("glory"; older saves get 3 for each battle won).
-const SAVE_VERSION := 15
+## v16: escort contracts (ContractTypes "caravan" and "escort": "dest_id", "client" and "guards", saved as
+## combatants, "ambush_id"); offers on the boards carry their client too.
+const SAVE_VERSION := 16
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"
@@ -214,7 +216,7 @@ static func clean_offer(d) -> Dictionary:
 	var out: Dictionary = d.duplicate()
 	for key in ["party_id", "reward", "tier", "leagues", "direction", "days", "town_id", "accepted_day", "due_day",
 			"done_day", "army_size", "est_tier", "est_size", "id", "posted_day", "expires_day", "lair_id", "treasure",
-			"sale", "captives", "change", "house_id", "day", "house_change"]:
+			"sale", "captives", "change", "house_id", "day", "house_change", "dest_id", "guard_count", "ambush_id"]:
 		if out.has(key):
 			out[key] = int(out[key])
 	if out.has("done"):

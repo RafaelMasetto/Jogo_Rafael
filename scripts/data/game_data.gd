@@ -544,6 +544,44 @@ const CLASSES := {
 		"defense": 15, "ranged_defense": 10, "initiative": 113, "resolve": 50,
 		"look": {},
 	},
+	# Escorts (ContractTypes: caravan and escort): the client the company must keep alive and those
+	# who guard them. Clients are poor fighters; the AI keeps them out of harm's way.
+	"caravan_guard": {
+		"title": "Caravan Guard", "plural": "Caravan Guards",
+		"weapon": "sword", "weapons": ["sword", "spear", "axe"],
+		"body": "leather_armor", "head": "helmet", "shield_chance": 0.5,
+		"hp": 38, "melee": 58, "ranged": 25,
+		"defense": 10, "ranged_defense": 10, "initiative": 106, "resolve": 45,
+		"look": {},
+	},
+	"merchant": {
+		"title": "Merchant", "plural": "Merchants",
+		"weapon": "dagger", "body": "gambeson", "head": "",
+		"hp": 28, "melee": 30, "ranged": 20,
+		"defense": 5, "ranged_defense": 5, "initiative": 95, "resolve": 30,
+		"look": {},
+	},
+	"noble": {
+		"title": "Noble", "title_female": "Noblewoman", "plural": "Nobles",
+		"weapon": "sword", "body": "leather_armor", "head": "",
+		"hp": 34, "melee": 52, "ranged": 25,
+		"defense": 10, "ranged_defense": 5, "initiative": 108, "resolve": 50,
+		"look": {},
+	},
+	"priest": {
+		"title": "Priest", "title_female": "Priestess", "plural": "Priests",
+		"weapon": "club", "body": "gambeson", "head": "hood",
+		"hp": 30, "melee": 35, "ranged": 15,
+		"defense": 5, "ranged_defense": 5, "initiative": 95, "resolve": 65,
+		"look": {},
+	},
+	"reeve": {
+		"title": "Reeve", "plural": "Reeves",
+		"weapon": "club", "body": "gambeson", "head": "",
+		"hp": 32, "melee": 42, "ranged": 20,
+		"defense": 5, "ranged_defense": 5, "initiative": 96, "resolve": 45,
+		"look": {},
+	},
 	# ---- Orcs: tough and hard-hitting, poor defense.
 	# "race": the race they are born as. "weapons": one of these, at random (instead of "weapon").
 	"orc_warrior": {

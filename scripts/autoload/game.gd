@@ -34,6 +34,7 @@ extends Node
 ##                        undead, wolves, spiders) at that strength (0-3; default 2)
 ##   --allies[=CLASS,CLASS...]  (standalone battle) allies fight beside the company (see Allies;
 ##                        default: militia, militia, militia_archer)
+##   --vip                (standalone battle, with --allies) the first ally must survive
 ##   --map-zoom=Z         the world map starts at zoom Z (0.5, 1 or 2; for screenshots)
 ##   --map-focus=X,Y      the world map camera starts on that cell and stays there (for screenshots)
 ##   --battle-climate=C   (standalone battle) temperate, snow or desert ground
@@ -50,7 +51,7 @@ extends Node
 ##                        starting settlement's first offers, then the nearest settlements' (for testers
 ##                        and screenshots of the contracts journal)
 ##   --contract-types=A,B with --take-contract: only offers of those kinds, one of each (warband, hunt,
-##                        bounty, lair, stolen, rescue; see ContractTypes)
+##                        bounty, lair, stolen, rescue, caravan, escort; see ContractTypes)
 
 signal log_added(text: String)
 
@@ -122,6 +123,8 @@ var debug_enemy_faction := ""
 var debug_enemy_tier := 2
 ## --allies[=CLASS,CLASS...]: the standalone battle's allies (class ids).
 var debug_allies: Array = []
+## --vip: the standalone battle's first ally must survive (an escort's client).
+var debug_vip := false
 ## --map-zoom=Z: the world map starts at this zoom (0.5 shows a whole small map; for screenshots).
 var debug_map_zoom := 0.0
 ## --map-focus=X,Y: the world map camera starts on this cell instead of following the company.
@@ -196,6 +199,8 @@ func _ready() -> void:
 			debug_enemy_faction = spec.get_slice(":", 0)
 			if spec.contains(":"):
 				debug_enemy_tier = int(spec.get_slice(":", 1))
+		elif arg == "--vip":
+			debug_vip = true
 		elif arg == "--allies":
 			debug_allies = ["militia", "militia", "militia_archer"]
 		elif arg.begins_with("--allies="):
@@ -373,7 +378,11 @@ func advance_time(dd: float, camping: bool) -> void:
 	time_days += dd
 	encounter_grace = maxf(0.0, encounter_grace - dd)
 	var rate := HEAL_PER_DAY_CAMPING if camping else HEAL_PER_DAY
-	for m in company:
+	# The company, and the people of an escort walking with it.
+	var healing: Array = company.duplicate()
+	for c in contracts:
+		healing.append_array(escort_people(c))
+	for m in healing:
 		var merc: Combatant = m
 		if merc.hp >= merc.max_hp:
 			merc.heal_buffer = 0.0
@@ -417,6 +426,7 @@ func _pay_wages(on_day: int) -> void:
 # ------------------------------------------------------------------ towns
 
 func visit_town(town: Town) -> void:
+	_arrive_with_escort(town)
 	if day() - town.recruits_day >= 3:
 		town.refresh_recruits(rng, day(), Glory.extra_recruits(glory), Glory.recruit_xp(glory))
 	if day() - town.market_day >= 3:
@@ -531,6 +541,10 @@ func rest() -> void:
 	for m in company:
 		m.hp = m.max_hp
 		m.heal_buffer = 0.0
+	for c in contracts:
+		for m in escort_people(c):
+			m.hp = m.max_hp
+			m.heal_buffer = 0.0
 	add_log(tr("The company rested at the inn (%d gold). Everyone is healed.") % cost)
 	var morning := floorf(time_days) + 1.0 + 7.0 / 24.0
 	# A night in bed counts as camping for injuries (they heal twice as fast).
@@ -553,6 +567,13 @@ func accept_refusal(offer: Dictionary) -> String:
 	if contracts.size() >= MAX_CONTRACTS:
 		return tr("The company already holds %d contracts, as many as it can take on.") % MAX_CONTRACTS
 	var name := str(offer.get("party_name", ""))
+	if ContractTypes.is_escort(offer):
+		var escort := escort_contract()
+		if not escort.is_empty():
+			return tr("The company already escorts %s: one client at a time.") % str(escort.get("client_name", ""))
+		if not _target_exists(offer):
+			return tr("%s is no more.") % name
+		return ""
 	if not open_contract_for(offer).is_empty():
 		return tr("The company is already under contract against %s.") % name
 	if not _target_exists(offer):
@@ -581,7 +602,9 @@ func accept_contract(town: Town, index := 0) -> bool:
 	c["accepted_day"] = day()
 	c["due_day"] = day() + int(offer.get("days", contract_days(int(offer.get("leagues", 3)))))
 	var lair := world.lair_by_id(int(c.get("lair_id", -1)))
-	if lair != null:
+	if ContractTypes.is_escort(c):
+		_start_escort(c, town)
+	elif lair != null:
 		c["army_size"] = lair.garrison.size()
 		c["faction"] = lair.faction()
 	else:
@@ -644,6 +667,166 @@ func sell_treasure(town: Town, contract_id: int) -> int:
 		contract_deed(c), town.display_name, price, str(c.get("town", ""))])
 	change_reputation(contract_town(c), Reputation.SOLD_TREASURE, Reputation.SOLD_TREASURE_HOUSE, "sold_treasure", int(c.get("town_id", -1)))
 	return price
+
+
+# ------------------------------------------------------------------ escorts (step 6b)
+
+## The open escort (a caravan, or a bodyguard's client, walking with the company), or {}. The company
+## takes one at a time.
+func escort_contract() -> Dictionary:
+	for c in contracts:
+		if ContractTypes.is_escort(c):
+			return c
+	return {}
+
+
+## An escort's destination, or null.
+func escort_dest(c: Dictionary) -> Town:
+	var id := int(c.get("dest_id", -1))
+	if world == null or id < 0 or id >= world.towns.size():
+		return null
+	return world.towns[id]
+
+
+## An escort's client while they walk with the company (a Combatant), or null.
+static func escort_client(c: Dictionary) -> Combatant:
+	var client = c.get("client")
+	return client if client is Combatant else null
+
+
+## Who an escort brings into a battle: the client first, then their guards still alive.
+static func escort_people(c: Dictionary) -> Array:
+	var out: Array = []
+	var client := escort_client(c)
+	if client != null and client.hp > 0:
+		out.append(client)
+	for g in c.get("guards", []):
+		if g is Combatant and g.hp > 0:
+			out.append(g)
+	return out
+
+
+## Taking an escort: the client (made with the offer) and their guards join the company's march, and
+## word gets out: a warband of the road's watchers (the offer's "faction") waits halfway to the
+## destination ("ambush_id"; its size is the contract's "army_size").
+func _start_escort(c: Dictionary, giver: Town) -> void:
+	var type := ContractTypes.type_of(c)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([int(c.get("id", 0)), "escort"])
+	var client: Combatant = null
+	if c.get("client") is Dictionary:
+		client = Combatant.from_dict(c["client"])
+	if client == null:
+		client = Combatant.create("merchant" if type == "caravan" else "noble", dice, false, giver.roll_race(dice))
+	c["client"] = client
+	c["client_name"] = client.display_name
+	var info: Array = ContractTypes.ESCORT_GUARDS[type]
+	var guards: Array = []
+	for i in int(c.get("guard_count", info[1].x)):
+		guards.append(Combatant.create(str(info[0]), dice, false, giver.roll_race(dice)))
+	c["guards"] = guards
+	c["guard_count"] = guards.size()
+	c["army_size"] = 0
+	var dest := escort_dest(c)
+	if dest == null:
+		return
+	var from := world.cell_center(giver.cell)
+	var path := world.find_path(from, dest.cell)
+	var mid: Vector2 = path[path.size() / 2] if not path.is_empty() else from.lerp(world.cell_center(dest.cell), 0.5)
+	var party := world.spawn_party_near(rng, int(c.get("tier", 1)), str(c.get("faction", "bandits")), world.world_to_cell(mid))
+	if party != null:
+		c["ambush_id"] = party.id
+		c["army_size"] = party.army.size()
+
+
+## Arriving at an escort's destination: the client is safe and pays at once; the settlement that
+## gave the contract and its house think better of the company, as for any contract paid, and Glory.
+func _arrive_with_escort(town: Town) -> void:
+	for i in range(contracts.size() - 1, -1, -1):
+		var c: Dictionary = contracts[i]
+		if not ContractTypes.is_escort(c) or int(c.get("dest_id", -1)) != town.id or escort_client(c) == null:
+			continue
+		var reward := int(c.get("reward", 0))
+		gold += reward
+		contracts.remove_at(i)
+		var name := str(c.get("client_name", ""))
+		if ContractTypes.type_of(c) == "caravan":
+			add_log("[color=#e0b060]%s[/color]" % tr("The caravan of %s reaches %s safely. Contract reward received: %d gold.") % [
+				name, town.display_name, reward])
+		else:
+			add_log("[color=#e0b060]%s[/color]" % tr("%s reaches %s safely. Contract reward received: %d gold.") % [
+				name, town.display_name, reward])
+		_reputation_for_contract(c, contract_town(c))
+		add_glory(Glory.CONTRACT + Glory.CONTRACT_PER_TIER * int(c.get("tier", 1)))
+
+
+## After a battle: the guards who fell are gone, and a fallen client loses the contract at once (as a
+## failed one, for the standing).
+func _escorts_after_battle() -> void:
+	for i in range(contracts.size() - 1, -1, -1):
+		var c: Dictionary = contracts[i]
+		if not ContractTypes.is_escort(c):
+			continue
+		c["guards"] = c.get("guards", []).filter(func(g): return g is Combatant and g.hp > 0)
+		var client := escort_client(c)
+		if client != null and client.hp > 0:
+			continue
+		contracts.remove_at(i)
+		add_log("[color=#ff8a70]%s[/color]" % tr("%s fell. The contract from %s is lost.") % [str(c.get("client_name", "")), str(c.get("town", ""))])
+		change_reputation(contract_town(c), Reputation.CONTRACT_FAILED, Reputation.CONTRACT_FAILED_HOUSE, "contract_failed",
+			int(c.get("town_id", -1)))
+
+
+## An escort offer from a settlement to another (ContractTypes.ESCORTS): the pay grows with the
+## distance and the danger on the road. The client is made now, so the board can name them.
+func _make_escort_offer(town: Town, dest: Town, type: String) -> Dictionary:
+	var town_pos := world.cell_center(town.cell)
+	var dest_pos := world.cell_center(dest.cell)
+	var leagues := maxi(1, roundi(dest_pos.distance_to(town_pos) / WorldState.TILE / 3.0))
+	var key := absi(hash([town.id, dest.id, type, day()]))
+	var tier := mini(clampi(floori(leagues / 3.0), 0, 2), maxi(0, Glory.max_target_tier(glory, town.kind)))
+	var faction: String = ContractTypes.ROAD_WATCHERS[key % ContractTypes.ROAD_WATCHERS.size()]
+	var info: Dictionary = ContractTypes.TYPES[type]
+	var reward := int(round(((80 + 30 * leagues + 100 * tier) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
+	var size: int = (GameData.FACTIONS[faction]["tiers"][tier] as Array).size()
+	var est := rough_estimate(tier, size, key)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = key
+	var clients: Array = ContractTypes.ESCORT_CLIENTS.get(town.kind, ["reeve"])
+	var client_class: String = "merchant" if type == "caravan" else str(clients[key % clients.size()])
+	var client := Combatant.create(client_class, dice, false, town.roll_race(dice))
+	var guards: Vector2i = ContractTypes.ESCORT_GUARDS[type][1]
+	return {
+		"id": _new_contract_id(),
+		"type": type,
+		"party_id": -1,
+		"lair_id": -1,
+		"dest_id": dest.id,
+		"party_name": dest.display_name,
+		"client": client.to_dict(),
+		"client_name": client.display_name,
+		"guard_count": dice.randi_range(guards.x, guards.y),
+		"reward": reward,
+		"tier": tier,
+		"leagues": leagues,
+		"direction": _direction_index(dest_pos - town_pos),
+		"days": contract_days(leagues) + int(info["extra_days"]),
+		"faction": faction,
+		"est_tier": est["tier_low"],
+		"est_size": est["size_band"],
+		"posted_day": day(),
+		"expires_day": day() + OFFER_DAYS,
+	}
+
+
+## "Aldric, a dwarf priest": an escort's client as the offer or contract knows them.
+func escort_client_text(d: Dictionary) -> String:
+	var client := escort_client(d)
+	if client == null and d.get("client") is Dictionary:
+		client = Combatant.from_dict(d["client"])
+	if client == null:
+		return str(d.get("client_name", ""))
+	return tr("%s, %s") % [client.display_name, client.full_title().to_lower()]
 
 
 # ------------------------------------------------------------------ Glory (step 5d)
@@ -729,7 +912,7 @@ func _tell_level(name: String, before: int, after: int) -> void:
 ## little worse. Dangerous work counts more.
 func _reputation_for_contract(c: Dictionary, town: Town) -> void:
 	var bonus := 2 * maxi(0, int(c.get("tier", 1)) - 1)
-	change_reputation(town, Reputation.CONTRACT_DONE + bonus, Reputation.CONTRACT_DONE_HOUSE, "contract_done")
+	change_reputation(town, Reputation.CONTRACT_DONE + bonus, Reputation.CONTRACT_DONE_HOUSE, "contract_done", int(c.get("town_id", -1)))
 	var house := world.house_by_id(town.house_id) if town != null else null
 	if house != null:
 		for rival in house.rivals():
@@ -778,17 +961,23 @@ static func _keys_to_text(values: Dictionary) -> Dictionary:
 	return out
 
 
-## How fast the company travels: slower while freed captives walk with it (ContractTypes.CAPTIVE_PACE).
+## How fast the company travels: slower while freed captives walk with it (ContractTypes.CAPTIVE_PACE), or
+## a caravan or a client it escorts (ContractTypes.ESCORT_PACE).
 func travel_pace() -> float:
+	var pace := 1.0
 	for c in contracts:
 		if c.get("done", false) and ContractTypes.type_of(c) == "rescue":
-			return ContractTypes.CAPTIVE_PACE
-	return 1.0
+			pace = minf(pace, ContractTypes.CAPTIVE_PACE)
+		if ContractTypes.is_escort(c):
+			pace = minf(pace, ContractTypes.ESCORT_PACE)
+	return pace
 
 
 ## What a contract is about, in a few words: the warband, the chief, the lair, the treasure or the captives.
 func contract_deed(c: Dictionary) -> String:
 	match ContractTypes.type_of(c):
+		"caravan", "escort":
+			return tr("%s to %s") % [str(c.get("client_name", "")), str(c.get("party_name", ""))]
 		"bounty":
 			return str(c.get("chief", c.get("party_name", "")))
 		"stolen":
@@ -877,6 +1066,8 @@ func open_contract_for(d: Dictionary) -> Dictionary:
 func _target_exists(d: Dictionary) -> bool:
 	if world == null:
 		return false
+	if ContractTypes.is_escort(d):
+		return escort_dest(d) != null
 	if ContractTypes.targets_lair(d):
 		return world.lair_by_id(int(d.get("lair_id", -1))) != null
 	return world.party_by_id(int(d.get("party_id", -1))) != null
@@ -953,6 +1144,9 @@ func contract_lair(c: Dictionary) -> Lair:
 
 ## Where a contract's target is on the map, or Vector2.INF once it is gone.
 func contract_target_pos(c: Dictionary) -> Vector2:
+	if ContractTypes.is_escort(c):
+		var dest := escort_dest(c)
+		return world.cell_center(dest.cell) if dest != null and contracts.has(c) else Vector2.INF
 	var lair := contract_lair(c)
 	if lair != null:
 		return world.cell_center(lair.cell)
@@ -1013,8 +1207,12 @@ func _check_contracts() -> void:
 				c["party_name"], c["town"]])
 			contracts.remove_at(i)
 		elif day() > int(c.get("due_day", day())):
-			add_log("[color=#ff8a70]%s[/color]" % tr("Time ran out on the contract from %s: %s is still at large. No pay.") % [
-				c["town"], c["party_name"]])
+			if ContractTypes.is_escort(c):
+				add_log("[color=#ff8a70]%s[/color]" % tr("Time ran out on the contract from %s: %s hires other blades for the road. No pay.") % [
+					c["town"], str(c.get("client_name", ""))])
+			else:
+				add_log("[color=#ff8a70]%s[/color]" % tr("Time ran out on the contract from %s: %s is still at large. No pay.") % [
+					c["town"], c["party_name"]])
 			contracts.remove_at(i)
 			change_reputation(contract_town(c), Reputation.CONTRACT_FAILED, Reputation.CONTRACT_FAILED_HOUSE, "contract_failed",
 				int(c.get("town_id", -1)))
@@ -1137,11 +1335,34 @@ func _refresh_contract_offers(town: Town) -> void:
 		for type in ContractTypes.lair_types(lair.faction()):
 			if allowed.has(type):
 				candidates.append({"type": type, "lair": lair, "dist": world.cell_center(lair.cell).distance_to(town_pos)})
+	# Escorts: to another settlement within reach, by land (never a caravan to a castle). They rank as if
+	# half again as far, so they do not crowd the warbands off the board. A board that posts both kinds
+	# offers one or the other, by turns (by its id and the day).
+	var escort_kinds: Array = ContractTypes.ESCORTS.filter(func(e): return allowed.has(e))
+	if escort_kinds.size() > 1:
+		escort_kinds = [escort_kinds[posmod(town.id + day(), escort_kinds.size())]]
+	for type in escort_kinds:
+		if max_tier < 0:
+			continue
+		for t in world.towns:
+			var dest: Town = t
+			if dest == town or (type == "caravan" and dest.kind == "castle"):
+				continue
+			var d := world.cell_center(dest.cell).distance_to(town_pos)
+			var leagues := d / WorldState.TILE / 3.0
+			if leagues < ContractTypes.ESCORT_MIN_LEAGUES or leagues > ContractTypes.ESCORT_MAX_LEAGUES:
+				continue
+			if world.astar.get_id_path(town.cell, dest.cell).is_empty():
+				continue
+			candidates.append({"type": type, "dest": dest, "dist": d * 1.5})
 	candidates.sort_custom(func(a, b): return a["dist"] < b["dist"])
 	while town.contract_offers.size() < want:
 		var pick: Dictionary = {}
 		for cand in candidates:
 			if taken.has(_target_key(cand)):
+				continue
+			# One escort on a board at a time.
+			if ContractTypes.is_escort(cand) and ContractTypes.ESCORTS.any(func(e): return on_board.has(e)):
 				continue
 			if not on_board.has(cand["type"]):
 				pick = cand
@@ -1152,7 +1373,10 @@ func _refresh_contract_offers(town: Town) -> void:
 			break
 		taken[_target_key(pick)] = true
 		on_board[pick["type"]] = true
-		town.contract_offers.append(_make_offer(town, pick.get("party"), pick["type"], pick.get("lair")))
+		if pick.get("dest") is Town:
+			town.contract_offers.append(_make_escort_offer(town, pick["dest"], pick["type"]))
+		else:
+			town.contract_offers.append(_make_offer(town, pick.get("party"), pick["type"], pick.get("lair")))
 
 
 ## How many offers a board wants: Town.offer_count(), one more where the company is Trusted or better,
@@ -1166,8 +1390,12 @@ func offers_wanted(town: Town) -> int:
 	return town.offer_count(day()) + (1 if Reputation.level(rep) >= Reputation.TRUSTED else 0)
 
 
-## "p12" for a warband, "l3" for a lair: one offer per target on a board.
+## "p12" for a warband, "l3" for a lair, "d5" for an escort's destination: one offer per target on a board.
 func _target_key(d: Dictionary) -> String:
+	if d.get("dest") is Town:
+		return "d%d" % d["dest"].id
+	if ContractTypes.is_escort(d):
+		return "d%d" % int(d.get("dest_id", -1))
 	if d.get("lair") is Lair:
 		return "l%d" % d["lair"].id
 	if d.get("party") is EnemyParty:
@@ -1251,6 +1479,14 @@ func contract_offer_text(town: Town, offer: Dictionary) -> String:
 		"rescue":
 			text = tr("%s took people from %s. %s pays %d gold to bring them home; they are held by %s (%s), some %d leagues to the %s.") % [
 				_capitalized(target_phrase(offer)), town.display_name, giver, reward, target_phrase(offer), est, leagues, where]
+		"caravan":
+			text = tr("%s of %s pays %d gold to guard the caravan of %s to %s, some %d leagues to the %s. The road is watched: %s (%s).") % [
+				giver, town.display_name, reward, escort_client_text(offer), name, leagues, where,
+				GameData.faction_name(str(offer.get("faction", "bandits"))).to_lower(), est]
+		"escort":
+			text = tr("%s of %s pays %d gold to bring %s safely to %s, some %d leagues to the %s. The road is watched: %s (%s).") % [
+				giver, town.display_name, reward, escort_client_text(offer), name, leagues, where,
+				GameData.faction_name(str(offer.get("faction", "bandits"))).to_lower(), est]
 		_:
 			text = tr("%s of %s pays %d gold to deal with %s (%s), last seen some %d leagues to the %s.") % [
 				giver, town.display_name, reward, name, est, leagues, where]
@@ -1260,6 +1496,10 @@ func contract_offer_text(town: Town, offer: Dictionary) -> String:
 
 ## The short line under an offer on the board: the rumours and where the target is.
 func offer_where_text(offer: Dictionary) -> String:
+	if ContractTypes.is_escort(offer):
+		return tr("to %s, some %d leagues to the %s; the road is watched: %s (%s)") % [str(offer["party_name"]), int(offer["leagues"]),
+			_direction_name(int(offer.get("direction", 0))), GameData.faction_name(str(offer.get("faction", "bandits"))).to_lower(),
+			estimate_text(offer_estimate(offer))]
 	if ContractTypes.targets_lair(offer):
 		return tr("%s; some %d leagues to the %s") % [estimate_text(offer_estimate(offer)), int(offer["leagues"]),
 			_direction_name(int(offer.get("direction", 0)))]
@@ -1312,6 +1552,7 @@ func start_battle(party: EnemyParty) -> void:
 		"loot": _roll_gold_loot(party.army),
 		"battle_seed": rng.randi(),
 	}
+	_add_escort(pending_battle)
 	_add_militia(pending_battle)
 	print("BATTLE: day=%.2f | %s (%s) | enemies=%d | company=%d | allies=%d" % [
 		time_days, party.display_name, party.strength_name(), party.army.size(), company.size(),
@@ -1338,6 +1579,7 @@ func start_lair_battle(lair: Lair) -> void:
 		"loot": _roll_gold_loot(lair.garrison) + LAIR_HOARD * lair.tier,
 		"battle_seed": rng.randi(),
 	}
+	_add_escort(pending_battle)
 	_add_militia(pending_battle)
 	print("BATTLE: day=%.2f | %s (lair, %s) | enemies=%d | company=%d | allies=%d" % [
 		time_days, lair.kind_name(), lair.strength_name(), lair.garrison.size(), company.size(),
@@ -1349,6 +1591,17 @@ func start_lair_battle(lair: Lair) -> void:
 const LAIR_HOARD := 60
 
 
+## The client and the guards of an escort walking with the company fight beside it ("allies": the same
+## Combatants, so their wounds stay); the client is the battle's VIP ("vip"), who must live.
+func _add_escort(battle: Dictionary) -> void:
+	var c := escort_contract()
+	var people := escort_people(c)
+	if people.is_empty():
+		return
+	battle["allies"] = people
+	battle["vip"] = escort_client(c)
+
+
 ## A settlement that likes the company sends its militia to a fight near its walls (see Allies and
 ## militia_town): their races are its people's, rolled from the battle's seed (the campaign's dice
 ## do not move).
@@ -1358,7 +1611,9 @@ func _add_militia(battle: Dictionary) -> void:
 		return
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash([int(battle.get("battle_seed", 0)), "militia"])
-	battle["allies"] = Allies.militia_for(town, dice)
+	var militia := Allies.militia_for(town, dice)
+	battle["allies"] = battle.get("allies", []) + militia
+	battle["militia_count"] = militia.size()
 	battle["allies_kind"] = Allies.militia_kind(town.kind)
 	battle["allies_from"] = town.display_name
 
@@ -1470,10 +1725,16 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			add_log("[color=#ff8a70]%s[/color]" % Loc.tg("%s fell, but was carried off alive: %s.", m.is_female()) % [m.display_name, m.injury_names()])
 	if not fallen.is_empty():
 		add_log("[color=#ff8a70]%s[/color]" % tr("Killed in battle: %s.") % ", ".join(fallen))
-	var allies_fallen := int(report.get("allies_fallen", 0))
+	# The allies who fell: an escort's people (the same Combatants, still in the contract) and the militia.
+	var escort_fallen := 0
+	for a in pending_battle.get("allies", []):
+		if a is Combatant and a.hp <= 0:
+			escort_fallen += 1
+	var militia_fallen := int(report.get("allies_fallen", 0)) - escort_fallen
 	var allies_from := str(pending_battle.get("allies_from", ""))
-	if allies_fallen > 0 and allies_from != "":
-		add_log(Allies.losses_text(str(pending_battle.get("allies_kind", "")), allies_from, allies_fallen))
+	if militia_fallen > 0 and allies_from != "":
+		add_log(Allies.losses_text(str(pending_battle.get("allies_kind", "")), allies_from, militia_fallen))
+	_escorts_after_battle()
 	if company.is_empty():
 		game_over = true
 		add_log("[color=#ff8a70]%s[/color]" % tr("The company was wiped out by %s.") % party_name)
@@ -1534,7 +1795,7 @@ func to_save_dict() -> Dictionary:
 		"company": members,
 		"gold": gold,
 		"time_days": time_days,
-		"contracts": contracts.duplicate(true),
+		"contracts": contracts.map(_contract_to_save),
 		"next_contract_id": next_contract_id,
 		"reputation_events": reputation_events.duplicate(true),
 		"reputation": {"towns": _keys_to_text(town_rep), "houses": _keys_to_text(house_rep)},
@@ -1580,6 +1841,8 @@ func apply_save_dict(d: Dictionary) -> bool:
 			next_contract_id = maxi(next_contract_id, int(o.get("id", 0)) + 1)
 	for c in contracts:
 		_upgrade_contract(c)
+	# An escort whose client cannot be read is dropped (the client is gone).
+	contracts = contracts.filter(_load_escort)
 	reputation_events = []
 	for e in d.get("reputation_events", []):
 		if e is Dictionary:
@@ -1598,6 +1861,36 @@ func apply_save_dict(d: Dictionary) -> bool:
 		if GameData.item_slot(str(item_id)) != "":
 			stash.append(str(item_id))
 	game_over = company.is_empty()
+	return true
+
+
+## A contract as saved: an escort's client and guards (Combatants) as dictionaries.
+static func _contract_to_save(c: Dictionary) -> Dictionary:
+	var d: Dictionary = {}
+	for key in c:
+		d[key] = c[key]
+	if c.get("client") is Combatant:
+		d["client"] = c["client"].to_dict()
+	if c.get("guards") is Array:
+		d["guards"] = c["guards"].map(func(g): return g.to_dict() if g is Combatant else g)
+	return d.duplicate(true)
+
+
+## A loaded escort gets its client and guards back as Combatants; false if the client is unreadable.
+## Other contracts pass as they are.
+static func _load_escort(c: Dictionary) -> bool:
+	if not ContractTypes.is_escort(c):
+		return true
+	var client: Combatant = Combatant.from_dict(c["client"]) if c.get("client") is Dictionary else null
+	if client == null:
+		return false
+	c["client"] = client
+	var guards: Array = []
+	for g in c.get("guards", []):
+		var guard: Combatant = Combatant.from_dict(g) if g is Dictionary else null
+		if guard != null:
+			guards.append(guard)
+	c["guards"] = guards
 	return true
 
 

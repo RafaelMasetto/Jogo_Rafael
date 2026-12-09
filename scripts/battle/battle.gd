@@ -72,6 +72,8 @@ var _ally_roster: Array = []
 var _enemy_roster: Array = []
 ## Allies still fighting when the company had no one left: they carried its fallen off.
 var _covered_by_allies := false
+## The VIP (see vip_unit) fell.
+var _vip_fallen := false
 ## Units that fled off the map edge (BattleUnit): they leave the fight alive.
 var _escaped: Array = []
 ## XP earned in this battle by each company member (Combatant -> int).
@@ -85,6 +87,8 @@ var _loot_items: Array = []
 const ITEM_DROP_CHANCE := {"weapon": 0.2, "body": 0.1, "head": 0.1, "shield": 0.15}
 ## Allies' names in the combat log (the company's are blue, the enemies' red).
 const ALLY_COLOR := "#9ed68a"
+## The VIP's name in the log (an ally who must survive).
+const VIP_COLOR := "#f0d070"
 
 
 func _ready() -> void:
@@ -102,17 +106,21 @@ func _ready() -> void:
 		_spawn_army(Game.company.filter(func(m): return m.hp > 0), GameData.TEAM_PLAYER)
 		_ally_roster = _create_allies(Game.pending_battle.get("allies", []))
 		_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
+		_mark_vip(Game.pending_battle.get("vip"))
 		_enemy_roster = _create_army(Game.pending_battle["enemies"], true, int(Game.pending_battle.get("tier", 0)))
 		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
 		hud.log_message("[color=#e0b060]%s[/color]" % tr("Battle against %s!") % Game.pending_battle["party_name"])
-		if not _ally_roster.is_empty():
+		if Game.pending_battle.has("allies_from"):  # the militia (an escort says so in _log_vip)
 			hud.log_message("[color=%s]%s[/color]" % [ALLY_COLOR, Allies.joins_text(str(Game.pending_battle.get("allies_kind", "")),
 				str(Game.pending_battle.get("allies_from", "")))])
+		_log_vip()
 	else:
 		_build_scene(Game.debug_battle_terrain)  # --battle-terrain=K
 		_spawn_army(_create_army(PLAYER_ARMY, false, 0, PLAYER_RACES), GameData.TEAM_PLAYER)
 		_ally_roster = _create_allies(Game.debug_allies)  # --allies=CLASS,CLASS...
 		_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
+		if Game.debug_vip and not _ally_roster.is_empty():  # --vip: the first ally must survive
+			_mark_vip(_ally_roster[0])
 		var enemies: Array = ENEMY_ARMY
 		var tier := 0
 		var foes := tr("Raiders")
@@ -125,6 +133,7 @@ func _ready() -> void:
 		hud.log_message("[color=#e0b060]%s[/color]" % tr("Ambush on the road! %s block the company's path.") % foes)
 		if not _ally_roster.is_empty():
 			hud.log_message("[color=%s]%s[/color]" % [ALLY_COLOR, Allies.joins_text("", "")])
+		_log_vip()
 	for u in units:
 		if u.is_company():
 			_player_roster.append(u.data)
@@ -164,6 +173,30 @@ func _create_allies(entries: Array) -> Array:
 			continue
 		out.append(Combatant.create(class_id, rng, false, str(spec.get("race", GameData.class_race(class_id)))))
 	return out
+
+
+## The ally who must survive (an escort's client, see Game._add_escort): their unit gets the VIP flag.
+func _mark_vip(who) -> void:
+	if not who is Combatant:
+		return
+	for u in units:
+		if u.ally and u.data == who:
+			u.vip = true
+			u.queue_redraw()
+
+
+func vip_unit() -> BattleUnit:
+	for u in units:
+		if u.vip:
+			return u
+	return null
+
+
+## "Keep Aldric alive!" in the log, at the start.
+func _log_vip() -> void:
+	var u := vip_unit()
+	if u != null:
+		hud.log_message("[color=%s]%s[/color]" % [VIP_COLOR, tr("Keep %s alive: if they fall, the contract is lost.") % u.data.display_name])
 
 
 # ------------------------------------------------------------------ setup
@@ -459,6 +492,7 @@ func _on_restart_requested() -> void:
 			"injured": _injured,
 			"enemies_left": _enemies_left(),
 			"allies_fallen": _ally_roster.size() - allies_standing(),
+			"vip_fallen": _vip_fallen,
 		})
 	else:
 		get_tree().reload_current_scene()
@@ -902,6 +936,8 @@ func morale_check(u: BattleUnit, bonus: int) -> void:
 		return
 	if u.data.is_fearless():
 		return  # the undead feel no fear
+	if u.vip and u.morale == GameData.Morale.SHAKEN:
+		return  # a VIP may be shaken, but has nowhere to run
 	if u.morale == GameData.Morale.SHAKEN and u.data.has_talent("fearless"):
 		return
 	if rng.randi_range(1, 100) <= morale_chance(u, bonus):
@@ -1067,6 +1103,9 @@ func _kill_unit(u: BattleUnit) -> void:
 	turn_queue.erase(u)
 	hud.update_queue(current, turn_queue)
 	await u.play_death()
+	if u.vip:
+		_vip_fallen = true
+		hud.log_message("[color=#ff6a50]%s[/color]" % tr("%s has fallen! The contract is lost.") % u.data.display_name)
 	_morale_after_death(u)
 
 
@@ -1242,6 +1281,8 @@ func _name_bb(u: BattleUnit) -> String:
 	var color := "#ff9a7a"
 	if u.team == GameData.TEAM_PLAYER:
 		color = ALLY_COLOR if u.ally else "#8fc0ff"
+	if u.vip:
+		color = VIP_COLOR
 	return "[color=%s]%s[/color]" % [color, u.data.display_name]
 
 
@@ -1369,6 +1410,8 @@ func _check_battle_end() -> bool:
 		body += "\n\n" + tr("Fallen: %s") % ", ".join(fates)
 	if not _ally_roster.is_empty():
 		body += "\n\n" + tr("Allies: %d of %d came through.") % [allies_standing(), _ally_roster.size()]
+	if _vip_fallen:
+		body += "\n" + tr("The one you were hired to protect fell: the contract is lost.")
 	if campaign and _outcome == GameData.Outcome.VICTORY:
 		_loot_items = _roll_item_loot()
 		body += "\n\n" + tr("Loot: %d gold") % int(Game.pending_battle.get("loot", 0))

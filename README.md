@@ -92,6 +92,15 @@ or just open `project.godot` in an installed Godot 4.7.
   treasure home, or sell it in another settlement for more, which that settlement never forgets; towns and
   villages); **rescue** (a ring: a band or a lair holds people taken from a village; once freed they walk with
   the company, slowing it a little, until it brings them home). A board posts a kind not on it yet when it can.
+- **Escorts.** Towns and cities post **caravan guard** contracts (a cart wheel: a merchant and 2-3 caravan guards),
+  and towns, cities and castles **bodyguard** ones (a crown: a priest or a reeve in towns, a noble or a priest in
+  cities, a noble at castles, with 1-2 men-at-arms), to another settlement 3 to 9 leagues away; one escort on a
+  board, and one at a time for the company. The client and their guards walk with the company, slowing it a
+  little, heal on the road like it does, and fight beside it in every battle on the way (see *Allies*). Word
+  gets out: a warband of the road's watchers (bandits, orcs or goblins; only rumours about how strong) waits
+  halfway. The pay comes on arrival, at once; a fallen client loses the contract at once (as a failed one), and
+  so does running out of time. The destination carries the contract's marker on the map, and the journal shows
+  the client, their health and guards, and the destination.
 - **The contracts journal** (`J`, or the contract button in the top bar, which shows how many and the most
   urgent one's days left, and turns red on its last day) lists the contracts on the left; the chosen one shows
   what to do, the target (its faction, the rumours, how far it is and the nearest
@@ -377,8 +386,11 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 #### Allies
 
 - Some fights bring **allies**: fighters on the company's side whom the AI leads (the militia of a friendly
-  settlement, see *World map*; later caravan guards and the people the company escorts). A **green ring** under
-  them, green names in the log, a green frame in the turn order and *Ally* on their sheet.
+  settlement, see *World map*; the client and guards of an escort). A **green ring** under them, green names in the
+  log, a green frame in the turn order and *Ally* on their sheet.
+- An escort's client is a **VIP**: a double **gold ring**, a gold name and *Ally, must survive* on their sheet. They
+  may be shaken but never flee; they strike only at an enemy already in reach and otherwise keep away from the
+  enemies, near their own side; the enemies go for them first. If they fall, the contract is lost.
 - They count as the company's side for every rule: they surround (+10%), pin (zone of control), guard, are
   counted in the morale of numbers, and their fall shakes the company nearby (and the other way round). A War
   Cry steadies them too.
@@ -479,7 +491,7 @@ tests/factions_test.tscn      automated test of the enemy factions and lairs (wa
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders)
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
-                              running out, a vanished warband, old saves), each kind of contract and the contracts journal
+                              running out, a vanished warband, old saves), each kind of contract (escorts too) and the contracts journal
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -687,6 +699,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `wolves`, `spiders`) at that strength (0 to 3; default 2)
 - `--allies[=CLASS,CLASS...]`: (standalone battle) allies fight beside the company (`militia`,
   `militia_archer`, `man_at_arms`, or any class; default two militia and a militia archer)
+- `--vip`: (standalone battle, with `--allies`) the first ally must survive, as an escort's client:
+  `--allies=merchant,caravan_guard,caravan_guard --vip`
 - `--battle-climate=C`: (standalone battle) the battlefield's climate: `temperate` (default), `snow` or `desert`
 - `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`
   or `lair`
@@ -699,7 +713,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--reputation=N`: a new campaign starts with standing N (-100 to 100) with every settlement and house (10 is
   Liked, so their militia join the company's fights near their walls): `-- --new-game --reputation=30`
 - `--contract-types=A,B` with `--take-contract`: only offers of those kinds, one of each (warband, hunt, bounty,
-  lair, stolen, rescue): `-- --new-game --take-contract=3 --contract-types=bounty,lair,rescue --open-menu=quest`
+  lair, stolen, rescue, caravan, escort): `-- --new-game --take-contract=3 --contract-types=bounty,lair,rescue --open-menu=quest`
 - `--grant-xp=N`: a new campaign starts with N XP for every mercenary (450 XP is level 4, 1000 is level 6), to
   try level-ups and the talent tree without grinding battles; for example
   `-- --new-game --grant-xp=800 --open-menu=talents`

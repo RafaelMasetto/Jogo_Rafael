@@ -10,6 +10,8 @@ extends RefCounted
 ##   4. Otherwise, advances toward the nearest enemy (archers keep their distance).
 ## Paths avoid leaving enemies' sides (zone of control) and, when that is not possible,
 ## the AI weighs the risk of taking a free attack.
+## A VIP (an escort's client) only strikes at whoever is in reach and otherwise keeps safe, near its
+## own side; the enemies go for them first.
 ## Abilities: shouts (War Cry) at the start if several nearby allies are wavering,
 ## and raises the Shield Wall at the end if AP is left over and an enemy is near.
 
@@ -50,6 +52,9 @@ func _enemy_within(unit: BattleUnit, distance: int) -> bool:
 ## Attacks and moves while it has AP (steps 1 to 4 above).
 func _fight(unit: BattleUnit) -> void:
 	var interrupted := false
+	if unit.vip and not unit.is_fleeing():
+		await _keep_safe(unit)
+		return
 	for _i in 6:
 		if battle.is_over() or not unit.is_alive() or not battle.units.has(unit):
 			return
@@ -103,6 +108,8 @@ func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> 
 		score += 1.5  # frail archers are preferred targets
 	if target.is_fleeing():
 		score *= 0.6  # whoever flees no longer threatens anyone
+	if target.vip:
+		score = score * 1.3 + 3.0  # the one the company must protect: the enemies go for them
 	return score
 
 
@@ -169,6 +176,55 @@ func path_to_approach(unit: BattleUnit) -> Array:
 	if best_cell == unit.cell:
 		return []
 	return BattleGrid.path_to(flood, best_cell)
+
+
+## A VIP (an escort's client): strikes at an enemy already in reach, else keeps away from the enemies,
+## close to its own side, and strikes if one is in reach there.
+func _keep_safe(unit: BattleUnit) -> void:
+	var target := best_target(unit, unit.cell, unit.ap)
+	if target == null:
+		var path := path_to_safety(unit)
+		if not path.is_empty():
+			await battle.perform_move(unit, path)
+		if battle.is_over() or not unit.is_alive() or not battle.units.has(unit):
+			return
+		target = best_target(unit, unit.cell, unit.ap)
+	if target != null:
+		await battle.perform_attack(unit, target)
+
+
+## Path to the safest tile in reach: far from the enemies (up to 6 tiles counts), next to its own
+## side, without free attacks on the way.
+func path_to_safety(unit: BattleUnit) -> Array:
+	var max_steps := battle.move_steps(unit, unit.ap)
+	if max_steps <= 0:
+		return []
+	var flood := battle.move_flood(unit, max_steps)
+	var best_cell := unit.cell
+	var best_score := _safety_score(unit, unit.cell, 0, 0)
+	for c in flood:
+		var cell: Vector2i = c
+		var score := _safety_score(unit, cell, flood[c]["dist"], int(flood[c].get("risk", 0)))
+		if score < best_score - 0.001:
+			best_score = score
+			best_cell = cell
+	if best_cell == unit.cell:
+		return []
+	return BattleGrid.path_to(flood, best_cell)
+
+
+## Lower is safer.
+func _safety_score(unit: BattleUnit, cell: Vector2i, steps: int, risk: int) -> float:
+	var nearest := 99
+	for e in battle.enemies_of(unit):
+		if e.is_alive() and not e.is_fleeing():
+			nearest = mini(nearest, BattleGrid.manhattan(e.cell, cell))
+	var friends := 0
+	for dir in BattleGrid.DIRS:
+		var other := battle.unit_at(cell + dir)
+		if other != null and other != unit and other.team == unit.team:
+			friends += 1
+	return -mini(nearest, 6) * 2.0 - friends * 0.8 + risk * 5.0 + steps * 0.05
 
 
 ## Fleeing: runs to its own edge; a unit that starts its turn on it escapes the battle.

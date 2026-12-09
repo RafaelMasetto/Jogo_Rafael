@@ -9,7 +9,13 @@ extends RefCounted
 ##   stolen: a warband carries off a named treasure: beat it and carry the treasure back (or sell it
 ##     elsewhere for more, and that settlement never forgets), towns and villages;
 ##   rescue: a warband or a lair holds people taken from the settlement: free them and bring them home
-##     (they slow the company a little on the way), villages.
+##     (they slow the company a little on the way), villages;
+##   caravan: guard a merchant's caravan to another settlement, towns and cities;
+##   escort: bring an important person (a noble, a priest or a reeve) safely to another settlement,
+##     towns, cities and castles.
+## Escorts (caravan, escort) have no warband or lair as their target but a destination ("dest_id"):
+## the client and their guards walk with the company and fight beside it (Allies); the client must
+## live (a VIP in battle). The pay comes on arrival; a fallen client loses the contract at once.
 
 ## "name": shown on the board and in the journal. "pay": multiplies the usual pay. "bonus": gold on top.
 ## "extra_days": more time than the distance alone gives. "color": its marker's colour.
@@ -20,15 +26,17 @@ const TYPES := {
 	"lair": {"name": "Clear a lair", "pay": 1.35, "bonus": 80, "extra_days": 2, "color": Color(0.9, 0.55, 0.25)},
 	"stolen": {"name": "Stolen goods", "pay": 1.1, "bonus": 40, "extra_days": 0, "color": Color(0.62, 0.74, 0.88)},
 	"rescue": {"name": "Rescue", "pay": 1.15, "bonus": 40, "extra_days": 1, "color": Color(0.62, 0.84, 0.56)},
+	"caravan": {"name": "Caravan guard", "pay": 1.0, "bonus": 30, "extra_days": 1, "color": Color(0.86, 0.72, 0.42)},
+	"escort": {"name": "Bodyguard", "pay": 1.15, "bonus": 50, "extra_days": 1, "color": Color(0.78, 0.62, 0.86)},
 }
-const ORDER := ["warband", "hunt", "bounty", "lair", "stolen", "rescue"]
+const ORDER := ["warband", "hunt", "bounty", "lair", "stolen", "rescue", "caravan", "escort"]
 
 ## Which kinds of contract each kind of settlement posts.
 const BY_SETTLEMENT := {
 	"village": ["hunt", "rescue", "stolen", "warband"],
-	"town": ["bounty", "stolen", "warband", "hunt"],
-	"city": ["lair", "bounty", "warband"],
-	"castle": ["lair", "bounty", "warband"],
+	"town": ["bounty", "stolen", "warband", "hunt", "caravan", "escort"],
+	"city": ["lair", "bounty", "warband", "caravan", "escort"],
+	"castle": ["lair", "bounty", "warband", "escort"],
 }
 
 ## Factions whose bands are beasts (hunted, never paid off as warbands), that have a named chief
@@ -45,6 +53,20 @@ const TREASURES := ["the silver chalice", "the reliquary of the shrine", "the ti
 const SALE_FACTOR := 1.75
 ## The company's pace while captives travel with it.
 const CAPTIVE_PACE := 0.85
+
+## The kinds of escort: the client travels with the company to a destination.
+const ESCORTS := ["caravan", "escort"]
+## The company's pace while it escorts a caravan or a client.
+const ESCORT_PACE := 0.85
+## How far a destination may be, in leagues.
+const ESCORT_MIN_LEAGUES := 3
+const ESCORT_MAX_LEAGUES := 9
+## Who hires a bodyguard, by the kind of settlement giving the contract (class ids).
+const ESCORT_CLIENTS := {"town": ["priest", "reeve"], "city": ["noble", "priest"], "castle": ["noble"]}
+## Who guards the client: caravan guards for a caravan, men-at-arms for a bodyguard's client; how many.
+const ESCORT_GUARDS := {"caravan": ["caravan_guard", Vector2i(2, 3)], "escort": ["man_at_arms", Vector2i(1, 2)]}
+## Who watches the road for an escort (one warband is sent to waylay it).
+const ROAD_WATCHERS := ["bandits", "bandits", "orcs", "goblins"]
 
 
 static func type_of(d: Dictionary) -> String:
@@ -67,6 +89,11 @@ static func treasure_name(index: int) -> String:
 ## Does a contract of this kind target a lair (and not a warband on the move)?
 static func targets_lair(d: Dictionary) -> bool:
 	return int(d.get("lair_id", -1)) >= 0
+
+
+## Is it an escort (a caravan or a bodyguard), whose target is a destination?
+static func is_escort(d: Dictionary) -> bool:
+	return ESCORTS.has(type_of(d))
 
 
 ## The kinds of contract a warband of this faction can be the target of.
@@ -92,7 +119,8 @@ static func lair_types(faction: String) -> Array:
 
 
 ## Draws a contract's marker centred on "c": a diamond (warband), a claw-like triangle pointing down
-## (hunt), a ringed cross (bounty), a square (lair), a coin (stolen goods) or a ring (rescue).
+## (hunt), a ringed cross (bounty), a square (lair), a coin (stolen goods), a ring (rescue), a cart wheel
+## (caravan) or a crown (escort).
 ## "r" is about half its width.
 static func draw_marker(ci: CanvasItem, type: String, c: Vector2, r := 7.0) -> void:
 	var col := color(type)
@@ -117,6 +145,19 @@ static func draw_marker(ci: CanvasItem, type: String, c: Vector2, r := 7.0) -> v
 			ci.draw_arc(c, r * 0.45, 0.0, TAU, 14, dark, 1.0, true)
 		"rescue":
 			ci.draw_arc(c, r * 0.75, 0.0, TAU, 20, col, 3.0, true)
+		"caravan":
+			# A cart wheel.
+			ci.draw_arc(c, r * 0.8, 0.0, TAU, 20, col, 2.5, true)
+			for k in 3:
+				var a := k * PI / 3.0
+				ci.draw_line(c - Vector2(cos(a), sin(a)) * r * 0.8, c + Vector2(cos(a), sin(a)) * r * 0.8, col, 1.5, true)
+		"escort":
+			# A crown.
+			var crown := PackedVector2Array([c + Vector2(-r, r * 0.6), c + Vector2(-r, -r * 0.5), c + Vector2(-r * 0.45, 0),
+				c + Vector2(0, -r * 0.8), c + Vector2(r * 0.45, 0), c + Vector2(r, -r * 0.5), c + Vector2(r, r * 0.6)])
+			ci.draw_colored_polygon(crown, col)
+			crown.append(crown[0])
+			ci.draw_polyline(crown, dark, 1.0, true)
 		_:
 			var pts := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * 0.86, 0), c + Vector2(0, r), c + Vector2(-r * 0.86, 0)])
 			ci.draw_colored_polygon(pts, col)

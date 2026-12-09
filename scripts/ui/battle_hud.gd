@@ -120,12 +120,14 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 		if u.team == GameData.TEAM_PLAYER:
 			sb.bg_color = Color(0.12, 0.24, 0.12) if u.ally else Color(0.1, 0.19, 0.31)
 		sb.border_color = Color(0.95, 0.76, 0.3) if i == 0 else Color(0.42, 0.35, 0.28)
+		if u.vip and i > 0:
+			sb.border_color = Color(0.85, 0.68, 0.3)
 		sb.set_border_width_all(3 if i == 0 else 2)
 		sb.set_content_margin_all(2)
 		box.add_theme_stylebox_override("panel", sb)
 		box.tooltip_text = "%s (%s)" % [u.data.display_name, u.data.full_title()]
 		if u.ally:
-			box.tooltip_text += " — " + tr("ally")
+			box.tooltip_text += " — " + (tr("must survive") if u.vip else tr("ally"))
 		if u.is_fleeing():
 			box.modulate = Color(1, 1, 1, 0.5)
 			box.tooltip_text += " — " + tr("fleeing")
@@ -154,7 +156,9 @@ func show_unit(u: BattleUnit) -> void:
 	_name_label.text = d.display_name
 	var side := tr("Enemy")
 	if u.team == GameData.TEAM_PLAYER:
-		side = tr("Ally") if u.ally else tr("Your company")
+		side = tr("Your company")
+		if u.ally:
+			side = tr("Ally, must survive") if u.vip else tr("Ally")
 	_class_label.text = tr("%s  ·  Level %d  ·  %s") % [d.full_title(), d.level, side]
 	_hp_bar.max_value = d.max_hp
 	_hp_bar.value = d.hp

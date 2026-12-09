@@ -696,6 +696,30 @@ func _test_allies() -> void:
 	b._retreating = true
 	_check(b.end_outcome() == GameData.Outcome.DEFEAT, "allies do not save a company that retreats with no one left")
 
+	# The VIP (an escort's client, step 6b): marked, steady under pressure, the enemies' first target.
+	var v := _make_battle()
+	var guard := _add_unit(v, "swordsman", GameData.TEAM_PLAYER, Vector2i(2, 4))
+	var client := _add_unit(v, "merchant", GameData.TEAM_PLAYER, Vector2i(5, 3))
+	client.ally = true
+	var brute := _add_unit(v, "raider", GameData.TEAM_ENEMY, Vector2i(6, 3))
+	brute.data.shield_id = ""
+	var ai := BattleAI.new(v)
+	var plain := ai.attack_score(brute, client, brute.cell)
+	v._mark_vip(client.data)
+	_check(client.vip and v.vip_unit() == client and not guard.vip, "the client is marked as the VIP")
+	_check(ai.attack_score(brute, client, brute.cell) > plain, "the enemies go for the VIP first")
+	client.set_morale(GameData.Morale.SHAKEN)
+	client.data.resolve = -200
+	v.morale_check(client, -100)
+	_check(client.morale == GameData.Morale.SHAKEN, "a VIP may be shaken, but never flees")
+	client.set_morale(GameData.Morale.STEADY)
+	client.ap = client.data.max_ap
+	client.free_steps = 0
+	brute.cell = Vector2i(6, 2)
+	var away := ai.path_to_safety(client)
+	_check(not away.is_empty() and BattleGrid.manhattan(away[-1], brute.cell) > BattleGrid.manhattan(client.cell, brute.cell),
+		"the VIP keeps away from the enemies (%s)" % [away])
+
 	# Who the battle brings: specs, class ids and Combatants that live on.
 	var veteran := Combatant.create("man_at_arms", _rng, false)
 	var dead := Combatant.create("militia", _rng, false)

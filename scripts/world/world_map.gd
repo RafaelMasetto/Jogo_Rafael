@@ -611,6 +611,9 @@ func settlement_tooltip(town: Town) -> String:
 	else:
 		lines.append(tr("Free settlement (no noble house)"))
 	lines.append(tr("Your standing: %s") % Reputation.text(Game.town_reputation(town)))
+	for c in Game.contracts:
+		if ContractTypes.is_escort(c) and Game.escort_dest(c) == town:
+			lines.append(contract_line(c))
 	if Reputation.level(Game.town_reputation(town)) >= Reputation.LIKED:
 		lines.append(tr("Its militia fight beside the company within a league of its walls") if town.kind != "castle" \
 			else tr("Its men-at-arms fight beside the company within a league of its walls"))
@@ -827,6 +830,10 @@ func _draw_markers() -> void:
 		var lair := Game.contract_lair(c)
 		if lair != null:
 			ContractTypes.draw_marker(marker_layer, ContractTypes.type_of(c), world.cell_center(lair.cell) + Vector2(0, -38), 7.0)
+		# An escort's destination: its marker over the settlement.
+		var dest := Game.escort_dest(c) if ContractTypes.is_escort(c) else null
+		if dest != null:
+			ContractTypes.draw_marker(marker_layer, ContractTypes.type_of(c), world.cell_center(dest.cell) + Vector2(0, -44), 7.0)
 	if world.player_path.is_empty():
 		return
 	var prev := world.player_pos

@@ -7,6 +7,8 @@ var data: Combatant
 var team := 0
 ## On the company's side (team TEAM_PLAYER) but not of it: the AI drives them (see Allies).
 var ally := false
+## An ally who must survive (an escort's client): a gold ring; never flees; the enemies go for them.
+var vip := false
 var cell := Vector2i.ZERO
 var ap := 0
 ## Tiles it can still move for free this turn (the centaurs' Gallop).
@@ -29,6 +31,7 @@ var _time := 0.0
 ## The ring at each side's feet.
 const RING_COMPANY := Color(0.4, 0.65, 1.0, 0.8)
 const RING_ALLY := Color(0.45, 0.85, 0.4, 0.85)
+const RING_VIP := Color(0.98, 0.8, 0.3, 0.95)
 const RING_ENEMY := Color(1.0, 0.4, 0.32, 0.8)
 
 ## Breathing: paper-doll figures have a frame strip (PixelArt.unit_idle_strip).
@@ -119,10 +122,12 @@ func _draw() -> void:
 	# Shadow and a ring at the feet in the side's colour: blue the company, green its allies, red the enemy.
 	var ring := RING_ENEMY
 	if team == GameData.TEAM_PLAYER:
-		ring = RING_ALLY if ally else RING_COMPANY
+		ring = (RING_VIP if vip else RING_ALLY) if ally else RING_COMPANY
 	draw_set_transform(Vector2(0, -3), 0.0, Vector2(1.0, 0.38))
 	draw_circle(Vector2.ZERO, 27.0, Color(0, 0, 0, 0.3))
 	draw_arc(Vector2.ZERO, 27.0, 0.0, TAU, 32, ring, 4.0)
+	if vip:
+		draw_arc(Vector2.ZERO, 33.0, 0.0, TAU, 32, ring, 2.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if data == null:
 		return

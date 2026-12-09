@@ -52,6 +52,11 @@ func _ready() -> void:
 	_test_glory_won()
 	_test_glory_effects()
 	_test_glory_saves()
+	_test_escort_boards()
+	_test_escorts()
+	_test_escort_endings()
+	_test_escort_saves()
+	_test_escort_journal()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -367,7 +372,9 @@ func _take(count: int, bands_only := false) -> void:
 	for t in _visited_towns():
 		var i := 0
 		while Game.contracts.size() < count and i < t.contract_offers.size():
-			if (bands_only and ContractTypes.targets_lair(t.contract_offers[i])) or not Game.accept_contract(t, i):
+			# Escorts (step 6b) have their own test: visiting their destination would end them here.
+			var o: Dictionary = t.contract_offers[i]
+			if ContractTypes.is_escort(o) or (bands_only and ContractTypes.targets_lair(o)) or not Game.accept_contract(t, i):
 				i += 1
 		if Game.contracts.size() >= count:
 			return
@@ -600,6 +607,8 @@ func _test_type_boards() -> void:
 				types[type] = true
 				if not ContractTypes.BY_SETTLEMENT[town.kind].has(type):
 					kinds_ok = false
+				if ContractTypes.is_escort(o):
+					continue  # escorts have no warband or lair: see _test_escort_boards
 				var lair := Game.world.lair_by_id(int(o.get("lair_id", -1)))
 				var party := Game.world.party_by_id(int(o.get("party_id", -1)))
 				var size := 0
@@ -1271,3 +1280,195 @@ func _make_showcase() -> void:
 	Game.save_game("slot_4")
 	print("Showcase saved to %s, %s and %s" % [SaveSystem.slot_path("slot_1"), SaveSystem.slot_path("slot_2"),
 		SaveSystem.slot_path("slot_4")])
+
+
+# ------------------------------------------------------------------ escorts (step 6b)
+
+## A destination for an escort from "town": the nearest settlement within the leagues allowed, by land.
+func _escort_dest(town: Town, type := "escort") -> Town:
+	var pos := Game.world.cell_center(town.cell)
+	var best: Town = null
+	for t in Game.world.towns:
+		var leagues: float = Game.world.cell_center(t.cell).distance_to(pos) / WorldState.TILE / 3.0
+		if t == town or leagues < ContractTypes.ESCORT_MIN_LEAGUES or leagues > ContractTypes.ESCORT_MAX_LEAGUES:
+			continue
+		if type == "caravan" and t.kind == "castle":
+			continue
+		if best == null or Game.world.cell_center(t.cell).distance_to(pos) < Game.world.cell_center(best.cell).distance_to(pos):
+			best = t
+	return best
+
+
+## An escort offer put first on the board and taken; returns the contract ({} if it could not be).
+func _take_escort(town: Town, type: String) -> Dictionary:
+	var dest := _escort_dest(town, type)
+	_check(dest != null, "a destination for a %s" % type)
+	if dest == null:
+		return {}
+	town.contract_offers.push_front(Game._make_escort_offer(town, dest, type))
+	_check(Game.accept_contract(town, 0), "a %s contract is taken" % type)
+	return Game.escort_contract()
+
+
+func _test_escort_boards() -> void:
+	var seen := {}
+	var ok := true
+	var one := true
+	var range_ok := true
+	var texts_ok := true
+	for s in [55, 56, 57, 58]:
+		_start(s)
+		for t in _visited_towns():
+			var town: Town = t
+			var escorts := 0
+			for o in town.contract_offers:
+				if not ContractTypes.is_escort(o):
+					continue
+				escorts += 1
+				var type := ContractTypes.type_of(o)
+				seen[type] = true
+				var dest := Game.escort_dest(o)
+				if not ContractTypes.BY_SETTLEMENT[town.kind].has(type) or dest == null or dest == town \
+						or (type == "caravan" and dest.kind == "castle") or not o.get("client") is Dictionary:
+					ok = false
+				var leagues: float = Game.world.cell_center(dest.cell).distance_to(Game.world.cell_center(town.cell)) / WorldState.TILE / 3.0 if dest != null else 0.0
+				if leagues < ContractTypes.ESCORT_MIN_LEAGUES or leagues > ContractTypes.ESCORT_MAX_LEAGUES:
+					range_ok = false
+				var text := Game.contract_offer_text(town, o)
+				if not text.contains(str(o["client_name"])) or not text.contains(dest.display_name) or not text.contains("The road is watched"):
+					texts_ok = false
+			if escorts > 1:
+				one = false
+	_check(seen.has("caravan") and seen.has("escort"), "the boards post caravans and bodyguards (%s)" % [seen.keys()])
+	_check(ok, "an escort goes from a settlement of its kind to another (a caravan never to a castle), with its client")
+	_check(range_ok, "escorts go %d to %d leagues" % [ContractTypes.ESCORT_MIN_LEAGUES, ContractTypes.ESCORT_MAX_LEAGUES])
+	_check(one, "one escort on a board at a time")
+	_check(texts_ok, "an escort offer names its client, the destination and who watches the road")
+
+
+func _test_escorts() -> void:
+	var town := _start(71)
+	var parties_before := Game.world.parties.size()
+	var c := _take_escort(town, "caravan")
+	if c.is_empty():
+		return
+	var client := Game.escort_client(c)
+	_check(client != null and client.class_id == "merchant" and c["client_name"] == client.display_name, "a caravan's client is a merchant")
+	_check(c["guards"].size() >= 2 and c["guards"].size() <= 3 and c["guards"].all(func(g): return g.class_id == "caravan_guard"),
+		"2 or 3 caravan guards walk with it")
+	var ambush := Game.world.party_by_id(int(c.get("ambush_id", -1)))
+	_check(Game.world.parties.size() == parties_before + 1 and ambush != null and ambush.faction == c["faction"]
+		and int(c["army_size"]) == ambush.army.size(), "a warband of the road's watchers waits on the road")
+	var dest := Game.escort_dest(c)
+	var start_pos := Game.world.cell_center(town.cell)
+	var dest_pos := Game.world.cell_center(dest.cell)
+	_check(ambush != null and ambush.pos.distance_to(start_pos) < dest_pos.distance_to(start_pos) + WorldState.TILE * 3.0
+		and ambush.pos.distance_to(dest_pos) < dest_pos.distance_to(start_pos) + WorldState.TILE * 3.0, "halfway, between the two")
+	_check(Game.travel_pace() == ContractTypes.ESCORT_PACE, "the caravan slows the company a little")
+	_check(Game.contract_target_pos(c) == dest_pos, "the target on the map is the destination")
+	_check(Game.contract_deed(c) == "%s to %s" % [client.display_name, dest.display_name], "the deed: the client to the destination")
+	_check(Game.accept_refusal(Game._make_escort_offer(town, dest, "escort")).contains("one client at a time"), "one escort at a time")
+
+	# Battles: the client and the guards fight beside the company; the client is the VIP.
+	var battle := {"battle_seed": 3}
+	Game._add_escort(battle)
+	_check(battle["allies"].size() == 1 + c["guards"].size() and battle["allies"][0] == client and battle["vip"] == client,
+		"in battle: the client first, then the guards; the client must survive")
+	var guard: Combatant = c["guards"][0]
+	guard.hp = 0
+	client.hp = 5
+	Game.pending_battle = {"party_id": ambush.id, "lair_id": -1, "party_name": ambush.display_name, "loot": 0, "allies": battle["allies"]}
+	Game.finish_battle(GameData.Outcome.VICTORY, {"allies_fallen": 1}, false)
+	_check(Game.escort_contract() == c and not c["guards"].has(guard), "a fallen guard is gone; the escort goes on")
+	_check(not _last_log(6).contains("militia"), "no militia losses are told for the escort's own")
+	Game.advance_time(1.0, false)
+	_check(client.hp > 5, "the client heals on the road")
+
+	# Arrival: paid at once, standing and Glory.
+	var gold := Game.gold
+	var glory := Game.glory
+	var rep := Game.town_reputation(town)
+	Game.visit_town(dest)
+	_check(Game.contracts.is_empty() and Game.gold == gold + int(c["reward"]), "arriving pays the reward at once")
+	_check(_last_log(4).contains("reaches %s safely" % dest.display_name), "the journal: the caravan arrived")
+	_check(Game.town_reputation(town) > rep and Game.glory > glory, "the giver thinks better of the company; Glory")
+	_check(Game.travel_pace() == 1.0, "the company's own pace again")
+
+
+func _test_escort_endings() -> void:
+	# The client falls.
+	var town := _start(72)
+	var c := _take_escort(town, "escort")
+	if c.is_empty():
+		return
+	var client := Game.escort_client(c)
+	_check(client != null and ContractTypes.ESCORT_CLIENTS[town.kind if town.kind != "village" else "town"].has(client.class_id) or town.kind == "village",
+		"a bodyguard's client fits the settlement (%s, %s)" % [town.kind, client.class_id if client else ""])
+	_check(c["guards"].all(func(g): return g.class_id == "man_at_arms"), "men-at-arms guard a bodyguard's client")
+	var rep := Game.town_reputation(town)
+	client.hp = 0
+	Game.pending_battle = {"party_id": -1, "lair_id": -1, "party_name": "x", "loot": 0, "allies": [client]}
+	Game.finish_battle(GameData.Outcome.VICTORY, {"allies_fallen": 1}, false)
+	_check(Game.contracts.is_empty() and _last_log(6).contains("%s fell. The contract from %s is lost." % [c["client_name"], town.display_name]),
+		"a fallen client loses the contract at once")
+	_check(Game.town_reputation(town) == rep + Reputation.CONTRACT_FAILED, "as a failed contract, for the standing")
+
+	# Time runs out.
+	c = _take_escort(town, "escort")
+	Game.advance_time(float(int(c["due_day"]) - Game.day() + 1), false)
+	_check(Game.contracts.is_empty() and _last_log(8).contains("hires other blades"), "time ran out: the client hires other blades")
+
+
+func _test_escort_saves() -> void:
+	var town := _start(73)
+	var c := _take_escort(town, "caravan")
+	if c.is_empty():
+		return
+	Game.escort_client(c).hp = 9
+	var guards: int = c["guards"].size()
+	var data: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	_check(data["contracts"][0]["client"] is Dictionary, "the client is saved as a combatant's sheet")
+	_check(Game.apply_save_dict(data), "a save with an escort loads")
+	var back := Game.escort_contract()
+	var client := Game.escort_client(back)
+	_check(client != null and client.display_name == back["client_name"] and client.hp == 9, "the client comes back, wounds and all")
+	_check(back["guards"].size() == guards and back["guards"].all(func(g): return g is Combatant), "the guards come back")
+	_check(back["dest_id"] is int and back["ambush_id"] is int and Game.escort_dest(back) != null, "the destination and the warband on the road")
+	_check(Game.travel_pace() == ContractTypes.ESCORT_PACE, "still slowed after loading")
+	# An escort whose client cannot be read is dropped.
+	data["contracts"][0]["client"] = "nobody"
+	Game.apply_save_dict(data)
+	_check(Game.contracts.is_empty(), "an escort without a readable client is dropped")
+	# Offers on a board keep their client (the world was loaded again: its own settlements).
+	town = Game.world.towns[town.id]
+	var offer := Game._make_escort_offer(town, _escort_dest(town), "escort")
+	town.contract_offers = [offer]
+	var again: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	Game.apply_save_dict(again)
+	var saved: Dictionary = Game.world.towns[town.id].contract_offers[0]
+	_check(saved["client"] is Dictionary and saved["client_name"] == offer["client_name"] and saved["dest_id"] is int, "an escort offer keeps its client")
+	_check(Game.accept_contract(Game.world.towns[town.id], 0) and Game.escort_client(_contract()).display_name == offer["client_name"],
+		"and taking it after loading brings the same client")
+
+
+func _test_escort_journal() -> void:
+	for lang in ["en", "pt_BR"]:
+		Loc.set_language(lang, false)
+		var town := _start(74)
+		for type in ["caravan", "escort"]:
+			Game.contracts.clear()
+			var c := _take_escort(town, type)
+			if c.is_empty():
+				continue
+			QuestView.selected_id = int(c["id"])
+			var view := QuestView.new()
+			add_child(view)
+			_check(_has_text(view, ContractTypes.type_name(type)) and _has_text(view, tr("Client")) and _has_text(view, str(c["client_name"])),
+				"%s: the journal shows a %s with its client" % [lang, type])
+			_check(_has_text(view, tr("Destination")) and _map_buttons(view).size() == 1, "%s: and its destination, on the map" % lang)
+			_check(_has_text(view, tr("Collect %d gold on arrival") % int(c["reward"])), "%s: paid on arrival" % lang)
+			_check(_fits(view), "%s: a %s fits" % [lang, type])
+			view.free()
+	Game.contracts.clear()
+	QuestView.selected_id = -1
+	Loc.set_language("en", false)

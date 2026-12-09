@@ -81,11 +81,14 @@ or just open `project.godot` in an installed Godot 4.7.
 - **Experience (XP)**: each mercenary earns 1 XP per point of damage dealt, 20 per enemy slain
   and another 20 if still standing at the end of a victory. Levels go up to 11.
 - **Leveling up**: a ▲ shows up next to the name. On the **Company** screen (`I`), pick
-  **3 of 7 stats** to improve; the size of each increase is rolled and shown on the button.
-  Each level the wage goes up by 1 gold per day.
-- **Talents**: each level also gives **1 talent point**. After spending the stats, the Company screen
-  shows the talent panel: pick one and click *Learn*. Some only unlock at level 4 or 6
-  (they show up locked, with the level). Hover over a talent to see what it does.
+  **3 of 7 stats** to improve; each increase is rolled and the button shows the stat now and after
+  ("Attack 59 → 62"). A top roll for its range is in gold. Each level the wage goes up by 1 gold per day.
+- **Talent tree**: each level also gives **1 talent point**. After spending the stats, *Open talent tree*
+  (or the *Talent tree* button on the sheet, any time) shows **12 branches of 3 talents**, unlocking at
+  levels 2, 4 and 6; a talent needs the one before it in its branch. Weapon branches work only while
+  wielding that type of weapon, armor branches only in that armor (or with a shield), and the three
+  role branches always. Each class has three branches that fit it (marked ◆), and the tree says which
+  branches the gear in use turns on. Talents that the current gear switches off are greyed out.
 - **Gear**: each mercenary uses a **weapon**, a **body armor**, a **helmet** and, if the weapon is one-handed,
   a **shield**. The armor of the pieces adds up and is taken off every blow received, but the **weight**
   (armor, helmet and shield) lowers Initiative.
@@ -127,20 +130,20 @@ turn standing still, but armor takes more off its weak blows.
 | Wooden shield | — | +10 / +10 | 4 | 60 |
 | Reinforced shield | — | +15 / +20 | 7 | 250 |
 
-| Talent | Level | Effect |
-|---|---|---|
-| Sturdy | 2 | +10 max Health |
-| Quick learner | 2 | +20% XP |
-| Broad back | 2 | Gear weight takes only half as much Initiative |
-| Fleet-footed | 2 | Free attacks against them hit 25% less often |
-| Shieldbearer | 2 | The shield defends 50% more; Shield Wall costs 2 AP less |
-| Arcing shot | 2 | People in the way do not hinder their arrows |
-| Fearless | 4 | +10 Resolve; never flees (at worst becomes shaken) |
-| Sentinel | 4 | Their free attacks hit 15% more often |
-| Eagle eye | 4 | Bows reach 1 tile farther and lose only half the accuracy with distance |
-| Brute force | 6 | Two-handed melee weapons cost 1 AP less |
-| Executioner | 6 | +30% damage against anyone below half health |
-| War cry | 6 | Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale |
+| Talent tree | Works | Level 2 | Level 4 | Level 6 |
+|---|---|---|---|---|
+| Swords | with a sword | Sword drills: +5 to hit | Parry: +5 Defense | Flurry: attacks cost 1 AP less |
+| Spears | with a spear | Spear drills: +5 to hit | Keep at bay: free attacks +15 to hit | Impale: ignores 2 armor |
+| Axes | with an axe or cleaver | Axe drills: +5 to hit | Hew: the target's shield defends half | Cleave: +3 damage |
+| Maces and hammers | with a club, mace, hammer or flail | Mace drills: +5 to hit | Bruiser: +2 damage | Armor breaker: ignores 2 armor |
+| Daggers | with a dagger or knife | Knife drills: +5 to hit | Quick stab: attacks cost 1 AP less | Find the gap: ignores 3 armor |
+| Bows and crossbows | with a bow or crossbow | Arcing shot: people in the way don't hinder | Eagle eye: +1 range, half the distance penalty | Deadeye: +10 to hit |
+| Light armor | gambeson, leather or none | Dodge: +5 Defense and Ranged Def. | Light step: the first tile each turn is free | Quick reflexes: +15 Initiative |
+| Heavy armor | chainmail or plate | Broad back: gear weight takes half the Initiative | Unyielding: +10 Resolve | Iron hide: +2 armor |
+| Shields | with a shield | Shieldbearer: the shield defends 50% more, Shield Wall costs 2 AP less | Steady wall: Shield Wall +10 | Shield brother: allies next to them +5 Defense |
+| Vanguard | always | Sturdy: +10 max Health | Sentinel: their free attacks +15 to hit | Brute force: two-handed melee costs 1 AP less |
+| Skirmisher | always | Fleet-footed: free attacks against them −25 to hit | Flanker: +10 to hit if an ally is already next to the target | Executioner: +30% damage below half health |
+| Veteran | always | Quick learner: +20% XP | Fearless: +10 Resolve, never flees | War cry: ability (5 AP, once per battle), morale up one step within 3 tiles |
 
 ### Races
 
@@ -213,6 +216,8 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with
   a look picked from their name (the same one every time).
+- Version 10 added the talent tree. Talents learned before it are kept, even a level-4 or level-6 talent without
+  the one before it in its branch.
 
 ### Language
 
@@ -365,7 +370,7 @@ scripts/
   ui/save_slots_list.gd       list of save slots (main menu and pause menu)
   ui/options_view.gd          the Options window (main menu and pause menu)
   ui/world_hud.gd             world map interface (includes the pause menu)
-  ui/company_screen.gd        company screen (gear, stash, leveling up, talents)
+  ui/company_screen.gd        company screen (gear, stash, leveling up, the talent tree)
   ui/market_view.gd           town markets
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
@@ -399,7 +404,11 @@ To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` 
 line in `Paperdoll.BODY_ART` / `HEAD_ART` for armor; the code drawings in `PixelArt.WEAPON_SPRITES` /
 `BODY_ARMOR_SPRITES` / `SHIELD_SPRITES` are used by centaurs).
 A weapon with `"two_handed": true` is two-handed; with `"ignores_shield": true`, it splits shields.
-A new talent is an entry in `GameData.TALENTS` plus its effect in the rules (search for `has_talent`).
+A new talent is an entry in `GameData.TALENTS` with its branch and tier. A bonus that is only a number goes in
+its `"mods"` (the keys in `GameData.TALENT_MOD_KEYS`, applied through `Combatant.talent_mod()`); anything else
+needs its own rule (search for `has_talent`). A new branch is an entry in `GameData.TALENT_BRANCHES`: its
+`"when"` is a weapon type (the `"family"` on each weapon), `"light"`, `"heavy"`, `"shield"` or `""` (always).
+Classes list the branches that suit them in `"branches"`.
 
 ### Figures (PixelLab paper dolls)
 
@@ -576,7 +585,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--new-game`: skips the main menu and starts a new campaign
 - `--load=SLOT`: skips the menu and loads a save (`autosave`, `slot_1`, `slot_2`, `slot_3`)
 - `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
-- `--open-menu=pause|save|load|company|setup|options`: opens that window on startup (useful with `--screenshot`);
+- `--open-menu=pause|save|load|company|talents|setup|options`: opens that window on startup (useful with
+  `--screenshot`); `talents` opens the company window on the talent tree;
   `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
@@ -596,6 +606,9 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`
   or `lair`
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn
+- `--grant-xp=N`: a new campaign starts with N XP for every mercenary (450 XP is level 4, 1000 is level 6), to
+  try level-ups and the talent tree without grinding battles; for example
+  `-- --new-game --grant-xp=800 --open-menu=talents`
 - `--window-size=WxH`: opens a window of that size this time only, ignoring the saved display settings (with
   `--screenshot` too: the picture has that size)
 - `--ui-scale=F`: the interface size this time only (`1`, `0.9`, `0.8`, `0.7`); with `--screenshot` it is used
@@ -669,8 +682,8 @@ The working list, step by step, is in `docs/todo.md`.
 - **World**: escort and village defense contracts, food, events with choices.
 - **Combat, part 2**: terrain height, special attacks per weapon (the axe's wide swing, the shield bash,
   aimed shot), positioning before the fight.
-- **Progression, part 3**: more talents and a tree per role (front line, shooter, leader), personality
-  traits on recruits.
+- **Progression, part 3**: talent trees of their own for each class and weapon (the basic tree is in), talents
+  with their own abilities (aimed shot, shield bash), personality traits on recruits.
 - **New races**: a brainstorm of more unusual, out-of-the-box races.
 - **Final art and sound** (the current art is a placeholder and easy to swap).
 - **Options**: volume, fullscreen, "ironman" mode (a single save, no going back).

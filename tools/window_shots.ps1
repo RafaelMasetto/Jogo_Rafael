@@ -32,8 +32,8 @@ param(
     [string]$Out = (Join-Path $env:TEMP "laminas_window_shots"),
     # Screen shapes to take (see above); all by default.
     [string[]]$Shapes = @(),
-    # Windows to take (menu, setup, menu_options, menu_load, map, pause, options, save, company, town,
-    # market, battle, battle_mid, retreat); all by default.
+    # Windows to take (menu, setup, menu_options, menu_load, map, pause, options, save, company, levelup,
+    # talents, town, market, battle, battle_mid, retreat); all by default.
     [string[]]$Windows = @(),
     [string[]]$Languages = @("en", "pt_BR")
 )
@@ -66,6 +66,8 @@ $allWindows = @(
     @("options", "", 3, @("--new-game", $world, "--open-menu=options")),
     @("save", "", 3, @("--new-game", $world, "--open-menu=save")),
     @("company", "", 3, @("--new-game", $world, "--open-menu=company")),
+    @("levelup", "", 3, @("--new-game", $world, "--grant-xp=800", "--open-menu=company")),
+    @("talents", "", 3, @("--new-game", $world, "--grant-xp=800", "--open-menu=talents")),
     @("town", "", 3, @("--new-game", $world, "--open-town")),
     @("market", "", 3, @("--new-game", $world, "--open-town", "--open-menu=market")),
     @("battle", "res://scenes/battle.tscn", 2, @("--seed=5", "--mouse=700,330")),

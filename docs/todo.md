@@ -37,6 +37,13 @@ Longer-term milestones are in the README (*Next steps*).
     breathe in battle; the item icons use the same art;
   - seven new weapons for the weapon pictures that had none: dagger, club, cleaver, war hammer, flail, crossbow
     and goblin sickle.
+- **Progression: stat level-ups and a basic talent tree** (save version 10):
+  - level-ups keep the rolled pick-3 stats; the buttons show each stat now and after, and top rolls in gold;
+  - a talent tree of 12 branches of 3 tiers (levels 2, 4, 6): six weapon types, light and heavy armor and
+    shields, and three roles (vanguard, skirmisher, veteran); weapon and armor branches only work with that
+    gear; each class has three suggested branches; 24 new talents next to the 12 old ones;
+  - weapons have a type ("family") and body armors are light or heavy;
+  - the tree screen in the company window, and the tester options `--grant-xp=N` and `--open-menu=talents`.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -128,3 +135,8 @@ Longer-term milestones are in the README (*Next steps*).
     every frame. Then decide what changes in the battle view (camera angle, tile size, how big the grid is on
     screen). Fold the result into phases 1 and 2 above, so the paper-doll layers are drawn once, at the new
     size. Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.
+
+## Progression
+11. **Talent trees of their own.** The basic tree (see *Done*) is shared by everyone. Next: trees for each class
+    and weapon, talents that give new abilities (aimed shot, shield bash, the axe's wide swing), painted talent
+    icons, and maybe a way to unlearn talents. Its data is in `GameData.TALENT_BRANCHES` and `TALENTS`.

@@ -11,10 +11,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **In progress:** nothing half done on step 8.
 - **Also under way:** step 10 (art). 10a is done: the target is written down (`docs/world_art_prompts.md`): the
   figures keep today's size in art pixels and today's masters and gear, shown at 2x instead of 1.5x, with real
-  animation frames; the first draft's 96 px figures are withdrawn. 10b (the test unit) spends PixelLab
-  generations: about 32 before dressing, the dressing price known after the first animation (1 generation); the
-  owner approves the total first. It touches no game code, so it can go on while step 8 does.
-- **Next:** step 8c, accessories (see *Art in the game* below); 10b when the owner approves its price.
+  animation frames; the first draft's 96 px figures are withdrawn. 10b is under way: PixelLab dressing proved
+  far too dear (about 6 generations per item per animation), so gear is to follow the bare animation in code;
+  the first free test (`tools/anim_fit_test.gd`, on a fists-up idle) works where the pose stays near the rest
+  pose and tears a raised arm. Next in 10b: a `breathing-idle` with the arms down (1 generation, waits for the
+  owner's yes) and the same test. It touches no game code, so it goes on while step 8 does.
+- **Next:** step 8c, accessories (see *Art in the game* below); 10b as above.
 - **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8a and 8b. Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
@@ -387,13 +389,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       `docs/world_art_prompts.md` (*What the reference taught*, *The target for battle figures*, *The test unit and
       its price*). The figures keep today's size in art pixels and today's masters and gear, shown at 2x instead of
       1.5x, with real animation frames;
-    - **10b. The test unit and a test battlefield** (PixelLab generations; the owner sees the total first). The
-      human man master with his four starting items and a short sword, five animations (idle, attack, hit, death,
-      walk), every item dressed on every frame, south-east only; one test battlefield. A test scene of its own
-      compares today's figure at 1.5x, at 2x, and the animated unit at 2x on the battlefield; check that the item
-      layers line up on every frame. Touches no game code, so it can run while step 8 is under way;
-    - **10c. Into the game** (after step 8 is merged): decide the battle view (tile size, camera, how much of the
-      board fits at 2x), play the animations instead of the tweens, weapons as items on the figure, and plan
+    - **10b. The test unit and a test battlefield** (PixelLab generations; the owner approves each spend). PixelLab
+      dressing costs about 6 generations per item per animation, far too dear with step 8's seven slots, so the
+      main way is free: PixelLab animates only the bare master, and `tools/anim_fit_test.gd` moves today's item
+      layers and the weapon with the body (see `docs/world_art_prompts.md`, *The free way*). Done so far: the
+      fight-stance idle (1 generation) and the first fitting test: gear that keeps the rest pose follows well, a
+      raised arm tears its sleeve. Left: a `breathing-idle` that keeps the arms down (1 generation) and the same
+      test on it; then a walk, a hit recoil and an attack swung from the rest pose; PixelLab dressing only where a
+      pose has to leave the rest pose, for the most-seen items; one test battlefield. Touches no game code;
+    - **10c. Into the game** (after step 8 is finished, since 8b rebuilds how the figure is stacked): decide the
+      battle view (tile size, camera, how much of the board fits at 2x), play the animations instead of the tweens
+      (the layer fitting done when the figure is built, or baked by a tool), weapons kept in code at the moved
+      hand, and plan
       which masters and items get animated, and in what order, for the credits each month allows.
 
     Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.

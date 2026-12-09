@@ -76,10 +76,11 @@ Measured on two battle screenshots of its store page (1920x1080), only to learn 
 
 - **Light**: one key light from the upper left (the figure faces south-east, so its front is lit), cold daylight.
 - **Colours**: each figure under about 48 colours, muted; checked beside the world palette, not snapped to it.
-- **Layers**: every item worn on the master is put on every animation with `character_equipment dress_animation`,
-  so each item has its own transparent layer per frame on the master's canvas; the game stacks them at (0, 0).
-- **Weapons and shields** become items too (`slot="hands"`), drawn on each animation so they follow the swing,
-  instead of the separate weapon pictures placed in code today.
+- **Layers**: each item keeps its one layer, drawn on the master's rotation as today, and code moves it with the
+  body on every frame (*The free way* below); `character_equipment dress_animation` (about 6 generations per item
+  per animation) only where a pose leaves the rest pose too far, for the most-seen items.
+- **Weapons and shields** stay pictures placed in code at the hand, as today, now at the hand's place on each
+  frame (see *The free way* below): drawing them as items on every frame costs too much.
 - **Battlefields**: painted backdrops in layers (a blurred foreground strip, the fighting ground, a background),
   dark and muted, in the 16-bit feel.
 
@@ -115,6 +116,38 @@ frame through PixelLab can only be done for a few items and animations; the rest
 Then compare, side by side, in a test scene of its own: today's figure at 1.5x, the same figure at 2x, and the
 animated test unit at 2x on the test battlefield. Check that every item layer lines up on every frame. Only after
 step 8 is merged: decide the battle view (tile size, camera, how much of the board fits) and fold it into the game.
+
+### The free way: today's layers follow the animation (tested 2026-12-09)
+
+With step 8 the gear grows to seven slots and about ten items per master, so PixelLab dressing (about 6
+generations per item per animation) cannot be the main way. The free way: animate only the **bare** master in
+PixelLab, and let code move every existing item layer with the body, frame by frame. `tools/anim_fit_test.gd`
+does it: for each frame it finds where every 4x4 block of the body came from in the rest pose (block matching),
+pulls each item layer through that motion, and puts the weapon at the moved hand, as the game places weapons
+today (weapons stay in code, at the hand, not drawn on each frame by PixelLab). The sources and results are in
+`art_source/pixellab/step10/` (`idle/` the frames and the rest pose, `fit_test.png` and `fit_test_zoom.png` the
+sheets: today's figure at 1.5x and 2x, the bare frames, the dressed frames).
+
+```
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/anim_fit_test.gd -- --zoom=5
+```
+
+What it showed, on the 8-frame idle:
+- **Whatever keeps the rest pose follows well:** the hood, the face and hair, the gambeson's body, the trousers and
+  the boots ride the breathing and the sway without tearing.
+- **Whatever leaves the rest pose breaks:** this idle is a fists-up guard, so the far arm is raised, unlike in the
+  rotation the items were drawn on. Its sleeve tears into smears, the bare fist shows through, and the sword stays
+  low at the hip while the hands are up.
+- So the free way needs **animations that stay close to the rest pose** (arms down, the weapon hand where the
+  rotation has it): breathing, walking, a hit recoil, and attacks that swing from the rest pose. Each animation
+  must also give the weapon hand's path (the tool finds it; it needs the hand to be visible on every frame).
+- Big pose changes (an overhead swing, a fall) still need art drawn in that pose: PixelLab dressing for those
+  frames of the most-seen items only, or the tween kept for them.
+- The fight-stance idle is not used: next try the `breathing-idle` template (4 frames, 1 generation), which
+  keeps the arms down.
+
+Also seen: today's figure at 1.5x has uneven pixels (rows and columns one or two screen pixels wide) next to the
+clean 2x, as measured in 10a.
 
 ## Which tool
 

@@ -53,6 +53,12 @@ var _end_body: Label
 var _end_scroll: ScrollContainer
 var _end_button: Button
 var _end_panel: PanelContainer
+## Under the title: _end_body (the summary), _end_table (each man's deeds), _end_after (the fallen, loot...).
+var _end_content: VBoxContainer
+var _end_table: GridContainer
+var _end_after: Label
+const END_NAME_WIDTH := 210.0
+const END_NUMBER_WIDTH := 72.0
 var _bottom_bar: PanelContainer
 var _shown_unit: BattleUnit = null
 ## The turn order's entries: [unit, its frame's style, its usual border colour, its usual border width].
@@ -132,6 +138,15 @@ func log_message(text: String) -> void:
 	_log.append_text(text + "\n")
 	if Game.print_battle_log:
 		print("  | ", _strip_bbcode(text))
+
+
+## The unit a name in the log stands for ("unit:<instance id>"), or null (gone, or not a name).
+static func log_unit(meta: Variant) -> BattleUnit:
+	var text := str(meta)
+	if not text.begins_with("unit:"):
+		return null
+	var obj := instance_from_id(int(text.get_slice(":", 1)))
+	return obj as BattleUnit if obj is BattleUnit else null
 
 
 ## Strips the color tags ([color=...]) to print to the console.
@@ -388,22 +403,60 @@ func set_tooltip(text: String, anchor := Vector2(-1, -1)) -> void:
 
 
 ## "good": victory (golden title); otherwise, red title (retreat or defeat).
-func show_end(title: String, good: bool, body: String, button_text: String) -> void:
+## "body" above, then a table of each man's deeds ("rows": [name, dealt, kills, taken, xp text, alive]),
+## then "after" (the fallen, the allies, the loot).
+func show_end(title: String, good: bool, body: String, button_text: String, rows: Array = [], after := "") -> void:
 	set_tooltip("")
 	set_player_controls(false, false)
 	_hint.text = ""
 	_end_title.text = title
 	_end_title.add_theme_color_override("font_color", Color(0.95, 0.76, 0.3) if good else UIStyle.BAD)
 	_end_body.text = body
+	_fill_end_table(rows)
+	_end_after.text = after
+	_end_after.visible = after != ""
 	_end_button.text = button_text
 	_end_overlay.visible = true
 	_fit_end_panel.call_deferred()
 
 
+## The deeds table: a header and a row per man (the dead greyed), numbers right-aligned.
+func _fill_end_table(rows: Array) -> void:
+	UIStyle.clear_children(_end_table)
+	_end_table.visible = not rows.is_empty()
+	if rows.is_empty():
+		return
+	var headers := [tr("Fighter"), tr("Damage dealt"), tr("Kills"), tr("Damage taken"), tr("XP")]
+	for i in headers.size():
+		var h := UIStyle.label(headers[i], 13, UIStyle.MUTED)
+		h.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT
+		h.custom_minimum_size = Vector2(END_NAME_WIDTH if i == 0 else END_NUMBER_WIDTH, 0)
+		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # "Damage dealt" over two lines keeps the columns narrow
+		h.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		_end_table.add_child(h)
+	for r in rows:
+		var alive: bool = r[5]
+		var who := UIStyle.label(str(r[0]), 15, UIStyle.TEXT if alive else UIStyle.MUTED)
+		who.custom_minimum_size = Vector2(END_NAME_WIDTH, 0)
+		who.clip_text = true
+		who.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		who.tooltip_text = str(r[0])
+		who.mouse_filter = Control.MOUSE_FILTER_PASS
+		_end_table.add_child(who)
+		for i in range(1, 5):
+			var color := UIStyle.TEXT if alive else UIStyle.MUTED
+			if i == 4 and str(r[4]).ends_with("▲"):
+				color = UIStyle.GOLD
+			var cell := UIStyle.label(str(r[i]), 15, color)
+			cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			cell.custom_minimum_size = Vector2(END_NUMBER_WIDTH, 0)
+			_end_table.add_child(cell)
+
+
 ## The window grows with the text (big company = long list) and stays centered.
 func _fit_end_panel() -> void:
 	# A long report (big company, much loot) scrolls instead of running off the screen.
-	_end_scroll.custom_minimum_size.y = minf(_end_body.get_combined_minimum_size().y, UIStyle.screen_size().y - 260.0)
+	_end_scroll.custom_minimum_size.y = minf(_end_content.get_combined_minimum_size().y, UIStyle.screen_size().y - 260.0)
 	_end_panel.size = Vector2(560, 0)
 	_end_panel.reset_size()
 	_end_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
@@ -507,6 +560,10 @@ func _build_side_panel() -> void:
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Names are links ("unit:<instance id>", Battle._name_bb): hovering one lights up its unit, as the turn order does.
+	_log.meta_underlined = false
+	_log.meta_hover_started.connect(func(meta): queue_hovered.emit(log_unit(meta)))
+	_log.meta_hover_ended.connect(func(_meta): queue_hovered.emit(null))
 	col.add_child(_log)
 
 
@@ -824,8 +881,23 @@ func _build_end_panel() -> void:
 	col.add_child(_end_title)
 	_end_scroll = ScrollContainer.new()
 	_end_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# What scrolls: the summary, each man's deeds, and the rest.
+	_end_content = VBoxContainer.new()
+	_end_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_end_content.add_theme_constant_override("separation", 14)
 	_end_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_end_scroll.add_child(_end_body)
+	_end_content.add_child(_end_body)
+	_end_table = GridContainer.new()
+	_end_table.columns = 5
+	_end_table.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_end_table.add_theme_constant_override("h_separation", 14)
+	_end_table.add_theme_constant_override("v_separation", 3)
+	_end_content.add_child(_end_table)
+	_end_after = UIStyle.label("", 15)
+	_end_after.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_end_after.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_end_content.add_child(_end_after)
+	_end_scroll.add_child(_end_content)
 	col.add_child(_end_scroll)
 	col.add_child(_end_button)
 

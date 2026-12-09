@@ -369,6 +369,13 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 - Before each enemy's or ally's blow, the striker and the struck light up and the board stops for a moment, so
   you can follow who strikes whom. The animation speed (Options, *Battle*) and holding `Space` shorten it, like
   every animation.
+- The **combat log** gives each roll against the chance: "hits Theodore (69%, rolled 41): 14 damage", or "misses
+  (65%, rolled 70)". Names are in their side's colour (blue the company, green its allies, gold the one to
+  protect, red the enemy); hovering one lights up that unit on the board.
+- A **heavy blow** (30% of the target's full health or more) flashes the target white and shakes the board a
+  little. Floating words mark a kill (*Killed!*), a man who wavers (*Shaken!*) and one who breaks (*Fleeing!*).
+- The **end window** lists every man of the company: damage dealt, kills, damage taken and the XP gained (▲: a
+  new level; the dead and a defeat gain none), then who leveled up, the fallen, the allies and the loot.
 - Each round, everyone acts once, in order of **Initiative** (gear weight already taken off).
 - On your turn, each combatant has **9 AP**. Moving costs **2 AP per tile** (centaurs move 2 for free; the winged fly);
   attacking costs the weapon's value.
@@ -526,9 +533,11 @@ tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels, gear, market, races in the tavern and the company screen,
                               paper-doll figures (every look, armor and helmet shows, breathing) and item icons
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
-                              races (flight, gallop, thick skin, forest-born), retreat, allies and the militia
+                              races (flight, gallop, thick skin, forest-born), retreat, allies and the militia,
+                              heavy blows, each man's deeds and the log's links to units
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
-                              the animation speed and hurrying the AI with Space held
+                              the animation speed, hurrying the AI with Space held, the rolls in the log and
+                              hovering names in it
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,

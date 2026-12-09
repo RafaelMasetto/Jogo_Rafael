@@ -324,8 +324,8 @@ msgid "%s strikes at %s's open guard."
 msgstr "%s aproveita a guarda aberta de %s."
 
 #: scripts/battle/battle.gd
-msgid "%s hits %s (%d%%): [color=#ff8a70]%d damage[/color]."
-msgstr "%s acerta %s (%d%%): [color=#ff8a70]%d de dano[/color]."
+msgid "%s hits %s (%d%%, rolled %d): [color=#ff8a70]%d damage[/color]."
+msgstr "%s acerta %s (%d%%, tirou %d): [color=#ff8a70]%d de dano[/color]."
 
 #: scripts/battle/battle.gd
 msgid "is down!"
@@ -336,8 +336,8 @@ msgid "Miss!"
 msgstr "Errou!"
 
 #: scripts/battle/battle.gd
-msgid "%s misses %s (%d%%)."
-msgstr "%s erra %s (%d%%)."
+msgid "%s misses %s (%d%%, rolled %d)."
+msgstr "%s erra %s (%d%%, tirou %d)."
 
 #: scripts/battle/battle.gd
 msgid "escaped the battlefield."
@@ -464,8 +464,8 @@ msgid "The company was defeated in round %d.\nThe raiders keep your gold..."
 msgstr "A companhia foi derrotada na rodada %d.\nOs saqueadores ficam com o seu ouro..."
 
 #: scripts/battle/battle.gd
-msgid "▲ level %d!"
-msgstr "▲ nível %d!"
+msgid "▲ Level up: %s"
+msgstr "▲ Subiram de nível: %s"
 
 #: scripts/battle/battle.gd
 msgid "Fallen: %s"
@@ -2647,6 +2647,14 @@ msgstr "Deserto"
 # lines about one person. Without an entry here, the plain translation is used.
 
 msgctxt "female"
+msgid "Shaken!"
+msgstr "Abalada!"
+
+msgctxt "female"
+msgid "Killed!"
+msgstr "Morta!"
+
+msgctxt "female"
 msgid "%s fell, but was carried off alive: %s."
 msgstr "%s caiu, mas foi resgatada com vida: %s."
 
@@ -4303,3 +4311,31 @@ msgstr "Espaço (segurar)"
 #: scripts/ui/battle_hud.gd
 msgid "While the enemies or allies act: hurry them"
 msgstr "Enquanto os inimigos ou aliados agem: apressa-os"
+
+#: scripts/battle/battle.gd
+msgid "Killed!"
+msgstr "Morto!"
+
+#: scripts/battle/battle.gd
+msgid "%s (level %d)"
+msgstr "%s (nível %d)"
+
+#: scripts/ui/battle_hud.gd
+msgid "Fighter"
+msgstr "Combatente"
+
+#: scripts/ui/battle_hud.gd
+msgid "Damage dealt"
+msgstr "Dano causado"
+
+#: scripts/ui/battle_hud.gd
+msgid "Kills"
+msgstr "Abates"
+
+#: scripts/ui/battle_hud.gd
+msgid "Damage taken"
+msgstr "Dano sofrido"
+
+#: scripts/ui/battle_hud.gd
+msgid "XP"
+msgstr "XP"

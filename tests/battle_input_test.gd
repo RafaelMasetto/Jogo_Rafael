@@ -24,6 +24,7 @@ func _ready() -> void:
 	add_child(_battle)
 	await _test_keys()
 	await _test_speed()
+	_test_log()
 	_battle.queue_free()
 	await get_tree().process_frame
 	_check(is_equal_approx(Engine.time_scale, 8.0) and is_equal_approx(BattleUnit.time_factor, 1.0),
@@ -174,3 +175,16 @@ func _test_speed() -> void:
 	_check(not _battle.hurrying and is_equal_approx(Engine.time_scale, 16.0), "letting go of Space: back to 2x")
 	BattleSettings.anim_speed = 1.0
 	_battle._apply_speed()
+
+
+## Step 7d in a real battle: the log shows the rolls, and hovering a name lights up its unit.
+func _test_log() -> void:
+	var log_text := _battle.hud._log.get_parsed_text()
+	_check(log_text.contains("rolled"), "the log shows each roll against the chance")
+	if _battle.units.is_empty():
+		return
+	var u: BattleUnit = _battle.units[-1]
+	_battle.hud._log.meta_hover_started.emit("unit:%d" % u.get_instance_id())
+	_check(u.highlighted, "hovering a name in the log lights up its unit")
+	_battle.hud._log.meta_hover_ended.emit("unit:%d" % u.get_instance_id())
+	_check(not u.highlighted, "and leaving it puts it out")

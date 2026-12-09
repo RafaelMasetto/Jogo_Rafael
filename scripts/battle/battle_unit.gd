@@ -39,6 +39,9 @@ const RING_ALLY := Color(0.45, 0.85, 0.4, 0.85)
 const RING_VIP := Color(0.98, 0.8, 0.3, 0.95)
 const RING_ENEMY := Color(1.0, 0.4, 0.32, 0.8)
 
+## A heavy blow's flash: the figure lit brighter than white for a moment.
+const FLASH_COLOR := Color(2.6, 2.6, 2.6)
+
 ## Armor that fills the grey bar under the health bar (plate, a closed helmet and Iron hide come near).
 const ARMOR_BAR_FULL := 10.0
 const HEALTH_BAR_WIDTH := 44.0
@@ -249,16 +252,29 @@ func recover() -> void:
 	t.tween_property(sprite, "position", Vector2.ZERO, 0.14)
 
 
-func play_hurt() -> void:
+## "heavy": a heavy blow (Battle.is_heavy_blow): a white flash first, then the red, and a wider shake.
+func play_hurt(heavy := false) -> void:
 	queue_redraw()
-	sprite.modulate = Color(1.0, 0.3, 0.3)
 	var t := create_tween()
+	if heavy:
+		sprite.modulate = FLASH_COLOR
+		t.tween_property(sprite, "modulate", Color(1.0, 0.3, 0.3), 0.08)
+	else:
+		sprite.modulate = Color(1.0, 0.3, 0.3)
 	t.tween_property(sprite, "modulate", Color.WHITE, 0.3)
+	var swing := 9.0 if heavy else 5.0
 	var shake := create_tween()
-	shake.tween_property(sprite, "position:x", 5.0, 0.04)
-	shake.tween_property(sprite, "position:x", -5.0, 0.05)
+	shake.tween_property(sprite, "position:x", swing, 0.04)
+	shake.tween_property(sprite, "position:x", -swing, 0.05)
 	shake.tween_property(sprite, "position:x", 0.0, 0.04)
 	await t.finished
+
+
+## A white flash (a heavy blow that kills: the fall follows at once).
+func flash() -> void:
+	sprite.modulate = FLASH_COLOR
+	var t := create_tween()
+	t.tween_property(sprite, "modulate", Color.WHITE, 0.12)
 
 
 func play_dodge() -> void:

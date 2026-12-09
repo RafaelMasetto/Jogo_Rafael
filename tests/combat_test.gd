@@ -29,6 +29,7 @@ func _ready() -> void:
 	_test_allies()
 	_test_campaign_results()
 	_test_militia()
+	_test_feedback()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -919,3 +920,28 @@ func _test_campaign_results() -> void:
 	gold = Game.gold
 	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
 	_check(Game.world.party_by_id(party2.id) == null and Game.gold == gold + 77 and Game.battles_won == 1, "victory: the warband vanishes and the loot comes in")
+
+
+## Step 7d: heavy blows, each man's deeds for the end window, and names in the log as links to their unit.
+func _test_feedback() -> void:
+	var b := _make_battle()
+	var merc := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
+	_check(b.is_heavy_blow(foe, 12) and not b.is_heavy_blow(foe, 11),
+		"a heavy blow takes 30% of the full health or more (12 of 40 is, 11 is not)")
+
+	_check(b.deeds_of(merc.data) == {"dealt": 0, "kills": 0, "taken": 0}, "no deeds yet: zeros")
+	b._add_deed(merc.data, "dealt", 9)
+	b._add_deed(merc.data, "dealt", 4)
+	b._add_deed(merc.data, "kills", 1)
+	b._add_deed(foe.data, "taken", 13)
+	_check(b.deeds_of(merc.data) == {"dealt": 13, "kills": 1, "taken": 0}, "deeds add up")
+	_check(b.deeds_of(foe.data)["taken"] == 13, "damage taken is kept for the one struck")
+
+	var link := b._name_bb(foe)
+	_check(link.begins_with("[url=unit:%d]" % foe.get_instance_id()) and link.contains(foe.data.display_name),
+		"a name in the log is a link to its unit")
+	_check(BattleHUD.log_unit("unit:%d" % foe.get_instance_id()) == foe, "the link leads back to the unit")
+	_check(BattleHUD.log_unit("unit:0") == null and BattleHUD.log_unit("http://x") == null,
+		"anything else leads nowhere")
+	_check(BattleHUD._strip_bbcode(link) == foe.data.display_name, "the console log prints the bare name")

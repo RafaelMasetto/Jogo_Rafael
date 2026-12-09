@@ -7,13 +7,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 7c, battle speed (2026-12-09).
+- **Last finished:** step 7d, better feedback, and with it all of step 7 (2026-12-09).
 - **In progress:** nothing half done; the working tree is clean.
-- **Next:** step 7d, better feedback (see *Combat* below): the roll in the log, coloured names that light up their
-  unit, a flash and a shake on heavy blows, floating words ("Killed", "Shaken", "Flees"), and each man's numbers
-  in the end window. Then step 8 (seven equipment slots).
-- **Not yet played in the game** (only the tests ran): steps 7b and 7c. Worth a battle to check the feel: a click
-  on a far enemy, `Tab`/`Enter`, `F1`, the speed option and `Space` held in an enemy turn.
+- **Next:** step 8, seven equipment slots (see *Art in the game* below), starting with 8a: the slot model and the
+  Company screen. It touches `combatant.gd`, `game_data.gd`, `game.gd` and the saves (next save version: 18).
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c and 7d. Worth a battle to check
+  the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn, the
+  shake on a heavy blow, hovering names in the log, the end window's table.
 - **Loose ends:** the art direction draft for battle figures (`docs/world_art_prompts.md`, step 10) waits for a
   test unit; the world art's last item (settlement window headers and event pictures) is open.
 
@@ -177,6 +177,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - before each enemy's or ally's blow, the striker turns to the target, both light up and the board stops a
     beat (0.3 s, shorter at a higher speed);
   - the battle input test at 19 checks (the speed, the hurry, the beat, the speed coming back).
+- **Step 7d: better feedback** (`Battle.is_heavy_blow`, `Battle.deeds_of`, `BattleHUD.log_unit`), and step 7 done:
+  - the log gives each roll against the chance ("hits X (69%, rolled 41): 14 damage", "misses X (65%, rolled 70)");
+  - names in the log are links (`[url=unit:<id>]`): hovering one lights up its unit, as the turn order does;
+  - a heavy blow (30% of the full health or more) flashes the target white and shakes the board;
+  - a floating *Killed!* beside *Shaken!* and *Fleeing!*; in Portuguese both *Killed!* and *Shaken!* take the
+    woman's form (*Morta!*, *Abalada!*);
+  - the end window's table of every man: damage dealt, kills, damage taken, XP (▲ a new level), then who leveled
+    up, the fallen and the rest;
+  - the combat test at 226 checks, the battle input test at 22.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -261,7 +270,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
      no recruits or market for a few days, and the contract fails.
 
 ## Combat
-7. **Combat improvements, quality of life and HUD**, in four parts, each played, tested and committed on its own:
+7. ~~**Combat improvements, quality of life and HUD**~~ Done (see *Done*), in four parts, each played, tested and committed on its own:
    - ~~**7a. Clearer information on screen.**~~ Done (see *Done*). Hold `Alt` to see every enemy's hit chance and expected damage over
      their head, and the tiles the enemies can reach and strike next turn (a red tint). Hovering a portrait in the
      turn order lights up that unit on the board, and hovering a unit lights up its portrait. The health bar shows
@@ -273,7 +282,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
      has no AP left for anything. `F1` (or a `?` button) lists every battle key;
    - ~~**7c. Battle speed.**~~ Done (see *Done*). An option for animation speed (1×, 2×, 4×) and a key to hurry the enemy's turn while it
      plays (`Space` held). Enemy and ally turns pause a beat on each attack so you can follow who struck whom;
-   - **7d. Better feedback.** The log says the roll against the chance ("62% — rolled 34: hit"), names are
+   - ~~**7d. Better feedback.**~~ Done (see *Done*). The log says the roll against the chance ("62% — rolled 34: hit"), names are
      coloured and hovering one lights up the unit. A heavy blow flashes the target and shakes the board a little;
      a kill or a broken morale gets a floating word ("Killed", "Shaken", "Flees"). The end window lists each man's
      damage dealt, kills, damage taken and XP gained.

@@ -80,6 +80,12 @@ var _vip_fallen := false
 var _escaped: Array = []
 ## XP earned in this battle by each company member (Combatant -> int).
 var _xp := {}
+## Each Combatant's deeds this battle, for the end window: {"dealt": damage dealt, "kills": n, "taken": damage taken}.
+var _deeds := {}
+
+## A blow that takes at least this share of the target's full health is heavy: the target flashes and the board
+## shakes a little.
+const HEAVY_BLOW_SHARE := 0.3
 ## Names of who leveled up, of who survived wounded, and items left by the enemies.
 var _promoted: Array = []
 var _injured: Array = []
@@ -750,8 +756,10 @@ func _draw_overlay() -> void:
 
 
 ## The mouse went over a portrait in the turn order (or left it: null): light that unit up on the board.
+## A portrait in the turn order, or a name in the log, is hovered (null: no longer). The fallen and the fled
+## are not lit up.
 func _on_queue_hovered(u: BattleUnit) -> void:
-	_queue_hover = u if u != null and is_instance_valid(u) else null
+	_queue_hover = u if u != null and is_instance_valid(u) and units.has(u) else null
 	for other in units:
 		other.set_highlighted(other == _queue_hover)
 	if _queue_hover != null:
@@ -1284,7 +1292,7 @@ func morale_check(u: BattleUnit, bonus: int) -> void:
 		_float_text(u, tr("Fleeing!"), Color(0.96, 0.95, 0.88), 26.0)
 		hud.log_message("%s [color=#f0e0a0]%s[/color]" % [_name_bb(u), tr("loses heart and flees!")])
 	else:
-		_float_text(u, tr("Shaken!"), Color(0.96, 0.72, 0.22), 26.0)
+		_float_text(u, Loc.tg("Shaken!", u.data.is_female()), Color(0.96, 0.72, 0.22), 26.0)
 		hud.log_message("%s [color=#f0c060]%s[/color]" % [_name_bb(u), tr("is shaken.")])
 	hud.refresh()
 
@@ -1414,7 +1422,8 @@ func free_attack(attacker: BattleUnit, target: BattleUnit) -> bool:
 func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false) -> bool:
 	var w := attacker.data.weapon()
 	var chance := hit_chance(attacker, target, attacker.cell, NO_CELL, free)
-	var hit := rng.randi_range(1, 100) <= chance
+	var roll := rng.randi_range(1, 100)
+	var hit := roll <= chance
 
 	if w["ranged"]:
 		attacker.face_towards(target.position)
@@ -1429,23 +1438,33 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false) ->
 		var raw := attacker.data.weapon_damage()
 		var dmg := _damage_after_armor(attacker, target, rng.randi_range(raw.x, raw.y))
 		var dealt := mini(dmg, target.data.hp)
+		var heavy := is_heavy_blow(target, dmg)
 		target.data.hp = maxi(0, target.data.hp - dmg)
+		_add_deed(attacker.data, "dealt", dealt)
+		_add_deed(target.data, "taken", dealt)
+		if target.data.hp <= 0:
+			_add_deed(attacker.data, "kills", 1)
 		if attacker.is_company():  # allies earn no XP
 			_add_xp(attacker.data, dealt * GameData.XP_PER_DAMAGE)
 			if target.data.hp <= 0:
 				_add_xp(attacker.data, GameData.XP_PER_KILL)
 		_float_text(target, "-%d" % dmg, Color(1.0, 0.42, 0.35))
-		hud.log_message(tr("%s hits %s (%d%%): [color=#ff8a70]%d damage[/color].") % [who, whom, chance, dmg])
+		hud.log_message(tr("%s hits %s (%d%%, rolled %d): [color=#ff8a70]%d damage[/color].") % [who, whom, chance, roll, dmg])
+		if heavy:
+			_shake_board()
+			if target.data.hp <= 0:
+				target.flash()  # otherwise play_hurt(true) flashes it
 		if target.data.hp <= 0:
+			_float_text(target, Loc.tg("Killed!", target.data.is_female()), Color(1.0, 0.3, 0.25), 26.0)
 			hud.log_message("%s [color=#ff8a70]%s[/color]" % [whom, tr("is down!")])
 			await _kill_unit(target)
 		else:
-			await target.play_hurt()
+			await target.play_hurt(heavy)
 			if target.data.hp * 2 < target.data.max_hp:
 				morale_check(target, GameData.MORALE_BONUS_WOUNDED)
 	else:
 		_float_text(target, tr("Miss!"), Color(0.85, 0.85, 0.85))
-		hud.log_message(tr("%s misses %s (%d%%).") % [who, whom, chance])
+		hud.log_message(tr("%s misses %s (%d%%, rolled %d).") % [who, whom, chance, roll])
 		await target.play_dodge()
 	hud.refresh()
 	return hit
@@ -1635,13 +1654,38 @@ func _add_xp(c: Combatant, amount: int) -> void:
 	_xp[c] = int(_xp.get(c, 0)) + amount
 
 
+func _add_deed(c: Combatant, key: String, amount: int) -> void:
+	if not _deeds.has(c):
+		_deeds[c] = {"dealt": 0, "kills": 0, "taken": 0}
+	_deeds[c][key] += amount
+
+
+## What "c" did this battle: {"dealt", "kills", "taken"} (zeros if nothing).
+func deeds_of(c: Combatant) -> Dictionary:
+	return _deeds.get(c, {"dealt": 0, "kills": 0, "taken": 0})
+
+
+## A blow of "dmg" is heavy for "target": it takes HEAVY_BLOW_SHARE or more of its full health.
+func is_heavy_blow(target: BattleUnit, dmg: int) -> bool:
+	return float(dmg) >= HEAVY_BLOW_SHARE * float(target.data.max_hp)
+
+
+## A short shake of the whole board (a heavy blow); it always comes back to board_origin.
+func _shake_board() -> void:
+	var t := create_tween()
+	for offset in [Vector2(6, -3), Vector2(-5, 3), Vector2(3, -2), Vector2(-2, 1)]:
+		t.tween_property(board, "position", board_origin + offset, 0.035)
+	t.tween_property(board, "position", board_origin, 0.04)
+
+
+## A name in the log: in its side's colour, and a link ("unit:<id>") that lights the unit up when hovered.
 func _name_bb(u: BattleUnit) -> String:
 	var color := "#ff9a7a"
 	if u.team == GameData.TEAM_PLAYER:
 		color = ALLY_COLOR if u.ally else "#8fc0ff"
 	if u.vip:
 		color = VIP_COLOR
-	return "[color=%s]%s[/color]" % [color, u.data.display_name]
+	return "[url=unit:%d][color=%s]%s[/color][/url]" % [u.get_instance_id(), color, u.data.display_name]
 
 
 # ------------------------------------------------------------------ end of battle
@@ -1748,25 +1792,33 @@ func _check_battle_end() -> bool:
 			title = tr("DEFEAT")
 			body = tr("The company was defeated in round %d.\nThe raiders keep your gold...") % round_number
 
-	if _outcome != GameData.Outcome.DEFEAT:
-		# XP: damage and kills always count; those on the field in a victory get the bonus.
-		var lines: Array = []
-		for c in _player_roster:
-			var data: Combatant = c
-			if data.hp <= 0:
-				continue
+	# Each man's deeds, and his XP: damage and kills always count; those on the field in a victory get the
+	# bonus; nobody gains anything in a defeat, and the dead gain nothing.
+	var rows: Array = []
+	var after := ""
+	var promoted: Array = []
+	for c in _player_roster:
+		var data: Combatant = c
+		var deeds := deeds_of(data)
+		var xp_text := "—"
+		if _outcome != GameData.Outcome.DEFEAT and data.hp > 0:
 			if _outcome == GameData.Outcome.VICTORY and units.any(func(u): return u.data == data):
 				_add_xp(data, GameData.XP_VICTORY)
 			var gained: int = _xp.get(data, 0)
 			var levels := data.gain_xp(gained, rng)
-			var line := "%s  +%d XP" % [data.display_name, data.xp_with_bonus(gained)]
+			xp_text = "+%d" % data.xp_with_bonus(gained)
 			if levels > 0:
-				line += "  " + tr("▲ level %d!") % data.level
+				xp_text += " ▲"
 				_promoted.append(data.display_name)
-			lines.append(line)
-		body += "\n\n" + "\n".join(lines)
+				promoted.append(tr("%s (level %d)") % [data.display_name, data.level])
+		rows.append([data.display_name, deeds["dealt"], deeds["kills"], deeds["taken"], xp_text, data.hp > 0])
+	if not promoted.is_empty():
+		after += tr("▲ Level up: %s") % ", ".join(promoted)
 	if not fates.is_empty():
-		body += "\n\n" + tr("Fallen: %s") % ", ".join(fates)
+		after += ("\n\n" if after != "" else "") + tr("Fallen: %s") % ", ".join(fates)
+	# The rest goes under the table.
+	var intro := body
+	body = ""
 	if allies_count() > 0:
 		body += "\n\n" + tr("Allies: %d of %d came through.") % [allies_standing(), allies_count()]
 	var vip := vip_unit_any()
@@ -1786,7 +1838,9 @@ func _check_battle_end() -> bool:
 		body += "\n\n" + tr("No loot this time.")
 
 	hud.refresh()  # the sheet on the side shows the new level
-	hud.show_end(title, _outcome == GameData.Outcome.VICTORY, body, tr("Back to map") if campaign else tr("New battle"))
+	after = (after + body).strip_edges()
+	hud.show_end(title, _outcome == GameData.Outcome.VICTORY, intro, tr("Back to map") if campaign else tr("New battle"),
+		rows, after)
 	var fled_enemies := _escaped.filter(func(u): return u.team == GameData.TEAM_ENEMY).size()
 	print("RESULT: %s | rounds=%d | players_alive=%d | enemies_alive=%d | enemies_fled=%d | injured=%d | dead=%d | allies=%d/%d" % [
 		["VICTORY", "RETREAT", "DEFEAT"][_outcome], round_number, survivors, _enemies_left().size(),

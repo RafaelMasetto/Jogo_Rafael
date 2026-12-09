@@ -1,7 +1,21 @@
 # To-do list
 
 The working list, in order. Each step is committed and pushed as soon as it is finished.
-Longer-term milestones are in the README (*Next steps*).
+Longer-term milestones are in the README (*Next steps*). How to work on it (from any PC): `CLAUDE.md`.
+
+## Where things stand
+
+*Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
+
+- **Last finished:** step 7c, battle speed (2026-12-09).
+- **In progress:** nothing half done; the working tree is clean.
+- **Next:** step 7d, better feedback (see *Combat* below): the roll in the log, coloured names that light up their
+  unit, a flash and a shake on heavy blows, floating words ("Killed", "Shaken", "Flees"), and each man's numbers
+  in the end window. Then step 8 (seven equipment slots).
+- **Not yet played in the game** (only the tests ran): steps 7b and 7c. Worth a battle to check the feel: a click
+  on a far enemy, `Tab`/`Enter`, `F1`, the speed option and `Space` held in an enemy turn.
+- **Loose ends:** the art direction draft for battle figures (`docs/world_art_prompts.md`, step 10) waits for a
+  test unit; the world art's last item (settlement window headers and event pictures) is open.
 
 ## Done
 - **Art: starting gear.** Wool trousers, leather boots, gambeson and hood on all eight race masters

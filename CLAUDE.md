@@ -1,0 +1,62 @@
+# Working on Lâminas de Aluguel
+
+The owner works on this project from more than one PC (work and home), sometimes with different Claude accounts.
+**The repository is the only shared memory**: everything needed to carry on must be in git and pushed.
+
+## Starting a session
+
+1. `git pull` first: the other PC may have pushed work.
+2. Read the top of `docs/todo.md` (*Where things stand*): the step in progress, what is left of it, and the next one.
+3. The README is the reference for the game as it is (controls, rules, files, tester options, tests).
+
+## The workflow
+
+- The plan is `docs/todo.md`, in numbered steps split into parts (7a, 7b...). Work one part at a time, in order,
+  unless the owner says otherwise.
+- A part is finished when:
+  - all eight test suites pass (commands below), with tests added for what changed;
+  - every new text the player sees goes through `tr()` (or `Loc.t()` in static code) and has its Brazilian
+    Portuguese translation in `locale/pt_BR.po` (the translation test fails otherwise);
+  - windows that changed still fit: `tools\window_shots.ps1 -Windows NAME -Shapes 16x9,1366x768` and look at
+    the pictures, in both languages (the README's *Interface layout* has the rules);
+  - the README describes it (controls, rules, Options, files, tester options, tests) and `docs/todo.md` has its
+    entry under *Done*, its part crossed off, and *Where things stand* brought up to date;
+- **then commit and push without asking** (the owner's standing instruction): the message starts with
+  `Step 7c: ...` (or `Docs: ...`, `Art: ...`, `Build: ...`) and explains what changed and why, ending with the
+  test results. Commit on `main`, as the history does.
+- Work left half done at the end of a session: commit and push it anyway, and say in *Where things stand*
+  exactly what is done and what is not, so the other PC can carry on.
+
+## Tests
+
+Run them one after another, never in parallel (they share the test save folder):
+
+```
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/save_roundtrip.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/progression_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/combat_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/world_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/factions_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/translation_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/contracts_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/battle_input_test.tscn
+```
+
+Each ends with `... TEST: PASSED (N checks)`.
+
+## Conventions
+
+- Godot 4.7.2, GDScript, statically typed where it helps. Comments and docs in plain English; the game is in
+  English and Brazilian Portuguese.
+- A change to what a save holds bumps the save version (`SaveSystem`) and loads older saves; say which version
+  in the *Done* entry.
+- Test-only command-line options (`--open-menu=...`, `--hold-alt`...) are listed in the README, *Test options*.
+- New pixel art follows the direction in `docs/world_art_prompts.md` (*Art direction*, step 10 of the todo).
+
+## Per-machine setup (not in git)
+
+- **Godot**: put `Godot_v4.7.2-stable_win64.exe` and `..._console.exe` in `tools/godot/` (see the README).
+- **Gemini** (`tools/gemini_image.ps1`): the `GEMINI_API_KEY` environment variable of the Windows user.
+- **PixelLab** (art): its MCP server has to be connected in that PC's Claude app; the art sources and prompts are
+  in `art_source/` and `art_source/pixellab/variants.md`.
+- The work PC has no Python: edit files with the editor tools or PowerShell, not Python scripts.

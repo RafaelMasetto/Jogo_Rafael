@@ -73,18 +73,27 @@ or just open `project.godot` in an installed Godot 4.7.
   (heals everyone), take **contracts** and buy or sell gear. Each village, town and city has a **people**
   (see *Races*).
 - **Contracts.** Each settlement's contract board posts offers (villages 1 or 2, towns and castles 2, cities 3):
-  a warband to beat, for gold. An offer stays up for 5 days; the board posts new ones on a visit. The board only
+  work for gold. An offer stays up for 5 days; the board posts new ones on a visit. The board only
   knows **rumours**: two neighbouring strengths and a word for how many ("medium to strong, few of them"), always
   including the truth but never exact. The company holds up to **3 contracts** at once, never two against the
-  same warband; each allows **4 to 10 days**, more for a farther warband. Beat each warband marked with ◆ before the end of the last day, then go back to
-  the settlement that gave it to get paid (the pay waits, however long it takes). If time runs out, or the
-  warband is never seen again, the contract ends without pay. A warband that loses every fighter counts as
-  beaten, even if the company withdrew.
+  same target; each allows **4 to 10 days**, more for a farther target. Do each before the end of the last day,
+  then go back to the settlement that gave it to get paid (the pay waits, however long it takes). If time runs
+  out, or the target is never seen again, the contract ends without pay. A warband that loses every fighter
+  counts as beaten, even if the company withdrew.
+- **Kinds of contract**, each with its own pay and marker on the map, the board and the journal
+  (`ContractTypes`): a **warband** to beat (◆, any settlement); a **beast hunt** (▼, wolf packs and spider
+  broods, villages and towns); a **bounty** (a ringed cross: the named chief must fall, and the contract is done
+  even if the rest of the band gets away; towns, cities and castles); **clear a lair** (a square: destroy it;
+  cities and castles); **stolen goods** (a coin: a band carried off a named treasure; beat it and carry the
+  treasure home, or sell it in another settlement for more, which that settlement never forgets; towns and
+  villages); **rescue** (a ring: a band or a lair holds people taken from a village; once freed they walk with
+  the company, slowing it a little, until it brings them home). A board posts a kind not on it yet when it can.
 - **The contracts journal** (`J`, or the contract button in the top bar, which shows how many and the most
   urgent one's days left, and turns red on its last day) lists the contracts on the left; the chosen one shows
   what to do, the target (its faction, the rumours, how far it is and the nearest
-  settlement), who gave the contract, the reward, the days left and the progress: taken, beat the warband (with
-  how many the company has already cut down) and collect the pay. *Show on map* moves the map to the warband or
+  settlement; the chief, the treasure or the captives), who gave the contract, its kind, the reward, the days
+  left and the progress: taken, the deed (beat the warband, kill the chief, destroy the lair... with how many the
+  company has already cut down) and collect the pay. *Show on map* moves the map to the target or
   the settlement and marks it with pulsing rings (`C` brings the camera back). Without a contract it points to
   the nearest settlement.
   The company starts in a city or town of the Heartlands.
@@ -240,6 +249,8 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
   the one before it in its branch.
 - Version 11 gave contracts a deadline, the settlement that pays and rumours about the warband. A contract in an
   older save gets a fresh deadline from the day it is loaded.
+- Version 12 let the company hold several contracts and the boards post several offers. Version 13 gave
+  contracts a kind; contracts in older saves are against a warband.
 
 ### Language
 
@@ -368,6 +379,7 @@ scripts/
                               injuries, prices, names  ← balancing lives here
   data/combatant.gd           a combatant's sheet (stats, gear and shield, XP, levels and talents, injuries, wage)
   data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
+  data/contract_types.gd      the kinds of contract: who posts them, their pay, their markers
   data/world_names.gd         settlement and noble house names for each region
   data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
   data/display_settings.gd    window mode, window size and interface size (Options), kept in settings.cfg
@@ -421,7 +433,7 @@ tests/factions_test.tscn      automated test of the enemy factions and lairs (wa
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders)
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
-                              running out, a vanished warband, old saves) and the contract window
+                              running out, a vanished warband, old saves), each kind of contract and the contracts journal
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -634,6 +646,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--take-contract[=N]`: a new campaign starts with N contracts already taken (1 by default, at most 3: the
   starting settlement's offers first, then the nearest ones'), to try the journal:
   `-- --new-game --take-contract=3 --open-menu=quest`
+- `--contract-types=A,B` with `--take-contract`: only offers of those kinds, one of each (warband, hunt, bounty,
+  lair, stolen, rescue): `-- --new-game --take-contract=3 --contract-types=bounty,lair,rescue --open-menu=quest`
 - `--grant-xp=N`: a new campaign starts with N XP for every mercenary (450 XP is level 4, 1000 is level 6), to
   try level-ups and the talent tree without grinding battles; for example
   `-- --new-game --grant-xp=800 --open-menu=talents`
@@ -673,7 +687,8 @@ tests one after another, never at the same time: they share the test save folder
 With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`
 (levels and talents to spend, reinforced shield, a wounded member, full stash) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
 With `-- --showcase`, the contracts test leaves a contract whose warband lost fighters in a retreat in slot 1 and
-a fulfilled one in slot 2, and three contracts (one fulfilled) in slot 4: `... -- --save-dir=user://saves_teste --load=slot_1 --open-menu=quest`.
+a fulfilled one in slot 2, and three kinds of contract (a bounty, a lair to clear and a stolen treasure carried
+home) in slot 4: `... -- --save-dir=user://saves_teste --load=slot_1 --open-menu=quest`.
 
 ## Setting
 

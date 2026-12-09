@@ -68,6 +68,18 @@ Longer-term milestones are in the README (*Next steps*).
     most urgent one; every target has the ◆ and its tooltip names the settlement that gave the contract;
   - older saves keep their contract and offer; `--take-contract=N`, more contracts tests (187 checks), a
     three-contract showcase save (slot 4) and the journal and board in `tools\window_shots.ps1`.
+- **Step 5b: contract types** (save version 13, `ContractTypes`):
+  - six kinds, each with its own pay, days and marker (map, board, journal): warband (any settlement), beast hunt
+    (wolves and spiders, villages and towns), bounty (the named chief must fall; done even if the rest flees;
+    towns, cities, castles), clear a lair (a lair as the target; cities, castles), stolen goods (a named treasure:
+    carry it home, or sell it elsewhere for ×1.75 and that settlement remembers: a reputation event for 5c;
+    towns, villages) and rescue (captives at a band or a lair; freed, they walk with the company at 85% pace,
+    with no deadline, until brought home; villages);
+  - a board picks the nearest targets, a kind not on it yet first; the board, the journal (a *Kind* box, a
+    task and steps for each kind, the lair's picture, the chief, treasure or captives) and target tooltips show
+    the kind; a town window sells a carried treasure with a warning;
+  - older contracts load as warband ones; `--contract-types=A,B`, the contracts test at 287 checks (each kind,
+    the boards, saves, the journal in both languages) and a showcase of three kinds in slot 4.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -110,7 +122,7 @@ Longer-term milestones are in the README (*Next steps*).
 ## Contracts
 5. **Contracts, journal, reputation and Glory**, in four parts, each played, tested and committed on its own:
    - ~~**5a. The journal and several contracts.**~~ Done (see *Done*);
-   - **5b. Contract types**, rumours only, never numbers: *beast hunt* (wolf pack, spider brood, later more;
+   - ~~**5b. Contract types**~~ Done (see *Done*). Rumours only, never numbers: *beast hunt* (wolf pack, spider brood, later more;
      villages), *bounty* (a named chief leads the band and must fall; towns, cities), *clear a lair* (cities,
      castles), *stolen goods* (a band carries a named item; win, carry it back as a quest item; selling it pays
      more but that settlement's reputation drops hard; towns, villages), *rescue* (captives at a lair or with a

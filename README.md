@@ -56,6 +56,10 @@ or just open `project.godot` in an installed Godot 4.7.
   Where they show up: goblins in hills and near mountains, barrows in the north and the snow, orc warcamps in
   the east, spiders in forests, wolves in forests and snow. New lairs appear over time far from the settlements.
   The *enemies* slider of the world setup sets how many there are. Hover over a lair to see its garrison.
+- **How many enemies:** before a fight the game never gives a number, only a word: *Few* (1–3), *Some* (4–8),
+  *Many* (9–14), *Lots* (15–20), *Throngs* (21–30), *Hordes* (31–50) and *Legions* (more). It shows under each
+  warband on the map, in the tooltips (with the kinds of fighters, never how many of each), in the encounter
+  windows and in the contracts (`GameData.SIZE_WORDS`).
 - **Settlements** come in four kinds:
 
   | Kind | Tavern | Market | Notes |
@@ -69,7 +73,7 @@ or just open `project.godot` in an installed Godot 4.7.
   (heals everyone), take **contracts** and buy or sell gear. Each village, town and city has a **people**
   (see *Races*).
 - **Contracts.** Each settlement's contract board offers one: a warband to beat, for gold. The board only knows
-  **rumours**: two neighbouring strengths and a range of fighters ("medium to strong, 3 to 6 fighters"), always
+  **rumours**: two neighbouring strengths and a word for how many ("medium to strong, few of them"), always
   including the truth but never exact. The company takes one contract at a time; it allows **4 to 10 days**,
   more for a farther warband. Beat the warband marked with ◆ before the end of the last day, then go back to
   the settlement that gave it to get paid (the pay waits, however long it takes). If time runs out, or the

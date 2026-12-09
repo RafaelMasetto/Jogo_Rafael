@@ -48,8 +48,10 @@ Longer-term milestones are in the README (*Next steps*).
   - a contract allows 4 to 10 days (more for a farther warband); when time runs out, or the warband vanishes,
     it ends without pay; a fulfilled contract's pay waits; a warband that loses every fighter counts as beaten,
     even in a retreat;
-  - contracts only give **rumours** about the warband: two neighbouring strengths and a range of fighters,
+  - contracts only give **rumours** about the warband: two neighbouring strengths and a word for how many,
     always including the truth (`Game.rough_estimate`), never the exact strength or army;
+  - no numbers about enemies before a fight: *Few* (1-3), *Some* (4-8), *Many* (9-14), *Lots* (15-20), *Throngs*,
+    *Hordes*, *Legions* (`GameData.SIZE_WORDS`) on the map tokens, tooltips, encounter windows and contracts;
   - the contract window (`J`, or the contract button in the top bar, which shows the days left): what to do,
     the target and the settlement that pays, each with *Show on map* (the map moves there and marks it), the
     reward, the days left and the progress (taken, beat the warband with how many fell, collect the pay);

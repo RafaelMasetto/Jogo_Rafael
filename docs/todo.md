@@ -89,6 +89,13 @@ Longer-term milestones are in the README (*Next steps*).
     Hostile or Hated: no work;
   - the Relations window (`H` or the top bar button), the standing in the town window and settlement tooltip;
     version 13 saves rebuild it from their deeds; the contracts test at 334 checks.
+- **Step 5d: Glory** (save version 15, `Glory`):
+  - Glory only grows: a victory 2 (+1 per enemy strength), a lair 10 (+3), a contract paid 6 (+3), a bounty +6;
+    seven tiers from Nobodies (0) to Legendary (1100); the journal tells each new tier;
+  - each tier +8% contract pay; very strong targets from Known Blades; castles from Renowned (their best from
+    Famous); from Proven, taverns have 1-2 more recruits with 150-600 XP (levels to choose, +20% price a level);
+  - the tier in the top bar (★ button, `H`), the company window and the Glory card of the Glory and relations
+    window; older saves get 3 Glory per battle won; `--glory=N`; the contracts test at 367 checks.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -129,7 +136,7 @@ Longer-term milestones are in the README (*Next steps*).
    warband. It becomes the contracts journal in the next step (`QuestView` shows one contract for now).
 
 ## Contracts
-5. **Contracts, journal, reputation and Glory**, in four parts, each played, tested and committed on its own:
+5. ~~**Contracts, journal, reputation and Glory**~~ Done (see *Done*), in four parts, each played, tested and committed on its own:
    - ~~**5a. The journal and several contracts.**~~ Done (see *Done*);
    - ~~**5b. Contract types**~~ Done (see *Done*). Rumours only, never numbers: *beast hunt* (wolf pack, spider brood, later more;
      villages), *bounty* (a named chief leads the band and must fall; towns, cities), *clear a lair* (cities,
@@ -142,7 +149,7 @@ Longer-term milestones are in the README (*Next steps*).
      out) lower them, clearing a lair nearby raises it a little, serving a house cools its rivals a little.
      Contract pay, market prices and hiring costs from ×0.9 (Distrusted) to ×1.25 (Honored); a better standing
      brings more and better offers; Hostile and Hated places offer nothing. A Relations screen (`H`);
-   - **5d. Glory**, the company's fame, which only grows: points from fulfilled contracts (more for dangerous
+   - ~~**5d. Glory**~~ Done (see *Done*). The company's fame, which only grows: points from fulfilled contracts (more for dangerous
      ones), victories, cleared lairs and bounties. Nobodies, Sellswords, Known Blades, Proven, Renowned, Famous,
      Legendary: each tier pays +8% and unlocks better contracts; castles deal only with Renowned companies and
      up (their best contracts need Famous); from Proven on, taverns offer more and better recruits. The tier in

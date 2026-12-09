@@ -29,7 +29,7 @@ or just open `project.godot` in an installed Godot 4.7.
 | Show or hide the lands of the noble houses | `B` |
 | Company (gear, stash, leveling up) | `I` or the *View company* button |
 | Contract (what to do, the target, who pays, days left, progress) | `J` or the contract button in the top bar |
-| Relations (standing with every house and settlement, latest deeds) | `H` or the Relations button in the top bar |
+| Glory and relations (the company's fame, standing with every house and settlement, latest deeds) | `H` or the ★ button in the top bar |
 | Menu (save, load, main menu, quit) | `Esc` |
 
 - **A new world every campaign.** *New campaign* opens the **world setup**:
@@ -105,6 +105,12 @@ or just open `project.godot` in an installed Godot 4.7.
   sold gear fetches) there; a Trusted settlement posts one more offer, and a Hostile or Hated one gives no work.
   The town window and the settlement tooltip show it; the **Relations** window (`H`, or its top bar button)
   lists every house with its rivals and allies, its settlements, the free ones and the latest deeds.
+- **Glory**, the company's fame, only ever grows: from victories, destroyed lairs and contracts paid (more for
+  dangerous ones and for bounties). Seven tiers: Nobodies, Sellswords, Known Blades, Proven, Renowned, Famous,
+  Legendary. Each tier pays +8% more on contracts; very strong targets are offered from Known Blades on; castles
+  deal only with Renowned companies (their very strong targets need Famous); from Proven on, taverns offer more
+  recruits who come with experience. The tier shows in the top bar, the company window and the Glory and
+  relations window (`H`), and the journal tells each new tier.
   The company starts in a city or town of the Heartlands.
 - **Noble houses** each have a seat (a castle), a name, colours and a sigil (lion, eagle, tower, boar, stag, wolf,
   ship or crown), shown on banners on the map. Extra castles serve the nearest house, and every other settlement
@@ -262,6 +268,7 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
   contracts a kind; contracts in older saves are against a warband.
 - Version 14 added the standing with settlements and houses; an older save starts Neutral everywhere, except
   where it sold a stolen treasure.
+- Version 15 added Glory; an older save gets 3 for each battle won.
 
 ### Language
 
@@ -392,6 +399,7 @@ scripts/
   data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
   data/contract_types.gd      the kinds of contract: who posts them, their pay, their markers
   data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
+  data/glory.gd               the company's fame: tiers, the Glory each deed wins, what each tier opens
   data/world_names.gd         settlement and noble house names for each region
   data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
   data/display_settings.gd    window mode, window size and interface size (Options), kept in settings.cfg
@@ -419,7 +427,7 @@ scripts/
   ui/company_screen.gd        company screen (gear, stash, leveling up, the talent tree)
   ui/market_view.gd           town markets
   ui/quest_view.gd            the contracts journal (`J`)
-  ui/relations_view.gd        the Relations window (`H`)
+  ui/relations_view.gd        the Glory and relations window (`H`)
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
 assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab)
@@ -659,6 +667,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--take-contract[=N]`: a new campaign starts with N contracts already taken (1 by default, at most 3: the
   starting settlement's offers first, then the nearest ones'), to try the journal:
   `-- --new-game --take-contract=3 --open-menu=quest`
+- `--glory=N`: a new campaign starts with N Glory (350 = Renowned), to try the later tiers:
+  `-- --new-game --glory=420 --open-menu=relations`
 - `--contract-types=A,B` with `--take-contract`: only offers of those kinds, one of each (warband, hunt, bounty,
   lair, stolen, rescue): `-- --new-game --take-contract=3 --contract-types=bounty,lair,rescue --open-menu=quest`
 - `--grant-xp=N`: a new campaign starts with N XP for every mercenary (450 XP is level 4, 1000 is level 6), to

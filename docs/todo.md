@@ -80,6 +80,15 @@ Longer-term milestones are in the README (*Next steps*).
     the kind; a town window sells a carried treasure with a warning;
   - older contracts load as warband ones; `--contract-types=A,B`, the contracts test at 287 checks (each kind,
     the boards, saves, the journal in both languages) and a showcase of three kinds in slot 4.
+- **Step 5c: reputation** (save version 14, `Reputation`):
+  - a standing of -100 to +100 with every settlement and house, in seven levels (Hated to Honored); a paid
+    contract raises the settlement (+10, +2 per strength above Medium) and its house (+5) and cools its rivals
+    (-2); a failed one -8 / -4; a lair destroyed +3 to every settlement within 6 leagues; a treasure sold -40 / -20;
+    the journal tells each new level and the latest 40 deeds are kept;
+  - pay ×0.9 to ×1.25, recruits and goods divided by the same factor, sales multiplied; Trusted: one more offer;
+    Hostile or Hated: no work;
+  - the Relations window (`H` or the top bar button), the standing in the town window and settlement tooltip;
+    version 13 saves rebuild it from their deeds; the contracts test at 334 checks.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -128,7 +137,7 @@ Longer-term milestones are in the README (*Next steps*).
      more but that settlement's reputation drops hard; towns, villages), *rescue* (captives at a lair or with a
      band travel with the company, slowing it a little, until brought home; villages). Pay by type and danger;
      journal steps and a map marker for each type;
-   - **5c. Reputation** with every settlement and noble house, -100 to +100: Hated, Hostile, Distrusted, Neutral,
+   - ~~**5c. Reputation**~~ Done (see *Done*). With every settlement and noble house, -100 to +100: Hated, Hostile, Distrusted, Neutral,
      Liked, Trusted, Honored. Fulfilled contracts raise the settlement and its house, failed ones (time ran
      out) lower them, clearing a lair nearby raises it a little, serving a house cools its rivals a little.
      Contract pay, market prices and hiring costs from ×0.9 (Distrusted) to ×1.25 (Honored); a better standing

@@ -29,6 +29,7 @@ or just open `project.godot` in an installed Godot 4.7.
 | Show or hide the lands of the noble houses | `B` |
 | Company (gear, stash, leveling up) | `I` or the *View company* button |
 | Contract (what to do, the target, who pays, days left, progress) | `J` or the contract button in the top bar |
+| Relations (standing with every house and settlement, latest deeds) | `H` or the Relations button in the top bar |
 | Menu (save, load, main menu, quit) | `Esc` |
 
 - **A new world every campaign.** *New campaign* opens the **world setup**:
@@ -96,6 +97,14 @@ or just open `project.godot` in an installed Godot 4.7.
   company has already cut down) and collect the pay. *Show on map* moves the map to the target or
   the settlement and marks it with pulsing rings (`C` brings the camera back). Without a contract it points to
   the nearest settlement.
+- **Reputation.** The company has a standing, -100 to +100, with every settlement and noble house: Hated,
+  Hostile, Distrusted, Neutral, Liked, Trusted or Honored. A contract paid raises the settlement (more for a
+  dangerous one) and its house, and cools the house's rivals a little; a contract that runs out of time lowers
+  them; destroying a lair raises every settlement within 6 leagues; selling a stolen treasure costs the owner
+  dearly. Standing sets contract pay (×0.9 Distrusted to ×1.25 Honored) and what recruits and goods cost (and
+  sold gear fetches) there; a Trusted settlement posts one more offer, and a Hostile or Hated one gives no work.
+  The town window and the settlement tooltip show it; the **Relations** window (`H`, or its top bar button)
+  lists every house with its rivals and allies, its settlements, the free ones and the latest deeds.
   The company starts in a city or town of the Heartlands.
 - **Noble houses** each have a seat (a castle), a name, colours and a sigil (lion, eagle, tower, boar, stag, wolf,
   ship or crown), shown on banners on the map. Extra castles serve the nearest house, and every other settlement
@@ -251,6 +260,8 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
   older save gets a fresh deadline from the day it is loaded.
 - Version 12 let the company hold several contracts and the boards post several offers. Version 13 gave
   contracts a kind; contracts in older saves are against a warband.
+- Version 14 added the standing with settlements and houses; an older save starts Neutral everywhere, except
+  where it sold a stolen treasure.
 
 ### Language
 
@@ -380,6 +391,7 @@ scripts/
   data/combatant.gd           a combatant's sheet (stats, gear and shield, XP, levels and talents, injuries, wage)
   data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
   data/contract_types.gd      the kinds of contract: who posts them, their pay, their markers
+  data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
   data/world_names.gd         settlement and noble house names for each region
   data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
   data/display_settings.gd    window mode, window size and interface size (Options), kept in settings.cfg
@@ -407,6 +419,7 @@ scripts/
   ui/company_screen.gd        company screen (gear, stash, leveling up, the talent tree)
   ui/market_view.gd           town markets
   ui/quest_view.gd            the contracts journal (`J`)
+  ui/relations_view.gd        the Relations window (`H`)
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
 assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab)

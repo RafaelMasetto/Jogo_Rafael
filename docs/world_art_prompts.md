@@ -143,8 +143,16 @@ What it showed, on the 8-frame idle:
   must also give the weapon hand's path (the tool finds it; it needs the hand to be visible on every frame).
 - Big pose changes (an overhead swing, a fall) still need art drawn in that pose: PixelLab dressing for those
   frames of the most-seen items only, or the tween kept for them.
-- The fight-stance idle is not used: next try the `breathing-idle` template (4 frames, 1 generation), which
-  keeps the arms down.
+- The fight-stance idle is not used.
+
+**The arms-down idle works.** The `breathing-idle` template (4 frames, south-east, 1 generation, group
+`7b107b74-f573-4ff4-bfd8-44526b51f068`, frames in `art_source/pixellab/step10/breathing/`) keeps the rest pose:
+the hood, gambeson, trousers, boots and sword follow every frame with no tearing, only a stray pixel or two at the
+hood's edge, and the sword rises and falls with the hand (sheet `fit_breathing_zoom.png`, run with
+`--frames=res://art_source/pixellab/step10/breathing`). Its motion is gentle (4 frames, 1-2 px), a calm stance
+rather than a guard. So the free way is good for idles. Next to try, 1 generation each: a walk
+(`walking-8-frames`) and a hit recoil (`taking-punch`), which stay near the rest pose; then an attack, the real
+test of how far a pose can leave the rest pose before the gear breaks.
 
 Also seen: today's figure at 1.5x has uneven pixels (rows and columns one or two screen pixels wide) next to the
 clean 2x, as measured in 10a.

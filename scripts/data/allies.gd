@@ -38,8 +38,8 @@ static func militia_kind(town_kind: String) -> String:
 ## rolled with "rng".
 static func militia_for(town: Town, rng: RandomNumberGenerator) -> Array:
 	var out: Array = []
-	for class_id in militia_classes(town.kind):
-		out.append({"class": class_id, "race": town.roll_race(rng)})
+	for kit_id in militia_classes(town.kind):
+		out.append({"class": kit_id, "race": town.roll_race(rng)})
 	return out
 
 

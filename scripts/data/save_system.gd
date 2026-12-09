@@ -37,7 +37,9 @@ extends RefCounted
 ## v19: legs and feet are items (trousers, boots and better ones); older saves give everyone their race's basic
 ## pair (see Combatant.from_dict).
 ## v20: accessories (bone amulet, silver ring, bronze medallion): an older build must not drop them.
-const SAVE_VERSION := 20
+## v21: no classes (step 12a): each combatant's "background_id" and "kit_id" instead of "class_id"; the company's
+## swordsmen and spearmen load as retired mercenaries and archers as hunters, stats kept (see Combatant.from_dict).
+const SAVE_VERSION := 21
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

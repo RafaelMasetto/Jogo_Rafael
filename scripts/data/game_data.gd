@@ -511,47 +511,44 @@ const UPGRADES := {
 	"rotted_boots": "hobnailed_boots",
 }
 
+## Kits: the ready-made fighters of the enemies, the allies and the beasts (what used to be classes). Since step 12a
+## nobody in the company has a kit: a recruit is a background and a race (see BACKGROUNDS). A kit keeps its own
+## tuned stats for now. "background": who the fighter is, for kits of people (a raider kit is a raider).
 ## "right_hand", "chest", "head" and "left_hand": starting gear, by slot (see GEAR_SLOTS; "weapons": one of these
 ## in the right hand, at random; "shield_chance": chance to come with a wooden shield).
 ## "resolve": Resolve (resistance to fear; see morale checks above).
-## "title_female": the title of a woman of the class, where English has one ("Swordswoman");
+## "title_female": the title of a woman of the kit, where English has one ("Swordswoman");
 ## other languages give every title a woman's form (see Loc.tg).
-## "talents": talents that come with the class (e.g. the chief knows War Cry).
-## "branches": talent tree branches that suit the class's fighting style (marked on the tree screen).
+## "talents": talents that come with the kit (e.g. the chief knows War Cry).
 ## "initiative" already counts the weight of that gear (e.g. 111 - 11 of weight = 100 in battle).
 ## "look": appearance details that do not come from items (mask, plume).
-## "price": base hiring price (classes that can be recruited).
 ## "loot": average gold the enemy leaves when defeated.
-const CLASSES := {
+const KITS := {
+	# ---- Sellswords: soldiers for hire, the way the company used to start. Nobody recruits them now; old saves map
+	# them to backgrounds (OLD_CLASS_BACKGROUNDS) and the tests use them as plain fighters.
 	"swordsman": {
-		"title": "Swordsman", "title_female": "Swordswoman", "plural": "Swordsmen",
+		"title": "Swordsman", "title_female": "Swordswoman", "plural": "Swordsmen", "background": "retired_mercenary",
 		"right_hand": "sword", "chest": "chainmail", "head": "helmet", "left_hand": "wooden_shield",
 		"hp": 42, "melee": 65, "ranged": 25,
 		"defense": 15, "ranged_defense": 10, "initiative": 111, "resolve": 45,
-		"price": 120,
-		"branches": ["swords", "shields", "vanguard"],
 		"look": {},
 	},
 	"spearman": {
-		"title": "Spearman", "title_female": "Spearwoman", "plural": "Spearmen",
+		"title": "Spearman", "title_female": "Spearwoman", "plural": "Spearmen", "background": "retired_mercenary",
 		"right_hand": "spear", "chest": "leather_armor", "head": "helmet",
 		"hp": 38, "melee": 60, "ranged": 25,
 		"defense": 10, "ranged_defense": 10, "initiative": 99, "resolve": 40,
-		"price": 100,
-		"branches": ["spears", "light_armor", "vanguard"],
 		"look": {},
 	},
 	"archer": {
-		"title": "Archer", "plural": "Archers",
+		"title": "Archer", "plural": "Archers", "background": "hunter",
 		"right_hand": "bow", "chest": "gambeson", "head": "hood",
 		"hp": 32, "melee": 40, "ranged": 65,
 		"defense": 5, "ranged_defense": 15, "initiative": 110, "resolve": 35,
-		"price": 110,
-		"branches": ["bows", "light_armor", "skirmisher"],
 		"look": {},
 	},
 	"raider": {
-		"title": "Raider", "plural": "Raiders",
+		"title": "Raider", "plural": "Raiders", "background": "raider",
 		"right_hand": "axe", "weapons": ["axe", "axe", "club", "cleaver", "hammer", "flail"],
 		"chest": "leather_armor", "head": "hood", "shield_chance": 0.4,
 		"hp": 34, "melee": 55, "ranged": 20,
@@ -560,7 +557,7 @@ const CLASSES := {
 		"look": {"mask": true},
 	},
 	"raider_archer": {
-		"title": "Raider Archer", "plural": "Raider Archers",
+		"title": "Raider Archer", "plural": "Raider Archers", "background": "raider",
 		"right_hand": "bow", "weapons": ["bow", "bow", "crossbow"], "chest": "", "head": "hood",
 		"hp": 28, "melee": 35, "ranged": 55,
 		"defense": 5, "ranged_defense": 10, "initiative": 105, "resolve": 30,
@@ -568,7 +565,7 @@ const CLASSES := {
 		"look": {"mask": true},
 	},
 	"raider_chief": {
-		"title": "Raider Chief", "plural": "Raider Chiefs",
+		"title": "Raider Chief", "plural": "Raider Chiefs", "background": "raider",
 		"right_hand": "axe", "chest": "chainmail", "head": "closed_helmet", "left_hand": "wooden_shield",
 		"accessory": "bone_amulet",  # +10 Resolve: 50 + 10, as brave as before the amulet
 		"hp": 55, "melee": 65, "ranged": 20,
@@ -579,7 +576,7 @@ const CLASSES := {
 	# ---- Allies: they fight beside the company, driven by the AI, and are never hired (see Allies).
 	# Settlements' militia are townsfolk with a spear or a bow; castles send their men-at-arms.
 	"militia": {
-		"title": "Militiaman", "title_female": "Militiawoman", "plural": "Militia",
+		"title": "Militiaman", "title_female": "Militiawoman", "plural": "Militia", "background": "militiaman",
 		"right_hand": "spear", "weapons": ["spear", "spear", "club"],
 		"chest": "gambeson", "head": "hood", "shield_chance": 0.35,
 		"hp": 32, "melee": 50, "ranged": 20,
@@ -587,7 +584,7 @@ const CLASSES := {
 		"look": {},
 	},
 	"militia_archer": {
-		"title": "Militia Archer", "plural": "Militia Archers",
+		"title": "Militia Archer", "plural": "Militia Archers", "background": "militiaman",
 		"right_hand": "bow", "weapons": ["bow", "bow", "crossbow"], "chest": "gambeson", "head": "hood",
 		"hp": 28, "melee": 30, "ranged": 50,
 		"defense": 5, "ranged_defense": 10, "initiative": 100, "resolve": 30,
@@ -603,7 +600,7 @@ const CLASSES := {
 	# Escorts (ContractTypes: caravan and escort): the client the company must keep alive and those
 	# who guard them. Clients are poor fighters; the AI keeps them out of harm's way.
 	"caravan_guard": {
-		"title": "Caravan Guard", "plural": "Caravan Guards",
+		"title": "Caravan Guard", "plural": "Caravan Guards", "background": "retired_mercenary",
 		"right_hand": "sword", "weapons": ["sword", "spear", "axe"],
 		"chest": "leather_armor", "head": "helmet", "shield_chance": 0.5,
 		"hp": 38, "melee": 58, "ranged": 25,
@@ -846,11 +843,10 @@ const BEAST_LOOK_NAMES := {
 
 # ---------------------------------------------------------------- races
 
-## Races. The class is the trade (swordsman, spearman, archer) and the race comes on top of it.
-## "adjective": goes before the class ("Dwarf Swordsman"); empty for humans.
+## Races. A race changes no stat (see docs/characters.md): the background decides them. The race gives traits,
+## looks, names and price. "adjective": goes before the background ("Dwarf Hunter"); empty for humans.
 ## "frequency": relative chance to show up in the tavern (the race of the town's people counts FAVORED_RACE_MULT times more).
 ## "price_mult": multiplies the hiring price (the wage follows: 10% of the price).
-## "mods": added to the class stats when creating the combatant (with the field names of the sheet).
 ## "trait": the race's trait (see RACE_TRAITS; the effects live in the rules, search for has_trait).
 ## "hair": hair colors (feathers for the winged; only the code-drawn figures use them).
 ## "first_names" and "epithets": the race's own names; "female_first_names" and "female_epithets" the women's.
@@ -862,13 +858,13 @@ const BEAST_LOOK_NAMES := {
 const RACES := {
 	"human": {
 		"name": "Human", "plural": "Humans", "adjective": "",
-		"frequency": 70, "price_mult": 1.0, "mods": {}, "trait": "versatile",
+		"frequency": 70, "price_mult": 1.0, "trait": "versatile",
 		"female_share": 0.5,
 	},
 	"dwarf": {
 		"name": "Dwarf", "plural": "Dwarves", "adjective": "Dwarf",
 		"frequency": 12, "price_mult": 1.3,
-		"mods": {"max_hp": 6, "resolve": 15, "initiative": -15}, "trait": "thick_skin",
+		"trait": "thick_skin",
 		"hair": ["9c4a26", "b05a2a", "5a3a22", "7a7068", "c9a24a", "2b2228"],
 		"first_names": ["Brunhald", "Dagobert", "Walter", "Hildebrand", "Ormund", "Rudolf",
 			"Tiberius", "Ulric", "Balthazar", "Gondin"],
@@ -881,7 +877,7 @@ const RACES := {
 	"elf": {
 		"name": "Elf", "plural": "Elves", "adjective": "Elf",
 		"frequency": 6, "price_mult": 1.6,
-		"mods": {"ranged_skill": 10, "initiative": 10, "max_hp": -4}, "trait": "forest_born",
+		"trait": "forest_born",
 		"hair": ["e8dcae", "d8d8e0", "c9a24a", "2b2228", "7a3a22"],
 		"first_names": ["Aerion", "Caelith", "Elandor", "Fenrel", "Ilvaran", "Lethor", "Sylvar",
 			"Thaeron", "Naerys", "Orlen"],
@@ -893,7 +889,7 @@ const RACES := {
 	"centaur": {
 		"name": "Centaur", "plural": "Centaurs", "adjective": "Centaur",
 		"frequency": 6, "price_mult": 1.7, "body": "centaur",
-		"mods": {"max_hp": 10, "melee_defense": -5, "initiative": 5}, "trait": "gallop",
+		"trait": "gallop",
 		"first_names": ["Arcadius", "Boreas", "Chrysanthus", "Euric", "Galen", "Theodosius", "Sixtus",
 			"Leontius", "Philotheus"],
 		"epithets": ["Hardhoof", "Blackmane", "the Swift", "Fourwinds", "Longstride", "the Bold"],
@@ -901,7 +897,7 @@ const RACES := {
 	"winged": {
 		"name": "Winged", "plural": "Winged folk", "adjective": "Winged",
 		"frequency": 6, "price_mult": 1.7,
-		"mods": {"initiative": 10, "max_hp": -4, "ranged_defense": -10}, "trait": "flight",
+		"trait": "flight",
 		"hair": ["6b4a2c", "e8e4d8", "4a4a52", "8a5a2a", "2a2630"],
 		"first_names": ["Ascar", "Kerrik", "Plumio", "Rapino", "Skarn", "Tiriu", "Zephyr", "Corvin", "Griff"],
 		"epithets": ["Crookbeak", "Tornwing", "Whitefeather", "the Hawk", "Sharpclaw", "Falconeye"],
@@ -913,7 +909,7 @@ const RACES := {
 	# Their stats come from their classes; "named": false means they get the class's name ("Skeleton").
 	"orc": {
 		"name": "Orc", "plural": "Orcs", "adjective": "", "playable": false,
-		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "thick_skin",
+		"frequency": 0, "price_mult": 1.0, "trait": "thick_skin",
 		"legs": "hide_leggings", "feet": "fur_boots",
 		"hair": ["1e1a18", "2b2228", "3a2e26"],
 		"first_names": ["Gorbag", "Uzdar", "Krothak", "Morgash", "Grishnak", "Durzak", "Ulgar", "Brakka", "Snorgul", "Vorgrim"],
@@ -924,7 +920,7 @@ const RACES := {
 	},
 	"goblin": {
 		"name": "Goblin", "plural": "Goblins", "adjective": "", "playable": false,
-		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "nimble",
+		"frequency": 0, "price_mult": 1.0, "trait": "nimble",
 		"legs": "patched_trousers", "feet": "foot_wraps",
 		"hair": ["1e1a18", "3a3020"],
 		"first_names": ["Snik", "Grizzle", "Nob", "Skab", "Ratbag", "Zit", "Mogg", "Gnash", "Squee", "Krik"],
@@ -935,13 +931,13 @@ const RACES := {
 	},
 	"skeleton": {
 		"name": "Skeleton", "plural": "Skeletons", "adjective": "", "playable": false, "named": false,
-		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "undead",
+		"frequency": 0, "price_mult": 1.0, "trait": "undead",
 		"legs": "grave_rags", "feet": "rotted_boots",
 		"hair": ["d8d0b8"],
 	},
 	"draugr": {
 		"name": "Draugr", "plural": "Draugar", "adjective": "", "playable": false,
-		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "undead",
+		"frequency": 0, "price_mult": 1.0, "trait": "undead",
 		"legs": "grave_rags", "feet": "rotted_boots",
 		"hair": ["e8e4d8", "c8c4b8", "9a9488"],
 		"first_names": ["Hrafnkel", "Thorgrim", "Ulfgar", "Sigvald", "Bjorn", "Halfdan", "Eirik", "Grimr", "Ketil", "Ragnvald"],
@@ -949,12 +945,12 @@ const RACES := {
 	},
 	"beast": {
 		"name": "Beast", "plural": "Beasts", "adjective": "", "playable": false, "named": false, "body": "beast",
-		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "",
+		"frequency": 0, "price_mult": 1.0, "trait": "",
 	},
 	# Things on the battlefield that do not fight: the wagon of a valuable cargo (ContractTypes "cargo").
 	"object": {
 		"name": "Object", "plural": "Objects", "adjective": "", "playable": false, "named": false, "body": "object",
-		"frequency": 0, "price_mult": 1.0, "mods": {}, "trait": "",
+		"frequency": 0, "price_mult": 1.0, "trait": "",
 	},
 }
 
@@ -1204,12 +1200,12 @@ static func slot_name(slot: String) -> String:
 	return Loc.t(str(SLOT_NAMES.get(slot, slot)))
 
 
-static func class_title(class_id: String) -> String:
-	return Loc.t(str(CLASSES.get(class_id, {}).get("title", class_id)))
+static func kit_title(kit_id: String) -> String:
+	return Loc.t(str(KITS.get(kit_id, {}).get("title", kit_id)))
 
 
-static func class_plural(class_id: String) -> String:
-	return Loc.t(str(CLASSES.get(class_id, {}).get("plural", class_id)))
+static func kit_plural(kit_id: String) -> String:
+	return Loc.t(str(KITS.get(kit_id, {}).get("plural", kit_id)))
 
 
 static func faction_name(faction_id: String) -> String:
@@ -1333,8 +1329,8 @@ static func playable_races() -> Array:
 
 
 ## The race a class is born as (orcs, goblins, the undead, beasts); human for the rest.
-static func class_race(class_id: String) -> String:
-	return str(CLASSES.get(class_id, {}).get("race", "human"))
+static func kit_race(kit_id: String) -> String:
+	return str(KITS.get(kit_id, {}).get("race", "human"))
 
 
 ## Beasts' natural weapons: never dropped, sold, stored or worn by the company.
@@ -1418,8 +1414,216 @@ static func roll_army(faction_id: String, tier: int, rng: RandomNumberGenerator)
 			army.append(str(entry))
 	return army
 
-## Classes that show up in taverns for hire.
-const PLAYER_CLASSES := ["swordsman", "spearman", "archer"]
+## Backgrounds: who a character was before the company (see docs/characters.md). There are no classes:
+## a recruit is a background and a race. A background gives:
+##   "stats": the range [min, max] each starting stat is rolled in (the sheet's field names);
+##   "bonus": flat points added to a stat on top of the roll (only what the background clearly trains);
+##   "skill_pool": how many skills the character's own tree will hold (step 12d), about 20 to 40;
+##   "price": the list price before the race and the rolled stats; the wage is a tenth of the hire price;
+##   gear as a kit gives it ("right_hand", "weapons" to pick one from, "chest", "head", "left_hand",
+##   "shield_chance"); "branches": the skill branches suggested on the tree screen;
+##   "where": how often it shows up in each kind of settlement's tavern (0 or missing: never).
+## Names: "name", "name_female" where English has a woman's form, "plural".
+const BACKGROUNDS := {
+	"farmer": {
+		"name": "Farmer", "plural": "Farmers",
+		"desc": "Worked the fields from dawn to dusk. Strong back, no training.",
+		"stats": {"max_hp": [38, 48], "melee_skill": [45, 55], "ranged_skill": [25, 35], "melee_defense": [0, 6],
+			"ranged_defense": [0, 6], "initiative": [90, 105], "resolve": [30, 40]},
+		"skill_pool": 20, "price": 55,
+		"right_hand": "club", "weapons": ["club", "spear", "cleaver"],
+		"branches": ["maces", "spears", "vanguard"],
+		"where": {"village": 10, "town": 4, "city": 2},
+	},
+	"fisherman": {
+		"name": "Fisherman", "name_female": "Fisherwoman", "plural": "Fishermen",
+		"desc": "Nets, boats and cold mornings. Quick on their feet, steady in a storm.",
+		"stats": {"max_hp": [34, 44], "melee_skill": [45, 55], "ranged_skill": [30, 40], "melee_defense": [0, 6],
+			"ranged_defense": [3, 9], "initiative": [100, 115], "resolve": [32, 42]},
+		"skill_pool": 20, "price": 55,
+		"right_hand": "spear", "weapons": ["spear", "dagger"],
+		"branches": ["spears", "light_armor", "skirmisher"],
+		"where": {"village": 6, "town": 3, "city": 2},
+	},
+	"hunter": {
+		"name": "Hunter", "name_female": "Huntress", "plural": "Hunters",
+		"desc": "Lived off the forest with a bow. A keen eye and a patient hand.",
+		"stats": {"max_hp": [32, 42], "melee_skill": [40, 50], "ranged_skill": [55, 68], "melee_defense": [0, 6],
+			"ranged_defense": [8, 15], "initiative": [105, 118], "resolve": [32, 42]},
+		"skill_pool": 26, "price": 100,
+		"right_hand": "bow", "chest": "gambeson", "head": "hood",
+		"branches": ["bows", "light_armor", "skirmisher"],
+		"where": {"village": 5, "town": 3, "city": 2},
+	},
+	"woodcutter": {
+		"name": "Woodcutter", "plural": "Woodcutters",
+		"desc": "Felled trees all their life. Swings an axe without thinking.",
+		"stats": {"max_hp": [40, 50], "melee_skill": [50, 60], "ranged_skill": [20, 30], "melee_defense": [0, 6],
+			"ranged_defense": [0, 6], "initiative": [92, 105], "resolve": [35, 45]},
+		"skill_pool": 22, "price": 70,
+		"right_hand": "axe",
+		"branches": ["axes", "heavy_armor", "vanguard"],
+		"where": {"village": 5, "town": 2},
+	},
+	"miller": {
+		"name": "Miller", "plural": "Millers",
+		"desc": "Hauled sacks of grain up and down the mill. Broad and slow.",
+		"stats": {"max_hp": [40, 50], "melee_skill": [42, 52], "ranged_skill": [20, 30], "melee_defense": [0, 6],
+			"ranged_defense": [0, 6], "initiative": [88, 100], "resolve": [32, 42]},
+		"skill_pool": 20, "price": 55,
+		"right_hand": "club",
+		"branches": ["maces", "heavy_armor", "vanguard"],
+		"where": {"village": 3, "town": 2},
+	},
+	"blacksmith": {
+		"name": "Blacksmith", "plural": "Blacksmiths",
+		"desc": "Years at the forge: arms like iron and a hammer that falls true.",
+		"stats": {"max_hp": [42, 52], "melee_skill": [52, 62], "ranged_skill": [18, 28], "melee_defense": [3, 9],
+			"ranged_defense": [0, 6], "initiative": [90, 102], "resolve": [40, 50]},
+		"bonus": {"max_hp": 3},
+		"skill_pool": 26, "price": 100,
+		"right_hand": "hammer", "chest": "gambeson",
+		"branches": ["maces", "heavy_armor", "vanguard"],
+		"where": {"village": 1, "town": 3, "city": 3},
+	},
+	"shepherd": {
+		"name": "Shepherd", "name_female": "Shepherdess", "plural": "Shepherds",
+		"desc": "Kept the flock from wolves on the hills. Light on their feet, used to long watches.",
+		"stats": {"max_hp": [32, 42], "melee_skill": [40, 50], "ranged_skill": [35, 45], "melee_defense": [0, 6],
+			"ranged_defense": [3, 9], "initiative": [105, 118], "resolve": [30, 40]},
+		"skill_pool": 20, "price": 50,
+		"right_hand": "club", "weapons": ["club", "dagger"],
+		"branches": ["maces", "light_armor", "skirmisher"],
+		"where": {"village": 5, "town": 1},
+	},
+	"beggar": {
+		"name": "Beggar", "plural": "Beggars",
+		"desc": "Lived on scraps in the gutter. Cheap, frail and easily frightened.",
+		"stats": {"max_hp": [28, 38], "melee_skill": [35, 45], "ranged_skill": [20, 30], "melee_defense": [0, 5],
+			"ranged_defense": [0, 5], "initiative": [95, 110], "resolve": [20, 30]},
+		"skill_pool": 18, "price": 25,
+		"right_hand": "dagger",
+		"branches": ["daggers", "light_armor", "skirmisher"],
+		"where": {"town": 2, "city": 4},
+	},
+	"thief": {
+		"name": "Thief", "plural": "Thieves",
+		"desc": "Picked locks and pockets in the alleys. Quick and hard to pin down.",
+		"stats": {"max_hp": [30, 40], "melee_skill": [45, 55], "ranged_skill": [30, 40], "melee_defense": [5, 12],
+			"ranged_defense": [5, 12], "initiative": [112, 125], "resolve": [28, 38]},
+		"skill_pool": 26, "price": 85,
+		"right_hand": "dagger", "chest": "gambeson", "head": "hood",
+		"branches": ["daggers", "light_armor", "skirmisher"],
+		"where": {"town": 3, "city": 4},
+	},
+	"raider": {
+		"name": "Raider", "plural": "Raiders",
+		"desc": "Robbed travellers on the roads. Knows how to fight dirty.",
+		"stats": {"max_hp": [36, 46], "melee_skill": [55, 63], "ranged_skill": [20, 30], "melee_defense": [5, 12],
+			"ranged_defense": [3, 9], "initiative": [96, 108], "resolve": [30, 40]},
+		"skill_pool": 28, "price": 100,
+		"right_hand": "axe", "weapons": ["axe", "club", "cleaver", "flail"], "chest": "leather_armor", "head": "hood",
+		"branches": ["axes", "light_armor", "skirmisher"],
+		"where": {"village": 1, "town": 1, "city": 1},
+	},
+	"deserter": {
+		"name": "Deserter", "plural": "Deserters",
+		"desc": "Ran from a lord's army. Trained to fight, but quick to lose heart.",
+		"stats": {"max_hp": [36, 46], "melee_skill": [55, 63], "ranged_skill": [25, 35], "melee_defense": [8, 14],
+			"ranged_defense": [5, 11], "initiative": [98, 110], "resolve": [22, 32]},
+		"skill_pool": 30, "price": 95,
+		"right_hand": "spear", "chest": "gambeson", "head": "helmet",
+		"branches": ["spears", "shields", "vanguard"],
+		"where": {"village": 1, "town": 2, "city": 2},
+	},
+	"militiaman": {
+		"name": "Militiaman", "name_female": "Militiawoman", "plural": "Militia",
+		"desc": "Stood guard on their town's walls. Holds a line and keeps a cool head.",
+		"stats": {"max_hp": [36, 46], "melee_skill": [50, 58], "ranged_skill": [25, 35], "melee_defense": [8, 14],
+			"ranged_defense": [5, 11], "initiative": [95, 108], "resolve": [38, 48]},
+		"bonus": {"melee_defense": 2},
+		"skill_pool": 24, "price": 80,
+		"right_hand": "spear", "chest": "gambeson", "head": "hood", "shield_chance": 0.4,
+		"branches": ["spears", "shields", "vanguard"],
+		"where": {"village": 3, "town": 3, "city": 1},
+	},
+	"monk": {
+		"name": "Monk", "name_female": "Nun", "plural": "Monks",
+		"desc": "Left the cloister for the road. Unshakable faith, little else.",
+		"stats": {"max_hp": [32, 42], "melee_skill": [40, 50], "ranged_skill": [20, 30], "melee_defense": [3, 9],
+			"ranged_defense": [3, 9], "initiative": [92, 104], "resolve": [55, 65]},
+		"bonus": {"resolve": 5},
+		"skill_pool": 24, "price": 70,
+		"right_hand": "club", "chest": "gambeson", "head": "hood",
+		"branches": ["maces", "light_armor", "veteran"],
+		"where": {"village": 1, "town": 1, "city": 2},
+	},
+	"retired_mercenary": {
+		"name": "Retired mercenary", "plural": "Retired mercenaries",
+		"desc": "Fought for coin in a dozen wars, then tried to settle down. It did not take.",
+		"stats": {"max_hp": [38, 48], "melee_skill": [60, 68], "ranged_skill": [25, 35], "melee_defense": [10, 16],
+			"ranged_defense": [8, 14], "initiative": [100, 112], "resolve": [45, 55]},
+		"skill_pool": 36, "price": 150,
+		"right_hand": "sword", "weapons": ["sword", "spear", "axe"], "chest": "leather_armor", "head": "helmet",
+		"shield_chance": 0.6,
+		"branches": ["swords", "shields", "veteran"],
+		"where": {"village": 1, "town": 2, "city": 3},
+	},
+	"squire": {
+		"name": "Squire", "plural": "Squires",
+		"desc": "Served a knight and learned the sword in the yard. Never got the spurs.",
+		"stats": {"max_hp": [38, 48], "melee_skill": [58, 66], "ranged_skill": [25, 35], "melee_defense": [10, 16],
+			"ranged_defense": [8, 14], "initiative": [105, 115], "resolve": [45, 55]},
+		"skill_pool": 36, "price": 170,
+		"right_hand": "sword", "chest": "leather_armor", "head": "helmet", "left_hand": "wooden_shield",
+		"branches": ["swords", "shields", "vanguard"],
+		"where": {"town": 1, "city": 2},
+	},
+	"sellsword": {
+		"name": "Sellsword", "plural": "Sellswords",
+		"desc": "A professional soldier between contracts. Expensive, and worth it.",
+		"stats": {"max_hp": [42, 52], "melee_skill": [64, 72], "ranged_skill": [30, 40], "melee_defense": [13, 19],
+			"ranged_defense": [10, 16], "initiative": [105, 115], "resolve": [50, 60]},
+		"bonus": {"resolve": 5},
+		"skill_pool": 40, "price": 240,
+		"right_hand": "sword", "weapons": ["sword", "axe", "spear"], "chest": "chainmail", "head": "helmet",
+		"shield_chance": 0.7,
+		"branches": ["swords", "heavy_armor", "veteran"],
+		"where": {"town": 1, "city": 2},
+	},
+}
+
+## Old saves: the class a company member had becomes this background (step 12a), stats kept.
+const OLD_CLASS_BACKGROUNDS := {"swordsman": "retired_mercenary", "spearman": "retired_mercenary", "archer": "hunter"}
+
+
+static func background(id: String) -> Dictionary:
+	return BACKGROUNDS.get(id, {})
+
+
+## A background's name, a woman's where there is one (English "Fisherwoman", Portuguese "Pescadora").
+static func background_name(id: String, female := false) -> String:
+	var b := background(id)
+	if b.is_empty():
+		return id
+	if female:
+		return Loc.tg(str(b.get("name_female", b["name"])), true)
+	return Loc.t(str(b["name"]))
+
+
+## Picks the background of a new tavern recruit, by the settlement kind's weights ("where").
+static func roll_background(kind: String, rng: RandomNumberGenerator) -> String:
+	var total := 0
+	for id in BACKGROUNDS:
+		total += int(BACKGROUNDS[id].get("where", {}).get(kind, 0))
+	if total <= 0:
+		return "farmer"
+	var roll := rng.randi() % total
+	for id in BACKGROUNDS:
+		roll -= int(BACKGROUNDS[id].get("where", {}).get(kind, 0))
+		if roll < 0:
+			return id
+	return "farmer"
 
 ## Settlement and noble house names are in WorldNames (by region of the world).
 

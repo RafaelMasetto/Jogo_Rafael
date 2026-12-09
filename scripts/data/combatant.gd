@@ -7,8 +7,13 @@ extends RefCounted
 ## world map, in recruiting, on the company screen and in battle.
 
 var display_name := ""
-var class_id := ""
-## Race (id from GameData.RACES): changes stats, price, looks and gives a trait.
+## Who they were before (GameData.BACKGROUNDS): their title, and where their stats came from. Enemies and allies
+## of a kit of people have one too (a raider kit is a raider); beasts and monsters have none.
+var background_id := ""
+## The ready-made fighter they were made from (GameData.KITS): enemies, allies and beasts. "" for the company
+## (step 12a: there are no classes).
+var kit_id := ""
+## Race (id from GameData.RACES): no stats (step 12a); price, looks, names and a trait.
 var race_id := "human"
 var max_hp := 1
 var hp := 1
@@ -59,66 +64,102 @@ var heal_buffer := 0.0
 var injuries: Array = []
 
 
-## Creates a combatant of the given class (and race), with small variations in the stats.
-static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: bool, new_race_id := "human") -> Combatant:
-	var c: Dictionary = GameData.CLASSES[new_class_id]
+## A new recruit (step 12a): a background and a race, no kit. Each stat is rolled in the background's range,
+## plus its flat bonus; the race changes no stat. Gear and price come from the background (rare races cost more,
+## better rolls charge more).
+static func create_recruit(new_background_id: String, rng: RandomNumberGenerator, new_race_id := "human") -> Combatant:
+	var b := GameData.background(new_background_id)
 	var m := Combatant.new()
-	m.class_id = new_class_id
-	# Orcs, goblins, the undead and beasts are always born as their class's race.
+	m.background_id = new_background_id
+	m.race_id = new_race_id if GameData.RACES.has(new_race_id) else "human"
+	var r := GameData.race(m.race_id)
+	_dress(m, b, rng, new_background_id)
+	var ranges: Dictionary = b["stats"]
+	var bonus: Dictionary = b.get("bonus", {})
+	# How well they rolled: for each stat, -1 at the bottom of its range, +1 at the top; averaged.
+	var luck := 0.0
+	for stat in ranges:
+		var span: Array = ranges[stat]
+		var value := rng.randi_range(int(span[0]), int(span[1]))
+		m.set(stat, value + int(bonus.get(stat, 0)))
+		var half := (float(span[1]) - float(span[0])) / 2.0
+		if half > 0.0:
+			luck += (value - (float(span[0]) + half)) / half
+	luck /= maxf(1.0, ranges.size())
+	m.hp = m.max_hp
+	m.hair_color = Color(_pick(r.get("hair", GameData.HAIR_COLORS), rng))
+	_give_name(m, r, false, "", rng)
+	m.hire_price = maxi(20, roundi(base_price(new_background_id, m.race_id) * (1.0 + PRICE_FOR_LUCK * luck)))
+	m.wage = maxi(3, int(round(m.hire_price / 10.0)))
+	return m
+
+
+## A recruit who rolled the top of every range asks this much more than the list price (the bottom, this much less).
+const PRICE_FOR_LUCK := 0.4
+
+
+## A fighter from a kit (enemies, allies, beasts), with ±10% on the kit's own stats. Kits of people name their
+## background ("background"), so a raider is a raider.
+static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: bool, new_race_id := "human") -> Combatant:
+	var c: Dictionary = GameData.KITS[new_kit_id]
+	var m := Combatant.new()
+	m.kit_id = new_kit_id
+	m.background_id = str(c.get("background", ""))
+	# Orcs, goblins, the undead and beasts are always born as their kit's race.
 	if c.has("race"):
 		new_race_id = str(c["race"])
 	m.race_id = new_race_id if GameData.RACES.has(new_race_id) else "human"
 	var r := GameData.race(m.race_id)
-	m.set_gear("right_hand", c["right_hand"])
-	if c.has("weapons"):
-		m.set_gear("right_hand", _pick(c["weapons"], rng))
-	# Beasts: which of the class's looks this one has (see PixelArt.BEAST_ART).
-	if c.has("art"):
-		m.look_id = _pick(c["art"], rng)
-	# Sex and hair look use their own dice, seeded from the shared ones without moving them on:
-	# a seeded world or battle makes the same people as before, with the same stats and gear.
+	_dress(m, c, rng, new_kit_id)
+	for t in c.get("talents", []):
+		if GameData.TALENTS.has(t):
+			m.talents.append(t)
+	m.max_hp = _vary(int(c["hp"]), rng)
+	m.hp = m.max_hp
+	m.melee_skill = _vary(int(c["melee"]), rng)
+	m.ranged_skill = _vary(int(c["ranged"]), rng)
+	m.melee_defense = _vary(int(c["defense"]), rng)
+	m.ranged_defense = _vary(int(c["ranged_defense"]), rng)
+	m.initiative = _vary(int(c["initiative"]), rng)
+	m.resolve = _vary(int(c.get("resolve", 40)), rng)
+	m.hair_color = Color(_pick(r.get("hair", GameData.HAIR_COLORS), rng))
+	_give_name(m, r, is_enemy, str(c["title"]), rng)
+	return m
+
+
+## Sex, hair look and gear from a kit or a background (same keys: "right_hand", "weapons", "chest", "head",
+## "left_hand", "accessory", "shield_chance"). Sex and hair look use their own dice, seeded from the shared ones
+## without moving them on: a seeded world or battle makes the same people as before.
+static func _dress(m: Combatant, src: Dictionary, rng: RandomNumberGenerator, seed_key: String) -> void:
+	var r := GameData.race(m.race_id)
+	m.set_gear("right_hand", str(src["right_hand"]))
+	if src.has("weapons"):
+		m.set_gear("right_hand", _pick(src["weapons"], rng))
+	# Beasts: which of the kit's looks this one has (see PixelArt.BEAST_ART).
+	if src.has("art"):
+		m.look_id = _pick(src["art"], rng)
 	var looks := RandomNumberGenerator.new()
-	looks.seed = hash([rng.state, new_class_id])
+	looks.seed = hash([rng.state, seed_key])
 	if looks.randf() < float(r.get("female_share", 0.0)):
 		m.sex = "female"
 	m.hair_look = looks.randi() % 64
 	for slot in ["chest", "head", "left_hand", "accessory"]:
-		m.set_gear(slot, c.get(slot, ""))
+		m.set_gear(slot, str(src.get(slot, "")))
 	m.put_on_basic_pair()
-	if c.has("shield_chance") and rng.randf() < float(c["shield_chance"]):
+	if src.has("shield_chance") and rng.randf() < float(src["shield_chance"]):
 		m.set_gear("left_hand", "wooden_shield")
 	if m.is_two_handed():
 		m.set_gear("left_hand", "")
-	# The winged swap the class's heavy armor for leather, so they can fly.
+	# The winged swap heavy armor for leather, so they can fly.
 	if m.has_trait("flight") and int(GameData.item(m.gear("chest")).get("weight", 0)) > GameData.FLIGHT_MAX_ARMOR_WEIGHT:
 		m.set_gear("chest", "leather_armor")
-	for t in c.get("talents", []):
-		if GameData.TALENTS.has(t):
-			m.talents.append(t)
-	# Class stats plus race stats (before each one's variation).
-	var base := {
-		"max_hp": int(c["hp"]), "melee_skill": int(c["melee"]), "ranged_skill": int(c["ranged"]),
-		"melee_defense": int(c["defense"]), "ranged_defense": int(c["ranged_defense"]),
-		"initiative": int(c["initiative"]), "resolve": int(c.get("resolve", 40)),
-	}
-	var mods: Dictionary = r.get("mods", {})
-	for stat in mods:
-		if base.has(stat):
-			base[stat] = int(base[stat]) + int(mods[stat])
-	m.max_hp = _vary(base["max_hp"], rng)
-	m.hp = m.max_hp
-	m.melee_skill = _vary(base["melee_skill"], rng)
-	m.ranged_skill = _vary(base["ranged_skill"], rng)
-	m.melee_defense = _vary(base["melee_defense"], rng)
-	m.ranged_defense = _vary(base["ranged_defense"], rng)
-	m.initiative = _vary(base["initiative"], rng)
-	m.resolve = _vary(base["resolve"], rng)
-	var hair_hex: String = _pick(r.get("hair", GameData.HAIR_COLORS), rng)
-	m.hair_color = Color(hair_hex)
+
+
+## Names are written in the language being played when they are made, and stay so. "nameless_title": what
+## skeletons and beasts are called (they have no names: "Skeleton", "Grey wolf").
+static func _give_name(m: Combatant, r: Dictionary, is_enemy: bool, nameless_title: String, rng: RandomNumberGenerator) -> void:
 	if not bool(r.get("named", true)):
-		# Skeletons and beasts have no names: "Skeleton", "Grey wolf".
-		# Names are written in the language being played when they are made, and stay so.
-		m.display_name = Loc.t(str(GameData.BEAST_LOOK_NAMES.get(m.look_id, c["title"])))
+		m.display_name = Loc.t(str(GameData.BEAST_LOOK_NAMES.get(m.look_id, nameless_title)))
 	elif is_enemy and m.race_id == "human":
 		m.display_name = _pick(GameData.FEMALE_ENEMY_NAMES if m.is_female() else GameData.ENEMY_NAMES, rng)
 	elif m.is_female():
@@ -127,22 +168,15 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 	else:
 		m.display_name = "%s %s" % [_pick(r.get("first_names", GameData.FIRST_NAMES), rng),
 			Loc.t(_pick(r.get("epithets", GameData.EPITHETS), rng))]
-	if c.has("price"):
-		# Those born with better stats charge more; rare races cost more.
-		var base_total: int = base["max_hp"] + base["melee_skill"] + base["ranged_skill"] + base["melee_defense"] + base["ranged_defense"]
-		var total := m.max_hp + m.melee_skill + m.ranged_skill + m.melee_defense + m.ranged_defense
-		m.hire_price = maxi(40, base_price(new_class_id, m.race_id) + (total - base_total) * 4)
-		m.wage = maxi(4, int(round(m.hire_price / 10.0)))
-	return m
 
 
-## List price of a recruit of this class and race (before the adjustment for the rolled stats).
-static func base_price(for_class: String, for_race: String) -> int:
-	var price := int(GameData.CLASSES[for_class].get("price", 0))
+## List price of a recruit of this background and race (before the adjustment for the rolled stats).
+static func base_price(for_background: String, for_race: String) -> int:
+	var price := int(GameData.background(for_background).get("price", 0))
 	return int(round(price * float(GameData.race(for_race).get("price_mult", 1.0))))
 
 
-## ±10% variation so each recruit is a little different.
+## ±10% variation so each kit's fighter is a little different.
 static func _vary(value: int, rng: RandomNumberGenerator) -> int:
 	return int(round(value * rng.randf_range(0.9, 1.1)))
 
@@ -155,20 +189,35 @@ func weapon() -> Dictionary:
 	return GameData.WEAPONS[gear("right_hand")]
 
 
-## The class's title, a woman's where they are one ("Swordswoman", "Lanceira").
-func class_title() -> String:
-	var c: Dictionary = GameData.CLASSES[class_id]
+## What they are called by trade, a woman's form where there is one ("Fisherwoman", "Pescadora"): the kit's
+## title for enemies and allies ("Raider Chief"), the background for the company ("Hunter").
+func title() -> String:
+	var c: Dictionary = GameData.KITS.get(kit_id, {})
+	if c.is_empty():
+		return GameData.background_name(background_id, is_female())
 	if is_female():
 		return Loc.tg(str(c.get("title_female", c["title"])), true)
 	return Loc.t(c["title"])
 
 
-## Race and class: "Dwarf Swordsman", "Elf Archer" (humans: just the class).
+## What the background says of them ("Worked the fields from dawn to dusk..."), or "" (beasts, monsters).
+func background_desc() -> String:
+	return Loc.t(str(GameData.background(background_id).get("desc", ""))) if background_id != "" else ""
+
+
+## The background's name alone (the kit's for those without one), for the sheet.
+func background_name() -> String:
+	if background_id == "":
+		return title()
+	return GameData.background_name(background_id, is_female())
+
+
+## Race and title: "Dwarf Hunter", "Elf Retired mercenary" (humans: just the title).
 func full_title() -> String:
 	var adjective: String = GameData.race(race_id).get("adjective", "")
 	if adjective == "":
-		return class_title()
-	return Loc.t("{race} {class}").format({"race": Loc.tg(adjective, is_female()), "class": class_title()})
+		return title()
+	return Loc.t("{race} {class}").format({"race": Loc.tg(adjective, is_female()), "class": title()})
 
 
 func race_name() -> String:
@@ -205,7 +254,7 @@ func is_beast() -> bool:
 
 ## Objects (a cargo wagon): they cannot move or fight, take no turn and feel nothing.
 func is_object() -> bool:
-	return bool(GameData.CLASSES.get(class_id, {}).get("object", false))
+	return bool(GameData.KITS.get(kit_id, {}).get("object", false))
 
 
 # ------------------------------------------------------------------ gear
@@ -213,7 +262,7 @@ func is_object() -> bool:
 ## Total armor (every slot's piece + the dwarves' thick skin + talents): taken off every blow received.
 func total_armor() -> int:
 	var natural := GameData.THICK_SKIN_ARMOR if has_trait("thick_skin") else 0
-	natural += int(GameData.CLASSES.get(class_id, {}).get("natural_armor", 0))  # beasts' hide and chitin
+	natural += int(GameData.KITS.get(kit_id, {}).get("natural_armor", 0))  # beasts' hide and chitin
 	var worn := 0
 	for id in equipment.values():
 		worn += int(GameData.item(id).get("armor", 0))
@@ -666,7 +715,7 @@ func _change_stat(stat: String, amount: int) -> void:
 ## Simple fields written to the save. To store a new stat, just include it here
 ## (old saves without the field keep loading, with the default value).
 const SAVE_FIELDS := [
-	"display_name", "class_id", "race_id", "max_hp", "hp",
+	"display_name", "background_id", "kit_id", "race_id", "max_hp", "hp",
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "max_ap",
 	"level", "xp", "level_ups", "talent_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
 ]
@@ -724,7 +773,22 @@ static func from_dict(d: Dictionary) -> Combatant:
 	else:
 		for slot in OLD_GEAR_FIELDS:
 			m.set_gear(slot, str(d.get(OLD_GEAR_FIELDS[slot], "")))
-	if not GameData.CLASSES.has(m.class_id) or not GameData.WEAPONS.has(m.gear("right_hand")):
+	# Before step 12a (save version 20 or older) everyone had a class ("class_id"): the company's three become a
+	# background below; the others (escort allies) are kits of the same name.
+	if not d.has("kit_id") and d.has("class_id"):
+		m.kit_id = str(d["class_id"])
+	var old_kit := m.kit_id  # the gear and Resolve fixes below read the class's defaults
+	if m.kit_id != "" and not GameData.KITS.has(m.kit_id):
+		return null
+	if m.background_id != "" and not GameData.BACKGROUNDS.has(m.background_id):
+		return null
+	if not d.has("background_id"):
+		if GameData.OLD_CLASS_BACKGROUNDS.has(m.kit_id):
+			m.background_id = str(GameData.OLD_CLASS_BACKGROUNDS[m.kit_id])
+			m.kit_id = ""
+		else:
+			m.background_id = str(GameData.KITS.get(m.kit_id, {}).get("background", ""))
+	if (m.kit_id == "" and m.background_id == "") or not GameData.WEAPONS.has(m.gear("right_hand")):
 		return null
 	# Saves without a race (version 4 or older) or with a race that no longer exists: human.
 	if not GameData.RACES.has(m.race_id):
@@ -739,7 +803,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 	# Version 1 saves had no armor/helmet: put on the class's default gear
 	# and give initiative back the weight it takes (the old initiative was already discounted).
 	if old_gear and not d.has("body_id") and not d.has("head_id"):
-		var c: Dictionary = GameData.CLASSES[m.class_id]
+		var c: Dictionary = GameData.KITS.get(old_kit, {})
 		m.set_gear("chest", c.get("chest", ""))
 		m.set_gear("head", c.get("head", ""))
 		m.initiative += m.gear_weight()
@@ -757,7 +821,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 	# Saves without shields (version 3 or older): those of a class with a shield get theirs,
 	# and base initiative goes up by its weight (the battle one stays as before).
 	if old_gear and not d.has("shield_id"):
-		var class_shield: String = GameData.CLASSES[m.class_id].get("left_hand", "")
+		var class_shield: String = GameData.KITS.get(old_kit, {}).get("left_hand", "")
 		if class_shield != "" and not m.is_two_handed():
 			m.set_gear("left_hand", class_shield)
 			m.initiative += int(GameData.item(class_shield).get("weight", 0))
@@ -773,7 +837,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 	m.talent_points = maxi(0, m.talent_points)
 	# Saves without Resolve (version 2 or older): use the class value.
 	if not d.has("resolve"):
-		m.resolve = int(GameData.CLASSES[m.class_id].get("resolve", 40))
+		m.resolve = int(GameData.KITS.get(old_kit, {}).get("resolve", 40))
 	# Injuries: the penalty is already in the saved stats; here only the list is kept.
 	var saved_injuries = d.get("injuries", [])
 	if saved_injuries is Array:

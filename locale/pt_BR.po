@@ -4442,3 +4442,190 @@ msgstr "Medalhão de bronze"
 #: scripts/ui/company_screen.gd
 msgid "%d  (+%d gear)"
 msgstr "%d  (+%d equip.)"
+
+# ---- Backgrounds (step 12a, GameData.BACKGROUNDS): who a character was before the company.
+
+msgid "Farmer"
+msgstr "Lavrador"
+
+msgid "Farmers"
+msgstr "Lavradores"
+
+msgid "Worked the fields from dawn to dusk. Strong back, no training."
+msgstr "Trabalhou nos campos do amanhecer ao anoitecer. Costas fortes, nenhum treino."
+
+msgid "Fisherman"
+msgstr "Pescador"
+
+msgid "Fishermen"
+msgstr "Pescadores"
+
+msgid "Nets, boats and cold mornings. Quick on their feet, steady in a storm."
+msgstr "Redes, barcos e manhãs frias. Pés ligeiros e calma na tempestade."
+
+msgid "Hunter"
+msgstr "Caçador"
+
+msgid "Hunters"
+msgstr "Caçadores"
+
+msgid "Lived off the forest with a bow. A keen eye and a patient hand."
+msgstr "Viveu da floresta com um arco. Olho atento e mão paciente."
+
+msgid "Woodcutter"
+msgstr "Lenhador"
+
+msgid "Woodcutters"
+msgstr "Lenhadores"
+
+msgid "Felled trees all their life. Swings an axe without thinking."
+msgstr "Derrubou árvores a vida toda. Brande um machado sem pensar."
+
+msgid "Miller"
+msgstr "Moleiro"
+
+msgid "Millers"
+msgstr "Moleiros"
+
+msgid "Hauled sacks of grain up and down the mill. Broad and slow."
+msgstr "Carregou sacos de grão moinho acima e abaixo. Corpo largo, passos lentos."
+
+msgid "Blacksmith"
+msgstr "Ferreiro"
+
+msgid "Blacksmiths"
+msgstr "Ferreiros"
+
+msgid "Years at the forge: arms like iron and a hammer that falls true."
+msgstr "Anos na forja: braços de ferro e um martelo que cai certeiro."
+
+msgid "Shepherd"
+msgstr "Pastor"
+
+msgid "Shepherds"
+msgstr "Pastores"
+
+msgid "Kept the flock from wolves on the hills. Light on their feet, used to long watches."
+msgstr "Guardou o rebanho dos lobos nas colinas. Pés leves e longas vigílias nas costas."
+
+msgid "Beggar"
+msgstr "Mendigo"
+
+msgid "Beggars"
+msgstr "Mendigos"
+
+msgid "Lived on scraps in the gutter. Cheap, frail and easily frightened."
+msgstr "Viveu de restos na sarjeta. Custa pouco, é frágil e se assusta à toa."
+
+msgid "Thief"
+msgstr "Ladrão"
+
+msgid "Thieves"
+msgstr "Ladrões"
+
+msgid "Picked locks and pockets in the alleys. Quick and hard to pin down."
+msgstr "Abriu fechaduras e bolsos nos becos. Ágil e difícil de encurralar."
+
+msgid "Robbed travellers on the roads. Knows how to fight dirty."
+msgstr "Roubava viajantes nas estradas. Sabe lutar sujo."
+
+msgid "Deserter"
+msgstr "Desertor"
+
+msgid "Deserters"
+msgstr "Desertores"
+
+msgid "Ran from a lord's army. Trained to fight, but quick to lose heart."
+msgstr "Fugiu do exército de um senhor. Tem treino para lutar, mas perde a coragem depressa."
+
+msgid "Stood guard on their town's walls. Holds a line and keeps a cool head."
+msgstr "Montou guarda nas muralhas da sua cidade. Segura uma linha e mantém a cabeça fria."
+
+msgid "Monk"
+msgstr "Monge"
+
+msgid "Monks"
+msgstr "Monges"
+
+msgid "Left the cloister for the road. Unshakable faith, little else."
+msgstr "Trocou o claustro pela estrada. Fé inabalável, e pouco mais."
+
+msgid "Retired mercenary"
+msgstr "Mercenário aposentado"
+
+msgid "Retired mercenaries"
+msgstr "Mercenários aposentados"
+
+msgid "Fought for coin in a dozen wars, then tried to settle down. It did not take."
+msgstr "Lutou por moedas em uma dúzia de guerras e tentou sossegar. Não deu certo."
+
+msgid "Squire"
+msgstr "Escudeiro"
+
+msgid "Squires"
+msgstr "Escudeiros"
+
+msgid "Served a knight and learned the sword in the yard. Never got the spurs."
+msgstr "Serviu a um cavaleiro e aprendeu a espada no pátio. Nunca ganhou as esporas."
+
+msgid "Sellsword"
+msgstr "Espada de aluguel"
+
+msgid "A professional soldier between contracts. Expensive, and worth it."
+msgstr "Um soldado de ofício entre contratos. Caro, e vale cada moeda."
+
+msgctxt "female"
+msgid "Farmer"
+msgstr "Lavradora"
+
+msgctxt "female"
+msgid "Fisherwoman"
+msgstr "Pescadora"
+
+msgctxt "female"
+msgid "Huntress"
+msgstr "Caçadora"
+
+msgctxt "female"
+msgid "Woodcutter"
+msgstr "Lenhadora"
+
+msgctxt "female"
+msgid "Miller"
+msgstr "Moleira"
+
+msgctxt "female"
+msgid "Blacksmith"
+msgstr "Ferreira"
+
+msgctxt "female"
+msgid "Shepherdess"
+msgstr "Pastora"
+
+msgctxt "female"
+msgid "Beggar"
+msgstr "Mendiga"
+
+msgctxt "female"
+msgid "Thief"
+msgstr "Ladra"
+
+msgctxt "female"
+msgid "Deserter"
+msgstr "Desertora"
+
+msgctxt "female"
+msgid "Nun"
+msgstr "Freira"
+
+msgctxt "female"
+msgid "Retired mercenary"
+msgstr "Mercenária aposentada"
+
+msgctxt "female"
+msgid "Squire"
+msgstr "Escudeira"
+
+msgctxt "female"
+msgid "Sellsword"
+msgstr "Espada de aluguel"

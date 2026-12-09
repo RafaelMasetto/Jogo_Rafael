@@ -182,6 +182,15 @@ func _run_legacy_ids() -> void:
 	var again := Combatant.from_dict(m)
 	_check(old != null and old.sex == "male" and old.hair_look >= 0 and old.hair_look == again.hair_look,
 		"old save: a man with a lasting hair look")
+	# Before version 21 everyone had a class: the company's swordsman becomes a retired mercenary, stats kept.
+	_check(old != null and old.background_id == "retired_mercenary" and old.kit_id == "" and old.title() == "Retired mercenary",
+		"old save: a swordsman is now a retired mercenary (%s)" % (old.background_id if old else ""))
+	var archer := Combatant.from_dict({"class_id": "archer", "weapon_id": "bow", "max_hp": 33, "hp": 30, "ranged_skill": 71})
+	_check(archer != null and archer.background_id == "hunter" and archer.ranged_skill == 71 and archer.max_hp == 33,
+		"old save: an archer is now a hunter, with the stats it had")
+	var guard := Combatant.from_dict({"class_id": "caravan_guard", "weapon_id": "sword"})
+	_check(guard != null and guard.kit_id == "caravan_guard" and guard.background_id == "retired_mercenary",
+		"old save: an escort's guard keeps its kit")
 	var woman := Combatant.create("spearman", RandomNumberGenerator.new(), false, "elf")
 	woman.sex = "female"
 	woman.hair_look = 3

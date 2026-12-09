@@ -63,8 +63,8 @@ func _make_battle(rocks: Array = []) -> Battle:
 
 
 ## Combatant with fixed stats (without the class's random variation).
-func _add_unit(b: Battle, class_id: String, team: int, cell: Vector2i) -> BattleUnit:
-	var c := Combatant.create(class_id, _rng, team == GameData.TEAM_ENEMY)
+func _add_unit(b: Battle, kit_id: String, team: int, cell: Vector2i) -> BattleUnit:
+	var c := Combatant.create(kit_id, _rng, team == GameData.TEAM_ENEMY)
 	c.melee_skill = 60
 	c.ranged_skill = 70
 	c.melee_defense = 10
@@ -232,7 +232,7 @@ func _test_injuries() -> void:
 	old.erase("resolve")
 	old.erase("injuries")
 	var migrated := Combatant.from_dict(old)
-	_check(migrated.resolve == int(GameData.CLASSES["swordsman"]["resolve"]), "an old save without Resolve uses the class's")
+	_check(migrated.resolve == int(GameData.KITS["swordsman"]["resolve"]), "an old save without Resolve uses the class's")
 	var bad := m.to_dict()
 	bad["injuries"] = [{"id": "wounded_arm", "stat": "hire_price", "amount": -10, "days_left": 3}, "junk"]
 	_check(Combatant.from_dict(bad).injuries.is_empty(), "an invalid injury in the save is dropped")
@@ -244,7 +244,9 @@ func _test_shields() -> void:
 	# Equip: shield only with a one-handed weapon; a two-handed weapon sends the shield to the stash.
 	Game.debug_seed = 31
 	Game.new_campaign()
-	var m: Combatant = Game.company[0]  # swordsman
+	var m: Combatant = Game.company[0]
+	for slot in ["right_hand", "chest", "head", "left_hand"]:  # the old swordsman's gear, whatever the dice gave
+		m.set_gear(slot, str(GameData.KITS["swordsman"][slot]))
 	_check(m.gear("left_hand") == "wooden_shield", "the swordsman starts with a shield")
 	_check(m.defense(false) == m.melee_defense + 10 and m.defense(true) == m.ranged_defense + 10, "wooden shield: +10 to both defenses")
 	Game.stash.clear()
@@ -566,7 +568,7 @@ func _test_races() -> void:
 		women["skeleton"] += int(Combatant.create("skeleton", dice, true).is_female())
 	_check(women["human"] > 70 and women["human"] < 130 and women["orc"] > 50 and women["orc"] < 110 and women["skeleton"] == 0,
 		"share of women (about 100, 80 and 0 in 200): %s" % women)
-	_check(Combatant.base_price("swordsman", "human") == 120 and Combatant.base_price("swordsman", "centaur") == 204,
+	_check(Combatant.base_price("retired_mercenary", "human") == 150 and Combatant.base_price("retired_mercenary", "centaur") == 255,
 		"the list price is multiplied by the race")
 	_check(Combatant.create("spearman", _rng, false, "race_that_does_not_exist").race_id == "human", "an unknown race becomes human")
 	human.equip("chainmail")
@@ -585,19 +587,19 @@ func _test_races() -> void:
 	_check(bird.can_fly(), "a winged in a gambeson flies")
 	_check(not dwarf.can_fly(), "only the winged fly")
 
-	# Stats: on average, the race adds what the table says (each one varies ±10%).
+	# Stats: the race changes none (step 12a), so dwarves and elves roll like humans of the same background.
 	var sums := {"human": [0, 0, 0], "dwarf": [0, 0, 0], "elf": [0, 0, 0]}
 	var n := 300
 	for race_id in sums:
 		for i in n:
-			var m := Combatant.create("spearman", _rng, false, race_id)
+			var m := Combatant.create_recruit("hunter", _rng, race_id)
 			sums[race_id][0] += m.resolve
 			sums[race_id][1] += m.ranged_skill
 			sums[race_id][2] += m.hire_price
 	var resolve_gap: float = (sums["dwarf"][0] - sums["human"][0]) / float(n)
 	var aim_gap: float = (sums["elf"][1] - sums["human"][1]) / float(n)
-	_check(absf(resolve_gap - 15.0) < 3.0, "dwarves: +15 Resolve on average (%.1f)" % resolve_gap)
-	_check(absf(aim_gap - 10.0) < 3.0, "elves: +10 Aim on average (%.1f)" % aim_gap)
+	_check(absf(resolve_gap) < 2.0, "dwarves: no more Resolve than humans (%.1f)" % resolve_gap)
+	_check(absf(aim_gap) < 2.0, "elves: no more Aim than humans (%.1f)" % aim_gap)
 	_check(sums["elf"][2] > sums["human"][2] * 1.4, "elves cost much more than humans")
 
 	# Forest-born: a tree does not block the elf's arrow; a rock does.
@@ -807,7 +809,7 @@ func _test_allies() -> void:
 	dead.hp = 0
 	var made := b._create_allies([{"class": "militia", "race": "dwarf"}, "militia_archer", {"class": "nobody"}, veteran, dead])
 	_check(made.size() == 3, "allies: two made, one kept, the unknown and the dead left out (%d)" % made.size())
-	_check(made[0].class_id == "militia" and made[0].race_id == "dwarf" and made[1].class_id == "militia_archer"
+	_check(made[0].kit_id == "militia" and made[0].race_id == "dwarf" and made[1].kit_id == "militia_archer"
 		and made[2] == veteran, "allies come with their class and race, and kept ones are the same people")
 	_check(not made[0].display_name.is_empty() and made[0].wage >= 0, "allies have names")
 
@@ -865,7 +867,7 @@ func _test_militia() -> void:
 		and battle["allies_kind"] == "militia" and battle["allies_from"] == town.display_name,
 		"the battle gets the town's militia (%s)" % [battle.get("allies", [])])
 	_check(battle["allies"] == again["allies"], "the same battle gets the same militia")
-	_check(battle["allies"].all(func(a): return GameData.CLASSES.has(a["class"]) and GameData.RACES.has(a["race"])),
+	_check(battle["allies"].all(func(a): return GameData.KITS.has(a["class"]) and GameData.RACES.has(a["race"])),
 		"each militiaman has a class and a race")
 	_check(Allies.militia_kind("castle") == "men_at_arms" and Allies.militia_classes("castle").has("man_at_arms")
 		and Allies.militia_classes("village").size() == 2 and Allies.militia_classes("city").size() == 4,

@@ -63,7 +63,8 @@ const WORLD_SCENE := "res://scenes/world_map.tscn"
 const BATTLE_SCENE := "res://scenes/battle.tscn"
 const MAX_COMPANY := 10
 const START_GOLD := 350
-const START_COMPANY := ["swordsman", "swordsman", "spearman", "archer"]
+## Backgrounds of the company a new campaign starts with (humans; see GameData.BACKGROUNDS).
+const START_COMPANY := ["retired_mercenary", "retired_mercenary", "militiaman", "hunter"]
 ## Fraction of max health recovered per day (traveling / camping).
 const HEAL_PER_DAY := 0.2
 const HEAL_PER_DAY_CAMPING := 0.4
@@ -275,8 +276,8 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	world = WorldState.new()
 	world.generate(rng, settings)
 	company.clear()
-	for class_id in START_COMPANY:
-		company.append(Combatant.create(class_id, rng, false))
+	for background_id in START_COMPANY:
+		company.append(Combatant.create_recruit(background_id, rng))
 	if debug_grant_xp > 0:
 		# Its own dice, so the world and the company stay the same as without the flag.
 		var dice := RandomNumberGenerator.new()
@@ -1839,8 +1840,8 @@ func militia_town(pos: Vector2) -> Town:
 ## Gold the enemies leave behind (each class has an average; beasts leave pelts and trophies).
 func _roll_gold_loot(classes: Array) -> int:
 	var loot := 0
-	for class_id in classes:
-		var base: int = GameData.CLASSES[class_id].get("loot", 15)
+	for kit_id in classes:
+		var base: int = GameData.KITS[kit_id].get("loot", 15)
 		loot += base + rng.randi_range(0, int(base * 0.5))
 	return loot
 
@@ -1891,7 +1892,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			var lair := world.lair_by_id(lair_id)
 			if lair != null:
 				# The garrison that survived holds the lair (the fallen are not replaced).
-				var holders: Array = report.get("enemies_left", []).filter(func(id): return GameData.CLASSES.has(str(id)))
+				var holders: Array = report.get("enemies_left", []).filter(func(id): return GameData.KITS.has(str(id)))
 				if holders.is_empty():
 					world.remove_lair(lair_id)
 					_lair_destroyed(lair)
@@ -1899,7 +1900,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 					lair.garrison = holders
 			var party := world.party_by_id(party_id)
 			if party != null:
-				var left: Array = report.get("enemies_left", []).filter(func(id): return GameData.CLASSES.has(str(id)))
+				var left: Array = report.get("enemies_left", []).filter(func(id): return GameData.KITS.has(str(id)))
 				if left.is_empty():
 					world.remove_party(party_id)
 				else:

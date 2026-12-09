@@ -262,7 +262,10 @@ func show_town(town: Town) -> void:
 		info.add_theme_constant_override("separation", 0)
 		var arms: String = tr("%s and shield") % tr(r.weapon()["name"]) if r.has_shield() else tr(r.weapon()["name"])
 		# Wrapped, not one line: a long name, class or weapon must not widen the window.
-		info.add_child(UIStyle.wrapped_label("%s  —  %s (%s)" % [r.display_name, r.full_title(), arms], 15, UIStyle.TEXT))
+		var who := UIStyle.wrapped_label("%s  —  %s (%s)" % [r.display_name, r.full_title(), arms], 15, UIStyle.TEXT)
+		who.tooltip_text = r.background_desc()  # the background in a few words, on hover
+		who.mouse_filter = Control.MOUSE_FILTER_PASS
+		info.add_child(who)
 		info.add_child(UIStyle.wrapped_label(tr("Health %d · Attack %d · Defense %d · Aim %d · Initiative %d · Armor %d · Resolve %d") % [
 			r.max_hp, r.melee_skill, r.melee_defense, r.ranged_skill, r.current_initiative(), r.total_armor(), r.current_resolve()], 13, UIStyle.MUTED))
 		var race_trait := GameData.race_trait(r.race_id)

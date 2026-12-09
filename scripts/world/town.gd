@@ -68,8 +68,8 @@ func refresh_recruits(rng: RandomNumberGenerator, day: int, extra := 0, xp := 0)
 	if count.y > 0:  # castles have no tavern
 		n += extra
 	for i in n:
-		var class_id: String = GameData.PLAYER_CLASSES[rng.randi() % GameData.PLAYER_CLASSES.size()]
-		var r := Combatant.create(class_id, rng, false, roll_race(rng))
+		var background_id := GameData.roll_background(kind, rng)
+		var r := Combatant.create_recruit(background_id, rng, roll_race(rng))
 		if xp > 0:
 			var levels := r.gain_xp(xp, rng)
 			r.hire_price = roundi(r.hire_price * (1.0 + 0.2 * levels))

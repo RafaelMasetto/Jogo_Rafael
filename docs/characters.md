@@ -34,7 +34,10 @@ Each background gives:
 First list to build *(draft)*: farmer, fisherman, hunter, woodcutter, miller, blacksmith, shepherd, beggar,
 thief, raider, deserter, retired mercenary, militiaman, squire, monk, sellsword. Enemies and allies come from
 backgrounds too (a raider is a *raider* background in raider gear; militia are *militiaman*), with their gear
-given by the warband or settlement rather than by a class.
+given by the warband or settlement rather than by a class. Built in 12a as *kits* (`GameData.KITS`, the old
+classes): each keeps its own tuned stats for now, and the kits of people name their background; moving their
+stats onto the background ranges is a balance pass for later. A recruit's price moves with how well they rolled
+inside the ranges (up to 40% either way).
 
 ## Races
 

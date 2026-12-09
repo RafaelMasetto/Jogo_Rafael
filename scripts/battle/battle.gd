@@ -39,7 +39,8 @@ const MAP_W := 12
 const MAP_H := 8
 const NO_CELL := Vector2i(-1000, -1000)
 
-const PLAYER_ARMY := ["swordsman", "swordsman", "spearman", "spearman", "archer"]
+## The standalone battle's company: backgrounds, as a new campaign would hire them.
+const PLAYER_ARMY := ["sellsword", "retired_mercenary", "militiaman", "squire", "hunter"]
 ## Race of each member of PLAYER_ARMY (in the standalone battle, to see all of them in action).
 const PLAYER_RACES := ["dwarf", "human", "centaur", "winged", "elf"]
 const ENEMY_ARMY := ["raider", "raider", "raider", "raider_archer", "raider_archer", "raider_chief"]
@@ -144,7 +145,7 @@ func _ready() -> void:
 		_log_vip()
 	else:
 		_build_scene(Game.debug_battle_terrain)  # --battle-terrain=K
-		_spawn_army(_create_army(PLAYER_ARMY, false, 0, PLAYER_RACES), GameData.TEAM_PLAYER)
+		_spawn_army(_create_recruits(PLAYER_ARMY, PLAYER_RACES), GameData.TEAM_PLAYER)
 		_ally_roster = _create_allies(Game.debug_allies)  # --allies=CLASS,CLASS...
 		_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		if Game.debug_vip and not _ally_roster.is_empty():  # --vip: the first ally must survive
@@ -173,12 +174,20 @@ func _ready() -> void:
 const GEAR_UPGRADE_CHANCE := [0.0, 0.2, 0.4, 0.6]
 
 
+## The standalone battle's company: a recruit of each background, of the race in the same place of "races".
+func _create_recruits(background_ids: Array, races: Array) -> Array:
+	var out: Array = []
+	for i in background_ids.size():
+		out.append(Combatant.create_recruit(background_ids[i], rng, races[i] if i < races.size() else "human"))
+	return out
+
+
 ## "races": the race of each one (in the same order); if missing, the class's race (human for most).
-func _create_army(class_ids: Array, is_enemy: bool, tier := 0, races: Array = []) -> Array:
+func _create_army(kit_ids: Array, is_enemy: bool, tier := 0, races: Array = []) -> Array:
 	var army: Array = []
-	for i in class_ids.size():
-		var race_id: String = races[i] if i < races.size() else GameData.class_race(class_ids[i])
-		var c := Combatant.create(class_ids[i], rng, is_enemy, race_id)
+	for i in kit_ids.size():
+		var race_id: String = races[i] if i < races.size() else GameData.kit_race(kit_ids[i])
+		var c := Combatant.create(kit_ids[i], rng, is_enemy, race_id)
 		if is_enemy:
 			c.upgrade_gear(rng, GEAR_UPGRADE_CHANCE[clampi(tier, 0, GEAR_UPGRADE_CHANCE.size() - 1)])
 		army.append(c)
@@ -196,10 +205,10 @@ func _create_allies(entries: Array) -> Array:
 				out.append(e)
 			continue
 		var spec: Dictionary = e if e is Dictionary else {"class": str(e)}
-		var class_id := str(spec.get("class", ""))
-		if not GameData.CLASSES.has(class_id):
+		var kit_id := str(spec.get("class", ""))
+		if not GameData.KITS.has(kit_id):
 			continue
-		out.append(Combatant.create(class_id, rng, false, str(spec.get("race", GameData.class_race(class_id)))))
+		out.append(Combatant.create(kit_id, rng, false, str(spec.get("race", GameData.kit_race(kit_id)))))
 	return out
 
 
@@ -1320,7 +1329,7 @@ func _adjacent_enemies(u: BattleUnit, cell: Vector2i) -> Array:
 func _morale_after_death(dead: BattleUnit) -> void:
 	if dead.data.is_object():
 		return  # a wagon broken open shakes nobody
-	var leader: bool = GameData.CLASSES[dead.data.class_id].get("leader", false)
+	var leader: bool = GameData.KITS.get(dead.data.kit_id, {}).get("leader", false)
 	if leader:
 		hud.log_message("[color=#f0c060]%s[/color]" % tr("The chief has fallen! The warband wavers."))
 	for u in units.duplicate():
@@ -1734,7 +1743,7 @@ func _enemies_left() -> Array:
 	var left: Array = []
 	for u in units + _escaped:
 		if u.team == GameData.TEAM_ENEMY and u.is_alive():
-			left.append(u.data.class_id)
+			left.append(u.data.kit_id)
 	return left
 
 

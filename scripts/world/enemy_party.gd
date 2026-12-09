@@ -20,7 +20,7 @@ var tier := 0
 var faction := "bandits"
 ## The lair it came from (Lair.id), or -1.
 var lair_id := -1
-var army: Array = []         # class ids (see GameData.CLASSES)
+var army: Array = []         # class ids (see GameData.KITS)
 var leader: Combatant        # used only for the token's look
 var pos := Vector2.ZERO
 var home := Vector2i.ZERO
@@ -50,18 +50,18 @@ static func create(new_id: int, new_tier: int, rng: RandomNumberGenerator, new_f
 
 ## The class whose look stands for the warband on the map: its chief if it has one, else the first.
 func leader_class() -> String:
-	for class_id in army:
-		if GameData.CLASSES[class_id].get("leader", false):
-			return class_id
+	for kit_id in army:
+		if GameData.KITS[kit_id].get("leader", false):
+			return kit_id
 	return army[0] if not army.is_empty() else "raider"
 
 
-## The class of its chief (a fighter marked "leader" in GameData.CLASSES), or "" if it has none:
+## The class of its chief (a fighter marked "leader" in GameData.KITS), or "" if it has none:
 ## beasts follow the strongest of the pack, and a band whose chief fell has none.
 func chief_class() -> String:
-	for class_id in army:
-		if GameData.CLASSES[class_id].get("leader", false):
-			return class_id
+	for kit_id in army:
+		if GameData.KITS[kit_id].get("leader", false):
+			return kit_id
 	return ""
 
 
@@ -87,8 +87,8 @@ func rough_army() -> String:
 ## without counting them: "Some (Orc Warriors, Orc Archers)".
 static func rough_summary(classes: Array) -> String:
 	var kinds: Array = []
-	for class_id in classes:
-		var plural := GameData.class_plural(class_id)
+	for kit_id in classes:
+		var plural := GameData.kit_plural(kit_id)
 		if not kinds.has(plural):
 			kinds.append(plural)
 	return "%s (%s)" % [GameData.size_word(classes.size()), ", ".join(kinds)]
@@ -97,16 +97,16 @@ static func rough_summary(classes: Array) -> String:
 static func summarize(classes: Array) -> String:
 	var counts := {}
 	var order: Array = []
-	for class_id in classes:
-		if not counts.has(class_id):
-			counts[class_id] = 0
-			order.append(class_id)
-		counts[class_id] += 1
+	for kit_id in classes:
+		if not counts.has(kit_id):
+			counts[kit_id] = 0
+			order.append(kit_id)
+		counts[kit_id] += 1
 	var parts: Array = []
-	for class_id in order:
-		var info: Dictionary = GameData.CLASSES[class_id]
-		var n: int = counts[class_id]
-		parts.append("%d %s" % [n, GameData.class_title(class_id) if n == 1 else GameData.class_plural(class_id)])
+	for kit_id in order:
+		var info: Dictionary = GameData.KITS[kit_id]
+		var n: int = counts[kit_id]
+		parts.append("%d %s" % [n, GameData.kit_title(kit_id) if n == 1 else GameData.kit_plural(kit_id)])
 	return ", ".join(parts)
 
 
@@ -210,9 +210,9 @@ static func from_dict(d: Dictionary) -> EnemyParty:
 	if not GameData.FACTIONS.has(p.faction):
 		p.faction = "bandits"
 	p.lair_id = int(d.get("lair_id", -1))
-	for class_id in d.get("army", []):
-		if GameData.CLASSES.has(str(class_id)):
-			p.army.append(str(class_id))
+	for kit_id in d.get("army", []):
+		if GameData.KITS.has(str(kit_id)):
+			p.army.append(str(kit_id))
 	var leader_data = d.get("leader")
 	if leader_data is Dictionary:
 		p.leader = Combatant.from_dict(leader_data)

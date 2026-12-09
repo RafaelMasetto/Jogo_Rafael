@@ -103,10 +103,7 @@ func _test_talent_tree() -> void:
 	for armor_id in GameData.ARMORS:
 		var a: Dictionary = GameData.ARMORS[armor_id]
 		_check((a["slot"] == "chest") == a.has("type"), "%s: body armors and only they have a light/heavy type" % armor_id)
-	for class_id in GameData.PLAYER_CLASSES:
-		for branch in GameData.CLASSES[class_id].get("branches", []):
-			_check(GameData.TALENT_BRANCHES.has(branch), "%s suggests a real branch (%s)" % [class_id, branch])
-		_check(GameData.CLASSES[class_id].get("branches", []).size() == 3, "%s suggests 3 branches" % class_id)
+	_test_backgrounds_data()
 	# The old talents keep the levels they had before the tree.
 	var old_levels := {"sturdy": 2, "quick_learner": 2, "broad_back": 2, "fleet_footed": 2, "shieldbearer": 2,
 		"arcing_shot": 2, "fearless": 4, "sentinel": 4, "eagle_eye": 4, "brute_force": 6, "executioner": 6, "war_cry": 6}
@@ -156,7 +153,10 @@ func _test_talent_tree() -> void:
 
 func _test_gear() -> void:
 	_new_campaign(12)
-	var m: Combatant = Game.company[0]  # swordsman: sword, chainmail, helmet, wooden shield
+	var m: Combatant = Game.company[0]
+	# The old swordsman's gear (a recruit's depends on the dice): sword, chainmail, helmet, wooden shield.
+	for slot in ["right_hand", "chest", "head", "left_hand"]:
+		m.set_gear(slot, str(GameData.KITS["swordsman"][slot]))
 	_check(m.gear("right_hand") == "sword" and m.gear("chest") == "chainmail" and m.gear("head") == "helmet" and m.gear("left_hand") == "wooden_shield", "the class's starting gear")
 	_check(m.total_armor() == 4 and m.gear_weight() == 11, "armor 4 and weight 11 (chainmail + helmet + shield)")
 	_check(m.current_initiative() == m.initiative - 11, "weight takes off initiative")
@@ -190,13 +190,13 @@ func _test_slots() -> void:
 		_check(GameData.GEAR_SLOTS.has(GameData.item_slot(id)) and GameData.item_slot(id) != "right_hand", "%s goes in a known slot" % id)
 	for id in GameData.WEAPONS:
 		_check(GameData.item_slot(id) == "right_hand", "%s goes in the right hand" % id)
-	for class_id in GameData.CLASSES:
-		var c: Dictionary = GameData.CLASSES[class_id]
+	for kit_id in GameData.KITS:
+		var c: Dictionary = GameData.KITS[kit_id]
 		for key in ["weapon", "body", "shield"]:
-			_check(not c.has(key), "class %s: no old gear key %s" % [class_id, key])
+			_check(not c.has(key), "class %s: no old gear key %s" % [kit_id, key])
 		for slot in ["chest", "head", "left_hand"]:
 			var id := str(c.get(slot, ""))
-			_check(id == "" or GameData.item_slot(id) == slot, "class %s: %s in its own slot" % [class_id, id])
+			_check(id == "" or GameData.item_slot(id) == slot, "class %s: %s in its own slot" % [kit_id, id])
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8
@@ -265,12 +265,12 @@ func _test_legs_and_feet() -> void:
 	rng.seed = 21
 	var born := {"orc_warrior": ["hide_leggings", "fur_boots"], "goblin_skirmisher": ["patched_trousers", "foot_wraps"],
 		"skeleton": ["grave_rags", "rotted_boots"], "draugr": ["grave_rags", "rotted_boots"], "archer": ["wool_trousers", "leather_boots"]}
-	for class_id in born:
-		if not GameData.CLASSES.has(class_id):
-			_check(false, "class %s exists" % class_id)
+	for kit_id in born:
+		if not GameData.KITS.has(kit_id):
+			_check(false, "class %s exists" % kit_id)
 			continue
-		var c := Combatant.create(class_id, rng, true)
-		_check([c.gear("legs"), c.gear("feet")] == born[class_id], "%s is born in %s" % [class_id, born[class_id]])
+		var c := Combatant.create(kit_id, rng, true)
+		_check([c.gear("legs"), c.gear("feet")] == born[kit_id], "%s is born in %s" % [kit_id, born[kit_id]])
 	_check(Combatant.create("spearman", rng, false, "centaur").gear("legs") == "", "a centaur wears no trousers")
 	_check(Combatant.create("wolf", rng, true).equipment.keys() == ["right_hand"], "a wolf wears nothing")
 
@@ -352,7 +352,7 @@ func _test_accessories() -> void:
 	_check(Game.unequip_to_stash(m, "accessory") and m.current_resolve() == resolve, "taken off, the bonus goes")
 
 	# The raider chief wears the amulet and is as brave as before it (class Resolve 50 + 10).
-	_check(int(GameData.CLASSES["raider_chief"]["resolve"]) == 50, "the chief's class Resolve is 50")
+	_check(int(GameData.KITS["raider_chief"]["resolve"]) == 50, "the chief's class Resolve is 50")
 	var chief := Combatant.create("raider_chief", rng, true)
 	_check(chief.gear("accessory") == "bone_amulet" and chief.current_resolve() == chief.resolve + 10, "the raider chief wears a bone amulet")
 
@@ -518,7 +518,10 @@ func _test_saves() -> void:
 	var old := before.duplicate(true)
 	old.erase("stash")
 	for cd in old["company"]:
-		cd["weapon_id"] = cd["equipment"]["right_hand"]  # version 1 had only the weapon
+		cd["weapon_id"] = "sword"  # version 1 had only the weapon, and a class: everyone a swordsman here
+		cd["class_id"] = "swordsman"
+		cd.erase("kit_id")
+		cd.erase("background_id")
 		cd.erase("equipment")
 		cd.erase("level_ups")
 		cd.erase("level_rolls")
@@ -537,7 +540,8 @@ func _test_saves() -> void:
 	_write_json("slot_2", old)
 	_check(Game.load_game("slot_2", false), "a version 1 save loads")
 	var first: Combatant = Game.company[0]
-	var cls: Dictionary = GameData.CLASSES[first.class_id]
+	var cls: Dictionary = GameData.KITS["swordsman"]
+	_check(first.background_id == "retired_mercenary" and first.kit_id == "", "an old swordsman is a retired mercenary now")
 	_check(first.gear("chest") == cls["chest"] and first.gear("head") == cls["head"] and first.gear("left_hand") == cls.get("left_hand", ""), "an old save gets the class's gear")
 	_check(first.current_initiative() == 100, "the old save's initiative stays the same in battle")
 	_check(Game.stash.is_empty(), "an old save starts with an empty stash")
@@ -615,12 +619,12 @@ func _test_art() -> void:
 	var heights := {}
 	var images := {}
 	for race_id in GameData.RACES:
-		for class_id in GameData.PLAYER_CLASSES:
+		for kit_id in ["swordsman", "spearman", "archer"]:
 			for head in ["", "hood", "closed_helmet"]:
-				var c := Combatant.create(class_id, rng, false, race_id)
+				var c := Combatant.create(kit_id, rng, false, race_id)
 				c.set_gear("head", head)
 				var tex := PixelArt.unit_texture(c, GameData.TEAM_ENEMY)
-				_check(tex != null and tex.get_width() > 0, "figure of %s %s %s" % [race_id, class_id, head])
+				_check(tex != null and tex.get_width() > 0, "figure of %s %s %s" % [race_id, kit_id, head])
 		# The same spearman (a man, with the same gear) in each race: PixelLab layers or the code drawing.
 		var plain := Combatant.create("spearman", rng, false, race_id)
 		plain.hair_color = Color("5a3a22")
@@ -648,7 +652,7 @@ func _test_art() -> void:
 		var info: Dictionary = Paperdoll._sets()[set_id]
 		for look in info["hair"].size():
 			var c := Combatant.new()
-			c.class_id = "swordsman"
+			c.kit_id = "swordsman"
 			c.race_id = set_id.get_slice("_", 0)
 			c.sex = "female" if set_id.ends_with("_female") else "male"
 			c.set_gear("right_hand", "sword")
@@ -759,6 +763,8 @@ func _test_art() -> void:
 func _test_company_ui() -> void:
 	_new_campaign(16)
 	var m: Combatant = Game.company[0]
+	for slot in ["right_hand", "chest", "head", "left_hand"]:  # the old swordsman's gear, whatever the dice gave
+		m.set_gear(slot, str(GameData.KITS["swordsman"][slot]))
 	m.gain_xp(120, Game.rng)
 	Game.stash.clear()
 	Game.stash.append("axe")
@@ -881,3 +887,72 @@ func _make_showcase() -> void:
 	Game.stash.append_array(["silver_ring", "bone_amulet", "axe", "leather_armor", "greatsword", "longbow", "hood", "wooden_shield", "leather_leggings"])
 	Game.save_game("slot_3")
 	print("Showcase saved to %s" % SaveSystem.slot_path("slot_3"))
+
+
+## Step 12a: every background is whole (seven stat ranges, real gear, branches, a pool size, somewhere to show up),
+## recruits roll inside the ranges, and races no longer change stats.
+func _test_backgrounds_data() -> void:
+	var stats := ["max_hp", "melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve"]
+	var kinds := ["village", "town", "city"]
+	for id in GameData.BACKGROUNDS:
+		var b: Dictionary = GameData.BACKGROUNDS[id]
+		_check(b.has("name") and b.has("plural") and b.has("desc"), "background %s: names and a description" % id)
+		var ranges: Dictionary = b.get("stats", {})
+		_check(ranges.size() == 7, "background %s: a range for each of the seven stats" % id)
+		for stat in stats:
+			var span: Array = ranges.get(stat, [1, 0])
+			_check(int(span[0]) <= int(span[1]), "background %s: %s's min is not above its max" % [id, stat])
+		for stat in b.get("bonus", {}):
+			_check(stats.has(stat), "background %s: a bonus to a real stat (%s)" % [id, stat])
+		var pool := int(b.get("skill_pool", 0))
+		_check(pool >= 18 and pool <= 40, "background %s: a skill pool of 18 to 40 (%d)" % [id, pool])
+		_check(int(b.get("price", 0)) > 0, "background %s: a price" % id)
+		_check(GameData.WEAPONS.has(str(b.get("right_hand", ""))), "background %s: a real weapon" % id)
+		for w in b.get("weapons", []):
+			_check(GameData.WEAPONS.has(str(w)), "background %s: real weapons to pick from (%s)" % [id, w])
+		for slot in ["chest", "head", "left_hand"]:
+			var item := str(b.get(slot, ""))
+			_check(item == "" or GameData.item_slot(item) == slot, "background %s: %s fits the %s" % [id, item, slot])
+		var branches: Array = b.get("branches", [])
+		_check(branches.size() == 3, "background %s suggests 3 branches" % id)
+		for branch in branches:
+			_check(GameData.TALENT_BRANCHES.has(branch), "background %s suggests a real branch (%s)" % [id, branch])
+		for kind in b.get("where", {}):
+			_check(kinds.has(kind), "background %s shows up in a real kind of settlement (%s)" % [id, kind])
+	for kind in kinds:
+		var seen := {}
+		var dice := RandomNumberGenerator.new()
+		dice.seed = 12
+		for i in 300:
+			seen[GameData.roll_background(kind, dice)] = true
+		_check(seen.size() >= 6, "a %s's tavern offers many backgrounds (%d)" % [kind, seen.size()])
+	for kit_id in GameData.KITS:
+		var bg := str(GameData.KITS[kit_id].get("background", ""))
+		_check(bg == "" or GameData.BACKGROUNDS.has(bg), "kit %s names a real background" % kit_id)
+
+	# Recruits: inside the ranges plus the bonus, the background as title, no kit; the race changes no stat.
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 7
+	for id in GameData.BACKGROUNDS:
+		var b: Dictionary = GameData.BACKGROUNDS[id]
+		for race_id in ["human", "dwarf", "elf", "centaur", "winged"]:
+			var r := Combatant.create_recruit(id, dice, race_id)
+			var inside := true
+			for stat in stats:
+				var span: Array = b["stats"][stat]
+				var bonus := int(b.get("bonus", {}).get(stat, 0))
+				var value := int(r.get(stat))
+				if value < int(span[0]) + bonus or value > int(span[1]) + bonus:
+					inside = false
+			_check(inside, "a %s %s rolls every stat inside the background's ranges" % [race_id, id])
+			_check(r.kit_id == "" and r.background_id == id and r.hp == r.max_hp, "a %s recruit has a background, no kit" % id)
+			var list := Combatant.base_price(id, race_id)
+			_check(r.hire_price >= maxi(20, floori(list * 0.6)) and r.hire_price <= ceili(list * 1.4) and r.wage >= 3,
+				"a %s %s asks within 40%% of the list price (%d of %d)" % [race_id, id, r.hire_price, list])
+	var hunter := Combatant.create_recruit("hunter", dice)
+	hunter.sex = "female"
+	_check(hunter.title() == "Huntress", "a woman's form of the background (%s)" % hunter.title())
+	var dwarf := Combatant.create_recruit("farmer", dice, "dwarf")
+	_check(dwarf.full_title() == "Dwarf Farmer", "race and background in the title (%s)" % dwarf.full_title())
+	for race_id in GameData.RACES:
+		_check(not GameData.RACES[race_id].has("mods"), "race %s changes no stat" % race_id)

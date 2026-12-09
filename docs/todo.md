@@ -7,19 +7,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 8d, icons and the missing-art list, and with it all of step 8, seven equipment slots
-  (2026-12-09; the last save version is 20, from 8c).
+- **Last finished:** step 12a, backgrounds replace classes (2026-12-09, save version 21). Before it, step 8d and
+  all of step 8, seven equipment slots.
 - **In progress:** nothing half done in the game code.
 - **Also finished:** steps 10b and 10c (2026-12-09): the human man's figure is animated in battle (idle, walk,
   recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); every other set breathes as
   before. Attacks and deaths stay tweens (the owner's choice), to be made better in 10e.
 - **Next:** 10d (the other 13 masters' animations, about 40 PixelLab generations, waits for the owner's yes), 10e
   (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield). In the game
-  code: **step 12, the new character foundations** (no classes: background, race, traits, Prowess and skills;
-  the design is `docs/characters.md`), which takes in step 11. The art still missing
+  code: **step 12b, traits** (the design of all of step 12 is `docs/characters.md`). The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8 and 10c. Worth a battle to
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c and 12a (the tavern's
+  backgrounds and their prices, a new campaign's company, an old save loading). Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
   slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve);
@@ -273,6 +273,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     the attack and the fall are the old tweens; sets with no animations breathe as before. Only the human man so
     far;
   - the progression test at 1430 checks.
+- **Step 12a: backgrounds replace classes** (save version 21, `GameData.BACKGROUNDS`, `GameData.KITS`):
+  - there are no classes: a recruit is a background and a race. 16 backgrounds (farmer, fisherman, hunter,
+    woodcutter, miller, blacksmith, shepherd, beggar, thief, raider, deserter, militiaman, monk, retired
+    mercenary, squire, sellsword), each with a range for every stat, a few flat bonuses, a skill pool size (18 to
+    40, used in 12d), a price, starting gear, three suggested branches and how often each kind of settlement
+    has them; the tavern rolls them by settlement (`GameData.roll_background`); the title under a name is the
+    background, in a woman's form where there is one;
+  - a recruit's price moves with how well they rolled inside the ranges, up to 40% either way;
+  - races change no stat any more (their `mods` are gone); they keep price, looks, names and their trait;
+  - the old classes are now *kits* (`CLASSES` → `KITS`, `class_id` → `kit_id`): the ready-made fighters of the
+    enemies, the allies and the beasts, with their own tuned stats; the kits of people name a background;
+    company members have no kit;
+  - a new campaign starts with two retired mercenaries, a militiaman and a hunter; the standalone battle's company
+    is a sellsword, a retired mercenary, a militiaman, a squire and a hunter;
+  - the background's line on the Company and battle sheets, and on hover in the tavern;
+  - older saves: swordsmen and spearmen become retired mercenaries, archers hunters, stats kept; escort allies
+    keep their kit;
+  - the progression test checks every background and recruit (2068+ checks), the save test the old classes, the
+    translation test every background in both languages and its woman's form.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -461,7 +480,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     and number, is `docs/characters.md`). A character is a **background** (farmer, fisherman, retired
     mercenary, raider...) and a **race**, with **traits**, **Prowess** and **skills**. In parts, each played,
     tested and committed on its own:
-    - **12a. Backgrounds replace classes.** `GameData.BACKGROUNDS`: stat ranges (min-max), flat bonuses, skill
+    - ~~**12a. Backgrounds replace classes.**~~ Done (see *Done*). `GameData.BACKGROUNDS`: stat ranges (min-max), flat bonuses, skill
       pool size (about 20 untrained to 40 highly trained), price, wage, starting gear, where they show up. A
       first list of about 16. Recruits are rolled from them; the title under a name is the background. Races
       lose their stat `mods`. Enemies and allies become a background plus the gear their warband or settlement

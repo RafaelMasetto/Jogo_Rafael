@@ -163,7 +163,7 @@ or just open `project.godot` in an installed Godot 4.7.
   (or the *Talent tree* button on the sheet, any time) shows **12 branches of 3 talents**, unlocking at
   levels 2, 4 and 6; a talent needs the one before it in its branch. Weapon branches work only while
   wielding that type of weapon, armor branches only in that armor (or with a shield), and the three
-  role branches always. Each class has three branches that fit it (marked ◆), and the tree says which
+  role branches always. Each background has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Talents that the current gear switches off are greyed out.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of
@@ -249,19 +249,47 @@ turn standing still, but armor takes more off its weak blows.
 | Skirmisher | always | Fleet-footed: free attacks against them −25 to hit | Flanker: +10 to hit if an ally is already next to the target | Executioner: +30% damage below half health |
 | Veteran | always | Quick learner: +20% XP | Fearless: +10 Resolve, never flees | War cry: ability (5 AP, once per battle), morale up one step within 3 tiles |
 
+### Backgrounds
+
+There are no classes. A recruit is a **background** (who they were before the company) and a **race**: *Dwarf
+Farmer*, *Elf Hunter*, *Retired mercenary*... (the plan for traits, Prowess and skills is in `docs/characters.md`).
+The background decides the starting stats: each one has a range for every stat, and a recruit rolls inside it
+(some add a small flat bonus). It also decides the starting gear, the price (the better the rolls, the dearer;
+the wage is a tenth of the price), the three skill branches that suit them and where they show up. Hover over a
+recruit's name in the tavern to read the background; the sheet says it too.
+
+| Background | Trained? | Shows up in | Strong in | Starts with |
+|---|---|---|---|---|
+| Farmer, Miller | no | villages | Health | a club, spear or cleaver |
+| Fisherman, Shepherd | no | villages | Initiative | a spear, club or dagger |
+| Woodcutter | no | villages | Health, Attack | an axe |
+| Beggar | no | towns, cities | nothing; very cheap | a dagger |
+| Hunter | some | anywhere | Aim, Initiative | a bow, gambeson, hood |
+| Blacksmith | some | towns, cities | Health (+3), Attack, Resolve | a war hammer, gambeson |
+| Thief | some | towns, cities | Initiative, both Defenses | a dagger, gambeson, hood |
+| Monk | some | anywhere, rarely | Resolve (+5) | a club, gambeson, hood |
+| Militiaman | some | villages, towns | Defense (+2), Resolve | a spear, gambeson, hood, maybe a shield |
+| Raider, Deserter | yes | anywhere, rarely | Attack; deserters lose heart | an axe or a spear, light armor |
+| Retired mercenary | yes | towns, cities | Attack, Defense, Resolve | a sword, spear or axe, leather, helmet, often a shield |
+| Squire | yes | towns, cities | Attack, Defense, Initiative | a sword, leather, helmet, shield |
+| Sellsword | highly | towns, cities | everything; the dearest | a sword, axe or spear, chainmail, helmet, often a shield |
+
+The untrained draw a skill tree of about 20 skills, the highly trained about 40 (step 12d). A new campaign starts
+with two retired mercenaries, a militiaman and a hunter. Enemies and allies are *kits* (raider, orc warrior,
+militia...): ready-made fighters with their own tuned stats and gear; the kits of people name their background.
+
 ### Races
 
-The class is the trade (swordsman, spearman or archer) and the race comes on top of it: *Dwarf Swordsman*,
-*Elf Archer*, *Centaur Spearman*... The race changes the stats, the price (the wage is always 10% of the price)
-and the look, and gives a **trait**. Hover over the trait (tavern and battle sheet) to read what it does.
+The race changes **no stat**: the background does. It changes the price, the look and the names, and gives a
+**trait**. Hover over the trait (tavern and battle sheet) to read what it does.
 
-| Race | In the tavern | Price | Stats | Trait |
-|---|---|---|---|---|
-| Humans | common | x1 | - | **Versatile**: +10% XP |
-| Dwarves | uncommon | x1.3 | Health +6, Resolve +15, Initiative -15 | **Thick skin**: +1 natural armor |
-| Elves | rare | x1.6 | Aim +10, Initiative +10, Health -4 | **Forest-born**: trees do not block their ranged attacks |
-| Centaurs | rare | x1.7 | Health +10, Defense -5, Initiative +5 | **Gallop**: the first 2 tiles of each turn cost no AP |
-| Winged | rare | x1.7 | Initiative +10, Health -4, Ranged Def. -10 | **Flight** |
+| Race | In the tavern | Price | Trait |
+|---|---|---|---|
+| Humans | common | x1 | **Versatile**: +10% XP |
+| Dwarves | uncommon | x1.3 | **Thick skin**: +1 natural armor |
+| Elves | rare | x1.6 | **Forest-born**: trees do not block their ranged attacks |
+| Centaurs | rare | x1.7 | **Gallop**: the first 2 tiles of each turn cost no AP |
+| Winged | rare | x1.7 | **Flight** |
 
 - **Flight** (winged): flies over rocks, trees and other people, but cannot stop on top of them.
   Leaving an enemy's side still gives a free attack; if it hits up there, the winged lands on the next free tile
@@ -274,7 +302,7 @@ and the look, and gives a **trait**. Hover over the trait (tavern and battle she
   The settlement window shows its people. Castles have only soldiers and servants.
 - The starting company is human; so are the bandits. Orcs, goblins, skeletons and draugr are enemy races only.
 - **Men and women**: half of the recruits of every race are women (40% of orcs and goblins), with their own
-  names, and in Portuguese their titles and epithets take the woman's form (*Lanceira*, *Espadachim Anã*,
+  names, and in Portuguese their titles and epithets take the woman's form (*Pescadora*, *Lavradora Anã*,
   *a Ruiva*). Centaurs and the undead are all men until they have a woman's art. Each person also has one of
   their race's looks (hair, beard, feathers or war paint): see *Figures* below.
 
@@ -316,6 +344,8 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
 - Version 6 translated the game to English; older saves are migrated automatically.
 - Version 7 added the world settings, climate, rivers, settlement kinds and noble houses. Older saves load as
   the old 56x36 temperate map, with every town a free town.
+- Version 21 took the classes away (step 12a): the company's swordsmen and spearmen load as retired mercenaries
+  and its archers as hunters, with the stats, gear, level and talents they had.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with
@@ -508,7 +538,7 @@ scenes/world_map.tscn         world map
 scenes/battle.tscn            battle
 scripts/
   autoload/game.gd            campaign state: company, gold, time, contracts, scene changes, save/load
-  data/game_data.gd           weapons, armor, shields, classes, races, enemy factions, XP, talents, morale,
+  data/game_data.gd           weapons, armor, shields, backgrounds, kits, races, enemy factions, XP, talents, morale,
                               injuries, prices, names  ← balancing lives here
   data/combatant.gd           a combatant's sheet (stats, gear and shield, XP, levels and talents, injuries, wage)
   data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
@@ -596,7 +626,7 @@ A new talent is an entry in `GameData.TALENTS` with its branch and tier. A bonus
 its `"mods"` (the keys in `GameData.TALENT_MOD_KEYS`, applied through `Combatant.talent_mod()`); anything else
 needs its own rule (search for `has_talent`). A new branch is an entry in `GameData.TALENT_BRANCHES`: its
 `"when"` is a weapon type (the `"family"` on each weapon), `"light"`, `"heavy"`, `"shield"` or `""` (always).
-Classes list the branches that suit them in `"branches"`.
+Backgrounds list the branches that suit them in `"branches"`.
 
 ### Figures (PixelLab paper dolls)
 
@@ -764,7 +794,7 @@ Each part of the campaign knows how to convert itself for the save with `to_dict
 
 The code, comments and data are written in English. Every text players see goes through `tr("...")` (in
 methods) or `Loc.t("...")` (in static functions); the data tables stay in English and are translated where they
-are shown (`GameData.item_name()`, `class_title()`, `talent_name()`...). The translations live in
+are shown (`GameData.item_name()`, `Combatant.title()`, `talent_name()`...). The translations live in
 `locale/<language>.po` (gettext: `msgid` is the English text, `msgstr` the translation), registered in
 `project.godot` under `[internationalization]`.
 
@@ -832,7 +862,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--enemies=FACTION[:TIER]`: (standalone battle) fights that faction (`bandits`, `orcs`, `goblins`, `undead`,
   `wolves`, `spiders`) at that strength (0 to 3; default 2)
 - `--allies[=CLASS,CLASS...]`: (standalone battle) allies fight beside the company (`militia`,
-  `militia_archer`, `man_at_arms`, or any class; default two militia and a militia archer)
+  `militia_archer`, `man_at_arms`, or any kit; default two militia and a militia archer)
 - `--vip`: (standalone battle, with `--allies`) the first ally must survive, as an escort's client:
   `--allies=merchant,caravan_guard,caravan_guard --vip`, or a cargo's wagon: `--allies=cargo_wagon --vip`
 - `--battle-climate=C`: (standalone battle) the battlefield's climate: `temperate` (default), `snow` or `desert`
@@ -933,8 +963,8 @@ The working list, step by step, is in `docs/todo.md`.
 - **World**: escort and village defense contracts, food, events with choices.
 - **Combat, part 2**: terrain height, special attacks per weapon (the axe's wide swing, the shield bash,
   aimed shot), positioning before the fight.
-- **Progression, part 3**: talent trees of their own for each class and weapon (the basic tree is in), talents
-  with their own abilities (aimed shot, shield bash), personality traits on recruits.
+- **Characters** (step 12, `docs/characters.md`): traits, Prowess and a personal skill pool for every character,
+  skills with their own abilities (aimed shot, shield bash).
 - **New races**: a brainstorm of more unusual, out-of-the-box races.
 - **Final art and sound** (the current art is a placeholder and easy to swap).
 - **Options**: volume, fullscreen, "ironman" mode (a single save, no going back).

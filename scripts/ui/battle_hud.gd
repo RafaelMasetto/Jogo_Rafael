@@ -786,6 +786,8 @@ func open_sheet(u: BattleUnit) -> void:
 	info.add_theme_constant_override("separation", 2)
 	info.add_child(UIStyle.label(d.display_name, 22, UIStyle.GOLD))
 	info.add_child(UIStyle.wrapped_label(tr("%s  ·  Level %d  ·  %s") % [d.full_title(), d.level, _side_text(u)], 14))
+	if d.background_desc() != "":
+		info.add_child(UIStyle.wrapped_label(d.background_desc(), 13, UIStyle.MUTED))
 	var bar := UIStyle.hp_bar(d.hp, d.max_hp, Vector2(0, 12))
 	bar.add_theme_stylebox_override("fill", UIStyle.flat(GameData.hp_color(float(d.hp) / float(d.max_hp))))
 	info.add_child(bar)

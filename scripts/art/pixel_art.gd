@@ -619,8 +619,8 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	var doll := Paperdoll.texture(c)
 	if doll != null:
 		return doll
-	var look: Dictionary = GameData.CLASSES[c.class_id]["look"]
-	var key := "unit|%s|%s|%s|%d|%s" % [c.race_id, c.class_id, c.gear_key(), team, c.hair_color.to_html()]
+	var look: Dictionary = GameData.KITS.get(c.kit_id, {}).get("look", {})
+	var key := "unit|%s|%s|%s|%d|%s" % [c.race_id, c.kit_id + c.background_id, c.gear_key(), team, c.hair_color.to_html()]
 	if _cache.has(key):
 		return _cache[key]
 

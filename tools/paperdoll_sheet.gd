@@ -84,7 +84,7 @@ func _init() -> void:
 
 func _person(set_id: String, outfit: Array) -> Combatant:
 	var c := Combatant.new()
-	c.class_id = "swordsman"
+	c.kit_id = "swordsman"
 	c.race_id = set_id.get_slice("_", 0)
 	c.sex = "female" if set_id.ends_with("_female") else "male"
 	c.set_gear("right_hand", outfit[0])

@@ -63,13 +63,13 @@ func _test_warbands() -> void:
 			for i in 20:
 				var army := GameData.roll_army(faction, tier, _rng)
 				total += army.size()
-				if army.is_empty() or not army.all(func(id): return GameData.CLASSES.has(id)):
+				if army.is_empty() or not army.all(func(id): return GameData.KITS.has(id)):
 					_failures.append("%s tier %d: a bad army %s" % [faction, tier, army])
 			sizes.append(total / 20.0)
 			var p := EnemyParty.create(1, tier, _rng, faction)
 			_check(p.faction == faction and p.tier == tier and not p.army.is_empty(), "%s tier %d: the warband builds" % [faction, tier])
 			_check(p.display_name != "" and not p.display_name.contains("%"), "%s: the warband has a name (%s)" % [faction, p.display_name])
-			_check(p.leader != null and p.army.has(p.leader.class_id), "%s: its token is one of its own" % faction)
+			_check(p.leader != null and p.army.has(p.leader.kit_id), "%s: its token is one of its own" % faction)
 		_check(sizes[GameData.MAX_TIER] > sizes[0], "%s: stronger tiers are bigger (%s)" % [faction, sizes])
 	var orcs := EnemyParty.create(1, 2, _rng, "orcs")
 	_check(orcs.display_name.ends_with("'s warband") and orcs.leader.race_id == "orc", "orc bands are named after their warlord")
@@ -78,22 +78,22 @@ func _test_warbands() -> void:
 
 
 func _test_combatants() -> void:
-	for class_id in GameData.CLASSES:
-		var info: Dictionary = GameData.CLASSES[class_id]
-		var c := Combatant.create(class_id, _rng, true)
-		_check(c.race_id == GameData.class_race(class_id), "%s is born a %s" % [class_id, c.race_id])
+	for kit_id in GameData.KITS:
+		var info: Dictionary = GameData.KITS[kit_id]
+		var c := Combatant.create(kit_id, _rng, true)
+		_check(c.race_id == GameData.kit_race(kit_id), "%s is born a %s" % [kit_id, c.race_id])
 		_check(GameData.WEAPONS.has(c.gear("right_hand")) and (not info.has("weapons") or info["weapons"].has(c.gear("right_hand"))),
-			"%s wields one of its weapons (%s)" % [class_id, c.gear("right_hand")])
-		_check(PixelArt.unit_texture(c, GameData.TEAM_ENEMY) != null, "%s has a figure" % class_id)
+			"%s wields one of its weapons (%s)" % [kit_id, c.gear("right_hand")])
+		_check(PixelArt.unit_texture(c, GameData.TEAM_ENEMY) != null, "%s has a figure" % kit_id)
 		if c.is_beast():
 			_check(c.gear("chest") == "" and c.gear("head") == "" and c.gear("left_hand") == "" and GameData.is_natural(c.gear("right_hand")),
-				"%s: a beast has fangs and wears nothing" % class_id)
+				"%s: a beast has fangs and wears nothing" % kit_id)
 			_check(info["art"].has(c.look_id) and ResourceLoader.exists(PixelArt.BEAST_DIR + c.look_id + ".png"),
-				"%s: has a beast look (%s)" % [class_id, c.look_id])
-			_check(c.display_name == GameData.BEAST_LOOK_NAMES[c.look_id], "%s is named by its look (%s)" % [class_id, c.display_name])
+				"%s: has a beast look (%s)" % [kit_id, c.look_id])
+			_check(c.display_name == GameData.BEAST_LOOK_NAMES[c.look_id], "%s is named by its look (%s)" % [kit_id, c.display_name])
 			_check(is_equal_approx(PixelArt.pixel_scale(PixelArt.unit_texture(c, GameData.TEAM_ENEMY)), PixelArt.BEAST_SCALE),
-				"%s is drawn at the beasts' scale" % class_id)
-			_check(c.total_armor() == int(info["natural_armor"]), "%s: its hide is its armor" % class_id)
+				"%s is drawn at the beasts' scale" % kit_id)
+			_check(c.total_armor() == int(info["natural_armor"]), "%s: its hide is its armor" % kit_id)
 	var skeleton := Combatant.create("skeleton", _rng, true)
 	_check(skeleton.display_name == "Skeleton" and skeleton.is_fearless(), "a skeleton is nameless and fearless")
 	_check(Combatant.create("draugr", _rng, true).is_fearless(), "a draugr is fearless")
@@ -146,8 +146,8 @@ func _make_battle() -> Battle:
 	return b
 
 
-func _add_unit(b: Battle, class_id: String, team: int, cell: Vector2i) -> BattleUnit:
-	var c := Combatant.create(class_id, _rng, team == GameData.TEAM_ENEMY)
+func _add_unit(b: Battle, kit_id: String, team: int, cell: Vector2i) -> BattleUnit:
+	var c := Combatant.create(kit_id, _rng, team == GameData.TEAM_ENEMY)
 	c.melee_skill = 60
 	c.melee_defense = 10
 	c.resolve = 40
@@ -196,16 +196,16 @@ func _test_loot_and_markets() -> void:
 	var b := _make_battle()
 	b.rng.seed = 3
 	b._enemy_roster = []
-	for class_id in ["wolf", "wolf", "warg", "giant_spider", "spider_broodmother"]:
-		b._enemy_roster.append(Combatant.create(class_id, _rng, true))
+	for kit_id in ["wolf", "wolf", "warg", "giant_spider", "spider_broodmother"]:
+		b._enemy_roster.append(Combatant.create(kit_id, _rng, true))
 	var any_item := false
 	for i in 200:
 		if not b._roll_item_loot().is_empty():
 			any_item = true
 	_check(not any_item, "beasts never drop items")
 	b._enemy_roster = []
-	for class_id in ["orc_warlord", "orc_warrior", "draugr", "goblin_boss", "skeleton"]:
-		b._enemy_roster.append(Combatant.create(class_id, _rng, true))
+	for kit_id in ["orc_warlord", "orc_warrior", "draugr", "goblin_boss", "skeleton"]:
+		b._enemy_roster.append(Combatant.create(kit_id, _rng, true))
 	var dropped := {}
 	for i in 200:
 		for id in b._roll_item_loot():

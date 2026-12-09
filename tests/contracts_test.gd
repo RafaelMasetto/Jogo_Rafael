@@ -199,7 +199,7 @@ func _test_estimates() -> void:
 	_check(Game.estimate_text({"tier_low": 1, "size_band": 0}) == "medium to strong, few of them", "the rumours as words")
 	# What the map and the encounter windows say: a word and the kinds of fighters, no numbers.
 	var rough := EnemyParty.rough_summary(["raider", "raider", "raider_archer"])
-	_check(rough == "Few (%s, %s)" % [GameData.class_plural("raider"), GameData.class_plural("raider_archer")],
+	_check(rough == "Few (%s, %s)" % [GameData.kit_plural("raider"), GameData.kit_plural("raider_archer")],
 		"a warband seen on the map: %s" % rough)
 	_check(not _has_digit(EnemyParty.rough_summary(["raider", "raider", "raider", "raider", "raider", "raider_archer"])),
 		"no numbers in what the map says")
@@ -689,7 +689,7 @@ func _test_bounty() -> void:
 	var c := _contract()
 	var chief := str(c.get("chief", ""))
 	var chief_class := str(c.get("chief_class", ""))
-	_check(chief != "" and chief == band.leader.display_name and GameData.CLASSES[chief_class].get("leader", false),
+	_check(chief != "" and chief == band.leader.display_name and GameData.KITS[chief_class].get("leader", false),
 		"a bounty names the chief and its class")
 	_check(Game.contract_offer_text(town, c).contains(chief), "the offer names the chief")
 	var others: Array = band.army.filter(func(id): return id != chief_class)
@@ -1355,8 +1355,8 @@ func _test_escorts() -> void:
 	if c.is_empty():
 		return
 	var client := Game.escort_client(c)
-	_check(client != null and client.class_id == "merchant" and c["client_name"] == client.display_name, "a caravan's client is a merchant")
-	_check(c["guards"].size() >= 2 and c["guards"].size() <= 3 and c["guards"].all(func(g): return g.class_id == "caravan_guard"),
+	_check(client != null and client.kit_id == "merchant" and c["client_name"] == client.display_name, "a caravan's client is a merchant")
+	_check(c["guards"].size() >= 2 and c["guards"].size() <= 3 and c["guards"].all(func(g): return g.kit_id == "caravan_guard"),
 		"2 or 3 caravan guards walk with it")
 	var ambush := Game.world.party_by_id(int(c.get("ambush_id", -1)))
 	_check(Game.world.parties.size() == parties_before + 1 and ambush != null and ambush.faction == c["faction"]
@@ -1404,9 +1404,9 @@ func _test_escort_endings() -> void:
 	if c.is_empty():
 		return
 	var client := Game.escort_client(c)
-	_check(client != null and ContractTypes.ESCORT_CLIENTS[town.kind if town.kind != "village" else "town"].has(client.class_id) or town.kind == "village",
-		"a bodyguard's client fits the settlement (%s, %s)" % [town.kind, client.class_id if client else ""])
-	_check(c["guards"].all(func(g): return g.class_id == "man_at_arms"), "men-at-arms guard a bodyguard's client")
+	_check(client != null and ContractTypes.ESCORT_CLIENTS[town.kind if town.kind != "village" else "town"].has(client.kit_id) or town.kind == "village",
+		"a bodyguard's client fits the settlement (%s, %s)" % [town.kind, client.kit_id if client else ""])
+	_check(c["guards"].all(func(g): return g.kit_id == "man_at_arms"), "men-at-arms guard a bodyguard's client")
 	var rep := Game.town_reputation(town)
 	client.hp = 0
 	Game.pending_battle = {"party_id": -1, "lair_id": -1, "party_name": "x", "loot": 0, "allies": [client]}
@@ -1487,7 +1487,7 @@ func _test_cargo() -> void:
 	if c.is_empty():
 		return
 	var wagon := Game.escort_client(c)
-	_check(wagon != null and wagon.is_object() and wagon.class_id == "cargo_wagon" and c["guards"].is_empty(), "a cargo travels in a wagon, unguarded")
+	_check(wagon != null and wagon.is_object() and wagon.kit_id == "cargo_wagon" and c["guards"].is_empty(), "a cargo travels in a wagon, unguarded")
 	_check(ContractTypes.CARGOES.map(func(n): return tr(n)).has(c["client_name"]), "the cargo has a name (%s)" % c["client_name"])
 	_check(Game.contract_offer_text(town, Game._make_escort_offer(town, Game.escort_dest(c), "cargo")).contains("Thieves will hear of it"), "the offer warns of thieves")
 	_check(Game.detect_factor() == ContractTypes.CARGO_DETECT and ContractTypes.CARGO_DETECT > 1.0, "thieves notice the company from farther away")

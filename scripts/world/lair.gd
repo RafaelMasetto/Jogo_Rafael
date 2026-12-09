@@ -36,7 +36,7 @@ var kind := "bandit_camp"
 var cell := Vector2i.ZERO
 var display_name := ""
 var tier := 2
-## The garrison: class ids (GameData.CLASSES).
+## The garrison: class ids (GameData.KITS).
 var garrison: Array = []
 ## Day when it may send out its next warband.
 var next_band_day := 0.0
@@ -105,9 +105,9 @@ static func from_dict(d: Dictionary) -> Lair:
 	l.cell = SaveSystem.array_to_cell(d.get("cell"))
 	l.display_name = str(d.get("name", KINDS[l.kind]["name"]))
 	l.tier = clampi(int(d.get("tier", 2)), 0, GameData.MAX_TIER)
-	for class_id in d.get("garrison", []):
-		if GameData.CLASSES.has(str(class_id)):
-			l.garrison.append(str(class_id))
+	for kit_id in d.get("garrison", []):
+		if GameData.KITS.has(str(kit_id)):
+			l.garrison.append(str(kit_id))
 	if l.garrison.is_empty():
 		return null
 	l.next_band_day = float(d.get("next_band_day", 0.0))

@@ -142,6 +142,8 @@ func _build_detail(m: Combatant) -> Control:
 	info.add_theme_constant_override("separation", 2)
 	info.add_child(UIStyle.label(m.display_name, 22, UIStyle.GOLD))
 	info.add_child(UIStyle.label(tr("%s  ·  Level %d  ·  %d gold per day") % [m.full_title(), m.level, m.wage], 14))
+	if m.background_desc() != "":
+		info.add_child(UIStyle.wrapped_label(m.background_desc(), 13, UIStyle.MUTED))
 	var xp_row := HBoxContainer.new()
 	xp_row.add_theme_constant_override("separation", 8)
 	var next := m.next_level_xp()
@@ -384,7 +386,7 @@ func _build_tree(m: Combatant) -> Control:
 	back.pressed.connect(_close_tree)
 	top.add_child(back)
 	col.add_child(top)
-	col.add_child(UIStyle.wrapped_label(tr("◆ fits the %s   ·   in use: works with the gear they have on now   ·   ★ learned") % m.class_title().to_lower(), 12))
+	col.add_child(UIStyle.wrapped_label(tr("◆ fits the %s   ·   in use: works with the gear they have on now   ·   ★ learned") % m.title().to_lower(), 12))
 
 	# Column headers: the level of each tier.
 	var head := HBoxContainer.new()
@@ -408,7 +410,7 @@ func _build_tree(m: Combatant) -> Control:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 2)
 	scroll.add_child(rows)
-	var suggested: Array = GameData.CLASSES.get(m.class_id, {}).get("branches", [])
+	var suggested: Array = GameData.background(m.background_id).get("branches", [])
 	for group in GameData.TALENT_GROUPS:
 		rows.add_child(UIStyle.label(GameData.talent_group_name(group), 13, UIStyle.GOLD))
 		for branch in GameData.group_branches(group):

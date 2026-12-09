@@ -249,7 +249,7 @@ func show_town(town: Town) -> void:
 	var contract_row := HBoxContainer.new()
 	contract_row.add_theme_constant_override("separation", 10)
 	var c := Game.contract
-	if not c.is_empty() and c.get("done", false) and c["town"] == town.display_name:
+	if not c.is_empty() and c.get("done", false) and Game.contract_town() == town:
 		contract_row.add_child(UIStyle.wrapped_label(tr("%s thanks you: %s won't trouble anyone again.") % [town.giver_title(), c["party_name"]]))
 		var claim := UIStyle.button(tr("Collect %d gold") % c["reward"], 220)
 		claim.pressed.connect(map.claim_contract.bind(town))

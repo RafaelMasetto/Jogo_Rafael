@@ -3242,3 +3242,47 @@ msgstr "Aprendido."
 
 msgid "Learned, but it does nothing with the gear they have on now."
 msgstr "Aprendido, mas não faz nada com o equipamento de agora."
+
+#: scripts/autoload/game.gd
+msgid "last day"
+msgstr "último dia"
+
+#: scripts/autoload/game.gd
+msgid "1 day left"
+msgstr "falta 1 dia"
+
+#: scripts/autoload/game.gd
+msgid "%d days left"
+msgstr "faltam %d dias"
+
+#: scripts/autoload/game.gd
+msgid "close by"
+msgstr "bem perto"
+
+#: scripts/autoload/game.gd
+msgid "about a league to the %s"
+msgstr "cerca de uma légua a %s"
+
+#: scripts/autoload/game.gd
+msgid "some %d leagues to the %s"
+msgstr "umas %d léguas a %s"
+
+#: scripts/autoload/game.gd
+msgid "%s was not seen again: the contract from %s is void."
+msgstr "Ninguém voltou a ver %s: o contrato de %s foi anulado."
+
+#: scripts/autoload/game.gd
+msgid "Time ran out on the contract from %s: %s is still at large. No pay."
+msgstr "Acabou o prazo do contrato de %s: %s continua à solta. Nada de pagamento."
+
+#: scripts/autoload/game.gd
+msgid "The company would have %d days to do it."
+msgstr "A companhia teria %d dias para cumpri-lo."
+
+#: scripts/autoload/game.gd
+msgid "%s to %s"
+msgstr "%s a %s"
+
+#: scripts/autoload/game.gd
+msgid "%d to %d fighters"
+msgstr "de %d a %d combatentes"

@@ -19,7 +19,9 @@ extends RefCounted
 ## v9: men and women, each with a hair look (older saves load as men), and the dagger, club, cleaver,
 ## hammer, flail, crossbow and goblin sickle (an older build must not drop the people who carry them).
 ## v10: the talent tree: 24 new talents (an older build would drop them and the points spent on them).
-const SAVE_VERSION := 10
+## v11: contracts have a deadline, the giver's id, the warband's size and faction (see Game.accept_contract;
+## older contracts get a fresh deadline when loaded, see Game._upgrade_contract).
+const SAVE_VERSION := 11
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"
@@ -203,7 +205,8 @@ static func clean_offer(d) -> Dictionary:
 	if not d is Dictionary or d.is_empty():
 		return {}
 	var out: Dictionary = d.duplicate()
-	for key in ["party_id", "reward"]:
+	for key in ["party_id", "reward", "tier", "leagues", "direction", "days", "town_id", "accepted_day", "due_day",
+			"done_day", "army_size", "est_tier", "est_low", "est_high"]:
 		if out.has(key):
 			out[key] = int(out[key])
 	if out.has("done"):

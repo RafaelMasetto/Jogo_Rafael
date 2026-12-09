@@ -8,9 +8,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
 - **Last finished:** step 7d, better feedback, and with it all of step 7 (2026-12-09).
-- **In progress:** nothing half done; the working tree is clean.
-- **Next:** step 8, seven equipment slots (see *Art in the game* below), starting with 8a: the slot model and the
-  Company screen. It touches `combatant.gd`, `game_data.gd`, `game.gd` and the saves (next save version: 18).
+- **In progress:** step 8a (the slot model and the Company screen, see *Art in the game* below), in another
+  Claude session on the work PC: branch `worktree-step-8a`, in the worktree `.claude/worktrees/step-8a`, started
+  from `bcd21e5` (before 7d). Its work is not on `main` and not pushed yet, so it is not on GitHub: do not start
+  8a again elsewhere. It must be merged with 7d (both change `battle.gd` and `battle_hud.gd`) before it lands.
+  It takes the next save version, 18.
+- **Next:** step 8b once 8a is on `main`.
 - **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c and 7d. Worth a battle to check
   the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn, the
   shake on a heavy blow, hovering names in the log, the end window's table.

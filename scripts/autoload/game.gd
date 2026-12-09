@@ -18,7 +18,7 @@ extends Node
 ##   --load=SLOT          skips the main menu and loads a save (autosave, slot_1, slot_2, slot_3)
 ##   --save-dir=FOLDER    uses another save folder (default: user://saves; with --auto-travel: user://saves_teste)
 ##   --open-menu=WHICH    opens a window at start (for screenshots): pause, save, load,
-##                        company, talents (the company's talent tree), quest (the contract window),
+##                        company, talents (the company's talent tree), quest (the contract window), relations,
 ##                        market (together with --open-town), retreat (in battle)
 ##                        or options (in the main menu, or with --new-game on the map)
 ##   --lang=CODE          plays in that language this time only (en, pt_BR), without changing the setting
@@ -79,9 +79,13 @@ var time_days := 1.25
 var contracts: Array = []
 ## The id the next offer gets (offers keep it when they become contracts).
 var next_contract_id := 1
-## What the company did that settlements and houses will remember (step 5c turns them into reputation):
-## {"town_id", "house_id", "change", "day", "why"}; for now only a stolen treasure sold (see sell_treasure).
+## What the company did that settlements and houses remember, newest last (at most
+## Reputation.KEEP_EVENTS): {"town_id", "house_id", "change", "house_change", "day", "why"}.
 var reputation_events: Array = []
+## The company's standing (Reputation) with each settlement (Town.id -> value) and noble house
+## (NobleHouse.id -> value); missing means 0, Neutral.
+var town_rep: Dictionary = {}
+var house_rep: Dictionary = {}
 var log_lines: Array = []
 var pending_battle: Dictionary = {}
 var encounter_grace := 0.0
@@ -251,6 +255,8 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	contracts = []
 	next_contract_id = 1
 	reputation_events = []
+	town_rep = {}
+	house_rep = {}
 	log_lines.clear()
 	pending_battle = {}
 	encounter_grace = 0.0
@@ -396,12 +402,13 @@ func hire(town: Town, index: int) -> void:
 	if index < 0 or index >= town.recruits.size():
 		return
 	var recruit: Combatant = town.recruits[index]
-	if gold < recruit.hire_price or company.size() >= MAX_COMPANY:
+	var cost := hire_cost(town, recruit)
+	if gold < cost or company.size() >= MAX_COMPANY:
 		return
-	gold -= recruit.hire_price
+	gold -= cost
 	company.append(recruit)
 	town.recruits.remove_at(index)
-	add_log(tr("%s (%s) joined the company for %d gold.") % [recruit.display_name, recruit.full_title(), recruit.hire_price])
+	add_log(tr("%s (%s) joined the company for %d gold.") % [recruit.display_name, recruit.full_title(), cost])
 
 
 # ------------------------------------------------------------------ gear, levels and market
@@ -452,7 +459,7 @@ func buy_item(town: Town, index: int) -> bool:
 	if index < 0 or index >= town.market.size():
 		return false
 	var item_id: String = town.market[index]
-	var price := int(GameData.item(item_id).get("price", 0))
+	var price := buy_price(town, item_id)
 	if gold < price:
 		return false
 	gold -= price
@@ -467,7 +474,7 @@ func sell_item(town: Town, stash_index: int) -> bool:
 	if stash_index < 0 or stash_index >= stash.size():
 		return false
 	var item_id: String = stash[stash_index]
-	var price := GameData.sell_price(item_id)
+	var price := sell_price(town, item_id)
 	stash.remove_at(stash_index)
 	gold += price
 	town.market.append(item_id)
@@ -578,6 +585,7 @@ func claim_contracts(town: Town) -> int:
 				_:
 					add_log("[color=#e0b060]%s[/color]" % tr("Contract reward received: %d gold.") % int(c["reward"]))
 			contracts.remove_at(i)
+			_reputation_for_contract(c, town)
 	gold += total
 	return total
 
@@ -603,13 +611,128 @@ func sell_treasure(town: Town, contract_id: int) -> int:
 		return 0
 	var price := int(c.get("sale", int(c.get("reward", 0)) * ContractTypes.SALE_FACTOR))
 	gold += price
-	var giver := contract_town(c)
-	reputation_events.append({"town_id": int(c.get("town_id", -1)), "house_id": giver.house_id if giver != null else -1,
-		"change": ContractTypes.SALE_REPUTATION, "day": day(), "why": "sold_treasure"})
 	contracts.erase(c)
 	add_log("[color=#ff8a70]%s[/color]" % tr("The company sold %s in %s for %d gold. %s will not forget it.") % [
 		contract_deed(c), town.display_name, price, str(c.get("town", ""))])
+	change_reputation(contract_town(c), Reputation.SOLD_TREASURE, Reputation.SOLD_TREASURE_HOUSE, "sold_treasure", int(c.get("town_id", -1)))
 	return price
+
+
+# ------------------------------------------------------------------ reputation (step 5c)
+
+func town_reputation(town: Town) -> int:
+	return int(town_rep.get(town.id, 0)) if town != null else 0
+
+
+func house_reputation(house_id: int) -> int:
+	return int(house_rep.get(house_id, 0))
+
+
+## The price factor of a settlement (Reputation.factor): contract pay is multiplied by it, what the
+## company buys there divided by it, what it sells there multiplied by it.
+func price_factor(town: Town) -> float:
+	return Reputation.factor(town_reputation(town))
+
+
+## What a recruit costs to hire in a settlement.
+func hire_cost(town: Town, recruit: Combatant) -> int:
+	return maxi(1, roundi(recruit.hire_price / price_factor(town)))
+
+
+## What an item costs in a settlement's market.
+func buy_price(town: Town, item_id: String) -> int:
+	return maxi(1, roundi(int(GameData.item(item_id).get("price", 0)) / price_factor(town)))
+
+
+## What a settlement's market pays for an item.
+func sell_price(town: Town, item_id: String) -> int:
+	return maxi(1, roundi(GameData.sell_price(item_id) * price_factor(town)))
+
+
+## Changes the company's standing with a settlement by "change" and with its house by "house_change"
+## (a free settlement has none), remembers the deed ("why", see Reputation.why_text) and tells the
+## journal when a standing reaches another level. "town_id" names the settlement when "town" is gone.
+func change_reputation(town: Town, change: int, house_change: int, why: String, town_id := -1) -> void:
+	var id := town.id if town != null else town_id
+	var house_id := town.house_id if town != null else -1
+	if id >= 0 and change != 0:
+		var before := int(town_rep.get(id, 0))
+		town_rep[id] = clampi(before + change, Reputation.MIN, Reputation.MAX)
+		if town != null:
+			_tell_level(town.display_name, before, town_rep[id])
+	if house_id >= 0 and house_change != 0:
+		_change_house(house_id, house_change)
+	reputation_events.append({"town_id": id, "house_id": house_id, "change": change, "house_change": house_change,
+		"day": day(), "why": why})
+	while reputation_events.size() > Reputation.KEEP_EVENTS:
+		reputation_events.pop_front()
+
+
+func _change_house(house_id: int, change: int) -> void:
+	var house := world.house_by_id(house_id)
+	var before := house_reputation(house_id)
+	house_rep[house_id] = clampi(before + change, Reputation.MIN, Reputation.MAX)
+	if house != null:
+		_tell_level(house.display_name, before, house_rep[house_id])
+
+
+## "Your standing with Ashford is now Liked."
+func _tell_level(name: String, before: int, after: int) -> void:
+	if Reputation.level(before) == Reputation.level(after):
+		return
+	var color := "#a8d080" if after > before else "#ff8a70"
+	add_log("[color=%s]%s[/color]" % [color, tr("Your standing with %s is now %s.") % [name, Reputation.level_name(after)]])
+
+
+## A contract paid: its settlement and house think better of the company, the house's rivals a
+## little worse. Dangerous work counts more.
+func _reputation_for_contract(c: Dictionary, town: Town) -> void:
+	var bonus := 2 * maxi(0, int(c.get("tier", 1)) - 1)
+	change_reputation(town, Reputation.CONTRACT_DONE + bonus, Reputation.CONTRACT_DONE_HOUSE, "contract_done")
+	var house := world.house_by_id(town.house_id) if town != null else null
+	if house != null:
+		for rival in house.rivals():
+			_change_house(rival, Reputation.RIVALS_COOL)
+
+
+## A lair destroyed: every settlement within Reputation.LAIR_RANGE leagues breathes easier.
+func _reputation_for_lair(lair: Lair) -> void:
+	var pos := world.cell_center(lair.cell)
+	for t in world.towns:
+		var town: Town = t
+		if world.cell_center(town.cell).distance_to(pos) <= Reputation.LAIR_RANGE * 3.0 * WorldState.TILE:
+			change_reputation(town, Reputation.LAIR_NEARBY, 0, "lair_destroyed")
+
+
+## Saves before version 14 had no standings: they are worked out from the deeds remembered then
+## (only stolen treasures sold, whose house change was not stored).
+func _load_reputation(d: Dictionary) -> void:
+	town_rep = {}
+	house_rep = {}
+	var saved = d.get("reputation")
+	if saved is Dictionary:
+		for key in saved.get("towns", {}):
+			town_rep[int(key)] = clampi(int(saved["towns"][key]), Reputation.MIN, Reputation.MAX)
+		for key in saved.get("houses", {}):
+			house_rep[int(key)] = clampi(int(saved["houses"][key]), Reputation.MIN, Reputation.MAX)
+		return
+	for e in reputation_events:
+		var id := int(e.get("town_id", -1))
+		if id >= 0:
+			town_rep[id] = clampi(int(town_rep.get(id, 0)) + int(e.get("change", 0)), Reputation.MIN, Reputation.MAX)
+		var house_id := int(e.get("house_id", -1))
+		if house_id >= 0:
+			var house_change := int(e.get("house_change", int(e.get("change", 0)) / 2))
+			e["house_change"] = house_change
+			house_rep[house_id] = clampi(int(house_rep.get(house_id, 0)) + house_change, Reputation.MIN, Reputation.MAX)
+
+
+## JSON keys are text: {3: 10} is saved as {"3": 10}.
+static func _keys_to_text(values: Dictionary) -> Dictionary:
+	var out := {}
+	for key in values:
+		out[str(key)] = int(values[key])
+	return out
 
 
 ## How fast the company travels: slower while freed captives walk with it (ContractTypes.CAPTIVE_PACE).
@@ -850,6 +973,8 @@ func _check_contracts() -> void:
 			add_log("[color=#ff8a70]%s[/color]" % tr("Time ran out on the contract from %s: %s is still at large. No pay.") % [
 				c["town"], c["party_name"]])
 			contracts.remove_at(i)
+			change_reputation(contract_town(c), Reputation.CONTRACT_FAILED, Reputation.CONTRACT_FAILED_HOUSE, "contract_failed",
+				int(c.get("town_id", -1)))
 
 
 ## A bounty's chief fell in the battle just fought: none of its class is among those who got away.
@@ -934,7 +1059,10 @@ func _refresh_contract_offers(town: Town) -> void:
 			continue
 		kept.append(offer)
 	town.contract_offers = kept
-	var want := town.offer_count(day())
+	var want := offers_wanted(town)
+	if want <= 0:
+		town.contract_offers = []
+		return
 	if kept.size() >= want:
 		return
 	var town_pos := world.cell_center(town.cell)
@@ -978,6 +1106,15 @@ func _refresh_contract_offers(town: Town) -> void:
 		town.contract_offers.append(_make_offer(town, pick.get("party"), pick["type"], pick.get("lair")))
 
 
+## How many offers a board wants: Town.offer_count(), one more where the company is Trusted or better,
+## none where it is Hostile or Hated (Reputation).
+func offers_wanted(town: Town) -> int:
+	var rep := town_reputation(town)
+	if not Reputation.offers_work(rep):
+		return 0
+	return town.offer_count(day()) + (1 if Reputation.level(rep) >= Reputation.TRUSTED else 0)
+
+
 ## "p12" for a warband, "l3" for a lair: one offer per target on a board.
 func _target_key(d: Dictionary) -> String:
 	if d.get("lair") is Lair:
@@ -999,7 +1136,8 @@ func _make_offer(town: Town, party: EnemyParty, type := "warband", lair: Lair = 
 	var target_id: int = lair.id if lair != null else party.id
 	var info: Dictionary = ContractTypes.TYPES.get(type, ContractTypes.TYPES["warband"])
 	var leagues := maxi(1, int(round(pos.distance_to(town_pos) / WorldState.TILE / 3.0)))
-	var reward := int(round((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]))) + int(info["bonus"])
+	# Standing with the settlement changes the pay (Reputation.factor).
+	var reward := int(round(((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town)))
 	# The text is written when it is shown (contract_offer_text), in the player's language.
 	# Only rumours about its strength and size (see rough_estimate), the same each time it is read.
 	var est := rough_estimate(tier, size, hash([target_id, town.id, type]))
@@ -1198,6 +1336,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			var lair := world.lair_by_id(lair_id)
 			if lair != null:
 				world.remove_lair(lair_id)
+				_reputation_for_lair(lair)
 				add_log("[color=#e0b060]%s[/color]" % tr("The %s is destroyed!") % lair.kind_name().to_lower())
 			if not items.is_empty():
 				stash.append_array(items)
@@ -1210,6 +1349,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 				var holders: Array = report.get("enemies_left", []).filter(func(id): return GameData.CLASSES.has(str(id)))
 				if holders.is_empty():
 					world.remove_lair(lair_id)
+					_reputation_for_lair(lair)
 				else:
 					lair.garrison = holders
 			var party := world.party_by_id(party_id)
@@ -1304,6 +1444,7 @@ func to_save_dict() -> Dictionary:
 		"contracts": contracts.duplicate(true),
 		"next_contract_id": next_contract_id,
 		"reputation_events": reputation_events.duplicate(true),
+		"reputation": {"towns": _keys_to_text(town_rep), "houses": _keys_to_text(house_rep)},
 		"log_lines": log_lines.duplicate(),
 		"encounter_grace": encounter_grace,
 		"battles_won": battles_won,
@@ -1349,6 +1490,7 @@ func apply_save_dict(d: Dictionary) -> bool:
 	for e in d.get("reputation_events", []):
 		if e is Dictionary:
 			reputation_events.append(SaveSystem.clean_offer(e))
+	_load_reputation(d)
 	log_lines.clear()
 	for line in d.get("log_lines", []):
 		log_lines.append(str(line))

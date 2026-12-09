@@ -87,7 +87,7 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 		text.add_child(UIStyle.wrapped_label(GameData.item_name(id), 14, UIStyle.TEXT))
 		text.add_child(UIStyle.wrapped_label(GameData.item_summary(id), 13, UIStyle.MUTED))
 		row.add_child(text)
-		var price := int(GameData.item(id).get("price", 0)) if buying else GameData.sell_price(id)
+		var price := Game.buy_price(town, id) if buying else Game.sell_price(town, id)
 		var b := UIStyle.button((tr("Buy  %d") if buying else tr("Sell  %d")) % price, 140)
 		b.custom_minimum_size.y = 34
 		if buying:

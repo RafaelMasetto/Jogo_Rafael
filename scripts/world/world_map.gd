@@ -124,6 +124,9 @@ func _ready() -> void:
 	elif Game.open_menu == "quest":
 		Game.open_menu = ""
 		open_quest()
+	elif Game.open_menu == "relations":
+		Game.open_menu = ""
+		open_relations()
 	elif Game.open_menu != "":
 		open_pause_menu()
 		if Game.open_menu == "save":
@@ -341,7 +344,7 @@ func _on_escape() -> void:
 			open_pause_menu()
 		"pause":
 			close_pause_menu()
-		"slots", "company", "market", "options", "quest":
+		"slots", "company", "market", "options", "quest", "relations":
 			hud.modal_back()
 		"town":
 			leave_town()
@@ -385,6 +388,26 @@ func toggle_quest() -> void:
 		close_quest()
 	else:
 		open_quest()
+
+
+## The Relations window (the top bar's button, or H): the standing with every house and settlement.
+func open_relations() -> void:
+	if modal_open or Game.game_over:
+		return
+	modal_open = true
+	hud.show_relations(close_relations)
+
+
+func close_relations() -> void:
+	modal_open = false
+	hud.close_modal()
+
+
+func toggle_relations() -> void:
+	if hud.modal_kind == "relations":
+		close_relations()
+	else:
+		open_relations()
 
 
 ## "Show on map" in the contract window: closes it, moves the camera to that map point and marks it
@@ -451,6 +474,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				open_company()
 		elif event.keycode == KEY_J:
 			toggle_quest()
+		elif event.keycode == KEY_H:
+			toggle_relations()
 
 
 func _on_left_click(pos: Vector2) -> void:
@@ -585,6 +610,7 @@ func settlement_tooltip(town: Town) -> String:
 		lines.append("%s%s" % [house.display_name, seat])
 	else:
 		lines.append(tr("Free settlement (no noble house)"))
+	lines.append(tr("Your standing: %s") % Reputation.text(Game.town_reputation(town)))
 	if town.kind == "castle":
 		lines.append(tr("Click to visit: quartermaster and contracts"))
 	else:

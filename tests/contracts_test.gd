@@ -43,6 +43,11 @@ func _ready() -> void:
 	_test_rescue()
 	_test_type_saves()
 	_test_type_journal()
+	_test_reputation_levels()
+	_test_reputation_deeds()
+	_test_reputation_effects()
+	_test_reputation_saves()
+	_test_relations_view()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -746,7 +751,7 @@ func _test_stolen() -> void:
 	_check(price == int(c["sale"]) and Game.gold == gold + price, "sold for more than the pay")
 	_check(Game.contracts.is_empty(), "the contract is over")
 	var event: Dictionary = Game.reputation_events.back() if not Game.reputation_events.is_empty() else {}
-	_check(int(event.get("town_id", -1)) == town.id and int(event.get("change", 0)) == ContractTypes.SALE_REPUTATION
+	_check(int(event.get("town_id", -1)) == town.id and int(event.get("change", 0)) == Reputation.SOLD_TREASURE
 		and int(event.get("house_id", -2)) == town.house_id, "the owner will remember (a reputation event)")
 	_check(_last_log(3).contains("will not forget it"), "the journal says so")
 	_check(Game.sell_treasure(elsewhere, int(c["id"])) == 0, "it cannot be sold twice")
@@ -758,7 +763,8 @@ func _test_stolen() -> void:
 	Game.claim_contracts(town)
 	_check(Game.gold == gold + int(c2["reward"]) and Game.contracts.is_empty(), "brought back, it is paid")
 	_check(_last_log(2).contains("back where it belongs"), "and the journal says so")
-	_check(Game.reputation_events.size() == 1, "bringing it back is no reputation event")
+	_check(Game.reputation_events.filter(func(e): return e["why"] == "sold_treasure").size() == 1
+		and Game.reputation_events.back()["why"] == "contract_done", "bringing it back counts as a contract fulfilled, not a sale")
 
 
 func _test_rescue() -> void:
@@ -866,6 +872,162 @@ func _test_type_journal() -> void:
 			view.free()
 			Game.contracts.clear()
 	QuestView.selected_id = -1
+	Loc.set_language("en", false)
+
+
+# ------------------------------------------------------------------ reputation (step 5c)
+
+func _test_reputation_levels() -> void:
+	var expect := [[-100, "Hated"], [-60, "Hated"], [-59, "Hostile"], [-30, "Hostile"], [-29, "Distrusted"], [-10, "Distrusted"],
+		[-9, "Neutral"], [0, "Neutral"], [9, "Neutral"], [10, "Liked"], [29, "Liked"], [30, "Trusted"], [59, "Trusted"],
+		[60, "Honored"], [100, "Honored"]]
+	var ok := true
+	for e in expect:
+		if Reputation.level_name(e[0]) != e[1]:
+			ok = false
+			_check(false, "standing %d is %s, not %s" % [e[0], e[1], Reputation.level_name(e[0])])
+	_check(ok, "seven levels of standing, Hated to Honored")
+	_check(Reputation.factor(-20) == 0.9 and Reputation.factor(0) == 1.0 and Reputation.factor(70) == 1.25, "prices from ×0.9 to ×1.25")
+	_check(not Reputation.offers_work(-30) and Reputation.offers_work(-29), "Hostile and Hated places offer no work")
+	_check(Reputation.text(14) == "Liked (+14)" and Reputation.text(-3) == "Neutral (-3)", "the standing as text")
+
+
+## A town in a house that has rivals (for the house checks), or the first one.
+func _house_town() -> Town:
+	for t in Game.world.towns:
+		var house := Game.world.house_by_id(t.house_id)
+		if house != null and not house.rivals().is_empty() and t.kind != "castle":
+			return t
+	return Game.world.towns[0]
+
+
+func _test_reputation_deeds() -> void:
+	_start(71)
+	var town := _house_town()
+	Game.visit_town(town)
+	var house := Game.world.house_by_id(town.house_id)
+	var rival: int = house.rivals()[0] if house != null else -1
+	var band := _take_band_contract(town, "warband", "bandits", 2)
+	var tier := int(_contract()["tier"])
+	_fight_party(band, GameData.Outcome.VICTORY)
+	_check(Game.town_reputation(town) == 0, "beating the warband alone changes nothing: the pay does")
+	Game.claim_contracts(town)
+	var gain := Reputation.CONTRACT_DONE + 2 * maxi(0, tier - 1)
+	_check(Game.town_reputation(town) == gain, "a contract paid raises the settlement (+%d)" % gain)
+	if house != null:
+		_check(Game.house_reputation(house.id) == Reputation.CONTRACT_DONE_HOUSE, "and its house")
+		_check(Game.house_reputation(rival) == Reputation.RIVALS_COOL, "and cools the house's rivals")
+	_check(_last_log(3).contains("Your standing with %s is now Liked." % town.display_name), "the journal tells the new standing")
+	var e: Dictionary = Game.reputation_events.back()
+	_check(e["why"] == "contract_done" and int(e["town_id"]) == town.id and int(e["change"]) == gain, "the deed is remembered")
+	# Time runs out: the settlement and its house think less of the company.
+	var before := Game.town_reputation(town)
+	_take_band_contract(town, "warband", "orcs")
+	Game.contracts[0]["due_day"] = Game.day()
+	Game.advance_time(1.0, false)
+	_check(Game.contracts.is_empty() and Game.town_reputation(town) == before + Reputation.CONTRACT_FAILED, "a failed contract lowers the settlement")
+	if house != null:
+		_check(Game.house_reputation(house.id) == Reputation.CONTRACT_DONE_HOUSE + Reputation.CONTRACT_FAILED_HOUSE, "and its house")
+	# A lair destroyed: the settlements nearby are glad.
+	var lair: Lair = Game.world.lairs[0]
+	var pos := Game.world.cell_center(lair.cell)
+	var near: Array = Game.world.towns.filter(func(t): return Game.world.cell_center(t.cell).distance_to(pos) <= Reputation.LAIR_RANGE * 3.0 * WorldState.TILE)
+	var far: Array = Game.world.towns.filter(func(t): return not near.has(t))
+	var near_before: Array = near.map(func(t): return Game.town_reputation(t))
+	var far_before: Array = far.map(func(t): return Game.town_reputation(t))
+	Game.pending_battle = {"party_id": -1, "lair_id": lair.id, "party_name": "the lair", "loot": 0}
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	var near_ok := true
+	for i in near.size():
+		if Game.town_reputation(near[i]) != near_before[i] + Reputation.LAIR_NEARBY:
+			near_ok = false
+	_check(near_ok, "a lair destroyed raises every settlement nearby (%d of them)" % near.size())
+	_check(far.map(func(t): return Game.town_reputation(t)) == far_before, "but not those far away")
+	# Standing stays within -100 and +100.
+	Game.change_reputation(town, 500, 500, "test")
+	_check(Game.town_reputation(town) == Reputation.MAX, "standing stops at +100")
+	Game.change_reputation(town, -900, -900, "test")
+	_check(Game.town_reputation(town) == Reputation.MIN, "and at -100")
+	for i in Reputation.KEEP_EVENTS + 5:
+		Game.change_reputation(town, 0, 0, "test")
+	_check(Game.reputation_events.size() == Reputation.KEEP_EVENTS, "only the latest deeds are remembered")
+
+
+func _test_reputation_effects() -> void:
+	var town := _start(72)
+	var item: String = town.market[0] if not town.market.is_empty() else "short_sword"
+	var recruit: Combatant = town.recruits[0] if not town.recruits.is_empty() else null
+	var neutral_buy := Game.buy_price(town, item)
+	var neutral_sell := Game.sell_price(town, item)
+	_check(neutral_buy == int(GameData.item(item)["price"]) and neutral_sell == GameData.sell_price(item), "Neutral: the usual prices")
+	var band := Game.world.spawn_party(Game.rng, 2, "bandits")
+	var neutral_pay := int(Game._make_offer(town, band, "warband")["reward"])
+	var neutral_offers := Game.offers_wanted(town)
+	Game.town_rep[town.id] = 70
+	_check(Game.buy_price(town, item) == roundi(neutral_buy / 1.25) and Game.sell_price(town, item) == roundi(GameData.sell_price(item) * 1.25),
+		"Honored: goods cost less and sell for more")
+	if recruit != null:
+		_check(Game.hire_cost(town, recruit) == roundi(recruit.hire_price / 1.25), "and recruits cost less")
+		var gold := Game.gold
+		Game.hire(town, 0)
+		_check(Game.gold == gold - roundi(recruit.hire_price / 1.25), "hiring charges the lower price")
+	_check(int(Game._make_offer(town, band, "warband")["reward"]) == roundi(neutral_pay * 1.25), "and contracts pay more")
+	_check(Game.offers_wanted(town) == neutral_offers + 1, "Trusted and better: one more offer")
+	Game.visit_town(town)
+	_check(town.contract_offers.size() == mini(neutral_offers + 1, town.contract_offers.size()) and town.contract_offers.size() >= neutral_offers,
+		"the board posts it")
+	var gold := Game.gold
+	var price := Game.buy_price(town, town.market[0]) if not town.market.is_empty() else 0
+	if price > 0:
+		Game.buy_item(town, 0)
+		_check(Game.gold == gold - price, "buying charges the lower price")
+	Game.town_rep[town.id] = -40
+	_check(Game.offers_wanted(town) == 0, "Hostile: no work")
+	Game.visit_town(town)
+	_check(town.contract_offers.is_empty(), "the board takes its offers down")
+	_check(Game.buy_price(town, item) == roundi(int(GameData.item(item)["price"]) / 0.9), "and prices are worse")
+	Game.town_rep[town.id] = 0
+	Game.visit_town(town)
+	_check(not town.contract_offers.is_empty(), "back to Neutral: work again")
+
+
+func _test_reputation_saves() -> void:
+	var town := _start(73)
+	var house_id := town.house_id
+	Game.change_reputation(town, 23, 7, "contract_done")
+	var data: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	Game.town_rep = {}
+	Game.house_rep = {}
+	_check(Game.apply_save_dict(data), "a save with standings loads")
+	_check(Game.town_reputation(town) == 23 and Game.town_rep.keys().all(func(k): return k is int), "the settlement's standing comes back")
+	if house_id >= 0:
+		_check(Game.house_reputation(house_id) == 7, "and the house's")
+	_check(int(Game.reputation_events.back().get("house_change", 0)) == 7, "and the deeds")
+	# A version 13 save: no standings, only the stolen treasures sold.
+	var old: Dictionary = data.duplicate(true)
+	old.erase("reputation")
+	old["reputation_events"] = [{"town_id": town.id, "house_id": house_id, "change": -40, "day": 2, "why": "sold_treasure"}]
+	_check(Game.apply_save_dict(old), "a version 13 save loads")
+	_check(Game.town_reputation(town) == -40, "a treasure sold then counts against the settlement")
+	if house_id >= 0:
+		_check(Game.house_reputation(house_id) == -20, "and half as much against its house")
+	_check(Game.save_game("slot_1") and int(SaveSystem.info("slot_1").get("version", 0)) == SaveSystem.SAVE_VERSION and SaveSystem.SAVE_VERSION >= 14,
+		"standings are save version 14 or later")
+
+
+func _test_relations_view() -> void:
+	for lang in ["en", "pt_BR"]:
+		Loc.set_language(lang, false)
+		var town := _start(74)
+		Game.change_reputation(town, 35, 12, "contract_done")
+		Game.change_reputation(Game.world.towns[1], -45, -10, "contract_failed")
+		var view := RelationsView.new()
+		add_child(view)
+		_check(Game.world.houses.all(func(h): return _has_text(view, h.display_name)), "%s: every house is listed" % lang)
+		_check(_has_text(view, Reputation.text(35)) and _has_text(view, Reputation.text(-45)), "%s: with the standings" % lang)
+		_check(_has_text(view, tr("Latest deeds")) and _has_text(view, Reputation.why_text("contract_failed")), "%s: and the latest deeds" % lang)
+		_check(view.get_combined_minimum_size().x <= RelationsView.PANEL_SIZE.x - 20.0, "%s: the Relations window fits its width" % lang)
+		view.free()
 	Loc.set_language("en", false)
 
 
@@ -979,6 +1141,10 @@ func _make_showcase() -> void:
 	var thieves := _take_band_contract(town, "stolen", "goblins")
 	Game.advance_time(1.2, false)
 	_fight_party(thieves, GameData.Outcome.VICTORY)
+	# Some standing to show in the Relations window (H).
+	Game.change_reputation(town, 34, 9, "contract_done")
+	Game.change_reputation(Game.world.towns[2], 12, 3, "lair_destroyed")
+	Game.change_reputation(Game.world.towns[3], -36, -6, "contract_failed")
 	Game.save_game("slot_4")
 	print("Showcase saved to %s, %s and %s" % [SaveSystem.slot_path("slot_1"), SaveSystem.slot_path("slot_2"),
 		SaveSystem.slot_path("slot_4")])

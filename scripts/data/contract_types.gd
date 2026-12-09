@@ -43,8 +43,6 @@ const TREASURES := ["the silver chalice", "the reliquary of the shrine", "the ti
 	"the elder's ancestral sword", "the bridal crown", "the horn of the mead hall", "the book of names"]
 ## Selling a stolen treasure pays this much more than bringing it back.
 const SALE_FACTOR := 1.75
-## How much selling it costs with the settlement that was owed it (for the reputation of step 5c).
-const SALE_REPUTATION := -40
 ## The company's pace while captives travel with it.
 const CAPTIVE_PACE := 0.85
 

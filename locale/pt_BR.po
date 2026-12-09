@@ -1332,8 +1332,8 @@ msgid "The game also saves by itself every new day, when entering a town, before
 msgstr "O jogo também salva sozinho a cada novo dia, ao entrar num povoado, antes e depois das batalhas e ao sair."
 
 #: scripts/ui/world_hud.gd
-msgid "Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · Esc: menu"
-msgstr "Clique no mapa para viajar, num bando para atacar ou num povoado para entrar.\nCâmera: WASD ou botão direito · roda: zoom · C: centralizar · B: terras das casas · Esc: menu"
+msgid "Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · J: contracts · H: relations · Esc: menu"
+msgstr "Clique no mapa para viajar, num bando para atacar ou num povoado para entrar.\nCâmera: WASD ou botão direito · roda: zoom · C: centralizar · B: terras das casas · J: contratos · H: relações · Esc: menu"
 
 #: scripts/ui/world_hud.gd
 msgid "Gear, stash and leveling up."
@@ -3638,3 +3638,85 @@ msgstr "%s nunca esqueceria: sua reputação lá cairia muito."
 
 msgid "◆ %s from %s: %s"
 msgstr "◆ %s de %s: %s"
+
+# Reputation (step 5c)
+msgid "Hated"
+msgstr "Odiada"
+
+msgid "Hostile"
+msgstr "Hostil"
+
+msgid "Distrusted"
+msgstr "Desconfiada"
+
+msgid "Neutral"
+msgstr "Neutra"
+
+msgid "Liked"
+msgstr "Bem-vista"
+
+msgid "Trusted"
+msgstr "De confiança"
+
+msgid "Honored"
+msgstr "Honrada"
+
+msgid "Your standing with %s is now %s."
+msgstr "Sua reputação com %s agora é: %s."
+
+msgid "a contract fulfilled"
+msgstr "um contrato cumprido"
+
+msgid "a contract failed"
+msgstr "um contrato fracassado"
+
+msgid "a stolen treasure sold"
+msgstr "um tesouro roubado vendido"
+
+msgid "a lair destroyed nearby"
+msgstr "um covil destruído por perto"
+
+msgid "serving a rival house"
+msgstr "servir uma casa rival"
+
+msgid "Relations"
+msgstr "Relações"
+
+msgid "How the noble houses and the settlements see the company. Fulfilled contracts raise it, failed ones lower it; serving a house cools its rivals. Better standing means better pay and prices, and more work."
+msgstr "Como as casas nobres e os povoados veem a companhia. Contratos cumpridos melhoram a reputação, os fracassados pioram; servir uma casa esfria as rivais. Reputação melhor traz pagamentos e preços melhores, e mais trabalho."
+
+msgid "Free settlements"
+msgstr "Povoados livres"
+
+msgid "Rivals: %s"
+msgstr "Rivais: %s"
+
+msgid "Allies: %s"
+msgstr "Aliadas: %s"
+
+msgid "Latest deeds"
+msgstr "Feitos recentes"
+
+msgid "Nothing yet: nobody knows the company."
+msgstr "Nada ainda: ninguém conhece a companhia."
+
+msgid "%s will not deal with the company: its standing here is too low."
+msgstr "%s não quer negócio com a companhia: a reputação dela aqui é baixa demais."
+
+msgid "Your standing here:"
+msgstr "Sua reputação aqui:"
+
+msgid "with %s:"
+msgstr "com %s:"
+
+msgid "Contract pay ×%.2f, recruits and goods ×%.2f, what you sell ×%.2f.  H: relations"
+msgstr "Pagamento de contratos ×%.2f, recrutas e mercadorias ×%.2f, o que você vende ×%.2f.  H: relações"
+
+msgid "Relations  [H]"
+msgstr "Relações  [H]"
+
+msgid "How the noble houses and settlements see the company  [H]"
+msgstr "Como as casas nobres e os povoados veem a companhia  [H]"
+
+msgid "Your standing: %s"
+msgstr "Sua reputação: %s"

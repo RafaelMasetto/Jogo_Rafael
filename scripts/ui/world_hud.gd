@@ -5,7 +5,7 @@ extends CanvasLayer
 
 var map: WorldMap
 ## Which window is open: "", "town", "encounter", "game_over", "pause", "options", "slots",
-## "company", "market" or "quest" (the contract).
+## "company", "market", "quest" (the contracts) or "relations".
 var modal_kind := ""
 
 var _root: Control
@@ -13,6 +13,7 @@ var _gold_label: Label
 var _time_label: Label
 var _state_label: Label
 var _contract_button: Button
+var _relations_button: Button
 var _roster_title: Label
 var _roster_box: VBoxContainer
 var _wages_label: Label
@@ -214,6 +215,7 @@ func show_town(town: Town) -> void:
 		town.people_text().to_lower(), Game.gold, Game.company.size(), Game.MAX_COMPANY, Game.total_wages()], 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(sub)
+	_modal_box.add_child(_standing_row(town))
 
 	# Tavern (castles have none: their soldiers serve the house)
 	_modal_box.add_child(HSeparator.new())
@@ -241,11 +243,11 @@ func show_town(town: Town) -> void:
 		trait_label.tooltip_text = race_trait["desc"]
 		info.add_child(trait_label)
 		row.add_child(info)
-		var price := UIStyle.label(tr("%d gold\n%d/day") % [r.hire_price, r.wage], 13, UIStyle.GOLD)
+		var price := UIStyle.label(tr("%d gold\n%d/day") % [Game.hire_cost(town, r), r.wage], 13, UIStyle.GOLD)
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(price)
 		var b := UIStyle.button(tr("Hire"), 120)
-		b.disabled = Game.gold < r.hire_price or Game.company.size() >= Game.MAX_COMPANY
+		b.disabled = Game.gold < Game.hire_cost(town, r) or Game.company.size() >= Game.MAX_COMPANY
 		b.pressed.connect(map.hire.bind(town, i))
 		row.add_child(b)
 		_modal_box.add_child(row)
@@ -296,7 +298,9 @@ func show_town(town: Town) -> void:
 		sell.pressed.connect(map.sell_treasure.bind(town, int(c.get("id", -1))))
 		sell_row.add_child(sell)
 		_modal_box.add_child(sell_row)
-	if town.contract_offers.is_empty():
+	if not Reputation.offers_work(Game.town_reputation(town)):
+		_modal_box.add_child(UIStyle.wrapped_label(tr("%s will not deal with the company: its standing here is too low.") % town.giver_title(), 14, UIStyle.BAD))
+	elif town.contract_offers.is_empty():
 		_modal_box.add_child(UIStyle.wrapped_label(tr("No contracts right now."), 14, UIStyle.MUTED))
 	for i in town.contract_offers.size():
 		_modal_box.add_child(_offer_row(town, i))
@@ -317,6 +321,26 @@ func show_town(town: Town) -> void:
 	leave.pressed.connect(map.leave_town)
 	buttons.add_child(leave)
 	_modal_box.add_child(buttons)
+
+
+## "Your standing here: Liked (+14)  ·  with House Zlatogor: Neutral (+3)", each in its level's colour;
+## the tooltip says what the standing does to prices and pay.
+func _standing_row(town: Town) -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
+	var rep := Game.town_reputation(town)
+	row.add_child(UIStyle.label(tr("Your standing here:"), 14, UIStyle.MUTED))
+	row.add_child(UIStyle.label(Reputation.text(rep), 14, Reputation.color(rep)))
+	var house := Game.world.house_by_id(town.house_id)
+	if house != null:
+		var house_value := Game.house_reputation(house.id)
+		row.add_child(UIStyle.label("  ·  " + tr("with %s:") % house.display_name, 14, UIStyle.MUTED))
+		row.add_child(UIStyle.label(Reputation.text(house_value), 14, Reputation.color(house_value)))
+	row.tooltip_text = tr("Contract pay ×%.2f, recruits and goods ×%.2f, what you sell ×%.2f.  H: relations") % [
+		Game.price_factor(town), 1.0 / Game.price_factor(town), Game.price_factor(town)]
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	return row
 
 
 ## One offer on a contract board: who to deal with and the pay, then the rumours and where it was
@@ -467,7 +491,7 @@ func _on_language_chosen(code: String) -> void:
 
 
 func _default_hint() -> String:
-	return tr("Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · Esc: menu")
+	return tr("Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · J: contracts · H: relations · Esc: menu")
 
 
 ## Save list inside the window. "back" is called by the Back button (or Esc).
@@ -512,6 +536,15 @@ func show_quest(back: Callable) -> void:
 	_modal_box.add_child(view)
 
 
+## The Relations window (the top bar's button, or H). "back" closes it.
+func show_relations(back: Callable) -> void:
+	_open_modal(RelationsView.PANEL_SIZE, "relations")
+	_back = back
+	var view := RelationsView.new()
+	view.closed.connect(back)
+	_modal_box.add_child(view)
+
+
 func show_market(town: Town) -> void:
 	_open_modal(MarketView.PANEL_SIZE, "market")
 	_back = show_town.bind(town)
@@ -552,6 +585,12 @@ func _build_top_bar() -> void:
 	_contract_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_contract_button.pressed.connect(func(): map.toggle_quest())
 	row.add_child(_contract_button)
+	# The company's standing with the houses and settlements (also H).
+	_relations_button = UIStyle.small_button(tr("Relations  [H]"), 10, 14)
+	_relations_button.custom_minimum_size.y = 34
+	_relations_button.tooltip_text = tr("How the noble houses and settlements see the company  [H]")
+	_relations_button.pressed.connect(func(): map.toggle_relations())
+	row.add_child(_relations_button)
 
 
 func _build_side_panel() -> void:

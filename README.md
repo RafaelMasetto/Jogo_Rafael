@@ -329,7 +329,8 @@ battle board sits in the middle of the room they leave.
 - **Interface size**: 100%, 90%, 80% or 70%. A smaller interface shows more of the map, and everything is drawn
   smaller. A size that would draw the canvas smaller than the screen's own pixels (too small to read) is greyed
   out: on a 1080p screen the smallest is 80% in a fitted window and 70% in fullscreen; on a 1366x768 one, 100%.
-- **Battle**: *End the turn by itself when nothing is left to do* (yes by default), or wait for `Space`.
+- **Battle**: *End the turn by itself when nothing is left to do* (yes by default), or wait for `Space`; and the
+  *Animation speed*, 1× (the default), 2× or 4×, for everything that moves in a battle.
 
 The choices apply at once and are remembered in `settings.cfg`, next to the language.
 
@@ -350,6 +351,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 | A unit's full sheet (gear, trait, talents, wounds) | Right click on it or on its portrait in the turn order (`Esc` or any click closes it) |
 | Wait (move your turn to the end of the round) | `W` or the *Wait* button |
 | End turn | `Space` or the *End turn* button |
+| Hurry the enemies' and allies' turns | Hold `Space` while they act |
 | Abilities (Shield Wall, War Cry) | `1`, `2` or the buttons at the bottom left |
 | Retreat from battle | *Retreat* button (asks for confirmation; `Esc` cancels) |
 | Every battle key | `F1` or the `?` button by the hint |
@@ -364,6 +366,9 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   those he can walk to. The picked one shows its tooltip as if hovered, until the mouse moves.
 - When your man has nothing left to do (no move, no blow, no ability), his turn ends by itself; with that option
   off (Options, *Battle*) he waits for `Space`.
+- Before each enemy's or ally's blow, the striker and the struck light up and the board stops for a moment, so
+  you can follow who strikes whom. The animation speed (Options, *Battle*) and holding `Space` shorten it, like
+  every animation.
 - Each round, everyone acts once, in order of **Initiative** (gear weight already taken off).
 - On your turn, each combatant has **9 AP**. Moving costs **2 AP per tile** (centaurs move 2 for free; the winged fly);
   attacking costs the weapon's value.
@@ -522,7 +527,8 @@ tests/progression_test.tscn   automated test of XP, levels, gear, market, races 
                               paper-doll figures (every look, armor and helmet shows, breathing) and item icons
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
                               races (flight, gallop, thick skin, forest-born), retreat, allies and the militia
-tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input
+tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
+                              the animation speed and hurrying the AI with Space held
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,

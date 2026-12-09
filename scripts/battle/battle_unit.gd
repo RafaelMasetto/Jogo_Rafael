@@ -22,8 +22,11 @@ var morale: int = GameData.Morale.STEADY
 var shield_wall := false
 ## Already used War Cry this battle.
 var cried := false
-## Lit up because the mouse is on its portrait in the turn order.
+## Lit up because the mouse is on its portrait in the turn order, or it strikes or is struck in an AI turn.
 var highlighted := false
+## How much faster than normal the battle runs (Battle.speed_factor): breathing and the active ring keep
+## their own pace whatever the animation speed.
+static var time_factor := 1.0
 
 var sprite: Sprite2D
 ## Still image of the figure, for portraits (the sprite may be playing the breathing animation).
@@ -130,6 +133,7 @@ func set_active(value: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	delta /= maxf(time_factor, 0.01)
 	if _idle_frames > 1 and is_alive():
 		_idle_clock = fmod(_idle_clock + delta, IDLE_FRAME_TIME * _idle_frames)
 		sprite.frame = int(_idle_clock / IDLE_FRAME_TIME)
@@ -148,7 +152,7 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, 27.0, 0.0, TAU, 32, ring, 4.0)
 	if vip:
 		draw_arc(Vector2.ZERO, 33.0, 0.0, TAU, 32, ring, 2.0)
-	if highlighted:  # its portrait in the turn order is under the mouse
+	if highlighted:  # its portrait in the turn order is under the mouse, or an AI blow
 		draw_circle(Vector2.ZERO, 31.0, Color(1.0, 0.95, 0.75, 0.25))
 		draw_arc(Vector2.ZERO, 31.0, 0.0, TAU, 32, Color(1.0, 0.95, 0.8), 3.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

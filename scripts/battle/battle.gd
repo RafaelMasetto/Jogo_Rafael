@@ -94,6 +94,16 @@ var _alt_shown := false
 var _queue_hover: BattleUnit = null
 ## The enemy Tab picked: shown as if hovered until the mouse moves; Enter attacks it.
 var _key_target: BattleUnit = null
+## Engine.time_scale when the battle began (--speed, or a test's): the animation speed multiplies it, and it
+## comes back when the battle ends.
+var _base_time_scale := 1.0
+## The AI is playing the current turn (an enemy, an ally, a panicking man, or the company in --autoplay).
+var _ai_turn := false
+## Space is held during an AI turn: everything moves BattleSettings.HURRY times faster.
+var hurrying := false
+
+## How long an enemy or ally stops before each blow, both lit up, so you can follow who strikes whom.
+const AI_ATTACK_BEAT := 0.3
 
 ## Allies' names in the combat log (the company's are blue, the enemies' red).
 const ALLY_COLOR := "#9ed68a"
@@ -102,6 +112,8 @@ const VIP_COLOR := "#f0d070"
 
 
 func _ready() -> void:
+	_base_time_scale = Engine.time_scale / maxf(BattleUnit.time_factor, 0.01)  # another battle may still be on (tests)
+	_apply_speed()
 	campaign = not Game.pending_battle.is_empty()
 	autoplay = Game.autoplay
 	if campaign:
@@ -374,6 +386,7 @@ func _next_turn() -> void:
 
 	var ai_plays_company := autoplay or round_number <= Game.autoplay_rounds
 	if current.is_company() and not ai_plays_company and not current.is_fleeing():
+		_ai_turn = false
 		state = State.PLAYER_INPUT
 		hud.set_player_controls(true, _can_wait(current))
 		_refresh_player_view()
@@ -388,6 +401,7 @@ func _next_turn() -> void:
 			hud.open_keys()
 	else:
 		state = State.BUSY
+		_ai_turn = true
 		hud.set_player_controls(false, false)
 		if current.is_company() and current.is_fleeing() and not ai_plays_company:
 			hud.set_hint(tr("%s is panicking and won't obey: running for the map edge.") % current.data.display_name)
@@ -400,6 +414,7 @@ func _next_turn() -> void:
 			await _retreat()  # --retreat-round=N: tests the retreat in automatic mode
 			return
 		await ai.take_turn(current)
+		_ai_turn = false
 		_end_turn()
 
 
@@ -443,6 +458,27 @@ func _process(_delta: float) -> void:
 	if alt != _alt_shown:
 		_alt_shown = alt
 		_refresh_overlay()
+	# Space held while the AI acts hurries it; polled, like Alt, so letting go anywhere ends it.
+	var hurry := _ai_turn and state == State.BUSY and Input.is_key_pressed(KEY_SPACE)
+	if hurry != hurrying:
+		hurrying = hurry
+		_apply_speed()
+
+
+## Engine.time_scale for this battle: the base times the option's speed, times HURRY while Space is held.
+func _apply_speed() -> void:
+	BattleUnit.time_factor = speed_factor()
+	Engine.time_scale = _base_time_scale * speed_factor()
+
+
+## How much faster than normal the battle runs now (BattleUnit keeps its breathing at the same pace).
+func speed_factor() -> float:
+	return BattleSettings.anim_speed * (BattleSettings.HURRY if hurrying else 1.0)
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = _base_time_scale
+	BattleUnit.time_factor = 1.0
 
 
 ## Tab and Enter are caught before the interface: otherwise a button that has focus (the last one clicked)
@@ -1349,7 +1385,21 @@ func perform_attack(attacker: BattleUnit, target: BattleUnit) -> void:
 	grid.set_hover(Vector2i(-1, -1), [])
 	grid.set_active_cell(attacker.cell)
 	hud.set_tooltip("")
+	if _ai_turn and attacker == current:
+		await _attack_beat(attacker, target)
 	await _resolve_attack(attacker, target)
+	if _ai_turn and attacker == current:
+		for u in units:
+			u.set_highlighted(u == _queue_hover)
+
+
+## Before an enemy's or ally's blow: both light up and the board stops a moment (shorter at a higher speed,
+## like every animation), so the eye can find who strikes whom.
+func _attack_beat(attacker: BattleUnit, target: BattleUnit) -> void:
+	attacker.face_towards(target.position)
+	attacker.set_highlighted(true)
+	target.set_highlighted(true)
+	await get_tree().create_timer(AI_ATTACK_BEAT).timeout
 
 
 ## Free attack (zone of control or retreat): costs the attacker no AP.

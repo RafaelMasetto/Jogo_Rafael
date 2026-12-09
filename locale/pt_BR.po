@@ -608,8 +608,8 @@ msgid "Your turn! Blue: move. Red: attack. Amber border: leaving it gives the en
 msgstr "Sua vez! Azul: andar. Vermelho: atacar. Borda âmbar: sair dali dá ataque livre ao inimigo. Passe o mouse para ver as chances; F1 mostra todas as teclas."
 
 #: scripts/ui/battle_hud.gd
-msgid "Please wait... the fighters are acting."
-msgstr "Aguarde... os combatentes estão agindo."
+msgid "Please wait... the fighters are acting. Hold Space to hurry them."
+msgstr "Aguarde... os combatentes estão agindo. Segure Espaço para apressá-los."
 
 #: scripts/ui/battle_hud.gd
 msgid "%s %d AP  [%d]"
@@ -4291,3 +4291,15 @@ msgstr "Sim"
 #: scripts/ui/options_view.gd
 msgid "No, wait for Space"
 msgstr "Não, esperar o Espaço"
+
+#: scripts/ui/options_view.gd
+msgid "Animation speed (hold Space to hurry the enemies)"
+msgstr "Velocidade das animações (segure Espaço para apressar os inimigos)"
+
+#: scripts/ui/battle_hud.gd
+msgid "Space (hold)"
+msgstr "Espaço (segurar)"
+
+#: scripts/ui/battle_hud.gd
+msgid "While the enemies or allies act: hurry them"
+msgstr "Enquanto os inimigos ou aliados agem: apressa-os"

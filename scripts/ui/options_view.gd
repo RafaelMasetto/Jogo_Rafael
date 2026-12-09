@@ -78,6 +78,12 @@ func _build() -> void:
 		[tr("Yes"), auto_end, true, func(): BattleSettings.set_auto_end_turn(true)],
 		[tr("No, wait for Space"), not auto_end, true, func(): BattleSettings.set_auto_end_turn(false)],
 	], 2))
+	var speeds: Array = []
+	for value in BattleSettings.SPEEDS:
+		speeds.append(["%d×" % int(value), is_equal_approx(BattleSettings.anim_speed, value), true,
+			func(): BattleSettings.set_anim_speed(value)])
+	# The hint rides in the label: the main menu's window does not scroll, and a note line would not fit at 720.
+	add_child(_choice_row(tr("Animation speed (hold Space to hurry the enemies)"), speeds, 3))
 
 	var back := UIStyle.button(tr("Back  [Esc]"), 200)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

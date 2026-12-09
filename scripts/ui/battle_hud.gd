@@ -321,7 +321,7 @@ func set_player_controls(enabled: bool, can_wait: bool) -> void:
 	if enabled:
 		_hint.text = tr("Your turn! Blue: move. Red: attack. Amber border: leaving it gives the enemy a free attack. Hover to see the odds; F1 lists every key.")
 	else:
-		_hint.text = tr("Please wait... the fighters are acting.")
+		_hint.text = tr("Please wait... the fighters are acting. Hold Space to hurry them.")
 
 
 ## Ability buttons of whoever is acting. Each item: {"id", "name", "short", "ap", "desc", "reason"}
@@ -658,6 +658,7 @@ func open_keys() -> void:
 		[tr("1, 2..."), tr("Abilities (Shield Wall, War Cry)")],
 		["W", tr("Wait: act at the end of the round")],
 		[tr("Space"), tr("End the turn")],
+		[tr("Space (hold)"), tr("While the enemies or allies act: hurry them")],
 		["Esc", tr("Close a window")],
 		["F1", tr("This list")],
 	]

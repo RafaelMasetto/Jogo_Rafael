@@ -154,6 +154,15 @@ Longer-term milestones are in the README (*Next steps*).
     waits for `Space`; `Enter` no longer ends the turn;
   - `F1` or the `?` button by the hint: the list of battle keys; `--open-menu=keys`;
   - the combat test at 218 checks, a new battle input test (real key events, 12 checks).
+- **Step 7c: battle speed** (`BattleSettings.anim_speed`, `Battle.speed_factor`):
+  - an option for the animation speed (1×, 2×, 4×, kept in `settings.cfg`): the battle multiplies
+    `Engine.time_scale` (any `--speed` too) and puts it back when it ends; breathing and the active ring keep
+    their own pace (`BattleUnit.time_factor`);
+  - `Space` held while the enemies or allies act hurries them 4× more (polled, like `Alt`); the waiting hint and
+    the key list say so;
+  - before each enemy's or ally's blow, the striker turns to the target, both light up and the board stops a
+    beat (0.3 s, shorter at a higher speed);
+  - the battle input test at 19 checks (the speed, the hurry, the beat, the speed coming back).
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -248,7 +257,7 @@ Longer-term milestones are in the README (*Next steps*).
      allow and the path is safe (a risky path asks first). `Tab` cycles through the enemies you can attack and
      centres the hover on them; `Enter` attacks the hovered one. An option ends the turn by itself when the unit
      has no AP left for anything. `F1` (or a `?` button) lists every battle key;
-   - **7c. Battle speed.** An option for animation speed (1×, 2×, 4×) and a key to hurry the enemy's turn while it
+   - ~~**7c. Battle speed.**~~ Done (see *Done*). An option for animation speed (1×, 2×, 4×) and a key to hurry the enemy's turn while it
      plays (`Space` held). Enemy and ally turns pause a beat on each attack so you can follow who struck whom;
    - **7d. Better feedback.** The log says the roll against the chance ("62% — rolled 34: hit"), names are
      coloured and hovering one lights up the unit. A heavy blow flashes the target and shakes the board a little;

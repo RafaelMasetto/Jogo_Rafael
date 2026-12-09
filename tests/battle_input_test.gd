@@ -19,9 +19,15 @@ func _ready() -> void:
 	Game.debug_seed = SEED
 	Game.autoplay_rounds = 1
 	BattleSettings.auto_end_turn = true  # not saved: only this run
+	BattleSettings.anim_speed = 1.0
 	_battle = BATTLE_SCENE.instantiate()
 	add_child(_battle)
 	await _test_keys()
+	await _test_speed()
+	_battle.queue_free()
+	await get_tree().process_frame
+	_check(is_equal_approx(Engine.time_scale, 8.0) and is_equal_approx(BattleUnit.time_factor, 1.0),
+		"the battle over, the speed it began with comes back (%.1f)" % Engine.time_scale)
 	if _failures.is_empty():
 		print("BATTLE INPUT TEST: PASSED (%d checks)" % _checks)
 	else:
@@ -116,3 +122,55 @@ func _test_keys() -> void:
 				break
 		_check(acting.ap < ap or _battle.current != acting or not acting.is_alive(), "the blow was paid for")
 	focused.queue_free()
+
+
+func _space(pressed: bool) -> void:
+	var e := InputEventKey.new()
+	e.keycode = KEY_SPACE
+	e.physical_keycode = KEY_SPACE
+	e.pressed = pressed
+	Input.parse_input_event(e)  # through Input, so Input.is_key_pressed sees it held
+	Input.flush_buffered_events()
+
+
+## The animation speed option, Space held during an AI turn, and the beat before each AI blow.
+func _test_speed() -> void:
+	_check(is_equal_approx(Engine.time_scale, 8.0), "at 1x the battle keeps the speed it began with")
+	BattleSettings.anim_speed = 2.0
+	_battle._apply_speed()
+	_check(is_equal_approx(Engine.time_scale, 16.0) and is_equal_approx(BattleUnit.time_factor, 2.0),
+		"at 2x everything runs twice as fast, breathing excepted")
+
+	# Pass turns until the AI plays one; watch for the beat (both lit up) on the way.
+	var lit_blow := false
+	var hurried := false
+	for _i in 8000:
+		await get_tree().process_frame
+		if _battle.state == Battle.State.ENDED:
+			break
+		if _battle.state == Battle.State.PLAYER_INPUT:
+			_press(KEY_SPACE)  # pass the company's turns
+			continue
+		if _battle._ai_turn and _battle.state == Battle.State.BUSY:
+			var lit := _battle.units.filter(func(u): return u.highlighted)
+			if lit.size() == 2 and lit.has(_battle.current):
+				lit_blow = true
+			if not hurried:
+				_space(true)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				_check(_battle.hurrying and is_equal_approx(Engine.time_scale, 16.0 * BattleSettings.HURRY),
+					"Space held in an AI turn hurries it (%.1f)" % Engine.time_scale)
+				hurried = true
+		if hurried and lit_blow:
+			break
+	_check(hurried, "an AI turn came to hurry")
+	_check(lit_blow, "an AI blow lights up the striker and the struck first")
+	_space(false)
+	for _i in 600:
+		await get_tree().process_frame
+		if not _battle.hurrying:
+			break
+	_check(not _battle.hurrying and is_equal_approx(Engine.time_scale, 16.0), "letting go of Space: back to 2x")
+	BattleSettings.anim_speed = 1.0
+	_battle._apply_speed()

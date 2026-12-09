@@ -98,18 +98,29 @@ Longer-term milestones are in the README (*Next steps*).
    warband. It becomes the contracts journal in the next step (`QuestView` shows one contract for now).
 
 ## Contracts
-5. **Contracts, journal, reputation and Glory:**
-   - up to 3 contracts at once, in the journal (`J`, grown from the quest window) with deadlines; several offers
-     per settlement, renewed over time;
-   - types: beast hunts of many kinds, bounties, destroying an enemy garrison (bandit, orc, goblin, undead),
-     retrieving a stolen item, rescuing villagers from bandits or beasts;
-   - **reputation** with each village, town, city and noble house (Hated … Honored): earned and lost through
-     contracts and deeds; it changes prices, hiring, the contracts offered and their pay (×0.9 at Distrusted
-     up to ×1.25 at Honored; hostile places offer nothing). A Relations screen (`H`);
-   - **Glory**, the company's fame: Nobodies, Sellswords, Known Blades, Proven Company, Renowned Company,
-     Famous Company, Legendary Company. Castles deal only with Renowned companies and up (their best contracts
-     need Famous); each tier unlocks better contracts and pays +8% more; from Proven Company on, taverns
-     offer better and more recruits.
+5. **Contracts, journal, reputation and Glory**, in four parts, each played, tested and committed on its own:
+   - **5a. The journal and several contracts** (save version 12): up to 3 contracts at once; several offers per
+     board (villages 1-2, towns 2, cities 3, castles 2), unaccepted offers expire after a few days and new ones
+     come on a visit; the board lists them with an *Accept* each (refused, with the reason, at 3); the journal
+     (`J`): the contracts listed on the left, the chosen one's details on the right; the top bar button shows
+     how many and the nearest deadline; a ◆ on every target, the tooltip says which contract it is for;
+   - **5b. Contract types**, rumours only, never numbers: *beast hunt* (wolf pack, spider brood, later more;
+     villages), *bounty* (a named chief leads the band and must fall; towns, cities), *clear a lair* (cities,
+     castles), *stolen goods* (a band carries a named item; win, carry it back as a quest item; selling it pays
+     more but that settlement's reputation drops hard; towns, villages), *rescue* (captives at a lair or with a
+     band travel with the company, slowing it a little, until brought home; villages). Pay by type and danger;
+     journal steps and a map marker for each type;
+   - **5c. Reputation** with every settlement and noble house, -100 to +100: Hated, Hostile, Distrusted, Neutral,
+     Liked, Trusted, Honored. Fulfilled contracts raise the settlement and its house, failed ones (time ran
+     out) lower them, clearing a lair nearby raises it a little, serving a house cools its rivals a little.
+     Contract pay, market prices and hiring costs from ×0.9 (Distrusted) to ×1.25 (Honored); a better standing
+     brings more and better offers; Hostile and Hated places offer nothing. A Relations screen (`H`);
+   - **5d. Glory**, the company's fame, which only grows: points from fulfilled contracts (more for dangerous
+     ones), victories, cleared lairs and bounties. Nobodies, Sellswords, Known Blades, Proven, Renowned, Famous,
+     Legendary: each tier pays +8% and unlocks better contracts; castles deal only with Renowned companies and
+     up (their best contracts need Famous); from Proven on, taverns offer more and better recruits. The tier in
+     the top bar and the company window, and a journal line for each new tier. A failed contract costs
+     reputation, not Glory.
 6. **Allies in battle, escort and defense contracts:** allied units driven by the AI (caravan guards, militia,
    a VIP who must survive); caravan guard between towns, bodyguard for important people, transporting a valuable
    asset, town defense against a raid.

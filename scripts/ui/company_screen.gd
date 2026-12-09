@@ -1,19 +1,26 @@
 class_name CompanyScreen
 extends VBoxContainer
-## Company screen: each mercenary's sheet, gear, stash and leveling up.
+## Company screen: each mercenary's sheet, gear, stash and leveling up, and the talent tree
+## (which takes the sheet's place; the list on the left stays to switch mercenaries).
 ## Lives inside the world map window (see WorldHUD.show_company).
 
 signal closed
 
 const PANEL_SIZE := Vector2(1040, 690)
+## Colours of the tree's talents: learned (background), can be learned now (border) and locked (text).
+const LEARNED := Color(0.42, 0.31, 0.14)
+const CAN_LEARN := Color(0.55, 0.66, 0.36)
+const LOCKED_TEXT := Color(0.5, 0.46, 0.38)
 
 var selected := 0
 var _picks: Array = []   # stats chosen in the level-up in progress
-var _talent_pick := ""   # marked talent (not learned yet)
+var _talent_pick := ""   # talent selected on the tree (learned or not)
+var tree_open := false   # the talent tree instead of the sheet
 
 
-func _init(start_index := 0) -> void:
+func _init(start_index := 0, open_tree := false) -> void:
 	selected = start_index
+	tree_open = open_tree
 	add_theme_constant_override("separation", 8)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_rebuild()
@@ -40,7 +47,10 @@ func _rebuild() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(body)
 	body.add_child(_build_roster())
-	body.add_child(_build_detail(Game.company[selected]))
+	if tree_open:
+		body.add_child(_build_tree(Game.company[selected]))
+	else:
+		body.add_child(_build_detail(Game.company[selected]))
 	_add_close_button()
 
 
@@ -152,8 +162,24 @@ func _build_detail(m: Combatant) -> Control:
 	if m.has_trait("flight") and not m.can_fly():
 		trait_text += " " + tr("Too heavy to fly in %s.") % GameData.item_name(m.body_id).to_lower()
 	info.add_child(UIStyle.wrapped_label(trait_text, 13, Color(0.7, 0.82, 0.95)))
-	if not m.talents.is_empty():
-		info.add_child(UIStyle.wrapped_label(tr("Talents: %s") % m.talent_names(), 13, Color(0.85, 0.78, 0.55)))
+	# Talents (the ones that don't work with this gear in grey) and the way to the tree.
+	var talent_row := HBoxContainer.new()
+	talent_row.add_theme_constant_override("separation", 8)
+	var talent_text := RichTextLabel.new()
+	talent_text.bbcode_enabled = true
+	talent_text.fit_content = true
+	talent_text.scroll_active = false
+	talent_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	talent_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	talent_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	talent_text.add_theme_font_size_override("normal_font_size", 13)
+	talent_text.text = _talents_bbcode(m)
+	talent_row.add_child(talent_text)
+	var tree_button := UIStyle.small_button(tr("Talent tree"), 130, 13)
+	tree_button.tooltip_text = tr("See every talent: by weapon, by armor and by role.")
+	tree_button.pressed.connect(_open_tree)
+	talent_row.add_child(tree_button)
+	info.add_child(talent_row)
 	if not m.injuries.is_empty():
 		var texts: Array = m.injuries.map(func(inj): return m.injury_text(inj))
 		info.add_child(UIStyle.wrapped_label(tr("Wounded: %s") % ", ".join(texts), 13, UIStyle.BAD))
@@ -167,11 +193,11 @@ func _build_detail(m: Combatant) -> Control:
 	mid.add_child(_build_gear(m))
 	col.add_child(mid)
 
-	# First the level's stats; then the talent.
+	# First the level's stats; then the talent, on the tree.
 	if m.level_ups > 0:
 		col.add_child(_build_level_up(m))
 	elif m.talent_points > 0:
-		col.add_child(_build_talents(m))
+		col.add_child(_build_talent_prompt(m))
 
 	col.add_child(HSeparator.new())
 	col.add_child(_build_stash(m))
@@ -190,8 +216,8 @@ func _build_stats(m: Combatant) -> Control:
 		[tr("Defense"), _defense_text(m, false)],
 		[tr("Aim"), str(m.ranged_skill)],
 		[tr("Ranged Def."), _defense_text(m, true)],
-		[tr("Initiative"), tr("%d  (%d − %d weight)") % [m.current_initiative(), m.initiative, weight] if weight > 0 else str(m.initiative)],
-		[tr("Resolve"), str(m.resolve)],
+		[tr("Initiative"), tr("%d  (%d − %d weight)") % [m.current_initiative(), m.initiative + m.talent_mod("initiative"), weight] if weight > 0 else str(m.current_initiative())],
+		[tr("Resolve"), str(m.morale_resolve())],
 		[tr("Armor"), str(m.total_armor())],
 	]
 	for r in rows:
@@ -257,13 +283,21 @@ func _build_level_up(m: Combatant) -> Control:
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
+	# Each button: the stat now → after, and the gain. A top roll for its range is in gold.
 	for stat in GameData.LEVEL_UP_STATS:
 		var field: String = stat[0]
-		var b := UIStyle.small_button("%s  +%d" % [tr(stat[1]), int(m.level_rolls.get(field, 0))], 0)
+		var roll := int(m.level_rolls.get(field, 0))
+		var now := int(m.get(field))
+		var b := UIStyle.small_button("%s  %d → %d" % [tr(stat[1]), now, now + roll], 0, 13)
 		b.clip_text = true  # a long stat name must not widen the window
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
 		b.button_pressed = _picks.has(field)
+		b.tooltip_text = tr("+%d (this level rolled %d to %d)") % [roll, stat[2], stat[3]]
+		if roll >= int(stat[3]):
+			b.add_theme_color_override("font_color", UIStyle.GOLD)
+			b.add_theme_color_override("font_pressed_color", Color(1.0, 0.85, 0.5))
+			b.tooltip_text += "\n" + tr("Best possible roll!")
 		b.toggled.connect(_toggle_pick.bind(field))
 		grid.add_child(b)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -271,47 +305,222 @@ func _build_level_up(m: Combatant) -> Control:
 	return panel
 
 
-## Talent board: mark one (high-level ones show up locked) and click Learn.
-func _build_talents(m: Combatant) -> Control:
+## Points to spend: a short panel that leads to the tree.
+func _build_talent_prompt(m: Combatant) -> Control:
 	var panel := PanelContainer.new()
 	var style := UIStyle.box(Color(0.2, 0.16, 0.08), UIStyle.GOLD, 2)
 	style.set_content_margin_all(8)
 	panel.add_theme_stylebox_override("panel", style)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	panel.add_child(row)
+	var points := tr("%d talent points") % m.talent_points if m.talent_points > 1 else tr("1 talent point")
+	row.add_child(UIStyle.wrapped_label(tr("★ %s to spend. Talents grow by weapon, by armor and by role.") % points, 14, UIStyle.GOLD))
+	var open := UIStyle.small_button(tr("Open talent tree"), 180)
+	open.pressed.connect(_open_tree)
+	row.add_child(open)
+	return panel
+
+
+## "Talents: A, B" in BBCode; the ones that don't work with the current gear in grey.
+func _talents_bbcode(m: Combatant) -> String:
+	if m.talents.is_empty():
+		return "[color=#%s]%s[/color]" % [UIStyle.MUTED.to_html(false), tr("No talents yet.")]
+	var names: Array = []
+	for id in m.talents:
+		if m.talent_active(id):
+			names.append(GameData.talent_name(id))
+		else:
+			names.append("[color=#%s]%s[/color]" % [LOCKED_TEXT.to_html(false), GameData.talent_name(id)])
+	return "[color=#%s]%s[/color]" % [Color(0.85, 0.78, 0.55).to_html(false), tr("Talents: %s") % ", ".join(names)]
+
+
+# ------------------------------------------------------------------ talent tree
+
+## The tree: one row per branch (grouped in weapons, armor and roles), 3 tiers per row, and below
+## it what the selected talent does, with the Learn button.
+func _build_tree(m: Combatant) -> Control:
 	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 6)
-	panel.add_child(col)
-	# Top row: the title (or what the marked talent does) and the Learn button.
-	var title_row := HBoxContainer.new()
-	title_row.add_theme_constant_override("separation", 10)
-	var points := tr("%d points") % m.talent_points if m.talent_points > 1 else tr("1 point")
-	var text := tr("★ Pick a talent (%s). Click one to see what it does.") % points
-	if _talent_pick != "":
-		text = "★ %s: %s" % [GameData.talent_name(_talent_pick), GameData.talent_desc(_talent_pick)]
-	var title := UIStyle.wrapped_label(text, 14, UIStyle.GOLD)
-	title_row.add_child(title)
-	var learn := UIStyle.small_button(tr("Learn"), 120)
-	learn.disabled = not m.can_learn_talent(_talent_pick)
-	learn.pressed.connect(_confirm_talent)
-	title_row.add_child(learn)
-	col.add_child(title_row)
-	var grid := GridContainer.new()
-	grid.columns = 3  # talent names run long, in Portuguese most of all
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 4)
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for id in m.missing_talents():
-		var unlock := Combatant.talent_level(id)
-		var locked := m.level < unlock
-		var b := UIStyle.small_button(GameData.talent_name(id) if not locked else tr("%s (lv. %d)") % [GameData.talent_name(id), unlock], 0)
-		b.clip_text = true
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.toggle_mode = true
-		b.disabled = locked
-		b.button_pressed = _talent_pick == id
-		b.tooltip_text = GameData.talent_desc(id) if not locked else "%s\n%s" % [GameData.talent_desc(id), tr("Unlocks at level %d.") % unlock]
-		b.toggled.connect(_toggle_talent.bind(id))
-		grid.add_child(b)
-	col.add_child(grid)
+
+	# Header: who, points, and the way back to the sheet.
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	var titles := VBoxContainer.new()
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titles.add_theme_constant_override("separation", 0)
+	titles.add_child(UIStyle.trimmed_label(tr("Talent tree — %s") % m.display_name, 20, UIStyle.GOLD))
+	var points_text := tr("Level %d  ·  talent points: %d") % [m.level, m.talent_points]
+	titles.add_child(UIStyle.label(points_text, 13, UIStyle.GOLD if m.talent_points > 0 else UIStyle.MUTED))
+	top.add_child(titles)
+	var back := UIStyle.small_button(tr("Back to the sheet"), 170)
+	back.pressed.connect(_close_tree)
+	top.add_child(back)
+	col.add_child(top)
+	col.add_child(UIStyle.wrapped_label(tr("◆ fits the %s   ·   in use: works with the gear they have on now   ·   ★ learned") % m.class_title().to_lower(), 12))
+
+	# Column headers: the level of each tier.
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 4)
+	var spacer := Control.new()
+	spacer.custom_minimum_size.x = 196
+	head.add_child(spacer)
+	for i in GameData.TALENT_TIER_LEVELS.size():
+		if i > 0:
+			head.add_child(_arrow(""))
+		var l := UIStyle.label(tr("Level %d") % GameData.TALENT_TIER_LEVELS[i], 13, UIStyle.MUTED)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		head.add_child(l)
+	col.add_child(head)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 2)
+	scroll.add_child(rows)
+	var suggested: Array = GameData.CLASSES.get(m.class_id, {}).get("branches", [])
+	for group in GameData.TALENT_GROUPS:
+		rows.add_child(UIStyle.label(GameData.talent_group_name(group), 13, UIStyle.GOLD))
+		for branch in GameData.group_branches(group):
+			rows.add_child(_tree_row(m, branch, suggested.has(branch)))
+	col.add_child(scroll)
+	col.add_child(_tree_info(m))
+	return col
+
+
+## A branch: its name (◆ if it suits the class; "in use" if the gear turns it on) and its 3 talents.
+func _tree_row(m: Combatant, branch: String, suits: bool) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	var name_text := GameData.branch_name(branch)
+	if suits:
+		name_text = "◆ " + name_text
+	var active := m.branch_active(branch)
+	var in_use: bool = active and GameData.TALENT_BRANCHES[branch]["group"] != "roles"
+	# Name and "in use" on one line, so the 12 rows fit without scrolling.
+	var name_box := HBoxContainer.new()
+	name_box.custom_minimum_size.x = 196
+	name_box.add_theme_constant_override("separation", 4)
+	name_box.mouse_filter = Control.MOUSE_FILTER_PASS
+	name_box.tooltip_text = GameData.branch_hint(branch)
+	var name_label := UIStyle.trimmed_label(name_text, 14, UIStyle.TEXT if active else UIStyle.MUTED)
+	name_label.tooltip_text = GameData.branch_hint(branch)
+	name_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	name_box.add_child(name_label)
+	if in_use:
+		var tag := UIStyle.label(tr("in use"), 11, CAN_LEARN)
+		tag.mouse_filter = Control.MOUSE_FILTER_PASS
+		name_box.add_child(tag)
+	row.add_child(name_box)
+	for tier in range(1, GameData.TALENT_TIER_LEVELS.size() + 1):
+		if tier > 1:
+			row.add_child(_arrow("→"))
+		row.add_child(_tree_node(m, GameData.branch_talent(branch, tier)))
+	return row
+
+
+func _arrow(text: String) -> Label:
+	var l := UIStyle.label(text, 14, UIStyle.MUTED)
+	l.custom_minimum_size.x = 16
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+## One talent on the tree: learned (gold), can be learned now (green border), locked (dim).
+## Every one can be clicked to read it below.
+func _tree_node(m: Combatant, id: String) -> Button:
+	var learned := m.has_talent(id)
+	var text := GameData.talent_name(id)
+	if learned:
+		text = "★ " + text
+	var b := UIStyle.small_button(text, 0, 13)
+	b.custom_minimum_size.y = 25
+	b.clip_text = true
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.tooltip_text = GameData.talent_desc(id)
+	var bg := Color(0.29, 0.22, 0.15)
+	var border := Color(0.63, 0.48, 0.27)
+	var color := UIStyle.TEXT
+	if learned:
+		bg = LEARNED
+		border = UIStyle.GOLD
+		if not m.talent_active(id):
+			bg = LEARNED.darkened(0.35)
+			color = UIStyle.MUTED
+	elif m.can_learn_talent(id):
+		border = CAN_LEARN
+	else:
+		bg = Color(0.15, 0.13, 0.11)
+		border = Color(0.29, 0.24, 0.19)
+		color = LOCKED_TEXT
+	var width := 3 if id == _talent_pick else 2
+	if id == _talent_pick:
+		border = Color(1.0, 0.9, 0.65)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var sb := UIStyle.box(bg.lightened(0.08) if state == "hover" else bg, border, width)
+		sb.content_margin_top = 3
+		sb.content_margin_bottom = 3
+		sb.content_margin_left = 8
+		sb.content_margin_right = 8
+		b.add_theme_stylebox_override(state, sb)
+	for key in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(key, color)
+	b.pressed.connect(_select_talent.bind(id))
+	return b
+
+
+## Below the tree: what the selected talent does, why it can't be learned yet, and Learn.
+func _tree_info(m: Combatant) -> Control:
+	var panel := PanelContainer.new()
+	var style := UIStyle.box(Color(0.2, 0.16, 0.08), UIStyle.GOLD, 2)
+	style.set_content_margin_all(8)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.custom_minimum_size.y = 68
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	panel.add_child(row)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation", 2)
+	row.add_child(text)
+	var id := _talent_pick
+	if id == "":
+		var hint := tr("Click a talent to see what it does.")
+		if m.talent_points > 0:
+			hint += " " + tr("Green borders: can be learned now.")
+		else:
+			hint += " " + tr("Each new level gives a talent point.")
+		text.add_child(UIStyle.wrapped_label(hint, 14, UIStyle.GOLD))
+		return panel
+	var branch := GameData.talent_branch(id)
+	text.add_child(UIStyle.label("%s  ·  %s, %s" % [GameData.talent_name(id), GameData.branch_name(branch),
+		tr("level %d") % Combatant.talent_level(id)], 15, UIStyle.GOLD))
+	text.add_child(UIStyle.wrapped_label(GameData.talent_desc(id), 14, UIStyle.TEXT))
+	var status := ""
+	var status_color := UIStyle.MUTED
+	if m.has_talent(id):
+		if m.talent_active(id):
+			status = tr("Learned.")
+			status_color = CAN_LEARN
+		else:
+			status = tr("Learned, but it does nothing with the gear they have on now.") + " " + GameData.branch_hint(branch)
+			status_color = UIStyle.BAD
+	else:
+		status = m.talent_block_reason(id)
+		if status == "":
+			status = GameData.branch_hint(branch)
+			status_color = CAN_LEARN
+	text.add_child(UIStyle.wrapped_label(status, 13, status_color))
+	if not m.has_talent(id):
+		var learn := UIStyle.small_button(tr("Learn"), 120)
+		learn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		learn.disabled = not m.can_learn_talent(id)
+		learn.pressed.connect(_confirm_talent)
+		row.add_child(learn)
 	return panel
 
 
@@ -395,15 +604,25 @@ func _confirm_level_up() -> void:
 	_rebuild()
 
 
-func _toggle_talent(on: bool, id: String) -> void:
-	if on:
-		_talent_pick = id
-	elif _talent_pick == id:
-		_talent_pick = ""
+func _open_tree() -> void:
+	tree_open = true
+	_talent_pick = ""
 	_rebuild()
 
 
+func _close_tree() -> void:
+	tree_open = false
+	_talent_pick = ""
+	_rebuild()
+
+
+## Clicking a talent on the tree selects it (clicking it again clears the selection).
+func _select_talent(id: String) -> void:
+	_talent_pick = "" if _talent_pick == id else id
+	_rebuild()
+
+
+## Learns the selected talent; it stays selected, to read what it now does.
 func _confirm_talent() -> void:
-	if Game.learn_talent(Game.company[selected], _talent_pick):
-		_talent_pick = ""
+	Game.learn_talent(Game.company[selected], _talent_pick)
 	_rebuild()

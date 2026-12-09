@@ -478,12 +478,14 @@ func _test_company_ui() -> void:
 	var screen := CompanyScreen.new(0)
 	add_child(screen)
 	var max_hp := m.max_hp
+	var health_text := "%s  %d → %d" % ["Health", m.max_hp, m.max_hp + int(m.level_rolls["max_hp"])]
+	_check(_find_button(screen, health_text) != null, "the stat button shows now → after (%s)" % health_text)
 	for label in ["Health", "Attack", "Defense"]:
-		var b := _find_button(screen, label + "  +")
+		var b := _find_button(screen, label + "  ")
 		_check(b != null, "stat button %s" % label)
 		if b != null:
 			b.button_pressed = true  # fires "toggled", like a click
-	var extra := _find_button(screen, "Aim  +")
+	var extra := _find_button(screen, "Aim  ")
 	if extra != null:
 		extra.button_pressed = true  # the 4th must not get in
 	var confirm := _find_button(screen, "Confirm (3/3)")
@@ -492,20 +494,35 @@ func _test_company_ui() -> void:
 		confirm.pressed.emit()
 	_check(m.level_ups == 0 and m.max_hp > max_hp, "clicking Confirm applies the level up")
 	_check(_find_button(screen, "Confirm") == null, "the level panel goes away after spending")
-	var talent := _find_button(screen, "Sturdy")
-	_check(talent != null and m.talent_points == 1, "after the stats, the talent panel shows up")
+	var open := _find_button(screen, "Open talent tree")
+	_check(open != null and m.talent_points == 1, "after the stats, the talent prompt shows up")
+	if open != null:
+		open.pressed.emit()
+	_check(screen.tree_open and _find_button(screen, "Back to the sheet") != null, "the prompt opens the talent tree")
+	var nodes := 0
+	for id in GameData.TALENTS:
+		if _find_button(screen, GameData.talent_name(id)) != null:
+			nodes += 1
+	_check(nodes == GameData.TALENTS.size(), "the tree shows every talent (%d of %d)" % [nodes, GameData.TALENTS.size()])
 	var locked := _find_button(screen, "Sentinel")
-	_check(locked != null and locked.disabled, "a high level talent shows up locked")
+	if locked != null:
+		locked.pressed.emit()
 	var learn := _find_button(screen, "Learn")
-	_check(learn != null and learn.disabled, "Learn starts disabled")
+	_check(learn != null and learn.disabled and _has_label(screen, "Unlocks at level 4."), "a level 4 talent can be read but not learned")
+	var talent := _find_button(screen, "Sturdy")
 	if talent != null:
-		talent.button_pressed = true
+		talent.pressed.emit()
 	learn = _find_button(screen, "Learn")
-	_check(learn != null and not learn.disabled, "picking a talent enables Learn")
+	_check(learn != null and not learn.disabled, "picking a tier-1 talent enables Learn")
 	if learn != null:
 		learn.pressed.emit()
-	_check(m.has_talent("sturdy") and m.talent_points == 0 and _find_button(screen, "Learn") == null,
-		"clicking Learn teaches the talent and the panel goes away")
+	_check(m.has_talent("sturdy") and m.talent_points == 0 and _find_button(screen, "Learn") == null and _find_button(screen, "★ Sturdy") != null,
+		"clicking Learn teaches the talent and marks it learned")
+	var back := _find_button(screen, "Back to the sheet")
+	if back != null:
+		back.pressed.emit()
+	_check(not screen.tree_open and _find_button(screen, "Open talent tree") == null and _find_button(screen, "Talent tree") != null,
+		"back on the sheet: no points left, the tree button stays")
 	var equip := _find_button(screen, "Equip")
 	if equip != null:
 		equip.pressed.emit()
@@ -515,6 +532,14 @@ func _test_company_ui() -> void:
 		take_off.pressed.emit()
 	_check(m.body_id == "" and Game.stash.has("chainmail"), "clicking Remove stores the armor")
 	screen.queue_free()
+
+
+func _has_label(root: Node, text: String) -> bool:
+	for node in root.find_children("*", "Label", true, false):
+		var l: Label = node
+		if l.text.contains(text) and l.is_inside_tree() and not l.is_queued_for_deletion():
+			return true
+	return false
 
 
 func _find_button(root: Node, prefix: String) -> Button:

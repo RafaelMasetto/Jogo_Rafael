@@ -3177,3 +3177,68 @@ msgstr "Arma contundente"
 
 msgid "Natural weapon"
 msgstr "Arma natural"
+
+# ---- Talent tree screen and the level-up panel
+
+msgid "Talent tree"
+msgstr "Árvore de talentos"
+
+msgid "See every talent: by weapon, by armor and by role."
+msgstr "Veja todos os talentos: por arma, por armadura e por função."
+
+msgid "+%d (this level rolled %d to %d)"
+msgstr "+%d (este nível sorteou de %d a %d)"
+
+msgid "Best possible roll!"
+msgstr "O melhor sorteio possível!"
+
+msgid "%d talent points"
+msgstr "%d pontos de talento"
+
+msgid "1 talent point"
+msgstr "1 ponto de talento"
+
+msgid "★ %s to spend. Talents grow by weapon, by armor and by role."
+msgstr "★ %s para gastar. Os talentos crescem por arma, por armadura e por função."
+
+msgid "Open talent tree"
+msgstr "Abrir a árvore de talentos"
+
+msgid "No talents yet."
+msgstr "Nenhum talento ainda."
+
+msgid "Talent tree — %s"
+msgstr "Árvore de talentos — %s"
+
+msgid "Level %d  ·  talent points: %d"
+msgstr "Nível %d  ·  pontos de talento: %d"
+
+msgid "Back to the sheet"
+msgstr "Voltar à ficha"
+
+msgid "◆ fits the %s   ·   in use: works with the gear they have on now   ·   ★ learned"
+msgstr "◆ combina com: %s   ·   em uso: funciona com o equipamento de agora   ·   ★ aprendido"
+
+msgid "Level %d"
+msgstr "Nível %d"
+
+msgid "in use"
+msgstr "em uso"
+
+msgid "Click a talent to see what it does."
+msgstr "Clique num talento para ver o que ele faz."
+
+msgid "Green borders: can be learned now."
+msgstr "Bordas verdes: podem ser aprendidos agora."
+
+msgid "Each new level gives a talent point."
+msgstr "Cada novo nível dá um ponto de talento."
+
+msgid "level %d"
+msgstr "nível %d"
+
+msgid "Learned."
+msgstr "Aprendido."
+
+msgid "Learned, but it does nothing with the gear they have on now."
+msgstr "Aprendido, mas não faz nada com o equipamento de agora."

@@ -18,7 +18,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   pose and tears a raised arm; on the arms-down `breathing-idle` (1 generation) the gear follows cleanly. In
   10b: the walk works too (1 generation; trousers and boots clipped to the legs); the template hit recoil (1
   generation) breaks the gear, since it brings its own stance; a custom v3 recoil from his own pose (1 generation)
-  works. Next: an attack the same way (1 generation or so), on the owner's yes.
+  works; a custom attack (1 generation) does not: he turns to profile, the swinging arm loses its sleeve and
+  the code-placed sword cannot swing. Next: the owner chooses how attacks and deaths are done (see 10b).
 - **Next:** 10b as above; then step 11, talent trees of their own (see *Progression* below). The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
@@ -425,8 +426,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       are clipped to the moving legs. The `taking-punch` template (1 generation) breaks: it brings its own hunched
       stance and tilts the head, and the tool follows sliding parts, not turning ones. Then
       a custom v3 recoil started from the rotation (1 generation) keeps our stance and the gear follows it cleanly,
-      so every animation is v3 from the rotation, its prompt naming what stays still. Left, each on the owner's yes:
-      an attack the same way (the real test: a swing leaves the rest pose most), then a death; PixelLab dressing only where a pose has to leave the rest pose, for the most-seen items; one test battlefield. Touches no game code;
+      so every animation is v3 from the rotation, its prompt naming what stays still. Then
+      a custom v3 attack (1 generation) does not fit: PixelLab turns him to profile, the swinging arm loses its
+      sleeve, and the code-placed sword cannot swing. Left, on the owner's choice: attacks and deaths by fitting
+      body parts in the tool (free, more work), by PixelLab dressing for attacks only (hundreds of generations
+      for the roster), or as today's tweens; one test battlefield. Touches no game code;
     - **10c. Into the game** (after step 8 is finished, since 8b rebuilds how the figure is stacked): decide the
       battle view (tile size, camera, how much of the board fits at 2x), play the animations instead of the tweens
       (the layer fitting done when the figure is built, or baked by a tool), weapons kept in code at the moved

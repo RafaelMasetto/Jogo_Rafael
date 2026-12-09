@@ -187,6 +187,23 @@ So the rule for every animation of a master: **v3 from the rotation** (not a tem
 must stay as it is (head level, arms low, feet planted), frame 0 the rest pose. Templates only where they keep
 our stance (the breathing idle, the walk).
 
+**The attack does not fit the free way.** v3 from the rotation, south-east, `frame_count=8` (9 frames), 1
+generation, group `9a098829-9ee4-4a0f-b481-9c47a17b3ba7`, frames in `art_source/pixellab/step10/attack_custom/`,
+prompted as a one-handed slash that returns to the standing pose (`fit_attack_custom_zoom.png`). Three things go
+wrong, and only the first is PixelLab's:
+- **PixelLab turns him.** From frame 5 he faces east in profile, punching forward, and he never comes back to the
+  rest pose, though the prompt asked for it.
+- **An arm that leaves the body loses its sleeve.** The swinging arm, stretched out away from the body, is matched
+  to nothing in the rest pose, so it stays bare while the gambeson stays on the torso.
+- **The sword cannot swing.** It is a picture placed level at the hand, and the tool finds the hand by where it
+  was at rest, so the sword stays at the waist while the arm swings. A swing needs the sword turned along the
+  forearm on each frame, which the tool does not know.
+
+What it would take: fitting by body parts (each arm as its own piece, moved and turned, with the sword turned
+along the forearm), or PixelLab dressing for attacks only (about 6 generations per item per attack, so hundreds
+for the whole roster), or attacks kept as today's tween lunge of the dressed figure. Deaths raise the same
+questions (a fall turns the whole body), and today's tween (the figure tips over) does them for free.
+
 Also seen: today's figure at 1.5x has uneven pixels (rows and columns one or two screen pixels wide) next to the
 clean 2x, as measured in 10a.
 

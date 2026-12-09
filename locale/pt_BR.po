@@ -4426,3 +4426,19 @@ msgstr "Ninguém compra"
 #: scripts/ui/market_view.gd
 msgid "Nobody buys worn everyday clothes."
 msgstr "Ninguém compra roupa velha de todo dia."
+
+#: scripts/data/game_data.gd
+msgid "Bone amulet"
+msgstr "Amuleto de osso"
+
+#: scripts/data/game_data.gd
+msgid "Silver ring"
+msgstr "Anel de prata"
+
+#: scripts/data/game_data.gd
+msgid "Bronze medallion"
+msgstr "Medalhão de bronze"
+
+#: scripts/ui/company_screen.gd
+msgid "%d  (+%d gear)"
+msgstr "%d  (+%d equip.)"

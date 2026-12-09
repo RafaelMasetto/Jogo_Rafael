@@ -82,7 +82,7 @@ static func create(new_class_id: String, rng: RandomNumberGenerator, is_enemy: b
 	if looks.randf() < float(r.get("female_share", 0.0)):
 		m.sex = "female"
 	m.hair_look = looks.randi() % 64
-	for slot in ["chest", "head", "left_hand"]:
+	for slot in ["chest", "head", "left_hand", "accessory"]:
 		m.set_gear(slot, c.get(slot, ""))
 	m.put_on_basic_pair()
 	if c.has("shield_chance") and rng.randf() < float(c["shield_chance"]):
@@ -235,14 +235,22 @@ func weight_penalty() -> int:
 	return gear_weight()
 
 
-## Initiative used in battle: the base minus the gear weight, plus talents.
+## What everything worn adds to a stat (items' "bonus": a ring's Initiative, an amulet's Resolve).
+func gear_bonus(stat: String) -> int:
+	var total := 0
+	for id in equipment.values():
+		total += GameData.item_bonus(id, stat)
+	return total
+
+
+## Initiative used in battle: the base minus the gear weight, plus talents and accessories.
 func current_initiative() -> int:
-	return initiative - weight_penalty() + talent_mod("initiative")
+	return initiative - weight_penalty() + talent_mod("initiative") + gear_bonus("initiative")
 
 
-## Resolve for morale checks: the stat plus talents that depend on the gear (Unyielding).
-func morale_resolve() -> int:
-	return resolve + talent_mod("resolve")
+## Resolve for morale checks: the stat plus talents that depend on the gear (Unyielding) and accessories.
+func current_resolve() -> int:
+	return resolve + talent_mod("resolve") + gear_bonus("resolve")
 
 
 func has_shield() -> bool:
@@ -411,6 +419,15 @@ func upgrade_gear(rng: RandomNumberGenerator, chance: float) -> void:
 			set_gear(slot, GameData.UPGRADES[current])
 	if is_two_handed():
 		set_gear("left_hand", "")
+	# The strongest warbands: now and then one carries a bronze medallion.
+	if chance >= MEDALLION_MIN_CHANCE and has_slot("accessory") and gear("accessory") == "" \
+			and rng.randf() < chance * MEDALLION_SHARE:
+		set_gear("accessory", "bronze_medallion")
+
+
+## Medallions come only with an upgrade chance this high (the strongest warbands), to this share of it.
+const MEDALLION_MIN_CHANCE := 0.6
+const MEDALLION_SHARE := 0.25
 
 # ------------------------------------------------------------------ experience and levels
 

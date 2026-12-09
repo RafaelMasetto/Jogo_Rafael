@@ -92,7 +92,7 @@ var _injured: Array = []
 var _loot_items: Array = []
 
 ## Chance that each piece of a defeated enemy's gear goes to the company.
-const ITEM_DROP_CHANCE := {"right_hand": 0.2, "chest": 0.1, "head": 0.1, "left_hand": 0.15, "legs": 0.1, "feet": 0.1}
+const ITEM_DROP_CHANCE := {"right_hand": 0.2, "chest": 0.1, "head": 0.1, "left_hand": 0.15, "legs": 0.1, "feet": 0.1, "accessory": 0.25}
 ## Alt held (or --hold-alt): each enemy's hit chance and damage over their head, and a red tint on the
 ## tiles the enemies can strike next turn.
 var _alt_shown := false
@@ -1260,7 +1260,7 @@ func morale_advantage(team: int) -> int:
 
 ## Chance of passing a morale check (5 to 95%).
 func morale_chance(u: BattleUnit, bonus: int) -> int:
-	var chance := u.data.morale_resolve() + bonus + morale_advantage(u.team)
+	var chance := u.data.current_resolve() + bonus + morale_advantage(u.team)
 	for dir in BattleGrid.DIRS:
 		var other := unit_at(u.cell + dir)
 		if other == null or other.data.is_object():
@@ -1301,7 +1301,7 @@ func morale_check(u: BattleUnit, bonus: int) -> void:
 func _try_rally(u: BattleUnit) -> void:
 	if u.morale == GameData.Morale.STEADY or not _adjacent_enemies(u, u.cell).is_empty():
 		return
-	var chance := clampi(u.data.morale_resolve() / 2 + morale_advantage(u.team), 5, 95)
+	var chance := clampi(u.data.current_resolve() / 2 + morale_advantage(u.team), 5, 95)
 	if rng.randi_range(1, 100) > chance:
 		return
 	u.set_morale(u.morale - 1)
@@ -1333,7 +1333,7 @@ func _morale_after_death(dead: BattleUnit) -> void:
 			elif near:
 				morale_check(u, GameData.MORALE_BONUS_ALLY_DIED)
 		elif near and u.morale == GameData.Morale.SHAKEN:
-			if rng.randi_range(1, 100) <= clampi(u.data.morale_resolve() + morale_advantage(u.team), 5, 95):
+			if rng.randi_range(1, 100) <= clampi(u.data.current_resolve() + morale_advantage(u.team), 5, 95):
 				u.set_morale(GameData.Morale.STEADY)
 				_float_text(u, tr("Regained courage!"), Color(0.6, 0.9, 0.55), 26.0)
 
@@ -1636,7 +1636,7 @@ func _float_text(target: BattleUnit, text: String, color: Color, drop := 0.0) ->
 	t.chain().tween_callback(l.queue_free)
 
 
-## Rolls what is left of the enemies' gear (weapons, armor, helmets, shields, leggings and boots).
+## Rolls what is left of the enemies' gear (weapons, armor, helmets, shields, leggings, boots and accessories).
 func _roll_item_loot() -> Array:
 	var items: Array = []
 	for e in _enemy_roster:

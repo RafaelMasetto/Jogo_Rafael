@@ -227,6 +227,7 @@ func _test_slots() -> void:
 		"a version 17 save loads into the new slots")
 	_check(loaded.initiative == m.initiative, "an old save keeps its initiative")
 	_test_legs_and_feet()
+	_test_accessories()
 
 	# A centaur has no legs or feet; a beast changes nothing but keeps its fangs.
 	var centaur := Combatant.create("spearman", rng, false, "centaur")
@@ -323,6 +324,72 @@ func _test_legs_and_feet() -> void:
 	var gold := Game.gold
 	_check(not Game.sell_item(town, 0) and Game.stash == ["wool_trousers"] and Game.gold == gold, "nobody buys worn trousers")
 	Game.stash.clear()
+
+## Accessories (step 8c): their bonuses, who wears them, where they come from, and the sheet.
+func _test_accessories() -> void:
+	var bonuses := {"bone_amulet": {"resolve": 10}, "silver_ring": {"initiative": 10}, "bronze_medallion": {"resolve": 15, "initiative": 5}}
+	for id in bonuses:
+		_check(GameData.item_slot(id) == "accessory" and GameData.is_rare(id) and GameData.item(id)["bonus"] == bonuses[id],
+			"%s: an accessory with %s" % [id, bonuses[id]])
+		var tex := PixelArt.item_texture(id)
+		_check(tex != null and tex.get_width() > 0 and tex.get_image().get_used_rect().size.x > 4, "icon for %s" % id)
+	_check(GameData.item_summary("bronze_medallion") == "Resolve +15, Initiative +5", "the summary lists the bonus (%s)" % GameData.item_summary("bronze_medallion"))
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 33
+	var m := Combatant.create("archer", rng, false)
+	var init := m.current_initiative()
+	var resolve := m.current_resolve()
+	m.equip("silver_ring")
+	_check(m.current_initiative() == init + 10 and m.current_resolve() == resolve, "a silver ring: +10 Initiative")
+	_check(m.equip("bone_amulet") == "silver_ring" and m.current_resolve() == resolve + 10 and m.current_initiative() == init,
+		"a bone amulet takes the ring's place: +10 Resolve")
+	m.equip("bronze_medallion")
+	_check(m.current_resolve() == resolve + 15 and m.current_initiative() == init + 5, "a bronze medallion: +15 Resolve, +5 Initiative")
+	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	_check(copy.gear("accessory") == "bronze_medallion" and copy.current_resolve() == m.current_resolve(), "the medallion goes through a save")
+	_check(Game.unequip_to_stash(m, "accessory") and m.current_resolve() == resolve, "taken off, the bonus goes")
+
+	# The raider chief wears the amulet and is as brave as before it (class Resolve 50 + 10).
+	_check(int(GameData.CLASSES["raider_chief"]["resolve"]) == 50, "the chief's class Resolve is 50")
+	var chief := Combatant.create("raider_chief", rng, true)
+	_check(chief.gear("accessory") == "bone_amulet" and chief.current_resolve() == chief.resolve + 10, "the raider chief wears a bone amulet")
+
+	# Only the strongest warbands carry medallions, now and then.
+	var medallions := 0
+	var weak := 0
+	for i in 200:
+		var a := Combatant.create("raider", rng, true)
+		a.upgrade_gear(rng, 0.6)
+		if a.gear("accessory") == "bronze_medallion":
+			medallions += 1
+		var b := Combatant.create("raider", rng, true)
+		b.upgrade_gear(rng, 0.4)
+		if b.gear("accessory") != "":
+			weak += 1
+	_check(medallions > 10 and medallions < 60 and weak == 0, "medallions only in the strongest warbands, now and then (%d of 200)" % medallions)
+
+	# Rare in markets of towns and up, never in a village's.
+	_new_campaign(20)
+	var in_towns := 0
+	for t in Game.world.towns:
+		var town: Town = t
+		for day in 20:
+			town.refresh_market(Game.rng, day)
+			var found: int = town.market.filter(func(id): return GameData.item_slot(id) == "accessory").size()
+			if town.kind == "village":
+				_check(found == 0, "no accessories in %s's market" % town.display_name)
+			in_towns += found
+	_check(in_towns > 0, "accessories turn up in towns' markets (%d times)" % in_towns)
+
+	# The sheet shows the bonus.
+	var merc: Combatant = Game.company[0]
+	merc.set_gear("accessory", "bone_amulet")
+	var screen := CompanyScreen.new(0)
+	add_child(screen)
+	_check(_has_label(screen, "(+10 gear)") and _has_label(screen, "Resolve +10"), "the sheet shows the amulet's +10 Resolve")
+	screen.queue_free()
+	merc.set_gear("accessory", "")
 
 # ------------------------------------------------------------------ market
 
@@ -724,12 +791,15 @@ func _make_showcase() -> void:
 	vet.equip("broadsword")
 	vet.equip("plate_armor")
 	vet.equip("reinforced_shield")
+	vet.equip("bronze_medallion")
+	vet.equip("mail_chausses")
+	vet.equip("hobnailed_boots")
 	Game.company[1].gain_xp(130, Game.rng)
 	Game.company[2].equip("closed_helmet")
 	Game.company[3].gain_xp(60, Game.rng)
 	Game.company[1].hp -= 9
 	Game.company[2].hp = 6
 	Game.company[2].add_injury("wounded_arm", "melee_skill", -10, 4.0)
-	Game.stash.append_array(["axe", "leather_armor", "greatsword", "longbow", "hood", "wooden_shield"])
+	Game.stash.append_array(["silver_ring", "bone_amulet", "axe", "leather_armor", "greatsword", "longbow", "hood", "wooden_shield", "leather_leggings"])
 	Game.save_game("slot_3")
 	print("Showcase saved to %s" % SaveSystem.slot_path("slot_3"))

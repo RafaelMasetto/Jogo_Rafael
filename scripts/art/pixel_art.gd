@@ -1227,6 +1227,10 @@ static func item_texture(id: String) -> Texture2D:
 	if art != null:
 		_cache[key] = ImageTexture.create_from_image(art)
 		return _cache[key]
+	if GameData.item_slot(id) == "accessory":
+		# No art yet (step 8d): a small drawn picture.
+		_cache[key] = ImageTexture.create_from_image(accessory_image(str(GameData.item(id).get("look", ""))))
+		return _cache[key]
 	var pal := _character_palette()
 	pal["c"] = Color("8a8274")
 	pal["C"] = Color("666056")
@@ -1261,6 +1265,47 @@ static func item_texture(id: String) -> Texture2D:
 	var tex := ImageTexture.create_from_image(img.get_region(region))
 	_cache[key] = tex
 	return tex
+
+
+## An accessory's icon until it has art, 13x13: "ring" (a silver band with a stone), "amulet" (a bone tooth on
+## a cord) or "medallion" (a bronze disc on a cord). Dark outline, lit from the upper left, like the shields.
+static func accessory_image(look: String) -> Image:
+	var img := Image.create(13, 13, false, Image.FORMAT_RGBA8)
+	var outline := Color("1c1512")
+	var cord := Color("5a3a22")
+	match look:
+		"ring":
+			var centre := Vector2(6, 7)
+			for y in 13:
+				for x in 13:
+					var d := Vector2(x, y).distance_to(centre)
+					if d <= 4.6 and d >= 2.2:
+						img.set_pixel(x, y, outline if d > 3.9 or d < 2.8 else (Color("d8dae0") if x + y < 13 else Color("8e9098")))
+			for p in [Vector2i(5, 1), Vector2i(6, 1), Vector2i(7, 1), Vector2i(5, 2), Vector2i(7, 2)]:
+				img.set_pixelv(p, outline)
+			img.set_pixel(6, 2, Color("4aa0c8"))  # the stone
+		"amulet", "medallion":
+			for i in 6:  # the cord, a V from the top corners
+				img.set_pixel(1 + i, i, cord)
+				img.set_pixel(11 - i, i, cord)
+			if look == "amulet":
+				var tooth := [Vector2i(6, 6), Vector2i(5, 7), Vector2i(6, 7), Vector2i(7, 7), Vector2i(5, 8), Vector2i(6, 8),
+					Vector2i(7, 8), Vector2i(5, 9), Vector2i(6, 9), Vector2i(6, 10), Vector2i(6, 11)]
+				for p in tooth:
+					img.set_pixelv(p, Color("e8e0c8") if p.x <= 6 else Color("b8ae94"))
+				for p in [Vector2i(5, 6), Vector2i(7, 6), Vector2i(4, 7), Vector2i(8, 7), Vector2i(4, 8), Vector2i(8, 8),
+						Vector2i(4, 9), Vector2i(7, 9), Vector2i(5, 10), Vector2i(7, 10), Vector2i(5, 11), Vector2i(7, 11), Vector2i(6, 12)]:
+					img.set_pixelv(p, outline)
+			else:
+				var centre := Vector2(6, 9)
+				for y in range(5, 13):
+					for x in 13:
+						var d := Vector2(x, y).distance_to(centre)
+						if d <= 3.6:
+							var light := (centre.x - x + centre.y - y) / 6.0
+							img.set_pixel(x, y, outline if d > 2.8 else Color("b07a3a").lightened(clampf(light, 0.0, 1.0) * 0.4).darkened(clampf(-light, 0.0, 1.0) * 0.35))
+				img.set_pixel(6, 9, Color("6e4a22"))
+	return img
 
 
 ## Draws the layers (bottom to top) and applies the outline.

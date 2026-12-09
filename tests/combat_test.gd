@@ -404,9 +404,9 @@ func _test_talent_tree_in_battle() -> void:
 
 	# Unyielding: Resolve for morale checks in heavy armor.
 	hero.data.talents.append("unyielding")
-	_check(hero.data.morale_resolve() == hero.data.resolve + 10, "unyielding: +10 Resolve in chainmail")
+	_check(hero.data.current_resolve() == hero.data.resolve + 10, "unyielding: +10 Resolve in chainmail")
 	hero.data.set_gear("chest", "")
-	_check(hero.data.morale_resolve() == hero.data.resolve, "unyielding does nothing without heavy armor")
+	_check(hero.data.current_resolve() == hero.data.resolve, "unyielding does nothing without heavy armor")
 	hero.data.talents = []
 
 	# Keep at bay: free attacks with a spear.

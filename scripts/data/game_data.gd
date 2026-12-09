@@ -470,7 +470,17 @@ const ARMORS := {
 	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 1, "weight": 1, "price": 70},
 	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 2, "weight": 5, "price": 200},
 	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 1, "weight": 2, "price": 60},
+	# Accessories: "bonus" adds to stats (read by Combatant.current_resolve() and current_initiative()).
+	# "rare": seldom in a market, and never in a village's. "look": the icon drawn (PixelArt.item_texture).
+	"bone_amulet": {"slot": "accessory", "name": "Bone amulet", "armor": 0, "weight": 0, "price": 140, "rare": true,
+		"bonus": {"resolve": 10}, "look": "amulet"},
+	"silver_ring": {"slot": "accessory", "name": "Silver ring", "armor": 0, "weight": 0, "price": 160, "rare": true,
+		"bonus": {"initiative": 10}, "look": "ring"},
+	"bronze_medallion": {"slot": "accessory", "name": "Bronze medallion", "armor": 0, "weight": 0, "price": 280, "rare": true,
+		"bonus": {"resolve": 15, "initiative": 5}, "look": "medallion"},
 }
+## The stats an item "bonus" may raise.
+const BONUS_STATS := ["resolve", "initiative"]
 
 ## The seven places a unit wears gear, in the order the sheets show them. Weapons go in the right hand,
 ## shields in the left, body armor on the chest ("slot" on each item of ARMORS).
@@ -560,8 +570,9 @@ const CLASSES := {
 	"raider_chief": {
 		"title": "Raider Chief", "plural": "Raider Chiefs",
 		"right_hand": "axe", "chest": "chainmail", "head": "closed_helmet", "left_hand": "wooden_shield",
+		"accessory": "bone_amulet",  # +10 Resolve: 50 + 10, as brave as before the amulet
 		"hp": 55, "melee": 65, "ranged": 20,
-		"defense": 15, "ranged_defense": 15, "initiative": 103, "resolve": 60,
+		"defense": 15, "ranged_defense": 15, "initiative": 103, "resolve": 50,
 		"loot": 80, "leader": true, "talents": ["war_cry"],
 		"look": {"mask": true, "plume": true},
 	},
@@ -1232,6 +1243,8 @@ static func item_summary(id: String) -> String:
 	var a := item(id)
 	if a.is_empty():
 		return ""
+	if a["slot"] == "accessory":
+		return bonus_text(id)
 	if a["slot"] == "left_hand":
 		return Loc.t("defense +%d, ranged +%d, weight %d") % [a["defense"], a["ranged_defense"], a["weight"]]
 	var text := Loc.t("armor %d, weight %d") % [a["armor"], a["weight"]]
@@ -1338,6 +1351,26 @@ static func is_basic(id: String) -> bool:
 static func basic_pair(race_id: String) -> Dictionary:
 	var r := race(race_id)
 	return {"legs": str(r.get("legs", "wool_trousers")), "feet": str(r.get("feet", "leather_boots"))}
+
+
+## What an item adds to a stat (its "bonus"; see BONUS_STATS), 0 if nothing.
+static func item_bonus(id: String, stat: String) -> int:
+	return int(item(id).get("bonus", {}).get(stat, 0))
+
+
+## "Resolve +15, Initiative +5": an item's bonuses in the player's language ("" if none).
+static func bonus_text(id: String) -> String:
+	var parts: Array = []
+	for stat in BONUS_STATS:
+		var value := item_bonus(id, stat)
+		if value != 0:
+			parts.append("%s %+d" % [stat_name(stat), value])
+	return ", ".join(parts)
+
+
+## Seldom in a market and never in a village's (the accessories).
+static func is_rare(id: String) -> bool:
+	return bool(item(id).get("rare", false))
 
 
 ## Faction gear: comes only from the battlefield, never from a market.

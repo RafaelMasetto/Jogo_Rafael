@@ -264,7 +264,7 @@ func show_town(town: Town) -> void:
 		# Wrapped, not one line: a long name, class or weapon must not widen the window.
 		info.add_child(UIStyle.wrapped_label("%s  —  %s (%s)" % [r.display_name, r.full_title(), arms], 15, UIStyle.TEXT))
 		info.add_child(UIStyle.wrapped_label(tr("Health %d · Attack %d · Defense %d · Aim %d · Initiative %d · Armor %d · Resolve %d") % [
-			r.max_hp, r.melee_skill, r.melee_defense, r.ranged_skill, r.current_initiative(), r.total_armor(), r.morale_resolve()], 13, UIStyle.MUTED))
+			r.max_hp, r.melee_skill, r.melee_defense, r.ranged_skill, r.current_initiative(), r.total_armor(), r.current_resolve()], 13, UIStyle.MUTED))
 		var race_trait := GameData.race_trait(r.race_id)
 		var trait_label := UIStyle.trimmed_label("%s: %s" % [race_trait["name"], race_trait["desc"]], 13, Color(0.7, 0.82, 0.95))
 		trait_label.tooltip_text = race_trait["desc"]

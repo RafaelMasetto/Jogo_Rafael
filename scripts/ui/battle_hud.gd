@@ -304,7 +304,7 @@ func _stat_values(u: BattleUnit) -> Dictionary:
 		"ranged_defense": _defense_text(u, true),
 		"initiative": str(d.current_initiative()),
 		"range": range_text,
-		"resolve": str(d.morale_resolve()),
+		"resolve": str(d.current_resolve()),
 		"morale": GameData.morale_name(u.morale, d.is_female()),
 	}
 

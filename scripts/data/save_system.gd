@@ -36,7 +36,8 @@ extends RefCounted
 ## "head_id" and "shield_id" (older saves load into the new slots, see Combatant.from_dict).
 ## v19: legs and feet are items (trousers, boots and better ones); older saves give everyone their race's basic
 ## pair (see Combatant.from_dict).
-const SAVE_VERSION := 19
+## v20: accessories (bone amulet, silver ring, bronze medallion): an older build must not drop them.
+const SAVE_VERSION := 20
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

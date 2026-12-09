@@ -7,7 +7,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 8b, legs and feet are items (2026-12-09, save version 19).
+- **Last finished:** step 8c, accessories (2026-12-09, save version 20).
 - **In progress:** nothing half done on step 8.
 - **Also under way:** step 10 (art). 10a is done: the target is written down (`docs/world_art_prompts.md`): the
   figures keep today's size in art pixels and today's masters and gear, shown at 2x instead of 1.5x, with real
@@ -17,11 +17,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   pose and tears a raised arm; on the arms-down `breathing-idle` (1 generation) the gear follows cleanly. In
   10b: the walk works too (1 generation; trousers and boots clipped to the legs). Next: a hit recoil, then an
   attack (1 generation each, each waits for the owner's yes). It touches no game code.
-- **Next:** step 8c, accessories (see *Art in the game* below); 10b as above.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8a and 8b. Worth a battle to
+- **Next:** step 8d, icons, missing art and the README (see *Art in the game* below); 10b as above.
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8a, 8b and 8c. Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
-  slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure).
+  slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve).
 - **Loose ends:** the world art's last item (settlement window headers and event pictures) is open.
 
 ## Done
@@ -230,6 +230,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     trousers and boots recoloured; the figures look as before;
   - saves list every slot, the empty ones as `""`; a save from before (no `legs` key) puts on the basic pair;
   - the progression test at 1095 checks.
+- **Step 8c: accessories** (save version 20):
+  - a bone amulet (Resolve +10), a silver ring (Initiative +10) and a bronze medallion (Resolve +15, Initiative
+    +5): an item `"bonus"` (`GameData.item_bonus`, `Combatant.gear_bonus`) read by `current_initiative()` and
+    `current_resolve()` (which replaces `morale_resolve()`, so every morale check counts it);
+  - the raider chief wears the amulet (class Resolve 60 → 50, as brave as before); in the strongest warbands
+    (upgrade chance 0.6) a unit without one carries a medallion a quarter of that chance; accessories drop as
+    loot (25%); `"rare"`: markets of towns and up stock them at the lowest weight, villages never;
+  - the item line says the bonus ("Resolve +15, Initiative +5"), the sheet's Resolve and Initiative too
+    ("68 (+15 gear)"); icons drawn in code until 8d (`PixelArt.accessory_image`); the figure shows nothing;
+  - the progression showcase wears chausses, hobnailed boots and a medallion, with a ring and an amulet in the
+    stash; the progression test at 1307 checks.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -353,7 +364,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
      loot, and on strong warbands (`UPGRADES`). Armor and weight sum over every slot. Until they have art they borrow
      the nearest layer recoloured, like the chainmail today. Older saves give everyone their class's basic pair, so
      no stat moves;
-   - **8c. Accessories.** A bone amulet (Resolve +10), a silver ring (Initiative +10) and a bronze medallion
+   - ~~**8c. Accessories.**~~ Done (see *Done*). A bone amulet (Resolve +10), a silver ring (Initiative +10) and a bronze medallion
      (Resolve +15, Initiative +5), through an item `"bonus"` read by `current_resolve()` and `current_initiative()`;
      the morale checks in battle use `current_resolve()`. The raider chief wears the amulet (his class Resolve drops
      by 10, so he stays as brave); strong warbands may carry the medallion; rare in markets (towns and up) and loot.

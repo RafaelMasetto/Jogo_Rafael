@@ -166,9 +166,14 @@ or just open `project.godot` in an installed Godot 4.7.
   role branches always. Each class has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Talents that the current gear switches off are greyed out.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
-  weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The accessory
-  has nothing to wear yet (step 8c). The armor of every piece adds up and is taken off every blow received, but
-  the **weight** of everything worn lowers Initiative.
+  weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of
+  every piece adds up and is taken off every blow received, but the **weight** of everything worn lowers
+  Initiative.
+- **Accessories**: a bone amulet (Resolve +10), a silver ring (Initiative +10) and a bronze medallion (Resolve
+  +15, Initiative +5). The bonus counts in battle (turn order and every morale check) and shows on the sheet
+  ("68 (+15 gear)") and in the item's line. The raider chief wears a bone amulet and the strongest warbands now
+  and then a medallion (both can be looted); markets of towns and up sell them, rarely. The figure does not show
+  them yet.
 - **Legs and feet**: everyone is born in their people's basic pair, weightless and with no armor: wool trousers
   and leather boots for the free peoples, hide leggings and fur boots for orcs, patched trousers and foot wraps
   for goblins, grave rags and rotted boots for the undead. They can be taken off (the figure shows bare legs),
@@ -185,7 +190,7 @@ or just open `project.godot` in an installed Godot 4.7.
   ones greyed; a hover shows an item's numbers whole). *Equip* swaps the piece (the old one goes back to the
   stash) and *Remove* stores what is in any slot but the right hand.
 - **Loot**: besides gold, defeated enemies sometimes leave weapons, armor, helmets, shields, leggings and boots
-  (never anyone's basic trousers or boots). Medium and strong warbands sometimes show up with better gear,
+  (never anyone's basic trousers or boots), and accessories. Medium and strong warbands sometimes show up with better gear,
   leggings and boots included (and leave it behind).
 - **Market**: the stock changes every 3 days. It buys whatever you sell for half the price, except the basic
   trousers and boots (*Not wanted*).
@@ -222,6 +227,12 @@ turn standing still, but armor takes more off its weak blows.
 | Leather leggings | 1 | — | 1 | 70 |
 | Mail chausses | 2 | — | 5 | 200 |
 | Hobnailed boots | 1 | — | 2 | 60 |
+
+| Accessory | Bonus | Price |
+|---|---|---|
+| Bone amulet | Resolve +10 | 140 |
+| Silver ring | Initiative +10 | 160 |
+| Bronze medallion | Resolve +15, Initiative +5 | 280 |
 
 | Talent tree | Works | Level 2 | Level 4 | Level 6 |
 |---|---|---|---|---|
@@ -321,7 +332,7 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
 - Version 18 gave everyone seven gear slots (one `equipment` list instead of a weapon, armor, helmet and shield
   field). An older save puts each piece in its slot and leaves legs, feet and accessory empty.
 - Version 19 made legs and feet items. Everyone in an older save puts on their people's basic trousers and boots,
-  so no stat moves.
+  so no stat moves. Version 20 added the accessories.
 
 ### Language
 
@@ -829,7 +840,7 @@ They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED`, `COMB
 always run in English, whatever language is chosen in Options. Run the save, progression, combat and contracts
 tests one after another, never at the same time: they share the test save folder.
 With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`
-(levels and talents to spend, reinforced shield, a wounded member, full stash) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
+(levels and talents to spend, reinforced shield, mail chausses and a medallion, a wounded member, full stash with a ring and an amulet) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
 With `-- --showcase`, the contracts test leaves a contract whose warband lost fighters in a retreat in slot 1 and
 a fulfilled one in slot 2, and three kinds of contract (a bounty, a lair to clear and a stolen treasure carried
 home) in slot 4: `... -- --save-dir=user://saves_teste --load=slot_1 --open-menu=quest`.

@@ -122,6 +122,13 @@ func refresh_market(rng: RandomNumberGenerator, day: int) -> void:
 			continue  # beasts' fangs, faction gear and everyone's basic clothes never show up in a market
 		var price := int(GameData.item(id)["price"])
 		var w := 4 if price <= 120 else (2 if price <= 300 else 1)
+		if GameData.is_rare(id):
+			if kind == "village":
+				continue  # accessories: towns and up only, and seldom
+			catalog.append(id)
+			weights.append(1)
+			total += 1
+			continue
 		match kind:
 			"village":
 				if price > 120:

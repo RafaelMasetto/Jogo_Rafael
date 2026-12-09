@@ -220,14 +220,21 @@ func _build_stats(m: Combatant) -> Control:
 		[tr("Defense"), _defense_text(m, false)],
 		[tr("Aim"), str(m.ranged_skill)],
 		[tr("Ranged Def."), _defense_text(m, true)],
-		[tr("Initiative"), tr("%d  (%d − %d weight)") % [m.current_initiative(), m.initiative + m.talent_mod("initiative"), weight] if weight > 0 else str(m.current_initiative())],
-		[tr("Resolve"), str(m.morale_resolve())],
+		[tr("Initiative"), tr("%d  (%d − %d weight)") % [m.current_initiative(), m.initiative + m.talent_mod("initiative") + m.gear_bonus("initiative"), weight] if weight > 0 else _bonus_text(m.current_initiative(), m.gear_bonus("initiative"))],
+		[tr("Resolve"), _bonus_text(m.current_resolve(), m.gear_bonus("resolve"))],
 		[tr("Armor"), str(m.total_armor())],
 	]
 	for r in rows:
 		grid.add_child(UIStyle.label(r[0], 14, UIStyle.MUTED))
 		grid.add_child(UIStyle.label(r[1], 14))
 	return grid
+
+
+## "50  (+10 gear)" when an accessory adds to it; otherwise just the number.
+static func _bonus_text(value: int, bonus: int) -> String:
+	if bonus == 0:
+		return str(value)
+	return Loc.t("%d  (+%d gear)") % [value, bonus]
 
 
 ## "25  (+10 shield)" when there is a shield; otherwise just the number.

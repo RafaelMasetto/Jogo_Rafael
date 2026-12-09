@@ -18,7 +18,8 @@ extends Node
 ##   --load=SLOT          skips the main menu and loads a save (autosave, slot_1, slot_2, slot_3)
 ##   --save-dir=FOLDER    uses another save folder (default: user://saves; with --auto-travel: user://saves_teste)
 ##   --open-menu=WHICH    opens a window at start (for screenshots): pause, save, load,
-##                        company, market (together with --open-town), retreat (in battle)
+##                        company, talents (the company's talent tree), market (together with
+##                        --open-town), retreat (in battle)
 ##                        or options (in the main menu, or with --new-game on the map)
 ##   --lang=CODE          plays in that language this time only (en, pt_BR), without changing the setting
 ##   --retreat-round=N    (with --autoplay) the company retreats on round N of every battle
@@ -38,6 +39,8 @@ extends Node
 ##   --window-size=WxH    opens a window of that size this time only (to test screen sizes; see
 ##                        tools/window_shots.ps1), ignoring the saved display settings
 ##   --ui-scale=F         interface size this time only (1, 0.9, 0.8 or 0.7; see DisplaySettings)
+##   --grant-xp=N         a new campaign starts with N XP for every mercenary (for testers and
+##                        screenshots of level-ups and the talent tree; 450 XP = level 4)
 
 signal log_added(text: String)
 
@@ -95,6 +98,8 @@ var debug_map_focus := Vector2i(-1, -1)
 ## --battle-climate=C, --battle-terrain=K: the standalone battle's battlefield (for screenshots).
 var debug_battle_climate := "temperate"
 var debug_battle_terrain := "field"
+## --grant-xp=N: XP every mercenary of a new campaign starts with.
+var debug_grant_xp := 0
 
 
 func _ready() -> void:
@@ -131,6 +136,8 @@ func _ready() -> void:
 			print_battle_log = true
 		elif arg.begins_with("--world="):
 			debug_world_preset = arg.get_slice("=", 1)
+		elif arg.begins_with("--grant-xp="):
+			debug_grant_xp = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--world-seed="):
 			debug_world_seed = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--houses="):
@@ -204,6 +211,12 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	company.clear()
 	for class_id in START_COMPANY:
 		company.append(Combatant.create(class_id, rng, false))
+	if debug_grant_xp > 0:
+		# Its own dice, so the world and the company stay the same as without the flag.
+		var dice := RandomNumberGenerator.new()
+		dice.seed = hash([rng.seed, "grant_xp"])
+		for m in company:
+			m.gain_xp(debug_grant_xp, dice)
 	stash.clear()
 	gold = START_GOLD
 	time_days = 1.25

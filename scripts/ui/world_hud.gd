@@ -426,11 +426,12 @@ func modal_back() -> void:
 		_back.call()
 
 
-## Company screen. "back" closes the screen (back to the map or the town).
-func show_company(back: Callable, start_index := 0) -> void:
+## Company screen. "back" closes the screen (back to the map or the town); "open_tree" starts on the
+## talent tree.
+func show_company(back: Callable, start_index := 0, open_tree := false) -> void:
 	_open_modal(CompanyScreen.PANEL_SIZE, "company")
 	_back = back
-	var screen := CompanyScreen.new(start_index)
+	var screen := CompanyScreen.new(start_index, open_tree)
 	screen.closed.connect(back)
 	_modal_box.add_child(screen)
 

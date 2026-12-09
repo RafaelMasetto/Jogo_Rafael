@@ -7,8 +7,8 @@ hire people in taverns and fight bandits, orcs, goblins, the undead and wild bea
 ## How to play
 
 - **`play.cmd`**: opens the game (main menu: *Continue*, *New campaign*, *Load*, *Quit*).
-- **`toolsbuild_release.ps1`**: builds a copy that plays without Godot, packed as `exportLaminasDeAluguel.rar`
-  (run `powershell -ExecutionPolicy Bypass -File toolsbuild_release.ps1`; needs WinRAR). Extract it anywhere and
+- **`tools/build_release.ps1`**: builds a copy that plays without Godot, packed as `export/LaminasDeAluguel.rar`
+  (run `powershell -ExecutionPolicy Bypass -File tools/build_release.ps1`; needs WinRAR). Extract it anywhere and
   double-click `LaminasDeAluguel.exe`.
 - **`editor.cmd`**: opens the project in the Godot editor. **F5** runs the game; with `scenes/battle.tscn` open, **F6** runs a single standalone battle.
 

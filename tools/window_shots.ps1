@@ -33,7 +33,7 @@ param(
     # Screen shapes to take (see above); all by default.
     [string[]]$Shapes = @(),
     # Windows to take (menu, setup, menu_options, menu_load, map, pause, options, save, company, levelup,
-    # talents, quest, quest_none, town, market, battle, battle_mid, retreat); all by default.
+    # talents, quest, journal, quest_none, town, town_contracts, market, battle, battle_mid, retreat); all by default.
     [string[]]$Windows = @(),
     [string[]]$Languages = @("en", "pt_BR")
 )
@@ -69,6 +69,8 @@ $allWindows = @(
     @("levelup", "", 3, @("--new-game", $world, "--grant-xp=800", "--open-menu=company")),
     @("talents", "", 3, @("--new-game", $world, "--grant-xp=800", "--open-menu=talents")),
     @("quest", "", 3, @("--new-game", $world, "--take-contract", "--open-menu=quest")),
+    @("journal", "", 3, @("--new-game", $world, "--take-contract=3", "--open-menu=quest")),
+    @("town_contracts", "", 3, @("--new-game", $world, "--take-contract=2", "--open-town")),
     @("quest_none", "", 3, @("--new-game", $world, "--open-menu=quest")),
     @("town", "", 3, @("--new-game", $world, "--open-town")),
     @("market", "", 3, @("--new-game", $world, "--open-town", "--open-menu=market")),

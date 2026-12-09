@@ -2,7 +2,7 @@ class_name Town
 extends RefCounted
 ## A settlement on the world map: a village, town, city or castle.
 ## Villages, towns and cities have a tavern with recruits and a market; castles have a
-## quartermaster instead and belong to a noble house. Every settlement can offer a contract.
+## quartermaster instead and belong to a noble house. Every settlement posts contracts on its board.
 
 const KINDS := ["village", "town", "city", "castle"]
 const KIND_NAMES := {"village": "Village", "town": "Town", "city": "City", "castle": "Castle"}
@@ -10,6 +10,8 @@ const KIND_NAMES := {"village": "Village", "town": "Town", "city": "City", "cast
 const RECRUITS := {"village": Vector2i(1, 2), "town": Vector2i(2, 4), "city": Vector2i(3, 5), "castle": Vector2i(0, 0)}
 ## How many items the market has.
 const MARKET_SIZE := {"village": Vector2i(2, 3), "town": Vector2i(4, 6), "city": Vector2i(6, 9), "castle": Vector2i(4, 6)}
+## How many contract offers the board posts (see offer_count).
+const CONTRACT_OFFERS := {"village": Vector2i(1, 2), "town": Vector2i(2, 2), "city": Vector2i(3, 3), "castle": Vector2i(2, 2)}
 
 ## Index in WorldState.towns (set when the world is generated or loaded).
 var id := 0
@@ -24,8 +26,8 @@ var house_id := -1
 var favored_race := ""
 var recruits: Array = []
 var recruits_day := -100
-## {party_id, party_name, reward, text} or empty.
-var contract_offer: Dictionary = {}
+## The offers on the contract board (see Game._make_offer).
+var contract_offers: Array = []
 ## Items for sale in the market (ids from GameData.WEAPONS / ARMORS).
 var market: Array = []
 var market_day := -100
@@ -33,6 +35,12 @@ var market_day := -100
 
 func kind_name() -> String:
 	return Loc.t(KIND_NAMES.get(kind, "Town"))
+
+
+## How many offers the board wants on a given day: villages post 1 or 2 (it changes every few days).
+func offer_count(on_day: int) -> int:
+	var r: Vector2i = CONTRACT_OFFERS.get(kind, Vector2i(2, 2))
+	return r.x + absi(hash([id, on_day / 5])) % (r.y - r.x + 1)
 
 
 func has_tavern() -> bool:
@@ -139,7 +147,7 @@ func to_dict() -> Dictionary:
 		"favored_race": favored_race,
 		"recruits": people,
 		"recruits_day": recruits_day,
-		"contract_offer": contract_offer.duplicate(),
+		"contract_offers": contract_offers.duplicate(true),
 		"market": market.duplicate(),
 		"market_day": market_day,
 	}
@@ -164,7 +172,12 @@ static func from_dict(d: Dictionary) -> Town:
 			if recruit != null:
 				t.recruits.append(recruit)
 	t.recruits_day = int(d.get("recruits_day", -100))
-	t.contract_offer = SaveSystem.clean_offer(d.get("contract_offer"))
+	# Saves before version 12 had one offer at most ("contract_offer").
+	var offers: Array = d.get("contract_offers") if d.get("contract_offers") is Array else [d.get("contract_offer")]
+	for o in offers:
+		var offer := SaveSystem.clean_offer(o)
+		if not offer.is_empty():
+			t.contract_offers.append(offer)
 	for item_id in d.get("market", []):
 		if GameData.item_slot(str(item_id)) != "":
 			t.market.append(str(item_id))

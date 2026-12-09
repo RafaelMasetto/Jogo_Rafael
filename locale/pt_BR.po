@@ -1256,10 +1256,6 @@ msgid "Accept"
 msgstr "Aceitar"
 
 #: scripts/ui/world_hud.gd
-msgid "You already have a contract in progress."
-msgstr "Você já tem um contrato em andamento."
-
-#: scripts/ui/world_hud.gd
 msgid "No contracts right now."
 msgstr "Nenhum contrato no momento."
 
@@ -1422,10 +1418,6 @@ msgstr "Terras das casas nobres: ocultas."
 #: scripts/world/world_map.gd
 msgid "You can't go through there."
 msgstr "Não dá para passar por aí."
-
-#: scripts/world/world_map.gd
-msgid "◆ Your contract's target"
-msgstr "◆ Alvo do seu contrato"
 
 #: scripts/world/world_map.gd
 msgid "Click to attack"
@@ -3280,10 +3272,6 @@ msgid "The company would have %d days to do it."
 msgstr "A companhia teria %d dias para cumpri-lo."
 
 #: scripts/ui/quest_view.gd
-msgid "Contract"
-msgstr "Contrato"
-
-#: scripts/ui/quest_view.gd
 msgid "Destroy the warband marked ◆ on the map, then return to %s for the pay."
 msgstr "Destrua o bando marcado com ◆ no mapa e depois volte a %s para receber o pagamento."
 
@@ -3383,13 +3371,9 @@ msgstr "Mostrar no mapa"
 msgid "Closes this window and moves the map there (C: back to the company)."
 msgstr "Fecha esta janela e leva o mapa até lá (C: volta para a companhia)."
 
-#: scripts/ui/world_hud.gd
-msgid "Open the contract window  [J]"
-msgstr "Abrir a janela do contrato  [J]"
-
 #: scripts/world/world_map.gd
-msgid "%s is marked on the map.  C: back to the company  ·  J: the contract"
-msgstr "%s está marcado no mapa.  C: volta para a companhia  ·  J: o contrato"
+msgid "%s is marked on the map.  C: back to the company  ·  J: the contracts"
+msgstr "%s está marcado no mapa.  C: volta para a companhia  ·  J: os contratos"
 
 #: scripts/autoload/game.gd
 msgid "%s to %s"
@@ -3438,3 +3422,59 @@ msgstr "Hordas"
 #. data table: how many enemies (GameData.SIZE_WORDS)
 msgid "Legions"
 msgstr "Legiões"
+
+#: scripts/autoload/game.gd
+msgid "The company already holds %d contracts, as many as it can take on."
+msgstr "A companhia já tem %d contratos, o máximo que consegue assumir."
+
+#: scripts/autoload/game.gd
+msgid "The company is already under contract against %s."
+msgstr "A companhia já tem um contrato contra %s."
+
+#: scripts/autoload/game.gd
+msgid "%s has not been seen for a while."
+msgstr "Ninguém vê %s há um bom tempo."
+
+#: scripts/autoload/game.gd
+msgid "%d contracts fulfilled: collect the pay"
+msgstr "%d contratos cumpridos: receba o pagamento"
+
+#: scripts/autoload/game.gd
+msgid "%d contracts  ·  %s: %s"
+msgstr "%d contratos  ·  %s: %s"
+
+#: scripts/ui/quest_view.gd
+msgid "Contracts"
+msgstr "Contratos"
+
+#: scripts/ui/quest_view.gd
+msgid "%d of %d contracts"
+msgstr "%d de %d contratos"
+
+#: scripts/ui/quest_view.gd
+msgid "Show this contract"
+msgstr "Mostrar este contrato"
+
+#: scripts/ui/quest_view.gd
+msgid "Collect the pay in %s"
+msgstr "Receba o pagamento em %s"
+
+#: scripts/ui/world_hud.gd
+msgid "Open the contracts journal  [J]"
+msgstr "Abrir o diário de contratos  [J]"
+
+#: scripts/ui/world_hud.gd
+msgid "Your contracts: %d of %d"
+msgstr "Seus contratos: %d de %d"
+
+#: scripts/ui/world_hud.gd
+msgid "%d days"
+msgstr "%d dias"
+
+#: scripts/ui/world_hud.gd
+msgid "%s; last seen some %d leagues to the %s"
+msgstr "%s; visto por último a umas %d léguas a %s"
+
+#: scripts/world/world_map.gd
+msgid "◆ The target of your contract from %s"
+msgstr "◆ O alvo do seu contrato de %s"

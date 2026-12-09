@@ -83,8 +83,8 @@ func _run() -> void:
 	var town: Town = world.towns[0]
 	Game.visit_town(town)
 	_check(not town.recruits.is_empty(), "the starting town has recruits")
-	_check(not town.contract_offer.is_empty(), "the starting town has a contract")
-	Game.accept_contract(town)
+	_check(not town.contract_offers.is_empty(), "the starting town has contracts")
+	_check(Game.accept_contract(town, 0), "a contract taken")
 	Game.hire(town, 0)
 	_check(Game.company.size() == 5, "hired a recruit")
 	Game.advance_time(1.7, false)  # days go by: wages, healing, new warbands
@@ -130,7 +130,7 @@ func _run() -> void:
 	# --- the loaded world works (paths, warbands, contract)
 	world = Game.world
 	_check(not world.find_path(world.player_pos, world.towns[2].cell).is_empty(), "paths work after loading")
-	_check(world.party_by_id(int(Game.contract["party_id"])) != null, "the contract's warband exists")
+	_check(Game.contracts.size() == 1 and world.party_by_id(int(Game.contracts[0]["party_id"])) != null, "the contract's warband exists")
 	_check(Game.company[0].hp == Game.company[0].max_hp - 7, "the wounded one is still wounded")
 	_check(Game.company[0] is Combatant and Game.company[0].weapon().has("name"), "sheets rebuilt")
 	var old_pos := world.player_pos

@@ -92,21 +92,22 @@ func update_status() -> void:
 	_btn_camp.text = tr("Break camp  [R]") if map.camping else tr("Camp  [R]")
 
 
-## The top bar's contract button: the contract's state and its key, red when time runs short.
+## The top bar's contract button: the contracts' state and its key, red when time runs short on one.
 func _update_contract_button() -> void:
 	var status := Game.contract_status()
-	if not Game.contract.is_empty():
+	if not Game.contracts.is_empty():
 		status = "◆ " + status
 	var text := status + "  [J]"
 	if _contract_button.text == text:
 		return
 	_contract_button.text = text
 	# The bar may cut a long status short: the tooltip has all of it.
-	_contract_button.tooltip_text = "%s\n%s" % [status, tr("Open the contract window  [J]")]
+	_contract_button.tooltip_text = "%s\n%s" % [status, tr("Open the contracts journal  [J]")]
 	var color := UIStyle.GOLD
-	if Game.contract.is_empty():
+	var urgent := Game.urgent_contract()
+	if urgent.is_empty():
 		color = UIStyle.MUTED
-	elif not Game.contract.get("done", false) and Game.contract_days_left() <= 1:
+	elif not urgent.get("done", false) and Game.contract_days_left(urgent) <= 1:
 		color = UIStyle.BAD
 	_contract_button.add_theme_color_override("font_color", color)
 	_contract_button.add_theme_color_override("font_hover_color", color.lightened(0.2))
@@ -262,28 +263,30 @@ func show_town(town: Town) -> void:
 	inn.add_child(rest_btn)
 	_modal_box.add_child(inn)
 
-	# Contracts
+	# Contracts: the pay waiting here, then every offer on the board, each with its own Accept.
 	_modal_box.add_child(HSeparator.new())
-	_modal_box.add_child(UIStyle.label(tr("Contract board"), 17, UIStyle.GOLD))
-	var contract_row := HBoxContainer.new()
-	contract_row.add_theme_constant_override("separation", 10)
-	var c := Game.contract
-	if not c.is_empty() and c.get("done", false) and Game.contract_town() == town:
-		contract_row.add_child(UIStyle.wrapped_label(tr("%s thanks you: %s won't trouble anyone again.") % [town.giver_title(), c["party_name"]]))
-		var claim := UIStyle.button(tr("Collect %d gold") % c["reward"], 220)
+	var board_title := HBoxContainer.new()
+	board_title.add_child(UIStyle.label(tr("Contract board"), 17, UIStyle.GOLD))
+	var held := UIStyle.label(tr("Your contracts: %d of %d") % [Game.contracts.size(), Game.MAX_CONTRACTS], 13, UIStyle.MUTED)
+	held.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	held.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	board_title.add_child(held)
+	_modal_box.add_child(board_title)
+	var to_claim := Game.contracts_to_claim(town)
+	if not to_claim.is_empty():
+		var claim_row := HBoxContainer.new()
+		claim_row.add_theme_constant_override("separation", 10)
+		var beaten := ", ".join(to_claim.map(func(c): return str(c["party_name"])))
+		var pay: int = to_claim.reduce(func(total, c): return total + int(c["reward"]), 0)
+		claim_row.add_child(UIStyle.wrapped_label(tr("%s thanks you: %s won't trouble anyone again.") % [town.giver_title(), beaten]))
+		var claim := UIStyle.button(tr("Collect %d gold") % pay, 220)
 		claim.pressed.connect(map.claim_contract.bind(town))
-		contract_row.add_child(claim)
-	elif not town.contract_offer.is_empty():
-		contract_row.add_child(UIStyle.wrapped_label(Game.contract_offer_text(town)))
-		var accept := UIStyle.button(tr("Accept"), 140)
-		accept.disabled = not c.is_empty()
-		if not c.is_empty():
-			accept.tooltip_text = tr("You already have a contract in progress.")
-		accept.pressed.connect(map.accept_contract.bind(town))
-		contract_row.add_child(accept)
-	else:
-		contract_row.add_child(UIStyle.wrapped_label(tr("No contracts right now.")))
-	_modal_box.add_child(contract_row)
+		claim_row.add_child(claim)
+		_modal_box.add_child(claim_row)
+	if town.contract_offers.is_empty():
+		_modal_box.add_child(UIStyle.wrapped_label(tr("No contracts right now."), 14, UIStyle.MUTED))
+	for i in town.contract_offers.size():
+		_modal_box.add_child(_offer_row(town, i))
 
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -301,6 +304,36 @@ func show_town(town: Town) -> void:
 	leave.pressed.connect(map.leave_town)
 	buttons.add_child(leave)
 	_modal_box.add_child(buttons)
+
+
+## One offer on a contract board: who to deal with and the pay, then the rumours and where it was
+## last seen (the whole offer in the tooltip), and Accept (greyed out, with the reason, if it can't).
+func _offer_row(town: Town, index: int) -> Control:
+	var offer: Dictionary = town.contract_offers[index]
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var text := VBoxContainer.new()
+	text.add_theme_constant_override("separation", 0)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.tooltip_text = Game.contract_offer_text(town, offer)
+	text.mouse_filter = Control.MOUSE_FILTER_PASS
+	if offer.has("leagues"):
+		var days := int(offer.get("days", Game.contract_days(int(offer["leagues"]))))
+		text.add_child(UIStyle.trimmed_label("◆ %s  ·  %s  ·  %s" % [offer["party_name"], tr("%d gold") % int(offer["reward"]),
+			tr("%d days") % days], 15, UIStyle.TEXT))
+		text.add_child(UIStyle.trimmed_label(tr("%s; last seen some %d leagues to the %s") % [
+			Game.estimate_text(Game.offer_estimate(offer)), int(offer["leagues"]),
+			Game.direction_name(int(offer.get("direction", 0)))], 13, UIStyle.MUTED))
+	else:
+		text.add_child(UIStyle.wrapped_label(Game.contract_offer_text(town, offer)))
+	row.add_child(text)
+	var accept := UIStyle.button(tr("Accept"), 140)
+	var refusal := Game.accept_refusal(offer)
+	accept.disabled = refusal != ""
+	accept.tooltip_text = refusal
+	accept.pressed.connect(map.accept_contract.bind(town, index))
+	row.add_child(accept)
+	return row
 
 
 func show_encounter(party: EnemyParty, initiated: bool) -> void:
@@ -457,7 +490,7 @@ func show_company(back: Callable, start_index := 0, open_tree := false) -> void:
 
 ## The contract window (the top bar's contract button, or J). "back" closes it.
 func show_quest(back: Callable) -> void:
-	_open_modal(QuestView.PANEL_SIZE, "quest")
+	_open_modal(QuestView.panel_size(), "quest")
 	_back = back
 	var view := QuestView.new()
 	view.closed.connect(back)

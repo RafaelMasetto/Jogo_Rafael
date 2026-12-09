@@ -21,7 +21,9 @@ extends RefCounted
 ## v10: the talent tree: 24 new talents (an older build would drop them and the points spent on them).
 ## v11: contracts have a deadline, the giver's id, the warband's size and faction (see Game.accept_contract;
 ## older contracts get a fresh deadline when loaded, see Game._upgrade_contract).
-const SAVE_VERSION := 11
+## v12: up to 3 contracts ("contracts", "next_contract_id") and several offers per board
+## ("contract_offers"), each with an id; offers expire (see Game._refresh_contract_offers).
+const SAVE_VERSION := 12
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"
@@ -110,7 +112,7 @@ static func read(slot: String) -> Dictionary:
 
 
 ## Translates the Portuguese ids of an old save (GameData.LEGACY_IDS), anywhere in it:
-## the company, the stash, the towns (market, recruits, people), the warbands and the contract.
+## the company, the stash, the towns (market, recruits, people), the warbands and the contracts.
 ## Ids are matched whole and lowercase, so names and log lines are left alone.
 ## Town names are translated too (GameData.LEGACY_TOWN_NAMES).
 static func migrate_ids(value):
@@ -206,7 +208,7 @@ static func clean_offer(d) -> Dictionary:
 		return {}
 	var out: Dictionary = d.duplicate()
 	for key in ["party_id", "reward", "tier", "leagues", "direction", "days", "town_id", "accepted_day", "due_day",
-			"done_day", "army_size", "est_tier", "est_size"]:
+			"done_day", "army_size", "est_tier", "est_size", "id", "posted_day", "expires_day"]:
 		if out.has(key):
 			out[key] = int(out[key])
 	if out.has("done"):

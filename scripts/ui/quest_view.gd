@@ -1,22 +1,34 @@
 class_name QuestView
 extends VBoxContainer
-## The contract window: what the company was hired to do, the warband it hunts and where it is,
-## who gave the contract and where they are, the reward, the days left and the progress.
-## Without a contract it points to the nearest settlement, where work is found.
+## The contracts journal: the company's contracts (up to Game.MAX_CONTRACTS) listed on the left, and
+## the chosen one on the right: what the company was hired to do, the warband it hunts and where it
+## is, who gave the contract and where they are, the reward, the days left and the progress.
+## Without contracts it points to the nearest settlement, where work is found.
 ## Lives inside the world map window (see WorldHUD.show_quest); opens from the top bar's contract
-## button or with J. It grows into the contracts journal in the next step (several contracts).
+## button or with J.
 
 signal closed
 ## "Show on map": the map camera goes to this map point and marks it; "what" names it in the hint.
 signal show_on_map(pos: Vector2, what: String)
 
-const PANEL_SIZE := Vector2(780, 0)
+const PANEL_SIZE := Vector2(1040, 0)
+## Without contracts there is no list: the narrower window of a single card.
+const EMPTY_PANEL_SIZE := Vector2(780, 0)
+const LIST_WIDTH := 230
 ## A step of the progress list: done, the one to do now, or one for later.
 enum Step { DONE, NOW, LATER }
 
 const CARD_BG := Color(0.1, 0.078, 0.06)
 const CARD_BORDER := Color(0.35, 0.27, 0.19)
 const LATER_COLOR := Color(0.43, 0.38, 0.31)
+
+## The contract shown (its id), kept while the game runs; -1 or a gone one: the most urgent.
+static var selected_id := -1
+
+
+## The window size for the company's contracts (see WorldHUD.show_quest).
+static func panel_size() -> Vector2:
+	return EMPTY_PANEL_SIZE if Game.contracts.is_empty() else PANEL_SIZE
 
 
 func _init() -> void:
@@ -25,40 +37,105 @@ func _init() -> void:
 	_rebuild()
 
 
+## The contract shown on the right.
+func selected() -> Dictionary:
+	var c := Game.contract_by_id(selected_id)
+	return c if not c.is_empty() else Game.urgent_contract()
+
+
+func select(id: int) -> void:
+	selected_id = id
+	_rebuild()
+
+
 func _rebuild() -> void:
 	UIStyle.clear_children(self)
-	var title := UIStyle.label(tr("Contract"), 28, UIStyle.GOLD)
+	var title := UIStyle.label(tr("Contracts"), 28, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
-	if Game.contract.is_empty():
+	if Game.contracts.is_empty():
 		_build_no_contract()
 	else:
-		_build_contract(Game.contract)
+		var body := HBoxContainer.new()
+		body.add_theme_constant_override("separation", 12)
+		add_child(body)
+		body.add_child(_contract_list())
+		var details := VBoxContainer.new()
+		details.add_theme_constant_override("separation", 10)
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body.add_child(details)
+		_build_contract(details, selected())
 	var close := UIStyle.button(tr("Close  [Esc]"), 200)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(func(): closed.emit())
 	add_child(close)
 
 
+# ------------------------------------------------------------------ the list
+
+## The company's contracts, one card each (click to show it); the shown one has a gold border.
+func _contract_list() -> Control:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	col.custom_minimum_size.x = LIST_WIDTH
+	col.add_child(UIStyle.label(tr("%d of %d contracts") % [Game.contracts.size(), Game.MAX_CONTRACTS], 13, UIStyle.MUTED))
+	var shown := int(selected().get("id", -1))
+	for c in Game.contracts:
+		col.add_child(_list_entry(c, int(c.get("id", -1)) == shown))
+	return col
+
+
+func _list_entry(c: Dictionary, is_shown: bool) -> Control:
+	var card := PanelContainer.new()
+	var box := UIStyle.box(CARD_BG.lightened(0.06) if is_shown else CARD_BG, UIStyle.GOLD if is_shown else CARD_BORDER, 2)
+	box.set_content_margin_all(8)
+	card.add_theme_stylebox_override("panel", box)
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	card.tooltip_text = tr("Show this contract")
+	var id := int(c.get("id", -1))
+	card.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			select(id))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(col)
+	var name_label := UIStyle.trimmed_label("◆ " + str(c.get("party_name", "")), 15, UIStyle.TEXT if is_shown else UIStyle.MUTED)
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(name_label)
+	var state := ""
+	var color := UIStyle.MUTED
+	if c.get("done", false):
+		state = tr("Collect the pay in %s") % str(c.get("town", ""))
+		color = UIStyle.GOOD
+	else:
+		var left := Game.contract_days_left(c)
+		state = "%s  ·  %s" % [Game.days_left_text(left), tr("%d gold") % int(c.get("reward", 0))]
+		color = UIStyle.BAD if left <= 1 else (UIStyle.GOLD if left <= 2 else UIStyle.MUTED)
+	var state_label := UIStyle.trimmed_label(state, 13, color)
+	state_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(state_label)
+	return card
+
+
 # ------------------------------------------------------------------ a contract
 
-func _build_contract(c: Dictionary) -> void:
+func _build_contract(into: VBoxContainer, c: Dictionary) -> void:
 	var done: bool = c.get("done", false)
-	var giver := Game.contract_town()
+	var giver := Game.contract_town(c)
 	var town_name := str(c.get("town", ""))
 	var task := tr("Destroy the warband marked ◆ on the map, then return to %s for the pay.") % town_name
 	if done:
 		task = tr("The warband is beaten. Return to %s to collect the pay.") % town_name
 	var task_label := UIStyle.wrapped_label(task, 15, UIStyle.TEXT)
-	task_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(task_label)
+	into.add_child(task_label)
 
 	# The terms: reward, time left and when it was taken.
 	var terms := HBoxContainer.new()
 	terms.add_theme_constant_override("separation", 10)
-	add_child(terms)
+	into.add_child(terms)
 	terms.add_child(_term(tr("Reward"), tr("%d gold") % int(c.get("reward", 0)), UIStyle.GOLD, ""))
-	var days_left := Game.contract_days_left()
+	var days_left := Game.contract_days_left(c)
 	if done:
 		terms.add_child(_term(tr("Time left"), tr("Done"), UIStyle.GOOD, tr("the pay waits for you")))
 	else:
@@ -71,11 +148,11 @@ func _build_contract(c: Dictionary) -> void:
 	# The warband and the settlement that pays, side by side.
 	var cards := HBoxContainer.new()
 	cards.add_theme_constant_override("separation", 10)
-	add_child(cards)
+	into.add_child(cards)
 	cards.add_child(_target_card(c))
 	cards.add_child(_giver_card(giver, town_name, tr("Given by")))
 
-	add_child(_progress(c, giver))
+	into.add_child(_progress(c, giver))
 
 
 ## A small box: a caption, a big value and an optional note under it.
@@ -95,7 +172,7 @@ func _term(caption: String, value: String, color: Color, note: String) -> Contro
 func _target_card(c: Dictionary) -> Control:
 	var card := _card()
 	var col := _card_column(card, tr("Target"))
-	var party := Game.contract_target()
+	var party := Game.contract_target(c)
 	var faction := str(c.get("faction", party.faction if party != null else "bandits"))
 	# The faction's map token, not the chief's figure: the company only knows what the rumours say.
 	var picture := WorldArt.token(faction)
@@ -174,7 +251,7 @@ func _progress(c: Dictionary, giver: Town) -> Control:
 	var town_name := giver.display_name if giver != null else str(c.get("town", ""))
 	col.add_child(_step(Step.DONE, tr("Contract taken in %s on day %d") % [town_name, int(c.get("accepted_day", Game.day()))], null))
 	var fight_detail: Control = null
-	var party := Game.contract_target()
+	var party := Game.contract_target(c)
 	var band_size := int(c.get("army_size", 0))
 	if party != null and band_size > 0:
 		var fallen := band_size - party.army.size()

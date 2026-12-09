@@ -280,13 +280,13 @@ func rest_in_town(town: Town) -> void:
 		_show_game_over()
 
 
-func accept_contract(town: Town) -> void:
-	Game.accept_contract(town)
+func accept_contract(town: Town, index: int) -> void:
+	Game.accept_contract(town, index)
 	hud.show_town(town)
 
 
 func claim_contract(town: Town) -> void:
-	Game.claim_contract(town)
+	Game.claim_contracts(town)
 	hud.show_town(town)
 
 
@@ -391,7 +391,7 @@ func show_on_map(pos: Vector2, what: String) -> void:
 	_clamp_camera()
 	_ping_pos = pos
 	_ping_left = PING_SECONDS
-	hud.flash_hint(tr("%s is marked on the map.  C: back to the company  ·  J: the contract") % what, PING_SECONDS)
+	hud.flash_hint(tr("%s is marked on the map.  C: back to the company  ·  J: the contracts") % what, PING_SECONDS)
 
 
 func _open_town(town: Town) -> void:
@@ -528,8 +528,9 @@ func _update_hover() -> void:
 	var party := _party_at(pos)
 	if party != null:
 		var lines: Array = ["%s  (%s, %s)" % [party.display_name, party.faction_name(), party.strength_name().to_lower()], tr("Numbers: %s") % party.rough_army()]
-		if not Game.contract.is_empty() and int(Game.contract["party_id"]) == party.id:
-			lines.append(tr("◆ Your contract's target"))
+		var against := Game.open_contract_against(party.id)
+		if not against.is_empty():
+			lines.append(tr("◆ The target of your contract from %s") % against["town"])
 		lines.append(tr("Click to attack"))
 		hud.set_tooltip("\n".join(lines))
 		return
@@ -923,8 +924,7 @@ func _sync_tokens() -> void:
 			party_tokens[party.id] = token
 		token.face(party.pos.x - token.position.x)
 		token.position = party.pos
-		var is_target: bool = not Game.contract.is_empty() and int(Game.contract["party_id"]) == party.id \
-			and not Game.contract.get("done", false)
+		var is_target: bool = not Game.open_contract_against(party.id).is_empty()
 		var badge := GameData.size_word(party.army.size())  # never the exact number
 		if token.highlight != is_target or token.badge != badge:
 			token.highlight = is_target

@@ -685,8 +685,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - **14a. Skill icons.** 109 skills in 43 branches today, plus the battle abilities. *Draft*: one painted icon
       per branch (43) and one for each ability (Aimed shot, Shield bash, Wide swing, Shield Wall, War Cry); the
       other skills show their branch's icon with the tier marked in code; an icon for every skill later, if
-      wanted. Shown on the tree screen, in the tooltips and on the battle's ability buttons. The price per icon
-      comes from PixelLab's `search_help` (free) before the test;
+      wanted. Shown on the tree screen, in the tooltips and on the battle's ability buttons. *Started
+      2026-12-10*: the owner paints them in Gemini by hand, as three 4x4 sheets of 16, from the prompts in
+      `art_source/gemini/skill_icons_prompts.md`; sheet A (weapons, armor, roles) is the test. The sheets go in
+      `art_source/gemini/skill_icons/`, are cut into cells and shrunk to 48x48 with `snap_palette.gd`. (PixelLab
+      would also do: `create_1_direction_object` with `item_descriptions`, 16 icons at 48 px or 64 at 32 px for
+      10 generations a call);
     - **14b. The places you enter.** A painted picture at the top of each window you walk into: the settlement
       window by kind and regional style (village, town, city, castle in the Norse, Celtic, Slavic, Greco-Roman
       and desert styles: 20, or 4 to start, one per kind), the tavern, the market and the quartermaster, the

@@ -1031,16 +1031,66 @@ const XP_VICTORY := 20
 const WAGE_PER_LEVEL := 1
 ## How many stats the player picks to improve each level.
 const LEVEL_UP_PICKS := 3
-## Stats that can level up: [sheet field, name, minimum increase, maximum].
+## Stats that can level up: [sheet field, name]. How much each rises comes from its Prowess (PROWESS_RISE).
 const LEVEL_UP_STATS := [
-	["max_hp", "Health", 2, 4],
-	["melee_skill", "Attack", 1, 3],
-	["ranged_skill", "Aim", 1, 3],
-	["melee_defense", "Defense", 1, 3],
-	["ranged_defense", "Ranged Def.", 2, 4],
-	["initiative", "Initiative", 2, 5],
-	["resolve", "Resolve", 2, 4],
+	["max_hp", "Health"],
+	["melee_skill", "Attack"],
+	["ranged_skill", "Aim"],
+	["melee_defense", "Defense"],
+	["ranged_defense", "Ranged Def."],
+	["initiative", "Initiative"],
+	["resolve", "Resolve"],
 ]
+
+## Prowess (step 12c, docs/characters.md): a natural gift for a stat, 1 to 3 stars, that makes it rise more on a
+## level up. Each stat's rise by its stars, [min, max] for none, ★, ★★ and ★★★: Attack, Aim and Defense as the owner
+## set them (★ 1-2, ★★ 2-3, ★★★ 3-4); the stats on bigger scales one higher, and Initiative two.
+const PROWESS_RISE := {
+	"max_hp": [[1, 2], [2, 3], [3, 4], [4, 5]],
+	"melee_skill": [[1, 1], [1, 2], [2, 3], [3, 4]],
+	"ranged_skill": [[1, 1], [1, 2], [2, 3], [3, 4]],
+	"melee_defense": [[1, 1], [1, 2], [2, 3], [3, 4]],
+	"ranged_defense": [[1, 2], [2, 3], [3, 4], [4, 5]],
+	"initiative": [[1, 3], [2, 4], [3, 5], [4, 6]],
+	"resolve": [[1, 2], [2, 3], [3, 4], [4, 5]],
+}
+## How many stats a person has Prowess in: from the first to the second, at random.
+const PROWESS_COUNT := [3, 5]
+## How often a gift has 1, 2 or 3 stars (relative weights).
+const PROWESS_STAR_WEIGHTS := [55, 32, 13]
+
+
+## Rolls a person's Prowess: stat -> stars. Each stat's chance to be picked is 1 plus the background's "prowess"
+## weight for it (a hunter's Aim is far likelier), never the same stat twice.
+static func roll_prowess(background_id: String, rng: RandomNumberGenerator) -> Dictionary:
+	var weights: Dictionary = background(background_id).get("prowess", {})
+	var left: Array = PROWESS_RISE.keys()
+	var out := {}
+	var count := rng.randi_range(int(PROWESS_COUNT[0]), int(PROWESS_COUNT[1]))
+	for i in count:
+		var total := 0
+		for stat in left:
+			total += 1 + int(weights.get(stat, 0))
+		var roll := rng.randi() % total
+		for stat in left:
+			roll -= 1 + int(weights.get(stat, 0))
+			if roll < 0:
+				out[stat] = _pick_stars(rng)
+				left.erase(stat)
+				break
+	return out
+
+
+static func _pick_stars(rng: RandomNumberGenerator) -> int:
+	var total := 0
+	for w in PROWESS_STAR_WEIGHTS:
+		total += int(w)
+	var roll := rng.randi() % total
+	for i in PROWESS_STAR_WEIGHTS.size():
+		roll -= int(PROWESS_STAR_WEIGHTS[i])
+		if roll < 0:
+			return i + 1
+	return 1
 
 ## Weapon types ("family" on each weapon) as the talent tree and the item lists name them.
 const WEAPON_FAMILIES := {
@@ -1496,6 +1546,7 @@ static func roll_army(faction_id: String, tier: int, rng: RandomNumberGenerator)
 ## a recruit is a background and a race. A background gives:
 ##   "stats": the range [min, max] each starting stat is rolled in (the sheet's field names);
 ##   "bonus": flat points added to a stat on top of the roll (only what the background clearly trains);
+##   "prowess": stat -> weight: how much likelier its people are to have Prowess there (see roll_prowess);
 ##   "skill_pool": how many skills the character's own tree will hold (step 12d), about 20 to 40;
 ##   "price": the list price before the race and the rolled stats; the wage is a tenth of the hire price;
 ##   gear as a kit gives it ("right_hand", "weapons" to pick one from, "chest", "head", "left_hand",
@@ -1508,6 +1559,7 @@ const BACKGROUNDS := {
 		"desc": "Worked the fields from dawn to dusk. Strong back, no training.",
 		"stats": {"max_hp": [38, 48], "melee_skill": [45, 55], "ranged_skill": [25, 35], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [90, 105], "resolve": [30, 40]},
+		"prowess": {"max_hp": 3, "melee_skill": 2},
 		"skill_pool": 20, "price": 55,
 		"right_hand": "club", "weapons": ["club", "spear", "cleaver"],
 		"branches": ["maces", "spears", "vanguard"],
@@ -1518,6 +1570,7 @@ const BACKGROUNDS := {
 		"desc": "Nets, boats and cold mornings. Quick on their feet, steady in a storm.",
 		"stats": {"max_hp": [34, 44], "melee_skill": [45, 55], "ranged_skill": [30, 40], "melee_defense": [0, 6],
 			"ranged_defense": [3, 9], "initiative": [100, 115], "resolve": [32, 42]},
+		"prowess": {"initiative": 3, "ranged_defense": 2},
 		"skill_pool": 20, "price": 55,
 		"right_hand": "spear", "weapons": ["spear", "dagger"],
 		"branches": ["spears", "light_armor", "skirmisher"],
@@ -1528,6 +1581,7 @@ const BACKGROUNDS := {
 		"desc": "Lived off the forest with a bow. A keen eye and a patient hand.",
 		"stats": {"max_hp": [32, 42], "melee_skill": [40, 50], "ranged_skill": [55, 68], "melee_defense": [0, 6],
 			"ranged_defense": [8, 15], "initiative": [105, 118], "resolve": [32, 42]},
+		"prowess": {"ranged_skill": 4, "initiative": 2},
 		"skill_pool": 26, "price": 100,
 		"right_hand": "bow", "chest": "gambeson", "head": "hood",
 		"branches": ["bows", "light_armor", "skirmisher"],
@@ -1538,6 +1592,7 @@ const BACKGROUNDS := {
 		"desc": "Felled trees all their life. Swings an axe without thinking.",
 		"stats": {"max_hp": [40, 50], "melee_skill": [50, 60], "ranged_skill": [20, 30], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [92, 105], "resolve": [35, 45]},
+		"prowess": {"max_hp": 2, "melee_skill": 3},
 		"skill_pool": 22, "price": 70,
 		"right_hand": "axe",
 		"branches": ["axes", "heavy_armor", "vanguard"],
@@ -1548,6 +1603,7 @@ const BACKGROUNDS := {
 		"desc": "Hauled sacks of grain up and down the mill. Broad and slow.",
 		"stats": {"max_hp": [40, 50], "melee_skill": [42, 52], "ranged_skill": [20, 30], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [88, 100], "resolve": [32, 42]},
+		"prowess": {"max_hp": 3, "resolve": 2},
 		"skill_pool": 20, "price": 55,
 		"right_hand": "club",
 		"branches": ["maces", "heavy_armor", "vanguard"],
@@ -1559,6 +1615,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [42, 52], "melee_skill": [52, 62], "ranged_skill": [18, 28], "melee_defense": [3, 9],
 			"ranged_defense": [0, 6], "initiative": [90, 102], "resolve": [40, 50]},
 		"bonus": {"max_hp": 3},
+		"prowess": {"max_hp": 3, "melee_skill": 2, "resolve": 2},
 		"skill_pool": 26, "price": 100,
 		"right_hand": "hammer", "chest": "gambeson",
 		"branches": ["maces", "heavy_armor", "vanguard"],
@@ -1569,6 +1626,7 @@ const BACKGROUNDS := {
 		"desc": "Kept the flock from wolves on the hills. Light on their feet, used to long watches.",
 		"stats": {"max_hp": [32, 42], "melee_skill": [40, 50], "ranged_skill": [35, 45], "melee_defense": [0, 6],
 			"ranged_defense": [3, 9], "initiative": [105, 118], "resolve": [30, 40]},
+		"prowess": {"initiative": 3, "ranged_skill": 2},
 		"skill_pool": 20, "price": 50,
 		"right_hand": "club", "weapons": ["club", "dagger"],
 		"branches": ["maces", "light_armor", "skirmisher"],
@@ -1579,6 +1637,7 @@ const BACKGROUNDS := {
 		"desc": "Lived on scraps in the gutter. Cheap, frail and easily frightened.",
 		"stats": {"max_hp": [28, 38], "melee_skill": [35, 45], "ranged_skill": [20, 30], "melee_defense": [0, 5],
 			"ranged_defense": [0, 5], "initiative": [95, 110], "resolve": [20, 30]},
+		"prowess": {"initiative": 2},
 		"skill_pool": 18, "price": 25,
 		"right_hand": "dagger",
 		"branches": ["daggers", "light_armor", "skirmisher"],
@@ -1589,6 +1648,7 @@ const BACKGROUNDS := {
 		"desc": "Picked locks and pockets in the alleys. Quick and hard to pin down.",
 		"stats": {"max_hp": [30, 40], "melee_skill": [45, 55], "ranged_skill": [30, 40], "melee_defense": [5, 12],
 			"ranged_defense": [5, 12], "initiative": [112, 125], "resolve": [28, 38]},
+		"prowess": {"initiative": 3, "melee_defense": 2, "ranged_defense": 2},
 		"skill_pool": 26, "price": 85,
 		"right_hand": "dagger", "chest": "gambeson", "head": "hood",
 		"branches": ["daggers", "light_armor", "skirmisher"],
@@ -1599,6 +1659,7 @@ const BACKGROUNDS := {
 		"desc": "Robbed travellers on the roads. Knows how to fight dirty.",
 		"stats": {"max_hp": [36, 46], "melee_skill": [55, 63], "ranged_skill": [20, 30], "melee_defense": [5, 12],
 			"ranged_defense": [3, 9], "initiative": [96, 108], "resolve": [30, 40]},
+		"prowess": {"melee_skill": 3, "melee_defense": 2},
 		"skill_pool": 28, "price": 100,
 		"right_hand": "axe", "weapons": ["axe", "club", "cleaver", "flail"], "chest": "leather_armor", "head": "hood",
 		"branches": ["axes", "light_armor", "skirmisher"],
@@ -1609,6 +1670,7 @@ const BACKGROUNDS := {
 		"desc": "Ran from a lord's army. Trained to fight, but quick to lose heart.",
 		"stats": {"max_hp": [36, 46], "melee_skill": [55, 63], "ranged_skill": [25, 35], "melee_defense": [8, 14],
 			"ranged_defense": [5, 11], "initiative": [98, 110], "resolve": [22, 32]},
+		"prowess": {"melee_skill": 2, "melee_defense": 2},
 		"skill_pool": 30, "price": 95,
 		"right_hand": "spear", "chest": "gambeson", "head": "helmet",
 		"branches": ["spears", "shields", "vanguard"],
@@ -1620,6 +1682,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [36, 46], "melee_skill": [50, 58], "ranged_skill": [25, 35], "melee_defense": [8, 14],
 			"ranged_defense": [5, 11], "initiative": [95, 108], "resolve": [38, 48]},
 		"bonus": {"melee_defense": 2},
+		"prowess": {"melee_defense": 3, "resolve": 2},
 		"skill_pool": 24, "price": 80,
 		"right_hand": "spear", "chest": "gambeson", "head": "hood", "shield_chance": 0.4,
 		"branches": ["spears", "shields", "vanguard"],
@@ -1631,6 +1694,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [32, 42], "melee_skill": [40, 50], "ranged_skill": [20, 30], "melee_defense": [3, 9],
 			"ranged_defense": [3, 9], "initiative": [92, 104], "resolve": [55, 65]},
 		"bonus": {"resolve": 5},
+		"prowess": {"resolve": 4},
 		"skill_pool": 24, "price": 70,
 		"right_hand": "club", "chest": "gambeson", "head": "hood",
 		"branches": ["maces", "light_armor", "veteran"],
@@ -1641,6 +1705,7 @@ const BACKGROUNDS := {
 		"desc": "Fought for coin in a dozen wars, then tried to settle down. It did not take.",
 		"stats": {"max_hp": [38, 48], "melee_skill": [60, 68], "ranged_skill": [25, 35], "melee_defense": [10, 16],
 			"ranged_defense": [8, 14], "initiative": [100, 112], "resolve": [45, 55]},
+		"prowess": {"melee_skill": 2, "melee_defense": 2, "resolve": 2},
 		"skill_pool": 36, "price": 150,
 		"right_hand": "sword", "weapons": ["sword", "spear", "axe"], "chest": "leather_armor", "head": "helmet",
 		"shield_chance": 0.6,
@@ -1652,6 +1717,7 @@ const BACKGROUNDS := {
 		"desc": "Served a knight and learned the sword in the yard. Never got the spurs.",
 		"stats": {"max_hp": [38, 48], "melee_skill": [58, 66], "ranged_skill": [25, 35], "melee_defense": [10, 16],
 			"ranged_defense": [8, 14], "initiative": [105, 115], "resolve": [45, 55]},
+		"prowess": {"melee_skill": 3, "melee_defense": 2, "initiative": 2},
 		"skill_pool": 36, "price": 170,
 		"right_hand": "sword", "chest": "leather_armor", "head": "helmet", "left_hand": "wooden_shield",
 		"branches": ["swords", "shields", "vanguard"],
@@ -1663,6 +1729,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [42, 52], "melee_skill": [64, 72], "ranged_skill": [30, 40], "melee_defense": [13, 19],
 			"ranged_defense": [10, 16], "initiative": [105, 115], "resolve": [50, 60]},
 		"bonus": {"resolve": 5},
+		"prowess": {"melee_skill": 3, "melee_defense": 3, "resolve": 2},
 		"skill_pool": 40, "price": 240,
 		"right_hand": "sword", "weapons": ["sword", "axe", "spear"], "chest": "chainmail", "head": "helmet",
 		"shield_chance": 0.7,

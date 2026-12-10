@@ -215,17 +215,26 @@ func _build_stats(m: Combatant) -> Control:
 	grid.add_theme_constant_override("v_separation", 2)
 	var weight := m.weight_penalty()
 	var rows := [
-		[tr("Health"), "%d / %d" % [m.hp, m.max_hp]],
-		[tr("Attack"), str(m.melee_skill)],
-		[tr("Defense"), _defense_text(m, false)],
-		[tr("Aim"), str(m.ranged_skill)],
-		[tr("Ranged Def."), _defense_text(m, true)],
-		[tr("Initiative"), tr("%d  (%d − %d weight)") % [m.current_initiative(), m.initiative + m.talent_mod("initiative") + m.gear_bonus("initiative"), weight] if weight > 0 else _bonus_text(m.current_initiative(), m.gear_bonus("initiative"))],
-		[tr("Resolve"), _bonus_text(m.current_resolve(), m.gear_bonus("resolve"))],
-		[tr("Armor"), str(m.total_armor())],
+		[tr("Health"), "%d / %d" % [m.hp, m.max_hp], "max_hp"],
+		[tr("Attack"), str(m.melee_skill), "melee_skill"],
+		[tr("Defense"), _defense_text(m, false), "melee_defense"],
+		[tr("Aim"), str(m.ranged_skill), "ranged_skill"],
+		[tr("Ranged Def."), _defense_text(m, true), "ranged_defense"],
+		[tr("Initiative"), tr("%d  (%d − %d weight)") % [m.current_initiative(), m.initiative + m.talent_mod("initiative") + m.gear_bonus("initiative"), weight] if weight > 0 else _bonus_text(m.current_initiative(), m.gear_bonus("initiative")), "initiative"],
+		[tr("Resolve"), _bonus_text(m.current_resolve(), m.gear_bonus("resolve")), "resolve"],
+		[tr("Armor"), str(m.total_armor()), ""],
 	]
 	for r in rows:
-		grid.add_child(UIStyle.label(r[0], 14, UIStyle.MUTED))
+		# The name, and its Prowess stars in gold (what they mean on hover).
+		var name_cell := HBoxContainer.new()
+		name_cell.add_theme_constant_override("separation", 4)
+		name_cell.add_child(UIStyle.label(r[0], 14, UIStyle.MUTED))
+		if r[2] != "" and m.prowess_stars(r[2]) > 0:
+			var stars := UIStyle.label(m.stars_text(r[2]), 13, UIStyle.GOLD)
+			stars.tooltip_text = prowess_tip(m, r[2])
+			stars.mouse_filter = Control.MOUSE_FILTER_PASS
+			name_cell.add_child(stars)
+		grid.add_child(name_cell)
 		grid.add_child(UIStyle.label(r[1], 14))
 	return grid
 
@@ -314,13 +323,17 @@ func _build_level_up(m: Combatant) -> Control:
 		var field: String = stat[0]
 		var roll := int(m.level_rolls.get(field, 0))
 		var now := int(m.get(field))
-		var b := UIStyle.small_button("%s  %d → %d" % [tr(stat[1]), now, now + roll], 0, 13)
+		var stars := m.stars_text(field)
+		var span := m.rise_range(field)
+		var b := UIStyle.small_button("%s%s  %d → %d" % [tr(stat[1]), (" " + stars) if stars != "" else "", now, now + roll], 0, 13)
 		b.clip_text = true  # a long stat name must not widen the window
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
 		b.button_pressed = _picks.has(field)
-		b.tooltip_text = tr("+%d (this level rolled %d to %d)") % [roll, stat[2], stat[3]]
-		if roll >= int(stat[3]):
+		b.tooltip_text = tr("+%d (this level rolled %d to %d)") % [roll, span.x, span.y]
+		if stars != "":
+			b.tooltip_text += "\n" + prowess_tip(m, field)
+		if roll >= span.y and span.y > span.x:
 			b.add_theme_color_override("font_color", UIStyle.GOLD)
 			b.add_theme_color_override("font_pressed_color", Color(1.0, 0.85, 0.5))
 			b.tooltip_text += "\n" + tr("Best possible roll!")
@@ -652,3 +665,9 @@ func _select_talent(id: String) -> void:
 func _confirm_talent() -> void:
 	Game.learn_talent(Game.company[selected], _talent_pick)
 	_rebuild()
+
+
+## What a stat's Prowess means: "Prowess ★★: rises 2 to 3 on each level up."
+static func prowess_tip(m: Combatant, stat: String) -> String:
+	var span := m.rise_range(stat)
+	return Loc.t("Prowess %s: rises %d to %d on each level up.") % [m.stars_text(stat), span.x, span.y]

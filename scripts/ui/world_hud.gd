@@ -266,8 +266,12 @@ func show_town(town: Town) -> void:
 		who.tooltip_text = r.background_desc()  # the background in a few words, on hover
 		who.mouse_filter = Control.MOUSE_FILTER_PASS
 		info.add_child(who)
-		info.add_child(UIStyle.wrapped_label(tr("Health %d · Attack %d · Defense %d · Aim %d · Initiative %d · Armor %d · Resolve %d") % [
-			r.max_hp, r.melee_skill, r.melee_defense, r.ranged_skill, r.current_initiative(), r.total_armor(), r.current_resolve()], 13, UIStyle.MUTED))
+		# Each stat with its Prowess stars ("Aim 61★★"): the gifts are part of the price.
+		var s := func(value: int, stat: String) -> String: return "%d%s" % [value, r.stars_text(stat)]
+		info.add_child(UIStyle.wrapped_label(tr("Health %s · Attack %s · Defense %s · Aim %s · Initiative %s · Armor %d · Resolve %s") % [
+			s.call(r.max_hp, "max_hp"), s.call(r.melee_skill, "melee_skill"), s.call(r.melee_defense, "melee_defense"),
+			s.call(r.ranged_skill, "ranged_skill"), s.call(r.current_initiative(), "initiative"), r.total_armor(),
+			s.call(r.current_resolve(), "resolve")], 13, UIStyle.MUTED))
 		info.add_child(UIStyle.trait_row(r, 13))  # hover a trait to read it
 		row.add_child(info)
 		var price := UIStyle.label(tr("%d gold\n%d/day") % [Game.hire_cost(town, r), r.wage], 13, UIStyle.GOLD)

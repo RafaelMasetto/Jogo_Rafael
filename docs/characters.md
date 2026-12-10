@@ -87,6 +87,9 @@ starts.
 - Prowess is random, but each background **weights** some stats so its people are more likely to have Prowess
   there (a hunter's Aim, a blacksmith's Health, a monk's Resolve). Weights raise the odds, never guarantee.
 - Shown as stars beside each stat on the sheet, in the tavern and on the level-up buttons.
+- Built in 12c (`GameData.PROWESS_RISE`): the rises per stat are in the table above as a range for no Prowess,
+  ★, ★★ and ★★★ (Attack, Aim, Defense 1 / 1-2 / 2-3 / 3-4; Health, Ranged Def., Resolve one higher; Initiative two
+  higher). One gift in two has one star, one in three two, one in eight three. Only the company has Prowess.
 
 The owner's name for it, *Prowess* ("Proeza" in Portuguese), fits: it reads as a natural gift, and it keeps
 clear of *Skills* and *Traits*.

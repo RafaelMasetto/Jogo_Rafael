@@ -158,7 +158,20 @@ or just open `project.godot` in an installed Godot 4.7.
   and another 20 if still standing at the end of a victory. Levels go up to 11.
 - **Leveling up**: a ▲ shows up next to the name. On the **Company** screen (`I`), pick
   **3 of 7 stats** to improve; each increase is rolled and the button shows the stat now and after
-  ("Attack 59 → 62"). A top roll for its range is in gold. Each level the wage goes up by 1 gold per day.
+  ("Attack ★★ 59 → 62"). A top roll for its range is in gold. Each level the wage goes up by 1 gold per day.
+- **Prowess**: everyone in the company is born with a natural gift for **3 to 5 stats**, of 1 to 3 stars (★),
+  shown beside the stat on the sheet, in the tavern and on the level-up buttons (hover the stars). It decides
+  how much a stat rises on each level up:
+
+  | Stat | No Prowess | ★ | ★★ | ★★★ |
+  |---|---|---|---|---|
+  | Attack, Aim, Defense | 1 | 1-2 | 2-3 | 3-4 |
+  | Health, Ranged Def., Resolve | 1-2 | 2-3 | 3-4 | 4-5 |
+  | Initiative | 1-3 | 2-4 | 3-5 | 4-6 |
+
+  It is random, but each background weights the stats its people tend to be gifted in (a hunter's Aim, a
+  monk's Resolve, a thief's Initiative). One gift in two has one star, one in three two, one in eight three
+  (`GameData.PROWESS_RISE`, `roll_prowess`).
 - **Talent tree**: each level also gives **1 talent point**. After spending the stats, *Open talent tree*
   (or the *Talent tree* button on the sheet, any time) shows **12 branches of 3 talents**, unlocking at
   levels 2, 4 and 6; a talent needs the one before it in its branch. Weapon branches work only while
@@ -364,6 +377,7 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
   and its archers as hunters, with the stats, gear, level and talents they had.
 - Version 22 added traits (step 12b): older saves roll each person's race and common traits when they load, the
   same every time (seeded by the name); Tough, Frail and Iron Lungs change their sheet then.
+- Version 23 added Prowess (step 12c): older saves roll it for the company when they load, the same every time.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with

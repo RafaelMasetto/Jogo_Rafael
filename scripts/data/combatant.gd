@@ -18,6 +18,9 @@ var race_id := "human"
 ## Traits (GameData.TRAITS, step 12b): born with them; the race's and COMMON_TRAITS common ones. Their "stats" are
 ## already in the sheet; their "mods" count through talent_mod().
 var traits: Array = []
+## Prowess (GameData.PROWESS_RISE, step 12c): stat -> stars (1 to 3), a natural gift that makes the stat rise more on
+## a level up. Only the company has it (it is about levelling up): recruits roll it at birth.
+var prowess := {}
 var max_hp := 1
 var hp := 1
 var melee_skill := 0
@@ -93,6 +96,9 @@ static func create_recruit(new_background_id: String, rng: RandomNumberGenerator
 	m._apply_trait_stats()
 	m.hair_color = Color(_pick(r.get("hair", GameData.HAIR_COLORS), rng))
 	_give_name(m, r, false, "", rng)
+	var gifts := RandomNumberGenerator.new()  # own dice, like the traits'
+	gifts.seed = hash([rng.state, new_background_id, "prowess"])
+	m.prowess = GameData.roll_prowess(new_background_id, gifts)
 	m.hire_price = maxi(20, roundi(base_price(new_background_id, m.race_id) * (1.0 + PRICE_FOR_LUCK * luck)))
 	# Greedy and Frugal change what they ask each day, not to join.
 	m.wage = maxi(3, int(round(m.hire_price / 10.0 * (1.0 + m.trait_mod("wage") / 100.0))))
@@ -579,7 +585,25 @@ func gain_xp(amount: int, rng: RandomNumberGenerator) -> int:
 func _roll_level_up(rng: RandomNumberGenerator) -> void:
 	level_rolls = {}
 	for stat in GameData.LEVEL_UP_STATS:
-		level_rolls[stat[0]] = rng.randi_range(stat[2], stat[3])
+		var span := rise_range(stat[0])
+		level_rolls[stat[0]] = rng.randi_range(span.x, span.y)
+
+
+## Stars of Prowess in a stat (0 to 3).
+func prowess_stars(stat: String) -> int:
+	return clampi(int(prowess.get(stat, 0)), 0, 3)
+
+
+## "★★" for two stars, "" for none.
+func stars_text(stat: String) -> String:
+	return "★".repeat(prowess_stars(stat))
+
+
+## How much a stat rises on a level up, from its Prowess: x = least, y = most.
+func rise_range(stat: String) -> Vector2i:
+	var rises: Array = GameData.PROWESS_RISE.get(stat, [[1, 1]])
+	var span: Array = rises[mini(prowess_stars(stat), rises.size() - 1)]
+	return Vector2i(int(span[0]), int(span[1]))
 
 
 ## Spends a level up: applies the rolled increases to the chosen stats.
@@ -786,6 +810,7 @@ func to_dict() -> Dictionary:
 	d["injuries"] = injuries.map(func(inj): return inj.duplicate())
 	d["talents"] = talents.duplicate()
 	d["traits"] = traits.duplicate()
+	d["prowess"] = prowess.duplicate()
 	# Every slot the body has, the empty ones as "": a save from before legs and feet were items (version 18 or
 	# older) has no "legs" key, and so gets the basic pair when loaded (see from_dict).
 	var worn := {}
@@ -872,6 +897,17 @@ static func from_dict(d: Dictionary) -> Combatant:
 		var was_full := m.hp >= m.max_hp
 		m.give_traits(GameData.roll_traits(m.race_id, dice, common))
 		m.hp = m.max_hp if was_full else clampi(hp_before, 0, m.max_hp)  # a wound stays a wound
+	# Prowess (version 23 on). Older saves of the company roll it now, seeded by the name like the traits; a level
+	# up already rolled keeps its numbers.
+	var saved_prowess = d.get("prowess", null)
+	if saved_prowess is Dictionary:
+		for stat in saved_prowess:
+			if GameData.PROWESS_RISE.has(str(stat)):
+				m.prowess[str(stat)] = clampi(int(saved_prowess[stat]), 1, 3)
+	elif m.kit_id == "" and m.background_id != "":
+		var gifts := RandomNumberGenerator.new()
+		gifts.seed = hash([m.display_name, "prowess"])
+		m.prowess = GameData.roll_prowess(m.background_id, gifts)
 	var old_gear: bool = not saved_gear is Dictionary
 	# Version 1 saves had no armor/helmet: put on the class's default gear
 	# and give initiative back the weight it takes (the old initiative was already discounted).

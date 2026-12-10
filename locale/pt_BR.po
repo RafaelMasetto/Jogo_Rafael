@@ -4802,3 +4802,11 @@ msgstr "Gananciosa"
 msgctxt "female"
 msgid "Frugal"
 msgstr "Modesta"
+
+# ---- Prowess (step 12c)
+
+msgid "Prowess %s: rises %d to %d on each level up."
+msgstr "Proeza %s: sobe de %d a %d a cada nível."
+
+msgid "Health %s · Attack %s · Defense %s · Aim %s · Initiative %s · Armor %d · Resolve %s"
+msgstr "Vida %s · Ataque %s · Defesa %s · Pontaria %s · Iniciativa %s · Armadura %d · Determ. %s"

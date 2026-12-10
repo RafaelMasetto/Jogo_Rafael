@@ -41,7 +41,8 @@ extends RefCounted
 ## swordsmen and spearmen load as retired mercenaries and archers as hunters, stats kept (see Combatant.from_dict).
 ## v22: traits (step 12b): each combatant's "traits"; older saves roll them on load, seeded by the name (see
 ## Combatant.from_dict).
-const SAVE_VERSION := 22
+## v23: Prowess (step 12c): each company member's "prowess"; older saves roll it on load, seeded by the name.
+const SAVE_VERSION := 23
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

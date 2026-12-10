@@ -57,7 +57,8 @@ func _test_levels() -> void:
 	_check(m.level_rolls.size() == GameData.LEVEL_UP_STATS.size(), "increases rolled for every stat")
 	for stat in GameData.LEVEL_UP_STATS:
 		var roll: int = m.level_rolls.get(stat[0], -1)
-		_check(roll >= int(stat[2]) and roll <= int(stat[3]), "%s increase within range" % stat[1])
+		var span := m.rise_range(stat[0])
+		_check(roll >= span.x and roll <= span.y, "%s increase within its Prowess range" % stat[1])
 
 	_check(not Game.level_up(m, ["max_hp", "melee_skill"]), "must pick 3 stats")
 	_check(not Game.level_up(m, ["max_hp", "max_hp", "melee_skill"]), "cannot repeat a stat")
@@ -105,6 +106,7 @@ func _test_talent_tree() -> void:
 		_check((a["slot"] == "chest") == a.has("type"), "%s: body armors and only they have a light/heavy type" % armor_id)
 	_test_backgrounds_data()
 	_test_traits()
+	_test_prowess()
 	# The old talents keep the levels they had before the tree.
 	var old_levels := {"sturdy": 2, "quick_learner": 2, "broad_back": 2, "fleet_footed": 2, "shieldbearer": 2,
 		"arcing_shot": 2, "fearless": 4, "sentinel": 4, "eagle_eye": 4, "brute_force": 6, "executioner": 6, "war_cry": 6}
@@ -767,6 +769,7 @@ func _test_company_ui() -> void:
 	var m: Combatant = Game.company[0]
 	for slot in ["right_hand", "chest", "head", "left_hand"]:  # the old swordsman's gear, whatever the dice gave
 		m.set_gear(slot, str(GameData.KITS["swordsman"][slot]))
+	m.prowess = {"resolve": 2}  # Prowess only where the clicks below do not look (its stars change the text)
 	m.gain_xp(120, Game.rng)
 	Game.stash.clear()
 	Game.stash.append("axe")
@@ -775,6 +778,7 @@ func _test_company_ui() -> void:
 	var max_hp := m.max_hp
 	var health_text := "%s  %d → %d" % ["Health", m.max_hp, m.max_hp + int(m.level_rolls["max_hp"])]
 	_check(_find_button(screen, health_text) != null, "the stat button shows now → after (%s)" % health_text)
+	_check(_find_button(screen, "Resolve ★★  ") != null, "a stat with Prowess shows its stars on its button")
 	for label in ["Health", "Attack", "Defense"]:
 		var b := _find_button(screen, label + "  ")
 		_check(b != null, "stat button %s" % label)
@@ -1048,3 +1052,59 @@ func _test_traits() -> void:
 	var second := Combatant.from_dict(old)
 	_check(first.traits.size() >= 2 and first.traits == second.traits and first.max_hp == second.max_hp,
 		"an older save gets traits, the same every time it loads")
+
+
+## Step 12c: the Prowess table, who rolls what, what it does to a level up, and Prowess in a save.
+func _test_prowess() -> void:
+	for stat in GameData.LEVEL_UP_STATS:
+		var rises: Array = GameData.PROWESS_RISE.get(stat[0], [])
+		_check(rises.size() == 4, "%s: a rise for no Prowess and for 1, 2 and 3 stars" % stat[0])
+		for i in range(1, rises.size()):
+			_check(int(rises[i][0]) >= int(rises[i - 1][0]) and int(rises[i][1]) > int(rises[i - 1][1]),
+				"%s: more stars, a bigger rise (%d)" % [stat[0], i])
+	for id in GameData.BACKGROUNDS:
+		for stat in GameData.BACKGROUNDS[id].get("prowess", {}):
+			_check(GameData.PROWESS_RISE.has(stat), "background %s weights a real stat (%s)" % [id, stat])
+	var attack: Array = GameData.PROWESS_RISE["melee_skill"]
+	_check(attack[1] == [1, 2] and attack[2] == [2, 3] and attack[3] == [3, 4], "Attack: ★ 1-2, ★★ 2-3, ★★★ 3-4")
+
+	# Rolls: 3 to 5 stats, 1 to 3 stars; a hunter much likelier to have Aim than a farmer.
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 33
+	var ok := true
+	var hunters_aim := 0
+	var farmers_aim := 0
+	for i in 400:
+		var p := GameData.roll_prowess("hunter", dice)
+		if p.size() < 3 or p.size() > 5 or p.values().any(func(s): return s < 1 or s > 3):
+			ok = false
+		hunters_aim += int(p.has("ranged_skill"))
+		farmers_aim += int(GameData.roll_prowess("farmer", dice).has("ranged_skill"))
+	_check(ok, "Prowess in 3 to 5 stats, 1 to 3 stars each")
+	_check(hunters_aim > farmers_aim * 2, "hunters have Prowess in Aim far more often than farmers (%d, %d)" % [hunters_aim, farmers_aim])
+	var r := Combatant.create_recruit("monk", dice)
+	_check(r.prowess.size() >= 3, "a recruit is born with Prowess")
+	_check(Combatant.create("raider", dice, true).prowess.is_empty(), "enemies have no Prowess (they never level up)")
+
+	# Level ups: each stat's rise follows its stars.
+	r.prowess = {"melee_skill": 3}
+	_check(r.rise_range("melee_skill") == Vector2i(3, 4) and r.rise_range("ranged_skill") == Vector2i(1, 1),
+		"★★★ Attack rises 3-4, Aim without Prowess 1")
+	_check(r.stars_text("melee_skill") == "★★★" and r.stars_text("ranged_skill") == "", "stars shown as ★")
+	var lowest := 9
+	var highest := 0
+	for i in 200:
+		r._roll_level_up(dice)
+		lowest = mini(lowest, int(r.level_rolls["melee_skill"]))
+		highest = maxi(highest, int(r.level_rolls["melee_skill"]))
+	_check(lowest == 3 and highest == 4, "a level up rolls inside the Prowess range (%d to %d)" % [lowest, highest])
+
+	# Saves: kept; an older save of the company rolls it, the same each time it loads.
+	r.prowess = {"resolve": 2, "initiative": 1, "max_hp": 3}
+	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(r.to_dict())))
+	_check(copy.prowess == r.prowess, "Prowess kept in a save")
+	var old := r.to_dict()
+	old.erase("prowess")
+	var first := Combatant.from_dict(old)
+	_check(first.prowess.size() >= 3 and first.prowess == Combatant.from_dict(old).prowess,
+		"an older save gets Prowess, the same every time it loads")

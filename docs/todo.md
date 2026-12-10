@@ -7,18 +7,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 12b, traits (2026-12-09, save version 22); before it 12a, backgrounds replace classes.
+- **Last finished:** step 12c, Prowess (2026-12-09, save version 23); before it 12b, traits, and 12a, backgrounds.
 - **In progress:** nothing half done in the game code.
 - **Also finished:** steps 10b and 10c (2026-12-09): the human man's figure is animated in battle (idle, walk,
   recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); every other set breathes as
   before. Attacks and deaths stay tweens (the owner's choice), to be made better in 10e.
 - **Next:** 10d (the other 13 masters' animations, about 40 PixelLab generations, waits for the owner's yes), 10e
   (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield). In the game
-  code: **step 12c, Prowess** (the design of all of step 12 is `docs/characters.md`). The art still missing
+  code: **step 12d, skills and the personal pool** (the design of all of step 12 is `docs/characters.md`). The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c, 12a and 12b (the tavern's
-  backgrounds, prices and traits, a new campaign's company, an old save loading). Worth a battle to
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c and 12a to 12c (the tavern's
+  backgrounds, prices, traits and Prowess, levelling up with Prowess, a new campaign's company, an old save loading). Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
   slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve);
@@ -304,6 +304,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     each one spelled out on the battle sheet; women's forms in Portuguese;
   - older saves roll traits on load, seeded by the name;
   - the progression test at 2158 checks (the table, the rolls, every kind of effect, saves).
+- **Step 12c: Prowess** (save version 23, `GameData.PROWESS_RISE`, `Combatant.prowess`):
+  - everyone in the company is born with Prowess in 3 to 5 stats, 1 to 3 stars each (one gift in two has one
+    star, one in three two, one in eight three); each background weights the stats its people are gifted in
+    (`"prowess"`: a hunter's Aim, a monk's Resolve); enemies and allies have none (they never level up);
+  - a level up rolls each stat's rise from its stars: Attack, Aim and Defense 1 without, then 1-2, 2-3, 3-4 (the
+    owner's numbers); Health, Ranged Def. and Resolve one higher; Initiative two higher. `LEVEL_UP_STATS` lost
+    its own ranges;
+  - the stars beside each stat on the Company sheet, in the tavern's stats line and on the level-up buttons, with
+    what they mean on hover;
+  - older saves roll Prowess for the company on load, seeded by the name;
+  - the progression test at 2232 checks.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -502,7 +513,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       Athletic, Iron Jaw, Iron Lungs, Dimwitted, Bright...), 2 rolled per character, never two that contradict;
       each race's fixed traits (Flight, Gallop, Undead, Nimble) and chance traits (Thick skin, Versatile...).
       Today's `RACE_TRAITS` move in. Shown on the sheet and in the tavern;
-    - **12c. Prowess.** 3 to 5 stats with 1 to 3 stars, weighted by background; a stat's rise on a level up
+    - ~~**12c. Prowess.**~~ Done (see *Done*). 3 to 5 stats with 1 to 3 stars, weighted by background; a stat's rise on a level up
       comes from its stars (★ 1-2, ★★ 2-3, ★★★ 3-4; none, the base rise). Stars on the sheet, in the tavern and
       on the level-up buttons;
     - **12d. Skills and the personal pool.** Talents are renamed Skills in the game and the code (the saves keep

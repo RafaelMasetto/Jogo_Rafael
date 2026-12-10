@@ -115,8 +115,8 @@ A choice can leave a mark that a later event looks for (the owner's choice: simp
 like the large illustrations of step 14b (320x180 shown at 4x). **Painted by the owner in Gemini, from prompts**
 (the owner's rule, in `CLAUDE.md`): Claude writes one prompt per event into
 `art_source/gemini/event_pictures_prompts.md` (a shared style block, then each event's scene, and where to save
-the file), the owner paints them by hand and saves them in `art_source/gemini/event_pictures/`, and Claude shrinks
-and snaps them (`tools/snap_palette.gd --size=320x180`) and wires them in. Not PixelLab, and not
+the file), the owner paints them by hand and saves them in `art_source/gemini/event_pictures/`, and Claude cuts
+and shrinks them as the places of step 14b (a wide strip, kept painted, not snapped to the palette) and wires them in. Not PixelLab, and not
 `tools/gemini_image.ps1`. The prompts come in batches as the events are written; for later batches the owner gives
 Gemini a kept picture as the style to match. A placeholder picture stands in until an event's own is painted.
 Step 14c is this.

@@ -45,7 +45,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   a winged landing on a rock (does it look right perched, and striking from there?), walking through a friend in a
   gap; and 14a: the skill icons on the tree, in a skill's tooltip and on the ability buttons; and 14b: the
   places' pictures in their windows (do they sit well, is the town window's scroll too long with two pictures?).
-- **Loose ends:** the world art's last item: the event pictures (15f).
+- **Loose ends:** the world art's last item: the event pictures (15f). The prompts of batch 1 (the twelve events in
+  the game) are written, `art_source/gemini/event_pictures_prompts.md`, for the owner to paint (three to test first);
+  when they are in `art_source/gemini/event_pictures/`, Claude cuts and wires them in, as the places of 14b.
 
 ## Done
 - **Art: starting gear.** Wool trousers, leather boots, gambeson and hood on all eight race masters

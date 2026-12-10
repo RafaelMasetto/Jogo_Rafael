@@ -1,6 +1,6 @@
 # Actions: what weapons and shields let a fighter do
 
-The owner's idea of 2026-12-10, written down as a **draft** to settle before any code. It changes where battle
+The owner's idea of 2026-12-10, written down as a **draft**; the owner settled its main questions on 2026-12-10 (see *Decided*). It changes where battle
 abilities come from: from the gear in a fighter's hands, not from the skill tree. The step that builds it is
 step 17 of `docs/todo.md`. Numbers marked *draft* are starting points to tune in play.
 
@@ -20,7 +20,7 @@ fight, and the market and the loot become a matter of play style, not only of bi
   needing its gear (`Battle.abilities_for`).
 - Skills are mostly passive bonuses tied to a weapon family (`SKILL_BRANCHES` "when": +5 to hit with swords...).
 
-With actions, the attack itself becomes the weapon's first action, and every button comes from the gear in hand.
+With actions, the plain attack becomes the weapon's first action, picked on the bar like the others, and every button comes from the gear in hand.
 
 ## The rules *(draft)*
 
@@ -28,11 +28,11 @@ With actions, the attack itself becomes the weapon's first action, and every but
   changes to the plain attack (to hit, damage, armor ignored, range) and its own effect (a push, hitting every
   enemy around, a stance until the next turn). Icons come with the painted art.
 - **Each weapon family has its usual actions** (`FAMILY_ACTIONS`), and an item may replace or add to them
-  (`"actions"` on the item). The first action is the **main attack**: what a click on an enemy does, as today, so
-  the one-click attack of step 7b stays.
+  (`"actions"` on the item). The player picks an action, then its target (see *Decided*).
 - **The bottom bar** shows the actions of the right hand, then the left hand, then (later) the accessory, then
   the few that still come from skills (War Cry). Keys 1, 2... in that order. A weapon swap changes them.
 - **Stances** (Parry, Shield Wall, Spearwall) last until the fighter's next turn; only one at a time.
+- **Cooldowns**: some actions wait a number of turns before they can be used again; the strongest, once per battle.
 - **Everyone can use what they hold.** An action needs no skill: a farmer with a bow can take an aimed shot. Skills
   make actions better (cheaper, surer, stronger) and a few rare skills open an action a weapon does not have.
 - **Beasts** get actions too, from their natural weapon (a wolf's *Bite* and *Hamstring*, a spider's *Web*...),
@@ -40,7 +40,7 @@ With actions, the attack itself becomes the weapon's first action, and every but
 
 ## A first list *(draft; numbers to tune)*
 
-| Group | Weapons | Actions (the first is the main attack) |
+| Group | Weapons | Actions (the first is the plain attack) |
 |---|---|---|
 | Swords | sword, broadsword, rusted sword | **Slash**; **Parry** (stance: +20 Defense against blows until the next turn) |
 | Greatswords | greatsword | **Slash**; **Overhead cut** (+50% damage, −15% to hit, +1 AP) |
@@ -79,14 +79,21 @@ shield later. Each needs art, made as the art rules say.
 - **The tooltips, the F1 key list, the Company screen** (each item's actions in its tooltip and the market's), the
   README and the tests.
 
+## Decided with the owner (2026-12-10)
+
+- **The player picks the action first, then the target.** A click on an enemy does nothing until an action is
+  picked on the bar (or with its key). So the first action is no longer a "main attack" on a click: it is only
+  first on the bar. What step 7b built around the click (a click on a far enemy moves next to it and strikes;
+  `Tab` and `Enter`; the hover's hit chance and path) works once an action is picked: a picked attack stays
+  picked, so attacking again is one click, and the hover shows that action's chance. To be shaped in 17a.
+- **Everything on a weapon is open to whoever holds it.** No skill gates an action; skills make actions better,
+  and a few rare skills open an action a weapon lacks.
+- **Cooldowns:** actions cost AP; some have a cooldown in turns (most of the special ones), and the strongest can
+  be used once per battle.
+- **Order:** step 15a (the mood) comes first; step 17 after it.
+
 ## Open questions
 
-1. Is the first action always the main attack on a click, or does the player pick the action first, then the
-   target? (Draft: the first action on a click; the others from the bar or keys.)
-2. Do skills ever **gate** an action (a sword's Riposte only for those who trained it), or is everything on a weapon
-   open to whoever holds it? (Draft: open to all; skills only improve, and a few open extra ones.)
-3. Two weapons, or a weapon in the left hand (a dagger as an off-hand)? (Draft: not now.)
-4. Do actions have a **cooldown** (once per battle, once every two turns), or only AP? (Draft: only AP, except a few
-   strong ones, once per battle.)
-5. Which accessories get actions, and when?
-6. Before or after step 15a (the mood), which the owner set to start once step 13 is finished?
+1. Two weapons, or a weapon in the left hand (a dagger as an off-hand)? (Draft: not now.)
+2. Which accessories get actions, and when?
+3. Which actions get a cooldown, and how long (to set with the list in 17b).

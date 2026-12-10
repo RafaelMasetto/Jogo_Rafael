@@ -20,12 +20,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   the tile ground (the owner's choice); 16a starts with about 10 PixelLab generations, on the owner's yes. In the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
-  weapons and shields bring their own actions; draft design in `docs/actions.md`), which waits for the owner's
-  answers to its open questions before any code; then **step 18**, the skill trees' second look. Painted art:
+  weapons and shields bring their own actions; design in `docs/actions.md`, main questions settled). The owner's
+  order: **next is 15a, the mood**, then step 17, then **step 18**, the skill trees' second look. Painted art:
   **step 14** (skill icons, then the pictures of the places you enter), each part starting with a small test the
   owner approves; **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
-  2026-12-10) and split into 15a-15f: next in it is **15a, the mood**, to start
-  once step 13 is finished (the owner's order, 2026-12-10: both touch `game.gd`, `combatant.gd` and the save). Still open from
+  2026-12-10) and split into 15a-15f: **15a, the mood**, is next (step 13 counts as done for it). Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
@@ -770,13 +769,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 ## Combat, part 2
 17. **Actions from the gear** (the owner's idea of 2026-12-10; the draft design, with the open questions, is
-    `docs/actions.md`, to be settled with the owner before any code). Weapons and shields (later some accessories)
+    `docs/actions.md`; its main questions settled with the owner on 2026-12-10: the player picks an action, then its
+    target; every action on a weapon is open to whoever holds it; some actions have turn cooldowns, the strongest
+    once per battle; it comes after step 15a). Weapons and shields (later some accessories)
     bring their own actions: a sword *Slash* and *Parry*, a common shield *Shield Shove* and *Shield Wall*, a
     buckler *Shield Bash* but no wall, a woodcutter's axe *Downward Strike* and *Roundhouse*. A group of weapons
     shares its actions, but a weapon may differ, so the choice of weapon is a choice of how to fight. In parts,
     each played, tested and committed on its own *(draft)*:
-    - **17a. The action model.** `GameData.ACTIONS`, each family's actions and an item's own; the first action is
-      the main attack (a click on an enemy, as today); the bottom bar and the keys show the gear's actions; Shield
+    - **17a. The action model.** `GameData.ACTIONS`, each family's actions and an item's own; the player picks
+      an action on the bar (or its key), then the target: a picked attack stays picked, and step 7b's click on a far
+      enemy (move and strike), `Tab`/`Enter` and the hover's chance work through it; cooldowns; Shield
       Wall moves to the shields and the three techniques of 12f to the gear (Aimed shot to bows, Shield bash to
       the buckler, Wide swing becomes the Roundhouse); the *Techniques* skill branch goes, its points given back
       (a new save version). The game plays as before otherwise;

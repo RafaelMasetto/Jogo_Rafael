@@ -212,6 +212,32 @@ how a set gets its animations. Body-part fitting stays an experiment for later, 
 Also seen: today's figure at 1.5x has uneven pixels (rows and columns one or two screen pixels wide) next to the
 clean 2x, as measured in 10a.
 
+### The test battlefield (step 10f, 2026-12-10)
+
+PixelLab `create_image_pro`, 288x192 (9x6 battle tiles of 32 art px; the whole 12x8 board, 384x256, would have
+cost 15 generations instead of 10), `no_background=False`, the 32 world palette colours (not the four banner
+markers), 10 generations, one candidate (`art_source/pixellab/step10/battlefield/test_moor_road_288x192.png`):
+
+> high top-down view of a bleak muddy battlefield ground for a tactical game, seen from above at a low angle: a
+> rutted brown dirt road with wheel ruts and puddles crossing dull olive moorland grass, trampled mud, a few
+> scattered grey stones, dark withered tufts, a cold burnt-out campfire ring, a broken cart wheel half sunk in mud;
+> mostly open ground so figures standing on it stay readable; grim, weathered, overcast cold daylight from the
+> upper left, muted colours, careful detailed shading, crisp pixels, no people, no text, no grid
+
+`compare_today_vs_test.png` puts it beside today's battle at the same screen scale (1920x1080), with the game's 2x
+figures standing on it. What it showed:
+- far richer than today's tiles: ruts, mud, worn grass, the fire ring and the cart wheel read as a real place, dark
+  and muted as the target asks, and the palette holds;
+- the figures stay readable on it, with a little less contrast than on the flat tiles (the rings at their feet
+  matter more);
+- but it is **one painted picture**, while every battle builds its field from tiles (roads, forest, rocks, huts
+  that block cells, by terrain and climate). A painted field only works if the painting and the blocked cells agree.
+
+Ways to bring it into the game (a step of its own, not decided): painted backdrops per terrain and climate with
+their obstacles placed by hand to match (few layouts, much art); painted ground tiles and larger painted pieces
+(rocks, a fire, a cart, ruts) laid over the tile ground by the generator (any layout, closest to today's code); or
+a painted ground with the generator choosing obstacles only where the painting has open ground.
+
 ## Which tool
 
 - **Ground**: PixelLab `create_topdown_tileset`, `mode="pro"`, 32 px tiles, transition 0.25 (a low bank), with the

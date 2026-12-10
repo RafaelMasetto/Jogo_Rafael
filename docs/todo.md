@@ -12,11 +12,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **In progress:** nothing half done in the game code.
 - **Also finished:** step 12g (2026-12-10, the owner's asks): traits that contradict never come together (race
   traits too), flyers land on rocks, fences and crates, and everyone passes through their own side's people.
-- **Also finished:** steps 10b to 10e (2026-12-10): every paper-doll figure is animated in battle (idle,
+- **Also finished:** steps 10b to 10f, and so all of step 10 (2026-12-10): every paper-doll figure is animated in battle (idle,
   walk, recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); attacks wind up, lunge
-  and follow through, and the fallen topple and stay on the ground, bleeding (tweens, the owner's choice).
-- **Next:** the rest of 10f, a painted test battlefield (the figures are at 2x since 2026-12-10;
-  about 10 PixelLab generations, on the owner's yes). In the game code: **step 13, enemies on the new foundations**:
+  and follow through, and the fallen topple and stay on the ground, bleeding (tweens, the owner's choice); the
+  figures and beasts fight at a whole 2x; a painted test battlefield was made to compare (10f).
+- **Next:** step 10 is done (2026-12-10). How to bring painted battlefields into the game is open, for the owner to
+  decide (see 10f). In the game code: **step 13, enemies on the new foundations**:
   13a is done (2026-12-10: kits' fighters rolled in ranges and grown to a level); next **13b, enemies learn
   skills** (mind that the techniques need levels 2, 4 and 6, and the rank and file are level 1-2), then 13c (the
   AI uses the techniques) and 13d (balance, starting from `tools/kit_stats.gd`). Painted art:
@@ -304,7 +305,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     who bleed (not the undead, nor the wagon); a fallen VIP is still found there;
   - the weapon is part of the figure's picture, so it leans with the body rather than turning on its own;
   - the combat test at 250 checks.
-- **Step 10f, first half: battle figures at 2x** (`Paperdoll.SCALE`, `PixelArt.BEAST_SCALE`), no new save version:
+- **Step 10f: battle figures at 2x, and a test battlefield** (`Paperdoll.SCALE`, `PixelArt.BEAST_SCALE`), no new save
+  version, and with it all of step 10:
   - paper dolls and beasts are drawn at a whole 2x instead of 1.5x, so every art pixel is a clean square (on a
     1280x720, 1920x1080 or 2560x1440 window); the board stays 12x8 tiles of 64 px (the owner's choice), a figure
     standing into the tile above; the code-drawn figures stay at 4x;
@@ -312,7 +314,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     behind; map tokens keep the PixelLab figures at their old size (`MapToken.PIXELLAB_SCALE`); the main menu's
     figures grow with the battle's;
   - window shots of the battle and a battle under way at 16:9 and 1366x768, in both languages; the progression test
-    at 3541 checks.
+    at 3541 checks;
+  - a painted test battlefield (10 PixelLab generations, 227 left this cycle; `art_source/pixellab/step10/battlefield/`):
+    a muddy moor with a rutted road, far richer than the tile ground, the 2x figures readable on it; but one
+    picture, while the game builds its fields from tiles, so bringing painted fields in is a step of its own.
 - **Step 12a: backgrounds replace classes** (save version 21, `GameData.BACKGROUNDS`, `GameData.KITS`):
   - there are no classes: a recruit is a background and a race. 16 backgrounds (farmer, fisherman, hunter,
     woodcutter, miller, blacksmith, shepherd, beggar, thief, raider, deserter, militiaman, monk, retired
@@ -602,9 +607,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**10e. Better attack and death tweens.**~~ Done (see *Done*): the dressed figure winds up, lunges and follows through (the weapon
       is part of the figure, so it does not turn on its own); a death falls with weight and the body stays on the ground for
       the rest of the battle;
-    - **10f. The battle view at 2x and a test battlefield.** The first half is done: the figures at 2x (see *Done*), on the same 12x8
-      board of 64 px tiles (the owner's choice over bigger tiles with a scrolling board). Left: one painted, layered
-      test battlefield (about 10 generations, on the owner's yes) to compare with today's.
+    - ~~**10f. The battle view at 2x and a test battlefield.**~~ Done (see *Done*): the figures at 2x, on the same 12x8
+      board of 64 px tiles (the owner's choice over bigger tiles with a scrolling board), and a painted test
+      battlefield: far richer than the tiles, but one picture where the game builds its fields from tiles; how to
+      bring painted fields in is a step of its own, not yet decided (`docs/world_art_prompts.md`, *The test
+      battlefield*).
 
     Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.
 

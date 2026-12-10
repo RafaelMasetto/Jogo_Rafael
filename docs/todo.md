@@ -7,7 +7,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 15a, the company's mood (2026-12-10; the last save version is 25, from 15a).
+- **Last finished:** step 15b, the event system and window, with the first twelve events (2026-12-10; the last save
+  version is 26, from 15b).
 - **In progress:** nothing half done in the game code.
 - **Also finished:** step 12g (2026-12-10, the owner's asks): traits that contradict never come together (race
   traits too), flyers land on rocks, fences and crates, and everyone passes through their own side's people.
@@ -25,12 +26,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **step 14**: 14a, the skill icons, is done (2026-12-10); next is **14b, the pictures of the places you enter**,
   painted by the owner in Gemini from prompts Claude writes (`CLAUDE.md`), starting with a small test the owner
   approves; **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
-  2026-12-10) and split into 15a-15f: 15a, the mood, is done (2026-12-10); **next is 15b, the event system and
-  window**. Still open from
+  2026-12-10) and split into 15a-15f: 15a (the mood) and 15b (the event system and its window, the first
+  twelve events) are done (2026-12-10); **next is 15c, the company's people** (the choices for a background, trait
+  or race, events about a member, the desertion event), with its texts written first in `docs/event_texts.md`,
+  batch 2, for the owner to review. Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10f, 12, 13a, 13b and 15a
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10f, 12, 13a, 13b, 15a and 15b
+  (15b: how often do events come in play, and do the texts read well in the window?)
   (15a: does the mood move as it should over a few days, a missed payday, a battle won and lost?)
   (do warbands feel as hard as before? chiefs show level 4-6 and their skills on their sheet) (the
   tavern's backgrounds, prices, traits and Prowess, levelling up with Prowess, each character's own skill tree,
@@ -528,6 +532,32 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
      large illustrations with Gemini (it needs Cloud Billing on the key's project: the free tier allows no pictures);
    - next: settlement window headers and event pictures, painted by the owner in Gemini from prompts (steps 14b
      and 15f; the rule in `CLAUDE.md`).
+- **Step 15b: the event system and window** (save version 26: `event_days`, `days_since_event` and the events' own
+  dice; older saves have had no event yet):
+  - `Events` (`scripts/data/events.gd`): the twelve events of batch 1 (`docs/event_texts.md`), three per place
+    (road, camp, settlement, after a battle won), with their English texts there and the Portuguese in
+    `pt_BR.po` (125 texts); their choices for someone of a background, trait or race wait for 15c, so nine events
+    lost one choice for now (the man in the ditch keeps two);
+  - conditions (`Events.holds`: a road, forest, hills or snow near, far from settlements, a town or city, a
+    tavern, a veteran and a young one, the beaten faction, a warband with a chief, a village near), a cooldown
+    each, who the event is about (at random, the lowest Resolve, the best archer, the strongest, the veteran),
+    a hidden state (the man in the ditch: real or bait), outcomes by chance or by a member's stat with trait
+    bonuses (the fair), second pages, and the effects: gold (never below 0), reputation with the settlement and
+    its house, Glory, mood, XP (one member or the young ones), injuries, time lost, a free recruit, a fight, a lair
+    marked on the map, a weapon lost from the stash, half the battle's loot;
+  - the clock (`Game.roll_travel_event`, `roll_place_event`): none within a day of the last; on the road or at camp
+    the rate grows 0.5 a day after that (one every two to three days); a settlement entered or a battle won rolls
+    1 in 4; events have their own dice (`Game.event_rng`), so a seeded campaign rolls everything else as before;
+  - the window (`WorldHUD.show_event`): the stand-in picture (the main menu's backdrop) until 15f, the title, the
+    text, numbered choices (keys 1-9), then the result page with what changed and *Continue* or *To arms!*; a
+    settlement's window opens after its event; an event after a battle opens when the map comes back (not before
+    the battle's end window, as `docs/events.md` had it: simpler, and the end window stays as it is); a journey
+    carries on after a road event; the place an event tells of is marked on the map (the contract window's ping);
+  - fights from events start where the company stands (`Game.start_event_battle`, no warband on the map); who
+    moves first ("the enemy moves first") is not done yet;
+  - `--event=ID` and `--event-choice=N`; window shots of three event windows (`event`, `event_page`,
+    `event_result` in `tools/window_shots.ps1`) at 16:9 and 1366x768, in both languages;
+  - the contracts test at 556 checks (`_test_events`), the translation test at 4672 (1492 texts).
 
 ## Interface
 2. ~~**Every window fits and can be read.**~~ Done: every window was reviewed in English and Portuguese, with
@@ -806,7 +836,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**15a. The mood.**~~ Done (see *Done*). Each member's mood (Content, Restless, Unhappy, Ready to quit) on the sheet and the
       list; paydays, battles won and lost, inns, wounds and deaths move it; unpaid wages lower it instead of
       today's instant desertion. Save version up;
-    - **15b. The event system and window.** Event data (`scripts/data/events.gd`), conditions, the clock and
+    - ~~**15b. The event system and window.**~~ Done (see *Done*). Event data (`scripts/data/events.gd`), conditions, the clock and
       cooldowns, the four places, the window with pages and a result list, the effects, the twelve events of
       batch 1 in `docs/event_texts.md` (written in English and Portuguese, for the owner's review) and a
       placeholder picture; `--event=ID` for the tests and screenshots;

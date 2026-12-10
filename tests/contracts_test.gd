@@ -60,6 +60,7 @@ func _ready() -> void:
 	_test_cargo()
 	_test_defense()
 	_test_mood()
+	_test_events()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -196,6 +197,186 @@ func _test_mood() -> void:
 	_check(_find_text(tela, "Ânimo: Impaciente (45)"), "and in Portuguese")
 	tela.queue_free()
 	Loc.set_language("en", false)
+
+
+## Step 15b: the events: their data, conditions and cooldowns, the clock, choices and outcomes, each effect, pages,
+## fights, names in both languages and saves.
+func _test_events() -> void:
+	var effects := ["gold", "gold_each", "half_loot", "rep", "rep_house", "glory", "mood", "mood_all", "xp", "xp_young",
+		"injury", "injury_some", "time", "recruit", "fight", "reveal_lair", "lose_weapon"]
+	var data_ok := true
+	var places := {}
+	for id in Events.EVENTS:
+		var e: Dictionary = Events.EVENTS[id]
+		places[e["place"]] = int(places.get(e["place"], 0)) + 1
+		if not Events.PLACES.has(e["place"]) or e["choices"].size() < 2 or str(e["title"]) == "" or str(e["text"]) == "":
+			data_ok = false
+		for c in e["choices"]:
+			for o in c["outcomes"]:
+				for fx in o.get("effects", []):
+					if not effects.has(str(fx[0])):
+						data_ok = false
+					if str(fx[0]) == "injury" and not GameData.INJURIES.has(str(fx[1])):
+						data_ok = false
+					if str(fx[0]) == "fight" and not fx[1].all(func(k): return GameData.KITS.has(str(k))):
+						data_ok = false
+	_check(data_ok, "every event has a place, a title, a text, two choices or more and known effects")
+	_check(Events.EVENTS.size() == 12 and places.values().all(func(n): return n == 3), "twelve events, three per place")
+
+	# Conditions and cooldowns.
+	var town := _start(1502)
+	var world: WorldState = Game.world
+	var on_road: Vector2i = world.road.keys()[0]
+	world.player_pos = world.cell_center(on_road)
+	_check(Events.holds("road_broken_axle", {}), "the broken axle: on a road")
+	var off_road := Vector2i(-1, -1)
+	for y in world.height:
+		for x in world.width:
+			var c := Vector2i(x, y)
+			if world.is_walkable(c) and not world.road.has(c) and not world.track.has(c) and not world.bridges.has(c):
+				off_road = c
+				break
+		if off_road.x >= 0:
+			break
+	world.player_pos = world.cell_center(off_road)
+	_check(not Events.holds("road_broken_axle", {}), "not off the road")
+	world.player_pos = world.cell_center(town.cell)
+	_check(not Events.holds("camp_wolves", {}), "the wolves never come within 4 leagues of a settlement")
+	_check(Events.holds("town_beggar_child", {"town": town}) == (town.kind in ["town", "city"]), "the beggar child: towns and cities only")
+	_check(Events.holds("battle_dying_enemy", {"faction": "orcs"}) and not Events.holds("battle_dying_enemy", {"faction": "undead"}),
+		"mercy: bandits, orcs or goblins, not the undead")
+	_check(Events.holds("battle_trophy_banner", {"chief": true}) and not Events.holds("battle_trophy_banner", {"chief": false}),
+		"the banner: only a warband with a chief")
+	for m in Game.company:
+		m.level = 1
+	_check(not Events.holds("camp_old_stories", {}), "stories by the fire: no veteran, no story")
+	Game.company[0].level = 5
+	_check(Events.holds("camp_old_stories", {}), "a veteran of level 5 and a young one: stories")
+	_check(Events.available("battle", {"faction": "bandits", "chief": true}).has("battle_trophy_banner"), "available when it holds")
+	_check(Game.start_event("battle_trophy_banner", {"chief": true}) and Game.event_days["battle_trophy_banner"] == Game.day(),
+		"starting an event records its day")
+	_check(not Events.available("battle", {"faction": "bandits", "chief": true}).has("battle_trophy_banner"), "then it cools down")
+	Game.end_event()
+
+	# The clock: nothing right after an event; then, on the road, one comes before long.
+	Game.days_since_event = 0.2
+	_check(not Game.roll_travel_event(0.5, false), "no event within a day of the last")
+	world.player_pos = world.cell_center(on_road)
+	Game.days_since_event = 1.0
+	Game.event_days = {}
+	var fired := -1.0
+	for i in 400:
+		Game.days_since_event += 0.05
+		if Game.roll_travel_event(0.05, false):
+			fired = Game.days_since_event
+			break
+	_check(fired == 0.0 and Game.event_now.get("id", "").begins_with("road_"), "on the road, a road event comes before long")
+	Game.end_event()
+	var place_hits := 0
+	for i in 200:
+		Game.days_since_event = 5.0
+		Game.event_days = {}
+		if Game.roll_place_event("battle", {"faction": "bandits", "chief": true}):
+			place_hits += 1
+		Game.end_event()
+	_check(place_hits > 20 and place_hits < 90, "after a battle, about one in four (%d of 200)" % place_hits)
+
+	# Who it is about, names filled in, in both languages.
+	_check(Game.start_event("road_fresh_tracks"), "fresh tracks starts")
+	var ev := Game.event_now
+	var who := Events.member(ev)
+	_check(who != null and Game.company.has(who), "the event is about a member of the company")
+	who.sex = "female"
+	_check(Events.fill("{name} carregad{o|a}", ev) == who.display_name + " carregada", "{o|a}: a woman's form for a woman")
+	Loc.set_language("pt_BR", false)
+	_check(Events.fill(Loc.t("{name} turns an ankle in a hidden hole and is carried back cursing."), ev).contains("carregada"),
+		"Portuguese: {o|a} takes the member's sex")
+	_check(Events.title(ev) == "Rastros frescos", "the title in Portuguese")
+	Loc.set_language("en", false)
+	_check(not Events.page_text(ev).contains("{"), "no placeholder is left in the text")
+	Game.end_event()
+
+	# Choices and their effects.
+	Game.gold = 100
+	_check(Game.start_event("town_beggar_child", {"town": town}), "the beggar child starts")
+	for m in Game.company:
+		m.mood = 50
+	var rep_before := Game.town_reputation(town)
+	var r := Game.event_choose(1)
+	_check(Game.gold == 85 and Game.town_reputation(town) == rep_before + 4 and Game.company.all(func(m): return m.mood >= 51),
+		"a good handful: -15 gold, +4 reputation, everyone happier")
+	_check(r["lines"].has("Gold: -15") and r["lines"].any(func(l): return str(l).begins_with("Reputation with")), "the result lists what changed")
+	_check(Game.log_lines[-1].contains("The beggar child"), "the log keeps a line")
+	Game.end_event()
+	Game.gold = 10
+	Game.start_event("camp_stranger_at_fire")
+	Game.event_now["choices"] = [{"text": "x", "outcomes": [{"text": "y", "effects": [["gold", -30]]}]}]
+	Game.event_choose(0)
+	_check(Game.gold == 0, "a loss never takes more gold than the company has")
+	Game.end_event()
+
+	# Pages, a recruit and a fight.
+	Game.start_event("road_man_in_ditch")
+	Game.event_now["state"] = "real"
+	var size := Game.company.size()
+	r = Game.event_choose(0)
+	_check(r["next"] and Events.choice_texts(Game.event_now)[0] == "Take him on.", "a real man: a second page with its own choices")
+	r = Game.event_choose(0)
+	var newcomer: Combatant = Game.company[-1]
+	_check(Game.company.size() == size + 1 and newcomer.background_id == "caravan_hand" and newcomer.has_injury("broken_ribs"),
+		"taken on: a caravan hand joins, with broken ribs")
+	Game.end_event()
+	Game.start_event("road_man_in_ditch")
+	Game.event_now["state"] = "bait"
+	r = Game.event_choose(0)
+	_check(not r["next"] and r["fight"]["kits"].size() == 6 and r["fight"]["faction"] == "bandits", "bait: an ambush, six bandits")
+	Game.end_event()
+
+	# Contests: the best archer goes up, and the chance follows their Aim.
+	Game.start_event("town_fair", {"town": town})
+	var best: Combatant = Game.company[0]
+	for m in Game.company:
+		if m.ranged_skill > best.ranged_skill:
+			best = m
+	Game.event_choose(0)
+	_check(Game.event_now["name"] == best.display_name, "the fair: the best archer is put up")
+	_check(Events._chance_from(["ranged_skill", -10, {}], best) == clampi(best.ranged_skill - 10, 15, 85), "the chance follows their Aim")
+	Game.end_event()
+
+	# The other effects.
+	Game.start_event("battle_villagers_strip")
+	Game.event_now["ctx"]["loot"] = 100
+	Game.gold = 200
+	Game.event_now["choices"] = [{"text": "x", "outcomes": [{"text": "y", "effects": [["half_loot"], ["lose_weapon"], ["xp_young", 25, 3], ["time", 0.5]]}]}]
+	Game.stash = ["sword", "dagger"]
+	for m in Game.company:
+		m.level = 1
+		m.xp = 0
+	var day_before := Game.time_days
+	Game.event_choose(0)
+	_check(Game.gold == 150, "half the battle's gold goes")
+	_check(Game.stash == ["sword"], "the cheapest weapon is taken from the stash")
+	_check(Game.company.all(func(m): return m.xp >= 20), "the young ones learn (traits change XP a little)")
+	_check(absf(Game.time_days - day_before - 0.5) < 0.001, "half a day lost")
+	Game.end_event()
+	Game.start_event("camp_stranger_at_fire")
+	Game.event_now["choices"] = [{"text": "x", "outcomes": [{"text": "y", "effects": [["reveal_lair"]]}]}]
+	r = Game.event_choose(0)
+	_check(world.lairs.is_empty() or not r["reveal"].is_empty(), "a lair revealed is marked on the map")
+	Game.end_event()
+
+	# Saves.
+	Game.event_days = {"town_fair": 7, "no_such_event": 3}
+	Game.days_since_event = 1.75
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	var next_roll := Game.event_rng.randi()
+	Game.apply_save_dict(saved)
+	_check(Game.event_days == {"town_fair": 7} and is_equal_approx(Game.days_since_event, 1.75), "event days and the clock go through a save (unknown events dropped)")
+	_check(Game.event_rng.randi() == next_roll, "the events' dice carry on after loading")
+	saved.erase("event_days")
+	saved.erase("days_since_event")
+	Game.apply_save_dict(saved)
+	_check(Game.event_days.is_empty() and Game.days_since_event == 0.0, "an older save: no event yet")
 
 
 ## Is there a label (or button) with this text anywhere under "node"?

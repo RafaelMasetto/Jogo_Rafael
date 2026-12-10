@@ -60,6 +60,23 @@ or just open `project.godot` in an installed Godot 4.7.
   as far; Greedy feels a missed payday half again as much, Frugal half as much; the Brave take defeats and
   retreats at half. Until the events (step 15c) bring the desertion event, an unpaid member who is Ready to quit
   leaves on that payday.
+- **Events** (step 15b): small happenings with choices, on the road, at camp, on entering a settlement and on the
+  field after a battle won. A window shows a picture (for now the same stand-in for all; each gets its own painted
+  one in 15f), a title, the text and the choices, numbered (click one or press its number). The outcomes are
+  hidden: a choice says only what the company does; some depend on chance, some on the member's stat (the fair's
+  archer by their Aim). Then a result page: what happened and a plain list of what changed (gold, reputation,
+  Glory, mood, XP, an injury, time lost, a newcomer, a place marked on the map), and *Continue*, or *To arms!* when
+  it turns into a fight on the spot. Some events have a second page of choices. The log keeps a line for each.
+  - **How often** (*draft*, `Events`): never within a day of the last event; after that, on the road or at camp the
+    chance grows with every day (about one every two to three days); entering a settlement or winning a battle
+    rolls a 1 in 4. Each event has its own cooldown (20 to 40 days) and its own conditions (a road, forest, hills
+    or snow nearby, far from any settlement, a town or a city, a tavern, a veteran and a young one in the company,
+    the beaten faction, a warband with a chief, a village nearby). An event after a battle opens when the map comes
+    back. Time stands still while the window is open; a journey carries on after it.
+  - **The first twelve** (batch 1 of `docs/event_texts.md`, in English and Portuguese): the broken axle, fresh
+    tracks and the man in the ditch (the road); eyes in the dark, stories by the fire and a stranger at the fire
+    (camp); the beggar child, the local bully and fair day (settlements); mercy, the scavengers and the enemy's
+    banner (after a battle). Their choices for someone of a background, trait or race come in 15c.
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
@@ -434,6 +451,7 @@ skills show on their sheet (right click); the AI does not use the techniques yet
   one when they load, the same every time, holding every skill already learned.
 - Version 25 added the company's mood (step 15a): everyone in an older save starts at 60, as if the company had
   just left a settlement.
+- Version 26 added events (step 15b): an older save has had none yet; their dice start from the campaign's.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with
@@ -648,6 +666,7 @@ scripts/
   data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
   data/glory.gd               the company's fame: tiers, the Glory each deed wins, what each tier opens
   data/mood.gd                the company's mood: its levels, what moves it and how traits change that
+  data/events.gd              events with choices: their texts and conditions, the clock, outcomes and effects
   data/allies.gd              allies in battle: who a friendly settlement's militia are, how far they come
   data/world_names.gd         settlement and noble house names for each region
   data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
@@ -734,6 +753,7 @@ tests/translation_test.tscn   automated test of the translations (every text tra
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
                               running out, a vanished warband, old saves), each kind of contract (escorts too), the contracts journal
                               and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)
+                              and the events (conditions, cooldowns, the clock, choices, pages, effects, saves)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -991,7 +1011,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `--screenshot`); `skills` opens the company window on the skill tree; `quest` opens the contracts journal;
   `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
-- `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
+- `--event=ID`: with `--new-game`, opens that event on the map at once (`town_fair`, `road_man_in_ditch`...: the ids in`n  `Events.EVENTS`; a settlement event happens at the first settlement); `--event-choice=N` then picks its choice N,`n  to show the result page`n- `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
 - `--world=PRESET`: the world preset for `--new-game` and the setup screen (`small`, `medium`, `large`,
   `frozen_north`, `civilized`, `wild_lands`; default `medium`)
 - `--world-seed=N`: the world's seed (the same seed gives the same map)

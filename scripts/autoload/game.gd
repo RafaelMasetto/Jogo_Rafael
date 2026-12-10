@@ -105,6 +105,16 @@ var game_over := false
 var battles_won := 0
 ## The last day the company was in a settlement (a long march away from one lowers the mood, see Mood).
 var last_town_day := 1
+## Events (step 15b, see Events): the one being played ({} when none), the day each last came, the days since the
+## last of any, and their own dice (so events never change what the rest of a seeded campaign rolls).
+var event_now: Dictionary = {}
+var event_days: Dictionary = {}
+var days_since_event := 0.0
+var event_rng := RandomNumberGenerator.new()
+## --event=ID: opens that event on the map (tests and screenshots).
+var debug_event := ""
+## --event-choice=N: picks that choice (counted from 1) of the event --event opened, to show its result page.
+var debug_event_choice := 0
 
 var debug_seed := -1
 var autoplay := false
@@ -176,6 +186,10 @@ func _ready() -> void:
 			start_load_slot = arg.get_slice("=", 1)
 		elif arg.begins_with("--open-menu="):
 			open_menu = arg.get_slice("=", 1)
+		elif arg.begins_with("--event="):
+			debug_event = arg.get_slice("=", 1)
+		elif arg.begins_with("--event-choice="):
+			debug_event_choice = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--save-dir="):
 			SaveSystem.save_dir = arg.get_slice("=", 1)
 			save_dir_given = true
@@ -304,6 +318,10 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	game_over = false
 	battles_won = 0
 	last_town_day = day()
+	event_now = {}
+	event_days = {}
+	days_since_event = 0.0
+	event_rng.seed = hash([rng.seed, "events"])
 	glory = debug_glory
 	if debug_reputation != 0:  # --reputation=N (no dice: the world stays the same)
 		for t in world.towns:
@@ -392,6 +410,7 @@ func wounded_count() -> int:
 func advance_time(dd: float, camping: bool) -> void:
 	var old_day := day()
 	time_days += dd
+	days_since_event += dd
 	encounter_grace = maxf(0.0, encounter_grace - dd)
 	var rate := HEAL_PER_DAY_CAMPING if camping else HEAL_PER_DAY
 	# The company, and the people of an escort walking with it.
@@ -487,6 +506,87 @@ func _battle_mood(outcome: int, fallen: int, injured: Array, promoted: Array, ha
 			_mood(merc, Mood.WOUNDED)
 		if promoted.has(merc.display_name):
 			_mood(merc, Mood.LEVEL_UP)
+
+
+# ------------------------------------------------------------------ events (step 15b, see Events)
+
+## On the road or at camp, while time runs: may start an event (the chance grows with the days since the last).
+## Returns true when one starts (Game.event_now holds it).
+func roll_travel_event(dd: float, camping: bool) -> bool:
+	if not event_now.is_empty() or not pending_battle.is_empty() or days_since_event < Events.MIN_GAP:
+		return false
+	var rate := (days_since_event - Events.MIN_GAP) * Events.RATE_PER_DAY
+	if event_rng.randf() >= 1.0 - exp(-rate * dd):
+		return false
+	return _begin_event("camp" if camping else "road", {})
+
+
+## Entering a settlement or after a battle won: a chance (Events.PLACE_CHANCE) of an event there.
+func roll_place_event(place: String, ctx: Dictionary) -> bool:
+	if not event_now.is_empty() or days_since_event < Events.MIN_GAP:
+		return false
+	if event_rng.randf() >= Events.PLACE_CHANCE:
+		return false
+	return _begin_event(place, ctx)
+
+
+func _begin_event(place: String, ctx: Dictionary) -> bool:
+	var ids := Events.available(place, ctx)
+	if ids.is_empty():
+		return false
+	var weights := {}
+	for id in ids:
+		weights[id] = roundi(10.0 * float(Events.EVENTS[id].get("weight", 1.0)))
+	return start_event(str(Events._weighted(weights, event_rng)), ctx)
+
+
+## Starts that event now, whatever the clock says (--event=ID uses it too). Returns false if it cannot run.
+func start_event(id: String, ctx: Dictionary = {}) -> bool:
+	var ev := Events.start(id, ctx, event_rng)
+	if ev.is_empty():
+		return false
+	event_now = ev
+	event_days[id] = day()
+	days_since_event = 0.0
+	return true
+
+
+## Plays a choice of the event shown; the result (see Events.choose) goes to the window. The log keeps a line.
+func event_choose(index: int) -> Dictionary:
+	if event_now.is_empty():
+		return {}
+	var choice := str(Events.choice_texts(event_now)[index]) if index < event_now["choices"].size() else ""
+	var result := Events.choose(event_now, index, event_rng)
+	var said := choice + (" (" + "; ".join(result["lines"]) + ")" if not result["lines"].is_empty() else "")
+	add_log("[color=#e0b060]%s:[/color] %s" % [Events.title(event_now), said])
+	return result
+
+
+## The event is over (its window closed).
+func end_event() -> void:
+	event_now = {}
+
+
+## A fight an event started: the event's enemies, where the company stands (see start_battle).
+func start_event_battle(fight: Dictionary) -> void:
+	if not pending_battle.is_empty() or world == null:
+		return
+	event_now = {}
+	autosave()
+	var kits: Array = fight.get("kits", [])
+	pending_battle = {
+		"party_id": -1, "lair_id": -1, "event": true,
+		"faction": str(fight.get("faction", "bandits")),
+		"party_name": str(fight.get("name", tr("the warband"))),
+		"enemies": kits.duplicate(),
+		"tier": Events.FIGHT_TIER,
+		"terrain": world.battle_terrain(world.player_pos),
+		"climate": world.battle_climate(world.player_pos),
+		"loot": _roll_gold_loot(kits),
+		"battle_seed": rng.randi(),
+	}
+	_add_militia(pending_battle)
+	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
 
 
 ## Moves everyone's mood.
@@ -2022,6 +2122,11 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 	if company.is_empty():
 		game_over = true
 		add_log("[color=#ff8a70]%s[/color]" % tr("The company was wiped out by %s.") % party_name)
+	elif outcome == GameData.Outcome.VICTORY:
+		# An event on the field (step 15b): it opens when the map comes back.
+		var enemies: Array = pending_battle.get("enemies", [])
+		roll_place_event("battle", {"faction": str(pending_battle.get("faction", "")), "loot": int(pending_battle.get("loot", 0)),
+			"chief": enemies.any(func(k): return bool(GameData.KITS.get(str(k), {}).get("leader", false)))})
 	pending_battle = {}
 	autosave()
 	var top_level := 0
@@ -2087,6 +2192,10 @@ func to_save_dict() -> Dictionary:
 		"encounter_grace": encounter_grace,
 		"battles_won": battles_won,
 		"last_town_day": last_town_day,
+		"event_days": event_days.duplicate(),
+		"days_since_event": days_since_event,
+		"event_rng_seed": str(event_rng.seed),
+		"event_rng_state": str(event_rng.state),
 		"glory": glory,
 		"stash": stash.duplicate(),
 	}
@@ -2141,6 +2250,20 @@ func apply_save_dict(d: Dictionary) -> bool:
 	battles_won = int(d.get("battles_won", 0))
 	# Saves before version 25 had no mood: as if the company had just left a settlement.
 	last_town_day = int(d.get("last_town_day", day()))
+	# Saves before version 26 had no events: none came yet, and their dice start from the campaign's.
+	event_now = {}
+	event_days = {}
+	var saved_days = d.get("event_days", {})
+	if saved_days is Dictionary:
+		for id in saved_days:
+			if Events.EVENTS.has(str(id)):
+				event_days[str(id)] = int(saved_days[id])
+	days_since_event = float(d.get("days_since_event", 0.0))
+	if d.has("event_rng_state"):
+		event_rng.seed = str(d.get("event_rng_seed", "0")).to_int()
+		event_rng.state = str(d.get("event_rng_state", "0")).to_int()
+	else:
+		event_rng.seed = hash([rng.seed, "events"])
 	# Saves before version 15 had no Glory: some for each battle won.
 	glory = maxi(0, int(d.get("glory", battles_won * 3)))
 	stash.clear()

@@ -36,6 +36,9 @@ var party_tokens := {}
 var paused := true
 var camping := false
 var modal_open := false
+## The settlement whose window opens when the event shown is over (an event on entering it).
+var _event_town: Town = null
+var _resume_after_event := false
 var follow_camera := true
 var target_town: Town = null
 var target_party: EnemyParty = null
@@ -109,8 +112,16 @@ func _ready() -> void:
 	_sync_tokens()
 	_update_day_tint()
 
+	if Game.debug_event != "":  # --event=ID
+		Game.start_event(Game.debug_event, {"town": world.towns[0] if not world.towns.is_empty() else null})
+		Game.debug_event = ""
 	if Game.game_over:
 		_show_game_over()
+	elif not Game.event_now.is_empty():
+		_open_event()  # an event after a battle, or --event
+		if Game.debug_event_choice > 0:  # --event-choice=N
+			hud._event_choose(Game.debug_event_choice - 1)
+			Game.debug_event_choice = 0
 	elif Game.open_town and not world.towns.is_empty():
 		Game.open_town = false
 		_open_town(world.towns[0])
@@ -183,6 +194,10 @@ func _advance(dd: float) -> void:
 		party.update(dd, world, world.player_pos, can_detect, Game.rng, Game.detect_factor(), Game.time_days)
 
 	if _check_encounter():
+		return
+	# An event on the road or at camp (step 15b).
+	if Game.roll_travel_event(dd, camping):
+		_open_event()
 		return
 	# A raid that reaches its settlement with nobody there to stop it sacks it (Game.check_raids).
 	Game.check_raids()
@@ -431,7 +446,40 @@ func _open_town(town: Town) -> void:
 	target_town = null
 	world.player_path = []
 	Game.visit_town(town)
+	# An event on entering (step 15b): the settlement's window opens after it.
+	if Game.roll_place_event("town", {"town": town}):
+		_open_event(town)
+		return
 	hud.show_town(town)
+
+
+## Shows the event in play (Game.event_now). "town": the settlement whose window opens once it is over.
+func _open_event(town: Town = null) -> void:
+	_resume_after_event = not paused  # a journey carries on once the event is over
+	paused = true
+	modal_open = true
+	_event_town = town
+	hud.show_event()
+
+
+## The event window's last page was closed: a fight starts, the settlement's window opens, or the map comes back
+## (with the place the event told of marked on it).
+func event_finished(result: Dictionary) -> void:
+	if not result.get("fight", {}).is_empty():
+		Game.start_event_battle(result["fight"])
+		return
+	Game.end_event()
+	var town := _event_town
+	_event_town = null
+	if town != null:
+		hud.show_town(town)
+		return
+	modal_open = false
+	hud.close_modal()
+	paused = not _resume_after_event
+	var reveal: Dictionary = result.get("reveal", {})
+	if not reveal.is_empty():
+		show_on_map(reveal["pos"], str(reveal["what"]))
 
 
 func _show_game_over() -> void:
@@ -457,6 +505,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		follow_camera = false
 		_clamp_camera()
 	elif event is InputEventKey and event.pressed and not event.echo:
+		# An event's window: 1, 2... pick its numbered choices.
+		if hud.modal_kind == "event" and event.keycode >= KEY_1 and event.keycode <= KEY_9:
+			hud.event_key(event.keycode - KEY_1)
+			return
 		if event.keycode == KEY_SPACE:
 			toggle_pause()
 		elif event.keycode == KEY_R:

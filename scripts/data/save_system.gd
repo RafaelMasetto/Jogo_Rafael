@@ -46,7 +46,9 @@ extends RefCounted
 ## read too) and each company member's own "skill_pool"; older saves draw a pool on load, seeded by the name.
 ## v25: the company's mood (step 15a): each member's "mood" (older saves start everyone at Mood.START) and the game's
 ## "last_town_day" (older saves: the day of the save).
-const SAVE_VERSION := 25
+## v26: events (step 15b): "event_days" (the day each event last came), "days_since_event" and the events' own dice
+## ("event_rng_seed", "event_rng_state"); older saves have had no event yet.
+const SAVE_VERSION := 26
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

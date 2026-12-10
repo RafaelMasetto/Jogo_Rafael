@@ -480,6 +480,93 @@ func show_lair_encounter(lair: Lair, bands_out: int) -> void:
 	_modal_box.add_child(row)
 
 
+## An event's window (step 15b, see Events): its picture, title and text, and its choices (Game.event_now). The
+## outcomes are hidden: a choice shows only what the company does.
+const EVENT_SIZE := Vector2(660, 380)
+const EVENT_PICTURE := Vector2(620, 150)
+## Until each event has its painted picture (15f), they all show this one, cropped.
+const EVENT_PLACEHOLDER := "res://assets/illustrations/menu_background.png"
+## True while the event window shows choices (the number keys pick them), false on a result page.
+var _event_on_choices := false
+
+
+func show_event() -> void:
+	var ev: Dictionary = Game.event_now
+	if ev.is_empty():
+		return
+	_open_modal(EVENT_SIZE, "event")
+	_event_on_choices = true
+	_event_head(ev)
+	var body := UIStyle.wrapped_label(Events.page_text(ev), 15, UIStyle.TEXT)
+	_modal_box.add_child(body)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	var texts := Events.choice_texts(ev)
+	for i in texts.size():
+		var b := UIStyle.button("%d.  %s" % [i + 1, texts[i]], EVENT_PICTURE.x)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size.y = 36
+		b.pressed.connect(_event_choose.bind(i))
+		list.add_child(b)
+	_modal_box.add_child(list)
+
+
+## Key 1, 2...: a choice of the page shown (on a result page, nothing).
+func event_key(index: int) -> void:
+	if _event_on_choices and not Game.event_now.is_empty() and index < Game.event_now["choices"].size():
+		_event_choose(index)
+
+
+func _event_choose(index: int) -> void:
+	_event_on_choices = false
+	var result := Game.event_choose(index)
+	if result.get("next", false) and result.get("lines", []).is_empty():
+		show_event()  # a second page: its text is what just happened, then its choices
+		return
+	show_event_result(result)
+
+
+## What happened, and a plain list of exactly what changed; then Continue (or the second page's choices).
+func show_event_result(result: Dictionary) -> void:
+	var ev: Dictionary = Game.event_now
+	_open_modal(EVENT_SIZE, "event")
+	if not ev.is_empty():
+		_event_head(ev)
+	_modal_box.add_child(UIStyle.wrapped_label(str(result.get("text", "")), 15, UIStyle.TEXT))
+	var lines: Array = result.get("lines", [])
+	if not lines.is_empty():
+		var changes := VBoxContainer.new()
+		changes.add_theme_constant_override("separation", 2)
+		for line in lines:
+			changes.add_child(UIStyle.wrapped_label("•  " + str(line), 14, UIStyle.GOLD))
+		_modal_box.add_child(changes)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var go := UIStyle.button(tr("To arms!") if not result.get("fight", {}).is_empty() else tr("Continue"), 220)
+	go.pressed.connect(func():
+		if result.get("next", false):
+			show_event()
+		else:
+			map.event_finished(result))
+	row.add_child(go)
+	_modal_box.add_child(row)
+
+
+func _event_head(ev: Dictionary) -> void:
+	var pic := TextureRect.new()
+	pic.texture = load(EVENT_PLACEHOLDER) if ResourceLoader.exists(EVENT_PLACEHOLDER) else null
+	pic.custom_minimum_size = EVENT_PICTURE
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pic.clip_contents = true
+	_modal_box.add_child(pic)
+	var title := UIStyle.label(Events.title(ev), 26, UIStyle.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_modal_box.add_child(title)
+
+
 func show_game_over() -> void:
 	_open_modal(Vector2(600, 330), "game_over")
 	var title := UIStyle.label(tr("END OF THE COMPANY"), 32, UIStyle.BAD)

@@ -175,6 +175,8 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(entry[1]), "Glory tier (Glory.TIERS)")
 	for entry in Mood.LEVELS:
 		_add(texts, str(entry[1]), "mood (Mood.LEVELS)")
+	for text in Events.all_texts():
+		_add(texts, str(text), "event (Events.EVENTS)")
 	for id in GameData.RACES:
 		var r: Dictionary = GameData.RACES[id]
 		for key in ["name", "plural", "adjective"]:

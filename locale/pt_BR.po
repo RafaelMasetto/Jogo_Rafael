@@ -5428,3 +5428,378 @@ msgstr "Quer um quarto a mais de salário; um salário atrasado fere o ânimo me
 
 msgid "Content with a quarter less pay; a missed payday hurts their mood half as much."
 msgstr "Contenta-se com um quarto a menos de salário; um salário atrasado fere o ânimo só a metade."
+
+msgid "The broken axle"
+msgstr "O eixo quebrado"
+
+msgid "A merchant's cart leans in the mud, one wheel off its broken axle. The merchant, a thin man with ink-stained fingers, watches the company come up the road the way a hare watches a dog.\n\"I carry nothing worth the taking,\" he says, too quickly."
+msgstr "Uma carroça de mercador tomba na lama, uma roda solta do eixo quebrado. O mercador, um homem magro de dedos manchados de tinta, observa a companhia subir a estrada como uma lebre observa um cão.\n— Não levo nada que valha a pena tomar — diz ele, depressa demais."
+
+msgid "Help him lift the cart and mend the axle."
+msgstr "Ajudar a erguer a carroça e consertar o eixo."
+
+msgid "It takes the rest of the morning and a good deal of swearing, but the cart rolls again. The merchant presses a purse into your hand and promises to speak well of you in {settlement}."
+msgstr "Leva o resto da manhã e muito palavrão, mas a carroça volta a rodar. O mercador põe uma bolsa na sua mão e promete falar bem de vocês em {settlement}."
+
+msgid "The cart slips as they lift it and comes down on {name}'s arm. The merchant pays, pale and apologising."
+msgstr "A carroça escorrega enquanto a erguem e desaba sobre o braço de {name}. O mercador paga, pálido, pedindo desculpas."
+
+msgid "Take what is in the cart."
+msgstr "Tomar o que há na carroça."
+
+msgid "He was lying: bolts of good cloth and a strongbox. He weeps while you load it. Word of this will reach {settlement}."
+msgstr "Ele mentia: peças de bom tecido e um cofre. Ele chora enquanto vocês carregam tudo. A notícia vai chegar a {settlement}."
+
+msgid "Leave him to it."
+msgstr "Deixá-lo com seu problema."
+
+msgid "The company walks on. Behind you, the merchant curses his mule."
+msgstr "A companhia segue adiante. Atrás de vocês, o mercador amaldiçoa a mula."
+
+msgid "Fresh tracks"
+msgstr "Rastros frescos"
+
+msgid "Across the path, pressed deep into the mud, the hoofprints of a stag: a big one, and not long gone. A fine supper is somewhere in those trees. Among the prints, half hidden, there is something else: the mark of a boot."
+msgstr "Atravessando a trilha, fundos na lama, os rastros de um cervo: um dos grandes, e passou há pouco. Uma bela ceia está em algum lugar entre aquelas árvores. No meio das pegadas, meio escondida, há outra coisa: a marca de uma bota."
+
+msgid "Send two of the company after it."
+msgstr "Mandar dois da companhia atrás dele."
+
+msgid "They come back with the stag, muddy and proud."
+msgstr "Eles voltam com o cervo, enlameados e orgulhosos."
+
+msgid "They come back with nothing but wet boots."
+msgstr "Eles voltam só com as botas molhadas."
+
+msgid "{name} turns an ankle in a hidden hole and is carried back cursing."
+msgstr "{name} torce o tornozelo num buraco escondido e volta carregad{o|a}, praguejando."
+
+msgid "Keep moving."
+msgstr "Seguir em frente."
+
+msgid "The company keeps to the road. Somewhere in the trees, a stag lives another day."
+msgstr "A companhia segue pela estrada. Em algum lugar entre as árvores, um cervo vive mais um dia."
+
+msgid "The man in the ditch"
+msgstr "O homem na vala"
+
+msgid "A man lies in the ditch beside the road, his shirt dark with blood. He lifts a hand as you come near.\n\"Robbers,\" he gasps. \"They took everything. Please.\"\nPast him, the road bends into the trees, and the trees are very quiet."
+msgstr "Um homem está caído na vala ao lado da estrada, a camisa escura de sangue. Ele ergue a mão quando vocês se aproximam.\n— Ladrões — ele arqueja. — Levaram tudo. Por favor.\nDepois dele, a estrada faz uma curva para dentro do bosque, e o bosque está quieto demais."
+
+msgid "Go and help him."
+msgstr "Ir ajudá-lo."
+
+msgid "He is a carter from {settlement}, robbed of his mule and his wages. When his wound is bound he looks at the company's weapons a long time.\n\"I can't go home with nothing,\" he says."
+msgstr "É um carreteiro de {settlement}, roubado da mula e do salário. Com o ferimento enfaixado, ele olha muito tempo para as armas da companhia.\n— Não posso voltar para casa sem nada — diz."
+
+msgid "Take him on."
+msgstr "Aceitá-lo na companhia."
+
+msgid "He limps along beside the wagon, and by evening he is telling the cook how to do his job."
+msgstr "Ele segue mancando ao lado da carroça e, ao anoitecer, já está ensinando o cozinheiro a fazer o serviço."
+
+msgid "See him to the road home."
+msgstr "Acompanhá-lo até o caminho de casa."
+
+msgid "He goes home with a bandaged side and a story that grows better with every mile. {settlement} will hear it."
+msgstr "Ele volta para casa com o flanco enfaixado e uma história que melhora a cada légua. {settlement} vai ouvi-la."
+
+msgid "Arrows hiss out of the trees. The \"wounded\" man rolls aside with a knife in his hand."
+msgstr "Flechas silvam saindo das árvores. O \"ferido\" rola para o lado com uma faca na mão."
+
+msgid "Ride on."
+msgstr "Seguir viagem."
+
+msgid "The company passes by on the far side of the road. The man calls after you for a while, then stops."
+msgstr "A companhia passa pelo outro lado da estrada. O homem chama por vocês por um tempo, depois se cala."
+
+msgid "Eyes in the dark"
+msgstr "Olhos no escuro"
+
+msgid "Past midnight the horses start to stamp. At the edge of the firelight there are eyes, green and low, and more of them every time you count. The wolves are thin. Winter has been hard on them too."
+msgstr "Passada a meia-noite, os cavalos começam a bater os cascos. Na borda da luz da fogueira há olhos, verdes e rentes ao chão, e mais deles a cada vez que vocês contam. Os lobos estão magros. O inverno também foi duro para eles."
+
+msgid "Build up the fires and keep watch."
+msgstr "Reforçar as fogueiras e montar guarda."
+
+msgid "Nobody sleeps, but at grey dawn the wolves are gone."
+msgstr "Ninguém dorme, mas ao amanhecer cinzento os lobos se foram."
+
+msgid "Near dawn, hunger beats fear. They come in low and fast."
+msgstr "Perto do amanhecer, a fome vence o medo. Eles vêm baixos e rápidos."
+
+msgid "Go out and drive them off with steel."
+msgstr "Sair e expulsá-los a ferro."
+
+msgid "The company takes up torches and weapons and goes out into the dark."
+msgstr "A companhia pega tochas e armas e sai para o escuro."
+
+msgid "Stories by the fire"
+msgstr "Histórias ao pé do fogo"
+
+msgid "{name} has had a cup or two and is telling the young ones about the shield wall at a ford whose name nobody else remembers. The story grows with every telling. Still, they are listening, and some of it is even true."
+msgstr "{name} tomou um ou dois copos e está contando aos mais novos sobre a parede de escudos num vau cujo nome ninguém mais lembra. A história cresce a cada vez que é contada. Ainda assim, eles estão ouvindo, e parte dela é até verdade."
+
+msgid "Let them talk late into the night."
+msgstr "Deixá-los conversar até tarde."
+
+msgid "The fire burns low before the last story is told. In the morning the young ones are slow, but they stand a little straighter."
+msgstr "A fogueira já está baixa quando termina a última história. De manhã os mais novos estão lentos, mas ficam um pouco mais eretos."
+
+msgid "Everyone to sleep: we march at dawn."
+msgstr "Todos para a cama: marchamos ao amanhecer."
+
+msgid "{name} grumbles and finishes the story in a whisper."
+msgstr "{name} resmunga e termina a história em sussurros."
+
+msgid "A stranger at the fire"
+msgstr "Uma estranha na fogueira"
+
+msgid "An old woman walks out of the dark and asks, politely, for a place by the fire. Her cloak is mostly patches. When the pot comes round she eats like a soldier, and then she wipes her mouth and says she knows where there is silver under the stones, if anyone cares to hear."
+msgstr "Uma velha sai do escuro e pede, com educação, um lugar junto ao fogo. O manto dela é quase todo remendos. Quando a panela passa, ela come como um soldado, depois limpa a boca e diz que sabe onde há prata debaixo das pedras, se alguém quiser ouvir."
+
+msgid "Share the fire and the food, and listen."
+msgstr "Dividir o fogo e a comida, e ouvir."
+
+msgid "Her directions are odd but exact: a lair the company did not know of, and what it guards. By dawn she is gone, and so is the last of the bread."
+msgstr "As indicações dela são estranhas, mas exatas: um covil que a companhia não conhecia, e o que ele guarda. Ao amanhecer ela sumiu, e o resto do pão também."
+
+msgid "Her story is long and goes nowhere. In the morning she is gone, and so is a purse from the company's chest."
+msgstr "A história dela é longa e não leva a lugar nenhum. De manhã ela sumiu, e uma bolsa do baú da companhia também."
+
+msgid "Send her on her way."
+msgstr "Mandá-la seguir seu caminho."
+
+msgid "She goes without a word. Later someone swears they heard her laughing, far off in the dark."
+msgstr "Ela vai sem uma palavra. Mais tarde alguém jura que a ouviu rindo, longe, no escuro."
+
+msgid "The beggar child"
+msgstr "A criança pedinte"
+
+msgid "At the gate a child in rags falls in beside the company, hand held out, saying nothing. The child is very thin, and very good at walking exactly at your pace."
+msgstr "No portão uma criança em farrapos se põe ao lado da companhia, mão estendida, sem dizer nada. A criança é muito magra, e muito boa em andar exatamente no seu passo."
+
+msgid "Give a coin."
+msgstr "Dar uma moeda."
+
+msgid "The coin disappears so fast nobody sees where it goes."
+msgstr "A moeda some tão rápido que ninguém vê para onde vai."
+
+msgid "Give a good handful."
+msgstr "Dar um bom punhado."
+
+msgid "The child stares at the coins, then runs. A woman at a stall saw it, and nods to you."
+msgstr "A criança encara as moedas e sai correndo. Uma mulher numa barraca viu, e acena para vocês."
+
+msgid "Shoo the child off."
+msgstr "Enxotar a criança."
+
+msgid "The child goes. One or two of the company look away."
+msgstr "A criança vai embora. Um ou dois da companhia desviam o olhar."
+
+msgid "The local bully"
+msgstr "O valentão do lugar"
+
+msgid "The tavern goes quiet when a man the size of a door stops beside {name}'s bench. He says something about sellswords and their mothers, loud enough for the whole room, and pours {name}'s ale onto the floor."
+msgstr "A taverna fica em silêncio quando um homem do tamanho de uma porta para ao lado do banco de {name}. Ele diz algo sobre mercenários e as mães deles, alto o bastante para o salão inteiro, e derrama a cerveja de {name} no chão."
+
+msgid "Everyone on their feet."
+msgstr "Todos de pé."
+
+msgid "The bully counts the company, counts again, and remembers he has somewhere to be."
+msgstr "O valentão conta a companhia, conta de novo e lembra que tem um compromisso."
+
+msgid "He swings anyway, and his friends join in. By the time the watch arrives the tables are kindling."
+msgstr "Ele ataca mesmo assim, e os amigos dele entram na briga. Quando a guarda chega, as mesas viraram lenha."
+
+msgid "Buy him a drink and laugh it off."
+msgstr "Pagar uma bebida para ele e levar na brincadeira."
+
+msgid "He drinks it, laughs louder than you, and walks off. {name} stares at the table for the rest of the night."
+msgstr "Ele bebe, ri mais alto que vocês e vai embora. {name} fica olhando para a mesa o resto da noite."
+
+msgid "Fair day"
+msgstr "Dia de feira"
+
+msgid "It is fair day in {settlement}. There are stalls, music, a roasting pig, and at the far end of the square two contests with purses for the winners: archery at the butts, and wrestling in a ring of straw."
+msgstr "É dia de feira em {settlement}. Há barracas, música, um porco assando, e no fundo da praça duas competições com bolsas para os vencedores: tiro ao alvo com arco, e luta num ringue de palha."
+
+msgid "Put up your best archer."
+msgstr "Inscrever o seu melhor arqueiro."
+
+msgid "{name}'s last arrow splits the peg. The crowd roars."
+msgstr "A última flecha de {name} racha a estaca. A multidão vibra."
+
+msgid "{name} comes second, to a farmer's daughter with a bow taller than she is."
+msgstr "{name} fica em segundo, atrás da filha de um lavrador com um arco maior que ela."
+
+msgid "Put up your strongest for the wrestling."
+msgstr "Inscrever o mais forte na luta."
+
+msgid "{name} throws the town's champion into the straw, twice."
+msgstr "{name} joga o campeão da cidade na palha, duas vezes."
+
+msgid "The town's champion is a blacksmith, and {name} learns how an anvil feels."
+msgstr "O campeão da cidade é um ferreiro, e {name} aprende como se sente uma bigorna."
+
+msgid "The town's champion is a blacksmith, and {name} goes down in the straw, twice."
+msgstr "O campeão da cidade é um ferreiro, e {name} vai ao chão na palha, duas vezes."
+
+msgid "Give everyone a few coins and a day off."
+msgstr "Dar a todos umas moedas e um dia de folga."
+
+msgid "The company scatters into the fair and comes back late, loud and happy."
+msgstr "A companhia se espalha pela feira e volta tarde, barulhenta e feliz."
+
+msgid "Pass through."
+msgstr "Passar direto."
+
+msgid "The company goes about its business while the music plays on behind it."
+msgstr "A companhia segue com seus afazeres enquanto a música continua atrás dela."
+
+msgid "Mercy"
+msgstr "Misericórdia"
+
+msgid "The fight is over. As {name} walks among the fallen, a hand grabs their boot: one of the enemy, with a wound in his belly, still alive.\n\"Mercy,\" he says. \"Please. I know things.\""
+msgstr "A luta acabou. Enquanto {name} anda entre os caídos, uma mão agarra sua bota: um dos inimigos, com um ferimento na barriga, ainda vivo.\n— Misericórdia — diz ele. — Por favor. Eu sei de coisas."
+
+msgid "Bind his wound and hear what he knows."
+msgstr "Enfaixar o ferimento e ouvir o que ele sabe."
+
+msgid "He talks all night: where his band keeps its camp, and how many are left there."
+msgstr "Ele fala a noite toda: onde o bando dele acampa e quantos ainda restam lá."
+
+msgid "He talks of his mother and the farm he left, and by morning he is dead."
+msgstr "Ele fala da mãe e da fazenda que deixou, e de manhã está morto."
+
+msgid "In the morning he is gone, and so is a weapon from the stash."
+msgstr "De manhã ele sumiu, e uma arma da bagagem também."
+
+msgid "End it quickly."
+msgstr "Acabar com isso rápido."
+
+msgid "{name} does it cleanly. Nobody speaks of it."
+msgstr "{name} faz isso de forma limpa. Ninguém fala no assunto."
+
+msgid "Leave him for the crows."
+msgstr "Deixá-lo para os corvos."
+
+msgid "His voice follows the company a long way."
+msgstr "A voz dele segue a companhia por um bom tempo."
+
+msgid "The scavengers"
+msgstr "Os catadores"
+
+msgid "Before the company has even counted its own, people come out of the trees with sacks: villagers from {settlement}, thin and quick, pulling boots and belts off the dead."
+msgstr "Antes mesmo que a companhia termine de contar os seus, gente sai do bosque com sacos: aldeões de {settlement}, magros e ligeiros, arrancando botas e cintos dos mortos."
+
+msgid "Let them take what we leave."
+msgstr "Deixá-los levar o que nós deixarmos."
+
+msgid "They wait at a distance until the company has picked over the field, then sweep it clean."
+msgstr "Eles esperam à distância até a companhia escolher o que quer, e depois limpam o campo."
+
+msgid "Share the spoils with them."
+msgstr "Dividir o saque com eles."
+
+msgid "The company hands over half of the gold. An old man kisses {name}'s hand."
+msgstr "A companhia entrega metade do ouro. Um velho beija a mão de {name}."
+
+msgid "Drive them off."
+msgstr "Expulsá-los."
+
+msgid "They scatter at the first shout. One of them throws a stone over her shoulder as she runs."
+msgstr "Eles se espalham ao primeiro grito. Uma delas joga uma pedra por cima do ombro enquanto corre."
+
+msgid "The enemy's banner"
+msgstr "O estandarte inimigo"
+
+msgid "The enemy's banner lies in the mud where its bearer fell, torn but whole. Someone has already picked it up and is waving it, to cheers."
+msgstr "O estandarte inimigo está na lama, onde caiu o seu porta-estandarte: rasgado, mas inteiro. Alguém já o ergueu e está agitando, sob aplausos."
+
+msgid "Keep it: hang it over the company's camp."
+msgstr "Ficar com ele: pendurá-lo sobre o acampamento."
+
+msgid "It goes up on a spear by the fire. Every time someone looks at it they stand a little taller."
+msgstr "Ele sobe numa lança junto à fogueira. Toda vez que alguém olha para ele, fica um pouco mais ereto."
+
+msgid "Sell it in the next town."
+msgstr "Vendê-lo na próxima cidade."
+
+msgid "There are always collectors for such things, and lords who like to hang them in their halls."
+msgstr "Sempre há colecionadores para essas coisas, e senhores que gostam de pendurá-las em seus salões."
+
+msgid "Burn it."
+msgstr "Queimá-lo."
+
+msgid "It burns badly, with a stink of old grease. But it burns."
+msgstr "Queima mal, com um fedor de gordura velha. Mas queima."
+
+msgid "the nearest settlement"
+msgstr "o povoado mais próximo"
+
+msgid "an event"
+msgstr "um acontecimento"
+
+msgid "Reputation with %s: %+d"
+msgstr "Reputação com %s: %+d"
+
+msgid "Glory +%d"
+msgstr "Glória +%d"
+
+msgid "%s: mood %+d"
+msgstr "%s: ânimo %+d"
+
+msgid "Everyone's mood: %+d"
+msgstr "Ânimo de todos: %+d"
+
+msgid "%s: %+d XP"
+msgstr "%s: %+d XP"
+
+msgid "%s reached level %d!"
+msgstr "%s chegou ao nível %d!"
+
+msgid "%s: %s, %d days"
+msgstr "%s: %s, %d dias"
+
+msgid "Time lost: %s days"
+msgstr "Tempo perdido: %s dias"
+
+msgid "%s (%s) joined the company."
+msgstr "%s (%s) entrou na companhia."
+
+msgid "%s (%s) joins the company"
+msgstr "%s (%s) entra na companhia"
+
+msgid "The company is full: nobody can join."
+msgstr "A companhia está cheia: ninguém pode entrar."
+
+msgid "A fight!"
+msgstr "Uma luta!"
+
+msgid "Marked on the map: %s"
+msgstr "Marcado no mapa: %s"
+
+msgid "%s: %s, %s"
+msgstr "%s: %s, %s"
+
+msgid "Nothing comes of it: there is no such place left."
+msgstr "Nada sai disso: esse lugar não existe mais."
+
+msgid "Lost from the stash: %s"
+msgstr "Perdido da bagagem: %s"
+
+msgid "There was nothing in the stash to take."
+msgstr "Não havia nada na bagagem para levar."
+
+msgid "Gold: %+d"
+msgstr "Ouro: %+d"
+
+msgid "the wolf pack"
+msgstr "a alcateia"
+
+msgid "the ambushers"
+msgstr "os emboscadores"
+
+msgid "To arms!"
+msgstr "Às armas!"

@@ -33,7 +33,7 @@ param(
     # Screen shapes to take (see above); all by default.
     [string[]]$Shapes = @(),
     # Windows to take (menu, setup, menu_options, menu_load, map, pause, options, save, company, levelup,
-    # talents, quest, journal, quest_none, relations, town, town_contracts, market, battle, battle_mid, retreat); all by default.
+    # talents, quest, journal, quest_none, relations, town, town_contracts, market, event, event_page, event_result, battle, battle_mid, retreat); all by default.
     [string[]]$Windows = @(),
     [string[]]$Languages = @("en", "pt_BR")
 )
@@ -75,6 +75,9 @@ $allWindows = @(
     @("relations", "", 3, @("--new-game", $world, "--glory=420", "--open-menu=relations")),
     @("town", "", 3, @("--new-game", $world, "--open-town")),
     @("market", "", 3, @("--new-game", $world, "--open-town", "--open-menu=market")),
+    @("event", "", 3, @("--new-game", $world, "--event=town_fair")),
+    @("event_page", "", 3, @("--new-game", $world, "--event=road_man_in_ditch")),
+    @("event_result", "", 3, @("--new-game", $world, "--event=town_beggar_child", "--event-choice=2")),
     @("battle", "res://scenes/battle.tscn", 2, @("--seed=5", "--mouse=700,330")),
     @("battle_mid", "res://scenes/battle.tscn", 14, @("--seed=5", "--autoplay-rounds=3")),
     @("retreat", "res://scenes/battle.tscn", 3, @("--seed=5", "--open-menu=retreat")),

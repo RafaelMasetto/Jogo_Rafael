@@ -716,7 +716,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       wanted. Shown on the tree screen, in the tooltips and on the battle's ability buttons. *Started
       2026-12-10*: the owner paints them in Gemini by hand, as three 4x4 sheets of 16, from the prompts in
       `art_source/gemini/skill_icons_prompts.md`; sheet A (weapons, armor, roles) is the test. The sheets go in
-      `art_source/gemini/skill_icons/`, are cut into cells and shrunk to 48x48 with `snap_palette.gd`;
+      `art_source/gemini/skill_icons/`. Sheet A is painted (`sheet_a.jpeg`) and cut with `tools/cut_icon_sheet.gd`
+      (`--trim --size=48 --clear-below=4:0.8`: Gemini wrote names under the last row): it reads well at 48 px;
+      the icons are shrunk but **not** snapped to the palette, which made them grainy. Waiting on the owner's
+      verdict on sheet A, then sheets B and C, then the icons in the game;
     - **14b. The places you enter.** A painted picture at the top of each window you walk into: the settlement
       window by kind and regional style (village, town, city, castle in the Norse, Celtic, Slavic, Greco-Roman
       and desert styles: 20, or 4 to start, one per kind), the tavern, the market and the quartermaster, the

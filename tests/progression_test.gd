@@ -417,6 +417,20 @@ func _test_icons_and_missing_art() -> void:
 		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()
 	_check(other["accessories"].size() == 3 and other["shields"].size() == 2, "the accessories and shields are listed as drawn in code")
+	# Step 14a: a painted icon for every skill branch and every battle ability; a skill borrows its branch's,
+	# marked with its tier, unless it has its own.
+	var no_icon: Array = GameData.SKILL_BRANCHES.keys().filter(func(b): return SkillIcons.picture(b) == null)
+	_check(no_icon.is_empty(), "every skill branch has its icon (missing: %s)" % ", ".join(no_icon))
+	for id in ["shield_wall", "war_cry", "aimed_shot", "shield_bash", "wide_swing"]:
+		var pic := SkillIcons.ability_icon(id)
+		_check(pic != null and pic.get_width() == SkillIcons.SIZE and pic != SkillIcons.picture(GameData.skill_branch(id)),
+			"the ability %s has its own %d px icon" % [id, SkillIcons.SIZE])
+	_check(SkillIcons.skill_icon("parry") == SkillIcons.picture("swords") and SkillIcons.skill_mark("parry") == 2,
+		"a skill without its own icon shows its branch's, marked II for tier 2")
+	_check(SkillIcons.skill_icon("war_cry") == SkillIcons.picture("war_cry") and SkillIcons.skill_mark("war_cry") == 0,
+		"War cry, a skill with its own icon, shows it unmarked")
+	_check(SkillIcons.picture("no_such_branch") == null and SkillIcons.icon_rect(null, 24).custom_minimum_size == Vector2(24, 24),
+		"no picture: an empty box of the same size, so rows stay aligned")
 
 # ------------------------------------------------------------------ market
 
@@ -842,6 +856,23 @@ func _test_company_ui() -> void:
 		elif shown and not m.skill_pool.any(func(o): return GameData.skill_name(o).begins_with(GameData.skill_name(id))):
 			wrong += 1
 	_check(nodes == m.skill_pool.size() and wrong == 0, "the tree shows their pool and nothing else (%d of %d, %d wrong)" % [nodes, m.skill_pool.size(), wrong])
+	# Step 14a: each shown branch has its painted icon before its name; a skill's tooltip shows its icon.
+	var shown_branches := {}
+	for id in m.skill_pool:
+		if m.branch_open(GameData.skill_branch(id)):
+			shown_branches[GameData.skill_branch(id)] = true
+	var drawn := {}
+	for r in screen.find_children("*", "TextureRect", true, false):
+		if r.texture != null:
+			drawn[r.texture] = true
+	_check(shown_branches.keys().all(func(b): return drawn.has(SkillIcons.picture(b))),
+		"every branch on the tree shows its icon (%d branches)" % shown_branches.size())
+	var first_skill := _find_button(screen, GameData.skill_name(m.skill_pool[0]))
+	var tip: Object = first_skill._make_custom_tooltip(first_skill.tooltip_text) if first_skill != null and first_skill.has_method("_make_custom_tooltip") else null
+	_check(tip is Control and first_skill.get("tip_icon") == SkillIcons.skill_icon(m.skill_pool[0]),
+		"a skill's tooltip shows its icon beside what it does")
+	if tip is Node:
+		tip.free()
 	var locked := _find_button(screen, "Sentinel")
 	if locked != null:
 		locked.pressed.emit()

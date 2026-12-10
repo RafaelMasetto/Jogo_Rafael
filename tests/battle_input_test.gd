@@ -231,13 +231,31 @@ func _test_four_abilities_fit() -> void:
 	for lang in ["en", "pt_BR"]:
 		Loc.set_language(lang, false)
 		var shorts := [tr("Wall"), tr("Bash"), tr("Cry"), tr("Swing")]
+		var ids := ["shield_wall", "shield_bash", "war_cry", "wide_swing"]  # the real ones: their icons count (14a)
 		var list: Array = []
 		for i in shorts.size():
-			list.append({"id": "x%d" % i, "name": shorts[i], "short": shorts[i], "ap": 4, "desc": "", "reason": ""})
+			list.append({"id": ids[i], "name": shorts[i], "short": shorts[i], "ap": 4, "desc": "", "reason": ""})
 		hud.set_player_controls(true, true)
 		hud.set_abilities(list)
 		await get_tree().process_frame
 		await get_tree().process_frame
 		var need: float = hud._bottom_bar.get_combined_minimum_size().x
 		_check(need <= hud._bottom_bar.size.x + 1.0, "four ability buttons fit the bottom bar in %s (%d of %d)" % [lang, need, hud._bottom_bar.size.x])
+		# Step 14a: each shows its painted icon, and the icon again in its tooltip.
+		var buttons: Array = hud._ability_box.get_children()
+		var iconed := 0
+		for i in buttons.size():
+			var pic := SkillIcons.ability_icon(ids[i])
+			iconed += int(pic != null and buttons[i].icon == pic and buttons[i].get("tip_icon") == pic)
+		_check(buttons.size() == 4 and iconed == 4, "every ability button has its icon, also in its tooltip (%s: %d of 4)" % [lang, iconed])
+		# The icon really takes room (with expand_icon it did not count toward the width and was squeezed out).
+		if not buttons.is_empty():
+			var bare := UIStyle.button(buttons[0].text, 0)
+			var room: float = buttons[0].get_combined_minimum_size().x - bare.get_combined_minimum_size().x
+			bare.free()
+			_check(room >= hud.ABILITY_ICON, "the icon takes its room on the button (%s: %d px)" % [lang, room])
+		var tip: Object = buttons[0]._make_custom_tooltip(buttons[0].tooltip_text) if not buttons.is_empty() and buttons[0].has_method("_make_custom_tooltip") else null
+		_check(tip is Control and tip.get_child_count() == 2, "an ability's tooltip shows its icon beside the text (%s)" % lang)
+		if tip is Node:
+			tip.free()
 	Loc.set_language("en", false)

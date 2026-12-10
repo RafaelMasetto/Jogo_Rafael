@@ -184,6 +184,10 @@ or just open `project.godot` in an installed Godot 4.7.
   branch with any two-handed one), armor branches only in that armor (or with a shield), and the role,
   background and race branches always. Some skills raise a stat once (Second wind: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Skills that the current gear switches off are greyed out.
+  Each branch has a **painted icon** before its name (step 14a); hovering a skill shows the icon beside what it
+  does, and the panel under the tree shows it large. A skill with no picture of its own shows its branch's,
+  marked with its tier (I, II, III); the battle abilities (Shield Wall, War Cry, Aimed shot, Shield bash, Wide
+  swing) have their own, also on their buttons in battle and in those buttons' tooltips.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of
   every piece adds up and is taken off every blow received, but the **weight** of everything worn lowers
@@ -650,6 +654,8 @@ scripts/
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
   art/world_art.gd            ready-made world map art from assets/world (ground tilesets, forests, icons)
   ui/ui_style.gd              shared interface style
+  ui/skill_icons.gd           the painted skill icons: a skill's or ability's picture, the tier mark, the icon in
+                              a tooltip (with ui/icon_tooltip_button.gd)
   ui/main_menu.gd             main menu
   ui/save_slots_list.gd       list of save slots (main menu and pause menu)
   ui/options_view.gd          the Options window (main menu and pause menu)
@@ -664,6 +670,8 @@ assets/units/weapons/         the weapons the figures hold (one PNG each, from P
 assets/units/beasts/          wolves, wargs, giant spiders and the cargo wagon (one PNG per look, from PixelLab)
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons
 assets/illustrations/         large pictures (the main menu backdrop)
+assets/ui/skill_icons/        48 painted skill icons, 48x48: one per skill branch (named after it) and per battle
+                              ability (painted in Gemini, cut from art_source/gemini/skill_icons/)
 locale/pt_BR.po               Brazilian Portuguese translation of every text players see
 art_source/                   original images from the AIs (Godot ignores this folder)
 tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
@@ -676,6 +684,8 @@ tools/import_animations.gd    fits every paper-doll layer to a set's animations 
 tools/anim_fit.gd             the fitting itself (used by the two tools around it)
 tools/anim_fit_test.gd        draws a sheet of one animation fitted with an outfit, to look at
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
+tools/cut_icon_sheet.gd       cuts a painted sheet of icons (a 4x4 grid from Gemini) into one picture per cell:
+                              clears the background, crops to the drawing, shrinks (--size=48); see the script
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
@@ -686,7 +696,8 @@ tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolle
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
                               figures (every look, armor and helmet shows, breathing, the animations: every layer
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the
-                              list of art still missing
+                              list of art still missing, and a painted icon for every skill branch and ability (on
+                              the tree and in its tooltips)
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, skills,
                               races (flight, landing on rocks, fences and crates, gallop, thick skin, forest-born),
                               passing through allies, retreat, allies and the militia, heavy blows, each man's
@@ -694,7 +705,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               living, who bleeds)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
-                              hovering names in it, picking an ability's target and four ability buttons fitting
+                              hovering names in it, picking an ability's target and four ability buttons fitting,
+                              each with its icon
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,

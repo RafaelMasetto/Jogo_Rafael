@@ -11,6 +11,8 @@ const PANEL_SIZE := Vector2(1040, 690)
 const LEARNED := Color(0.42, 0.31, 0.14)
 const CAN_LEARN := Color(0.55, 0.66, 0.36)
 const LOCKED_TEXT := Color(0.5, 0.46, 0.38)
+## The branch's painted icon before its name on the tree (step 14a), as tall as a skill's button.
+const BRANCH_ICON := 24
 
 var selected := 0
 var _picks: Array = []   # stats chosen in the level-up in progress
@@ -451,6 +453,10 @@ func _tree_row(m: Combatant, branch: String, suits: bool) -> Control:
 	name_box.add_theme_constant_override("separation", 4)
 	name_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	name_box.tooltip_text = GameData.branch_hint(branch)
+	var icon := SkillIcons.icon_rect(SkillIcons.picture(branch), BRANCH_ICON)
+	if not active:
+		icon.modulate = Color(0.6, 0.6, 0.6)
+	name_box.add_child(icon)
 	var name_label := UIStyle.trimmed_label(name_text, 14, UIStyle.TEXT if active else UIStyle.MUTED)
 	name_label.tooltip_text = GameData.branch_hint(branch)
 	name_label.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -520,6 +526,7 @@ func _tree_node(m: Combatant, id: String) -> Button:
 		b.add_theme_stylebox_override(state, sb)
 	for key in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(key, color)
+	SkillIcons.give_tooltip_icon(b, SkillIcons.skill_icon(id), SkillIcons.skill_mark(id))
 	b.pressed.connect(_select_skill.bind(id))
 	return b
 
@@ -548,6 +555,9 @@ func _tree_info(m: Combatant) -> Control:
 		text.add_child(UIStyle.wrapped_label(hint, 14, UIStyle.GOLD))
 		return panel
 	var branch := GameData.skill_branch(id)
+	var pic := SkillIcons.icon_rect(SkillIcons.skill_icon(id), SkillIcons.SIZE, SkillIcons.skill_mark(id))
+	row.add_child(pic)
+	row.move_child(pic, 0)
 	text.add_child(UIStyle.label("%s  ·  %s, %s" % [GameData.skill_name(id), GameData.branch_name(branch),
 		tr("level %d") % Combatant.skill_level(id)], 15, UIStyle.GOLD))
 	text.add_child(UIStyle.wrapped_label(GameData.skill_desc(id), 14, UIStyle.TEXT))

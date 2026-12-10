@@ -22,8 +22,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
   weapons and shields bring their own actions; design in `docs/actions.md`, main questions settled). The owner's
   order: **next is 15a, the mood**, then step 17, then **step 18**, the skill trees' second look. Painted art:
-  **step 14** (skill icons, then the pictures of the places you enter), each part starting with a small test the
-  owner approves; **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
+  **step 14**: 14a, the skill icons, is done (2026-12-10); next is **14b, the pictures of the places you enter**,
+  painted by the owner in Gemini from prompts Claude writes (`CLAUDE.md`), starting with a small test the owner
+  approves; **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
   2026-12-10) and split into 15a-15f: **15a, the mood**, is next (step 13 counts as done for it). Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
@@ -37,7 +38,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve);
   and the figures' idle, walk and recoil, the wind-up and the fall, the bodies on the ground (10c to 10e); and 12g:
   a winged landing on a rock (does it look right perched, and striking from there?), walking through a friend in a
-  gap.
+  gap; and 14a: the skill icons on the tree, in a skill's tooltip and on the ability buttons.
 - **Loose ends:** the world art's last item (settlement window headers and event pictures) is open.
 
 ## Done
@@ -449,6 +450,21 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     `tools/kit_stats.gd -- --skills` lists how many of each kit know each skill; the averages stay within about 2
     of the old numbers (Sturdy and Second wind add a little Health);
   - the progression test at 3563 checks (`_test_kit_skills`).
+- **Step 14a: painted skill icons** (no new save version):
+  - 48 icons, one per skill branch (43) and per battle ability (Shield Wall, War Cry, Aimed shot, Shield bash,
+    Wide swing), painted by the owner in Gemini as three 4x4 sheets from `art_source/gemini/skill_icons_prompts.md`
+    (the rule since 2026-12-10: painted art comes from Gemini prompts, `CLAUDE.md`), cut by the new
+    `tools/cut_icon_sheet.gd` (clears the background, also big enclosed patches such as inside a bow; crops to the
+    drawing; shrinks to 48x48 with Lanczos; not snapped to the palette, which made them grainy) into
+    `assets/ui/skill_icons/`, named after their branch or ability;
+  - `SkillIcons` (`scripts/ui/skill_icons.gd`): a skill shows its own picture, else its branch's with its tier
+    marked I, II or III; icons drawn smaller than 48 px use linear filtering, being painted;
+  - on the tree: the branch's icon (24 px, dimmed when the gear switches the branch off) before its name, the
+    skill's icon beside what it does when hovering a skill (`IconTooltipButton`, a custom tooltip), and large in
+    the panel under the tree; in battle, the icon on each ability button (28 px) and in its tooltip;
+  - window shots of the tree and a battle with four abilities at 16:9 and 1366x768, in both languages; the
+    progression test at 3574 checks, the battle input test at 33 (the icon really takes room on the button: with
+    `expand_icon` it was squeezed out).
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -726,16 +742,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     by the owner in Gemini from prompts Claude writes into `art_source/gemini/`, the rule in `CLAUDE.md`; drawn in
     the step 10 direction, `docs/world_art_prompts.md`).
     Each part starts with a test of one to three pictures to settle the size, the tool and the price:
-    - **14a. Skill icons.** 109 skills in 43 branches today, plus the battle abilities. *Draft*: one painted icon
-      per branch (43) and one for each ability (Aimed shot, Shield bash, Wide swing, Shield Wall, War Cry); the
-      other skills show their branch's icon with the tier marked in code; an icon for every skill later, if
-      wanted. Shown on the tree screen, in the tooltips and on the battle's ability buttons. *Started
-      2026-12-10*: the owner paints them in Gemini by hand, as three 4x4 sheets of 16, from the prompts in
-      `art_source/gemini/skill_icons_prompts.md`; sheet A (weapons, armor, roles) is the test. The sheets go in
-      `art_source/gemini/skill_icons/`. Sheet A is painted (`sheet_a.jpeg`) and cut with `tools/cut_icon_sheet.gd`
-      (`--trim --size=48 --clear-below=4:0.8`: Gemini wrote names under the last row): it reads well at 48 px;
-      the icons are shrunk but **not** snapped to the palette, which made them grainy. Waiting on the owner's
-      verdict on sheet A, then sheets B and C, then the icons in the game;
+    - ~~**14a. Skill icons.**~~ Done (see *Done*): one painted icon per branch (43) and per ability (5), from
+      three Gemini sheets; the other skills show their branch's icon marked with their tier. On the tree, in its
+      tooltips and on the battle's ability buttons. An icon for every skill later, if wanted;
     - **14b. The places you enter.** A painted picture at the top of each window you walk into: the settlement
       window by kind and regional style (village, town, city, castle in the Norse, Celtic, Slavic, Greco-Roman
       and desert styles: 20, or 4 to start, one per kind), the tavern, the market and the quartermaster, the
@@ -755,8 +764,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       list; paydays, battles won and lost, inns, wounds and deaths move it; unpaid wages lower it instead of
       today's instant desertion. Save version up;
     - **15b. The event system and window.** Event data (`scripts/data/events.gd`), conditions, the clock and
-      cooldowns, the four places, the window with pages and a result list, the effects, the first ten events and
-      a placeholder picture; `--event=ID` for the tests and screenshots;
+      cooldowns, the four places, the window with pages and a result list, the effects, the twelve events of
+      batch 1 in `docs/event_texts.md` (written in English and Portuguese, for the owner's review) and a
+      placeholder picture; `--event=ID` for the tests and screenshots;
     - **15c. The company's people.** Choices opened by background, trait and race; events about a member; traits
       that change; the desertion event (only at Ready to quit, with a raise or a plea that may fail); leaving
       with the player's blessing, the member kept while away;

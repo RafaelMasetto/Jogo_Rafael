@@ -124,7 +124,8 @@ Step 14c is this.
 ## The first batch
 
 **40 or more events** (the owner's choice) before the step is called done, about ten per place, a fifth of them
-with regional folklore. A first list to write from *(draft)*:
+with regional folklore. They are written in full, in both languages, in `docs/event_texts.md`, in batches the
+owner reviews (batch 1, twelve events for 15b, is written). A first list to write from *(draft)*:
 
 **On the road**
 1. A cart with a broken axle and a frightened merchant (help: time and goodwill; rob him: gold and bad repute;

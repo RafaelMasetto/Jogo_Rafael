@@ -1052,7 +1052,10 @@ The working list, step by step, is in `docs/todo.md`.
 
 ### Later
 
-- **World**: escort and village defense contracts, food, events with choices.
+- **World**: escort and village defense contracts, food.
+- **Events with choices and the company's mood** (step 15, `docs/events.md`): happenings on the road, at camp,
+  in settlements and after battles, with choices opened by the company's people, chains and a painted picture
+  each; every member's mood, moved by pay and by battles won and lost, with desertion only at the bottom.
 - **Combat, part 2**: terrain height, special attacks per weapon (the axe's wide swing, the shield bash,
   aimed shot), positioning before the fight.
 - **Characters** (step 12, `docs/characters.md`): traits, Prowess and a personal skill pool for every character,

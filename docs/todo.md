@@ -21,7 +21,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   skills** (mind that the techniques need levels 2, 4 and 6, and the rank and file are level 1-2), then 13c (the
   AI uses the techniques) and 13d (balance, starting from `tools/kit_stats.gd`). Painted art:
   **step 14** (skill icons, then the pictures of the places you enter), each part starting with a small test the
-  owner approves; **step 15**, events with choices, is designed with the owner before any code. Still open from
+  owner approves; **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
+  2026-12-10) and split into 15a-15f: next in it is **15a, the mood**. Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
@@ -688,7 +689,22 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - **14c. Event pictures**: they come with the events themselves (step 15).
 
 ## World, part 2
-15. **Events with choices** (the README's *Later*; there is no event system yet). Small happenings on the road
-    and in settlements: a text, two or three choices, and what follows (gold, wounds, reputation, a recruit, a
-    fight), each with a painted picture (one per event, or one per kind of event). Designed first with the owner,
-    written down in `docs/events.md` the way `docs/characters.md` was, then split into parts.
+15. **Events with choices, and the company's mood** (designed with the owner on 2026-12-10: `docs/events.md`).
+    Happenings on the road, at camp, entering a settlement and after a battle, about one every 2-3 days: a
+    picture, a text, choices (some opened by a member's background, trait or race) with hidden outcomes, and
+    what follows (gold, items, wounds, XP, reputation, Glory, mood, traits gained or lost, a recruit, a fight, a
+    member leaving with the player's say, a mark for later). No deaths from text. In parts, each played, tested
+    and committed on its own:
+    - **15a. The mood.** Each member's mood (Content, Restless, Unhappy, Ready to quit) on the sheet and the
+      list; paydays, battles won and lost, inns, wounds and deaths move it; unpaid wages lower it instead of
+      today's instant desertion. Save version up;
+    - **15b. The event system and window.** Event data (`scripts/data/events.gd`), conditions, the clock and
+      cooldowns, the four places, the window with pages and a result list, the effects, the first ten events and
+      a placeholder picture; `--event=ID` for the tests and screenshots;
+    - **15c. The company's people.** Choices opened by background, trait and race; events about a member; traits
+      that change; the desertion event (only at Ready to quit, with a raise or a plea that may fail); leaving
+      with the player's blessing, the member kept while away;
+    - **15d. Chains.** Flags and follow-ups; those who left come back (changed: items, skills, traits);
+    - **15e. The rest of the forty or more**, in batches, played between them;
+    - **15f. Pictures (14c).** One painted picture per event, in batches the owner approves, after a test of
+      one to three that settles the tool and size.

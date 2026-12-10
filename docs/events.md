@@ -119,6 +119,9 @@ the file), the owner paints them by hand and saves them in `art_source/gemini/ev
 and shrinks them as the places of step 14b (a wide strip, kept painted, not snapped to the palette) and wires them in. Not PixelLab, and not
 `tools/gemini_image.ps1`. The prompts come in batches as the events are written; for later batches the owner gives
 Gemini a kept picture as the style to match. A placeholder picture stands in until an event's own is painted.
+
+Later (15g, the owner's wish): a settlement event may have a picture by the settlement's wealth, a little more
+cheerful in a big, prosperous city (a richer fair), still grimdark; see `docs/todo.md`, step 15g.
 Step 14c is this.
 
 ## The first batch

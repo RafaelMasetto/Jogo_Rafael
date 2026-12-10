@@ -872,6 +872,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       events are written, after a test of one to three that settles the look; cut like the places of 14b
       (`tools\cut_places.ps1 -Set events`, kept painted) into `assets/illustrations/events/`. Batch 1, all
       twelve, is in (2026-12-10); the window shows an event's own picture or the stand-in.
+    - **15g. Pictures by a settlement's wealth** (the owner's wish of 2026-12-10, for later): some pictures a
+      little more cheerful, still grimdark. A settlement event can look different in a poor village and in a big,
+      prosperous city: the fair in a rich city busier, cleaner and more colourful than in a poor town, the
+      beggar at a richer gate, and so on. To settle when it is taken up: what "wealth" is (the settlement's kind,
+      its size, its region, or a new prosperity value), which events get variants (`town_fair` first), how the
+      window picks one (`town_fair_rich`, falling back to `town_fair`), and a second, lighter style block in the
+      prompts (warmer light, cleaner stone, brighter but still worn cloth; never bright fantasy). Maybe the
+      places of 14b too (a prosperous city's own picture).
 
 ## Combat, part 2
 17. **Actions from the gear** (the owner's idea of 2026-12-10; the draft design, with the open questions, is

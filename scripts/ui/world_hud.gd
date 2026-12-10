@@ -203,8 +203,26 @@ func close_modal() -> void:
 	modal_kind = ""
 
 
+## The painted pictures of the places (step 14b, PlacePictures): the settlement window's, the tavern's band
+## in it, and the encounter, lair and game-over windows' (as wide as EVENT_PICTURE, in windows as wide).
+const TOWN_PICTURE := Vector2(720, 200)
+const TAVERN_PICTURE := Vector2(720, 100)
+const PLACE_PICTURE := Vector2(620, 190)
+const PLACE_WIDTH := 660.0
+## The market's (or a castle quartermaster's) band, across the top of its wide window.
+const MARKET_PICTURE := Vector2(960, 120)
+
+
+## Puts a place's painted picture in the window, if it is painted yet.
+func _add_picture(picture: String, size: Vector2) -> void:
+	var pic := PlacePictures.strip(picture, size)
+	if pic != null:
+		_modal_box.add_child(pic)
+
+
 func show_town(town: Town) -> void:
 	_open_modal(Vector2(760, 620), "town")
+	_add_picture(PlacePictures.settlement(town), TOWN_PICTURE)
 	var title_row := HBoxContainer.new()
 	title_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	title_row.add_theme_constant_override("separation", 10)
@@ -250,6 +268,7 @@ func show_town(town: Town) -> void:
 		_modal_box.add_child(UIStyle.label(tr("Barracks — the garrison serves the house, not the highest bidder."), 15, UIStyle.MUTED))
 	else:
 		_modal_box.add_child(UIStyle.label(tr("Tavern — mercenaries looking for work"), 17, UIStyle.GOLD))
+		_add_picture("tavern", TAVERN_PICTURE)
 	if town.recruits.is_empty() and town.has_tavern():
 		_modal_box.add_child(UIStyle.label(tr("Nobody is looking for work. Come back in a few days."), 14, UIStyle.MUTED))
 	for i in town.recruits.size():
@@ -410,7 +429,8 @@ func _offer_row(town: Town, index: int) -> Control:
 
 
 func show_encounter(party: EnemyParty, initiated: bool) -> void:
-	_open_modal(Vector2(540, 330), "encounter")
+	_open_modal(Vector2(PLACE_WIDTH, 330), "encounter")
+	_add_picture(PlacePictures.encounter(party), PLACE_PICTURE)
 	var title := UIStyle.label(tr("Combat!") if initiated else tr("Ambush!"), 32, UIStyle.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
@@ -454,7 +474,8 @@ func _add_militia_line() -> void:
 
 ## Standing before a lair: attack its garrison or leave it be.
 func show_lair_encounter(lair: Lair, bands_out: int) -> void:
-	_open_modal(Vector2(560, 360), "lair")
+	_open_modal(Vector2(PLACE_WIDTH, 360), "lair")
+	_add_picture(PlacePictures.lair(lair), PLACE_PICTURE)
 	var title := UIStyle.label(lair.kind_name(), 32, UIStyle.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
@@ -568,7 +589,8 @@ func _event_head(ev: Dictionary) -> void:
 
 
 func show_game_over() -> void:
-	_open_modal(Vector2(600, 330), "game_over")
+	_open_modal(Vector2(PLACE_WIDTH, 330), "game_over")
+	_add_picture("game_over", PLACE_PICTURE)
 	var title := UIStyle.label(tr("END OF THE COMPANY"), 32, UIStyle.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
@@ -696,6 +718,7 @@ func show_relations(back: Callable) -> void:
 func show_market(town: Town) -> void:
 	_open_modal(MarketView.PANEL_SIZE, "market")
 	_back = show_town.bind(town)
+	_add_picture(PlacePictures.market(town), MARKET_PICTURE)
 	var view := MarketView.new(town)
 	view.closed.connect(show_town.bind(town))
 	view.company_requested.connect(func(): show_company(show_market.bind(town)))

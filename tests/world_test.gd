@@ -37,6 +37,7 @@ func _ready() -> void:
 	_test_legacy_world()
 	_test_speed()
 	_test_preview()
+	_test_place_pictures()
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -45,6 +46,52 @@ func _ready() -> void:
 		for f in _failures:
 			print("  - ", f)
 		get_tree().quit(1)
+
+
+## The painted pictures of the places (step 14b, PlacePictures): the 40 names they can have, every picture in
+## the folder is one of them and is a 3:1 strip, every settlement, warband and lair asks for one of them, and a
+## picture not painted yet gives no picture (the window shows none).
+func _test_place_pictures() -> void:
+	var names := {"tavern": true, "market": true, "quartermaster": true, "game_over": true}
+	for kind in Town.KINDS:
+		for region in PlacePictures.REGIONS:
+			names["%s_%s" % [kind, region]] = true
+	for faction in GameData.FACTIONS:
+		names["encounter_" + faction] = true
+	for kind in Lair.KINDS:
+		names["lair_" + kind] = true
+	_check(names.size() == 40, "40 place pictures in all, as the prompts list (%d)" % names.size())
+	var painted := 0
+	for file in DirAccess.get_files_at(PlacePictures.DIR):
+		if not file.ends_with(".jpg"):
+			continue
+		painted += 1
+		var picture := file.get_basename()
+		_check(names.has(picture), "the place picture %s is one the game asks for" % file)
+		var tex: Texture2D = load(PlacePictures.path(picture)) if PlacePictures.path(picture) != "" else null
+		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
+			"the place picture %s loads, a 3:1 strip" % file)
+	_check(painted >= 3, "the test pictures are painted (%d place pictures)" % painted)
+	var w := _generate(WorldSettings.new(), 11)
+	for town in w.towns:
+		_check(names.has(PlacePictures.settlement(town)), "settlement %s asks for a known picture" % town.display_name)
+	for kind in Lair.KINDS:
+		var lair := Lair.create(0, kind, Vector2i.ZERO, RandomNumberGenerator.new())
+		_check(names.has(PlacePictures.lair(lair)), "the %s asks for a known picture" % kind)
+	for faction in GameData.FACTIONS:
+		var party := EnemyParty.create(0, 1, RandomNumberGenerator.new(), faction)
+		_check(PlacePictures.encounter(party) == "encounter_" + faction, "a %s warband asks for its picture" % faction)
+	var castle := Town.new()
+	castle.kind = "castle"
+	_check(PlacePictures.market(castle) == "quartermaster", "a castle's market shows the quartermaster")
+	_check(PlacePictures.path("no_such_place") == "" and PlacePictures.strip("no_such_place", Vector2(10, 10)) == null,
+		"a picture not painted yet gives none")
+	var strip := PlacePictures.strip("tavern", Vector2(720, 100))
+	_check(strip != null and strip.custom_minimum_size == Vector2(720, 100)
+		and strip.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		and strip.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR, "the tavern's band covers its box, smoothly filtered")
+	if strip != null:
+		strip.free()
 
 
 func _check(condition: bool, what: String) -> void:

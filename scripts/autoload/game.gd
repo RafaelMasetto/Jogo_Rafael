@@ -11,6 +11,7 @@ extends Node
 ##   --autoplay           the AI controls your company in battles
 ##   --auto-travel        on the map, the company hunts the nearest warband on its own
 ##   --open-town          opens the first town at start
+##   --open-town=KIND     opens the first settlement of that kind (village, town, city, castle) at start
 ##   --quit-on-end        (standalone battle) quits when the battle ends
 ##   --quit-after=S       quits after S seconds and prints a summary
 ##   --screenshot=FILE    saves a screenshot (see --screenshot-delay=S) and quits
@@ -20,7 +21,8 @@ extends Node
 ##   --open-menu=WHICH    opens a window at start (for screenshots): pause, save, load,
 ##                        company, skills (the company's skill tree), quest (the contract window), relations,
 ##                        market (together with --open-town), retreat or sheet (in battle: the first enemy's
-##                        full sheet)
+##                        full sheet), encounter (the nearest warband's), lair (the nearest lair's) or
+##                        game_over (the company's end window, the campaign going on)
 ##                        or options (in the main menu, or with --new-game on the map)
 ##   --lang=CODE          plays in that language this time only (en, pt_BR), without changing the setting
 ##   --retreat-round=N    (with --autoplay) the company retreats on round N of every battle
@@ -120,6 +122,8 @@ var debug_seed := -1
 var autoplay := false
 var auto_travel := false
 var open_town := false
+## --open-town=KIND: the first settlement of that kind (village, town, city, castle) rather than the first one.
+var open_town_kind := ""
 var quit_on_end := false
 var screenshot_path := ""
 var screenshot_delay := 1.5
@@ -178,6 +182,9 @@ func _ready() -> void:
 			auto_travel = true
 		elif arg == "--open-town":
 			open_town = true
+		elif arg.begins_with("--open-town="):
+			open_town = true
+			open_town_kind = arg.get_slice("=", 1)
 		elif arg == "--quit-on-end":
 			quit_on_end = true
 		elif arg == "--new-game":

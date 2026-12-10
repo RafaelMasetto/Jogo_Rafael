@@ -124,10 +124,18 @@ func _ready() -> void:
 			Game.debug_event_choice = 0
 	elif Game.open_town and not world.towns.is_empty():
 		Game.open_town = false
-		_open_town(world.towns[0])
+		var town: Town = world.towns[0]
+		for t in world.towns:  # --open-town=KIND
+			if t.kind == Game.open_town_kind:
+				town = t
+				break
+		_open_town(town)
 		if Game.open_menu == "market":
 			Game.open_menu = ""
-			hud.show_market(world.towns[0])
+			hud.show_market(town)
+	elif Game.open_menu.begins_with("encounter") or Game.open_menu.begins_with("lair") or Game.open_menu == "game_over":
+		_open_test_window(Game.open_menu)
+		Game.open_menu = ""
 	elif Game.open_menu == "company" or Game.open_menu == "skills":
 		var tree := Game.open_menu == "skills"
 		Game.open_menu = ""
@@ -250,6 +258,35 @@ func confirm_lair_attack(lair: Lair) -> void:
 func leave_lair() -> void:
 	modal_open = false
 	hud.close_modal()
+
+
+## --open-menu=encounter[:FACTION], lair[:KIND] or game_over (for screenshots): the nearest warband's or lair's
+## window, or one of that faction or kind made up for the picture (not put on the map); the end window.
+func _open_test_window(which: String) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var wanted := which.get_slice(":", 1) if which.contains(":") else ""
+	if which == "game_over":
+		modal_open = true
+		hud.show_game_over()
+	elif which.begins_with("encounter"):
+		var party: EnemyParty = null
+		for p in world.parties:
+			if wanted == "" or p.faction == wanted:
+				party = p
+				break
+		if party == null:
+			party = EnemyParty.create(-1, 1, rng, wanted if wanted != "" else "bandits")
+		_begin_encounter(party)
+	else:
+		var lair: Lair = null
+		for l in world.lairs:
+			if wanted == "" or l.kind == wanted:
+				lair = l
+				break
+		if lair == null:
+			lair = Lair.create(-1, wanted if Lair.KINDS.has(wanted) else "bandit_camp", world.player_pos, rng)
+		_begin_lair_encounter(lair)
 
 
 func _begin_lair_encounter(lair: Lair) -> void:

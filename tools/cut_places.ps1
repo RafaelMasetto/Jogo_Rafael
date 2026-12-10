@@ -1,0 +1,34 @@
+# Cuts every painting of the places you enter (step 14b) from art_source/gemini/places/ into the strips the
+# game shows, in assets/illustrations/places/ (tools/cut_place.gd: a 3:1 strip, 1080x360, painted, JPEG).
+#
+# Usage, from the project folder:   tools\cut_places.ps1            (every painting)
+#                                   tools\cut_places.ps1 town_west  (only these)
+#
+# $Centers keeps where each strip sits (its middle, 0 the top, 1 the bottom; 0.5 if not listed): raise a
+# picture whose top is cut (a keep, a banner) by giving it a smaller number. $Names gives the game's name
+# to a painting saved under another (a second try kept, say); other tries (town_west_2) are skipped.
+param([string[]]$Only = @())
+
+$Centers = @{
+    castle_heartlands = 0.4; castle_north = 0.4; castle_south = 0.4; castle_east = 0.45
+    city_heartlands = 0.45; town_heartlands = 0.45
+    encounter_orcs = 0.42; lair_orc_warcamp = 0.44
+}
+$Names = @{ lair_wolf_den_snow = 'lair_wolf_den' }
+
+$root = Split-Path $PSScriptRoot -Parent
+$src = Join-Path $root 'art_source/gemini/places'
+$dst = Join-Path $root 'assets/illustrations/places'
+New-Item -ItemType Directory -Force $dst | Out-Null
+$todo = @()
+foreach ($file in Get-ChildItem $src -File | Where-Object { $_.Extension -in '.jpeg', '.jpg', '.png' }) {
+    $name = if ($Names.ContainsKey($file.BaseName)) { $Names[$file.BaseName] } else { $file.BaseName }
+    if ($name -match '_\d+$') { continue }  # another try (town_west_2): only through $Names
+    if ($Only.Count -gt 0 -and $name -notin $Only -and $file.BaseName -notin $Only) { continue }
+    $center = if ($Centers.ContainsKey($name)) { $Centers[$name] } else { 0.5 }
+    $todo += "$($file.FullName)@$center"
+    $todo += (Join-Path $dst "$name.jpg")
+}
+if ($todo.Count -eq 0) { Write-Host 'No paintings to cut.'; exit 1 }
+$godot = Join-Path $root 'tools/godot/Godot_v4.7.2-stable_win64_console.exe'
+& $godot --headless --path $root --script res://tools/cut_place.gd -- @todo 2>&1 | Select-String '->|Could not'

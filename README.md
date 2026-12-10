@@ -692,6 +692,8 @@ scripts/
   ui/ui_style.gd              shared interface style
   ui/skill_icons.gd           the painted skill icons: a skill's or ability's picture, the tier mark, the icon in
                               a tooltip (with ui/icon_tooltip_button.gd)
+  ui/place_pictures.gd        the painted pictures of the places you enter: which one a settlement, warband or
+                              lair shows, as a strip for its window (none if not painted yet)
   ui/main_menu.gd             main menu
   ui/save_slots_list.gd       list of save slots (main menu and pause menu)
   ui/options_view.gd          the Options window (main menu and pause menu)
@@ -706,6 +708,8 @@ assets/units/weapons/         the weapons the figures hold (one PNG each, from P
 assets/units/beasts/          wolves, wargs, giant spiders and the cargo wagon (one PNG per look, from PixelLab)
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons
 assets/illustrations/         large pictures (the main menu backdrop)
+assets/illustrations/places/  the painted pictures of the places you enter, 1080x360 JPEG strips (painted in
+                              Gemini, cut from art_source/gemini/places/ by tools/cut_places.ps1)
 assets/ui/skill_icons/        48 painted skill icons, 48x48: one per skill branch (named after it) and per battle
                               ability (painted in Gemini, cut from art_source/gemini/skill_icons/)
 locale/pt_BR.po               Brazilian Portuguese translation of every text players see
@@ -723,6 +727,10 @@ tools/import_battle_pieces.gd copies the painted battlefield pieces from art_sou
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
 tools/cut_icon_sheet.gd       cuts a painted sheet of icons (a 4x4 grid from Gemini) into one picture per cell:
                               clears the background, crops to the drawing, shrinks (--size=48); see the script
+tools/cut_place.gd            cuts a painted picture (16:9, Gemini) to a 3:1 strip at a chosen height and shrinks
+                              it (Lanczos, kept painted) to 1080x360 JPEG
+tools/cut_places.ps1          runs it over every painting in art_source/gemini/places/ into
+                              assets/illustrations/places/; keeps each strip's height and the renamed tries
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
@@ -746,7 +754,7 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               hovering names in it, picking an ability's target and four ability buttons fitting,
                               each with its icon
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
-                              same seed same world, old worlds, speed)
+                              same seed same world, old worlds, speed, the places' painted pictures)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders)
@@ -939,6 +947,16 @@ The ground, forests, hills and mountains of all three climates have it, and so d
 - **Main menu**: `assets/illustrations/menu_background.png`, a 320x180 PixelLab picture (a grim moor at dusk, a
   gibbet, a castle on a misty hill, a muddy road along the bottom) drawn at 4 screen pixels per art pixel; the
   company and a warband stand on its road. Without it, the menu draws a piece of code map.
+- **The places you enter** (step 14b): a painted picture across the top of each window the company walks into:
+  the settlement window (its kind and region: village, town, city or castle in the Heartlands, North, West,
+  East, South or Desert style), a band of the tavern above its recruits, the market (a castle's quartermaster),
+  the encounter with each faction's warband, each kind of lair and the company's end. 40 in all, painted by the
+  owner in Gemini from `art_source/gemini/places_prompts.md` and saved in `art_source/gemini/places/`; then
+  `powershell -ExecutionPolicy Bypass -File tools\cut_places.ps1` cuts each to a 3:1 strip (1080x360 JPEG, kept
+  painted like the skill icons, not snapped to the palette) in `assets/illustrations/places/`. Its table
+  `$Centers` raises a strip whose top was cut (a keep, a banner); `$Names` gives the game's name to a try saved
+  under another. The windows show the strip covering their box, smoothly filtered (`PlacePictures`); a place not
+  painted yet shows no picture. Painted so far: 35 (all but the four desert settlements and the company's end).
 - **Gemini**: `tools\gemini_image.ps1` paints large illustrations with Google's Gemini API (`-ListModels` lists the
   picture models; `-Prompt TEXT -Out FILE.png [-Model NAME] [-Aspect 16:9]` paints one and saves the prompt beside
   it). It reads the key from the `GEMINI_API_KEY` environment variable of the Windows user, never prints it and
@@ -1000,7 +1018,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--autoplay`: the AI controls your company in battles
 - `--seed=N`: always repeats the same map and the same combatants
 - `--speed=N`: speeds up the game
-- `--open-town`: opens the first town on startup
+- `--open-town`: opens the first town on startup; `--open-town=KIND` the first settlement of that kind
+  (`village`, `town`, `city`, `castle`)
 - `--quit-after=S`: closes after S seconds and prints a summary
 - `--quit-on-end`: (standalone battle) closes when the battle ends
 - `--screenshot=FILE.png --screenshot-delay=S`: saves a screenshot and closes
@@ -1011,7 +1030,15 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `--screenshot`); `skills` opens the company window on the skill tree; `quest` opens the contracts journal;
   `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
-- `--event=ID`: with `--new-game`, opens that event on the map at once (`town_fair`, `road_man_in_ditch`...: the ids in`n  `Events.EVENTS`; a settlement event happens at the first settlement); `--event-choice=N` then picks its choice N,`n  to show the result page`n- `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
+- `--open-menu=encounter[:FACTION]`, `lair[:KIND]`, `game_over`: with `--new-game`, opens the window of the first
+  warband (of that faction: `bandits`, `orcs`, `goblins`, `undead`, `wolves`, `spiders`) or lair (of that kind:
+  `bandit_camp`, `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`) on the map, or one made
+  up for the picture if the map has none; `game_over` the company's end window. For screenshots of the places'
+  pictures: `-- --new-game --open-menu=encounter:wolves`
+- `--event=ID`: with `--new-game`, opens that event on the map at once (`town_fair`, `road_man_in_ditch`...: the ids in
+  `Events.EVENTS`; a settlement event happens at the first settlement); `--event-choice=N` then picks its choice N,
+  to show the result page
+- `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
 - `--world=PRESET`: the world preset for `--new-game` and the setup screen (`small`, `medium`, `large`,
   `frozen_north`, `civilized`, `wild_lands`; default `medium`)
 - `--world-seed=N`: the world's seed (the same seed gives the same map)

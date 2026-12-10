@@ -31,9 +31,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   2026-12-10) and split into 15a-15f: 15a (the mood) and 15b (the event system and its window, the first
   twelve events) are done (2026-12-10); **next is 15c, the company's people** (the choices for a background, trait
   or race, events about a member, the desertion event), with its texts written first in `docs/event_texts.md`,
-  batch 2: **written (2026-12-10), waiting on the owner's review** (nine events: the quarrel, harvest home, the
-  desertion, the sweetheart, the old crime, the challenge, the Alp, the old wound, bad meat; the new effects and
-  conditions they need are listed at the top of the batch). After the review: build 15c, then their picture prompts. Still open from
+  batch 2: written and approved by the owner (2026-12-10). **15c is half built** (stopped on the owner's word,
+  2026-12-10): done, the choices opened by a member's background, trait or race (`Events.open_choices`, the
+  `[Hunter] Ada` label, `{name2}`-`{name4}` and `{2:o|a}`, effects aimed at a slot), with batch 1's nine people choices,
+  translated and tested. **Not done yet**, in this order: (1) the new effects and conditions of batch 2 (`leave`,
+  `desert`, `wage`, `trait`, `hire`, `hurt`/`hurt_some`, `gold_var`, `flag`, `mood_others`; amounts `{raise}`,
+  `{bonus}`, `{fine}`, `{price}`; `{recruit}` and `{r:him|her}`; `{crime}` and `{house}`; who-filters and `once_each`;
+  `needs` region, members, visited, not_start; `chance_if`, `chance_vs`; a place list), members kept while away and
+  their return, `joined_day`, visits and flags in the save (version 27), and no more leaving on an unpaid payday;
+  (2) the nine events: already written in `Events.BATCH_2` (not in the game), to move into `EVENTS` and translate
+  from `docs/event_texts.md`; (3) tests, window shots, README; then their picture prompts. Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.

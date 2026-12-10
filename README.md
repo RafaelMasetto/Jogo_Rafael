@@ -67,6 +67,15 @@ or just open `project.godot` in an installed Godot 4.7.
   archer by their Aim). Then a result page: what happened and a plain list of what changed (gold, reputation,
   Glory, mood, XP, an injury, time lost, a newcomer, a place marked on the map), and *Continue*, or *To arms!* when
   it turns into a fight on the spot. Some events have a second page of choices. The log keeps a line for each.
+  - **Choices from the company's people** (step 15c): some choices show only when a member has a background, trait
+    or race that fits, and their button says who and why: *[Hunter] Ada knows wolves.*, *[Farsighted] Brokk watches
+    the trees.*, in the member's form in Portuguese (*[Caçadora]*). That member is the one the choice is about: the
+    XP, mood or wound go to them. A choice marked *distinct* never falls to the member the event already names (the
+    one the bully picked on cannot be the one who stands up to him). Batch 1 has nine: the Blacksmith mends the axle,
+    the Hunter or Poacher follows the stag, the Farsighted (or Keen-eyed, Sharp-eyed) sees the ambush in the ditch,
+    the Hunter keeps the wolves off, the Retired mercenary drills the young ones, the Thief watches the stranger's
+    hands, the Beggar knows the beggar child's game, the Pit fighter takes on the bully, the Shepherd talks to the
+    scavengers.
   - **How often** (*draft*, `Events`): never within a day of the last event; after that, on the road or at camp the
     chance grows with every day (about one every two to three days); entering a settlement or winning a battle
     rolls a 1 in 4. Each event has its own cooldown (20 to 40 days) and its own conditions (a road, forest, hills

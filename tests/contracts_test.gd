@@ -203,7 +203,7 @@ func _test_mood() -> void:
 ## fights, names in both languages and saves.
 func _test_events() -> void:
 	var effects := ["gold", "gold_each", "half_loot", "rep", "rep_house", "glory", "mood", "mood_all", "xp", "xp_young",
-		"injury", "injury_some", "time", "recruit", "fight", "reveal_lair", "lose_weapon"]
+		"injury", "injury_some", "time", "recruit", "fight", "reveal_lair", "lose_weapon", "mood_young", "reveal_party"]
 	var data_ok := true
 	var places := {}
 	for id in Events.EVENTS:
@@ -315,7 +315,9 @@ func _test_events() -> void:
 	_check(Game.gold == 0, "a loss never takes more gold than the company has")
 	Game.end_event()
 
-	# Pages, a recruit and a fight.
+	# Pages, a recruit and a fight (nobody with sharp eyes, whose own choice would come first).
+	for m in Game.company:
+		m.traits = m.traits.filter(func(t): return not t in ["farsighted", "keen_eyed", "sharp_eyed"])
 	Game.start_event("road_man_in_ditch")
 	Game.event_now["state"] = "real"
 	var size := Game.company.size()
@@ -365,6 +367,8 @@ func _test_events() -> void:
 	_check(world.lairs.is_empty() or not r["reveal"].is_empty(), "a lair revealed is marked on the map")
 	Game.end_event()
 
+	_test_people_choices(town)
+
 	# Saves.
 	Game.event_days = {"town_fair": 7, "no_such_event": 3}
 	Game.days_since_event = 1.75
@@ -377,6 +381,55 @@ func _test_events() -> void:
 	saved.erase("days_since_event")
 	Game.apply_save_dict(saved)
 	_check(Game.event_days.is_empty() and Game.days_since_event == 0.0, "an older save: no event yet")
+
+
+## Step 15c: choices opened by a member's background, trait or race. They show only when someone has it, name that
+## member ({name2}) on the button with what opened it, in the member's form, and their effects reach that member.
+func _test_people_choices(town: Town) -> void:
+	for m in Game.company:
+		m.background_id = "militiaman"
+		m.traits = []
+		m.mood = 50
+	Game.start_event("camp_wolves")
+	_check(not Events.choice_texts(Game.event_now).any(func(t): return str(t).contains("knows wolves")),
+		"no hunter in the company: the hunter's choice is not shown")
+	Game.end_event()
+	var hunter: Combatant = Game.company[1]
+	hunter.background_id = "hunter"
+	hunter.sex = "female"
+	Game.start_event("camp_wolves")
+	var texts := Events.choice_texts(Game.event_now)
+	_check(texts[0] == "[%s] %s knows wolves." % [GameData.background_name("hunter", true), hunter.display_name],
+		"a hunter: the choice comes first, with her background and her name (%s)" % texts[0])
+	Loc.set_language("pt_BR", false)
+	_check(str(Events.choice_texts(Game.event_now)[0]).begins_with("[Caçadora] "), "in Portuguese, in the woman's form")
+	Loc.set_language("en", false)
+	var xp_before := hunter.xp
+	var r := Game.event_choose(0)
+	_check(hunter.mood == 54 and hunter.xp > xp_before, "its effects reach the hunter, not someone else")
+	_check(r["lines"].any(func(l): return str(l).begins_with(hunter.display_name)), "the result names her")
+	Game.end_event()
+	# A trait opens a choice too; "distinct": never the member the event is already about.
+	var sharp: Combatant = Game.company[2]
+	sharp.traits = ["farsighted"]
+	Game.start_event("road_man_in_ditch")
+	Game.event_now["state"] = "bait"
+	_check(str(Events.choice_texts(Game.event_now)[0]).begins_with("[%s] %s" % [GameData.trait_name("farsighted"), sharp.display_name]),
+		"a farsighted member watches the trees")
+	r = Game.event_choose(0)
+	_check(r["next"] and Events.choice_texts(Game.event_now).size() == 2 and r["fight"].is_empty(), "the ambush is seen: a page, no fight yet")
+	Game.end_event()
+	var fighter: Combatant = Game.company[3]
+	fighter.background_id = "pit_fighter"
+	fighter.sex = "male"
+	Game.start_event("tavern_bully", {"town": town})
+	Game.event_now["name"] = fighter.display_name
+	Game.event_now["choices"] = Events.open_choices(Events.EVENTS["tavern_bully"]["choices"], Game.event_now)
+	_check(not Events.choice_texts(Game.event_now).any(func(t): return str(t).contains("stands up")),
+		"distinct: the pit fighter the bully picked on cannot be the one who stands up")
+	Game.end_event()
+	_check(Events.fill("{2:o|a}{o|a}", {"name": hunter.display_name, "name2": fighter.display_name}) == "oa",
+		"{2:o|a} takes {name2}'s sex, {o|a} {name}'s")
 
 
 ## Is there a label (or button) with this text anywhere under "node"?

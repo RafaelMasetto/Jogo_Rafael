@@ -5803,3 +5803,83 @@ msgstr "os emboscadores"
 
 msgid "To arms!"
 msgstr "Às armas!"
+
+# ---- Step 15c: choices opened by a member's background, trait or race (batch 1's)
+
+msgid "Mood of those of level %d or less: %+d"
+msgstr "Ânimo de quem tem nível %d ou menos: %+d"
+
+msgid "{name2} has a look at the axle."
+msgstr "{name2} dá uma olhada no eixo."
+
+msgid "{name2} wedges the axle, binds it with wire from the merchant's own load, and has the wheel back on before the merchant has finished thanking the gods. He pays double, out of sheer surprise."
+msgstr "{name2} calça o eixo, amarra-o com arame da própria carga do mercador e recoloca a roda antes que ele termine de agradecer aos deuses. Ele paga em dobro, de puro espanto."
+
+msgid "{name2} follows the tracks."
+msgstr "{name2} segue os rastros."
+
+msgid "{name2} comes back at dusk with the stag across the shoulders. That night the company eats like lords."
+msgstr "{name2} volta ao anoitecer com o cervo nos ombros. Naquela noite a companhia come como nobres."
+
+msgid "{name2} brings back the stag, and news: the boot prints lead to a camp of armed men, not far."
+msgstr "{name2} traz o cervo e uma notícia: as pegadas de bota levam a um acampamento de homens armados, não muito longe."
+
+msgid "{name2} watches the trees."
+msgstr "{name2} observa as árvores."
+
+msgid "{name2} sees it: the glint of an arrowhead between the leaves, then another. The man in the ditch sees that {name2} has seen, and stops moaning."
+msgstr "{name2} vê: o brilho de uma ponta de flecha entre as folhas, depois outra. O homem na vala percebe que {name2} viu e para de gemer."
+
+msgid "Charge the trees before they shoot."
+msgstr "Investir contra as árvores antes que atirem."
+
+msgid "The company goes at the trees at a run, before the bows are drawn."
+msgstr "A companhia avança correndo contra as árvores, antes que os arcos sejam retesados."
+
+msgid "Go back and around."
+msgstr "Voltar e dar a volta."
+
+msgid "The company turns back and takes the long way round. Nobody says it, but they were not fools today."
+msgstr "A companhia dá meia-volta e pega o caminho mais longo. Ninguém diz, mas hoje ninguém fez papel de bobo."
+
+msgid "{name2} watches the trees a long while. Nothing moves. Only a hurt man, then: a carter from {settlement}, robbed of his mule and his wages. When his wound is bound he looks at the company's weapons a long time.\n\"I can't go home with nothing,\" he says."
+msgstr "{name2} observa as árvores por um bom tempo. Nada se mexe. É só um homem ferido, então: um carroceiro de {settlement}, roubado da mula e do salário. Com o ferimento enfaixado, ele olha por muito tempo para as armas da companhia.\n— Não posso voltar para casa sem nada — diz ele."
+
+msgid "{name2} knows wolves."
+msgstr "{name2} conhece lobos."
+
+msgid "{name2} piles green wood on the fire for smoke, then walks out to the edge of the light, shouting and clashing two pans together. The eyes go out one by one."
+msgstr "{name2} joga lenha verde na fogueira para fazer fumaça, depois caminha até a borda da luz, gritando e batendo duas panelas. Os olhos se apagam um a um."
+
+msgid "{name2} gets them up for drills instead."
+msgstr "{name2} os põe para treinar em vez disso."
+
+msgid "\"Stories don't block a spear,\" says {name2}, and has them on their feet with sticks until the fire dies. They hate it. They learn."
+msgstr "— História não segura lança — diz {name2}, e os mantém de pé com varas até o fogo morrer. Eles odeiam. Eles aprendem."
+
+msgid "{name2} keeps an eye on her hands."
+msgstr "{name2} fica de olho nas mãos dela."
+
+msgid "She sees {name2} watching and smiles with all four teeth. Her story, this time, is a good one."
+msgstr "Ela vê {name2} observando e sorri com os quatro dentes. A história dela, desta vez, é boa."
+
+msgid "{name2} knows this game."
+msgstr "{name2} conhece esse jogo."
+
+msgid "{name2} crouches and asks the child a few quiet questions. A man takes the begging children's coins at the end of each day. {name2} takes the child to the temple, and has a word with the town watch about the man."
+msgstr "{name2} se agacha e faz à criança algumas perguntas baixinho. Um homem recolhe as moedas das crianças pedintes ao fim de cada dia. {name2} leva a criança ao templo e tem uma conversa com a guarda sobre o homem."
+
+msgid "{name2} stands up."
+msgstr "{name2} se levanta."
+
+msgid "It is over in three blows, and the first two are the bully's. The room cheers, and the bets come {name2}'s way."
+msgstr "Acaba em três golpes, e os dois primeiros são do valentão. O salão comemora, e as apostas vão para {name2}."
+
+msgid "The bully is better than he looks. {name2} wakes up on the floor, to laughter."
+msgstr "O valentão é melhor do que parece. {name2} acorda no chão, sob risadas."
+
+msgid "{name2} knows these people."
+msgstr "{name2} conhece essa gente."
+
+msgid "{name2} walks over and talks with them, calling each by name. That evening they come back with bread, cheese and a cask of cider."
+msgstr "{name2} vai até eles e conversa chamando cada um pelo nome. À noite eles voltam com pão, queijo e um barril de sidra."

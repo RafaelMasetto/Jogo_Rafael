@@ -1,0 +1,366 @@
+# The places you enter: Gemini prompts (step 14b)
+
+A painted picture at the top of each window the company walks into. The owner paints them in Gemini by hand
+with these prompts (the rule in `CLAUDE.md`); Claude crops, shrinks and places them in the windows.
+
+40 pictures in all:
+
+| Set | Pictures | Window |
+|---|---|---|
+| Settlements | 24: village, town, city and castle in each of the six regions | the settlement window |
+| Inside a settlement | 3: tavern, market, quartermaster | the tavern list, the market, a castle's quartermaster |
+| Warbands met on the road | 6: bandits, orcs, goblins, the undead, wolves, giant spiders | the encounter window |
+| Lairs | 6: bandit camp, orc warcamp, goblin den, undead barrow, wolf den, spider nest | the lair window |
+| The end | 1: the company's end | the game-over window |
+
+## Start with the test (three pictures)
+
+The plan: each part of step 14 starts with a small test the owner approves, to settle the size, the look and how
+they sit in the windows. Paint these three first, one of each kind of window:
+
+1. `town_heartlands` (a settlement),
+2. `tavern` (an inside),
+3. `encounter_bandits` (a warband on the road).
+
+Then, when they are approved, the rest in any order.
+
+## Where the pictures go
+
+Save each as a PNG or JPEG, at the size Gemini gives, in `art_source/gemini/places/`, named as in the headings
+below (`town_heartlands.png`, `encounter_orcs.jpeg`...). Several tries of one: `town_heartlands_2.png`...
+
+## Tips for Gemini
+
+- Ask for a **wide 16:9 picture**. The windows will show a **wide strip** of it (about 3:1), so the prompts keep
+  the subject in the middle band: the top and the bottom may be cropped.
+- If it writes words, letters or signs, answer: *"The same picture with no text, letters or signs anywhere."*
+- For every picture after the first one you keep, give Gemini that first picture and say *"in exactly the same
+  painting style, palette and light as this picture"*: that keeps the 40 alike.
+- The banners are plain on purpose: a settlement belongs to a noble house whose colours the game knows, so the
+  picture must not paint other colours on them.
+
+## The style (the same at the start of every prompt)
+
+> A wide 16:9 painted illustration for a grim, low-fantasy mercenary game. Painted style: detailed but
+> restrained, clear shapes, visible brushwork, a clear light side and shadow side, deep shadows. Dark, muted,
+> weathered colours: soot, mud, dark timber, wet grey stone, worn iron, dull brass; deep red only for blood.
+> Cold overcast daylight unless the scene says firelight. Grim, bleak, weathered, muddy, crooked, sagging, cold;
+> nothing lush, bright, cheerful or heroic. A plain, worn medieval world with a little folklore, no high magic.
+> Keep the main subject in the middle band of the picture, with calm sky or ground above and below it that
+> can be cropped away. No text, no letters, no signs with writing, no borders, no frames, no interface. Any
+> banners or flags are plain undyed cloth with no emblem.
+
+## Settlements (24)
+
+The company arrives at the settlement along the road: every picture is seen from the road outside, at about
+eye level, a little above, with the settlement filling the middle of the picture.
+
+The kinds, the same in every region:
+
+- **village**: a poor hamlet of a few houses around a muddy yard, a fence or palisade, chimney smoke;
+- **town**: a walled market town seen at its gate, roofs crowded behind the wall, one taller building;
+- **city**: a large walled city, high walls and towers and a gatehouse, many roofs and spires behind them;
+- **castle**: a fortress on a rise above the road, its walls and keep, a plain banner on the keep.
+
+### Heartlands (the plain style)
+
+The Heartlands: human kingdoms, walled towns, dark forests and mines (Germanic folklore).
+
+**`village_heartlands`**
+> [the style above]
+>
+> A poor hamlet in a dark forest clearing, seen from the muddy road: four small dark timber hovels with sagging
+> soot-stained thatched roofs, a crooked wooden palisade, a muddy yard with a well and a cart, thin chimney smoke,
+> dark fir forest behind, overcast sky.
+
+**`town_heartlands`** (test)
+> [the style above]
+>
+> A walled market town seen from the road at its gate: a rough stone wall and a squat gate tower with the gate
+> open, crowded dark half-timbered houses with dull red and grey roofs behind the wall, a squat stone church tower
+> above them, a gibbet beside the road, muddy ruts, overcast sky.
+
+**`city_heartlands`**
+> [the style above]
+>
+> A large walled city seen from the road: thick soot-blackened grey stone walls with round towers and a great
+> gatehouse, dozens of crowded dark houses with red and slate roofs rising behind them, a tall dark cathedral
+> spire in the middle, carts and a few small figures at the gate, overcast sky.
+
+**`castle_heartlands`**
+> [the style above]
+>
+> A grim stone castle on a rocky rise above the road: a square crenellated keep of dark weathered stone, a curtain
+> wall with two corner towers, a plain undyed banner on the keep, a winding track up to the gate, bare trees,
+> overcast sky.
+
+### North (Norse)
+
+Fjords, snow, barrows and raiders' halls.
+
+**`village_north`**
+> [the style above]
+>
+> A poor Norse hamlet by a grey fjord, seen from the snowy track: three dark timber longhouses with turf roofs
+> dusted with grey snow, a log fence, drying racks with fish, smoke from the roof holes, dark mountains behind,
+> cold grey sky.
+
+**`town_north`**
+> [the style above]
+>
+> A Norse market town seen from the snowy road at its gate: a palisade of sharpened logs with a timber gate tower,
+> crowded longhouses with turf and shingle roofs behind it, a large carved hall with dragon-head gables above
+> them, a frozen fjord beyond, cold grey sky.
+
+**`city_north`**
+> [the style above]
+>
+> A great Norse stronghold town seen from the road: a high double palisade of logs on an earth bank with timber
+> towers and a great gate, many longhouses and carved halls with dragon-head gables crowded inside, smoke over
+> the roofs, snowy mountains and a fjord behind, cold grey sky.
+
+**`castle_north`**
+> [the style above]
+>
+> A Norse lord's seat on a rocky rise above the road: a huge timber great hall with carved dragon-head gables, in
+> a ring of sharpened logs, a plain undyed banner on a pole, snow on the roofs, a frozen track up to the gate,
+> cold grey sky.
+
+### West (Celtic)
+
+Misty moors, standing stones and sea cliffs.
+
+**`village_west`**
+> [the style above]
+>
+> A poor Celtic hamlet on a misty moor, seen from the track: three round stone houses with conical thatched
+> roofs, a dry-stone wall ring, peat smoke, a lone standing stone nearby, low mist, grey sky.
+
+**`town_west`**
+> [the style above]
+>
+> A Celtic market town seen from the road at its gate: an earth bank topped with a dry-stone wall and a timber
+> gate, crowded round houses with conical thatched roofs behind it, a larger round hall in the middle, standing
+> stones on the hill behind, low mist over the moor, grey sky.
+
+**`city_west`**
+> [the style above]
+>
+> A large Celtic hill town seen from the road: rings of earth banks and dry-stone walls climbing a hill, dozens
+> of round thatched houses crowded inside, a great round hall on the summit, a stone gate passage, sea cliffs
+> and mist beyond, grey sky.
+
+**`castle_west`**
+> [the style above]
+>
+> A tall round stone broch tower on a rocky headland above the road, dry-stone walls with no mortar, a ring wall
+> around it, a plain undyed banner on a pole, the grey sea and cliffs behind, mist, grey sky.
+
+### East (Slavic)
+
+Endless forests and rivers, the steppe beyond.
+
+**`village_east`**
+> [the style above]
+>
+> A poor Slavic hamlet at the edge of a dark birch and pine forest, seen from the muddy road: three dark log
+> houses with carved gables and shingle roofs, a wattle fence, a small wooden well with a sweep pole, smoke,
+> overcast sky.
+
+**`town_east`**
+> [the style above]
+>
+> A Slavic market town seen from the road at its gate: a log wall with a wooden gate tower with a pointed roof,
+> crowded dark log houses with carved gables behind it, a wooden church with small onion domes above them, a
+> river behind, overcast sky.
+
+**`city_east`**
+> [the style above]
+>
+> A large Slavic fortified city seen from the road: high log walls with many wooden towers with pointed roofs and
+> a great gate tower, dozens of log houses crowded inside, several wooden churches with dark onion domes, a wide
+> river beside it, overcast sky.
+
+**`castle_east`**
+> [the style above]
+>
+> A tall dark log keep on an earth mound above the road, carved gables and a steep shingle roof, a log wall
+> around it, a plain undyed banner on the keep, the dark forest behind, overcast sky.
+
+### South (Greco-Roman)
+
+Sun-baked hills and the ruins of a fallen empire.
+
+**`village_south`**
+> [the style above]
+>
+> A poor southern hamlet on a dry hillside, seen from the dusty road: three cracked whitewashed houses with faded
+> terracotta roofs, a low stone wall, dry olive trees, a broken old column by the road, hazy pale sky (still
+> muted, no bright sun).
+
+**`town_south`**
+> [the style above]
+>
+> A southern market town seen from the road at its gate: a crumbling pale stone wall with a square gate tower,
+> crowded whitewashed houses with faded terracotta roofs behind it, an old columned temple above them, dry hills
+> and cypress trees behind, hazy pale sky.
+
+**`city_south`**
+> [the style above]
+>
+> A large old southern city seen from the road: high pale stone walls patched with newer stone, an old arched
+> gate, many terracotta roofs, columned temples and a broken aqueduct behind them, the ruins of a fallen empire
+> around, hazy pale sky.
+
+**`castle_south`**
+> [the style above]
+>
+> A pale stone citadel on a rocky hill above the road, square towers and crumbling walls built on older ruins,
+> broken columns at its foot, a plain undyed banner on the highest tower, dry hills, hazy pale sky.
+
+### Desert (Arabian and Persian)
+
+Dunes, oasis city-states and buried tombs.
+
+**`village_desert`**
+> [the style above]
+>
+> A poor desert hamlet by a failing oasis, seen from the sandy track: three sun-bleached flat-roofed adobe houses,
+> a mud-brick wall, a dry well, a few dead and dying palms, dunes behind, dusty pale sky.
+
+**`town_desert`**
+> [the style above]
+>
+> A desert market town seen from the road at its gate: a mud-brick wall with a tall gate, crowded flat-roofed adobe
+> houses behind it, a mud-brick tower above them, palms, dunes behind, dusty pale sky.
+
+**`city_desert`**
+> [the style above]
+>
+> A large desert city-state seen from the road: high mud-brick walls with square towers and a great arched gate,
+> many flat-roofed houses crowded inside, a few domes and a tall slender tower, an oasis with palms beside it,
+> dunes, dusty pale sky.
+
+**`castle_desert`**
+> [the style above]
+>
+> A mud-brick fortress on a rocky rise above the road, thick sloping walls with square towers, narrow windows, a
+> plain undyed banner on the highest tower, sand drifting against the walls, dusty pale sky.
+
+## Inside a settlement (3)
+
+**`tavern`** (test)
+> [the style above]
+>
+> Inside a grim roadside tavern, lit by firelight: a low smoky room with dark timber beams, a big hearth fire,
+> rough tables and benches, hard-faced mercenaries in worn quilted jackets and hoods drinking and talking in small
+> groups, a tired innkeeper behind a plank counter, tankards, candles, warm firelight and deep shadows.
+
+**`market`**
+> [the style above]
+>
+> A muddy market square in a grim walled town: stalls with patched awnings selling old weapons, mended mail,
+> leather boots, sacks and tools, a smith's stall with a glowing forge, a few townsfolk and a guard, dark
+> half-timbered houses around the square, overcast sky.
+
+**`quartermaster`**
+> [the style above]
+>
+> Inside a castle's armoury, lit by a brazier and a high narrow window: racks of spears, swords and shields,
+> mail shirts on wooden stands, helmets on shelves, a grim old quartermaster at a table with a ledger, cold stone
+> walls, firelight and cold daylight mixing.
+
+## Warbands met on the road (6)
+
+Every picture: the warband in the road ahead, coming at the viewer or blocking the way, seen at about eye level,
+the menace clear.
+
+**`encounter_bandits`** (test)
+> [the style above]
+>
+> A band of ragged bandits blocking a muddy forest road: six hard men in worn quilted jackets, hoods and patched
+> leather, armed with short swords, axes, a spear and a crossbow, their leader in front with a hand axe, a felled
+> tree across the road behind them, dark forest, overcast sky.
+
+**`encounter_orcs`**
+> [the style above]
+>
+> An orc war party coming up a road across the cold steppe: big heavy-shouldered orcs in bone plates and hide
+> straps, horned iron helmets, fur boots, carrying heavy cleavers, crude axes and spiked clubs, one with a horn
+> bow, a crude bone standard, dust and grey sky.
+
+**`encounter_goblins`**
+> [the style above]
+>
+> A gang of goblins swarming out of the ditches beside a road in the hills: small hunched goblins in patched
+> jerkins and rag foot wraps, red caps, with rusty shivs, crude stick spears and sickles, one with a tiny bow,
+> grinning, sneaky, overcast sky.
+
+**`encounter_undead`**
+> [the style above]
+>
+> The restless dead on a road at dusk by an old burial mound: skeletons in rusted mail and rotting cloth, a big
+> draugr in front with a Norse spectacle helm and a bearded axe, rusted swords and an old spear, cold mist,
+> dead grass, a pale cold light.
+
+**`encounter_wolves`**
+> [the style above]
+>
+> A wolf pack on a snowy forest road at dusk: five lean grey wolves with bared teeth circling ahead, a huge dark
+> warg leading them, their breath steaming, dark pines, cold grey light.
+
+**`encounter_spiders`**
+> [the style above]
+>
+> Giant spiders dropping onto a forest road from the trees: three spiders as big as dogs and a huge bloated
+> broodmother behind them, thick grey webs strung between the trunks, a wrapped body hanging in the webs, gloom,
+> cold green-grey light.
+
+## Lairs (6)
+
+Every picture: the lair seen from cover, a little above, at the moment the company is about to attack it.
+
+**`lair_bandit_camp`**
+> [the style above]
+>
+> A bandit camp in a forest hollow: ragged tents and lean-tos around a campfire, a crude palisade of stakes,
+> stolen crates and barrels, a lookout on a platform in a tree, smoke, evening firelight against a dark forest.
+
+**`lair_orc_warcamp`**
+> [the style above]
+>
+> An orc warcamp on the steppe: hide tents and a big ugly hall of logs and bones, a ring of sharpened stakes with
+> skulls on them, a crude bone totem, fires and smoke, dark storm clouds.
+
+**`lair_goblin_den`**
+> [the style above]
+>
+> A goblin den at the mouth of an old mine in a hillside: a dark tunnel propped with rotten timbers, heaps of
+> junk and stolen things, crude spiked barricades, little fires inside, a rusty cart on rails, gloomy overcast
+> sky.
+
+**`lair_undead_barrow`**
+> [the style above]
+>
+> An ancient burial mound in a bleak moor: a grassy barrow with a dark stone doorway framed by great slabs,
+> standing stones around it, an open broken grave, cold mist on the ground, a pale cold light, dead trees.
+
+**`lair_wolf_den`**
+> [the style above]
+>
+> A wolf den in a rocky slope in a snowy pine forest: a dark hollow under the roots and boulders, gnawed bones
+> scattered in the snow, paw tracks, eyes glinting in the dark, cold grey light.
+
+**`lair_spider_nest`**
+> [the style above]
+>
+> A giant spider nest in a dead forest: thick grey webs covering the trees like sheets, wrapped bodies hanging
+> from them, egg sacs, a dark hole in the ground at the centre, gloom, cold green-grey light.
+
+## The end (1)
+
+**`game_over`**
+> [the style above]
+>
+> The end of a mercenary company: an abandoned battlefield at dusk, a torn plain banner lying in the mud, a broken
+> sword stuck in the ground, crows on dropped shields and helmets, smoke on the horizon, a cold grey light.

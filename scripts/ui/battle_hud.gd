@@ -19,6 +19,8 @@ signal sheet_requested(unit: BattleUnit)
 const SIDE_PANEL_WIDTH := 456.0
 const TOP_BAR_HEIGHT := 68.0
 const BOTTOM_BAR_HEIGHT := 112.0
+## The painted icon on an ability button (step 14a).
+const ABILITY_ICON := 28
 ## The turn order in the top bar: where it starts (after the title and the round) and the room each
 ## portrait takes, separation included.
 const QUEUE_LEFT := 430.0
@@ -354,6 +356,13 @@ func set_abilities(list: Array) -> void:
 		b.tooltip_text = tr("%s (%d AP)\n%s") % [a["name"], a["ap"], a["desc"]] + "\n" + tr("Key: %d") % (i + 1)
 		if reason != "":
 			b.tooltip_text += "\n" + tr("Not now: %s") % reason
+		# Its painted icon (step 14a) on the button, and bigger in the tooltip.
+		var pic := SkillIcons.ability_icon(id)
+		if pic != null:
+			b.icon = pic
+			b.add_theme_constant_override("icon_max_width", ABILITY_ICON)
+			b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			SkillIcons.give_tooltip_icon(b, pic)
 		b.pressed.connect(func(): ability_requested.emit(id))
 		_ability_box.add_child(b)
 

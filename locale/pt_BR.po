@@ -2425,7 +2425,7 @@ msgstr "Ataques livres contra ele acertam 25% menos."
 
 #. data table: talent shieldbearer
 msgid "Shieldbearer"
-msgstr "Escudeiro"
+msgstr "Porta-escudo"
 
 #. data table: talent shieldbearer
 msgid "The shield defends 50% more and Shield Wall costs 2 AP less."
@@ -4642,7 +4642,7 @@ msgid "No traits."
 msgstr "Nenhum traço."
 
 msgid "Tough"
-msgstr "Robusto"
+msgstr "Parrudo"
 
 msgid "+5 Health."
 msgstr "+5 de Vida."
@@ -4761,7 +4761,7 @@ msgstr "Contenta-se com um quarto a menos de salário."
 # Traits whose Portuguese name changes for a woman (the rest keep the plain form: Valente, Frágil...).
 msgctxt "female"
 msgid "Tough"
-msgstr "Robusta"
+msgstr "Parruda"
 
 msgctxt "female"
 msgid "Quick"
@@ -4810,3 +4810,478 @@ msgstr "Proeza %s: sobe de %d a %d a cada nível."
 
 msgid "Health %s · Attack %s · Defense %s · Aim %s · Initiative %s · Armor %d · Resolve %s"
 msgstr "Vida %s · Ataque %s · Defesa %s · Pontaria %s · Iniciativa %s · Armadura %d · Determ. %s"
+
+# ---- Step 12e: more backgrounds, traits and skills
+
+msgid "Only someone of another background or race can learn this."
+msgstr "Só alguém de outra origem ou raça pode aprender isto."
+
+msgid "Gravedigger"
+msgstr "Coveiro"
+
+msgid "Gravediggers"
+msgstr "Coveiros"
+
+msgid "Buried the dead of plague and war. Nothing on a battlefield frightens them any more."
+msgstr "Enterrou os mortos da peste e da guerra. Nada num campo de batalha assusta mais."
+
+msgid "Pit fighter"
+msgstr "Lutador de arena"
+
+msgid "Pit fighters"
+msgstr "Lutadores de arena"
+
+msgid "Fought for the crowd's coin in the pits. Hard to put down, and it shows."
+msgstr "Lutou nas arenas pelas moedas da multidão. Difícil de derrubar, e dá para ver."
+
+msgid "Poacher"
+msgstr "Caçador furtivo"
+
+msgid "Poachers"
+msgstr "Caçadores furtivos"
+
+msgid "Took the lord's deer by moonlight. A sure shot and a light step."
+msgstr "Abatia os cervos do senhor ao luar. Tiro certeiro e passo leve."
+
+msgid "Caravan hand"
+msgstr "Carreteiro"
+
+msgid "Caravan hands"
+msgstr "Carreteiros"
+
+msgid "Drove wagons from town to town and saw off more than one ambush."
+msgstr "Conduziu carroças de cidade em cidade e repeliu mais de uma emboscada."
+
+msgctxt "female"
+msgid "Gravedigger"
+msgstr "Coveira"
+
+msgctxt "female"
+msgid "Pit fighter"
+msgstr "Lutadora de arena"
+
+msgctxt "female"
+msgid "Poacher"
+msgstr "Caçadora furtiva"
+
+msgctxt "female"
+msgid "Caravan hand"
+msgstr "Carreteira"
+
+msgid "-1 damage with every blow."
+msgstr "-1 de dano em todo golpe."
+
+msgid "Hot-headed"
+msgstr "Esquentado"
+
+msgid "+5 to hit in melee, -5 Resolve."
+msgstr "+5 para acertar corpo a corpo, -5 de Determinação."
+
+msgid "+3 to hit with bows and crossbows, +5 Resolve."
+msgstr "+3 para acertar com arcos e bestas, +5 de Determinação."
+
+msgid "Nervous"
+msgstr "Nervoso"
+
+msgid "+5 Initiative, -5 Resolve."
+msgstr "+5 de Iniciativa, -5 de Determinação."
+
+msgid "Resilient"
+msgstr "Resistente"
+
+msgid "Ambitious"
+msgstr "Ambicioso"
+
+msgid "Gains 5% more XP, +5 Resolve."
+msgstr "Ganha 5% a mais de XP, +5 de Determinação."
+
+msgid "Headstrong"
+msgstr "Teimoso"
+
+msgid "Stocky"
+msgstr "Atarracado"
+
+msgid "+5 Health, -5 Initiative."
+msgstr "+5 de Vida, -5 de Iniciativa."
+
+msgid "Keen-eyed"
+msgstr "Olhar aguçado"
+
+msgid "Graceful"
+msgstr "Gracioso"
+
+msgid "+3 Defense and +5 Initiative."
+msgstr "+3 de Defesa e +5 de Iniciativa."
+
+msgid "Powerful flanks"
+msgstr "Ancas poderosas"
+
+msgid "Proud"
+msgstr "Orgulhoso"
+
+msgid "Sharp-eyed"
+msgstr "Olhos de falcão"
+
+msgid "Hollow-boned"
+msgstr "Ossos ocos"
+
+msgid "-5 Health, +5 Initiative."
+msgstr "-5 de Vida, +5 de Iniciativa."
+
+msgctxt "female"
+msgid "Hot-headed"
+msgstr "Esquentada"
+
+msgctxt "female"
+msgid "Nervous"
+msgstr "Nervosa"
+
+msgctxt "female"
+msgid "Ambitious"
+msgstr "Ambiciosa"
+
+msgctxt "female"
+msgid "Headstrong"
+msgstr "Teimosa"
+
+msgctxt "female"
+msgid "Stocky"
+msgstr "Atarracada"
+
+msgctxt "female"
+msgid "Graceful"
+msgstr "Graciosa"
+
+msgctxt "female"
+msgid "Proud"
+msgstr "Orgulhosa"
+
+msgid "Two-handed weapons"
+msgstr "Armas de duas mãos"
+
+msgid "Works while wielding a two-handed weapon."
+msgstr "Funciona empunhando uma arma de duas mãos."
+
+msgid "Duelist"
+msgstr "Duelista"
+
+msgid "The fine work of the one-on-one fight. Always works."
+msgstr "A arte fina da luta de um contra um. Sempre funciona."
+
+msgid "Survivor"
+msgstr "Sobrevivente"
+
+msgid "Lives through what kills others. Always works."
+msgstr "Sobrevive ao que mata os outros. Sempre funciona."
+
+msgid "Leadership"
+msgstr "Liderança"
+
+msgid "Keeps the line together. Always works."
+msgstr "Mantém a linha unida. Sempre funciona."
+
+msgid "Footwork"
+msgstr "Jogo de pés"
+
+msgid "Light on the feet. Always works."
+msgstr "Leve nos pés. Sempre funciona."
+
+msgid "Only someone of this background learns these. Always works."
+msgstr "Só quem tem esta origem aprende estas. Sempre funciona."
+
+msgid "Only someone of this race learns these. Always works."
+msgstr "Só quem é desta raça aprende estas. Sempre funciona."
+
+msgid "Background"
+msgstr "Origem"
+
+msgid "Race"
+msgstr "Raça"
+
+msgid "Firm grip"
+msgstr "Pegada firme"
+
+msgid "+5 to hit with two-handed weapons."
+msgstr "+5 para acertar com armas de duas mãos."
+
+msgid "Sweeping blows"
+msgstr "Golpes amplos"
+
+msgid "+2 damage with two-handed weapons."
+msgstr "+2 de dano com armas de duas mãos."
+
+msgid "Crushing force"
+msgstr "Força esmagadora"
+
+msgid "Two-handed blows ignore 2 points of armor."
+msgstr "Golpes de duas mãos ignoram 2 pontos de armadura."
+
+msgid "Measured stance"
+msgstr "Postura medida"
+
+msgid "Riposte"
+msgstr "Contra-ataque"
+
+msgid "Their free attacks hit 10% more often."
+msgstr "Seus ataques livres acertam 10% mais vezes."
+
+msgid "Precise strikes"
+msgstr "Golpes precisos"
+
+msgid "+3 to hit, and their blows ignore 1 point of armor."
+msgstr "+3 para acertar, e seus golpes ignoram 1 ponto de armadura."
+
+msgid "Hardy"
+msgstr "Calejado"
+
+msgid "+1 armor."
+msgstr "+1 de armadura."
+
+msgid "Stubborn"
+msgstr "Obstinado"
+
+msgid "Second wind"
+msgstr "Segundo fôlego"
+
+msgid "Watchful eye"
+msgstr "Olho vigilante"
+
+msgid "Allies next to them get +3 Defense."
+msgstr "Aliados ao seu lado ganham +3 de Defesa."
+
+msgid "Steady voice"
+msgstr "Voz firme"
+
+msgid "+5 Resolve and +5 Initiative."
+msgstr "+5 de Determinação e +5 de Iniciativa."
+
+msgid "Battle sense"
+msgstr "Instinto de batalha"
+
+msgid "Quick feet"
+msgstr "Pés ligeiros"
+
+msgid "+5 Initiative."
+msgstr "+5 de Iniciativa."
+
+msgid "Sidestep"
+msgstr "Esquiva lateral"
+
+msgid "+5 Ranged Def."
+msgstr "+5 de Def. à distância."
+
+msgid "Sprinter"
+msgstr "Velocista"
+
+msgid "Field hand"
+msgstr "Braço da lavoura"
+
+msgid "+5 max Health."
+msgstr "+5 de Vida máxima."
+
+msgid "Harvest swing"
+msgstr "Golpe de colheita"
+
+msgid "Sea legs"
+msgstr "Pernas de marujo"
+
+msgid "Net caster"
+msgstr "Lançador de redes"
+
+msgid "Tracker"
+msgstr "Rastreador"
+
+msgid "Clean kill"
+msgstr "Abate limpo"
+
+msgid "Their blows ignore 1 point of armor."
+msgstr "Seus golpes ignoram 1 ponto de armadura."
+
+msgid "Feller"
+msgstr "Derrubador"
+
+msgid "Heavy chop"
+msgstr "Machadada pesada"
+
+msgid "Against their blows, shields defend a quarter less."
+msgstr "Contra seus golpes, escudos defendem um quarto a menos."
+
+msgid "Broad shoulders"
+msgstr "Ombros largos"
+
+msgid "Grindstone"
+msgstr "Pedra de moinho"
+
+msgid "Forge-hardened"
+msgstr "Temperado na forja"
+
+msgid "Tempered arm"
+msgstr "Braço temperado"
+
+msgid "+2 damage with every blow."
+msgstr "+2 de dano em todo golpe."
+
+msgid "Watchman"
+msgstr "Vigia"
+
+msgid "Wolf chaser"
+msgstr "Espanta-lobos"
+
+msgid "Gutter survivor"
+msgstr "Sobrevivente da sarjeta"
+
+msgid "Nothing to lose"
+msgstr "Nada a perder"
+
+msgid "Light fingers"
+msgstr "Dedos leves"
+
+msgid "Backstab"
+msgstr "Punhalada nas costas"
+
+msgid "+15 to hit in melee when another ally is already next to the target."
+msgstr "+15 para acertar corpo a corpo quando outro aliado já está ao lado do alvo."
+
+msgid "Ambusher"
+msgstr "Emboscador"
+
+msgid "+5 to hit in melee."
+msgstr "+5 para acertar corpo a corpo."
+
+msgid "Fight dirty"
+msgstr "Briga suja"
+
+msgid "Run for it"
+msgstr "Pernas para que te quero"
+
+msgid "Old drills"
+msgstr "Velhos exercícios"
+
+msgid "+5 Defense."
+msgstr "+5 de Defesa."
+
+msgid "Hold the line"
+msgstr "Segurar a linha"
+
+msgid "Shield drill"
+msgstr "Treino de escudo"
+
+msgid "Faith"
+msgstr "Fé"
+
+msgid "Calm mind"
+msgstr "Mente serena"
+
+msgid "Gains 10% more XP."
+msgstr "Ganha 10% a mais de XP."
+
+msgid "Old hand"
+msgstr "Veterano de guerra"
+
+msgid "+5 to hit with every attack."
+msgstr "+5 para acertar em todo ataque."
+
+msgid "Seen it all"
+msgstr "Já viu de tudo"
+
+msgid "Yard training"
+msgstr "Treino no pátio"
+
+msgid "+3 to hit and +3 Defense."
+msgstr "+3 para acertar e +3 de Defesa."
+
+msgid "Knightly bearing"
+msgstr "Porte de cavaleiro"
+
+msgid "Allies next to them get +5 Defense."
+msgstr "Aliados ao seu lado ganham +5 de Defesa."
+
+msgid "Professional"
+msgstr "Profissional"
+
+msgid "+5 to hit and +3 Defense."
+msgstr "+5 para acertar e +3 de Defesa."
+
+msgid "Killing stroke"
+msgstr "Golpe mortal"
+
+msgid "Grave calm"
+msgstr "Calma de cemitério"
+
+msgid "+15 Resolve."
+msgstr "+15 de Determinação."
+
+msgid "Spade arm"
+msgstr "Braço de pá"
+
+msgid "Crowd pleaser"
+msgstr "Queridinho da plateia"
+
+msgid "Iron chin"
+msgstr "Queixo duro"
+
+msgid "Silent step"
+msgstr "Passo silencioso"
+
+msgid "Snare setter"
+msgstr "Armador de laços"
+
+msgid "Road-wise"
+msgstr "Escolado na estrada"
+
+msgid "Wagon guard"
+msgstr "Guarda da carroça"
+
+msgid "Adaptable"
+msgstr "Adaptável"
+
+msgid "Stubborn will"
+msgstr "Vontade obstinada"
+
+msgid "Ingenuity"
+msgstr "Engenho"
+
+msgid "Iron constitution"
+msgstr "Constituição de ferro"
+
+msgid "Ancestral steel"
+msgstr "Aço ancestral"
+
+msgid "Their blows ignore 2 points of armor."
+msgstr "Seus golpes ignoram 2 pontos de armadura."
+
+msgid "Keen eyes"
+msgstr "Olhos atentos"
+
+msgid "Light-footed"
+msgstr "Pés de pluma"
+
+msgid "Elder grace"
+msgstr "Graça antiga"
+
+msgid "+15 Initiative."
+msgstr "+15 de Iniciativa."
+
+msgid "Trample"
+msgstr "Atropelar"
+
+msgid "Thundering charge"
+msgstr "Carga trovejante"
+
+msgid "Endless stride"
+msgstr "Passada sem fim"
+
+msgid "One more tile each turn costs no AP."
+msgstr "Mais uma casa em cada turno não gasta PA."
+
+msgid "Hollow bones"
+msgstr "Ossos leves"
+
+msgid "Diving strike"
+msgstr "Ataque em mergulho"
+
+msgid "Wind rider"
+msgstr "Cavaleiro do vento"
+
+msgid "+10 Ranged Def."
+msgstr "+10 de Def. à distância."

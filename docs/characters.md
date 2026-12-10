@@ -111,6 +111,9 @@ renamed **Skills** ("Habilidades"); the save keeps reading the old field. (The s
   pool: the pool is the menu, the points are the choice.
 - Branches stay as a way to group and display skills (Swords, Shields, Vanguard...) and to say when a skill
   works (wielding a sword, carrying a shield).
+- Built in 12e, before 12d: 51 basic skills in 17 branches, two skills for each of the 20 backgrounds and three
+  for each playable race, each in a branch only they see; more traits (every playable race has three or more).
+  A human sellsword has 56 skills open, so even the largest pool (40) is a choice.
 
 ## Older saves
 

@@ -248,6 +248,7 @@ func _test_shields() -> void:
 	Game.debug_seed = 31
 	Game.new_campaign()
 	var m: Combatant = Game.company[0]
+	m.traits = []  # the shield's numbers alone (no Lucky or Cautious)
 	for slot in ["right_hand", "chest", "head", "left_hand"]:  # the old swordsman's gear, whatever the dice gave
 		m.set_gear(slot, str(GameData.KITS["swordsman"][slot]))
 	_check(m.gear("left_hand") == "wooden_shield", "the swordsman starts with a shield")
@@ -433,7 +434,7 @@ func _test_talents() -> void:
 	var hp := m.max_hp
 	_check(m.learn_talent("sturdy") and m.max_hp == hp + 10 and m.hp == hp + 10 and m.talent_points == 0, "sturdy: +10 health")
 	_check(not m.learn_talent("quick_learner"), "no points, no learning")
-	_check(not m.missing_talents().has("sturdy") and m.missing_talents().size() == GameData.TALENTS.size() - 1, "a learned talent leaves the list")
+	_check(not m.missing_talents().has("sturdy") and m.missing_talents().size() == GameData.TALENTS.keys().filter(func(id): return m.branch_open(GameData.talent_branch(id))).size() - 1, "a learned talent leaves the list")
 	var fearless := Combatant.create("spearman", _rng, false)
 	fearless.level = 4
 	fearless.talent_points = 2
@@ -447,10 +448,12 @@ func _test_talents() -> void:
 	a.gain_xp(50, _rng)
 	_check(a.xp == 60, "quick learner: 20% more XP")
 	var human_apprentice := Combatant.create("archer", _rng, false)
+	human_apprentice.traits = ["versatile"]  # half of humans have it: this one does, and nothing else
 	human_apprentice.talents.append("quick_learner")
 	human_apprentice.gain_xp(50, _rng)
 	_check(human_apprentice.xp == 65, "human quick learner: 20% + 10% (Versatile) more XP")
 	var heavy := Combatant.create("swordsman", _rng, false)
+	heavy.traits = []  # no Quick or Slow
 	heavy.talents.append("broad_back")
 	_check(heavy.current_initiative() == heavy.initiative - int(heavy.gear_weight() / 2.0), "broad back: weight takes off only half")
 

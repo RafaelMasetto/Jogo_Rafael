@@ -7,7 +7,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 12c, Prowess (2026-12-09, save version 23); before it 12b, traits, and 12a, backgrounds.
+- **Last finished:** step 12e, more backgrounds, traits and skills (2026-12-09, done before 12d at the owner's
+  choice; no new save version); before it 12c, Prowess (save version 23), 12b, traits, and 12a, backgrounds.
 - **In progress:** nothing half done in the game code.
 - **Also finished:** steps 10b and 10c (2026-12-09): the human man's figure is animated in battle (idle, walk,
   recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); every other set breathes as
@@ -17,8 +18,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   code: **step 12d, skills and the personal pool** (the design of all of step 12 is `docs/characters.md`). The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c and 12a to 12c (the tavern's
-  backgrounds, prices, traits and Prowess, levelling up with Prowess, a new campaign's company, an old save loading). Worth a battle to
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c, 12a to 12c and 12e (the
+  tavern's backgrounds, prices, traits and Prowess, levelling up with Prowess, the tree's background and race
+  branches, a new campaign's company, an old save loading). Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
   slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve);
@@ -315,6 +317,22 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     what they mean on hover;
   - older saves roll Prowess for the company on load, seeded by the name;
   - the progression test at 2232 checks.
+- **Step 12e: more of everything** (no new save version: only data and who may learn what), done before 12d at the
+  owner's choice:
+  - 15 new basic skills in 5 new branches: two-handed weapons (works with any two-handed weapon), Duelist,
+    Survivor, Leadership and Footwork (always work); 51 basic skills in 17 branches;
+  - background skills: two for each background, in its own branch (group *Background*), and race skills: three
+    for each playable race (group *Race*); a branch with `"background"` or `"race"` is open only to them
+    (`Combatant.branch_open`): the tree shows only the branches open to the character, and another's skills
+    cannot be learned; skills can raise a stat once (`"stats"`, like Second wind's +10 Health) and give XP;
+  - 4 more common traits (Weak, Hot-headed, Steady, Nervous) and 10 chance race traits, so every playable race
+    has three or more (Ambitious, Resilient, Headstrong, Stocky, Keen-eyed, Graceful, Powerful flanks, Proud,
+    Sharp-eyed, Hollow-boned);
+  - 4 more backgrounds: gravedigger, pit fighter, poacher, caravan hand (20 in all);
+  - in Portuguese, the Shieldbearer talent is now *Porta-escudo* (the squire is *Escudeiro*) and the Tough
+    trait *Parrudo* (the Sturdy talent is *Robusto*);
+  - a human sellsword has 56 skills open to them (51 basic, 2 of the background, 3 of the race), more than the
+    largest pool (40); the progression test at 2936 checks.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -520,7 +538,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       reading the old field). Basic, background and race skills; at creation each character draws their pool
       (as many as the background allows); a skill needs only its level, not the one before it. The tree screen
       shows the character's own pool;
-    - **12e. More of everything.** Fill the lists out: backgrounds, traits, background and race skills, until a
+    - ~~**12e. More of everything.**~~ Done (see *Done*). Fill the lists out: backgrounds, traits, background and race skills, until a
       pool of 40 has something to draw from. Tuned in play;
     - **12f. Skills that do things** (the rest of step 11): abilities used in battle (aimed shot, shield bash, a
       wide swing), painted icons, maybe unlearning.

@@ -423,8 +423,12 @@ func _build_tree(m: Combatant) -> Control:
 	scroll.add_child(rows)
 	var suggested: Array = GameData.background(m.background_id).get("branches", [])
 	for group in GameData.TALENT_GROUPS:
+		# Only the branches open to them: their own background's and race's, never another's (step 12e).
+		var branches: Array = GameData.group_branches(group).filter(func(b): return m.branch_open(b))
+		if branches.is_empty():
+			continue
 		rows.add_child(UIStyle.label(GameData.talent_group_name(group), 13, UIStyle.GOLD))
-		for branch in GameData.group_branches(group):
+		for branch in branches:
 			rows.add_child(_tree_row(m, branch, suggested.has(branch)))
 	col.add_child(scroll)
 	col.add_child(_tree_info(m))
@@ -439,7 +443,7 @@ func _tree_row(m: Combatant, branch: String, suits: bool) -> Control:
 	if suits:
 		name_text = "◆ " + name_text
 	var active := m.branch_active(branch)
-	var in_use: bool = active and GameData.TALENT_BRANCHES[branch]["group"] != "roles"
+	var in_use: bool = active and ["weapons", "armor"].has(GameData.TALENT_BRANCHES[branch]["group"])  # the others always work
 	# Name and "in use" on one line, so the 12 rows fit without scrolling.
 	var name_box := HBoxContainer.new()
 	name_box.custom_minimum_size.x = 196
@@ -456,9 +460,12 @@ func _tree_row(m: Combatant, branch: String, suits: bool) -> Control:
 		name_box.add_child(tag)
 	row.add_child(name_box)
 	for tier in range(1, GameData.TALENT_TIER_LEVELS.size() + 1):
+		var id := GameData.branch_talent(branch, tier)
+		if id == "":
+			continue  # a background's branch has two skills
 		if tier > 1:
 			row.add_child(_arrow("→"))
-		row.add_child(_tree_node(m, GameData.branch_talent(branch, tier)))
+		row.add_child(_tree_node(m, id))
 	return row
 
 

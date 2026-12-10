@@ -560,7 +560,7 @@ func xp_with_bonus(amount: int) -> int:
 	var bonus := 0.0
 	if has_talent("quick_learner"):
 		bonus += GameData.APPRENTICE_BONUS
-	bonus += trait_mod("xp") / 100.0  # Versatile, Bright, Dimwitted
+	bonus += talent_mod("xp") / 100.0  # traits (Versatile, Bright, Dimwitted) and skills (Calm mind, Adaptable)
 	if bonus != 0.0:
 		return int(round(amount * (1.0 + bonus)))
 	return amount
@@ -654,7 +654,20 @@ func branch_active(branch: String) -> bool:
 			return armor_type() == when
 		"shield":
 			return has_shield()
+		"two_handed":
+			return is_two_handed()
 	return weapon_family() == when
+
+
+## Is the branch theirs to learn from? A background's and a race's skills (step 12e) only for that background or
+## race; every other branch for everyone.
+func branch_open(branch: String) -> bool:
+	var b: Dictionary = GameData.TALENT_BRANCHES.get(branch, {})
+	if b.has("background") and str(b["background"]) != background_id:
+		return false
+	if b.has("race") and str(b["race"]) != race_id:
+		return false
+	return true
 
 
 ## Does the talent's bonus count right now? (A sword talent does nothing with a spear in hand.)
@@ -685,6 +698,8 @@ func talent_block_reason(id: String) -> String:
 		return Loc.t("No such talent.")
 	if has_talent(id):
 		return Loc.t("Already learned.")
+	if not branch_open(GameData.talent_branch(id)):
+		return Loc.t("Only someone of another background or race can learn this.")
 	if level < talent_level(id):
 		return Loc.t("Unlocks at level %d.") % talent_level(id)
 	var before := GameData.talent_prereq(id)
@@ -695,9 +710,9 @@ func talent_block_reason(id: String) -> String:
 	return ""
 
 
-## Talents not learned yet (in GameData.TALENTS order), learnable or not.
+## Talents not learned yet (in GameData.TALENTS order), learnable or not, of the branches open to them.
 func missing_talents() -> Array:
-	return GameData.TALENTS.keys().filter(func(id): return not has_talent(id))
+	return GameData.TALENTS.keys().filter(func(id): return not has_talent(id) and branch_open(GameData.talent_branch(id)))
 
 
 ## Talents they could learn right now.
@@ -716,6 +731,12 @@ func learn_talent(id: String) -> bool:
 
 ## Permanent effects on the sheet (the other talents act in the battle rules).
 func _apply_talent(id: String) -> void:
+	# Skills that raise a stat once ("stats": Second wind's Health).
+	var stats: Dictionary = GameData.TALENTS.get(id, {}).get("stats", {})
+	for stat in stats:
+		_change_stat(stat, int(stats[stat]))
+		if stat == "max_hp":
+			hp += int(stats[stat])
 	match id:
 		"sturdy":
 			max_hp += 10

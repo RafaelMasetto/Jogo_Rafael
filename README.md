@@ -173,10 +173,12 @@ or just open `project.godot` in an installed Godot 4.7.
   monk's Resolve, a thief's Initiative). One gift in two has one star, one in three two, one in eight three
   (`GameData.PROWESS_RISE`, `roll_prowess`).
 - **Talent tree**: each level also gives **1 talent point**. After spending the stats, *Open talent tree*
-  (or the *Talent tree* button on the sheet, any time) shows **12 branches of 3 talents**, unlocking at
-  levels 2, 4 and 6; a talent needs the one before it in its branch. Weapon branches work only while
-  wielding that type of weapon, armor branches only in that armor (or with a shield), and the three
-  role branches always. Each background has three branches that fit it (marked ◆), and the tree says which
+  (or the *Talent tree* button on the sheet, any time) shows **17 basic branches of 3 talents** (weapons, two-handed weapons, armor, shields and roles such as
+  Duelist, Survivor, Leadership and Footwork), plus **their background's branch** (2 talents) and **their race's**
+  (3 talents): nobody sees another background's or race's. Talents unlock at levels 2, 4 and 6; a talent needs
+  the one before it in its branch. Weapon branches work only while wielding that type of weapon (the two-handed
+  branch with any two-handed one), armor branches only in that armor (or with a shield), and the role,
+  background and race branches always. Some talents raise a stat once (Second wind: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Talents that the current gear switches off are greyed out.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of
@@ -286,6 +288,10 @@ recruit's name in the tavern to read the background; the sheet says it too.
 | Retired mercenary | yes | towns, cities | Attack, Defense, Resolve | a sword, spear or axe, leather, helmet, often a shield |
 | Squire | yes | towns, cities | Attack, Defense, Initiative | a sword, leather, helmet, shield |
 | Sellsword | highly | towns, cities | everything; the dearest | a sword, axe or spear, chainmail, helmet, often a shield |
+| Gravedigger | no | anywhere | Resolve | a club |
+| Poacher | some | villages | Aim, Initiative | a bow or crossbow, hood |
+| Caravan hand | some | towns, cities | Initiative, Resolve | a spear, club or dagger, gambeson |
+| Pit fighter | yes | towns, cities | Attack, Health | a sword, axe or club |
 
 The untrained draw a skill tree of about 20 skills, the highly trained about 40 (step 12d). A new campaign starts
 with two retired mercenaries, a militiaman and a hunter. Enemies and allies are *kits* (raider, orc warrior,
@@ -298,11 +304,11 @@ The race changes **no stat**: the background does. It changes the price, the loo
 
 | Race | In the tavern | Price | Race traits |
 |---|---|---|---|
-| Humans | common | x1 | **Versatile** (half of them): +10% XP |
-| Dwarves | uncommon | x1.3 | **Thick skin** (60%): +1 natural armor |
-| Elves | rare | x1.6 | **Forest-born** (60%): trees do not block their ranged attacks |
-| Centaurs | rare | x1.7 | **Gallop** (all): the first 2 tiles of each turn cost no AP |
-| Winged | rare | x1.7 | **Flight** (all) |
+| Humans | common | x1 | **Versatile** (half of them): +10% XP; Ambitious (25%): +5% XP, +5 Resolve; Resilient (20%): +5 Health |
+| Dwarves | uncommon | x1.3 | **Thick skin** (60%): +1 natural armor; Headstrong (30%): +10 Resolve; Stocky (25%): +5 Health, −5 Initiative |
+| Elves | rare | x1.6 | **Forest-born** (60%): trees do not block their ranged attacks; Keen-eyed (35%): +5 to hit with bows; Graceful (25%): +3 Defense, +5 Initiative |
+| Centaurs | rare | x1.7 | **Gallop** (all): the first 2 tiles of each turn cost no AP; Powerful flanks (30%): +1 damage; Proud (25%): +10 Resolve |
+| Winged | rare | x1.7 | **Flight** (all); Sharp-eyed (30%): +5 to hit with bows; Hollow-boned (30%): −5 Health, +5 Initiative |
 
 Orcs always have thick skin, goblins are always nimble and the undead are always fearless.
 
@@ -311,11 +317,11 @@ Orcs always have thick skin, goblins are always nimble and the undead are always
 Everyone is born with **two traits** on top of their race's, rolled at random, good, bad or neutral; two that
 contradict each other never come together. They show as coloured words in the tavern, on the Company sheet and
 in battle (green good, red bad, grey-blue neutral); hover over one to read it. The undead and beasts have none
-but their race's. In Portuguese they take the woman's form (*Robusta*, *Sortuda*).
+but their race's. In Portuguese they take the woman's form (*Parruda*, *Sortuda*).
 
 | Good | Bad | Neutral |
 |---|---|---|
-| Tough (+5 Health), Brave (+10 Resolve), Quick (+10 Initiative), Farsighted (+5 to hit with bows), Bright (+15% XP), Athletic (first tile each turn free), Iron Lungs (+1 AP), Iron Jaw (no morale check when badly wounded), Lucky (+3 to both Defenses), Strong (+1 damage), Frugal (a quarter less pay) | Frail (−5 Health), Craven (−10 Resolve), Slow (−10 Initiative), Shortsighted (−10 to hit with bows), Dimwitted (−15% XP), Clumsy (−5 to hit), Greedy (a quarter more pay) | Reckless (+5 to hit in melee, −5 Defense), Cautious (+5 Defense, −5 to hit in melee) |
+| Tough (+5 Health), Brave (+10 Resolve), Quick (+10 Initiative), Farsighted (+5 to hit with bows), Bright (+15% XP), Athletic (first tile each turn free), Iron Lungs (+1 AP), Iron Jaw (no morale check when badly wounded), Lucky (+3 to both Defenses), Strong (+1 damage), Steady (+3 to hit with bows, +5 Resolve), Frugal (a quarter less pay) | Frail (−5 Health), Craven (−10 Resolve), Slow (−10 Initiative), Shortsighted (−10 to hit with bows), Dimwitted (−15% XP), Clumsy (−5 to hit), Weak (−1 damage), Greedy (a quarter more pay) | Reckless (+5 to hit in melee, −5 Defense), Cautious (+5 Defense, −5 to hit in melee), Hot-headed (+5 to hit in melee, −5 Resolve), Nervous (+5 Initiative, −5 Resolve) |
 
 Traits work like talents that always count (`Combatant.talent_mod` adds them); Tough, Frail and Iron Lungs change
 the sheet once, at birth. The table is `GameData.TRAITS`.

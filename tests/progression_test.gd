@@ -88,11 +88,13 @@ func _test_talent_tree() -> void:
 		_check(GameData.TALENT_GROUPS.has(info["group"]), "branch %s is in a known group" % branch)
 		for tier in range(1, GameData.TALENT_TIER_LEVELS.size() + 1):
 			var found: Array = GameData.TALENTS.keys().filter(func(id): return GameData.TALENTS[id]["branch"] == branch and int(GameData.TALENTS[id]["tier"]) == tier)
-			_check(found.size() == 1, "branch %s has one talent at tier %d (%s)" % [branch, tier, found])
+			# A background's branch has two skills (tiers 1 and 2); every other branch one at each tier.
+			var wanted := 0 if info["group"] == "calling" and tier == 3 else 1
+			_check(found.size() == wanted, "branch %s has %d talent at tier %d (%s)" % [branch, wanted, tier, found])
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]
 		for when in families:
-			_check(when == "" or ["light", "heavy", "shield"].has(when) or GameData.WEAPON_FAMILIES.has(when), "branch %s: known rule %s" % [branch, when])
+			_check(when == "" or ["light", "heavy", "shield", "two_handed"].has(when) or GameData.WEAPON_FAMILIES.has(when), "branch %s: known rule %s" % [branch, when])
 	for id in GameData.TALENTS:
 		var t: Dictionary = GameData.TALENTS[id]
 		_check(GameData.TALENT_BRANCHES.has(t["branch"]), "talent %s is in a known branch" % id)
@@ -107,6 +109,7 @@ func _test_talent_tree() -> void:
 	_test_backgrounds_data()
 	_test_traits()
 	_test_prowess()
+	_test_more_skills()
 	# The old talents keep the levels they had before the tree.
 	var old_levels := {"sturdy": 2, "quick_learner": 2, "broad_back": 2, "fleet_footed": 2, "shieldbearer": 2,
 		"arcing_shot": 2, "fearless": 4, "sentinel": 4, "eagle_eye": 4, "brute_force": 6, "executioner": 6, "war_cry": 6}
@@ -124,7 +127,8 @@ func _test_talent_tree() -> void:
 	m.talent_points = 1
 	m.level = 3
 	_check(m.can_learn_talent("dodge") and not m.can_learn_talent("light_step"), "level 3: tier 1 only")
-	_check(m.learnable_talents().size() == GameData.TALENT_BRANCHES.size() - 1, "every other branch's tier 1 can be learned (%d)" % m.learnable_talents().size())
+	var open_branches := GameData.TALENT_BRANCHES.keys().filter(func(b): return m.branch_open(b)).size()
+	_check(m.learnable_talents().size() == open_branches - 1, "every other open branch's tier 1 can be learned (%d)" % m.learnable_talents().size())
 
 	# Bonuses follow the gear.
 	var s := Combatant.create("swordsman", Game.rng, false)
@@ -798,11 +802,18 @@ func _test_company_ui() -> void:
 	if open != null:
 		open.pressed.emit()
 	_check(screen.tree_open and _find_button(screen, "Back to the sheet") != null, "the prompt opens the talent tree")
+	# Every skill open to them (their background's and race's too), and none of another background's or race's.
 	var nodes := 0
+	var wrong := 0
+	var open_skills := 0
 	for id in GameData.TALENTS:
-		if _find_button(screen, GameData.talent_name(id)) != null:
-			nodes += 1
-	_check(nodes == GameData.TALENTS.size(), "the tree shows every talent (%d of %d)" % [nodes, GameData.TALENTS.size()])
+		var shown := _find_button(screen, GameData.talent_name(id)) != null
+		if m.branch_open(GameData.talent_branch(id)):
+			open_skills += 1
+			nodes += int(shown)
+		elif shown and not GameData.TALENTS.keys().any(func(o): return o != id and GameData.talent_name(o) == GameData.talent_name(id) and m.branch_open(GameData.talent_branch(o))):
+			wrong += 1
+	_check(nodes == open_skills and wrong == 0, "the tree shows every skill open to them and no other (%d of %d, %d wrong)" % [nodes, open_skills, wrong])
 	var locked := _find_button(screen, "Sentinel")
 	if locked != null:
 		locked.pressed.emit()
@@ -1108,3 +1119,55 @@ func _test_prowess() -> void:
 	var first := Combatant.from_dict(old)
 	_check(first.prowess.size() >= 3 and first.prowess == Combatant.from_dict(old).prowess,
 		"an older save gets Prowess, the same every time it loads")
+
+
+## Step 12e: background and race skills belong to their own, skills that raise a stat, and enough to draw from.
+func _test_more_skills() -> void:
+	for branch in GameData.TALENT_BRANCHES:
+		var b: Dictionary = GameData.TALENT_BRANCHES[branch]
+		if b.has("background"):
+			_check(GameData.BACKGROUNDS.has(str(b["background"])) and b["group"] == "calling", "branch %s belongs to a real background" % branch)
+		if b.has("race"):
+			_check(GameData.RACES.has(str(b["race"])) and b["group"] == "heritage", "branch %s belongs to a real race" % branch)
+	for id in GameData.BACKGROUNDS:
+		_check(GameData.TALENT_BRANCHES.has("bg_" + id), "background %s has its own skills" % id)
+		var bg_branches: Array = GameData.BACKGROUNDS[id].get("branches", [])
+		for branch in bg_branches:
+			_check(GameData.TALENT_BRANCHES.has(branch), "background %s suggests a real branch (%s)" % [id, branch])
+	for race_id in ["human", "dwarf", "elf", "centaur", "winged"]:
+		_check(GameData.TALENT_BRANCHES.has("race_" + race_id), "race %s has its own skills" % race_id)
+		var chances: Dictionary = GameData.RACES[race_id].get("chance_traits", {})
+		var fixed: Array = GameData.RACES[race_id].get("fixed_traits", [])
+		_check(chances.size() + fixed.size() >= 3, "race %s has several race traits (%d)" % [race_id, chances.size() + fixed.size()])
+	for id in GameData.TALENTS:
+		for stat in GameData.TALENTS[id].get("stats", {}):
+			_check(["max_hp", "max_ap"].has(stat), "skill %s raises a stat it can (%s)" % [id, stat])
+
+	# Only their own: a dwarf farmer sees the farmer's and the dwarf's skills, not the hunter's or the elf's.
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 41
+	var m := Combatant.create_recruit("farmer", dice, "dwarf")
+	m.level = 6
+	m.talent_points = 5
+	_check(m.branch_open("bg_farmer") and m.branch_open("race_dwarf") and m.branch_open("swords"), "a dwarf farmer: farmer, dwarf and basic branches")
+	_check(not m.branch_open("bg_hunter") and not m.branch_open("race_elf"), "but no hunter or elf branches")
+	_check(not m.can_learn_talent("tracker") and m.talent_block_reason("tracker").contains("another background"), "a hunter's skill is not theirs")
+	var hp := m.max_hp
+	_check(m.learn_talent("field_hand") and m.max_hp == hp + 5 and m.hp == m.max_hp, "Field hand: +5 Health, once, healed")
+	_check(m.learn_talent("stonefoot") and m.learn_talent("iron_constitution") and m.max_hp == hp + 15, "Iron constitution: +10 more")
+	m.traits = []
+	m.talents.append("calm_mind")
+	_check(m.xp_with_bonus(100) == 110, "Calm mind: 10% more XP")
+	m.set_gear("right_hand", "greatsword")
+	m.talents.append("sweeping_blows")
+	_check(m.branch_active("two_handed") and m.talent_mod("damage") == 2, "two-handed skills work with a greatsword")
+	m.set_gear("right_hand", "sword")
+	_check(not m.branch_active("two_handed") and m.talent_mod("damage") == 0, "and not with a sword")
+
+	# Enough to draw from: even the best-trained pool of 40 has more than 40 open skills.
+	var most := 0
+	for id in GameData.BACKGROUNDS:
+		most = maxi(most, int(GameData.BACKGROUNDS[id]["skill_pool"]))
+	var r := Combatant.create_recruit("sellsword", dice)
+	var open_skills := GameData.TALENTS.keys().filter(func(t): return r.branch_open(GameData.talent_branch(t))).size()
+	_check(open_skills > most, "a sellsword has more open skills (%d) than the largest pool (%d)" % [open_skills, most])

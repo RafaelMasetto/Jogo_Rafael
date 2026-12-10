@@ -19,8 +19,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Next:** step 10 is done (2026-12-10). Painted battlefields come in as **step 16, painted pieces** scattered over
   the tile ground (the owner's choice); 16a starts with about 10 PixelLab generations, on the owner's yes. In the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
-  their gear); next **13c, the AI uses the techniques** (bowmen with Aimed shot, chiefs with Shield bash; Wide swing is
-  rare), then 13d (balance, starting from `tools/kit_stats.gd`, with `--skills`). Painted art:
+  their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
+  weapons and shields bring their own actions; draft design in `docs/actions.md`), which waits for the owner's
+  answers to its open questions before any code; then **step 18**, the skill trees' second look. Painted art:
   **step 14** (skill icons, then the pictures of the places you enter), each part starting with a small test the
   owner approves; **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
   2026-12-10) and split into 15a-15f: next in it is **15a, the mood**, to start
@@ -709,13 +710,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       a level, picked by a simple rule that suits its gear (a bowman Aimed shot, a shield-bearer Shield bash and
       the shield skills, an axeman Wide swing); chiefs keep War Cry. Allies (militia, men-at-arms, caravan guards)
       too. The unit sheet (right click) shows them;
-    - **13c. The AI uses the techniques.** Aimed shot when the plain shot's chance is low and the AP allow it;
+    - **13c and 13d move into step 17** (2026-12-10): the techniques become the weapons' and shields' actions,
+      so the AI learns the actions there (17d) and the balance pass follows them (17e). What was planned:
+    - *13c. The AI uses the techniques.* Aimed shot when the plain shot's chance is low and the AP allow it;
       Shield bash to finish someone whatever their armor, or to push a target out of a shield wall, off the cargo
       wagon, away from a wounded friend or into a spot where it is surrounded; Wide swing when two or more enemies
       stand next to it and the swing beats the best single blow. Each is scored with the same expected damage as
       a plain attack (`BattleAI.attack_score`). Allies and `--autoplay` use it too. Tests: set positions where
       each choice is right and where it is wrong;
-    - **13d. Balance.** Autoplay battles of each faction and warband tier against a starting company and a
+    - *13d. Balance.* Autoplay battles of each faction and warband tier against a starting company and a
       seasoned one, before and after 13a-13c; tune the ranges and levels so the difficulty stays where it was (or
       where the owner wants it).
 
@@ -764,3 +767,28 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       writes into `art_source/gemini/event_pictures_prompts.md` (the rule in `CLAUDE.md`), in batches as the
       events are written, after a test of one to three that settles the look; shrunk to 320x180 with
       `snap_palette.gd`.
+
+## Combat, part 2
+17. **Actions from the gear** (the owner's idea of 2026-12-10; the draft design, with the open questions, is
+    `docs/actions.md`, to be settled with the owner before any code). Weapons and shields (later some accessories)
+    bring their own actions: a sword *Slash* and *Parry*, a common shield *Shield Shove* and *Shield Wall*, a
+    buckler *Shield Bash* but no wall, a woodcutter's axe *Downward Strike* and *Roundhouse*. A group of weapons
+    shares its actions, but a weapon may differ, so the choice of weapon is a choice of how to fight. In parts,
+    each played, tested and committed on its own *(draft)*:
+    - **17a. The action model.** `GameData.ACTIONS`, each family's actions and an item's own; the first action is
+      the main attack (a click on an enemy, as today); the bottom bar and the keys show the gear's actions; Shield
+      Wall moves to the shields and the three techniques of 12f to the gear (Aimed shot to bows, Shield bash to
+      the buckler, Wide swing becomes the Roundhouse); the *Techniques* skill branch goes, its points given back
+      (a new save version). The game plays as before otherwise;
+    - **17b. The first list of actions** for every group (Parry, Spearwall, Hook shield, Daze, Find the gap,
+      Overhead cut...), their rules, tooltips and the F1 list; each item's actions in its tooltip, in the market
+      and on the Company screen;
+    - **17c. New items**: the buckler and the woodcutter's axe (the market, the loot, the kits and backgrounds that
+      carry them), with art made as the art rules say;
+    - **17d. The AI uses the actions** (was 13c): every action scored like an attack, the stances when they pay
+      off; allies and `--autoplay` too;
+    - **17e. Balance** (was 13d): autoplay battles of each faction and tier, `tools/kit_stats.gd`;
+    - **17f. Action icons**, painted with the skill icons (14a).
+18. **The skill trees, a second look** (after step 17, the owner's words): the weapon branches' passive bonuses
+    become skills that improve actions (cheaper, surer, stronger), and a few rare skills open an action a weapon
+    lacks; `docs/characters.md` brought up to date first, with the owner.

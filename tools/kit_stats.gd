@@ -1,10 +1,11 @@
 extends SceneTree
 ## Average stats of every kit's fighter (step 13a: rolled in ranges and grown to a level), next to the fixed
 ## numbers the kits had before step 13a, so the enemies' strength can be compared and tuned (step 13d).
-## Each cell is "average (difference from before)"; the last column is the average level.
+## Each cell is "average (difference from before)"; the last column is the average level. With --skills it lists
+## instead how many of each kit know each skill (step 13b), the most common first.
 ##
 ## Usage (from the project folder):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/kit_stats.gd -- [--rolls=400] [--kits=raider,orc_warlord]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/kit_stats.gd -- [--rolls=400] [--kits=raider,orc_warlord] [--skills]
 
 const STATS := ["max_hp", "melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve"]
 const HEADS := ["HP", "Att", "Aim", "Def", "RDef", "Ini", "Res"]
@@ -33,8 +34,11 @@ const BEFORE := {
 func _init() -> void:
 	var rolls := 400
 	var only: Array = []
+	var show_skills := false
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--rolls="):
+		if arg == "--skills":
+			show_skills = true
+		elif arg.begins_with("--rolls="):
 			rolls = maxi(1, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--kits="):
 			only = Array(arg.get_slice("=", 1).split(",", false))
@@ -49,12 +53,21 @@ func _init() -> void:
 			continue
 		var sums := {}
 		var levels := 0.0
+		var known := {}
 		for i in rolls:
 			var m := Combatant.create(kit_id, rng, true, GameData.kit_race(kit_id))
-			# Traits change stats too: count them, as a battle would meet them.
+			# Traits and skills change stats too: count them, as a battle would meet them.
 			for stat in STATS:
 				sums[stat] = float(sums.get(stat, 0.0)) + float(m.get(stat))
 			levels += m.level
+			for id in m.skills:
+				known[id] = int(known.get(id, 0)) + 1
+		if show_skills:
+			# How many of them know each skill (step 13b), the most common first.
+			var ids: Array = known.keys()
+			ids.sort_custom(func(a, b): return known[a] > known[b])
+			print("%-20s %s" % [kit_id, ", ".join(ids.slice(0, 8).map(func(id): return "%s %d%%" % [id, roundi(100.0 * known[id] / rolls)]))])
+			continue
 		var line := "%-20s" % kit_id
 		var before: Array = BEFORE.get(kit_id, [])
 		for s in STATS.size():

@@ -110,6 +110,7 @@ func _test_skill_tree() -> void:
 	_test_traits()
 	_test_prowess()
 	_test_kit_levels()
+	_test_kit_skills()
 	_test_more_skills()
 	_test_skill_pool()
 	# The old skills keep the levels they had before the tree.
@@ -1172,13 +1173,13 @@ func _test_kit_levels() -> void:
 					in_range = false
 		var r := Combatant.create("raider", dice, true)
 		melee_seen[r.melee_skill] = true
-		if r.level < 1 or r.level > 2 or r.xp != GameData.XP_FOR_LEVEL[r.level] or r.skill_points != r.level - 1 or r.hp != r.max_hp:
+		if r.level < 1 or r.level > 2 or r.xp != GameData.XP_FOR_LEVEL[r.level] or r.skills.size() + r.skill_points != r.level - 1 or r.hp != r.max_hp:
 			levels_ok = false
 		var chief := Combatant.create("raider_chief", dice, true)
 		chief_levels[chief.level] = true
 		chief_melee += chief.melee_skill
 	_check(in_range, "a level 1 fighter's stats lie inside its kit's ranges")
-	_check(levels_ok, "raiders are born at level 1 or 2, with that level's XP, a skill point a level and full health")
+	_check(levels_ok, "raiders are born at level 1 or 2, with that level's XP, a skill a level and full health")
 	_check(melee_seen.size() >= 6, "no two raiders alike: %d different Attacks" % melee_seen.size())
 	_check(chief_levels.keys().all(func(l): return l >= 4 and l <= 6) and chief_levels.size() == 3, "raider chiefs are born at level 4 to 6")
 	_check(absf(chief_melee / 200.0 - 65.0) <= 4.0, "a raider chief's Attack is about 65 on average, as before (%.1f)" % (chief_melee / 200.0))
@@ -1207,6 +1208,63 @@ func _test_kit_levels() -> void:
 	_check(m.melee_defense == int(before["melee_defense"]) + 3 and m.max_hp > int(before["max_hp"]) and m.hp == m.max_hp,
 		"Defense and Health, the other focus stats, rose too")
 	_check(m.ranged_skill == int(before["ranged_skill"]) and m.resolve == int(before["resolve"]), "stats out of focus did not move")
+
+
+## Step 13b: a kit's fighter learns a skill for each level up, one its level allows and its gear uses.
+func _test_kit_skills() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1314
+	var counts_ok := true
+	var fits_ok := true
+	var bash_needs_shield := true
+	var cries := true
+	var beasts_learn := false
+	var archers_aiming := 0
+	var level_two_archers := 0
+	var bashing_chiefs := 0
+	for i in 300:
+		for kit_id in ["raider", "orc_archer", "raider_chief", "goblin_boss", "draugr_lord", "militia"]:
+			var m := Combatant.create(kit_id, dice, true, GameData.kit_race(kit_id))
+			var own: Array = GameData.KITS[kit_id].get("skills", [])
+			var learned: Array = m.skills.filter(func(id): return not own.has(id))
+			if learned.size() != m.level - 1 or m.skill_points != 0:
+				counts_ok = false
+			for id in learned:
+				if Combatant.skill_level(id) > m.level or not m.skill_active(id) or not m.technique_fits(id) \
+						or not m.branch_open(GameData.skill_branch(id)) or Combatant.KIT_SKIPS.has(id):
+					fits_ok = false
+			if m.has_skill("shield_bash") and not m.has_shield():
+				bash_needs_shield = false
+			if own.has("war_cry") and not m.has_skill("war_cry"):
+				cries = false
+			if kit_id == "orc_archer" and m.level == 2:
+				level_two_archers += 1
+				archers_aiming += int(m.has_skill("aimed_shot"))
+			if kit_id in ["raider_chief", "goblin_boss", "draugr_lord"]:
+				bashing_chiefs += int(m.has_skill("shield_bash"))
+		for kit_id in ["wolf", "warg", "spider_broodmother"]:
+			if not Combatant.create(kit_id, dice, true, "beast").skills.is_empty():
+				beasts_learn = true
+	_check(counts_ok, "a kit's fighter learns one skill per level above the first, and keeps no point")
+	_check(fits_ok, "every skill a kit's fighter learns: its level allows it, its gear uses it, it is open to them, not an XP skill")
+	_check(bash_needs_shield, "only fighters with a shield learn Shield bash")
+	_check(cries, "chiefs keep their War Cry")
+	_check(not beasts_learn, "beasts learn no skills, not even the warg at level 4-6")
+	_check(archers_aiming * 4 > level_two_archers, "Aimed shot is the likeliest pick of a level 2 archer (%d of %d)" % [archers_aiming, level_two_archers])
+	_check(bashing_chiefs > 150, "many chiefs with a shield learn Shield bash (%d of 900)" % bashing_chiefs)
+
+	var a := RandomNumberGenerator.new()
+	a.seed = 78
+	var b := RandomNumberGenerator.new()
+	b.seed = 78
+	_check(Combatant.create("goblin_boss", a, true, "goblin").skills == Combatant.create("goblin_boss", b, true, "goblin").skills,
+		"the same dice teach the same skills")
+	var rookie := Combatant.create("raider", dice, true)
+	rookie.level = 1
+	rookie.skills = []
+	rookie.skill_points = 0
+	rookie.learn_as_kit(dice)
+	_check(rookie.skills.is_empty(), "a level 1 fighter learns nothing")
 
 
 func _test_prowess() -> void:

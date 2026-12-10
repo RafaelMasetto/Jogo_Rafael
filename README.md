@@ -365,6 +365,15 @@ with lower ranges, so that on average every kit is as strong as its old fixed nu
 the averages next to them). The old sellsword kits (swordsman, spearman, archer), left for the tests and the main
 menu, stay at level 1. The table is `GameData.KITS` (`"background"`, `"stats"`, `"level"`, `"focus"`).
 
+**They know skills** (step 13b). For each level above the first, a kit's fighter learns one skill that level
+allows, as if it had learned as it grew, and only one its gear uses (`Combatant.learn_as_kit`): at random, the
+techniques its gear can use far likelier (Aimed shot for bowmen, Shield bash with a shield, Wide swing with an
+axe), then its weapon's skills, then its armor's and shield's and its background's and race's, then the roles; never
+the skills that only bring XP. Chiefs keep their War Cry on top. So about two in five level 2 bowmen know Aimed shot
+and two in five chiefs with a shield know Shield bash; Wide swing, at level 6, is rare. Beasts learn nothing. Their
+skills show on their sheet (right click); the AI does not use the techniques yet (step 13c).
+`tools/kit_stats.gd -- --skills` lists how many of each kit know each skill.
+
 | Faction | Who fights | What to expect |
 |---|---|---|
 | Bandits | raiders (axe, club, cleaver, war hammer or flail), raider archers (bow or crossbow), the raider chief | the old warbands; the chief knows the war cry |
@@ -668,12 +677,12 @@ tools/anim_fit.gd             the fitting itself (used by the two tools around i
 tools/anim_fit_test.gd        draws a sheet of one animation fitted with an outfit, to look at
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
-                              (--rolls=N, --kits=a,b)
+                              (--rolls=N, --kits=a,b), or with --skills the skills they know
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
-tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges and grown to their
-                              level), gear (the seven slots, bodies, legs and feet,
+tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges, grown to their
+                              level and taught skills), gear (the seven slots, bodies, legs and feet,
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
                               figures (every look, armor and helmet shows, breathing, the animations: every layer
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the

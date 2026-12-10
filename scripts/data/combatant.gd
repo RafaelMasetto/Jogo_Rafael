@@ -146,6 +146,8 @@ static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: boo
 	m.prowess = GameData.roll_prowess(m.background_id, growth)
 	var levels: Array = c.get("level", [1, 1])
 	m.grow_to(growth.randi_range(int(levels[0]), int(levels[1])), GameData.kit_focus(new_kit_id, m.gear("right_hand")), growth)
+	if not m.is_beast() and not m.is_object():
+		m.learn_as_kit(growth)
 	m.hp = m.max_hp
 	m.hair_color = Color(_pick(r.get("hair", GameData.HAIR_COLORS), rng))
 	_give_name(m, r, is_enemy, str(c["title"]), rng)
@@ -850,6 +852,69 @@ func _apply_skill(id: String) -> void:
 			hp += 10
 		"fearless":
 			resolve += 10
+
+
+## Skills no kit's fighter picks: they only bring XP, which enemies and allies never earn.
+const KIT_SKIPS := ["quick_learner", "calm_mind", "adaptable"]
+## How much likelier a kit's fighter picks a skill, by what it is (see _kit_skill_weight).
+const KIT_WEIGHT_TECHNIQUE := 8
+const KIT_WEIGHT_WEAPON := 3
+const KIT_WEIGHT_GEAR := 2
+const KIT_WEIGHT_OWN := 2
+
+
+## A kit's fighter spends its skill points (step 13b), one level up at a time as if it had learned as it grew: at
+## each level, one skill that level allows, which works with what it carries (skill_active, technique_fits), chosen
+## at random with the techniques its gear can use far likelier, then its weapon's skills, then its armor's and
+## shield's and its background's and race's, then the roles. Beasts and objects learn nothing (see create).
+func learn_as_kit(rng: RandomNumberGenerator) -> void:
+	var first := level - skill_points + 1
+	for at_level in range(maxi(2, first), level + 1):
+		var options: Array = GameData.SKILLS.keys().filter(func(id): return _kit_can_pick(id, at_level))
+		var total := 0
+		for id in options:
+			total += _kit_skill_weight(id)
+		if total <= 0:
+			break
+		var roll := rng.randi() % total
+		for id in options:
+			roll -= _kit_skill_weight(id)
+			if roll < 0:
+				learn_skill(id)
+				break
+
+
+func _kit_can_pick(id: String, at_level: int) -> bool:
+	return not has_skill(id) and not KIT_SKIPS.has(id) and skill_level(id) <= at_level \
+		and branch_open(GameData.skill_branch(id)) and skill_active(id) and technique_fits(id)
+
+
+func _kit_skill_weight(id: String) -> int:
+	var branch := GameData.skill_branch(id)
+	var b: Dictionary = GameData.SKILL_BRANCHES.get(branch, {})
+	if branch == "techniques":
+		return KIT_WEIGHT_TECHNIQUE
+	if b.has("background") or b.has("race"):
+		return KIT_WEIGHT_OWN
+	match str(b.get("group", "")):
+		"weapons":
+			return KIT_WEIGHT_WEAPON
+		"armor":
+			return KIT_WEIGHT_GEAR
+	return 1
+
+
+## Can they use this technique with what they carry? (Aimed shot a bow or crossbow, Shield bash a shield, Wide
+## swing an axe; see Battle.ability_block_reason.) Every other skill fits.
+func technique_fits(id: String) -> bool:
+	match id:
+		"aimed_shot":
+			return bool(weapon().get("ranged", false))
+		"shield_bash":
+			return has_shield()
+		"wide_swing":
+			return weapon_family() == "axe"
+	return true
 
 
 func skill_names() -> String:

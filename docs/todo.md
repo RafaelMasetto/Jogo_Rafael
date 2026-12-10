@@ -18,9 +18,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   figures and beasts fight at a whole 2x; a painted test battlefield was made to compare (10f).
 - **Next:** step 10 is done (2026-12-10). Painted battlefields come in as **step 16, painted pieces** scattered over
   the tile ground (the owner's choice); 16a starts with about 10 PixelLab generations, on the owner's yes. In the game code: **step 13, enemies on the new foundations**:
-  13a is done (2026-12-10: kits' fighters rolled in ranges and grown to a level); next **13b, enemies learn
-  skills** (mind that the techniques need levels 2, 4 and 6, and the rank and file are level 1-2), then 13c (the
-  AI uses the techniques) and 13d (balance, starting from `tools/kit_stats.gd`). Painted art:
+  13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
+  their gear); next **13c, the AI uses the techniques** (bowmen with Aimed shot, chiefs with Shield bash; Wide swing is
+  rare), then 13d (balance, starting from `tools/kit_stats.gd`, with `--skills`). Painted art:
   **step 14** (skill icons, then the pictures of the places you enter), each part starting with a small test the
   owner approves; **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
   2026-12-10) and split into 15a-15f: next in it is **15a, the mood**, to start
@@ -28,8 +28,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10f, 12 and 13a
-  (do warbands feel as hard as before? chiefs show level 4-6 on their sheet) (the
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10f, 12, 13a and 13b
+  (do warbands feel as hard as before? chiefs show level 4-6 and their skills on their sheet) (the
   tavern's backgrounds, prices, traits and Prowess, levelling up with Prowess, each character's own skill tree,
   the techniques in battle, a new campaign's company, an old save loading). Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
@@ -435,6 +435,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - left for later: the warband tier does not raise levels (only gear, as before); the techniques need levels 2, 4
     and 6, so at today's levels only chiefs could know Shield bash or Wide swing (to weigh in 13b);
   - the progression test at 3554 checks (`_test_kit_levels`), the combat test at 266.
+- **Step 13b: enemies learn skills** (no new save version):
+  - a kit's fighter spends a skill point for each level above the first (`Combatant.learn_as_kit`), level by level
+    as if it had learned as it grew, so a level 5 chief has one skill of each level 2 to 5: only skills that
+    level allows, open to it and working with its gear (`skill_active`, and `technique_fits` for the techniques);
+    never the XP-only skills (`KIT_SKIPS`). The pick is random, weighted: the techniques its gear can use 8, its
+    weapon's skills 3, armor, shield, background and race 2, roles 1. Chiefs keep their kit's War Cry on top;
+  - no pool is drawn for kits, as planned: the pool is the player's menu, and the weighted pick already makes two
+    raiders differ; the level gates stay (the owner left the question open): about 2 in 5 level 2 bowmen know Aimed
+    shot, about 2 in 5 chiefs with a shield Shield bash, Wide swing (level 6, an axe) is rare;
+  - beasts and the cargo wagon learn nothing; the escorts' clients are level 1 and so learn nothing;
+  - the unit sheet (right click) already lists skills, and grows and scrolls, so nothing in it changed;
+    `tools/kit_stats.gd -- --skills` lists how many of each kit know each skill; the averages stay within about 2
+    of the old numbers (Sturdy and Second wind add a little Health);
+  - the progression test at 3563 checks (`_test_kit_skills`).
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -691,7 +705,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       wolf, spider...; enemy-only, never in a tavern), with ranges built around today's numbers, so a warband is
       as strong on average as before but no two raiders are alike. The tests keep a way to make a fighter with
       exact stats. Warbands and garrisons store kit ids, so no new save version is expected;
-    - **13b. Enemies learn skills.** Each fighter draws a pool from its background (and race) and learns one skill
+    - ~~**13b. Enemies learn skills.**~~ Done (see *Done*). Each fighter draws a pool from its background (and race) and learns one skill
       a level, picked by a simple rule that suits its gear (a bowman Aimed shot, a shield-bearer Shield bash and
       the shield skills, an axeman Wide swing); chiefs keep War Cry. Allies (militia, men-at-arms, caravan guards)
       too. The unit sheet (right click) shows them;

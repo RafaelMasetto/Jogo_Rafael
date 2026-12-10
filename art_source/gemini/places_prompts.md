@@ -60,7 +60,10 @@ The kinds, the same in every region:
 - **village**: a poor hamlet of a few houses around a muddy yard, a fence or palisade, chimney smoke;
 - **town**: a walled market town seen at its gate, roofs crowded behind the wall, one taller building;
 - **city**: a large walled city, high walls and towers and a gatehouse, many roofs and spires behind them;
-- **castle**: a fortress on a rise above the road, its walls and keep, a plain banner on the keep.
+- **castle**: the stronghold of a noble house, and above all a **fortress built to survive a siege**: high thick
+  walls, towers, a keep, a defended gate, a ditch or a cliff, arrow slits and no low windows. Each region gives it
+  its look (its stone, timber, roofs and ornament), never the shape of a house: "a lord's seat" and "a great hall"
+  made Gemini paint a manor, so every castle prompt ends by saying it is not a manor.
 
 ### Heartlands (the plain style)
 
@@ -90,9 +93,13 @@ The Heartlands: human kingdoms, walled towns, dark forests and mines (Germanic f
 **`castle_heartlands`**
 > [the style above]
 >
-> A grim stone castle on a rocky rise above the road: a square crenellated keep of dark weathered stone, a curtain
-> wall with two corner towers, a plain undyed banner on the keep, a winding track up to the gate, bare trees,
-> overcast sky.
+> A grim stone castle built to withstand a siege, the stronghold of a noble house, on a rocky hill above the
+> road at the edge of a dark forest. A tall square crenellated keep of dark weathered stone; a high thick curtain
+> wall with round flanking towers and wooden hoardings over the battlements; a twin-towered gatehouse with a
+> portcullis and a drawbridge over a deep water-filled moat; arrow slits, murder holes and no windows low down; a
+> few soot-stained half-timbered roofs just visible inside the walls; a plain undyed banner on the keep; a muddy
+> track winding up to the gate, bare trees. It is a military fortress, heavy and forbidding, not a manor, not a
+> palace. Overcast sky.
 
 ### North (Norse)
 
@@ -163,8 +170,13 @@ Misty moors, standing stones and sea cliffs.
 **`castle_west`**
 > [the style above]
 >
-> A tall round stone broch tower on a rocky headland above the road, dry-stone walls with no mortar, a ring wall
-> around it, a plain undyed banner on a pole, the grey sea and cliffs behind, mist, grey sky.
+> A grim Celtic fortress built to withstand a siege, the stronghold of a noble house, on a sea headland whose
+> cliffs drop on three sides, seen from the misty moor road. Across the neck of the headland, three rings of
+> deep ditches and high earth ramparts faced with massive dry-stone walls, sharpened stakes along their tops; a
+> narrow stone-lined gate passage through them with heavy timber gates and a stone tower on each side; inside,
+> a tall round stone broch tower, thick-walled and windowless, with a timber fighting platform on its top;
+> standing stones carved with spirals beside the outer ditch; a plain undyed banner on the broch. It is a
+> military fortress, hard and forbidding, not a manor, not a village. The grey sea, mist, grey sky.
 
 ### East (Slavic)
 
@@ -194,8 +206,13 @@ Endless forests and rivers, the steppe beyond.
 **`castle_east`**
 > [the style above]
 >
-> A tall dark log keep on an earth mound above the road, carved gables and a steep shingle roof, a log wall
-> around it, a plain undyed banner on the keep, the dark forest behind, overcast sky.
+> A grim Slavic fortress built to withstand a siege, the stronghold of a noble house, on a steep hill where two
+> rivers meet, seen from the muddy road below. High walls of massive dark logs filled with earth and stone, on a
+> tall earth rampart above a deep ditch; many square wooden towers with steep pointed shingle roofs and
+> overhanging fighting galleries; a great gate tower with a heavy gate and a log bridge over the ditch; inside,
+> a tall dark log keep with carved gables and a small wooden church with a dark onion dome rising above the walls;
+> arrow slits and no windows low down; a plain undyed banner on the gate tower; the dark forest beyond the
+> rivers. It is a military fortress, heavy and forbidding, not a manor, not a house. Overcast sky.
 
 ### South (Greco-Roman)
 
@@ -225,8 +242,13 @@ Sun-baked hills and the ruins of a fallen empire.
 **`castle_south`**
 > [the style above]
 >
-> A pale stone citadel on a rocky hill above the road, square towers and crumbling walls built on older ruins,
-> broken columns at its foot, a plain undyed banner on the highest tower, dry hills, hazy pale sky.
+> A grim southern citadel built to withstand a siege, the stronghold of a noble house, on a steep rocky hill
+> above the dusty road. High thick walls of pale cut stone, the lower courses huge old blocks of a fallen empire
+> and the upper ones rougher newer stone; many square towers with crenellations; a massive arched gate between
+> two towers, with a heavy bronze-bound gate; a rock-cut ditch and a zigzag ramp up to it; a tall square keep on
+> the summit; arrow slits and no windows low down; broken columns and old statues built into the walls as rubble;
+> a plain undyed banner on the keep; dry hills and cypress trees. It is a military fortress, hard and forbidding,
+> not a villa, not a palace, not a temple. Hazy pale sky (still muted, no bright sun).
 
 ### Desert (Arabian and Persian)
 
@@ -254,8 +276,13 @@ Dunes, oasis city-states and buried tombs.
 **`castle_desert`**
 > [the style above]
 >
-> A mud-brick fortress on a rocky rise above the road, thick sloping walls with square towers, narrow windows, a
-> plain undyed banner on the highest tower, sand drifting against the walls, dusty pale sky.
+> A grim desert fortress built to withstand a siege, the stronghold of a noble house, on a rocky outcrop rising
+> from the sand, seen from the caravan road below. Massive thick sloping walls of sun-baked mud brick on a stone
+> base, crowned with pointed merlons; tall square and round towers along them; a fortified gate in a deep arched
+> recess between two towers, with an iron-studded gate and a bent entrance; a tall square keep and a slender
+> watchtower inside; arrow slits and no windows low down; a well inside the walls; a plain undyed banner on the
+> keep; sand drifting against the walls, dead palms. It is a military fortress, hard and forbidding, not a palace,
+> not a house. Dusty pale sky.
 
 ## Inside a settlement (3)
 

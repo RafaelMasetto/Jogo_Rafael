@@ -1,0 +1,1 @@
+﻿object 88ffd733-c34a-4390-9c2d-afe27c92cbfc (review pack, 16 candidates, 10 generations, 2026-12-10, step 16b): 11 kept; the sand drift, wind ripples, pebbles, salt crust and lizard track came back as whole squares of sand

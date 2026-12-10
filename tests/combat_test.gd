@@ -1041,7 +1041,7 @@ func _test_feedback() -> void:
 
 ## Step 16a: painted pieces scattered over the field: the same seed gives the same pieces, none covers a blocked
 ## tile or another piece or spills off the board, features stay out of the deployment columns, unused pieces never
-## show, a climate with no pieces gets none, and scattering does not touch the battle's own random numbers.
+## show, the snow and desert draw on their own sets, and scattering does not touch the battle's own random numbers.
 ## Every generated field leaves the melee a way through: at least MIN_LANES lanes sharing no tile cross it, so one
 ## enemy in a gap can't shut a side out (a bug report: a field only the archers could fight on).
 func _test_battle_lanes() -> void:
@@ -1111,12 +1111,25 @@ func _test_battle_pieces() -> void:
 	_check(total >= 12 and kinds.has("road") and kinds.has("grass") and kinds.has("feature"),
 		"six fields get pieces of every kind (%d in all)" % total)
 	_check(grass_fields >= 5, "the scatter keeps trying until a field has its share of grass pieces (%d of 6 fields)" % grass_fields)
-	var snow := BattleGrid.new()
-	var r2 := RandomNumberGenerator.new()
-	r2.seed = 5
-	snow.generate(r2, Battle.MAP_W, Battle.MAP_H, "field", "snow")
-	_check(snow.pieces.is_empty(), "the snow has no pieces painted yet: none")
-	snow.free()
+	# Step 16b: the snow and the desert have their own sets, of every kind, and draw only from them.
+	for climate in ["snow", "desert"]:
+		var own := BattleGrid.pieces_of(climate)
+		var seen := {}
+		var count := 0
+		for seed in [3, 5, 8, 13]:
+			var g2 := BattleGrid.new()
+			var r2 := RandomNumberGenerator.new()
+			r2.seed = seed
+			g2.generate(r2, Battle.MAP_W, Battle.MAP_H, "field", climate)
+			for p in g2.pieces:
+				count += 1
+				if own.has(p["name"]) and str(p["texture"].resource_path).contains("/%s/" % climate):
+					seen[str(own[p["name"]]["kind"])] = true
+				else:
+					seen["foreign"] = true
+			g2.free()
+		_check(own.size() >= 10 and count >= 8 and seen.has("road") and seen.has("grass") and seen.has("feature")
+			and not seen.has("foreign"), "%s: its own pieces, of every kind (%d on four fields)" % [climate, count])
 
 
 ## Step 10e: a blow leans towards the target; the fallen lie where they fell, under the living, and bleed (not

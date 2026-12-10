@@ -1,4 +1,183 @@
 {
+	"desert": {
+		"cloth_faded": {
+			"kind": "feature",
+			"size": [
+				31,
+				30
+			]
+		},
+		"dagger_rusty": {
+			"kind": "feature",
+			"size": [
+				19,
+				20
+			]
+		},
+		"fire_ring_desert": {
+			"kind": "feature",
+			"size": [
+				27,
+				32
+			]
+		},
+		"grass_dry": {
+			"kind": "grass",
+			"size": [
+				40,
+				40
+			]
+		},
+		"hoof_prints_dust": {
+			"kind": "road",
+			"size": [
+				41,
+				45
+			]
+		},
+		"mud_stain_dust": {
+			"kind": "road",
+			"size": [
+				37,
+				37
+			]
+		},
+		"scatter_bones": {
+			"kind": "grass",
+			"size": [
+				27,
+				17
+			]
+		},
+		"seed_pods": {
+			"kind": "grass",
+			"size": [
+				19,
+				20
+			]
+		},
+		"shards_jug": {
+			"kind": "feature",
+			"size": [
+				27,
+				26
+			]
+		},
+		"skull_bleached": {
+			"kind": "feature",
+			"size": [
+				16,
+				19
+			]
+		},
+		"twigs_scrub": {
+			"kind": "grass",
+			"size": [
+				38,
+				35
+			]
+		}
+	},
+	"snow": {
+		"bones_frozen": {
+			"kind": "feature",
+			"size": [
+				26,
+				30
+			]
+		},
+		"bootprints_slush": {
+			"kind": "road",
+			"size": [
+				39,
+				41
+			]
+		},
+		"cloak_frozen": {
+			"kind": "feature",
+			"size": [
+				32,
+				36
+			]
+		},
+		"fire_ring_snow": {
+			"kind": "feature",
+			"size": [
+				29,
+				30
+			]
+		},
+		"grass_frozen": {
+			"kind": "grass",
+			"size": [
+				33,
+				36
+			]
+		},
+		"ice_shards": {
+			"kind": "grass",
+			"size": [
+				30,
+				25
+			]
+		},
+		"lichen_frost": {
+			"kind": "grass",
+			"size": [
+				34,
+				37
+			]
+		},
+		"mud_stain_frozen": {
+			"kind": "road",
+			"size": [
+				42,
+				44
+			]
+		},
+		"needles_pine": {
+			"kind": "grass",
+			"size": [
+				35,
+				39
+			]
+		},
+		"pebbles_snow": {
+			"kind": "grass",
+			"size": [
+				38,
+				28
+			]
+		},
+		"puddle_ice": {
+			"kind": "road",
+			"size": [
+				36,
+				32
+			]
+		},
+		"shield_buried": {
+			"kind": "feature",
+			"size": [
+				32,
+				30
+			]
+		},
+		"soot_smudge": {
+			"kind": "grass",
+			"size": [
+				42,
+				33
+			]
+		},
+		"spear_broken": {
+			"kind": "feature",
+			"size": [
+				36,
+				36
+			]
+		}
+	},
 	"temperate": {
 		"arrow_rag": {
 			"kind": "feature",

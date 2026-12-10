@@ -262,6 +262,12 @@ standing up, no hard dark outline*, with one short line per piece, gave 14 usabl
 flagstones: avoid "patch of earth" and anything with a grid of cracks. Scatters (pebbles, grit, leaves, feathers,
 straw) and small litter (a rag, shards, a horseshoe) work best.
 
+**Snow and desert (16b, 2026-12-10):** the same description with the ground named (*on dirty trampled snow*, *on dry
+ochre sand and dust*) and three 48x48 patches cut from the game's own ground at 2x as `style_images` (objects
+`fea2fac5-...`, `88ffd733-...`). 14 snow and 11 desert pieces of 32. **Never ask for something that is the ground
+itself** (wind ripples, a sand drift, a salt crust, pebbles *in* sand, tracks *in* sand): the model paints a full
+square of that ground. Ask for things lying *on* it instead; faint prints on snow can come back blank.
+
 ## Which tool
 
 - **Ground**: PixelLab `create_topdown_tileset`, `mode="pro"`, 32 px tiles, transition 0.25 (a low bank), with the

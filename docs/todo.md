@@ -20,8 +20,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   and follow through, and the fallen topple and stay on the ground, bleeding (tweens, the owner's choice); the
   figures and beasts fight at a whole 2x; a painted test battlefield was made to compare (10f).
 - **Next:** step 16, painted battlefield pieces: 16a is done (2026-12-10, the temperate field, and a second temperate
-  set by the new rule, 23 of 32 pieces used); 16b (snow and desert)
-  and 16c (forest, hills, lairs, settlement) need about 10 PixelLab generations each, on the owner's yes. In the game code: **step 13, enemies on the new foundations**:
+  set by the new rule, 23 of 32 pieces used); 16b is done too (2026-12-10: 14 snow and 11 desert pieces); 16c (forest,
+  hills, lairs, settlement) needs about 10 PixelLab generations per set, on the owner's yes. In the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
   weapons and shields bring their own actions; design in `docs/actions.md`, main questions settled). The owner's
@@ -353,6 +353,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     but unused; the rule for the next sets (flat, pale, low-contrast, 24-32 px) is in `docs/world_art_prompts.md`;
   - the combat test at 287 checks (same seed same pieces, off blocked tiles and each other, features in the
     middle, the battle's rolls untouched, none on snow yet).
+- **Step 16b: painted pieces on the snow and the desert** (`BattleGrid.scatter_pieces`), no new save version:
+  - two PixelLab review packs by the 16a rule (20 generations, 187 left this cycle), styled on patches of the game's
+    own snow and sand ground; kept in `art_source/pixellab/battle_pieces/snow/` and `.../desert/`;
+  - snow, 14 of 16: an ice puddle, slush boot prints and frozen mud on the road; pebbles, frozen grass, pine needles,
+    a soot smudge, ice shards and frosted lichen on the snow; a buried shield, a frozen cloak, a broken spear, a cold
+    fire ring and frozen bones as features (the wind ripples filled the canvas; the paw tracks came back blank);
+  - desert, 11 of 16: a dust stain and hoof prints on the road; scrub twigs, seed pods, small bones and dry grass on
+    the sand; a bleached skull, jug shards, a faded cloth, a cold fire ring and a rusty dagger as features (the sand
+    drift, ripples, pebbles, salt crust and lizard track all came back as whole squares of sand, so the desert's
+    grass list is the thinnest);
+  - looked at in four battles (two seeds each, Portuguese) at 1920x1080: flat, nothing reads as an obstacle;
+  - the combat test at 294 checks (snow and desert draw on their own sets, of every kind).
 - **Art: a second temperate set of battlefield pieces** (step 16a's follow-up, the owner's yes), no new save version:
   - 16 more pieces from one PixelLab review pack (10 generations, 207 left this cycle), asked by the rule 16a taught:
     flat, pale, low-contrast and small, never filling the canvas; boot prints and a mud stain for the road; pebbles,
@@ -789,8 +801,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       view as the ground, snapped to the world palette (`snap_palette.gd`), kept in `art_source/pixellab/battle_pieces/`
       and imported to `assets/world/battle_pieces/`. Tests: same seed same pieces, none on a blocked tile, no feature in
       the deployment columns; window shots of the battle;
-    - **16b. Snow and desert sets**: frozen ruts, ice puddles, snow-covered stones and a buried shield; cracked
-      clay, bleached bones, dry scrub and a half-buried skull (about 10 generations each);
+    - ~~**16b. Snow and desert sets.**~~ Done (see *Done*): 14 snow and 11 desert pieces of 32 drawn (anything
+      that is the ground itself, ripples, drifts, crusts, came back as a full square of it);
     - **16c. Forest, hills, lairs and the settlement**: fallen branches, ferns and roots; scree; at lairs the
       faction's leavings (orc trophies, goblin scrap, barrow stones, webs and wrapped bundles for spiders, gnawed
       bones for wolves); at a settlement's walls a cart, a trough, sacks and a woodpile (about 10 generations each);

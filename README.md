@@ -721,7 +721,7 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               passing through allies, retreat, allies and the militia, heavy blows, each man's
                               deeds, the log's links to units, the blow's lean and the fallen (laid down under the
                               living, who bleeds), the painted pieces on the field (seeded, off blocked tiles and
-                              each other, features in the middle)
+                              each other, features in the middle, the grass share reached)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, picking an ability's target and four ability buttons fitting,
@@ -891,9 +891,11 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   picture is missing, the battle keeps its code tiles and code trees. On snow the move marks, path dots and hover
   outline are drawn darker, so they show on the white ground.
 - **Painted pieces** (step 16): over the ground the battle scatters painted details that block nothing, under the
-  obstacles and the people: puddles and hoof prints on the road, moss and dead flowers in the grass, one or two
-  features (a cold fire ring, a cart wheel, a plank, a broken arrow) away from the deployment columns, never on a
-  blocked tile or on each other (`BattleGrid.scatter_pieces`). They have their own random numbers, seeded from the
+  obstacles and the people: puddles, hoof prints, boot prints and mud stains on the road; moss, dead flowers,
+  pebbles, grit, straw, dry leaves, lichen, flattened and dead grass and feathers in the grass (about one tile in
+  ten, tried again where a tree or rock is in the way); one or two features (a cold fire ring, a cart wheel, a
+  plank, a broken arrow, a torn rag, a split grain sack, pottery shards, a horseshoe) away from the deployment
+  columns; never on a blocked tile or on each other (`BattleGrid.scatter_pieces`). They have their own random numbers, seeded from the
   field's, so a battle always looks the same and its rolls do not change. So far only the temperate field has them
   (snow and desert: 16b). Pictures: `assets/world/battle_pieces/<climate>/`, from
   `art_source/pixellab/battle_pieces/<climate>/` through `tools/import_battle_pieces.gd`, which crops them, thins the

@@ -1,1 +1,2 @@
 object fd530220-99d9-4803-87d4-2f6a8c28026c (review pack, 16 candidates, 10 generations, 2026-12-10)
+object 749641ce-5a4c-4e53-bd60-1ecda49de5b6 (second review pack by the 16a rule: flat, pale, small; 16 candidates, 10 generations, 2026-12-10): mud_stain, pebbles_scatter, bootprints_mud, dust_cracked, bare_patch, straw_loose, leaves_dry, lichen_patch, grass_flattened, grit_scatter, grass_dead, rag_torn, grain_sack, shards_pottery, horseshoe, feathers

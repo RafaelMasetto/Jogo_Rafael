@@ -105,7 +105,9 @@ const PIECES_DIR := "res://assets/world/battle_pieces/"
 const PIECE_SCALE := 2.0
 ## Chance of a road piece on each road tile; grass pieces per tile of the field; features per field.
 const ROAD_PIECE_CHANCE := 0.45
-const GRASS_PIECES_PER_TILE := 0.06
+const GRASS_PIECES_PER_TILE := 0.1
+## Tries per grass piece wanted, before giving up on a crowded field.
+const GRASS_TRIES := 4
 const FEATURES := Vector2i(1, 2)
 static var _piece_manifest := {}
 
@@ -140,18 +142,24 @@ func scatter_pieces(kind: String, seed: int) -> void:
 	var open: Array = cells.filter(func(c): return terrain[c] != "road" and not blocked.has(c))
 	if open.is_empty():
 		return
-	for i in int(round(width * height * GRASS_PIECES_PER_TILE)):
-		_place_piece(prng, by_kind["grass"], open[prng.randi_range(0, open.size() - 1)])
+	# Many tries land by a tree or a rock and are dropped, so keep trying (a few times over) until the share is placed.
+	var wanted := int(round(width * height * GRASS_PIECES_PER_TILE))
+	var placed := 0
+	for i in wanted * GRASS_TRIES:
+		if placed >= wanted:
+			break
+		if _place_piece(prng, by_kind["grass"], open[prng.randi_range(0, open.size() - 1)]):
+			placed += 1
 	var middle: Array = open.filter(func(c): return c.x >= 3 and c.x <= width - 4)
 	if not middle.is_empty():
 		for i in prng.randi_range(FEATURES.x, FEATURES.y):
 			_place_piece(prng, by_kind["feature"], middle[prng.randi_range(0, middle.size() - 1)])
 
 
-## One piece of the list (at random) around the tile's centre, if it covers no blocked tile.
-func _place_piece(prng: RandomNumberGenerator, names: Array, c: Vector2i) -> void:
+## One piece of the list (at random) around the tile's centre, if it covers no blocked tile. True if placed.
+func _place_piece(prng: RandomNumberGenerator, names: Array, c: Vector2i) -> bool:
 	if names.is_empty():
-		return
+		return false
 	var name: String = names[prng.randi_range(0, names.size() - 1)]
 	var info: Dictionary = pieces_of(climate)[name]
 	var size := Vector2(float(info["size"][0]), float(info["size"][1])) * PIECE_SCALE
@@ -160,17 +168,18 @@ func _place_piece(prng: RandomNumberGenerator, names: Array, c: Vector2i) -> voi
 	var flip := prng.randf() < 0.5
 	var rect := Rect2(pos, size)
 	if not Rect2(0, 0, width * TILE, height * TILE).encloses(rect):
-		return  # it would spill off the board
+		return false  # it would spill off the board
 	for b in blocked:
 		if rect.intersects(cell_rect(b)):
-			return
+			return false
 	for other in pieces:  # never one on top of another
 		if rect.intersects(Rect2(other["pos"], other["texture"].get_size() * PIECE_SCALE)):
-			return
+			return false
 	var path := "%s%s/%s.png" % [PIECES_DIR, climate, name]
 	if not ResourceLoader.exists(path):
-		return
+		return false
 	pieces.append({"texture": load(path), "pos": pos, "flip": flip, "name": name})
+	return true
 
 
 func _draw_pieces() -> void:

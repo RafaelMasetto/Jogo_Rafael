@@ -7,6 +7,20 @@
 				39
 			]
 		},
+		"bare_patch": {
+			"kind": "unused",
+			"size": [
+				45,
+				45
+			]
+		},
+		"bootprints_mud": {
+			"kind": "road",
+			"size": [
+				37,
+				39
+			]
+		},
 		"cart_wheel": {
 			"kind": "feature",
 			"size": [
@@ -21,11 +35,53 @@
 				36
 			]
 		},
+		"dust_cracked": {
+			"kind": "unused",
+			"size": [
+				33,
+				33
+			]
+		},
+		"feathers": {
+			"kind": "grass",
+			"size": [
+				30,
+				33
+			]
+		},
 		"fire_ring": {
 			"kind": "feature",
 			"size": [
 				41,
 				39
+			]
+		},
+		"grain_sack": {
+			"kind": "feature",
+			"size": [
+				36,
+				35
+			]
+		},
+		"grass_dead": {
+			"kind": "grass",
+			"size": [
+				33,
+				28
+			]
+		},
+		"grass_flattened": {
+			"kind": "grass",
+			"size": [
+				40,
+				38
+			]
+		},
+		"grit_scatter": {
+			"kind": "grass",
+			"size": [
+				14,
+				16
 			]
 		},
 		"hoof_prints": {
@@ -35,11 +91,46 @@
 				41
 			]
 		},
+		"horseshoe": {
+			"kind": "feature",
+			"size": [
+				17,
+				18
+			]
+		},
+		"leaves_dry": {
+			"kind": "grass",
+			"size": [
+				33,
+				34
+			]
+		},
+		"lichen_patch": {
+			"kind": "grass",
+			"size": [
+				25,
+				24
+			]
+		},
 		"moss_pebbles": {
 			"kind": "grass",
 			"size": [
 				45,
 				40
+			]
+		},
+		"mud_stain": {
+			"kind": "road",
+			"size": [
+				29,
+				28
+			]
+		},
+		"pebbles_scatter": {
+			"kind": "grass",
+			"size": [
+				27,
+				20
 			]
 		},
 		"plank_broken": {
@@ -63,6 +154,13 @@
 				38
 			]
 		},
+		"rag_torn": {
+			"kind": "feature",
+			"size": [
+				30,
+				29
+			]
+		},
 		"ruts_curve": {
 			"kind": "unused",
 			"size": [
@@ -77,6 +175,13 @@
 				45
 			]
 		},
+		"shards_pottery": {
+			"kind": "feature",
+			"size": [
+				25,
+				24
+			]
+		},
 		"stone_mossy": {
 			"kind": "unused",
 			"size": [
@@ -89,6 +194,13 @@
 			"size": [
 				39,
 				38
+			]
+		},
+		"straw_loose": {
+			"kind": "grass",
+			"size": [
+				39,
+				35
 			]
 		},
 		"trampled_mud": {

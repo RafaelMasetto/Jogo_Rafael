@@ -1044,7 +1044,9 @@ func _test_feedback() -> void:
 func _test_battle_pieces() -> void:
 	var available := BattleGrid.pieces_of("temperate")
 	_check(available.size() >= 9, "the temperate pieces are imported (%d)" % available.size())
+	_check(available.size() >= 25, "the second temperate set is imported too (%d pieces)" % available.size())
 	var total := 0
+	var grass_fields := 0
 	var kinds := {}
 	for seed in [3, 5, 8, 13, 21, 34]:
 		var rng := RandomNumberGenerator.new()
@@ -1074,9 +1076,13 @@ func _test_battle_pieces() -> void:
 				ok = ok and col >= 2 and col <= g.width - 3
 		_check(ok, "seed %d: on the board, off blocked tiles and other pieces, features in the middle" % seed)
 		total += g.pieces.size()
+		var grass := g.pieces.filter(func(p): return str(available[p["name"]]["kind"]) == "grass").size()
+		if grass >= int(round(g.width * g.height * BattleGrid.GRASS_PIECES_PER_TILE)):
+			grass_fields += 1
 		g.free()
 	_check(total >= 12 and kinds.has("road") and kinds.has("grass") and kinds.has("feature"),
 		"six fields get pieces of every kind (%d in all)" % total)
+	_check(grass_fields >= 5, "the scatter keeps trying until a field has its share of grass pieces (%d of 6 fields)" % grass_fields)
 	var snow := BattleGrid.new()
 	var r2 := RandomNumberGenerator.new()
 	r2.seed = 5

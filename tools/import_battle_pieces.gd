@@ -22,10 +22,11 @@ const FADE := 8
 ## game they read as obstacles (tall, dark or hard-edged at 2x: stones, tufts, weeds) or as holes and noisy squares
 ## (the ruts, the trampled mud): a piece must be flat, low-contrast and small enough not to look like either.
 const KINDS := {
-	"puddle": "road", "hoof": "road",
+	"puddle": "road", "hoof": "road", "mud_stain": "road", "bootprints": "road",
 	"fire": "feature", "cart": "feature", "plank": "feature", "arrow": "feature",
+	"rag": "feature", "grain": "feature", "shards": "feature", "horseshoe": "feature",
 	"stones_cluster": "unused", "stone_mossy": "unused", "tuft_dark": "unused", "weeds_dry": "unused",
-	"ruts_straight": "unused", "ruts_curve": "unused", "trampled_mud": "unused",
+	"ruts_straight": "unused", "ruts_curve": "unused", "trampled_mud": "unused", "bare_patch": "unused", "dust_cracked": "unused",
 }
 
 

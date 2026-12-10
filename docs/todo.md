@@ -15,7 +15,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   walk, recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); attacks wind up, lunge
   and follow through, and the fallen topple and stay on the ground, bleeding (tweens, the owner's choice); the
   figures and beasts fight at a whole 2x; a painted test battlefield was made to compare (10f).
-- **Next:** step 16, painted battlefield pieces: 16a is done (2026-12-10, the temperate field); 16b (snow and desert)
+- **Next:** step 16, painted battlefield pieces: 16a is done (2026-12-10, the temperate field, and a second temperate
+  set by the new rule, 23 of 32 pieces used); 16b (snow and desert)
   and 16c (forest, hills, lairs, settlement) need about 10 PixelLab generations each, on the owner's yes. In the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -333,6 +334,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     but unused; the rule for the next sets (flat, pale, low-contrast, 24-32 px) is in `docs/world_art_prompts.md`;
   - the combat test at 287 checks (same seed same pieces, off blocked tiles and each other, features in the
     middle, the battle's rolls untouched, none on snow yet).
+- **Art: a second temperate set of battlefield pieces** (step 16a's follow-up, the owner's yes), no new save version:
+  - 16 more pieces from one PixelLab review pack (10 generations, 207 left this cycle), asked by the rule 16a taught:
+    flat, pale, low-contrast and small, never filling the canvas; boot prints and a mud stain for the road; pebbles,
+    grit, straw, dry leaves, lichen, flattened and dead grass and feathers for the grass; a torn rag, a split grain
+    sack, pottery shards and a horseshoe as features;
+  - 14 of the 16 read as flat ground at 2x; the bare patch (it fills its canvas, a hole) and the cracked dust (pale
+    flagstones on the road) are imported but unused: 23 of the 32 temperate pieces are used;
+  - the grass pieces now come at one tile in ten, and the scatter tries again (up to four times over) where a tree
+    or rock is in the way, so a field gets its share; before, most tries were dropped and a field had two or three;
+  - the combat test at 289 checks (the second set imported, the grass share reached on 5 of 6 fields).
 - **Step 12a: backgrounds replace classes** (save version 21, `GameData.BACKGROUNDS`, `GameData.KITS`):
   - there are no classes: a recruit is a background and a race. 16 backgrounds (farmer, fisherman, hunter,
     woodcutter, miller, blacksmith, shepherd, beggar, thief, raider, deserter, militiaman, monk, retired
@@ -685,7 +696,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     field gets the richness of the test picture. In four parts, each played, tested and committed on its own; every
     PixelLab spend is approved by the owner first:
     - ~~**16a. The pieces and the first set (temperate).**~~ Done (see *Done*): 9 of the 16 pieces are used (the rest read
-      as obstacles or holes at 2x; the rule for the next sets is in `docs/world_art_prompts.md`). The plan: `BattleGrid` keeps a list of pieces (picture, position in
+      as obstacles or holes at 2x; the rule for the next sets is in `docs/world_art_prompts.md`); a second set by
+      that rule added 14 more (23 of 32 used), so the rule holds for 16b. The plan: `BattleGrid` keeps a list of pieces (picture, position in
       art pixels, flipped or not), chosen by the same seed as the field, so a battle always looks the same; drawn
       after the ground and before the grid lines. Pieces never cover a blocked tile (they block nothing, so the
       deployment columns may have them too) and cluster: ruts and puddles along the road, mud and

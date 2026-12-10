@@ -255,6 +255,13 @@ rag (features). For the next sets ask for pieces that are **flat, pale against t
 24-32 px**, with soft ragged edges, never filling the canvas: stains, scatters and flat litter, not objects that
 stand up.
 
+**The rule tested (second temperate set, 2026-12-10):** the description *pale and low-contrast against the ground,
+soft ragged edges, small in the middle of the canvas with plenty of empty transparent space around it, nothing
+standing up, no hard dark outline*, with one short line per piece, gave 14 usable pieces of 16 (object
+`749641ce-...`). The two misses were a patch that still filled its canvas and a cracked-earth square that read as
+flagstones: avoid "patch of earth" and anything with a grid of cracks. Scatters (pebbles, grit, leaves, feathers,
+straw) and small litter (a rag, shards, a horseshoe) work best.
+
 ## Which tool
 
 - **Ground**: PixelLab `create_topdown_tileset`, `mode="pro"`, 32 px tiles, transition 0.25 (a low bank), with the

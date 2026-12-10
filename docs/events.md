@@ -119,16 +119,16 @@ the file), the owner paints them by hand and saves them in `art_source/gemini/ev
 and shrinks them as the places of step 14b (a wide strip, kept painted, not snapped to the palette) and wires them in. Not PixelLab, and not
 `tools/gemini_image.ps1`. The prompts come in batches as the events are written; for later batches the owner gives
 Gemini a kept picture as the style to match. A placeholder picture stands in until an event's own is painted.
+Step 14c is this.
 
 Later (15g, the owner's wish): a settlement event may have a picture by the settlement's wealth, a little more
 cheerful in a big, prosperous city (a richer fair), still grimdark; see `docs/todo.md`, step 15g.
-Step 14c is this.
 
 ## The first batch
 
 **40 or more events** (the owner's choice) before the step is called done, about ten per place, a fifth of them
 with regional folklore. They are written in full, in both languages, in `docs/event_texts.md`, in batches the
-owner reviews (batch 1, twelve events for 15b, is written). A first list to write from *(draft)*:
+owner reviews (batch 1, twelve events for 15b, is written and in the game; batch 2, nine for 15c, is written for review). A first list to write from *(draft)*:
 
 **On the road**
 1. A cart with a broken axle and a frightened merchant (help: time and goodwill; rob him: gold and bad repute;

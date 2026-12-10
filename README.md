@@ -45,7 +45,21 @@ or just open `project.godot` in an installed Godot 4.7.
   (the Heartlands in the middle, the North, the West, the East, the South and the Desert). Names of settlements
   and houses come from their region (Norse names in the north, Celtic in the west, and so on).
 - Time only passes while the company **travels or camps** (1 day ≈ 20 seconds).
-- **Wages** are paid every day. With no gold, someone deserts.
+- **Wages** are paid every day, member by member in the company's order while the gold lasts. Nobody leaves at
+  once when it runs out: the unpaid lose mood (see *Mood*), and only someone already Ready to quit leaves.
+- **Mood** (step 15a): every member has a mood from 0 to 100 (a new recruit 60), apart from battle morale: **Content**
+  (60 and up), **Restless** (40-59), **Unhappy** (20-39) or **Ready to quit** (below 20). The Company screen shows it
+  on the sheet ("Mood: Content (64)") and as a coloured dot on each row of the list; hover either for what moves it.
+  The log says when someone sinks to Unhappy or Ready to quit. What moves it (*draft*, `Mood`):
+
+  | Up | Down |
+  |---|---|
+  | wages paid +1; a battle won +5 (+8 against a tier 2 warband or more, or at a lair); contract pay shared out +3; a night at an inn +6; a new level +5 | a missed payday −20; a retreat −6; a defeat −10; each comrade killed −4; carried off wounded −5; each day past 7 without a settlement −1 |
+
+  Each day it drifts 1 back toward 50. Traits change how far it moves: Hot-headed half again as far, Steady half
+  as far; Greedy feels a missed payday half again as much, Frugal half as much; the Brave take defeats and
+  retreats at half. Until the events (step 15c) bring the desertion event, an unpaid member who is Ready to quit
+  leaves on that payday.
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
@@ -184,10 +198,6 @@ or just open `project.godot` in an installed Godot 4.7.
   branch with any two-handed one), armor branches only in that armor (or with a shield), and the role,
   background and race branches always. Some skills raise a stat once (Second wind: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Skills that the current gear switches off are greyed out.
-  Each branch has a **painted icon** before its name (step 14a); hovering a skill shows the icon beside what it
-  does, and the panel under the tree shows it large. A skill with no picture of its own shows its branch's,
-  marked with its tier (I, II, III); the battle abilities (Shield Wall, War Cry, Aimed shot, Shield bash, Wide
-  swing) have their own, also on their buttons in battle and in those buttons' tooltips.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of
   every piece adds up and is taken off every blow received, but the **weight** of everything worn lowers
@@ -418,6 +428,8 @@ skills show on their sheet (right click); the AI does not use the techniques yet
 - Version 23 added Prowess (step 12c): older saves roll it for the company when they load, the same every time.
 - Version 24 renamed talents to skills and gave each company member a skill pool (step 12d): older saves draw
   one when they load, the same every time, holding every skill already learned.
+- Version 25 added the company's mood (step 15a): everyone in an older save starts at 60, as if the company had
+  just left a settlement.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with
@@ -631,6 +643,7 @@ scripts/
   data/contract_types.gd      the kinds of contract: who posts them, their pay, their markers
   data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
   data/glory.gd               the company's fame: tiers, the Glory each deed wins, what each tier opens
+  data/mood.gd                the company's mood: its levels, what moves it and how traits change that
   data/allies.gd              allies in battle: who a friendly settlement's militia are, how far they come
   data/world_names.gd         settlement and noble house names for each region
   data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
@@ -654,8 +667,6 @@ scripts/
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
   art/world_art.gd            ready-made world map art from assets/world (ground tilesets, forests, icons)
   ui/ui_style.gd              shared interface style
-  ui/skill_icons.gd           the painted skill icons: a skill's or ability's picture, the tier mark, the icon in
-                              a tooltip (with ui/icon_tooltip_button.gd)
   ui/main_menu.gd             main menu
   ui/save_slots_list.gd       list of save slots (main menu and pause menu)
   ui/options_view.gd          the Options window (main menu and pause menu)
@@ -670,8 +681,6 @@ assets/units/weapons/         the weapons the figures hold (one PNG each, from P
 assets/units/beasts/          wolves, wargs, giant spiders and the cargo wagon (one PNG per look, from PixelLab)
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons
 assets/illustrations/         large pictures (the main menu backdrop)
-assets/ui/skill_icons/        48 painted skill icons, 48x48: one per skill branch (named after it) and per battle
-                              ability (painted in Gemini, cut from art_source/gemini/skill_icons/)
 locale/pt_BR.po               Brazilian Portuguese translation of every text players see
 art_source/                   original images from the AIs (Godot ignores this folder)
 tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
@@ -684,8 +693,6 @@ tools/import_animations.gd    fits every paper-doll layer to a set's animations 
 tools/anim_fit.gd             the fitting itself (used by the two tools around it)
 tools/anim_fit_test.gd        draws a sheet of one animation fitted with an outfit, to look at
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
-tools/cut_icon_sheet.gd       cuts a painted sheet of icons (a 4x4 grid from Gemini) into one picture per cell:
-                              clears the background, crops to the drawing, shrinks (--size=48); see the script
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
@@ -696,8 +703,7 @@ tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolle
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
                               figures (every look, armor and helmet shows, breathing, the animations: every layer
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the
-                              list of art still missing, and a painted icon for every skill branch and ability (on
-                              the tree and in its tooltips)
+                              list of art still missing
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, skills,
                               races (flight, landing on rocks, fences and crates, gallop, thick skin, forest-born),
                               passing through allies, retreat, allies and the militia, heavy blows, each man's
@@ -705,15 +711,15 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               living, who bleeds)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
-                              hovering names in it, picking an ability's target and four ability buttons fitting,
-                              each with its icon
+                              hovering names in it, picking an ability's target and four ability buttons fitting
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders)
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
-                              running out, a vanished warband, old saves), each kind of contract (escorts too) and the contracts journal
+                              running out, a vanished warband, old saves), each kind of contract (escorts too), the contracts journal
+                              and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -1076,7 +1082,7 @@ The working list, step by step, is in `docs/todo.md`.
 - **World**: escort and village defense contracts, food.
 - **Events with choices and the company's mood** (step 15, `docs/events.md`): happenings on the road, at camp,
   in settlements and after battles, with choices opened by the company's people, chains and a painted picture
-  each; every member's mood, moved by pay and by battles won and lost, with desertion only at the bottom.
+  each; the mood is in since 15a (see *Mood*), the events are next.
 - **Combat, part 2**: terrain height, special attacks per weapon (the axe's wide swing, the shield bash,
   aimed shot), positioning before the fight.
 - **Characters** (step 12, `docs/characters.md`): traits, Prowess and a personal skill pool for every character,

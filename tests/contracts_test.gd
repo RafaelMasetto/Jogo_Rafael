@@ -59,6 +59,7 @@ func _ready() -> void:
 	_test_escort_journal()
 	_test_cargo()
 	_test_defense()
+	_test_mood()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -70,6 +71,141 @@ func _ready() -> void:
 		for f in _failures:
 			print("  - ", f)
 		get_tree().quit(1)
+
+
+## Step 15a: the company's mood: its levels, what moves it (traits included), paydays without instant desertion,
+## the long march, battles, the inn, saves and the Company screen.
+func _test_mood() -> void:
+	_check(Mood.level(60) == Mood.CONTENT and Mood.level(59) == Mood.RESTLESS and Mood.level(20) == Mood.UNHAPPY
+		and Mood.level(19) == Mood.READY_TO_QUIT and Mood.level(0) == Mood.READY_TO_QUIT, "mood levels at 60, 40 and 20")
+	_check(Mood.level_name(70) == "Content" and Mood.level_name(5) == "Ready to quit", "mood names")
+
+	var m := Combatant.create_recruit("farmer", Game.rng)
+	_check(m.mood == Mood.START, "a recruit starts at %d" % Mood.START)
+	m.traits = []
+	_check(Mood.scaled(m, -20, "pay") == -20 and Mood.scaled(m, -6, "defeat") == -6, "no trait: changes as they are")
+	m.traits = ["greedy"]
+	_check(Mood.scaled(m, -20, "pay") == -30 and Mood.scaled(m, 1, "pay") == 1, "Greedy: a missed payday hurts half again as much")
+	m.traits = ["frugal"]
+	_check(Mood.scaled(m, -20, "pay") == -10, "Frugal: half as much")
+	m.traits = ["brave"]
+	_check(Mood.scaled(m, -6, "defeat") == -3 and Mood.scaled(m, -20, "pay") == -20, "Brave: defeats weigh half")
+	m.traits = ["hot_headed"]
+	_check(Mood.scaled(m, 8) == 12, "Hot-headed: swings half again as far")
+	m.traits = ["steady"]
+	_check(Mood.scaled(m, 8) == 4 and Mood.scaled(m, 1) == 1, "Steady: half as far, never to nothing")
+	m.traits = []
+	m.mood = 95
+	_check(m.change_mood(20) == 5 and m.mood == Mood.MAX, "mood stops at %d" % Mood.MAX)
+	m.mood = 3
+	m.change_mood(-20)
+	_check(m.mood == 0, "and at 0")
+
+	# Paydays.
+	_start(1501)
+	_check(Game.company.all(func(c): return c.mood == Mood.START), "the starting company starts at %d" % Mood.START)
+	for c in Game.company:
+		c.traits = []
+		c.mood = 60
+	var size := Game.company.size()
+	Game.advance_time(1.0, false)
+	_check(Game.company.all(func(c): return c.mood == 60), "a payday met: the drift down and the pay up even out (60)")
+	Game.gold = 0
+	Game.advance_time(1.0, false)
+	_check(Game.company.size() == size, "no gold for wages: nobody leaves at once")
+	_check(Game.company.all(func(c): return c.mood == 59 + Mood.UNPAID), "a missed payday: %d each" % Mood.UNPAID)
+	_check(Game.log_lines.any(func(l): return str(l).contains("went unpaid")), "the log says who went unpaid")
+	_check(Game.log_lines.any(func(l): return str(l).contains("is now unhappy")), "the log says who sank to Unhappy")
+	Game.gold = int(Game.company[0].wage)
+	for c in Game.company:
+		c.mood = 60
+	Game.advance_time(1.0, false)
+	_check(Game.company[0].mood == 60 and Game.company[1].mood == 59 + Mood.UNPAID, "short of gold: the first are paid while it lasts")
+	var quitter: Combatant = Game.company[1]
+	quitter.mood = 10
+	Game.gold = 0
+	Game.advance_time(1.0, false)
+	_check(not Game.company.has(quitter) and Game.company.size() == size - 1, "unpaid and Ready to quit: they leave")
+	_check(Game.log_lines.any(func(l): return str(l).contains("left the company")), "the log says so")
+	_check(not Game.game_over, "the rest stay")
+
+	# The long march, away from any settlement.
+	Game.gold = 100000
+	for c in Game.company:
+		c.mood = 50
+	Game.last_town_day = Game.day()
+	Game.advance_time(1.0, false)
+	var near: int = Game.company[0].mood
+	Game.last_town_day = Game.day() - Mood.LONG_MARCH_DAYS - 3
+	Game.advance_time(1.0, false)
+	_check(Game.company[0].mood == near + Mood.LONG_MARCH, "a long march away from settlements: %d a day" % Mood.LONG_MARCH)
+	Game.visit_town(Game.world.towns[0])
+	_check(Game.last_town_day == Game.day(), "a settlement visited ends the march")
+
+	# Battles.
+	var a: Combatant = Game.company[0]
+	var b: Combatant = Game.company[1]
+	for c in Game.company:
+		c.mood = 50
+		c.traits = []
+	b.traits = ["brave"]
+	Game._battle_mood(GameData.Outcome.VICTORY, 0, [], [], false)
+	_check(a.mood == 50 + Mood.VICTORY, "a battle won: +%d" % Mood.VICTORY)
+	Game._battle_mood(GameData.Outcome.VICTORY, 0, [], [], true)
+	_check(a.mood == 50 + Mood.VICTORY + Mood.HARD_VICTORY, "a hard one: +%d" % Mood.HARD_VICTORY)
+	a.mood = 50
+	b.mood = 50
+	Game._battle_mood(GameData.Outcome.RETREAT, 0, [], [], false)
+	_check(a.mood == 50 + Mood.RETREAT and b.mood == 50 + Mood.RETREAT / 2, "a retreat: %d, the Brave half" % Mood.RETREAT)
+	a.mood = 50
+	Game._battle_mood(GameData.Outcome.VICTORY, 2, [a.display_name], [a.display_name], false)
+	_check(a.mood == 50 + Mood.VICTORY + 2 * Mood.COMRADE_FELL + Mood.WOUNDED + Mood.LEVEL_UP,
+		"two comrades killed, a wound and a new level all count (%d)" % a.mood)
+
+	# A night at the inn.
+	for c in Game.company:
+		c.mood = 50
+	a.hp = a.max_hp - 5
+	var before_inn := b.mood
+	Game.rest()
+	_check(b.mood >= before_inn + Mood.INN - 2, "a night at the inn lifts everyone (%d to %d)" % [before_inn, b.mood])
+
+	# Saves.
+	a.mood = 33
+	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(a.to_dict())))
+	_check(copy.mood == 33, "a member's mood goes through a save")
+	var old := a.to_dict()
+	old.erase("mood")
+	_check(Combatant.from_dict(old).mood == Mood.START, "an older save's member starts at %d" % Mood.START)
+	Game.last_town_day = Game.day() - 4
+	var saved := Game.to_save_dict()
+	_check(int(saved["last_town_day"]) == Game.day() - 4, "the last settlement day is saved")
+	saved.erase("last_town_day")
+	Game.apply_save_dict(JSON.parse_string(JSON.stringify(saved)))
+	_check(Game.last_town_day == Game.day(), "an older save: as if the company had just left a settlement")
+
+	# The Company screen shows it, in both languages.
+	Game.company[0].mood = 45
+	var screen := CompanyScreen.new(0)
+	add_child(screen)
+	_check(_find_text(screen, "Mood: Restless (45)"), "the Company sheet shows the mood")
+	screen.queue_free()
+	Loc.set_language("pt_BR", false)
+	var tela := CompanyScreen.new(0)
+	add_child(tela)
+	_check(_find_text(tela, "Ânimo: Impaciente (45)"), "and in Portuguese")
+	tela.queue_free()
+	Loc.set_language("en", false)
+
+
+## Is there a label (or button) with this text anywhere under "node"?
+func _find_text(node: Node, text: String) -> bool:
+	if (node is Label or node is Button) and node.text == text:
+		return true
+	for child in node.get_children():
+		if _find_text(child, text):
+			return true
+	return false
 
 
 func _check(condition: bool, what: String) -> void:

@@ -44,7 +44,9 @@ extends RefCounted
 ## v23: Prowess (step 12c): each company member's "prowess"; older saves roll it on load, seeded by the name.
 ## v24: skills instead of talents (step 12d): "skills", "skill_points" (older saves' "talents" and "talent_points" are
 ## read too) and each company member's own "skill_pool"; older saves draw a pool on load, seeded by the name.
-const SAVE_VERSION := 24
+## v25: the company's mood (step 15a): each member's "mood" (older saves start everyone at Mood.START) and the game's
+## "last_town_day" (older saves: the day of the save).
+const SAVE_VERSION := 25
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

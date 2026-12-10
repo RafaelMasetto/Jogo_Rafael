@@ -66,6 +66,8 @@ var level_rolls := {}
 ## Hiring price and daily wage (only for those who can be recruited).
 var hire_price := 0
 var wage := 0
+## How they feel about the company (step 15a, see Mood): 0 to 100, apart from battle morale. Only the company's.
+var mood := Mood.START
 ## Accumulates the "broken" healing between one health point and the next while traveling.
 var heal_buffer := 0.0
 ## Injuries not healed yet: [{"id", "stat", "amount", "days_left"}].
@@ -854,6 +856,13 @@ func _apply_skill(id: String) -> void:
 			resolve += 10
 
 
+## Moves their mood (see Mood.scaled for "kind"), kept between 0 and Mood.MAX. Returns the change made.
+func change_mood(amount: int, kind := "") -> int:
+	var before := mood
+	mood = clampi(mood + Mood.scaled(self, amount, kind), 0, Mood.MAX)
+	return mood - before
+
+
 ## Skills no kit's fighter picks: they only bring XP, which enemies and allies never earn.
 const KIT_SKIPS := ["quick_learner", "calm_mind", "adaptable"]
 ## How much likelier a kit's fighter picks a skill, by what it is (see _kit_skill_weight).
@@ -991,6 +1000,7 @@ const SAVE_FIELDS := [
 	"display_name", "background_id", "kit_id", "race_id", "max_hp", "hp",
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "max_ap",
 	"level", "xp", "level_ups", "skill_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
+	"mood",
 ]
 
 
@@ -1141,6 +1151,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 	elif not d.has("skill_points"):
 		m.skill_points = maxi(0, m.level - 1 - m.skills.size())
 	m.skill_points = maxi(0, m.skill_points)
+	m.mood = clampi(m.mood, 0, Mood.MAX)  # saves before version 25 have none: Mood.START
 	# Skill pool (version 24 on). Older saves of the company draw one now, seeded by the name, holding every skill
 	# they already learned (a skill of another background or race they could learn before stays theirs).
 	var saved_pool = d.get("skill_pool", null)

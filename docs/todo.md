@@ -7,8 +7,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 12f, skills that do things (battle abilities), and with it all of step 12, the new
-  character foundations (2026-12-09; the last save version is 24, from 12d).
+- **Last finished:** step 15a, the company's mood (2026-12-10; the last save version is 25, from 15a).
 - **In progress:** nothing half done in the game code.
 - **Also finished:** step 12g (2026-12-10, the owner's asks): traits that contradict never come together (race
   traits too), flyers land on rocks, fences and crates, and everyone passes through their own side's people.
@@ -16,20 +15,22 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   walk, recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); attacks wind up, lunge
   and follow through, and the fallen topple and stay on the ground, bleeding (tweens, the owner's choice); the
   figures and beasts fight at a whole 2x; a painted test battlefield was made to compare (10f).
-- **Next:** step 10 is done (2026-12-10). Painted battlefields come in as **step 16, painted pieces** scattered over
-  the tile ground (the owner's choice); 16a starts with about 10 PixelLab generations, on the owner's yes. In the game code: **step 13, enemies on the new foundations**:
+- **Next:** step 16, painted battlefield pieces: 16a is done (2026-12-10, the temperate field); 16b (snow and desert)
+  and 16c (forest, hills, lairs, settlement) need about 10 PixelLab generations each, on the owner's yes. In the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
   weapons and shields bring their own actions; design in `docs/actions.md`, main questions settled). The owner's
-  order: **next is 15a, the mood**, then step 17, then **step 18**, the skill trees' second look. Painted art:
+  order: 15a (done) and the rest of step 15, then step 17, then **step 18**, the skill trees' second look. Painted art:
   **step 14**: 14a, the skill icons, is done (2026-12-10); next is **14b, the pictures of the places you enter**,
   painted by the owner in Gemini from prompts Claude writes (`CLAUDE.md`), starting with a small test the owner
   approves; **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
-  2026-12-10) and split into 15a-15f: **15a, the mood**, is next (step 13 counts as done for it). Still open from
+  2026-12-10) and split into 15a-15f: 15a, the mood, is done (2026-12-10); **next is 15b, the event system and
+  window**. Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10f, 12, 13a and 13b
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10f, 12, 13a, 13b and 15a
+  (15a: does the mood move as it should over a few days, a missed payday, a battle won and lost?)
   (do warbands feel as hard as before? chiefs show level 4-6 and their skills on their sheet) (the
   tavern's backgrounds, prices, traits and Prowess, levelling up with Prowess, each character's own skill tree,
   the techniques in battle, a new campaign's company, an old save loading). Worth a battle to
@@ -320,6 +321,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - a painted test battlefield (10 PixelLab generations, 227 left this cycle; `art_source/pixellab/step10/battlefield/`):
     a muddy moor with a rutted road, far richer than the tile ground, the 2x figures readable on it; but one
     picture, while the game builds its fields from tiles, so bringing painted fields in is a step of its own.
+- **Step 16a: painted pieces on the battlefield, the temperate set** (`BattleGrid.scatter_pieces`), no new save version:
+  - 16 temperate pieces from one PixelLab review pack (10 generations, 217 left this cycle), styled on patches of
+    the 10f test ground; `tools/import_battle_pieces.gd` crops them, thins the edges of those drawn up to their
+    canvas edge, and writes `assets/world/battle_pieces/pieces.json` (size and kind of each);
+  - the battle scatters them over the ground, under the obstacles and people: puddles and hoof prints on the road,
+    moss and dead flowers in the grass, one or two features (fire ring, cart wheel, plank, broken arrow) away from
+    the deployment columns; never on a blocked tile or another piece; their own random numbers, so the battle's
+    rolls stay the same;
+  - at 2x, the stones, tufts, weeds, ruts and trampled mud read as obstacles or holes, so 7 of the 16 are imported
+    but unused; the rule for the next sets (flat, pale, low-contrast, 24-32 px) is in `docs/world_art_prompts.md`;
+  - the combat test at 287 checks (same seed same pieces, off blocked tiles and each other, features in the
+    middle, the battle's rolls untouched, none on snow yet).
 - **Step 12a: backgrounds replace classes** (save version 21, `GameData.BACKGROUNDS`, `GameData.KITS`):
   - there are no classes: a recruit is a background and a race. 16 backgrounds (farmer, fisherman, hunter,
     woodcutter, miller, blacksmith, shepherd, beggar, thief, raider, deserter, militiaman, monk, retired
@@ -466,7 +479,24 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     progression test at 3574 checks, the battle input test at 33 (the icon really takes room on the button: with
     `expand_icon` it was squeezed out).
 
-## World
+- **Step 15a: the company's mood** (save version 25: each member's `mood`, the game's `last_town_day`; older saves
+  start everyone at 60, as if the company had just left a settlement):
+  - `Mood` (`scripts/data/mood.gd`): 0 to 100, a recruit at 60; Content (60+), Restless (40-59), Unhappy (20-39),
+    Ready to quit (below 20), each with its colour; `Combatant.change_mood` keeps it in bounds;
+  - what moves it (*draft*): wages paid +1, a missed payday −20, a battle won +5 (+8 against tier 2 and up or at a
+    lair), a retreat −6, a defeat −10, each comrade killed −4, carried off wounded −5, a new level +5, contract pay
+    +3, a night at an inn +6, each day past 7 without a settlement −1; each day it drifts 1 toward 50. Traits:
+    Hot-headed x1.5 and Steady x0.5 on every change, Greedy x1.5 and Frugal x0.5 on a missed payday, Brave x0.5 on
+    defeats and retreats (their descriptions say so, in both languages);
+  - paydays pay member by member while the gold lasts; nobody leaves at once when it runs out: the unpaid lose
+    mood, and only an unpaid member already Ready to quit leaves (a stand-in until 15c's desertion event); the
+    log says who went unpaid and who sinks to Unhappy or Ready to quit;
+  - the Company screen: "Mood: Content (60)" in the mood's colour under the XP bar, and a coloured dot on each row
+    of the list, both with a tooltip of what moves it; window shots of the Company screen and a level up at 16:9 and
+    1366x768 in both languages; Portuguese words that need no woman's form (Contente, Impaciente, Infeliz,
+    Prestes a sair);
+  - left open (`docs/events.md`): whether mood touches battle (Resolve), and a wage low for the level;
+  - the contracts test at 516 checks (`_test_mood`), the translation test at 4297.## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
    (prompts and tools in `docs/world_art_prompts.md`):
    - done, the Heartlands test patch: murky water and moorland ground (pro tileset), dark forests, hills and
@@ -654,7 +684,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     block nothing, drawn over the ground and under the obstacles and the people. Any layout keeps working, and the
     field gets the richness of the test picture. In four parts, each played, tested and committed on its own; every
     PixelLab spend is approved by the owner first:
-    - **16a. The pieces and the first set (temperate).** `BattleGrid` keeps a list of pieces (picture, position in
+    - ~~**16a. The pieces and the first set (temperate).**~~ Done (see *Done*): 9 of the 16 pieces are used (the rest read
+      as obstacles or holes at 2x; the rule for the next sets is in `docs/world_art_prompts.md`). The plan: `BattleGrid` keeps a list of pieces (picture, position in
       art pixels, flipped or not), chosen by the same seed as the field, so a battle always looks the same; drawn
       after the ground and before the grid lines. Pieces never cover a blocked tile (they block nothing, so the
       deployment columns may have them too) and cluster: ruts and puddles along the road, mud and
@@ -760,7 +791,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     what follows (gold, items, wounds, XP, reputation, Glory, mood, traits gained or lost, a recruit, a fight, a
     member leaving with the player's say, a mark for later). No deaths from text. In parts, each played, tested
     and committed on its own:
-    - **15a. The mood.** Each member's mood (Content, Restless, Unhappy, Ready to quit) on the sheet and the
+    - ~~**15a. The mood.**~~ Done (see *Done*). Each member's mood (Content, Restless, Unhappy, Ready to quit) on the sheet and the
       list; paydays, battles won and lost, inns, wounds and deaths move it; unpaid wages lower it instead of
       today's instant desertion. Save version up;
     - **15b. The event system and window.** Event data (`scripts/data/events.gd`), conditions, the clock and

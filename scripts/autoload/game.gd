@@ -103,6 +103,8 @@ var pending_battle: Dictionary = {}
 var encounter_grace := 0.0
 var game_over := false
 var battles_won := 0
+## The last day the company was in a settlement (a long march away from one lowers the mood, see Mood).
+var last_town_day := 1
 
 var debug_seed := -1
 var autoplay := false
@@ -301,6 +303,7 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	encounter_grace = 0.0
 	game_over = false
 	battles_won = 0
+	last_town_day = day()
 	glory = debug_glory
 	if debug_reputation != 0:  # --reputation=N (no dice: the world stays the same)
 		for t in world.towns:
@@ -411,6 +414,7 @@ func advance_time(dd: float, camping: bool) -> void:
 		for healed in merc.tick_injuries(dd * (2.0 if camping else 1.0)):
 			add_log(tr("%s has recovered: %s.") % [merc.display_name, healed])
 	for d in range(old_day + 1, day() + 1):
+		_daily_mood(d)
 		_pay_wages(d)
 	if world != null:
 		world.update_spawns(time_days, rng)
@@ -420,6 +424,9 @@ func advance_time(dd: float, camping: bool) -> void:
 		autosave()
 
 
+## Payday (step 15a): each member is paid in the company's order while the gold lasts. Those paid are a little
+## happier; those left unpaid lose mood sharply (Mood.UNPAID), and an unpaid member who was already Ready to quit
+## leaves (until step 15c brings the desertion event). Nobody leaves at once only because the gold ran out.
 func _pay_wages(on_day: int) -> void:
 	if company.is_empty():
 		return
@@ -427,18 +434,84 @@ func _pay_wages(on_day: int) -> void:
 	if gold >= total:
 		gold -= total
 		add_log(tr("Wages for day %d paid: %d gold.") % [on_day, total])
+		for m in company:
+			_mood(m, Mood.PAID, "pay")
 		return
-	gold = 0
-	var deserter: Combatant = company[rng.randi() % company.size()]
-	company.erase(deserter)
-	add_log("[color=#ff8a70]%s[/color]" % tr("No gold for wages! %s deserted the company.") % deserter.display_name)
+	var unpaid: Array = []
+	var paid := 0
+	for m in company:
+		var merc: Combatant = m
+		if gold >= merc.wage:
+			gold -= merc.wage
+			paid += merc.wage
+			_mood(merc, Mood.PAID, "pay")
+		else:
+			unpaid.append(merc)
+	add_log("[color=#ff8a70]%s[/color]" % tr("Not enough gold for the wages of day %d (%d paid): %s went unpaid.") % [
+		on_day, paid, ", ".join(unpaid.map(func(m): return m.display_name))])
+	for m in unpaid:
+		var merc: Combatant = m
+		if Mood.level(merc.mood) == Mood.READY_TO_QUIT:
+			company.erase(merc)
+			add_log("[color=#ff8a70]%s[/color]" % tr("Unpaid and fed up, %s left the company.") % merc.display_name)
+		else:
+			_mood(merc, Mood.UNPAID, "pay")
 	if company.is_empty():
 		game_over = true
+
+
+## Moves a member's mood, and says so in the log when it sinks to Unhappy or Ready to quit.
+func _mood(m: Combatant, amount: int, kind := "") -> void:
+	var before := Mood.level(m.mood)
+	m.change_mood(amount, kind)
+	var after := Mood.level(m.mood)
+	if after > before and after >= Mood.UNHAPPY:
+		add_log("[color=#ff8a70]%s[/color]" % tr("%s is now %s.") % [m.display_name, Mood.level_name(m.mood).to_lower()])
+
+
+## What a battle does to the survivors' mood: the outcome (a hard win lifts more; the Brave shrug off a loss),
+## each comrade killed, their own wound, a new level.
+func _battle_mood(outcome: int, fallen: int, injured: Array, promoted: Array, hard: bool) -> void:
+	for m in company:
+		var merc: Combatant = m
+		match outcome:
+			GameData.Outcome.VICTORY:
+				_mood(merc, Mood.HARD_VICTORY if hard else Mood.VICTORY)
+			GameData.Outcome.RETREAT:
+				_mood(merc, Mood.RETREAT, "defeat")
+			_:
+				_mood(merc, Mood.DEFEAT, "defeat")
+		if fallen > 0:
+			_mood(merc, Mood.COMRADE_FELL * fallen)
+		if injured.has(merc.display_name):
+			_mood(merc, Mood.WOUNDED)
+		if promoted.has(merc.display_name):
+			_mood(merc, Mood.LEVEL_UP)
+
+
+## Moves everyone's mood.
+func _mood_all(amount: int, kind := "") -> void:
+	for m in company:
+		_mood(m, amount, kind)
+
+
+## Each new day: moods drift back toward the middle, and sink on a long march away from any settlement.
+func _daily_mood(on_day: int) -> void:
+	var marching := on_day - last_town_day > Mood.LONG_MARCH_DAYS
+	for m in company:
+		var merc: Combatant = m
+		if merc.mood > Mood.DRIFT_TO:
+			merc.mood = maxi(Mood.DRIFT_TO, merc.mood - Mood.DRIFT)
+		elif merc.mood < Mood.DRIFT_TO:
+			merc.mood = mini(Mood.DRIFT_TO, merc.mood + Mood.DRIFT)
+		if marching:
+			_mood(merc, Mood.LONG_MARCH)
 
 
 # ------------------------------------------------------------------ towns
 
 func visit_town(town: Town) -> void:
+	last_town_day = day()
 	_arrive_with_escort(town)
 	if town.is_sacked(day()):
 		pass  # nothing to hire or buy until it recovers
@@ -564,6 +637,7 @@ func rest() -> void:
 			m.hp = m.max_hp
 			m.heal_buffer = 0.0
 	add_log(tr("The company rested at the inn (%d gold). Everyone is healed.") % cost)
+	_mood_all(Mood.INN)
 	var morning := floorf(time_days) + 1.0 + 7.0 / 24.0
 	# A night in bed counts as camping for injuries (they heal twice as fast).
 	advance_time(morning - time_days, true)
@@ -657,6 +731,7 @@ func claim_contracts(town: Town) -> int:
 			contracts.remove_at(i)
 			_reputation_for_contract(c, town)
 			add_glory(Glory.CONTRACT + Glory.CONTRACT_PER_TIER * int(c.get("tier", 1)) + (Glory.BOUNTY if ContractTypes.type_of(c) == "bounty" else 0))
+			_mood_all(Mood.CONTRACT_PAID)  # the pay is shared out
 	gold += total
 	return total
 
@@ -1931,6 +2006,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			add_log("[color=#ff8a70]%s[/color]" % Loc.tg("%s fell, but was carried off alive: %s.", m.is_female()) % [m.display_name, m.injury_names()])
 	if not fallen.is_empty():
 		add_log("[color=#ff8a70]%s[/color]" % tr("Killed in battle: %s.") % ", ".join(fallen))
+	_battle_mood(outcome, fallen.size(), injured, promoted, lair_id >= 0 or int(pending_battle.get("tier", 1)) >= 2)
 	# The allies who fell: an escort's people (the same Combatants, still in the contract) and the militia.
 	var escort_fallen := 0
 	for a in pending_battle.get("allies", []):
@@ -2010,6 +2086,7 @@ func to_save_dict() -> Dictionary:
 		"log_lines": log_lines.duplicate(),
 		"encounter_grace": encounter_grace,
 		"battles_won": battles_won,
+		"last_town_day": last_town_day,
 		"glory": glory,
 		"stash": stash.duplicate(),
 	}
@@ -2062,6 +2139,8 @@ func apply_save_dict(d: Dictionary) -> bool:
 	pending_battle = {}
 	encounter_grace = float(d.get("encounter_grace", 0.0))
 	battles_won = int(d.get("battles_won", 0))
+	# Saves before version 25 had no mood: as if the company had just left a settlement.
+	last_town_day = int(d.get("last_town_day", day()))
 	# Saves before version 15 had no Glory: some for each battle won.
 	glory = maxi(0, int(d.get("glory", battles_won * 3)))
 	stash.clear()

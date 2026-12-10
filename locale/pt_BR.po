@@ -48,9 +48,6 @@ msgid "Wages for day %d paid: %d gold."
 msgstr "Salários do dia %d pagos: %d de ouro."
 
 #: scripts/autoload/game.gd
-msgid "No gold for wages! %s deserted the company."
-msgstr "Sem ouro para os salários! %s abandonou a companhia."
-
 #: scripts/autoload/game.gd
 msgid "%s (%s) joined the company for %d gold."
 msgstr "%s (%s) entrou para a companhia por %d de ouro."
@@ -4749,14 +4746,8 @@ msgstr "+5 de Defesa, -5 para acertar corpo a corpo."
 msgid "Greedy"
 msgstr "Ganancioso"
 
-msgid "Wants a quarter more pay."
-msgstr "Quer um quarto a mais de salário."
-
 msgid "Frugal"
 msgstr "Modesto"
-
-msgid "Content with a quarter less pay."
-msgstr "Contenta-se com um quarto a menos de salário."
 
 # Traits whose Portuguese name changes for a woman (the rest keep the plain form: Valente, Frágil...).
 msgctxt "female"
@@ -4873,12 +4864,6 @@ msgstr "-1 de dano em todo golpe."
 
 msgid "Hot-headed"
 msgstr "Esquentado"
-
-msgid "+5 to hit in melee, -5 Resolve."
-msgstr "+5 para acertar corpo a corpo, -5 de Determinação."
-
-msgid "+3 to hit with bows and crossbows, +5 Resolve."
-msgstr "+3 para acertar com arcos e bestas, +5 de Determinação."
 
 msgid "Nervous"
 msgstr "Nervoso"
@@ -5398,3 +5383,48 @@ msgstr "Grito"
 
 msgid "Key: %d"
 msgstr "Tecla: %d"
+
+msgid "Content"
+msgstr "Contente"
+
+msgid "Restless"
+msgstr "Impaciente"
+
+msgid "Unhappy"
+msgstr "Infeliz"
+
+msgid "Ready to quit"
+msgstr "Prestes a sair"
+
+msgid "Mood: %s (%d of %d)."
+msgstr "Ânimo: %s (%d de %d)."
+
+msgid "Mood: %s (%d)"
+msgstr "Ânimo: %s (%d)"
+
+msgid "Lifted by battles won, contract pay, nights at an inn and new levels; lowered by missed paydays, defeats and retreats, wounds, comrades killed and long marches away from any settlement. It drifts back toward the middle with time. Someone Ready to quit leaves when a payday is missed."
+msgstr "Sobe com batalhas vencidas, pagamentos de contratos, noites numa estalagem e novos níveis; desce com salários atrasados, derrotas e retiradas, ferimentos, companheiros mortos e longas marchas longe de qualquer povoado. Com o tempo, volta aos poucos para o meio. Quem está Prestes a sair vai embora quando um salário atrasa."
+
+msgid "Not enough gold for the wages of day %d (%d paid): %s went unpaid."
+msgstr "Ouro insuficiente para os salários do dia %d (%d pagos). Sem pagamento: %s."
+
+msgid "Unpaid and fed up, %s left the company."
+msgstr "Sem pagamento e farto disso, %s deixou a companhia."
+
+msgid "%s is now %s."
+msgstr "%s agora está %s."
+
+msgid "+10 Resolve; defeats and retreats weigh half as much on their mood."
+msgstr "+10 de Determinação; derrotas e retiradas pesam metade no seu ânimo."
+
+msgid "+5 to hit in melee, -5 Resolve; their mood swings half again as far."
+msgstr "+5 para acertar corpo a corpo, -5 de Determinação; o ânimo oscila metade a mais."
+
+msgid "+3 to hit with bows and crossbows, +5 Resolve; their mood swings half as far."
+msgstr "+3 para acertar com arcos e bestas, +5 de Determinação; o ânimo oscila só a metade."
+
+msgid "Wants a quarter more pay; a missed payday hurts their mood half again as much."
+msgstr "Quer um quarto a mais de salário; um salário atrasado fere o ânimo metade a mais."
+
+msgid "Content with a quarter less pay; a missed payday hurts their mood half as much."
+msgstr "Contenta-se com um quarto a menos de salário; um salário atrasado fere o ânimo só a metade."

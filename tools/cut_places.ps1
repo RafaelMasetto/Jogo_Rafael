@@ -1,8 +1,8 @@
-# Cuts every painting of the places you enter (step 14b) from art_source/gemini/places/ into the strips the
+﻿# Cuts every painting of the places you enter (step 14b) from art_source/gemini/places/ into the strips the
 # game shows, in assets/illustrations/places/ (tools/cut_place.gd: a 3:1 strip, 1080x360, painted, JPEG).
 #
 # Usage, from the project folder:   tools\cut_places.ps1            (every painting)
-#                                   tools\cut_places.ps1 town_west  (only these)
+#                                   tools\cut_places.ps1 town_west,city_west  (only these, comma-separated)
 #
 # $Centers keeps where each strip sits (its middle, 0 the top, 1 the bottom; 0.5 if not listed): raise a
 # picture whose top is cut (a keep, a banner) by giving it a smaller number. $Names gives the game's name
@@ -13,6 +13,7 @@ $Centers = @{
     castle_heartlands = 0.4; castle_north = 0.4; castle_south = 0.4; castle_east = 0.45
     city_heartlands = 0.45; town_heartlands = 0.45
     encounter_orcs = 0.42; lair_orc_warcamp = 0.44
+    town_desert = 0.42; castle_desert = 0.42; game_over = 0.45
 }
 $Names = @{ lair_wolf_den_snow = 'lair_wolf_den' }
 

@@ -956,7 +956,8 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   painted like the skill icons, not snapped to the palette) in `assets/illustrations/places/`. Its table
   `$Centers` raises a strip whose top was cut (a keep, a banner); `$Names` gives the game's name to a try saved
   under another. The windows show the strip covering their box, smoothly filtered (`PlacePictures`); a place not
-  painted yet shows no picture. Painted so far: 35 (all but the four desert settlements and the company's end).
+  painted yet would show no picture; all 40 are painted. A better try: save it under the same name and run
+  `tools\cut_places.ps1 NAME` (several: `NAME,NAME`).
 - **Gemini**: `tools\gemini_image.ps1` paints large illustrations with Google's Gemini API (`-ListModels` lists the
   picture models; `-Prompt TEXT -Out FILE.png [-Model NAME] [-Aspect 16:9]` paints one and saves the prompt beside
   it). It reads the key from the `GEMINI_API_KEY` environment variable of the Windows user, never prints it and

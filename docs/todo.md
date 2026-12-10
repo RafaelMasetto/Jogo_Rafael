@@ -7,7 +7,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 14b, the painted pictures of the places you enter, 35 of 40 (2026-12-10); before it
+- **Last finished:** step 14b, the painted pictures of the places you enter, all 40 (2026-12-10); before it
   step 15b, the event system and window (the last save version is 26, from 15b).
 - **In progress:** nothing half done in the game code.
 - **Also finished:** step 12g (2026-12-10, the owner's asks): traits that contradict never come together (race
@@ -23,9 +23,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
   weapons and shields bring their own actions; design in `docs/actions.md`, main questions settled). The owner's
   order: 15a (done) and the rest of step 15, then step 17, then **step 18**, the skill trees' second look. Painted art:
-  **step 14**: 14a, the skill icons, is done (2026-12-10); **14b, the pictures of the places you enter**, is in
-  the game (2026-12-10: 35 of 40); the owner still paints the four desert settlements and the company's end
-  (`game_over`), then `tools\cut_places.ps1` and they show up, no code to change; **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
+  **step 14**: 14a, the skill icons, is done (2026-12-10); **14b, the pictures of the places you enter**, is done
+  (2026-12-10, all 40); **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
   2026-12-10) and split into 15a-15f: 15a (the mood) and 15b (the event system and its window, the first
   twelve events) are done (2026-12-10); **next is 15c, the company's people** (the choices for a background, trait
   or race, events about a member, the desertion event), with its texts written first in `docs/event_texts.md`,
@@ -46,7 +45,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   a winged landing on a rock (does it look right perched, and striking from there?), walking through a friend in a
   gap; and 14a: the skill icons on the tree, in a skill's tooltip and on the ability buttons; and 14b: the
   places' pictures in their windows (do they sit well, is the town window's scroll too long with two pictures?).
-- **Loose ends:** the world art's last item: the event pictures (15f); the five places not painted yet (14b).
+- **Loose ends:** the world art's last item: the event pictures (15f).
 
 ## Done
 - **Art: starting gear.** Wool trousers, leather boots, gambeson and hood on all eight race masters
@@ -531,7 +530,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
      trees and rocks for each climate (code tiles stay as the fallback);
    - done, main menu: a grim moor at dusk behind the title (PixelLab), and `tools/gemini_image.ps1` for painting
      large illustrations with Gemini (it needs Cloud Billing on the key's project: the free tier allows no pictures);
-   - done, settlement window headers: the places' painted pictures (step 14b, 35 of 40 so far); next, the event
+   - done, settlement window headers: the places' painted pictures (step 14b, all 40); next, the event
      pictures, painted by the owner in Gemini from prompts (step 15f; the rule in `CLAUDE.md`).
 - **Step 15b: the event system and window** (save version 26: `event_days`, `days_since_event` and the events' own
   dice; older saves have had no event yet):
@@ -560,9 +559,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     `event_result` in `tools/window_shots.ps1`) at 16:9 and 1366x768, in both languages;
   - the contracts test at 556 checks (`_test_events`), the translation test at 4672 (1492 texts).
 
-- **Step 14b: the pictures of the places you enter** (no new save version; 35 of the 40 painted, wired in):
+- **Step 14b: the pictures of the places you enter** (no new save version; all 40 painted and in the game):
   - painted by the owner in Gemini from `art_source/gemini/places_prompts.md` (the three test pictures, then
-    every settlement but the desert's, the tavern, market and quartermaster, the six warbands and six lairs);
+    every settlement, the tavern, market and quartermaster, the six warbands, the six lairs and the end);
   - `tools/cut_place.gd` cuts a painting to a 3:1 strip at a chosen height and shrinks it to 1080x360 JPEG
     (Lanczos, kept painted: not snapped to the palette, as the skill icons taught); `tools/cut_places.ps1` runs it
     over the whole folder, with the heights that keep the castles' keeps and the orcs' standard in
@@ -575,9 +574,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     (620x190) in their windows, now 660 wide;
   - test options `--open-town=KIND` and `--open-menu=encounter[:FACTION]`, `lair[:KIND]`, `game_over`; window
     shots `castle`, `quartermaster`, `encounter`, `lair`, `game_over` (with `town` and `market`) at 16:9 and
-    1366x768 in both languages; the world test at 965 checks (`_test_place_pictures`).
-  - still to paint: `village_desert`, `town_desert`, `city_desert`, `castle_desert` and `game_over` (save them
-    in `art_source/gemini/places/` and run `tools\cut_places.ps1`; no code to change).
+    1366x768 in both languages; the world test at 975 checks (`_test_place_pictures`: every place painted).
+  - a better try of a picture: save it in `art_source/gemini/places/` under the same name and run
+    `tools\cut_places.ps1 NAME`; no code to change.
 
 ## Interface
 2. ~~**Every window fits and can be read.**~~ Done: every window was reviewed in English and Portuguese, with
@@ -838,8 +837,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**14a. Skill icons.**~~ Done (see *Done*): one painted icon per branch (43) and per ability (5), from
       three Gemini sheets; the other skills show their branch's icon marked with their tier. On the tree, in its
       tooltips and on the battle's ability buttons. An icon for every skill later, if wanted;
-    - **14b. The places you enter.** In the game (see *Done*), 35 of 40: the desert settlements and the
-      company's end are still to paint, then only 	ools\cut_places.ps1. A painted picture at the top of each window you walk into: the settlement
+    - ~~**14b. The places you enter.**~~ Done (see *Done*), all 40. A painted picture at the top of each window you walk into: the settlement
       window by kind and regional style (village, town, city, castle in the Norse, Celtic, Slavic, Greco-Roman
       and desert styles: 20, or 4 to start, one per kind), the tavern, the market and the quartermaster, the
       encounter with each faction's warband (6) and at each kind of lair (6), the game-over screen. Large

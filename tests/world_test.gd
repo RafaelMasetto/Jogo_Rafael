@@ -71,7 +71,7 @@ func _test_place_pictures() -> void:
 		var tex: Texture2D = load(PlacePictures.path(picture)) if PlacePictures.path(picture) != "" else null
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
-	_check(painted >= 3, "the test pictures are painted (%d place pictures)" % painted)
+	_check(painted == names.size(), "every place has its painted picture (%d of %d)" % [painted, names.size()])
 	var w := _generate(WorldSettings.new(), 11)
 	for town in w.towns:
 		_check(names.has(PlacePictures.settlement(town)), "settlement %s asks for a known picture" % town.display_name)

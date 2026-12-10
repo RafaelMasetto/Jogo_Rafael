@@ -359,7 +359,7 @@ func _test_accessories() -> void:
 	_check(Game.unequip_to_stash(m, "accessory") and m.current_resolve() == resolve, "taken off, the bonus goes")
 
 	# The raider chief wears the amulet and is as brave as before it (class Resolve 50 + 10).
-	_check(int(GameData.KITS["raider_chief"]["resolve"]) == 50, "the chief's class Resolve is 50")
+	_check(GameData.kit_stat_mid("raider_chief", "resolve") == 50, "the chief's Resolve range is around 50")
 	var chief := Combatant.create("raider_chief", rng, true)
 	_check(chief.gear("accessory") == "bone_amulet" and chief.current_resolve() == chief.resolve + 10 + chief.trait_mod("resolve"), "the raider chief wears a bone amulet")
 
@@ -653,6 +653,14 @@ func _test_art() -> void:
 	doll.sex = "male"
 	var man := PixelArt.unit_texture(doll, GameData.TEAM_PLAYER)
 	_check(PixelArt.pixel_scale(man) == Paperdoll.SCALE, "a paper-doll figure has its own scale")
+	# Step 10f: the PixelLab figures fight at a whole 2x (crisp pixels); on the map they keep their old size.
+	_check(Paperdoll.SCALE == 2.0 and PixelArt.BEAST_SCALE == 2.0, "paper dolls and beasts are drawn at a whole 2x in battle")
+	var token := MapToken.new()
+	token.setup(man, Color.WHITE)
+	_check(is_equal_approx(token._scale(), MapToken.PIXELLAB_SCALE), "a paper doll's map token keeps its size")
+	token.setup(drawn, Color.WHITE)
+	_check(is_equal_approx(token._scale(), MapToken.SCALE), "a code-drawn figure's token is half its battle size, as before")
+	token.free()
 	_check(PixelArt.unit_texture(doll, GameData.TEAM_ENEMY) == man, "the enemy's figure is the same picture (the battle mirrors it)")
 	var looks := {}
 	for set_id in Paperdoll._sets():

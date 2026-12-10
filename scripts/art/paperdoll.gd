@@ -13,8 +13,9 @@ extends RefCounted
 
 const DIR := "res://assets/units/paperdoll/"
 const WEAPON_DIR := "res://assets/units/weapons/"
-## On-screen scale: the same pixel size as the beasts. A figure is about 45 px tall: 68 px on screen.
-const SCALE := 1.5
+## On-screen scale (step 10f): a whole 2x, so every art pixel is a clean square; the same as the beasts. A
+## figure is about 45 px tall: 90 px on screen, on the 64 px battle tile.
+const SCALE := 2.0
 ## Room around the set's canvas for weapons that reach past it.
 const MARGIN := 32
 

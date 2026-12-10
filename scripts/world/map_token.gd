@@ -3,6 +3,8 @@ extends Node2D
 ## Token on the world map: the company or an enemy warband.
 
 const SCALE := 2.0
+## PixelLab figures on the map (see _scale()).
+const PIXELLAB_SCALE := 0.75
 
 var sprite: Sprite2D
 var ring_color := Color.WHITE
@@ -39,12 +41,16 @@ func face(dir_x: float) -> void:
 		sprite.scale.x = _scale() * (1.0 if dir_x > 0.0 else -1.0)
 
 
-## On the map a battle figure is half its battle size (this also applies to ready-made unit
-## art); a map token picture is drawn as it is.
+## On the map a code-drawn battle figure is half its battle size, and a PixelLab figure (paper doll or beast)
+## is drawn at PIXELLAB_SCALE, the size it had before the battle showed it at 2x (step 10f); a map token
+## picture is drawn as it is.
 func _scale() -> float:
 	if native:
 		return 1.0
-	return SCALE * PixelArt.pixel_scale(sprite.texture) / PixelArt.SCALE
+	var px := PixelArt.pixel_scale(sprite.texture)
+	if px != PixelArt.SCALE:
+		return PIXELLAB_SCALE
+	return SCALE * px / PixelArt.SCALE
 
 
 func _draw() -> void:

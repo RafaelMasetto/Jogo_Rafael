@@ -707,7 +707,10 @@ is stacked in the game from layers (`scripts/art/paperdoll.gd`), so whatever the
 
 They face south-east; the battle mirrors the enemy's. Team colours are the rings at their feet. The upper body
 sinks 1 px on half of a 1.4 s cycle, so everyone breathes, whatever they wear. The picture is cropped around the
-body with its bottom row on the feet, at scale 1.5 (like the beasts). The item icons on the Company screen come
+body with its bottom row on the feet, at a whole 2x in battle (like the beasts; step 10f), so every art pixel is a clean
+square: 2, 3 or 4 screen pixels on a 1280x720, 1920x1080 or 2560x1440 window (sizes in between scale it unevenly).
+A figure, about 90 px tall, stands into the tile above its own; the health bars are slim, just over the head. On the
+map, PixelLab figures and beasts keep their old size (`MapToken.PIXELLAB_SCALE`). The item icons on the Company screen come
 from the same art.
 
 **Animated figures** (step 10). A set can have real animations instead of the breathing: PixelLab animates only

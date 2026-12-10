@@ -45,6 +45,8 @@ const FLASH_COLOR := Color(2.6, 2.6, 2.6)
 ## Armor that fills the grey bar under the health bar (plate, a closed helmet and Iron hide come near).
 const ARMOR_BAR_FULL := 10.0
 const HEALTH_BAR_WIDTH := 44.0
+## How far above the top of the figure the health bar sits.
+const BAR_GAP := 8.0
 
 ## Breathing: paper-doll figures have a frame strip (PixelArt.unit_idle_strip).
 const IDLE_FRAME_TIME := 0.18
@@ -144,7 +146,7 @@ func set_highlighted(value: bool) -> void:
 func bar_top() -> float:
 	if sprite == null or sprite.texture == null:
 		return -94.0
-	return -sprite.texture.get_height() * absf(sprite.scale.y) - 14.0 + rest_y
+	return -sprite.texture.get_height() * absf(sprite.scale.y) - BAR_GAP + rest_y
 
 
 ## Turns the sprite to the right (dir_x > 0) or left (dir_x < 0).
@@ -242,16 +244,17 @@ func _draw() -> void:
 	if data == null:
 		return
 
-	# Health bar above the head (14 px above the top of the sprite: -94 on 20-pixel figures), and under it
+	# Health bar just above the head (BAR_GAP px above the top of the sprite), slim so it hides little of the
+	# figure standing behind (step 10f: the figures are bigger), and under it
 	# a thin grey bar for the armor, when there is any.
 	var bar_w := HEALTH_BAR_WIDTH
 	var top := bar_top()
 	var armor := data.total_armor()
-	draw_rect(Rect2(-bar_w / 2.0 - 2.0, top - 2.0, bar_w + 4.0, 13.0 if armor > 0 else 9.0), Color(0.07, 0.05, 0.05))
+	draw_rect(Rect2(-bar_w / 2.0 - 2.0, top - 2.0, bar_w + 4.0, 10.0 if armor > 0 else 8.0), Color(0.07, 0.05, 0.05))
 	var frac := clampf(float(data.hp) / float(data.max_hp), 0.0, 1.0)
-	draw_rect(Rect2(-bar_w / 2.0, top, bar_w * frac, 5.0), GameData.hp_color(frac))
+	draw_rect(Rect2(-bar_w / 2.0, top, bar_w * frac, 4.0), GameData.hp_color(frac))
 	if armor > 0:
-		draw_rect(Rect2(-bar_w / 2.0, top + 6.0, bar_w * clampf(armor / ARMOR_BAR_FULL, 0.0, 1.0), 3.0), Color(0.68, 0.7, 0.72))
+		draw_rect(Rect2(-bar_w / 2.0, top + 5.0, bar_w * clampf(armor / ARMOR_BAR_FULL, 0.0, 1.0), 2.0), Color(0.68, 0.7, 0.72))
 
 	# Morale: yellow "!" = shaken; white flag = fleeing.
 	if morale != GameData.Morale.STEADY:

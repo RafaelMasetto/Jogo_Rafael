@@ -18,7 +18,7 @@ const SCALE := 4
 ## facing right and cropped to the figure (see tools/import_beasts.gd). They have no team clothing:
 ## the ring at their feet shows the side. On-screen scale: more detailed than the code figures.
 const BEAST_DIR := "res://assets/units/beasts/"
-const BEAST_SCALE := 1.5
+const BEAST_SCALE := 2.0
 
 static var _cache := {}
 

@@ -238,6 +238,23 @@ their obstacles placed by hand to match (few layouts, much art); painted ground 
 (rocks, a fire, a cart, ruts) laid over the tile ground by the generator (any layout, closest to today's code); or
 a painted ground with the generator choosing obstacles only where the painting has open ground.
 
+### Battlefield pieces (step 16)
+
+Painted details scattered over the battle ground (`BattleGrid.scatter_pieces`). PixelLab
+`create_1_direction_object`, view `top-down`, 16 `item_descriptions` in one review pack at 48 px (10 generations),
+the 32 world palette colours, and as `style_images` three 48x48 patches cut from the test battlefield (mud, stones on
+grass, the road), so the pieces share its look. Description: *a small ground detail lying flat on muddy moorland, seen
+from high above, transparent around it, grim weathered muted colours, detailed shading, crisp pixels*. Sources in
+`art_source/pixellab/battle_pieces/<climate>/` (the object id in `README.txt`), then `tools/import_battle_pieces.gd`.
+
+**The rule the first set taught (16a):** shown at 2x, a 45 px piece is wider than a battle tile, so anything tall,
+dark or hard-edged reads as an obstacle (stones, a dark tuft, a clump of weeds) or as a hole (ruts, trampled mud),
+and misleads the player about where they can walk. Of 16 temperate pieces, 9 are used: two puddles and hoof prints
+(road), moss with pebbles and dead flowers (grass), a cold fire ring, a cart wheel, a plank and a broken arrow with a
+rag (features). For the next sets ask for pieces that are **flat, pale against the ground, low-contrast and about
+24-32 px**, with soft ragged edges, never filling the canvas: stains, scatters and flat litter, not objects that
+stand up.
+
 ## Which tool
 
 - **Ground**: PixelLab `create_topdown_tileset`, `mode="pro"`, 32 px tiles, transition 0.25 (a low bank), with the

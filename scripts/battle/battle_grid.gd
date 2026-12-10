@@ -89,7 +89,101 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 	_tile_tex.clear()
 	for c in terrain:
 		_tile_tex[c] = PixelArt.ground_texture(terrain[c], rng.randi_range(0, 3), climate)
+	# The painted pieces get their own random numbers, seeded from the field's, so the battle's rolls stay the same.
+	scatter_pieces(kind, rng.state)
 	queue_redraw()
+
+
+# ------------------------------------------------------------------ painted pieces (step 16)
+
+## Painted ground details that block nothing (ruts, puddles, stones, tufts, a fire ring, a cart wheel), drawn over
+## the ground and under the obstacles and the people. Each is {"texture", "pos" (top-left on the board, screen
+## px), "flip"}. Their pictures and kinds: assets/world/battle_pieces/ (tools/import_battle_pieces.gd).
+var pieces: Array = []
+const PIECES_DIR := "res://assets/world/battle_pieces/"
+## Art pixels are drawn this big, like the ground tiles (32 art px on the 64 px tile).
+const PIECE_SCALE := 2.0
+## Chance of a road piece on each road tile; grass pieces per tile of the field; features per field.
+const ROAD_PIECE_CHANCE := 0.45
+const GRASS_PIECES_PER_TILE := 0.06
+const FEATURES := Vector2i(1, 2)
+static var _piece_manifest := {}
+
+
+## The pieces painted for a climate: name -> {"size": [w, h], "kind": "road" | "grass" | "feature"}.
+static func pieces_of(climate_id: String) -> Dictionary:
+	if _piece_manifest.is_empty() and FileAccess.file_exists(PIECES_DIR + "pieces.json"):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(PIECES_DIR + "pieces.json"))
+		_piece_manifest = parsed if parsed is Dictionary else {}
+	return _piece_manifest.get(climate_id, {})
+
+
+## Scatters the pieces over this field, from "seed" alone (same seed, same pieces): road pieces along the road,
+## grass pieces off it, one or two features away from the deployment columns. None covers a blocked tile.
+## A climate with no pieces painted yet gets none.
+func scatter_pieces(kind: String, seed: int) -> void:
+	pieces.clear()
+	var by_kind := {"road": [], "grass": [], "feature": []}  # "unused" pieces are left out
+	var available := pieces_of(climate)
+	var names := available.keys()
+	names.sort()
+	for name in names:
+		if by_kind.has(str(available[name]["kind"])):
+			by_kind[str(available[name]["kind"])].append(name)
+	var prng := RandomNumberGenerator.new()
+	prng.seed = seed
+	var cells: Array = terrain.keys()
+	cells.sort()
+	for c in cells:
+		if terrain[c] == "road" and prng.randf() < ROAD_PIECE_CHANCE:
+			_place_piece(prng, by_kind["road"], c)
+	var open: Array = cells.filter(func(c): return terrain[c] != "road" and not blocked.has(c))
+	if open.is_empty():
+		return
+	for i in int(round(width * height * GRASS_PIECES_PER_TILE)):
+		_place_piece(prng, by_kind["grass"], open[prng.randi_range(0, open.size() - 1)])
+	var middle: Array = open.filter(func(c): return c.x >= 3 and c.x <= width - 4)
+	if not middle.is_empty():
+		for i in prng.randi_range(FEATURES.x, FEATURES.y):
+			_place_piece(prng, by_kind["feature"], middle[prng.randi_range(0, middle.size() - 1)])
+
+
+## One piece of the list (at random) around the tile's centre, if it covers no blocked tile.
+func _place_piece(prng: RandomNumberGenerator, names: Array, c: Vector2i) -> void:
+	if names.is_empty():
+		return
+	var name: String = names[prng.randi_range(0, names.size() - 1)]
+	var info: Dictionary = pieces_of(climate)[name]
+	var size := Vector2(float(info["size"][0]), float(info["size"][1])) * PIECE_SCALE
+	var centre := Vector2(c) * TILE + Vector2(TILE, TILE) / 2.0 + Vector2(prng.randf_range(-12, 12), prng.randf_range(-12, 12))
+	var pos := (centre - size / 2.0).round()
+	var flip := prng.randf() < 0.5
+	var rect := Rect2(pos, size)
+	if not Rect2(0, 0, width * TILE, height * TILE).encloses(rect):
+		return  # it would spill off the board
+	for b in blocked:
+		if rect.intersects(cell_rect(b)):
+			return
+	for other in pieces:  # never one on top of another
+		if rect.intersects(Rect2(other["pos"], other["texture"].get_size() * PIECE_SCALE)):
+			return
+	var path := "%s%s/%s.png" % [PIECES_DIR, climate, name]
+	if not ResourceLoader.exists(path):
+		return
+	pieces.append({"texture": load(path), "pos": pos, "flip": flip, "name": name})
+
+
+func _draw_pieces() -> void:
+	for p in pieces:
+		var tex: Texture2D = p["texture"]
+		var size := tex.get_size() * PIECE_SCALE
+		var pos: Vector2 = p["pos"]
+		if p["flip"]:
+			draw_set_transform(pos + Vector2(size.x, 0), 0.0, Vector2(-1, 1))
+			draw_texture_rect(tex, Rect2(Vector2.ZERO, size), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			draw_texture_rect(tex, Rect2(pos, size), false)
 
 
 ## What stands at a settlement's edge: mostly fences, some huts and stacked crates, a few trees.
@@ -349,6 +443,7 @@ func _draw() -> void:
 	for c in _tile_tex:
 		draw_texture_rect(_tile_tex[c], cell_rect(c), false)
 	_draw_ready_ground()
+	_draw_pieces()
 
 	var line := Color(0, 0, 0, 0.16)
 	for x in width + 1:

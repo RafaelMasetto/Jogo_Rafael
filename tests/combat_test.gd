@@ -31,6 +31,7 @@ func _ready() -> void:
 	_test_militia()
 	_test_feedback()
 	_test_attack_and_fall()
+	_test_battle_pieces()
 	_test_techniques()
 	for b in _battles:
 		b.free()
@@ -1035,6 +1036,53 @@ func _test_feedback() -> void:
 	_check(BattleHUD.log_unit("unit:0") == null and BattleHUD.log_unit("http://x") == null,
 		"anything else leads nowhere")
 	_check(BattleHUD._strip_bbcode(link) == foe.data.display_name, "the console log prints the bare name")
+
+
+## Step 16a: painted pieces scattered over the field: the same seed gives the same pieces, none covers a blocked
+## tile or another piece or spills off the board, features stay out of the deployment columns, unused pieces never
+## show, a climate with no pieces gets none, and scattering does not touch the battle's own random numbers.
+func _test_battle_pieces() -> void:
+	var available := BattleGrid.pieces_of("temperate")
+	_check(available.size() >= 9, "the temperate pieces are imported (%d)" % available.size())
+	var total := 0
+	var kinds := {}
+	for seed in [3, 5, 8, 13, 21, 34]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed
+		var g := BattleGrid.new()
+		g.generate(rng, Battle.MAP_W, Battle.MAP_H, "field", "temperate")
+		var state := rng.state
+		g.scatter_pieces("field", 777 + seed)
+		var again: Array = g.pieces.map(func(p): return [p["name"], p["pos"], p["flip"]])
+		g.scatter_pieces("field", 777 + seed)
+		_check(again == g.pieces.map(func(p): return [p["name"], p["pos"], p["flip"]]), "seed %d: the same seed, the same pieces" % seed)
+		_check(rng.state == state, "seed %d: scattering leaves the battle's random numbers alone" % seed)
+		var board := Rect2(0, 0, g.width * BattleGrid.TILE, g.height * BattleGrid.TILE)
+		var ok := true
+		for i in g.pieces.size():
+			var p: Dictionary = g.pieces[i]
+			var r := Rect2(p["pos"], p["texture"].get_size() * BattleGrid.PIECE_SCALE)
+			var kind := str(available[p["name"]]["kind"])
+			kinds[kind] = true
+			ok = ok and board.encloses(r) and kind != "unused"
+			for b in g.blocked:
+				ok = ok and not r.intersects(g.cell_rect(b))
+			for j in range(i + 1, g.pieces.size()):
+				ok = ok and not r.intersects(Rect2(g.pieces[j]["pos"], g.pieces[j]["texture"].get_size() * BattleGrid.PIECE_SCALE))
+			if kind == "feature":
+				var col := int((r.position.x + r.size.x / 2.0) / BattleGrid.TILE)
+				ok = ok and col >= 2 and col <= g.width - 3
+		_check(ok, "seed %d: on the board, off blocked tiles and other pieces, features in the middle" % seed)
+		total += g.pieces.size()
+		g.free()
+	_check(total >= 12 and kinds.has("road") and kinds.has("grass") and kinds.has("feature"),
+		"six fields get pieces of every kind (%d in all)" % total)
+	var snow := BattleGrid.new()
+	var r2 := RandomNumberGenerator.new()
+	r2.seed = 5
+	snow.generate(r2, Battle.MAP_W, Battle.MAP_H, "field", "snow")
+	_check(snow.pieces.is_empty(), "the snow has no pieces painted yet: none")
+	snow.free()
 
 
 ## Step 10e: a blow leans towards the target; the fallen lie where they fell, under the living, and bleed (not

@@ -700,6 +700,7 @@ tools/import_animations.gd    fits every paper-doll layer to a set's animations 
                               writes the strips the battle plays (see *Animated figures*)
 tools/anim_fit.gd             the fitting itself (used by the two tools around it)
 tools/anim_fit_test.gd        draws a sheet of one animation fitted with an outfit, to look at
+tools/import_battle_pieces.gd copies the painted battlefield pieces from art_source/ to assets/world/battle_pieces/
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
 tools/cut_icon_sheet.gd       cuts a painted sheet of icons (a 4x4 grid from Gemini) into one picture per cell:
                               clears the background, crops to the drawing, shrinks (--size=48); see the script
@@ -719,7 +720,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               races (flight, landing on rocks, fences and crates, gallop, thick skin, forest-born),
                               passing through allies, retreat, allies and the militia, heavy blows, each man's
                               deeds, the log's links to units, the blow's lean and the fallen (laid down under the
-                              living, who bleeds)
+                              living, who bleeds), the painted pieces on the field (seeded, off blocked tiles and
+                              each other, features in the middle)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, picking an ability's target and four ability buttons fitting,
@@ -888,6 +890,16 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   with `_snow` and `_desert` versions (falling back to the temperate ones), picked per cell and also mirrored. Where a
   picture is missing, the battle keeps its code tiles and code trees. On snow the move marks, path dots and hover
   outline are drawn darker, so they show on the white ground.
+- **Painted pieces** (step 16): over the ground the battle scatters painted details that block nothing, under the
+  obstacles and the people: puddles and hoof prints on the road, moss and dead flowers in the grass, one or two
+  features (a cold fire ring, a cart wheel, a plank, a broken arrow) away from the deployment columns, never on a
+  blocked tile or on each other (`BattleGrid.scatter_pieces`). They have their own random numbers, seeded from the
+  field's, so a battle always looks the same and its rolls do not change. So far only the temperate field has them
+  (snow and desert: 16b). Pictures: `assets/world/battle_pieces/<climate>/`, from
+  `art_source/pixellab/battle_pieces/<climate>/` through `tools/import_battle_pieces.gd`, which crops them, thins the
+  edges of those drawn up to their canvas edge and writes `pieces.json` (each piece's size and kind). Some pieces are
+  imported but never used (`KINDS`: "unused"): at 2x, anything tall, dark or hard-edged reads as an obstacle or a
+  hole, so a piece must be flat, low-contrast and small.
 - **Roads, tracks and rivers** are drawn in code as smooth curves: the path finder's staircase steps are eased into
   diagonals and the bends rounded.
 - **Palette**: everything uses one grimdark palette of 32 muted colours. PixelLab's pro tilesets take it directly;

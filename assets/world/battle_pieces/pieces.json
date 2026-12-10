@@ -1,0 +1,116 @@
+{
+	"temperate": {
+		"arrow_rag": {
+			"kind": "feature",
+			"size": [
+				36,
+				39
+			]
+		},
+		"cart_wheel": {
+			"kind": "feature",
+			"size": [
+				38,
+				37
+			]
+		},
+		"dead_flowers": {
+			"kind": "grass",
+			"size": [
+				39,
+				36
+			]
+		},
+		"fire_ring": {
+			"kind": "feature",
+			"size": [
+				41,
+				39
+			]
+		},
+		"hoof_prints": {
+			"kind": "road",
+			"size": [
+				40,
+				41
+			]
+		},
+		"moss_pebbles": {
+			"kind": "grass",
+			"size": [
+				45,
+				40
+			]
+		},
+		"plank_broken": {
+			"kind": "feature",
+			"size": [
+				40,
+				40
+			]
+		},
+		"puddle_round": {
+			"kind": "road",
+			"size": [
+				45,
+				42
+			]
+		},
+		"puddle_sky": {
+			"kind": "road",
+			"size": [
+				42,
+				38
+			]
+		},
+		"ruts_curve": {
+			"kind": "unused",
+			"size": [
+				45,
+				45
+			]
+		},
+		"ruts_straight": {
+			"kind": "unused",
+			"size": [
+				45,
+				45
+			]
+		},
+		"stone_mossy": {
+			"kind": "unused",
+			"size": [
+				33,
+				19
+			]
+		},
+		"stones_cluster": {
+			"kind": "unused",
+			"size": [
+				39,
+				38
+			]
+		},
+		"trampled_mud": {
+			"kind": "unused",
+			"size": [
+				45,
+				45
+			]
+		},
+		"tuft_dark": {
+			"kind": "unused",
+			"size": [
+				34,
+				35
+			]
+		},
+		"weeds_dry": {
+			"kind": "unused",
+			"size": [
+				40,
+				38
+			]
+		}
+	}
+}

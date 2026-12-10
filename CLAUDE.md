@@ -52,6 +52,16 @@ Each ends with `... TEST: PASSED (N checks)`.
   in the *Done* entry.
 - Test-only command-line options (`--open-menu=...`, `--hold-alt`...) are listed in the README, *Test options*.
 - New pixel art follows the direction in `docs/world_art_prompts.md` (*Art direction*, step 10 of the todo).
+- **Painted art comes from Gemini prompts** (the owner's rule, 2026-12-10): skill icons, portraits, the
+  backgrounds of places (settlement, tavern, market, encounter and lair windows) and event pictures. Claude writes
+  the prompts into `art_source/gemini/` (one file per set, like `skill_icons_prompts.md`: a shared style block,
+  sheets of several pictures for small ones, where to save each file); the owner paints them in Gemini by hand
+  and saves them in that folder; Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
+  wires them into the game. Don't paint these with PixelLab or through `tools/gemini_image.ps1`. PixelLab stays
+  for the pixel art: figures, paper-doll gear, animations, map pieces and tiles.
+- **Stage and commit only your own files** (`git add PATH`, never `git add -A` or `git commit -a`), and look at
+  `git diff --cached --stat` before committing: another session may be working in the same folder, and a plain
+  `git commit` takes whatever it has staged.
 
 ## Per-machine setup (not in git)
 

@@ -679,8 +679,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       where the owner wants it).
 
 ## Painted art
-14. **Painted art: skill icons and the places you enter** (planned with the owner on 2026-12-10; PixelLab
-    credits or Gemini, which the owner approves; drawn in the step 10 direction, `docs/world_art_prompts.md`).
+14. **Painted art: skill icons and the places you enter** (planned with the owner on 2026-12-10; painted
+    by the owner in Gemini from prompts Claude writes into `art_source/gemini/`, the rule in `CLAUDE.md`; drawn in
+    the step 10 direction, `docs/world_art_prompts.md`).
     Each part starts with a test of one to three pictures to settle the size, the tool and the price:
     - **14a. Skill icons.** 109 skills in 43 branches today, plus the battle abilities. *Draft*: one painted icon
       per branch (43) and one for each ability (Aimed shot, Shield bash, Wide swing, Shield Wall, War Cry); the
@@ -688,14 +689,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       wanted. Shown on the tree screen, in the tooltips and on the battle's ability buttons. *Started
       2026-12-10*: the owner paints them in Gemini by hand, as three 4x4 sheets of 16, from the prompts in
       `art_source/gemini/skill_icons_prompts.md`; sheet A (weapons, armor, roles) is the test. The sheets go in
-      `art_source/gemini/skill_icons/`, are cut into cells and shrunk to 48x48 with `snap_palette.gd`. (PixelLab
-      would also do: `create_1_direction_object` with `item_descriptions`, 16 icons at 48 px or 64 at 32 px for
-      10 generations a call);
+      `art_source/gemini/skill_icons/`, are cut into cells and shrunk to 48x48 with `snap_palette.gd`;
     - **14b. The places you enter.** A painted picture at the top of each window you walk into: the settlement
       window by kind and regional style (village, town, city, castle in the Norse, Celtic, Slavic, Greco-Roman
       and desert styles: 20, or 4 to start, one per kind), the tavern, the market and the quartermaster, the
       encounter with each faction's warband (6) and at each kind of lair (6), the game-over screen. Large
-      illustrations: 320x180 shown at 4x, about 10 PixelLab generations each, or Gemini once Cloud Billing is on.
+      illustrations: 320x180 shown at 4x, painted in Gemini from prompts.
       This is the world art's last open item (step 1);
     - **14c. Event pictures**: they come with the events themselves (step 15).
 

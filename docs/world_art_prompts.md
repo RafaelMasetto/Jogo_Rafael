@@ -253,10 +253,13 @@ a painted ground with the generator choosing obstacles only where the painting h
   ```
 
   Keep the original in `art_source/pixellab/world/` and add its id to `art_source/pixellab/world/ids.md`.
-- **Large illustrations** (main menu background, settlement window headers, event pictures): PixelLab
-  `create_image_pro` with the grimdark palette and no background, which paints them as pixel art directly (320x180,
-  shown at 4x, costs 10 generations); or Gemini through `tools\gemini_image.ps1` (needs Cloud Billing on the key's
-  project; the free tier allows no pictures), shrunk and snapped with `snap_palette.gd --size=WxH`.
+- **Painted art** (skill icons, portraits, the backgrounds of places, event pictures): **Gemini, from prompts**
+  (the owner's rule since 2026-12-10, also in `CLAUDE.md`). Claude writes the prompts into `art_source/gemini/`,
+  the owner paints them in Gemini by hand and saves them there, and Claude shrinks and snaps them with
+  `snap_palette.gd --size=WxH` (320x180 for a window header, shown at 4x; 48x48 for an icon). Small pictures go
+  as sheets of several in one prompt (a 4x4 grid), so a set shares its light and palette; for the later sheets
+  of a set, the owner gives Gemini the first sheet kept, as the style to match. Not PixelLab's `create_image_pro`,
+  and not `tools\gemini_image.ps1` (it needs Cloud Billing on the key's project).
 
 ## Words that set the tone
 

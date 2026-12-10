@@ -28,7 +28,7 @@ or just open `project.godot` in an installed Godot 4.7.
 | Pause / resume travel | `Space` |
 | Camp (time passes and the wounded heal faster) | `R` |
 | Move the camera | `WASD`, arrow keys or drag with the right button |
-| Zoom / center | Mouse wheel (3 steps) / `C` |
+| Zoom / center | Mouse wheel (3 steps; with a window open the wheel scrolls the window only) / `C` |
 | Show or hide the lands of the noble houses | `B` |
 | Company (gear, stash, leveling up) | `I` or the *View company* button |
 | Contract (what to do, the target, who pays, days left, progress) | `J` or the contract button in the top bar |
@@ -212,7 +212,7 @@ or just open `project.godot` in an installed Godot 4.7.
   at least five of the first tier. So two farmers have different trees, and nobody learns another
   background's or race's skills. Skills unlock at levels 2, 4 and 6, and **only the level gates them**: none needs
   the one before it. Weapon branches work only while wielding that type of weapon (the two-handed
-  branch with any two-handed one), armor branches only in that armor (or with a shield), and the role,
+  branch with any two-handed melee weapon; bows and crossbows take two hands too but work the bow branch only), armor branches only in that armor (or with a shield), and the role,
   background and race branches always. Some skills raise a stat once (Second wind: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Skills that the current gear switches off are greyed out.
   Each branch has a **painted icon** before its name (step 14a); hovering a skill shows the icon beside what it
@@ -567,7 +567,9 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 - **Spears** reach 2 tiles: you can attack from behind an ally.
 - The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks,
   a **lair** is cramped with both, and a fight at a settlement's walls (a raid, see *World map*) is among
-  its **fences, huts and crates**.
+  its **fences, huts and crates**. However crowded, every battlefield leaves the melee a way through: at least
+  three lanes that share no tile cross it from one deployment edge to the other (`BattleGrid.MIN_LANES`), so one
+  man standing in a gap never shuts a side out.
 
 #### Zone of control
 
@@ -1004,7 +1006,13 @@ Portuguese texts run about a third longer than English ones, so a window must ne
   offsets) so they follow when the canvas changes size; anything placed by code listens to the viewport's
   `size_changed` (or the HUD root's `resized`) and places itself again.
 - Map windows (`WorldHUD._open_modal()`) get a wished size; they grow to fit their content, up to the screen
-  minus `UIStyle.MODAL_MARGIN`, and scroll beyond that. The battle's end window scrolls the same way.
+  minus `UIStyle.MODAL_MARGIN`, and scroll beyond that. The battle's end window scrolls the same way. A window
+  that scrolls is widened by its bar and `UIStyle.SCROLL_BAR_GAP`, so the bar never covers its content; scroll
+  bars are drawn in the windows' wood and brass (`UIStyle.make_theme()`).
+- Text is drawn smoothed (`UIStyle.smooth_text()` on each HUD's root): the project draws with the nearest pixel,
+  and on a canvas scaled by a fraction (a 1366x768 screen, a window smaller than 1280x720) text drawn so loses
+  rows and columns of pixels. Pixel art in the interface (a `TextureRect` of a figure, an item, a banner) sets
+  `TEXTURE_FILTER_NEAREST` itself to stay sharp; painted pictures set `TEXTURE_FILTER_LINEAR`.
 - Tooltips go through `UIStyle.set_tooltip_text()`, which wraps them at `UIStyle.TOOLTIP_MAX_WIDTH`.
 - No font below 12 px; body text is 13 to 15 px.
 - Check a changed window in both languages with `--screenshot` and `--lang=en` / `--lang=pt_BR`, and at every

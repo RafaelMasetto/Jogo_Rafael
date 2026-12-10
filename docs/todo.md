@@ -9,6 +9,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 - **Last finished:** step 14b, the painted pictures of the places you enter, all 40 (2026-12-10); before it
   step 15b, the event system and window (the last save version is 26, from 15b).
+- **Also finished:** the owner's bug list of 2026-12-10 (see *Done*, *Fixes*): bows out of the two-handed
+  branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
+  every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
 - **In progress:** nothing half done in the game code.
 - **Also finished:** step 12g (2026-12-10, the owner's asks): traits that contradict never come together (race
   traits too), flyers land on rocks, fences and crates, and everyone passes through their own side's people.
@@ -580,6 +583,24 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     1366x768 in both languages; the world test at 975 checks (`_test_place_pictures`: every place painted).
   - a better try of a picture: save it in `art_source/gemini/places/` under the same name and run
     `tools\cut_places.ps1 NAME`; no code to change.
+
+- **Fixes: the owner's bug list of 2026-12-10** (no new save version):
+  - bows and crossbows no longer work the **two-handed** skill branch (only two-handed melee weapons do); they
+    keep the bow branch (`Combatant.branch_active`, the branch's hint says so);
+  - **text at 1366x768** (and in a window smaller than 1280x720) was drawn with the nearest pixel on a canvas
+    scaled by a fraction, and lost rows and columns of pixels: the HUDs now draw text smoothed
+    (`UIStyle.smooth_text`), the town names on the map and the battle's floating numbers too; the interface's pixel
+    art (portraits, figures, item icons, skill icons at their own size) asks for the nearest pixel itself;
+  - the **mouse wheel** over a settlement's (or any) window scrolled it and zoomed the map behind it: with a window
+    open, the map ignores the wheel and the drag;
+  - a window that scrolls is widened by its **scroll bar** and a gap, so the bar no longer covers the Accept and
+    Hire buttons, and scroll bars are drawn in the windows' wood and brass instead of Godot's grey;
+  - a **battlefield** could leave a single gap through a wall of trees and rocks, which one enemy closed, so only
+    the archers could fight: every field now keeps at least three lanes that share no tile from one deployment
+    edge to the other (`BattleGrid.lanes_across`, a max flow; a field that keeps failing gets fewer obstacles);
+  - tests: the progression test (bows and the two-handed branch), the save test (the wheel with a window open),
+    the combat test at 293 checks (`_test_battle_lanes`: 300 generated fields of every kind); window shots of
+    `town`, `town_contracts`, `company` and `battle` at 16:9 and 1366x768 in both languages.
 
 ## Interface
 2. ~~**Every window fits and can be read.**~~ Done: every window was reviewed in English and Portuguese, with

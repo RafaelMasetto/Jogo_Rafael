@@ -1183,7 +1183,7 @@ const SKILL_BRANCHES := {
 	"vanguard": {"name": "Vanguard", "group": "roles", "when": "", "hint": "The front line: takes the blows and holds the enemy. Always works."},
 	"skirmisher": {"name": "Skirmisher", "group": "roles", "when": "", "hint": "Hits where it hurts and slips away. Always works."},
 	"veteran": {"name": "Veteran", "group": "roles", "when": "", "hint": "Experience and nerve; leads the others. Always works."},
-	"two_handed": {"name": "Two-handed weapons", "group": "weapons", "when": "two_handed", "hint": "Works while wielding a two-handed weapon."},
+	"two_handed": {"name": "Two-handed weapons", "group": "weapons", "when": "two_handed", "hint": "Works while wielding a two-handed melee weapon (not a bow or a crossbow)."},
 	"duelist": {"name": "Duelist", "group": "roles", "when": "", "hint": "The fine work of the one-on-one fight. Always works."},
 	"survivor": {"name": "Survivor", "group": "roles", "when": "", "hint": "Lives through what kills others. Always works."},
 	"leadership": {"name": "Leadership", "group": "roles", "when": "", "hint": "Keeps the line together. Always works."},

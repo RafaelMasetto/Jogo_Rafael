@@ -45,6 +45,7 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.theme = UIStyle.make_theme()
+	UIStyle.smooth_text(_root)
 	add_child(_root)
 	_build_top_bar()
 	_build_side_panel()
@@ -590,6 +591,7 @@ func _event_head(ev: Dictionary) -> void:
 func _event_placeholder() -> void:
 	var pic := TextureRect.new()
 	pic.texture = load(EVENT_PLACEHOLDER) if ResourceLoader.exists(EVENT_PLACEHOLDER) else null
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # as before the interface's text was smoothed
 	pic.custom_minimum_size = EVENT_PICTURE
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -889,6 +891,10 @@ func _place_modal() -> void:
 	var most := screen - margin * 2.0
 	var frame := _modal_panel.get_theme_stylebox("panel").get_minimum_size()
 	var content := _modal_box.get_combined_minimum_size() + frame
+	# Too tall: the content scrolls, and the window is widened by the bar and its gap, so the bar never lies over
+	# the content (the settlement's Accept buttons sat under it).
+	if content.y > most.y:
+		content.x += _modal_scroll.get_v_scroll_bar().get_combined_minimum_size().x + UIStyle.SCROLL_BAR_GAP
 	var want := _modal_size.max(content).min(most)
 	_modal_panel.size = want
 	# A content too wide to shrink keeps the panel wider than asked: keep its left edge on screen.

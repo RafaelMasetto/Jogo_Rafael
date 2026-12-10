@@ -94,6 +94,7 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.theme = UIStyle.make_theme()
+	UIStyle.smooth_text(_root)
 	add_child(_root)
 	_build_top_bar()
 	_build_side_panel()
@@ -192,6 +193,7 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 			box.tooltip_text += " — " + tr("fleeing")
 		var pic := TextureRect.new()
 		pic.texture = u.portrait
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel art, sharp (the interface's text is smoothed)
 		pic.custom_minimum_size = Vector2(32, 40)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

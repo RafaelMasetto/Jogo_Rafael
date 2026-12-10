@@ -54,6 +54,7 @@ func _ready() -> void:
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = UIStyle.make_theme()
+	UIStyle.smooth_text(_root)
 	layer.add_child(_root)
 
 	_title_box = VBoxContainer.new()

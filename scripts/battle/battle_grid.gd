@@ -7,6 +7,8 @@ extends Node2D
 
 const TILE := 64
 const DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+## Separate lanes (sharing no tile) a generated field always has from one deployment edge to the other.
+const MIN_LANES := 3
 
 var width := 0
 var height := 0
@@ -71,10 +73,14 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 				road_y = clampi(road_y + (1 if rng.randf() < 0.5 else -1), 1, h - 2)
 				terrain[Vector2i(x, road_y)] = "road"
 
+	# A layout is kept when every free tile can be reached and MIN_LANES separate lanes cross the field: a wall with
+	# a single gap let one enemy in the gap shut the melee out (a bug report, 2026-12-10). A field that keeps failing
+	# gets fewer obstacles (one fewer every 10 tries), and an empty one if nothing works.
+	var good := false
 	for attempt in 100:
 		blocked.clear()
 		obstacles.clear()
-		var wanted := rng.randi_range(min_obstacles, max_obstacles)
+		var wanted := maxi(0, rng.randi_range(min_obstacles, max_obstacles) - int(attempt / 10.0))
 		var tries := 0
 		while obstacles.size() < wanted and tries < 500:
 			tries += 1
@@ -83,8 +89,12 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 				continue
 			blocked[c] = true
 			obstacles[c] = _settlement_obstacle(rng) if kind == "settlement" else ("tree" if rng.randf() < tree_chance else "rock")
-		if _all_connected():
+		if _all_connected() and lanes_across(MIN_LANES) >= MIN_LANES:
+			good = true
 			break
+	if not good:
+		blocked.clear()
+		obstacles.clear()
 
 	_tile_tex.clear()
 	for c in terrain:
@@ -363,6 +373,63 @@ static func path_to(flood_result: Dictionary, target: Vector2i) -> Array:
 func _all_connected() -> bool:
 	var reached := flood(Vector2i(0, 0), 9999, {})
 	return reached.size() == width * height - blocked.size()
+
+
+## How many separate lanes cross the field from the left edge to the right one: paths that share no tile, so a
+## man standing in one blocks only that one. A max flow where each free tile lets one path through (each tile
+## split into an "in" and an "out" node joined by a capacity of 1), counted up to "enough".
+func lanes_across(enough: int) -> int:
+	var n := width * height
+	var source := 2 * n
+	var sink := 2 * n + 1
+	var cap := {}  # Vector2i(from, to) -> capacity left
+	var next := {}  # node -> [nodes it has an edge with, either way]
+	var add := func(a: int, b: int) -> void:
+		cap[Vector2i(a, b)] = 1
+		if not cap.has(Vector2i(b, a)):
+			cap[Vector2i(b, a)] = 0
+		if not next.has(a):
+			next[a] = []
+		if not next.has(b):
+			next[b] = []
+		next[a].append(b)
+		next[b].append(a)
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			if blocked.has(c):
+				continue
+			var i := y * width + x
+			add.call(2 * i, 2 * i + 1)
+			for d in DIRS:
+				var nb: Vector2i = c + d
+				if in_bounds(nb) and not blocked.has(nb):
+					add.call(2 * i + 1, 2 * (nb.y * width + nb.x))
+			if x == 0:
+				add.call(source, 2 * i)
+			if x == width - 1:
+				add.call(2 * i + 1, sink)
+	var lanes := 0
+	while lanes < enough:
+		# One more path through what capacity is left (breadth first), then take it.
+		var prev := {source: source}
+		var queue: Array = [source]
+		while not queue.is_empty() and not prev.has(sink):
+			var a: int = queue.pop_front()
+			for b in next.get(a, []):
+				if not prev.has(b) and int(cap[Vector2i(a, b)]) > 0:
+					prev[b] = a
+					queue.append(b)
+		if not prev.has(sink):
+			break
+		var v := sink
+		while v != source:
+			var u: int = prev[v]
+			cap[Vector2i(u, v)] -= 1
+			cap[Vector2i(v, u)] += 1
+			v = u
+		lanes += 1
+	return lanes
 
 
 # ------------------------------------------------------------------ line of sight

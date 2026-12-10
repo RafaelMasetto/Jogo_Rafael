@@ -1395,6 +1395,10 @@ func _test_more_skills() -> void:
 	_check(m.branch_active("two_handed") and m.skill_mod("damage") == 2, "two-handed skills work with a greatsword")
 	m.set_gear("right_hand", "sword")
 	_check(not m.branch_active("two_handed") and m.skill_mod("damage") == 0, "and not with a sword")
+	for ranged in ["bow", "crossbow"]:
+		m.set_gear("right_hand", ranged)
+		_check(GameData.is_two_handed(ranged) and not m.branch_active("two_handed") and m.branch_active("bows"),
+			"a %s takes two hands but works the bow branch, not the two-handed one" % ranged)
 
 	# Enough to draw from: even the best-trained pool of 40 has more than 40 open skills.
 	var most := 0

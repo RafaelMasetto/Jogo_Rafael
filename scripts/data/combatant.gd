@@ -716,8 +716,8 @@ func branch_active(branch: String) -> bool:
 			return armor_type() == when
 		"shield":
 			return has_shield()
-		"two_handed":
-			return is_two_handed()
+		"two_handed":  # two-handed melee weapons only: bows and crossbows have their own branch
+			return is_two_handed() and not bool(weapon().get("ranged", false))
 	return weapon_family() == when
 
 

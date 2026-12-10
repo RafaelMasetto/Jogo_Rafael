@@ -213,8 +213,20 @@ func _run_ui() -> void:
 	SaveSystem.delete("slot_3")
 	var map: WorldMap = (load("res://scenes/world_map.tscn") as PackedScene).instantiate()
 	add_child(map)
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	var zoom_before: Vector2 = map.camera.zoom
+	map._unhandled_input(wheel)
+	if map.camera.zoom == zoom_before:  # already at the closest step: the other way
+		wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+		map._unhandled_input(wheel)
+	_check(map.camera.zoom != zoom_before, "the wheel zooms the map")
 	map._on_escape()
 	_check(map.hud.modal_kind == "pause" and map.modal_open, "Esc opens the pause menu")
+	zoom_before = map.camera.zoom
+	map._unhandled_input(wheel)
+	_check(map.camera.zoom == zoom_before, "but not while a window is open (it scrolls the window only)")
 	_check(_press(map.hud, "Save game"), "Save game button exists")
 	_check(map.hud.modal_kind == "slots", "Save game opens the slot list")
 	_check(_press(map.hud, "Save here"), "Save here button exists (slot 3 empty)")

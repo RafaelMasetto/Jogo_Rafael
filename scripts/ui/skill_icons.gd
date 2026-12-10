@@ -58,8 +58,8 @@ static func icon_rect(tex: Texture2D, px: int, tier := 0) -> Control:
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if px != SIZE:
-		r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	# Shown at its own size: sharp; scaled: smooth (the interface itself smooths only its text).
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if px != SIZE else CanvasItem.TEXTURE_FILTER_NEAREST
 	box.add_child(r)
 	if tier > 0 and tier < TIER_MARKS.size():
 		var mark := UIStyle.label(TIER_MARKS[tier], maxi(9, px / 4), UIStyle.GOLD)

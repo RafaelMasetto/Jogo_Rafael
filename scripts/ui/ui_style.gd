@@ -9,6 +9,9 @@ const SCREEN := Vector2(1280, 720)
 const MODAL_MARGIN := 8.0
 ## The widest a tooltip grows before its text wraps.
 const TOOLTIP_MAX_WIDTH := 460.0
+## Scroll bars (see make_theme): their width, and the gap between a bar and the content it scrolls.
+const SCROLL_BAR_WIDTH := 12.0
+const SCROLL_BAR_GAP := 6
 const TEXT := Color(0.92, 0.86, 0.74)
 const MUTED := Color(0.72, 0.66, 0.53)
 const GOLD := Color(0.88, 0.69, 0.38)
@@ -43,7 +46,28 @@ static func make_theme() -> Theme:
 	t.set_font_size("normal_font_size", "RichTextLabel", 14)
 	t.set_stylebox("panel", "TooltipPanel", box(Color(0.08, 0.06, 0.05), GOLD, 2))
 	t.set_color("font_color", "TooltipLabel", TEXT)
+	# Scroll bars in the windows' wood and brass, not Godot's grey; a window's content keeps clear of its bar.
+	for bar in ["VScrollBar", "HScrollBar"]:
+		var track := box(Color(0.08, 0.065, 0.05), Color(0.35, 0.27, 0.19), 1)
+		track.set_content_margin_all(SCROLL_BAR_WIDTH / 2.0)
+		t.set_stylebox("scroll", bar, track)
+		t.set_stylebox("scroll_focus", bar, track)
+		var grabbers := {"grabber": Color(0.63, 0.48, 0.27), "grabber_highlight": GOLD, "grabber_pressed": Color(1.0, 0.85, 0.55)}
+		for state in grabbers:
+			var g := box(grabbers[state], Color(0.2, 0.15, 0.1), 1)
+			g.set_content_margin_all(SCROLL_BAR_WIDTH / 2.0 - 1.0)
+			t.set_stylebox(state, bar, g)
+	t.set_constant("scrollbar_v_separation", "ScrollContainer", SCROLL_BAR_GAP)
+	t.set_constant("scrollbar_h_separation", "ScrollContainer", SCROLL_BAR_GAP)
 	return t
+
+
+## The project draws with the nearest pixel (pixel art), and the canvas is scaled to the window: by a fraction on
+## a 1366x768 screen or in a window smaller than 1280x720, where text drawn so loses or doubles rows and columns of
+## pixels (letters looked struck through or broken). The interface draws its text smoothed instead; its pixel-art
+## pictures ask for the nearest pixel themselves (portrait, item icons, banners...), so they stay sharp.
+static func smooth_text(root: Control) -> void:
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
 static func box(bg: Color, border: Color, border_w: int) -> StyleBoxFlat:
@@ -122,6 +146,7 @@ static func portrait(texture: Texture2D, size: Vector2) -> PanelContainer:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tr := TextureRect.new()
 	tr.texture = texture
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel art, sharp (the interface's text is smoothed)
 	tr.custom_minimum_size = size
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

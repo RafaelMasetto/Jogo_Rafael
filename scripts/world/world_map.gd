@@ -529,6 +529,10 @@ func _show_game_over() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
+		# With a window open (a settlement, the company...) the wheel and the drag belong to it, never to the map:
+		# a wheel that scrolled the window to its end used to fall through here and zoom the map too.
+		if modal_open and event.pressed and event.button_index != MOUSE_BUTTON_LEFT:
+			return
 		if event.button_index == MOUSE_BUTTON_RIGHT or event.button_index == MOUSE_BUTTON_MIDDLE:
 			_dragging = event.pressed
 		elif event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -537,7 +541,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_step_zoom(1)
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_step_zoom(-1)
-	elif event is InputEventMouseMotion and _dragging:
+	elif event is InputEventMouseMotion and _dragging and not modal_open:
 		camera.position -= event.relative / camera.zoom.x
 		follow_camera = false
 		_clamp_camera()
@@ -995,6 +999,7 @@ func _build_towns() -> void:
 		town_layer.add_child(s)
 		var l := Label.new()
 		l.text = town.display_name
+		l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # text smoothed, as in the interface (UIStyle.smooth_text)
 		var font_size: int = {"city": 16, "town": 14, "castle": 14, "village": 12}.get(town.kind, 14)
 		l.add_theme_font_size_override("font_size", font_size)
 		l.add_theme_color_override("font_color", Color(1.0, 0.95, 0.82) if town.kind != "village" else Color(0.92, 0.88, 0.76))

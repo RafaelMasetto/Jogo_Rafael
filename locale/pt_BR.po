@@ -4944,8 +4944,8 @@ msgstr "Orgulhosa"
 msgid "Two-handed weapons"
 msgstr "Armas de duas mãos"
 
-msgid "Works while wielding a two-handed weapon."
-msgstr "Funciona empunhando uma arma de duas mãos."
+msgid "Works while wielding a two-handed melee weapon (not a bow or a crossbow)."
+msgstr "Funciona empunhando uma arma corpo a corpo de duas mãos (não um arco nem uma besta)."
 
 msgid "Duelist"
 msgstr "Duelista"

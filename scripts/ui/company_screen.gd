@@ -93,6 +93,7 @@ func _build_roster() -> Control:
 		row.add_theme_constant_override("separation", 8)
 		var pic := TextureRect.new()
 		pic.texture = PixelArt.unit_texture(m, GameData.TEAM_PLAYER)
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel art, sharp (the interface's text is smoothed)
 		pic.custom_minimum_size = Vector2(28, 36)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -641,6 +642,7 @@ func _build_stash(m: Combatant) -> Control:
 
 static func _item_icon(id: String, size := 32) -> Control:
 	var tr := TextureRect.new()
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel art, sharp (the interface's text is smoothed)
 	tr.custom_minimum_size = Vector2(size, size)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

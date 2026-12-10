@@ -32,6 +32,7 @@ func _ready() -> void:
 	_test_feedback()
 	_test_attack_and_fall()
 	_test_battle_pieces()
+	_test_battle_lanes()
 	_test_techniques()
 	for b in _battles:
 		b.free()
@@ -1041,6 +1042,33 @@ func _test_feedback() -> void:
 ## Step 16a: painted pieces scattered over the field: the same seed gives the same pieces, none covers a blocked
 ## tile or another piece or spills off the board, features stay out of the deployment columns, unused pieces never
 ## show, a climate with no pieces gets none, and scattering does not touch the battle's own random numbers.
+## Every generated field leaves the melee a way through: at least MIN_LANES lanes sharing no tile cross it, so one
+## enemy in a gap can't shut a side out (a bug report: a field only the archers could fight on).
+func _test_battle_lanes() -> void:
+	var g := BattleGrid.new()
+	g.width = Battle.MAP_W
+	g.height = Battle.MAP_H
+	for y in g.height:
+		if y != 3:
+			g.blocked[Vector2i(5, y)] = true
+	_check(g._all_connected() and g.lanes_across(9) == 1, "a wall with one gap: connected, but one lane only")
+	g.blocked.erase(Vector2i(5, 6))
+	_check(g.lanes_across(9) == 2, "two gaps, two lanes")
+	g.blocked.clear()
+	_check(g.lanes_across(99) == Battle.MAP_H, "an open field: a lane on every row")
+	var worst := 99
+	for kind in ["field", "forest", "hills", "lair", "settlement"]:
+		for seed in 60:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 1000 + seed
+			var f := BattleGrid.new()
+			f.generate(rng, Battle.MAP_W, Battle.MAP_H, kind, "temperate")
+			worst = mini(worst, f.lanes_across(99) if f._all_connected() else 0)
+			f.free()
+	g.free()
+	_check(worst >= BattleGrid.MIN_LANES, "300 fields of every kind: at least %d lanes across each (fewest %d)" % [BattleGrid.MIN_LANES, worst])
+
+
 func _test_battle_pieces() -> void:
 	var available := BattleGrid.pieces_of("temperate")
 	_check(available.size() >= 9, "the temperate pieces are imported (%d)" % available.size())

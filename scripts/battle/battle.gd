@@ -1854,6 +1854,7 @@ func _shoot_arrow(from: BattleUnit, to: BattleUnit) -> void:
 func _float_text(target: BattleUnit, text: String, color: Color, drop := 0.0) -> void:
 	var l := Label.new()
 	l.text = text
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # text smoothed, as in the interface (UIStyle.smooth_text)
 	l.add_theme_font_size_override("font_size", 22)
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.03))

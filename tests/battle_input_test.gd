@@ -20,11 +20,14 @@ func _ready() -> void:
 	Game.autoplay_rounds = 1
 	BattleSettings.auto_end_turn = true  # not saved: only this run
 	BattleSettings.anim_speed = 1.0
+	Game.debug_skills = ["aimed_shot", "shield_bash", "wide_swing"]  # step 12f: everyone knows the techniques
 	_battle = BATTLE_SCENE.instantiate()
 	add_child(_battle)
 	await _test_keys()
 	await _test_speed()
 	_test_log()
+	await _test_aiming()
+	await _test_four_abilities_fit()
 	_battle.queue_free()
 	await get_tree().process_frame
 	_check(is_equal_approx(Engine.time_scale, 8.0) and is_equal_approx(BattleUnit.time_factor, 1.0),
@@ -188,3 +191,53 @@ func _test_log() -> void:
 	_check(u.highlighted, "hovering a name in the log lights up its unit")
 	_battle.hud._log.meta_hover_ended.emit("unit:%d" % u.get_instance_id())
 	_check(not u.highlighted, "and leaving it puts it out")
+
+
+## Step 12f: an ability with a target: its key starts the aiming, Esc takes it back, a click on a lit enemy uses it.
+func _test_aiming() -> void:
+	for _i in 8000:
+		await get_tree().process_frame
+		if _battle.state == Battle.State.ENDED:
+			break
+		if _battle.state != Battle.State.PLAYER_INPUT:
+			continue
+		var list: Array = _battle.abilities_for(_battle.current)
+		var index := -1
+		for i in list.size():
+			if _battle.ability_needs_target(list[i]["id"]) and _battle.can_use_ability(_battle.current, list[i]["id"]):
+				index = i
+				break
+		if index < 0:
+			_press(KEY_SPACE)  # nothing to aim at yet: pass the turn
+			continue
+		var id: String = list[index]["id"]
+		var acting: BattleUnit = _battle.current
+		var ap := acting.ap
+		_press(KEY_1 + index)
+		_check(_battle._aiming == id, "the ability's key starts picking a target (%s)" % id)
+		_press(KEY_ESCAPE)
+		_check(_battle._aiming == "" and acting.ap == ap and _battle.state == Battle.State.PLAYER_INPUT, "Esc takes it back, nothing spent")
+		_press(KEY_1 + index)
+		var target: BattleUnit = _battle.ability_targets(acting, id)[0]
+		_battle._on_board_click(target.cell)
+		_check(_battle._aiming == "" and (acting.ap < ap or _battle.current != acting), "a click on a lit enemy uses it")
+		return
+	_check(false, "a turn came with an ability to aim")
+
+
+## Step 12f: a fighter with a shield and an axe may have four abilities: their buttons still fit the bottom bar.
+func _test_four_abilities_fit() -> void:
+	var hud := _battle.hud
+	for lang in ["en", "pt_BR"]:
+		Loc.set_language(lang, false)
+		var shorts := [tr("Wall"), tr("Bash"), tr("Cry"), tr("Swing")]
+		var list: Array = []
+		for i in shorts.size():
+			list.append({"id": "x%d" % i, "name": shorts[i], "short": shorts[i], "ap": 4, "desc": "", "reason": ""})
+		hud.set_player_controls(true, true)
+		hud.set_abilities(list)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var need: float = hud._bottom_bar.get_combined_minimum_size().x
+		_check(need <= hud._bottom_bar.size.x + 1.0, "four ability buttons fit the bottom bar in %s (%d of %d)" % [lang, need, hud._bottom_bar.size.x])
+	Loc.set_language("en", false)

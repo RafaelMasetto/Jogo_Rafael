@@ -101,6 +101,8 @@ var _alt_shown := false
 var _queue_hover: BattleUnit = null
 ## The enemy Tab picked: shown as if hovered until the mouse moves; Enter attacks it.
 var _key_target: BattleUnit = null
+## The ability waiting for its target (step 12f: an Aimed shot or a Shield bash), or "".
+var _aiming := ""
 ## Engine.time_scale when the battle began (--speed, or a test's): the animation speed multiplies it, and it
 ## comes back when the battle ends.
 var _base_time_scale := 1.0
@@ -145,7 +147,12 @@ func _ready() -> void:
 		_log_vip()
 	else:
 		_build_scene(Game.debug_battle_terrain)  # --battle-terrain=K
-		_spawn_army(_create_recruits(PLAYER_ARMY, PLAYER_RACES), GameData.TEAM_PLAYER)
+		var company := _create_recruits(PLAYER_ARMY, PLAYER_RACES)
+		for c in company:  # --skills=ID,...
+			for id in Game.debug_skills:
+				if GameData.SKILLS.has(str(id)) and not c.skills.has(str(id)):
+					c.skills.append(str(id))
+		_spawn_army(company, GameData.TEAM_PLAYER)
 		_ally_roster = _create_allies(Game.debug_allies)  # --allies=CLASS,CLASS...
 		_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		if Game.debug_vip and not _ally_roster.is_empty():  # --vip: the first ally must survive
@@ -436,6 +443,7 @@ func _next_turn() -> void:
 func _end_turn() -> void:
 	if state == State.ENDED:
 		return
+	_aiming = ""
 	if current != null:
 		current.set_active(false)
 	reachable = {}
@@ -519,11 +527,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_hover()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_on_board_click(_mouse_cell())
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and _aiming != "":
+		_cancel_aiming()  # a right click takes the ability back, before it opens any sheet
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		# Anyone's full sheet, at any moment: it changes nothing in the fight.
 		var who := unit_at(_mouse_cell())
 		if who != null and state != State.ENDED:
 			hud.open_sheet(who)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and _aiming != "":
+		_cancel_aiming()
+		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F1:
 			if state != State.ENDED:
@@ -547,6 +560,18 @@ func _mouse_cell() -> Vector2i:
 
 func _on_board_click(cell: Vector2i) -> void:
 	if state != State.PLAYER_INPUT or not grid.in_bounds(cell) or hud.is_dialog_open():
+		return
+	if _aiming != "":
+		# Picking the ability's target: a lit enemy uses it; anywhere else takes it back.
+		var picked := unit_at(cell)
+		if picked != null and ability_targets(current, _aiming).has(picked):
+			var id := _aiming
+			_aiming = ""
+			state = State.BUSY
+			await use_ability(current, id, picked)
+			_after_player_action()
+		else:
+			_cancel_aiming()
 		return
 	var target := unit_at(cell)
 	if target != null and target.team != current.team:
@@ -690,6 +715,15 @@ func _on_retreat_requested() -> void:
 func _on_ability_requested(id: String) -> void:
 	if state != State.PLAYER_INPUT or hud.is_dialog_open() or not can_use_ability(current, id):
 		return
+	if ability_needs_target(id):
+		# First the target: the enemies it can reach light up in red.
+		_aiming = id
+		_key_target = null
+		grid.set_highlights([], ability_targets(current, id).map(func(e): return e.cell), {})
+		var name: String = abilities_for(current).filter(func(a): return a["id"] == id)[0]["name"]
+		hud.set_hint(tr("%s: click an enemy lit in red. Esc or a right click takes it back.") % name)
+		_update_hover()
+		return
 	state = State.BUSY
 	await use_ability(current, id)
 	_after_player_action()
@@ -785,6 +819,19 @@ func _update_hover() -> void:
 	# The enemy Tab picked stands in for the mouse; its tooltip sits by it.
 	var cell := _key_target.cell if _key_target != null else _mouse_cell()
 	var anchor := board_origin + _key_target.position + Vector2(24, -70) if _key_target != null else Vector2(-1, -1)
+	if _aiming != "" and state == State.PLAYER_INPUT and grid.in_bounds(cell):
+		# Picking an ability's target: the odds on a lit enemy, nothing else.
+		var picked := unit_at(cell)
+		if picked != null and ability_targets(current, _aiming).has(picked):
+			grid.set_hover(cell, [])
+			var line := tr("%s: %d%% to hit.") % [picked.data.display_name, ability_chance(current, _aiming, picked)]
+			if _aiming == "shield_bash":
+				line += "\n" + (tr("A hit pushes them one tile back.") if push_cell(current, picked) != NO_CELL else tr("Nowhere to push them: a hit only hurts."))
+			hud.set_tooltip(line + "\n" + tr("Click to use it."), anchor)
+		else:
+			grid.set_hover(Vector2i(-1, -1), [])
+			hud.set_tooltip("")
+		return
 	if not grid.in_bounds(cell):
 		grid.set_hover(Vector2i(-1, -1), [])
 		hud.set_tooltip("")
@@ -1429,9 +1476,12 @@ func free_attack(attacker: BattleUnit, target: BattleUnit) -> bool:
 
 
 ## Rolls the hit, animates, applies damage, XP and morale. Returns true if it hit.
-func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false) -> bool:
+## "bonus": added to the chance (an Aimed shot's +20, a Wide swing's -10), still within 5 to 95%.
+func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bonus := 0) -> bool:
 	var w := attacker.data.weapon()
 	var chance := hit_chance(attacker, target, attacker.cell, NO_CELL, free)
+	if bonus != 0:
+		chance = clampi(chance + bonus, 5, 95)
 	var roll := rng.randi_range(1, 100)
 	var hit := roll <= chance
 
@@ -1539,13 +1589,64 @@ func abilities_for(u: BattleUnit) -> Array:
 		list.append({"id": "shield_wall", "name": tr("Shield Wall"), "short": tr("Wall"), "ap": shield_wall_ap(u),
 			"desc": tr("+%d%% defense (melee and ranged) until their next turn.") % shield_wall_bonus(u)})
 	if u.data.has_skill("war_cry"):
-		list.append({"id": "war_cry", "name": tr("War Cry"), "short": tr("War Cry"), "ap": GameData.WAR_CRY_AP,
+		list.append({"id": "war_cry", "name": tr("War Cry"), "short": tr("Cry"), "ap": GameData.WAR_CRY_AP,
 			"desc": tr("They and allies within %d tiles improve one step of morale. Once per battle.") % GameData.WAR_CRY_RANGE})
+	# Techniques (step 12f): "target" true means a target is picked on the board before it happens.
+	if u.data.has_skill("aimed_shot") and u.data.weapon()["ranged"]:
+		list.append({"id": "aimed_shot", "name": tr("Aimed shot"), "short": tr("Aimed"), "ap": ability_ap(u, "aimed_shot"), "target": true,
+			"desc": tr("A careful shot at an enemy in reach: +%d%% to hit.") % GameData.AIMED_SHOT_HIT})
+	if u.data.has_skill("shield_bash") and u.data.has_shield():
+		list.append({"id": "shield_bash", "name": tr("Shield bash"), "short": tr("Bash"), "ap": ability_ap(u, "shield_bash"), "target": true,
+			"desc": tr("Strikes an enemy next to them with the shield: %d-%d damage whatever the armor, and a push one tile back if it is free.") % [GameData.SHIELD_BASH_DAMAGE.x, GameData.SHIELD_BASH_DAMAGE.y]})
+	if u.data.has_skill("wide_swing") and u.data.weapon_family() == "axe":
+		list.append({"id": "wide_swing", "name": tr("Wide swing"), "short": tr("Swing"), "ap": ability_ap(u, "wide_swing"),
+			"desc": tr("Strikes every enemy next to them, each at %d%% less to hit.") % -GameData.WIDE_SWING_HIT})
 	return list
 
 
 func shield_wall_ap(u: BattleUnit) -> int:
 	return GameData.SHIELD_WALL_AP - (2 if u.data.has_skill("shieldbearer") else 0)
+
+
+## What a technique costs: an Aimed shot and a Wide swing cost a blow and a little more; a Shield bash is fixed.
+func ability_ap(u: BattleUnit, id: String) -> int:
+	match id:
+		"aimed_shot":
+			return u.data.attack_ap() + GameData.AIMED_SHOT_EXTRA_AP
+		"wide_swing":
+			return u.data.attack_ap() + GameData.WIDE_SWING_EXTRA_AP
+		"shield_bash":
+			return GameData.SHIELD_BASH_AP
+		"shield_wall":
+			return shield_wall_ap(u)
+		"war_cry":
+			return GameData.WAR_CRY_AP
+	return 0
+
+
+## Abilities that need a target picked on the board.
+func ability_needs_target(id: String) -> bool:
+	return id == "aimed_shot" or id == "shield_bash"
+
+
+## Who an ability can be used on: an Aimed shot any enemy in reach; a Shield bash or a Wide swing the enemies next
+## to them.
+func ability_targets(u: BattleUnit, id: String) -> Array:
+	match id:
+		"aimed_shot":
+			return enemies_of(u).filter(func(e): return can_attack(u, e, u.cell))
+		"shield_bash", "wide_swing":
+			return enemies_of(u).filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) == 1)
+	return []
+
+
+## Where a Shield bash pushes the target: one tile straight away from the basher, if that tile is on the board,
+## open and empty; NO_CELL if it cannot go.
+func push_cell(u: BattleUnit, target: BattleUnit) -> Vector2i:
+	var dest := target.cell + (target.cell - u.cell)
+	if not grid.in_bounds(dest) or grid.blocked.has(dest) or unit_at(dest) != null:
+		return NO_CELL
+	return dest
 
 
 ## Why the ability cannot be used now ("" = it can).
@@ -1569,6 +1670,19 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 				return tr("Not enough AP (needs %d).") % GameData.WAR_CRY_AP
 			if war_cry_targets(u).is_empty():
 				return tr("Nobody nearby is shaken or fleeing.")
+		"aimed_shot", "shield_bash", "wide_swing":
+			if not u.data.has_skill(id):
+				return tr("Needs the skill.")
+			if id == "aimed_shot" and not u.data.weapon()["ranged"]:
+				return tr("Needs a bow or crossbow.")
+			if id == "shield_bash" and not u.data.has_shield():
+				return tr("Needs a shield.")
+			if id == "wide_swing" and u.data.weapon_family() != "axe":
+				return tr("Needs an axe.")
+			if u.ap < ability_ap(u, id):
+				return tr("Not enough AP (needs %d).") % ability_ap(u, id)
+			if ability_targets(u, id).is_empty():
+				return tr("No enemy in reach.") if id == "aimed_shot" else tr("No enemy next to them.")
 		_:
 			return tr("Unknown ability.")
 	return ""
@@ -1585,8 +1699,11 @@ func war_cry_targets(u: BattleUnit) -> Array:
 		and BattleGrid.manhattan(o.cell, u.cell) <= GameData.WAR_CRY_RANGE)
 
 
-func use_ability(u: BattleUnit, id: String) -> void:
+## "target": the enemy picked for an Aimed shot or a Shield bash (it must be one of ability_targets).
+func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 	if not can_use_ability(u, id):
+		return
+	if ability_needs_target(id) and not ability_targets(u, id).has(target):
 		return
 	grid.clear_highlights()
 	grid.set_hover(Vector2i(-1, -1), [])
@@ -1607,9 +1724,59 @@ func use_ability(u: BattleUnit, id: String) -> void:
 				if o != u:
 					_float_text(o, tr("Courage!"), Color(0.6, 0.9, 0.55), 26.0)
 				hud.log_message("%s [color=#a0e090]%s[/color]" % [_name_bb(o), tr("is now %s.") % GameData.morale_name(o.morale, o.data.is_female()).to_lower()])
+		"aimed_shot":
+			u.ap -= ability_ap(u, id)
+			_float_text(u, tr("Aimed shot!"), Color(0.85, 0.9, 1.0), 26.0)
+			await _resolve_attack(u, target, false, GameData.AIMED_SHOT_HIT)
+		"shield_bash":
+			u.ap -= ability_ap(u, id)
+			await _shield_bash(u, target)
+		"wide_swing":
+			u.ap -= ability_ap(u, id)
+			_float_text(u, tr("Wide swing!"), Color(1.0, 0.78, 0.35), 26.0)
+			for e in ability_targets(u, id):
+				if units.has(e) and e.is_alive() and u.is_alive():
+					await _resolve_attack(u, e, false, GameData.WIDE_SWING_HIT)
 	hud.refresh()
 	await get_tree().create_timer(0.35).timeout
 
+
+## A Shield bash (step 12f): rolled like a melee blow; on a hit, SHIELD_BASH_DAMAGE whatever the armor, and the target
+## is pushed one tile straight back if that tile is free (push_cell), out of the line it held.
+func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
+	var chance := hit_chance(u, target, u.cell)
+	var roll := rng.randi_range(1, 100)
+	_float_text(u, tr("Shield bash!"), Color(0.7, 0.85, 1.0), 26.0)
+	await u.lunge(target.position)
+	u.recover()
+	if roll > chance:
+		_float_text(target, tr("Miss!"), Color(0.85, 0.85, 0.85))
+		hud.log_message(tr("%s swings the shield at %s and misses (%d%%, rolled %d).") % [_name_bb(u), _name_bb(target), chance, roll])
+		await target.play_dodge()
+		return
+	var dmg := rng.randi_range(GameData.SHIELD_BASH_DAMAGE.x, GameData.SHIELD_BASH_DAMAGE.y)
+	var dealt := mini(dmg, target.data.hp)
+	target.data.hp = maxi(0, target.data.hp - dmg)
+	_add_deed(u.data, "dealt", dealt)
+	_add_deed(target.data, "taken", dealt)
+	if u.is_company():
+		_add_xp(u.data, dealt * GameData.XP_PER_DAMAGE)
+	_float_text(target, "-%d" % dmg, Color(1.0, 0.42, 0.35))
+	hud.log_message(tr("%s bashes %s with the shield (%d%%, rolled %d): [color=#ff8a70]%d damage[/color].") % [_name_bb(u), _name_bb(target), chance, roll, dmg])
+	if target.data.hp <= 0:
+		_add_deed(u.data, "kills", 1)
+		if u.is_company():
+			_add_xp(u.data, GameData.XP_PER_KILL)
+		_float_text(target, Loc.tg("Killed!", target.data.is_female()), Color(1.0, 0.3, 0.25), 26.0)
+		hud.log_message("%s [color=#ff8a70]%s[/color]" % [_name_bb(target), tr("is down!")])
+		await _kill_unit(target)
+		return
+	var dest := push_cell(u, target)
+	if dest != NO_CELL:
+		hud.log_message(Loc.tg("%s is pushed back.", target.data.is_female()) % _name_bb(target))
+		await target.move_along([dest], grid)
+	else:
+		await target.play_hurt()
 
 func _shoot_arrow(from: BattleUnit, to: BattleUnit) -> void:
 	var arrow := Sprite2D.new()
@@ -1874,3 +2041,23 @@ func allies_count() -> int:
 
 func enemies_fleeing_on_field() -> int:
 	return units.filter(func(u): return u.team == GameData.TEAM_ENEMY and u.is_fleeing()).size()
+
+
+## Takes back the ability waiting for its target: the turn goes on as before.
+func _cancel_aiming() -> void:
+	_aiming = ""
+	if state != State.PLAYER_INPUT:
+		return
+	hud.set_player_controls(true, _can_wait(current))
+	_refresh_player_view()
+
+
+## The chance an ability gives against a target (for the tooltip while aiming).
+func ability_chance(u: BattleUnit, id: String, target: BattleUnit) -> int:
+	var chance := hit_chance(u, target, u.cell)
+	match id:
+		"aimed_shot":
+			chance = clampi(chance + GameData.AIMED_SHOT_HIT, 5, 95)
+		"wide_swing":
+			chance = clampi(chance + GameData.WIDE_SWING_HIT, 5, 95)
+	return chance

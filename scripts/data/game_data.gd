@@ -1130,7 +1130,7 @@ const WEAPON_FAMILIES := {
 ##   none counts as light), "shield" (carrying one) or "" (always).
 ## "group" places the branch on the tree screen; "hint" is its tooltip.
 const SKILL_TIER_LEVELS := [2, 4, 6]
-const SKILL_GROUPS := {"weapons": "Weapons", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
+const SKILL_GROUPS := {"weapons": "Weapons", "armor": "Armor", "roles": "Roles", "techniques": "Techniques", "calling": "Background", "heritage": "Race"}
 const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
 	"spears": {"name": "Spears", "group": "weapons", "when": "spear", "hint": "Works while wielding a spear."},
@@ -1149,6 +1149,7 @@ const SKILL_BRANCHES := {
 	"survivor": {"name": "Survivor", "group": "roles", "when": "", "hint": "Lives through what kills others. Always works."},
 	"leadership": {"name": "Leadership", "group": "roles", "when": "", "hint": "Keeps the line together. Always works."},
 	"footwork": {"name": "Footwork", "group": "roles", "when": "", "hint": "Light on the feet. Always works."},
+	"techniques": {"name": "Techniques", "group": "techniques", "when": "", "hint": "Battle abilities, used with the buttons at the bottom or keys 1, 2... Each needs its weapon or a shield."},
 	# ---- Background skills (step 12e): only someone of that background sees and learns them ("background").
 	"bg_farmer": {"name": "Farmer", "group": "calling", "when": "", "background": "farmer", "hint": "Only someone of this background learns these. Always works."},
 	"bg_fisherman": {"name": "Fisherman", "group": "calling", "when": "", "background": "fisherman", "hint": "Only someone of this background learns these. Always works."},
@@ -1253,6 +1254,10 @@ const SKILLS := {
 	"quick_feet": {"branch": "footwork", "tier": 1, "name": "Quick feet", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
 	"sidestep": {"branch": "footwork", "tier": 2, "name": "Sidestep", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
 	"sprinter": {"branch": "footwork", "tier": 3, "name": "Sprinter", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
+	# Techniques (step 12f): skills that give an ability (see Battle.abilities_for)
+	"aimed_shot": {"branch": "techniques", "tier": 1, "name": "Aimed shot", "desc": "Ability, with a bow or crossbow: a careful shot at +20% to hit, for 2 AP more than a shot."},
+	"shield_bash": {"branch": "techniques", "tier": 2, "name": "Shield bash", "desc": "Ability, with a shield (4 AP): strikes an enemy next to them for 2-5 damage whatever the armor, and pushes them one tile back if it is free."},
+	"wide_swing": {"branch": "techniques", "tier": 3, "name": "Wide swing", "desc": "Ability, with an axe: strikes every enemy next to them, each at 10% less to hit, for 1 AP more than a blow."},
 	# ---- Background skills: two for each background, in its own branch
 	"field_hand": {"branch": "bg_farmer", "tier": 1, "name": "Field hand", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
 	"harvest_swing": {"branch": "bg_farmer", "tier": 2, "name": "Harvest swing", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
@@ -1326,6 +1331,15 @@ const SHIELD_WALL_BONUS := 15
 ## War Cry (skill): AP and range in tiles.
 const WAR_CRY_AP := 5
 const WAR_CRY_RANGE := 3
+## Abilities that skills give (step 12f, the Techniques branch). Aimed shot: a bow or crossbow shot at +20% to hit
+## for 2 AP more. Shield bash: with a shield, 4 AP, 2-5 damage whatever the armor and a push one tile back. Wide
+## swing: with an axe, every enemy next to them at 10% less to hit, for 1 AP more than a blow.
+const AIMED_SHOT_HIT := 20
+const AIMED_SHOT_EXTRA_AP := 2
+const SHIELD_BASH_AP := 4
+const SHIELD_BASH_DAMAGE := Vector2i(2, 5)
+const WIDE_SWING_HIT := -10
+const WIDE_SWING_EXTRA_AP := 1
 ## Skills with numbers.
 const FREE_ATTACK_DODGE := 25     # Fleet-footed
 const FREE_ATTACK_SENTINEL := 15  # Sentinel

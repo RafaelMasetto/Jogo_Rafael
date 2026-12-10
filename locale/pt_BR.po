@@ -5290,3 +5290,111 @@ msgstr "+10 de Def. à distância."
 
 msgid "Not in their skill pool."
 msgstr "Não está no seu leque de habilidades."
+
+# ---- Step 12f: techniques (abilities from skills)
+
+msgid "%s: click an enemy lit in red. Esc or a right click takes it back."
+msgstr "%s: clique num inimigo marcado em vermelho. Esc ou o botão direito desfaz."
+
+msgid "%s: %d%% to hit."
+msgstr "%s: %d%% de acerto."
+
+msgid "A hit pushes them one tile back."
+msgstr "Um acerto empurra o alvo uma casa para trás."
+
+msgid "Nowhere to push them: a hit only hurts."
+msgstr "Não há para onde empurrar: um acerto só fere."
+
+msgid "Click to use it."
+msgstr "Clique para usar."
+
+msgid "Aimed shot"
+msgstr "Tiro mirado"
+
+msgid "Aimed"
+msgstr "Mirar"
+
+msgid "A careful shot at an enemy in reach: +%d%% to hit."
+msgstr "Um tiro cuidadoso num inimigo ao alcance: +%d%% de acerto."
+
+msgid "Shield bash"
+msgstr "Golpe de escudo"
+
+msgid "Bash"
+msgstr "Escudada"
+
+msgid "Strikes an enemy next to them with the shield: %d-%d damage whatever the armor, and a push one tile back if it is free."
+msgstr "Golpeia com o escudo um inimigo ao lado: %d-%d de dano, seja qual for a armadura, e o empurra uma casa para trás se ela estiver livre."
+
+msgid "Wide swing"
+msgstr "Golpe amplo"
+
+msgid "Swing"
+msgstr "Varrer"
+
+msgid "Strikes every enemy next to them, each at %d%% less to hit."
+msgstr "Golpeia todos os inimigos ao lado, cada um com %d%% a menos de acerto."
+
+msgid "Needs the skill."
+msgstr "Precisa da habilidade."
+
+msgid "Needs a bow or crossbow."
+msgstr "Precisa de um arco ou uma besta."
+
+msgid "Needs an axe."
+msgstr "Precisa de um machado."
+
+msgid "No enemy in reach."
+msgstr "Nenhum inimigo ao alcance."
+
+msgid "No enemy next to them."
+msgstr "Nenhum inimigo ao lado."
+
+msgid "Aimed shot!"
+msgstr "Tiro mirado!"
+
+msgid "Wide swing!"
+msgstr "Golpe amplo!"
+
+msgid "Shield bash!"
+msgstr "Golpe de escudo!"
+
+msgid "%s swings the shield at %s and misses (%d%%, rolled %d)."
+msgstr "%s golpeia %s com o escudo e erra (%d%%, tirou %d)."
+
+msgid "%s bashes %s with the shield (%d%%, rolled %d): [color=#ff8a70]%d damage[/color]."
+msgstr "%s acerta %s com o escudo (%d%%, tirou %d): [color=#ff8a70]%d de dano[/color]."
+
+msgid "%s is pushed back."
+msgstr "%s é empurrado para trás."
+
+msgid "Close a window; take back an ability waiting for its target"
+msgstr "Fecha uma janela; desfaz uma habilidade esperando o alvo"
+
+msgid "Ability, with a bow or crossbow: a careful shot at +20% to hit, for 2 AP more than a shot."
+msgstr "Habilidade, com arco ou besta: um tiro cuidadoso com +20% de acerto, por 2 PA a mais que um tiro."
+
+msgid "Ability, with a shield (4 AP): strikes an enemy next to them for 2-5 damage whatever the armor, and pushes them one tile back if it is free."
+msgstr "Habilidade, com escudo (4 PA): golpeia um inimigo ao lado com 2-5 de dano, seja qual for a armadura, e o empurra uma casa para trás se ela estiver livre."
+
+msgid "Ability, with an axe: strikes every enemy next to them, each at 10% less to hit, for 1 AP more than a blow."
+msgstr "Habilidade, com machado: golpeia todos os inimigos ao lado, cada um com 10% a menos de acerto, por 1 PA a mais que um golpe."
+
+msgid "Techniques"
+msgstr "Técnicas"
+
+msgid "Battle abilities, used with the buttons at the bottom or keys 1, 2... Each needs its weapon or a shield."
+msgstr "Habilidades de batalha, usadas com os botões embaixo ou as teclas 1, 2... Cada uma precisa da sua arma ou de um escudo."
+
+msgctxt "female"
+msgid "%s is pushed back."
+msgstr "%s é empurrada para trás."
+
+msgid "%s  [%d]"
+msgstr "%s  [%d]"
+
+msgid "Cry"
+msgstr "Grito"
+
+msgid "Key: %d"
+msgstr "Tecla: %d"

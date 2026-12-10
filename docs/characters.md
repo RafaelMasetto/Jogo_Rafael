@@ -118,6 +118,8 @@ renamed **Skills** ("Habilidades"); the save keeps reading the old field. (The s
   Portuguese); each company member draws their pool at birth, always holding their background's and race's skills,
   the background's suggested branches three times as likely, at least five first-tier skills; only the level gates
   a skill. Kits (enemies, allies) have no pool.
+- Built in 12f: a Techniques branch of three ability skills (Aimed shot, Shield bash, Wide swing), used in battle
+  like Shield Wall; targeted ones are picked on the board. Painted icons and unlearning wait.
 
 ## Older saves
 

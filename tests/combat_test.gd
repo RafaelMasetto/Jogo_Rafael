@@ -30,6 +30,7 @@ func _ready() -> void:
 	_test_campaign_results()
 	_test_militia()
 	_test_feedback()
+	_test_techniques()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -968,3 +969,54 @@ func _test_feedback() -> void:
 	_check(BattleHUD.log_unit("unit:0") == null and BattleHUD.log_unit("http://x") == null,
 		"anything else leads nowhere")
 	_check(BattleHUD._strip_bbcode(link) == foe.data.display_name, "the console log prints the bare name")
+
+
+## Step 12f: the Techniques skills give abilities: who has them, what they cost, whom they reach, where a bash pushes.
+func _test_techniques() -> void:
+	var b := _make_battle([Vector2i(6, 3)])
+	var axe := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	axe.data.set_gear("right_hand", "axe")
+	axe.data.set_gear("left_hand", "wooden_shield")
+	axe.ap = axe.data.max_ap
+	var archer := _add_unit(b, "archer", GameData.TEAM_PLAYER, Vector2i(1, 6))
+	archer.ap = archer.data.max_ap
+	var ids := func(u): return b.abilities_for(u).map(func(a): return a["id"])
+	_check(not ids.call(axe).has("wide_swing") and not ids.call(archer).has("aimed_shot"), "no skill, no technique")
+	axe.data.skills.append_array(["wide_swing", "shield_bash"])
+	archer.data.skills.append("aimed_shot")
+	_check(ids.call(axe).has("wide_swing") and ids.call(axe).has("shield_bash") and ids.call(archer).has("aimed_shot"),
+		"the skills give the abilities")
+	_check(b.ability_block_reason(axe, "wide_swing") == "No enemy next to them.", "a swing needs enemies next to them")
+
+	# Two enemies next to the axeman, one far: the swing reaches the two; the bash one of them.
+	var front := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
+	var side := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(3, 4))
+	var far := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(8, 6))
+	var swing: Array = b.ability_targets(axe, "wide_swing")
+	_check(swing.size() == 2 and swing.has(front) and swing.has(side) and not swing.has(far), "a wide swing reaches every enemy next to them")
+	_check(b.ability_ap(axe, "wide_swing") == axe.data.attack_ap() + GameData.WIDE_SWING_EXTRA_AP, "a swing costs a blow and 1 AP")
+	_check(b.can_use_ability(axe, "wide_swing") and b.can_use_ability(axe, "shield_bash"), "both can be used now")
+	_check(b.ability_chance(axe, "wide_swing", front) == clampi(b.hit_chance(axe, front, axe.cell) + GameData.WIDE_SWING_HIT, 5, 95),
+		"a swing hits 10% less often")
+	_check(b.ability_needs_target("shield_bash") and not b.ability_needs_target("wide_swing"), "a bash needs a target, a swing does not")
+	# Pushes: straight back, if the tile is free; a rock or a person stops it.
+	_check(b.push_cell(axe, front) == Vector2i(5, 3), "a bash pushes straight back")
+	_check(b.push_cell(axe, side) == Vector2i(3, 5), "whatever the side")
+	front.cell = Vector2i(5, 3)
+	axe.cell = Vector2i(4, 3)  # the rock at (6, 3) is behind the enemy now
+	_check(b.push_cell(axe, front) == Battle.NO_CELL, "a rock behind them: no push")
+	axe.ap = 2
+	_check(b.ability_block_reason(axe, "shield_bash").begins_with("Not enough AP"), "a bash needs its 4 AP")
+	axe.data.set_gear("left_hand", "")
+	_check(not ids.call(axe).has("shield_bash"), "no shield, no bash")
+
+	# The archer's aimed shot: anyone in reach, at +20%.
+	var shot: Array = b.ability_targets(archer, "aimed_shot")
+	_check(shot.size() > 0 and shot.all(func(e): return b.can_attack(archer, e, archer.cell)), "an aimed shot reaches whoever a shot reaches")
+	if not shot.is_empty():
+		var target: BattleUnit = shot[0]
+		_check(b.ability_chance(archer, "aimed_shot", target) == clampi(b.hit_chance(archer, target, archer.cell) + GameData.AIMED_SHOT_HIT, 5, 95),
+			"an aimed shot hits 20% more often")
+	_check(b.ability_ap(archer, "aimed_shot") == archer.data.attack_ap() + GameData.AIMED_SHOT_EXTRA_AP, "and costs 2 AP more")
+	archer.data.set_gear("right_hand", "sword")
+	_check(not ids.call(archer).has("aimed_shot"), "no bow, no aimed shot")

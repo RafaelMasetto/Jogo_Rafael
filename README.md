@@ -458,10 +458,21 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 | Wait (move your turn to the end of the round) | `W` or the *Wait* button |
 | End turn | `Space` or the *End turn* button |
 | Hurry the enemies' and allies' turns | Hold `Space` while they act |
-| Abilities (Shield Wall, War Cry) | `1`, `2` or the buttons at the bottom left |
+| Abilities (Shield Wall, War Cry, the Techniques) | `1`, `2`... or the buttons at the bottom left (hover one: its AP and what it does) |
+| An ability with a target (Aimed shot, Shield bash) | its key or button, then click an enemy lit in red; `Esc` or a right click takes it back |
 | Retreat from battle | *Retreat* button (asks for confirmation; `Esc` cancels) |
 | Every battle key | `F1` or the `?` button by the hint |
 
+- **Techniques** (the skill branch of that name) give abilities, used like Shield Wall:
+
+  | Ability | Needs | Cost | What it does |
+  |---|---|---|---|
+  | Aimed shot (level 2) | a bow or crossbow | a shot's AP + 2 | a shot at an enemy in reach at +20% to hit |
+  | Shield bash (level 4) | a shield | 4 AP | 2-5 damage to an enemy next to them whatever the armor, and a push one tile straight back if it is free |
+  | Wide swing (level 6) | an axe | a blow's AP + 1 | a blow at every enemy next to them, each at 10% less to hit |
+
+  Hovering a lit enemy while picking the target shows the chance (and for a bash, whether there is room to push).
+  With four abilities the buttons drop their key from the label (it is in the tooltip, and still works).
 - **Holding `Alt`** shows, over each enemy, the chance to hit them from where your man stands and the damage
   of a blow (a gold frame: he can strike them now), and tints red every tile the enemies could strike on
   their next turn (each walks what its AP allows while keeping enough for a blow, then reaches out with its
@@ -651,7 +662,7 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               heavy blows, each man's deeds and the log's links to units
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
-                              hovering names in it
+                              hovering names in it, picking an ability's target and four ability buttons fitting
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
@@ -907,6 +918,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `wolves`, `spiders`) at that strength (0 to 3; default 2)
 - `--allies[=CLASS,CLASS...]`: (standalone battle) allies fight beside the company (`militia`,
   `militia_archer`, `man_at_arms`, or any kit; default two militia and a militia archer)
+- `--skills=ID,ID...`: (standalone battle) everyone in the company knows these skills, to try the abilities:
+  `--skills=aimed_shot,shield_bash,wide_swing`
 - `--vip`: (standalone battle, with `--allies`) the first ally must survive, as an escort's client:
   `--allies=merchant,caravan_guard,caravan_guard --vip`, or a cargo's wagon: `--allies=cargo_wagon --vip`
 - `--battle-climate=C`: (standalone battle) the battlefield's climate: `temperate` (default), `snow` or `desert`

@@ -345,10 +345,13 @@ func set_abilities(list: Array) -> void:
 	for i in list.size():
 		var a: Dictionary = list[i]
 		var id: String = a["id"]
-		var b := UIStyle.button(tr("%s %d AP  [%d]") % [a["short"], a["ap"], i + 1], 150)
+		# Compact (step 12f: a fighter may have four): the name and key; the AP and what it does in the tooltip.
+		# With four or more, the key leaves the label (it stays in the tooltip, and still works) so the bar fits.
+		var label: String = tr("%s  [%d]") % [a["short"], i + 1] if list.size() <= 3 else str(a["short"])
+		var b := UIStyle.button(label, 0)
 		var reason: String = a["reason"]
 		b.disabled = reason != ""
-		b.tooltip_text = tr("%s (%d AP)\n%s") % [a["name"], a["ap"], a["desc"]]
+		b.tooltip_text = tr("%s (%d AP)\n%s") % [a["name"], a["ap"], a["desc"]] + "\n" + tr("Key: %d") % (i + 1)
 		if reason != "":
 			b.tooltip_text += "\n" + tr("Not now: %s") % reason
 		b.pressed.connect(func(): ability_requested.emit(id))
@@ -715,7 +718,7 @@ func open_keys() -> void:
 		["W", tr("Wait: act at the end of the round")],
 		[tr("Space"), tr("End the turn")],
 		[tr("Space (hold)"), tr("While the enemies or allies act: hurry them")],
-		["Esc", tr("Close a window")],
+		["Esc", tr("Close a window; take back an ability waiting for its target")],
 		["F1", tr("This list")],
 	]
 	for r in rows:

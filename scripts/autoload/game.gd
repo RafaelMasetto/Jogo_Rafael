@@ -127,6 +127,8 @@ var debug_enemy_faction := ""
 var debug_enemy_tier := 2
 ## --allies[=CLASS,CLASS...]: the standalone battle's allies (class ids).
 var debug_allies: Array = []
+## --skills=ID,ID...: (standalone battle) everyone in the company knows these skills (the abilities, to try them).
+var debug_skills: Array = []
 ## --vip: the standalone battle's first ally must survive (an escort's client).
 var debug_vip := false
 ## --hold-alt: the battle shows its Alt overlay all the time (for screenshots).
@@ -214,6 +216,8 @@ func _ready() -> void:
 			debug_allies = ["militia", "militia", "militia_archer"]
 		elif arg.begins_with("--allies="):
 			debug_allies = Array(arg.get_slice("=", 1).split(",", false))
+		elif arg.begins_with("--skills="):
+			debug_skills = Array(arg.get_slice("=", 1).split(",", false))
 		elif arg.begins_with("--map-zoom="):
 			debug_map_zoom = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--map-focus="):

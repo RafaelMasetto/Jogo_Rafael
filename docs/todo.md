@@ -7,20 +7,21 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 12d, skills and the personal pool (2026-12-09, save version 24); before it 12e (more
-  backgrounds, traits and skills, done first at the owner's choice), 12c, Prowess, 12b, traits, and 12a, backgrounds.
+- **Last finished:** step 12f, skills that do things (battle abilities), and with it all of step 12, the new
+  character foundations (2026-12-09; the last save version is 24, from 12d).
 - **In progress:** nothing half done in the game code.
 - **Also finished:** steps 10b and 10c (2026-12-09): the human man's figure is animated in battle (idle, walk,
   recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); every other set breathes as
   before. Attacks and deaths stay tweens (the owner's choice), to be made better in 10e.
 - **Next:** 10d (the other 13 masters' animations, about 40 PixelLab generations, waits for the owner's yes), 10e
   (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield). In the game
-  code: **step 12f, skills that do things** (battle abilities such as an aimed shot or a shield bash, painted
-  icons; the design of all of step 12 is `docs/characters.md`). The art still missing
+  code: nothing is planned after step 12 yet; candidates from the README's *Next steps* and step 12's leftovers
+  (painted skill icons, unlearning, the AI using the techniques, the enemies' stats onto background ranges). The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c and 12a to 12e (the
-  tavern's backgrounds, prices, traits and Prowess, levelling up with Prowess, each character's own skill tree, a new campaign's company, an old save loading). Worth a battle to
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c and 12 (the
+  tavern's backgrounds, prices, traits and Prowess, levelling up with Prowess, each character's own skill tree,
+  the techniques in battle, a new campaign's company, an old save loading). Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
   slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve);
@@ -345,6 +346,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - the tree shows only their pool, a column for each level, empty places for skills they lack, no arrows;
   - older saves draw a pool on load, seeded by the name, holding every skill already learned;
   - the progression test at 3024 checks (pool sizes, contents, rules, saves, the tree).
+- **Step 12f: skills that do things** (no new save version), and step 12 done:
+  - a new basic branch, Techniques, of three skills that give battle abilities (`Battle.abilities_for`): Aimed shot
+    (level 2, a bow or crossbow, a shot's AP + 2, +20% to hit), Shield bash (level 4, a shield, 4 AP, 2-5 damage
+    whatever the armor and a push one tile straight back if it is free, `Battle.push_cell`) and Wide swing
+    (level 6, an axe, a blow's AP + 1, every enemy next to them at 10% less to hit); they enter the skill pools
+    like any basic skill;
+  - abilities with a target are picked on the board: the key or button lights the targets in red, the tooltip
+    gives the chance, a click uses it, `Esc` or a right click takes it back;
+  - the ability buttons are compact (the AP and the key in the tooltip; with four, no key on the label) so four
+    fit the bottom bar in both languages; War Cry's label is *Cry*;
+  - `--skills=ID,...` for the standalone battle; the combat test at 243 checks, the battle input test at 27;
+  - left for later: painted skill icons (PixelLab credits the owner approves) and unlearning skills; the AI
+    does not use the techniques yet (its fighters do not learn skills).
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -525,11 +539,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.
 
 ## Progression
-11. **Talent trees of their own.** Taken into step 12 (2026-12-09): with no classes, there are no trees per
+11. ~~**Talent trees of their own.**~~ Taken into step 12 (2026-12-09): with no classes, there are no trees per
     class; each character draws a personal pool of skills instead. What is left of it (skills that give new
     abilities, like an aimed shot, a shield bash or the axe's wide swing; painted icons; maybe unlearning) is
     part 12f.
-12. **New character foundations: no classes** (decided with the owner on 2026-12-09; the design, with every rule
+12. ~~**New character foundations: no classes**~~ Done (see *Done*). (decided with the owner on 2026-12-09; the design, with every rule
     and number, is `docs/characters.md`). A character is a **background** (farmer, fisherman, retired
     mercenary, raider...) and a **race**, with **traits**, **Prowess** and **skills**. In parts, each played,
     tested and committed on its own:
@@ -552,7 +566,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       shows the character's own pool;
     - ~~**12e. More of everything.**~~ Done (see *Done*). Fill the lists out: backgrounds, traits, background and race skills, until a
       pool of 40 has something to draw from. Tuned in play;
-    - **12f. Skills that do things** (the rest of step 11): abilities used in battle (aimed shot, shield bash, a
+    - ~~**12f. Skills that do things**~~ Done (see *Done*). (the rest of step 11): abilities used in battle (aimed shot, shield bash, a
       wide swing), painted icons, maybe unlearning.
 
     Open (see `docs/characters.md`): how much of a recruit the tavern shows before hiring; whether recruits

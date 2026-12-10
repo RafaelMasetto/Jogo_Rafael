@@ -299,7 +299,7 @@ recruit's name in the tavern to read the background; the sheet says it too.
 
 The untrained draw a skill tree of about 20 skills, the highly trained about 40 (step 12d). A new campaign starts
 with two retired mercenaries, a militiaman and a hunter. Enemies and allies are *kits* (raider, orc warrior,
-militia...): ready-made fighters with their own tuned stats and gear; the kits of people name their background.
+militia...): ready-made fighters with their own gear; the kits of people name their background (see *Enemies*).
 
 ### Races
 
@@ -354,6 +354,16 @@ the sheet once, at birth. The table is `GameData.TRAITS`.
 
 Each faction has its own warbands, from weak (tier 0) to very strong (tier 3), and its own chief.
 Stronger warbands are bigger, bring their chief and come with better gear more often.
+
+**No two enemies are alike** (step 13a). Every fighter of a kit (enemies and allies) is rolled like a recruit: each
+stat inside a range, with two traits and Prowess, then grown to the kit's level, each level up spent on what the
+kit fights with (Attack, Health and Defense; for bowmen Aim, Initiative and Ranged Def.), by as much as their
+Prowess lets each stat rise. The ranges are the kit's background's (a raider is a raider) with the kit's own over
+them (a raider archer trained the bow); monsters, beasts and the escorts' clients have ranges of their own. The rank
+and file are born at level 1 or 2, chiefs, lords, the warg and the broodmother at 4 to 6 (their sheet says so),
+with lower ranges, so that on average every kit is as strong as its old fixed numbers (`tools/kit_stats.gd` prints
+the averages next to them). The old sellsword kits (swordsman, spearman, archer), left for the tests and the main
+menu, stay at level 1. The table is `GameData.KITS` (`"background"`, `"stats"`, `"level"`, `"focus"`).
 
 | Faction | Who fights | What to expect |
 |---|---|---|
@@ -657,10 +667,13 @@ tools/import_animations.gd    fits every paper-doll layer to a set's animations 
 tools/anim_fit.gd             the fitting itself (used by the two tools around it)
 tools/anim_fit_test.gd        draws a sheet of one animation fitted with an outfit, to look at
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
+tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
+                              (--rolls=N, --kits=a,b)
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
-tests/progression_test.tscn   automated test of XP, levels, gear (the seven slots, bodies, legs and feet,
+tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges and grown to their
+                              level), gear (the seven slots, bodies, legs and feet,
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
                               figures (every look, armor and helmet shows, breathing, the animations: every layer
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the

@@ -237,7 +237,7 @@ func _test_injuries() -> void:
 	old.erase("resolve")
 	old.erase("injuries")
 	var migrated := Combatant.from_dict(old)
-	_check(migrated.resolve == int(GameData.KITS["swordsman"]["resolve"]), "an old save without Resolve uses the class's")
+	_check(migrated.resolve == GameData.kit_stat_mid("swordsman", "resolve"), "an old save without Resolve uses the class's")
 	var bad := m.to_dict()
 	bad["injuries"] = [{"id": "wounded_arm", "stat": "hire_price", "amount": -10, "days_left": 3}, "junk"]
 	_check(Combatant.from_dict(bad).injuries.is_empty(), "an invalid injury in the save is dropped")

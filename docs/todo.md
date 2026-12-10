@@ -16,14 +16,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   walk, recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); attacks wind up, lunge
   and follow through, and the fallen topple and stay on the ground, bleeding (tweens, the owner's choice).
 - **Next:** the rest of 10f, a painted test battlefield (the figures are at 2x since 2026-12-10;
-  about 10 PixelLab generations, on the owner's yes). In the game code: **step 13, enemies on the new foundations** (stats from
-  background ranges, skills, an AI that uses the techniques, a balance pass), starting with 13a. Painted art:
+  about 10 PixelLab generations, on the owner's yes). In the game code: **step 13, enemies on the new foundations**:
+  13a is done (2026-12-10: kits' fighters rolled in ranges and grown to a level); next **13b, enemies learn
+  skills** (mind that the techniques need levels 2, 4 and 6, and the rank and file are level 1-2), then 13c (the
+  AI uses the techniques) and 13d (balance, starting from `tools/kit_stats.gd`). Painted art:
   **step 14** (skill icons, then the pictures of the places you enter), each part starting with a small test the
   owner approves; **step 15**, events with choices, is designed with the owner before any code. Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10f and 12 (the
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10f, 12 and 13a
+  (do warbands feel as hard as before? chiefs show level 4-6 on their sheet) (the
   tavern's backgrounds, prices, traits and Prowess, levelling up with Prowess, each character's own skill tree,
   the techniques in battle, a new campaign's company, an old save loading). Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
@@ -406,6 +409,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     on them, nor passes an enemy or a cargo wagon (`Battle.can_pass_through`, `blocking_cells`, `ally_cells`; the
     flood takes the passable tiles apart from the blocking ones); the AI and the Alt preview follow the same rule;
   - the combat test at 266 checks (with 10e's), the progression test at 3538.
+- **Step 13a: enemy stats from background ranges** (no new save version: warbands and garrisons keep kit ids, and
+  the saved leaders and escorts keep the stats they were born with):
+  - a kit no longer has fixed stats: `GameData.KITS` gives `"stats"` ranges over its background's (`kit_ranges`:
+    a raider is a raider, a raider archer trained the bow) and a `"level"` [min, max]; monsters, beasts, the
+    escorts' clients and men-at-arms give all seven ranges (they have no background: backgrounds stay what people
+    were, so no orc or wolf background was made);
+  - `Combatant.create` rolls each stat in its range plus the background's bonus (one draw from the shared dice
+    each, as the old ±10% took, so seeded worlds and battles move on as before), two traits, Prowess (by the
+    background's weights), then `grow_to` the level on its own dice: each level up rolled by Prowess like the
+    company's and spent on the kit's focus stats (`kit_focus`: Attack, Health, Defense; bowmen Aim, Initiative,
+    Ranged Def.), with that level's XP and a skill point a level, kept for 13b;
+  - the rank and file at level 1-2, chiefs, lords, the warg and the broodmother at 4-6 (*draft*), their ranges set
+    lower so that on average every kit is within about 2 of its old numbers on every stat;
+    `tools/kit_stats.gd` prints the averages next to the old ones (the start of 13d). The sellsword kits the tests
+    and the main menu use stay at level 1;
+  - old saves without Resolve take the middle of the kit's range (`kit_stat_mid`);
+  - left for later: the warband tier does not raise levels (only gear, as before); the techniques need levels 2, 4
+    and 6, so at today's levels only chiefs could know Shield bash or Wide swing (to weigh in 13b);
+  - the progression test at 3554 checks (`_test_kit_levels`), the combat test at 266.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -627,7 +649,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     2026-12-10). Enemies and allies still fight with the hand-tuned stats of their kits (`GameData.KITS`) and
     learn no skills, so the techniques of 12f (Aimed shot, Shield bash, Wide swing) belong to the company alone.
     In parts, each played, tested and committed on its own:
-    - **13a. Enemy stats from background ranges.** A kit keeps its gear, look and loot, and gives a background and
+    - ~~**13a. Enemy stats from background ranges.**~~ Done (see *Done*). A kit keeps its gear, look and loot, and gives a background and
       a level instead of fixed stats (*draft*: the rank and file level 1-2, chiefs and lords 4-6): the fighter
       rolls the background's ranges, two traits and Prowess like a recruit, then levels up by Prowess. Orcs,
       goblins, the undead and the beasts get backgrounds of their own (orc warrior, goblin, skeleton, draugr,

@@ -512,55 +512,57 @@ const UPGRADES := {
 }
 
 ## Kits: the ready-made fighters of the enemies, the allies and the beasts (what used to be classes). Since step 12a
-## nobody in the company has a kit: a recruit is a background and a race (see BACKGROUNDS). A kit keeps its own
-## tuned stats for now. "background": who the fighter is, for kits of people (a raider kit is a raider).
+## nobody in the company has a kit: a recruit is a background and a race (see BACKGROUNDS).
+## Stats (step 13a): a kit's fighter is rolled like a recruit, then levelled up (Combatant.create):
+##   "background": who the fighter is, for kits of people (a raider kit is a raider): its stat ranges, flat bonus
+##   and Prowess weights;
+##   "stats": ranges [min, max] of the kit's own, over the background's: what its role changes (a raider archer
+##   trained the bow); kits without a background (monsters, beasts, the escorts' clients) give all seven;
+##   "level": [min, max], the level it is born at (missing: 1). Each level above the first is a level up, spent
+##   on the "focus" stats (missing: Aim, Initiative and Ranged Def. for bowmen, Attack, Health and Defense for
+##   the rest; see kit_focus), as much as its Prowess lets each rise. Ranges of leaders are lower, so the
+##   level ups bring them to the old numbers on average (tools/kit_stats.gd prints the averages).
 ## "right_hand", "chest", "head" and "left_hand": starting gear, by slot (see GEAR_SLOTS; "weapons": one of these
 ## in the right hand, at random; "shield_chance": chance to come with a wooden shield).
-## "resolve": Resolve (resistance to fear; see morale checks above).
 ## "title_female": the title of a woman of the kit, where English has one ("Swordswoman");
 ## other languages give every title a woman's form (see Loc.tg).
 ## "skills": skills that come with the kit (e.g. the chief knows War Cry).
-## "initiative" already counts the weight of that gear (e.g. 111 - 11 of weight = 100 in battle).
 ## "look": appearance details that do not come from items (mask, plume).
 ## "loot": average gold the enemy leaves when defeated.
 const KITS := {
 	# ---- Sellswords: soldiers for hire, the way the company used to start. Nobody recruits them now; old saves map
-	# them to backgrounds (OLD_CLASS_BACKGROUNDS) and the tests use them as plain fighters.
+	# them to backgrounds (OLD_CLASS_BACKGROUNDS) and the tests use them as plain fighters: always level 1 (step 13a).
 	"swordsman": {
 		"title": "Swordsman", "title_female": "Swordswoman", "plural": "Swordsmen", "background": "retired_mercenary",
 		"right_hand": "sword", "chest": "chainmail", "head": "helmet", "left_hand": "wooden_shield",
-		"hp": 42, "melee": 65, "ranged": 25,
-		"defense": 15, "ranged_defense": 10, "initiative": 111, "resolve": 45,
 		"look": {},
 	},
 	"spearman": {
 		"title": "Spearman", "title_female": "Spearwoman", "plural": "Spearmen", "background": "retired_mercenary",
 		"right_hand": "spear", "chest": "leather_armor", "head": "helmet",
-		"hp": 38, "melee": 60, "ranged": 25,
-		"defense": 10, "ranged_defense": 10, "initiative": 99, "resolve": 40,
+		"stats": {"melee_skill": [55, 63], "melee_defense": [6, 12], "max_hp": [34, 42], "resolve": [36, 44]},
 		"look": {},
 	},
 	"archer": {
 		"title": "Archer", "plural": "Archers", "background": "hunter",
 		"right_hand": "bow", "chest": "gambeson", "head": "hood",
-		"hp": 32, "melee": 40, "ranged": 65,
-		"defense": 5, "ranged_defense": 15, "initiative": 110, "resolve": 35,
 		"look": {},
 	},
 	"raider": {
 		"title": "Raider", "plural": "Raiders", "background": "raider",
 		"right_hand": "axe", "weapons": ["axe", "axe", "club", "cleaver", "hammer", "flail"],
 		"chest": "leather_armor", "head": "hood", "shield_chance": 0.4,
-		"hp": 34, "melee": 55, "ranged": 20,
-		"defense": 10, "ranged_defense": 5, "initiative": 98, "resolve": 35,
+		"level": [1, 2],
+		"stats": {"max_hp": [30, 40], "melee_skill": [51, 59]},
 		"loot": 20,
 		"look": {"mask": true},
 	},
 	"raider_archer": {
 		"title": "Raider Archer", "plural": "Raider Archers", "background": "raider",
 		"right_hand": "bow", "weapons": ["bow", "bow", "crossbow"], "chest": "", "head": "hood",
-		"hp": 28, "melee": 35, "ranged": 55,
-		"defense": 5, "ranged_defense": 10, "initiative": 105, "resolve": 30,
+		"level": [1, 2],
+		"stats": {"max_hp": [24, 32], "melee_skill": [30, 40], "ranged_skill": [50, 60], "melee_defense": [2, 8],
+			"ranged_defense": [7, 13], "initiative": [98, 112], "resolve": [26, 34]},
 		"loot": 18,
 		"look": {"mask": true},
 	},
@@ -568,8 +570,9 @@ const KITS := {
 		"title": "Raider Chief", "plural": "Raider Chiefs", "background": "raider",
 		"right_hand": "axe", "chest": "chainmail", "head": "closed_helmet", "left_hand": "wooden_shield",
 		"accessory": "bone_amulet",  # +10 Resolve: 50 + 10, as brave as before the amulet
-		"hp": 55, "melee": 65, "ranged": 20,
-		"defense": 15, "ranged_defense": 15, "initiative": 103, "resolve": 50,
+		"level": [4, 6],
+		"stats": {"max_hp": [40, 50], "melee_skill": [54, 60], "melee_defense": [6, 10], "ranged_defense": [12, 18],
+			"resolve": [45, 55]},
 		"loot": 80, "leader": true, "skills": ["war_cry"],
 		"look": {"mask": true, "plume": true},
 	},
@@ -579,22 +582,25 @@ const KITS := {
 		"title": "Militiaman", "title_female": "Militiawoman", "plural": "Militia", "background": "militiaman",
 		"right_hand": "spear", "weapons": ["spear", "spear", "club"],
 		"chest": "gambeson", "head": "hood", "shield_chance": 0.35,
-		"hp": 32, "melee": 50, "ranged": 20,
-		"defense": 5, "ranged_defense": 5, "initiative": 96, "resolve": 35,
+		"level": [1, 2],
+		"stats": {"max_hp": [28, 36], "melee_skill": [46, 54], "ranged_skill": [15, 25], "melee_defense": [1, 6],
+			"ranged_defense": [2, 8], "initiative": [90, 102], "resolve": [30, 40]},
 		"look": {},
 	},
 	"militia_archer": {
 		"title": "Militia Archer", "plural": "Militia Archers", "background": "militiaman",
 		"right_hand": "bow", "weapons": ["bow", "bow", "crossbow"], "chest": "gambeson", "head": "hood",
-		"hp": 28, "melee": 30, "ranged": 50,
-		"defense": 5, "ranged_defense": 10, "initiative": 100, "resolve": 30,
+		"level": [1, 2],
+		"stats": {"max_hp": [24, 32], "melee_skill": [25, 35], "ranged_skill": [45, 55], "melee_defense": [1, 6],
+			"ranged_defense": [7, 13], "initiative": [94, 106], "resolve": [25, 35]},
 		"look": {},
 	},
 	"man_at_arms": {
 		"title": "Man-at-arms", "title_female": "Woman-at-arms", "plural": "Men-at-arms",
 		"right_hand": "sword", "chest": "chainmail", "head": "helmet", "left_hand": "wooden_shield",
-		"hp": 44, "melee": 62, "ranged": 25,
-		"defense": 15, "ranged_defense": 10, "initiative": 113, "resolve": 50,
+		"level": [1, 2],
+		"stats": {"max_hp": [40, 48], "melee_skill": [58, 66], "ranged_skill": [20, 30], "melee_defense": [12, 18],
+			"ranged_defense": [7, 13], "initiative": [106, 120], "resolve": [45, 55]},
 		"look": {},
 	},
 	# Escorts (ContractTypes: caravan and escort): the client the company must keep alive and those
@@ -603,36 +609,36 @@ const KITS := {
 		"title": "Caravan Guard", "plural": "Caravan Guards", "background": "retired_mercenary",
 		"right_hand": "sword", "weapons": ["sword", "spear", "axe"],
 		"chest": "leather_armor", "head": "helmet", "shield_chance": 0.5,
-		"hp": 38, "melee": 58, "ranged": 25,
-		"defense": 10, "ranged_defense": 10, "initiative": 106, "resolve": 45,
+		"level": [1, 2],
+		"stats": {"max_hp": [34, 42], "melee_skill": [54, 62], "melee_defense": [7, 13]},
 		"look": {},
 	},
 	"merchant": {
 		"title": "Merchant", "plural": "Merchants",
 		"right_hand": "dagger", "chest": "gambeson", "head": "",
-		"hp": 28, "melee": 30, "ranged": 20,
-		"defense": 5, "ranged_defense": 5, "initiative": 95, "resolve": 30,
+		"stats": {"max_hp": [25, 31], "melee_skill": [26, 34], "ranged_skill": [16, 24], "melee_defense": [3, 7],
+			"ranged_defense": [3, 7], "initiative": [88, 102], "resolve": [26, 34]},
 		"look": {},
 	},
 	"noble": {
 		"title": "Noble", "title_female": "Noblewoman", "plural": "Nobles",
 		"right_hand": "sword", "chest": "leather_armor", "head": "",
-		"hp": 34, "melee": 52, "ranged": 25,
-		"defense": 10, "ranged_defense": 5, "initiative": 108, "resolve": 50,
+		"stats": {"max_hp": [30, 38], "melee_skill": [47, 57], "ranged_skill": [20, 30], "melee_defense": [8, 12],
+			"ranged_defense": [3, 7], "initiative": [100, 116], "resolve": [45, 55]},
 		"look": {},
 	},
 	"priest": {
 		"title": "Priest", "title_female": "Priestess", "plural": "Priests",
 		"right_hand": "club", "chest": "gambeson", "head": "hood",
-		"hp": 30, "melee": 35, "ranged": 15,
-		"defense": 5, "ranged_defense": 5, "initiative": 95, "resolve": 65,
+		"stats": {"max_hp": [27, 33], "melee_skill": [30, 40], "ranged_skill": [12, 18], "melee_defense": [3, 7],
+			"ranged_defense": [3, 7], "initiative": [88, 102], "resolve": [58, 72]},
 		"look": {},
 	},
 	"reeve": {
 		"title": "Reeve", "plural": "Reeves",
 		"right_hand": "club", "chest": "gambeson", "head": "",
-		"hp": 32, "melee": 42, "ranged": 20,
-		"defense": 5, "ranged_defense": 5, "initiative": 96, "resolve": 45,
+		"stats": {"max_hp": [29, 35], "melee_skill": [38, 46], "ranged_skill": [16, 24], "melee_defense": [3, 7],
+			"ranged_defense": [3, 7], "initiative": [88, 104], "resolve": [40, 50]},
 		"look": {},
 	},
 	# A valuable cargo's wagon: it cannot move or fight and takes no turn ("object"); the enemies try to
@@ -640,8 +646,8 @@ const KITS := {
 	"cargo_wagon": {
 		"title": "Cargo wagon", "plural": "Cargo wagons", "race": "object",
 		"right_hand": "no_weapon", "chest": "", "head": "",
-		"hp": 80, "melee": 0, "ranged": 0,
-		"defense": 0, "ranged_defense": 10, "initiative": 0, "resolve": 100,
+		"stats": {"max_hp": [72, 88], "melee_skill": [0, 0], "ranged_skill": [0, 0], "melee_defense": [0, 0],
+			"ranged_defense": [9, 11], "initiative": [0, 0], "resolve": [100, 100]},
 		"natural_armor": 3, "object": true,
 		"art": ["cargo_wagon"],
 		"look": {},
@@ -652,24 +658,27 @@ const KITS := {
 		"title": "Orc Warrior", "plural": "Orc Warriors", "race": "orc",
 		"right_hand": "orc_cleaver", "weapons": ["orc_cleaver", "orc_cleaver", "orc_axe", "spiked_club"],
 		"chest": "leather_armor", "head": "", "shield_chance": 0.25,
-		"hp": 48, "melee": 60, "ranged": 15,
-		"defense": 5, "ranged_defense": 5, "initiative": 95, "resolve": 50,
+		"level": [1, 2],
+		"stats": {"max_hp": [43, 53], "melee_skill": [55, 65], "ranged_skill": [12, 18], "melee_defense": [3, 7],
+			"ranged_defense": [3, 7], "initiative": [88, 102], "resolve": [45, 55]},
 		"loot": 24,
 		"look": {},
 	},
 	"orc_archer": {
 		"title": "Orc Archer", "plural": "Orc Archers", "race": "orc",
 		"right_hand": "horn_bow", "chest": "gambeson", "head": "",
-		"hp": 40, "melee": 45, "ranged": 50,
-		"defense": 5, "ranged_defense": 5, "initiative": 98, "resolve": 40,
+		"level": [1, 2],
+		"stats": {"max_hp": [36, 44], "melee_skill": [40, 50], "ranged_skill": [45, 55], "melee_defense": [3, 7],
+			"ranged_defense": [3, 7], "initiative": [90, 106], "resolve": [36, 44]},
 		"loot": 22,
 		"look": {},
 	},
 	"orc_warlord": {
 		"title": "Orc Warlord", "plural": "Orc Warlords", "race": "orc",
 		"right_hand": "orc_axe", "chest": "chainmail", "head": "helmet", "left_hand": "wooden_shield",
-		"hp": 66, "melee": 70, "ranged": 15,
-		"defense": 10, "ranged_defense": 10, "initiative": 104, "resolve": 65,
+		"level": [4, 6],
+		"stats": {"max_hp": [50, 62], "melee_skill": [60, 66], "ranged_skill": [12, 18], "melee_defense": [2, 6],
+			"ranged_defense": [8, 12], "initiative": [96, 112], "resolve": [60, 70]},
 		"loot": 90, "leader": true, "skills": ["war_cry"],
 		"look": {"plume": true},
 	},
@@ -678,24 +687,27 @@ const KITS := {
 		"title": "Goblin Skirmisher", "plural": "Goblin Skirmishers", "race": "goblin",
 		"right_hand": "goblin_shiv", "weapons": ["goblin_shiv", "goblin_shiv", "goblin_spear", "goblin_sickle"],
 		"chest": "", "head": "hood", "shield_chance": 0.3,
-		"hp": 24, "melee": 50, "ranged": 30,
-		"defense": 15, "ranged_defense": 15, "initiative": 118, "resolve": 25,
+		"level": [1, 2],
+		"stats": {"max_hp": [21, 27], "melee_skill": [45, 55], "ranged_skill": [26, 34], "melee_defense": [13, 17],
+			"ranged_defense": [13, 17], "initiative": [110, 126], "resolve": [22, 28]},
 		"loot": 9,
 		"look": {},
 	},
 	"goblin_archer": {
 		"title": "Goblin Archer", "plural": "Goblin Archers", "race": "goblin",
 		"right_hand": "goblin_bow", "chest": "", "head": "hood",
-		"hp": 20, "melee": 30, "ranged": 55,
-		"defense": 10, "ranged_defense": 15, "initiative": 120, "resolve": 20,
+		"level": [1, 2],
+		"stats": {"max_hp": [18, 22], "melee_skill": [26, 34], "ranged_skill": [50, 60], "melee_defense": [8, 12],
+			"ranged_defense": [13, 17], "initiative": [112, 128], "resolve": [18, 22]},
 		"loot": 9,
 		"look": {},
 	},
 	"goblin_boss": {
 		"title": "Goblin Boss", "plural": "Goblin Bosses", "race": "goblin",
 		"right_hand": "goblin_spear", "chest": "leather_armor", "head": "helmet", "left_hand": "wooden_shield",
-		"hp": 38, "melee": 60, "ranged": 30,
-		"defense": 15, "ranged_defense": 15, "initiative": 115, "resolve": 45,
+		"level": [4, 6],
+		"stats": {"max_hp": [24, 32], "melee_skill": [50, 56], "ranged_skill": [26, 34], "melee_defense": [6, 10],
+			"ranged_defense": [13, 17], "initiative": [108, 122], "resolve": [40, 50]},
 		"loot": 50, "leader": true, "skills": ["war_cry"],
 		"look": {},
 	},
@@ -704,16 +716,18 @@ const KITS := {
 		"title": "Skeleton", "plural": "Skeletons", "race": "skeleton",
 		"right_hand": "rusted_sword", "weapons": ["rusted_sword", "rusted_sword", "old_spear"],
 		"chest": "", "head": "", "shield_chance": 0.4,
-		"hp": 28, "melee": 50, "ranged": 10,
-		"defense": 10, "ranged_defense": 25, "initiative": 88, "resolve": 100,
+		"level": [1, 2],
+		"stats": {"max_hp": [25, 31], "melee_skill": [45, 55], "ranged_skill": [8, 12], "melee_defense": [8, 12],
+			"ranged_defense": [22, 28], "initiative": [80, 96], "resolve": [100, 100]},
 		"loot": 7,
 		"look": {},
 	},
 	"draugr": {
 		"title": "Draugr", "plural": "Draugar", "race": "draugr",
 		"right_hand": "bearded_axe", "chest": "chainmail", "head": "helmet",
-		"hp": 50, "melee": 62, "ranged": 15,
-		"defense": 10, "ranged_defense": 10, "initiative": 92, "resolve": 100,
+		"level": [1, 2],
+		"stats": {"max_hp": [45, 55], "melee_skill": [56, 68], "ranged_skill": [12, 18], "melee_defense": [8, 12],
+			"ranged_defense": [8, 12], "initiative": [84, 100], "resolve": [100, 100]},
 		"loot": 30,
 		"look": {},
 	},
@@ -721,8 +735,9 @@ const KITS := {
 		"title": "Draugr Lord", "plural": "Draugr Lords", "race": "draugr",
 		"right_hand": "flanged_mace", "weapons": ["flanged_mace", "bearded_axe"],
 		"chest": "chainmail", "head": "closed_helmet", "left_hand": "reinforced_shield",
-		"hp": 70, "melee": 70, "ranged": 15,
-		"defense": 15, "ranged_defense": 15, "initiative": 98, "resolve": 100,
+		"level": [4, 6],
+		"stats": {"max_hp": [54, 66], "melee_skill": [60, 66], "ranged_skill": [12, 18], "melee_defense": [6, 10],
+			"ranged_defense": [13, 17], "initiative": [90, 106], "resolve": [100, 100]},
 		"loot": 120, "leader": true,
 		"look": {},
 	},
@@ -731,8 +746,9 @@ const KITS := {
 	"wolf": {
 		"title": "Wolf", "plural": "Wolves", "race": "beast",
 		"right_hand": "bite", "chest": "", "head": "",
-		"hp": 30, "melee": 55, "ranged": 0,
-		"defense": 15, "ranged_defense": 15, "initiative": 125, "resolve": 40,
+		"level": [1, 2],
+		"stats": {"max_hp": [27, 33], "melee_skill": [50, 60], "ranged_skill": [0, 0], "melee_defense": [13, 17],
+			"ranged_defense": [13, 17], "initiative": [114, 136], "resolve": [36, 44]},
 		"natural_armor": 1, "loot": 6,
 		"art": ["wolf_grey", "wolf_black", "wolf_red", "wolf_scarred", "wolf_mangy", "wolf_brindled"],
 		"look": {},
@@ -740,8 +756,9 @@ const KITS := {
 	"warg": {
 		"title": "Warg", "plural": "Wargs", "race": "beast",
 		"right_hand": "warg_bite", "chest": "", "head": "",
-		"hp": 56, "melee": 65, "ranged": 0,
-		"defense": 15, "ranged_defense": 10, "initiative": 118, "resolve": 60,
+		"level": [4, 6],
+		"stats": {"max_hp": [40, 52], "melee_skill": [55, 61], "ranged_skill": [0, 0], "melee_defense": [6, 10],
+			"ranged_defense": [8, 12], "initiative": [108, 124], "resolve": [55, 65]},
 		"natural_armor": 2, "loot": 24, "leader": true,
 		"art": ["warg"],
 		"look": {},
@@ -749,8 +766,9 @@ const KITS := {
 	"giant_spider": {
 		"title": "Giant Spider", "plural": "Giant Spiders", "race": "beast",
 		"right_hand": "fangs", "chest": "", "head": "",
-		"hp": 40, "melee": 58, "ranged": 0,
-		"defense": 10, "ranged_defense": 10, "initiative": 108, "resolve": 50,
+		"level": [1, 2],
+		"stats": {"max_hp": [36, 44], "melee_skill": [52, 64], "ranged_skill": [0, 0], "melee_defense": [8, 12],
+			"ranged_defense": [8, 12], "initiative": [98, 118], "resolve": [45, 55]},
 		"natural_armor": 2, "loot": 10,
 		"art": ["spider_black", "spider_cave", "spider_venom"],
 		"look": {},
@@ -758,8 +776,9 @@ const KITS := {
 	"spider_broodmother": {
 		"title": "Spider Broodmother", "plural": "Spider Broodmothers", "race": "beast",
 		"right_hand": "brood_fangs", "chest": "", "head": "",
-		"hp": 76, "melee": 66, "ranged": 0,
-		"defense": 10, "ranged_defense": 5, "initiative": 100, "resolve": 80,
+		"level": [4, 6],
+		"stats": {"max_hp": [60, 72], "melee_skill": [56, 62], "ranged_skill": [0, 0], "melee_defense": [2, 6],
+			"ranged_defense": [4, 6], "initiative": [90, 110], "resolve": [75, 85]},
 		"natural_armor": 3, "loot": 40, "leader": true,
 		"art": ["spider_skullback"],
 		"look": {},
@@ -1625,6 +1644,32 @@ static func playable_races() -> Array:
 ## The race a class is born as (orcs, goblins, the undead, beasts); human for the rest.
 static func kit_race(kit_id: String) -> String:
 	return str(KITS.get(kit_id, {}).get("race", "human"))
+
+
+## The stat ranges a kit's fighter is rolled in (step 13a): its background's, with the kit's own "stats" over them.
+static func kit_ranges(kit_id: String) -> Dictionary:
+	var kit: Dictionary = KITS.get(kit_id, {})
+	var out: Dictionary = background(str(kit.get("background", ""))).get("stats", {}).duplicate()
+	out.merge(kit.get("stats", {}), true)
+	return out
+
+
+## The middle of a kit's range for a stat, before any level up (old saves without Resolve take it).
+static func kit_stat_mid(kit_id: String, stat: String, default := 0) -> int:
+	var span = kit_ranges(kit_id).get(stat)
+	if not span is Array:
+		return default
+	return int(round((float(span[0]) + float(span[1])) / 2.0))
+
+
+## The stats a kit's fighter raises on its level ups, first to last ("focus", or by its weapon).
+static func kit_focus(kit_id: String, weapon_id: String) -> Array:
+	var kit: Dictionary = KITS.get(kit_id, {})
+	if kit.has("focus"):
+		return kit["focus"]
+	if bool(WEAPONS.get(weapon_id, {}).get("ranged", false)):
+		return ["ranged_skill", "initiative", "ranged_defense"]
+	return ["melee_skill", "max_hp", "melee_defense"]
 
 
 ## Beasts' natural weapons: never dropped, sold, stored or worn by the company.

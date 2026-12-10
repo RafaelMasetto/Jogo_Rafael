@@ -19,7 +19,7 @@ var race_id := "human"
 ## already in the sheet; their "mods" count through skill_mod().
 var traits: Array = []
 ## Prowess (GameData.PROWESS_RISE, step 12c): stat -> stars (1 to 3), a natural gift that makes the stat rise more on
-## a level up. Only the company has it (it is about levelling up): recruits roll it at birth.
+## a level up. Recruits roll it at birth; since step 13a kits' fighters too, and grow by it to their kit's level.
 var prowess := {}
 var max_hp := 1
 var hp := 1
@@ -113,8 +113,11 @@ static func create_recruit(new_background_id: String, rng: RandomNumberGenerator
 const PRICE_FOR_LUCK := 0.4
 
 
-## A fighter from a kit (enemies, allies, beasts), with ±10% on the kit's own stats. Kits of people name their
-## background ("background"), so a raider is a raider.
+## A fighter from a kit (enemies, allies, beasts). Kits of people name their background ("background"), so a raider
+## is a raider. Step 13a: each stat is rolled in the kit's range (GameData.kit_ranges) plus the background's flat
+## bonus, like a recruit's; then the fighter rolls Prowess and grows to the kit's "level", spending each level up on
+## its focus stats (grow_to). The shared dice roll only the seven stats, as many as the old ±10% did, so a seeded
+## world or battle moves on as before; the level, Prowess and growth use their own dice.
 static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: bool, new_race_id := "human") -> Combatant:
 	var c: Dictionary = GameData.KITS[new_kit_id]
 	var m := Combatant.new()
@@ -130,15 +133,20 @@ static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: boo
 	for t in c.get("skills", []):
 		if GameData.SKILLS.has(t):
 			m.skills.append(t)
-	m.max_hp = _vary(int(c["hp"]), rng)
-	m.hp = m.max_hp
-	m.melee_skill = _vary(int(c["melee"]), rng)
-	m.ranged_skill = _vary(int(c["ranged"]), rng)
-	m.melee_defense = _vary(int(c["defense"]), rng)
-	m.ranged_defense = _vary(int(c["ranged_defense"]), rng)
-	m.initiative = _vary(int(c["initiative"]), rng)
-	m.resolve = _vary(int(c.get("resolve", 40)), rng)
+	var ranges := GameData.kit_ranges(new_kit_id)
+	var bonus: Dictionary = GameData.background(m.background_id).get("bonus", {})
+	for entry in GameData.LEVEL_UP_STATS:
+		var span: Array = ranges.get(entry[0], [0, 0])
+		# One draw each (randf, never randi_range, which may take more), as the old ±10% did.
+		var value := mini(int(span[1]), int(span[0]) + int(rng.randf() * (int(span[1]) - int(span[0]) + 1)))
+		m.set(entry[0], value + int(bonus.get(entry[0], 0)))
 	m._apply_trait_stats()
+	var growth := RandomNumberGenerator.new()
+	growth.seed = hash([rng.state, new_kit_id, "level"])
+	m.prowess = GameData.roll_prowess(m.background_id, growth)
+	var levels: Array = c.get("level", [1, 1])
+	m.grow_to(growth.randi_range(int(levels[0]), int(levels[1])), GameData.kit_focus(new_kit_id, m.gear("right_hand")), growth)
+	m.hp = m.max_hp
 	m.hair_color = Color(_pick(r.get("hair", GameData.HAIR_COLORS), rng))
 	_give_name(m, r, is_enemy, str(c["title"]), rng)
 	return m
@@ -192,10 +200,6 @@ static func base_price(for_background: String, for_race: String) -> int:
 	var price := int(GameData.background(for_background).get("price", 0))
 	return int(round(price * float(GameData.race(for_race).get("price_mult", 1.0))))
 
-
-## ±10% variation so each kit's fighter is a little different.
-static func _vary(value: int, rng: RandomNumberGenerator) -> int:
-	return int(round(value * rng.randf_range(0.9, 1.1)))
 
 
 static func _pick(list: Array, rng: RandomNumberGenerator) -> String:
@@ -657,6 +661,33 @@ func apply_level_up(fields: Array, rng: RandomNumberGenerator) -> bool:
 	return true
 
 
+## A kit's fighter born above level 1 (step 13a): each level up is rolled by Prowess, like the company's, and
+## spent on its "focus" stats in order, then on whatever rose most. Its XP is the level's; the skill points are
+## kept (enemies learn skills in step 13b).
+func grow_to(target_level: int, focus: Array, rng: RandomNumberGenerator) -> void:
+	target_level = clampi(target_level, level, max_level())
+	while level < target_level:
+		var rises := {}
+		for entry in GameData.LEVEL_UP_STATS:
+			var span := rise_range(entry[0])
+			rises[entry[0]] = rng.randi_range(span.x, span.y)
+		var order: Array = rises.keys()
+		order.sort_custom(func(a, b):
+			var fa := focus.find(a)
+			var fb := focus.find(b)
+			if (fa >= 0) != (fb >= 0):
+				return fa >= 0
+			if fa >= 0:
+				return fa < fb
+			return rises[a] > rises[b])
+		for stat in order.slice(0, GameData.LEVEL_UP_PICKS):
+			set(stat, int(get(stat)) + int(rises[stat]))
+		level += 1
+		skill_points += 1
+	xp = int(GameData.XP_FOR_LEVEL[level])
+	hp = max_hp
+
+
 # ------------------------------------------------------------------ skills (the skill tree)
 
 func has_skill(id: String) -> bool:
@@ -1061,7 +1092,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 			m.skill_pool.append(id)
 	# Saves without Resolve (version 2 or older): use the class value.
 	if not d.has("resolve"):
-		m.resolve = int(GameData.KITS.get(old_kit, {}).get("resolve", 40))
+		m.resolve = GameData.kit_stat_mid(old_kit, "resolve", 40)
 	# Injuries: the penalty is already in the saved stats; here only the list is kept.
 	var saved_injuries = d.get("injuries", [])
 	if saved_injuries is Array:

@@ -109,6 +109,7 @@ func _test_skill_tree() -> void:
 	_test_backgrounds_data()
 	_test_traits()
 	_test_prowess()
+	_test_kit_levels()
 	_test_more_skills()
 	_test_skill_pool()
 	# The old skills keep the levels they had before the tree.
@@ -1133,6 +1134,81 @@ func _test_trait_clashes(dice: RandomNumberGenerator) -> void:
 
 
 ## Step 12c: the Prowess table, who rolls what, what it does to a level up, and Prowess in a save.
+## Step 13a: kits' fighters are rolled in ranges (their background's, with the kit's own over them) and grow to a
+## level by their Prowess, spending each level up on their focus stats.
+func _test_kit_levels() -> void:
+	var stats: Array = GameData.LEVEL_UP_STATS.map(func(e): return e[0])
+	var ok := true
+	for kit_id in GameData.KITS:
+		var ranges := GameData.kit_ranges(kit_id)
+		var levels: Array = GameData.KITS[kit_id].get("level", [1, 1])
+		for stat in stats:
+			if not ranges.has(stat) or int(ranges[stat][0]) > int(ranges[stat][1]):
+				ok = false
+		if int(levels[0]) < 1 or int(levels[0]) > int(levels[1]) or int(levels[1]) > GameData.XP_FOR_LEVEL.size() - 1:
+			ok = false
+	_check(ok, "every kit has a range for each of the seven stats and a level it can reach")
+	var raider := GameData.kit_ranges("raider")
+	_check(raider["max_hp"] == [30, 40] and raider["ranged_skill"] == GameData.BACKGROUNDS["raider"]["stats"]["ranged_skill"],
+		"a raider kit's ranges: its own Health over the raider background's")
+
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1313
+	var in_range := true
+	var levels_ok := true
+	var melee_seen := {}
+	var chief_melee := 0.0
+	var chief_levels := {}
+	for i in 200:
+		# Level 1 kits: every stat inside its range, once the traits' own changes are taken off.
+		var g := Combatant.create("goblin_skirmisher", dice, true, "goblin")
+		if g.level == 1:
+			var ranges := GameData.kit_ranges("goblin_skirmisher")
+			for stat in stats:
+				var v := int(g.get(stat))
+				for t in g.traits:
+					v -= int(GameData.TRAITS.get(t, {}).get("stats", {}).get(stat, 0))
+				if v < int(ranges[stat][0]) or v > int(ranges[stat][1]):
+					in_range = false
+		var r := Combatant.create("raider", dice, true)
+		melee_seen[r.melee_skill] = true
+		if r.level < 1 or r.level > 2 or r.xp != GameData.XP_FOR_LEVEL[r.level] or r.skill_points != r.level - 1 or r.hp != r.max_hp:
+			levels_ok = false
+		var chief := Combatant.create("raider_chief", dice, true)
+		chief_levels[chief.level] = true
+		chief_melee += chief.melee_skill
+	_check(in_range, "a level 1 fighter's stats lie inside its kit's ranges")
+	_check(levels_ok, "raiders are born at level 1 or 2, with that level's XP, a skill point a level and full health")
+	_check(melee_seen.size() >= 6, "no two raiders alike: %d different Attacks" % melee_seen.size())
+	_check(chief_levels.keys().all(func(l): return l >= 4 and l <= 6) and chief_levels.size() == 3, "raider chiefs are born at level 4 to 6")
+	_check(absf(chief_melee / 200.0 - 65.0) <= 4.0, "a raider chief's Attack is about 65 on average, as before (%.1f)" % (chief_melee / 200.0))
+	_check(Combatant.create("swordsman", dice, true).level == 1, "the plain test kits stay at level 1")
+
+	# The same dice make the same fighter.
+	var a := RandomNumberGenerator.new()
+	a.seed = 77
+	var b := RandomNumberGenerator.new()
+	b.seed = 77
+	var one := Combatant.create("orc_warlord", a, true)
+	var two := Combatant.create("orc_warlord", b, true)
+	_check(one.level == two.level and one.max_hp == two.max_hp and one.melee_skill == two.melee_skill and one.prowess == two.prowess,
+		"the same dice make the same warlord")
+
+	# grow_to: each level up goes to the focus stats, by as much as Prowess lets them rise.
+	var m := Combatant.create("swordsman", dice, true)
+	m.prowess = {"melee_skill": 3}
+	var before := {}
+	for stat in stats:
+		before[stat] = int(m.get(stat))
+	m.grow_to(4, ["melee_skill", "max_hp", "melee_defense"], dice)
+	var rose := m.melee_skill - int(before["melee_skill"])
+	_check(m.level == 4 and m.skill_points == 3 and m.xp == GameData.XP_FOR_LEVEL[4], "grown to level 4: three level ups, three skill points")
+	_check(rose >= 9 and rose <= 12, "★★★ Attack rose 3-4 a level (%d in three)" % rose)
+	_check(m.melee_defense == int(before["melee_defense"]) + 3 and m.max_hp > int(before["max_hp"]) and m.hp == m.max_hp,
+		"Defense and Health, the other focus stats, rose too")
+	_check(m.ranged_skill == int(before["ranged_skill"]) and m.resolve == int(before["resolve"]), "stats out of focus did not move")
+
+
 func _test_prowess() -> void:
 	for stat in GameData.LEVEL_UP_STATS:
 		var rises: Array = GameData.PROWESS_RISE.get(stat[0], [])
@@ -1162,7 +1238,7 @@ func _test_prowess() -> void:
 	_check(hunters_aim > farmers_aim * 2, "hunters have Prowess in Aim far more often than farmers (%d, %d)" % [hunters_aim, farmers_aim])
 	var r := Combatant.create_recruit("monk", dice)
 	_check(r.prowess.size() >= 3, "a recruit is born with Prowess")
-	_check(Combatant.create("raider", dice, true).prowess.is_empty(), "enemies have no Prowess (they never level up)")
+	_check(Combatant.create("raider", dice, true).prowess.size() >= 3, "a kit's fighter is born with Prowess too (step 13a)")
 
 	# Level ups: each stat's rise follows its stars.
 	r.prowess = {"melee_skill": 3}

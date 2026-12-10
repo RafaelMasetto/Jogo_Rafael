@@ -163,3 +163,14 @@ outfits with the hands marked.
 - Better gear (leather armor, chainmail, plate, helmets, leggings, hobnailed boots, accessories) on each master;
   shields as separate objects; the better weapons (broadsword, war spear, war axe, longbow, greatsword).
 - Animations: none yet (idle breathing will be done by the game).
+
+## Animations (step 10)
+
+Every master above has three south-east animations on PixelLab (2026-12-09/10, 1 generation each): `idle`
+(template `breathing-idle`, 4 frames), `walk` (template `walking-8-frames`) and `hit` (v3 from the rotation,
+`frame_count=6`, prompt: *flinches from a blow to the chest: the torso rocks back a little and the shoulders hunch
+for a moment, then recovers to the same standing pose; head stays upright and level, arms stay low at the sides,
+feet stay planted*; the winged add *wings stay folded*). The human man's are named `test_breathing`, `test_walk`
+and `test_hit_custom`. Download: `https://api.pixellab.ai/mcp/characters/<master id>/download?states=<master id>`;
+the frames go to `anims/<set>/<idle|walk|hit>/`, then `tools/import_animations.gd` (see the README, *Animated
+figures*).

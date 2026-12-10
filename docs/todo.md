@@ -10,22 +10,22 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Last finished:** step 12f, skills that do things (battle abilities), and with it all of step 12, the new
   character foundations (2026-12-09; the last save version is 24, from 12d).
 - **In progress:** nothing half done in the game code.
-- **Also finished:** steps 10b and 10c (2026-12-09): the human man's figure is animated in battle (idle, walk,
-  recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); every other set breathes as
-  before. Attacks and deaths stay tweens (the owner's choice), to be made better in 10e.
-- **Next:** 10d (the other 13 masters' animations, about 40 PixelLab generations, waits for the owner's yes), 10e
-  (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield). In the game
+- **Also finished:** steps 10b, 10c and 10d (2026-12-10): every paper-doll figure is animated in battle (idle,
+  walk, recoil), its gear fitted to every frame in code (`tools/import_animations.gd`). Attacks and deaths stay
+  tweens (the owner's choice), to be made better in 10e.
+- **Next:** 10e (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield,
+  about 10 PixelLab generations). In the game
   code: nothing is planned after step 12 yet; candidates from the README's *Next steps* and step 12's leftovers
   (painted skill icons, unlearning, the AI using the techniques, the enemies' stats onto background ranges). The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c and 12 (the
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c, 10d and 12 (the
   tavern's backgrounds, prices, traits and Prowess, levelling up with Prowess, each character's own skill tree,
   the techniques in battle, a new campaign's company, an old save loading). Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
   slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve);
-  and a human man's idle, walk and recoil (10c).
+  and the figures' idle, walk and recoil (10c, 10d).
 - **Loose ends:** the world art's last item (settlement window headers and event pictures) is open.
 
 ## Done
@@ -275,6 +275,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     the attack and the fall are the old tweens; sets with no animations breathe as before. Only the human man so
     far;
   - the progression test at 1430 checks.
+- **Step 10d: every set animated** (38 PixelLab generations, 237 left this cycle), no new save version:
+  - the breathing idle, the walk and the custom recoil for the other 13 masters (human, dwarf, elf, winged, orc
+    and goblin women and men, the skeleton, the draugr), each master's rotation checked to be the game's bare
+    body; baked with `tools/import_animations.gd` (`art_source/pixellab/anims/<set>/`);
+  - a figure's animations are now built only when a battle asks for them (`Paperdoll.animations()`, about 0.1 s
+    for each new look, then cached), with their own crop around all their frames; portraits, the Company screen
+    and the map keep the still picture (10-15 ms); the battle stands each picture on the feet when it switches;
+  - known flaws, small at battle size: a bare arm in the human woman's recoil, a flash of bare leg in the elf
+    woman's walk;
+  - the progression test at 3492 checks (every set has idle, walk and hit, every layer on every frame).
 - **Step 12a: backgrounds replace classes** (save version 21, `GameData.BACKGROUNDS`, `GameData.KITS`):
   - there are no classes: a recruit is a background and a race. 16 backgrounds (farmer, fisherman, hunter,
     woodcutter, miller, blacksmith, shepherd, beggar, thief, raider, deserter, militiaman, monk, retired
@@ -526,9 +536,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       animated; attacks and deaths stay tweens, made better (10e);
     - ~~**10c. Animated figures, the human man first.**~~ Done (see *Done*): `tools/import_animations.gd` bakes
       every layer of a set into strips; battle figures loop the idle, walk while moving and recoil when struck;
-    - **10d. The other sets' animations** (PixelLab generations, the owner approves): the same three animations
-      for the other 13 masters (about 3 generations each, about 40 in all), made as the README says (*Animated
-      figures*), then `import_animations.gd`. Women of the undead and centaurs still have no art;
+    - ~~**10d. The other sets' animations.**~~ Done (see *Done*): the same three animations for the other 13
+      masters (38 generations); every paper-doll set is animated. Women of the undead and centaurs still have no
+      art;
     - **10e. Better attack and death tweens** (free): the dressed figure winds up, lunges, the weapon turns through
       the swing and follows through, then recovers; a death falls with weight and the body stays on the ground for
       the rest of the battle;

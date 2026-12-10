@@ -157,9 +157,12 @@ func play_anim(anim_name: String) -> bool:
 	var a: Dictionary = _anims[anim_name]
 	anim = anim_name
 	_anim_clock = 0.0
-	sprite.texture = a["texture"]
+	var tex: Texture2D = a["texture"]
+	sprite.texture = tex
 	sprite.hframes = int(a["frames"])
 	sprite.frame = 0
+	# The animations' frames may be cropped wider or taller than the portrait: the bottom centre stays on the feet.
+	sprite.offset = Vector2(-tex.get_width() / float(sprite.hframes) / 2.0, -tex.get_height())
 	return true
 
 

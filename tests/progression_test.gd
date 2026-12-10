@@ -701,7 +701,8 @@ func _test_art() -> void:
 	var first_frame := breather.sprite.frame
 	breather._process(0.4)
 	_check(breather.sprite.hframes > 1 and breather.sprite.frame != first_frame, "the dwarf swordsman breathes in battle")
-	_check(breather.portrait.get_width() * breather.sprite.hframes == breather.sprite.texture.get_width(), "the portrait is a single frame")
+	# The idle's frames are cropped around all its animations, so they may be wider than the portrait.
+	_check(breather.portrait.get_width() <= breather.sprite.texture.get_width() / breather.sprite.hframes, "the portrait is a single frame")
 	breather.free()
 
 	# Animated figures (step 10c): the human man's set has idle, walk and hit baked (tools/import_animations.gd);
@@ -717,6 +718,8 @@ func _test_art() -> void:
 	walker.sex = "male"
 	walker.set_gear("head", "hood")
 	var walker_still := PixelArt.unit_texture(walker, GameData.TEAM_PLAYER)
+	_check(not Paperdoll._cache.has("anim|human_male|%d|%s" % [walker.hair_look, walker.gear_key()]),
+		"a portrait does not build the animations (only a battle does)")
 	var walker_anims := PixelArt.unit_animations(walker, GameData.TEAM_PLAYER)
 	for anim_name in ["idle", "walk", "hit"]:
 		var a: Dictionary = walker_anims.get(anim_name, {})
@@ -726,8 +729,11 @@ func _test_art() -> void:
 		if a.is_empty():
 			continue
 		var tex: Texture2D = a["texture"]
-		_check(tex.get_width() == walker_still.get_width() * n and tex.get_height() == walker_still.get_height(),
-			"%s: frames the size of the standing figure" % anim_name)
+		var idle_tex: Texture2D = walker_anims["idle"]["texture"]
+		var frame_w := idle_tex.get_width() / int(walker_anims["idle"]["frames"])
+		_check(tex.get_width() == frame_w * n and tex.get_height() == idle_tex.get_height()
+			and frame_w >= walker_still.get_width() and tex.get_height() >= walker_still.get_height(),
+			"%s: frames the size of the other animations', the standing figure fits in them" % anim_name)
 		_check(PixelArt.pixel_scale(tex) == PixelArt.pixel_scale(walker_still), "%s has the figure's scale" % anim_name)
 	if walker_anims.has("walk"):
 		var w := walker_still.get_width()
@@ -738,16 +744,27 @@ func _test_art() -> void:
 	var bare_headed: Dictionary = PixelArt.unit_animations(walker, GameData.TEAM_PLAYER)
 	_check(not bare_headed.is_empty() and bare_headed["idle"]["texture"].get_image().get_data()
 		!= walker_anims["idle"]["texture"].get_image().get_data(), "the gear shows on the animation's frames")
-	var woman := Combatant.create("swordsman", rng, false, "human")
+	# Step 10d: every set is animated, each layer of it on every frame.
+	for set_id in Paperdoll._sets():
+		var set_anims := Paperdoll.animations_of(set_id)
+		_check(set_anims.has("idle") and set_anims.has("walk") and set_anims.has("hit"), "%s has idle, walk and hit" % set_id)
+		for file in DirAccess.get_files_at(Paperdoll.DIR + set_id):
+			if file.ends_with(".png"):
+				for anim_name in set_anims:
+					_check(ResourceLoader.exists("%s%s/anim/%s/%s" % [Paperdoll.DIR, set_id, anim_name, file]),
+						"%s: %s has a %s strip" % [set_id, file, anim_name])
+	var woman := Combatant.create("swordsman", rng, false, "orc")
 	woman.sex = "female"
-	_check(PixelArt.unit_animations(woman, GameData.TEAM_PLAYER).is_empty() and PixelArt.unit_idle_strip(woman, GameData.TEAM_PLAYER) != null,
-		"a set not animated yet keeps the breathing")
+	_check(PixelArt.unit_animations(woman, GameData.TEAM_PLAYER).has("walk"), "an orc woman walks too")
 	_check(PixelArt.unit_animations(Combatant.create("spearman", rng, false, "centaur"), 0).is_empty(), "a code-drawn figure has no animations")
 
 	# In battle: the idle plays; a blow plays the recoil once, then the idle; a move walks, then idles.
 	var mover := BattleUnit.new()
 	mover.setup(walker, GameData.TEAM_PLAYER, Vector2i.ZERO, Vector2.ZERO)
 	_check(mover.anim == "idle" and mover.sprite.hframes == int(baked["idle"]["frames"]), "an animated figure idles in battle")
+	_check(mover.sprite.offset.y == -mover.sprite.texture.get_height()
+		and is_equal_approx(mover.sprite.offset.x, -mover.sprite.texture.get_width() / float(mover.sprite.hframes) / 2.0),
+		"the animation stands on the feet, centred")
 	_check(mover.play_anim("hit") and mover.anim == "hit" and mover.sprite.frame == 0, "a blow plays the recoil")
 	mover._process(float(baked["hit"]["time"]) * 2.5)
 	_check(mover.anim == "hit" and mover.sprite.frame == 2, "the recoil goes on frame by frame")

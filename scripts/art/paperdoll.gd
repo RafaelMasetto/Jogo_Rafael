@@ -166,11 +166,48 @@ static func item_icon(id: String) -> Image:
 	return img
 
 
-## The animations of this person's figure (see animations_of()): name -> {"texture": the frames side by side,
-## each the size of texture(), "frames": how many, "time": seconds per frame}. {} without art or animations.
+## The animations of this person's figure (see animations_of()), built the first time a battle asks for them
+## (cached by look and gear): name -> {"texture": the frames side by side, "frames": how many, "time": seconds
+## per frame}. Every animation of a figure shares one frame size, its bottom centre on the feet as texture()'s
+## is, so the battle lines them up by that point. {} without art or animations.
 static func animations(c: Combatant) -> Dictionary:
-	var frames := _frames(c)
-	return frames[2] if not frames.is_empty() else {}
+	var set_id := set_for(c)
+	if set_id == "":
+		return {}
+	var anims := animations_of(set_id)
+	if anims.is_empty():
+		return {}
+	var key := "anim|%s|%d|%s" % [set_id, c.hair_look, c.gear_key()]
+	if _cache.has(key):
+		return _cache[key]
+	var info: Dictionary = _sets()[set_id]
+	var figure := _figure(c, set_id, info)
+	var held := _held(c, set_id, info)
+	figure.blend_rect(held, Rect2i(Vector2i.ZERO, held.get_size()), Vector2i.ZERO)
+	var used := figure.get_used_rect()
+	# Each animation's frames: the layers fitted to that frame, the weapon and shield at its hands.
+	var anim_images := {}
+	for anim in anims:
+		var frames: Array = []
+		for i in int(anims[anim]["frames"]):
+			var img := _figure(c, set_id, info, anim, i)
+			var h: Array = anims[anim]["hands"][i]
+			var hands := [Vector2i(int(h[0][0]), int(h[0][1])), Vector2i(int(h[1][0]), int(h[1][1]))]
+			var held_here := _held(c, set_id, info, hands)
+			img.blend_rect(held_here, Rect2i(Vector2i.ZERO, held_here.get_size()), Vector2i.ZERO)
+			used = used.merge(img.get_used_rect())
+			frames.append(img)
+		anim_images[anim] = frames
+	var crop := _crop(used, info, figure.get_width())
+	var animated := {}
+	for anim in anim_images:
+		var cropped: Array = []
+		for img in anim_images[anim]:
+			cropped.append(img.get_region(crop))
+		animated[anim] = {"texture": _texture(_side_by_side(cropped)), "frames": cropped.size(),
+			"time": float(anims[anim]["time"])}
+	_cache[key] = animated
+	return animated
 
 
 ## The animations baked for a set (anim/anims.json, written by tools/import_animations.gd): name ->
@@ -186,8 +223,7 @@ static func animations_of(set_id: String) -> Dictionary:
 	return _images[key]
 
 
-## [still texture, breathing strip, animations (see animations())] (cached by look and gear), or [] without art.
-## Every picture shares one crop, so a figure keeps its place whichever it shows.
+## [still texture, breathing strip] (cached by look and gear), or [] without art.
 static func _frames(c: Combatant) -> Array:
 	var set_id := set_for(c)
 	if set_id == "":
@@ -201,43 +237,25 @@ static func _frames(c: Combatant) -> Array:
 	var held := _held(c, set_id, info)
 	for img in [figure, breathing]:
 		img.blend_rect(held, Rect2i(Vector2i.ZERO, held.get_size()), Vector2i.ZERO)
-	var used := figure.get_used_rect().merge(breathing.get_used_rect())
-	# Each animation's frames: the layers fitted to that frame, the weapon and shield at its hands.
-	var anim_images := {}
-	var anims := animations_of(set_id)
-	for anim in anims:
-		var frames: Array = []
-		for i in int(anims[anim]["frames"]):
-			var img := _figure(c, set_id, info, anim, i)
-			var h: Array = anims[anim]["hands"][i]
-			var hands := [Vector2i(int(h[0][0]), int(h[0][1])), Vector2i(int(h[1][0]), int(h[1][1]))]
-			var held_here := _held(c, set_id, info, hands)
-			img.blend_rect(held_here, Rect2i(Vector2i.ZERO, held_here.get_size()), Vector2i.ZERO)
-			used = used.merge(img.get_used_rect())
-			frames.append(img)
-		anim_images[anim] = frames
-	# Crop: centred on the body, the bottom row on the feet (the battle puts the picture's bottom centre at
-	# the feet); an animated foot that steps lower than the feet row is cut.
-	var centre := int(info["center_x"]) + MARGIN
-	var feet := int(info["feet"]) + MARGIN
-	var half := maxi(centre - used.position.x, used.end.x - centre)
-	half = mini(half, mini(centre, figure.get_width() - centre))  # a weapon past the margin is cut
-	var crop := Rect2i(centre - half, used.position.y, half * 2, feet + 1 - used.position.y)
+	var crop := _crop(figure.get_used_rect().merge(breathing.get_used_rect()), info, figure.get_width())
 	var still := figure.get_region(crop)
 	var second := breathing.get_region(crop)
 	var strip_frames: Array = []
 	for i in BREATH.size():
 		strip_frames.append(still if BREATH[i] == 0 else second)
-	var animated := {}
-	for anim in anim_images:
-		var cropped: Array = []
-		for img in anim_images[anim]:
-			cropped.append(img.get_region(crop))
-		animated[anim] = {"texture": _texture(_side_by_side(cropped)), "frames": cropped.size(),
-			"time": float(anims[anim]["time"])}
-	var result := [_texture(still), _texture(_side_by_side(strip_frames)), animated]
+	var result := [_texture(still), _texture(_side_by_side(strip_frames))]
 	_cache[key] = result
 	return result
+
+
+## The crop around what is drawn ("used"): centred on the body, the bottom row on the feet (the battle puts
+## the picture's bottom centre at the feet); a weapon past the margin, or a foot stepping below the feet row, is cut.
+static func _crop(used: Rect2i, info: Dictionary, width: int) -> Rect2i:
+	var centre := int(info["center_x"]) + MARGIN
+	var feet := int(info["feet"]) + MARGIN
+	var half := maxi(centre - used.position.x, used.end.x - centre)
+	half = mini(half, mini(centre, width - centre))
+	return Rect2i(centre - half, used.position.y, half * 2, feet + 1 - used.position.y)
 
 
 static func _side_by_side(frames: Array) -> Image:

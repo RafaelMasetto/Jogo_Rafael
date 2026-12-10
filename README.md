@@ -703,8 +703,13 @@ from the same art.
 **Animated figures** (step 10). A set can have real animations instead of the breathing: PixelLab animates only
 its bare master, and every item layer is fitted to each frame in code, so all the gear follows for free. In battle
 an animated figure loops its **idle**, plays its **walk** while it moves (instead of the hop) and its **hit**
-recoil when struck (instead of the shake). Its attack and death stay the lunge and the fall. Only the human man
-is animated so far (idle 4 frames, walk 8, hit 7); the other sets breathe as before until theirs are made.
+recoil when struck (instead of the shake). Its attack and death stay the lunge and the fall. Every paper-doll set
+is animated (idle 4 frames, walk 8, hit 7); the code-drawn figures (centaurs, women of the undead) and the beasts
+are not. A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
+cached); portraits and the Company screen use the still picture. The animations' frames share one size, cropped
+around all of them, and stand on the feet like the still picture. Known flaws, small at battle size: a bare arm
+swings out of the sleeve in the human woman's recoil, and a flash of bare leg shows where the elf woman's legs
+cross.
 
 How a set gets its animations (see `docs/world_art_prompts.md`, *The free way*):
 1. In PixelLab, animate the set's master, south-east only: the `breathing-idle` and `walking-8-frames` templates

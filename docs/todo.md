@@ -48,7 +48,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Loose ends:** the world art's last item: the event pictures (15f). Batch 1's prompts are written
   (`art_source/gemini/event_pictures_prompts.md`); the three test pictures (`road_man_in_ditch`, `camp_wolves`,
   `tavern_bully`) are in the game (2026-12-10): the event window shows an event's own picture (620x190, like the
-  places') or the stand-in. **Waiting on the owner:** the test's approval, then the other nine of batch 1; saved in
+  places') or the stand-in. The owner approved the test (2026-12-10). **Waiting on the owner:** the other nine of batch 1; saved in
   `art_source/gemini/event_pictures/`, they need only `tools\cut_places.ps1 -Set events` (no code to change).
 
 ## Done

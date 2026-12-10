@@ -92,8 +92,10 @@ shield later. Each needs art, made as the art rules say.
   be used once per battle.
 - **Order:** step 15a (the mood) comes first; step 17 after it.
 
+- **A weapon in the left hand**: not as a rule; only a character skill can allow it (a dual-wielding skill, for
+  step 18). The left hand stays for shields until then.
+- **The cooldowns' lengths** are set by balancing (17e), not in advance; 17b gives each a first guess.
+
 ## Open questions
 
-1. Two weapons, or a weapon in the left hand (a dagger as an off-hand)? (Draft: not now.)
-2. Which accessories get actions, and when?
-3. Which actions get a cooldown, and how long (to set with the list in 17b).
+1. Which accessories get actions, and when?

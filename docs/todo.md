@@ -789,8 +789,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       carry them), with art made as the art rules say;
     - **17d. The AI uses the actions** (was 13c): every action scored like an attack, the stances when they pay
       off; allies and `--autoplay` too;
-    - **17e. Balance** (was 13d): autoplay battles of each faction and tier, `tools/kit_stats.gd`;
+    - **17e. Balance** (was 13d): autoplay battles of each faction and tier, `tools/kit_stats.gd`; the actions'
+      cooldowns are set here (the owner: they depend on balancing);
     - **17f. Action icons**, painted with the skill icons (14a).
 18. **The skill trees, a second look** (after step 17, the owner's words): the weapon branches' passive bonuses
     become skills that improve actions (cheaper, surer, stronger), and a few rare skills open an action a weapon
-    lacks; `docs/characters.md` brought up to date first, with the owner.
+    lacks, and a skill that lets a weapon go in the left hand (the owner, 2026-12-10: only a skill allows it);
+    `docs/characters.md` brought up to date first, with the owner.

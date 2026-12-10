@@ -61,6 +61,20 @@ var _moving := false
 var _still_for := 0.0
 const WALK_LINGER := 0.1
 
+## The blow (lunge(), recover()): how far the figure steps back to wind up and lunges in (px), and how far it
+## leans (radians, about 7.5 degrees). The direction and lean of the blow under way.
+const WIND_UP := 6.0
+const LUNGE := 20.0
+const LEAN := 0.13
+var _strike_dir := Vector2.RIGHT
+var _strike_lean := 0.0
+## The fall (play_death()): how long the topple takes, the tint the body keeps, and how much of the blood pool
+## has spread (0 to 1).
+const FALL_TIME := 0.38
+const CORPSE_TINT := Color(0.6, 0.55, 0.53)
+const BLOOD := Color(0.33, 0.03, 0.03, 0.6)
+var _blood := 0.0
+
 
 func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: Vector2, is_ally := false) -> void:
 	data = combatant
@@ -203,6 +217,15 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	# The fallen: no ring and no bars, only the blood spreading under the body (it lies on the side it fell to).
+	if data != null and not is_alive():
+		if _blood > 0.0:
+			var side := signf(fall_angle())
+			draw_set_transform(Vector2(side * 20.0, -2.0), 0.0, Vector2(1.0, 0.32))
+			draw_circle(Vector2.ZERO, 26.0 * _blood, BLOOD)
+			draw_circle(Vector2(side * -10.0, 4.0), 14.0 * _blood, BLOOD)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	# Shadow and a ring at the feet in the side's colour: blue the company, green its allies, red the enemy.
 	var ring := RING_ENEMY
 	if team == GameData.TEAM_PLAYER:
@@ -302,18 +325,46 @@ func land() -> void:
 	await t.finished
 
 
-## Lunges toward the target (the blow). Call recover() afterwards.
+## The blow, in two beats: a wind-up (a step back, leaning away) and the strike (a quick lunge, leaning in).
+## The hit is decided when it returns; then recover() follows through and settles back into the stance.
 func lunge(target_pos: Vector2) -> void:
 	face_towards(target_pos)
-	var dir := (target_pos - position).normalized()
-	var t := create_tween()
-	t.tween_property(sprite, "position", dir * 18.0, 0.09).set_ease(Tween.EASE_OUT)
-	await t.finished
+	_strike_dir = (target_pos - position).normalized()
+	_strike_lean = lean_towards(_strike_dir.x, signf(sprite.scale.x))
+	var wind := create_tween().set_parallel(true)
+	wind.tween_property(sprite, "position", -_strike_dir * WIND_UP, 0.13).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	wind.tween_property(sprite, "rotation", -_strike_lean * 0.6, 0.13).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	await wind.finished
+	var blow := create_tween().set_parallel(true)
+	blow.tween_property(sprite, "position", _strike_dir * LUNGE, 0.07).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	blow.tween_property(sprite, "rotation", _strike_lean, 0.07).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	await blow.finished
 
 
+## After the blow: a follow-through a little past the lunge, then back into the stance with a small settle.
 func recover() -> void:
-	var t := create_tween()
-	t.tween_property(sprite, "position", Vector2.ZERO, 0.14)
+	var t := create_tween().set_parallel(true)
+	t.tween_property(sprite, "position", _strike_dir * (LUNGE + 4.0), 0.05)
+	t.tween_property(sprite, "rotation", _strike_lean * 1.3, 0.05)
+	t.chain().tween_property(sprite, "position", Vector2.ZERO, 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	t.tween_property(sprite, "rotation", 0.0, 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+
+
+## How far a blow leans the figure: towards the target's side of the screen (positive tips the top to the
+## right), or the way it faces when the target is straight above or below.
+static func lean_towards(dir_x: float, facing: float) -> float:
+	var side := signf(dir_x) if absf(dir_x) > 0.2 else facing
+	return (side if side != 0.0 else 1.0) * LEAN
+
+
+## The angle the figure lies at once fallen: on its back, away from the way it faces.
+func fall_angle() -> float:
+	return (-1.0 if sprite.scale.x > 0.0 else 1.0) * PI / 2.0
+
+
+## Whether the fallen leave blood: not the undead, nor the wagon.
+func bleeds() -> bool:
+	return data != null and not data.has_trait("undead") and not data.is_object()
 
 
 ## "heavy": a heavy blow (Battle.is_heavy_blow): a white flash first, then the red, and a wider shake.
@@ -362,13 +413,27 @@ func play_escape(dir_x: float) -> void:
 	await t.finished
 
 
+## The fall: a stagger, then the body topples ever faster onto its back, bounces once and lies there, darkened,
+## for the rest of the battle (no ring, no bars; a pool of blood under those who bleed).
 func play_death() -> void:
 	active = false
-	queue_redraw()
 	if anim != "":
 		play_anim("idle")  # falls from the standing pose, not from the middle of a recoil
-	var fall_dir := -1.0 if sprite.scale.x > 0.0 else 1.0
-	var t := create_tween().set_parallel(true)
-	t.tween_property(sprite, "rotation", fall_dir * PI / 2.0, 0.3)
-	t.tween_property(self, "modulate:a", 0.0, 0.7).set_delay(0.3)
+	_blood = 0.0
+	queue_redraw()
+	var fall := fall_angle()
+	var t := create_tween()
+	t.tween_property(sprite, "position", Vector2.ZERO, 0.06)
+	t.parallel().tween_property(sprite, "rotation", -fall * 0.07, 0.1).set_ease(Tween.EASE_OUT)
+	t.tween_property(sprite, "rotation", fall, FALL_TIME).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_property(sprite, "rotation", fall * 0.92, 0.06).set_ease(Tween.EASE_OUT)
+	t.tween_property(sprite, "rotation", fall, 0.08).set_ease(Tween.EASE_IN)
+	t.tween_property(sprite, "modulate", CORPSE_TINT, 0.5)
+	if bleeds():
+		t.parallel().tween_method(_set_blood, 0.0, 1.0, 0.9)
 	await t.finished
+
+
+func _set_blood(amount: float) -> void:
+	_blood = amount
+	queue_redraw()

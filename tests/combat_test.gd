@@ -30,6 +30,7 @@ func _ready() -> void:
 	_test_campaign_results()
 	_test_militia()
 	_test_feedback()
+	_test_attack_and_fall()
 	_test_techniques()
 	for b in _battles:
 		b.free()
@@ -969,6 +970,35 @@ func _test_feedback() -> void:
 	_check(BattleHUD.log_unit("unit:0") == null and BattleHUD.log_unit("http://x") == null,
 		"anything else leads nowhere")
 	_check(BattleHUD._strip_bbcode(link) == foe.data.display_name, "the console log prints the bare name")
+
+
+## Step 10e: a blow leans towards the target; the fallen lie where they fell, under the living, and bleed (not
+## the undead nor the wagon); a fallen VIP is still found.
+func _test_attack_and_fall() -> void:
+	_check(BattleUnit.lean_towards(1.0, -1.0) > 0.0 and BattleUnit.lean_towards(-0.9, 1.0) < 0.0,
+		"a blow leans towards the target's side, whichever way the figure faced")
+	_check(BattleUnit.lean_towards(0.0, -1.0) < 0.0 and BattleUnit.lean_towards(0.05, 1.0) > 0.0,
+		"a target straight above or below: it leans the way it faces")
+	var b := _make_battle()
+	b.entities = Node2D.new()
+	b.add_child(b.entities)
+	b.corpses = Node2D.new()
+	b.add_child(b.corpses)
+	var merc := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
+	for u in [merc, foe]:
+		u.reparent(b.entities)
+	b.turn_queue = [merc, foe]
+	foe.vip = true
+	foe.data.hp = 0
+	b.lay_down(foe)
+	_check(foe.get_parent() == b.corpses and not b.units.has(foe) and not b.turn_queue.has(foe),
+		"the fallen leave the field and the turn order, their body in the corpses layer")
+	_check(b.vip_unit_any() == foe, "a fallen VIP is still found")
+	_check(foe.bleeds() and absf(foe.fall_angle()) == PI / 2.0, "a man bleeds and lies flat")
+	_check(signf(foe.fall_angle()) == (1.0 if foe.sprite.scale.x < 0.0 else -1.0), "he falls on his back, away from the way he faced")
+	merc.data.traits.append("undead")
+	_check(not merc.bleeds(), "the undead do not bleed")
 
 
 ## Step 12f: the Techniques skills give abilities: who has them, what they cost, whom they reach, where a bash pushes.

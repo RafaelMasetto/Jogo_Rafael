@@ -56,6 +56,8 @@ var reachable: Dictionary = {}
 var grid: BattleGrid
 var board: Node2D
 var entities: Node2D
+## The fallen, lying where they fell: under the living (who walk over them), over the ground.
+var corpses: Node2D
 var effects: Node2D
 ## Drawn over the units: the odds over each enemy while Alt is held (see _draw_overlay).
 var overlay: Node2D
@@ -236,9 +238,15 @@ func vip_unit() -> BattleUnit:
 	return null
 
 
-## The VIP, still on the field or not (units drops the fallen, the nodes stay; see _kill_unit).
+## The VIP, still on the field or not (units drops the fallen; their nodes lie in "corpses"; see _kill_unit).
 func vip_unit_any() -> BattleUnit:
-	for u in entities.get_children() if entities != null else units:
+	var nodes: Array = []
+	for layer in [entities, corpses]:
+		if layer != null:
+			nodes.append_array(layer.get_children())
+	if entities == null:
+		nodes = units
+	for u in nodes:
 		if u is BattleUnit and u.vip:
 			return u
 	return null
@@ -263,6 +271,10 @@ func _build_scene(terrain_kind: String) -> void:
 	grid = BattleGrid.new()
 	board.add_child(grid)
 	grid.generate(rng, MAP_W, MAP_H, terrain_kind, Game.pending_battle.get("climate", Game.debug_battle_climate))
+
+	# The fallen lie on the ground, under everyone still standing (see _kill_unit).
+	corpses = Node2D.new()
+	board.add_child(corpses)
 
 	# Units and obstacles share the same node with y_sort: whoever is lower
 	# on the screen is drawn in front.
@@ -1530,11 +1542,19 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 	return hit
 
 
-## Removes the fallen unit from the field. The node stays (invisible) until the end of the battle,
-## so nobody trips over a freed reference.
-func _kill_unit(u: BattleUnit) -> void:
+## The fallen unit leaves the field (the units and the turn order); its body stays where it fell until the end
+## of the battle, moved to the corpses layer so the living are drawn over it (and nobody trips over a freed
+## reference).
+func lay_down(u: BattleUnit) -> void:
 	units.erase(u)
 	turn_queue.erase(u)
+	if corpses != null and u.get_parent() != corpses:
+		u.reparent(corpses)
+
+
+## Removes the fallen unit from the field (lay_down()) and plays its fall.
+func _kill_unit(u: BattleUnit) -> void:
+	lay_down(u)
 	hud.update_queue(current, turn_queue)
 	await u.play_death()
 	if u.vip:

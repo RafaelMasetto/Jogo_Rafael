@@ -10,10 +10,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Last finished:** step 12f, skills that do things (battle abilities), and with it all of step 12, the new
   character foundations (2026-12-09; the last save version is 24, from 12d).
 - **In progress:** nothing half done in the game code.
-- **Also finished:** steps 10b, 10c and 10d (2026-12-10): every paper-doll figure is animated in battle (idle,
-  walk, recoil), its gear fitted to every frame in code (`tools/import_animations.gd`). Attacks and deaths stay
-  tweens (the owner's choice), to be made better in 10e.
-- **Next:** 10e (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield,
+- **Also finished:** steps 10b to 10e (2026-12-10): every paper-doll figure is animated in battle (idle,
+  walk, recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); attacks wind up, lunge
+  and follow through, and the fallen topple and stay on the ground, bleeding (tweens, the owner's choice).
+- **Next:** 10f (the battle view at 2x and a test battlefield,
   about 10 PixelLab generations). In the game code: **step 13, enemies on the new foundations** (stats from
   background ranges, skills, an AI that uses the techniques, a balance pass), starting with 13a. Painted art:
   **step 14** (skill icons, then the pictures of the places you enter), each part starting with a small test the
@@ -21,14 +21,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c, 10d and 12 (the
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10e and 12 (the
   tavern's backgrounds, prices, traits and Prowess, levelling up with Prowess, each character's own skill tree,
   the techniques in battle, a new campaign's company, an old save loading). Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
   slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve);
-  and the figures' idle, walk and recoil (10c, 10d).
-- **Loose ends:** the world art's last item (settlement window headers and event pictures) is open.
+  and the figures' idle, walk and recoil, the wind-up and the fall, the bodies on the ground (10c to 10e).
+- **Loose ends:** the world art's last item (settlement window headers and event pictures) is open. The branch
+  `traits-movement` (another session, in the worktree `Jogo_Rafael_traits`, started from `1f68cab`) changes
+  `battle.gd` and `battle_unit.gd` too (passing through allies, flyers perching); when it is merged, keep both
+  sides: 10e's `lunge`, `recover`, `play_death`, `_draw` (the fallen), `lay_down` and the corpses layer.
 
 ## Done
 - **Art: starting gear.** Wool trousers, leather boots, gambeson and hood on all eight race masters
@@ -287,6 +290,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - known flaws, small at battle size: a bare arm in the human woman's recoil, a flash of bare leg in the elf
     woman's walk;
   - the progression test at 3492 checks (every set has idle, walk and hit, every layer on every frame).
+- **Step 10e: heavier attacks and deaths** (`BattleUnit.lunge`, `recover`, `play_death`, `Battle.lay_down`), no new
+  save version:
+  - a blow winds up (6 px back, leaning away), lunges 20 px leaning in (about 7.5 degrees towards the target's side)
+    and, after the hit is decided, follows through a little past and settles back; shield bashes too;
+  - the fallen stagger, topple ever faster onto their back, bounce once and stay where they fell, darkened, for the
+    rest of the battle, in a corpses layer under the living (no ring, no bars); a pool of blood spreads under those
+    who bleed (not the undead, nor the wagon); a fallen VIP is still found there;
+  - the weapon is part of the figure's picture, so it leans with the body rather than turning on its own;
+  - the combat test at 250 checks.
 - **Step 12a: backgrounds replace classes** (save version 21, `GameData.BACKGROUNDS`, `GameData.KITS`):
   - there are no classes: a recruit is a background and a race. 16 backgrounds (farmer, fisherman, hunter,
     woodcutter, miller, blacksmith, shepherd, beggar, thief, raider, deserter, militiaman, monk, retired

@@ -659,7 +659,8 @@ tests/progression_test.tscn   automated test of XP, levels, gear (the seven slot
                               list of art still missing
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, skills,
                               races (flight, gallop, thick skin, forest-born), retreat, allies and the militia,
-                              heavy blows, each man's deeds and the log's links to units
+                              heavy blows, each man's deeds, the log's links to units, the blow's lean and the fallen
+                              (laid down under the living, who bleeds)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, picking an ability's target and four ability buttons fitting
@@ -703,7 +704,11 @@ from the same art.
 **Animated figures** (step 10). A set can have real animations instead of the breathing: PixelLab animates only
 its bare master, and every item layer is fitted to each frame in code, so all the gear follows for free. In battle
 an animated figure loops its **idle**, plays its **walk** while it moves (instead of the hop) and its **hit**
-recoil when struck (instead of the shake). Its attack and death stay the lunge and the fall. Every paper-doll set
+recoil when struck (instead of the shake). Attacks and deaths are tweens of the dressed figure (step 10e),
+for every unit animated or not: a blow winds up (a step back, leaning away), lunges leaning in, and after the hit
+follows through a little past and settles back; the fallen stagger, topple ever faster onto their back, bounce once
+and stay where they fell for the rest of the battle, darkened, under the living, with a pool of blood (not the
+undead, nor the wagon), and no ring or bars. Every paper-doll set
 is animated (idle 4 frames, walk 8, hit 7); the code-drawn figures (centaurs, women of the undead) and the beasts
 are not. A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
 cached); portraits and the Company screen use the still picture. The animations' frames share one size, cropped

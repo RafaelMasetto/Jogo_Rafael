@@ -14,9 +14,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   walk, recoil), its gear fitted to every frame in code (`tools/import_animations.gd`). Attacks and deaths stay
   tweens (the owner's choice), to be made better in 10e.
 - **Next:** 10e (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield,
-  about 10 PixelLab generations). In the game
-  code: nothing is planned after step 12 yet; candidates from the README's *Next steps* and step 12's leftovers
-  (painted skill icons, unlearning, the AI using the techniques, the enemies' stats onto background ranges). The art still missing
+  about 10 PixelLab generations). In the game code: **step 13, enemies on the new foundations** (stats from
+  background ranges, skills, an AI that uses the techniques, a balance pass), starting with 13a. Painted art:
+  **step 14** (skill icons, then the pictures of the places you enter), each part starting with a small test the
+  owner approves; **step 15**, events with choices, is designed with the owner before any code. Still open from
+  step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
 - **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c, 10d and 12 (the
@@ -539,8 +541,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**10d. The other sets' animations.**~~ Done (see *Done*): the same three animations for the other 13
       masters (38 generations); every paper-doll set is animated. Women of the undead and centaurs still have no
       art;
-    - **10e. Better attack and death tweens** (free): the dressed figure winds up, lunges, the weapon turns through
-      the swing and follows through, then recovers; a death falls with weight and the body stays on the ground for
+    - ~~**10e. Better attack and death tweens.**~~ Done (see *Done*): the dressed figure winds up, lunges and follows through (the weapon
+      is part of the figure, so it does not turn on its own); a death falls with weight and the body stays on the ground for
       the rest of the battle;
     - **10f. The battle view at 2x and a test battlefield**: the figures at a whole-number 2x, the battle tile and
       camera changed to fit (how much of the board shows), and one painted, layered test battlefield (about 10
@@ -581,3 +583,52 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
     Open (see `docs/characters.md`): how much of a recruit the tavern shows before hiring; whether recruits
     bring their gear; what else race affects.
+
+## Enemies
+13. **Enemies on the new foundations: backgrounds, skills and an AI that uses them** (planned with the owner on
+    2026-12-10). Enemies and allies still fight with the hand-tuned stats of their kits (`GameData.KITS`) and
+    learn no skills, so the techniques of 12f (Aimed shot, Shield bash, Wide swing) belong to the company alone.
+    In parts, each played, tested and committed on its own:
+    - **13a. Enemy stats from background ranges.** A kit keeps its gear, look and loot, and gives a background and
+      a level instead of fixed stats (*draft*: the rank and file level 1-2, chiefs and lords 4-6): the fighter
+      rolls the background's ranges, two traits and Prowess like a recruit, then levels up by Prowess. Orcs,
+      goblins, the undead and the beasts get backgrounds of their own (orc warrior, goblin, skeleton, draugr,
+      wolf, spider...; enemy-only, never in a tavern), with ranges built around today's numbers, so a warband is
+      as strong on average as before but no two raiders are alike. The tests keep a way to make a fighter with
+      exact stats. Warbands and garrisons store kit ids, so no new save version is expected;
+    - **13b. Enemies learn skills.** Each fighter draws a pool from its background (and race) and learns one skill
+      a level, picked by a simple rule that suits its gear (a bowman Aimed shot, a shield-bearer Shield bash and
+      the shield skills, an axeman Wide swing); chiefs keep War Cry. Allies (militia, men-at-arms, caravan guards)
+      too. The unit sheet (right click) shows them;
+    - **13c. The AI uses the techniques.** Aimed shot when the plain shot's chance is low and the AP allow it;
+      Shield bash to finish someone whatever their armor, or to push a target out of a shield wall, off the cargo
+      wagon, away from a wounded friend or into a spot where it is surrounded; Wide swing when two or more enemies
+      stand next to it and the swing beats the best single blow. Each is scored with the same expected damage as
+      a plain attack (`BattleAI.attack_score`). Allies and `--autoplay` use it too. Tests: set positions where
+      each choice is right and where it is wrong;
+    - **13d. Balance.** Autoplay battles of each faction and warband tier against a starting company and a
+      seasoned one, before and after 13a-13c; tune the ranges and levels so the difficulty stays where it was (or
+      where the owner wants it).
+
+## Painted art
+14. **Painted art: skill icons and the places you enter** (planned with the owner on 2026-12-10; PixelLab
+    credits or Gemini, which the owner approves; drawn in the step 10 direction, `docs/world_art_prompts.md`).
+    Each part starts with a test of one to three pictures to settle the size, the tool and the price:
+    - **14a. Skill icons.** 109 skills in 43 branches today, plus the battle abilities. *Draft*: one painted icon
+      per branch (43) and one for each ability (Aimed shot, Shield bash, Wide swing, Shield Wall, War Cry); the
+      other skills show their branch's icon with the tier marked in code; an icon for every skill later, if
+      wanted. Shown on the tree screen, in the tooltips and on the battle's ability buttons. The price per icon
+      comes from PixelLab's `search_help` (free) before the test;
+    - **14b. The places you enter.** A painted picture at the top of each window you walk into: the settlement
+      window by kind and regional style (village, town, city, castle in the Norse, Celtic, Slavic, Greco-Roman
+      and desert styles: 20, or 4 to start, one per kind), the tavern, the market and the quartermaster, the
+      encounter with each faction's warband (6) and at each kind of lair (6), the game-over screen. Large
+      illustrations: 320x180 shown at 4x, about 10 PixelLab generations each, or Gemini once Cloud Billing is on.
+      This is the world art's last open item (step 1);
+    - **14c. Event pictures**: they come with the events themselves (step 15).
+
+## World, part 2
+15. **Events with choices** (the README's *Later*; there is no event system yet). Small happenings on the road
+    and in settlements: a text, two or three choices, and what follows (gold, wounds, reputation, a recruit, a
+    fight), each with a painted picture (one per event, or one per kind of event). Designed first with the owner,
+    written down in `docs/events.md` the way `docs/characters.md` was, then split into parts.

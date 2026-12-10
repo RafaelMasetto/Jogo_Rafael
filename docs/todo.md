@@ -16,8 +16,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   walk, recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); attacks wind up, lunge
   and follow through, and the fallen topple and stay on the ground, bleeding (tweens, the owner's choice); the
   figures and beasts fight at a whole 2x; a painted test battlefield was made to compare (10f).
-- **Next:** step 10 is done (2026-12-10). How to bring painted battlefields into the game is open, for the owner to
-  decide (see 10f). In the game code: **step 13, enemies on the new foundations**:
+- **Next:** step 10 is done (2026-12-10). Painted battlefields come in as **step 16, painted pieces** scattered over
+  the tile ground (the owner's choice); 16a starts with about 10 PixelLab generations, on the owner's yes. In the game code: **step 13, enemies on the new foundations**:
   13a is done (2026-12-10: kits' fighters rolled in ranges and grown to a level); next **13b, enemies learn
   skills** (mind that the techniques need levels 2, 4 and 6, and the rank and file are level 1-2), then 13c (the
   AI uses the techniques) and 13d (balance, starting from `tools/kit_stats.gd`). Painted art:
@@ -614,6 +614,31 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       battlefield*).
 
     Painted art (portraits, location pictures, talents) stays as planned and must sit well beside it.
+
+16. **Painted battlefield pieces** (chosen by the owner on 2026-12-10, after the test battlefield of 10f, over painted
+    backdrops per terrain or a painted ground with obstacles fitted to it). The battle ground stays the tile ground
+    it is today (the world map's PixelLab ground at 2x, from `WorldArt.ground_tile`), with its blocking obstacles
+    (trees, rocks, fences, huts, crates); the generator also scatters **painted pieces** over it: ground details that
+    block nothing, drawn over the ground and under the obstacles and the people. Any layout keeps working, and the
+    field gets the richness of the test picture. In four parts, each played, tested and committed on its own; every
+    PixelLab spend is approved by the owner first:
+    - **16a. The pieces and the first set (temperate).** `BattleGrid` keeps a list of pieces (picture, position in
+      art pixels, flipped or not), chosen by the same seed as the field, so a battle always looks the same; drawn
+      after the ground and before the grid lines. Pieces never cover a blocked tile (they block nothing, so the
+      deployment columns may have them too) and cluster: ruts and puddles along the road, mud and
+      trampled patches near it, stones and dark tufts in the grass, one or two features (a cold fire ring, a broken
+      cart wheel) away from the deployment columns. The first set, for the temperate field: about 16 pieces of 16 to 48 art px,
+      PixelLab `create_1_direction_object` with `item_descriptions` (16 at 48 px for 10 generations), high top-down
+      view as the ground, snapped to the world palette (`snap_palette.gd`), kept in `art_source/pixellab/battle_pieces/`
+      and imported to `assets/world/battle_pieces/`. Tests: same seed same pieces, none on a blocked tile, no feature in
+      the deployment columns; window shots of the battle;
+    - **16b. Snow and desert sets**: frozen ruts, ice puddles, snow-covered stones and a buried shield; cracked
+      clay, bleached bones, dry scrub and a half-buried skull (about 10 generations each);
+    - **16c. Forest, hills, lairs and the settlement**: fallen branches, ferns and roots; scree; at lairs the
+      faction's leavings (orc trophies, goblin scrap, barrow stones, webs and wrapped bundles for spiders, gnawed
+      bones for wolves); at a settlement's walls a cart, a trough, sacks and a woodpile (about 10 generations each);
+    - **16d. The battle leaves its marks**: blood spatters where blows land and dropped weapons by the fallen, as
+      pieces added during the battle (free: drawn from the existing art and colours).
 
 ## Progression
 11. ~~**Talent trees of their own.**~~ Taken into step 12 (2026-12-09): with no classes, there are no trees per

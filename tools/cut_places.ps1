@@ -18,7 +18,7 @@ $Centers = @{
     encounter_orcs = 0.42; lair_orc_warcamp = 0.44
     town_desert = 0.42; castle_desert = 0.42; game_over = 0.45
     # events
-    tavern_bully = 0.42
+    tavern_bully = 0.42; battle_dying_enemy = 0.6; battle_trophy_banner = 0.46
 }
 $Names = @{ lair_wolf_den_snow = 'lair_wolf_den' }
 

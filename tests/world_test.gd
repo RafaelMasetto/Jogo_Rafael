@@ -83,7 +83,12 @@ func _test_place_pictures() -> void:
 		var tex: Texture2D = load(PlacePictures.path(id, PlacePictures.EVENT_DIR)) if PlacePictures.path(id, PlacePictures.EVENT_DIR) != "" else null
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the event picture %s loads, a 3:1 strip" % file)
-	_check(event_pictures >= 3, "the test event pictures are painted (%d)" % event_pictures)
+	# Batch 1's twelve are painted; later events may show the stand-in until theirs is.
+	var batch_1 := ["road_broken_axle", "road_fresh_tracks", "road_man_in_ditch", "camp_wolves", "camp_old_stories",
+		"camp_stranger_at_fire", "town_beggar_child", "tavern_bully", "town_fair", "battle_dying_enemy",
+		"battle_villagers_strip", "battle_trophy_banner"]
+	_check(batch_1.all(func(id): return PlacePictures.path(id, PlacePictures.EVENT_DIR) != ""),
+		"every event of batch 1 has its painted picture (%d event pictures)" % event_pictures)
 	_check(PlacePictures.strip("tavern_bully", Vector2(620, 190), PlacePictures.EVENT_DIR) != null
 		and PlacePictures.strip("no_such_event", Vector2(620, 190), PlacePictures.EVENT_DIR) == null,
 		"an event shows its own picture, or none (the window's stand-in)")

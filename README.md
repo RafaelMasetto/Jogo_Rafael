@@ -61,8 +61,8 @@ or just open `project.godot` in an installed Godot 4.7.
   retreats at half. Until the events (step 15c) bring the desertion event, an unpaid member who is Ready to quit
   leaves on that payday.
 - **Events** (step 15b): small happenings with choices, on the road, at camp, on entering a settlement and on the
-  field after a battle won. A window shows the event's painted picture (15f: road_man_in_ditch, camp_wolves and
-  tavern_bully so far; the others a stand-in until theirs is painted), a title, the text and the choices, numbered (click one or press its number). The outcomes are
+  field after a battle won. A window shows the event's painted picture (15f: all twelve of batch 1; an event of a
+  later batch shows a stand-in until its own is painted), a title, the text and the choices, numbered (click one or press its number). The outcomes are
   hidden: a choice says only what the company does; some depend on chance, some on the member's stat (the fair's
   archer by their Aim). Then a result page: what happened and a plain list of what changed (gold, reputation,
   Glory, mood, XP, an injury, time lost, a newcomer, a place marked on the map), and *Continue*, or *To arms!* when

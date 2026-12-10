@@ -504,8 +504,9 @@ func show_lair_encounter(lair: Lair, bands_out: int) -> void:
 ## An event's window (step 15b, see Events): its picture, title and text, and its choices (Game.event_now). The
 ## outcomes are hidden: a choice shows only what the company does.
 const EVENT_SIZE := Vector2(660, 380)
-const EVENT_PICTURE := Vector2(620, 150)
-## Until each event has its painted picture (15f), they all show this one, cropped.
+## The picture's box: the same as the places' (PLACE_PICTURE), a strip a little wider than 3:1.
+const EVENT_PICTURE := Vector2(620, 190)
+## An event whose painted picture (15f, PlacePictures.EVENT_DIR) is not in yet shows this one, cropped.
 const EVENT_PLACEHOLDER := "res://assets/illustrations/menu_background.png"
 ## True while the event window shows choices (the number keys pick them), false on a result page.
 var _event_on_choices := false
@@ -575,6 +576,18 @@ func show_event_result(result: Dictionary) -> void:
 
 
 func _event_head(ev: Dictionary) -> void:
+	# The event's own painted picture (15f), else the stand-in.
+	var painted := PlacePictures.strip(str(ev.get("id", "")), EVENT_PICTURE, PlacePictures.EVENT_DIR)
+	if painted != null:
+		_modal_box.add_child(painted)
+	else:
+		_event_placeholder()
+	var title := UIStyle.label(Events.title(ev), 26, UIStyle.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_modal_box.add_child(title)
+
+
+func _event_placeholder() -> void:
 	var pic := TextureRect.new()
 	pic.texture = load(EVENT_PLACEHOLDER) if ResourceLoader.exists(EVENT_PLACEHOLDER) else null
 	pic.custom_minimum_size = EVENT_PICTURE
@@ -583,9 +596,6 @@ func _event_head(ev: Dictionary) -> void:
 	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	pic.clip_contents = true
 	_modal_box.add_child(pic)
-	var title := UIStyle.label(Events.title(ev), 26, UIStyle.GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_modal_box.add_child(title)
 
 
 func show_game_over() -> void:

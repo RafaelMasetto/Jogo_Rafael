@@ -72,6 +72,21 @@ func _test_place_pictures() -> void:
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
 	_check(painted == names.size(), "every place has its painted picture (%d of %d)" % [painted, names.size()])
+	# The events' pictures (15f): each named after an event, a 3:1 strip.
+	var event_pictures := 0
+	for file in DirAccess.get_files_at(PlacePictures.EVENT_DIR):
+		if not file.ends_with(".jpg"):
+			continue
+		event_pictures += 1
+		var id := file.get_basename()
+		_check(Events.EVENTS.has(id), "the event picture %s is named after an event" % file)
+		var tex: Texture2D = load(PlacePictures.path(id, PlacePictures.EVENT_DIR)) if PlacePictures.path(id, PlacePictures.EVENT_DIR) != "" else null
+		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
+			"the event picture %s loads, a 3:1 strip" % file)
+	_check(event_pictures >= 3, "the test event pictures are painted (%d)" % event_pictures)
+	_check(PlacePictures.strip("tavern_bully", Vector2(620, 190), PlacePictures.EVENT_DIR) != null
+		and PlacePictures.strip("no_such_event", Vector2(620, 190), PlacePictures.EVENT_DIR) == null,
+		"an event shows its own picture, or none (the window's stand-in)")
 	var w := _generate(WorldSettings.new(), 11)
 	for town in w.towns:
 		_check(names.has(PlacePictures.settlement(town)), "settlement %s asks for a known picture" % town.display_name)

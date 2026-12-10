@@ -1,25 +1,30 @@
-﻿# Cuts every painting of the places you enter (step 14b) from art_source/gemini/places/ into the strips the
-# game shows, in assets/illustrations/places/ (tools/cut_place.gd: a 3:1 strip, 1080x360, painted, JPEG).
+﻿# Cuts the paintings of the places you enter (step 14b, art_source/gemini/places/) or of the events (step 15f,
+# art_source/gemini/event_pictures/) into the strips the game shows, in assets/illustrations/places/ or
+# assets/illustrations/events/ (tools/cut_place.gd: a 3:1 strip, 1080x360, painted, JPEG).
 #
-# Usage, from the project folder:   tools\cut_places.ps1            (every painting)
+# Usage, from the project folder:   tools\cut_places.ps1            (every place painting)
 #                                   tools\cut_places.ps1 town_west,city_west  (only these, comma-separated)
+#                                   tools\cut_places.ps1 -Set events          (every event painting)
 #
 # $Centers keeps where each strip sits (its middle, 0 the top, 1 the bottom; 0.5 if not listed): raise a
 # picture whose top is cut (a keep, a banner) by giving it a smaller number. $Names gives the game's name
 # to a painting saved under another (a second try kept, say); other tries (town_west_2) are skipped.
-param([string[]]$Only = @())
+param([string[]]$Only = @(), [ValidateSet('places', 'events')][string]$Set = 'places')
 
 $Centers = @{
+    # places
     castle_heartlands = 0.4; castle_north = 0.4; castle_south = 0.4; castle_east = 0.45
     city_heartlands = 0.45; town_heartlands = 0.45
     encounter_orcs = 0.42; lair_orc_warcamp = 0.44
     town_desert = 0.42; castle_desert = 0.42; game_over = 0.45
+    # events
+    tavern_bully = 0.42
 }
 $Names = @{ lair_wolf_den_snow = 'lair_wolf_den' }
 
 $root = Split-Path $PSScriptRoot -Parent
-$src = Join-Path $root 'art_source/gemini/places'
-$dst = Join-Path $root 'assets/illustrations/places'
+$src = Join-Path $root $(if ($Set -eq 'events') { 'art_source/gemini/event_pictures' } else { 'art_source/gemini/places' })
+$dst = Join-Path $root "assets/illustrations/$Set"
 New-Item -ItemType Directory -Force $dst | Out-Null
 $todo = @()
 foreach ($file in Get-ChildItem $src -File | Where-Object { $_.Extension -in '.jpeg', '.jpg', '.png' }) {

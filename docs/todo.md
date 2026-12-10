@@ -45,9 +45,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   a winged landing on a rock (does it look right perched, and striking from there?), walking through a friend in a
   gap; and 14a: the skill icons on the tree, in a skill's tooltip and on the ability buttons; and 14b: the
   places' pictures in their windows (do they sit well, is the town window's scroll too long with two pictures?).
-- **Loose ends:** the world art's last item: the event pictures (15f). The prompts of batch 1 (the twelve events in
-  the game) are written, `art_source/gemini/event_pictures_prompts.md`, for the owner to paint (three to test first);
-  when they are in `art_source/gemini/event_pictures/`, Claude cuts and wires them in, as the places of 14b.
+- **Loose ends:** the world art's last item: the event pictures (15f). Batch 1's prompts are written
+  (`art_source/gemini/event_pictures_prompts.md`); the three test pictures (`road_man_in_ditch`, `camp_wolves`,
+  `tavern_bully`) are in the game (2026-12-10): the event window shows an event's own picture (620x190, like the
+  places') or the stand-in. **Waiting on the owner:** the test's approval, then the other nine of batch 1; saved in
+  `art_source/gemini/event_pictures/`, they need only `tools\cut_places.ps1 -Set events` (no code to change).
 
 ## Done
 - **Art: starting gear.** Wool trousers, leather boots, gambeson and hood on all eight race masters
@@ -868,8 +870,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - **15e. The rest of the forty or more**, in batches, played between them;
     - **15f. Pictures (14c).** One painted picture per event, painted by the owner in Gemini from prompts Claude
       writes into `art_source/gemini/event_pictures_prompts.md` (the rule in `CLAUDE.md`), in batches as the
-      events are written, after a test of one to three that settles the look; shrunk to 320x180 with
-      `snap_palette.gd`.
+      events are written, after a test of one to three that settles the look; cut like the places of 14b
+      (`tools\cut_places.ps1 -Set events`, kept painted) into `assets/illustrations/events/`. The three test
+      pictures are in (2026-12-10); the window shows an event's own picture or the stand-in.
 
 ## Combat, part 2
 17. **Actions from the gear** (the owner's idea of 2026-12-10; the draft design, with the open questions, is

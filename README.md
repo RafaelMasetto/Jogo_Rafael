@@ -61,8 +61,8 @@ or just open `project.godot` in an installed Godot 4.7.
   retreats at half. Until the events (step 15c) bring the desertion event, an unpaid member who is Ready to quit
   leaves on that payday.
 - **Events** (step 15b): small happenings with choices, on the road, at camp, on entering a settlement and on the
-  field after a battle won. A window shows a picture (for now the same stand-in for all; each gets its own painted
-  one in 15f), a title, the text and the choices, numbered (click one or press its number). The outcomes are
+  field after a battle won. A window shows the event's painted picture (15f: road_man_in_ditch, camp_wolves and
+  tavern_bully so far; the others a stand-in until theirs is painted), a title, the text and the choices, numbered (click one or press its number). The outcomes are
   hidden: a choice says only what the company does; some depend on chance, some on the member's stat (the fair's
   archer by their Aim). Then a result page: what happened and a plain list of what changed (gold, reputation,
   Glory, mood, XP, an injury, time lost, a newcomer, a place marked on the map), and *Continue*, or *To arms!* when
@@ -710,6 +710,8 @@ assets/world/                 world map art from PixelLab: ground tilesets, fore
 assets/illustrations/         large pictures (the main menu backdrop)
 assets/illustrations/places/  the painted pictures of the places you enter, 1080x360 JPEG strips (painted in
                               Gemini, cut from art_source/gemini/places/ by tools/cut_places.ps1)
+assets/illustrations/events/  the events' painted pictures, the same strips, named after the event (cut from
+                              art_source/gemini/event_pictures/ by tools/cut_places.ps1 -Set events)
 assets/ui/skill_icons/        48 painted skill icons, 48x48: one per skill branch (named after it) and per battle
                               ability (painted in Gemini, cut from art_source/gemini/skill_icons/)
 locale/pt_BR.po               Brazilian Portuguese translation of every text players see
@@ -730,7 +732,8 @@ tools/cut_icon_sheet.gd       cuts a painted sheet of icons (a 4x4 grid from Gem
 tools/cut_place.gd            cuts a painted picture (16:9, Gemini) to a 3:1 strip at a chosen height and shrinks
                               it (Lanczos, kept painted) to 1080x360 JPEG
 tools/cut_places.ps1          runs it over every painting in art_source/gemini/places/ into
-                              assets/illustrations/places/; keeps each strip's height and the renamed tries
+                              assets/illustrations/places/ (with -Set events, the event pictures into
+                              assets/illustrations/events/); keeps each strip's height and the renamed tries
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)

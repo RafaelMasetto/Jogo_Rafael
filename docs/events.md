@@ -112,9 +112,14 @@ A choice can leave a mark that a later event looks for (the owner's choice: simp
 ## Pictures
 
 **One painted picture per event** (the owner's choice), in the step 10 direction (`docs/world_art_prompts.md`),
-like the large illustrations of step 14b (*draft*: 320x180 shown at 4x). At about 10 PixelLab generations each,
-40 events are about 400 generations, so they come in batches the owner approves, or with Gemini once Cloud
-Billing is on; a placeholder picture stands in until an event's own is painted. Step 14c is this.
+like the large illustrations of step 14b (320x180 shown at 4x). **Painted by the owner in Gemini, from prompts**
+(the owner's rule, in `CLAUDE.md`): Claude writes one prompt per event into
+`art_source/gemini/event_pictures_prompts.md` (a shared style block, then each event's scene, and where to save
+the file), the owner paints them by hand and saves them in `art_source/gemini/event_pictures/`, and Claude shrinks
+and snaps them (`tools/snap_palette.gd --size=320x180`) and wires them in. Not PixelLab, and not
+`tools/gemini_image.ps1`. The prompts come in batches as the events are written; for later batches the owner gives
+Gemini a kept picture as the style to match. A placeholder picture stands in until an event's own is painted.
+Step 14c is this.
 
 ## The first batch
 
@@ -194,7 +199,7 @@ with regional folklore. A first list to write from *(draft)*:
   changes; the desertion event; leaving with a blessing and members kept while away.
 - **15d. Chains.** Flags, follow-ups, the returns.
 - **15e. The rest of the forty**, in batches, played between them.
-- **15f. Pictures** (14c), in batches the owner approves.
+- **15f. Pictures** (14c): Gemini prompts per event, painted by the owner in batches.
 
 ## Open questions
 
@@ -202,4 +207,4 @@ with regional folklore. A first list to write from *(draft)*:
 - Whether mood also replaces today's rule for very long marches (none today) or a company too big for its Glory.
 - How long a member who left stays away, and whether some never come back.
 - Whether events can involve the allies (caravan guards, militia) during an escort.
-- The picture tool and size (PixelLab or Gemini), settled with a test of one to three pictures, as in step 14.
+- The pictures' look, settled with a test of one to three painted in Gemini, as in step 14.

@@ -455,7 +455,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
      trees and rocks for each climate (code tiles stay as the fallback);
    - done, main menu: a grim moor at dusk behind the title (PixelLab), and `tools/gemini_image.ps1` for painting
      large illustrations with Gemini (it needs Cloud Billing on the key's project: the free tier allows no pictures);
-   - next: settlement window headers and event pictures (PixelLab, or Gemini once billing is on).
+   - next: settlement window headers and event pictures, painted by the owner in Gemini from prompts (steps 14b
+     and 15f; the rule in `CLAUDE.md`).
 
 ## Interface
 2. ~~**Every window fits and can be read.**~~ Done: every window was reviewed in English and Portuguese, with
@@ -742,5 +743,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       with the player's blessing, the member kept while away;
     - **15d. Chains.** Flags and follow-ups; those who left come back (changed: items, skills, traits);
     - **15e. The rest of the forty or more**, in batches, played between them;
-    - **15f. Pictures (14c).** One painted picture per event, in batches the owner approves, after a test of
-      one to three that settles the tool and size.
+    - **15f. Pictures (14c).** One painted picture per event, painted by the owner in Gemini from prompts Claude
+      writes into `art_source/gemini/event_pictures_prompts.md` (the rule in `CLAUDE.md`), in batches as the
+      events are written, after a test of one to three that settles the look; shrunk to 320x180 with
+      `snap_palette.gd`.

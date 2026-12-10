@@ -114,6 +114,10 @@ renamed **Skills** ("Habilidades"); the save keeps reading the old field. (The s
 - Built in 12e, before 12d: 51 basic skills in 17 branches, two skills for each of the 20 backgrounds and three
   for each playable race, each in a branch only they see; more traits (every playable race has three or more).
   A human sellsword has 56 skills open, so even the largest pool (40) is a choice.
+- Built in 12d (`Combatant.skill_pool`, save version 24): talents are skills everywhere (*habilidades* in
+  Portuguese); each company member draws their pool at birth, always holding their background's and race's skills,
+  the background's suggested branches three times as likely, at least five first-tier skills; only the level gates
+  a skill. Kits (enemies, allies) have no pool.
 
 ## Older saves
 

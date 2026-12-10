@@ -5,7 +5,7 @@ extends Node
 ## Texts are found in two places:
 ## - tr("...") and Loc.t("...") literals in the scripts;
 ## - the data tables, whose texts are translated where they are shown (item names, classes,
-##   talents, races, factions...).
+##   skills, races, factions...).
 ## A missing text is printed in .po format, ready to paste into the file and translate.
 ## Texts about one person (titles, epithets, race adjectives, morale, Loc.tg lines) also need a woman's
 ## form: an entry with msgctxt "female" (see Loc.tg).
@@ -192,14 +192,14 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(GameData.TRAITS[id]["desc"]), "trait " + id)
 	for stat in GameData.LEVEL_UP_STATS:
 		_add(texts, str(stat[1]), "level-up stat " + str(stat[0]))
-	for id in GameData.TALENTS:
-		_add(texts, str(GameData.TALENTS[id]["name"]), "talent " + id)
-		_add(texts, str(GameData.TALENTS[id]["desc"]), "talent " + id)
-	for id in GameData.TALENT_BRANCHES:
-		_add(texts, str(GameData.TALENT_BRANCHES[id]["name"]), "talent branch " + id)
-		_add(texts, str(GameData.TALENT_BRANCHES[id]["hint"]), "talent branch " + id)
-	for id in GameData.TALENT_GROUPS:
-		_add(texts, str(GameData.TALENT_GROUPS[id]), "talent group " + id)
+	for id in GameData.SKILLS:
+		_add(texts, str(GameData.SKILLS[id]["name"]), "skill " + id)
+		_add(texts, str(GameData.SKILLS[id]["desc"]), "skill " + id)
+	for id in GameData.SKILL_BRANCHES:
+		_add(texts, str(GameData.SKILL_BRANCHES[id]["name"]), "skill branch " + id)
+		_add(texts, str(GameData.SKILL_BRANCHES[id]["hint"]), "skill branch " + id)
+	for id in GameData.SKILL_GROUPS:
+		_add(texts, str(GameData.SKILL_GROUPS[id]), "skill group " + id)
 	for id in GameData.WEAPON_FAMILIES:
 		_add(texts, str(GameData.WEAPON_FAMILIES[id]), "weapon type " + id)
 	for id in GameData.INJURIES:

@@ -64,8 +64,8 @@ msgid "%s grew stronger (level %d)."
 msgstr "%s ficou mais forte (nível %d)."
 
 #: scripts/autoload/game.gd
-msgid "%s learned the talent %s."
-msgstr "%s aprendeu o talento %s."
+msgid "%s learned the skill %s."
+msgstr "%s aprendeu a habilidade %s."
 
 #: scripts/autoload/game.gd
 msgid "Bought %s for %d gold."
@@ -384,8 +384,8 @@ msgid "Not enough AP (needs %d)."
 msgstr "PA insuficientes (precisa de %d)."
 
 #: scripts/battle/battle.gd
-msgid "Needs the War Cry talent."
-msgstr "Precisa do talento Grito de guerra."
+msgid "Needs the War Cry skill."
+msgstr "Precisa da habilidade Grito de guerra."
 
 #: scripts/battle/battle.gd
 msgid "Already shouted this battle."
@@ -596,8 +596,8 @@ msgid "(%d free tile(s))"
 msgstr "(%d casa(s) de graça)"
 
 #: scripts/ui/battle_hud.gd
-msgid "Talents: %s"
-msgstr "Talentos: %s"
+msgid "Skills: %s"
+msgstr "Habilidades: %s"
 
 #: scripts/ui/battle_hud.gd
 msgid "Wounded: %s"
@@ -796,8 +796,8 @@ msgid "1 point"
 msgstr "1 ponto"
 
 #: scripts/ui/company_screen.gd
-msgid "★ Pick a talent (%s). Click one to see what it does."
-msgstr "★ Escolha um talento (%s). Clique num para ver o que ele faz."
+msgid "★ Pick a skill (%s). Click one to see what it does."
+msgstr "★ Escolha uma habilidade (%s). Clique numa para ver o que ela faz."
 
 #: scripts/ui/company_screen.gd
 msgid "Learn"
@@ -2910,23 +2910,23 @@ msgstr "(flanqueador: +%d%%)"
 msgid "(shield brother next to the target: −%d%%)"
 msgstr "(irmão de escudo ao lado do alvo: −%d%%)"
 
-msgid "(talents: +%d%%)"
-msgstr "(talentos: +%d%%)"
+msgid "(skills: +%d%%)"
+msgstr "(habilidades: +%d%%)"
 
 msgid "(hew: the shield counts only half)"
 msgstr "(talhar: o escudo conta só metade)"
 
-msgid "No such talent."
-msgstr "Esse talento não existe."
+msgid "No such skill."
+msgstr "Essa habilidade não existe."
 
 msgid "Already learned."
-msgstr "Já aprendido."
+msgstr "Já aprendida."
 
 msgid "Learn %s first."
 msgstr "Aprenda %s antes."
 
-msgid "No talent points left: they come with each new level."
-msgstr "Sem pontos de talento: eles vêm a cada novo nível."
+msgid "No skill points left: they come with each new level."
+msgstr "Sem pontos de habilidade: eles vêm a cada novo nível."
 
 msgid "light armor"
 msgstr "armadura leve"
@@ -3164,11 +3164,11 @@ msgstr "Arma natural"
 
 # ---- Talent tree screen and the level-up panel
 
-msgid "Talent tree"
-msgstr "Árvore de talentos"
+msgid "Skill tree"
+msgstr "Árvore de habilidades"
 
-msgid "See every talent: by weapon, by armor and by role."
-msgstr "Veja todos os talentos: por arma, por armadura e por função."
+msgid "See every skill: by weapon, by armor and by role."
+msgstr "Veja todas as habilidades: por arma, por armadura e por função."
 
 msgid "+%d (this level rolled %d to %d)"
 msgstr "+%d (este nível sorteou de %d a %d)"
@@ -3176,32 +3176,32 @@ msgstr "+%d (este nível sorteou de %d a %d)"
 msgid "Best possible roll!"
 msgstr "O melhor sorteio possível!"
 
-msgid "%d talent points"
-msgstr "%d pontos de talento"
+msgid "%d skill points"
+msgstr "%d pontos de habilidade"
 
-msgid "1 talent point"
-msgstr "1 ponto de talento"
+msgid "1 skill point"
+msgstr "1 ponto de habilidade"
 
-msgid "★ %s to spend. Talents grow by weapon, by armor and by role."
-msgstr "★ %s para gastar. Os talentos crescem por arma, por armadura e por função."
+msgid "★ %s to spend. Skills grow by weapon, by armor and by role."
+msgstr "★ %s para gastar. As habilidades crescem por arma, por armadura e por função."
 
-msgid "Open talent tree"
-msgstr "Abrir a árvore de talentos"
+msgid "Open skill tree"
+msgstr "Abrir a árvore de habilidades"
 
-msgid "No talents yet."
-msgstr "Nenhum talento ainda."
+msgid "No skills yet."
+msgstr "Nenhuma habilidade ainda."
 
-msgid "Talent tree — %s"
-msgstr "Árvore de talentos — %s"
+msgid "Skill tree — %s"
+msgstr "Árvore de habilidades — %s"
 
-msgid "Level %d  ·  talent points: %d"
-msgstr "Nível %d  ·  pontos de talento: %d"
+msgid "Level %d  ·  skill points: %d"
+msgstr "Nível %d  ·  pontos de habilidade: %d"
 
 msgid "Back to the sheet"
 msgstr "Voltar à ficha"
 
 msgid "◆ fits the %s   ·   in use: works with the gear they have on now   ·   ★ learned"
-msgstr "◆ combina com: %s   ·   em uso: funciona com o equipamento de agora   ·   ★ aprendido"
+msgstr "◆ combina com: %s   ·   em uso: funciona com o equipamento de agora   ·   ★ aprendida"
 
 msgid "Level %d"
 msgstr "Nível %d"
@@ -3209,14 +3209,14 @@ msgstr "Nível %d"
 msgid "in use"
 msgstr "em uso"
 
-msgid "Click a talent to see what it does."
-msgstr "Clique num talento para ver o que ele faz."
+msgid "Click a skill to see what it does."
+msgstr "Clique numa habilidade para ver o que ela faz."
 
 msgid "Green borders: can be learned now."
-msgstr "Bordas verdes: podem ser aprendidos agora."
+msgstr "Bordas verdes: podem ser aprendidas agora."
 
-msgid "Each new level gives a talent point."
-msgstr "Cada novo nível dá um ponto de talento."
+msgid "Each new level gives a skill point."
+msgstr "Cada novo nível dá um ponto de habilidade."
 
 msgid "level %d"
 msgstr "nível %d"
@@ -4157,8 +4157,8 @@ msgid "Gear"
 msgstr "Equipamento"
 
 #: scripts/ui/battle_hud.gd
-msgid "Talents"
-msgstr "Talentos"
+msgid "Skills"
+msgstr "Habilidades"
 
 #: scripts/ui/battle_hud.gd
 msgid "Click anywhere or press Esc to close."
@@ -4632,8 +4632,8 @@ msgstr "Espada de aluguel"
 
 # ---- Traits (step 12b, GameData.TRAITS)
 
-msgid "(talents and traits: %s%%)"
-msgstr "(talentos e traços: %s%%)"
+msgid "(skills and traits: %s%%)"
+msgstr "(habilidades e traços: %s%%)"
 
 msgid "Traits: %s"
 msgstr "Traços: %s"
@@ -5285,3 +5285,8 @@ msgstr "Cavaleiro do vento"
 
 msgid "+10 Ranged Def."
 msgstr "+10 de Def. à distância."
+
+# ---- Step 12d: the skill pool
+
+msgid "Not in their skill pool."
+msgstr "Não está no seu leque de habilidades."

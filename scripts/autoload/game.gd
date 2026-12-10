@@ -18,7 +18,7 @@ extends Node
 ##   --load=SLOT          skips the main menu and loads a save (autosave, slot_1, slot_2, slot_3)
 ##   --save-dir=FOLDER    uses another save folder (default: user://saves; with --auto-travel: user://saves_teste)
 ##   --open-menu=WHICH    opens a window at start (for screenshots): pause, save, load,
-##                        company, talents (the company's talent tree), quest (the contract window), relations,
+##                        company, skills (the company's skill tree), quest (the contract window), relations,
 ##                        market (together with --open-town), retreat or sheet (in battle: the first enemy's
 ##                        full sheet)
 ##                        or options (in the main menu, or with --new-game on the map)
@@ -46,7 +46,7 @@ extends Node
 ##                        tools/window_shots.ps1), ignoring the saved display settings
 ##   --ui-scale=F         interface size this time only (1, 0.9, 0.8 or 0.7; see DisplaySettings)
 ##   --grant-xp=N         a new campaign starts with N XP for every mercenary (for testers and
-##                        screenshots of level-ups and the talent tree; 450 XP = level 4)
+##                        screenshots of level-ups and the skill tree; 450 XP = level 4)
 ##   --glory=N            a new campaign starts with N Glory (Glory.TIERS: 350 = Renowned)
 ##   --reputation=N       a new campaign starts with standing N (-100 to 100) with every settlement and
 ##                        house (Reputation: 10 = Liked, so their militia join the company's fights)
@@ -496,10 +496,10 @@ func level_up(merc: Combatant, fields: Array) -> bool:
 	return true
 
 
-func learn_talent(merc: Combatant, talent_id: String) -> bool:
-	if not merc.learn_talent(talent_id):
+func learn_skill(merc: Combatant, skill_id: String) -> bool:
+	if not merc.learn_skill(skill_id):
 		return false
-	add_log(tr("%s learned the talent %s.") % [merc.display_name, GameData.talent_name(talent_id)])
+	add_log(tr("%s learned the skill %s.") % [merc.display_name, GameData.skill_name(skill_id)])
 	return true
 
 
@@ -533,11 +533,11 @@ func sell_item(town: Town, stash_index: int) -> bool:
 	return true
 
 
-## How many mercenaries have levels or talents to spend.
+## How many mercenaries have levels or skills to spend.
 func pending_level_ups() -> int:
 	var n := 0
 	for m in company:
-		if m.level_ups > 0 or m.talent_points > 0:
+		if m.level_ups > 0 or m.skill_points > 0:
 			n += 1
 	return n
 

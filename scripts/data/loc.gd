@@ -5,8 +5,8 @@ extends RefCounted
 ## The game is written in English. Every text shown to players goes through tr() (in methods)
 ## or Loc.t() (in static functions); the translations live in locale/<language>.po
 ## (gettext files: msgid = the English text, msgstr = the translation).
-## Data tables (item names, classes, talents...) stay in English and are translated where
-## they are shown (GameData.item_name(), talent_name()...).
+## Data tables (item names, classes, skills...) stay in English and are translated where
+## they are shown (GameData.item_name(), skill_name()...).
 ##
 ## The chosen language is kept in user://settings.cfg, apart from the saves.
 ## tests/translation_test.tscn lists every English text that has no translation yet.

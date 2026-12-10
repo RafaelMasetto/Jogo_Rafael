@@ -15,7 +15,7 @@ func _ready() -> void:
 	SaveSystem.save_dir = "user://saves_teste"
 	Loc.set_language("en", false)  # the checks read English texts
 	_test_levels()
-	_test_talent_tree()
+	_test_skill_tree()
 	_test_gear()
 	_test_market()
 	_test_town_races()
@@ -79,28 +79,28 @@ func _test_levels() -> void:
 	_check(m.next_level_xp() == -1, "the max level has no next one")
 
 
-# ------------------------------------------------------------------ talent tree
+# ------------------------------------------------------------------ skill tree
 
-func _test_talent_tree() -> void:
-	# Data: every branch has exactly one talent per tier, and the talents use only known bonuses.
-	for branch in GameData.TALENT_BRANCHES:
-		var info: Dictionary = GameData.TALENT_BRANCHES[branch]
-		_check(GameData.TALENT_GROUPS.has(info["group"]), "branch %s is in a known group" % branch)
-		for tier in range(1, GameData.TALENT_TIER_LEVELS.size() + 1):
-			var found: Array = GameData.TALENTS.keys().filter(func(id): return GameData.TALENTS[id]["branch"] == branch and int(GameData.TALENTS[id]["tier"]) == tier)
+func _test_skill_tree() -> void:
+	# Data: every branch has exactly one skill per tier, and the skills use only known bonuses.
+	for branch in GameData.SKILL_BRANCHES:
+		var info: Dictionary = GameData.SKILL_BRANCHES[branch]
+		_check(GameData.SKILL_GROUPS.has(info["group"]), "branch %s is in a known group" % branch)
+		for tier in range(1, GameData.SKILL_TIER_LEVELS.size() + 1):
+			var found: Array = GameData.SKILLS.keys().filter(func(id): return GameData.SKILLS[id]["branch"] == branch and int(GameData.SKILLS[id]["tier"]) == tier)
 			# A background's branch has two skills (tiers 1 and 2); every other branch one at each tier.
 			var wanted := 0 if info["group"] == "calling" and tier == 3 else 1
-			_check(found.size() == wanted, "branch %s has %d talent at tier %d (%s)" % [branch, wanted, tier, found])
+			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]
 		for when in families:
 			_check(when == "" or ["light", "heavy", "shield", "two_handed"].has(when) or GameData.WEAPON_FAMILIES.has(when), "branch %s: known rule %s" % [branch, when])
-	for id in GameData.TALENTS:
-		var t: Dictionary = GameData.TALENTS[id]
-		_check(GameData.TALENT_BRANCHES.has(t["branch"]), "talent %s is in a known branch" % id)
-		_check(str(t.get("name", "")) != "" and str(t.get("desc", "")) != "", "talent %s has a name and description" % id)
+	for id in GameData.SKILLS:
+		var t: Dictionary = GameData.SKILLS[id]
+		_check(GameData.SKILL_BRANCHES.has(t["branch"]), "skill %s is in a known branch" % id)
+		_check(str(t.get("name", "")) != "" and str(t.get("desc", "")) != "", "skill %s has a name and description" % id)
 		for key in t.get("mods", {}):
-			_check(GameData.TALENT_MOD_KEYS.has(key), "talent %s: known bonus %s" % [id, key])
+			_check(GameData.SKILL_MOD_KEYS.has(key), "skill %s: known bonus %s" % [id, key])
 	for weapon_id in GameData.WEAPONS:
 		_check(GameData.WEAPON_FAMILIES.has(str(GameData.WEAPONS[weapon_id].get("family", ""))), "weapon %s has a known type" % weapon_id)
 	for armor_id in GameData.ARMORS:
@@ -110,51 +110,50 @@ func _test_talent_tree() -> void:
 	_test_traits()
 	_test_prowess()
 	_test_more_skills()
-	# The old talents keep the levels they had before the tree.
+	_test_skill_pool()
+	# The old skills keep the levels they had before the tree.
 	var old_levels := {"sturdy": 2, "quick_learner": 2, "broad_back": 2, "fleet_footed": 2, "shieldbearer": 2,
 		"arcing_shot": 2, "fearless": 4, "sentinel": 4, "eagle_eye": 4, "brute_force": 6, "executioner": 6, "war_cry": 6}
 	for id in old_levels:
-		_check(Combatant.talent_level(id) == old_levels[id], "%s still unlocks at level %d" % [id, old_levels[id]])
+		_check(Combatant.skill_level(id) == old_levels[id], "%s still unlocks at level %d" % [id, old_levels[id]])
 
-	# Rules: level, the tier before and points.
+	# Rules: the level and points; no skill needs the one before it (step 12d).
 	var m := Combatant.create("swordsman", Game.rng, false)
 	m.level = 6
-	m.talent_points = 3
-	_check(GameData.talent_prereq("parry") == "sword_drills" and GameData.talent_prereq("sword_drills") == "", "parry comes after sword drills")
-	_check(not m.can_learn_talent("parry") and m.talent_block_reason("parry").contains("Sword drills"), "tier 2 needs tier 1 (%s)" % m.talent_block_reason("parry"))
-	_check(m.learn_talent("sword_drills") and m.learn_talent("parry") and m.learn_talent("flurry"), "a whole branch, in order")
-	_check(not m.can_learn_talent("dodge") and m.talent_points == 0, "no points left")
-	m.talent_points = 1
+	m.skill_points = 3
+	_check(m.learn_skill("flurry") and m.learn_skill("parry") and m.learn_skill("sword_drills"), "a whole branch, in any order")
+	_check(not m.can_learn_skill("dodge") and m.skill_points == 0, "no points left")
+	m.skill_points = 1
 	m.level = 3
-	_check(m.can_learn_talent("dodge") and not m.can_learn_talent("light_step"), "level 3: tier 1 only")
-	var open_branches := GameData.TALENT_BRANCHES.keys().filter(func(b): return m.branch_open(b)).size()
-	_check(m.learnable_talents().size() == open_branches - 1, "every other open branch's tier 1 can be learned (%d)" % m.learnable_talents().size())
+	_check(m.can_learn_skill("dodge") and not m.can_learn_skill("light_step"), "level 3: tier 1 only")
+	var open_branches := GameData.SKILL_BRANCHES.keys().filter(func(b): return m.branch_open(b)).size()
+	_check(m.learnable_skills().size() == open_branches - 1, "every other open branch's tier 1 can be learned (%d)" % m.learnable_skills().size())
 
 	# Bonuses follow the gear.
 	var s := Combatant.create("swordsman", Game.rng, false)
-	s.traits = []  # talents alone (a Lucky or Cautious trait would add Defense too)
-	s.talents = ["sword_drills", "parry", "dodge", "iron_hide", "quick_reflexes"]
+	s.traits = []  # skills alone (a Lucky or Cautious trait would add Defense too)
+	s.skills = ["sword_drills", "parry", "dodge", "iron_hide", "quick_reflexes"]
 	s.set_gear("right_hand", "sword")
 	s.set_gear("chest", "chainmail")
 	var armor := s.total_armor()
-	_check(s.talent_active("parry") and s.talent_mod("defense") == 5, "with a sword in chainmail: only parry adds Defense")
-	_check(s.talent_mod("armor") == 2 and not s.talent_active("dodge"), "iron hide works in chainmail, dodge doesn't")
+	_check(s.skill_active("parry") and s.skill_mod("defense") == 5, "with a sword in chainmail: only parry adds Defense")
+	_check(s.skill_mod("armor") == 2 and not s.skill_active("dodge"), "iron hide works in chainmail, dodge doesn't")
 	s.set_gear("chest", "leather_armor")
 	_check(s.total_armor() == armor - 3 + 2 - 2, "leather: armor 2 and no iron hide")
-	_check(s.talent_mod("defense") == 10 and s.talent_mod("ranged_defense") == 5, "leather: parry + dodge")
+	_check(s.skill_mod("defense") == 10 and s.skill_mod("ranged_defense") == 5, "leather: parry + dodge")
 	var init := s.initiative - s.weight_penalty()
 	_check(s.current_initiative() == init + 15, "quick reflexes: +15 Initiative in light armor")
 	s.unequip("chest")
-	_check(s.armor_type() == "light" and s.talent_active("dodge"), "no body armor counts as light")
+	_check(s.armor_type() == "light" and s.skill_active("dodge"), "no body armor counts as light")
 	s.set_gear("right_hand", "crossbow")
 	_check(s.weapon_family() == "crossbow" and s.branch_active("bows") and not s.branch_active("swords"), "a crossbow works the bow branch")
 
-	# Old mercenaries who learned a tier-2 talent before the tree keep it.
+	# Old mercenaries who learned a tier-2 skill before the tree keep it.
 	var veteran := Combatant.create("archer", Game.rng, false)
 	veteran.level = 4
-	veteran.talents = ["eagle_eye"]
+	veteran.skills = ["eagle_eye"]
 	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(veteran.to_dict())))
-	_check(copy.has_talent("eagle_eye") and not copy.has_talent("arcing_shot"), "a tier-2 talent learned before the tree stays")
+	_check(copy.has_skill("eagle_eye") and not copy.has_skill("arcing_shot"), "a tier-2 skill learned before the tree stays")
 
 
 # ------------------------------------------------------------------ gear
@@ -533,8 +532,8 @@ func _test_saves() -> void:
 		cd.erase("equipment")
 		cd.erase("level_ups")
 		cd.erase("level_rolls")
-		cd.erase("talents")
-		cd.erase("talent_points")
+		cd.erase("skills")
+		cd.erase("skill_points")
 		cd.erase("race_id")
 		cd["armor"] = 4
 		cd["initiative"] = 100
@@ -774,6 +773,9 @@ func _test_company_ui() -> void:
 	for slot in ["right_hand", "chest", "head", "left_hand"]:  # the old swordsman's gear, whatever the dice gave
 		m.set_gear(slot, str(GameData.KITS["swordsman"][slot]))
 	m.prowess = {"resolve": 2}  # Prowess only where the clicks below do not look (its stars change the text)
+	for id in ["sturdy", "sentinel"]:  # the clicks below use these: make sure they are in the pool
+		if not m.skill_pool.has(id):
+			m.skill_pool.append(id)
 	m.gain_xp(120, Game.rng)
 	Game.stash.clear()
 	Game.stash.append("axe")
@@ -797,41 +799,40 @@ func _test_company_ui() -> void:
 		confirm.pressed.emit()
 	_check(m.level_ups == 0 and m.max_hp > max_hp, "clicking Confirm applies the level up")
 	_check(_find_button(screen, "Confirm") == null, "the level panel goes away after spending")
-	var open := _find_button(screen, "Open talent tree")
-	_check(open != null and m.talent_points == 1, "after the stats, the talent prompt shows up")
+	var open := _find_button(screen, "Open skill tree")
+	_check(open != null and m.skill_points == 1, "after the stats, the skill prompt shows up")
 	if open != null:
 		open.pressed.emit()
-	_check(screen.tree_open and _find_button(screen, "Back to the sheet") != null, "the prompt opens the talent tree")
-	# Every skill open to them (their background's and race's too), and none of another background's or race's.
+	_check(screen.tree_open and _find_button(screen, "Back to the sheet") != null, "the prompt opens the skill tree")
+	# Every skill of their own pool, and none outside it (step 12d).
 	var nodes := 0
 	var wrong := 0
-	var open_skills := 0
-	for id in GameData.TALENTS:
-		var shown := _find_button(screen, GameData.talent_name(id)) != null
-		if m.branch_open(GameData.talent_branch(id)):
-			open_skills += 1
+	for id in GameData.SKILLS:
+		var shown := _find_button(screen, GameData.skill_name(id)) != null
+		if m.skill_pool.has(id):
 			nodes += int(shown)
-		elif shown and not GameData.TALENTS.keys().any(func(o): return o != id and GameData.talent_name(o) == GameData.talent_name(id) and m.branch_open(GameData.talent_branch(o))):
+		# Buttons are found by how they start: "Stubborn" also finds "Stubborn will", which may be in the pool.
+		elif shown and not m.skill_pool.any(func(o): return GameData.skill_name(o).begins_with(GameData.skill_name(id))):
 			wrong += 1
-	_check(nodes == open_skills and wrong == 0, "the tree shows every skill open to them and no other (%d of %d, %d wrong)" % [nodes, open_skills, wrong])
+	_check(nodes == m.skill_pool.size() and wrong == 0, "the tree shows their pool and nothing else (%d of %d, %d wrong)" % [nodes, m.skill_pool.size(), wrong])
 	var locked := _find_button(screen, "Sentinel")
 	if locked != null:
 		locked.pressed.emit()
 	var learn := _find_button(screen, "Learn")
-	_check(learn != null and learn.disabled and _has_label(screen, "Unlocks at level 4."), "a level 4 talent can be read but not learned")
-	var talent := _find_button(screen, "Sturdy")
-	if talent != null:
-		talent.pressed.emit()
+	_check(learn != null and learn.disabled and _has_label(screen, "Unlocks at level 4."), "a level 4 skill can be read but not learned")
+	var skill := _find_button(screen, "Sturdy")
+	if skill != null:
+		skill.pressed.emit()
 	learn = _find_button(screen, "Learn")
-	_check(learn != null and not learn.disabled, "picking a tier-1 talent enables Learn")
+	_check(learn != null and not learn.disabled, "picking a tier-1 skill enables Learn")
 	if learn != null:
 		learn.pressed.emit()
-	_check(m.has_talent("sturdy") and m.talent_points == 0 and _find_button(screen, "Learn") == null and _find_button(screen, "★ Sturdy") != null,
-		"clicking Learn teaches the talent and marks it learned")
+	_check(m.has_skill("sturdy") and m.skill_points == 0 and _find_button(screen, "Learn") == null and _find_button(screen, "★ Sturdy") != null,
+		"clicking Learn teaches the skill and marks it learned")
 	var back := _find_button(screen, "Back to the sheet")
 	if back != null:
 		back.pressed.emit()
-	_check(not screen.tree_open and _find_button(screen, "Open talent tree") == null and _find_button(screen, "Talent tree") != null,
+	_check(not screen.tree_open and _find_button(screen, "Open skill tree") == null and _find_button(screen, "Skill tree") != null,
 		"back on the sheet: no points left, the tree button stays")
 	var equip := _find_button(screen, "Equip")
 	if equip != null:
@@ -883,12 +884,12 @@ func _make_showcase() -> void:
 	Game.company.append(Combatant.create("spearman", Game.rng, false, "centaur"))
 	Game.company.append(Combatant.create("swordsman", Game.rng, false, "dwarf"))
 	Game.company.append(Combatant.create("spearman", Game.rng, false, "winged"))
-	# Veteran: levels already spent, one talent learned and one point still to spend.
+	# Veteran: levels already spent, one skill learned and one point still to spend.
 	var vet: Combatant = Game.company[0]
 	vet.gain_xp(280, Game.rng)
 	vet.apply_level_up(["max_hp", "melee_skill", "melee_defense"], Game.rng)
 	vet.apply_level_up(["max_hp", "melee_skill", "resolve"], Game.rng)
-	vet.learn_talent("shieldbearer")
+	vet.learn_skill("shieldbearer")
 	vet.equip("broadsword")
 	vet.equip("plate_armor")
 	vet.equip("reinforced_shield")
@@ -933,7 +934,7 @@ func _test_backgrounds_data() -> void:
 		var branches: Array = b.get("branches", [])
 		_check(branches.size() == 3, "background %s suggests 3 branches" % id)
 		for branch in branches:
-			_check(GameData.TALENT_BRANCHES.has(branch), "background %s suggests a real branch (%s)" % [id, branch])
+			_check(GameData.SKILL_BRANCHES.has(branch), "background %s suggests a real branch (%s)" % [id, branch])
 		for kind in b.get("where", {}):
 			_check(kinds.has(kind), "background %s shows up in a real kind of settlement (%s)" % [id, kind])
 	for kind in kinds:
@@ -984,7 +985,7 @@ func _test_traits() -> void:
 		var t: Dictionary = GameData.TRAITS[id]
 		_check(t.has("name") and t.has("desc") and kinds.has(str(t.get("kind", ""))), "trait %s: a name, a text and a kind" % id)
 		for key in t.get("mods", {}):
-			_check(GameData.TALENT_MOD_KEYS.has(key), "trait %s: known bonus %s" % [id, key])
+			_check(GameData.SKILL_MOD_KEYS.has(key), "trait %s: known bonus %s" % [id, key])
 		for stat in t.get("stats", {}):
 			_check(["max_hp", "max_ap"].has(stat), "trait %s: a stat it can change once (%s)" % [id, stat])
 		for other in t.get("excludes", []):
@@ -1030,14 +1031,14 @@ func _test_traits() -> void:
 	m.give_traits(["tough"])
 	_check(m.max_hp == hp + 5, "a trait is never given twice")
 	m.traits = ["brave", "lucky", "strong"]
-	_check(m.talent_mod("resolve") == 10 and m.talent_mod("defense") == 3 and m.talent_mod("damage") == 1,
+	_check(m.skill_mod("resolve") == 10 and m.skill_mod("defense") == 3 and m.skill_mod("damage") == 1,
 		"Brave, Lucky and Strong count as bonuses")
 	m.traits = ["bright"]
 	_check(m.xp_with_bonus(100) == 115, "Bright: 15% more XP")
 	m.traits = ["dimwitted"]
 	_check(m.xp_with_bonus(100) == 85, "Dimwitted: 15% less XP")
 	m.traits = ["farsighted", "reckless"]
-	_check(m.talent_mod("ranged_hit") == 5 and m.talent_mod("melee_hit") == 5 and m.talent_mod("defense") == -5,
+	_check(m.skill_mod("ranged_hit") == 5 and m.skill_mod("melee_hit") == 5 and m.skill_mod("defense") == -5,
 		"Farsighted helps bows only, Reckless melee only")
 	var greedy_wages := 0
 	var frugal_wages := 0
@@ -1123,24 +1124,24 @@ func _test_prowess() -> void:
 
 ## Step 12e: background and race skills belong to their own, skills that raise a stat, and enough to draw from.
 func _test_more_skills() -> void:
-	for branch in GameData.TALENT_BRANCHES:
-		var b: Dictionary = GameData.TALENT_BRANCHES[branch]
+	for branch in GameData.SKILL_BRANCHES:
+		var b: Dictionary = GameData.SKILL_BRANCHES[branch]
 		if b.has("background"):
 			_check(GameData.BACKGROUNDS.has(str(b["background"])) and b["group"] == "calling", "branch %s belongs to a real background" % branch)
 		if b.has("race"):
 			_check(GameData.RACES.has(str(b["race"])) and b["group"] == "heritage", "branch %s belongs to a real race" % branch)
 	for id in GameData.BACKGROUNDS:
-		_check(GameData.TALENT_BRANCHES.has("bg_" + id), "background %s has its own skills" % id)
+		_check(GameData.SKILL_BRANCHES.has("bg_" + id), "background %s has its own skills" % id)
 		var bg_branches: Array = GameData.BACKGROUNDS[id].get("branches", [])
 		for branch in bg_branches:
-			_check(GameData.TALENT_BRANCHES.has(branch), "background %s suggests a real branch (%s)" % [id, branch])
+			_check(GameData.SKILL_BRANCHES.has(branch), "background %s suggests a real branch (%s)" % [id, branch])
 	for race_id in ["human", "dwarf", "elf", "centaur", "winged"]:
-		_check(GameData.TALENT_BRANCHES.has("race_" + race_id), "race %s has its own skills" % race_id)
+		_check(GameData.SKILL_BRANCHES.has("race_" + race_id), "race %s has its own skills" % race_id)
 		var chances: Dictionary = GameData.RACES[race_id].get("chance_traits", {})
 		var fixed: Array = GameData.RACES[race_id].get("fixed_traits", [])
 		_check(chances.size() + fixed.size() >= 3, "race %s has several race traits (%d)" % [race_id, chances.size() + fixed.size()])
-	for id in GameData.TALENTS:
-		for stat in GameData.TALENTS[id].get("stats", {}):
+	for id in GameData.SKILLS:
+		for stat in GameData.SKILLS[id].get("stats", {}):
 			_check(["max_hp", "max_ap"].has(stat), "skill %s raises a stat it can (%s)" % [id, stat])
 
 	# Only their own: a dwarf farmer sees the farmer's and the dwarf's skills, not the hunter's or the elf's.
@@ -1148,26 +1149,84 @@ func _test_more_skills() -> void:
 	dice.seed = 41
 	var m := Combatant.create_recruit("farmer", dice, "dwarf")
 	m.level = 6
-	m.talent_points = 5
+	m.skill_points = 5
 	_check(m.branch_open("bg_farmer") and m.branch_open("race_dwarf") and m.branch_open("swords"), "a dwarf farmer: farmer, dwarf and basic branches")
 	_check(not m.branch_open("bg_hunter") and not m.branch_open("race_elf"), "but no hunter or elf branches")
-	_check(not m.can_learn_talent("tracker") and m.talent_block_reason("tracker").contains("another background"), "a hunter's skill is not theirs")
+	_check(not m.can_learn_skill("tracker") and m.skill_block_reason("tracker").contains("another background"), "a hunter's skill is not theirs")
 	var hp := m.max_hp
-	_check(m.learn_talent("field_hand") and m.max_hp == hp + 5 and m.hp == m.max_hp, "Field hand: +5 Health, once, healed")
-	_check(m.learn_talent("stonefoot") and m.learn_talent("iron_constitution") and m.max_hp == hp + 15, "Iron constitution: +10 more")
+	_check(m.learn_skill("field_hand") and m.max_hp == hp + 5 and m.hp == m.max_hp, "Field hand: +5 Health, once, healed")
+	_check(m.learn_skill("stonefoot") and m.learn_skill("iron_constitution") and m.max_hp == hp + 15, "Iron constitution: +10 more")
 	m.traits = []
-	m.talents.append("calm_mind")
+	m.skills.append("calm_mind")
 	_check(m.xp_with_bonus(100) == 110, "Calm mind: 10% more XP")
 	m.set_gear("right_hand", "greatsword")
-	m.talents.append("sweeping_blows")
-	_check(m.branch_active("two_handed") and m.talent_mod("damage") == 2, "two-handed skills work with a greatsword")
+	m.skills.append("sweeping_blows")
+	_check(m.branch_active("two_handed") and m.skill_mod("damage") == 2, "two-handed skills work with a greatsword")
 	m.set_gear("right_hand", "sword")
-	_check(not m.branch_active("two_handed") and m.talent_mod("damage") == 0, "and not with a sword")
+	_check(not m.branch_active("two_handed") and m.skill_mod("damage") == 0, "and not with a sword")
 
 	# Enough to draw from: even the best-trained pool of 40 has more than 40 open skills.
 	var most := 0
 	for id in GameData.BACKGROUNDS:
 		most = maxi(most, int(GameData.BACKGROUNDS[id]["skill_pool"]))
 	var r := Combatant.create_recruit("sellsword", dice)
-	var open_skills := GameData.TALENTS.keys().filter(func(t): return r.branch_open(GameData.talent_branch(t))).size()
+	var open_skills := GameData.SKILLS.keys().filter(func(t): return r.branch_open(GameData.skill_branch(t))).size()
 	_check(open_skills > most, "a sellsword has more open skills (%d) than the largest pool (%d)" % [open_skills, most])
+
+
+## Step 12d: each character's own skill pool: its size, what is always in it, the rules and saves.
+func _test_skill_pool() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 52
+	for id in GameData.BACKGROUNDS:
+		var r := Combatant.create_recruit(id, dice, "dwarf")
+		var size := int(GameData.BACKGROUNDS[id]["skill_pool"])
+		_check(r.skill_pool.size() == size, "a %s draws a pool of %d (%d)" % [id, size, r.skill_pool.size()])
+		_check(r.skill_pool.all(func(s): return r.branch_open(GameData.skill_branch(s))), "a %s's pool holds only skills open to them" % id)
+		var own := GameData.SKILLS.keys().filter(func(s): return GameData.skill_branch(s) in ["bg_" + id, "race_dwarf"])
+		_check(own.all(func(s): return r.skill_pool.has(s)), "a %s's pool always holds their background's and race's skills" % id)
+		_check(r.skill_pool.filter(func(s): return GameData.skill_tier(s) == 1).size() >= Combatant.MIN_FIRST_TIER,
+			"a %s has a choice at level 2" % id)
+	# Two of the same background differ.
+	var a := Combatant.create_recruit("farmer", dice)
+	var b := Combatant.create_recruit("farmer", dice)
+	_check(a.skill_pool != b.skill_pool, "two farmers draw different pools")
+	# Suggested branches come up more often.
+	var suggested := 0
+	var others := 0
+	for i in 200:
+		var r := Combatant.create_recruit("hunter", dice)
+		suggested += r.skill_pool.filter(func(s): return GameData.skill_branch(s) == "bows").size()
+		others += r.skill_pool.filter(func(s): return GameData.skill_branch(s) == "maces").size()
+	_check(suggested > others * 2, "a hunter's pool leans to bows, the branch it suggests (%d vs %d)" % [suggested, others])
+
+	# Rules: only the pool, only the level.
+	var m := Combatant.create_recruit("beggar", dice)
+	m.level = 6
+	m.skill_points = 3
+	var outside: String = GameData.SKILLS.keys().filter(func(s): return m.branch_open(GameData.skill_branch(s)) and not m.skill_pool.has(s))[0]
+	_check(not m.can_learn_skill(outside) and m.skill_block_reason(outside) == "Not in their skill pool.", "a skill outside the pool cannot be learned")
+	var third: Array = m.skill_pool.filter(func(s): return GameData.skill_tier(s) == 3)
+	if not third.is_empty():
+		_check(m.learn_skill(third[0]), "a tier-3 skill needs only the level, not the skills before it")
+	m.level = 1
+	var first: Array = m.skill_pool.filter(func(s): return GameData.skill_tier(s) == 1 and not m.has_skill(s))
+	_check(not m.can_learn_skill(first[0]) and m.skill_block_reason(first[0]).contains("level 2"), "but the level still gates it")
+	_check(m.missing_skills().all(func(s): return m.skill_pool.has(s)), "what is left to learn is their pool")
+
+	# Saves: the pool kept; older saves draw one holding every skill already learned, the same each time; the old
+	# "talents" and "talent_points" fields still load.
+	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	_check(copy.skill_pool == m.skill_pool and copy.skills == m.skills, "the pool and the skills kept in a save")
+	var old := m.to_dict()
+	old.erase("skill_pool")
+	old["talents"] = ["sword_drills"] + old["skills"]
+	old.erase("skills")
+	old["talent_points"] = 2
+	old.erase("skill_points")
+	var first_load := Combatant.from_dict(old)
+	_check(first_load.skills.has("sword_drills") and first_load.skill_points == 2, "an older save's talents and points load as skills")
+	_check(first_load.skill_pool.has("sword_drills") and first_load.skill_pool == Combatant.from_dict(old).skill_pool,
+		"an older save draws a pool, the same each time, holding what they learned")
+	var kit := Combatant.create("raider", dice, true)
+	_check(kit.skill_pool.is_empty() and kit.in_pool("sword_drills"), "kits have no pool and may learn any open skill")

@@ -96,7 +96,7 @@ static func button(text: String, width: float) -> Button:
 	return b
 
 
-## Short button, for tight panels (talents, gear, stash).
+## Short button, for tight panels (skills, gear, stash).
 static func small_button(text: String, width: float, font_size := 14) -> Button:
 	var b := button(text, width)
 	b.custom_minimum_size.y = 28

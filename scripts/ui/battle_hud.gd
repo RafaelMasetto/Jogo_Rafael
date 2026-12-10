@@ -42,7 +42,7 @@ var _btn_end: Button
 var _btn_retreat: Button
 var _ability_box: HBoxContainer
 var _shield_label: Label
-var _talent_label: Label
+var _skill_label: Label
 var _injury_label: Label
 var _confirm_overlay: ColorRect
 var _tooltip: PanelContainer
@@ -254,19 +254,19 @@ func show_unit(u: BattleUnit) -> void:
 	if d.has_shield():
 		_shield_label.text = tr("%s: defense +%d, ranged +%d") % [GameData.item_name(d.gear("left_hand")), d.shield_defense(false), d.shield_defense(true)]
 		if u.shield_wall:
-			_shield_label.text += "  ·  " + tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.talent_mod("shield_wall"))
-	# Traits and talents (if any).
+			_shield_label.text += "  ·  " + tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.skill_mod("shield_wall"))
+	# Traits and skills (if any).
 	var trait_text := tr("Traits: %s") % d.trait_names() if not d.traits.is_empty() else ""
 	if d.has_trait("flight") and not d.can_fly():
 		trait_text += " " + tr("(too heavy to fly)")
 	elif u.free_steps > 0 and u.active:
 		trait_text += " " + tr("(%d free tile(s))") % u.free_steps
-	if not d.talents.is_empty():
-		trait_text += ("  ·  " if trait_text != "" else "") + tr("Talents: %s") % d.talent_names()
-	_talent_label.visible = trait_text != ""
-	_talent_label.text = trait_text
-	_talent_label.tooltip_text = d.traits_tooltip()
-	_talent_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	if not d.skills.is_empty():
+		trait_text += ("  ·  " if trait_text != "" else "") + tr("Skills: %s") % d.skill_names()
+	_skill_label.visible = trait_text != ""
+	_skill_label.text = trait_text
+	_skill_label.tooltip_text = d.traits_tooltip()
+	_skill_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_injury_label.visible = not d.injuries.is_empty()
 	_injury_label.text = tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj)))
 
@@ -311,7 +311,7 @@ func _stat_values(u: BattleUnit) -> Dictionary:
 ## Total defense (stat + shield + wall); in parentheses, how much of it comes from the shield.
 func _defense_text(u: BattleUnit, ranged: bool) -> String:
 	var d := u.data
-	var wall := GameData.SHIELD_WALL_BONUS + d.talent_mod("shield_wall") if u.shield_wall and d.has_shield() else 0
+	var wall := GameData.SHIELD_WALL_BONUS + d.skill_mod("shield_wall") if u.shield_wall and d.has_shield() else 0
 	var extra := d.shield_defense(ranged) + wall
 	var total := d.defense(ranged) + wall
 	if extra == 0:
@@ -547,9 +547,9 @@ func _build_side_panel() -> void:
 	_shield_label = UIStyle.wrapped_label("", 13, Color(0.7, 0.82, 0.95))
 	_shield_label.visible = false
 	col.add_child(_shield_label)
-	_talent_label = UIStyle.wrapped_label("", 13, Color(0.85, 0.78, 0.55))
-	_talent_label.visible = false
-	col.add_child(_talent_label)
+	_skill_label = UIStyle.wrapped_label("", 13, Color(0.85, 0.78, 0.55))
+	_skill_label.visible = false
+	col.add_child(_skill_label)
 	_injury_label = UIStyle.wrapped_label("", 13, UIStyle.BAD)
 	_injury_label.visible = false
 	col.add_child(_injury_label)
@@ -767,7 +767,7 @@ func _build_sheet_panel() -> void:
 const SHEET_WIDTH := 540.0
 
 
-## Anyone's full sheet (right click on them or their portrait): stats, gear, trait, talents and wounds.
+## Anyone's full sheet (right click on them or their portrait): stats, gear, trait, skills and wounds.
 ## It only shows: the fight goes on underneath.
 func open_sheet(u: BattleUnit) -> void:
 	if u == null or not is_instance_valid(u) or u.data == null:
@@ -821,7 +821,7 @@ func open_sheet(u: BattleUnit) -> void:
 		if summary != "":
 			_sheet_box.add_child(UIStyle.wrapped_label(summary, 13, UIStyle.MUTED))
 	if u.shield_wall and d.has_shield():
-		_sheet_box.add_child(UIStyle.wrapped_label(tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.talent_mod("shield_wall")), 13, Color(0.7, 0.82, 0.95)))
+		_sheet_box.add_child(UIStyle.wrapped_label(tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.skill_mod("shield_wall")), 13, Color(0.7, 0.82, 0.95)))
 
 	_sheet_box.add_child(HSeparator.new())
 	if not d.traits.is_empty():
@@ -832,13 +832,13 @@ func open_sheet(u: BattleUnit) -> void:
 			if id == "flight" and not d.can_fly():
 				line += " " + tr("(too heavy to fly)")
 			_sheet_box.add_child(UIStyle.wrapped_label(line, 12, UIStyle.MUTED))
-	if d.talents.is_empty():
-		_sheet_box.add_child(UIStyle.wrapped_label(tr("No talents yet."), 13, UIStyle.MUTED))
+	if d.skills.is_empty():
+		_sheet_box.add_child(UIStyle.wrapped_label(tr("No skills yet."), 13, UIStyle.MUTED))
 	else:
-		_sheet_box.add_child(UIStyle.label(tr("Talents"), 16, UIStyle.GOLD))
-		for id in d.talents:
-			var line := "%s — %s" % [GameData.talent_name(id), GameData.talent_desc(id)]
-			_sheet_box.add_child(UIStyle.wrapped_label(line, 13, Color(0.85, 0.78, 0.55) if d.talent_active(id) else UIStyle.MUTED))
+		_sheet_box.add_child(UIStyle.label(tr("Skills"), 16, UIStyle.GOLD))
+		for id in d.skills:
+			var line := "%s — %s" % [GameData.skill_name(id), GameData.skill_desc(id)]
+			_sheet_box.add_child(UIStyle.wrapped_label(line, 13, Color(0.85, 0.78, 0.55) if d.skill_active(id) else UIStyle.MUTED))
 	if not d.injuries.is_empty():
 		_sheet_box.add_child(UIStyle.wrapped_label(tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj))), 13, UIStyle.BAD))
 	var hint := UIStyle.label(tr("Click anywhere or press Esc to close."), 13, UIStyle.MUTED)

@@ -42,7 +42,9 @@ extends RefCounted
 ## v22: traits (step 12b): each combatant's "traits"; older saves roll them on load, seeded by the name (see
 ## Combatant.from_dict).
 ## v23: Prowess (step 12c): each company member's "prowess"; older saves roll it on load, seeded by the name.
-const SAVE_VERSION := 23
+## v24: skills instead of talents (step 12d): "skills", "skill_points" (older saves' "talents" and "talent_points" are
+## read too) and each company member's own "skill_pool"; older saves draw a pool on load, seeded by the name.
+const SAVE_VERSION := 24
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

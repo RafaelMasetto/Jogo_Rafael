@@ -136,7 +136,7 @@ func refresh_roster() -> void:
 	# Only redraws when something visible changed (health, level, gear...).
 	var sig := ""
 	for m in Game.company:
-		sig += "%s:%d/%d:%d:%d:%d:%s:%d;" % [m.display_name, m.hp, m.max_hp, m.level, m.level_ups, m.talent_points,
+		sig += "%s:%d/%d:%d:%d:%d:%s:%d;" % [m.display_name, m.hp, m.max_hp, m.level, m.level_ups, m.skill_points,
 			str(m.equipment), m.injuries.size()]
 	if sig == _roster_signature:
 		return
@@ -154,7 +154,7 @@ func refresh_roster() -> void:
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_theme_constant_override("separation", 0)
-		var merc_pending := merc.level_ups > 0 or merc.talent_points > 0
+		var merc_pending := merc.level_ups > 0 or merc.skill_points > 0
 		var mark := "  ▲" if merc_pending else ""
 		# Trimmed, not plain: a long name or a list of injuries must not widen the side panel.
 		info.add_child(UIStyle.trimmed_label(merc.display_name + mark, 13, UIStyle.GOLD if merc_pending else UIStyle.TEXT))
@@ -578,7 +578,7 @@ func modal_back() -> void:
 
 
 ## Company screen. "back" closes the screen (back to the map or the town); "open_tree" starts on the
-## talent tree.
+## skill tree.
 func show_company(back: Callable, start_index := 0, open_tree := false) -> void:
 	_open_modal(CompanyScreen.PANEL_SIZE, "company")
 	_back = back

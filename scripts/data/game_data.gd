@@ -59,7 +59,7 @@ const COVER_PENALTY := 10
 ## Weapons. "price" is the market price; "sprite" is the 16x20 drawing used (see PixelArt);
 ## "art" is the PixelLab picture in assets/units/weapons/ held by paper-doll figures, and "art_tint"
 ## recolours it (see Paperdoll._tint: "steel" turns a rusted picture into clean metal, a stand-in).
-## "family" is the weapon type the talent tree works with (see WEAPON_FAMILIES and TALENT_BRANCHES).
+## "family" is the weapon type the skill tree works with (see WEAPON_FAMILIES and SKILL_BRANCHES).
 const WEAPONS := {
 	"sword": {
 		"name": "Sword",
@@ -443,7 +443,7 @@ const WEAPONS := {
 ## Body armor ("chest"), helmets ("head") and shields ("left_hand"). The armor of each piece is added up and
 ## taken off the damage received. "weight" lowers Initiative (who acts first).
 ## "look" is the helmet's appearance (see PixelArt.unit_texture).
-## Body armor "type": "light" or "heavy", for the talent tree (no body armor counts as light).
+## Body armor "type": "light" or "heavy", for the skill tree (no body armor counts as light).
 const ARMORS := {
 	"gambeson": {"slot": "chest", "name": "Padded gambeson", "type": "light", "armor": 1, "weight": 0, "price": 40},
 	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 2, "weight": 3, "price": 100},
@@ -519,7 +519,7 @@ const UPGRADES := {
 ## "resolve": Resolve (resistance to fear; see morale checks above).
 ## "title_female": the title of a woman of the kit, where English has one ("Swordswoman");
 ## other languages give every title a woman's form (see Loc.tg).
-## "talents": talents that come with the kit (e.g. the chief knows War Cry).
+## "skills": skills that come with the kit (e.g. the chief knows War Cry).
 ## "initiative" already counts the weight of that gear (e.g. 111 - 11 of weight = 100 in battle).
 ## "look": appearance details that do not come from items (mask, plume).
 ## "loot": average gold the enemy leaves when defeated.
@@ -570,7 +570,7 @@ const KITS := {
 		"accessory": "bone_amulet",  # +10 Resolve: 50 + 10, as brave as before the amulet
 		"hp": 55, "melee": 65, "ranged": 20,
 		"defense": 15, "ranged_defense": 15, "initiative": 103, "resolve": 50,
-		"loot": 80, "leader": true, "talents": ["war_cry"],
+		"loot": 80, "leader": true, "skills": ["war_cry"],
 		"look": {"mask": true, "plume": true},
 	},
 	# ---- Allies: they fight beside the company, driven by the AI, and are never hired (see Allies).
@@ -670,7 +670,7 @@ const KITS := {
 		"right_hand": "orc_axe", "chest": "chainmail", "head": "helmet", "left_hand": "wooden_shield",
 		"hp": 66, "melee": 70, "ranged": 15,
 		"defense": 10, "ranged_defense": 10, "initiative": 104, "resolve": 65,
-		"loot": 90, "leader": true, "talents": ["war_cry"],
+		"loot": 90, "leader": true, "skills": ["war_cry"],
 		"look": {"plume": true},
 	},
 	# ---- Goblins: fast and weak, but many.
@@ -696,7 +696,7 @@ const KITS := {
 		"right_hand": "goblin_spear", "chest": "leather_armor", "head": "helmet", "left_hand": "wooden_shield",
 		"hp": 38, "melee": 60, "ranged": 30,
 		"defense": 15, "ranged_defense": 15, "initiative": 115, "resolve": 45,
-		"loot": 50, "leader": true, "talents": ["war_cry"],
+		"loot": 50, "leader": true, "skills": ["war_cry"],
 		"look": {},
 	},
 	# ---- Undead: fearless (they never waver or flee). Arrows pass through bones.
@@ -957,7 +957,7 @@ const RACES := {
 ## Traits (step 12b, docs/characters.md): lasting quirks everyone is born with. Every person rolls COMMON_TRAITS
 ## of the common ones (race false) and gets their race's "fixed_traits", plus each of its "chance_traits" that
 ## comes up. "kind": "good", "bad" or "neutral" (its colour on the sheet). "excludes": traits it never comes with.
-## "mods": bonuses that always count, through Combatant.talent_mod (the TALENT_MOD_KEYS, plus "melee_hit" and
+## "mods": bonuses that always count, through Combatant.skill_mod (the SKILL_MOD_KEYS, plus "melee_hit" and
 ## "ranged_hit": to hit with one kind of attack only; "xp" and "wage": percent). "stats": added to the sheet once,
 ## when the trait is given (max_hp, max_ap). Anything else is its own rule (search for has_trait("...")).
 const TRAITS := {
@@ -1117,21 +1117,21 @@ static func _pick_stars(rng: RandomNumberGenerator) -> int:
 			return i + 1
 	return 1
 
-## Weapon types ("family" on each weapon) as the talent tree and the item lists name them.
+## Weapon types ("family" on each weapon) as the skill tree and the item lists name them.
 const WEAPON_FAMILIES := {
 	"sword": "Sword", "spear": "Spear", "axe": "Axe", "mace": "Blunt weapon", "dagger": "Dagger",
 	"bow": "Bow", "crossbow": "Crossbow", "natural": "Natural weapon",
 }
 
-## Talent tree: each level the mercenary gets 1 point to learn a talent. Talents sit in branches of
-## 3 tiers; a tier needs the level in TALENT_TIER_LEVELS and the tier before it in the same branch.
-## A branch's "when" says what turns its talents' "mods" on:
+## Skill tree: each level the mercenary gets 1 point to learn a skill. Skills sit in branches of
+## 3 tiers; a tier needs the level in SKILL_TIER_LEVELS and the tier before it in the same branch.
+## A branch's "when" says what turns its skills' "mods" on:
 ##   a weapon family or a list of them (wielding that type of weapon), "light" / "heavy" (wearing that body armor;
 ##   none counts as light), "shield" (carrying one) or "" (always).
 ## "group" places the branch on the tree screen; "hint" is its tooltip.
-const TALENT_TIER_LEVELS := [2, 4, 6]
-const TALENT_GROUPS := {"weapons": "Weapons", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
-const TALENT_BRANCHES := {
+const SKILL_TIER_LEVELS := [2, 4, 6]
+const SKILL_GROUPS := {"weapons": "Weapons", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
+const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
 	"spears": {"name": "Spears", "group": "weapons", "when": "spear", "hint": "Works while wielding a spear."},
 	"axes": {"name": "Axes", "group": "weapons", "when": "axe", "hint": "Works while wielding an axe or a cleaver."},
@@ -1178,13 +1178,13 @@ const TALENT_BRANCHES := {
 	"race_winged": {"name": "Winged", "group": "heritage", "when": "", "race": "winged", "hint": "Only someone of this race learns these. Always works."},
 }
 
-## Talents: "branch", "tier" (1 to 3), name and description. "mods" are bonuses that count while the
-## branch works (see Combatant.talent_mod): hit, free_hit, flank_hit (to hit; free attacks; against a
+## Skills: "branch", "tier" (1 to 3), name and description. "mods" are bonuses that count while the
+## branch works (see Combatant.skill_mod): hit, free_hit, flank_hit (to hit; free attacks; against a
 ## target an ally already stands next to), damage, pierce (armor ignored), attack_ap, defense,
 ## ranged_defense, armor, initiative, resolve, free_steps (free tiles each turn), shield_wall (extra
 ## Shield Wall bonus), shield_cut (% of the target's shield ignored) and guard (Defense for adjacent allies).
-## Talents without "mods" have their own rules (search for has_talent("...")).
-const TALENTS := {
+## Skills without "mods" have their own rules (search for has_skill("...")).
+const SKILLS := {
 	# Swords
 	"sword_drills": {"branch": "swords", "tier": 1, "name": "Sword drills", "desc": "+5 to hit with swords.", "mods": {"hit": 5}},
 	"parry": {"branch": "swords", "tier": 2, "name": "Parry", "desc": "+5 Defense while wielding a sword.", "mods": {"defense": 5}},
@@ -1311,10 +1311,10 @@ const TALENTS := {
 	"diving_strike": {"branch": "race_winged", "tier": 2, "name": "Diving strike", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
 	"wind_rider": {"branch": "race_winged", "tier": 3, "name": "Wind rider", "desc": "+10 Ranged Def.", "mods": {"ranged_defense": 10}},
 }
-## The talent "mods" the rules know (a test checks every talent uses only these).
-const TALENT_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
+## The skill "mods" the rules know (a test checks every skill uses only these).
+const SKILL_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
 	"ranged_defense", "armor", "initiative", "resolve", "free_steps", "shield_wall", "shield_cut", "guard"]
-## No attack gets cheaper than this, whatever the talents.
+## No attack gets cheaper than this, whatever the skills.
 const MIN_ATTACK_AP := 2
 
 # ---------------------------------------------------------------- battle abilities
@@ -1323,10 +1323,10 @@ const MIN_ATTACK_AP := 2
 ## to Defense and Ranged Def. (besides the shield itself).
 const SHIELD_WALL_AP := 4
 const SHIELD_WALL_BONUS := 15
-## War Cry (talent): AP and range in tiles.
+## War Cry (skill): AP and range in tiles.
 const WAR_CRY_AP := 5
 const WAR_CRY_RANGE := 3
-## Talents with numbers.
+## Skills with numbers.
 const FREE_ATTACK_DODGE := 25     # Fleet-footed
 const FREE_ATTACK_SENTINEL := 15  # Sentinel
 const EXECUTIONER_BONUS := 0.3    # Executioner
@@ -1356,7 +1356,7 @@ const LEGACY_IDS := {
 	# injuries
 	"costelas": "broken_ribs", "braco": "wounded_arm", "perna": "wounded_leg",
 	"concussao": "concussion", "olho": "swollen_eye",
-	# talents
+	# skills
 	"robusto": "sturdy", "aprendiz": "quick_learner", "costas_largas": "broad_back",
 	"pes_ligeiros": "fleet_footed", "escudeiro": "shieldbearer", "tiro_por_cima": "arcing_shot",
 	"destemido": "fearless", "sentinela": "sentinel", "olho_de_aguia": "eagle_eye",
@@ -1437,8 +1437,8 @@ static func faction_name(faction_id: String) -> String:
 	return Loc.t(str(faction(faction_id)["name"]))
 
 
-static func talent_desc(id: String) -> String:
-	return Loc.t(str(TALENTS.get(id, {}).get("desc", "")))
+static func skill_desc(id: String) -> String:
+	return Loc.t(str(SKILLS.get(id, {}).get("desc", "")))
 
 
 static func sell_price(id: String) -> int:
@@ -1474,58 +1474,50 @@ static func item_summary(id: String) -> String:
 	return text
 
 
-static func talent_name(id: String) -> String:
-	var name := str(TALENTS.get(id, {}).get("name", ""))
+static func skill_name(id: String) -> String:
+	var name := str(SKILLS.get(id, {}).get("name", ""))
 	return Loc.t(name) if name != "" else id
 
 
-static func talent_branch(id: String) -> String:
-	return str(TALENTS.get(id, {}).get("branch", ""))
+static func skill_branch(id: String) -> String:
+	return str(SKILLS.get(id, {}).get("branch", ""))
 
 
-static func talent_tier(id: String) -> int:
-	return int(TALENTS.get(id, {}).get("tier", 0))
+static func skill_tier(id: String) -> int:
+	return int(SKILLS.get(id, {}).get("tier", 0))
 
 
-## Level a talent unlocks at (99 for an unknown one).
-static func talent_tier_level(id: String) -> int:
-	var tier := talent_tier(id)
-	if tier < 1 or tier > TALENT_TIER_LEVELS.size():
+## Level a skill unlocks at (99 for an unknown one).
+static func skill_tier_level(id: String) -> int:
+	var tier := skill_tier(id)
+	if tier < 1 or tier > SKILL_TIER_LEVELS.size():
 		return 99
-	return int(TALENT_TIER_LEVELS[tier - 1])
+	return int(SKILL_TIER_LEVELS[tier - 1])
 
 
-## The talent of a branch at a tier ("" if none).
-static func branch_talent(branch: String, tier: int) -> String:
-	for id in TALENTS:
-		if TALENTS[id]["branch"] == branch and int(TALENTS[id]["tier"]) == tier:
+## The skill of a branch at a tier ("" if none).
+static func branch_skill(branch: String, tier: int) -> String:
+	for id in SKILLS:
+		if SKILLS[id]["branch"] == branch and int(SKILLS[id]["tier"]) == tier:
 			return id
 	return ""
 
 
-## The talent that must be learned before this one: the tier below in the same branch ("" for tier 1).
-static func talent_prereq(id: String) -> String:
-	var tier := talent_tier(id)
-	if tier <= 1:
-		return ""
-	return branch_talent(talent_branch(id), tier - 1)
-
-
 static func branch_name(branch: String) -> String:
-	return Loc.t(str(TALENT_BRANCHES.get(branch, {}).get("name", branch)))
+	return Loc.t(str(SKILL_BRANCHES.get(branch, {}).get("name", branch)))
 
 
 static func branch_hint(branch: String) -> String:
-	return Loc.t(str(TALENT_BRANCHES.get(branch, {}).get("hint", "")))
+	return Loc.t(str(SKILL_BRANCHES.get(branch, {}).get("hint", "")))
 
 
-static func talent_group_name(group: String) -> String:
-	return Loc.t(str(TALENT_GROUPS.get(group, group)))
+static func skill_group_name(group: String) -> String:
+	return Loc.t(str(SKILL_GROUPS.get(group, group)))
 
 
-## Branches of a group ("weapons", "armor", "roles"), in TALENT_BRANCHES order.
+## Branches of a group ("weapons", "armor", "roles"), in SKILL_BRANCHES order.
 static func group_branches(group: String) -> Array:
-	return TALENT_BRANCHES.keys().filter(func(b): return TALENT_BRANCHES[b]["group"] == group)
+	return SKILL_BRANCHES.keys().filter(func(b): return SKILL_BRANCHES[b]["group"] == group)
 
 
 static func weapon_family_name(family: String) -> String:

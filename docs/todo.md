@@ -7,20 +7,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 12e, more backgrounds, traits and skills (2026-12-09, done before 12d at the owner's
-  choice; no new save version); before it 12c, Prowess (save version 23), 12b, traits, and 12a, backgrounds.
+- **Last finished:** step 12d, skills and the personal pool (2026-12-09, save version 24); before it 12e (more
+  backgrounds, traits and skills, done first at the owner's choice), 12c, Prowess, 12b, traits, and 12a, backgrounds.
 - **In progress:** nothing half done in the game code.
 - **Also finished:** steps 10b and 10c (2026-12-09): the human man's figure is animated in battle (idle, walk,
   recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); every other set breathes as
   before. Attacks and deaths stay tweens (the owner's choice), to be made better in 10e.
 - **Next:** 10d (the other 13 masters' animations, about 40 PixelLab generations, waits for the owner's yes), 10e
   (better attack and death tweens, free) and 10f (the battle view at 2x and a test battlefield). In the game
-  code: **step 12d, skills and the personal pool** (the design of all of step 12 is `docs/characters.md`). The art still missing
+  code: **step 12f, skills that do things** (battle abilities such as an aimed shot or a shield bash, painted
+  icons; the design of all of step 12 is `docs/characters.md`). The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
-- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c, 12a to 12c and 12e (the
-  tavern's backgrounds, prices, traits and Prowess, levelling up with Prowess, the tree's background and race
-  branches, a new campaign's company, an old save loading). Worth a battle to
+- **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c and 12a to 12e (the
+  tavern's backgrounds, prices, traits and Prowess, levelling up with Prowess, each character's own skill tree, a new campaign's company, an old save loading). Worth a battle to
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
   slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve);
@@ -333,6 +333,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     trait *Parrudo* (the Sturdy talent is *Robusto*);
   - a human sellsword has 56 skills open to them (51 basic, 2 of the background, 3 of the race), more than the
     largest pool (40); the progression test at 2936 checks.
+- **Step 12d: skills and the personal pool** (save version 24, `Combatant.skill_pool`):
+  - talents are now **skills** everywhere: the game's texts in both languages (*habilidades* in Portuguese), the
+    code (`SKILLS`, `skill_mod`, `learn_skill`...), the saves (`"skills"`, `"skill_points"`; older saves'
+    `"talents"` and `"talent_points"` still load) and `--open-menu=skills`;
+  - each company member draws their own pool at birth (`Combatant.roll_skill_pool`): the background's size (18
+    to 40), always their background's and race's skills, the rest basic skills with the background's suggested
+    branches three times as likely, and at least five of the first tier; only the pool can be learned; kits
+    (enemies, allies) have none and may learn any open skill;
+  - only the level gates a skill: none needs the one before it;
+  - the tree shows only their pool, a column for each level, empty places for skills they lack, no arrows;
+  - older saves draw a pool on load, seeded by the name, holding every skill already learned;
+  - the progression test at 3024 checks (pool sizes, contents, rules, saves, the tree).
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -534,7 +546,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**12c. Prowess.**~~ Done (see *Done*). 3 to 5 stats with 1 to 3 stars, weighted by background; a stat's rise on a level up
       comes from its stars (★ 1-2, ★★ 2-3, ★★★ 3-4; none, the base rise). Stars on the sheet, in the tavern and
       on the level-up buttons;
-    - **12d. Skills and the personal pool.** Talents are renamed Skills in the game and the code (the saves keep
+    - ~~**12d. Skills and the personal pool.**~~ Done (see *Done*). Talents are renamed Skills in the game and the code (the saves keep
       reading the old field). Basic, background and race skills; at creation each character draws their pool
       (as many as the background allows); a skill needs only its level, not the one before it. The tree screen
       shows the character's own pool;

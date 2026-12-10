@@ -117,8 +117,8 @@ func _ready() -> void:
 		if Game.open_menu == "market":
 			Game.open_menu = ""
 			hud.show_market(world.towns[0])
-	elif Game.open_menu == "company" or Game.open_menu == "talents":
-		var tree := Game.open_menu == "talents"
+	elif Game.open_menu == "company" or Game.open_menu == "skills":
+		var tree := Game.open_menu == "skills"
 		Game.open_menu = ""
 		open_company(tree)
 	elif Game.open_menu == "quest":
@@ -356,7 +356,7 @@ func _on_escape() -> void:
 
 # ------------------------------------------------------------------ company
 
-## "open_tree": start on the talent tree (for --open-menu=talents).
+## "open_tree": start on the skill tree (for --open-menu=skills).
 func open_company(open_tree := false) -> void:
 	if modal_open or Game.game_over:
 		return

@@ -172,14 +172,18 @@ or just open `project.godot` in an installed Godot 4.7.
   It is random, but each background weights the stats its people tend to be gifted in (a hunter's Aim, a
   monk's Resolve, a thief's Initiative). One gift in two has one star, one in three two, one in eight three
   (`GameData.PROWESS_RISE`, `roll_prowess`).
-- **Talent tree**: each level also gives **1 talent point**. After spending the stats, *Open talent tree*
-  (or the *Talent tree* button on the sheet, any time) shows **17 basic branches of 3 talents** (weapons, two-handed weapons, armor, shields and roles such as
-  Duelist, Survivor, Leadership and Footwork), plus **their background's branch** (2 talents) and **their race's**
-  (3 talents): nobody sees another background's or race's. Talents unlock at levels 2, 4 and 6; a talent needs
-  the one before it in its branch. Weapon branches work only while wielding that type of weapon (the two-handed
+- **Skill tree**: each level also gives **1 skill point**. After spending the stats, *Open skill tree*
+  (or the *Skill tree* button on the sheet, any time) shows **their own skill pool** (skills were called talents
+  before step 12d). Each character draws it when born: as many skills as their background allows (from 18 for a
+  beggar to 40 for a sellsword), always holding their background's branch (2 skills) and their race's (3), the
+  rest drawn from the 51 basic skills in 17 branches (weapons, two-handed weapons, armor, shields and roles such
+  as Duelist, Survivor, Leadership and Footwork), the branches their background suits three times as likely, and
+  at least five of the first tier. So two farmers have different trees, and nobody learns another
+  background's or race's skills. Skills unlock at levels 2, 4 and 6, and **only the level gates them**: none needs
+  the one before it. Weapon branches work only while wielding that type of weapon (the two-handed
   branch with any two-handed one), armor branches only in that armor (or with a shield), and the role,
-  background and race branches always. Some talents raise a stat once (Second wind: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
-  branches the gear in use turns on. Talents that the current gear switches off are greyed out.
+  background and race branches always. Some skills raise a stat once (Second wind: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
+  branches the gear in use turns on. Skills that the current gear switches off are greyed out.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of
   every piece adds up and is taken off every blow received, but the **weight** of everything worn lowers
@@ -249,7 +253,7 @@ turn standing still, but armor takes more off its weak blows.
 | Silver ring | Initiative +10 | 160 |
 | Bronze medallion | Resolve +15, Initiative +5 | 280 |
 
-| Talent tree | Works | Level 2 | Level 4 | Level 6 |
+| Skill tree | Works | Level 2 | Level 4 | Level 6 |
 |---|---|---|---|---|
 | Swords | with a sword | Sword drills: +5 to hit | Parry: +5 Defense | Flurry: attacks cost 1 AP less |
 | Spears | with a spear | Spear drills: +5 to hit | Keep at bay: free attacks +15 to hit | Impale: ignores 2 armor |
@@ -323,7 +327,7 @@ but their race's. In Portuguese they take the woman's form (*Parruda*, *Sortuda*
 |---|---|---|
 | Tough (+5 Health), Brave (+10 Resolve), Quick (+10 Initiative), Farsighted (+5 to hit with bows), Bright (+15% XP), Athletic (first tile each turn free), Iron Lungs (+1 AP), Iron Jaw (no morale check when badly wounded), Lucky (+3 to both Defenses), Strong (+1 damage), Steady (+3 to hit with bows, +5 Resolve), Frugal (a quarter less pay) | Frail (−5 Health), Craven (−10 Resolve), Slow (−10 Initiative), Shortsighted (−10 to hit with bows), Dimwitted (−15% XP), Clumsy (−5 to hit), Weak (−1 damage), Greedy (a quarter more pay) | Reckless (+5 to hit in melee, −5 Defense), Cautious (+5 Defense, −5 to hit in melee), Hot-headed (+5 to hit in melee, −5 Resolve), Nervous (+5 Initiative, −5 Resolve) |
 
-Traits work like talents that always count (`Combatant.talent_mod` adds them); Tough, Frail and Iron Lungs change
+Traits work like skills that always count (`Combatant.skill_mod` adds them); Tough, Frail and Iron Lungs change
 the sheet once, at birth. The table is `GameData.TRAITS`.
 
 - **Flight** (winged): flies over rocks, trees and other people, but cannot stop on top of them.
@@ -375,20 +379,22 @@ Stronger warbands are bigger, bring their chief and come with better gear more o
 - If the company is wiped out, the autosave is still the one from before the last battle.
 - The files live in `%APPDATA%\Godot\app_userdata\Lâminas de Aluguel\saves\` (JSON, you can open them in Notepad).
 - Saves from older versions still open: members of a class with a shield get theirs, each level
-  already gained becomes a talent point to choose, everyone becomes human and each town gets its people.
+  already gained becomes a skill point to choose, everyone becomes human and each town gets its people.
 - Version 6 translated the game to English; older saves are migrated automatically.
 - Version 7 added the world settings, climate, rivers, settlement kinds and noble houses. Older saves load as
   the old 56x36 temperate map, with every town a free town.
 - Version 21 took the classes away (step 12a): the company's swordsmen and spearmen load as retired mercenaries
-  and its archers as hunters, with the stats, gear, level and talents they had.
+  and its archers as hunters, with the stats, gear, level and skills they had.
 - Version 22 added traits (step 12b): older saves roll each person's race and common traits when they load, the
   same every time (seeded by the name); Tough, Frail and Iron Lungs change their sheet then.
 - Version 23 added Prowess (step 12c): older saves roll it for the company when they load, the same every time.
+- Version 24 renamed talents to skills and gave each company member a skill pool (step 12d): older saves draw
+  one when they load, the same every time, holding every skill already learned.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with
   a look picked from their name (the same one every time).
-- Version 10 added the talent tree. Talents learned before it are kept, even a level-4 or level-6 talent without
+- Version 10 added the skill tree. Skills learned before it are kept, even a level-4 or level-6 skill without
   the one before it in its branch.
 - Version 11 gave contracts a deadline, the settlement that pays and rumours about the warband. A contract in an
   older save gets a fresh deadline from the day it is loaded.
@@ -448,7 +454,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 | Attack the picked enemy (or the one under the mouse) | `Enter` |
 | See hit chance / damage | Hover over the enemy (out of reach: the path to strike it from, and the AP left) |
 | Everyone's odds and the enemies' reach | Hold `Alt` |
-| A unit's full sheet (gear, trait, talents, wounds) | Right click on it or on its portrait in the turn order (`Esc` or any click closes it) |
+| A unit's full sheet (gear, trait, skills, wounds) | Right click on it or on its portrait in the turn order (`Esc` or any click closes it) |
 | Wait (move your turn to the end of the round) | `W` or the *Wait* button |
 | End turn | `Space` or the *End turn* button |
 | Hurry the enemies' and allies' turns | Hold `Space` while they act |
@@ -522,7 +528,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 - **Shield Wall** (anyone with a shield; 4 AP, 2 with *Shieldbearer*): **+15%** Defense and Ranged Def.
   until their next turn. A small blue shield shows next to the health bar. Whoever flees drops the wall,
   and the war axe ignores it.
-- **War Cry** (talent; 5 AP, once per battle): they and allies within 3 tiles improve one step
+- **War Cry** (skill; 5 AP, once per battle): they and allies within 3 tiles improve one step
   of morale (fleeing → shaken → steady). The **raider chief**, the **orc warlord** and the **goblin boss**
   already know how to cry out.
 - The AI raises the wall when it has AP to spare and an enemy within 4 tiles, and cries out when several nearby allies waver.
@@ -576,9 +582,9 @@ scenes/world_map.tscn         world map
 scenes/battle.tscn            battle
 scripts/
   autoload/game.gd            campaign state: company, gold, time, contracts, scene changes, save/load
-  data/game_data.gd           weapons, armor, shields, backgrounds, kits, races, enemy factions, XP, talents, morale,
+  data/game_data.gd           weapons, armor, shields, backgrounds, kits, races, enemy factions, XP, skills, morale,
                               injuries, prices, names  ← balancing lives here
-  data/combatant.gd           a combatant's sheet (stats, gear and shield, XP, levels and talents, injuries, wage)
+  data/combatant.gd           a combatant's sheet (stats, gear and shield, XP, levels and skills, injuries, wage)
   data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
   data/contract_types.gd      the kinds of contract: who posts them, their pay, their markers
   data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
@@ -610,7 +616,7 @@ scripts/
   ui/save_slots_list.gd       list of save slots (main menu and pause menu)
   ui/options_view.gd          the Options window (main menu and pause menu)
   ui/world_hud.gd             world map interface (includes the pause menu)
-  ui/company_screen.gd        company screen (gear, stash, leveling up, the talent tree)
+  ui/company_screen.gd        company screen (gear, stash, leveling up, the skill tree)
   ui/market_view.gd           town markets
   ui/quest_view.gd            the contracts journal (`J`)
   ui/relations_view.gd        the Glory and relations window (`H`)
@@ -640,7 +646,7 @@ tests/progression_test.tscn   automated test of XP, levels, gear (the seven slot
                               figures (every look, armor and helmet shows, breathing, the animations: every layer
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the
                               list of art still missing
-tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, talents,
+tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, skills,
                               races (flight, gallop, thick skin, forest-born), retreat, allies and the militia,
                               heavy blows, each man's deeds and the log's links to units
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
@@ -660,9 +666,9 @@ To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` 
 line in `Paperdoll.BODY_ART` / `HEAD_ART` for armor; the code drawings in `PixelArt.WEAPON_SPRITES` /
 `BODY_ARMOR_SPRITES` / `SHIELD_SPRITES` are used by centaurs).
 A weapon with `"two_handed": true` is two-handed; with `"ignores_shield": true`, it splits shields.
-A new talent is an entry in `GameData.TALENTS` with its branch and tier. A bonus that is only a number goes in
-its `"mods"` (the keys in `GameData.TALENT_MOD_KEYS`, applied through `Combatant.talent_mod()`); anything else
-needs its own rule (search for `has_talent`). A new branch is an entry in `GameData.TALENT_BRANCHES`: its
+A new skill is an entry in `GameData.SKILLS` with its branch and tier. A bonus that is only a number goes in
+its `"mods"` (the keys in `GameData.SKILL_MOD_KEYS`, applied through `Combatant.skill_mod()`); anything else
+needs its own rule (search for `has_skill`). A new branch is an entry in `GameData.SKILL_BRANCHES`: its
 `"when"` is a weapon type (the `"family"` on each weapon), `"light"`, `"heavy"`, `"shield"` or `""` (always).
 Backgrounds list the branches that suit them in `"branches"`.
 
@@ -832,7 +838,7 @@ Each part of the campaign knows how to convert itself for the save with `to_dict
 
 The code, comments and data are written in English. Every text players see goes through `tr("...")` (in
 methods) or `Loc.t("...")` (in static functions); the data tables stay in English and are translated where they
-are shown (`GameData.item_name()`, `Combatant.title()`, `talent_name()`...). The translations live in
+are shown (`GameData.item_name()`, `Combatant.title()`, `skill_name()`...). The translations live in
 `locale/<language>.po` (gettext: `msgid` is the English text, `msgstr` the translation), registered in
 `project.godot` under `[internationalization]`.
 
@@ -882,8 +888,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--new-game`: skips the main menu and starts a new campaign
 - `--load=SLOT`: skips the menu and loads a save (`autosave`, `slot_1`, `slot_2`, `slot_3`)
 - `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
-- `--open-menu=pause|save|load|company|talents|quest|setup|options`: opens that window on startup (useful with
-  `--screenshot`); `talents` opens the company window on the talent tree; `quest` opens the contracts journal;
+- `--open-menu=pause|save|load|company|skills|quest|setup|options`: opens that window on startup (useful with
+  `--screenshot`); `skills` opens the company window on the skill tree; `quest` opens the contracts journal;
   `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
@@ -919,8 +925,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--contract-types=A,B` with `--take-contract`: only offers of those kinds, one of each (warband, hunt, bounty,
   lair, stolen, rescue, caravan, escort, cargo, defense): `-- --new-game --take-contract=3 --contract-types=bounty,lair,rescue --open-menu=quest`
 - `--grant-xp=N`: a new campaign starts with N XP for every mercenary (450 XP is level 4, 1000 is level 6), to
-  try level-ups and the talent tree without grinding battles; for example
-  `-- --new-game --grant-xp=800 --open-menu=talents`
+  try level-ups and the skill tree without grinding battles; for example
+  `-- --new-game --grant-xp=800 --open-menu=skills`
 - `--window-size=WxH`: opens a window of that size this time only, ignoring the saved display settings (with
   `--screenshot` too: the picture has that size)
 - `--ui-scale=F`: the interface size this time only (`1`, `0.9`, `0.8`, `0.7`); with `--screenshot` it is used
@@ -957,7 +963,7 @@ They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED`, `COMB
 always run in English, whatever language is chosen in Options. Run the save, progression, combat and contracts
 tests one after another, never at the same time: they share the test save folder.
 With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`
-(levels and talents to spend, reinforced shield, mail chausses and a medallion, a wounded member, full stash with a ring and an amulet) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
+(levels and skills to spend, reinforced shield, mail chausses and a medallion, a wounded member, full stash with a ring and an amulet) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
 With `-- --showcase`, the contracts test leaves a contract whose warband lost fighters in a retreat in slot 1 and
 a fulfilled one in slot 2, and three kinds of contract (a bounty, a lair to clear and a stolen treasure carried
 home) in slot 4: `... -- --save-dir=user://saves_teste --load=slot_1 --open-menu=quest`.

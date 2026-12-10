@@ -16,7 +16,7 @@ var kit_id := ""
 ## Race (id from GameData.RACES): no stats (step 12a); price, looks, names and race traits.
 var race_id := "human"
 ## Traits (GameData.TRAITS, step 12b): born with them; the race's and COMMON_TRAITS common ones. Their "stats" are
-## already in the sheet; their "mods" count through talent_mod().
+## already in the sheet; their "mods" count through skill_mod().
 var traits: Array = []
 ## Prowess (GameData.PROWESS_RISE, step 12c): stat -> stars (1 to 3), a natural gift that makes the stat rise more on
 ## a level up. Only the company has it (it is about levelling up): recruits roll it at birth.
@@ -53,9 +53,12 @@ var level := 1
 var xp := 0
 ## Levels gained that the player has not distributed yet (see apply_level_up()).
 var level_ups := 0
-## Learned talents (ids from GameData.TALENTS) and points still to spend (1 per level).
-var talents: Array = []
-var talent_points := 0
+## Learned skills (ids from GameData.SKILLS) and points still to spend (1 per level).
+var skills: Array = []
+var skill_points := 0
+## Their own skill pool (step 12d): the skills their tree holds, drawn at birth (roll_skill_pool), as many as their
+## background allows. Only these can be learned. Empty for kits (enemies, allies), who learn from every open branch.
+var skill_pool: Array = []
 ## Increase rolled for each stat on the next level up.
 ## It is saved: reloading the game does not change the roll.
 var level_rolls := {}
@@ -99,6 +102,7 @@ static func create_recruit(new_background_id: String, rng: RandomNumberGenerator
 	var gifts := RandomNumberGenerator.new()  # own dice, like the traits'
 	gifts.seed = hash([rng.state, new_background_id, "prowess"])
 	m.prowess = GameData.roll_prowess(new_background_id, gifts)
+	m.roll_skill_pool(gifts)  # the same own dice: the shared ones move on as before
 	m.hire_price = maxi(20, roundi(base_price(new_background_id, m.race_id) * (1.0 + PRICE_FOR_LUCK * luck)))
 	# Greedy and Frugal change what they ask each day, not to join.
 	m.wage = maxi(3, int(round(m.hire_price / 10.0 * (1.0 + m.trait_mod("wage") / 100.0))))
@@ -123,9 +127,9 @@ static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: boo
 	var r := GameData.race(m.race_id)
 	_roll_traits_for(m, rng, new_kit_id)
 	_dress(m, c, rng, new_kit_id)
-	for t in c.get("talents", []):
-		if GameData.TALENTS.has(t):
-			m.talents.append(t)
+	for t in c.get("skills", []):
+		if GameData.SKILLS.has(t):
+			m.skills.append(t)
 	m.max_hp = _vary(int(c["hp"]), rng)
 	m.hp = m.max_hp
 	m.melee_skill = _vary(int(c["melee"]), rng)
@@ -323,13 +327,13 @@ func is_object() -> bool:
 
 # ------------------------------------------------------------------ gear
 
-## Total armor (every slot's piece + the dwarves' thick skin + talents): taken off every blow received.
+## Total armor (every slot's piece + the dwarves' thick skin + skills): taken off every blow received.
 func total_armor() -> int:
 	var natural := int(GameData.KITS.get(kit_id, {}).get("natural_armor", 0))  # beasts' hide and chitin
 	var worn := 0
 	for id in equipment.values():
 		worn += int(GameData.item(id).get("armor", 0))
-	return worn + natural + talent_mod("armor")
+	return worn + natural + skill_mod("armor")
 
 
 ## Weight of everything worn, summed over every slot (weapons weigh nothing on initiative).
@@ -342,7 +346,7 @@ func gear_weight() -> int:
 
 ## Weight actually taken off initiative (Broad back cuts it in half).
 func weight_penalty() -> int:
-	if has_talent("broad_back"):
+	if has_skill("broad_back"):
 		return int(gear_weight() / 2.0)
 	return gear_weight()
 
@@ -355,14 +359,14 @@ func gear_bonus(stat: String) -> int:
 	return total
 
 
-## Initiative used in battle: the base minus the gear weight, plus talents and accessories.
+## Initiative used in battle: the base minus the gear weight, plus skills and accessories.
 func current_initiative() -> int:
-	return initiative - weight_penalty() + talent_mod("initiative") + gear_bonus("initiative")
+	return initiative - weight_penalty() + skill_mod("initiative") + gear_bonus("initiative")
 
 
-## Resolve for morale checks: the stat plus talents that depend on the gear (Unyielding) and accessories.
+## Resolve for morale checks: the stat plus skills that depend on the gear (Unyielding) and accessories.
 func current_resolve() -> int:
-	return resolve + talent_mod("resolve") + gear_bonus("resolve")
+	return resolve + skill_mod("resolve") + gear_bonus("resolve")
 
 
 func has_shield() -> bool:
@@ -374,15 +378,15 @@ func shield_defense(ranged: bool) -> int:
 	if not has_shield():
 		return 0
 	var value := int(GameData.item(gear("left_hand")).get("ranged_defense" if ranged else "defense", 0))
-	if has_talent("shieldbearer"):
+	if has_skill("shieldbearer"):
 		value = int(round(value * 1.5))
 	return value
 
 
-## Total defense against an attack: the stat plus the shield and talents.
+## Total defense against an attack: the stat plus the shield and skills.
 func defense(ranged: bool) -> int:
 	return (ranged_defense if ranged else melee_defense) + shield_defense(ranged) \
-		+ talent_mod("ranged_defense" if ranged else "defense")
+		+ skill_mod("ranged_defense" if ranged else "defense")
 
 
 func is_two_handed() -> bool:
@@ -390,26 +394,26 @@ func is_two_handed() -> bool:
 
 
 ## AP of one attack with the current weapon (Brute force: two-handed melee costs 1 less; Flurry and
-## Quick stab: 1 less with their weapons). Talents never take it below GameData.MIN_ATTACK_AP.
+## Quick stab: 1 less with their weapons). Skills never take it below GameData.MIN_ATTACK_AP.
 func attack_ap() -> int:
 	var w := weapon()
 	var base := int(w["ap"])
-	var ap := base + talent_mod("attack_ap")
-	if has_talent("brute_force") and is_two_handed() and not w["ranged"]:
+	var ap := base + skill_mod("attack_ap")
+	if has_skill("brute_force") and is_two_handed() and not w["ranged"]:
 		ap -= 1
 	return maxi(mini(base, GameData.MIN_ATTACK_AP), ap)
 
 
-## Damage of the current weapon before armor (x = minimum, y = maximum), with talent bonuses.
+## Damage of the current weapon before armor (x = minimum, y = maximum), with skill bonuses.
 func weapon_damage() -> Vector2i:
 	var w := weapon()
-	var bonus := talent_mod("damage")
+	var bonus := skill_mod("damage")
 	return Vector2i(int(w["min_dmg"]) + bonus, int(w["max_dmg"]) + bonus)
 
 
-## Points of the target's armor each blow ignores: the weapon's "pierce" plus talents.
+## Points of the target's armor each blow ignores: the weapon's "pierce" plus skills.
 func armor_pierce() -> int:
-	return int(weapon().get("pierce", 0)) + talent_mod("pierce")
+	return int(weapon().get("pierce", 0)) + skill_mod("pierce")
 
 
 ## Type of the current weapon ("sword", "axe", ... see GameData.WEAPON_FAMILIES).
@@ -426,7 +430,7 @@ func armor_type() -> String:
 func max_range() -> int:
 	var w := weapon()
 	var r := int(w["max_range"])
-	if w["ranged"] and has_talent("eagle_eye"):
+	if w["ranged"] and has_skill("eagle_eye"):
 		r += 1
 	return r
 
@@ -558,23 +562,23 @@ func next_level_xp() -> int:
 func xp_with_bonus(amount: int) -> int:
 	amount = maxi(0, amount)
 	var bonus := 0.0
-	if has_talent("quick_learner"):
+	if has_skill("quick_learner"):
 		bonus += GameData.APPRENTICE_BONUS
-	bonus += talent_mod("xp") / 100.0  # traits (Versatile, Bright, Dimwitted) and skills (Calm mind, Adaptable)
+	bonus += skill_mod("xp") / 100.0  # traits (Versatile, Bright, Dimwitted) and skills (Calm mind, Adaptable)
 	if bonus != 0.0:
 		return int(round(amount * (1.0 + bonus)))
 	return amount
 
 
 ## Adds XP and levels up as many times as it can. Returns how many levels were gained.
-## Each level gives a choice of stats and 1 talent point.
+## Each level gives a choice of stats and 1 skill point.
 func gain_xp(amount: int, rng: RandomNumberGenerator) -> int:
 	xp += xp_with_bonus(amount)
 	var gained := 0
 	while level < max_level() and xp >= next_level_xp():
 		level += 1
 		level_ups += 1
-		talent_points += 1
+		skill_points += 1
 		wage += GameData.WAGE_PER_LEVEL
 		gained += 1
 	if level_ups > 0 and level_rolls.is_empty():
@@ -630,20 +634,20 @@ func apply_level_up(fields: Array, rng: RandomNumberGenerator) -> bool:
 	return true
 
 
-# ------------------------------------------------------------------ talents (the talent tree)
+# ------------------------------------------------------------------ skills (the skill tree)
 
-func has_talent(id: String) -> bool:
-	return talents.has(id)
-
-
-## Minimum level to learn the talent (from its tier; see GameData.TALENT_TIER_LEVELS).
-static func talent_level(id: String) -> int:
-	return GameData.talent_tier_level(id)
+func has_skill(id: String) -> bool:
+	return skills.has(id)
 
 
-## Does the branch work with what they wield and wear now? (See GameData.TALENT_BRANCHES "when".)
+## Minimum level to learn the skill (from its tier; see GameData.SKILL_TIER_LEVELS).
+static func skill_level(id: String) -> int:
+	return GameData.skill_tier_level(id)
+
+
+## Does the branch work with what they wield and wear now? (See GameData.SKILL_BRANCHES "when".)
 func branch_active(branch: String) -> bool:
-	var rule = GameData.TALENT_BRANCHES.get(branch, {}).get("when", "")
+	var rule = GameData.SKILL_BRANCHES.get(branch, {}).get("when", "")
 	if rule is Array:
 		return rule.has(weapon_family())
 	var when := str(rule)
@@ -662,7 +666,7 @@ func branch_active(branch: String) -> bool:
 ## Is the branch theirs to learn from? A background's and a race's skills (step 12e) only for that background or
 ## race; every other branch for everyone.
 func branch_open(branch: String) -> bool:
-	var b: Dictionary = GameData.TALENT_BRANCHES.get(branch, {})
+	var b: Dictionary = GameData.SKILL_BRANCHES.get(branch, {})
 	if b.has("background") and str(b["background"]) != background_id:
 		return false
 	if b.has("race") and str(b["race"]) != race_id:
@@ -670,69 +674,118 @@ func branch_open(branch: String) -> bool:
 	return true
 
 
-## Does the talent's bonus count right now? (A sword talent does nothing with a spear in hand.)
-func talent_active(id: String) -> bool:
-	return branch_active(GameData.talent_branch(id))
+## Does the skill's bonus count right now? (A sword skill does nothing with a spear in hand.)
+func skill_active(id: String) -> bool:
+	return branch_active(GameData.skill_branch(id))
 
 
-## Sum of one talent bonus ("hit", "defense", ... see GameData.TALENT_MOD_KEYS) from the talents
+## Sum of one skill bonus ("hit", "defense", ... see GameData.SKILL_MOD_KEYS) from the skills
 ## they know whose branch works with the current gear.
-func talent_mod(key: String) -> int:
+func skill_mod(key: String) -> int:
 	var total := trait_mod(key)  # traits always count (Lucky's Defense, Thick skin's armor...)
-	for id in talents:
-		var mods: Dictionary = GameData.TALENTS.get(id, {}).get("mods", {})
-		if mods.has(key) and talent_active(id):
+	for id in skills:
+		var mods: Dictionary = GameData.SKILLS.get(id, {}).get("mods", {})
+		if mods.has(key) and skill_active(id):
 			total += int(mods[key])
 	return total
 
 
 ## Can they learn it now? Needs a point, the level, the tier before it in the same branch,
 ## and not having it yet.
-func can_learn_talent(id: String) -> bool:
-	return talent_block_reason(id) == ""
+func can_learn_skill(id: String) -> bool:
+	return skill_block_reason(id) == ""
 
 
-## Why the talent cannot be learned now ("" if it can).
-func talent_block_reason(id: String) -> String:
-	if not GameData.TALENTS.has(id):
-		return Loc.t("No such talent.")
-	if has_talent(id):
+## Why the skill cannot be learned now ("" if it can).
+func skill_block_reason(id: String) -> String:
+	if not GameData.SKILLS.has(id):
+		return Loc.t("No such skill.")
+	if has_skill(id):
 		return Loc.t("Already learned.")
-	if not branch_open(GameData.talent_branch(id)):
+	if not branch_open(GameData.skill_branch(id)):
 		return Loc.t("Only someone of another background or race can learn this.")
-	if level < talent_level(id):
-		return Loc.t("Unlocks at level %d.") % talent_level(id)
-	var before := GameData.talent_prereq(id)
-	if before != "" and not has_talent(before):
-		return Loc.t("Learn %s first.") % GameData.talent_name(before)
-	if talent_points <= 0:
-		return Loc.t("No talent points left: they come with each new level.")
+	if not in_pool(id):
+		return Loc.t("Not in their skill pool.")
+	# Only the level gates a skill (step 12d): no skill needs the one before it any more.
+	if level < skill_level(id):
+		return Loc.t("Unlocks at level %d.") % skill_level(id)
+	if skill_points <= 0:
+		return Loc.t("No skill points left: they come with each new level.")
 	return ""
 
 
-## Talents not learned yet (in GameData.TALENTS order), learnable or not, of the branches open to them.
-func missing_talents() -> Array:
-	return GameData.TALENTS.keys().filter(func(id): return not has_talent(id) and branch_open(GameData.talent_branch(id)))
+## Is the skill in their pool? (Kits have none and may learn any open skill.)
+func in_pool(id: String) -> bool:
+	return skill_pool.has(id) if not skill_pool.is_empty() else branch_open(GameData.skill_branch(id))
 
 
-## Talents they could learn right now.
-func learnable_talents() -> Array:
-	return GameData.TALENTS.keys().filter(func(id): return can_learn_talent(id))
+## Skills not learned yet (in GameData.SKILLS order), learnable or not, of their pool.
+func missing_skills() -> Array:
+	return GameData.SKILLS.keys().filter(func(id): return not has_skill(id) and in_pool(id))
 
 
-func learn_talent(id: String) -> bool:
-	if not can_learn_talent(id):
+## Draws their skill pool (step 12d): their background's and race's skills always; the rest from the basic skills,
+## the branches their background suggests three times as likely, until the background's "skill_pool" is reached;
+## at least MIN_FIRST_TIER skills of the first tier, so there is a choice at level 2. Skills they already know stay.
+func roll_skill_pool(rng: RandomNumberGenerator) -> void:
+	var size := int(GameData.background(background_id).get("skill_pool", GameData.SKILLS.size()))
+	var suggested: Array = GameData.background(background_id).get("branches", [])
+	var pool: Array = skills.duplicate()
+	var basic: Array = []
+	for id in GameData.SKILLS:
+		var branch := GameData.skill_branch(id)
+		if not branch_open(branch) or pool.has(id):
+			continue
+		var b: Dictionary = GameData.SKILL_BRANCHES.get(branch, {})
+		if b.has("background") or b.has("race"):
+			pool.append(id)  # their own background's and race's, always
+		else:
+			basic.append(id)
+	var first_tier := pool.filter(func(id): return GameData.skill_tier(id) == 1).size()
+	while pool.size() < size and not basic.is_empty():
+		var candidates := basic
+		if first_tier < MIN_FIRST_TIER:
+			candidates = basic.filter(func(id): return GameData.skill_tier(id) == 1)
+		var total := 0
+		for id in candidates:
+			total += 3 if suggested.has(GameData.skill_branch(id)) else 1
+		var roll := rng.randi() % maxi(1, total)
+		var picked: String = candidates[0]
+		for id in candidates:
+			roll -= 3 if suggested.has(GameData.skill_branch(id)) else 1
+			if roll < 0:
+				picked = id
+				break
+		pool.append(picked)
+		basic.erase(picked)
+		if GameData.skill_tier(picked) == 1:
+			first_tier += 1
+	# Kept in SKILLS order, as the tree reads them.
+	skill_pool = GameData.SKILLS.keys().filter(func(id): return pool.has(id))
+
+
+## A pool holds at least this many first-tier skills.
+const MIN_FIRST_TIER := 5
+
+
+## Skills they could learn right now.
+func learnable_skills() -> Array:
+	return GameData.SKILLS.keys().filter(func(id): return can_learn_skill(id))
+
+
+func learn_skill(id: String) -> bool:
+	if not can_learn_skill(id):
 		return false
-	talent_points -= 1
-	talents.append(id)
-	_apply_talent(id)
+	skill_points -= 1
+	skills.append(id)
+	_apply_skill(id)
 	return true
 
 
-## Permanent effects on the sheet (the other talents act in the battle rules).
-func _apply_talent(id: String) -> void:
+## Permanent effects on the sheet (the other skills act in the battle rules).
+func _apply_skill(id: String) -> void:
 	# Skills that raise a stat once ("stats": Second wind's Health).
-	var stats: Dictionary = GameData.TALENTS.get(id, {}).get("stats", {})
+	var stats: Dictionary = GameData.SKILLS.get(id, {}).get("stats", {})
 	for stat in stats:
 		_change_stat(stat, int(stats[stat]))
 		if stat == "max_hp":
@@ -745,8 +798,8 @@ func _apply_talent(id: String) -> void:
 			resolve += 10
 
 
-func talent_names() -> String:
-	return ", ".join(talents.map(func(id): return GameData.talent_name(id)))
+func skill_names() -> String:
+	return ", ".join(skills.map(func(id): return GameData.skill_name(id)))
 
 
 # ------------------------------------------------------------------ injuries
@@ -818,7 +871,7 @@ func _change_stat(stat: String, amount: int) -> void:
 const SAVE_FIELDS := [
 	"display_name", "background_id", "kit_id", "race_id", "max_hp", "hp",
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "max_ap",
-	"level", "xp", "level_ups", "talent_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
+	"level", "xp", "level_ups", "skill_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
 ]
 
 
@@ -829,7 +882,8 @@ func to_dict() -> Dictionary:
 	d["hair_color"] = hair_color.to_html(false)
 	d["level_rolls"] = level_rolls.duplicate()
 	d["injuries"] = injuries.map(func(inj): return inj.duplicate())
-	d["talents"] = talents.duplicate()
+	d["skills"] = skills.duplicate()
+	d["skill_pool"] = skill_pool.duplicate()
 	d["traits"] = traits.duplicate()
 	d["prowess"] = prowess.duplicate()
 	# Every slot the body has, the empty ones as "": a save from before legs and feet were items (version 18 or
@@ -955,16 +1009,32 @@ static func from_dict(d: Dictionary) -> Combatant:
 		if class_shield != "" and not m.is_two_handed():
 			m.set_gear("left_hand", class_shield)
 			m.initiative += int(GameData.item(class_shield).get("weight", 0))
-	# Talents: only known ids, no repeats. Saves without talents (version 3 or older)
-	# get 1 point per level already gained, to choose now.
-	var saved_talents = d.get("talents", [])
-	if saved_talents is Array:
-		for id in saved_talents:
-			if GameData.TALENTS.has(str(id)) and not m.talents.has(str(id)):
-				m.talents.append(str(id))
-	if not d.has("talent_points"):
-		m.talent_points = maxi(0, m.level - 1 - m.talents.size())
-	m.talent_points = maxi(0, m.talent_points)
+	# Skills: only known ids, no repeats. Saves before version 24 call them "talents" and "talent_points"; saves
+	# without any (version 3 or older) get 1 point per level already gained, to choose now.
+	var saved_skills = d.get("skills", d.get("talents", []))
+	if saved_skills is Array:
+		for id in saved_skills:
+			if GameData.SKILLS.has(str(id)) and not m.skills.has(str(id)):
+				m.skills.append(str(id))
+	if d.has("talent_points") and not d.has("skill_points"):
+		m.skill_points = int(d["talent_points"])
+	elif not d.has("skill_points"):
+		m.skill_points = maxi(0, m.level - 1 - m.skills.size())
+	m.skill_points = maxi(0, m.skill_points)
+	# Skill pool (version 24 on). Older saves of the company draw one now, seeded by the name, holding every skill
+	# they already learned (a skill of another background or race they could learn before stays theirs).
+	var saved_pool = d.get("skill_pool", null)
+	if saved_pool is Array:
+		for id in saved_pool:
+			if GameData.SKILLS.has(str(id)) and not m.skill_pool.has(str(id)):
+				m.skill_pool.append(str(id))
+	elif m.kit_id == "" and m.background_id != "":
+		var pool_dice := RandomNumberGenerator.new()
+		pool_dice.seed = hash([m.display_name, "skill_pool"])
+		m.roll_skill_pool(pool_dice)
+	for id in m.skills:
+		if not m.skill_pool.is_empty() and not m.skill_pool.has(id):
+			m.skill_pool.append(id)
 	# Saves without Resolve (version 2 or older): use the class value.
 	if not d.has("resolve"):
 		m.resolve = int(GameData.KITS.get(old_kit, {}).get("resolve", 40))

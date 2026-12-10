@@ -196,14 +196,14 @@ func _run_legacy_ids() -> void:
 	woman.hair_look = 3
 	var back := Combatant.from_dict(JSON.parse_string(JSON.stringify(woman.to_dict())))
 	_check(back.sex == "female" and back.hair_look == 3, "a woman and her hair look come back from the save")
-	# Version 10: the talent tree's new talents come back from the save.
+	# Version 10: the skill tree's new skills come back from the save.
 	woman.level = 6
-	woman.talent_points = 1
-	woman.talents = ["spear_drills", "keep_at_bay", "impale", "dodge"]
+	woman.skill_points = 1
+	woman.skills = ["spear_drills", "keep_at_bay", "impale", "dodge"]
 	var trained := Combatant.from_dict(JSON.parse_string(JSON.stringify(woman.to_dict())))
-	_check(trained.talents == ["spear_drills", "keep_at_bay", "impale", "dodge"] and trained.talent_points == 1,
-		"talent tree talents survive the save")
-	_check(SaveSystem.SAVE_VERSION >= 10, "saves with the talent tree are version 10 or later")
+	_check(trained.skills == ["spear_drills", "keep_at_bay", "impale", "dodge"] and trained.skill_points == 1,
+		"skill tree skills survive the save")
+	_check(SaveSystem.SAVE_VERSION >= 10, "saves with the skill tree are version 10 or later")
 
 
 ## Opens the real map and uses the pause menu as the player would (Esc and buttons).

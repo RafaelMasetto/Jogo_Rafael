@@ -67,7 +67,7 @@ $allWindows = @(
     @("save", "", 3, @("--new-game", $world, "--open-menu=save")),
     @("company", "", 3, @("--new-game", $world, "--open-menu=company")),
     @("levelup", "", 3, @("--new-game", $world, "--grant-xp=800", "--open-menu=company")),
-    @("talents", "", 3, @("--new-game", $world, "--grant-xp=800", "--open-menu=talents")),
+    @("talents", "", 3, @("--new-game", $world, "--grant-xp=800", "--open-menu=skills")),
     @("quest", "", 3, @("--new-game", $world, "--take-contract", "--open-menu=quest")),
     @("journal", "", 3, @("--new-game", $world, "--take-contract=3", "--contract-types=bounty,lair,rescue", "--open-menu=quest")),
     @("town_contracts", "", 3, @("--new-game", $world, "--take-contract=2", "--open-town")),

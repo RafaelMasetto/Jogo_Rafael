@@ -23,7 +23,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   AI uses the techniques) and 13d (balance, starting from `tools/kit_stats.gd`). Painted art:
   **step 14** (skill icons, then the pictures of the places you enter), each part starting with a small test the
   owner approves; **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
-  2026-12-10) and split into 15a-15f: next in it is **15a, the mood**. Still open from
+  2026-12-10) and split into 15a-15f: next in it is **15a, the mood**, to start
+  once step 13 is finished (the owner's order, 2026-12-10: both touch `game.gd`, `combatant.gd` and the save). Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.

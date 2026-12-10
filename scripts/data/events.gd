@@ -342,12 +342,7 @@ const EVENTS := {
 			]},
 		],
 	},
-}
-
-## Batch 2 (step 15c, docs/event_texts.md): the nine events about the company's people. Written, not in the game yet:
-## they need the effects and conditions of 15c's next part (leave, desert, wage, trait, hire, hurt, the amounts, the
-## recruit, the visits...). Then they move into EVENTS.
-const BATCH_2 := {
+	# ---------------------------------------------------------------- batch 2 (step 15c): the company's people
 	"camp_quarrel": {
 		"place": "camp", "cooldown": 25, "needs": {"members": 3}, "who": "hot_headed_first", "who2": "other",
 		"title": "A quarrel by the fire",
@@ -606,7 +601,10 @@ const BATCH_2 := {
 ## snow within two cells), "far" (leagues at least from any settlement), "kinds" (the settlement's kind), "tavern"
 ## (a settlement with a tavern), "levels" ([a, b]: someone of level a or more and someone of level b or less),
 ## "factions" (the beaten faction), "chief" (the beaten warband had a chief), "village" (a village within so many
-## leagues; it becomes the event's settlement).
+## leagues; it becomes the event's settlement); step 15c: "members" (at least so many in the company), "region"
+## (the region the company is in: heartlands, north, west, east, south, desert), "visited" (the settlement entered
+## was visited before this visit), "not_start" (not the settlement the campaign started from). An event about
+## someone ("who" a filter) holds only when someone fits.
 static func holds(id: String, ctx: Dictionary) -> bool:
 	var e: Dictionary = EVENTS.get(id, {})
 	if e.is_empty() or Game.company.is_empty() or Game.world == null:
@@ -614,9 +612,25 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 	var world: WorldState = Game.world
 	var cell := world.world_to_cell(world.player_pos)
 	var town: Town = ctx.get("town")
+	if e.get("who") is Dictionary and _candidates(id, e["who"]).is_empty():
+		return false
+	if e.has("who2") and Game.company.size() < 2:
+		return false
 	for key in e.get("needs", {}):
 		var want = e["needs"][key]
 		match key:
+			"members":
+				if Game.company.size() < int(want):
+					return false
+			"region":
+				if not want.has(_region_key(world.region_at(cell))):
+					return false
+			"visited":
+				if town == null or int(Game.town_visits.get(town.id, 0)) < 2:
+					return false
+			"not_start":
+				if town == null or world.towns.is_empty() or town == world.towns[0]:
+					return false
 			"road":
 				if not (world.road.has(cell) or world.track.has(cell) or world.bridges.has(cell)):
 					return false
@@ -653,7 +667,7 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 static func available(place: String, ctx: Dictionary) -> Array:
 	var out: Array = []
 	for id in EVENTS:
-		if str(EVENTS[id]["place"]) != place:
+		if not places_of(id).has(place):
 			continue
 		var last := int(Game.event_days.get(id, -9999))
 		if Game.day() - last < int(EVENTS[id].get("cooldown", 30)):
@@ -663,9 +677,16 @@ static func available(place: String, ctx: Dictionary) -> Array:
 	return out
 
 
+## The places an event can come at ("place": one, or a list).
+static func places_of(id: String) -> Array:
+	var p = EVENTS.get(id, {}).get("place", "")
+	return p if p is Array else [str(p)]
+
+
 ## Starts an event: picks who it is about and its hidden state. Returns the running event ({} if it cannot run):
-## "id", "name" (the member it is about), "town_id", "state", "page" (the choices shown now: the event's, or a second
-## page's), "text" (what the page says), "ctx".
+## "id", "name" (the member it is about), "name2" ("who2"), "town_id", "state", "choices" (the choices shown now: the
+## event's, or a second page's), "text" (what the page says), "ctx", "amounts" (see _amounts()), and when the event
+## has them "recruit" (a stranger, a Combatant) and "crime".
 static func start(id: String, ctx: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var e: Dictionary = EVENTS.get(id, {})
 	if e.is_empty() or Game.company.is_empty():
@@ -675,7 +696,15 @@ static func start(id: String, ctx: Dictionary, rng: RandomNumberGenerator) -> Di
 		town = village_near(float(e["needs"]["village"]))
 	if town == null and Game.world != null:
 		town = Game.nearest_town(Game.world.player_pos)
-	var who := _pick_who(str(e.get("who", "random")), rng)
+	var who: Combatant = null
+	if e.get("who") is Dictionary:
+		var fits := _candidates(id, e["who"])
+		if fits.is_empty():
+			return {}
+		who = _best(fits, func(m): return -m.mood) if str(e["who"].get("pick", "")) == "lowest_mood" \
+			else fits[rng.randi() % fits.size()]
+	else:
+		who = _pick_who(str(e.get("who", "random")), rng)
 	var state := ""
 	if e.has("states"):
 		state = _weighted(e["states"], rng)
@@ -683,8 +712,90 @@ static func start(id: String, ctx: Dictionary, rng: RandomNumberGenerator) -> Di
 		"id": id, "name": who.display_name, "town_id": town.id if town != null else -1, "state": state,
 		"choices": [], "text": str(e["text"]), "ctx": {"faction": ctx.get("faction", ""), "loot": ctx.get("loot", 0)},
 	}
+	if str(e.get("who2", "")) == "other":
+		var others: Array = Game.company.filter(func(m): return m != who)
+		if others.is_empty():
+			return {}
+		ev["name2"] = others[rng.randi() % others.size()].display_name
+	if e.has("recruit"):
+		ev["recruit"] = make_stranger(e["recruit"], rng)
+	if e.get("crimes", false):
+		ev["crime"] = str(CRIMES.get(who.background_id, CRIMES["thief"]))
+	ev["amounts"] = _amounts(ev)
 	ev["choices"] = open_choices(e["choices"], ev)
 	return ev
+
+
+## A stranger an event brings ({recruit}): made like a tavern recruit of one of these backgrounds, at a level near
+## the company's best.
+static func make_stranger(backgrounds: Array, rng: RandomNumberGenerator) -> Combatant:
+	var r := Combatant.create_recruit(str(backgrounds[rng.randi() % backgrounds.size()]), rng)
+	var best := 1
+	for m in Game.company:
+		best = maxi(best, m.level)
+	var target := maxi(1, best - rng.randi_range(0, 1))
+	var guard := 0
+	while r.level < target and guard < 20:
+		r.gain_xp(maxi(1, GameData.XP_FOR_LEVEL[mini(r.level + 1, GameData.XP_FOR_LEVEL.size() - 1)] - r.xp), rng)
+		guard += 1
+	return r
+
+
+## The worked-out amounts of a running event, for its texts and costs: {raise} (a quarter more of {name}'s wage a
+## day, at least 2), {bonus} (a week of {name}'s wage), {fine} (what an accuser takes to go away: 30, and 10 for each
+## level of {name}), {price} (what {recruit} asks to sign, as in a tavern).
+static func _amounts(ev: Dictionary) -> Dictionary:
+	var m := member(ev)
+	var wage := m.wage if m != null else 5
+	var out := {"raise": maxi(2, ceili(wage / 4.0)), "bonus": wage * 7,
+		"fine": 30 + 10 * (m.level if m != null else 1), "price": 0}
+	var r = ev.get("recruit")
+	if r is Combatant:
+		out["price"] = r.hire_price
+	return out
+
+
+## What a choice costs in gold (a number, or the name of an amount), 0 for most.
+static func cost_of(choice: Dictionary, ev: Dictionary) -> int:
+	var c = choice.get("cost", 0)
+	if c is String:
+		return int(ev.get("amounts", {}).get(c, 0))
+	return int(c)
+
+
+## The members an event about someone ("who" a filter) could be about: those who fit and, for a "once_each" event,
+## have not had it yet.
+static func _candidates(id: String, filter: Dictionary) -> Array:
+	var done: Array = Game.event_people.get(id, []) if EVENTS.get(id, {}).get("once_each", false) else []
+	return Game.company.filter(func(m): return _fits(m, filter) and not done.has(m.display_name))
+
+
+## Does a member fit a "who" filter? "background" (one of these), "joined" (days with the company at least),
+## "mood_below", "mood_from", "level_from", "any_of" (a list of filters, one is enough). "pick" says who is taken
+## among those who fit (see start()), not who fits.
+static func _fits(m: Combatant, filter: Dictionary) -> bool:
+	for key in filter:
+		var want = filter[key]
+		match key:
+			"background":
+				if not want.has(m.background_id):
+					return false
+			"joined":
+				if Game.day() - m.joined_day < int(want):
+					return false
+			"mood_below":
+				if m.mood >= int(want):
+					return false
+			"mood_from":
+				if m.mood < int(want):
+					return false
+			"level_from":
+				if m.level < int(want):
+					return false
+			"any_of":
+				if not want.any(func(f): return _fits(m, f)):
+					return false
+	return true
 
 
 ## The choices of a page that can be shown (step 15c): a choice that "needs" someone of a background, trait or race
@@ -695,6 +806,8 @@ static func open_choices(choices: Array, ev: Dictionary) -> Array:
 	var out: Array = []
 	for c in choices:
 		var choice: Dictionary = c
+		if cost_of(choice, ev) > Game.gold:
+			continue  # the company cannot pay for it: not shown
 		if not choice.has("needs"):
 			out.append(choice)
 			continue
@@ -765,16 +878,24 @@ static func town_of(ev: Dictionary) -> Town:
 	return null
 
 
-## The member a running event is about, if they are still in the company.
+## The member a running event is about: in the company, away (sent off by this very outcome), or just gone for good
+## ("_gone": a deserter, so the outcome's last effects still know who it was).
 static func member(ev: Dictionary, key := "name") -> Combatant:
+	var name := str(ev.get(key, ""))
 	for m in Game.company:
-		if m.display_name == str(ev.get(key, "")):
+		if m.display_name == name:
 			return m
+	for a in Game.away:
+		if a["member"].display_name == name:
+			return a["member"]
+	var gone = ev.get("_gone")
+	if gone is Combatant and gone.display_name == name:
+		return gone
 	return null
 
 
 static func title(ev: Dictionary) -> String:
-	return Loc.t(str(EVENTS[ev["id"]]["title"]))
+	return fill(Loc.t(str(EVENTS[ev["id"]]["title"])), ev)
 
 
 ## The page's text, in the language played, with the names filled in.
@@ -787,18 +908,34 @@ static func choice_texts(ev: Dictionary) -> Array:
 	return ev["choices"].map(func(c): return choice_label(c, ev) + fill(Loc.t(str(c["text"])), ev))
 
 
-## Fills {name} (and {name2} to {name4}, the other members a choice is about) and {settlement}; {o|a} takes {name}'s
-## sex, {2:o|a} {name2}'s, and so on.
+## Fills {name} (and {name2} to {name4}, the other members a choice is about), {settlement}, {house} (its house),
+## {crime} (what an accuser shouts), {recruit} (the stranger) and the amounts ({raise}, {bonus}, {fine}, {price});
+## {o|a} takes {name}'s sex, {2:o|a} {name2}'s and so on, {r:o|a} the stranger's.
 static func fill(text: String, ev: Dictionary) -> String:
 	var town := town_of(ev)
+	if ev.has("crime"):
+		text = text.replace("{crime}", Loc.t(str(ev["crime"])))
 	for slot in SLOTS:
 		text = text.replace("{%s}" % slot, str(ev.get(slot, "")))
 	text = text.replace("{settlement}", town.display_name if town != null else Loc.t("the nearest settlement"))
-	var re := RegEx.create_from_string("\\{(?:([234]):)?([^{}|:]*)\\|([^{}|]*)\\}")
+	var house: NobleHouse = null
+	if town != null and town.house_id >= 0 and Game.world != null:
+		house = Game.world.house_by_id(town.house_id)
+	text = text.replace("{house}", house.display_name if house != null else Loc.t("the lord"))
+	var stranger = ev.get("recruit")
+	if stranger is Combatant:
+		text = text.replace("{recruit}", stranger.display_name)
+	var amounts: Dictionary = ev.get("amounts", {})
+	for key in amounts:
+		text = text.replace("{%s}" % key, str(amounts[key]))
+	var re := RegEx.create_from_string("\\{(?:([234r]):)?([^{}|:]*)\\|([^{}|]*)\\}")
 	for found in re.search_all(text):
-		var who := "name" + found.get_string(1)
-		var m := member(ev, who)
-		var female := m != null and m.is_female()
+		var female := false
+		if found.get_string(1) == "r":
+			female = stranger is Combatant and stranger.is_female()
+		else:
+			var m := member(ev, "name" + found.get_string(1))
+			female = m != null and m.is_female()
 		text = text.replace(found.get_string(0), found.get_string(3) if female else found.get_string(2))
 	return text
 
@@ -816,6 +953,7 @@ static func choose(ev: Dictionary, index: int, rng: RandomNumberGenerator) -> Di
 	var choice: Dictionary = choices[index]
 	if choice.has("who"):
 		ev["name"] = _pick_who(str(choice["who"]), rng).display_name
+	ev["_as"] = str(choice.get("_who", "name"))  # whose traits and stats the outcome's chances read
 	var outcome := _roll_outcome(choice["outcomes"], ev, rng)
 	result["text"] = fill(Loc.t(str(outcome.get("text", ""))), ev)
 	for effect in outcome.get("effects", []):
@@ -848,10 +986,46 @@ static func _roll_outcome(outcomes: Array, ev: Dictionary, rng: RandomNumberGene
 					return o
 		var plain: Array = rest.filter(func(o): return not o.has("chance_from_rest"))
 		return plain[0] if not plain.is_empty() else rest[0]
+	# "chance_vs": a contest against {recruit}: the choice's member wins by their stat against the stranger's.
+	var contest: Array = open.filter(func(o): return o.has("chance_vs"))
+	if not contest.is_empty():
+		var win := _chance_vs(contest[0]["chance_vs"], member(ev, str(ev.get("_as", "name"))), ev.get("recruit"))
+		if rng.randi() % 100 < win:
+			return contest[0]
+		var others: Array = open.filter(func(o): return not o.has("chance_vs"))
+		return others[0] if not others.is_empty() else contest[0]
 	var weights := {}
 	for i in open.size():
-		weights[i] = int(open[i].get("chance", 1))
+		weights[i] = _chance_of(open[i], ev)
 	return open[int(_weighted(weights, rng))]
+
+
+## An outcome's weight: its "chance", or the first of its "chance_if" that holds: {trait: weight} when the choice's
+## member has that trait, "pair:trait" when {name} or {name2} has it.
+static func _chance_of(outcome: Dictionary, ev: Dictionary) -> int:
+	var by: Dictionary = outcome.get("chance_if", {})
+	var m := member(ev, str(ev.get("_as", "name")))
+	for key in by:
+		var k := str(key)
+		if k.begins_with("pair:"):
+			var t := k.substr(5)
+			var a := member(ev)
+			var b := member(ev, "name2")
+			if (a != null and a.has_trait(t)) or (b != null and b.has_trait(t)):
+				return int(by[key])
+		elif m != null and m.has_trait(k):
+			return int(by[key])
+	return int(outcome.get("chance", 1))
+
+
+## A contest against the stranger, in %: 50, and 2 for each point of the stat ("spec": [stat, shift]) the member has
+## over them, kept between 15 and 85.
+static func _chance_vs(spec: Array, m: Combatant, stranger) -> int:
+	if m == null or not stranger is Combatant:
+		return 50
+	var mine := int(m.get(str(spec[0]))) + int(spec[1])
+	var theirs := int(stranger.get(str(spec[0])))
+	return clampi(50 + 2 * (mine - theirs), 15, 85)
 
 
 ## A contest's chance to win, in %: the member's stat plus a shift and their traits' bonuses, kept between 15 and 85.
@@ -872,7 +1046,11 @@ static func _chance_from(spec: Array, m: Combatant) -> int:
 ## "injury" ({name}, by id), "injury_some" (ids, up to that many members), "time" (days lost), "recruit" (a free
 ## recruit of that background, with that injury), "fight" (kits, faction, by region {region: kits}), "reveal_lair"
 ## ("faction": the beaten faction's), "lose_weapon" (the cheapest weapon in the stash), "half_loot" (half the gold of
-## the battle just won).
+## the battle just won). Step 15c: "mood_others" (everyone but {name}), "gold_var" (an amount, times a sign), "wage"
+## ({name}'s wage up by {raise}), "trait" (gained; one it clashes with goes, a race trait never), "leave" (days from,
+## to, why, mood on coming back: away, kept, see Game.send_away), "desert" (gone for good, with what they wear),
+## "flag" (a mark for later, with {name}), "hire" ({recruit} joins, "free" or for their "price"), "hurt" (a share of
+## the Health, {name} or a slot), "hurt_some" (a share, from and to how many members).
 static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: RandomNumberGenerator) -> void:
 	var lines: Array = result["lines"]
 	var m := member(ev)
@@ -889,6 +1067,9 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 				Game.change_reputation(town, int(effect[1]), 0, Loc.t("an event"))
 				lines.append(Loc.t("Reputation with %s: %+d") % [town.display_name, int(effect[1])])
 		"rep_house":
+			# A third word: only when {name} has that background (a deserter's house remembers).
+			if effect.size() > 2 and (m == null or m.background_id != str(effect[2])):
+				return
 			if town != null and town.house_id >= 0:
 				var house := Game.world.house_by_id(town.house_id)
 				Game.change_reputation(town, 0, int(effect[1]), Loc.t("an event"))
@@ -911,6 +1092,60 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 			for c in Game.company:
 				c.change_mood(int(effect[1]))
 			lines.append(Loc.t("Everyone's mood: %+d") % int(effect[1]))
+		"mood_others":
+			for c in Game.company:
+				if c != m:
+					c.change_mood(int(effect[1]))
+			lines.append(Loc.t("Everyone else's mood: %+d") % int(effect[1]))
+		"gold_var":
+			_gold(int(ev.get("amounts", {}).get(str(effect[1]), 0)) * int(effect[2]), lines)
+		"wage":
+			if m != null:
+				var raise := int(ev.get("amounts", {}).get("raise", 2))
+				m.wage += raise
+				lines.append(Loc.t("%s: wage %+d a day (now %d)") % [m.display_name, raise, m.wage])
+		"trait":
+			var who := _target(effect, 2, ev)
+			if who != null:
+				var dropped := who.gain_trait(str(effect[1]))
+				if who.has_trait(str(effect[1])):
+					lines.append(Loc.t("%s gains the trait %s") % [who.display_name, GameData.trait_name(str(effect[1]), who.is_female())])
+				for t in dropped:
+					lines.append(Loc.t("%s loses the trait %s") % [who.display_name, GameData.trait_name(str(t), who.is_female())])
+		"leave":
+			# [leave, min days, max days, why, mood on coming back]: kept with their gear, level and skills.
+			if m != null:
+				var days := rng.randi_range(int(effect[1]), int(effect[2]))
+				Game.send_away(m, days, str(effect[3]), int(effect[4]))
+				lines.append(Loc.t("%s leaves the company for %d days") % [m.display_name, days])
+		"desert":
+			if m != null:
+				ev["_gone"] = m
+				Game.lose_member(m)
+				lines.append(Loc.t("%s leaves the company for good") % m.display_name)
+		"flag":
+			var key := str(effect[1]) + (":" + m.display_name if m != null else "")
+			Game.flags[key] = Game.day()
+		"hire":
+			var stranger = ev.get("recruit")
+			if not stranger is Combatant:
+				return
+			if Game.company.size() >= Game.MAX_COMPANY:
+				lines.append(Loc.t("The company is full: nobody can join."))
+				return
+			if str(effect[1]) == "price":
+				_gold(-stranger.hire_price, lines)
+			Game.join_company(stranger)
+			lines.append(Loc.t("%s (%s) joins the company") % [stranger.display_name, stranger.full_title()])
+		"hurt":
+			var who := _target(effect, 2, ev)
+			if who != null:
+				_hurt(who, float(effect[1]), lines)
+		"hurt_some":
+			var pool: Array = Game.company.duplicate()
+			var count := rng.randi_range(int(effect[2]), int(effect[3]))
+			for i in mini(count, pool.size()):
+				_hurt(pool.pop_at(rng.randi() % pool.size()), float(effect[1]), lines)
 		"xp":
 			var who := _target(effect, 2, ev)
 			if who != null:
@@ -939,7 +1174,7 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 				if effect.size() > 2:
 					_injure(r, str(effect[2]), [], rng)
 				r.hire_price = 0
-				Game.company.append(r)
+				Game.join_company(r)
 				Game.add_log(Loc.t("%s (%s) joined the company.") % [r.display_name, r.full_title()])
 				lines.append(Loc.t("%s (%s) joins the company") % [r.display_name, r.full_title()])
 			else:
@@ -995,6 +1230,15 @@ static func _gold(amount: int, lines: Array) -> void:
 		lines.append(Loc.t("Gold: %+d") % amount)
 
 
+## Takes that share of their Health (never below 1): sickness, not an injury; it heals as wounds do.
+static func _hurt(m: Combatant, share: float, lines: Array) -> void:
+	var lost := mini(maxi(1, roundi(m.max_hp * share)), m.hp - 1)
+	if lost <= 0:
+		return
+	m.hp -= lost
+	lines.append(Loc.t("%s: %d Health lost") % [m.display_name, lost])
+
+
 static func _xp(m: Combatant, amount: int, lines: Array, rng: RandomNumberGenerator) -> void:
 	var levels := m.gain_xp(amount, rng)
 	lines.append(Loc.t("%s: %+d XP") % [m.display_name, m.xp_with_bonus(amount)])
@@ -1013,10 +1257,17 @@ static func _injure(m: Combatant, injury_id: String, lines: Array, rng: RandomNu
 
 # ------------------------------------------------------------------ helpers
 
-## Who {name} is: "random", "lowest_resolve", "best_aim", "best_health" or "veteran" (the highest level).
+## Who {name} is: "random", "lowest_resolve", "best_aim", "best_health", "best_attack", "veteran" (the highest level)
+## or "hot_headed_first" (a Hot-headed member if there is one, else anyone).
 static func _pick_who(rule: String, rng: RandomNumberGenerator) -> Combatant:
 	var people: Array = Game.company
 	match rule:
+		"best_attack":
+			return _best(people, func(m): return m.melee_skill)
+		"hot_headed_first":
+			var hot: Array = people.filter(func(m): return m.has_trait("hot_headed"))
+			if not hot.is_empty():
+				return hot[rng.randi() % hot.size()]
 		"lowest_resolve":
 			return _best(people, func(m): return -m.current_resolve())
 		"best_aim":
@@ -1121,7 +1372,7 @@ static func _region_key(region: int) -> String:
 
 ## Every text an event can show (for the translation test).
 static func all_texts() -> Array:
-	var out: Array = []
+	var out: Array = CRIMES.values().duplicate()
 	for id in EVENTS:
 		out.append(str(EVENTS[id]["title"]))
 		out.append(str(EVENTS[id]["text"]))

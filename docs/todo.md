@@ -7,8 +7,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 14b, the painted pictures of the places you enter, all 40 (2026-12-10); before it
-  step 15b, the event system and window (the last save version is 26, from 15b).
+- **Last finished:** step 15c, the company's people (2026-12-10: batch 2's nine events, the desertion event,
+  members away and back; the last save version is 27, from 15c); before it step 14b, the places' pictures.
 - **Also finished:** the owner's bug list of 2026-12-10 (see *Done*, *Fixes*): bows out of the two-handed
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
@@ -29,18 +29,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **step 14**: 14a, the skill icons, is done (2026-12-10); **14b, the pictures of the places you enter**, is done
   (2026-12-10, all 40); **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
   2026-12-10) and split into 15a-15f: 15a (the mood) and 15b (the event system and its window, the first
-  twelve events) are done (2026-12-10); **next is 15c, the company's people** (the choices for a background, trait
-  or race, events about a member, the desertion event), with its texts written first in `docs/event_texts.md`,
-  batch 2: written and approved by the owner (2026-12-10). **15c is half built** (stopped on the owner's word,
-  2026-12-10): done, the choices opened by a member's background, trait or race (`Events.open_choices`, the
-  `[Hunter] Ada` label, `{name2}`-`{name4}` and `{2:o|a}`, effects aimed at a slot), with batch 1's nine people choices,
-  translated and tested. **Not done yet**, in this order: (1) the new effects and conditions of batch 2 (`leave`,
-  `desert`, `wage`, `trait`, `hire`, `hurt`/`hurt_some`, `gold_var`, `flag`, `mood_others`; amounts `{raise}`,
-  `{bonus}`, `{fine}`, `{price}`; `{recruit}` and `{r:him|her}`; `{crime}` and `{house}`; who-filters and `once_each`;
-  `needs` region, members, visited, not_start; `chance_if`, `chance_vs`; a place list), members kept while away and
-  their return, `joined_day`, visits and flags in the save (version 27), and no more leaving on an unpaid payday;
-  (2) the nine events: already written in `Events.BATCH_2` (not in the game), to move into `EVENTS` and translate
-  from `docs/event_texts.md`; (3) tests, window shots, README; then their picture prompts. Still open from
+  twelve events) are done (2026-12-10); **15c, the company's people, is done too** (2026-12-10: the nine events
+  of batch 2, the desertion event, members away and back, save version 27); their picture prompts are written
+  (batch 2 of `art_source/gemini/event_pictures_prompts.md`) for the owner to paint. **Next is 15d, chains**: its
+  texts first (batch 3 of `docs/event_texts.md`, for the owner's review: the returns of those who left, with
+  their own events instead of today's plain return; the flag `parted_good` is already kept), then the code.
+  Not in 15c, for later: the Company screen does not list who is away yet (only the log says it). Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
   better armor and helmets, shields, accessory icons), for PixelLab credits the owner approves.
@@ -56,9 +50,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   and the figures' idle, walk and recoil, the wind-up and the fall, the bodies on the ground (10c to 10e); and 12g:
   a winged landing on a rock (does it look right perched, and striking from there?), walking through a friend in a
   gap; and 14a: the skill icons on the tree, in a skill's tooltip and on the ability buttons; and 14b: the
-  places' pictures in their windows (do they sit well, is the town window's scroll too long with two pictures?).
+  places' pictures in their windows (do they sit well, is the town window's scroll too long with two pictures?);
+  and 15c: does the desertion event come when someone sinks that low, and does losing or keeping them feel fair?
 - **Loose ends:** the event pictures (15f) come in batches with the events: batch 1's twelve are painted and in the
-  game (2026-12-10). For each later batch (15c, 15d, 15e) Claude adds its prompts to
+  game (2026-12-10); batch 2's nine prompts are written, waiting for the owner's painting. For each later batch (15c, 15d, 15e) Claude adds its prompts to
   `art_source/gemini/event_pictures_prompts.md` once its texts are approved; the owner paints them into
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
@@ -622,6 +617,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - tests: the progression test (bows and the two-handed branch), the save test (the wheel with a window open),
     the combat test at 293 checks (`_test_battle_lanes`: 300 generated fields of every kind); window shots of
     `town`, `town_contracts`, `company` and `battle` at 16:9 and 1366x768 in both languages.
+- **Step 15c: the company's people** (save version 27: each member's `joined_day`, the game's `away`, `town_visits`,
+  `flags` and `event_people`; older saves: with the company from day 1, nobody away, none of the rest yet):
+  - choices opened by a member's background, trait or race (`Events.open_choices`): the button names them, as the
+    sheet does (*[Hunter] Ada*, *[Caçadora]*), and the choice's effects reach them; batch 1's nine come alive;
+  - the nine events of batch 2 (`docs/event_texts.md`), English and Portuguese (130 new texts): the quarrel, harvest
+    home, the desertion event, the sweetheart, an old crime, the challenge, the Alp, the old wound, bad meat;
+  - who an event is about by a filter (background, days with the company, mood, level, any of several), `once_each`,
+    `who2`; new conditions (`members`, `region`, `visited`, `not_start`), places as a list; amounts worked out when
+    the event starts (`{raise}`, `{bonus}`, `{fine}`, `{price}`), a stranger (`{recruit}`, `{r:him|her}`), the
+    accuser's `{crime}` and `{house}`; a choice that costs more than the company has is hidden; outcomes weighted by
+    the member's traits (`chance_if`, `pair:`) or a contest against the stranger (`chance_vs`);
+  - new effects: `mood_others`, `gold_var`, `wage`, `trait` (`Combatant.gain_trait`: the clashing one goes, a race
+    trait never), `leave` (`Game.send_away`: kept, unpaid, back on the day with a set mood, or when there is room),
+    `desert` (`Game.lose_member`), `flag`, `hire`, `hurt`, `hurt_some`; a deserter's house remembers only a deserter;
+  - no more quitting on an unpaid payday: the desertion event comes instead (at camp or on the road, weight 3);
+  - batch 2's picture prompts in `art_source/gemini/event_pictures_prompts.md`; `--mood=N` for the screenshots
+    (`event_challenge`, `event_desertion` in `tools/window_shots.ps1`, both fit at 16x9 and 1366x768 in both
+    languages);
+  - the contracts test at 620 checks, the translation test at 5137.
 
 ## Interface
 2. ~~**Every window fits and can be read.**~~ Done: every window was reviewed in English and Portuguese, with
@@ -904,7 +918,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       cooldowns, the four places, the window with pages and a result list, the effects, the twelve events of
       batch 1 in `docs/event_texts.md` (written in English and Portuguese, for the owner's review) and a
       placeholder picture; `--event=ID` for the tests and screenshots;
-    - **15c. The company's people.** Choices opened by background, trait and race; events about a member; traits
+    - ~~**15c. The company's people.**~~ Done (see *Done*). Choices opened by background, trait and race; events about a member; traits
       that change; the desertion event (only at Ready to quit, with a raise or a plea that may fail); leaving
       with the player's blessing, the member kept while away;
     - **15d. Chains.** Flags and follow-ups; those who left come back (changed: items, skills, traits);

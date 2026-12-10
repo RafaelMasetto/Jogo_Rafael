@@ -126,9 +126,10 @@ func _test_mood() -> void:
 	quitter.mood = 10
 	Game.gold = 0
 	Game.advance_time(1.0, false)
-	_check(not Game.company.has(quitter) and Game.company.size() == size - 1, "unpaid and Ready to quit: they leave")
-	_check(Game.log_lines.any(func(l): return str(l).contains("left the company")), "the log says so")
-	_check(not Game.game_over, "the rest stay")
+	_check(Game.company.has(quitter) and Game.company.size() == size and quitter.mood == 0,
+		"unpaid and Ready to quit: they stay, at the bottom (step 15c: the desertion event comes instead)")
+	_check(Events.holds("camp_desertion", {}), "and the desertion event can come for them")
+	_check(not Game.game_over, "nobody leaves")
 
 	# The long march, away from any settlement.
 	Game.gold = 100000
@@ -202,26 +203,21 @@ func _test_mood() -> void:
 ## Step 15b: the events: their data, conditions and cooldowns, the clock, choices and outcomes, each effect, pages,
 ## fights, names in both languages and saves.
 func _test_events() -> void:
-	var effects := ["gold", "gold_each", "half_loot", "rep", "rep_house", "glory", "mood", "mood_all", "xp", "xp_young",
-		"injury", "injury_some", "time", "recruit", "fight", "reveal_lair", "lose_weapon", "mood_young", "reveal_party"]
 	var data_ok := true
 	var places := {}
 	for id in Events.EVENTS:
 		var e: Dictionary = Events.EVENTS[id]
-		places[e["place"]] = int(places.get(e["place"], 0)) + 1
-		if not Events.PLACES.has(e["place"]) or e["choices"].size() < 2 or str(e["title"]) == "" or str(e["text"]) == "":
+		for place in Events.places_of(id):
+			places[place] = int(places.get(place, 0)) + 1
+			if not Events.PLACES.has(place):
+				data_ok = false
+		if e["choices"].size() < 2 or str(e["title"]) == "" or str(e["text"]) == "":
 			data_ok = false
-		for c in e["choices"]:
-			for o in c["outcomes"]:
-				for fx in o.get("effects", []):
-					if not effects.has(str(fx[0])):
-						data_ok = false
-					if str(fx[0]) == "injury" and not GameData.INJURIES.has(str(fx[1])):
-						data_ok = false
-					if str(fx[0]) == "fight" and not fx[1].all(func(k): return GameData.KITS.has(str(k))):
-						data_ok = false
+		if not _effects_known(e["choices"]):
+			data_ok = false
 	_check(data_ok, "every event has a place, a title, a text, two choices or more and known effects")
-	_check(Events.EVENTS.size() == 12 and places.values().all(func(n): return n == 3), "twelve events, three per place")
+	_check(Events.EVENTS.size() == 21 and places.values().all(func(n): return n >= 3),
+		"twenty-one events (batches 1 and 2), three or more per place")
 
 	# Conditions and cooldowns.
 	var town := _start(1502)
@@ -368,6 +364,7 @@ func _test_events() -> void:
 	Game.end_event()
 
 	_test_people_choices(town)
+	_test_company_people(town)
 
 	# Saves.
 	Game.event_days = {"town_fair": 7, "no_such_event": 3}
@@ -430,6 +427,224 @@ func _test_people_choices(town: Town) -> void:
 	Game.end_event()
 	_check(Events.fill("{2:o|a}{o|a}", {"name": hunter.display_name, "name2": fighter.display_name}) == "oa",
 		"{2:o|a} takes {name2}'s sex, {o|a} {name}'s")
+
+
+## Step 15c, the rest: batch 2's events about the company's people. Who they are about, their conditions, the
+## worked-out amounts and the stranger, choices hidden when the gold is short, and the new effects: a raise, a
+## desertion, leaving for a while and coming back, a trait gained, a hire, sickness; and all of it in a save.
+func _test_company_people(town: Town) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 77
+	Game.gold = 1000
+	Game.away = []
+	Game.event_people = {}
+	for m in Game.company:
+		m.background_id = "militiaman"
+		m.traits = []
+		m.mood = 50
+		m.joined_day = Game.day()
+	var a: Combatant = Game.company[0]
+	var b: Combatant = Game.company[1]
+
+	# The desertion event: only for someone Ready to quit; it is about the unhappiest.
+	_check(not Events.holds("camp_desertion", {}), "nobody Ready to quit: no desertion event")
+	b.mood = 15
+	a.mood = 18
+	_check(Events.holds("camp_desertion", {}) and Events.places_of("camp_desertion") == ["camp", "road"],
+		"someone Ready to quit: it can come, at camp or on the road")
+	Game.start_event("camp_desertion")
+	var ev := Game.event_now
+	_check(ev["name"] == b.display_name, "it is about the unhappiest")
+	_check(int(ev["amounts"]["raise"]) == maxi(2, ceili(b.wage / 4.0)) and int(ev["amounts"]["bonus"]) == b.wage * 7,
+		"the raise is a quarter of the wage (2 at least), the bonus a week's wage")
+	_check(Events.choice_texts(ev)[0] == "Offer more pay: %d more a day, from today." % int(ev["amounts"]["raise"]),
+		"the amounts fill the texts")
+	ev["choices"] = [{"text": "x", "outcomes": [{"text": "y", "effects": [["wage"], ["mood", 30]]}]}]
+	var wage := b.wage
+	var r := Game.event_choose(0)
+	_check(b.wage == wage + int(ev["amounts"]["raise"]) and b.mood == 45, "a raise: a better wage and a better mood")
+	_check(r["lines"].any(func(l): return str(l).contains("wage")), "the result says so")
+	Game.end_event()
+	# Letting them go: the bonus paid, gone for good with what they wear, the others a little happier, a mark kept.
+	Game.start_event("camp_desertion")
+	ev = Game.event_now
+	var leaver := Events.member(ev)
+	var gold := Game.gold
+	var size := Game.company.size()
+	var moods := {}
+	for m in Game.company:
+		moods[m] = m.mood
+	ev["choices"] = [Events.EVENTS["camp_desertion"]["choices"][4]]
+	r = Game.event_choose(0)
+	_check(not Game.company.has(leaver) and Game.company.size() == size - 1 and Game.away.is_empty(), "let go: gone for good")
+	_check(Game.gold == gold - int(ev["amounts"]["bonus"]), "with the pay they were owed")
+	_check(Game.flags.has("parted_good:" + leaver.display_name), "a mark for later: parted on good terms")
+	_check(Game.company.all(func(m): return m.mood == int(moods[m]) + 2), "the others: mood +2")
+	_check(Game.log_lines.any(func(l): return str(l).contains("left the company for good")), "the log says so")
+	Game.end_event()
+	Game.company.append(leaver)  # back for the rest of the checks
+	for m in Game.company:
+		m.mood = 50
+	# Choices that cost more than the company has are not shown.
+	Game.gold = 0
+	Game.start_event("camp_desertion")  # nobody is Ready to quit: it does not start
+	_check(Game.event_now.is_empty(), "no one Ready to quit: the event does not start, even when asked")
+	b.mood = 10
+	Game.start_event("camp_desertion")
+	_check(not Events.choice_texts(Game.event_now).any(func(t): return str(t).begins_with("Put a bonus")),
+		"no gold: the bonus is not offered")
+	Game.end_event()
+	Game.gold = 1000
+	b.mood = 50
+
+	# Harvest home: a farmer, shepherd or miller with the company 20 days or more, once each; leaving for a while.
+	_check(not Events.holds("camp_harvest_home", {}), "no farmer: no harvest")
+	a.background_id = "farmer"
+	_check(not Events.holds("camp_harvest_home", {}), "a farmer who joined today: not yet")
+	a.joined_day = Game.day() - 20
+	_check(Events.holds("camp_harvest_home", {}), "a farmer of twenty days: the harvest can call")
+	Game.start_event("camp_harvest_home")
+	_check(Game.event_now["name"] == a.display_name and Game.event_people["camp_harvest_home"] == [a.display_name],
+		"it is about the farmer, and remembered")
+	_check(not Events.holds("camp_harvest_home", {}), "once for each member")
+	r = Game.event_choose(0)  # Go, with our blessing.
+	_check(not Game.company.has(a) and Game.away.size() == 1 and Game.away[0]["member"] == a, "the farmer goes, kept")
+	var back := int(Game.away[0]["back"])
+	_check(back - Game.day() >= 15 and back - Game.day() <= 20, "for 15 to 20 days")
+	Game.end_event()
+	# Away: not paid, kept in a save, back on the day.
+	Game.gold = 1000
+	var paid_wages := Game.total_wages()
+	Game.advance_time(1.0, false)
+	_check(Game.gold == 1000 - paid_wages and not Game.company.has(a), "those away are not paid")
+	var saved := Game.to_save_dict()
+	Game.apply_save_dict(JSON.parse_string(JSON.stringify(saved)))
+	_check(Game.away.size() == 1 and Game.away[0]["member"].display_name == a.display_name and int(Game.away[0]["back"]) == back
+		and Game.away[0]["member"].level == a.level, "someone away goes through a save, as they were")
+	_check(Game.event_people.get("camp_harvest_home", []) == [a.display_name], "who had a once-each event, too")
+	_check(Game.flags.has("parted_good:" + leaver.display_name), "and the marks")
+	Game.advance_time(float(back - Game.day()), false)
+	var returned := Events.member({"name": a.display_name})
+	_check(Game.company.any(func(m): return m.display_name == a.display_name) and Game.away.is_empty(),
+		"back with the company on the day")
+	_check(returned != null and returned.mood == 80, "in a good mood (80)")
+	_check(Game.log_lines.any(func(l): return str(l).contains("is back with the company")), "the log says so")
+	a = Game.company[0]
+	b = Game.company[1]
+	town = Game.world.towns[0]  # the save made a new world
+
+	# A trait gained drives out the one it clashes with; a race trait never goes.
+	b.traits = ["steady", "brave"]
+	var ev2 := {"name": b.display_name}
+	var res := {"lines": [], "fight": {}, "reveal": {}}
+	Events.apply(["trait", "nervous"], ev2, res, dice)
+	_check(b.traits == ["nervous"], "Nervous drives out Steady and Brave (%s)" % str(b.traits))
+	_check(res["lines"].size() == 3, "the result says what was gained and lost")
+	b.traits = ["stocky"]
+	var hp := b.max_hp
+	Events.apply(["trait", "quick"], ev2, res, dice)
+	_check(b.traits == ["stocky"] and b.max_hp == hp, "a race trait never goes: Quick is not gained over Stocky")
+	b.traits = []
+	# Sickness: a share of the Health, never below 1.
+	b.hp = b.max_hp
+	Events.apply(["hurt", 0.33, "name"], ev2, res, dice)
+	_check(b.hp == b.max_hp - roundi(b.max_hp * 0.33), "hurt: a third of the Health lost")
+	b.hp = 1
+	Events.apply(["hurt", 0.33], ev2, res, dice)
+	_check(b.hp == 1, "never below 1")
+	for m in Game.company:
+		m.hp = m.max_hp
+	Events.apply(["hurt_some", 0.33, 2, 2], ev2, res, dice)
+	_check(Game.company.filter(func(m): return m.hp < m.max_hp).size() == 2, "hurt_some: that many members")
+
+	# The challenge: a stranger, named and gendered in the texts, hired free on a win.
+	town.kind = "town"
+	_check(Events.holds("town_challenge", {"town": town}), "the challenge: in a town")
+	Game.start_event("town_challenge", {"town": town})
+	ev = Game.event_now
+	var stranger: Combatant = ev["recruit"]
+	_check(stranger != null and ["sellsword", "pit_fighter", "squire"].has(stranger.background_id), "a stranger of the right sort")
+	_check(Events.page_text(ev).contains(stranger.display_name) and not Events.page_text(ev).contains("{"),
+		"{recruit} and {r:him|her} filled in")
+	_check(Events.fill("{r:him|her}", ev) == ("her" if stranger.is_female() else "him"), "{r:...} takes the stranger's sex")
+	_check(Events.choice_texts(ev).any(func(t): return str(t).contains("(%d gold)" % stranger.hire_price)), "{price}: what they ask")
+	var best: Combatant = Game.company[0]
+	for m in Game.company:
+		if m.melee_skill > best.melee_skill:
+			best = m
+	_check(ev["name"] == best.display_name, "the company's best blade is put up")
+	size = Game.company.size()
+	ev["choices"] = [{"text": "x", "outcomes": [{"text": "y", "effects": [["hire", "free"]]}]}]
+	gold = Game.gold
+	Game.event_choose(0)
+	_check(Game.company.has(stranger) and Game.company.size() == size + 1 and Game.gold == gold and stranger.joined_day == Game.day(),
+		"a win: the stranger joins, free, from today")
+	Game.end_event()
+	Game.company.erase(stranger)
+	_check(Events._chance_vs(["melee_skill", 0], best, best) == 50, "a contest between equals: even")
+
+	# An old crime: about a thief, raider, deserter or poacher; never at the starting settlement.
+	a.background_id = "deserter"
+	_check(not Events.holds("town_old_crime", {"town": town}), "not at the settlement the company started from")
+	var other: Town = Game.world.towns[1]
+	_check(Events.holds("town_old_crime", {"town": other}), "elsewhere, it can come")
+	Game.start_event("town_old_crime", {"town": other})
+	ev = Game.event_now
+	_check(ev["name"] == a.display_name and Events.page_text(ev).contains("levy") and not Events.page_text(ev).contains("{"),
+		"the accuser shouts the deserter's crime, the house filled in")
+	_check(Events.choice_texts(ev).any(func(t): return str(t).contains("(%d gold)" % (30 + 10 * a.level))), "{fine}")
+	ev["choices"] = [Events.CRIME_CHOICES[0]]
+	Game.event_choose(0)
+	_check(Game.away.size() == 1 and Game.away[0]["why"] == "held", "handed over: held by the watch for a while, not lost")
+	Game.end_event()
+	Game.away = []
+	Game.company.append(a)
+
+	# The sweetheart: a settlement visited before; the Alp only in the Heartlands.
+	Game.town_visits = {other.id: 1}
+	other.kind = "village"
+	_check(not Events.holds("town_sweetheart", {"town": other}), "a first visit: no sweetheart yet")
+	Game.town_visits[other.id] = 2
+	_check(Events.holds("town_sweetheart", {"town": other}), "a settlement visited before")
+	Game.start_event("town_sweetheart", {"town": other})
+	_check(Events.title(Game.event_now) == "Someone in %s" % other.display_name, "the title names the settlement")
+	Game.end_event()
+	var visits := int(Game.town_visits.get(town.id, 0))
+	Game.visit_town(town)
+	_check(int(Game.town_visits[town.id]) == visits + 1, "each visit is counted")
+	var heart := Events._region_key(Game.world.region_at(Game.world.world_to_cell(Game.world.player_pos))) == "heartlands"
+	_check(Events.holds("camp_alp", {}) == heart, "the Alp: only in the Heartlands")
+
+	# The quarrel: two members; {name2} the other one.
+	Game.start_event("camp_quarrel")
+	_check(Game.event_now.has("name2") and Game.event_now["name2"] != Game.event_now["name"], "a quarrel: two different members")
+	Game.end_event()
+	# joined_day in a save; an older save: 1.
+	var d := a.to_dict()
+	_check(Combatant.from_dict(d).joined_day == a.joined_day, "the day they joined goes through a save")
+	d.erase("joined_day")
+	_check(Combatant.from_dict(d).joined_day == 1, "an older save: with the company from the start")
+
+
+## Are all the effects of these choices (and their second pages) ones the game knows, with known injuries and kits?
+func _effects_known(choices: Array) -> bool:
+	var effects := ["gold", "gold_each", "half_loot", "rep", "rep_house", "glory", "mood", "mood_all", "xp", "xp_young",
+		"injury", "injury_some", "time", "recruit", "fight", "reveal_lair", "lose_weapon", "mood_young", "reveal_party",
+		"mood_others", "gold_var", "wage", "trait", "leave", "desert", "flag", "hire", "hurt", "hurt_some"]
+	for c in choices:
+		for o in c["outcomes"]:
+			for fx in o.get("effects", []):
+				if not effects.has(str(fx[0])):
+					return false
+				if str(fx[0]) == "injury" and not GameData.INJURIES.has(str(fx[1])):
+					return false
+				if str(fx[0]) == "fight" and not fx[1].all(func(k): return GameData.KITS.has(str(k))):
+					return false
+				if str(fx[0]) == "trait" and not GameData.TRAITS.has(str(fx[1])):
+					return false
+			if o.has("page") and not _effects_known(o["page"]["choices"]):
+				return false
+	return true
 
 
 ## Is there a label (or button) with this text anywhere under "node"?

@@ -68,6 +68,9 @@ var hire_price := 0
 var wage := 0
 ## How they feel about the company (step 15a, see Mood): 0 to 100, apart from battle morale. Only the company's.
 var mood := Mood.START
+## The day they joined the company (step 15c: "Harvest home" waits until they have been with it a while). Saves before
+## version 27: 1, with the company from the start.
+var joined_day := 1
 ## Accumulates the "broken" healing between one health point and the next while traveling.
 var heal_buffer := 0.0
 ## Injuries not healed yet: [{"id", "stat", "amount", "days_left"}].
@@ -287,6 +290,27 @@ func give_traits(ids: Array) -> void:
 			_change_stat(stat, int(stats[stat]))
 			if stat == "max_hp":
 				hp = max_hp
+
+
+## Gains a trait (an event's doing, step 15c): the traits it clashes with go, their "stats" undone (a new Nervous
+## drives out Steady), but a race trait never goes, so a trait that clashes with one is not gained. Returns the
+## traits taken away.
+func gain_trait(id: String) -> Array:
+	if not GameData.TRAITS.has(id) or traits.has(id):
+		return []
+	var clashing: Array = traits.filter(func(t): return GameData.traits_clash(t, id))
+	if clashing.any(func(t): return bool(GameData.TRAITS[t].get("race", false))):
+		return []
+	var was_full := hp >= max_hp
+	for t in clashing:
+		traits.erase(t)
+		var stats: Dictionary = GameData.TRAITS[t].get("stats", {})
+		for stat in stats:
+			_change_stat(stat, -int(stats[stat]))
+	give_traits([id])
+	if was_full:
+		hp = max_hp
+	return clashing
 
 
 ## Takes away any trait that clashes with one they had first (GameData.traits_clash: people rolled before the
@@ -1000,7 +1024,7 @@ const SAVE_FIELDS := [
 	"display_name", "background_id", "kit_id", "race_id", "max_hp", "hp",
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "max_ap",
 	"level", "xp", "level_ups", "skill_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
-	"mood",
+	"mood", "joined_day",
 ]
 
 

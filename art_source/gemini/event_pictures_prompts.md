@@ -1,4 +1,4 @@
-# Event pictures: Gemini prompts (step 15f, the plan's 14c), batch 1
+# Event pictures: Gemini prompts (step 15f, the plan's 14c), batches 1 and 2
 
 A painted picture at the top of each event's window (`docs/events.md`, *Pictures*). The owner paints them in
 Gemini by hand with these prompts (the rule in `CLAUDE.md`); Claude crops, shrinks and places them in the window.
@@ -144,3 +144,71 @@ event (`road_man_in_ditch.jpeg`, `town_fair.png`...). Several tries of one: `tow
 > A torn plain war banner lying in trampled mud on a battlefield, a mercenary seen from behind lifting it on its
 > broken pole, the cloth hanging heavy and wet. Broken spears and shields around, dark smoke rising behind, cold
 > grey light.
+
+---
+
+# Batch 2: the company's people (step 15c)
+
+The nine events of batch 2 (`docs/event_texts.md`), in the game since 15c with the stand-in picture. The same
+style block, tips and folder as batch 1; give Gemini a batch 1 picture you kept as the style to match. Save each
+in `art_source/gemini/event_pictures/` named after the event, then `tools\cut_places.ps1 -Set events`.
+
+## At camp (6)
+
+**`camp_quarrel`**
+> [the style above]
+>
+> Night at a camp: two mercenaries on their feet across a campfire, one jabbing a finger, the other with a hand on
+> a knife hilt; the rest of the company watching from their blankets, half in shadow. Firelight from below, deep
+> shadows, sparks rising.
+
+**`camp_harvest_home`**
+> [the style above]
+>
+> Dawn at the edge of a camp: a mercenary sitting apart from the dying campfire, a worn folded letter in hand,
+> looking past the trees at a field of ripe grain bending in the wind. Pale cold morning light, mist in the field.
+
+**`camp_desertion`**
+> [the style above]
+>
+> The grey light before dawn: a mercenary with a pack on the back stepping between sleeping shapes toward the dark
+> trees, seen from behind; a sentry by the dead fire raising a hand. Cold blue-grey light, mist between the trunks.
+
+**`camp_alp`**
+> [the style above]
+>
+> Night: a mercenary asleep by a dying fire, face twisted in a nightmare, and squatting on the sleeper's chest a
+> small grey grinning shape with long fingers, half lost in shadow; the others asleep around them. Low red embers,
+> deep shadows, a folk-tale dread, nothing gory.
+
+**`camp_old_wound`**
+> [the style above]
+>
+> A cold dawn on a snowy hillside camp: a scarred veteran sitting on a log, rubbing an old wound on the knee, breath
+> steaming; the company packing up around, hooded and blurred. Pale grey light, frost on the ground.
+
+**`camp_bad_meat`**
+> [the style above]
+>
+> Dusk at a campfire: mercenaries around a cooking pot, one holding up a slab of grey-green salt pork on a knife and
+> wrinkling his nose, the others looking at it doubtfully. Warm firelight on the faces, dark woods behind.
+
+## Entering a settlement (3)
+
+**`town_sweetheart`**
+> [the style above]
+>
+> Dusk in a village lane: a mercenary holding the hands of someone half hidden in a doorway, warm light inside the
+> house; the company's packs waiting in the muddy road behind. Sagging thatch, a cold sky, the one warm window.
+
+**`town_old_crime`**
+> [the style above]
+>
+> A muddy town square: a townsman pointing and shouting at a mercenary, two watchmen with halberds hurrying up behind
+> him, townsfolk gathering; the mercenary seen from behind, a hand resting near a sword hilt. Overcast light.
+
+**`town_challenge`**
+> [the style above]
+>
+> A ring of townsfolk in a muddy square around two fighters squaring off with blunt practice swords: a tall stranger
+> in a battered gambeson, and a mercenary seen from behind. Timber houses around, an upturned barrel, grey light.

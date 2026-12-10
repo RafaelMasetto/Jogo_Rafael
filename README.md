@@ -58,8 +58,8 @@ or just open `project.godot` in an installed Godot 4.7.
 
   Each day it drifts 1 back toward 50. Traits change how far it moves: Hot-headed half again as far, Steady half
   as far; Greedy feels a missed payday half again as much, Frugal half as much; the Brave take defeats and
-  retreats at half. Until the events (step 15c) bring the desertion event, an unpaid member who is Ready to quit
-  leaves on that payday.
+  retreats at half. Nobody leaves because a payday was missed: a member who sinks to Ready to quit gets the
+  desertion event instead (see *Events*), which always offers ways to keep them.
 - **Events** (step 15b): small happenings with choices, on the road, at camp, on entering a settlement and on the
   field after a battle won. A window shows the event's painted picture (15f: all twelve of batch 1; an event of a
   later batch shows a stand-in until its own is painted), a title, the text and the choices, numbered (click one or press its number). The outcomes are
@@ -85,7 +85,27 @@ or just open `project.godot` in an installed Godot 4.7.
   - **The first twelve** (batch 1 of `docs/event_texts.md`, in English and Portuguese): the broken axle, fresh
     tracks and the man in the ditch (the road); eyes in the dark, stories by the fire and a stranger at the fire
     (camp); the beggar child, the local bully and fair day (settlements); mercy, the scavengers and the enemy's
-    banner (after a battle). Their choices for someone of a background, trait or race come in 15c.
+    banner (after a battle).
+  - **Batch 2, the company's people** (step 15c): a quarrel by the fire between two members; harvest home (a
+    Farmer, Shepherd or Miller with the company 20 days or more asks to go home for the harvest); the desertion
+    event (*In the grey before dawn*); someone in a settlement visited before (a sweetheart); an old crime (a
+    Thief, Raider, Deserter or Poacher recognised in a settlement, never the starting one); the challenge (a
+    stranger who signs with whoever beats them, or for the tavern's price); the Alp (camp, Heartlands only); an old
+    wound (camp, snow or hills, a veteran); bad meat (camp, four members or more). Some are about one member
+    (their background, mood, level, days with the company), some *once for each member*. Their texts fill in the
+    worked-out amounts ({raise}, {bonus}, {fine}, {price}) and a choice the company cannot pay for is not shown.
+  - **The desertion event**: only for a member below 20 (Ready to quit), at camp or on the road, weighing three
+    times any other event, about the unhappiest. Offer a raise (a quarter more a day, at least 2), a bonus (a week's
+    wage), remind them of their oath, threaten them, or let them go with what they are owed. Each can fail, hidden
+    like any outcome, and the traits play in (a Greedy one listens to gold, a Brave one to shame, a Craven one to
+    threats). If it fails they **desert**: gone for good, with what they wear.
+  - **Leaving for a while**: a blessing (the harvest, a marriage) or the watch taking someone away sends a member
+    off for some days, kept with their gear, level and skills; not paid while away. They come back on the day set,
+    with the mood the event gave them (a farmer back from the harvest is Content), and the log says so; if the
+    company is full they wait for room.
+  - **Other effects**: a raise; a trait gained (one that clashes with it goes: a new Nervous drives out Steady; a
+    race trait never goes, so a trait clashing with one is not gained); a stranger hired, free or for their price;
+    sickness (a share of the Health, never below 1, healing as wounds do); a mark kept for later events (step 15d).
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
@@ -461,6 +481,9 @@ skills show on their sheet (right click); the AI does not use the techniques yet
 - Version 25 added the company's mood (step 15a): everyone in an older save starts at 60, as if the company had
   just left a settlement.
 - Version 26 added events (step 15b): an older save has had none yet; their dice start from the campaign's.
+- Version 27 added the company's people (step 15c): the day each member joined (an older save: the first day),
+  the members away and when they come back, how often each settlement was entered, the marks for later events and
+  who each once-each event was about; an older save has none of these yet.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with
@@ -776,7 +799,9 @@ tests/translation_test.tscn   automated test of the translations (every text tra
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
                               running out, a vanished warband, old saves), each kind of contract (escorts too), the contracts journal
                               and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)
-                              and the events (conditions, cooldowns, the clock, choices, pages, effects, saves)
+                              and the events (conditions, cooldowns, the clock, choices, pages, effects, saves),
+                              batch 2's events about the company's people (desertion, leaving and coming back,
+                              raises, traits, the stranger, sickness, once for each member, saves)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -1060,6 +1085,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--event=ID`: with `--new-game`, opens that event on the map at once (`town_fair`, `road_man_in_ditch`...: the ids in
   `Events.EVENTS`; a settlement event happens at the first settlement); `--event-choice=N` then picks its choice N,
   to show the result page
+- `--mood=N`: with `--new-game`, the company starts at mood N (0 to 100); `--mood=10 --event=camp_desertion` opens
+  the desertion event
 - `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
 - `--world=PRESET`: the world preset for `--new-game` and the setup screen (`small`, `medium`, `large`,
   `frozen_north`, `civilized`, `wild_lands`; default `medium`)

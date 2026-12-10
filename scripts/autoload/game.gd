@@ -50,6 +50,7 @@ extends Node
 ##   --grant-xp=N         a new campaign starts with N XP for every mercenary (for testers and
 ##                        screenshots of level-ups and the skill tree; 450 XP = level 4)
 ##   --glory=N            a new campaign starts with N Glory (Glory.TIERS: 350 = Renowned)
+##   --mood=N             a new campaign's company starts at that mood (0-100)
 ##   --reputation=N       a new campaign starts with standing N (-100 to 100) with every settlement and
 ##                        house (Reputation: 10 = Liked, so their militia join the company's fights)
 ##   --take-contract[=N]  a new campaign starts with N contracts taken (default 1, at most 3): the
@@ -113,6 +114,14 @@ var event_now: Dictionary = {}
 var event_days: Dictionary = {}
 var days_since_event := 0.0
 var event_rng := RandomNumberGenerator.new()
+## Step 15c: members away for a while, kept with their gear, level and skills ({"member": Combatant, "back": the day
+## they come back, "why": "harvest", "married", "held"..., "mood": their mood on coming back}); how many times the
+## company entered each settlement (Town.id -> count); marks for later events (flag, or "flag:Name" -> the day);
+## the members each "once_each" event has already been about (event id -> names).
+var away: Array = []
+var town_visits: Dictionary = {}
+var flags: Dictionary = {}
+var event_people: Dictionary = {}
 ## --event=ID: opens that event on the map (tests and screenshots).
 var debug_event := ""
 ## --event-choice=N: picks that choice (counted from 1) of the event --event opened, to show its result page.
@@ -160,6 +169,8 @@ var debug_battle_terrain := "field"
 var debug_grant_xp := 0
 ## --glory=N: the Glory a new campaign starts with.
 var debug_glory := 0
+## --mood=N: a new campaign's company starts at that mood (the desertion event needs someone below 20).
+var debug_mood := -1
 ## --reputation=N: the standing a new campaign starts with, with every settlement and house (0 = none).
 var debug_reputation := 0
 ## --take-contract[=N]: a new campaign starts with N contracts taken.
@@ -214,6 +225,8 @@ func _ready() -> void:
 			debug_grant_xp = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--glory="):
 			debug_glory = maxi(0, int(arg.get_slice("=", 1)))
+		elif arg.begins_with("--mood="):
+			debug_mood = clampi(int(arg.get_slice("=", 1)), 0, Mood.MAX)
 		elif arg.begins_with("--reputation="):
 			debug_reputation = clampi(int(arg.get_slice("=", 1)), Reputation.MIN, Reputation.MAX)
 		elif arg == "--take-contract":
@@ -329,7 +342,14 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	event_days = {}
 	days_since_event = 0.0
 	event_rng.seed = hash([rng.seed, "events"])
+	away = []
+	town_visits = {}
+	flags = {}
+	event_people = {}
 	glory = debug_glory
+	if debug_mood >= 0:
+		for m in company:
+			m.mood = debug_mood
 	if debug_reputation != 0:  # --reputation=N (no dice: the world stays the same)
 		for t in world.towns:
 			town_rep[t.id] = debug_reputation
@@ -442,6 +462,7 @@ func advance_time(dd: float, camping: bool) -> void:
 	for d in range(old_day + 1, day() + 1):
 		_daily_mood(d)
 		_pay_wages(d)
+		_come_back(d)
 	if world != null:
 		world.update_spawns(time_days, rng)
 	if day() > old_day:
@@ -451,8 +472,9 @@ func advance_time(dd: float, camping: bool) -> void:
 
 
 ## Payday (step 15a): each member is paid in the company's order while the gold lasts. Those paid are a little
-## happier; those left unpaid lose mood sharply (Mood.UNPAID), and an unpaid member who was already Ready to quit
-## leaves (until step 15c brings the desertion event). Nobody leaves at once only because the gold ran out.
+## happier; those left unpaid lose mood sharply (Mood.UNPAID). Nobody leaves because the gold ran out: one who sinks
+## to Ready to quit gets the desertion event (step 15c, Events "camp_desertion"), which offers ways to keep them.
+## Those away are not paid.
 func _pay_wages(on_day: int) -> void:
 	if company.is_empty():
 		return
@@ -476,14 +498,45 @@ func _pay_wages(on_day: int) -> void:
 	add_log("[color=#ff8a70]%s[/color]" % tr("Not enough gold for the wages of day %d (%d paid): %s went unpaid.") % [
 		on_day, paid, ", ".join(unpaid.map(func(m): return m.display_name))])
 	for m in unpaid:
-		var merc: Combatant = m
-		if Mood.level(merc.mood) == Mood.READY_TO_QUIT:
-			company.erase(merc)
-			add_log("[color=#ff8a70]%s[/color]" % tr("Unpaid and fed up, %s left the company.") % merc.display_name)
-		else:
-			_mood(merc, Mood.UNPAID, "pay")
+		_mood(m, Mood.UNPAID, "pay")
+
+
+## Someone joins the company (hired, or brought by an event): from today.
+func join_company(m: Combatant) -> void:
+	m.joined_day = day()
+	company.append(m)
+
+
+## A member leaves for some days with the company's blessing (an event, step 15c), kept as they are, and comes back
+## on the day set with that mood (see _come_back).
+func send_away(m: Combatant, days: int, why: String, mood_back: int) -> void:
+	if not company.has(m):
+		return
+	company.erase(m)
+	away.append({"member": m, "back": day() + days, "why": why, "mood": mood_back})
+	add_log(tr("%s left the company for %d days.") % [m.display_name, days])
 	if company.is_empty():
 		game_over = true
+
+
+## A member leaves for good (a desertion event), with what they wear; the stash keeps the rest.
+func lose_member(m: Combatant) -> void:
+	company.erase(m)
+	add_log("[color=#ff8a70]%s[/color]" % tr("%s left the company for good.") % m.display_name)
+	if company.is_empty():
+		game_over = true
+
+
+## Each new day: those away whose day has come rejoin, if there is room (else they wait for it).
+func _come_back(on_day: int) -> void:
+	for a in away.duplicate():
+		if int(a["back"]) > on_day or company.size() >= MAX_COMPANY:
+			continue
+		away.erase(a)
+		var m: Combatant = a["member"]
+		m.mood = clampi(int(a["mood"]), 0, Mood.MAX)
+		company.append(m)
+		add_log("[color=#a0e0a0]%s[/color]" % tr("%s is back with the company.") % m.display_name)
 
 
 ## Moves a member's mood, and says so in the log when it sinks to Unhappy or Ready to quit.
@@ -554,6 +607,10 @@ func start_event(id: String, ctx: Dictionary = {}) -> bool:
 		return false
 	event_now = ev
 	event_days[id] = day()
+	if Events.EVENTS[id].get("once_each", false):
+		var done: Array = event_people.get(id, [])
+		done.append(str(ev["name"]))
+		event_people[id] = done
 	days_since_event = 0.0
 	return true
 
@@ -619,6 +676,7 @@ func _daily_mood(on_day: int) -> void:
 
 func visit_town(town: Town) -> void:
 	last_town_day = day()
+	town_visits[town.id] = int(town_visits.get(town.id, 0)) + 1
 	_arrive_with_escort(town)
 	if town.is_sacked(day()):
 		pass  # nothing to hire or buy until it recovers
@@ -638,7 +696,7 @@ func hire(town: Town, index: int) -> void:
 	if gold < cost or company.size() >= MAX_COMPANY:
 		return
 	gold -= cost
-	company.append(recruit)
+	join_company(recruit)
 	town.recruits.remove_at(index)
 	add_log(tr("%s (%s) joined the company for %d gold.") % [recruit.display_name, recruit.full_title(), cost])
 
@@ -2203,6 +2261,10 @@ func to_save_dict() -> Dictionary:
 		"days_since_event": days_since_event,
 		"event_rng_seed": str(event_rng.seed),
 		"event_rng_state": str(event_rng.state),
+		"away": away.map(func(a): return {"member": a["member"].to_dict(), "back": a["back"], "why": a["why"], "mood": a["mood"]}),
+		"town_visits": _keys_to_text(town_visits),
+		"flags": flags.duplicate(),
+		"event_people": event_people.duplicate(true),
 		"glory": glory,
 		"stash": stash.duplicate(),
 	}
@@ -2271,6 +2333,31 @@ func apply_save_dict(d: Dictionary) -> bool:
 		event_rng.state = str(d.get("event_rng_state", "0")).to_int()
 	else:
 		event_rng.seed = hash([rng.seed, "events"])
+	# Saves before version 27 had nobody away, no visits counted (a settlement counts as visited before once it is
+	# entered twice after loading), no flags and no once-each event yet.
+	away = []
+	for a in d.get("away", []):
+		if a is Dictionary and a.get("member") is Dictionary:
+			var m := Combatant.from_dict(a["member"])
+			if m != null:
+				away.append({"member": m, "back": int(a.get("back", day())), "why": str(a.get("why", "")),
+					"mood": int(a.get("mood", Mood.START))})
+	town_visits = {}
+	var saved_visits = d.get("town_visits", null)
+	if saved_visits is Dictionary:
+		for k in saved_visits:
+			town_visits[int(k)] = int(saved_visits[k])
+	flags = {}
+	var saved_flags = d.get("flags", {})
+	if saved_flags is Dictionary:
+		for k in saved_flags:
+			flags[str(k)] = int(saved_flags[k])
+	event_people = {}
+	var saved_people = d.get("event_people", {})
+	if saved_people is Dictionary:
+		for id in saved_people:
+			if Events.EVENTS.has(str(id)) and saved_people[id] is Array:
+				event_people[str(id)] = saved_people[id].map(func(n): return str(n))
 	# Saves before version 15 had no Glory: some for each battle won.
 	glory = maxi(0, int(d.get("glory", battles_won * 3)))
 	stash.clear()

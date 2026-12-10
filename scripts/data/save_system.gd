@@ -48,7 +48,10 @@ extends RefCounted
 ## "last_town_day" (older saves: the day of the save).
 ## v26: events (step 15b): "event_days" (the day each event last came), "days_since_event" and the events' own dice
 ## ("event_rng_seed", "event_rng_state"); older saves have had no event yet.
-const SAVE_VERSION := 26
+## v27: the company's people (step 15c): each member's "joined_day" (older saves: 1), the members "away" for a while
+## (saved as combatants), "town_visits", "flags" and "event_people" (who each once-each event was about); older saves
+## have nobody away and none of the rest yet.
+const SAVE_VERSION := 27
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

@@ -1082,6 +1082,47 @@ func _test_traits() -> void:
 	_check(first.traits.size() >= 2 and first.traits == second.traits and first.max_hp == second.max_hp,
 		"an older save gets traits, the same every time it loads")
 
+	_test_trait_clashes(dice)
+
+
+## Traits that contradict each other never come together: two common ones, nor a race trait and a common one
+## (a Keen-eyed elf is never Shortsighted); someone saved with such a pair keeps the first (the race's).
+func _test_trait_clashes(dice: RandomNumberGenerator) -> void:
+	_check(GameData.traits_clash("farsighted", "shortsighted") and GameData.traits_clash("shortsighted", "farsighted"),
+		"Farsighted and Shortsighted clash, either way round")
+	_check(GameData.traits_clash("keen_eyed", "shortsighted") and GameData.traits_clash("sharp_eyed", "shortsighted")
+		and GameData.traits_clash("resilient", "frail") and GameData.traits_clash("hollow_boned", "tough")
+		and GameData.traits_clash("proud", "craven") and GameData.traits_clash("graceful", "clumsy"),
+		"race traits clash with their opposites")
+	_check(not GameData.traits_clash("tough", "brave") and not GameData.traits_clash("farsighted", "keen_eyed"),
+		"traits that do not contradict each other can come together")
+	var ok := true
+	var elves_keen := 0
+	for race_id in GameData.playable_races():
+		for i in 300:
+			var t := GameData.roll_traits(race_id, dice)
+			for a in t:
+				for b in t:
+					if a != b and GameData.traits_clash(a, b):
+						ok = false
+			if race_id == "elf" and t.has("keen_eyed"):
+				elves_keen += 1
+	_check(ok, "nobody of any race rolls two traits that clash, race ones included")
+	_check(elves_keen > 50, "Keen-eyed elves still come up (%d of 300)" % elves_keen)
+
+	var m := Combatant.create_recruit("farmer", dice)
+	m.traits.clear()
+	var hp := m.max_hp
+	m.give_traits(["hollow_boned", "tough", "brave"])
+	_check(m.max_hp == hp, "Hollow-boned and Tough given anyway (an old save): -5 and +5 Health")
+	var dropped := m.drop_clashing_traits()
+	_check(dropped == ["tough"] and m.traits == ["hollow_boned", "brave"] and m.max_hp == hp - 5 and m.hp == m.max_hp,
+		"the later of two clashing traits is taken away, and its Health with it")
+	var elf := Combatant.create_recruit("hunter", dice)
+	elf.traits = ["keen_eyed", "shortsighted", "lucky"]
+	var loaded := Combatant.from_dict(JSON.parse_string(JSON.stringify(elf.to_dict())))
+	_check(loaded.traits == ["keen_eyed", "lucky"], "a saved Keen-eyed and Shortsighted elf loads as only Keen-eyed")
+
 
 ## Step 12c: the Prowess table, who rolls what, what it does to a level up, and Prowess in a save.
 func _test_prowess() -> void:

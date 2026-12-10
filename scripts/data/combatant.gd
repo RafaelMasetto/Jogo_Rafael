@@ -281,6 +281,29 @@ func give_traits(ids: Array) -> void:
 				hp = max_hp
 
 
+## Takes away any trait that clashes with one they had first (GameData.traits_clash: people rolled before the
+## clashes were widened, like a Keen-eyed and Shortsighted elf), and the "stats" it had added. The race's traits
+## come first, so they stay. Returns the traits taken away.
+func drop_clashing_traits() -> Array:
+	var kept: Array = []
+	var dropped: Array = []
+	for id in traits:
+		if kept.any(func(had): return GameData.traits_clash(had, id)):
+			dropped.append(id)
+		else:
+			kept.append(id)
+	if dropped.is_empty():
+		return dropped
+	traits = kept
+	var was_full := hp >= max_hp
+	for id in dropped:
+		var stats: Dictionary = GameData.TRAITS.get(id, {}).get("stats", {})
+		for stat in stats:
+			_change_stat(stat, -int(stats[stat]))
+	hp = max_hp if was_full else clampi(hp, 0, max_hp)
+	return dropped
+
+
 ## Rolls the traits a new person is born with (GameData.roll_traits), on its own dice seeded from the shared ones
 ## without moving them on, so a seeded world or battle makes the same people as before. Common traits only for
 ## people: not for the undead, beasts or objects.
@@ -963,6 +986,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 		for id in saved_traits:
 			if GameData.TRAITS.has(str(id)) and not m.traits.has(str(id)):
 				m.traits.append(str(id))
+		m.drop_clashing_traits()  # rolled before some traits came to exclude each other
 	else:
 		var dice := RandomNumberGenerator.new()
 		dice.seed = hash([m.display_name, "traits"])

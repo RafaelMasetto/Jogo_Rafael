@@ -144,7 +144,7 @@ func set_highlighted(value: bool) -> void:
 func bar_top() -> float:
 	if sprite == null or sprite.texture == null:
 		return -94.0
-	return -sprite.texture.get_height() * absf(sprite.scale.y) - 14.0
+	return -sprite.texture.get_height() * absf(sprite.scale.y) - 14.0 + rest_y
 
 
 ## Turns the sprite to the right (dir_x > 0) or left (dir_x < 0).
@@ -285,6 +285,10 @@ func _draw() -> void:
 
 ## Flight height, in screen pixels (the sprite rises; the shadow stays on the ground).
 const FLIGHT_HEIGHT := -26.0
+## How high a flyer stands on a perch (a rock, a fence, crates: BattleGrid.PERCHES), in screen pixels.
+const PERCH_HEIGHT := -18.0
+## Where the figure rests: 0 on the ground, PERCH_HEIGHT up on a perch (see land() and settle()).
+var rest_y := 0.0
 
 
 ## Walks through the tiles of the path, with a little hop at each step (an animated figure plays its walk
@@ -304,8 +308,8 @@ func move_along(path: Array, grid: BattleGrid, flying := false) -> void:
 		t.tween_property(self, "position", target, 0.16)
 		if not flying and not walking:
 			var hop := create_tween()
-			hop.tween_property(sprite, "position:y", -6.0, 0.08)
-			hop.tween_property(sprite, "position:y", 0.0, 0.08)
+			hop.tween_property(sprite, "position:y", rest_y - 6.0, 0.08)
+			hop.tween_property(sprite, "position:y", rest_y, 0.08)
 		await t.finished
 		cell = next_cell
 	_moving = false
@@ -318,11 +322,19 @@ func take_off() -> void:
 	await t.finished
 
 
-## Lands (after a flying move).
-func land() -> void:
+## Lands (after a flying move): on the ground, or "height" up on a perch (Battle.perch_height).
+func land(height := 0.0) -> void:
+	rest_y = height
 	var t := create_tween()
-	t.tween_property(sprite, "position:y", 0.0, 0.12).set_ease(Tween.EASE_IN)
+	t.tween_property(sprite, "position:y", rest_y, 0.12).set_ease(Tween.EASE_IN)
 	await t.finished
+
+
+## Stands at "height" at once (pushed off a perch: back on the ground).
+func settle(height := 0.0) -> void:
+	rest_y = height
+	sprite.position.y = rest_y
+	queue_redraw()
 
 
 ## The blow, in two beats: a wind-up (a step back, leaning away) and the strike (a quick lunge, leaning in).
@@ -332,11 +344,11 @@ func lunge(target_pos: Vector2) -> void:
 	_strike_dir = (target_pos - position).normalized()
 	_strike_lean = lean_towards(_strike_dir.x, signf(sprite.scale.x))
 	var wind := create_tween().set_parallel(true)
-	wind.tween_property(sprite, "position", -_strike_dir * WIND_UP, 0.13).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	wind.tween_property(sprite, "position", _rest() - _strike_dir * WIND_UP, 0.13).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	wind.tween_property(sprite, "rotation", -_strike_lean * 0.6, 0.13).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	await wind.finished
 	var blow := create_tween().set_parallel(true)
-	blow.tween_property(sprite, "position", _strike_dir * LUNGE, 0.07).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	blow.tween_property(sprite, "position", _rest() + _strike_dir * LUNGE, 0.07).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	blow.tween_property(sprite, "rotation", _strike_lean, 0.07).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	await blow.finished
 
@@ -344,10 +356,15 @@ func lunge(target_pos: Vector2) -> void:
 ## After the blow: a follow-through a little past the lunge, then back into the stance with a small settle.
 func recover() -> void:
 	var t := create_tween().set_parallel(true)
-	t.tween_property(sprite, "position", _strike_dir * (LUNGE + 4.0), 0.05)
+	t.tween_property(sprite, "position", _rest() + _strike_dir * (LUNGE + 4.0), 0.05)
 	t.tween_property(sprite, "rotation", _strike_lean * 1.3, 0.05)
-	t.chain().tween_property(sprite, "position", Vector2.ZERO, 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	t.chain().tween_property(sprite, "position", _rest(), 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	t.tween_property(sprite, "rotation", 0.0, 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+
+
+## Where the sprite rests: on the ground, or up on a perch (rest_y).
+func _rest() -> Vector2:
+	return Vector2(0, rest_y)
 
 
 ## How far a blow leans the figure: towards the target's side of the screen (positive tips the top to the

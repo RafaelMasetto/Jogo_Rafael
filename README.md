@@ -319,7 +319,11 @@ Orcs always have thick skin, goblins are always nimble and the undead are always
 ### Traits
 
 Everyone is born with **two traits** on top of their race's, rolled at random, good, bad or neutral; two that
-contradict each other never come together. They show as coloured words in the tavern, on the Company sheet and
+contradict each other never come together, race traits included (`"excludes"`, checked both ways by
+`GameData.traits_clash`): Farsighted or Keen-eyed and Shortsighted, Tough or Resilient and Frail, Brave or Proud and
+Craven, Quick and Slow, Graceful and Clumsy, Reckless and Cautious, Bright and Dimwitted, Greedy and Frugal, and
+others like them. Someone saved before a pair came to clash keeps the first (their race's) and loses the other, with
+its Health. They show as coloured words in the tavern, on the Company sheet and
 in battle (green good, red bad, grey-blue neutral); hover over one to read it. The undead and beasts have none
 but their race's. In Portuguese they take the woman's form (*Parruda*, *Sortuda*).
 
@@ -330,9 +334,10 @@ but their race's. In Portuguese they take the woman's form (*Parruda*, *Sortuda*
 Traits work like skills that always count (`Combatant.skill_mod` adds them); Tough, Frail and Iron Lungs change
 the sheet once, at birth. The table is `GameData.TRAITS`.
 
-- **Flight** (winged): flies over rocks, trees and other people, but cannot stop on top of them.
-  Leaving an enemy's side still gives a free attack; if it hits up there, the winged lands on the next free tile
-  of the path. Only flies in light armor (gambeson, leather or none): winged who would wear chainmail come in leather.
+- **Flight** (winged): flies over rocks, trees and other people, and can land on the low obstacles (a **rock**, a
+  **fence**, **crates**), standing up on top; not on a tree or a hut, which are too tall, nor on anyone.
+  Leaving an enemy's side still gives a free attack; if it hits up there, the winged lands on the next tile of the
+  path where it can. Only flies in light armor (gambeson, leather or none): winged who would wear chainmail come in leather.
   In heavier armor, they go on foot (the sheet says so).
 - **Gallop** (centaurs): the movement tooltip shows how many tiles are free. Centaurs take up 1 tile, like everyone else.
 - **Settlements' people**: besides humans, each village, town and city has a more common race, which shows up
@@ -496,6 +501,9 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 - Each round, everyone acts once, in order of **Initiative** (gear weight already taken off).
 - On your turn, each combatant has **9 AP**. Moving costs **2 AP per tile** (centaurs move 2 for free; the winged fly);
   attacking costs the weapon's value.
+- Everyone **passes through their own side's people** (the company and its allies alike, enemies through enemies),
+  but cannot stop on them; never through an enemy or a cargo wagon. A free attack that hits while passing through
+  an ally lets the move go on to the next tile where it can stop.
 - **Hit chance** = Attack − the target's Defense (with the shield) + weapon bonus. Each ally next to the target gives **+10%** (surround).
 - **Bows** lose 5% per tile from 4 tiles away on.
 - **Damage** = weapon damage − the target's Armor (armor + helmet; minimum 1). Piercing weapons ignore part of it.
@@ -658,9 +666,10 @@ tests/progression_test.tscn   automated test of XP, levels, gear (the seven slot
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the
                               list of art still missing
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, skills,
-                              races (flight, gallop, thick skin, forest-born), retreat, allies and the militia,
-                              heavy blows, each man's deeds, the log's links to units, the blow's lean and the fallen
-                              (laid down under the living, who bleeds)
+                              races (flight, landing on rocks, fences and crates, gallop, thick skin, forest-born),
+                              passing through allies, retreat, allies and the militia, heavy blows, each man's
+                              deeds, the log's links to units, the blow's lean and the fallen (laid down under the
+                              living, who bleeds)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, picking an ability's target and four ability buttons fitting

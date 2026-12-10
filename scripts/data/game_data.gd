@@ -962,40 +962,50 @@ const RACES := {
 ## when the trait is given (max_hp, max_ap). Anything else is its own rule (search for has_trait("...")).
 const TRAITS := {
 	# ---- Common traits
-	"tough": {"name": "Tough", "desc": "+5 Health.", "kind": "good", "stats": {"max_hp": 5}, "excludes": ["frail"]},
-	"frail": {"name": "Frail", "desc": "-5 Health.", "kind": "bad", "stats": {"max_hp": -5}, "excludes": ["tough"]},
-	"brave": {"name": "Brave", "desc": "+10 Resolve.", "kind": "good", "mods": {"resolve": 10}, "excludes": ["craven"]},
-	"craven": {"name": "Craven", "desc": "-10 Resolve.", "kind": "bad", "mods": {"resolve": -10}, "excludes": ["brave"]},
-	"quick": {"name": "Quick", "desc": "+10 Initiative.", "kind": "good", "mods": {"initiative": 10}, "excludes": ["slow"]},
-	"slow": {"name": "Slow", "desc": "-10 Initiative.", "kind": "bad", "mods": {"initiative": -10}, "excludes": ["quick"]},
+	"tough": {"name": "Tough", "desc": "+5 Health.", "kind": "good", "stats": {"max_hp": 5},
+		"excludes": ["frail", "hollow_boned"]},
+	"frail": {"name": "Frail", "desc": "-5 Health.", "kind": "bad", "stats": {"max_hp": -5},
+		"excludes": ["tough", "resilient", "stocky"]},
+	"brave": {"name": "Brave", "desc": "+10 Resolve.", "kind": "good", "mods": {"resolve": 10},
+		"excludes": ["craven", "nervous"]},
+	"craven": {"name": "Craven", "desc": "-10 Resolve.", "kind": "bad", "mods": {"resolve": -10},
+		"excludes": ["brave", "headstrong", "proud", "iron_jaw"]},
+	"quick": {"name": "Quick", "desc": "+10 Initiative.", "kind": "good", "mods": {"initiative": 10},
+		"excludes": ["slow", "stocky"]},
+	"slow": {"name": "Slow", "desc": "-10 Initiative.", "kind": "bad", "mods": {"initiative": -10},
+		"excludes": ["quick", "graceful", "nervous", "athletic"]},
 	"farsighted": {"name": "Farsighted", "desc": "+5 to hit with bows and crossbows.", "kind": "good",
 		"mods": {"ranged_hit": 5}, "excludes": ["shortsighted"]},
 	"shortsighted": {"name": "Shortsighted", "desc": "-10 to hit with bows and crossbows.", "kind": "bad",
-		"mods": {"ranged_hit": -10}, "excludes": ["farsighted"]},
+		"mods": {"ranged_hit": -10}, "excludes": ["farsighted", "keen_eyed", "sharp_eyed"]},
 	"bright": {"name": "Bright", "desc": "Learns fast: gains 15% more XP.", "kind": "good", "mods": {"xp": 15},
 		"excludes": ["dimwitted"]},
 	"dimwitted": {"name": "Dimwitted", "desc": "Slow to learn: gains 15% less XP.", "kind": "bad", "mods": {"xp": -15},
-		"excludes": ["bright"]},
+		"excludes": ["bright", "ambitious"]},
 	"athletic": {"name": "Athletic", "desc": "The first tile moved each turn costs no AP.", "kind": "good",
-		"mods": {"free_steps": 1}},
+		"mods": {"free_steps": 1},
+		"excludes": ["clumsy", "slow"]},
 	"iron_lungs": {"name": "Iron Lungs", "desc": "+1 AP each turn.", "kind": "good", "stats": {"max_ap": 1}},
 	"iron_jaw": {"name": "Iron Jaw", "desc": "Takes a beating without wavering: no morale check for being badly wounded.",
-		"kind": "good"},
+		"kind": "good",
+		"excludes": ["craven"]},
 	"lucky": {"name": "Lucky", "desc": "+3 Defense and +3 Ranged Def.", "kind": "good",
 		"mods": {"defense": 3, "ranged_defense": 3}},
-	"clumsy": {"name": "Clumsy", "desc": "-5 to hit with every attack.", "kind": "bad", "mods": {"hit": -5}},
+	"clumsy": {"name": "Clumsy", "desc": "-5 to hit with every attack.", "kind": "bad", "mods": {"hit": -5},
+		"excludes": ["graceful", "athletic"]},
 	"strong": {"name": "Strong", "desc": "+1 damage with every blow.", "kind": "good", "mods": {"damage": 1}, "excludes": ["weak"]},
-	"weak": {"name": "Weak", "desc": "-1 damage with every blow.", "kind": "bad", "mods": {"damage": -1}, "excludes": ["strong"]},
+	"weak": {"name": "Weak", "desc": "-1 damage with every blow.", "kind": "bad", "mods": {"damage": -1},
+		"excludes": ["strong", "powerful_flanks"]},
 	"hot_headed": {"name": "Hot-headed", "desc": "+5 to hit in melee, -5 Resolve.", "kind": "neutral",
-		"mods": {"melee_hit": 5, "resolve": -5}, "excludes": ["steady"]},
+		"mods": {"melee_hit": 5, "resolve": -5}, "excludes": ["steady", "cautious"]},
 	"steady": {"name": "Steady", "desc": "+3 to hit with bows and crossbows, +5 Resolve.", "kind": "good",
-		"mods": {"ranged_hit": 3, "resolve": 5}, "excludes": ["hot_headed", "nervous"]},
+		"mods": {"ranged_hit": 3, "resolve": 5}, "excludes": ["hot_headed", "nervous", "reckless"]},
 	"nervous": {"name": "Nervous", "desc": "+5 Initiative, -5 Resolve.", "kind": "neutral",
-		"mods": {"initiative": 5, "resolve": -5}, "excludes": ["steady"]},
+		"mods": {"initiative": 5, "resolve": -5}, "excludes": ["steady", "brave", "slow"]},
 	"reckless": {"name": "Reckless", "desc": "+5 to hit in melee, -5 Defense.", "kind": "neutral",
-		"mods": {"melee_hit": 5, "defense": -5}, "excludes": ["cautious"]},
+		"mods": {"melee_hit": 5, "defense": -5}, "excludes": ["cautious", "steady"]},
 	"cautious": {"name": "Cautious", "desc": "+5 Defense, -5 to hit in melee.", "kind": "neutral",
-		"mods": {"defense": 5, "melee_hit": -5}, "excludes": ["reckless"]},
+		"mods": {"defense": 5, "melee_hit": -5}, "excludes": ["reckless", "hot_headed"]},
 	"greedy": {"name": "Greedy", "desc": "Wants a quarter more pay.", "kind": "bad", "mods": {"wage": 25},
 		"excludes": ["frugal"]},
 	"frugal": {"name": "Frugal", "desc": "Content with a quarter less pay.", "kind": "good", "mods": {"wage": -25},
@@ -1008,29 +1018,39 @@ const TRAITS := {
 	"forest_born": {"name": "Forest-born", "desc": "Trees do not block their ranged attacks (rocks still do).",
 		"kind": "good", "race": true},
 	"gallop": {"name": "Gallop", "desc": "The first 2 tiles moved each turn cost no AP.", "kind": "good", "race": true},
-	"flight": {"name": "Flight", "desc": "Flies over rocks, trees and other people (without stopping on top). Leaving an enemy's side still gives a free attack. Only flies in light armor (gambeson, leather or none).",
+	"flight": {"name": "Flight", "desc": "Flies over rocks, trees and people. Can land on rocks, fences and crates, not on trees or huts. Leaving an enemy's side still gives a free attack. Only flies in light armor (gambeson, leather or none).",
 		"kind": "good", "race": true},
 	"undead": {"name": "Undead", "desc": "Feels no fear: never shaken, never flees.", "kind": "good", "race": true},
 	"nimble": {"name": "Nimble", "desc": "Small and slippery: enemies get 15 less to hit it with free attacks.",
 		"kind": "good", "race": true},
 	# Chance race traits (step 12e): a few of each race's people have them.
-	"resilient": {"name": "Resilient", "desc": "+5 Health.", "kind": "good", "race": true, "stats": {"max_hp": 5}},
+	"resilient": {"name": "Resilient", "desc": "+5 Health.", "kind": "good", "race": true, "stats": {"max_hp": 5},
+		"excludes": ["frail"]},
 	"ambitious": {"name": "Ambitious", "desc": "Gains 5% more XP, +5 Resolve.", "kind": "good", "race": true,
-		"mods": {"xp": 5, "resolve": 5}},
-	"headstrong": {"name": "Headstrong", "desc": "+10 Resolve.", "kind": "good", "race": true, "mods": {"resolve": 10}},
+		"mods": {"xp": 5, "resolve": 5},
+		"excludes": ["dimwitted"]},
+	"headstrong": {"name": "Headstrong", "desc": "+10 Resolve.", "kind": "good", "race": true, "mods": {"resolve": 10},
+		"excludes": ["craven"]},
 	"stocky": {"name": "Stocky", "desc": "+5 Health, -5 Initiative.", "kind": "neutral", "race": true,
-		"stats": {"max_hp": 5}, "mods": {"initiative": -5}},
+		"stats": {"max_hp": 5}, "mods": {"initiative": -5},
+		"excludes": ["frail", "quick"]},
 	"keen_eyed": {"name": "Keen-eyed", "desc": "+5 to hit with bows and crossbows.", "kind": "good", "race": true,
-		"mods": {"ranged_hit": 5}},
+		"mods": {"ranged_hit": 5},
+		"excludes": ["shortsighted"]},
 	"graceful": {"name": "Graceful", "desc": "+3 Defense and +5 Initiative.", "kind": "good", "race": true,
-		"mods": {"defense": 3, "initiative": 5}},
+		"mods": {"defense": 3, "initiative": 5},
+		"excludes": ["clumsy", "slow"]},
 	"powerful_flanks": {"name": "Powerful flanks", "desc": "+1 damage with every blow.", "kind": "good", "race": true,
-		"mods": {"damage": 1}},
-	"proud": {"name": "Proud", "desc": "+10 Resolve.", "kind": "good", "race": true, "mods": {"resolve": 10}},
+		"mods": {"damage": 1},
+		"excludes": ["weak"]},
+	"proud": {"name": "Proud", "desc": "+10 Resolve.", "kind": "good", "race": true, "mods": {"resolve": 10},
+		"excludes": ["craven"]},
 	"sharp_eyed": {"name": "Sharp-eyed", "desc": "+5 to hit with bows and crossbows.", "kind": "good", "race": true,
-		"mods": {"ranged_hit": 5}},
+		"mods": {"ranged_hit": 5},
+		"excludes": ["shortsighted"]},
 	"hollow_boned": {"name": "Hollow-boned", "desc": "-5 Health, +5 Initiative.", "kind": "neutral", "race": true,
-		"stats": {"max_hp": -5}, "mods": {"initiative": 5}},
+		"stats": {"max_hp": -5}, "mods": {"initiative": 5},
+		"excludes": ["tough"]},
 }
 ## How many common traits each person rolls (on top of their race's).
 const COMMON_TRAITS := 2
@@ -1563,7 +1583,8 @@ static func trait_color(id: String) -> Color:
 
 
 ## The traits a new person of this race is born with: the race's fixed ones, each chance one that comes up, and
-## COMMON_TRAITS common ones ("common" false: none, for the undead and beasts), never two that exclude each other.
+## COMMON_TRAITS common ones ("common" false: none, for the undead and beasts), never two that exclude each other
+## (a Keen-eyed elf is never Shortsighted).
 static func roll_traits(race_id: String, rng: RandomNumberGenerator, common := true) -> Array:
 	var r := race(race_id)
 	var out: Array = []
@@ -1571,19 +1592,24 @@ static func roll_traits(race_id: String, rng: RandomNumberGenerator, common := t
 		out.append(str(id))
 	var chances: Dictionary = r.get("chance_traits", {})
 	for id in chances:
-		if rng.randf() < float(chances[id]):
+		if rng.randf() < float(chances[id]) and not out.any(func(had): return traits_clash(had, str(id))):
 			out.append(str(id))
 	if not common:
 		return out
-	var pool: Array = TRAITS.keys().filter(func(id): return not bool(TRAITS[id].get("race", false)))
+	var pool: Array = TRAITS.keys().filter(func(id): return not bool(TRAITS[id].get("race", false)) \
+		and not out.any(func(had): return traits_clash(had, id)))
 	var picked := 0
 	while picked < COMMON_TRAITS and not pool.is_empty():
 		var id: String = pool[rng.randi() % pool.size()]
 		out.append(id)
 		picked += 1
-		var excluded: Array = TRAITS[id].get("excludes", [])
-		pool = pool.filter(func(other): return other != id and not excluded.has(other))
+		pool = pool.filter(func(other): return other != id and not traits_clash(id, other))
 	return out
+
+
+## Can these two traits never come together ("excludes", either way round)?
+static func traits_clash(a: String, b: String) -> bool:
+	return TRAITS.get(a, {}).get("excludes", []).has(b) or TRAITS.get(b, {}).get("excludes", []).has(a)
 
 
 ## Races that are not human (the ones that can be a settlement's people). Enemy-only races are left out.

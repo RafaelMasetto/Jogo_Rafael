@@ -651,11 +651,13 @@ func _test_race_movement() -> void:
 	horse.ap = 1
 	_check(not b.can_pay_step(horse), "no free tile and no AP, no move")
 
-	# Flight: a wall of rocks in column 3 splits the field.
-	var rocks: Array = []
+	# Flight: a wall of trees in column 3 splits the field (trees are too tall to land on).
+	var trees: Array = []
 	for y in Battle.MAP_H:
-		rocks.append(Vector2i(3, y))
-	var b2 := _make_battle(rocks)
+		trees.append(Vector2i(3, y))
+	var b2 := _make_battle(trees)
+	for c in trees:
+		b2.grid.obstacles[c] = "tree"
 	var bird := _add_unit(b2, "spearman", GameData.TEAM_PLAYER, Vector2i(2, 3))
 	bird.data = Combatant.create("spearman", _rng, false, "winged")
 	var walker := _add_unit(b2, "spearman", GameData.TEAM_PLAYER, Vector2i(2, 5))
@@ -664,19 +666,82 @@ func _test_race_movement() -> void:
 	walker.ap = 9
 	var fly := b2.move_flood(bird, b2.move_steps(bird, bird.ap))
 	var walk := b2.move_flood(walker, b2.move_steps(walker, walker.ap))
-	_check(fly.has(Vector2i(4, 3)) and not walk.has(Vector2i(4, 3)), "a winged flies over the wall of rocks; a walker does not get through")
-	_check(not fly.has(Vector2i(3, 3)), "a winged does not land on top of the rock")
-	_check(BattleGrid.path_to(fly, Vector2i(4, 3)) == [Vector2i(3, 3), Vector2i(4, 3)], "the flight path goes over the rock")
+	_check(fly.has(Vector2i(4, 3)) and not walk.has(Vector2i(4, 3)), "a winged flies over the wall of trees; a walker does not get through")
+	_check(not fly.has(Vector2i(3, 3)), "a winged does not land on top of a tree")
+	_check(BattleGrid.path_to(fly, Vector2i(4, 3)) == [Vector2i(3, 3), Vector2i(4, 3)], "the flight path goes over the tree")
 	_check(fly.has(Vector2i(6, 3)) and not fly.has(friend.cell), "flies over an ally, but does not land on them")
-	_check(b2._landing_path(bird, [Vector2i(3, 3)]).is_empty(), "a flight that would end on the rock is cut short")
+	_check(b2._landing_path(bird, [Vector2i(3, 3)]).is_empty(), "a flight that would end on the tree is cut short")
 	bird.ap = 2
 	_check(b2._landing_path(bird, [Vector2i(3, 3), Vector2i(4, 3)]).is_empty(), "without AP to reach the other side, it does not take off")
 	var field_fly := b2.grid.distance_field([Vector2i(6, 3)], true)
 	var field_walk := b2.grid.distance_field([Vector2i(6, 3)])
-	_check(int(field_fly.get(Vector2i(2, 3), -1)) == 4 and not field_walk.has(Vector2i(2, 3)), "the AI measures distance over the rocks for flyers")
+	_check(int(field_fly.get(Vector2i(2, 3), -1)) == 4 and not field_walk.has(Vector2i(2, 3)), "the AI measures distance over the trees for flyers")
 	bird.data.equip("chainmail")
 	bird.ap = 9
 	_check(not b2.move_flood(bird, b2.move_steps(bird, bird.ap)).has(Vector2i(4, 3)), "a winged in chainmail does not fly over")
+
+	_test_perches()
+	_test_passing_allies()
+
+
+## Flyers land on low obstacles (a rock, a fence, crates), not on tall ones (a tree, a hut).
+func _test_perches() -> void:
+	var b := _make_battle([Vector2i(4, 1), Vector2i(4, 2), Vector2i(4, 3), Vector2i(4, 4), Vector2i(4, 5)])
+	b.grid.obstacles[Vector2i(4, 1)] = "hut"
+	b.grid.obstacles[Vector2i(4, 2)] = "tree"
+	b.grid.obstacles[Vector2i(4, 4)] = "fence"
+	b.grid.obstacles[Vector2i(4, 5)] = "crates"
+	var bird := _add_unit(b, "spearman", GameData.TEAM_PLAYER, Vector2i(2, 3))
+	bird.data = Combatant.create("spearman", _rng, false, "winged")
+	var walker := _add_unit(b, "spearman", GameData.TEAM_PLAYER, Vector2i(2, 6))
+	bird.ap = 9
+	walker.ap = 9
+	var fly := b.move_flood(bird, b.move_steps(bird, bird.ap))
+	_check(fly.has(Vector2i(4, 3)) and fly.has(Vector2i(4, 4)) and fly.has(Vector2i(4, 5)),
+		"a winged can land on a rock, a fence and crates")
+	_check(not fly.has(Vector2i(4, 1)) and not fly.has(Vector2i(4, 2)), "but not on a hut or a tree")
+	_check(b.can_land(bird, Vector2i(4, 3)) and not b.can_land(walker, Vector2i(4, 3)), "only a flyer stands on a rock")
+	_check(not b.move_flood(walker, b.move_steps(walker, walker.ap)).has(Vector2i(4, 5)), "a walker never stops on crates")
+	_check(b._landing_path(bird, [Vector2i(3, 3), Vector2i(4, 3)]) == [Vector2i(3, 3), Vector2i(4, 3)],
+		"a flight that ends on a rock is not cut short")
+	_check(b.perch_height(Vector2i(4, 3)) == BattleUnit.PERCH_HEIGHT and b.perch_height(Vector2i(3, 3)) == 0.0,
+		"up on a perch, on the ground elsewhere")
+	var friend := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 4))
+	_check(not b.move_flood(bird, b.move_steps(bird, bird.ap)).has(friend.cell), "nobody lands on a perch already taken")
+	bird.data.equip("chainmail")
+	_check(not b.can_land(bird, Vector2i(4, 3)), "a winged in chainmail cannot fly up onto a rock")
+
+
+## Everyone passes through their own side's people (not stopping on them), never through enemies or a wagon.
+func _test_passing_allies() -> void:
+	# A wall of rocks in column 3 with one gap at (3,3).
+	var rocks: Array = []
+	for y in Battle.MAP_H:
+		if y != 3:
+			rocks.append(Vector2i(3, y))
+	var b := _make_battle(rocks)
+	var walker := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(2, 3))
+	var friend := _add_unit(b, "spearman", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	walker.ap = 9
+	var reach := b.move_flood(walker, b.move_steps(walker, walker.ap))
+	_check(reach.has(Vector2i(4, 3)) and not reach.has(friend.cell), "walks through the ally in the gap, without stopping on them")
+	_check(BattleGrid.path_to(reach, Vector2i(4, 3)) == [Vector2i(3, 3), Vector2i(4, 3)], "the path goes through the ally")
+	_check(b._landing_path(walker, [Vector2i(3, 3)]).is_empty(), "a move that would end on the ally is cut short")
+	friend.ally = true
+	_check(b.move_flood(walker, b.move_steps(walker, walker.ap)).has(Vector2i(4, 3)), "the company passes through its allies too")
+	friend.team = GameData.TEAM_ENEMY
+	_check(not b.move_flood(walker, b.move_steps(walker, walker.ap)).has(Vector2i(4, 3)), "but never through an enemy")
+	_check(b.can_pass_through(friend, b.units[0]) == false, "nor the enemy through the company")
+	friend.team = GameData.TEAM_PLAYER
+	friend.data = Combatant.create("cargo_wagon", _rng, false)
+	_check(not b.move_flood(walker, b.move_steps(walker, walker.ap)).has(Vector2i(4, 3)), "nor through the cargo wagon")
+	# Enemies pass through each other too: the one behind reaches past the one in the gap.
+	friend.data = Combatant.create("raider", _rng, true)
+	friend.team = GameData.TEAM_ENEMY
+	walker.cell = Vector2i(0, 0)
+	var behind := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
+	behind.ap = 9
+	_check(b.move_flood(behind, b.move_steps(behind, behind.ap)).has(Vector2i(2, 3)), "an enemy walks through another enemy")
 
 
 # ------------------------------------------------------------------ allies (step 6a)

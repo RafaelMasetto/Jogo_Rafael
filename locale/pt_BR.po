@@ -2376,8 +2376,8 @@ msgid "Flight"
 msgstr "Voo"
 
 #. data table: race trait flight
-msgid "Flies over rocks, trees and other people (without stopping on top). Leaving an enemy's side still gives a free attack. Only flies in light armor (gambeson, leather or none)."
-msgstr "Voa por cima de pedras, árvores e outras pessoas (sem parar em cima). Sair de perto de um inimigo ainda dá ataque livre. Só voa com armadura leve (gibão, couro ou nenhuma)."
+msgid "Flies over rocks, trees and people. Can land on rocks, fences and crates, not on trees or huts. Leaving an enemy's side still gives a free attack. Only flies in light armor (gambeson, leather or none)."
+msgstr "Voa por cima de pedras, árvores e pessoas. Pode pousar em pedras, cercas e caixotes, mas não em árvores nem cabanas. Sair de perto de um inimigo ainda dá ataque livre. Só voa com armadura leve (gibão, couro ou nenhuma)."
 
 #. data table: race trait undead
 msgid "Feels no fear: never shaken, never flees."

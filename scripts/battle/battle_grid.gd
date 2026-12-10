@@ -114,6 +114,21 @@ func is_walkable(c: Vector2i) -> bool:
 	return in_bounds(c) and not blocked.has(c)
 
 
+## Obstacles low enough for a flyer to land on and stand over (a rock, a fence, stacked crates); trees and huts
+## are too tall.
+const PERCHES := ["rock", "fence", "crates"]
+
+
+## Is this obstacle tile one a flyer can land on?
+func is_perch(c: Vector2i) -> bool:
+	return in_bounds(c) and blocked.has(c) and PERCHES.has(str(obstacles.get(c, "")))
+
+
+## Can someone stop on this tile (ignoring people)? Open ground, or a perch for a flyer.
+func can_stand(c: Vector2i, flying := false) -> bool:
+	return is_walkable(c) or (flying and is_perch(c))
+
+
 ## Position of the "feet" of whoever is on the tile (bottom part, centered).
 func cell_to_world(c: Vector2i) -> Vector2:
 	return Vector2(c.x * TILE + TILE / 2.0, c.y * TILE + TILE - 4.0)
@@ -140,11 +155,13 @@ static func manhattan(a: Vector2i, b: Vector2i) -> int:
 ## "danger": tiles that are risky to leave (enemy zone of control). If given,
 ## each tile gets the path with the FEWEST risky exits (and, on a tie,
 ## the shortest), and the result gains "risk" and "path" (see path_to()).
-## "flying": flies over obstacles and people, but only lands on a free tile
+## "flying": flies over obstacles and people, but only lands on a free tile or a perch (is_perch)
 ## (the result only has tiles where it can land, each with the full path in "path").
-func flood(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary = {}, flying := false) -> Dictionary:
-	if not danger.is_empty() or flying:
-		return _flood_safe(origin, max_steps, occupied, danger, flying)
+## "passable": tiles with someone on them who can be walked through but not stopped on (allies).
+func flood(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary = {}, flying := false,
+		passable: Dictionary = {}) -> Dictionary:
+	if not danger.is_empty() or flying or not passable.is_empty():
+		return _flood_safe(origin, max_steps, occupied, danger, flying, passable)
 	var result := {origin: {"dist": 0, "prev": origin}}
 	var frontier: Array = [origin]
 	while not frontier.is_empty():
@@ -181,13 +198,14 @@ func distance_field(sources: Array, flying := false) -> Dictionary:
 	return dist
 
 
-## Version of flood() that avoids leaving dangerous tiles (and also works for flyers).
+## Version of flood() that avoids leaving dangerous tiles (and also works for flyers and passing allies).
 ## Goes in layers (tiles reached in exactly k steps), keeping for each tile
 ## the lowest number of risky exits; at the end, each tile gets the lowest risk and,
 ## among those with the same risk, the fewest steps.
-## Flyers pass over obstacles and people, but those tiles are left out of the result
-## (they are only passed through: you cannot stop on them).
-func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary, flying := false) -> Dictionary:
+## Flyers pass over obstacles and people, and everyone passes through "passable" tiles, but the tiles nobody
+## can stop on are left out of the result (they are only passed through).
+func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary, flying := false,
+		passable: Dictionary = {}) -> Dictionary:
 	var layers: Array = [{origin: {"risk": 0, "prev": origin}}]
 	for k in range(1, max_steps + 1):
 		var prev_layer: Dictionary = layers[k - 1]
@@ -211,8 +229,8 @@ func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger:
 		for c in layer:
 			var cell: Vector2i = c
 			var risk: int = layer[cell]["risk"]
-			if not is_walkable(cell) or occupied.has(cell):
-				continue  # (only happens when flying) passes over, but does not land
+			if not can_stand(cell, flying) or occupied.has(cell) or passable.has(cell):
+				continue  # passes over (or through), but does not stop
 			if result.has(cell) and int(result[cell]["risk"]) <= risk:
 				continue
 			# Rebuilds the path going back layer by layer.

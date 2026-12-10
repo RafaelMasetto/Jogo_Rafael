@@ -991,6 +991,30 @@ func occupied_cells(except: BattleUnit = null) -> Dictionary:
 	return occ
 
 
+## Can "u" pass through "other"'s tile? Its own side's people step aside (the company and its allies alike);
+## enemies and cargo wagons do not.
+func can_pass_through(u: BattleUnit, other: BattleUnit) -> bool:
+	return other != u and other.team == u.team and not other.data.is_object()
+
+
+## Tiles "u" cannot pass through: the enemies' and the wagons' (see can_pass_through).
+func blocking_cells(u: BattleUnit) -> Dictionary:
+	var occ := {}
+	for other in units:
+		if other != u and not can_pass_through(u, other):
+			occ[other.cell] = true
+	return occ
+
+
+## Tiles "u" can pass through but not stop on: its own side's people.
+func ally_cells(u: BattleUnit) -> Dictionary:
+	var occ := {}
+	for other in units:
+		if can_pass_through(u, other):
+			occ[other.cell] = true
+	return occ
+
+
 # --- movement (gallop and flight)
 
 ## Free tiles at the start of each turn (the centaurs' Gallop).
@@ -1025,14 +1049,14 @@ func _pay_step(u: BattleUnit) -> void:
 
 
 ## Tiles "u" reaches with up to "max_steps" steps (flying, if able), avoiding
-## the enemy zone of control whenever possible. See BattleGrid.flood().
+## the enemy zone of control whenever possible, passing through its own side's people. See BattleGrid.flood().
 func move_flood(u: BattleUnit, max_steps: int) -> Dictionary:
-	return grid.flood(u.cell, max_steps, occupied_cells(u), zoc_cells(u), u.data.can_fly())
+	return grid.flood(u.cell, max_steps, blocking_cells(u), zoc_cells(u), u.data.can_fly(), ally_cells(u))
 
 
-## Can it stop on this tile? (No obstacle and nobody else.)
+## Can it stop on this tile? (Open ground, or a low obstacle for a flyer, and nobody else.)
 func can_land(u: BattleUnit, cell: Vector2i) -> bool:
-	if not grid.is_walkable(cell):
+	if not grid.can_stand(cell, u.data.can_fly()):
 		return false
 	for other in units:
 		if other != u and other.cell == cell:
@@ -1040,7 +1064,13 @@ func can_land(u: BattleUnit, cell: Vector2i) -> bool:
 	return true
 
 
-## A flyer's path, cut short to end on a landing tile the flyer can afford.
+## How high a figure stands on this tile: up on a perch (a flyer on a rock, fence or crates), else on the ground.
+func perch_height(cell: Vector2i) -> float:
+	return BattleUnit.PERCH_HEIGHT if grid.blocked.has(cell) else 0.0
+
+
+## A path cut short to end on a tile it can stop on and afford (not on top of an ally it passes through, nor,
+## for a flyer, over a tree).
 func _landing_path(u: BattleUnit, path: Array) -> Array:
 	var cut := path.slice(0, mini(move_steps(u, u.ap), path.size()))
 	while not cut.is_empty() and not can_land(u, cut[-1]):
@@ -1287,7 +1317,8 @@ func strike_plan(attacker: BattleUnit, target: BattleUnit) -> Dictionary:
 
 ## Tiles the enemies of "team" could strike on their next turn: each walks (or flies) as far as its
 ## full AP allows while keeping enough for a blow, then reaches out with its weapon from there.
-## Fleeing enemies and cargo wagons strike nobody. Units in the way block the walk, as they would.
+## Fleeing enemies and cargo wagons strike nobody. Their foes in the way block the walk, as they would (their
+## own side's people are passed through).
 func enemy_reach_cells(team: int) -> Dictionary:
 	var cells := {}
 	for u in units:
@@ -1296,7 +1327,7 @@ func enemy_reach_cells(team: int) -> Dictionary:
 			continue
 		var budget := maxi(0, e.data.max_ap - e.data.attack_ap())
 		var steps := turn_free_steps(e) + floori(budget / float(GameData.MOVE_COST))
-		var standing := grid.flood(e.cell, steps, occupied_cells(e), {}, e.data.can_fly())
+		var standing := grid.flood(e.cell, steps, blocking_cells(e), {}, e.data.can_fly(), ally_cells(e))
 		for y in grid.height:
 			for x in grid.width:
 				var t := Vector2i(x, y)
@@ -1417,8 +1448,10 @@ func flee_edge_x(team: int) -> int:
 ## Moves tile by tile. Leaving the side of a melee enemy gives that enemy a
 ## free attack; if it hits, the move stops there (only the steps taken are paid for).
 ## Gallop: the first tiles of the turn are free.
-## Flight: passes over obstacles and people; if a free attack hits up in the air,
-## it only goes on to the next tile where it can land.
+## Flight: passes over obstacles and people, and can land on a low one (BattleGrid.PERCHES); if a free attack
+## hits up in the air, it only goes on to the next tile where it can land.
+## Everyone passes through their own side's people; a free attack that hits on an ally's tile also lets it go on
+## to the next tile where it can stop.
 func perform_move(unit: BattleUnit, path: Array) -> void:
 	if path.is_empty():
 		return
@@ -1426,15 +1459,16 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 	grid.set_hover(Vector2i(-1, -1), [])
 	hud.set_tooltip("")
 	var flying := unit.data.can_fly()
+	path = _landing_path(unit, path)
+	if path.is_empty():
+		return
 	if flying:
-		path = _landing_path(unit, path)
-		if path.is_empty():
-			return
 		await unit.take_off()
 	var stopped := false
 	for step in path:
 		var next_cell: Vector2i = step
-		if not can_pay_step(unit) or (not flying and unit_at(next_cell) != null):
+		var there := unit_at(next_cell)
+		if not can_pay_step(unit) or (not flying and there != null and not can_pass_through(unit, there)):
 			break
 		if not stopped:
 			for e in zoc_threats(unit, unit.cell):
@@ -1448,7 +1482,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 		_pay_step(unit)
 		await unit.move_along([next_cell], grid, flying)
 	if flying and unit.is_alive():
-		await unit.land()
+		await unit.land(perch_height(unit.cell))
 	if unit == current and unit.is_alive():
 		grid.set_active_cell(unit.cell)
 	hud.refresh()
@@ -1795,6 +1829,7 @@ func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
 	if dest != NO_CELL:
 		hud.log_message(Loc.tg("%s is pushed back.", target.data.is_female()) % _name_bb(target))
 		await target.move_along([dest], grid)
+		target.settle(perch_height(dest))  # pushed off a perch, onto the ground
 	else:
 		await target.play_hurt()
 

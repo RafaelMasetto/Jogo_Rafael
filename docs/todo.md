@@ -10,6 +10,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Last finished:** step 12f, skills that do things (battle abilities), and with it all of step 12, the new
   character foundations (2026-12-09; the last save version is 24, from 12d).
 - **In progress:** nothing half done in the game code.
+- **Also finished:** step 12g (2026-12-10, the owner's asks): traits that contradict never come together (race
+  traits too), flyers land on rocks, fences and crates, and everyone passes through their own side's people.
 - **Also finished:** steps 10b to 10e (2026-12-10): every paper-doll figure is animated in battle (idle,
   walk, recoil), its gear fitted to every frame in code (`tools/import_animations.gd`); attacks wind up, lunge
   and follow through, and the fallen topple and stay on the ground, bleeding (tweens, the owner's choice).
@@ -27,11 +29,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   check the feel: a click on a far enemy, `Tab`/`Enter`, `F1`, the speed option, `Space` held in an enemy turn,
   the shake on a heavy blow, hovering names in the log, the end window's table; and the Company screen's seven
   slot rows (Equip, Remove, a two-handed weapon, bare legs, mail chausses on the figure, an amulet's Resolve);
-  and the figures' idle, walk and recoil, the wind-up and the fall, the bodies on the ground (10c to 10e).
-- **Loose ends:** the world art's last item (settlement window headers and event pictures) is open. The branch
-  `traits-movement` (another session, in the worktree `Jogo_Rafael_traits`, started from `1f68cab`) changes
-  `battle.gd` and `battle_unit.gd` too (passing through allies, flyers perching); when it is merged, keep both
-  sides: 10e's `lunge`, `recover`, `play_death`, `_draw` (the fallen), `lay_down` and the corpses layer.
+  and the figures' idle, walk and recoil, the wind-up and the fall, the bodies on the ground (10c to 10e); and 12g:
+  a winged landing on a rock (does it look right perched, and striking from there?), walking through a friend in a
+  gap.
+- **Loose ends:** the world art's last item (settlement window headers and event pictures) is open.
 
 ## Done
 - **Art: starting gear.** Wool trousers, leather boots, gambeson and hood on all eight race masters
@@ -383,6 +384,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - `--skills=ID,...` for the standalone battle; the combat test at 243 checks, the battle input test at 27;
   - left for later: painted skill icons (PixelLab credits the owner approves) and unlearning skills; the AI
     does not use the techniques yet (its fighters do not learn skills).
+- **Step 12g: trait clashes, perching flyers, passing through allies** (no new save version; the owner's asks):
+  - many more pairs of traits exclude each other, race traits included (`GameData.traits_clash`, both ways):
+    Shortsighted with Farsighted, Keen-eyed and Sharp-eyed; Frail with Tough, Resilient and Stocky; Craven with
+    Brave, Headstrong, Proud and Iron Jaw; Slow with Quick, Graceful, Nervous and Athletic; and others; the roll
+    takes the race's traits first and leaves out every common one that clashes with them;
+  - a save holding a clashing pair keeps the first trait (the race's) and drops the other, its Health or AP undone
+    (`Combatant.drop_clashing_traits`);
+  - flyers can land on low obstacles (`BattleGrid.PERCHES`: rock, fence, crates), standing up on top
+    (`BattleUnit.PERCH_HEIGHT`), not on trees or huts; a Shield bash pushes them off onto the ground;
+  - everyone passes through their own side's people (company and allies, enemies through enemies) but never stops
+    on them, nor passes an enemy or a cargo wagon (`Battle.can_pass_through`, `blocking_cells`, `ally_cells`; the
+    flood takes the passable tiles apart from the blocking ones); the AI and the Alt preview follow the same rule;
+  - the combat test at 266 checks (with 10e's), the progression test at 3538.
 
 ## World
 1. **World art (grimdark).** Replace the code-drawn world map art with PixelLab art in one muted palette
@@ -591,7 +605,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**12e. More of everything.**~~ Done (see *Done*). Fill the lists out: backgrounds, traits, background and race skills, until a
       pool of 40 has something to draw from. Tuned in play;
     - ~~**12f. Skills that do things**~~ Done (see *Done*). (the rest of step 11): abilities used in battle (aimed shot, shield bash, a
-      wide swing), painted icons, maybe unlearning.
+      wide swing), painted icons, maybe unlearning;
+    - ~~**12g. Trait clashes, perching flyers, passing through allies.**~~ Done (see *Done*). The owner's asks:
+      contradicting traits never together (race traits too), the winged land on low obstacles, everyone walks
+      through their own side.
 
     Open (see `docs/characters.md`): how much of a recruit the tavern shows before hiring; whether recruits
     bring their gear; what else race affects.

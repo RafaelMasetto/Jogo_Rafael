@@ -120,11 +120,21 @@ Fjords, snow, barrows and raiders' halls.
 > the roofs, snowy mountains and a fjord behind, cold grey sky.
 
 **`castle_north`**
+
+(The first version asked for "a lord's seat" with "a great hall" and Gemini painted a manor. This one asks for a
+fortress built to hold out against a siege, in the northern style: stone below, heavy timber above.)
+
 > [the style above]
 >
-> A Norse lord's seat on a rocky rise above the road: a huge timber great hall with carved dragon-head gables, in
-> a ring of sharpened logs, a plain undyed banner on a pole, snow on the roofs, a frozen track up to the gate,
-> cold grey sky.
+> A grim northern fortress built to withstand a siege, the stronghold of a noble house, on a steep rocky crag
+> above a frozen fjord, seen from the snowy road below. Thick high curtain walls of dark rough-cut stone on the
+> bare rock, topped with heavy covered timber fighting galleries with arrow slits; squat round stone towers at the
+> corners; a massive square stone keep in the middle, its upper storey of black tarred timber with a steep
+> shingle roof and carved dragon-head gable ends; a fortified gatehouse with a heavy iron-bound timber gate and a
+> wooden bridge over a deep rock-cut ditch; a single narrow switchback path climbing to the gate; walls with no
+> windows low down, only arrow slits; snow on the battlements, icicles, smoke from inside the walls; one plain
+> undyed banner on the keep. It is a military fortress, cold and forbidding, not a manor, not a hall, not a
+> farmhouse. Cold grey sky.
 
 ### West (Celtic)
 

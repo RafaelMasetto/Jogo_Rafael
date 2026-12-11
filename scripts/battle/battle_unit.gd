@@ -39,6 +39,8 @@ var picked := ""
 var fatigue := 0
 var max_fatigue := 1
 var resting := false
+## Step 19d: whether Second wind (the skill) has given its breath back this battle.
+var second_wind_used := false
 ## Lit up because the mouse is on its portrait in the turn order, or it strikes or is struck in an AI turn.
 var highlighted := false
 ## How much faster than normal the battle runs (Battle.speed_factor): breathing and the active ring keep

@@ -993,11 +993,34 @@ func action_ids() -> Array:
 
 
 ## Step 19c: what their weapon's plain blow costs in fatigue: by its type, more for a two-handed melee weapon.
+## Step 19d: less with a skill (Firm grip), never below 1.
 func blow_fatigue() -> int:
 	var w := weapon()
+	var base := int(GameData.FAMILY_BLOW_FATIGUE.get(str(w.get("family", "")), 8))
 	if bool(w.get("two_handed", false)) and not bool(w.get("ranged", false)):
-		return GameData.TWO_HANDED_BLOW_FATIGUE
-	return int(GameData.FAMILY_BLOW_FATIGUE.get(str(w.get("family", "")), 8))
+		base = GameData.TWO_HANDED_BLOW_FATIGUE
+	return maxi(1, base + skill_mod("blow_fatigue"))
+
+
+## Step 19d: what a tile walked costs them in fatigue (less with Quick feet), never below 1.
+func step_fatigue() -> int:
+	return maxi(1, GameData.STEP_FATIGUE + skill_mod("step_fatigue"))
+
+
+## Step 19d: the fatigue that comes back at the start of each of their turns (more with Hardy).
+func turn_fatigue_recovery() -> int:
+	return GameData.FATIGUE_RECOVERY + skill_mod("fatigue_recovery")
+
+
+## Step 19d: the skills they know that change their fatigue, by name ("" if none), for the tooltips.
+func fatigue_skill_names() -> String:
+	var names: Array = []
+	for id in skills:
+		var mods: Dictionary = GameData.SKILLS.get(id, {}).get("mods", {})
+		if id == "second_wind" or ((mods.has("fatigue_recovery") or mods.has("step_fatigue") or mods.has("blow_fatigue")) \
+				and skill_active(id)):
+			names.append(GameData.skill_name(id))
+	return ", ".join(names)
 
 
 ## Step 19c: the undead never tire (nothing costs them fatigue).

@@ -18,10 +18,19 @@ extends RefCounted
 ## wavering, and with AP left over at the end takes a stance (take_stance): a Spearwall when enemies are coming, a
 ## Parry against blows, the Shield Wall when arrows are about too.
 
+## Fatigue (step 19d): every attack is weighed less its fatigue, dearer the more tired it would leave them (FATIGUE_PRICE
+## points of damage a point of fatigue, up to (1 + TIRED_WEIGHT) times that when spent), so a tired fighter takes the
+## cheaper blow and the heavy specials wait for a target worth them. It catches its breath when it cannot attack this
+## turn and is tired (REST_WHEN_TIRED of its pool spent) or cannot afford its blow, and at the end of a turn with more
+## fatigue than the next turn gives back; never with an enemy next to it, who would strike first.
 ## Distance (in tiles) of an enemy for a stance to be worth it.
 const SHIELD_WALL_THREAT := 4
 ## How much each AP a hit takes off the target's next turn is worth, in points of damage.
 const AP_DENIED_VALUE := 2.0
+## Step 19d, see above.
+const FATIGUE_PRICE := 0.1
+const TIRED_WEIGHT := 3.0
+const REST_WHEN_TIRED := 0.5
 
 var battle: Battle
 
@@ -42,6 +51,10 @@ func take_turn(unit: BattleUnit) -> void:
 	var stance := take_stance(unit)
 	if stance != "":
 		await battle.use_ability(unit, stance)
+	if battle.is_over() or not unit.is_alive() or not battle.units.has(unit):
+		return
+	if should_rest_at_end(unit):  # step 19d: nothing more to do, nobody next to it: the breath is free
+		await battle.use_ability(unit, GameData.REST_ACTION)
 
 
 ## The stance worth taking with the AP left (step 17d), or "": a Spearwall if melee enemies are coming that are not
@@ -79,16 +92,17 @@ func best_action(unit: BattleUnit) -> Array:
 			continue  # --plain-ai: as before step 17, for the balance runs (17e)
 		var ap := maxi(1, battle.ability_ap(unit, id))
 		var targets := battle.ability_targets(unit, id)
+		var price := fatigue_price(unit, battle.action_fatigue(unit, id))  # step 19d
 		if kind == "around":
 			var total := 0.0
 			for e in targets:
 				total += action_score(unit, e, id)
-			if total / ap > best_value:
-				best_value = total / ap
+			if (total - price) / ap > best_value:
+				best_value = (total - price) / ap
 				best = [id, null]
 			continue
 		for e in targets:
-			var value := action_score(unit, e, id) / ap
+			var value := (action_score(unit, e, id) - price) / ap
 			if value > best_value:
 				best_value = value
 				best = [id, e]
@@ -133,15 +147,41 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	return score
 
 
-## Step 19c (a first rule; 19d plans with fatigue properly): it catches its breath at the start of its turn when it
-## cannot afford its weapon's blow, and no enemy stands next to it (who would strike first). Never fleeing, nor the
-## undead (who never tire).
-func should_catch_breath(unit: BattleUnit) -> bool:
+## Step 19d: what spending "cost" fatigue is worth, in points of damage: FATIGUE_PRICE a point, more the more tired it
+## would leave them (up to 1 + TIRED_WEIGHT times, with the pool spent). Nothing for the undead, nor for whoever flees.
+func fatigue_price(unit: BattleUnit, cost: int) -> float:
+	if cost <= 0 or unit.data.never_tires() or Game.debug_plain_ai:
+		return 0.0
+	var tired := clampf(float(unit.fatigue + cost) / float(maxi(1, unit.max_fatigue)), 0.0, 1.0)
+	return cost * FATIGUE_PRICE * (1.0 + TIRED_WEIGHT * tired)
+
+
+## Whether it may catch its breath at all: not fleeing, not a VIP, not undead, no enemy next to it (who would strike).
+func _may_rest(unit: BattleUnit) -> bool:
 	if unit.is_fleeing() or unit.data.never_tires() or unit.vip:
 		return false
-	if battle.can_afford(unit, battle.blow_fatigue(unit)):
-		return false
 	return battle.zoc_threats(unit, unit.cell).is_empty() and battle.can_use_ability(unit, GameData.REST_ACTION)
+
+
+## Step 19c, widened in 19d: it catches its breath at the start of its turn when it cannot attack anyone this turn
+## (from here or after a walk) and either cannot afford its weapon's blow or has REST_WHEN_TIRED of its pool spent; it
+## then walks up later with its breath back. Never with an enemy next to it.
+func should_catch_breath(unit: BattleUnit) -> bool:
+	if not _may_rest(unit):
+		return false
+	if not battle.can_afford(unit, battle.blow_fatigue(unit)):
+		return true
+	if Game.debug_plain_ai or unit.fatigue < ceili(unit.max_fatigue * REST_WHEN_TIRED):
+		return false
+	return best_action(unit).is_empty() and path_to_attack_position(unit).is_empty()
+
+
+## Step 19d: at the end of its turn, with nothing left to do and nobody next to it, it catches its breath when it has
+## more fatigue than the start of its next turn will give back (else the breath is wasted, and only clutters the log).
+func should_rest_at_end(unit: BattleUnit) -> bool:
+	if Game.debug_plain_ai or unit.resting or not _may_rest(unit):
+		return false
+	return unit.fatigue > unit.data.turn_fatigue_recovery()
 
 
 func _should_war_cry(unit: BattleUnit) -> bool:

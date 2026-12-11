@@ -1112,6 +1112,10 @@ const FATIGUE_INITIATIVE_SHARE := 0.5
 ## An action costs its own "fatigue", or the blow's and its "fatigue_extra" (see GameData.ACTIONS).
 const FAMILY_BLOW_FATIGUE := {"dagger": 5, "sword": 8, "spear": 8, "axe": 10, "mace": 10, "bow": 6, "crossbow": 6, "natural": 6}
 const TWO_HANDED_BLOW_FATIGUE := 15
+## Step 19d: Second wind (survivor) gives back SECOND_WIND_SHARE of the pool, once a battle, at the start of a turn
+## with at least SECOND_WIND_AT of it spent. No step or blow costs less than 1 fatigue, whatever the skills.
+const SECOND_WIND_AT := 0.75
+const SECOND_WIND_SHARE := 0.5
 ## Step 19b: the weight items had before it, for the oldest saves' Initiative (version 1 and 3, whose Initiative
 ## was stored with the weight already taken off; see Combatant.from_dict).
 const OLD_GEAR_WEIGHT := {"gambeson": 0, "leather_armor": 3, "chainmail": 6, "plate_armor": 12, "hood": 0, "helmet": 1,
@@ -1326,7 +1330,7 @@ const SKILLS := {
 	"fearless": {"branch": "veteran", "tier": 2, "name": "Fearless", "desc": "+10 Resolve and never flees (at worst becomes shaken)."},
 	"war_cry": {"branch": "veteran", "tier": 3, "name": "War cry", "desc": "Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale."},
 	# Two-handed weapons
-	"firm_grip": {"branch": "two_handed", "tier": 1, "name": "Firm grip", "desc": "+5 to hit with two-handed weapons.", "mods": {"hit": 5}},
+	"firm_grip": {"branch": "two_handed", "tier": 1, "name": "Firm grip", "desc": "+5 to hit with two-handed weapons, and their blows cost 3 fatigue less.", "mods": {"hit": 5, "blow_fatigue": -3}},
 	"sweeping_blows": {"branch": "two_handed", "tier": 2, "name": "Sweeping blows", "desc": "+2 damage with two-handed weapons.", "mods": {"damage": 2}},
 	"crushing_force": {"branch": "two_handed", "tier": 3, "name": "Crushing force", "desc": "Two-handed blows ignore 2 points of armor.", "mods": {"pierce": 2}},
 	# Duelist
@@ -1334,15 +1338,15 @@ const SKILLS := {
 	"riposte": {"branch": "duelist", "tier": 2, "name": "Riposte", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
 	"precise_strikes": {"branch": "duelist", "tier": 3, "name": "Precise strikes", "desc": "+3 to hit, and their blows ignore 1 point of armor.", "mods": {"hit": 3, "pierce": 1}},
 	# Survivor
-	"hardy": {"branch": "survivor", "tier": 1, "name": "Hardy", "desc": "+1 armor.", "mods": {"armor": 1}},
+	"hardy": {"branch": "survivor", "tier": 1, "name": "Hardy", "desc": "+1 armor, and 5 more fatigue comes back at the start of each turn.", "mods": {"armor": 1, "fatigue_recovery": 5}},
 	"stubborn": {"branch": "survivor", "tier": 2, "name": "Stubborn", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"second_wind": {"branch": "survivor", "tier": 3, "name": "Second wind", "desc": "+10 max Health.", "stats": {"max_hp": 10}},
+	"second_wind": {"branch": "survivor", "tier": 3, "name": "Second wind", "desc": "+10 max Health. Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back.", "stats": {"max_hp": 10}},
 	# Leadership
 	"watchful_eye": {"branch": "leadership", "tier": 1, "name": "Watchful eye", "desc": "Allies next to them get +3 Defense.", "mods": {"guard": 3}},
 	"steady_voice": {"branch": "leadership", "tier": 2, "name": "Steady voice", "desc": "+5 Resolve and +5 Initiative.", "mods": {"resolve": 5, "initiative": 5}},
 	"battle_sense": {"branch": "leadership", "tier": 3, "name": "Battle sense", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
 	# Footwork
-	"quick_feet": {"branch": "footwork", "tier": 1, "name": "Quick feet", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
+	"quick_feet": {"branch": "footwork", "tier": 1, "name": "Quick feet", "desc": "+5 Initiative, and each tile they move costs 1 fatigue less.", "mods": {"initiative": 5, "step_fatigue": -1}},
 	"sidestep": {"branch": "footwork", "tier": 2, "name": "Sidestep", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
 	"sprinter": {"branch": "footwork", "tier": 3, "name": "Sprinter", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
 	# ---- Background skills: two for each background, in its own branch
@@ -1405,7 +1409,8 @@ const SKILLS := {
 }
 ## The skill "mods" the rules know (a test checks every skill uses only these).
 const SKILL_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
-	"ranged_defense", "armor", "initiative", "resolve", "free_steps", "shield_wall", "shield_cut", "guard"]
+	"ranged_defense", "armor", "initiative", "resolve", "free_steps", "shield_wall", "shield_cut", "guard",
+	"fatigue_recovery", "step_fatigue", "blow_fatigue"]  # the last three: step 19d
 ## No attack gets cheaper than this, whatever the skills.
 const MIN_ATTACK_AP := 2
 

@@ -331,7 +331,9 @@ func fatigue_tip(u: BattleUnit) -> String:
 		return tr("Fatigue: the undead never tire.")
 	var lines: Array = [tr("Fatigue %d of %d: the effort spent this battle. Steps and actions add to it; an action that would take it past the most is greyed out, and at the most they are exhausted and can only catch their breath.") % [u.fatigue, u.max_fatigue]]
 	lines.append(tr("The most, %d: Endurance %d less %d for the gear's fatigue.") % [u.max_fatigue, d.endurance, d.fatigue_penalty()])
-	lines.append(tr("A tile costs %d; %d comes back at the start of each turn, %d more with Catch breath.") % [GameData.STEP_FATIGUE, GameData.FATIGUE_RECOVERY, GameData.CATCH_BREATH_RECOVERY])
+	lines.append(tr("A tile costs %d; %d comes back at the start of each turn, %d more with Catch breath.") % [d.step_fatigue(), d.turn_fatigue_recovery(), GameData.CATCH_BREATH_RECOVERY])
+	if d.fatigue_skill_names() != "":  # step 19d
+		lines.append(tr("Their skills change it: %s.") % d.fatigue_skill_names())
 	lines.append(tr("Slows them: half of it comes off their Initiative in the next round's order."))
 	return "\n".join(lines)
 

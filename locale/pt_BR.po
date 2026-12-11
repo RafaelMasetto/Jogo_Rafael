@@ -7913,3 +7913,21 @@ msgstr "Cada casa custa %d; %d voltam no começo de cada turno, e %d a mais com 
 
 msgid "Slows them: half of it comes off their Initiative in the next round's order."
 msgstr "Deixa mais lento: metade dela sai da Iniciativa na ordem da rodada seguinte."
+
+msgid "+1 armor, and 5 more fatigue comes back at the start of each turn."
+msgstr "+1 de armadura, e 5 de fadiga a mais voltam no começo de cada turno."
+
+msgid "+10 max Health. Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back."
+msgstr "+10 de Vida máxima. Uma vez por batalha, ao começar um turno com três quartos da fadiga gastos, recupera metade dela."
+
+msgid "+5 Initiative, and each tile they move costs 1 fatigue less."
+msgstr "+5 de Iniciativa, e cada casa andada custa 1 de fadiga a menos."
+
+msgid "+5 to hit with two-handed weapons, and their blows cost 3 fatigue less."
+msgstr "+5 para acertar com armas de duas mãos, e os golpes delas custam 3 de fadiga a menos."
+
+msgid "%s finds a second wind: %d fatigue back."
+msgstr "%s encontra um segundo fôlego: %d de fadiga recuperados."
+
+msgid "Their skills change it: %s."
+msgstr "As habilidades mudam isso: %s."

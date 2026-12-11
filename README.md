@@ -677,9 +677,16 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   turn and gives back **15** more at once; each enemy next to them gets a free attack first (the owner's rule).
   Fatigue resets every battle. **The undead never tire.** A thin amber bar under the health bars fills as it builds
   up (red when exhausted); the side panel and the sheet show "Fatigue 34 / 70" with a tooltip, and the tooltips of
-  moves, blows and actions say what they cost and what is left. The AI walks only as far as leaves the breath for
-  its blow, and catches its breath when too tired to strike with nobody next to it (step 19d plans with fatigue
-  properly). Catch breath's painted icon is still to come: its button shows its name.
+  moves, blows and actions say what they cost and what is left. **The first fatigue skills** (step 19d): Hardy
+  (survivor) gives back 5 more each turn, Quick feet (footwork) makes a tile cost 1 less, Firm grip (two-handed) a
+  two-handed blow 3 less (and the actions built on it), and Second wind (survivor) gives back half the pool once a
+  battle, at the start of a turn with three quarters of it spent; none makes a step or blow cheaper than 1. The
+  sheet's fatigue tooltip names the skills that change it. **The AI plans with it** (step 19d, `BattleAI`): every
+  attack is weighed less its fatigue, dearer the more tired it would leave them (so a tired fighter takes the cheaper
+  blow and keeps the heavy specials for a target worth them); it walks only as far as leaves the breath for its
+  blow; it catches its breath at the start of its turn when it cannot strike anyone this turn and is half spent (or
+  cannot afford its blow), and at the end of a turn with nobody next to it, when it has more fatigue than its next
+  turn gives back. Catch breath's painted icon is still to come: its button shows its name.
 - Everyone **passes through their own side's people** (the company and its allies alike, enemies through enemies),
   but cannot stop on them; never through an enemy or a cargo wagon. A free attack that hits while passing through
   an ally lets the move go on to the next tile where it can stop.
@@ -895,7 +902,9 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               gear (each weapon's and shield's, their order, costs, reach, cooldowns, once a
                               battle, the Techniques' points given back; 17b's: parry, overhead cut, find the gap,
                               hook shield, point blank, spearwall, the items' summaries; 17d's AI: the daze, the
-                              hook, the roundhouse, a cooldown, the stances)
+                              hook, the roundhouse, a cooldown, the stances), fatigue (19c's costs, pool,
+                              Initiative, the undead, the sheet; 19d's AI pricing its attacks and catching its
+                              breath, and the fatigue skills: Hardy, Quick feet, Firm grip, Second wind)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the

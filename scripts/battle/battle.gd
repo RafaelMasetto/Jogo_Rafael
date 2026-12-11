@@ -411,8 +411,9 @@ func _next_turn() -> void:
 	current.ap = current.data.max_ap
 	current.free_steps = turn_free_steps(current)
 	current.resting = false
-	if current.fatigue > 0:  # step 19c: some breath comes back at the start of each turn
-		current.add_fatigue(-GameData.FATIGUE_RECOVERY)
+	if current.fatigue > 0:  # step 19c: some breath comes back at the start of each turn (step 19d: Hardy, more)
+		current.add_fatigue(-current.data.turn_fatigue_recovery())
+	_second_wind(current)  # step 19d
 	current.clear_stances()  # a stance only lasts until its user's next turn
 	current.shield_hooked = false  # a hooked shield comes back
 	if current.ap_penalty > 0:  # dazed or knocked off balance (17b)
@@ -1129,7 +1130,21 @@ func _pay_step(u: BattleUnit) -> void:
 
 ## What a tile costs "u" in fatigue (the undead never tire).
 func step_fatigue(u: BattleUnit) -> int:
-	return 0 if u.data.never_tires() else GameData.STEP_FATIGUE
+	return 0 if u.data.never_tires() else u.data.step_fatigue()  # step 19d: Quick feet's skill
+
+
+## Step 19d: Second wind (survivor's skill): once a battle, starting a turn with SECOND_WIND_AT of the pool spent, half
+## of the pool comes back.
+func _second_wind(u: BattleUnit) -> void:
+	if u.second_wind_used or not u.data.has_skill("second_wind") or u.data.never_tires():
+		return
+	if u.fatigue < ceili(u.max_fatigue * GameData.SECOND_WIND_AT):
+		return
+	u.second_wind_used = true
+	var back := int(u.max_fatigue * GameData.SECOND_WIND_SHARE)
+	u.add_fatigue(-back)
+	if hud != null:  # the rules' tests run without one
+		hud.log_message(tr("%s finds a second wind: %d fatigue back.") % [_name_bb(u), back])
 
 
 ## What an action costs "u" in fatigue: its own "fatigue", or the weapon's blow and its "fatigue_extra" (a plain blow:
@@ -1875,7 +1890,7 @@ func action_desc(u: BattleUnit, id: String) -> String:
 		"shield_shove":
 			text = tr("Shoves an enemy next to them one tile straight back, if the tile is free: no damage.")
 		"catch_breath":
-			text = tr("Ends the turn and gets back %d fatigue at once, besides the %d that comes back at the start of each turn. Each enemy next to them gets a free attack first.") % [GameData.CATCH_BREATH_RECOVERY, GameData.FATIGUE_RECOVERY]
+			text = tr("Ends the turn and gets back %d fatigue at once, besides the %d that comes back at the start of each turn. Each enemy next to them gets a free attack first.") % [GameData.CATCH_BREATH_RECOVERY, u.data.turn_fatigue_recovery()]
 		_:
 			if a.get("plain", false):
 				var raw := u.data.weapon_damage()

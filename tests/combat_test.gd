@@ -37,6 +37,7 @@ func _ready() -> void:
 	_test_battle_lanes()
 	_test_actions()
 	_test_fatigue()
+	_test_fatigue_ai_and_skills()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -1392,6 +1393,90 @@ func _test_fatigue() -> void:
 	var tip := hud.fatigue_tip(us)
 	_check(tip.contains("12 of 60") and tip.contains(str(us.data.endurance)) and tip.contains("Catch breath"),
 		"the tooltip: the numbers, where the most comes from, what gives it back")
+	hud.free()
+
+
+## Step 19d: the AI plans with fatigue (prices its attacks, breathes when it cannot strike and is tired, and at the end
+## of a turn alone), and the first fatigue skills (Hardy, Quick feet, Firm grip, Second wind).
+func _test_fatigue_ai_and_skills() -> void:
+	var b := _make_battle()
+	var ai := BattleAI.new(b)
+	var us := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	us.data.skills.clear()
+	us.data.set_gear("left_hand", "")
+	us.data.set_gear("right_hand", "sword")
+	us.max_fatigue = 60
+	us.ap = us.data.max_ap
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
+	foe.data.set_gear("left_hand", "")
+	foe.data.set_gear("right_hand", "club")
+
+	# The price of fatigue: more for a dearer action, and more the more tired it leaves them; none for the undead.
+	_check(ai.fatigue_price(us, 16) > ai.fatigue_price(us, 8), "a dearer action has a higher price")
+	var fresh := ai.fatigue_price(us, 8)
+	us.fatigue = 40
+	_check(ai.fatigue_price(us, 8) > fresh, "the same blow weighs more on a tired fighter")
+	var bones := _add_unit(b, "skeleton", GameData.TEAM_ENEMY, Vector2i(8, 6))
+	_check(ai.fatigue_price(bones, 15) == 0.0, "the undead pay nothing")
+
+	# A tired fighter prefers the cheaper blow: a greatsword's Overhead cut (23) against its plain blow (15).
+	us.data.set_gear("right_hand", "greatsword")
+	us.fatigue = 0
+	var picked_fresh := ai.best_action(us)
+	us.fatigue = 30  # 30 left: both affordable, the Overhead cut leaves almost nothing
+	var picked_tired := ai.best_action(us)
+	_check(not picked_tired.is_empty() and GameData.ACTIONS[picked_tired[0]].get("plain", false),
+		"tired, it takes the plain blow (fresh it took %s, tired %s)" % [str(picked_fresh), str(picked_tired)])
+	us.data.set_gear("right_hand", "sword")
+
+	# Breathing: at the start of a turn, tired with nobody to strike; never beside an enemy; at the end of a turn alone.
+	us.fatigue = 35  # over half the pool spent, but the blow is affordable
+	_check(not ai.should_catch_breath(us), "tired with an enemy next to it: it fights on")
+	foe.cell = Vector2i(11, 7)
+	us.ap = 2  # too few AP to walk up and strike this turn
+	_check(ai.should_catch_breath(us), "tired with nobody in reach this turn: it catches its breath")
+	us.fatigue = 10
+	_check(not ai.should_catch_breath(us), "fresh with nobody in reach: it walks up")
+	us.fatigue = 30
+	_check(ai.should_rest_at_end(us), "at the end of its turn, alone with 30 fatigue: it catches its breath")
+	us.fatigue = GameData.FATIGUE_RECOVERY
+	_check(not ai.should_rest_at_end(us), "with no more than the next turn gives back: no breath to waste")
+	foe.cell = Vector2i(4, 3)
+	us.fatigue = 30
+	_check(not ai.should_rest_at_end(us), "an enemy next to it: no breath at the end either")
+	us.ap = us.data.max_ap
+
+	# Hardy: 5 more back each turn. Quick feet: a tile 1 less. Firm grip: a two-handed blow 3 less.
+	_check(us.data.turn_fatigue_recovery() == GameData.FATIGUE_RECOVERY and us.data.fatigue_skill_names() == "", "no skills: the plain numbers")
+	us.data.skills.append("hardy")
+	_check(us.data.turn_fatigue_recovery() == GameData.FATIGUE_RECOVERY + 5, "Hardy: 5 more back each turn")
+	us.data.skills.append("quick_feet")
+	_check(b.step_fatigue(us) == GameData.STEP_FATIGUE - 1, "Quick feet: a tile costs 1 less")
+	us.data.set_gear("right_hand", "greatsword")
+	us.data.skills.append("firm_grip")
+	_check(b.blow_fatigue(us) == GameData.TWO_HANDED_BLOW_FATIGUE - 3 and b.action_fatigue(us, "overhead_cut") == 12 + 8,
+		"Firm grip: a two-handed blow costs 3 less, and the actions built on it too")
+	us.data.set_gear("right_hand", "sword")
+	_check(b.blow_fatigue(us) == 8, "Firm grip does nothing with a sword")
+	_check(us.data.fatigue_skill_names().contains("Hardy") and not us.data.fatigue_skill_names().contains("Firm grip"),
+		"the tooltip names the fatigue skills that work with the gear")
+	for key in ["fatigue_recovery", "step_fatigue", "blow_fatigue"]:
+		_check(GameData.SKILL_MOD_KEYS.has(key), "the mod %s is known" % key)
+
+	# Second wind: once a battle, with three quarters of the pool spent, half of it back.
+	us.data.skills.append("second_wind")
+	us.fatigue = 40  # two thirds: not yet
+	b._second_wind(us)
+	_check(us.fatigue == 40 and not us.second_wind_used, "Second wind waits for three quarters of the pool")
+	us.fatigue = 50
+	b._second_wind(us)
+	_check(us.fatigue == 20 and us.second_wind_used, "Second wind: half the pool back (50 -> 20)")
+	us.fatigue = 55
+	b._second_wind(us)
+	_check(us.fatigue == 55, "only once a battle")
+	var hud := BattleHUD.new()
+	_check(hud.fatigue_tip(us).contains("Second wind") and hud.fatigue_tip(us).contains("%d comes back" % (GameData.FATIGUE_RECOVERY + 5)),
+		"the sheet's tooltip says what the skills change")
 	hud.free()
 
 

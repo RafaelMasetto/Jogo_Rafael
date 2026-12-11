@@ -439,10 +439,13 @@ func _test_icons_and_missing_art() -> void:
 	_check(no_icon.is_empty(), "every skill branch has its icon (missing: %s)" % ", ".join(no_icon))
 	# Step 17a: the actions that are more than a plain blow keep 12f's painted icons (the plain blows show the weapon).
 	for id in GameData.ACTIONS:
-		if not GameData.ACTIONS[id].has("icon"):
-			continue  # 17b's new actions get theirs in 17f; the plain blows show the weapon
+		var icon := str(GameData.ACTIONS[id].get("icon", ""))
+		_check(icon != "" or id == "bite", "the action %s names its picture (17f)" % id)
 		var pic := SkillIcons.ability_icon(id)
-		_check(pic != null and pic.get_width() == SkillIcons.SIZE, "the action %s has its own %d px icon" % [id, SkillIcons.SIZE])
+		if ["aimed_shot", "shield_bash", "shield_wall", "war_cry", "roundhouse"].has(id):  # painted in 14a
+			_check(pic != null and pic.get_width() == SkillIcons.SIZE, "the action %s has its own %d px icon" % [id, SkillIcons.SIZE])
+		elif pic != null:  # the 17f sheet, once the owner has painted it (art_source/gemini/action_icons_prompts.md)
+			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
 	_check(SkillIcons.skill_icon("parry") == SkillIcons.picture("swords") and SkillIcons.skill_mark("parry") == 2,
 		"a skill without its own icon shows its branch's, marked II for tier 2")
 	_check(SkillIcons.skill_icon("war_cry") == SkillIcons.picture("war_cry") and SkillIcons.skill_mark("war_cry") == 0,

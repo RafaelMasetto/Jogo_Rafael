@@ -280,7 +280,10 @@ or just open `project.godot` in an installed Godot 4.7.
   marked with its tier (I, II, III); the battle actions (Shield Wall, War Cry, Aimed shot, Shield bash, and the
   Roundhouse with the old Wide swing's) have their own, also on their buttons in battle and in those buttons'
   tooltips. (The Techniques branch went with step 17a: its abilities came to the gear, and whoever had learned one
-  got the skill point back when the save loaded.)
+  got the skill point back when the save loaded.) The other actions name their pictures too (`GameData.ACTIONS`,
+  "icon"); the sheet of 16 for the blows and 17b's actions is waiting to be painted
+  (`art_source/gemini/action_icons_prompts.md`, step 17f): until then a blow's button shows its weapon and the
+  others their name.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of
   every piece adds up and is taken off every blow received, but the **weight** of everything worn lowers

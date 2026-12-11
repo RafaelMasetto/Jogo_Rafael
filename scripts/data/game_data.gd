@@ -128,7 +128,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true, "ignores_shield": true,
 		"actions": ["downward_strike", "roundhouse"],
-		"price": 280, "sprite": "war_axe", "art": "undead_bearded_axe", "art_tint": "steel",
+		"price": 280, "sprite": "war_axe", "art": "war_axe",
 		"desc": "Two-handed. Splits shields: the target's shield defense does not count. Slow and hard to land.",
 	},
 	"woodcutter_axe": {
@@ -178,7 +178,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true,
 		"actions": ["slash", "overhead_cut"],
-		"price": 360, "sprite": "greatsword", "art": "undead_rusted_sword", "art_tint": "steel",
+		"price": 360, "sprite": "greatsword", "art": "greatsword",
 		"desc": "Two-handed sword: huge, accurate blows, but slow.",
 	},
 	"dagger": {
@@ -1413,29 +1413,29 @@ const SWEEP_AP := 3
 ## turn), "push" (one tile straight back, if free). The cooldowns are first guesses, for 17e to balance.
 const ACTIONS := {
 	# The weapons' own blows, one name per family.
-	"slash": {"name": "Slash", "short": "Slash", "kind": "attack", "plain": true, "reach": "weapon"},
-	"thrust": {"name": "Thrust", "short": "Thrust", "kind": "attack", "plain": true, "reach": "weapon"},
-	"chop": {"name": "Chop", "short": "Chop", "kind": "attack", "plain": true, "reach": "weapon"},
-	"downward_strike": {"name": "Downward strike", "short": "Strike", "kind": "attack", "plain": true, "reach": "weapon"},
-	"bash": {"name": "Bash", "short": "Bash", "kind": "attack", "plain": true, "reach": "weapon"},
-	"stab": {"name": "Stab", "short": "Stab", "kind": "attack", "plain": true, "reach": "weapon"},
-	"shoot": {"name": "Shoot", "short": "Shoot", "kind": "attack", "plain": true, "reach": "weapon"},
+	"slash": {"name": "Slash", "short": "Slash", "kind": "attack", "plain": true, "reach": "weapon", "icon": "slash"},
+	"thrust": {"name": "Thrust", "short": "Thrust", "kind": "attack", "plain": true, "reach": "weapon", "icon": "thrust"},
+	"chop": {"name": "Chop", "short": "Chop", "kind": "attack", "plain": true, "reach": "weapon", "icon": "chop"},
+	"downward_strike": {"name": "Downward strike", "short": "Strike", "kind": "attack", "plain": true, "reach": "weapon", "icon": "downward_strike"},
+	"bash": {"name": "Bash", "short": "Bash", "kind": "attack", "plain": true, "reach": "weapon", "icon": "bash"},
+	"stab": {"name": "Stab", "short": "Stab", "kind": "attack", "plain": true, "reach": "weapon", "icon": "stab"},
+	"shoot": {"name": "Shoot", "short": "Shoot", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},
 	"bite": {"name": "Bite", "short": "Bite", "kind": "attack", "plain": true, "reach": "weapon"},
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "icon": "aimed_shot"},
-	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2},
-	"overhead_cut": {"name": "Overhead cut", "short": "Overhead", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -15, "damage": 1.5, "cooldown": 2},
-	"hook_shield": {"name": "Hook shield", "short": "Hook", "kind": "attack", "reach": "weapon", "hit": -10, "ignores_shield": true, "on_hit": "hook", "cooldown": 2},
-	"daze": {"name": "Daze", "short": "Daze", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "daze", "cooldown": 3},
-	"find_the_gap": {"name": "Find the gap", "short": "Gap", "kind": "attack", "reach": "weapon", "damage": 0.5, "ignores_armor": true, "cooldown": 2},
-	"sweep": {"name": "Sweep", "short": "Sweep", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "off_balance", "cooldown": 3},
-	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2},
+	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2, "icon": "point_blank"},
+	"overhead_cut": {"name": "Overhead cut", "short": "Overhead", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -15, "damage": 1.5, "cooldown": 2, "icon": "overhead_cut"},
+	"hook_shield": {"name": "Hook shield", "short": "Hook", "kind": "attack", "reach": "weapon", "hit": -10, "ignores_shield": true, "on_hit": "hook", "cooldown": 2, "icon": "hook_shield"},
+	"daze": {"name": "Daze", "short": "Daze", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "daze", "cooldown": 3, "icon": "daze"},
+	"find_the_gap": {"name": "Find the gap", "short": "Gap", "kind": "attack", "reach": "weapon", "damage": 0.5, "ignores_armor": true, "cooldown": 2, "icon": "find_the_gap"},
+	"sweep": {"name": "Sweep", "short": "Sweep", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "off_balance", "cooldown": 3, "icon": "sweep"},
+	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2, "icon": "shield_shove"},
 	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "cooldown": 2, "icon": "wide_swing"},
 	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "ap": SHIELD_BASH_AP, "icon": "shield_bash"},
 	# Stances: until their next turn, one at a time.
 	"shield_wall": {"name": "Shield Wall", "short": "Wall", "kind": "stance", "ap": SHIELD_WALL_AP, "icon": "shield_wall"},
-	"parry": {"name": "Parry", "short": "Parry", "kind": "stance", "ap": 3},
-	"spearwall": {"name": "Spearwall", "short": "Spearwall", "kind": "stance", "ap": 4},
+	"parry": {"name": "Parry", "short": "Parry", "kind": "stance", "ap": 3, "icon": "parry"},
+	"spearwall": {"name": "Spearwall", "short": "Spearwall", "kind": "stance", "ap": 4, "icon": "spearwall"},
 	"war_cry": {"name": "War Cry", "short": "Cry", "kind": "shout", "ap": WAR_CRY_AP, "once": true, "icon": "war_cry"},
 }
 ## Each weapon family's actions, the plain blow first; a weapon's own "actions" list takes their place (the

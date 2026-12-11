@@ -31,8 +31,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   woodcutter's axe, with no PixelLab spend (the axe borrows a picture). **17d is done too** (2026-12-11): the AI
   weighs every attack per AP and takes the stance that pays. **17e is done too** (2026-12-11): 324 autoplay
   battles (`tools/balance_runs.ps1`) show the actions leave the wins where they were; the Aimed shot waits 2 turns
-  now. **Next in step 17: 17f**, the action icons: Gemini prompts for the ten new actions (and the plain blows) in
-  `art_source/gemini/`, for the owner to paint; then step 18.
+  now. **17f, the action icons, is in progress** (2026-12-11): the prompts are written
+  (`art_source/gemini/action_icons_prompts.md`, one sheet of 16: the seven blows and nine new actions) and each
+  action names its picture; **waiting for the owner to paint the sheet** and save it as
+  `art_source/gemini/action_icons/sheet_a.png`. Then: cut it (the command is in the prompts file), look at the bar
+  in both languages, and cross 17f off. Meanwhile **step 18**, the skill trees' second look, can start
+  (`docs/characters.md` first, with the owner).
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -1146,7 +1150,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       pay off;
     - ~~**17e. Balance.**~~ Done (see *Done*): 324 autoplay battles; the actions leave the wins where they were;
       the Aimed shot waits 2 turns, the AI stops shoving with its last AP;
-    - **17f. Action icons**, painted with the skill icons (14a).
+    - **17f. Action icons**, painted with the skill icons (14a): the prompts are written
+      (`art_source/gemini/action_icons_prompts.md`) and the actions name their pictures (2026-12-11); waiting for the
+      owner's sheet, then cut and checked.
 18. **The skill trees, a second look** (after step 17, the owner's words): the weapon branches' passive bonuses
     become skills that improve actions (cheaper, surer, stronger), and a few rare skills open an action a weapon
     lacks, and a skill that lets a weapon go in the left hand (the owner, 2026-12-10: only a skill allows it);

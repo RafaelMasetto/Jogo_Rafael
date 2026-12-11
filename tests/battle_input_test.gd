@@ -295,6 +295,9 @@ func _test_hit_effects() -> void:
 ## A fighter with a mace, a shield and the War cry has four actions (step 17a): their buttons still fit the bottom bar.
 func _test_four_abilities_fit() -> void:
 	var hud := _battle.hud
+	# The battle goes on playing (AI turns) while the frames pass: frozen, so no turn clears the bar mid-check.
+	var speed := Engine.time_scale
+	Engine.time_scale = 0.0
 	for lang in ["en", "pt_BR"]:
 		Loc.set_language(lang, false)
 		var ids := ["bash", "shield_wall", "shield_bash", "war_cry"]  # the real ones: their icons count (14a)
@@ -338,4 +341,5 @@ func _test_four_abilities_fit() -> void:
 		await get_tree().process_frame
 		var room_needed: float = hud._bottom_bar.get_combined_minimum_size().x
 		_check(room_needed <= hud.bar_width + 1.0, "five action buttons fit the bottom bar, as wide as the board, in %s (%d of %d)" % [lang, room_needed, hud.bar_width])
+	Engine.time_scale = speed
 	Loc.set_language("en", false)

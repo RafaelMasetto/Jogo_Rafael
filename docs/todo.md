@@ -37,8 +37,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/action_icons/sheet_a.png`. Then: cut it (the command is in the prompts file), look at the bar
   in both languages, and cross 17f off. Meanwhile **step 18**, the skill trees' second look, has started
   (2026-12-11): the owner's decisions and Claude's drafts are in `docs/characters.md`, *Skills, the second look*;
-  **next: settle its four open questions with the owner** (the weapon table, the two-weapon branch, which action
-  skills, where trade goods go in the order), then 18a. No game code changed yet.
+  Two rounds with the owner so far (the weapon types, eight tiers, third actions, style branches, two weapons, the
+  action skills, Rally); **next: settle the six questions under *Still open* there** (skill points against eight
+  tiers, the pool, whether fatigue, step 19, comes first, War cry, the drafts of third actions and styles, which
+  weapons fit the left hand), then 18a. No game code changed yet.
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -1174,20 +1176,28 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 18. **The skill trees, a second look** (after step 17, the owner's words): the weapon branches' passive bonuses
     become skills that improve actions (cheaper, surer, stronger), and a few rare skills open an action a weapon
     lacks, and a skill that lets a weapon go in the left hand (the owner, 2026-12-10: only a skill allows it);
-    `docs/characters.md` brought up to date first, with the owner. **Talked over on 2026-12-11** (what was settled
-    and the drafts: `docs/characters.md`, *Skills, the second look*): everything is reworked, backgrounds and races
-    too; the armour-ignoring skills now; action skills give new kinds of choice (sidestep, trading places, a
-    bannerman), not weapon actions on more weapons; a whole branch for two weapons. Parts *(draft, once the open
-    questions there are settled)*:
-    - **18a. The weapon and shield branches** improve the actions; Parry and Find the gap renamed; changed skills
-      give their points back; a new save version;
-    - **18b. The two-weapon branch**: a weapon in the left hand, its actions on the bar, the free blow, the Defense;
-    - **18c. Skills that give actions**: Sidestep, Trade places, Bannerman and the others picked;
-    - **18d. The role branches**: the skills that copy each other made different;
-    - **18e. The background and race skills**, one by one with the owner (the out-of-battle ones wait for trade);
-    - **18f. The AI and balance**: enemies use the new actions; autoplay runs (`tools/balance_runs.ps1`).
-    Not in step 18: **trade goods and a trade system** between the players, the world's powers and the settlements
-    (the owner's wish of 2026-12-11), which the gathering skills need; a step of its own, to plan with the owner.
+    `docs/characters.md` brought up to date first, with the owner. **Talked over on 2026-12-11, two rounds** (what
+    was settled and the drafts: `docs/characters.md`, *Skills, the second look*): everything is reworked,
+    backgrounds and races too; a branch per weapon type for one- and two-handed alike, **eight tiers**, a **third
+    action for every weapon type** opened by a high tier; **style branches** (One hand and shield, Two-handed,
+    Duelist, Two weapons); the armour-ignoring skills now; action skills (Sidestep, Trade places, Rally, Taunt,
+    Brace, First aid), each with a fatigue cost. Parts *(draft, once the open questions there are settled, the
+    first being the skill points against eight tiers, and whether step 19 comes first)*:
+    - **18a. The tree's new shape**: eight tiers and the levels that open them, the pool by whole branches or not,
+      the skill points; the old skills give their points back; a new save version;
+    - **18b. The weapon-type branches** and the **third actions** (every weapon type, and the weapons with their
+      own lists);
+    - **18c. The style branches**: One hand and shield (today's Shields), Two-handed, Duelist;
+    - **18d. Two weapons**: a weapon in the left hand, its actions on the bar, the 30% free blow, the Defense, the
+      second enemy with no surrounded penalty;
+    - **18e. Skills that give actions**: Sidestep, Trade places, Rally, Taunt, Brace, First aid (War cry reworked);
+    - **18f. The role branches**: the skills that copy each other made different;
+    - **18g. The background and race skills**, one by one with the owner (the out-of-battle ones wait for the
+      economy step);
+    - **18h. The AI and balance**: enemies use the new actions; autoplay runs (`tools/balance_runs.ps1`).
+    Not in step 18: **trade goods, as part of a trade and economy system as a whole** (trade between the players,
+    the world's powers and the settlements; the owner's wish of 2026-12-11), which the gathering skills need; a
+    step of its own, to plan with the owner.
 19. **Fatigue** (the owner's idea of 2026-12-10; design and decisions in `docs/fatigue_and_injuries.md`): every
     action costs fatigue besides AP, every piece of gear but the accessories lowers the fatigue pool, and gear weight
     no longer lowers Initiative (the fatigue built up does). After step 17, whose actions table carries the costs;

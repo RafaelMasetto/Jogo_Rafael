@@ -125,89 +125,114 @@ renamed **Skills** ("Habilidades"); the save keeps reading the old field. (The s
 
 ## Skills, the second look (step 18, design in progress)
 
-Talked over with the owner on 2026-12-11. What was settled, then the draft, then what is still open.
+Talked over with the owner on 2026-12-11, in two rounds. What was settled, then Claude's drafts, then what is
+still open.
 
 ### Settled with the owner
 
-- **Everything is reworked**: the weapon and shield branches, the role branches, and the background and race
-  skills too, not only the weapons.
-- **Weapon skills improve the actions** the gear brings (step 17): cheaper, surer, stronger, shorter waits,
-  instead of plain +hit and +damage for every blow.
-- **The skills that ignore armour are reworked now** (Impale, Armor breaker, Find the gap, Crushing force,
-  Precise strikes, Clean kill, Fight dirty, Ancestral steel), even though step 20a will look at armour again.
-- **Skills that give an action give a new kind of choice in battle**, not a weapon's action on more weapons (no
-  "Shield bash with any shield"). The owner's examples: a **sidestep**; **trading places with an ally** to keep
-  the formation in shape; a **bannerman** who helps allies keep or win back their morale. War cry is the one
-  there is today.
-- **A whole branch for fighting with two weapons** (the only way a weapon goes in the left hand), learned step by
-  step: first the left weapon's actions join the bar; then an extra free blow from the other weapon (use the left
-  weapon's action and the free blow comes from the right, and the other way round); then Defense from the second
-  weapon; and so on.
-- **Skills outside battle** belong in the trees too, mostly the background ones: a woodcutter gathers wood in
-  woodland as the company travels, a herbalist finds herbs, mushrooms, fruit and berries. They need **trade
-  goods**, which the game does not have yet: the owner wants a trade system between the players, the world's
-  powers and the settlements (a step of its own, to plan). These skills wait for it.
+- **Everything is reworked**: the weapon branches, the fighting styles, the role branches, and the background
+  and race skills too.
+- **A branch per weapon type** (swords, spears, axes, maces, daggers, bows, crossbows), working **for one-handed and
+  two-handed weapons of that type alike**. It makes the wielder better with that weapon: surer to hit, **less
+  fatigue per attack** (step 19), the weapon's plain and special actions better overall.
+- **Eight tiers per branch** (three today): small, steady improvements you can feel as a mercenary gains
+  experience. The high tiers (6 to 8) do something striking: one of them **opens the weapon type's third action**,
+  its specialty, which only that skill unlocks. So **every weapon in the game gets a third action**.
+- **Branches for fighting styles**, not tied to one weapon's actions but to the way of fighting: **One hand and
+  shield**, **Two-handed**, **Duelist** (one-handed with the other hand free) and **Two weapons**.
+- **Two weapons** (the only way a weapon goes in the left hand): most one-handed weapons fit the left hand. Step by
+  step: the left weapon's actions join the bar; an extra free blow from the other weapon (use the left weapon's
+  action and it comes from the right, and the other way round), a weak one, about **30% damage**; Defense from the
+  second weapon; and at a high tier, **standing against two enemies without the surrounded penalty** (today every
+  other enemy next to a target gives +10% to hit it, `Battle.surround_bonus`; the skill makes the second one free).
+- **The armour-ignoring skills are reworked now** (Impale, Armor breaker, Find the gap, Crushing force, Precise
+  strikes, Clean kill, Fight dirty, Ancestral steel), although step 20a looks at armour again.
+- **Skills that give actions give a new kind of choice in battle**, not a weapon's action on more weapons. The
+  owner liked every idea in the first draft: Sidestep, Trade places, Taunt, Brace, First aid. **Every action has a
+  fatigue cost** (step 19).
+- **Rally** (was "Bannerman"): the character sounds a war horn. Allies get the Resolve bonus, and **every ally rolls
+  to improve their morale one step, the fleeing too**.
+- **Skills outside battle**, mostly the background ones (a woodcutter gathers wood in woodland, a herbalist herbs,
+  mushrooms, fruit and berries), **wait for the trade and economy system as a whole**, a step of its own (the
+  owner's wish: trade between the players, the world's powers and the settlements).
 
-### Draft: the weapon and shield branches
+### Draft: the shape of a weapon branch
 
-Tier 1 makes the weapon's plain blow surer, tier 2 improves its special action, tier 3 is the big one. Two skills
-are renamed because actions have the same names (*Parry*, *Find the gap*). *(Claude's draft, for the owner.)*
+*(Claude's draft.)* Eight tiers, one skill each, in this rhythm (the numbers are first guesses for balance):
 
-| Branch | Tier 1 | Tier 2 | Tier 3 |
-|---|---|---|---|
-| Swords | Sword drills: Slash +5 to hit | **Guard** (was Parry): Parry costs 1 AP less and gives +5 more | Flurry: Slash costs 1 AP less |
-| Spears | Spear drills: Thrust +5 | Keep at bay: Spearwall costs 1 AP less, its free attacks +15% to hit | Impale: a Thrust that hits pushes the target a tile back |
-| Axes | Axe drills: Chop +5 | Hew: Hook shield loses its -10 and waits 1 turn less | Cleave: Chop +3 damage |
-| Maces | Mace drills: Bash +5 | Bruiser: Daze costs no extra AP | Armor breaker: a Daze that hits takes 1 AP more, and waits 1 turn less |
-| Daggers | Knife drills: Stab +5 | Quick stab: Stab costs 1 AP less | **Between the plates** (was Find the gap): the Find the gap action does full damage |
-| Bows, crossbows | Arcing shot (as now) | Eagle eye (as now) | Deadeye: Aimed shot and Point blank wait 1 turn less and get +10 |
-| Shields | Shieldbearer (as now) | Steady wall: Shield Wall +10%, Shove costs 1 AP less | Shield brother (as now) |
-| Two-handed | Firm grip: the plain blow +5 | Sweeping blows: Overhead cut, Roundhouse and Sweep wait 1 turn less | Crushing force: Overhead cut's -15 to hit becomes -5 |
+| Tier | What it does | Example, swords |
+|---|---|---|
+| 1 | The plain blow surer | Slash +5 to hit |
+| 2 | Less fatigue | Sword attacks cost 2 fatigue less |
+| 3 | The special action better | Parry costs 1 AP less |
+| 4 | Surer still, every action of the type | +5 to hit with every sword action |
+| 5 | The special action better again | Parry +5 more, and against arrows too |
+| 6 | **The third action** | Riposte (see below) |
+| 7 | The plain blow stronger | Slash costs 1 AP less |
+| 8 | The mastery | A Parry that turns a blow aside gives a free Slash back |
 
-The armour branches stay as they are (Broad back changes in step 19b anyway).
+**Third actions, a draft per type** (a weapon with its own list, like the greatsword, the war spear and the war
+axe, keeps its type's third action unless it says otherwise):
 
-### Draft: the two-weapon branch
+- **Swords: Riposte**, a stance: the first blow that misses them until their next turn gets a free blow back.
+- **Spears: Pinning thrust**: a hit roots the target; it cannot step away on its next turn.
+- **Axes: Shield splitter**: a hit splits the target's shield, which defends half for the rest of the battle.
+- **Maces: Skull-cracker**: a hit to the head shakes them: the target's morale drops a step on a failed Resolve roll.
+- **Daggers: Coup de grâce**: heavy damage against a target that is dazed, off balance or below a quarter of its
+  Health; weak against anyone else.
+- **Bows: Rain of arrows**: at a tile; everyone on it and next to it is shot at, at -20 to hit, friends too.
+- **Crossbows: Bolt through**: the bolt goes through the first target and on to the one behind it.
 
-*(Claude's draft from the owner's outline.)* Works while holding a one-handed weapon in each hand, no shield.
+### Draft: the style branches
 
-- Tier 1, **Two weapons**: a one-handed sword, axe, mace or dagger can go in the left hand; its actions join the bar
-  after the right hand's.
-- Tier 2, **Follow-up**: after an attack with one weapon, a free blow with the other on the same target (once a
-  turn; the other weapon's plain blow).
-- Tier 3, **Parrying blade**: the left weapon gives +5 Defense against blows (+10 if it is a dagger or a sword).
-- More to settle with the owner: a fourth skill, or more than one at a tier.
+Also eight tiers; they work only while the hands hold that style (as "when" does today).
+
+- **One hand and shield** takes in today's Shields branch: Shield Wall and Shove better and cheaper, the shield
+  defends more, Shield brother's guard for the allies next to them; high tiers: a Shield Wall that covers the ally
+  beside them, a counter-shove.
+- **Two-handed**: the heavy actions (Overhead cut, Roundhouse, Sweep) wait less and miss less, less fatigue per
+  blow; high tiers: blows that knock a foe back, a sweep through two enemies.
+- **Duelist** (one hand, the other free): Defense and Initiative while dueling one foe, the free hand to grab or
+  shove; high tiers: a feint that opens the foe's guard for the next blow.
+- **Two weapons** as settled above: 1 the left weapon's actions on the bar; 2 the 30% free blow; 3 Defense from the
+  second weapon; then the free blow stronger, less fatigue, no surrounded penalty from the second enemy, and at 8 a
+  whirl that strikes with both at once.
 
 ### Draft: skills that give actions
 
-The owner's three, and a few more of Claude's to choose from. Each is an action on the bar, with an AP cost and
-maybe a wait.
+Each an action on the bar, with AP, fatigue (step 19) and maybe a wait. Branches are first guesses.
 
-- **Sidestep** (Footwork): move one tile without drawing free attacks, 2 AP. Replaces today's Sidestep (+5
-  Ranged Def.).
-- **Trade places** (Vanguard): swap places with an ally next to them, neither draws free attacks, 3 AP, waits 2
+- **Sidestep** (Footwork): one tile without drawing free attacks, 2 AP. Replaces today's Sidestep (+5 Ranged Def.).
+- **Trade places** (Vanguard): swap places with an ally next to them; neither draws free attacks; 3 AP, waits 2
   turns.
-- **Bannerman** (Leadership): allies within 3 tiles get +10 Resolve until their next turn, and a shaken ally among
-  them steadies one step; 4 AP.
-- **War cry** (Veteran): as now.
-- Ideas for the owner: **Taunt** (an enemy next to them must attack them on its next turn), **Brace** (no push,
-  no daze, until their next turn), **First aid** (stop an ally's bleeding, a little Health back; ties in with step
-  20's injuries).
+- **Rally** (Leadership): the war horn. Every ally gets +10 Resolve until their next turn and rolls to improve
+  their morale one step, the fleeing too; 5 AP, once a battle.
+- **Taunt** (Vanguard): an enemy next to them must attack them on its next turn.
+- **Brace** (Survivor): no push, no daze, no off balance until their next turn.
+- **First aid** (Survivor): stop an ally's bleeding and give back a little Health (ties in with step 20's injuries).
+- **War cry** (Veteran) does today what Rally does, without the roll: Claude suggests it turns on the enemy instead
+  (enemies within 3 tiles roll Resolve or lose a step of morale), so the two do not overlap.
 
 ### Draft: the role, background and race skills
 
-- Role branches: the skills that copy each other get new effects (Flanker and Battle sense; Sentinel, Riposte
-  and Keep at bay's old free-attack bonus; Light step and Sprinter; Sturdy and Second wind).
-- Background and race skills: each gets a skill that fits its life before the company, in battle or out of it;
-  the out-of-battle ones wait for trade goods. To list one by one with the owner in their part.
-- Fatigue skills (`docs/fatigue_and_injuries.md`) come with fatigue in step 19d, not here.
+- Role branches: the skills that copy each other get new effects (Flanker and Battle sense; Sentinel and Keep at
+  bay's old free-attack bonus; Light step and Sprinter; Sturdy and Second wind). Riposte the skill becomes the
+  sword's third action; Duelist the role becomes the style branch.
+- Background and race skills: each gets one that fits its life before the company, in battle or out of it; the
+  out-of-battle ones wait for the economy step. To list one by one with the owner in their part.
 
 ### Still open
 
-1. The weapon table above: yes, or which rows to change.
-2. The two-weapon branch: which weapons fit the left hand, how strong the free blow is, and what comes after
-   tier 3.
-3. Which action skills to keep, from the list above.
-4. Trade goods: a new step in the todo, and where in the order.
+1. **Skill points**: a character gains ten levels (2 to 11, `XP_FOR_LEVEL`), one point each, so ten points in all.
+   With eight-tier branches, one branch alone takes eight. More points, more levels, or so it is (a mercenary masters
+   one weapon, or spreads thin)? And which level opens each tier?
+2. **The skill pool**: each character draws 20 to 40 skills. Do weapon and style branches come whole into the pool
+   (a recruit either has the sword branch or not), or skill by skill as now (so some never see a sword's tier 6)?
+3. **Fatigue first?** Most of these skills lower fatigue, and every action costs it, but fatigue comes in step 19.
+   Claude suggests **step 19 before step 18's code**, or step 18 leaving the fatigue numbers for 19.
+4. **War cry**: turned on the enemy as above, or kept as it is beside Rally?
+5. The third actions and the style branches above: yes, or what to change.
+6. Two weapons: which one-handed weapons do *not* fit the left hand (the war hammer? the flail?).
 
 ## Older saves
 

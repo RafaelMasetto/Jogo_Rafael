@@ -7816,3 +7816,13 @@ msgstr "Encerrar turno"
 
 msgid "Key: %s"
 msgstr "Tecla: %s"
+
+#. step 17c: new items
+msgid "Woodcutter's axe"
+msgstr "Machado de lenhador"
+
+msgid "A felling axe from the woodpile: two-handed, cheap and heavy, and it swings wide."
+msgstr "Um machado de derrubar árvores, tirado da pilha de lenha: de duas mãos, barato e pesado, e gira largo."
+
+msgid "Buckler"
+msgstr "Broquel"

@@ -299,8 +299,9 @@ or just open `project.godot` in an installed Godot 4.7.
 - **Bodies**: the body decides the slots. People have all seven; centaurs have no legs or feet to dress; beasts
   (wolves, spiders) change nothing and keep their fangs as a natural weapon. An item can be made to fit only some
   bodies.
-- **Shield**: adds to Defense and Ranged Def. and unlocks **Shield Wall** in battle.
-  **Two-handed** weapons (war spear, war axe, greatsword and bows) do not allow a shield:
+- **Shield**: adds to Defense and Ranged Def. and brings its actions in battle (Shield Wall and Shield shove; the
+  small **buckler** the Shield bash and no wall: step 17c).
+  **Two-handed** weapons (war spear, war axe, woodcutter's axe, greatsword and bows) do not allow a shield:
   wielding one sends the shield to the stash.
 - **Stash**: whatever nobody is using. On the Company screen the slots are compact rows with their icons (empty
   ones greyed; a hover shows an item's numbers whole). *Equip* swaps the piece (the old one goes back to the
@@ -317,6 +318,7 @@ or just open `project.godot` in an installed Godot 4.7.
 | Greatsword | 17-25 | 6 | 1 | two | 360 |
 | Spear / War spear | 8-13 / 11-17 | 5 | 1-2 | one / two | 60 / 260 |
 | Axe / War axe | 12-18 / 16-24 | 5 / 6 | 1 | one / two | 70 / 280 |
+| Woodcutter's axe | 13-20 | 5 | 1 | two | 60 |
 | Bow / Longbow | 8-13 / 10-16 | 5 | 2-6 / 2-7 | two | 70 / 280 |
 | Crossbow | 13-20 | 6 | 2-6 | two | 180 |
 | Dagger | 6-11 | 3 | 1 | one | 40 |
@@ -337,6 +339,7 @@ turn standing still, but armor takes more off its weak blows.
 | Hood | 0 | — | 0 | 10 |
 | Iron helmet | 1 | — | 1 | 80 |
 | Closed helmet | 2 | — | 3 | 220 |
+| Buckler (Shield bash, no wall) | — | +5 / +5 | 2 | 50 |
 | Wooden shield | — | +10 / +10 | 4 | 60 |
 | Reinforced shield | — | +15 / +20 | 7 | 250 |
 | Basic trousers and boots (each people's) | 0 | — | 0 | — |
@@ -378,7 +381,7 @@ recruit's name in the tavern to read the background; the sheet says it too.
 |---|---|---|---|---|
 | Farmer, Miller | no | villages | Health | a club, spear or cleaver |
 | Fisherman, Shepherd | no | villages | Initiative | a spear, club or dagger |
-| Woodcutter | no | villages | Health, Attack | an axe |
+| Woodcutter | no | villages | Health, Attack | a woodcutter's axe |
 | Beggar | no | towns, cities | nothing; very cheap | a dagger |
 | Hunter | some | anywhere | Aim, Initiative | a bow, gambeson, hood |
 | Blacksmith | some | towns, cities | Health (+3), Attack, Resolve | a war hammer, gambeson |
@@ -593,7 +596,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 
 - **Actions come from the gear** (step 17a, `GameData.ACTIONS`, design in `docs/actions.md`): everyone can use
   what they hold, with no skill. The weapon's own blow comes first, named by its family (Slash for swords, Thrust
-  for spears, Chop for axes, Downward strike for the war axe, Bash for maces, Stab for daggers, Shoot for bows and
+  for spears, Chop for axes, Downward strike for the war axe and the woodcutter's axe, Bash for maces, Stab for daggers, Shoot for bows and
   crossbows), its button showing the weapon; then the weapon's other actions, the shield's, and last those a skill
   gives (War Cry). Each weapon and shield lists its actions in its summary (the market, the Company screen, the
   sheet). The first list (step 17b; the waits are first guesses, for 17e):
@@ -605,19 +608,20 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   | Spearwall | spears | 4 AP | | until their next turn, a free attack on each enemy that steps into the spear's reach (once each) |
   | Sweep | the war spear | 4 AP | 3 | an enemy next to them: no damage, a hit costs them 3 AP on their next turn |
   | Hook shield | axes (not the war axe) | a blow's AP | 2 | a blow that ignores the shield, at 10% less to hit; a hit leaves it hooked aside (it counts for nothing, for anyone) until their next turn |
-  | Roundhouse | the war axe | a blow's AP + 1 | 2 | a blow at every enemy next to them, each at 10% less to hit |
+  | Roundhouse | the war axe and the woodcutter's axe | a blow's AP + 1 | 2 | a blow at every enemy next to them, each at 10% less to hit |
   | Daze | maces (club, hammer, flail...) | a blow's AP + 1 | 3 | a hit also costs the target 2 AP on their next turn |
   | Find the gap | daggers | a blow's AP | 2 | half the damage, but no armor stops it |
   | Aimed shot | bows | a shot's AP + 2 | | a shot at an enemy in reach at +20% to hit |
   | Point blank | the crossbow | a shot's AP | 2 | a shot at an enemy exactly 2 tiles away, at +20% to hit |
   | Shield Wall | shields | 4 AP | | +15% defense until their next turn |
   | Shield shove | shields | 3 AP | 2 | an enemy next to them pushed one tile straight back if it is free; no damage |
+  | Shield bash | the buckler | 4 AP | | 2-5 damage to an enemy next to them whatever the armor, and a push one tile straight back if it is free |
   | War Cry | the War cry skill | 5 AP | once a battle | allies within 3 tiles one step steadier |
 
   One stance at a time (Shield Wall, Parry, Spearwall); each ends at the fighter's next turn, and so does a hooked
   shield. AP lost to a Daze or a Sweep comes off the start of the next turn (the log says so). The sheet and the
   side panel show the stance and what a blow left; a small badge by the health bar shows a Parry or a Spearwall.
-  The Shield bash (2-5 damage whatever the armor, and a push) waits for the buckler (17c). Hovering an enemy with
+  Hovering an enemy with
   an attack picked shows that attack's chance and damage (and for a shove, whether there is room to push). The bar
   keeps the board's width: from three actions the keys leave the labels (they stay in the tooltips, and still
   work), the turn buttons' too; from four a button with a picture shows only that.

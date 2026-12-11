@@ -21,6 +21,8 @@ const OUTFITS := [
 	["dagger", "gambeson", "", "", 5, "", ""],
 	["crossbow", "leather_armor", "helmet", "", 6, "leather_leggings", "hobnailed_boots"],
 	["flail", "chainmail", "", "wooden_shield", 7, "basic", "basic"],
+	["woodcutter_axe", "gambeson", "hood", "", 0, "basic", "basic"],  # step 17c
+	["axe", "chainmail", "closed_helmet", "buckler", 1, "basic", "basic"],  # step 17c
 ]
 
 

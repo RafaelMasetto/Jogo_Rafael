@@ -27,9 +27,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   the target, the techniques are on the gear and their branch is gone. Worth a battle in play: picking first, then
   clicking, and whether the pick staying from turn to turn feels right. **17b is done too** (2026-12-10): every
   weapon group's second action, the shields' Shove, first cooldowns, each item's actions in its summary. Worth a
-  battle in play: the new actions and their waits. **Next in step 17: 17c**, the buckler (Shield bash) and the
-  woodcutter's axe (Downward strike and Roundhouse), with their art by the art rules (PixelLab, on the owner's
-  yes), then 17d, the AI using the actions.
+  battle in play: the new actions and their waits. **17c is done too** (2026-12-10): the buckler and the
+  woodcutter's axe, with no PixelLab spend (the axe borrows a picture). **Next in step 17: 17d**, the AI using the
+  actions (every action scored like an attack, the stances when they pay off; allies and `--autoplay` too).
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -453,6 +453,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     Company screen and the battle bar at 16x9 and 1366x768;
   - the combat test at 436 checks, the battle input test at 44 (a daze, a hooked shield, a shove and a spearwall
     in a real battle; four and five buttons fitting).
+- **Step 17c: the buckler and the woodcutter's axe** (no new save version, no PixelLab spend):
+  - the **buckler**: +5 defense and ranged, weight 2, 50 gold; it brings the Shield bash and no wall; drawn in code
+    (a small iron dish with a boss, `Paperdoll._buckler_image`), held over the weapon at the fist so the weapon
+    never hides it; raider chiefs carry one now;
+  - the **woodcutter's axe**: two-handed, 13-20, 5 AP, -5 to hit, 60 gold; Downward strike and Roundhouse, like
+    the war axe; woodcutters start with it, raiders may carry it, a strong warband trades it for a war axe; its
+    picture borrows the bearded axe's in iron (`tools/paperdoll_sheet.gd -- --missing` lists it);
+  - both are cheap enough for a village's market and drop as loot like any gear;
+  - Portuguese: *Broquel*, *Machado de lenhador*; the paper-doll sheet has the two new outfits;
+  - the combat test at 445 checks, the progression test at 3577 (the buckler among the shields drawn in code, the
+    woodcutter's axe's stand-in picture).
 - **Art: a second temperate set of battlefield pieces** (step 16a's follow-up, the owner's yes), no new save version:
   - 16 more pieces from one PixelLab review pack (10 generations, 207 left this cycle), asked by the rule 16a taught:
     flat, pale, low-contrast and small, never filling the canvas; boot prints and a mud stain for the road; pebbles,
@@ -1080,8 +1091,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       the action first, then the target; the techniques on the gear; Shield bash stays on the common shields
       until the buckler comes (17c); no new save version was needed;
     - ~~**17b. The first list of actions.**~~ Done (see *Done*; the choices in `docs/actions.md`, *Built in 17b*);
-    - **17c. New items**: the buckler and the woodcutter's axe (the market, the loot, the kits and backgrounds that
-      carry them), with art made as the art rules say;
+    - ~~**17c. New items.**~~ Done (see *Done*): the buckler (drawn in code) and the woodcutter's axe (the bearded
+      axe's picture in iron for now; a picture of its own is one PixelLab generation, on the owner's yes);
     - **17d. The AI uses the actions** (was 13c): every action scored like an attack, the stances when they pay
       off; allies and `--autoplay` too;
     - **17e. Balance** (was 13d): autoplay battles of each faction and tier, `tools/kit_stats.gd`; the actions'

@@ -185,6 +185,7 @@ func _test_gear() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var bandit := Combatant.create("raider", rng, true)
+	bandit.set_gear("right_hand", "axe")  # whichever of the raider's weapons it rolled
 	bandit.upgrade_gear(rng, 1.0)
 	_check(bandit.gear("right_hand") == "war_axe" and bandit.gear("chest") == "chainmail" and bandit.gear("head") == "helmet",
 		"a strong warband upgrades its gear")
@@ -416,7 +417,8 @@ func _test_icons_and_missing_art() -> void:
 	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
 		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()
-	_check(other["accessories"].size() == 3 and other["shields"].size() == 2, "the accessories and shields are listed as drawn in code")
+	_check(other["accessories"].size() == 3 and other["shields"].size() == 3, "the accessories and shields (the buckler too) are listed as drawn in code")
+	_check(other["weapons"].get("woodcutter_axe", "") == "undead_bearded_axe, iron", "the woodcutter's axe borrows the bearded axe, in iron (17c)")
 	# Step 14a: a painted icon for every skill branch and every battle ability; a skill borrows its branch's,
 	# marked with its tier, unless it has its own.
 	var no_icon: Array = GameData.SKILL_BRANCHES.keys().filter(func(b): return SkillIcons.picture(b) == null)

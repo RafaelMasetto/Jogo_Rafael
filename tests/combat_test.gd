@@ -1305,7 +1305,24 @@ func _test_actions() -> void:
 	axe.ap = ap
 	axe.data.set_gear("left_hand", "")
 	_check(not ids.call(axe).has("shield_shove") and b.ability_block_reason(axe, "shield_shove") == "Needs a shield.", "no shield, no shove")
-	_check(not GameData.SHIELD_ACTIONS.has("shield_bash"), "the shield bash waits for the buckler (17c)")
+	_check(not GameData.SHIELD_ACTIONS.has("shield_bash"), "the common shields have no shield bash")
+	# Step 17c: the buckler brings the Shield bash and no wall; the woodcutter's axe swings like the war axe.
+	axe.data.set_gear("left_hand", "buckler")
+	axe.cell = Vector2i(4, 3)
+	_check(ids.call(axe) == ["chop", "hook_shield", "shield_bash"], "a buckler: the shield bash, no wall (%s)" % str(ids.call(axe)))
+	_check(b.ability_targets(axe, "shield_bash").size() >= 1 and b.can_use_ability(axe, "shield_bash"), "and the bash reaches who is next to them")
+	_check(axe.data.shield_defense(false) == 5 and GameData.item_summary("buckler").contains("Shield bash"), "a buckler defends +5, and says what it does")
+	axe.data.set_gear("left_hand", "")
+	var lumber := Combatant.create("swordsman", _rng, false)
+	lumber.set_gear("left_hand", "")
+	lumber.set_gear("right_hand", "woodcutter_axe")
+	_check(lumber.action_ids() == ["downward_strike", "roundhouse"] and lumber.is_two_handed() and lumber.weapon_family() == "axe",
+		"the woodcutter's axe: two-handed, downward strike and roundhouse")
+	_check(str(GameData.background("woodcutter")["right_hand"]) == "woodcutter_axe" and str(GameData.KITS["raider_chief"]["left_hand"]) == "buckler"
+		and GameData.KITS["raider"]["weapons"].has("woodcutter_axe"), "woodcutters start with it, raiders may carry it, their chiefs a buckler")
+	_check(int(GameData.item("woodcutter_axe")["price"]) <= 120 and int(GameData.item("buckler")["price"]) <= 120
+		and not GameData.is_loot_only("woodcutter_axe") and not GameData.is_loot_only("buckler"), "both cheap enough for a village's market")
+	_check(GameData.UPGRADES.get("woodcutter_axe", "") == "war_axe", "a strong warband trades it for a war axe")
 
 	# The archer's aimed shot: anyone in reach, at +20%, 2 AP more; the crossbow's point blank: only at 2 tiles.
 	var shot: Array = b.ability_targets(archer, "aimed_shot")

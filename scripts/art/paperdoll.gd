@@ -321,7 +321,7 @@ static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array =
 	var near: Vector2i = hands[0] + Vector2i(MARGIN, MARGIN)
 	var far: Vector2i = hands[1] + Vector2i(MARGIN, MARGIN)
 	var shield_look := str(GameData.item(c.gear("left_hand")).get("look", ""))
-	if shield_look != "":
+	if shield_look != "" and shield_look != "buckler":
 		var shield := shield_image(shield_look)
 		img.blend_rect(shield, Rect2i(Vector2i.ZERO, shield.get_size()), far - shield.get_size() / 2 + Vector2i(1, 0))
 	var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
@@ -338,6 +338,10 @@ static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array =
 			weapon = weapon.duplicate()
 			weapon.rotate_90(CLOCKWISE)
 			img.blend_rect(weapon, Rect2i(Vector2i.ZERO, weapon.get_size()), near - Vector2i(grip, weapon.get_height() / 2))
+	# The buckler (17c) is small enough to vanish behind the weapon: held up in the fist, over it and a little below.
+	if shield_look == "buckler":
+		var buckler := shield_image(shield_look)
+		img.blend_rect(buckler, Rect2i(Vector2i.ZERO, buckler.get_size()), far - buckler.get_size() / 2 + Vector2i(1, 3))
 	return img
 
 
@@ -398,6 +402,9 @@ static func shield_image(look: String) -> Image:
 	var key := "shield|" + look
 	if _images.has(key):
 		return _images[key]
+	if look == "buckler":
+		_images[key] = _buckler_image()
+		return _images[key]
 	var reinforced := look == "reinforced"
 	var size := Vector2i(13, 17)
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
@@ -433,6 +440,30 @@ static func shield_image(look: String) -> Image:
 		for p in [Vector2i(0, -5), Vector2i(0, 5), Vector2i(-4, 0), Vector2i(4, 0)]:
 			img.set_pixelv(boss + p, iron_light)
 	_images[key] = img
+	return img
+
+
+## The buckler (step 17c): a small round iron dish held in the fist, lit from the upper left like the shields, a
+## raised boss in the middle and a dark rim.
+static func _buckler_image() -> Image:
+	var size := Vector2i(9, 9)
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var outline := Color("1c1512")
+	var centre := Vector2(4.0, 4.0)
+	for y in size.y:
+		for x in size.x:
+			var d := Vector2(x, y).distance_to(centre) / 4.6
+			if d > 1.0:
+				continue
+			var col := outline
+			if d <= 0.8:
+				var light := (centre.x - x) / 4.0 * 0.5 + (centre.y - y) / 4.0 * 0.35
+				col = Color("6e7079").lightened(clampf(light, 0.0, 1.0) * 0.45).darkened(clampf(-light, 0.0, 1.0) * 0.4)
+			img.set_pixel(x, y, col)
+	for p in [Vector2i(4, 3), Vector2i(3, 4), Vector2i(5, 4), Vector2i(4, 5)]:
+		img.set_pixelv(p, Color("3a3b42"))
+	img.set_pixel(4, 4, Color("d2d4da"))
+	img.set_pixel(3, 3, Color("b4b6bc"))
 	return img
 
 

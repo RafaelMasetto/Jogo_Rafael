@@ -134,6 +134,12 @@ shield later. Each needs art, made as the art rules say.
 - Every weapon's and shield's summary lists its actions (market, Company screen, sheet). With five buttons (a
   sword, a shield and the War Cry) the bar drops the keys from its labels and shows only the pictures it has.
 
+## Built in 17c (2026-12-10)
+
+- The **buckler** (+5/+5, weight 2, 50 gold): the Shield bash, no wall; drawn in code. Raider chiefs carry one.
+- The **woodcutter's axe** (two-handed, 13-20, 5 AP, −5, 60 gold): Downward strike and Roundhouse. Woodcutters
+  start with it; raiders may carry it. Its picture borrows the bearded axe's in iron until it has its own.
+
 ## Open questions
 
 1. Which accessories get actions, and when?

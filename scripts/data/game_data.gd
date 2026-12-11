@@ -131,6 +131,19 @@ const WEAPONS := {
 		"price": 280, "sprite": "war_axe", "art": "undead_bearded_axe", "art_tint": "steel",
 		"desc": "Two-handed. Splits shields: the target's shield defense does not count. Slow and hard to land.",
 	},
+	"woodcutter_axe": {
+		"name": "Woodcutter's axe",
+		"family": "axe",
+		"min_dmg": 13, "max_dmg": 20,
+		"ap": 5,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": -5,
+		"ranged": false,
+		"two_handed": true,
+		"actions": ["downward_strike", "roundhouse"],
+		"price": 60, "sprite": "war_axe", "art": "undead_bearded_axe", "art_tint": "iron",
+		"desc": "A felling axe from the woodpile: two-handed, cheap and heavy, and it swings wide.",
+	},
 	"bow": {
 		"name": "Bow",
 		"family": "bow",
@@ -457,6 +470,8 @@ const ARMORS := {
 	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 2, "weight": 3, "price": 220, "look": "closed_helmet"},
 	# Shields: add "defense" to Defense and "ranged_defense" to Ranged Def.
 	# Only with a one-handed weapon (see "two_handed" on the weapons).
+	# The buckler (step 17c): small, iron, held in the fist; it brings the Shield bash but no wall.
+	"buckler": {"slot": "left_hand", "name": "Buckler", "armor": 0, "defense": 5, "ranged_defense": 5, "weight": 2, "price": 50, "look": "buckler", "actions": ["shield_bash"]},
 	"wooden_shield": {"slot": "left_hand", "name": "Wooden shield", "armor": 0, "defense": 10, "ranged_defense": 10, "weight": 4, "price": 60, "look": "wooden"},
 	"reinforced_shield": {"slot": "left_hand", "name": "Reinforced shield", "armor": 0, "defense": 15, "ranged_defense": 20, "weight": 7, "price": 250, "look": "reinforced"},
 	# Legs and feet. "basic": the clothes everyone is born in (each race's pair, see RACES "legs" and "feet"):
@@ -504,7 +519,7 @@ const BODY_TYPES := {
 
 ## Better version of each item: strong warbands sometimes show up with it.
 const UPGRADES := {
-	"sword": "broadsword", "spear": "war_spear", "axe": "war_axe", "bow": "longbow",
+	"sword": "broadsword", "spear": "war_spear", "axe": "war_axe", "woodcutter_axe": "war_axe", "bow": "longbow",
 	"gambeson": "leather_armor", "leather_armor": "chainmail", "chainmail": "plate_armor",
 	"hood": "helmet", "helmet": "closed_helmet",
 	"wooden_shield": "reinforced_shield",
@@ -553,7 +568,7 @@ const KITS := {
 	},
 	"raider": {
 		"title": "Raider", "plural": "Raiders", "background": "raider",
-		"right_hand": "axe", "weapons": ["axe", "axe", "club", "cleaver", "hammer", "flail"],
+		"right_hand": "axe", "weapons": ["axe", "axe", "club", "cleaver", "hammer", "flail", "woodcutter_axe"],
 		"chest": "leather_armor", "head": "hood", "shield_chance": 0.4,
 		"level": [1, 2],
 		"stats": {"max_hp": [30, 40], "melee_skill": [51, 59]},
@@ -571,7 +586,7 @@ const KITS := {
 	},
 	"raider_chief": {
 		"title": "Raider Chief", "plural": "Raider Chiefs", "background": "raider",
-		"right_hand": "axe", "chest": "chainmail", "head": "closed_helmet", "left_hand": "wooden_shield",
+		"right_hand": "axe", "chest": "chainmail", "head": "closed_helmet", "left_hand": "buckler",  # a bash (17c)
 		"accessory": "bone_amulet",  # +10 Resolve: 50 + 10, as brave as before the amulet
 		"level": [4, 6],
 		"stats": {"max_hp": [40, 50], "melee_skill": [54, 60], "melee_defense": [6, 10], "ranged_defense": [12, 18],
@@ -1888,7 +1903,7 @@ const BACKGROUNDS := {
 			"ranged_defense": [0, 6], "initiative": [92, 105], "resolve": [35, 45]},
 		"prowess": {"max_hp": 2, "melee_skill": 3},
 		"skill_pool": 22, "price": 70,
-		"right_hand": "axe",
+		"right_hand": "woodcutter_axe",  # the felling axe (17c)
 		"branches": ["axes", "heavy_armor", "vanguard"],
 		"where": {"village": 5, "town": 2},
 	},

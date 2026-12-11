@@ -690,7 +690,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   cannot afford its blow), and at the end of a turn with nobody next to it, when it has more fatigue than its next
   turn gives back; it takes a stance (Shield Wall, Parry, Spearwall) only if it still leaves the breath for its
   blow at the start of its next turn (step 19e: otherwise a tired shield-bearer walled up with every breath that came
-  back and never struck again). Catch breath's painted icon is still to come: its button shows its name.
+  back and never struck again). Catch breath has its painted icon (a sword planted in the mud, breath steaming over the hands on its pommel).
 - Everyone **passes through their own side's people** (the company and its allies alike, enemies through enemies),
   but cannot stop on them; never through an enemy or a cargo wagon. A free attack that hits while passing through
   an ally lets the move go on to the next tile where it can stop.

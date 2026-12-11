@@ -54,7 +54,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   second look*). Worth a look in play: the tavern's line with Endurance, an old save loading, the pool on the sheet,
   and how fatigue feels in a few battles with 19e's numbers (a sword-and-board fighter now tires over a long fight:
   too soon?).
-  Catch breath needs a painted icon: its prompt is written (2026-12-11, `art_source/gemini/action_icons_prompts.md`, *Catch breath*), for the owner to paint in Gemini and save as `action_icons/catch_breath.png`; then one cut command, no code.
+  Catch breath has its painted icon (2026-12-11, the owner's Gemini picture from the prompt in `art_source/gemini/action_icons_prompts.md`).
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -982,6 +982,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     (an orc's bone armour for any chest piece) stay; the README's *Adding art* says how to name new layers;
   - window shots of the Company screen and a battle at 16:9 and 1366x768 in both languages; the progression test
     at 3667 checks (humans draw their own layers, the others still borrow, an orc's chosen look stays).
+- **Art: the Catch breath icon** (2026-12-11; no new save version): the owner's Gemini picture from the prompt in
+  `art_source/gemini/action_icons_prompts.md` (a sword planted in the mud, two gloved hands slack on its pommel,
+  breath steaming above them in cold pale teal, a dropped helmet, an enemy's spear tip at the edge), cut to 48x48
+  with `tools/cut_icon_sheet.gd --grid=1x1` into `assets/ui/skill_icons/catch_breath.png`; the action already named
+  it, so no code changed; a battle window shot shows it on the Breathe button.
 - **Art: the enemy leaders' armour, part of group C** (2026-12-11, the owner's go to spend what was left; no new
   save version):
   - 4 PixelLab pieces (6 generations each, 24 in all, 3 left until 2027-01-07): chainmail on the orc man and woman

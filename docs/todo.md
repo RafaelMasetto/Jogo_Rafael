@@ -79,7 +79,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (2026-12-10: batch 4's eighteen events, fifty-two in all); its picture prompts are written (batch 4 of
   `art_source/gemini/event_pictures_prompts.md`). Step 15f, the pictures, is done too (2026-12-11: all 52
   events have their own); what is left of step 15 is 15g, pictures by a settlement's wealth (later), and 15g, pictures by a settlement's wealth (later).
-  Not in 15c, for later: the Company screen does not list who is away yet (only the log says it). Still open from
+  The Company screen lists who is away (2026-12-11, left over from 15c). Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing`: the humans' armour is done (group A,
   2026-12-11), and so are the enemy leaders' pieces of group C (2026-12-11: the orcs' chainmail and the goblins'
@@ -982,6 +982,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     (an orc's bone armour for any chest piece) stay; the README's *Adding art* says how to name new layers;
   - window shots of the Company screen and a battle at 16:9 and 1366x768 in both languages; the progression test
     at 3667 checks (humans draw their own layers, the others still borrow, an orc's chosen look stays).
+- **The Company screen lists who is away** (2026-12-11, left over from step 15c; no new save version): under the
+  roster, *Away (N)* and a faded row for each member away (`scripts/ui/away_list.gd`, `AwayList`): their name, why
+  they left (held by the watch, home for the harvest, gone to be married, training with a swordmaster, riding with the
+  Wild Hunt) and when they are due (*back in N days*, *back tomorrow*, *due back any day*, *waiting for room* when
+  the company is full; the Hunt: *nobody knows when*); not buttons, as they are not in the company. Tooltips on the
+  heading (kept with gear, level and skills, unpaid, back if there is room, at most 10) and on each row (the reason,
+  days away, the day expected). Both languages; the contracts test at 706 checks (the screen lists them, the
+  tooltip, back tomorrow, the Hunt); window shots of `company_away` (new in `tools/window_shots.ps1`) at 16:9 and
+  1366x768 in both languages.
 - **Art: the Catch breath icon** (2026-12-11; no new save version): the owner's Gemini picture from the prompt in
   `art_source/gemini/action_icons_prompts.md` (a sword planted in the mud, two gloved hands slack on its pommel,
   breath steaming above them in cold pale teal, a dropped helmet, an enemy's spear tip at the edge), cut to 48x48

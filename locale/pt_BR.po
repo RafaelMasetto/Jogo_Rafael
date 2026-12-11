@@ -7931,3 +7931,59 @@ msgstr "%s encontra um segundo fôlego: %d de fadiga recuperados."
 
 msgid "Their skills change it: %s."
 msgstr "As habilidades mudam isso: %s."
+msgid "Held by the watch"
+msgstr "Preso pela guarda"
+
+msgid "Home for the harvest"
+msgstr "Em casa para a colheita"
+
+msgid "Gone to be married"
+msgstr "Foi se casar"
+
+msgid "Training with a swordmaster"
+msgstr "Treinando com um mestre de espadas"
+
+msgid "Riding with the Wild Hunt"
+msgstr "Cavalgando com a Caçada Selvagem"
+
+msgid "Away (%d)"
+msgstr "Ausentes (%d)"
+
+msgid "Members away for a while: they keep their gear, level and skills, and are not paid. They rejoin on their day if the company has room (at most %d)."
+msgstr "Membros ausentes por um tempo: mantêm o equipamento, o nível e as habilidades, e não recebem soldo. Voltam no dia deles se houver vaga na companhia (no máximo %d)."
+
+msgid "nobody knows when"
+msgstr "ninguém sabe quando"
+
+msgid "due back any day"
+msgstr "volta a qualquer dia"
+
+msgid "waiting for room"
+msgstr "esperando vaga"
+
+msgid "back tomorrow"
+msgstr "volta amanhã"
+
+msgid "back in %d days"
+msgstr "volta em %d dias"
+
+msgid "Left today."
+msgstr "Partiu hoje."
+
+msgid "Away since yesterday."
+msgstr "Ausente desde ontem."
+
+msgid "Away for %d days."
+msgstr "Ausente há %d dias."
+
+msgid "Nobody can say when, or whether, they come back."
+msgstr "Ninguém sabe dizer quando, ou se, vai voltar."
+
+msgid "Their day has come: they turn up at a camp soon."
+msgstr "Chegou o dia: logo aparece num acampamento."
+
+msgid "Expected back on day %d."
+msgstr "Esperado de volta no dia %d."
+
+msgid "Not paid while away; they come back with their gear, level and skills."
+msgstr "Sem soldo enquanto ausente; volta com o equipamento, o nível e as habilidades."

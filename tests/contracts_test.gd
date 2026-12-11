@@ -525,6 +525,22 @@ func _test_company_people(town: Town) -> void:
 		and Game.away[0]["member"].level == a.level, "someone away goes through a save, as they were")
 	_check(Game.event_people.get("camp_harvest_home", []) == [a.display_name], "who had a once-each event, too")
 	_check(Game.flags.has("parted_good:" + leaver.display_name), "and the marks")
+	# The Company screen lists them under the roster, with why and when, and a tooltip (not a button).
+	var screen := CompanyScreen.new()
+	add_child(screen)
+	_check(_has_text(screen, Loc.t("Away (%d)") % 1) and _has_text(screen, a.display_name)
+		and _has_text(screen, Loc.t("Home for the harvest")) and _has_text(screen, Loc.t("back in %d days") % (back - Game.day())),
+		"the Company screen lists who is away, why and when")
+	var tip := AwayList.tooltip(Game.away[0])
+	_check(tip.contains(Loc.t("Expected back on day %d.") % back) and tip.contains(Loc.t("Away since yesterday.")),
+		"its tooltip says the day they are expected")
+	screen.queue_free()
+	Game.away[0]["back"] = Game.day() + 1
+	_check(AwayList.when_text(Game.away[0]) == Loc.t("back tomorrow"), "back tomorrow")
+	Game.away[0]["back"] = back
+	var hunted := {"member": a, "back": back, "why": "hunt", "mood": 50, "left": Game.day() - 3}
+	_check(AwayList.when_text(hunted) == Loc.t("nobody knows when") and AwayList.tooltip(hunted).contains(Loc.t("Away for %d days.") % 3),
+		"the Wild Hunt keeps no calendar")
 	Game.advance_time(float(back - Game.day()), false)
 	# Step 15d: on the day, their return waits for its event at the next camp, which comes before any other.
 	_check(Game.away.size() == 1 and bool(Game.away[0].get("due", false)) and not Game.company.any(func(m): return m.display_name == a.display_name),

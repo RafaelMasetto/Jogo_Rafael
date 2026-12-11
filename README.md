@@ -106,7 +106,9 @@ or just open `project.godot` in an installed Godot 4.7.
     a brother or sister comes in their place, with their old kit for the stash); out of the lockup (bitter, maybe a
     lair revealed, or Cautious, Steady or Hot-headed); the sword-master's pupil (a skill point and the first skill of
     the master's weapon, and the master asks to join). A return whose event has not come in a week rejoins plainly,
-    and the log says so.
+    and the log says so. The **Company screen** lists those away under the roster (*Away*): faded, not to be picked,
+    each with why they left and when they are due (*back in 5 days*, *due back any day*, *waiting for room*; the Wild
+    Hunt's rider: *nobody knows when*), and a tooltip with the day they left and the day they are expected.
   - **Other effects**: a raise; a trait gained (one that clashes with it goes: a new Nervous drives out Steady; a
     race trait never goes, so a trait clashing with one is not gained); a stranger hired, free or for their price;
     sickness (a share of the Health, never below 1, healing as wounds do); a mark kept for later events (step 15d).
@@ -842,6 +844,7 @@ scripts/
   ui/options_view.gd          the Options window (main menu and pause menu)
   ui/world_hud.gd             world map interface (includes the pause menu)
   ui/company_screen.gd        company screen (gear, stash, leveling up, the skill tree)
+  ui/away_list.gd             the Company screen's list of members away (why, and when they are due)
   ui/market_view.gd           town markets
   ui/quest_view.gd            the contracts journal (`J`)
   ui/relations_view.gd        the Glory and relations window (`H`)
@@ -1235,7 +1238,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--mood=N`: with `--new-game`, the company starts at mood N (0 to 100); `--mood=10 --event=camp_desertion` opens
   the desertion event
 - `--away=WHY`: with `--new-game`, the company's last member is away for that reason (`harvest`, `married`,
-  `held`, `training`) with their return due, or `keep`: a deserter kept on good terms 20 days ago (step 15d);
+  `held`, `training`, `hunt`) with their return due (the Company screen lists them under *Away*; window shots:
+  `company_away`), or `keep`: a deserter kept on good terms 20 days ago (step 15d);
   `--away=training --event=return_training` and `--away=keep --event=town_deserter_back` open those events
 - `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
 - `--world=PRESET`: the world preset for `--new-game` and the setup screen (`small`, `medium`, `large`,

@@ -126,6 +126,10 @@ func _build_roster() -> Control:
 		b.tooltip_text = Mood.tooltip(m.mood)
 		b.add_child(row)
 		list.add_child(b)
+	# Those away for a while (step 15c), below the roster: not buttons, they are not in the company.
+	var away := AwayList.build()
+	if away != null:
+		list.add_child(away)
 	return scroll
 
 

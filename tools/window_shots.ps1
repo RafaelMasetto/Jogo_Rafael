@@ -32,7 +32,7 @@ param(
     [string]$Out = (Join-Path $env:TEMP "laminas_window_shots"),
     # Screen shapes to take (see above); all by default.
     [string[]]$Shapes = @(),
-    # Windows to take (menu, setup, menu_options, menu_load, map, pause, options, save, company, levelup,
+    # Windows to take (menu, setup, menu_options, menu_load, map, pause, options, save, company, company_away, levelup,
     # talents, quest, journal, quest_none, relations, town, town_contracts, market, castle, quartermaster,
     # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, battle, battle_mid, retreat); all by default.
     [string[]]$Windows = @(),
@@ -68,6 +68,7 @@ $allWindows = @(
     @("save", "", 3, @("--new-game", $world, "--open-menu=save")),
     @("company", "", 3, @("--new-game", $world, "--open-menu=company")),
     @("levelup", "", 3, @("--new-game", $world, "--grant-xp=800", "--open-menu=company")),
+    @("company_away", "", 3, @("--new-game", $world, "--away=harvest", "--open-menu=company")),
     @("talents", "", 3, @("--new-game", $world, "--grant-xp=800", "--open-menu=skills")),
     @("quest", "", 3, @("--new-game", $world, "--take-contract", "--open-menu=quest")),
     @("journal", "", 3, @("--new-game", $world, "--take-contract=3", "--contract-types=bounty,lair,rescue", "--open-menu=quest")),

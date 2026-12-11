@@ -26,7 +26,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
   weapons and shields bring their own actions; design in `docs/actions.md`, main questions settled). The owner's
-  order: 15a (done) and the rest of step 15, then step 17, then **step 18**, the skill trees' second look. Painted art:
+  order: 15a (done) and the rest of step 15, then step 17, then **step 18**, the skill trees' second look.
+  **Planned 2026-12-10**: **step 19, fatigue**, and **step 20, injuries** (design and the owner's decisions in
+  `docs/fatigue_and_injuries.md`; five open questions there), their place in the order for the owner to say.
+  Painted art:
   **step 14**: 14a, the skill icons, is done (2026-12-10); **14b, the pictures of the places you enter**, is done
   (2026-12-10, all 40); **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
   2026-12-10) and split into 15a-15f: 15a (the mood) and 15b (the event system and its window, the first
@@ -994,3 +997,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     become skills that improve actions (cheaper, surer, stronger), and a few rare skills open an action a weapon
     lacks, and a skill that lets a weapon go in the left hand (the owner, 2026-12-10: only a skill allows it);
     `docs/characters.md` brought up to date first, with the owner.
+19. **Fatigue** (the owner's idea of 2026-12-10; design and decisions in `docs/fatigue_and_injuries.md`): every
+    action costs fatigue besides AP, every piece of gear but the accessories lowers the fatigue pool, and gear weight
+    no longer lowers Initiative (the fatigue built up does). After step 17, whose actions table carries the costs;
+    19a and 19b could come before it:
+    - **19a. Endurance**, the eighth stat: rolled by background and race, in the level-up's roll, on the sheet;
+      kits roll it in ranges; a new save version (old saves roll it);
+    - **19b. The gear's fatigue penalty**: `weight` becomes `fatigue` and weapons and shields get one; Initiative
+      no longer loses gear weight; Broad back reworked; README tables;
+    - **19c. Fatigue in battle**: the costs of steps and actions, +15 a turn, Catch breath, greyed-out actions
+      when too tired, exhaustion, Initiative minus fatigue, the fatigue bar, sheet and tooltips;
+    - **19d. The AI and the skills**: enemies plan with fatigue; the undead never tire; first fatigue skills;
+    - **19e. Balance** with `tools/kit_stats.gd` and a few battles.
+20. **Injuries** (the owner's idea of 2026-12-10; design in `docs/fatigue_and_injuries.md`). Does not wait for
+    steps 17 or 19:
+    - **20a. Head hits and damage kinds**: a share of blows land on the head (helmet armor only, +25% damage);
+      armor shown as Head and Body; each weapon a kind (cut, pierce, blunt);
+    - **20b. Injuries during battle**: a blow of 25%+ of full Health can injure on the spot, the injury picked by
+      kind and part hit; it weighs at once and tests Resolve; heals after the battle like today's;
+    - **20c. Lasting injuries**: rare scars for good (a lost eye, a maimed hand, a bad knee...), mostly for the
+      fallen rescued alive; on the sheet, in recruits' prices and the mood; a new save version;
+    - **20d. The surgeon** in towns and cities: gold to shorten an injury's days;
+    - **20e. Ties**: events use the new injuries; balance.

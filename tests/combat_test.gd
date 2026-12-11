@@ -33,6 +33,7 @@ func _ready() -> void:
 	_test_attack_and_fall()
 	_test_battle_pieces()
 	_test_battle_marks()
+	_test_ai_actions()
 	_test_battle_lanes()
 	_test_actions()
 	for b in _battles:
@@ -1161,6 +1162,67 @@ func _test_battle_pieces() -> void:
 			g4.free()
 		_check(lair_ok and leavings >= 4, "%s lair: its own leavings and no other features (%d on four fields)" % [faction, leavings])
 	_check(BattleGrid.field_set("field") == "" and BattleGrid.field_set("lair") == "", "an open field, or a lair of no faction, has no set of its own")
+
+
+## Step 17d: the AI weighs every action like a blow, per AP: a mace dazes, an axe hooks a big shield, a war axe
+## swings round at two, a waiting cooldown sends it back to the plain blow; with AP left it takes the stance that pays.
+func _test_ai_actions() -> void:
+	var b := _make_battle()
+	var ai := BattleAI.new(b)
+	var foe := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 3))
+	foe.data.set_gear("left_hand", "")
+	foe.data.set_gear("right_hand", "sword")
+	var mace := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(6, 3))
+	mace.data.set_gear("left_hand", "")
+	mace.data.set_gear("right_hand", "club")
+	mace.ap = mace.data.max_ap
+	var pick := ai.best_action(mace)
+	_check(pick.size() == 2 and pick[0] == "daze" and pick[1] == foe, "a club dazes rather than bashes (%s)" % str(pick.slice(0, 1)))
+	mace.cooldowns["daze"] = 2
+	pick = ai.best_action(mace)
+	_check(pick.size() == 2 and pick[0] == "bash", "the daze waiting out its cooldown: the plain bash")
+	mace.cooldowns.clear()
+	_check(ai.action_score(mace, foe, "daze") > ai.action_score(mace, foe, "bash"), "a daze is worth more than the blow alone")
+
+	# An axe against a big shield hooks it.
+	foe.data.set_gear("left_hand", "reinforced_shield")
+	mace.data.set_gear("right_hand", "axe")
+	pick = ai.best_action(mace)
+	_check(pick.size() == 2 and pick[0] == "hook_shield", "an axe hooks a reinforced shield aside (%s)" % str(pick.slice(0, 1)))
+	foe.data.set_gear("left_hand", "")
+
+	# A war axe with two enemies next to it swings round.
+	var other := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(6, 4))
+	mace.data.set_gear("right_hand", "war_axe")
+	pick = ai.best_action(mace)
+	_check(pick.size() == 2 and pick[0] == "roundhouse" and pick[1] == null, "a war axe between two enemies swings round (%s)" % str(pick.slice(0, 1)))
+	other.cell = Vector2i(9, 7)
+	pick = ai.best_action(mace)
+	_check(pick.size() == 2 and pick[0] == "downward_strike", "with one enemy beside it: the plain strike (%s)" % str(pick.slice(0, 1)))
+
+	# Not enough AP for anything: nothing.
+	mace.ap = 1
+	_check(ai.best_action(mace).is_empty(), "no AP, no action")
+
+	# Stances: a spear with melee enemies coming levels the spearwall; a sword parries; a shield walls up when
+	# arrows are about.
+	var spear := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(2, 6))
+	spear.data.set_gear("left_hand", "")
+	spear.data.set_gear("right_hand", "spear")
+	spear.ap = spear.data.max_ap
+	foe.cell = Vector2i(2, 2)  # 4 tiles away, out of the spear's reach
+	_check(ai.take_stance(spear) == "spearwall", "a spearman with an enemy coming levels the spearwall")
+	spear.data.set_gear("right_hand", "sword")
+	_check(ai.take_stance(spear) == "parry", "a swordsman, no archers about: parry")
+	spear.data.set_gear("left_hand", "wooden_shield")
+	other.data.set_gear("left_hand", "")
+	other.data.set_gear("right_hand", "bow")
+	_check(ai.take_stance(spear) == "shield_wall", "with an archer about, the shield wall (it counts against arrows)")
+	foe.cell = Vector2i(9, 0)
+	other.cell = Vector2i(9, 9)
+	_check(ai.take_stance(spear) == "", "nobody near: no stance")
+	spear.ap = 1
+	_check(ai.take_stance(spear) == "", "no AP left: no stance")
 
 
 ## Step 16d: blood where blows land (capped, off blocked tiles, more after a heavy blow, the battle's rolls

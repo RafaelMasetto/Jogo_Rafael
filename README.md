@@ -469,8 +469,7 @@ menu, stay at level 1. The table is `GameData.KITS` (`"background"`, `"stats"`, 
 allows, as if it had learned as it grew, and only one its gear uses (`Combatant.learn_as_kit`): at random, its
 weapon's skills likelier, then its armor's and shield's and its background's and race's, then the roles; never
 the skills that only bring XP. Chiefs keep their War Cry on top. Beasts learn nothing. Their skills show on their
-sheet (right click). Their actions come from their gear, as everyone's (step 17a); the AI does not use more than
-the blow, the Shield Wall and the War Cry yet (step 17d).
+sheet (right click). Their actions come from their gear, as everyone's (step 17a), and the AI uses them (17d).
 `tools/kit_stats.gd -- --skills` lists how many of each kit know each skill.
 
 | Faction | Who fights | What to expect |
@@ -699,7 +698,14 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 - **War Cry** (skill; 5 AP, once per battle): they and allies within 3 tiles improve one step
   of morale (fleeing → shaken → steady). The **raider chief**, the **orc warlord** and the **goblin boss**
   already know how to cry out.
-- The AI raises the wall when it has AP to spare and an enemy within 4 tiles, and cries out when several nearby allies waver.
+- The AI (enemies, allies, and the company with `--autoplay`) cries out when several nearby allies waver. It
+  weighs every attack its gear brings like the plain blow (step 17d, `BattleAI.best_action`): the chance and the
+  damage, plus what a hit leaves (each AP a daze or a sweep takes off is worth 2 points of damage, a hooked shield
+  half its defense, a push a little), divided by the AP it costs; a Roundhouse adds up everyone it reaches. So a
+  mace dazes, an axe hooks a big shield, a war axe between two enemies swings round, and a waiting cooldown sends
+  it back to the plain blow. With AP to spare and an enemy within 4 tiles it takes a stance (`take_stance`): a
+  Spearwall if melee enemies are coming that its spear does not reach yet; otherwise the Shield Wall if an enemy
+  archer is about (it counts against arrows), else a Parry.
 
 #### Allies
 
@@ -777,7 +783,7 @@ scripts/
                               allies)
   battle/battle_grid.gd       grid, terrain, paths (going around zones of control), line of sight, highlights
   battle/battle_unit.gd       visuals and animations of each combatant (including the morale and wall icons)
-  battle/battle_ai.gd         combat AI (the enemies and the allies; fleeing and abilities)
+  battle/battle_ai.gd         combat AI (the enemies and the allies; fleeing, the actions weighed per AP, stances)
   art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
   art/world_art.gd            ready-made world map art from assets/world (ground tilesets, forests, icons)
@@ -849,7 +855,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               marks (blood capped and seeded, the fallen's dropped weapon), the actions from the
                               gear (each weapon's and shield's, their order, costs, reach, cooldowns, once a
                               battle, the Techniques' points given back; 17b's: parry, overhead cut, find the gap,
-                              hook shield, point blank, spearwall, the items' summaries)
+                              hook shield, point blank, spearwall, the items' summaries; 17d's AI: the daze, the
+                              hook, the roundhouse, a cooldown, the stances)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the

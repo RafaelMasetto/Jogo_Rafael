@@ -28,8 +28,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   clicking, and whether the pick staying from turn to turn feels right. **17b is done too** (2026-12-10): every
   weapon group's second action, the shields' Shove, first cooldowns, each item's actions in its summary. Worth a
   battle in play: the new actions and their waits. **17c is done too** (2026-12-10): the buckler and the
-  woodcutter's axe, with no PixelLab spend (the axe borrows a picture). **Next in step 17: 17d**, the AI using the
-  actions (every action scored like an attack, the stances when they pay off; allies and `--autoplay` too).
+  woodcutter's axe, with no PixelLab spend (the axe borrows a picture). **17d is done too** (2026-12-11): the AI
+  weighs every attack per AP and takes the stance that pays. **Next in step 17: 17e**, balance: autoplay battles of
+  each faction and tier (`tools/kit_stats.gd`), the actions' cooldowns and numbers set by them; then 17f, the
+  action icons (Gemini prompts for the owner to paint).
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -464,6 +466,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - Portuguese: *Broquel*, *Machado de lenhador*; the paper-doll sheet has the two new outfits;
   - the combat test at 445 checks, the progression test at 3577 (the buckler among the shields drawn in code, the
     woodcutter's axe's stand-in picture).
+- **Step 17d: the AI uses the actions** (`BattleAI.best_action`, `action_score`, `take_stance`; was 13c), no new
+  save version:
+  - each attack the gear brings is weighed like the plain blow, per AP it costs: its chance and damage, and what a
+    hit leaves (each AP a daze or a sweep takes off worth 2 points of damage, a hooked shield half its defense, a
+    push a little); a Roundhouse adds up everyone it reaches; cooldowns and AP are respected;
+  - with AP to spare and an enemy within 4 tiles it takes a stance: a Spearwall if melee enemies are coming that
+    its spear does not reach yet, else the Shield Wall when an enemy archer is about, else a Parry;
+  - an AI's special attack gets the same beat as its blow (both light up first);
+  - enemies, allies and `--autoplay` all use it; five autoplay battles (bandits, orcs, undead, goblins, two
+    strengths) used dazes, hooks, shoves, parries, spearwalls and walls with no error;
+  - the combat test at 457 checks (a club dazes, the daze on cooldown sends it back to the bash, an axe hooks a
+    reinforced shield, a war axe between two swings round, the stances chosen).
 - **Art: a second temperate set of battlefield pieces** (step 16a's follow-up, the owner's yes), no new save version:
   - 16 more pieces from one PixelLab review pack (10 generations, 207 left this cycle), asked by the rule 16a taught:
     flat, pale, low-contrast and small, never filling the canvas; boot prints and a mud stain for the road; pebbles,
@@ -1093,8 +1107,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**17b. The first list of actions.**~~ Done (see *Done*; the choices in `docs/actions.md`, *Built in 17b*);
     - ~~**17c. New items.**~~ Done (see *Done*): the buckler (drawn in code) and the woodcutter's axe (the bearded
       axe's picture in iron for now; a picture of its own is one PixelLab generation, on the owner's yes);
-    - **17d. The AI uses the actions** (was 13c): every action scored like an attack, the stances when they pay
-      off; allies and `--autoplay` too;
+    - ~~**17d. The AI uses the actions.**~~ Done (see *Done*): every attack weighed per AP, the stances when they
+      pay off;
     - **17e. Balance** (was 13d): autoplay battles of each faction and tier, `tools/kit_stats.gd`; the actions'
       cooldowns are set here (the owner: they depend on balancing);
     - **17f. Action icons**, painted with the skill icons (14a).

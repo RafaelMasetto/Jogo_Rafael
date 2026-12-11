@@ -12,11 +12,16 @@ extends RefCounted
 ## the AI weighs the risk of taking a free attack.
 ## A VIP (an escort's client) only strikes at whoever is in reach and otherwise keeps safe, near its
 ## own side; the enemies go for them first.
-## Abilities: shouts (War Cry) at the start if several nearby allies are wavering,
-## and raises the Shield Wall at the end if AP is left over and an enemy is near.
+## Actions (step 17d): every attack the gear brings is weighed like the plain blow (best_action: its chance and
+## damage, what a hit leaves, per AP spent; a Roundhouse adds up everyone it reaches), so a mace dazes, an axe hooks
+## a big shield, a bow aims at a hard target. It shouts (War Cry) at the start if several nearby allies are
+## wavering, and with AP left over at the end takes a stance (take_stance): a Spearwall when enemies are coming, a
+## Parry against blows, the Shield Wall when arrows are about too.
 
-## Distance (in tiles) of an enemy for raising the Shield Wall to be worth it.
+## Distance (in tiles) of an enemy for a stance to be worth it.
 const SHIELD_WALL_THREAT := 4
+## How much each AP a hit takes off the target's next turn is worth, in points of damage.
+const AP_DENIED_VALUE := 2.0
 
 var battle: Battle
 
@@ -31,8 +36,94 @@ func take_turn(unit: BattleUnit) -> void:
 	await _fight(unit)
 	if battle.is_over() or not unit.is_alive() or not battle.units.has(unit) or unit.is_fleeing():
 		return
-	if battle.can_use_ability(unit, "shield_wall") and _enemy_within(unit, SHIELD_WALL_THREAT):
-		await battle.use_ability(unit, "shield_wall")
+	var stance := take_stance(unit)
+	if stance != "":
+		await battle.use_ability(unit, stance)
+
+
+## The stance worth taking with the AP left (step 17d), or "": a Spearwall if melee enemies are coming that are not
+## in its reach yet; otherwise, with an enemy near, the Shield Wall when an archer could shoot (it counts against
+## arrows too) or the Parry (more against blows), whichever the fighter has.
+func take_stance(unit: BattleUnit) -> String:
+	if not _enemy_within(unit, SHIELD_WALL_THREAT):
+		return ""
+	var coming := battle.enemies_of(unit).filter(func(e): return e.is_alive() and not e.is_fleeing() \
+		and not e.data.weapon()["ranged"] and not battle.reaches(unit, e.cell, unit.cell) \
+		and BattleGrid.manhattan(e.cell, unit.cell) <= SHIELD_WALL_THREAT + 2)
+	if not coming.is_empty() and battle.can_use_ability(unit, "spearwall"):
+		return "spearwall"
+	var archers := battle.enemies_of(unit).any(func(e): return e.is_alive() and not e.is_fleeing() and e.data.weapon()["ranged"])
+	var order := ["shield_wall", "parry"] if archers else ["parry", "shield_wall"]
+	for id in order:
+		if battle.can_use_ability(unit, id):
+			return id
+	return ""
+
+
+## The best attack it can make from where it stands now (step 17d): [action, target] (target null for one that
+## needs none, a Roundhouse), or [] if none. Each is worth its score (action_score) per AP it costs, so a cheap blow
+## and a dear one are weighed fairly; a Roundhouse adds up everyone it reaches.
+func best_action(unit: BattleUnit) -> Array:
+	var best: Array = []
+	var best_value := -INF
+	for id in unit.data.action_ids():
+		var kind := str(GameData.ACTIONS.get(id, {}).get("kind", ""))
+		if (kind != "attack" and kind != "around") or not battle.can_use_ability(unit, id):
+			continue
+		var ap := maxi(1, battle.ability_ap(unit, id))
+		var targets := battle.ability_targets(unit, id)
+		if kind == "around":
+			var total := 0.0
+			for e in targets:
+				total += action_score(unit, e, id)
+			if total / ap > best_value:
+				best_value = total / ap
+				best = [id, null]
+			continue
+		for e in targets:
+			var value := action_score(unit, e, id) / ap
+			if value > best_value:
+				best_value = value
+				best = [id, e]
+	return best
+
+
+## What an action against this target is worth (step 17d): like attack_score, with the action's chance and damage,
+## and what a hit leaves besides: the AP a daze or a sweep takes off (AP_DENIED_VALUE each), a shield hooked aside
+## (half its defense, for everyone who strikes after), a push (a little), a shield bash's few points whatever the armor.
+func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
+	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	var chance := battle.hit_chance(unit, target, unit.cell, Battle.NO_CELL, false, id) / 100.0
+	var score := 0.0
+	var avg := 0.0
+	if id == "shield_bash":
+		avg = (GameData.SHIELD_BASH_DAMAGE.x + GameData.SHIELD_BASH_DAMAGE.y) / 2.0
+	elif not a.get("no_damage", false):
+		var r := battle.damage_range(unit, target, id)
+		avg = (r.x + r.y) / 2.0
+	score = chance * avg
+	if avg >= target.data.hp:
+		score += 12.0 * chance
+	elif not target.is_fleeing():
+		match str(a.get("on_hit", "")):
+			"daze":
+				score += chance * GameData.DAZE_AP * AP_DENIED_VALUE
+			"off_balance":
+				score += chance * GameData.SWEEP_AP * AP_DENIED_VALUE
+			"hook":
+				if target.data.has_shield() and not target.shield_hooked:
+					score += chance * target.data.shield_defense(false) / 2.0
+			"push":
+				score += chance * 1.0
+	if id == "shield_bash":
+		score += chance * 1.0  # and its push
+	if target.data.weapon()["ranged"]:
+		score += 1.5
+	if target.is_fleeing():
+		score *= 0.6
+	if target.vip:
+		score = score * 1.3 + 3.0
+	return score
 
 
 func _should_war_cry(unit: BattleUnit) -> bool:
@@ -61,9 +152,9 @@ func _fight(unit: BattleUnit) -> void:
 		if unit.is_fleeing():
 			await flee(unit)
 			return
-		var target := best_target(unit, unit.cell, unit.ap)
-		if target != null:
-			await battle.perform_attack(unit, target)
+		var pick := best_action(unit)  # step 17d: any of its attacks, the plain blow among them
+		if not pick.is_empty():
+			await battle.use_ability(unit, pick[0], pick[1])
 			await battle.get_tree().create_timer(0.2).timeout
 			continue
 		# A unit already stopped by a free attack does not try to move again this turn.
@@ -185,16 +276,16 @@ func path_to_approach(unit: BattleUnit) -> Array:
 ## A VIP (an escort's client): strikes at an enemy already in reach, else keeps away from the enemies,
 ## close to its own side, and strikes if one is in reach there.
 func _keep_safe(unit: BattleUnit) -> void:
-	var target := best_target(unit, unit.cell, unit.ap)
-	if target == null:
+	var pick := best_action(unit)
+	if pick.is_empty():
 		var path := path_to_safety(unit)
 		if not path.is_empty():
 			await battle.perform_move(unit, path)
 		if battle.is_over() or not unit.is_alive() or not battle.units.has(unit):
 			return
-		target = best_target(unit, unit.cell, unit.ap)
-	if target != null:
-		await battle.perform_attack(unit, target)
+		pick = best_action(unit)
+	if not pick.is_empty():
+		await battle.use_ability(unit, pick[0], pick[1])
 
 
 ## Path to the safest tile in reach: far from the enemies (up to 6 tiles counts), next to its own

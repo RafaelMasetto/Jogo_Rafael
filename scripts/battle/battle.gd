@@ -1930,6 +1930,9 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 	grid.clear_highlights()
 	grid.set_hover(Vector2i(-1, -1), [])
 	hud.set_tooltip("")
+	var beat := _ai_turn and u == current and target != null  # an AI's action: the eye finds who strikes whom (17d)
+	if beat:
+		await _attack_beat(u, target)
 	u.ap -= ability_ap(u, id)
 	if a.get("once", false):
 		u.spent.append(id)
@@ -1970,6 +1973,9 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 						await _resolve_attack(u, e, false, 0, id)
 			else:
 				await _resolve_attack(u, target, false, 0, id)
+	if beat:
+		for o in units:
+			o.set_highlighted(o == _queue_hover)
 	hud.refresh()
 	await get_tree().create_timer(0.35).timeout
 

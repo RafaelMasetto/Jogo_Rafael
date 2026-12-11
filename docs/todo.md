@@ -13,6 +13,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
 - **In progress:** nothing half done in the game code.
+- **Step 22, our own identity, is drafted** (2026-12-11, the owner's worry that the game is too like Battle
+  Brothers): `docs/identity.md` proposes traits with two sides (22a), backgrounds of our world (22b), growing by
+  doing instead of picking stats (22c) and the renown tiers' names (22d). **Waiting for the owner's answers** to its
+  open questions, including where it goes in the order (Claude's advice: before step 18's code).
 - **Also finished:** step 12g (2026-12-10, the owner's asks): traits that contradict never come together (race
   traits too), flyers land on rocks, fences and crates, and everyone passes through their own side's people.
 - **Also finished:** steps 10b to 10f, and so all of step 10 (2026-12-10): every paper-doll figure is animated in battle (idle,
@@ -1422,3 +1426,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       shots of the longest tooltips at 16:9 and 1366x768 in both languages (`--mouse`).
     Order: after step 20, all of it (the owner, 2026-12-10). Steps 17-20 change the battle sheet and the gear rows, so 21b and 21d are cheaper
     after them; 21a, 21c and 21e could come any time.
+
+## Identity
+22. **Our own identity** (the owner's worry of 2026-12-11 that the game is too like Battle Brothers; the draft is
+    `docs/identity.md`, waiting for the owner's answers): rename and reshape what lines up one for one with it,
+    leaning on our races, regions and folklore. Parts, each with a new save version where it changes what a save
+    holds, and old saves mapped to the new ids:
+    - **22a. Traits with two sides**: every trait a gift and a cost, most touching our systems (mood, events,
+      regions and weather, races, the folklore's creatures); the BB-named ones go;
+    - **22b. Backgrounds of our world**: the everyday trades stay, the rest are replaced, and every region and race
+      gets its own; the starting company drawn from the starting region;
+    - **22c. Growing by doing**: practice gathered in battle decides most of a level up's rises, the player picks
+      one more; Prowess with its own mark;
+    - **22d. The renown tiers' names**, and a last pass for BB's words left anywhere.
+    Order: the owner's call (Claude's advice: before step 18's code, so its branches are written for the new
+    backgrounds). Later, a second step makes one core system play differently (height and the air, a company of
+    many races with bonds and grudges, or magic early).

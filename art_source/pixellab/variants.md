@@ -155,6 +155,16 @@ gear), the bridges and fords.
 | Piece | Set | Item id | Generations | Notes |
 |---|---|---|---|---|
 | `chainmail` (top) | human man (`6d6a245d-62fe-4842-a22e-184e413234ea`) | `ef528bca-6af4-4012-ba0c-df19bc9c1010` | 6 | the test, 2026-12-10: approved look; not yet imported into the game |
+| `leather_armor` (top) | human man | `446460c8-d89e-4716-8219-5ce10388973e` | 6 | group A, 2026-12-11 |
+| `plate_armor` (top) | human man | `c3e9e3b2-0dac-40f9-8f80-31b3eaca48ab` | 6 | group A |
+| `helmet` (head) | human man | `d1c9c418-c1aa-42b9-bbad-4a1b0461d2f8` | 6 | group A (in progress) |
+| `chainmail` (top) | human woman (`204fdbd9-51c9-4151-af00-691de7cd884a`) | `6f3bac4c-0161-47f0-a3b5-e87cd05ca7c8` | 6 | group A |
+| `leather_armor` (top) | human woman | `0644d30a-f90d-4925-89f2-29f6bb672772` | 6 | group A |
+| `plate_armor` (top) | human woman | `7757113c-a899-465d-9191-9e5f452fe97d` | 6 | group A (in progress) |
+
+Group A still to make (2026-12-11): the closed helmet on both, the iron helmet on the woman, and leather leggings,
+mail chausses and hobnailed boots on both. Each master's worn outfit goes back to the starting kit (trousers,
+boots, gambeson, hood) when they are done.
 
 How the test was made, for the rest: on the master, the worn `gambeson` (top) and `hood` (head) taken off first
 (free), so the new top is drawn on the bare chest and its shoulders are not hidden; then `make_item`, `slot="top"`;

@@ -50,7 +50,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   Hardy, Quick feet, Firm grip and Second wind gained fatigue effects. **Next: 19e, balance** (`tools/kit_stats.gd`,
   `tools/balance_runs.ps1`, a few battles), then step 18's code. Worth a look in play: the tavern's line with Endurance, an old save
   loading, the pool on the sheet, and how fatigue feels in a few battles (do fighters run dry too soon or never?).
-  Catch breath needs a painted icon: its prompt is still to be written (`art_source/gemini/action_icons_prompts.md`).
+  Catch breath needs a painted icon: its prompt is written (2026-12-11, `art_source/gemini/action_icons_prompts.md`, *Catch breath*), for the owner to paint in Gemini and save as `action_icons/catch_breath.png`; then one cut command, no code.
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:

@@ -13,10 +13,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
 - **In progress:** nothing half done in the game code.
-- **Step 22, our own identity, is drafted** (2026-12-11, the owner's worry that the game is too like Battle
-  Brothers): `docs/identity.md` proposes traits with two sides (22a), backgrounds of our world (22b), growing by
-  doing instead of picking stats (22c) and the renown tiers' names (22d). **Waiting for the owner's answers** to its
-  open questions, including where it goes in the order (Claude's advice: before step 18's code).
+- **Step 22, our own identity, is designed and settled** (2026-12-11, the owner's worry that the game is too
+  like Battle Brothers): `docs/identity.md` proposes traits with two sides (22a), backgrounds of our world (22b), growing by
+  doing instead of picking stats, Prowess as flames that multiply the practice (22c) and the renown tiers as how far
+  the company's song has travelled (22d). **The owner's order: step 22 before step 18's code**; 18a, already being
+  coded in another session, can land first (it touches neither traits nor backgrounds). **Next: 22a, traits with
+  two sides**, once 18a is committed.
 - **Also finished:** step 12g (2026-12-10, the owner's asks): traits that contradict never come together (race
   traits too), flyers land on rocks, fences and crates, and everyone passes through their own side's people.
 - **Also finished:** steps 10b to 10f, and so all of step 10 (2026-12-10): every paper-doll figure is animated in battle (idle,
@@ -54,8 +56,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   Hardy, Quick feet, Firm grip and Second wind gained fatigue effects. **19e, balance, is done too** (2026-12-11, no
   new save version), **and so all of step 19**: the balance runs showed fatigue did nothing (nobody ever too tired),
   so 10 comes back a turn instead of 15 and the blows cost more (sword 10, axe 13, two-handed 20...); the AI no longer
-  walls up with the breath its blow needs. **Next: step 18's code, from 18a** (`docs/characters.md`, *Skills, the
-  second look*). Worth a look in play: the tavern's line with Endurance, an old save loading, the pool on the sheet,
+  walls up with the breath its blow needs. **18a, levels and the tree's new shape, is done** (2026-12-11, the owner's
+  go-ahead, save version 30): levels to 99, each dearer; a point a level to 11, then one every three; veterans above
+  10 rise in every stat; eight tiers (levels 2-11; today's skills keep their levels at tiers 1, 3, 5); pools of 3-5
+  whole branches; older saves get every skill point back. **Next: 18b, the weapon-type branches and third actions.**
+  Note: step 22c's draft (growing by doing instead of picking stats, `docs/identity.md`) would replace 18a's
+  level-up picks and veterans' rises if the owner takes it; the XP table, the points, the tiers and the pools stand
+  either way. Worth a look in play: the tavern's line with Endurance, an old save loading, the pool on the sheet,
   and how fatigue feels in a few battles with 19e's numbers (a sword-and-board fighter now tires over a long fight:
   too soon?).
   Catch breath has its painted icon (2026-12-11, the owner's Gemini picture from the prompt in `art_source/gemini/action_icons_prompts.md`).
@@ -116,6 +123,28 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 18a: levels and the tree's new shape** (2026-12-11, save version 30; design in `docs/characters.md`,
+  *Skills, the second look*):
+  - **Levels to 99** (`GameData.MAX_LEVEL`, `XP_FOR_LEVEL` built by `_xp_table`): the first eleven as before, then
+    each step 50 XP dearer than the last (650 to 12 ... 5000 to 99; about 252,000 in all).
+  - **The points**: one a level to 11, then one every three levels (14, 17 ... 98): 10 by 11, 39 by 99
+    (`gives_skill_point`, `skill_points_by`, `next_point_level`); kits learn on those levels too.
+  - **Veterans**: above level 10 a level up has no picks; every stat rises by 1, or 1-2 / 1-3 / 1-4 with ★ / ★★ / ★★★
+    (`VETERAN_RISE`, `Combatant._veteran_rise`); kits grown past 10 too.
+  - **Eight tiers** at levels 2, 3, 4, 5, 6, 7, 9, 11; today's skills moved from tiers 1/2/3 to 1/3/5 so they keep their
+    levels 2, 4, 6 until 18b-18g rework them; the tree shows only the tiers that hold a skill, so it looks as before;
+    the icons' tier marks run I to VIII.
+  - **Pools of whole branches**: each background's `"skill_pool"` (18-40 skills) became `"pool_branches"` (3, 4 or 5:
+    up to 22 skills 3, up to 30 4, more 5), drawn whole, its suggested branches three times as likely, besides its
+    background's and race's skills.
+  - **Old saves** (`SKILL_TREE_VERSION`, each combatant's `"skill_tree"`): a company member learned on an older tree
+    gets every point back (Sturdy's Health and the like undone, `reset_skills`) and draws a new pool, seeded by the
+    name; kits keep theirs. The later parts of step 18 bump `SKILL_TREE_VERSION` to do the same.
+  - On screen: the sheet's XP line and the tree's points line have a tooltip (the level of 99, the XP to the next, the
+    points' rhythm and the next point's level, what a veteran gets, the last veteran rises); each column's level
+    says its tier; Prowess tooltips give the veteran's rise; both languages. The windows fit (company, level up,
+    tree, 16x9 and 1366x768, both languages).
+  - Tests: progression (`_test_skill_tree_reset`, the eight tiers, the pools of whole branches, 99 levels).
 - **Step 19e: fatigue's balance** (2026-12-11, no new save version: fatigue lives only in a battle), and so all of
   step 19:
   - Measuring it: every battle prints a `FATIGUE:` line after its `RESULT:` (per side: the turns of those who tire,
@@ -1352,7 +1381,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     armour-ignoring skills now; action skills (Sidestep, Trade places, Rally, Taunt, Brace, First aid; War cry
     turned on the enemy), each with a fatigue cost. **Comes after step 19** (the owner, 2026-12-11: fatigue first).
     Parts:
-    - **18a. Levels and the tree's new shape**: levels to 99 (the XP table, each veteran level dearer than the last;
+    - ~~**18a. Levels and the tree's new shape**~~ Done (see *Done*): levels to 99 (the XP table, each veteran level dearer than the last;
       the veterans' rises), the points (one a level to 11, then one every three: 10 by level 11, 39 by 99), eight tiers at levels 2, 3, 4, 5,
       6, 7, 9 and 11, pools of 3 to 5 whole branches weighed by background; the old skills give their
       points back; a new save version;
@@ -1429,7 +1458,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 ## Identity
 22. **Our own identity** (the owner's worry of 2026-12-11 that the game is too like Battle Brothers; the draft is
-    `docs/identity.md`, waiting for the owner's answers): rename and reshape what lines up one for one with it,
+    `docs/identity.md`, settled with the owner on 2026-12-11): rename and reshape what lines up one for one with it,
     leaning on our races, regions and folklore. Parts, each with a new save version where it changes what a save
     holds, and old saves mapped to the new ids:
     - **22a. Traits with two sides**: every trait a gift and a cost, most touching our systems (mood, events,
@@ -1439,6 +1468,6 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - **22c. Growing by doing**: practice gathered in battle decides most of a level up's rises, the player picks
       one more; Prowess with its own mark;
     - **22d. The renown tiers' names**, and a last pass for BB's words left anywhere.
-    Order: the owner's call (Claude's advice: before step 18's code, so its branches are written for the new
+    Order: before step 18's code (the owner, 2026-12-11), so its branches are written for the new
     backgrounds). Later, a second step makes one core system play differently (height and the air, a company of
     many races with bonds and grudges, or magic early).

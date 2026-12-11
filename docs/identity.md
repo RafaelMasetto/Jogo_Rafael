@@ -10,8 +10,8 @@ Later, a second step (not this one) makes one core system play differently: heig
 halfway there), a company of many races with bonds and grudges, or magic as an early pillar. This step is the
 first, cheaper one: **rename and reshape the giveaways**, while little content hangs on them.
 
-Status: **a draft by Claude, for the owner's review.** Nothing here is in the code yet. The open questions are at
-the end.
+Status: **settled with the owner on 2026-12-11** (the answers are in *Decided with the owner*, at the end). Nothing
+here is in the code yet.
 
 ## What lines up with Battle Brothers today
 
@@ -133,17 +133,20 @@ the game most like BB. The proposal: **a character grows in what they did.**
 - On a level up, **the two most practised stats rise for sure**, and the player picks **one more**: the lesson
   they want them to learn. So the player still steers, but a bowman who never swung a sword does not grow into a
   swordsman by a click.
-- **Prowess stays** and still sets the size of each rise (it is ours: born gifts weighted by background), but
-  shows as our own mark instead of stars (a small flame, one to three; the owner's pick).
+- **Prowess stays, and weighs far more** (the owner, 2026-12-11): it still sets the size of each rise, and it also
+  **multiplies the practice** a stat gathers (first guess: ★ half again, ★★ twice, ★★★ three times), so a gifted
+  stat grows faster *by doing* and comes out among the two most practised more often. Born gifts, weighted by
+  background: ours. It shows as **flames** instead of stars (one to three; the owner's pick, open to a brainstorm,
+  see the end).
 - The sheet shows the practice gathered so far (a thin bar under each stat) and the tooltip says where it came
   from: "Defense practice: 14 blows missed them in the last 3 battles".
 - Step 18's veteran levels (above 10, every stat +1 fixed) stay as settled.
 
-The alternatives, if the owner prefers:
+Set aside for now:
 
-- **Training in towns**: the level up gives points spent at a trainer in a town or castle (a swordmaster, an
-  archery butt), for coin and days. More management, and it ties the growth to the map.
-- **A smaller change**: keep the pick, but 2 of 8 instead of 3, with a background's set rise on top.
+- **Training in towns** (the owner: "could be implemented at some point", on top of growing by doing): a trainer
+  in a town or castle (a swordmaster, an archery butt) turns coin and days into practice. A later step.
+- **A smaller change** (keep the pick, 2 of 8): not taken.
 
 **Old saves**: practice starts at zero; nothing else changes.
 
@@ -168,15 +171,20 @@ word for BB's thing.
 
 ## Order
 
-22a, 22b, 22c, 22d, each a part of its own, played, tested and committed. **Where it goes in the todo is the
-owner's call**; Claude's advice is before step 18's code, so the new skill branches are written for our
-backgrounds, not the old ones.
+22a, 22b, 22c, 22d, each a part of its own, played, tested and committed, **before step 18's code** (the owner,
+2026-12-11, on Claude's advice), so the new skill branches are written for our backgrounds, not the old ones. Step
+18a (the levels to 99 and the veteran levels) was already being coded when this was decided; it touches neither
+the traits nor the backgrounds, so it can land first, and 22a follows it.
 
-## Open questions for the owner
+## Decided with the owner (2026-12-11)
 
-1. Traits with two sides: yes? And the draft list: any to cut, any to add?
-2. The backgrounds: keep the everyday trades and replace only the ones in the first table, or go further?
-3. The level up: growing by doing (Claude's pick), training in towns, or the smaller change?
-4. Prowess's mark: stars, flames, or something else?
-5. The renown tiers: the song's names, or keep today's?
-6. Where step 22 goes: before step 18's code (Claude's advice) or after step 21?
+1. **Traits with two sides**: yes, "worth a try". The draft list stands, to be tuned in play.
+2. **Backgrounds**: the everyday trades stay; the BB-like ones are replaced; every region and race gets its own;
+   the starting company drawn from the starting region.
+3. **The level up: growing by doing**, with Prowess weighing much more (it multiplies the practice, not only the
+   rise). Training in towns perhaps later, on top.
+4. **Prowess's mark: flames** for now, open to a brainstorm. Ideas so far: flames (a fire in them), embers (a
+   gift that smoulders until used), notches on a blade, runes (a dwarf's or an elf's mark), a leaf or a sprig
+   (growth), drops of blood. To settle when 22c is coded.
+5. **The renown tiers**: the song's names.
+6. **Order**: before step 18's code.

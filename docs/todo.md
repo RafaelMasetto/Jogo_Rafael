@@ -58,8 +58,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (2026-12-10: batch 3's thirteen events, save version 28); its picture prompts are written (batch 3 of
   `art_source/gemini/event_pictures_prompts.md`). **15e, the rest of the forty, is done too**
   (2026-12-10: batch 4's eighteen events, fifty-two in all); its picture prompts are written (batch 4 of
-  `art_source/gemini/event_pictures_prompts.md`). What is left of step 15: **15f**, the pictures, waiting for the
-  owner's painting (batches 2 to 4: forty prompts), and 15g, pictures by a settlement's wealth (later).
+  `art_source/gemini/event_pictures_prompts.md`). What is left of step 15: **15f**, the pictures: batches 1 to 3
+  are in the game (2026-12-11), batch 4's eighteen wait for the owner's painting, and 15g, pictures by a settlement's wealth (later).
   Not in 15c, for later: the Company screen does not list who is away yet (only the log says it). Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing`: the humans' armour is done (group A,
@@ -83,12 +83,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   and 15d: do the returns come at the first camp after the day, and do the chains' links come where they should
   (the widow's son after a bandit battle, the ore after a goblin or hill battle)? Are they too sure, coming at once?
   and 15e: with fifty-two events, how often does each come? Do the folklore events feel rare enough?
-- **Loose ends:** the event pictures (15f) come in batches with the events: batch 1's twelve are painted and in the
-  game (2026-12-10); batch 2's nine, batch 3's thirteen and batch 4's eighteen prompts are written, waiting for the owner's painting. For each later batch (15c, 15d, 15e) Claude adds its prompts to
+- **Loose ends:** the event pictures (15f) come in batches with the events: batches 1 to 3 are painted and in the
+  game (34 pictures: batch 1 on 2026-12-10, batches 2 and 3 on 2026-12-11); batch 4's eighteen prompts are written,
+  waiting for the owner's painting. For each later batch (15c, 15d, 15e) Claude adds its prompts to
   `art_source/gemini/event_pictures_prompts.md` once its texts are approved; the owner paints them into
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: event pictures, batches 2 and 3** (step 15f, 2026-12-11; no new save version): the owner's 22 Gemini
+  paintings (the company's people and the chains, from `art_source/gemini/event_pictures/`) cut into the game's
+  strips with `tools\cut_places.ps1 -Set events` (`assets/illustrations/events/`); the widow's son raised a little
+  (`$Centers`: 0.38) so the mercenary's head is not cut. 34 of the 52 events have their own picture; batch 4's
+  eighteen still show the stand-in. Window shots of the desertion and the challenge at 16:9 in both languages.
 - **Art: starting gear.** Wool trousers, leather boots, gambeson and hood on all eight race masters
   (human, dwarf, elf, winged; both sexes).
 - **Art: low-tier weapons.** Short sword, dagger, hand axe, cleaver, flail, club, hammer, spear, shortbow, crossbow.

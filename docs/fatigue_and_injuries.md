@@ -150,7 +150,7 @@ eat away, and once a layer is gone, blows land on the flesh.
 
 ### After the battle
 
-- **Damaged armor stays damaged** (draft): each piece keeps its points between battles.
+- **Damaged armor stays damaged** (the owner, 2026-12-10): each piece keeps its points between battles.
 - **Repair**: a little each day on the road for free (the company mends its own kit), faster when camping, and a
   **smith** in towns and cities mends it at once for gold (by the points mended and the piece's price).
 - **Loot** comes off the fallen already damaged: a broken piece has to be mended before it is worth much, and sells
@@ -235,5 +235,5 @@ are not saved mid-fight).
 3. Two injuries of the same kind: add up, or the worse wins?
 4. *(Answered by armor that wears down: each weapon's `through` and `vs_armor`.)*
 5. The surgeon in castles too, and for whom?
-6. Does damaged armor stay damaged between battles (the draft), or come back whole after each battle?
+6. *(Settled: damaged armor stays damaged between battles, mended on the road, at camp and by a smith.)*
 7. Armor points that wear down make battles longer: do Health or weapon damage go up to keep them short?

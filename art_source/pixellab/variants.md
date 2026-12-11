@@ -206,6 +206,8 @@ Download: `https://api.pixellab.ai/mcp/objects/<id>/download`, extracted in `wea
 | Orc | `orc_cleaver` c11c263c-7dee-4fe2-bdde-3a9b82b7cc07 · `orc_axe` 610ddd03-1bab-47d5-a752-3a4e6afb33ec · `orc_spiked_club` 194f5d86-79f1-4562-badb-c9c3c8501c49 · `orc_horn_bow` 5059e5d3-2421-48ce-a12e-a55a227a53fe |
 | Goblin | `goblin_shiv` 0cf8cd3d-be5c-43f0-99a5-1781ceb25f62 · `goblin_spear` ae5bdcc8-6999-4b04-80ea-35483475dafa · `goblin_sickle` 144a9b58-f344-4912-9c38-f677c1b58d6b · `goblin_bow` da8f410f-77d0-401c-8fa9-77308b0b666d |
 | Undead | `undead_rusted_sword` 71a3ae23-9fb7-4358-875d-122e6612daaa · `undead_bearded_axe` 796d17ae-64cf-4103-a2f5-6dabb26be40f · `undead_old_spear` aaf9588f-14c7-4f1f-960e-957a4aac7984 · `undead_flanged_mace` d15bc2e2-4557-4929-8136-f6f6b59a710b |
+| Better (2026-12-11) | `war_axe` c750983b-b887-47e0-a7a6-69fe57cdb3e8 (48x48) · `greatsword` bfebc345-9ff9-44c0-9413-2ef90b9b057c (48x64) |
+| Shields (2026-12-11) | `wooden_shield` 59f3872e-a178-4b95-a916-aa568e9fa8d1 · `reinforced_shield` 62266494-c44a-4f90-865f-4b7b185cbbe3 (24x28, front view, styled after a 24x28 crop of the man's torso) |
 
 Rejected tries (kept on PixelLab, not used): dagger 4441a232 and goblin shiv a184a070 (tilted side views),
 undead old spear 22068cf9 (side views broken apart). Their south frames are the ones re-rotated above.

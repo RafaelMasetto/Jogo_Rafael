@@ -1400,8 +1400,655 @@ põe a arma nas mãos de {name}, ainda morna.
 
 ---
 
+# Batch 4: folklore and the rest (for 15e)
+
+Eighteen events, which bring the game to fifty-two: the regions' folklore (the Nøkk in the North, the Leshy in the
+East, the Wild Hunt in the Heartlands, the Banshee in the West, the Dead Legion in the South), and the rest of the
+design's list. *Written 2026-12-10, for the owner to review.*
+
+What they need that batches 1 to 3 did not have, to build in 15e:
+
+- **New conditions**: a river or a ford near the company (the Nøkk); a member fell in the battle just won (the
+  burial); someone fell or was badly hurt (the Banshee); a lair of the beaten faction not yet known (the captive).
+  Regions, terrain, factions and settlement kinds are already there.
+- **New names in the texts**: `{toll}` (10 gold for each member), `{rival}` (the worst rival of the settlement's
+  house), `{fallen}` (the member who fell in the battle just won).
+- **New effects**:
+  - `item`: a given item to the stash (the peddler's real amulet: a `bone_amulet`; the tomb's `silver_ring`);
+  - `lose_trait`: a member loses a trait (the Banshee: a Craven one may lose Craven);
+  - `rep_rival`: reputation with `{rival}` (the steward's favour);
+  - `escort`: the company is slowed (a third slower) until it enters a settlement, and the effects listed come
+    there (the pilgrims): kept as a flag tied to that settlement, like batch 3's chains;
+  - `best_weapon`: a weapon better than the best in the stash and on the company, or 60 gold if none is (the
+    humming blade);
+  - `skip_town`: the settlement's window does not open after the event (the plague gates, choice 3).
+- **A return**: `return_hunt`, the Wild Hunt's rider, as batch 3's returns.
+
+## On the road
+
+### 35. `road_toll_bridge`: The toll / O pedágio
+
+- **Where / when**: road, at a bridge (or within a cell of one). Cooldown 30.
+- **Picture**: a narrow stone bridge over a brown river, a log laid across it, four ragged men with spears and a
+  crossbow standing behind it, one with a hand held out; the company coming up the road.
+
+**EN.** A log lies across the bridge, and behind it four men with spears and a crossbow. "Toll," says the one in
+front, holding out a hand. "{toll} gold, by order of the lord." None of them wears the lord's colours, and the
+crossbow is pointed at the ground, but not very far from it.
+
+**PT.** Um tronco atravessa a ponte, e atrás dele há quatro homens com lanças e uma besta. — Pedágio — diz o da
+frente, estendendo a mão. — {toll} de ouro, por ordem do senhor. Nenhum deles usa as cores do senhor, e a besta está
+apontada para o chão, mas não muito longe dele.
+
+**Choices**
+
+1. **Pay.** / **Pagar.** *({toll} gold)*
+   - They lift the log and bow, grinning. Somebody in the company spits in the river.
+     / Eles tiram o tronco e fazem uma reverência, sorrindo. Alguém da companhia cospe no rio.
+     → -{toll} gold; everyone: mood -2.
+2. **Refuse, and walk on through.** / **Recusar, e passar assim mesmo.**
+   - *40%*: The man in front looks at the company's steel, and the log rolls aside.
+     / O da frente olha para o aço da companhia, e o tronco sai do caminho.
+     → everyone: mood +2.
+   - *60%*: The crossbow comes up.
+     / A besta se ergue.
+     → a fight: 3 `raider`, 1 `raider_archer`.
+3. **[Militiaman] {name2} asks which lord, exactly.** / **[Miliciano] {name2} pergunta qual senhor, exatamente.**
+   - {name2} asks the lord's name, and his steward's, and the name of the reeve of the next village. The answers get
+     shorter. The log rolls aside, and the men are gone before the company is across.
+     / {name2} pergunta o nome do senhor, e o do intendente, e o do capataz da próxima aldeia. As respostas vão
+     ficando mais curtas. O tronco sai do caminho, e os homens somem antes de a companhia terminar de atravessar.
+     → {name2}: mood +4; everyone: mood +2; reputation +3 with the nearest settlement.
+
+### 36. `road_pilgrims`: The pilgrims / Os peregrinos
+
+- **Where / when**: road, the nearest settlement at least 3 leagues away (it becomes `{settlement}`). Cooldown 40.
+- **Picture**: a line of pilgrims in grey robes on a muddy road, staffs and shell badges, an old woman at the front
+  carrying a wooden saint on a pole; the company's mercenaries looking on from the roadside.
+
+**EN.** A line of pilgrims comes down the road behind an old woman carrying a wooden saint on a pole. They are going
+to {settlement}, and there are bandits on the road, they have heard. They have no money. They can pray for you.
+
+**PT.** Uma fila de peregrinos desce a estrada atrás de uma velha que carrega um santo de madeira numa vara. Estão
+indo para {settlement}, e ouviram dizer que há bandidos na estrada. Não têm dinheiro. Podem rezar por vocês.
+
+**Choices**
+
+1. **Walk with them to {settlement}.** / **Acompanhá-los até {settlement}.**
+   - They sing all the way, badly.
+     / Eles cantam o caminho inteiro, mal.
+     → slowed until {settlement}; there: reputation +8 with {settlement}, everyone: mood +3.
+2. **Give them some coin for the road.** / **Dar algumas moedas para a viagem.** *(15 gold)*
+   - The old woman blesses the coins, and then the company, in that order.
+     / A velha abençoa as moedas, e depois a companhia, nessa ordem.
+     → -15 gold; everyone: mood +2.
+3. **Wish them luck.** / **Desejar boa sorte.**
+   - They go on singing. The sound follows the company a long way.
+     / Eles seguem cantando. O som acompanha a companhia por um bom tempo.
+     → nothing.
+4. **[Monk] {name2} walks a while with them, and prays.** / **[Monge] {name2} anda um pouco com eles, e reza.**
+   - {name2} comes back at dusk, quiet and light, with the old woman's blessing for every one of the company.
+     / {name2} volta ao anoitecer, calad{2:o|a} e leve, com a bênção da velha para cada um da companhia.
+     → 0.3 days lost; everyone: mood +4; {name2}: mood +6.
+
+### 37. `road_peddler_amulet`: The peddler's amulet / O amuleto do mascate
+
+- **Where / when**: road. Cooldown 40. *Hidden when the event starts: 40% the amulet is real (a bone amulet); 60% it
+  is a fake.*
+- **Picture**: a peddler with a mule hung with pots and charms, holding up a bone amulet on a cord with a showman's
+  flourish; a mercenary leaning in, sceptical.
+
+**EN.** A peddler with a mule hung with pots, ribbons and charms stops the company and holds up an amulet on a
+cord: a carved bone, old and yellow. "Taken from the grave of a saint," he says, "who never once lost his nerve.
+Wear it, and neither will you. Sixty gold, and I am robbing myself."
+
+**PT.** Um mascate com uma mula carregada de panelas, fitas e amuletos para a companhia e ergue um amuleto num
+cordão: um osso entalhado, velho e amarelado. — Tirado do túmulo de um santo — diz ele — que nunca perdeu a
+coragem. Use, e você também não vai perder. Sessenta de ouro, e estou me roubando.
+
+**Choices**
+
+1. **Buy it.** / **Comprar.** *(60 gold)*
+   - *If real*: Whatever saint it came from, the bone is warm to the touch.
+     / *Se for verdadeiro*: Seja de que santo for, o osso é morno ao toque.
+     → -60 gold; a bone amulet to the stash.
+   - *If fake*: By the next village the "bone" has a seam, and the seam says *wood*.
+     / *Se for falso*: Na próxima aldeia o "osso" tem uma emenda, e a emenda diz *madeira*.
+     → -60 gold; everyone: mood -2.
+2. **Haggle him down.** / **Pechinchar.**
+   - *50%*: He wails, he swears, he sells it for thirty.
+     / Ele chora, jura, e vende por trinta.
+     → -30 gold; a bone amulet to the stash if it is real (if fake: everyone: mood -2).
+   - *50%*: He is offended, and goes, with the amulet.
+     / Ele se ofende, e vai embora, com o amuleto.
+     → nothing.
+3. **[Thief] {name2} watches his hands.** / **[Ladrão] {name2} observa as mãos dele.**
+   - *If real*: "It's real," {name2} says, surprised. "He doesn't know what he has." He sells it for thirty.
+     / *Se for verdadeiro*: — É verdadeiro — diz {name2}, surpres{2:o|a}. — Ele não sabe o que tem. Ele vende por
+     trinta.
+     → -30 gold; a bone amulet to the stash.
+   - *If fake*: {name2} lifts three more "saints' bones" out of the mule's packs, every one the same. The peddler
+     leaves in a hurry.
+     / *Se for falso*: {name2} tira mais três "ossos de santo" das cargas da mula, todos iguais. O mascate vai
+     embora com pressa.
+     → everyone: mood +3; {name2}: mood +3.
+4. **Walk on.** / **Seguir adiante.**
+   - "Your loss!" he calls after the company.
+     / — Azar o seu! — grita ele para a companhia.
+     → nothing.
+
+### 38. `road_gallows_crow`: The gallows / A forca
+
+- **Where / when**: road, near a settlement (within 2 leagues). Cooldown 40.
+- **Picture**: a gallows at a crossroads under a grey sky, a body still hanging, a big black crow on the beam
+  looking down at a mercenary; the company standing back.
+
+**EN.** At the crossroads there is a gallows, and on it a man not long dead. A crow sits on the beam above him. As
+{name} passes underneath, it turns its head and says, quite clearly, "{name}." Then it laughs, the way a man laughs.
+
+**PT.** Na encruzilhada há uma forca, e nela um homem morto há pouco tempo. Um corvo está pousado na trave, em cima
+dele. Quando {name} passa embaixo, ele vira a cabeça e diz, bem claro: — {name}. Depois ri, do jeito que um homem ri.
+
+**Choices**
+
+1. **Ask it what it knows.** / **Perguntar o que ele sabe.**
+   - *50%*: "Warband," says the crow, and looks east, and won't say more.
+     / — Bando — diz o corvo, e olha para o leste, e não diz mais nada.
+     → the nearest warband is marked on the map.
+   - *50%*: "Dead," says the crow, looking at {name}. "Dead, dead, dead."
+     / — Morto — diz o corvo, olhando para {name}. — Morto, morto, morto.
+     → {name}: mood -8; everyone: mood -2.
+2. **Throw a stone at it.** / **Jogar uma pedra nele.**
+   - It flies off, laughing, and the company walks on faster than before.
+     / Ele voa embora, rindo, e a companhia segue mais depressa do que antes.
+     → everyone: mood -1.
+3. **[Gravedigger] {name2} cuts the man down and buries him.** / **[Coveiro] {name2} desce o homem da forca e o
+   enterra.**
+   - {name2} digs quickly and well. When it is done the crow drops to the fresh earth, says "Thank you," and tells
+     {name2} where the hanged man's friends are camped.
+     / {name2} cava depressa e bem. Quando termina, o corvo desce para a terra fresca, diz — Obrigado —, e conta a
+     {name2} onde os amigos do enforcado estão acampados.
+     → 0.2 days lost; the nearest lair is revealed, with its garrison; {name2}: mood +4.
+
+### 39. `road_nokk`: The music at the ford / A música no vau
+
+- **Where / when**: road, in the North, at a ford or by a river (within a cell). Cooldown 60. `{name}` a member at
+  random (a Nervous or Dimwitted one if there is one).
+- **Picture**: a misty northern river ford at dusk, a pale figure half in the water playing a fiddle on a rock, a
+  mercenary wading toward it waist-deep, another running down the bank after them.
+
+**EN.** At the ford there is music: a fiddle, somewhere in the mist on the water, the sweetest tune anyone has ever
+heard. {name} stops, smiles, and walks into the river. The water is at {name}'s knees, then at {name}'s waist. In
+the mist, something pale sits on a rock and plays.
+
+**PT.** No vau tem música: uma rabeca, em algum lugar na névoa sobre a água, a melodia mais doce que alguém já ouviu.
+{name} para, sorri e entra no rio. A água está nos joelhos de {name}, depois na cintura de {name}. Na névoa, uma
+coisa pálida está sentada numa pedra, tocando.
+
+**Choices**
+
+1. **Run in after {name}.** / **Correr atrás de {name}.**
+   - *70%*: The current is cold and strong, but the hands that grab {name} are stronger. The music stops all at once.
+     / A correnteza é fria e forte, mas as mãos que agarram {name} são mais fortes. A música para de repente.
+     → {name}: a third of their health lost; everyone: mood +2.
+   - *30%*: {name} fights them, half drowned, all the way to the bank.
+     / {name} briga com eles, meio afogad{o|a}, até a margem.
+     → {name}: `concussion`; everyone: mood -2.
+2. **Shout. Throw something. Make noise.** / **Gritar. Jogar alguma coisa. Fazer barulho.**
+   - *50%*: The tune breaks. {name} stands in the river, blinking, and wades back alone.
+     / A melodia se quebra. {name} fica parad{o|a} no rio, piscando, e volta sozinh{o|a}.
+     → {name}: mood -4.
+   - *50%*: The music only gets louder, and the others have to go in after {name} after all.
+     / A música só fica mais alta, e os outros precisam entrar atrás de {name} de qualquer jeito.
+     → {name}: `concussion`; everyone: mood -2.
+3. **[Steady] {name2} holds on to {name}.** / **[Firme] {name2} segura {name}.**
+   - {name2} wades in, takes {name} by the belt, and does not let go, whatever the music says. Afterwards {name}
+     cannot remember the tune, and does not want to.
+     / {name2} entra na água, pega {name} pelo cinto e não solta, diga a música o que disser. Depois {name} não
+     consegue lembrar a melodia, e nem quer.
+     → {name}: gains Brave; {name2}: mood +5.
+
+### 40. `road_leshy`: The Leshy / O Leshy
+
+- **Where / when**: road, in the East, in a forest. Cooldown 60.
+- **Picture**: a dark eastern forest path that loops back on itself, the same split birch passed twice, a tall shape
+  of bark and moss watching between the trunks, the company lost and arguing.
+
+**EN.** The path is the same path. The split birch is the same split birch, the third time now. Someone swears they
+saw a man taller than the trees, made of bark, watching from between the trunks, and laughing without a sound.
+
+**PT.** O caminho é o mesmo caminho. A bétula rachada é a mesma bétula rachada, pela terceira vez. Alguém jura que
+viu um homem mais alto que as árvores, feito de casca, olhando do meio dos troncos e rindo sem fazer barulho.
+
+**Choices**
+
+1. **Leave him an offering: bread and salt at the birch.** / **Deixar uma oferenda: pão e sal na bétula.**
+   - *70%*: The next time round, the path goes somewhere else.
+     / Na volta seguinte, o caminho leva a outro lugar.
+     → 0.5 days lost.
+   - *30%*: He takes the bread, and keeps the company anyway.
+     / Ele pega o pão, e prende a companhia do mesmo jeito.
+     → 1.5 days lost; everyone: mood -3.
+2. **Turn your clothes inside out, as the old wives say.** / **Vestir a roupa do avesso, como dizem as velhas.**
+   - *50%*: It works, and everybody laughs at everybody else.
+     / Funciona, e todo mundo ri de todo mundo.
+     → 0.5 days lost; everyone: mood +3.
+   - *50%*: It doesn't, and everybody is cold, and inside out.
+     / Não funciona, e todo mundo está com frio, e do avesso.
+     → 2 days lost; everyone: mood -4.
+3. **Cut straight through the trees.** / **Cortar caminho pelo meio das árvores.**
+   - The forest closes in. It takes two days to find a road, any road.
+     / A floresta se fecha. Leva dois dias para achar uma estrada, qualquer estrada.
+     → 2 days lost; everyone: mood -5.
+4. **[Forest-born] {name2} listens to the trees.** / **[Nascid{2:o|a} na floresta] {name2} escuta as árvores.**
+   - {name2} speaks to the forest in a language nobody else knows. The laughing stops. The path is a path again.
+     / {name2} fala com a floresta numa língua que ninguém mais conhece. A risada para. O caminho volta a ser caminho.
+     → {name2}: mood +5; everyone: mood +2.
+
+### 41. `road_deserter_begs`: The runaway / O fugitivo
+
+- **Where / when**: road, within 6 leagues of a castle or a city of a house (it becomes `{house}`). Cooldown 40.
+  `{recruit}`: a Deserter, level 1 or 2.
+- **Picture**: a young soldier in a torn tabard with the badge ripped off, kneeling in the mud of a roadside,
+  hands clasped, horsemen small on a far hill behind.
+
+**EN.** A young soldier in a torn tabard steps out of the hedge with empty hands. The badge on his chest has been
+ripped off, but everybody can see where it was: {house}'s. "They'll hang me," {recruit} says. "Take me on. I'll
+fight for you for nothing but bread. Please. They're not far behind."
+
+**PT.** Um jovem soldado de túnica rasgada sai da cerca viva de mãos vazias. O brasão do peito foi arrancado, mas
+todo mundo vê onde ele estava: o de {house}. — Vão me enforcar — diz {recruit}. — Me aceitem. Eu luto por vocês só
+pelo pão. Por favor. Eles não estão longe.
+
+**Choices**
+
+1. **Take him on.** / **Aceitá-lo.**
+   - *70%*: The horsemen ride past an hour later and see a mercenary company, nothing more.
+     / Os cavaleiros passam uma hora depois e veem uma companhia de mercenários, nada mais.
+     → {recruit} joins for free.
+   - *30%*: The horsemen ride past an hour later, and know his face.
+     / Os cavaleiros passam uma hora depois, e reconhecem o rosto dele.
+     → {recruit} joins for free; reputation -8 with {house}.
+2. **Hand him over to {house}'s riders.** / **Entregá-lo aos cavaleiros de {house}.**
+   - He does not fight. He just looks at you.
+     / Ele não reage. Só olha para você.
+     → reputation +5 with {house}; everyone: mood -4; Deserters in the company: mood -8 more.
+3. **Give him bread and point him at the hills.** / **Dar pão e apontar os morros.**
+   - He runs. Nobody asks what happened to him.
+     / Ele corre. Ninguém pergunta o que aconteceu com ele.
+     → everyone: mood +1.
+4. **[Deserter] {name2} knows what this is.** / **[Desertor] {name2} sabe o que é isso.**
+   - {name2} pulls the boy's tabard off, gives him a spare cloak, and teaches him to stand like a mercenary in the
+     time it takes the riders to come up the road.
+     / {name2} tira a túnica do rapaz, dá a ele uma capa sobrando, e o ensina a ficar de pé como mercenário no tempo
+     que os cavaleiros levam para subir a estrada.
+     → {recruit} joins for free; {name2}: mood +6.
+
+## At camp
+
+### 42. `camp_wild_hunt`: The Wild Hunt / A Caçada Selvagem
+
+- **Where / when**: camp, in the Heartlands. Once a campaign, weight 0.3: a legend, rarely seen. `{name}` a member
+  at random (a Brave or Reckless one if there is one).
+- **Picture**: a night sky torn by a storm, ghostly riders with hounds and horns streaming across the clouds over a
+  small campfire; mercenaries flat on the ground, one standing up with a hand raised toward them.
+
+**EN.** The wind drops, and then the dogs come: baying in the sky, above the clouds, and horns, and hooves on
+nothing. The Wild Hunt is riding over the camp. The horses scream. Everyone throws themselves flat, except {name},
+who stands up in the firelight and looks up, and up there something looks back.
+
+**PT.** O vento para, e então vêm os cães: latindo no céu, acima das nuvens, e trompas, e cascos batendo no nada. A
+Caçada Selvagem está passando por cima do acampamento. Os cavalos gritam. Todo mundo se joga no chão, menos {name},
+que fica de pé à luz do fogo e olha para cima, e lá em cima alguma coisa olha de volta.
+
+**Choices**
+
+1. **Pull {name} down and put out the fire.** / **Puxar {name} para o chão e apagar o fogo.**
+   - The Hunt passes. In the morning there are hoofprints burnt into the grass all round the camp.
+     / A Caçada passa. De manhã há marcas de cascos queimadas na grama em volta de todo o acampamento.
+     → everyone: mood -4; {name}: mood -6.
+2. **Let {name} answer it.** / **Deixar {name} responder.**
+   - {name} raises a hand, and a riderless black horse comes down out of the sky. {name} gets on, and is gone.
+     / {name} levanta a mão, e um cavalo negro sem cavaleiro desce do céu. {name} monta, e some.
+     → {name} rides off with the Hunt for 10 to 30 days (kept; event 43 when they come back); everyone: mood -6.
+3. **Everyone: watch, and keep still.** / **Todo mundo: olhar, e ficar quieto.**
+   - Nobody who saw it will ever be the same, and nobody will ever say so.
+     / Ninguém que viu vai ser o mesmo, e ninguém nunca vai dizer isso.
+     → everyone: +30 XP, mood -3; one member at random gains Nervous.
+4. **[Monk] {name2} prays aloud, louder than the horns.** / **[Monge] {name2} reza em voz alta, mais alto que as
+   trompas.**
+   - The Hunt passes high above, and does not stoop.
+     / A Caçada passa bem alto, e não desce.
+     → everyone: mood +2; {name2}: mood +6.
+
+### 43. `return_hunt`: The rider comes back / O cavaleiro volta
+
+- **Where / when**: the return of someone who rode off with the Wild Hunt (event 42, choice 2).
+- **Picture**: dawn mist at a camp, a mercenary walking out of it alone, white-haired and older-looking, a strange
+  antler-hilted knife at the belt; the others staring.
+
+**EN.** {name} walks into camp out of the morning mist, on foot. {name}'s hair has gone white, and {name} carries a
+knife with a hilt of antler that nobody has seen before. {name} says it has been one night. It has been {days} days.
+
+**PT.** {name} entra no acampamento saindo da névoa da manhã, a pé. O cabelo de {name} ficou branco, e {name} traz
+uma faca com cabo de chifre que ninguém tinha visto antes. {name} diz que foi uma noite. Foram {days} dias.
+
+*Whatever the player chooses: {name} is back, mood 50, with +150 XP, and gains Brave or Reckless (50/50).*
+
+**Choices**
+
+1. **Ask where they went.** / **Perguntar aonde foi.**
+   - {name} tells it, all night. Nobody believes half of it. Nobody sleeps, either.
+     / {name} conta, a noite toda. Ninguém acredita na metade. Ninguém dorme, também.
+     → everyone: mood +2.
+2. **Don't ask.** / **Não perguntar.**
+   - {name} looks grateful, and sits close to the fire for a long time.
+     / {name} parece agradecid{o|a}, e fica sentad{o|a} perto do fogo por muito tempo.
+     → {name}: mood +10.
+
+## Entering a settlement
+
+### 44. `town_steward`: The steward's favour / O favor do intendente
+
+- **Where / when**: entering a town or a city of a house that has a rival. Cooldown 40. `{house}`: the town's
+  house; `{rival}` its worst rival.
+- **Picture**: a thin steward in a dark velvet coat in a dim corner of a tavern, sliding a purse across the table to
+  a mercenary, a sealed letter under his other hand.
+
+**EN.** {house}'s steward finds the company in the tavern and sits down without being asked. "There is a cart of
+{rival}'s going north tomorrow," he says quietly. "It will be lost on the road. Who loses it, nobody needs to know.
+Eighty gold. And {house} remembers its friends."
+
+**PT.** O intendente de {house} encontra a companhia na taverna e se senta sem ser convidado. — Uma carroça de
+{rival} vai para o norte amanhã — diz ele, baixinho. — Ela vai se perder na estrada. Quem a perdeu, ninguém precisa
+saber. Oitenta de ouro. E {house} se lembra dos amigos.
+
+**Choices**
+
+1. **Take the job.** / **Aceitar o serviço.**
+   - *75%*: The cart is lost. The steward pays, and smiles thinly.
+     / A carroça se perde. O intendente paga, com um sorriso fino.
+     → +80 gold; 1 day lost; reputation +6 with {house}, -6 with {rival}.
+   - *25%*: The cart's guards are better than promised.
+     / Os guardas da carroça são melhores do que o prometido.
+     → a fight: 2 `caravan_guard`, 2 `militia`; reputation +6 with {house}, -6 with {rival} (the steward pays
+     only if it is won: +80 gold then).
+2. **Refuse, politely.** / **Recusar, com educação.**
+   - He shrugs, and finds another table.
+     / Ele dá de ombros, e procura outra mesa.
+     → nothing.
+3. **Sell his letter to {rival}'s men.** / **Vender a carta dele para os homens de {rival}.**
+   - {rival}'s men are very interested, and pay well.
+     / Os homens de {rival} ficam muito interessados, e pagam bem.
+     → +50 gold; reputation +6 with {rival}, -10 with {house}.
+
+### 45. `town_plague_gates`: Shut gates / Portões fechados
+
+- **Where / when**: entering a town or a city. Cooldown 60.
+- **Picture**: a town gate shut tight, a chalk cross on the planks, a guard on the wall with a cloth over his face
+  waving the company away, a cart of bodies under sacking by the ditch.
+
+**EN.** The gates of {settlement} are shut, and somebody has chalked a cross on them. A guard on the wall, a rag over
+his face, shouts down: there is sickness in the town, nobody goes in, nobody comes out. Behind him, smoke from the
+pyres.
+
+**PT.** Os portões de {settlement} estão fechados, e alguém riscou uma cruz neles com giz. Um guarda na muralha, com
+um pano no rosto, grita lá de cima: tem doença na cidade, ninguém entra, ninguém sai. Atrás dele, fumaça das
+fogueiras.
+
+**Choices**
+
+1. **Wait outside until it passes.** / **Esperar do lado de fora até passar.**
+   - Three days later the chalk is washed off and the gates open.
+     / Três dias depois o giz foi lavado e os portões abrem.
+     → 3 days lost.
+2. **Bribe the guard.** / **Subornar o guarda.** *(30 gold)*
+   - *70%*: A side door opens. Inside, the streets are empty.
+     / Uma porta lateral se abre. Lá dentro, as ruas estão vazias.
+     → -30 gold.
+   - *30%*: The door opens, and the sickness comes out with the company.
+     / A porta se abre, e a doença sai junto com a companhia.
+     → -30 gold; one to three members lose a third of their health.
+3. **Go on to the next settlement.** / **Seguir para o próximo povoado.**
+   - The company turns its back on the smoke.
+     / A companhia dá as costas para a fumaça.
+     → the settlement's window does not open.
+4. **[Thief] {name2} knows a way over the wall.** / **[Ladrão] {name2} conhece um jeito de pular o muro.**
+   - {name2} finds the drain, the loose stones and the sleeping sentry, in that order.
+     / {name2} encontra o cano, as pedras soltas e a sentinela dormindo, nessa ordem.
+     → reputation -3 with {settlement} (somebody saw); {name2}: mood +3.
+
+### 46. `town_saints_day`: The saint's day / Dia de santo
+
+- **Where / when**: entering a village or a town. Cooldown 50.
+- **Picture**: a village feast day, garlands across the street, tables of food outside, a wooden saint carried
+  shoulder-high; mercenaries at a long table, one with a cup raised, a small boy's hand slipping into a belt pouch.
+
+**EN.** {settlement} is keeping its saint's day: garlands across the street, tables out in the sun, a wooden saint
+carried round on a dozen shoulders. Someone puts a cup in {name}'s hand before the company has even stopped.
+
+**PT.** {settlement} está festejando o dia do seu santo: guirlandas atravessando a rua, mesas no sol, um santo de
+madeira carregado em uma dúzia de ombros. Alguém põe um copo na mão de {name} antes de a companhia sequer parar.
+
+**Choices**
+
+1. **Join the feast.** / **Entrar na festa.**
+   - *70%*: The company eats, drinks and dances, and is loved by everyone until the morning.
+     / A companhia come, bebe e dança, e é amada por todos até de manhã.
+     → 1 day lost; everyone: mood +6; reputation +3 with {settlement}.
+   - *30%*: The company eats, drinks and dances, and in the morning a purse is missing.
+     / A companhia come, bebe e dança, e de manhã uma bolsa sumiu.
+     → 1 day lost; everyone: mood +5; -25 gold.
+2. **Give something for the saint.** / **Dar alguma coisa para o santo.** *(20 gold)*
+   - The priest blesses the company's weapons, one by one, and is very slow about it.
+     / O padre abençoa as armas da companhia, uma por uma, e demora bastante.
+     → -20 gold; reputation +5 with {settlement}; everyone: mood +2.
+3. **No time. Business first.** / **Sem tempo. Negócios primeiro.**
+   - The company walks through the feast to the market. Nobody offers a second cup.
+     / A companhia atravessa a festa até o mercado. Ninguém oferece um segundo copo.
+     → everyone: mood -3.
+
+## After a battle
+
+### 47. `battle_humming_blade`: The humming blade / A lâmina que zumbe
+
+- **Where / when**: after a battle won against people (not beasts). Cooldown 60. *Hidden: 50% a good blade; 50% a
+  cursed one.* `{name}` the one who finds it, at random.
+- **Picture**: a battlefield at dusk, a mercenary kneeling over a sword stuck in the earth among the dead, the blade
+  faintly glowing and trembling, the others keeping their distance.
+
+**EN.** Among the dead, {name} finds a sword standing upright in the earth. Nobody saw who carried it. When {name}
+reaches for it, it hums, very low, like a bee in a jar.
+
+**PT.** Entre os mortos, {name} encontra uma espada fincada de pé na terra. Ninguém viu quem a carregava. Quando
+{name} estende a mão, ela zumbe, bem baixo, como uma abelha num pote.
+
+**Choices**
+
+1. **Take it.** / **Pegar.**
+   - *If good*: The hum stops in {name}'s hand. It is the best steel anyone in the company has held.
+     / *Se for boa*: O zumbido para na mão de {name}. É o melhor aço que alguém da companhia já segurou.
+     → a weapon better than the company's best (or 60 gold) to the stash.
+   - *If cursed*: The hum gets into {name}'s teeth, and into {name}'s sleep.
+     / *Se for amaldiçoada*: O zumbido entra nos dentes de {name}, e no sono de {name}.
+     → a weapon better than the company's best to the stash; {name} gains Nervous; {name}: mood -10.
+2. **Leave it where it stands.** / **Deixar onde está.**
+   - The humming follows the company for a mile, and then stops.
+     / O zumbido segue a companhia por uma milha, e depois para.
+     → nothing.
+3. **[Gravedigger] {name2} says to leave it, and buries it.** / **[Coveiro] {name2} diz para deixar, e enterra a
+   espada.**
+   - {name2} buries it deep, point down, and says the words. The hum stops under the earth.
+     / {name2} enterra a espada bem fundo, de ponta para baixo, e diz as palavras. O zumbido para debaixo da terra.
+     → everyone: mood +2; {name2}: mood +4.
+
+### 48. `battle_captive_guide`: The captive / O prisioneiro
+
+- **Where / when**: after a battle won against bandits, orcs or goblins, when a lair of that faction is not yet
+  known. Cooldown 30. *Hidden: 60% he tells the truth; 40% it is a trap.*
+- **Picture**: a captured raider with his hands tied, kneeling, pointing with his chin toward far hills; a
+  mercenary holding the rope, the company resting among the dead.
+
+**EN.** One of the beaten is still alive and not badly hurt, and he talks fast. "I know where they keep the loot," he
+says. "The camp. I'll take you. All I want is my life, and to be a long way from here after."
+
+**PT.** Um dos derrotados ainda está vivo e não muito ferido, e fala depressa. — Eu sei onde eles guardam o saque —
+diz ele. — O acampamento. Eu levo vocês. Só quero a minha vida, e estar bem longe daqui depois.
+
+**Choices**
+
+1. **Let him lead.** / **Deixar que ele guie.**
+   - *If true*: He leads the company to a hill above their camp, and then he runs, as promised.
+     / *Se for verdade*: Ele leva a companhia até um morro acima do acampamento deles, e depois corre, como
+     prometido.
+     → the faction's nearest lair is revealed, with its garrison and hoard.
+   - *If a trap*: He leads the company into a gully, and the gully is full of his friends.
+     / *Se for armadilha*: Ele leva a companhia para uma ravina, e a ravina está cheia de amigos dele.
+     → a fight: four or five of the faction's warriors and archers; the enemy moves first.
+2. **Make him draw it in the dirt instead.** / **Mandar ele desenhar no chão em vez disso.**
+   - *If true*: The drawing is good.
+     / *Se for verdade*: O desenho é bom.
+     → the lair is revealed.
+   - *If a trap*: The drawing is a lie, but a careful one.
+     / *Se for armadilha*: O desenho é mentira, mas bem feita.
+     → 1 day lost.
+3. **Let him go.** / **Deixá-lo ir.**
+   - He runs before anyone can change their mind.
+     / Ele corre antes que alguém mude de ideia.
+     → everyone: mood +1.
+
+### 49. `battle_burial`: A proper burial / Um enterro digno
+
+- **Where / when**: after a battle won in which a member fell. Cooldown 10. `{fallen}` the fallen member; `{name}` a
+  survivor at random.
+- **Picture**: a mercenary digging a grave alone on a hillside at sunset, a sword stuck in the earth as a marker,
+  the rest of the company waiting by the road below.
+
+**EN.** {name} will not leave {fallen} for the crows. "We dig," {name} says, already digging. "A proper grave, and the
+words said. Then we go."
+
+**PT.** {name} não vai deixar {fallen} para os corvos. — A gente cava — diz {name}, já cavando. — Uma cova de
+verdade, e as palavras ditas. Depois a gente vai.
+
+**Choices**
+
+1. **Everyone digs.** / **Todo mundo cava.**
+   - It takes the rest of the day. Nobody says much, but nobody leaves early.
+     / Leva o resto do dia. Ninguém fala muito, mas ninguém sai antes.
+     → 0.5 days lost; everyone: mood +4; {name}: mood +6.
+2. **A quick grave, and on.** / **Uma cova rápida, e seguir.**
+   - It is shallow, and the words are short.
+     / É rasa, e as palavras são curtas.
+     → 0.2 days lost; {name}: mood -3.
+3. **No time. Leave the dead.** / **Sem tempo. Deixar os mortos.**
+   - {name} looks back the whole way down the road.
+     / {name} olha para trás o caminho todo.
+     → {name}: mood -15; everyone: mood -5.
+4. **[Monk] {name2} says the old rites.** / **[Monge] {name2} diz os ritos antigos.**
+   - {name2} says the old words over {fallen}, and for once the whole company listens.
+     / {name2} diz as palavras antigas sobre {fallen}, e pela primeira vez a companhia inteira escuta.
+     → 0.5 days lost; everyone: mood +6; {name2}: mood +4.
+
+### 50. `battle_wounded_beast`: The wounded beast / A fera ferida
+
+- **Where / when**: after a battle won against wolves. Cooldown 40.
+- **Picture**: a battlefield in a forest clearing, a great grey wolf lying wounded, teeth bared, a mercenary
+  crouching a few steps away holding out a strip of meat.
+
+**EN.** One of the wolves is still alive, a big grey female with a spear-cut in her flank. She cannot get up. She
+watches {name} come closer, and shows every tooth she has.
+
+**PT.** Um dos lobos ainda está vivo, uma loba grande e cinzenta com um corte de lança no flanco. Ela não consegue
+levantar. Observa {name} chegar mais perto, e mostra todos os dentes que tem.
+
+**Choices**
+
+1. **Kill her cleanly.** / **Matá-la de forma limpa.**
+   - It is quick. Her pelt is a good one.
+     / É rápido. A pele dela é boa.
+     → +20 gold.
+2. **Leave her.** / **Deixá-la.**
+   - She watches the company go.
+     / Ela observa a companhia ir embora.
+     → nothing.
+3. **[Hunter] {name2} binds her wound.** / **[Caçador] {name2} enfaixa o ferimento dela.**
+   - *60%*: She lets {name2} do it, growling the whole time. For three days a grey shape follows the company at a
+     distance. Then it is gone, and the wolves of that wood leave the company alone.
+     / Ela deixa {name2} fazer, rosnando o tempo todo. Por três dias um vulto cinzento segue a companhia de longe.
+     Depois some, e os lobos daquela mata deixam a companhia em paz.
+     → {name2}: mood +6; everyone: mood +2.
+   - *40%*: She bites.
+     / Ela morde.
+     → {name2}: `wounded_arm`.
+
+### 51. `battle_banshee`: The wail / O lamento
+
+- **Where / when**: after a battle won in the West in which someone fell or was badly wounded. Cooldown 40.
+- **Picture**: a misty western moor at night after a battle, a pale woman with long grey hair in a torn shroud
+  keening on a rock above the field; mercenaries covering their ears.
+
+**EN.** As the company counts its wounded, a woman's wail rises over the field, from nowhere and everywhere, long
+and high and terrible. It goes on and on. Some of the company cover their ears. It doesn't help.
+
+**PT.** Enquanto a companhia conta os feridos, um lamento de mulher sobe sobre o campo, de lugar nenhum e de todo
+lugar, longo, agudo e terrível. Não acaba nunca. Alguns da companhia tapam os ouvidos. Não adianta.
+
+*Whatever the player chooses, first: everyone: mood -6.*
+
+**Choices**
+
+1. **Leave this place, now.** / **Sair deste lugar, agora.**
+   - The company marches through the night. The wail follows for hours.
+     / A companhia marcha a noite inteira. O lamento acompanha por horas.
+     → 0.5 days lost.
+2. **Sing over it.** / **Cantar por cima.**
+   - *50%*: Someone starts a marching song, and everyone joins, loud and off-key. The wail gives up first.
+     / Alguém começa uma canção de marcha, e todos acompanham, alto e desafinado. O lamento desiste primeiro.
+     → everyone: mood +4.
+   - *50%*: Nobody can find the tune.
+     / Ninguém acha a melodia.
+     → nothing more.
+3. **[Brave] {name2} walks toward the sound.** / **[Corajos{2:o|a}] {name2} anda na direção do som.**
+   - {name2} walks out into the mist alone, and the wail stops. When {name2} comes back, {name2} will not say what was
+     there. Someone in the company who was afraid is ashamed of it, and finds their nerve.
+     / {name2} anda sozinh{2:o|a} para dentro da névoa, e o lamento para. Quando {name2} volta, {name2} não diz o
+     que havia lá. Alguém da companhia que estava com medo fica com vergonha, e encontra a coragem.
+     → everyone: mood +6; {name2}: mood +6; one Craven member (if any) loses Craven.
+
+### 52. `battle_legion_tomb`: The legionary's tomb / O túmulo do legionário
+
+- **Where / when**: after a battle won in the South, in hills. Cooldown 60. *Hidden: 60% treasure; 40% the Dead
+  Legion.*
+- **Picture**: a cracked stone tomb door in a dry hillside, opened by the fighting, old imperial letters carved over
+  it, a mercenary holding a torch to the dark inside, rusted legionary shields stacked within.
+
+**EN.** The fighting has cracked open a door in the hillside: stone, carved with the letters of the old empire, and
+behind it stairs going down into the dark. The air that comes up smells of dust and bronze.
+
+**PT.** A luta rachou uma porta na encosta: de pedra, entalhada com as letras do antigo império, e atrás dela uma
+escada descendo para o escuro. O ar que sobe cheira a poeira e bronze.
+
+**Choices**
+
+1. **Go down with torches.** / **Descer com tochas.**
+   - *If treasure*: A legionary officer on a stone bed, and around him his pay, never spent.
+     / *Se for tesouro*: Um oficial legionário numa cama de pedra, e em volta dele o seu soldo, nunca gasto.
+     → +120 gold; a silver ring to the stash.
+   - *If the Legion*: The officer sits up. So do the forty men around him.
+     / *Se for a Legião*: O oficial se senta. Os quarenta homens em volta dele também.
+     → a fight: 5 `skeleton`, on hill ground; the enemy moves first.
+2. **Seal it again.** / **Fechar de novo.**
+   - The company rolls stones against the door. Somewhere below, something knocks, once.
+     / A companhia rola pedras contra a porta. Em algum lugar lá embaixo, alguma coisa bate, uma vez.
+     → everyone: mood -1.
+3. **[Gravedigger] {name2} goes down alone, and quietly.** / **[Coveiro] {name2} desce sozinh{2:o|a}, e em
+   silêncio.**
+   - {name2} knows how to take from the dead without waking them.
+     / {name2} sabe tirar dos mortos sem acordá-los.
+     → +120 gold; a silver ring to the stash (whatever was down there); {name2}: mood +4.
+
+---
+
 # Batches still to write
 
-- **Batch 4 (folklore and the rest)**: the Nøkk, the Leshy, the Wild Hunt, the Banshee, the legionary's tomb,
-  the gallows crow, the toll bridge, pilgrims, the peddler's amulet, the deserter, the plague gates, the
-  steward's favour, the saint's day, the humming blade, the captive guide, the burial, the wounded beast.
+- None left from the design's list: batch 4 brings the game to fifty-two events. New ideas go here.

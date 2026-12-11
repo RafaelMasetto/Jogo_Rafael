@@ -1,4 +1,4 @@
-# Event pictures: Gemini prompts (step 15f, the plan's 14c), batches 1 to 3
+# Event pictures: Gemini prompts (step 15f, the plan's 14c), batches 1 to 4
 
 A painted picture at the top of each event's window (`docs/events.md`, *Pictures*). The owner paints them in
 Gemini by hand with these prompts (the rule in `CLAUDE.md`); Claude crops, shrinks and places them in the window.
@@ -301,3 +301,116 @@ named after the event, then `tools\cut_places.ps1 -Set events`.
 >
 > Night in a smithy: the broad smith hammering a glowing blade on the anvil, sparks flying; a mercenary watching with
 > arms crossed, the forge lighting both faces orange, a sack of dark ore spilled on the floor.
+
+# Batch 4: folklore and the rest (step 15e)
+
+Eighteen pictures, in the same style; give Gemini one of the kept pictures as the style to match. Save each in
+`art_source/gemini/event_pictures/` named after the event, then `tools\cut_places.ps1 -Set events`.
+
+**`road_toll_bridge`**
+> [the style above]
+>
+> A narrow stone bridge over a brown river, a log laid across it, four ragged men with spears and a crossbow behind
+> it, one with a hand held out; the company coming up the road. Grey morning, reeds on the banks.
+
+**`road_pilgrims`**
+> [the style above]
+>
+> A line of pilgrims in grey robes on a muddy road, staffs and shell badges, an old woman at the front carrying a
+> wooden saint on a pole; the company's mercenaries looking on from the roadside. Low clouds, bare hedges.
+
+**`road_peddler_amulet`**
+> [the style above]
+>
+> A peddler with a mule hung with pots, ribbons and charms, holding up a yellowed bone amulet on a cord with a
+> showman's flourish; a mercenary leaning in, sceptical. A muddy road, a crooked signpost.
+
+**`road_gallows_crow`**
+> [the style above]
+>
+> A gallows at a crossroads under a grey sky, a body still hanging, a big black crow on the beam looking down at a
+> mercenary; the company standing back. Wind in the dry grass, a village roof far off.
+
+**`road_nokk`**
+> [the style above]
+>
+> A misty northern river ford at dusk: a pale figure half in the water playing a fiddle on a rock, a mercenary
+> wading toward it waist-deep, another running down the bank after them. Dark pines, cold blue light.
+
+**`road_leshy`**
+> [the style above]
+>
+> A dark eastern forest path that loops back on itself, the same split birch passed again, a tall shape of bark and
+> moss watching between the trunks; the company lost and arguing. Dim green light, ferns.
+
+**`road_deserter_begs`**
+> [the style above]
+>
+> A young soldier in a torn tabard with the badge ripped off, kneeling in the mud of a roadside with hands clasped;
+> horsemen small on a far hill behind, a castle on the skyline. Overcast.
+
+**`camp_wild_hunt`**
+> [the style above]
+>
+> A night sky torn by a storm, ghostly riders with hounds and horns streaming across the clouds over a small
+> campfire; mercenaries flat on the ground, one standing with a hand raised toward the riders.
+
+**`return_hunt`**
+> [the style above]
+>
+> Dawn mist at a camp: a mercenary walking out of it alone, white-haired and older-looking, an antler-hilted knife
+> at the belt; the others by the fire staring.
+
+**`town_steward`**
+> [the style above]
+>
+> A dim tavern corner: a thin steward in a dark velvet coat sliding a purse across the table to a mercenary, a
+> sealed letter under his other hand; candlelight, the rest of the room in shadow.
+
+**`town_plague_gates`**
+> [the style above]
+>
+> A town gate shut tight, a chalk cross on the planks, a guard on the wall with a cloth over his face waving the
+> company away; a cart under sacking by the ditch, smoke rising behind the walls.
+
+**`town_saints_day`**
+> [the style above]
+>
+> A village feast day: garlands across the street, tables of food outside, a wooden saint carried shoulder-high;
+> mercenaries at a long table, one with a cup raised, a small boy's hand slipping into a belt pouch.
+
+**`battle_humming_blade`**
+> [the style above]
+>
+> A battlefield at dusk: a mercenary kneeling over a sword stuck upright in the earth among the dead, the blade
+> faintly glowing and trembling; the others keeping their distance. Crows, smoke.
+
+**`battle_captive_guide`**
+> [the style above]
+>
+> A captured raider with his hands tied, kneeling, pointing with his chin toward far hills; a mercenary holding
+> the rope, the company resting among the dead. Late afternoon light.
+
+**`battle_burial`**
+> [the style above]
+>
+> A mercenary digging a grave alone on a hillside at sunset, a sword stuck in the earth as a marker; the rest of
+> the company waiting by the road below.
+
+**`battle_wounded_beast`**
+> [the style above]
+>
+> A forest clearing after a fight: a great grey wolf lying wounded, teeth bared; a mercenary crouching a few steps
+> away holding out a strip of meat. Trampled snow or leaves, dark trees.
+
+**`battle_banshee`**
+> [the style above]
+>
+> A misty western moor at night after a battle: a pale woman with long grey hair in a torn shroud keening on a
+> rock above the field; mercenaries covering their ears. Cold moonlight.
+
+**`battle_legion_tomb`**
+> [the style above]
+>
+> A cracked stone tomb door in a dry southern hillside, opened by the fighting, old imperial letters carved over
+> it; a mercenary holding a torch to the dark inside, rusted legionary shields stacked within.

@@ -508,7 +508,7 @@ func event_finished(result: Dictionary) -> void:
 	Game.end_event()
 	var town := _event_town
 	_event_town = null
-	if town != null:
+	if town != null and not result.get("skip_town", false):
 		hud.show_town(town)
 		return
 	modal_open = false

@@ -39,9 +39,15 @@ const REFORGE := {
 const PLAIN_WEAPON := {"sword": "sword", "spear": "spear", "axe": "axe"}
 ## Step 15d: why someone was away -> the event of their return (instead of the plain one).
 const RETURNS := {"harvest": "return_harvest", "married": "return_married", "held": "return_held",
-	"training": "return_training"}
+	"training": "return_training", "hunt": "return_hunt"}
 ## A kept deserter can turn up again from this many days after leaving (to Game.KEPT_DAYS).
 const KEPT_FROM := 20
+## Step 15e: walking with pilgrims (the "escort" effect): the flag that marks it, the pace while it lasts, and what
+## arriving at their settlement brings.
+const ESCORT_FLAG := "pilgrims"
+const ESCORT_PACE := 0.67
+const ESCORT_REP := 8
+const ESCORT_MOOD := 3
 ## A chain's flag must be this many days old before its next link comes (unless the event says otherwise).
 const FLAG_DAYS := 3
 ## The slots a member can fill in an event's texts.
@@ -901,6 +907,363 @@ const EVENTS := {
 			]},
 		],
 	},
+	# ---------------------------------------------------------------- batch 4 (step 15e): on the road
+	"road_toll_bridge": {
+		"place": "road", "cooldown": 30, "needs": {"bridge": true},
+		"title": "The toll",
+		"text": "A log lies across the bridge, and behind it four men with spears and a crossbow. \"Toll,\" says the one in front, holding out a hand. \"{toll} gold, by order of the lord.\" None of them wears the lord's colours, and the crossbow is pointed at the ground, but not very far from it.",
+		"choices": [
+			{"text": "Pay ({toll} gold).", "cost": "toll", "outcomes": [
+				{"text": "They lift the log and bow, grinning. Somebody in the company spits in the river.",
+					"effects": [["gold_var", "toll", -1], ["mood_all", -2]]},
+			]},
+			{"text": "Refuse, and walk on through.", "outcomes": [
+				{"chance": 40, "text": "The man in front looks at the company's steel, and the log rolls aside.", "effects": [["mood_all", 2]]},
+				{"chance": 60, "text": "The crossbow comes up.", "effects": [["fight", ["raider", "raider", "raider", "raider_archer"], "bandits"]]},
+			]},
+			{"text": "{name2} asks which lord, exactly.", "needs": {"background": ["militiaman"]}, "outcomes": [
+				{"text": "{name2} asks the lord's name, and his steward's, and the name of the reeve of the next village. The answers get shorter. The log rolls aside, and the men are gone before the company is across.",
+					"effects": [["mood", 4, "name2"], ["mood_all", 2], ["rep", 3]]},
+			]},
+		],
+	},
+	"road_pilgrims": {
+		"place": "road", "cooldown": 40, "needs": {"far": 3, "no_flag": ["pilgrims"]},
+		"title": "The pilgrims",
+		"text": "A line of pilgrims comes down the road behind an old woman carrying a wooden saint on a pole. They are going to {settlement}, and there are bandits on the road, they have heard. They have no money. They can pray for you.",
+		"choices": [
+			{"text": "Walk with them to {settlement}.", "outcomes": [
+				{"text": "They sing all the way, badly.", "effects": [["escort"]]},
+			]},
+			{"text": "Give them some coin for the road (15 gold).", "cost": 15, "outcomes": [
+				{"text": "The old woman blesses the coins, and then the company, in that order.", "effects": [["gold", -15], ["mood_all", 2]]},
+			]},
+			{"text": "Wish them luck.", "outcomes": [
+				{"text": "They go on singing. The sound follows the company a long way.", "effects": []},
+			]},
+			{"text": "{name2} walks a while with them, and prays.", "needs": {"background": ["monk"]}, "outcomes": [
+				{"text": "{name2} comes back at dusk, quiet and light, with the old woman's blessing for every one of the company.",
+					"effects": [["time", 0.3], ["mood_all", 4], ["mood", 6, "name2"]]},
+			]},
+		],
+	},
+	"road_peddler_amulet": {
+		"place": "road", "cooldown": 40, "states": {"real": 40, "fake": 60},
+		"title": "The peddler's amulet",
+		"text": "A peddler with a mule hung with pots, ribbons and charms stops the company and holds up an amulet on a cord: a carved bone, old and yellow. \"Taken from the grave of a saint,\" he says, \"who never once lost his nerve. Wear it, and neither will you. Sixty gold, and I am robbing myself.\"",
+		"choices": [
+			{"text": "Buy it (60 gold).", "cost": 60, "outcomes": [
+				{"if": "real", "text": "Whatever saint it came from, the bone is warm to the touch.", "effects": [["gold", -60], ["item", "bone_amulet"]]},
+				{"if": "fake", "text": "By the next village the \"bone\" has a seam, and the seam says wood.", "effects": [["gold", -60], ["mood_all", -2]]},
+			]},
+			{"text": "Haggle him down.", "outcomes": [
+				{"if": "real", "chance": 50, "text": "He wails, he swears, he sells it for thirty. The bone is warm to the touch.", "effects": [["gold", -30], ["item", "bone_amulet"]]},
+				{"if": "fake", "chance": 50, "text": "He wails, he swears, he sells it for thirty. By the next village the \"bone\" has a seam, and the seam says wood.", "effects": [["gold", -30], ["mood_all", -2]]},
+				{"if": "real", "chance": 50, "text": "He is offended, and goes, with the amulet.", "effects": []},
+				{"if": "fake", "chance": 50, "text": "He is offended, and goes, with the amulet.", "effects": []},
+			]},
+			{"text": "{name2} watches his hands.", "needs": {"background": ["thief"]}, "outcomes": [
+				{"if": "real", "text": "\"It's real,\" {name2} says, surprised. \"He doesn't know what he has.\" He sells it for thirty.", "effects": [["gold", -30], ["item", "bone_amulet"]]},
+				{"if": "fake", "text": "{name2} lifts three more \"saints' bones\" out of the mule's packs, every one the same. The peddler leaves in a hurry.",
+					"effects": [["mood_all", 3], ["mood", 3, "name2"]]},
+			]},
+			{"text": "Walk on.", "outcomes": [
+				{"text": "\"Your loss!\" he calls after the company.", "effects": []},
+			]},
+		],
+	},
+	"road_gallows_crow": {
+		"place": "road", "cooldown": 40, "needs": {"near_town": 2},
+		"title": "The gallows",
+		"text": "At the crossroads there is a gallows, and on it a man not long dead. A crow sits on the beam above him. As {name} passes underneath, it turns its head and says, quite clearly, \"{name}.\" Then it laughs, the way a man laughs.",
+		"choices": [
+			{"text": "Ask it what it knows.", "outcomes": [
+				{"chance": 50, "text": "\"Warband,\" says the crow, and looks east, and won't say more.", "effects": [["reveal_party"]]},
+				{"chance": 50, "text": "\"Dead,\" says the crow, looking at {name}. \"Dead, dead, dead.\"", "effects": [["mood", -8], ["mood_all", -2]]},
+			]},
+			{"text": "Throw a stone at it.", "outcomes": [
+				{"text": "It flies off, laughing, and the company walks on faster than before.", "effects": [["mood_all", -1]]},
+			]},
+			{"text": "{name2} cuts the man down and buries him.", "needs": {"background": ["gravedigger"]}, "outcomes": [
+				{"text": "{name2} digs quickly and well. When it is done the crow drops to the fresh earth, says \"Thank you,\" and tells {name2} where the hanged man's friends are camped.",
+					"effects": [["time", 0.2], ["reveal_lair"], ["mood", 4, "name2"]]},
+			]},
+		],
+	},
+	"road_nokk": {
+		"place": "road", "cooldown": 60, "needs": {"region": ["north"], "water": true}, "who": "trait_first:nervous,dimwitted",
+		"title": "The music at the ford",
+		"text": "At the ford there is music: a fiddle, somewhere in the mist on the water, the sweetest tune anyone has ever heard. {name} stops, smiles, and walks into the river. The water is at {name}'s knees, then at {name}'s waist. In the mist, something pale sits on a rock and plays.",
+		"choices": [
+			{"text": "Run in after {name}.", "outcomes": [
+				{"chance": 70, "text": "The current is cold and strong, but the hands that grab {name} are stronger. The music stops all at once.",
+					"effects": [["hurt", 0.33], ["mood_all", 2]]},
+				{"chance": 30, "text": "{name} fights them, half drowned, all the way to the bank.", "effects": [["injury", "concussion"], ["mood_all", -2]]},
+			]},
+			{"text": "Shout. Throw something. Make noise.", "outcomes": [
+				{"chance": 50, "text": "The tune breaks. {name} stands in the river, blinking, and wades back alone.", "effects": [["mood", -4]]},
+				{"chance": 50, "text": "The music only gets louder, and the others have to go in after {name} after all.",
+					"effects": [["injury", "concussion"], ["mood_all", -2]]},
+			]},
+			{"text": "{name2} holds on to {name}.", "needs": {"trait": ["steady"]}, "distinct": true, "outcomes": [
+				{"text": "{name2} wades in, takes {name} by the belt, and does not let go, whatever the music says. Afterwards {name} cannot remember the tune, and does not want to.",
+					"effects": [["trait", "brave"], ["mood", 5, "name2"]]},
+			]},
+		],
+	},
+	"road_leshy": {
+		"place": "road", "cooldown": 60, "needs": {"region": ["east"], "terrain": ["forest"]},
+		"title": "The Leshy",
+		"text": "The path is the same path. The split birch is the same split birch, the third time now. Someone swears they saw a man taller than the trees, made of bark, watching from between the trunks, and laughing without a sound.",
+		"choices": [
+			{"text": "Leave him an offering: bread and salt at the birch.", "outcomes": [
+				{"chance": 70, "text": "The next time round, the path goes somewhere else.", "effects": [["time", 0.5]]},
+				{"chance": 30, "text": "He takes the bread, and keeps the company anyway.", "effects": [["time", 1.5], ["mood_all", -3]]},
+			]},
+			{"text": "Turn your clothes inside out, as the old wives say.", "outcomes": [
+				{"chance": 50, "text": "It works, and everybody laughs at everybody else.", "effects": [["time", 0.5], ["mood_all", 3]]},
+				{"chance": 50, "text": "It doesn't, and everybody is cold, and inside out.", "effects": [["time", 2], ["mood_all", -4]]},
+			]},
+			{"text": "Cut straight through the trees.", "outcomes": [
+				{"text": "The forest closes in. It takes two days to find a road, any road.", "effects": [["time", 2], ["mood_all", -5]]},
+			]},
+			{"text": "{name2} listens to the trees.", "needs": {"trait": ["forest_born"]}, "outcomes": [
+				{"text": "{name2} speaks to the forest in a language nobody else knows. The laughing stops. The path is a path again.",
+					"effects": [["mood", 5, "name2"], ["mood_all", 2]]},
+			]},
+		],
+	},
+	"road_deserter_begs": {
+		"place": "road", "cooldown": 40, "needs": {"house_seat": 6},
+		"recruit": ["deserter"], "recruit_level": [1, 2], "recruit_sex": "male",
+		"title": "The runaway",
+		"text": "A young soldier in a torn tabard steps out of the hedge with empty hands. The badge on his chest has been ripped off, but everybody can see where it was: {house}'s. \"They'll hang me,\" {recruit} says. \"Take me on. I'll fight for you for nothing but bread. Please. They're not far behind.\"",
+		"choices": [
+			{"text": "Take him on.", "outcomes": [
+				{"chance": 70, "text": "The horsemen ride past an hour later and see a mercenary company, nothing more.", "effects": [["hire", "free"]]},
+				{"chance": 30, "text": "The horsemen ride past an hour later, and know his face.", "effects": [["hire", "free"], ["rep_house", -8]]},
+			]},
+			{"text": "Hand him over to {house}'s riders.", "outcomes": [
+				{"text": "He does not fight. He just looks at you.", "effects": [["rep_house", 5], ["mood_all", -4], ["mood_bg", -8, "deserter"]]},
+			]},
+			{"text": "Give him bread and point him at the hills.", "outcomes": [
+				{"text": "He runs. Nobody asks what happened to him.", "effects": [["mood_all", 1]]},
+			]},
+			{"text": "{name2} knows what this is.", "needs": {"background": ["deserter"]}, "outcomes": [
+				{"text": "{name2} pulls the boy's tabard off, gives him a spare cloak, and teaches him to stand like a mercenary in the time it takes the riders to come up the road.",
+					"effects": [["hire", "free"], ["mood", 6, "name2"]]},
+			]},
+		],
+	},
+	# ---------------------------------------------------------------- batch 4: at camp
+	"camp_wild_hunt": {
+		"place": "camp", "cooldown": 9999, "weight": 0.3, "needs": {"region": ["heartlands"]}, "who": "trait_first:brave,reckless",
+		"title": "The Wild Hunt",
+		"text": "The wind drops, and then the dogs come: baying in the sky, above the clouds, and horns, and hooves on nothing. The Wild Hunt is riding over the camp. The horses scream. Everyone throws themselves flat, except {name}, who stands up in the firelight and looks up, and up there something looks back.",
+		"choices": [
+			{"text": "Pull {name} down and put out the fire.", "outcomes": [
+				{"text": "The Hunt passes. In the morning there are hoofprints burnt into the grass all round the camp.", "effects": [["mood_all", -4], ["mood", -6]]},
+			]},
+			{"text": "Let {name} answer it.", "outcomes": [
+				{"text": "{name} raises a hand, and a riderless black horse comes down out of the sky. {name} gets on, and is gone.",
+					"effects": [["mood_others", -6], ["leave", 10, 30, "hunt", 50]]},
+			]},
+			{"text": "Everyone: watch, and keep still.", "outcomes": [
+				{"text": "Nobody who saw it will ever be the same, and nobody will ever say so.", "effects": [["xp_all", 30], ["mood_all", -3], ["trait_random", "nervous"]]},
+			]},
+			{"text": "{name2} prays aloud, louder than the horns.", "needs": {"background": ["monk"]}, "outcomes": [
+				{"text": "The Hunt passes high above, and does not stoop.", "effects": [["mood_all", 2], ["mood", 6, "name2"]]},
+			]},
+		],
+	},
+	"return_hunt": {
+		"place": "camp", "cooldown": 0, "priority": true, "returns": "hunt",
+		"title": "The rider comes back",
+		"text": "{name} walks into camp out of the morning mist, on foot. {name}'s hair has gone white, and {name} carries a knife with a hilt of antler that nobody has seen before. {name} says it has been one night. It has been {days} days.",
+		"choices": [
+			{"text": "Ask where they went.", "outcomes": [
+				{"chance": 50, "text": "{name} tells it, all night. Nobody believes half of it. Nobody sleeps, either.",
+					"effects": [["back", 50], ["xp", 150], ["trait", "brave"], ["mood_all", 2]]},
+				{"chance": 50, "text": "{name} tells it, all night. Nobody believes half of it. Nobody sleeps, either.",
+					"effects": [["back", 50], ["xp", 150], ["trait", "reckless"], ["mood_all", 2]]},
+			]},
+			{"text": "Don't ask.", "outcomes": [
+				{"chance": 50, "text": "{name} looks grateful, and sits close to the fire for a long time.",
+					"effects": [["back", 50], ["xp", 150], ["trait", "brave"], ["mood", 10]]},
+				{"chance": 50, "text": "{name} looks grateful, and sits close to the fire for a long time.",
+					"effects": [["back", 50], ["xp", 150], ["trait", "reckless"], ["mood", 10]]},
+			]},
+		],
+	},
+	# ---------------------------------------------------------------- batch 4: entering a settlement
+	"town_steward": {
+		"place": "town", "cooldown": 40, "needs": {"kinds": ["town", "city"], "rival": true},
+		"title": "The steward's favour",
+		"text": "{house}'s steward finds the company in the tavern and sits down without being asked. \"There is a cart of {rival}'s going north tomorrow,\" he says quietly. \"It will be lost on the road. Who loses it, nobody needs to know. Eighty gold. And {house} remembers its friends.\"",
+		"choices": [
+			{"text": "Take the job.", "outcomes": [
+				{"chance": 75, "text": "The cart is lost. The steward pays, and smiles thinly.",
+					"effects": [["gold", 80], ["time", 1], ["rep_house", 6], ["rep_rival", -6]]},
+				{"chance": 25, "text": "The cart's guards are better than promised.",
+					"effects": [["rep_house", 6], ["rep_rival", -6], ["fight", ["caravan_guard", "caravan_guard", "militia", "militia"], "bandits"]]},
+			]},
+			{"text": "Refuse, politely.", "outcomes": [
+				{"text": "He shrugs, and finds another table.", "effects": []},
+			]},
+			{"text": "Sell his letter to {rival}'s men.", "outcomes": [
+				{"text": "{rival}'s men are very interested, and pay well.", "effects": [["gold", 50], ["rep_rival", 6], ["rep_house", -10]]},
+			]},
+		],
+	},
+	"town_plague_gates": {
+		"place": "town", "cooldown": 60, "needs": {"kinds": ["town", "city"]},
+		"title": "Shut gates",
+		"text": "The gates of {settlement} are shut, and somebody has chalked a cross on them. A guard on the wall, a rag over his face, shouts down: there is sickness in the town, nobody goes in, nobody comes out. Behind him, smoke from the pyres.",
+		"choices": [
+			{"text": "Wait outside until it passes.", "outcomes": [
+				{"text": "Three days later the chalk is washed off and the gates open.", "effects": [["time", 3]]},
+			]},
+			{"text": "Bribe the guard (30 gold).", "cost": 30, "outcomes": [
+				{"chance": 70, "text": "A side door opens. Inside, the streets are empty.", "effects": [["gold", -30]]},
+				{"chance": 30, "text": "The door opens, and the sickness comes out with the company.", "effects": [["gold", -30], ["hurt_some", 0.33, 1, 3]]},
+			]},
+			{"text": "Go on to the next settlement.", "outcomes": [
+				{"text": "The company turns its back on the smoke.", "effects": [["skip_town"]]},
+			]},
+			{"text": "{name2} knows a way over the wall.", "needs": {"background": ["thief"]}, "outcomes": [
+				{"text": "{name2} finds the drain, the loose stones and the sleeping sentry, in that order.", "effects": [["rep", -3], ["mood", 3, "name2"]]},
+			]},
+		],
+	},
+	"town_saints_day": {
+		"place": "town", "cooldown": 50, "needs": {"kinds": ["village", "town"]},
+		"title": "The saint's day",
+		"text": "{settlement} is keeping its saint's day: garlands across the street, tables out in the sun, a wooden saint carried round on a dozen shoulders. Someone puts a cup in {name}'s hand before the company has even stopped.",
+		"choices": [
+			{"text": "Join the feast.", "outcomes": [
+				{"chance": 70, "text": "The company eats, drinks and dances, and is loved by everyone until the morning.", "effects": [["time", 1], ["mood_all", 6], ["rep", 3]]},
+				{"chance": 30, "text": "The company eats, drinks and dances, and in the morning a purse is missing.", "effects": [["time", 1], ["mood_all", 5], ["gold", -25]]},
+			]},
+			{"text": "Give something for the saint (20 gold).", "cost": 20, "outcomes": [
+				{"text": "The priest blesses the company's weapons, one by one, and is very slow about it.", "effects": [["gold", -20], ["rep", 5], ["mood_all", 2]]},
+			]},
+			{"text": "No time. Business first.", "outcomes": [
+				{"text": "The company walks through the feast to the market. Nobody offers a second cup.", "effects": [["mood_all", -3]]},
+			]},
+		],
+	},
+	# ---------------------------------------------------------------- batch 4: after a battle won
+	"battle_humming_blade": {
+		"place": "battle", "cooldown": 60, "needs": {"factions": ["bandits", "orcs", "goblins", "undead"]}, "states": {"good": 50, "cursed": 50},
+		"title": "The humming blade",
+		"text": "Among the dead, {name} finds a sword standing upright in the earth. Nobody saw who carried it. When {name} reaches for it, it hums, very low, like a bee in a jar.",
+		"choices": [
+			{"text": "Take it.", "outcomes": [
+				{"if": "good", "text": "The hum stops in {name}'s hand. It is the best steel anyone in the company has held.", "effects": [["best_weapon"]]},
+				{"if": "cursed", "text": "The hum gets into {name}'s teeth, and into {name}'s sleep.", "effects": [["best_weapon"], ["trait", "nervous"], ["mood", -10]]},
+			]},
+			{"text": "Leave it where it stands.", "outcomes": [
+				{"text": "The humming follows the company for a mile, and then stops.", "effects": []},
+			]},
+			{"text": "{name2} says to leave it, and buries it.", "needs": {"background": ["gravedigger"]}, "outcomes": [
+				{"text": "{name2} buries it deep, point down, and says the words. The hum stops under the earth.", "effects": [["mood_all", 2], ["mood", 4, "name2"]]},
+			]},
+		],
+	},
+	"battle_captive_guide": {
+		"place": "battle", "cooldown": 30, "needs": {"factions": ["bandits", "orcs", "goblins"], "lair_of_faction": true},
+		"states": {"true": 60, "trap": 40},
+		"title": "The captive",
+		"text": "One of the beaten is still alive and not badly hurt, and he talks fast. \"I know where they keep the loot,\" he says. \"The camp. I'll take you. All I want is my life, and to be a long way from here after.\"",
+		"choices": [
+			{"text": "Let him lead.", "outcomes": [
+				{"if": "true", "text": "He leads the company to a hill above their camp, and then he runs, as promised.", "effects": [["reveal_lair", "faction"]]},
+				{"if": "trap", "text": "He leads the company into a gully, and the gully is full of his friends.", "effects": [["fight_faction", {
+					"bandits": ["raider", "raider", "raider", "raider_archer", "raider_archer"],
+					"orcs": ["orc_warrior", "orc_warrior", "orc_warrior", "orc_archer"],
+					"goblins": ["goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_archer", "goblin_archer"]}]]},
+			]},
+			{"text": "Make him draw it in the dirt instead.", "outcomes": [
+				{"if": "true", "text": "The drawing is good.", "effects": [["reveal_lair", "faction"]]},
+				{"if": "trap", "text": "The drawing is a lie, but a careful one.", "effects": [["time", 1]]},
+			]},
+			{"text": "Let him go.", "outcomes": [
+				{"text": "He runs before anyone can change their mind.", "effects": [["mood_all", 1]]},
+			]},
+		],
+	},
+	"battle_burial": {
+		"place": "battle", "cooldown": 10, "needs": {"fell": true},
+		"title": "A proper burial",
+		"text": "{name} will not leave {fallen} for the crows. \"We dig,\" {name} says, already digging. \"A proper grave, and the words said. Then we go.\"",
+		"choices": [
+			{"text": "Everyone digs.", "outcomes": [
+				{"text": "It takes the rest of the day. Nobody says much, but nobody leaves early.", "effects": [["time", 0.5], ["mood_all", 4], ["mood", 6]]},
+			]},
+			{"text": "A quick grave, and on.", "outcomes": [
+				{"text": "It is shallow, and the words are short.", "effects": [["time", 0.2], ["mood", -3]]},
+			]},
+			{"text": "No time. Leave the dead.", "outcomes": [
+				{"text": "{name} looks back the whole way down the road.", "effects": [["mood", -15], ["mood_all", -5]]},
+			]},
+			{"text": "{name2} says the old rites.", "needs": {"background": ["monk"]}, "outcomes": [
+				{"text": "{name2} says the old words over {fallen}, and for once the whole company listens.", "effects": [["time", 0.5], ["mood_all", 6], ["mood", 4, "name2"]]},
+			]},
+		],
+	},
+	"battle_wounded_beast": {
+		"place": "battle", "cooldown": 40, "needs": {"factions": ["wolves"]},
+		"title": "The wounded beast",
+		"text": "One of the wolves is still alive, a big grey female with a spear-cut in her flank. She cannot get up. She watches {name} come closer, and shows every tooth she has.",
+		"choices": [
+			{"text": "Kill her cleanly.", "outcomes": [
+				{"text": "It is quick. Her pelt is a good one.", "effects": [["gold", 20]]},
+			]},
+			{"text": "Leave her.", "outcomes": [
+				{"text": "She watches the company go.", "effects": []},
+			]},
+			{"text": "{name2} binds her wound.", "needs": {"background": ["hunter"]}, "outcomes": [
+				{"chance": 60, "text": "She lets {name2} do it, growling the whole time. For three days a grey shape follows the company at a distance. Then it is gone, and the wolves of that wood leave the company alone.",
+					"effects": [["mood", 6, "name2"], ["mood_all", 2]]},
+				{"chance": 40, "text": "She bites.", "effects": [["injury", "wounded_arm", "name2"]]},
+			]},
+		],
+	},
+	"battle_banshee": {
+		"place": "battle", "cooldown": 40, "needs": {"region": ["west"], "hurt": true},
+		"title": "The wail",
+		"text": "As the company counts its wounded, a woman's wail rises over the field, from nowhere and everywhere, long and high and terrible. It goes on and on. Some of the company cover their ears. It doesn't help.",
+		"choices": [
+			{"text": "Leave this place, now.", "outcomes": [
+				{"text": "The company marches through the night. The wail follows for hours.", "effects": [["mood_all", -6], ["time", 0.5]]},
+			]},
+			{"text": "Sing over it.", "outcomes": [
+				{"chance": 50, "text": "Someone starts a marching song, and everyone joins, loud and off-key. The wail gives up first.", "effects": [["mood_all", -2]]},
+				{"chance": 50, "text": "Nobody can find the tune.", "effects": [["mood_all", -6]]},
+			]},
+			{"text": "{name2} walks toward the sound.", "needs": {"trait": ["brave"]}, "outcomes": [
+				{"text": "{name2} walks out into the mist alone, and the wail stops. When {name2} comes back, {name2} will not say what was there. Someone in the company who was afraid is ashamed of it, and finds their nerve.",
+					"effects": [["mood", 6, "name2"], ["lose_trait", "craven"]]},
+			]},
+		],
+	},
+	"battle_legion_tomb": {
+		"place": "battle", "cooldown": 60, "needs": {"region": ["south"], "terrain": ["hills"]}, "states": {"treasure": 60, "legion": 40},
+		"title": "The legionary's tomb",
+		"text": "The fighting has cracked open a door in the hillside: stone, carved with the letters of the old empire, and behind it stairs going down into the dark. The air that comes up smells of dust and bronze.",
+		"choices": [
+			{"text": "Go down with torches.", "outcomes": [
+				{"if": "treasure", "text": "A legionary officer on a stone bed, and around him his pay, never spent.", "effects": [["gold", 120], ["item", "silver_ring"]]},
+				{"if": "legion", "text": "The officer sits up. So do the forty men around him.", "effects": [["fight", ["skeleton", "skeleton", "skeleton", "skeleton", "skeleton"], "undead"]]},
+			]},
+			{"text": "Seal it again.", "outcomes": [
+				{"text": "The company rolls stones against the door. Somewhere below, something knocks, once.", "effects": [["mood_all", -1]]},
+			]},
+			{"text": "{name2} goes down alone, and quietly.", "needs": {"background": ["gravedigger"]}, "outcomes": [
+				{"text": "{name2} knows how to take from the dead without waking them.", "effects": [["gold", 120], ["item", "silver_ring"], ["mood", 4, "name2"]]},
+			]},
+		],
+	},
 }
 
 
@@ -948,6 +1311,32 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 					return false
 			"room":
 				if Game.company.size() >= Game.MAX_COMPANY:
+					return false
+			"water":
+				# Step 15e: a river, a ford or a bridge within a cell (the Nøkk).
+				if not _near_cells(world, cell, 1, func(c): return world.river.has(c) or world.fords.has(c) or world.bridges.has(c)):
+					return false
+			"bridge":
+				if not _near_cells(world, cell, 1, func(c): return world.bridges.has(c)):
+					return false
+			"near_town":
+				var near_t := Game.nearest_town(world.player_pos)
+				if near_t == null or _leagues(world.player_pos, world.cell_center(near_t.cell)) > float(want):
+					return false
+			"house_seat":
+				if house_seat_near(float(want)) == null:
+					return false
+			"rival":
+				if _rival_of(town) == null:
+					return false
+			"fell":
+				if ctx.get("fallen", []).is_empty():
+					return false
+			"hurt":
+				if ctx.get("fallen", []).is_empty() and int(ctx.get("injured", 0)) <= 0:
+					return false
+			"lair_of_faction":
+				if _nearest_lair(str(ctx.get("faction", ""))) == null:
 					return false
 			"members":
 				if Game.company.size() < int(want):
@@ -1027,6 +1416,8 @@ static func start(id: String, ctx: Dictionary, rng: RandomNumberGenerator) -> Di
 	var town: Town = ctx.get("town")
 	if e.get("needs", {}).has("village"):
 		town = village_near(float(e["needs"]["village"]))
+	if e.get("needs", {}).has("house_seat"):
+		town = house_seat_near(float(e["needs"]["house_seat"]))
 	if e.has("town_flag"):
 		# Step 15d: a chain's settlement is the one its flag remembers (the widow's village, the smith's town).
 		var key := find_flag(str(e["town_flag"]))
@@ -1085,6 +1476,11 @@ static func start(id: String, ctx: Dictionary, rng: RandomNumberGenerator) -> Di
 		"choices": [], "text": text, "ctx": {"faction": ctx.get("faction", ""), "loot": ctx.get("loot", 0)},
 		"days": away_days,
 	}
+	if not ctx.get("fallen", []).is_empty():
+		ev["fallen"] = str(ctx["fallen"][0])
+	var rival := _rival_of(town)
+	if rival != null:
+		ev["rival_id"] = rival.id
 	for f in e.get("extra", {}):
 		# A line more when a flag carries something (the spared raider brings back the weapon he took).
 		var key := find_flag(str(f))
@@ -1119,6 +1515,11 @@ static func start(id: String, ctx: Dictionary, rng: RandomNumberGenerator) -> Di
 ## best), "recruit_traits" (gained), "recruit_name" (and "recruit_sex": a named stranger, the widow's son).
 static func make_stranger(backgrounds: Array, rng: RandomNumberGenerator, e := {}) -> Combatant:
 	var r := Combatant.create_recruit(str(backgrounds[rng.randi() % backgrounds.size()]), rng)
+	# "recruit_sex" without a name: made again until the sex fits, so the name fits too (step 15e: the runaway).
+	var tries := 0
+	while e.has("recruit_sex") and not e.has("recruit_name") and r.sex != str(e["recruit_sex"]) and tries < 20:
+		r = Combatant.create_recruit(str(backgrounds[rng.randi() % backgrounds.size()]), rng)
+		tries += 1
 	var best := 1
 	for m in Game.company:
 		best = maxi(best, m.level)
@@ -1158,7 +1559,7 @@ static func _grow_to(r: Combatant, target: int, rng: RandomNumberGenerator) -> v
 static func _amounts(ev: Dictionary) -> Dictionary:
 	var m := member(ev)
 	var wage := m.wage if m != null else 5
-	var out := {"raise": maxi(2, ceili(wage / 4.0)), "bonus": wage * 7,
+	var out := {"raise": maxi(2, ceili(wage / 4.0)), "bonus": wage * 7, "toll": 10 * Game.company.size(),
 		"fine": 30 + 10 * (m.level if m != null else 1), "price": 0, "days": int(ev.get("days", 0))}
 	var r = ev.get("recruit")
 	if r is Combatant:
@@ -1347,6 +1748,11 @@ static func fill(text: String, ev: Dictionary) -> String:
 	if town != null and town.house_id >= 0 and Game.world != null:
 		house = Game.world.house_by_id(town.house_id)
 	text = text.replace("{house}", house.display_name if house != null else Loc.t("the lord"))
+	if ev.has("rival_id") and Game.world != null:
+		var rival := Game.world.house_by_id(int(ev["rival_id"]))
+		if rival != null:
+			text = text.replace("{rival}", rival.display_name)
+	text = text.replace("{fallen}", str(ev.get("fallen", "")))
 	var stranger = ev.get("recruit")
 	if stranger is Combatant:
 		text = text.replace("{recruit}", stranger.display_name)
@@ -1622,6 +2028,61 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 			if item != "" and GameData.item(item).size() > 0:
 				Game.stash.append(item)
 				lines.append(Loc.t("To the stash: %s") % GameData.item_name(item))
+		"item":
+			# Step 15e: [item, id]: that item to the stash.
+			Game.stash.append(str(effect[1]))
+			lines.append(Loc.t("To the stash: %s") % GameData.item_name(str(effect[1])))
+		"lose_trait":
+			# [lose_trait, trait]: the first member with it loses it (a race trait never goes).
+			for c in Game.company:
+				var merc: Combatant = c
+				if merc.lose_trait(str(effect[1])):
+					lines.append(Loc.t("%s loses the trait %s") % [merc.display_name, GameData.trait_name(str(effect[1]), merc.is_female())])
+					break
+		"trait_random":
+			var pool: Array = Game.company.filter(func(c): return not c.has_trait(str(effect[1])))
+			if not pool.is_empty():
+				var who: Combatant = pool[rng.randi() % pool.size()]
+				who.gain_trait(str(effect[1]))
+				if who.has_trait(str(effect[1])):
+					lines.append(Loc.t("%s gains the trait %s") % [who.display_name, GameData.trait_name(str(effect[1]), who.is_female())])
+		"rep_rival":
+			if ev.has("rival_id"):
+				var rival := Game.world.house_by_id(int(ev["rival_id"]))
+				Game._change_house(int(ev["rival_id"]), int(effect[1]))
+				if rival != null:
+					lines.append(Loc.t("Reputation with %s: %+d") % [rival.display_name, int(effect[1])])
+		"mood_bg":
+			# [mood_bg, amount, background]: the members of that background.
+			for c in Game.company:
+				if c.background_id == str(effect[2]):
+					c.change_mood(int(effect[1]))
+					lines.append(Loc.t("%s: mood %+d") % [c.display_name, int(effect[1])])
+		"xp_all":
+			for c in Game.company:
+				_xp(c, int(effect[1]), lines, rng)
+		"escort":
+			# Walking with pilgrims to the event's settlement: slower until there (see arrive()).
+			if town != null:
+				Game.flags["%s@%d" % [ESCORT_FLAG, town.id]] = Game.day()
+				lines.append(Loc.t("The company travels slower until %s") % town.display_name)
+		"skip_town":
+			result["skip_town"] = true
+		"best_weapon":
+			var item := better_weapon()
+			if item != "":
+				Game.stash.append(item)
+				lines.append(Loc.t("To the stash: %s") % GameData.item_name(item))
+			else:
+				_gold(60, lines)
+		"fight_faction":
+			# [fight_faction, {faction: kits}]: the beaten faction's own (the captive's friends).
+			var by: Dictionary = effect[1]
+			var faction := str(ev["ctx"].get("faction", "bandits"))
+			if not by.has(faction):
+				faction = str(by.keys()[0])
+			result["fight"] = {"kits": by[faction], "faction": faction, "name": Loc.t("the ambushers")}
+			lines.append(Loc.t("A fight!"))
 		"lose_item":
 			var dearest := ""
 			for id in Game.stash:
@@ -1770,6 +2231,12 @@ static func _injure(m: Combatant, injury_id: String, lines: Array, rng: RandomNu
 ## or "hot_headed_first" (a Hot-headed member if there is one, else anyone).
 static func _pick_who(rule: String, rng: RandomNumberGenerator) -> Combatant:
 	var people: Array = Game.company
+	if rule.begins_with("trait_first:"):
+		# Step 15e: someone with one of these traits if there is one, else anyone.
+		var wanted := rule.substr(12).split(",")
+		var with_trait: Array = people.filter(func(m): return Array(wanted).any(func(t): return m.has_trait(t)))
+		if not with_trait.is_empty():
+			return with_trait[rng.randi() % with_trait.size()]
 	match rule:
 		"best_attack":
 			return _best(people, func(m): return m.melee_skill)
@@ -1927,6 +2394,70 @@ static func _kept_ready():
 		if Game.day() - int(k["day"]) >= KEPT_FROM:
 			return k
 	return null
+
+
+# ------------------------------------------------------------------ step 15e
+
+## Arriving at a settlement: pilgrims walked here are home, and thankful (the "escort" effect).
+static func arrive(town: Town) -> void:
+	var key := find_flag(ESCORT_FLAG, town.id)
+	if key == "":
+		return
+	Game.flags.erase(key)
+	Game.change_reputation(town, ESCORT_REP, 0, Loc.t("an event"))
+	for m in Game.company:
+		m.change_mood(ESCORT_MOOD)
+	Game.add_log(Loc.t("The pilgrims are home in %s, and bless the company.") % town.display_name)
+
+
+## The nearest castle or city of a house within so many leagues, or null.
+static func house_seat_near(leagues: float) -> Town:
+	var best: Town = null
+	var best_d := INF
+	for t in Game.world.towns:
+		if not ["castle", "city"].has(t.kind) or t.house_id < 0:
+			continue
+		var d := _leagues(Game.world.player_pos, Game.world.cell_center(t.cell))
+		if d <= leagues and d < best_d:
+			best = t
+			best_d = d
+	return best
+
+
+## The first rival of a settlement's house, or null.
+static func _rival_of(town: Town) -> NobleHouse:
+	if town == null or town.house_id < 0 or Game.world == null:
+		return null
+	var house := Game.world.house_by_id(town.house_id)
+	if house == null or house.rivals().is_empty():
+		return null
+	return Game.world.house_by_id(int(house.rivals()[0]))
+
+
+## A weapon dearer than any the company owns (worn or in the stash), the cheapest such that is sold or looted; ""
+## if none is.
+static func better_weapon() -> String:
+	var top := 0
+	var owned: Array = Game.stash.duplicate()
+	for m in Game.company:
+		owned.append(m.gear("right_hand"))
+	for id in owned:
+		if GameData.WEAPONS.has(str(id)):
+			top = maxi(top, int(GameData.WEAPONS[str(id)].get("price", 0)))
+	var best := ""
+	for id in GameData.WEAPONS:
+		var price := int(GameData.WEAPONS[id].get("price", 0))
+		if price > top and (best == "" or price < int(GameData.WEAPONS[best].get("price", 0))):
+			best = str(id)
+	return best
+
+
+static func _near_cells(world: WorldState, cell: Vector2i, r: int, test: Callable) -> bool:
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			if test.call(cell + Vector2i(dx, dy)):
+				return true
+	return false
 
 
 ## The first skill of the branch for this weapon family ("sword" -> Sword drills), or "".

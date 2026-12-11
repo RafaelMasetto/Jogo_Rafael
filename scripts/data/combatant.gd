@@ -313,6 +313,21 @@ func gain_trait(id: String) -> Array:
 	return clashing
 
 
+## Loses a trait (an event's doing, step 15e: the Banshee's shame cures a Craven one), its "stats" undone; a race
+## trait never goes. Returns true if it went.
+func lose_trait(id: String) -> bool:
+	if not traits.has(id) or bool(GameData.TRAITS.get(id, {}).get("race", false)):
+		return false
+	var was_full := hp >= max_hp
+	traits.erase(id)
+	var stats: Dictionary = GameData.TRAITS[id].get("stats", {})
+	for stat in stats:
+		_change_stat(stat, -int(stats[stat]))
+	if was_full:
+		hp = max_hp
+	return true
+
+
 ## Takes away any trait that clashes with one they had first (GameData.traits_clash: people rolled before the
 ## clashes were widened, like a Keen-eyed and Shortsighted elf), and the "stats" it had added. The race's traits
 ## come first, so they stay. Returns the traits taken away.

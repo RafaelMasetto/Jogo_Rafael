@@ -7,9 +7,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 15d, chains (2026-12-10: batch 3's thirteen events, the returns' events, the kept
-  deserter, the widow's son, the smith's ore, the spared raider; the last save version is 28, from 15d); before it
-  15c, the company's people.
+- **Last finished:** step 15e, the rest of the forty (2026-12-10: batch 4's eighteen events, folklore and the rest;
+  the game has fifty-two events; no new save version, the last is 28, from 15d); before it 15d, chains.
 - **Also finished:** the owner's bug list of 2026-12-10 (see *Done*, *Fixes*): bows out of the two-handed
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
@@ -39,11 +38,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   of batch 2, the desertion event, members away and back, save version 27); their picture prompts are written
   (batch 2 of `art_source/gemini/event_pictures_prompts.md`) for the owner to paint. **15d, chains, is done too**
   (2026-12-10: batch 3's thirteen events, save version 28); its picture prompts are written (batch 3 of
-  `art_source/gemini/event_pictures_prompts.md`). **15e, the rest of the forty, is in progress**: its
-  texts are written (batch 4 of `docs/event_texts.md`, events 35-52, 2026-12-10: eighteen events, the regions'
-  folklore and the rest of the design's list, which brings the game to fifty-two), **waiting for the owner's
-  review**. Then the code: the new conditions, names and effects listed at the top of batch 4, the Wild Hunt's
-  return, its tests, then the picture prompts.
+  `art_source/gemini/event_pictures_prompts.md`). **15e, the rest of the forty, is done too**
+  (2026-12-10: batch 4's eighteen events, fifty-two in all); its picture prompts are written (batch 4 of
+  `art_source/gemini/event_pictures_prompts.md`). What is left of step 15: **15f**, the pictures, waiting for the
+  owner's painting (batches 2 to 4: forty prompts), and 15g, pictures by a settlement's wealth (later).
   Not in 15c, for later: the Company screen does not list who is away yet (only the log says it). Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
@@ -64,8 +62,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   and 15c: does the desertion event come when someone sinks that low, and does losing or keeping them feel fair?
   and 15d: do the returns come at the first camp after the day, and do the chains' links come where they should
   (the widow's son after a bandit battle, the ore after a goblin or hill battle)? Are they too sure, coming at once?
+  and 15e: with fifty-two events, how often does each come? Do the folklore events feel rare enough?
 - **Loose ends:** the event pictures (15f) come in batches with the events: batch 1's twelve are painted and in the
-  game (2026-12-10); batch 2's nine and batch 3's thirteen prompts are written, waiting for the owner's painting. For each later batch (15c, 15d, 15e) Claude adds its prompts to
+  game (2026-12-10); batch 2's nine, batch 3's thirteen and batch 4's eighteen prompts are written, waiting for the owner's painting. For each later batch (15c, 15d, 15e) Claude adds its prompts to
   `art_source/gemini/event_pictures_prompts.md` once its texts are approved; the owner paints them into
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
@@ -703,6 +702,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - `--away=WHY` (and `keep`) for the screenshots: `event_return` and `event_old_face` in `tools/window_shots.ps1`
     fit at 16x9 and 1366x768 in both languages; batch 3's thirteen picture prompts;
   - the contracts test at 673 checks (`_test_chains`), the translation test at 5518.
+- **Step 15e: the rest of the forty** (no new save version):
+  - the eighteen events of batch 4 (`docs/event_texts.md`), English and Portuguese (176 new texts): the toll bridge,
+    the pilgrims, the peddler's amulet, the gallows crow, the Nøkk, the Leshy, the runaway; the Wild Hunt and its
+    rider's return; the steward's favour, shut gates, the saint's day; the humming blade, the captive guide, a
+    proper burial, the wounded wolf, the Banshee, the legionary's tomb. Fifty-two events in all;
+  - new conditions `bridge`, `water`, `near_town`, `house_seat` (it becomes the event's settlement), `rival`,
+    `fell` and `hurt` (the battle passes who fell and how many were hurt), `lair_of_faction`; `who` rule
+    `trait_first:`; a stranger of a given sex keeps a fitting name; `{toll}`, `{rival}`, `{fallen}`;
+  - new effects `item`, `lose_trait` (`Combatant.lose_trait`; never a race trait), `trait_random`, `rep_rival`,
+    `mood_bg`, `xp_all`, `escort` (a third slower until the settlement, where `Events.arrive` thanks the company),
+    `skip_town` (the settlement's window does not open), `best_weapon` (`Events.better_weapon`), `fight_faction`;
+    `reveal_lair` by a faction's name; the Wild Hunt's return (`Events.RETURNS["hunt"]`);
+  - batch 4's eighteen picture prompts; window shots of the longest new windows in both languages;
+  - the contracts test at 702 checks (`_test_batch4`), the translation test at 6046.
 
 ## Interface
 2. ~~**Every window fits and can be read.**~~ Done: every window was reviewed in English and Portuguese, with
@@ -988,7 +1001,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       that change; the desertion event (only at Ready to quit, with a raise or a plea that may fail); leaving
       with the player's blessing, the member kept while away;
     - ~~**15d. Chains.**~~ Done (see *Done*). Flags and follow-ups; those who left come back (changed: items, skills, traits);
-    - **15e. The rest of the forty or more**, in batches, played between them;
+    - ~~**15e. The rest of the forty or more.**~~ Done (see *Done*): batch 4, fifty-two events in all;
     - **15f. Pictures (14c).** One painted picture per event, painted by the owner in Gemini from prompts Claude
       writes into `art_source/gemini/event_pictures_prompts.md` (the rule in `CLAUDE.md`), in batches as the
       events are written, after a test of one to three that settles the look; cut like the places of 14b

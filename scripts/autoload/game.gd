@@ -741,6 +741,7 @@ func visit_town(town: Town) -> void:
 	last_town_day = day()
 	town_visits[town.id] = int(town_visits.get(town.id, 0)) + 1
 	_arrive_with_escort(town)
+	Events.arrive(town)
 	if town.is_sacked(day()):
 		pass  # nothing to hire or buy until it recovers
 	elif day() - town.recruits_day >= 3:
@@ -1439,6 +1440,9 @@ func travel_pace() -> float:
 			pace = minf(pace, ContractTypes.CAPTIVE_PACE)
 		if ContractTypes.is_escort(c):
 			pace = minf(pace, ContractTypes.ESCORT_PACE)
+	# Step 15e: walking with pilgrims (Events "escort").
+	if Events.find_flag(Events.ESCORT_FLAG) != "":
+		pace = minf(pace, Events.ESCORT_PACE)
 	return pace
 
 
@@ -2254,7 +2258,8 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 		# An event on the field (step 15b): it opens when the map comes back.
 		var enemies: Array = pending_battle.get("enemies", [])
 		roll_place_event("battle", {"faction": str(pending_battle.get("faction", "")), "loot": int(pending_battle.get("loot", 0)),
-			"chief": enemies.any(func(k): return bool(GameData.KITS.get(str(k), {}).get("leader", false)))})
+			"chief": enemies.any(func(k): return bool(GameData.KITS.get(str(k), {}).get("leader", false))),
+			"fallen": fallen.duplicate(), "injured": injured.size()})
 	pending_battle = {}
 	autosave()
 	var top_level := 0

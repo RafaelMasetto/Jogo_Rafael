@@ -34,7 +34,7 @@ param(
     [string[]]$Shapes = @(),
     # Windows to take (menu, setup, menu_options, menu_load, map, pause, options, save, company, levelup,
     # talents, quest, journal, quest_none, relations, town, town_contracts, market, castle, quartermaster,
-    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_result, battle, battle_mid, retreat); all by default.
+    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, battle, battle_mid, retreat); all by default.
     [string[]]$Windows = @(),
     [string[]]$Languages = @("en", "pt_BR")
 )
@@ -88,6 +88,8 @@ $allWindows = @(
     @("event_desertion", "", 3, @("--new-game", $world, "--mood=10", "--event=camp_desertion")),
     @("event_return", "", 3, @("--new-game", $world, "--away=training", "--event=return_training")),
     @("event_old_face", "", 3, @("--new-game", $world, "--away=keep", "--event=town_deserter_back")),
+    @("event_hunt", "", 3, @("--new-game", $world, "--event=camp_wild_hunt")),
+    @("event_peddler", "", 3, @("--new-game", $world, "--event=road_peddler_amulet")),
     @("event_result", "", 3, @("--new-game", $world, "--event=town_beggar_child", "--event-choice=2")),
     @("battle", "res://scenes/battle.tscn", 2, @("--seed=5", "--mouse=700,330")),
     @("battle_mid", "res://scenes/battle.tscn", 14, @("--seed=5", "--autoplay-rounds=3")),

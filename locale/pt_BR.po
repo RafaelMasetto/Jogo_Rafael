@@ -6910,3 +6910,707 @@ msgstr "Agora não: o minério não estraga."
 #. data table: event (Events.EVENTS)
 msgid "The smith shrugs and puts the sack in a corner. \"It'll be here.\""
 msgstr "O ferreiro dá de ombros e põe o saco num canto. — Vai estar aqui."
+
+#: scripts/data/events.gd
+msgid "The company travels slower until %s"
+msgstr "A companhia viaja mais devagar até %s"
+
+#: scripts/data/events.gd
+msgid "The pilgrims are home in %s, and bless the company."
+msgstr "Os peregrinos estão em casa em %s, e abençoam a companhia."
+
+#. data table: event (Events.EVENTS)
+msgid "The toll"
+msgstr "O pedágio"
+
+#. data table: event (Events.EVENTS)
+msgid "A log lies across the bridge, and behind it four men with spears and a crossbow. \"Toll,\" says the one in front, holding out a hand. \"{toll} gold, by order of the lord.\" None of them wears the lord's colours, and the crossbow is pointed at the ground, but not very far from it."
+msgstr "Um tronco atravessa a ponte, e atrás dele há quatro homens com lanças e uma besta. — Pedágio — diz o da frente, estendendo a mão. — {toll} de ouro, por ordem do senhor. Nenhum deles usa as cores do senhor, e a besta está apontada para o chão, mas não muito longe dele."
+
+#. data table: event (Events.EVENTS)
+msgid "Pay ({toll} gold)."
+msgstr "Pagar ({toll} de ouro)."
+
+#. data table: event (Events.EVENTS)
+msgid "They lift the log and bow, grinning. Somebody in the company spits in the river."
+msgstr "Eles tiram o tronco e fazem uma reverência, sorrindo. Alguém da companhia cospe no rio."
+
+#. data table: event (Events.EVENTS)
+msgid "Refuse, and walk on through."
+msgstr "Recusar, e passar assim mesmo."
+
+#. data table: event (Events.EVENTS)
+msgid "The man in front looks at the company's steel, and the log rolls aside."
+msgstr "O da frente olha para o aço da companhia, e o tronco sai do caminho."
+
+#. data table: event (Events.EVENTS)
+msgid "The crossbow comes up."
+msgstr "A besta se ergue."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} asks which lord, exactly."
+msgstr "{name2} pergunta qual senhor, exatamente."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} asks the lord's name, and his steward's, and the name of the reeve of the next village. The answers get shorter. The log rolls aside, and the men are gone before the company is across."
+msgstr "{name2} pergunta o nome do senhor, e o do intendente, e o do capataz da próxima aldeia. As respostas vão ficando mais curtas. O tronco sai do caminho, e os homens somem antes de a companhia terminar de atravessar."
+
+#. data table: event (Events.EVENTS)
+msgid "The pilgrims"
+msgstr "Os peregrinos"
+
+#. data table: event (Events.EVENTS)
+msgid "A line of pilgrims comes down the road behind an old woman carrying a wooden saint on a pole. They are going to {settlement}, and there are bandits on the road, they have heard. They have no money. They can pray for you."
+msgstr "Uma fila de peregrinos desce a estrada atrás de uma velha que carrega um santo de madeira numa vara. Estão indo para {settlement}, e ouviram dizer que há bandidos na estrada. Não têm dinheiro. Podem rezar por vocês."
+
+#. data table: event (Events.EVENTS)
+msgid "Walk with them to {settlement}."
+msgstr "Acompanhá-los até {settlement}."
+
+#. data table: event (Events.EVENTS)
+msgid "They sing all the way, badly."
+msgstr "Eles cantam o caminho inteiro, mal."
+
+#. data table: event (Events.EVENTS)
+msgid "Give them some coin for the road (15 gold)."
+msgstr "Dar algumas moedas para a viagem (15 de ouro)."
+
+#. data table: event (Events.EVENTS)
+msgid "The old woman blesses the coins, and then the company, in that order."
+msgstr "A velha abençoa as moedas, e depois a companhia, nessa ordem."
+
+#. data table: event (Events.EVENTS)
+msgid "Wish them luck."
+msgstr "Desejar boa sorte."
+
+#. data table: event (Events.EVENTS)
+msgid "They go on singing. The sound follows the company a long way."
+msgstr "Eles seguem cantando. O som acompanha a companhia por um bom tempo."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} walks a while with them, and prays."
+msgstr "{name2} anda um pouco com eles, e reza."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} comes back at dusk, quiet and light, with the old woman's blessing for every one of the company."
+msgstr "{name2} volta ao anoitecer, calad{2:o|a} e leve, com a bênção da velha para cada um da companhia."
+
+#. data table: event (Events.EVENTS)
+msgid "The peddler's amulet"
+msgstr "O amuleto do mascate"
+
+#. data table: event (Events.EVENTS)
+msgid "A peddler with a mule hung with pots, ribbons and charms stops the company and holds up an amulet on a cord: a carved bone, old and yellow. \"Taken from the grave of a saint,\" he says, \"who never once lost his nerve. Wear it, and neither will you. Sixty gold, and I am robbing myself.\""
+msgstr "Um mascate com uma mula carregada de panelas, fitas e amuletos para a companhia e ergue um amuleto num cordão: um osso entalhado, velho e amarelado. — Tirado do túmulo de um santo — diz ele — que nunca perdeu a coragem. Use, e você também não vai perder. Sessenta de ouro, e estou me roubando."
+
+#. data table: event (Events.EVENTS)
+msgid "Buy it (60 gold)."
+msgstr "Comprar (60 de ouro)."
+
+#. data table: event (Events.EVENTS)
+msgid "Whatever saint it came from, the bone is warm to the touch."
+msgstr "Seja de que santo for, o osso é morno ao toque."
+
+#. data table: event (Events.EVENTS)
+msgid "By the next village the \"bone\" has a seam, and the seam says wood."
+msgstr "Na próxima aldeia o \"osso\" tem uma emenda, e a emenda diz madeira."
+
+#. data table: event (Events.EVENTS)
+msgid "Haggle him down."
+msgstr "Pechinchar."
+
+#. data table: event (Events.EVENTS)
+msgid "He wails, he swears, he sells it for thirty. The bone is warm to the touch."
+msgstr "Ele chora, jura, e vende por trinta. O osso é morno ao toque."
+
+#. data table: event (Events.EVENTS)
+msgid "He wails, he swears, he sells it for thirty. By the next village the \"bone\" has a seam, and the seam says wood."
+msgstr "Ele chora, jura, e vende por trinta. Na próxima aldeia o \"osso\" tem uma emenda, e a emenda diz madeira."
+
+#. data table: event (Events.EVENTS)
+msgid "He is offended, and goes, with the amulet."
+msgstr "Ele se ofende, e vai embora, com o amuleto."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} watches his hands."
+msgstr "{name2} observa as mãos dele."
+
+#. data table: event (Events.EVENTS)
+msgid "\"It's real,\" {name2} says, surprised. \"He doesn't know what he has.\" He sells it for thirty."
+msgstr "— É verdadeiro — diz {name2}, surpres{2:o|a}. — Ele não sabe o que tem. Ele vende por trinta."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} lifts three more \"saints' bones\" out of the mule's packs, every one the same. The peddler leaves in a hurry."
+msgstr "{name2} tira mais três \"ossos de santo\" das cargas da mula, todos iguais. O mascate vai embora com pressa."
+
+#. data table: event (Events.EVENTS)
+msgid "\"Your loss!\" he calls after the company."
+msgstr "— Azar o seu! — grita ele para a companhia."
+
+#. data table: event (Events.EVENTS)
+msgid "The gallows"
+msgstr "A forca"
+
+#. data table: event (Events.EVENTS)
+msgid "At the crossroads there is a gallows, and on it a man not long dead. A crow sits on the beam above him. As {name} passes underneath, it turns its head and says, quite clearly, \"{name}.\" Then it laughs, the way a man laughs."
+msgstr "Na encruzilhada há uma forca, e nela um homem morto há pouco tempo. Um corvo está pousado na trave, em cima dele. Quando {name} passa embaixo, ele vira a cabeça e diz, bem claro: — {name}. Depois ri, do jeito que um homem ri."
+
+#. data table: event (Events.EVENTS)
+msgid "Ask it what it knows."
+msgstr "Perguntar o que ele sabe."
+
+#. data table: event (Events.EVENTS)
+msgid "\"Warband,\" says the crow, and looks east, and won't say more."
+msgstr "— Bando — diz o corvo, e olha para o leste, e não diz mais nada."
+
+#. data table: event (Events.EVENTS)
+msgid "\"Dead,\" says the crow, looking at {name}. \"Dead, dead, dead.\""
+msgstr "— Morto — diz o corvo, olhando para {name}. — Morto, morto, morto."
+
+#. data table: event (Events.EVENTS)
+msgid "Throw a stone at it."
+msgstr "Jogar uma pedra nele."
+
+#. data table: event (Events.EVENTS)
+msgid "It flies off, laughing, and the company walks on faster than before."
+msgstr "Ele voa embora, rindo, e a companhia segue mais depressa do que antes."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} cuts the man down and buries him."
+msgstr "{name2} desce o homem da forca e o enterra."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} digs quickly and well. When it is done the crow drops to the fresh earth, says \"Thank you,\" and tells {name2} where the hanged man's friends are camped."
+msgstr "{name2} cava depressa e bem. Quando termina, o corvo desce para a terra fresca, diz — Obrigado —, e conta a {name2} onde os amigos do enforcado estão acampados."
+
+#. data table: event (Events.EVENTS)
+msgid "The music at the ford"
+msgstr "A música no vau"
+
+#. data table: event (Events.EVENTS)
+msgid "At the ford there is music: a fiddle, somewhere in the mist on the water, the sweetest tune anyone has ever heard. {name} stops, smiles, and walks into the river. The water is at {name}'s knees, then at {name}'s waist. In the mist, something pale sits on a rock and plays."
+msgstr "No vau tem música: uma rabeca, em algum lugar na névoa sobre a água, a melodia mais doce que alguém já ouviu. {name} para, sorri e entra no rio. A água está nos joelhos de {name}, depois na cintura de {name}. Na névoa, uma coisa pálida está sentada numa pedra, tocando."
+
+#. data table: event (Events.EVENTS)
+msgid "Run in after {name}."
+msgstr "Correr atrás de {name}."
+
+#. data table: event (Events.EVENTS)
+msgid "The current is cold and strong, but the hands that grab {name} are stronger. The music stops all at once."
+msgstr "A correnteza é fria e forte, mas as mãos que agarram {name} são mais fortes. A música para de repente."
+
+#. data table: event (Events.EVENTS)
+msgid "{name} fights them, half drowned, all the way to the bank."
+msgstr "{name} briga com eles, meio afogad{o|a}, até a margem."
+
+#. data table: event (Events.EVENTS)
+msgid "Shout. Throw something. Make noise."
+msgstr "Gritar. Jogar alguma coisa. Fazer barulho."
+
+#. data table: event (Events.EVENTS)
+msgid "The tune breaks. {name} stands in the river, blinking, and wades back alone."
+msgstr "A melodia se quebra. {name} fica parad{o|a} no rio, piscando, e volta sozinh{o|a}."
+
+#. data table: event (Events.EVENTS)
+msgid "The music only gets louder, and the others have to go in after {name} after all."
+msgstr "A música só fica mais alta, e os outros precisam entrar atrás de {name} de qualquer jeito."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} holds on to {name}."
+msgstr "{name2} segura {name}."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} wades in, takes {name} by the belt, and does not let go, whatever the music says. Afterwards {name} cannot remember the tune, and does not want to."
+msgstr "{name2} entra na água, pega {name} pelo cinto e não solta, diga a música o que disser. Depois {name} não consegue lembrar a melodia, e nem quer."
+
+#. data table: event (Events.EVENTS)
+msgid "The Leshy"
+msgstr "O Leshy"
+
+#. data table: event (Events.EVENTS)
+msgid "The path is the same path. The split birch is the same split birch, the third time now. Someone swears they saw a man taller than the trees, made of bark, watching from between the trunks, and laughing without a sound."
+msgstr "O caminho é o mesmo caminho. A bétula rachada é a mesma bétula rachada, pela terceira vez. Alguém jura que viu um homem mais alto que as árvores, feito de casca, olhando do meio dos troncos e rindo sem fazer barulho."
+
+#. data table: event (Events.EVENTS)
+msgid "Leave him an offering: bread and salt at the birch."
+msgstr "Deixar uma oferenda: pão e sal na bétula."
+
+#. data table: event (Events.EVENTS)
+msgid "The next time round, the path goes somewhere else."
+msgstr "Na volta seguinte, o caminho leva a outro lugar."
+
+#. data table: event (Events.EVENTS)
+msgid "He takes the bread, and keeps the company anyway."
+msgstr "Ele pega o pão, e prende a companhia do mesmo jeito."
+
+#. data table: event (Events.EVENTS)
+msgid "Turn your clothes inside out, as the old wives say."
+msgstr "Vestir a roupa do avesso, como dizem as velhas."
+
+#. data table: event (Events.EVENTS)
+msgid "It works, and everybody laughs at everybody else."
+msgstr "Funciona, e todo mundo ri de todo mundo."
+
+#. data table: event (Events.EVENTS)
+msgid "It doesn't, and everybody is cold, and inside out."
+msgstr "Não funciona, e todo mundo está com frio, e do avesso."
+
+#. data table: event (Events.EVENTS)
+msgid "Cut straight through the trees."
+msgstr "Cortar caminho pelo meio das árvores."
+
+#. data table: event (Events.EVENTS)
+msgid "The forest closes in. It takes two days to find a road, any road."
+msgstr "A floresta se fecha. Leva dois dias para achar uma estrada, qualquer estrada."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} listens to the trees."
+msgstr "{name2} escuta as árvores."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} speaks to the forest in a language nobody else knows. The laughing stops. The path is a path again."
+msgstr "{name2} fala com a floresta numa língua que ninguém mais conhece. A risada para. O caminho volta a ser caminho."
+
+#. data table: event (Events.EVENTS)
+msgid "The runaway"
+msgstr "O fugitivo"
+
+#. data table: event (Events.EVENTS)
+msgid "A young soldier in a torn tabard steps out of the hedge with empty hands. The badge on his chest has been ripped off, but everybody can see where it was: {house}'s. \"They'll hang me,\" {recruit} says. \"Take me on. I'll fight for you for nothing but bread. Please. They're not far behind.\""
+msgstr "Um jovem soldado de túnica rasgada sai da cerca viva de mãos vazias. O brasão do peito foi arrancado, mas todo mundo vê onde ele estava: o de {house}. — Vão me enforcar — diz {recruit}. — Me aceitem. Eu luto por vocês só pelo pão. Por favor. Eles não estão longe."
+
+#. data table: event (Events.EVENTS)
+msgid "The horsemen ride past an hour later and see a mercenary company, nothing more."
+msgstr "Os cavaleiros passam uma hora depois e veem uma companhia de mercenários, nada mais."
+
+#. data table: event (Events.EVENTS)
+msgid "The horsemen ride past an hour later, and know his face."
+msgstr "Os cavaleiros passam uma hora depois, e reconhecem o rosto dele."
+
+#. data table: event (Events.EVENTS)
+msgid "Hand him over to {house}'s riders."
+msgstr "Entregá-lo aos cavaleiros de {house}."
+
+#. data table: event (Events.EVENTS)
+msgid "He does not fight. He just looks at you."
+msgstr "Ele não reage. Só olha para você."
+
+#. data table: event (Events.EVENTS)
+msgid "Give him bread and point him at the hills."
+msgstr "Dar pão e apontar os morros."
+
+#. data table: event (Events.EVENTS)
+msgid "He runs. Nobody asks what happened to him."
+msgstr "Ele corre. Ninguém pergunta o que aconteceu com ele."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} knows what this is."
+msgstr "{name2} sabe o que é isso."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} pulls the boy's tabard off, gives him a spare cloak, and teaches him to stand like a mercenary in the time it takes the riders to come up the road."
+msgstr "{name2} tira a túnica do rapaz, dá a ele uma capa sobrando, e o ensina a ficar de pé como mercenário no tempo que os cavaleiros levam para subir a estrada."
+
+#. data table: event (Events.EVENTS)
+msgid "The Wild Hunt"
+msgstr "A Caçada Selvagem"
+
+#. data table: event (Events.EVENTS)
+msgid "The wind drops, and then the dogs come: baying in the sky, above the clouds, and horns, and hooves on nothing. The Wild Hunt is riding over the camp. The horses scream. Everyone throws themselves flat, except {name}, who stands up in the firelight and looks up, and up there something looks back."
+msgstr "O vento para, e então vêm os cães: latindo no céu, acima das nuvens, e trompas, e cascos batendo no nada. A Caçada Selvagem está passando por cima do acampamento. Os cavalos gritam. Todo mundo se joga no chão, menos {name}, que fica de pé à luz do fogo e olha para cima, e lá em cima alguma coisa olha de volta."
+
+#. data table: event (Events.EVENTS)
+msgid "Pull {name} down and put out the fire."
+msgstr "Puxar {name} para o chão e apagar o fogo."
+
+#. data table: event (Events.EVENTS)
+msgid "The Hunt passes. In the morning there are hoofprints burnt into the grass all round the camp."
+msgstr "A Caçada passa. De manhã há marcas de cascos queimadas na grama em volta de todo o acampamento."
+
+#. data table: event (Events.EVENTS)
+msgid "Let {name} answer it."
+msgstr "Deixar {name} responder."
+
+#. data table: event (Events.EVENTS)
+msgid "{name} raises a hand, and a riderless black horse comes down out of the sky. {name} gets on, and is gone."
+msgstr "{name} levanta a mão, e um cavalo negro sem cavaleiro desce do céu. {name} monta, e some."
+
+#. data table: event (Events.EVENTS)
+msgid "Everyone: watch, and keep still."
+msgstr "Todo mundo: olhar, e ficar quieto."
+
+#. data table: event (Events.EVENTS)
+msgid "Nobody who saw it will ever be the same, and nobody will ever say so."
+msgstr "Ninguém que viu vai ser o mesmo, e ninguém nunca vai dizer isso."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} prays aloud, louder than the horns."
+msgstr "{name2} reza em voz alta, mais alto que as trompas."
+
+#. data table: event (Events.EVENTS)
+msgid "The Hunt passes high above, and does not stoop."
+msgstr "A Caçada passa bem alto, e não desce."
+
+#. data table: event (Events.EVENTS)
+msgid "The rider comes back"
+msgstr "O cavaleiro volta"
+
+#. data table: event (Events.EVENTS)
+msgid "{name} walks into camp out of the morning mist, on foot. {name}'s hair has gone white, and {name} carries a knife with a hilt of antler that nobody has seen before. {name} says it has been one night. It has been {days} days."
+msgstr "{name} entra no acampamento saindo da névoa da manhã, a pé. O cabelo de {name} ficou branco, e {name} traz uma faca com cabo de chifre que ninguém tinha visto antes. {name} diz que foi uma noite. Foram {days} dias."
+
+#. data table: event (Events.EVENTS)
+msgid "Ask where they went."
+msgstr "Perguntar aonde foi."
+
+#. data table: event (Events.EVENTS)
+msgid "{name} tells it, all night. Nobody believes half of it. Nobody sleeps, either."
+msgstr "{name} conta, a noite toda. Ninguém acredita na metade. Ninguém dorme, também."
+
+#. data table: event (Events.EVENTS)
+msgid "Don't ask."
+msgstr "Não perguntar."
+
+#. data table: event (Events.EVENTS)
+msgid "{name} looks grateful, and sits close to the fire for a long time."
+msgstr "{name} parece agradecid{o|a}, e fica sentad{o|a} perto do fogo por muito tempo."
+
+#. data table: event (Events.EVENTS)
+msgid "The steward's favour"
+msgstr "O favor do intendente"
+
+#. data table: event (Events.EVENTS)
+msgid "{house}'s steward finds the company in the tavern and sits down without being asked. \"There is a cart of {rival}'s going north tomorrow,\" he says quietly. \"It will be lost on the road. Who loses it, nobody needs to know. Eighty gold. And {house} remembers its friends.\""
+msgstr "O intendente de {house} encontra a companhia na taverna e se senta sem ser convidado. — Uma carroça de {rival} vai para o norte amanhã — diz ele, baixinho. — Ela vai se perder na estrada. Quem a perdeu, ninguém precisa saber. Oitenta de ouro. E {house} se lembra dos amigos."
+
+#. data table: event (Events.EVENTS)
+msgid "Take the job."
+msgstr "Aceitar o serviço."
+
+#. data table: event (Events.EVENTS)
+msgid "The cart is lost. The steward pays, and smiles thinly."
+msgstr "A carroça se perde. O intendente paga, com um sorriso fino."
+
+#. data table: event (Events.EVENTS)
+msgid "The cart's guards are better than promised."
+msgstr "Os guardas da carroça são melhores do que o prometido."
+
+#. data table: event (Events.EVENTS)
+msgid "Refuse, politely."
+msgstr "Recusar, com educação."
+
+#. data table: event (Events.EVENTS)
+msgid "He shrugs, and finds another table."
+msgstr "Ele dá de ombros, e procura outra mesa."
+
+#. data table: event (Events.EVENTS)
+msgid "Sell his letter to {rival}'s men."
+msgstr "Vender a carta dele para os homens de {rival}."
+
+#. data table: event (Events.EVENTS)
+msgid "{rival}'s men are very interested, and pay well."
+msgstr "Os homens de {rival} ficam muito interessados, e pagam bem."
+
+#. data table: event (Events.EVENTS)
+msgid "Shut gates"
+msgstr "Portões fechados"
+
+#. data table: event (Events.EVENTS)
+msgid "The gates of {settlement} are shut, and somebody has chalked a cross on them. A guard on the wall, a rag over his face, shouts down: there is sickness in the town, nobody goes in, nobody comes out. Behind him, smoke from the pyres."
+msgstr "Os portões de {settlement} estão fechados, e alguém riscou uma cruz neles com giz. Um guarda na muralha, com um pano no rosto, grita lá de cima: tem doença na cidade, ninguém entra, ninguém sai. Atrás dele, fumaça das fogueiras."
+
+#. data table: event (Events.EVENTS)
+msgid "Wait outside until it passes."
+msgstr "Esperar do lado de fora até passar."
+
+#. data table: event (Events.EVENTS)
+msgid "Three days later the chalk is washed off and the gates open."
+msgstr "Três dias depois o giz foi lavado e os portões abrem."
+
+#. data table: event (Events.EVENTS)
+msgid "Bribe the guard (30 gold)."
+msgstr "Subornar o guarda (30 de ouro)."
+
+#. data table: event (Events.EVENTS)
+msgid "A side door opens. Inside, the streets are empty."
+msgstr "Uma porta lateral se abre. Lá dentro, as ruas estão vazias."
+
+#. data table: event (Events.EVENTS)
+msgid "The door opens, and the sickness comes out with the company."
+msgstr "A porta se abre, e a doença sai junto com a companhia."
+
+#. data table: event (Events.EVENTS)
+msgid "Go on to the next settlement."
+msgstr "Seguir para o próximo povoado."
+
+#. data table: event (Events.EVENTS)
+msgid "The company turns its back on the smoke."
+msgstr "A companhia dá as costas para a fumaça."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} knows a way over the wall."
+msgstr "{name2} conhece um jeito de pular o muro."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} finds the drain, the loose stones and the sleeping sentry, in that order."
+msgstr "{name2} encontra o cano, as pedras soltas e a sentinela dormindo, nessa ordem."
+
+#. data table: event (Events.EVENTS)
+msgid "The saint's day"
+msgstr "Dia de santo"
+
+#. data table: event (Events.EVENTS)
+msgid "{settlement} is keeping its saint's day: garlands across the street, tables out in the sun, a wooden saint carried round on a dozen shoulders. Someone puts a cup in {name}'s hand before the company has even stopped."
+msgstr "{settlement} está festejando o dia do seu santo: guirlandas atravessando a rua, mesas no sol, um santo de madeira carregado em uma dúzia de ombros. Alguém põe um copo na mão de {name} antes de a companhia sequer parar."
+
+#. data table: event (Events.EVENTS)
+msgid "Join the feast."
+msgstr "Entrar na festa."
+
+#. data table: event (Events.EVENTS)
+msgid "The company eats, drinks and dances, and is loved by everyone until the morning."
+msgstr "A companhia come, bebe e dança, e é amada por todos até de manhã."
+
+#. data table: event (Events.EVENTS)
+msgid "The company eats, drinks and dances, and in the morning a purse is missing."
+msgstr "A companhia come, bebe e dança, e de manhã uma bolsa sumiu."
+
+#. data table: event (Events.EVENTS)
+msgid "Give something for the saint (20 gold)."
+msgstr "Dar alguma coisa para o santo (20 de ouro)."
+
+#. data table: event (Events.EVENTS)
+msgid "The priest blesses the company's weapons, one by one, and is very slow about it."
+msgstr "O padre abençoa as armas da companhia, uma por uma, e demora bastante."
+
+#. data table: event (Events.EVENTS)
+msgid "No time. Business first."
+msgstr "Sem tempo. Negócios primeiro."
+
+#. data table: event (Events.EVENTS)
+msgid "The company walks through the feast to the market. Nobody offers a second cup."
+msgstr "A companhia atravessa a festa até o mercado. Ninguém oferece um segundo copo."
+
+#. data table: event (Events.EVENTS)
+msgid "The humming blade"
+msgstr "A lâmina que zumbe"
+
+#. data table: event (Events.EVENTS)
+msgid "Among the dead, {name} finds a sword standing upright in the earth. Nobody saw who carried it. When {name} reaches for it, it hums, very low, like a bee in a jar."
+msgstr "Entre os mortos, {name} encontra uma espada fincada de pé na terra. Ninguém viu quem a carregava. Quando {name} estende a mão, ela zumbe, bem baixo, como uma abelha num pote."
+
+#. data table: event (Events.EVENTS)
+msgid "Take it."
+msgstr "Pegar."
+
+#. data table: event (Events.EVENTS)
+msgid "The hum stops in {name}'s hand. It is the best steel anyone in the company has held."
+msgstr "O zumbido para na mão de {name}. É o melhor aço que alguém da companhia já segurou."
+
+#. data table: event (Events.EVENTS)
+msgid "The hum gets into {name}'s teeth, and into {name}'s sleep."
+msgstr "O zumbido entra nos dentes de {name}, e no sono de {name}."
+
+#. data table: event (Events.EVENTS)
+msgid "Leave it where it stands."
+msgstr "Deixar onde está."
+
+#. data table: event (Events.EVENTS)
+msgid "The humming follows the company for a mile, and then stops."
+msgstr "O zumbido segue a companhia por uma milha, e depois para."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} says to leave it, and buries it."
+msgstr "{name2} diz para deixar, e enterra a espada."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} buries it deep, point down, and says the words. The hum stops under the earth."
+msgstr "{name2} enterra a espada bem fundo, de ponta para baixo, e diz as palavras. O zumbido para debaixo da terra."
+
+#. data table: event (Events.EVENTS)
+msgid "The captive"
+msgstr "O prisioneiro"
+
+#. data table: event (Events.EVENTS)
+msgid "One of the beaten is still alive and not badly hurt, and he talks fast. \"I know where they keep the loot,\" he says. \"The camp. I'll take you. All I want is my life, and to be a long way from here after.\""
+msgstr "Um dos derrotados ainda está vivo e não muito ferido, e fala depressa. — Eu sei onde eles guardam o saque — diz ele. — O acampamento. Eu levo vocês. Só quero a minha vida, e estar bem longe daqui depois."
+
+#. data table: event (Events.EVENTS)
+msgid "Let him lead."
+msgstr "Deixar que ele guie."
+
+#. data table: event (Events.EVENTS)
+msgid "He leads the company to a hill above their camp, and then he runs, as promised."
+msgstr "Ele leva a companhia até um morro acima do acampamento deles, e depois corre, como prometido."
+
+#. data table: event (Events.EVENTS)
+msgid "He leads the company into a gully, and the gully is full of his friends."
+msgstr "Ele leva a companhia para uma ravina, e a ravina está cheia de amigos dele."
+
+#. data table: event (Events.EVENTS)
+msgid "Make him draw it in the dirt instead."
+msgstr "Mandar ele desenhar no chão em vez disso."
+
+#. data table: event (Events.EVENTS)
+msgid "The drawing is good."
+msgstr "O desenho é bom."
+
+#. data table: event (Events.EVENTS)
+msgid "The drawing is a lie, but a careful one."
+msgstr "O desenho é mentira, mas bem feita."
+
+#. data table: event (Events.EVENTS)
+msgid "Let him go."
+msgstr "Deixá-lo ir."
+
+#. data table: event (Events.EVENTS)
+msgid "He runs before anyone can change their mind."
+msgstr "Ele corre antes que alguém mude de ideia."
+
+#. data table: event (Events.EVENTS)
+msgid "A proper burial"
+msgstr "Um enterro digno"
+
+#. data table: event (Events.EVENTS)
+msgid "{name} will not leave {fallen} for the crows. \"We dig,\" {name} says, already digging. \"A proper grave, and the words said. Then we go.\""
+msgstr "{name} não vai deixar {fallen} para os corvos. — A gente cava — diz {name}, já cavando. — Uma cova de verdade, e as palavras ditas. Depois a gente vai."
+
+#. data table: event (Events.EVENTS)
+msgid "Everyone digs."
+msgstr "Todo mundo cava."
+
+#. data table: event (Events.EVENTS)
+msgid "It takes the rest of the day. Nobody says much, but nobody leaves early."
+msgstr "Leva o resto do dia. Ninguém fala muito, mas ninguém sai antes."
+
+#. data table: event (Events.EVENTS)
+msgid "A quick grave, and on."
+msgstr "Uma cova rápida, e seguir."
+
+#. data table: event (Events.EVENTS)
+msgid "It is shallow, and the words are short."
+msgstr "É rasa, e as palavras são curtas."
+
+#. data table: event (Events.EVENTS)
+msgid "No time. Leave the dead."
+msgstr "Sem tempo. Deixar os mortos."
+
+#. data table: event (Events.EVENTS)
+msgid "{name} looks back the whole way down the road."
+msgstr "{name} olha para trás o caminho todo."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} says the old rites."
+msgstr "{name2} diz os ritos antigos."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} says the old words over {fallen}, and for once the whole company listens."
+msgstr "{name2} diz as palavras antigas sobre {fallen}, e pela primeira vez a companhia inteira escuta."
+
+#. data table: event (Events.EVENTS)
+msgid "The wounded beast"
+msgstr "A fera ferida"
+
+#. data table: event (Events.EVENTS)
+msgid "One of the wolves is still alive, a big grey female with a spear-cut in her flank. She cannot get up. She watches {name} come closer, and shows every tooth she has."
+msgstr "Um dos lobos ainda está vivo, uma loba grande e cinzenta com um corte de lança no flanco. Ela não consegue levantar. Observa {name} chegar mais perto, e mostra todos os dentes que tem."
+
+#. data table: event (Events.EVENTS)
+msgid "Kill her cleanly."
+msgstr "Matá-la de forma limpa."
+
+#. data table: event (Events.EVENTS)
+msgid "It is quick. Her pelt is a good one."
+msgstr "É rápido. A pele dela é boa."
+
+#. data table: event (Events.EVENTS)
+msgid "Leave her."
+msgstr "Deixá-la."
+
+#. data table: event (Events.EVENTS)
+msgid "She watches the company go."
+msgstr "Ela observa a companhia ir embora."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} binds her wound."
+msgstr "{name2} enfaixa o ferimento dela."
+
+#. data table: event (Events.EVENTS)
+msgid "She lets {name2} do it, growling the whole time. For three days a grey shape follows the company at a distance. Then it is gone, and the wolves of that wood leave the company alone."
+msgstr "Ela deixa {name2} fazer, rosnando o tempo todo. Por três dias um vulto cinzento segue a companhia de longe. Depois some, e os lobos daquela mata deixam a companhia em paz."
+
+#. data table: event (Events.EVENTS)
+msgid "She bites."
+msgstr "Ela morde."
+
+#. data table: event (Events.EVENTS)
+msgid "The wail"
+msgstr "O lamento"
+
+#. data table: event (Events.EVENTS)
+msgid "As the company counts its wounded, a woman's wail rises over the field, from nowhere and everywhere, long and high and terrible. It goes on and on. Some of the company cover their ears. It doesn't help."
+msgstr "Enquanto a companhia conta os feridos, um lamento de mulher sobe sobre o campo, de lugar nenhum e de todo lugar, longo, agudo e terrível. Não acaba nunca. Alguns da companhia tapam os ouvidos. Não adianta."
+
+#. data table: event (Events.EVENTS)
+msgid "Leave this place, now."
+msgstr "Sair deste lugar, agora."
+
+#. data table: event (Events.EVENTS)
+msgid "The company marches through the night. The wail follows for hours."
+msgstr "A companhia marcha a noite inteira. O lamento acompanha por horas."
+
+#. data table: event (Events.EVENTS)
+msgid "Sing over it."
+msgstr "Cantar por cima."
+
+#. data table: event (Events.EVENTS)
+msgid "Someone starts a marching song, and everyone joins, loud and off-key. The wail gives up first."
+msgstr "Alguém começa uma canção de marcha, e todos acompanham, alto e desafinado. O lamento desiste primeiro."
+
+#. data table: event (Events.EVENTS)
+msgid "Nobody can find the tune."
+msgstr "Ninguém acha a melodia."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} walks toward the sound."
+msgstr "{name2} anda na direção do som."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} walks out into the mist alone, and the wail stops. When {name2} comes back, {name2} will not say what was there. Someone in the company who was afraid is ashamed of it, and finds their nerve."
+msgstr "{name2} anda sozinh{2:o|a} para dentro da névoa, e o lamento para. Quando {name2} volta, {name2} não diz o que havia lá. Alguém da companhia que estava com medo fica com vergonha, e encontra a coragem."
+
+#. data table: event (Events.EVENTS)
+msgid "The legionary's tomb"
+msgstr "O túmulo do legionário"
+
+#. data table: event (Events.EVENTS)
+msgid "The fighting has cracked open a door in the hillside: stone, carved with the letters of the old empire, and behind it stairs going down into the dark. The air that comes up smells of dust and bronze."
+msgstr "A luta rachou uma porta na encosta: de pedra, entalhada com as letras do antigo império, e atrás dela uma escada descendo para o escuro. O ar que sobe cheira a poeira e bronze."
+
+#. data table: event (Events.EVENTS)
+msgid "Go down with torches."
+msgstr "Descer com tochas."
+
+#. data table: event (Events.EVENTS)
+msgid "A legionary officer on a stone bed, and around him his pay, never spent."
+msgstr "Um oficial legionário numa cama de pedra, e em volta dele o seu soldo, nunca gasto."
+
+#. data table: event (Events.EVENTS)
+msgid "The officer sits up. So do the forty men around him."
+msgstr "O oficial se senta. Os quarenta homens em volta dele também."
+
+#. data table: event (Events.EVENTS)
+msgid "Seal it again."
+msgstr "Fechar de novo."
+
+#. data table: event (Events.EVENTS)
+msgid "The company rolls stones against the door. Somewhere below, something knocks, once."
+msgstr "A companhia rola pedras contra a porta. Em algum lugar lá embaixo, alguma coisa bate, uma vez."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} goes down alone, and quietly."
+msgstr "{name2} desce sozinh{2:o|a}, e em silêncio."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} knows how to take from the dead without waking them."
+msgstr "{name2} sabe tirar dos mortos sem acordá-los."

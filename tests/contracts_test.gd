@@ -62,6 +62,7 @@ func _ready() -> void:
 	_test_mood()
 	_test_events()
 	_test_chains()
+	_test_batch4()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -217,8 +218,8 @@ func _test_events() -> void:
 		if not _effects_known(e["choices"]):
 			data_ok = false
 	_check(data_ok, "every event has a place, a title, a text, two choices or more and known effects")
-	_check(Events.EVENTS.size() == 34 and places.values().all(func(n): return n >= 3),
-		"thirty-four events (batches 1 to 3), three or more per place")
+	_check(Events.EVENTS.size() == 52 and places.values().all(func(n): return n >= 3),
+		"fifty-two events (batches 1 to 4), three or more per place")
 
 	# Conditions and cooldowns.
 	var town := _start(1502)
@@ -867,13 +868,185 @@ func _test_chains() -> void:
 	_check(SaveSystem.SAVE_VERSION == 28, "save version 28")
 
 
+## Step 15e: batch 4's events: the new conditions (a bridge, water, near a settlement or a house's seat, a rival, a
+## member fallen or hurt, a lair of the beaten faction), {toll}, {rival} and {fallen}, the new effects (an item,
+## losing a trait, a random member's trait, the rival's reputation, a background's mood, the pilgrims' escort, a
+## better weapon, skipping the settlement, the beaten faction's fight) and the Wild Hunt's rider coming back.
+func _test_batch4() -> void:
+	var town := _start(1520)
+	var world: WorldState = Game.world
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 20
+	Game.gold = 5000
+	Game.flags = {}
+	for m in Game.company:
+		m.background_id = "militiaman"
+		m.traits = []
+		m.mood = 50
+	var a: Combatant = Game.company[0]
+	var b: Combatant = Game.company[1]
+
+	# The toll: at a bridge; 10 gold for each member.
+	if not world.bridges.is_empty():
+		world.player_pos = world.cell_center(world.bridges.keys()[0])
+		_check(Events.holds("road_toll_bridge", {}), "the toll: at a bridge")
+		var north := Events._region_key(world.region_at(world.world_to_cell(world.player_pos))) == "north"
+		_check(Events.holds("road_nokk", {}) == north, "the Nøkk: by water, only in the North")
+		Game.start_event("road_toll_bridge")
+		_check(int(Game.event_now["amounts"]["toll"]) == 10 * Game.company.size()
+			and Events.choice_texts(Game.event_now)[0] == "Pay (%d gold)." % (10 * Game.company.size()), "{toll}: 10 for each member")
+		Game.end_event()
+	world.player_pos = world.cell_center(town.cell) + Vector2(WorldState.TILE * 40, 0)
+	_check(not Events.holds("road_toll_bridge", {}) or world.bridges.has(world.world_to_cell(world.player_pos)), "no bridge: no toll")
+
+	# Someone with a trait first: the Nøkk's music finds the Nervous one.
+	b.traits = ["nervous"]
+	_check(Events._pick_who("trait_first:nervous,dimwitted", dice) == b, "the Nøkk's music finds the Nervous one first")
+	b.traits = []
+
+	# The pilgrims: slower until their settlement; there, reputation and mood.
+	var ev := {"id": "road_pilgrims", "name": a.display_name, "town_id": town.id, "ctx": {}}
+	var res := {"lines": [], "fight": {}, "reveal": {}}
+	Events.apply(["escort"], ev, res, dice)
+	_check(is_equal_approx(Game.travel_pace(), Events.ESCORT_PACE), "walking with pilgrims: slower")
+	var rep := Game.town_reputation(town)
+	var mood := a.mood
+	Game.visit_town(town)
+	_check(Events.find_flag(Events.ESCORT_FLAG) == "" and is_equal_approx(Game.travel_pace(), 1.0), "home: the pace comes back")
+	_check(Game.town_reputation(town) == rep + Events.ESCORT_REP and a.mood == mood + Events.ESCORT_MOOD,
+		"and their settlement thinks better of the company, which is glad")
+	_check(Game.log_lines.any(func(l): return str(l).contains("pilgrims are home")), "the log says so")
+
+	# The peddler: a real amulet goes to the stash.
+	Game.stash = []
+	Game.start_event("road_peddler_amulet")
+	Game.event_now["state"] = "real"
+	var gold := Game.gold
+	Game.event_choose(0)  # Buy it.
+	Game.end_event()
+	_check(Game.stash == ["bone_amulet"] and Game.gold == gold - 60, "a real amulet: in the stash, for 60 gold")
+
+	# Near a settlement: the gallows.
+	world.player_pos = world.cell_center(town.cell)
+	_check(Events.holds("road_gallows_crow", {}), "the gallows: near a settlement")
+
+	# The runaway: near a house's castle or city, which becomes the event's settlement; a man; Deserters take it hard.
+	var seat: Town = null
+	for t in world.towns:
+		if ["castle", "city"].has(t.kind) and t.house_id >= 0:
+			seat = t
+	if seat != null:
+		world.player_pos = world.cell_center(seat.cell)
+		_check(Events.house_seat_near(1.0) == seat and Events.holds("road_deserter_begs", {}), "the runaway: near a house's seat")
+		Game.start_event("road_deserter_begs")
+		ev = Game.event_now
+		var boy: Combatant = ev["recruit"]
+		_check(int(ev["town_id"]) == seat.id and boy.background_id == "deserter" and not boy.is_female() and boy.level <= 2,
+			"a young deserter of that house")
+		b.background_id = "deserter"
+		mood = b.mood
+		ev["choices"] = [Events.EVENTS["road_deserter_begs"]["choices"][1]]
+		var r := Game.event_choose(0)  # Hand him over.
+		Game.end_event()
+		_check(b.mood == mood - 12 and r["lines"].any(func(l): return str(l).contains("+5")), "handed over: the house +5, a Deserter's mood -12")
+		b.background_id = "militiaman"
+
+	# The steward: a town of a house with a rival; {rival} named; the rival's reputation moves.
+	var court: Town = null
+	for t in world.towns:
+		if ["town", "city"].has(t.kind) and Events._rival_of(t) != null:
+			court = t
+	if court != null:
+		_check(Events.holds("town_steward", {"town": court}), "the steward: a house with a rival")
+		Game.start_event("town_steward", {"town": court})
+		ev = Game.event_now
+		var rival := Events._rival_of(court)
+		_check(Events.page_text(ev).contains(rival.display_name) and not Events.page_text(ev).contains("{"), "{rival} named")
+		var before := Game.house_reputation(rival.id)
+		gold = Game.gold
+		ev["choices"] = [Events.EVENTS["town_steward"]["choices"][2]]
+		Game.event_choose(0)  # Sell his letter to the rival.
+		Game.end_event()
+		_check(Game.house_reputation(rival.id) == before + 6 and Game.gold == gold + 50, "the rival: +6, and 50 gold")
+
+	# Shut gates: going on skips the settlement's window.
+	town.kind = "town"
+	Game.start_event("town_plague_gates", {"town": town})
+	Game.event_now["choices"] = [Events.EVENTS["town_plague_gates"]["choices"][2]]
+	_check(bool(Game.event_choose(0).get("skip_town", false)), "going on: the settlement's window does not open")
+	Game.end_event()
+
+	# The humming blade: a weapon better than any the company has.
+	Game.stash = []
+	var better := Events.better_weapon()
+	Game.start_event("battle_humming_blade", {"faction": "bandits"})
+	Game.event_now["state"] = "cursed"
+	ev = Game.event_now
+	var finder := Events.member(ev)
+	Game.event_choose(0)
+	Game.end_event()
+	_check(better != "" and Game.stash == [better] and finder.has_trait("nervous"), "the cursed blade: a better weapon, and Nervous")
+
+	# The captive: only when the beaten faction has a lair; a trap is a fight with that faction's own.
+	var has_lair := Events._nearest_lair("orcs") != null
+	_check(Events.holds("battle_captive_guide", {"faction": "orcs"}) == has_lair, "the captive: only if their faction has a lair")
+	Game.start_event("battle_captive_guide", {"faction": "orcs"})
+	Game.event_now["state"] = "trap"
+	var r2 := Game.event_choose(0)
+	Game.end_event()
+	_check(str(r2["fight"].get("faction", "")) == "orcs" and r2["fight"]["kits"].has("orc_warrior"), "a trap: the orcs' own")
+
+	# The burial: only when someone fell; {fallen}.
+	_check(not Events.holds("battle_burial", {"faction": "bandits"}), "nobody fell: no burial")
+	var after := {"faction": "bandits", "fallen": ["Old Tom"], "injured": 0}
+	_check(Events.holds("battle_burial", after), "someone fell: a burial")
+	Game.start_event("battle_burial", after)
+	_check(Events.page_text(Game.event_now).contains("Old Tom"), "{fallen}: the one who fell")
+	Game.end_event()
+	_check(not Events.holds("battle_banshee", {"faction": "bandits"}), "the Banshee: not when nobody was hurt")
+
+	# Losing a trait (the Banshee); a race trait never goes; a random member's trait; an item; XP for all.
+	b.traits = ["craven"]
+	res = {"lines": [], "fight": {}, "reveal": {}}
+	Events.apply(["lose_trait", "craven"], {"name": a.display_name}, res, dice)
+	_check(not b.has_trait("craven") and res["lines"].size() == 1, "a Craven one finds their nerve")
+	b.traits = ["stocky"]
+	_check(not b.lose_trait("stocky"), "a race trait never goes")
+	b.traits = []
+	Events.apply(["trait_random", "nervous"], {"name": a.display_name}, res, dice)
+	_check(Game.company.filter(func(m): return m.has_trait("nervous")).size() >= 1, "someone at random gains Nervous")
+	Events.apply(["item", "silver_ring"], {"name": a.display_name}, res, dice)
+	_check(Game.stash.has("silver_ring"), "an item to the stash")
+
+	# The Wild Hunt: once a campaign, in the Heartlands; the rider comes back changed.
+	a.traits = []
+	Game.start_event("camp_wild_hunt")
+	ev = Game.event_now
+	var rider := Events.member(ev)
+	ev["choices"] = [Events.EVENTS["camp_wild_hunt"]["choices"][1]]
+	Game.event_choose(0)  # Let them answer it.
+	Game.end_event()
+	_check(Game.away.size() == 1 and Game.away[0]["why"] == "hunt", "gone with the Hunt")
+	Game.away[0]["back"] = Game.day() + 1
+	Game.advance_time(1.0, false)
+	var xp := rider.xp
+	Game.start_event("return_hunt")
+	_check(Events.page_text(Game.event_now).contains("1 days") or Events.page_text(Game.event_now).contains("days"), "{days} away")
+	Game.event_choose(1)  # Don't ask.
+	Game.end_event()
+	_check(Game.company.has(rider) and (rider.has_trait("brave") or rider.has_trait("reckless")) and rider.mood == 60
+		and (rider.xp > xp or rider.level > 1), "back with mood 60, XP, and Brave or Reckless")
+
+
 ## Are all the effects of these choices (and their second pages) ones the game knows, with known injuries and kits?
 func _effects_known(choices: Array) -> bool:
 	var effects := ["gold", "gold_each", "half_loot", "rep", "rep_house", "glory", "mood", "mood_all", "xp", "xp_young",
 		"injury", "injury_some", "time", "recruit", "fight", "reveal_lair", "lose_weapon", "mood_young", "reveal_party",
 		"mood_others", "gold_var", "wage", "trait", "leave", "desert", "flag", "hire", "hurt", "hurt_some",
 		"flag_here", "clear_flag", "back", "stay_gone", "forget", "wage_down", "skill_point", "master_skill",
-		"upgrade_weapon", "plain_weapon", "give_item", "lose_item"]
+		"upgrade_weapon", "plain_weapon", "give_item", "lose_item",
+		"item", "lose_trait", "trait_random", "rep_rival", "mood_bg", "xp_all", "escort", "skip_town", "best_weapon",
+		"fight_faction"]
 	for c in choices:
 		for o in c["outcomes"]:
 			for fx in o.get("effects", []):
@@ -883,7 +1056,11 @@ func _effects_known(choices: Array) -> bool:
 					return false
 				if str(fx[0]) == "fight" and not fx[1].all(func(k): return GameData.KITS.has(str(k))):
 					return false
-				if str(fx[0]) == "trait" and not GameData.TRAITS.has(str(fx[1])):
+				if ["trait", "lose_trait", "trait_random"].has(str(fx[0])) and not GameData.TRAITS.has(str(fx[1])):
+					return false
+				if str(fx[0]) == "item" and GameData.item(str(fx[1])).is_empty():
+					return false
+				if str(fx[0]) == "fight_faction" and not fx[1].values().all(func(ks): return ks.all(func(k): return GameData.KITS.has(str(k)))):
 					return false
 			if o.has("page") and not _effects_known(o["page"]["choices"]):
 				return false

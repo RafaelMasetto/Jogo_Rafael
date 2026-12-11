@@ -123,6 +123,20 @@ or just open `project.godot` in an installed Godot 4.7.
   - **Chains**: a mark (a flag) can be tied to a settlement, a member or something it carries; a chain's next link
     needs its flag set some days before (3, the spared raider 8) and comes **at once**, without the dice, where it
     belongs (the widow's village, the smith's town, after the right battle). Ending a chain clears its flags.
+  - **Batch 4, folklore and the rest** (step 15e), which brings the game to fifty-two events. The regions'
+    folklore: the Nøkk's fiddle at a northern ford or bridge (a member wades in; a Steady one holds them back and
+    they come out Brave), the Leshy walking the company in circles in an eastern forest (days lost; a Forest-born
+    one finds the path), the Wild Hunt over a Heartlands camp (rare, once a campaign: a member may ride off with it
+    for 10 to 30 days and come back with XP and Brave or Reckless), the Banshee after a western battle in which
+    someone fell or was hurt (a Brave one walks toward it, and a Craven one loses Craven), the legionary's tomb
+    after a southern battle in the hills (a silver ring and gold, or the Dead Legion). On the road: a false toll at
+    a bridge (10 gold for each member, or a fight; a Militiaman calls the bluff), pilgrims (walk them to the nearest
+    settlement, a third slower until there, where they are thanked), the peddler's amulet (real or not), the
+    talking crow at a gallows near a settlement, a runaway soldier near a house's castle or city. Entering a
+    settlement: the steward's dirty job against his house's rival, shut plague gates (going on skips the
+    settlement's window), the saint's day. After a battle: the humming blade (a weapon better than any the company
+    has, cursed or not), the captive guide (the faction's lair, or a trap with its own fighters), a proper burial
+    for one who fell, the wounded wolf.
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
@@ -825,7 +839,9 @@ tests/contracts_test.tscn     automated test of contracts (the days allowed, the
                               batch 2's events about the company's people (desertion, leaving and coming back,
                               raises, traits, the stranger, sickness, once for each member, saves) and batch 3's
                               chains (flags, the returns' events, the kept deserter, the spared raider, the widow's
-                              son and the smith's ore link by link, the reforging, saves)
+                              son and the smith's ore link by link, the reforging, saves) and batch 4's (the new
+                              conditions, {toll}, {rival}, {fallen}, the pilgrims, the better weapon, the rival's
+                              reputation, losing a trait, the Wild Hunt's rider)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`

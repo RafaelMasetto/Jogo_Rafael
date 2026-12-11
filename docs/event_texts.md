@@ -1404,7 +1404,10 @@ põe a arma nas mãos de {name}, ainda morna.
 
 Eighteen events, which bring the game to fifty-two: the regions' folklore (the Nøkk in the North, the Leshy in the
 East, the Wild Hunt in the Heartlands, the Banshee in the West, the Dead Legion in the South), and the rest of the
-design's list. *Written 2026-12-10, for the owner to review.*
+design's list. *Written 2026-12-10; in the game since 15e (2026-12-10). As built: the Banshee's "first, mood -6"
+is folded into each outcome (singing over it: -2 in all); when the steward's cart guards fight, his pay does not
+come (the reputation does); `best_weapon` looks at the weapons worn and in the stash; the pilgrims' thanks are
+reputation +8 and mood +3 on arriving.*
 
 What they need that batches 1 to 3 did not have, to build in 15e:
 

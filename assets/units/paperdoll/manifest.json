@@ -165,7 +165,8 @@
 					"bottoms-goblin-patched-trousers"
 				],
 				"head": [
-					"head-goblin-red-cap"
+					"head-goblin-red-cap",
+					"head-helmet"
 				],
 				"shoes": [
 					"shoes-goblin-foot-wraps"
@@ -199,7 +200,8 @@
 					"bottoms-wool-trousers"
 				],
 				"head": [
-					"head-goblin-red-cap"
+					"head-goblin-red-cap",
+					"head-helmet"
 				],
 				"shoes": [
 					"shoes-goblin-foot-wraps",
@@ -317,6 +319,7 @@
 					"shoes-orc-fur-boots"
 				],
 				"top": [
+					"top-chainmail",
 					"top-orc-bone-armor"
 				]
 			}
@@ -352,6 +355,7 @@
 					"shoes-orc-fur-boots"
 				],
 				"top": [
+					"top-chainmail",
 					"top-orc-bone-armor"
 				]
 			}

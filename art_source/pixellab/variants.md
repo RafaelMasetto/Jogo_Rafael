@@ -144,7 +144,7 @@ By group of sets:
 | C. Orc and goblin, both sexes: chainmail, plate, closed helmet, the three legs and feet, a hood (orcs) or an iron helmet (goblins) | 28 | 168 |
 | D. Skeleton and draugr: hood and the three legs and feet | 8 | 48 |
 
-The allowance is 2000 generations a month (147 left on 2026-12-10, 51 after group A on 2026-12-11, until 2027-01-07, and 5 free a day). So the
+The allowance is 2000 generations a month (147 left on 2026-12-10, 51 after group A on 2026-12-11, 27 after the weapons and shields, 3 after the four group C pieces, until 2027-01-07, and 5 free a day). So the
 whole list takes about a third of a month; group A fits this month. Other missing art, outside this list: the war axe
 and the greatsword (6 each, as objects), the two shields (6 each), the three accessories' icons, the centaur and
 undead women masters with their three animations each (a master, then about 3 for the animations, then their own
@@ -170,6 +170,10 @@ gear), the bridges and fords.
 | `leather_leggings` (bottoms) | human woman | `44de2a6b-585e-446e-9ab6-113565eb595f` | 6 | group A |
 | `mail_chausses` (bottoms) | human woman | `6fcf1c16-8264-499a-931a-e9638f9eef25` | 6 | group A |
 | `hobnailed_boots` (shoes) | human woman | `6cafa249-0c25-48b4-81dd-ffb8aa600e0b` | 6 | group A |
+| `chainmail` (top) | orc man (`f092b88b-cd3f-4d5d-9bf0-6e540207b412`) | `90b57dee-2dee-49e0-a1b5-f2c555a73916` | 6 | group C, 2026-12-11: the Orc Warlord's |
+| `chainmail` (top) | orc woman (`21c7118c-dc65-4f40-9be8-aab57849d141`) | `a62069d6-7875-4258-a424-eb96f4e09e4f` | 6 | group C |
+| `helmet` (head) | goblin man (`617c6c7f-cc0f-4613-9c20-fa8b69bfe9c2`) | `7c29caa5-044e-47a2-8002-bd752e0fd4ce` | 6 | group C: the Goblin Boss's |
+| `helmet` (head) | goblin woman (`73e5ca25-d8f5-4b53-ad1d-005ea4873706`) | `ac69d2fd-8ad5-4357-b8aa-4b0c2c918617` | 6 | group C |
 
 **Group A is complete (2026-12-11): 16 pieces, 96 generations.** Their layers are in
 `art_source/pixellab/bases/human_male/x/items/` and `human_female/x/items/` (added to the unpacked outfit export,
@@ -181,6 +185,28 @@ How each was made: the slot's worn piece taken off first (and the gambeson and t
 are drawn whole), the hood off for the tops and helmets; women's descriptions add "tailored to her curvy feminine
 figure" as their gambeson's did. A few stray cyan pixels (PixelLab's cool shading) show in these layers as in the
 old ones; nothing new to fix.
+
+**Four pieces of group C are in the game too (2026-12-11)**, the enemy leaders' gear that borrowed a stand-in in
+almost every warband: the orcs' chainmail (Orc Warlord) and the goblins' iron helmet (Goblin Boss). Made the same
+way: the orc's `orc_bone_armor` and `orc_horned_helmet`, or the goblin's `goblin_red_cap`, taken off first and worn
+again after. The orcs' description: *"a worn, mended mail hauberk of dark grey iron rings with short sleeves,
+stretched over a huge muscular orc chest and reaching the upper thighs, over a quilted padded dirty brown gambeson
+whose sleeves show beneath it, a wide crude leather belt with an iron buckle at the waist and a ragged fur strip
+over one shoulder; dull, weathered, rusty in places, plundered human mail refitted by an orc warlord, detailed
+shading"* (the woman's: *tailored to her curvy feminine figure*, *cinched at her waist*). The goblins': *"a plain
+round iron skullcap helmet with a short nasal bar, dented and a little too big, worn by a goblin, its rim sitting low
+above the eyes, cut-outs letting the big pointed ears stick out on both sides; dull dark grey iron with rust spots
+and a scrap of red cloth tied at the back, detailed shading"*. After them the month's allowance was spent (3 left).
+
+### What next, by how often it is seen
+
+The daily free generations (5 a day) go here, a piece (6) at a time, in this order:
+1. **The company's other peoples (group B), the common gear first**: leather cuirass, iron helmet and chainmail on
+   the dwarf, elf and winged masters, both sexes (18 pieces): recruits of those races wear them from the first towns;
+2. group B's plate, closed helmet, leggings, chausses and hobnailed boots (30 pieces);
+3. the rest of group C (orc and goblin plate, closed helmets, legs and feet, goblin chainmail, the orcs' hood:
+   only seen when the player dresses an orc or goblin recruit in looted gear);
+4. group D (the undead: hood, legs and feet), which no kit wears today.
 
 
 How the test was made, for the rest: on the master, the worn `gambeson` (top) and `hood` (head) taken off first

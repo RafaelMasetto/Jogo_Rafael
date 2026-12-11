@@ -78,9 +78,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   Not in 15c, for later: the Company screen does not list who is away yet (only the log says it). Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing`: the humans' armour is done (group A,
-  2026-12-11); left are the other peoples' armour, helmets, legs and feet (groups B, C and D, 504 generations),
-  the accessory icons, centaurs and undead women (the war axe, greatsword and shields are done, 2026-12-11; prices in
-  `art_source/pixellab/variants.md`), for PixelLab credits the owner approves (27 left until 2027-01-07).
+  2026-12-11), and so are the enemy leaders' pieces of group C (2026-12-11: the orcs' chainmail and the goblins'
+  iron helmet, for the Orc Warlord and the Goblin Boss); left are the other peoples' armour, helmets, legs and feet
+  (groups B, the rest of C, and D, 480 generations), the accessory icons, centaurs and undead women (the war axe,
+  greatsword and shields are done, 2026-12-11; prices in `art_source/pixellab/variants.md`). **The month's PixelLab
+  allowance is spent** (3 generations left until 2027-01-07, the owner's go of 2026-12-11 to use it up); from now on
+  the 5 free generations a day go on the list, a piece (6) at a time, in `variants.md`'s order of what is seen most.
 - **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10f, 12, 13a, 13b, 15a and 15b
   (15b: how often do events come in play, and do the texts read well in the window?)
   (15a: does the mood move as it should over a few days, a missed payday, a battle won and lost?)
@@ -954,6 +957,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     (an orc's bone armour for any chest piece) stay; the README's *Adding art* says how to name new layers;
   - window shots of the Company screen and a battle at 16:9 and 1366x768 in both languages; the progression test
     at 3667 checks (humans draw their own layers, the others still borrow, an orc's chosen look stays).
+- **Art: the enemy leaders' armour, part of group C** (2026-12-11, the owner's go to spend what was left; no new
+  save version):
+  - 4 PixelLab pieces (6 generations each, 24 in all, 3 left until 2027-01-07): chainmail on the orc man and woman
+    (plundered mail refitted, a fur strip over one shoulder: the Orc Warlord) and the iron helmet on the goblin man
+    and woman (a dented skullcap with a nasal bar and cut-outs for the ears: the Goblin Boss); picked as the gear
+    seen most that still borrowed a stand-in; ids and descriptions in `art_source/pixellab/variants.md`;
+  - imported with the two tools, no code change: the orcs and goblins are off those rows of the missing-art list;
+    an orc's "helmet" stays its horned helm (a chosen look);
+  - all eight suites passed on the last commit with only these files added (19e was in progress in the same
+    folder); no window changed, so no window shots; a paper-doll sheet of the four sets was looked at.
 - **Art: the war axe, greatsword and two round shields in the game** (2026-12-11, the owner's go; no new save version):
   - four PixelLab Pro Flash objects (6 generations each, 27 left until 2027-01-07), styled after the human man; ids
     in `art_source/pixellab/variants.md`, rotations in `art_source/pixellab/weapons/<name>/`, imported into

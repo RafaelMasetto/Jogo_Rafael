@@ -37,7 +37,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   the owner's decisions in `docs/fatigue_and_injuries.md`; open questions there). **The owner's order
   (2026-12-10): 17, 18, 19, then 20**: step 20 keeps its place after fatigue, although it waits on none of them.
   **Also planned 2026-12-10: step 21, tooltips for everything the player should know about** (the owner's ask);
-  its place in the order is for the owner to say. From now on every part gives its new things their tooltips
+  after step 20, the owner's order. From now on every part gives its new things their tooltips
   (`CLAUDE.md`, *A part is finished when*).
   Painted art:
   **step 14**: 14a, the skill icons, is done (2026-12-10); **14b, the pictures of the places you enter**, is done
@@ -1123,5 +1123,5 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       take it, what it risks);
     - **21f. A test** that opens each window and lists every stat or term label without a tooltip, and window
       shots of the longest tooltips at 16:9 and 1366x768 in both languages (`--mouse`).
-    Order: for the owner to say. Steps 17-20 change the battle sheet and the gear rows, so 21b and 21d are cheaper
+    Order: after step 20, all of it (the owner, 2026-12-10). Steps 17-20 change the battle sheet and the gear rows, so 21b and 21d are cheaper
     after them; 21a, 21c and 21e could come any time.

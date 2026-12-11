@@ -31,9 +31,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   2026-12-10) and split into 15a-15f: 15a (the mood) and 15b (the event system and its window, the first
   twelve events) are done (2026-12-10); **15c, the company's people, is done too** (2026-12-10: the nine events
   of batch 2, the desertion event, members away and back, save version 27); their picture prompts are written
-  (batch 2 of `art_source/gemini/event_pictures_prompts.md`) for the owner to paint. **Next is 15d, chains**: its
-  texts first (batch 3 of `docs/event_texts.md`, for the owner's review: the returns of those who left, with
-  their own events instead of today's plain return; the flag `parted_good` is already kept), then the code.
+  (batch 2 of `art_source/gemini/event_pictures_prompts.md`) for the owner to paint. **15d, chains, is in progress**:
+  its texts are written (batch 3 of `docs/event_texts.md`, events 22-34, 2026-12-10: the four returns, the deserter
+  who parted on good terms, the sword-master, the spared raider, the widow's son and the smith's ore), **waiting
+  for the owner's review**. Then the code: returns instead of the plain one, the kept deserter, flags tied to a
+  place and follow-ups, the new effects listed at the top of batch 3 (save version up), its tests, then the prompts.
   Not in 15c, for later: the Company screen does not list who is away yet (only the log says it). Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,

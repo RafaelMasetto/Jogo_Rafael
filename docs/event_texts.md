@@ -918,11 +918,486 @@ companhia tem, e todo mundo está com fome.
 
 ---
 
+# Batch 3: chains and returns (for 15d)
+
+Thirteen events: the returns of those who left in batch 2, and three short chains that start with one event and
+end with another, days later. *Written 2026-12-10, for the owner to review.*
+
+What they need that batches 1 and 2 did not have, to build in 15d:
+
+- **Returns instead of the plain one.** When a member's days away are up, the event of *why* they left comes
+  (harvest, married, held, training) at the next camp, before anything else (weight 3, like the desertion); until
+  it comes they stay away. A reason with no event keeps today's plain return, with its line in the journal.
+- **The deserter who parted on good terms is kept** (as the ones away are, but with no day to come back), and
+  their event can come 20 to 60 days later, entering a settlement. Those who deserted any other way are gone.
+- **Flags tied to a place** (`widow_son` remembers {settlement}) and **follow-ups**: an event that needs a flag set
+  some days before (*at least 3 days*, so a chain never ends the day it starts), maybe only back in that place.
+  A flag can also be cleared, so a chain ends.
+- **New effects**:
+  - `skill_point`: {name} gains a skill point (spent on the sheet, as a level's);
+  - `upgrade_weapon`: {name}'s weapon becomes the better one of its family (a sword a broadsword, a spear a war
+    spear, an axe a war axe...); someone with the best already gets a whetstone's worth of gold instead;
+  - `item`: an item put in the stash (by id, or "a weapon of {name}'s family");
+  - `stay_gone`: a member who is away never comes back; their gear comes to the stash;
+  - `rejoin`: the kept deserter joins again, with their gear, level and skills;
+  - `lose_item`: the dearest item in the stash is gone (the spared raider's theft).
+- **A kinsman**: `{recruit}` made from {name} (same race and background, a level or two below, the sex by chance),
+  so the Portuguese `{r:irmão|irmã}` says brother or sister.
+- `{days}`: how long someone was away.
+
+## The returns (at the next camp once the days are up)
+
+### 22. `return_harvest`: Back from the harvest / De volta da colheita
+
+- **Where / when**: the return of someone who went home for the harvest (event 14, choice 1).
+- **Picture**: a mercenary walking into a roadside camp at evening with a full sack over one shoulder and a wheel
+  of cheese under the arm, the others getting up from the fire to meet them.
+
+**EN.** {name} walks into camp at sundown, browner than before and a little heavier, with a sack over one shoulder.
+"The grain is in," {name} says. "And my mother sends this, for the ones who let me go." In the sack: a wheel of
+cheese, smoked sausage, two jars of honey and a stone bottle that sloshes.
+
+**PT.** {name} chega ao acampamento ao pôr do sol, mais queimad{o|a} de sol e um pouco mais gordinh{o|a}, com um saco
+no ombro. — O trigo está colhido — diz. — E a minha mãe mandou isto, para quem me deixou ir. No saco: um queijo
+inteiro, linguiça defumada, dois potes de mel e uma garrafa de barro que faz barulho de líquido.
+
+**Choices**
+
+1. **Open the bottle tonight.** / **Abrir a garrafa hoje à noite.**
+   - The cheese does not last the night, and nobody minds.
+     / O queijo não sobrevive à noite, e ninguém liga.
+     → everyone: mood +4; {name}: mood +4.
+2. **Sell the honey and the cheese at the next market.** / **Vender o mel e o queijo no próximo mercado.**
+   - The company eats the sausage and banks the rest. {name} says nothing, but it was meant for them.
+     / A companhia come a linguiça e guarda o resto. {name} não diz nada, mas era para eles.
+     → +35 gold; everyone: mood +1; {name}: mood -4.
+3. **[Farmer] {name2} asks how the harvest went, and means it.** / **[Lavrador] {name2} pergunta como foi a colheita,
+   e quer mesmo saber.**
+   - The two of them talk rain and rust and seed until the fire is ash. The cheese goes round anyway.
+     / Os dois falam de chuva, ferrugem e semente até o fogo virar cinza. O queijo passa de mão em mão do mesmo jeito.
+     → everyone: mood +4; {name} and {name2}: mood +6.
+
+### 23. `return_married`: Word from {settlement} / Notícias de {settlement}
+
+- **Where / when**: the return of someone who stayed to marry (event 16). *Hidden when the event starts: 50% the
+  marriage soured and {name} comes back; 50% {name} stays, and a kinsman comes instead.*
+- **Picture**: a young traveller with a bundle and a letter standing at the edge of a camp at dawn, the mercenaries
+  looking up from the fire; or a mercenary coming back alone, head down.
+
+**EN.**
+- *If {name} comes back*: {name} turns up at the fire with the same pack and a new scar on the knuckles. "Don't
+  ask," {name} says. "Is there stew?"
+- *If a kinsman comes*: A young {r:man|woman} with {name}'s chin and {name}'s way of standing walks into camp with a
+  letter. {name} is staying in {settlement} for good: there is a child coming. "And I'm {recruit}," says the
+  stranger. "{name} says you'd take me in {name}'s place. I've done this work before."
+
+**PT.**
+- *Se {name} volta*: {name} aparece na fogueira com a mesma trouxa e uma cicatriz nova nos nós dos dedos.
+  — Não pergunta — diz. — Tem ensopado?
+- *Se vem um parente*: {r:Um rapaz|Uma moça} com o queixo de {name} e o jeito de {name} ficar de pé chega ao
+  acampamento com uma carta. {name} vai ficar em {settlement} de vez: tem um filho a caminho. — E eu sou {recruit}
+  — diz {r:o|a} estranh{r:o|a}. — {name} disse que vocês me aceitariam no lugar del{e|a}. Já fiz esse serviço antes.
+
+**Choices** *(if {name} comes back)*
+
+1. **Ask no questions. Pass the stew.** / **Não perguntar nada. Passar o ensopado.**
+   - {name} eats two bowls and sleeps like the dead.
+     / {name} come duas tigelas e dorme como uma pedra.
+     → {name} is back, mood 55.
+2. **Let the company tease them for it.** / **Deixar a companhia zoar.**
+   - *50%*: {name} gives as good as {name} gets, and is laughing by the end.
+     / {name} devolve na mesma moeda, e no fim está rindo.
+     → {name} is back, mood 65; everyone: mood +2.
+   - *50%*: It is too soon. {name} walks off into the dark.
+     / Ainda é cedo. {name} sai andando para o escuro.
+     → {name} is back, mood 35.
+
+**Choices** *(if a kinsman comes)*
+
+1. **Take {recruit} on.** / **Aceitar {recruit}.**
+   - {recruit} hands over the letter and a bundle: {name}'s old kit, sent back for the stash.
+     / {recruit} entrega a carta e uma trouxa: o equipamento velho de {name}, mandado de volta para a bagagem.
+     → {name} stays gone (their gear comes to the stash); {recruit} joins for free; everyone: mood +2.
+2. **Send {recruit} home with our congratulations, and a gift.** / **Mandar {recruit} para casa com os nossos
+   parabéns, e um presente.** *(20 gold)*
+   - {recruit} goes, a little disappointed, with a purse and a message for {name}.
+     / {recruit} vai, meio decepcionad{r:o|a}, com uma bolsa e um recado para {name}.
+     → -20 gold; {name} stays gone (their gear comes to the stash); reputation +4 with {settlement};
+     everyone: mood +2.
+
+### 24. `return_held`: Out of the lockup / Fora da cadeia
+
+- **Where / when**: the return of someone the watch held (event 17, choice 1).
+- **Picture**: a gaunt mercenary with a shaved, lice-scabbed head walking out of a town gate at dawn, squinting at
+  the light, the company waiting at the roadside.
+
+**EN.** The watch lets {name} out at dawn, {days} days thinner, head shaved for lice. {name} looks at the company
+waiting by the road for a long time before coming over. "You handed me to them," {name} says. "And then you waited."
+
+**PT.** A guarda solta {name} ao amanhecer, {days} dias mais magr{o|a}, de cabeça raspada por causa dos piolhos.
+{name} olha muito tempo para a companhia esperando na beira da estrada antes de chegar perto. — Vocês me
+entregaram — diz. — E depois esperaram.
+
+**Choices**
+
+1. **Buy {name} a hot meal and a drink, and say sorry.** / **Pagar uma refeição quente e uma bebida para {name}, e
+   pedir desculpas.** *(10 gold)*
+   - *70%*: {name} eats like a wolf, and by the bottom of the cup it is almost forgiven.
+     / {name} come como um lobo, e no fundo do copo está quase tudo perdoado.
+     → -10 gold; {name} is back, mood 45.
+   - *30%*: {name} eats, and drinks, and says nothing at all.
+     / {name} come, bebe, e não diz nada.
+     → -10 gold; {name} is back, mood 25.
+2. **Ask what they learned inside.** / **Perguntar o que aprendeu lá dentro.**
+   - *50%*: A cellmate talked in his sleep: where his band hides its loot.
+     / Um companheiro de cela falava dormindo: onde o bando dele esconde o saque.
+     → {name} is back, mood 20; the nearest unknown lair is revealed, with its hoard.
+   - *50%*: "To keep my back to the wall," {name} says.
+     / — A ficar de costas para a parede — diz {name}.
+     → {name} is back, mood 20, and gains Cautious.
+3. **Say nothing. Hand {name} a sword.** / **Não dizer nada. Entregar uma espada a {name}.**
+   - {name} takes it, and takes a place in the line. Something in {name} has gone hard.
+     / {name} pega a espada e toma o seu lugar na fila. Alguma coisa em {name} endureceu.
+     → {name} is back, mood 20, and gains Steady (*50%*) or Hot-headed (*50%*).
+
+### 25. `return_training`: The master's pupil / O aluno do mestre
+
+- **Where / when**: the return of someone who went off with the sword-master (event 27). `{recruit}`: the master
+  himself, made like a tavern recruit: a Retired mercenary of a level above the company's best, old, Steady.
+- **Picture**: two figures walking up a road toward a camp at dusk: an old swordsman with a grey beard and a long
+  blade across the shoulders, and a mercenary beside him, walking differently now.
+
+**EN.** {name} comes back down the road with the old master at {name}'s side, and walks differently: lighter on
+the feet, the hand never far from the hilt. The master leans on his sword and looks the company over. "{name}
+learned what I could teach in a season," he says. "The rest is learned in the line. I would like to watch it.
+I am old, but not so old I can't hold a corner of it."
+
+**PT.** {name} volta pela estrada com o velho mestre ao lado, e anda de outro jeito: mais leve nos pés, a mão
+nunca longe do punho da espada. O mestre se apoia na espada e olha a companhia de cima a baixo. — {name} aprendeu o
+que eu podia ensinar numa estação — diz. — O resto se aprende na fileira. Eu gostaria de ver isso. Estou velho, mas
+não tão velho que não segure uma ponta dela.
+
+*Whatever the player chooses: {name} is back, mood 75, +1 skill point, and the master's skill (by his weapon:
+Swords, Spears or Axes) if {name} lacks it.*
+
+**Choices**
+
+1. **Welcome the master to the company.** / **Receber o mestre na companhia.** *({price} gold: the tavern's price)*
+   - The old man counts the coins twice, and puts them in {name}'s hand. "For the lessons you will give the
+     others."
+     / O velho conta as moedas duas vezes e põe na mão de {name}. — Pelas aulas que você vai dar aos outros.
+     → -{price} gold; {recruit} joins; {name}: mood +5.
+2. **[Squire] or [Retired mercenary] {name2} knows his name.** / **[Escudeiro] ou [Mercenário aposentado] {name2}
+   conhece o nome dele.**
+   - {name2} goes red and bows, and tells the company who he was. He laughs: "That was a long time ago. Fine: I
+     will march for my keep."
+     / {name2} fica vermelh{2:o|a}, faz uma reverência e conta à companhia quem ele foi. Ele ri: — Isso foi há muito
+     tempo. Está bem: eu marcho pelo pão.
+     → {recruit} joins for free; {name2}: mood +5; everyone: mood +2.
+3. **Thank him, and part here.** / **Agradecer, e se despedir aqui.**
+   - The master bows to {name}, as to an equal, and goes on alone.
+     / O mestre se curva para {name}, como para um igual, e segue sozinho.
+     → nothing more.
+
+## Chains and those who come back
+
+### 26. `town_deserter_back`: An old face / Um rosto conhecido
+
+- **Where / when**: entering a village or a town, 20 to 60 days after someone deserted on good terms (event 15,
+  choice 5: the flag `parted_good`). Once for each of them. If the company is full, the event does not come.
+- **Picture**: a ragged mercenary sitting alone on the steps of a tavern, an empty cup between the boots, looking
+  up as the company comes down the street.
+
+**EN.** {name} is sitting on the tavern steps in {settlement}, thinner and shabbier than when {name} walked off into
+the trees, with an empty cup. {name} stands up when the company comes down the street. "The roads didn't end," {name}
+says. "You said I was fair to go. Was I fair enough to come back?"
+
+**PT.** {name} está sentad{o|a} nos degraus da taverna de {settlement}, mais magr{o|a} e mais maltrapilh{o|a} do que
+quando foi embora pelo mato, com um copo vazio na mão. Levanta quando a companhia desce a rua. — As estradas não
+acabaram — diz. — Você disse que eu fui just{o|a} em ir embora. Fui just{o|a} o bastante para voltar?
+
+**Choices**
+
+1. **Take {name} back, at the old wage.** / **Aceitar {name} de volta, com o salário de antes.**
+   - {name} picks up a pack as if it had been put down yesterday.
+     / {name} pega a trouxa como se a tivesse largado ontem.
+     → {name} rejoins, mood 60; everyone: mood +2.
+2. **Take {name} back, at a lower wage.** / **Aceitar {name} de volta, ganhando menos.** *(-{raise} a day)*
+   - "Fair," {name} says, after a moment. It sounds like it costs something.
+     / — Justo — diz {name}, depois de um instante. Parece custar alguma coisa.
+     → {name} rejoins, wage -{raise} a day, mood 40.
+3. **No. Buy {name} a drink, and go.** / **Não. Pagar uma bebida para {name}, e ir embora.** *(5 gold)*
+   - {name} raises the cup to the company's backs.
+     / {name} ergue o copo para as costas da companhia.
+     → -5 gold; the flag is cleared: {name} is gone for good.
+
+### 27. `camp_sword_master`: The old master / O velho mestre
+
+- **Where / when**: camp; `{name}` a member of level 3 or more who has a weapon skill (Swords, Spears or Axes),
+  with mood 40 or more. Cooldown 60, once a campaign. Starts the chain of event 25.
+- **Picture**: an old swordsman with a grey beard watching from the edge of the firelight as a mercenary drills
+  alone with a blade in the dusk, the rest of the camp asleep.
+
+**EN.** {name} drills alone at the edge of the camp, as {name} does every night. Tonight an old man is watching from
+the dark, leaning on a long sword. When {name} stops, he steps into the light. "Your feet are wrong," he says, "and
+your shoulder, and your breathing. Everything else is good. Give me a season, and I will give you back someone
+who can't be killed by anyone in this camp."
+
+**PT.** {name} treina sozinh{o|a} na beira do acampamento, como faz toda noite. Hoje um velho observa do escuro,
+apoiado numa espada longa. Quando {name} para, ele entra na luz. — Seus pés estão errados — diz —, e o ombro, e a
+respiração. O resto está bom. Me dê uma estação, e eu devolvo alguém que ninguém neste acampamento consegue matar.
+
+**Choices**
+
+1. **Let {name} go with him.** / **Deixar {name} ir com ele.**
+   - {name} is gone with him at first light, walking the way he walks already.
+     / {name} vai com ele ao primeiro raio de sol, já andando do jeito que ele anda.
+     → {name} leaves the company for 25 to 35 days, training (kept; event 25 when they come back); {name}: mood +10.
+2. **Pay him to teach here, for a few days.** / **Pagar para ele ensinar aqui, por alguns dias.** *(50 gold)*
+   - *70%*: Three days of shouting, bruises, and {name} on the ground. On the fourth, {name} stays up.
+     / Três dias de gritos, hematomas e {name} no chão. No quarto, {name} continua de pé.
+     → -50 gold; 3 days lost; {name}: +60 XP, mood +6.
+   - *30%*: On the second morning he is gone, with the gold. "A lesson too," says somebody.
+     / Na segunda manhã ele sumiu, com o ouro. — Também é uma lição — diz alguém.
+     → -50 gold; 1 day lost; everyone: mood -2.
+3. **Send him away. We have no season to spare.** / **Mandá-lo embora. Não temos uma estação sobrando.**
+   - The old man shrugs. {name} watches him go for a long time.
+     / O velho dá de ombros. {name} fica olhando ele ir por um bom tempo.
+     → {name}: mood -10.
+
+### 28. `camp_spared_raider`: The man from the field / O homem do campo de batalha
+
+- **Where / when**: camp, 8 to 30 days after the dying enemy of event 10 was spared and talked (choice 1, the first
+  outcome) or slipped away with a weapon (the third): both now set the flag `spared_raider`. Once a campaign.
+  *Hidden when the event starts: 60% he means it; 40% he is scouting the camp for his new band.* `{recruit}`: him, a
+  Raider (or a Deserter) of level 1 or 2.
+- **Picture**: a thin man with a bandaged belly standing at the edge of a camp's firelight with his empty hands
+  raised, a sentry's spear point at his chest.
+
+**EN.** The sentry brings in a thin man with his hands up and a dirty bandage round his belly. It takes a moment to
+know him: the one who begged for mercy on the field. "I said I'd remember," he says. "I have nowhere to go back to.
+Let me carry your packs. Let me fight. I'm good with a knife."
+*(If he took the weapon: He lays it at your feet, wrapped in sacking: the weapon he stole.)*
+
+**PT.** O sentinela traz um homem magro de mãos para o alto e uma atadura suja na barriga. Leva um instante para
+reconhecer: o que implorou por misericórdia no campo. — Eu disse que ia lembrar — ele diz. — Não tenho para onde
+voltar. Deixa eu carregar as trouxas de vocês. Deixa eu lutar. Sou bom de faca.
+*(Se ele levou a arma: Ele põe aos seus pés, enrolada num pano de saco, a arma que roubou.)*
+
+**Choices**
+
+1. **Take him on.** / **Aceitá-lo.**
+   - *If he means it*: He carries the heaviest pack for a week without a word of complaint, and nobody minds him
+     after that.
+     / *Se for sincero*: Ele carrega a trouxa mais pesada por uma semana sem uma palavra de queixa, e depois disso
+     ninguém se incomoda com ele.
+     → {recruit} joins for free; everyone: mood +1.
+   - *If he is a scout*: Three nights later he is gone, and so is the best thing in the stash.
+     / *Se for batedor*: Três noites depois ele sumiu, e a melhor coisa da bagagem também.
+     → (three days later) the dearest item in the stash is lost; everyone: mood -4.
+2. **[Thief] {name} has a word with him, alone.** / **[Ladrão] {name} tem uma conversa com ele, a sós.**
+   - *If he means it*: "He's honest," says {name}. "Poor fool." → as choice 1.
+     / *Se for sincero*: — Ele é honesto — diz {name}. — Coitado. → como a escolha 1.
+   - *If he is a scout*: {name} comes back alone. "His friends are two hills east. He's gone to tell them we're
+     too many." → the nearest bandit lair is revealed, with its garrison; {name}: mood +3.
+     / *Se for batedor*: {name} volta sozinh{o|a}. — Os amigos dele estão a dois morros a leste. Ele foi dizer
+     que somos muitos. → o covil de bandidos mais perto é revelado, com a guarnição.
+3. **Feed him, and send him on.** / **Dar de comer, e mandá-lo seguir.**
+   - He eats, and thanks you, and goes. Whatever he was, he is someone else's trouble now.
+     / Ele come, agradece e vai. Seja o que for, agora é problema de outro.
+     → everyone: mood +1.
+4. **Hand him to the next town's watch.** / **Entregá-lo à guarda da próxima cidade.**
+   - He does not beg this time.
+     / Desta vez ele não implora.
+     → reputation +3 with the nearest settlement; {name} (whoever spared him): mood -4.
+
+### 29. `town_widow`: The widow's son / O filho da viúva
+
+- **Where / when**: entering a village; cooldown 60. Starts a chain: the flag `widow_son` remembers {settlement}.
+  Only one widow at a time.
+- **Picture**: a widow in a dark shawl at a cottage door holding out a small carved wooden horse, a mercenary
+  stooping to take it, a muddy village street behind.
+
+**EN.** A woman in a widow's shawl stops the company at the well. Her son ran off with the bandits in the spring.
+"Ansel. Sixteen. Red hair, and a scar here, through the eyebrow, from a fall when he was small." She holds out a
+little carved horse. "He'll know this. Bring him home. I can pay — not much, but I can pay."
+
+**PT.** Uma mulher de xale de viúva para a companhia no poço. O filho dela fugiu com os bandidos na primavera.
+— Ansel. Dezesseis anos. Cabelo ruivo, e uma cicatriz aqui, cortando a sobrancelha, de um tombo quando era pequeno.
+Ela estende um cavalinho de madeira entalhado. — Ele vai reconhecer isto. Traz ele para casa. Eu posso pagar — não
+muito, mas posso pagar.
+
+**Choices**
+
+1. **Take the little horse, and promise.** / **Pegar o cavalinho, e prometer.**
+   - She holds your hand in both of hers a long time.
+     / Ela segura a sua mão entre as duas dela por um bom tempo.
+     → the flag `widow_son` ({settlement}); everyone: mood +2. *(The next battle won against bandits brings
+     event 30.)*
+2. **Tell her the truth: boys who ride with bandits don't come home.** / **Dizer a verdade: menino que anda com
+   bandido não volta para casa.**
+   - She nods as if she knew it, and goes back inside.
+     / Ela acena como se já soubesse, e volta para dentro.
+     → everyone: mood -2.
+
+### 30. `battle_widow_son`: Red hair / Cabelo ruivo
+
+- **Where / when**: after a battle won against bandits, while the flag `widow_son` is set (at least 3 days old).
+  *Hidden when the event starts: 50% he is alive among the beaten; 50% he is among the dead.*
+- **Picture**: a battlefield at evening, a red-haired youth on his knees among beaten bandits, hands bound, staring
+  at a small carved wooden horse held out to him.
+
+**EN.**
+- *Alive*: Among the bandits on their knees there is a boy with red hair and a scar through his eyebrow. When he
+  sees the little horse, his face comes apart.
+- *Dead*: Among the dead there is a boy with red hair and a scar through his eyebrow. He looks younger than
+  sixteen.
+
+**PT.**
+- *Vivo*: Entre os bandidos de joelhos tem um rapaz ruivo com uma cicatriz cortando a sobrancelha. Quando ele vê o
+  cavalinho, o rosto dele desmorona.
+- *Morto*: Entre os mortos tem um rapaz ruivo com uma cicatriz cortando a sobrancelha. Parece ter menos de
+  dezesseis anos.
+
+**Choices** *(alive)*
+
+1. **Take him home to his mother.** / **Levá-lo para a mãe.**
+   - He walks with the company, roped, then not roped. He never says thank you, but he carries water for everyone.
+     / Ele anda com a companhia, amarrado, depois sem corda. Nunca agradece, mas carrega água para todo mundo.
+     → the chain goes on: event 31 when the company enters {settlement}.
+2. **He chose his road. Let him join us instead.** / **Ele escolheu a estrada dele. Que entre para a companhia.**
+   - "Better than a rope," he says, and signs.
+     / — Melhor que a forca — diz ele, e assina.
+     → Ansel joins for free (a Raider, level 1); the flag is cleared; everyone: mood -1.
+
+**Choices** *(dead)*
+
+1. **Bury him, and take her his ring.** / **Enterrá-lo, e levar o anel dele para ela.**
+   - It is a short grave, and a long silence.
+     / É uma cova curta, e um silêncio longo.
+     → 0.3 days lost; everyone: mood -3; the chain goes on: event 31 (the sad page).
+2. **Leave him with the rest.** / **Deixá-lo com os outros.**
+   - Nobody looks at the little horse again. Someone leaves it on his chest.
+     / Ninguém olha mais para o cavalinho. Alguém o deixa sobre o peito dele.
+     → the flag is cleared; everyone: mood -5.
+
+### 31. `town_widow_return`: The widow's door / A porta da viúva
+
+- **Where / when**: entering {settlement} of the flag `widow_son`, after event 30's choice 1 (alive or dead). Clears
+  the flag.
+- **Picture**: a widow in a cottage doorway clutching a red-haired youth, her face buried in his shoulder, the
+  company standing back in the muddy street.
+
+**EN.**
+- *Alive*: She sees him from the door and does not run, as if running might wake her. Then she runs.
+- *Dead*: She sees the company's faces from the door, and the ring in your hand, and sits down on the step.
+
+**PT.**
+- *Vivo*: Ela vê o filho da porta e não corre, como se correr fosse acordá-la. Depois corre.
+- *Morto*: Ela vê o rosto da companhia da porta, e o anel na sua mão, e se senta no degrau.
+
+**Choices**
+
+1. **Take what she can pay.** / **Aceitar o que ela pode pagar.**
+   - *Alive*: Forty coins in a knotted cloth, and the whole village watching. / Quarenta moedas num pano com nó, e
+     a aldeia inteira olhando.
+     → +40 gold; reputation +6 with {settlement}; everyone: mood +3.
+   - *Dead*: Twenty coins. Nobody wants to touch them. / Vinte moedas. Ninguém quer tocar nelas.
+     → +20 gold; reputation +2 with {settlement}; everyone: mood -2.
+2. **Take nothing.** / **Não aceitar nada.**
+   - *Alive*: The village sends the company off with bread and a song, and the boy's eyes on its back. / A aldeia
+     se despede da companhia com pão e cantoria, e com os olhos do rapaz nas costas dela.
+     → reputation +12 with {settlement}; Glory +1; everyone: mood +6.
+   - *Dead*: She holds the ring and does not look up. / Ela segura o anel e não levanta os olhos.
+     → reputation +6 with {settlement}; everyone: mood +1.
+
+### 32. `town_smith_ore`: Good iron / Ferro bom
+
+- **Where / when**: entering a village or a town with a smithy (a market); cooldown 60. Starts a chain: the flag
+  `smith_ore` remembers {settlement}. `{name}` the member with the best Attack who uses a sword, spear or axe that is
+  not yet the best of its family.
+- **Picture**: a broad smith at a glowing forge holding a mercenary's sword up to the light, squinting along the
+  edge, sparks on the anvil.
+
+**EN.** The smith in {settlement} takes {name}'s weapon without asking, sights along it, and grunts. "Bog iron.
+I could make you something real out of it, if I had the ore for it. They dig the good stuff up in the hills, where
+the goblins are. Bring me a sack of it, and I'll do the work for the price of the coal."
+
+**PT.** O ferreiro de {settlement} pega a arma de {name} sem pedir, mira ao longo da lâmina e resmunga. — Ferro de
+brejo. Eu faria uma coisa de verdade com isto, se tivesse o minério. O bom eles cavam lá nos morros, onde ficam os
+goblins. Me traz um saco disso, e eu faço o serviço pelo preço do carvão.
+
+**Choices**
+
+1. **Shake on it.** / **Fechar negócio.**
+   - "Hills or a goblin hole," he says. "Ore's ore. I'll know it."
+     / — Morro ou buraco de goblin — diz ele. — Minério é minério. Eu vou reconhecer.
+     → the flag `smith_ore` ({settlement}). *(A battle won in hills or mountains, or against goblins, brings event
+     33.)*
+2. **[Blacksmith] {name2} asks to use his forge, now.** / **[Ferreiro] {name2} pede para usar a forja dele,
+   agora.** *(30 gold)*
+   - The two of them argue over the anvil all afternoon, and agree on everything that matters.
+     / Os dois discutem na bigorna a tarde inteira, e concordam em tudo que importa.
+     → -30 gold; 1 day lost; {name}'s weapon becomes the better one of its family; {name2}: mood +5.
+3. **Not today.** / **Hoje não.**
+   - He shrugs and goes back to his horseshoes.
+     / Ele dá de ombros e volta às ferraduras.
+     → nothing.
+
+### 33. `battle_ore`: A sack of ore / Um saco de minério
+
+- **Where / when**: after a battle won in hills or mountains, or against goblins, while the flag `smith_ore` is set
+  (at least 3 days old) and the company has no ore yet.
+- **Picture**: a mercenary hauling a heavy sack of dark, rust-flecked rock out of a goblin tunnel's mouth on a
+  rocky hillside, a pickaxe left on the ground.
+
+**EN.** Behind the fight, half hidden, there is a tunnel mouth, and in it a heap of dark, heavy stones with a rusty
+sheen. It is ore, and good ore, if the smith in {settlement} told the truth.
+
+**PT.** Atrás do lugar da luta, meio escondida, há a boca de um túnel, e dentro um monte de pedras escuras e pesadas
+com um brilho de ferrugem. É minério, e minério bom, se o ferreiro de {settlement} disse a verdade.
+
+**Choices**
+
+1. **Fill a sack and carry it.** / **Encher um saco e levar.**
+   - It is heavy, and it is the strongest who carry it, and they let everyone know.
+     / É pesado, quem carrega são os mais fortes, e eles fazem questão que todo mundo saiba.
+     → the company has the ore (a flag); 0.3 days lost. *(Event 34 back in {settlement}.)*
+2. **Leave it. We are not porters.** / **Deixar. Não somos carregadores.**
+   - Someone kicks a stone back into the hole.
+     / Alguém chuta uma pedra de volta para o buraco.
+     → the chain ends: the flag is cleared.
+
+### 34. `town_smith_reforge`: The reforging / O reforjamento
+
+- **Where / when**: entering {settlement} of the flag `smith_ore`, with the ore. Clears the flag. `{name}` as in
+  event 32 (whoever has the best weapon to improve now).
+- **Picture**: the smith hammering a glowing blade on the anvil at night, a mercenary watching with arms crossed,
+  the forge lighting both faces orange.
+
+**EN.** The smith tips the sack out on his floor, picks up a stone, licks it, and laughs. All night the forge
+roars. In the morning he puts the weapon in {name}'s hands, still warm.
+
+**PT.** O ferreiro despeja o saco no chão, pega uma pedra, lambe e ri. A forja ruge a noite inteira. De manhã ele
+põe a arma nas mãos de {name}, ainda morna.
+
+**Choices**
+
+1. **Pay for the coal.** / **Pagar o carvão.** *(20 gold)*
+   - {name} swings it twice and can't stop grinning.
+     / {name} dá dois golpes no ar e não consegue parar de sorrir.
+     → -20 gold; {name}'s weapon becomes the better one of its family; {name}: mood +6.
+2. **Pay him double: the leftover ore makes a second blade.** / **Pagar em dobro: o minério que sobrou dá uma
+   segunda lâmina.** *(80 gold)*
+   - He grumbles about a second night without sleep, and does it.
+     / Ele reclama de mais uma noite sem dormir, e faz.
+     → -80 gold; {name}'s weapon becomes the better one of its family; a weapon of the same family goes to the
+     stash (the plain one); {name}: mood +6.
+
+---
+
 # Batches still to write
 
-- **Batch 3 (15d, chains and returns)**: the spared thief, the stranger who takes a member away, the returns
-  (batch 2's: the farmer back from the harvest with a gift, the married one rejoining or sending a kinsman, the
-  one held by the watch, the deserter who parted on good terms), the widow's son, the smith's ore.
 - **Batch 4 (folklore and the rest)**: the Nøkk, the Leshy, the Wild Hunt, the Banshee, the legionary's tomb,
   the gallows crow, the toll bridge, pilgrims, the peddler's amulet, the deserter, the plague gates, the
   steward's favour, the saint's day, the humming blade, the captive guide, the burial, the wounded beast.

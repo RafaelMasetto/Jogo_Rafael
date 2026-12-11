@@ -125,7 +125,7 @@ renamed **Skills** ("Habilidades"); the save keeps reading the old field. (The s
 
 ## Skills, the second look (step 18, design in progress)
 
-Talked over with the owner on 2026-12-11, in two rounds. What was settled, then Claude's drafts, then what is
+Talked over with the owner on 2026-12-11, in three rounds. What was settled, then Claude's drafts, then what is
 still open.
 
 ### Settled with the owner
@@ -135,12 +135,27 @@ still open.
 - **A branch per weapon type** (swords, spears, axes, maces, daggers, bows, crossbows), working **for one-handed and
   two-handed weapons of that type alike**. It makes the wielder better with that weapon: surer to hit, **less
   fatigue per attack** (step 19), the weapon's plain and special actions better overall.
+- **Bows and crossbows are two branches**, as they fight differently: bows work best against light armour,
+  crossbows against heavy (bows go through less armour, crossbows more; the weapons' numbers for it come with the
+  armour of step 20a).
 - **Eight tiers per branch** (three today): small, steady improvements you can feel as a mercenary gains
   experience. The high tiers (6 to 8) do something striking: one of them **opens the weapon type's third action**,
   its specialty, which only that skill unlocks. So **every weapon in the game gets a third action**.
 - **Branches for fighting styles**, not tied to one weapon's actions but to the way of fighting: **One hand and
   shield**, **Two-handed**, **Duelist** (one-handed with the other hand free) and **Two weapons**.
-- **Two weapons** (the only way a weapon goes in the left hand): most one-handed weapons fit the left hand. Step by
+- **The Shield branch stays, for defence.** One hand and shield is a style of its own beside it, a mix of attack
+  and defence, so three ways to fight one-handed: the **Duelist** (nothing in the other hand) for all-out attack;
+  one hand and shield with the **Shield** branch for a front-line tank; one hand and shield with the **One hand and
+  shield** branch for a mix of both.
+- **Levels go to 99.** One skill point a level up to level 10; after that, one every three levels (Claude reads it
+  so: the owner's words were "after lvl 3", to check). **Above level 10 a character is a veteran**: each level up
+  every stat rises a fixed +1, and Prowess makes it 1-2 (★), 1-3 (★★) or 1-4 (★★★) instead.
+- **Recruits draw whole branches** into their pool, their background weighing which weapon types, armour and so on
+  they get.
+- **Fatigue (step 19) comes before step 18's code**, as these skills lean on it.
+- **War cry turns on the enemy**: enemies within 3 tiles roll Resolve or lose a step of morale (Rally is the one for
+  allies).
+- **Two weapons** (the only way a weapon goes in the left hand): every one-handed weapon fits the left hand. Step by
   step: the left weapon's actions join the bar; an extra free blow from the other weapon (use the left weapon's
   action and it comes from the right, and the other way round), a weak one, about **30% damage**; Defense from the
   second weapon; and at a high tier, **standing against two enemies without the surrounded penalty** (today every
@@ -187,9 +202,12 @@ axe, keeps its type's third action unless it says otherwise):
 
 Also eight tiers; they work only while the hands hold that style (as "when" does today).
 
-- **One hand and shield** takes in today's Shields branch: Shield Wall and Shove better and cheaper, the shield
-  defends more, Shield brother's guard for the allies next to them; high tiers: a Shield Wall that covers the ally
-  beside them, a counter-shove.
+- **Shield** (today's Shields branch, eight tiers, all defence): Shield Wall and Shove better and cheaper, the
+  shield defends more, Shield brother's guard for the allies next to them; high tiers: a Shield Wall that covers the
+  ally beside them, a counter-shove. The tank's branch.
+- **One hand and shield** (the mix): the weapon's blows surer and cheaper while the shield is up, an attack straight
+  after a Shove or a Wall, less fatigue for carrying both; high tiers: strike from behind the Wall without dropping
+  it.
 - **Two-handed**: the heavy actions (Overhead cut, Roundhouse, Sweep) wait less and miss less, less fatigue per
   blow; high tiers: blows that knock a foe back, a sweep through two enemies.
 - **Duelist** (one hand, the other free): Defense and Initiative while dueling one foe, the free hand to grab or
@@ -223,16 +241,15 @@ Each an action on the bar, with AP, fatigue (step 19) and maybe a wait. Branches
 
 ### Still open
 
-1. **Skill points**: a character gains ten levels (2 to 11, `XP_FOR_LEVEL`), one point each, so ten points in all.
-   With eight-tier branches, one branch alone takes eight. More points, more levels, or so it is (a mercenary masters
-   one weapon, or spreads thin)? And which level opens each tier?
-2. **The skill pool**: each character draws 20 to 40 skills. Do weapon and style branches come whole into the pool
-   (a recruit either has the sword branch or not), or skill by skill as now (so some never see a sword's tier 6)?
-3. **Fatigue first?** Most of these skills lower fatigue, and every action costs it, but fatigue comes in step 19.
-   Claude suggests **step 19 before step 18's code**, or step 18 leaving the fatigue numbers for 19.
-4. **War cry**: turned on the enemy as above, or kept as it is beside Rally?
-5. The third actions and the style branches above: yes, or what to change.
-6. Two weapons: which one-handed weapons do *not* fit the left hand (the war hammer? the flail?).
+1. **The points after level 10**: "one every three levels" from level 10 on (levels 13, 16 ... 97: 9 points by
+   level 10, 38 by level 99), as Claude reads it? Or from level 3, as written?
+2. **Which level opens each tier.** Claude's draft: tiers 1 to 8 at levels 2, 3, 4, 5, 6, 7, 9 and 11, so the third
+   action (tier 6) comes at level 7 and one branch can be mastered as a veteran begins.
+3. **The XP to level 99.** Today's table ends at level 11 (3300 XP), each level a little dearer than the last. Claude's
+   draft: above level 11 every level costs the same, about 600 XP, so veterans still climb at a steady pace.
+4. **How many branches a recruit draws** (today's pools are 20 to 40 skills; whole branches of eight make that 3 to
+   5 branches, besides their background's and race's), and whether the role branches come whole too.
+5. The third actions above: still to look at (the third round settled the branches, not them).
 
 ## Older saves
 

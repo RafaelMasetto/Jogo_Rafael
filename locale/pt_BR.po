@@ -5306,7 +5306,7 @@ msgid "Shield bash"
 msgstr "Golpe de escudo"
 
 msgid "Bash"
-msgstr "Escudada"
+msgstr "Pancada"
 
 msgid "Strikes an enemy next to them with the shield: %d-%d damage whatever the armor, and a push one tile back if it is free."
 msgstr "Golpeia com o escudo um inimigo ao lado: %d-%d de dano, seja qual for a armadura, e o empurra uma casa para trás se ela estiver livre."
@@ -7614,3 +7614,72 @@ msgstr "{name2} desce sozinh{2:o|a}, e em silêncio."
 #. data table: event (Events.EVENTS)
 msgid "{name2} knows how to take from the dead without waking them."
 msgstr "{name2} sabe tirar dos mortos sem acordá-los."
+#. step 17a: battle actions
+msgid "Slash"
+msgstr "Talho"
+
+msgid "Thrust"
+msgstr "Estocada"
+
+msgid "Chop"
+msgstr "Machadada"
+
+msgid "Stab"
+msgstr "Punhalada"
+
+msgid "Shoot"
+msgstr "Atirar"
+
+msgid "Roundhouse"
+msgstr "Giro"
+
+msgid "Pick an action first: its button below, or its key (1, 2...). Then click the enemy."
+msgstr "Escolha uma ação primeiro: o botão dela abaixo ou a tecla (1, 2...). Depois clique no inimigo."
+
+msgid "%s cannot reach them from here."
+msgstr "%s não alcança o alvo daqui."
+
+msgid "%s picked: click an enemy (or Tab, then Enter). Esc or a right click takes it back."
+msgstr "Ação escolhida: %s. Clique em um inimigo (ou Tab, depois Enter). Esc ou o botão direito desfaz a escolha."
+
+msgid "Pick an action first (1, 2...), then click."
+msgstr "Escolha uma ação primeiro (1, 2...), depois clique."
+
+msgid "Click (or Enter) to use it."
+msgstr "Clique (ou Enter) para usar."
+
+msgid "Their weapon's own blow: %d-%d damage."
+msgstr "O golpe da própria arma: %d-%d de dano."
+
+msgid "Then waits %d turns."
+msgstr "Depois espera %d turnos."
+
+msgid "Not with what they hold."
+msgstr "Não com o que tem nas mãos."
+
+msgid "Already used this battle."
+msgstr "Já usada nesta batalha."
+
+msgid "Ready again in %d turn(s)."
+msgstr "Pronta de novo em %d turno(s)."
+
+msgid "Your turn! Pick an action below (1, 2...), then click an enemy. Blue: move. Amber border: leaving it gives the enemy a free attack. F1 lists every key."
+msgstr "Sua vez! Escolha uma ação abaixo (1, 2...) e clique em um inimigo. Azul: andar. Borda âmbar: sair dali dá ataque livre ao inimigo. F1 mostra todas as teclas."
+
+msgid "From here: %s"
+msgstr "Daqui: %s"
+
+msgid "Picked: click an enemy. Its key again takes it back."
+msgstr "Escolhida: clique em um inimigo. A tecla de novo desfaz a escolha."
+
+msgid "Actions, from the gear in hand: an attack is picked first (and stays picked), the rest happen at once"
+msgstr "Ações, do equipamento nas mãos: um ataque é escolhido primeiro (e continua escolhido); as outras acontecem na hora"
+
+msgid "Use the picked attack; the weapon's own blow walks to the best tile first if it must (asks if the way gives a free attack)"
+msgstr "Usa o ataque escolhido; o golpe da própria arma anda antes até o melhor quadrado, se preciso (pergunta se o caminho dá ataque livre)"
+
+msgid "Use the picked attack on the picked enemy"
+msgstr "Usa o ataque escolhido no inimigo escolhido"
+
+msgid "Close a window; take back the picked attack"
+msgstr "Fecha uma janela; desfaz o ataque escolhido"

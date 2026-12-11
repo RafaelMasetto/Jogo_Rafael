@@ -277,8 +277,10 @@ or just open `project.godot` in an installed Godot 4.7.
   branches the gear in use turns on. Skills that the current gear switches off are greyed out.
   Each branch has a **painted icon** before its name (step 14a); hovering a skill shows the icon beside what it
   does, and the panel under the tree shows it large. A skill with no picture of its own shows its branch's,
-  marked with its tier (I, II, III); the battle abilities (Shield Wall, War Cry, Aimed shot, Shield bash, Wide
-  swing) have their own, also on their buttons in battle and in those buttons' tooltips.
+  marked with its tier (I, II, III); the battle actions (Shield Wall, War Cry, Aimed shot, Shield bash, and the
+  Roundhouse with the old Wide swing's) have their own, also on their buttons in battle and in those buttons'
+  tooltips. (The Techniques branch went with step 17a: its abilities came to the gear, and whoever had learned one
+  got the skill point back when the save loaded.)
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of
   every piece adds up and is taken off every blow received, but the **weight** of everything worn lowers
@@ -461,12 +463,11 @@ the averages next to them). The old sellsword kits (swordsman, spearman, archer)
 menu, stay at level 1. The table is `GameData.KITS` (`"background"`, `"stats"`, `"level"`, `"focus"`).
 
 **They know skills** (step 13b). For each level above the first, a kit's fighter learns one skill that level
-allows, as if it had learned as it grew, and only one its gear uses (`Combatant.learn_as_kit`): at random, the
-techniques its gear can use far likelier (Aimed shot for bowmen, Shield bash with a shield, Wide swing with an
-axe), then its weapon's skills, then its armor's and shield's and its background's and race's, then the roles; never
-the skills that only bring XP. Chiefs keep their War Cry on top. So about two in five level 2 bowmen know Aimed shot
-and two in five chiefs with a shield know Shield bash; Wide swing, at level 6, is rare. Beasts learn nothing. Their
-skills show on their sheet (right click); the AI does not use the techniques yet (step 13c).
+allows, as if it had learned as it grew, and only one its gear uses (`Combatant.learn_as_kit`): at random, its
+weapon's skills likelier, then its armor's and shield's and its background's and race's, then the roles; never
+the skills that only bring XP. Chiefs keep their War Cry on top. Beasts learn nothing. Their skills show on their
+sheet (right click). Their actions come from their gear, as everyone's (step 17a); the AI does not use more than
+the blow, the Shield Wall and the War Cry yet (step 17d).
 `tools/kit_stats.gd -- --skills` lists how many of each kit know each skill.
 
 | Faction | Who fights | What to expect |
@@ -577,30 +578,35 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 | Action | How |
 |---|---|
 | Move | Click a blue tile |
-| Attack | Click an enemy marked in red; out of reach, a click walks to the best tile and strikes (a way past a free attack asks first) |
+| Pick an action (from the gear in hand: the weapon's blow first) | `1`, `2`... or its button at the bottom left (hover one: its AP and what it does). An attack stays picked, also on that fighter's next turns; its key again, `Esc` or a right click takes it back. A stance or a shout (Shield Wall, War Cry) or a Roundhouse happens at once |
+| Attack | With an attack picked, click an enemy (red: those it strikes from here); with the weapon's own blow, an enemy out of reach is walked to first (a way past a free attack asks first). With nothing picked, a click on an enemy only says to pick an action |
 | Pick the next / previous enemy you can strike this turn | `Tab` / `Shift+Tab` |
-| Attack the picked enemy (or the one under the mouse) | `Enter` |
+| Use the picked attack on the picked enemy (or the one under the mouse) | `Enter` |
 | See hit chance / damage | Hover over the enemy (out of reach: the path to strike it from, and the AP left) |
 | Everyone's odds and the enemies' reach | Hold `Alt` |
 | A unit's full sheet (gear, trait, skills, wounds) | Right click on it or on its portrait in the turn order (`Esc` or any click closes it) |
 | Wait (move your turn to the end of the round) | `W` or the *Wait* button |
 | End turn | `Space` or the *End turn* button |
 | Hurry the enemies' and allies' turns | Hold `Space` while they act |
-| Abilities (Shield Wall, War Cry, the Techniques) | `1`, `2`... or the buttons at the bottom left (hover one: its AP and what it does) |
-| An ability with a target (Aimed shot, Shield bash) | its key or button, then click an enemy lit in red; `Esc` or a right click takes it back |
 | Retreat from battle | *Retreat* button (asks for confirmation; `Esc` cancels) |
 | Every battle key | `F1` or the `?` button by the hint |
 
-- **Techniques** (the skill branch of that name) give abilities, used like Shield Wall:
+- **Actions come from the gear** (step 17a, `GameData.ACTIONS`, design in `docs/actions.md`): everyone can use
+  what they hold, with no skill. The weapon's own blow comes first, named by its family (Slash for swords, Thrust
+  for spears, Chop for axes, Bash for maces, Stab for daggers, Shoot for bows and crossbows), its button showing
+  the weapon; then the weapon's other actions, the shield's, and last those a skill gives (War Cry):
 
-  | Ability | Needs | Cost | What it does |
+  | Action | Comes with | Cost | What it does |
   |---|---|---|---|
-  | Aimed shot (level 2) | a bow or crossbow | a shot's AP + 2 | a shot at an enemy in reach at +20% to hit |
-  | Shield bash (level 4) | a shield | 4 AP | 2-5 damage to an enemy next to them whatever the armor, and a push one tile straight back if it is free |
-  | Wide swing (level 6) | an axe | a blow's AP + 1 | a blow at every enemy next to them, each at 10% less to hit |
+  | Aimed shot | a bow | a shot's AP + 2 | a shot at an enemy in reach at +20% to hit |
+  | Roundhouse | the war axe | a blow's AP + 1 | a blow at every enemy next to them, each at 10% less to hit |
+  | Shield Wall | a shield | 4 AP | +15% defense until their next turn |
+  | Shield bash | a shield (the buckler's alone once it comes, 17c) | 4 AP | 2-5 damage to an enemy next to them whatever the armor, and a push one tile straight back if it is free |
+  | War Cry | the War cry skill | 5 AP, once a battle | allies within 3 tiles one step steadier |
 
-  Hovering a lit enemy while picking the target shows the chance (and for a bash, whether there is room to push).
-  With four abilities the buttons drop their key from the label (it is in the tooltip, and still works).
+  An action may wait some turns before it can be used again (a cooldown, set in 17b and 17e) or be once a battle.
+  Hovering an enemy with an attack picked shows that attack's chance (and for a bash, whether there is room to
+  push). With four actions the buttons drop their key from the label (it is in the tooltip, and still works).
 - **Holding `Alt`** shows, over each enemy, the chance to hit them from where your man stands and the damage
   of a blow (a gold frame: he can strike them now), and tints red every tile the enemies could strike on
   their next turn (each walks what its AP allows while keeping enough for a blow, then reaches out with its
@@ -822,11 +828,13 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               each other, features in the middle, the grass share reached, the snow's and
                               desert's own sets, the forest's, hills' and settlement's
                               mixed in, a lair's leavings its faction's own), the battle's
-                              marks (blood capped and seeded, the fallen's dropped weapon)
+                              marks (blood capped and seeded, the fallen's dropped weapon), the actions from the
+                              gear (each weapon's and shield's, their order, costs, reach, cooldowns, once a
+                              battle, the Techniques' points given back)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
-                              hovering names in it, picking an ability's target and four ability buttons fitting,
-                              each with its icon
+                              hovering names in it, the action picked first (nothing without one, key 1 picks the
+                              blow, it stays picked) and four action buttons fitting, each with its icon
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed, the places' painted pictures)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
@@ -1154,8 +1162,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `wolves`, `spiders`) at that strength (0 to 3; default 2)
 - `--allies[=CLASS,CLASS...]`: (standalone battle) allies fight beside the company (`militia`,
   `militia_archer`, `man_at_arms`, or any kit; default two militia and a militia archer)
-- `--skills=ID,ID...`: (standalone battle) everyone in the company knows these skills, to try the abilities:
-  `--skills=aimed_shot,shield_bash,wide_swing`
+- `--skills=ID,ID...`: (standalone battle) everyone in the company knows these skills, to try them:
+  `--skills=war_cry` (the other actions come with the gear)
 - `--vip`: (standalone battle, with `--allies`) the first ally must survive, as an escort's client:
   `--allies=merchant,caravan_guard,caravan_guard --vip`, or a cargo's wagon: `--allies=cargo_wagon --vip`
 - `--battle-climate=C`: (standalone battle) the battlefield's climate: `temperate` (default), `snow` or `desert`
@@ -1257,10 +1265,9 @@ The working list, step by step, is in `docs/todo.md`.
 - **Events with choices and the company's mood** (step 15, `docs/events.md`): happenings on the road, at camp,
   in settlements and after battles, with choices opened by the company's people, chains and a painted picture
   each; the mood is in since 15a (see *Mood*), the events are next.
-- **Combat, part 2**: terrain height, special attacks per weapon (the axe's wide swing, the shield bash,
-  aimed shot), positioning before the fight.
-- **Characters** (step 12, `docs/characters.md`): traits, Prowess and a personal skill pool for every character,
-  skills with their own abilities (aimed shot, shield bash).
+- **Combat, part 2**: terrain height, actions from the gear (step 17: each weapon group its own), positioning
+  before the fight.
+- **Characters** (step 12, `docs/characters.md`): traits, Prowess and a personal skill pool for every character.
 - **New races**: a brainstorm of more unusual, out-of-the-box races.
 - **Final art and sound** (the current art is a placeholder and easy to swap).
 - **Options**: volume, fullscreen, "ironman" mode (a single save, no going back).

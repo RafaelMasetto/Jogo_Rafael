@@ -96,6 +96,26 @@ shield later. Each needs art, made as the art rules say.
   step 18). The left hand stays for shields until then.
 - **The cooldowns' lengths** are set by balancing (17e), not in advance; 17b gives each a first guess.
 
+## Built in 17a (2026-12-10)
+
+- `GameData.ACTIONS` (name, label, kind, AP, hit, reach, cooldown, once), `FAMILY_ACTIONS`, `SHIELD_ACTIONS`, an
+  item's own `"actions"`, `Combatant.action_ids()` (the right hand's, the shield's, then the skills': War Cry).
+- **How picking works:** a key or button picks an attack; it stays picked for that fighter, from one turn to the
+  next, until another is picked or it is taken back (its key again, `Esc`, a right click). A click on an enemy, or
+  `Enter` on the one `Tab` chose, then uses it; with nothing picked a click only says to pick one. The weapon's own
+  blow walks to an enemy out of reach first (step 7b's move and strike); the other attacks strike from where the
+  fighter stands. Stances, shouts and the Roundhouse need no target: they happen at once. Red tiles show who the
+  picked attack strikes from here (nothing picked: the blow's).
+- The plain blows are named by family (Slash, Thrust, Chop, Bash, Stab, Shoot; beasts Bite), their buttons
+  showing the weapon until the painted icons (17f).
+- For now the common shields keep the Shield bash (the buckler, which takes it, comes in 17c; the Shove in 17b),
+  the crossbow has only its shot (Point blank in 17b), and the Roundhouse is on the war axe (the woodcutter's
+  axe joins it in 17c). One-handed axes lost the Wide swing they had with the skill.
+- Cooldowns and once-a-battle are in the model (War Cry is once a battle through it); no action has a cooldown
+  yet: 17b gives the first guesses.
+- The Techniques branch is gone; a save that had one of its skills gives the point back on loading (no new save
+  version: the retired ids themselves say it, `GameData.RETIRED_SKILLS`).
+
 ## Open questions
 
 1. Which accessories get actions, and when?

@@ -119,7 +119,9 @@ renamed **Skills** ("Habilidades"); the save keeps reading the old field. (The s
   the background's suggested branches three times as likely, at least five first-tier skills; only the level gates
   a skill. Kits (enemies, allies) have no pool.
 - Built in 12f: a Techniques branch of three ability skills (Aimed shot, Shield bash, Wide swing), used in battle
-  like Shield Wall; targeted ones are picked on the board. Painted icons and unlearning wait.
+  like Shield Wall; targeted ones are picked on the board. Painted icons and unlearning wait. Step 17a took the
+  branch away again: its three abilities became actions of the gear (Aimed shot on bows, Shield bash on shields,
+  Wide swing as the war axe's Roundhouse; `docs/actions.md`), and whoever had learned one got its point back.
 
 ## Older saves
 

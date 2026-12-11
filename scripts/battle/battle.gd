@@ -103,8 +103,6 @@ var _alt_shown := false
 var _queue_hover: BattleUnit = null
 ## The enemy Tab picked: shown as if hovered until the mouse moves; Enter attacks it.
 var _key_target: BattleUnit = null
-## The ability waiting for its target (step 12f: an Aimed shot or a Shield bash), or "".
-var _aiming := ""
 ## Engine.time_scale when the battle began (--speed, or a test's): the animation speed multiplies it, and it
 ## comes back when the battle ends.
 var _base_time_scale := 1.0
@@ -412,6 +410,7 @@ func _next_turn() -> void:
 	current.ap = current.data.max_ap
 	current.free_steps = turn_free_steps(current)
 	current.set_shield_wall(false)  # the wall only lasts until its user's next turn
+	count_down_cooldowns(current)
 	current.set_active(true)
 	grid.set_active_cell(current.cell)
 	hud.update_queue(current, turn_queue)
@@ -456,7 +455,6 @@ func _next_turn() -> void:
 func _end_turn() -> void:
 	if state == State.ENDED:
 		return
-	_aiming = ""
 	if current != null:
 		current.set_active(false)
 	reachable = {}
@@ -540,14 +538,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_hover()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_on_board_click(_mouse_cell())
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and _aiming != "":
-		_cancel_aiming()  # a right click takes the ability back, before it opens any sheet
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and picked_action() != "":
+		_cancel_aiming()  # a right click takes the picked action back, before it opens any sheet
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		# Anyone's full sheet, at any moment: it changes nothing in the fight.
 		var who := unit_at(_mouse_cell())
 		if who != null and state != State.ENDED:
 			hud.open_sheet(who)
-	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and _aiming != "":
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and picked_action() != "" \
+			and state == State.PLAYER_INPUT and not hud.is_dialog_open():
 		_cancel_aiming()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -574,21 +573,9 @@ func _mouse_cell() -> Vector2i:
 func _on_board_click(cell: Vector2i) -> void:
 	if state != State.PLAYER_INPUT or not grid.in_bounds(cell) or hud.is_dialog_open():
 		return
-	if _aiming != "":
-		# Picking the ability's target: a lit enemy uses it; anywhere else takes it back.
-		var picked := unit_at(cell)
-		if picked != null and ability_targets(current, _aiming).has(picked):
-			var id := _aiming
-			_aiming = ""
-			state = State.BUSY
-			await use_ability(current, id, picked)
-			_after_player_action()
-		else:
-			_cancel_aiming()
-		return
 	var target := unit_at(cell)
 	if target != null and target.team != current.team:
-		_strike(target)
+		_strike(target)  # with the picked action; none picked, it only says so
 		return
 	if target == null and reachable.has(cell) and cell != current.cell:
 		state = State.BUSY
@@ -596,15 +583,34 @@ func _on_board_click(cell: Vector2i) -> void:
 		_after_player_action()
 
 
-## Attacks "target" on the player's order: at once if it is in reach, otherwise after walking to the best
-## tile to strike from (strike_plan). A way that gives an enemy a free attack asks first.
+## The attack the player picked for the acting unit (step 17a), if it still has it; "" if none.
+func picked_action() -> String:
+	if current == null or current.picked == "" or not current.data.action_ids().has(current.picked):
+		return ""
+	return current.picked
+
+
+## Attacks "target" with the picked action, on the player's order: at once if it is in reach, otherwise (a plain
+## blow only) after walking to the best tile to strike from (strike_plan). A way that gives an enemy a free attack
+## asks first. With no action picked, it only says to pick one (the owner's rule: the action first, then the target).
 func _strike(target: BattleUnit) -> void:
 	if state != State.PLAYER_INPUT or hud.is_dialog_open() or target == null or not units.has(target):
 		return
-	if can_attack(current, target, current.cell):
+	var id := picked_action()
+	if id == "":
+		hud.set_hint(tr("Pick an action first: its button below, or its key (1, 2...). Then click the enemy."))
+		return
+	if ability_targets(current, id).has(target):
+		var reason := ability_block_reason(current, id)
+		if reason != "":
+			hud.set_hint(reason)
+			return
 		state = State.BUSY
-		await perform_attack(current, target)
+		await use_ability(current, id, target)
 		_after_player_action()
+		return
+	if not is_plain(id):
+		hud.set_hint(tr("%s cannot reach them from here.") % GameData.action_name(id))
 		return
 	var plan := strike_plan(current, target)
 	if plan.is_empty():
@@ -634,10 +640,17 @@ func _move_and_strike(target: BattleUnit, plan: Dictionary) -> void:
 
 
 ## The enemies "u" can strike this turn, the best first: those in reach now (by hit chance), then those it
-## can walk to first (by the chance from there). What Tab cycles through.
+## can walk to first (by the chance from there). What Tab cycles through. With an action other than the plain blow
+## picked (step 17a): the enemies that action reaches from here, by its chance.
 func strike_targets(u: BattleUnit) -> Array:
 	var now: Array = []
 	var later: Array = []
+	var id := u.picked if u != null and u.data.action_ids().has(u.picked) else ""
+	if id != "" and not is_plain(id):
+		for e in ability_targets(u, id):
+			now.append([e, ability_chance(u, id, e)])
+		now.sort_custom(func(a, b): return a[1] > b[1])
+		return now.map(func(pair): return pair[0])
 	for e in enemies_of(u):
 		var enemy: BattleUnit = e
 		if can_attack(u, enemy, u.cell):
@@ -670,7 +683,7 @@ func _cycle_target(step: int) -> void:
 	_update_hover()
 
 
-## Enter: attacks the enemy Tab picked, or else the one under the mouse.
+## Enter: attacks the enemy Tab picked, or else the one under the mouse, with the picked action (_strike).
 func _on_enter() -> void:
 	if state != State.PLAYER_INPUT or hud.is_dialog_open():
 		return
@@ -724,18 +737,21 @@ func _on_retreat_requested() -> void:
 	await _retreat()
 
 
-## Ability button (or key 1, 2...) on the player's turn.
+## Action button (or key 1, 2...) on the player's turn. An attack is picked (step 17a): it stays picked, also on
+## that fighter's next turns, until another is picked or it is taken back (its key again, Esc, a right click); a
+## click on an enemy then uses it. The rest (a stance, a shout, a Roundhouse) happen at once.
 func _on_ability_requested(id: String) -> void:
-	if state != State.PLAYER_INPUT or hud.is_dialog_open() or not can_use_ability(current, id):
+	if state != State.PLAYER_INPUT or hud.is_dialog_open() or not current.data.action_ids().has(id):
 		return
 	if ability_needs_target(id):
-		# First the target: the enemies it can reach light up in red.
-		_aiming = id
-		_key_target = null
-		grid.set_highlights([], ability_targets(current, id).map(func(e): return e.cell), {})
-		var name: String = abilities_for(current).filter(func(a): return a["id"] == id)[0]["name"]
-		hud.set_hint(tr("%s: click an enemy lit in red. Esc or a right click takes it back.") % name)
-		_update_hover()
+		if picked_action() == id:
+			_cancel_aiming()
+			return
+		current.picked = id  # the enemy Tab chose stays chosen: Enter then strikes it with this
+		_refresh_player_view()
+		hud.set_hint(tr("%s picked: click an enemy (or Tab, then Enter). Esc or a right click takes it back.") % GameData.action_name(id))
+		return
+	if not can_use_ability(current, id):
 		return
 	state = State.BUSY
 	await use_ability(current, id)
@@ -762,15 +778,27 @@ func _refresh_player_view() -> void:
 	reachable = move_flood(current, move_steps(current, current.ap))
 	var move_cells: Array = reachable.keys()
 	move_cells.erase(current.cell)
+	# In red: the enemies the picked attack strikes from here (none picked: the plain blow's).
 	var attack_cells: Array = []
-	for e in enemies_of(current):
-		if can_attack(current, e, current.cell):
-			attack_cells.append(e.cell)
+	var id := picked_action()
+	if id != "" and not is_plain(id):
+		if ability_ap(current, id) <= current.ap:
+			attack_cells = ability_targets(current, id).map(func(e): return e.cell)
+	else:
+		for e in enemies_of(current):
+			if can_attack(current, e, current.cell):
+				attack_cells.append(e.cell)
 	grid.set_highlights(move_cells, attack_cells, danger)
 	grid.set_active_cell(current.cell)
 	var abilities := abilities_for(current)
 	for a in abilities:
 		a["reason"] = ability_block_reason(current, a["id"])
+		a["picked"] = a["id"] == id
+		# An attack can be picked even when it cannot strike from here yet (it waits for a target, or a plain blow
+		# walks first): why it cannot strike now is only a note on its button.
+		if a["target"] and not current.is_fleeing():
+			a["note"] = a["reason"]
+			a["reason"] = ""
 	hud.set_abilities(abilities)
 	hud.refresh()
 	_refresh_overlay()
@@ -832,19 +860,6 @@ func _update_hover() -> void:
 	# The enemy Tab picked stands in for the mouse; its tooltip sits by it.
 	var cell := _key_target.cell if _key_target != null else _mouse_cell()
 	var anchor := board_origin + _key_target.position + Vector2(24, -70) if _key_target != null else Vector2(-1, -1)
-	if _aiming != "" and state == State.PLAYER_INPUT and grid.in_bounds(cell):
-		# Picking an ability's target: the odds on a lit enemy, nothing else.
-		var picked := unit_at(cell)
-		if picked != null and ability_targets(current, _aiming).has(picked):
-			grid.set_hover(cell, [])
-			var line := tr("%s: %d%% to hit.") % [picked.data.display_name, ability_chance(current, _aiming, picked)]
-			if _aiming == "shield_bash":
-				line += "\n" + (tr("A hit pushes them one tile back.") if push_cell(current, picked) != NO_CELL else tr("Nowhere to push them: a hit only hurts."))
-			hud.set_tooltip(line + "\n" + tr("Click to use it."), anchor)
-		else:
-			grid.set_hover(Vector2i(-1, -1), [])
-			hud.set_tooltip("")
-		return
 	if not grid.in_bounds(cell):
 		grid.set_hover(Vector2i(-1, -1), [])
 		hud.set_tooltip("")
@@ -861,7 +876,10 @@ func _update_hover() -> void:
 	var path: Array = []
 	var risky: Array = []
 	if state == State.PLAYER_INPUT and current != null:
-		if hovered != null and hovered.team != current.team:
+		var id := picked_action()
+		if hovered != null and hovered.team != current.team and id != "" and not is_plain(id):
+			tip = _action_tooltip(current, id, hovered)  # step 17a: the picked action's odds
+		elif hovered != null and hovered.team != current.team:
 			var plan := {} if can_attack(current, hovered, current.cell) else strike_plan(current, hovered)
 			if not plan.is_empty():
 				path = plan["path"]
@@ -872,6 +890,8 @@ func _update_hover() -> void:
 				if not in_range(current, hovered.cell, current.cell) and current.ap >= current.data.attack_ap() \
 						and not current.is_fleeing():
 					tip += "\n" + tr("Out of reach this turn.")
+			if id == "" and not current.is_fleeing():
+				tip += "\n" + tr("Pick an action first (1, 2...), then click.")
 		elif hovered == null and reachable.has(cell) and cell != current.cell:
 			path = BattleGrid.path_to(reachable, cell)
 			var cost := move_cost(current, path.size())
@@ -889,6 +909,25 @@ func _update_hover() -> void:
 				tip += "\n" + tr("Free attack from: %s\nIf it hits, the move is interrupted.") % ", ".join(parts)
 	grid.set_hover(cell, path, risky)
 	hud.set_tooltip(tip, anchor)
+
+
+## The picked action (other than the plain blow) over an enemy: its chance, and whether it reaches them from here.
+func _action_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
+	var name := GameData.action_name(id)
+	if not ability_targets(u, id).has(target):
+		return "%s\n%s" % [target.data.display_name, tr("%s cannot reach them from here.") % name]
+	var lines: Array = ["%s: %s" % [name, target.data.display_name]]
+	lines.append(tr("Hit chance: %d%%") % ability_chance(u, id, target))
+	if id == "shield_bash":
+		lines.append(tr("A hit pushes them one tile back.") if push_cell(u, target) != NO_CELL else tr("Nowhere to push them: a hit only hurts."))
+	else:
+		var dmg := damage_range(u, target)
+		lines.append(tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp])
+	var reason := ability_block_reason(u, id)
+	lines.append(tr("Cost: %d AP") % ability_ap(u, id) if reason == "" else reason)
+	if reason == "":
+		lines.append(tr("Click (or Enter) to use it."))
+	return "\n".join(lines)
 
 
 ## An enemy out of reach, but not for long: the way there (drawn as the path), the odds from the tile
@@ -1636,65 +1675,85 @@ func _retreat() -> void:
 	_check_battle_end()
 
 
-# --- abilities
+# --- actions (step 17a; the gear brings them: GameData.ACTIONS, docs/actions.md)
 
-## Abilities the unit has (usable now or not), in the order of the buttons and keys 1, 2...
-## Each one: {"id", "name", "short", "ap", "desc"}.
+## The actions the unit has (usable now or not), in the order of the buttons and keys 1, 2...: the weapon's (its
+## plain blow first), the shield's, then the skills' (Unit.data.action_ids). Each one: {"id", "name", "short",
+## "ap", "desc", "target" (true: picked first, then an enemy on the board), "item" (a plain blow: the weapon, whose
+## picture its button shows)}.
 func abilities_for(u: BattleUnit) -> Array:
 	var list: Array = []
-	if u == null:
+	if u == null or u.data == null:
 		return list
-	if u.data.has_shield():
-		list.append({"id": "shield_wall", "name": tr("Shield Wall"), "short": tr("Wall"), "ap": shield_wall_ap(u),
-			"desc": tr("+%d%% defense (melee and ranged) until their next turn.") % shield_wall_bonus(u)})
-	if u.data.has_skill("war_cry"):
-		list.append({"id": "war_cry", "name": tr("War Cry"), "short": tr("Cry"), "ap": GameData.WAR_CRY_AP,
-			"desc": tr("They and allies within %d tiles improve one step of morale. Once per battle.") % GameData.WAR_CRY_RANGE})
-	# Techniques (step 12f): "target" true means a target is picked on the board before it happens.
-	if u.data.has_skill("aimed_shot") and u.data.weapon()["ranged"]:
-		list.append({"id": "aimed_shot", "name": tr("Aimed shot"), "short": tr("Aimed"), "ap": ability_ap(u, "aimed_shot"), "target": true,
-			"desc": tr("A careful shot at an enemy in reach: +%d%% to hit.") % GameData.AIMED_SHOT_HIT})
-	if u.data.has_skill("shield_bash") and u.data.has_shield():
-		list.append({"id": "shield_bash", "name": tr("Shield bash"), "short": tr("Bash"), "ap": ability_ap(u, "shield_bash"), "target": true,
-			"desc": tr("Strikes an enemy next to them with the shield: %d-%d damage whatever the armor, and a push one tile back if it is free.") % [GameData.SHIELD_BASH_DAMAGE.x, GameData.SHIELD_BASH_DAMAGE.y]})
-	if u.data.has_skill("wide_swing") and u.data.weapon_family() == "axe":
-		list.append({"id": "wide_swing", "name": tr("Wide swing"), "short": tr("Swing"), "ap": ability_ap(u, "wide_swing"),
-			"desc": tr("Strikes every enemy next to them, each at %d%% less to hit.") % -GameData.WIDE_SWING_HIT})
+	for id in u.data.action_ids():
+		if not GameData.ACTIONS.has(id):
+			continue
+		var a: Dictionary = GameData.ACTIONS[id]
+		list.append({"id": id, "name": tr(str(a["name"])), "short": tr(str(a["short"])), "ap": ability_ap(u, id),
+			"target": ability_needs_target(id), "desc": action_desc(u, id),
+			"item": u.data.gear("right_hand") if a.get("plain", false) else ""})
 	return list
+
+
+## What the action does, for its button's tooltip.
+func action_desc(u: BattleUnit, id: String) -> String:
+	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	var text := ""
+	match id:
+		"shield_wall":
+			text = tr("+%d%% defense (melee and ranged) until their next turn.") % shield_wall_bonus(u)
+		"war_cry":
+			text = tr("They and allies within %d tiles improve one step of morale. Once per battle.") % GameData.WAR_CRY_RANGE
+		"aimed_shot":
+			text = tr("A careful shot at an enemy in reach: +%d%% to hit.") % GameData.AIMED_SHOT_HIT
+		"shield_bash":
+			text = tr("Strikes an enemy next to them with the shield: %d-%d damage whatever the armor, and a push one tile back if it is free.") % [GameData.SHIELD_BASH_DAMAGE.x, GameData.SHIELD_BASH_DAMAGE.y]
+		"roundhouse":
+			text = tr("Strikes every enemy next to them, each at %d%% less to hit.") % -GameData.ROUNDHOUSE_HIT
+		_:
+			if a.get("plain", false):
+				var raw := u.data.weapon_damage()
+				text = tr("Their weapon's own blow: %d-%d damage.") % [raw.x, raw.y]
+	if a.has("cooldown"):
+		text += " " + tr("Then waits %d turns.") % int(a["cooldown"])
+	return text
 
 
 func shield_wall_ap(u: BattleUnit) -> int:
 	return GameData.SHIELD_WALL_AP - (2 if u.data.has_skill("shieldbearer") else 0)
 
 
-## What a technique costs: an Aimed shot and a Wide swing cost a blow and a little more; a Shield bash is fixed.
+## What an action costs: its own AP, or the weapon's blow and a little more ("ap_extra"; a plain blow is the
+## weapon's blow). The Shieldbearer's wall is cheaper.
 func ability_ap(u: BattleUnit, id: String) -> int:
-	match id:
-		"aimed_shot":
-			return u.data.attack_ap() + GameData.AIMED_SHOT_EXTRA_AP
-		"wide_swing":
-			return u.data.attack_ap() + GameData.WIDE_SWING_EXTRA_AP
-		"shield_bash":
-			return GameData.SHIELD_BASH_AP
-		"shield_wall":
-			return shield_wall_ap(u)
-		"war_cry":
-			return GameData.WAR_CRY_AP
-	return 0
+	if id == "shield_wall":
+		return shield_wall_ap(u)
+	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	if a.has("ap"):
+		return int(a["ap"])
+	return u.data.attack_ap() + int(a.get("ap_extra", 0))
 
 
-## Abilities that need a target picked on the board.
+## Actions that need a target picked on the board: the attacks.
 func ability_needs_target(id: String) -> bool:
-	return id == "aimed_shot" or id == "shield_bash"
+	return str(GameData.ACTIONS.get(id, {}).get("kind", "")) == "attack"
 
 
-## Who an ability can be used on: an Aimed shot any enemy in reach; a Shield bash or a Wide swing the enemies next
-## to them.
+## Whether it is the weapon's own blow, which may walk to its target first (strike_plan).
+static func is_plain(id: String) -> bool:
+	return bool(GameData.ACTIONS.get(id, {}).get("plain", false))
+
+
+## Who an action can be used on now, from where they stand: an attack of the weapon's reach any enemy it reaches;
+## one "adjacent" (Shield bash) or one "around" (Roundhouse) the enemies next to them.
 func ability_targets(u: BattleUnit, id: String) -> Array:
-	match id:
-		"aimed_shot":
-			return enemies_of(u).filter(func(e): return can_attack(u, e, u.cell))
-		"shield_bash", "wide_swing":
+	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	match str(a.get("kind", "")):
+		"attack":
+			if str(a.get("reach", "weapon")) == "adjacent":
+				return enemies_of(u).filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) == 1)
+			return enemies_of(u).filter(func(e): return e.is_alive() and reaches(u, e.cell, u.cell))
+		"around":
 			return enemies_of(u).filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) == 1)
 	return []
 
@@ -1708,47 +1767,47 @@ func push_cell(u: BattleUnit, target: BattleUnit) -> Vector2i:
 	return dest
 
 
-## Why the ability cannot be used now ("" = it can).
+## Why the action cannot be used now ("" = it can). An attack with no target in reach can still be picked (it
+## waits for one, see _on_ability_requested); this says why it cannot strike from here.
 func ability_block_reason(u: BattleUnit, id: String) -> String:
 	if u == null or u.is_fleeing():
 		return tr("Fleeing units don't obey.")
-	match id:
-		"shield_wall":
-			if not u.data.has_shield():
-				return tr("Needs a shield.")
-			if u.shield_wall:
-				return tr("The wall is already up.")
-			if u.ap < shield_wall_ap(u):
-				return tr("Not enough AP (needs %d).") % shield_wall_ap(u)
-		"war_cry":
-			if not u.data.has_skill("war_cry"):
-				return tr("Needs the War Cry skill.")
-			if u.cried:
-				return tr("Already shouted this battle.")
-			if u.ap < GameData.WAR_CRY_AP:
-				return tr("Not enough AP (needs %d).") % GameData.WAR_CRY_AP
+	if not GameData.ACTIONS.has(id) or not u.data.action_ids().has(id):
+		if id == "war_cry":
+			return tr("Needs the War Cry skill.")
+		if GameData.SHIELD_ACTIONS.has(id):
+			return tr("Needs a shield.")
+		return tr("Not with what they hold.")
+	var a: Dictionary = GameData.ACTIONS[id]
+	if a.get("once", false) and u.spent.has(id):
+		return tr("Already shouted this battle.") if id == "war_cry" else tr("Already used this battle.")
+	if int(u.cooldowns.get(id, 0)) > 0:
+		return tr("Ready again in %d turn(s).") % int(u.cooldowns[id])
+	if id == "shield_wall" and u.shield_wall:
+		return tr("The wall is already up.")
+	if u.ap < ability_ap(u, id):
+		return tr("Not enough AP (needs %d).") % ability_ap(u, id)
+	match str(a["kind"]):
+		"attack", "around":
+			if ability_targets(u, id).is_empty():
+				var near: bool = a["kind"] == "around" or str(a.get("reach", "weapon")) == "adjacent"
+				return tr("No enemy next to them.") if near else tr("No enemy in reach.")
+		"shout":
 			if war_cry_targets(u).is_empty():
 				return tr("Nobody nearby is shaken or fleeing.")
-		"aimed_shot", "shield_bash", "wide_swing":
-			if not u.data.has_skill(id):
-				return tr("Needs the skill.")
-			if id == "aimed_shot" and not u.data.weapon()["ranged"]:
-				return tr("Needs a bow or crossbow.")
-			if id == "shield_bash" and not u.data.has_shield():
-				return tr("Needs a shield.")
-			if id == "wide_swing" and u.data.weapon_family() != "axe":
-				return tr("Needs an axe.")
-			if u.ap < ability_ap(u, id):
-				return tr("Not enough AP (needs %d).") % ability_ap(u, id)
-			if ability_targets(u, id).is_empty():
-				return tr("No enemy in reach.") if id == "aimed_shot" else tr("No enemy next to them.")
-		_:
-			return tr("Unknown ability.")
 	return ""
 
 
 func can_use_ability(u: BattleUnit, id: String) -> bool:
 	return ability_block_reason(u, id) == ""
+
+
+## At the start of the unit's turn: each action waiting out its cooldown waits a turn less.
+func count_down_cooldowns(u: BattleUnit) -> void:
+	for id in u.cooldowns.keys():
+		u.cooldowns[id] = int(u.cooldowns[id]) - 1
+		if int(u.cooldowns[id]) <= 0:
+			u.cooldowns.erase(id)
 
 
 ## Who the War Cry reaches: the shouter and allies within WAR_CRY_RANGE tiles whose morale is not steady.
@@ -1758,24 +1817,31 @@ func war_cry_targets(u: BattleUnit) -> Array:
 		and BattleGrid.manhattan(o.cell, u.cell) <= GameData.WAR_CRY_RANGE)
 
 
-## "target": the enemy picked for an Aimed shot or a Shield bash (it must be one of ability_targets).
+## Uses the action. "target": the enemy picked for an attack (it must be one of ability_targets). A plain blow is
+## perform_attack; the rest pay their AP here and start their cooldown, or are spent for the battle.
 func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 	if not can_use_ability(u, id):
 		return
 	if ability_needs_target(id) and not ability_targets(u, id).has(target):
 		return
+	if is_plain(id):
+		await perform_attack(u, target)
+		return
+	var a: Dictionary = GameData.ACTIONS[id]
 	grid.clear_highlights()
 	grid.set_hover(Vector2i(-1, -1), [])
 	hud.set_tooltip("")
+	u.ap -= ability_ap(u, id)
+	if a.get("once", false):
+		u.spent.append(id)
+	if a.has("cooldown"):
+		u.cooldowns[id] = int(a["cooldown"])
 	match id:
 		"shield_wall":
-			u.ap -= shield_wall_ap(u)
 			u.set_shield_wall(true)
 			_float_text(u, tr("Shield Wall!"), Color(0.7, 0.85, 1.0), 26.0)
 			hud.log_message(tr("%s raises the shield and stands firm (+%d%% defense).") % [_name_bb(u), shield_wall_bonus(u)])
 		"war_cry":
-			u.ap -= GameData.WAR_CRY_AP
-			u.cried = true
 			_float_text(u, tr("War Cry!"), Color(1.0, 0.85, 0.4), 26.0)
 			hud.log_message(tr("%s lets out a [color=#f0d070]war cry[/color]!") % _name_bb(u))
 			for o in war_cry_targets(u):
@@ -1783,19 +1849,17 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 				if o != u:
 					_float_text(o, tr("Courage!"), Color(0.6, 0.9, 0.55), 26.0)
 				hud.log_message("%s [color=#a0e090]%s[/color]" % [_name_bb(o), tr("is now %s.") % GameData.morale_name(o.morale, o.data.is_female()).to_lower()])
-		"aimed_shot":
-			u.ap -= ability_ap(u, id)
-			_float_text(u, tr("Aimed shot!"), Color(0.85, 0.9, 1.0), 26.0)
-			await _resolve_attack(u, target, false, GameData.AIMED_SHOT_HIT)
 		"shield_bash":
-			u.ap -= ability_ap(u, id)
 			await _shield_bash(u, target)
-		"wide_swing":
-			u.ap -= ability_ap(u, id)
-			_float_text(u, tr("Wide swing!"), Color(1.0, 0.78, 0.35), 26.0)
-			for e in ability_targets(u, id):
-				if units.has(e) and e.is_alive() and u.is_alive():
-					await _resolve_attack(u, e, false, GameData.WIDE_SWING_HIT)
+		_:
+			_float_text(u, tr(str(a["name"])) + "!", Color(1.0, 0.82, 0.45), 26.0)
+			var hit := int(a.get("hit", 0))
+			if a["kind"] == "around":
+				for e in ability_targets(u, id):
+					if units.has(e) and e.is_alive() and u.is_alive():
+						await _resolve_attack(u, e, false, hit)
+			else:
+				await _resolve_attack(u, target, false, hit)
 	hud.refresh()
 	await get_tree().create_timer(0.35).timeout
 
@@ -2106,21 +2170,18 @@ func enemies_fleeing_on_field() -> int:
 	return units.filter(func(u): return u.team == GameData.TEAM_ENEMY and u.is_fleeing()).size()
 
 
-## Takes back the ability waiting for its target: the turn goes on as before.
+## Takes back the picked action (step 17a): the turn goes on as before, with no action picked.
 func _cancel_aiming() -> void:
-	_aiming = ""
+	if current != null:
+		current.picked = ""
 	if state != State.PLAYER_INPUT:
 		return
 	hud.set_player_controls(true, _can_wait(current))
 	_refresh_player_view()
 
 
-## The chance an ability gives against a target (for the tooltip while aiming).
+## The chance an action gives against a target, from where they stand: the blow's, with the action's "hit".
 func ability_chance(u: BattleUnit, id: String, target: BattleUnit) -> int:
+	var hit := int(GameData.ACTIONS.get(id, {}).get("hit", 0))
 	var chance := hit_chance(u, target, u.cell)
-	match id:
-		"aimed_shot":
-			chance = clampi(chance + GameData.AIMED_SHOT_HIT, 5, 95)
-		"wide_swing":
-			chance = clampi(chance + GameData.WIDE_SWING_HIT, 5, 95)
-	return chance
+	return clampi(chance + hit, 5, 95) if hit != 0 else chance

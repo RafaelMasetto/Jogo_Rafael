@@ -38,9 +38,10 @@ static func skill_mark(id: String) -> int:
 	return GameData.skill_tier(id)
 
 
-## A battle ability's picture: Shield Wall is no skill, the others are.
+## A battle action's painted picture (its "icon" in GameData.ACTIONS: the Roundhouse borrows the Wide swing's), or
+## null: a plain blow has none yet (the battle shows its weapon; painted ones come with step 17f).
 static func ability_icon(id: String) -> Texture2D:
-	return picture(id) if picture(id) != null else skill_icon(id)
+	return picture(str(GameData.ACTIONS.get(id, {}).get("icon", "")))
 
 
 ## The icon drawn at `px` pixels, with the tier mark (0 = none). An empty box of that size when there is no

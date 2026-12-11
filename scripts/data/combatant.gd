@@ -905,15 +905,14 @@ func change_mood(amount: int, kind := "") -> int:
 ## Skills no kit's fighter picks: they only bring XP, which enemies and allies never earn.
 const KIT_SKIPS := ["quick_learner", "calm_mind", "adaptable"]
 ## How much likelier a kit's fighter picks a skill, by what it is (see _kit_skill_weight).
-const KIT_WEIGHT_TECHNIQUE := 8
 const KIT_WEIGHT_WEAPON := 3
 const KIT_WEIGHT_GEAR := 2
 const KIT_WEIGHT_OWN := 2
 
 
 ## A kit's fighter spends its skill points (step 13b), one level up at a time as if it had learned as it grew: at
-## each level, one skill that level allows, which works with what it carries (skill_active, technique_fits), chosen
-## at random with the techniques its gear can use far likelier, then its weapon's skills, then its armor's and
+## each level, one skill that level allows, which works with what it carries (skill_active), chosen
+## at random with its weapon's skills likelier, then its armor's and
 ## shield's and its background's and race's, then the roles. Beasts and objects learn nothing (see create).
 func learn_as_kit(rng: RandomNumberGenerator) -> void:
 	var first := level - skill_points + 1
@@ -934,14 +933,12 @@ func learn_as_kit(rng: RandomNumberGenerator) -> void:
 
 func _kit_can_pick(id: String, at_level: int) -> bool:
 	return not has_skill(id) and not KIT_SKIPS.has(id) and skill_level(id) <= at_level \
-		and branch_open(GameData.skill_branch(id)) and skill_active(id) and technique_fits(id)
+		and branch_open(GameData.skill_branch(id)) and skill_active(id)
 
 
 func _kit_skill_weight(id: String) -> int:
 	var branch := GameData.skill_branch(id)
 	var b: Dictionary = GameData.SKILL_BRANCHES.get(branch, {})
-	if branch == "techniques":
-		return KIT_WEIGHT_TECHNIQUE
 	if b.has("background") or b.has("race"):
 		return KIT_WEIGHT_OWN
 	match str(b.get("group", "")):
@@ -952,17 +949,17 @@ func _kit_skill_weight(id: String) -> int:
 	return 1
 
 
-## Can they use this technique with what they carry? (Aimed shot a bow or crossbow, Shield bash a shield, Wide
-## swing an axe; see Battle.ability_block_reason.) Every other skill fits.
-func technique_fits(id: String) -> bool:
-	match id:
-		"aimed_shot":
-			return bool(weapon().get("ranged", false))
-		"shield_bash":
-			return has_shield()
-		"wide_swing":
-			return weapon_family() == "axe"
-	return true
+## What they can do in battle (step 17a), in the order of the buttons: the right hand's actions (the plain blow
+## first), then the shield's, then those their skills give (War cry). No repeats.
+func action_ids() -> Array:
+	var ids: Array = []
+	for id in GameData.item_actions(gear("right_hand")) + (GameData.item_actions(gear("left_hand")) if has_shield() else []):
+		if not ids.has(id):
+			ids.append(id)
+	for id in GameData.SKILL_ACTIONS:
+		if has_skill(id) and not ids.has(id):
+			ids.append(id)
+	return ids
 
 
 func skill_names() -> String:
@@ -1181,15 +1178,18 @@ static func from_dict(d: Dictionary) -> Combatant:
 	# Skills: only known ids, no repeats. Saves before version 24 call them "talents" and "talent_points"; saves
 	# without any (version 3 or older) get 1 point per level already gained, to choose now.
 	var saved_skills = d.get("skills", d.get("talents", []))
+	var refunded := 0
 	if saved_skills is Array:
 		for id in saved_skills:
 			if GameData.SKILLS.has(str(id)) and not m.skills.has(str(id)):
 				m.skills.append(str(id))
+			elif GameData.RETIRED_SKILLS.has(str(id)):
+				refunded += 1  # a technique of step 12f: its action came to the gear (17a), its point comes back
 	if d.has("talent_points") and not d.has("skill_points"):
 		m.skill_points = int(d["talent_points"])
 	elif not d.has("skill_points"):
 		m.skill_points = maxi(0, m.level - 1 - m.skills.size())
-	m.skill_points = maxi(0, m.skill_points)
+	m.skill_points = maxi(0, m.skill_points) + refunded
 	m.mood = clampi(m.mood, 0, Mood.MAX)  # saves before version 25 have none: Mood.START
 	# Skill pool (version 24 on). Older saves of the company draw one now, seeded by the name, holding every skill
 	# they already learned (a skill of another background or race they could learn before stays theirs).

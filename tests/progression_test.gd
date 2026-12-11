@@ -363,7 +363,7 @@ func _test_accessories() -> void:
 	# The raider chief wears the amulet and is as brave as before it (class Resolve 50 + 10).
 	_check(GameData.kit_stat_mid("raider_chief", "resolve") == 50, "the chief's Resolve range is around 50")
 	var chief := Combatant.create("raider_chief", rng, true)
-	_check(chief.gear("accessory") == "bone_amulet" and chief.current_resolve() == chief.resolve + 10 + chief.trait_mod("resolve"), "the raider chief wears a bone amulet")
+	_check(chief.gear("accessory") == "bone_amulet" and chief.current_resolve() == chief.resolve + 10 + chief.skill_mod("resolve"), "the raider chief wears a bone amulet")
 
 	# Only the strongest warbands carry medallions, now and then.
 	var medallions := 0
@@ -421,10 +421,12 @@ func _test_icons_and_missing_art() -> void:
 	# marked with its tier, unless it has its own.
 	var no_icon: Array = GameData.SKILL_BRANCHES.keys().filter(func(b): return SkillIcons.picture(b) == null)
 	_check(no_icon.is_empty(), "every skill branch has its icon (missing: %s)" % ", ".join(no_icon))
-	for id in ["shield_wall", "war_cry", "aimed_shot", "shield_bash", "wide_swing"]:
+	# Step 17a: the actions that are more than a plain blow keep 12f's painted icons (the plain blows show the weapon).
+	for id in GameData.ACTIONS:
+		if Battle.is_plain(id):
+			continue
 		var pic := SkillIcons.ability_icon(id)
-		_check(pic != null and pic.get_width() == SkillIcons.SIZE and pic != SkillIcons.picture(GameData.skill_branch(id)),
-			"the ability %s has its own %d px icon" % [id, SkillIcons.SIZE])
+		_check(pic != null and pic.get_width() == SkillIcons.SIZE, "the action %s has its own %d px icon" % [id, SkillIcons.SIZE])
 	_check(SkillIcons.skill_icon("parry") == SkillIcons.picture("swords") and SkillIcons.skill_mark("parry") == 2,
 		"a skill without its own icon shows its branch's, marked II for tier 2")
 	_check(SkillIcons.skill_icon("war_cry") == SkillIcons.picture("war_cry") and SkillIcons.skill_mark("war_cry") == 0,
@@ -1247,12 +1249,9 @@ func _test_kit_skills() -> void:
 	dice.seed = 1314
 	var counts_ok := true
 	var fits_ok := true
-	var bash_needs_shield := true
 	var cries := true
 	var beasts_learn := false
-	var archers_aiming := 0
-	var level_two_archers := 0
-	var bashing_chiefs := 0
+	var techniques := false
 	for i in 300:
 		for kit_id in ["raider", "orc_archer", "raider_chief", "goblin_boss", "draugr_lord", "militia"]:
 			var m := Combatant.create(kit_id, dice, true, GameData.kit_race(kit_id))
@@ -1261,28 +1260,21 @@ func _test_kit_skills() -> void:
 			if learned.size() != m.level - 1 or m.skill_points != 0:
 				counts_ok = false
 			for id in learned:
-				if Combatant.skill_level(id) > m.level or not m.skill_active(id) or not m.technique_fits(id) \
+				if Combatant.skill_level(id) > m.level or not m.skill_active(id) \
 						or not m.branch_open(GameData.skill_branch(id)) or Combatant.KIT_SKIPS.has(id):
 					fits_ok = false
-			if m.has_skill("shield_bash") and not m.has_shield():
-				bash_needs_shield = false
+			if GameData.RETIRED_SKILLS.any(func(id): return m.skills.has(id)):
+				techniques = true
 			if own.has("war_cry") and not m.has_skill("war_cry"):
 				cries = false
-			if kit_id == "orc_archer" and m.level == 2:
-				level_two_archers += 1
-				archers_aiming += int(m.has_skill("aimed_shot"))
-			if kit_id in ["raider_chief", "goblin_boss", "draugr_lord"]:
-				bashing_chiefs += int(m.has_skill("shield_bash"))
 		for kit_id in ["wolf", "warg", "spider_broodmother"]:
 			if not Combatant.create(kit_id, dice, true, "beast").skills.is_empty():
 				beasts_learn = true
 	_check(counts_ok, "a kit's fighter learns one skill per level above the first, and keeps no point")
 	_check(fits_ok, "every skill a kit's fighter learns: its level allows it, its gear uses it, it is open to them, not an XP skill")
-	_check(bash_needs_shield, "only fighters with a shield learn Shield bash")
+	_check(not techniques, "no one learns the techniques: since step 17a they come with the gear")
 	_check(cries, "chiefs keep their War Cry")
 	_check(not beasts_learn, "beasts learn no skills, not even the warg at level 4-6")
-	_check(archers_aiming * 4 > level_two_archers, "Aimed shot is the likeliest pick of a level 2 archer (%d of %d)" % [archers_aiming, level_two_archers])
-	_check(bashing_chiefs > 150, "many chiefs with a shield learn Shield bash (%d of 900)" % bashing_chiefs)
 
 	var a := RandomNumberGenerator.new()
 	a.seed = 78

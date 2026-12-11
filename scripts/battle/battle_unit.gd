@@ -20,8 +20,12 @@ var round_initiative := 0
 var morale: int = GameData.Morale.STEADY
 ## Shield Wall raised (until this unit's next turn).
 var shield_wall := false
-## Already used War Cry this battle.
-var cried := false
+## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
+## counted down at the start of each of its turns), and the attack the player picked for it, which stays picked
+## from one turn to the next ("" = none yet).
+var spent: Array = []
+var cooldowns := {}
+var picked := ""
 ## Lit up because the mouse is on its portrait in the turn order, or it strikes or is struck in an AI turn.
 var highlighted := false
 ## How much faster than normal the battle runs (Battle.speed_factor): breathing and the active ring keep

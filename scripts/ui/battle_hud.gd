@@ -337,13 +337,15 @@ func set_player_controls(enabled: bool, can_wait: bool) -> void:
 		_ask_overlay.visible = false
 		set_abilities([])
 	if enabled:
-		_hint.text = tr("Your turn! Blue: move. Red: attack. Amber border: leaving it gives the enemy a free attack. Hover to see the odds; F1 lists every key.")
+		_hint.text = tr("Your turn! Pick an action below (1, 2...), then click an enemy. Blue: move. Amber border: leaving it gives the enemy a free attack. F1 lists every key.")
 	else:
 		_hint.text = tr("Please wait... the fighters are acting. Hold Space to hurry them.")
 
 
-## Ability buttons of whoever is acting. Each item: {"id", "name", "short", "ap", "desc", "reason"}
-## (empty "reason" = can be used now). Keys 1, 2... follow the order of the list.
+## Action buttons of whoever is acting (step 17a: from the gear). Each item: {"id", "name", "short", "ap", "desc",
+## "reason"} (empty "reason" = can be used now), and maybe "picked" (the attack picked: its button stays pressed),
+## "note" (why a pickable attack cannot strike from here yet) and "item" (a plain blow: the weapon, whose picture
+## it shows). Keys 1, 2... follow the order of the list.
 func set_abilities(list: Array) -> void:
 	UIStyle.clear_children(_ability_box)
 	for i in list.size():
@@ -358,12 +360,23 @@ func set_abilities(list: Array) -> void:
 		b.tooltip_text = tr("%s (%d AP)\n%s") % [a["name"], a["ap"], a["desc"]] + "\n" + tr("Key: %d") % (i + 1)
 		if reason != "":
 			b.tooltip_text += "\n" + tr("Not now: %s") % reason
-		# Its painted icon (step 14a) on the button, and bigger in the tooltip.
+		elif str(a.get("note", "")) != "":
+			b.tooltip_text += "\n" + tr("From here: %s") % str(a["note"])
+		if a.get("picked", false):
+			b.toggle_mode = true
+			b.button_pressed = true
+			b.tooltip_text += "\n" + tr("Picked: click an enemy. Its key again takes it back.")
+		# Its painted icon (step 14a) on the button, and bigger in the tooltip; a plain blow shows its weapon (pixel
+		# art, kept sharp).
 		var pic := SkillIcons.ability_icon(id)
+		var pixel := false
+		if pic == null and str(a.get("item", "")) != "":
+			pic = PixelArt.item_texture(str(a["item"]))
+			pixel = true
 		if pic != null:
 			b.icon = pic
 			b.add_theme_constant_override("icon_max_width", ABILITY_ICON)
-			b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR
 			SkillIcons.give_tooltip_icon(b, pic)
 		b.pressed.connect(func(): ability_requested.emit(id))
 		_ability_box.add_child(b)
@@ -718,18 +731,18 @@ func open_keys() -> void:
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 6)
 	var rows := [
+		[tr("1, 2..."), tr("Actions, from the gear in hand: an attack is picked first (and stays picked), the rest happen at once")],
 		[tr("Left click, blue tile"), tr("Move there")],
-		[tr("Left click, enemy"), tr("Attack; out of reach, walk to the best tile first (asks if the way gives a free attack)")],
+		[tr("Left click, enemy"), tr("Use the picked attack; the weapon's own blow walks to the best tile first if it must (asks if the way gives a free attack)")],
 		[tr("Hover"), tr("The odds, the cost and the way")],
 		[tr("Right click"), tr("Anyone's full sheet")],
 		[tr("Alt (hold)"), tr("Every enemy's odds and the tiles they can strike next turn")],
 		[tr("Tab / Shift+Tab"), tr("Pick the next / previous enemy you can strike this turn")],
-		[tr("Enter"), tr("Attack the picked enemy")],
-		[tr("1, 2..."), tr("Abilities (Shield Wall, War Cry)")],
+		[tr("Enter"), tr("Use the picked attack on the picked enemy")],
 		["W", tr("Wait: act at the end of the round")],
 		[tr("Space"), tr("End the turn")],
 		[tr("Space (hold)"), tr("While the enemies or allies act: hurry them")],
-		["Esc", tr("Close a window; take back an ability waiting for its target")],
+		["Esc", tr("Close a window; take back the picked attack")],
 		["F1", tr("This list")],
 	]
 	for r in rows:

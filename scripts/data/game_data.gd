@@ -126,6 +126,7 @@ const WEAPONS := {
 		"hit_bonus": -5,
 		"ranged": false,
 		"two_handed": true, "ignores_shield": true,
+		"actions": ["chop", "roundhouse"],
 		"price": 280, "sprite": "war_axe", "art": "undead_bearded_axe", "art_tint": "steel",
 		"desc": "Two-handed. Splits shields: the target's shield defense does not count. Slow and hard to land.",
 	},
@@ -1169,7 +1170,7 @@ const WEAPON_FAMILIES := {
 ##   none counts as light), "shield" (carrying one) or "" (always).
 ## "group" places the branch on the tree screen; "hint" is its tooltip.
 const SKILL_TIER_LEVELS := [2, 4, 6]
-const SKILL_GROUPS := {"weapons": "Weapons", "armor": "Armor", "roles": "Roles", "techniques": "Techniques", "calling": "Background", "heritage": "Race"}
+const SKILL_GROUPS := {"weapons": "Weapons", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
 const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
 	"spears": {"name": "Spears", "group": "weapons", "when": "spear", "hint": "Works while wielding a spear."},
@@ -1188,7 +1189,6 @@ const SKILL_BRANCHES := {
 	"survivor": {"name": "Survivor", "group": "roles", "when": "", "hint": "Lives through what kills others. Always works."},
 	"leadership": {"name": "Leadership", "group": "roles", "when": "", "hint": "Keeps the line together. Always works."},
 	"footwork": {"name": "Footwork", "group": "roles", "when": "", "hint": "Light on the feet. Always works."},
-	"techniques": {"name": "Techniques", "group": "techniques", "when": "", "hint": "Battle abilities, used with the buttons at the bottom or keys 1, 2... Each needs its weapon or a shield."},
 	# ---- Background skills (step 12e): only someone of that background sees and learns them ("background").
 	"bg_farmer": {"name": "Farmer", "group": "calling", "when": "", "background": "farmer", "hint": "Only someone of this background learns these. Always works."},
 	"bg_fisherman": {"name": "Fisherman", "group": "calling", "when": "", "background": "fisherman", "hint": "Only someone of this background learns these. Always works."},
@@ -1293,10 +1293,6 @@ const SKILLS := {
 	"quick_feet": {"branch": "footwork", "tier": 1, "name": "Quick feet", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
 	"sidestep": {"branch": "footwork", "tier": 2, "name": "Sidestep", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
 	"sprinter": {"branch": "footwork", "tier": 3, "name": "Sprinter", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
-	# Techniques (step 12f): skills that give an ability (see Battle.abilities_for)
-	"aimed_shot": {"branch": "techniques", "tier": 1, "name": "Aimed shot", "desc": "Ability, with a bow or crossbow: a careful shot at +20% to hit, for 2 AP more than a shot."},
-	"shield_bash": {"branch": "techniques", "tier": 2, "name": "Shield bash", "desc": "Ability, with a shield (4 AP): strikes an enemy next to them for 2-5 damage whatever the armor, and pushes them one tile back if it is free."},
-	"wide_swing": {"branch": "techniques", "tier": 3, "name": "Wide swing", "desc": "Ability, with an axe: strikes every enemy next to them, each at 10% less to hit, for 1 AP more than a blow."},
 	# ---- Background skills: two for each background, in its own branch
 	"field_hand": {"branch": "bg_farmer", "tier": 1, "name": "Field hand", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
 	"harvest_swing": {"branch": "bg_farmer", "tier": 2, "name": "Harvest swing", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
@@ -1361,7 +1357,7 @@ const SKILL_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_h
 ## No attack gets cheaper than this, whatever the skills.
 const MIN_ATTACK_AP := 2
 
-# ---------------------------------------------------------------- battle abilities
+# ---------------------------------------------------------------- battle actions (step 17)
 
 ## Shield Wall: spends AP and, until the next turn of whoever used it, adds this bonus
 ## to Defense and Ranged Def. (besides the shield itself).
@@ -1370,15 +1366,54 @@ const SHIELD_WALL_BONUS := 15
 ## War Cry (skill): AP and range in tiles.
 const WAR_CRY_AP := 5
 const WAR_CRY_RANGE := 3
-## Abilities that skills give (step 12f, the Techniques branch). Aimed shot: a bow or crossbow shot at +20% to hit
-## for 2 AP more. Shield bash: with a shield, 4 AP, 2-5 damage whatever the armor and a push one tile back. Wide
-## swing: with an axe, every enemy next to them at 10% less to hit, for 1 AP more than a blow.
+## Aimed shot (bows): +20% to hit for 2 AP more than a shot. Shield bash (shields): 4 AP, 2-5 damage whatever the
+## armor and a push one tile back. Roundhouse (two-handed axes): every enemy next to them at 10% less to hit, for
+## 1 AP more than a blow. (Step 12f's techniques, which step 17a moved from the skills to the gear.)
 const AIMED_SHOT_HIT := 20
 const AIMED_SHOT_EXTRA_AP := 2
 const SHIELD_BASH_AP := 4
 const SHIELD_BASH_DAMAGE := Vector2i(2, 5)
-const WIDE_SWING_HIT := -10
-const WIDE_SWING_EXTRA_AP := 1
+const ROUNDHOUSE_HIT := -10
+const ROUNDHOUSE_EXTRA_AP := 1
+
+## What a fighter can do in battle (step 17a, docs/actions.md): the gear in their hands brings it, and a few skills
+## (War cry). Each action: "name" and "short" (the button's label), "kind":
+##   "attack": a blow at one enemy (a target is picked on the board), the weapon's reach ("reach": "weapon") or the
+##             tiles next to them ("adjacent"); "plain": the weapon's own blow as it is, which may walk first;
+##   "around": a blow at every enemy next to them, no target to pick;
+##   "stance": until their next turn; "shout": at once, on those around.
+## "ap": its cost, or "ap_extra": the weapon's blow and this much more; "hit": added to the chance (still 5 to 95%);
+## "cooldown": turns to wait before using it again (2: not on the next turn, again on the one after); "once": once
+## a battle. "icon": the painted picture's name in assets/ui/skill_icons/ (a plain blow shows the weapon itself).
+const ACTIONS := {
+	# The weapons' own blows, one name per family (17b gives each family its second action).
+	"slash": {"name": "Slash", "short": "Slash", "kind": "attack", "plain": true, "reach": "weapon"},
+	"thrust": {"name": "Thrust", "short": "Thrust", "kind": "attack", "plain": true, "reach": "weapon"},
+	"chop": {"name": "Chop", "short": "Chop", "kind": "attack", "plain": true, "reach": "weapon"},
+	"bash": {"name": "Bash", "short": "Bash", "kind": "attack", "plain": true, "reach": "weapon"},
+	"stab": {"name": "Stab", "short": "Stab", "kind": "attack", "plain": true, "reach": "weapon"},
+	"shoot": {"name": "Shoot", "short": "Shoot", "kind": "attack", "plain": true, "reach": "weapon"},
+	"bite": {"name": "Bite", "short": "Bite", "kind": "attack", "plain": true, "reach": "weapon"},
+	# More than a blow.
+	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "icon": "aimed_shot"},
+	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "icon": "wide_swing"},
+	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "ap": SHIELD_BASH_AP, "icon": "shield_bash"},
+	"shield_wall": {"name": "Shield Wall", "short": "Wall", "kind": "stance", "ap": SHIELD_WALL_AP, "icon": "shield_wall"},
+	"war_cry": {"name": "War Cry", "short": "Cry", "kind": "shout", "ap": WAR_CRY_AP, "once": true, "icon": "war_cry"},
+}
+## Each weapon family's actions, the plain blow first; a weapon's own "actions" list takes their place.
+const FAMILY_ACTIONS := {
+	"sword": ["slash"], "spear": ["thrust"], "axe": ["chop"], "mace": ["bash"], "dagger": ["stab"],
+	"bow": ["shoot", "aimed_shot"], "crossbow": ["shoot"], "natural": ["bite"],
+}
+## A shield's actions, unless the shield lists its own. (Shield bash goes to the buckler when it comes, 17c; the
+## common shields get the Shove instead, 17b.)
+const SHIELD_ACTIONS := ["shield_wall", "shield_bash"]
+## Skills that give an action: War cry.
+const SKILL_ACTIONS := ["war_cry"]
+## Step 12f's technique skills, gone with step 17a (their actions came to the gear): whoever had learned one gets
+## its skill point back when the save loads (Combatant.from_dict).
+const RETIRED_SKILLS := ["aimed_shot", "shield_bash", "wide_swing"]
 ## Skills with numbers.
 const FREE_ATTACK_DODGE := 25     # Fleet-footed
 const FREE_ATTACK_SENTINEL := 15  # Sentinel
@@ -1436,6 +1471,24 @@ static func item(id: String) -> Dictionary:
 	if WEAPONS.has(id):
 		return WEAPONS[id]
 	return ARMORS.get(id, {})
+
+
+## The actions an item brings (step 17a): its own "actions", else its weapon family's (FAMILY_ACTIONS) or, for a
+## shield, SHIELD_ACTIONS. Empty for the rest (armor, helmets, accessories for now).
+static func item_actions(id: String) -> Array:
+	var it := item(id)
+	if it.has("actions"):
+		return it["actions"]
+	if WEAPONS.has(id):
+		return FAMILY_ACTIONS.get(str(it.get("family", "")), [])
+	if item_slot(id) == "left_hand":
+		return SHIELD_ACTIONS
+	return []
+
+
+## An action's name, in the current language ("" for an unknown id).
+static func action_name(id: String) -> String:
+	return Loc.t(str(ACTIONS.get(id, {}).get("name", "")))
 
 
 ## The slot an item goes in (see GEAR_SLOTS): "right_hand" for every weapon. "" if it does not exist.

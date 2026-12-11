@@ -22,6 +22,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Also finished:** step 16, painted battlefield pieces (2026-12-10): sets for the temperate field, snow, desert,
   forest, hills, the settlement and each faction's lair (16a-16c), and the battle's own marks, blood and the fallen's
   dropped weapons (16d).
+- **Also finished:** step 17a, the action model (2026-12-10, taken before the rest of step 15 on the owner's word,
+  as 15e waits for the owner's review): the gear brings the battle's actions, the player picks the action and then
+  the target, the techniques are on the gear and their branch is gone. Worth a battle in play: picking first, then
+  clicking, and whether the pick staying from turn to turn feels right. **Next in step 17: 17b**, the first list
+  of actions for every group (Parry, Spearwall, Hook shield, Daze, Find the gap, Overhead cut...), their cooldowns'
+  first guesses, and each item's actions in its tooltip, the market and the Company screen.
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -402,6 +408,27 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - looked at in two battles at 1920x1080 (bandits on grass, orcs on snow, Portuguese): the blood reads on both;
   - the combat test at 313 checks (the caps, the battle's rolls untouched, same field same blood, a heavy blow's
     more drops, the dropped weapon out of the hand but still theirs, beasts drop nothing).
+- **Step 17a: the action model** (`GameData.ACTIONS`, `Combatant.action_ids`, the owner's go-ahead to take it before
+  the rest of step 15), no new save version:
+  - every action is defined once (name, label, kind: attack, around, stance or shout; AP or the blow's AP and more;
+    to hit; reach; cooldown; once a battle); each weapon family has its actions (`FAMILY_ACTIONS`, the plain blow
+    first: Slash, Thrust, Chop, Bash, Stab, Shoot, Bite), an item may list its own (the war axe: Chop and
+    Roundhouse), a shield brings Shield Wall and Shield bash, and War Cry still comes from its skill;
+  - the player picks the action first, then the target (the owner's rule): an attack stays picked for that fighter
+    from one turn to the next (its key again, `Esc` or a right click takes it back); a click or `Enter` uses it,
+    and with nothing picked a click only says to pick one; the plain blow still walks to a far enemy first (7b),
+    `Tab` cycles the picked attack's targets, the hover shows its chance, the red tiles its targets; the picked
+    button stays pressed, a plain blow's button shows the weapon; the hint and the F1 list say it;
+  - the techniques moved to the gear: Aimed shot to the bows (no longer the crossbow), Shield bash to the shields
+    (the buckler takes it in 17c), Wide swing became the war axe's Roundhouse; the *Techniques* branch is gone, and a
+    save with one of its skills gives the point back on loading (keyed on the retired ids, so no new version);
+    kits no longer learn them;
+  - cooldowns and once-a-battle in the model (War Cry's once goes through it); none has a cooldown yet (17b);
+  - the AI is unchanged (the blow, the wall, the cry; the rest in 17d);
+  - Portuguese: the family blows' names, the hints, the F1 lines ("Bash" is now the mace's *Pancada*);
+  - window shots of the battle bar, the F1 list and the skill tree at 16x9 and 1366x768 in both languages;
+  - the combat test at 380 checks, the battle input test at 37 (nothing without a picked action, key 1 picks the
+    blow, it stays picked), the progression test at 3563 (no kit learns a technique; the actions' icons).
 - **Art: a second temperate set of battlefield pieces** (step 16a's follow-up, the owner's yes), no new save version:
   - 16 more pieces from one PixelLab review pack (10 generations, 207 left this cycle), asked by the rule 16a taught:
     flat, pale, low-contrast and small, never filling the canvas; boot prints and a mud stain for the road; pebbles,
@@ -1025,12 +1052,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     buckler *Shield Bash* but no wall, a woodcutter's axe *Downward Strike* and *Roundhouse*. A group of weapons
     shares its actions, but a weapon may differ, so the choice of weapon is a choice of how to fight. In parts,
     each played, tested and committed on its own *(draft)*:
-    - **17a. The action model.** `GameData.ACTIONS`, each family's actions and an item's own; the player picks
-      an action on the bar (or its key), then the target: a picked attack stays picked, and step 7b's click on a far
-      enemy (move and strike), `Tab`/`Enter` and the hover's chance work through it; cooldowns; Shield
-      Wall moves to the shields and the three techniques of 12f to the gear (Aimed shot to bows, Shield bash to
-      the buckler, Wide swing becomes the Roundhouse); the *Techniques* skill branch goes, its points given back
-      (a new save version). The game plays as before otherwise;
+    - ~~**17a. The action model.**~~ Done (see *Done*; what was shaped is in `docs/actions.md`, *Built in 17a*):
+      the action first, then the target; the techniques on the gear; Shield bash stays on the common shields
+      until the buckler comes (17c); no new save version was needed;
     - **17b. The first list of actions** for every group (Parry, Spearwall, Hook shield, Daze, Find the gap,
       Overhead cut...), their rules, tooltips and the F1 list; each item's actions in its tooltip, in the market
       and on the Company screen;

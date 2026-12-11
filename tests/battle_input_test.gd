@@ -1,7 +1,8 @@
 extends Node
 ## The battle's keys and clicks, sent as real input events to a real battle (the standalone one):
-## Tab and Shift+Tab pick targets even with a button focused, Enter strikes, F1 and Esc open and close
-## the key list, and a click on an enemy out of reach walks there and strikes (or asks first).
+## Tab and Shift+Tab pick targets even with a button focused, Enter strikes with the picked action (none picked:
+## nothing), F1 and Esc open and close the key list, and a click on an enemy out of reach walks there and strikes
+## (or asks first).
 ## Run: godot --headless --path . res://tests/battle_input_test.tscn
 
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
@@ -20,7 +21,6 @@ func _ready() -> void:
 	Game.autoplay_rounds = 1
 	BattleSettings.auto_end_turn = true  # not saved: only this run
 	BattleSettings.anim_speed = 1.0
-	Game.debug_skills = ["aimed_shot", "shield_bash", "wide_swing"]  # step 12f: everyone knows the techniques
 	_battle = BATTLE_SCENE.instantiate()
 	add_child(_battle)
 	await _test_keys()
@@ -106,10 +106,20 @@ func _test_keys() -> void:
 	_press(KEY_ESCAPE)
 	_check(not hud.is_sheet_open(), "Esc closes it")
 
-	# Enter strikes the picked enemy: at once, or after a walk, or a question first.
+	# Step 17a: the action first. With none picked, Enter and a click do nothing but say so.
 	var target: BattleUnit = targets[0]
 	var acting := _battle.current
 	var ap := acting.ap
+	acting.picked = ""
+	_press(KEY_ENTER)
+	_battle._on_board_click(target.cell)
+	_check(_battle.state == Battle.State.PLAYER_INPUT and acting.ap == ap and hud._hint.text.contains("Pick an action first"),
+		"with no action picked, Enter and a click on an enemy only say to pick one")
+	_press(KEY_1)
+	var plain: String = _battle.abilities_for(acting)[0]["id"]
+	_check(Battle.is_plain(plain) and _battle.picked_action() == plain, "key 1 picks the weapon's own blow (%s)" % plain)
+	_check(hud._ability_box.get_child(0).button_pressed, "its button shows it picked")
+	# Enter strikes the picked enemy: at once, or after a walk, or a question first.
 	var risky: bool = not _battle.can_attack(acting, target, acting.cell) \
 		and not _battle.strike_plan(acting, target)["risk"]["threats"].is_empty()
 	_press(KEY_ENTER)
@@ -125,6 +135,7 @@ func _test_keys() -> void:
 			if _battle.state != Battle.State.BUSY or _battle.current != acting:
 				break
 		_check(acting.ap < ap or _battle.current != acting or not acting.is_alive(), "the blow was paid for")
+		_check(acting.picked == plain, "the blow stays picked for the next one")
 	focused.queue_free()
 
 
@@ -193,7 +204,8 @@ func _test_log() -> void:
 	_check(not u.highlighted, "and leaving it puts it out")
 
 
-## Step 12f: an ability with a target: its key starts the aiming, Esc takes it back, a click on a lit enemy uses it.
+## Step 17a: an action with a target (more than the plain blow: a bow's aimed shot, a shield's bash): its key picks it,
+## Esc takes it back, a click on an enemy it reaches uses it, and it stays picked.
 func _test_aiming() -> void:
 	for _i in 8000:
 		await get_tree().process_frame
@@ -204,7 +216,8 @@ func _test_aiming() -> void:
 		var list: Array = _battle.abilities_for(_battle.current)
 		var index := -1
 		for i in list.size():
-			if _battle.ability_needs_target(list[i]["id"]) and _battle.can_use_ability(_battle.current, list[i]["id"]):
+			var each: String = list[i]["id"]
+			if _battle.ability_needs_target(each) and not Battle.is_plain(each) and _battle.can_use_ability(_battle.current, each):
 				index = i
 				break
 		if index < 0:
@@ -214,27 +227,27 @@ func _test_aiming() -> void:
 		var acting: BattleUnit = _battle.current
 		var ap := acting.ap
 		_press(KEY_1 + index)
-		_check(_battle._aiming == id, "the ability's key starts picking a target (%s)" % id)
+		_check(_battle.picked_action() == id, "the action's key picks it (%s)" % id)
 		_press(KEY_ESCAPE)
-		_check(_battle._aiming == "" and acting.ap == ap and _battle.state == Battle.State.PLAYER_INPUT, "Esc takes it back, nothing spent")
+		_check(_battle.picked_action() == "" and acting.ap == ap and _battle.state == Battle.State.PLAYER_INPUT, "Esc takes it back, nothing spent")
 		_press(KEY_1 + index)
 		var target: BattleUnit = _battle.ability_targets(acting, id)[0]
 		_battle._on_board_click(target.cell)
-		_check(_battle._aiming == "" and (acting.ap < ap or _battle.current != acting), "a click on a lit enemy uses it")
+		_check(acting.picked == id and (acting.ap < ap or _battle.current != acting), "a click on an enemy it reaches uses it, and it stays picked")
 		return
-	_check(false, "a turn came with an ability to aim")
+	_check(false, "a turn came with an action to aim")
 
 
-## Step 12f: a fighter with a shield and an axe may have four abilities: their buttons still fit the bottom bar.
+## A fighter with a mace, a shield and the War cry has four actions (step 17a): their buttons still fit the bottom bar.
 func _test_four_abilities_fit() -> void:
 	var hud := _battle.hud
 	for lang in ["en", "pt_BR"]:
 		Loc.set_language(lang, false)
-		var shorts := [tr("Wall"), tr("Bash"), tr("Cry"), tr("Swing")]
-		var ids := ["shield_wall", "shield_bash", "war_cry", "wide_swing"]  # the real ones: their icons count (14a)
+		var ids := ["bash", "shield_wall", "shield_bash", "war_cry"]  # the real ones: their icons count (14a)
 		var list: Array = []
-		for i in shorts.size():
-			list.append({"id": ids[i], "name": shorts[i], "short": shorts[i], "ap": 4, "desc": "", "reason": ""})
+		for i in ids.size():
+			var short := tr(str(GameData.ACTIONS[ids[i]]["short"]))
+			list.append({"id": ids[i], "name": short, "short": short, "ap": 4, "desc": "", "reason": "", "item": "club" if i == 0 else ""})
 		hud.set_player_controls(true, true)
 		hud.set_abilities(list)
 		await get_tree().process_frame
@@ -245,7 +258,7 @@ func _test_four_abilities_fit() -> void:
 		var buttons: Array = hud._ability_box.get_children()
 		var iconed := 0
 		for i in buttons.size():
-			var pic := SkillIcons.ability_icon(ids[i])
+			var pic := SkillIcons.ability_icon(ids[i]) if i > 0 else PixelArt.item_texture("club")  # a plain blow: its weapon
 			iconed += int(pic != null and buttons[i].icon == pic and buttons[i].get("tip_icon") == pic)
 		_check(buttons.size() == 4 and iconed == 4, "every ability button has its icon, also in its tooltip (%s: %d of 4)" % [lang, iconed])
 		# The icon really takes room (with expand_icon it did not count toward the width and was squeezed out).

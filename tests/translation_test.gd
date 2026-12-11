@@ -206,6 +206,9 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(GameData.SKILL_GROUPS[id]), "skill group " + id)
 	for id in GameData.WEAPON_FAMILIES:
 		_add(texts, str(GameData.WEAPON_FAMILIES[id]), "weapon type " + id)
+	for id in GameData.ACTIONS:  # step 17a
+		_add(texts, str(GameData.ACTIONS[id]["name"]), "action " + id)
+		_add(texts, str(GameData.ACTIONS[id]["short"]), "action " + id)
 	for id in GameData.INJURIES:
 		_add(texts, str(GameData.INJURIES[id]["name"]), "injury " + id)
 	for id in GameData.STAT_NAMES:

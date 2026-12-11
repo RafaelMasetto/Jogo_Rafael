@@ -423,8 +423,8 @@ func _test_icons_and_missing_art() -> void:
 	_check(no_icon.is_empty(), "every skill branch has its icon (missing: %s)" % ", ".join(no_icon))
 	# Step 17a: the actions that are more than a plain blow keep 12f's painted icons (the plain blows show the weapon).
 	for id in GameData.ACTIONS:
-		if Battle.is_plain(id):
-			continue
+		if not GameData.ACTIONS[id].has("icon"):
+			continue  # 17b's new actions get theirs in 17f; the plain blows show the weapon
 		var pic := SkillIcons.ability_icon(id)
 		_check(pic != null and pic.get_width() == SkillIcons.SIZE, "the action %s has its own %d px icon" % [id, SkillIcons.SIZE])
 	_check(SkillIcons.skill_icon("parry") == SkillIcons.picture("swords") and SkillIcons.skill_mark("parry") == 2,

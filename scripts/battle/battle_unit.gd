@@ -20,6 +20,14 @@ var round_initiative := 0
 var morale: int = GameData.Morale.STEADY
 ## Shield Wall raised (until this unit's next turn).
 var shield_wall := false
+## Step 17b, until this unit's next turn: the other stances (Parry: +20 Defense against blows; Spearwall: a free
+## attack on each enemy that steps into reach, those already struck listed), and what blows left on it (its shield
+## hooked aside: it counts for nothing; AP it loses when its turn comes, from a Daze or a Sweep).
+var parrying := false
+var spearwall := false
+var spearwall_struck: Array = []
+var shield_hooked := false
+var ap_penalty := 0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
 ## counted down at the start of each of its turns), and the attack the player picked for it, which stays picked
 ## from one turn to the next ("" = none yet).
@@ -130,13 +138,31 @@ func is_fleeing() -> bool:
 func set_morale(value: int) -> void:
 	morale = clampi(value, GameData.Morale.STEADY, GameData.Morale.FLEEING)
 	if is_fleeing():
-		shield_wall = false  # whoever flees breaks formation
+		clear_stances()  # whoever flees breaks formation
 	queue_redraw()
 
 
 func set_shield_wall(value: bool) -> void:
 	shield_wall = value
 	queue_redraw()
+
+
+## Drops every stance (Shield Wall, Parry, Spearwall): at the start of its turn, when it flees, or for another.
+func clear_stances() -> void:
+	shield_wall = false
+	parrying = false
+	spearwall = false
+	spearwall_struck = []
+	queue_redraw()
+
+
+## The stance it holds ("" if none), for the sheet.
+func stance() -> String:
+	if shield_wall:
+		return "shield_wall"
+	if parrying:
+		return "parry"
+	return "spearwall" if spearwall else ""
 
 
 func set_highlighted(value: bool) -> void:
@@ -280,6 +306,16 @@ func _draw() -> void:
 		var inner := PackedVector2Array([c + Vector2(-5, -5), c + Vector2(5, -5), c + Vector2(5, 0), c + Vector2(0, 5.5), c + Vector2(-5, 0)])
 		draw_colored_polygon(outer, Color(0.07, 0.05, 0.05))
 		draw_colored_polygon(inner, Color(0.55, 0.75, 1.0))
+	# Parry: a pale blade across a dark disc; Spearwall: a spear point. In the same place (one stance at a time).
+	elif parrying or spearwall:
+		var c := Vector2(bar_w / 2.0 + 11.0, top + 2.0)
+		draw_circle(c, 8.0, Color(0.07, 0.05, 0.05))
+		if parrying:
+			draw_line(c + Vector2(-5, 5), c + Vector2(5, -5), Color(0.85, 0.88, 0.92), 2.0)
+			draw_line(c + Vector2(-5, -1), c + Vector2(-1, 3), Color(0.85, 0.7, 0.35), 2.0)
+		else:
+			draw_line(c + Vector2(0, 6), c + Vector2(0, -2), Color(0.75, 0.6, 0.4), 2.0)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-3.5, -1), c + Vector2(3.5, -1), c + Vector2(0, -7)]), Color(0.85, 0.88, 0.92))
 
 	# Little golden arrow bobbing over whoever is acting.
 	if active:

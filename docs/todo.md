@@ -25,9 +25,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Also finished:** step 17a, the action model (2026-12-10, taken before the rest of step 15 on the owner's word,
   as 15e waits for the owner's review): the gear brings the battle's actions, the player picks the action and then
   the target, the techniques are on the gear and their branch is gone. Worth a battle in play: picking first, then
-  clicking, and whether the pick staying from turn to turn feels right. **Next in step 17: 17b**, the first list
-  of actions for every group (Parry, Spearwall, Hook shield, Daze, Find the gap, Overhead cut...), their cooldowns'
-  first guesses, and each item's actions in its tooltip, the market and the Company screen.
+  clicking, and whether the pick staying from turn to turn feels right. **17b is done too** (2026-12-10): every
+  weapon group's second action, the shields' Shove, first cooldowns, each item's actions in its summary. Worth a
+  battle in play: the new actions and their waits. **Next in step 17: 17c**, the buckler (Shield bash) and the
+  woodcutter's axe (Downward strike and Roundhouse), with their art by the art rules (PixelLab, on the owner's
+  yes), then 17d, the AI using the actions.
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -432,6 +434,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - window shots of the battle bar, the F1 list and the skill tree at 16x9 and 1366x768 in both languages;
   - the combat test at 380 checks, the battle input test at 37 (nothing without a picked action, key 1 picks the
     blow, it stays picked), the progression test at 3563 (no kit learns a technique; the actions' icons).
+- **Step 17b: the first list of actions** (`GameData.ACTIONS`, `Battle._on_hit_effect`, `spearwall_threats`), no new
+  save version:
+  - every weapon group has a second action: Parry (swords), Overhead cut (greatsword), Spearwall (spears), Sweep
+    (war spear), Hook shield (axes), Downward strike and Roundhouse (war axe), Daze (maces and the flail), Find the
+    gap (daggers), Point blank (crossbow); the shields Shield Wall and Shield shove (the Shield bash waits for the
+    buckler, 17c); the numbers and waits in the README's table, the choices in `docs/actions.md`;
+  - the model grew what they need: an action's damage multiplier, armor or shield ignored, no damage, a single
+    range, and what a hit leaves (a daze, off balance, a hooked shield, a push); stances one at a time; AP lost
+    comes off the next turn; a Spearwall's free attack in the move and in the path's preview;
+  - cooldowns' first guesses (2 or 3 turns on the special blows) for 17e to balance;
+  - each weapon's and shield's summary lists its actions (market, Company screen, sheet); the sheet and the side
+    panel show a stance and what a blow left, a badge by the health bar a Parry or a Spearwall;
+  - the bar keeps the board's width (at 1366x768 three actions pushed it over the side panel): from three actions
+    the keys leave the labels and the turn buttons', from four the pictures stand alone; the input test now
+    measures against the board's width (it measured against the bar itself, which grows);
+  - Portuguese for the new names, descriptions, logs and the short turn buttons; window shots of the market, the
+    Company screen and the battle bar at 16x9 and 1366x768;
+  - the combat test at 436 checks, the battle input test at 44 (a daze, a hooked shield, a shove and a spearwall
+    in a real battle; four and five buttons fitting).
 - **Art: a second temperate set of battlefield pieces** (step 16a's follow-up, the owner's yes), no new save version:
   - 16 more pieces from one PixelLab review pack (10 generations, 207 left this cycle), asked by the rule 16a taught:
     flat, pale, low-contrast and small, never filling the canvas; boot prints and a mud stain for the road; pebbles,
@@ -1058,9 +1079,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**17a. The action model.**~~ Done (see *Done*; what was shaped is in `docs/actions.md`, *Built in 17a*):
       the action first, then the target; the techniques on the gear; Shield bash stays on the common shields
       until the buckler comes (17c); no new save version was needed;
-    - **17b. The first list of actions** for every group (Parry, Spearwall, Hook shield, Daze, Find the gap,
-      Overhead cut...), their rules, tooltips and the F1 list; each item's actions in its tooltip, in the market
-      and on the Company screen;
+    - ~~**17b. The first list of actions.**~~ Done (see *Done*; the choices in `docs/actions.md`, *Built in 17b*);
     - **17c. New items**: the buckler and the woodcutter's axe (the market, the loot, the kits and backgrounds that
       carry them), with art made as the art rules say;
     - **17d. The AI uses the actions** (was 13c): every action scored like an attack, the stances when they pay

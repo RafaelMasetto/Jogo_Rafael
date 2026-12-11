@@ -103,6 +103,7 @@ const WEAPONS := {
 		"hit_bonus": 10,
 		"ranged": false,
 		"two_handed": true,
+		"actions": ["thrust", "spearwall", "sweep"],
 		"price": 260, "sprite": "war_spear", "art": "spear",
 		"desc": "Broad steel head, two-handed. Reaches 2 tiles.",
 	},
@@ -126,7 +127,7 @@ const WEAPONS := {
 		"hit_bonus": -5,
 		"ranged": false,
 		"two_handed": true, "ignores_shield": true,
-		"actions": ["chop", "roundhouse"],
+		"actions": ["downward_strike", "roundhouse"],
 		"price": 280, "sprite": "war_axe", "art": "undead_bearded_axe", "art_tint": "steel",
 		"desc": "Two-handed. Splits shields: the target's shield defense does not count. Slow and hard to land.",
 	},
@@ -163,6 +164,7 @@ const WEAPONS := {
 		"hit_bonus": 5,
 		"ranged": false,
 		"two_handed": true,
+		"actions": ["slash", "overhead_cut"],
 		"price": 360, "sprite": "greatsword", "art": "undead_rusted_sword", "art_tint": "steel",
 		"desc": "Two-handed sword: huge, accurate blows, but slow.",
 	},
@@ -1375,6 +1377,11 @@ const SHIELD_BASH_AP := 4
 const SHIELD_BASH_DAMAGE := Vector2i(2, 5)
 const ROUNDHOUSE_HIT := -10
 const ROUNDHOUSE_EXTRA_AP := 1
+## Step 17b. Parry: +20 Defense against blows (not arrows) until their next turn. Daze: a hit costs the target
+## 2 AP on its next turn; a Sweep 3 (and no damage).
+const PARRY_BONUS := 20
+const DAZE_AP := 2
+const SWEEP_AP := 3
 
 ## What a fighter can do in battle (step 17a, docs/actions.md): the gear in their hands brings it, and a few skills
 ## (War cry). Each action: "name" and "short" (the button's label), "kind":
@@ -1385,30 +1392,46 @@ const ROUNDHOUSE_EXTRA_AP := 1
 ## "ap": its cost, or "ap_extra": the weapon's blow and this much more; "hit": added to the chance (still 5 to 95%);
 ## "cooldown": turns to wait before using it again (2: not on the next turn, again on the one after); "once": once
 ## a battle. "icon": the painted picture's name in assets/ui/skill_icons/ (a plain blow shows the weapon itself).
+## What a blow does besides (step 17b): "damage" multiplies it, "ignores_armor", "ignores_shield" (the target's
+## shield and wall do not count), "no_damage", "range" (only at that distance), and "on_hit": "daze" (DAZE_AP off
+## the target's next turn), "off_balance" (SWEEP_AP off it), "hook" (its shield counts for nothing until its next
+## turn), "push" (one tile straight back, if free). The cooldowns are first guesses, for 17e to balance.
 const ACTIONS := {
-	# The weapons' own blows, one name per family (17b gives each family its second action).
+	# The weapons' own blows, one name per family.
 	"slash": {"name": "Slash", "short": "Slash", "kind": "attack", "plain": true, "reach": "weapon"},
 	"thrust": {"name": "Thrust", "short": "Thrust", "kind": "attack", "plain": true, "reach": "weapon"},
 	"chop": {"name": "Chop", "short": "Chop", "kind": "attack", "plain": true, "reach": "weapon"},
+	"downward_strike": {"name": "Downward strike", "short": "Strike", "kind": "attack", "plain": true, "reach": "weapon"},
 	"bash": {"name": "Bash", "short": "Bash", "kind": "attack", "plain": true, "reach": "weapon"},
 	"stab": {"name": "Stab", "short": "Stab", "kind": "attack", "plain": true, "reach": "weapon"},
 	"shoot": {"name": "Shoot", "short": "Shoot", "kind": "attack", "plain": true, "reach": "weapon"},
 	"bite": {"name": "Bite", "short": "Bite", "kind": "attack", "plain": true, "reach": "weapon"},
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "icon": "aimed_shot"},
-	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "icon": "wide_swing"},
+	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2},
+	"overhead_cut": {"name": "Overhead cut", "short": "Overhead", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -15, "damage": 1.5, "cooldown": 2},
+	"hook_shield": {"name": "Hook shield", "short": "Hook", "kind": "attack", "reach": "weapon", "hit": -10, "ignores_shield": true, "on_hit": "hook", "cooldown": 2},
+	"daze": {"name": "Daze", "short": "Daze", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "daze", "cooldown": 3},
+	"find_the_gap": {"name": "Find the gap", "short": "Gap", "kind": "attack", "reach": "weapon", "damage": 0.5, "ignores_armor": true, "cooldown": 2},
+	"sweep": {"name": "Sweep", "short": "Sweep", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "off_balance", "cooldown": 3},
+	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2},
+	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "cooldown": 2, "icon": "wide_swing"},
 	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "ap": SHIELD_BASH_AP, "icon": "shield_bash"},
+	# Stances: until their next turn, one at a time.
 	"shield_wall": {"name": "Shield Wall", "short": "Wall", "kind": "stance", "ap": SHIELD_WALL_AP, "icon": "shield_wall"},
+	"parry": {"name": "Parry", "short": "Parry", "kind": "stance", "ap": 3},
+	"spearwall": {"name": "Spearwall", "short": "Spearwall", "kind": "stance", "ap": 4},
 	"war_cry": {"name": "War Cry", "short": "Cry", "kind": "shout", "ap": WAR_CRY_AP, "once": true, "icon": "war_cry"},
 }
-## Each weapon family's actions, the plain blow first; a weapon's own "actions" list takes their place.
+## Each weapon family's actions, the plain blow first; a weapon's own "actions" list takes their place (the
+## greatsword, the war spear, the war axe).
 const FAMILY_ACTIONS := {
-	"sword": ["slash"], "spear": ["thrust"], "axe": ["chop"], "mace": ["bash"], "dagger": ["stab"],
-	"bow": ["shoot", "aimed_shot"], "crossbow": ["shoot"], "natural": ["bite"],
+	"sword": ["slash", "parry"], "spear": ["thrust", "spearwall"], "axe": ["chop", "hook_shield"],
+	"mace": ["bash", "daze"], "dagger": ["stab", "find_the_gap"], "bow": ["shoot", "aimed_shot"],
+	"crossbow": ["shoot", "point_blank"], "natural": ["bite"],
 }
-## A shield's actions, unless the shield lists its own. (Shield bash goes to the buckler when it comes, 17c; the
-## common shields get the Shove instead, 17b.)
-const SHIELD_ACTIONS := ["shield_wall", "shield_bash"]
+## A shield's actions, unless the shield lists its own. (The Shield bash is the buckler's, when it comes in 17c.)
+const SHIELD_ACTIONS := ["shield_wall", "shield_shove"]
 ## Skills that give an action: War cry.
 const SKILL_ACTIONS := ["war_cry"]
 ## Step 12f's technique skills, gone with step 17a (their actions came to the gear): whoever had learned one gets
@@ -1556,7 +1579,14 @@ static func is_two_handed(id: String) -> bool:
 	return bool(WEAPONS.get(id, {}).get("two_handed", false))
 
 
-## Short item summary: "damage 10-16, 4 AP", "armor 3, weight 6" or "defense +10, ...".
+## "; actions: Slash, Parry" for an item that brings actions (step 17b), "" for one that brings none.
+static func _actions_text(id: String) -> String:
+	var names: Array = item_actions(id).map(func(a): return action_name(a))
+	return "; " + Loc.t("actions: %s") % ", ".join(names) if not names.is_empty() else ""
+
+
+## Short item summary: "damage 10-16, 4 AP", "armor 3, weight 6" or "defense +10, ..."; a weapon's and a shield's
+## end with their actions.
 static func item_summary(id: String) -> String:
 	if WEAPONS.has(id):
 		var w: Dictionary = WEAPONS[id]
@@ -1566,14 +1596,14 @@ static func item_summary(id: String) -> String:
 			parts.append(Loc.t("range %d-%d") % [w["min_range"], w["max_range"]])
 		if w.get("two_handed", false):
 			parts.append(Loc.t("two-handed"))
-		return ", ".join(parts)
+		return ", ".join(parts) + _actions_text(id)
 	var a := item(id)
 	if a.is_empty():
 		return ""
 	if a["slot"] == "accessory":
 		return bonus_text(id)
 	if a["slot"] == "left_hand":
-		return Loc.t("defense +%d, ranged +%d, weight %d") % [a["defense"], a["ranged_defense"], a["weight"]]
+		return Loc.t("defense +%d, ranged +%d, weight %d") % [a["defense"], a["ranged_defense"], a["weight"]] + _actions_text(id)
 	var text := Loc.t("armor %d, weight %d") % [a["armor"], a["weight"]]
 	if a.has("type"):
 		text = (Loc.t("light armor") if a["type"] == "light" else Loc.t("heavy armor")) + ", " + text

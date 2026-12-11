@@ -269,7 +269,7 @@ func _test_shields() -> void:
 	_check(Game.equip_from_stash(m, Game.stash.find("sword")) and Game.equip_from_stash(m, Game.stash.find("wooden_shield")) and m.gear("left_hand") == "wooden_shield",
 		"back to the sword, the shield comes back")
 	_check(Game.unequip_to_stash(m, "left_hand") and not m.has_shield() and Game.stash.has("wooden_shield"), "remove the shield")
-	_check(GameData.item_summary("wooden_shield").begins_with("defense +10") and GameData.item_summary("greatsword").ends_with("two-handed"),
+	_check(GameData.item_summary("wooden_shield").begins_with("defense +10") and GameData.item_summary("greatsword").contains("two-handed;"),
 		"summary of the shield and of the two-handed weapon")
 
 	# In battle: shield, shield wall and the war axe that splits shields.
@@ -1239,9 +1239,9 @@ func _test_attack_and_fall() -> void:
 	_check(not merc.bleeds(), "the undead do not bleed")
 
 
-## Step 17a: the gear brings the actions (12f's techniques moved there): who has which, in what order, what they
-## cost, whom they reach, where a bash pushes, cooldowns and once a battle; the Techniques skills are gone and give
-## their point back.
+## Steps 17a and 17b: the gear brings the actions: who has which, in what order, what they cost, whom they reach,
+## what they do (stances, a hooked shield, a daze, a sweep, a shove, armor ignored, more damage), cooldowns and
+## once a battle; the Techniques skills are gone and give their point back; each item shows its actions.
 func _test_actions() -> void:
 	var b := _make_battle([Vector2i(6, 3)])
 	var axe := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(3, 3))
@@ -1252,7 +1252,7 @@ func _test_actions() -> void:
 	archer.data.set_gear("right_hand", "bow")
 	archer.ap = archer.data.max_ap
 	var ids := func(u): return b.abilities_for(u).map(func(a): return a["id"])
-	_check(ids.call(axe) == ["chop", "shield_wall", "shield_bash"], "an axe and a shield: the chop first, then the shield's (%s)" % str(ids.call(axe)))
+	_check(ids.call(axe) == ["chop", "hook_shield", "shield_wall", "shield_shove"], "an axe and a shield: the axe's, then the shield's (%s)" % str(ids.call(axe)))
 	_check(ids.call(archer) == ["shoot", "aimed_shot"], "a bow: the shot and the aimed shot, with no skill (%s)" % str(ids.call(archer)))
 	_check(Battle.is_plain("chop") and not Battle.is_plain("aimed_shot") and b.ability_needs_target("chop"),
 		"the chop is the plain blow, picked like any attack")
@@ -1262,18 +1262,22 @@ func _test_actions() -> void:
 		_check(Battle.is_plain(GameData.FAMILY_ACTIONS[family][0]), "the %s's first action is its plain blow" % family)
 	for w in GameData.WEAPONS:
 		var acts := GameData.item_actions(w)
-		_check(not acts.is_empty() and acts.all(func(id): return GameData.ACTIONS.has(id)), "every weapon has known actions (%s)" % w)
+		_check(not acts.is_empty() and acts.all(func(id): return GameData.ACTIONS.has(id)) and Battle.is_plain(acts[0]),
+			"every weapon has known actions, its blow first (%s)" % w)
+		if not GameData.WEAPONS[w].get("natural", false):
+			_check(acts.size() >= 2, "every weapon has more than its blow (%s)" % w)
 	for id in GameData.ACTIONS:
 		var a: Dictionary = GameData.ACTIONS[id]
 		_check(["attack", "around", "stance", "shout"].has(a.get("kind", "")) and a.has("name") and a.has("short"), "action %s is whole" % id)
+	_check(GameData.item_summary("axe").contains("Chop, Hook shield") and GameData.item_summary("wooden_shield").contains("Shield Wall, Shield shove")
+		and not GameData.item_summary("chainmail").contains("actions"), "an item's summary lists its actions (17b)")
 
-	# The war axe's Roundhouse (12f's Wide swing): every enemy next to them; a one-handed axe has none.
-	_check(not ids.call(axe).has("roundhouse"), "a one-handed axe has no roundhouse")
+	# The war axe's Downward strike and Roundhouse (12f's Wide swing): every enemy next to them.
 	var war := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(3, 1))
 	war.data.set_gear("left_hand", "")
 	war.data.set_gear("right_hand", "war_axe")
 	war.ap = war.data.max_ap
-	_check(ids.call(war) == ["chop", "roundhouse"], "the war axe: chop and roundhouse (%s)" % str(ids.call(war)))
+	_check(ids.call(war) == ["downward_strike", "roundhouse"], "the war axe: downward strike and roundhouse (%s)" % str(ids.call(war)))
 	_check(b.ability_block_reason(war, "roundhouse") == "No enemy next to them.", "a roundhouse needs enemies next to them")
 	var front := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
 	var side := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(3, 4))
@@ -1284,23 +1288,26 @@ func _test_actions() -> void:
 	_check(b.ability_ap(war, "roundhouse") == war.data.attack_ap() + GameData.ROUNDHOUSE_EXTRA_AP, "a roundhouse costs a blow and 1 AP")
 	_check(b.ability_chance(war, "roundhouse", front) == clampi(b.hit_chance(war, front, war.cell) + GameData.ROUNDHOUSE_HIT, 5, 95),
 		"a roundhouse hits 10% less often")
-	_check(b.ability_needs_target("shield_bash") and not b.ability_needs_target("roundhouse"), "a bash needs a target, a roundhouse does not")
+	_check(not b.ability_needs_target("roundhouse"), "a roundhouse needs no target")
 	war.cell = Vector2i(3, 1)
 
-	# The shield bash, from the shield: next to them only; pushes straight back if the tile is free.
-	_check(b.ability_targets(axe, "shield_bash") == [front, side] or b.ability_targets(axe, "shield_bash").size() == 2, "a bash reaches those next to them")
-	_check(b.can_use_ability(axe, "shield_bash") and b.can_use_ability(axe, "chop"), "both can be used now")
-	_check(b.push_cell(axe, front) == Vector2i(5, 3), "a bash pushes straight back")
+	# The shield shove: next to them only; pushes straight back if the tile is free.
+	_check(b.ability_targets(axe, "shield_shove").size() == 2, "a shove reaches those next to them")
+	_check(b.can_use_ability(axe, "shield_shove") and b.can_use_ability(axe, "chop"), "both can be used now")
+	_check(b.push_cell(axe, front) == Vector2i(5, 3), "a shove pushes straight back")
 	_check(b.push_cell(axe, side) == Vector2i(3, 5), "whatever the side")
 	front.cell = Vector2i(5, 3)
 	axe.cell = Vector2i(4, 3)  # the rock at (6, 3) is behind the enemy now
 	_check(b.push_cell(axe, front) == Battle.NO_CELL, "a rock behind them: no push")
+	var ap := axe.ap
 	axe.ap = 2
-	_check(b.ability_block_reason(axe, "shield_bash").begins_with("Not enough AP"), "a bash needs its 4 AP")
+	_check(b.ability_block_reason(axe, "shield_shove").begins_with("Not enough AP"), "a shove needs its 3 AP")
+	axe.ap = ap
 	axe.data.set_gear("left_hand", "")
-	_check(not ids.call(axe).has("shield_bash") and b.ability_block_reason(axe, "shield_bash") == "Needs a shield.", "no shield, no bash")
+	_check(not ids.call(axe).has("shield_shove") and b.ability_block_reason(axe, "shield_shove") == "Needs a shield.", "no shield, no shove")
+	_check(not GameData.SHIELD_ACTIONS.has("shield_bash"), "the shield bash waits for the buckler (17c)")
 
-	# The archer's aimed shot: anyone in reach, at +20%, 2 AP more; no bow, no aimed shot.
+	# The archer's aimed shot: anyone in reach, at +20%, 2 AP more; the crossbow's point blank: only at 2 tiles.
 	var shot: Array = b.ability_targets(archer, "aimed_shot")
 	_check(shot.size() > 0 and shot.all(func(e): return b.can_attack(archer, e, archer.cell)), "an aimed shot reaches whoever a shot reaches")
 	if not shot.is_empty():
@@ -1309,9 +1316,69 @@ func _test_actions() -> void:
 			"an aimed shot hits 20% more often")
 	_check(b.ability_ap(archer, "aimed_shot") == archer.data.attack_ap() + GameData.AIMED_SHOT_EXTRA_AP, "and costs 2 AP more")
 	archer.data.set_gear("right_hand", "crossbow")
-	_check(ids.call(archer) == ["shoot"], "a crossbow only shoots (its own action comes with 17b)")
+	_check(ids.call(archer) == ["shoot", "point_blank"], "a crossbow: its shot and point blank")
+	archer.cell = Vector2i(3, 6)  # 2 tiles from the enemy at (3, 4)
+	var close: Array = b.ability_targets(archer, "point_blank")
+	_check(close == [side], "point blank reaches only who is 2 tiles away (%d)" % close.size())
 	archer.data.set_gear("right_hand", "sword")
-	_check(not ids.call(archer).has("aimed_shot") and ids.call(archer)[0] == "slash", "no bow, no aimed shot")
+	_check(ids.call(archer) == ["slash", "parry"], "a sword: slash and parry")
+
+	# Parry: +20 Defense against blows, not arrows; one stance at a time; gone at the next turn.
+	var melee_before := b.hit_chance(front, archer, front.cell)
+	archer.cell = Vector2i(5, 4)
+	melee_before = b.hit_chance(front, archer, front.cell)
+	archer.parrying = true
+	_check(b.hit_chance(front, archer, front.cell) == maxi(5, melee_before - GameData.PARRY_BONUS), "a parry takes 20% off a blow")
+	_check(b.target_defense(far, archer, true) == archer.data.defense(true), "but not off an arrow")
+	_check(b.ability_block_reason(archer, "parry") == "Already holding that stance.", "a parry does not go up twice")
+	archer.clear_stances()
+	_check(not archer.parrying, "the stance drops")
+
+	# Overhead cut (greatsword), Find the gap (dagger), Daze (mace), Hook shield (axe): their numbers.
+	var great := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(9, 1))
+	great.data.set_gear("left_hand", "")
+	great.data.set_gear("right_hand", "greatsword")
+	great.ap = great.data.max_ap
+	_check(ids.call(great) == ["slash", "overhead_cut"], "a greatsword: slash and overhead cut")
+	var plain := b.damage_range(great, front)
+	var heavy := b.damage_range(great, front, "overhead_cut")
+	_check(heavy.y > plain.y and b.ability_ap(great, "overhead_cut") == great.data.attack_ap() + 1, "an overhead cut hits harder, for 1 AP more")
+	front.data.set_gear("chest", "chainmail")
+	var stabber := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(9, 3))
+	stabber.data.set_gear("left_hand", "")
+	stabber.data.set_gear("right_hand", "dagger")
+	var raw := stabber.data.weapon_damage()
+	var gap := b.damage_range(stabber, front, "find_the_gap")
+	_check(gap.y == maxi(1, int(round(raw.y * 0.5))) and front.data.total_armor() > 0, "find the gap: half the damage, no armor taken off (%d)" % gap.y)
+	front.data.set_gear("left_hand", "wooden_shield")
+	axe.data.set_gear("left_hand", "wooden_shield")
+	axe.cell = Vector2i(4, 3)
+	front.cell = Vector2i(5, 3)
+	var with_shield := b.hit_chance(axe, front, axe.cell)
+	_check(b.hit_chance(axe, front, axe.cell, Battle.NO_CELL, false, "hook_shield") == clampi(with_shield + front.data.shield_defense(false) - 10, 5, 95),
+		"a hook shield ignores the shield, at 10% less to hit")
+	front.shield_hooked = true
+	_check(b.hit_chance(axe, front, axe.cell) == clampi(with_shield + front.data.shield_defense(false), 5, 95), "a hooked shield counts for nobody")
+	front.shield_hooked = false
+
+	# What a hit leaves: a daze or a sweep costs AP at the start of the next turn.
+	front.ap_penalty = GameData.DAZE_AP
+	_check(front.ap_penalty == 2 and GameData.SWEEP_AP == 3, "a daze 2 AP, a sweep 3")
+	var spear := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(9, 8))
+	spear.data.set_gear("left_hand", "")
+	spear.data.set_gear("right_hand", "war_spear")
+	_check(ids.call(spear) == ["thrust", "spearwall", "sweep"], "a war spear: thrust, spearwall and sweep")
+	_check(GameData.ACTIONS["sweep"]["no_damage"] and GameData.ACTIONS["shield_shove"]["no_damage"], "a sweep and a shove do no damage")
+
+	# Spearwall: whoever steps into the spear's reach is threatened, once.
+	spear.spearwall = true
+	var walker := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(9, 5))
+	_check(b.spearwall_threats(walker, Vector2i(9, 5), Vector2i(9, 6)) == [spear], "stepping into the spear's reach (2 tiles) draws the spearwall")
+	_check(b.spearwall_threats(walker, Vector2i(9, 6), Vector2i(9, 7)).is_empty(), "already in reach: no second blow")
+	var risk := b.path_risk(walker, [Vector2i(9, 6)])
+	_check(risk["threats"].size() == 1 and risk["threats"][0][0] == spear and risk["risky"].has(Vector2i(9, 6)), "the path preview warns of it")
+	spear.spearwall_struck.append(walker)
+	_check(b.spearwall_threats(walker, Vector2i(9, 5), Vector2i(9, 6)).is_empty(), "once a man, until their next turn")
 
 	# Cooldowns count down at the start of the fighter's turns; a once-a-battle action stays spent.
 	war.cooldowns["roundhouse"] = 2
@@ -1320,9 +1387,11 @@ func _test_actions() -> void:
 	_check(int(war.cooldowns.get("roundhouse", 0)) == 1, "a turn later: one to go")
 	b.count_down_cooldowns(war)
 	_check(not war.cooldowns.has("roundhouse"), "two turns later: ready again")
+	_check(["overhead_cut", "hook_shield", "daze", "find_the_gap", "point_blank", "sweep", "shield_shove", "roundhouse"].all(
+		func(id): return int(GameData.ACTIONS[id].get("cooldown", 0)) >= 2), "the special blows have cooldowns (first guesses)")
 	war.data.skills.append("war_cry")
 	war.spent.append("war_cry")
-	_check(ids.call(war) == ["chop", "roundhouse", "war_cry"], "a skill's action comes after the gear's")
+	_check(ids.call(war) == ["downward_strike", "roundhouse", "war_cry"], "a skill's action comes after the gear's")
 	b.count_down_cooldowns(war)
 	_check(b.ability_block_reason(war, "war_cry") == "Already shouted this battle.", "once a battle stays spent")
 

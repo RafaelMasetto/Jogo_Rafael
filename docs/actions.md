@@ -116,6 +116,24 @@ shield later. Each needs art, made as the art rules say.
 - The Techniques branch is gone; a save that had one of its skills gives the point back on loading (no new save
   version: the retired ids themselves say it, `GameData.RETIRED_SKILLS`).
 
+## Built in 17b (2026-12-10)
+
+- The first list, as the table above, with these choices: the plain blows keep their family's name, the war
+  axe's is the Downward strike; **Hook shield** is a blow (at −10%) that ignores the shield and, on a hit, leaves
+  it hooked aside for everyone until the target's next turn; **Sweep** and **Shield shove** do no damage; Daze
+  costs 2 AP, Sweep 3, taken off the start of the next turn; **Point blank** only at exactly 2 tiles (+20%);
+  **Find the gap** is half damage with no armor; **Overhead cut** ×1.5 damage, −15%, +1 AP.
+- **The flail keeps its shield-splitting chain** and gets the maces' Daze rather than *Over the top* (which would
+  only repeat what its blow already does); **Brace** and the tower shield wait for later.
+- **Shield bash leaves the common shields** (they have Shield Wall and the Shove); it comes back with the buckler
+  in 17c.
+- **Cooldowns, first guesses** (17e balances them): 2 turns for Overhead cut, Hook shield, Find the gap, Point
+  blank, Shield shove and the Roundhouse; 3 for Daze and Sweep; none for the stances and the Aimed shot.
+- Stances: one at a time; a Spearwall strikes each enemy once, when it steps into reach (the path's preview counts
+  it, like a zone of control).
+- Every weapon's and shield's summary lists its actions (market, Company screen, sheet). With five buttons (a
+  sword, a shield and the War Cry) the bar drops the keys from its labels and shows only the pictures it has.
+
 ## Open questions
 
 1. Which accessories get actions, and when?

@@ -7683,3 +7683,136 @@ msgstr "Usa o ataque escolhido no inimigo escolhido"
 
 msgid "Close a window; take back the picked attack"
 msgstr "Fecha uma janela; desfaz o ataque escolhido"
+
+#. step 17b: the first list of actions
+msgid "%s is still reeling: %d AP lost."
+msgstr "%s ainda está zonzo: perde %d PA."
+
+msgid "Nowhere to push them: the shove would do nothing."
+msgstr "Não há para onde empurrar: o empurrão não faria nada."
+
+msgid "Spearwall!"
+msgstr "Muralha de lanças!"
+
+msgid "%s's %s lands on %s (%d%%, rolled %d)."
+msgstr "%s usa %s em %s e acerta (%d%%, tirou %d)."
+
+msgid "Dazed!"
+msgstr "Atordoado!"
+
+msgid "Off balance!"
+msgstr "Desequilibrado!"
+
+msgid "%s will lose %d AP on their next turn."
+msgstr "%s vai perder %d PA no próximo turno."
+
+msgid "Shield hooked!"
+msgstr "Escudo puxado!"
+
+msgid "%s's shield is hooked aside: it counts for nothing until their next turn."
+msgstr "O escudo de %s foi puxado de lado: não conta nada até o próximo turno."
+
+msgid "%s has nowhere to go: the shove only staggers them."
+msgstr "%s não tem para onde ir: o empurrão só o faz cambalear."
+
+msgid "+%d%% defense against blows (not arrows) until their next turn."
+msgstr "+%d%% de defesa contra golpes (não flechas) até o próximo turno."
+
+msgid "Until their next turn, a free attack on each enemy that steps into the spear's reach."
+msgstr "Até o próximo turno, um ataque livre em cada inimigo que entrar no alcance da lança."
+
+msgid "A great blow from above: half again the damage, at %d%% less to hit."
+msgstr "Um golpe enorme de cima: metade a mais de dano, com %d%% a menos de acerto."
+
+msgid "A blow that hooks the shield aside: the target's shield does not count, nor until their next turn, for anyone; %d%% less to hit."
+msgstr "Um golpe que puxa o escudo de lado: o escudo do alvo não conta, nem até o próximo turno dele, para ninguém; %d%% a menos de acerto."
+
+msgid "A blow to the head: a hit also costs the target %d AP on their next turn."
+msgstr "Um golpe na cabeça: se acertar, o alvo também perde %d PA no próximo turno."
+
+msgid "A stab between the plates: half the damage, but no armor stops it."
+msgstr "Uma estocada entre as placas: metade do dano, mas nenhuma armadura a detém."
+
+msgid "A shot at an enemy exactly 2 tiles away: +%d%% to hit."
+msgstr "Um tiro num inimigo a exatamente 2 casas: +%d%% de acerto."
+
+msgid "Sweeps the legs of an enemy next to them: no damage, but a hit costs them %d AP on their next turn."
+msgstr "Varre as pernas de um inimigo ao lado: sem dano, mas se acertar ele perde %d PA no próximo turno."
+
+msgid "Shoves an enemy next to them one tile straight back, if the tile is free: no damage."
+msgstr "Empurra um inimigo ao lado uma casa para trás, se a casa estiver livre: sem dano."
+
+msgid "Already holding that stance."
+msgstr "Já está nessa postura."
+
+msgid "Parry!"
+msgstr "Aparar!"
+
+msgid "%s raises the blade to parry (+%d%% defense against blows)."
+msgstr "%s ergue a lâmina para aparar (+%d%% de defesa contra golpes)."
+
+msgid "%s levels the spear: whoever steps into reach is struck first."
+msgstr "%s abaixa a lança: quem entrar no alcance leva o primeiro golpe."
+
+msgid "actions: %s"
+msgstr "ações: %s"
+
+msgid "Parrying (+%d against blows)"
+msgstr "Aparando (+%d contra golpes)"
+
+msgid "Spearwall"
+msgstr "Muralha de lanças"
+
+msgid "Shield hooked aside"
+msgstr "Escudo puxado de lado"
+
+msgid "Reeling: -%d AP next turn"
+msgstr "Zonzo: -%d PA no próximo turno"
+
+msgid "Actions, from the gear in hand: an attack is picked first (and stays picked), the rest happen at once. Hover a button: what it does, its cost, its wait"
+msgstr "Ações, do equipamento nas mãos: um ataque é escolhido primeiro (e continua escolhido); as outras acontecem na hora. Passe o mouse num botão: o que faz, o custo, a espera"
+
+msgid "Downward strike"
+msgstr "Golpe descendente"
+
+msgid "Strike"
+msgstr "Golpe"
+
+msgid "Point blank"
+msgstr "À queima-roupa"
+
+msgid "Overhead cut"
+msgstr "Corte por cima"
+
+msgid "Overhead"
+msgstr "Por cima"
+
+msgid "Hook shield"
+msgstr "Puxar escudo"
+
+msgid "Hook"
+msgstr "Puxar"
+
+msgid "Daze"
+msgstr "Atordoar"
+
+msgid "Gap"
+msgstr "Brecha"
+
+msgid "Sweep"
+msgstr "Rasteira"
+
+msgid "Shield shove"
+msgstr "Empurrão de escudo"
+
+msgid "Shove"
+msgstr "Empurrão"
+
+msgid "Wait"
+msgstr "Esperar"
+
+msgid "End turn"
+msgstr "Encerrar turno"
+
+msgid "Key: %s"
+msgstr "Tecla: %s"

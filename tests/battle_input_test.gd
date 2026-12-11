@@ -27,6 +27,7 @@ func _ready() -> void:
 	await _test_speed()
 	_test_log()
 	await _test_aiming()
+	await _test_hit_effects()
 	await _test_four_abilities_fit()
 	_battle.queue_free()
 	await get_tree().process_frame
@@ -238,6 +239,59 @@ func _test_aiming() -> void:
 	_check(false, "a turn came with an action to aim")
 
 
+## Step 17b in a real battle: what a hit leaves (a daze's AP lost at the next turn, a hooked shield, a shove's push)
+## and a Spearwall's free attack on whoever walks into reach.
+func _test_hit_effects() -> void:
+	if _battle.state == Battle.State.ENDED:
+		return
+	var foes: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_ENEMY and u.is_alive())
+	var ours: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER and u.is_alive())
+	if foes.is_empty() or ours.is_empty():
+		_check(false, "fighters left on both sides for the hit effects")
+		return
+	var foe: BattleUnit = foes[0]
+	var us: BattleUnit = ours[0]
+	await _battle._on_hit_effect(us, foe, "daze")
+	_check(foe.ap_penalty == GameData.DAZE_AP, "a daze leaves the target %d AP short" % GameData.DAZE_AP)
+	foe.ap_penalty = 0
+	foe.data.set_gear("left_hand", "wooden_shield")
+	await _battle._on_hit_effect(us, foe, "hook")
+	_check(foe.shield_hooked, "a hook shield leaves the shield hooked aside")
+	foe.shield_hooked = false
+	# A shove: put them side by side on open ground, then push.
+	var spot := Vector2i(-1, -1)
+	for y in _battle.grid.height:
+		for x in range(1, _battle.grid.width - 2):
+			var c := Vector2i(x, y)
+			if [c, c + Vector2i(1, 0), c + Vector2i(2, 0)].all(func(t): return not _battle.grid.blocked.has(t) and (_battle.unit_at(t) == null or t == us.cell or t == foe.cell)):
+				spot = c
+				break
+		if spot.x >= 0:
+			break
+	if spot.x < 0:
+		_check(false, "open ground for a shove")
+		return
+	us.cell = spot
+	foe.cell = spot + Vector2i(1, 0)
+	foe.position = _battle.grid.cell_to_world(foe.cell)
+	await _battle._on_hit_effect(us, foe, "push")
+	_check(foe.cell == spot + Vector2i(2, 0), "a shove pushes the target one tile straight back")
+	# A Spearwall: the foe holds one; our man walks into its reach and draws the free attack.
+	foe.data.set_gear("left_hand", "")
+	foe.data.set_gear("right_hand", "spear")
+	foe.spearwall = true
+	us.cell = foe.cell + Vector2i(-3, 0)
+	us.position = _battle.grid.cell_to_world(us.cell)
+	us.ap = us.data.max_ap
+	var hp_before := us.data.hp
+	var before := _battle.hud._log.get_parsed_text().length()
+	if not _battle.grid.blocked.has(us.cell) and _battle.unit_at(us.cell + Vector2i(1, 0)) == null:
+		await _battle.perform_move(us, [us.cell + Vector2i(1, 0)])
+		_check(foe.spearwall_struck.has(us), "walking into a spearwall's reach draws its free attack")
+		_check(_battle.hud._log.get_parsed_text().length() > before or us.data.hp < hp_before, "and the log tells of it")
+	foe.spearwall = false
+
+
 ## A fighter with a mace, a shield and the War cry has four actions (step 17a): their buttons still fit the bottom bar.
 func _test_four_abilities_fit() -> void:
 	var hud := _battle.hud
@@ -253,7 +307,7 @@ func _test_four_abilities_fit() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		var need: float = hud._bottom_bar.get_combined_minimum_size().x
-		_check(need <= hud._bottom_bar.size.x + 1.0, "four ability buttons fit the bottom bar in %s (%d of %d)" % [lang, need, hud._bottom_bar.size.x])
+		_check(hud.bar_width > 0.0 and need <= hud.bar_width + 1.0, "four action buttons fit the bottom bar, as wide as the board, in %s (%d of %d)" % [lang, need, hud.bar_width])
 		# Step 14a: each shows its painted icon, and the icon again in its tooltip.
 		var buttons: Array = hud._ability_box.get_children()
 		var iconed := 0
@@ -266,9 +320,22 @@ func _test_four_abilities_fit() -> void:
 			var bare := UIStyle.button(buttons[0].text, 0)
 			var room: float = buttons[0].get_combined_minimum_size().x - bare.get_combined_minimum_size().x
 			bare.free()
+			if buttons[0].text == "":  # four or more: the picture alone (17b), at its whole size
+				room = buttons[0].get_combined_minimum_size().x
 			_check(room >= hud.ABILITY_ICON, "the icon takes its room on the button (%s: %d px)" % [lang, room])
 		var tip: Object = buttons[0]._make_custom_tooltip(buttons[0].tooltip_text) if not buttons.is_empty() and buttons[0].has_method("_make_custom_tooltip") else null
 		_check(tip is Control and tip.get_child_count() == 2, "an ability's tooltip shows its icon beside the text (%s)" % lang)
 		if tip is Node:
 			tip.free()
+		# Step 17b: the most a fighter holds, a sword, a shield and the War cry: five buttons still fit.
+		var five := ["slash", "parry", "shield_wall", "shield_shove", "war_cry"]
+		var wide: Array = []
+		for i in five.size():
+			var label := tr(str(GameData.ACTIONS[five[i]]["short"]))
+			wide.append({"id": five[i], "name": label, "short": label, "ap": 4, "desc": "", "reason": "", "item": "sword" if i == 0 else ""})
+		hud.set_abilities(wide)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var room_needed: float = hud._bottom_bar.get_combined_minimum_size().x
+		_check(room_needed <= hud.bar_width + 1.0, "five action buttons fit the bottom bar, as wide as the board, in %s (%d of %d)" % [lang, room_needed, hud.bar_width])
 	Loc.set_language("en", false)

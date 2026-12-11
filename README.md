@@ -593,20 +593,34 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 
 - **Actions come from the gear** (step 17a, `GameData.ACTIONS`, design in `docs/actions.md`): everyone can use
   what they hold, with no skill. The weapon's own blow comes first, named by its family (Slash for swords, Thrust
-  for spears, Chop for axes, Bash for maces, Stab for daggers, Shoot for bows and crossbows), its button showing
-  the weapon; then the weapon's other actions, the shield's, and last those a skill gives (War Cry):
+  for spears, Chop for axes, Downward strike for the war axe, Bash for maces, Stab for daggers, Shoot for bows and
+  crossbows), its button showing the weapon; then the weapon's other actions, the shield's, and last those a skill
+  gives (War Cry). Each weapon and shield lists its actions in its summary (the market, the Company screen, the
+  sheet). The first list (step 17b; the waits are first guesses, for 17e):
 
-  | Action | Comes with | Cost | What it does |
-  |---|---|---|---|
-  | Aimed shot | a bow | a shot's AP + 2 | a shot at an enemy in reach at +20% to hit |
-  | Roundhouse | the war axe | a blow's AP + 1 | a blow at every enemy next to them, each at 10% less to hit |
-  | Shield Wall | a shield | 4 AP | +15% defense until their next turn |
-  | Shield bash | a shield (the buckler's alone once it comes, 17c) | 4 AP | 2-5 damage to an enemy next to them whatever the armor, and a push one tile straight back if it is free |
-  | War Cry | the War cry skill | 5 AP, once a battle | allies within 3 tiles one step steadier |
+  | Action | Comes with | Cost | Wait | What it does |
+  |---|---|---|---|---|
+  | Parry | swords (not the greatsword) | 3 AP | | +20% defense against blows (not arrows) until their next turn |
+  | Overhead cut | the greatsword | a blow's AP + 1 | 2 | half again the damage, at 15% less to hit |
+  | Spearwall | spears | 4 AP | | until their next turn, a free attack on each enemy that steps into the spear's reach (once each) |
+  | Sweep | the war spear | 4 AP | 3 | an enemy next to them: no damage, a hit costs them 3 AP on their next turn |
+  | Hook shield | axes (not the war axe) | a blow's AP | 2 | a blow that ignores the shield, at 10% less to hit; a hit leaves it hooked aside (it counts for nothing, for anyone) until their next turn |
+  | Roundhouse | the war axe | a blow's AP + 1 | 2 | a blow at every enemy next to them, each at 10% less to hit |
+  | Daze | maces (club, hammer, flail...) | a blow's AP + 1 | 3 | a hit also costs the target 2 AP on their next turn |
+  | Find the gap | daggers | a blow's AP | 2 | half the damage, but no armor stops it |
+  | Aimed shot | bows | a shot's AP + 2 | | a shot at an enemy in reach at +20% to hit |
+  | Point blank | the crossbow | a shot's AP | 2 | a shot at an enemy exactly 2 tiles away, at +20% to hit |
+  | Shield Wall | shields | 4 AP | | +15% defense until their next turn |
+  | Shield shove | shields | 3 AP | 2 | an enemy next to them pushed one tile straight back if it is free; no damage |
+  | War Cry | the War cry skill | 5 AP | once a battle | allies within 3 tiles one step steadier |
 
-  An action may wait some turns before it can be used again (a cooldown, set in 17b and 17e) or be once a battle.
-  Hovering an enemy with an attack picked shows that attack's chance (and for a bash, whether there is room to
-  push). With four actions the buttons drop their key from the label (it is in the tooltip, and still works).
+  One stance at a time (Shield Wall, Parry, Spearwall); each ends at the fighter's next turn, and so does a hooked
+  shield. AP lost to a Daze or a Sweep comes off the start of the next turn (the log says so). The sheet and the
+  side panel show the stance and what a blow left; a small badge by the health bar shows a Parry or a Spearwall.
+  The Shield bash (2-5 damage whatever the armor, and a push) waits for the buckler (17c). Hovering an enemy with
+  an attack picked shows that attack's chance and damage (and for a shove, whether there is room to push). The bar
+  keeps the board's width: from three actions the keys leave the labels (they stay in the tooltips, and still
+  work), the turn buttons' too; from four a button with a picture shows only that.
 - **Holding `Alt`** shows, over each enemy, the chance to hit them from where your man stands and the damage
   of a blow (a gold frame: he can strike them now), and tints red every tile the enemies could strike on
   their next turn (each walks what its AP allows while keeping enough for a blow, then reaches out with its
@@ -830,11 +844,14 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               mixed in, a lair's leavings its faction's own), the battle's
                               marks (blood capped and seeded, the fallen's dropped weapon), the actions from the
                               gear (each weapon's and shield's, their order, costs, reach, cooldowns, once a
-                              battle, the Techniques' points given back)
+                              battle, the Techniques' points given back; 17b's: parry, overhead cut, find the gap,
+                              hook shield, point blank, spearwall, the items' summaries)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
-                              blow, it stays picked) and four action buttons fitting, each with its icon
+                              blow, it stays picked), what a hit leaves (a daze, a hooked shield, a shove) and a
+                              spearwall's blow in a real battle, and four and five action buttons fitting the
+                              board's width, each with its icon
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed, the places' painted pictures)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,

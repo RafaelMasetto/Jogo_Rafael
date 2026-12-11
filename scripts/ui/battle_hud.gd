@@ -254,11 +254,15 @@ func show_unit(u: BattleUnit) -> void:
 	_stat_labels["morale"].add_theme_color_override("font_color", MORALE_COLORS[u.morale])
 	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.gear("right_hand")), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()]
 	_weapon_desc.text = GameData.item_desc(d.gear("right_hand"))
-	_shield_label.visible = d.has_shield()
+	_shield_label.text = ""
 	if d.has_shield():
 		_shield_label.text = tr("%s: defense +%d, ranged +%d") % [GameData.item_name(d.gear("left_hand")), d.shield_defense(false), d.shield_defense(true)]
 		if u.shield_wall:
 			_shield_label.text += "  ·  " + tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.skill_mod("shield_wall"))
+	var state := _stance_text(u)  # step 17b: a stance, or what a blow left
+	if state != "":
+		_shield_label.text += ("  ·  " if _shield_label.text != "" else "") + state
+	_shield_label.visible = _shield_label.text != ""
 	# Traits and skills (if any).
 	var trait_text := tr("Traits: %s") % d.trait_names() if not d.traits.is_empty() else ""
 	if d.has_trait("flight") and not d.can_fly():
@@ -313,10 +317,27 @@ func _stat_values(u: BattleUnit) -> Dictionary:
 
 
 ## Total defense (stat + shield + wall); in parentheses, how much of it comes from the shield.
+## Step 17b: what a stance or a blow left on the unit until its next turn ("" if nothing): Parry, Spearwall, a
+## hooked shield, AP it will lose.
+func _stance_text(u: BattleUnit) -> String:
+	var parts: Array = []
+	if u.parrying:
+		parts.append(tr("Parrying (+%d against blows)") % GameData.PARRY_BONUS)
+	if u.spearwall:
+		parts.append(tr("Spearwall"))
+	if u.shield_hooked:
+		parts.append(tr("Shield hooked aside"))
+	if u.ap_penalty > 0:
+		parts.append(tr("Reeling: -%d AP next turn") % u.ap_penalty)
+	return "  ·  ".join(parts)
+
+
 func _defense_text(u: BattleUnit, ranged: bool) -> String:
 	var d := u.data
 	var wall := GameData.SHIELD_WALL_BONUS + d.skill_mod("shield_wall") if u.shield_wall and d.has_shield() else 0
-	var extra := d.shield_defense(ranged) + wall
+	if u.parrying and not ranged:
+		wall += GameData.PARRY_BONUS  # a Parry (17b) counts against blows
+	var extra := (0 if u.shield_hooked else d.shield_defense(ranged)) + wall
 	var total := d.defense(ranged) + wall
 	if extra == 0:
 		return str(total)
@@ -348,12 +369,14 @@ func set_player_controls(enabled: bool, can_wait: bool) -> void:
 ## it shows). Keys 1, 2... follow the order of the list.
 func set_abilities(list: Array) -> void:
 	UIStyle.clear_children(_ability_box)
+	# The bar keeps the board's width, so the more actions, the smaller their buttons (step 17b: a fighter may have
+	# five): up to two show their name and key; from three the key leaves the label (it stays in the tooltip, and
+	# still works) and the turn buttons drop theirs too; from four a button with a picture shows only that.
+	_compact_turn_buttons(list.size() >= 3)
 	for i in list.size():
 		var a: Dictionary = list[i]
 		var id: String = a["id"]
-		# Compact (step 12f: a fighter may have four): the name and key; the AP and what it does in the tooltip.
-		# With four or more, the key leaves the label (it stays in the tooltip, and still works) so the bar fits.
-		var label: String = tr("%s  [%d]") % [a["short"], i + 1] if list.size() <= 3 else str(a["short"])
+		var label: String = tr("%s  [%d]") % [a["short"], i + 1] if list.size() <= 2 else str(a["short"])
 		var b := UIStyle.button(label, 0)
 		var reason: String = a["reason"]
 		b.disabled = reason != ""
@@ -378,8 +401,19 @@ func set_abilities(list: Array) -> void:
 			b.add_theme_constant_override("icon_max_width", ABILITY_ICON)
 			b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR
 			SkillIcons.give_tooltip_icon(b, pic)
+			if list.size() >= 4:
+				b.text = ""  # the picture alone; the name is in the tooltip
 		b.pressed.connect(func(): ability_requested.emit(id))
 		_ability_box.add_child(b)
+
+
+## The turn buttons with their keys in the label, or (compact) without them: the keys stay in the tooltips.
+func _compact_turn_buttons(compact: bool) -> void:
+	_btn_wait.text = tr("Wait") if compact else tr("Wait  [W]")
+	_btn_end.text = tr("End turn") if compact else tr("End turn  [Space]")
+	_btn_wait.custom_minimum_size.x = 0 if compact else 130
+	_btn_end.custom_minimum_size.x = 0 if compact else 210
+	_btn_retreat.custom_minimum_size.x = 0 if compact else 90
 
 
 func set_hint(text: String) -> void:
@@ -499,6 +533,11 @@ func _on_root_resized() -> void:
 func layout(board: Rect2) -> void:
 	_bottom_bar.position = Vector2(board.position.x - 6.0, board.end.y + 12.0)
 	_bottom_bar.size = Vector2(board.size.x + 12.0, 106)
+	bar_width = board.size.x + 12.0
+
+
+## The width layout() gives the bottom bar (the board's): its buttons must fit in it (a container would grow past it).
+var bar_width := 0.0
 
 
 # ------------------------------------------------------------------ building
@@ -635,10 +674,11 @@ func _build_bottom_bar() -> void:
 	_ability_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_ability_box)
 	_btn_wait = UIStyle.button(tr("Wait  [W]"), 130)
-	_btn_wait.tooltip_text = tr("Moves your turn to the end of this round's queue (only before acting).")
+	_btn_wait.tooltip_text = tr("Moves your turn to the end of this round's queue (only before acting).") + "\n" + tr("Key: %s") % "W"
 	_btn_wait.pressed.connect(func(): wait_requested.emit())
 	row.add_child(_btn_wait)
 	_btn_end = UIStyle.button(tr("End turn  [Space]"), 210)
+	_btn_end.tooltip_text = tr("Key: %s") % tr("Space")
 	_btn_end.pressed.connect(func(): end_turn_requested.emit())
 	row.add_child(_btn_end)
 	_btn_retreat = UIStyle.button(tr("Retreat"), 90)
@@ -731,7 +771,7 @@ func open_keys() -> void:
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 6)
 	var rows := [
-		[tr("1, 2..."), tr("Actions, from the gear in hand: an attack is picked first (and stays picked), the rest happen at once")],
+		[tr("1, 2..."), tr("Actions, from the gear in hand: an attack is picked first (and stays picked), the rest happen at once. Hover a button: what it does, its cost, its wait")],
 		[tr("Left click, blue tile"), tr("Move there")],
 		[tr("Left click, enemy"), tr("Use the picked attack; the weapon's own blow walks to the best tile first if it must (asks if the way gives a free attack)")],
 		[tr("Hover"), tr("The odds, the cost and the way")],
@@ -849,6 +889,9 @@ func open_sheet(u: BattleUnit) -> void:
 			_sheet_box.add_child(UIStyle.wrapped_label(summary, 13, UIStyle.MUTED))
 	if u.shield_wall and d.has_shield():
 		_sheet_box.add_child(UIStyle.wrapped_label(tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.skill_mod("shield_wall")), 13, Color(0.7, 0.82, 0.95)))
+	var state := _stance_text(u)
+	if state != "":
+		_sheet_box.add_child(UIStyle.wrapped_label(state, 13, Color(0.7, 0.82, 0.95)))
 
 	_sheet_box.add_child(HSeparator.new())
 	if not d.traits.is_empty():

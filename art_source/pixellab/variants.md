@@ -144,7 +144,7 @@ By group of sets:
 | C. Orc and goblin, both sexes: chainmail, plate, closed helmet, the three legs and feet, a hood (orcs) or an iron helmet (goblins) | 28 | 168 |
 | D. Skeleton and draugr: hood and the three legs and feet | 8 | 48 |
 
-The allowance is 2000 generations a month (147 left on 2026-12-10, 141 after the chainmail test, until 2027-01-07, and 5 free a day). So the
+The allowance is 2000 generations a month (147 left on 2026-12-10, 51 after group A on 2026-12-11, until 2027-01-07, and 5 free a day). So the
 whole list takes about a third of a month; group A fits this month. Other missing art, outside this list: the war axe
 and the greatsword (6 each, as objects), the two shields (6 each), the three accessories' icons, the centaur and
 undead women masters with their three animations each (a master, then about 3 for the animations, then their own
@@ -157,14 +157,30 @@ gear), the bridges and fords.
 | `chainmail` (top) | human man (`6d6a245d-62fe-4842-a22e-184e413234ea`) | `ef528bca-6af4-4012-ba0c-df19bc9c1010` | 6 | the test, 2026-12-10: approved look; not yet imported into the game |
 | `leather_armor` (top) | human man | `446460c8-d89e-4716-8219-5ce10388973e` | 6 | group A, 2026-12-11 |
 | `plate_armor` (top) | human man | `c3e9e3b2-0dac-40f9-8f80-31b3eaca48ab` | 6 | group A |
-| `helmet` (head) | human man | `d1c9c418-c1aa-42b9-bbad-4a1b0461d2f8` | 6 | group A (in progress) |
+| `helmet` (head) | human man | `d1c9c418-c1aa-42b9-bbad-4a1b0461d2f8` | 6 | group A |
 | `chainmail` (top) | human woman (`204fdbd9-51c9-4151-af00-691de7cd884a`) | `6f3bac4c-0161-47f0-a3b5-e87cd05ca7c8` | 6 | group A |
 | `leather_armor` (top) | human woman | `0644d30a-f90d-4925-89f2-29f6bb672772` | 6 | group A |
-| `plate_armor` (top) | human woman | `7757113c-a899-465d-9191-9e5f452fe97d` | 6 | group A (in progress) |
+| `plate_armor` (top) | human woman | `7757113c-a899-465d-9191-9e5f452fe97d` | 6 | group A |
+| `closed_helmet` (head) | human man | `1975c0b6-c12e-4934-8a53-86782d43044c` | 6 | group A |
+| `leather_leggings` (bottoms) | human man | `e61d6e82-e380-45c6-8532-bb9f99d40d42` | 6 | group A |
+| `mail_chausses` (bottoms) | human man | `bf9d02c3-26bb-40eb-8069-bf6c1bb9ec35` | 6 | group A |
+| `hobnailed_boots` (shoes) | human man | `26e01308-adf7-45e8-ae80-622090c10fdb` | 6 | group A |
+| `helmet` (head) | human woman | `fd69b6ec-a040-4e80-984e-43215d740853` | 6 | group A |
+| `closed_helmet` (head) | human woman | `5262cd5b-019a-47f6-9715-f3c3870fb69b` | 6 | group A |
+| `leather_leggings` (bottoms) | human woman | `44de2a6b-585e-446e-9ab6-113565eb595f` | 6 | group A |
+| `mail_chausses` (bottoms) | human woman | `6fcf1c16-8264-499a-931a-e9638f9eef25` | 6 | group A |
+| `hobnailed_boots` (shoes) | human woman | `6cafa249-0c25-48b4-81dd-ffb8aa600e0b` | 6 | group A |
 
-Group A still to make (2026-12-11): the closed helmet on both, the iron helmet on the woman, and leather leggings,
-mail chausses and hobnailed boots on both. Each master's worn outfit goes back to the starting kit (trousers,
-boots, gambeson, hood) when they are done.
+**Group A is complete (2026-12-11): 16 pieces, 96 generations.** Their layers are in
+`art_source/pixellab/bases/human_male/x/items/` and `human_female/x/items/` (added to the unpacked outfit export,
+the other folders untouched); both masters wear the starting kit again. **Not yet in the game**: next, run
+`tools/import_paperdoll.gd` and `tools/import_animations.gd`, then `--import`, so the game stops using the stand-ins
+for humans (`tools/paperdoll_sheet.gd -- --missing` should then no longer list the human sets), and the tests.
+How each was made: the slot's worn piece taken off first (and the gambeson and trousers too for the legs, so they
+are drawn whole), the hood off for the tops and helmets; women's descriptions add "tailored to her curvy feminine
+figure" as their gambeson's did. A few stray cyan pixels (PixelLab's cool shading) show in these layers as in the
+old ones; nothing new to fix.
+
 
 How the test was made, for the rest: on the master, the worn `gambeson` (top) and `hood` (head) taken off first
 (free), so the new top is drawn on the bare chest and its shoulders are not hidden; then `make_item`, `slot="top"`;

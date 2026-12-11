@@ -7826,3 +7826,6 @@ msgstr "Um machado de derrubar árvores, tirado da pilha de lenha: de duas mãos
 
 msgid "Buckler"
 msgstr "Broquel"
+
+msgid "%s uses %s."
+msgstr "%s usa %s."

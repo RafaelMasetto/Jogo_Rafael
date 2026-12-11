@@ -1967,6 +1967,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 			await _shield_bash(u, target)
 		_:
 			_float_text(u, tr(str(a["name"])) + "!", Color(1.0, 0.82, 0.45), 26.0)
+			hud.log_message(tr("%s uses %s.") % [_name_bb(u), "[color=#f0d070]%s[/color]" % GameData.action_name(id)])
 			if a["kind"] == "around":
 				for e in ability_targets(u, id):
 					if units.has(e) and e.is_alive() and u.is_alive():

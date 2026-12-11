@@ -47,6 +47,8 @@ func take_turn(unit: BattleUnit) -> void:
 func take_stance(unit: BattleUnit) -> String:
 	if not _enemy_within(unit, SHIELD_WALL_THREAT):
 		return ""
+	if Game.debug_plain_ai:
+		return "shield_wall" if battle.can_use_ability(unit, "shield_wall") else ""
 	var coming := battle.enemies_of(unit).filter(func(e): return e.is_alive() and not e.is_fleeing() \
 		and not e.data.weapon()["ranged"] and not battle.reaches(unit, e.cell, unit.cell) \
 		and BattleGrid.manhattan(e.cell, unit.cell) <= SHIELD_WALL_THREAT + 2)
@@ -70,6 +72,8 @@ func best_action(unit: BattleUnit) -> Array:
 		var kind := str(GameData.ACTIONS.get(id, {}).get("kind", ""))
 		if (kind != "attack" and kind != "around") or not battle.can_use_ability(unit, id):
 			continue
+		if Game.debug_plain_ai and not Battle.is_plain(id):
+			continue  # --plain-ai: as before step 17, for the balance runs (17e)
 		var ap := maxi(1, battle.ability_ap(unit, id))
 		var targets := battle.ability_targets(unit, id)
 		if kind == "around":
@@ -153,6 +157,11 @@ func _fight(unit: BattleUnit) -> void:
 			await flee(unit)
 			return
 		var pick := best_action(unit)  # step 17d: any of its attacks, the plain blow among them
+		# A shove only pushes: with a stance to take instead, the last AP go to the stance (17e: the AI shoved away
+		# what it should have spent standing firm).
+		if not pick.is_empty() and str(GameData.ACTIONS[pick[0]].get("on_hit", "")) == "push" \
+				and GameData.ACTIONS[pick[0]].get("no_damage", false) and take_stance(unit) != "":
+			return  # take_turn takes the stance next
 		if not pick.is_empty():
 			await battle.use_ability(unit, pick[0], pick[1])
 			await battle.get_tree().create_timer(0.2).timeout

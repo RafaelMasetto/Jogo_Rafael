@@ -140,6 +140,15 @@ shield later. Each needs art, made as the art rules say.
 - The **woodcutter's axe** (two-handed, 13-20, 5 AP, −5, 60 gold): Downward strike and Roundhouse. Woodcutters
   start with it; raiders may carry it. Its picture borrows the bearded axe's in iron until it has its own.
 
+## Balanced in 17e (2026-12-11)
+
+- `tools/balance_runs.ps1` plays the standalone battle with the AI on both sides, every faction and strength, with
+  the actions and with `--plain-ai`. The actions, used by both sides, change how a battle plays, not who wins it
+  (65-66 of 108 either way).
+- **The Aimed shot waits 2 turns**: without it every archer aimed every shot (with 9-10 AP the 2 extra AP were
+  free). The AI no longer spends its last AP on a Shield shove when it can take a stance instead.
+- The other waits stay as 17b guessed; the rare weapons' actions were too rare in these battles to judge.
+
 ## Open questions
 
 1. Which accessories get actions, and when?

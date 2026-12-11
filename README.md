@@ -610,7 +610,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   | Roundhouse | the war axe and the woodcutter's axe | a blow's AP + 1 | 2 | a blow at every enemy next to them, each at 10% less to hit |
   | Daze | maces (club, hammer, flail...) | a blow's AP + 1 | 3 | a hit also costs the target 2 AP on their next turn |
   | Find the gap | daggers | a blow's AP | 2 | half the damage, but no armor stops it |
-  | Aimed shot | bows | a shot's AP + 2 | | a shot at an enemy in reach at +20% to hit |
+  | Aimed shot | bows | a shot's AP + 2 | 2 | a shot at an enemy in reach at +20% to hit |
   | Point blank | the crossbow | a shot's AP | 2 | a shot at an enemy exactly 2 tiles away, at +20% to hit |
   | Shield Wall | shields | 4 AP | | +15% defense until their next turn |
   | Shield shove | shields | 3 AP | 2 | an enemy next to them pushed one tile straight back if it is free; no damage |
@@ -705,7 +705,8 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   mace dazes, an axe hooks a big shield, a war axe between two enemies swings round, and a waiting cooldown sends
   it back to the plain blow. With AP to spare and an enemy within 4 tiles it takes a stance (`take_stance`): a
   Spearwall if melee enemies are coming that its spear does not reach yet; otherwise the Shield Wall if an enemy
-  archer is about (it counts against arrows), else a Parry.
+  archer is about (it counts against arrows), else a Parry. It never spends its last AP on a Shield shove when it
+  could take a stance instead (17e).
 
 #### Allies
 
@@ -834,6 +835,8 @@ tools/cut_places.ps1          runs it over every painting in art_source/gemini/p
                               assets/illustrations/events/); keeps each strip's height and the renamed tries
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know
+tools/balance_runs.ps1        plays standalone battles with the AI on both sides, every faction and strength, with
+                              the actions and with --plain-ai, and sums up the wins and the actions used (17e)
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
@@ -1189,6 +1192,10 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--houses=N`: how many noble houses (adds castles if needed)
 - `--retreat-round=N`: (with `--autoplay`) the company retreats on round N of each battle
 - `--battle-log`: prints the combat log to the console
+- `--plain-ai`: the AI fights as before step 17 (the plain blow, the Shield Wall and the War Cry only), to compare
+  in the balance runs: `tools\balance_runs.ps1` plays standalone battles with `--autoplay` for each faction and
+  strength over a few seeds, with every action and with `--plain-ai`, and prints the company's wins, the rounds,
+  the enemies left and how often each action was used (step 17e)
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
 - `--mouse=X,Y`: in battle and on the map, pretends the mouse is at that point of the screen (to capture the tooltips)
 - `--map-zoom=Z`: the world map starts at zoom Z (`0.5`, `1` or `2`; `0.5` shows much more of the map)

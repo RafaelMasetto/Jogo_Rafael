@@ -29,9 +29,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   weapon group's second action, the shields' Shove, first cooldowns, each item's actions in its summary. Worth a
   battle in play: the new actions and their waits. **17c is done too** (2026-12-10): the buckler and the
   woodcutter's axe, with no PixelLab spend (the axe borrows a picture). **17d is done too** (2026-12-11): the AI
-  weighs every attack per AP and takes the stance that pays. **Next in step 17: 17e**, balance: autoplay battles of
-  each faction and tier (`tools/kit_stats.gd`), the actions' cooldowns and numbers set by them; then 17f, the
-  action icons (Gemini prompts for the owner to paint).
+  weighs every attack per AP and takes the stance that pays. **17e is done too** (2026-12-11): 324 autoplay
+  battles (`tools/balance_runs.ps1`) show the actions leave the wins where they were; the Aimed shot waits 2 turns
+  now. **Next in step 17: 17f**, the action icons: Gemini prompts for the ten new actions (and the plain blows) in
+  `art_source/gemini/`, for the owner to paint; then step 18.
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -480,6 +481,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     strengths) used dazes, hooks, shoves, parries, spearwalls and walls with no error;
   - the combat test at 457 checks (a club dazes, the daze on cooldown sends it back to the bash, an axe hooks a
     reinforced shield, a war axe between two swings round, the stances chosen).
+- **Step 17e: balance of the actions** (`tools/balance_runs.ps1`, `--plain-ai`; was 13d), no new save version:
+  - a new tool plays standalone battles with the AI on both sides for each faction (6) and strength (1-3) over 6
+    seeds, with every action and with `--plain-ai` (the AI as before step 17), and sums up the company's wins,
+    the rounds, the enemies left and how often each action is used; the battle log now says which action a
+    fighter uses ("X uses Daze.");
+  - first run (216 battles): the company won 66 of 108 with the actions and 65 of 108 without, so the actions,
+    used by both sides, leave the outcome where it was and the battles a little shorter; but every archer aimed
+    every shot (11.5 Aimed shots a battle: with 9-10 AP the 2 extra AP were free) and shield-bearers spent their
+    last AP shoving (3.7 a battle) instead of walling up;
+  - so the **Aimed shot now waits 2 turns**, and the AI **never spends its last AP on a shove when it can take a
+    stance**; second run (108 battles with the actions): 65 of 108 won, as without; Aimed shots 6.4 a battle,
+    shoves 0.07, Shield Walls 6.3, Spearwalls 8.3, Parries 2, Hook shields 2, Dazes 0.6; the rarer weapons'
+    actions (Roundhouse, Point blank, Find the gap, Overhead cut, Sweep) are rare because few fighters carry them;
+    the other cooldowns stay as 17b guessed;
+  - worth the owner's eye: with the standalone battle's five-man company, strength 3 of the bandits, orcs, goblins
+    and the undead is nearly never won (0-1 of 6, with or without the actions), and strength 2 of the orcs seldom
+    (1 of 6); wolves and spiders are easier at every strength. That is the warbands' tiers against a starting
+    company, older than step 17;
+  - the combat test at 457 checks (the Aimed shot's cooldown among the special blows').
 - **Art: a second temperate set of battlefield pieces** (step 16a's follow-up, the owner's yes), no new save version:
   - 16 more pieces from one PixelLab review pack (10 generations, 207 left this cycle), asked by the rule 16a taught:
     flat, pale, low-contrast and small, never filling the canvas; boot prints and a mud stain for the road; pebbles,
@@ -1124,8 +1144,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       axe's picture in iron for now; a picture of its own is one PixelLab generation, on the owner's yes);
     - ~~**17d. The AI uses the actions.**~~ Done (see *Done*): every attack weighed per AP, the stances when they
       pay off;
-    - **17e. Balance** (was 13d): autoplay battles of each faction and tier, `tools/kit_stats.gd`; the actions'
-      cooldowns are set here (the owner: they depend on balancing);
+    - ~~**17e. Balance.**~~ Done (see *Done*): 324 autoplay battles; the actions leave the wins where they were;
+      the Aimed shot waits 2 turns, the AI stops shoving with its last AP;
     - **17f. Action icons**, painted with the skill icons (14a).
 18. **The skill trees, a second look** (after step 17, the owner's words): the weapon branches' passive bonuses
     become skills that improve actions (cheaper, surer, stronger), and a few rare skills open an action a weapon

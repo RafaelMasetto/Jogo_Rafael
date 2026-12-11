@@ -1466,7 +1466,7 @@ func _test_actions() -> void:
 	_check(int(war.cooldowns.get("roundhouse", 0)) == 1, "a turn later: one to go")
 	b.count_down_cooldowns(war)
 	_check(not war.cooldowns.has("roundhouse"), "two turns later: ready again")
-	_check(["overhead_cut", "hook_shield", "daze", "find_the_gap", "point_blank", "sweep", "shield_shove", "roundhouse"].all(
+	_check(["overhead_cut", "hook_shield", "daze", "find_the_gap", "point_blank", "sweep", "shield_shove", "roundhouse", "aimed_shot"].all(
 		func(id): return int(GameData.ACTIONS[id].get("cooldown", 0)) >= 2), "the special blows have cooldowns (first guesses)")
 	war.data.skills.append("war_cry")
 	war.spent.append("war_cry")

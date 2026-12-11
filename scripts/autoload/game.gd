@@ -149,6 +149,9 @@ var start_load_slot := ""
 var open_menu := ""
 var debug_retreat_round := 0
 var print_battle_log := false
+## --plain-ai (step 17e, for balance runs): the AI fights as before step 17, with the plain blow, the Shield Wall
+## and the War Cry only.
+var debug_plain_ai := false
 var autoplay_rounds := 0
 ## --mouse=X,Y: the battle pretends the mouse is there (to capture the tooltips).
 var screenshot_mouse := Vector2(-1, -1)
@@ -229,6 +232,8 @@ func _ready() -> void:
 				screenshot_mouse = Vector2(float(xy[0]), float(xy[1]))
 		elif arg == "--battle-log":
 			print_battle_log = true
+		elif arg == "--plain-ai":
+			debug_plain_ai = true
 		elif arg.begins_with("--world="):
 			debug_world_preset = arg.get_slice("=", 1)
 		elif arg.begins_with("--grant-xp="):

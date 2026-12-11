@@ -34,6 +34,9 @@ event (`road_man_in_ditch.jpeg`, `town_fair.png`...). Several tries of one: `tow
 - If it writes words, letters or signs, answer: *"The same picture with no text, letters or signs anywhere."*
 - The company's members can be of any race and either sex, so the mercenaries in these scenes stay plain:
   hooded, from behind, or half in shadow, never a hero in the middle.
+- **Every prompt here is written out in full** (the owner's rule, `CLAUDE.md`): each picture should be splendid,
+  creative and unlike every other in the game, and only detail gets that from Gemini. The first prompts of batches
+  1 to 4 were short; the creatures' are the model to follow for every new one.
 - **A creature is painted from its line in the design sheet below**, never from "a pale figure": give Gemini
   its silhouette, skin, colours and object, and its *must not look like* line. If it comes out like another
   creature, answer: *"The same picture, but the creature must look like this: [its line]. It must not look like
@@ -63,7 +66,7 @@ comes, it gets an entry here first, and its silhouette must not match any other'
 | **Alp** (Heartlands, a sleeper's chest) | **squat and heavy**, the size of a three-year-old child but dense as a sack of stones; round-bellied, hunched, sitting | warty, hairy, **brown like a toad**, thick neck, flat wide face, lipless grin, tiny black eyes, stubby clawed fingers | earthy brown and ochre in red firelight | a battered **floppy white felt cap** (the Alp's hat, of the old tales), bright against the dark | thin, tall, long-limbed, grey, pale, a goblin, a ghoul |
 | **Leshy** (East, the forest) | a gaunt **giant of bark and roots**, twice a man's height, standing among trunks | grey bark, root sinews, moss beard, a crown of bare branches | grey-green, moss, mist | twig fingers on two trunks, small green eyes | *(the second painting is right; keep it)* |
 | **Banshee** (West, the battlefield) | a **tall, upright woman**, still and veiled, standing above the field, her feet hidden in mist | not starved: a pale, sorrowful, ageless face, eyes **red-rimmed from weeping**, long straight **silver hair** to her knees | a **dark green gown** under a long **grey hooded cloak**, silver hair, moonlight | a **silver comb** in one hand, drawn through her hair as she keens | crouched, ragged, clawing, screaming like a hag, a ghoul, grey skin |
-| **Wild Hunt** (Heartlands, the sky) | a **charge of horsemen** across the storm, led by one huge rider | the riders are dead hunters in rotted furs and old hunting finery, faces in shadow under hoods and hats, never gaunt grey faces with white hair | storm black, **smoky orange torchlight**, the black hounds' **ember-red eyes** | the leader: a one-eyed old huntsman in a **wide-brimmed hat** and a long dark cloak, a **spear** raised, on a huge **black eight-legged horse**; the riders' **burning torches** and hunting horns; **black hounds** | white horses, white-haired ghosts, a grey misty blur |
+| **Wild Hunt** (Heartlands, the sky) | a **charge of horsemen** across the storm, led by one huge rider | the riders are dead hunters in rotted furs and old hunting finery, faces in shadow under hoods and hats, never gaunt grey faces with white hair | storm black, **smoky orange torchlight**, the black hounds' **ember-red eyes** | the leader: a one-eyed old huntsman in a **wide-brimmed hat** and a long dark cloak, a **spear** raised, on a huge **black eight-legged horse** (the repaint gave him four legs: kept, it reads well); the riders' **burning torches** and hunting horns; **black hounds** | white horses, white-haired ghosts, a grey misty blur |
 
 ## On the road (3)
 

@@ -62,10 +62,19 @@ Each ends with `... TEST: PASSED (N checks)`.
   and saves them in that folder; Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
   wires them into the game. Don't paint these with PixelLab or through `tools/gemini_image.ps1`. PixelLab stays
   for the pixel art: figures, paper-doll gear, animations, map pieces and tiles.
-- **Gemini prompts are written out in full detail** (the owner's rule, 2026-12-11): never "a pale figure" or "a
-  grey shape". Say what the main subject is and where it stands, its size and silhouette, its skin or material,
-  its face, its clothes, its colours, the one object that is its own, the light, and what the people around it
-  do; a few short lines are not enough. **Creatures and monsters must look nothing alike**: each has a line in
+- **Every Gemini prompt is extremely fleshed out** (the owner's rule, 2026-12-11), for every picture of every set
+  (events, places, portraits, icons, anything painted): **the art must be splendid, creative, unique and
+  detailed, and every picture as unlike every other as it can be.** A short prompt gets Gemini's average picture,
+  the same one each time; only detail makes a picture its own. So never "a pale figure", "a grey shape", "a
+  merchant", "a tavern": write a full paragraph or more that names
+  - the main subject, where it stands in the frame and what it is doing at that moment;
+  - its size and silhouette, its face and expression, its skin, hair or material, its clothes and their wear;
+  - the one object or detail that belongs to it alone and makes the picture memorable;
+  - the people around it: who they are, what each does, how they react;
+  - the place: the ground, the weather, the time of day, the light and where it falls, the colours;
+  - what it must **not** look like, when Gemini is likely to drift (a creature like another, a cliché);
+  and look at it against the other prompts of the set: if two could be swapped, rewrite one.
+  **Creatures and monsters must look nothing alike**: each has a line in
   the design sheet of `art_source/gemini/event_pictures_prompts.md` (*The creatures*), with its own silhouette,
   size, skin, colours and object, and a *must not look like* list; a new creature gets its line there first,
   unlike every other. Gemini otherwise paints every spirit as the same gaunt grey ghoul.

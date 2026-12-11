@@ -92,8 +92,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (the widow's son after a bandit battle, the ore after a goblin or hill battle)? Are they too sure, coming at once?
   and 15e: with fifty-two events, how often does each come? Do the folklore events feel rare enough?
 - **Loose ends:** the event pictures (15f) come in batches with the events: all four batches are painted and in the
-  game (52 pictures: batch 1 on 2026-12-10, batches 2 to 4 on 2026-12-11). Four wait for a repaint from their new, fuller
-  prompts so the creatures look apart: `road_nokk`, `camp_alp`, `battle_banshee`, `camp_wild_hunt`. For each later batch (15c, 15d, 15e) Claude adds its prompts to
+  game (52 pictures: batch 1 on 2026-12-10, batches 2 to 4 on 2026-12-11). The four creatures repainted from their fuller
+  prompts are in the game too (2026-12-11). For each later batch (15c, 15d, 15e) Claude adds its prompts to
   `art_source/gemini/event_pictures_prompts.md` once its texts are approved; the owner paints them into
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
@@ -115,6 +115,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - Tests: progression (`_test_endurance`: ranges, race bonus, the same seed the same recruit, kits, level ups,
     saves old and new, the tooltip); the kits' range test leaves Endurance to it; contracts' version check is
     "28 or later". Window shots: company, level up and town at 16:9 and 1366x768 in both languages.
+- **Art: the four creatures repainted** (2026-12-11): the Nøkk (a beautiful blue-green youth whose legs pour into
+  the river, a white horse's reflection), the Alp (a fat warty brown toad-man in a white felt cap), the Banshee
+  (upright, green and grey, silver hair and comb) and the Wild Hunt (torch-lit dark hunters, the one-eyed leader in
+  a wide hat, black hounds), each looked at against the design sheet and cut in (`$Centers`: Nøkk 0.52 to keep his
+  horse's reflection, Alp 0.455, Banshee 0.37, Wild Hunt 0.455 to keep the man saluting the leader). `CLAUDE.md`'s
+  rule now covers every Gemini prompt of every set: extremely fleshed out, so each picture is splendid, creative
+  and unlike every other (the owner's reason).
 - **Art: the creatures' pictures looked again** (2026-12-11, the owner's ask): the Leshy repainted from a fuller prompt
   (a bark-and-root giant, clearly seen; cut at 0.38) and in the game. The Nøkk, the Alp, the Banshee and the Wild
   Hunt had all come out as the same gaunt grey ghoul, so `art_source/gemini/event_pictures_prompts.md` has a design

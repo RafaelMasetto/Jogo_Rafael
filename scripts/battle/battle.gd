@@ -266,6 +266,7 @@ func _log_vip() -> void:
 # ------------------------------------------------------------------ setup
 
 func _build_scene(terrain_kind: String) -> void:
+	_set_trait_place(terrain_kind)
 	board = Node2D.new()
 	board.position = board_origin
 	add_child(board)
@@ -528,6 +529,49 @@ func speed_factor() -> float:
 func _exit_tree() -> void:
 	Engine.time_scale = _base_time_scale
 	BattleUnit.time_factor = 1.0
+	Combatant.battle_place = []  # step 22a: the traits' place bonuses end with the battle
+	Combatant.battle_faction = ""
+	Combatant.battle_region = -1
+
+
+## Step 22a: tells the traits where this battle is (GameData.TRAIT_PLACES): its climate, its ground, the undead or
+## people as the enemy, and the region (Homesick; -1 in a standalone battle).
+func _set_trait_place(terrain_kind: String) -> void:
+	var climate := str(Game.pending_battle.get("climate", Game.debug_battle_climate))
+	var faction := str(Game.pending_battle.get("faction", Game.debug_enemy_faction))
+	var place: Array = [climate, terrain_kind]
+	if faction == "undead":
+		place.append("undead")
+	elif GameData.PEOPLE_FACTIONS.has(faction):
+		place.append("people")
+	Combatant.battle_place = place
+	Combatant.battle_faction = faction
+	Combatant.battle_region = Game.region_here() if campaign else -1
+
+
+## Step 22a: allies next to "u" at "cell" (people only, not fleeing), for Lone wolf and Shoulder to shoulder.
+func allies_next_to(u: BattleUnit, cell := NO_CELL) -> int:
+	var at := u.cell if cell == NO_CELL else cell
+	var n := 0
+	for dir in BattleGrid.DIRS:
+		var other := unit_at(at + dir)
+		if other != null and other != u and other.team == u.team and other.is_alive() and not other.is_fleeing() \
+				and not other.data.is_object():
+			n += 1
+	return n
+
+
+## Step 22a: the Defense Lone wolf and Shoulder to shoulder give "u" standing at "cell".
+func trait_position_defense(u: BattleUnit, cell := NO_CELL) -> int:
+	if u.data.has_trait("lone_wolf"):
+		var n := allies_next_to(u, cell)
+		if n == 0:
+			return GameData.LONE_WOLF_DEFENSE
+		if n >= GameData.LONE_WOLF_CROWD:
+			return -GameData.LONE_WOLF_DEFENSE
+	elif u.data.has_trait("shoulder_to_shoulder"):
+		return mini(GameData.SHOULDER_DEFENSE_MAX, GameData.SHOULDER_DEFENSE * allies_next_to(u, cell))
+	return 0
 
 
 ## Tab and Enter are caught before the interface: otherwise a button that has focus (the last one clicked)
@@ -786,6 +830,8 @@ func _on_restart_requested() -> void:
 			"enemies_left": _enemies_left(),
 			"allies_fallen": allies_count() - allies_standing(),
 			"vip_fallen": _vip_fallen,
+			"kills": _company_deeds("kills"),  # step 22a: Blood-hungry
+			"hurt": _company_deeds("taken").keys(),  # step 22a: Grudge-keeper
 		})
 	else:
 		get_tree().reload_current_scene()
@@ -1322,6 +1368,8 @@ func hit_chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, a
 			chance -= GameData.FREE_ATTACK_DODGE
 		if target.data.has_trait("nimble"):
 			chance -= GameData.NIMBLE_DODGE
+		if target.data.has_trait("skittish"):
+			chance -= GameData.SKITTISH_DODGE  # step 22a
 		if attacker.data.has_skill("sentinel"):
 			chance += GameData.FREE_ATTACK_SENTINEL
 		chance += attacker.data.skill_mod("free_hit")  # Keep at bay
@@ -1340,7 +1388,7 @@ func breaks_shield(attacker: BattleUnit, action := "") -> bool:
 ## next to it, + a Parry against blows. "at_cell": where the target is (or would be); by default, its own tile.
 ## A shield hooked aside (17b) counts for nothing.
 func target_defense(attacker: BattleUnit, target: BattleUnit, ranged: bool, at_cell := NO_CELL, action := "") -> int:
-	var value := target.data.defense(ranged)
+	var value := target.data.defense(ranged) + trait_position_defense(target, at_cell)  # step 22a
 	if not ranged:
 		value += guard_bonus(target, at_cell)
 		if target.parrying:
@@ -1558,6 +1606,8 @@ func morale_advantage(team: int) -> int:
 ## Chance of passing a morale check (5 to 95%).
 func morale_chance(u: BattleUnit, bonus: int) -> int:
 	var chance := u.data.current_resolve() + bonus + morale_advantage(u.team)
+	if u.data.has_trait("shoulder_to_shoulder") and allies_next_to(u) == 0:
+		chance += GameData.SHOULDER_ALONE_RESOLVE  # step 22a
 	for dir in BattleGrid.DIRS:
 		var other := unit_at(u.cell + dir)
 		if other == null or other.data.is_object():
@@ -1781,7 +1831,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			await _kill_unit(target)
 		else:
 			await target.play_hurt(heavy)
-			if target.data.hp * 2 < target.data.max_hp and not target.data.has_trait("iron_jaw"):
+			if target.data.hp * 2 < target.data.max_hp and not target.data.has_trait("stubborn"):
 				morale_check(target, GameData.MORALE_BONUS_WOUNDED)
 			await _on_hit_effect(attacker, target, str(a.get("on_hit", "")))
 	else:
@@ -2232,6 +2282,15 @@ func _roll_item_loot() -> Array:
 
 func _add_xp(c: Combatant, amount: int) -> void:
 	_xp[c] = int(_xp.get(c, 0)) + amount
+
+
+## Step 22a: one deed of each company member who has done it this battle, by name ({"Ada": 2}).
+func _company_deeds(key: String) -> Dictionary:
+	var out := {}
+	for c in _deeds:
+		if c is Combatant and Game.company.has(c) and int(_deeds[c].get(key, 0)) > 0:
+			out[c.display_name] = int(_deeds[c][key])
+	return out
 
 
 func _add_deed(c: Combatant, key: String, amount: int) -> void:

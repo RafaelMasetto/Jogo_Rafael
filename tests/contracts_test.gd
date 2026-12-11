@@ -87,10 +87,19 @@ func _test_mood() -> void:
 	_check(m.mood == Mood.START, "a recruit starts at %d" % Mood.START)
 	m.traits = []
 	_check(Mood.scaled(m, -20, "pay") == -20 and Mood.scaled(m, -6, "defeat") == -6, "no trait: changes as they are")
-	m.traits = ["greedy"]
-	_check(Mood.scaled(m, -20, "pay") == -30 and Mood.scaled(m, 1, "pay") == 1, "Greedy: a missed payday hurts half again as much")
-	m.traits = ["frugal"]
-	_check(Mood.scaled(m, -20, "pay") == -10, "Frugal: half as much")
+	m.traits = ["grasping"]
+	_check(Mood.scaled(m, -20, "pay") == -30 and Mood.scaled(m, 1, "pay") == 1, "Grasping: a missed payday hurts half again as much")
+	m.traits = ["thrifty"]
+	_check(Mood.scaled(m, -20, "pay") == -10, "Thrifty: half as much")
+	# Step 22a: the two-sided traits' mood.
+	m.traits = ["grasping"]
+	_check(Mood.scaled(m, 3, "contract") == 6, "Grasping: contract pay lifts them twice as much")
+	m.traits = ["drinker"]
+	_check(Mood.scaled(m, 6, "inn") == 12 and Mood.scaled(m, -1, "march") == -3, "Drinker: the inn twice, a long march three times")
+	m.traits = ["woods_wise"]
+	_check(Mood.scaled(m, 6, "inn") == 0 and Mood.scaled(m, 5) == 5, "Woods-wise: nothing from a night at an inn")
+	m.traits = ["charm_bearer"]
+	_check(Mood.scaled(m, -4, "comrade") == -12, "Charm-bearer: a comrade's death three times as hard")
 	m.traits = ["brave"]
 	_check(Mood.scaled(m, -6, "defeat") == -3 and Mood.scaled(m, -20, "pay") == -20, "Brave: defeats weigh half")
 	m.traits = ["hot_headed"]
@@ -313,9 +322,9 @@ func _test_events() -> void:
 	_check(Game.gold == 0, "a loss never takes more gold than the company has")
 	Game.end_event()
 
-	# Pages, a recruit and a fight (nobody with sharp eyes, whose own choice would come first).
+	# Pages, a recruit and a fight (nobody with sharp eyes or Woods-wise, whose own choice would come first).
 	for m in Game.company:
-		m.traits = m.traits.filter(func(t): return not t in ["farsighted", "keen_eyed", "sharp_eyed"])
+		m.traits = m.traits.filter(func(t): return not t in ["farsighted", "keen_eyed", "sharp_eyed", "woods_wise"])
 	Game.start_event("road_man_in_ditch")
 	Game.event_now["state"] = "real"
 	var size := Game.company.size()
@@ -570,8 +579,8 @@ func _test_company_people(town: Town) -> void:
 	_check(res["lines"].size() == 3, "the result says what was gained and lost")
 	b.traits = ["stocky"]
 	var hp := b.max_hp
-	Events.apply(["trait", "quick"], ev2, res, dice)
-	_check(b.traits == ["stocky"] and b.max_hp == hp, "a race trait never goes: Quick is not gained over Stocky")
+	Events.apply(["trait", "light_footed"], ev2, res, dice)
+	_check(b.traits == ["stocky"] and b.max_hp == hp, "a race trait never goes: Light-footed is not gained over Stocky")
 	b.traits = []
 	# Sickness: a share of the Health, never below 1.
 	b.hp = b.max_hp
@@ -1022,10 +1031,10 @@ func _test_batch4() -> void:
 	_check(not Events.holds("battle_banshee", {"faction": "bandits"}), "the Banshee: not when nobody was hurt")
 
 	# Losing a trait (the Banshee); a race trait never goes; a random member's trait; an item; XP for all.
-	b.traits = ["craven"]
+	b.traits = ["skittish"]
 	res = {"lines": [], "fight": {}, "reveal": {}}
-	Events.apply(["lose_trait", "craven"], {"name": a.display_name}, res, dice)
-	_check(not b.has_trait("craven") and res["lines"].size() == 1, "a Craven one finds their nerve")
+	Events.apply(["lose_trait", "skittish"], {"name": a.display_name}, res, dice)
+	_check(not b.has_trait("skittish") and res["lines"].size() == 1, "a Skittish one finds their nerve")
 	b.traits = ["stocky"]
 	_check(not b.lose_trait("stocky"), "a race trait never goes")
 	b.traits = []

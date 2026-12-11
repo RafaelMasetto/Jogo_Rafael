@@ -39,6 +39,7 @@ func _ready() -> void:
 	_test_fatigue()
 	_test_fatigue_ai_and_skills()
 	_test_fatigue_tally()
+	_test_two_sided_traits()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -1705,3 +1706,67 @@ func _test_actions() -> void:
 	var back := Combatant.from_dict(d)
 	_check(back.skill_points == 3 and not back.skills.has("aimed_shot"), "a learned technique's point comes back (%d points)" % back.skill_points)
 	_check(Combatant.from_dict(back.to_dict()).skill_points == 3, "only once: saved again, it stays the same")
+
+
+## Step 22a: the traits that count by where the battle is, who stands next to whom and how one gets away.
+func _test_two_sided_traits() -> void:
+	var b := _make_battle()
+	var hero := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 3))
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(5, 3))
+	var d := hero.data
+	# Lone wolf: +5 alone, -5 with two allies beside; Shoulder to shoulder: +3 for each ally, up to +9.
+	d.traits = ["lone_wolf"]
+	var plain := b.target_defense(foe, hero, false)
+	_check(b.trait_position_defense(hero) == 5, "Lone wolf: +5 Defense with no ally beside")
+	var ally1 := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 2))
+	_check(b.trait_position_defense(hero) == 0, "Lone wolf: nothing with one ally beside")
+	var ally2 := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 4))
+	_check(b.trait_position_defense(hero) == -5 and b.target_defense(foe, hero, false) == plain - 10,
+		"Lone wolf: -5 Defense with two allies beside, in the blows' defense too")
+	d.traits = ["shoulder_to_shoulder"]
+	_check(b.trait_position_defense(hero) == 6, "Shoulder to shoulder: +3 for each of two allies")
+	var ally3 := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	var ally4 := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 2))
+	_check(b.trait_position_defense(hero) == 9, "Shoulder to shoulder: at most +9")
+	for a in [ally1, ally2, ally3, ally4]:
+		b.units.erase(a)
+	var alone := b.morale_chance(hero, 30)
+	d.traits = []
+	_check(alone == b.morale_chance(hero, 30) - 10, "Shoulder to shoulder: -10 to morale with no ally beside")
+	# Skittish: free attacks at them miss more.
+	var free_plain := b.hit_chance(foe, hero, foe.cell, Battle.NO_CELL, true)
+	d.traits = ["skittish"]
+	_check(b.hit_chance(foe, hero, foe.cell, Battle.NO_CELL, true) == free_plain - 10,
+		"Skittish: free attacks at them get 10 less to hit")
+	# The battle's place: snow, the desert, the undead, a grudge.
+	d.traits = ["winter_born"]
+	var blow := d.blow_fatigue()
+	var init := d.current_initiative()
+	Combatant.battle_place = ["snow", "field"]
+	_check(d.current_resolve() == 45 and d.blow_fatigue() == blow - 2, "Winter-born in snow: +5 Resolve, blows tire less")
+	Combatant.battle_place = ["desert", "field"]
+	_check(d.current_initiative() == init - 10 and d.current_resolve() == 40, "Winter-born in the desert: -10 Initiative")
+	d.traits = ["pious"]
+	Combatant.battle_place = ["temperate", "field", "undead"]
+	_check(d.current_resolve() == 50, "Pious against the undead: +10 Resolve")
+	var hit_plain := 0
+	Combatant.battle_place = []
+	hit_plain = b.hit_chance(hero, foe, hero.cell)
+	Combatant.battle_place = ["temperate", "field", "people"]
+	_check(b.hit_chance(hero, foe, hero.cell) == hit_plain - 5, "Pious against bandits: -5 to hit")
+	d.traits = ["grudge_keeper"]
+	d.grudge = "orcs"
+	Combatant.battle_faction = "orcs"
+	_check(b.hit_chance(hero, foe, hero.cell) == hit_plain + 10, "Grudge-keeper against those who hurt them: +10 to hit")
+	Combatant.battle_faction = "goblins"
+	_check(d.current_resolve() == 35 and b.hit_chance(hero, foe, hero.cell) == hit_plain, "Grudge-keeper against others: -5 Resolve")
+	d.traits = ["homesick"]
+	d.home_region = 2
+	Combatant.battle_region = 2
+	_check(d.current_resolve() == 45, "Homesick at home: +5 Resolve")
+	Combatant.battle_region = 3
+	_check(d.current_resolve() == 40, "Homesick away: nothing in battle")
+	Combatant.battle_place = []
+	Combatant.battle_faction = ""
+	Combatant.battle_region = -1
+	_check(d.current_resolve() == 40, "outside a battle the place counts for nothing")

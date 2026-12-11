@@ -57,7 +57,7 @@ or just open `project.godot` in an installed Godot 4.7.
   | wages paid +1; a battle won +5 (+8 against a tier 2 warband or more, or at a lair); contract pay shared out +3; a night at an inn +6; a new level +5 | a missed payday −20; a retreat −6; a defeat −10; each comrade killed −4; carried off wounded −5; each day past 7 without a settlement −1 |
 
   Each day it drifts 1 back toward 50. Traits change how far it moves: Hot-headed half again as far, Steady half
-  as far; Greedy feels a missed payday half again as much, Frugal half as much; the Brave take defeats and
+  as far; Grasping feel a missed payday half again as much, Thrifty half as much; the Brave take defeats and
   retreats at half. Nobody leaves because a payday was missed: a member who sinks to Ready to quit gets the
   desertion event instead (see *Events*), which always offers ways to keep them.
 - **Events** (step 15b): small happenings with choices, on the road, at camp, on entering a settlement and on the
@@ -97,7 +97,7 @@ or just open `project.godot` in an installed Godot 4.7.
   - **The desertion event**: only for a member below 20 (Ready to quit), at camp or on the road, weighing three
     times any other event, about the unhappiest. Offer a raise (a quarter more a day, at least 2), a bonus (a week's
     wage), remind them of their oath, threaten them, or let them go with what they are owed. Each can fail, hidden
-    like any outcome, and the traits play in (a Greedy one listens to gold, a Brave one to shame, a Craven one to
+    like any outcome, and the traits play in (a Grasping one listens to gold, a Brave one to shame, a Skittish one to
     threats). If it fails they **desert**: gone for good, with what they wear.
   - **Leaving for a while**: a blessing (the harvest, a marriage) or the watch taking someone away sends a member
     off for some days, kept with their gear, level and skills; not paid while away. When their day comes (and the
@@ -130,7 +130,7 @@ or just open `project.godot` in an installed Godot 4.7.
     they come out Brave), the Leshy walking the company in circles in an eastern forest (days lost; a Forest-born
     one finds the path), the Wild Hunt over a Heartlands camp (rare, once a campaign: a member may ride off with it
     for 10 to 30 days and come back with XP and Brave or Reckless), the Banshee after a western battle in which
-    someone fell or was hurt (a Brave one walks toward it, and a Craven one loses Craven), the legionary's tomb
+    someone fell or was hurt (a Brave one walks toward it, and a Skittish one loses Skittish), the legionary's tomb
     after a southern battle in the hills (a silver ring and gold, or the Dead Legion). On the road: a false toll at
     a bridge (10 gold for each member, or a fight; a Militiaman calls the bluff), pilgrims (walk them to the nearest
     settlement, a third slower until there, where they are thanked), the peddler's amulet (real or not), the
@@ -441,21 +441,63 @@ Orcs always have thick skin, goblins are always nimble and the undead are always
 
 ### Traits
 
-Everyone is born with **two traits** on top of their race's, rolled at random, good, bad or neutral; two that
+Everyone is born with **two traits** on top of their race's, rolled at random. Since step 22a (`docs/identity.md`)
+**every common trait has two sides**, a gift and a cost, and most of them touch the game's own systems (the battle's
+climate and ground, who the enemy is, who stands beside whom, the mood) rather than a bare stat. Their colour says
+which side weighs more (green, red, grey-blue); hover one for both sides ("Gift: ... Cost: ..."). Two that
 contradict each other never come together, race traits included (`"excludes"`, checked both ways by
-`GameData.traits_clash`): Farsighted or Keen-eyed and Shortsighted, Tough or Resilient and Frail, Brave or Proud and
-Craven, Quick and Slow, Graceful and Clumsy, Reckless and Cautious, Bright and Dimwitted, Greedy and Frugal, and
-others like them. Someone saved before a pair came to clash keeps the first (their race's) and loses the other, with
-its Health. They show as coloured words in the tavern, on the Company sheet and
-in battle (green good, red bad, grey-blue neutral); hover over one to read it. The undead and beasts have none
-but their race's. In Portuguese they take the woman's form (*Parruda*, *Sortuda*).
+`GameData.traits_clash`): Winter-born and Sun-baked, Brave and Skittish, Lone wolf and Shoulder to shoulder, Brawny
+and Wiry, Grasping and Thrifty, Quick study and Slow but sure, Pious and Superstitious or Blood-hungry, Farsighted
+(or Keen-eyed, Sharp-eyed) and Shortsighted, and others like them. Someone saved before a pair came to clash keeps
+the first (their race's) and loses the other, with its Health. They show as coloured words in the tavern, on the
+Company sheet and in battle. The undead and beasts have none but their race's. In Portuguese they take the woman's
+form (*Teimosa*, *Mateira*).
 
-| Good | Bad | Neutral |
+| Trait | Gift | Cost |
 |---|---|---|
-| Tough (+5 Health), Brave (+10 Resolve), Quick (+10 Initiative), Farsighted (+5 to hit with bows), Bright (+15% XP), Athletic (first tile each turn free), Iron Lungs (+1 AP), Iron Jaw (no morale check when badly wounded), Lucky (+3 to both Defenses), Strong (+1 damage), Steady (+3 to hit with bows, +5 Resolve), Frugal (a quarter less pay) | Frail (−5 Health), Craven (−10 Resolve), Slow (−10 Initiative), Shortsighted (−10 to hit with bows), Dimwitted (−15% XP), Clumsy (−5 to hit), Weak (−1 damage), Greedy (a quarter more pay) | Reckless (+5 to hit in melee, −5 Defense), Cautious (+5 Defense, −5 to hit in melee), Hot-headed (+5 to hit in melee, −5 Resolve), Nervous (+5 Initiative, −5 Resolve) |
+| Winter-born | in snow: +5 Resolve, blows −2 and steps −1 fatigue | in the desert: −10 Initiative |
+| Sun-baked | in the desert: the same | in snow: −10 Initiative |
+| Woods-wise | in forest: +5 Defense; event choices (sees the ambush) | a night at an inn does nothing for their mood |
+| Hill-bred | on hills: the first tile each turn costs no AP | on open ground: −5 Initiative |
+| Deep breather | +3 fatigue back each turn | −5 Initiative |
+| Stubborn | no morale check for being badly wounded | 10% less XP |
+| Quick study | 15% more XP | −5 Resolve |
+| Slow but sure | +5 Resolve | 15% less XP |
+| Light-footed | the first tile each turn costs no AP | −5 Health |
+| Charm-bearer | +3 to both Defenses | a comrade's death weighs three times on their mood |
+| Brave | +10 Resolve; defeats and retreats weigh half on their mood | −5 Defense |
+| Skittish | +5 Initiative; free attacks at them −10 to hit | −10 Resolve |
+| Brawny | +1 damage | each blow +2 fatigue |
+| Wiry | blows and steps −1 fatigue | −1 damage |
+| Grasping | contract pay lifts their mood twice as much | a quarter more pay; a missed payday hurts half again as much |
+| Thrifty | a quarter less pay; a missed payday hurts half as much | mood −1 each day the company holds over 2000 gold |
+| Pious | +10 Resolve against the undead | −5 to hit against bandits |
+| Superstitious | +5 Defense against the undead; event choices (the Leshy) | −10 Resolve against the undead |
+| Grudge-keeper | +10 to hit the faction that last wounded them | −5 Resolve against any other |
+| Homesick | +5 Resolve in battles in their home region (where they joined) | mood −1 each day after 20 days away from it |
+| Lone wolf | +5 Defense with no ally beside them | −5 Defense with two or more |
+| Shoulder to shoulder | +3 Defense for each ally beside them (up to +9) | −10 to morale checks with no ally beside them |
+| Blood-hungry | mood +3 for each kill | mood −4 after a battle won without one |
+| Drinker | a night at an inn lifts their mood twice as much | a long march sinks their mood three times as fast |
+| Farsighted | +5 to hit with bows and crossbows | −3 to hit in melee |
+| Shortsighted | +3 to hit in melee | −10 to hit with bows and crossbows |
+| Hot-headed | +5 to hit in melee | −5 Resolve; their mood swings half again as far |
+| Steady | +3 to hit with bows, +5 Resolve; their mood swings half as far | −5 Initiative |
+| Nervous | +5 Initiative | −5 Resolve |
+| Reckless | +5 to hit in melee | −5 Defense |
+| Cautious | +5 Defense | −5 to hit in melee |
 
-Traits work like skills that always count (`Combatant.skill_mod` adds them); Tough, Frail and Iron Lungs change
-the sheet once, at birth. The table is `GameData.TRAITS`.
+Traits work like skills that always count (`Combatant.skill_mod` adds them); a trait's `"place"` bonuses count only
+in a battle fought there (`Combatant.battle_place`, set by the battle: its climate, its ground, `undead` or `people`
+by the enemy, `GameData.TRAIT_PLACES`). Light-footed changes the sheet once, at birth. The Grudge-keeper remembers
+the faction of the last battle in which they took damage (`grudge`); the Homesick's home is the region where they
+joined (`home_region`, the days away in `days_from_home`). The table is `GameData.TRAITS`, the numbers beside it
+(`GRUDGE_HIT`, `LONE_WOLF_DEFENSE`...) and in `Mood` (`BLOOD_KILL`, `DRINKER_INN_MULT`...) are drafts to tune in play.
+**Older saves** (before version 31) map the old traits to the new (Iron Lungs → Deep breather, Iron Jaw → Stubborn,
+Bright → Quick study, Dimwitted → Slow but sure, Athletic → Light-footed, Lucky → Charm-bearer, Craven → Skittish,
+Strong → Brawny, Weak → Wiry, Greedy → Grasping, Frugal → Thrifty; `GameData.OLD_TRAITS`); Tough, Frail, Quick, Slow
+and Clumsy went for good and each is replaced by another common trait, on dice seeded by the name, their Health or
+AP taken back.
 
 - **Flight** (winged): flies over rocks, trees and other people, and can land on the low obstacles (a **rock**, a
   **fence**, **crates**), standing up on top; not on a tree or a hut, which are too tall, nor on anyone.
@@ -555,6 +597,10 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 31 gave the traits two sides (step 22a): the old common traits become the new ones (Iron Lungs → Deep
+  breather...), and the five that went for good (Tough, Frail, Quick, Slow, Clumsy) are each replaced by another,
+  the same every time (seeded by the name), their Health or AP taken back. Each person now saves a `"grudge"`, a
+  `"home_region"` (older saves: where the company is when they load) and `"days_from_home"`.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with

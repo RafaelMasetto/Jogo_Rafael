@@ -17,7 +17,7 @@ const READY_TO_QUIT := 3
 
 ## What moves it (draft). Positive lifts it, negative lowers it.
 const PAID := 1               # a payday met
-const UNPAID := -20           # a payday missed (Greedy x1.5, Frugal x0.5)
+const UNPAID := -20           # a payday missed (Grasping x1.5, Thrifty x0.5)
 const VICTORY := 5            # a battle won
 const HARD_VICTORY := 8       # won against a strong warband (tier 2 and up) or at a lair
 const RETREAT := -6           # the company withdrew (Brave x0.5)
@@ -35,6 +35,15 @@ const DRIFT_TO := 50
 ## Hot-headed swing faster, the Steady slower (every change but the drift).
 const HOT_HEADED_MULT := 1.5
 const STEADY_MULT := 0.5
+## Step 22a, the traits' two sides (draft): how much more some changes move some people, and their own changes.
+const GRASPING_CONTRACT_MULT := 2.0
+const DRINKER_INN_MULT := 2.0
+const DRINKER_MARCH_MULT := 3.0
+const CHARM_COMRADE_MULT := 3.0
+const BLOOD_KILL := 3          # Blood-hungry: each kill
+const BLOOD_NO_KILL := -4      # ... a battle won without one
+const HOMESICK := -1           # Homesick: each day after GameData.HOMESICK_DAYS away from home
+const THRIFTY_WORRY := -1      # Thrifty: each day the company holds over GameData.THRIFTY_GOLD
 
 
 static func level(value: int) -> int:
@@ -52,18 +61,35 @@ static func color(value: int) -> Color:
 	return LEVELS[level(value)][2]
 
 
-## How much a change really moves this member, by their traits. "kind": "pay" for paydays (Greedy and Frugal
-## care), "defeat" for retreats and defeats (the Brave shrug them off), "" for the rest.
+## How much a change really moves this member, by their traits. "kind": "pay" for paydays (Grasping and Thrifty
+## care), "defeat" for retreats and defeats (the Brave shrug them off); step 22a: "contract" for contract pay shared
+## out (Grasping twice), "inn" for a night at an inn (a Drinker twice, the Woods-wise not at all), "comrade" for a
+## comrade's death (a Charm-bearer three times), "march" for a long march (a Drinker three times); "" for the rest.
 static func scaled(m: Combatant, amount: int, kind := "") -> int:
 	var f := 1.0
+	if kind == "inn" and m.has_trait("woods_wise"):
+		return 0  # sleeps badly under a roof
+	match kind:
+		"contract":
+			if m.has_trait("grasping"):
+				f *= GRASPING_CONTRACT_MULT
+		"inn":
+			if m.has_trait("drinker"):
+				f *= DRINKER_INN_MULT
+		"comrade":
+			if m.has_trait("charm_bearer"):
+				f *= CHARM_COMRADE_MULT
+		"march":
+			if m.has_trait("drinker"):
+				f *= DRINKER_MARCH_MULT
 	if m.has_trait("hot_headed"):
 		f *= HOT_HEADED_MULT
 	if m.has_trait("steady"):
 		f *= STEADY_MULT
 	if kind == "pay" and amount < 0:
-		if m.has_trait("greedy"):
+		if m.has_trait("grasping"):
 			f *= 1.5
-		if m.has_trait("frugal"):
+		if m.has_trait("thrifty"):
 			f *= 0.5
 	if kind == "defeat" and m.has_trait("brave"):
 		f *= 0.5

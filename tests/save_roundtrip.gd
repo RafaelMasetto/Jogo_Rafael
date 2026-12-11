@@ -20,6 +20,7 @@ func _ready() -> void:
 		SaveSystem.delete(slot)
 	_run()
 	_run_legacy_ids()
+	_run_old_traits_home()
 	_run_ui()
 	for slot in SaveSystem.all_slots():
 		SaveSystem.delete(slot)
@@ -269,3 +270,18 @@ func _write_raw(slot: String, text: String) -> void:
 	var f := FileAccess.open(SaveSystem.slot_path(slot), FileAccess.WRITE)
 	f.store_string(text)
 	f.close()
+
+
+## Step 22a (version 31): a save of before knew nobody's home, so the company's people get the region they are in when
+## it loads; a save of this version keeps a home it does not know as unknown.
+func _run_old_traits_home() -> void:
+	var data := Game.to_save_dict()
+	data["meta"] = {"version": 30}
+	for md in data["company"]:
+		md["home_region"] = -1
+	_check(Game.apply_save_dict(JSON.parse_string(JSON.stringify(data))), "a version 30 save loads")
+	_check(not Game.company.is_empty() and Game.company.all(func(m): return m.home_region == Game.region_here()),
+		"a version 30 save: everyone's home is where the company is")
+	data["meta"] = {"version": SaveSystem.SAVE_VERSION}
+	_check(Game.apply_save_dict(JSON.parse_string(JSON.stringify(data))), "a version 31 save loads")
+	_check(Game.company.all(func(m): return m.home_region == -1), "a version 31 save: an unknown home stays unknown")

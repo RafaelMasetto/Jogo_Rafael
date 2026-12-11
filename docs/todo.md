@@ -13,12 +13,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
 - **In progress:** nothing half done in the game code.
-- **Step 22, our own identity, is designed and settled** (2026-12-11, the owner's worry that the game is too
-  like Battle Brothers): `docs/identity.md` proposes traits with two sides (22a), backgrounds of our world (22b), growing by
-  doing instead of picking stats, Prowess as flames that multiply the practice (22c) and the renown tiers as how far
-  the company's song has travelled (22d). **The owner's order: step 22 before step 18's code**; 18a, already being
-  coded in another session, can land first (it touches neither traits nor backgrounds). **Next: 22a, traits with
-  two sides**, once 18a is committed.
+- **Step 22, our own identity** (2026-12-11, the owner's worry that the game is too like Battle Brothers; design
+  settled in `docs/identity.md`): **22a, traits with two sides, is done** (2026-12-11, save version 31): every common
+  trait a gift and a cost, most touching the battle's place, who stands beside whom and the mood; the BB-named ones
+  are gone and old saves map them. **Next: 22b, backgrounds of our world**, then 22c (growing by doing, Prowess as
+  flames) and 22d (the renown tiers); step 18b waits for step 22 (the owner's order). Worth a look in play: the
+  tooltips' two sides, a Woods-wise or Superstitious choice in an event, a Lone wolf or Shoulder to shoulder in a
+  line, an old save loading (the replaced traits).
 - **Also finished:** step 12g (2026-12-10, the owner's asks): traits that contradict never come together (race
   traits too), flyers land on rocks, fences and crates, and everyone passes through their own side's people.
 - **Also finished:** steps 10b to 10f, and so all of step 10 (2026-12-10): every paper-doll figure is animated in battle (idle,
@@ -123,6 +124,32 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 22a: traits with two sides** (2026-12-11, save version 31; design in `docs/identity.md`, the owner's go):
+  - **Thirty-one common traits**, each with a `"gift"` and a `"cost"` (`GameData.TRAITS`; the tooltip says
+    "Gift: ... Cost: ...", `trait_desc`); race traits keep their `"desc"`. New: Winter-born, Sun-baked, Woods-wise,
+    Hill-bred, Pious, Superstitious, Grudge-keeper, Homesick, Lone wolf, Shoulder to shoulder, Blood-hungry, Drinker;
+    renamed and given a second side: Deep breather (Iron Lungs), Stubborn (Iron Jaw), Quick study (Bright), Slow but
+    sure (Dimwitted), Light-footed (Athletic), Charm-bearer (Lucky), Skittish (Craven), Brawny (Strong), Wiry (Weak),
+    Grasping (Greedy), Thrifty (Frugal); kept with a second side: Brave, Farsighted, Shortsighted, Steady; Hot-headed,
+    Nervous, Reckless and Cautious as they were; Tough, Frail, Quick, Slow and Clumsy went.
+  - **Where the battle is** (`Combatant.battle_place`, `battle_faction`, `battle_region`, set by `Battle._set_trait_place`
+    and cleared when it ends): a trait's `"place"` bonuses count in snow, the desert, forest, hills, open ground, against
+    the undead or against people (`GameData.TRAIT_PLACES`, `PEOPLE_FACTIONS`), all through `trait_mod`, so every stat
+    that reads `skill_mod` sees them. Grudges (the faction of the last battle that hurt them, `grudge`) and home (the
+    region where they joined, `home_region`, days away in `days_from_home`) count there too.
+  - **Who stands beside whom** (`Battle.allies_next_to`, `trait_position_defense`): Lone wolf and Shoulder to shoulder's
+    Defense in every blow's defense, Shoulder to shoulder's −10 to morale alone; Skittish's dodge on free attacks.
+  - **Mood** (`Mood.scaled` kinds "contract", "inn", "comrade", "march"; `Game._battle_mood` with the kills; the daily
+    mood): Grasping, Drinker, Woods-wise, Charm-bearer, Blood-hungry, Thrifty's full chest, Homesick's days away.
+  - **Events**: the old ids renamed in the conditions and odds; a Woods-wise member watches the trees (the ambush in
+    the ditch); a new Superstitious choice in the Leshy (left shoe on the right foot).
+  - **Old saves** (version 31): `GameData.OLD_TRAITS` maps each old trait to its new one; the five gone are each replaced
+    by another common trait on dice seeded by the name (`extra_common_traits`), their Health or AP taken back; nobody
+    has a grudge, and home is where the company is when the save loads.
+  - Both languages (names in the woman's form too: *Mateira*, *Teimosa*, *Loba Solitária*); window shots of the
+    Company screen, a town and a battle at 16:9 and 1366x768 in both languages.
+  - Tests: progression (the two sides, the old save mapped), combat (`_test_two_sided_traits`: place, position,
+    grudge, home), contracts (the mood kinds), save (a version 30 save's homes), translation (gifts and costs).
 - **Step 18a: levels and the tree's new shape** (2026-12-11, save version 30; design in `docs/characters.md`,
   *Skills, the second look*):
   - **Levels to 99** (`GameData.MAX_LEVEL`, `XP_FOR_LEVEL` built by `_xp_table`): the first eleven as before, then
@@ -1461,7 +1488,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     `docs/identity.md`, settled with the owner on 2026-12-11): rename and reshape what lines up one for one with it,
     leaning on our races, regions and folklore. Parts, each with a new save version where it changes what a save
     holds, and old saves mapped to the new ids:
-    - **22a. Traits with two sides**: every trait a gift and a cost, most touching our systems (mood, events,
+    - ~~**22a. Traits with two sides**~~ Done (see *Done*): every trait a gift and a cost, most touching our systems (mood, events,
       regions and weather, races, the folklore's creatures); the BB-named ones go;
     - **22b. Backgrounds of our world**: the everyday trades stay, the rest are replaced, and every region and race
       gets its own; the starting company drawn from the starting region;

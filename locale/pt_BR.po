@@ -8015,3 +8015,306 @@ msgstr "Um veterano: todo atributo sobe 1 a cada nível, mais com Proeza (1 a 2 
 
 msgid "Last level up: %s."
 msgstr "Último nível: %s."
+# Step 22a: traits with two sides
+
+msgid "Winter-born"
+msgstr "Filho do Inverno"
+
+msgctxt "female"
+msgid "Winter-born"
+msgstr "Filha do Inverno"
+
+msgid "Sun-baked"
+msgstr "Curtido de Sol"
+
+msgctxt "female"
+msgid "Sun-baked"
+msgstr "Curtida de Sol"
+
+msgid "Woods-wise"
+msgstr "Mateiro"
+
+msgctxt "female"
+msgid "Woods-wise"
+msgstr "Mateira"
+
+msgid "Hill-bred"
+msgstr "Serrano"
+
+msgctxt "female"
+msgid "Hill-bred"
+msgstr "Serrana"
+
+msgid "Deep breather"
+msgstr "Fôlego Longo"
+
+msgctxt "female"
+msgid "Deep breather"
+msgstr "Fôlego Longo"
+
+msgctxt "female"
+msgid "Stubborn"
+msgstr "Teimosa"
+
+msgid "Quick study"
+msgstr "Perspicaz"
+
+msgctxt "female"
+msgid "Quick study"
+msgstr "Perspicaz"
+
+msgid "Slow but sure"
+msgstr "Devagar e Sempre"
+
+msgctxt "female"
+msgid "Slow but sure"
+msgstr "Devagar e Sempre"
+
+msgctxt "female"
+msgid "Light-footed"
+msgstr "Pés Leves"
+
+msgid "Charm-bearer"
+msgstr "Portador de Amuleto"
+
+msgctxt "female"
+msgid "Charm-bearer"
+msgstr "Portadora de Amuleto"
+
+msgid "Skittish"
+msgstr "Assustadiço"
+
+msgctxt "female"
+msgid "Skittish"
+msgstr "Assustadiça"
+
+msgid "Brawny"
+msgstr "Brutamontes"
+
+msgctxt "female"
+msgid "Brawny"
+msgstr "Brutamontes"
+
+msgid "Wiry"
+msgstr "Rijo"
+
+msgctxt "female"
+msgid "Wiry"
+msgstr "Rija"
+
+msgid "Grasping"
+msgstr "Ganancioso"
+
+msgctxt "female"
+msgid "Grasping"
+msgstr "Gananciosa"
+
+msgid "Thrifty"
+msgstr "Poupado"
+
+msgctxt "female"
+msgid "Thrifty"
+msgstr "Poupada"
+
+msgid "Pious"
+msgstr "Devoto"
+
+msgctxt "female"
+msgid "Pious"
+msgstr "Devota"
+
+msgid "Superstitious"
+msgstr "Supersticioso"
+
+msgctxt "female"
+msgid "Superstitious"
+msgstr "Supersticiosa"
+
+msgid "Grudge-keeper"
+msgstr "Rancoroso"
+
+msgctxt "female"
+msgid "Grudge-keeper"
+msgstr "Rancorosa"
+
+msgid "Homesick"
+msgstr "Saudoso"
+
+msgctxt "female"
+msgid "Homesick"
+msgstr "Saudosa"
+
+msgid "Lone wolf"
+msgstr "Lobo Solitário"
+
+msgctxt "female"
+msgid "Lone wolf"
+msgstr "Loba Solitária"
+
+msgid "Shoulder to shoulder"
+msgstr "Ombro a Ombro"
+
+msgctxt "female"
+msgid "Shoulder to shoulder"
+msgstr "Ombro a Ombro"
+
+msgid "Blood-hungry"
+msgstr "Sanguinário"
+
+msgctxt "female"
+msgid "Blood-hungry"
+msgstr "Sanguinária"
+
+msgid "Drinker"
+msgstr "Beberrão"
+
+msgctxt "female"
+msgid "Drinker"
+msgstr "Beberrona"
+
+msgid "Gift: %s"
+msgstr "Vantagem: %s"
+
+msgid "Cost: %s"
+msgstr "Desvantagem: %s"
+
+msgid "In snow: +5 Resolve, and blows and steps tire them less (-2 and -1 fatigue)."
+msgstr "Na neve: +5 de Determinação, e golpes e passos cansam menos (-2 e -1 de fadiga)."
+
+msgid "In the desert: -10 Initiative."
+msgstr "No deserto: -10 de Iniciativa."
+
+msgid "In the desert: +5 Resolve, and blows and steps tire them less (-2 and -1 fatigue)."
+msgstr "No deserto: +5 de Determinação, e golpes e passos cansam menos (-2 e -1 de fadiga)."
+
+msgid "In snow: -10 Initiative."
+msgstr "Na neve: -10 de Iniciativa."
+
+msgid "In forest: +5 Defense; reads the woods (some events give them a choice)."
+msgstr "Na floresta: +5 de Defesa; lê a mata (alguns eventos dão uma escolha a essa pessoa)."
+
+msgid "Sleeps badly under a roof: a night at an inn does nothing for their mood."
+msgstr "Dorme mal sob um teto: uma noite na estalagem não melhora o humor."
+
+msgid "On hills: the first tile moved each turn costs no AP."
+msgstr "Nas colinas: o primeiro quadro andado a cada turno não custa PA."
+
+msgid "On open ground: -5 Initiative."
+msgstr "Em campo aberto: -5 de Iniciativa."
+
+msgid "+3 fatigue back each turn."
+msgstr "Recupera +3 de fadiga a cada turno."
+
+msgid "-5 Initiative: slow to get going."
+msgstr "-5 de Iniciativa: demora a engrenar."
+
+msgid "Hard to teach: gains 10% less XP."
+msgstr "Difícil de ensinar: ganha 10% menos XP."
+
+msgid "Thinks too much: -5 Resolve."
+msgstr "Pensa demais: -5 de Determinação."
+
+msgid "Nothing shakes them much: +5 Resolve."
+msgstr "Pouca coisa abala: +5 de Determinação."
+
+msgid "Slightly built: -5 Health."
+msgstr "Franzino: -5 de Vida."
+
+msgid "Their lucky charm: +3 Defense and +3 Ranged Def."
+msgstr "O amuleto da sorte: +3 de Defesa e +3 de Def. à Distância."
+
+msgid "A comrade's death weighs three times as much on their mood."
+msgstr "A morte de um companheiro pesa três vezes mais no humor."
+
+msgid "Stands where they should not: -5 Defense."
+msgstr "Fica onde não devia: -5 de Defesa."
+
+msgid "+5 Initiative; quick to get away: enemies get 10 less to hit them with free attacks."
+msgstr "+5 de Iniciativa; rápido para escapar: os inimigos têm 10 a menos para acertar com ataques livres."
+
+msgid "Heavy-handed: each blow costs 2 more fatigue."
+msgstr "Mão pesada: cada golpe custa 2 de fadiga a mais."
+
+msgid "Tireless: blows and steps cost 1 less fatigue."
+msgstr "Incansável: golpes e passos custam 1 de fadiga a menos."
+
+msgid "Contract pay shared out lifts their mood twice as much."
+msgstr "O pagamento de um contrato repartido melhora o humor o dobro."
+
+msgid "A full chest worries them: their mood sinks each day the company holds over 2000 gold."
+msgstr "Cofre cheio preocupa: o humor cai a cada dia em que a companhia tem mais de 2000 de ouro."
+
+msgid "+10 Resolve against the undead."
+msgstr "+10 de Determinação contra os mortos-vivos."
+
+msgid "Loath to kill people: -5 to hit against bandits."
+msgstr "Reluta em matar gente: -5 para acertar bandidos."
+
+msgid "Knows the old signs: +5 Defense against the undead; some events give them a choice."
+msgstr "Conhece os sinais antigos: +5 de Defesa contra os mortos-vivos; alguns eventos dão uma escolha a essa pessoa."
+
+msgid "-10 Resolve against the undead."
+msgstr "-10 de Determinação contra os mortos-vivos."
+
+msgid "+10 to hit against the kind of enemy that last wounded them."
+msgstr "+10 para acertar o tipo de inimigo que a feriu por último."
+
+msgid "Their mind is elsewhere against any other: -5 Resolve."
+msgstr "Contra qualquer outro, a cabeça está longe: -5 de Determinação."
+
+msgid "+5 Resolve in their home region (where they joined)."
+msgstr "+5 de Determinação na sua região natal (onde entrou na companhia)."
+
+msgid "Their mood sinks each day after 20 days away from it."
+msgstr "O humor cai a cada dia depois de 20 dias longe dela."
+
+msgid "+5 Defense with no ally next to them."
+msgstr "+5 de Defesa sem nenhum aliado ao lado."
+
+msgid "-5 Defense with two or more allies next to them."
+msgstr "-5 de Defesa com dois ou mais aliados ao lado."
+
+msgid "+3 Defense for each ally next to them (up to +9)."
+msgstr "+3 de Defesa por aliado ao lado (até +9)."
+
+msgid "-10 Resolve with no ally next to them."
+msgstr "-10 de Determinação sem nenhum aliado ao lado."
+
+msgid "Each kill lifts their mood (+3)."
+msgstr "Cada morte que causa melhora o humor (+3)."
+
+msgid "A battle won without a kill sours their mood (-4)."
+msgstr "Uma batalha vencida sem matar ninguém azeda o humor (-4)."
+
+msgid "A night at an inn lifts their mood twice as much."
+msgstr "Uma noite na estalagem melhora o humor o dobro."
+
+msgid "A long march away from any settlement sinks their mood three times as fast."
+msgstr "Uma longa marcha longe de qualquer povoado derruba o humor três vezes mais rápido."
+
+msgid "Things up close blur: -3 to hit in melee."
+msgstr "De perto tudo embaça: -3 para acertar corpo a corpo."
+
+msgid "Used to fighting close: +3 to hit in melee."
+msgstr "Acostumado a lutar de perto: +3 para acertar corpo a corpo."
+
+msgid "-5 Resolve; their mood swings half again as far."
+msgstr "-5 de Determinação; o humor oscila uma vez e meia mais."
+
+msgid "Takes their time: -5 Initiative."
+msgstr "Não tem pressa: -5 de Iniciativa."
+
+msgid "-5 Resolve."
+msgstr "-5 de Determinação."
+
+msgid "-5 Defense."
+msgstr "-5 de Defesa."
+
+msgid "-5 to hit in melee."
+msgstr "-5 para acertar corpo a corpo."
+
+msgid "{name2} knows the old ways: left shoe on the right foot, and nobody looks back."
+msgstr "{name2} conhece os modos antigos: o sapato esquerdo no pé direito, e ninguém olha para trás."
+
+msgid "{name2} walks first, shoes swapped, muttering. Nobody looks back. By noon the birches are different birches."
+msgstr "{name2} vai na frente, sapatos trocados, resmungando. Ninguém olha para trás. Ao meio-dia, as bétulas já são outras bétulas."

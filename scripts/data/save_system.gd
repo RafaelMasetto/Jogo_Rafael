@@ -59,7 +59,10 @@ extends RefCounted
 ## v30: the skill tree's new shape (step 18a): levels to 99, skill tiers 1 to 8, pools of whole branches, and each
 ## combatant's "skill_tree" (GameData.SKILL_TREE_VERSION); a company member saved on an older tree gets every skill
 ## point back on loading and draws a new pool, on dice seeded by the name (Combatant.reset_skills).
-const SAVE_VERSION := 30
+## v31: traits with two sides (step 22a): the old common traits become the new ones (GameData.OLD_TRAITS; one that went
+## for good is replaced by another, on dice seeded by the name, its Health or AP undone), and each combatant's "grudge",
+## "home_region" and "days_from_home" (older saves: no grudge, home where the company is when it loads).
+const SAVE_VERSION := 31
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

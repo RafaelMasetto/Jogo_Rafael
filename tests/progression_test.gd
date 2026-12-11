@@ -1080,7 +1080,8 @@ func _test_traits() -> void:
 	var kinds := ["good", "bad", "neutral"]
 	for id in GameData.TRAITS:
 		var t: Dictionary = GameData.TRAITS[id]
-		_check(t.has("name") and t.has("desc") and kinds.has(str(t.get("kind", ""))), "trait %s: a name, a text and a kind" % id)
+		var text: bool = t.has("desc") if bool(t.get("race", false)) else (t.has("gift") and t.has("cost"))  # step 22a: two sides
+		_check(t.has("name") and text and kinds.has(str(t.get("kind", ""))), "trait %s: a name, a text (a gift and a cost) and a kind" % id)
 		for key in t.get("mods", {}):
 			_check(GameData.SKILL_MOD_KEYS.has(key), "trait %s: known bonus %s" % [id, key])
 		for stat in t.get("stats", {}):
@@ -1118,49 +1119,82 @@ func _test_traits() -> void:
 	_check(Combatant.create("orc_warrior", dice, true).traits.size() == 3, "an orc: thick skin and two common traits")
 	_check(Combatant.create_recruit("farmer", dice).traits.size() >= 2, "a recruit has at least two traits")
 
-	# Effects: stats once at birth, bonuses always, their own rules.
+	# Effects: stats once at birth, bonuses always, their own rules (step 22a: two sides each).
 	var m := Combatant.create_recruit("farmer", dice)
 	m.traits.clear()
 	var hp := m.max_hp
-	var ap := m.max_ap
-	m.give_traits(["tough", "iron_lungs"])
-	_check(m.max_hp == hp + 5 and m.hp == m.max_hp and m.max_ap == ap + 1, "Tough: +5 Health; Iron Lungs: +1 AP")
-	m.give_traits(["tough"])
-	_check(m.max_hp == hp + 5, "a trait is never given twice")
-	m.traits = ["brave", "lucky", "strong"]
-	_check(m.skill_mod("resolve") == 10 and m.skill_mod("defense") == 3 and m.skill_mod("damage") == 1,
-		"Brave, Lucky and Strong count as bonuses")
-	m.traits = ["bright"]
-	_check(m.xp_with_bonus(100) == 115, "Bright: 15% more XP")
-	m.traits = ["dimwitted"]
-	_check(m.xp_with_bonus(100) == 85, "Dimwitted: 15% less XP")
+	var recovery := m.turn_fatigue_recovery()
+	m.give_traits(["light_footed", "deep_breather"])
+	_check(m.max_hp == hp - 5 and m.hp == m.max_hp and m.turn_fatigue_recovery() == recovery + 3,
+		"Light-footed: -5 Health; Deep breather: +3 fatigue back a turn")
+	m.give_traits(["light_footed"])
+	_check(m.max_hp == hp - 5, "a trait is never given twice")
+	m.traits = ["brave", "charm_bearer", "brawny"]
+	_check(m.skill_mod("resolve") == 10 and m.skill_mod("defense") == -2 and m.skill_mod("damage") == 1
+		and m.skill_mod("blow_fatigue") == 2, "Brave, Charm-bearer and Brawny count as bonuses, both sides")
+	m.traits = ["quick_study"]
+	_check(m.xp_with_bonus(100) == 115 and m.skill_mod("resolve") == -5, "Quick study: 15% more XP, -5 Resolve")
+	m.traits = ["slow_but_sure"]
+	_check(m.xp_with_bonus(100) == 85 and m.skill_mod("resolve") == 5, "Slow but sure: 15% less XP, +5 Resolve")
 	m.traits = ["farsighted", "reckless"]
-	_check(m.skill_mod("ranged_hit") == 5 and m.skill_mod("melee_hit") == 5 and m.skill_mod("defense") == -5,
-		"Farsighted helps bows only, Reckless melee only")
+	_check(m.skill_mod("ranged_hit") == 5 and m.skill_mod("melee_hit") == 2 and m.skill_mod("defense") == -5,
+		"Farsighted: +5 bows, -3 melee; Reckless +5 melee")
+	var ok_sides := true
+	for id in GameData.TRAITS:
+		var t: Dictionary = GameData.TRAITS[id]
+		if bool(t.get("race", false)):
+			ok_sides = ok_sides and t.has("desc")
+		else:
+			ok_sides = ok_sides and t.has("gift") and t.has("cost") and GameData.trait_desc(id).contains(str(t["cost"]))
+	_check(ok_sides, "every common trait has a gift and a cost, and its tooltip says both")
+	_check(GameData.TRAITS.size() == 31 + 17 and not GameData.TRAITS.has("iron_lungs") and not GameData.TRAITS.has("lucky"),
+		"thirty-one common traits; the old ones are gone (%d)" % GameData.TRAITS.size())
 	var greedy_wages := 0
 	var frugal_wages := 0
 	var plain_wages := 0
 	for i in 300:
 		var r := Combatant.create_recruit("hunter", dice)
 		var ratio := float(r.wage) / float(r.hire_price)
-		if r.has_trait("greedy"):
+		if r.has_trait("grasping"):
 			greedy_wages += int(ratio > 0.11)
-		elif r.has_trait("frugal"):
+		elif r.has_trait("thrifty"):
 			frugal_wages += int(ratio < 0.09)
 		else:
 			plain_wages += int(ratio > 0.09 and ratio < 0.11)
-	_check(greedy_wages > 0 and frugal_wages > 0, "Greedy asks more each day, Frugal less (%d, %d)" % [greedy_wages, frugal_wages])
+	_check(greedy_wages > 0 and frugal_wages > 0, "Grasping asks more each day, Thrifty less (%d, %d)" % [greedy_wages, frugal_wages])
 
 	# Saves: traits kept; an older save rolls them, the same each time it loads.
 	var saved := Combatant.create_recruit("monk", dice)
+	saved.grudge = "orcs"
+	saved.home_region = 3
+	saved.days_from_home = 7
 	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(saved.to_dict())))
 	_check(copy.traits == saved.traits and copy.max_hp == saved.max_hp, "traits kept in a save")
+	_check(copy.grudge == "orcs" and copy.home_region == 3 and copy.days_from_home == 7, "the grudge and home kept in a save")
 	var old := saved.to_dict()
 	old.erase("traits")
 	var first := Combatant.from_dict(old)
 	var second := Combatant.from_dict(old)
 	_check(first.traits.size() >= 2 and first.traits == second.traits and first.max_hp == second.max_hp,
 		"an older save gets traits, the same every time it loads")
+	# Step 22a (save version 31): the old traits become the new; one gone for good is replaced, its Health undone.
+	var human := Combatant.create_recruit("farmer", dice)
+	human.race_id = "human"
+	human.traits = []
+	var before := human.to_dict()
+	before["traits"] = ["tough", "iron_lungs", "greedy"]
+	before["max_hp"] = int(before["max_hp"]) + 5
+	before["hp"] = before["max_hp"]
+	before["max_ap"] = int(before["max_ap"]) + 1
+	var up1 := Combatant.from_dict(JSON.parse_string(JSON.stringify(before)))
+	var up2 := Combatant.from_dict(JSON.parse_string(JSON.stringify(before)))
+	_check(up1.traits.has("deep_breather") and up1.traits.has("grasping") and not up1.traits.has("tough")
+		and up1.traits.size() == 3 and up1.traits == up2.traits,
+		"an old save: Iron Lungs and Greedy become Deep breather and Grasping, Tough another trait (%s)" % str(up1.traits))
+	var extra: String = up1.traits[2]
+	var extra_hp := int(GameData.TRAITS[extra].get("stats", {}).get("max_hp", 0))
+	_check(up1.max_ap == human.max_ap and up1.max_hp == human.max_hp + extra_hp and up1.hp == up1.max_hp,
+		"an old save: Tough's Health and Iron Lungs' AP taken back")
 
 	_test_trait_clashes(dice)
 
@@ -1171,10 +1205,10 @@ func _test_trait_clashes(dice: RandomNumberGenerator) -> void:
 	_check(GameData.traits_clash("farsighted", "shortsighted") and GameData.traits_clash("shortsighted", "farsighted"),
 		"Farsighted and Shortsighted clash, either way round")
 	_check(GameData.traits_clash("keen_eyed", "shortsighted") and GameData.traits_clash("sharp_eyed", "shortsighted")
-		and GameData.traits_clash("resilient", "frail") and GameData.traits_clash("hollow_boned", "tough")
-		and GameData.traits_clash("proud", "craven") and GameData.traits_clash("graceful", "clumsy"),
+		and GameData.traits_clash("ambitious", "slow_but_sure") and GameData.traits_clash("stocky", "light_footed")
+		and GameData.traits_clash("proud", "skittish") and GameData.traits_clash("powerful_flanks", "wiry"),
 		"race traits clash with their opposites")
-	_check(not GameData.traits_clash("tough", "brave") and not GameData.traits_clash("farsighted", "keen_eyed"),
+	_check(not GameData.traits_clash("brawny", "brave") and not GameData.traits_clash("farsighted", "keen_eyed"),
 		"traits that do not contradict each other can come together")
 	var ok := true
 	var elves_keen := 0
@@ -1193,15 +1227,15 @@ func _test_trait_clashes(dice: RandomNumberGenerator) -> void:
 	var m := Combatant.create_recruit("farmer", dice)
 	m.traits.clear()
 	var hp := m.max_hp
-	m.give_traits(["hollow_boned", "tough", "brave"])
-	_check(m.max_hp == hp, "Hollow-boned and Tough given anyway (an old save): -5 and +5 Health")
+	m.give_traits(["stocky", "light_footed", "brave"])
+	_check(m.max_hp == hp, "Stocky and Light-footed given anyway (an old save): +5 and -5 Health")
 	var dropped := m.drop_clashing_traits()
-	_check(dropped == ["tough"] and m.traits == ["hollow_boned", "brave"] and m.max_hp == hp - 5 and m.hp == m.max_hp,
+	_check(dropped == ["light_footed"] and m.traits == ["stocky", "brave"] and m.max_hp == hp + 5 and m.hp == m.max_hp,
 		"the later of two clashing traits is taken away, and its Health with it")
 	var elf := Combatant.create_recruit("hunter", dice)
-	elf.traits = ["keen_eyed", "shortsighted", "lucky"]
+	elf.traits = ["keen_eyed", "shortsighted", "charm_bearer"]
 	var loaded := Combatant.from_dict(JSON.parse_string(JSON.stringify(elf.to_dict())))
-	_check(loaded.traits == ["keen_eyed", "lucky"], "a saved Keen-eyed and Shortsighted elf loads as only Keen-eyed")
+	_check(loaded.traits == ["keen_eyed", "charm_bearer"], "a saved Keen-eyed and Shortsighted elf loads as only Keen-eyed")
 
 
 ## Step 12c: the Prowess table, who rolls what, what it does to a level up, and Prowess in a save.

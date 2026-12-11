@@ -77,6 +77,16 @@ var mood := Mood.START
 ## The day they joined the company (step 15c: "Harvest home" waits until they have been with it a while). Saves before
 ## version 27: 1, with the company from the start.
 var joined_day := 1
+## Step 22a, the traits' own memory: the faction that last wounded them (Grudge-keeper), the region they joined in and
+## the days in a row spent out of it (Homesick; -1: none known, nothing counts). Saves before version 31: none.
+var grudge := ""
+var home_region := -1
+var days_from_home := 0
+## Step 22a: where the battle being fought is (GameData.TRAIT_PLACES), the enemy's faction and the region, set by the
+## Battle while it lasts (empty outside one): the traits' "place" bonuses, grudges and home count only then.
+static var battle_place: Array = []
+static var battle_faction := ""
+static var battle_region := -1
 ## Accumulates the "broken" healing between one health point and the next while traveling.
 var heal_buffer := 0.0
 ## Injuries not healed yet: [{"id", "stat", "amount", "days_left"}].
@@ -289,7 +299,19 @@ func traits_tooltip() -> String:
 func trait_mod(key: String) -> int:
 	var total := 0
 	for id in traits:
-		total += int(GameData.TRAITS.get(id, {}).get("mods", {}).get(key, 0))
+		var t: Dictionary = GameData.TRAITS.get(id, {})
+		total += int(t.get("mods", {}).get(key, 0))
+		var place: Dictionary = t.get("place", {})
+		for tag in battle_place:  # step 22a: bonuses that count only in a battle fought there
+			total += int(place.get(tag, {}).get(key, 0))
+	if not battle_place.is_empty():
+		if has_trait("grudge_keeper") and grudge != "" and battle_faction != "":
+			if grudge == battle_faction:
+				total += GameData.GRUDGE_HIT if key == "hit" else 0
+			elif key == "resolve":
+				total += GameData.GRUDGE_RESOLVE
+		if key == "resolve" and has_trait("homesick") and home_region >= 0 and home_region == battle_region:
+			total += GameData.HOME_RESOLVE
 	return total
 
 
@@ -1171,7 +1193,7 @@ const SAVE_FIELDS := [
 	"display_name", "background_id", "kit_id", "race_id", "max_hp", "hp",
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "endurance", "max_ap",
 	"level", "xp", "level_ups", "skill_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
-	"mood", "joined_day",
+	"mood", "joined_day", "grudge", "home_region", "days_from_home",
 ]
 
 
@@ -1261,10 +1283,30 @@ static func from_dict(d: Dictionary) -> Combatant:
 	# time the save loads: the race's and two common ones, their "stats" added to the sheet.
 	var saved_traits = d.get("traits", null)
 	if saved_traits is Array:
+		var hp_before := m.hp
+		var was_full := m.hp >= m.max_hp
+		var gone := 0
 		for id in saved_traits:
-			if GameData.TRAITS.has(str(id)) and not m.traits.has(str(id)):
-				m.traits.append(str(id))
+			var tid := str(id)
+			if GameData.OLD_TRAITS.has(tid):  # step 22a (save version 31): the old traits become the new ones
+				var undo: Dictionary = GameData.OLD_TRAIT_STATS.get(tid, {})
+				for stat in undo:
+					m._change_stat(stat, -int(undo[stat]))
+				tid = str(GameData.OLD_TRAITS[tid])
+				if tid == "":
+					gone += 1
+					continue
+				if not m.traits.has(tid):
+					m.give_traits([tid])
+				continue
+			if GameData.TRAITS.has(tid) and not m.traits.has(tid):
+				m.traits.append(tid)
 		m.drop_clashing_traits()  # rolled before some traits came to exclude each other
+		if gone > 0:  # a trait that went for good: another common one, on dice seeded by the name
+			var dice := RandomNumberGenerator.new()
+			dice.seed = hash([m.display_name, "traits", "22a"])
+			m.give_traits(GameData.extra_common_traits(m.traits, gone, dice))
+		m.hp = m.max_hp if was_full else clampi(hp_before, 0, m.max_hp)
 	else:
 		var dice := RandomNumberGenerator.new()
 		dice.seed = hash([m.display_name, "traits"])

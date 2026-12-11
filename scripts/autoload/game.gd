@@ -335,6 +335,8 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	company.clear()
 	for background_id in START_COMPANY:
 		company.append(Combatant.create_recruit(background_id, rng))
+	for m in company:
+		m.home_region = region_here()  # step 22a: where the Homesick long to be
 	if debug_grant_xp > 0:
 		# Its own dice, so the world and the company stay the same as without the flag.
 		var dice := RandomNumberGenerator.new()
@@ -528,7 +530,16 @@ func _pay_wages(on_day: int) -> void:
 ## Someone joins the company (hired, or brought by an event): from today.
 func join_company(m: Combatant) -> void:
 	m.joined_day = day()
+	m.home_region = region_here()  # step 22a: where the Homesick long to be
+	m.days_from_home = 0
 	company.append(m)
+
+
+## The region the company is in (-1 without a world): step 22a's Homesick.
+func region_here() -> int:
+	if world == null:
+		return -1
+	return world.region_at(world.world_to_cell(world.player_pos))
 
 
 ## A member leaves for some days with the company's blessing (an event, step 15c), kept as they are, and comes back
@@ -609,18 +620,22 @@ func _mood(m: Combatant, amount: int, kind := "") -> void:
 
 ## What a battle does to the survivors' mood: the outcome (a hard win lifts more; the Brave shrug off a loss),
 ## each comrade killed, their own wound, a new level.
-func _battle_mood(outcome: int, fallen: int, injured: Array, promoted: Array, hard: bool) -> void:
+func _battle_mood(outcome: int, fallen: int, injured: Array, promoted: Array, hard: bool, kills := {}) -> void:
 	for m in company:
 		var merc: Combatant = m
 		match outcome:
 			GameData.Outcome.VICTORY:
 				_mood(merc, Mood.HARD_VICTORY if hard else Mood.VICTORY)
+				if merc.has_trait("blood_hungry") and int(kills.get(merc.display_name, 0)) == 0:
+					_mood(merc, Mood.BLOOD_NO_KILL)  # step 22a: a win without blood on their blade
 			GameData.Outcome.RETREAT:
 				_mood(merc, Mood.RETREAT, "defeat")
 			_:
 				_mood(merc, Mood.DEFEAT, "defeat")
+		if merc.has_trait("blood_hungry") and int(kills.get(merc.display_name, 0)) > 0:
+			_mood(merc, Mood.BLOOD_KILL * int(kills[merc.display_name]))
 		if fallen > 0:
-			_mood(merc, Mood.COMRADE_FELL * fallen)
+			_mood(merc, Mood.COMRADE_FELL * fallen, "comrade")
 		if injured.has(merc.display_name):
 			_mood(merc, Mood.WOUNDED)
 		if promoted.has(merc.display_name):
@@ -737,7 +752,14 @@ func _daily_mood(on_day: int) -> void:
 		elif merc.mood < Mood.DRIFT_TO:
 			merc.mood = mini(Mood.DRIFT_TO, merc.mood + Mood.DRIFT)
 		if marching:
-			_mood(merc, Mood.LONG_MARCH)
+			_mood(merc, Mood.LONG_MARCH, "march")
+		# Step 22a: the Thrifty fret over a full chest; the Homesick count the days away from home.
+		if merc.has_trait("thrifty") and gold > GameData.THRIFTY_GOLD:
+			_mood(merc, Mood.THRIFTY_WORRY)
+		if merc.home_region >= 0:
+			merc.days_from_home = 0 if region_here() == merc.home_region else merc.days_from_home + 1
+			if merc.has_trait("homesick") and merc.days_from_home > GameData.HOMESICK_DAYS:
+				_mood(merc, Mood.HOMESICK)
 
 
 # ------------------------------------------------------------------ towns
@@ -871,7 +893,7 @@ func rest() -> void:
 			m.hp = m.max_hp
 			m.heal_buffer = 0.0
 	add_log(tr("The company rested at the inn (%d gold). Everyone is healed.") % cost)
-	_mood_all(Mood.INN)
+	_mood_all(Mood.INN, "inn")
 	var morning := floorf(time_days) + 1.0 + 7.0 / 24.0
 	# A night in bed counts as camping for injuries (they heal twice as fast).
 	advance_time(morning - time_days, true)
@@ -965,7 +987,7 @@ func claim_contracts(town: Town) -> int:
 			contracts.remove_at(i)
 			_reputation_for_contract(c, town)
 			add_glory(Glory.CONTRACT + Glory.CONTRACT_PER_TIER * int(c.get("tier", 1)) + (Glory.BOUNTY if ContractTypes.type_of(c) == "bounty" else 0))
-			_mood_all(Mood.CONTRACT_PAID)  # the pay is shared out
+			_mood_all(Mood.CONTRACT_PAID, "contract")  # the pay is shared out
 	gold += total
 	return total
 
@@ -2243,7 +2265,15 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			add_log("[color=#ff8a70]%s[/color]" % Loc.tg("%s fell, but was carried off alive: %s.", m.is_female()) % [m.display_name, m.injury_names()])
 	if not fallen.is_empty():
 		add_log("[color=#ff8a70]%s[/color]" % tr("Killed in battle: %s.") % ", ".join(fallen))
-	_battle_mood(outcome, fallen.size(), injured, promoted, lair_id >= 0 or int(pending_battle.get("tier", 1)) >= 2)
+	_battle_mood(outcome, fallen.size(), injured, promoted, lair_id >= 0 or int(pending_battle.get("tier", 1)) >= 2,
+		report.get("kills", {}))
+	# Step 22a: the Grudge-keepers remember who hurt them.
+	var hurt: Array = report.get("hurt", [])
+	var faction := str(pending_battle.get("faction", ""))
+	if faction != "":
+		for m in company:
+			if hurt.has(m.display_name):
+				m.grudge = faction
 	# The allies who fell: an escort's people (the same Combatants, still in the contract) and the militia.
 	var escort_fallen := 0
 	for a in pending_battle.get("allies", []):
@@ -2361,6 +2391,11 @@ func apply_save_dict(d: Dictionary) -> bool:
 	# From here on the data has been validated: the current campaign can be replaced.
 	world = new_world
 	company = new_company
+	var meta = d.get("meta")
+	if meta is Dictionary and int(meta.get("version", SaveSystem.SAVE_VERSION)) < 31:
+		for m in company:  # step 22a: saves before version 31 knew nobody's home; where the company is now
+			if m.home_region < 0:
+				m.home_region = region_here()
 	rng.seed = str(d.get("rng_seed", "0")).to_int()  # the seed must come before the state
 	rng.state = str(d.get("rng_state", "0")).to_int()
 	gold = int(d.get("gold", 0))

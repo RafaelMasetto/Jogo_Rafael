@@ -994,60 +994,123 @@ const RACES := {
 
 ## Traits (step 12b, docs/characters.md): lasting quirks everyone is born with. Every person rolls COMMON_TRAITS
 ## of the common ones (race false) and gets their race's "fixed_traits", plus each of its "chance_traits" that
-## comes up. "kind": "good", "bad" or "neutral" (its colour on the sheet). "excludes": traits it never comes with.
-## "mods": bonuses that always count, through Combatant.skill_mod (the SKILL_MOD_KEYS, plus "melee_hit" and
-## "ranged_hit": to hit with one kind of attack only; "xp" and "wage": percent). "stats": added to the sheet once,
-## when the trait is given (max_hp, max_ap). Anything else is its own rule (search for has_trait("...")).
+## comes up. "kind": "good", "bad" or "neutral" (its colour on the sheet: which side weighs more). "excludes": traits
+## it never comes with. "mods": bonuses that always count, through Combatant.skill_mod (the SKILL_MOD_KEYS, plus
+## "melee_hit" and "ranged_hit": to hit with one kind of attack only; "xp" and "wage": percent). "place": bonuses that
+## count only in a battle fought there (Combatant.battle_place: the climate, the ground and who the enemy is, see
+## TRAIT_PLACES). "stats": added to the sheet once, when the trait is given (max_hp, max_ap). Anything else is its own
+## rule (search for has_trait("...")).
+## Step 22a (docs/identity.md): every common trait has two sides, a "gift" and a "cost" (what the tooltip says); race
+## traits keep their "desc".
 const TRAITS := {
-	# ---- Common traits
-	"tough": {"name": "Tough", "desc": "+5 Health.", "kind": "good", "stats": {"max_hp": 5},
-		"excludes": ["frail", "hollow_boned"]},
-	"frail": {"name": "Frail", "desc": "-5 Health.", "kind": "bad", "stats": {"max_hp": -5},
-		"excludes": ["tough", "resilient", "stocky"]},
-	"brave": {"name": "Brave", "desc": "+10 Resolve; defeats and retreats weigh half as much on their mood.", "kind": "good", "mods": {"resolve": 10},
-		"excludes": ["craven", "nervous"]},
-	"craven": {"name": "Craven", "desc": "-10 Resolve.", "kind": "bad", "mods": {"resolve": -10},
-		"excludes": ["brave", "headstrong", "proud", "iron_jaw"]},
-	"quick": {"name": "Quick", "desc": "+10 Initiative.", "kind": "good", "mods": {"initiative": 10},
-		"excludes": ["slow", "stocky"]},
-	"slow": {"name": "Slow", "desc": "-10 Initiative.", "kind": "bad", "mods": {"initiative": -10},
-		"excludes": ["quick", "graceful", "nervous", "athletic"]},
-	"farsighted": {"name": "Farsighted", "desc": "+5 to hit with bows and crossbows.", "kind": "good",
-		"mods": {"ranged_hit": 5}, "excludes": ["shortsighted"]},
-	"shortsighted": {"name": "Shortsighted", "desc": "-10 to hit with bows and crossbows.", "kind": "bad",
-		"mods": {"ranged_hit": -10}, "excludes": ["farsighted", "keen_eyed", "sharp_eyed"]},
-	"bright": {"name": "Bright", "desc": "Learns fast: gains 15% more XP.", "kind": "good", "mods": {"xp": 15},
-		"excludes": ["dimwitted"]},
-	"dimwitted": {"name": "Dimwitted", "desc": "Slow to learn: gains 15% less XP.", "kind": "bad", "mods": {"xp": -15},
-		"excludes": ["bright", "ambitious"]},
-	"athletic": {"name": "Athletic", "desc": "The first tile moved each turn costs no AP.", "kind": "good",
-		"mods": {"free_steps": 1},
-		"excludes": ["clumsy", "slow"]},
-	"iron_lungs": {"name": "Iron Lungs", "desc": "+1 AP each turn.", "kind": "good", "stats": {"max_ap": 1}},
-	"iron_jaw": {"name": "Iron Jaw", "desc": "Takes a beating without wavering: no morale check for being badly wounded.",
-		"kind": "good",
-		"excludes": ["craven"]},
-	"lucky": {"name": "Lucky", "desc": "+3 Defense and +3 Ranged Def.", "kind": "good",
+	# ---- Common traits (step 22a: two sides each)
+	"winter_born": {"name": "Winter-born", "kind": "neutral",
+		"gift": "In snow: +5 Resolve, and blows and steps tire them less (-2 and -1 fatigue).",
+		"cost": "In the desert: -10 Initiative.",
+		"place": {"snow": {"resolve": 5, "blow_fatigue": -2, "step_fatigue": -1}, "desert": {"initiative": -10}},
+		"excludes": ["sun_baked"]},
+	"sun_baked": {"name": "Sun-baked", "kind": "neutral",
+		"gift": "In the desert: +5 Resolve, and blows and steps tire them less (-2 and -1 fatigue).",
+		"cost": "In snow: -10 Initiative.",
+		"place": {"desert": {"resolve": 5, "blow_fatigue": -2, "step_fatigue": -1}, "snow": {"initiative": -10}},
+		"excludes": ["winter_born"]},
+	"woods_wise": {"name": "Woods-wise", "kind": "neutral",
+		"gift": "In forest: +5 Defense; reads the woods (some events give them a choice).",
+		"cost": "Sleeps badly under a roof: a night at an inn does nothing for their mood.",
+		"place": {"forest": {"defense": 5}}},
+	"hill_bred": {"name": "Hill-bred", "kind": "neutral",
+		"gift": "On hills: the first tile moved each turn costs no AP.",
+		"cost": "On open ground: -5 Initiative.",
+		"place": {"hills": {"free_steps": 1}, "field": {"initiative": -5}}},
+	"deep_breather": {"name": "Deep breather", "kind": "good",
+		"gift": "+3 fatigue back each turn.", "cost": "-5 Initiative: slow to get going.",
+		"mods": {"fatigue_recovery": 3, "initiative": -5}},
+	"stubborn": {"name": "Stubborn", "kind": "good",
+		"gift": "Takes a beating without wavering: no morale check for being badly wounded.",
+		"cost": "Hard to teach: gains 10% less XP.", "mods": {"xp": -10},
+		"excludes": ["skittish"]},
+	"quick_study": {"name": "Quick study", "kind": "good",
+		"gift": "Learns fast: gains 15% more XP.", "cost": "Thinks too much: -5 Resolve.",
+		"mods": {"xp": 15, "resolve": -5}, "excludes": ["slow_but_sure"]},
+	"slow_but_sure": {"name": "Slow but sure", "kind": "bad",
+		"gift": "Nothing shakes them much: +5 Resolve.", "cost": "Slow to learn: gains 15% less XP.",
+		"mods": {"xp": -15, "resolve": 5}, "excludes": ["quick_study", "ambitious"]},
+	"light_footed": {"name": "Light-footed", "kind": "good",
+		"gift": "The first tile moved each turn costs no AP.", "cost": "Slightly built: -5 Health.",
+		"mods": {"free_steps": 1}, "stats": {"max_hp": -5}, "excludes": ["stocky"]},
+	"charm_bearer": {"name": "Charm-bearer", "kind": "good",
+		"gift": "Their lucky charm: +3 Defense and +3 Ranged Def.",
+		"cost": "A comrade's death weighs three times as much on their mood.",
 		"mods": {"defense": 3, "ranged_defense": 3}},
-	"clumsy": {"name": "Clumsy", "desc": "-5 to hit with every attack.", "kind": "bad", "mods": {"hit": -5},
-		"excludes": ["graceful", "athletic"]},
-	"strong": {"name": "Strong", "desc": "+1 damage with every blow.", "kind": "good", "mods": {"damage": 1}, "excludes": ["weak"]},
-	"weak": {"name": "Weak", "desc": "-1 damage with every blow.", "kind": "bad", "mods": {"damage": -1},
-		"excludes": ["strong", "powerful_flanks"]},
-	"hot_headed": {"name": "Hot-headed", "desc": "+5 to hit in melee, -5 Resolve; their mood swings half again as far.", "kind": "neutral",
+	"brave": {"name": "Brave", "kind": "good",
+		"gift": "+10 Resolve; defeats and retreats weigh half as much on their mood.",
+		"cost": "Stands where they should not: -5 Defense.", "mods": {"resolve": 10, "defense": -5},
+		"excludes": ["skittish", "nervous"]},
+	"skittish": {"name": "Skittish", "kind": "bad",
+		"gift": "+5 Initiative; quick to get away: enemies get 10 less to hit them with free attacks.",
+		"cost": "-10 Resolve.", "mods": {"resolve": -10, "initiative": 5},
+		"excludes": ["brave", "headstrong", "proud", "stubborn"]},
+	"brawny": {"name": "Brawny", "kind": "good",
+		"gift": "+1 damage with every blow.", "cost": "Heavy-handed: each blow costs 2 more fatigue.",
+		"mods": {"damage": 1, "blow_fatigue": 2}, "excludes": ["wiry"]},
+	"wiry": {"name": "Wiry", "kind": "neutral",
+		"gift": "Tireless: blows and steps cost 1 less fatigue.", "cost": "-1 damage with every blow.",
+		"mods": {"damage": -1, "blow_fatigue": -1, "step_fatigue": -1}, "excludes": ["brawny", "powerful_flanks"]},
+	"grasping": {"name": "Grasping", "kind": "bad",
+		"gift": "Contract pay shared out lifts their mood twice as much.",
+		"cost": "Wants a quarter more pay; a missed payday hurts their mood half again as much.",
+		"mods": {"wage": 25}, "excludes": ["thrifty"]},
+	"thrifty": {"name": "Thrifty", "kind": "good",
+		"gift": "Content with a quarter less pay; a missed payday hurts their mood half as much.",
+		"cost": "A full chest worries them: their mood sinks each day the company holds over 2000 gold.",
+		"mods": {"wage": -25}, "excludes": ["grasping"]},
+	"pious": {"name": "Pious", "kind": "neutral",
+		"gift": "+10 Resolve against the undead.", "cost": "Loath to kill people: -5 to hit against bandits.",
+		"place": {"undead": {"resolve": 10}, "people": {"hit": -5}}, "excludes": ["blood_hungry", "superstitious"]},
+	"superstitious": {"name": "Superstitious", "kind": "neutral",
+		"gift": "Knows the old signs: +5 Defense against the undead; some events give them a choice.",
+		"cost": "-10 Resolve against the undead.",
+		"place": {"undead": {"defense": 5, "resolve": -10}}, "excludes": ["pious"]},
+	"grudge_keeper": {"name": "Grudge-keeper", "kind": "neutral",
+		"gift": "+10 to hit against the kind of enemy that last wounded them.",
+		"cost": "Their mind is elsewhere against any other: -5 Resolve."},
+	"homesick": {"name": "Homesick", "kind": "neutral",
+		"gift": "+5 Resolve in their home region (where they joined).",
+		"cost": "Their mood sinks each day after 20 days away from it."},
+	"lone_wolf": {"name": "Lone wolf", "kind": "neutral",
+		"gift": "+5 Defense with no ally next to them.", "cost": "-5 Defense with two or more allies next to them.",
+		"excludes": ["shoulder_to_shoulder"]},
+	"shoulder_to_shoulder": {"name": "Shoulder to shoulder", "kind": "neutral",
+		"gift": "+3 Defense for each ally next to them (up to +9).",
+		"cost": "-10 Resolve with no ally next to them.", "excludes": ["lone_wolf"]},
+	"blood_hungry": {"name": "Blood-hungry", "kind": "neutral",
+		"gift": "Each kill lifts their mood (+3).", "cost": "A battle won without a kill sours their mood (-4).",
+		"excludes": ["pious"]},
+	"drinker": {"name": "Drinker", "kind": "neutral",
+		"gift": "A night at an inn lifts their mood twice as much.",
+		"cost": "A long march away from any settlement sinks their mood three times as fast."},
+	"farsighted": {"name": "Farsighted", "kind": "good",
+		"gift": "+5 to hit with bows and crossbows.", "cost": "Things up close blur: -3 to hit in melee.",
+		"mods": {"ranged_hit": 5, "melee_hit": -3}, "excludes": ["shortsighted"]},
+	"shortsighted": {"name": "Shortsighted", "kind": "bad",
+		"gift": "Used to fighting close: +3 to hit in melee.", "cost": "-10 to hit with bows and crossbows.",
+		"mods": {"ranged_hit": -10, "melee_hit": 3}, "excludes": ["farsighted", "keen_eyed", "sharp_eyed"]},
+	"hot_headed": {"name": "Hot-headed", "kind": "neutral",
+		"gift": "+5 to hit in melee.", "cost": "-5 Resolve; their mood swings half again as far.",
 		"mods": {"melee_hit": 5, "resolve": -5}, "excludes": ["steady", "cautious"]},
-	"steady": {"name": "Steady", "desc": "+3 to hit with bows and crossbows, +5 Resolve; their mood swings half as far.", "kind": "good",
-		"mods": {"ranged_hit": 3, "resolve": 5}, "excludes": ["hot_headed", "nervous", "reckless"]},
-	"nervous": {"name": "Nervous", "desc": "+5 Initiative, -5 Resolve.", "kind": "neutral",
-		"mods": {"initiative": 5, "resolve": -5}, "excludes": ["steady", "brave", "slow"]},
-	"reckless": {"name": "Reckless", "desc": "+5 to hit in melee, -5 Defense.", "kind": "neutral",
+	"steady": {"name": "Steady", "kind": "good",
+		"gift": "+3 to hit with bows and crossbows, +5 Resolve; their mood swings half as far.",
+		"cost": "Takes their time: -5 Initiative.",
+		"mods": {"ranged_hit": 3, "resolve": 5, "initiative": -5}, "excludes": ["hot_headed", "nervous", "reckless"]},
+	"nervous": {"name": "Nervous", "kind": "neutral",
+		"gift": "+5 Initiative.", "cost": "-5 Resolve.",
+		"mods": {"initiative": 5, "resolve": -5}, "excludes": ["steady", "brave"]},
+	"reckless": {"name": "Reckless", "kind": "neutral",
+		"gift": "+5 to hit in melee.", "cost": "-5 Defense.",
 		"mods": {"melee_hit": 5, "defense": -5}, "excludes": ["cautious", "steady"]},
-	"cautious": {"name": "Cautious", "desc": "+5 Defense, -5 to hit in melee.", "kind": "neutral",
+	"cautious": {"name": "Cautious", "kind": "neutral",
+		"gift": "+5 Defense.", "cost": "-5 to hit in melee.",
 		"mods": {"defense": 5, "melee_hit": -5}, "excludes": ["reckless", "hot_headed"]},
-	"greedy": {"name": "Greedy", "desc": "Wants a quarter more pay; a missed payday hurts their mood half again as much.", "kind": "bad", "mods": {"wage": 25},
-		"excludes": ["frugal"]},
-	"frugal": {"name": "Frugal", "desc": "Content with a quarter less pay; a missed payday hurts their mood half as much.", "kind": "good", "mods": {"wage": -25},
-		"excludes": ["greedy"]},
 	# ---- Race traits: only from a race's "fixed_traits" or "chance_traits" (race true)
 	"versatile": {"name": "Versatile", "desc": "Learns fast: gains 10% more XP.", "kind": "good", "race": true,
 		"mods": {"xp": 10}},
@@ -1063,35 +1126,58 @@ const TRAITS := {
 		"kind": "good", "race": true},
 	# Chance race traits (step 12e): a few of each race's people have them.
 	"resilient": {"name": "Resilient", "desc": "+5 Health.", "kind": "good", "race": true, "stats": {"max_hp": 5},
-		"excludes": ["frail"]},
+		"excludes": []},
 	"ambitious": {"name": "Ambitious", "desc": "Gains 5% more XP, +5 Resolve.", "kind": "good", "race": true,
 		"mods": {"xp": 5, "resolve": 5},
-		"excludes": ["dimwitted"]},
+		"excludes": ["slow_but_sure"]},
 	"headstrong": {"name": "Headstrong", "desc": "+10 Resolve.", "kind": "good", "race": true, "mods": {"resolve": 10},
-		"excludes": ["craven"]},
+		"excludes": ["skittish"]},
 	"stocky": {"name": "Stocky", "desc": "+5 Health, -5 Initiative.", "kind": "neutral", "race": true,
 		"stats": {"max_hp": 5}, "mods": {"initiative": -5},
-		"excludes": ["frail", "quick"]},
+		"excludes": ["light_footed"]},
 	"keen_eyed": {"name": "Keen-eyed", "desc": "+5 to hit with bows and crossbows.", "kind": "good", "race": true,
 		"mods": {"ranged_hit": 5},
 		"excludes": ["shortsighted"]},
 	"graceful": {"name": "Graceful", "desc": "+3 Defense and +5 Initiative.", "kind": "good", "race": true,
 		"mods": {"defense": 3, "initiative": 5},
-		"excludes": ["clumsy", "slow"]},
+		"excludes": []},
 	"powerful_flanks": {"name": "Powerful flanks", "desc": "+1 damage with every blow.", "kind": "good", "race": true,
 		"mods": {"damage": 1},
-		"excludes": ["weak"]},
+		"excludes": ["wiry"]},
 	"proud": {"name": "Proud", "desc": "+10 Resolve.", "kind": "good", "race": true, "mods": {"resolve": 10},
-		"excludes": ["craven"]},
+		"excludes": ["skittish"]},
 	"sharp_eyed": {"name": "Sharp-eyed", "desc": "+5 to hit with bows and crossbows.", "kind": "good", "race": true,
 		"mods": {"ranged_hit": 5},
 		"excludes": ["shortsighted"]},
 	"hollow_boned": {"name": "Hollow-boned", "desc": "-5 Health, +5 Initiative.", "kind": "neutral", "race": true,
 		"stats": {"max_hp": -5}, "mods": {"initiative": 5},
-		"excludes": ["tough"]},
+		"excludes": []},
 }
 ## How many common traits each person rolls (on top of their race's).
 const COMMON_TRAITS := 2
+## Step 22a: what a battle's "place" can be, for the traits' "place" bonuses (Combatant.battle_place): its climate, its
+## ground, and "undead" or "people" by who the enemy is (PEOPLE_FACTIONS: the human ones).
+const TRAIT_PLACES := ["temperate", "snow", "desert", "field", "forest", "hills", "undead", "people"]
+const PEOPLE_FACTIONS := ["bandits"]
+## Step 22a: the traits that went, and what each became in a save of before (save version 31); "" when it went for
+## good (a new common trait is rolled in its place). OLD_TRAIT_STATS: what the old ones had added to the sheet.
+const OLD_TRAITS := {"iron_lungs": "deep_breather", "iron_jaw": "stubborn", "bright": "quick_study",
+	"dimwitted": "slow_but_sure", "athletic": "light_footed", "lucky": "charm_bearer", "craven": "skittish",
+	"strong": "brawny", "weak": "wiry", "greedy": "grasping", "frugal": "thrifty",
+	"tough": "", "frail": "", "quick": "", "slow": "", "clumsy": ""}
+const OLD_TRAIT_STATS := {"tough": {"max_hp": 5}, "frail": {"max_hp": -5}, "iron_lungs": {"max_ap": 1}}
+## Step 22a: the traits' own rules (draft numbers, to tune in play).
+const GRUDGE_HIT := 10            # Grudge-keeper: to hit against the faction that last wounded them
+const GRUDGE_RESOLVE := -5        # ... and Resolve against any other
+const HOME_RESOLVE := 5           # Homesick: Resolve in their home region
+const HOMESICK_DAYS := 20         # ... days away before the mood sinks
+const LONE_WOLF_DEFENSE := 5      # Lone wolf: + with no ally next to them, - with LONE_WOLF_CROWD or more
+const LONE_WOLF_CROWD := 2
+const SHOULDER_DEFENSE := 3       # Shoulder to shoulder: Defense per ally next to them, up to SHOULDER_DEFENSE_MAX
+const SHOULDER_DEFENSE_MAX := 9
+const SHOULDER_ALONE_RESOLVE := -10
+const SKITTISH_DODGE := 10        # Skittish: less to hit them with free attacks
+const THRIFTY_GOLD := 2000        # Thrifty: the company's gold that worries them
 
 ## In a town whose people are of this race, it shows up in the tavern this many times more.
 const FAVORED_RACE_MULT := 4
@@ -1816,8 +1902,12 @@ static func trait_name(id: String, female := false) -> String:
 	return Loc.tg(str(TRAITS.get(id, {}).get("name", id)), female)
 
 
+## A trait's tooltip: a common trait's two sides (step 22a), "Gift: ... Cost: ...", or a race trait's "desc".
 static func trait_desc(id: String) -> String:
-	return Loc.t(str(TRAITS.get(id, {}).get("desc", "")))
+	var t: Dictionary = TRAITS.get(id, {})
+	if t.has("gift"):
+		return Loc.t("Gift: %s") % Loc.t(str(t["gift"])) + " " + Loc.t("Cost: %s") % Loc.t(str(t.get("cost", "")))
+	return Loc.t(str(t.get("desc", "")))
 
 
 ## The colour a trait is shown in: green good, red bad, grey-blue neutral.
@@ -1851,6 +1941,19 @@ static func roll_traits(race_id: String, rng: RandomNumberGenerator, common := t
 		var id: String = pool[rng.randi() % pool.size()]
 		out.append(id)
 		picked += 1
+		pool = pool.filter(func(other): return other != id and not traits_clash(id, other))
+	return out
+
+
+## Step 22a: "count" more common traits for someone who has "have" (none they have, none that clashes): for a save of
+## before whose old trait went for good.
+static func extra_common_traits(have: Array, count: int, rng: RandomNumberGenerator) -> Array:
+	var out: Array = []
+	var pool: Array = TRAITS.keys().filter(func(id): return not bool(TRAITS[id].get("race", false)) \
+		and not have.has(id) and not have.any(func(had): return traits_clash(had, id)))
+	while out.size() < count and not pool.is_empty():
+		var id: String = pool[rng.randi() % pool.size()]
+		out.append(id)
 		pool = pool.filter(func(other): return other != id and not traits_clash(id, other))
 	return out
 

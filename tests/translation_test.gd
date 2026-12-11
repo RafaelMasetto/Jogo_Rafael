@@ -193,7 +193,9 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(female, str(epithet), "woman's epithet")
 	for id in GameData.TRAITS:
 		_add(texts, str(GameData.TRAITS[id]["name"]), "trait " + id)
-		_add(texts, str(GameData.TRAITS[id]["desc"]), "trait " + id)
+		for key in ["desc", "gift", "cost"]:  # step 22a: common traits have two sides
+			if GameData.TRAITS[id].has(key):
+				_add(texts, str(GameData.TRAITS[id][key]), "trait " + id)
 	for stat in GameData.LEVEL_UP_STATS:
 		_add(texts, str(stat[1]), "level-up stat " + str(stat[0]))
 	for id in GameData.SKILLS:

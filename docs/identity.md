@@ -10,8 +10,8 @@ Later, a second step (not this one) makes one core system play differently: heig
 halfway there), a company of many races with bonds and grudges, or magic as an early pillar. This step is the
 first, cheaper one: **rename and reshape the giveaways**, while little content hangs on them.
 
-Status: **settled with the owner on 2026-12-11** (the answers are in *Decided with the owner*, at the end). Nothing
-here is in the code yet.
+Status: **settled with the owner on 2026-12-11** (the answers are in *Decided with the owner*, at the end). 22a is
+in the code (2026-12-11, see the todo's *Done*); 22b, 22c and 22d are not yet.
 
 ## What lines up with Battle Brothers today
 

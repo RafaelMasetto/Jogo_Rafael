@@ -132,7 +132,7 @@ const EVENTS := {
 		"title": "The man in the ditch",
 		"text": "A man lies in the ditch beside the road, his shirt dark with blood. He lifts a hand as you come near.\n\"Robbers,\" he gasps. \"They took everything. Please.\"\nPast him, the road bends into the trees, and the trees are very quiet.",
 		"choices": [
-			{"text": "{name2} watches the trees.", "needs": {"trait": ["farsighted", "keen_eyed", "sharp_eyed"]}, "outcomes": [
+			{"text": "{name2} watches the trees.", "needs": {"trait": ["farsighted", "keen_eyed", "sharp_eyed", "woods_wise"]}, "outcomes": [
 				{"if": "bait", "text": "{name2} sees it: the glint of an arrowhead between the leaves, then another. The man in the ditch sees that {name2} has seen, and stops moaning.",
 					"effects": [], "page": {"choices": [
 						{"text": "Charge the trees before they shoot.", "outcomes": [
@@ -290,7 +290,7 @@ const EVENTS := {
 				{"text": "{name} comes second, to a farmer's daughter with a bow taller than she is.", "effects": [["mood", -2]]},
 			]},
 			{"text": "Put up your strongest for the wrestling.", "who": "best_health", "outcomes": [
-				{"chance_from": ["max_hp", 5, {"strong": 15, "tough": 5}],
+				{"chance_from": ["max_hp", 5, {"brawny": 15}],
 					"text": "{name} throws the town's champion into the straw, twice.", "effects": [["gold", 30], ["glory", 2], ["mood", 5]]},
 				{"chance_from_rest": 25, "text": "The town's champion is a blacksmith, and {name} learns how an anvil feels.",
 					"effects": [["injury", "broken_ribs"]]},
@@ -417,27 +417,27 @@ const EVENTS := {
 		"text": "The sentry catches {name} in the grey before dawn, pack on back, halfway to the trees. {name} does not run.\n\"I'm done,\" {name} says, tired more than angry. \"Pay that doesn't come, roads that don't end. Let me go.\"",
 		"choices": [
 			{"text": "Offer more pay: {raise} more a day, from today.", "outcomes": [
-				{"chance": 80, "chance_if": {"greedy": 95}, "text": "{name} stops. Thinks. Takes the pack off.",
+				{"chance": 80, "chance_if": {"grasping": 95}, "text": "{name} stops. Thinks. Takes the pack off.",
 					"effects": [["wage"], ["mood", 30]]},
-				{"chance": 20, "chance_if": {"greedy": 5}, "text": "\"It isn't the money,\" {name} says, and goes.",
+				{"chance": 20, "chance_if": {"grasping": 5}, "text": "\"It isn't the money,\" {name} says, and goes.",
 					"effects": [["desert"]]},
 			]},
 			{"text": "Put a bonus of {bonus} gold in their hand now.", "cost": "bonus", "outcomes": [
-				{"chance": 65, "chance_if": {"greedy": 90}, "text": "The coins go into {name}'s belt, and {name} comes back to the fire.",
+				{"chance": 65, "chance_if": {"grasping": 90}, "text": "The coins go into {name}'s belt, and {name} comes back to the fire.",
 					"effects": [["gold_var", "bonus", -1], ["mood", 22]]},
-				{"chance": 35, "chance_if": {"greedy": 10}, "text": "{name} takes the coins, and stays, and is still sullen about it.",
+				{"chance": 35, "chance_if": {"grasping": 10}, "text": "{name} takes the coins, and stays, and is still sullen about it.",
 					"effects": [["gold_var", "bonus", -1], ["mood", 10]]},
 			]},
 			{"text": "Remind them what they swore, and who they would leave behind.", "outcomes": [
-				{"chance": 45, "chance_if": {"brave": 70, "greedy": 25}, "text": "{name} looks back at the sleeping shapes around the fire for a long time. Then {name} walks back and lies down among them.",
+				{"chance": 45, "chance_if": {"brave": 70, "grasping": 25}, "text": "{name} looks back at the sleeping shapes around the fire for a long time. Then {name} walks back and lies down among them.",
 					"effects": [["mood", 20]]},
-				{"chance": 55, "chance_if": {"brave": 30, "greedy": 75}, "text": "\"They'll manage,\" says {name}, and is gone.",
+				{"chance": 55, "chance_if": {"brave": 30, "grasping": 75}, "text": "\"They'll manage,\" says {name}, and is gone.",
 					"effects": [["desert"]]},
 			]},
 			{"text": "Threaten them: deserters hang.", "outcomes": [
-				{"chance": 60, "chance_if": {"craven": 85, "nervous": 85, "brave": 15, "hot_headed": 15}, "text": "{name} goes white, and stays. The others heard.",
+				{"chance": 60, "chance_if": {"skittish": 85, "nervous": 85, "brave": 15, "hot_headed": 15}, "text": "{name} goes white, and stays. The others heard.",
 					"effects": [["mood", 10], ["mood_others", -3]]},
-				{"chance": 40, "chance_if": {"craven": 15, "nervous": 15, "brave": 85, "hot_headed": 85}, "text": "{name} laughs in your face and walks into the trees. Nobody follows.",
+				{"chance": 40, "chance_if": {"skittish": 15, "nervous": 15, "brave": 85, "hot_headed": 85}, "text": "{name} laughs in your face and walks into the trees. Nobody follows.",
 					"effects": [["desert"], ["mood_others", -3]]},
 			]},
 			{"text": "Let them go, with the {bonus} gold they are owed.", "outcomes": [
@@ -480,7 +480,7 @@ const EVENTS := {
 		"title": "An old crime",
 		"text": "A man in the square stops dead, stares at {name}, and starts to shout. {crime} The watch comes at a trot. A crowd gathers. Everyone is looking at you.",
 		"choices": CRIME_CHOICES + [
-			{"text": "{name2} picks the story apart.", "needs": {"trait": ["bright"]}, "distinct": true, "outcomes": [
+			{"text": "{name2} picks the story apart.", "needs": {"trait": ["quick_study"]}, "distinct": true, "outcomes": [
 				{"chance": 60, "text": "{name2} asks the man three questions. The winter was the wrong winter, the town the wrong town. The crowd starts to laugh, at him.",
 					"effects": [["mood", 10], ["mood", 4, "name2"]]},
 				{"chance": 40, "text": "The crowd is not in the mood for clever talk.",
@@ -565,9 +565,9 @@ const EVENTS := {
 					"effects": [["time", 1.0], ["mood", 4]]},
 			]},
 			{"text": "March on; it'll loosen up.", "outcomes": [
-				{"chance": 55, "chance_if": {"tough": 25}, "text": "It does not loosen up.",
+				{"chance": 55, "chance_if": {"stubborn": 25}, "text": "It does not loosen up.",
 					"effects": [["injury", "wounded_leg"]]},
-				{"chance": 45, "chance_if": {"tough": 75}, "text": "By noon it has, more or less.",
+				{"chance": 45, "chance_if": {"stubborn": 75}, "text": "By noon it has, more or less.",
 					"effects": [["mood", -3]]},
 			]},
 			{"text": "{name2} has a salve, and a prayer to go with it.", "needs": {"background": ["monk"]}, "distinct": true, "outcomes": [
@@ -595,7 +595,7 @@ const EVENTS := {
 				{"text": "Nobody sleeps well on an empty belly, but everyone wakes up.",
 					"effects": [["mood_all", -4]]},
 			]},
-			{"text": "{name2} has kept something back.", "needs": {"trait": ["frugal"]}, "outcomes": [
+			{"text": "{name2} has kept something back.", "needs": {"trait": ["thrifty"]}, "outcomes": [
 				{"text": "Out of {name2}'s pack come a hard cheese, half a sausage and the last good bread, saved for a day like this.",
 					"effects": [["mood_all", 2], ["mood", 3, "name2"]]},
 			]},
@@ -1027,6 +1027,10 @@ const EVENTS := {
 			{"text": "Cut straight through the trees.", "outcomes": [
 				{"text": "The forest closes in. It takes two days to find a road, any road.", "effects": [["time", 2], ["mood_all", -5]]},
 			]},
+			{"text": "{name2} knows the old ways: left shoe on the right foot, and nobody looks back.", "needs": {"trait": ["superstitious"]}, "outcomes": [
+				{"text": "{name2} walks first, shoes swapped, muttering. Nobody looks back. By noon the birches are different birches.",
+					"effects": [["time", 0.5], ["mood", 5, "name2"], ["mood_all", 1]]},
+			]},
 			{"text": "{name2} listens to the trees.", "needs": {"trait": ["forest_born"]}, "outcomes": [
 				{"text": "{name2} speaks to the forest in a language nobody else knows. The laughing stops. The path is a path again.",
 					"effects": [["mood", 5, "name2"], ["mood_all", 2]]},
@@ -1243,7 +1247,7 @@ const EVENTS := {
 			]},
 			{"text": "{name2} walks toward the sound.", "needs": {"trait": ["brave"]}, "outcomes": [
 				{"text": "{name2} walks out into the mist alone, and the wail stops. When {name2} comes back, {name2} will not say what was there. Someone in the company who was afraid is ashamed of it, and finds their nerve.",
-					"effects": [["mood", 6, "name2"], ["lose_trait", "craven"]]},
+					"effects": [["mood", 6, "name2"], ["lose_trait", "skittish"]]},
 			]},
 		],
 	},

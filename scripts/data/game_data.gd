@@ -128,7 +128,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true, "ignores_shield": true,
 		"actions": ["downward_strike", "roundhouse"],
-		"price": 280, "sprite": "war_axe", "art": "war_axe",
+		"price": 280, "sprite": "war_axe", "art": "undead_bearded_axe", "art_tint": "steel",
 		"desc": "Two-handed. Splits shields: the target's shield defense does not count. Slow and hard to land.",
 	},
 	"woodcutter_axe": {
@@ -178,7 +178,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true,
 		"actions": ["slash", "overhead_cut"],
-		"price": 360, "sprite": "greatsword", "art": "greatsword",
+		"price": 360, "sprite": "greatsword", "art": "undead_rusted_sword", "art_tint": "steel",
 		"desc": "Two-handed sword: huge, accurate blows, but slow.",
 	},
 	"dagger": {

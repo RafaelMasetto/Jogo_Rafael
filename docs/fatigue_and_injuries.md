@@ -152,6 +152,16 @@ eat away, and once a layer is gone, blows land on the flesh.
   that empty as they are worn down, and the hover's odds show "armor −X, health −Y". The sheet shows each layer
   as "Body armor 52 / 105".
 
+### Keeping battles short
+
+Armor that wears down makes battles longer. A rough count with the draft numbers: a sword blow of 12 on a man in
+chainmail (70 points) puts about 2 on Health and wears 8 off the mail, so the mail breaks after about 8 blows and
+the man falls after about 12; today (armor 3 off every blow) he falls after about 5. **The owner's choice
+(2026-12-11): both, a little each**: the armor points come down from the draft table and weapon damage goes up,
+neither alone, so the unarmored do not die much faster than today. The target, measured with
+`tools/kit_stats.gd` and `tools/balance_runs.ps1` in 20a: blows to kill and rounds per battle at most about a
+fifth above today's, and the wins by kit where they were. Health stays as it is.
+
 ### After the battle
 
 - **Damaged armor stays damaged** (the owner, 2026-12-10): each piece keeps its points between battles.
@@ -193,7 +203,8 @@ injuries a blow can cause; how a weapon meets armor is its own `through` and `vs
 - It weighs at once, for the rest of the battle, with a floating word and a log line; a **new injury tests Resolve**
   like a heavy blow does.
 - After the battle it heals like today's injuries (a few days each); a fighter can carry several, of different
-  kinds (two of the same kind add up, or the worse wins: to settle in 20b).
+  kinds. **The same injury twice** (the owner, 2026-12-11): no second copy; the one carried keeps the worse penalty
+  and the new days are added to its days left. Different injuries stack, even of the same damage kind.
 
 ### Lasting injuries
 
@@ -207,9 +218,11 @@ injuries a blow can cause; how a weapon meets armor is its own `through` and `vs
 
 ### The surgeon
 
-- **Towns and cities** (not villages; castles maybe, for their house's friends) have a **surgeon** in the settlement
+- **Towns, cities and castles** (not villages) have a **surgeon** in the settlement
   window, below the inn: pay gold to halve what is left of an injury's days, or to heal a fresh one at once (dear).
 - Price by days left and the injury's weight (draft: 15 gold a day saved). A lasting injury can't be healed.
+- **A castle's surgeon** (the owner, 2026-12-11) treats only a company at **Friendly** standing or better with the
+  castle's noble house, at the town price; to anyone else the window says the house's surgeon is not for hire.
 
 ### Ties to the rest
 
@@ -239,8 +252,8 @@ are not saved mid-fight).
 1. *(Settled 2026-12-11: Catch breath next to an enemy is allowed, and each enemy next to them gets a free attack.)*
 2. *(Settled 2026-12-11: half of the fatigue built up comes off Initiative, the owner's choice;
    `GameData.FATIGUE_INITIATIVE_SHARE`.)*
-3. Two injuries of the same kind: add up, or the worse wins?
+3. *(Settled 2026-12-11, the owner: the same injury twice makes no second copy: the one carried keeps the worse penalty and the new days are added to it. Different injuries still stack.)*
 4. *(Answered by armor that wears down: each weapon's `through` and `vs_armor`.)*
-5. The surgeon in castles too, and for whom?
+5. *(Settled 2026-12-11, the owner: castles have a surgeon too, for a company at Friendly standing or better with the house, at the town price; others are turned away.)*
 6. *(Settled: damaged armor stays damaged between battles, mended on the road, at camp and by a smith.)*
-7. Armor points that wear down make battles longer: do Health or weapon damage go up to keep them short?
+7. *(Settled 2026-12-11, the owner: both, a little each: the armor points come down and weapon damage goes up, settled with the balance runs; see *A blow on armor*, *Keeping battles short*.)*

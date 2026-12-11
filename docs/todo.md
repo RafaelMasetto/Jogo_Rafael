@@ -61,7 +61,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   weapons and shields bring their own actions; design in `docs/actions.md`, main questions settled). The owner's
   order: 15a (done) and the rest of step 15, then step 17, then **step 18**, the skill trees' second look.
   **Planned 2026-12-10**: **step 19, fatigue**, and **step 20, armor that wears down and injuries** (design and
-  the owner's decisions in `docs/fatigue_and_injuries.md`; open questions there). **The owner's order
+  the owner's decisions in `docs/fatigue_and_injuries.md`; its open questions all settled with the owner on 2026-12-11). **The owner's order
   (2026-12-10, changed 2026-12-11): 17, 19, 18, then 20**: fatigue before the skill trees' code, which leans on it;
   step 20 keeps its place after them, although it waits on none of them.
   **Also planned 2026-12-10: step 21, tooltips for everything the player should know about** (the owner's ask);
@@ -1378,14 +1378,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       blow goes through to Health, by weapon; the rest wears the armor, times the weapon's armor damage); once
       gone, blows land on Health whole; today's `pierce` and its skills reworked; the bars, sheet and odds;
       damaged armor kept between battles, mended on the road, at camp and by a smith; damaged loot; a new save
-      version; balance of Health and damage so battles stay short;
+      version; battles kept short by both lowering the armor points and raising weapon damage, a little each (the owner, 2026-12-11), to at most a fifth more blows to kill than today, Health as it is;
     - **20b. Head hits and damage kinds**: a share of blows land on the head (the helmet's layer, +25% damage);
       each weapon a kind (cut, pierce, blunt);
     - **20c. Injuries during battle**: a blow that takes 25%+ of full Health (after the armor) can injure on the
-      spot, the injury picked by kind and part hit; it weighs at once and tests Resolve; heals after the battle;
+      spot, the injury picked by kind and part hit; it weighs at once and tests Resolve; heals after the battle; the same injury twice keeps the worse penalty and adds the days (the owner, 2026-12-11);
     - **20d. Lasting injuries**: rare scars for good (a lost eye, a maimed hand, a bad knee...), mostly for the
       fallen rescued alive; on the sheet, in recruits' prices and the mood; a new save version;
-    - **20e. The surgeon** in towns and cities: gold to shorten an injury's days;
+    - **20e. The surgeon** in towns and cities, and in castles for a company at Friendly standing or better with the house (the owner, 2026-12-11): gold to shorten an injury's days;
     - **20f. Ties**: events use the new injuries; balance.21. **Tooltips for everything the player should know about** (the owner's ask of 2026-12-10). An audit of the same
     day: the skill tree, the ability buttons, the mood, Prowess, the battle queue and log, the contract button and
     the recruits' backgrounds explain themselves; the stats' names, the gear and stash rows, the market's items, the

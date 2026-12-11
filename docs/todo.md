@@ -90,11 +90,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (the widow's son after a bandit battle, the ore after a goblin or hill battle)? Are they too sure, coming at once?
   and 15e: with fifty-two events, how often does each come? Do the folklore events feel rare enough?
 - **Loose ends:** the event pictures (15f) come in batches with the events: all four batches are painted and in the
-  game (52 pictures: batch 1 on 2026-12-10, batches 2 to 4 on 2026-12-11). For each later batch (15c, 15d, 15e) Claude adds its prompts to
+  game (52 pictures: batch 1 on 2026-12-10, batches 2 to 4 on 2026-12-11). Four wait for a repaint from their new, fuller
+  prompts so the creatures look apart: `road_nokk`, `camp_alp`, `battle_banshee`, `camp_wild_hunt`. For each later batch (15c, 15d, 15e) Claude adds its prompts to
   `art_source/gemini/event_pictures_prompts.md` once its texts are approved; the owner paints them into
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: the creatures' pictures looked again** (2026-12-11, the owner's ask): the Leshy repainted from a fuller prompt
+  (a bark-and-root giant, clearly seen; cut at 0.38) and in the game. The Nøkk, the Alp, the Banshee and the Wild
+  Hunt had all come out as the same gaunt grey ghoul, so `art_source/gemini/event_pictures_prompts.md` has a design
+  sheet (*The creatures*: each one's silhouette, size, skin, colours, own object and *must not look like*) and
+  their four prompts are rewritten from it, waiting for the owner's repainting (the old pictures stay in the game
+  until then). `CLAUDE.md` now asks for prompts written out in full and creatures that look nothing alike.
 - **Art: event pictures, batch 4** (step 15f, 2026-12-11; no new save version): the owner's 18 Gemini paintings
   for the folklore and the rest, cut in like the others; four cut higher or lower in `$Centers` so nothing is lost:
   the gallows (the crow and the hanged man, 0.39), the shut gates (the masked guard, 0.43), the Banshee (her head,

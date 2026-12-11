@@ -34,6 +34,10 @@ event (`road_man_in_ditch.jpeg`, `town_fair.png`...). Several tries of one: `tow
 - If it writes words, letters or signs, answer: *"The same picture with no text, letters or signs anywhere."*
 - The company's members can be of any race and either sex, so the mercenaries in these scenes stay plain:
   hooded, from behind, or half in shadow, never a hero in the middle.
+- **A creature is painted from its line in the design sheet below**, never from "a pale figure": give Gemini
+  its silhouette, skin, colours and object, and its *must not look like* line. If it comes out like another
+  creature, answer: *"The same picture, but the creature must look like this: [its line]. It must not look like
+  [its Never]."*
 
 ## The style (the same at the start of every prompt)
 
@@ -45,6 +49,21 @@ event (`road_man_in_ditch.jpeg`, `town_fair.png`...). Several tries of one: `tow
 > Keep the main subject in the middle band of the picture, with calm sky or ground above and below it that
 > can be cropped away. No text, no letters, no signs with writing, no borders, no frames, no interface. Any
 > banners or flags are plain undyed cloth with no emblem.
+## The creatures: a design sheet (read before painting any of them)
+
+The first paintings of the Nøkk, the Alp, the Banshee and the Wild Hunt all came out as **the same creature**: a
+gaunt, grey-skinned, starved humanoid with lank pale hair. Gemini falls back on that "pale ghoul" whenever a prompt
+says only *pale figure* or *grey shape*. So each creature below has its own silhouette, size, skin, colours and
+one object that belongs to it alone, and each prompt names what it must **not** look like. When a new creature
+comes, it gets an entry here first, and its silhouette must not match any other's.
+
+| Creature | Silhouette and size | Skin and body | Colours | Its own object | Never |
+|---|---|---|---|---|---|
+| **Nøkk** (North, the ford) | a handsome young man, life-size, upright on a rock, half in the water | smooth and **beautiful**, healthy, faintly blue-green and wet like a fish's flank; long black hair full of green river-weed; webbed fingers; from the knees down he is the dark water itself | cold teal, black-green, silver water | a **dark old fiddle** strung with what looks like his own hair; in the water below him, the reflection of a **white horse** | gaunt, starved, bony, grey, old, ugly, a ghoul |
+| **Alp** (Heartlands, a sleeper's chest) | **squat and heavy**, the size of a three-year-old child but dense as a sack of stones; round-bellied, hunched, sitting | warty, hairy, **brown like a toad**, thick neck, flat wide face, lipless grin, tiny black eyes, stubby clawed fingers | earthy brown and ochre in red firelight | a battered **floppy white felt cap** (the Alp's hat, of the old tales), bright against the dark | thin, tall, long-limbed, grey, pale, a goblin, a ghoul |
+| **Leshy** (East, the forest) | a gaunt **giant of bark and roots**, twice a man's height, standing among trunks | grey bark, root sinews, moss beard, a crown of bare branches | grey-green, moss, mist | twig fingers on two trunks, small green eyes | *(the second painting is right; keep it)* |
+| **Banshee** (West, the battlefield) | a **tall, upright woman**, still and veiled, standing above the field, her feet hidden in mist | not starved: a pale, sorrowful, ageless face, eyes **red-rimmed from weeping**, long straight **silver hair** to her knees | a **dark green gown** under a long **grey hooded cloak**, silver hair, moonlight | a **silver comb** in one hand, drawn through her hair as she keens | crouched, ragged, clawing, screaming like a hag, a ghoul, grey skin |
+| **Wild Hunt** (Heartlands, the sky) | a **charge of horsemen** across the storm, led by one huge rider | the riders are dead hunters in rotted furs and old hunting finery, faces in shadow under hoods and hats, never gaunt grey faces with white hair | storm black, **smoky orange torchlight**, the black hounds' **ember-red eyes** | the leader: a one-eyed old huntsman in a **wide-brimmed hat** and a long dark cloak, a **spear** raised, on a huge **black eight-legged horse**; the riders' **burning torches** and hunting horns; **black hounds** | white horses, white-haired ghosts, a grey misty blur |
 
 ## On the road (3)
 
@@ -177,9 +196,17 @@ in `art_source/gemini/event_pictures/` named after the event, then `tools\cut_pl
 **`camp_alp`**
 > [the style above]
 >
-> Night: a mercenary asleep by a dying fire, face twisted in a nightmare, and squatting on the sleeper's chest a
-> small grey grinning shape with long fingers, half lost in shadow; the others asleep around them. Low red embers,
-> deep shadows, a folk-tale dread, nothing gory.
+> Night in a forest camp, lit only by the low red embers of a dying fire. In the middle of the picture a
+> mercenary lies asleep on his back on a blanket, face twisted in a nightmare, mouth open, one hand clawing at the
+> ground, his chest crushed under a weight. **The main subject is the Alp**, sitting heavily on the sleeper's chest
+> like a sack of stones: a squat, round-bellied creature the size of a small child but dense and heavy, hunched
+> forward, its short thick legs folded under it, its stubby clawed hands pressed flat on the sleeper's ribs. Its
+> skin is brown, warty and hairy like an old toad's; its face is flat and wide with a thick neck, a lipless grin
+> from ear to ear and tiny shining black eyes. On its head sits a battered, floppy **white felt cap**, the one
+> bright thing in the dark. The ember light catches its warty back from the left. The rest of the company sleeps
+> around the fire under blankets, unaware. A folk-tale dread, nothing gory.
+> **The Alp must not look gaunt, thin, long-limbed, tall, grey or pale, and it is not a goblin or a ghoul**: it is
+> short, fat, heavy, brown and warty, with the white cap.
 
 **`camp_old_wound`**
 > [the style above]
@@ -334,8 +361,17 @@ Eighteen pictures, in the same style; give Gemini one of the kept pictures as th
 **`road_nokk`**
 > [the style above]
 >
-> A misty northern river ford at dusk: a pale figure half in the water playing a fiddle on a rock, a mercenary
-> wading toward it waist-deep, another running down the bank after them. Dark pines, cold blue light.
+> A northern river ford at dusk among dark pines, mist lying on fast black water, cold blue-green light. **The main
+> subject is the Nøkk**, sitting on a wet boulder in mid-stream just left of centre, upright and calm: a
+> breathtakingly **beautiful young man**, healthy and well-made, his smooth skin faintly blue-green and wet like the
+> flank of a fish, long black hair hanging to his waist and tangled with green river-weed, his fingers webbed.
+> From the knees down he has no legs: he becomes the dark water itself, which pours off him into the river. He
+> plays a dark old fiddle with his eyes half closed and a sad, sweet, knowing smile; water runs from the fiddle
+> and his hair. In the still water beside his rock, his reflection is **not a man but a white horse**. On the
+> right, a mercenary wades toward him waist-deep, smiling, arms loose, enchanted; behind him another runs down
+> the bank shouting, reaching for him.
+> **The Nøkk must not look gaunt, starved, bony, old, grey or ugly, and he is not a ghoul or a corpse**: the danger
+> is that he is beautiful.
 
 **`road_leshy`**
 > [the style above]
@@ -364,8 +400,17 @@ If a band or seam crosses the picture: *"Repaint it as one continuous image with
 **`camp_wild_hunt`**
 > [the style above]
 >
-> A night sky torn by a storm, ghostly riders with hounds and horns streaming across the clouds over a small
-> campfire; mercenaries flat on the ground, one standing with a hand raised toward the riders.
+> Night on an open moor, a storm sky torn by wind. Across the upper middle of the picture **the Wild Hunt** charges
+> from left to right over the clouds, as solid and dark as real riders: at its head **one huge rider**, a one-eyed
+> old huntsman with a long grey beard, a **wide-brimmed hat** and a long dark cloak streaming behind him, a spear
+> raised high, on an enormous **black horse with eight legs**. Behind him a dozen dead hunters in rotted furs,
+> leather and old hunting finery, their faces hidden in shadow under hoods and hats, blow curved hunting horns
+> and hold up **burning torches** that throw smoky orange light across the clouds; black horses with flaring
+> nostrils. Ahead of them run **black hounds** with ember-red eyes. Below, on the dark moor, a small camp: a fire,
+> two lean-tos, mercenaries thrown flat on the ground with their arms over their heads, and one standing in the
+> firelight with a hand raised toward the leader, who looks down at him.
+> **The riders must not be white-haired grey ghosts on white horses, and not a pale misty blur**: they are dark,
+> solid, torch-lit hunters on black horses.
 
 **`return_hunt`**
 > [the style above]
@@ -418,8 +463,15 @@ If a band or seam crosses the picture: *"Repaint it as one continuous image with
 **`battle_banshee`**
 > [the style above]
 >
-> A misty western moor at night after a battle: a pale woman with long grey hair in a torn shroud keening on a
-> rock above the field; mercenaries covering their ears. Cold moonlight.
+> A misty western moor at night after a battle, cold moonlight through the clouds, the dead lying in the heather.
+> **The main subject is the Banshee**, standing tall and still on a rock above the field, left of centre: an
+> ageless woman, not old and not starved, with a pale, sorrowful, beautiful face, her eyes **red-rimmed from
+> weeping**, her mouth open in a long keening wail. She wears a **dark green gown** under a long **grey hooded
+> cloak**, the hood fallen back; her straight **silver hair** falls to her knees, and with one hand she draws a
+> **silver comb** slowly through it. Her feet are hidden in the mist, which rises around her like water. On the
+> right, the surviving mercenaries kneel among the bodies with their hands pressed over their ears.
+> **The Banshee must not be crouched, ragged, clawing, grey-skinned or hag-like, and not a ghoul**: she stands
+> upright, still and veiled in sorrow, with the silver comb.
 
 **`battle_legion_tomb`**
 > [the style above]

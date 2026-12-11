@@ -62,6 +62,13 @@ Each ends with `... TEST: PASSED (N checks)`.
   and saves them in that folder; Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
   wires them into the game. Don't paint these with PixelLab or through `tools/gemini_image.ps1`. PixelLab stays
   for the pixel art: figures, paper-doll gear, animations, map pieces and tiles.
+- **Gemini prompts are written out in full detail** (the owner's rule, 2026-12-11): never "a pale figure" or "a
+  grey shape". Say what the main subject is and where it stands, its size and silhouette, its skin or material,
+  its face, its clothes, its colours, the one object that is its own, the light, and what the people around it
+  do; a few short lines are not enough. **Creatures and monsters must look nothing alike**: each has a line in
+  the design sheet of `art_source/gemini/event_pictures_prompts.md` (*The creatures*), with its own silhouette,
+  size, skin, colours and object, and a *must not look like* list; a new creature gets its line there first,
+  unlike every other. Gemini otherwise paints every spirit as the same gaunt grey ghoul.
 - **Stage and commit only your own files** (`git add PATH`, never `git add -A` or `git commit -a`), and look at
   `git diff --cached --stat` before committing: another session may be working in the same folder, and a plain
   `git commit` takes whatever it has staged.

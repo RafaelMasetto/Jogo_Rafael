@@ -1130,6 +1130,36 @@ func _test_battle_pieces() -> void:
 			g2.free()
 		_check(own.size() >= 10 and count >= 8 and seen.has("road") and seen.has("grass") and seen.has("feature")
 			and not seen.has("foreign"), "%s: its own pieces, of every kind (%d on four fields)" % [climate, count])
+	# Step 16c: the forest, the hills and a settlement mix in their own set; a lair's features are its faction's own.
+	for kind in ["forest", "hills", "settlement"]:
+		var from_own := 0
+		for seed in [3, 5, 8, 13]:
+			var g3 := BattleGrid.new()
+			var r3 := RandomNumberGenerator.new()
+			r3.seed = seed
+			g3.generate(r3, Battle.MAP_W, Battle.MAP_H, kind, "temperate")
+			from_own += g3.pieces.filter(func(p): return p["set"] == kind).size()
+			g3.free()
+		_check(BattleGrid.field_set(kind) == kind and from_own >= 4, "%s: its own pieces mixed in (%d on four fields)" % [kind, from_own])
+	for faction in GameData.FACTIONS:
+		var set_id := BattleGrid.field_set("lair", faction)
+		var lair_ok := BattleGrid.pieces_of(set_id).size() >= 2
+		var leavings := 0
+		for seed in [3, 5, 8, 13]:
+			var g4 := BattleGrid.new()
+			var r4 := RandomNumberGenerator.new()
+			r4.seed = seed
+			g4.generate(r4, Battle.MAP_W, Battle.MAP_H, "lair", "snow", faction)
+			for p in g4.pieces:
+				var info: Dictionary = BattleGrid.pieces_of(p["set"])[p["name"]]
+				lair_ok = lair_ok and str(info["kind"]) != "unused"
+				if str(info["kind"]) == "feature":
+					lair_ok = lair_ok and p["set"] == set_id
+				if p["set"] == set_id:
+					leavings += 1
+			g4.free()
+		_check(lair_ok and leavings >= 4, "%s lair: its own leavings and no other features (%d on four fields)" % [faction, leavings])
+	_check(BattleGrid.field_set("field") == "" and BattleGrid.field_set("lair") == "", "an open field, or a lair of no faction, has no set of its own")
 
 
 ## Step 10e: a blow leans towards the target; the fallen lie where they fell, under the living, and bleed (not

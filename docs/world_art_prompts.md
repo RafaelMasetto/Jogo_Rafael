@@ -268,6 +268,13 @@ ochre sand and dust*) and three 48x48 patches cut from the game's own ground at 
 itself** (wind ripples, a sand drift, a salt crust, pebbles *in* sand, tracks *in* sand): the model paints a full
 square of that ground. Ask for things lying *on* it instead; faint prints on snow can come back blank.
 
+**Forest, hills, lairs and the settlement (16c, 2026-12-10):** four packs (objects `f72d8717-...`, `44a7efdf-...`,
+`54cd10f0-...`, `2ef04d76-...`), one set per kind and per faction's lair, 52 of 55 kept pieces used. **The style
+patches steer the ground under the piece**: the settlement pack styled on road and grass patches came back as
+tangles on a dark ground, and the same items on grass and mud patches came out clean. **Dark slabs read as
+obstacles** (shale, crumbled rocks, a fallen tombstone): keep stones pale and small. A dark purse of coins sits close
+to a rock; prefer light or bright small litter.
+
 ## Which tool
 
 - **Ground**: PixelLab `create_topdown_tileset`, `mode="pro"`, 32 px tiles, transition 0.25 (a low bank), with the

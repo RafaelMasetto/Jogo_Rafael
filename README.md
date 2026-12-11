@@ -806,7 +806,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               deeds, the log's links to units, the blow's lean and the fallen (laid down under the
                               living, who bleeds), the painted pieces on the field (seeded, off blocked tiles and
                               each other, features in the middle, the grass share reached, the snow's and
-                              desert's own sets)
+                              desert's own sets, the forest's, hills' and settlement's
+                              mixed in, a lair's leavings its faction's own)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, picking an ability's target and four ability buttons fitting,
@@ -987,8 +988,12 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   plank, a broken arrow, a torn rag, a split grain sack, pottery shards, a horseshoe) away from the deployment
   columns; never on a blocked tile or on each other (`BattleGrid.scatter_pieces`). They have their own random numbers, seeded from the
   field's, so a battle always looks the same and its rolls do not change. The snow and the desert have sets of their own
-  (ice puddles, a buried shield, a frozen cloak; dust stains, a bleached skull, a rusty dagger). Pictures: `assets/world/battle_pieces/<climate>/`, from
-  `art_source/pixellab/battle_pieces/<climate>/` through `tools/import_battle_pieces.gd`, which crops them, thins the
+  (ice puddles, a buried shield, a frozen cloak; dust stains, a bleached skull, a rusty dagger). The forest, the hills
+  and a settlement mix a set of their own into the climate's (branches and pine cones; scree and a goat's skull; hay,
+  sacks, a bucket and a pitchfork), and a lair shows its faction's leavings: its two to four features are the
+  faction's own only (an orc trophy necklace, goblin scrap, a bony hand and chains, silk bundles and spider eggs),
+  placed before the grass (`BattleGrid.field_set`). Pictures: `assets/world/battle_pieces/<set>/`, from
+  `art_source/pixellab/battle_pieces/<set>/` through `tools/import_battle_pieces.gd`, which crops them, thins the
   edges of those drawn up to their canvas edge and writes `pieces.json` (each piece's size and kind). Some pieces are
   imported but never used (`KINDS`: "unused"): at 2x, anything tall, dark or hard-edged reads as an obstacle or a
   hole, so a piece must be flat, low-contrast and small.

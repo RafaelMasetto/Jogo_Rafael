@@ -27,8 +27,13 @@ const KINDS := {
 	"rag": "feature", "grain": "feature", "shards": "feature", "horseshoe": "feature",
 	"shield": "feature", "cloak": "feature", "spear": "feature", "bones": "feature", "skull": "feature",
 	"cloth": "feature", "dagger": "feature",
+	"purse": "feature", "trophy": "feature", "cleaver": "feature", "hand": "feature",
+	"chain": "feature", "bundle": "feature", "eggs": "feature", "barrel": "feature", "blanket": "feature",
+	"sack": "feature", "pot": "feature", "shoe": "feature", "bucket": "feature", "pitchfork": "feature",
+	"ladle": "feature", "firewood": "feature",
 	"stones_cluster": "unused", "stone_mossy": "unused", "tuft_dark": "unused", "weeds_dry": "unused",
 	"ruts_straight": "unused", "ruts_curve": "unused", "trampled_mud": "unused", "bare_patch": "unused", "dust_cracked": "unused",
+	"shale": "unused", "rocks_crumbled": "unused", "tombstone": "unused",
 }
 
 

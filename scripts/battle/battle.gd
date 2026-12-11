@@ -270,7 +270,8 @@ func _build_scene(terrain_kind: String) -> void:
 
 	grid = BattleGrid.new()
 	board.add_child(grid)
-	grid.generate(rng, MAP_W, MAP_H, terrain_kind, Game.pending_battle.get("climate", Game.debug_battle_climate))
+	grid.generate(rng, MAP_W, MAP_H, terrain_kind, Game.pending_battle.get("climate", Game.debug_battle_climate),
+		str(Game.pending_battle.get("faction", Game.debug_enemy_faction)))
 
 	# The fallen lie on the ground, under everyone still standing (see _kill_unit).
 	corpses = Node2D.new()

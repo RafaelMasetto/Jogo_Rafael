@@ -78,6 +78,409 @@
 			]
 		}
 	},
+	"forest": {
+		"bark_strips": {
+			"kind": "grass",
+			"size": [
+				35,
+				31
+			]
+		},
+		"branch_fallen": {
+			"kind": "grass",
+			"size": [
+				43,
+				39
+			]
+		},
+		"leaves_dark": {
+			"kind": "grass",
+			"size": [
+				35,
+				33
+			]
+		},
+		"mushroom_ring": {
+			"kind": "grass",
+			"size": [
+				29,
+				26
+			]
+		},
+		"nest_fallen": {
+			"kind": "grass",
+			"size": [
+				37,
+				34
+			]
+		},
+		"pine_cones": {
+			"kind": "grass",
+			"size": [
+				33,
+				32
+			]
+		},
+		"roots": {
+			"kind": "grass",
+			"size": [
+				39,
+				42
+			]
+		},
+		"twigs_broken": {
+			"kind": "grass",
+			"size": [
+				34,
+				33
+			]
+		}
+	},
+	"hills": {
+		"gravel": {
+			"kind": "grass",
+			"size": [
+				30,
+				31
+			]
+		},
+		"pebbles_dust": {
+			"kind": "grass",
+			"size": [
+				34,
+				31
+			]
+		},
+		"rocks_crumbled": {
+			"kind": "unused",
+			"size": [
+				29,
+				28
+			]
+		},
+		"scree": {
+			"kind": "grass",
+			"size": [
+				33,
+				32
+			]
+		},
+		"shale": {
+			"kind": "unused",
+			"size": [
+				35,
+				30
+			]
+		},
+		"skull_goat": {
+			"kind": "feature",
+			"size": [
+				34,
+				28
+			]
+		},
+		"stones_lichen": {
+			"kind": "grass",
+			"size": [
+				32,
+				28
+			]
+		},
+		"wool_tuft": {
+			"kind": "grass",
+			"size": [
+				34,
+				33
+			]
+		}
+	},
+	"lair_bandits": {
+		"arrows_broken": {
+			"kind": "feature",
+			"size": [
+				41,
+				37
+			]
+		},
+		"purse_coins": {
+			"kind": "feature",
+			"size": [
+				29,
+				25
+			]
+		}
+	},
+	"lair_goblins": {
+		"rag_goblin": {
+			"kind": "feature",
+			"size": [
+				38,
+				34
+			]
+		},
+		"scrap_metal": {
+			"kind": "grass",
+			"size": [
+				35,
+				33
+			]
+		},
+		"spear_goblin": {
+			"kind": "feature",
+			"size": [
+				42,
+				43
+			]
+		}
+	},
+	"lair_orcs": {
+		"bones_gnawed": {
+			"kind": "feature",
+			"size": [
+				41,
+				38
+			]
+		},
+		"cleaver_broken": {
+			"kind": "feature",
+			"size": [
+				34,
+				35
+			]
+		},
+		"trophy_necklace": {
+			"kind": "feature",
+			"size": [
+				33,
+				33
+			]
+		}
+	},
+	"lair_spiders": {
+		"bundle_silk": {
+			"kind": "feature",
+			"size": [
+				18,
+				23
+			]
+		},
+		"eggs_spider": {
+			"kind": "feature",
+			"size": [
+				37,
+				38
+			]
+		},
+		"web_strands": {
+			"kind": "grass",
+			"size": [
+				43,
+				45
+			]
+		}
+	},
+	"lair_undead": {
+		"chain_rusted": {
+			"kind": "feature",
+			"size": [
+				34,
+				36
+			]
+		},
+		"hand_bony": {
+			"kind": "feature",
+			"size": [
+				41,
+				37
+			]
+		},
+		"tombstone_fallen": {
+			"kind": "unused",
+			"size": [
+				35,
+				36
+			]
+		}
+	},
+	"lair_wolves": {
+		"bones_scattered": {
+			"kind": "feature",
+			"size": [
+				36,
+				35
+			]
+		},
+		"fur_tufts": {
+			"kind": "grass",
+			"size": [
+				35,
+				37
+			]
+		}
+	},
+	"settlement": {
+		"apple_cores": {
+			"kind": "grass",
+			"size": [
+				24,
+				26
+			]
+		},
+		"ash_smear": {
+			"kind": "grass",
+			"size": [
+				35,
+				20
+			]
+		},
+		"barrel_staves": {
+			"kind": "feature",
+			"size": [
+				45,
+				39
+			]
+		},
+		"blanket_torn": {
+			"kind": "feature",
+			"size": [
+				37,
+				33
+			]
+		},
+		"bucket_broken": {
+			"kind": "feature",
+			"size": [
+				34,
+				29
+			]
+		},
+		"cabbage_leaves": {
+			"kind": "grass",
+			"size": [
+				32,
+				30
+			]
+		},
+		"dung": {
+			"kind": "grass",
+			"size": [
+				26,
+				18
+			]
+		},
+		"feathers_chicken": {
+			"kind": "grass",
+			"size": [
+				22,
+				19
+			]
+		},
+		"firewood_logs": {
+			"kind": "feature",
+			"size": [
+				33,
+				22
+			]
+		},
+		"hay_spill": {
+			"kind": "grass",
+			"size": [
+				43,
+				31
+			]
+		},
+		"ladle": {
+			"kind": "feature",
+			"size": [
+				26,
+				19
+			]
+		},
+		"nails": {
+			"kind": "grass",
+			"size": [
+				21,
+				18
+			]
+		},
+		"pitchfork": {
+			"kind": "feature",
+			"size": [
+				38,
+				38
+			]
+		},
+		"pot_broken": {
+			"kind": "feature",
+			"size": [
+				29,
+				25
+			]
+		},
+		"puddle_straw": {
+			"kind": "road",
+			"size": [
+				30,
+				25
+			]
+		},
+		"rope_coil": {
+			"kind": "grass",
+			"size": [
+				31,
+				25
+			]
+		},
+		"sack_grain": {
+			"kind": "feature",
+			"size": [
+				25,
+				26
+			]
+		},
+		"sackcloth_torn": {
+			"kind": "feature",
+			"size": [
+				38,
+				31
+			]
+		},
+		"shoe_lost": {
+			"kind": "feature",
+			"size": [
+				27,
+				16
+			]
+		},
+		"spill_grain": {
+			"kind": "grass",
+			"size": [
+				24,
+				21
+			]
+		},
+		"straw_apple": {
+			"kind": "grass",
+			"size": [
+				36,
+				30
+			]
+		},
+		"turnips": {
+			"kind": "grass",
+			"size": [
+				38,
+				34
+			]
+		},
+		"wood_chips": {
+			"kind": "grass",
+			"size": [
+				37,
+				38
+			]
+		}
+	},
 	"snow": {
 		"bones_frozen": {
 			"kind": "feature",

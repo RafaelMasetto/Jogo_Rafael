@@ -36,8 +36,10 @@ var _hover_cell := Vector2i(-1, -1)
 ## kind: "field", "forest", "hills", "lair" (the most crowded) or "settlement" (fighting at a settlement's
 ## walls: fences, huts and stacked crates, a track through it) — changes the amount and kind of obstacles.
 ## climate: "temperate", "snow" or "desert" — changes the ground and obstacle colours.
+## faction: at a lair, whose it is (GameData.FACTIONS), for the painted pieces it leaves about (field_set).
 ## The two columns on each edge stay clear for deploying the troops.
-func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field", new_climate: String = "temperate") -> void:
+func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field", new_climate: String = "temperate",
+		faction: String = "") -> void:
 	width = w
 	height = h
 	climate = new_climate
@@ -100,7 +102,7 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 	for c in terrain:
 		_tile_tex[c] = PixelArt.ground_texture(terrain[c], rng.randi_range(0, 3), climate)
 	# The painted pieces get their own random numbers, seeded from the field's, so the battle's rolls stay the same.
-	scatter_pieces(kind, rng.state)
+	scatter_pieces(kind, rng.state, faction)
 	queue_redraw()
 
 
@@ -119,29 +121,47 @@ const GRASS_PIECES_PER_TILE := 0.1
 ## Tries per grass piece wanted, before giving up on a crowded field.
 const GRASS_TRIES := 4
 const FEATURES := Vector2i(1, 2)
+const LAIR_FEATURES := Vector2i(2, 4)
 static var _piece_manifest := {}
 
 
-## The pieces painted for a climate: name -> {"size": [w, h], "kind": "road" | "grass" | "feature"}.
-static func pieces_of(climate_id: String) -> Dictionary:
+## The pieces painted for a set: a climate ("temperate", "snow", "desert") or a field's own set ("forest", "hills",
+## "settlement", "lair_<faction>"): name -> {"size": [w, h], "kind": "road" | "grass" | "feature" | "unused"}.
+static func pieces_of(set_id: String) -> Dictionary:
 	if _piece_manifest.is_empty() and FileAccess.file_exists(PIECES_DIR + "pieces.json"):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(PIECES_DIR + "pieces.json"))
 		_piece_manifest = parsed if parsed is Dictionary else {}
-	return _piece_manifest.get(climate_id, {})
+	return _piece_manifest.get(set_id, {})
+
+
+## The field's own set of pieces, scattered on top of the climate's (16c): the forest's branches and roots, the
+## hills' scree, a settlement's litter, a lair's leavings by its faction. "" for an open field.
+static func field_set(kind: String, faction: String = "") -> String:
+	match kind:
+		"forest", "hills", "settlement":
+			return kind
+		"lair":
+			return "lair_" + faction if faction != "" else ""
+	return ""
 
 
 ## Scatters the pieces over this field, from "seed" alone (same seed, same pieces): road pieces along the road,
-## grass pieces off it, one or two features away from the deployment columns. None covers a blocked tile.
+## grass pieces off it, one or two features away from the deployment columns (two to four at a lair, its own). None covers
+## a blocked tile. The field's own set (field_set) is mixed in, twice as likely as the climate's pieces.
 ## A climate with no pieces painted yet gets none.
-func scatter_pieces(kind: String, seed: int) -> void:
+func scatter_pieces(kind: String, seed: int, faction: String = "") -> void:
 	pieces.clear()
 	var by_kind := {"road": [], "grass": [], "feature": []}  # "unused" pieces are left out
-	var available := pieces_of(climate)
-	var names := available.keys()
-	names.sort()
-	for name in names:
-		if by_kind.has(str(available[name]["kind"])):
-			by_kind[str(available[name]["kind"])].append(name)
+	var own := field_set(kind, faction)
+	for set_id in [climate, own, own]:
+		if set_id == "" or pieces_of(climate).is_empty():
+			continue
+		var available := pieces_of(set_id)
+		var names := available.keys()
+		names.sort()
+		for name in names:
+			if by_kind.has(str(available[name]["kind"])):
+				by_kind[str(available[name]["kind"])].append([set_id, name])
 	var prng := RandomNumberGenerator.new()
 	prng.seed = seed
 	var cells: Array = terrain.keys()
@@ -152,6 +172,23 @@ func scatter_pieces(kind: String, seed: int) -> void:
 	var open: Array = cells.filter(func(c): return terrain[c] != "road" and not blocked.has(c))
 	if open.is_empty():
 		return
+	# The features first: they are the field's landmarks (a lair's leavings), and the grass pieces fill in around them.
+	var middle: Array = open.filter(func(c): return c.x >= 3 and c.x <= width - 4)
+	if not middle.is_empty():
+		# A lair's features are its own leavings only (the climate's fire rings and cart wheels would crowd them out).
+		var feature_list: Array = by_kind["feature"]
+		if kind == "lair":
+			var own_features := feature_list.filter(func(e): return e[0] == own)
+			if not own_features.is_empty():
+				feature_list = own_features
+		var feature_range := LAIR_FEATURES if kind == "lair" else FEATURES
+		var features := prng.randi_range(feature_range.x, feature_range.y)
+		var done := 0
+		for i in features * GRASS_TRIES:
+			if done >= features:
+				break
+			if _place_piece(prng, feature_list, middle[prng.randi_range(0, middle.size() - 1)]):
+				done += 1
 	# Many tries land by a tree or a rock and are dropped, so keep trying (a few times over) until the share is placed.
 	var wanted := int(round(width * height * GRASS_PIECES_PER_TILE))
 	var placed := 0
@@ -160,18 +197,17 @@ func scatter_pieces(kind: String, seed: int) -> void:
 			break
 		if _place_piece(prng, by_kind["grass"], open[prng.randi_range(0, open.size() - 1)]):
 			placed += 1
-	var middle: Array = open.filter(func(c): return c.x >= 3 and c.x <= width - 4)
-	if not middle.is_empty():
-		for i in prng.randi_range(FEATURES.x, FEATURES.y):
-			_place_piece(prng, by_kind["feature"], middle[prng.randi_range(0, middle.size() - 1)])
 
 
-## One piece of the list (at random) around the tile's centre, if it covers no blocked tile. True if placed.
-func _place_piece(prng: RandomNumberGenerator, names: Array, c: Vector2i) -> bool:
-	if names.is_empty():
+## One piece of the list ([set, name] pairs, at random) around the tile's centre, if it covers no blocked tile.
+## True if placed.
+func _place_piece(prng: RandomNumberGenerator, entries: Array, c: Vector2i) -> bool:
+	if entries.is_empty():
 		return false
-	var name: String = names[prng.randi_range(0, names.size() - 1)]
-	var info: Dictionary = pieces_of(climate)[name]
+	var entry: Array = entries[prng.randi_range(0, entries.size() - 1)]
+	var set_id: String = entry[0]
+	var name: String = entry[1]
+	var info: Dictionary = pieces_of(set_id)[name]
 	var size := Vector2(float(info["size"][0]), float(info["size"][1])) * PIECE_SCALE
 	var centre := Vector2(c) * TILE + Vector2(TILE, TILE) / 2.0 + Vector2(prng.randf_range(-12, 12), prng.randf_range(-12, 12))
 	var pos := (centre - size / 2.0).round()
@@ -185,12 +221,11 @@ func _place_piece(prng: RandomNumberGenerator, names: Array, c: Vector2i) -> boo
 	for other in pieces:  # never one on top of another
 		if rect.intersects(Rect2(other["pos"], other["texture"].get_size() * PIECE_SCALE)):
 			return false
-	var path := "%s%s/%s.png" % [PIECES_DIR, climate, name]
+	var path := "%s%s/%s.png" % [PIECES_DIR, set_id, name]
 	if not ResourceLoader.exists(path):
 		return false
-	pieces.append({"texture": load(path), "pos": pos, "flip": flip, "name": name})
+	pieces.append({"texture": load(path), "pos": pos, "flip": flip, "name": name, "set": set_id})
 	return true
-
 
 func _draw_pieces() -> void:
 	for p in pieces:

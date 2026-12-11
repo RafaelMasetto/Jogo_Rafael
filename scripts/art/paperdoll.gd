@@ -392,7 +392,8 @@ static func _weapon(art: String, tint: String) -> Image:
 	return _images[key]
 
 
-## A round shield seen from the side, in the PixelLab style: dark outline, wooden planks lit from the
+## A shield's picture: its PixelLab art when there is one, else a round shield drawn in code in the PixelLab style:
+## dark outline, wooden planks lit from the
 ## upper left, an iron boss. "reinforced": darker wood, an iron rim and studs.
 static func shield_image(look: String) -> Image:
 	var key := "shield|" + look
@@ -401,6 +402,12 @@ static func shield_image(look: String) -> Image:
 	if look == "buckler":
 		_images[key] = _buckler_image()
 		return _images[key]
+	# Its PixelLab picture when it has one (assets/units/weapons/<look>_shield.png, from art_source/pixellab/weapons/,
+	# 2026-12-11); the code drawing below otherwise.
+	var art := _weapon(look + "_shield", "")
+	if art != null:
+		_images[key] = art
+		return art
 	var reinforced := look == "reinforced"
 	var size := Vector2i(13, 17)
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
@@ -584,7 +591,9 @@ static func missing_other_art() -> Dictionary:
 	for id in GameData.ARMORS:
 		match GameData.item_slot(id):
 			"left_hand":
-				shields.append(id)
+				var look := str(GameData.ARMORS[id].get("look", ""))
+				if not ResourceLoader.exists(WEAPON_DIR + look + "_shield.png"):
+					shields.append(id)  # still drawn in code
 			"accessory":
 				accessories.append(id)
 	return {"weapons": weapons, "shields": shields, "accessories": accessories}

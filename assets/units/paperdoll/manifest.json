@@ -490,6 +490,10 @@
 			9,
 			40
 		],
+		"greatsword": [
+			14,
+			58
+		],
 		"hammer": [
 			11,
 			31
@@ -513,6 +517,10 @@
 		"orc_spiked_club": [
 			14,
 			44
+		],
+		"reinforced_shield": [
+			22,
+			27
 		],
 		"short_sword": [
 			12,
@@ -541,6 +549,14 @@
 		"undead_rusted_sword": [
 			12,
 			44
+		],
+		"war_axe": [
+			15,
+			45
+		],
+		"wooden_shield": [
+			20,
+			25
 		]
 	}
 }

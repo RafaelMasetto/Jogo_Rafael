@@ -962,8 +962,8 @@ iron and closed helmets, leather leggings, mail chausses and hobnailed boots. On
 art yet, so it borrows the nearest layer, recoloured (`Paperdoll.BODY_ART` and `HEAD_ART`):
 leather, chainmail and plate are the gambeson in brown, grey rings and dark steel; the iron and closed helmets are
 the hood as a mail coif; leather leggings and mail chausses are the people's trousers in brown and grey rings, and
-hobnailed boots their boots in iron grey; the greatsword and the war axe are the undead ones turned to clean steel;
-the round shields are drawn in code in the same style. Accessories are not shown on the figure, and their icons
+hobnailed boots their boots in iron grey;
+the woodcutter's axe is the undead bearded axe in iron, and the buckler is drawn in code (the war axe, greatsword, wooden and reinforced shields have their own PixelLab pictures since 2026-12-11; a shield's is `assets/units/weapons/<look>_shield.png`). Accessories are not shown on the figure, and their icons
 are drawn in code. Centaurs, and women of the undead, keep the 16x20 code drawing until their art exists.
 
 **Adding art**: put the PixelLab outfit export in `art_source/pixellab/bases/<race>_<sex>/x/` (or a weapon in

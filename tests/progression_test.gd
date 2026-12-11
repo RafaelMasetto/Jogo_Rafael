@@ -431,7 +431,15 @@ func _test_icons_and_missing_art() -> void:
 	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
 		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()
-	_check(other["accessories"].size() == 3 and other["shields"].size() == 3, "the accessories and shields (the buckler too) are listed as drawn in code")
+	_check(other["accessories"].size() == 3 and other["shields"] == ["buckler"], "the accessories and the buckler are listed as drawn in code, the two round shields no longer")
+	# 2026-12-11: the war axe, greatsword and the two round shields have their own PixelLab pictures.
+	for id in ["war_axe", "greatsword"]:
+		_check(not other["weapons"].has(id) and str(GameData.WEAPONS[id]["art"]) == id, "the %s has its own picture, not a recoloured one" % id)
+	for look in ["wooden", "reinforced"]:
+		var pic := Paperdoll.shield_image(look)
+		var file := (load("res://assets/units/weapons/%s_shield.png" % look) as Texture2D).get_image()
+		_check(pic != null and pic.get_size() == file.get_size() and pic.get_size().y > 17,
+			"the %s shield is drawn from its picture (%s), not in code" % [look, pic.get_size() if pic != null else Vector2i.ZERO])
 	_check(other["weapons"].get("woodcutter_axe", "") == "undead_bearded_axe, iron", "the woodcutter's axe borrows the bearded axe, in iron (17c)")
 	# Step 14a: a painted icon for every skill branch and every battle ability; a skill borrows its branch's,
 	# marked with its tier, unless it has its own.

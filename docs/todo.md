@@ -64,8 +64,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing`: the humans' armour is done (group A,
   2026-12-11); left are the other peoples' armour, helmets, legs and feet (groups B, C and D, 504 generations),
-  the war axe, greatsword and shields, the accessory icons, centaurs and undead women (prices in
-  `art_source/pixellab/variants.md`), for PixelLab credits the owner approves (51 left until 2027-01-07).
+  the accessory icons, centaurs and undead women (the war axe, greatsword and shields are done, 2026-12-11; prices in
+  `art_source/pixellab/variants.md`), for PixelLab credits the owner approves (27 left until 2027-01-07).
 - **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10f, 12, 13a, 13b, 15a and 15b
   (15b: how often do events come in play, and do the texts read well in the window?)
   (15a: does the mood move as it should over a few days, a missed payday, a battle won and lost?)
@@ -831,6 +831,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     (an orc's bone armour for any chest piece) stay; the README's *Adding art* says how to name new layers;
   - window shots of the Company screen and a battle at 16:9 and 1366x768 in both languages; the progression test
     at 3667 checks (humans draw their own layers, the others still borrow, an orc's chosen look stays).
+- **Art: the war axe, greatsword and two round shields in the game** (2026-12-11, the owner's go; no new save version):
+  - four PixelLab Pro Flash objects (6 generations each, 27 left until 2027-01-07), styled after the human man; ids
+    in `art_source/pixellab/variants.md`, rotations in `art_source/pixellab/weapons/<name>/`, imported into
+    `assets/units/weapons/`;
+  - the war axe and greatsword draw their own pictures (`"art"` in `GameData.WEAPONS`, no tint); `Paperdoll.shield_image`
+    takes a shield's picture (`<look>_shield.png`) when there is one, so the wooden and reinforced shields are art,
+    about 20x25, larger than the 13x17 code ones and sized like a real round shield on the far arm; the buckler
+    stays drawn in code; the missing-art list says so;
+  - window shots of the Company screen and a battle at 16:9 and 1366x768 in both languages; the progression test
+    at 3693 checks.
 
 ## Interface
 2. ~~**Every window fits and can be read.**~~ Done: every window was reviewed in English and Portuguese, with

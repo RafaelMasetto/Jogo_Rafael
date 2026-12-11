@@ -720,7 +720,7 @@ static func prowess_tip(m: Combatant, stat: String) -> String:
 ## Endurance's tooltip (step 19a): what it is, where the number came from, what changes it.
 static func endurance_tip(m: Combatant) -> String:
 	var span: Array = GameData.endurance_range(m.background_id, m.kit_id)
-	var lines: Array = [Loc.t("Endurance %d: the effort they can give in a battle before tiring. It will set their fatigue, which is not in the game yet.") % m.endurance]
+	var lines: Array = [Loc.t("Endurance %d: the effort they can give in a battle before tiring. With their gear it sets the most fatigue they can build up.") % m.endurance]
 	lines.append(Loc.t("Born with %d to %d from their background.") % [int(span[0]), int(span[1])])
 	var race_bonus := int(GameData.race(m.race_id).get("endurance", 0))
 	if race_bonus != 0:

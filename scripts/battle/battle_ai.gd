@@ -31,6 +31,9 @@ func _init(owner_battle: Battle) -> void:
 
 
 func take_turn(unit: BattleUnit) -> void:
+	if should_catch_breath(unit):  # step 19c: too tired to strike, and nobody next to them to strike first
+		await battle.use_ability(unit, GameData.REST_ACTION)
+		return
 	if not unit.is_fleeing() and _should_war_cry(unit):
 		await battle.use_ability(unit, "war_cry")
 	await _fight(unit)
@@ -130,6 +133,17 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	return score
 
 
+## Step 19c (a first rule; 19d plans with fatigue properly): it catches its breath at the start of its turn when it
+## cannot afford its weapon's blow, and no enemy stands next to it (who would strike first). Never fleeing, nor the
+## undead (who never tire).
+func should_catch_breath(unit: BattleUnit) -> bool:
+	if unit.is_fleeing() or unit.data.never_tires() or unit.vip:
+		return false
+	if battle.can_afford(unit, battle.blow_fatigue(unit)):
+		return false
+	return battle.zoc_threats(unit, unit.cell).is_empty() and battle.can_use_ability(unit, GameData.REST_ACTION)
+
+
 func _should_war_cry(unit: BattleUnit) -> bool:
 	if not battle.can_use_ability(unit, "war_cry"):
 		return false
@@ -182,7 +196,7 @@ func _fight(unit: BattleUnit) -> void:
 
 ## Best target that can be attacked from "from_cell", or null.
 func best_target(unit: BattleUnit, from_cell: Vector2i, available_ap: int) -> BattleUnit:
-	if available_ap < unit.data.attack_ap() or unit.is_fleeing():
+	if available_ap < unit.data.attack_ap() or unit.is_fleeing() or not battle.can_afford(unit, battle.blow_fatigue(unit)):
 		return null
 	var best: BattleUnit = null
 	var best_score := -INF
@@ -216,9 +230,10 @@ func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> 
 ## Path to the best tile from which it can still attack this turn.
 func path_to_attack_position(unit: BattleUnit) -> Array:
 	var w := unit.data.weapon()
-	if unit.ap < unit.data.attack_ap():
+	if unit.ap < unit.data.attack_ap() or not battle.can_afford(unit, battle.blow_fatigue(unit)):
 		return []
-	var max_steps := battle.move_steps(unit, unit.ap - unit.data.attack_ap())
+	# Step 19c: walks only as far as leaves the breath for the blow.
+	var max_steps := battle.move_steps(unit, unit.ap - unit.data.attack_ap(), battle.blow_fatigue(unit))
 	if max_steps <= 0:
 		return []
 	var flood := battle.move_flood(unit, max_steps)

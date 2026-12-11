@@ -28,6 +28,7 @@ func _ready() -> void:
 	_test_log()
 	await _test_aiming()
 	await _test_hit_effects()
+	await _test_fatigue()
 	await _test_four_abilities_fit()
 	_battle.queue_free()
 	await get_tree().process_frame
@@ -290,6 +291,65 @@ func _test_hit_effects() -> void:
 		_check(foe.spearwall_struck.has(us), "walking into a spearwall's reach draws its free attack")
 		_check(_battle.hud._log.get_parsed_text().length() > before or us.data.hp < hp_before, "and the log tells of it")
 	foe.spearwall = false
+
+
+## Step 19c in a real battle: a step adds its fatigue; catching breath beside an enemy draws its free attack, gives
+## the breath back and ends what the fighter may do this turn.
+func _test_fatigue() -> void:
+	if _battle.state == Battle.State.ENDED:
+		return
+	var foes: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_ENEMY and u.is_alive() and not u.data.never_tires())
+	var ours: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER and u.is_alive() and not u.data.never_tires())
+	if foes.is_empty() or ours.is_empty():
+		_check(false, "fighters left on both sides for fatigue")
+		return
+	var foe: BattleUnit = foes[0]
+	var us: BattleUnit = ours[0]
+	# Open ground for two side by side and a tile to step to.
+	var spot := Vector2i(-1, -1)
+	for y in _battle.grid.height:
+		for x in range(1, _battle.grid.width - 2):
+			var c := Vector2i(x, y)
+			if [c, c + Vector2i(1, 0), c + Vector2i(0, 1)].all(func(t): return _battle.grid.in_bounds(t) and not _battle.grid.blocked.has(t) \
+					and (_battle.unit_at(t) == null or t == us.cell or t == foe.cell)) \
+					and _battle.zoc_threats(us, c).all(func(e): return e == foe):  # no other enemy to stop the step
+				spot = c
+				break
+		if spot.x >= 0:
+			break
+	if spot.x < 0:
+		_check(false, "open ground for the fatigue test")
+		return
+	us.cell = spot
+	us.position = _battle.grid.cell_to_world(us.cell)
+	foe.cell = spot + Vector2i(1, 0)  # beside them for the breath below; out of the way for the step
+	foe.position = _battle.grid.cell_to_world(foe.cell)
+	foe.set_morale(GameData.Morale.FLEEING)  # a fleeing foe strikes no free attack: the step goes through
+	us.ap = us.data.max_ap
+	us.fatigue = 0
+	us.free_steps = 0
+	us.max_fatigue = 80
+	us.spearwall_struck = []
+	await _battle.perform_move(us, [spot + Vector2i(0, 1)])
+	_check(us.fatigue == GameData.STEP_FATIGUE, "a step in battle adds %d fatigue (%d)" % [GameData.STEP_FATIGUE, us.fatigue])
+	# Beside an enemy, tired: catching breath draws the enemy's free attack first, then gives the breath back.
+	us.cell = spot
+	us.position = _battle.grid.cell_to_world(us.cell)
+	foe.cell = spot + Vector2i(1, 0)
+	foe.position = _battle.grid.cell_to_world(foe.cell)
+	foe.set_morale(GameData.Morale.STEADY)
+	us.fatigue = 50
+	us.data.hp = us.data.max_hp
+	var before := _battle.hud._log.get_parsed_text()
+	await _battle._catch_breath(us)
+	var told := _battle.hud._log.get_parsed_text().substr(before.length())
+	_check(told.contains("catch their breath") and told.contains("open guard"),
+		"catching breath beside an enemy: the log tells of it and of the enemy's free attack")
+	_check(not us.is_alive() or us.fatigue == 50 - GameData.CATCH_BREATH_RECOVERY, "and %d fatigue comes back (%d)" % [GameData.CATCH_BREATH_RECOVERY, us.fatigue])
+	_check(us.resting and us.ap == 0 and not _battle.can_use_ability(us, us.data.action_ids()[0]), "and nothing more this turn")
+	us.resting = false
+	us.fatigue = 0
+	us.ap = us.data.max_ap
 
 
 ## A fighter with a mace, a shield and the War cry has four actions (step 17a): their buttons still fit the bottom bar.

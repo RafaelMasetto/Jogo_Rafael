@@ -36,6 +36,7 @@ func _ready() -> void:
 	_test_ai_actions()
 	_test_battle_lanes()
 	_test_actions()
+	_test_fatigue()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -1307,6 +1308,93 @@ func _test_attack_and_fall() -> void:
 	_check(not merc.bleeds(), "the undead do not bleed")
 
 
+## Step 19c: fatigue in battle: what steps and actions cost, what can no longer be afforded (and why), exhaustion,
+## the walk kept short for the blow, Initiative, the undead, the AI's breath, and the sheet's numbers.
+func _test_fatigue() -> void:
+	var b := _make_battle()
+	var ai := BattleAI.new(b)
+	var us := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	us.data.set_gear("left_hand", "")
+	us.data.set_gear("right_hand", "sword")
+	us.max_fatigue = 60
+	us.ap = us.data.max_ap
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
+	foe.data.set_gear("left_hand", "")
+	foe.data.set_gear("right_hand", "club")
+
+	# Costs: a tile 4, a sword's blow 8, a two-handed one 15, a dagger's 5; an action its own or the blow's and more.
+	_check(us.fatigue == 0 and us.fatigue_left() == 60, "a battle starts fresh")
+	_check(b.step_fatigue(us) == GameData.STEP_FATIGUE and b.blow_fatigue(us) == 8, "a tile costs 4, a sword's blow 8")
+	_check(b.action_fatigue(us, "slash") == 8 and b.action_fatigue(us, "parry") == 8, "a slash costs the blow's, a parry its own")
+	us.data.set_gear("right_hand", "greatsword")
+	_check(b.blow_fatigue(us) == GameData.TWO_HANDED_BLOW_FATIGUE and b.action_fatigue(us, "overhead_cut") == 15 + 8,
+		"a greatsword's blow 15, its overhead cut 8 more")
+	us.data.set_gear("right_hand", "dagger")
+	_check(b.blow_fatigue(us) == 5, "a dagger's stab 5")
+	us.data.set_gear("right_hand", "sword")
+	_check(b.action_fatigue(us, GameData.REST_ACTION) == 0 and b.ability_ap(us, GameData.REST_ACTION) == 0, "catching breath costs nothing")
+	for id in GameData.ACTIONS:
+		var a: Dictionary = GameData.ACTIONS[id]
+		_check(a.has("fatigue") or a.has("fatigue_extra") or a.get("plain", false), "the action %s has its fatigue" % id)
+
+	# Paying: a blow, a step.
+	b._pay_step(us)
+	_check(us.fatigue == 4, "a step adds 4 fatigue")
+	us.free_steps = 1
+	b._pay_step(us)
+	_check(us.fatigue == 8, "a free tile is free of AP, not of effort")
+	us.add_fatigue(-100)
+	_check(us.fatigue == 0, "fatigue never goes below 0")
+	us.add_fatigue(1000)
+	_check(us.fatigue == us.max_fatigue and us.is_exhausted(), "nor past the pool: then they are exhausted")
+
+	# Too tired: greyed out, with the reason; only Catch breath when exhausted.
+	_check(b.ability_block_reason(us, "slash").begins_with("Exhausted") and b.can_use_ability(us, GameData.REST_ACTION),
+		"exhausted: only catching breath")
+	_check(not b.can_attack(us, foe, us.cell) and b.move_steps(us, us.ap) == 0 and not b.can_pay_step(us), "no blow, no step")
+	us.fatigue = 55  # 5 left: a parry (8) is too dear
+	_check(b.ability_block_reason(us, "parry") == "Too tired: 8 fatigue needed, 5 left.", "too tired: the reason says how much")
+	_check(b.move_steps(us, us.ap) == 1, "5 fatigue left: one tile")
+	us.fatigue = 40  # 20 left: walking keeps 8 for the blow
+	_check(b.move_steps(us, us.ap, b.blow_fatigue(us)) == 3, "walking to strike keeps the breath for the blow (3 tiles)")
+	_check(b.can_attack(us, foe, us.cell) and b.can_use_ability(us, "slash"), "with 20 left, a slash")
+	_check(b.fatigue_line(us, 12) == "Fatigue: +12 (8 left)", "the tooltips say what it costs and what is left")
+
+	# Initiative: half the fatigue comes off the next round's order.
+	_check(b.round_initiative_of(us) == us.data.current_initiative() - 20, "40 fatigue: 20 off Initiative in the next round")
+
+	# The undead never tire.
+	var bones := _add_unit(b, "skeleton", GameData.TEAM_ENEMY, Vector2i(8, 6))
+	bones.add_fatigue(50)
+	_check(bones.fatigue == 0 and b.step_fatigue(bones) == 0 and b.action_fatigue(bones, "slash") == 0 and not bones.is_exhausted(),
+		"the undead never tire")
+
+	# Catching breath: always open, once; the turn is over after it.
+	us.resting = true
+	_check(b.ability_block_reason(us, GameData.REST_ACTION) != "" and b.ability_block_reason(us, "slash") != ""
+		and not b._can_still_act(us), "after catching their breath, the turn is over")
+	us.resting = false
+
+	# The AI: too tired for a blow and nobody beside it, it catches its breath; with an enemy beside it, not.
+	us.fatigue = 55
+	_check(not ai.should_catch_breath(us), "beside an enemy, the AI does not stop to breathe (free attacks)")
+	foe.cell = Vector2i(9, 0)
+	_check(ai.should_catch_breath(us), "too tired to strike and alone: the AI catches its breath")
+	us.fatigue = 0
+	_check(not ai.should_catch_breath(us), "fresh: it fights")
+
+	# The sheet: numbers and their tooltip.
+	var hud := BattleHUD.new()
+	us.fatigue = 12
+	var values := hud._stat_values(us)
+	_check(values["fatigue"] == "12 / 60", "the sheet shows fatigue as 12 / 60")
+	_check(hud._stat_values(bones)["fatigue"] == "—" and hud.fatigue_tip(bones).contains("never tire"), "the undead: no fatigue")
+	var tip := hud.fatigue_tip(us)
+	_check(tip.contains("12 of 60") and tip.contains(str(us.data.endurance)) and tip.contains("Catch breath"),
+		"the tooltip: the numbers, where the most comes from, what gives it back")
+	hud.free()
+
+
 ## Steps 17a and 17b: the gear brings the actions: who has which, in what order, what they cost, whom they reach,
 ## what they do (stances, a hooked shield, a daze, a sweep, a shove, armor ignored, more damage), cooldowns and
 ## once a battle; the Techniques skills are gone and give their point back; each item shows its actions.
@@ -1319,9 +1407,12 @@ func _test_actions() -> void:
 	var archer := _add_unit(b, "archer", GameData.TEAM_PLAYER, Vector2i(1, 6))
 	archer.data.set_gear("right_hand", "bow")
 	archer.ap = archer.data.max_ap
-	var ids := func(u): return b.abilities_for(u).map(func(a): return a["id"])
+	# Catch breath (step 19c) ends every list: checked once below, left out of the lists compared here.
+	var ids := func(u): return b.abilities_for(u).map(func(a): return a["id"]).filter(func(id): return id != GameData.REST_ACTION)
 	_check(ids.call(axe) == ["chop", "hook_shield", "shield_wall", "shield_shove"], "an axe and a shield: the axe's, then the shield's (%s)" % str(ids.call(axe)))
 	_check(ids.call(archer) == ["shoot", "aimed_shot"], "a bow: the shot and the aimed shot, with no skill (%s)" % str(ids.call(archer)))
+	_check(b.abilities_for(axe).back()["id"] == GameData.REST_ACTION and b.abilities_for(archer).back()["id"] == GameData.REST_ACTION,
+		"everyone can catch their breath, the last action (step 19c)")
 	_check(Battle.is_plain("chop") and not Battle.is_plain("aimed_shot") and b.ability_needs_target("chop"),
 		"the chop is the plain blow, picked like any attack")
 	_check(b.abilities_for(axe)[0]["item"] == "axe" and b.abilities_for(axe)[1]["item"] == "", "a plain blow's button shows its weapon")
@@ -1336,7 +1427,7 @@ func _test_actions() -> void:
 			_check(acts.size() >= 2, "every weapon has more than its blow (%s)" % w)
 	for id in GameData.ACTIONS:
 		var a: Dictionary = GameData.ACTIONS[id]
-		_check(["attack", "around", "stance", "shout"].has(a.get("kind", "")) and a.has("name") and a.has("short"), "action %s is whole" % id)
+		_check(["attack", "around", "stance", "shout", "rest"].has(a.get("kind", "")) and a.has("name") and a.has("short"), "action %s is whole" % id)
 	_check(GameData.item_summary("axe").contains("Chop, Hook shield") and GameData.item_summary("wooden_shield").contains("Shield Wall, Shield shove")
 		and not GameData.item_summary("chainmail").contains("actions"), "an item's summary lists its actions (17b)")
 
@@ -1384,7 +1475,7 @@ func _test_actions() -> void:
 	var lumber := Combatant.create("swordsman", _rng, false)
 	lumber.set_gear("left_hand", "")
 	lumber.set_gear("right_hand", "woodcutter_axe")
-	_check(lumber.action_ids() == ["downward_strike", "roundhouse"] and lumber.is_two_handed() and lumber.weapon_family() == "axe",
+	_check(lumber.action_ids() == ["downward_strike", "roundhouse", GameData.REST_ACTION] and lumber.is_two_handed() and lumber.weapon_family() == "axe",
 		"the woodcutter's axe: two-handed, downward strike and roundhouse")
 	_check(str(GameData.background("woodcutter")["right_hand"]) == "woodcutter_axe" and str(GameData.KITS["raider_chief"]["left_hand"]) == "buckler"
 		and GameData.KITS["raider"]["weapons"].has("woodcutter_axe"), "woodcutters start with it, raiders may carry it, their chiefs a buckler")

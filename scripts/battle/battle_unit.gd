@@ -34,6 +34,11 @@ var ap_penalty := 0
 var spent: Array = []
 var cooldowns := {}
 var picked := ""
+## Step 19c: the fatigue built up this battle (0 at the start), the most it can take (the pool, Combatant.max_fatigue,
+## fixed for the battle) and whether it caught its breath this turn (which ended the turn).
+var fatigue := 0
+var max_fatigue := 1
+var resting := false
 ## Lit up because the mouse is on its portrait in the turn order, or it strikes or is struck in an AI turn.
 var highlighted := false
 ## How much faster than normal the battle runs (Battle.speed_factor): breathing and the active ring keep
@@ -54,6 +59,9 @@ const RING_ENEMY := Color(1.0, 0.4, 0.32, 0.8)
 ## A heavy blow's flash: the figure lit brighter than white for a moment.
 const FLASH_COLOR := Color(2.6, 2.6, 2.6)
 
+## Step 19c: the fatigue bar's colours (amber; red at the limit).
+const FATIGUE_COLOR := Color(0.92, 0.7, 0.25)
+const FATIGUE_EXHAUSTED := Color(0.9, 0.25, 0.2)
 ## Armor that fills the grey bar under the health bar (plate, a closed helmet and Iron hide come near).
 const ARMOR_BAR_FULL := 10.0
 const HEALTH_BAR_WIDTH := 44.0
@@ -97,6 +105,7 @@ func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: 
 	cell = start_cell
 	position = world_pos
 	ap = data.max_ap
+	max_fatigue = data.max_fatigue()
 	portrait = PixelArt.unit_texture(data, team)
 	sprite = Sprite2D.new()
 	sprite.texture = portrait
@@ -133,6 +142,24 @@ func is_company() -> bool:
 
 func is_fleeing() -> bool:
 	return morale == GameData.Morale.FLEEING
+
+
+## Step 19c: the fatigue it can still build up before it is exhausted.
+func fatigue_left() -> int:
+	return maxi(0, max_fatigue - fatigue)
+
+
+## Step 19c: at its limit: it can only catch its breath (or end its turn) until some comes back.
+func is_exhausted() -> bool:
+	return not data.never_tires() and fatigue >= max_fatigue
+
+
+## Step 19c: adds fatigue (never past the pool), or takes it off (a negative amount; never below 0).
+func add_fatigue(amount: int) -> void:
+	if data.never_tires():
+		return
+	fatigue = clampi(fatigue + amount, 0, max_fatigue)
+	queue_redraw()
 
 
 func set_morale(value: int) -> void:
@@ -285,6 +312,13 @@ func _draw() -> void:
 	draw_rect(Rect2(-bar_w / 2.0, top, bar_w * frac, 4.0), GameData.hp_color(frac))
 	if armor > 0:
 		draw_rect(Rect2(-bar_w / 2.0, top + 5.0, bar_w * clampf(armor / ARMOR_BAR_FULL, 0.0, 1.0), 2.0), Color(0.68, 0.7, 0.72))
+	# Step 19c: a thin fatigue bar under them, filling as fatigue builds up (red when exhausted); none for those who
+	# never tire, nor while there is none.
+	if fatigue > 0 and not data.never_tires():
+		var fy := top + (8.0 if armor > 0 else 6.0)
+		draw_rect(Rect2(-bar_w / 2.0 - 1.0, fy - 1.0, bar_w + 2.0, 4.0), Color(0.07, 0.05, 0.05))
+		var full := clampf(float(fatigue) / float(maxi(1, max_fatigue)), 0.0, 1.0)
+		draw_rect(Rect2(-bar_w / 2.0, fy, bar_w * full, 2.0), FATIGUE_EXHAUSTED if is_exhausted() else FATIGUE_COLOR)
 
 	# Morale: yellow "!" = shaken; white flag = fleeing.
 	if morale != GameData.Morale.STEADY:

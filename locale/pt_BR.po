@@ -7834,8 +7834,8 @@ msgstr "%s usa %s."
 msgid "Endurance"
 msgstr "Vigor"
 
-msgid "Endurance %d: the effort they can give in a battle before tiring. It will set their fatigue, which is not in the game yet."
-msgstr "Vigor %d: o esforço que aguenta numa batalha antes de se cansar. Vai definir a fadiga, que ainda não está no jogo."
+msgid "Endurance %d: the effort they can give in a battle before tiring. With their gear it sets the most fatigue they can build up."
+msgstr "Vigor %d: o esforço que aguenta numa batalha antes de se cansar. Com o equipamento, define o máximo de fadiga que pode acumular."
 
 msgid "Born with %d to %d from their background."
 msgstr "Nasce com %d a %d pela origem."
@@ -7861,3 +7861,55 @@ msgstr "Nunca abaixo de %d."
 
 msgid "Lighter gear leaves a bigger pool; each item shows its fatigue."
 msgstr "Equipamento mais leve deixa uma reserva maior; cada item mostra sua fadiga."
+
+#. step 19c: fatigue in battle
+msgid "Fatigue"
+msgstr "Fadiga"
+
+msgid "Catch breath"
+msgstr "Recuperar o fôlego"
+
+msgid "Breathe"
+msgstr "Fôlego"
+
+msgid "Catch breath!"
+msgstr "Recupera o fôlego!"
+
+msgid "%s stops to catch their breath."
+msgstr "%s para para recuperar o fôlego."
+
+msgid "Ends the turn and gets back %d fatigue at once, besides the %d that comes back at the start of each turn. Each enemy next to them gets a free attack first."
+msgstr "Encerra o turno e recupera %d de fadiga na hora, além dos %d que voltam no começo de cada turno. Cada inimigo ao lado ganha antes um ataque livre."
+
+msgid "Costs %d fatigue (%d left)."
+msgstr "Custa %d de fadiga (restam %d)."
+
+msgid "Fatigue: +%d (%d left)"
+msgstr "Fadiga: +%d (restam %d)"
+
+msgid "They caught their breath: the turn is over."
+msgstr "Parou para recuperar o fôlego: o turno acabou."
+
+msgid "Exhausted: only Catch breath until some breath comes back."
+msgstr "Exaustão: só pode recuperar o fôlego até o fôlego voltar um pouco."
+
+msgid "Too tired: %d fatigue needed, %d left."
+msgstr "Cansado demais: precisa de %d de fadiga, restam %d."
+
+msgid "Exhausted"
+msgstr "Exaustão"
+
+msgid "Fatigue: the undead never tire."
+msgstr "Fadiga: os mortos-vivos nunca se cansam."
+
+msgid "Fatigue %d of %d: the effort spent this battle. Steps and actions add to it; an action that would take it past the most is greyed out, and at the most they are exhausted and can only catch their breath."
+msgstr "Fadiga %d de %d: o esforço gasto nesta batalha. Passos e ações somam a ela; uma ação que a levaria além do máximo fica apagada, e no máximo a pessoa fica exausta e só pode recuperar o fôlego."
+
+msgid "The most, %d: Endurance %d less %d for the gear's fatigue."
+msgstr "O máximo, %d: Vigor %d menos %d pela fadiga do equipamento."
+
+msgid "A tile costs %d; %d comes back at the start of each turn, %d more with Catch breath."
+msgstr "Cada casa custa %d; %d voltam no começo de cada turno, e %d a mais com Recuperar o fôlego."
+
+msgid "Slows them: half of it comes off their Initiative in the next round's order."
+msgstr "Deixa mais lento: metade dela sai da Iniciativa na ordem da rodada seguinte."

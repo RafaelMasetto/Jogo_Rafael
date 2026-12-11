@@ -74,7 +74,8 @@ Today's `weight` becomes `fatigue` and every hand item gets one. *Draft* values:
 
 - **+15 at the start of each of your turns** (a skill can raise it).
 - **Catch breath**: a new action open to everyone. It ends the turn and recovers 15 more (so 30 in all by the next
-  turn). Not next to an enemy? Or it can be used anywhere at the risk of the free attacks around: to settle in 19c.
+  turn). **Settled with the owner (2026-12-11): it can be used anywhere, next to an enemy too, but the enemies next
+  to them each get a free attack**, as if they had stepped away.
 - Fatigue resets to 0 when the battle ends.
 
 ### What it does
@@ -232,8 +233,9 @@ are not saved mid-fight).
 
 ## Open questions
 
-1. Catch breath next to an enemy: allowed (with the risk of free attacks), or only out of reach?
-2. Initiative minus all of the fatigue built up, or half?
+1. *(Settled 2026-12-11: Catch breath next to an enemy is allowed, and each enemy next to them gets a free attack.)*
+2. Initiative minus all of the fatigue built up, or half? *(19c starts with half, `GameData.FATIGUE_INITIATIVE_SHARE`,
+   one number to change; the owner did not choose yet.)*
 3. Two injuries of the same kind: add up, or the worse wins?
 4. *(Answered by armor that wears down: each weapon's `through` and `vs_armor`.)*
 5. The surgeon in castles too, and for whom?

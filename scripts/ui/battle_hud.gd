@@ -35,6 +35,8 @@ var _class_label: Label
 var _hp_bar: ProgressBar
 var _hp_label: Label
 var _stat_labels := {}
+## Step 19c: the side panel's "Fatigue" name, whose tooltip follows the unit shown.
+var _fatigue_name: Label = null
 var _weapon_label: Label
 var _weapon_desc: Label
 var _log: RichTextLabel
@@ -252,6 +254,11 @@ func show_unit(u: BattleUnit) -> void:
 	for key in values:
 		_stat_labels[key].text = values[key]
 	_stat_labels["morale"].add_theme_color_override("font_color", MORALE_COLORS[u.morale])
+	var tired := fatigue_tip(u)  # step 19c
+	_stat_labels["fatigue"].tooltip_text = tired
+	_stat_labels["fatigue"].add_theme_color_override("font_color", UIStyle.BAD if u.is_exhausted() else UIStyle.TEXT)
+	if _fatigue_name != null:
+		_fatigue_name.tooltip_text = tired
 	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.gear("right_hand")), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()]
 	_weapon_desc.text = GameData.item_desc(d.gear("right_hand"))
 	_shield_label.text = ""
@@ -313,7 +320,20 @@ func _stat_values(u: BattleUnit) -> Dictionary:
 		"range": range_text,
 		"resolve": str(d.current_resolve()),
 		"morale": GameData.morale_name(u.morale, d.is_female()),
+		"fatigue": "—" if d.never_tires() else "%d / %d" % [u.fatigue, u.max_fatigue],
 	}
+
+
+## Step 19c: the fatigue's tooltip on the sheet: what it is, the numbers and where they come from, what changes them.
+func fatigue_tip(u: BattleUnit) -> String:
+	var d := u.data
+	if d.never_tires():
+		return tr("Fatigue: the undead never tire.")
+	var lines: Array = [tr("Fatigue %d of %d: the effort spent this battle. Steps and actions add to it; an action that would take it past the most is greyed out, and at the most they are exhausted and can only catch their breath.") % [u.fatigue, u.max_fatigue]]
+	lines.append(tr("The most, %d: Endurance %d less %d for the gear's fatigue.") % [u.max_fatigue, d.endurance, d.fatigue_penalty()])
+	lines.append(tr("A tile costs %d; %d comes back at the start of each turn, %d more with Catch breath.") % [GameData.STEP_FATIGUE, GameData.FATIGUE_RECOVERY, GameData.CATCH_BREATH_RECOVERY])
+	lines.append(tr("Slows them: half of it comes off their Initiative in the next round's order."))
+	return "\n".join(lines)
 
 
 ## Total defense (stat + shield + wall); in parentheses, how much of it comes from the shield.
@@ -329,6 +349,8 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Shield hooked aside"))
 	if u.ap_penalty > 0:
 		parts.append(tr("Reeling: -%d AP next turn") % u.ap_penalty)
+	if u.is_exhausted():
+		parts.append(tr("Exhausted"))  # step 19c
 	return "  ·  ".join(parts)
 
 
@@ -600,11 +622,16 @@ func _build_side_panel() -> void:
 	stats.add_theme_constant_override("v_separation", 2)
 	col.add_child(stats)
 	for entry in _stat_entries():
-		stats.add_child(UIStyle.label(entry[1], 14, UIStyle.MUTED))
+		var name_label := UIStyle.label(entry[1], 14, UIStyle.MUTED)
+		stats.add_child(name_label)
 		var value := UIStyle.label("-", 15)
 		value.custom_minimum_size = Vector2(56, 0)
 		stats.add_child(value)
 		_stat_labels[entry[0]] = value
+		if entry[0] == "fatigue":  # step 19c: explains itself on hover (its text is set in show_unit)
+			for l in [name_label, value]:
+				l.mouse_filter = Control.MOUSE_FILTER_PASS
+			_fatigue_name = name_label
 
 	_weapon_label = UIStyle.label("", 15, UIStyle.GOLD)
 	_weapon_desc = UIStyle.wrapped_label("", 13)
@@ -635,11 +662,12 @@ func _build_side_panel() -> void:
 ## The stats shown, in pairs per row: [key in _stat_values(), name].
 func _stat_entries() -> Array:
 	return [
-		["ap", tr("Action points")], ["armor", tr("Armor")],
+		["ap", tr("Action points")], ["fatigue", tr("Fatigue")],
+		["armor", tr("Armor")], ["initiative", tr("Initiative")],
 		["melee", tr("Attack")], ["defense", tr("Defense")],
 		["ranged", tr("Aim")], ["ranged_defense", tr("Ranged Def.")],
-		["initiative", tr("Initiative")], ["range", tr("Range")],
-		["resolve", tr("Resolve")], ["morale", tr("Morale")],
+		["range", tr("Range")], ["resolve", tr("Resolve")],
+		["morale", tr("Morale")],
 	]
 
 
@@ -867,11 +895,16 @@ func open_sheet(u: BattleUnit) -> void:
 	stats.add_theme_constant_override("v_separation", 2)
 	var values := _stat_values(u)
 	for entry in _stat_entries():
-		stats.add_child(UIStyle.label(entry[1], 14, UIStyle.MUTED))
+		var name_label := UIStyle.label(entry[1], 14, UIStyle.MUTED)
+		stats.add_child(name_label)
 		var value := UIStyle.label(values[entry[0]], 15)
 		value.custom_minimum_size = Vector2(70, 0)
 		if entry[0] == "morale":
 			value.add_theme_color_override("font_color", MORALE_COLORS[u.morale])
+		if entry[0] == "fatigue":  # step 19c
+			for l in [name_label, value]:
+				l.tooltip_text = fatigue_tip(u)
+				l.mouse_filter = Control.MOUSE_FILTER_PASS
 		stats.add_child(value)
 	_sheet_box.add_child(stats)
 

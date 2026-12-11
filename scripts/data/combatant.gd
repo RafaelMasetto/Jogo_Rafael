@@ -987,7 +987,22 @@ func action_ids() -> Array:
 	for id in GameData.SKILL_ACTIONS:
 		if has_skill(id) and not ids.has(id):
 			ids.append(id)
+	if not is_object():
+		ids.append(GameData.REST_ACTION)  # step 19c: everyone can catch their breath
 	return ids
+
+
+## Step 19c: what their weapon's plain blow costs in fatigue: by its type, more for a two-handed melee weapon.
+func blow_fatigue() -> int:
+	var w := weapon()
+	if bool(w.get("two_handed", false)) and not bool(w.get("ranged", false)):
+		return GameData.TWO_HANDED_BLOW_FATIGUE
+	return int(GameData.FAMILY_BLOW_FATIGUE.get(str(w.get("family", "")), 8))
+
+
+## Step 19c: the undead never tire (nothing costs them fatigue).
+func never_tires() -> bool:
+	return has_trait("undead")
 
 
 func skill_names() -> String:

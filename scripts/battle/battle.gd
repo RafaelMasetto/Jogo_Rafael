@@ -391,7 +391,8 @@ func _start_round() -> void:
 		if u.data.is_object():
 			continue  # a cargo wagon takes no turn
 		u.has_waited = false
-		u.round_initiative = u.data.current_initiative() + rng.randi_range(0, 10)
+		# Step 19c: the fatigue built up slows them (a share of it off their Initiative, see round_initiative_of).
+		u.round_initiative = round_initiative_of(u) + rng.randi_range(0, 10)
 		turn_queue.append(u)
 	turn_queue.sort_custom(func(a, b): return a.round_initiative > b.round_initiative)
 	hud.set_round(round_number)
@@ -409,6 +410,9 @@ func _next_turn() -> void:
 	current = turn_queue.pop_front()
 	current.ap = current.data.max_ap
 	current.free_steps = turn_free_steps(current)
+	current.resting = false
+	if current.fatigue > 0:  # step 19c: some breath comes back at the start of each turn
+		current.add_fatigue(-GameData.FATIGUE_RECOVERY)
 	current.clear_stances()  # a stance only lasts until its user's next turn
 	current.shield_hooked = false  # a hooked shield comes back
 	if current.ap_penalty > 0:  # dazed or knocked off balance (17b)
@@ -476,7 +480,7 @@ func _can_wait(u: BattleUnit) -> bool:
 
 
 func _can_still_act(u: BattleUnit) -> bool:
-	if not u.is_alive() or u.is_fleeing() or not units.has(u):
+	if not u.is_alive() or u.is_fleeing() or not units.has(u) or u.resting:
 		return false
 	if can_pay_step(u) and move_flood(u, move_steps(u, u.ap)).size() > 1:
 		return true
@@ -484,7 +488,7 @@ func _can_still_act(u: BattleUnit) -> bool:
 		if can_attack(u, e, u.cell):
 			return true
 	for a in abilities_for(u):
-		if can_use_ability(u, a["id"]):
+		if a["id"] != GameData.REST_ACTION and can_use_ability(u, a["id"]):  # catching breath only ends the turn
 			return true
 	return false
 
@@ -702,6 +706,10 @@ func _after_player_action() -> void:
 		return
 	if _key_target != null and not units.has(_key_target):
 		_key_target = null
+	if current.resting:  # step 19c: catching their breath ended the turn
+		await get_tree().create_timer(0.25).timeout
+		_end_turn()
+		return
 	if not _can_still_act(current):
 		# Fallen, fled or panicking: the turn always ends. Otherwise, only if the option says so.
 		if BattleSettings.auto_end_turn or not current.is_alive() or not units.has(current) or current.is_fleeing():
@@ -905,6 +913,9 @@ func _update_hover() -> void:
 			var free := mini(current.free_steps, path.size())
 			if free > 0:
 				tip += "\n" + tr("Gallop: %d free tile(s)") % free
+			var tiring := fatigue_line(current, path.size() * step_fatigue(current))  # step 19c
+			if tiring != "":
+				tip += "\n" + tiring
 			var risk := path_risk(current, path)
 			risky = risk["risky"]
 			if not risk["threats"].is_empty():
@@ -935,6 +946,9 @@ func _action_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 	var reason := ability_block_reason(u, id)
 	lines.append(tr("Cost: %d AP") % ability_ap(u, id) if reason == "" else reason)
 	if reason == "":
+		var tiring := fatigue_line(u, action_fatigue(u, id))  # step 19c
+		if tiring != "":
+			lines.append(tiring)
 		lines.append(tr("Click (or Enter) to use it."))
 	return "\n".join(lines)
 
@@ -949,6 +963,9 @@ func _approach_tooltip(attacker: BattleUnit, target: BattleUnit, plan: Dictionar
 	lines.append(tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp])
 	var cost := attacker.ap - int(plan["ap_left"])
 	lines.append(tr("Cost: %d AP (%d left after the blow)") % [cost, int(plan["ap_left"])])
+	var tiring := fatigue_line(attacker, path.size() * step_fatigue(attacker) + blow_fatigue(attacker))  # step 19c
+	if tiring != "":
+		lines.append(tiring)
 	var threats: Array = plan["risk"]["threats"]
 	if not threats.is_empty():
 		var parts: Array = []
@@ -970,6 +987,8 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		return "%s\n%s" % [target_name, tr("No line of sight (tree or rock in the way)")]
 	if attacker.ap < ap_cost:
 		return "%s\n%s" % [target_name, tr("Not enough AP (needs %d)") % ap_cost]
+	if not can_afford(attacker, blow_fatigue(attacker)):  # step 19c
+		return "%s\n%s" % [target_name, tr("Too tired: %d fatigue needed, %d left.") % [blow_fatigue(attacker), attacker.fatigue_left()]]
 	var ranged: bool = w["ranged"]
 	var lines: Array = [tr("Attack %s") % target_name]
 	lines.append(tr("Hit chance: %d%%") % hit_chance(attacker, target, attacker.cell))
@@ -1016,6 +1035,9 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		dmg_line += "  " + tr("Executioner!")
 	lines.append(dmg_line)
 	lines.append(tr("Cost: %d AP") % ap_cost)
+	var tiring := fatigue_line(attacker, blow_fatigue(attacker))  # step 19c
+	if tiring != "":
+		lines.append(tiring)
 	return "\n".join(lines)
 
 
@@ -1076,9 +1098,14 @@ func turn_free_steps(u: BattleUnit) -> int:
 	return gallop_steps(u) + u.data.skill_mod("free_steps")
 
 
-## How many tiles can be moved with "ap_budget" AP (plus the free tiles left from the gallop).
-func move_steps(u: BattleUnit, ap_budget: int) -> int:
-	return u.free_steps + floori(maxi(0, ap_budget) / float(GameData.MOVE_COST))
+## How many tiles can be moved with "ap_budget" AP (plus the free tiles left from the gallop). Step 19c: and with the
+## fatigue left, keeping "fatigue_reserve" for what comes after (a blow); whoever flees runs whatever their fatigue.
+func move_steps(u: BattleUnit, ap_budget: int, fatigue_reserve := 0) -> int:
+	var steps := u.free_steps + floori(maxi(0, ap_budget) / float(GameData.MOVE_COST))
+	var per := step_fatigue(u)
+	if per > 0 and not u.is_fleeing():
+		steps = mini(steps, floori(maxi(0, u.fatigue_left() - fatigue_reserve) / float(per)))
+	return steps
 
 
 ## AP to move "steps" tiles (the first ones are free with the gallop).
@@ -1087,7 +1114,7 @@ func move_cost(u: BattleUnit, steps: int) -> int:
 
 
 func can_pay_step(u: BattleUnit) -> bool:
-	return u.free_steps > 0 or u.ap >= GameData.MOVE_COST
+	return (u.free_steps > 0 or u.ap >= GameData.MOVE_COST) and (u.is_fleeing() or can_afford(u, step_fatigue(u)))
 
 
 func _pay_step(u: BattleUnit) -> void:
@@ -1095,6 +1122,47 @@ func _pay_step(u: BattleUnit) -> void:
 		u.free_steps -= 1
 	else:
 		u.ap -= GameData.MOVE_COST
+	u.add_fatigue(step_fatigue(u))  # step 19c: free tiles are free of AP, not of effort
+
+
+# --- fatigue (step 19c, docs/fatigue_and_injuries.md)
+
+## What a tile costs "u" in fatigue (the undead never tire).
+func step_fatigue(u: BattleUnit) -> int:
+	return 0 if u.data.never_tires() else GameData.STEP_FATIGUE
+
+
+## What an action costs "u" in fatigue: its own "fatigue", or the weapon's blow and its "fatigue_extra" (a plain blow:
+## the blow's).
+func action_fatigue(u: BattleUnit, id: String) -> int:
+	if u.data.never_tires():
+		return 0
+	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	if a.has("fatigue"):
+		return int(a["fatigue"])
+	return u.data.blow_fatigue() + int(a.get("fatigue_extra", 0))
+
+
+## What the weapon's plain blow costs "u" in fatigue.
+func blow_fatigue(u: BattleUnit) -> int:
+	return 0 if u.data.never_tires() else u.data.blow_fatigue()
+
+
+## Whether "u" has the fatigue left for something that costs "cost".
+func can_afford(u: BattleUnit, cost: int) -> bool:
+	return cost <= 0 or cost <= u.fatigue_left()
+
+
+## The Initiative "u" takes into the next round's order: its own, less a share of the fatigue built up.
+func round_initiative_of(u: BattleUnit) -> int:
+	return u.data.current_initiative() - int(u.fatigue * GameData.FATIGUE_INITIATIVE_SHARE)
+
+
+## "Fatigue: +12 (30 left)": what something costs and what would be left, for the tooltips ("" if it costs none).
+func fatigue_line(u: BattleUnit, cost: int) -> String:
+	if cost <= 0:
+		return ""
+	return tr("Fatigue: +%d (%d left)") % [cost, maxi(0, u.fatigue_left() - cost)]
 
 
 ## Tiles "u" reaches with up to "max_steps" steps (flying, if able), avoiding
@@ -1146,7 +1214,7 @@ func reaches(attacker: BattleUnit, target_cell: Vector2i, from_cell: Vector2i) -
 func can_attack(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> bool:
 	if target == null or attacker.team == target.team or not target.is_alive():
 		return false
-	if attacker.is_fleeing() or attacker.ap < attacker.data.attack_ap():
+	if attacker.is_fleeing() or attacker.ap < attacker.data.attack_ap() or not can_afford(attacker, blow_fatigue(attacker)):
 		return false
 	return reaches(attacker, target.cell, from_cell)
 
@@ -1366,12 +1434,12 @@ func strike_plan(attacker: BattleUnit, target: BattleUnit) -> Dictionary:
 	if target == null or not target.is_alive() or attacker.team == target.team or attacker.is_fleeing():
 		return {}
 	var ap_cost := attacker.data.attack_ap()
-	if attacker.ap < ap_cost:
+	if attacker.ap < ap_cost or not can_afford(attacker, blow_fatigue(attacker)):
 		return {}
 	if reaches(attacker, target.cell, attacker.cell):
 		return {"path": [], "cell": attacker.cell, "ap_left": attacker.ap - ap_cost,
 			"chance": hit_chance(attacker, target, attacker.cell), "risk": path_risk(attacker, [])}
-	var flood := move_flood(attacker, move_steps(attacker, attacker.ap - ap_cost))
+	var flood := move_flood(attacker, move_steps(attacker, attacker.ap - ap_cost, blow_fatigue(attacker)))
 	var best := Vector2i(-1, -1)
 	var best_key := []
 	for c in flood:
@@ -1576,6 +1644,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 
 func perform_attack(attacker: BattleUnit, target: BattleUnit) -> void:
 	attacker.ap -= attacker.data.attack_ap()
+	attacker.add_fatigue(blow_fatigue(attacker))  # step 19c
 	grid.clear_highlights()
 	grid.set_hover(Vector2i(-1, -1), [])
 	grid.set_active_cell(attacker.cell)
@@ -1805,12 +1874,17 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Sweeps the legs of an enemy next to them: no damage, but a hit costs them %d AP on their next turn.") % GameData.SWEEP_AP
 		"shield_shove":
 			text = tr("Shoves an enemy next to them one tile straight back, if the tile is free: no damage.")
+		"catch_breath":
+			text = tr("Ends the turn and gets back %d fatigue at once, besides the %d that comes back at the start of each turn. Each enemy next to them gets a free attack first.") % [GameData.CATCH_BREATH_RECOVERY, GameData.FATIGUE_RECOVERY]
 		_:
 			if a.get("plain", false):
 				var raw := u.data.weapon_damage()
 				text = tr("Their weapon's own blow: %d-%d damage.") % [raw.x, raw.y]
 	if a.has("cooldown"):
 		text += " " + tr("Then waits %d turns.") % int(a["cooldown"])
+	var tiring := action_fatigue(u, id)
+	if tiring > 0:  # step 19c
+		text += " " + tr("Costs %d fatigue (%d left).") % [tiring, u.fatigue_left()]
 	return text
 
 
@@ -1876,6 +1950,13 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 			return tr("Needs a shield.")
 		return tr("Not with what they hold.")
 	var a: Dictionary = GameData.ACTIONS[id]
+	# Step 19c: catching their breath is always open (it ends the turn), but once; the rest needs breath to spare.
+	if u.resting:
+		return tr("They caught their breath: the turn is over.")
+	if id == GameData.REST_ACTION:
+		return ""
+	if u.is_exhausted():
+		return tr("Exhausted: only Catch breath until some breath comes back.")
 	if a.get("once", false) and u.spent.has(id):
 		return tr("Already shouted this battle.") if id == "war_cry" else tr("Already used this battle.")
 	if int(u.cooldowns.get(id, 0)) > 0:
@@ -1886,6 +1967,9 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 		return tr("Already holding that stance.")
 	if u.ap < ability_ap(u, id):
 		return tr("Not enough AP (needs %d).") % ability_ap(u, id)
+	var tiring := action_fatigue(u, id)
+	if not can_afford(u, tiring):
+		return tr("Too tired: %d fatigue needed, %d left.") % [tiring, u.fatigue_left()]
 	match str(a["kind"]):
 		"attack", "around":
 			if ability_targets(u, id).is_empty():
@@ -1934,6 +2018,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 	if beat:
 		await _attack_beat(u, target)
 	u.ap -= ability_ap(u, id)
+	u.add_fatigue(action_fatigue(u, id))  # step 19c
 	if a.get("once", false):
 		u.spent.append(id)
 	if a.has("cooldown"):
@@ -1965,6 +2050,8 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 				hud.log_message("%s [color=#a0e090]%s[/color]" % [_name_bb(o), tr("is now %s.") % GameData.morale_name(o.morale, o.data.is_female()).to_lower()])
 		"shield_bash":
 			await _shield_bash(u, target)
+		"catch_breath":
+			await _catch_breath(u)
 		_:
 			_float_text(u, tr(str(a["name"])) + "!", Color(1.0, 0.82, 0.45), 26.0)
 			hud.log_message(tr("%s uses %s.") % [_name_bb(u), "[color=#f0d070]%s[/color]" % GameData.action_name(id)])
@@ -1979,6 +2066,22 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 			o.set_highlighted(o == _queue_hover)
 	hud.refresh()
 	await get_tree().create_timer(0.35).timeout
+
+
+## Catch breath (step 19c): each enemy next to them strikes first, a free attack, as if they had stepped away (the
+## owner, 2026-12-11); then, standing, they get CATCH_BREATH_RECOVERY fatigue back and their turn ends.
+func _catch_breath(u: BattleUnit) -> void:
+	_float_text(u, tr("Catch breath!"), Color(0.95, 0.85, 0.55), 26.0)
+	hud.log_message(tr("%s stops to catch their breath.") % _name_bb(u))
+	for e in zoc_threats(u, u.cell):
+		if not u.is_alive() or not units.has(u):
+			break
+		await free_attack(e, u)
+	if u.is_alive() and units.has(u):
+		u.add_fatigue(-GameData.CATCH_BREATH_RECOVERY)
+	u.resting = true
+	u.ap = 0
+	u.free_steps = 0
 
 
 ## A Shield bash (step 12f): rolled like a melee blow; on a hit, SHIELD_BASH_DAMAGE whatever the armor, and the target

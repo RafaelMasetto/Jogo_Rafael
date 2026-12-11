@@ -263,16 +263,15 @@ or just open `project.godot` in an installed Godot 4.7.
   It is random, but each background weights the stats its people tend to be gifted in (a hunter's Aim, a
   monk's Resolve, a thief's Initiative, a woodcutter's Endurance). One gift in two has one star, one in three two,
   one in eight three (`GameData.PROWESS_RISE`, `roll_prowess`).
-- **Endurance** (step 19a), the eighth stat: the effort someone can give in a battle before tiring. It will set
-  their **fatigue** (step 19c), which is **not in the game yet**: for now it is rolled, raised and shown, and does
-  nothing in battle. It is rolled at birth in the background's range (78-92 for beggars, monks and thieves up to
+- **Endurance** (step 19a), the eighth stat: the effort someone can give in a battle before tiring: it sets the
+  most **fatigue** they can build up (see *Battle*, *Fatigue*). It is rolled at birth in the background's range (78-92 for beggars, monks and thieves up to
   95-110 for woodcutters, blacksmiths, raiders and pit fighters; `"endurance"` in `GameData.BACKGROUNDS`), plus the
   race's bonus (dwarves and centaurs +10, elves −5, the winged −8), and rises when picked on a level up. On the
   sheet and in the tavern (*Vigor* in Portuguese); hover it on the sheet, or the recruit's stats in the tavern, for
   where the number came from.
 - **The fatigue pool** (step 19b): Endurance less the fatigue of everything worn and held (see *Gear*), never below
   30 (`Combatant.max_fatigue`). The sheet shows it beside Endurance ("92 (pool 72)"), and the tooltip says what the
-  gear takes. *Broad back* halves the body armor's share. Like Endurance it does nothing in battle until 19c.
+  gear takes. *Broad back* halves the body armor's share. It is the most fatigue they can build up in a battle.
 - **Skill tree**: each level also gives **1 skill point**. After spending the stats, *Open skill tree*
   (or the *Skill tree* button on the sheet, any time) shows **their own skill pool** (skills were called talents
   before step 12d). Each character draws it when born: as many skills as their background allows (from 18 for a
@@ -663,9 +662,24 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   little. Floating words mark a kill (*Killed!*), a man who wavers (*Shaken!*) and one who breaks (*Fleeing!*).
 - The **end window** lists every man of the company: damage dealt, kills, damage taken and the XP gained (▲: a
   new level; the dead and a defeat gain none), then who leveled up, the fallen, the allies and the loot.
-- Each round, everyone acts once, in order of **Initiative** (since step 19b the gear takes nothing off it; the fatigue built up in a battle will, in 19c).
+- Each round, everyone acts once, in order of **Initiative**, less half the fatigue they have built up (step 19c;
+  the gear takes nothing off it since 19b).
 - On your turn, each combatant has **9 AP**. Moving costs **2 AP per tile** (centaurs move 2 for free; the winged fly);
   attacking costs the weapon's value.
+- **Fatigue** (step 19c, `docs/fatigue_and_injuries.md`): besides AP, everything costs effort. A tile costs **4**
+  (free tiles too: they are free of AP, not of effort); a weapon's blow **5** (dagger), **6** (bow, crossbow),
+  **8** (sword, spear), **10** (axe, mace) or **15** (a two-handed melee weapon); the actions their own (Shield Wall,
+  Spearwall, Shield bash and Sweep 10, Parry and Shove 8, War Cry 15) or the blow's and a little more (Overhead cut
+  and Roundhouse +8, Aimed shot +4, Daze +3, Hook shield +2). It builds up to the **pool** (Endurance less the gear's
+  fatigue, see *Progression*): an action that would take it past is greyed out ("Too tired: 8 fatigue needed, 5
+  left."), the walk stops short, and at the most they are **exhausted** and can only catch their breath. **15**
+  comes back at the start of each of their turns. **Catch breath** (every fighter's last action, 0 AP): it ends the
+  turn and gives back **15** more at once; each enemy next to them gets a free attack first (the owner's rule).
+  Fatigue resets every battle. **The undead never tire.** A thin amber bar under the health bars fills as it builds
+  up (red when exhausted); the side panel and the sheet show "Fatigue 34 / 70" with a tooltip, and the tooltips of
+  moves, blows and actions say what they cost and what is left. The AI walks only as far as leaves the breath for
+  its blow, and catches its breath when too tired to strike with nobody next to it (step 19d plans with fatigue
+  properly). Catch breath's painted icon is still to come: its button shows its name.
 - Everyone **passes through their own side's people** (the company and its allies alike, enemies through enemies),
   but cannot stop on them; never through an enemy or a cargo wagon. A free attack that hits while passing through
   an ally lets the move go on to the next tile where it can stop.
@@ -862,7 +876,8 @@ tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges, grown to their
                               level and taught skills), Endurance (ranges, race bonus, level ups, old saves,
                               its tooltip), the gear's fatigue and the fatigue pool (Broad back, flight, item
-                              texts, the oldest saves' Initiative), gear (the seven slots, bodies, legs and feet,
+                              texts, the oldest saves' Initiative; fatigue in battle is in the combat and battle
+                              input tests), gear (the seven slots, bodies, legs and feet,
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
                               figures (every look, armor and helmet shows, breathing, the animations: every layer
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the

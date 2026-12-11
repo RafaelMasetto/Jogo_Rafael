@@ -41,11 +41,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   and race, on the level up, the sheet and the tavern; it does nothing in battle yet. **19b, the gear's fatigue
   penalty, is done too** (2026-12-11, no new save version): every item but accessories has a fatigue, the pool is
   Endurance less it (on the sheet), Initiative no longer loses gear weight, Broad back halves the body armor's share.
-  **Next: 19c, fatigue in battle** (`docs/fatigue_and_injuries.md`; settle its open questions 1 and 2 with the owner
-  first: Catch breath next to an enemy, and all or half of the fatigue off Initiative). Worth a look in play: the
-  tavern's line with Endurance, an old save loading, the pool on the sheet, and battles now that the heavily armored
-  act sooner. The battle input test's icon check fails while the 17f icons sit uncommitted in the folder (another
-  session's work, 2026-12-11: the Bash button shows its new picture, not the club's); it passes without them.
+  **19c, fatigue in battle, is done too** (2026-12-11, no new save version): steps and actions cost fatigue, 15 comes
+  back each turn, Catch breath (beside an enemy too, who strikes first: the owner's answer), greyed-out actions and
+  exhaustion, half the fatigue off Initiative (the owner did not choose all or half yet: one number,
+  `GameData.FATIGUE_INITIATIVE_SHARE`), the bar, the sheet, the tooltips; the undead never tire; the AI keeps the
+  breath for its blow and catches it when alone. **Next: 19d, the AI and the skills** (the AI planning with fatigue;
+  first fatigue skills), then 19e, balance. Worth a look in play: the tavern's line with Endurance, an old save
+  loading, the pool on the sheet, and how fatigue feels in a few battles (do fighters run dry too soon or never?).
+  Catch breath needs a painted icon: its prompt is still to be written (`art_source/gemini/action_icons_prompts.md`).
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -100,6 +103,30 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 19c: fatigue in battle** (2026-12-11, no new save version: fatigue lives only in a battle; design in
+  `docs/fatigue_and_injuries.md`, its open question 1 settled by the owner):
+  - Costs (`GameData`): a tile 4 (free tiles too); a weapon's blow by type (dagger 5, bow and crossbow 6, sword
+    and spear 8, axe and mace 10, two-handed melee 15); each action its own `"fatigue"` (Shield Wall, Spearwall,
+    Shield bash, Sweep 10; Parry, Shove 8; War Cry 15) or the blow's and `"fatigue_extra"` (Overhead cut and
+    Roundhouse +8, Aimed shot +4, Daze +3, Hook shield +2).
+  - It builds up to the pool (`BattleUnit.fatigue`, `max_fatigue`): what would go past is greyed out ("Too tired:
+    8 fatigue needed, 5 left."), a walk stops short (`Battle.move_steps` keeps a reserve for the blow), and at the
+    most a fighter is exhausted: only Catch breath. 15 comes back at the start of each turn.
+  - **Catch breath**, everyone's last action (0 AP, `GameData.REST_ACTION`): ends the turn and gives back 15 more;
+    each enemy next to them strikes a free attack first (the owner, 2026-12-11). Its icon is not painted yet.
+  - Initiative in the round's order loses half the fatigue (`FATIGUE_INITIATIVE_SHARE`, to change if the owner
+    chooses all). The undead never tire (`Combatant.never_tires`).
+  - The AI (a first rule; 19d does more): it walks only as far as leaves the breath for its blow, and catches its
+    breath when too tired to strike with nobody next to it.
+  - On screen: a thin amber bar under the health bars (red when exhausted), "Fatigue 34 / 70" on the side panel and
+    the sheet with a tooltip, "Exhausted" among the states, and every move, blow and action tooltip says what it
+    costs and what is left; both languages. The sheet's Endurance tooltip no longer says fatigue is not in the game.
+  - Balance check: 54 autoplay battles (every faction and strength, 3 seeds): none stalled, the company won 33 (61%;
+    17e's runs, before fatigue: 65 of 108, 60%).
+  - Tests: combat (`_test_fatigue`: costs, paying, the floor and the top, reasons, the walk's reserve, Initiative,
+    the undead, the turn over after a breath, the AI's breath, the sheet and its tooltip; the action lists leave
+    Catch breath to one check); battle input (`_test_fatigue`: a step in a real battle, a breath beside an enemy
+    draws its free attack). Window shots: the battle at 16:9 and 1366x768 in both languages.
 - **Step 19b: the gear's fatigue** (2026-12-11, no new save version: no saved field changed; design in
   `docs/fatigue_and_injuries.md`): every item's `weight` became `fatigue`, with the design's values (gambeson 2,
   leather 6, chainmail 12, plate 22; helmets 3 and 6; buckler 3, wooden shield 6, reinforced 12; leggings 2,
@@ -1275,9 +1302,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       roll, on the sheet; kits roll it in ranges; save version 29 (old saves roll it);
     - ~~**19b. The gear's fatigue penalty**~~ Done (see *Done*): `weight` becomes `fatigue` and weapons and shields
       get one; Initiative no longer loses gear weight; Broad back reworked; README tables;
-    - **19c. Fatigue in battle**: the costs of steps and actions, +15 a turn, Catch breath, greyed-out actions
-      when too tired, exhaustion, Initiative minus fatigue, the fatigue bar, sheet and tooltips;
-    - **19d. The AI and the skills**: enemies plan with fatigue; the undead never tire; first fatigue skills;
+    - ~~**19c. Fatigue in battle**~~ Done (see *Done*): the costs of steps and actions, +15 a turn, Catch breath,
+      greyed-out actions when too tired, exhaustion, Initiative minus fatigue, the fatigue bar, sheet and tooltips
+      (the undead never tire already; a first AI rule);
+    - **19d. The AI and the skills**: enemies plan with fatigue (a tired enemy prefers cheaper actions, catches its
+      breath out of reach, keeps the heavy specials for a good target); first fatigue skills;
     - **19e. Balance** with `tools/kit_stats.gd` and a few battles.
 20. **Armor that wears down, and injuries** (the owner's ideas of 2026-12-10; design in
     `docs/fatigue_and_injuries.md`). After step 19, the owner's order (it waits on no other step):

@@ -1101,6 +1101,17 @@ const GALLOP_FREE_STEPS := 2
 const FLIGHT_MAX_ARMOR_FATIGUE := 6
 ## Step 19b: the fatigue pool (Combatant.max_fatigue) is Endurance minus the gear's fatigue, never below this.
 const MIN_FATIGUE_POOL := 30
+## Step 19c, fatigue in battle (docs/fatigue_and_injuries.md): what a tile walked (or flown, or galloped) costs; what
+## comes back at the start of each of the fighter's turns, and what Catch breath gives back besides; how much of the
+## fatigue built up comes off Initiative in the next round's order (the owner has not chosen all or half yet: half).
+const STEP_FATIGUE := 4
+const FATIGUE_RECOVERY := 15
+const CATCH_BREATH_RECOVERY := 15
+const FATIGUE_INITIATIVE_SHARE := 0.5
+## A weapon's plain blow costs this much fatigue, by its type; a two-handed melee weapon's TWO_HANDED_BLOW_FATIGUE.
+## An action costs its own "fatigue", or the blow's and its "fatigue_extra" (see GameData.ACTIONS).
+const FAMILY_BLOW_FATIGUE := {"dagger": 5, "sword": 8, "spear": 8, "axe": 10, "mace": 10, "bow": 6, "crossbow": 6, "natural": 6}
+const TWO_HANDED_BLOW_FATIGUE := 15
 ## Step 19b: the weight items had before it, for the oldest saves' Initiative (version 1 and 3, whose Initiative
 ## was stored with the weight already taken off; see Combatant.from_dict).
 const OLD_GEAR_WEIGHT := {"gambeson": 0, "leather_armor": 3, "chainmail": 6, "plate_armor": 12, "hood": 0, "helmet": 1,
@@ -1435,6 +1446,8 @@ const SWEEP_AP := 3
 ## shield and wall do not count), "no_damage", "range" (only at that distance), and "on_hit": "daze" (DAZE_AP off
 ## the target's next turn), "off_balance" (SWEEP_AP off it), "hook" (its shield counts for nothing until its next
 ## turn), "push" (one tile straight back, if free). The cooldowns are first guesses, for 17e to balance.
+## Step 19c: "fatigue", what the action costs in fatigue, or "fatigue_extra", on top of the weapon's plain blow
+## (FAMILY_BLOW_FATIGUE); a plain blow costs the blow's. "kind" "rest": Catch breath.
 const ACTIONS := {
 	# The weapons' own blows, one name per family.
 	"slash": {"name": "Slash", "short": "Slash", "kind": "attack", "plain": true, "reach": "weapon", "icon": "slash"},
@@ -1446,22 +1459,28 @@ const ACTIONS := {
 	"shoot": {"name": "Shoot", "short": "Shoot", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},
 	"bite": {"name": "Bite", "short": "Bite", "kind": "attack", "plain": true, "reach": "weapon"},
 	# More than a blow.
-	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "icon": "aimed_shot"},
-	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2, "icon": "point_blank"},
-	"overhead_cut": {"name": "Overhead cut", "short": "Overhead", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -15, "damage": 1.5, "cooldown": 2, "icon": "overhead_cut"},
-	"hook_shield": {"name": "Hook shield", "short": "Hook", "kind": "attack", "reach": "weapon", "hit": -10, "ignores_shield": true, "on_hit": "hook", "cooldown": 2, "icon": "hook_shield"},
-	"daze": {"name": "Daze", "short": "Daze", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "daze", "cooldown": 3, "icon": "daze"},
-	"find_the_gap": {"name": "Find the gap", "short": "Gap", "kind": "attack", "reach": "weapon", "damage": 0.5, "ignores_armor": true, "cooldown": 2, "icon": "find_the_gap"},
-	"sweep": {"name": "Sweep", "short": "Sweep", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "off_balance", "cooldown": 3, "icon": "sweep"},
-	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2, "icon": "shield_shove"},
-	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "cooldown": 2, "icon": "wide_swing"},
-	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "ap": SHIELD_BASH_AP, "icon": "shield_bash"},
+	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "fatigue_extra": 4, "icon": "aimed_shot"},
+	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2, "fatigue_extra": 0, "icon": "point_blank"},
+	"overhead_cut": {"name": "Overhead cut", "short": "Overhead", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -15, "damage": 1.5, "cooldown": 2, "fatigue_extra": 8, "icon": "overhead_cut"},
+	"hook_shield": {"name": "Hook shield", "short": "Hook", "kind": "attack", "reach": "weapon", "hit": -10, "ignores_shield": true, "on_hit": "hook", "cooldown": 2, "fatigue_extra": 2, "icon": "hook_shield"},
+	"daze": {"name": "Daze", "short": "Daze", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "daze", "cooldown": 3, "fatigue_extra": 3, "icon": "daze"},
+	"find_the_gap": {"name": "Find the gap", "short": "Gap", "kind": "attack", "reach": "weapon", "damage": 0.5, "ignores_armor": true, "cooldown": 2, "fatigue_extra": 0, "icon": "find_the_gap"},
+	"sweep": {"name": "Sweep", "short": "Sweep", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "off_balance", "cooldown": 3, "fatigue": 10, "icon": "sweep"},
+	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2, "fatigue": 8, "icon": "shield_shove"},
+	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "cooldown": 2, "fatigue_extra": 8, "icon": "wide_swing"},
+	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "ap": SHIELD_BASH_AP, "fatigue": 10, "icon": "shield_bash"},
 	# Stances: until their next turn, one at a time.
-	"shield_wall": {"name": "Shield Wall", "short": "Wall", "kind": "stance", "ap": SHIELD_WALL_AP, "icon": "shield_wall"},
-	"parry": {"name": "Parry", "short": "Parry", "kind": "stance", "ap": 3, "icon": "parry"},
-	"spearwall": {"name": "Spearwall", "short": "Spearwall", "kind": "stance", "ap": 4, "icon": "spearwall"},
-	"war_cry": {"name": "War Cry", "short": "Cry", "kind": "shout", "ap": WAR_CRY_AP, "once": true, "icon": "war_cry"},
+	"shield_wall": {"name": "Shield Wall", "short": "Wall", "kind": "stance", "ap": SHIELD_WALL_AP, "fatigue": 10, "icon": "shield_wall"},
+	"parry": {"name": "Parry", "short": "Parry", "kind": "stance", "ap": 3, "fatigue": 8, "icon": "parry"},
+	"spearwall": {"name": "Spearwall", "short": "Spearwall", "kind": "stance", "ap": 4, "fatigue": 10, "icon": "spearwall"},
+	"war_cry": {"name": "War Cry", "short": "Cry", "kind": "shout", "ap": WAR_CRY_AP, "once": true, "fatigue": 15, "icon": "war_cry"},
+	# Step 19c: open to everyone, at any time of their turn, also when exhausted: it ends the turn and gives back
+	# CATCH_BREATH_RECOVERY fatigue at once; each enemy next to them gets a free attack first (the owner, 2026-12-11).
+	# Its picture is not painted yet (a Gemini prompt to write): until then its button shows its name.
+	"catch_breath": {"name": "Catch breath", "short": "Breathe", "kind": "rest", "ap": 0, "fatigue": 0, "icon": "catch_breath"},
 }
+## Step 19c: the action everyone has (Combatant.action_ids puts it last).
+const REST_ACTION := "catch_breath"
 ## Each weapon family's actions, the plain blow first; a weapon's own "actions" list takes their place (the
 ## greatsword, the war spear, the war axe).
 const FAMILY_ACTIONS := {

@@ -1547,6 +1547,8 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		var dealt := mini(dmg, target.data.hp)
 		var heavy := is_heavy_blow(target, dmg)
 		target.data.hp = maxi(0, target.data.hp - dmg)
+		if dmg > 0 and target.bleeds():
+			grid.add_blood(target.cell, heavy)
 		_add_deed(attacker.data, "dealt", dealt)
 		_add_deed(target.data, "taken", dealt)
 		if target.data.hp <= 0:
@@ -1591,6 +1593,8 @@ func lay_down(u: BattleUnit) -> void:
 func _kill_unit(u: BattleUnit) -> void:
 	lay_down(u)
 	hud.update_queue(current, turn_queue)
+	# The weapon falls from the hand and lies beside the body (16d).
+	grid.add_dropped(u.cell, u.drop_weapon(), absf(u.sprite.scale.y), signf(u.sprite.scale.x))
 	await u.play_death()
 	if u.vip:
 		_vip_fallen = true
@@ -1812,6 +1816,8 @@ func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
 	var dmg := rng.randi_range(GameData.SHIELD_BASH_DAMAGE.x, GameData.SHIELD_BASH_DAMAGE.y)
 	var dealt := mini(dmg, target.data.hp)
 	target.data.hp = maxi(0, target.data.hp - dmg)
+	if dmg > 0 and target.bleeds():
+		grid.add_blood(target.cell)
 	_add_deed(u.data, "dealt", dealt)
 	_add_deed(target.data, "taken", dealt)
 	if u.is_company():

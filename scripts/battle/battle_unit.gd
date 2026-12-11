@@ -387,6 +387,24 @@ func bleeds() -> bool:
 	return data != null and not data.has_trait("undead") and not data.is_object()
 
 
+## The fallen let go of their weapon (step 16d): the figure's frames are rebuilt without it, and its picture is
+## returned, for the ground beside them (BattleGrid.add_dropped). null if there is nothing to drop: beasts and their
+## fangs, the empty-handed, figures with no frames. The combatant keeps the weapon (it is only let go of on the field).
+func drop_weapon() -> Texture2D:
+	if data == null or _anims.is_empty():
+		return null
+	var id := data.gear("right_hand")
+	if id == "" or Paperdoll.item_icon(id) == null:
+		return null
+	data.set_gear("right_hand", "")
+	var bare := PixelArt.unit_animations(data, team)
+	data.set_gear("right_hand", id)
+	if not bare.has("idle"):
+		return null
+	_anims = bare
+	return PixelArt.item_texture(id)
+
+
 ## "heavy": a heavy blow (Battle.is_heavy_blow): a white flash first, then the red, and a wider shake.
 func play_hurt(heavy := false) -> void:
 	queue_redraw()

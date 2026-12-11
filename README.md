@@ -807,7 +807,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               living, who bleeds), the painted pieces on the field (seeded, off blocked tiles and
                               each other, features in the middle, the grass share reached, the snow's and
                               desert's own sets, the forest's, hills' and settlement's
-                              mixed in, a lair's leavings its faction's own)
+                              mixed in, a lair's leavings its faction's own), the battle's
+                              marks (blood capped and seeded, the fallen's dropped weapon)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, picking an ability's target and four ability buttons fitting,
@@ -997,6 +998,11 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   edges of those drawn up to their canvas edge and writes `pieces.json` (each piece's size and kind). Some pieces are
   imported but never used (`KINDS`: "unused"): at 2x, anything tall, dark or hard-edged reads as an obstacle or a
   hole, so a piece must be flat, low-contrast and small.
+- **The battle's marks** (step 16d): a blow that wounds one who bleeds (not the undead, nor the wagon) spatters
+  blood on their tile, more after a heavy blow (at most 4 spatters a tile, 90 on the field); the fallen let go of
+  their weapon, which lies beside the body (beasts drop nothing; the weapon is still theirs after the battle). Drawn
+  over the painted pieces and under the bodies, with random numbers of their own (`BattleGrid.add_blood`,
+  `add_dropped`, `BattleUnit.drop_weapon`).
 - **Roads, tracks and rivers** are drawn in code as smooth curves: the path finder's staircase steps are eased into
   diagonals and the bends rounded.
 - **Palette**: everything uses one grimdark palette of 32 muted colours. PixelLab's pro tilesets take it directly;

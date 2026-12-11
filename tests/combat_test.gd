@@ -32,6 +32,7 @@ func _ready() -> void:
 	_test_feedback()
 	_test_attack_and_fall()
 	_test_battle_pieces()
+	_test_battle_marks()
 	_test_battle_lanes()
 	_test_techniques()
 	for b in _battles:
@@ -1160,6 +1161,53 @@ func _test_battle_pieces() -> void:
 			g4.free()
 		_check(lair_ok and leavings >= 4, "%s lair: its own leavings and no other features (%d on four fields)" % [faction, leavings])
 	_check(BattleGrid.field_set("field") == "" and BattleGrid.field_set("lair") == "", "an open field, or a lair of no faction, has no set of its own")
+
+
+## Step 16d: blood where blows land (capped, off blocked tiles, more after a heavy blow, the battle's rolls
+## untouched) and the fallen's weapon on the ground, out of the hand (but still theirs); beasts drop nothing.
+func _test_battle_marks() -> void:
+	var g := BattleGrid.new()
+	var r := RandomNumberGenerator.new()
+	r.seed = 21
+	g.generate(r, Battle.MAP_W, Battle.MAP_H, "field", "temperate")
+	var open: Vector2i = g.terrain.keys().filter(func(c): return not g.blocked.has(c))[0]
+	var state := r.state
+	for i in 7:
+		g.add_blood(open)
+	_check(g.marks.size() == BattleGrid.BLOOD_PER_CELL and r.state == state,
+		"blood on a tile stops at %d spatters, and the battle's rolls are untouched" % BattleGrid.BLOOD_PER_CELL)
+	var drops: Array = g.marks[0]["drops"]
+	var near := drops.all(func(d): return d[0].distance_to(g.cell_rect(open).get_center()) < 60.0 and d[1] >= 1.0)
+	_check(drops.size() >= 5 and near, "a spatter is a handful of drops thrown around the tile")
+	if not g.blocked.is_empty():
+		g.add_blood(g.blocked.keys()[0])
+		_check(g.marks.size() == BattleGrid.BLOOD_PER_CELL, "no blood on a blocked tile")
+	var g2 := BattleGrid.new()
+	var r2 := RandomNumberGenerator.new()
+	r2.seed = 21
+	g2.generate(r2, Battle.MAP_W, Battle.MAP_H, "field", "temperate")
+	g2.add_blood(open)
+	_check(str(g2.marks[0]["drops"]) == str(drops), "same field, same blood")
+	g2.add_blood(open, true)
+	_check(g2.marks[1]["drops"].size() > 7, "a heavy blow throws more drops")
+	g.free()
+	g2.free()
+
+	var b := _make_battle()
+	var merc := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	var sword := merc.data.gear("right_hand")
+	var before = merc._anims["idle"]["texture"] if merc._anims.has("idle") else null
+	var tex := merc.drop_weapon()
+	_check(sword != "" and tex != null and merc.data.gear("right_hand") == sword,
+		"the fallen drop their weapon's picture, and keep the weapon itself")
+	_check(before != null and merc._anims["idle"]["texture"] != before, "the body no longer holds it")
+	b.grid.terrain[Vector2i(3, 3)] = "grass"
+	b.grid.add_dropped(Vector2i(3, 3), tex, 2.0, 1.0)
+	var m: Dictionary = b.grid.marks[-1]
+	_check(m["kind"] == "weapon" and m["pos"].x > b.grid.cell_rect(Vector2i(3, 3)).get_center().x,
+		"it lies beside the body, ahead of where they faced")
+	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(5, 3))
+	_check(wolf.drop_weapon() == null, "a beast has nothing to drop")
 
 
 ## Step 10e: a blow leans towards the target; the fallen lie where they fell, under the living, and bleed (not

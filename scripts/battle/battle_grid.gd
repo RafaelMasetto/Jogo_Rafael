@@ -151,6 +151,8 @@ static func field_set(kind: String, faction: String = "") -> String:
 ## A climate with no pieces painted yet gets none.
 func scatter_pieces(kind: String, seed: int, faction: String = "") -> void:
 	pieces.clear()
+	marks.clear()
+	_marks_rng.seed = seed + 16  # the battle's marks (16d) get numbers of their own too
 	var by_kind := {"road": [], "grass": [], "feature": []}  # "unused" pieces are left out
 	var own := field_set(kind, faction)
 	for set_id in [climate, own, own]:
@@ -238,6 +240,71 @@ func _draw_pieces() -> void:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
 			draw_texture_rect(tex, Rect2(pos, size), false)
+
+
+# ------------------------------------------------------------------ the battle's marks (step 16d)
+
+## What the battle leaves on the ground, drawn over the painted pieces and under the people: blood spattered where
+## blows land ({"kind": "blood", "cell", "drops": [[centre, radius], ...]}) and the weapons the fallen dropped
+## ({"kind": "weapon", "cell", "texture", "pos", "rot", "scale", "flip"}). Their own random numbers (seeded with the
+## pieces), so the battle's rolls stay the same.
+var marks: Array = []
+var _marks_rng := RandomNumberGenerator.new()
+const BLOOD_MARK := Color(0.4, 0.04, 0.04, 0.75)
+## Spatters on one tile at most, and on the whole field: past that the ground is red enough.
+const BLOOD_PER_CELL := 4
+const BLOOD_MAX := 90
+## Dropped weapons lie darkened a little, like the bodies.
+const DROPPED_TINT := Color(0.8, 0.78, 0.76)
+
+
+## A spatter of blood on the tile (a few drops thrown one way; more and bigger after a heavy blow). None on a
+## blocked tile (a flyer perched on a rock) or past the caps.
+func add_blood(c: Vector2i, heavy := false) -> void:
+	if blocked.has(c) or not terrain.has(c) or _count_marks("blood") >= BLOOD_MAX:
+		return
+	if marks.filter(func(m): return m["kind"] == "blood" and m["cell"] == c).size() >= BLOOD_PER_CELL:
+		return
+	var r := _marks_rng
+	var centre := cell_rect(c).get_center() + Vector2(r.randf_range(-16, 16), r.randf_range(-8, 18))
+	var throw := Vector2.RIGHT.rotated(r.randf() * TAU)
+	var drops: Array = [[centre.round(), r.randf_range(3.0, 5.0) * (1.4 if heavy else 1.0)]]
+	for i in r.randi_range(4, 6) + (3 if heavy else 0):
+		var along := r.randf_range(2.0, 18.0 if heavy else 13.0)
+		var at := centre + throw * along + throw.orthogonal() * r.randf_range(-4.0, 4.0)
+		drops.append([at.round(), maxf(1.0, r.randf_range(1.0, 3.2) * (1.0 - along / 26.0))])
+	marks.append({"kind": "blood", "cell": c, "drops": drops})
+	queue_redraw()
+
+
+## The fallen's weapon on the ground beside them, a little ahead of where they faced ("facing": +1 or -1), at the
+## figure's own pixel scale, turned at random.
+func add_dropped(c: Vector2i, tex: Texture2D, art_scale: float, facing: float) -> void:
+	if tex == null:
+		return
+	var r := _marks_rng
+	var pos := cell_rect(c).get_center() + Vector2(facing * r.randf_range(10, 18), r.randf_range(4, 16))
+	marks.append({"kind": "weapon", "cell": c, "texture": tex, "pos": pos.round(),
+		"rot": r.randf_range(-PI, PI), "scale": art_scale, "flip": r.randf() < 0.5})
+	queue_redraw()
+
+
+func _count_marks(kind: String) -> int:
+	return marks.filter(func(m): return m["kind"] == kind).size()
+
+
+func _draw_marks() -> void:
+	for m in marks:
+		if m["kind"] == "blood":
+			for d in m["drops"]:
+				draw_circle(d[0], d[1], BLOOD_MARK, true, -1.0, false)
+	for m in marks:  # the weapons over the blood
+		if m["kind"] == "weapon":
+			var tex: Texture2D = m["texture"]
+			var s: float = m["scale"]
+			draw_set_transform(m["pos"], m["rot"], Vector2(-s if m["flip"] else s, s))
+			draw_texture(tex, -tex.get_size() / 2.0, DROPPED_TINT)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## What stands at a settlement's edge: mostly fences, some huts and stacked crates, a few trees.
@@ -555,6 +622,7 @@ func _draw() -> void:
 		draw_texture_rect(_tile_tex[c], cell_rect(c), false)
 	_draw_ready_ground()
 	_draw_pieces()
+	_draw_marks()
 
 	var line := Color(0, 0, 0, 0.16)
 	for x in width + 1:

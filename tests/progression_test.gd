@@ -457,7 +457,7 @@ func _test_icons_and_missing_art() -> void:
 			_check(pic != null and pic.get_width() == SkillIcons.SIZE, "the action %s has its own %d px icon" % [id, SkillIcons.SIZE])
 		elif pic != null:  # the 17f sheet, once the owner has painted it (art_source/gemini/action_icons_prompts.md)
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
-	_check(SkillIcons.skill_icon("parry") == SkillIcons.picture("swords") and SkillIcons.skill_mark("parry") == 2,
+	_check(SkillIcons.skill_icon("keep_at_bay") == SkillIcons.picture("spears") and SkillIcons.skill_mark("keep_at_bay") == 2,
 		"a skill without its own icon shows its branch's, marked II for tier 2")
 	_check(SkillIcons.skill_icon("war_cry") == SkillIcons.picture("war_cry") and SkillIcons.skill_mark("war_cry") == 0,
 		"War cry, a skill with its own icon, shows it unmarked")

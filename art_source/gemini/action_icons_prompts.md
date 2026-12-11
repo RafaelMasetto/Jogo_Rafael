@@ -12,7 +12,8 @@ The five actions painted in 14a keep their icons: Aimed shot, Shield bash, Shiel
 
 Save the sheet as a PNG, at the size Gemini gives, here:
 
-- `art_source/gemini/action_icons/sheet_a.png`
+- `art_source/gemini/action_icons/sheet_a.png` (or `.jpeg`; the first sheet came as `sheet_a.jpeg`, painted and
+  cut 2026-12-11)
 
 Several tries: `sheet_a_2.png`, `sheet_a_3.png`... Claude cuts it into its 16 cells, shrinks each to 48x48 and
 puts them in `assets/ui/skill_icons/` under the names below (`tools/cut_icon_sheet.gd`); the original stays here.
@@ -116,7 +117,8 @@ The command, once the sheet is saved (one line):
 
     tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --trim --size=48 res://art_source/gemini/action_icons/sheet_a.png res://assets/ui/skill_icons slash thrust chop downward_strike bash stab shoot parry overhead_cut spearwall sweep hook_shield daze find_the_gap point_blank shield_shove
 
-then `--import`, and the battle bar shows them (each action names its picture in `GameData.ACTIONS`, "icon").
+(the first sheet: the Thrust cut again with `--inset=24`, its shaft touched the corner), then `--import`, and the
+battle bar shows them (each action names its picture in `GameData.ACTIONS`, "icon").
 
 ## Later
 

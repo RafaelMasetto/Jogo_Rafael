@@ -311,11 +311,14 @@ func _test_four_abilities_fit() -> void:
 		await get_tree().process_frame
 		var need: float = hud._bottom_bar.get_combined_minimum_size().x
 		_check(hud.bar_width > 0.0 and need <= hud.bar_width + 1.0, "four action buttons fit the bottom bar, as wide as the board, in %s (%d of %d)" % [lang, need, hud.bar_width])
-		# Step 14a: each shows its painted icon, and the icon again in its tooltip.
+		# Step 14a: each shows its painted icon, and the icon again in its tooltip; a plain blow without one (17f's
+		# sheet not cut) shows its weapon.
 		var buttons: Array = hud._ability_box.get_children()
 		var iconed := 0
 		for i in buttons.size():
-			var pic := SkillIcons.ability_icon(ids[i]) if i > 0 else PixelArt.item_texture("club")  # a plain blow: its weapon
+			var pic := SkillIcons.ability_icon(ids[i])
+			if pic == null and i == 0:
+				pic = PixelArt.item_texture("club")
 			iconed += int(pic != null and buttons[i].icon == pic and buttons[i].get("tip_icon") == pic)
 		_check(buttons.size() == 4 and iconed == 4, "every ability button has its icon, also in its tooltip (%s: %d of 4)" % [lang, iconed])
 		# The icon really takes room (with expand_icon it did not count toward the width and was squeezed out).

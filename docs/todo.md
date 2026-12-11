@@ -31,11 +31,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   woodcutter's axe, with no PixelLab spend (the axe borrows a picture). **17d is done too** (2026-12-11): the AI
   weighs every attack per AP and takes the stance that pays. **17e is done too** (2026-12-11): 324 autoplay
   battles (`tools/balance_runs.ps1`) show the actions leave the wins where they were; the Aimed shot waits 2 turns
-  now. **17f, the action icons, is in progress** (2026-12-11): the prompts are written
-  (`art_source/gemini/action_icons_prompts.md`, one sheet of 16: the seven blows and nine new actions) and each
-  action names its picture; **waiting for the owner to paint the sheet** and save it as
-  `art_source/gemini/action_icons/sheet_a.png`. Then: cut it (the command is in the prompts file), look at the bar
-  in both languages, and cross 17f off. Meanwhile **step 18**, the skill trees' second look, has started
+  now. **17f, the action icons, is done too** (2026-12-11): the owner's
+  sheet of 16, from the fully detailed prompt (each icon its own accent colour), is cut into the battle bar, so
+  all of step 17 is done. Meanwhile **step 18**, the skill trees' second look, has started
   (2026-12-11): the owner's decisions and Claude's drafts are in `docs/characters.md`, *Skills, the second look*;
   **Its design is settled** (four rounds with the owner; the XP keeps getting dearer at veteran levels, the rest
   as drafted), ready for code once step 19 is done. **The owner moved step 19, fatigue, before step 18's code**
@@ -119,6 +117,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - Tests: progression (`_test_gear_fatigue`: every item's fatigue and their order, the pool and its floor,
     Initiative, Broad back, flight, the texts, a version 1 save), and the old weight checks in progression and
     combat turned to fatigue. Window shots: company and market at 16:9 and 1366x768 in both languages.
+- **Step 17f: the action icons** (2026-12-11; no new save version): the owner's Gemini sheet of 16, painted from
+  the rewritten prompt (each move at the instant it lands, each with its own accent colour: blood, sparks, wood
+  chips, dust, green fletching, faded blue paint, brass), saved as `art_source/gemini/action_icons/sheet_a.jpeg`
+  and cut with `tools/cut_icon_sheet.gd` into `assets/ui/skill_icons/` (48x48, the background cleared); the
+  Thrust again with `--inset=24` (its shaft touched the cell's corner). Four are painted to the cell's edges
+  (Downward strike, Sweep, Find the gap, Shield shove: ground, dust, armour) and keep a dark square behind them.
+  Looked at on the battle bar (Shoot beside the old Aimed shot). The sheet had first been saved over the skill
+  icons' `sheet_a.jpeg`; that original is back from git.
 - **Step 19a: Endurance** (2026-12-11, save version 29; design in `docs/fatigue_and_injuries.md`): the eighth stat,
   the effort a fighter can give before tiring, which will set their fatigue in 19c (it does nothing in battle yet).
   - Rolled at birth in the background's `"endurance"` range (78-92 for beggars, monks and thieves up to 95-110 for
@@ -1230,9 +1236,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       pay off;
     - ~~**17e. Balance.**~~ Done (see *Done*): 324 autoplay battles; the actions leave the wins where they were;
       the Aimed shot waits 2 turns, the AI stops shoving with its last AP;
-    - **17f. Action icons**, painted with the skill icons (14a): the prompts are written
-      (`art_source/gemini/action_icons_prompts.md`) and the actions name their pictures (2026-12-11); waiting for the
-      owner's sheet, then cut and checked.
+    - ~~**17f. Action icons.**~~ Done (see *Done*, 2026-12-11): the owner's sheet of 16 cut into the battle bar.
 18. **The skill trees, a second look** (after step 17, the owner's words): the weapon branches' passive bonuses
     become skills that improve actions (cheaper, surer, stronger), and a few rare skills open an action a weapon
     lacks, and a skill that lets a weapon go in the left hand (the owner, 2026-12-10: only a skill allows it);

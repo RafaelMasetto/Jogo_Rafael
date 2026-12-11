@@ -43,7 +43,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   Endurance less it (on the sheet), Initiative no longer loses gear weight, Broad back halves the body armor's share.
   **19c, fatigue in battle, is done too** (2026-12-11, no new save version): steps and actions cost fatigue, 15 comes
   back each turn, Catch breath (beside an enemy too, who strikes first: the owner's answer), greyed-out actions and
-  exhaustion, half the fatigue off Initiative (the owner did not choose all or half yet: one number,
+  exhaustion, half the fatigue off Initiative (the owner's choice, 2026-12-11: half, not all;
   `GameData.FATIGUE_INITIATIVE_SHARE`), the bar, the sheet, the tooltips; the undead never tire; the AI keeps the
   breath for its blow and catches it when alone. **Next: 19d, the AI and the skills** (the AI planning with fatigue;
   first fatigue skills), then 19e, balance. Worth a look in play: the tavern's line with Endurance, an old save
@@ -114,8 +114,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     most a fighter is exhausted: only Catch breath. 15 comes back at the start of each turn.
   - **Catch breath**, everyone's last action (0 AP, `GameData.REST_ACTION`): ends the turn and gives back 15 more;
     each enemy next to them strikes a free attack first (the owner, 2026-12-11). Its icon is not painted yet.
-  - Initiative in the round's order loses half the fatigue (`FATIGUE_INITIATIVE_SHARE`, to change if the owner
-    chooses all). The undead never tire (`Combatant.never_tires`).
+  - Initiative in the round's order loses half the fatigue (`FATIGUE_INITIATIVE_SHARE`; the owner chose half, not all,
+    the same day). The undead never tire (`Combatant.never_tires`).
   - The AI (a first rule; 19d does more): it walks only as far as leaves the breath for its blow, and catches its
     breath when too tired to strike with nobody next to it.
   - On screen: a thin amber bar under the health bars (red when exhausted), "Fatigue 34 / 70" on the side panel and

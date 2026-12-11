@@ -80,7 +80,8 @@ Today's `weight` becomes `fatigue` and every hand item gets one. *Draft* values:
 
 ### What it does
 
-- **Initiative = Initiative − the fatigue built up** (or half of it: to tune), in the turn order of the next round.
+- **Initiative = Initiative − half the fatigue built up** (the owner's choice, 2026-12-11), in the turn order of the
+  next round.
   Today's gear weight leaves Initiative.
 - **Exhausted** (fatigue at its maximum): the fighter can only Catch breath or step back one tile; shown on the
   figure and the sheet.
@@ -234,8 +235,8 @@ are not saved mid-fight).
 ## Open questions
 
 1. *(Settled 2026-12-11: Catch breath next to an enemy is allowed, and each enemy next to them gets a free attack.)*
-2. Initiative minus all of the fatigue built up, or half? *(19c starts with half, `GameData.FATIGUE_INITIATIVE_SHARE`,
-   one number to change; the owner did not choose yet.)*
+2. *(Settled 2026-12-11: half of the fatigue built up comes off Initiative, the owner's choice;
+   `GameData.FATIGUE_INITIATIVE_SHARE`.)*
 3. Two injuries of the same kind: add up, or the worse wins?
 4. *(Answered by armor that wears down: each weapon's `through` and `vs_armor`.)*
 5. The surgeon in castles too, and for whom?

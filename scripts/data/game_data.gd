@@ -1103,7 +1103,7 @@ const FLIGHT_MAX_ARMOR_FATIGUE := 6
 const MIN_FATIGUE_POOL := 30
 ## Step 19c, fatigue in battle (docs/fatigue_and_injuries.md): what a tile walked (or flown, or galloped) costs; what
 ## comes back at the start of each of the fighter's turns, and what Catch breath gives back besides; how much of the
-## fatigue built up comes off Initiative in the next round's order (the owner has not chosen all or half yet: half).
+## fatigue built up comes off Initiative in the next round's order (half: the owner's choice, 2026-12-11).
 const STEP_FATIGUE := 4
 const FATIGUE_RECOVERY := 15
 const CATCH_BREATH_RECOVERY := 15

@@ -62,8 +62,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (2026-12-10: batch 3's thirteen events, save version 28); its picture prompts are written (batch 3 of
   `art_source/gemini/event_pictures_prompts.md`). **15e, the rest of the forty, is done too**
   (2026-12-10: batch 4's eighteen events, fifty-two in all); its picture prompts are written (batch 4 of
-  `art_source/gemini/event_pictures_prompts.md`). What is left of step 15: **15f**, the pictures: batches 1 to 3
-  are in the game (2026-12-11), batch 4's eighteen wait for the owner's painting, and 15g, pictures by a settlement's wealth (later).
+  `art_source/gemini/event_pictures_prompts.md`). Step 15f, the pictures, is done too (2026-12-11: all 52
+  events have their own); what is left of step 15 is 15g, pictures by a settlement's wealth (later), and 15g, pictures by a settlement's wealth (later).
   Not in 15c, for later: the Company screen does not list who is away yet (only the log says it). Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing`: the humans' armour is done (group A,
@@ -87,13 +87,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   and 15d: do the returns come at the first camp after the day, and do the chains' links come where they should
   (the widow's son after a bandit battle, the ore after a goblin or hill battle)? Are they too sure, coming at once?
   and 15e: with fifty-two events, how often does each come? Do the folklore events feel rare enough?
-- **Loose ends:** the event pictures (15f) come in batches with the events: batches 1 to 3 are painted and in the
-  game (34 pictures: batch 1 on 2026-12-10, batches 2 and 3 on 2026-12-11); batch 4's eighteen prompts are written,
-  waiting for the owner's painting. For each later batch (15c, 15d, 15e) Claude adds its prompts to
+- **Loose ends:** the event pictures (15f) come in batches with the events: all four batches are painted and in the
+  game (52 pictures: batch 1 on 2026-12-10, batches 2 to 4 on 2026-12-11). For each later batch (15c, 15d, 15e) Claude adds its prompts to
   `art_source/gemini/event_pictures_prompts.md` once its texts are approved; the owner paints them into
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: event pictures, batch 4** (step 15f, 2026-12-11; no new save version): the owner's 18 Gemini paintings
+  for the folklore and the rest, cut in like the others; four cut higher or lower in `$Centers` so nothing is lost:
+  the gallows (the crow and the hanged man, 0.39), the shut gates (the masked guard, 0.43), the Banshee (her head,
+  0.40) and the Leshy (0.6, below a seam across the painting's trees). Every one of the 52 events now has its own
+  picture, so step 15f is done.
 - **Art: event pictures, batches 2 and 3** (step 15f, 2026-12-11; no new save version): the owner's 22 Gemini
   paintings (the company's people and the chains, from `art_source/gemini/event_pictures/`) cut into the game's
   strips with `tools\cut_places.ps1 -Set events` (`assets/illustrations/events/`); the widow's son raised a little
@@ -1137,7 +1141,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       with the player's blessing, the member kept while away;
     - ~~**15d. Chains.**~~ Done (see *Done*). Flags and follow-ups; those who left come back (changed: items, skills, traits);
     - ~~**15e. The rest of the forty or more.**~~ Done (see *Done*): batch 4, fifty-two events in all;
-    - **15f. Pictures (14c).** One painted picture per event, painted by the owner in Gemini from prompts Claude
+    - ~~**15f. Pictures (14c).**~~ Done (see *Done*, 2026-12-11). One painted picture per event, painted by the owner in Gemini from prompts Claude
       writes into `art_source/gemini/event_pictures_prompts.md` (the rule in `CLAUDE.md`), in batches as the
       events are written, after a test of one to three that settles the look; cut like the places of 14b
       (`tools\cut_places.ps1 -Set events`, kept painted) into `assets/illustrations/events/`. Batch 1, all

@@ -1,4 +1,4 @@
-# Balance runs (step 17e): many standalone battles played by the AI on both sides (--autoplay), for each enemy
+﻿# Balance runs (step 17e): many standalone battles played by the AI on both sides (--autoplay), for each enemy
 # faction and strength, over a few seeds, with the AI using every action of the gear and again as before step 17
 # (--plain-ai: the plain blow, the Shield Wall and the War Cry only). Writes one CSV line per battle (the result,
 # the rounds, who is left, and how often each action was used, counted from the battle log) and prints a summary
@@ -37,6 +37,11 @@ foreach ($faction in $Factions) {
                     Write-Host ("{0,-8} {1} {2,-7} seed {3}: no result" -f $faction, $strength, $mode, $seed)
                     continue
                 }
+                # Step 19e: how they tired ("FATIGUE: company turns=.. tired=.. exhausted=.. avg=.. peak=.. breaths=.. | enemies ...").
+                $fat = @{}
+                foreach ($m in [regex]::Matches($text, "(company|enemies) turns=(\d+) tired=(\d+) exhausted=(\d+) avg=([\d.]+) peak=([\d.]+) breaths=(\d+)")) {
+                    $fat[$m.Groups[1].Value] = $m
+                }
                 $used = @{}
                 foreach ($m in [regex]::Matches($text, "\| .+? uses (.+?)\.\r?\n")) { $used[$m.Groups[1].Value] = 1 + [int]$used[$m.Groups[1].Value] }
                 foreach ($k in $stances.Keys) {
@@ -47,6 +52,12 @@ foreach ($faction in $Factions) {
                     faction = $faction; strength = $strength; mode = $mode; seed = $seed
                     result = $result.Groups[1].Value; rounds = [int]$result.Groups[2].Value
                     players_alive = [int]$result.Groups[3].Value; enemies_alive = [int]$result.Groups[4].Value
+                    c_turns = [int]$fat["company"].Groups[2].Value; c_tired = [int]$fat["company"].Groups[3].Value
+                    c_exhausted = [int]$fat["company"].Groups[4].Value; c_avg = [double]$fat["company"].Groups[5].Value
+                    c_peak = [double]$fat["company"].Groups[6].Value; c_breaths = [int]$fat["company"].Groups[7].Value
+                    e_turns = [int]$fat["enemies"].Groups[2].Value; e_tired = [int]$fat["enemies"].Groups[3].Value
+                    e_exhausted = [int]$fat["enemies"].Groups[4].Value; e_avg = [double]$fat["enemies"].Groups[5].Value
+                    e_peak = [double]$fat["enemies"].Groups[6].Value; e_breaths = [int]$fat["enemies"].Groups[7].Value
                     actions = (($used.Keys | Sort-Object | ForEach-Object { "$_=$($used[$_])" }) -join ";")
                 }
                 Write-Host ("{0,-8} {1} {2,-7} seed {3}: {4,-8} rounds {5,2}  ours {6}  theirs {7}" -f $faction, $strength, $mode,
@@ -65,6 +76,23 @@ foreach ($g in ($rows | Group-Object faction, strength, mode)) {
     Write-Host ("{0,-24} wins {1}/{2}  rounds {3,5:N1}  enemies left {4,4:N1}" -f $g.Name, $wins, $g.Count, $rounds, $left)
 }
 Write-Host ""
+Write-Host "Fatigue (step 19e) per side: turns begun too tired for the plain blow or exhausted (% of the turns of those"
+Write-Host "who tire), the share of the pool spent at a turn's start (average, and the most), breaths caught per battle:"
+foreach ($g in ($rows | Group-Object faction, mode)) {
+    $line = "{0,-18}" -f $g.Name
+    foreach ($side in @("c", "e")) {
+        $turns = ($g.Group | Measure-Object "${side}_turns" -Sum).Sum
+        $tired = ($g.Group | Measure-Object "${side}_tired" -Sum).Sum
+        $exh = ($g.Group | Measure-Object "${side}_exhausted" -Sum).Sum
+        $avg = ($g.Group | Measure-Object "${side}_avg" -Average).Average
+        $peak = ($g.Group | Measure-Object "${side}_peak" -Average).Average
+        $br = ($g.Group | Measure-Object "${side}_breaths" -Average).Average
+        $line += "  {0} tired {1,4:N1}% exh {2,4:N1}% avg {3:N2} peak {4:N2} breaths {5,4:N1}" -f @{c = "ours"; e = "theirs"}[$side],
+            (100.0 * $tired / [math]::Max(1, $turns)), (100.0 * $exh / [math]::Max(1, $turns)), $avg, $peak, $br
+    }
+    Write-Host $line
+}
+Write-Host ""
 Write-Host "Actions used per battle (mode 'actions'):"
 $totals = @{}
 $battles = @($rows | Where-Object { $_.mode -eq "actions" }).Count
@@ -80,3 +108,4 @@ foreach ($k in ($totals.Keys | Sort-Object)) {
 }
 Write-Host ""
 Write-Host "CSV: $Out"
+

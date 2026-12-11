@@ -486,7 +486,8 @@ allows, as if it had learned as it grew, and only one its gear uses (`Combatant.
 weapon's skills likelier, then its armor's and shield's and its background's and race's, then the roles; never
 the skills that only bring XP. Chiefs keep their War Cry on top. Beasts learn nothing. Their skills show on their
 sheet (right click). Their actions come from their gear, as everyone's (step 17a), and the AI uses them (17d).
-`tools/kit_stats.gd -- --skills` lists how many of each kit know each skill.
+`tools/kit_stats.gd -- --skills` lists how many of each kit know each skill, and `-- --fatigue` each kit's pool
+and how many blows it holds (step 19e).
 
 | Faction | Who fights | What to expect |
 |---|---|---|
@@ -667,13 +668,14 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 - On your turn, each combatant has **9 AP**. Moving costs **2 AP per tile** (centaurs move 2 for free; the winged fly);
   attacking costs the weapon's value.
 - **Fatigue** (step 19c, `docs/fatigue_and_injuries.md`): besides AP, everything costs effort. A tile costs **4**
-  (free tiles too: they are free of AP, not of effort); a weapon's blow **5** (dagger), **6** (bow, crossbow),
-  **8** (sword, spear), **10** (axe, mace) or **15** (a two-handed melee weapon); the actions their own (Shield Wall,
+  (free tiles too: they are free of AP, not of effort); a weapon's blow **7** (dagger), **8** (bow, crossbow, a
+  beast's bite), **10** (sword, spear), **13** (axe, mace) or **20** (a two-handed melee weapon; step 19e's numbers,
+  up from 5, 6, 8, 10 and 15); the actions their own (Shield Wall,
   Spearwall, Shield bash and Sweep 10, Parry and Shove 8, War Cry 15) or the blow's and a little more (Overhead cut
   and Roundhouse +8, Aimed shot +4, Daze +3, Hook shield +2). It builds up to the **pool** (Endurance less the gear's
   fatigue, see *Progression*): an action that would take it past is greyed out ("Too tired: 8 fatigue needed, 5
-  left."), the walk stops short, and at the most they are **exhausted** and can only catch their breath. **15**
-  comes back at the start of each of their turns. **Catch breath** (every fighter's last action, 0 AP): it ends the
+  left."), the walk stops short, and at the most they are **exhausted** and can only catch their breath. **10**
+  comes back at the start of each of their turns (15 before step 19e: a fighter who struck every turn never tired). **Catch breath** (every fighter's last action, 0 AP): it ends the
   turn and gives back **15** more at once; each enemy next to them gets a free attack first (the owner's rule).
   Fatigue resets every battle. **The undead never tire.** A thin amber bar under the health bars fills as it builds
   up (red when exhausted); the side panel and the sheet show "Fatigue 34 / 70" with a tooltip, and the tooltips of
@@ -686,7 +688,9 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   blow and keeps the heavy specials for a target worth them); it walks only as far as leaves the breath for its
   blow; it catches its breath at the start of its turn when it cannot strike anyone this turn and is half spent (or
   cannot afford its blow), and at the end of a turn with nobody next to it, when it has more fatigue than its next
-  turn gives back. Catch breath's painted icon is still to come: its button shows its name.
+  turn gives back; it takes a stance (Shield Wall, Parry, Spearwall) only if it still leaves the breath for its
+  blow at the start of its next turn (step 19e: otherwise a tired shield-bearer walled up with every breath that came
+  back and never struck again). Catch breath's painted icon is still to come: its button shows its name.
 - Everyone **passes through their own side's people** (the company and its allies alike, enemies through enemies),
   but cannot stop on them; never through an enemy or a cargo wagon. A free attack that hits while passing through
   an ally lets the move go on to the next tile where it can stop.
@@ -874,9 +878,12 @@ tools/cut_places.ps1          runs it over every painting in art_source/gemini/p
                               assets/illustrations/places/ (with -Set events, the event pictures into
                               assets/illustrations/events/); keeps each strip's height and the renamed tries
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
-                              (--rolls=N, --kits=a,b), or with --skills the skills they know
+                              (--rolls=N, --kits=a,b), or with --skills the skills they know, or with --fatigue
+                              their Endurance, the gear's fatigue, the pool, the blow's cost, how many blows a fresh
+                              pool holds and how many come back a turn (19e)
 tools/balance_runs.ps1        plays standalone battles with the AI on both sides, every faction and strength, with
-                              the actions and with --plain-ai, and sums up the wins and the actions used (17e)
+                              the actions and with --plain-ai, and sums up the wins and the actions used (17e), and
+                              how each side tired (19e: the battle's FATIGUE line)
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
@@ -1240,7 +1247,10 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--plain-ai`: the AI fights as before step 17 (the plain blow, the Shield Wall and the War Cry only), to compare
   in the balance runs: `tools\balance_runs.ps1` plays standalone battles with `--autoplay` for each faction and
   strength over a few seeds, with every action and with `--plain-ai`, and prints the company's wins, the rounds,
-  the enemies left and how often each action was used (step 17e)
+  the enemies left and how often each action was used (step 17e), and how each side tired: every battle prints a
+  `FATIGUE:` line after its `RESULT:` (per side: the turns of those who tire, how many began too tired for the plain
+  blow or exhausted, the share of the pool spent at a turn's start on average and at the most, the breaths caught;
+  step 19e)
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
 - `--mouse=X,Y`: in battle and on the map, pretends the mouse is at that point of the screen (to capture the tooltips)
 - `--map-zoom=Z`: the world map starts at zoom Z (`0.5`, `1` or `2`; `0.5` shows much more of the map)

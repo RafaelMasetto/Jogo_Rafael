@@ -47,9 +47,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `GameData.FATIGUE_INITIATIVE_SHARE`), the bar, the sheet, the tooltips; the undead never tire; the AI keeps the
   breath for its blow and catches it when alone. **19d, the AI and the skills, is done too** (2026-12-11, no new save
   version): the AI prices every attack's fatigue and breathes when it cannot strike or is alone at the end of a turn;
-  Hardy, Quick feet, Firm grip and Second wind gained fatigue effects. **Next: 19e, balance** (`tools/kit_stats.gd`,
-  `tools/balance_runs.ps1`, a few battles), then step 18's code. Worth a look in play: the tavern's line with Endurance, an old save
-  loading, the pool on the sheet, and how fatigue feels in a few battles (do fighters run dry too soon or never?).
+  Hardy, Quick feet, Firm grip and Second wind gained fatigue effects. **19e, balance, is done too** (2026-12-11, no
+  new save version), **and so all of step 19**: the balance runs showed fatigue did nothing (nobody ever too tired),
+  so 10 comes back a turn instead of 15 and the blows cost more (sword 10, axe 13, two-handed 20...); the AI no longer
+  walls up with the breath its blow needs. **Next: step 18's code, from 18a** (`docs/characters.md`, *Skills, the
+  second look*). Worth a look in play: the tavern's line with Endurance, an old save loading, the pool on the sheet,
+  and how fatigue feels in a few battles with 19e's numbers (a sword-and-board fighter now tires over a long fight:
+  too soon?).
   Catch breath needs a painted icon: its prompt is written (2026-12-11, `art_source/gemini/action_icons_prompts.md`, *Catch breath*), for the owner to paint in Gemini and save as `action_icons/catch_breath.png`; then one cut command, no code.
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
@@ -108,6 +112,27 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 19e: fatigue's balance** (2026-12-11, no new save version: fatigue lives only in a battle), and so all of
+  step 19:
+  - Measuring it: every battle prints a `FATIGUE:` line after its `RESULT:` (per side: the turns of those who tire,
+    those begun too tired for the plain blow or exhausted, the share of the pool spent at a turn's start on average
+    and at the most, the breaths caught; `Battle.fatigue_summary`); `tools/balance_runs.ps1` sums it up per faction;
+    `tools/kit_stats.gd -- --fatigue` prints each kit's Endurance, gear fatigue, pool, blow, the blows a fresh pool
+    holds (8-20) and those that come back a turn.
+  - What it showed (54 autoplay battles, every faction and strength, 3 seeds): **fatigue did nothing**. On average 2-3%
+    of the pool was spent at a turn's start, at the most about 20%, and nobody was ever too tired to strike: 15 back
+    a turn paid for a sword's two blows (16) and more than paid for the one blow a turn of a spear, axe or
+    two-handed weapon.
+  - So **10 comes back a turn** (`FATIGUE_RECOVERY`, was 15) and **the blows cost more**: dagger 7, bow, crossbow
+    and beasts 8, sword and spear 10, axe and mace 13, two-handed 20 (were 5, 6, 8, 10, 15). The actions' own costs
+    and Catch breath's 15 are as they were.
+  - That run found a stand-off: a tired shield-bearer walled up every turn with the 10 that came back and never
+    struck again (two of them, shield to shield, for twenty rounds of a 36-round battle). **The AI now takes a stance
+    only if it still leaves the breath for its blow at the start of its next turn** (`BattleAI.stance_leaves_blow`).
+  - Final run (54 battles): at the most 40-80% of a pool is spent (beasts 17%: their big pools, as designed), 1-4% of
+    the turns of the orcs and bandits begin too tired for the plain blow, nobody is exhausted; the company won 33 (36
+    before the change), the battles last 8.9 rounds on average (8.8 before), 23 at the most (two archers at 26%).
+  - Tests: combat (`_test_fatigue_tally`, the stance rule, the new costs).
 - **Step 19d: the AI and the first fatigue skills** (2026-12-11, no new save version: skills keep their ids, and
   Second wind's +10 Health stays as it was):
   - The AI (`BattleAI`): every attack is weighed less its fatigue (`fatigue_price`: 0.1 point of damage a point of
@@ -1340,7 +1365,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       (the undead never tire already; a first AI rule);
     - ~~**19d. The AI and the skills**~~ Done (see *Done*): enemies plan with fatigue (a tired enemy prefers cheaper
       actions, catches its breath out of reach, keeps the heavy specials for a good target); first fatigue skills;
-    - **19e. Balance** with `tools/kit_stats.gd` and a few battles.
+    - ~~**19e. Balance**~~ Done (see *Done*): 10 back a turn (was 15) and dearer blows; the AI's stances leave the
+      breath for its blow; the balance tools measure fatigue.
 20. **Armor that wears down, and injuries** (the owner's ideas of 2026-12-10; design in
     `docs/fatigue_and_injuries.md`). After step 19, the owner's order (it waits on no other step):
     - **20a. Armor as a second layer of health**: each piece has armor points that blows wear down (a part of each

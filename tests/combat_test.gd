@@ -38,6 +38,7 @@ func _ready() -> void:
 	_test_actions()
 	_test_fatigue()
 	_test_fatigue_ai_and_skills()
+	_test_fatigue_tally()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -1323,15 +1324,17 @@ func _test_fatigue() -> void:
 	foe.data.set_gear("left_hand", "")
 	foe.data.set_gear("right_hand", "club")
 
-	# Costs: a tile 4, a sword's blow 8, a two-handed one 15, a dagger's 5; an action its own or the blow's and more.
+	# Costs (step 19e's numbers): a tile 4, a sword's blow 10, a two-handed one 20, a dagger's 7; an action its own or
+	# the blow's and more.
 	_check(us.fatigue == 0 and us.fatigue_left() == 60, "a battle starts fresh")
-	_check(b.step_fatigue(us) == GameData.STEP_FATIGUE and b.blow_fatigue(us) == 8, "a tile costs 4, a sword's blow 8")
-	_check(b.action_fatigue(us, "slash") == 8 and b.action_fatigue(us, "parry") == 8, "a slash costs the blow's, a parry its own")
+	_check(b.step_fatigue(us) == GameData.STEP_FATIGUE and b.blow_fatigue(us) == 10, "a tile costs 4, a sword's blow 10")
+	_check(b.action_fatigue(us, "slash") == 10 and b.action_fatigue(us, "parry") == 8, "a slash costs the blow's, a parry its own")
 	us.data.set_gear("right_hand", "greatsword")
-	_check(b.blow_fatigue(us) == GameData.TWO_HANDED_BLOW_FATIGUE and b.action_fatigue(us, "overhead_cut") == 15 + 8,
-		"a greatsword's blow 15, its overhead cut 8 more")
+	_check(b.blow_fatigue(us) == GameData.TWO_HANDED_BLOW_FATIGUE and b.action_fatigue(us, "overhead_cut") == 20 + 8,
+		"a greatsword's blow 20, its overhead cut 8 more")
 	us.data.set_gear("right_hand", "dagger")
-	_check(b.blow_fatigue(us) == 5, "a dagger's stab 5")
+	_check(b.blow_fatigue(us) == 7, "a dagger's stab 7")
+	_check(GameData.FATIGUE_RECOVERY == 10, "10 comes back each turn (step 19e)")
 	us.data.set_gear("right_hand", "sword")
 	_check(b.action_fatigue(us, GameData.REST_ACTION) == 0 and b.ability_ap(us, GameData.REST_ACTION) == 0, "catching breath costs nothing")
 	for id in GameData.ACTIONS:
@@ -1356,8 +1359,8 @@ func _test_fatigue() -> void:
 	us.fatigue = 55  # 5 left: a parry (8) is too dear
 	_check(b.ability_block_reason(us, "parry") == "Too tired: 8 fatigue needed, 5 left.", "too tired: the reason says how much")
 	_check(b.move_steps(us, us.ap) == 1, "5 fatigue left: one tile")
-	us.fatigue = 40  # 20 left: walking keeps 8 for the blow
-	_check(b.move_steps(us, us.ap, b.blow_fatigue(us)) == 3, "walking to strike keeps the breath for the blow (3 tiles)")
+	us.fatigue = 40  # 20 left: walking keeps 10 for the blow
+	_check(b.move_steps(us, us.ap, b.blow_fatigue(us)) == 2, "walking to strike keeps the breath for the blow (2 tiles)")
 	_check(b.can_attack(us, foe, us.cell) and b.can_use_ability(us, "slash"), "with 20 left, a slash")
 	_check(b.fatigue_line(us, 12) == "Fatigue: +12 (8 left)", "the tooltips say what it costs and what is left")
 
@@ -1398,6 +1401,31 @@ func _test_fatigue() -> void:
 
 ## Step 19d: the AI plans with fatigue (prices its attacks, breathes when it cannot strike and is tired, and at the end
 ## of a turn alone), and the first fatigue skills (Hardy, Quick feet, Firm grip, Second wind).
+## Step 19e: the tally behind the balance runs' FATIGUE line: turns, tired and exhausted turns, the share spent, the
+## breaths; the undead are left out.
+func _test_fatigue_tally() -> void:
+	var b := _make_battle()
+	var us := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(3, 3))
+	us.data.set_gear("right_hand", "sword")
+	us.max_fatigue = 40
+	var bones := _add_unit(b, "skeleton", GameData.TEAM_ENEMY, Vector2i(8, 6))
+	b._note_fatigue_turn(us)  # fresh
+	us.fatigue = 20
+	b._note_fatigue_turn(us)  # half spent, the blow affordable
+	us.fatigue = 36
+	b._note_fatigue_turn(us)  # 4 left: too tired for the sword's 8
+	us.fatigue = 40
+	b._note_fatigue_turn(us)  # exhausted
+	b._note_fatigue_turn(bones)
+	var t: Dictionary = b._fatigue_tally(GameData.TEAM_PLAYER)
+	_check(t["turns"] == 4 and t["tired"] == 1 and t["exhausted"] == 1, "four turns, one tired, one exhausted: %s" % str(t))
+	_check(is_equal_approx(t["peak"], 1.0) and is_equal_approx(t["share"], 0.0 + 0.5 + 0.9 + 1.0), "the share spent: %s" % str(t))
+	_check(b._fatigue_tally(GameData.TEAM_ENEMY)["turns"] == 0, "the undead are not counted")
+	var line := b.fatigue_summary()
+	_check(line.begins_with("company turns=4 tired=1 exhausted=1 avg=0.60 peak=1.00 breaths=0 | enemies turns=0"),
+		"the FATIGUE line: %s" % line)
+
+
 func _test_fatigue_ai_and_skills() -> void:
 	var b := _make_battle()
 	var ai := BattleAI.new(b)
@@ -1419,7 +1447,7 @@ func _test_fatigue_ai_and_skills() -> void:
 	var bones := _add_unit(b, "skeleton", GameData.TEAM_ENEMY, Vector2i(8, 6))
 	_check(ai.fatigue_price(bones, 15) == 0.0, "the undead pay nothing")
 
-	# A tired fighter prefers the cheaper blow: a greatsword's Overhead cut (23) against its plain blow (15).
+	# A tired fighter prefers the cheaper blow: a greatsword's Overhead cut (28) against its plain blow (20).
 	us.data.set_gear("right_hand", "greatsword")
 	us.fatigue = 0
 	var picked_fresh := ai.best_action(us)
@@ -1446,6 +1474,17 @@ func _test_fatigue_ai_and_skills() -> void:
 	_check(not ai.should_rest_at_end(us), "an enemy next to it: no breath at the end either")
 	us.ap = us.data.max_ap
 
+	# Step 19e: a stance only if it leaves the breath for the next turn's blow (a Parry 8, 10 back, a sword's blow 10).
+	us.data.set_gear("left_hand", "wooden_shield")
+	us.fatigue = 40  # 40 + 8 - 10 = 38, and 38 + 10 <= 60: the Parry is taken
+	_check(ai.stance_leaves_blow(us, "parry") and ai.take_stance(us) != "", "fresh enough: it takes a stance")
+	us.fatigue = 55  # 55 + 8 - 10 = 53, and 53 + 10 > 60: no stance, the breath goes to the blow
+	_check(not ai.stance_leaves_blow(us, "parry") and not ai.stance_leaves_blow(us, "shield_wall") and ai.take_stance(us) == "",
+		"tired: no stance that would leave it unable to strike next turn")
+	_check(ai.stance_leaves_blow(bones, "shield_wall"), "the undead never mind")
+	us.data.set_gear("left_hand", "")
+	us.fatigue = 0
+
 	# Hardy: 5 more back each turn. Quick feet: a tile 1 less. Firm grip: a two-handed blow 3 less.
 	_check(us.data.turn_fatigue_recovery() == GameData.FATIGUE_RECOVERY and us.data.fatigue_skill_names() == "", "no skills: the plain numbers")
 	us.data.skills.append("hardy")
@@ -1454,10 +1493,10 @@ func _test_fatigue_ai_and_skills() -> void:
 	_check(b.step_fatigue(us) == GameData.STEP_FATIGUE - 1, "Quick feet: a tile costs 1 less")
 	us.data.set_gear("right_hand", "greatsword")
 	us.data.skills.append("firm_grip")
-	_check(b.blow_fatigue(us) == GameData.TWO_HANDED_BLOW_FATIGUE - 3 and b.action_fatigue(us, "overhead_cut") == 12 + 8,
+	_check(b.blow_fatigue(us) == GameData.TWO_HANDED_BLOW_FATIGUE - 3 and b.action_fatigue(us, "overhead_cut") == 17 + 8,
 		"Firm grip: a two-handed blow costs 3 less, and the actions built on it too")
 	us.data.set_gear("right_hand", "sword")
-	_check(b.blow_fatigue(us) == 8, "Firm grip does nothing with a sword")
+	_check(b.blow_fatigue(us) == 10, "Firm grip does nothing with a sword")
 	_check(us.data.fatigue_skill_names().contains("Hardy") and not us.data.fatigue_skill_names().contains("Firm grip"),
 		"the tooltip names the fatigue skills that work with the gear")
 	for key in ["fatigue_recovery", "step_fatigue", "blow_fatigue"]:

@@ -81,6 +81,10 @@ var _covered_by_allies := false
 var _vip_fallen := false
 ## Units that fled off the map edge (BattleUnit): they leave the fight alive.
 var _escaped: Array = []
+## Step 19e: how the fighters tired, by team (GameData.TEAM_*), for the balance runs' FATIGUE line: the turns taken
+## by those who tire, how many began too tired for their plain blow, or exhausted, the summed share of the pool spent
+## at the start of their turns (after the breath that comes back), the most spent, and the breaths caught.
+var _fatigue_stats := {}
 ## XP earned in this battle by each company member (Combatant -> int).
 var _xp := {}
 ## Each Combatant's deeds this battle, for the end window: {"dealt": damage dealt, "kills": n, "taken": damage taken}.
@@ -414,6 +418,7 @@ func _next_turn() -> void:
 	if current.fatigue > 0:  # step 19c: some breath comes back at the start of each turn (step 19d: Hardy, more)
 		current.add_fatigue(-current.data.turn_fatigue_recovery())
 	_second_wind(current)  # step 19d
+	_note_fatigue_turn(current)  # step 19e: for the FATIGUE line at the end
 	current.clear_stances()  # a stance only lasts until its user's next turn
 	current.shield_hooked = false  # a hooked shield comes back
 	if current.ap_penalty > 0:  # dazed or knocked off balance (17b)
@@ -1171,6 +1176,41 @@ func can_afford(u: BattleUnit, cost: int) -> bool:
 ## The Initiative "u" takes into the next round's order: its own, less a share of the fatigue built up.
 func round_initiative_of(u: BattleUnit) -> int:
 	return u.data.current_initiative() - int(u.fatigue * GameData.FATIGUE_INITIATIVE_SHARE)
+
+
+## Step 19e: the tally of a team's tiredness (_fatigue_stats), made on first use.
+func _fatigue_tally(team: int) -> Dictionary:
+	if not _fatigue_stats.has(team):
+		_fatigue_stats[team] = {"turns": 0, "tired": 0, "exhausted": 0, "share": 0.0, "peak": 0.0, "breaths": 0}
+	return _fatigue_stats[team]
+
+
+## Step 19e: notes how tired "u" begins its turn (after the breath that comes back), unless it never tires.
+func _note_fatigue_turn(u: BattleUnit) -> void:
+	if u.data.never_tires() or u.data.is_object():
+		return
+	var t := _fatigue_tally(u.team)
+	var share := float(u.fatigue) / maxf(1.0, u.max_fatigue)
+	t["turns"] += 1
+	t["share"] += share
+	t["peak"] = maxf(t["peak"], share)
+	if u.is_exhausted():
+		t["exhausted"] += 1
+	elif not can_afford(u, blow_fatigue(u)):
+		t["tired"] += 1
+
+
+## Step 19e: one line per team for the balance runs: "company turns=40 tired=3 exhausted=0 avg=0.21 peak=0.80
+## breaths=2 | enemies ...". Tired: turns begun too tired for the plain blow; avg: the share of the pool spent at the
+## start of a turn, on average.
+func fatigue_summary() -> String:
+	var parts: Array = []
+	for team in [GameData.TEAM_PLAYER, GameData.TEAM_ENEMY]:
+		var t := _fatigue_tally(team)
+		parts.append("%s turns=%d tired=%d exhausted=%d avg=%.2f peak=%.2f breaths=%d" % [
+			"company" if team == GameData.TEAM_PLAYER else "enemies", t["turns"], t["tired"], t["exhausted"],
+			float(t["share"]) / maxf(1.0, t["turns"]), t["peak"], t["breaths"]])
+	return " | ".join(parts)
 
 
 ## "Fatigue: +12 (30 left)": what something costs and what would be left, for the tooltips ("" if it costs none).
@@ -2088,6 +2128,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 func _catch_breath(u: BattleUnit) -> void:
 	_float_text(u, tr("Catch breath!"), Color(0.95, 0.85, 0.55), 26.0)
 	hud.log_message(tr("%s stops to catch their breath.") % _name_bb(u))
+	_fatigue_tally(u.team)["breaths"] += 1
 	for e in zoc_threats(u, u.cell):
 		if not u.is_alive() or not units.has(u):
 			break
@@ -2384,6 +2425,7 @@ func _check_battle_end() -> bool:
 	print("RESULT: %s | rounds=%d | players_alive=%d | enemies_alive=%d | enemies_fled=%d | injured=%d | dead=%d | allies=%d/%d" % [
 		["VICTORY", "RETREAT", "DEFEAT"][_outcome], round_number, survivors, _enemies_left().size(),
 		fled_enemies + enemies_fleeing_on_field(), _injured.size(), dead, allies_standing(), allies_count()])
+	print("FATIGUE: %s" % fatigue_summary())
 	if campaign and autoplay:
 		get_tree().create_timer(1.0).timeout.connect(_on_restart_requested)
 	elif Game.quit_on_end:

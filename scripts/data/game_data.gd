@@ -1104,14 +1104,17 @@ const MIN_FATIGUE_POOL := 30
 ## Step 19c, fatigue in battle (docs/fatigue_and_injuries.md): what a tile walked (or flown, or galloped) costs; what
 ## comes back at the start of each of the fighter's turns, and what Catch breath gives back besides; how much of the
 ## fatigue built up comes off Initiative in the next round's order (half: the owner's choice, 2026-12-11).
+## Step 19e (balance): 15 back a turn and the first blows' costs left a fighter who strikes every turn as fresh at the
+## end as at the start (2-3% of the pool spent at a turn's start, in 54 autoplay battles); with 10 back and dearer
+## blows, one who keeps swinging tires within a long battle.
 const STEP_FATIGUE := 4
-const FATIGUE_RECOVERY := 15
+const FATIGUE_RECOVERY := 10
 const CATCH_BREATH_RECOVERY := 15
 const FATIGUE_INITIATIVE_SHARE := 0.5
 ## A weapon's plain blow costs this much fatigue, by its type; a two-handed melee weapon's TWO_HANDED_BLOW_FATIGUE.
 ## An action costs its own "fatigue", or the blow's and its "fatigue_extra" (see GameData.ACTIONS).
-const FAMILY_BLOW_FATIGUE := {"dagger": 5, "sword": 8, "spear": 8, "axe": 10, "mace": 10, "bow": 6, "crossbow": 6, "natural": 6}
-const TWO_HANDED_BLOW_FATIGUE := 15
+const FAMILY_BLOW_FATIGUE := {"dagger": 7, "sword": 10, "spear": 10, "axe": 13, "mace": 13, "bow": 8, "crossbow": 8, "natural": 8}
+const TWO_HANDED_BLOW_FATIGUE := 20
 ## Step 19d: Second wind (survivor) gives back SECOND_WIND_SHARE of the pool, once a battle, at the start of a turn
 ## with at least SECOND_WIND_AT of it spent. No step or blow costs less than 1 fatigue, whatever the skills.
 const SECOND_WIND_AT := 0.75

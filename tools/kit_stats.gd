@@ -1,11 +1,14 @@
-extends SceneTree
+﻿extends SceneTree
 ## Average stats of every kit's fighter (step 13a: rolled in ranges and grown to a level), next to the fixed
 ## numbers the kits had before step 13a, so the enemies' strength can be compared and tuned (step 13d).
 ## Each cell is "average (difference from before)"; the last column is the average level. With --skills it lists
-## instead how many of each kit know each skill (step 13b), the most common first.
+## instead how many of each kit know each skill (step 13b), the most common first. With --fatigue (step 19e) it lists
+## each kit's Endurance, its gear's fatigue, the pool left, the plain blow's cost, how many blows a fresh pool holds
+## and how many come back each turn (the turn's breath over the blow), and the share of the kit with the pool at the
+## floor (GameData.MIN_FATIGUE_POOL).
 ##
 ## Usage (from the project folder):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/kit_stats.gd -- [--rolls=400] [--kits=raider,orc_warlord] [--skills]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/kit_stats.gd -- [--rolls=400] [--kits=raider,orc_warlord] [--skills | --fatigue]
 
 const STATS := ["max_hp", "melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve"]
 const HEADS := ["HP", "Att", "Aim", "Def", "RDef", "Ini", "Res"]
@@ -35,9 +38,12 @@ func _init() -> void:
 	var rolls := 400
 	var only: Array = []
 	var show_skills := false
+	var show_fatigue := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--skills":
 			show_skills = true
+		elif arg == "--fatigue":
+			show_fatigue = true
 		elif arg.begins_with("--rolls="):
 			rolls = maxi(1, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--kits="):
@@ -47,21 +53,43 @@ func _init() -> void:
 	var head := "%-20s" % "kit"
 	for h in HEADS:
 		head += "%14s" % h
-	print(head + "   level")
+	if show_fatigue:
+		print("%-20s%8s%8s%8s%8s%10s%10s%8s" % ["kit", "End", "gear", "pool", "blow", "fresh", "a turn", "floor"])
+	else:
+		print(head + "   level")
 	for kit_id in GameData.KITS:
 		if not only.is_empty() and not only.has(kit_id):
 			continue
 		var sums := {}
 		var levels := 0.0
 		var known := {}
+		var tires := {"End": 0.0, "gear": 0.0, "pool": 0.0, "blow": 0.0, "fresh": 0.0, "turn": 0.0, "floor": 0}
 		for i in rolls:
 			var m := Combatant.create(kit_id, rng, true, GameData.kit_race(kit_id))
+			if m.never_tires() or m.is_object():
+				continue
+			tires["End"] += m.endurance
+			tires["gear"] += m.fatigue_penalty()
+			tires["pool"] += m.max_fatigue()
+			tires["blow"] += m.blow_fatigue()
+			tires["fresh"] += float(m.max_fatigue()) / m.blow_fatigue()
+			tires["turn"] += float(m.turn_fatigue_recovery()) / m.blow_fatigue()
+			if m.endurance - m.fatigue_penalty() <= GameData.MIN_FATIGUE_POOL:
+				tires["floor"] += 1
 			# Traits and skills change stats too: count them, as a battle would meet them.
 			for stat in STATS:
 				sums[stat] = float(sums.get(stat, 0.0)) + float(m.get(stat))
 			levels += m.level
 			for id in m.skills:
 				known[id] = int(known.get(id, 0)) + 1
+		if show_fatigue:
+			if tires["End"] == 0.0:
+				print("%-20s  never tires" % kit_id)
+			else:
+				print("%-20s%8.0f%8.1f%8.0f%8.1f%10.1f%10.2f%7.0f%%" % [kit_id, tires["End"] / rolls, tires["gear"] / rolls,
+					tires["pool"] / rolls, tires["blow"] / rolls, tires["fresh"] / rolls, tires["turn"] / rolls,
+					100.0 * tires["floor"] / rolls])
+			continue
 		if show_skills:
 			# How many of them know each skill (step 13b), the most common first.
 			var ids: Array = known.keys()

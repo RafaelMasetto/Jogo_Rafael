@@ -68,14 +68,24 @@ func take_stance(unit: BattleUnit) -> String:
 	var coming := battle.enemies_of(unit).filter(func(e): return e.is_alive() and not e.is_fleeing() \
 		and not e.data.weapon()["ranged"] and not battle.reaches(unit, e.cell, unit.cell) \
 		and BattleGrid.manhattan(e.cell, unit.cell) <= SHIELD_WALL_THREAT + 2)
-	if not coming.is_empty() and battle.can_use_ability(unit, "spearwall"):
+	if not coming.is_empty() and battle.can_use_ability(unit, "spearwall") and stance_leaves_blow(unit, "spearwall"):
 		return "spearwall"
 	var archers := battle.enemies_of(unit).any(func(e): return e.is_alive() and not e.is_fleeing() and e.data.weapon()["ranged"])
 	var order := ["shield_wall", "parry"] if archers else ["parry", "shield_wall"]
 	for id in order:
-		if battle.can_use_ability(unit, id):
+		if battle.can_use_ability(unit, id) and stance_leaves_blow(unit, id):
 			return id
 	return ""
+
+
+## Step 19e: whether taking the stance "id" still leaves them the breath for their blow at the start of their next
+## turn (after the breath that comes back). Without this, a tired shield-bearer walled up every turn with what came
+## back and never struck again: two of them stood shield to shield for twenty rounds in an autoplay battle.
+func stance_leaves_blow(unit: BattleUnit, id: String) -> bool:
+	if unit.data.never_tires():
+		return true
+	var after := unit.fatigue + battle.action_fatigue(unit, id) - unit.data.turn_fatigue_recovery()
+	return after + battle.blow_fatigue(unit) <= unit.max_fatigue
 
 
 ## The best attack it can make from where it stands now (step 17d): [action, target] (target null for one that

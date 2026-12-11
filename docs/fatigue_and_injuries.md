@@ -72,7 +72,9 @@ Today's `weight` becomes `fatigue` and every hand item gets one. *Draft* values:
 
 ### Getting it back
 
-- **+15 at the start of each of your turns** (a skill can raise it).
+- **+10 at the start of each of your turns** (a skill can raise it). *Was +15 until step 19e's balance runs*: with
+  it, a fighter who struck every turn got it all back and never tired; the blows got dearer the same day (dagger 7,
+  bow and crossbow 8, sword and spear 10, axe and mace 13, two-handed 20).
 - **Catch breath**: a new action open to everyone. It ends the turn and recovers 15 more (so 30 in all by the next
   turn). **Settled with the owner (2026-12-11): it can be used anywhere, next to an enemy too, but the enemies next
   to them each get a free attack**, as if they had stepped away.

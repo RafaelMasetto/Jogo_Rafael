@@ -1,4 +1,4 @@
-# Fatigue and injuries
+# Fatigue, armor that wears down, and injuries
 
 The owner's idea of 2026-12-10 (a fatigue system like the genre's, and an injury system), brainstormed and its main
 questions settled the same day (see *Decided*). Steps 19 (fatigue) and 20 (injuries) of `docs/todo.md` build it.
@@ -14,6 +14,8 @@ Numbers marked *draft* are starting points to tune in play.
   the fatigue built up this battle, so a fresh man in plate still acts on time and a winded one acts late.
 - **Fatigue resets every battle.** Tiredness on the map (forced marches, the Alp of the Heartlands) can come later
   through events or the mood, not through this.
+- **Armor is a second layer of health**, worn down by the hits (the owner, later the same day): see *Armor that
+  wears down*.
 - **Injuries**: all four parts: **during battle** (a heavy blow can injure on the spot, its kind set by the weapon),
   **lasting injuries** (rare scars for good), a **surgeon** in towns and cities, and **head hits** (a share of
   blows land on the head, where only the helmet counts).
@@ -98,25 +100,82 @@ Today's `weight` becomes `fatigue` and every hand item gets one. *Draft* values:
 The enemies plan with it too: a tired enemy prefers cheaper actions, catches its breath out of reach, and the
 weapons' heavy specials are kept for a good target. Without this the AI stalls with nothing it can afford.
 
+## Armor that wears down *(draft)*
+
+The owner's rule (2026-12-10): **armor is a second layer of health, worn down by the hits.** Today every piece's
+armor adds up into one number taken off every blow, forever; instead each layer has **armor points** that blows
+eat away, and once a layer is gone, blows land on the flesh.
+
+### Two layers: head and body
+
+- **Head**: the helmet's armor points. **Body**: the body armor's, with the legs' and feet's added.
+- Draft points (Health is about 30-45 today, a blow 8-16):
+
+| Piece | Armor points |
+|---|---|
+| Hood / gambeson / basic trousers and boots | 5 / 15 / 0 |
+| Leather cuirass / chainmail / plate | 35 / 70 / 120 |
+| Iron helmet / closed helmet | 30 / 60 |
+| Leather leggings / mail chausses / hobnailed boots | 10 / 25 / 10 |
+| Shields | none: a shield still adds Defense, and step 17's actions may let it take blows |
+
+- Beasts' natural armor (Iron hide, a spider's shell) becomes a body layer too; the cargo wagon's planks likewise.
+
+### A blow on armor
+
+- A hit picks its layer (head or body, see *Where a blow lands*).
+- **While the layer has points**, the blow is split: a part goes **through** to Health (the weapon's
+  `through`, draft 10-40%), the rest wears the layer down, multiplied by the weapon's **armor damage**
+  (`vs_armor`, draft 0.5-1.5). If the layer breaks in the middle of the blow, what is left of the blow lands on
+  Health whole.
+- **With the layer gone**, the whole blow lands on Health.
+- So weapons differ by how they meet armor, settled per weapon, not only by kind (draft):
+
+| Weapon | Through | vs. armor | Their way |
+|---|---|---|---|
+| Dagger, knife | 40% | 0.5 | slips between the plates, barely scratches them |
+| Sword | 15% | 0.8 | good on the unarmored, weak against the armored |
+| Spear | 25% | 0.9 | finds the gaps |
+| Axe, cleaver | 10% | 1.3 | cracks armor open |
+| Mace, hammer, flail | 30% | 1.4 | crushes through and dents |
+| Two-handed weapons | 15-30% | 1.2-1.5 | heavy on both |
+| Bows / crossbows | 20% / 35% | 0.6 / 1.0 | |
+| Fangs and claws | 10% | 0.7 | |
+
+  Today's `pierce` (armor ignored) and the skills built on it (Impale, Find the gap, Armor breaker) turn into more
+  `through` or more `vs_armor`; Shield bash's "whatever the armor" becomes all through.
+- **On the screen**: the grey bar under the health bar already shows armor; it becomes two thin bars (head, body)
+  that empty as they are worn down, and the hover's odds show "armor −X, health −Y". The sheet shows each layer
+  as "Body armor 52 / 105".
+
+### After the battle
+
+- **Damaged armor stays damaged** (draft): each piece keeps its points between battles.
+- **Repair**: a little each day on the road for free (the company mends its own kit), faster when camping, and a
+  **smith** in towns and cities mends it at once for gold (by the points mended and the piece's price).
+- **Loot** comes off the fallen already damaged: a broken piece has to be mended before it is worth much, and sells
+  for less.
+
 ## Injuries *(draft)*
 
 ### Where a blow lands (head hits)
 
 - **A share of hits land on the head**: 20% of melee hits, 15% of shots (draft); some actions raise it (an Overhead
   cut aims high) and a skill can too.
-- **A head hit** is taken off by the **helmet's** armor only and does **+25% damage**; a body hit by the body armor
-  with the legs and feet. So armor stops being one summed number: the sheet shows **Head** and **Body** armor.
+- **A head hit** wears down the **helmet's** layer only and does **+25% damage**; a body hit the body's layer. The
+  sheet shows **Head** and **Body** armor.
 - The log and the floating words say "Head!" on a head hit.
 
 ### Weapons' damage kinds
 
 Each weapon gets a `kind`: **cut** (swords, axes, cleavers, sickles), **pierce** (spears, daggers, arrows and bolts)
 or **blunt** (clubs, maces, hammers, flails, shield bashes). Fangs and claws are cut or pierce. The kind picks the
-injuries a blow can cause, and later can meet armor differently (blunt against plate: a later balance question).
+injuries a blow can cause; how a weapon meets armor is its own `through` and `vs_armor` (above), not its kind.
 
 ### Injuries during battle
 
-- A blow that takes **25% or more of the target's full Health** can injure on the spot: a chance of about 25% at
+- A blow whose damage to **Health** (what got through the armor) is **25% or more of the target's full Health**
+  can injure on the spot, so good armor also keeps injuries away: a chance of about 25% at
   25%, rising to about 75% at 50% or more (draft). The undead and the cargo wagon are never injured this way;
   beasts only by the heaviest blows.
 - **The injury depends on the kind and the part hit**, for example:
@@ -157,21 +216,24 @@ injuries a blow can cause, and later can meet armor differently (blunt against p
 
 ## Save
 
-One new save version when 19a lands (Endurance on every fighter: old saves roll it from their background), and the
-lasting injuries in 20c (a list on each fighter: old saves have none). The fatigue in battle is never saved (battles
+One new save version when 19a lands (Endurance on every fighter: old saves roll it from their background), one
+when armor wears down (each worn piece and each in the stash keeps its armor points: old saves start them whole),
+and the lasting injuries in 20d (a list on each fighter: old saves have none). The fatigue in battle is never saved (battles
 are not saved mid-fight).
 
 ## Order
 
 - **Step 19 (fatigue)** after step 17: fatigue costs live in step 17's actions table, and the AI work overlaps.
   19a and 19b (Endurance, the gear's penalty) could come before 17 if wanted.
-- **Step 20 (injuries)** does not wait for 17 or 19; head hits (20a) change how armor is shown, so they come first in
-  it.
+- **Step 20 (armor and injuries)** does not wait for 17 or 19. Armor that wears down (20a) changes every blow, so
+  it comes first, with head hits and damage kinds (20b) right after; the injuries build on both.
 
 ## Open questions
 
 1. Catch breath next to an enemy: allowed (with the risk of free attacks), or only out of reach?
 2. Initiative minus all of the fatigue built up, or half?
 3. Two injuries of the same kind: add up, or the worse wins?
-4. Does blunt damage do better against plate (and cut worse), now that weapons have kinds?
+4. *(Answered by armor that wears down: each weapon's `through` and `vs_armor`.)*
 5. The surgeon in castles too, and for whom?
+6. Does damaged armor stay damaged between battles (the draft), or come back whole after each battle?
+7. Armor points that wear down make battles longer: do Health or weapon damage go up to keep them short?

@@ -27,8 +27,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
   weapons and shields bring their own actions; design in `docs/actions.md`, main questions settled). The owner's
   order: 15a (done) and the rest of step 15, then step 17, then **step 18**, the skill trees' second look.
-  **Planned 2026-12-10**: **step 19, fatigue**, and **step 20, injuries** (design and the owner's decisions in
-  `docs/fatigue_and_injuries.md`; five open questions there), their place in the order for the owner to say.
+  **Planned 2026-12-10**: **step 19, fatigue**, and **step 20, armor that wears down and injuries** (design and
+  the owner's decisions in `docs/fatigue_and_injuries.md`; open questions there), their place in the order for the
+  owner to say.
   Painted art:
   **step 14**: 14a, the skill icons, is done (2026-12-10); **14b, the pictures of the places you enter**, is done
   (2026-12-10, all 40); **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
@@ -1026,13 +1027,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       when too tired, exhaustion, Initiative minus fatigue, the fatigue bar, sheet and tooltips;
     - **19d. The AI and the skills**: enemies plan with fatigue; the undead never tire; first fatigue skills;
     - **19e. Balance** with `tools/kit_stats.gd` and a few battles.
-20. **Injuries** (the owner's idea of 2026-12-10; design in `docs/fatigue_and_injuries.md`). Does not wait for
-    steps 17 or 19:
-    - **20a. Head hits and damage kinds**: a share of blows land on the head (helmet armor only, +25% damage);
-      armor shown as Head and Body; each weapon a kind (cut, pierce, blunt);
-    - **20b. Injuries during battle**: a blow of 25%+ of full Health can injure on the spot, the injury picked by
-      kind and part hit; it weighs at once and tests Resolve; heals after the battle like today's;
-    - **20c. Lasting injuries**: rare scars for good (a lost eye, a maimed hand, a bad knee...), mostly for the
+20. **Armor that wears down, and injuries** (the owner's ideas of 2026-12-10; design in
+    `docs/fatigue_and_injuries.md`). Does not wait for steps 17 or 19:
+    - **20a. Armor as a second layer of health**: each piece has armor points that blows wear down (a part of each
+      blow goes through to Health, by weapon; the rest wears the armor, times the weapon's armor damage); once
+      gone, blows land on Health whole; today's `pierce` and its skills reworked; the bars, sheet and odds;
+      damaged armor kept between battles, mended on the road, at camp and by a smith; damaged loot; a new save
+      version; balance of Health and damage so battles stay short;
+    - **20b. Head hits and damage kinds**: a share of blows land on the head (the helmet's layer, +25% damage);
+      each weapon a kind (cut, pierce, blunt);
+    - **20c. Injuries during battle**: a blow that takes 25%+ of full Health (after the armor) can injure on the
+      spot, the injury picked by kind and part hit; it weighs at once and tests Resolve; heals after the battle;
+    - **20d. Lasting injuries**: rare scars for good (a lost eye, a maimed hand, a bad knee...), mostly for the
       fallen rescued alive; on the sheet, in recruits' prices and the mood; a new save version;
-    - **20d. The surgeon** in towns and cities: gold to shorten an injury's days;
-    - **20e. Ties**: events use the new injuries; balance.
+    - **20e. The surgeon** in towns and cities: gold to shorten an injury's days;
+    - **20f. Ties**: events use the new injuries; balance.

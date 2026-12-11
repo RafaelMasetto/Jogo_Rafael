@@ -1128,8 +1128,62 @@ const NIMBLE_DODGE := 15
 
 # ---------------------------------------------------------------- progression
 
-## Total XP to reach each level (index = level). Maximum level = size - 1.
-const XP_FOR_LEVEL := [0, 0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700, 3300]
+## Total XP to reach each level (index = level). Maximum level = size - 1 (MAX_LEVEL). Step 18a: levels go to 99 (the
+## owner, 2026-12-11) and each level keeps costing more than the one before: up to level 11 as before step 18 (each
+## step 50 XP more than the last, 600 to reach 11), then 50 more again each level (650 to 12, 700 to 13 ... 5000 to
+## 99: about 252,000 XP in all).
+const MAX_LEVEL := 99
+const XP_FIRST_LEVELS := [0, 0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700, 3300]
+const XP_STEP_RISE := 50
+static var XP_FOR_LEVEL: Array = _xp_table()
+
+
+static func _xp_table() -> Array:
+	var table: Array = XP_FIRST_LEVELS.duplicate()
+	var step: int = int(table[-1]) - int(table[-2])
+	while table.size() <= MAX_LEVEL:
+		step += XP_STEP_RISE
+		table.append(int(table[-1]) + step)
+	return table
+
+
+## Step 18a: above VETERAN_AFTER a character is a veteran: a level up raises every stat (VETERAN_RISE) instead of
+## the three picked. A skill point comes with each level up to POINT_EVERY_LEVEL_TO, then one every
+## VETERAN_POINT_EVERY levels (14, 17 ... 98): 10 by level 11, 39 by 99 (the owner, 2026-12-11).
+const VETERAN_AFTER := 10
+const POINT_EVERY_LEVEL_TO := 11
+const VETERAN_POINT_EVERY := 3
+## A veteran's rise in every stat, by its Prowess stars (none, ★, ★★, ★★★), whatever the stat's scale.
+const VETERAN_RISE := [[1, 1], [1, 2], [1, 3], [1, 4]]
+
+
+## Whether reaching "level" brings a skill point.
+static func gives_skill_point(level: int) -> bool:
+	if level < 2 or level > MAX_LEVEL:
+		return false
+	return level <= POINT_EVERY_LEVEL_TO or (level - POINT_EVERY_LEVEL_TO) % VETERAN_POINT_EVERY == 0
+
+
+## The skill points earned by the time they reach "level" (0 at level 1).
+static func skill_points_by(level: int) -> int:
+	var total := 0
+	for l in range(2, mini(level, MAX_LEVEL) + 1):
+		if gives_skill_point(l):
+			total += 1
+	return total
+
+
+## The next level above "level" that brings a skill point (-1 if none).
+static func next_point_level(level: int) -> int:
+	for l in range(level + 1, MAX_LEVEL + 1):
+		if gives_skill_point(l):
+			return l
+	return -1
+
+
+## Whether reaching "level" is a veteran's level up (every stat rises, nothing to pick).
+static func is_veteran_level(level: int) -> bool:
+	return level > VETERAN_AFTER
 ## XP earned in battle: per point of damage dealt, per enemy slain and for surviving a victory.
 const XP_PER_DAMAGE := 1
 const XP_PER_KILL := 20
@@ -1222,13 +1276,21 @@ const WEAPON_FAMILIES := {
 	"bow": "Bow", "crossbow": "Crossbow", "natural": "Natural weapon",
 }
 
-## Skill tree: each level the mercenary gets 1 point to learn a skill. Skills sit in branches of
-## 3 tiers; a tier needs the level in SKILL_TIER_LEVELS and the tier before it in the same branch.
+## Skill tree: skill points come with the levels (gives_skill_point). Skills sit in branches of up to 8 tiers
+## (step 18a); a tier opens at its level in SKILL_TIER_LEVELS, and nothing else gates it (step 12d). Until the
+## branches are reworked (18b to 18g) the skills of before keep their levels: tiers 1, 3 and 5 (levels 2, 4, 6).
 ## A branch's "when" says what turns its skills' "mods" on:
 ##   a weapon family or a list of them (wielding that type of weapon), "light" / "heavy" (wearing that body armor;
 ##   none counts as light), "shield" (carrying one) or "" (always).
 ## "group" places the branch on the tree screen; "hint" is its tooltip.
-const SKILL_TIER_LEVELS := [2, 4, 6]
+const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
+## Step 18a: the tree's shape. A recruit draws POOL_BRANCHES_RANGE whole basic branches (their background's
+## "pool_branches" when it has one), its suggested "branches" POOL_SUGGESTED_WEIGHT times as likely, besides their
+## background's and race's skills. SKILL_TREE_VERSION goes up whenever the tree is reworked: a saved company member
+## whose skills were learned on an older tree gets every point back and draws a new pool (Combatant.reset_skills).
+const POOL_BRANCHES_RANGE := [3, 5]
+const POOL_SUGGESTED_WEIGHT := 3
+const SKILL_TREE_VERSION := 2
 const SKILL_GROUPS := {"weapons": "Weapons", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
 const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
@@ -1286,129 +1348,129 @@ const SKILL_BRANCHES := {
 const SKILLS := {
 	# Swords
 	"sword_drills": {"branch": "swords", "tier": 1, "name": "Sword drills", "desc": "+5 to hit with swords.", "mods": {"hit": 5}},
-	"parry": {"branch": "swords", "tier": 2, "name": "Parry", "desc": "+5 Defense while wielding a sword.", "mods": {"defense": 5}},
-	"flurry": {"branch": "swords", "tier": 3, "name": "Flurry", "desc": "Sword attacks cost 1 AP less.", "mods": {"attack_ap": -1}},
+	"parry": {"branch": "swords", "tier": 3, "name": "Parry", "desc": "+5 Defense while wielding a sword.", "mods": {"defense": 5}},
+	"flurry": {"branch": "swords", "tier": 5, "name": "Flurry", "desc": "Sword attacks cost 1 AP less.", "mods": {"attack_ap": -1}},
 	# Spears
 	"spear_drills": {"branch": "spears", "tier": 1, "name": "Spear drills", "desc": "+5 to hit with spears.", "mods": {"hit": 5}},
-	"keep_at_bay": {"branch": "spears", "tier": 2, "name": "Keep at bay", "desc": "Free attacks with a spear hit 15% more often.", "mods": {"free_hit": 15}},
-	"impale": {"branch": "spears", "tier": 3, "name": "Impale", "desc": "Spear blows ignore 2 points of armor.", "mods": {"pierce": 2}},
+	"keep_at_bay": {"branch": "spears", "tier": 3, "name": "Keep at bay", "desc": "Free attacks with a spear hit 15% more often.", "mods": {"free_hit": 15}},
+	"impale": {"branch": "spears", "tier": 5, "name": "Impale", "desc": "Spear blows ignore 2 points of armor.", "mods": {"pierce": 2}},
 	# Axes
 	"axe_drills": {"branch": "axes", "tier": 1, "name": "Axe drills", "desc": "+5 to hit with axes.", "mods": {"hit": 5}},
-	"hew": {"branch": "axes", "tier": 2, "name": "Hew", "desc": "Against their axe, the target's shield defends only half.", "mods": {"shield_cut": 50}},
-	"cleave": {"branch": "axes", "tier": 3, "name": "Cleave", "desc": "+3 damage with axes.", "mods": {"damage": 3}},
+	"hew": {"branch": "axes", "tier": 3, "name": "Hew", "desc": "Against their axe, the target's shield defends only half.", "mods": {"shield_cut": 50}},
+	"cleave": {"branch": "axes", "tier": 5, "name": "Cleave", "desc": "+3 damage with axes.", "mods": {"damage": 3}},
 	# Maces and hammers
 	"mace_drills": {"branch": "maces", "tier": 1, "name": "Mace drills", "desc": "+5 to hit with maces, clubs, hammers and flails.", "mods": {"hit": 5}},
-	"bruiser": {"branch": "maces", "tier": 2, "name": "Bruiser", "desc": "+2 damage with maces, clubs, hammers and flails.", "mods": {"damage": 2}},
-	"armor_breaker": {"branch": "maces", "tier": 3, "name": "Armor breaker", "desc": "Their blunt blows ignore 2 points of armor.", "mods": {"pierce": 2}},
+	"bruiser": {"branch": "maces", "tier": 3, "name": "Bruiser", "desc": "+2 damage with maces, clubs, hammers and flails.", "mods": {"damage": 2}},
+	"armor_breaker": {"branch": "maces", "tier": 5, "name": "Armor breaker", "desc": "Their blunt blows ignore 2 points of armor.", "mods": {"pierce": 2}},
 	# Daggers
 	"knife_drills": {"branch": "daggers", "tier": 1, "name": "Knife drills", "desc": "+5 to hit with daggers and knives.", "mods": {"hit": 5}},
-	"quick_stab": {"branch": "daggers", "tier": 2, "name": "Quick stab", "desc": "Dagger attacks cost 1 AP less.", "mods": {"attack_ap": -1}},
-	"find_the_gap": {"branch": "daggers", "tier": 3, "name": "Find the gap", "desc": "Dagger blows ignore 3 points of armor.", "mods": {"pierce": 3}},
+	"quick_stab": {"branch": "daggers", "tier": 3, "name": "Quick stab", "desc": "Dagger attacks cost 1 AP less.", "mods": {"attack_ap": -1}},
+	"find_the_gap": {"branch": "daggers", "tier": 5, "name": "Find the gap", "desc": "Dagger blows ignore 3 points of armor.", "mods": {"pierce": 3}},
 	# Bows and crossbows
 	"arcing_shot": {"branch": "bows", "tier": 1, "name": "Arcing shot", "desc": "People in the way do not hinder their arrows."},
-	"eagle_eye": {"branch": "bows", "tier": 2, "name": "Eagle eye", "desc": "Bows reach 1 tile farther and lose only half the accuracy with distance."},
-	"deadeye": {"branch": "bows", "tier": 3, "name": "Deadeye", "desc": "+10 to hit with bows and crossbows.", "mods": {"hit": 10}},
+	"eagle_eye": {"branch": "bows", "tier": 3, "name": "Eagle eye", "desc": "Bows reach 1 tile farther and lose only half the accuracy with distance."},
+	"deadeye": {"branch": "bows", "tier": 5, "name": "Deadeye", "desc": "+10 to hit with bows and crossbows.", "mods": {"hit": 10}},
 	# Light armor
 	"dodge": {"branch": "light_armor", "tier": 1, "name": "Dodge", "desc": "+5 Defense and +5 Ranged Def. in light armor.", "mods": {"defense": 5, "ranged_defense": 5}},
-	"light_step": {"branch": "light_armor", "tier": 2, "name": "Light step", "desc": "In light armor, the first tile they move each turn is free.", "mods": {"free_steps": 1}},
-	"quick_reflexes": {"branch": "light_armor", "tier": 3, "name": "Quick reflexes", "desc": "+15 Initiative in light armor.", "mods": {"initiative": 15}},
+	"light_step": {"branch": "light_armor", "tier": 3, "name": "Light step", "desc": "In light armor, the first tile they move each turn is free.", "mods": {"free_steps": 1}},
+	"quick_reflexes": {"branch": "light_armor", "tier": 5, "name": "Quick reflexes", "desc": "+15 Initiative in light armor.", "mods": {"initiative": 15}},
 	# Heavy armor
 	"broad_back": {"branch": "heavy_armor", "tier": 1, "name": "Broad back", "desc": "Body armor takes only half as much off their fatigue pool."},
-	"unyielding": {"branch": "heavy_armor", "tier": 2, "name": "Unyielding", "desc": "+10 Resolve in heavy armor.", "mods": {"resolve": 10}},
-	"iron_hide": {"branch": "heavy_armor", "tier": 3, "name": "Iron hide", "desc": "+2 armor in heavy armor.", "mods": {"armor": 2}},
+	"unyielding": {"branch": "heavy_armor", "tier": 3, "name": "Unyielding", "desc": "+10 Resolve in heavy armor.", "mods": {"resolve": 10}},
+	"iron_hide": {"branch": "heavy_armor", "tier": 5, "name": "Iron hide", "desc": "+2 armor in heavy armor.", "mods": {"armor": 2}},
 	# Shields
 	"shieldbearer": {"branch": "shields", "tier": 1, "name": "Shieldbearer", "desc": "The shield defends 50% more and Shield Wall costs 2 AP less."},
-	"steady_wall": {"branch": "shields", "tier": 2, "name": "Steady wall", "desc": "Their Shield Wall gives 10% more defense.", "mods": {"shield_wall": 10}},
-	"shield_brother": {"branch": "shields", "tier": 3, "name": "Shield brother", "desc": "With a shield, allies next to them get +5 Defense.", "mods": {"guard": 5}},
+	"steady_wall": {"branch": "shields", "tier": 3, "name": "Steady wall", "desc": "Their Shield Wall gives 10% more defense.", "mods": {"shield_wall": 10}},
+	"shield_brother": {"branch": "shields", "tier": 5, "name": "Shield brother", "desc": "With a shield, allies next to them get +5 Defense.", "mods": {"guard": 5}},
 	# Vanguard
 	"sturdy": {"branch": "vanguard", "tier": 1, "name": "Sturdy", "desc": "+10 max Health."},
-	"sentinel": {"branch": "vanguard", "tier": 2, "name": "Sentinel", "desc": "Their free attacks hit 15% more often."},
-	"brute_force": {"branch": "vanguard", "tier": 3, "name": "Brute force", "desc": "Two-handed melee weapons cost 1 AP less."},
+	"sentinel": {"branch": "vanguard", "tier": 3, "name": "Sentinel", "desc": "Their free attacks hit 15% more often."},
+	"brute_force": {"branch": "vanguard", "tier": 5, "name": "Brute force", "desc": "Two-handed melee weapons cost 1 AP less."},
 	# Skirmisher
 	"fleet_footed": {"branch": "skirmisher", "tier": 1, "name": "Fleet-footed", "desc": "Free attacks against them hit 25% less often."},
-	"flanker": {"branch": "skirmisher", "tier": 2, "name": "Flanker", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
-	"executioner": {"branch": "skirmisher", "tier": 3, "name": "Executioner", "desc": "+30% damage against anyone below half health."},
+	"flanker": {"branch": "skirmisher", "tier": 3, "name": "Flanker", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
+	"executioner": {"branch": "skirmisher", "tier": 5, "name": "Executioner", "desc": "+30% damage against anyone below half health."},
 	# Veteran
 	"quick_learner": {"branch": "veteran", "tier": 1, "name": "Quick learner", "desc": "Gains 20% more XP."},
-	"fearless": {"branch": "veteran", "tier": 2, "name": "Fearless", "desc": "+10 Resolve and never flees (at worst becomes shaken)."},
-	"war_cry": {"branch": "veteran", "tier": 3, "name": "War cry", "desc": "Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale."},
+	"fearless": {"branch": "veteran", "tier": 3, "name": "Fearless", "desc": "+10 Resolve and never flees (at worst becomes shaken)."},
+	"war_cry": {"branch": "veteran", "tier": 5, "name": "War cry", "desc": "Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale."},
 	# Two-handed weapons
 	"firm_grip": {"branch": "two_handed", "tier": 1, "name": "Firm grip", "desc": "+5 to hit with two-handed weapons, and their blows cost 3 fatigue less.", "mods": {"hit": 5, "blow_fatigue": -3}},
-	"sweeping_blows": {"branch": "two_handed", "tier": 2, "name": "Sweeping blows", "desc": "+2 damage with two-handed weapons.", "mods": {"damage": 2}},
-	"crushing_force": {"branch": "two_handed", "tier": 3, "name": "Crushing force", "desc": "Two-handed blows ignore 2 points of armor.", "mods": {"pierce": 2}},
+	"sweeping_blows": {"branch": "two_handed", "tier": 3, "name": "Sweeping blows", "desc": "+2 damage with two-handed weapons.", "mods": {"damage": 2}},
+	"crushing_force": {"branch": "two_handed", "tier": 5, "name": "Crushing force", "desc": "Two-handed blows ignore 2 points of armor.", "mods": {"pierce": 2}},
 	# Duelist
 	"measured_stance": {"branch": "duelist", "tier": 1, "name": "Measured stance", "desc": "+3 Defense and +3 Ranged Def.", "mods": {"defense": 3, "ranged_defense": 3}},
-	"riposte": {"branch": "duelist", "tier": 2, "name": "Riposte", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
-	"precise_strikes": {"branch": "duelist", "tier": 3, "name": "Precise strikes", "desc": "+3 to hit, and their blows ignore 1 point of armor.", "mods": {"hit": 3, "pierce": 1}},
+	"riposte": {"branch": "duelist", "tier": 3, "name": "Riposte", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
+	"precise_strikes": {"branch": "duelist", "tier": 5, "name": "Precise strikes", "desc": "+3 to hit, and their blows ignore 1 point of armor.", "mods": {"hit": 3, "pierce": 1}},
 	# Survivor
 	"hardy": {"branch": "survivor", "tier": 1, "name": "Hardy", "desc": "+1 armor, and 5 more fatigue comes back at the start of each turn.", "mods": {"armor": 1, "fatigue_recovery": 5}},
-	"stubborn": {"branch": "survivor", "tier": 2, "name": "Stubborn", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"second_wind": {"branch": "survivor", "tier": 3, "name": "Second wind", "desc": "+10 max Health. Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back.", "stats": {"max_hp": 10}},
+	"stubborn": {"branch": "survivor", "tier": 3, "name": "Stubborn", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"second_wind": {"branch": "survivor", "tier": 5, "name": "Second wind", "desc": "+10 max Health. Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back.", "stats": {"max_hp": 10}},
 	# Leadership
 	"watchful_eye": {"branch": "leadership", "tier": 1, "name": "Watchful eye", "desc": "Allies next to them get +3 Defense.", "mods": {"guard": 3}},
-	"steady_voice": {"branch": "leadership", "tier": 2, "name": "Steady voice", "desc": "+5 Resolve and +5 Initiative.", "mods": {"resolve": 5, "initiative": 5}},
-	"battle_sense": {"branch": "leadership", "tier": 3, "name": "Battle sense", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
+	"steady_voice": {"branch": "leadership", "tier": 3, "name": "Steady voice", "desc": "+5 Resolve and +5 Initiative.", "mods": {"resolve": 5, "initiative": 5}},
+	"battle_sense": {"branch": "leadership", "tier": 5, "name": "Battle sense", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
 	# Footwork
 	"quick_feet": {"branch": "footwork", "tier": 1, "name": "Quick feet", "desc": "+5 Initiative, and each tile they move costs 1 fatigue less.", "mods": {"initiative": 5, "step_fatigue": -1}},
-	"sidestep": {"branch": "footwork", "tier": 2, "name": "Sidestep", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
-	"sprinter": {"branch": "footwork", "tier": 3, "name": "Sprinter", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
+	"sidestep": {"branch": "footwork", "tier": 3, "name": "Sidestep", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
+	"sprinter": {"branch": "footwork", "tier": 5, "name": "Sprinter", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
 	# ---- Background skills: two for each background, in its own branch
 	"field_hand": {"branch": "bg_farmer", "tier": 1, "name": "Field hand", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
-	"harvest_swing": {"branch": "bg_farmer", "tier": 2, "name": "Harvest swing", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
+	"harvest_swing": {"branch": "bg_farmer", "tier": 3, "name": "Harvest swing", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
 	"sea_legs": {"branch": "bg_fisherman", "tier": 1, "name": "Sea legs", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
-	"net_caster": {"branch": "bg_fisherman", "tier": 2, "name": "Net caster", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
+	"net_caster": {"branch": "bg_fisherman", "tier": 3, "name": "Net caster", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
 	"tracker": {"branch": "bg_hunter", "tier": 1, "name": "Tracker", "desc": "+5 to hit with bows and crossbows.", "mods": {"ranged_hit": 5}},
-	"clean_kill": {"branch": "bg_hunter", "tier": 2, "name": "Clean kill", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
+	"clean_kill": {"branch": "bg_hunter", "tier": 3, "name": "Clean kill", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
 	"feller": {"branch": "bg_woodcutter", "tier": 1, "name": "Feller", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
-	"heavy_chop": {"branch": "bg_woodcutter", "tier": 2, "name": "Heavy chop", "desc": "Against their blows, shields defend a quarter less.", "mods": {"shield_cut": 25}},
+	"heavy_chop": {"branch": "bg_woodcutter", "tier": 3, "name": "Heavy chop", "desc": "Against their blows, shields defend a quarter less.", "mods": {"shield_cut": 25}},
 	"broad_shoulders": {"branch": "bg_miller", "tier": 1, "name": "Broad shoulders", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
-	"grindstone": {"branch": "bg_miller", "tier": 2, "name": "Grindstone", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"grindstone": {"branch": "bg_miller", "tier": 3, "name": "Grindstone", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
 	"forge_hardened": {"branch": "bg_blacksmith", "tier": 1, "name": "Forge-hardened", "desc": "+1 armor.", "mods": {"armor": 1}},
-	"tempered_arm": {"branch": "bg_blacksmith", "tier": 2, "name": "Tempered arm", "desc": "+2 damage with every blow.", "mods": {"damage": 2}},
+	"tempered_arm": {"branch": "bg_blacksmith", "tier": 3, "name": "Tempered arm", "desc": "+2 damage with every blow.", "mods": {"damage": 2}},
 	"watchman": {"branch": "bg_shepherd", "tier": 1, "name": "Watchman", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
-	"wolf_chaser": {"branch": "bg_shepherd", "tier": 2, "name": "Wolf chaser", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
+	"wolf_chaser": {"branch": "bg_shepherd", "tier": 3, "name": "Wolf chaser", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
 	"gutter_survivor": {"branch": "bg_beggar", "tier": 1, "name": "Gutter survivor", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
-	"nothing_to_lose": {"branch": "bg_beggar", "tier": 2, "name": "Nothing to lose", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"nothing_to_lose": {"branch": "bg_beggar", "tier": 3, "name": "Nothing to lose", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
 	"light_fingers": {"branch": "bg_thief", "tier": 1, "name": "Light fingers", "desc": "+10 Initiative.", "mods": {"initiative": 10}},
-	"backstab": {"branch": "bg_thief", "tier": 2, "name": "Backstab", "desc": "+15 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 15}},
+	"backstab": {"branch": "bg_thief", "tier": 3, "name": "Backstab", "desc": "+15 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 15}},
 	"ambusher": {"branch": "bg_raider", "tier": 1, "name": "Ambusher", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
-	"fight_dirty": {"branch": "bg_raider", "tier": 2, "name": "Fight dirty", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
+	"fight_dirty": {"branch": "bg_raider", "tier": 3, "name": "Fight dirty", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
 	"run_for_it": {"branch": "bg_deserter", "tier": 1, "name": "Run for it", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
-	"old_drills": {"branch": "bg_deserter", "tier": 2, "name": "Old drills", "desc": "+5 Defense.", "mods": {"defense": 5}},
+	"old_drills": {"branch": "bg_deserter", "tier": 3, "name": "Old drills", "desc": "+5 Defense.", "mods": {"defense": 5}},
 	"hold_the_line": {"branch": "bg_militiaman", "tier": 1, "name": "Hold the line", "desc": "+5 Defense.", "mods": {"defense": 5}},
-	"shield_drill": {"branch": "bg_militiaman", "tier": 2, "name": "Shield drill", "desc": "Their Shield Wall gives 10% more defense.", "mods": {"shield_wall": 10}},
+	"shield_drill": {"branch": "bg_militiaman", "tier": 3, "name": "Shield drill", "desc": "Their Shield Wall gives 10% more defense.", "mods": {"shield_wall": 10}},
 	"faith": {"branch": "bg_monk", "tier": 1, "name": "Faith", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"calm_mind": {"branch": "bg_monk", "tier": 2, "name": "Calm mind", "desc": "Gains 10% more XP.", "mods": {"xp": 10}},
+	"calm_mind": {"branch": "bg_monk", "tier": 3, "name": "Calm mind", "desc": "Gains 10% more XP.", "mods": {"xp": 10}},
 	"old_hand": {"branch": "bg_retired_mercenary", "tier": 1, "name": "Old hand", "desc": "+5 to hit with every attack.", "mods": {"hit": 5}},
-	"seen_it_all": {"branch": "bg_retired_mercenary", "tier": 2, "name": "Seen it all", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"seen_it_all": {"branch": "bg_retired_mercenary", "tier": 3, "name": "Seen it all", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
 	"yard_training": {"branch": "bg_squire", "tier": 1, "name": "Yard training", "desc": "+3 to hit and +3 Defense.", "mods": {"hit": 3, "defense": 3}},
-	"knightly_bearing": {"branch": "bg_squire", "tier": 2, "name": "Knightly bearing", "desc": "Allies next to them get +5 Defense.", "mods": {"guard": 5}},
+	"knightly_bearing": {"branch": "bg_squire", "tier": 3, "name": "Knightly bearing", "desc": "Allies next to them get +5 Defense.", "mods": {"guard": 5}},
 	"professional": {"branch": "bg_sellsword", "tier": 1, "name": "Professional", "desc": "+5 to hit and +3 Defense.", "mods": {"hit": 5, "defense": 3}},
-	"killing_stroke": {"branch": "bg_sellsword", "tier": 2, "name": "Killing stroke", "desc": "+2 damage with every blow.", "mods": {"damage": 2}},
+	"killing_stroke": {"branch": "bg_sellsword", "tier": 3, "name": "Killing stroke", "desc": "+2 damage with every blow.", "mods": {"damage": 2}},
 	"grave_calm": {"branch": "bg_gravedigger", "tier": 1, "name": "Grave calm", "desc": "+15 Resolve.", "mods": {"resolve": 15}},
-	"spade_arm": {"branch": "bg_gravedigger", "tier": 2, "name": "Spade arm", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
+	"spade_arm": {"branch": "bg_gravedigger", "tier": 3, "name": "Spade arm", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
 	"crowd_pleaser": {"branch": "bg_pit_fighter", "tier": 1, "name": "Crowd pleaser", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
-	"iron_chin": {"branch": "bg_pit_fighter", "tier": 2, "name": "Iron chin", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
+	"iron_chin": {"branch": "bg_pit_fighter", "tier": 3, "name": "Iron chin", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
 	"silent_step": {"branch": "bg_poacher", "tier": 1, "name": "Silent step", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
-	"snare_setter": {"branch": "bg_poacher", "tier": 2, "name": "Snare setter", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
+	"snare_setter": {"branch": "bg_poacher", "tier": 3, "name": "Snare setter", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
 	"road_wise": {"branch": "bg_caravan_hand", "tier": 1, "name": "Road-wise", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
-	"wagon_guard": {"branch": "bg_caravan_hand", "tier": 2, "name": "Wagon guard", "desc": "Allies next to them get +3 Defense.", "mods": {"guard": 3}},
+	"wagon_guard": {"branch": "bg_caravan_hand", "tier": 3, "name": "Wagon guard", "desc": "Allies next to them get +3 Defense.", "mods": {"guard": 3}},
 	# ---- Race skills: three for each playable race, in its own branch
 	"adaptable": {"branch": "race_human", "tier": 1, "name": "Adaptable", "desc": "Gains 10% more XP.", "mods": {"xp": 10}},
-	"stubborn_will": {"branch": "race_human", "tier": 2, "name": "Stubborn will", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"ingenuity": {"branch": "race_human", "tier": 3, "name": "Ingenuity", "desc": "+5 to hit with every attack.", "mods": {"hit": 5}},
+	"stubborn_will": {"branch": "race_human", "tier": 3, "name": "Stubborn will", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"ingenuity": {"branch": "race_human", "tier": 5, "name": "Ingenuity", "desc": "+5 to hit with every attack.", "mods": {"hit": 5}},
 	"stonefoot": {"branch": "race_dwarf", "tier": 1, "name": "Stonefoot", "desc": "+5 Defense.", "mods": {"defense": 5}},
-	"iron_constitution": {"branch": "race_dwarf", "tier": 2, "name": "Iron constitution", "desc": "+10 max Health.", "stats": {"max_hp": 10}},
-	"ancestral_steel": {"branch": "race_dwarf", "tier": 3, "name": "Ancestral steel", "desc": "Their blows ignore 2 points of armor.", "mods": {"pierce": 2}},
+	"iron_constitution": {"branch": "race_dwarf", "tier": 3, "name": "Iron constitution", "desc": "+10 max Health.", "stats": {"max_hp": 10}},
+	"ancestral_steel": {"branch": "race_dwarf", "tier": 5, "name": "Ancestral steel", "desc": "Their blows ignore 2 points of armor.", "mods": {"pierce": 2}},
 	"keen_eyes": {"branch": "race_elf", "tier": 1, "name": "Keen eyes", "desc": "+5 to hit with bows and crossbows.", "mods": {"ranged_hit": 5}},
-	"light_footed": {"branch": "race_elf", "tier": 2, "name": "Light-footed", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
-	"elder_grace": {"branch": "race_elf", "tier": 3, "name": "Elder grace", "desc": "+15 Initiative.", "mods": {"initiative": 15}},
+	"light_footed": {"branch": "race_elf", "tier": 3, "name": "Light-footed", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
+	"elder_grace": {"branch": "race_elf", "tier": 5, "name": "Elder grace", "desc": "+15 Initiative.", "mods": {"initiative": 15}},
 	"trample": {"branch": "race_centaur", "tier": 1, "name": "Trample", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
-	"thundering_charge": {"branch": "race_centaur", "tier": 2, "name": "Thundering charge", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
-	"endless_stride": {"branch": "race_centaur", "tier": 3, "name": "Endless stride", "desc": "One more tile each turn costs no AP.", "mods": {"free_steps": 1}},
+	"thundering_charge": {"branch": "race_centaur", "tier": 3, "name": "Thundering charge", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
+	"endless_stride": {"branch": "race_centaur", "tier": 5, "name": "Endless stride", "desc": "One more tile each turn costs no AP.", "mods": {"free_steps": 1}},
 	"hollow_bones": {"branch": "race_winged", "tier": 1, "name": "Hollow bones", "desc": "+10 Initiative.", "mods": {"initiative": 10}},
-	"diving_strike": {"branch": "race_winged", "tier": 2, "name": "Diving strike", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
-	"wind_rider": {"branch": "race_winged", "tier": 3, "name": "Wind rider", "desc": "+10 Ranged Def.", "mods": {"ranged_defense": 10}},
+	"diving_strike": {"branch": "race_winged", "tier": 3, "name": "Diving strike", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
+	"wind_rider": {"branch": "race_winged", "tier": 5, "name": "Wind rider", "desc": "+10 Ranged Def.", "mods": {"ranged_defense": 10}},
 }
 ## The skill "mods" the rules know (a test checks every skill uses only these).
 const SKILL_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
@@ -1707,6 +1769,22 @@ static func branch_skill(branch: String, tier: int) -> String:
 	return ""
 
 
+## Every skill of a branch, in SKILLS order (step 18a: a pool draws branches whole).
+static func branch_skills(branch: String) -> Array:
+	return SKILLS.keys().filter(func(id): return SKILLS[id]["branch"] == branch)
+
+
+## The tiers (1 to 8) that hold a skill in any of these branches, in order (step 18a: the tree shows only these).
+static func used_tiers(branches: Array) -> Array:
+	var used: Array = []
+	for id in SKILLS:
+		var tier := int(SKILLS[id]["tier"])
+		if branches.has(SKILLS[id]["branch"]) and not used.has(tier):
+			used.append(tier)
+	used.sort()
+	return used
+
+
 static func branch_name(branch: String) -> String:
 	return Loc.t(str(SKILL_BRANCHES.get(branch, {}).get("name", branch)))
 
@@ -1909,7 +1987,7 @@ static func roll_army(faction_id: String, tier: int, rng: RandomNumberGenerator)
 ##   "stats": the range [min, max] each starting stat is rolled in (the sheet's field names);
 ##   "bonus": flat points added to a stat on top of the roll (only what the background clearly trains);
 ##   "prowess": stat -> weight: how much likelier its people are to have Prowess there (see roll_prowess);
-##   "skill_pool": how many skills the character's own tree will hold (step 12d), about 20 to 40;
+##   "pool_branches": how many whole basic branches the character's own tree draws (step 18a), 3 to 5;
 ##   "price": the list price before the race and the rolled stats; the wage is a tenth of the hire price;
 ##   gear as a kit gives it ("right_hand", "weapons" to pick one from, "chest", "head", "left_hand",
 ##   "shield_chance"); "branches": the skill branches suggested on the tree screen;
@@ -1922,7 +2000,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [38, 48], "melee_skill": [45, 55], "ranged_skill": [25, 35], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [90, 105], "resolve": [30, 40]},
 		"prowess": {"max_hp": 3, "melee_skill": 2, "endurance": 1},
-		"endurance": [92, 105], "skill_pool": 20, "price": 55,
+		"endurance": [92, 105], "pool_branches": 3, "price": 55,
 		"right_hand": "club", "weapons": ["club", "spear", "cleaver"],
 		"branches": ["maces", "spears", "vanguard"],
 		"where": {"village": 10, "town": 4, "city": 2},
@@ -1933,7 +2011,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [34, 44], "melee_skill": [45, 55], "ranged_skill": [30, 40], "melee_defense": [0, 6],
 			"ranged_defense": [3, 9], "initiative": [100, 115], "resolve": [32, 42]},
 		"prowess": {"initiative": 3, "ranged_defense": 2},
-		"endurance": [88, 103], "skill_pool": 20, "price": 55,
+		"endurance": [88, 103], "pool_branches": 3, "price": 55,
 		"right_hand": "spear", "weapons": ["spear", "dagger"],
 		"branches": ["spears", "light_armor", "skirmisher"],
 		"where": {"village": 6, "town": 3, "city": 2},
@@ -1944,7 +2022,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [32, 42], "melee_skill": [40, 50], "ranged_skill": [55, 68], "melee_defense": [0, 6],
 			"ranged_defense": [8, 15], "initiative": [105, 118], "resolve": [32, 42]},
 		"prowess": {"ranged_skill": 4, "initiative": 2},
-		"endurance": [88, 103], "skill_pool": 26, "price": 100,
+		"endurance": [88, 103], "pool_branches": 4, "price": 100,
 		"right_hand": "bow", "chest": "gambeson", "head": "hood",
 		"branches": ["bows", "light_armor", "skirmisher"],
 		"where": {"village": 5, "town": 3, "city": 2},
@@ -1955,7 +2033,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [40, 50], "melee_skill": [50, 60], "ranged_skill": [20, 30], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [92, 105], "resolve": [35, 45]},
 		"prowess": {"max_hp": 2, "melee_skill": 3, "endurance": 2},
-		"endurance": [95, 110], "skill_pool": 22, "price": 70,
+		"endurance": [95, 110], "pool_branches": 3, "price": 70,
 		"right_hand": "woodcutter_axe",  # the felling axe (17c)
 		"branches": ["axes", "heavy_armor", "vanguard"],
 		"where": {"village": 5, "town": 2},
@@ -1966,7 +2044,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [40, 50], "melee_skill": [42, 52], "ranged_skill": [20, 30], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [88, 100], "resolve": [32, 42]},
 		"prowess": {"max_hp": 3, "resolve": 2, "endurance": 1},
-		"endurance": [92, 105], "skill_pool": 20, "price": 55,
+		"endurance": [92, 105], "pool_branches": 3, "price": 55,
 		"right_hand": "club",
 		"branches": ["maces", "heavy_armor", "vanguard"],
 		"where": {"village": 3, "town": 2},
@@ -1978,7 +2056,7 @@ const BACKGROUNDS := {
 			"ranged_defense": [0, 6], "initiative": [90, 102], "resolve": [40, 50]},
 		"bonus": {"max_hp": 3},
 		"prowess": {"max_hp": 3, "melee_skill": 2, "resolve": 2, "endurance": 2},
-		"endurance": [95, 110], "skill_pool": 26, "price": 100,
+		"endurance": [95, 110], "pool_branches": 4, "price": 100,
 		"right_hand": "hammer", "chest": "gambeson",
 		"branches": ["maces", "heavy_armor", "vanguard"],
 		"where": {"village": 1, "town": 3, "city": 3},
@@ -1989,7 +2067,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [32, 42], "melee_skill": [40, 50], "ranged_skill": [35, 45], "melee_defense": [0, 6],
 			"ranged_defense": [3, 9], "initiative": [105, 118], "resolve": [30, 40]},
 		"prowess": {"initiative": 3, "ranged_skill": 2},
-		"endurance": [90, 105], "skill_pool": 20, "price": 50,
+		"endurance": [90, 105], "pool_branches": 3, "price": 50,
 		"right_hand": "club", "weapons": ["club", "dagger"],
 		"branches": ["maces", "light_armor", "skirmisher"],
 		"where": {"village": 5, "town": 1},
@@ -2000,7 +2078,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [28, 38], "melee_skill": [35, 45], "ranged_skill": [20, 30], "melee_defense": [0, 5],
 			"ranged_defense": [0, 5], "initiative": [95, 110], "resolve": [20, 30]},
 		"prowess": {"initiative": 2},
-		"endurance": [78, 92], "skill_pool": 18, "price": 25,
+		"endurance": [78, 92], "pool_branches": 3, "price": 25,
 		"right_hand": "dagger",
 		"branches": ["daggers", "light_armor", "skirmisher"],
 		"where": {"town": 2, "city": 4},
@@ -2011,7 +2089,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [30, 40], "melee_skill": [45, 55], "ranged_skill": [30, 40], "melee_defense": [5, 12],
 			"ranged_defense": [5, 12], "initiative": [112, 125], "resolve": [28, 38]},
 		"prowess": {"initiative": 3, "melee_defense": 2, "ranged_defense": 2},
-		"endurance": [80, 94], "skill_pool": 26, "price": 85,
+		"endurance": [80, 94], "pool_branches": 4, "price": 85,
 		"right_hand": "dagger", "chest": "gambeson", "head": "hood",
 		"branches": ["daggers", "light_armor", "skirmisher"],
 		"where": {"town": 3, "city": 4},
@@ -2022,7 +2100,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [36, 46], "melee_skill": [55, 63], "ranged_skill": [20, 30], "melee_defense": [5, 12],
 			"ranged_defense": [3, 9], "initiative": [96, 108], "resolve": [30, 40]},
 		"prowess": {"melee_skill": 3, "melee_defense": 2, "endurance": 2},
-		"endurance": [95, 110], "skill_pool": 28, "price": 100,
+		"endurance": [95, 110], "pool_branches": 4, "price": 100,
 		"right_hand": "axe", "weapons": ["axe", "club", "cleaver", "flail"], "chest": "leather_armor", "head": "hood",
 		"branches": ["axes", "light_armor", "skirmisher"],
 		"where": {"village": 1, "town": 1, "city": 1},
@@ -2033,7 +2111,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [36, 46], "melee_skill": [55, 63], "ranged_skill": [25, 35], "melee_defense": [8, 14],
 			"ranged_defense": [5, 11], "initiative": [98, 110], "resolve": [22, 32]},
 		"prowess": {"melee_skill": 2, "melee_defense": 2},
-		"endurance": [88, 102], "skill_pool": 30, "price": 95,
+		"endurance": [88, 102], "pool_branches": 4, "price": 95,
 		"right_hand": "spear", "chest": "gambeson", "head": "helmet",
 		"branches": ["spears", "shields", "vanguard"],
 		"where": {"village": 1, "town": 2, "city": 2},
@@ -2045,7 +2123,7 @@ const BACKGROUNDS := {
 			"ranged_defense": [5, 11], "initiative": [95, 108], "resolve": [38, 48]},
 		"bonus": {"melee_defense": 2},
 		"prowess": {"melee_defense": 3, "resolve": 2},
-		"endurance": [88, 102], "skill_pool": 24, "price": 80,
+		"endurance": [88, 102], "pool_branches": 4, "price": 80,
 		"right_hand": "spear", "chest": "gambeson", "head": "hood", "shield_chance": 0.4,
 		"branches": ["spears", "shields", "vanguard"],
 		"where": {"village": 3, "town": 3, "city": 1},
@@ -2057,7 +2135,7 @@ const BACKGROUNDS := {
 			"ranged_defense": [3, 9], "initiative": [92, 104], "resolve": [55, 65]},
 		"bonus": {"resolve": 5},
 		"prowess": {"resolve": 4},
-		"endurance": [78, 92], "skill_pool": 24, "price": 70,
+		"endurance": [78, 92], "pool_branches": 4, "price": 70,
 		"right_hand": "club", "chest": "gambeson", "head": "hood",
 		"branches": ["maces", "light_armor", "veteran"],
 		"where": {"village": 1, "town": 1, "city": 2},
@@ -2068,7 +2146,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [38, 48], "melee_skill": [60, 68], "ranged_skill": [25, 35], "melee_defense": [10, 16],
 			"ranged_defense": [8, 14], "initiative": [100, 112], "resolve": [45, 55]},
 		"prowess": {"melee_skill": 2, "melee_defense": 2, "resolve": 2},
-		"endurance": [85, 100], "skill_pool": 36, "price": 150,
+		"endurance": [85, 100], "pool_branches": 5, "price": 150,
 		"right_hand": "sword", "weapons": ["sword", "spear", "axe"], "chest": "leather_armor", "head": "helmet",
 		"shield_chance": 0.6,
 		"branches": ["swords", "shields", "veteran"],
@@ -2080,7 +2158,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [38, 48], "melee_skill": [58, 66], "ranged_skill": [25, 35], "melee_defense": [10, 16],
 			"ranged_defense": [8, 14], "initiative": [105, 115], "resolve": [45, 55]},
 		"prowess": {"melee_skill": 3, "melee_defense": 2, "initiative": 2},
-		"endurance": [88, 103], "skill_pool": 36, "price": 170,
+		"endurance": [88, 103], "pool_branches": 5, "price": 170,
 		"right_hand": "sword", "chest": "leather_armor", "head": "helmet", "left_hand": "wooden_shield",
 		"branches": ["swords", "shields", "vanguard"],
 		"where": {"town": 1, "city": 2},
@@ -2092,7 +2170,7 @@ const BACKGROUNDS := {
 			"ranged_defense": [10, 16], "initiative": [105, 115], "resolve": [50, 60]},
 		"bonus": {"resolve": 5},
 		"prowess": {"melee_skill": 3, "melee_defense": 3, "resolve": 2},
-		"endurance": [90, 105], "skill_pool": 40, "price": 240,
+		"endurance": [90, 105], "pool_branches": 5, "price": 240,
 		"right_hand": "sword", "weapons": ["sword", "axe", "spear"], "chest": "chainmail", "head": "helmet",
 		"shield_chance": 0.7,
 		"branches": ["swords", "heavy_armor", "veteran"],
@@ -2104,7 +2182,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [36, 46], "melee_skill": [42, 52], "ranged_skill": [20, 30], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [90, 102], "resolve": [50, 62]},
 		"prowess": {"resolve": 3, "max_hp": 2},
-		"endurance": [90, 105], "skill_pool": 20, "price": 55,
+		"endurance": [90, 105], "pool_branches": 3, "price": 55,
 		"right_hand": "club",
 		"branches": ["maces", "survivor", "veteran"],
 		"where": {"village": 2, "town": 2, "city": 2},
@@ -2115,7 +2193,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [42, 52], "melee_skill": [58, 66], "ranged_skill": [20, 30], "melee_defense": [6, 12],
 			"ranged_defense": [3, 9], "initiative": [100, 112], "resolve": [40, 50]},
 		"prowess": {"melee_skill": 3, "max_hp": 2, "melee_defense": 2, "endurance": 2},
-		"endurance": [95, 110], "skill_pool": 30, "price": 130,
+		"endurance": [95, 110], "pool_branches": 4, "price": 130,
 		"right_hand": "sword", "weapons": ["sword", "axe", "club"],
 		"branches": ["swords", "duelist", "vanguard"],
 		"where": {"town": 2, "city": 3},
@@ -2126,7 +2204,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [32, 42], "melee_skill": [42, 52], "ranged_skill": [52, 64], "melee_defense": [0, 6],
 			"ranged_defense": [6, 12], "initiative": [108, 120], "resolve": [30, 40]},
 		"prowess": {"ranged_skill": 3, "initiative": 3},
-		"endurance": [88, 103], "skill_pool": 24, "price": 85,
+		"endurance": [88, 103], "pool_branches": 4, "price": 85,
 		"right_hand": "bow", "weapons": ["bow", "crossbow"], "head": "hood",
 		"branches": ["bows", "footwork", "skirmisher"],
 		"where": {"village": 4, "town": 1},
@@ -2137,7 +2215,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [36, 46], "melee_skill": [48, 56], "ranged_skill": [30, 40], "melee_defense": [3, 9],
 			"ranged_defense": [3, 9], "initiative": [100, 112], "resolve": [38, 48]},
 		"prowess": {"initiative": 2, "resolve": 2, "max_hp": 2, "endurance": 1},
-		"endurance": [90, 105], "skill_pool": 24, "price": 70,
+		"endurance": [90, 105], "pool_branches": 4, "price": 70,
 		"right_hand": "spear", "weapons": ["spear", "club", "dagger"], "chest": "gambeson",
 		"branches": ["spears", "light_armor", "leadership"],
 		"where": {"village": 1, "town": 3, "city": 3},

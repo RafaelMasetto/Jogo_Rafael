@@ -7987,3 +7987,31 @@ msgstr "Esperado de volta no dia %d."
 
 msgid "Not paid while away; they come back with their gear, level and skills."
 msgstr "Sem soldo enquanto ausente; volta com o equipamento, o nível e as habilidades."
+
+# Step 18a: levels to 99, the veterans, the tree's eight tiers
+msgid "Tier %d of 8: its skills can be learned from level %d."
+msgstr "Estágio %d de 8: suas habilidades podem ser aprendidas a partir do nível %d."
+
+msgid "As a veteran (above level %d): %d to %d on every level up."
+msgstr "Como veterano (acima do nível %d): de %d a %d a cada nível."
+
+msgid "Level %d, the highest."
+msgstr "Nível %d, o mais alto."
+
+msgid "Level %d of %d: %d XP to the next level (%d in all)."
+msgstr "Nível %d de %d: faltam %d XP para o próximo nível (%d no total)."
+
+msgid "Skill points: one each level up to level %d, then one every %d levels."
+msgstr "Pontos de habilidade: um a cada nível até o nível %d, depois um a cada %d níveis."
+
+msgid "Next skill point at level %d."
+msgstr "Próximo ponto de habilidade no nível %d."
+
+msgid "Each level up: pick %d stats to raise. Above level %d they are a veteran: every stat rises by 1 on each level up, more with Prowess."
+msgstr "A cada nível: escolha %d atributos para subir. Acima do nível %d é um veterano: todo atributo sobe 1 a cada nível, mais com Proeza."
+
+msgid "A veteran: every stat rises by 1 on each level up, more with Prowess (1 to 2 for ★, 1 to 3 for ★★, 1 to 4 for ★★★)."
+msgstr "Um veterano: todo atributo sobe 1 a cada nível, mais com Proeza (1 a 2 com ★, 1 a 3 com ★★, 1 a 4 com ★★★)."
+
+msgid "Last level up: %s."
+msgstr "Último nível: %s."

@@ -71,9 +71,10 @@ func _test_levels() -> void:
 	_check(m.initiative == before["initiative"] + rolls["initiative"], "initiative goes up")
 	_check(m.level_ups == 0 and m.level_rolls.is_empty(), "nothing left to spend")
 
-	var gained := m.gain_xp(100000, Game.rng)
-	_check(m.level == m.max_level() and gained == m.max_level() - 2, "huge XP stops at the max level")
-	_check(m.level_ups == gained and not m.level_rolls.is_empty(), "several levels stacked up")
+	var gained := m.gain_xp(GameData.XP_FOR_LEVEL[GameData.MAX_LEVEL] + 5000, Game.rng)
+	_check(m.level == m.max_level() and m.max_level() == 99 and gained == 97, "huge XP stops at the max level, 99")
+	# Levels 3 to 10 are picked; above 10 a veteran's level raises every stat at once (step 18a).
+	_check(m.level_ups == 8 and not m.level_rolls.is_empty(), "several levels stacked up (%d)" % m.level_ups)
 	_check(Game.level_up(m, ["max_hp", "ranged_skill", "melee_defense"]) and not m.level_rolls.is_empty(),
 		"after spending one, the next one is already rolled")
 	_check(m.next_level_xp() == -1, "the max level has no next one")
@@ -86,10 +87,14 @@ func _test_skill_tree() -> void:
 	for branch in GameData.SKILL_BRANCHES:
 		var info: Dictionary = GameData.SKILL_BRANCHES[branch]
 		_check(GameData.SKILL_GROUPS.has(info["group"]), "branch %s is in a known group" % branch)
+		_check(GameData.SKILL_TIER_LEVELS == [2, 3, 4, 5, 6, 7, 9, 11], "eight tiers, at levels 2, 3, 4, 5, 6, 7, 9 and 11 (18a)")
 		for tier in range(1, GameData.SKILL_TIER_LEVELS.size() + 1):
 			var found: Array = GameData.SKILLS.keys().filter(func(id): return GameData.SKILLS[id]["branch"] == branch and int(GameData.SKILLS[id]["tier"]) == tier)
-			# A background's branch has two skills (tiers 1 and 2); every other branch one at each tier.
-			var wanted := 0 if info["group"] == "calling" and tier == 3 else 1
+			# Until 18b-18g rework them, the skills of before keep their levels (2, 4, 6): tiers 1, 3 and 5. A
+			# background's branch has two (tiers 1 and 3); every other branch one at each of the three.
+			var wanted := 1 if [1, 3, 5].has(tier) else 0
+			if info["group"] == "calling" and tier == 5:
+				wanted = 0
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]
@@ -457,8 +462,8 @@ func _test_icons_and_missing_art() -> void:
 			_check(pic != null and pic.get_width() == SkillIcons.SIZE, "the action %s has its own %d px icon" % [id, SkillIcons.SIZE])
 		elif pic != null:  # the 17f sheet, once the owner has painted it (art_source/gemini/action_icons_prompts.md)
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
-	_check(SkillIcons.skill_icon("keep_at_bay") == SkillIcons.picture("spears") and SkillIcons.skill_mark("keep_at_bay") == 2,
-		"a skill without its own icon shows its branch's, marked II for tier 2")
+	_check(SkillIcons.skill_icon("keep_at_bay") == SkillIcons.picture("spears") and SkillIcons.skill_mark("keep_at_bay") == 3,
+		"a skill without its own icon shows its branch's, marked III for tier 3 (step 18a: was tier 2)")
 	_check(SkillIcons.skill_icon("war_cry") == SkillIcons.picture("war_cry") and SkillIcons.skill_mark("war_cry") == 0,
 		"War cry, a skill with its own icon, shows it unmarked")
 	_check(SkillIcons.picture("no_such_branch") == null and SkillIcons.icon_rect(null, 24).custom_minimum_size == Vector2(24, 24),
@@ -1014,8 +1019,8 @@ func _test_backgrounds_data() -> void:
 			_check(int(span[0]) <= int(span[1]), "background %s: %s's min is not above its max" % [id, stat])
 		for stat in b.get("bonus", {}):
 			_check(stats.has(stat), "background %s: a bonus to a real stat (%s)" % [id, stat])
-		var pool := int(b.get("skill_pool", 0))
-		_check(pool >= 18 and pool <= 40, "background %s: a skill pool of 18 to 40 (%d)" % [id, pool])
+		var pool := int(b.get("pool_branches", 0))
+		_check(pool >= 3 and pool <= 5, "background %s: a pool of 3 to 5 whole branches (%d)" % [id, pool])
 		_check(int(b.get("price", 0)) > 0, "background %s: a price" % id)
 		_check(GameData.WEAPONS.has(str(b.get("right_hand", ""))), "background %s: a real weapon" % id)
 		for w in b.get("weapons", []):
@@ -1573,13 +1578,13 @@ func _test_more_skills() -> void:
 		_check(GameData.is_two_handed(ranged) and not m.branch_active("two_handed") and m.branch_active("bows"),
 			"a %s takes two hands but works the bow branch, not the two-handed one" % ranged)
 
-	# Enough to draw from: even the best-trained pool of 40 has more than 40 open skills.
+	# Enough to draw from: even the best-trained pool of 5 branches leaves most basic branches out (step 18a).
 	var most := 0
 	for id in GameData.BACKGROUNDS:
-		most = maxi(most, int(GameData.BACKGROUNDS[id]["skill_pool"]))
-	var r := Combatant.create_recruit("sellsword", dice)
-	var open_skills := GameData.SKILLS.keys().filter(func(t): return r.branch_open(GameData.skill_branch(t))).size()
-	_check(open_skills > most, "a sellsword has more open skills (%d) than the largest pool (%d)" % [open_skills, most])
+		most = maxi(most, int(GameData.BACKGROUNDS[id]["pool_branches"]))
+	var basic := GameData.SKILL_BRANCHES.keys().filter(func(b): return not GameData.SKILL_BRANCHES[b].has("background") \
+		and not GameData.SKILL_BRANCHES[b].has("race")).size()
+	_check(basic > most * 2, "more basic branches (%d) than twice the largest pool (%d)" % [basic, most])
 
 
 ## Step 12d: each character's own skill pool: its size, what is always in it, the rules and saves.
@@ -1588,12 +1593,15 @@ func _test_skill_pool() -> void:
 	dice.seed = 52
 	for id in GameData.BACKGROUNDS:
 		var r := Combatant.create_recruit(id, dice, "dwarf")
-		var size := int(GameData.BACKGROUNDS[id]["skill_pool"])
-		_check(r.skill_pool.size() == size, "a %s draws a pool of %d (%d)" % [id, size, r.skill_pool.size()])
+		var count := int(GameData.BACKGROUNDS[id]["pool_branches"])
+		var branches := r.pool_branches()
+		_check(branches.size() == count, "a %s draws %d whole branches (%s)" % [id, count, branches])
+		_check(branches.all(func(br): return GameData.branch_skills(br).all(func(s): return r.skill_pool.has(s))),
+			"a %s's branches come whole" % id)
 		_check(r.skill_pool.all(func(s): return r.branch_open(GameData.skill_branch(s))), "a %s's pool holds only skills open to them" % id)
 		var own := GameData.SKILLS.keys().filter(func(s): return GameData.skill_branch(s) in ["bg_" + id, "race_dwarf"])
 		_check(own.all(func(s): return r.skill_pool.has(s)), "a %s's pool always holds their background's and race's skills" % id)
-		_check(r.skill_pool.filter(func(s): return GameData.skill_tier(s) == 1).size() >= Combatant.MIN_FIRST_TIER,
+		_check(r.skill_pool.filter(func(s): return GameData.skill_tier(s) == 1).size() >= count,
 			"a %s has a choice at level 2" % id)
 	# Two of the same background differ.
 	var a := Combatant.create_recruit("farmer", dice)
@@ -1638,3 +1646,70 @@ func _test_skill_pool() -> void:
 		"an older save draws a pool, the same each time, holding what they learned")
 	var kit := Combatant.create("raider", dice, true)
 	_check(kit.skill_pool.is_empty() and kit.in_pool("sword_drills"), "kits have no pool and may learn any open skill")
+	_test_skill_tree_reset()
+
+
+## Step 18a: levels to 99, the points' rhythm, the veterans' rises, the reset of a save's skills on an older tree.
+func _test_skill_tree_reset() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1818
+	# The XP table: as before to 11, then each level dearer than the last, to 99.
+	_check(GameData.XP_FOR_LEVEL.size() == 100 and GameData.XP_FOR_LEVEL.slice(0, 12) == GameData.XP_FIRST_LEVELS,
+		"the XP table runs to 99 and keeps the first eleven levels")
+	var rising := true
+	for l in range(3, 100):
+		var step: int = GameData.XP_FOR_LEVEL[l] - GameData.XP_FOR_LEVEL[l - 1]
+		var before: int = GameData.XP_FOR_LEVEL[l - 1] - GameData.XP_FOR_LEVEL[l - 2]
+		rising = rising and step > before
+	_check(rising and GameData.XP_FOR_LEVEL[12] - GameData.XP_FOR_LEVEL[11] == 650, "every level costs more than the last (650 to 12)")
+	# The points: one a level to 11, then one every three: 10 by 11, 39 by 99.
+	_check(GameData.skill_points_by(11) == 10 and GameData.skill_points_by(99) == 39, "10 points by level 11, 39 by 99")
+	_check(not GameData.gives_skill_point(12) and not GameData.gives_skill_point(13) and GameData.gives_skill_point(14)
+		and GameData.gives_skill_point(98) and not GameData.gives_skill_point(99), "after 11: levels 14, 17 ... 98")
+	_check(GameData.next_point_level(11) == 14 and GameData.next_point_level(98) == -1, "the next point's level")
+	# A veteran's level: every stat +1 (more with Prowess), no picks; the points as above.
+	var m := Combatant.create_recruit("sellsword", dice)
+	m.prowess = {"melee_skill": 3}
+	m.gain_xp(GameData.XP_FOR_LEVEL[10] - m.xp, dice)
+	_check(m.level == 10 and m.level_ups == 9 and m.skill_points == 9, "to level 10: nine picks, nine points")
+	var before := {}
+	for entry in GameData.LEVEL_UP_STATS:
+		before[entry[0]] = int(m.get(entry[0]))
+	m.gain_xp(GameData.XP_FOR_LEVEL[14] - m.xp, dice)
+	_check(m.level == 14 and m.level_ups == 9 and m.skill_points == 11, "11 to 14: no picks, a point at 11 and at 14 (%d)" % m.skill_points)
+	var each_rose := true
+	for entry in GameData.LEVEL_UP_STATS:
+		var rise := int(m.get(entry[0])) - int(before[entry[0]])
+		var most := 16 if entry[0] == "melee_skill" else 4
+		each_rose = each_rose and rise >= 4 and rise <= most
+	_check(each_rose, "four veteran levels: every stat +1 each, Attack (★★★) 1 to 4 each")
+	_check(m.veteran_rise_range("melee_skill") == Vector2i(1, 4) and m.veteran_rise_range("resolve") == Vector2i(1, 1)
+		and m.last_veteran_rise.size() == GameData.LEVEL_UP_STATS.size(), "the veteran's rises by Prowess, the last one kept")
+	_check(CompanyScreen.level_tip(m).contains("Next skill point at level 17") and CompanyScreen.level_tip(m).contains("veteran"),
+		"the level's tooltip: the next point, the veteran")
+	# Kits grow past 10 the same way.
+	var chief := Combatant.create("raider", dice, true)
+	chief.grow_to(12, [], dice)
+	_check(chief.level == 12 and chief.xp == GameData.XP_FOR_LEVEL[12], "a kit grows to 12")
+
+	# A save on an older tree: every point back, the sheet's skill effects undone, a new pool of whole branches.
+	var r := Combatant.create_recruit("farmer", dice)
+	r.level = 6
+	r.skill_points = 5
+	r.skill_pool.append("sturdy")
+	r.learn_skill("sturdy")
+	var hp_with := r.max_hp
+	var saved := r.to_dict()
+	_check(int(saved["skill_tree"]) == GameData.SKILL_TREE_VERSION and Combatant.from_dict(saved).skills == ["sturdy"],
+		"a save on today's tree keeps the skills")
+	saved.erase("skill_tree")
+	var loaded := Combatant.from_dict(saved)
+	_check(loaded.skills.is_empty() and loaded.skill_points == 5 and loaded.max_hp == hp_with - 10,
+		"an older tree: the skill unlearned, its point back, its Health gone")
+	_check(loaded.pool_branches().size() == int(GameData.BACKGROUNDS["farmer"]["pool_branches"])
+		and Combatant.from_dict(saved).skill_pool == loaded.skill_pool, "a new pool of whole branches, the same each load")
+	var guard := Combatant.create("raider", dice, true)
+	guard.skills = ["sturdy"]
+	var gd := guard.to_dict()
+	gd.erase("skill_tree")
+	_check(Combatant.from_dict(gd).skills == ["sturdy"], "kits keep their skills")

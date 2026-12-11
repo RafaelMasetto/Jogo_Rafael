@@ -56,12 +56,15 @@ var level := 1
 var xp := 0
 ## Levels gained that the player has not distributed yet (see apply_level_up()).
 var level_ups := 0
-## Learned skills (ids from GameData.SKILLS) and points still to spend (1 per level).
+## Learned skills (ids from GameData.SKILLS) and points still to spend (GameData.gives_skill_point).
 var skills: Array = []
 var skill_points := 0
-## Their own skill pool (step 12d): the skills their tree holds, drawn at birth (roll_skill_pool), as many as their
-## background allows. Only these can be learned. Empty for kits (enemies, allies), who learn from every open branch.
+## Their own skill pool (step 12d): the skills their tree holds, drawn at birth (roll_skill_pool): their background's
+## and race's, and whole basic branches (step 18a). Only these can be learned. Empty for kits (enemies, allies), who
+## learn from every open branch.
 var skill_pool: Array = []
+## Step 18a: what each stat rose by on the last veteran's level up (not saved; for the sheet's note).
+var last_veteran_rise := {}
 ## Increase rolled for each stat on the next level up.
 ## It is saved: reloading the game does not change the roll.
 var level_rolls := {}
@@ -639,7 +642,7 @@ const MEDALLION_SHARE := 0.25
 # ------------------------------------------------------------------ experience and levels
 
 func max_level() -> int:
-	return GameData.XP_FOR_LEVEL.size() - 1
+	return GameData.MAX_LEVEL
 
 
 ## Total XP needed for the next level (or -1 at the maximum level).
@@ -662,19 +665,43 @@ func xp_with_bonus(amount: int) -> int:
 
 
 ## Adds XP and levels up as many times as it can. Returns how many levels were gained.
-## Each level gives a choice of stats and 1 skill point.
+## Up to level 10 each level gives a choice of stats; a veteran's level (step 18a) raises every stat at once
+## (_veteran_rise). Skill points come as GameData.gives_skill_point says.
 func gain_xp(amount: int, rng: RandomNumberGenerator) -> int:
 	xp += xp_with_bonus(amount)
 	var gained := 0
 	while level < max_level() and xp >= next_level_xp():
 		level += 1
-		level_ups += 1
-		skill_points += 1
+		if GameData.is_veteran_level(level):
+			_veteran_rise(rng)
+		else:
+			level_ups += 1
+		if GameData.gives_skill_point(level):
+			skill_points += 1
 		wage += GameData.WAGE_PER_LEVEL
 		gained += 1
 	if level_ups > 0 and level_rolls.is_empty():
 		_roll_level_up(rng)
 	return gained
+
+
+## Step 18a: a veteran's level up: every stat rises by its VETERAN_RISE (+1, or more with Prowess), nothing to pick.
+## The last one is kept in last_veteran_rise (stat -> rise) for the sheet; it is not saved.
+func _veteran_rise(rng: RandomNumberGenerator) -> void:
+	last_veteran_rise = {}
+	for entry in GameData.LEVEL_UP_STATS:
+		var span := veteran_rise_range(entry[0])
+		var rise := rng.randi_range(span.x, span.y)
+		_change_stat(entry[0], rise)
+		if entry[0] == "max_hp":
+			hp += rise
+		last_veteran_rise[entry[0]] = rise
+
+
+## How much a stat rises on a veteran's level up, from its Prowess (step 18a): x = least, y = most.
+func veteran_rise_range(stat: String) -> Vector2i:
+	var span: Array = GameData.VETERAN_RISE[mini(prowess_stars(stat), GameData.VETERAN_RISE.size() - 1)]
+	return Vector2i(int(span[0]), int(span[1]))
 
 
 func _roll_level_up(rng: RandomNumberGenerator) -> void:
@@ -738,6 +765,12 @@ func apply_level_up(fields: Array, rng: RandomNumberGenerator) -> bool:
 func grow_to(target_level: int, focus: Array, rng: RandomNumberGenerator) -> void:
 	target_level = clampi(target_level, level, max_level())
 	while level < target_level:
+		if GameData.is_veteran_level(level + 1):  # step 18a: a veteran's level raises every stat
+			level += 1
+			_veteran_rise(rng)
+			if GameData.gives_skill_point(level):
+				skill_points += 1
+			continue
 		var rises := {}
 		for entry in GameData.LEVEL_UP_STATS:
 			var span := rise_range(entry[0])
@@ -754,7 +787,8 @@ func grow_to(target_level: int, focus: Array, rng: RandomNumberGenerator) -> voi
 		for stat in order.slice(0, GameData.LEVEL_UP_PICKS):
 			set(stat, int(get(stat)) + int(rises[stat]))
 		level += 1
-		skill_points += 1
+		if GameData.gives_skill_point(level):
+			skill_points += 1
 	xp = int(GameData.XP_FOR_LEVEL[level])
 	hp = max_hp
 
@@ -849,48 +883,69 @@ func missing_skills() -> Array:
 	return GameData.SKILLS.keys().filter(func(id): return not has_skill(id) and in_pool(id))
 
 
-## Draws their skill pool (step 12d): their background's and race's skills always; the rest from the basic skills,
-## the branches their background suggests three times as likely, until the background's "skill_pool" is reached;
-## at least MIN_FIRST_TIER skills of the first tier, so there is a choice at level 2. Skills they already know stay.
+## Draws their skill pool: their background's and race's skills always (step 12d), and since step 18a whole basic
+## branches, as many as their background's "pool_branches" (3 to 5; GameData.POOL_BRANCHES_RANGE at random for
+## anyone without one), the branches it suggests ("branches") POOL_SUGGESTED_WEIGHT times as likely. Skills they
+## already know stay in it.
 func roll_skill_pool(rng: RandomNumberGenerator) -> void:
-	var size := int(GameData.background(background_id).get("skill_pool", GameData.SKILLS.size()))
-	var suggested: Array = GameData.background(background_id).get("branches", [])
+	var bg := GameData.background(background_id)
+	var count := int(bg.get("pool_branches", 0))
+	if count <= 0:
+		count = rng.randi_range(int(GameData.POOL_BRANCHES_RANGE[0]), int(GameData.POOL_BRANCHES_RANGE[1]))
+	var suggested: Array = bg.get("branches", [])
 	var pool: Array = skills.duplicate()
-	var basic: Array = []
-	for id in GameData.SKILLS:
-		var branch := GameData.skill_branch(id)
-		if not branch_open(branch) or pool.has(id):
+	var basic: Array = []  # the basic branches open to them
+	for branch in GameData.SKILL_BRANCHES:
+		if not branch_open(branch):
 			continue
-		var b: Dictionary = GameData.SKILL_BRANCHES.get(branch, {})
+		var b: Dictionary = GameData.SKILL_BRANCHES[branch]
 		if b.has("background") or b.has("race"):
-			pool.append(id)  # their own background's and race's, always
-		else:
-			basic.append(id)
-	var first_tier := pool.filter(func(id): return GameData.skill_tier(id) == 1).size()
-	while pool.size() < size and not basic.is_empty():
-		var candidates := basic
-		if first_tier < MIN_FIRST_TIER:
-			candidates = basic.filter(func(id): return GameData.skill_tier(id) == 1)
+			for id in GameData.branch_skills(branch):  # their own background's and race's, always
+				if not pool.has(id):
+					pool.append(id)
+		elif not GameData.branch_skills(branch).is_empty():
+			basic.append(branch)
+	for i in count:
+		if basic.is_empty():
+			break
+		var weight := func(branch): return GameData.POOL_SUGGESTED_WEIGHT if suggested.has(branch) else 1
 		var total := 0
-		for id in candidates:
-			total += 3 if suggested.has(GameData.skill_branch(id)) else 1
+		for branch in basic:
+			total += weight.call(branch)
 		var roll := rng.randi() % maxi(1, total)
-		var picked: String = candidates[0]
-		for id in candidates:
-			roll -= 3 if suggested.has(GameData.skill_branch(id)) else 1
+		var picked: String = basic[0]
+		for branch in basic:
+			roll -= weight.call(branch)
 			if roll < 0:
-				picked = id
+				picked = branch
 				break
-		pool.append(picked)
 		basic.erase(picked)
-		if GameData.skill_tier(picked) == 1:
-			first_tier += 1
+		for id in GameData.branch_skills(picked):
+			if not pool.has(id):
+				pool.append(id)
 	# Kept in SKILLS order, as the tree reads them.
 	skill_pool = GameData.SKILLS.keys().filter(func(id): return pool.has(id))
 
 
-## A pool holds at least this many first-tier skills.
-const MIN_FIRST_TIER := 5
+## The basic branches their pool holds whole or in part (step 18a), in SKILL_BRANCHES order.
+func pool_branches() -> Array:
+	return GameData.SKILL_BRANCHES.keys().filter(func(branch):
+		var b: Dictionary = GameData.SKILL_BRANCHES[branch]
+		return not b.has("background") and not b.has("race") and skill_pool.any(func(id): return GameData.skill_branch(id) == branch))
+
+
+## Step 18a: every skill they learned is unlearned and its point given back (what it did to the sheet undone), and a
+## new pool is drawn: for a company member whose skills were learned on an older tree (GameData.SKILL_TREE_VERSION).
+## Returns how many points came back.
+func reset_skills(rng: RandomNumberGenerator) -> int:
+	var back := skills.size()
+	for id in skills.duplicate():
+		_unapply_skill(id)
+	skills.clear()
+	skill_points += back
+	skill_pool.clear()
+	roll_skill_pool(rng)
+	return back
 
 
 ## Skills they could learn right now.
@@ -923,6 +978,18 @@ func _apply_skill(id: String) -> void:
 			resolve += 10
 
 
+## Undoes what _apply_skill did to the sheet (step 18a, for reset_skills).
+func _unapply_skill(id: String) -> void:
+	var stats: Dictionary = GameData.SKILLS.get(id, {}).get("stats", {})
+	for stat in stats:
+		_change_stat(stat, -int(stats[stat]))
+	match id:
+		"sturdy":
+			_change_stat("max_hp", -10)
+		"fearless":
+			resolve -= 10
+
+
 ## Moves their mood (see Mood.scaled for "kind"), kept between 0 and Mood.MAX. Returns the change made.
 func change_mood(amount: int, kind := "") -> int:
 	var before := mood
@@ -943,8 +1010,10 @@ const KIT_WEIGHT_OWN := 2
 ## at random with its weapon's skills likelier, then its armor's and
 ## shield's and its background's and race's, then the roles. Beasts and objects learn nothing (see create).
 func learn_as_kit(rng: RandomNumberGenerator) -> void:
-	var first := level - skill_points + 1
-	for at_level in range(maxi(2, first), level + 1):
+	# The levels that brought their points (step 18a: one a level to 11, then one every three), the last ones first
+	# spent in order.
+	var point_levels: Array = range(2, level + 1).filter(func(l): return GameData.gives_skill_point(l))
+	for at_level in point_levels.slice(maxi(0, point_levels.size() - skill_points)):
 		var options: Array = GameData.SKILLS.keys().filter(func(id): return _kit_can_pick(id, at_level))
 		var total := 0
 		for id in options:
@@ -1115,6 +1184,7 @@ func to_dict() -> Dictionary:
 	d["injuries"] = injuries.map(func(inj): return inj.duplicate())
 	d["skills"] = skills.duplicate()
 	d["skill_pool"] = skill_pool.duplicate()
+	d["skill_tree"] = GameData.SKILL_TREE_VERSION  # step 18a: the tree their skills were learned on
 	d["traits"] = traits.duplicate()
 	d["prowess"] = prowess.duplicate()
 	# Every slot the body has, the empty ones as "": a save from before legs and feet were items (version 18 or
@@ -1295,4 +1365,10 @@ static func from_dict(d: Dictionary) -> Combatant:
 					"amount": int(inj.get("amount", 0)),
 					"days_left": float(inj.get("days_left", 1.0)),
 				})
+	# Step 18a (save version 30): a company member whose skills were learned on an older tree (no "skill_tree", or a
+	# lower one) gets every point back and draws a new pool of whole branches, on dice seeded by the name.
+	if m.kit_id == "" and m.background_id != "" and int(d.get("skill_tree", 1)) < GameData.SKILL_TREE_VERSION:
+		var tree_dice := RandomNumberGenerator.new()
+		tree_dice.seed = hash([m.display_name, "skill_tree", GameData.SKILL_TREE_VERSION])
+		m.reset_skills(tree_dice)
 	return m

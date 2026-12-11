@@ -56,7 +56,10 @@ extends RefCounted
 ## away count as having left 20 days before their day.
 ## v29: Endurance (step 19a): each combatant's "endurance"; older saves roll it on loading, on dice seeded by the
 ## name (the same each time), and a level up already rolled gets its Endurance roll.
-const SAVE_VERSION := 29
+## v30: the skill tree's new shape (step 18a): levels to 99, skill tiers 1 to 8, pools of whole branches, and each
+## combatant's "skill_tree" (GameData.SKILL_TREE_VERSION); a company member saved on an older tree gets every skill
+## point back on loading and draws a new pool, on dice seeded by the name (Combatant.reset_skills).
+const SAVE_VERSION := 30
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

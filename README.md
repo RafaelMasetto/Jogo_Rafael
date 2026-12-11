@@ -248,10 +248,15 @@ or just open `project.godot` in an installed Godot 4.7.
 ### Progression
 
 - **Experience (XP)**: each mercenary earns 1 XP per point of damage dealt, 20 per enemy slain
-  and another 20 if still standing at the end of a victory. Levels go up to 11.
+  and another 20 if still standing at the end of a victory. **Levels go up to 99** (step 18a), each dearer than the
+  last: 100 XP to level 2, then 50 more each step (600 to reach 11, 650 to 12 ... 5000 to 99; about 252,000 in all;
+  `GameData.XP_FOR_LEVEL`). Hover the XP line on the sheet for the level, the next one and the next skill point.
 - **Leveling up**: a ▲ shows up next to the name. On the **Company** screen (`I`), pick
   **3 of 8 stats** to improve; each increase is rolled and the button shows the stat now and after
   ("Attack ★★ 59 → 62"). A top roll for its range is in gold. Each level the wage goes up by 1 gold per day.
+- **Veterans** (step 18a): above level 10 a level up has nothing to pick: **every stat rises by 1** at once, or by
+  1-2 with ★, 1-3 with ★★ and 1-4 with ★★★ of Prowess, whatever the stat (`GameData.VETERAN_RISE`); the XP line's
+  tooltip lists the last rises. Kits grown past 10 rise the same way.
 - **Prowess**: everyone in the company is born with a natural gift for **3 to 5 stats**, of 1 to 3 stars (★),
   shown beside the stat on the sheet, in the tavern and on the level-up buttons (hover the stars). It decides
   how much a stat rises on each level up:
@@ -274,21 +279,24 @@ or just open `project.godot` in an installed Godot 4.7.
 - **The fatigue pool** (step 19b): Endurance less the fatigue of everything worn and held (see *Gear*), never below
   30 (`Combatant.max_fatigue`). The sheet shows it beside Endurance ("92 (pool 72)"), and the tooltip says what the
   gear takes. *Broad back* halves the body armor's share. It is the most fatigue they can build up in a battle.
-- **Skill tree**: each level also gives **1 skill point**. After spending the stats, *Open skill tree*
+- **Skill tree**: **a skill point comes with each level up to level 11, then one every three levels** (14, 17 ...
+  98): 10 by level 11, 39 by 99 (step 18a, `GameData.gives_skill_point`). After spending the stats, *Open skill tree*
   (or the *Skill tree* button on the sheet, any time) shows **their own skill pool** (skills were called talents
-  before step 12d). Each character draws it when born: as many skills as their background allows (from 18 for a
-  beggar to 40 for a sellsword), always holding their background's branch (2 skills) and their race's (3), the
-  rest drawn from the 51 basic skills in 17 branches (weapons, two-handed weapons, armor, shields and roles such
-  as Duelist, Survivor, Leadership and Footwork), the branches their background suits three times as likely, and
-  at least five of the first tier. So two farmers have different trees, and nobody learns another
-  background's or race's skills. Skills unlock at levels 2, 4 and 6, and **only the level gates them**: none needs
-  the one before it. Weapon branches work only while wielding that type of weapon (the two-handed
+  before step 12d). Each character draws it when born: **3 to 5 whole branches** (step 18a; the background's
+  `"pool_branches"`: 3 for a beggar or farmer, 4 for a hunter or thief, 5 for a retired mercenary, squire or sellsword), drawn from the 17 basic branches
+  (weapons, two-handed weapons, armor, shields and roles such as Duelist, Survivor, Leadership and Footwork), the
+  branches their background suits three times as likely, and always their background's branch (2 skills) and their
+  race's (3). So two farmers have different trees, and nobody learns another background's or race's skills. A
+  branch has **eight tiers**, opening at levels **2, 3, 4, 5, 6, 7, 9 and 11** (step 18a); until the branches are
+  reworked (18b-18g) every skill keeps the level it had, so they sit at tiers 1, 3 and 5 (levels 2, 4 and 6), and
+  the tree shows only the tiers that hold a skill (hover a column's level for its tier). **Only the level gates a
+  skill**: none needs the one before it. Weapon branches work only while wielding that type of weapon (the two-handed
   branch with any two-handed melee weapon; bows and crossbows take two hands too but work the bow branch only), armor branches only in that armor (or with a shield), and the role,
   background and race branches always. Some skills raise a stat once (Second wind: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Skills that the current gear switches off are greyed out.
   Each branch has a **painted icon** before its name (step 14a); hovering a skill shows the icon beside what it
   does, and the panel under the tree shows it large. A skill with no picture of its own shows its branch's,
-  marked with its tier (I, II, III); the battle actions (Shield Wall, War Cry, Aimed shot, Shield bash, and the
+  marked with its tier (I to VIII); the battle actions (Shield Wall, War Cry, Aimed shot, Shield bash, and the
   Roundhouse with the old Wide swing's) have their own, also on their buttons in battle and in those buttons'
   tooltips. (The Techniques branch went with step 17a: its abilities came to the gear, and whoever had learned one
   got the skill point back when the save loaded.) The other actions name their pictures too (`GameData.ACTIONS`,
@@ -542,6 +550,11 @@ and how many blows it holds (step 19e).
   before their day.
 - Version 29 added Endurance (step 19a): older saves roll it for everyone when they load, the same every time
   (seeded by the name), and a level up waiting to be spent gets its Endurance roll.
+- Version 30 gave the skill tree its new shape (step 18a): every company member saved on an older tree gets **every
+  skill point back** when the save loads (what a skill did to the sheet, like Sturdy's Health, undone) and draws a
+  new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
+  the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
+  same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with
@@ -891,7 +904,8 @@ tools/gemini_image.ps1        paints a large illustration with Google's Gemini A
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges, grown to their
-                              level and taught skills), Endurance (ranges, race bonus, level ups, old saves,
+                              level and taught skills; step 18a: levels to 99, the points' rhythm, veterans,
+                              pools of whole branches, the reset of a save on an older tree), Endurance (ranges, race bonus, level ups, old saves,
                               its tooltip), the gear's fatigue and the fatigue pool (Broad back, flight, item
                               texts, the oldest saves' Initiative; fatigue in battle is in the combat and battle
                               input tests), gear (the seven slots, bodies, legs and feet,

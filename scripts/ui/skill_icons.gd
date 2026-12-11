@@ -9,7 +9,7 @@ extends RefCounted
 
 const DIR := "res://assets/ui/skill_icons/"
 const SIZE := 48
-const TIER_MARKS := ["", "I", "II", "III"]
+const TIER_MARKS := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"]  # eight tiers since step 18a
 const TOOLTIP_BUTTON := preload("res://scripts/ui/icon_tooltip_button.gd")
 
 static var _cache := {}

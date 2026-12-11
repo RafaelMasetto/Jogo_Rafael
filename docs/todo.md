@@ -59,10 +59,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   walls up with the breath its blow needs. **18a, levels and the tree's new shape, is done** (2026-12-11, the owner's
   go-ahead, save version 30): levels to 99, each dearer; a point a level to 11, then one every three; veterans above
   10 rise in every stat; eight tiers (levels 2-11; today's skills keep their levels at tiers 1, 3, 5); pools of 3-5
-  whole branches; older saves get every skill point back. **Next: 18b, the weapon-type branches and third actions.**
-  Note: step 22c's draft (growing by doing instead of picking stats, `docs/identity.md`) would replace 18a's
-  level-up picks and veterans' rises if the owner takes it; the XP table, the points, the tiers and the pools stand
-  either way. Worth a look in play: the tavern's line with Endurance, an old save loading, the pool on the sheet,
+  whole branches; older saves get every skill point back. **Next: step 22, from 22a** (the owner's order: step 22
+  before the rest of step 18's code), then 18b. Note for 22c (growing by doing, `docs/identity.md`): it reshapes
+  18a's level-up picks and veterans' rises (`Combatant.gain_xp`, `_veteran_rise`, `VETERAN_RISE`); the XP table, the
+  points, the tiers and the pools stand. Worth a look in play: the tavern's line with Endurance, an old save loading, the pool on the sheet,
   and how fatigue feels in a few battles with 19e's numbers (a sword-and-board fighter now tires over a long fight:
   too soon?).
   Catch breath has its painted icon (2026-12-11, the owner's Gemini picture from the prompt in `art_source/gemini/action_icons_prompts.md`).

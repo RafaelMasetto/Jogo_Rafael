@@ -175,7 +175,10 @@ func _build_detail(m: Combatant) -> Control:
 		bar.max_value = next - prev
 		bar.value = m.xp - prev
 	xp_row.add_child(bar)
-	xp_row.add_child(UIStyle.label(tr("XP %d / %s") % [m.xp, str(next) if next >= 0 else tr("max")], 13, UIStyle.MUTED))
+	var xp_label := UIStyle.label(tr("XP %d / %s") % [m.xp, str(next) if next >= 0 else tr("max")], 13, UIStyle.MUTED)
+	xp_row.mouse_filter = Control.MOUSE_FILTER_STOP
+	xp_row.tooltip_text = level_tip(m)
+	xp_row.add_child(xp_label)
 	info.add_child(xp_row)
 	var mood_line := UIStyle.label(tr("Mood: %s (%d)") % [Mood.level_name(m.mood), m.mood], 13, Mood.color(m.mood))
 	mood_line.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -418,7 +421,10 @@ func _build_tree(m: Combatant) -> Control:
 	titles.add_theme_constant_override("separation", 0)
 	titles.add_child(UIStyle.trimmed_label(tr("Skill tree — %s") % m.display_name, 20, UIStyle.GOLD))
 	var points_text := tr("Level %d  ·  skill points: %d") % [m.level, m.skill_points]
-	titles.add_child(UIStyle.label(points_text, 13, UIStyle.GOLD if m.skill_points > 0 else UIStyle.MUTED))
+	var points_label := UIStyle.label(points_text, 13, UIStyle.GOLD if m.skill_points > 0 else UIStyle.MUTED)
+	points_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	points_label.tooltip_text = level_tip(m)
+	titles.add_child(points_label)
 	top.add_child(titles)
 	var back := UIStyle.small_button(tr("Back to the sheet"), 170)
 	back.pressed.connect(_close_tree)
@@ -426,16 +432,28 @@ func _build_tree(m: Combatant) -> Control:
 	col.add_child(top)
 	col.add_child(UIStyle.wrapped_label(tr("◆ fits the %s   ·   in use: works with the gear they have on now   ·   ★ learned") % m.title().to_lower(), 12))
 
+	# The branches shown: only those open to them (their own background's and race's, never another's: step 12e) with
+	# skills from their own pool (step 12d). The columns: only the tiers those branches use (step 18a: eight tiers,
+	# filled branch by branch in 18b to 18g).
+	var shown := {}
+	var all_shown: Array = []
+	for group in GameData.SKILL_GROUPS:
+		shown[group] = GameData.group_branches(group).filter(func(b): return m.branch_open(b) and _pool_in_branch(m, b))
+		all_shown.append_array(shown[group])
+	var tiers := GameData.used_tiers(all_shown)
+
 	# Column headers: the level of each tier.
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 4)
 	var spacer := Control.new()
 	spacer.custom_minimum_size.x = 196
 	head.add_child(spacer)
-	for i in GameData.SKILL_TIER_LEVELS.size():
+	for i in tiers.size():
 		if i > 0:
 			head.add_child(_arrow(""))
-		var l := UIStyle.label(tr("Level %d") % GameData.SKILL_TIER_LEVELS[i], 13, UIStyle.MUTED)
+		var l := UIStyle.label(tr("Level %d") % GameData.SKILL_TIER_LEVELS[int(tiers[i]) - 1], 13, UIStyle.MUTED)
+		l.mouse_filter = Control.MOUSE_FILTER_STOP
+		l.tooltip_text = tr("Tier %d of 8: its skills can be learned from level %d.") % [tiers[i], GameData.SKILL_TIER_LEVELS[int(tiers[i]) - 1]]
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		head.add_child(l)
@@ -450,21 +468,19 @@ func _build_tree(m: Combatant) -> Control:
 	scroll.add_child(rows)
 	var suggested: Array = GameData.background(m.background_id).get("branches", [])
 	for group in GameData.SKILL_GROUPS:
-		# Only the branches open to them: their own background's and race's, never another's (step 12e).
-		# Only the branches with skills from their own pool (step 12d).
-		var branches: Array = GameData.group_branches(group).filter(func(b): return m.branch_open(b) and _pool_in_branch(m, b))
+		var branches: Array = shown[group]
 		if branches.is_empty():
 			continue
 		rows.add_child(UIStyle.label(GameData.skill_group_name(group), 13, UIStyle.GOLD))
 		for branch in branches:
-			rows.add_child(_tree_row(m, branch, suggested.has(branch)))
+			rows.add_child(_tree_row(m, branch, suggested.has(branch), tiers))
 	col.add_child(scroll)
 	col.add_child(_tree_info(m))
 	return col
 
 
 ## A branch: its name (◆ if it suits the class; "in use" if the gear turns it on) and its 3 skills.
-func _tree_row(m: Combatant, branch: String, suits: bool) -> Control:
+func _tree_row(m: Combatant, branch: String, suits: bool, tiers: Array) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	var name_text := GameData.branch_name(branch)
@@ -492,9 +508,9 @@ func _tree_row(m: Combatant, branch: String, suits: bool) -> Control:
 		name_box.add_child(tag)
 	row.add_child(name_box)
 	# One column per level; a skill not in their pool leaves its place empty (no arrows: no skill needs another).
-	for tier in range(1, GameData.SKILL_TIER_LEVELS.size() + 1):
-		var id := GameData.branch_skill(branch, tier)
-		if tier > 1:
+	for tier in tiers:
+		var id := GameData.branch_skill(branch, int(tier))
+		if tier != tiers[0]:
 			row.add_child(_arrow(""))
 		if id == "" or not m.in_pool(id):
 			var gap := Control.new()
@@ -718,7 +734,35 @@ func _confirm_skill() -> void:
 ## What a stat's Prowess means: "Prowess ★★: rises 2 to 3 on each level up."
 static func prowess_tip(m: Combatant, stat: String) -> String:
 	var span := m.rise_range(stat)
-	return Loc.t("Prowess %s: rises %d to %d on each level up.") % [m.stars_text(stat), span.x, span.y]
+	var text := Loc.t("Prowess %s: rises %d to %d on each level up.") % [m.stars_text(stat), span.x, span.y]
+	var vet := m.veteran_rise_range(stat)
+	return text + "\n" + Loc.t("As a veteran (above level %d): %d to %d on every level up.") % [GameData.VETERAN_AFTER, vet.x, vet.y]
+
+
+## The level's tooltip (step 18a), on the sheet's XP line and the tree's points: the level and what the next needs,
+## how skill points come and when the next does, what a veteran's level up gives, and the last one's rises.
+static func level_tip(m: Combatant) -> String:
+	var lines: Array = []
+	var next := m.next_level_xp()
+	if next < 0:
+		lines.append(Loc.t("Level %d, the highest.") % m.level)
+	else:
+		lines.append(Loc.t("Level %d of %d: %d XP to the next level (%d in all).") % [m.level, GameData.MAX_LEVEL, next - m.xp, next])
+	lines.append(Loc.t("Skill points: one each level up to level %d, then one every %d levels.") % [GameData.POINT_EVERY_LEVEL_TO, GameData.VETERAN_POINT_EVERY])
+	var point_at := GameData.next_point_level(m.level)
+	if point_at > 0:
+		lines.append(Loc.t("Next skill point at level %d.") % point_at)
+	if m.level < GameData.VETERAN_AFTER:
+		lines.append(Loc.t("Each level up: pick %d stats to raise. Above level %d they are a veteran: every stat rises by 1 on each level up, more with Prowess.") % [GameData.LEVEL_UP_PICKS, GameData.VETERAN_AFTER])
+	else:
+		lines.append(Loc.t("A veteran: every stat rises by 1 on each level up, more with Prowess (1 to 2 for ★, 1 to 3 for ★★, 1 to 4 for ★★★)."))
+	if not m.last_veteran_rise.is_empty():
+		var parts: Array = []
+		for entry in GameData.LEVEL_UP_STATS:
+			if m.last_veteran_rise.has(entry[0]):
+				parts.append("%s +%d" % [Loc.t(entry[1]), int(m.last_veteran_rise[entry[0]])])
+		lines.append(Loc.t("Last level up: %s.") % ", ".join(parts))
+	return "\n".join(lines)
 
 
 ## Endurance's tooltip (step 19a): what it is, where the number came from, what changes it.

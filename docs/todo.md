@@ -37,9 +37,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/action_icons/sheet_a.png`. Then: cut it (the command is in the prompts file), look at the bar
   in both languages, and cross 17f off. Meanwhile **step 18**, the skill trees' second look, has started
   (2026-12-11): the owner's decisions and Claude's drafts are in `docs/characters.md`, *Skills, the second look*;
-  Three rounds with the owner so far; five questions left under *Still open* there (the points after level 10,
-  which level opens each tier, the XP to level 99, how many branches a recruit draws, the third actions). **The
-  owner moved step 19, fatigue, before step 18's code** (2026-12-11), so the next code is **19a, Endurance**
+  **Its design is settled** (four rounds with the owner; the XP keeps getting dearer at veteran levels, the rest
+  as drafted), ready for code once step 19 is done. **The owner moved step 19, fatigue, before step 18's code** (2026-12-11), so the next code is **19a, Endurance**
   (`docs/fatigue_and_injuries.md`; its open questions 1 and 2, Catch breath next to an enemy and how much fatigue
   takes off Initiative, are for 19c). No game code changed yet.
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
@@ -1189,7 +1188,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 18. **The skill trees, a second look** (after step 17, the owner's words): the weapon branches' passive bonuses
     become skills that improve actions (cheaper, surer, stronger), and a few rare skills open an action a weapon
     lacks, and a skill that lets a weapon go in the left hand (the owner, 2026-12-10: only a skill allows it);
-    `docs/characters.md` brought up to date first, with the owner. **Talked over on 2026-12-11, three rounds** (what
+    `docs/characters.md` brought up to date first, with the owner. **Designed on 2026-12-11, four rounds** (what
     was settled and the drafts: `docs/characters.md`, *Skills, the second look*): everything is reworked,
     backgrounds and races too; a branch per weapon type for one- and two-handed alike (bows and crossbows apart),
     **eight tiers**, a **third action for every weapon type** opened by a high tier; the **Shield** branch for
@@ -1197,9 +1196,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     a level to 10 and then one every three, veterans' stats +1 a level; recruits draw whole branches; the
     armour-ignoring skills now; action skills (Sidestep, Trade places, Rally, Taunt, Brace, First aid; War cry
     turned on the enemy), each with a fatigue cost. **Comes after step 19** (the owner, 2026-12-11: fatigue first).
-    Parts *(draft, once the open questions there are settled)*:
-    - **18a. Levels and the tree's new shape**: levels to 99 (the XP table, the veterans' rises), the points, eight
-      tiers and the levels that open them, pools of whole branches weighed by background; the old skills give their
+    Parts:
+    - **18a. Levels and the tree's new shape**: levels to 99 (the XP table, each veteran level dearer than the last;
+      the veterans' rises), the points (one a level to 10, then one every three), eight tiers at levels 2, 3, 4, 5,
+      6, 7, 9 and 11, pools of 3 to 5 whole branches weighed by background; the old skills give their
       points back; a new save version;
     - **18b. The weapon-type branches** (seven: bows and crossbows apart) and the **third actions** (every weapon
       type, and the weapons with their own lists);

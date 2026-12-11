@@ -123,9 +123,9 @@ renamed **Skills** ("Habilidades"); the save keeps reading the old field. (The s
   branch away again: its three abilities became actions of the gear (Aimed shot on bows, Shield bash on shields,
   Wide swing as the war axe's Roundhouse; `docs/actions.md`), and whoever had learned one got its point back.
 
-## Skills, the second look (step 18, design in progress)
+## Skills, the second look (step 18, designed)
 
-Talked over with the owner on 2026-12-11, in three rounds. What was settled, then Claude's drafts, then what is
+Talked over with the owner on 2026-12-11, in four rounds. What was settled, then Claude's drafts, then what is
 still open.
 
 ### Settled with the owner
@@ -148,7 +148,7 @@ still open.
   one hand and shield with the **Shield** branch for a front-line tank; one hand and shield with the **One hand and
   shield** branch for a mix of both.
 - **Levels go to 99.** One skill point a level up to level 10; after that, one every three levels (Claude reads it
-  so: the owner's words were "after lvl 3", to check). **Above level 10 a character is a veteran**: each level up
+  so, and the owner agreed). **Above level 10 a character is a veteran**: each level up
   every stat rises a fixed +1, and Prowess makes it 1-2 (★), 1-3 (★★) or 1-4 (★★★) instead.
 - **Recruits draw whole branches** into their pool, their background weighing which weapon types, armour and so on
   they get.
@@ -239,17 +239,20 @@ Each an action on the bar, with AP, fatigue (step 19) and maybe a wait. Branches
 - Background and race skills: each gets one that fits its life before the company, in battle or out of it; the
   out-of-battle ones wait for the economy step. To list one by one with the owner in their part.
 
-### Still open
+### The last questions
 
-1. **The points after level 10**: "one every three levels" from level 10 on (levels 13, 16 ... 97: 9 points by
-   level 10, 38 by level 99), as Claude reads it? Or from level 3, as written?
-2. **Which level opens each tier.** Claude's draft: tiers 1 to 8 at levels 2, 3, 4, 5, 6, 7, 9 and 11, so the third
-   action (tier 6) comes at level 7 and one branch can be mastered as a veteran begins.
-3. **The XP to level 99.** Today's table ends at level 11 (3300 XP), each level a little dearer than the last. Claude's
-   draft: above level 11 every level costs the same, about 600 XP, so veterans still climb at a steady pace.
-4. **How many branches a recruit draws** (today's pools are 20 to 40 skills; whole branches of eight make that 3 to
-   5 branches, besides their background's and race's), and whether the role branches come whole too.
-5. The third actions above: still to look at (the third round settled the branches, not them).
+Nothing left to decide before the code; the numbers are balanced in the parts. Settled in the fourth round
+(2026-12-11, the owner: "everything else is alright"):
+
+1. **The points**: one a level up to level 10, then one every three levels from there (levels 13, 16 ... 97): 9
+   points by level 10, 38 by level 99.
+2. **The tiers' levels**: tiers 1 to 8 open at levels 2, 3, 4, 5, 6, 7, 9 and 11, so the third action (tier 6) comes
+   at level 7 and one branch can be mastered as a veteran begins.
+3. **The XP to level 99 keeps getting dearer** (the owner): each veteran level costs more than the one before, as
+   today's table does (each step about 50 XP more than the last); the exact table in 18a.
+4. **A recruit draws 3 to 5 whole branches** (weapon, style, armour, role), weighed by background, besides their
+   background's and race's skills.
+5. **The third actions** as drafted above.
 
 ## Older saves
 

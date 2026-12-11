@@ -123,6 +123,92 @@ renamed **Skills** ("Habilidades"); the save keeps reading the old field. (The s
   branch away again: its three abilities became actions of the gear (Aimed shot on bows, Shield bash on shields,
   Wide swing as the war axe's Roundhouse; `docs/actions.md`), and whoever had learned one got its point back.
 
+## Skills, the second look (step 18, design in progress)
+
+Talked over with the owner on 2026-12-11. What was settled, then the draft, then what is still open.
+
+### Settled with the owner
+
+- **Everything is reworked**: the weapon and shield branches, the role branches, and the background and race
+  skills too, not only the weapons.
+- **Weapon skills improve the actions** the gear brings (step 17): cheaper, surer, stronger, shorter waits,
+  instead of plain +hit and +damage for every blow.
+- **The skills that ignore armour are reworked now** (Impale, Armor breaker, Find the gap, Crushing force,
+  Precise strikes, Clean kill, Fight dirty, Ancestral steel), even though step 20a will look at armour again.
+- **Skills that give an action give a new kind of choice in battle**, not a weapon's action on more weapons (no
+  "Shield bash with any shield"). The owner's examples: a **sidestep**; **trading places with an ally** to keep
+  the formation in shape; a **bannerman** who helps allies keep or win back their morale. War cry is the one
+  there is today.
+- **A whole branch for fighting with two weapons** (the only way a weapon goes in the left hand), learned step by
+  step: first the left weapon's actions join the bar; then an extra free blow from the other weapon (use the left
+  weapon's action and the free blow comes from the right, and the other way round); then Defense from the second
+  weapon; and so on.
+- **Skills outside battle** belong in the trees too, mostly the background ones: a woodcutter gathers wood in
+  woodland as the company travels, a herbalist finds herbs, mushrooms, fruit and berries. They need **trade
+  goods**, which the game does not have yet: the owner wants a trade system between the players, the world's
+  powers and the settlements (a step of its own, to plan). These skills wait for it.
+
+### Draft: the weapon and shield branches
+
+Tier 1 makes the weapon's plain blow surer, tier 2 improves its special action, tier 3 is the big one. Two skills
+are renamed because actions have the same names (*Parry*, *Find the gap*). *(Claude's draft, for the owner.)*
+
+| Branch | Tier 1 | Tier 2 | Tier 3 |
+|---|---|---|---|
+| Swords | Sword drills: Slash +5 to hit | **Guard** (was Parry): Parry costs 1 AP less and gives +5 more | Flurry: Slash costs 1 AP less |
+| Spears | Spear drills: Thrust +5 | Keep at bay: Spearwall costs 1 AP less, its free attacks +15% to hit | Impale: a Thrust that hits pushes the target a tile back |
+| Axes | Axe drills: Chop +5 | Hew: Hook shield loses its -10 and waits 1 turn less | Cleave: Chop +3 damage |
+| Maces | Mace drills: Bash +5 | Bruiser: Daze costs no extra AP | Armor breaker: a Daze that hits takes 1 AP more, and waits 1 turn less |
+| Daggers | Knife drills: Stab +5 | Quick stab: Stab costs 1 AP less | **Between the plates** (was Find the gap): the Find the gap action does full damage |
+| Bows, crossbows | Arcing shot (as now) | Eagle eye (as now) | Deadeye: Aimed shot and Point blank wait 1 turn less and get +10 |
+| Shields | Shieldbearer (as now) | Steady wall: Shield Wall +10%, Shove costs 1 AP less | Shield brother (as now) |
+| Two-handed | Firm grip: the plain blow +5 | Sweeping blows: Overhead cut, Roundhouse and Sweep wait 1 turn less | Crushing force: Overhead cut's -15 to hit becomes -5 |
+
+The armour branches stay as they are (Broad back changes in step 19b anyway).
+
+### Draft: the two-weapon branch
+
+*(Claude's draft from the owner's outline.)* Works while holding a one-handed weapon in each hand, no shield.
+
+- Tier 1, **Two weapons**: a one-handed sword, axe, mace or dagger can go in the left hand; its actions join the bar
+  after the right hand's.
+- Tier 2, **Follow-up**: after an attack with one weapon, a free blow with the other on the same target (once a
+  turn; the other weapon's plain blow).
+- Tier 3, **Parrying blade**: the left weapon gives +5 Defense against blows (+10 if it is a dagger or a sword).
+- More to settle with the owner: a fourth skill, or more than one at a tier.
+
+### Draft: skills that give actions
+
+The owner's three, and a few more of Claude's to choose from. Each is an action on the bar, with an AP cost and
+maybe a wait.
+
+- **Sidestep** (Footwork): move one tile without drawing free attacks, 2 AP. Replaces today's Sidestep (+5
+  Ranged Def.).
+- **Trade places** (Vanguard): swap places with an ally next to them, neither draws free attacks, 3 AP, waits 2
+  turns.
+- **Bannerman** (Leadership): allies within 3 tiles get +10 Resolve until their next turn, and a shaken ally among
+  them steadies one step; 4 AP.
+- **War cry** (Veteran): as now.
+- Ideas for the owner: **Taunt** (an enemy next to them must attack them on its next turn), **Brace** (no push,
+  no daze, until their next turn), **First aid** (stop an ally's bleeding, a little Health back; ties in with step
+  20's injuries).
+
+### Draft: the role, background and race skills
+
+- Role branches: the skills that copy each other get new effects (Flanker and Battle sense; Sentinel, Riposte
+  and Keep at bay's old free-attack bonus; Light step and Sprinter; Sturdy and Second wind).
+- Background and race skills: each gets a skill that fits its life before the company, in battle or out of it;
+  the out-of-battle ones wait for trade goods. To list one by one with the owner in their part.
+- Fatigue skills (`docs/fatigue_and_injuries.md`) come with fatigue in step 19d, not here.
+
+### Still open
+
+1. The weapon table above: yes, or which rows to change.
+2. The two-weapon branch: which weapons fit the left hand, how strong the free blow is, and what comes after
+   tier 3.
+3. Which action skills to keep, from the list above.
+4. Trade goods: a new step in the todo, and where in the order.
+
 ## Older saves
 
 A character in an old save keeps their stats as they are. Their class becomes the nearest background

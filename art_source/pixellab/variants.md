@@ -173,9 +173,10 @@ gear), the bridges and fords.
 
 **Group A is complete (2026-12-11): 16 pieces, 96 generations.** Their layers are in
 `art_source/pixellab/bases/human_male/x/items/` and `human_female/x/items/` (added to the unpacked outfit export,
-the other folders untouched); both masters wear the starting kit again. **Not yet in the game**: next, run
-`tools/import_paperdoll.gd` and `tools/import_animations.gd`, then `--import`, so the game stops using the stand-ins
-for humans (`tools/paperdoll_sheet.gd -- --missing` should then no longer list the human sets), and the tests.
+the other folders untouched); both masters wear the starting kit again. **In the game since 2026-12-11** (imported, animated, and used through
+`Paperdoll.set_layers`, which takes a set's own layer named after the item over a recoloured stand-in); the
+`--missing` list no longer names the human sets. The next groups go the same way: their layers in the set's
+`x/items/`, then the two imports and `--import`.
 How each was made: the slot's worn piece taken off first (and the gambeson and trousers too for the legs, so they
 are drawn whole), the hood off for the tops and helmets; women's descriptions add "tailored to her curvy feminine
 figure" as their gambeson's did. A few stray cyan pixels (PixelLab's cool shading) show in these layers as in the

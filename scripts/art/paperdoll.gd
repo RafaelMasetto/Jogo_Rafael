@@ -150,14 +150,10 @@ static func item_icon(id: String) -> Image:
 	match GameData.item_slot(id):
 		"right_hand":
 			img = _weapon(str(item.get("art", "")), str(item.get("art_tint", "")))
-		"chest", "legs", "feet":
-			var parts: Array = BODY_ART[""].get(id, [])
+		"chest", "legs", "feet", "head":
+			var parts := set_layers(ICON_SET, "", GameData.item_slot(id), id)
 			if not parts.is_empty():
 				img = _layer(ICON_SET, parts[0][0], parts[0][1])
-		"head":
-			var part: Array = HEAD_ART[""].get(str(item.get("look", "")), [])
-			if not part.is_empty():
-				img = _layer(ICON_SET, part[0], part[1])
 		"left_hand":
 			if str(item.get("look", "")) != "":
 				img = shield_image(str(item["look"]))
@@ -280,12 +276,12 @@ static func _figure(c: Combatant, set_id: String, info: Dictionary, anim := "", 
 	_stack(img, _layer(set_id, "bare", "", anim, frame))
 	var kind := _kind(c.race_id)
 	for slot in WORN_ORDER:
-		for part in worn_layers(kind, c.gear(slot)):
+		for part in set_layers(set_id, kind, slot, c.gear(slot)):
 			_stack(img, _layer(set_id, part[0], part[1], anim, frame))
 	var head: Image = null
-	var head_art: Array = HEAD_ART[kind].get(str(GameData.item(c.gear("head")).get("look", "")), [])
-	if not head_art.is_empty():
-		head = _layer(set_id, head_art[0], head_art[1], anim, frame)
+	var head_parts := set_layers(set_id, kind, "head", c.gear("head"))
+	if not head_parts.is_empty():
+		head = _layer(set_id, head_parts[0][0], head_parts[0][1], anim, frame)
 	var looks: Array = info["hair"]
 	if not looks.is_empty():
 		var look: String = looks[posmod(c.hair_look, looks.size())]
@@ -555,13 +551,7 @@ static func missing_layers() -> Dictionary:
 			var race_id := _race_of(set_id)
 			if GameData.is_basic(id) and GameData.basic_pair(race_id).get(slot, "") != id:
 				continue  # nobody of this people is born in it, and it is never sold or looted
-			var kind := _kind(race_id)
-			var parts: Array
-			if slot == "head":
-				var look := str(GameData.item(id).get("look", ""))
-				parts = [HEAD_ART[kind][look]] if HEAD_ART.get(kind, {}).has(look) else []
-			else:
-				parts = worn_layers(kind, id)
+			var parts := set_layers(set_id, _kind(race_id), slot, id)
 			var lacking := "" if not parts.is_empty() else "nothing"
 			for part in parts:
 				var exists := ResourceLoader.exists("%s%s/%s.png" % [DIR, set_id, part[0]])
@@ -607,6 +597,8 @@ static func _race_of(set_id: String) -> String:
 
 ## The slots drawn on the body, bottom to top: trousers, then boots over them, then the chest piece.
 const WORN_ORDER := ["legs", "feet", "chest"]
+## The PixelLab slot each of our slots' layers are named after ("top-chainmail").
+const SLOT_PREFIX := {"chest": "top", "legs": "bottoms", "feet": "shoes", "head": "head"}
 
 
 ## The [layer, tint] pairs an item is drawn with on a body of this kind (BODY_ART), [] for none.
@@ -614,6 +606,28 @@ static func worn_layers(kind: String, id: String) -> Array:
 	if id == "":
 		return []
 	return BODY_ART.get(kind, {}).get(id, BODY_ART[""].get(id, []))
+
+
+## The layers a set draws an item with: its own layer when it has one (named "<slot>-<item>", e.g.
+## "top-chainmail", "head-closed-helmet": PixelLab art made for it, step 8d's missing gear) in place of a
+## recoloured stand-in from BODY_ART or HEAD_ART; the tables' untinted entries (an orc's bone armour for any
+## chest piece) are choices, not stand-ins, and stay. `slot` is the item's slot; for the head, `id` is the item.
+static func set_layers(set_id: String, kind: String, slot: String, id: String) -> Array:
+	if id == "":
+		return []
+	var parts: Array
+	var own_name := ""
+	if slot == "head":
+		var look := str(GameData.item(id).get("look", ""))
+		parts = [HEAD_ART[kind][look]] if HEAD_ART.get(kind, {}).has(look) else []
+		own_name = "head-" + look.replace("_", "-") if look != "" else ""
+	else:
+		parts = worn_layers(kind, id)
+		own_name = "%s-%s" % [SLOT_PREFIX.get(slot, slot), id.replace("_", "-")]
+	var stand_in := parts.is_empty() or parts.any(func(p): return str(p[1]) != "")
+	if stand_in and own_name != "" and ResourceLoader.exists("%s%s/%s.png" % [DIR, set_id, own_name]):
+		return [[own_name, ""]]
+	return parts
 
 
 ## Which table rows a race uses: its own, or the free peoples' ("").

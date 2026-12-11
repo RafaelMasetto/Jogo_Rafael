@@ -294,8 +294,8 @@ or just open `project.godot` in an installed Godot 4.7.
   and leather boots for the free peoples, hide leggings and fur boots for orcs, patched trousers and foot wraps
   for goblins, grave rags and rotted boots for the undead. They can be taken off (the figure shows bare legs),
   but no market sells or buys them and they never drop as loot. Leather leggings, mail chausses and hobnailed
-  boots are better, and the figure shows what is worn (the better ones are the basic pieces recoloured until
-  they have art).
+  boots are better, and the figure shows what is worn (humans in their own art; the other peoples in their basic
+  pieces recoloured until theirs is made).
 - **Bodies**: the body decides the slots. People have all seven; centaurs have no legs or feet to dress; beasts
   (wolves, spiders) change nothing and keep their fangs as a natural weapon. An item can be made to fit only some
   bodies.
@@ -951,7 +951,9 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script r
 (the folder also needs the master's rotation as `rest.png`; the step 10 tests in `art_source/pixellab/step10/`
 have it.)
 
-Some gear has no art yet, so it borrows the nearest layer, recoloured (`Paperdoll.BODY_ART` and `HEAD_ART`):
+**Humans (man and woman) have their own art for all the armour** (2026-12-11): leather cuirass, chainmail, plate,
+iron and closed helmets, leather leggings, mail chausses and hobnailed boots. On the other peoples some gear has no
+art yet, so it borrows the nearest layer, recoloured (`Paperdoll.BODY_ART` and `HEAD_ART`):
 leather, chainmail and plate are the gambeson in brown, grey rings and dark steel; the iron and closed helmets are
 the hood as a mail coif; leather leggings and mail chausses are the people's trousers in brown and grey rings, and
 hobnailed boots their boots in iron grey; the greatsword and the war axe are the undead ones turned to clean steel;
@@ -966,7 +968,12 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script r
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
 ```
 
-A new layer is used once a table in `Paperdoll` names it (or, for a weapon, its `"art"` in `GameData.WEAPONS`).
+A set's own layer named after the item replaces a recoloured stand-in by itself (`Paperdoll.set_layers`):
+`top-<item>` for the chest, `bottoms-` for the legs, `shoes-` for the feet and `head-<look>` for headwear, with `_`
+written as `-` (`top-chainmail`, `head-closed-helmet`); the tables' untinted entries, such as an orc's bone armour for
+any chest piece, are chosen looks and stay. Any other new layer is used once a table in `Paperdoll` names it (or,
+for a weapon, its `"art"` in `GameData.WEAPONS`). After new layers, run `tools/import_animations.gd` too, so they
+follow the idle, walk and recoil frames (see *Animated figures*).
 To check how every set looks in several outfits, with the hands marked:
 
 ```
@@ -974,8 +981,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script r
 ```
 
 To list the gear that still has no art of its own, by item and set, with what each borrows (the shopping list
-for the next PixelLab credits: leggings, chausses, hobnailed boots, the better armor and helmets, the shields and
-the accessory icons, drawn in the step 10 direction):
+for the next PixelLab credits: the armour, helmets, legs and feet of the non-human sets, the shields and the
+accessory icons, drawn in the step 10 direction; prices by group in `art_source/pixellab/variants.md`):
 
 ```
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/paperdoll_sheet.gd -- --missing

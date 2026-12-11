@@ -230,16 +230,24 @@
 			],
 			"items": {
 				"bottoms": [
+					"bottoms-leather-leggings",
+					"bottoms-mail-chausses",
 					"bottoms-wool-trousers"
 				],
 				"head": [
+					"head-closed-helmet",
+					"head-helmet",
 					"head-hood"
 				],
 				"shoes": [
+					"shoes-hobnailed-boots",
 					"shoes-leather-boots"
 				],
 				"top": [
-					"top-gambeson"
+					"top-chainmail",
+					"top-gambeson",
+					"top-leather-armor",
+					"top-plate-armor"
 				]
 			}
 		},
@@ -263,16 +271,24 @@
 			],
 			"items": {
 				"bottoms": [
+					"bottoms-leather-leggings",
+					"bottoms-mail-chausses",
 					"bottoms-wool-trousers"
 				],
 				"head": [
+					"head-closed-helmet",
+					"head-helmet",
 					"head-hood"
 				],
 				"shoes": [
+					"shoes-hobnailed-boots",
 					"shoes-leather-boots"
 				],
 				"top": [
-					"top-gambeson"
+					"top-chainmail",
+					"top-gambeson",
+					"top-leather-armor",
+					"top-plate-armor"
 				]
 			}
 		},

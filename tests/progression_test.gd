@@ -412,8 +412,22 @@ func _test_icons_and_missing_art() -> void:
 		_check(used.x >= 3 and used.y >= 3, "%s has an icon (%s)" % [id, used])
 	var missing := Paperdoll.missing_layers()
 	var sets := Paperdoll._sets().size()
+	# Group A of the missing gear (2026-12-11): the human man and woman have their own armour, helmets, legs and
+	# feet; the other sets still borrow (art_source/pixellab/variants.md).
+	var group_a := ["leather_armor", "chainmail", "plate_armor", "helmet", "closed_helmet", "leather_leggings", "mail_chausses", "hobnailed_boots"]
 	for id in ["leather_leggings", "mail_chausses", "hobnailed_boots"]:
-		_check(missing.has(id) and missing[id].size() == sets, "%s waits for art in every set" % id)
+		_check(missing.has(id) and missing[id].size() == sets - 2 and not missing[id].has("human_male") and not missing[id].has("human_female"),
+			"%s has its own art on humans and waits for it in the other sets" % id)
+	for id in group_a:
+		var slot := GameData.item_slot(id)
+		var parts := Paperdoll.set_layers("human_female", "", slot, id)
+		_check(parts.size() == 1 and str(parts[0][1]) == "" and str(parts[0][0]).ends_with(id.replace("_", "-")),
+			"a human draws %s with its own layer, not a recoloured stand-in (%s)" % [id, parts])
+		_check(not missing.has(id) or not missing[id].has("human_male"), "%s is no longer missing on the human man" % id)
+	_check(Paperdoll.set_layers("orc_male", "orc", "chest", "gambeson") == [["top-orc-bone-armor", ""]],
+		"an orc's chosen look (bone armour for any chest piece) is not replaced by a layer of the same name")
+	_check(Paperdoll.set_layers("dwarf_male", "", "chest", "chainmail") == [["top-gambeson", "mail"]],
+		"a set without its own chainmail still borrows the gambeson, recoloured")
 	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
 		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()

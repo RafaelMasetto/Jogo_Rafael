@@ -28,7 +28,12 @@ puts them in `assets/ui/skill_icons/` under the names below (`tools/cut_icon_she
   in its own cell and not touching the edges."*
 - If one icon is wrong, ask for that cell again by its number (left to right, top to bottom).
 - Each icon should **show the move, not only the weapon**: the blows are told apart by the motion (a cut, a
-  thrust, a chop from above), so a smear of motion or an impact mark helps.
+  thrust, a chop from above) and by **what the move does**: blood, sparks, splinters, dust, a dent.
+- **Each icon has its own accent colour** (the owner's ask, 2026-12-11: not all pale): blood red, spark orange,
+  wood-chip ochre, faded blue paint, brass gold, fletching green... listed in each cell below. If two icons come
+  out in the same colours, ask for one again: *"Cell N again, with [its accent] as the strong colour."*
+- If an icon comes out pale, washed out or faint: *"Cell N again, darker and with stronger contrast, the
+  [accent] bold and saturated against the dark background."*
 
 ## The style (the same as the skill icons')
 
@@ -36,32 +41,69 @@ puts them in `assets/ui/skill_icons/` under the names below (`tools/cut_icon_she
 > square cells separated by thin near-black lines. Each cell holds one emblem, centred, with a margin all round,
 > on a plain very dark charcoal background. Painted style: bold, simple silhouettes that read at a small size,
 > a dark outline around each object, detailed but restrained shading, a clear light side and shadow side, lit
-> by warm firelight from the upper left. Muted, weathered colours: worn iron, dark leather, dull brass, aged
-> wood, bone and soot; deep red only for blood or a war banner. Plain, worn mercenary gear, not heroic or
-> ornate; grim, bleak, weathered. No text, no letters, no numbers, no frames or borders inside the cells, no
-> glow effects, no people's faces in close-up.
+> by warm firelight from the upper left. The base colours are weathered: worn iron, dark leather, dull brass,
+> aged wood, bone and soot; **on top of that, each icon has one strong accent colour of its own** (named in its
+> cell): fresh blood spatter in deep crimson, a burst of orange sparks, flying ochre wood chips, faded blue
+> shield paint, green fletching, brass glints. The accent is bold and saturated, so the sixteen icons are told
+> apart by colour as well as by shape. Plain, worn mercenary gear, not heroic or ornate; grim, bleak, weathered,
+> violent. No text, no letters, no numbers, no frames or borders inside the cells, no magical glow, no people's
+> faces in close-up.
 
 ## Sheet A: the blows and the new actions
 
 > [the style above]
 >
-> The 16 icons, left to right, top to bottom. Each shows a combat move, with a pale smear for the motion:
-> 1. Slash: an arming sword cutting sideways, a curved pale smear behind the blade.
-> 2. Thrust: a leaf-headed spear driving straight forward, short speed lines behind the point.
-> 3. Chop: a hand axe coming down at an angle, a short pale arc behind its head.
-> 4. Downward strike: a heavy two-handed axe falling straight down onto a split log.
-> 5. Bash: a spiked wooden club swung sideways, a small burst of impact lines at its head.
-> 6. Stab: a dagger driven point-first downward, a drop of blood at the point.
-> 7. Shoot: an arrow in flight, fletching and all, with a faint straight trail behind it.
-> 8. Parry: two swords meeting edge to edge in a cross, a few sparks where they meet.
-> 9. Overhead cut: a greatsword raised high above, about to fall, a long pale arc from above.
-> 10. Spearwall: three spear points side by side, levelled forward like a fence.
-> 11. Sweep: a spear shaft sweeping low across the ground, a boot knocked off its feet above it.
-> 12. Hook shield: the bearded hook of an axe catching the rim of a round shield and pulling it aside.
-> 13. Daze: a mace's head striking an iron helmet, a ring of small stars and impact lines.
-> 14. Find the gap: a thin dagger slipping between two overlapping steel plates.
-> 15. Point blank: a crossbow seen from the front at close range, the bolt's point aimed straight at the viewer.
-> 16. Shield shove: a round shield pushed forward with force, a curved arrow showing the push.
+> The 16 icons, left to right, top to bottom. Each shows a combat move at the instant it lands or is caught, never
+> a weapon lying still, and each is built around its own accent colour:
+>
+> 1. **Slash** (accent: bright crimson). An arming sword with a plain cross-guard and a leather-wrapped grip,
+>    caught mid-swing from left to right, its blade tilted, a wide curved smear of motion behind the edge; from
+>    the tip a long arc of fresh crimson blood flies off in drops and streaks, following the swing.
+> 2. **Thrust** (accent: cold blue-white). A spear with a long leaf-shaped iron head and an ash shaft, driving
+>    straight at the upper right corner; the head is wet and gleaming with a hard cold blue-white glint along its
+>    edge, three straight speed lines behind it, and a single dark red drop flicking off the point.
+> 3. **Chop** (accent: ochre). A short bearded hand axe biting deep into the edge of a round wooden shield seen
+>    edge-on, the blow coming down at an angle; a spray of pale ochre wood chips and splinters bursting outward
+>    from the cut, a crack running down the planks.
+> 4. **Downward strike** (accent: dust brown and a red smear). A huge two-handed axe falling straight down, seen
+>    from the side, its long haft vertical, its broad crescent head buried in cracked earth at the bottom of the
+>    cell; a fan of brown dust and flung clods rising on both sides, a smear of red on the blade's top.
+> 5. **Bash** (accent: bone white). A heavy wooden club studded with iron nails, swung sideways from the right,
+>    meeting something hard: a star-shaped burst of white impact lines, and small white fragments like chipped
+>    bone or teeth scattering away from the point of impact, a few dark red flecks among them.
+> 6. **Stab** (accent: dark wine red). A narrow dagger held point-down in a gloved fist, driven straight down;
+>    from the point drip thick drops of very dark, almost black-red blood, and a small pool of it spreads at the
+>    bottom of the cell; a thin bright highlight down the blade.
+> 7. **Shoot** (accent: green). A long arrow in flight from lower left to upper right, its fletching three
+>    vivid dark-green dyed goose feathers, a bodkin point of dark iron, the shaft bending slightly; behind it a
+>    faint straight trail cutting through the air and a few torn green threads from the feathers.
+> 8. **Parry** (accent: orange sparks). Two swords meeting in a cross at the centre, one blade from the lower
+>    left, one from the lower right, edge biting into edge; a bright fountain of orange and yellow sparks bursting
+>    from the point where they meet, a small nick of bright steel on one edge.
+> 9. **Overhead cut** (accent: rust red). A long two-handed greatsword raised high above, seen at the top of its
+>    swing, about to fall; its blade streaked with dried rust-red blood from earlier fights, a long heavy curved
+>    arc of motion sweeping down from above, the weight of it obvious.
+> 10. **Spearwall** (accent: deep red pennants). Three spear points side by side, levelled forward toward the
+>    viewer like the teeth of a fence, ash shafts going back in perspective; small torn deep-red cloth pennants
+>    tied below each head, the iron points sharp and close together.
+> 11. **Sweep** (accent: mud brown). A spear shaft swung low and flat across the bottom of the cell, hitting a
+>    leg at the ankle; above it a booted foot kicked up off the ground into the air, clods of brown mud and water
+>    flying from the sole, a curved line of motion under the shaft.
+> 12. **Hook shield** (accent: faded blue). The bearded hook of an axe catching the rim of a round shield from
+>    behind and wrenching it aside; the shield's face painted in faded, chipped blue and off-white quarters, its
+>    rim splintering where the hook bites, a short pull line showing it being dragged away.
+> 13. **Daze** (accent: yellow). A flanged iron mace head striking the side of a round iron helmet, the helmet
+>    dented deep at the point of impact and tilting away; a ring of small yellow-white stars and short impact
+>    lines circling the helmet, the ringing of the blow almost visible.
+> 14. **Find the gap** (accent: thin bright red). A slim stiletto sliding point-first into the narrow seam
+>    between two overlapping steel plates of armour, seen close; from the seam a single thin bright-red line of
+>    blood runs down the polished plate, the only colour on the cold grey metal.
+> 15. **Point blank** (accent: brass gold). A heavy crossbow seen straight from the front at very close range,
+>    its bow arms spreading wide, the taut string, the square iron head of the bolt aimed right at the viewer in
+>    the centre; brass fittings on the stock catching gold firelight, a wisp of dust in front of it.
+> 16. **Shield shove** (accent: ochre and black paint). A round wooden shield painted with a faded ochre and
+>    black chevron, rammed forward hard toward the right, its iron boss leading; a burst of dust and a strong
+>    curved motion arc behind it, and at the right edge a foot stumbling backwards off balance.
 
 ## The names to cut it into
 

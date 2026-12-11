@@ -69,7 +69,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
 		"ranged": false,
-		"price": 80, "sprite": "sword", "art": "short_sword",
+		"fatigue": 4, "price": 80, "sprite": "sword", "art": "short_sword",
 		"desc": "Balanced and accurate. Standing still, you can strike twice in a turn.",
 	},
 	"broadsword": {
@@ -80,7 +80,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
 		"ranged": false,
-		"price": 300, "sprite": "broadsword", "art": "short_sword",
+		"fatigue": 5, "price": 300, "sprite": "broadsword", "art": "short_sword",
 		"desc": "Quality steel: more damage, as quick as a common sword.",
 	},
 	"spear": {
@@ -91,7 +91,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
 		"ranged": false,
-		"price": 60, "sprite": "spear", "art": "spear",
+		"fatigue": 4, "price": 60, "sprite": "spear", "art": "spear",
 		"desc": "Reaches 2 tiles: attacks from behind an ally in the front line. Can be used with a shield.",
 	},
 	"war_spear": {
@@ -104,7 +104,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true,
 		"actions": ["thrust", "spearwall", "sweep"],
-		"price": 260, "sprite": "war_spear", "art": "spear",
+		"fatigue": 10, "price": 260, "sprite": "war_spear", "art": "spear",
 		"desc": "Broad steel head, two-handed. Reaches 2 tiles.",
 	},
 	"axe": {
@@ -115,7 +115,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
 		"ranged": false,
-		"price": 70, "sprite": "axe", "art": "hand_axe",
+		"fatigue": 5, "price": 70, "sprite": "axe", "art": "hand_axe",
 		"desc": "Heavy blows, but less accurate.",
 	},
 	"war_axe": {
@@ -128,7 +128,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true, "ignores_shield": true,
 		"actions": ["downward_strike", "roundhouse"],
-		"price": 280, "sprite": "war_axe", "art": "war_axe",
+		"fatigue": 14, "price": 280, "sprite": "war_axe", "art": "war_axe",
 		"desc": "Two-handed. Splits shields: the target's shield defense does not count. Slow and hard to land.",
 	},
 	"woodcutter_axe": {
@@ -141,7 +141,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true,
 		"actions": ["downward_strike", "roundhouse"],
-		"price": 60, "sprite": "war_axe", "art": "undead_bearded_axe", "art_tint": "iron",
+		"fatigue": 12, "price": 60, "sprite": "war_axe", "art": "undead_bearded_axe", "art_tint": "iron",
 		"desc": "A felling axe from the woodpile: two-handed, cheap and heavy, and it swings wide.",
 	},
 	"bow": {
@@ -153,7 +153,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": true,
 		"two_handed": true,
-		"price": 70, "sprite": "bow", "art": "shortbow",
+		"fatigue": 4, "price": 70, "sprite": "bow", "art": "shortbow",
 		"desc": "Shoots from 2 to 6 tiles. Loses accuracy from 4 tiles on.",
 	},
 	"longbow": {
@@ -165,7 +165,7 @@ const WEAPONS := {
 		"hit_bonus": 5,
 		"ranged": true,
 		"two_handed": true,
-		"price": 280, "sprite": "longbow", "art": "shortbow",
+		"fatigue": 5, "price": 280, "sprite": "longbow", "art": "shortbow",
 		"desc": "Shoots from 2 to 7 tiles, with more force. Loses accuracy from 4 tiles on.",
 	},
 	"greatsword": {
@@ -178,7 +178,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true,
 		"actions": ["slash", "overhead_cut"],
-		"price": 360, "sprite": "greatsword", "art": "greatsword",
+		"fatigue": 14, "price": 360, "sprite": "greatsword", "art": "greatsword",
 		"desc": "Two-handed sword: huge, accurate blows, but slow.",
 	},
 	"dagger": {
@@ -189,7 +189,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 10,
 		"ranged": false,
-		"price": 40, "sprite": "dagger", "art": "dagger",
+		"fatigue": 2, "price": 40, "sprite": "dagger", "art": "dagger",
 		"desc": "Quick and cheap: 3 AP a stab. Each blow is weak, so armor takes more off it.",
 	},
 	"club": {
@@ -200,7 +200,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
 		"ranged": false,
-		"price": 30, "sprite": "club", "art": "club",
+		"fatigue": 4, "price": 30, "sprite": "club", "art": "club",
 		"desc": "A cudgel of hard wood. Cheap, and it does the job.",
 	},
 	"cleaver": {
@@ -211,7 +211,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
 		"ranged": false,
-		"price": 50, "sprite": "cleaver", "art": "cleaver",
+		"fatigue": 4, "price": 50, "sprite": "cleaver", "art": "cleaver",
 		"desc": "A butcher's cleaver taken to war. Cheap and brutal.",
 	},
 	"hammer": {
@@ -223,7 +223,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": false,
 		"pierce": 1,
-		"price": 90, "sprite": "club", "art": "hammer",
+		"fatigue": 6, "price": 90, "sprite": "club", "art": "hammer",
 		"desc": "Its head punches through mail. Ignores 1 point of armor.",
 	},
 	"flail": {
@@ -235,7 +235,7 @@ const WEAPONS := {
 		"hit_bonus": -5,
 		"ranged": false,
 		"ignores_shield": true,
-		"price": 130, "sprite": "club", "art": "flail",
+		"fatigue": 7, "price": 130, "sprite": "club", "art": "flail",
 		"desc": "The chain swings around shields: the target's shield defense does not count. Clumsy.",
 	},
 	"crossbow": {
@@ -248,7 +248,7 @@ const WEAPONS := {
 		"ranged": true,
 		"two_handed": true,
 		"pierce": 2,
-		"price": 180, "sprite": "bow", "art": "crossbow",
+		"fatigue": 8, "price": 180, "sprite": "bow", "art": "crossbow",
 		"desc": "Shoots from 2 to 6 tiles. Slow to reload, but the bolt hits hard and ignores 2 points of armor.",
 	},
 	# ---- Faction weapons: carried by orcs, goblins and the undead. "loot_only": markets never sell them,
@@ -261,7 +261,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
 		"ranged": false,
-		"price": 90, "sprite": "cleaver", "art": "orc_cleaver", "loot_only": true,
+		"fatigue": 6, "price": 90, "sprite": "cleaver", "art": "orc_cleaver", "loot_only": true,
 		"desc": "A slab of black iron with an edge. Hits hard, misses often.",
 	},
 	"orc_axe": {
@@ -272,7 +272,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
 		"ranged": false,
-		"price": 120, "sprite": "axe", "art": "orc_axe", "loot_only": true,
+		"fatigue": 7, "price": 120, "sprite": "axe", "art": "orc_axe", "loot_only": true,
 		"desc": "A crescent of crude iron on a thick haft. Heavier than a common axe.",
 	},
 	"spiked_club": {
@@ -284,7 +284,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": false,
 		"pierce": 1,
-		"price": 45, "sprite": "club", "art": "orc_spiked_club", "loot_only": true,
+		"fatigue": 5, "price": 45, "sprite": "club", "art": "orc_spiked_club", "loot_only": true,
 		"desc": "Iron spikes driven through a knotted club. Ignores 1 point of armor.",
 	},
 	"horn_bow": {
@@ -296,7 +296,7 @@ const WEAPONS := {
 		"hit_bonus": -5,
 		"ranged": true,
 		"two_handed": true,
-		"price": 120, "sprite": "bow", "art": "orc_horn_bow", "loot_only": true,
+		"fatigue": 5, "price": 120, "sprite": "bow", "art": "orc_horn_bow", "loot_only": true,
 		"desc": "A short orc bow of horn and sinew: a heavy pull, a heavy arrow. Shoots from 2 to 6 tiles.",
 	},
 	"goblin_shiv": {
@@ -307,7 +307,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 10,
 		"ranged": false,
-		"price": 25, "sprite": "dagger", "art": "goblin_shiv", "loot_only": true,
+		"fatigue": 2, "price": 25, "sprite": "dagger", "art": "goblin_shiv", "loot_only": true,
 		"desc": "A jagged little blade. Quick: three stabs a turn standing still.",
 	},
 	"goblin_spear": {
@@ -318,7 +318,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
 		"ranged": false,
-		"price": 35, "sprite": "spear", "art": "goblin_spear", "loot_only": true,
+		"fatigue": 3, "price": 35, "sprite": "spear", "art": "goblin_spear", "loot_only": true,
 		"desc": "A crooked pole with a scrap-iron point. Reaches 2 tiles.",
 	},
 	"goblin_sickle": {
@@ -329,7 +329,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
 		"ranged": false,
-		"price": 30, "sprite": "dagger", "art": "goblin_sickle", "loot_only": true,
+		"fatigue": 2, "price": 30, "sprite": "dagger", "art": "goblin_sickle", "loot_only": true,
 		"desc": "A rusty reaping hook, sharpened for throats. 3 AP a cut.",
 	},
 	"goblin_bow": {
@@ -341,7 +341,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": true,
 		"two_handed": true,
-		"price": 35, "sprite": "bow", "art": "goblin_bow", "loot_only": true,
+		"fatigue": 3, "price": 35, "sprite": "bow", "art": "goblin_bow", "loot_only": true,
 		"desc": "A small bow strung with gut. Weak, but quick to draw. Shoots from 2 to 5 tiles.",
 	},
 	"rusted_sword": {
@@ -352,7 +352,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
 		"ranged": false,
-		"price": 30, "sprite": "sword", "art": "undead_rusted_sword", "loot_only": true,
+		"fatigue": 4, "price": 30, "sprite": "sword", "art": "undead_rusted_sword", "loot_only": true,
 		"desc": "An old grave-sword, pitted with rust. Still cuts.",
 	},
 	"old_spear": {
@@ -363,7 +363,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
 		"ranged": false,
-		"price": 30, "sprite": "spear", "art": "undead_old_spear", "loot_only": true,
+		"fatigue": 4, "price": 30, "sprite": "spear", "art": "undead_old_spear", "loot_only": true,
 		"desc": "A spear from a barrow, its shaft black with age. Reaches 2 tiles.",
 	},
 	"bearded_axe": {
@@ -375,7 +375,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": false,
 		"ignores_shield": true,
-		"price": 170, "sprite": "axe", "art": "undead_bearded_axe", "loot_only": true,
+		"fatigue": 6, "price": 170, "sprite": "axe", "art": "undead_bearded_axe", "loot_only": true,
 		"desc": "An old northern axe whose long beard hooks shields aside: the target's shield defense does not count.",
 	},
 	"flanged_mace": {
@@ -387,7 +387,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": false,
 		"pierce": 2,
-		"price": 180, "sprite": "club", "art": "undead_flanged_mace", "loot_only": true,
+		"fatigue": 7, "price": 180, "sprite": "club", "art": "undead_flanged_mace", "loot_only": true,
 		"desc": "Iron flanges that crush through mail. Ignores 2 points of armor.",
 	},
 	# ---- Natural weapons (beasts): never dropped, sold or worn by the company.
@@ -457,44 +457,45 @@ const WEAPONS := {
 }
 
 ## Body armor ("chest"), helmets ("head") and shields ("left_hand"). The armor of each piece is added up and
-## taken off the damage received. "weight" lowers Initiative (who acts first).
+## taken off the damage received. "fatigue" (step 19b, was "weight") lowers the wearer's fatigue pool (see
+## Combatant.max_fatigue); weapons have one too; accessories never do. It no longer lowers Initiative.
 ## "look" is the helmet's appearance (see PixelArt.unit_texture).
 ## Body armor "type": "light" or "heavy", for the skill tree (no body armor counts as light).
 const ARMORS := {
-	"gambeson": {"slot": "chest", "name": "Padded gambeson", "type": "light", "armor": 1, "weight": 0, "price": 40},
-	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 2, "weight": 3, "price": 100},
-	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "heavy", "armor": 3, "weight": 6, "price": 230},
-	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 5, "weight": 12, "price": 480},
-	"hood": {"slot": "head", "name": "Hood", "armor": 0, "weight": 0, "price": 10, "look": "hood"},
-	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 1, "weight": 1, "price": 80, "look": "helmet"},
-	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 2, "weight": 3, "price": 220, "look": "closed_helmet"},
+	"gambeson": {"slot": "chest", "name": "Padded gambeson", "type": "light", "armor": 1, "fatigue": 2, "price": 40},
+	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 2, "fatigue": 6, "price": 100},
+	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "heavy", "armor": 3, "fatigue": 12, "price": 230},
+	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 5, "fatigue": 22, "price": 480},
+	"hood": {"slot": "head", "name": "Hood", "armor": 0, "fatigue": 0, "price": 10, "look": "hood"},
+	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 1, "fatigue": 3, "price": 80, "look": "helmet"},
+	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 2, "fatigue": 6, "price": 220, "look": "closed_helmet"},
 	# Shields: add "defense" to Defense and "ranged_defense" to Ranged Def.
 	# Only with a one-handed weapon (see "two_handed" on the weapons).
 	# The buckler (step 17c): small, iron, held in the fist; it brings the Shield bash but no wall.
-	"buckler": {"slot": "left_hand", "name": "Buckler", "armor": 0, "defense": 5, "ranged_defense": 5, "weight": 2, "price": 50, "look": "buckler", "actions": ["shield_bash"]},
-	"wooden_shield": {"slot": "left_hand", "name": "Wooden shield", "armor": 0, "defense": 10, "ranged_defense": 10, "weight": 4, "price": 60, "look": "wooden"},
-	"reinforced_shield": {"slot": "left_hand", "name": "Reinforced shield", "armor": 0, "defense": 15, "ranged_defense": 20, "weight": 7, "price": 250, "look": "reinforced"},
+	"buckler": {"slot": "left_hand", "name": "Buckler", "armor": 0, "defense": 5, "ranged_defense": 5, "fatigue": 3, "price": 50, "look": "buckler", "actions": ["shield_bash"]},
+	"wooden_shield": {"slot": "left_hand", "name": "Wooden shield", "armor": 0, "defense": 10, "ranged_defense": 10, "fatigue": 6, "price": 60, "look": "wooden"},
+	"reinforced_shield": {"slot": "left_hand", "name": "Reinforced shield", "armor": 0, "defense": 15, "ranged_defense": 20, "fatigue": 12, "price": 250, "look": "reinforced"},
 	# Legs and feet. "basic": the clothes everyone is born in (each race's pair, see RACES "legs" and "feet"):
 	# weightless, no armor, never in a market or the loot, and no market buys them.
-	"wool_trousers": {"slot": "legs", "name": "Wool trousers", "armor": 0, "weight": 0, "price": 0, "basic": true},
-	"leather_boots": {"slot": "feet", "name": "Leather boots", "armor": 0, "weight": 0, "price": 0, "basic": true},
-	"hide_leggings": {"slot": "legs", "name": "Hide leggings", "armor": 0, "weight": 0, "price": 0, "basic": true},
-	"fur_boots": {"slot": "feet", "name": "Fur boots", "armor": 0, "weight": 0, "price": 0, "basic": true},
-	"patched_trousers": {"slot": "legs", "name": "Patched trousers", "armor": 0, "weight": 0, "price": 0, "basic": true},
-	"foot_wraps": {"slot": "feet", "name": "Foot wraps", "armor": 0, "weight": 0, "price": 0, "basic": true},
-	"grave_rags": {"slot": "legs", "name": "Grave rags", "armor": 0, "weight": 0, "price": 0, "basic": true},
-	"rotted_boots": {"slot": "feet", "name": "Rotted boots", "armor": 0, "weight": 0, "price": 0, "basic": true},
+	"wool_trousers": {"slot": "legs", "name": "Wool trousers", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
+	"leather_boots": {"slot": "feet", "name": "Leather boots", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
+	"hide_leggings": {"slot": "legs", "name": "Hide leggings", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
+	"fur_boots": {"slot": "feet", "name": "Fur boots", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
+	"patched_trousers": {"slot": "legs", "name": "Patched trousers", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
+	"foot_wraps": {"slot": "feet", "name": "Foot wraps", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
+	"grave_rags": {"slot": "legs", "name": "Grave rags", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
+	"rotted_boots": {"slot": "feet", "name": "Rotted boots", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
 	# Better ones: in the markets, the loot and on strong warbands (UPGRADES).
-	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 1, "weight": 1, "price": 70},
-	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 2, "weight": 5, "price": 200},
-	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 1, "weight": 2, "price": 60},
+	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 1, "fatigue": 2, "price": 70},
+	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 2, "fatigue": 8, "price": 200},
+	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 1, "fatigue": 3, "price": 60},
 	# Accessories: "bonus" adds to stats (read by Combatant.current_resolve() and current_initiative()).
 	# "rare": seldom in a market, and never in a village's. "look": the icon drawn (PixelArt.item_texture).
-	"bone_amulet": {"slot": "accessory", "name": "Bone amulet", "armor": 0, "weight": 0, "price": 140, "rare": true,
+	"bone_amulet": {"slot": "accessory", "name": "Bone amulet", "armor": 0, "price": 140, "rare": true,
 		"bonus": {"resolve": 10}, "look": "amulet"},
-	"silver_ring": {"slot": "accessory", "name": "Silver ring", "armor": 0, "weight": 0, "price": 160, "rare": true,
+	"silver_ring": {"slot": "accessory", "name": "Silver ring", "armor": 0, "price": 160, "rare": true,
 		"bonus": {"initiative": 10}, "look": "ring"},
-	"bronze_medallion": {"slot": "accessory", "name": "Bronze medallion", "armor": 0, "weight": 0, "price": 280, "rare": true,
+	"bronze_medallion": {"slot": "accessory", "name": "Bronze medallion", "armor": 0, "price": 280, "rare": true,
 		"bonus": {"resolve": 15, "initiative": 5}, "look": "medallion"},
 }
 ## The stats an item "bonus" may raise.
@@ -1096,8 +1097,14 @@ const COMMON_TRAITS := 2
 const FAVORED_RACE_MULT := 4
 ## Gallop (centaurs): free tiles at the start of each turn.
 const GALLOP_FREE_STEPS := 2
-## Flight (winged): maximum body armor weight to be able to fly (leather = 3).
-const FLIGHT_MAX_ARMOR_WEIGHT := 3
+## Flight (winged): maximum body armor fatigue to be able to fly (leather = 6; was weight 3 before step 19b).
+const FLIGHT_MAX_ARMOR_FATIGUE := 6
+## Step 19b: the fatigue pool (Combatant.max_fatigue) is Endurance minus the gear's fatigue, never below this.
+const MIN_FATIGUE_POOL := 30
+## Step 19b: the weight items had before it, for the oldest saves' Initiative (version 1 and 3, whose Initiative
+## was stored with the weight already taken off; see Combatant.from_dict).
+const OLD_GEAR_WEIGHT := {"gambeson": 0, "leather_armor": 3, "chainmail": 6, "plate_armor": 12, "hood": 0, "helmet": 1,
+	"closed_helmet": 3, "wooden_shield": 4, "reinforced_shield": 7, "buckler": 2}
 ## Nimble (goblins): taken off the chance to hit them with a free attack.
 const NIMBLE_DODGE := 15
 
@@ -1288,7 +1295,7 @@ const SKILLS := {
 	"light_step": {"branch": "light_armor", "tier": 2, "name": "Light step", "desc": "In light armor, the first tile they move each turn is free.", "mods": {"free_steps": 1}},
 	"quick_reflexes": {"branch": "light_armor", "tier": 3, "name": "Quick reflexes", "desc": "+15 Initiative in light armor.", "mods": {"initiative": 15}},
 	# Heavy armor
-	"broad_back": {"branch": "heavy_armor", "tier": 1, "name": "Broad back", "desc": "Gear weight takes only half as much Initiative."},
+	"broad_back": {"branch": "heavy_armor", "tier": 1, "name": "Broad back", "desc": "Body armor takes only half as much off their fatigue pool."},
 	"unyielding": {"branch": "heavy_armor", "tier": 2, "name": "Unyielding", "desc": "+10 Resolve in heavy armor.", "mods": {"resolve": 10}},
 	"iron_hide": {"branch": "heavy_armor", "tier": 3, "name": "Iron hide", "desc": "+2 armor in heavy armor.", "mods": {"armor": 2}},
 	# Shields
@@ -1617,7 +1624,7 @@ static func _actions_text(id: String) -> String:
 	return "; " + Loc.t("actions: %s") % ", ".join(names) if not names.is_empty() else ""
 
 
-## Short item summary: "damage 10-16, 4 AP", "armor 3, weight 6" or "defense +10, ..."; a weapon's and a shield's
+## Short item summary: "damage 10-16, 4 AP", "armor 3, fatigue 12" or "defense +10, ..."; a weapon's and a shield's
 ## end with their actions.
 static func item_summary(id: String) -> String:
 	if WEAPONS.has(id):
@@ -1628,6 +1635,8 @@ static func item_summary(id: String) -> String:
 			parts.append(Loc.t("range %d-%d") % [w["min_range"], w["max_range"]])
 		if w.get("two_handed", false):
 			parts.append(Loc.t("two-handed"))
+		if int(w.get("fatigue", 0)) > 0:
+			parts.append(Loc.t("fatigue %d") % int(w["fatigue"]))
 		return ", ".join(parts) + _actions_text(id)
 	var a := item(id)
 	if a.is_empty():
@@ -1635,8 +1644,8 @@ static func item_summary(id: String) -> String:
 	if a["slot"] == "accessory":
 		return bonus_text(id)
 	if a["slot"] == "left_hand":
-		return Loc.t("defense +%d, ranged +%d, weight %d") % [a["defense"], a["ranged_defense"], a["weight"]] + _actions_text(id)
-	var text := Loc.t("armor %d, weight %d") % [a["armor"], a["weight"]]
+		return Loc.t("defense +%d, ranged +%d, fatigue %d") % [a["defense"], a["ranged_defense"], int(a.get("fatigue", 0))] + _actions_text(id)
+	var text := Loc.t("armor %d, fatigue %d") % [a["armor"], int(a.get("fatigue", 0))]
 	if a.has("type"):
 		text = (Loc.t("light armor") if a["type"] == "light" else Loc.t("heavy armor")) + ", " + text
 	return text

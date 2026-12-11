@@ -40,10 +40,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **Its design is settled** (four rounds with the owner; the XP keeps getting dearer at veteran levels, the rest
   as drafted), ready for code once step 19 is done. **The owner moved step 19, fatigue, before step 18's code**
   (2026-12-11). **19a, Endurance, is done** (2026-12-11, save version 29): the eighth stat, rolled by background
-  and race, on the level up, the sheet and the tavern; it does nothing in battle yet. **Next: 19b, the gear's
-  fatigue penalty** (`weight` becomes `fatigue`, weapons and shields get one, Initiative stops losing gear weight,
-  Broad back reworked; `docs/fatigue_and_injuries.md`, its open questions 1 and 2 are for 19c). Worth a look in
-  play: the tavern's line with Endurance, and an old save loading.
+  and race, on the level up, the sheet and the tavern; it does nothing in battle yet. **19b, the gear's fatigue
+  penalty, is done too** (2026-12-11, no new save version): every item but accessories has a fatigue, the pool is
+  Endurance less it (on the sheet), Initiative no longer loses gear weight, Broad back halves the body armor's share.
+  **Next: 19c, fatigue in battle** (`docs/fatigue_and_injuries.md`; settle its open questions 1 and 2 with the owner
+  first: Catch breath next to an enemy, and all or half of the fatigue off Initiative). Worth a look in play: the
+  tavern's line with Endurance, an old save loading, the pool on the sheet, and battles now that the heavily armored
+  act sooner. The battle input test's icon check fails while the 17f icons sit uncommitted in the folder (another
+  session's work, 2026-12-11: the Bash button shows its new picture, not the club's); it passes without them.
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -98,6 +102,23 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 19b: the gear's fatigue** (2026-12-11, no new save version: no saved field changed; design in
+  `docs/fatigue_and_injuries.md`): every item's `weight` became `fatigue`, with the design's values (gambeson 2,
+  leather 6, chainmail 12, plate 22; helmets 3 and 6; buckler 3, wooden shield 6, reinforced 12; leggings 2,
+  chausses 8, hobnailed boots 3), and every weapon has one too (dagger 2, sword 4, war hammer 6, crossbow 8,
+  greatsword and war axe 14...); accessories and natural weapons none.
+  - The **fatigue pool** (`Combatant.max_fatigue`): Endurance less the gear's fatigue, never below 30
+    (`GameData.MIN_FATIGUE_POOL`). It does nothing in battle until 19c.
+  - **Initiative no longer loses gear weight**: everyone in armor acts sooner than before (the fatigue built up will
+    slow them in 19c). The oldest saves (versions 1 and 3) still get their old weight back on Initiative, from
+    `GameData.OLD_GEAR_WEIGHT`.
+  - **Broad back**: body armor takes only half as much off the pool (only in chainmail or plate, as its branch).
+  - **Flight**: the winged fly in body armor of fatigue 6 or less (leather), as before.
+  - Texts: every item's line says its fatigue ("armor 3, fatigue 12"); the sheet shows "Endurance 92 (pool 72)",
+    and Endurance's tooltip says what the gear takes, Broad back's share and the floor; both languages.
+  - Tests: progression (`_test_gear_fatigue`: every item's fatigue and their order, the pool and its floor,
+    Initiative, Broad back, flight, the texts, a version 1 save), and the old weight checks in progression and
+    combat turned to fatigue. Window shots: company and market at 16:9 and 1366x768 in both languages.
 - **Step 19a: Endurance** (2026-12-11, save version 29; design in `docs/fatigue_and_injuries.md`): the eighth stat,
   the effort a fighter can give before tiring, which will set their fatigue in 19c (it does nothing in battle yet).
   - Rolled at birth in the background's `"endurance"` range (78-92 for beggars, monks and thieves up to 95-110 for
@@ -1248,8 +1269,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     19a and 19b could come before it:
     - ~~**19a. Endurance**~~ Done (see *Done*): the eighth stat, rolled by background and race, in the level-up's
       roll, on the sheet; kits roll it in ranges; save version 29 (old saves roll it);
-    - **19b. The gear's fatigue penalty**: `weight` becomes `fatigue` and weapons and shields get one; Initiative
-      no longer loses gear weight; Broad back reworked; README tables;
+    - ~~**19b. The gear's fatigue penalty**~~ Done (see *Done*): `weight` becomes `fatigue` and weapons and shields
+      get one; Initiative no longer loses gear weight; Broad back reworked; README tables;
     - **19c. Fatigue in battle**: the costs of steps and actions, +15 a turn, Catch breath, greyed-out actions
       when too tired, exhaustion, Initiative minus fatigue, the fatigue bar, sheet and tooltips;
     - **19d. The AI and the skills**: enemies plan with fatigue; the undead never tire; first fatigue skills;

@@ -110,6 +110,7 @@ func _test_skill_tree() -> void:
 	_test_traits()
 	_test_prowess()
 	_test_endurance()
+	_test_gear_fatigue()
 	_test_kit_levels()
 	_test_kit_skills()
 	_test_more_skills()
@@ -144,8 +145,7 @@ func _test_skill_tree() -> void:
 	s.set_gear("chest", "leather_armor")
 	_check(s.total_armor() == armor - 3 + 2 - 2, "leather: armor 2 and no iron hide")
 	_check(s.skill_mod("defense") == 10 and s.skill_mod("ranged_defense") == 5, "leather: parry + dodge")
-	var init := s.initiative - s.weight_penalty()
-	_check(s.current_initiative() == init + 15, "quick reflexes: +15 Initiative in light armor")
+	_check(s.current_initiative() == s.initiative + 15, "quick reflexes: +15 Initiative in light armor")
 	s.unequip("chest")
 	_check(s.armor_type() == "light" and s.skill_active("dodge"), "no body armor counts as light")
 	s.set_gear("right_hand", "crossbow")
@@ -168,8 +168,10 @@ func _test_gear() -> void:
 	for slot in ["right_hand", "chest", "head", "left_hand"]:
 		m.set_gear(slot, str(GameData.KITS["swordsman"][slot]))
 	_check(m.gear("right_hand") == "sword" and m.gear("chest") == "chainmail" and m.gear("head") == "helmet" and m.gear("left_hand") == "wooden_shield", "the class's starting gear")
-	_check(m.total_armor() == 4 and m.gear_weight() == 11, "armor 4 and weight 11 (chainmail + helmet + shield)")
-	_check(m.current_initiative() == m.initiative - 11, "weight takes off initiative")
+	_check(m.total_armor() == 4 and m.gear_fatigue() == 25, "armor 4 and fatigue 25 (sword 4 + chainmail 12 + helmet 3 + shield 6)")
+	_check(m.current_initiative() == m.initiative + m.skill_mod("initiative") + m.gear_bonus("initiative"),
+		"the gear takes nothing off Initiative (step 19b)")
+	_check(m.max_fatigue() == maxi(GameData.MIN_FATIGUE_POOL, m.endurance - m.fatigue_penalty()), "the fatigue pool: Endurance less the gear's fatigue")
 
 	Game.stash.append("broadsword")
 	_check(Game.equip_from_stash(m, 0), "equip from the stash")
@@ -180,7 +182,7 @@ func _test_gear() -> void:
 	_check(not Game.unequip_to_stash(m, "head"), "does not remove what is not worn")
 	Game.stash.append("plate_armor")
 	_check(Game.equip_from_stash(m, Game.stash.find("plate_armor")) and m.gear("chest") == "plate_armor", "put on plate armor")
-	_check(m.total_armor() == 5 and m.current_initiative() == m.initiative - 16, "plate: armor 5, weight 16 (with the shield)")
+	_check(m.total_armor() == 5 and m.gear_fatigue() == 33, "plate: armor 5, fatigue 33 (broadsword 5, plate 22, shield 6)")
 	_check(not Game.equip_from_stash(m, 99), "an invalid index does not equip")
 
 	var rng := RandomNumberGenerator.new()
@@ -262,15 +264,15 @@ func _test_legs_and_feet() -> void:
 	for id in GameData.ARMORS:
 		var a: Dictionary = GameData.ARMORS[id]
 		if GameData.is_basic(id):
-			_check(["legs", "feet"].has(a["slot"]) and int(a["armor"]) == 0 and int(a["weight"]) == 0, "%s: basic, weightless, no armor" % id)
+			_check(["legs", "feet"].has(a["slot"]) and int(a["armor"]) == 0 and int(a["fatigue"]) == 0, "%s: basic, no fatigue, no armor" % id)
 	for race_id in GameData.RACES:
 		var pair := GameData.basic_pair(race_id)
 		_check(GameData.item_slot(pair["legs"]) == "legs" and GameData.item_slot(pair["feet"]) == "feet"
 			and GameData.is_basic(pair["legs"]) and GameData.is_basic(pair["feet"]), "%s: a basic pair of legs and feet" % race_id)
-	var stats := {"leather_leggings": [1, 1], "mail_chausses": [2, 5], "hobnailed_boots": [1, 2]}
+	var stats := {"leather_leggings": [1, 2], "mail_chausses": [2, 8], "hobnailed_boots": [1, 3]}
 	for id in stats:
-		_check(GameData.item(id)["armor"] == stats[id][0] and GameData.item(id)["weight"] == stats[id][1] and not GameData.is_basic(id),
-			"%s: armor %d, weight %d" % [id, stats[id][0], stats[id][1]])
+		_check(GameData.item(id)["armor"] == stats[id][0] and GameData.item(id)["fatigue"] == stats[id][1] and not GameData.is_basic(id),
+			"%s: armor %d, fatigue %d" % [id, stats[id][0], stats[id][1]])
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
@@ -285,13 +287,13 @@ func _test_legs_and_feet() -> void:
 	_check(Combatant.create("spearman", rng, false, "centaur").gear("legs") == "", "a centaur wears no trousers")
 	_check(Combatant.create("wolf", rng, true).equipment.keys() == ["right_hand"], "a wolf wears nothing")
 
-	# The pieces count: armor and weight over every slot.
+	# The pieces count: armor and fatigue over every slot.
 	var m := Combatant.create("archer", rng, false)
 	var armor := m.total_armor()
-	var weight := m.gear_weight()
+	var fatigue := m.gear_fatigue()
 	m.equip("mail_chausses")
 	m.equip("hobnailed_boots")
-	_check(m.total_armor() == armor + 3 and m.gear_weight() == weight + 7, "chausses and hobnailed boots: +3 armor, +7 weight")
+	_check(m.total_armor() == armor + 3 and m.gear_fatigue() == fatigue + 11, "chausses and hobnailed boots: +3 armor, +11 fatigue")
 	_check(Game.unequip_to_stash(m, "feet") and m.gear("feet") == "", "boots can be taken off")
 	var upgraded := Combatant.create("raider", rng, true)
 	upgraded.upgrade_gear(rng, 1.0)
@@ -596,7 +598,9 @@ func _test_saves() -> void:
 	var cls: Dictionary = GameData.KITS["swordsman"]
 	_check(first.background_id == "retired_mercenary" and first.kit_id == "", "an old swordsman is a retired mercenary now")
 	_check(first.gear("chest") == cls["chest"] and first.gear("head") == cls["head"] and first.gear("left_hand") == cls.get("left_hand", ""), "an old save gets the class's gear")
-	_check(first.current_initiative() == 100 + first.trait_mod("initiative"), "the old save's initiative stays the same in battle (but for a Quick or Slow trait)")
+	# The old Initiative had the gear's weight taken off (chainmail 6, helmet 1, shield 4): it gets it back, and since
+	# step 19b the gear takes nothing off in battle (but for a Quick or Slow trait).
+	_check(first.current_initiative() == 100 + 11 + first.trait_mod("initiative"), "the old save's Initiative gets the old gear weight back (step 19b)")
 	_check(Game.stash.is_empty(), "an old save starts with an empty stash")
 	_check(Game.company.all(func(c): return c.race_id == "human"), "in an old save, everyone becomes human")
 	_check(Game.world.towns.map(func(t): return t.favored_race) == town_races, "old save: the towns' people come from the terrain (same as before)")
@@ -1448,6 +1452,78 @@ func _test_endurance() -> void:
 	var tip := CompanyScreen.endurance_tip(dwarf)
 	_check(tip.contains(str(dwarf.endurance)) and tip.contains("78") and tip.contains("92") and tip.contains("+10"),
 		"Endurance's tooltip gives the number, the background's range and the race's bonus")
+
+
+## Step 19b: the gear's fatigue: every weapon and armor piece has one (accessories and natural weapons none), the
+## heavier the more; the pool is Endurance less it, never below the floor; Initiative no longer loses anything to the
+## gear; Broad back; flight; the item texts and the sheet's tooltip.
+func _test_gear_fatigue() -> void:
+	for id in GameData.WEAPONS:
+		var w: Dictionary = GameData.WEAPONS[id]
+		if w.get("natural", false):
+			_check(not w.has("fatigue"), "%s: a natural weapon has no fatigue" % id)
+		else:
+			_check(int(w.get("fatigue", 0)) > 0, "%s: a weapon has fatigue" % id)
+	for id in GameData.ARMORS:
+		var a: Dictionary = GameData.ARMORS[id]
+		_check(not a.has("weight"), "%s: no weight left (step 19b)" % id)
+		_check(a.has("fatigue") == (a["slot"] != "accessory"), "%s: fatigue on everything but accessories" % id)
+	var f := func(id: String) -> int: return int(GameData.item(id).get("fatigue", 0))
+	_check(f.call("dagger") < f.call("sword") and f.call("sword") < f.call("hammer") and f.call("hammer") < f.call("greatsword"),
+		"dagger < sword < war hammer < greatsword")
+	_check(f.call("gambeson") < f.call("leather_armor") and f.call("leather_armor") < f.call("chainmail") and f.call("chainmail") < f.call("plate_armor"),
+		"gambeson < leather < chainmail < plate")
+	_check(f.call("buckler") < f.call("wooden_shield") and f.call("wooden_shield") < f.call("reinforced_shield"), "buckler < wooden < reinforced shield")
+
+	# The pool, its floor and Initiative.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1919
+	var m := Combatant.create_recruit("farmer", rng)
+	m.skills = []
+	m.equipment = {}
+	m.set_gear("right_hand", "dagger")
+	m.put_on_basic_pair()
+	var light := m.max_fatigue()
+	var init := m.current_initiative()
+	_check(light == m.endurance - 2, "a dagger and trousers: the pool is Endurance less 2 (%d)" % light)
+	m.set_gear("right_hand", "greatsword")
+	m.set_gear("chest", "plate_armor")
+	m.set_gear("head", "closed_helmet")
+	m.set_gear("legs", "mail_chausses")
+	_check(m.gear_fatigue() == 14 + 22 + 6 + 8 and m.max_fatigue() == maxi(GameData.MIN_FATIGUE_POOL, m.endurance - 50),
+		"plate, closed helmet, chausses and a greatsword take 50 off the pool")
+	_check(m.current_initiative() == init, "the heaviest gear takes nothing off Initiative")
+	m.endurance = 60
+	_check(m.max_fatigue() == GameData.MIN_FATIGUE_POOL, "the pool never goes below %d" % GameData.MIN_FATIGUE_POOL)
+	m.endurance = 100
+	m.skills = ["broad_back"]
+	_check(m.fatigue_penalty() == 50 - 11 and m.max_fatigue() == 100 - 39, "Broad back halves the plate's share (22 -> 11)")
+
+	# Flight: the winged fly in leather (fatigue 6), not in chainmail.
+	var bird := Combatant.create_recruit("hunter", rng, "winged")
+	bird.set_gear("chest", "leather_armor")
+	_check(bird.can_fly(), "the winged fly in leather")
+	bird.set_gear("chest", "chainmail")
+	_check(not bird.can_fly(), "but not in chainmail")
+	_check(Combatant.create("swordsman", rng, false, "winged").gear("chest") == "leather_armor", "a winged swordsman swaps chainmail for leather")
+
+	# The texts: items say their fatigue, the sheet's tooltip the pool.
+	_check(GameData.item_summary("chainmail").contains("fatigue 12") and GameData.item_summary("sword").contains("fatigue 4")
+		and GameData.item_summary("wooden_shield").contains("fatigue 6"), "armor, weapons and shields show their fatigue")
+	_check(not GameData.item_summary("bite").contains("fatigue"), "a bite shows none")
+	var tip := CompanyScreen.endurance_tip(m)
+	_check(tip.contains(str(m.max_fatigue())) and tip.contains("39") and tip.contains("Broad back"),
+		"the tooltip gives the pool, what the gear takes and Broad back's share")
+
+	# The oldest saves still get their Initiative back by the old weights (version 1: no body armor or helmet saved).
+	var old := Combatant.create("swordsman", rng, false).to_dict()
+	for key in ["equipment", "body_id", "head_id", "shield_id"]:
+		old.erase(key)
+	old["weapon_id"] = "sword"
+	old["class_id"] = "swordsman"
+	var before := int(old["initiative"])
+	var loaded := Combatant.from_dict(old)
+	_check(loaded.initiative == before + 6 + 1 + 4, "a version 1 save gets back the old weight of its chainmail, helmet and shield (11)")
 
 
 ## Step 12e: background and race skills belong to their own, skills that raise a stat, and enough to draw from.

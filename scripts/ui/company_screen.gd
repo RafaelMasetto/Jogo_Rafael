@@ -227,16 +227,15 @@ func _build_stats(m: Combatant) -> Control:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 2)
-	var weight := m.weight_penalty()
 	var rows := [
 		[tr("Health"), "%d / %d" % [m.hp, m.max_hp], "max_hp"],
 		[tr("Attack"), str(m.melee_skill), "melee_skill"],
 		[tr("Defense"), _defense_text(m, false), "melee_defense"],
 		[tr("Aim"), str(m.ranged_skill), "ranged_skill"],
 		[tr("Ranged Def."), _defense_text(m, true), "ranged_defense"],
-		[tr("Initiative"), tr("%d  (%d − %d weight)") % [m.current_initiative(), m.initiative + m.skill_mod("initiative") + m.gear_bonus("initiative"), weight] if weight > 0 else _bonus_text(m.current_initiative(), m.gear_bonus("initiative")), "initiative"],
+		[tr("Initiative"), _bonus_text(m.current_initiative(), m.gear_bonus("initiative")), "initiative"],
 		[tr("Resolve"), _bonus_text(m.current_resolve(), m.gear_bonus("resolve")), "resolve"],
-		[tr("Endurance"), str(m.endurance), "endurance", endurance_tip(m)],
+		[tr("Endurance"), tr("%d  (pool %d)") % [m.endurance, m.max_fatigue()] if m.fatigue_penalty() > 0 else str(m.endurance), "endurance", endurance_tip(m)],
 		[tr("Armor"), str(m.total_armor()), ""],
 	]
 	for r in rows:
@@ -728,6 +727,17 @@ static func endurance_tip(m: Combatant) -> String:
 		lines.append(Loc.t("%s from their race (%s).") % [("+" if race_bonus > 0 else "") + str(race_bonus), Loc.t(str(GameData.race(m.race_id)["name"]))])
 	var rise := m.rise_range("endurance")
 	lines.append(Loc.t("Rises %d to %d when picked on a level up.") % [rise.x, rise.y])
+	# Step 19b: the pool the gear leaves.
+	var gear := m.gear_fatigue()
+	var penalty := m.fatigue_penalty()
+	if gear > 0:
+		var pool_line := Loc.t("Fatigue pool %d: Endurance less %d for the gear's fatigue.") % [m.max_fatigue(), penalty]
+		if penalty < gear:
+			pool_line += " " + Loc.t("Broad back halves the body armor's.")
+		if m.endurance - penalty < GameData.MIN_FATIGUE_POOL:
+			pool_line += " " + Loc.t("Never below %d.") % GameData.MIN_FATIGUE_POOL
+		lines.append(pool_line)
+		lines.append(Loc.t("Lighter gear leaves a bigger pool; each item shows its fatigue."))
 	return "\n".join(lines)
 
 

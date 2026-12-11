@@ -27,7 +27,7 @@ var melee_skill := 0
 var ranged_skill := 0
 var melee_defense := 0
 var ranged_defense := 0
-## "Bare" Initiative, without gear weight (see current_initiative()).
+## "Bare" Initiative (see current_initiative(); since step 19b the gear takes nothing off it).
 var initiative := 0
 ## Resolve: resistance to fear in battle morale checks.
 var resolve := 0
@@ -194,7 +194,7 @@ static func _dress(m: Combatant, src: Dictionary, rng: RandomNumberGenerator, se
 	if m.is_two_handed():
 		m.set_gear("left_hand", "")
 	# The winged swap heavy armor for leather, so they can fly.
-	if m.has_trait("flight") and int(GameData.item(m.gear("chest")).get("weight", 0)) > GameData.FLIGHT_MAX_ARMOR_WEIGHT:
+	if m.has_trait("flight") and int(GameData.item(m.gear("chest")).get("fatigue", 0)) > GameData.FLIGHT_MAX_ARMOR_FATIGUE:
 		m.set_gear("chest", "leather_armor")
 
 
@@ -384,7 +384,7 @@ func _apply_trait_stats() -> void:
 
 ## The winged fly if their body armor is light (gambeson, leather or none).
 func can_fly() -> bool:
-	return has_trait("flight") and int(GameData.item(gear("chest")).get("weight", 0)) <= GameData.FLIGHT_MAX_ARMOR_WEIGHT
+	return has_trait("flight") and int(GameData.item(gear("chest")).get("fatigue", 0)) <= GameData.FLIGHT_MAX_ARMOR_FATIGUE
 
 
 func is_alive() -> bool:
@@ -417,19 +417,28 @@ func total_armor() -> int:
 	return worn + natural + skill_mod("armor")
 
 
-## Weight of everything worn, summed over every slot (weapons weigh nothing on initiative).
-func gear_weight() -> int:
+## Step 19b: the fatigue of everything worn and held, summed over every slot (weapons and shields too; accessories
+## and natural weapons have none).
+func gear_fatigue() -> int:
 	var total := 0
 	for id in equipment.values():
-		total += int(GameData.item(id).get("weight", 0))
+		total += int(GameData.item(id).get("fatigue", 0))
 	return total
 
 
-## Weight actually taken off initiative (Broad back cuts it in half).
-func weight_penalty() -> int:
-	if has_skill("broad_back"):
-		return int(gear_weight() / 2.0)
-	return gear_weight()
+## What the gear actually takes off the fatigue pool: Broad back (heavy armor, so only in chainmail or plate) halves
+## the body armor's share.
+func fatigue_penalty() -> int:
+	var total := gear_fatigue()
+	if has_skill("broad_back") and skill_active("broad_back"):
+		total -= int(int(GameData.item(gear("chest")).get("fatigue", 0)) / 2.0)
+	return total
+
+
+## Step 19b: the fatigue they can build up in a battle: Endurance minus the gear's fatigue (fatigue_penalty), never
+## below GameData.MIN_FATIGUE_POOL. (Fatigue itself, what fills it, comes in step 19c.)
+func max_fatigue() -> int:
+	return maxi(GameData.MIN_FATIGUE_POOL, endurance - fatigue_penalty())
 
 
 ## What everything worn adds to a stat (items' "bonus": a ring's Initiative, an amulet's Resolve).
@@ -440,9 +449,10 @@ func gear_bonus(stat: String) -> int:
 	return total
 
 
-## Initiative used in battle: the base minus the gear weight, plus skills and accessories.
+## Initiative used in battle: the base plus skills and accessories. (Since step 19b the gear no longer takes any off;
+## the fatigue built up in a battle will, in 19c.)
 func current_initiative() -> int:
-	return initiative - weight_penalty() + skill_mod("initiative") + gear_bonus("initiative")
+	return initiative + skill_mod("initiative") + gear_bonus("initiative")
 
 
 ## Resolve for morale checks: the stat plus skills that depend on the gear (Unyielding) and accessories.
@@ -1174,7 +1184,8 @@ static func from_dict(d: Dictionary) -> Combatant:
 		var c: Dictionary = GameData.KITS.get(old_kit, {})
 		m.set_gear("chest", c.get("chest", ""))
 		m.set_gear("head", c.get("head", ""))
-		m.initiative += m.gear_weight()
+		for slot in ["chest", "head"]:  # the weight items had then (step 19b keeps it in OLD_GEAR_WEIGHT)
+			m.initiative += int(GameData.OLD_GEAR_WEIGHT.get(m.gear(slot), 0))
 	# Only items that exist, in their own slot, on a body that has it (the weapon stays whatever the body).
 	for slot in m.equipment.keys():
 		var id := m.gear(slot)
@@ -1192,7 +1203,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 		var class_shield: String = GameData.KITS.get(old_kit, {}).get("left_hand", "")
 		if class_shield != "" and not m.is_two_handed():
 			m.set_gear("left_hand", class_shield)
-			m.initiative += int(GameData.item(class_shield).get("weight", 0))
+			m.initiative += int(GameData.OLD_GEAR_WEIGHT.get(class_shield, 0))
 	# Skills: only known ids, no repeats. Saves before version 24 call them "talents" and "talent_points"; saves
 	# without any (version 3 or older) get 1 point per level already gained, to choose now.
 	var saved_skills = d.get("skills", d.get("talents", []))

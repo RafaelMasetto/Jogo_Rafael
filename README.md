@@ -270,6 +270,9 @@ or just open `project.godot` in an installed Godot 4.7.
   race's bonus (dwarves and centaurs +10, elves −5, the winged −8), and rises when picked on a level up. On the
   sheet and in the tavern (*Vigor* in Portuguese); hover it on the sheet, or the recruit's stats in the tavern, for
   where the number came from.
+- **The fatigue pool** (step 19b): Endurance less the fatigue of everything worn and held (see *Gear*), never below
+  30 (`Combatant.max_fatigue`). The sheet shows it beside Endurance ("92 (pool 72)"), and the tooltip says what the
+  gear takes. *Broad back* halves the body armor's share. Like Endurance it does nothing in battle until 19c.
 - **Skill tree**: each level also gives **1 skill point**. After spending the stats, *Open skill tree*
   (or the *Skill tree* button on the sheet, any time) shows **their own skill pool** (skills were called talents
   before step 12d). Each character draws it when born: as many skills as their background allows (from 18 for a
@@ -293,14 +296,15 @@ or just open `project.godot` in an installed Godot 4.7.
   others their name.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of
-  every piece adds up and is taken off every blow received, but the **weight** of everything worn lowers
-  Initiative.
+  every piece adds up and is taken off every blow received. Every piece but the accessories, weapons and shields
+  too, has a **fatigue** (step 19b, it was *weight*): together they take that much off the wearer's **fatigue pool**
+  (see *Endurance*). The gear no longer lowers Initiative.
 - **Accessories**: a bone amulet (Resolve +10), a silver ring (Initiative +10) and a bronze medallion (Resolve
   +15, Initiative +5). The bonus counts in battle (turn order and every morale check) and shows on the sheet
   ("68 (+15 gear)") and in the item's line. The raider chief wears a bone amulet and the strongest warbands now
   and then a medallion (both can be looted); markets of towns and up sell them, rarely. The figure does not show
   them yet.
-- **Legs and feet**: everyone is born in their people's basic pair, weightless and with no armor: wool trousers
+- **Legs and feet**: everyone is born in their people's basic pair, with no fatigue and no armor: wool trousers
   and leather boots for the free peoples, hide leggings and fur boots for orcs, patched trousers and foot wraps
   for goblins, grave rags and rotted boots for the undead. They can be taken off (the figure shows bare legs),
   but no market sells or buys them and they never drop as loot. Leather leggings, mail chausses and hobnailed
@@ -322,40 +326,40 @@ or just open `project.godot` in an installed Godot 4.7.
 - **Market**: the stock changes every 3 days. It buys whatever you sell for half the price, except the basic
   trousers and boots (*Not wanted*).
 
-| Weapon | Damage | AP | Range | Hands | Price |
-|---|---|---|---|---|---|
-| Sword / Broadsword | 10-16 / 13-20 | 4 | 1 | one | 80 / 300 |
-| Greatsword | 17-25 | 6 | 1 | two | 360 |
-| Spear / War spear | 8-13 / 11-17 | 5 | 1-2 | one / two | 60 / 260 |
-| Axe / War axe | 12-18 / 16-24 | 5 / 6 | 1 | one / two | 70 / 280 |
-| Woodcutter's axe | 13-20 | 5 | 1 | two | 60 |
-| Bow / Longbow | 8-13 / 10-16 | 5 | 2-6 / 2-7 | two | 70 / 280 |
-| Crossbow | 13-20 | 6 | 2-6 | two | 180 |
-| Dagger | 6-11 | 3 | 1 | one | 40 |
-| Club / Cleaver | 8-13 / 10-15 | 4 | 1 | one | 30 / 50 |
-| War hammer | 9-15 | 4 | 1 | one | 90 |
-| Flail | 9-15 | 5 | 1 | one | 130 |
+| Weapon | Damage | AP | Range | Hands | Fatigue | Price |
+|---|---|---|---|---|---|---|
+| Sword / Broadsword | 10-16 / 13-20 | 4 | 1 | one | 4 / 5 | 80 / 300 |
+| Greatsword | 17-25 | 6 | 1 | two | 14 | 360 |
+| Spear / War spear | 8-13 / 11-17 | 5 | 1-2 | one / two | 4 / 10 | 60 / 260 |
+| Axe / War axe | 12-18 / 16-24 | 5 / 6 | 1 | one / two | 5 / 14 | 70 / 280 |
+| Woodcutter's axe | 13-20 | 5 | 1 | two | 12 | 60 |
+| Bow / Longbow | 8-13 / 10-16 | 5 | 2-6 / 2-7 | two | 4 / 5 | 70 / 280 |
+| Crossbow | 13-20 | 6 | 2-6 | two | 8 | 180 |
+| Dagger | 6-11 | 3 | 1 | one | 2 | 40 |
+| Club / Cleaver | 8-13 / 10-15 | 4 | 1 | one | 4 / 4 | 30 / 50 |
+| War hammer | 9-15 | 4 | 1 | one | 6 | 90 |
+| Flail | 9-15 | 5 | 1 | one | 7 | 130 |
 
 The **war axe and the flail split shields**: against them, the target's shield (and shield wall) does not count.
 The **war hammer** ignores 1 point of the target's armor and the **crossbow** 2. The dagger strikes three times a
 turn standing still, but armor takes more off its weak blows.
 
-| Armor, helmet, shield, legs or feet | Armor | Defense / ranged | Weight | Price |
+| Armor, helmet, shield, legs or feet | Armor | Defense / ranged | Fatigue | Price |
 |---|---|---|---|---|
-| Padded gambeson | 1 | — | 0 | 40 |
-| Leather cuirass | 2 | — | 3 | 100 |
-| Chainmail | 3 | — | 6 | 230 |
-| Plate cuirass | 5 | — | 12 | 480 |
+| Padded gambeson | 1 | — | 2 | 40 |
+| Leather cuirass | 2 | — | 6 | 100 |
+| Chainmail | 3 | — | 12 | 230 |
+| Plate cuirass | 5 | — | 22 | 480 |
 | Hood | 0 | — | 0 | 10 |
-| Iron helmet | 1 | — | 1 | 80 |
-| Closed helmet | 2 | — | 3 | 220 |
-| Buckler (Shield bash, no wall) | — | +5 / +5 | 2 | 50 |
-| Wooden shield | — | +10 / +10 | 4 | 60 |
-| Reinforced shield | — | +15 / +20 | 7 | 250 |
+| Iron helmet | 1 | — | 3 | 80 |
+| Closed helmet | 2 | — | 6 | 220 |
+| Buckler (Shield bash, no wall) | — | +5 / +5 | 3 | 50 |
+| Wooden shield | — | +10 / +10 | 6 | 60 |
+| Reinforced shield | — | +15 / +20 | 12 | 250 |
 | Basic trousers and boots (each people's) | 0 | — | 0 | — |
-| Leather leggings | 1 | — | 1 | 70 |
-| Mail chausses | 2 | — | 5 | 200 |
-| Hobnailed boots | 1 | — | 2 | 60 |
+| Leather leggings | 1 | — | 2 | 70 |
+| Mail chausses | 2 | — | 8 | 200 |
+| Hobnailed boots | 1 | — | 3 | 60 |
 
 | Accessory | Bonus | Price |
 |---|---|---|
@@ -372,7 +376,7 @@ turn standing still, but armor takes more off its weak blows.
 | Daggers | with a dagger or knife | Knife drills: +5 to hit | Quick stab: attacks cost 1 AP less | Find the gap: ignores 3 armor |
 | Bows and crossbows | with a bow or crossbow | Arcing shot: people in the way don't hinder | Eagle eye: +1 range, half the distance penalty | Deadeye: +10 to hit |
 | Light armor | gambeson, leather or none | Dodge: +5 Defense and Ranged Def. | Light step: the first tile each turn is free | Quick reflexes: +15 Initiative |
-| Heavy armor | chainmail or plate | Broad back: gear weight takes half the Initiative | Unyielding: +10 Resolve | Iron hide: +2 armor |
+| Heavy armor | chainmail or plate | Broad back: body armor takes half as much off the fatigue pool | Unyielding: +10 Resolve | Iron hide: +2 armor |
 | Shields | with a shield | Shieldbearer: the shield defends 50% more, Shield Wall costs 2 AP less | Steady wall: Shield Wall +10 | Shield brother: allies next to them +5 Defense |
 | Vanguard | always | Sturdy: +10 max Health | Sentinel: their free attacks +15 to hit | Brute force: two-handed melee costs 1 AP less |
 | Skirmisher | always | Fleet-footed: free attacks against them −25 to hit | Flanker: +10 to hit if an ally is already next to the target | Executioner: +30% damage below half health |
@@ -659,7 +663,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   little. Floating words mark a kill (*Killed!*), a man who wavers (*Shaken!*) and one who breaks (*Fleeing!*).
 - The **end window** lists every man of the company: damage dealt, kills, damage taken and the XP gained (▲: a
   new level; the dead and a defeat gain none), then who leveled up, the fallen, the allies and the loot.
-- Each round, everyone acts once, in order of **Initiative** (gear weight already taken off).
+- Each round, everyone acts once, in order of **Initiative** (since step 19b the gear takes nothing off it; the fatigue built up in a battle will, in 19c).
 - On your turn, each combatant has **9 AP**. Moving costs **2 AP per tile** (centaurs move 2 for free; the winged fly);
   attacking costs the weapon's value.
 - Everyone **passes through their own side's people** (the company and its allies alike, enemies through enemies),
@@ -857,7 +861,8 @@ tools/window_shots.ps1        screenshots every window at every screen shape, in
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges, grown to their
                               level and taught skills), Endurance (ranges, race bonus, level ups, old saves,
-                              its tooltip), gear (the seven slots, bodies, legs and feet,
+                              its tooltip), the gear's fatigue and the fatigue pool (Broad back, flight, item
+                              texts, the oldest saves' Initiative), gear (the seven slots, bodies, legs and feet,
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
                               figures (every look, armor and helmet shows, breathing, the animations: every layer
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the

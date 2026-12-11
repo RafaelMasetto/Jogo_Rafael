@@ -521,12 +521,12 @@ msgid "two-handed"
 msgstr "duas mãos"
 
 #: scripts/data/game_data.gd
-msgid "defense +%d, ranged +%d, weight %d"
-msgstr "defesa +%d, à distância +%d, peso %d"
+msgid "defense +%d, ranged +%d, fatigue %d"
+msgstr "defesa +%d, à distância +%d, fadiga %d"
 
 #: scripts/data/game_data.gd
-msgid "armor %d, weight %d"
-msgstr "armadura %d, peso %d"
+msgid "armor %d, fatigue %d"
+msgstr "armadura %d, fadiga %d"
 
 #: scripts/data/save_system.gd
 msgid "Autosave"
@@ -753,8 +753,8 @@ msgid "Health"
 msgstr "Vida"
 
 #: scripts/ui/company_screen.gd
-msgid "%d  (%d − %d weight)"
-msgstr "%d  (%d − %d de peso)"
+msgid "%d  (pool %d)"
+msgstr "%d  (reserva %d)"
 
 #: scripts/ui/company_screen.gd
 msgid "%d  (+%d shield)"
@@ -2409,8 +2409,8 @@ msgid "Broad back"
 msgstr "Costas largas"
 
 #. data table: talent broad_back
-msgid "Gear weight takes only half as much Initiative."
-msgstr "O peso do equipamento tira só metade da Iniciativa."
+msgid "Body armor takes only half as much off their fatigue pool."
+msgstr "A armadura do corpo tira só metade da sua reserva de fadiga."
 
 #. data table: talent fleet_footed
 msgid "Fleet-footed"
@@ -7845,3 +7845,19 @@ msgstr "%s pela raça (%s)."
 
 msgid "Rises %d to %d when picked on a level up."
 msgstr "Sobe de %d a %d quando escolhido ao subir de nível."
+
+#. step 19b: the gear's fatigue
+msgid "fatigue %d"
+msgstr "fadiga %d"
+
+msgid "Fatigue pool %d: Endurance less %d for the gear's fatigue."
+msgstr "Reserva de fadiga %d: o Vigor menos %d pela fadiga do equipamento."
+
+msgid "Broad back halves the body armor's."
+msgstr "Costas largas cortam pela metade a da armadura do corpo."
+
+msgid "Never below %d."
+msgstr "Nunca abaixo de %d."
+
+msgid "Lighter gear leaves a bigger pool; each item shows its fatigue."
+msgstr "Equipamento mais leve deixa uma reserva maior; cada item mostra sua fadiga."

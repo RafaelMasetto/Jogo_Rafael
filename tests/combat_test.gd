@@ -270,7 +270,7 @@ func _test_shields() -> void:
 	_check(Game.equip_from_stash(m, Game.stash.find("sword")) and Game.equip_from_stash(m, Game.stash.find("wooden_shield")) and m.gear("left_hand") == "wooden_shield",
 		"back to the sword, the shield comes back")
 	_check(Game.unequip_to_stash(m, "left_hand") and not m.has_shield() and Game.stash.has("wooden_shield"), "remove the shield")
-	_check(GameData.item_summary("wooden_shield").begins_with("defense +10") and GameData.item_summary("greatsword").contains("two-handed;"),
+	_check(GameData.item_summary("wooden_shield").begins_with("defense +10") and GameData.item_summary("greatsword").contains("two-handed, fatigue 14;"),
 		"summary of the shield and of the two-handed weapon")
 
 	# In battle: shield, shield wall and the war axe that splits shields.
@@ -304,11 +304,14 @@ func _test_shields() -> void:
 	guard.set_morale(GameData.Morale.FLEEING)
 	_check(not guard.shield_wall and not b.can_use_ability(guard, "shield_wall"), "whoever flees drops the wall")
 
-	# Shield weight and AP of two-handed weapons.
+	# A shield takes nothing off Initiative since step 19b, only off the fatigue pool; AP of two-handed weapons.
 	var c := Combatant.create("swordsman", _rng, false)
 	var initiative := c.current_initiative()
+	var pool := c.max_fatigue()
 	c.unequip("left_hand")
-	_check(c.current_initiative() == initiative + 4, "the wooden shield weighs 4 on initiative")
+	_check(c.current_initiative() == initiative, "the wooden shield takes nothing off Initiative (step 19b)")
+	_check(c.max_fatigue() == mini(pool + 6, maxi(GameData.MIN_FATIGUE_POOL, c.endurance - c.fatigue_penalty())),
+		"the wooden shield's fatigue (6) comes back to the pool")
 	c.set_gear("right_hand", "war_axe")
 	c.skills.append("brute_force")
 	_check(c.attack_ap() == int(GameData.WEAPONS["war_axe"]["ap"]) - 1, "brute force: two-handed weapons cost 1 AP less")
@@ -460,7 +463,9 @@ func _test_skills() -> void:
 	var heavy := Combatant.create("swordsman", _rng, false)
 	heavy.traits = []  # no Quick or Slow
 	heavy.skills.append("broad_back")
-	_check(heavy.current_initiative() == heavy.initiative - int(heavy.gear_weight() / 2.0), "broad back: weight takes off only half")
+	_check(heavy.fatigue_penalty() == heavy.gear_fatigue() - 6, "broad back: chainmail (12) takes only 6 off the fatigue pool")
+	heavy.set_gear("chest", "leather_armor")
+	_check(heavy.fatigue_penalty() == heavy.gear_fatigue(), "broad back does nothing in light armor")
 
 	# Save: skills survive the round trip; old saves get points for levels already gained.
 	m.skill_points = 1
@@ -495,8 +500,9 @@ func _test_skills() -> void:
 	sd["body_id"] = sw.gear("chest")
 	sd["head_id"] = sw.gear("head")
 	var upgraded := Combatant.from_dict(sd)
-	_check(upgraded.gear("left_hand") == "wooden_shield" and upgraded.current_initiative() == battle_init,
-		"old save: the swordsman gets the shield and battle initiative stays the same")
+	# The old Initiative had the shield's weight (4) taken off; it gets it back, and since step 19b nothing takes it off.
+	_check(upgraded.gear("left_hand") == "wooden_shield" and upgraded.current_initiative() == battle_init + 4,
+		"old save: the swordsman gets the shield and the shield's old weight back on Initiative")
 
 	# In battle.
 	var b := _make_battle()

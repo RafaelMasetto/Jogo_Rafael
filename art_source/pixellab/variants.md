@@ -144,11 +144,26 @@ By group of sets:
 | C. Orc and goblin, both sexes: chainmail, plate, closed helmet, the three legs and feet, a hood (orcs) or an iron helmet (goblins) | 28 | 168 |
 | D. Skeleton and draugr: hood and the three legs and feet | 8 | 48 |
 
-The allowance is 2000 generations a month (147 left on 2026-12-10, until 2027-01-07, and 5 free a day). So the
+The allowance is 2000 generations a month (147 left on 2026-12-10, 141 after the chainmail test, until 2027-01-07, and 5 free a day). So the
 whole list takes about a third of a month; group A fits this month. Other missing art, outside this list: the war axe
 and the greatsword (6 each, as objects), the two shields (6 each), the three accessories' icons, the centaur and
 undead women masters with their three animations each (a master, then about 3 for the animations, then their own
 gear), the bridges and fords.
+
+### Made so far
+
+| Piece | Set | Item id | Generations | Notes |
+|---|---|---|---|---|
+| `chainmail` (top) | human man (`6d6a245d-62fe-4842-a22e-184e413234ea`) | `ef528bca-6af4-4012-ba0c-df19bc9c1010` | 6 | the test, 2026-12-10: approved look; not yet imported into the game |
+
+How the test was made, for the rest: on the master, the worn `gambeson` (top) and `hood` (head) taken off first
+(free), so the new top is drawn on the bare chest and its shoulders are not hidden; then `make_item`, `slot="top"`;
+then the hood and the gambeson worn again (free), so the master's worn outfit stays the starting kit. The chainmail's
+description, a model for the others: *"a worn, mended mail hauberk of dark grey iron rings with short sleeves,
+reaching the upper thighs, over a quilted padded off-white gambeson whose long sleeves and hem show beneath it, a
+plain brown leather belt at the waist; dull, weathered, slightly rusty, a plain mercenary's mail, detailed
+shading"*. It fits the game's layers as it is (76x76, aligned with `bare.png`), at 2x looks far better than the
+tinted gambeson, and sits well under the hood and on a bare head.
 
 ## Weapons (separate 8-direction objects)
 

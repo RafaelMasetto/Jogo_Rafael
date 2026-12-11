@@ -29,8 +29,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   weapons and shields bring their own actions; design in `docs/actions.md`, main questions settled). The owner's
   order: 15a (done) and the rest of step 15, then step 17, then **step 18**, the skill trees' second look.
   **Planned 2026-12-10**: **step 19, fatigue**, and **step 20, armor that wears down and injuries** (design and
-  the owner's decisions in `docs/fatigue_and_injuries.md`; open questions there), their place in the order for the
-  owner to say.
+  the owner's decisions in `docs/fatigue_and_injuries.md`; open questions there). **The owner's order
+  (2026-12-10): 17, 18, 19, then 20**: step 20 keeps its place after fatigue, although it waits on none of them.
   Painted art:
   **step 14**: 14a, the skill icons, is done (2026-12-10); **14b, the pictures of the places you enter**, is done
   (2026-12-10, all 40); **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
@@ -1045,7 +1045,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - **19d. The AI and the skills**: enemies plan with fatigue; the undead never tire; first fatigue skills;
     - **19e. Balance** with `tools/kit_stats.gd` and a few battles.
 20. **Armor that wears down, and injuries** (the owner's ideas of 2026-12-10; design in
-    `docs/fatigue_and_injuries.md`). Does not wait for steps 17 or 19:
+    `docs/fatigue_and_injuries.md`). After step 19, the owner's order (it waits on no other step):
     - **20a. Armor as a second layer of health**: each piece has armor points that blows wear down (a part of each
       blow goes through to Health, by weapon; the rest wears the armor, times the weapon's armor damage); once
       gone, blows land on Health whole; today's `pierce` and its skills reworked; the bars, sheet and odds;

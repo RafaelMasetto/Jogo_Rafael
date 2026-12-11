@@ -225,7 +225,8 @@ are not saved mid-fight).
 
 - **Step 19 (fatigue)** after step 17: fatigue costs live in step 17's actions table, and the AI work overlaps.
   19a and 19b (Endurance, the gear's penalty) could come before 17 if wanted.
-- **Step 20 (armor and injuries)** does not wait for 17 or 19. Armor that wears down (20a) changes every blow, so
+- **Step 20 (armor and injuries)** comes after step 19 (the owner's order, 2026-12-10), though it waits on neither 17
+  nor 19. Armor that wears down (20a) changes every blow, so
   it comes first, with head hits and damage kinds (20b) right after; the injuries build on both.
 
 ## Open questions

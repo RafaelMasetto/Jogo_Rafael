@@ -236,20 +236,30 @@ func _build_stats(m: Combatant) -> Control:
 		[tr("Ranged Def."), _defense_text(m, true), "ranged_defense"],
 		[tr("Initiative"), tr("%d  (%d − %d weight)") % [m.current_initiative(), m.initiative + m.skill_mod("initiative") + m.gear_bonus("initiative"), weight] if weight > 0 else _bonus_text(m.current_initiative(), m.gear_bonus("initiative")), "initiative"],
 		[tr("Resolve"), _bonus_text(m.current_resolve(), m.gear_bonus("resolve")), "resolve"],
+		[tr("Endurance"), str(m.endurance), "endurance", endurance_tip(m)],
 		[tr("Armor"), str(m.total_armor()), ""],
 	]
 	for r in rows:
 		# The name, and its Prowess stars in gold (what they mean on hover).
 		var name_cell := HBoxContainer.new()
 		name_cell.add_theme_constant_override("separation", 4)
-		name_cell.add_child(UIStyle.label(r[0], 14, UIStyle.MUTED))
+		var name_label := UIStyle.label(r[0], 14, UIStyle.MUTED)
+		if r.size() > 3:  # a stat that explains itself on hover (step 21's rule for what is new)
+			name_label.name = "Stat_" + str(r[2])
+			name_label.tooltip_text = r[3]
+			name_label.mouse_filter = Control.MOUSE_FILTER_PASS
+		name_cell.add_child(name_label)
 		if r[2] != "" and m.prowess_stars(r[2]) > 0:
 			var stars := UIStyle.label(m.stars_text(r[2]), 13, UIStyle.GOLD)
 			stars.tooltip_text = prowess_tip(m, r[2])
 			stars.mouse_filter = Control.MOUSE_FILTER_PASS
 			name_cell.add_child(stars)
 		grid.add_child(name_cell)
-		grid.add_child(UIStyle.label(r[1], 14))
+		var value_label := UIStyle.label(r[1], 14)
+		if r.size() > 3:
+			value_label.tooltip_text = r[3]
+			value_label.mouse_filter = Control.MOUSE_FILTER_PASS
+		grid.add_child(value_label)
 	return grid
 
 
@@ -706,6 +716,19 @@ func _confirm_skill() -> void:
 static func prowess_tip(m: Combatant, stat: String) -> String:
 	var span := m.rise_range(stat)
 	return Loc.t("Prowess %s: rises %d to %d on each level up.") % [m.stars_text(stat), span.x, span.y]
+
+
+## Endurance's tooltip (step 19a): what it is, where the number came from, what changes it.
+static func endurance_tip(m: Combatant) -> String:
+	var span: Array = GameData.endurance_range(m.background_id, m.kit_id)
+	var lines: Array = [Loc.t("Endurance %d: the effort they can give in a battle before tiring. It will set their fatigue, which is not in the game yet.") % m.endurance]
+	lines.append(Loc.t("Born with %d to %d from their background.") % [int(span[0]), int(span[1])])
+	var race_bonus := int(GameData.race(m.race_id).get("endurance", 0))
+	if race_bonus != 0:
+		lines.append(Loc.t("%s from their race (%s).") % [("+" if race_bonus > 0 else "") + str(race_bonus), Loc.t(str(GameData.race(m.race_id)["name"]))])
+	var rise := m.rise_range("endurance")
+	lines.append(Loc.t("Rises %d to %d when picked on a level up.") % [rise.x, rise.y])
+	return "\n".join(lines)
 
 
 ## Does any skill of the branch sit in their pool?

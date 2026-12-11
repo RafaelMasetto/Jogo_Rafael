@@ -51,7 +51,7 @@ const INJURIES := {
 const INJURY_STATS := ["max_hp", "melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve"]
 const STAT_NAMES := {
 	"max_hp": "Health", "melee_skill": "Attack", "ranged_skill": "Aim", "melee_defense": "Defense",
-	"ranged_defense": "Ranged Def.", "initiative": "Initiative", "resolve": "Resolve",
+	"ranged_defense": "Ranged Def.", "initiative": "Initiative", "resolve": "Resolve", "endurance": "Endurance",
 }
 ## Each unit (on either side) in the line of fire takes this off a bow's chance to hit.
 const COVER_PENALTY := 10
@@ -664,7 +664,7 @@ const KITS := {
 	"cargo_wagon": {
 		"title": "Cargo wagon", "plural": "Cargo wagons", "race": "object",
 		"right_hand": "no_weapon", "chest": "", "head": "",
-		"stats": {"max_hp": [72, 88], "melee_skill": [0, 0], "ranged_skill": [0, 0], "melee_defense": [0, 0],
+		"endurance": [0, 0], "stats": {"max_hp": [72, 88], "melee_skill": [0, 0], "ranged_skill": [0, 0], "melee_defense": [0, 0],
 			"ranged_defense": [9, 11], "initiative": [0, 0], "resolve": [100, 100]},
 		"natural_armor": 3, "object": true,
 		"art": ["cargo_wagon"],
@@ -735,7 +735,7 @@ const KITS := {
 		"right_hand": "rusted_sword", "weapons": ["rusted_sword", "rusted_sword", "old_spear"],
 		"chest": "", "head": "", "shield_chance": 0.4,
 		"level": [1, 2],
-		"stats": {"max_hp": [25, 31], "melee_skill": [45, 55], "ranged_skill": [8, 12], "melee_defense": [8, 12],
+		"endurance": [100, 100], "stats": {"max_hp": [25, 31], "melee_skill": [45, 55], "ranged_skill": [8, 12], "melee_defense": [8, 12],
 			"ranged_defense": [22, 28], "initiative": [80, 96], "resolve": [100, 100]},
 		"loot": 7,
 		"look": {},
@@ -744,7 +744,7 @@ const KITS := {
 		"title": "Draugr", "plural": "Draugar", "race": "draugr",
 		"right_hand": "bearded_axe", "chest": "chainmail", "head": "helmet",
 		"level": [1, 2],
-		"stats": {"max_hp": [45, 55], "melee_skill": [56, 68], "ranged_skill": [12, 18], "melee_defense": [8, 12],
+		"endurance": [100, 100], "stats": {"max_hp": [45, 55], "melee_skill": [56, 68], "ranged_skill": [12, 18], "melee_defense": [8, 12],
 			"ranged_defense": [8, 12], "initiative": [84, 100], "resolve": [100, 100]},
 		"loot": 30,
 		"look": {},
@@ -754,7 +754,7 @@ const KITS := {
 		"right_hand": "flanged_mace", "weapons": ["flanged_mace", "bearded_axe"],
 		"chest": "chainmail", "head": "closed_helmet", "left_hand": "reinforced_shield",
 		"level": [4, 6],
-		"stats": {"max_hp": [54, 66], "melee_skill": [60, 66], "ranged_skill": [12, 18], "melee_defense": [6, 10],
+		"endurance": [100, 100], "stats": {"max_hp": [54, 66], "melee_skill": [60, 66], "ranged_skill": [12, 18], "melee_defense": [6, 10],
 			"ranged_defense": [13, 17], "initiative": [90, 106], "resolve": [100, 100]},
 		"loot": 120, "leader": true,
 		"look": {},
@@ -765,7 +765,7 @@ const KITS := {
 		"title": "Wolf", "plural": "Wolves", "race": "beast",
 		"right_hand": "bite", "chest": "", "head": "",
 		"level": [1, 2],
-		"stats": {"max_hp": [27, 33], "melee_skill": [50, 60], "ranged_skill": [0, 0], "melee_defense": [13, 17],
+		"endurance": [105, 120], "stats": {"max_hp": [27, 33], "melee_skill": [50, 60], "ranged_skill": [0, 0], "melee_defense": [13, 17],
 			"ranged_defense": [13, 17], "initiative": [114, 136], "resolve": [36, 44]},
 		"natural_armor": 1, "loot": 6,
 		"art": ["wolf_grey", "wolf_black", "wolf_red", "wolf_scarred", "wolf_mangy", "wolf_brindled"],
@@ -775,7 +775,7 @@ const KITS := {
 		"title": "Warg", "plural": "Wargs", "race": "beast",
 		"right_hand": "warg_bite", "chest": "", "head": "",
 		"level": [4, 6],
-		"stats": {"max_hp": [40, 52], "melee_skill": [55, 61], "ranged_skill": [0, 0], "melee_defense": [6, 10],
+		"endurance": [115, 130], "stats": {"max_hp": [40, 52], "melee_skill": [55, 61], "ranged_skill": [0, 0], "melee_defense": [6, 10],
 			"ranged_defense": [8, 12], "initiative": [108, 124], "resolve": [55, 65]},
 		"natural_armor": 2, "loot": 24, "leader": true,
 		"art": ["warg"],
@@ -785,7 +785,7 @@ const KITS := {
 		"title": "Giant Spider", "plural": "Giant Spiders", "race": "beast",
 		"right_hand": "fangs", "chest": "", "head": "",
 		"level": [1, 2],
-		"stats": {"max_hp": [36, 44], "melee_skill": [52, 64], "ranged_skill": [0, 0], "melee_defense": [8, 12],
+		"endurance": [95, 110], "stats": {"max_hp": [36, 44], "melee_skill": [52, 64], "ranged_skill": [0, 0], "melee_defense": [8, 12],
 			"ranged_defense": [8, 12], "initiative": [98, 118], "resolve": [45, 55]},
 		"natural_armor": 2, "loot": 10,
 		"art": ["spider_black", "spider_cave", "spider_venom"],
@@ -795,7 +795,7 @@ const KITS := {
 		"title": "Spider Broodmother", "plural": "Spider Broodmothers", "race": "beast",
 		"right_hand": "brood_fangs", "chest": "", "head": "",
 		"level": [4, 6],
-		"stats": {"max_hp": [60, 72], "melee_skill": [56, 62], "ranged_skill": [0, 0], "melee_defense": [2, 6],
+		"endurance": [110, 125], "stats": {"max_hp": [60, 72], "melee_skill": [56, 62], "ranged_skill": [0, 0], "melee_defense": [2, 6],
 			"ranged_defense": [4, 6], "initiative": [90, 110], "resolve": [75, 85]},
 		"natural_armor": 3, "loot": 40, "leader": true,
 		"art": ["spider_skullback"],
@@ -900,7 +900,7 @@ const RACES := {
 	},
 	"dwarf": {
 		"name": "Dwarf", "plural": "Dwarves", "adjective": "Dwarf",
-		"frequency": 12, "price_mult": 1.3,
+		"frequency": 12, "price_mult": 1.3, "endurance": 10,
 		"chance_traits": {"thick_skin": 0.6, "headstrong": 0.3, "stocky": 0.25},
 		"hair": ["9c4a26", "b05a2a", "5a3a22", "7a7068", "c9a24a", "2b2228"],
 		"first_names": ["Brunhald", "Dagobert", "Walter", "Hildebrand", "Ormund", "Rudolf",
@@ -913,7 +913,7 @@ const RACES := {
 	},
 	"elf": {
 		"name": "Elf", "plural": "Elves", "adjective": "Elf",
-		"frequency": 6, "price_mult": 1.6,
+		"frequency": 6, "price_mult": 1.6, "endurance": -5,
 		"chance_traits": {"forest_born": 0.6, "keen_eyed": 0.35, "graceful": 0.25},
 		"hair": ["e8dcae", "d8d8e0", "c9a24a", "2b2228", "7a3a22"],
 		"first_names": ["Aerion", "Caelith", "Elandor", "Fenrel", "Ilvaran", "Lethor", "Sylvar",
@@ -925,7 +925,7 @@ const RACES := {
 	},
 	"centaur": {
 		"name": "Centaur", "plural": "Centaurs", "adjective": "Centaur",
-		"frequency": 6, "price_mult": 1.7, "body": "centaur",
+		"frequency": 6, "price_mult": 1.7, "endurance": 10, "body": "centaur",
 		"fixed_traits": ["gallop"], "chance_traits": {"powerful_flanks": 0.3, "proud": 0.25},
 		"first_names": ["Arcadius", "Boreas", "Chrysanthus", "Euric", "Galen", "Theodosius", "Sixtus",
 			"Leontius", "Philotheus"],
@@ -933,7 +933,7 @@ const RACES := {
 	},
 	"winged": {
 		"name": "Winged", "plural": "Winged folk", "adjective": "Winged",
-		"frequency": 6, "price_mult": 1.7,
+		"frequency": 6, "price_mult": 1.7, "endurance": -8,
 		"fixed_traits": ["flight"], "chance_traits": {"sharp_eyed": 0.3, "hollow_boned": 0.3},
 		"hair": ["6b4a2c", "e8e4d8", "4a4a52", "8a5a2a", "2a2630"],
 		"first_names": ["Ascar", "Kerrik", "Plumio", "Rapino", "Skarn", "Tiriu", "Zephyr", "Corvin", "Griff"],
@@ -946,7 +946,7 @@ const RACES := {
 	# Their stats come from their classes; "named": false means they get the class's name ("Skeleton").
 	"orc": {
 		"name": "Orc", "plural": "Orcs", "adjective": "", "playable": false,
-		"frequency": 0, "price_mult": 1.0, "fixed_traits": ["thick_skin"],
+		"frequency": 0, "price_mult": 1.0, "endurance": 8, "fixed_traits": ["thick_skin"],
 		"legs": "hide_leggings", "feet": "fur_boots",
 		"hair": ["1e1a18", "2b2228", "3a2e26"],
 		"first_names": ["Gorbag", "Uzdar", "Krothak", "Morgash", "Grishnak", "Durzak", "Ulgar", "Brakka", "Snorgul", "Vorgrim"],
@@ -957,7 +957,7 @@ const RACES := {
 	},
 	"goblin": {
 		"name": "Goblin", "plural": "Goblins", "adjective": "", "playable": false,
-		"frequency": 0, "price_mult": 1.0, "fixed_traits": ["nimble"],
+		"frequency": 0, "price_mult": 1.0, "endurance": -5, "fixed_traits": ["nimble"],
 		"legs": "patched_trousers", "feet": "foot_wraps",
 		"hair": ["1e1a18", "3a3020"],
 		"first_names": ["Snik", "Grizzle", "Nob", "Skab", "Ratbag", "Zit", "Mogg", "Gnash", "Squee", "Krik"],
@@ -1122,6 +1122,7 @@ const LEVEL_UP_STATS := [
 	["ranged_defense", "Ranged Def."],
 	["initiative", "Initiative"],
 	["resolve", "Resolve"],
+	["endurance", "Endurance"],
 ]
 
 ## Prowess (step 12c, docs/characters.md): a natural gift for a stat, 1 to 3 stars, that makes it rise more on a
@@ -1135,7 +1136,23 @@ const PROWESS_RISE := {
 	"ranged_defense": [[1, 2], [2, 3], [3, 4], [4, 5]],
 	"initiative": [[1, 3], [2, 4], [3, 5], [4, 6]],
 	"resolve": [[1, 2], [2, 3], [3, 4], [4, 5]],
+	"endurance": [[1, 3], [2, 4], [3, 5], [4, 6]],  # on Initiative's scale (step 19a)
 }
+
+## Endurance (step 19a, docs/fatigue_and_injuries.md): the eighth stat, the fatigue a fighter can take in a battle
+## before the gear lowers it (fatigue itself comes in 19c). Rolled at birth in the background's "endurance" range (or
+## the kit's), or in this one for people with neither, plus the race's "endurance" bonus; raised on level ups like
+## the others. It is rolled on its own dice, so a seeded world or battle makes the same people as before.
+const ENDURANCE_RANGE := [85, 100]
+
+
+## The range a person's Endurance is rolled in, before the race's bonus: the kit's own, else the background's, else
+## ENDURANCE_RANGE.
+static func endurance_range(background_id: String, kit_id := "") -> Array:
+	var kit: Dictionary = KITS.get(kit_id, {})
+	if kit.has("endurance"):
+		return kit["endurance"]
+	return background(background_id).get("endurance", ENDURANCE_RANGE)
 ## How many stats a person has Prowess in: from the first to the second, at random.
 const PROWESS_COUNT := [3, 5]
 ## How often a gift has 1, 2 or 3 stars (relative weights).
@@ -1868,8 +1885,8 @@ const BACKGROUNDS := {
 		"desc": "Worked the fields from dawn to dusk. Strong back, no training.",
 		"stats": {"max_hp": [38, 48], "melee_skill": [45, 55], "ranged_skill": [25, 35], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [90, 105], "resolve": [30, 40]},
-		"prowess": {"max_hp": 3, "melee_skill": 2},
-		"skill_pool": 20, "price": 55,
+		"prowess": {"max_hp": 3, "melee_skill": 2, "endurance": 1},
+		"endurance": [92, 105], "skill_pool": 20, "price": 55,
 		"right_hand": "club", "weapons": ["club", "spear", "cleaver"],
 		"branches": ["maces", "spears", "vanguard"],
 		"where": {"village": 10, "town": 4, "city": 2},
@@ -1880,7 +1897,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [34, 44], "melee_skill": [45, 55], "ranged_skill": [30, 40], "melee_defense": [0, 6],
 			"ranged_defense": [3, 9], "initiative": [100, 115], "resolve": [32, 42]},
 		"prowess": {"initiative": 3, "ranged_defense": 2},
-		"skill_pool": 20, "price": 55,
+		"endurance": [88, 103], "skill_pool": 20, "price": 55,
 		"right_hand": "spear", "weapons": ["spear", "dagger"],
 		"branches": ["spears", "light_armor", "skirmisher"],
 		"where": {"village": 6, "town": 3, "city": 2},
@@ -1891,7 +1908,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [32, 42], "melee_skill": [40, 50], "ranged_skill": [55, 68], "melee_defense": [0, 6],
 			"ranged_defense": [8, 15], "initiative": [105, 118], "resolve": [32, 42]},
 		"prowess": {"ranged_skill": 4, "initiative": 2},
-		"skill_pool": 26, "price": 100,
+		"endurance": [88, 103], "skill_pool": 26, "price": 100,
 		"right_hand": "bow", "chest": "gambeson", "head": "hood",
 		"branches": ["bows", "light_armor", "skirmisher"],
 		"where": {"village": 5, "town": 3, "city": 2},
@@ -1901,8 +1918,8 @@ const BACKGROUNDS := {
 		"desc": "Felled trees all their life. Swings an axe without thinking.",
 		"stats": {"max_hp": [40, 50], "melee_skill": [50, 60], "ranged_skill": [20, 30], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [92, 105], "resolve": [35, 45]},
-		"prowess": {"max_hp": 2, "melee_skill": 3},
-		"skill_pool": 22, "price": 70,
+		"prowess": {"max_hp": 2, "melee_skill": 3, "endurance": 2},
+		"endurance": [95, 110], "skill_pool": 22, "price": 70,
 		"right_hand": "woodcutter_axe",  # the felling axe (17c)
 		"branches": ["axes", "heavy_armor", "vanguard"],
 		"where": {"village": 5, "town": 2},
@@ -1912,8 +1929,8 @@ const BACKGROUNDS := {
 		"desc": "Hauled sacks of grain up and down the mill. Broad and slow.",
 		"stats": {"max_hp": [40, 50], "melee_skill": [42, 52], "ranged_skill": [20, 30], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [88, 100], "resolve": [32, 42]},
-		"prowess": {"max_hp": 3, "resolve": 2},
-		"skill_pool": 20, "price": 55,
+		"prowess": {"max_hp": 3, "resolve": 2, "endurance": 1},
+		"endurance": [92, 105], "skill_pool": 20, "price": 55,
 		"right_hand": "club",
 		"branches": ["maces", "heavy_armor", "vanguard"],
 		"where": {"village": 3, "town": 2},
@@ -1924,8 +1941,8 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [42, 52], "melee_skill": [52, 62], "ranged_skill": [18, 28], "melee_defense": [3, 9],
 			"ranged_defense": [0, 6], "initiative": [90, 102], "resolve": [40, 50]},
 		"bonus": {"max_hp": 3},
-		"prowess": {"max_hp": 3, "melee_skill": 2, "resolve": 2},
-		"skill_pool": 26, "price": 100,
+		"prowess": {"max_hp": 3, "melee_skill": 2, "resolve": 2, "endurance": 2},
+		"endurance": [95, 110], "skill_pool": 26, "price": 100,
 		"right_hand": "hammer", "chest": "gambeson",
 		"branches": ["maces", "heavy_armor", "vanguard"],
 		"where": {"village": 1, "town": 3, "city": 3},
@@ -1936,7 +1953,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [32, 42], "melee_skill": [40, 50], "ranged_skill": [35, 45], "melee_defense": [0, 6],
 			"ranged_defense": [3, 9], "initiative": [105, 118], "resolve": [30, 40]},
 		"prowess": {"initiative": 3, "ranged_skill": 2},
-		"skill_pool": 20, "price": 50,
+		"endurance": [90, 105], "skill_pool": 20, "price": 50,
 		"right_hand": "club", "weapons": ["club", "dagger"],
 		"branches": ["maces", "light_armor", "skirmisher"],
 		"where": {"village": 5, "town": 1},
@@ -1947,7 +1964,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [28, 38], "melee_skill": [35, 45], "ranged_skill": [20, 30], "melee_defense": [0, 5],
 			"ranged_defense": [0, 5], "initiative": [95, 110], "resolve": [20, 30]},
 		"prowess": {"initiative": 2},
-		"skill_pool": 18, "price": 25,
+		"endurance": [78, 92], "skill_pool": 18, "price": 25,
 		"right_hand": "dagger",
 		"branches": ["daggers", "light_armor", "skirmisher"],
 		"where": {"town": 2, "city": 4},
@@ -1958,7 +1975,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [30, 40], "melee_skill": [45, 55], "ranged_skill": [30, 40], "melee_defense": [5, 12],
 			"ranged_defense": [5, 12], "initiative": [112, 125], "resolve": [28, 38]},
 		"prowess": {"initiative": 3, "melee_defense": 2, "ranged_defense": 2},
-		"skill_pool": 26, "price": 85,
+		"endurance": [80, 94], "skill_pool": 26, "price": 85,
 		"right_hand": "dagger", "chest": "gambeson", "head": "hood",
 		"branches": ["daggers", "light_armor", "skirmisher"],
 		"where": {"town": 3, "city": 4},
@@ -1968,8 +1985,8 @@ const BACKGROUNDS := {
 		"desc": "Robbed travellers on the roads. Knows how to fight dirty.",
 		"stats": {"max_hp": [36, 46], "melee_skill": [55, 63], "ranged_skill": [20, 30], "melee_defense": [5, 12],
 			"ranged_defense": [3, 9], "initiative": [96, 108], "resolve": [30, 40]},
-		"prowess": {"melee_skill": 3, "melee_defense": 2},
-		"skill_pool": 28, "price": 100,
+		"prowess": {"melee_skill": 3, "melee_defense": 2, "endurance": 2},
+		"endurance": [95, 110], "skill_pool": 28, "price": 100,
 		"right_hand": "axe", "weapons": ["axe", "club", "cleaver", "flail"], "chest": "leather_armor", "head": "hood",
 		"branches": ["axes", "light_armor", "skirmisher"],
 		"where": {"village": 1, "town": 1, "city": 1},
@@ -1980,7 +1997,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [36, 46], "melee_skill": [55, 63], "ranged_skill": [25, 35], "melee_defense": [8, 14],
 			"ranged_defense": [5, 11], "initiative": [98, 110], "resolve": [22, 32]},
 		"prowess": {"melee_skill": 2, "melee_defense": 2},
-		"skill_pool": 30, "price": 95,
+		"endurance": [88, 102], "skill_pool": 30, "price": 95,
 		"right_hand": "spear", "chest": "gambeson", "head": "helmet",
 		"branches": ["spears", "shields", "vanguard"],
 		"where": {"village": 1, "town": 2, "city": 2},
@@ -1992,7 +2009,7 @@ const BACKGROUNDS := {
 			"ranged_defense": [5, 11], "initiative": [95, 108], "resolve": [38, 48]},
 		"bonus": {"melee_defense": 2},
 		"prowess": {"melee_defense": 3, "resolve": 2},
-		"skill_pool": 24, "price": 80,
+		"endurance": [88, 102], "skill_pool": 24, "price": 80,
 		"right_hand": "spear", "chest": "gambeson", "head": "hood", "shield_chance": 0.4,
 		"branches": ["spears", "shields", "vanguard"],
 		"where": {"village": 3, "town": 3, "city": 1},
@@ -2004,7 +2021,7 @@ const BACKGROUNDS := {
 			"ranged_defense": [3, 9], "initiative": [92, 104], "resolve": [55, 65]},
 		"bonus": {"resolve": 5},
 		"prowess": {"resolve": 4},
-		"skill_pool": 24, "price": 70,
+		"endurance": [78, 92], "skill_pool": 24, "price": 70,
 		"right_hand": "club", "chest": "gambeson", "head": "hood",
 		"branches": ["maces", "light_armor", "veteran"],
 		"where": {"village": 1, "town": 1, "city": 2},
@@ -2015,7 +2032,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [38, 48], "melee_skill": [60, 68], "ranged_skill": [25, 35], "melee_defense": [10, 16],
 			"ranged_defense": [8, 14], "initiative": [100, 112], "resolve": [45, 55]},
 		"prowess": {"melee_skill": 2, "melee_defense": 2, "resolve": 2},
-		"skill_pool": 36, "price": 150,
+		"endurance": [85, 100], "skill_pool": 36, "price": 150,
 		"right_hand": "sword", "weapons": ["sword", "spear", "axe"], "chest": "leather_armor", "head": "helmet",
 		"shield_chance": 0.6,
 		"branches": ["swords", "shields", "veteran"],
@@ -2027,7 +2044,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [38, 48], "melee_skill": [58, 66], "ranged_skill": [25, 35], "melee_defense": [10, 16],
 			"ranged_defense": [8, 14], "initiative": [105, 115], "resolve": [45, 55]},
 		"prowess": {"melee_skill": 3, "melee_defense": 2, "initiative": 2},
-		"skill_pool": 36, "price": 170,
+		"endurance": [88, 103], "skill_pool": 36, "price": 170,
 		"right_hand": "sword", "chest": "leather_armor", "head": "helmet", "left_hand": "wooden_shield",
 		"branches": ["swords", "shields", "vanguard"],
 		"where": {"town": 1, "city": 2},
@@ -2039,7 +2056,7 @@ const BACKGROUNDS := {
 			"ranged_defense": [10, 16], "initiative": [105, 115], "resolve": [50, 60]},
 		"bonus": {"resolve": 5},
 		"prowess": {"melee_skill": 3, "melee_defense": 3, "resolve": 2},
-		"skill_pool": 40, "price": 240,
+		"endurance": [90, 105], "skill_pool": 40, "price": 240,
 		"right_hand": "sword", "weapons": ["sword", "axe", "spear"], "chest": "chainmail", "head": "helmet",
 		"shield_chance": 0.7,
 		"branches": ["swords", "heavy_armor", "veteran"],
@@ -2051,7 +2068,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [36, 46], "melee_skill": [42, 52], "ranged_skill": [20, 30], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [90, 102], "resolve": [50, 62]},
 		"prowess": {"resolve": 3, "max_hp": 2},
-		"skill_pool": 20, "price": 55,
+		"endurance": [90, 105], "skill_pool": 20, "price": 55,
 		"right_hand": "club",
 		"branches": ["maces", "survivor", "veteran"],
 		"where": {"village": 2, "town": 2, "city": 2},
@@ -2061,8 +2078,8 @@ const BACKGROUNDS := {
 		"desc": "Fought for the crowd's coin in the pits. Hard to put down, and it shows.",
 		"stats": {"max_hp": [42, 52], "melee_skill": [58, 66], "ranged_skill": [20, 30], "melee_defense": [6, 12],
 			"ranged_defense": [3, 9], "initiative": [100, 112], "resolve": [40, 50]},
-		"prowess": {"melee_skill": 3, "max_hp": 2, "melee_defense": 2},
-		"skill_pool": 30, "price": 130,
+		"prowess": {"melee_skill": 3, "max_hp": 2, "melee_defense": 2, "endurance": 2},
+		"endurance": [95, 110], "skill_pool": 30, "price": 130,
 		"right_hand": "sword", "weapons": ["sword", "axe", "club"],
 		"branches": ["swords", "duelist", "vanguard"],
 		"where": {"town": 2, "city": 3},
@@ -2073,7 +2090,7 @@ const BACKGROUNDS := {
 		"stats": {"max_hp": [32, 42], "melee_skill": [42, 52], "ranged_skill": [52, 64], "melee_defense": [0, 6],
 			"ranged_defense": [6, 12], "initiative": [108, 120], "resolve": [30, 40]},
 		"prowess": {"ranged_skill": 3, "initiative": 3},
-		"skill_pool": 24, "price": 85,
+		"endurance": [88, 103], "skill_pool": 24, "price": 85,
 		"right_hand": "bow", "weapons": ["bow", "crossbow"], "head": "hood",
 		"branches": ["bows", "footwork", "skirmisher"],
 		"where": {"village": 4, "town": 1},
@@ -2083,8 +2100,8 @@ const BACKGROUNDS := {
 		"desc": "Drove wagons from town to town and saw off more than one ambush.",
 		"stats": {"max_hp": [36, 46], "melee_skill": [48, 56], "ranged_skill": [30, 40], "melee_defense": [3, 9],
 			"ranged_defense": [3, 9], "initiative": [100, 112], "resolve": [38, 48]},
-		"prowess": {"initiative": 2, "resolve": 2, "max_hp": 2},
-		"skill_pool": 24, "price": 70,
+		"prowess": {"initiative": 2, "resolve": 2, "max_hp": 2, "endurance": 1},
+		"endurance": [90, 105], "skill_pool": 24, "price": 70,
 		"right_hand": "spear", "weapons": ["spear", "club", "dagger"], "chest": "gambeson",
 		"branches": ["spears", "light_armor", "leadership"],
 		"where": {"village": 1, "town": 3, "city": 3},

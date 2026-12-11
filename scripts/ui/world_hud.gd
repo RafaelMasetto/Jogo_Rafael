@@ -288,10 +288,13 @@ func show_town(town: Town) -> void:
 		info.add_child(who)
 		# Each stat with its Prowess stars ("Aim 61★★"): the gifts are part of the price.
 		var s := func(value: int, stat: String) -> String: return "%d%s" % [value, r.stars_text(stat)]
-		info.add_child(UIStyle.wrapped_label(tr("Health %s · Attack %s · Defense %s · Aim %s · Initiative %s · Armor %d · Resolve %s") % [
+		var stats_line := UIStyle.wrapped_label(tr("Health %s · Attack %s · Defense %s · Aim %s · Initiative %s · Armor %d · Resolve %s · Endurance %s") % [
 			s.call(r.max_hp, "max_hp"), s.call(r.melee_skill, "melee_skill"), s.call(r.melee_defense, "melee_defense"),
 			s.call(r.ranged_skill, "ranged_skill"), s.call(r.current_initiative(), "initiative"), r.total_armor(),
-			s.call(r.current_resolve(), "resolve")], 13, UIStyle.MUTED))
+			s.call(r.current_resolve(), "resolve"), s.call(r.endurance, "endurance")], 13, UIStyle.MUTED)
+		stats_line.tooltip_text = CompanyScreen.endurance_tip(r)  # the new stat explains itself (step 19a)
+		stats_line.mouse_filter = Control.MOUSE_FILTER_PASS
+		info.add_child(stats_line)
 		info.add_child(UIStyle.trait_row(r, 13))  # hover a trait to read it
 		row.add_child(info)
 		var price := UIStyle.label(tr("%d gold\n%d/day") % [Game.hire_cost(town, r), r.wage], 13, UIStyle.GOLD)

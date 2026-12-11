@@ -31,6 +31,9 @@ var ranged_defense := 0
 var initiative := 0
 ## Resolve: resistance to fear in battle morale checks.
 var resolve := 0
+## Endurance (step 19a): the fatigue they can take in a battle before their gear lowers it (fatigue itself comes in
+## step 19c). See roll_endurance().
+var endurance := 0
 var max_ap := GameData.MAX_AP
 var hair_color := Color("5a3a22")
 ## Beasts: which ready-made look they have (e.g. "wolf_black"); "" for everyone else.
@@ -108,6 +111,9 @@ static func create_recruit(new_background_id: String, rng: RandomNumberGenerator
 	gifts.seed = hash([rng.state, new_background_id, "prowess"])
 	m.prowess = GameData.roll_prowess(new_background_id, gifts)
 	m.roll_skill_pool(gifts)  # the same own dice: the shared ones move on as before
+	var stamina := RandomNumberGenerator.new()  # Endurance on dice of its own too (step 19a)
+	stamina.seed = hash([rng.state, new_background_id, "endurance"])
+	m.roll_endurance(stamina)
 	m.hire_price = maxi(20, roundi(base_price(new_background_id, m.race_id) * (1.0 + PRICE_FOR_LUCK * luck)))
 	# Greedy and Frugal change what they ask each day, not to join.
 	m.wage = maxi(3, int(round(m.hire_price / 10.0 * (1.0 + m.trait_mod("wage") / 100.0))))
@@ -141,11 +147,16 @@ static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: boo
 	var ranges := GameData.kit_ranges(new_kit_id)
 	var bonus: Dictionary = GameData.background(m.background_id).get("bonus", {})
 	for entry in GameData.LEVEL_UP_STATS:
+		if entry[0] == "endurance":
+			continue  # on its own dice, below (step 19a)
 		var span: Array = ranges.get(entry[0], [0, 0])
 		# One draw each (randf, never randi_range, which may take more), as the old ±10% did.
 		var value := mini(int(span[1]), int(span[0]) + int(rng.randf() * (int(span[1]) - int(span[0]) + 1)))
 		m.set(entry[0], value + int(bonus.get(entry[0], 0)))
 	m._apply_trait_stats()
+	var stamina := RandomNumberGenerator.new()
+	stamina.seed = hash([rng.state, new_kit_id, "endurance"])
+	m.roll_endurance(stamina)
 	var growth := RandomNumberGenerator.new()
 	growth.seed = hash([rng.state, new_kit_id, "level"])
 	m.prowess = GameData.roll_prowess(m.background_id, growth)
@@ -673,6 +684,13 @@ func stars_text(stat: String) -> String:
 	return "★".repeat(prowess_stars(stat))
 
 
+## Rolls Endurance at birth (step 19a): in the kit's or background's range (GameData.endurance_range), plus the
+## race's bonus ("endurance" in GameData.RACES). Never below 0.
+func roll_endurance(rng: RandomNumberGenerator) -> void:
+	var span: Array = GameData.endurance_range(background_id, kit_id)
+	endurance = maxi(0, rng.randi_range(int(span[0]), int(span[1])) + int(GameData.race(race_id).get("endurance", 0)))
+
+
 ## How much a stat rises on a level up, from its Prowess: x = least, y = most.
 func rise_range(stat: String) -> Vector2i:
 	var rises: Array = GameData.PROWESS_RISE.get(stat, [[1, 1]])
@@ -1034,7 +1052,7 @@ func _change_stat(stat: String, amount: int) -> void:
 ## (old saves without the field keep loading, with the default value).
 const SAVE_FIELDS := [
 	"display_name", "background_id", "kit_id", "race_id", "max_hp", "hp",
-	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "max_ap",
+	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "endurance", "max_ap",
 	"level", "xp", "level_ups", "skill_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
 	"mood", "joined_day",
 ]
@@ -1208,6 +1226,15 @@ static func from_dict(d: Dictionary) -> Combatant:
 	# Saves without Resolve (version 2 or older): use the class value.
 	if not d.has("resolve"):
 		m.resolve = GameData.kit_stat_mid(old_kit, "resolve", 40)
+	# Saves without Endurance (version 28 or older, step 19a): rolled now, on dice seeded by the name, so it comes out
+	# the same each time the save loads; a level up already rolled gets its Endurance roll too.
+	if not d.has("endurance"):
+		var stamina := RandomNumberGenerator.new()
+		stamina.seed = hash([m.display_name, "endurance"])
+		m.roll_endurance(stamina)
+		if not m.level_rolls.is_empty() and not m.level_rolls.has("endurance"):
+			var span := m.rise_range("endurance")
+			m.level_rolls["endurance"] = stamina.randi_range(span.x, span.y)
 	# Injuries: the penalty is already in the saved stats; here only the list is kept.
 	var saved_injuries = d.get("injuries", [])
 	if saved_injuries is Array:

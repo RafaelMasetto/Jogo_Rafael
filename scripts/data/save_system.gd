@@ -54,7 +54,9 @@ extends RefCounted
 ## v28: chains (step 15d): the deserters "kept" in case they come back (saved as combatants, with the day they left),
 ## and for each one "away" the day they "left" and whether their return is "due"; older saves keep nobody, and those
 ## away count as having left 20 days before their day.
-const SAVE_VERSION := 28
+## v29: Endurance (step 19a): each combatant's "endurance"; older saves roll it on loading, on dice seeded by the
+## name (the same each time), and a level up already rolled gets its Endurance roll.
+const SAVE_VERSION := 29
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

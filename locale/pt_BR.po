@@ -4799,8 +4799,8 @@ msgstr "Modesta"
 msgid "Prowess %s: rises %d to %d on each level up."
 msgstr "Proeza %s: sobe de %d a %d a cada nível."
 
-msgid "Health %s · Attack %s · Defense %s · Aim %s · Initiative %s · Armor %d · Resolve %s"
-msgstr "Vida %s · Ataque %s · Defesa %s · Pontaria %s · Iniciativa %s · Armadura %d · Determ. %s"
+msgid "Health %s · Attack %s · Defense %s · Aim %s · Initiative %s · Armor %d · Resolve %s · Endurance %s"
+msgstr "Vida %s · Ataque %s · Defesa %s · Pontaria %s · Iniciativa %s · Armadura %d · Determ. %s · Vigor %s"
 
 # ---- Step 12e: more backgrounds, traits and skills
 
@@ -7829,3 +7829,19 @@ msgstr "Broquel"
 
 msgid "%s uses %s."
 msgstr "%s usa %s."
+
+#. step 19a: Endurance
+msgid "Endurance"
+msgstr "Vigor"
+
+msgid "Endurance %d: the effort they can give in a battle before tiring. It will set their fatigue, which is not in the game yet."
+msgstr "Vigor %d: o esforço que aguenta numa batalha antes de se cansar. Vai definir a fadiga, que ainda não está no jogo."
+
+msgid "Born with %d to %d from their background."
+msgstr "Nasce com %d a %d pela origem."
+
+msgid "%s from their race (%s)."
+msgstr "%s pela raça (%s)."
+
+msgid "Rises %d to %d when picked on a level up."
+msgstr "Sobe de %d a %d quando escolhido ao subir de nível."

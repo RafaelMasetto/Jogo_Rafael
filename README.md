@@ -248,7 +248,7 @@ or just open `project.godot` in an installed Godot 4.7.
 - **Experience (XP)**: each mercenary earns 1 XP per point of damage dealt, 20 per enemy slain
   and another 20 if still standing at the end of a victory. Levels go up to 11.
 - **Leveling up**: a ▲ shows up next to the name. On the **Company** screen (`I`), pick
-  **3 of 7 stats** to improve; each increase is rolled and the button shows the stat now and after
+  **3 of 8 stats** to improve; each increase is rolled and the button shows the stat now and after
   ("Attack ★★ 59 → 62"). A top roll for its range is in gold. Each level the wage goes up by 1 gold per day.
 - **Prowess**: everyone in the company is born with a natural gift for **3 to 5 stats**, of 1 to 3 stars (★),
   shown beside the stat on the sheet, in the tavern and on the level-up buttons (hover the stars). It decides
@@ -258,11 +258,18 @@ or just open `project.godot` in an installed Godot 4.7.
   |---|---|---|---|---|
   | Attack, Aim, Defense | 1 | 1-2 | 2-3 | 3-4 |
   | Health, Ranged Def., Resolve | 1-2 | 2-3 | 3-4 | 4-5 |
-  | Initiative | 1-3 | 2-4 | 3-5 | 4-6 |
+  | Initiative, Endurance | 1-3 | 2-4 | 3-5 | 4-6 |
 
   It is random, but each background weights the stats its people tend to be gifted in (a hunter's Aim, a
-  monk's Resolve, a thief's Initiative). One gift in two has one star, one in three two, one in eight three
-  (`GameData.PROWESS_RISE`, `roll_prowess`).
+  monk's Resolve, a thief's Initiative, a woodcutter's Endurance). One gift in two has one star, one in three two,
+  one in eight three (`GameData.PROWESS_RISE`, `roll_prowess`).
+- **Endurance** (step 19a), the eighth stat: the effort someone can give in a battle before tiring. It will set
+  their **fatigue** (step 19c), which is **not in the game yet**: for now it is rolled, raised and shown, and does
+  nothing in battle. It is rolled at birth in the background's range (78-92 for beggars, monks and thieves up to
+  95-110 for woodcutters, blacksmiths, raiders and pit fighters; `"endurance"` in `GameData.BACKGROUNDS`), plus the
+  race's bonus (dwarves and centaurs +10, elves −5, the winged −8), and rises when picked on a level up. On the
+  sheet and in the tavern (*Vigor* in Portuguese); hover it on the sheet, or the recruit's stats in the tavern, for
+  where the number came from.
 - **Skill tree**: each level also gives **1 skill point**. After spending the stats, *Open skill tree*
   (or the *Skill tree* button on the sheet, any time) shows **their own skill pool** (skills were called talents
   before step 12d). Each character draws it when born: as many skills as their background allows (from 18 for a
@@ -406,8 +413,8 @@ militia...): ready-made fighters with their own gear; the kits of people name th
 
 ### Races
 
-The race changes **no stat**: the background does. It changes the price, the look and the names, and gives
-**race traits**: some every one of them has, some only by chance.
+The race changes **no stat** but Endurance (see *Progression*): the background does. It changes the price, the
+look and the names, and gives **race traits**: some every one of them has, some only by chance.
 
 | Race | In the tavern | Price | Race traits |
 |---|---|---|---|
@@ -466,7 +473,10 @@ them (a raider archer trained the bow); monsters, beasts and the escorts' client
 and file are born at level 1 or 2, chiefs, lords, the warg and the broodmother at 4 to 6 (their sheet says so),
 with lower ranges, so that on average every kit is as strong as its old fixed numbers (`tools/kit_stats.gd` prints
 the averages next to them). The old sellsword kits (swordsman, spearman, archer), left for the tests and the main
-menu, stay at level 1. The table is `GameData.KITS` (`"background"`, `"stats"`, `"level"`, `"focus"`).
+menu, stay at level 1. The table is `GameData.KITS` (`"background"`, `"stats"`, `"level"`, `"focus"`). Their
+Endurance (step 19a) is their background's range, or the kit's own `"endurance"` (wolves 105-120, the warg 115-130,
+spiders, the undead 100, which will never tire), or 85-100 for kits of no background, plus their race's bonus (orcs
++8, goblins −5); it is rolled on dice of its own, so a seeded world or battle makes the same fighters as before.
 
 **They know skills** (step 13b). For each level above the first, a kit's fighter learns one skill that level
 allows, as if it had learned as it grew, and only one its gear uses (`Combatant.learn_as_kit`): at random, its
@@ -524,6 +534,8 @@ sheet (right click). Their actions come from their gear, as everyone's (step 17a
 - Version 28 added chains (step 15d): the deserters kept on good terms, and for those away the day they left and
   whether their return is due; an older save keeps no deserter, and those away count as having left 20 days
   before their day.
+- Version 29 added Endurance (step 19a): older saves roll it for everyone when they load, the same every time
+  (seeded by the name), and a level up waiting to be spent gets its Endurance roll.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with
@@ -844,7 +856,8 @@ tools/gemini_image.ps1        paints a large illustration with Google's Gemini A
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges, grown to their
-                              level and taught skills), gear (the seven slots, bodies, legs and feet,
+                              level and taught skills), Endurance (ranges, race bonus, level ups, old saves,
+                              its tooltip), gear (the seven slots, bodies, legs and feet,
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
                               figures (every look, armor and helmet shows, breathing, the animations: every layer
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the

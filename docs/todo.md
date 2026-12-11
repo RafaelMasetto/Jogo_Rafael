@@ -38,9 +38,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   in both languages, and cross 17f off. Meanwhile **step 18**, the skill trees' second look, has started
   (2026-12-11): the owner's decisions and Claude's drafts are in `docs/characters.md`, *Skills, the second look*;
   **Its design is settled** (four rounds with the owner; the XP keeps getting dearer at veteran levels, the rest
-  as drafted), ready for code once step 19 is done. **The owner moved step 19, fatigue, before step 18's code** (2026-12-11), so the next code is **19a, Endurance**
-  (`docs/fatigue_and_injuries.md`; its open questions 1 and 2, Catch breath next to an enemy and how much fatigue
-  takes off Initiative, are for 19c). No game code changed yet.
+  as drafted), ready for code once step 19 is done. **The owner moved step 19, fatigue, before step 18's code**
+  (2026-12-11). **19a, Endurance, is done** (2026-12-11, save version 29): the eighth stat, rolled by background
+  and race, on the level up, the sheet and the tavern; it does nothing in battle yet. **Next: 19b, the gear's
+  fatigue penalty** (`weight` becomes `fatigue`, weapons and shields get one, Initiative stops losing gear weight,
+  Broad back reworked; `docs/fatigue_and_injuries.md`, its open questions 1 and 2 are for 19c). Worth a look in
+  play: the tavern's line with Endurance, and an old save loading.
 - **Next:** in the game code: **step 13, enemies on the new foundations**:
   13a and 13b are done (2026-12-10: kits' fighters rolled in ranges, grown to a level and taught skills that suit
   their gear); 13c and 13d move into **step 17, actions from the gear** (the owner's idea of 2026-12-10:
@@ -95,6 +98,23 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 19a: Endurance** (2026-12-11, save version 29; design in `docs/fatigue_and_injuries.md`): the eighth stat,
+  the effort a fighter can give before tiring, which will set their fatigue in 19c (it does nothing in battle yet).
+  - Rolled at birth in the background's `"endurance"` range (78-92 for beggars, monks and thieves up to 95-110 for
+    woodcutters, blacksmiths, raiders and pit fighters), or a kit's own (wolves, the warg, spiders, the undead at 100,
+    the cargo wagon 0), or `GameData.ENDURANCE_RANGE` (85-100) for kits of no background; plus the race's
+    `"endurance"` bonus (dwarves and centaurs +10, orcs +8, elves and goblins −5, the winged −8).
+  - On dice of its own (`Combatant.roll_endurance`), as Prowess is: the shared dice roll the same seven stats as
+    before, so seeded worlds and battles make the same people.
+  - The eighth stat on the level up (pick 3 of 8; Prowess rises as Initiative's, 1-3 to 4-6); seven backgrounds
+    weight it in their Prowess.
+  - On the sheet (*Vigor* in Portuguese) with a tooltip: the number, the background's range, the race's bonus and
+    how much a level up raises it; in the tavern's line, whose tooltip says the same.
+  - Saves: version 29 keeps it; older saves roll it on loading, seeded by the name (the same every time), and a
+    level up already rolled gets its Endurance roll.
+  - Tests: progression (`_test_endurance`: ranges, race bonus, the same seed the same recruit, kits, level ups,
+    saves old and new, the tooltip); the kits' range test leaves Endurance to it; contracts' version check is
+    "28 or later". Window shots: company, level up and town at 16:9 and 1366x768 in both languages.
 - **Art: the creatures' pictures looked again** (2026-12-11, the owner's ask): the Leshy repainted from a fuller prompt
   (a bark-and-root giant, clearly seen; cut at 0.38) and in the game. The Nøkk, the Alp, the Banshee and the Wild
   Hunt had all come out as the same gaunt grey ghoul, so `art_source/gemini/event_pictures_prompts.md` has a design
@@ -1219,8 +1239,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     action costs fatigue besides AP, every piece of gear but the accessories lowers the fatigue pool, and gear weight
     no longer lowers Initiative (the fatigue built up does). After step 17, whose actions table carries the costs;
     19a and 19b could come before it:
-    - **19a. Endurance**, the eighth stat: rolled by background and race, in the level-up's roll, on the sheet;
-      kits roll it in ranges; a new save version (old saves roll it);
+    - ~~**19a. Endurance**~~ Done (see *Done*): the eighth stat, rolled by background and race, in the level-up's
+      roll, on the sheet; kits roll it in ranges; save version 29 (old saves roll it);
     - **19b. The gear's fatigue penalty**: `weight` becomes `fatigue` and weapons and shields get one; Initiative
       no longer loses gear weight; Broad back reworked; README tables;
     - **19c. Fatigue in battle**: the costs of steps and actions, +15 a turn, Catch breath, greyed-out actions

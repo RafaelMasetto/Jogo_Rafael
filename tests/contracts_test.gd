@@ -865,7 +865,7 @@ func _test_chains() -> void:
 	saved.erase("kept")
 	Game.apply_save_dict(JSON.parse_string(JSON.stringify(saved)))
 	_check(Game.kept.is_empty(), "an older save keeps no deserter")
-	_check(SaveSystem.SAVE_VERSION == 28, "save version 28")
+	_check(SaveSystem.SAVE_VERSION >= 28, "save version 28 or later")
 
 
 ## Step 15e: batch 4's events: the new conditions (a bridge, water, near a settlement or a house's seat, a rival, a

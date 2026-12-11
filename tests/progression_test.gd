@@ -109,6 +109,7 @@ func _test_skill_tree() -> void:
 	_test_backgrounds_data()
 	_test_traits()
 	_test_prowess()
+	_test_endurance()
 	_test_kit_levels()
 	_test_kit_skills()
 	_test_more_skills()
@@ -1198,7 +1199,8 @@ func _test_trait_clashes(dice: RandomNumberGenerator) -> void:
 ## Step 13a: kits' fighters are rolled in ranges (their background's, with the kit's own over them) and grow to a
 ## level by their Prowess, spending each level up on their focus stats.
 func _test_kit_levels() -> void:
-	var stats: Array = GameData.LEVEL_UP_STATS.map(func(e): return e[0])
+	# Endurance has its own range (GameData.endurance_range, checked in _test_endurance).
+	var stats: Array = GameData.LEVEL_UP_STATS.map(func(e): return e[0]).filter(func(s): return s != "endurance")
 	var ok := true
 	for kit_id in GameData.KITS:
 		var ranges := GameData.kit_ranges(kit_id)
@@ -1370,6 +1372,82 @@ func _test_prowess() -> void:
 	var first := Combatant.from_dict(old)
 	_check(first.prowess.size() >= 3 and first.prowess == Combatant.from_dict(old).prowess,
 		"an older save gets Prowess, the same every time it loads")
+
+
+## Step 19a: Endurance, the eighth stat: rolled at birth by background (or kit) and race on dice of its own, raised
+## on level ups, kept in saves, rolled for older ones; its tooltip on the sheet.
+func _test_endurance() -> void:
+	_check(GameData.STAT_NAMES.has("endurance") and GameData.PROWESS_RISE.has("endurance"), "Endurance is a stat with Prowess")
+	_check(GameData.LEVEL_UP_STATS.any(func(s): return s[0] == "endurance") and GameData.LEVEL_UP_STATS.size() == 8,
+		"eight stats to pick from on a level up, Endurance among them")
+	for id in GameData.BACKGROUNDS:
+		var span: Array = GameData.BACKGROUNDS[id].get("endurance", [])
+		_check(span.size() == 2 and int(span[0]) <= int(span[1]) and int(span[0]) >= 70 and int(span[1]) <= 120,
+			"background %s has an Endurance range (%s)" % [id, str(span)])
+		_check(not GameData.BACKGROUNDS[id]["stats"].has("endurance"), "%s: Endurance is not in the shared dice's stats" % id)
+	var high: Array = GameData.endurance_range("woodcutter")
+	var low: Array = GameData.endurance_range("beggar")
+	_check(int(high[0]) > int(low[0]) and int(high[1]) > int(low[1]), "a woodcutter is hardier than a beggar")
+	_check(GameData.endurance_range("") == GameData.ENDURANCE_RANGE, "someone of no background rolls the common range")
+
+	# Recruits: in their background's range plus the race's bonus; the same seed makes the same recruit.
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1919
+	var ok := true
+	var dwarves := 0
+	var elves := 0
+	for i in 60:
+		var d := Combatant.create_recruit("farmer", dice, "dwarf")
+		var e := Combatant.create_recruit("farmer", dice, "elf")
+		ok = ok and d.endurance >= 92 + 10 and d.endurance <= 105 + 10 and e.endurance >= 92 - 5 and e.endurance <= 105 - 5
+		dwarves += d.endurance
+		elves += e.endurance
+	_check(ok, "a recruit's Endurance is in their background's range plus their race's bonus")
+	_check(dwarves > elves, "dwarves are hardier than elves (%d, %d)" % [dwarves, elves])
+	var a := RandomNumberGenerator.new()
+	a.seed = 77
+	var b := RandomNumberGenerator.new()
+	b.seed = 77
+	var one := Combatant.create_recruit("thief", a)
+	var two := Combatant.create_recruit("thief", b)
+	_check(one.endurance == two.endurance and a.state == b.state, "the same seed, the same Endurance")
+
+	# Kits: their own range, the background's, or the common one, plus the race.
+	var wolf := Combatant.create("wolf", dice, true)
+	_check(wolf.endurance >= 105 and wolf.endurance <= 120, "a wolf rolls the wolves' Endurance (%d)" % wolf.endurance)
+	_check(Combatant.create("skeleton", dice, true).endurance >= 100, "a skeleton has its kit's Endurance")
+	var orc := Combatant.create("orc_warrior", dice, true)
+	_check(orc.endurance >= 85 + 8, "an orc of no background: the common range and the orcs' bonus (%d)" % orc.endurance)
+
+	# Level ups: Endurance can be picked and rises by its roll.
+	var m := Combatant.create_recruit("woodcutter", dice)
+	var before := m.endurance
+	m.gain_xp(GameData.XP_FOR_LEVEL[2], dice)
+	_check(m.level_rolls.has("endurance"), "a level up rolls Endurance too")
+	var rise := int(m.level_rolls["endurance"])
+	_check(m.apply_level_up(["endurance", "max_hp", "resolve"], dice) and m.endurance == before + rise and rise >= 1,
+		"picking Endurance on a level up raises it")
+
+	# Saves: kept; an older save rolls it, the same every time it loads, and a level up already rolled gets its roll.
+	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	_check(copy.endurance == m.endurance, "Endurance kept in a save")
+	var old := m.to_dict()
+	old.erase("endurance")
+	old["level_rolls"] = {"max_hp": 2, "melee_skill": 1, "ranged_skill": 1, "melee_defense": 1, "ranged_defense": 2,
+		"initiative": 3, "resolve": 2}
+	old["level_ups"] = 1
+	var first := Combatant.from_dict(old)
+	var span: Array = GameData.endurance_range("woodcutter")
+	_check(first.endurance >= int(span[0]) and first.endurance <= int(span[1]) and first.endurance == Combatant.from_dict(old).endurance,
+		"an older save gets Endurance in its range, the same every time it loads")
+	_check(first.level_rolls.has("endurance") and first.apply_level_up(["endurance", "max_hp", "resolve"], dice),
+		"an older save's pending level up can pick Endurance")
+
+	# The sheet's tooltip: the number, where it came from, what raises it.
+	var dwarf := Combatant.create_recruit("beggar", dice, "dwarf")
+	var tip := CompanyScreen.endurance_tip(dwarf)
+	_check(tip.contains(str(dwarf.endurance)) and tip.contains("78") and tip.contains("92") and tip.contains("+10"),
+		"Endurance's tooltip gives the number, the background's range and the race's bonus")
 
 
 ## Step 12e: background and race skills belong to their own, skills that raise a stat, and enough to draw from.

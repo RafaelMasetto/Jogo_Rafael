@@ -117,6 +117,39 @@ Known issues, for the game to handle:
 - **Colour drift.** The same item is a slightly different shade on each master (the human man's trousers are a
   lighter brown). `recolour` is free if it shows in the game.
 
+## The missing gear and its price (2026-12-10)
+
+From `tools/paperdoll_sheet.gd -- --missing`. Each piece is one `character_equipment make_item` on one master:
+**6 generations** (PixelLab's own estimate, asked again on 2026-12-10 for a chainmail top on the human man). Since
+step 10 the animations cost nothing more: code fits every layer to each frame. `transfer_outfit` is no cheaper (10
+a call) and bakes the gear into the figure, so it is not a way around this.
+
+| Piece (slot) | Sets that lack it | Pieces |
+|---|---|---|
+| Leather cuirass (top) | human, dwarf, elf, winged (both sexes) | 8 |
+| Chainmail (top) | those 8 + orc and goblin (both sexes) | 12 |
+| Plate cuirass (top) | those 8 + orc and goblin | 12 |
+| Iron helmet (head) | the 8 + goblin (both sexes) | 10 |
+| Closed helmet (head) | the 8 + orc and goblin | 12 |
+| Hood (head) | orc (both sexes), skeleton, draugr | 4 |
+| Leather leggings, mail chausses, hobnailed boots (bottoms, shoes) | all 14 sets, each | 42 |
+| **All of it** | | **100 pieces, 600 generations** |
+
+By group of sets:
+
+| Group | Pieces | Generations |
+|---|---|---|
+| A. Human man and woman: leather, chainmail, plate, iron and closed helmets, leggings, chausses, hobnailed boots | 16 | **96** |
+| B. Dwarf, elf and winged, both sexes: the same eight pieces each | 48 | 288 |
+| C. Orc and goblin, both sexes: chainmail, plate, closed helmet, the three legs and feet, a hood (orcs) or an iron helmet (goblins) | 28 | 168 |
+| D. Skeleton and draugr: hood and the three legs and feet | 8 | 48 |
+
+The allowance is 2000 generations a month (147 left on 2026-12-10, until 2027-01-07, and 5 free a day). So the
+whole list takes about a third of a month; group A fits this month. Other missing art, outside this list: the war axe
+and the greatsword (6 each, as objects), the two shields (6 each), the three accessories' icons, the centaur and
+undead women masters with their three animations each (a master, then about 3 for the animations, then their own
+gear), the bridges and fords.
+
 ## Weapons (separate 8-direction objects)
 
 PixelLab has no weapon slot, so weapons are objects the game draws at the hand. Pro Flash, 48x48 (spears 48x64),

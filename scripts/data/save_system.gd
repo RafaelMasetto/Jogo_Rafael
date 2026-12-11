@@ -51,7 +51,10 @@ extends RefCounted
 ## v27: the company's people (step 15c): each member's "joined_day" (older saves: 1), the members "away" for a while
 ## (saved as combatants), "town_visits", "flags" and "event_people" (who each once-each event was about); older saves
 ## have nobody away and none of the rest yet.
-const SAVE_VERSION := 27
+## v28: chains (step 15d): the deserters "kept" in case they come back (saved as combatants, with the day they left),
+## and for each one "away" the day they "left" and whether their return is "due"; older saves keep nobody, and those
+## away count as having left 20 days before their day.
+const SAVE_VERSION := 28
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

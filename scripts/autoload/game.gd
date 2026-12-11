@@ -51,6 +51,8 @@ extends Node
 ##                        screenshots of level-ups and the skill tree; 450 XP = level 4)
 ##   --glory=N            a new campaign starts with N Glory (Glory.TIERS: 350 = Renowned)
 ##   --mood=N             a new campaign's company starts at that mood (0-100)
+##   --away=WHY           a new campaign's last member is away for that reason (harvest, married, held,
+##                        training), their return due now; "keep": a deserter kept 20 days ago (step 15d)
 ##   --reputation=N       a new campaign starts with standing N (-100 to 100) with every settlement and
 ##                        house (Reputation: 10 = Liked, so their militia join the company's fights)
 ##   --take-contract[=N]  a new campaign starts with N contracts taken (default 1, at most 3): the
@@ -119,6 +121,12 @@ var event_rng := RandomNumberGenerator.new()
 ## company entered each settlement (Town.id -> count); marks for later events (flag, or "flag:Name" -> the day);
 ## the members each "once_each" event has already been about (event id -> names).
 var away: Array = []
+## Step 15d: deserters who parted on good terms, kept in case they turn up again (Events "town_deserter_back"):
+## {"member": Combatant, "day": the day they left}; forgotten after KEPT_DAYS. An entry of "away" whose day has come
+## but whose return event (Events "returns") has not yet has "due": true; after RETURN_WAIT days it rejoins plainly.
+var kept: Array = []
+const KEPT_DAYS := 60
+const RETURN_WAIT := 7
 var town_visits: Dictionary = {}
 var flags: Dictionary = {}
 var event_people: Dictionary = {}
@@ -171,6 +179,8 @@ var debug_grant_xp := 0
 var debug_glory := 0
 ## --mood=N: a new campaign's company starts at that mood (the desertion event needs someone below 20).
 var debug_mood := -1
+## --away=WHY: a new campaign's last member is away for that reason with the return due ("keep": a kept deserter).
+var debug_away := ""
 ## --reputation=N: the standing a new campaign starts with, with every settlement and house (0 = none).
 var debug_reputation := 0
 ## --take-contract[=N]: a new campaign starts with N contracts taken.
@@ -227,6 +237,8 @@ func _ready() -> void:
 			debug_glory = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--mood="):
 			debug_mood = clampi(int(arg.get_slice("=", 1)), 0, Mood.MAX)
+		elif arg.begins_with("--away="):
+			debug_away = arg.get_slice("=", 1)
 		elif arg.begins_with("--reputation="):
 			debug_reputation = clampi(int(arg.get_slice("=", 1)), Reputation.MIN, Reputation.MAX)
 		elif arg == "--take-contract":
@@ -343,6 +355,7 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	days_since_event = 0.0
 	event_rng.seed = hash([rng.seed, "events"])
 	away = []
+	kept = []
 	town_visits = {}
 	flags = {}
 	event_people = {}
@@ -350,6 +363,12 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	if debug_mood >= 0:
 		for m in company:
 			m.mood = debug_mood
+	if debug_away != "" and company.size() > 1:
+		var last: Combatant = company.pop_back()
+		if debug_away == "keep":
+			kept.append({"member": last, "day": day() - 20})
+		else:
+			away.append({"member": last, "back": day(), "why": debug_away, "mood": 60, "left": day() - 20, "due": true})
 	if debug_reputation != 0:  # --reputation=N (no dice: the world stays the same)
 		for t in world.towns:
 			town_rep[t.id] = debug_reputation
@@ -513,30 +532,65 @@ func send_away(m: Combatant, days: int, why: String, mood_back: int) -> void:
 	if not company.has(m):
 		return
 	company.erase(m)
-	away.append({"member": m, "back": day() + days, "why": why, "mood": mood_back})
+	away.append({"member": m, "back": day() + days, "why": why, "mood": mood_back, "left": day()})
 	add_log(tr("%s left the company for %d days.") % [m.display_name, days])
 	if company.is_empty():
 		game_over = true
 
 
-## A member leaves for good (a desertion event), with what they wear; the stash keeps the rest.
-func lose_member(m: Combatant) -> void:
+## A member leaves for good (a desertion event), with what they wear; the stash keeps the rest. "keep": they parted
+## on good terms and may turn up again (step 15d, see kept).
+func lose_member(m: Combatant, keep := false) -> void:
 	company.erase(m)
+	if keep:
+		kept.append({"member": m, "day": day()})
 	add_log("[color=#ff8a70]%s[/color]" % tr("%s left the company for good.") % m.display_name)
 	if company.is_empty():
 		game_over = true
 
 
-## Each new day: those away whose day has come rejoin, if there is room (else they wait for it).
+## Each new day: those away whose day has come rejoin, if there is room (else they wait for it). Step 15d: one who
+## left for a reason with a return event (Events.has_return) waits for it instead ("due"), at the next camp, and
+## rejoins plainly after RETURN_WAIT days if it never comes. Kept deserters are forgotten after KEPT_DAYS.
 func _come_back(on_day: int) -> void:
 	for a in away.duplicate():
 		if int(a["back"]) > on_day or company.size() >= MAX_COMPANY:
 			continue
-		away.erase(a)
-		var m: Combatant = a["member"]
-		m.mood = clampi(int(a["mood"]), 0, Mood.MAX)
-		company.append(m)
-		add_log("[color=#a0e0a0]%s[/color]" % tr("%s is back with the company.") % m.display_name)
+		if Events.has_return(str(a["why"])) and on_day - int(a["back"]) < RETURN_WAIT:
+			a["due"] = true
+			continue
+		bring_back(a["member"], int(a["mood"]))
+	kept = kept.filter(func(k): return on_day - int(k["day"]) <= KEPT_DAYS)
+
+
+## One who was away (or a kept deserter) rejoins the company with that mood.
+func bring_back(m: Combatant, mood_back: int) -> void:
+	for a in away.duplicate():
+		if a["member"] == m:
+			away.erase(a)
+	for k in kept.duplicate():
+		if k["member"] == m:
+			kept.erase(k)
+	if company.has(m):
+		return
+	m.mood = clampi(mood_back, 0, Mood.MAX)
+	company.append(m)
+	add_log("[color=#a0e0a0]%s[/color]" % tr("%s is back with the company.") % m.display_name)
+
+
+## One who was away stays gone for good (step 15d: the married one who sends a kinsman); their gear comes to the stash.
+func stay_gone(m: Combatant) -> Array:
+	for a in away.duplicate():
+		if a["member"] == m:
+			away.erase(a)
+	var items: Array = []
+	for slot in m.equipment:
+		var id := str(m.equipment[slot])
+		if id != "":
+			items.append(id)
+	stash.append_array(items)
+	add_log("[color=#ff8a70]%s[/color]" % tr("%s left the company for good.") % m.display_name)
+	return items
 
 
 ## Moves a member's mood, and says so in the log when it sinks to Unhappy or Ready to quit.
@@ -573,7 +627,12 @@ func _battle_mood(outcome: int, fallen: int, injured: Array, promoted: Array, ha
 ## On the road or at camp, while time runs: may start an event (the chance grows with the days since the last).
 ## Returns true when one starts (Game.event_now holds it).
 func roll_travel_event(dd: float, camping: bool) -> bool:
-	if not event_now.is_empty() or not pending_battle.is_empty() or days_since_event < Events.MIN_GAP:
+	if not event_now.is_empty() or not pending_battle.is_empty():
+		return false
+	# Step 15d: a return or a chain's next link comes first, whatever the clock says.
+	if _begin_event("camp" if camping else "road", {}, true):
+		return true
+	if days_since_event < Events.MIN_GAP:
 		return false
 	var rate := (days_since_event - Events.MIN_GAP) * Events.RATE_PER_DAY
 	if event_rng.randf() >= 1.0 - exp(-rate * dd):
@@ -583,15 +642,19 @@ func roll_travel_event(dd: float, camping: bool) -> bool:
 
 ## Entering a settlement or after a battle won: a chance (Events.PLACE_CHANCE) of an event there.
 func roll_place_event(place: String, ctx: Dictionary) -> bool:
-	if not event_now.is_empty() or days_since_event < Events.MIN_GAP:
+	if not event_now.is_empty():
 		return false
-	if event_rng.randf() >= Events.PLACE_CHANCE:
+	if _begin_event(place, ctx, true):
+		return true
+	if days_since_event < Events.MIN_GAP or event_rng.randf() >= Events.PLACE_CHANCE:
 		return false
 	return _begin_event(place, ctx)
 
 
-func _begin_event(place: String, ctx: Dictionary) -> bool:
-	var ids := Events.available(place, ctx)
+## Picks one of the events that can come here, by weight; "urgent": only those marked "priority" (step 15d: the
+## returns and the chains' next links), which come without the dice.
+func _begin_event(place: String, ctx: Dictionary, urgent := false) -> bool:
+	var ids := Events.available(place, ctx, 1 if urgent else 0)
 	if ids.is_empty():
 		return false
 	var weights := {}
@@ -2261,7 +2324,9 @@ func to_save_dict() -> Dictionary:
 		"days_since_event": days_since_event,
 		"event_rng_seed": str(event_rng.seed),
 		"event_rng_state": str(event_rng.state),
-		"away": away.map(func(a): return {"member": a["member"].to_dict(), "back": a["back"], "why": a["why"], "mood": a["mood"]}),
+		"away": away.map(func(a): return {"member": a["member"].to_dict(), "back": a["back"], "why": a["why"], "mood": a["mood"],
+			"due": bool(a.get("due", false)), "left": int(a.get("left", int(a["back"])))}),
+		"kept": kept.map(func(k): return {"member": k["member"].to_dict(), "day": k["day"]}),
 		"town_visits": _keys_to_text(town_visits),
 		"flags": flags.duplicate(),
 		"event_people": event_people.duplicate(true),
@@ -2341,7 +2406,15 @@ func apply_save_dict(d: Dictionary) -> bool:
 			var m := Combatant.from_dict(a["member"])
 			if m != null:
 				away.append({"member": m, "back": int(a.get("back", day())), "why": str(a.get("why", "")),
-					"mood": int(a.get("mood", Mood.START))})
+					"mood": int(a.get("mood", Mood.START)), "due": bool(a.get("due", false)),
+					"left": int(a.get("left", int(a.get("back", day())) - 20))})
+	# Saves before version 28 kept no deserters (step 15d).
+	kept = []
+	for k in d.get("kept", []):
+		if k is Dictionary and k.get("member") is Dictionary:
+			var m := Combatant.from_dict(k["member"])
+			if m != null:
+				kept.append({"member": m, "day": int(k.get("day", day()))})
 	town_visits = {}
 	var saved_visits = d.get("town_visits", null)
 	if saved_visits is Dictionary:

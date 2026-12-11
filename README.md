@@ -100,12 +100,29 @@ or just open `project.godot` in an installed Godot 4.7.
     like any outcome, and the traits play in (a Greedy one listens to gold, a Brave one to shame, a Craven one to
     threats). If it fails they **desert**: gone for good, with what they wear.
   - **Leaving for a while**: a blessing (the harvest, a marriage) or the watch taking someone away sends a member
-    off for some days, kept with their gear, level and skills; not paid while away. They come back on the day set,
-    with the mood the event gave them (a farmer back from the harvest is Content), and the log says so; if the
-    company is full they wait for room.
+    off for some days, kept with their gear, level and skills; not paid while away. When their day comes (and the
+    company has room), their **return event** comes at the next camp, before any other (step 15d): back from the
+    harvest with a gift from home; word from the married one's village (half the time they come back, half the time
+    a brother or sister comes in their place, with their old kit for the stash); out of the lockup (bitter, maybe a
+    lair revealed, or Cautious, Steady or Hot-headed); the sword-master's pupil (a skill point and the first skill of
+    the master's weapon, and the master asks to join). A return whose event has not come in a week rejoins plainly,
+    and the log says so.
   - **Other effects**: a raise; a trait gained (one that clashes with it goes: a new Nervous drives out Steady; a
     race trait never goes, so a trait clashing with one is not gained); a stranger hired, free or for their price;
     sickness (a share of the Health, never below 1, healing as wounds do); a mark kept for later events (step 15d).
+  - **Batch 3, chains and returns** (step 15d): the four returns above; a deserter let go on good terms (the
+    desertion event's last choice) is kept, and 20 to 60 days later may sit on the tavern steps of a village or
+    town asking to come back (at the old wage, a lower one, or not); the old master (camp, once a campaign: a
+    member of level 3 or more with a sword, spear or axe goes to train for 25 to 35 days); the man from the field
+    (the enemy spared in *Mercy*, who talked or ran off with a weapon, comes to the camp 8 days or more later,
+    gives the weapon back, and asks to join: honest, or a scout who robs the stash's dearest item; a Thief can
+    tell); the widow's son (a village; the next battle won against bandits finds him alive or dead; back at her
+    door, her thanks); the smith's ore (a smith offers to better a weapon; ore from a battle won in the hills or
+    mountains or against goblins; back at his forge, a sword becomes a broadsword, a spear a war spear, an axe a
+    war axe, and for more gold a plain blade too; a Blacksmith can do it on the spot).
+  - **Chains**: a mark (a flag) can be tied to a settlement, a member or something it carries; a chain's next link
+    needs its flag set some days before (3, the spared raider 8) and comes **at once**, without the dice, where it
+    belongs (the widow's village, the smith's town, after the right battle). Ending a chain clears its flags.
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
@@ -484,6 +501,9 @@ skills show on their sheet (right click); the AI does not use the techniques yet
 - Version 27 added the company's people (step 15c): the day each member joined (an older save: the first day),
   the members away and when they come back, how often each settlement was entered, the marks for later events and
   who each once-each event was about; an older save has none of these yet.
+- Version 28 added chains (step 15d): the deserters kept on good terms, and for those away the day they left and
+  whether their return is due; an older save keeps no deserter, and those away count as having left 20 days
+  before their day.
 - Version 8 added the enemy factions and their lairs. In older saves every warband stays a bandit warband,
   and lairs are placed when the save is loaded (the same ones every time).
 - Version 9 added men and women and their looks, and the new weapons. Everyone in an older save is a man, with
@@ -801,7 +821,9 @@ tests/contracts_test.tscn     automated test of contracts (the days allowed, the
                               and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)
                               and the events (conditions, cooldowns, the clock, choices, pages, effects, saves),
                               batch 2's events about the company's people (desertion, leaving and coming back,
-                              raises, traits, the stranger, sickness, once for each member, saves)
+                              raises, traits, the stranger, sickness, once for each member, saves) and batch 3's
+                              chains (flags, the returns' events, the kept deserter, the spared raider, the widow's
+                              son and the smith's ore link by link, the reforging, saves)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -1087,6 +1109,9 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   to show the result page
 - `--mood=N`: with `--new-game`, the company starts at mood N (0 to 100); `--mood=10 --event=camp_desertion` opens
   the desertion event
+- `--away=WHY`: with `--new-game`, the company's last member is away for that reason (`harvest`, `married`,
+  `held`, `training`) with their return due, or `keep`: a deserter kept on good terms 20 days ago (step 15d);
+  `--away=training --event=return_training` and `--away=keep --event=town_deserter_back` open those events
 - `--lang=CODE`: plays in that language this time only (`en`, `pt_BR`), without changing the saved choice
 - `--world=PRESET`: the world preset for `--new-game` and the setup screen (`small`, `medium`, `large`,
   `frozen_north`, `civilized`, `wild_lands`; default `medium`)

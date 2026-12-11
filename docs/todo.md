@@ -7,8 +7,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Last finished:** step 15c, the company's people (2026-12-10: batch 2's nine events, the desertion event,
-  members away and back; the last save version is 27, from 15c); before it step 14b, the places' pictures.
+- **Last finished:** step 15d, chains (2026-12-10: batch 3's thirteen events, the returns' events, the kept
+  deserter, the widow's son, the smith's ore, the spared raider; the last save version is 28, from 15d); before it
+  15c, the company's people.
 - **Also finished:** the owner's bug list of 2026-12-10 (see *Done*, *Fixes*): bows out of the two-handed
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
@@ -31,11 +32,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   2026-12-10) and split into 15a-15f: 15a (the mood) and 15b (the event system and its window, the first
   twelve events) are done (2026-12-10); **15c, the company's people, is done too** (2026-12-10: the nine events
   of batch 2, the desertion event, members away and back, save version 27); their picture prompts are written
-  (batch 2 of `art_source/gemini/event_pictures_prompts.md`) for the owner to paint. **15d, chains, is in progress**:
-  its texts are written (batch 3 of `docs/event_texts.md`, events 22-34, 2026-12-10: the four returns, the deserter
-  who parted on good terms, the sword-master, the spared raider, the widow's son and the smith's ore), **waiting
-  for the owner's review**. Then the code: returns instead of the plain one, the kept deserter, flags tied to a
-  place and follow-ups, the new effects listed at the top of batch 3 (save version up), its tests, then the prompts.
+  (batch 2 of `art_source/gemini/event_pictures_prompts.md`) for the owner to paint. **15d, chains, is done too**
+  (2026-12-10: batch 3's thirteen events, save version 28); its picture prompts are written (batch 3 of
+  `art_source/gemini/event_pictures_prompts.md`). **Next is 15e**, the rest of the forty: its texts first (batch 4
+  of `docs/event_texts.md`, the folklore and the rest listed there, for the owner's review), then the code.
   Not in 15c, for later: the Company screen does not list who is away yet (only the log says it). Still open from
   step 12: unlearning skills. The art still missing
   for the new gear is listed by `tools/paperdoll_sheet.gd -- --missing` (leggings, chausses, hobnailed boots,
@@ -54,8 +54,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   gap; and 14a: the skill icons on the tree, in a skill's tooltip and on the ability buttons; and 14b: the
   places' pictures in their windows (do they sit well, is the town window's scroll too long with two pictures?);
   and 15c: does the desertion event come when someone sinks that low, and does losing or keeping them feel fair?
+  and 15d: do the returns come at the first camp after the day, and do the chains' links come where they should
+  (the widow's son after a bandit battle, the ore after a goblin or hill battle)? Are they too sure, coming at once?
 - **Loose ends:** the event pictures (15f) come in batches with the events: batch 1's twelve are painted and in the
-  game (2026-12-10); batch 2's nine prompts are written, waiting for the owner's painting. For each later batch (15c, 15d, 15e) Claude adds its prompts to
+  game (2026-12-10); batch 2's nine and batch 3's thirteen prompts are written, waiting for the owner's painting. For each later batch (15c, 15d, 15e) Claude adds its prompts to
   `art_source/gemini/event_pictures_prompts.md` once its texts are approved; the owner paints them into
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
@@ -638,6 +640,30 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     (`event_challenge`, `event_desertion` in `tools/window_shots.ps1`, both fit at 16x9 and 1366x768 in both
     languages);
   - the contracts test at 620 checks, the translation test at 5137.
+- **Step 15d: chains** (save version 28: the game's `kept` deserters, and for each one `away` the day they `left`
+  and whether their return is `due`; older saves: nobody kept, those away left 20 days before their day):
+  - the thirteen events of batch 3 (`docs/event_texts.md`), English and Portuguese (127 new texts): the returns
+    (back from the harvest, word from the married one's village, out of the lockup, the master's pupil), an old
+    face (the deserter let go on good terms), the old master, the man from the field, the widow's son (three links)
+    and the smith's ore (three links); *Mercy* now remembers the man spared, and the weapon he took;
+  - returns: on their day, one away for a reason with an event (`Events.RETURNS`) is `due`, and its event comes at
+    the next camp before any other; one whose event has not come in a week (`Game.RETURN_WAIT`) rejoins plainly;
+    `Game.bring_back`, `Game.stay_gone` (their gear to the stash); a deserter let go with their pay is kept
+    (`Game.lose_member(m, true)`) for 20 to 60 days (`Events.KEPT_FROM`, `Game.KEPT_DAYS`);
+  - chains: flag keys carry a settlement, a member and an item (`Events.flag_parts`, `find_flag`, `clear_flags`);
+    conditions `flag` (some days old), `no_flag`, `flag_here`, `ore_ground`, `room`; an event's settlement from its
+    flag (`town_flag`), its member (`who_flag`, `returns`, `kept`), its state (`states_flag`) and text by state
+    (`texts`), a choice shown only in a state (`if`), a line more when a flag carries an item (`extra`), effects at
+    the start (`on_start`); **priority** events come at once, without the dice (`Game._begin_event(..., urgent)`);
+  - strangers made to measure (`recruit_level`, `recruit_traits`, `recruit_name`), a kinsman (`Events.make_kin`),
+    `{days}`; new effects `flag_here`, `clear_flag`, `back`, `stay_gone`, `forget`, `wage_down`, `skill_point`,
+    `master_skill`, `upgrade_weapon` (`Events.REFORGE`; a two-handed result sends the shield to the stash),
+    `plain_weapon`, `give_item`, `lose_item`; `reveal_lair` by a faction's name; `who` filters `family`, `upgradable`;
+  - a few choices more than the texts had, so nobody is stuck without gold: send the kinsman home without a gift,
+    walk past the old face, leave the ore with the smith for later; the master is *Old Master Brand*;
+  - `--away=WHY` (and `keep`) for the screenshots: `event_return` and `event_old_face` in `tools/window_shots.ps1`
+    fit at 16x9 and 1366x768 in both languages; batch 3's thirteen picture prompts;
+  - the contracts test at 673 checks (`_test_chains`), the translation test at 5518.
 
 ## Interface
 2. ~~**Every window fits and can be read.**~~ Done: every window was reviewed in English and Portuguese, with
@@ -923,7 +949,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**15c. The company's people.**~~ Done (see *Done*). Choices opened by background, trait and race; events about a member; traits
       that change; the desertion event (only at Ready to quit, with a raise or a plea that may fail); leaving
       with the player's blessing, the member kept while away;
-    - **15d. Chains.** Flags and follow-ups; those who left come back (changed: items, skills, traits);
+    - ~~**15d. Chains.**~~ Done (see *Done*). Flags and follow-ups; those who left come back (changed: items, skills, traits);
     - **15e. The rest of the forty or more**, in batches, played between them;
     - **15f. Pictures (14c).** One painted picture per event, painted by the owner in Gemini from prompts Claude
       writes into `art_source/gemini/event_pictures_prompts.md` (the rule in `CLAUDE.md`), in batches as the

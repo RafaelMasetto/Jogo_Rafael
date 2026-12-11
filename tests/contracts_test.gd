@@ -61,6 +61,7 @@ func _ready() -> void:
 	_test_defense()
 	_test_mood()
 	_test_events()
+	_test_chains()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -216,8 +217,8 @@ func _test_events() -> void:
 		if not _effects_known(e["choices"]):
 			data_ok = false
 	_check(data_ok, "every event has a place, a title, a text, two choices or more and known effects")
-	_check(Events.EVENTS.size() == 21 and places.values().all(func(n): return n >= 3),
-		"twenty-one events (batches 1 and 2), three or more per place")
+	_check(Events.EVENTS.size() == 34 and places.values().all(func(n): return n >= 3),
+		"thirty-four events (batches 1 to 3), three or more per place")
 
 	# Conditions and cooldowns.
 	var town := _start(1502)
@@ -524,10 +525,20 @@ func _test_company_people(town: Town) -> void:
 	_check(Game.event_people.get("camp_harvest_home", []) == [a.display_name], "who had a once-each event, too")
 	_check(Game.flags.has("parted_good:" + leaver.display_name), "and the marks")
 	Game.advance_time(float(back - Game.day()), false)
+	# Step 15d: on the day, their return waits for its event at the next camp, which comes before any other.
+	_check(Game.away.size() == 1 and bool(Game.away[0].get("due", false)) and not Game.company.any(func(m): return m.display_name == a.display_name),
+		"on the day, the return is due: they wait for its event")
+	_check(Events.holds("return_harvest", {}), "the harvest's return can come")
+	Game.days_since_event = 0.0
+	_check(Game.roll_travel_event(0.01, true) and str(Game.event_now.get("id", "")) == "return_harvest",
+		"at camp it comes at once, whatever the clock says")
+	_check(Events.page_text(Game.event_now).contains(a.display_name), "about the one who went home")
+	Game.event_choose(0)  # Open the bottle tonight.
+	Game.end_event()
 	var returned := Events.member({"name": a.display_name})
 	_check(Game.company.any(func(m): return m.display_name == a.display_name) and Game.away.is_empty(),
-		"back with the company on the day")
-	_check(returned != null and returned.mood == 80, "in a good mood (80)")
+		"back with the company")
+	_check(returned != null and returned.mood == 83, "in a good mood (75, and the feast: %d)" % (returned.mood if returned != null else -1))
 	_check(Game.log_lines.any(func(l): return str(l).contains("is back with the company")), "the log says so")
 	a = Game.company[0]
 	b = Game.company[1]
@@ -626,11 +637,243 @@ func _test_company_people(town: Town) -> void:
 	_check(Combatant.from_dict(d).joined_day == 1, "an older save: with the company from the start")
 
 
+## Step 15d: chains and returns: flags tied to a settlement, the returns' events instead of the plain return, the
+## deserter kept on good terms, the three chains link by link, the new effects and saves (version 28).
+func _test_chains() -> void:
+	var town := _start(1515)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 15
+	Game.gold = 5000
+	Game.flags = {}
+	Game.away = []
+	Game.kept = []
+	for m in Game.company:
+		m.background_id = "militiaman"
+		m.traits = []
+		m.mood = 50
+		m.set_gear("right_hand", "broadsword")
+		m.set_gear("left_hand", "")
+	var a: Combatant = Game.company[0]
+	var b: Combatant = Game.company[1]
+
+	# Flags: a name, maybe a settlement, a member and something carried, in one key.
+	var p := Events.flag_parts("spared_raider:Ada the Red#sword")
+	_check(p["name"] == "spared_raider" and p["member"] == "Ada the Red" and p["item"] == "sword" and int(p["town"]) == -1,
+		"a flag's key: its name, member and what it carries")
+	_check(int(Events.flag_parts("widow_son@12")["town"]) == 12, "and its settlement")
+	Game.flags["widow_son@%d" % town.id] = Game.day()
+	_check(Events.find_flag("widow_son") != "" and Events.find_flag("widow_son", town.id) != ""
+		and Events.find_flag("widow_son", town.id + 1) == "", "found by name, and by settlement")
+	_check(Events.find_flag("widow_son", -2, Events.FLAG_DAYS) == "", "too fresh for a chain's next link")
+	Events.clear_flags(["widow_son"])
+	_check(Game.flags.is_empty(), "cleared when the chain ends")
+
+	# The married one: on the day the return is due; a kinsman may come instead, with their old kit for the stash.
+	a.set_gear("right_hand", "sword")
+	Game.send_away(a, 1, "married", 70)
+	_check(not Events.holds("return_married", {}), "away: no return before the day")
+	Game.advance_time(1.0, false)
+	_check(Events.holds("return_married", {}) and not Game.company.has(a), "on the day the return is due, at the next camp")
+	Game.start_event("return_married")
+	var ev := Game.event_now
+	ev["state"] = "kin"
+	ev["choices"] = Events.open_choices(Events.EVENTS["return_married"]["choices"], ev)
+	var kin: Combatant = ev["recruit"]
+	_check(kin.background_id == a.background_id and kin.race_id == a.race_id and kin.level <= maxi(1, a.level),
+		"a kinsman: the same race and background, no higher level")
+	_check(Events.fill("{r:man|woman}", ev) == ("woman" if kin.is_female() else "man"), "brother or sister by the kinsman's sex")
+	_check(ev["choices"].all(func(c): return str(c.get("if", "")) == "kin"), "only the kinsman's choices show")
+	var stash_before := Game.stash.size()
+	Game.event_choose(0)  # Take {recruit} on.
+	Game.end_event()
+	_check(not Game.company.has(a) and Game.away.is_empty() and Game.company.has(kin), "the married one stays; the kinsman joins")
+	_check(Game.stash.has("sword") and Game.stash.size() > stash_before, "their old kit comes to the stash")
+	Game.company.erase(kin)
+	Game.join_company(a)
+
+	# Out of the lockup: {days}, and a trait gained.
+	Game.send_away(b, 2, "held", 10)
+	Game.advance_time(2.0, false)
+	Game.start_event("return_held")
+	ev = Game.event_now
+	_check(Events.page_text(ev).contains("2 days thinner"), "{days}: how long they were held")
+	ev["choices"] = [Events.EVENTS["return_held"]["choices"][2]]
+	Game.event_choose(0)
+	Game.end_event()
+	_check(Game.company.has(b) and b.mood == 20 and (b.has_trait("steady") or b.has_trait("hot_headed")),
+		"back hardened: mood 20, Steady or Hot-headed")
+	# A return whose event never comes rejoins plainly after a week.
+	Game.send_away(b, 1, "held", 30)
+	Game.advance_time(1.0 + Game.RETURN_WAIT, false)
+	_check(Game.company.has(b) and Game.away.is_empty(), "a return whose event never comes: back plainly after a week")
+
+	# The sword-master: one of level 3 or more with a sword, spear or axe goes to train, and comes back with him.
+	for m in Game.company:
+		m.level = 1
+	b.level = 3
+	b.set_gear("right_hand", "sword")
+	b.mood = 50
+	_check(Events.holds("camp_sword_master", {}), "the old master: someone of level 3 with a sword")
+	Game.start_event("camp_sword_master")
+	_check(Game.event_now["name"] == b.display_name, "it is about them")
+	Game.event_choose(0)  # Let {name} go with him.
+	Game.end_event()
+	_check(Game.away.size() == 1 and Game.away[0]["why"] == "training" and int(Game.away[0]["back"]) - Game.day() >= 25,
+		"gone to train for a season")
+	Game.away[0]["back"] = Game.day() + 1
+	Game.advance_time(1.0, false)
+	var top := 1
+	for m in Game.company:
+		top = maxi(top, m.level)
+	var points := b.skill_points
+	Game.start_event("return_training")
+	ev = Game.event_now
+	var master: Combatant = ev["recruit"]
+	_check(master.background_id == "retired_mercenary" and master.level == top + 1 and master.has_trait("steady")
+		and master.display_name == "Old Master Brand", "the master: a Steady retired mercenary, a level above the company's best")
+	ev["choices"] = [Events.EVENTS["return_training"]["choices"][2]]  # Thank him, and part here.
+	Game.event_choose(0)
+	Game.end_event()
+	var skill := Events._first_skill_of(str(master.weapon().get("family", "")))
+	_check(Game.company.has(b) and b.mood == 75 and b.skill_points == points + 1 and (skill == "" or b.has_skill(skill)),
+		"back with mood 75, a skill point and the master's first skill")
+
+	# The deserter who parted on good terms: kept, can turn up 20 days later in a village or town, and rejoin.
+	var c: Combatant = Game.company[2]
+	var c_name := c.display_name
+	Game.lose_member(c, true)
+	town.kind = "town"
+	_check(Game.kept.size() == 1 and not Game.company.has(c), "parted on good terms: kept")
+	_check(not Events.holds("town_deserter_back", {"town": town}), "not yet")
+	Game.advance_time(float(Events.KEPT_FROM), false)
+	_check(Events.holds("town_deserter_back", {"town": town}), "twenty days later they may turn up")
+	var saved := Game.to_save_dict()
+	Game.apply_save_dict(JSON.parse_string(JSON.stringify(saved)))
+	town = Game.world.towns[0]
+	town.kind = "town"
+	_check(Game.kept.size() == 1 and Game.kept[0]["member"].display_name == c_name, "the kept deserter goes through a save")
+	Game.start_event("town_deserter_back", {"town": town})
+	ev = Game.event_now
+	var old_wage := int(Events.member(ev).wage)
+	var cut := mini(int(ev["amounts"]["raise"]), old_wage - 1)
+	ev["choices"] = [Events.EVENTS["town_deserter_back"]["choices"][1]]
+	Game.event_choose(0)  # back, at a lower wage
+	Game.end_event()
+	var again := Events.member({"name": c_name})
+	_check(again != null and Game.company.has(again) and again.wage == old_wage - cut and again.mood == 40 and Game.kept.is_empty(),
+		"back at a lower wage, mood 40")
+	Game.lose_member(again, true)
+	Game.advance_time(float(Game.KEPT_DAYS + 1), false)
+	_check(Game.kept.is_empty(), "forgotten after sixty days")
+	a = Game.company[0]
+	b = Game.company[1]
+
+	# The spared raider: Mercy remembers who spared him and the weapon he took; eight days on, he comes to the camp.
+	Game.stash = ["sword", "spear"]
+	Game.start_event("battle_dying_enemy", {"faction": "bandits"})
+	ev = Game.event_now
+	var sparer := str(ev["name"])
+	ev["choices"] = [{"text": "x", "outcomes": [Events.EVENTS["battle_dying_enemy"]["choices"][0]["outcomes"][2]]}]
+	Game.event_choose(0)
+	Game.end_event()
+	var key := Events.find_flag("spared_raider")
+	_check(key != "" and Events.flag_parts(key)["member"] == sparer and Events.flag_parts(key)["item"] == "spear"
+		and Game.stash == ["sword"], "the flag remembers who spared him, and the weapon he stole")
+	_check(not Events.holds("camp_spared_raider", {}), "not before eight days")
+	Game.flags[key] = Game.day() - 8
+	_check(Events.holds("camp_spared_raider", {}), "eight days on, he may come")
+	Game.start_event("camp_spared_raider")
+	ev = Game.event_now
+	_check(ev["name"] == sparer and Game.stash.has("spear") and Events.page_text(ev).contains("the weapon he stole"),
+		"about the one who spared him; the weapon given back")
+	ev["state"] = "scout"
+	ev["choices"] = Events.open_choices(Events.EVENTS["camp_spared_raider"]["choices"], ev)
+	Game.event_choose(0)  # Take him on: he was a scout.
+	Game.end_event()
+	_check(Game.stash == ["spear"] and Events.find_flag("spared_raider") == "", "a scout: the dearest thing in the stash gone; the chain ends")
+
+	# The widow's son: a promise in a village, a battle won against bandits, her door.
+	town.kind = "village"
+	_check(Events.holds("town_widow", {"town": town}), "the widow: in a village")
+	Game.start_event("town_widow", {"town": town})
+	Game.event_choose(0)  # Take the little horse, and promise.
+	Game.end_event()
+	_check(Events.find_flag("widow_son", town.id) != "" and not Events.holds("town_widow", {"town": town}),
+		"the promise remembers her village; one widow at a time")
+	var fight := {"faction": "bandits"}
+	_check(not Events.holds("battle_widow_son", fight), "not the same day")
+	Game.flags[Events.find_flag("widow_son")] = Game.day() - 3
+	_check(Events.holds("battle_widow_son", fight) and not Events.holds("battle_widow_son", {"faction": "orcs"}),
+		"after a battle won against bandits")
+	Game.start_event("battle_widow_son", fight)
+	ev = Game.event_now
+	_check(int(ev["town_id"]) == town.id, "its settlement is her village")
+	ev["state"] = "alive"
+	ev["choices"] = Events.open_choices(Events.EVENTS["battle_widow_son"]["choices"], ev)
+	Game.event_choose(0)  # Take him home to his mother.
+	Game.end_event()
+	_check(Events.find_flag("widow_son") == "" and Events.find_flag("widow_alive", town.id) != "", "the chain goes on: alive")
+	Game.days_since_event = 0.0
+	_check(Game.roll_place_event("town", {"town": town}) and str(Game.event_now.get("id", "")) == "town_widow_return"
+		and Game.event_now["state"] == "alive", "at her door, at once: he is alive")
+	Game.event_now["choices"] = [Events.EVENTS["town_widow_return"]["choices"][1]]
+	var r := Game.event_choose(0)  # Take nothing.
+	Game.end_event()
+	_check(r["lines"].any(func(l): return str(l).contains("+12")) and Events.find_flag("widow_alive") == "",
+		"taking nothing: reputation +12, and the chain ends")
+
+	# The smith's ore: a deal, the ore after a battle in the hills or against goblins, the reforging.
+	for m in Game.company:
+		m.set_gear("right_hand", "broadsword")
+	a.set_gear("right_hand", "sword")
+	town.kind = "town"
+	_check(Events.holds("town_smith_ore", {"town": town}), "the smith: someone's weapon can be bettered")
+	Game.start_event("town_smith_ore", {"town": town})
+	_check(Game.event_now["name"] == a.display_name, "about the one whose weapon can be bettered")
+	Game.event_choose(0)  # Shake on it.
+	Game.end_event()
+	Game.flags[Events.find_flag("smith_ore")] = Game.day() - 3
+	_check(Events.holds("battle_ore", {"faction": "goblins"}), "the ore: after a battle against goblins")
+	Game.start_event("battle_ore", {"faction": "goblins"})
+	_check(int(Game.event_now["town_id"]) == town.id, "for the smith's town")
+	Game.event_choose(0)  # Fill a sack and carry it.
+	Game.end_event()
+	_check(Events.holds("town_smith_reforge", {"town": town}) and not Events.holds("battle_ore", {"faction": "goblins"}),
+		"with the ore, back to the smith")
+	Game.stash = []
+	Game.start_event("town_smith_reforge", {"town": town})
+	Game.event_now["choices"] = [Events.EVENTS["town_smith_reforge"]["choices"][1]]
+	Game.event_choose(0)  # Pay double.
+	Game.end_event()
+	_check(a.gear("right_hand") == "broadsword" and Game.stash == ["sword"] and Events.find_flag("smith_ore") == ""
+		and Events.find_flag("smith_ore_got") == "", "a sword becomes a broadsword, a plain one to the stash; the chain ends")
+	# A one-handed spear becomes a two-handed war spear: the shield goes to the stash.
+	b.set_gear("right_hand", "spear")
+	b.set_gear("left_hand", "wooden_shield")
+	Events.apply(["upgrade_weapon"], {"name": b.display_name}, {"lines": [], "fight": {}, "reveal": {}}, dice)
+	_check(b.gear("right_hand") == "war_spear" and b.gear("left_hand") == "" and Game.stash.has("wooden_shield"),
+		"a spear becomes a war spear; the shield to the stash")
+
+	# Saves: those away keep the day they left and whether their return is due; older saves keep nobody.
+	Game.send_away(b, 1, "harvest", 70)
+	Game.advance_time(1.0, false)
+	saved = Game.to_save_dict()
+	Game.apply_save_dict(JSON.parse_string(JSON.stringify(saved)))
+	_check(Game.away.size() == 1 and bool(Game.away[0]["due"]) and int(Game.away[0]["left"]) == Game.day() - 1,
+		"a due return goes through a save")
+	saved.erase("kept")
+	Game.apply_save_dict(JSON.parse_string(JSON.stringify(saved)))
+	_check(Game.kept.is_empty(), "an older save keeps no deserter")
+	_check(SaveSystem.SAVE_VERSION == 28, "save version 28")
+
+
 ## Are all the effects of these choices (and their second pages) ones the game knows, with known injuries and kits?
 func _effects_known(choices: Array) -> bool:
 	var effects := ["gold", "gold_each", "half_loot", "rep", "rep_house", "glory", "mood", "mood_all", "xp", "xp_young",
 		"injury", "injury_some", "time", "recruit", "fight", "reveal_lair", "lose_weapon", "mood_young", "reveal_party",
-		"mood_others", "gold_var", "wage", "trait", "leave", "desert", "flag", "hire", "hurt", "hurt_some"]
+		"mood_others", "gold_var", "wage", "trait", "leave", "desert", "flag", "hire", "hurt", "hurt_some",
+		"flag_here", "clear_flag", "back", "stay_gone", "forget", "wage_down", "skill_point", "master_skill",
+		"upgrade_weapon", "plain_weapon", "give_item", "lose_item"]
 	for c in choices:
 		for o in c["outcomes"]:
 			for fx in o.get("effects", []):

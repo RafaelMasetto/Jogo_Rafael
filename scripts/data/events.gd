@@ -30,6 +30,20 @@ const PLACE_CHANCE := 0.25
 const FIGHT_TIER := 1
 
 const PLACES := ["road", "camp", "town", "battle"]
+## Step 15d: what a smith's reforging makes of a weapon (the better one of its family).
+const REFORGE := {
+	"rusted_sword": "sword", "sword": "broadsword", "old_spear": "spear", "goblin_spear": "spear",
+	"spear": "war_spear", "cleaver": "axe", "axe": "war_axe", "bearded_axe": "war_axe",
+}
+## Step 15d: the plain weapon of each family (a second blade from the leftover ore).
+const PLAIN_WEAPON := {"sword": "sword", "spear": "spear", "axe": "axe"}
+## Step 15d: why someone was away -> the event of their return (instead of the plain one).
+const RETURNS := {"harvest": "return_harvest", "married": "return_married", "held": "return_held",
+	"training": "return_training"}
+## A kept deserter can turn up again from this many days after leaving (to Game.KEPT_DAYS).
+const KEPT_FROM := 20
+## A chain's flag must be this many days old before its next link comes (unless the event says otherwise).
+const FLAG_DAYS := 3
 ## The slots a member can fill in an event's texts.
 const SLOTS := ["name", "name2", "name3", "name4"]
 
@@ -292,9 +306,9 @@ const EVENTS := {
 		"text": "The fight is over. As {name} walks among the fallen, a hand grabs their boot: one of the enemy, with a wound in his belly, still alive.\n\"Mercy,\" he says. \"Please. I know things.\"",
 		"choices": [
 			{"text": "Bind his wound and hear what he knows.", "outcomes": [
-				{"chance": 50, "text": "He talks all night: where his band keeps its camp, and how many are left there.", "effects": [["reveal_lair", "faction"]]},
+				{"chance": 50, "text": "He talks all night: where his band keeps its camp, and how many are left there.", "effects": [["reveal_lair", "faction"], ["flag", "spared_raider"]]},
 				{"chance": 30, "text": "He talks of his mother and the farm he left, and by morning he is dead.", "effects": [["mood", -2]]},
-				{"chance": 20, "text": "In the morning he is gone, and so is a weapon from the stash.", "effects": [["lose_weapon"]]},
+				{"chance": 20, "text": "In the morning he is gone, and so is a weapon from the stash.", "effects": [["lose_weapon"], ["flag", "spared_raider", "item"]]},
 			]},
 			{"text": "End it quickly.", "outcomes": [
 				{"text": "{name} does it cleanly. Nobody speaks of it.", "effects": []},
@@ -422,7 +436,7 @@ const EVENTS := {
 			]},
 			{"text": "Let them go, with the {bonus} gold they are owed.", "outcomes": [
 				{"text": "{name} takes the purse, and your hand. \"You were fair. Mostly.\"",
-					"effects": [["gold_var", "bonus", -1], ["flag", "parted_good"], ["desert"], ["mood_others", 2]]},
+					"effects": [["gold_var", "bonus", -1], ["flag", "parted_good"], ["desert", "keep"], ["mood_others", 2]]},
 			]},
 		],
 	},
@@ -591,6 +605,302 @@ const EVENTS := {
 			]},
 		],
 	},
+	# ---------------------------------------------------------------- batch 3 (step 15d): the returns
+	"return_harvest": {
+		"place": "camp", "cooldown": 0, "priority": true, "returns": "harvest",
+		"title": "Back from the harvest",
+		"text": "{name} walks into camp at sundown, browner than before and a little heavier, with a sack over one shoulder. \"The grain is in,\" {name} says. \"And my mother sends this, for the ones who let me go.\" In the sack: a wheel of cheese, smoked sausage, two jars of honey and a stone bottle that sloshes.",
+		"choices": [
+			{"text": "Open the bottle tonight.", "outcomes": [
+				{"text": "The cheese does not last the night, and nobody minds.",
+					"effects": [["back", 75], ["mood_all", 4], ["mood", 4]]},
+			]},
+			{"text": "Sell the honey and the cheese at the next market.", "outcomes": [
+				{"text": "The company eats the sausage and banks the rest. {name} says nothing, but it was meant for them.",
+					"effects": [["back", 75], ["gold", 35], ["mood_all", 1], ["mood", -4]]},
+			]},
+			{"text": "{name2} asks how the harvest went, and means it.", "needs": {"background": ["farmer"]}, "distinct": true, "outcomes": [
+				{"text": "The two of them talk rain and rust and seed until the fire is ash. The cheese goes round anyway.",
+					"effects": [["back", 75], ["mood_all", 4], ["mood", 6], ["mood", 6, "name2"]]},
+			]},
+		],
+	},
+	"return_married": {
+		"place": "camp", "cooldown": 0, "priority": true, "returns": "married", "states": {"back": 50, "kin": 50},
+		"recruit": "kin",
+		"title": "Word from {settlement}",
+		"text": "{name} turns up at the fire with the same pack and a new scar on the knuckles. \"Don't ask,\" {name} says. \"Is there stew?\"",
+		"texts": {
+			"back": "{name} turns up at the fire with the same pack and a new scar on the knuckles. \"Don't ask,\" {name} says. \"Is there stew?\"",
+			"kin": "A young {r:man|woman} with {name}'s chin and {name}'s way of standing walks into camp with a letter. {name} is staying in {settlement} for good: there is a child coming. \"And I'm {recruit},\" says the stranger. \"{name} says you'd take me in {name}'s place. I've done this work before.\"",
+		},
+		"choices": [
+			{"text": "Ask no questions. Pass the stew.", "if": "back", "outcomes": [
+				{"text": "{name} eats two bowls and sleeps like the dead.", "effects": [["back", 55]]},
+			]},
+			{"text": "Let the company tease {name} for it.", "if": "back", "outcomes": [
+				{"chance": 50, "text": "{name} gives as good as {name} gets, and is laughing by the end.",
+					"effects": [["back", 65], ["mood_all", 2]]},
+				{"chance": 50, "text": "It is too soon. {name} walks off into the dark.", "effects": [["back", 35]]},
+			]},
+			{"text": "Take {recruit} on.", "if": "kin", "outcomes": [
+				{"text": "{recruit} hands over the letter and a bundle: {name}'s old kit, sent back for the stash.",
+					"effects": [["stay_gone"], ["hire", "free"], ["mood_all", 2]]},
+			]},
+			{"text": "Send {recruit} home with our congratulations, and a gift (20 gold).", "if": "kin", "cost": 20, "outcomes": [
+				{"text": "{recruit} goes, a little disappointed, with a purse and a message for {name}.",
+					"effects": [["gold", -20], ["stay_gone"], ["rep", 4], ["mood_all", 2]]},
+			]},
+			{"text": "Send {recruit} home with our congratulations.", "if": "kin", "outcomes": [
+				{"text": "{recruit} goes, a little disappointed, with a message for {name}.",
+					"effects": [["stay_gone"]]},
+			]},
+		],
+	},
+	"return_held": {
+		"place": "camp", "cooldown": 0, "priority": true, "returns": "held",
+		"title": "Out of the lockup",
+		"text": "The watch let {name} out at dawn, {days} days thinner, head shaved for lice. {name} looks at the company for a long time before coming over. \"You handed me to them,\" {name} says. \"And then you waited.\"",
+		"choices": [
+			{"text": "Buy {name} a hot meal and a drink, and say sorry (10 gold).", "cost": 10, "outcomes": [
+				{"chance": 70, "text": "{name} eats like a wolf, and by the bottom of the cup it is almost forgiven.",
+					"effects": [["gold", -10], ["back", 45]]},
+				{"chance": 30, "text": "{name} eats, and drinks, and says nothing at all.",
+					"effects": [["gold", -10], ["back", 25]]},
+			]},
+			{"text": "Ask what {name} learned inside.", "outcomes": [
+				{"chance": 50, "text": "A cellmate talked in his sleep: where his band hides its loot.",
+					"effects": [["back", 20], ["reveal_lair"]]},
+				{"chance": 50, "text": "\"To keep my back to the wall,\" {name} says.",
+					"effects": [["back", 20], ["trait", "cautious"]]},
+			]},
+			{"text": "Say nothing. Hand {name} a sword.", "outcomes": [
+				{"chance": 50, "text": "{name} takes it, and takes a place in the line. Something in {name} has gone hard.",
+					"effects": [["back", 20], ["trait", "steady"]]},
+				{"chance": 50, "text": "{name} takes it, and takes a place in the line. Something in {name} has gone hard, and sharp.",
+					"effects": [["back", 20], ["trait", "hot_headed"]]},
+			]},
+		],
+	},
+	"return_training": {
+		"place": "camp", "cooldown": 0, "priority": true, "returns": "training",
+		"recruit": ["retired_mercenary"], "recruit_level": "above", "recruit_traits": ["steady"],
+		"recruit_name": "Old Master Brand", "recruit_sex": "male",
+		"title": "The master's pupil",
+		"text": "{name} comes back down the road with the old master, and walks differently: lighter on the feet, the hand never far from the hilt. The master leans on his sword and looks the company over. \"{name} learned what I could teach in a season,\" he says. \"The rest is learned in the line. I would like to watch it. I am old, but not so old I can't hold a corner of it.\"",
+		"choices": [
+			{"text": "Welcome the master to the company ({price} gold).", "cost": "price", "outcomes": [
+				{"text": "The old man counts the coins twice, and puts them in {name}'s hand. \"For the lessons you will give the others.\"",
+					"effects": [["back", 75], ["skill_point"], ["master_skill"], ["hire", "free"], ["gold_var", "price", -1], ["mood", 5]]},
+			]},
+			{"text": "{name2} knows his name.", "needs": {"background": ["squire", "retired_mercenary"]}, "distinct": true, "outcomes": [
+				{"text": "{name2} goes red and bows, and tells the company who he was. He laughs: \"That was a long time ago. Fine: I will march for my keep.\"",
+					"effects": [["back", 75], ["skill_point"], ["master_skill"], ["hire", "free"], ["mood", 5, "name2"], ["mood_all", 2]]},
+			]},
+			{"text": "Thank him, and part here.", "outcomes": [
+				{"text": "The master bows to {name}, as to an equal, and goes on alone.",
+					"effects": [["back", 75], ["skill_point"], ["master_skill"]]},
+			]},
+		],
+	},
+	# ---------------------------------------------------------------- batch 3: chains and those who come back
+	"town_deserter_back": {
+		"place": "town", "cooldown": 0, "kept": true, "needs": {"kinds": ["village", "town"]},
+		"title": "An old face",
+		"text": "{name} is sitting on the tavern steps in {settlement}, thinner and shabbier than when {name} walked off into the trees, with an empty cup. {name} stands up when the company comes down the street. \"The roads didn't end,\" {name} says. \"You said I was fair to go. Was I fair enough to come back?\"",
+		"choices": [
+			{"text": "Take {name} back, at the old wage.", "outcomes": [
+				{"text": "{name} picks up a pack as if it had been put down yesterday.",
+					"effects": [["back", 60], ["mood_all", 2]]},
+			]},
+			{"text": "Take {name} back, at a lower wage (-{raise} a day).", "outcomes": [
+				{"text": "\"Fair,\" {name} says, after a moment. It sounds like it costs something.",
+					"effects": [["back", 40], ["wage_down"]]},
+			]},
+			{"text": "No. Buy {name} a drink, and go (5 gold).", "cost": 5, "outcomes": [
+				{"text": "{name} raises the cup to the company's backs.",
+					"effects": [["gold", -5], ["forget"], ["clear_flag", ["parted_good"]]]},
+			]},
+			{"text": "No. Walk on.", "outcomes": [
+				{"text": "{name} watches the company go, and sits down again.",
+					"effects": [["forget"], ["clear_flag", ["parted_good"]]]},
+			]},
+		],
+	},
+	"camp_sword_master": {
+		"place": "camp", "cooldown": 9999,
+		"who": {"level_from": 3, "mood_from": 40, "family": ["sword", "spear", "axe"]},
+		"title": "The old master",
+		"text": "{name} drills alone at the edge of the camp, as {name} does every night. Tonight an old man is watching from the dark, leaning on a long sword. When {name} stops, he steps into the light. \"Your feet are wrong,\" he says, \"and your shoulder, and your breathing. Everything else is good. Give me a season, and I will give you back someone who can't be killed by anyone in this camp.\"",
+		"choices": [
+			{"text": "Let {name} go with him.", "outcomes": [
+				{"text": "{name} is gone with him at first light, walking the way he walks already.",
+					"effects": [["leave", 25, 35, "training", 75]]},
+			]},
+			{"text": "Pay him to teach here, for a few days (50 gold).", "cost": 50, "outcomes": [
+				{"chance": 70, "text": "Three days of shouting, bruises, and {name} on the ground. On the fourth, {name} stays up.",
+					"effects": [["gold", -50], ["time", 3], ["xp", 60], ["mood", 6]]},
+				{"chance": 30, "text": "On the second morning he is gone, with the gold. \"A lesson too,\" says somebody.",
+					"effects": [["gold", -50], ["time", 1], ["mood_all", -2]]},
+			]},
+			{"text": "Send him away. We have no season to spare.", "outcomes": [
+				{"text": "The old man shrugs. {name} watches him go for a long time.", "effects": [["mood", -10]]},
+			]},
+		],
+	},
+	"camp_spared_raider": {
+		"place": "camp", "cooldown": 9999, "priority": true, "needs": {"flag": {"spared_raider": 8}},
+		"who_flag": "spared_raider", "states": {"honest": 60, "scout": 40},
+		"recruit": ["raider", "deserter"], "recruit_level": [1, 2],
+		"extra": {"spared_raider": "He lays a bundle of sacking at your feet: the weapon he stole."},
+		"on_start": [["give_item"]],
+		"title": "The man from the field",
+		"text": "The sentry brings in a thin man with his hands up and a dirty bandage round his belly. It takes a moment to know him: the one who begged {name} for mercy on the field. \"I said I'd remember,\" he says. \"I have nowhere to go back to. Let me carry your packs. Let me fight. I'm good with a knife.\"",
+		"choices": [
+			{"text": "Take him on.", "outcomes": [
+				{"if": "honest", "text": "He carries the heaviest pack for a week without a word of complaint, and nobody minds him after that.",
+					"effects": [["hire", "free"], ["mood_all", 1], ["clear_flag", ["spared_raider"]]]},
+				{"if": "scout", "text": "Three nights later he is gone, and so is the best thing in the stash.",
+					"effects": [["lose_item"], ["mood_all", -4], ["clear_flag", ["spared_raider"]]]},
+			]},
+			{"text": "{name2} has a word with him, alone.", "needs": {"background": ["thief"]}, "outcomes": [
+				{"if": "honest", "text": "\"He's honest,\" says {name2}. \"Poor fool.\" He carries the heaviest pack for a week, and nobody minds him after that.",
+					"effects": [["hire", "free"], ["mood_all", 1], ["clear_flag", ["spared_raider"]]]},
+				{"if": "scout", "text": "{name2} comes back alone. \"His friends are two hills east. He's gone to tell them we're too many.\"",
+					"effects": [["reveal_lair", "bandits"], ["mood", 3, "name2"], ["clear_flag", ["spared_raider"]]]},
+			]},
+			{"text": "Feed him, and send him on.", "outcomes": [
+				{"text": "He eats, and thanks you, and goes. Whatever he was, he is someone else's trouble now.",
+					"effects": [["mood_all", 1], ["clear_flag", ["spared_raider"]]]},
+			]},
+			{"text": "Hand him to the next town's watch.", "outcomes": [
+				{"text": "He does not beg this time.",
+					"effects": [["rep", 3], ["mood", -4], ["clear_flag", ["spared_raider"]]]},
+			]},
+		],
+	},
+	"town_widow": {
+		"place": "town", "cooldown": 60, "needs": {"kinds": ["village"], "no_flag": ["widow_son", "widow_alive", "widow_dead"]},
+		"title": "The widow's son",
+		"text": "A woman in a widow's shawl stops the company at the well. Her son ran off with the bandits in the spring. \"Ansel. Sixteen. Red hair, and a scar here, through the eyebrow, from a fall when he was small.\" She holds out a little carved horse. \"He'll know this. Bring him home. I can pay. Not much, but I can pay.\"",
+		"choices": [
+			{"text": "Take the little horse, and promise.", "outcomes": [
+				{"text": "She holds your hand in both of hers a long time.",
+					"effects": [["flag_here", "widow_son"], ["mood_all", 2]]},
+			]},
+			{"text": "Tell her the truth: boys who ride with bandits don't come home.", "outcomes": [
+				{"text": "She nods as if she knew it, and goes back inside.", "effects": [["mood_all", -2]]},
+			]},
+		],
+	},
+	"battle_widow_son": {
+		"place": "battle", "cooldown": 0, "priority": true,
+		"needs": {"factions": ["bandits"], "flag": {"widow_son": 3}}, "town_flag": "widow_son",
+		"states": {"alive": 50, "dead": 50},
+		"recruit": ["raider"], "recruit_level": [1, 1], "recruit_name": "Ansel", "recruit_sex": "male",
+		"title": "Red hair",
+		"text": "Among the bandits on their knees there is a boy with red hair and a scar through his eyebrow. When he sees the little horse, his face comes apart.",
+		"texts": {
+			"alive": "Among the bandits on their knees there is a boy with red hair and a scar through his eyebrow. When he sees the little horse, his face comes apart.",
+			"dead": "Among the dead there is a boy with red hair and a scar through his eyebrow. He looks younger than sixteen.",
+		},
+		"choices": [
+			{"text": "Take him home to his mother.", "if": "alive", "outcomes": [
+				{"text": "He walks with the company, roped, then not roped. He never says thank you, but he carries water for everyone.",
+					"effects": [["clear_flag", ["widow_son"]], ["flag_here", "widow_alive"]]},
+			]},
+			{"text": "He chose his road. Let him join us instead.", "if": "alive", "outcomes": [
+				{"text": "\"Better than a rope,\" he says, and signs.",
+					"effects": [["hire", "free"], ["clear_flag", ["widow_son"]], ["mood_all", -1]]},
+			]},
+			{"text": "Bury him, and take her his ring.", "if": "dead", "outcomes": [
+				{"text": "It is a short grave, and a long silence.",
+					"effects": [["time", 0.3], ["mood_all", -3], ["clear_flag", ["widow_son"]], ["flag_here", "widow_dead"]]},
+			]},
+			{"text": "Leave him with the rest.", "if": "dead", "outcomes": [
+				{"text": "Nobody looks at the little horse again. Someone leaves it on his chest.",
+					"effects": [["clear_flag", ["widow_son"]], ["mood_all", -5]]},
+			]},
+		],
+	},
+	"town_widow_return": {
+		"place": "town", "cooldown": 0, "priority": true, "needs": {"flag_here": ["widow_alive", "widow_dead"]},
+		"states_flag": {"widow_alive": "alive", "widow_dead": "dead"},
+		"title": "The widow's door",
+		"text": "She sees him from the door and does not run, as if running might wake her. Then she runs.",
+		"texts": {
+			"alive": "She sees him from the door and does not run, as if running might wake her. Then she runs.",
+			"dead": "She sees the company's faces from the door, and the ring in your hand, and sits down on the step.",
+		},
+		"choices": [
+			{"text": "Take what she can pay.", "outcomes": [
+				{"if": "alive", "text": "Forty coins in a knotted cloth, and the whole village watching.",
+					"effects": [["gold", 40], ["rep", 6], ["mood_all", 3], ["clear_flag", ["widow_alive", "widow_dead"]]]},
+				{"if": "dead", "text": "Twenty coins. Nobody wants to touch them.",
+					"effects": [["gold", 20], ["rep", 2], ["mood_all", -2], ["clear_flag", ["widow_alive", "widow_dead"]]]},
+			]},
+			{"text": "Take nothing.", "outcomes": [
+				{"if": "alive", "text": "The village sends the company off with bread and a song, and the boy's eyes on its back.",
+					"effects": [["rep", 12], ["glory", 1], ["mood_all", 6], ["clear_flag", ["widow_alive", "widow_dead"]]]},
+				{"if": "dead", "text": "She holds the ring and does not look up.",
+					"effects": [["rep", 6], ["mood_all", 1], ["clear_flag", ["widow_alive", "widow_dead"]]]},
+			]},
+		],
+	},
+	"town_smith_ore": {
+		"place": "town", "cooldown": 60,
+		"needs": {"kinds": ["village", "town", "city"], "no_flag": ["smith_ore", "smith_ore_got"]},
+		"who": {"upgradable": true, "pick": "best_attack"},
+		"title": "Good iron",
+		"text": "The smith in {settlement} takes {name}'s weapon without asking, sights along it, and grunts. \"Bog iron. I could make you something real out of it, if I had the ore for it. They dig the good stuff up in the hills, where the goblins are. Bring me a sack of it, and I'll do the work for the price of the coal.\"",
+		"choices": [
+			{"text": "Shake on it.", "outcomes": [
+				{"text": "\"Hills or a goblin hole,\" he says. \"Ore's ore. I'll know it.\"",
+					"effects": [["flag_here", "smith_ore"]]},
+			]},
+			{"text": "{name2} asks to use his forge, now (30 gold).", "needs": {"background": ["blacksmith"]}, "cost": 30, "outcomes": [
+				{"text": "The two of them argue over the anvil all afternoon, and agree on everything that matters.",
+					"effects": [["gold", -30], ["time", 1], ["upgrade_weapon"], ["mood", 5, "name2"]]},
+			]},
+			{"text": "Not today.", "outcomes": [
+				{"text": "He shrugs and goes back to his horseshoes.", "effects": []},
+			]},
+		],
+	},
+	"battle_ore": {
+		"place": "battle", "cooldown": 0, "priority": true,
+		"needs": {"flag": {"smith_ore": 3}, "no_flag": ["smith_ore_got"], "ore_ground": true}, "town_flag": "smith_ore",
+		"title": "A sack of ore",
+		"text": "Behind the fight, half hidden, there is a tunnel mouth, and in it a heap of dark, heavy stones with a rusty sheen. It is ore, and good ore, if the smith in {settlement} told the truth.",
+		"choices": [
+			{"text": "Fill a sack and carry it.", "outcomes": [
+				{"text": "It is heavy, and it is the strongest who carry it, and they let everyone know.",
+					"effects": [["flag_here", "smith_ore_got"], ["time", 0.3]]},
+			]},
+			{"text": "Leave it. We are not porters.", "outcomes": [
+				{"text": "Someone kicks a stone back into the hole.", "effects": [["clear_flag", ["smith_ore"]]]},
+			]},
+		],
+	},
+	"town_smith_reforge": {
+		"place": "town", "cooldown": 0, "priority": true, "needs": {"flag_here": ["smith_ore_got"]},
+		"who": {"upgradable": true, "pick": "best_attack"},
+		"title": "The reforging",
+		"text": "The smith tips the sack out on his floor, picks up a stone, licks it, and laughs. All night the forge roars. In the morning he puts the weapon in {name}'s hands, still warm.",
+		"choices": [
+			{"text": "Pay for the coal (20 gold).", "cost": 20, "outcomes": [
+				{"text": "{name} swings it twice and can't stop grinning.",
+					"effects": [["gold", -20], ["upgrade_weapon"], ["mood", 6], ["clear_flag", ["smith_ore", "smith_ore_got"]]]},
+			]},
+			{"text": "Pay him double: the leftover ore makes a second blade (80 gold).", "cost": 80, "outcomes": [
+				{"text": "He grumbles about a second night without sleep, and does it.",
+					"effects": [["gold", -80], ["plain_weapon"], ["upgrade_weapon"], ["mood", 6], ["clear_flag", ["smith_ore", "smith_ore_got"]]]},
+			]},
+			{"text": "Not now: the ore will keep.", "outcomes": [
+				{"text": "The smith shrugs and puts the sack in a corner. \"It'll be here.\"", "effects": []},
+			]},
+		],
+	},
 }
 
 
@@ -616,9 +926,29 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 		return false
 	if e.has("who2") and Game.company.size() < 2:
 		return false
+	if e.has("returns") and _due(str(e["returns"])) == null:
+		return false
+	if e.get("kept", false) and (_kept_ready() == null or Game.company.size() >= Game.MAX_COMPANY):
+		return false
 	for key in e.get("needs", {}):
 		var want = e["needs"][key]
 		match key:
+			"flag":
+				# {name: at least so many days old}: one of these flags, set long enough ago.
+				if want.keys().all(func(n): return find_flag(str(n), -2, int(want[n])) == ""):
+					return false
+			"no_flag":
+				if want.any(func(n): return find_flag(str(n)) != ""):
+					return false
+			"flag_here":
+				if town == null or want.all(func(n): return find_flag(str(n), town.id) == ""):
+					return false
+			"ore_ground":
+				if not (_terrain_near(world, cell, ["hills", "mountains"]) or str(ctx.get("faction", "")) == "goblins"):
+					return false
+			"room":
+				if Game.company.size() >= Game.MAX_COMPANY:
+					return false
 			"members":
 				if Game.company.size() < int(want):
 					return false
@@ -663,11 +993,14 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 	return true
 
 
-## The events that could come up at this place now: their conditions hold and their cooldown is over.
-static func available(place: String, ctx: Dictionary) -> Array:
+## The events that could come up at this place now: their conditions hold and their cooldown is over. "priority": 1
+## only those marked "priority" (step 15d), 0 only the others, -1 all.
+static func available(place: String, ctx: Dictionary, priority := -1) -> Array:
 	var out: Array = []
 	for id in EVENTS:
 		if not places_of(id).has(place):
+			continue
+		if priority >= 0 and bool(EVENTS[id].get("priority", false)) != (priority == 1):
 			continue
 		var last := int(Game.event_days.get(id, -9999))
 		if Game.day() - last < int(EVENTS[id].get("cooldown", 30)):
@@ -694,51 +1027,129 @@ static func start(id: String, ctx: Dictionary, rng: RandomNumberGenerator) -> Di
 	var town: Town = ctx.get("town")
 	if e.get("needs", {}).has("village"):
 		town = village_near(float(e["needs"]["village"]))
+	if e.has("town_flag"):
+		# Step 15d: a chain's settlement is the one its flag remembers (the widow's village, the smith's town).
+		var key := find_flag(str(e["town_flag"]))
+		var at := _town_by_id(int(flag_parts(key)["town"])) if key != "" else null
+		if at != null:
+			town = at
 	if town == null and Game.world != null:
 		town = Game.nearest_town(Game.world.player_pos)
 	var who: Combatant = null
-	if e.get("who") is Dictionary:
+	var away_days := 0
+	if e.has("returns"):
+		var a = _due(str(e["returns"]))
+		if a == null:
+			return {}
+		who = a["member"]
+		away_days = maxi(1, Game.day() - int(a.get("left", int(a["back"]) - 20)))
+	elif e.get("kept", false):
+		var k = _kept_ready()
+		if k == null:
+			return {}
+		who = k["member"]
+	elif e.has("who_flag"):
+		# The member a flag names, if still in the company; else anyone.
+		var key := find_flag(str(e["who_flag"]))
+		var named := str(flag_parts(key)["member"]) if key != "" else ""
+		for m in Game.company:
+			if m.display_name == named:
+				who = m
+		if who == null:
+			who = _pick_who("random", rng)
+	elif e.get("who") is Dictionary:
 		var fits := _candidates(id, e["who"])
 		if fits.is_empty():
 			return {}
-		who = _best(fits, func(m): return -m.mood) if str(e["who"].get("pick", "")) == "lowest_mood" \
-			else fits[rng.randi() % fits.size()]
+		match str(e["who"].get("pick", "")):
+			"lowest_mood":
+				who = _best(fits, func(m): return -m.mood)
+			"best_attack":
+				who = _best(fits, func(m): return m.melee_skill)
+			_:
+				who = fits[rng.randi() % fits.size()]
 	else:
 		who = _pick_who(str(e.get("who", "random")), rng)
 	var state := ""
 	if e.has("states"):
 		state = _weighted(e["states"], rng)
+	for f in e.get("states_flag", {}):
+		# The state a chain carried on: which of these flags the settlement has.
+		if find_flag(str(f), town.id if town != null else -2) != "":
+			state = str(e["states_flag"][f])
+	var text := str(e["text"])
+	if e.has("texts"):
+		text = str(e["texts"].get(state, text))
 	var ev := {
 		"id": id, "name": who.display_name, "town_id": town.id if town != null else -1, "state": state,
-		"choices": [], "text": str(e["text"]), "ctx": {"faction": ctx.get("faction", ""), "loot": ctx.get("loot", 0)},
+		"choices": [], "text": text, "ctx": {"faction": ctx.get("faction", ""), "loot": ctx.get("loot", 0)},
+		"days": away_days,
 	}
+	for f in e.get("extra", {}):
+		# A line more when a flag carries something (the spared raider brings back the weapon he took).
+		var key := find_flag(str(f))
+		if key != "" and str(flag_parts(key)["item"]) != "":
+			ev["_item"] = str(flag_parts(key)["item"])
+			ev["_extra"] = str(e["extra"][f])
 	if str(e.get("who2", "")) == "other":
 		var others: Array = Game.company.filter(func(m): return m != who)
 		if others.is_empty():
 			return {}
 		ev["name2"] = others[rng.randi() % others.size()].display_name
-	if e.has("recruit"):
-		ev["recruit"] = make_stranger(e["recruit"], rng)
+	if str(e.get("recruit", "")) == "kin":
+		ev["recruit"] = make_kin(who, rng)
+	elif e.has("recruit"):
+		ev["recruit"] = make_stranger(e["recruit"], rng, e)
 	if e.get("crimes", false):
 		ev["crime"] = str(CRIMES.get(who.background_id, CRIMES["thief"]))
 	ev["amounts"] = _amounts(ev)
 	ev["choices"] = open_choices(e["choices"], ev)
+	if e.has("on_start"):
+		var lines: Array = []
+		for effect in e["on_start"]:
+			apply(effect, ev, {"lines": lines, "fight": {}, "reveal": {}}, rng)
+		for line in lines:
+			Game.add_log(line)
 	return ev
 
 
 ## A stranger an event brings ({recruit}): made like a tavern recruit of one of these backgrounds, at a level near
 ## the company's best.
-static func make_stranger(backgrounds: Array, rng: RandomNumberGenerator) -> Combatant:
+## Step 15d, from the event ("e"): "recruit_level" ([a, b]: that level instead; or "above": one above the company's
+## best), "recruit_traits" (gained), "recruit_name" (and "recruit_sex": a named stranger, the widow's son).
+static func make_stranger(backgrounds: Array, rng: RandomNumberGenerator, e := {}) -> Combatant:
 	var r := Combatant.create_recruit(str(backgrounds[rng.randi() % backgrounds.size()]), rng)
 	var best := 1
 	for m in Game.company:
 		best = maxi(best, m.level)
 	var target := maxi(1, best - rng.randi_range(0, 1))
+	var lv = e.get("recruit_level")
+	if lv is Array:
+		target = rng.randi_range(int(lv[0]), int(lv[1]))
+	elif str(lv) == "above":
+		target = best + 1
+	_grow_to(r, target, rng)
+	for t in e.get("recruit_traits", []):
+		r.gain_trait(str(t))
+	if e.has("recruit_name"):
+		r.sex = str(e.get("recruit_sex", r.sex))
+		r.display_name = Loc.t(str(e["recruit_name"]))
+	return r
+
+
+## A kinsman of a member (step 15d: the married one's brother or sister): the same race and background, a level or
+## two below, the sex by chance.
+static func make_kin(m: Combatant, rng: RandomNumberGenerator) -> Combatant:
+	var r := Combatant.create_recruit(m.background_id, rng, m.race_id)
+	_grow_to(r, maxi(1, m.level - rng.randi_range(1, 2)), rng)
+	return r
+
+
+static func _grow_to(r: Combatant, target: int, rng: RandomNumberGenerator) -> void:
 	var guard := 0
 	while r.level < target and guard < 20:
 		r.gain_xp(maxi(1, GameData.XP_FOR_LEVEL[mini(r.level + 1, GameData.XP_FOR_LEVEL.size() - 1)] - r.xp), rng)
 		guard += 1
-	return r
 
 
 ## The worked-out amounts of a running event, for its texts and costs: {raise} (a quarter more of {name}'s wage a
@@ -748,7 +1159,7 @@ static func _amounts(ev: Dictionary) -> Dictionary:
 	var m := member(ev)
 	var wage := m.wage if m != null else 5
 	var out := {"raise": maxi(2, ceili(wage / 4.0)), "bonus": wage * 7,
-		"fine": 30 + 10 * (m.level if m != null else 1), "price": 0}
+		"fine": 30 + 10 * (m.level if m != null else 1), "price": 0, "days": int(ev.get("days", 0))}
 	var r = ev.get("recruit")
 	if r is Combatant:
 		out["price"] = r.hire_price
@@ -795,6 +1206,12 @@ static func _fits(m: Combatant, filter: Dictionary) -> bool:
 			"any_of":
 				if not want.any(func(f): return _fits(m, f)):
 					return false
+			"family":
+				if not want.has(str(m.weapon().get("family", ""))):
+					return false
+			"upgradable":
+				if not REFORGE.has(m.gear("right_hand")):
+					return false
 	return true
 
 
@@ -806,6 +1223,8 @@ static func open_choices(choices: Array, ev: Dictionary) -> Array:
 	var out: Array = []
 	for c in choices:
 		var choice: Dictionary = c
+		if choice.has("if") and str(choice["if"]) != str(ev.get("state", "")):
+			continue  # a choice of another hidden state (step 15d: the married one back, or a kinsman)
 		if cost_of(choice, ev) > Game.gold:
 			continue  # the company cannot pay for it: not shown
 		if not choice.has("needs"):
@@ -888,6 +1307,9 @@ static func member(ev: Dictionary, key := "name") -> Combatant:
 	for a in Game.away:
 		if a["member"].display_name == name:
 			return a["member"]
+	for k in Game.kept:
+		if k["member"].display_name == name:
+			return k["member"]
 	var gone = ev.get("_gone")
 	if gone is Combatant and gone.display_name == name:
 		return gone
@@ -900,7 +1322,10 @@ static func title(ev: Dictionary) -> String:
 
 ## The page's text, in the language played, with the names filled in.
 static func page_text(ev: Dictionary) -> String:
-	return fill(Loc.t(str(ev["text"])), ev)
+	var text := fill(Loc.t(str(ev["text"])), ev)
+	if ev.has("_extra"):
+		text += "\n" + fill(Loc.t(str(ev["_extra"])), ev)
+	return text
 
 
 ## The choices shown now (their texts, filled in).
@@ -961,6 +1386,7 @@ static func choose(ev: Dictionary, index: int, rng: RandomNumberGenerator) -> Di
 	if outcome.has("page"):
 		ev["choices"] = open_choices(outcome["page"]["choices"], ev)
 		ev["text"] = str(outcome.get("text", ""))
+		ev.erase("_extra")
 		result["next"] = true
 	return result
 
@@ -1119,13 +1545,93 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 				Game.send_away(m, days, str(effect[3]), int(effect[4]))
 				lines.append(Loc.t("%s leaves the company for %d days") % [m.display_name, days])
 		"desert":
+			# A second word "keep": they parted on good terms and may turn up again (step 15d).
 			if m != null:
 				ev["_gone"] = m
-				Game.lose_member(m)
+				Game.lose_member(m, effect.size() > 1 and str(effect[1]) == "keep")
 				lines.append(Loc.t("%s leaves the company for good") % m.display_name)
 		"flag":
+			# A third word "item": the flag carries what this event just took (the spared raider's weapon).
 			var key := str(effect[1]) + (":" + m.display_name if m != null else "")
+			if effect.size() > 2 and str(effect[2]) == "item" and str(ev.get("_lost", "")) != "":
+				key += "#" + str(ev["_lost"])
 			Game.flags[key] = Game.day()
+		"flag_here":
+			if town != null:
+				Game.flags["%s@%d" % [str(effect[1]), town.id]] = Game.day()
+		"clear_flag":
+			clear_flags(effect[1])
+		"back":
+			# One away (or a kept deserter) rejoins with that mood.
+			if m != null:
+				if Game.company.size() >= Game.MAX_COMPANY and not Game.company.has(m):
+					lines.append(Loc.t("The company is full: nobody can join."))
+					return
+				Game.bring_back(m, int(effect[1]))
+				lines.append(Loc.t("%s is back with the company") % m.display_name)
+		"stay_gone":
+			if m != null:
+				var items := Game.stay_gone(m)
+				lines.append(Loc.t("%s leaves the company for good") % m.display_name)
+				if not items.is_empty():
+					lines.append(Loc.t("To the stash: %s") % ", ".join(items.map(func(i): return GameData.item_name(str(i)))))
+		"forget":
+			for k in Game.kept.duplicate():
+				if k["member"] == m:
+					Game.kept.erase(k)
+		"wage_down":
+			if m != null:
+				var cut := mini(int(ev.get("amounts", {}).get("raise", 2)), m.wage - 1)
+				m.wage -= cut
+				lines.append(Loc.t("%s: wage %+d a day (now %d)") % [m.display_name, -cut, m.wage])
+		"skill_point":
+			if m != null:
+				m.skill_points += 1
+				lines.append(Loc.t("%s: +1 skill point") % m.display_name)
+		"master_skill":
+			# The first skill of the branch of {recruit}'s weapon, if {name} lacks it.
+			var master = ev.get("recruit")
+			if m != null and master is Combatant:
+				var skill := _first_skill_of(str(master.weapon().get("family", "")))
+				if skill != "" and not m.has_skill(skill):
+					m.skills.append(skill)
+					m._apply_skill(skill)
+					lines.append(Loc.t("%s learns %s") % [m.display_name, Loc.t(str(GameData.SKILLS[skill]["name"]))])
+		"upgrade_weapon":
+			var who := _target(effect, 1, ev)
+			if who != null:
+				var old := who.gear("right_hand")
+				if not REFORGE.has(old):
+					_gold(25, lines)
+					return
+				var shield := who.gear("left_hand")
+				who.set_gear("right_hand", str(REFORGE[old]))
+				if who.is_two_handed() and shield != "":
+					who.set_gear("left_hand", "")
+					Game.stash.append(shield)
+					lines.append(Loc.t("To the stash: %s") % GameData.item_name(shield))
+				lines.append(Loc.t("%s: %s becomes %s") % [who.display_name, GameData.item_name(old), GameData.item_name(str(REFORGE[old]))])
+		"plain_weapon":
+			if m != null:
+				var family := str(m.weapon().get("family", ""))
+				if PLAIN_WEAPON.has(family):
+					Game.stash.append(str(PLAIN_WEAPON[family]))
+					lines.append(Loc.t("To the stash: %s") % GameData.item_name(str(PLAIN_WEAPON[family])))
+		"give_item":
+			var item := str(ev.get("_item", ""))
+			if item != "" and GameData.item(item).size() > 0:
+				Game.stash.append(item)
+				lines.append(Loc.t("To the stash: %s") % GameData.item_name(item))
+		"lose_item":
+			var dearest := ""
+			for id in Game.stash:
+				if dearest == "" or int(GameData.item(id).get("price", 0)) > int(GameData.item(dearest).get("price", 0)):
+					dearest = str(id)
+			if dearest != "":
+				Game.stash.erase(dearest)
+				lines.append(Loc.t("Lost from the stash: %s") % GameData.item_name(dearest))
+			else:
+				_gold(-40, lines)
 		"hire":
 			var stranger = ev.get("recruit")
 			if not stranger is Combatant:
@@ -1191,6 +1697,8 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 			lines.append(Loc.t("A fight!"))
 		"reveal_lair":
 			var faction := str(ev["ctx"].get("faction", "")) if effect.size() > 1 else ""
+			if effect.size() > 1 and str(effect[1]) != "faction":
+				faction = str(effect[1])  # a faction by name (step 15d: the spared raider's friends)
 			var lair := _nearest_lair(faction)
 			if lair != null:
 				var where := Game.direction_text(Game.world.player_pos, Game.world.cell_center(lair.cell))
@@ -1217,6 +1725,7 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 					cheapest = id
 			if cheapest != "":
 				Game.stash.erase(cheapest)
+				ev["_lost"] = cheapest
 				lines.append(Loc.t("Lost from the stash: %s") % GameData.item_name(cheapest))
 			else:
 				lines.append(Loc.t("There was nothing in the stash to take."))
@@ -1312,6 +1821,7 @@ static func _terrain_near(world: WorldState, cell: Vector2i, kinds: Array) -> bo
 				continue
 			var t := world.terrain_at(c)
 			if (kinds.has("forest") and t == WorldState.Terrain.FOREST) or (kinds.has("hills") and t == WorldState.Terrain.HILLS) \
+					or (kinds.has("mountains") and t == WorldState.Terrain.MOUNTAIN) \
 					or (kinds.has("snow") and world.climate_at(c) == WorldState.Climate.SNOW):
 				return true
 	return false
@@ -1366,6 +1876,79 @@ static func _nearest_lair(faction: String) -> Lair:
 	return best
 
 
+# ------------------------------------------------------------------ chains (step 15d)
+
+## A flag's key is its name, then "@town id" (tied to a settlement), ":Name" (a member) and "#item" (something it
+## carries, the weapon the spared raider took): "widow_son@12", "spared_raider:Ada#sword". Its value is the day set.
+static func flag_parts(key: String) -> Dictionary:
+	var re := RegEx.create_from_string("^([^@:#]+)(?:@(-?\\d+))?(?::([^#]*))?(?:#(.+))?$")
+	var found := re.search(key)
+	if found == null:
+		return {"name": key, "town": -1, "member": "", "item": ""}
+	return {"name": found.get_string(1), "town": int(found.get_string(2)) if found.get_string(2) != "" else -1,
+		"member": found.get_string(3), "item": found.get_string(4)}
+
+
+## The key of a flag of that name ("" if none): tied to that settlement (town_id -2: any), set at least so many days
+## ago.
+static func find_flag(name: String, town_id := -2, min_days := 0) -> String:
+	for key in Game.flags:
+		var p := flag_parts(str(key))
+		if p["name"] != name or (town_id != -2 and int(p["town"]) != town_id):
+			continue
+		if Game.day() - int(Game.flags[key]) >= min_days:
+			return str(key)
+	return ""
+
+
+## Clears every flag of these names (a chain ends).
+static func clear_flags(names: Array) -> void:
+	for key in Game.flags.keys():
+		if names.has(flag_parts(str(key))["name"]):
+			Game.flags.erase(key)
+
+
+## Does someone away for this reason come back through an event?
+static func has_return(why: String) -> bool:
+	return RETURNS.has(why)
+
+
+## The first one away for this reason whose day has come (Game.away "due"), or null.
+static func _due(why: String):
+	for a in Game.away:
+		if str(a["why"]) == why and a.get("due", false):
+			return a
+	return null
+
+
+## The first kept deserter who left long enough ago to turn up again, or null.
+static func _kept_ready():
+	for k in Game.kept:
+		if Game.day() - int(k["day"]) >= KEPT_FROM:
+			return k
+	return null
+
+
+## The first skill of the branch for this weapon family ("sword" -> Sword drills), or "".
+static func _first_skill_of(family: String) -> String:
+	for b in GameData.SKILL_BRANCHES:
+		if str(GameData.SKILL_BRANCHES[b].get("when", "")) != family:
+			continue
+		for id in GameData.SKILLS:
+			if GameData.skill_branch(id) == b and GameData.skill_tier(id) == 1:
+				return str(id)
+	return ""
+
+
+static func _town_by_id(id: int) -> Town:
+	if Game.world == null:
+		return null
+	for t in Game.world.towns:
+		if t.id == id:
+			return t
+	return null
+
+
 static func _region_key(region: int) -> String:
 	return ["heartlands", "north", "west", "east", "south", "desert"][clampi(region, 0, 5)]
 
@@ -1376,6 +1959,10 @@ static func all_texts() -> Array:
 	for id in EVENTS:
 		out.append(str(EVENTS[id]["title"]))
 		out.append(str(EVENTS[id]["text"]))
+		out.append_array(EVENTS[id].get("texts", {}).values())
+		out.append_array(EVENTS[id].get("extra", {}).values())
+		if EVENTS[id].has("recruit_name"):
+			out.append(str(EVENTS[id]["recruit_name"]))
 		_choice_texts(EVENTS[id]["choices"], out)
 	return out
 

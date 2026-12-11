@@ -1,4 +1,4 @@
-# Event pictures: Gemini prompts (step 15f, the plan's 14c), batches 1 and 2
+# Event pictures: Gemini prompts (step 15f, the plan's 14c), batches 1 to 3
 
 A painted picture at the top of each event's window (`docs/events.md`, *Pictures*). The owner paints them in
 Gemini by hand with these prompts (the rule in `CLAUDE.md`); Claude crops, shrinks and places them in the window.
@@ -212,3 +212,92 @@ in `art_source/gemini/event_pictures/` named after the event, then `tools\cut_pl
 >
 > A ring of townsfolk in a muddy square around two fighters squaring off with blunt practice swords: a tall stranger
 > in a battered gambeson, and a mercenary seen from behind. Timber houses around, an upturned barrel, grey light.
+
+# Batch 3: chains and returns (step 15d)
+
+Thirteen pictures, in the same style; give Gemini one of the kept pictures as the style to match. The widow, her
+son and the smith come back across their chain's pictures: keep them recognisable (the widow's dark shawl, the
+boy's red hair and scarred eyebrow, the smith's broad build and leather apron). Save each in `art_source/gemini/event_pictures/`
+named after the event, then `tools\cut_places.ps1 -Set events`.
+
+## The returns, at camp (4)
+
+**`return_harvest`**
+> [the style above]
+>
+> Evening at a roadside camp: a sunburnt mercenary walking in with a full sack over one shoulder and a wheel of
+> cheese under the arm; the others getting up from the fire to meet them. Long low light over stubble fields.
+
+**`return_married`**
+> [the style above]
+>
+> Dawn at the edge of a camp: a young traveller with a bundle on the back and a folded letter in hand, standing
+> where the firelight ends; mercenaries looking up from their blankets. Mist between the trees, a cold sky.
+
+**`return_held`**
+> [the style above]
+>
+> Dawn at a town gate: a gaunt mercenary with a freshly shaved, scabbed head walking out under the arch, squinting
+> at the light; the company waiting by the roadside with the packs. A watchman leaning in the gateway behind.
+
+**`return_training`**
+> [the style above]
+>
+> Dusk on a road climbing toward a camp: an old swordsman with a grey beard, a long blade across his shoulders, and
+> beside him a mercenary who walks lightly now, hand near the hilt. The campfire small and warm up ahead.
+
+## Chains and those who come back (9)
+
+**`town_deserter_back`**
+> [the style above]
+>
+> A muddy street in front of a tavern: a ragged mercenary sitting alone on the steps, an empty cup between the
+> boots, looking up as the company comes down the street. Warm light in the tavern window, grey day outside.
+
+**`camp_sword_master`**
+> [the style above]
+>
+> Night at the edge of a camp: a mercenary drilling alone with a blade; from the dark beyond the firelight an old
+> swordsman with a grey beard watches, leaning on a long sword. The rest of the camp asleep in their blankets.
+
+**`camp_spared_raider`**
+> [the style above]
+>
+> Night at a camp: a thin man with a dirty bandage round his belly standing at the edge of the firelight with his
+> empty hands raised, a sentry's spear point at his chest, a bundle of sacking at his feet. Faces turned to him.
+
+**`town_widow`**
+> [the style above]
+>
+> A muddy village street by a well: a widow in a dark shawl holding out a small carved wooden horse; a mercenary
+> stooping to take it. Low thatched cottages, bare trees, an overcast sky.
+
+**`battle_widow_son`**
+> [the style above]
+>
+> A battlefield at evening: a red-haired youth with a scar through one eyebrow on his knees among beaten bandits,
+> hands bound, staring at a small carved wooden horse held out to him by a mercenary. Smoke, crows, trampled grass.
+
+**`town_widow_return`**
+> [the style above]
+>
+> A cottage doorway in a village: the widow in her dark shawl clutching the red-haired youth, her face buried in his
+> shoulder; the company standing back in the muddy street. Warm light from inside the cottage.
+
+**`town_smith_ore`**
+> [the style above]
+>
+> Inside a smithy: a broad smith in a leather apron holding a mercenary's sword up to the forge's glow, squinting
+> along the edge; sparks on the anvil, tongs and horseshoes on the wall, the mercenary watching.
+
+**`battle_ore`**
+> [the style above]
+>
+> A rocky hillside after a fight: a mercenary hauling a heavy sack of dark, rust-flecked stones out of the mouth of a
+> goblin tunnel; a pickaxe left on the ground, a broken goblin spear. Grey sky, wind in the dry grass.
+
+**`town_smith_reforge`**
+> [the style above]
+>
+> Night in a smithy: the broad smith hammering a glowing blade on the anvil, sparks flying; a mercenary watching with
+> arms crossed, the forge lighting both faces orange, a sack of dark ore spilled on the floor.

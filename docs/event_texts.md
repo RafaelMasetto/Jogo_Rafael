@@ -921,7 +921,11 @@ companhia tem, e todo mundo está com fome.
 # Batch 3: chains and returns (for 15d)
 
 Thirteen events: the returns of those who left in batch 2, and three short chains that start with one event and
-end with another, days later. *Written 2026-12-10, for the owner to review.*
+end with another, days later. *Written 2026-12-10; in the game since 15d (2026-12-10). As built, a few
+choices more so nobody is stuck without gold: event 23's kinsman can be sent home without the gift, event 26 has
+"No. Walk on." / "Não. Seguir adiante.", event 34 "Not now: the ore will keep." / "Agora não: o minério não estraga."
+The master of event 25 is called Old Master Brand (Velho Mestre Brand). In the Portuguese, {name} is repeated where
+the English repeats it (the game checks the names match).*
 
 What they need that batches 1 and 2 did not have, to build in 15d:
 

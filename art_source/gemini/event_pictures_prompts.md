@@ -340,8 +340,20 @@ Eighteen pictures, in the same style; give Gemini one of the kept pictures as th
 **`road_leshy`**
 > [the style above]
 >
-> A dark eastern forest path that loops back on itself, the same split birch passed again, a tall shape of bark and
-> moss watching between the trunks; the company lost and arguing. Dim green light, ferns.
+> A dark old eastern forest of oak and birch, grey-green light through the canopy, ferns and roots across a muddy
+> path that loops back on itself. **The main subject is the Leshy, the lord of the forest**, standing in the middle
+> distance just right of centre, clearly visible and sharply painted: a gaunt giant twice the height of a man, his
+> body made of grey bark and twisted roots, long arms ending in twig fingers resting on two trunks, a beard of
+> hanging moss and lichen, a crown of bare branches like antlers, two small pale green eyes in a face of knotted
+> wood, a sly, silent smile. He is solid and dark against a paler mist behind him, so his whole outline reads
+> at once; he is the first thing the eye finds. In the foreground on the left, smaller, five mercenaries in worn
+> mail and leather are lost and arguing over a map beside a split birch; one of them has turned and seen him,
+> frozen. Keep the Leshy from the crown of his branches to his knees inside the middle band of the picture.
+> One continuous painting with even light from top to bottom: no bands, stripes or seams across it.
+
+If he comes out faint, small or half hidden again, answer: *"The same picture, but make the Leshy larger, darker
+and sharper, clearly separate from the trees around him, with the mist behind him so his outline stands out."*
+If a band or seam crosses the picture: *"Repaint it as one continuous image with no horizontal band or seam."*
 
 **`road_deserter_begs`**
 > [the style above]

@@ -36,6 +36,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **Planned 2026-12-10**: **step 19, fatigue**, and **step 20, armor that wears down and injuries** (design and
   the owner's decisions in `docs/fatigue_and_injuries.md`; open questions there). **The owner's order
   (2026-12-10): 17, 18, 19, then 20**: step 20 keeps its place after fatigue, although it waits on none of them.
+  **Also planned 2026-12-10: step 21, tooltips for everything the player should know about** (the owner's ask);
+  its place in the order is for the owner to say. From now on every part gives its new things their tooltips
+  (`CLAUDE.md`, *A part is finished when*).
   Painted art:
   **step 14**: 14a, the skill icons, is done (2026-12-10); **14b, the pictures of the places you enter**, is done
   (2026-12-10, all 40); **step 15**, events with choices and the company's mood, is designed (`docs/events.md`,
@@ -1095,4 +1098,30 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - **20d. Lasting injuries**: rare scars for good (a lost eye, a maimed hand, a bad knee...), mostly for the
       fallen rescued alive; on the sheet, in recruits' prices and the mood; a new save version;
     - **20e. The surgeon** in towns and cities: gold to shorten an injury's days;
-    - **20f. Ties**: events use the new injuries; balance.
+    - **20f. Ties**: events use the new injuries; balance.21. **Tooltips for everything the player should know about** (the owner's ask of 2026-12-10). An audit of the same
+    day: the skill tree, the ability buttons, the mood, Prowess, the battle queue and log, the contract button and
+    the recruits' backgrounds explain themselves; the stats' names, the gear and stash rows, the market's items, the
+    town window's numbers, the relations window (no tooltip at all), the battle's unit sheet, the terrain, the end
+    window's table, the world setup and the options mostly do not. The rule for every tooltip: **what it is, its
+    number and where the number comes from** ("Defense 30: 20 own, +10 shield"), **and what changes it**; short,
+    wrapped at `UIStyle.TOOLTIP_MAX_WIDTH`, in both languages. Parts:
+    - **21a. One text per term**: a shared glossary in code (stats, AP, morale, mood, Prowess, Glory, standing,
+      wages, injuries, armor; fatigue and Endurance when step 19 lands) used by every tooltip, so a term reads the
+      same everywhere; and terms inside rich text (skill and trait descriptions, event texts) hoverable through
+      BBCode links, like the log's names;
+    - **21b. The Company screen**: every stat with its breakdown (own, gear, skills, traits, injuries), traits,
+      background, injuries with days left, wage, XP and the next level, each gear row and stash item with its full
+      numbers and the difference from what is worn;
+    - **21c. The world**: the top bar (gold, day and time, what the company is doing), the company panel, the map's
+      hover (settlements, warbands, lairs, roads, terrain), the settlement window (standing, its people, the inn,
+      the recruits' stars and traits, prices), the market (each item against what is worn), the contracts journal
+      and the relations window (standing levels, Glory tiers, houses);
+    - **21d. Battle**: the unit sheet's stats with breakdowns, the weapon's numbers, the marks over the figures
+      (shaken, fleeing, Shield Wall), the tile under the mouse (cover, trees, rocks, what it does), the bars and the
+      end window's columns;
+    - **21e. Menus and events**: the world setup's presets and sliders, every option, an event's choices (who can
+      take it, what it risks);
+    - **21f. A test** that opens each window and lists every stat or term label without a tooltip, and window
+      shots of the longest tooltips at 16:9 and 1366x768 in both languages (`--mouse`).
+    Order: for the owner to say. Steps 17-20 change the battle sheet and the gear rows, so 21b and 21d are cheaper
+    after them; 21a, 21c and 21e could come any time.

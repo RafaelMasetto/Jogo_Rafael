@@ -17,6 +17,9 @@ The owner works on this project from more than one PC (work and home), sometimes
   - all eight test suites pass (commands below), with tests added for what changed;
   - every new text the player sees goes through `tr()` (or `Loc.t()` in static code) and has its Brazilian
     Portuguese translation in `locale/pt_BR.po` (the translation test fails otherwise);
+  - everything new the player sees and should understand (a stat, a term, a number, a mark, a button) has a
+    tooltip: what it is, its number and where it comes from, and what changes it (step 21 of the todo, the
+    owner's ask of 2026-12-10);
   - windows that changed still fit: `tools\window_shots.ps1 -Windows NAME -Shapes 16x9,1366x768` and look at
     the pictures, in both languages (the README's *Interface layout* has the rules);
   - the README describes it (controls, rules, Options, files, tester options, tests) and `docs/todo.md` has its

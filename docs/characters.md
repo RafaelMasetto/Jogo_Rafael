@@ -147,8 +147,8 @@ still open.
   and defence, so three ways to fight one-handed: the **Duelist** (nothing in the other hand) for all-out attack;
   one hand and shield with the **Shield** branch for a front-line tank; one hand and shield with the **One hand and
   shield** branch for a mix of both.
-- **Levels go to 99.** One skill point a level up to level 10; after that, one every three levels (Claude reads it
-  so, and the owner agreed). **Above level 10 a character is a veteran**: each level up
+- **Levels go to 99.** One skill point a level up to level 11; after that, one every three levels (the owner,
+  changed from 10 to 11 in the fifth round). **Above level 10 a character is a veteran**: each level up
   every stat rises a fixed +1, and Prowess makes it 1-2 (★), 1-3 (★★) or 1-4 (★★★) instead.
 - **Recruits draw whole branches** into their pool, their background weighing which weapon types, armour and so on
   they get.
@@ -244,8 +244,8 @@ Each an action on the bar, with AP, fatigue (step 19) and maybe a wait. Branches
 Nothing left to decide before the code; the numbers are balanced in the parts. Settled in the fourth round
 (2026-12-11, the owner: "everything else is alright"):
 
-1. **The points**: one a level up to level 10, then one every three levels from there (levels 13, 16 ... 97): 9
-   points by level 10, 38 by level 99.
+1. **The points**: one a level up to level 11, then one every three levels from there (levels 14, 17 ... 98): 10
+   points by level 11, 39 by level 99 (the owner moved the change from 10 to 11, a fifth round the same day).
 2. **The tiers' levels**: tiers 1 to 8 open at levels 2, 3, 4, 5, 6, 7, 9 and 11, so the third action (tier 6) comes
    at level 7 and one branch can be mastered as a veteran begins.
 3. **The XP to level 99 keeps getting dearer** (the owner): each veteran level costs more than the one before, as

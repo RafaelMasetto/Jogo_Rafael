@@ -1193,12 +1193,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     backgrounds and races too; a branch per weapon type for one- and two-handed alike (bows and crossbows apart),
     **eight tiers**, a **third action for every weapon type** opened by a high tier; the **Shield** branch for
     defence and **style branches** (One hand and shield, Two-handed, Duelist, Two weapons); **levels to 99**, a point
-    a level to 10 and then one every three, veterans' stats +1 a level; recruits draw whole branches; the
+    a level to 11 and then one every three, veterans' stats +1 a level; recruits draw whole branches; the
     armour-ignoring skills now; action skills (Sidestep, Trade places, Rally, Taunt, Brace, First aid; War cry
     turned on the enemy), each with a fatigue cost. **Comes after step 19** (the owner, 2026-12-11: fatigue first).
     Parts:
     - **18a. Levels and the tree's new shape**: levels to 99 (the XP table, each veteran level dearer than the last;
-      the veterans' rises), the points (one a level to 10, then one every three), eight tiers at levels 2, 3, 4, 5,
+      the veterans' rises), the points (one a level to 11, then one every three: 10 by level 11, 39 by 99), eight tiers at levels 2, 3, 4, 5,
       6, 7, 9 and 11, pools of 3 to 5 whole branches weighed by background; the old skills give their
       points back; a new save version;
     - **18b. The weapon-type branches** (seven: bows and crossbows apart) and the **third actions** (every weapon

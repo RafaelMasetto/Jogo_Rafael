@@ -72,7 +72,7 @@ Lasting quirks a character is born with, shown on the sheet and in the tavern be
 A natural gift for a stat, rolled at birth. **It decides how much a stat grows on a level up**, not where it
 starts.
 
-- Every character has Prowess in **3 to 5 stats**, each with **1 to 3 stars**.
+- Every character has Prowess in **3 to 5 stats** (mostly 3; four and five are rarer since 2026-12-12), each with **1 to 3 stars**.
 - On a level up the player still picks stats to raise; a stat's rise depends on its Prowess:
 
   | Prowess | Rise per level up |

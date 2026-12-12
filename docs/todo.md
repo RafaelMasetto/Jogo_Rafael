@@ -130,6 +130,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 ## Done
 - **Step 22c: growing by doing** (2026-12-12, save version 33; design in `docs/identity.md`):
+  - **How many gifts** (the owner, 2026-12-12): still 3 to 5 stats with Prowess, but four (1 in 5) and five (1 in 20) are
+    rarer now; before, each was as likely as three. Those already born keep theirs.
   - **Practice** (`GameData.PRACTICE_WORTH`, `PRACTICE_BATTLE_CAP`; `Battle.note_practice`, `Combatant.add_practice`):
     blows swung, shots, blows and shots that miss them, damage lived through, rounds begun ahead of most enemies, morale
     rolls passed, fatigue spent; capped per battle, then times 1.5, 2 or 3 by Prowess (`PROWESS_PRACTICE`).

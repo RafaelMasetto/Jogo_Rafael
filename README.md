@@ -281,8 +281,10 @@ or just open `project.godot` in an installed Godot 4.7.
   1-2, 1-3 and 1-4 with one, two and three flames of Prowess, whatever the stat (`GameData.VETERAN_RISE`); the XP line's
   tooltip lists the last rises. Kits grown past 10 rise the same way.
 - **Prowess**: everyone in the company is born with a natural gift for **3 to 5 stats**, of 1 to 3 **flames** (stars
-  before step 22c), shown beside the stat on the sheet, in the tavern and on the level-up buttons (hover them). A gifted
-  stat gathers practice faster (above), so it rises more often, and it rises by more each time:
+  before step 22c): three stats for three people in four, four for one in five, five for one in twenty
+  (`GameData.PROWESS_COUNT_WEIGHTS`). They are shown beside the stat on the sheet, in the tavern and on the
+  level-up buttons (hover them). A gifted stat gathers practice faster (above), so it rises more often, and it rises by
+  more each time:
 
   | Stat | No Prowess | 1 flame | 2 flames | 3 flames |
   |---|---|---|---|---|

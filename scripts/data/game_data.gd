@@ -1358,8 +1358,9 @@ static func endurance_range(background_id: String, kit_id := "") -> Array:
 	if kit.has("endurance"):
 		return kit["endurance"]
 	return background(background_id).get("endurance", ENDURANCE_RANGE)
-## How many stats a person has Prowess in: from the first to the second, at random.
-const PROWESS_COUNT := [3, 5]
+## How many stats a person has Prowess in, and how often (relative weights): three for most, four for one in five, five
+## for one in twenty (the owner, 2026-12-12: four and five a bit rare, but possible).
+const PROWESS_COUNT_WEIGHTS := {3: 75, 4: 20, 5: 5}
 ## How often a gift has 1, 2 or 3 stars (relative weights).
 const PROWESS_STAR_WEIGHTS := [55, 32, 13]
 
@@ -1370,7 +1371,7 @@ static func roll_prowess(background_id: String, rng: RandomNumberGenerator) -> D
 	var weights: Dictionary = background(background_id).get("prowess", {})
 	var left: Array = PROWESS_RISE.keys()
 	var out := {}
-	var count := rng.randi_range(int(PROWESS_COUNT[0]), int(PROWESS_COUNT[1]))
+	var count := _pick_prowess_count(rng)
 	for i in count:
 		var total := 0
 		for stat in left:
@@ -1383,6 +1384,18 @@ static func roll_prowess(background_id: String, rng: RandomNumberGenerator) -> D
 				left.erase(stat)
 				break
 	return out
+
+
+static func _pick_prowess_count(rng: RandomNumberGenerator) -> int:
+	var total := 0
+	for count in PROWESS_COUNT_WEIGHTS:
+		total += int(PROWESS_COUNT_WEIGHTS[count])
+	var roll := rng.randi() % total
+	for count in PROWESS_COUNT_WEIGHTS:
+		roll -= int(PROWESS_COUNT_WEIGHTS[count])
+		if roll < 0:
+			return count
+	return 3
 
 
 static func _pick_stars(rng: RandomNumberGenerator) -> int:

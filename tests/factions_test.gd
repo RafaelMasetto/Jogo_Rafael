@@ -149,6 +149,7 @@ func _make_battle() -> Battle:
 func _add_unit(b: Battle, kit_id: String, team: int, cell: Vector2i) -> BattleUnit:
 	var c := Combatant.create(kit_id, _rng, team == GameData.TEAM_ENEMY)
 	c.traits = GameData.race(c.race_id).get("fixed_traits", []).duplicate()  # the race's rules alone, no random traits
+	c.skills = GameData.KITS[kit_id].get("skills", []).duplicate()  # only the kit's own: a level 2 raider learns one at random
 	c.melee_skill = 60
 	c.melee_defense = 10
 	c.resolve = 40

@@ -79,6 +79,7 @@ func _add_unit(b: Battle, kit_id: String, team: int, cell: Vector2i) -> BattleUn
 	var c := Combatant.create(kit_id, _rng, team == GameData.TEAM_ENEMY)
 	# Only the race's fixed traits (step 12b): the rules are tested on plain people, not Brave or Quick ones.
 	c.traits = GameData.race(c.race_id).get("fixed_traits", []).duplicate()
+	c.skills = GameData.KITS[kit_id].get("skills", []).duplicate()  # only the kit's own: a level 2 raider learns one at random
 	c.max_ap = GameData.MAX_AP
 	c.melee_skill = 60
 	c.ranged_skill = 70

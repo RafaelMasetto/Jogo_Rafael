@@ -1450,6 +1450,11 @@ func _test_prowess() -> void:
 		hunters_aim += int(p.has("ranged_skill"))
 		farmers_aim += int(GameData.roll_prowess("farmer", dice).has("ranged_skill"))
 	_check(ok, "Prowess in 3 to 5 stats, 1 to 3 stars each")
+	var counts := {3: 0, 4: 0, 5: 0}
+	for i in 2000:
+		counts[GameData.roll_prowess("farmer", dice).size()] += 1
+	_check(counts[3] > 1400 and counts[4] > 300 and counts[4] < 500 and counts[5] > 50 and counts[5] < 160,
+		"three gifts for most, four for some, five for a rare few (%s)" % str(counts))
 	_check(hunters_aim > farmers_aim * 2, "hunters have Prowess in Aim far more often than farmers (%d, %d)" % [hunters_aim, farmers_aim])
 	var r := Combatant.create_recruit("monk", dice)
 	_check(r.prowess.size() >= 3, "a recruit is born with Prowess")

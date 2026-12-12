@@ -171,6 +171,10 @@ these are painted, its button on the bar shows its name, and the skill shows its
 cells are the **branch emblems** of Bows and of Crossbows, two branches since 18b: the old picture showed both weapons, so
 today they borrow the Aimed shot's and Point blank's.
 
+**Waiting (the owner, 2026-12-12): paint these only when there are 16.** The parts after 18b (18c-18e) add their new
+actions' icons below as cells 10 to 16; then the sheet is a 4x4 grid of 16, like sheet A: change the 9 and the 3x3 in the
+text and in the command. As written today, for nine:
+
 **One sheet of 9 in a 3x3 grid**, saved as `art_source/gemini/action_icons/sheet_b.png` (tries: `sheet_b_2.png`...).
 Ask for a **square (1:1)** picture, give Gemini **sheet A** (`action_icons/sheet_a.jpeg`) and say *"in exactly the same
 style as this sheet"*. Each icon has an accent colour no neighbour has, and each must be told at a glance from its

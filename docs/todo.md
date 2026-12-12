@@ -17,7 +17,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   eight tiers, a third action per weapon type opened at level 7, the AI using them. **Next: step 18c**, the Shield branch and
   the style branches (its Duelist wants a name of our own, `docs/identity.md`, 22d). Not painted yet: the seven actions'
   icons and the Bows and Crossbows emblems (one sheet of 9, prompt ready in `art_source/gemini/action_icons_prompts.md`,
-  *The third actions*); until then the buttons show names. Worth a look in play: every company member of an old save has
+  *The third actions*); until then the buttons show names. **Not to paint yet** (the owner, 2026-12-12): wait until there are 16
+  icons, so seven more from 18c-18e fill one 4x4 sheet. Worth a look in play: every company member of an old save has
   their skill points back to spend; the tree's wider window; a Rain of arrows aimed at a tile, with a friend under it;
   whether the third actions and the masteries feel worth their levels (all numbers are first guesses, 18h balances).
 - **Step 22, our own identity** (2026-12-11, the owner's worry that the game is too like Battle Brothers; design

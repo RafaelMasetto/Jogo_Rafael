@@ -3,7 +3,7 @@ extends SceneTree
 ## art_source/gemini/skill_icons_prompts.md) into one picture per cell, with the background made clear.
 ##
 ## Usage (from the project folder; paths absolute or res://):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- [--grid=4x4] [--inset=10] [--tolerance=0.05] [--hole=600] [--trim] [--size=48] [--clear-below=ROW:FRACTION,...] SHEET OUT_DIR NAME1 NAME2 ...
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- [--grid=4x4] [--inset=10] [--tolerance=0.05] [--hole=600] [--trim] [--top-corners] [--size=48] [--clear-below=ROW:FRACTION,...] SHEET OUT_DIR NAME1 NAME2 ...
 ##
 ## The names go left to right, top to bottom; "-" skips a cell. Each cell is written as OUT_DIR/NAME.png.
 ##
@@ -11,6 +11,7 @@ extends SceneTree
 ## The background is the colour at the cell's corners. A patch of pixels within --tolerance of it (0-1, per
 ## channel) becomes clear if it touches the cell's edge, or if it is at least --hole pixels big (the gap between
 ## a bow and its string); smaller dark patches inside an icon are its own shading and stay.
+## --top-corners reads the background at the top two corners only: for a scene whose ground or water fills the cell's foot.
 ## --clear-below=4:0.8 clears everything in row 4 below 80% of the cell's height: for the names Gemini sometimes
 ## writes under the icons although the prompt says not to.
 ## --trim crops each icon to its drawing and pads it back to a square with a small margin, so it fills the
@@ -26,6 +27,7 @@ func _init() -> void:
 	var hole := 600
 	var clear_below := {}
 	var trim := false
+	var top_corners := false
 	var size := 0
 	while not args.is_empty() and String(args[0]).begins_with("--"):
 		var arg := String(args.pop_front())
@@ -40,6 +42,8 @@ func _init() -> void:
 			hole = int(value)
 		elif arg.begins_with("--size="):
 			size = int(value)
+		elif arg == "--top-corners":
+			top_corners = true
 		elif arg == "--trim":
 			trim = true
 		elif arg.begins_with("--clear-below="):
@@ -67,7 +71,7 @@ func _init() -> void:
 		var rect := Rect2i(int(col * cell.x) + inset, int(row * cell.y) + inset,
 				int(cell.x) - 2 * inset, int(cell.y) - 2 * inset)
 		var img := sheet.get_region(rect)
-		_clear_background(img, tolerance, hole)
+		_clear_background(img, tolerance, hole, top_corners)
 		if clear_below.has(row + 1):
 			var from_y := int((row * cell.y + cell.y * clear_below[row + 1]) - rect.position.y)
 			for y in range(clampi(from_y, 0, img.get_height()), img.get_height()):
@@ -98,13 +102,15 @@ func _trim_square(img: Image) -> Image:
 
 
 ## Clears each patch of background-coloured pixels that touches the edge or is at least `hole` pixels big.
-func _clear_background(img: Image, tolerance: float, hole: int) -> void:
+func _clear_background(img: Image, tolerance: float, hole: int, top_corners := false) -> void:
 	var w := img.get_width()
 	var h := img.get_height()
 	var corners := [img.get_pixel(1, 1), img.get_pixel(w - 2, 1), img.get_pixel(1, h - 2), img.get_pixel(w - 2, h - 2)]
+	if top_corners:
+		corners = corners.slice(0, 2)
 	var bg := Color(0, 0, 0)
 	for c in corners:
-		bg += c / 4.0
+		bg += c / float(corners.size())
 	var like_bg := PackedByteArray()
 	like_bg.resize(w * h)
 	for y in h:

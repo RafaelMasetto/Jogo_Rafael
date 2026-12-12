@@ -133,13 +133,13 @@ owner reviews (batch 1, twelve events for 15b, is written and in the game; batch
 **On the road**
 1. A cart with a broken axle and a frightened merchant (help: time and goodwill; rob him: gold and bad repute;
    [Blacksmith] fix it fast).
-2. Fresh tracks off the road ([Hunter], [Poacher] read them: a deer for a feast, or the warband's camp).
+2. Fresh tracks off the road ([Hunter], [Trapper] read them: a deer for a feast, or the warband's camp).
 3. A wounded man in the ditch, maybe bait for an ambush ([Farsighted] spots the archers; help him: a fight or
    a grateful recruit).
-4. A toll at a bridge, by men who are not the lord's (pay; refuse: a fight; [Militiaman] calls their bluff).
+4. A toll at a bridge, by men who are not the lord's (pay; refuse: a fight; [Watchman] calls their bluff).
 5. Pilgrims who ask for an escort to the next settlement (slower travel, reputation, a monk's blessing).
 6. A peddler with a "magic" amulet (buy: a real accessory or a fake; [Thief] sees the trick).
-7. A gallows with a body still warm, and a crow that talks (folklore; [Gravedigger]).
+7. A gallows with a body still warm, and a crow that talks (folklore; [Barrow-warden]).
 8. *(North)* A Nøkk playing at a river ford; someone wades toward the music ([Steady] holds them back; Brave
    gained or a member nearly drowned: an injury).
 9. *(East)* The Leshy leads the company astray in the forest (days lost; an offering; [Forest-born] finds the
@@ -155,18 +155,18 @@ owner reviews (batch 1, twelve events for 15b, is written and in the game; batch
 15. Someone sneaks off at night: a Ready-to-quit member (the desertion event; see *Wages and desertion*).
 16. A stranger asks to share the fire and tells of a treasure (a rumour: a lair revealed; or a thief).
 17. Wolves circle the camp (a fight, or [Hunter] keeps them off with fire).
-18. A night of stories: the veterans teach the young ones (XP for the lowest levels; [Retired mercenary]).
+18. A night of stories: the veterans teach the young ones (XP for the lowest levels; [Border veteran]).
 19. A member's old wound flares up (an injury; rest a day; [Monk] eases it).
 20. Bad meat: half the company falls sick (injuries or days lost; [Frugal] kept better food).
 21. A member falls for someone met on the road: the marriage asks for a blessing (leaves; a chain).
 
 **Entering a settlement**
-22. A beggar child asks for coin (give: mood and repute; [Beggar] knows the story).
-23. A brawl in the tavern started by a local bully ([Pit fighter] takes him on; a fight with no deaths).
+22. A beggar child asks for coin (give: mood and repute; [Rat-catcher] knows the story).
+23. A brawl in the tavern started by a local bully ([Fair champion] takes him on; a fight with no deaths).
 24. The house's steward asks a favour off the books (gold and house reputation; rivals' anger).
 25. A fair: games of strength and archery (XP and gold; [Strong], [Farsighted] win more).
 26. A plague scare: the gates are shut to strangers (pay, wait, or sneak in).
-27. A local accuses a member of an old crime ([Thief], [Raider], [Deserter]: hand them over, pay, or stand by
+27. A local accuses a member of an old crime ([Thief], [Raider], [Turncloak]: hand them over, pay, or stand by
     them: reputation against mood).
 28. A smith offers to reforge a weapon cheaply, if the company brings him ore (a chain).
 29. A widow asks the company to find her son, who left with raiders (a contract-like chain).
@@ -176,7 +176,7 @@ owner reviews (batch 1, twelve events for 15b, is written and in the game; batch
 **After a battle**
 32. A dying enemy begs for mercy (spare: a prisoner to sell, a rumour, or a knife in the back later; finish
     him: mood of the Steady and the Hot-headed).
-33. A blade on the field that hums ([Gravedigger] says leave it; take it: a good weapon or a curse, a chain).
+33. A blade on the field that hums ([Barrow-warden] says leave it; take it: a good weapon or a curse, a chain).
 34. Villagers come to strip the dead before the company does (share, chase them off, or [Shepherd] talks).
 35. A captive offers to lead the company to his band's camp (a lair revealed, or a trap).
 36. A member saw a friend fall and wants to bury him properly (time; mood).

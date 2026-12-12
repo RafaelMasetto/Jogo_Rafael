@@ -40,6 +40,7 @@ func _ready() -> void:
 	_test_fatigue_ai_and_skills()
 	_test_fatigue_tally()
 	_test_two_sided_traits()
+	_test_background_places()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -590,7 +591,7 @@ func _test_races() -> void:
 		women["skeleton"] += int(Combatant.create("skeleton", dice, true).is_female())
 	_check(women["human"] > 70 and women["human"] < 130 and women["orc"] > 50 and women["orc"] < 110 and women["skeleton"] == 0,
 		"share of women (about 100, 80 and 0 in 200): %s" % women)
-	_check(Combatant.base_price("retired_mercenary", "human") == 150 and Combatant.base_price("retired_mercenary", "centaur") == 255,
+	_check(Combatant.base_price("border_veteran", "human") == 150 and Combatant.base_price("border_veteran", "centaur") == 255,
 		"the list price is multiplied by the race")
 	_check(Combatant.create("spearman", _rng, false, "race_that_does_not_exist").race_id == "human", "an unknown race becomes human")
 	human.equip("chainmail")
@@ -1770,3 +1771,33 @@ func _test_two_sided_traits() -> void:
 	Combatant.battle_faction = ""
 	Combatant.battle_region = -1
 	_check(d.current_resolve() == 40, "outside a battle the place counts for nothing")
+
+
+## Step 22b: the backgrounds' bonuses that count only in a battle fought there.
+func _test_background_places() -> void:
+	var m := Combatant.create("swordsman", _rng, false)
+	m.traits = []
+	var cases := [["rat_catcher", "goblins", "hit", 10], ["rat_catcher", "beasts", "hit", 10], ["barrow_warden", "undead", "resolve", 10],
+		["salt_boiler", "snow", "initiative", -5], ["salt_boiler", "snow", "resolve", -5]]
+	for c in cases:
+		m.background_id = c[0]
+		Combatant.battle_place = []
+		var before := m.skill_mod(c[2])
+		Combatant.battle_place = [c[1]]
+		_check(m.skill_mod(c[2]) - before == int(c[3]), "%s: %+d %s against or in %s" % [c[0], c[3], c[2], c[1]])
+		Combatant.battle_place = ["temperate", "field", "people"]
+		_check(m.skill_mod(c[2]) == before, "%s: nothing elsewhere" % c[0])
+	m.background_id = "tunnel_digger"
+	_check(m.step_fatigue() > 0, "a Tunnel-digger tires on flat ground")
+	Combatant.battle_place = ["temperate", "hills", "people"]
+	_check(m.step_fatigue() == 0, "... and not on hills")
+	# The battle names its enemy for them.
+	var b := _make_battle()
+	for pair in [["goblins", "goblins"], ["wolves", "beasts"], ["spiders", "beasts"], ["undead", "undead"], ["bandits", "people"]]:
+		Game.pending_battle = {"faction": pair[0], "climate": "snow"}
+		b._set_trait_place("forest")
+		_check(Combatant.battle_place.has(pair[1]) and Combatant.battle_place.has("snow"), "a battle with %s counts as %s" % pair)
+	Game.pending_battle = {}
+	Combatant.battle_place = []
+	Combatant.battle_faction = ""
+	Combatant.battle_region = -1

@@ -11,7 +11,7 @@ halfway there), a company of many races with bonds and grudges, or magic as an e
 first, cheaper one: **rename and reshape the giveaways**, while little content hangs on them.
 
 Status: **settled with the owner on 2026-12-11** (the answers are in *Decided with the owner*, at the end). 22a is
-in the code (2026-12-11, see the todo's *Done*); 22b, 22c and 22d are not yet.
+in the code (2026-12-11, see the todo's *Done*); 22b too (2026-12-12); 22c and 22d are not yet.
 
 ## What lines up with Battle Brothers today
 
@@ -116,6 +116,12 @@ New, one or two for each region and race (the region's people turn up four times
 
 **The starting company**: four drawn from the region where the campaign starts (two who have fought, a watchman,
 one of the region's own), instead of two retired mercenaries, a militiaman and a hunter.
+
+**As built (2026-12-12)**: the Steppe rider became the **Steppe runner** (a centaur does not ride). Castles have no
+tavern, so the Border veteran and the Castle guard turn up in towns and cities. The Mummer lifts only those less than
+Content, so a camp cannot push everyone to the top. The Cliff lookout's region is the West (sea cliffs), besides the
+winged. Every campaign starts in the Heartlands today (`docs/world_lore.md`), so only the Heartlands' starting company
+is seen until a start can be chosen.
 
 **Old saves**: a new save version; each old background id becomes its replacement (`beggar` → `rat_catcher`...),
 keeping the character's stats, traits and skill pool as they are. The backgrounds' own skill branches are renamed

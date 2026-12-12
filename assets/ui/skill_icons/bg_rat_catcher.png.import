@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ch382ab4n3iex"
-path="res://.godot/imported/bg_deserter.png-68f431c9511af1fbd94fc510553b6a78.ctex"
+uid="uid://dmqqm37pifmt5"
+path="res://.godot/imported/bg_rat_catcher.png-8e72f5d114563069c43b10953550162a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/skill_icons/bg_deserter.png"
-dest_files=["res://.godot/imported/bg_deserter.png-68f431c9511af1fbd94fc510553b6a78.ctex"]
+source_file="res://assets/ui/skill_icons/bg_rat_catcher.png"
+dest_files=["res://.godot/imported/bg_rat_catcher.png-8e72f5d114563069c43b10953550162a.ctex"]
 
 [params]
 

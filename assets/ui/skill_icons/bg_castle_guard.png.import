@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b65f2k3g2bruj"
-path="res://.godot/imported/bg_caravan_hand.png-d8c0909332cd49586812ad0087f74cc1.ctex"
+uid="uid://c2sul5whn5oqm"
+path="res://.godot/imported/bg_castle_guard.png-5ab848c16211382a441b696cb4f8d9e6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/skill_icons/bg_caravan_hand.png"
-dest_files=["res://.godot/imported/bg_caravan_hand.png-d8c0909332cd49586812ad0087f74cc1.ctex"]
+source_file="res://assets/ui/skill_icons/bg_castle_guard.png"
+dest_files=["res://.godot/imported/bg_castle_guard.png-5ab848c16211382a441b696cb4f8d9e6.ctex"]
 
 [params]
 

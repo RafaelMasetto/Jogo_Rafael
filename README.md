@@ -71,11 +71,13 @@ or just open `project.godot` in an installed Godot 4.7.
     or race that fits, and their button says who and why: *[Hunter] Ada knows wolves.*, *[Farsighted] Brokk watches
     the trees.*, in the member's form in Portuguese (*[Caçadora]*). That member is the one the choice is about: the
     XP, mood or wound go to them. A choice marked *distinct* never falls to the member the event already names (the
-    one the bully picked on cannot be the one who stands up to him). Batch 1 has nine: the Blacksmith mends the axle,
-    the Hunter or Poacher follows the stag, the Farsighted (or Keen-eyed, Sharp-eyed) sees the ambush in the ditch,
-    the Hunter keeps the wolves off, the Retired mercenary drills the young ones, the Thief watches the stranger's
-    hands, the Beggar knows the beggar child's game, the Pit fighter takes on the bully, the Shepherd talks to the
-    scavengers.
+    one the bully picked on cannot be the one who stands up to him). Batch 1 has nine: the Blacksmith or Drover mends
+    the axle, the Hunter or Trapper follows the stag, the Cliff lookout (or the Farsighted, Keen-eyed, Sharp-eyed,
+    Woods-wise) sees the ambush in the ditch, the Hunter or Charcoal burner keeps the wolves off, the Border veteran
+    drills the young ones, a Mummer tells the story better, the Thief watches the stranger's hands, the Rat-catcher
+    knows the beggar child's game, the Fair champion takes on the bully, the Shepherd talks to the scavengers. A
+    Stone-keeper opens choices in the folklore events (the Alp, the Leshy, the Banshee, the humming blade), a
+    Herbalist where someone needs tending.
   - **How often** (*draft*, `Events`): never within a day of the last event; after that, on the road or at camp the
     chance grows with every day (about one every two to three days); entering a settlement or winning a battle
     rolls a 1 in 4. Each event has its own cooldown (20 to 40 days) and its own conditions (a road, forest, hills
@@ -89,7 +91,7 @@ or just open `project.godot` in an installed Godot 4.7.
   - **Batch 2, the company's people** (step 15c): a quarrel by the fire between two members; harvest home (a
     Farmer, Shepherd or Miller with the company 20 days or more asks to go home for the harvest); the desertion
     event (*In the grey before dawn*); someone in a settlement visited before (a sweetheart); an old crime (a
-    Thief, Raider, Deserter or Poacher recognised in a settlement, never the starting one); the challenge (a
+    Thief, Reaver, Turncloak or Trapper recognised in a settlement, never the starting one); the challenge (a
     stranger who signs with whoever beats them, or for the tavern's price); the Alp (camp, Heartlands only); an old
     wound (camp, snow or hills, a veteran); bad meat (camp, four members or more). Some are about one member
     (their background, mood, level, days with the company), some *once for each member*. Their texts fill in the
@@ -132,7 +134,7 @@ or just open `project.godot` in an installed Godot 4.7.
     for 10 to 30 days and come back with XP and Brave or Reckless), the Banshee after a western battle in which
     someone fell or was hurt (a Brave one walks toward it, and a Skittish one loses Skittish), the legionary's tomb
     after a southern battle in the hills (a silver ring and gold, or the Dead Legion). On the road: a false toll at
-    a bridge (10 gold for each member, or a fight; a Militiaman calls the bluff), pilgrims (walk them to the nearest
+    a bridge (10 gold for each member, or a fight; a Watchman calls the bluff), pilgrims (walk them to the nearest
     settlement, a third slower until there, where they are thanked), the peddler's amulet (real or not), the
     talking crow at a gallows near a settlement, a runaway soldier near a house's castle or city. Entering a
     settlement: the steward's dirty job against his house's rival, shut plague gates (going on skips the
@@ -271,8 +273,8 @@ or just open `project.godot` in an installed Godot 4.7.
   monk's Resolve, a thief's Initiative, a woodcutter's Endurance). One gift in two has one star, one in three two,
   one in eight three (`GameData.PROWESS_RISE`, `roll_prowess`).
 - **Endurance** (step 19a), the eighth stat: the effort someone can give in a battle before tiring: it sets the
-  most **fatigue** they can build up (see *Battle*, *Fatigue*). It is rolled at birth in the background's range (78-92 for beggars, monks and thieves up to
-  95-110 for woodcutters, blacksmiths, raiders and pit fighters; `"endurance"` in `GameData.BACKGROUNDS`), plus the
+  most **fatigue** they can build up (see *Battle*, *Fatigue*). It is rolled at birth in the background's range (from 78-92 for monks up to
+  98-113 for vineyard hands; `"endurance"` in `GameData.BACKGROUNDS`), plus the
   race's bonus (dwarves and centaurs +10, elves −5, the winged −8), and rises when picked on a level up. On the
   sheet and in the tavern (*Vigor* in Portuguese); hover it on the sheet, or the recruit's stats in the tavern, for
   where the number came from.
@@ -283,7 +285,7 @@ or just open `project.godot` in an installed Godot 4.7.
   98): 10 by level 11, 39 by 99 (step 18a, `GameData.gives_skill_point`). After spending the stats, *Open skill tree*
   (or the *Skill tree* button on the sheet, any time) shows **their own skill pool** (skills were called talents
   before step 12d). Each character draws it when born: **3 to 5 whole branches** (step 18a; the background's
-  `"pool_branches"`: 3 for a beggar or farmer, 4 for a hunter or thief, 5 for a retired mercenary, squire or sellsword), drawn from the 17 basic branches
+  `"pool_branches"`: 3 for a rat-catcher or farmer, 4 for a hunter or thief, 5 for a border veteran, castle guard or free lance), drawn from the 17 basic branches
   (weapons, two-handed weapons, armor, shields and roles such as Duelist, Survivor, Leadership and Footwork), the
   branches their background suits three times as likely, and always their background's branch (2 skills) and their
   race's (3). So two farmers have different trees, and nobody learns another background's or race's skills. A
@@ -394,34 +396,51 @@ turn standing still, but armor takes more off its weak blows.
 ### Backgrounds
 
 There are no classes. A recruit is a **background** (who they were before the company) and a **race**: *Dwarf
-Farmer*, *Elf Hunter*, *Retired mercenary*... (the plan for traits, Prowess and skills is in `docs/characters.md`).
+Farmer*, *Elf Hunter*, *Border veteran*... (the plan for traits, Prowess and skills is in `docs/characters.md`).
 The background decides the starting stats: each one has a range for every stat, and a recruit rolls inside it
 (some add a small flat bonus). It also decides the starting gear, the price (the better the rolls, the dearer;
 the wage is a tenth of the price), the three skill branches that suit them and where they show up. Hover over a
-recruit's name in the tavern to read the background; the sheet says it too.
+recruit's name in the tavern to read the background, and what sets its people apart; the sheet says it too.
+
+The everyday trades turn up everywhere. Others belong to a **region** or a **race** (step 22b, `"regions"`, `"races"`):
+they come up **four times as often** at home (`GameData.HOME_MULT`), and those marked *only* are found nowhere else, so
+a tavern in the North looks unlike one in the Desert, and every race has a calling of its own.
 
 | Background | Trained? | Shows up in | Strong in | Starts with |
 |---|---|---|---|---|
 | Farmer, Miller | no | villages | Health | a club, spear or cleaver |
 | Fisherman, Shepherd | no | villages | Initiative | a spear, club or dagger |
 | Woodcutter | no | villages | Health, Attack | a woodcutter's axe |
-| Beggar | no | towns, cities | nothing; very cheap | a dagger |
 | Hunter | some | anywhere | Aim, Initiative | a bow, gambeson, hood |
 | Blacksmith | some | towns, cities | Health (+3), Attack, Resolve | a war hammer, gambeson |
 | Thief | some | towns, cities | Initiative, both Defenses | a dagger, gambeson, hood |
 | Monk | some | anywhere, rarely | Resolve (+5) | a club, gambeson, hood |
-| Militiaman | some | villages, towns | Defense (+2), Resolve | a spear, gambeson, hood, maybe a shield |
-| Raider, Deserter | yes | anywhere, rarely | Attack; deserters lose heart | an axe or a spear, light armor |
-| Retired mercenary | yes | towns, cities | Attack, Defense, Resolve | a sword, spear or axe, leather, helmet, often a shield |
-| Squire | yes | towns, cities | Attack, Defense, Initiative | a sword, leather, helmet, shield |
-| Sellsword | highly | towns, cities | everything; the dearest | a sword, axe or spear, chainmail, helmet, often a shield |
-| Gravedigger | no | anywhere | Resolve | a club |
-| Poacher | some | villages | Aim, Initiative | a bow or crossbow, hood |
-| Caravan hand | some | towns, cities | Initiative, Resolve | a spear, club or dagger, gambeson |
-| Pit fighter | yes | towns, cities | Attack, Health | a sword, axe or club |
+| Rat-catcher | no | towns, cities | Initiative; very cheap; **+10 to hit goblins and beasts** | a dagger or club |
+| Watchman | some | villages, towns | Defense (+2), Resolve | a spear, gambeson, hood, maybe a shield |
+| Drover | some | towns, cities; the South and the Desert | Endurance, Initiative | a spear or club, gambeson |
+| Trapper | some | villages; the North | Aim, Endurance | a bow or crossbow, hood |
+| Barrow-warden | no | anywhere, rarely; the North | Resolve; **+10 Resolve against the undead** | a club, hood |
+| Reaver | yes | anywhere, rarely; the North | Attack | an axe, leather, hood |
+| Turncloak | yes | anywhere, rarely | Attack; loses heart | a spear or axe, gambeson, helmet |
+| Fair champion | yes | towns, cities | Attack, Health | a club or an axe |
+| Border veteran | yes | towns, cities | Attack, Defense, Resolve | a spear or axe, leather, helmet, often a shield |
+| Castle guard | yes | towns, cities | Defense, Resolve | a spear, gambeson, helmet, shield |
+| Free lance | highly | cities | everything; the dearest | a sword, axe or spear, chainmail, helmet, often a shield |
+| Mummer | some | towns, cities | Initiative; **+2 mood each night at camp to everyone less than Content** | a dagger |
+| Herbalist | some | villages | Resolve; **wounds and injuries heal a quarter faster** | a dagger, hood |
+| Charcoal burner | no | only the Heartlands | Endurance, Health | a woodcutter's axe |
+| Tunnel-digger | some | only the North, and dwarves anywhere | Health, Endurance; **walking on hills costs no fatigue** | a war hammer |
+| Stone-keeper | some | only the West, and elves anywhere | Resolve; **opens choices in folklore events** | a club, hood |
+| Cliff lookout | some | only the West, and the winged anywhere | Ranged Defense, Initiative, Aim; **sees ambushes coming** (events) | a bow, hood |
+| Bargeman | some | only the East | Health, Defense | a spear |
+| Steppe runner | some | only the East, and centaurs anywhere | Initiative, Aim | a bow |
+| Vineyard hand | no | only the South | Endurance | a cleaver |
+| Salt-boiler | no | only the Desert | Health, Endurance; **in snow, -5 Initiative and Resolve** | a club |
 
 The untrained draw a skill tree of about 20 skills, the highly trained about 40 (step 12d). A new campaign starts
-with two retired mercenaries, a militiaman and a hunter. Enemies and allies are *kits* (raider, orc warrior,
+with **four people of the region it begins in** (`GameData.roll_start_company`): two different ones who have fought (a
+Border veteran, Fair champion or Castle guard; in the North a Reaver too), a Watchman, and one of the region's own (in
+the Heartlands, where every campaign begins today, a Charcoal burner or a Hunter). Enemies and allies are *kits* (raider, orc warrior,
 militia...): ready-made fighters with their own gear; the kits of people name their background (see *Enemies*).
 
 ### Races
@@ -597,6 +616,10 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 32 gave the backgrounds our own names (step 22b): each old one becomes its heir (Beggar → Rat-catcher,
+  Gravedigger → Barrow-warden, Caravan hand → Drover, Pit fighter → Fair champion, Retired mercenary → Border veteran,
+  Squire → Castle guard, Sellsword → Free lance, Raider → Reaver, Deserter → Turncloak, Poacher → Trapper, Militiaman →
+  Watchman; `GameData.OLD_BACKGROUNDS`), with the stats, traits, gear and skills they had.
 - Version 31 gave the traits two sides (step 22a): the old common traits become the new ones (Iron Lungs → Deep
   breather...), and the five that went for good (Tough, Frail, Quick, Slow, Clumsy) are each replaced by another,
   the same every time (seeded by the name), their Health or AP taken back. Each person now saves a `"grudge"`, a

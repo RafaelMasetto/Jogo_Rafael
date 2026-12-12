@@ -68,11 +68,11 @@ const WORLD_SCENE := "res://scenes/world_map.tscn"
 const BATTLE_SCENE := "res://scenes/battle.tscn"
 const MAX_COMPANY := 10
 const START_GOLD := 350
-## Backgrounds of the company a new campaign starts with (humans; see GameData.BACKGROUNDS).
-const START_COMPANY := ["retired_mercenary", "retired_mercenary", "militiaman", "hunter"]
 ## Fraction of max health recovered per day (traveling / camping).
 const HEAL_PER_DAY := 0.2
 const HEAL_PER_DAY_CAMPING := 0.4
+## Step 22b: wounds and injuries heal this much faster with a Herbalist in the company (one is enough).
+const HERBALIST_HEAL := 1.25
 ## Inn cost per wounded mercenary.
 const REST_COST_PER_WOUNDED := 6
 ## The fewest and the most days a contract allows (see contract_days).
@@ -333,7 +333,10 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	world = WorldState.new()
 	world.generate(rng, settings)
 	company.clear()
-	for background_id in START_COMPANY:
+	# Step 22b: four humans of the region the campaign starts in, on dice of their own.
+	var start_dice := RandomNumberGenerator.new()
+	start_dice.seed = hash([rng.seed, "start_company"])
+	for background_id in GameData.roll_start_company(WorldNames.region_key(region_here()), start_dice):
 		company.append(Combatant.create_recruit(background_id, rng))
 	for m in company:
 		m.home_region = region_here()  # step 22a: where the Homesick long to be
@@ -460,12 +463,13 @@ func wounded_count() -> int:
 
 ## Makes time pass: heals the wounded, pays wages on each new day
 ## and lets the world spawn new warbands.
-func advance_time(dd: float, camping: bool) -> void:
+func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 	var old_day := day()
 	time_days += dd
 	days_since_event += dd
 	encounter_grace = maxf(0.0, encounter_grace - dd)
-	var rate := HEAL_PER_DAY_CAMPING if camping else HEAL_PER_DAY
+	var tending := healing_pace()
+	var rate := (HEAL_PER_DAY_CAMPING if camping else HEAL_PER_DAY) * tending
 	# The company, and the people of an escort walking with it.
 	var healing: Array = company.duplicate()
 	for c in contracts:
@@ -483,10 +487,12 @@ func advance_time(dd: float, camping: bool) -> void:
 	# Injuries heal with time (twice as fast when camping).
 	for m in company:
 		var merc: Combatant = m
-		for healed in merc.tick_injuries(dd * (2.0 if camping else 1.0)):
+		for healed in merc.tick_injuries(dd * (2.0 if camping else 1.0) * tending):
 			add_log(tr("%s has recovered: %s.") % [merc.display_name, healed])
 	for d in range(old_day + 1, day() + 1):
 		_daily_mood(d)
+		if camping and not at_inn:
+			_mummers_night()
 		_pay_wages(d)
 		_come_back(d)
 	if world != null:
@@ -495,6 +501,20 @@ func advance_time(dd: float, camping: bool) -> void:
 		if world != null:
 			_check_contracts()
 		autosave()
+
+
+## How fast the company heals (step 22b): HERBALIST_HEAL with a Herbalist among them, else 1.
+func healing_pace() -> float:
+	return HERBALIST_HEAL if company.any(func(m): return m.background_id == "herbalist") else 1.0
+
+
+## Step 22b: a night at camp with a Mummer lifts everyone who is less than Content (one Mummer is enough).
+func _mummers_night() -> void:
+	if not company.any(func(m): return m.background_id == "mummer"):
+		return
+	for m in company:
+		if Mood.level(m.mood) != Mood.CONTENT:
+			_mood(m, Mood.MUMMER_NIGHT)
 
 
 ## Payday (step 15a): each member is paid in the company's order while the gold lasts. Those paid are a little
@@ -896,7 +916,7 @@ func rest() -> void:
 	_mood_all(Mood.INN, "inn")
 	var morning := floorf(time_days) + 1.0 + 7.0 / 24.0
 	# A night in bed counts as camping for injuries (they heal twice as fast).
-	advance_time(morning - time_days, true)
+	advance_time(morning - time_days, true, true)
 
 
 ## A contract (see accept_contract) holds its offer's fields and:

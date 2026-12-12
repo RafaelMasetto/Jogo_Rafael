@@ -60,13 +60,13 @@ const HOUSES := {
 }
 
 
-static func _key(region: int) -> String:
+static func region_key(region: int) -> String:
 	return REGION_KEYS[clampi(region, 0, REGION_KEYS.size() - 1)]
 
 
 ## A settlement name of the region that is not in "used" (which it then joins).
 static func settlement_name(region: int, rng: RandomNumberGenerator, used: Dictionary) -> String:
-	var data: Dictionary = SETTLEMENTS[_key(region)]
+	var data: Dictionary = SETTLEMENTS[region_key(region)]
 	var free: Array = data["fixed"].filter(func(n): return not used.has(n))
 	var name := ""
 	if not free.is_empty() and rng.randf() < 0.6:
@@ -85,7 +85,7 @@ static func settlement_name(region: int, rng: RandomNumberGenerator, used: Dicti
 
 ## A noble family name of the region that is not in "used".
 static func house_name(region: int, rng: RandomNumberGenerator, used: Dictionary) -> String:
-	var free: Array = HOUSES[_key(region)].filter(func(n): return not used.has(n))
+	var free: Array = HOUSES[region_key(region)].filter(func(n): return not used.has(n))
 	if free.is_empty():
 		for key in REGION_KEYS:
 			free = HOUSES[key].filter(func(n): return not used.has(n))

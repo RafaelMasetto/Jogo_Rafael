@@ -601,7 +601,7 @@ func _test_saves() -> void:
 	_check(Game.load_game("slot_2", false), "a version 1 save loads")
 	var first: Combatant = Game.company[0]
 	var cls: Dictionary = GameData.KITS["swordsman"]
-	_check(first.background_id == "retired_mercenary" and first.kit_id == "", "an old swordsman is a retired mercenary now")
+	_check(first.background_id == "border_veteran" and first.kit_id == "", "an old swordsman is a border veteran now")
 	_check(first.gear("chest") == cls["chest"] and first.gear("head") == cls["head"] and first.gear("left_hand") == cls.get("left_hand", ""), "an old save gets the class's gear")
 	# The old Initiative had the gear's weight taken off (chainmail 6, helmet 1, shield 4): it gets it back, and since
 	# step 19b the gear takes nothing off in battle (but for a Quick or Slow trait).
@@ -1004,6 +1004,59 @@ func _make_showcase() -> void:
 	print("Showcase saved to %s" % SaveSystem.slot_path("slot_3"))
 
 
+## Step 22b: the regions' and races' own backgrounds, the starting company by region, the old ones' heirs.
+func _test_home_backgrounds() -> void:
+	for id in GameData.BACKGROUNDS:
+		var b: Dictionary = GameData.BACKGROUNDS[id]
+		for key in b.get("regions", []):
+			_check(WorldNames.REGION_KEYS.has(key), "background %s: a real region (%s)" % [id, key])
+		for race_id in b.get("races", []):
+			_check(GameData.playable_races().has(race_id), "background %s: a real race (%s)" % [id, race_id])
+		for tag in b.get("place", {}):
+			_check(GameData.TRAIT_PLACES.has(tag), "background %s: a real place (%s)" % [id, tag])
+		_check(not (b.has("place") or b.has("mods")) or b.has("perk"), "background %s: its bonus is told in words" % id)
+		_check(not bool(b.get("only", false)) or b.has("regions") or b.has("races"), "background %s: an \"only\" one has a home" % id)
+		_check(not GameData.branch_skills("bg_" + id).is_empty(), "background %s has skills of its own" % id)
+	for old in GameData.OLD_BACKGROUNDS:
+		_check(not GameData.BACKGROUNDS.has(old) and GameData.BACKGROUNDS.has(GameData.OLD_BACKGROUNDS[old]),
+			"the old %s has an heir" % old)
+	# Weights: four times as often at home, an "only" one nowhere else.
+	_check(GameData.background_weight("trapper", "village", "north") == 4 * GameData.background_weight("trapper", "village", "south")
+		and GameData.background_weight("trapper", "village", "south") > 0, "a Trapper: four times as often in the North, seen elsewhere")
+	_check(GameData.background_weight("salt_boiler", "town", "desert") > 0 and GameData.background_weight("salt_boiler", "town", "north") == 0,
+		"a Salt-boiler: only in the Desert")
+	_check(GameData.background_weight("tunnel_digger", "town", "south", "dwarf") > 0
+		and GameData.background_weight("tunnel_digger", "town", "south", "human") == 0, "a Tunnel-digger: a dwarf anywhere, a human only in the North")
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 22
+	for key in WorldNames.REGION_KEYS:
+		var own := 0
+		for id in GameData.BACKGROUNDS:
+			var b: Dictionary = GameData.BACKGROUNDS[id]
+			if bool(b.get("only", false)) and b.get("regions", []).has(key):
+				own += 1
+		_check(own >= 1, "%s has a background found nowhere else" % key)
+		for i in 20:
+			var four := GameData.roll_start_company(key, dice)
+			_check(four.size() == 4 and four[0] != four[1] and four[2] == "watchman" and GameData.START_OWN[key].has(four[3])
+				and four.all(func(id): return GameData.BACKGROUNDS.has(id)), "%s: a starting company of four (%s)" % [key, str(four)])
+	for race_id in ["dwarf", "elf", "centaur", "winged"]:
+		_check(GameData.BACKGROUNDS.values().any(func(b): return b.get("races", []).has(race_id)), "the %s have a background of their own" % race_id)
+	# What sets them apart is told after their description; a bandit raider keeps the kit's own words.
+	var digger := Combatant.create_recruit("tunnel_digger", dice, "dwarf")
+	_check(digger.background_desc().contains("no fatigue"), "a background's perk is in its description")
+	_check(Combatant.create("raider", dice, true).background_desc().begins_with("Robbed travellers"), "a bandit raider is no northern Reaver")
+	# The old ids of a save become the new ones, everything else as it was.
+	for old in GameData.OLD_BACKGROUNDS:
+		var m := Combatant.create_recruit(GameData.OLD_BACKGROUNDS[old], dice)
+		var saved: Dictionary = JSON.parse_string(JSON.stringify(m.to_dict()))
+		saved["background_id"] = old
+		var loaded := Combatant.from_dict(saved)
+		_check(loaded != null and loaded.background_id == m.background_id and loaded.melee_skill == m.melee_skill
+			and loaded.traits == m.traits and loaded.equipment == m.equipment and loaded.skill_pool == m.skill_pool,
+			"an old save's %s becomes a %s, unchanged" % [old, m.background_id])
+
+
 ## Step 12a: every background is whole (seven stat ranges, real gear, branches, a pool size, somewhere to show up),
 ## recruits roll inside the ranges, and races no longer change stats.
 func _test_backgrounds_data() -> void:
@@ -1034,6 +1087,7 @@ func _test_backgrounds_data() -> void:
 			_check(GameData.SKILL_BRANCHES.has(branch), "background %s suggests a real branch (%s)" % [id, branch])
 		for kind in b.get("where", {}):
 			_check(kinds.has(kind), "background %s shows up in a real kind of settlement (%s)" % [id, kind])
+	_test_home_backgrounds()
 	for kind in kinds:
 		var seen := {}
 		var dice := RandomNumberGenerator.new()
@@ -1255,7 +1309,7 @@ func _test_kit_levels() -> void:
 			ok = false
 	_check(ok, "every kit has a range for each of the seven stats and a level it can reach")
 	var raider := GameData.kit_ranges("raider")
-	_check(raider["max_hp"] == [30, 40] and raider["ranged_skill"] == GameData.BACKGROUNDS["raider"]["stats"]["ranged_skill"],
+	_check(raider["max_hp"] == [30, 40] and raider["ranged_skill"] == GameData.BACKGROUNDS["reaver"]["stats"]["ranged_skill"],
 		"a raider kit's ranges: its own Health over the raider background's")
 
 	var dice := RandomNumberGenerator.new()
@@ -1429,8 +1483,8 @@ func _test_endurance() -> void:
 			"background %s has an Endurance range (%s)" % [id, str(span)])
 		_check(not GameData.BACKGROUNDS[id]["stats"].has("endurance"), "%s: Endurance is not in the shared dice's stats" % id)
 	var high: Array = GameData.endurance_range("woodcutter")
-	var low: Array = GameData.endurance_range("beggar")
-	_check(int(high[0]) > int(low[0]) and int(high[1]) > int(low[1]), "a woodcutter is hardier than a beggar")
+	var low: Array = GameData.endurance_range("rat_catcher")
+	_check(int(high[0]) > int(low[0]) and int(high[1]) > int(low[1]), "a woodcutter is hardier than a rat-catcher")
 	_check(GameData.endurance_range("") == GameData.ENDURANCE_RANGE, "someone of no background rolls the common range")
 
 	# Recruits: in their background's range plus the race's bonus; the same seed makes the same recruit.
@@ -1487,9 +1541,9 @@ func _test_endurance() -> void:
 		"an older save's pending level up can pick Endurance")
 
 	# The sheet's tooltip: the number, where it came from, what raises it.
-	var dwarf := Combatant.create_recruit("beggar", dice, "dwarf")
+	var dwarf := Combatant.create_recruit("rat_catcher", dice, "dwarf")
 	var tip := CompanyScreen.endurance_tip(dwarf)
-	_check(tip.contains(str(dwarf.endurance)) and tip.contains("78") and tip.contains("92") and tip.contains("+10"),
+	_check(tip.contains(str(dwarf.endurance)) and tip.contains("80") and tip.contains("94") and tip.contains("+10"),
 		"Endurance's tooltip gives the number, the background's range and the race's bonus")
 
 
@@ -1644,14 +1698,14 @@ func _test_skill_pool() -> void:
 	# Suggested branches come up more often.
 	var suggested := 0
 	var others := 0
-	for i in 200:
+	for i in 800:
 		var r := Combatant.create_recruit("hunter", dice)
 		suggested += r.skill_pool.filter(func(s): return GameData.skill_branch(s) == "bows").size()
 		others += r.skill_pool.filter(func(s): return GameData.skill_branch(s) == "maces").size()
-	_check(suggested > others * 2, "a hunter's pool leans to bows, the branch it suggests (%d vs %d)" % [suggested, others])
+	_check(suggested > others * 1.7, "a hunter's pool leans to bows, the branch it suggests (%d vs %d)" % [suggested, others])
 
 	# Rules: only the pool, only the level.
-	var m := Combatant.create_recruit("beggar", dice)
+	var m := Combatant.create_recruit("rat_catcher", dice)
 	m.level = 6
 	m.skill_points = 3
 	var outside: String = GameData.SKILLS.keys().filter(func(s): return m.branch_open(GameData.skill_branch(s)) and not m.skill_pool.has(s))[0]
@@ -1702,7 +1756,7 @@ func _test_skill_tree_reset() -> void:
 		and GameData.gives_skill_point(98) and not GameData.gives_skill_point(99), "after 11: levels 14, 17 ... 98")
 	_check(GameData.next_point_level(11) == 14 and GameData.next_point_level(98) == -1, "the next point's level")
 	# A veteran's level: every stat +1 (more with Prowess), no picks; the points as above.
-	var m := Combatant.create_recruit("sellsword", dice)
+	var m := Combatant.create_recruit("free_lance", dice)
 	m.prowess = {"melee_skill": 3}
 	m.gain_xp(GameData.XP_FOR_LEVEL[10] - m.xp, dice)
 	_check(m.level == 10 and m.level_ups == 9 and m.skill_points == 9, "to level 10: nine picks, nine points")

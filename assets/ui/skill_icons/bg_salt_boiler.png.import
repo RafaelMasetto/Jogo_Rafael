@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdbspoetuh2gm"
-path="res://.godot/imported/bg_pit_fighter.png-c23e48ba04b039a9c1f826f46017c8dd.ctex"
+uid="uid://c32mvv15wgruw"
+path="res://.godot/imported/bg_salt_boiler.png-77cc9c43b9741a27fe9dee07817a4b52.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/skill_icons/bg_pit_fighter.png"
-dest_files=["res://.godot/imported/bg_pit_fighter.png-c23e48ba04b039a9c1f826f46017c8dd.ctex"]
+source_file="res://assets/ui/skill_icons/bg_salt_boiler.png"
+dest_files=["res://.godot/imported/bg_salt_boiler.png-77cc9c43b9741a27fe9dee07817a4b52.ctex"]
 
 [params]
 

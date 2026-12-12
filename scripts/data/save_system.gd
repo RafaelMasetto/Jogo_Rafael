@@ -62,7 +62,9 @@ extends RefCounted
 ## v31: traits with two sides (step 22a): the old common traits become the new ones (GameData.OLD_TRAITS; one that went
 ## for good is replaced by another, on dice seeded by the name, its Health or AP undone), and each combatant's "grudge",
 ## "home_region" and "days_from_home" (older saves: no grudge, home where the company is when it loads).
-const SAVE_VERSION := 31
+## v32: backgrounds of our world (step 22b): the old ones become the new (GameData.OLD_BACKGROUNDS), stats, traits, gear
+## and skills as they were.
+const SAVE_VERSION := 32
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

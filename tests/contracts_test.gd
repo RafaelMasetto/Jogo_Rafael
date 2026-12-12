@@ -154,6 +154,7 @@ func _test_mood() -> void:
 	_check(Game.company[0].mood == near + Mood.LONG_MARCH, "a long march away from settlements: %d a day" % Mood.LONG_MARCH)
 	Game.visit_town(Game.world.towns[0])
 	_check(Game.last_town_day == Game.day(), "a settlement visited ends the march")
+	_test_background_days()
 
 	# Battles.
 	var a: Combatant = Game.company[0]
@@ -332,9 +333,10 @@ func _test_events() -> void:
 	_check(r["next"] and Events.choice_texts(Game.event_now)[0] == "Take him on.", "a real man: a second page with its own choices")
 	r = Game.event_choose(0)
 	var newcomer: Combatant = Game.company[-1]
-	_check(Game.company.size() == size + 1 and newcomer.background_id == "caravan_hand" and newcomer.has_injury("broken_ribs"),
-		"taken on: a caravan hand joins, with broken ribs")
+	_check(Game.company.size() == size + 1 and newcomer.background_id == "drover" and newcomer.has_injury("broken_ribs"),
+		"taken on: a drover joins, with broken ribs")
 	Game.end_event()
+	newcomer.traits = []  # they may have come Woods-wise
 	Game.start_event("road_man_in_ditch")
 	Game.event_now["state"] = "bait"
 	r = Game.event_choose(0)
@@ -395,7 +397,7 @@ func _test_events() -> void:
 ## member ({name2}) on the button with what opened it, in the member's form, and their effects reach that member.
 func _test_people_choices(town: Town) -> void:
 	for m in Game.company:
-		m.background_id = "militiaman"
+		m.background_id = "watchman"
 		m.traits = []
 		m.mood = 50
 	Game.start_event("camp_wolves")
@@ -428,7 +430,7 @@ func _test_people_choices(town: Town) -> void:
 	_check(r["next"] and Events.choice_texts(Game.event_now).size() == 2 and r["fight"].is_empty(), "the ambush is seen: a page, no fight yet")
 	Game.end_event()
 	var fighter: Combatant = Game.company[3]
-	fighter.background_id = "pit_fighter"
+	fighter.background_id = "fair_champion"
 	fighter.sex = "male"
 	Game.start_event("tavern_bully", {"town": town})
 	Game.event_now["name"] = fighter.display_name
@@ -450,7 +452,7 @@ func _test_company_people(town: Town) -> void:
 	Game.away = []
 	Game.event_people = {}
 	for m in Game.company:
-		m.background_id = "militiaman"
+		m.background_id = "watchman"
 		m.traits = []
 		m.mood = 50
 		m.joined_day = Game.day()
@@ -600,7 +602,7 @@ func _test_company_people(town: Town) -> void:
 	Game.start_event("town_challenge", {"town": town})
 	ev = Game.event_now
 	var stranger: Combatant = ev["recruit"]
-	_check(stranger != null and ["sellsword", "pit_fighter", "squire"].has(stranger.background_id), "a stranger of the right sort")
+	_check(stranger != null and ["free_lance", "fair_champion", "castle_guard"].has(stranger.background_id), "a stranger of the right sort")
 	_check(Events.page_text(ev).contains(stranger.display_name) and not Events.page_text(ev).contains("{"),
 		"{recruit} and {r:him|her} filled in")
 	_check(Events.fill("{r:him|her}", ev) == ("her" if stranger.is_female() else "him"), "{r:...} takes the stranger's sex")
@@ -621,7 +623,7 @@ func _test_company_people(town: Town) -> void:
 	_check(Events._chance_vs(["melee_skill", 0], best, best) == 50, "a contest between equals: even")
 
 	# An old crime: about a thief, raider, deserter or poacher; never at the starting settlement.
-	a.background_id = "deserter"
+	a.background_id = "turncloak"
 	_check(not Events.holds("town_old_crime", {"town": town}), "not at the settlement the company started from")
 	var other: Town = Game.world.towns[1]
 	_check(Events.holds("town_old_crime", {"town": other}), "elsewhere, it can come")
@@ -674,7 +676,7 @@ func _test_chains() -> void:
 	Game.away = []
 	Game.kept = []
 	for m in Game.company:
-		m.background_id = "militiaman"
+		m.background_id = "watchman"
 		m.traits = []
 		m.mood = 50
 		m.set_gear("right_hand", "broadsword")
@@ -755,8 +757,8 @@ func _test_chains() -> void:
 	Game.start_event("return_training")
 	ev = Game.event_now
 	var master: Combatant = ev["recruit"]
-	_check(master.background_id == "retired_mercenary" and master.level == top + 1 and master.has_trait("steady")
-		and master.display_name == "Old Master Brand", "the master: a Steady retired mercenary, a level above the company's best")
+	_check(master.background_id == "border_veteran" and master.level == top + 1 and master.has_trait("steady")
+		and master.display_name == "Old Master Brand", "the master: a Steady border veteran, a level above the company's best")
 	ev["choices"] = [Events.EVENTS["return_training"]["choices"][2]]  # Thank him, and part here.
 	Game.event_choose(0)
 	Game.end_event()
@@ -905,7 +907,7 @@ func _test_batch4() -> void:
 	Game.gold = 5000
 	Game.flags = {}
 	for m in Game.company:
-		m.background_id = "militiaman"
+		m.background_id = "watchman"
 		m.traits = []
 		m.mood = 50
 	var a: Combatant = Game.company[0]
@@ -966,15 +968,15 @@ func _test_batch4() -> void:
 		Game.start_event("road_deserter_begs")
 		ev = Game.event_now
 		var boy: Combatant = ev["recruit"]
-		_check(int(ev["town_id"]) == seat.id and boy.background_id == "deserter" and not boy.is_female() and boy.level <= 2,
+		_check(int(ev["town_id"]) == seat.id and boy.background_id == "turncloak" and not boy.is_female() and boy.level <= 2,
 			"a young deserter of that house")
-		b.background_id = "deserter"
+		b.background_id = "turncloak"
 		mood = b.mood
 		ev["choices"] = [Events.EVENTS["road_deserter_begs"]["choices"][1]]
 		var r := Game.event_choose(0)  # Hand him over.
 		Game.end_event()
 		_check(b.mood == mood - 12 and r["lines"].any(func(l): return str(l).contains("+5")), "handed over: the house +5, a Deserter's mood -12")
-		b.background_id = "militiaman"
+		b.background_id = "watchman"
 
 	# The steward: a town of a house with a rival; {rival} named; the rival's reputation moves.
 	var court: Town = null
@@ -2684,3 +2686,42 @@ func _test_defense() -> void:
 	QuestView.selected_id = -1
 	Game.contracts.clear()
 	Game.world.towns[town.id].sacked_until = -1
+
+
+## Step 22b: a Mummer lifts the nights at camp, a Herbalist mends the company faster.
+func _test_background_days() -> void:
+	var old := Game.company.map(func(m): return m.background_id)
+	for m in Game.company:
+		m.background_id = "farmer"
+		m.traits = []
+		m.mood = 50
+	Game.last_town_day = Game.day()
+	Game.advance_time(1.0, true)
+	var plain: int = Game.company[1].mood
+	Game.company[0].background_id = "mummer"
+	for m in Game.company:
+		m.mood = 50
+	Game.company[2].mood = 80
+	Game.last_town_day = Game.day()
+	Game.advance_time(1.0, true)
+	_check(Game.company[1].mood == plain + Mood.MUMMER_NIGHT, "a Mummer: +%d mood after a night at camp" % Mood.MUMMER_NIGHT)
+	_check(Game.company[2].mood < 81, "... but not for the Content")
+	for m in Game.company:
+		m.mood = 50
+	Game.last_town_day = Game.day()
+	Game.advance_time(1.0, false)
+	_check(Game.company[1].mood == plain, "... nor on the road")
+	var hurt: Combatant = Game.company[1]
+	hurt.max_hp = 100
+	hurt.hp = 10
+	hurt.heal_buffer = 0.0
+	Game.advance_time(0.5, true)
+	var slow := hurt.hp - 10
+	Game.company[0].background_id = "herbalist"
+	hurt.hp = 10
+	hurt.heal_buffer = 0.0
+	Game.advance_time(0.5, true)
+	_check(slow == 20 and hurt.hp - 10 == 25, "a Herbalist: wounds heal a quarter faster (%d, then %d)" % [slow, hurt.hp - 10])
+	hurt.hp = hurt.max_hp
+	for i in old.size():
+		Game.company[i].background_id = old[i]

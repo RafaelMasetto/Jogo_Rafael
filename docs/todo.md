@@ -16,10 +16,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Step 22, our own identity** (2026-12-11, the owner's worry that the game is too like Battle Brothers; design
   settled in `docs/identity.md`): **22a, traits with two sides, is done** (2026-12-11, save version 31): every common
   trait a gift and a cost, most touching the battle's place, who stands beside whom and the mood; the BB-named ones
-  are gone and old saves map them. **Next: 22b, backgrounds of our world**, then 22c (growing by doing, Prowess as
-  flames) and 22d (the renown tiers); step 18b waits for step 22 (the owner's order). Worth a look in play: the
+  are gone and old saves map them. **22b, backgrounds of our world, is done
+  too** (2026-12-12, save version 32): the BB-like ones replaced, ten new ones tied to regions and races, the starting
+  company drawn from its region. **Next: 22c** (growing by doing, Prowess as flames), then 22d (the renown tiers); step 18b waits for step 22 (the owner's order). Worth a look in play: the
   tooltips' two sides, a Woods-wise or Superstitious choice in an event, a Lone wolf or Shoulder to shoulder in a
-  line, an old save loading (the replaced traits).
+  line, an old save loading (the replaced traits and backgrounds); whether the starting four are strong enough (no bow is
+  sure any more, and a Fair champion starts without armor), and whether taverns feel different by region.
 - **Also finished:** step 12g (2026-12-10, the owner's asks): traits that contradict never come together (race
   traits too), flyers land on rocks, fences and crates, and everyone passes through their own side's people.
 - **Also finished:** steps 10b to 10f, and so all of step 10 (2026-12-10): every paper-doll figure is animated in battle (idle,
@@ -124,6 +126,26 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 22b: backgrounds of our world** (2026-12-12, save version 32; design in `docs/identity.md`):
+  - **Eleven replaced** (same ids nowhere: `GameData.OLD_BACKGROUNDS`): Rat-catcher, Barrow-warden, Drover, Fair champion,
+    Border veteran, Castle guard, Free lance, Reaver, Turncloak, Trapper, Watchman. The everyday nine stay.
+  - **Ten new**: Charcoal burner (Heartlands), Tunnel-digger (North, dwarves), Stone-keeper (West, elves), Cliff lookout
+    (West, the winged), Bargeman (East), Steppe runner (East, centaurs), Vineyard hand (South), Salt-boiler (Desert),
+    Mummer and Herbalist (anywhere). Each has a skill branch of two skills.
+  - **Home** (`"regions"`, `"races"`, `"only"`; `background_weight`, `HOME_MULT`): four times as often at home, the
+    *only* ones nowhere else; the tavern rolls the race first, then the background.
+  - **What sets them apart** (`"perk"`, after the description on the sheet and in the tavern; `"place"` bonuses through
+    `trait_mod`, with the new places "goblins" and "beasts"): the Rat-catcher's +10 to hit goblins and beasts, the
+    Barrow-warden's Resolve against the undead, the Tunnel-digger's hills, the Salt-boiler's winter, the Mummer's nights
+    (`Mood.MUMMER_NIGHT`), the Herbalist's tending (`Game.HERBALIST_HEAL`).
+  - **The starting company** (`GameData.roll_start_company`): two who have fought, a Watchman, one of the region's own.
+  - **Events**: the conditions, recruits and crimes renamed; new openings for the Stone-keeper, Cliff lookout, Charcoal
+    burner, Drover, Herbalist and Vineyard hand; a Mummer's choice in the old stories.
+  - Kits keep their own words (`"desc"`): a bandit raider never rowed with the northern clans.
+  - **Icons**: five of sheet C renamed; sixteen new ones, sheet D (`art_source/gemini/skill_icons_prompts.md`), the
+    first painted by Claude in the owner's Gemini through the browser.
+  - Both languages; tests for the homes, the weights, the starting company, the old ids, the places, the Mummer and the
+    Herbalist.
 - **Step 22a: traits with two sides** (2026-12-11, save version 31; design in `docs/identity.md`, the owner's go):
   - **Thirty-one common traits**, each with a `"gift"` and a `"cost"` (`GameData.TRAITS`; the tooltip says
     "Gift: ... Cost: ...", `trait_desc`); race traits keep their `"desc"`. New: Winter-born, Sun-baked, Woods-wise,
@@ -1490,7 +1512,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     holds, and old saves mapped to the new ids:
     - ~~**22a. Traits with two sides**~~ Done (see *Done*): every trait a gift and a cost, most touching our systems (mood, events,
       regions and weather, races, the folklore's creatures); the BB-named ones go;
-    - **22b. Backgrounds of our world**: the everyday trades stay, the rest are replaced, and every region and race
+    - ~~**22b. Backgrounds of our world**~~ Done (see *Done*, 2026-12-12): the everyday trades stay, the rest are replaced, and every region and race
       gets its own; the starting company drawn from the starting region;
     - **22c. Growing by doing**: practice gathered in battle decides most of a level up's rises, the player picks
       one more; Prowess with its own mark;

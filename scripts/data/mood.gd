@@ -43,6 +43,7 @@ const CHARM_COMRADE_MULT := 3.0
 const BLOOD_KILL := 3          # Blood-hungry: each kill
 const BLOOD_NO_KILL := -4      # ... a battle won without one
 const HOMESICK := -1           # Homesick: each day after GameData.HOMESICK_DAYS away from home
+const MUMMER_NIGHT := 2        # step 22b: a night at camp with a Mummer, for those less than Content
 const THRIFTY_WORRY := -1      # Thrifty: each day the company holds over GameData.THRIFTY_GOLD
 
 

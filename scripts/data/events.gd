@@ -56,15 +56,15 @@ const SLOTS := ["name", "name2", "name3", "name4"]
 ## An old crime (town_old_crime): what the accuser shouts, by {name}'s background.
 const CRIMES := {
 	"thief": "\"That's the one who cleaned out my shop, three winters back!\"",
-	"raider": "\"That one burned my brother's farm! I'd know that face in my grave!\"",
-	"deserter": "\"A deserter from {house}'s levy! There's a price on that head!\"",
-	"poacher": "\"That's who took the lord's deer and let my boy hang for it!\"",
+	"reaver": "\"That one burned my brother's farm! I'd know that face in my grave!\"",
+	"turncloak": "\"A deserter from {house}'s levy! There's a price on that head!\"",
+	"trapper": "\"That's who took the lord's deer and let my boy hang for it!\"",
 }
 ## Its first three choices, again on the page after a failed clever word.
 const CRIME_CHOICES := [
 	{"text": "Hand {name} over to the watch.", "outcomes": [
 		{"text": "The watch takes {name} away. The crowd cheers. Nobody in the company cheers.",
-			"effects": [["leave", 10, 20, "held", 10], ["rep", 8], ["rep_house", 5, "deserter"], ["mood_others", -6]]},
+			"effects": [["leave", 10, 20, "held", 10], ["rep", 8], ["rep_house", 5, "turncloak"], ["mood_others", -6]]},
 	]},
 	{"text": "Pay the man off ({fine} gold).", "cost": "fine", "outcomes": [
 		{"chance": 70, "text": "The man weighs the purse, spits, and goes. The watch shrugs.",
@@ -74,7 +74,7 @@ const CRIME_CHOICES := [
 	]},
 	{"text": "Stand by {name}: the company answers for its own.", "outcomes": [
 		{"text": "The company closes ranks around {name}. The watch looks at the company's steel and decides it is not paid enough.",
-			"effects": [["rep", -10], ["rep_house", -6, "deserter"], ["mood", 15], ["mood_all", 3]]},
+			"effects": [["rep", -10], ["rep_house", -6, "turncloak"], ["mood", 15], ["mood_all", 3]]},
 	]},
 ]
 
@@ -91,7 +91,7 @@ const EVENTS := {
 				{"chance": 30, "text": "The cart slips as they lift it and comes down on {name}'s arm. The merchant pays, pale and apologising.",
 					"effects": [["gold", 10], ["injury", "wounded_arm"], ["time", 0.3]]},
 			]},
-			{"text": "{name2} has a look at the axle.", "needs": {"background": ["blacksmith"]}, "outcomes": [
+			{"text": "{name2} has a look at the axle.", "needs": {"background": ["blacksmith", "drover"]}, "outcomes": [
 				{"text": "{name2} wedges the axle, binds it with wire from the merchant's own load, and has the wheel back on before the merchant has finished thanking the gods. He pays double, out of sheer surprise.",
 					"effects": [["gold", 35], ["rep", 4], ["mood", 5, "name2"]]},
 			]},
@@ -109,7 +109,7 @@ const EVENTS := {
 		"title": "Fresh tracks",
 		"text": "Across the path, pressed deep into the mud, the hoofprints of a stag: a big one, and not long gone. A fine supper is somewhere in those trees. Among the prints, half hidden, there is something else: the mark of a boot.",
 		"choices": [
-			{"text": "{name2} follows the tracks.", "needs": {"background": ["hunter", "poacher"]}, "outcomes": [
+			{"text": "{name2} follows the tracks.", "needs": {"background": ["hunter", "trapper"]}, "outcomes": [
 				{"chance": 70, "text": "{name2} comes back at dusk with the stag across the shoulders. That night the company eats like lords.",
 					"effects": [["mood_all", 6], ["xp", 20, "name2"]]},
 				{"chance": 30, "text": "{name2} brings back the stag, and news: the boot prints lead to a camp of armed men, not far.",
@@ -132,7 +132,7 @@ const EVENTS := {
 		"title": "The man in the ditch",
 		"text": "A man lies in the ditch beside the road, his shirt dark with blood. He lifts a hand as you come near.\n\"Robbers,\" he gasps. \"They took everything. Please.\"\nPast him, the road bends into the trees, and the trees are very quiet.",
 		"choices": [
-			{"text": "{name2} watches the trees.", "needs": {"trait": ["farsighted", "keen_eyed", "sharp_eyed", "woods_wise"]}, "outcomes": [
+			{"text": "{name2} watches the trees.", "needs": {"background": ["cliff_lookout"], "trait": ["farsighted", "keen_eyed", "sharp_eyed", "woods_wise"]}, "outcomes": [
 				{"if": "bait", "text": "{name2} sees it: the glint of an arrowhead between the leaves, then another. The man in the ditch sees that {name2} has seen, and stops moaning.",
 					"effects": [], "page": {"choices": [
 						{"text": "Charge the trees before they shoot.", "outcomes": [
@@ -148,7 +148,7 @@ const EVENTS := {
 					"effects": [], "page": {"choices": [
 						{"text": "Take him on.", "outcomes": [
 							{"text": "He limps along beside the wagon, and by evening he is telling the cook how to do his job.",
-								"effects": [["recruit", "caravan_hand", "broken_ribs"]]},
+								"effects": [["recruit", "drover", "broken_ribs"]]},
 						]},
 						{"text": "See him to the road home.", "outcomes": [
 							{"text": "He goes home with a bandaged side and a story that grows better with every mile. {settlement} will hear it.",
@@ -161,7 +161,7 @@ const EVENTS := {
 					"effects": [], "page": {"choices": [
 						{"text": "Take him on.", "outcomes": [
 							{"text": "He limps along beside the wagon, and by evening he is telling the cook how to do his job.",
-								"effects": [["recruit", "caravan_hand", "broken_ribs"]]},
+								"effects": [["recruit", "drover", "broken_ribs"]]},
 						]},
 						{"text": "See him to the road home.", "outcomes": [
 							{"text": "He goes home with a bandaged side and a story that grows better with every mile. {settlement} will hear it.",
@@ -182,7 +182,7 @@ const EVENTS := {
 		"title": "Eyes in the dark",
 		"text": "Past midnight the horses start to stamp. At the edge of the firelight there are eyes, green and low, and more of them every time you count. The wolves are thin. Winter has been hard on them too.",
 		"choices": [
-			{"text": "{name2} knows wolves.", "needs": {"background": ["hunter"]}, "outcomes": [
+			{"text": "{name2} knows wolves.", "needs": {"background": ["hunter", "charcoal_burner"]}, "outcomes": [
 				{"text": "{name2} piles green wood on the fire for smoke, then walks out to the edge of the light, shouting and clashing two pans together. The eyes go out one by one.",
 					"effects": [["xp", 15, "name2"], ["mood", 4, "name2"]]},
 			]},
@@ -206,9 +206,13 @@ const EVENTS := {
 				{"text": "The fire burns low before the last story is told. In the morning the young ones are slow, but they stand a little straighter.",
 					"effects": [["xp_young", 25, 3], ["mood_all", 3], ["time", 0.1]]},
 			]},
-			{"text": "{name2} gets them up for drills instead.", "needs": {"background": ["retired_mercenary"]}, "outcomes": [
+			{"text": "{name2} gets them up for drills instead.", "needs": {"background": ["border_veteran"]}, "outcomes": [
 				{"text": "\"Stories don't block a spear,\" says {name2}, and has them on their feet with sticks until the fire dies. They hate it. They learn.",
 					"effects": [["xp_young", 45, 3], ["mood_young", -2, 3], ["mood", 3, "name2"]]},
+			]},
+			{"text": "{name2} tells it better.", "needs": {"background": ["mummer"]}, "outcomes": [
+				{"text": "{name2} plays every part: the captain, the giant, the giant's wife. By the end even the sentries have their backs to the dark, laughing.",
+					"effects": [["mood_all", 5], ["mood", 3, "name2"]]},
 			]},
 			{"text": "Everyone to sleep: we march at dawn.", "outcomes": [
 				{"text": "{name} grumbles and finishes the story in a whisper.", "effects": [["mood", -2]]},
@@ -248,7 +252,7 @@ const EVENTS := {
 				{"text": "The child stares at the coins, then runs. A woman at a stall saw it, and nods to you.",
 					"effects": [["gold", -15], ["rep", 4], ["mood_all", 2]]},
 			]},
-			{"text": "{name2} knows this game.", "needs": {"background": ["beggar"]}, "outcomes": [
+			{"text": "{name2} knows this game.", "needs": {"background": ["rat_catcher"]}, "outcomes": [
 				{"text": "{name2} crouches and asks the child a few quiet questions. A man takes the begging children's coins at the end of each day. {name2} takes the child to the temple, and has a word with the town watch about the man.",
 					"effects": [["rep", 6], ["mood", 6, "name2"]]},
 			]},
@@ -262,7 +266,7 @@ const EVENTS := {
 		"title": "The local bully",
 		"text": "The tavern goes quiet when a man the size of a door stops beside {name}'s bench. He says something about sellswords and their mothers, loud enough for the whole room, and pours {name}'s ale onto the floor.",
 		"choices": [
-			{"text": "{name2} stands up.", "needs": {"background": ["pit_fighter"]}, "distinct": true, "outcomes": [
+			{"text": "{name2} stands up.", "needs": {"background": ["fair_champion"]}, "distinct": true, "outcomes": [
 				{"chance": 80, "text": "It is over in three blows, and the first two are the bully's. The room cheers, and the bets come {name2}'s way.",
 					"effects": [["gold", 15], ["glory", 1], ["mood_all", 4]]},
 				{"chance": 20, "text": "The bully is better than he looks. {name2} wakes up on the floor, to laughter.",
@@ -476,7 +480,7 @@ const EVENTS := {
 	},
 	"town_old_crime": {
 		"place": "town", "cooldown": 40, "once_each": true, "needs": {"not_start": true},
-		"who": {"background": ["thief", "raider", "deserter", "poacher"]}, "crimes": true,
+		"who": {"background": ["thief", "reaver", "turncloak", "trapper"]}, "crimes": true,
 		"title": "An old crime",
 		"text": "A man in the square stops dead, stares at {name}, and starts to shout. {crime} The watch comes at a trot. A crowd gathers. Everyone is looking at you.",
 		"choices": CRIME_CHOICES + [
@@ -490,7 +494,7 @@ const EVENTS := {
 	},
 	"town_challenge": {
 		"place": "town", "cooldown": 30, "needs": {"kinds": ["town", "city"]}, "who": "best_attack",
-		"recruit": ["sellsword", "pit_fighter", "squire"],
+		"recruit": ["free_lance", "fair_champion", "castle_guard"],
 		"title": "The challenge",
 		"text": "In the square, a stranger in a battered gambeson stands on an upturned barrel and calls out to the company. {recruit} will sign with any company in the land: any company whose best can beat {r:him|her} with blunt steel, here, in front of everyone. A crowd is already gathering.",
 		"choices": [
@@ -500,8 +504,8 @@ const EVENTS := {
 				{"text": "It is over quickly, and not the way anyone in the company hoped. {recruit} helps {name} up, bows to the crowd, and walks off.",
 					"effects": [["injury", "swollen_eye"], ["mood", -6]]},
 			]},
-			{"text": "{name2} steps into the ring.", "needs": {"background": ["pit_fighter"]}, "distinct": true, "outcomes": [
-				{"chance_vs": ["melee_skill", 10], "text": "{name2} fights dirty, the way the pits teach, and {recruit} ends up in the mud, laughing. \"Done. Where do I sign?\" The crowd loved it.",
+			{"text": "{name2} steps into the ring.", "needs": {"background": ["fair_champion"]}, "distinct": true, "outcomes": [
+				{"chance_vs": ["melee_skill", 10], "text": "{name2} fights dirty, the way the fairs teach, and {recruit} ends up in the mud, laughing. \"Done. Where do I sign?\" The crowd loved it.",
 					"effects": [["hire", "free"], ["xp", 40, "name2"], ["mood", 6, "name2"], ["mood_all", 2], ["rep", 3]]},
 				{"text": "It is over quickly, and not the way anyone in the company hoped. {recruit} helps {name2} up, bows to the crowd, and walks off.",
 					"effects": [["injury", "swollen_eye", "name2"], ["mood", -6, "name2"]]},
@@ -542,7 +546,7 @@ const EVENTS := {
 				{"text": "Something hisses in the dark beyond the fire. {name} sighs and sleeps like a child.",
 					"effects": [["mood", 2], ["mood", 4, "name2"], ["mood_all", 2]]},
 			]},
-			{"text": "{name3} knows the old ways: a knife under the head, a broom across the threshold.", "needs": {"background": ["gravedigger"]}, "as": "name3", "distinct": true, "outcomes": [
+			{"text": "{name3} knows the old ways: a knife under the head, a broom across the threshold.", "needs": {"background": ["barrow_warden", "stone_keeper"]}, "as": "name3", "distinct": true, "outcomes": [
 				{"chance": 85, "text": "There is no threshold, so {name3} lays a spear across the way into the camp. It works.",
 					"effects": [["mood_all", 2]]},
 				{"chance": 15, "text": "The Alp, it seems, has never heard of the old ways.",
@@ -556,7 +560,7 @@ const EVENTS := {
 	},
 	"camp_old_wound": {
 		"place": "camp", "cooldown": 30, "needs": {"terrain": ["snow", "hills"]},
-		"who": {"any_of": [{"level_from": 4}, {"background": ["retired_mercenary", "sellsword", "militiaman", "raider", "pit_fighter"]}]},
+		"who": {"any_of": [{"level_from": 4}, {"background": ["border_veteran", "free_lance", "watchman", "reaver", "fair_champion"]}]},
 		"title": "The old wound",
 		"text": "The cold has got into {name}'s old wound, the one from before the company. {name} says nothing about it, but walks like someone twice that age, and winces at every step.",
 		"choices": [
@@ -570,7 +574,7 @@ const EVENTS := {
 				{"chance": 45, "chance_if": {"stubborn": 75}, "text": "By noon it has, more or less.",
 					"effects": [["mood", -3]]},
 			]},
-			{"text": "{name2} has a salve, and a prayer to go with it.", "needs": {"background": ["monk"]}, "distinct": true, "outcomes": [
+			{"text": "{name2} has a salve, and a prayer to go with it.", "needs": {"background": ["herbalist", "monk"]}, "distinct": true, "outcomes": [
 				{"text": "The salve stinks of goose fat and something worse. It works.",
 					"effects": [["mood", 3]]},
 			]},
@@ -599,7 +603,7 @@ const EVENTS := {
 				{"text": "Out of {name2}'s pack come a hard cheese, half a sausage and the last good bread, saved for a day like this.",
 					"effects": [["mood_all", 2], ["mood", 3, "name2"]]},
 			]},
-			{"text": "{name3} goes out for fresh meat.", "needs": {"background": ["hunter", "poacher"]}, "as": "name3", "outcomes": [
+			{"text": "{name3} goes out for fresh meat.", "needs": {"background": ["hunter", "trapper"]}, "as": "name3", "outcomes": [
 				{"text": "An hour after dark {name3} is back with a pair of hares, and the pork goes to the crows.",
 					"effects": [["time", 0.2], ["mood_all", 3]]},
 			]},
@@ -625,7 +629,7 @@ const EVENTS := {
 				{"text": "The company eats the sausage and banks the rest. {name} says nothing, but it was meant for them.",
 					"effects": [["back", 75], ["gold", 35], ["mood_all", 1], ["mood", -4]]},
 			]},
-			{"text": "{name2} asks how the harvest went, and means it.", "needs": {"background": ["farmer"]}, "distinct": true, "outcomes": [
+			{"text": "{name2} asks how the harvest went, and means it.", "needs": {"background": ["farmer", "vineyard_hand"]}, "distinct": true, "outcomes": [
 				{"text": "The two of them talk rain and rust and seed until the fire is ash. The cheese goes round anyway.",
 					"effects": [["back", 75], ["mood_all", 4], ["mood", 6], ["mood", 6, "name2"]]},
 			]},
@@ -690,7 +694,7 @@ const EVENTS := {
 	},
 	"return_training": {
 		"place": "camp", "cooldown": 0, "priority": true, "returns": "training",
-		"recruit": ["retired_mercenary"], "recruit_level": "above", "recruit_traits": ["steady"],
+		"recruit": ["border_veteran"], "recruit_level": "above", "recruit_traits": ["steady"],
 		"recruit_name": "Old Master Brand", "recruit_sex": "male",
 		"title": "The master's pupil",
 		"text": "{name} comes back down the road with the old master, and walks differently: lighter on the feet, the hand never far from the hilt. The master leans on his sword and looks the company over. \"{name} learned what I could teach in a season,\" he says. \"The rest is learned in the line. I would like to watch it. I am old, but not so old I can't hold a corner of it.\"",
@@ -699,7 +703,7 @@ const EVENTS := {
 				{"text": "The old man counts the coins twice, and puts them in {name}'s hand. \"For the lessons you will give the others.\"",
 					"effects": [["back", 75], ["skill_point"], ["master_skill"], ["hire", "free"], ["gold_var", "price", -1], ["mood", 5]]},
 			]},
-			{"text": "{name2} knows his name.", "needs": {"background": ["squire", "retired_mercenary"]}, "distinct": true, "outcomes": [
+			{"text": "{name2} knows his name.", "needs": {"background": ["castle_guard", "border_veteran"]}, "distinct": true, "outcomes": [
 				{"text": "{name2} goes red and bows, and tells the company who he was. He laughs: \"That was a long time ago. Fine: I will march for my keep.\"",
 					"effects": [["back", 75], ["skill_point"], ["master_skill"], ["hire", "free"], ["mood", 5, "name2"], ["mood_all", 2]]},
 			]},
@@ -757,7 +761,7 @@ const EVENTS := {
 	"camp_spared_raider": {
 		"place": "camp", "cooldown": 9999, "priority": true, "needs": {"flag": {"spared_raider": 8}},
 		"who_flag": "spared_raider", "states": {"honest": 60, "scout": 40},
-		"recruit": ["raider", "deserter"], "recruit_level": [1, 2],
+		"recruit": ["reaver", "turncloak"], "recruit_level": [1, 2],
 		"extra": {"spared_raider": "He lays a bundle of sacking at your feet: the weapon he stole."},
 		"on_start": [["give_item"]],
 		"title": "The man from the field",
@@ -803,7 +807,7 @@ const EVENTS := {
 		"place": "battle", "cooldown": 0, "priority": true,
 		"needs": {"factions": ["bandits"], "flag": {"widow_son": 3}}, "town_flag": "widow_son",
 		"states": {"alive": 50, "dead": 50},
-		"recruit": ["raider"], "recruit_level": [1, 1], "recruit_name": "Ansel", "recruit_sex": "male",
+		"recruit": ["reaver"], "recruit_level": [1, 1], "recruit_name": "Ansel", "recruit_sex": "male",
 		"title": "Red hair",
 		"text": "Among the bandits on their knees there is a boy with red hair and a scar through his eyebrow. When he sees the little horse, his face comes apart.",
 		"texts": {
@@ -921,7 +925,7 @@ const EVENTS := {
 				{"chance": 40, "text": "The man in front looks at the company's steel, and the log rolls aside.", "effects": [["mood_all", 2]]},
 				{"chance": 60, "text": "The crossbow comes up.", "effects": [["fight", ["raider", "raider", "raider", "raider_archer"], "bandits"]]},
 			]},
-			{"text": "{name2} asks which lord, exactly.", "needs": {"background": ["militiaman"]}, "outcomes": [
+			{"text": "{name2} asks which lord, exactly.", "needs": {"background": ["watchman"]}, "outcomes": [
 				{"text": "{name2} asks the lord's name, and his steward's, and the name of the reeve of the next village. The answers get shorter. The log rolls aside, and the men are gone before the company is across.",
 					"effects": [["mood", 4, "name2"], ["mood_all", 2], ["rep", 3]]},
 			]},
@@ -984,7 +988,7 @@ const EVENTS := {
 			{"text": "Throw a stone at it.", "outcomes": [
 				{"text": "It flies off, laughing, and the company walks on faster than before.", "effects": [["mood_all", -1]]},
 			]},
-			{"text": "{name2} cuts the man down and buries him.", "needs": {"background": ["gravedigger"]}, "outcomes": [
+			{"text": "{name2} cuts the man down and buries him.", "needs": {"background": ["barrow_warden"]}, "outcomes": [
 				{"text": "{name2} digs quickly and well. When it is done the crow drops to the fresh earth, says \"Thank you,\" and tells {name2} where the hanged man's friends are camped.",
 					"effects": [["time", 0.2], ["reveal_lair"], ["mood", 4, "name2"]]},
 			]},
@@ -1027,7 +1031,7 @@ const EVENTS := {
 			{"text": "Cut straight through the trees.", "outcomes": [
 				{"text": "The forest closes in. It takes two days to find a road, any road.", "effects": [["time", 2], ["mood_all", -5]]},
 			]},
-			{"text": "{name2} knows the old ways: left shoe on the right foot, and nobody looks back.", "needs": {"trait": ["superstitious"]}, "outcomes": [
+			{"text": "{name2} knows the old ways: left shoe on the right foot, and nobody looks back.", "needs": {"background": ["stone_keeper"], "trait": ["superstitious"]}, "outcomes": [
 				{"text": "{name2} walks first, shoes swapped, muttering. Nobody looks back. By noon the birches are different birches.",
 					"effects": [["time", 0.5], ["mood", 5, "name2"], ["mood_all", 1]]},
 			]},
@@ -1039,7 +1043,7 @@ const EVENTS := {
 	},
 	"road_deserter_begs": {
 		"place": "road", "cooldown": 40, "needs": {"house_seat": 6},
-		"recruit": ["deserter"], "recruit_level": [1, 2], "recruit_sex": "male",
+		"recruit": ["turncloak"], "recruit_level": [1, 2], "recruit_sex": "male",
 		"title": "The runaway",
 		"text": "A young soldier in a torn tabard steps out of the hedge with empty hands. The badge on his chest has been ripped off, but everybody can see where it was: {house}'s. \"They'll hang me,\" {recruit} says. \"Take me on. I'll fight for you for nothing but bread. Please. They're not far behind.\"",
 		"choices": [
@@ -1048,12 +1052,12 @@ const EVENTS := {
 				{"chance": 30, "text": "The horsemen ride past an hour later, and know his face.", "effects": [["hire", "free"], ["rep_house", -8]]},
 			]},
 			{"text": "Hand him over to {house}'s riders.", "outcomes": [
-				{"text": "He does not fight. He just looks at you.", "effects": [["rep_house", 5], ["mood_all", -4], ["mood_bg", -8, "deserter"]]},
+				{"text": "He does not fight. He just looks at you.", "effects": [["rep_house", 5], ["mood_all", -4], ["mood_bg", -8, "turncloak"]]},
 			]},
 			{"text": "Give him bread and point him at the hills.", "outcomes": [
 				{"text": "He runs. Nobody asks what happened to him.", "effects": [["mood_all", 1]]},
 			]},
-			{"text": "{name2} knows what this is.", "needs": {"background": ["deserter"]}, "outcomes": [
+			{"text": "{name2} knows what this is.", "needs": {"background": ["turncloak"]}, "outcomes": [
 				{"text": "{name2} pulls the boy's tabard off, gives him a spare cloak, and teaches him to stand like a mercenary in the time it takes the riders to come up the road.",
 					"effects": [["hire", "free"], ["mood", 6, "name2"]]},
 			]},
@@ -1169,7 +1173,7 @@ const EVENTS := {
 			{"text": "Leave it where it stands.", "outcomes": [
 				{"text": "The humming follows the company for a mile, and then stops.", "effects": []},
 			]},
-			{"text": "{name2} says to leave it, and buries it.", "needs": {"background": ["gravedigger"]}, "outcomes": [
+			{"text": "{name2} says to leave it, and buries it.", "needs": {"background": ["barrow_warden", "stone_keeper"]}, "outcomes": [
 				{"text": "{name2} buries it deep, point down, and says the words. The hum stops under the earth.", "effects": [["mood_all", 2], ["mood", 4, "name2"]]},
 			]},
 		],
@@ -1226,7 +1230,7 @@ const EVENTS := {
 			{"text": "Leave her.", "outcomes": [
 				{"text": "She watches the company go.", "effects": []},
 			]},
-			{"text": "{name2} binds her wound.", "needs": {"background": ["hunter"]}, "outcomes": [
+			{"text": "{name2} binds her wound.", "needs": {"background": ["hunter", "herbalist"]}, "outcomes": [
 				{"chance": 60, "text": "She lets {name2} do it, growling the whole time. For three days a grey shape follows the company at a distance. Then it is gone, and the wolves of that wood leave the company alone.",
 					"effects": [["mood", 6, "name2"], ["mood_all", 2]]},
 				{"chance": 40, "text": "She bites.", "effects": [["injury", "wounded_arm", "name2"]]},
@@ -1245,7 +1249,7 @@ const EVENTS := {
 				{"chance": 50, "text": "Someone starts a marching song, and everyone joins, loud and off-key. The wail gives up first.", "effects": [["mood_all", -2]]},
 				{"chance": 50, "text": "Nobody can find the tune.", "effects": [["mood_all", -6]]},
 			]},
-			{"text": "{name2} walks toward the sound.", "needs": {"trait": ["brave"]}, "outcomes": [
+			{"text": "{name2} walks toward the sound.", "needs": {"background": ["stone_keeper"], "trait": ["brave"]}, "outcomes": [
 				{"text": "{name2} walks out into the mist alone, and the wail stops. When {name2} comes back, {name2} will not say what was there. Someone in the company who was afraid is ashamed of it, and finds their nerve.",
 					"effects": [["mood", 6, "name2"], ["lose_trait", "skittish"]]},
 			]},
@@ -1263,7 +1267,7 @@ const EVENTS := {
 			{"text": "Seal it again.", "outcomes": [
 				{"text": "The company rolls stones against the door. Somewhere below, something knocks, once.", "effects": [["mood_all", -1]]},
 			]},
-			{"text": "{name2} goes down alone, and quietly.", "needs": {"background": ["gravedigger"]}, "outcomes": [
+			{"text": "{name2} goes down alone, and quietly.", "needs": {"background": ["barrow_warden"]}, "outcomes": [
 				{"text": "{name2} knows how to take from the dead without waking them.", "effects": [["gold", 120], ["item", "silver_ring"], ["mood", 4, "name2"]]},
 			]},
 		],

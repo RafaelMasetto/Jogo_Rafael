@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cq7uc65ijcbq6"
-path="res://.godot/imported/bg_squire.png-2f16c73ed01920122037d07ced533cc9.ctex"
+uid="uid://pquo6gpmirqo"
+path="res://.godot/imported/bg_stone_keeper.png-44421b4844ca20798ef531d56d339422.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/skill_icons/bg_squire.png"
-dest_files=["res://.godot/imported/bg_squire.png-2f16c73ed01920122037d07ced533cc9.ctex"]
+source_file="res://assets/ui/skill_icons/bg_stone_keeper.png"
+dest_files=["res://.godot/imported/bg_stone_keeper.png-44421b4844ca20798ef531d56d339422.ctex"]
 
 [params]
 

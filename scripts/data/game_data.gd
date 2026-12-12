@@ -552,12 +552,12 @@ const KITS := {
 	# ---- Sellswords: soldiers for hire, the way the company used to start. Nobody recruits them now; old saves map
 	# them to backgrounds (OLD_CLASS_BACKGROUNDS) and the tests use them as plain fighters: always level 1 (step 13a).
 	"swordsman": {
-		"title": "Swordsman", "title_female": "Swordswoman", "plural": "Swordsmen", "background": "retired_mercenary",
+		"title": "Swordsman", "title_female": "Swordswoman", "plural": "Swordsmen", "background": "border_veteran",
 		"right_hand": "sword", "chest": "chainmail", "head": "helmet", "left_hand": "wooden_shield",
 		"look": {},
 	},
 	"spearman": {
-		"title": "Spearman", "title_female": "Spearwoman", "plural": "Spearmen", "background": "retired_mercenary",
+		"title": "Spearman", "title_female": "Spearwoman", "plural": "Spearmen", "background": "border_veteran",
 		"right_hand": "spear", "chest": "leather_armor", "head": "helmet",
 		"stats": {"melee_skill": [55, 63], "melee_defense": [6, 12], "max_hp": [34, 42], "resolve": [36, 44]},
 		"look": {},
@@ -568,7 +568,8 @@ const KITS := {
 		"look": {},
 	},
 	"raider": {
-		"title": "Raider", "plural": "Raiders", "background": "raider",
+		"title": "Raider", "plural": "Raiders", "background": "reaver",
+		"desc": "Robbed travellers on the roads. Knows how to fight dirty.",
 		"right_hand": "axe", "weapons": ["axe", "axe", "club", "cleaver", "hammer", "flail", "woodcutter_axe"],
 		"chest": "leather_armor", "head": "hood", "shield_chance": 0.4,
 		"level": [1, 2],
@@ -577,7 +578,8 @@ const KITS := {
 		"look": {"mask": true},
 	},
 	"raider_archer": {
-		"title": "Raider Archer", "plural": "Raider Archers", "background": "raider",
+		"title": "Raider Archer", "plural": "Raider Archers", "background": "reaver",
+		"desc": "Robbed travellers on the roads. Knows how to fight dirty.",
 		"right_hand": "bow", "weapons": ["bow", "bow", "crossbow"], "chest": "", "head": "hood",
 		"level": [1, 2],
 		"stats": {"max_hp": [24, 32], "melee_skill": [30, 40], "ranged_skill": [50, 60], "melee_defense": [2, 8],
@@ -586,7 +588,8 @@ const KITS := {
 		"look": {"mask": true},
 	},
 	"raider_chief": {
-		"title": "Raider Chief", "plural": "Raider Chiefs", "background": "raider",
+		"title": "Raider Chief", "plural": "Raider Chiefs", "background": "reaver",
+		"desc": "Robbed travellers on the roads. Knows how to fight dirty.",
 		"right_hand": "axe", "chest": "chainmail", "head": "closed_helmet", "left_hand": "buckler",  # a bash (17c)
 		"accessory": "bone_amulet",  # +10 Resolve: 50 + 10, as brave as before the amulet
 		"level": [4, 6],
@@ -598,7 +601,8 @@ const KITS := {
 	# ---- Allies: they fight beside the company, driven by the AI, and are never hired (see Allies).
 	# Settlements' militia are townsfolk with a spear or a bow; castles send their men-at-arms.
 	"militia": {
-		"title": "Militiaman", "title_female": "Militiawoman", "plural": "Militia", "background": "militiaman",
+		"title": "Militiaman", "title_female": "Militiawoman", "plural": "Militia", "background": "watchman",
+		"desc": "Stood guard on their town's walls. Holds a line and keeps a cool head.",
 		"right_hand": "spear", "weapons": ["spear", "spear", "club"],
 		"chest": "gambeson", "head": "hood", "shield_chance": 0.35,
 		"level": [1, 2],
@@ -607,7 +611,8 @@ const KITS := {
 		"look": {},
 	},
 	"militia_archer": {
-		"title": "Militia Archer", "plural": "Militia Archers", "background": "militiaman",
+		"title": "Militia Archer", "plural": "Militia Archers", "background": "watchman",
+		"desc": "Stood guard on their town's walls. Holds a line and keeps a cool head.",
 		"right_hand": "bow", "weapons": ["bow", "bow", "crossbow"], "chest": "gambeson", "head": "hood",
 		"level": [1, 2],
 		"stats": {"max_hp": [24, 32], "melee_skill": [25, 35], "ranged_skill": [45, 55], "melee_defense": [1, 6],
@@ -625,7 +630,8 @@ const KITS := {
 	# Escorts (ContractTypes: caravan and escort): the client the company must keep alive and those
 	# who guard them. Clients are poor fighters; the AI keeps them out of harm's way.
 	"caravan_guard": {
-		"title": "Caravan Guard", "plural": "Caravan Guards", "background": "retired_mercenary",
+		"title": "Caravan Guard", "plural": "Caravan Guards", "background": "border_veteran",
+		"desc": "Fought for coin in a dozen wars, and walks beside wagons now.",
 		"right_hand": "sword", "weapons": ["sword", "spear", "axe"],
 		"chest": "leather_armor", "head": "helmet", "shield_chance": 0.5,
 		"level": [1, 2],
@@ -1156,9 +1162,12 @@ const TRAITS := {
 ## How many common traits each person rolls (on top of their race's).
 const COMMON_TRAITS := 2
 ## Step 22a: what a battle's "place" can be, for the traits' "place" bonuses (Combatant.battle_place): its climate, its
-## ground, and "undead" or "people" by who the enemy is (PEOPLE_FACTIONS: the human ones).
-const TRAIT_PLACES := ["temperate", "snow", "desert", "field", "forest", "hills", "undead", "people"]
+## ground, and "undead", "goblins", "beasts" or "people" by who the enemy is (BEAST_FACTIONS, PEOPLE_FACTIONS: the human
+## ones). The backgrounds' "place" bonuses read it too (step 22b).
+const TRAIT_PLACES := ["temperate", "snow", "desert", "field", "forest", "hills", "undead", "people", "goblins", "beasts"]
 const PEOPLE_FACTIONS := ["bandits"]
+## Step 22b: the factions that are beasts (the Rat-catcher's).
+const BEAST_FACTIONS := ["wolves", "spiders"]
 ## Step 22a: the traits that went, and what each became in a save of before (save version 31); "" when it went for
 ## good (a new common trait is rolled in its place). OLD_TRAIT_STATS: what the old ones had added to the sheet.
 const OLD_TRAITS := {"iron_lungs": "deep_breather", "iron_jaw": "stubborn", "bright": "quick_study",
@@ -1404,19 +1413,29 @@ const SKILL_BRANCHES := {
 	"bg_miller": {"name": "Miller", "group": "calling", "when": "", "background": "miller", "hint": "Only someone of this background learns these. Always works."},
 	"bg_blacksmith": {"name": "Blacksmith", "group": "calling", "when": "", "background": "blacksmith", "hint": "Only someone of this background learns these. Always works."},
 	"bg_shepherd": {"name": "Shepherd", "group": "calling", "when": "", "background": "shepherd", "hint": "Only someone of this background learns these. Always works."},
-	"bg_beggar": {"name": "Beggar", "group": "calling", "when": "", "background": "beggar", "hint": "Only someone of this background learns these. Always works."},
+	"bg_rat_catcher": {"name": "Rat-catcher", "group": "calling", "when": "", "background": "rat_catcher", "hint": "Only someone of this background learns these. Always works."},
 	"bg_thief": {"name": "Thief", "group": "calling", "when": "", "background": "thief", "hint": "Only someone of this background learns these. Always works."},
-	"bg_raider": {"name": "Raider", "group": "calling", "when": "", "background": "raider", "hint": "Only someone of this background learns these. Always works."},
-	"bg_deserter": {"name": "Deserter", "group": "calling", "when": "", "background": "deserter", "hint": "Only someone of this background learns these. Always works."},
-	"bg_militiaman": {"name": "Militiaman", "group": "calling", "when": "", "background": "militiaman", "hint": "Only someone of this background learns these. Always works."},
+	"bg_reaver": {"name": "Reaver", "group": "calling", "when": "", "background": "reaver", "hint": "Only someone of this background learns these. Always works."},
+	"bg_turncloak": {"name": "Turncloak", "group": "calling", "when": "", "background": "turncloak", "hint": "Only someone of this background learns these. Always works."},
+	"bg_watchman": {"name": "Watchman", "group": "calling", "when": "", "background": "watchman", "hint": "Only someone of this background learns these. Always works."},
 	"bg_monk": {"name": "Monk", "group": "calling", "when": "", "background": "monk", "hint": "Only someone of this background learns these. Always works."},
-	"bg_retired_mercenary": {"name": "Retired mercenary", "group": "calling", "when": "", "background": "retired_mercenary", "hint": "Only someone of this background learns these. Always works."},
-	"bg_squire": {"name": "Squire", "group": "calling", "when": "", "background": "squire", "hint": "Only someone of this background learns these. Always works."},
-	"bg_sellsword": {"name": "Sellsword", "group": "calling", "when": "", "background": "sellsword", "hint": "Only someone of this background learns these. Always works."},
-	"bg_gravedigger": {"name": "Gravedigger", "group": "calling", "when": "", "background": "gravedigger", "hint": "Only someone of this background learns these. Always works."},
-	"bg_pit_fighter": {"name": "Pit fighter", "group": "calling", "when": "", "background": "pit_fighter", "hint": "Only someone of this background learns these. Always works."},
-	"bg_poacher": {"name": "Poacher", "group": "calling", "when": "", "background": "poacher", "hint": "Only someone of this background learns these. Always works."},
-	"bg_caravan_hand": {"name": "Caravan hand", "group": "calling", "when": "", "background": "caravan_hand", "hint": "Only someone of this background learns these. Always works."},
+	"bg_border_veteran": {"name": "Border veteran", "group": "calling", "when": "", "background": "border_veteran", "hint": "Only someone of this background learns these. Always works."},
+	"bg_castle_guard": {"name": "Castle guard", "group": "calling", "when": "", "background": "castle_guard", "hint": "Only someone of this background learns these. Always works."},
+	"bg_free_lance": {"name": "Free lance", "group": "calling", "when": "", "background": "free_lance", "hint": "Only someone of this background learns these. Always works."},
+	"bg_barrow_warden": {"name": "Barrow-warden", "group": "calling", "when": "", "background": "barrow_warden", "hint": "Only someone of this background learns these. Always works."},
+	"bg_fair_champion": {"name": "Fair champion", "group": "calling", "when": "", "background": "fair_champion", "hint": "Only someone of this background learns these. Always works."},
+	"bg_trapper": {"name": "Trapper", "group": "calling", "when": "", "background": "trapper", "hint": "Only someone of this background learns these. Always works."},
+	"bg_drover": {"name": "Drover", "group": "calling", "when": "", "background": "drover", "hint": "Only someone of this background learns these. Always works."},
+	"bg_charcoal_burner": {"name": "Charcoal burner", "group": "calling", "when": "", "background": "charcoal_burner", "hint": "Only someone of this background learns these. Always works."},
+	"bg_tunnel_digger": {"name": "Tunnel-digger", "group": "calling", "when": "", "background": "tunnel_digger", "hint": "Only someone of this background learns these. Always works."},
+	"bg_stone_keeper": {"name": "Stone-keeper", "group": "calling", "when": "", "background": "stone_keeper", "hint": "Only someone of this background learns these. Always works."},
+	"bg_bargeman": {"name": "Bargeman", "group": "calling", "when": "", "background": "bargeman", "hint": "Only someone of this background learns these. Always works."},
+	"bg_steppe_runner": {"name": "Steppe runner", "group": "calling", "when": "", "background": "steppe_runner", "hint": "Only someone of this background learns these. Always works."},
+	"bg_cliff_lookout": {"name": "Cliff lookout", "group": "calling", "when": "", "background": "cliff_lookout", "hint": "Only someone of this background learns these. Always works."},
+	"bg_vineyard_hand": {"name": "Vineyard hand", "group": "calling", "when": "", "background": "vineyard_hand", "hint": "Only someone of this background learns these. Always works."},
+	"bg_salt_boiler": {"name": "Salt-boiler", "group": "calling", "when": "", "background": "salt_boiler", "hint": "Only someone of this background learns these. Always works."},
+	"bg_mummer": {"name": "Mummer", "group": "calling", "when": "", "background": "mummer", "hint": "Only someone of this background learns these. Always works."},
+	"bg_herbalist": {"name": "Herbalist", "group": "calling", "when": "", "background": "herbalist", "hint": "Only someone of this background learns these. Always works."},
 	# ---- Race skills (step 12e): only someone of that race sees and learns them ("race").
 	"race_human": {"name": "Human", "group": "heritage", "when": "", "race": "human", "hint": "Only someone of this race learns these. Always works."},
 	"race_dwarf": {"name": "Dwarf", "group": "heritage", "when": "", "race": "dwarf", "hint": "Only someone of this race learns these. Always works."},
@@ -1513,34 +1532,54 @@ const SKILLS := {
 	"grindstone": {"branch": "bg_miller", "tier": 3, "name": "Grindstone", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
 	"forge_hardened": {"branch": "bg_blacksmith", "tier": 1, "name": "Forge-hardened", "desc": "+1 armor.", "mods": {"armor": 1}},
 	"tempered_arm": {"branch": "bg_blacksmith", "tier": 3, "name": "Tempered arm", "desc": "+2 damage with every blow.", "mods": {"damage": 2}},
-	"watchman": {"branch": "bg_shepherd", "tier": 1, "name": "Watchman", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
+	"watchman": {"branch": "bg_shepherd", "tier": 1, "name": "Long watches", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
 	"wolf_chaser": {"branch": "bg_shepherd", "tier": 3, "name": "Wolf chaser", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
-	"gutter_survivor": {"branch": "bg_beggar", "tier": 1, "name": "Gutter survivor", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
-	"nothing_to_lose": {"branch": "bg_beggar", "tier": 3, "name": "Nothing to lose", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"gutter_survivor": {"branch": "bg_rat_catcher", "tier": 1, "name": "Cellar-wise", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
+	"nothing_to_lose": {"branch": "bg_rat_catcher", "tier": 3, "name": "Seen worse", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
 	"light_fingers": {"branch": "bg_thief", "tier": 1, "name": "Light fingers", "desc": "+10 Initiative.", "mods": {"initiative": 10}},
 	"backstab": {"branch": "bg_thief", "tier": 3, "name": "Backstab", "desc": "+15 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 15}},
-	"ambusher": {"branch": "bg_raider", "tier": 1, "name": "Ambusher", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
-	"fight_dirty": {"branch": "bg_raider", "tier": 3, "name": "Fight dirty", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
-	"run_for_it": {"branch": "bg_deserter", "tier": 1, "name": "Run for it", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
-	"old_drills": {"branch": "bg_deserter", "tier": 3, "name": "Old drills", "desc": "+5 Defense.", "mods": {"defense": 5}},
-	"hold_the_line": {"branch": "bg_militiaman", "tier": 1, "name": "Hold the line", "desc": "+5 Defense.", "mods": {"defense": 5}},
-	"shield_drill": {"branch": "bg_militiaman", "tier": 3, "name": "Shield drill", "desc": "Their Shield Wall gives 10% more defense.", "mods": {"shield_wall": 10}},
+	"ambusher": {"branch": "bg_reaver", "tier": 1, "name": "Ambusher", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
+	"fight_dirty": {"branch": "bg_reaver", "tier": 3, "name": "Fight dirty", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
+	"run_for_it": {"branch": "bg_turncloak", "tier": 1, "name": "Run for it", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
+	"old_drills": {"branch": "bg_turncloak", "tier": 3, "name": "Old drills", "desc": "+5 Defense.", "mods": {"defense": 5}},
+	"hold_the_line": {"branch": "bg_watchman", "tier": 1, "name": "Hold the line", "desc": "+5 Defense.", "mods": {"defense": 5}},
+	"shield_drill": {"branch": "bg_watchman", "tier": 3, "name": "Shield drill", "desc": "Their Shield Wall gives 10% more defense.", "mods": {"shield_wall": 10}},
 	"faith": {"branch": "bg_monk", "tier": 1, "name": "Faith", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
 	"calm_mind": {"branch": "bg_monk", "tier": 3, "name": "Calm mind", "desc": "Gains 10% more XP.", "mods": {"xp": 10}},
-	"old_hand": {"branch": "bg_retired_mercenary", "tier": 1, "name": "Old hand", "desc": "+5 to hit with every attack.", "mods": {"hit": 5}},
-	"seen_it_all": {"branch": "bg_retired_mercenary", "tier": 3, "name": "Seen it all", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"yard_training": {"branch": "bg_squire", "tier": 1, "name": "Yard training", "desc": "+3 to hit and +3 Defense.", "mods": {"hit": 3, "defense": 3}},
-	"knightly_bearing": {"branch": "bg_squire", "tier": 3, "name": "Knightly bearing", "desc": "Allies next to them get +5 Defense.", "mods": {"guard": 5}},
-	"professional": {"branch": "bg_sellsword", "tier": 1, "name": "Professional", "desc": "+5 to hit and +3 Defense.", "mods": {"hit": 5, "defense": 3}},
-	"killing_stroke": {"branch": "bg_sellsword", "tier": 3, "name": "Killing stroke", "desc": "+2 damage with every blow.", "mods": {"damage": 2}},
-	"grave_calm": {"branch": "bg_gravedigger", "tier": 1, "name": "Grave calm", "desc": "+15 Resolve.", "mods": {"resolve": 15}},
-	"spade_arm": {"branch": "bg_gravedigger", "tier": 3, "name": "Spade arm", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
-	"crowd_pleaser": {"branch": "bg_pit_fighter", "tier": 1, "name": "Crowd pleaser", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
-	"iron_chin": {"branch": "bg_pit_fighter", "tier": 3, "name": "Iron chin", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
-	"silent_step": {"branch": "bg_poacher", "tier": 1, "name": "Silent step", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
-	"snare_setter": {"branch": "bg_poacher", "tier": 3, "name": "Snare setter", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
-	"road_wise": {"branch": "bg_caravan_hand", "tier": 1, "name": "Road-wise", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
-	"wagon_guard": {"branch": "bg_caravan_hand", "tier": 3, "name": "Wagon guard", "desc": "Allies next to them get +3 Defense.", "mods": {"guard": 3}},
+	"old_hand": {"branch": "bg_border_veteran", "tier": 1, "name": "Old hand", "desc": "+5 to hit with every attack.", "mods": {"hit": 5}},
+	"seen_it_all": {"branch": "bg_border_veteran", "tier": 3, "name": "Seen it all", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"yard_training": {"branch": "bg_castle_guard", "tier": 1, "name": "Gatehouse drill", "desc": "+3 to hit and +3 Defense.", "mods": {"hit": 3, "defense": 3}},
+	"knightly_bearing": {"branch": "bg_castle_guard", "tier": 3, "name": "Hold the gate", "desc": "Allies next to them get +5 Defense.", "mods": {"guard": 5}},
+	"professional": {"branch": "bg_free_lance", "tier": 1, "name": "Professional", "desc": "+5 to hit and +3 Defense.", "mods": {"hit": 5, "defense": 3}},
+	"killing_stroke": {"branch": "bg_free_lance", "tier": 3, "name": "Killing stroke", "desc": "+2 damage with every blow.", "mods": {"damage": 2}},
+	"grave_calm": {"branch": "bg_barrow_warden", "tier": 1, "name": "Grave calm", "desc": "+15 Resolve.", "mods": {"resolve": 15}},
+	"spade_arm": {"branch": "bg_barrow_warden", "tier": 3, "name": "Spade arm", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
+	"crowd_pleaser": {"branch": "bg_fair_champion", "tier": 1, "name": "Crowd pleaser", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
+	"iron_chin": {"branch": "bg_fair_champion", "tier": 3, "name": "Iron chin", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
+	"silent_step": {"branch": "bg_trapper", "tier": 1, "name": "Silent step", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
+	"snare_setter": {"branch": "bg_trapper", "tier": 3, "name": "Snare setter", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
+	"road_wise": {"branch": "bg_drover", "tier": 1, "name": "Road-wise", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
+	"wagon_guard": {"branch": "bg_drover", "tier": 3, "name": "Wagon guard", "desc": "Allies next to them get +3 Defense.", "mods": {"guard": 3}},
+	"slow_fire": {"branch": "bg_charcoal_burner", "tier": 1, "name": "Slow fire", "desc": "+2 fatigue back each turn.", "mods": {"fatigue_recovery": 2}},
+	"soot_and_sweat": {"branch": "bg_charcoal_burner", "tier": 3, "name": "Soot and sweat", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
+	"pit_prop": {"branch": "bg_tunnel_digger", "tier": 1, "name": "Pit prop", "desc": "+5 Defense.", "mods": {"defense": 5}},
+	"rock_breaker": {"branch": "bg_tunnel_digger", "tier": 3, "name": "Rock breaker", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
+	"standing_watch": {"branch": "bg_stone_keeper", "tier": 1, "name": "Standing watch", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"ward_marks": {"branch": "bg_stone_keeper", "tier": 3, "name": "Ward-marks", "desc": "Allies next to them get +5 Defense.", "mods": {"guard": 5}},
+	"long_pole": {"branch": "bg_bargeman", "tier": 1, "name": "Long pole", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
+	"deck_legs": {"branch": "bg_bargeman", "tier": 3, "name": "Deck legs", "desc": "+5 Defense.", "mods": {"defense": 5}},
+	"grass_sea": {"branch": "bg_steppe_runner", "tier": 1, "name": "Grass sea", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
+	"loose_and_run": {"branch": "bg_steppe_runner", "tier": 3, "name": "Loose and run", "desc": "+5 to hit with bows and crossbows.", "mods": {"ranged_hit": 5}},
+	"high_ledge": {"branch": "bg_cliff_lookout", "tier": 1, "name": "High ledge", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
+	"wind_reader": {"branch": "bg_cliff_lookout", "tier": 3, "name": "Wind-reader", "desc": "+5 to hit with bows and crossbows.", "mods": {"ranged_hit": 5}},
+	"pruning_cut": {"branch": "bg_vineyard_hand", "tier": 1, "name": "Pruning cut", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
+	"long_harvest": {"branch": "bg_vineyard_hand", "tier": 3, "name": "Long harvest", "desc": "+2 fatigue back each turn.", "mods": {"fatigue_recovery": 2}},
+	"salt_cured": {"branch": "bg_salt_boiler", "tier": 1, "name": "Salt-cured", "desc": "+1 armor.", "mods": {"armor": 1}},
+	"brine_arm": {"branch": "bg_salt_boiler", "tier": 3, "name": "Brine arm", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
+	"tumbler": {"branch": "bg_mummer", "tier": 1, "name": "Tumbler", "desc": "+10 Initiative.", "mods": {"initiative": 10}},
+	"stage_feint": {"branch": "bg_mummer", "tier": 3, "name": "Stage feint", "desc": "+5 Defense.", "mods": {"defense": 5}},
+	"bitter_draught": {"branch": "bg_herbalist", "tier": 1, "name": "Bitter draught", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"soft_spots": {"branch": "bg_herbalist", "tier": 3, "name": "Soft spots", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
 	# ---- Race skills: three for each playable race, in its own branch
 	"adaptable": {"branch": "race_human", "tier": 1, "name": "Adaptable", "desc": "Gains 10% more XP.", "mods": {"xp": 10}},
 	"stubborn_will": {"branch": "race_human", "tier": 3, "name": "Stubborn will", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
@@ -2094,7 +2133,10 @@ static func roll_army(faction_id: String, tier: int, rng: RandomNumberGenerator)
 ##   "price": the list price before the race and the rolled stats; the wage is a tenth of the hire price;
 ##   gear as a kit gives it ("right_hand", "weapons" to pick one from, "chest", "head", "left_hand",
 ##   "shield_chance"); "branches": the skill branches suggested on the tree screen;
-##   "where": how often it shows up in each kind of settlement's tavern (0 or missing: never).
+##   "where": how often it shows up in each kind of settlement's tavern (0 or missing: never);
+##   step 22b: "regions" (WorldNames.REGION_KEYS) and "races": where, and among whom, it turns up HOME_MULT times as often;
+##   "only": true: nowhere else; "perk": what sets its people apart, in words, after the "desc" (background_perk), and
+##   "mods" / "place": bonuses that always count, or only in a battle fought there (as the traits': Combatant.trait_mod).
 ## Names: "name", "name_female" where English has a woman's form, "plural".
 const BACKGROUNDS := {
 	"farmer": {
@@ -2175,14 +2217,15 @@ const BACKGROUNDS := {
 		"branches": ["maces", "light_armor", "skirmisher"],
 		"where": {"village": 5, "town": 1},
 	},
-	"beggar": {
-		"name": "Beggar", "plural": "Beggars",
-		"desc": "Lived on scraps in the gutter. Cheap, frail and easily frightened.",
-		"stats": {"max_hp": [28, 38], "melee_skill": [35, 45], "ranged_skill": [20, 30], "melee_defense": [0, 5],
-			"ranged_defense": [0, 5], "initiative": [95, 110], "resolve": [20, 30]},
+	"rat_catcher": {
+		"name": "Rat-catcher", "plural": "Rat-catchers",
+		"desc": "Cleared cellars and granaries with a dog and a club. Cheap, quick, and used to filth and bites.",
+		"perk": "+10 to hit goblins and beasts.", "place": {"goblins": {"hit": 10}, "beasts": {"hit": 10}},
+		"stats": {"max_hp": [28, 38], "melee_skill": [38, 48], "ranged_skill": [20, 30], "melee_defense": [0, 6],
+			"ranged_defense": [0, 5], "initiative": [100, 115], "resolve": [26, 36]},
 		"prowess": {"initiative": 2},
-		"endurance": [78, 92], "pool_branches": 3, "price": 25,
-		"right_hand": "dagger",
+		"endurance": [80, 94], "pool_branches": 3, "price": 35,
+		"right_hand": "dagger", "weapons": ["dagger", "club"],
 		"branches": ["daggers", "light_armor", "skirmisher"],
 		"where": {"town": 2, "city": 4},
 	},
@@ -2197,31 +2240,31 @@ const BACKGROUNDS := {
 		"branches": ["daggers", "light_armor", "skirmisher"],
 		"where": {"town": 3, "city": 4},
 	},
-	"raider": {
-		"name": "Raider", "plural": "Raiders",
-		"desc": "Robbed travellers on the roads. Knows how to fight dirty.",
+	"reaver": {
+		"name": "Reaver", "plural": "Reavers",
+		"desc": "Rowed with the northern clans and took what they came for. Knows how to fight dirty.",
 		"stats": {"max_hp": [36, 46], "melee_skill": [55, 63], "ranged_skill": [20, 30], "melee_defense": [5, 12],
 			"ranged_defense": [3, 9], "initiative": [96, 108], "resolve": [30, 40]},
 		"prowess": {"melee_skill": 3, "melee_defense": 2, "endurance": 2},
 		"endurance": [95, 110], "pool_branches": 4, "price": 100,
-		"right_hand": "axe", "weapons": ["axe", "club", "cleaver", "flail"], "chest": "leather_armor", "head": "hood",
+		"right_hand": "axe", "chest": "leather_armor", "head": "hood",
 		"branches": ["axes", "light_armor", "skirmisher"],
-		"where": {"village": 1, "town": 1, "city": 1},
+		"where": {"village": 1, "town": 1, "city": 1}, "regions": ["north"],
 	},
-	"deserter": {
-		"name": "Deserter", "plural": "Deserters",
-		"desc": "Ran from a lord's army. Trained to fight, but quick to lose heart.",
+	"turncloak": {
+		"name": "Turncloak", "plural": "Turncloaks",
+		"desc": "Left a noble house's banner in the mud one night. Trained to fight, but quick to lose heart.",
 		"stats": {"max_hp": [36, 46], "melee_skill": [55, 63], "ranged_skill": [25, 35], "melee_defense": [8, 14],
 			"ranged_defense": [5, 11], "initiative": [98, 110], "resolve": [22, 32]},
 		"prowess": {"melee_skill": 2, "melee_defense": 2},
 		"endurance": [88, 102], "pool_branches": 4, "price": 95,
-		"right_hand": "spear", "chest": "gambeson", "head": "helmet",
+		"right_hand": "spear", "weapons": ["spear", "axe"], "chest": "gambeson", "head": "helmet",
 		"branches": ["spears", "shields", "vanguard"],
-		"where": {"village": 1, "town": 2, "city": 2},
+		"where": {"village": 1, "town": 1, "city": 1},
 	},
-	"militiaman": {
-		"name": "Militiaman", "name_female": "Militiawoman", "plural": "Militia",
-		"desc": "Stood guard on their town's walls. Holds a line and keeps a cool head.",
+	"watchman": {
+		"name": "Watchman", "name_female": "Watchwoman", "plural": "Watchmen",
+		"desc": "Walked a town's walls at night with a lantern and a spear. Holds a line and keeps a cool head.",
 		"stats": {"max_hp": [36, 46], "melee_skill": [50, 58], "ranged_skill": [25, 35], "melee_defense": [8, 14],
 			"ranged_defense": [5, 11], "initiative": [95, 108], "resolve": [38, 48]},
 		"bonus": {"melee_defense": 2},
@@ -2243,32 +2286,32 @@ const BACKGROUNDS := {
 		"branches": ["maces", "light_armor", "veteran"],
 		"where": {"village": 1, "town": 1, "city": 2},
 	},
-	"retired_mercenary": {
-		"name": "Retired mercenary", "plural": "Retired mercenaries",
-		"desc": "Fought for coin in a dozen wars, then tried to settle down. It did not take.",
+	"border_veteran": {
+		"name": "Border veteran", "plural": "Border veterans",
+		"desc": "Held the marches against the orcs, year after year, then tried to settle down. It did not take.",
 		"stats": {"max_hp": [38, 48], "melee_skill": [60, 68], "ranged_skill": [25, 35], "melee_defense": [10, 16],
 			"ranged_defense": [8, 14], "initiative": [100, 112], "resolve": [45, 55]},
 		"prowess": {"melee_skill": 2, "melee_defense": 2, "resolve": 2},
 		"endurance": [85, 100], "pool_branches": 5, "price": 150,
-		"right_hand": "sword", "weapons": ["sword", "spear", "axe"], "chest": "leather_armor", "head": "helmet",
+		"right_hand": "spear", "weapons": ["spear", "axe"], "chest": "leather_armor", "head": "helmet",
 		"shield_chance": 0.6,
-		"branches": ["swords", "shields", "veteran"],
+		"branches": ["spears", "shields", "veteran"],
 		"where": {"village": 1, "town": 2, "city": 3},
 	},
-	"squire": {
-		"name": "Squire", "plural": "Squires",
-		"desc": "Served a knight and learned the sword in the yard. Never got the spurs.",
-		"stats": {"max_hp": [38, 48], "melee_skill": [58, 66], "ranged_skill": [25, 35], "melee_defense": [10, 16],
-			"ranged_defense": [8, 14], "initiative": [105, 115], "resolve": [45, 55]},
-		"prowess": {"melee_skill": 3, "melee_defense": 2, "initiative": 2},
-		"endurance": [88, 103], "pool_branches": 5, "price": 170,
-		"right_hand": "sword", "chest": "leather_armor", "head": "helmet", "left_hand": "wooden_shield",
-		"branches": ["swords", "shields", "vanguard"],
+	"castle_guard": {
+		"name": "Castle guard", "plural": "Castle guards",
+		"desc": "Stood at a lord's gate in all weathers, until they asked for more pay. Hard to move, hard to scare.",
+		"stats": {"max_hp": [38, 48], "melee_skill": [55, 63], "ranged_skill": [25, 35], "melee_defense": [12, 18],
+			"ranged_defense": [8, 14], "initiative": [98, 110], "resolve": [48, 58]},
+		"prowess": {"melee_defense": 3, "resolve": 2, "melee_skill": 2},
+		"endurance": [88, 103], "pool_branches": 5, "price": 160,
+		"right_hand": "spear", "chest": "gambeson", "head": "helmet", "left_hand": "wooden_shield",
+		"branches": ["spears", "shields", "vanguard"],
 		"where": {"town": 1, "city": 2},
 	},
-	"sellsword": {
-		"name": "Sellsword", "plural": "Sellswords",
-		"desc": "A professional soldier between contracts. Expensive, and worth it.",
+	"free_lance": {
+		"name": "Free lance", "plural": "Free lances",
+		"desc": "Fights for whoever pays, and has for years. Expensive, and worth it.",
 		"stats": {"max_hp": [42, 52], "melee_skill": [64, 72], "ranged_skill": [30, 40], "melee_defense": [13, 19],
 			"ranged_defense": [10, 16], "initiative": [105, 115], "resolve": [50, 60]},
 		"bonus": {"resolve": 5},
@@ -2277,56 +2320,203 @@ const BACKGROUNDS := {
 		"right_hand": "sword", "weapons": ["sword", "axe", "spear"], "chest": "chainmail", "head": "helmet",
 		"shield_chance": 0.7,
 		"branches": ["swords", "heavy_armor", "veteran"],
-		"where": {"town": 1, "city": 2},
+		"where": {"city": 2},
 	},
-	"gravedigger": {
-		"name": "Gravedigger", "plural": "Gravediggers",
-		"desc": "Buried the dead of plague and war. Nothing on a battlefield frightens them any more.",
+	"barrow_warden": {
+		"name": "Barrow-warden", "plural": "Barrow-wardens",
+		"desc": "Kept the old mounds shut, and what sleeps in them asleep. Nothing on a battlefield frightens them any more.",
+		"perk": "+10 Resolve against the undead.", "place": {"undead": {"resolve": 10}},
 		"stats": {"max_hp": [36, 46], "melee_skill": [42, 52], "ranged_skill": [20, 30], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [90, 102], "resolve": [50, 62]},
 		"prowess": {"resolve": 3, "max_hp": 2},
-		"endurance": [90, 105], "pool_branches": 3, "price": 55,
-		"right_hand": "club",
+		"endurance": [90, 105], "pool_branches": 3, "price": 60,
+		"right_hand": "club", "head": "hood",
 		"branches": ["maces", "survivor", "veteran"],
-		"where": {"village": 2, "town": 2, "city": 2},
+		"where": {"village": 1, "town": 1, "city": 1}, "regions": ["north"],
 	},
-	"pit_fighter": {
-		"name": "Pit fighter", "plural": "Pit fighters",
-		"desc": "Fought for the crowd's coin in the pits. Hard to put down, and it shows.",
+	"fair_champion": {
+		"name": "Fair champion", "plural": "Fair champions",
+		"desc": "Won the wrestling at every fair for ten leagues around. Hard to put down, and it shows.",
 		"stats": {"max_hp": [42, 52], "melee_skill": [58, 66], "ranged_skill": [20, 30], "melee_defense": [6, 12],
 			"ranged_defense": [3, 9], "initiative": [100, 112], "resolve": [40, 50]},
 		"prowess": {"melee_skill": 3, "max_hp": 2, "melee_defense": 2, "endurance": 2},
 		"endurance": [95, 110], "pool_branches": 4, "price": 130,
-		"right_hand": "sword", "weapons": ["sword", "axe", "club"],
-		"branches": ["swords", "duelist", "vanguard"],
-		"where": {"town": 2, "city": 3},
+		"right_hand": "club", "weapons": ["club", "axe"],
+		"branches": ["maces", "duelist", "vanguard"],
+		"where": {"town": 2, "city": 2},
 	},
-	"poacher": {
-		"name": "Poacher", "plural": "Poachers",
-		"desc": "Took the lord's deer by moonlight. A sure shot and a light step.",
+	"trapper": {
+		"name": "Trapper", "plural": "Trappers",
+		"desc": "Set snares in the snow and the deep woods, and never asked whose woods they were. A sure shot who does not tire.",
 		"stats": {"max_hp": [32, 42], "melee_skill": [42, 52], "ranged_skill": [52, 64], "melee_defense": [0, 6],
-			"ranged_defense": [6, 12], "initiative": [108, 120], "resolve": [30, 40]},
-		"prowess": {"ranged_skill": 3, "initiative": 3},
-		"endurance": [88, 103], "pool_branches": 4, "price": 85,
+			"ranged_defense": [6, 12], "initiative": [104, 116], "resolve": [32, 42]},
+		"prowess": {"ranged_skill": 3, "endurance": 2, "initiative": 1},
+		"endurance": [93, 108], "pool_branches": 4, "price": 85,
 		"right_hand": "bow", "weapons": ["bow", "crossbow"], "head": "hood",
 		"branches": ["bows", "footwork", "skirmisher"],
-		"where": {"village": 4, "town": 1},
+		"where": {"village": 2, "town": 1}, "regions": ["north"],
 	},
-	"caravan_hand": {
-		"name": "Caravan hand", "plural": "Caravan hands",
-		"desc": "Drove wagons from town to town and saw off more than one ambush.",
+	"drover": {
+		"name": "Drover", "plural": "Drovers",
+		"desc": "Walked herds and wagons from market to market and saw off more than one ambush.",
 		"stats": {"max_hp": [36, 46], "melee_skill": [48, 56], "ranged_skill": [30, 40], "melee_defense": [3, 9],
-			"ranged_defense": [3, 9], "initiative": [100, 112], "resolve": [38, 48]},
-		"prowess": {"initiative": 2, "resolve": 2, "max_hp": 2, "endurance": 1},
-		"endurance": [90, 105], "pool_branches": 4, "price": 70,
-		"right_hand": "spear", "weapons": ["spear", "club", "dagger"], "chest": "gambeson",
+			"ranged_defense": [3, 9], "initiative": [102, 114], "resolve": [36, 46]},
+		"prowess": {"endurance": 3, "initiative": 2, "max_hp": 1},
+		"endurance": [95, 110], "pool_branches": 4, "price": 70,
+		"right_hand": "spear", "weapons": ["spear", "club"], "chest": "gambeson",
 		"branches": ["spears", "light_armor", "leadership"],
-		"where": {"village": 1, "town": 3, "city": 3},
+		"where": {"village": 1, "town": 2, "city": 2}, "regions": ["south", "desert"],
+	},
+	# ---- Step 22b: the regions' and races' own ("only": found nowhere else).
+	"charcoal_burner": {
+		"name": "Charcoal burner", "plural": "Charcoal burners",
+		"desc": "Lived by the smoking heaps in the Heartlands' forests, a week awake at a time. Black to the elbows, and never tired.",
+		"stats": {"max_hp": [38, 48], "melee_skill": [48, 58], "ranged_skill": [20, 30], "melee_defense": [0, 6],
+			"ranged_defense": [0, 6], "initiative": [90, 104], "resolve": [34, 44]},
+		"prowess": {"endurance": 3, "max_hp": 3, "melee_skill": 1},
+		"endurance": [97, 112], "pool_branches": 3, "price": 65,
+		"right_hand": "woodcutter_axe",
+		"branches": ["axes", "survivor", "vanguard"],
+		"where": {"village": 2, "town": 1, "city": 1}, "regions": ["heartlands"], "only": true,
+	},
+	"tunnel_digger": {
+		"name": "Tunnel-digger", "plural": "Tunnel-diggers",
+		"desc": "Cut galleries under the mountains by lamplight. Built like a pit prop, at home on broken ground.",
+		"perk": "On hills, walking costs them no fatigue.", "place": {"hills": {"no_step_fatigue": 1}},
+		"stats": {"max_hp": [42, 52], "melee_skill": [50, 60], "ranged_skill": [18, 28], "melee_defense": [3, 9],
+			"ranged_defense": [0, 6], "initiative": [86, 98], "resolve": [38, 48]},
+		"prowess": {"max_hp": 3, "endurance": 3, "melee_skill": 1},
+		"endurance": [97, 112], "pool_branches": 4, "price": 95,
+		"right_hand": "hammer",
+		"branches": ["maces", "heavy_armor", "survivor"],
+		"where": {"village": 1, "town": 1, "city": 1}, "regions": ["north"], "races": ["dwarf"], "only": true,
+	},
+	"stone_keeper": {
+		"name": "Stone-keeper", "plural": "Stone-keepers",
+		"desc": "Tended the standing stones of the West, and left the Fair Folk their milk and their silence.",
+		"perk": "Knows the old ways: opens choices in the events of folklore.",
+		"stats": {"max_hp": [32, 42], "melee_skill": [42, 52], "ranged_skill": [25, 35], "melee_defense": [3, 9],
+			"ranged_defense": [3, 9], "initiative": [95, 108], "resolve": [52, 62]},
+		"prowess": {"resolve": 4, "melee_defense": 1},
+		"endurance": [84, 98], "pool_branches": 4, "price": 75,
+		"right_hand": "club", "head": "hood",
+		"branches": ["maces", "light_armor", "leadership"],
+		"where": {"village": 2, "town": 1, "city": 1}, "regions": ["west"], "races": ["elf"], "only": true,
+	},
+	"bargeman": {
+		"name": "Bargeman", "name_female": "Bargewoman", "plural": "Bargemen",
+		"desc": "Poled boats down the great rivers of the East. Stands where the deck moves and does not fall.",
+		"stats": {"max_hp": [40, 50], "melee_skill": [48, 57], "ranged_skill": [25, 35], "melee_defense": [6, 12],
+			"ranged_defense": [0, 6], "initiative": [94, 107], "resolve": [34, 44]},
+		"prowess": {"max_hp": 3, "melee_defense": 3},
+		"endurance": [90, 105], "pool_branches": 4, "price": 75,
+		"right_hand": "spear",
+		"branches": ["spears", "vanguard", "survivor"],
+		"where": {"village": 1, "town": 2, "city": 2}, "regions": ["east"], "only": true,
+	},
+	"steppe_runner": {
+		"name": "Steppe runner", "plural": "Steppe runners",
+		"desc": "Carried word and loosed arrows across the grass sea. Gone before the dust settles.",
+		"stats": {"max_hp": [32, 42], "melee_skill": [42, 52], "ranged_skill": [52, 64], "melee_defense": [0, 6],
+			"ranged_defense": [5, 11], "initiative": [112, 125], "resolve": [32, 42]},
+		"prowess": {"initiative": 3, "ranged_skill": 3},
+		"endurance": [90, 105], "pool_branches": 4, "price": 95,
+		"right_hand": "bow",
+		"branches": ["bows", "footwork", "skirmisher"],
+		"where": {"village": 1, "town": 1, "city": 1}, "regions": ["east"], "races": ["centaur"], "only": true,
+	},
+	"cliff_lookout": {
+		"name": "Cliff lookout", "plural": "Cliff lookouts",
+		"desc": "Watched sea and valley from a ledge no one else could reach. Misses nothing, and is rarely hit.",
+		"perk": "Sees ambushes coming (opens a choice in some events).",
+		"stats": {"max_hp": [30, 40], "melee_skill": [40, 50], "ranged_skill": [50, 61], "melee_defense": [0, 6],
+			"ranged_defense": [12, 19], "initiative": [108, 121], "resolve": [32, 42]},
+		"prowess": {"ranged_defense": 3, "initiative": 3, "ranged_skill": 1},
+		"endurance": [84, 98], "pool_branches": 4, "price": 90,
+		"right_hand": "bow", "head": "hood",
+		"branches": ["bows", "light_armor", "footwork"],
+		"where": {"village": 1, "town": 1, "city": 1}, "regions": ["west"], "races": ["winged"], "only": true,
+	},
+	"vineyard_hand": {
+		"name": "Vineyard hand", "plural": "Vineyard hands",
+		"desc": "Cut vines on the southern terraces from first light to last. Good with a blade, and in no hurry.",
+		"stats": {"max_hp": [36, 46], "melee_skill": [48, 58], "ranged_skill": [25, 35], "melee_defense": [0, 6],
+			"ranged_defense": [0, 6], "initiative": [94, 107], "resolve": [32, 42]},
+		"prowess": {"endurance": 4, "melee_skill": 2},
+		"endurance": [98, 113], "pool_branches": 3, "price": 60,
+		"right_hand": "cleaver",
+		"branches": ["axes", "light_armor", "survivor"],
+		"where": {"village": 2, "town": 1, "city": 1}, "regions": ["south"], "only": true,
+	},
+	"salt_boiler": {
+		"name": "Salt-boiler", "plural": "Salt-boilers",
+		"desc": "Boiled brine on the Desert's coast, between the fire and the sun. Tough as old rope, and hates the cold.",
+		"perk": "In snow: -5 Initiative and -5 Resolve.", "place": {"snow": {"initiative": -5, "resolve": -5}},
+		"stats": {"max_hp": [41, 51], "melee_skill": [48, 58], "ranged_skill": [20, 30], "melee_defense": [0, 6],
+			"ranged_defense": [0, 6], "initiative": [92, 105], "resolve": [36, 46]},
+		"prowess": {"max_hp": 3, "endurance": 3},
+		"endurance": [97, 112], "pool_branches": 3, "price": 65,
+		"right_hand": "club",
+		"branches": ["maces", "survivor", "vanguard"],
+		"where": {"village": 2, "town": 1, "city": 1}, "regions": ["desert"], "only": true,
+	},
+	"mummer": {
+		"name": "Mummer", "plural": "Mummers",
+		"desc": "Juggled, tumbled and told lies in every market square. Fights as they dance: somewhere else.",
+		"perk": "Each night at camp, +2 mood to everyone who is less than Content.",
+		"stats": {"max_hp": [30, 40], "melee_skill": [42, 52], "ranged_skill": [32, 42], "melee_defense": [4, 10],
+			"ranged_defense": [4, 10], "initiative": [112, 125], "resolve": [32, 42]},
+		"prowess": {"initiative": 4, "melee_defense": 1},
+		"endurance": [86, 100], "pool_branches": 4, "price": 80,
+		"right_hand": "dagger",
+		"branches": ["daggers", "footwork", "leadership"],
+		"where": {"village": 1, "town": 2, "city": 2},
+	},
+	"herbalist": {
+		"name": "Herbalist", "plural": "Herbalists",
+		"desc": "Knew every root in the wood, and which of them to keep away from children. Calm hands.",
+		"perk": "Tends the company: wounds and injuries heal a quarter faster (one herbalist is enough).",
+		"stats": {"max_hp": [30, 40], "melee_skill": [38, 48], "ranged_skill": [28, 38], "melee_defense": [0, 6],
+			"ranged_defense": [0, 6], "initiative": [95, 108], "resolve": [46, 56]},
+		"prowess": {"resolve": 3, "initiative": 1},
+		"endurance": [82, 96], "pool_branches": 4, "price": 85,
+		"right_hand": "dagger", "head": "hood",
+		"branches": ["daggers", "light_armor", "survivor"],
+		"where": {"village": 2, "town": 1},
 	},
 }
 
 ## Old saves: the class a company member had becomes this background (step 12a), stats kept.
-const OLD_CLASS_BACKGROUNDS := {"swordsman": "retired_mercenary", "spearman": "retired_mercenary", "archer": "hunter"}
+const OLD_CLASS_BACKGROUNDS := {"swordsman": "border_veteran", "spearman": "border_veteran", "archer": "hunter"}
+
+
+## Step 22b: the backgrounds that went (too like another game's), and the one of our world each became in a save of
+## before (save version 32): who they are changes name, their stats, traits, gear and skills stay.
+const OLD_BACKGROUNDS := {"beggar": "rat_catcher", "gravedigger": "barrow_warden", "caravan_hand": "drover",
+	"pit_fighter": "fair_champion", "retired_mercenary": "border_veteran", "squire": "castle_guard",
+	"sellsword": "free_lance", "raider": "reaver", "deserter": "turncloak", "poacher": "trapper",
+	"militiaman": "watchman"}
+## Step 22b: a background turns up this many times as often in its own region, or among its own race.
+const HOME_MULT := 4
+## Step 22b, the starting company: two different people who have fought (START_FIGHTERS, and the region's own in
+## START_REGION_FIGHTERS), a watchman, and one of the region's people (START_OWN).
+const START_FIGHTERS := ["border_veteran", "fair_champion", "castle_guard"]
+const START_REGION_FIGHTERS := {"north": ["reaver"]}
+const START_OWN := {"heartlands": ["charcoal_burner", "hunter"], "north": ["trapper", "barrow_warden", "tunnel_digger"],
+	"west": ["stone_keeper", "cliff_lookout"], "east": ["bargeman", "steppe_runner"], "south": ["vineyard_hand", "drover"],
+	"desert": ["salt_boiler", "drover"]}
+
+
+## The backgrounds of a company that starts in this region (WorldNames.REGION_KEYS): see START_FIGHTERS.
+static func roll_start_company(region_key: String, rng: RandomNumberGenerator) -> Array:
+	var fighters: Array = START_FIGHTERS + START_REGION_FIGHTERS.get(region_key, [])
+	var out: Array = []
+	for i in 2:
+		out.append(fighters.pop_at(rng.randi() % fighters.size()))
+	out.append("watchman")
+	var own: Array = START_OWN.get(region_key, START_OWN["heartlands"])
+	out.append(own[rng.randi() % own.size()])
+	return out
 
 
 static func background(id: String) -> Dictionary:
@@ -2343,16 +2533,26 @@ static func background_name(id: String, female := false) -> String:
 	return Loc.t(str(b["name"]))
 
 
-## Picks the background of a new tavern recruit, by the settlement kind's weights ("where").
-static func roll_background(kind: String, rng: RandomNumberGenerator) -> String:
+## How likely a background is in the tavern of this kind of settlement ("where"), region (WorldNames.REGION_KEYS) and
+## for a recruit of this race: HOME_MULT times as often at home, never elsewhere for an "only" one (step 22b).
+static func background_weight(id: String, kind: String, region_key := "", race_id := "human") -> int:
+	var b := background(id)
+	var weight := int(b.get("where", {}).get(kind, 0))
+	if b.get("regions", []).has(region_key) or b.get("races", []).has(race_id):
+		return weight * HOME_MULT
+	return 0 if bool(b.get("only", false)) else weight
+
+
+## Picks the background of a new tavern recruit, by background_weight.
+static func roll_background(kind: String, rng: RandomNumberGenerator, region_key := "", race_id := "human") -> String:
 	var total := 0
 	for id in BACKGROUNDS:
-		total += int(BACKGROUNDS[id].get("where", {}).get(kind, 0))
+		total += background_weight(id, kind, region_key, race_id)
 	if total <= 0:
 		return "farmer"
 	var roll := rng.randi() % total
 	for id in BACKGROUNDS:
-		roll -= int(BACKGROUNDS[id].get("where", {}).get(kind, 0))
+		roll -= background_weight(id, kind, region_key, race_id)
 		if roll < 0:
 			return id
 	return "farmer"

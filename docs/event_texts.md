@@ -90,7 +90,7 @@ marca de uma bota.
 
 **Choices**
 
-1. **[Hunter or Poacher] {name} follows the tracks.** / **[Caçador ou Caçador furtivo] {name} segue os
+1. **[Hunter or Trapper] {name} follows the tracks.** / **[Caçador ou Armadilheiro] {name} segue os
    rastros.**
    - *70%*: {name} comes back at dusk with the stag across their shoulders. That night the company eats like lords.
      / {name} volta ao anoitecer com o cervo nos ombros. Naquela noite a companhia come como nobres.
@@ -222,7 +222,7 @@ ninguém mais lembra. A história cresce a cada vez que é contada. Ainda assim,
      / A fogueira já está baixa quando termina a última história. De manhã os mais novos estão lentos, mas ficam
      um pouco mais eretos.
      → every member of level 3 or less: +25 XP; everyone: mood +3; 0.1 days lost.
-2. **[Retired mercenary] {name2} gets them up for drills instead.** / **[Mercenário aposentado] {name2} os põe
+2. **[Border veteran] {name2} gets them up for drills instead.** / **[Veterano da fronteira] {name2} os põe
    para treinar em vez disso.**
    - "Stories don't block a spear," says {name2}, and has them on their feet with sticks until the fire dies.
      They hate it. They learn.
@@ -296,7 +296,7 @@ muito magra, e muito boa em andar exatamente no seu passo.
    - The child stares at the coins, then runs. A woman at a stall saw it, and nods to you.
      / A criança encara as moedas e sai correndo. Uma mulher numa barraca viu, e acena para vocês.
      → -15 gold; reputation +4 with {settlement}; everyone: mood +2.
-3. **[Beggar] {name} knows this game.** / **[Mendigo] {name} conhece esse jogo.**
+3. **[Rat-catcher] {name} knows this game.** / **[Caçador de ratos] {name} conhece esse jogo.**
    - {name} crouches and asks the child a few quiet questions. A man takes the begging children's coins at the end
      of each day. {name} takes the child to the temple, and has a word with the town watch about the man.
      / {name} se agacha e faz à criança algumas perguntas baixinho. Um homem recolhe as moedas das crianças
@@ -322,7 +322,7 @@ no chão.
 
 **Choices**
 
-1. **[Pit fighter] {name2} stands up.** / **[Lutador de arena] {name2} se levanta.**
+1. **[Fair champion] {name2} stands up.** / **[Campeão de feira] {name2} se levanta.**
    - *80%*: It is over in three blows, and the first two are the bully's. The room cheers, and the bets come {name2}'s
      way.
      / Acaba em três golpes, e os dois primeiros são do valentão. O salão comemora, e as apostas vão para {name2}.
@@ -763,7 +763,7 @@ frente de todo mundo. Já está juntando gente.
      / Acaba rápido, e não do jeito que a companhia esperava. {recruit} ajuda {name} a levantar, faz uma reverência
      para a multidão e vai embora.
      → {name}: `swollen_eye`, mood -6.
-2. **[Pit fighter] {name2} steps into the ring.** / **[Lutador de arena] {name2} entra na roda.**
+2. **[Fair champion] {name2} steps into the ring.** / **[Campeão de feira] {name2} entra na roda.**
    - As choice 1, with {name2}'s Attack and a little more (the pits teach dirty tricks); a win also gives
      reputation +3 with {settlement}: the crowd loved it.
      / Como a escolha 1, com o Ataque de {name2} e um pouco mais (a arena ensina truques sujos); a vitória também dá
@@ -821,8 +821,8 @@ pequena e cinzenta agachada no peito de {name}, sorrindo, pesada como uma pedra 
    - Something hisses in the dark beyond the fire. {name} sighs and sleeps like a child.
      / Alguma coisa sibila no escuro além da fogueira. {name} suspira e dorme como criança.
      → {name}: mood +2; {name2}: mood +4; everyone: mood +2.
-4. **[Gravedigger] {name2} knows the old ways: a knife under the head, a broom across the threshold.** /
-   **[Coveiro] {name2} conhece os modos antigos: uma faca debaixo da cabeça, uma vassoura atravessada na
+4. **[Barrow-warden] {name2} knows the old ways: a knife under the head, a broom across the threshold.** /
+   **[Guardião dos túmulos] {name2} conhece os modos antigos: uma faca debaixo da cabeça, uma vassoura atravessada na
    entrada.**
    - *85%*: There is no threshold, so {name2} lays a spear across the way into the camp. It works.
      / Não há entrada, então {name2} deita uma lança atravessada no caminho do acampamento. Funciona.
@@ -1091,7 +1091,7 @@ Swords, Spears or Axes) if {name} lacks it.*
      others."
      / O velho conta as moedas duas vezes e põe na mão de {name}. — Pelas aulas que você vai dar aos outros.
      → -{price} gold; {recruit} joins; {name}: mood +5.
-2. **[Squire] or [Retired mercenary] {name2} knows his name.** / **[Escudeiro] ou [Mercenário aposentado] {name2}
+2. **[Castle guard] or [Border veteran] {name2} knows his name.** / **[Guarda de castelo] ou [Veterano da fronteira] {name2}
    conhece o nome dele.**
    - {name2} goes red and bows, and tells the company who he was. He laughs: "That was a long time ago. Fine: I
      will march for my keep."
@@ -1456,7 +1456,7 @@ apontada para o chão, mas não muito longe dele.
    - *60%*: The crossbow comes up.
      / A besta se ergue.
      → a fight: 3 `raider`, 1 `raider_archer`.
-3. **[Militiaman] {name2} asks which lord, exactly.** / **[Miliciano] {name2} pergunta qual senhor, exatamente.**
+3. **[Watchman] {name2} asks which lord, exactly.** / **[Vigia] {name2} pergunta qual senhor, exatamente.**
    - {name2} asks the lord's name, and his steward's, and the name of the reeve of the next village. The answers get
      shorter. The log rolls aside, and the men are gone before the company is across.
      / {name2} pergunta o nome do senhor, e o do intendente, e o do capataz da próxima aldeia. As respostas vão
@@ -1565,7 +1565,7 @@ dele. Quando {name} passa embaixo, ele vira a cabeça e diz, bem claro: — {nam
    - It flies off, laughing, and the company walks on faster than before.
      / Ele voa embora, rindo, e a companhia segue mais depressa do que antes.
      → everyone: mood -1.
-3. **[Gravedigger] {name2} cuts the man down and buries him.** / **[Coveiro] {name2} desce o homem da forca e o
+3. **[Barrow-warden] {name2} cuts the man down and buries him.** / **[Guardião dos túmulos] {name2} desce o homem da forca e o
    enterra.**
    - {name2} digs quickly and well. When it is done the crow drops to the fresh earth, says "Thank you," and tells
      {name2} where the hanged man's friends are camped.
@@ -1680,7 +1680,7 @@ pelo pão. Por favor. Eles não estão longe.
    - He runs. Nobody asks what happened to him.
      / Ele corre. Ninguém pergunta o que aconteceu com ele.
      → everyone: mood +1.
-4. **[Deserter] {name2} knows what this is.** / **[Desertor] {name2} sabe o que é isso.**
+4. **[Turncloak] {name2} knows what this is.** / **[Vira-casaca] {name2} sabe o que é isso.**
    - {name2} pulls the boy's tabard off, gives him a spare cloak, and teaches him to stand like a mercenary in the
      time it takes the riders to come up the road.
      / {name2} tira a túnica do rapaz, dá a ele uma capa sobrando, e o ensina a ficar de pé como mercenário no tempo
@@ -1879,7 +1879,7 @@ reaches for it, it hums, very low, like a bee in a jar.
    - The humming follows the company for a mile, and then stops.
      / O zumbido segue a companhia por uma milha, e depois para.
      → nothing.
-3. **[Gravedigger] {name2} says to leave it, and buries it.** / **[Coveiro] {name2} diz para deixar, e enterra a
+3. **[Barrow-warden] {name2} says to leave it, and buries it.** / **[Guardião dos túmulos] {name2} diz para deixar, e enterra a
    espada.**
    - {name2} buries it deep, point down, and says the words. The hum stops under the earth.
      / {name2} enterra a espada bem fundo, de ponta para baixo, e diz as palavras. O zumbido para debaixo da terra.
@@ -2044,7 +2044,7 @@ escada descendo para o escuro. O ar que sobe cheira a poeira e bronze.
    - The company rolls stones against the door. Somewhere below, something knocks, once.
      / A companhia rola pedras contra a porta. Em algum lugar lá embaixo, alguma coisa bate, uma vez.
      → everyone: mood -1.
-3. **[Gravedigger] {name2} goes down alone, and quietly.** / **[Coveiro] {name2} desce sozinh{2:o|a}, e em
+3. **[Barrow-warden] {name2} goes down alone, and quietly.** / **[Guardião dos túmulos] {name2} desce sozinh{2:o|a}, e em
    silêncio.**
    - {name2} knows how to take from the dead without waking them.
      / {name2} sabe tirar dos mortos sem acordá-los.

@@ -40,7 +40,7 @@ const MAP_H := 8
 const NO_CELL := Vector2i(-1000, -1000)
 
 ## The standalone battle's company: backgrounds, as a new campaign would hire them.
-const PLAYER_ARMY := ["sellsword", "retired_mercenary", "militiaman", "squire", "hunter"]
+const PLAYER_ARMY := ["free_lance", "border_veteran", "watchman", "castle_guard", "hunter"]
 ## Race of each member of PLAYER_ARMY (in the standalone battle, to see all of them in action).
 const PLAYER_RACES := ["dwarf", "human", "centaur", "winged", "elf"]
 const ENEMY_ARMY := ["raider", "raider", "raider", "raider_archer", "raider_archer", "raider_chief"]
@@ -542,6 +542,10 @@ func _set_trait_place(terrain_kind: String) -> void:
 	var place: Array = [climate, terrain_kind]
 	if faction == "undead":
 		place.append("undead")
+	elif faction == "goblins":
+		place.append("goblins")  # step 22b: the Rat-catcher's
+	elif GameData.BEAST_FACTIONS.has(faction):
+		place.append("beasts")
 	elif GameData.PEOPLE_FACTIONS.has(faction):
 		place.append("people")
 	Combatant.battle_place = place

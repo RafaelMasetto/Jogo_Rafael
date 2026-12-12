@@ -4505,15 +4505,6 @@ msgstr "Pastores"
 msgid "Kept the flock from wolves on the hills. Light on their feet, used to long watches."
 msgstr "Guardou o rebanho dos lobos nas colinas. Pés leves e longas vigílias nas costas."
 
-msgid "Beggar"
-msgstr "Mendigo"
-
-msgid "Beggars"
-msgstr "Mendigos"
-
-msgid "Lived on scraps in the gutter. Cheap, frail and easily frightened."
-msgstr "Viveu de restos na sarjeta. Custa pouco, é frágil e se assusta à toa."
-
 msgid "Thief"
 msgstr "Ladrão"
 
@@ -4526,15 +4517,6 @@ msgstr "Abriu fechaduras e bolsos nos becos. Ágil e difícil de encurralar."
 msgid "Robbed travellers on the roads. Knows how to fight dirty."
 msgstr "Roubava viajantes nas estradas. Sabe lutar sujo."
 
-msgid "Deserter"
-msgstr "Desertor"
-
-msgid "Deserters"
-msgstr "Desertores"
-
-msgid "Ran from a lord's army. Trained to fight, but quick to lose heart."
-msgstr "Fugiu do exército de um senhor. Tem treino para lutar, mas perde a coragem depressa."
-
 msgid "Stood guard on their town's walls. Holds a line and keeps a cool head."
 msgstr "Montou guarda nas muralhas da sua cidade. Segura uma linha e mantém a cabeça fria."
 
@@ -4546,30 +4528,6 @@ msgstr "Monges"
 
 msgid "Left the cloister for the road. Unshakable faith, little else."
 msgstr "Trocou o claustro pela estrada. Fé inabalável, e pouco mais."
-
-msgid "Retired mercenary"
-msgstr "Mercenário aposentado"
-
-msgid "Retired mercenaries"
-msgstr "Mercenários aposentados"
-
-msgid "Fought for coin in a dozen wars, then tried to settle down. It did not take."
-msgstr "Lutou por moedas em uma dúzia de guerras e tentou sossegar. Não deu certo."
-
-msgid "Squire"
-msgstr "Escudeiro"
-
-msgid "Squires"
-msgstr "Escudeiros"
-
-msgid "Served a knight and learned the sword in the yard. Never got the spurs."
-msgstr "Serviu a um cavaleiro e aprendeu a espada no pátio. Nunca ganhou as esporas."
-
-msgid "Sellsword"
-msgstr "Espada de aluguel"
-
-msgid "A professional soldier between contracts. Expensive, and worth it."
-msgstr "Um soldado de ofício entre contratos. Caro, e vale cada moeda."
 
 msgctxt "female"
 msgid "Farmer"
@@ -4600,32 +4558,12 @@ msgid "Shepherdess"
 msgstr "Pastora"
 
 msgctxt "female"
-msgid "Beggar"
-msgstr "Mendiga"
-
-msgctxt "female"
 msgid "Thief"
 msgstr "Ladra"
 
 msgctxt "female"
-msgid "Deserter"
-msgstr "Desertora"
-
-msgctxt "female"
 msgid "Nun"
 msgstr "Freira"
-
-msgctxt "female"
-msgid "Retired mercenary"
-msgstr "Mercenária aposentada"
-
-msgctxt "female"
-msgid "Squire"
-msgstr "Escudeira"
-
-msgctxt "female"
-msgid "Sellsword"
-msgstr "Espada de aluguel"
 
 # ---- Traits (step 12b, GameData.TRAITS)
 
@@ -4806,58 +4744,6 @@ msgstr "Vida %s · Ataque %s · Defesa %s · Pontaria %s · Iniciativa %s · Arm
 
 msgid "Only someone of another background or race can learn this."
 msgstr "Só alguém de outra origem ou raça pode aprender isto."
-
-msgid "Gravedigger"
-msgstr "Coveiro"
-
-msgid "Gravediggers"
-msgstr "Coveiros"
-
-msgid "Buried the dead of plague and war. Nothing on a battlefield frightens them any more."
-msgstr "Enterrou os mortos da peste e da guerra. Nada num campo de batalha assusta mais."
-
-msgid "Pit fighter"
-msgstr "Lutador de arena"
-
-msgid "Pit fighters"
-msgstr "Lutadores de arena"
-
-msgid "Fought for the crowd's coin in the pits. Hard to put down, and it shows."
-msgstr "Lutou nas arenas pelas moedas da multidão. Difícil de derrubar, e dá para ver."
-
-msgid "Poacher"
-msgstr "Caçador furtivo"
-
-msgid "Poachers"
-msgstr "Caçadores furtivos"
-
-msgid "Took the lord's deer by moonlight. A sure shot and a light step."
-msgstr "Abatia os cervos do senhor ao luar. Tiro certeiro e passo leve."
-
-msgid "Caravan hand"
-msgstr "Carreteiro"
-
-msgid "Caravan hands"
-msgstr "Carreteiros"
-
-msgid "Drove wagons from town to town and saw off more than one ambush."
-msgstr "Conduziu carroças de cidade em cidade e repeliu mais de uma emboscada."
-
-msgctxt "female"
-msgid "Gravedigger"
-msgstr "Coveira"
-
-msgctxt "female"
-msgid "Pit fighter"
-msgstr "Lutadora de arena"
-
-msgctxt "female"
-msgid "Poacher"
-msgstr "Caçadora furtiva"
-
-msgctxt "female"
-msgid "Caravan hand"
-msgstr "Carreteira"
 
 msgid "-1 damage with every blow."
 msgstr "-1 de dano em todo golpe."
@@ -5106,17 +4992,8 @@ msgstr "Braço temperado"
 msgid "+2 damage with every blow."
 msgstr "+2 de dano em todo golpe."
 
-msgid "Watchman"
-msgstr "Vigia"
-
 msgid "Wolf chaser"
 msgstr "Espanta-lobos"
-
-msgid "Gutter survivor"
-msgstr "Sobrevivente da sarjeta"
-
-msgid "Nothing to lose"
-msgstr "Nada a perder"
 
 msgid "Light fingers"
 msgstr "Dedos leves"
@@ -5169,14 +5046,8 @@ msgstr "+5 para acertar em todo ataque."
 msgid "Seen it all"
 msgstr "Já viu de tudo"
 
-msgid "Yard training"
-msgstr "Treino no pátio"
-
 msgid "+3 to hit and +3 Defense."
 msgstr "+3 para acertar e +3 de Defesa."
-
-msgid "Knightly bearing"
-msgstr "Porte de cavaleiro"
 
 msgid "Allies next to them get +5 Defense."
 msgstr "Aliados ao seu lado ganham +5 de Defesa."
@@ -6208,8 +6079,8 @@ msgid "{name2} steps into the ring."
 msgstr "{name2} entra na roda."
 
 #. data table: event (Events.EVENTS)
-msgid "{name2} fights dirty, the way the pits teach, and {recruit} ends up in the mud, laughing. \"Done. Where do I sign?\" The crowd loved it."
-msgstr "{name2} luta sujo, do jeito que a arena ensina, e {recruit} acaba na lama, rindo. — Fechado. Onde eu assino? A multidão adorou."
+msgid "{name2} fights dirty, the way the fairs teach, and {recruit} ends up in the mud, laughing. \"Done. Where do I sign?\" The crowd loved it."
+msgstr "{name2} luta sujo, do jeito que as feiras ensinam, e {recruit} acaba na lama, rindo. — Fechado. Onde eu assino? A multidão adorou."
 
 #. data table: event (Events.EVENTS)
 msgid "It is over quickly, and not the way anyone in the company hoped. {recruit} helps {name2} up, bows to the crowd, and walks off."
@@ -8318,3 +8189,388 @@ msgstr "{name2} conhece os modos antigos: o sapato esquerdo no pé direito, e ni
 
 msgid "{name2} walks first, shoes swapped, muttering. Nobody looks back. By noon the birches are different birches."
 msgstr "{name2} vai na frente, sapatos trocados, resmungando. Ninguém olha para trás. Ao meio-dia, as bétulas já são outras bétulas."
+
+# ---- Step 22b: backgrounds of our world (GameData.BACKGROUNDS)
+msgid "Rat-catcher"
+msgstr "Caçador de ratos"
+
+msgid "Rat-catchers"
+msgstr "Caçadores de ratos"
+
+msgctxt "female"
+msgid "Rat-catcher"
+msgstr "Caçadora de ratos"
+
+msgid "Cleared cellars and granaries with a dog and a club. Cheap, quick, and used to filth and bites."
+msgstr "Limpava porões e celeiros com um cão e um porrete. Barato, rápido e acostumado a sujeira e mordidas."
+
+msgid "+10 to hit goblins and beasts."
+msgstr "+10 para acertar goblins e feras."
+
+msgid "Reaver"
+msgstr "Pilhador"
+
+msgid "Reavers"
+msgstr "Pilhadores"
+
+msgctxt "female"
+msgid "Reaver"
+msgstr "Pilhadora"
+
+msgid "Rowed with the northern clans and took what they came for. Knows how to fight dirty."
+msgstr "Remou com os clãs do norte e tomou o que foi buscar. Sabe lutar sujo."
+
+msgid "Turncloak"
+msgstr "Vira-casaca"
+
+msgid "Turncloaks"
+msgstr "Vira-casacas"
+
+msgctxt "female"
+msgid "Turncloak"
+msgstr "Vira-casaca"
+
+msgid "Left a noble house's banner in the mud one night. Trained to fight, but quick to lose heart."
+msgstr "Largou na lama, uma noite, o estandarte de uma casa nobre. Tem treino de luta, mas perde a coragem depressa."
+
+msgid "Watchman"
+msgstr "Vigia"
+
+msgid "Watchmen"
+msgstr "Vigias"
+
+msgctxt "female"
+msgid "Watchwoman"
+msgstr "Vigia"
+
+msgid "Walked a town's walls at night with a lantern and a spear. Holds a line and keeps a cool head."
+msgstr "Percorria à noite os muros de uma cidade, com lanterna e lança. Segura a linha e mantém a cabeça fria."
+
+msgid "Border veteran"
+msgstr "Veterano da fronteira"
+
+msgid "Border veterans"
+msgstr "Veteranos da fronteira"
+
+msgctxt "female"
+msgid "Border veteran"
+msgstr "Veterana da fronteira"
+
+msgid "Held the marches against the orcs, year after year, then tried to settle down. It did not take."
+msgstr "Segurou a fronteira contra os orcs, ano após ano, e depois tentou sossegar. Não deu certo."
+
+msgid "Castle guard"
+msgstr "Guarda de castelo"
+
+msgid "Castle guards"
+msgstr "Guardas de castelo"
+
+msgctxt "female"
+msgid "Castle guard"
+msgstr "Guarda de castelo"
+
+msgid "Stood at a lord's gate in all weathers, until they asked for more pay. Hard to move, hard to scare."
+msgstr "Ficou de pé no portão de um senhor, com qualquer tempo, até pedir um soldo maior. Difícil de mover, difícil de assustar."
+
+msgid "Free lance"
+msgstr "Lança livre"
+
+msgid "Free lances"
+msgstr "Lanças livres"
+
+msgctxt "female"
+msgid "Free lance"
+msgstr "Lança livre"
+
+msgid "Fights for whoever pays, and has for years. Expensive, and worth it."
+msgstr "Luta para quem paga, e faz isso há anos. Cobra caro, e vale o preço."
+
+msgid "Barrow-warden"
+msgstr "Guardião dos túmulos"
+
+msgid "Barrow-wardens"
+msgstr "Guardiões dos túmulos"
+
+msgctxt "female"
+msgid "Barrow-warden"
+msgstr "Guardiã dos túmulos"
+
+msgid "Kept the old mounds shut, and what sleeps in them asleep. Nothing on a battlefield frightens them any more."
+msgstr "Mantinha fechados os velhos túmulos, e dormindo o que dorme neles. Nada num campo de batalha assusta mais."
+
+msgid "+10 Resolve against the undead."
+msgstr "+10 de Determinação contra os mortos-vivos."
+
+msgid "Fair champion"
+msgstr "Campeão de feira"
+
+msgid "Fair champions"
+msgstr "Campeões de feira"
+
+msgctxt "female"
+msgid "Fair champion"
+msgstr "Campeã de feira"
+
+msgid "Won the wrestling at every fair for ten leagues around. Hard to put down, and it shows."
+msgstr "Venceu a luta em todas as feiras num raio de dez léguas. Difícil de derrubar, e dá para ver."
+
+msgid "Trapper"
+msgstr "Armadilheiro"
+
+msgid "Trappers"
+msgstr "Armadilheiros"
+
+msgctxt "female"
+msgid "Trapper"
+msgstr "Armadilheira"
+
+msgid "Set snares in the snow and the deep woods, and never asked whose woods they were. A sure shot who does not tire."
+msgstr "Armava laços na neve e na mata fechada, e nunca perguntou de quem era a mata. Tiro certeiro, e não se cansa."
+
+msgid "Drover"
+msgstr "Tropeiro"
+
+msgid "Drovers"
+msgstr "Tropeiros"
+
+msgctxt "female"
+msgid "Drover"
+msgstr "Tropeira"
+
+msgid "Walked herds and wagons from market to market and saw off more than one ambush."
+msgstr "Levou rebanhos e carroças de feira em feira e espantou mais de uma emboscada."
+
+msgid "Charcoal burner"
+msgstr "Carvoeiro"
+
+msgid "Charcoal burners"
+msgstr "Carvoeiros"
+
+msgctxt "female"
+msgid "Charcoal burner"
+msgstr "Carvoeira"
+
+msgid "Lived by the smoking heaps in the Heartlands' forests, a week awake at a time. Black to the elbows, and never tired."
+msgstr "Vivia junto às pilhas fumegantes nas florestas das Terras Centrais, uma semana acordado por vez. Preto até os cotovelos, e nunca se cansa."
+
+msgid "Tunnel-digger"
+msgstr "Escavador de túneis"
+
+msgid "Tunnel-diggers"
+msgstr "Escavadores de túneis"
+
+msgctxt "female"
+msgid "Tunnel-digger"
+msgstr "Escavadora de túneis"
+
+msgid "Cut galleries under the mountains by lamplight. Built like a pit prop, at home on broken ground."
+msgstr "Abria galerias sob as montanhas à luz de lamparina. Firme como uma escora de mina, à vontade em terreno acidentado."
+
+msgid "On hills, walking costs them no fatigue."
+msgstr "Em colinas, andar não lhe custa fadiga."
+
+msgid "Stone-keeper"
+msgstr "Guardião das pedras"
+
+msgid "Stone-keepers"
+msgstr "Guardiões das pedras"
+
+msgctxt "female"
+msgid "Stone-keeper"
+msgstr "Guardiã das pedras"
+
+msgid "Tended the standing stones of the West, and left the Fair Folk their milk and their silence."
+msgstr "Cuidava das pedras erguidas do Oeste, e deixava ao Belo Povo seu leite e seu silêncio."
+
+msgid "Knows the old ways: opens choices in the events of folklore."
+msgstr "Conhece os modos antigos: abre escolhas nos eventos de folclore."
+
+msgid "Bargeman"
+msgstr "Barqueiro"
+
+msgid "Bargemen"
+msgstr "Barqueiros"
+
+msgctxt "female"
+msgid "Bargewoman"
+msgstr "Barqueira"
+
+msgid "Poled boats down the great rivers of the East. Stands where the deck moves and does not fall."
+msgstr "Levava barcos a vara pelos grandes rios do Leste. Fica de pé onde o convés balança, e não cai."
+
+msgid "Steppe runner"
+msgstr "Corredor da estepe"
+
+msgid "Steppe runners"
+msgstr "Corredores da estepe"
+
+msgctxt "female"
+msgid "Steppe runner"
+msgstr "Corredora da estepe"
+
+msgid "Carried word and loosed arrows across the grass sea. Gone before the dust settles."
+msgstr "Levava recados e soltava flechas pelo mar de capim. Some antes de a poeira baixar."
+
+msgid "Cliff lookout"
+msgstr "Sentinela dos penhascos"
+
+msgid "Cliff lookouts"
+msgstr "Sentinelas dos penhascos"
+
+msgctxt "female"
+msgid "Cliff lookout"
+msgstr "Sentinela dos penhascos"
+
+msgid "Watched sea and valley from a ledge no one else could reach. Misses nothing, and is rarely hit."
+msgstr "Vigiava o mar e o vale de uma saliência que ninguém mais alcançava. Não deixa passar nada, e raramente é atingido."
+
+msgid "Sees ambushes coming (opens a choice in some events)."
+msgstr "Percebe emboscadas de longe (abre uma escolha em alguns eventos)."
+
+msgid "Vineyard hand"
+msgstr "Vinhateiro"
+
+msgid "Vineyard hands"
+msgstr "Vinhateiros"
+
+msgctxt "female"
+msgid "Vineyard hand"
+msgstr "Vinhateira"
+
+msgid "Cut vines on the southern terraces from first light to last. Good with a blade, and in no hurry."
+msgstr "Podava videiras nos terraços do sul, da primeira à última luz. Bom com uma lâmina, e sem pressa."
+
+msgid "Salt-boiler"
+msgstr "Salineiro"
+
+msgid "Salt-boilers"
+msgstr "Salineiros"
+
+msgctxt "female"
+msgid "Salt-boiler"
+msgstr "Salineira"
+
+msgid "Boiled brine on the Desert's coast, between the fire and the sun. Tough as old rope, and hates the cold."
+msgstr "Fervia salmoura na costa do Deserto, entre o fogo e o sol. Resistente como corda velha, e odeia o frio."
+
+msgid "In snow: -5 Initiative and -5 Resolve."
+msgstr "Na neve: -5 de Iniciativa e -5 de Determinação."
+
+msgid "Mummer"
+msgstr "Saltimbanco"
+
+msgid "Mummers"
+msgstr "Saltimbancos"
+
+msgctxt "female"
+msgid "Mummer"
+msgstr "Saltimbanca"
+
+msgid "Juggled, tumbled and told lies in every market square. Fights as they dance: somewhere else."
+msgstr "Fez malabarismos, deu cambalhotas e contou mentiras em toda praça de feira. Luta como dança: sempre em outro lugar."
+
+msgid "Each night at camp, +2 mood to everyone who is less than Content."
+msgstr "A cada noite no acampamento, +2 de humor para todos que estejam abaixo de Contente."
+
+msgid "Herbalist"
+msgstr "Herbalista"
+
+msgid "Herbalists"
+msgstr "Herbalistas"
+
+msgctxt "female"
+msgid "Herbalist"
+msgstr "Herbalista"
+
+msgid "Knew every root in the wood, and which of them to keep away from children. Calm hands."
+msgstr "Conhecia toda raiz da mata, e quais delas manter longe das crianças. Mãos calmas."
+
+msgid "Tends the company: wounds and injuries heal a quarter faster (one herbalist is enough)."
+msgstr "Cuida da companhia: ferimentos e lesões saram um quarto mais depressa (basta um herbalista)."
+
+msgid "Fought for coin in a dozen wars, and walks beside wagons now."
+msgstr "Lutou por dinheiro numa dúzia de guerras, e agora anda ao lado de carroças."
+
+msgid "Long watches"
+msgstr "Longas vigílias"
+
+msgid "Cellar-wise"
+msgstr "Cria de porão"
+
+msgid "Seen worse"
+msgstr "Já viu pior"
+
+msgid "Gatehouse drill"
+msgstr "Treino de portão"
+
+msgid "Hold the gate"
+msgstr "Segurar o portão"
+
+msgid "Slow fire"
+msgstr "Fogo lento"
+
+msgid "+2 fatigue back each turn."
+msgstr "+2 de fadiga recuperada a cada turno."
+
+msgid "Soot and sweat"
+msgstr "Fuligem e suor"
+
+msgid "Pit prop"
+msgstr "Escora de mina"
+
+msgid "Rock breaker"
+msgstr "Quebra-rocha"
+
+msgid "Standing watch"
+msgstr "Vigília de pedra"
+
+msgid "Ward-marks"
+msgstr "Marcas de proteção"
+
+msgid "Long pole"
+msgstr "Vara longa"
+
+msgid "Deck legs"
+msgstr "Pernas de convés"
+
+msgid "Grass sea"
+msgstr "Mar de capim"
+
+msgid "Loose and run"
+msgstr "Atirar e correr"
+
+msgid "High ledge"
+msgstr "Saliência alta"
+
+msgid "Wind-reader"
+msgstr "Leitor do vento"
+
+msgid "Pruning cut"
+msgstr "Corte de poda"
+
+msgid "Long harvest"
+msgstr "Longa colheita"
+
+msgid "Salt-cured"
+msgstr "Curado no sal"
+
+msgid "Brine arm"
+msgstr "Braço de salmoura"
+
+msgid "Tumbler"
+msgstr "Acrobata"
+
+msgid "Stage feint"
+msgstr "Finta de palco"
+
+msgid "Bitter draught"
+msgstr "Gole amargo"
+
+msgid "Soft spots"
+msgstr "Pontos fracos"
+
+msgid "{name2} tells it better."
+msgstr "{name2} conta melhor."
+
+msgid "{name2} plays every part: the captain, the giant, the giant's wife. By the end even the sentries have their backs to the dark, laughing."
+msgstr "{name2} faz todos os papéis: o capitão, o gigante, a mulher do gigante. No fim, até as sentinelas estão de costas para o escuro, rindo."

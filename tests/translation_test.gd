@@ -145,14 +145,14 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 			_add(texts, str(table[id].get("desc", "")), "item " + id)
 	for id in GameData.KITS:
 		var c: Dictionary = GameData.KITS[id]
-		for key in ["title", "plural"]:
+		for key in ["title", "plural", "desc"]:
 			_add(texts, str(c.get(key, "")), "class " + id)
 		# Classes whose people can be women: their title in a woman's form.
 		if float(GameData.race(str(c.get("race", "human"))).get("female_share", 0.0)) > 0.0:
 			_add(female, str(c.get("title_female", c["title"])), "class " + id)
 	for id in GameData.BACKGROUNDS:
 		var b: Dictionary = GameData.BACKGROUNDS[id]
-		for key in ["name", "plural", "desc"]:
+		for key in ["name", "plural", "desc", "perk"]:
 			_add(texts, str(b.get(key, "")), "background " + id)
 		# Anyone can be a woman: every background needs a woman's form.
 		_add(female, str(b.get("name_female", b["name"])), "background " + id)

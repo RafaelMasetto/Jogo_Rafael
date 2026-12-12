@@ -58,8 +58,13 @@ Each ends with `... TEST: PASSED (N checks)`.
 - **Painted art comes from Gemini prompts** (the owner's rule, 2026-12-10): skill icons, portraits, the
   backgrounds of places (settlement, tavern, market, encounter and lair windows) and event pictures. Claude writes
   the prompts into `art_source/gemini/` (one file per set, like `skill_icons_prompts.md`: a shared style block,
-  sheets of several pictures for small ones, where to save each file); the owner paints them in Gemini by hand
-  and saves them in that folder; Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
+  sheets of several pictures for small ones, where to save each file), then paints them in the owner's own Gemini
+  through Claude in Chrome (the owner's word, 2026-12-12; first used for sheet D of the skill icons): the owner's
+  personal account first, the second one when its image limit is reached; the thinking level on High, checked before
+  every batch (each new page drops it back to Low), and Neon where the account has it; an earlier sheet attached as
+  the style; the prompt typed in pieces of two or three paragraphs, with no line breaks. Ask the owner once per batch
+  before downloading, and never buy, upgrade or accept terms. Without a browser the owner paints them by hand and
+  saves them in that folder. Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
   wires them into the game. Don't paint these with PixelLab or through `tools/gemini_image.ps1`. PixelLab stays
   for the pixel art: figures, paper-doll gear, animations, map pieces and tiles.
 - **Every Gemini prompt is extremely fleshed out** (the owner's rule, 2026-12-11), for every picture of every set

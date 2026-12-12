@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0vlqagq8ic3e"
-path="res://.godot/imported/bg_retired_mercenary.png-211a36b36722cb5c2e1a077c2eb87ea1.ctex"
+uid="uid://bmmjls67gtfoq"
+path="res://.godot/imported/bg_fair_champion.png-897727c6d98f84e06fd298984040f801.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/skill_icons/bg_retired_mercenary.png"
-dest_files=["res://.godot/imported/bg_retired_mercenary.png-211a36b36722cb5c2e1a077c2eb87ea1.ctex"]
+source_file="res://assets/ui/skill_icons/bg_fair_champion.png"
+dest_files=["res://.godot/imported/bg_fair_champion.png-897727c6d98f84e06fd298984040f801.ctex"]
 
 [params]
 

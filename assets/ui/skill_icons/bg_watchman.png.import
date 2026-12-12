@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cekutsf2ilb41"
-path="res://.godot/imported/bg_militiaman.png-0ca0dfb9041c421049dcb93bee38c1e3.ctex"
+uid="uid://cu86t16lu46w"
+path="res://.godot/imported/bg_watchman.png-b81bc2f37cd83c4b52c73591fca77190.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/skill_icons/bg_militiaman.png"
-dest_files=["res://.godot/imported/bg_militiaman.png-0ca0dfb9041c421049dcb93bee38c1e3.ctex"]
+source_file="res://assets/ui/skill_icons/bg_watchman.png"
+dest_files=["res://.godot/imported/bg_watchman.png-b81bc2f37cd83c4b52c73591fca77190.ctex"]
 
 [params]
 

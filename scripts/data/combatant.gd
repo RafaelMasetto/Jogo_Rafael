@@ -252,9 +252,15 @@ func title() -> String:
 	return Loc.t(c["title"])
 
 
-## What the background says of them ("Worked the fields from dawn to dusk..."), or "" (beasts, monsters).
+## What the background says of them ("Worked the fields from dawn to dusk...") and what sets its people apart (its
+## "perk", step 22b), or "" (beasts, monsters). A kit's own "desc" goes first: a bandit raider never rowed north.
 func background_desc() -> String:
-	return Loc.t(str(GameData.background(background_id).get("desc", ""))) if background_id != "" else ""
+	var own := str(GameData.KITS.get(kit_id, {}).get("desc", ""))
+	if own != "":
+		return Loc.t(own)
+	var b := GameData.background(background_id)
+	var text := Loc.t(str(b["desc"])) if b.has("desc") else ""
+	return text + " " + Loc.t(str(b["perk"])) if b.has("perk") else text
 
 
 ## The background's name alone (the kit's for those without one), for the sheet.
@@ -304,6 +310,11 @@ func trait_mod(key: String) -> int:
 		var place: Dictionary = t.get("place", {})
 		for tag in battle_place:  # step 22a: bonuses that count only in a battle fought there
 			total += int(place.get(tag, {}).get(key, 0))
+	# Step 22b: what their background brings, always or only in a battle fought there.
+	var b := GameData.background(background_id)
+	total += int(b.get("mods", {}).get(key, 0))
+	for tag in battle_place:
+		total += int(b.get("place", {}).get(tag, {}).get(key, 0))
 	if not battle_place.is_empty():
 		if has_trait("grudge_keeper") and grudge != "" and battle_faction != "":
 			if grudge == battle_faction:
@@ -1095,6 +1106,8 @@ func blow_fatigue() -> int:
 
 ## Step 19d: what a tile walked costs them in fatigue (less with Quick feet), never below 1.
 func step_fatigue() -> int:
+	if skill_mod("no_step_fatigue") > 0:
+		return 0  # step 22b: a Tunnel-digger on hills
 	return maxi(1, GameData.STEP_FATIGUE + skill_mod("step_fatigue"))
 
 
@@ -1260,6 +1273,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 	var old_kit := m.kit_id  # the gear and Resolve fixes below read the class's defaults
 	if m.kit_id != "" and not GameData.KITS.has(m.kit_id):
 		return null
+	m.background_id = str(GameData.OLD_BACKGROUNDS.get(m.background_id, m.background_id))  # step 22b (version 32)
 	if m.background_id != "" and not GameData.BACKGROUNDS.has(m.background_id):
 		return null
 	if not d.has("background_id"):

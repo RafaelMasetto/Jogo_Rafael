@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kego6fw4mc3d"
-path="res://.godot/imported/bg_raider.png-9a7a1fbbb17a51a0581985ef782377f0.ctex"
+uid="uid://6dojlb1a6ktp"
+path="res://.godot/imported/bg_bargeman.png-dd7cbbd9bec4c5fab9cb0a4e30ece028.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/skill_icons/bg_raider.png"
-dest_files=["res://.godot/imported/bg_raider.png-9a7a1fbbb17a51a0581985ef782377f0.ctex"]
+source_file="res://assets/ui/skill_icons/bg_bargeman.png"
+dest_files=["res://.godot/imported/bg_bargeman.png-dd7cbbd9bec4c5fab9cb0a4e30ece028.ctex"]
 
 [params]
 

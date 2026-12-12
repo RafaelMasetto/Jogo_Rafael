@@ -41,6 +41,12 @@ static func tn(singular: String, plural: String, n: int, context := "") -> Strin
 	return String(TranslationServer.translate_plural(singular, plural, n, context))
 
 
+## A small number with a decimal only if it has one, the language's way: 2, 1.5 (in Portuguese 1,5).
+static func decimal(value: float) -> String:
+	var text := str(snappedf(value, 0.1)).trim_suffix(".0")
+	return text.replace(".", ",") if language() == "pt_BR" else text
+
+
 ## Current language code ("en" or "pt_BR").
 static func language() -> String:
 	var locale := TranslationServer.get_locale()

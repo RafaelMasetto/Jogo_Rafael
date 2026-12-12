@@ -60,12 +60,15 @@ func _test_levels() -> void:
 		var span := m.rise_range(stat[0])
 		_check(roll >= span.x and roll <= span.y, "%s increase within its Prowess range" % stat[1])
 
-	_check(not Game.level_up(m, ["max_hp", "melee_skill"]), "must pick 3 stats")
-	_check(not Game.level_up(m, ["max_hp", "max_hp", "melee_skill"]), "cannot repeat a stat")
-	_check(not Game.level_up(m, ["max_hp", "melee_skill", "gold"]), "does not accept a made-up stat")
+	_check(m.level_lessons.size() == 2 and m.level_lessons[0] != m.level_lessons[1], "two stats rise by themselves (step 22c)")
+	m.level_lessons = ["max_hp", "melee_skill"]
+	_check(not Game.level_up(m, []), "must pick one stat")
+	_check(not Game.level_up(m, ["initiative", "resolve"]), "only one")
+	_check(not Game.level_up(m, ["max_hp"]), "not one that rises already")
+	_check(not Game.level_up(m, ["gold"]), "does not accept a made-up stat")
 	var before := {"max_hp": m.max_hp, "hp": m.hp, "melee_skill": m.melee_skill, "initiative": m.initiative}
 	var rolls := m.level_rolls.duplicate()
-	_check(Game.level_up(m, ["max_hp", "melee_skill", "initiative"]), "level up with 3 stats")
+	_check(Game.level_up(m, ["initiative"]), "level up: the two practised, and the one picked")
 	_check(m.max_hp == before["max_hp"] + rolls["max_hp"] and m.hp == before["hp"] + rolls["max_hp"], "max and current health go up")
 	_check(m.melee_skill == before["melee_skill"] + rolls["melee_skill"], "attack goes up")
 	_check(m.initiative == before["initiative"] + rolls["initiative"], "initiative goes up")
@@ -75,7 +78,7 @@ func _test_levels() -> void:
 	_check(m.level == m.max_level() and m.max_level() == 99 and gained == 97, "huge XP stops at the max level, 99")
 	# Levels 3 to 10 are picked; above 10 a veteran's level raises every stat at once (step 18a).
 	_check(m.level_ups == 8 and not m.level_rolls.is_empty(), "several levels stacked up (%d)" % m.level_ups)
-	_check(Game.level_up(m, ["max_hp", "ranged_skill", "melee_defense"]) and not m.level_rolls.is_empty(),
+	_check(Game.level_up(m, [_free_pick(m)]) and not m.level_rolls.is_empty() and m.level_lessons.size() == 2,
 		"after spending one, the next one is already rolled")
 	_check(m.next_level_xp() == -1, "the max level has no next one")
 
@@ -114,6 +117,7 @@ func _test_skill_tree() -> void:
 	_test_backgrounds_data()
 	_test_traits()
 	_test_prowess()
+	_test_practice()
 	_test_endurance()
 	_test_gear_fatigue()
 	_test_kit_levels()
@@ -568,7 +572,8 @@ func _test_saves() -> void:
 	var loaded: Combatant = Game.company[1]
 	_check(loaded.level == 3 and loaded.level_ups == 2 and loaded.level_rolls.size() == GameData.LEVEL_UP_STATS.size(),
 		"level and rolls kept")
-	_check(Game.level_up(loaded, ["max_hp", "melee_skill", "melee_defense"]), "spend a level after loading")
+	_check(loaded.level_lessons == m.level_lessons and loaded.level_lessons.size() == 2, "the level's lessons kept in the save")
+	_check(Game.level_up(loaded, [_free_pick(loaded)]), "spend a level after loading")
 	_check(Game.stash.has("longbow") and loaded.gear("chest") == "", "stash and gear kept")
 	_check(Game.company[-2].race_id == "elf" and Game.company[-1].race_id == "winged", "races kept in the save")
 	_check(Game.world.towns.all(func(t): return t.kind == "castle" or t.favored_race != ""), "the towns' people kept in the save")
@@ -861,20 +866,23 @@ func _test_company_ui() -> void:
 	Game.stash.append("axe")
 	var screen := CompanyScreen.new(0)
 	add_child(screen)
+	m.level_lessons = ["melee_skill", "resolve"]  # what they practised most, for the clicks below
+	screen._rebuild()
 	var max_hp := m.max_hp
 	var health_text := "%s  %d → %d" % ["Health", m.max_hp, m.max_hp + int(m.level_rolls["max_hp"])]
 	_check(_find_button(screen, health_text) != null, "the stat button shows now → after (%s)" % health_text)
-	_check(_find_button(screen, "Resolve ★★  ") != null, "a stat with Prowess shows its stars on its button")
-	for label in ["Health", "Attack", "Defense"]:
+	_check(_find_button(screen, "Resolve %s  " % Flames.MARK.repeat(2)) != null, "a stat with Prowess shows its flames on its button")
+	var settled := _find_button(screen, "Attack  ")
+	_check(settled != null and settled.disabled and settled.button_pressed, "what they practised is settled: pressed, not to be clicked")
+	_check(_find_button(screen, "Confirm (0/1)") != null and _find_button(screen, "Confirm (0/1)").disabled, "Confirm waits for the pick")
+	for label in ["Aim", "Health"]:
 		var b := _find_button(screen, label + "  ")
-		_check(b != null, "stat button %s" % label)
+		_check(b != null and not b.disabled, "stat button %s" % label)
 		if b != null:
-			b.button_pressed = true  # fires "toggled", like a click
-	var extra := _find_button(screen, "Aim  ")
-	if extra != null:
-		extra.button_pressed = true  # the 4th must not get in
-	var confirm := _find_button(screen, "Confirm (3/3)")
-	_check(confirm != null and not confirm.disabled, "Confirm unlocks with 3 picked (and only 3)")
+			b.button_pressed = true  # fires "toggled", like a click; the second takes the first one's place
+	_check(screen._picks == ["max_hp"], "another click changes the pick")
+	var confirm := _find_button(screen, "Confirm (1/1)")
+	_check(confirm != null and not confirm.disabled, "Confirm unlocks with one picked")
 	if confirm != null:
 		confirm.pressed.emit()
 	_check(m.level_ups == 0 and m.max_hp > max_hp, "clicking Confirm applies the level up")
@@ -984,8 +992,8 @@ func _make_showcase() -> void:
 	# Veteran: levels already spent, one skill learned and one point still to spend.
 	var vet: Combatant = Game.company[0]
 	vet.gain_xp(280, Game.rng)
-	vet.apply_level_up(["max_hp", "melee_skill", "melee_defense"], Game.rng)
-	vet.apply_level_up(["max_hp", "melee_skill", "resolve"], Game.rng)
+	vet.apply_level_up([_free_pick(vet)], Game.rng)
+	vet.apply_level_up([_free_pick(vet)], Game.rng)
 	vet.learn_skill("shieldbearer")
 	vet.equip("broadsword")
 	vet.equip("plate_armor")
@@ -1451,7 +1459,7 @@ func _test_prowess() -> void:
 	r.prowess = {"melee_skill": 3}
 	_check(r.rise_range("melee_skill") == Vector2i(3, 4) and r.rise_range("ranged_skill") == Vector2i(1, 1),
 		"★★★ Attack rises 3-4, Aim without Prowess 1")
-	_check(r.stars_text("melee_skill") == "★★★" and r.stars_text("ranged_skill") == "", "stars shown as ★")
+	_check(r.flames_text("melee_skill") == Flames.MARK.repeat(3) and r.flames_text("ranged_skill") == "", "Prowess shown as flames")
 	var lowest := 9
 	var highest := 0
 	for i in 200:
@@ -1469,6 +1477,87 @@ func _test_prowess() -> void:
 	var first := Combatant.from_dict(old)
 	_check(first.prowess.size() >= 3 and first.prowess == Combatant.from_dict(old).prowess,
 		"an older save gets Prowess, the same every time it loads")
+
+
+## The first stat a level up leaves to the player (not one of its lessons).
+func _free_pick(m: Combatant) -> String:
+	for entry in GameData.LEVEL_UP_STATS:
+		if not m.level_lessons.has(entry[0]):
+			return entry[0]
+	return ""
+
+
+## Step 22c, growing by doing: what practises a stat, the cap, Prowess, the lessons of a level up, the life before for
+## those who have not fought, saves, the sheet.
+func _test_practice() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 223
+	for entry in GameData.LEVEL_UP_STATS:
+		var stat: String = entry[0]
+		_check(float(GameData.PRACTICE_WORTH.get(stat, 0.0)) > 0.0 and GameData.PRACTICE_FROM.get(stat, []).size() == 2
+			and str(GameData.PRACTICE_FROM[stat][1]).count("%d") == 1, "%s: something practises it, and it is told" % stat)
+	var m := Combatant.create_recruit("watchman", dice)
+	m.prowess = {}
+	m.add_practice({"melee_skill": 2, "max_hp": 10})
+	_check(m.practice == {"max_hp": 5.0, "melee_skill": 6.0} and m.practice_deeds["melee_skill"] == 2, "two blows, ten damage: their worth")
+	m.add_practice({"melee_skill": 100})
+	_check(m.practice["melee_skill"] == 6.0 + GameData.PRACTICE_BATTLE_CAP and m.practice_deeds["melee_skill"] == 102, "a battle teaches up to its cap")
+	m.practice = {}
+	m.prowess = {"melee_skill": 1, "resolve": 2, "initiative": 3}
+	m.add_practice({"melee_skill": 100, "resolve": 100, "initiative": 100, "max_hp": 100})
+	var cap := GameData.PRACTICE_BATTLE_CAP
+	_check(m.practice == {"max_hp": cap, "melee_skill": cap * 1.5, "initiative": cap * 3.0, "resolve": cap * 2.0}, "Prowess gathers it 1.5, 2 and 3 times as fast (%s)" % str(m.practice))
+	_check(m.most_practised() == ["initiative", "resolve", "melee_skill", "max_hp"], "the most practised first")
+
+	# A level up: the two most practised rise by themselves and start again; the others keep theirs.
+	m.practice_deeds = {"initiative": 5, "melee_skill": 9}
+	m.gain_xp(GameData.XP_FOR_LEVEL[2] - m.xp, dice)
+	_check(m.level_lessons == ["initiative", "resolve"], "the lessons: the two most practised")
+	_check(m.practice == {"max_hp": cap, "melee_skill": cap * 1.5} and m.practice_deeds == {"melee_skill": 9}, "their practice is used up, the rest kept")
+	var before := {"initiative": m.initiative, "resolve": m.resolve, "ranged_skill": m.ranged_skill, "melee_skill": m.melee_skill}
+	var rolls := m.level_rolls.duplicate()
+	_check(m.apply_level_up(["ranged_skill"], dice), "one more, picked")
+	_check(m.initiative == before["initiative"] + rolls["initiative"] and m.resolve == before["resolve"] + rolls["resolve"]
+		and m.ranged_skill == before["ranged_skill"] + rolls["ranged_skill"] and m.melee_skill == before["melee_skill"], "those three rise, nothing else")
+	# Two levels at once: the second takes what the first left.
+	m.practice = {"max_hp": 5.0, "melee_skill": 9.0, "resolve": 7.0}
+	m.gain_xp(GameData.XP_FOR_LEVEL[4] - m.xp, dice)
+	_check(m.level_ups == 2 and m.level_lessons == ["melee_skill", "resolve"], "two levels: the first takes the two most practised")
+	m.apply_level_up(["endurance"], dice)
+	_check(m.level_lessons.size() == 2 and m.level_lessons[0] == "max_hp" and m.practice.is_empty(), "the second takes what is left, and the life before fills in")
+
+	# Nobody who never fought: the life before. An archer does not learn to swing, nor a brawler to shoot.
+	var seen := {}
+	var ok := true
+	for i in 200:
+		var hunter := Combatant.create_recruit("hunter", dice)
+		hunter.gain_xp(GameData.XP_FOR_LEVEL[2], dice)
+		for s in hunter.level_lessons:
+			seen[s] = int(seen.get(s, 0)) + 1
+		var champion := Combatant.create_recruit("fair_champion", dice)
+		champion.traits = []  # a slow learner would not reach the level
+		champion.gain_xp(GameData.XP_FOR_LEVEL[2], dice)
+		ok = ok and champion.level_lessons.size() == 2 and not champion.level_lessons.has("ranged_skill")
+	_check(not seen.has("melee_skill") and int(seen.get("ranged_skill", 0)) > int(seen.get("resolve", 0)) * 2, "a hunter who comes with a level learned to shoot (%s)" % str(seen))
+	_check(ok, "a Fair champion did not")
+
+	# Saves: kept; an older save with a level waiting gets its lessons, the same every time.
+	m.practice = {"max_hp": 4.5}
+	m.practice_deeds = {"max_hp": 7}
+	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	_check(copy.practice == m.practice and copy.practice_deeds == m.practice_deeds and copy.level_lessons == m.level_lessons, "practice and lessons kept in a save")
+	var old := m.to_dict()
+	for key in ["practice", "practice_deeds", "level_lessons"]:
+		old.erase(key)
+	var first := Combatant.from_dict(old)
+	_check(first.practice.is_empty() and first.level_lessons.size() == 2 and first.level_lessons == Combatant.from_dict(old).level_lessons,
+		"an older save: no practice, its waiting level gets two lessons, the same every time")
+
+	# The sheet tells it.
+	m.prowess = {"max_hp": 1}
+	_check(CompanyScreen.practice_tip(m, "max_hp").contains("7 damage taken") and CompanyScreen.practice_tip(m, "max_hp").contains("1.5 times")
+		and CompanyScreen.practice_tip(m, "max_hp").contains("by itself on the next level up"), "a stat's tooltip: the practice, where from, the gift, what it will do")
+	_check(CompanyScreen.practice_tip(m, "resolve").contains("none yet"), "... and when there is none")
 
 
 ## Step 19a: Endurance, the eighth stat: rolled at birth by background (or kit) and race on dice of its own, raised
@@ -1522,7 +1611,8 @@ func _test_endurance() -> void:
 	m.gain_xp(GameData.XP_FOR_LEVEL[2], dice)
 	_check(m.level_rolls.has("endurance"), "a level up rolls Endurance too")
 	var rise := int(m.level_rolls["endurance"])
-	_check(m.apply_level_up(["endurance", "max_hp", "resolve"], dice) and m.endurance == before + rise and rise >= 1,
+	m.level_lessons = ["max_hp", "resolve"]
+	_check(m.apply_level_up(["endurance"], dice) and m.endurance == before + rise and rise >= 1,
 		"picking Endurance on a level up raises it")
 
 	# Saves: kept; an older save rolls it, the same every time it loads, and a level up already rolled gets its roll.
@@ -1537,7 +1627,8 @@ func _test_endurance() -> void:
 	var span: Array = GameData.endurance_range("woodcutter")
 	_check(first.endurance >= int(span[0]) and first.endurance <= int(span[1]) and first.endurance == Combatant.from_dict(old).endurance,
 		"an older save gets Endurance in its range, the same every time it loads")
-	_check(first.level_rolls.has("endurance") and first.apply_level_up(["endurance", "max_hp", "resolve"], dice),
+	_check(first.level_rolls.has("endurance") and first.level_lessons.size() == 2
+		and (first.level_lessons.has("endurance") or first.apply_level_up(["endurance"], dice)),
 		"an older save's pending level up can pick Endurance")
 
 	# The sheet's tooltip: the number, where it came from, what raises it.

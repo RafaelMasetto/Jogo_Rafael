@@ -89,6 +89,8 @@ var _fatigue_stats := {}
 var _xp := {}
 ## Each Combatant's deeds this battle, for the end window: {"dealt": damage dealt, "kills": n, "taken": damage taken}.
 var _deeds := {}
+## Step 22c: what each of the company did that practises a stat: Combatant -> {stat: times} (GameData.PRACTICE_WORTH).
+var _practice := {}
 
 ## A blow that takes at least this share of the target's full health is heavy: the target flashes and the board
 ## shakes a little.
@@ -420,6 +422,8 @@ func _next_turn() -> void:
 		current.add_fatigue(-current.data.turn_fatigue_recovery())
 	_second_wind(current)  # step 19d
 	_note_fatigue_turn(current)  # step 19e: for the FATIGUE line at the end
+	if not current.has_waited and not current.is_fleeing() and ahead_of_most(current):
+		note_practice(current, "initiative")  # step 22c
 	current.clear_stances()  # a stance only lasts until its user's next turn
 	current.shield_hooked = false  # a hooked shield comes back
 	if current.ap_penalty > 0:  # dazed or knocked off balance (17b)
@@ -1178,10 +1182,16 @@ func _pay_step(u: BattleUnit) -> void:
 		u.free_steps -= 1
 	else:
 		u.ap -= GameData.MOVE_COST
-	u.add_fatigue(step_fatigue(u))  # step 19c: free tiles are free of AP, not of effort
+	_spend_fatigue(u, step_fatigue(u))  # step 19c: free tiles are free of AP, not of effort
 
 
 # --- fatigue (step 19c, docs/fatigue_and_injuries.md)
+
+## Builds up the fatigue of something done; the effort practises Endurance (step 22c).
+func _spend_fatigue(u: BattleUnit, cost: int) -> void:
+	u.add_fatigue(cost)
+	note_practice(u, "endurance", cost)
+
 
 ## What a tile costs "u" in fatigue (the undead never tire).
 func step_fatigue(u: BattleUnit) -> int:
@@ -1637,6 +1647,7 @@ func morale_check(u: BattleUnit, bonus: int) -> void:
 	if u.morale == GameData.Morale.SHAKEN and u.data.has_skill("fearless"):
 		return
 	if rng.randi_range(1, 100) <= morale_chance(u, bonus):
+		note_practice(u, "resolve")  # step 22c
 		return
 	u.set_morale(u.morale + 1)
 	if u.is_fleeing():
@@ -1655,6 +1666,7 @@ func _try_rally(u: BattleUnit) -> void:
 	var chance := clampi(u.data.current_resolve() / 2 + morale_advantage(u.team), 5, 95)
 	if rng.randi_range(1, 100) > chance:
 		return
+	note_practice(u, "resolve")  # step 22c
 	u.set_morale(u.morale - 1)
 	var text := tr("Regained courage!") if u.morale == GameData.Morale.STEADY else tr("Stopped fleeing!")
 	_float_text(u, text, Color(0.6, 0.9, 0.55), 26.0)
@@ -1753,7 +1765,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 
 func perform_attack(attacker: BattleUnit, target: BattleUnit) -> void:
 	attacker.ap -= attacker.data.attack_ap()
-	attacker.add_fatigue(blow_fatigue(attacker))  # step 19c
+	_spend_fatigue(attacker, blow_fatigue(attacker))  # step 19c
 	grid.clear_highlights()
 	grid.set_hover(Vector2i(-1, -1), [])
 	grid.set_active_cell(attacker.cell)
@@ -1794,6 +1806,9 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		chance = clampi(chance + bonus, 5, 95)
 	var roll := rng.randi_range(1, 100)
 	var hit := roll <= chance
+	note_practice(attacker, "ranged_skill" if w["ranged"] else "melee_skill")  # step 22c: a blow swung, hit or miss
+	if not hit:
+		note_practice(target, "ranged_defense" if w["ranged"] else "melee_defense")
 
 	if w["ranged"]:
 		attacker.face_towards(target.position)
@@ -1817,6 +1832,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			grid.add_blood(target.cell, heavy)
 		_add_deed(attacker.data, "dealt", dealt)
 		_add_deed(target.data, "taken", dealt)
+		note_practice(target, "max_hp", dealt)
 		if target.data.hp <= 0:
 			_add_deed(attacker.data, "kills", 1)
 		if attacker.is_company():  # allies earn no XP
@@ -2127,7 +2143,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 	if beat:
 		await _attack_beat(u, target)
 	u.ap -= ability_ap(u, id)
-	u.add_fatigue(action_fatigue(u, id))  # step 19c
+	_spend_fatigue(u, action_fatigue(u, id))  # step 19c
 	if a.get("once", false):
 		u.spent.append(id)
 	if a.has("cooldown"):
@@ -2199,6 +2215,9 @@ func _catch_breath(u: BattleUnit) -> void:
 func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
 	var chance := hit_chance(u, target, u.cell)
 	var roll := rng.randi_range(1, 100)
+	note_practice(u, "melee_skill")  # step 22c
+	if roll > chance:
+		note_practice(target, "melee_defense")
 	_float_text(u, tr("Shield bash!"), Color(0.7, 0.85, 1.0), 26.0)
 	await u.lunge(target.position)
 	u.recover()
@@ -2214,6 +2233,7 @@ func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
 		grid.add_blood(target.cell)
 	_add_deed(u.data, "dealt", dealt)
 	_add_deed(target.data, "taken", dealt)
+	note_practice(target, "max_hp", dealt)
 	if u.is_company():
 		_add_xp(u.data, dealt * GameData.XP_PER_DAMAGE)
 	_float_text(target, "-%d" % dmg, Color(1.0, 0.42, 0.35))
@@ -2301,6 +2321,34 @@ func _add_deed(c: Combatant, key: String, amount: int) -> void:
 	if not _deeds.has(c):
 		_deeds[c] = {"dealt": 0, "kills": 0, "taken": 0}
 	_deeds[c][key] += amount
+
+
+## Step 22c: one of the company did something that practises a stat (GameData.PRACTICE_WORTH), "times" times. Added to
+## their sheet when the battle ends, if they live (_check_battle_end).
+func note_practice(u: BattleUnit, stat: String, times := 1) -> void:
+	if not u.is_company() or times <= 0:
+		return
+	if not _practice.has(u.data):
+		_practice[u.data] = {}
+	_practice[u.data][stat] = int(_practice[u.data].get(stat, 0)) + times
+
+
+## Step 22c: does "u", whose turn it is, act before at least half of the enemies still fighting?
+func ahead_of_most(u: BattleUnit) -> bool:
+	var foes := enemies_of(u).filter(func(e): return not e.data.is_object() and not e.is_fleeing())
+	var waiting := foes.filter(func(e): return turn_queue.has(e) and not e.has_waited)
+	return not foes.is_empty() and waiting.size() * 2 >= foes.size()
+
+
+## Step 22c, for the balance runs: the practice the company gathered, an average fighter's points in each stat.
+func practice_summary() -> String:
+	var parts: Array = []
+	for entry in GameData.LEVEL_UP_STATS:
+		var total := 0.0
+		for c in _practice:
+			total += minf(GameData.PRACTICE_BATTLE_CAP, int(_practice[c].get(entry[0], 0)) * float(GameData.PRACTICE_WORTH[entry[0]]))
+		parts.append("%s=%.1f" % [entry[0], total / maxf(1.0, _practice.size())])
+	return " ".join(parts)
 
 
 ## What "c" did this battle: {"dealt", "kills", "taken"} (zeros if nothing).
@@ -2447,6 +2495,7 @@ func _check_battle_end() -> bool:
 		if _outcome != GameData.Outcome.DEFEAT and data.hp > 0:
 			if _outcome == GameData.Outcome.VICTORY and units.any(func(u): return u.data == data):
 				_add_xp(data, GameData.XP_VICTORY)
+			data.add_practice(_practice.get(data, {}))  # step 22c: before the XP, so a level up counts this battle
 			var gained: int = _xp.get(data, 0)
 			var levels := data.gain_xp(gained, rng)
 			xp_text = "+%d" % data.xp_with_bonus(gained)
@@ -2489,6 +2538,7 @@ func _check_battle_end() -> bool:
 		["VICTORY", "RETREAT", "DEFEAT"][_outcome], round_number, survivors, _enemies_left().size(),
 		fled_enemies + enemies_fleeing_on_field(), _injured.size(), dead, allies_standing(), allies_count()])
 	print("FATIGUE: %s" % fatigue_summary())
+	print("PRACTICE: %s" % practice_summary())
 	if campaign and autoplay:
 		get_tree().create_timer(1.0).timeout.connect(_on_restart_requested)
 	elif Game.quit_on_end:

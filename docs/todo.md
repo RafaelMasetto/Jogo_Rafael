@@ -18,10 +18,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   trait a gift and a cost, most touching the battle's place, who stands beside whom and the mood; the BB-named ones
   are gone and old saves map them. **22b, backgrounds of our world, is done
   too** (2026-12-12, save version 32): the BB-like ones replaced, ten new ones tied to regions and races, the starting
-  company drawn from its region. **Next: 22c** (growing by doing, Prowess as flames), then 22d (the renown tiers); step 18b waits for step 22 (the owner's order). Worth a look in play: the
+  company drawn from its region. **22c, growing by doing, is done too** (2026-12-12, save
+  version 33): practice gathered in battle raises two stats on a level up and the player picks one more; Prowess shows as
+  flames and multiplies the practice. **Next: 22d** (the renown tiers and a last pass for BB's words); step 18b waits for step 22 (the owner's order). Worth a look in play: the
   tooltips' two sides, a Woods-wise or Superstitious choice in an event, a Lone wolf or Shoulder to shoulder in a
   line, an old save loading (the replaced traits and backgrounds); whether the starting four are strong enough (no bow is
-  sure any more, and a Fair champion starts without armor), and whether taverns feel different by region.
+  sure any more, and a Fair champion starts without armor), and whether taverns feel different by region; whether the two practised stats feel earned, and how fast
+  gifted ones pull ahead.
 - **Also finished:** step 12g (2026-12-10, the owner's asks): traits that contradict never come together (race
   traits too), flyers land on rocks, fences and crates, and everyone passes through their own side's people.
 - **Also finished:** steps 10b to 10f, and so all of step 10 (2026-12-10): every paper-doll figure is animated in battle (idle,
@@ -126,6 +129,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 22c: growing by doing** (2026-12-12, save version 33; design in `docs/identity.md`):
+  - **Practice** (`GameData.PRACTICE_WORTH`, `PRACTICE_BATTLE_CAP`; `Battle.note_practice`, `Combatant.add_practice`):
+    blows swung, shots, blows and shots that miss them, damage lived through, rounds begun ahead of most enemies, morale
+    rolls passed, fatigue spent; capped per battle, then times 1.5, 2 or 3 by Prowess (`PROWESS_PRACTICE`).
+  - **The level up** (`level_lessons`, `LEVEL_UP_LESSONS`, `LEVEL_UP_PICKS`): the two most practised rise by themselves and
+    use up their practice, the player picks one more; nobody who fought here picks three of eight any more. Recruits who
+    come with levels, and XP from events: the two come from the life before (`_past_lesson`). Kits and veterans as before.
+  - **Prowess as flames** (`Flames`): a glyph drawn in code and added to the font, in place of ★ everywhere it marked
+    Prowess; the skill tree's and Glory's ★ stay.
+  - **The sheet**: a thin bar under each stat, gold for the two that lead, and a tooltip (how much, from what, the gift,
+    whether it would rise); the level-up panel shows the two settled and takes one click.
+  - Numbers tuned over 50 autoplay battles (the `PRACTICE:` line): the first guess had everyone at the cap in Endurance
+    every battle. Both languages; tests for the worth, the cap, Prowess, the lessons, two levels at once, the life
+    before, saves, the battle's counts and the panel's clicks.
 - **Step 22b: backgrounds of our world** (2026-12-12, save version 32; design in `docs/identity.md`):
   - **Eleven replaced** (same ids nowhere: `GameData.OLD_BACKGROUNDS`): Rat-catcher, Barrow-warden, Drover, Fair champion,
     Border veteran, Castle guard, Free lance, Reaver, Turncloak, Trapper, Watchman. The everyday nine stay.
@@ -1514,7 +1531,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       regions and weather, races, the folklore's creatures); the BB-named ones go;
     - ~~**22b. Backgrounds of our world**~~ Done (see *Done*, 2026-12-12): the everyday trades stay, the rest are replaced, and every region and race
       gets its own; the starting company drawn from the starting region;
-    - **22c. Growing by doing**: practice gathered in battle decides most of a level up's rises, the player picks
+    - ~~**22c. Growing by doing**~~ Done (see *Done*, 2026-12-12): practice gathered in battle decides most of a level up's rises, the player picks
       one more; Prowess with its own mark;
     - **22d. The renown tiers' names**, and a last pass for BB's words left anywhere.
     Order: before step 18's code (the owner, 2026-12-11), so its branches are written for the new

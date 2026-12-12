@@ -286,8 +286,8 @@ func show_town(town: Town) -> void:
 		who.tooltip_text = r.background_desc()  # the background in a few words, on hover
 		who.mouse_filter = Control.MOUSE_FILTER_PASS
 		info.add_child(who)
-		# Each stat with its Prowess stars ("Aim 61★★"): the gifts are part of the price.
-		var s := func(value: int, stat: String) -> String: return "%d%s" % [value, r.stars_text(stat)]
+		# Each stat with its Prowess flames: the gifts are part of the price.
+		var s := func(value: int, stat: String) -> String: return "%d%s" % [value, r.flames_text(stat)]
 		var stats_line := UIStyle.wrapped_label(tr("Health %s · Attack %s · Defense %s · Aim %s · Initiative %s · Armor %d · Resolve %s · Endurance %s") % [
 			s.call(r.max_hp, "max_hp"), s.call(r.melee_skill, "melee_skill"), s.call(r.melee_defense, "melee_defense"),
 			s.call(r.ranged_skill, "ranged_skill"), s.call(r.current_initiative(), "initiative"), r.total_armor(),

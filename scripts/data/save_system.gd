@@ -64,7 +64,9 @@ extends RefCounted
 ## "home_region" and "days_from_home" (older saves: no grudge, home where the company is when it loads).
 ## v32: backgrounds of our world (step 22b): the old ones become the new (GameData.OLD_BACKGROUNDS), stats, traits, gear
 ## and skills as they were.
-const SAVE_VERSION := 32
+## v33: growing by doing (step 22c): each combatant's "practice", "practice_deeds" and "level_lessons"; older saves have
+## no practice yet, and a level up waiting to be spent gets its two lessons on dice seeded by the name.
+const SAVE_VERSION := 33
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

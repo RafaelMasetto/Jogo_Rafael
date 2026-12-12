@@ -346,6 +346,8 @@ func new_campaign(settings: WorldSettings = null) -> void:
 		dice.seed = hash([rng.seed, "grant_xp"])
 		for m in company:
 			m.gain_xp(debug_grant_xp, dice)
+			m.add_practice({"melee_skill": dice.randi_range(0, 8), "melee_defense": dice.randi_range(0, 5),  # step 22c
+				"max_hp": dice.randi_range(0, 40), "initiative": dice.randi_range(0, 8), "endurance": dice.randi_range(40, 160)})
 	stash.clear()
 	gold = START_GOLD
 	time_days = 1.25

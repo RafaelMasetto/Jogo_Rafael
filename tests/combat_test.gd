@@ -41,6 +41,7 @@ func _ready() -> void:
 	_test_fatigue_tally()
 	_test_two_sided_traits()
 	_test_background_places()
+	_test_battle_practice()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -1801,3 +1802,31 @@ func _test_background_places() -> void:
 	Combatant.battle_place = []
 	Combatant.battle_faction = ""
 	Combatant.battle_region = -1
+
+
+## Step 22c: the battle counts what practises each stat, for the company only.
+func _test_battle_practice() -> void:
+	var b := _make_battle()
+	var hero := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 3))
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(5, 3))
+	var foe2 := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(6, 3))
+	b.note_practice(hero, "melee_skill")
+	b.note_practice(hero, "melee_skill")
+	b.note_practice(foe, "melee_skill")
+	_check(b._practice == {hero.data: {"melee_skill": 2}}, "the company's deeds are counted, not the enemy's")
+	b._spend_fatigue(hero, 12)
+	_check(hero.fatigue == 12 and b._practice[hero.data]["endurance"] == 12, "fatigue spent practises Endurance")
+	b.turn_queue = [foe, foe2]
+	_check(b.ahead_of_most(hero), "acting before both enemies")
+	b.turn_queue = [foe2]
+	_check(b.ahead_of_most(hero), "... before one of two")
+	b.turn_queue = []
+	_check(not b.ahead_of_most(hero), "... but not after both")
+	foe2.has_waited = true
+	b.turn_queue = [foe2]
+	_check(not b.ahead_of_most(hero), "one who waited is not outrun")
+	var ally := _add_unit(b, "militia", GameData.TEAM_PLAYER, Vector2i(4, 5))
+	ally.ally = true
+	b.note_practice(ally, "melee_skill")
+	_check(not b._practice.has(ally.data), "allies do not practise")
+	_check(b.practice_summary().contains("melee_skill=6.0"), "the balance runs' line (%s)" % b.practice_summary())

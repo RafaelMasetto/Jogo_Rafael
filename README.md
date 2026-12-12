@@ -253,29 +253,51 @@ or just open `project.godot` in an installed Godot 4.7.
   and another 20 if still standing at the end of a victory. **Levels go up to 99** (step 18a), each dearer than the
   last: 100 XP to level 2, then 50 more each step (600 to reach 11, 650 to 12 ... 5000 to 99; about 252,000 in all;
   `GameData.XP_FOR_LEVEL`). Hover the XP line on the sheet for the level, the next one and the next skill point.
-- **Leveling up**: a ▲ shows up next to the name. On the **Company** screen (`I`), pick
-  **3 of 8 stats** to improve; each increase is rolled and the button shows the stat now and after
-  ("Attack ★★ 59 → 62"). A top roll for its range is in gold. Each level the wage goes up by 1 gold per day.
-- **Veterans** (step 18a): above level 10 a level up has nothing to pick: **every stat rises by 1** at once, or by
-  1-2 with ★, 1-3 with ★★ and 1-4 with ★★★ of Prowess, whatever the stat (`GameData.VETERAN_RISE`); the XP line's
-  tooltip lists the last rises. Kits grown past 10 rise the same way.
-- **Prowess**: everyone in the company is born with a natural gift for **3 to 5 stats**, of 1 to 3 stars (★),
-  shown beside the stat on the sheet, in the tavern and on the level-up buttons (hover the stars). It decides
-  how much a stat rises on each level up:
+- **Leveling up, growing by doing** (step 22c): a level up raises **three stats**: the **two practised most** rise by
+  themselves, and the player picks **one more**. A ▲ shows up next to the name; on the **Company** screen (`I`) the two
+  are already pressed on the level-up panel, and one click picks the third (another click changes it). Each rise is
+  rolled and the button shows the stat now and after ("Attack 59 → 62"); a top roll for its range is in gold. Several
+  levels waiting: "+3" beside Confirm. Each level the wage goes up by 1 gold per day.
+- **Practice** is gathered in battle, by what each one does (`GameData.PRACTICE_WORTH`, *draft*):
 
-  | Stat | No Prowess | ★ | ★★ | ★★★ |
+  | Stat | Practised by | Worth |
+  |---|---|---|
+  | Attack, Aim | each blow swung, each shot, hit or miss | 3 |
+  | Defense, Ranged Def. | each blow, each shot that misses them | 4 |
+  | Health | each point of damage taken and lived through | 0.5 |
+  | Initiative | each round begun ahead of at least half the enemies still fighting | 2 |
+  | Resolve | each morale roll passed, each rally | 6 |
+  | Endurance | each point of fatigue spent | 0.08 |
+
+  A battle gives at most 30 in one stat (`PRACTICE_BATTLE_CAP`), then **Prowess multiplies it** (1.5, 2 and 3 times for
+  one, two and three flames). It counts for whoever lives through a victory or a retreat, before the XP. On a level up
+  the two that rise start again from nothing and the others keep theirs, so what is neglected comes round in time. The
+  sheet has a thin **bar under each stat** (in gold the two that lead now), and its tooltip says how much, from what,
+  and whether it would rise. Whoever comes with levels they did not fight for here (a famous company's recruits, an
+  event's XP) learned those two in the life before: by their background's bent and Prowess, at random, never Aim for a
+  brawler nor Attack for an archer (`Combatant._past_lesson`). Each autoplay battle prints a `PRACTICE:` line with an
+  average fighter's points, for tuning.
+- **Veterans** (step 18a): above level 10 a level up has nothing to pick: **every stat rises by 1** at once, or by
+  1-2, 1-3 and 1-4 with one, two and three flames of Prowess, whatever the stat (`GameData.VETERAN_RISE`); the XP line's
+  tooltip lists the last rises. Kits grown past 10 rise the same way.
+- **Prowess**: everyone in the company is born with a natural gift for **3 to 5 stats**, of 1 to 3 **flames** (stars
+  before step 22c), shown beside the stat on the sheet, in the tavern and on the level-up buttons (hover them). A gifted
+  stat gathers practice faster (above), so it rises more often, and it rises by more each time:
+
+  | Stat | No Prowess | 1 flame | 2 flames | 3 flames |
   |---|---|---|---|---|
   | Attack, Aim, Defense | 1 | 1-2 | 2-3 | 3-4 |
   | Health, Ranged Def., Resolve | 1-2 | 2-3 | 3-4 | 4-5 |
   | Initiative, Endurance | 1-3 | 2-4 | 3-5 | 4-6 |
 
   It is random, but each background weights the stats its people tend to be gifted in (a hunter's Aim, a
-  monk's Resolve, a thief's Initiative, a woodcutter's Endurance). One gift in two has one star, one in three two,
-  one in eight three (`GameData.PROWESS_RISE`, `roll_prowess`).
+  monk's Resolve, a thief's Initiative, a woodcutter's Endurance). One gift in two has one flame, one in three two,
+  one in eight three (`GameData.PROWESS_RISE`, `roll_prowess`). The flame is a character of our own, drawn in code and
+  added to the game's font (`Flames`, `scripts/ui/flames.gd`), so it can stand in any text.
 - **Endurance** (step 19a), the eighth stat: the effort someone can give in a battle before tiring: it sets the
   most **fatigue** they can build up (see *Battle*, *Fatigue*). It is rolled at birth in the background's range (from 78-92 for monks up to
   98-113 for vineyard hands; `"endurance"` in `GameData.BACKGROUNDS`), plus the
-  race's bonus (dwarves and centaurs +10, elves −5, the winged −8), and rises when picked on a level up. On the
+  race's bonus (dwarves and centaurs +10, elves −5, the winged −8), and rises on level ups like the others. On the
   sheet and in the tavern (*Vigor* in Portuguese); hover it on the sheet, or the recruit's stats in the tavern, for
   where the number came from.
 - **The fatigue pool** (step 19b): Endurance less the fatigue of everything worn and held (see *Gear*), never below
@@ -616,6 +638,9 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 33 added practice (step 22c): each person's `"practice"`, `"practice_deeds"` and the `"level_lessons"` of a
+  level up waiting. Older saves start with none, and a level up waiting gets its two stats from the life before, the same
+  every time (seeded by the name).
 - Version 32 gave the backgrounds our own names (step 22b): each old one becomes its heir (Beggar → Rat-catcher,
   Gravedigger → Barrow-warden, Caravan hand → Drover, Pit fighter → Fair champion, Retired mercenary → Border veteran,
   Squire → Castle guard, Sellsword → Free lance, Raider → Reaver, Deserter → Turncloak, Poacher → Trapper, Militiaman →
@@ -917,6 +942,7 @@ scripts/
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
   art/world_art.gd            ready-made world map art from assets/world (ground tilesets, forests, icons)
   ui/ui_style.gd              shared interface style
+  ui/flames.gd                the mark of Prowess: a flame drawn in code and added to the font, for any text (22c)
   ui/skill_icons.gd           the painted skill icons: a skill's or ability's picture, the tier mark, the icon in
                               a tooltip (with ui/icon_tooltip_button.gd)
   ui/place_pictures.gd        the painted pictures of the places you enter: which one a settlement, warband or
@@ -1365,7 +1391,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   Liked, so their militia join the company's fights near their walls): `-- --new-game --reputation=30`
 - `--contract-types=A,B` with `--take-contract`: only offers of those kinds, one of each (warband, hunt, bounty,
   lair, stolen, rescue, caravan, escort, cargo, defense): `-- --new-game --take-contract=3 --contract-types=bounty,lair,rescue --open-menu=quest`
-- `--grant-xp=N`: a new campaign starts with N XP for every mercenary (450 XP is level 4, 1000 is level 6), to
+- `--grant-xp=N`: a new campaign starts with N XP (and some practice) for every mercenary (450 XP is level 4, 1000 is level 6), to
   try level-ups and the skill tree without grinding battles; for example
   `-- --new-game --grant-xp=800 --open-menu=skills`
 - `--window-size=WxH`: opens a window of that size this time only, ignoring the saved display settings (with

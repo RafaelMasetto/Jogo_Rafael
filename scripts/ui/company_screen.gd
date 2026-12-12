@@ -233,7 +233,7 @@ func _build_stats(m: Combatant) -> Control:
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 2)
+	grid.add_theme_constant_override("v_separation", 0 if not GameData.is_veteran_level(m.level + 1) else 2)  # the bars part them
 	var rows := [
 		[tr("Health"), "%d / %d" % [m.hp, m.max_hp], "max_hp"],
 		[tr("Attack"), str(m.melee_skill), "melee_skill"],
@@ -246,27 +246,54 @@ func _build_stats(m: Combatant) -> Control:
 		[tr("Armor"), str(m.total_armor()), ""],
 	]
 	for r in rows:
-		# The name, and its Prowess stars in gold (what they mean on hover).
+		# The name, its Prowess flames (what they mean on hover), and the practice gathered in a thin bar under them.
 		var name_cell := HBoxContainer.new()
 		name_cell.add_theme_constant_override("separation", 4)
 		var name_label := UIStyle.label(r[0], 14, UIStyle.MUTED)
-		if r.size() > 3:  # a stat that explains itself on hover (step 21's rule for what is new)
+		var tip := str(r[3]) if r.size() > 3 else ""  # a stat that explains itself on hover (step 21's rule for what is new)
+		if r[2] != "" and not GameData.is_veteran_level(m.level + 1):
+			tip += ("\n\n" if tip != "" else "") + practice_tip(m, r[2])
+		if tip != "":
 			name_label.name = "Stat_" + str(r[2])
-			name_label.tooltip_text = r[3]
+			name_label.tooltip_text = tip
 			name_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		name_cell.add_child(name_label)
-		if r[2] != "" and m.prowess_stars(r[2]) > 0:
-			var stars := UIStyle.label(m.stars_text(r[2]), 13, UIStyle.GOLD)
-			stars.tooltip_text = prowess_tip(m, r[2])
-			stars.mouse_filter = Control.MOUSE_FILTER_PASS
-			name_cell.add_child(stars)
-		grid.add_child(name_cell)
+		if r[2] != "" and m.prowess_flames(r[2]) > 0:
+			var flames := UIStyle.label(m.flames_text(r[2]), 13, Flames.COLOR)
+			flames.tooltip_text = prowess_tip(m, r[2])
+			flames.mouse_filter = Control.MOUSE_FILTER_PASS
+			name_cell.add_child(flames)
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 0)
+		cell.add_child(name_cell)
+		if r[2] != "" and not GameData.is_veteran_level(m.level + 1):
+			cell.add_child(_practice_bar(m, r[2], tip))
+		grid.add_child(cell)
 		var value_label := UIStyle.label(r[1], 14)
-		if r.size() > 3:
-			value_label.tooltip_text = r[3]
+		if tip != "":
+			value_label.tooltip_text = tip
 			value_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		grid.add_child(value_label)
 	return grid
+
+
+## The practice a stat has gathered (step 22c), next to the most practised one: in gold the ones that rise by themselves
+## on the next level up, muted the rest.
+func _practice_bar(m: Combatant, stat: String, tip: String) -> ProgressBar:
+	var order := m.most_practised()
+	var bar := ProgressBar.new()
+	bar.name = "Practice_" + stat
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(96, 3)
+	bar.max_value = float(m.practice[order[0]]) if not order.is_empty() else 1.0
+	bar.value = float(m.practice.get(stat, 0.0))
+	bar.step = 0.1
+	bar.tooltip_text = tip
+	bar.mouse_filter = Control.MOUSE_FILTER_PASS
+	var leads := order.slice(0, GameData.LEVEL_UP_LESSONS).has(stat)
+	bar.add_theme_stylebox_override("background", UIStyle.flat(Color(0.2, 0.17, 0.13)))
+	bar.add_theme_stylebox_override("fill", UIStyle.flat(UIStyle.GOLD if leads else Color(0.5, 0.44, 0.34)))
+	return bar
 
 
 ## "50  (+10 gear)" when an accessory adds to it; otherwise just the number.
@@ -336,10 +363,18 @@ func _build_level_up(m: Combatant) -> Control:
 	panel.add_child(col)
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 10)
-	var extra := "  " + tr("(%d more after this one)") % (m.level_ups - 1) if m.level_ups > 1 else ""
-	var title := UIStyle.wrapped_label(tr("▲ Level up! Pick %d stats%s:") % [GameData.LEVEL_UP_PICKS, extra], 15, UIStyle.GOLD)
+	# Step 22c: what they practised rises by itself; the player adds one more.
+	var lessons: Array = m.level_lessons.map(func(s): return tr(GameData.level_stat_name(s)))
+	var title := UIStyle.wrapped_label(tr("▲ Level up! Practice raises %s and %s. Pick one more:") % [lessons[0], lessons[1]], 14, UIStyle.GOLD)
+	title.tooltip_text = tr("The two stats they practised most in battle rise by themselves, and their practice is used up; the others keep theirs for the next level.")
+	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	title_row.add_child(title)
-	var confirm := UIStyle.small_button(tr("Confirm (%d/%d)") % [_picks.size(), GameData.LEVEL_UP_PICKS], 180)
+	if m.level_ups > 1:  # levels still waiting
+		var more := UIStyle.label("+%d" % (m.level_ups - 1), 14, UIStyle.MUTED)
+		more.tooltip_text = tr("(%d more after this one)") % (m.level_ups - 1)
+		more.mouse_filter = Control.MOUSE_FILTER_PASS
+		title_row.add_child(more)
+	var confirm := UIStyle.small_button(tr("Confirm (%d/%d)") % [_picks.size(), GameData.LEVEL_UP_PICKS], 150)
 	confirm.disabled = _picks.size() != GameData.LEVEL_UP_PICKS
 	confirm.pressed.connect(_confirm_level_up)
 	title_row.add_child(confirm)
@@ -353,15 +388,21 @@ func _build_level_up(m: Combatant) -> Control:
 		var field: String = stat[0]
 		var roll := int(m.level_rolls.get(field, 0))
 		var now := int(m.get(field))
-		var stars := m.stars_text(field)
+		var flames := m.flames_text(field)
+		var lesson := m.level_lessons.has(field)
 		var span := m.rise_range(field)
-		var b := UIStyle.small_button("%s%s  %d → %d" % [tr(stat[1]), (" " + stars) if stars != "" else "", now, now + roll], 0, 13)
+		var b := UIStyle.small_button("%s%s  %d → %d" % [tr(stat[1]), (" " + flames) if flames != "" else "", now, now + roll], 0, 12)
 		b.clip_text = true  # a long stat name must not widen the window
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
-		b.button_pressed = _picks.has(field)
+		b.button_pressed = lesson or _picks.has(field)
 		b.tooltip_text = tr("+%d (this level rolled %d to %d)") % [roll, span.x, span.y]
-		if stars != "":
+		if lesson:  # settled already: shown pressed, not to be clicked
+			b.disabled = true
+			b.add_theme_stylebox_override("disabled", b.get_theme_stylebox("pressed"))
+			b.add_theme_color_override("font_disabled_color", UIStyle.GOLD if roll >= span.y and span.y > span.x else UIStyle.TEXT)
+			b.tooltip_text += "\n" + tr("Rises by itself: what they practised most.")
+		if flames != "":
 			b.tooltip_text += "\n" + prowess_tip(m, field)
 		if roll >= span.y and span.y > span.x:
 			b.add_theme_color_override("font_color", UIStyle.GOLD)
@@ -694,7 +735,9 @@ func _unequip(slot: String) -> void:
 
 
 func _toggle_pick(on: bool, field: String) -> void:
-	if on and not _picks.has(field) and _picks.size() < GameData.LEVEL_UP_PICKS:
+	if on and not _picks.has(field):
+		if _picks.size() >= GameData.LEVEL_UP_PICKS:
+			_picks.pop_front()  # one pick (step 22c): another stat takes its place
 		_picks.append(field)
 	elif not on:
 		_picks.erase(field)
@@ -731,10 +774,29 @@ func _confirm_skill() -> void:
 	_rebuild()
 
 
-## What a stat's Prowess means: "Prowess ★★: rises 2 to 3 on each level up."
+## A stat's practice (step 22c): how much, from what, and whether it will rise by itself on the next level up.
+static func practice_tip(m: Combatant, stat: String) -> String:
+	var points := float(m.practice.get(stat, 0.0))
+	var lines: Array = []
+	if points <= 0.0:
+		lines.append(Loc.t("Practice: none yet. %s") % Loc.t(GameData.PRACTICE_FROM[stat][0]))
+	else:
+		lines.append(Loc.t("Practice: %d. %s") % [roundi(points), Loc.t(GameData.PRACTICE_FROM[stat][1]) % int(m.practice_deeds.get(stat, 0))])
+	if m.prowess_flames(stat) > 0:
+		lines.append(Loc.t("Their Prowess %s gathers it %s times as fast.") % [m.flames_text(stat), Loc.decimal(m.practice_mult(stat))])
+	var lead := m.most_practised().slice(0, GameData.LEVEL_UP_LESSONS)
+	if lead.has(stat):
+		lines.append(Loc.t("Among the two practised most: as it stands, it rises by itself on the next level up."))
+	else:
+		lines.append(Loc.t("The two stats practised most rise by themselves on a level up; you pick one more."))
+	return "\n".join(lines)
+
+
+## What a stat's Prowess means: "Prowess (two flames): rises 2 to 3 on each level up."
 static func prowess_tip(m: Combatant, stat: String) -> String:
 	var span := m.rise_range(stat)
-	var text := Loc.t("Prowess %s: rises %d to %d on each level up.") % [m.stars_text(stat), span.x, span.y]
+	var text := Loc.t("Prowess %s: rises %d to %d when a level up raises it, and gathers practice %s times as fast.") % [
+		m.flames_text(stat), span.x, span.y, Loc.decimal(m.practice_mult(stat))]
 	var vet := m.veteran_rise_range(stat)
 	return text + "\n" + Loc.t("As a veteran (above level %d): %d to %d on every level up.") % [GameData.VETERAN_AFTER, vet.x, vet.y]
 
@@ -753,9 +815,10 @@ static func level_tip(m: Combatant) -> String:
 	if point_at > 0:
 		lines.append(Loc.t("Next skill point at level %d.") % point_at)
 	if m.level < GameData.VETERAN_AFTER:
-		lines.append(Loc.t("Each level up: pick %d stats to raise. Above level %d they are a veteran: every stat rises by 1 on each level up, more with Prowess.") % [GameData.LEVEL_UP_PICKS, GameData.VETERAN_AFTER])
+		lines.append(Loc.t("Each level up: the two stats they practised most in battle rise by themselves, and you pick one more. Above level %d they are a veteran: every stat rises by 1 on each level up, more with Prowess.") % GameData.VETERAN_AFTER)
 	else:
-		lines.append(Loc.t("A veteran: every stat rises by 1 on each level up, more with Prowess (1 to 2 for ★, 1 to 3 for ★★, 1 to 4 for ★★★)."))
+		lines.append(Loc.t("A veteran: every stat rises by 1 on each level up, more with Prowess (1 to 2 for %s, 1 to 3 for %s, 1 to 4 for %s).") % [
+			Flames.MARK, Flames.MARK.repeat(2), Flames.MARK.repeat(3)])
 	if not m.last_veteran_rise.is_empty():
 		var parts: Array = []
 		for entry in GameData.LEVEL_UP_STATS:
@@ -774,7 +837,7 @@ static func endurance_tip(m: Combatant) -> String:
 	if race_bonus != 0:
 		lines.append(Loc.t("%s from their race (%s).") % [("+" if race_bonus > 0 else "") + str(race_bonus), Loc.t(str(GameData.race(m.race_id)["name"]))])
 	var rise := m.rise_range("endurance")
-	lines.append(Loc.t("Rises %d to %d when picked on a level up.") % [rise.x, rise.y])
+	lines.append(Loc.t("Rises %d to %d when a level up raises it.") % [rise.x, rise.y])
 	# Step 19b: the pool the gear leaves.
 	var gear := m.gear_fatigue()
 	var penalty := m.fatigue_penalty()

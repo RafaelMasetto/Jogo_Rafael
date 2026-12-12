@@ -30,6 +30,7 @@ static func screen_size() -> Vector2:
 
 
 static func make_theme() -> Theme:
+	Flames.install()
 	var t := Theme.new()
 	t.default_font_size = 16
 	t.set_stylebox("panel", "PanelContainer", box(Color(0.137, 0.106, 0.078), Color(0.48, 0.36, 0.2), 3))

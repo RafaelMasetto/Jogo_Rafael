@@ -1243,7 +1243,7 @@ static func _xp_table() -> Array:
 
 
 ## Step 18a: above VETERAN_AFTER a character is a veteran: a level up raises every stat (VETERAN_RISE) instead of
-## the three picked. A skill point comes with each level up to POINT_EVERY_LEVEL_TO, then one every
+## the two practised and the one picked. A skill point comes with each level up to POINT_EVERY_LEVEL_TO, then one every
 ## VETERAN_POINT_EVERY levels (14, 17 ... 98): 10 by level 11, 39 by 99 (the owner, 2026-12-11).
 const VETERAN_AFTER := 10
 const POINT_EVERY_LEVEL_TO := 11
@@ -1285,8 +1285,31 @@ const XP_PER_KILL := 20
 const XP_VICTORY := 20
 ## Each level, the wage goes up this much (an experienced mercenary charges more).
 const WAGE_PER_LEVEL := 1
-## How many stats the player picks to improve each level.
-const LEVEL_UP_PICKS := 3
+## Step 22c, growing by doing (docs/identity.md): each level up raises LEVEL_UP_LESSONS stats by themselves, the ones
+## practised most since they last rose that way, and LEVEL_UP_PICKS more of the player's choice. LEVEL_UP_RISES: both.
+const LEVEL_UP_LESSONS := 2
+const LEVEL_UP_PICKS := 1
+const LEVEL_UP_RISES := 3
+## What practises each stat in battle, and what each one is worth (draft): a blow swung (Attack) or a shot (Aim), a
+## blow or a shot that missed them (Defense, Ranged Def.), a point of damage taken and lived through (Health), a round
+## begun ahead of most enemies (Initiative), a morale roll passed (Resolve), a point of fatigue spent (Endurance).
+const PRACTICE_WORTH := {"max_hp": 0.5, "melee_skill": 3.0, "ranged_skill": 3.0, "melee_defense": 4.0,
+	"ranged_defense": 4.0, "initiative": 2.0, "resolve": 6.0, "endurance": 0.08}
+## What each stat's tooltip says of its practice: where it comes from, and how many times they did it ("%d").
+const PRACTICE_FROM := {
+	"max_hp": ["It comes from wounds taken and lived through.", "%d damage taken and lived through since it last rose that way."],
+	"melee_skill": ["It comes from blows swung, hit or miss.", "%d blows swung since it last rose that way."],
+	"ranged_skill": ["It comes from shots, hit or miss.", "%d shots since it last rose that way."],
+	"melee_defense": ["It comes from blows that miss them.", "%d blows missed them since it last rose that way."],
+	"ranged_defense": ["It comes from shots that miss them.", "%d shots missed them since it last rose that way."],
+	"initiative": ["It comes from rounds in which they act before most enemies.", "%d rounds begun ahead of most enemies since it last rose that way."],
+	"resolve": ["It comes from holding their nerve when it is tested.", "Held their nerve %d times since it last rose that way."],
+	"endurance": ["It comes from the fatigue they spend.", "%d fatigue spent since it last rose that way."],
+}
+## The most practice a battle gives in one stat, before Prowess: a long fight teaches, farming one does not.
+const PRACTICE_BATTLE_CAP := 30.0
+## Prowess multiplies the practice: none, one, two and three flames.
+const PROWESS_PRACTICE := [1.0, 1.5, 2.0, 3.0]
 ## Stats that can level up: [sheet field, name]. How much each rises comes from its Prowess (PROWESS_RISE).
 const LEVEL_UP_STATS := [
 	["max_hp", "Health"],
@@ -1299,8 +1322,8 @@ const LEVEL_UP_STATS := [
 	["endurance", "Endurance"],
 ]
 
-## Prowess (step 12c, docs/characters.md): a natural gift for a stat, 1 to 3 stars, that makes it rise more on a
-## level up. Each stat's rise by its stars, [min, max] for none, ★, ★★ and ★★★: Attack, Aim and Defense as the owner
+## Prowess (step 12c, docs/characters.md): a natural gift for a stat, 1 to 3 flames (stars before step 22c; the ★ of
+## these comments), that makes it rise more on a level up and gathers practice faster (PROWESS_PRACTICE). Each stat's rise by its stars, [min, max] for none, ★, ★★ and ★★★: Attack, Aim and Defense as the owner
 ## set them (★ 1-2, ★★ 2-3, ★★★ 3-4); the stats on bigger scales one higher, and Initiative two.
 const PROWESS_RISE := {
 	"max_hp": [[1, 2], [2, 3], [3, 4], [4, 5]],
@@ -1312,6 +1335,14 @@ const PROWESS_RISE := {
 	"resolve": [[1, 2], [2, 3], [3, 4], [4, 5]],
 	"endurance": [[1, 3], [2, 4], [3, 5], [4, 6]],  # on Initiative's scale (step 19a)
 }
+
+## A level-up stat's name ("Attack" for "melee_skill"), in English.
+static func level_stat_name(stat: String) -> String:
+	for entry in LEVEL_UP_STATS:
+		if entry[0] == stat:
+			return entry[1]
+	return stat
+
 
 ## Endurance (step 19a, docs/fatigue_and_injuries.md): the eighth stat, the fatigue a fighter can take in a battle
 ## before the gear lowers it (fatigue itself comes in 19c). Rolled at birth in the background's "endurance" range (or

@@ -11,7 +11,7 @@ halfway there), a company of many races with bonds and grudges, or magic as an e
 first, cheaper one: **rename and reshape the giveaways**, while little content hangs on them.
 
 Status: **settled with the owner on 2026-12-11** (the answers are in *Decided with the owner*, at the end). 22a is
-in the code (2026-12-11, see the todo's *Done*); 22b too (2026-12-12); 22c and 22d are not yet.
+in the code (2026-12-11, see the todo's *Done*); 22b and 22c too (2026-12-12); 22d is not yet.
 
 ## What lines up with Battle Brothers today
 
@@ -155,6 +155,11 @@ Set aside for now:
 - **A smaller change** (keep the pick, 2 of 8): not taken.
 
 **Old saves**: practice starts at zero; nothing else changes.
+
+**As built (2026-12-12)**: the two lessons use up their practice and the others keep theirs, so a level up is not the same
+two stats every time; the practice of a battle is capped at 30 a stat before Prowess. Over 32 autoplay battles Attack
+led for three melee fighters in four, with Defense, Health and Endurance next. Those who come with levels learned them in
+"the life before" (their background's bent). Veterans above level 10 rise in everything, so they show no practice.
 
 ## 22d. The renown tiers, and what is left
 

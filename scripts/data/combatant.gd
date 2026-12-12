@@ -68,6 +68,12 @@ var last_veteran_rise := {}
 ## Increase rolled for each stat on the next level up.
 ## It is saved: reloading the game does not change the roll.
 var level_rolls := {}
+## Growing by doing (step 22c). practice: stat -> points gathered in battle since it last rose by itself (Prowess
+## counted in); practice_deeds: stat -> how many times they did what practises it, for the tooltip; level_lessons: the
+## stats that rise by themselves on the level up being spent (GameData.LEVEL_UP_LESSONS of them).
+var practice := {}
+var practice_deeds := {}
+var level_lessons: Array = []
 
 ## Hiring price and daily wage (only for those who can be recruited).
 var hire_price := 0
@@ -698,7 +704,7 @@ func xp_with_bonus(amount: int) -> int:
 
 
 ## Adds XP and levels up as many times as it can. Returns how many levels were gained.
-## Up to level 10 each level gives a choice of stats; a veteran's level (step 18a) raises every stat at once
+## Up to level 10 each level raises the two stats most practised and one picked (step 22c); a veteran's level (step 18a) raises every stat at once
 ## (_veteran_rise). Skill points come as GameData.gives_skill_point says.
 func gain_xp(amount: int, rng: RandomNumberGenerator) -> int:
 	xp += xp_with_bonus(amount)
@@ -733,7 +739,7 @@ func _veteran_rise(rng: RandomNumberGenerator) -> void:
 
 ## How much a stat rises on a veteran's level up, from its Prowess (step 18a): x = least, y = most.
 func veteran_rise_range(stat: String) -> Vector2i:
-	var span: Array = GameData.VETERAN_RISE[mini(prowess_stars(stat), GameData.VETERAN_RISE.size() - 1)]
+	var span: Array = GameData.VETERAN_RISE[mini(prowess_flames(stat), GameData.VETERAN_RISE.size() - 1)]
 	return Vector2i(int(span[0]), int(span[1]))
 
 
@@ -742,16 +748,86 @@ func _roll_level_up(rng: RandomNumberGenerator) -> void:
 	for stat in GameData.LEVEL_UP_STATS:
 		var span := rise_range(stat[0])
 		level_rolls[stat[0]] = rng.randi_range(span.x, span.y)
+	_take_lessons(rng)
 
 
-## Stars of Prowess in a stat (0 to 3).
-func prowess_stars(stat: String) -> int:
+# ------------------------------------------------------------------ practice (step 22c)
+
+## Adds what they did in a battle: "done" is stat -> how many times (see GameData.PRACTICE_WORTH). Each stat's practice
+## is capped for the battle, then multiplied by its Prowess.
+func add_practice(done: Dictionary) -> void:
+	for entry in GameData.LEVEL_UP_STATS:
+		var stat: String = entry[0]
+		var times := int(done.get(stat, 0))
+		if times <= 0:
+			continue
+		var points := minf(GameData.PRACTICE_BATTLE_CAP, times * float(GameData.PRACTICE_WORTH[stat]))
+		practice[stat] = snappedf(float(practice.get(stat, 0.0)) + points * practice_mult(stat), 0.1)
+		practice_deeds[stat] = int(practice_deeds.get(stat, 0)) + times
+
+
+## How much faster a stat gathers practice for its Prowess (1 without any).
+func practice_mult(stat: String) -> float:
+	return float(GameData.PROWESS_PRACTICE[prowess_flames(stat)])
+
+
+## The stats practised most, best first (only those practised at all): the first LEVEL_UP_LESSONS rise by themselves.
+func most_practised() -> Array:
+	var order: Array = GameData.LEVEL_UP_STATS.map(func(e): return e[0]).filter(func(s): return float(practice.get(s, 0.0)) > 0.0)
+	# A tie goes to the bigger gift, then to the sheet's order (the sort alone would not keep it).
+	var place := order.duplicate()
+	order.sort_custom(func(a, b):
+		var pa := float(practice[a])
+		var pb := float(practice[b])
+		if pa != pb:
+			return pa > pb
+		if prowess_flames(a) != prowess_flames(b):
+			return prowess_flames(a) > prowess_flames(b)
+		return place.find(a) < place.find(b))
+	return order
+
+
+## Settles the lessons of the level up being spent: the stats practised most, whose practice is used up; the others
+## keep theirs for the next one. Someone who has not fought enough (a recruit who comes with levels, XP from an event)
+## learned them in the life they led before (_past_lesson).
+func _take_lessons(rng: RandomNumberGenerator) -> void:
+	level_lessons = most_practised().slice(0, GameData.LEVEL_UP_LESSONS)
+	for stat in level_lessons:
+		practice.erase(stat)
+		practice_deeds.erase(stat)
+	while level_lessons.size() < GameData.LEVEL_UP_LESSONS:
+		level_lessons.append(_past_lesson(rng, level_lessons))
+
+
+## A stat their old life practised, not one of "taken": by the background's bent and Prowess, at random. Nobody learns
+## to shoot by swinging a club, nor the other way round: the attack stat their weapon does not use is left out.
+func _past_lesson(rng: RandomNumberGenerator, taken: Array) -> String:
+	var bent: Dictionary = GameData.background(background_id).get("prowess", {})
+	var unused := "melee_skill" if bool(weapon().get("ranged", false)) else "ranged_skill"
+	var weights := {}
+	var total := 0.0
+	for entry in GameData.LEVEL_UP_STATS:
+		var stat: String = entry[0]
+		if taken.has(stat) or stat == unused:
+			continue
+		weights[stat] = (1.0 + float(bent.get(stat, 0))) * practice_mult(stat)
+		total += float(weights[stat])
+	var roll := rng.randf() * total
+	for stat in weights:
+		roll -= float(weights[stat])
+		if roll < 0.0:
+			return stat
+	return weights.keys()[-1]
+
+
+## Flames of Prowess in a stat (0 to 3).
+func prowess_flames(stat: String) -> int:
 	return clampi(int(prowess.get(stat, 0)), 0, 3)
 
 
-## "★★" for two stars, "" for none.
-func stars_text(stat: String) -> String:
-	return "★".repeat(prowess_stars(stat))
+## Two flames for two, "" for none (Flames.MARK: a character of our own, drawn by the game).
+func flames_text(stat: String) -> String:
+	return Flames.MARK.repeat(prowess_flames(stat))
 
 
 ## Rolls Endurance at birth (step 19a): in the kit's or background's range (GameData.endurance_range), plus the
@@ -764,29 +840,30 @@ func roll_endurance(rng: RandomNumberGenerator) -> void:
 ## How much a stat rises on a level up, from its Prowess: x = least, y = most.
 func rise_range(stat: String) -> Vector2i:
 	var rises: Array = GameData.PROWESS_RISE.get(stat, [[1, 1]])
-	var span: Array = rises[mini(prowess_stars(stat), rises.size() - 1)]
+	var span: Array = rises[mini(prowess_flames(stat), rises.size() - 1)]
 	return Vector2i(int(span[0]), int(span[1]))
 
 
-## Spends a level up: applies the rolled increases to the chosen stats.
-## Needs exactly GameData.LEVEL_UP_PICKS different stats.
+## Spends a level up: applies the rolled increases to the level's lessons (level_lessons, step 22c) and to the chosen
+## stats, exactly GameData.LEVEL_UP_PICKS of them, different from the lessons and from each other.
 func apply_level_up(fields: Array, rng: RandomNumberGenerator) -> bool:
 	if level_ups <= 0 or fields.size() != GameData.LEVEL_UP_PICKS:
 		return false
 	var unique := {}
 	for f in fields:
-		if not level_rolls.has(f):
+		if not level_rolls.has(f) or level_lessons.has(f):
 			return false
 		unique[f] = true
 	if unique.size() != fields.size():
 		return false
-	for f in fields:
+	for f in level_lessons + fields:
 		var bonus: int = level_rolls[f]
 		set(f, int(get(f)) + bonus)
 		if f == "max_hp":
 			hp += bonus  # the new health comes already healed
 	level_ups -= 1
 	level_rolls = {}
+	level_lessons = []
 	if level_ups > 0:
 		_roll_level_up(rng)
 	return true
@@ -817,7 +894,7 @@ func grow_to(target_level: int, focus: Array, rng: RandomNumberGenerator) -> voi
 			if fa >= 0:
 				return fa < fb
 			return rises[a] > rises[b])
-		for stat in order.slice(0, GameData.LEVEL_UP_PICKS):
+		for stat in order.slice(0, GameData.LEVEL_UP_RISES):
 			set(stat, int(get(stat)) + int(rises[stat]))
 		level += 1
 		if GameData.gives_skill_point(level):
@@ -1216,6 +1293,9 @@ func to_dict() -> Dictionary:
 		d[field] = get(field)
 	d["hair_color"] = hair_color.to_html(false)
 	d["level_rolls"] = level_rolls.duplicate()
+	d["practice"] = practice.duplicate()
+	d["practice_deeds"] = practice_deeds.duplicate()
+	d["level_lessons"] = level_lessons.duplicate()
 	d["injuries"] = injuries.map(func(inj): return inj.duplicate())
 	d["skills"] = skills.duplicate()
 	d["skill_pool"] = skill_pool.duplicate()
@@ -1410,6 +1490,25 @@ static func from_dict(d: Dictionary) -> Combatant:
 		if not m.level_rolls.is_empty() and not m.level_rolls.has("endurance"):
 			var span := m.rise_range("endurance")
 			m.level_rolls["endurance"] = stamina.randi_range(span.x, span.y)
+	# Practice (step 22c, save version 33). Older saves start with none; a level up already rolled gets its lessons from
+	# the life before, on dice seeded by the name, the same each time the save loads.
+	for field in ["practice", "practice_deeds"]:
+		var saved = d.get(field, {})
+		if saved is Dictionary:
+			for stat in saved:
+				if GameData.PRACTICE_WORTH.has(str(stat)):
+					m.get(field)[str(stat)] = maxf(0.0, float(saved[stat])) if field == "practice" else maxi(0, int(saved[stat]))
+	var saved_lessons = d.get("level_lessons", [])
+	if saved_lessons is Array:
+		for stat in saved_lessons:
+			if GameData.PRACTICE_WORTH.has(str(stat)) and not m.level_lessons.has(str(stat)):
+				m.level_lessons.append(str(stat))
+	if m.level_ups > 0 and not m.level_rolls.is_empty() and m.level_lessons.size() != GameData.LEVEL_UP_LESSONS:
+		var past := RandomNumberGenerator.new()
+		past.seed = hash([m.display_name, "lessons", m.level])
+		m.level_lessons = []
+		while m.level_lessons.size() < GameData.LEVEL_UP_LESSONS:
+			m.level_lessons.append(m._past_lesson(past, m.level_lessons))
 	# Injuries: the penalty is already in the saved stats; here only the list is kept.
 	var saved_injuries = d.get("injuries", [])
 	if saved_injuries is Array:

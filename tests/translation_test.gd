@@ -156,6 +156,9 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 			_add(texts, str(b.get(key, "")), "background " + id)
 		# Anyone can be a woman: every background needs a woman's form.
 		_add(female, str(b.get("name_female", b["name"])), "background " + id)
+	for stat in GameData.PRACTICE_FROM:
+		for text in GameData.PRACTICE_FROM[stat]:
+			_add(texts, str(text), "practice " + stat)
 	for id in GameData.FACTIONS:
 		_add(texts, str(GameData.FACTIONS[id].get("name", "")), "faction " + id)
 		_add(texts, str(GameData.FACTIONS[id].get("band", "")), "faction " + id)

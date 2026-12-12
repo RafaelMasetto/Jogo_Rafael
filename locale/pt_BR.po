@@ -777,10 +777,6 @@ msgid "(%d more after this one)"
 msgstr "(mais %d depois deste)"
 
 #: scripts/ui/company_screen.gd
-msgid "▲ Level up! Pick %d stats%s:"
-msgstr "▲ Subiu de nível! Escolha %d atributos%s:"
-
-#: scripts/ui/company_screen.gd
 msgid "Confirm (%d/%d)"
 msgstr "Confirmar (%d/%d)"
 
@@ -4734,9 +4730,6 @@ msgstr "Modesta"
 
 # ---- Prowess (step 12c)
 
-msgid "Prowess %s: rises %d to %d on each level up."
-msgstr "Proeza %s: sobe de %d a %d a cada nível."
-
 msgid "Health %s · Attack %s · Defense %s · Aim %s · Initiative %s · Armor %d · Resolve %s · Endurance %s"
 msgstr "Vida %s · Ataque %s · Defesa %s · Pontaria %s · Iniciativa %s · Armadura %d · Determ. %s · Vigor %s"
 
@@ -7714,9 +7707,6 @@ msgstr "Nasce com %d a %d pela origem."
 msgid "%s from their race (%s)."
 msgstr "%s pela raça (%s)."
 
-msgid "Rises %d to %d when picked on a level up."
-msgstr "Sobe de %d a %d quando escolhido ao subir de nível."
-
 #. step 19b: the gear's fatigue
 msgid "fatigue %d"
 msgstr "fadiga %d"
@@ -7877,12 +7867,6 @@ msgstr "Pontos de habilidade: um a cada nível até o nível %d, depois um a cad
 
 msgid "Next skill point at level %d."
 msgstr "Próximo ponto de habilidade no nível %d."
-
-msgid "Each level up: pick %d stats to raise. Above level %d they are a veteran: every stat rises by 1 on each level up, more with Prowess."
-msgstr "A cada nível: escolha %d atributos para subir. Acima do nível %d é um veterano: todo atributo sobe 1 a cada nível, mais com Proeza."
-
-msgid "A veteran: every stat rises by 1 on each level up, more with Prowess (1 to 2 for ★, 1 to 3 for ★★, 1 to 4 for ★★★)."
-msgstr "Um veterano: todo atributo sobe 1 a cada nível, mais com Proeza (1 a 2 com ★, 1 a 3 com ★★, 1 a 4 com ★★★)."
 
 msgid "Last level up: %s."
 msgstr "Último nível: %s."
@@ -8574,3 +8558,88 @@ msgstr "{name2} conta melhor."
 
 msgid "{name2} plays every part: the captain, the giant, the giant's wife. By the end even the sentries have their backs to the dark, laughing."
 msgstr "{name2} faz todos os papéis: o capitão, o gigante, a mulher do gigante. No fim, até as sentinelas estão de costas para o escuro, rindo."
+
+# ---- Step 22c: growing by doing (practice, the level up, Prowess as flames)
+msgid "▲ Level up! Practice raises %s and %s. Pick one more:"
+msgstr "▲ Novo nível! A prática aumenta %s e %s. Escolha mais um:"
+
+msgid "The two stats they practised most in battle rise by themselves, and their practice is used up; the others keep theirs for the next level."
+msgstr "Os dois atributos mais praticados em batalha sobem sozinhos, e a prática deles se gasta; os outros guardam a sua para o próximo nível."
+
+msgid "Rises by itself: what they practised most."
+msgstr "Sobe sozinho: é dos mais praticados."
+
+msgid "Practice: none yet. %s"
+msgstr "Prática: nenhuma ainda. %s"
+
+msgid "Practice: %d. %s"
+msgstr "Prática: %d. %s"
+
+msgid "Their Prowess %s gathers it %s times as fast."
+msgstr "A Proeza %s faz a prática render %s vezes mais."
+
+msgid "Among the two practised most: as it stands, it rises by itself on the next level up."
+msgstr "Está entre os dois mais praticados: por enquanto, sobe sozinho no próximo nível."
+
+msgid "The two stats practised most rise by themselves on a level up; you pick one more."
+msgstr "Os dois atributos mais praticados sobem sozinhos ao subir de nível; você escolhe mais um."
+
+msgid "Prowess %s: rises %d to %d when a level up raises it, and gathers practice %s times as fast."
+msgstr "Proeza %s: sobe de %d a %d quando um nível o aumenta, e a prática rende %s vezes mais."
+
+msgid "Each level up: the two stats they practised most in battle rise by themselves, and you pick one more. Above level %d they are a veteran: every stat rises by 1 on each level up, more with Prowess."
+msgstr "A cada nível: os dois atributos mais praticados em batalha sobem sozinhos, e você escolhe mais um. Acima do nível %d é um veterano: todo atributo sobe 1 a cada nível, mais com Proeza."
+
+msgid "A veteran: every stat rises by 1 on each level up, more with Prowess (1 to 2 for %s, 1 to 3 for %s, 1 to 4 for %s)."
+msgstr "Um veterano: todo atributo sobe 1 a cada nível, mais com Proeza (1 a 2 com %s, 1 a 3 com %s, 1 a 4 com %s)."
+
+msgid "Rises %d to %d when a level up raises it."
+msgstr "Sobe de %d a %d quando um nível o aumenta."
+
+msgid "It comes from wounds taken and lived through."
+msgstr "Vem dos ferimentos sofridos e superados."
+
+msgid "%d damage taken and lived through since it last rose that way."
+msgstr "%d de dano sofrido e superado desde a última vez que subiu assim."
+
+msgid "It comes from blows swung, hit or miss."
+msgstr "Vem dos golpes dados, acertando ou não."
+
+msgid "%d blows swung since it last rose that way."
+msgstr "%d golpes dados desde a última vez que subiu assim."
+
+msgid "It comes from shots, hit or miss."
+msgstr "Vem dos tiros, acertando ou não."
+
+msgid "%d shots since it last rose that way."
+msgstr "%d tiros desde a última vez que subiu assim."
+
+msgid "It comes from blows that miss them."
+msgstr "Vem dos golpes inimigos que erram."
+
+msgid "%d blows missed them since it last rose that way."
+msgstr "%d golpes inimigos erraram desde a última vez que subiu assim."
+
+msgid "It comes from shots that miss them."
+msgstr "Vem dos tiros inimigos que erram."
+
+msgid "%d shots missed them since it last rose that way."
+msgstr "%d tiros inimigos erraram desde a última vez que subiu assim."
+
+msgid "It comes from rounds in which they act before most enemies."
+msgstr "Vem das rodadas em que age antes da maioria dos inimigos."
+
+msgid "%d rounds begun ahead of most enemies since it last rose that way."
+msgstr "%d rodadas agindo antes da maioria dos inimigos desde a última vez que subiu assim."
+
+msgid "It comes from holding their nerve when it is tested."
+msgstr "Vem de manter a coragem quando ela é posta à prova."
+
+msgid "Held their nerve %d times since it last rose that way."
+msgstr "Manteve a coragem %d vezes desde a última vez que subiu assim."
+
+msgid "It comes from the fatigue they spend."
+msgstr "Vem da fadiga gasta."
+
+msgid "%d fatigue spent since it last rose that way."
+msgstr "%d de fadiga gasta desde a última vez que subiu assim."

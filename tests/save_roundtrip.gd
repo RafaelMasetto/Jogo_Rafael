@@ -200,9 +200,9 @@ func _run_legacy_ids() -> void:
 	# Version 10: the skill tree's new skills come back from the save.
 	woman.level = 6
 	woman.skill_points = 1
-	woman.skills = ["spear_drills", "keep_at_bay", "impale", "dodge"]
+	woman.skills = ["spear_drills", "keep_at_bay", "driven_point", "dodge"]
 	var trained := Combatant.from_dict(JSON.parse_string(JSON.stringify(woman.to_dict())))
-	_check(trained.skills == ["spear_drills", "keep_at_bay", "impale", "dodge"] and trained.skill_points == 1,
+	_check(trained.skills == ["spear_drills", "keep_at_bay", "driven_point", "dodge"] and trained.skill_points == 1,
 		"skill tree skills survive the save")
 	_check(SaveSystem.SAVE_VERSION >= 10, "saves with the skill tree are version 10 or later")
 

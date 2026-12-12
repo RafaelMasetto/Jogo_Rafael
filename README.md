@@ -310,15 +310,16 @@ or just open `project.godot` in an installed Godot 4.7.
   98): 10 by level 11, 39 by 99 (step 18a, `GameData.gives_skill_point`). After spending the stats, *Open skill tree*
   (or the *Skill tree* button on the sheet, any time) shows **their own skill pool** (skills were called talents
   before step 12d). Each character draws it when born: **3 to 5 whole branches** (step 18a; the background's
-  `"pool_branches"`: 3 for a rat-catcher or farmer, 4 for a hunter or thief, 5 for a border veteran, castle guard or free lance), drawn from the 17 basic branches
+  `"pool_branches"`: 3 for a rat-catcher or farmer, 4 for a hunter or thief, 5 for a border veteran, castle guard or free lance), drawn from the 18 basic branches
   (weapons, two-handed weapons, armor, shields and roles such as Duelist, Survivor, Leadership and On the move), the
   branches their background suits three times as likely, and always their background's branch (2 skills) and their
   race's (3). So two farmers have different trees, and nobody learns another background's or race's skills. A
-  branch has **eight tiers**, opening at levels **2, 3, 4, 5, 6, 7, 9 and 11** (step 18a); until the branches are
-  reworked (18b-18g) every skill keeps the level it had, so they sit at tiers 1, 3 and 5 (levels 2, 4 and 6), and
-  the tree shows only the tiers that hold a skill (hover a column's level for its tier). **Only the level gates a
+  branch has **eight tiers**, opening at levels **2, 3, 4, 5, 6, 7, 9 and 11** (step 18a). The seven weapon branches have a skill at
+  each (step 18b, the table in *Skills*); until the others are reworked (18c-18g) theirs sit at tiers 1, 3 and 5
+  (levels 2, 4 and 6). The tree shows only the tiers that hold a skill (hover a column's level for its tier), and its
+  window is wider than the sheet's, a skill's name on up to two lines. **Only the level gates a
   skill**: none needs the one before it. Weapon branches work only while wielding that type of weapon (the two-handed
-  branch with any two-handed melee weapon; bows and crossbows take two hands too but work the bow branch only), armor branches only in that armor (or with a shield), and the role,
+  branch with any two-handed melee weapon; bows and crossbows take two hands too but work only their own branches), armor branches only in that armor (or with a shield), and the role,
   background and race branches always. Some skills raise a stat once (Second wind: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Skills that the current gear switches off are greyed out.
   Each branch has a **painted icon** before its name (step 14a); hovering a skill shows the icon beside what it
@@ -327,9 +328,9 @@ or just open `project.godot` in an installed Godot 4.7.
   Roundhouse with the old Wide swing's) have their own, also on their buttons in battle and in those buttons'
   tooltips. (The Techniques branch went with step 17a: its abilities came to the gear, and whoever had learned one
   got the skill point back when the save loaded.) The other actions name their pictures too (`GameData.ACTIONS`,
-  "icon"); the sheet of 16 for the blows and 17b's actions is waiting to be painted
-  (`art_source/gemini/action_icons_prompts.md`, step 17f): until then a blow's button shows its weapon and the
-  others their name.
+  "icon"): those of 17f are painted; the seven third actions (step 18b) wait for theirs
+  (`art_source/gemini/action_icons_prompts.md`) and show their name until then. Bows and Crossbows borrow the Aimed
+  shot's and Point blank's pictures (`"icon"` in `GameData.SKILL_BRANCHES`) until their own are painted.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of
   every piece adds up and is taken off every blow received. Every piece but the accessories, weapons and shields
@@ -403,14 +404,42 @@ turn standing still, but armor takes more off its weak blows.
 | Silver ring | Initiative +10 | 160 |
 | Bronze medallion | Resolve +15, Initiative +5 | 280 |
 
-| Skill tree | Works | Level 2 | Level 4 | Level 6 |
+#### Skills
+
+**The weapon branches** (step 18b): one per weapon type, for its one- and two-handed weapons alike, with a skill at each of
+the eight tiers, in one rhythm: the plain blow surer, less fatigue, the weapon's own action better, every blow surer, that
+action better again, **the third action**, the plain blow stronger, and a mastery. The numbers are first guesses (18h
+balances them).
+
+| Level | Swords | Spears | Axes | Maces and hammers |
 |---|---|---|---|---|
-| Swords | with a sword | Sword drills: +5 to hit | Parry: +5 Defense | Flurry: attacks cost 1 AP less |
-| Spears | with a spear | Spear drills: +5 to hit | Keep at bay: free attacks +15 to hit | Impale: ignores 2 armor |
-| Axes | with an axe or cleaver | Axe drills: +5 to hit | Hew: the target's shield defends half | Cleave: +3 damage |
-| Maces and hammers | with a club, mace, hammer or flail | Mace drills: +5 to hit | Bruiser: +2 damage | Armor breaker: ignores 2 armor |
-| Daggers | with a dagger or knife | Knife drills: +5 to hit | Quick stab: attacks cost 1 AP less | Find the gap: ignores 3 armor |
-| Bows and crossbows | with a bow or crossbow | Arcing shot: people in the way don't hinder | Eagle eye: +1 range, half the distance penalty | Deadeye: +10 to hit |
+| 2 | Sword drills: Slash +5 to hit | Spear drills: Thrust +5 to hit | Axe drills: Chop and Downward strike +5 to hit | Mace drills: Bash +5 to hit |
+| 3 | Loose wrist: 2 fatigue less an attack | Steady shaft: 2 less | Let the weight work: 3 less | Falling weight: 3 less |
+| 4 | Quick guard: Parry and Headsman's cut 1 AP less | Heel on the shaft: Levelled spear and Sweep 1 AP less | Crooked bite: Hook shield and Roundhouse +10 to hit | Bell-ringer: Ring the helm 1 AP less |
+| 5 | True edge: +5 to hit, every attack | Eye for distance: the same | Feller's eye: the same | Heavy hand: the same |
+| 6 | The whole blade: Parry 5% more, arrows too; Headsman's cut +10 to hit | Keep at bay: free attacks +15 to hit; a Sweep takes 1 AP more | Hew: Hook shield and Roundhouse every turn; shields defend half against the axe | Long echo: Ring the helm takes 1 AP more, waits 1 turn less |
+| 7 | **Answering steel** | **Stake down** | **Make kindling** | **Break their nerve** |
+| 9 | Quick blade: attacks cost 1 AP less | Driven point: Thrust +3 damage | Deep bite: Chop and Downward strike +3 damage | Bruiser: Bash +3 damage |
+| 11 | Sword song: each hit +5 Defense until the next turn, up to +15; Answering steel answers every miss | Hedge of points: the first to step into reach between turns is struck, with no stance; Stake down waits 1 turn less | Carry through: once a turn, a blow that fells someone is a free attack on another next to them | Dent the plate: each hit takes 1 armor off the target for the battle, up to 3 |
+
+| Level | Daggers | Bows | Crossbows |
+|---|---|---|---|
+| 2 | Knife drills: Stab +5 to hit | Bow drills: the plain shot +5 to hit | Crossbow drills: the same |
+| 3 | Light hand: 2 fatigue less an attack | Easy draw: 2 less | Steady crank: 2 less |
+| 4 | Seam-finder: Find the gap +10 to hit | Held string: Aimed shot 1 AP less | Near enough: Point blank at 3 tiles too |
+| 5 | Close work: +5 to hit, every attack | Deadeye: the same | Rested stock: the same |
+| 6 | Between the plates: Find the gap at three quarters of the damage, every turn | Arcing shot: people in the way don't hinder; Aimed shot +5 to hit | Into the breastplate: Point blank a quarter more damage, 2 more armor ignored |
+| 7 | **Last kindness** | **Rain of arrows** | **Bolt through** |
+| 9 | Quick stab: attacks cost 1 AP less | Soft marks: +3 damage against light or no body armor | Heavy bolts: +3 damage against heavy body armor |
+| 11 | Knife and smoke: after a hit, nobody next to them gets a free attack until their next turn; Last kindness doubles below half Health | Eagle eye: +1 range, half the distance penalty; the Rain spares friends | Dug in: +15 to hit without having moved; Bolt through goes on to a third |
+
+A skill betters a single action through its `"acts"` (`Combatant.act_mod`; `"plain"`: the weapon's own blow, its free
+attacks too), or everything its branch works for through its `"mods"` (`Combatant.skill_mod`). The old armor-ignoring
+weapon skills (Impale, Armor breaker, Find the gap) are gone: armor is now the business of Find the gap, Point blank,
+Heavy bolts and Dent the plate.
+
+| Other branches | Works | Level 2 | Level 4 | Level 6 |
+|---|---|---|---|---|
 | Light armor | gambeson, leather or none | Slip aside: +5 Defense and Ranged Def. | Light step: the first tile each turn is free | Quick reflexes: +15 Initiative |
 | Heavy armor | chainmail or plate | Broad back: body armor takes half as much off the fatigue pool | Unyielding: +10 Resolve | Iron hide: +2 armor |
 | Shields | with a shield | Shieldbearer: the shield defends 50% more, Shield Wall costs 2 AP less | Steady wall: Shield Wall +10 | Shieldmate: allies next to them +5 Defense |
@@ -641,6 +670,8 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
+  everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
 - Version 33 added practice (step 22c): each person's `"practice"`, `"practice_deeds"` and the `"level_lessons"` of a
   level up waiting. Older saves start with none, and a level up waiting gets its two stats from the life before, the same
   every time (seeded by the name).
@@ -743,14 +774,28 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   | Find the gap | daggers | a blow's AP | 2 | half the damage, but no armor stops it |
   | Aimed shot | bows | a shot's AP + 2 | 2 | a shot at an enemy in reach at +20% to hit |
   | Point blank | the crossbow | a shot's AP | 2 | a shot at an enemy exactly 2 tiles away, at +20% to hit |
+  | **Answering steel** | swords, with its skill | 4 AP | | until their next turn, the first blow that misses them draws a free attack back, if the sword reaches |
+  | **Stake down** | spears, with its skill | a blow's AP | 3 | a hit pins the target: it cannot move on its next turn (a push tears it loose) |
+  | **Make kindling** | axes, with its skill | a blow's AP | 2 | a hit splits the target's shield: it defends half for the rest of the battle |
+  | **Break their nerve** | maces, with its skill | a blow's AP + 1 | 3 | at 10% less to hit; after a hit the target holds on a Resolve roll or loses a step of morale |
+  | **Last kindness** | daggers, with its skill | a blow's AP + 1 | 2 | double damage to whoever is reeling, staked down or below a quarter of their Health; half to anyone else |
+  | **Rain of arrows** | bows, with its skill | a shot's AP + 2 | 3 | aimed at a tile: a shot at everyone on it and next to it, friends too, at 20% less to hit, over whatever is in the way |
+  | **Bolt through** | the crossbow, with its skill | a shot's AP + 1 | 2 | a bolt that hits goes on to the enemy in line behind (up to 2 tiles), with a roll of its own |
   | Shield Wall | shields | 4 AP | | +15% defense until their next turn |
   | Shield shove | shields | 3 AP | 2 | an enemy next to them pushed one tile straight back if it is free; no damage |
   | Shield bash | the buckler | 4 AP | | 2-5 damage to an enemy next to them whatever the armor, and a push one tile straight back if it is free |
   | War Cry | the War cry skill | 5 AP | once a battle | allies within 3 tiles one step steadier |
 
-  One stance at a time (Shield Wall, Parry, Levelled spear); each ends at the fighter's next turn, and so does a hooked
+  **The third actions** (step 18b, the bold ones; `GameData.THIRD_ACTIONS`): one per weapon type, for every weapon of it,
+  those with actions of their own too. Only who knows the skill at tier 6 of that weapon's branch has it: it comes
+  after the weapon's other actions, and the weapon's summary names it ("with its skill: ..."). The Rain of arrows is
+  picked like an attack, then aimed at a tile: the tiles it would fall on light up in orange under the mouse, the
+  tooltip gives everyone's odds, and it asks before shooting at your own. An arrow that hits a friend earns nothing.
+
+  One stance at a time (Shield Wall, Parry, Levelled spear, Answering steel); each ends at the fighter's next turn, and so does a hooked
   shield. AP lost to a Ring the helm or a Sweep comes off the start of the next turn (the log says so). The sheet and the
-  side panel show the stance and what a blow left; a small badge by the health bar shows a Parry or a Levelled spear.
+  side panel show the stance and what a blow left; a small badge by the health bar shows a Parry, a Levelled spear or an Answering steel, and a stake at the feet
+  whoever is staked down; a split shield, dents and what a mastery gave are told there too.
   Hovering an enemy with
   an attack picked shows that attack's chance and damage (and for a shove, whether there is room to push). The bar
   keeps the board's width: from three actions the keys leave the labels (they stay in the tooltips, and still
@@ -784,7 +829,8 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   beast's bite), **10** (sword, spear), **13** (axe, mace) or **20** (a two-handed melee weapon; step 19e's numbers,
   up from 5, 6, 8, 10 and 15); the actions their own (Shield Wall,
   Levelled spear, Shield bash and Sweep 10, Parry and Shove 8, War Cry 15) or the blow's and a little more (Headsman's cut
-  and Roundhouse +8, Aimed shot +4, Ring the helm +3, Hook shield +2). It builds up to the **pool** (Endurance less the gear's
+  and Roundhouse +8, Aimed shot +4, Ring the helm +3, Hook shield +2; the third actions +4, Break their nerve +5, Rain of arrows +8, the
+  Answering steel 10). It builds up to the **pool** (Endurance less the gear's
   fatigue, see *Progression*): an action that would take it past is greyed out ("Too tired: 8 fatigue needed, 5
   left."), the walk stops short, and at the most they are **exhausted** and can only catch their breath. **10**
   comes back at the start of each of their turns (15 before step 19e: a fighter who struck every turn never tired). **Catch breath** (every fighter's last action, 0 AP): it ends the
@@ -861,7 +907,11 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   mace dazes, an axe hooks a big shield, a war axe between two enemies swings round, and a waiting cooldown sends
   it back to the plain blow. With AP to spare and an enemy within 4 tiles it takes a stance (`take_stance`): a
   Levelled spear if melee enemies are coming that its spear does not reach yet; otherwise the Shield Wall if an enemy
-  archer is about (it counts against arrows), else a Parry. It never spends its last AP on a Shield shove when it
+  archer is about (it counts against arrows), else a Parry; with the skill, Answering steel when someone beside it hits
+  it 60% of the time or less. The third actions (18b) are weighed the same way: a stake is worth 4 points of damage (1
+  against an archer), a split shield half its defense, a step of morale 8 by the chance to lose it, whoever a bolt goes
+  on to their own share, and a Rain every tile near an enemy, a friend under it counting one and a half times against
+  it (first guesses, 18h). It never spends its last AP on a Shield shove when it
   could take a stance instead (17e).
 
 #### Allies
@@ -1026,13 +1076,17 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               hook shield, point blank, spearwall, the items' summaries; 17d's AI: the daze, the
                               hook, the roundhouse, a cooldown, the stances), fatigue (19c's costs, pool,
                               Initiative, the undead, the sheet; 19d's AI pricing its attacks and catching its
-                              breath, and the fatigue skills: Hardy, Quick feet, Firm grip, Second wind)
+                              breath, and the fatigue skills: Hardy, Quick feet, Firm grip, Second wind), the weapon
+                              branches and the third actions (18b: every weapon's, the skills that better one action,
+                              who each reaches and what it leaves, the AI with them)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
                               blow, it stays picked), what a hit leaves (a daze, a hooked shield, a shove) and a
-                              spearwall's blow in a real battle, and four and five action buttons fitting the
-                              board's width, each with its icon
+                              spearwall's blow in a real battle, four and seven action buttons fitting the
+                              board's width, each with its icon, and the third actions played out in a second
+                              battle (18b: staked, split, shaken, dented, answered, gone through, the Rain of
+                              arrows aimed with a click and asked about friends)
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed, the places' painted pictures)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
@@ -1376,7 +1430,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--allies[=CLASS,CLASS...]`: (standalone battle) allies fight beside the company (`militia`,
   `militia_archer`, `man_at_arms`, or any kit; default two militia and a militia archer)
 - `--skills=ID,ID...`: (standalone battle) everyone in the company knows these skills, to try them:
-  `--skills=war_cry` (the other actions come with the gear)
+  `--skills=war_cry`, or a weapon's third action (`--skills=answering_steel,rain_of_arrows`)
 - `--vip`: (standalone battle, with `--allies`) the first ally must survive, as an escort's client:
   `--allies=merchant,caravan_guard,caravan_guard --vip`, or a cargo's wagon: `--allies=cargo_wagon --vip`
 - `--battle-climate=C`: (standalone battle) the battlefield's climate: `temperate` (default), `snow` or `desert`

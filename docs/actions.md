@@ -149,6 +149,18 @@ shield later. Each needs art, made as the art rules say.
   free). The AI no longer spends its last AP on a Shield shove when it can take a stance instead.
 - The other waits stay as 17b guessed; the rare weapons' actions were too rare in these battles to judge.
 
+## The third actions, built in 18b (2026-12-12)
+
+- One per weapon type (`GameData.THIRD_ACTIONS`), for every weapon of it, also those with their own list, **opened only by
+  the skill at tier 6 of its branch** (the same id). So the rule of 2026-12-10, *everything on a weapon is open to whoever
+  holds it*, stands for the first two actions; the third is the few rare skills it left room for.
+- Names of our own (`docs/identity.md`, 22d): the drafts' Riposte is **Answering steel**, Pinning thrust **Stake down**,
+  Shield splitter **Make kindling**, Skull-cracker **Break their nerve**, Coup de grâce **Last kindness** (there is already
+  a Mercy stroke); Rain of arrows and Bolt through stay.
+- What they do, their costs and waits are in the README's table of actions; all first guesses for 18h.
+- New in the model: the kind `"area"` (a tile is picked), `"over_heads"`, `"through"`, `"mercy"`, and the hits `"root"`,
+  `"splinter"` and `"nerve"`; a skill betters one action through its `"acts"` (`Combatant.act_mod`).
+
 ## Open questions
 
 1. Which accessories get actions, and when?

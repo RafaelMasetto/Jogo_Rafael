@@ -13,6 +13,13 @@ const CAN_LEARN := Color(0.55, 0.66, 0.36)
 const LOCKED_TEXT := Color(0.5, 0.46, 0.38)
 ## The branch's painted icon before its name on the tree (step 14a), as tall as a skill's button.
 const BRANCH_ICON := 24
+## Step 18b: eight columns. The tree is wider than the sheet (the window grows with it, to nearly the whole 1280), and a
+## skill's name takes two lines of its button.
+const TREE_WIDTH := 966.0
+const TREE_NAME_WIDTH := 172.0
+const TREE_GAP := 4
+const NODE_HEIGHT := 40.0
+const NODE_FONT := 12
 
 var selected := 0
 var _picks: Array = []   # stats chosen in the level-up in progress
@@ -447,11 +454,12 @@ func _skills_bbcode(m: Combatant) -> String:
 
 # ------------------------------------------------------------------ skill tree
 
-## The tree: one row per branch (grouped in weapons, armor and roles), 3 tiers per row, and below
+## The tree: one row per branch (grouped in weapons, armor and roles), up to 8 tiers per row, and below
 ## it what the selected skill does, with the Learn button.
 func _build_tree(m: Combatant) -> Control:
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.custom_minimum_size.x = TREE_WIDTH
 	col.add_theme_constant_override("separation", 6)
 
 	# Header: who, points, and the way back to the sheet.
@@ -485,13 +493,11 @@ func _build_tree(m: Combatant) -> Control:
 
 	# Column headers: the level of each tier.
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 4)
+	head.add_theme_constant_override("separation", TREE_GAP)
 	var spacer := Control.new()
-	spacer.custom_minimum_size.x = 196
+	spacer.custom_minimum_size.x = TREE_NAME_WIDTH
 	head.add_child(spacer)
 	for i in tiers.size():
-		if i > 0:
-			head.add_child(_arrow(""))
 		var l := UIStyle.label(tr("Level %d") % GameData.SKILL_TIER_LEVELS[int(tiers[i]) - 1], 13, UIStyle.MUTED)
 		l.mouse_filter = Control.MOUSE_FILTER_STOP
 		l.tooltip_text = tr("Tier %d of 8: its skills can be learned from level %d.") % [tiers[i], GameData.SKILL_TIER_LEVELS[int(tiers[i]) - 1]]
@@ -520,22 +526,22 @@ func _build_tree(m: Combatant) -> Control:
 	return col
 
 
-## A branch: its name (◆ if it suits the class; "in use" if the gear turns it on) and its 3 skills.
+## A branch: its name (◆ if it suits the class; "in use" if the gear turns it on) and its skills.
 func _tree_row(m: Combatant, branch: String, suits: bool, tiers: Array) -> Control:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
+	row.add_theme_constant_override("separation", TREE_GAP)
 	var name_text := GameData.branch_name(branch)
 	if suits:
 		name_text = "◆ " + name_text
 	var active := m.branch_active(branch)
 	var in_use: bool = active and ["weapons", "armor"].has(GameData.SKILL_BRANCHES[branch]["group"])  # the others always work
-	# Name and "in use" on one line, so the 12 rows fit without scrolling.
+	# Name and "in use" on one line.
 	var name_box := HBoxContainer.new()
-	name_box.custom_minimum_size.x = 196
+	name_box.custom_minimum_size.x = TREE_NAME_WIDTH
 	name_box.add_theme_constant_override("separation", 4)
 	name_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	name_box.tooltip_text = GameData.branch_hint(branch)
-	var icon := SkillIcons.icon_rect(SkillIcons.picture(branch), BRANCH_ICON)
+	var icon := SkillIcons.icon_rect(SkillIcons.branch_picture(branch), BRANCH_ICON)
 	if not active:
 		icon.modulate = Color(0.6, 0.6, 0.6)
 	name_box.add_child(icon)
@@ -551,8 +557,6 @@ func _tree_row(m: Combatant, branch: String, suits: bool, tiers: Array) -> Contr
 	# One column per level; a skill not in their pool leaves its place empty (no arrows: no skill needs another).
 	for tier in tiers:
 		var id := GameData.branch_skill(branch, int(tier))
-		if tier != tiers[0]:
-			row.add_child(_arrow(""))
 		if id == "" or not m.in_pool(id):
 			var gap := Control.new()
 			gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # as wide as a skill's button
@@ -562,13 +566,6 @@ func _tree_row(m: Combatant, branch: String, suits: bool, tiers: Array) -> Contr
 	return row
 
 
-func _arrow(text: String) -> Label:
-	var l := UIStyle.label(text, 14, UIStyle.MUTED)
-	l.custom_minimum_size.x = 16
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return l
-
-
 ## One skill on the tree: learned (gold), can be learned now (green border), locked (dim).
 ## Every one can be clicked to read it below.
 func _tree_node(m: Combatant, id: String) -> Button:
@@ -576,9 +573,11 @@ func _tree_node(m: Combatant, id: String) -> Button:
 	var text := GameData.skill_name(id)
 	if learned:
 		text = "★ " + text
-	var b := UIStyle.small_button(text, 0, 13)
-	b.custom_minimum_size.y = 25
+	var b := UIStyle.small_button(text, 0, NODE_FONT)
+	b.custom_minimum_size.y = NODE_HEIGHT
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # two lines (step 18b)
 	b.clip_text = true
+	b.add_theme_constant_override("line_spacing", -3)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.tooltip_text = GameData.skill_desc(id)
 	var bg := Color(0.29, 0.22, 0.15)
@@ -601,10 +600,10 @@ func _tree_node(m: Combatant, id: String) -> Button:
 		border = Color(1.0, 0.9, 0.65)
 	for state in ["normal", "hover", "pressed", "focus"]:
 		var sb := UIStyle.box(bg.lightened(0.08) if state == "hover" else bg, border, width)
-		sb.content_margin_top = 3
-		sb.content_margin_bottom = 3
-		sb.content_margin_left = 8
-		sb.content_margin_right = 8
+		sb.content_margin_top = 2
+		sb.content_margin_bottom = 2
+		sb.content_margin_left = 4
+		sb.content_margin_right = 4
 		b.add_theme_stylebox_override(state, sb)
 	for key in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(key, color)

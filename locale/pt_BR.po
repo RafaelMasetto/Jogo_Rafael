@@ -2428,10 +2428,6 @@ msgstr "O escudo defende 50% mais e a Parede de escudos custa 2 PA a menos."
 msgid "Arcing shot"
 msgstr "Tiro por cima"
 
-#. data table: talent arcing_shot
-msgid "People in the way do not hinder their arrows."
-msgstr "Gente no caminho não atrapalha as flechas dele."
-
 #. data table: talent fearless
 msgid "Heart of oak"
 msgstr "Coração de carvalho"
@@ -2451,10 +2447,6 @@ msgstr "Os ataques livres dele acertam 15% mais."
 #. data table: talent eagle_eye
 msgid "Eagle eye"
 msgstr "Olho de águia"
-
-#. data table: talent eagle_eye
-msgid "Bows reach 1 tile farther and lose only half the accuracy with distance."
-msgstr "Arcos alcançam 1 casa a mais e perdem só metade da precisão com a distância."
 
 #. data table: talent brute_force
 msgid "Brute force"
@@ -2930,98 +2922,38 @@ msgstr "armadura pesada"
 msgid "Sword drills"
 msgstr "Treino de espada"
 
-msgid "+5 to hit with swords."
-msgstr "+5 para acertar com espadas."
-
 msgid "Parry"
 msgstr "Aparar"
-
-msgid "+5 Defense while wielding a sword."
-msgstr "+5 de Defesa empunhando uma espada."
-
-msgid "Flurry"
-msgstr "Rajada de golpes"
-
-msgid "Sword attacks cost 1 AP less."
-msgstr "Ataques de espada custam 1 PA a menos."
 
 msgid "Spear drills"
 msgstr "Treino de lança"
 
-msgid "+5 to hit with spears."
-msgstr "+5 para acertar com lanças."
-
 msgid "Keep at bay"
 msgstr "Manter à distância"
-
-msgid "Free attacks with a spear hit 15% more often."
-msgstr "Ataques livres com lança acertam 15% mais."
-
-msgid "Impale"
-msgstr "Empalar"
-
-msgid "Spear blows ignore 2 points of armor."
-msgstr "Golpes de lança ignoram 2 pontos de armadura."
 
 msgid "Axe drills"
 msgstr "Treino de machado"
 
-msgid "+5 to hit with axes."
-msgstr "+5 para acertar com machados."
-
 msgid "Hew"
 msgstr "Talhar"
-
-msgid "Against their axe, the target's shield defends only half."
-msgstr "Contra o machado dele, o escudo do alvo defende só metade."
-
-msgid "Cleave"
-msgstr "Fender"
-
-msgid "+3 damage with axes."
-msgstr "+3 de dano com machados."
 
 msgid "Mace drills"
 msgstr "Treino de maça"
 
-msgid "+5 to hit with maces, clubs, hammers and flails."
-msgstr "+5 para acertar com maças, porretes, martelos e manguais."
-
 msgid "Bruiser"
 msgstr "Brutamontes"
-
-msgid "+2 damage with maces, clubs, hammers and flails."
-msgstr "+2 de dano com maças, porretes, martelos e manguais."
-
-msgid "Armor breaker"
-msgstr "Quebra-armadura"
-
-msgid "Their blunt blows ignore 2 points of armor."
-msgstr "Os golpes contundentes dele ignoram 2 pontos de armadura."
 
 msgid "Knife drills"
 msgstr "Treino de faca"
 
-msgid "+5 to hit with daggers and knives."
-msgstr "+5 para acertar com adagas e facas."
-
 msgid "Quick stab"
 msgstr "Estocada rápida"
-
-msgid "Dagger attacks cost 1 AP less."
-msgstr "Ataques de adaga custam 1 PA a menos."
 
 msgid "Find the gap"
 msgstr "Achar a brecha"
 
-msgid "Dagger blows ignore 3 points of armor."
-msgstr "Golpes de adaga ignoram 3 pontos de armadura."
-
 msgid "Deadeye"
 msgstr "Mira certeira"
-
-msgid "+10 to hit with bows and crossbows."
-msgstr "+10 para acertar com arcos e bestas."
 
 msgid "Slip aside"
 msgstr "Jogo de corpo"
@@ -3100,12 +3032,6 @@ msgstr "Adagas"
 
 msgid "Works while wielding a dagger or a knife."
 msgstr "Funciona empunhando uma adaga ou uma faca."
-
-msgid "Bows and crossbows"
-msgstr "Arcos e bestas"
-
-msgid "Works while wielding a bow or a crossbow."
-msgstr "Funciona empunhando um arco ou uma besta."
 
 msgid "Light armor"
 msgstr "Armadura leve"
@@ -7594,9 +7520,6 @@ msgstr "Um golpe que puxa o escudo de lado: o escudo do alvo não conta, nem at�
 msgid "A blow to the head: a hit also costs the target %d AP on their next turn."
 msgstr "Um golpe na cabeça: se acertar, o alvo também perde %d PA no próximo turno."
 
-msgid "A stab between the plates: half the damage, but no armor stops it."
-msgstr "Uma estocada entre as placas: metade do dano, mas nenhuma armadura a detém."
-
 msgid "A shot at an enemy exactly 2 tiles away: +%d%% to hit."
 msgstr "Um tiro num inimigo a exatamente 2 casas: +%d%% de acerto."
 
@@ -8653,3 +8576,504 @@ msgstr "Badalada"
 msgctxt "female"
 msgid "Slippery"
 msgstr "Escorregadia"
+
+msgid "%s is staked to the ground and cannot move this turn."
+msgstr "%s está com o pé cravado no chão e não pode se mover neste turno."
+
+msgid "%s cannot reach that tile from here."
+msgstr "%s não alcança essa casa daqui."
+
+msgid "Nobody there to shoot at."
+msgstr "Não há em quem atirar ali."
+
+msgid "Shoot at your own?"
+msgstr "Atirar nos seus?"
+
+msgid "The arrows would fall on %s too."
+msgstr "As flechas cairiam também em %s."
+
+msgid "Shoot anyway"
+msgstr "Atirar assim mesmo"
+
+msgid "Hold"
+msgstr "Segurar"
+
+msgid "%s picked: click the tile it should fall on. Esc or a right click takes it back."
+msgstr "%s: ação escolhida, clique na casa onde ela deve cair. Esc ou o botão direito desfaz."
+
+msgid "%s: %d%% to hit, %d-%d damage"
+msgstr "%s: %d%% de acerto, %d-%d de dano"
+
+msgid "(your own side!)"
+msgstr "(do seu lado!)"
+
+msgid "Helpless: double damage."
+msgstr "Indefeso: dano dobrado."
+
+msgid "Not helpless: half the damage."
+msgstr "Não está indefeso: metade do dano."
+
+msgid "No whole shield to split: a hit only hurts."
+msgstr "Nenhum escudo inteiro para rachar: o acerto só fere."
+
+msgid "They feel no fear: a hit only hurts."
+msgstr "Não sente medo: o acerto só fere."
+
+msgid "After a hit, %d%% to keep their nerve."
+msgstr "Depois de um acerto, %d%% de chance de manter a coragem."
+
+msgid "Behind them: %s, %d%% to hit if the bolt goes through"
+msgstr "Atrás: %s, %d%% de acerto se o virote atravessar"
+
+msgid "(their shield is split: it defends half)"
+msgstr "(o escudo está rachado: defende metade)"
+
+msgid "(sword song: −%d%%)"
+msgstr "(canto da espada: −%d%%)"
+
+msgid "Hedge of points!"
+msgstr "Cerca de pontas!"
+
+msgid "%s's armor is dented: %d left."
+msgstr "A armadura de %s fica amassada: restam %d."
+
+msgid "Carry through!"
+msgstr "Até o próximo!"
+
+msgid "%s's axe swings on into %s."
+msgstr "O machado de %s segue o embalo até %s."
+
+msgid "Answering steel!"
+msgstr "Aço que responde!"
+
+msgid "%s answers the miss with steel."
+msgstr "%s responde ao erro com aço."
+
+msgid "Staked!"
+msgstr "Cravado no chão!"
+
+msgid "%s is staked to the ground: no moving on their next turn."
+msgstr "%s fica com o pé cravado no chão: não se move no próximo turno."
+
+msgid "Shield split!"
+msgstr "Escudo rachado!"
+
+msgid "%s's shield splits: it defends only half for the rest of the battle."
+msgstr "O escudo de %s racha: defende só metade até o fim da batalha."
+
+msgid "%s keeps their nerve."
+msgstr "%s mantém a coragem."
+
+msgid "+%d%% defense against blows and arrows until their next turn."
+msgstr "+%d%% de defesa contra golpes e flechas até o próximo turno."
+
+msgid "A stab between the plates: %d%% of the damage, but no armor stops it."
+msgstr "Uma estocada entre as placas: %d%% do dano, mas nenhuma armadura a detém."
+
+msgid "A shot at an enemy 2 or 3 tiles away: +%d%% to hit."
+msgstr "Um tiro num inimigo a 2 ou 3 casas: +%d%% de acerto."
+
+msgid "%d%% more damage, %d more armor ignored."
+msgstr "%d%% a mais de dano, %d a mais de armadura ignorada."
+
+msgid "Until their next turn, every blow that misses them is answered with a free attack, if their sword reaches."
+msgstr "Até o próximo turno, cada golpe que erra é respondido com um ataque livre, se a espada alcançar."
+
+msgid "Until their next turn, the first blow that misses them is answered with a free attack, if their sword reaches."
+msgstr "Até o próximo turno, o primeiro golpe que errar é respondido com um ataque livre, se a espada alcançar."
+
+msgid "A thrust through boot and earth: a hit also pins the target, who cannot move on their next turn."
+msgstr "Uma estocada que atravessa a bota e a terra: o acerto também prende o alvo, que não pode se mover no próximo turno."
+
+msgid "A blow at the boards: a hit also splits the target's shield, which defends only half for the rest of the battle."
+msgstr "Um golpe nas tábuas: o acerto também racha o escudo do alvo, que passa a defender só metade até o fim da batalha."
+
+msgid "A blow to rattle the bravest, at %d%% less to hit: after a hit, the target keeps its nerve on a Resolve roll or loses a step of morale."
+msgstr "Um golpe para abalar até os mais bravos, com %d%% a menos de acerto: depois do acerto, o alvo mantém a coragem num teste de Determinação ou perde um passo de moral."
+
+msgid "Double damage to the helpless: whoever is reeling, staked to the ground or below %d%% of their Health. Half the damage to anyone else."
+msgstr "Dano dobrado nos indefesos: quem está zonzo, com o pé cravado no chão ou abaixo de %d%% da Vida. Metade do dano em qualquer outro."
+
+msgid "Pick a tile: shoots at everyone on it and next to it, at %d%% less to hit, over whatever is in the way."
+msgstr "Escolha uma casa: atira em todos que estão nela e nas casas ao lado, com %d%% a menos de acerto, por cima do que houver no caminho."
+
+msgid "Spares their own side."
+msgstr "Poupa o próprio lado."
+
+msgid "Their own side too."
+msgstr "O próprio lado também."
+
+msgid "A bolt that hits goes on to whoever stands behind the target, up to 2 more enemies."
+msgstr "O virote que acerta segue até quem está atrás do alvo, até mais 2 inimigos."
+
+msgid "A bolt that hits goes on to the enemy behind the target."
+msgstr "O virote que acerta segue até o inimigo atrás do alvo."
+
+msgid "Once a turn."
+msgstr "Uma vez por turno."
+
+msgid "Needs the skill %s."
+msgstr "Precisa da habilidade %s."
+
+msgid "%s waits behind the blade: a blow that misses will be answered."
+msgstr "%s espera atrás da lâmina: o golpe que errar terá resposta."
+
+msgid "The bolt goes on to %s."
+msgstr "O virote segue até %s."
+
+msgid "with its skill: %s"
+msgstr "com habilidade: %s"
+
+msgid "Answering steel: strikes back at a miss"
+msgstr "Aço que responde: revida quando erram"
+
+msgid "Sword song (+%d against blows)"
+msgstr "Canto da espada (+%d contra golpes)"
+
+msgid "Knife and smoke: no free attacks on them"
+msgstr "Faca e fumaça: ninguém tem ataque livre"
+
+msgid "Staked to the ground: cannot move"
+msgstr "Pé cravado no chão: não pode se mover"
+
+msgid "Shield split: it defends half"
+msgstr "Escudo rachado: defende metade"
+
+msgid "Dented: -%d armor"
+msgstr "Amassada: -%d de armadura"
+
+msgid "Picked: click a tile. Its key again takes it back."
+msgstr "Escolhida: clique numa casa. A tecla de novo desfaz."
+
+msgid "+5 to hit with the Slash."
+msgstr "+5 de acerto com o Talho."
+
+msgid "Loose wrist"
+msgstr "Pulso solto"
+
+msgid "Every attack with a sword costs 2 fatigue less."
+msgstr "Todo ataque com espada custa 2 de fadiga a menos."
+
+msgid "Quick guard"
+msgstr "Guarda rápida"
+
+msgid "Parry and the Headsman's cut cost 1 AP less."
+msgstr "Aparar e o Corte de carrasco custam 1 PA a menos."
+
+msgid "True edge"
+msgstr "Fio certeiro"
+
+msgid "+5 to hit with every sword attack."
+msgstr "+5 de acerto com todo ataque de espada."
+
+msgid "The whole blade"
+msgstr "A lâmina inteira"
+
+msgid "Parry gives 5% more and turns arrows aside too; the Headsman's cut hits 10% more often."
+msgstr "Aparar dá mais 5% e desvia flechas também; o Corte de carrasco acerta 10% mais vezes."
+
+msgid "Answering steel"
+msgstr "Aço que responde"
+
+msgid "Opens the Answering steel action with any sword: a stance in which the first blow that misses them is answered with a free attack."
+msgstr "Abre a ação Aço que responde com qualquer espada: uma postura em que o primeiro golpe que errar é respondido com um ataque livre."
+
+msgid "Quick blade"
+msgstr "Lâmina ligeira"
+
+msgid "Every attack with a sword costs 1 AP less."
+msgstr "Todo ataque com espada custa 1 PA a menos."
+
+msgid "Sword song"
+msgstr "Canto da espada"
+
+msgid "Each hit with a sword gives +5 Defense until their next turn, up to +15. Answering steel answers every blow that misses, not only the first."
+msgstr "Cada acerto com espada dá +5 de Defesa até o próximo turno, até +15. O Aço que responde passa a responder a cada golpe que erra, não só ao primeiro."
+
+msgid "+5 to hit with the Thrust."
+msgstr "+5 de acerto com a Estocada."
+
+msgid "Steady shaft"
+msgstr "Haste firme"
+
+msgid "Every attack with a spear costs 2 fatigue less."
+msgstr "Todo ataque com lança custa 2 de fadiga a menos."
+
+msgid "Heel on the shaft"
+msgstr "Calcanhar na haste"
+
+msgid "The Levelled spear and the Sweep cost 1 AP less."
+msgstr "A Lança em riste e a Rasteira custam 1 PA a menos."
+
+msgid "Eye for distance"
+msgstr "Olho na distância"
+
+msgid "+5 to hit with every spear attack."
+msgstr "+5 de acerto com todo ataque de lança."
+
+msgid "Free attacks with a spear, the Levelled spear's too, hit 15% more often; a Sweep costs its target 1 AP more."
+msgstr "Os ataques livres com lança, também os da Lança em riste, acertam 15% mais vezes; a Rasteira custa mais 1 PA ao alvo."
+
+msgid "Stake down"
+msgstr "Cravar no chão"
+
+msgid "Opens the Stake down action with any spear: a hit pins the target to the ground, unable to move on its next turn."
+msgstr "Abre a ação Cravar no chão com qualquer lança: o acerto prende o alvo ao chão, sem poder se mover no próximo turno dele."
+
+msgid "Driven point"
+msgstr "Ponta funda"
+
+msgid "+3 damage with the Thrust."
+msgstr "+3 de dano com a Estocada."
+
+msgid "Hedge of points"
+msgstr "Cerca de pontas"
+
+msgid "The first enemy to step into the spear's reach between their turns draws a free attack, with no stance taken. Stake down waits 1 turn less."
+msgstr "O primeiro inimigo a entrar no alcance da lança entre um turno e outro leva um ataque livre, sem precisar de postura. Cravar no chão espera 1 turno a menos."
+
+msgid "+5 to hit with the Chop and the Downward strike."
+msgstr "+5 de acerto com a Machadada e o Golpe descendente."
+
+msgid "Let the weight work"
+msgstr "Deixar o peso agir"
+
+msgid "Every attack with an axe costs 3 fatigue less."
+msgstr "Todo ataque com machado custa 3 de fadiga a menos."
+
+msgid "Crooked bite"
+msgstr "Mordida torta"
+
+msgid "Hook shield and the Roundhouse hit 10% more often."
+msgstr "Puxar escudo e o Giro acertam 10% mais vezes."
+
+msgid "Feller's eye"
+msgstr "Olho de lenhador"
+
+msgid "+5 to hit with every axe attack."
+msgstr "+5 de acerto com todo ataque de machado."
+
+msgid "Hook shield and the Roundhouse can be used every turn. Against their axe, the target's shield defends only half."
+msgstr "Puxar escudo e o Giro podem ser usados todo turno. Contra o machado dele, o escudo do alvo defende só metade."
+
+msgid "Make kindling"
+msgstr "Fazer lenha"
+
+msgid "Opens the Make kindling action with any axe: a hit splits the target's shield, which defends only half for the rest of the battle."
+msgstr "Abre a ação Fazer lenha com qualquer machado: o acerto racha o escudo do alvo, que defende só metade até o fim da batalha."
+
+msgid "Deep bite"
+msgstr "Mordida funda"
+
+msgid "+3 damage with the Chop and the Downward strike."
+msgstr "+3 de dano com a Machadada e o Golpe descendente."
+
+msgid "Carry through"
+msgstr "Até o próximo"
+
+msgid "Once a turn, an axe blow that brings someone down swings on into another enemy next to them, a free attack."
+msgstr "Uma vez por turno, o golpe de machado que derruba alguém segue o embalo até outro inimigo ao lado: um ataque livre."
+
+msgid "+5 to hit with the Bash."
+msgstr "+5 de acerto com a Pancada."
+
+msgid "Falling weight"
+msgstr "Peso que cai"
+
+msgid "Every attack with a blunt weapon costs 3 fatigue less."
+msgstr "Todo ataque com arma contundente custa 3 de fadiga a menos."
+
+msgid "Bell-ringer"
+msgstr "Sineiro"
+
+msgid "Ring the helm costs 1 AP less."
+msgstr "A Badalada custa 1 PA a menos."
+
+msgid "Heavy hand"
+msgstr "Mão pesada"
+
+msgid "+5 to hit with every attack of a blunt weapon."
+msgstr "+5 de acerto com todo ataque de arma contundente."
+
+msgid "Long echo"
+msgstr "Eco longo"
+
+msgid "Ring the helm costs its target 1 AP more and waits 1 turn less."
+msgstr "A Badalada custa mais 1 PA ao alvo e espera 1 turno a menos."
+
+msgid "Break their nerve"
+msgstr "Quebrar a coragem"
+
+msgid "Opens the Break their nerve action with any blunt weapon: on a hit, the target holds on to its nerve or loses a step of morale."
+msgstr "Abre a ação Quebrar a coragem com qualquer arma contundente: num acerto, o alvo mantém a coragem ou perde um passo de moral."
+
+msgid "+3 damage with the Bash."
+msgstr "+3 de dano com a Pancada."
+
+msgid "Dent the plate"
+msgstr "Amassar a placa"
+
+msgid "Each hit with a blunt weapon dents the target's armor for everyone: 1 point less for the rest of the battle, up to 3."
+msgstr "Cada acerto com arma contundente amassa a armadura do alvo, para todos: 1 ponto a menos até o fim da batalha, até 3."
+
+msgid "+5 to hit with the Stab."
+msgstr "+5 de acerto com a Punhalada."
+
+msgid "Light hand"
+msgstr "Mão leve"
+
+msgid "Every attack with a dagger costs 2 fatigue less."
+msgstr "Todo ataque com adaga custa 2 de fadiga a menos."
+
+msgid "Seam-finder"
+msgstr "Olho na costura"
+
+msgid "Find the gap hits 10% more often."
+msgstr "Achar a brecha acerta 10% mais vezes."
+
+msgid "Close work"
+msgstr "Corpo a corpo"
+
+msgid "+5 to hit with every dagger attack."
+msgstr "+5 de acerto com todo ataque de adaga."
+
+msgid "Between the plates"
+msgstr "Entre as placas"
+
+msgid "Find the gap does three quarters of the damage instead of half, and can be used every turn."
+msgstr "Achar a brecha causa três quartos do dano em vez de metade, e pode ser usada todo turno."
+
+msgid "Last kindness"
+msgstr "Última gentileza"
+
+msgid "Opens the Last kindness action with any dagger: double damage to whoever is reeling, staked down or below a quarter of their Health; half to anyone else."
+msgstr "Abre a ação Última gentileza com qualquer adaga: dano dobrado em quem está zonzo, com o pé cravado no chão ou abaixo de um quarto da Vida; metade em qualquer outro."
+
+msgid "Every attack with a dagger costs 1 AP less."
+msgstr "Todo ataque com adaga custa 1 PA a menos."
+
+msgid "Knife and smoke"
+msgstr "Faca e fumaça"
+
+msgid "After a hit with a dagger, enemies next to them get no free attack when they step away, until their next turn. Last kindness doubles against anyone below half Health."
+msgstr "Depois de um acerto com adaga, os inimigos ao lado não têm ataque livre quando ele se afasta, até o próximo turno. A Última gentileza dobra contra quem está abaixo de metade da Vida."
+
+msgid "Bow drills"
+msgstr "Treino de arco"
+
+msgid "+5 to hit with a bow's plain shot."
+msgstr "+5 de acerto com o tiro simples do arco."
+
+msgid "Easy draw"
+msgstr "Puxada fácil"
+
+msgid "Every shot with a bow costs 2 fatigue less."
+msgstr "Todo tiro com arco custa 2 de fadiga a menos."
+
+msgid "Held string"
+msgstr "Corda presa"
+
+msgid "The Aimed shot costs 1 AP less."
+msgstr "O Tiro mirado custa 1 PA a menos."
+
+msgid "+5 to hit with every bow shot."
+msgstr "+5 de acerto com todo tiro de arco."
+
+msgid "People in the way do not hinder their arrows, and the Aimed shot hits 5% more often."
+msgstr "As pessoas no caminho não atrapalham as flechas, e o Tiro mirado acerta 5% mais vezes."
+
+msgid "Rain of arrows"
+msgstr "Chuva de flechas"
+
+msgid "Opens the Rain of arrows action with any bow: shoots at everyone on a tile and next to it, friends too."
+msgstr "Abre a ação Chuva de flechas com qualquer arco: atira em todos que estão numa casa e ao lado dela, amigos também."
+
+msgid "Soft marks"
+msgstr "Alvos macios"
+
+msgid "+3 damage with a bow against light or no body armor."
+msgstr "+3 de dano com arco contra armadura leve ou nenhuma."
+
+msgid "Bows reach 1 tile farther and lose only half the accuracy with distance. Their Rain of arrows spares friends."
+msgstr "Os arcos alcançam 1 casa a mais e perdem só metade da precisão com a distância. A Chuva de flechas poupa os amigos."
+
+msgid "Crossbow drills"
+msgstr "Treino de besta"
+
+msgid "+5 to hit with a crossbow's plain shot."
+msgstr "+5 de acerto com o tiro simples da besta."
+
+msgid "Steady crank"
+msgstr "Manivela firme"
+
+msgid "Every shot with a crossbow costs 2 fatigue less."
+msgstr "Todo tiro com besta custa 2 de fadiga a menos."
+
+msgid "Near enough"
+msgstr "Perto o bastante"
+
+msgid "Point blank reaches enemies 3 tiles away too."
+msgstr "À queima-roupa alcança também inimigos a 3 casas."
+
+msgid "Rested stock"
+msgstr "Coronha apoiada"
+
+msgid "+5 to hit with every crossbow shot."
+msgstr "+5 de acerto com todo tiro de besta."
+
+msgid "Into the breastplate"
+msgstr "No meio do peitoral"
+
+msgid "Point blank does a quarter more damage and ignores 2 more points of armor."
+msgstr "À queima-roupa causa um quarto a mais de dano e ignora mais 2 pontos de armadura."
+
+msgid "Bolt through"
+msgstr "Virote que atravessa"
+
+msgid "Opens the Bolt through action with any crossbow: a bolt that hits goes on to the enemy behind."
+msgstr "Abre a ação Virote que atravessa com qualquer besta: o virote que acerta segue até o inimigo de trás."
+
+msgid "Heavy bolts"
+msgstr "Virotes pesados"
+
+msgid "+3 damage with a crossbow against heavy body armor."
+msgstr "+3 de dano com besta contra armadura pesada."
+
+msgid "Dug in"
+msgstr "Posição firme"
+
+msgid "On a turn in which they have not moved, crossbow shots hit 15% more often. Bolt through goes on to a third enemy."
+msgstr "No turno em que não se moveu, os tiros de besta acertam 15% mais vezes. O Virote que atravessa segue até um terceiro inimigo."
+
+msgid "Bows"
+msgstr "Arcos"
+
+msgid "Works while wielding a bow."
+msgstr "Funciona ao empunhar um arco."
+
+msgid "Crossbows"
+msgstr "Bestas"
+
+msgid "Works while wielding a crossbow."
+msgstr "Funciona ao empunhar uma besta."
+
+msgid "Answer"
+msgstr "Responder"
+
+msgid "Stake"
+msgstr "Cravar"
+
+msgid "Kindling"
+msgstr "Lenha"
+
+msgid "Nerve"
+msgstr "Coragem"
+
+msgid "Kindness"
+msgstr "Gentileza"
+
+msgid "Rain"
+msgstr "Chuva"
+
+msgid "Through"
+msgstr "Virote"

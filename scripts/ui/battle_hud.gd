@@ -263,7 +263,7 @@ func show_unit(u: BattleUnit) -> void:
 	_weapon_desc.text = GameData.item_desc(d.gear("right_hand"))
 	_shield_label.text = ""
 	if d.has_shield():
-		_shield_label.text = tr("%s: defense +%d, ranged +%d") % [GameData.item_name(d.gear("left_hand")), d.shield_defense(false), d.shield_defense(true)]
+		_shield_label.text = tr("%s: defense +%d, ranged +%d") % [GameData.item_name(d.gear("left_hand")), u.shield_now(false), u.shield_now(true)]
 		if u.shield_wall:
 			_shield_label.text += "  ·  " + tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.skill_mod("shield_wall"))
 	var state := _stance_text(u)  # step 17b: a stance, or what a blow left
@@ -311,7 +311,7 @@ func _stat_values(u: BattleUnit) -> Dictionary:
 		range_text = "%d-%d" % [w["min_range"], d.max_range()]
 	return {
 		"ap": "%d / %d" % [ap_now, d.max_ap],
-		"armor": str(d.total_armor()),
+		"armor": str(u.armor_now()),
 		"melee": str(d.melee_skill),
 		"defense": _defense_text(u, false),
 		"ranged": str(d.ranged_skill),
@@ -344,7 +344,19 @@ func fatigue_tip(u: BattleUnit) -> String:
 func _stance_text(u: BattleUnit) -> String:
 	var parts: Array = []
 	if u.parrying:
-		parts.append(tr("Parrying (+%d against blows)") % GameData.PARRY_BONUS)
+		parts.append(tr("Parrying (+%d against blows)") % _parry(u))
+	if u.answering:  # step 18b
+		parts.append(tr("Answering steel: strikes back at a miss"))
+	if u.song > 0:
+		parts.append(tr("Sword song (+%d against blows)") % u.song)
+	if u.slipping:
+		parts.append(tr("Knife and smoke: no free attacks on them"))
+	if u.rooted:
+		parts.append(tr("Staked to the ground: cannot move"))
+	if u.shield_split:
+		parts.append(tr("Shield split: it defends half"))
+	if u.dents > 0:
+		parts.append(tr("Dented: -%d armor") % u.dents)
 	if u.spearwall:
 		parts.append(tr("Levelled spear"))
 	if u.shield_hooked:
@@ -356,13 +368,20 @@ func _stance_text(u: BattleUnit) -> String:
 	return "  ·  ".join(parts)
 
 
+## Step 18b: what their Parry gives (more with The whole blade).
+func _parry(u: BattleUnit) -> int:
+	return GameData.PARRY_BONUS + int(u.data.act_mod("parry", "bonus"))
+
+
 func _defense_text(u: BattleUnit, ranged: bool) -> String:
 	var d := u.data
 	var wall := GameData.SHIELD_WALL_BONUS + d.skill_mod("shield_wall") if u.shield_wall and d.has_shield() else 0
-	if u.parrying and not ranged:
-		wall += GameData.PARRY_BONUS  # a Parry (17b) counts against blows
-	var extra := (0 if u.shield_hooked else d.shield_defense(ranged)) + wall
-	var total := d.defense(ranged) + wall
+	if u.parrying and (not ranged or d.act_mod("parry", "arrows") > 0):
+		wall += _parry(u)  # a Parry (17b) counts against blows (step 18b: with The whole blade, arrows too)
+	if not ranged:
+		wall += u.song  # step 18b
+	var extra := (0 if u.shield_hooked else u.shield_now(ranged)) + wall
+	var total := d.defense(ranged) - d.shield_defense(ranged) + u.shield_now(ranged) + wall
 	if extra == 0:
 		return str(total)
 	return "%d (+%d)" % [total, extra]
@@ -412,7 +431,8 @@ func set_abilities(list: Array) -> void:
 		if a.get("picked", false):
 			b.toggle_mode = true
 			b.button_pressed = true
-			b.tooltip_text += "\n" + tr("Picked: click an enemy. Its key again takes it back.")
+			b.tooltip_text += "\n" + (tr("Picked: click a tile. Its key again takes it back.") if Battle.is_area(id) \
+				else tr("Picked: click an enemy. Its key again takes it back."))
 		# Its painted icon (step 14a) on the button, and bigger in the tooltip; a plain blow shows its weapon (pixel
 		# art, kept sharp).
 		var pic := SkillIcons.ability_icon(id)

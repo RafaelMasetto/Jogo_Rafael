@@ -198,6 +198,16 @@ axe, keeps its type's third action unless it says otherwise):
 - **Bows: Rain of arrows**: at a tile; everyone on it and next to it is shot at, at -20 to hit, friends too.
 - **Crossbows: Bolt through**: the bolt goes through the first target and on to the one behind it.
 
+**Built in 18b** (2026-12-12): the seven branches as above, with names of our own and some effects changed for what plays
+better; the tables are in the README (*Skills*, and the actions' table). Where it differs from the draft: the third
+actions' names (`docs/actions.md`); tiers 3 and 5 better whichever special action the weapon has (the Parry and the
+greatsword's Headsman's cut, the Hook shield and the Roundhouse); tier 7 is 1 AP less for swords and daggers only, more
+damage for the others; the masteries (tier 8) are not the Parry's free blow, which is what Answering steel does, but
+something for each weapon. **The armour-ignoring weapon skills** (Impale, Armor breaker, Find the gap) are gone: the dagger's
+and the crossbow's tier 5 better the action that deals with armour, the mace's mastery dents it for everyone, bows do more
+against light armour and crossbows against heavy. The others of that list go with their branches: Crushing force (18c),
+Precise strikes (18f), Clean kill, Fight dirty, Ancestral steel and 22b's Rock breaker and Soft spots (18g).
+
 ### Draft: the style branches
 
 Also eight tiers; they work only while the hands hold that style (as "when" does today).

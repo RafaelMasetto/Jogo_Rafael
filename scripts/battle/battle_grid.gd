@@ -28,6 +28,8 @@ var _risky_cells: Array = []
 var _zoc_cells: Dictionary = {}
 ## Tiles the enemies can strike next turn (a red tint while Alt is held; see Battle.enemy_reach_cells).
 var _threat_cells: Dictionary = {}
+## Step 18b: the tiles a picked Rain of arrows would fall on, round the one under the mouse.
+var _area_cells: Array = []
 var _active_cell := Vector2i(-1, -1)
 var _hover_cell := Vector2i(-1, -1)
 
@@ -592,6 +594,13 @@ func set_hover(cell: Vector2i, path: Array, risky: Array = []) -> void:
 	_hover_cell = cell
 	_path_cells = path
 	_risky_cells = risky
+	_area_cells = []
+	queue_redraw()
+
+
+## Step 18b: the tiles an area action would strike (after set_hover, which clears them).
+func set_area(cells: Array) -> void:
+	_area_cells = cells
 	queue_redraw()
 
 
@@ -608,6 +617,7 @@ func set_active_cell(cell: Vector2i) -> void:
 
 
 func clear_highlights() -> void:
+	_area_cells = []
 	_move_cells = []
 	_attack_cells = []
 	_path_cells = []
@@ -645,6 +655,10 @@ func _draw() -> void:
 		var r := cell_rect(c).grow(-3)
 		draw_rect(r, Color(1.0, 0.3, 0.25, 0.3), true)
 		draw_rect(r, Color(1.0, 0.45, 0.35, 0.95), false, 2.0)
+	for c in _area_cells:
+		var r := cell_rect(c).grow(-3)
+		draw_rect(r, Color(1.0, 0.62, 0.2, 0.28), true)
+		draw_rect(r, Color(1.0, 0.72, 0.3, 0.95), false, 2.0)
 	if in_bounds(_active_cell):
 		draw_rect(cell_rect(_active_cell).grow(-2), Color(0.95, 0.76, 0.3), false, 3.0)
 	for c in _path_cells:

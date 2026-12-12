@@ -42,6 +42,8 @@ func _ready() -> void:
 	_test_two_sided_traits()
 	_test_background_places()
 	_test_battle_practice()
+	_test_weapon_branches()
+	_test_third_actions()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -340,24 +342,21 @@ func _test_skill_tree_in_battle() -> void:
 	foe.data.set_gear("head", "")
 	hero.data.set_gear("right_hand", "sword")
 
-	# Hit: Sword drills only with a sword in hand.
+	# Hit: True edge only with a sword in hand.
 	var base := b.hit_chance(hero, foe, hero.cell)
-	hero.data.skills.append("sword_drills")
-	_check(b.hit_chance(hero, foe, hero.cell) == base + 5, "sword drills: +5 to hit with a sword")
+	hero.data.skills.append("true_edge")
+	_check(b.hit_chance(hero, foe, hero.cell) == base + 5, "true edge: +5 to hit with a sword")
 	hero.data.set_gear("right_hand", "axe")
 	var axe_base := b.hit_chance(hero, foe, hero.cell)
-	hero.data.skills.erase("sword_drills")
-	_check(b.hit_chance(hero, foe, hero.cell) == axe_base, "sword drills do nothing with an axe")
+	hero.data.skills.erase("true_edge")
+	_check(b.hit_chance(hero, foe, hero.cell) == axe_base, "true edge does nothing with an axe")
 	hero.data.set_gear("right_hand", "sword")
 
-	# Parry (Defense) and Flurry (AP) with a sword.
-	var def := hero.data.defense(false)
-	hero.data.skills.append("parry")
-	_check(hero.data.defense(false) == def + 5 and hero.data.defense(true) == hero.data.ranged_defense + hero.data.shield_defense(true), "parry: +5 Defense, not Ranged Def.")
+	# Quick blade (AP) with a sword.
 	hero.data.skills.append("flurry")
 	_check(hero.data.attack_ap() == 3, "flurry: a sword attack costs 3 AP")
 	hero.data.set_gear("right_hand", "spear")
-	_check(hero.data.attack_ap() == int(GameData.WEAPONS["spear"]["ap"]) and hero.data.defense(false) == def, "sword skills do nothing with a spear")
+	_check(hero.data.attack_ap() == int(GameData.WEAPONS["spear"]["ap"]), "sword skills do nothing with a spear")
 	hero.data.set_gear("right_hand", "dagger")
 	hero.data.skills.append("quick_stab")
 	hero.data.skills.append("brute_force")
@@ -365,16 +364,13 @@ func _test_skill_tree_in_battle() -> void:
 	hero.data.skills = []
 	hero.data.set_gear("right_hand", "sword")
 
-	# Damage and armor: Cleave (axes) and Find the gap (daggers).
+	# Damage: Deep bite (axes), on the plain blow only.
 	foe.data.set_gear("chest", "chainmail")
 	hero.data.set_gear("right_hand", "axe")
 	var hit := b.damage_range(hero, foe)
 	hero.data.skills.append("cleave")
-	_check(b.damage_range(hero, foe) == hit + Vector2i(3, 3), "cleave: +3 damage with an axe")
-	hero.data.set_gear("right_hand", "dagger")
-	var stab := b.damage_range(hero, foe)
-	hero.data.skills.append("find_the_gap")
-	_check(b.damage_range(hero, foe) == stab + Vector2i(3, 3), "find the gap: a dagger ignores 3 armor (chainmail has 3)")
+	_check(b.damage_range(hero, foe) == hit + Vector2i(3, 3), "deep bite: +3 damage with the chop")
+	_check(b.damage_range(hero, foe, "hook_shield") == hit, "deep bite does nothing for a Hook shield")
 	hero.data.skills = []
 	foe.data.set_gear("chest", "")
 
@@ -1555,7 +1551,7 @@ func _test_actions() -> void:
 			_check(acts.size() >= 2, "every weapon has more than its blow (%s)" % w)
 	for id in GameData.ACTIONS:
 		var a: Dictionary = GameData.ACTIONS[id]
-		_check(["attack", "around", "stance", "shout", "rest"].has(a.get("kind", "")) and a.has("name") and a.has("short"), "action %s is whole" % id)
+		_check(["attack", "around", "area", "stance", "shout", "rest"].has(a.get("kind", "")) and a.has("name") and a.has("short"), "action %s is whole" % id)
 	_check(GameData.item_summary("axe").contains("Chop, Hook shield") and GameData.item_summary("wooden_shield").contains("Shield Wall, Shield shove")
 		and not GameData.item_summary("chainmail").contains("actions"), "an item's summary lists its actions (17b)")
 
@@ -1831,3 +1827,228 @@ func _test_battle_practice() -> void:
 	b.note_practice(ally, "melee_skill")
 	_check(not b._practice.has(ally.data), "allies do not practise")
 	_check(b.practice_summary().contains("melee_skill=6.0"), "the balance runs' line (%s)" % b.practice_summary())
+
+
+# ------------------------------------------------------------------ the weapon branches (step 18b)
+
+## A fighter with this weapon and these skills, nothing else in the hands, ready to act.
+func _armed(b: Battle, team: int, cell: Vector2i, weapon_id: String, skills: Array = []) -> BattleUnit:
+	var u := _add_unit(b, "raider", team, cell)
+	u.data.set_gear("left_hand", "")
+	u.data.set_gear("chest", "")
+	u.data.set_gear("head", "")
+	u.data.set_gear("right_hand", weapon_id)
+	u.data.skills = skills.duplicate()
+	u.ap = u.data.max_ap
+	return u
+
+
+## What each branch's skills do to their weapon's blows and actions, and that they do nothing for another weapon.
+func _test_weapon_branches() -> void:
+	# The rhythm every branch keeps: tier 1 the plain blow, tier 2 the fatigue, tier 4 every blow, tier 6 the third action.
+	for family in GameData.THIRD_ACTIONS:
+		var branch: String = GameData.SKILL_BRANCHES.keys().filter(func(id): return str(GameData.SKILL_BRANCHES[id]["when"]) == family)[0]
+		_check(GameData.branch_skill(branch, 6) == GameData.THIRD_ACTIONS[family], "%s: tier 6 opens the third action" % branch)
+		_check(GameData.SKILLS[GameData.branch_skill(branch, 1)].get("acts", {}).get("plain", {}).get("hit", 0) == 5, "%s: tier 1, the plain blow surer" % branch)
+		_check(GameData.SKILLS[GameData.branch_skill(branch, 2)].get("mods", {}).get("blow_fatigue", 0) < 0, "%s: tier 2, less fatigue" % branch)
+		_check(GameData.SKILLS[GameData.branch_skill(branch, 4)].get("mods", {}).get("hit", 0) == 5, "%s: tier 4, every blow surer" % branch)
+		for w in GameData.WEAPONS:
+			if GameData.WEAPONS[w]["family"] != family:
+				continue
+			var c := Combatant.create("raider", _rng, true)
+			c.set_gear("left_hand", "")
+			c.set_gear("right_hand", w)
+			c.skills = []
+			_check(not c.action_ids().has(GameData.THIRD_ACTIONS[family]), "a %s without the skill has no third action" % w)
+			c.skills = [GameData.THIRD_ACTIONS[family]]
+			_check(c.action_ids()[GameData.item_actions(w).size()] == GameData.THIRD_ACTIONS[family],
+				"a %s with it has it, after its own actions" % w)
+			_check(GameData.item_summary(w).contains(GameData.action_name(GameData.THIRD_ACTIONS[family])), "%s: its summary names it" % w)
+
+	var b := _make_battle()
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	# Drills: the plain blow only, free attacks with it.
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	var slash := b.hit_chance(u, foe, u.cell)
+	var free := b.hit_chance(u, foe, u.cell, Battle.NO_CELL, true)
+	u.data.skills = ["sword_drills"]
+	_check(b.hit_chance(u, foe, u.cell) == slash + 5 and b.ability_chance(u, "slash", foe) == slash + 5
+		and b.hit_chance(u, foe, u.cell, Battle.NO_CELL, true) == free + 5, "sword drills: the Slash, and the free attack it is, +5")
+	u.data.set_gear("right_hand", "greatsword")
+	_check(b.ability_chance(u, "overhead_cut", foe) == b.hit_chance(u, foe, u.cell) - 20, "but not the Headsman's cut (-15, and none of the +5)")
+	# Fatigue, AP and waits.
+	u.data.skills = ["loose_wrist", "quick_guard", "whole_blade"]
+	_check(u.data.blow_fatigue() == GameData.TWO_HANDED_BLOW_FATIGUE - 2, "loose wrist: 2 fatigue less, with a greatsword too")
+	_check(b.ability_ap(u, "overhead_cut") == u.data.attack_ap() and b.action_hit(u, "overhead_cut") == -5, "the Headsman's cut: 1 AP less, 10% surer")
+	u.data.set_gear("right_hand", "sword")
+	_check(b.ability_ap(u, "parry") == 2 and b.parry_bonus(u) == GameData.PARRY_BONUS + 5, "the Parry: 2 AP and 5% more")
+	var archer := _armed(b, GameData.TEAM_ENEMY, Vector2i(8, 3), "bow")
+	var arrow := b.target_defense(archer, u, true)
+	u.parrying = true
+	_check(b.target_defense(archer, u, true) == arrow + 25, "the whole blade: a Parry against arrows too")
+	u.parrying = false
+	u.data.set_gear("right_hand", "axe")
+	_check(b.ability_ap(u, "chop") == int(GameData.WEAPONS["axe"]["ap"]) and u.data.blow_fatigue() == 13, "none of it with an axe")
+	u.data.skills = ["hew", "crooked_bite"]
+	_check(b.action_cooldown(u, "hook_shield") == 1 and b.action_hit(u, "hook_shield") == 0, "hew: a Hook shield every turn; crooked bite: no penalty")
+	_check(b.action_desc(u, "hook_shield").contains("Once a turn.") and not b.action_desc(u, "hook_shield").contains("waits"), "and its tooltip says so")
+	u.data.set_gear("right_hand", "club")
+	u.data.skills = ["bell_ringer", "long_echo"]
+	_check(b.ability_ap(u, "daze") == u.data.attack_ap() and b.ap_lost(u, "daze") == 3 and b.action_cooldown(u, "daze") == 2,
+		"ring the helm: no extra AP, 3 AP lost, 2 turns' wait")
+	u.data.set_gear("right_hand", "war_spear")
+	u.data.skills = ["heel_on_the_shaft", "keep_at_bay"]
+	_check(b.ability_ap(u, "spearwall") == 3 and b.ability_ap(u, "sweep") == 3 and b.ap_lost(u, "sweep") == 4, "the war spear's stance and Sweep: cheaper, and 4 AP lost")
+	# Find the gap: three quarters of the damage, still no armor.
+	foe.data.set_gear("chest", "chainmail")
+	u.data.set_gear("right_hand", "dagger")
+	u.data.skills = ["between_the_plates"]
+	_check(b.damage_range(u, foe, "find_the_gap").y == roundi(u.data.weapon_damage().y * 0.75), "between the plates: three quarters of the damage")
+	# Bows against light armor, crossbows against heavy.
+	u.cell = Vector2i(2, 3)
+	u.data.set_gear("right_hand", "bow")
+	u.data.skills = []
+	var heavy := b.damage_range(u, foe)
+	u.data.skills = ["soft_marks", "heavy_bolts"]
+	_check(b.damage_range(u, foe) == heavy, "soft marks: nothing against chainmail")
+	foe.data.set_gear("chest", "")
+	u.data.skills = []
+	var light := b.damage_range(u, foe)
+	u.data.skills = ["soft_marks", "heavy_bolts"]
+	_check(b.damage_range(u, foe) == light + Vector2i(3, 3), "soft marks: +3 against no body armor")
+	u.data.set_gear("right_hand", "crossbow")
+	_check(b.damage_range(u, foe).x == int(GameData.WEAPONS["crossbow"]["min_dmg"]), "heavy bolts: nothing against no armor")
+	foe.data.set_gear("chest", "chainmail")
+	_check(b.damage_range(u, foe).x == int(GameData.WEAPONS["crossbow"]["min_dmg"]) + 3 - 1, "heavy bolts: +3 against chainmail (3 armor, 2 pierced)")
+	# Point blank a tile farther; Dug in only without having moved.
+	u.data.skills = ["near_enough", "dug_in"]
+	_check(b.ability_targets(u, "point_blank") == [foe], "near enough: point blank at 3 tiles")
+	var still := b.hit_chance(u, foe, u.cell)
+	u.moved = true
+	_check(b.hit_chance(u, foe, u.cell) == still - GameData.DUG_IN_HIT, "dug in: gone once they have moved")
+	u.moved = false
+	_check(b.hit_chance(u, foe, Vector2i(2, 2)) < still - 10, "nor for a shot planned from another tile")
+
+
+## The third actions' rules: who they reach, what they leave, the masteries.
+func _test_third_actions() -> void:
+	var b := _make_battle()
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	# Staked down: no tile to go to, for its enemies' plans too.
+	foe.ap = foe.data.max_ap
+	_check(b.move_steps(foe, foe.ap) > 0, "free to move")
+	foe.rooted = true
+	_check(b.move_steps(foe, foe.ap) == 0 and not b.can_pay_step(foe), "staked down: it cannot move")
+	# Last kindness: double on the helpless, half on the rest.
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "dagger", ["last_kindness"])
+	var raw := u.data.weapon_damage()
+	_check(b.damage_range(u, foe, "last_kindness").y == raw.y * 2, "last kindness: double on one staked down")
+	foe.rooted = false
+	_check(not b.is_helpless(u, foe) and b.damage_range(u, foe, "last_kindness").y == roundi(raw.y * 0.5), "half on a hale one")
+	foe.data.hp = 15
+	_check(not b.is_helpless(u, foe), "at 15 of 40 Health: not helpless")
+	u.data.skills.append("knife_and_smoke")
+	_check(b.is_helpless(u, foe), "but it is for one who knows Knife and smoke (below half)")
+	foe.data.hp = 9
+	u.data.skills = ["last_kindness"]
+	_check(b.is_helpless(u, foe), "below a quarter: helpless for anyone")
+	foe.data.hp = 40
+	foe.ap_penalty = 2
+	_check(b.is_helpless(u, foe), "reeling: helpless")
+	foe.ap_penalty = 0
+	# Knife and smoke: nobody strikes them as they leave.
+	_check(b.zoc_threats(u, u.cell) == [foe], "leaving an enemy's side draws a free attack")
+	u.slipping = true
+	_check(b.zoc_threats(u, u.cell).is_empty() and b.zoc_cells(u).is_empty(), "knife and smoke: it does not")
+	u.slipping = false
+	# A split shield defends half, for everyone, also under a Hew.
+	foe.data.set_gear("left_hand", "wooden_shield")
+	var whole := b.target_defense(u, foe, false)
+	foe.shield_split = true
+	_check(b.target_defense(u, foe, false) == whole - 5 and foe.shield_now(false) == 5, "a split wooden shield: 5 instead of 10")
+	u.data.set_gear("right_hand", "war_axe")
+	foe.shield_split = false
+	var ignored := b.target_defense(u, foe, false)
+	foe.shield_split = true
+	_check(b.target_defense(u, foe, false) == ignored, "a weapon that ignores shields ignores the split one no more than the whole")
+	foe.shield_split = false
+	foe.data.set_gear("left_hand", "")
+	# Dents and the sword's song.
+	foe.data.set_gear("chest", "chainmail")
+	foe.dents = 2
+	_check(foe.armor_now() == foe.data.total_armor() - 2, "two dents: 2 armor less")
+	foe.dents = 0
+	var before := b.target_defense(u, foe, false)
+	foe.song = 10
+	_check(b.target_defense(u, foe, false) == before + 10 and b.target_defense(u, foe, true) == foe.data.defense(true), "sword song: against blows only")
+	foe.song = 0
+	# Hedge of points: the first to step in, with no stance.
+	var spear := _armed(b, GameData.TEAM_PLAYER, Vector2i(1, 6), "spear", ["hedge_of_points"])
+	var walker := _armed(b, GameData.TEAM_ENEMY, Vector2i(4, 6), "sword")
+	_check(b.spearwall_threats(walker, Vector2i(4, 6), Vector2i(3, 6)) == [spear], "hedge of points: whoever steps in is struck")
+	spear.spearwall_struck.append(foe)
+	_check(b.spearwall_threats(walker, Vector2i(4, 6), Vector2i(3, 6)).is_empty(), "only the first")
+
+	# Rain of arrows: a tile and those next to it, friends too; an Eagle eye spares them.
+	var r := _make_battle([Vector2i(4, 3)])
+	var bow := _armed(r, GameData.TEAM_PLAYER, Vector2i(2, 3), "bow", ["rain_of_arrows"])
+	var mid := _armed(r, GameData.TEAM_ENEMY, Vector2i(6, 3), "sword")
+	var side := _armed(r, GameData.TEAM_ENEMY, Vector2i(6, 4), "sword")
+	var friend := _armed(r, GameData.TEAM_PLAYER, Vector2i(5, 3), "sword")
+	_armed(r, GameData.TEAM_ENEMY, Vector2i(6, 1), "sword")
+	_check(Battle.is_area("rain_of_arrows") and r.ability_needs_target("rain_of_arrows"), "the rain is picked, then a tile")
+	_check(r.area_cells(Vector2i(0, 0)).size() == 3 and r.area_cells(Vector2i(6, 3)).size() == 5, "five tiles, fewer at the edge")
+	var struck := r.area_targets(bow, Vector2i(6, 3))
+	_check(struck.size() == 3 and struck.has(mid) and struck.has(side) and struck.has(friend), "everyone there, the friend too (%d)" % struck.size())
+	_check(not r.reaches(bow, mid.cell, bow.cell) and r.ability_targets(bow, "rain_of_arrows").has(mid), "over the rock in the way")
+	_check(r.ability_chance(bow, "rain_of_arrows", mid) == clampi(r.hit_chance(bow, mid, bow.cell) - 20 + 10, 5, 95),
+		"at 20% less to hit, the friend in the way no hindrance")
+	_check(r._area_tooltip(bow, "rain_of_arrows", Vector2i(6, 3)).contains("(your own side!)"), "the tooltip warns of the friend")
+	var rainer := BattleAI.new(r)
+	bow.data.skills.append("eagle_eye")
+	_check(r.area_targets(bow, Vector2i(6, 3)).size() == 2, "an eagle eye spares the friend")
+	_armed(r, GameData.TEAM_ENEMY, Vector2i(7, 3), "sword")
+	_armed(r, GameData.TEAM_ENEMY, Vector2i(6, 2), "sword")
+	var pick := rainer.best_action(bow)
+	_check(pick.size() == 3 and pick[0] == "rain_of_arrows" and r.area_targets(bow, pick[2]).size() >= 3,
+		"the AI rains on a crowd (%s)" % str(pick.slice(0, 1)))
+	bow.data.skills = []
+	_check(r.ability_block_reason(bow, "rain_of_arrows") == "Needs the skill Rain of arrows.", "without the skill: the reason")
+
+	# Bolt through: those in line behind, one, or two for one dug in; a friend stops it.
+	var c := _make_battle()
+	var bolt := _armed(c, GameData.TEAM_PLAYER, Vector2i(1, 3), "crossbow", ["bolt_through"])
+	var first := _armed(c, GameData.TEAM_ENEMY, Vector2i(4, 3), "sword")
+	var second := _armed(c, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	var last := _armed(c, GameData.TEAM_ENEMY, Vector2i(7, 3), "sword")
+	_check(c.behind(bolt, first, "bolt_through") == [second] and c.behind(bolt, first, "shoot").is_empty(), "the bolt goes on to the one behind")
+	_check(c.through_chance(bolt, "bolt_through", first, second) == clampi(c.ability_chance(bolt, "bolt_through", second) + GameData.COVER_PENALTY, 5, 95),
+		"the one it went through is not in its way")
+	_check(c._action_tooltip(bolt, "bolt_through", first).contains(second.data.display_name), "the tooltip names them")
+	bolt.data.skills.append("dug_in")
+	_check(c.behind(bolt, first, "bolt_through") == [second, last], "dug in: a third, two tiles behind")
+	second.team = GameData.TEAM_PLAYER
+	_check(c.behind(bolt, first, "bolt_through").is_empty(), "a friend behind stops it")
+	second.team = GameData.TEAM_ENEMY
+	var diagonal := _armed(c, GameData.TEAM_ENEMY, Vector2i(3, 5), "sword")
+	var beyond := _armed(c, GameData.TEAM_ENEMY, Vector2i(4, 6), "sword")
+	_check(c.behind(bolt, diagonal, "bolt_through").has(beyond), "also on a slant")
+
+	# The AI: a stance that answers, and nerves it can break.
+	var a := _make_battle()
+	var ai := BattleAI.new(a)
+	var blade := _armed(a, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword", ["answering_steel"])
+	var striker := _armed(a, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	striker.data.melee_skill = 50
+	_check(ai.take_stance(blade) == "answering_steel", "the AI waits behind the blade for one who may well miss")
+	striker.data.melee_skill = 95
+	_check(ai.take_stance(blade) == "parry", "and parries one who will not")
+	blade.data.set_gear("right_hand", "club")
+	blade.data.skills = ["break_their_nerve"]
+	striker.data.resolve = 10
+	var shaken := ai.action_score(blade, striker, "break_their_nerve")
+	striker.morale = GameData.Morale.FLEEING
+	_check(a.feels_no_fear(striker), "whoever already flees has no nerve left to break")
+	striker.morale = GameData.Morale.STEADY
+	striker.data.resolve = 90
+	_check(shaken > ai.action_score(blade, striker, "break_their_nerve"), "the AI breaks the weaker nerve")

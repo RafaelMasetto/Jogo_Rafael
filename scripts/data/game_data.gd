@@ -1416,8 +1416,9 @@ const WEAPON_FAMILIES := {
 }
 
 ## Skill tree: skill points come with the levels (gives_skill_point). Skills sit in branches of up to 8 tiers
-## (step 18a); a tier opens at its level in SKILL_TIER_LEVELS, and nothing else gates it (step 12d). Until the
-## branches are reworked (18b to 18g) the skills of before keep their levels: tiers 1, 3 and 5 (levels 2, 4, 6).
+## (step 18a); a tier opens at its level in SKILL_TIER_LEVELS, and nothing else gates it (step 12d). The weapon types'
+## branches have all eight (step 18b); until the others are reworked (18c to 18g) their skills of before keep their
+## levels: tiers 1, 3 and 5 (levels 2, 4, 6).
 ## A branch's "when" says what turns its skills' "mods" on:
 ##   a weapon family or a list of them (wielding that type of weapon), "light" / "heavy" (wearing that body armor;
 ##   none counts as light), "shield" (carrying one) or "" (always).
@@ -1429,7 +1430,7 @@ const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
 ## whose skills were learned on an older tree gets every point back and draws a new pool (Combatant.reset_skills).
 const POOL_BRANCHES_RANGE := [3, 5]
 const POOL_SUGGESTED_WEIGHT := 3
-const SKILL_TREE_VERSION := 2
+const SKILL_TREE_VERSION := 3
 const SKILL_GROUPS := {"weapons": "Weapons", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
 const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
@@ -1437,7 +1438,8 @@ const SKILL_BRANCHES := {
 	"axes": {"name": "Axes", "group": "weapons", "when": "axe", "hint": "Works while wielding an axe or a cleaver."},
 	"maces": {"name": "Maces and hammers", "group": "weapons", "when": "mace", "hint": "Works while wielding a club, mace, hammer or flail."},
 	"daggers": {"name": "Daggers", "group": "weapons", "when": "dagger", "hint": "Works while wielding a dagger or a knife."},
-	"bows": {"name": "Bows and crossbows", "group": "weapons", "when": ["bow", "crossbow"], "hint": "Works while wielding a bow or a crossbow."},
+	"bows": {"name": "Bows", "group": "weapons", "when": "bow", "icon": "aimed_shot", "hint": "Works while wielding a bow."},
+	"crossbows": {"name": "Crossbows", "group": "weapons", "when": "crossbow", "icon": "point_blank", "hint": "Works while wielding a crossbow."},
 	"light_armor": {"name": "Light armor", "group": "armor", "when": "light", "hint": "Works in a gambeson, in leather or with no body armor."},
 	"heavy_armor": {"name": "Heavy armor", "group": "armor", "when": "heavy", "hint": "Works in chainmail or plate."},
 	"shields": {"name": "Shields", "group": "armor", "when": "shield", "hint": "Works while carrying a shield."},
@@ -1488,37 +1490,82 @@ const SKILL_BRANCHES := {
 	"race_winged": {"name": "Winged", "group": "heritage", "when": "", "race": "winged", "hint": "Only someone of this race learns these. Always works."},
 }
 
-## Skills: "branch", "tier" (1 to 3), name and description. "mods" are bonuses that count while the
+## Skills: "branch", "tier" (1 to 8), name and description. "mods" are bonuses that count while the
 ## branch works (see Combatant.skill_mod): hit, free_hit, flank_hit (to hit; free attacks; against a
 ## target an ally already stands next to), damage, pierce (armor ignored), attack_ap, defense,
 ## ranged_defense, armor, initiative, resolve, free_steps (free tiles each turn), shield_wall (extra
 ## Shield Wall bonus), shield_cut (% of the target's shield ignored) and guard (Defense for adjacent allies).
-## Skills without "mods" have their own rules (search for has_skill("...")).
+## "acts" (step 18b) make single actions better while the branch works (Combatant.act_mod): by action id, or "plain" (the
+## weapon's own blow, free attacks too), each with "ap", "hit", "cooldown", "damage" (added to the multiplier), "add"
+## (points of damage), "pierce", "range", "ap_lost" (what a daze or a sweep takes), and Parry's "bonus" and "arrows".
+## Skills with neither have their own rules (search for has_skill("...") and knows("...")).
 const SKILLS := {
+	# ---- The weapon branches (step 18b): eight tiers each, in one rhythm: the plain blow surer, less fatigue, the
+	# weapon's own action better, every blow surer, that action better again, the third action (its skill and its
+	# GameData.ACTIONS entry share the id), the plain blow stronger, and a mastery. First guesses, for 18h to balance.
 	# Swords
-	"sword_drills": {"branch": "swords", "tier": 1, "name": "Sword drills", "desc": "+5 to hit with swords.", "mods": {"hit": 5}},
-	"parry": {"branch": "swords", "tier": 3, "name": "Parry", "desc": "+5 Defense while wielding a sword.", "mods": {"defense": 5}},
-	"flurry": {"branch": "swords", "tier": 5, "name": "Flurry", "desc": "Sword attacks cost 1 AP less.", "mods": {"attack_ap": -1}},
+	"sword_drills": {"branch": "swords", "tier": 1, "name": "Sword drills", "desc": "+5 to hit with the Slash.", "acts": {"plain": {"hit": 5}}},
+	"loose_wrist": {"branch": "swords", "tier": 2, "name": "Loose wrist", "desc": "Every attack with a sword costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
+	"quick_guard": {"branch": "swords", "tier": 3, "name": "Quick guard", "desc": "Parry and the Headsman's cut cost 1 AP less.", "acts": {"parry": {"ap": -1}, "overhead_cut": {"ap": -1}}},
+	"true_edge": {"branch": "swords", "tier": 4, "name": "True edge", "desc": "+5 to hit with every sword attack.", "mods": {"hit": 5}},
+	"whole_blade": {"branch": "swords", "tier": 5, "name": "The whole blade", "desc": "Parry gives 5% more and turns arrows aside too; the Headsman's cut hits 10% more often.", "acts": {"parry": {"bonus": 5, "arrows": 1}, "overhead_cut": {"hit": 10}}},
+	"answering_steel": {"branch": "swords", "tier": 6, "name": "Answering steel", "desc": "Opens the Answering steel action with any sword: a stance in which the first blow that misses them is answered with a free attack."},
+	"flurry": {"branch": "swords", "tier": 7, "name": "Quick blade", "desc": "Every attack with a sword costs 1 AP less.", "mods": {"attack_ap": -1}},
+	"sword_song": {"branch": "swords", "tier": 8, "name": "Sword song", "desc": "Each hit with a sword gives +5 Defense until their next turn, up to +15. Answering steel answers every blow that misses, not only the first."},
 	# Spears
-	"spear_drills": {"branch": "spears", "tier": 1, "name": "Spear drills", "desc": "+5 to hit with spears.", "mods": {"hit": 5}},
-	"keep_at_bay": {"branch": "spears", "tier": 3, "name": "Keep at bay", "desc": "Free attacks with a spear hit 15% more often.", "mods": {"free_hit": 15}},
-	"impale": {"branch": "spears", "tier": 5, "name": "Impale", "desc": "Spear blows ignore 2 points of armor.", "mods": {"pierce": 2}},
+	"spear_drills": {"branch": "spears", "tier": 1, "name": "Spear drills", "desc": "+5 to hit with the Thrust.", "acts": {"plain": {"hit": 5}}},
+	"steady_shaft": {"branch": "spears", "tier": 2, "name": "Steady shaft", "desc": "Every attack with a spear costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
+	"heel_on_the_shaft": {"branch": "spears", "tier": 3, "name": "Heel on the shaft", "desc": "The Levelled spear and the Sweep cost 1 AP less.", "acts": {"spearwall": {"ap": -1}, "sweep": {"ap": -1}}},
+	"eye_for_distance": {"branch": "spears", "tier": 4, "name": "Eye for distance", "desc": "+5 to hit with every spear attack.", "mods": {"hit": 5}},
+	"keep_at_bay": {"branch": "spears", "tier": 5, "name": "Keep at bay", "desc": "Free attacks with a spear, the Levelled spear's too, hit 15% more often; a Sweep costs its target 1 AP more.", "mods": {"free_hit": 15}, "acts": {"sweep": {"ap_lost": 1}}},
+	"stake_down": {"branch": "spears", "tier": 6, "name": "Stake down", "desc": "Opens the Stake down action with any spear: a hit pins the target to the ground, unable to move on its next turn."},
+	"driven_point": {"branch": "spears", "tier": 7, "name": "Driven point", "desc": "+3 damage with the Thrust.", "acts": {"plain": {"add": 3}}},
+	"hedge_of_points": {"branch": "spears", "tier": 8, "name": "Hedge of points", "desc": "The first enemy to step into the spear's reach between their turns draws a free attack, with no stance taken. Stake down waits 1 turn less.", "acts": {"stake_down": {"cooldown": -1}}},
 	# Axes
-	"axe_drills": {"branch": "axes", "tier": 1, "name": "Axe drills", "desc": "+5 to hit with axes.", "mods": {"hit": 5}},
-	"hew": {"branch": "axes", "tier": 3, "name": "Hew", "desc": "Against their axe, the target's shield defends only half.", "mods": {"shield_cut": 50}},
-	"cleave": {"branch": "axes", "tier": 5, "name": "Cleave", "desc": "+3 damage with axes.", "mods": {"damage": 3}},
+	"axe_drills": {"branch": "axes", "tier": 1, "name": "Axe drills", "desc": "+5 to hit with the Chop and the Downward strike.", "acts": {"plain": {"hit": 5}}},
+	"let_the_weight_work": {"branch": "axes", "tier": 2, "name": "Let the weight work", "desc": "Every attack with an axe costs 3 fatigue less.", "mods": {"blow_fatigue": -3}},
+	"crooked_bite": {"branch": "axes", "tier": 3, "name": "Crooked bite", "desc": "Hook shield and the Roundhouse hit 10% more often.", "acts": {"hook_shield": {"hit": 10}, "roundhouse": {"hit": 10}}},
+	"fellers_eye": {"branch": "axes", "tier": 4, "name": "Feller's eye", "desc": "+5 to hit with every axe attack.", "mods": {"hit": 5}},
+	"hew": {"branch": "axes", "tier": 5, "name": "Hew", "desc": "Hook shield and the Roundhouse can be used every turn. Against their axe, the target's shield defends only half.", "mods": {"shield_cut": 50}, "acts": {"hook_shield": {"cooldown": -1}, "roundhouse": {"cooldown": -1}}},
+	"make_kindling": {"branch": "axes", "tier": 6, "name": "Make kindling", "desc": "Opens the Make kindling action with any axe: a hit splits the target's shield, which defends only half for the rest of the battle."},
+	"cleave": {"branch": "axes", "tier": 7, "name": "Deep bite", "desc": "+3 damage with the Chop and the Downward strike.", "acts": {"plain": {"add": 3}}},
+	"carry_through": {"branch": "axes", "tier": 8, "name": "Carry through", "desc": "Once a turn, an axe blow that brings someone down swings on into another enemy next to them, a free attack."},
 	# Maces and hammers
-	"mace_drills": {"branch": "maces", "tier": 1, "name": "Mace drills", "desc": "+5 to hit with maces, clubs, hammers and flails.", "mods": {"hit": 5}},
-	"bruiser": {"branch": "maces", "tier": 3, "name": "Bruiser", "desc": "+2 damage with maces, clubs, hammers and flails.", "mods": {"damage": 2}},
-	"armor_breaker": {"branch": "maces", "tier": 5, "name": "Armor breaker", "desc": "Their blunt blows ignore 2 points of armor.", "mods": {"pierce": 2}},
+	"mace_drills": {"branch": "maces", "tier": 1, "name": "Mace drills", "desc": "+5 to hit with the Bash.", "acts": {"plain": {"hit": 5}}},
+	"falling_weight": {"branch": "maces", "tier": 2, "name": "Falling weight", "desc": "Every attack with a blunt weapon costs 3 fatigue less.", "mods": {"blow_fatigue": -3}},
+	"bell_ringer": {"branch": "maces", "tier": 3, "name": "Bell-ringer", "desc": "Ring the helm costs 1 AP less.", "acts": {"daze": {"ap": -1}}},
+	"heavy_hand": {"branch": "maces", "tier": 4, "name": "Heavy hand", "desc": "+5 to hit with every attack of a blunt weapon.", "mods": {"hit": 5}},
+	"long_echo": {"branch": "maces", "tier": 5, "name": "Long echo", "desc": "Ring the helm costs its target 1 AP more and waits 1 turn less.", "acts": {"daze": {"ap_lost": 1, "cooldown": -1}}},
+	"break_their_nerve": {"branch": "maces", "tier": 6, "name": "Break their nerve", "desc": "Opens the Break their nerve action with any blunt weapon: on a hit, the target holds on to its nerve or loses a step of morale."},
+	"bruiser": {"branch": "maces", "tier": 7, "name": "Bruiser", "desc": "+3 damage with the Bash.", "acts": {"plain": {"add": 3}}},
+	"dent_the_plate": {"branch": "maces", "tier": 8, "name": "Dent the plate", "desc": "Each hit with a blunt weapon dents the target's armor for everyone: 1 point less for the rest of the battle, up to 3."},
 	# Daggers
-	"knife_drills": {"branch": "daggers", "tier": 1, "name": "Knife drills", "desc": "+5 to hit with daggers and knives.", "mods": {"hit": 5}},
-	"quick_stab": {"branch": "daggers", "tier": 3, "name": "Quick stab", "desc": "Dagger attacks cost 1 AP less.", "mods": {"attack_ap": -1}},
-	"find_the_gap": {"branch": "daggers", "tier": 5, "name": "Find the gap", "desc": "Dagger blows ignore 3 points of armor.", "mods": {"pierce": 3}},
-	# Bows and crossbows
-	"arcing_shot": {"branch": "bows", "tier": 1, "name": "Arcing shot", "desc": "People in the way do not hinder their arrows."},
-	"eagle_eye": {"branch": "bows", "tier": 3, "name": "Eagle eye", "desc": "Bows reach 1 tile farther and lose only half the accuracy with distance."},
-	"deadeye": {"branch": "bows", "tier": 5, "name": "Deadeye", "desc": "+10 to hit with bows and crossbows.", "mods": {"hit": 10}},
+	"knife_drills": {"branch": "daggers", "tier": 1, "name": "Knife drills", "desc": "+5 to hit with the Stab.", "acts": {"plain": {"hit": 5}}},
+	"light_hand": {"branch": "daggers", "tier": 2, "name": "Light hand", "desc": "Every attack with a dagger costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
+	"seam_finder": {"branch": "daggers", "tier": 3, "name": "Seam-finder", "desc": "Find the gap hits 10% more often.", "acts": {"find_the_gap": {"hit": 10}}},
+	"close_work": {"branch": "daggers", "tier": 4, "name": "Close work", "desc": "+5 to hit with every dagger attack.", "mods": {"hit": 5}},
+	"between_the_plates": {"branch": "daggers", "tier": 5, "name": "Between the plates", "desc": "Find the gap does three quarters of the damage instead of half, and can be used every turn.", "acts": {"find_the_gap": {"damage": 0.25, "cooldown": -1}}},
+	"last_kindness": {"branch": "daggers", "tier": 6, "name": "Last kindness", "desc": "Opens the Last kindness action with any dagger: double damage to whoever is reeling, staked down or below a quarter of their Health; half to anyone else."},
+	"quick_stab": {"branch": "daggers", "tier": 7, "name": "Quick stab", "desc": "Every attack with a dagger costs 1 AP less.", "mods": {"attack_ap": -1}},
+	"knife_and_smoke": {"branch": "daggers", "tier": 8, "name": "Knife and smoke", "desc": "After a hit with a dagger, enemies next to them get no free attack when they step away, until their next turn. Last kindness doubles against anyone below half Health."},
+	# Bows
+	"bow_drills": {"branch": "bows", "tier": 1, "name": "Bow drills", "desc": "+5 to hit with a bow's plain shot.", "acts": {"plain": {"hit": 5}}},
+	"easy_draw": {"branch": "bows", "tier": 2, "name": "Easy draw", "desc": "Every shot with a bow costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
+	"held_string": {"branch": "bows", "tier": 3, "name": "Held string", "desc": "The Aimed shot costs 1 AP less.", "acts": {"aimed_shot": {"ap": -1}}},
+	"deadeye": {"branch": "bows", "tier": 4, "name": "Deadeye", "desc": "+5 to hit with every bow shot.", "mods": {"hit": 5}},
+	"arcing_shot": {"branch": "bows", "tier": 5, "name": "Arcing shot", "desc": "People in the way do not hinder their arrows, and the Aimed shot hits 5% more often.", "acts": {"aimed_shot": {"hit": 5}}},
+	"rain_of_arrows": {"branch": "bows", "tier": 6, "name": "Rain of arrows", "desc": "Opens the Rain of arrows action with any bow: shoots at everyone on a tile and next to it, friends too."},
+	"soft_marks": {"branch": "bows", "tier": 7, "name": "Soft marks", "desc": "+3 damage with a bow against light or no body armor.", "mods": {"light_damage": 3}},
+	"eagle_eye": {"branch": "bows", "tier": 8, "name": "Eagle eye", "desc": "Bows reach 1 tile farther and lose only half the accuracy with distance. Their Rain of arrows spares friends."},
+	# Crossbows
+	"crossbow_drills": {"branch": "crossbows", "tier": 1, "name": "Crossbow drills", "desc": "+5 to hit with a crossbow's plain shot.", "acts": {"plain": {"hit": 5}}},
+	"steady_crank": {"branch": "crossbows", "tier": 2, "name": "Steady crank", "desc": "Every shot with a crossbow costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
+	"near_enough": {"branch": "crossbows", "tier": 3, "name": "Near enough", "desc": "Point blank reaches enemies 3 tiles away too.", "acts": {"point_blank": {"range": 1}}},
+	"rested_stock": {"branch": "crossbows", "tier": 4, "name": "Rested stock", "desc": "+5 to hit with every crossbow shot.", "mods": {"hit": 5}},
+	"into_the_breastplate": {"branch": "crossbows", "tier": 5, "name": "Into the breastplate", "desc": "Point blank does a quarter more damage and ignores 2 more points of armor.", "acts": {"point_blank": {"damage": 0.25, "pierce": 2}}},
+	"bolt_through": {"branch": "crossbows", "tier": 6, "name": "Bolt through", "desc": "Opens the Bolt through action with any crossbow: a bolt that hits goes on to the enemy behind."},
+	"heavy_bolts": {"branch": "crossbows", "tier": 7, "name": "Heavy bolts", "desc": "+3 damage with a crossbow against heavy body armor.", "mods": {"heavy_damage": 3}},
+	"dug_in": {"branch": "crossbows", "tier": 8, "name": "Dug in", "desc": "On a turn in which they have not moved, crossbow shots hit 15% more often. Bolt through goes on to a third enemy."},
 	# Light armor
 	"dodge": {"branch": "light_armor", "tier": 1, "name": "Slip aside", "desc": "+5 Defense and +5 Ranged Def. in light armor.", "mods": {"defense": 5, "ranged_defense": 5}},
 	"light_step": {"branch": "light_armor", "tier": 3, "name": "Light step", "desc": "In light armor, the first tile they move each turn is free.", "mods": {"free_steps": 1}},
@@ -1644,7 +1691,10 @@ const SKILLS := {
 ## The skill "mods" the rules know (a test checks every skill uses only these).
 const SKILL_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
 	"ranged_defense", "armor", "initiative", "resolve", "free_steps", "shield_wall", "shield_cut", "guard",
-	"fatigue_recovery", "step_fatigue", "blow_fatigue"]  # the last three: step 19d
+	"fatigue_recovery", "step_fatigue", "blow_fatigue",  # these three: step 19d
+	"light_damage", "heavy_damage"]  # step 18b: damage against light (or no) and heavy body armor
+## What a skill's "acts" may change in an action (step 18b, Combatant.act_mod).
+const SKILL_ACT_KEYS := ["ap", "hit", "cooldown", "damage", "add", "pierce", "range", "ap_lost", "bonus", "arrows"]
 ## No attack gets cheaper than this, whatever the skills.
 const MIN_ATTACK_AP := 2
 
@@ -1672,11 +1722,27 @@ const PARRY_BONUS := 20
 const DAZE_AP := 2
 const SWEEP_AP := 3
 
+## Step 18b, the third actions and the masteries (first guesses). Last kindness: its damage against whoever is helpless (reeling,
+## staked down, or below MERCY_BELOW of their Health; MERCY_BELOW_MASTER with Knife and smoke) and against anyone else.
+## Break their nerve: added to the target's Resolve roll. Rain of arrows: how far from its tile it falls. Sword song: Defense a hit, and the
+## most. Dent the plate: the most armor dents take off. Dug in: to hit without having moved.
+const MERCY_DAMAGE := 2.0
+const MERCY_WEAK := 0.5
+const MERCY_BELOW := 0.25
+const MERCY_BELOW_MASTER := 0.5
+const NERVE_BONUS := 0
+const RAIN_RADIUS := 1
+const SONG_DEFENSE := 5
+const SONG_MAX := 15
+const DENT_MAX := 3
+const DUG_IN_HIT := 15
+
 ## What a fighter can do in battle (step 17a, docs/actions.md): the gear in their hands brings it, and a few skills
 ## (War cry). Each action: "name" and "short" (the button's label), "kind":
 ##   "attack": a blow at one enemy (a target is picked on the board), the weapon's reach ("reach": "weapon") or the
 ##             tiles next to them ("adjacent"); "plain": the weapon's own blow as it is, which may walk first;
 ##   "around": a blow at every enemy next to them, no target to pick;
+##   "area": a shot at everyone on a picked tile and next to it (step 18b);
 ##   "stance": until their next turn; "shout": at once, on those around.
 ## "ap": its cost, or "ap_extra": the weapon's blow and this much more; "hit": added to the chance (still 5 to 95%);
 ## "cooldown": turns to wait before using it again (2: not on the next turn, again on the one after); "once": once
@@ -1684,7 +1750,10 @@ const SWEEP_AP := 3
 ## What a blow does besides (step 17b): "damage" multiplies it, "ignores_armor", "ignores_shield" (the target's
 ## shield and wall do not count), "no_damage", "range" (only at that distance), and "on_hit": "daze" (DAZE_AP off
 ## the target's next turn), "off_balance" (SWEEP_AP off it), "hook" (its shield counts for nothing until its next
-## turn), "push" (one tile straight back, if free). The cooldowns are first guesses, for 17e to balance.
+## turn), "push" (one tile straight back, if free), and since step 18b "root" (it cannot move on its next turn), "splinter" (its
+## shield defends half for the battle) and "nerve" (a Resolve roll or a step of morale). "mercy": Last kindness's damage;
+## "over_heads": nobody and nothing in the way matters; "through": how many more enemies behind it a hit goes on to.
+## The cooldowns are first guesses, for 17e to balance.
 ## Step 19c: "fatigue", what the action costs in fatigue, or "fatigue_extra", on top of the weapon's plain blow
 ## (FAMILY_BLOW_FATIGUE); a plain blow costs the blow's. "kind" "rest": Catch breath.
 const ACTIONS := {
@@ -1708,6 +1777,15 @@ const ACTIONS := {
 	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2, "fatigue": 8, "icon": "shield_shove"},
 	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "cooldown": 2, "fatigue_extra": 8, "icon": "wide_swing"},
 	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "ap": SHIELD_BASH_AP, "fatigue": 10, "icon": "shield_bash"},
+	# The third actions (step 18b), one per weapon type, for every weapon of it: each is opened by the skill of the same
+	# id, at tier 6 of the type's branch (THIRD_ACTIONS).
+	"answering_steel": {"name": "Answering steel", "short": "Answer", "kind": "stance", "ap": 4, "fatigue": 10, "icon": "answering_steel"},
+	"stake_down": {"name": "Stake down", "short": "Stake", "kind": "attack", "reach": "weapon", "on_hit": "root", "cooldown": 3, "fatigue_extra": 4, "icon": "stake_down"},
+	"make_kindling": {"name": "Make kindling", "short": "Kindling", "kind": "attack", "reach": "weapon", "on_hit": "splinter", "cooldown": 2, "fatigue_extra": 4, "icon": "make_kindling"},
+	"break_their_nerve": {"name": "Break their nerve", "short": "Nerve", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "nerve", "cooldown": 3, "fatigue_extra": 5, "icon": "break_their_nerve"},
+	"last_kindness": {"name": "Last kindness", "short": "Kindness", "kind": "attack", "reach": "weapon", "ap_extra": 1, "mercy": true, "cooldown": 2, "fatigue_extra": 4, "icon": "last_kindness"},
+	"rain_of_arrows": {"name": "Rain of arrows", "short": "Rain", "kind": "area", "reach": "weapon", "ap_extra": 2, "hit": -20, "over_heads": true, "cooldown": 3, "fatigue_extra": 8, "icon": "rain_of_arrows"},
+	"bolt_through": {"name": "Bolt through", "short": "Through", "kind": "attack", "reach": "weapon", "ap_extra": 1, "through": 1, "cooldown": 2, "fatigue_extra": 4, "icon": "bolt_through"},
 	# Stances: until their next turn, one at a time.
 	"shield_wall": {"name": "Shield Wall", "short": "Wall", "kind": "stance", "ap": SHIELD_WALL_AP, "fatigue": 10, "icon": "shield_wall"},
 	"parry": {"name": "Parry", "short": "Parry", "kind": "stance", "ap": 3, "fatigue": 8, "icon": "parry"},
@@ -1726,6 +1804,12 @@ const FAMILY_ACTIONS := {
 	"sword": ["slash", "parry"], "spear": ["thrust", "spearwall"], "axe": ["chop", "hook_shield"],
 	"mace": ["bash", "daze"], "dagger": ["stab", "find_the_gap"], "bow": ["shoot", "aimed_shot"],
 	"crossbow": ["shoot", "point_blank"], "natural": ["bite"],
+}
+## Step 18b: each weapon type's third action, for every weapon of the type (those with their own list too); only whoever
+## knows the skill of the same id has it (Combatant.action_ids).
+const THIRD_ACTIONS := {
+	"sword": "answering_steel", "spear": "stake_down", "axe": "make_kindling", "mace": "break_their_nerve",
+	"dagger": "last_kindness", "bow": "rain_of_arrows", "crossbow": "bolt_through",
 }
 ## A shield's actions, unless the shield lists its own. (The Shield bash is the buckler's, when it comes in 17c.)
 const SHIELD_ACTIONS := ["shield_wall", "shield_shove"]
@@ -1879,7 +1963,13 @@ static func is_two_handed(id: String) -> bool:
 ## "; actions: Slash, Parry" for an item that brings actions (step 17b), "" for one that brings none.
 static func _actions_text(id: String) -> String:
 	var names: Array = item_actions(id).map(func(a): return action_name(a))
-	return "; " + Loc.t("actions: %s") % ", ".join(names) if not names.is_empty() else ""
+	if names.is_empty():
+		return ""
+	var text := "; " + Loc.t("actions: %s") % ", ".join(names)
+	var third := str(THIRD_ACTIONS.get(str(WEAPONS.get(id, {}).get("family", "")), ""))
+	if third != "":  # step 18b
+		text += "; " + Loc.t("with its skill: %s") % action_name(third)
+	return text
 
 
 ## Short item summary: "damage 10-16, 4 AP", "armor 3, fatigue 12" or "defense +10, ..."; a weapon's and a shield's
@@ -2397,7 +2487,7 @@ const BACKGROUNDS := {
 		"prowess": {"ranged_skill": 3, "endurance": 2, "initiative": 1},
 		"endurance": [93, 108], "pool_branches": 4, "price": 85,
 		"right_hand": "bow", "weapons": ["bow", "crossbow"], "head": "hood",
-		"branches": ["bows", "footwork", "skirmisher"],
+		"branches": ["bows", "crossbows", "footwork"],
 		"where": {"village": 2, "town": 1}, "regions": ["north"],
 	},
 	"drover": {

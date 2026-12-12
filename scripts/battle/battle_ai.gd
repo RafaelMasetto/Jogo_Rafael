@@ -29,6 +29,12 @@ const SHIELD_WALL_THREAT := 4
 const AP_DENIED_VALUE := 2.0
 ## Step 19d, see above.
 const FATIGUE_PRICE := 0.1
+## Step 18b (first guesses): what a step of morale lost and a turn staked down are worth, in points of damage, how much more
+## than an enemy a friend under the arrows weighs, and the blow's chance below which Answering steel pays.
+const NERVE_VALUE := 8.0
+const ROOT_VALUE := 4.0
+const FRIEND_WEIGHT := 1.5
+const ANSWER_BELOW := 60
 const TIRED_WEIGHT := 3.0
 const REST_WHEN_TIRED := 0.5
 
@@ -71,6 +77,11 @@ func take_stance(unit: BattleUnit) -> String:
 	if not coming.is_empty() and battle.can_use_ability(unit, "spearwall") and stance_leaves_blow(unit, "spearwall"):
 		return "spearwall"
 	var archers := battle.enemies_of(unit).any(func(e): return e.is_alive() and not e.is_fleeing() and e.data.weapon()["ranged"])
+	# Step 18b: Answering steel with someone next to them who may well miss.
+	var beside := battle.enemies_of(unit).filter(func(e): return battle.exerts_zoc(e) and BattleGrid.manhattan(e.cell, unit.cell) == 1)
+	if beside.any(func(e): return battle.hit_chance(e, unit, e.cell) <= ANSWER_BELOW) and battle.can_use_ability(unit, "answering_steel") \
+			and stance_leaves_blow(unit, "answering_steel"):
+		return "answering_steel"
 	var order := ["shield_wall", "parry"] if archers else ["parry", "shield_wall"]
 	for id in order:
 		if battle.can_use_ability(unit, id) and stance_leaves_blow(unit, id):
@@ -89,14 +100,14 @@ func stance_leaves_blow(unit: BattleUnit, id: String) -> bool:
 
 
 ## The best attack it can make from where it stands now (step 17d): [action, target] (target null for one that
-## needs none, a Roundhouse), or [] if none. Each is worth its score (action_score) per AP it costs, so a cheap blow
+## needs none, a Roundhouse; an area action, step 18b, comes as [action, null, tile]), or [] if none. Each is worth its score (action_score) per AP it costs, so a cheap blow
 ## and a dear one are weighed fairly; a Roundhouse adds up everyone it reaches.
 func best_action(unit: BattleUnit) -> Array:
 	var best: Array = []
 	var best_value := -INF
 	for id in unit.data.action_ids():
 		var kind := str(GameData.ACTIONS.get(id, {}).get("kind", ""))
-		if (kind != "attack" and kind != "around") or not battle.can_use_ability(unit, id):
+		if not ["attack", "around", "area"].has(kind) or not battle.can_use_ability(unit, id):
 			continue
 		if Game.debug_plain_ai and not Battle.is_plain(id):
 			continue  # --plain-ai: as before step 17, for the balance runs (17e)
@@ -111,12 +122,34 @@ func best_action(unit: BattleUnit) -> Array:
 				best_value = (total - price) / ap
 				best = [id, null]
 			continue
+		if kind == "area":  # step 18b: every tile near an enemy, its own side weighed against it
+			for cell in _area_centers(unit, targets):
+				var total := 0.0
+				for e in battle.area_targets(unit, cell):
+					total += action_score(unit, e, id) * (1.0 if e.team != unit.team else -FRIEND_WEIGHT)
+				if total > price and (total - price) / ap > best_value:
+					best_value = (total - price) / ap
+					best = [id, null, cell]
+			continue
 		for e in targets:
-			var value := (action_score(unit, e, id) - price) / ap
+			var worth := action_score(unit, e, id)
+			for other in battle.behind(unit, e, id):  # step 18b: whom a bolt goes on to, if it hits
+				worth += action_score(unit, other, id) * battle.hit_chance(unit, e, unit.cell, Battle.NO_CELL, false, id) / 100.0
+			var value := (worth - price) / ap
 			if value > best_value:
 				best_value = value
 				best = [id, e]
 	return best
+
+
+## Step 18b: the tiles worth aiming an area action at: those the enemies in reach stand on and those next to them, in reach.
+func _area_centers(unit: BattleUnit, targets: Array) -> Array:
+	var cells: Array = []
+	for e in targets:
+		for c in battle.area_cells(e.cell):
+			if not cells.has(c) and battle.in_range(unit, c, unit.cell):
+				cells.append(c)
+	return cells
 
 
 ## What an action against this target is worth (step 17d): like attack_score, with the action's chance and damage,
@@ -138,14 +171,23 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	elif not target.is_fleeing():
 		match str(a.get("on_hit", "")):
 			"daze":
-				score += chance * GameData.DAZE_AP * AP_DENIED_VALUE
+				score += chance * battle.ap_lost(unit, "daze") * AP_DENIED_VALUE
 			"off_balance":
-				score += chance * GameData.SWEEP_AP * AP_DENIED_VALUE
+				score += chance * battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE
 			"hook":
 				if target.data.has_shield() and not target.shield_hooked:
 					score += chance * target.data.shield_defense(false) / 2.0
 			"push":
 				score += chance * 1.0
+			"root":  # step 18b: worth most against one who must walk to strike, little against an archer
+				if not target.rooted and not target.data.is_object():
+					score += chance * (1.0 if target.data.weapon()["ranged"] else ROOT_VALUE)
+			"splinter":
+				if target.data.has_shield() and not target.shield_split:
+					score += chance * target.data.shield_defense(false) / 2.0
+			"nerve":
+				if not battle.feels_no_fear(target):
+					score += chance * (1.0 - battle.morale_chance(target, GameData.NERVE_BONUS) / 100.0) * NERVE_VALUE
 	if id == "shield_bash":
 		score += chance * 1.0  # and its push
 	if target.data.weapon()["ranged"]:
@@ -227,7 +269,7 @@ func _fight(unit: BattleUnit) -> void:
 				and GameData.ACTIONS[pick[0]].get("no_damage", false) and take_stance(unit) != "":
 			return  # take_turn takes the stance next
 		if not pick.is_empty():
-			await battle.use_ability(unit, pick[0], pick[1])
+			await battle.use_ability(unit, pick[0], pick[1], pick[2] if pick.size() > 2 else Battle.NO_CELL)
 			await battle.get_tree().create_timer(0.2).timeout
 			continue
 		# A unit already stopped by a free attack does not try to move again this turn.
@@ -359,7 +401,7 @@ func _keep_safe(unit: BattleUnit) -> void:
 			return
 		pick = best_action(unit)
 	if not pick.is_empty():
-		await battle.use_ability(unit, pick[0], pick[1])
+		await battle.use_ability(unit, pick[0], pick[1], pick[2] if pick.size() > 2 else Battle.NO_CELL)
 
 
 ## Path to the safest tile in reach: far from the enemies (up to 6 tiles counts), next to its own
@@ -410,6 +452,8 @@ func _wagon_for(unit: BattleUnit) -> BattleUnit:
 ## Fleeing: runs to its own edge; a unit that starts its turn on it escapes the battle.
 func flee(unit: BattleUnit) -> void:
 	var edge := battle.flee_edge_x(unit.team)
+	if unit.rooted:
+		return  # step 18b: staked to the ground, even at the very edge
 	if unit.cell.x == edge:
 		await battle.escape(unit)
 		return

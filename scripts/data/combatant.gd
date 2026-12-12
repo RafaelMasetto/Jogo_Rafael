@@ -563,7 +563,7 @@ func armor_type() -> String:
 func max_range() -> int:
 	var w := weapon()
 	var r := int(w["max_range"])
-	if w["ranged"] and has_skill("eagle_eye"):
+	if knows("eagle_eye"):
 		r += 1
 	return r
 
@@ -959,6 +959,24 @@ func skill_mod(key: String) -> int:
 	return total
 
 
+## Step 18b: do they know the skill and does its branch work with what they hold and wear?
+func knows(id: String) -> bool:
+	return has_skill(id) and skill_active(id)
+
+
+## Step 18b: what their skills add to one thing ("hit", "ap", "damage"...; GameData.SKILL_ACT_KEYS) of one action, from the
+## skills whose branch works now (their "acts"). "" and any plain blow: the weapon's own blow ("plain").
+func act_mod(action: String, key: String) -> float:
+	var total := 0.0
+	var plain := action == "" or bool(GameData.ACTIONS.get(action, {}).get("plain", false))
+	for id in skills:
+		var acts: Dictionary = GameData.SKILLS.get(id, {}).get("acts", {})
+		var found: Dictionary = acts.get("plain" if plain else action, {})
+		if found.has(key) and skill_active(id):
+			total += float(found[key])
+	return total
+
+
 ## Can they learn it now? Needs a point, the level, the tier before it in the same branch,
 ## and not having it yet.
 func can_learn_skill(id: String) -> bool:
@@ -1157,10 +1175,13 @@ func _kit_skill_weight(id: String) -> int:
 
 
 ## What they can do in battle (step 17a), in the order of the buttons: the right hand's actions (the plain blow
-## first), then the shield's, then those their skills give (War cry). No repeats.
+## first, and since step 18b its type's third action last, if they know its skill), then the shield's, then those their
+## skills give (War cry). No repeats.
 func action_ids() -> Array:
 	var ids: Array = []
-	for id in GameData.item_actions(gear("right_hand")) + (GameData.item_actions(gear("left_hand")) if has_shield() else []):
+	var third := str(GameData.THIRD_ACTIONS.get(weapon_family(), ""))
+	for id in GameData.item_actions(gear("right_hand")) + ([third] if knows(third) else []) \
+			+ (GameData.item_actions(gear("left_hand")) if has_shield() else []):
 		if not ids.has(id):
 			ids.append(id)
 	for id in GameData.SKILL_ACTIONS:
@@ -1456,8 +1477,10 @@ static func from_dict(d: Dictionary) -> Combatant:
 		for id in saved_skills:
 			if GameData.SKILLS.has(str(id)) and not m.skills.has(str(id)):
 				m.skills.append(str(id))
-			elif GameData.RETIRED_SKILLS.has(str(id)):
-				refunded += 1  # a technique of step 12f: its action came to the gear (17a), its point comes back
+			elif GameData.RETIRED_SKILLS.has(str(id)) or (m.kit_id == "" and int(d.get("skill_tree", 1)) < GameData.SKILL_TREE_VERSION):
+				# A technique of step 12f, whose action came to the gear (17a), or a skill of an older tree that is gone
+				# (18b): its point comes back.
+				refunded += 1
 	if d.has("talent_points") and not d.has("skill_points"):
 		m.skill_points = int(d["talent_points"])
 	elif not d.has("skill_points"):

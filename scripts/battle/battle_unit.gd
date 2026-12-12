@@ -28,6 +28,18 @@ var spearwall := false
 var spearwall_struck: Array = []
 var shield_hooked := false
 var ap_penalty := 0
+## Step 18b, until this unit's next turn: the Answering steel stance, the Defense its hits have earned it (Sword song), and
+## whether it slips away from everyone (Knife and smoke). Staked down: it cannot move on its next turn (let go at that
+## turn's end, Battle._end_turn). For the rest of the battle: its shield split (defends half), and the points of armor
+## dents have taken off (Dent the plate). This turn: whether it has moved (Dug in) and swung on (Carry through).
+var answering := false
+var song := 0
+var slipping := false
+var rooted := false
+var shield_split := false
+var dents := 0
+var moved := false
+var carried := false
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
 ## counted down at the start of each of its turns), and the attack the player picked for it, which stays picked
 ## from one turn to the next ("" = none yet).
@@ -181,6 +193,7 @@ func clear_stances() -> void:
 	shield_wall = false
 	parrying = false
 	spearwall = false
+	answering = false
 	spearwall_struck = []
 	queue_redraw()
 
@@ -191,7 +204,20 @@ func stance() -> String:
 		return "shield_wall"
 	if parrying:
 		return "parry"
+	if answering:
+		return "answering_steel"
 	return "spearwall" if spearwall else ""
+
+
+## Step 18b: its armor in this battle, less what dents have taken off (Dent the plate).
+func armor_now() -> int:
+	return maxi(0, data.total_armor() - dents)
+
+
+## Step 18b: what its shield adds to its defense in this battle: half once split (Make kindling).
+func shield_now(ranged: bool) -> int:
+	var value := data.shield_defense(ranged)
+	return int(value / 2.0) if shield_split else value
 
 
 func set_highlighted(value: bool) -> void:
@@ -308,7 +334,7 @@ func _draw() -> void:
 	# a thin grey bar for the armor, when there is any.
 	var bar_w := HEALTH_BAR_WIDTH
 	var top := bar_top()
-	var armor := data.total_armor()
+	var armor := armor_now()
 	draw_rect(Rect2(-bar_w / 2.0 - 2.0, top - 2.0, bar_w + 4.0, 10.0 if armor > 0 else 8.0), Color(0.07, 0.05, 0.05))
 	var frac := clampf(float(data.hp) / float(data.max_hp), 0.0, 1.0)
 	draw_rect(Rect2(-bar_w / 2.0, top, bar_w * frac, 4.0), GameData.hp_color(frac))
@@ -335,6 +361,12 @@ func _draw() -> void:
 			draw_rect(Rect2(badge + Vector2(-1.0, -4.5), Vector2(2.0, 5.5)), Color(0.15, 0.08, 0.04))
 			draw_rect(Rect2(badge + Vector2(-1.0, 2.5), Vector2(2.0, 2.0)), Color(0.15, 0.08, 0.04))
 
+	# Staked to the ground (step 18b): a spear point down into it, at the feet.
+	if rooted:
+		draw_line(Vector2(29, -22), Vector2(29, 0), Color(0.07, 0.05, 0.05), 5.0)
+		draw_line(Vector2(29, -22), Vector2(29, -2), Color(0.8, 0.64, 0.42), 2.5)
+		draw_arc(Vector2(29, 0), 6.0, 0.0, PI, 10, Color(0.95, 0.45, 0.3), 2.0)
+
 	# Shield Wall: small blue shield to the right of the bar.
 	if shield_wall:
 		var c := Vector2(bar_w / 2.0 + 11.0, top + 2.0)
@@ -343,12 +375,15 @@ func _draw() -> void:
 		draw_colored_polygon(outer, Color(0.07, 0.05, 0.05))
 		draw_colored_polygon(inner, Color(0.55, 0.75, 1.0))
 	# Parry: a pale blade across a dark disc; Spearwall: a spear point. In the same place (one stance at a time).
-	elif parrying or spearwall:
+	elif parrying or spearwall or answering:
 		var c := Vector2(bar_w / 2.0 + 11.0, top + 2.0)
 		draw_circle(c, 8.0, Color(0.07, 0.05, 0.05))
 		if parrying:
 			draw_line(c + Vector2(-5, 5), c + Vector2(5, -5), Color(0.85, 0.88, 0.92), 2.0)
 			draw_line(c + Vector2(-5, -1), c + Vector2(-1, 3), Color(0.85, 0.7, 0.35), 2.0)
+		elif answering:  # step 18b: two blades crossed
+			draw_line(c + Vector2(-5, 5), c + Vector2(5, -5), Color(0.85, 0.88, 0.92), 2.0)
+			draw_line(c + Vector2(-5, -5), c + Vector2(5, 5), Color(0.95, 0.76, 0.3), 2.0)
 		else:
 			draw_line(c + Vector2(0, 6), c + Vector2(0, -2), Color(0.75, 0.6, 0.4), 2.0)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-3.5, -1), c + Vector2(3.5, -1), c + Vector2(0, -7)]), Color(0.85, 0.88, 0.92))

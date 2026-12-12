@@ -13,6 +13,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
 - **In progress:** nothing half done in the game code.
+- **Step 18b, the weapon branches and the third actions, is done** (2026-12-12, save version 34): seven weapon branches of
+  eight tiers, a third action per weapon type opened at level 7, the AI using them. **Next: step 18c**, the Shield branch and
+  the style branches (its Duelist wants a name of our own, `docs/identity.md`, 22d). Not painted yet: the seven actions'
+  icons and the Bows and Crossbows emblems (one sheet of 9, prompt ready in `art_source/gemini/action_icons_prompts.md`,
+  *The third actions*); until then the buttons show names. Worth a look in play: every company member of an old save has
+  their skill points back to spend; the tree's wider window; a Rain of arrows aimed at a tile, with a friend under it;
+  whether the third actions and the masteries feel worth their levels (all numbers are first guesses, 18h balances).
 - **Step 22, our own identity** (2026-12-11, the owner's worry that the game is too like Battle Brothers; design
   settled in `docs/identity.md`): **22a, traits with two sides, is done** (2026-12-11, save version 31): every common
   trait a gift and a cost, most touching the battle's place, who stands beside whom and the mood; the BB-named ones
@@ -21,8 +28,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   company drawn from its region. **22c, growing by doing, is done too** (2026-12-12, save
   version 33): practice gathered in battle raises two stats on a level up and the player picks one more; Prowess shows as
   flames and multiplies the practice. **22d is done too** (2026-12-12: the tiers as how far the company's
-  song has travelled, and a last pass over the names), **and so all of step 22. Next: step 18b**, the new skill branches
-  (its drafts' Taunt, Footwork, Duelist and Riposte want names of our own: `docs/identity.md`, 22d); step 18b waited for step 22 (the owner's order). Worth a look in play: the
+  song has travelled, and a last pass over the names), **and so all of step 22**; step 18b waited for it (the owner's order). Worth a look in play: the
   tooltips' two sides, a Woods-wise or Superstitious choice in an event, a Lone wolf or Shoulder to shoulder in a
   line, an old save loading (the replaced traits and backgrounds); whether the starting four are strong enough (no bow is
   sure any more, and a Fair champion starts without armor), and whether taverns feel different by region; whether the two practised stats feel earned, and how fast
@@ -68,7 +74,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   go-ahead, save version 30): levels to 99, each dearer; a point a level to 11, then one every three; veterans above
   10 rise in every stat; eight tiers (levels 2-11; today's skills keep their levels at tiers 1, 3, 5); pools of 3-5
   whole branches; older saves get every skill point back. **Next: step 22, from 22a** (the owner's order: step 22
-  before the rest of step 18's code), then 18b. Note for 22c (growing by doing, `docs/identity.md`): it reshapes
+  before the rest of step 18's code), then 18b (both done since). Note for 22c (growing by doing, `docs/identity.md`): it reshapes
   18a's level-up picks and veterans' rises (`Combatant.gain_xp`, `_veteran_rise`, `VETERAN_RISE`); the XP table, the
   points, the tiers and the pools stand. Worth a look in play: the tavern's line with Endurance, an old save loading, the pool on the sheet,
   and how fatigue feels in a few battles with 19e's numbers (a sword-and-board fighter now tires over a long fight:
@@ -131,6 +137,35 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 18b: the weapon branches and the third actions** (2026-12-12, save version 34; design in `docs/characters.md`, *Skills,
+  the second look*, and `docs/actions.md`; the tables in the README):
+  - **Seven branches of eight tiers** (`GameData.SKILLS`): swords, spears, axes, maces, daggers, bows and crossbows (two
+    branches now), each for one- and two-handed weapons alike, in one rhythm: the plain blow surer, less fatigue, the
+    special action better, every blow surer, that action again, the third action (level 7), the plain blow stronger, a
+    mastery (level 11). A skill may better a single action: `"acts"`, `Combatant.act_mod`.
+  - **A third action for every weapon type** (`GameData.THIRD_ACTIONS`), also for the weapons with their own lists, only for
+    who knows its skill: Answering steel, Stake down, Make kindling, Break their nerve, Last kindness, Rain of arrows, Bolt
+    through. Each with its fatigue, wait, tooltip and place on the bar (after the weapon's other actions); the weapons'
+    summaries name it. The Rain is aimed at a tile (orange tiles, everyone's odds, a question before shooting at friends).
+  - **The masteries**: Sword song, Hedge of points, Carry through, Dent the plate, Knife and smoke, Eagle eye, Dug in.
+  - **Armour**: Impale, Armor breaker and the dagger's flat Find the gap are gone (see `docs/characters.md`); Crushing force,
+    Precise strikes and the background and race ones go with their own parts (18c, 18f, 18g).
+  - **Names of our own** (`docs/identity.md`, 22d): the drafts' Riposte, Shield splitter, Skull-cracker, Pinning thrust and Coup
+    de grâce renamed; Flurry and Cleave show as Quick blade and Deep bite.
+  - New actions go through the same paths as the old (`_resolve_attack`, `_spend_fatigue`), so they give practice and cost
+    fatigue; an arrow that hits a friend earns no XP, deeds or kills.
+  - **The AI** weighs the new actions and takes the Answering steel (first values in `BattleAI`); enemies of level 7 and more
+    may know one, as any fighter learns skills that suit the gear.
+  - **The tree's window** grows to 1250 for eight columns, skill names on two lines (four letters fitted before).
+  - **Old saves**: `SKILL_TREE_VERSION` 3, every point back and a new pool, the points of skills that no longer exist too.
+  - **Trial runs** (24 autoplay battles, four factions at strength 1, three seeds, the company at level 1 with every weapon skill and
+    with none): no errors, none stalled; won 12 of 12 with them and 11 of 12 without, in 5 rounds on average instead of 8. **For
+    18h**: the third actions came up rarely (five times in all: the Rain 4, Stake down 1; the Answering steel never), as the AI finds the
+    Aimed shot and the Hook shield worth more per AP; their costs or the AI's values want a look.
+  - Tests: combat (`_test_weapon_branches`, `_test_third_actions`), battle input (`_test_third_actions`, a battle held still),
+    progression (the eight tiers, the reset of a version 2 tree), battle input (seven buttons fit). Window shots of the
+    tree, the company, the market and the battle at 16:9 and 1366x768 in both languages.
+  - Not done here: the painted icons (prompt ready), and balance (18h).
 - **Step 22d: the renown tiers, and the last borrowed words** (2026-12-12; no new save version; `docs/identity.md`), **and
   so all of step 22**:
   - **The tiers** (`Glory.TIERS`, same thresholds and rules): Nameless, Talked of in taverns, Known on the roads, Named in
@@ -1463,8 +1498,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       the veterans' rises), the points (one a level to 11, then one every three: 10 by level 11, 39 by 99), eight tiers at levels 2, 3, 4, 5,
       6, 7, 9 and 11, pools of 3 to 5 whole branches weighed by background; the old skills give their
       points back; a new save version;
-    - **18b. The weapon-type branches** (seven: bows and crossbows apart) and the **third actions** (every weapon
-      type, and the weapons with their own lists);
+    - ~~**18b. The weapon-type branches**~~ Done (see *Done*, 2026-12-12): seven, bows and crossbows apart, and the **third
+      actions** (every weapon type, and the weapons with their own lists);
     - **18c. The Shield branch and the style branches**: Shield (defence), One hand and shield (the mix),
       Two-handed, Duelist;
     - **18d. Two weapons**: a weapon in the left hand, its actions on the bar, the 30% free blow, the Defense, the

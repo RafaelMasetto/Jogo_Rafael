@@ -32,6 +32,7 @@ func _ready() -> void:
 	await _test_four_abilities_fit()
 	_battle.queue_free()
 	await get_tree().process_frame
+	await _test_third_actions()
 	_check(is_equal_approx(Engine.time_scale, 8.0) and is_equal_approx(BattleUnit.time_factor, 1.0),
 		"the battle over, the speed it began with comes back (%.1f)" % Engine.time_scale)
 	if _failures.is_empty():
@@ -139,6 +140,175 @@ func _test_keys() -> void:
 		_check(acting.ap < ap or _battle.current != acting or not acting.is_alive(), "the blow was paid for")
 		_check(acting.picked == plain, "the blow stays picked for the next one")
 	focused.queue_free()
+
+
+## Step 18b: the third actions in a battle of their own, held at a player's turn (nobody else acts meanwhile): what each hit
+## leaves, the answers and the masteries, and a Rain of arrows picked, aimed at a tile with a click and asked about friends.
+func _test_third_actions() -> void:
+	Game.autoplay_rounds = 0
+	_battle = BATTLE_SCENE.instantiate()
+	add_child(_battle)
+	if not await _wait_for_turn():
+		_check(false, "the second battle reaches a player's turn")
+		return
+	var us := _battle.current
+	var foes: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_ENEMY)
+	var mates: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER and u != us)
+	var foe: BattleUnit = foes[0]
+	var other: BattleUnit = foes[1]
+	var mate: BattleUnit = mates[0]
+	_battle.grid.blocked = {}
+	_battle.grid.obstacles = {}
+	# Everyone else in the far corner; ours with nothing that gets in the way.
+	var x := 0
+	for u in _battle.units:
+		_place(u, Vector2i(x % 12, 7 - x / 12))
+		x += 1
+	for u in _battle.units:
+		u.data.traits = []
+		u.data.skills = []
+		u.data.max_hp = 500
+		u.data.hp = 500
+		u.data.set_gear("left_hand", "")
+		u.data.set_gear("right_hand", "sword")
+		u.max_fatigue = 500
+	us.data.melee_skill = 200  # 95% whatever the skills
+	us.data.ranged_skill = 200
+	us.data.equipment["right_hand"] = "spear"
+	_place(us, Vector2i(3, 2))
+	_place(foe, Vector2i(4, 2))
+	# Spear: staked to the ground.
+	await _until_hit(us, "stake_down", foe, func(): return foe.rooted)
+	_check(foe.rooted and _battle.move_steps(foe, 9) == 0, "a hit of Stake down pins the target")
+	_check(_battle.hud._stance_text(foe).contains("Staked to the ground"), "and its sheet says so")
+	foe.rooted = false
+	# Axe: the shield splits.
+	foe.data.set_gear("left_hand", "wooden_shield")
+	us.data.set_gear("right_hand", "axe")
+	await _until_hit(us, "make_kindling", foe, func(): return foe.shield_split)
+	_check(foe.shield_split and foe.shield_now(false) == 5, "a hit of Make kindling splits the shield for good")
+	foe.data.set_gear("left_hand", "")
+	# Mace: the nerve, and the dents.
+	foe.data.resolve = -200  # 5% to hold
+	us.data.set_gear("right_hand", "club")
+	await _until_hit(us, "break_their_nerve", foe, func(): return foe.morale != GameData.Morale.STEADY)
+	_check(foe.morale == GameData.Morale.SHAKEN, "a hit of Break their nerve costs one step of morale")
+	foe.set_morale(GameData.Morale.STEADY)
+	foe.data.set_gear("chest", "chainmail")
+	us.data.skills = ["dent_the_plate"]
+	for _i in 8:
+		await _battle._resolve_attack(us, foe)
+	_check(foe.dents == GameData.DENT_MAX, "blunt blows dent the armor, 3 points at the most (%d)" % foe.dents)
+	foe.dents = 0
+	# Dagger: hit, and slip away.
+	us.data.set_gear("right_hand", "dagger")
+	us.data.skills = ["knife_and_smoke"]
+	await _until(func(): await _battle._resolve_attack(us, foe), func(): return us.slipping)
+	_check(us.slipping and _battle.zoc_threats(us, us.cell).is_empty(), "after a dagger's hit nobody strikes them as they leave")
+	us.slipping = false
+	# Axe: the swing that fells goes on into the next, once a turn.
+	us.data.set_gear("right_hand", "axe")
+	us.data.skills = ["carry_through"]
+	_place(other, Vector2i(3, 1))
+	var other_hp := other.data.hp
+	await _until(func():
+		foe.data.hp = 1
+		us.carried = false
+		await _battle._resolve_attack(us, foe), func(): return not foe.is_alive())
+	_check(us.carried, "felling someone swings on into the next enemy")
+	_check(not _battle.units.has(foe) and other.is_alive() and other.data.hp <= other_hp, "the fallen one is gone, the next still stands")
+	# Sword: the first miss is answered, once; with the Sword song every one, and each hit adds Defense.
+	us.data.set_gear("right_hand", "sword")
+	us.data.skills = ["answering_steel"]
+	us.ap = 9
+	await _battle.use_ability(us, "answering_steel")
+	_check(us.stance() == "answering_steel" and us.ap == 5, "the stance is up, for 4 AP")
+	other.data.melee_skill = -100  # 5% to hit
+	await _until(func(): await _battle._resolve_attack(other, us), func(): return not us.answering)
+	_check(not us.answering, "a blow that misses is answered, and the stance is spent")
+	us.data.skills = ["answering_steel", "sword_song"]
+	us.answering = true
+	us.song = 0
+	await _until(func(): await _battle._resolve_attack(other, us), func(): return us.song >= GameData.SONG_MAX)
+	_check(us.answering and us.song == GameData.SONG_MAX, "with the Sword song it stays up, and hits add 5 Defense, up to 15 (%d)" % us.song)
+	us.clear_stances()
+	us.song = 0
+	# Crossbow: the bolt goes on.
+	us.data.set_gear("right_hand", "crossbow")
+	us.data.skills = ["bolt_through"]
+	_place(other, Vector2i(6, 2))
+	var back: BattleUnit = foes[2]
+	_place(back, Vector2i(7, 2))
+	back.data.hp = 500
+	await _until_hit(us, "bolt_through", other, func(): return back.data.hp < 500)
+	_check(back.data.hp < 500, "a bolt that goes through wounds the one behind")
+	_check(int(us.cooldowns.get("bolt_through", 0)) == 2, "and the crossbow waits")
+	# Bow: the rain, picked with its key, asks about the friend under it, then falls on everyone there.
+	us.data.set_gear("right_hand", "bow")
+	us.data.skills = ["rain_of_arrows"]
+	us.cooldowns = {}
+	us.ap = us.data.max_ap
+	_place(mate, Vector2i(6, 1))
+	_battle.state = Battle.State.PLAYER_INPUT
+	_battle._refresh_player_view()
+	_press(KEY_3)
+	_check(_battle.picked_action() == "rain_of_arrows" and _battle.hud._hint.text.contains("click the tile"), "the rain is picked: click a tile")
+	var ap := us.ap
+	_battle._on_board_click(Vector2i(1, 2))
+	_check(us.ap == ap and us.cell == Vector2i(3, 2), "with it picked a click too near neither shoots nor walks")
+	_battle._on_board_click(Vector2i(6, 2))
+	_check(_battle.hud.is_ask_open() and us.ap == ap, "a friend under it: it asks first")
+	_press(KEY_ESCAPE)
+	_check(not _battle.hud.is_ask_open() and us.ap == ap, "Esc: no arrow flies")
+	us.data.skills.append("eagle_eye")
+	var mate_hp := mate.data.hp
+	_battle._on_board_click(Vector2i(6, 2))
+	_check(us.ap < ap, "with an Eagle eye, no question")
+	for _i in 3000:
+		await get_tree().process_frame
+		if _battle.state != Battle.State.BUSY:
+			break
+	_check(us.picked == "" and int(us.cooldowns.get("rain_of_arrows", 0)) == 3 and mate.data.hp == mate_hp,
+		"it fell, the friend unhurt; the pick is taken back and it waits 3 turns")
+	# A friend hit by one's own rain brings neither XP nor deeds.
+	us.data.skills = ["rain_of_arrows"]
+	var dealt: int = _battle.deeds_of(us.data)["dealt"]
+	var earned: int = _battle._xp.get(us.data, 0)
+	await _until(func(): await _battle._resolve_attack(us, mate, false, 0, "rain_of_arrows"), func(): return mate.data.hp < mate_hp)
+	_check(mate.data.hp < mate_hp and _battle.deeds_of(us.data)["dealt"] == dealt and int(_battle._xp.get(us.data, 0)) == earned,
+		"an arrow in a friend's back earns nothing")
+	_battle.queue_free()
+	await get_tree().process_frame
+
+
+func _place(u: BattleUnit, cell: Vector2i) -> void:
+	u.cell = cell
+	u.position = _battle.grid.cell_to_world(cell)
+
+
+func _wait_for_turn() -> bool:
+	for _i in 6000:
+		await get_tree().process_frame
+		if _battle.state == Battle.State.PLAYER_INPUT:
+			return true
+	return false
+
+
+## Uses an action again and again, its wait and cost given back, until "done" (a blow may miss: 95% at the most).
+func _until_hit(u: BattleUnit, id: String, target: BattleUnit, done: Callable) -> void:
+	u.data.skills = [id]
+	await _until(func():
+		u.cooldowns = {}
+		u.ap = u.data.max_ap
+		u.fatigue = 0
+		await _battle.use_ability(u, id, target), done)
+
+
+func _until(act: Callable, done: Callable) -> void:
+	for _i in 60:
+		if done.call():
+			return
+		await act.call()
 
 
 func _space(pressed: bool) -> void:
@@ -393,8 +563,9 @@ func _test_four_abilities_fit() -> void:
 		_check(tip is Control and tip.get_child_count() == 2, "an ability's tooltip shows its icon beside the text (%s)" % lang)
 		if tip is Node:
 			tip.free()
-		# Step 17b: the most a fighter holds, a sword, a shield and the War cry: five buttons still fit.
-		var five := ["slash", "parry", "shield_wall", "shield_shove", "war_cry"]
+		# Step 17b, and the third action since 18b: the most a fighter holds, a sword, a shield, the War cry and the breath:
+		# seven buttons still fit.
+		var five := ["slash", "parry", "answering_steel", "shield_wall", "shield_shove", "war_cry", "catch_breath"]
 		var wide: Array = []
 		for i in five.size():
 			var label := tr(str(GameData.ACTIONS[five[i]]["short"]))
@@ -403,6 +574,6 @@ func _test_four_abilities_fit() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		var room_needed: float = hud._bottom_bar.get_combined_minimum_size().x
-		_check(room_needed <= hud.bar_width + 1.0, "five action buttons fit the bottom bar, as wide as the board, in %s (%d of %d)" % [lang, room_needed, hud.bar_width])
+		_check(room_needed <= hud.bar_width + 1.0, "seven action buttons fit the bottom bar, as wide as the board, in %s (%d of %d)" % [lang, room_needed, hud.bar_width])
 	Engine.time_scale = speed
 	Loc.set_language("en", false)

@@ -164,6 +164,119 @@ The command, once it is saved (one line):
 then `--import`: the action already names its picture (`"icon": "catch_breath"`), so its button shows it with no
 code change.
 
+## The third actions (step 18b, seven icons) and the two bow branches
+
+The skill at tier 6 of each weapon branch opens that weapon type's **third action** (`GameData.THIRD_ACTIONS`). Until
+these are painted, its button on the bar shows its name, and the skill shows its branch's icon marked VI. Two more
+cells are the **branch emblems** of Bows and of Crossbows, two branches since 18b: the old picture showed both weapons, so
+today they borrow the Aimed shot's and Point blank's.
+
+**One sheet of 9 in a 3x3 grid**, saved as `art_source/gemini/action_icons/sheet_b.png` (tries: `sheet_b_2.png`...).
+Ask for a **square (1:1)** picture, give Gemini **sheet A** (`action_icons/sheet_a.jpeg`) and say *"in exactly the same
+style as this sheet"*. Each icon has an accent colour no neighbour has, and each must be told at a glance from its
+weapon's other two actions (named in its *must not look like*).
+
+> [the style above, but: "A sheet of 9 skill icons" instead of 16, and "an exact 3x3 grid of equal square cells"]
+>
+> The 9 icons, left to right, top to bottom. Each is one emblem caught at its most telling instant, and each is built
+> around its own accent colour:
+>
+> 1. **Answering steel** (accent: cold moonlight silver, with one ember-orange glint). The instant after a blow has
+>    missed. On the left, an enemy's heavy notched falchion, dark and rusty, has swung past and buried its tip in the
+>    dirt at the bottom of the cell, throwing up a little black soil; its wielder's gloved fist and ragged brown
+>    sleeve are just entering from the left edge, stretched too far, off balance. From the right, sliding along the
+>    back of that wasted blade and already past it, comes the answer: a slim, straight, well-kept arming sword,
+>    point first, aimed back along the enemy's own arm toward the sleeve. It is the brightest thing in the icon, its
+>    edge a long clean line of cold moonlight silver, with a single small ember-orange spark where the two blades
+>    still touch. A thin curved ghost of motion shows how it turned round the falchion. Its grip is wrapped in plain
+>    dark cord, its pommel a worn iron disc. It must **not** look like: the Parry icon (no X of two crossed swords in
+>    the centre, no fountain of sparks: one blade is down and beaten, the other is travelling); a Slash (no sweeping
+>    arc, no blood); a duel between two equals.
+> 2. **Stake down** (accent: wet clay red). Seen from low down, close to the ground. A spear has been driven straight
+>    down from the upper left through the top of a big, heavy, hobnailed leather boot and deep into the mud beneath
+>    it, nailing the foot to the earth: the ash shaft stands at a steep slant and is still quivering, shown by two
+>    thin ghost lines on each side of it; only the socket and the very top of the iron head show above the instep,
+>    with the leather puckered and torn round them. The boot strains upward, its heel lifted a finger's width, the
+>    sole bending, but the toe cannot leave. The ground is the strongest colour: thick, wet, clay-red earth, cracked
+>    in a star round the point where the spear went in, squeezed up in a ridge on both sides of the sole, with two
+>    round pebbles and a crushed yellow weed. The trouser leg above is coarse grey wool cut off by the top of the
+>    cell, a leather thong wound round it. It must **not** look like: the Sweep icon (the foot is pinned, not kicked
+>    into the air; the shaft is upright, not low and flat); the Thrust icon (not a clean spearhead flying at a
+>    corner); a tent peg, a grave marker or a flag planted in the ground.
+> 3. **Make kindling** (accent: fresh pale yellow pine wood against faded moss-green paint). A round wooden shield,
+>    seen square from the front, at the very instant it comes apart: a short, thick, plain hand axe is buried to its
+>    socket in the middle of the planks, and from it the shield splits in two along the grain, the two halves
+>    swinging open like a book. The face is painted in flaking moss green with one broken white stripe; the torn
+>    edges inside are raw, clean, pale yellow pine, far brighter than anything else in the icon. The iron rim has
+>    snapped at the top and springs outward in a loose curl; the round iron boss hangs by a single bent nail. Long
+>    thin splinters, like sticks ready for a fire, fall in a little crossed pile at the bottom of the cell. It must
+>    **not** look like: the Hook shield icon (no hooked beard pulling at the rim, no blue and white quarters: this
+>    shield is destroyed, not dragged aside); the Chop icon (the shield faces the viewer and is in two pieces, not
+>    edge-on with a notch); a Shield Wall; a campfire with flames.
+> 4. **Break their nerve** (accent: sickly pale violet). An open-faced, dented iron kettle helmet seen from the
+>    front, worn by someone we hardly see: under its brim there is only deep shadow and, in it, two wide, white,
+>    terrified eyes with tiny pupils, looking up. Above the helmet, filling the top of the cell, hangs the huge
+>    blunt underside of a spiked iron mace head, seen from below, out of proportion, dark and near, about to come
+>    down again; it throws its shadow over the brim. Down the side of the helmet runs a forked crack in the shape
+>    of a lightning branch, and out of that crack and from under the brim seeps a thin, cold, sickly pale-violet
+>    vapour, as if courage itself were leaking away; a bead of sweat hangs from the chin strap, and the strap's loose
+>    end trembles, drawn with two ghost lines. It must **not** look like: the Ring the helm icon (no ring of yellow
+>    stars, no mace hitting the side, the helmet does not tilt); a skull, a ghost or a monster (living, human,
+>    frightened eyes); the War Cry icon (no open mouth, no horn); magic glow.
+> 5. **Last kindness** (accent: soft candle gold on one side, deep plum shadow on the other). A quiet, close,
+>    almost tender scene, the stillest icon of the sheet. A slim, narrow-bladed dagger with a plain bone handle, its
+>    blade clean, is held low and almost upright by a hand in a fingerless grey wool glove; the other hand, bare, old
+>    and gentle, lies flat on the chest of a fallen soldier, over a torn quilted gambeson, as one would calm a sick
+>    man. The soldier shows only as that chest, a slack open hand at the edge of the cell with a thin copper ring on
+>    its finger, and a small wooden charm on a string fallen to one side. A low warm gold light, like one candle,
+>    comes from the left and runs down the edge of the blade and over the knuckles; all the right side sinks into
+>    deep plum shadow. No blow yet, no blood. It must **not** look like: the Stab icon (not a fist driving a blade
+>    down, no dripping blood, no pool); the Find the gap icon (no armour plates, no seam); a murder in an alley, a
+>    ritual sacrifice, a doctor's operation; no faces.
+> 6. **Rain of arrows** (accent: storm blue-grey sky with dark green fletching). The view from below, looking up and
+>    ahead: a dense flock of a dozen arrows falls out of a heavy storm blue-grey sky, all slanting the same way from
+>    the upper right, the nearest three big and sharp with iron bodkin points and dark-green goose fletching, those
+>    behind smaller and smaller until they are only a slant of thin dark lines like real rain. At the bottom of the
+>    cell the ground is a narrow strip of trampled yellow grass where four arrows already stand, stuck at the same
+>    slant, one of them through a dropped leather cap, another still shivering with two ghost lines. It must **not**
+>    look like: the Shoot icon (never one single arrow flying up to the right: many, and falling); the Aimed shot icon
+>    (no bow, no target ring); lightning, meteors or fire arrows.
+> 7. **Bolt through** (accent: arterial red on cold steel). Seen exactly from the side, like a cross-section: one
+>    thick, short crossbow bolt flying flat from left to right across the middle of the cell has just gone clean
+>    through a first breastplate, and its square iron head is beginning to bite into a second one behind. The first
+>    plate, on the left, is seen edge-on, bent, with a round hole whose torn steel edges curl outward like petals on
+>    the side where the bolt came out; a straight spray of bright arterial red follows the bolt through the gap
+>    between the two plates. The second, darker plate on the right dimples inward round the point, a few white sparks
+>    jumping from it. The bolt has two stubby leather vanes, the rear one shredded. Three straight speed lines behind
+>    it. It must **not** look like: the Point blank icon (no crossbow in sight, nothing pointing at the viewer); the
+>    Find the gap icon (the steel is pierced, not slipped between); an arrow with long feathers.
+> 8. **Bows, the branch's emblem** (accent: honey-coloured yew). A single tall yew longbow standing unstrung and
+>    slightly curved, from the lower left to the upper right, its back pale honey sapwood and its belly dark orange
+>    heartwood, both plainly seen, with small carved horn nocks at the tips and a grip bound in worn green cloth; its
+>    loose bowstring hangs in one slow S from the upper nock and loops round the lower limb. Leaning across its foot,
+>    a soft round leather quiver with a frayed strap, five grey and white goose-feathered arrows standing in it at
+>    uneven heights, one feather broken. Calm, waiting, nothing in motion. It must **not** look like: the Aimed shot
+>    icon (not strung, not drawn, no arrow on the string, no target); a crossbow anywhere; a harp.
+> 9. **Crossbows, the branch's emblem** (accent: oiled walnut brown and dull brass). A heavy crossbow seen from above
+>    at a slant, lying still across the cell from the upper left to the lower right: the thick stock of oiled walnut
+>    worn pale where the cheek rests, the short black steel bow arms, the twisted hemp string at rest, an iron foot
+>    stirrup at the nose, a dull brass plate round the trigger with three scratched tally marks. Over the stock hangs
+>    an iron belt hook for drawing the string, on a broad strap; below it lie two short thick bolts with leather
+>    vanes, side by side. It must **not** look like: the Point blank icon (not from the front, not aimed at the
+>    viewer, no dust); a longbow or long arrows; a rifle.
+
+If Gemini paints faces in cells 4 or 5: *"Cell 4 with only the two eyes in the shadow under the brim; cell 5 with no
+head at all, only the hands, the dagger and the chest."* If cells 1 and 7 come out alike: *"Cell 1 cold silver with
+no blood at all; cell 7 with the bright red spray between the two plates."*
+
+Left to right, top to bottom, the cells become: `answering_steel`, `stake_down`, `make_kindling`, `break_their_nerve`,
+`last_kindness`, `rain_of_arrows`, `bolt_through`, `bows`, `crossbows`. The command, once the sheet is saved (one line):
+
+    tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=3x3 --trim --size=48 res://art_source/gemini/action_icons/sheet_b.png res://assets/ui/skill_icons answering_steel stake_down make_kindling break_their_nerve last_kindness rain_of_arrows bolt_through bows crossbows
+
+then `--import`. The actions and their skills already name their pictures; for the two branches, take the `"icon"` off
+`"bows"` and `"crossbows"` in `GameData.SKILL_BRANCHES`.
+
 ## Later
 
 Beasts' blows (Bite) and an own picture for the Roundhouse can come with a second sheet when wanted.

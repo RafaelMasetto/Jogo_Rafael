@@ -93,9 +93,9 @@ func _test_skill_tree() -> void:
 		_check(GameData.SKILL_TIER_LEVELS == [2, 3, 4, 5, 6, 7, 9, 11], "eight tiers, at levels 2, 3, 4, 5, 6, 7, 9 and 11 (18a)")
 		for tier in range(1, GameData.SKILL_TIER_LEVELS.size() + 1):
 			var found: Array = GameData.SKILLS.keys().filter(func(id): return GameData.SKILLS[id]["branch"] == branch and int(GameData.SKILLS[id]["tier"]) == tier)
-			# Until 18b-18g rework them, the skills of before keep their levels (2, 4, 6): tiers 1, 3 and 5. A
-			# background's branch has two (tiers 1 and 3); every other branch one at each of the three.
-			var wanted := 1 if [1, 3, 5].has(tier) else 0
+			# The weapon types' branches have a skill at each of the eight tiers (18b). Until 18c-18g rework the others,
+			# their skills keep the levels of before (2, 4, 6): tiers 1, 3 and 5. A background's branch has two (tiers 1 and 3).
+			var wanted := 1 if [1, 3, 5].has(tier) or GameData.WEAPON_FAMILIES.has(str(info["when"])) else 0
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
@@ -109,6 +109,10 @@ func _test_skill_tree() -> void:
 		_check(str(t.get("name", "")) != "" and str(t.get("desc", "")) != "", "skill %s has a name and description" % id)
 		for key in t.get("mods", {}):
 			_check(GameData.SKILL_MOD_KEYS.has(key), "skill %s: known bonus %s" % [id, key])
+		for action in t.get("acts", {}):  # step 18b
+			_check(action == "plain" or GameData.ACTIONS.has(action), "skill %s: betters a known action (%s)" % [id, action])
+			for key in t["acts"][action]:
+				_check(GameData.SKILL_ACT_KEYS.has(key), "skill %s: known change to an action (%s)" % [id, key])
 	for weapon_id in GameData.WEAPONS:
 		_check(GameData.WEAPON_FAMILIES.has(str(GameData.WEAPONS[weapon_id].get("family", ""))), "weapon %s has a known type" % weapon_id)
 	for armor_id in GameData.ARMORS:
@@ -126,39 +130,40 @@ func _test_skill_tree() -> void:
 	_test_skill_pool()
 	# The old skills keep the levels they had before the tree.
 	var old_levels := {"sturdy": 2, "quick_learner": 2, "broad_back": 2, "fleet_footed": 2, "shieldbearer": 2,
-		"arcing_shot": 2, "fearless": 4, "sentinel": 4, "eagle_eye": 4, "brute_force": 6, "executioner": 6, "war_cry": 6}
+		"fearless": 4, "sentinel": 4, "brute_force": 6, "executioner": 6, "war_cry": 6}
 	for id in old_levels:
 		_check(Combatant.skill_level(id) == old_levels[id], "%s still unlocks at level %d" % [id, old_levels[id]])
 
 	# Rules: the level and points; no skill needs the one before it (step 12d).
 	var m := Combatant.create("swordsman", Game.rng, false)
-	m.level = 6
+	m.level = 9
 	m.skill_points = 3
-	_check(m.learn_skill("flurry") and m.learn_skill("parry") and m.learn_skill("sword_drills"), "a whole branch, in any order")
+	_check(m.learn_skill("flurry") and m.learn_skill("whole_blade") and m.learn_skill("sword_drills"), "a branch's skills, in any order")
 	_check(not m.can_learn_skill("dodge") and m.skill_points == 0, "no points left")
 	m.skill_points = 1
-	m.level = 3
-	_check(m.can_learn_skill("dodge") and not m.can_learn_skill("light_step"), "level 3: tier 1 only")
+	m.level = 2
+	_check(m.can_learn_skill("dodge") and not m.can_learn_skill("light_step"), "level 2: tier 1 only")
 	var open_branches := GameData.SKILL_BRANCHES.keys().filter(func(b): return m.branch_open(b)).size()
 	_check(m.learnable_skills().size() == open_branches - 1, "every other open branch's tier 1 can be learned (%d)" % m.learnable_skills().size())
 
 	# Bonuses follow the gear.
 	var s := Combatant.create("swordsman", Game.rng, false)
 	s.traits = []  # skills alone (a Lucky or Cautious trait would add Defense too)
-	s.skills = ["sword_drills", "parry", "dodge", "iron_hide", "quick_reflexes"]
+	s.skills = ["true_edge", "pit_prop", "dodge", "iron_hide", "quick_reflexes"]
 	s.set_gear("right_hand", "sword")
 	s.set_gear("chest", "chainmail")
 	var armor := s.total_armor()
-	_check(s.skill_active("parry") and s.skill_mod("defense") == 5, "with a sword in chainmail: only parry adds Defense")
+	_check(s.skill_active("true_edge") and s.skill_mod("hit") == 5 and s.skill_mod("defense") == 5, "with a sword in chainmail: True edge works, dodge adds no Defense")
 	_check(s.skill_mod("armor") == 2 and not s.skill_active("dodge"), "iron hide works in chainmail, dodge doesn't")
 	s.set_gear("chest", "leather_armor")
 	_check(s.total_armor() == armor - 3 + 2 - 2, "leather: armor 2 and no iron hide")
-	_check(s.skill_mod("defense") == 10 and s.skill_mod("ranged_defense") == 5, "leather: parry + dodge")
+	_check(s.skill_mod("defense") == 10 and s.skill_mod("ranged_defense") == 5, "leather: dodge adds its Defense")
 	_check(s.current_initiative() == s.initiative + 15, "quick reflexes: +15 Initiative in light armor")
 	s.unequip("chest")
 	_check(s.armor_type() == "light" and s.skill_active("dodge"), "no body armor counts as light")
 	s.set_gear("right_hand", "crossbow")
-	_check(s.weapon_family() == "crossbow" and s.branch_active("bows") and not s.branch_active("swords"), "a crossbow works the bow branch")
+	_check(s.weapon_family() == "crossbow" and s.branch_active("crossbows") and not s.branch_active("bows") and not s.branch_active("swords"),
+		"a crossbow works the crossbows branch, not the bows one (18b)")
 
 	# Old mercenaries who learned a tier-2 skill before the tree keep it.
 	var veteran := Combatant.create("archer", Game.rng, false)
@@ -455,7 +460,7 @@ func _test_icons_and_missing_art() -> void:
 	_check(other["weapons"].get("woodcutter_axe", "") == "undead_bearded_axe, iron", "the woodcutter's axe borrows the bearded axe, in iron (17c)")
 	# Step 14a: a painted icon for every skill branch and every battle ability; a skill borrows its branch's,
 	# marked with its tier, unless it has its own.
-	var no_icon: Array = GameData.SKILL_BRANCHES.keys().filter(func(b): return SkillIcons.picture(b) == null)
+	var no_icon: Array = GameData.SKILL_BRANCHES.keys().filter(func(b): return SkillIcons.branch_picture(b) == null)
 	_check(no_icon.is_empty(), "every skill branch has its icon (missing: %s)" % ", ".join(no_icon))
 	# Step 17a: the actions that are more than a plain blow keep 12f's painted icons (the plain blows show the weapon).
 	for id in GameData.ACTIONS:
@@ -466,8 +471,8 @@ func _test_icons_and_missing_art() -> void:
 			_check(pic != null and pic.get_width() == SkillIcons.SIZE, "the action %s has its own %d px icon" % [id, SkillIcons.SIZE])
 		elif pic != null:  # the 17f sheet, once the owner has painted it (art_source/gemini/action_icons_prompts.md)
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
-	_check(SkillIcons.skill_icon("keep_at_bay") == SkillIcons.picture("spears") and SkillIcons.skill_mark("keep_at_bay") == 3,
-		"a skill without its own icon shows its branch's, marked III for tier 3 (step 18a: was tier 2)")
+	_check(SkillIcons.skill_icon("keep_at_bay") == SkillIcons.picture("spears") and SkillIcons.skill_mark("keep_at_bay") == 5,
+		"a skill without its own icon shows its branch's, marked V for tier 5")
 	_check(SkillIcons.skill_icon("war_cry") == SkillIcons.picture("war_cry") and SkillIcons.skill_mark("war_cry") == 0,
 		"War cry, a skill with its own icon, shows it unmarked")
 	_check(SkillIcons.picture("no_such_branch") == null and SkillIcons.icon_rect(null, 24).custom_minimum_size == Vector2(24, 24),
@@ -912,7 +917,7 @@ func _test_company_ui() -> void:
 	for r in screen.find_children("*", "TextureRect", true, false):
 		if r.texture != null:
 			drawn[r.texture] = true
-	_check(shown_branches.keys().all(func(b): return drawn.has(SkillIcons.picture(b))),
+	_check(shown_branches.keys().all(func(b): return drawn.has(SkillIcons.branch_picture(b))),
 		"every branch on the tree shows its icon (%d branches)" % shown_branches.size())
 	var first_skill := _find_button(screen, GameData.skill_name(m.skill_pool[0]))
 	var tip: Object = first_skill._make_custom_tooltip(first_skill.tooltip_text) if first_skill != null and first_skill.has_method("_make_custom_tooltip") else null
@@ -1759,8 +1764,8 @@ func _test_more_skills() -> void:
 	_check(not m.branch_active("two_handed") and m.skill_mod("damage") == 0, "and not with a sword")
 	for ranged in ["bow", "crossbow"]:
 		m.set_gear("right_hand", ranged)
-		_check(GameData.is_two_handed(ranged) and not m.branch_active("two_handed") and m.branch_active("bows"),
-			"a %s takes two hands but works the bow branch, not the two-handed one" % ranged)
+		_check(GameData.is_two_handed(ranged) and not m.branch_active("two_handed") and m.branch_active(ranged + "s"),
+			"a %s takes two hands but works its own branch, not the two-handed one" % ranged)
 
 	# Enough to draw from: even the best-trained pool of 5 branches leaves most basic branches out (step 18a).
 	var most := 0
@@ -1897,3 +1902,13 @@ func _test_skill_tree_reset() -> void:
 	var gd := guard.to_dict()
 	gd.erase("skill_tree")
 	_check(Combatant.from_dict(gd).skills == ["sturdy"], "kits keep their skills")
+	# Step 18b: a save of the tree before it (version 2), with skills that are gone: every point comes back.
+	var bowman := Combatant.create_recruit("hunter", dice)
+	bowman.level = 7
+	bowman.skill_points = 2
+	bowman.skills = ["deadeye", "arcing_shot", "sturdy"]
+	var bd := bowman.to_dict()
+	bd["skills"] = ["deadeye", "impale", "parry", "sturdy"]
+	bd["skill_tree"] = 2
+	var back := Combatant.from_dict(bd)
+	_check(back.skills.is_empty() and back.skill_points == 6, "18b: the points of skills that are gone come back too (%d)" % back.skill_points)

@@ -25,10 +25,16 @@ static func picture(pic_name: String) -> Texture2D:
 	return _cache[pic_name]
 
 
+## A branch's picture: its own, or the one it names in GameData.SKILL_BRANCHES ("icon"; step 18b: bows and crossbows, whose
+## old picture showed both, borrow the Aimed shot's and Point blank's until they have their own).
+static func branch_picture(branch: String) -> Texture2D:
+	return picture(str(GameData.SKILL_BRANCHES.get(branch, {}).get("icon", branch)))
+
+
 ## A skill's own picture (the abilities have one), else its branch's.
 static func skill_icon(id: String) -> Texture2D:
 	var own := picture(id)
-	return own if own != null else picture(GameData.skill_branch(id))
+	return own if own != null else branch_picture(GameData.skill_branch(id))
 
 
 ## The tier to mark on a skill's icon: its tier when it borrows its branch's picture, else 0 (no mark).

@@ -426,6 +426,13 @@ func _next_turn() -> void:
 		note_practice(current, "initiative")  # step 22c
 	current.clear_stances()  # a stance only lasts until its user's next turn
 	current.shield_hooked = false  # a hooked shield comes back
+	current.song = 0  # step 18b: what the weapon masteries gave lasts until here
+	current.slipping = false
+	current.carried = false
+	if not current.has_waited:
+		current.moved = false  # (who waited has not moved: waiting comes before anything else)
+	if current.rooted:
+		hud.log_message(tr("%s is staked to the ground and cannot move this turn.") % _name_bb(current))
 	if current.ap_penalty > 0:  # dazed or knocked off balance (17b)
 		current.ap = maxi(0, current.ap - current.ap_penalty)
 		hud.log_message(tr("%s is still reeling: %d AP lost.") % [_name_bb(current), current.ap_penalty])
@@ -477,6 +484,9 @@ func _end_turn() -> void:
 		return
 	if current != null:
 		current.set_active(false)
+		if current.rooted and not turn_queue.has(current):  # step 18b: that was the turn it could not move
+			current.rooted = false
+			current.queue_redraw()
 	reachable = {}
 	_key_target = null
 	grid.clear_highlights()
@@ -640,6 +650,9 @@ func _mouse_cell() -> Vector2i:
 func _on_board_click(cell: Vector2i) -> void:
 	if state != State.PLAYER_INPUT or not grid.in_bounds(cell) or hud.is_dialog_open():
 		return
+	if is_area(picked_action()) and can_use_ability(current, picked_action()):
+		_aim_area(cell)  # step 18b: a tile, not an enemy, is picked
+		return
 	var target := unit_at(cell)
 	if target != null and target.team != current.team:
 		_strike(target)  # with the picked action; none picked, it only says so
@@ -667,6 +680,9 @@ func _strike(target: BattleUnit) -> void:
 	if id == "":
 		hud.set_hint(tr("Pick an action first: its button below, or its key (1, 2...). Then click the enemy."))
 		return
+	if is_area(id) and can_use_ability(current, id):
+		_aim_area(target.cell)
+		return
 	if ability_targets(current, id).has(target):
 		var reason := ability_block_reason(current, id)
 		if reason != "":
@@ -693,6 +709,35 @@ func _strike(target: BattleUnit) -> void:
 		tr("On the way to %s, a free attack comes from %s. If it hits, the move stops there and the blow may not happen.") \
 			% [target.data.display_name, ", ".join(parts)],
 		tr("Go anyway"), tr("Stay"), _move_and_strike.bind(target, plan))
+
+
+## Step 18b: shoots the picked area action at this tile, asking first if it would fall on the company's own side. The pick
+## is taken back after it, so that the next click on an empty tile walks again.
+func _aim_area(cell: Vector2i) -> void:
+	var id := picked_action()
+	if not in_range(current, cell, current.cell):
+		hud.set_hint(tr("%s cannot reach that tile from here.") % GameData.action_name(id))
+		return
+	var struck := area_targets(current, cell)
+	if struck.is_empty():
+		hud.set_hint(tr("Nobody there to shoot at."))
+		return
+	var friends := struck.filter(func(u): return u.team == current.team)
+	if friends.is_empty():
+		_use_area(id, cell)
+		return
+	var names: Array = friends.map(func(u): return "%s (%d%%)" % [u.data.display_name, ability_chance(current, id, u)])
+	hud.ask(tr("Shoot at your own?"), tr("The arrows would fall on %s too.") % ", ".join(names),
+		tr("Shoot anyway"), tr("Hold"), _use_area.bind(id, cell))
+
+
+func _use_area(id: String, cell: Vector2i) -> void:
+	if state != State.PLAYER_INPUT:
+		return
+	state = State.BUSY
+	await use_ability(current, id, null, cell)
+	current.picked = ""
+	_after_player_action()
 
 
 ## Walks the plan's path, then strikes if the target is still in reach (a free attack may have stopped it).
@@ -820,7 +865,8 @@ func _on_ability_requested(id: String) -> void:
 			return
 		current.picked = id  # the enemy Tab chose stays chosen: Enter then strikes it with this
 		_refresh_player_view()
-		hud.set_hint(tr("%s picked: click an enemy (or Tab, then Enter). Esc or a right click takes it back.") % GameData.action_name(id))
+		hud.set_hint((tr("%s picked: click the tile it should fall on. Esc or a right click takes it back.") if is_area(id) \
+			else tr("%s picked: click an enemy (or Tab, then Enter). Esc or a right click takes it back.")) % GameData.action_name(id))
 		return
 	if not can_use_ability(current, id):
 		return
@@ -854,6 +900,8 @@ func _refresh_player_view() -> void:
 	# In red: the enemies the picked attack strikes from here (none picked: the plain blow's).
 	var attack_cells: Array = []
 	var id := picked_action()
+	if is_area(id) and can_use_ability(current, id):
+		move_cells = []  # step 18b: with a tile to aim at, a click shoots, it does not walk
 	if id != "" and not is_plain(id):
 		if ability_ap(current, id) <= current.ap:
 			attack_cells = ability_targets(current, id).map(func(e): return e.cell)
@@ -948,9 +996,14 @@ func _update_hover() -> void:
 	var tip := ""
 	var path: Array = []
 	var risky: Array = []
+	var area: Array = []  # step 18b: the tiles a picked Rain of arrows would fall on
 	if state == State.PLAYER_INPUT and current != null:
 		var id := picked_action()
-		if hovered != null and hovered.team != current.team and id != "" and not is_plain(id):
+		if is_area(id) and can_use_ability(current, id):
+			tip = _area_tooltip(current, id, cell)
+			if in_range(current, cell, current.cell):
+				area = area_cells(cell)
+		elif hovered != null and hovered.team != current.team and id != "" and not is_plain(id):
 			tip = _action_tooltip(current, id, hovered)  # step 17a: the picked action's odds
 		elif hovered != null and hovered.team != current.team:
 			var plan := {} if can_attack(current, hovered, current.cell) else strike_plan(current, hovered)
@@ -984,7 +1037,30 @@ func _update_hover() -> void:
 					parts.append("%s (%d%%)" % [t[0].data.display_name, t[1]])
 				tip += "\n" + tr("Free attack from: %s\nIf it hits, the move is interrupted.") % ", ".join(parts)
 	grid.set_hover(cell, path, risky)
+	if not area.is_empty():
+		grid.set_area(area)
 	hud.set_tooltip(tip, anchor)
+
+
+## Step 18b: the picked area action over a tile: everyone it would shoot at, with the odds, the company's own side marked.
+func _area_tooltip(u: BattleUnit, id: String, cell: Vector2i) -> String:
+	var name := GameData.action_name(id)
+	if not in_range(u, cell, u.cell):
+		return tr("%s cannot reach that tile from here.") % name
+	var lines: Array = [name]
+	for e in area_targets(u, cell):
+		var dmg := damage_range(u, e, id)
+		var line := tr("%s: %d%% to hit, %d-%d damage") % [e.data.display_name, ability_chance(u, id, e), dmg.x, dmg.y]
+		lines.append(line + ("  " + tr("(your own side!)") if e.team == u.team else ""))
+	if lines.size() == 1:
+		lines.append(tr("Nobody there to shoot at."))
+		return "\n".join(lines)
+	lines.append(tr("Cost: %d AP") % ability_ap(u, id))
+	var tiring := fatigue_line(u, action_fatigue(u, id))
+	if tiring != "":
+		lines.append(tiring)
+	lines.append(tr("Click (or Enter) to use it."))
+	return "\n".join(lines)
 
 
 ## The picked action (other than the plain blow) over an enemy: its chance, and whether it reaches them from here.
@@ -1003,6 +1079,20 @@ func _action_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 	if not a.get("no_damage", false) and id != "shield_bash":
 		var dmg := damage_range(u, target, id)
 		lines.append(tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp])
+	# Step 18b: what the third actions turn on.
+	if a.get("mercy", false):
+		lines.append(tr("Helpless: double damage.") if is_helpless(u, target) else tr("Not helpless: half the damage."))
+	match str(a.get("on_hit", "")):
+		"splinter":
+			if not target.data.has_shield() or target.shield_split:
+				lines.append(tr("No whole shield to split: a hit only hurts."))
+		"nerve":
+			if feels_no_fear(target):
+				lines.append(tr("They feel no fear: a hit only hurts."))
+			else:
+				lines.append(tr("After a hit, %d%% to keep their nerve.") % morale_chance(target, GameData.NERVE_BONUS))
+	for e in behind(u, target, id):
+		lines.append(tr("Behind them: %s, %d%% to hit if the bolt goes through") % [e.data.display_name, through_chance(u, id, target, e)])
 	var reason := ability_block_reason(u, id)
 	lines.append(tr("Cost: %d AP") % ability_ap(u, id) if reason == "" else reason)
 	if reason == "":
@@ -1058,7 +1148,7 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 			lines.append("   " + tr("(distance: −%d%%)") % dist_penalty)
 		var cover := cover_count(attacker, target, attacker.cell, target.cell)
 		if cover > 0:
-			if attacker.data.has_skill("arcing_shot"):
+			if attacker.data.knows("arcing_shot"):
 				lines.append("   " + tr("(arcing shot: people in the way don't hinder)"))
 			else:
 				lines.append("   " + tr("(people in the way: −%d%%)") % (cover * GameData.COVER_PENALTY))
@@ -1072,7 +1162,8 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		var guard := guard_bonus(target)
 		if guard > 0:
 			lines.append("   " + tr("(shieldmate next to the target: −%d%%)") % guard)
-	var skill_hit := attacker.data.skill_mod("hit") + attacker.data.skill_mod("ranged_hit" if ranged else "melee_hit")
+	var skill_hit := attacker.data.skill_mod("hit") + attacker.data.skill_mod("ranged_hit" if ranged else "melee_hit") \
+		+ int(attacker.data.act_mod("", "hit")) + dug_in_bonus(attacker, attacker.cell)
 	if skill_hit != 0:
 		lines.append("   " + tr("(skills and traits: %s%%)") % (("+" if skill_hit > 0 else "") + str(skill_hit)))
 	if target.data.has_shield():
@@ -1080,13 +1171,17 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 			lines.append("   " + tr("(%s splits the shield: its defense doesn't count)") % GameData.item_name(attacker.data.gear("right_hand")).to_lower())
 		else:
 			var cut := shield_cut(attacker, target, ranged)
-			lines.append("   " + tr("(target's shield: −%d%%)") % (target.data.shield_defense(ranged) - cut))
+			lines.append("   " + tr("(target's shield: −%d%%)") % (target.shield_now(ranged) - cut))
 			if cut > 0:
 				lines.append("   " + tr("(hew: the shield counts only half)"))
+			if target.shield_split:
+				lines.append("   " + tr("(their shield is split: it defends half)"))
 			if target.shield_wall:
 				lines.append("   " + tr("(shield wall: −%d%%)") % shield_wall_bonus(target))
 	if attacker.morale == GameData.Morale.SHAKEN:
 		lines.append("   " + tr("(you are shaken: −%d%%)") % GameData.MORALE_HIT_PENALTY[attacker.morale])
+	if target.song > 0 and not ranged:
+		lines.append("   " + tr("(sword song: −%d%%)") % target.song)
 	if target.morale != GameData.Morale.STEADY:
 		lines.append("   " + tr("(target %s: +%d%%)") % [GameData.morale_name(target.morale, target.data.is_female()).to_lower(), GameData.MORALE_DEFENSE_PENALTY[target.morale]])
 	var dmg := damage_range(attacker, target)
@@ -1161,6 +1256,8 @@ func turn_free_steps(u: BattleUnit) -> int:
 ## How many tiles can be moved with "ap_budget" AP (plus the free tiles left from the gallop). Step 19c: and with the
 ## fatigue left, keeping "fatigue_reserve" for what comes after (a blow); whoever flees runs whatever their fatigue.
 func move_steps(u: BattleUnit, ap_budget: int, fatigue_reserve := 0) -> int:
+	if u.rooted:
+		return 0  # step 18b: staked to the ground
 	var steps := u.free_steps + floori(maxi(0, ap_budget) / float(GameData.MOVE_COST))
 	var per := step_fatigue(u)
 	if per > 0 and not u.is_fleeing():
@@ -1174,10 +1271,11 @@ func move_cost(u: BattleUnit, steps: int) -> int:
 
 
 func can_pay_step(u: BattleUnit) -> bool:
-	return (u.free_steps > 0 or u.ap >= GameData.MOVE_COST) and (u.is_fleeing() or can_afford(u, step_fatigue(u)))
+	return not u.rooted and (u.free_steps > 0 or u.ap >= GameData.MOVE_COST) and (u.is_fleeing() or can_afford(u, step_fatigue(u)))
 
 
 func _pay_step(u: BattleUnit) -> void:
+	u.moved = true  # step 18b: Dug in counts only for who has not
 	if u.free_steps > 0:
 		u.free_steps -= 1
 	else:
@@ -1364,12 +1462,13 @@ func hit_chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, a
 	var w := attacker.data.weapon()
 	var ranged: bool = w["ranged"]
 	var chance := int(w["hit_bonus"]) + attacker.data.skill_mod("hit") - target_defense(attacker, target, ranged, tcell, action)
-	chance += int(GameData.ACTIONS.get(action, {}).get("hit", 0))
+	chance += int(GameData.ACTIONS.get(action, {}).get("hit", 0)) + int(attacker.data.act_mod(action, "hit"))
+	chance += dug_in_bonus(attacker, from_cell)  # step 18b
 	chance += attacker.data.skill_mod("ranged_hit" if ranged else "melee_hit")  # Farsighted, Reckless...
 	if ranged:
 		chance += attacker.data.ranged_skill
 		chance -= distance_penalty(attacker, BattleGrid.manhattan(from_cell, tcell))
-		if not attacker.data.has_skill("arcing_shot"):
+		if not attacker.data.knows("arcing_shot") and not GameData.ACTIONS.get(action, {}).get("over_heads", false):
 			chance -= cover_count(attacker, target, from_cell, tcell) * GameData.COVER_PENALTY
 	else:
 		chance += attacker.data.melee_skill
@@ -1406,15 +1505,29 @@ func target_defense(attacker: BattleUnit, target: BattleUnit, ranged: bool, at_c
 	if not ranged:
 		value += guard_bonus(target, at_cell)
 		if target.parrying:
-			value += GameData.PARRY_BONUS
+			value += parry_bonus(target)
+		value += target.song  # step 18b: Sword song, against blows
+	elif target.parrying and target.data.act_mod("parry", "arrows") > 0:
+		value += parry_bonus(target)  # step 18b: The whole blade
 	if not target.data.has_shield():
 		return value
 	if breaks_shield(attacker, action) or target.shield_hooked:
 		return value - target.data.shield_defense(ranged)
+	value -= target.data.shield_defense(ranged) - target.shield_now(ranged)  # step 18b: split, it defends half
 	value -= shield_cut(attacker, target, ranged)
 	if target.shield_wall:
 		value += shield_wall_bonus(target)
 	return value
+
+
+## Step 18b: what a Parry gives this unit (more with The whole blade).
+func parry_bonus(u: BattleUnit) -> int:
+	return GameData.PARRY_BONUS + int(u.data.act_mod("parry", "bonus"))
+
+
+## Step 18b: Dug in (crossbows): to hit, from where they stand, if they have not moved this turn.
+func dug_in_bonus(u: BattleUnit, from_cell: Vector2i) -> int:
+	return GameData.DUG_IN_HIT if not u.moved and from_cell == u.cell and u.data.knows("dug_in") else 0
 
 
 ## Shield Wall's bonus for this unit (Steady wall adds to it).
@@ -1427,7 +1540,7 @@ func shield_cut(attacker: BattleUnit, target: BattleUnit, ranged: bool) -> int:
 	var percent := attacker.data.skill_mod("shield_cut")
 	if percent <= 0 or not target.data.has_shield():
 		return 0
-	return int(round(target.data.shield_defense(ranged) * mini(percent, 100) / 100.0))
+	return int(round(target.shield_now(ranged) * mini(percent, 100) / 100.0))
 
 
 ## Defense a Shield brother standing next to the unit gives it (the best one; they do not add up).
@@ -1444,7 +1557,7 @@ func guard_bonus(u: BattleUnit, at_cell := NO_CELL) -> int:
 ## Arrows lose 5% per tile beyond the 3rd (Eagle eye: half of that).
 func distance_penalty(attacker: BattleUnit, distance: int) -> int:
 	var penalty := maxi(0, distance - 3) * 5
-	if attacker.data.has_skill("eagle_eye"):
+	if attacker.data.knows("eagle_eye"):
 		penalty = int(penalty / 2.0)
 	return penalty
 
@@ -1466,8 +1579,22 @@ func damage_range(attacker: BattleUnit, target: BattleUnit, action := "") -> Vec
 ## (Find the gap). An action may multiply the blow (an Overhead cut's 1.5, Find the gap's 0.5).
 func _damage_after_armor(attacker: BattleUnit, target: BattleUnit, raw: int, action := "") -> int:
 	var a: Dictionary = GameData.ACTIONS.get(action, {})
-	var armor := 0 if a.get("ignores_armor", false) else maxi(0, target.data.total_armor() - attacker.data.armor_pierce())
-	return maxi(1, int(round(raw * damage_mult(attacker, target) * float(a.get("damage", 1.0)))) - armor)
+	# Step 18b: what their skills add to this action, and to blows against light or heavy armor.
+	var d := attacker.data
+	raw += int(d.act_mod(action, "add")) + d.skill_mod("heavy_damage" if target.data.armor_type() == "heavy" else "light_damage")
+	var pierce := d.armor_pierce() + int(d.act_mod(action, "pierce"))
+	var armor := 0 if a.get("ignores_armor", false) else maxi(0, target.armor_now() - pierce)
+	var mult := damage_mult(attacker, target) * (float(a.get("damage", 1.0)) + d.act_mod(action, "damage"))
+	if a.get("mercy", false):
+		mult *= GameData.MERCY_DAMAGE if is_helpless(attacker, target) else GameData.MERCY_WEAK
+	return maxi(1, int(round(raw * mult)) - armor)
+
+
+## Step 18b: is the target helpless for a Last kindness: reeling, staked to the ground, or below MERCY_BELOW of its Health
+## (MERCY_BELOW_MASTER for who knows Knife and smoke)?
+func is_helpless(attacker: BattleUnit, target: BattleUnit) -> bool:
+	var below := GameData.MERCY_BELOW_MASTER if attacker.data.knows("knife_and_smoke") else GameData.MERCY_BELOW
+	return target.ap_penalty > 0 or target.rooted or target.data.hp < target.data.max_hp * below
 
 
 ## Average damage of a blow that hits (with armor already subtracted).
@@ -1486,6 +1613,8 @@ func exerts_zoc(u: BattleUnit) -> bool:
 ## Enemies that get a free attack if "unit" leaves "cell".
 func zoc_threats(unit: BattleUnit, cell: Vector2i) -> Array:
 	var list: Array = []
+	if unit.slipping:
+		return list  # step 18b: Knife and smoke
 	for e in enemies_of(unit):
 		if exerts_zoc(e) and BattleGrid.manhattan(e.cell, cell) == 1:
 			list.append(e)
@@ -1495,6 +1624,8 @@ func zoc_threats(unit: BattleUnit, cell: Vector2i) -> Array:
 ## Tiles that provoke a free attack against "unit" when left.
 func zoc_cells(unit: BattleUnit) -> Dictionary:
 	var cells := {}
+	if unit.slipping:
+		return cells
 	for e in enemies_of(unit):
 		if exerts_zoc(e):
 			for dir in BattleGrid.DIRS:
@@ -1535,9 +1666,11 @@ func path_risk(unit: BattleUnit, path: Array) -> Dictionary:
 
 
 ## The enemies holding a Spearwall (step 17b) that "unit" walks into the reach of, stepping from "from" to "to":
-## in reach at "to", not at "from", and not yet struck by that wall.
+## in reach at "to", not at "from", and not yet struck by that wall. Step 18b: a spear master (Hedge of points) holds one
+## without the stance, for the first who steps in between their turns.
 func spearwall_threats(unit: BattleUnit, from: Vector2i, to: Vector2i) -> Array:
-	return enemies_of(unit).filter(func(e): return e.spearwall and exerts_zoc(e) and not e.spearwall_struck.has(unit) \
+	return enemies_of(unit).filter(func(e): return (e.spearwall or (e.spearwall_struck.is_empty() and e.data.knows("hedge_of_points"))) \
+		and exerts_zoc(e) and not e.spearwall_struck.has(unit) \
 		and reaches(e, to, e.cell) and not reaches(e, from, e.cell))
 
 
@@ -1585,7 +1718,7 @@ func enemy_reach_cells(team: int) -> Dictionary:
 		if e.team == team or not e.is_alive() or e.is_fleeing() or e.data.is_object():
 			continue
 		var budget := maxi(0, e.data.max_ap - e.data.attack_ap())
-		var steps := turn_free_steps(e) + floori(budget / float(GameData.MOVE_COST))
+		var steps := 0 if e.rooted else turn_free_steps(e) + floori(budget / float(GameData.MOVE_COST))
 		var standing := grid.flood(e.cell, steps, blocking_cells(e), {}, e.data.can_fly(), ally_cells(e))
 		for y in grid.height:
 			for x in grid.width:
@@ -1750,7 +1883,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 				if not unit.is_alive() or not units.has(e):
 					break
 				e.spearwall_struck.append(unit)
-				_float_text(e, tr("Levelled spear!"), Color(0.85, 0.9, 1.0), 26.0)
+				_float_text(e, tr("Levelled spear!") if e.spearwall else tr("Hedge of points!"), Color(0.85, 0.9, 1.0), 26.0)
 				if await free_attack(e, unit):
 					stopped = true
 					break
@@ -1830,12 +1963,14 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		target.data.hp = maxi(0, target.data.hp - dmg)
 		if dmg > 0 and target.bleeds():
 			grid.add_blood(target.cell, heavy)
-		_add_deed(attacker.data, "dealt", dealt)
+		var foe := attacker.team != target.team  # step 18b: an arrow of their own rain earns them nothing
+		if foe:
+			_add_deed(attacker.data, "dealt", dealt)
 		_add_deed(target.data, "taken", dealt)
 		note_practice(target, "max_hp", dealt)
-		if target.data.hp <= 0:
+		if target.data.hp <= 0 and foe:
 			_add_deed(attacker.data, "kills", 1)
-		if attacker.is_company():  # allies earn no XP
+		if attacker.is_company() and foe:  # allies earn no XP
 			_add_xp(attacker.data, dealt * GameData.XP_PER_DAMAGE)
 			if target.data.hp <= 0:
 				_add_xp(attacker.data, GameData.XP_PER_KILL)
@@ -1849,17 +1984,65 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			_float_text(target, Loc.tg("Killed!", target.data.is_female()), Color(1.0, 0.3, 0.25), 26.0)
 			hud.log_message("%s [color=#ff8a70]%s[/color]" % [whom, tr("is down!")])
 			await _kill_unit(target)
+			_mastery_on_hit(attacker, target)
+			await _carry_through(attacker)
 		else:
 			await target.play_hurt(heavy)
-			if target.data.hp * 2 < target.data.max_hp and not target.data.has_trait("stubborn"):
+			_mastery_on_hit(attacker, target)
+			var effect := str(a.get("on_hit", ""))
+			# Break their nerve rolls once, the action's own roll, not the wound's besides.
+			if target.data.hp * 2 < target.data.max_hp and not target.data.has_trait("stubborn") and effect != "nerve":
 				morale_check(target, GameData.MORALE_BONUS_WOUNDED)
-			await _on_hit_effect(attacker, target, str(a.get("on_hit", "")))
+			await _on_hit_effect(attacker, target, effect)
 	else:
 		_float_text(target, tr("Miss!"), Color(0.85, 0.85, 0.85))
 		hud.log_message(tr("%s misses %s (%d%%, rolled %d).") % [who, whom, chance, roll])
 		await target.play_dodge()
+		if not free and not w["ranged"]:
+			await _answer(target, attacker)  # step 18b
 	hud.refresh()
 	return hit
+
+
+## Step 18b: what the weapon masteries get from a hit: Sword song's Defense, Knife and smoke's open way out, a dent in the
+## armor of a target still standing (Dent the plate).
+func _mastery_on_hit(attacker: BattleUnit, target: BattleUnit) -> void:
+	if attacker.data.knows("sword_song"):
+		attacker.song = mini(GameData.SONG_MAX, attacker.song + GameData.SONG_DEFENSE)
+	if attacker.data.knows("knife_and_smoke"):
+		attacker.slipping = true
+	if attacker.data.knows("dent_the_plate") and target.is_alive() and target.dents < GameData.DENT_MAX and target.armor_now() > 0:
+		target.dents += 1
+		target.queue_redraw()
+		hud.log_message(tr("%s's armor is dented: %d left.") % [_name_bb(target), target.armor_now()])
+
+
+## Step 18b: Carry through (axes): once a turn, after bringing someone down, a free attack on the weakest enemy next to them.
+func _carry_through(u: BattleUnit) -> void:
+	if u.carried or not u.is_alive() or not units.has(u) or u.is_fleeing() or not u.data.knows("carry_through"):
+		return
+	var near := _adjacent_enemies(u, u.cell)
+	if near.is_empty():
+		return
+	near.sort_custom(func(a, b): return a.data.hp < b.data.hp)
+	u.carried = true
+	_float_text(u, tr("Carry through!"), Color(1.0, 0.82, 0.45), 26.0)
+	hud.log_message(tr("%s's axe swings on into %s.") % [_name_bb(u), _name_bb(near[0])])
+	await _resolve_attack(u, near[0], true)
+
+
+## Step 18b: a blow has missed "u", who holds Answering steel: a free attack back, if the sword reaches. The stance is then
+## spent, unless they know the Sword song. (A free attack is never answered, so two of them cannot go on for ever.)
+func _answer(u: BattleUnit, foe: BattleUnit) -> void:
+	if not u.answering or not u.is_alive() or u.is_fleeing() or not units.has(u) or not units.has(foe) or not foe.is_alive() \
+			or not reaches(u, foe.cell, u.cell):
+		return
+	if not u.data.knows("sword_song"):
+		u.answering = false
+		u.queue_redraw()
+	_float_text(u, tr("Answering steel!"), Color(0.85, 0.9, 1.0), 26.0)
+	hud.log_message(tr("%s answers the miss with steel.") % _name_bb(u))
+	await _resolve_attack(u, foe, true)
 
 
 ## What an action's hit does besides its damage (step 17b, GameData.ACTIONS "on_hit"), on a target still standing.
@@ -1869,7 +2052,7 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 	var whom := _name_bb(target)
 	match effect:
 		"daze", "off_balance":
-			var lost := GameData.DAZE_AP if effect == "daze" else GameData.SWEEP_AP
+			var lost := ap_lost(attacker, "daze" if effect == "daze" else "sweep")
 			target.ap_penalty += lost
 			_float_text(target, tr("Dazed!") if effect == "daze" else tr("Off balance!"), Color(0.95, 0.85, 0.5), 26.0)
 			hud.log_message(tr("%s will lose %d AP on their next turn.") % [whom, lost])
@@ -1879,14 +2062,44 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 				target.set_shield_wall(false)
 				_float_text(target, tr("Shield hooked!"), Color(0.95, 0.85, 0.5), 26.0)
 				hud.log_message(tr("%s's shield is hooked aside: it counts for nothing until their next turn.") % whom)
+		"root":  # step 18b
+			if not target.data.is_object():
+				target.rooted = true
+				target.queue_redraw()
+				_float_text(target, tr("Staked!"), Color(0.95, 0.85, 0.5), 26.0)
+				hud.log_message(tr("%s is staked to the ground: no moving on their next turn.") % whom)
+		"splinter":
+			if target.data.has_shield() and not target.shield_split:
+				target.shield_split = true
+				_float_text(target, tr("Shield split!"), Color(0.95, 0.85, 0.5), 26.0)
+				hud.log_message(tr("%s's shield splits: it defends only half for the rest of the battle.") % whom)
+		"nerve":
+			var before := target.morale
+			var can_lose := not feels_no_fear(target)
+			morale_check(target, GameData.NERVE_BONUS)
+			if can_lose and target.morale == before:
+				hud.log_message(tr("%s keeps their nerve.") % whom)
 		"push":
 			var dest := push_cell(attacker, target)
 			if dest != NO_CELL:
+				target.rooted = false  # step 18b: torn off the stake
 				hud.log_message(Loc.tg("%s is pushed back.", target.data.is_female()) % whom)
 				await target.move_along([dest], grid)
 				target.settle(perch_height(dest))
 			else:
 				hud.log_message(tr("%s has nowhere to go: the shove only staggers them.") % whom)
+
+
+## Step 18b: the AP a hit of this action (Ring the helm, Sweep) takes off the target's next turn.
+func ap_lost(u: BattleUnit, id: String) -> int:
+	return (GameData.DAZE_AP if id == "daze" else GameData.SWEEP_AP) + int(u.data.act_mod(id, "ap_lost"))
+
+
+## Step 18b: whoever a Break their nerve does nothing to: the undead, objects, whoever already flees, and those a morale
+## check cannot bring lower (see morale_check).
+func feels_no_fear(u: BattleUnit) -> bool:
+	return u.data.is_fearless() or u.data.is_object() or u.is_fleeing() \
+		or (u.morale == GameData.Morale.SHAKEN and (u.vip or u.data.has_skill("fearless")))
 
 
 ## The fallen unit leaves the field (the units and the turn order); its body stays where it fell until the end
@@ -1976,41 +2189,80 @@ func action_desc(u: BattleUnit, id: String) -> String:
 		"war_cry":
 			text = tr("They and allies within %d tiles improve one step of morale. Once per battle.") % GameData.WAR_CRY_RANGE
 		"aimed_shot":
-			text = tr("A careful shot at an enemy in reach: +%d%% to hit.") % GameData.AIMED_SHOT_HIT
+			text = tr("A careful shot at an enemy in reach: +%d%% to hit.") % action_hit(u, id)
 		"shield_bash":
 			text = tr("Strikes an enemy next to them with the shield: %d-%d damage whatever the armor, and a push one tile back if it is free.") % [GameData.SHIELD_BASH_DAMAGE.x, GameData.SHIELD_BASH_DAMAGE.y]
 		"roundhouse":
-			text = tr("Strikes every enemy next to them, each at %d%% less to hit.") % -GameData.ROUNDHOUSE_HIT
+			text = tr("Strikes every enemy next to them, each at %d%% less to hit.") % -action_hit(u, id)
 		"parry":
-			text = tr("+%d%% defense against blows (not arrows) until their next turn.") % GameData.PARRY_BONUS
+			text = (tr("+%d%% defense against blows and arrows until their next turn.") if u.data.act_mod("parry", "arrows") > 0 \
+				else tr("+%d%% defense against blows (not arrows) until their next turn.")) % parry_bonus(u)
 		"spearwall":
 			text = tr("Until their next turn, a free attack on each enemy that steps into the spear's reach.")
 		"overhead_cut":
-			text = tr("A great blow from above: half again the damage, at %d%% less to hit.") % -int(a["hit"])
+			text = tr("A great blow from above: half again the damage, at %d%% less to hit.") % -action_hit(u, id)
 		"hook_shield":
-			text = tr("A blow that hooks the shield aside: the target's shield does not count, nor until their next turn, for anyone; %d%% less to hit.") % -int(a["hit"])
+			text = tr("A blow that hooks the shield aside: the target's shield does not count, nor until their next turn, for anyone; %d%% less to hit.") % -action_hit(u, id)
 		"daze":
-			text = tr("A blow to the head: a hit also costs the target %d AP on their next turn.") % GameData.DAZE_AP
+			text = tr("A blow to the head: a hit also costs the target %d AP on their next turn.") % ap_lost(u, id)
 		"find_the_gap":
-			text = tr("A stab between the plates: half the damage, but no armor stops it.")
+			text = tr("A stab between the plates: %d%% of the damage, but no armor stops it.") \
+				% roundi(100.0 * (float(a["damage"]) + u.data.act_mod(id, "damage")))
 		"point_blank":
-			text = tr("A shot at an enemy exactly 2 tiles away: +%d%% to hit.") % int(a["hit"])
+			text = (tr("A shot at an enemy 2 or 3 tiles away: +%d%% to hit.") if u.data.act_mod(id, "range") > 0 \
+				else tr("A shot at an enemy exactly 2 tiles away: +%d%% to hit.")) % action_hit(u, id)
+			if u.data.act_mod(id, "damage") > 0.0:
+				text += " " + tr("%d%% more damage, %d more armor ignored.") \
+					% [roundi(100.0 * u.data.act_mod(id, "damage")), int(u.data.act_mod(id, "pierce"))]
 		"sweep":
-			text = tr("Sweeps the legs of an enemy next to them: no damage, but a hit costs them %d AP on their next turn.") % GameData.SWEEP_AP
+			text = tr("Sweeps the legs of an enemy next to them: no damage, but a hit costs them %d AP on their next turn.") % ap_lost(u, id)
+		"answering_steel":
+			text = tr("Until their next turn, every blow that misses them is answered with a free attack, if their sword reaches.") \
+				if u.data.knows("sword_song") \
+				else tr("Until their next turn, the first blow that misses them is answered with a free attack, if their sword reaches.")
+		"stake_down":
+			text = tr("A thrust through boot and earth: a hit also pins the target, who cannot move on their next turn.")
+		"make_kindling":
+			text = tr("A blow at the boards: a hit also splits the target's shield, which defends only half for the rest of the battle.")
+		"break_their_nerve":
+			text = tr("A blow to rattle the bravest, at %d%% less to hit: after a hit, the target keeps its nerve on a Resolve roll or loses a step of morale.") \
+				% -action_hit(u, id)
+		"last_kindness":
+			text = tr("Double damage to the helpless: whoever is reeling, staked to the ground or below %d%% of their Health. Half the damage to anyone else.") \
+				% roundi(100.0 * (GameData.MERCY_BELOW_MASTER if u.data.knows("knife_and_smoke") else GameData.MERCY_BELOW))
+		"rain_of_arrows":
+			text = tr("Pick a tile: shoots at everyone on it and next to it, at %d%% less to hit, over whatever is in the way.") % -action_hit(u, id)
+			text += " " + (tr("Spares their own side.") if u.data.knows("eagle_eye") else tr("Their own side too."))
+		"bolt_through":
+			text = tr("A bolt that hits goes on to whoever stands behind the target, up to 2 more enemies.") if u.data.knows("dug_in") \
+				else tr("A bolt that hits goes on to the enemy behind the target.")
 		"shield_shove":
 			text = tr("Shoves an enemy next to them one tile straight back, if the tile is free: no damage.")
 		"catch_breath":
 			text = tr("Ends the turn and gets back %d fatigue at once, besides the %d that comes back at the start of each turn. Each enemy next to them gets a free attack first.") % [GameData.CATCH_BREATH_RECOVERY, u.data.turn_fatigue_recovery()]
 		_:
 			if a.get("plain", false):
-				var raw := u.data.weapon_damage()
+				var raw := u.data.weapon_damage() + Vector2i.ONE * int(u.data.act_mod(id, "add"))
 				text = tr("Their weapon's own blow: %d-%d damage.") % [raw.x, raw.y]
-	if a.has("cooldown"):
-		text += " " + tr("Then waits %d turns.") % int(a["cooldown"])
+	if action_cooldown(u, id) > 1:  # 1: ready again on the next turn
+		text += " " + tr("Then waits %d turns.") % action_cooldown(u, id)
+	elif action_cooldown(u, id) == 1:
+		text += " " + tr("Once a turn.")
 	var tiring := action_fatigue(u, id)
 	if tiring > 0:  # step 19c
 		text += " " + tr("Costs %d fatigue (%d left).") % [tiring, u.fatigue_left()]
 	return text
+
+
+## Step 18b: an action's own change to the hit chance, with what their skills add to it.
+func action_hit(u: BattleUnit, id: String) -> int:
+	return int(GameData.ACTIONS.get(id, {}).get("hit", 0)) + int(u.data.act_mod(id, "hit"))
+
+
+## Step 18b: the turns an action waits after it is used, with their skills (0 for one that never waits).
+func action_cooldown(u: BattleUnit, id: String) -> int:
+	var turns := int(GameData.ACTIONS.get(id, {}).get("cooldown", 0))
+	return maxi(1, turns + int(u.data.act_mod(id, "cooldown"))) if turns > 0 else 0
 
 
 func shield_wall_ap(u: BattleUnit) -> int:
@@ -2023,14 +2275,73 @@ func ability_ap(u: BattleUnit, id: String) -> int:
 	if id == "shield_wall":
 		return shield_wall_ap(u)
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	var less := int(u.data.act_mod(id, "ap"))  # step 18b: a skill that makes this action cheaper
 	if a.has("ap"):
-		return int(a["ap"])
-	return u.data.attack_ap() + int(a.get("ap_extra", 0))
+		return maxi(0, int(a["ap"]) + less)
+	return maxi(1, u.data.attack_ap() + int(a.get("ap_extra", 0)) + less)
 
 
-## Actions that need a target picked on the board: the attacks.
+## Actions that need a target picked on the board: the attacks, and since step 18b a tile (is_area).
 func ability_needs_target(id: String) -> bool:
-	return str(GameData.ACTIONS.get(id, {}).get("kind", "")) == "attack"
+	return str(GameData.ACTIONS.get(id, {}).get("kind", "")) == "attack" or is_area(id)
+
+
+## Step 18b: whether it is aimed at a tile and strikes everyone round it (Rain of arrows).
+static func is_area(id: String) -> bool:
+	return str(GameData.ACTIONS.get(id, {}).get("kind", "")) == "area"
+
+
+## Step 18b: the tiles an area action aimed at "center" falls on: that one and those next to it, on the board.
+func area_cells(center: Vector2i) -> Array:
+	var cells: Array = []
+	for y in range(center.y - GameData.RAIN_RADIUS, center.y + GameData.RAIN_RADIUS + 1):
+		for x in range(center.x - GameData.RAIN_RADIUS, center.x + GameData.RAIN_RADIUS + 1):
+			var c := Vector2i(x, y)
+			if grid.in_bounds(c) and BattleGrid.manhattan(c, center) <= GameData.RAIN_RADIUS:
+				cells.append(c)
+	return cells
+
+
+## Step 18b: everyone an area action aimed at "center" shoots at: both sides, never the shooter; only enemies for an
+## Eagle eye.
+func area_targets(u: BattleUnit, center: Vector2i) -> Array:
+	var cells := area_cells(center)
+	var spares := u.data.knows("eagle_eye")
+	return units.filter(func(o): return o != u and o.is_alive() and cells.has(o.cell) and (o.team != u.team or not spares))
+
+
+## Step 18b: the enemies a "through" action (Bolt through) goes on to after "target", nearest first: those in line behind
+## it, each within 2 tiles of the one before; a tree, a rock or one of their own side stops the bolt.
+func behind(u: BattleUnit, target: BattleUnit, id: String) -> Array:
+	var count := int(GameData.ACTIONS.get(id, {}).get("through", 0))
+	if count <= 0:
+		return []
+	if u.data.knows("dug_in"):
+		count += 1
+	var way := target.cell - u.cell
+	var line := grid.line_cells(target.cell, target.cell + way * 3)
+	line.sort_custom(func(a, b): return Vector2(a - target.cell).length_squared() < Vector2(b - target.cell).length_squared())
+	var found: Array = []
+	var from := target.cell
+	for c in line:
+		if found.size() >= count or BattleGrid.manhattan(c, from) > 2 or not grid.in_bounds(c) or grid.blocked.has(c):
+			break
+		var other := unit_at(c)
+		if other == null:
+			continue
+		if other.team == u.team:
+			break
+		found.append(other)
+		from = c
+	return found
+
+
+## Step 18b: the chance a bolt that went through "first" has on the one behind: those it has already gone through are not
+## in its way.
+func through_chance(u: BattleUnit, id: String, first: BattleUnit, next: BattleUnit) -> int:
+	var line := grid.line_cells(u.cell, next.cell)
+	var passed := ([first] + behind(u, first, id)).filter(func(o): return o != next and units.has(o) and line.has(o.cell))
+	return clampi(hit_chance(u, next, u.cell, NO_CELL, false, id) + passed.size() * GameData.COVER_PENALTY, 5, 95)
 
 
 ## Whether it is the weapon's own blow, which may walk to its target first (strike_plan).
@@ -2046,9 +2357,12 @@ func ability_targets(u: BattleUnit, id: String) -> Array:
 		"attack":
 			if str(a.get("reach", "weapon")) == "adjacent":
 				return enemies_of(u).filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) == 1)
-			var only := int(a.get("range", 0))  # Point blank: at that distance only
+			var only := int(a.get("range", 0))  # Point blank: at that distance only (step 18b: or a little farther)
+			var most := only + int(u.data.act_mod(id, "range"))
 			return enemies_of(u).filter(func(e): return e.is_alive() and reaches(u, e.cell, u.cell) \
-				and (only == 0 or BattleGrid.manhattan(e.cell, u.cell) == only))
+				and (only == 0 or (BattleGrid.manhattan(e.cell, u.cell) >= only and BattleGrid.manhattan(e.cell, u.cell) <= most)))
+		"area":  # step 18b: whoever can be the middle of it
+			return enemies_of(u).filter(func(e): return e.is_alive() and in_range(u, e.cell, u.cell))
 		"around":
 			return enemies_of(u).filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) == 1)
 	return []
@@ -2073,6 +2387,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 			return tr("Needs the War Cry skill.")
 		if GameData.SHIELD_ACTIONS.has(id):
 			return tr("Needs a shield.")
+		if GameData.THIRD_ACTIONS.get(u.data.weapon_family(), "") == id:
+			return tr("Needs the skill %s.") % GameData.skill_name(id)
 		return tr("Not with what they hold.")
 	var a: Dictionary = GameData.ACTIONS[id]
 	# Step 19c: catching their breath is always open (it ends the turn), but once; the rest needs breath to spare.
@@ -2096,7 +2412,7 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 	if not can_afford(u, tiring):
 		return tr("Too tired: %d fatigue needed, %d left.") % [tiring, u.fatigue_left()]
 	match str(a["kind"]):
-		"attack", "around":
+		"attack", "around", "area":
 			if ability_targets(u, id).is_empty():
 				var near: bool = a["kind"] == "around" or str(a.get("reach", "weapon")) == "adjacent"
 				return tr("No enemy next to them.") if near else tr("No enemy in reach.")
@@ -2126,11 +2442,15 @@ func war_cry_targets(u: BattleUnit) -> Array:
 
 
 ## Uses the action. "target": the enemy picked for an attack (it must be one of ability_targets). A plain blow is
-## perform_attack; the rest pay their AP here and start their cooldown, or are spent for the battle.
-func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
+## perform_attack; the rest pay their AP here and start their cooldown, or are spent for the battle. "cell": the tile an
+## area action is aimed at (step 18b), in the weapon's range.
+func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := NO_CELL) -> void:
 	if not can_use_ability(u, id):
 		return
-	if ability_needs_target(id) and not ability_targets(u, id).has(target):
+	if is_area(id):
+		if cell == NO_CELL or not in_range(u, cell, u.cell):
+			return
+	elif ability_needs_target(id) and not ability_targets(u, id).has(target):
 		return
 	if is_plain(id):
 		await perform_attack(u, target)
@@ -2147,7 +2467,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 	if a.get("once", false):
 		u.spent.append(id)
 	if a.has("cooldown"):
-		u.cooldowns[id] = int(a["cooldown"])
+		u.cooldowns[id] = action_cooldown(u, id)
 	if a["kind"] == "stance":
 		u.clear_stances()  # one stance at a time
 	match id:
@@ -2159,12 +2479,17 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 			u.parrying = true
 			u.queue_redraw()
 			_float_text(u, tr("Parry!"), Color(0.85, 0.9, 1.0), 26.0)
-			hud.log_message(tr("%s raises the blade to parry (+%d%% defense against blows).") % [_name_bb(u), GameData.PARRY_BONUS])
+			hud.log_message(tr("%s raises the blade to parry (+%d%% defense against blows).") % [_name_bb(u), parry_bonus(u)])
 		"spearwall":
 			u.spearwall = true
 			u.queue_redraw()
 			_float_text(u, tr("Levelled spear!"), Color(0.85, 0.9, 1.0), 26.0)
 			hud.log_message(tr("%s levels the spear: whoever steps into reach is struck first.") % _name_bb(u))
+		"answering_steel":
+			u.answering = true
+			u.queue_redraw()
+			_float_text(u, tr("Answering steel!"), Color(0.85, 0.9, 1.0), 26.0)
+			hud.log_message(tr("%s waits behind the blade: a blow that misses will be answered.") % _name_bb(u))
 		"war_cry":
 			_float_text(u, tr("War Cry!"), Color(1.0, 0.85, 0.4), 26.0)
 			hud.log_message(tr("%s lets out a [color=#f0d070]war cry[/color]!") % _name_bb(u))
@@ -2184,8 +2509,19 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 				for e in ability_targets(u, id):
 					if units.has(e) and e.is_alive() and u.is_alive():
 						await _resolve_attack(u, e, false, 0, id)
+			elif a["kind"] == "area":
+				for e in area_targets(u, cell):
+					if units.has(e) and e.is_alive() and u.is_alive():
+						await _resolve_attack(u, e, false, 0, id)
 			else:
-				await _resolve_attack(u, target, false, 0, id)
+				var line := behind(u, target, id)  # step 18b: whom a bolt goes on to (known before anyone falls)
+				var through := await _resolve_attack(u, target, false, 0, id)
+				for e in line:
+					if not through or not units.has(e) or not e.is_alive() or not u.is_alive():
+						break
+					hud.log_message(tr("The bolt goes on to %s.") % _name_bb(e))
+					var gone := through_chance(u, id, target, e) - hit_chance(u, e, u.cell, NO_CELL, false, id)
+					through = await _resolve_attack(u, e, false, gone, id)
 	if beat:
 		for o in units:
 			o.set_highlighted(o == _queue_hover)
@@ -2213,7 +2549,7 @@ func _catch_breath(u: BattleUnit) -> void:
 ## A Shield bash (step 12f): rolled like a melee blow; on a hit, SHIELD_BASH_DAMAGE whatever the armor, and the target
 ## is pushed one tile straight back if that tile is free (push_cell), out of the line it held.
 func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
-	var chance := hit_chance(u, target, u.cell)
+	var chance := hit_chance(u, target, u.cell, NO_CELL, false, "shield_bash")
 	var roll := rng.randi_range(1, 100)
 	note_practice(u, "melee_skill")  # step 22c
 	if roll > chance:
@@ -2225,6 +2561,7 @@ func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
 		_float_text(target, tr("Miss!"), Color(0.85, 0.85, 0.85))
 		hud.log_message(tr("%s swings the shield at %s and misses (%d%%, rolled %d).") % [_name_bb(u), _name_bb(target), chance, roll])
 		await target.play_dodge()
+		await _answer(target, u)  # step 18b
 		return
 	var dmg := rng.randi_range(GameData.SHIELD_BASH_DAMAGE.x, GameData.SHIELD_BASH_DAMAGE.y)
 	var dealt := mini(dmg, target.data.hp)

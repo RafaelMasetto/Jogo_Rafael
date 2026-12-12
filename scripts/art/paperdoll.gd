@@ -320,6 +320,12 @@ static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array =
 	if shield_look != "" and shield_look != "buckler":
 		var shield := shield_image(shield_look)
 		img.blend_rect(shield, Rect2i(Vector2i.ZERO, shield.get_size()), far - shield.get_size() / 2 + Vector2i(1, 0))
+	# A second weapon (step 18d): held upright in the far hand, by the grip, as a guard.
+	var second: Dictionary = GameData.WEAPONS.get(c.gear("left_hand"), {})
+	var other := _weapon(str(second.get("art", "")), str(second.get("art_tint", "")))
+	if other != null:
+		var hold := GRIPS.get(str(second["art"]), GRIP) as int
+		img.blend_rect(other, Rect2i(Vector2i.ZERO, other.get_size()), far - Vector2i(other.get_width() / 2, other.get_height() - hold))
 	var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
 	var art := str(w.get("art", ""))
 	var weapon := _weapon(art, str(w.get("art_tint", "")))

@@ -244,7 +244,54 @@ static func _pick(list: Array, rng: RandomNumberGenerator) -> String:
 
 
 func weapon() -> Dictionary:
-	return GameData.WEAPONS[gear("right_hand")]
+	return GameData.WEAPONS[gear(hand if hand != "" else "right_hand")]
+
+
+# --- a weapon in each hand (step 18d)
+
+## The hand at work while the rules work something out ("" outside: the right hand's weapon counts). The battle sets it
+## through hold() and puts it back before anything is drawn or waited for; everything that reads weapon() then reads that
+## hand's: its numbers, its type's skills, its reach. "forced_hand": the blow under way comes from that hand whatever the
+## action says (the other hand's follow-up, an answer). Neither is saved.
+var hand := ""
+var forced_hand := ""
+
+
+## Turns to the hand an action comes from, and returns what "hand" was, to be put back.
+func hold(action: String) -> String:
+	var was := hand
+	hand = forced_hand if forced_hand != "" else hand_of(action)
+	return was
+
+
+## Do they hold a weapon in the left hand too?
+func has_two_weapons() -> bool:
+	return GameData.WEAPONS.has(gear("left_hand"))
+
+
+## The hand an action comes from: the left only for what its weapon brings and the right's does not.
+func hand_of(action: String) -> String:
+	if action == "" or not has_two_weapons() or _hand_brings("right_hand", action) or not _hand_brings("left_hand", action):
+		return "right_hand"
+	return "left_hand"
+
+
+func _hand_brings(which: String, action: String) -> bool:
+	var id := gear(which)
+	return GameData.item_actions(id).has(action) \
+		or GameData.THIRD_ACTIONS.get(str(GameData.WEAPONS.get(id, {}).get("family", "")), "") == action
+
+
+func _of_right(what: Callable):
+	hand = "right_hand"
+	var value = what.call()
+	hand = ""
+	return value
+
+
+## Can they carry a weapon in the left hand? Any skill of the Two weapons branch teaches it.
+func can_hold_second() -> bool:
+	return skills.any(func(id): return GameData.skill_branch(id) == "two_weapons")
 
 
 ## What they are called by trade, a woman's form where there is one ("Fisherwoman", "Pescadora"): the kit's
@@ -503,7 +550,7 @@ func current_resolve() -> int:
 
 
 func has_shield() -> bool:
-	return gear("left_hand") != ""
+	return gear("left_hand") != "" and not has_two_weapons()
 
 
 ## How much the shield adds to defense (melee or ranged). Shieldbearer: +50%.
@@ -529,6 +576,8 @@ func is_two_handed() -> bool:
 ## AP of one attack with the current weapon (Brute force: two-handed melee costs 1 less; Flurry and
 ## Quick stab: 1 less with their weapons). Skills never take it below GameData.MIN_ATTACK_AP.
 func attack_ap() -> int:
+	if hand == "" and has_two_weapons():  # step 18d: outside any action, the right hand's blow, its own skills only
+		return _of_right(attack_ap)
 	var w := weapon()
 	var base := int(w["ap"])
 	var ap := base + skill_mod("attack_ap")
@@ -539,6 +588,8 @@ func attack_ap() -> int:
 
 ## Damage of the current weapon before armor (x = minimum, y = maximum), with skill bonuses.
 func weapon_damage() -> Vector2i:
+	if hand == "" and has_two_weapons():
+		return _of_right(weapon_damage)
 	var w := weapon()
 	var bonus := skill_mod("damage")
 	return Vector2i(int(w["min_dmg"]) + bonus, int(w["max_dmg"]) + bonus)
@@ -546,6 +597,8 @@ func weapon_damage() -> Vector2i:
 
 ## Points of the target's armor each blow ignores: the weapon's "pierce" plus skills.
 func armor_pierce() -> int:
+	if hand == "" and has_two_weapons():
+		return _of_right(armor_pierce)
 	return int(weapon().get("pierce", 0)) + skill_mod("pierce")
 
 
@@ -611,8 +664,11 @@ func gear_slots() -> Array:
 
 ## Can they use the item now? It needs a slot their body has and fits, and a shield a one-handed weapon.
 ## (A two-handed weapon can be wielded: the shield goes off with it, see equip().)
-func can_equip(item_id: String) -> bool:
-	var slot := GameData.item_slot(item_id)
+## "in_slot": "left_hand" for a weapon in the left hand (step 18d: one-handed, not a bow, for who has learned it).
+func can_equip(item_id: String, in_slot := "") -> bool:
+	var slot := GameData.item_slot(item_id) if in_slot == "" else in_slot
+	if slot == "left_hand" and GameData.WEAPONS.has(item_id):
+		return GameData.fits_left_hand(item_id) and can_hold_second() and has_slot(slot) and not is_two_handed() and not GameData.is_natural(gear("right_hand"))
 	if slot == "" or GameData.is_natural(item_id):
 		return false
 	if not GameData.item_fits(item_id, body_type()):
@@ -636,10 +692,10 @@ func equip_block_reason(item_id: String) -> String:
 
 ## Puts on / wields an item and returns what was in that place ("" if nothing).
 ## Wielding a two-handed weapon takes the shield off: read gear("left_hand") before, to store it.
-func equip(item_id: String) -> String:
-	if not can_equip(item_id):
+func equip(item_id: String, in_slot := "") -> String:
+	if not can_equip(item_id, in_slot):
 		return ""
-	var slot := GameData.item_slot(item_id)
+	var slot := GameData.item_slot(item_id) if in_slot == "" else in_slot
 	var old := gear(slot)
 	set_gear(slot, item_id)
 	if slot == "right_hand" and is_two_handed():
@@ -930,8 +986,11 @@ func branch_active(branch: String) -> bool:
 		"two_handed":  # two-handed melee weapons only: bows and crossbows have their own branch
 			return is_two_handed() and not bool(weapon().get("ranged", false))
 		"free_hand":  # step 18c: a one-handed melee weapon and nothing in the left hand (no beasts, no empty hands)
-			return not is_two_handed() and not has_shield() and not bool(weapon().get("ranged", false)) and weapon_family() != "natural"
-	return weapon_family() == when
+			return not is_two_handed() and gear("left_hand") == "" and not bool(weapon().get("ranged", false)) and weapon_family() != "natural"
+		"two_weapons":  # step 18d
+			return has_two_weapons()
+	# A weapon type: the hand at work's; outside any action either hand's.
+	return weapon_family() == when or (hand == "" and has_two_weapons() and str(GameData.WEAPONS[gear("left_hand")].get("family", "")) == when)
 
 
 ## Is the branch theirs to learn from? A background's and a race's skills (step 12e) only for that background or
@@ -970,12 +1029,14 @@ func knows(id: String) -> bool:
 ## skills whose branch works now (their "acts"). "" and any plain blow: the weapon's own blow ("plain").
 func act_mod(action: String, key: String) -> float:
 	var total := 0.0
+	var was := hold(action)  # step 18d: the skills of the hand it comes from
 	var plain := action == "" or bool(GameData.ACTIONS.get(action, {}).get("plain", false))
 	for id in skills:
 		var acts: Dictionary = GameData.SKILLS.get(id, {}).get("acts", {})
 		var found: Dictionary = acts.get("plain" if plain else action, {})
 		if found.has(key) and skill_active(id):
 			total += float(found[key])
+	hand = was
 	return total
 
 
@@ -1177,15 +1238,16 @@ func _kit_skill_weight(id: String) -> int:
 
 
 ## What they can do in battle (step 17a), in the order of the buttons: the right hand's actions (the plain blow
-## first, and since step 18b its type's third action last, if they know its skill), then the shield's, then those their
-## skills give (War cry). No repeats.
+## first, and since step 18b its type's third action last, if they know its skill), then the left hand's (a shield's, or
+## since step 18d a second weapon's that the first does not have), then those their skills give (War cry). No repeats.
 func action_ids() -> Array:
 	var ids: Array = []
-	var third := str(GameData.THIRD_ACTIONS.get(weapon_family(), ""))
-	for id in GameData.item_actions(gear("right_hand")) + ([third] if knows(third) else []) \
-			+ (GameData.item_actions(gear("left_hand")) if has_shield() else []):
-		if not ids.has(id):
-			ids.append(id)
+	for slot in ["right_hand", "left_hand"]:  # (step 18d: the left one may hold a weapon too)
+		var held := gear(slot)
+		var third := str(GameData.THIRD_ACTIONS.get(str(GameData.WEAPONS.get(held, {}).get("family", "")), ""))
+		for id in (GameData.item_actions(held) if held != "" else []) + ([third] if knows(third) else []):
+			if not ids.has(id):
+				ids.append(id)
 	for id in GameData.SKILL_ACTIONS:
 		if knows(id) and not ids.has(id):
 			ids.append(id)
@@ -1197,6 +1259,8 @@ func action_ids() -> Array:
 ## Step 19c: what their weapon's plain blow costs in fatigue: by its type, more for a two-handed melee weapon.
 ## Step 19d: less with a skill (Firm grip), never below 1.
 func blow_fatigue() -> int:
+	if hand == "" and has_two_weapons():
+		return _of_right(blow_fatigue)
 	var w := weapon()
 	var base := int(GameData.FAMILY_BLOW_FATIGUE.get(str(w.get("family", "")), 8))
 	if bool(w.get("two_handed", false)) and not bool(w.get("ranged", false)):
@@ -1456,6 +1520,8 @@ static func from_dict(d: Dictionary) -> Combatant:
 	# Only items that exist, in their own slot, on a body that has it (the weapon stays whatever the body).
 	for slot in m.equipment.keys():
 		var id := m.gear(slot)
+		if slot == "left_hand" and GameData.fits_left_hand(id) and m.has_slot(slot):
+			continue  # step 18d: a second weapon (Game.apply_save_dict puts it in the stash if they cannot use it any more)
 		if GameData.item_slot(id) != slot or (slot != "right_hand" and not m.has_slot(slot)):
 			m.set_gear(slot, "")
 	if m.is_two_handed():

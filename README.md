@@ -310,12 +310,12 @@ or just open `project.godot` in an installed Godot 4.7.
   98): 10 by level 11, 39 by 99 (step 18a, `GameData.gives_skill_point`). After spending the stats, *Open skill tree*
   (or the *Skill tree* button on the sheet, any time) shows **their own skill pool** (skills were called talents
   before step 12d). Each character draws it when born: **3 to 5 whole branches** (step 18a; the background's
-  `"pool_branches"`: 3 for a rat-catcher or farmer, 4 for a hunter or thief, 5 for a border veteran, castle guard or free lance), drawn from the 19 basic branches
+  `"pool_branches"`: 3 for a rat-catcher or farmer, 4 for a hunter or thief, 5 for a border veteran, castle guard or free lance), drawn from the 20 basic branches
   (weapons, fighting styles, armor and roles such as Survivor, Leadership and On the move), the
   branches their background suits three times as likely, and always their background's branch (2 skills) and their
   race's (3). So two farmers have different trees, and nobody learns another background's or race's skills. A
   branch has **eight tiers**, opening at levels **2, 3, 4, 5, 6, 7, 9 and 11** (step 18a). The seven weapon branches (step 18b) and the
-  four fighting styles (18c) have a skill at each (the tables in *Skills*); until the others are reworked (18e-18g) theirs sit at tiers 1, 3 and 5
+  five fighting styles (18c, 18d) have a skill at each (the tables in *Skills*); until the others are reworked (18e-18g) theirs sit at tiers 1, 3 and 5
   (levels 2, 4 and 6). The tree shows only the tiers that hold a skill (hover a column's level for its tier), and its
   window is wider than the sheet's, a skill's name on up to two lines. **Only the level gates a
   skill**: none needs the one before it. Weapon branches work only while wielding that type of weapon (the two-handed
@@ -452,6 +452,24 @@ once, or no shield at all (*Free hand*, the old Duelist role).
 | 7 | Room behind it: the Wall gives allies next to them +10 Defense and Ranged Def. | Rim to the teeth: once a turn, a plain blow that hits is followed by the shield, 2-5 damage whatever the armor | Room to swing: those three also push one tile back | **By the collar** (action) |
 | 9 | Shoulder behind it: Shove and Bash +15 to hit, and a hit costs 2 AP | Full arm: the plain blow +3 damage | Crushing force: every hit costs the target 1 AP | **False blow** (action) |
 | 11 | The wall pushes back: an enemy whose blow misses the Wall goes one tile back | The wall stands: the Wall stays up for its fatigue each turn, until they move | Two at a swing: the plain blow goes on into an enemy beside the first, at 10% less | Reads the arm: each miss against them +10 to hit until the end of their next turn, up to +30 |
+
+**Two weapons** (step 18d, the fifth style) is the only way a weapon goes in the left hand: any one-handed melee weapon, for
+whoever knows any skill of the branch. In the Company screen the stash then shows a *Left hand* button beside *Equip*. The
+left weapon's actions (its third action too) join the battle bar after the right's, each at its own weapon's AP, fatigue,
+damage and reach, with the skills of its own weapon type; two weapons of one type share their actions, at the right hand's
+numbers. Only the right hand's plain blow walks to its target first. Both weapons weigh on the fatigue pool, and there is no
+shield.
+
+| Level | Two weapons |
+|---|---|
+| 2 | One in each hand: the plain blow of either +5 to hit |
+| 3 | The other hand follows: after an attack with one weapon the other strikes the same enemy for free, if it reaches, for 30% of its damage (after armor) |
+| 4 | Crossed steel: +10 Defense |
+| 5 | Even load: 3 fatigue less an attack |
+| 6 | No lesser hand: the free blow does 50% |
+| 7 | Eyes on both sides: the second enemy beside them gives no surrounding bonus, only a third |
+| 9 | Both arms: +2 damage |
+| 11 | **Whirl of steel** (action): both weapons at every enemy next to them |
 
 | Other branches | Works | Level 2 | Level 4 | Level 6 |
 |---|---|---|---|---|
@@ -684,6 +702,8 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 36 lets a weapon sit in the left hand and adds the Two weapons branch (step 18d): again the points back and a new
+  pool; a second weapon whose owner no longer has the skill for it goes to the stash.
 - Version 35 gave the fighting styles theirs (step 18c), the same way: the points back, a new pool.
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
@@ -798,6 +818,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   | **Bolt through** | the crossbow, with its skill | a shot's AP + 1 | 2 | a bolt that hits goes on to the enemy in line behind (up to 2 tiles), with a roll of its own |
   | **By the collar** | a one-handed weapon and no shield, with its skill (Free hand) | 3 AP | 2 | an enemy next to them: no damage; a hit trades their places and costs them 2 AP on their next turn |
   | **False blow** | the same, with its skill | 2 AP | 2 | an enemy in reach, +20% to hit: no damage; a hit opens their guard, no defense at all (stat, shield, wall or stance) against the next attack, whoever makes it |
+  | **Whirl of steel** | two weapons, with its skill | the right hand's blow + 2 AP | 3 | both weapons strike every enemy next to them, each at 10% less to hit |
   | Shield Wall | shields | 4 AP | | +15% defense until their next turn |
   | Shield shove | shields | 3 AP | 2 | an enemy next to them pushed one tile straight back if it is free; no damage |
   | Shield bash | the buckler | 4 AP | | 2-5 damage to an enemy next to them whatever the armor, and a push one tile straight back if it is free |
@@ -816,7 +837,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   Hovering an enemy with
   an attack picked shows that attack's chance and damage (and for a shove, whether there is room to push). The bar
   keeps the board's width: from three actions the keys leave the labels (they stay in the tooltips, and still
-  work), the turn buttons' too; from four a button with a picture shows only that.
+  work), the turn buttons' too; from four a button with a picture shows only that, and from eight (two weapons, step 18d) they are narrower still.
 - **Holding `Alt`** shows, over each enemy, the chance to hit them from where your man stands and the damage
   of a blow (a gold frame: he can strike them now), and tints red every tile the enemies could strike on
   their next turn (each walks what its AP allows while keeping enough for a blow, then reaches out with its
@@ -929,7 +950,8 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   against an archer), a split shield half its defense, a step of morale 8 by the chance to lose it, whoever a bolt goes
   on to their own share, and a Rain every tile near an enemy, a friend under it counting one and a half times against
   it (first guesses, 18h). By the collar is worth the AP it takes, and a False blow what the open guard adds to a blow
-  they still have the AP for (18c). It never spends its last AP on a Shield shove when it
+  they still have the AP for (18c); the other hand's blow counts with the attack it follows, and a Whirl twice for everyone
+  around (18d). Enemies do not carry two weapons yet. It never spends its last AP on a Shield shove when it
   could take a stance instead (17e).
 
 #### Allies
@@ -1097,16 +1119,18 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               breath, and the fatigue skills: Hardy, Quick feet, Hips not arms, Second wind), the weapon
                               branches and the third actions (18b: every weapon's, the skills that better one action,
                               who each reaches and what it leaves, the AI with them), the fighting styles (18c:
-                              the wall beside, the one foe, the open guard, the second blow, the AI's feint)
+                              the wall beside, the one foe, the open guard, the second blow, the AI's feint), two
+                              weapons (18d: each action with its own hand's numbers and skills, what follows)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
                               blow, it stays picked), what a hit leaves (a daze, a hooked shield, a shove) and a
-                              spearwall's blow in a real battle, four and seven action buttons fitting the
+                              spearwall's blow in a real battle, four, seven and nine action buttons fitting the
                               board's width, each with its icon, and the third actions played out in a second
                               battle (18b: staked, split, shaken, dented, answered, gone through, the Rain of
                               arrows aimed with a click and asked about friends) and the fighting styles in a third
-                              (18c: shoved, pushed off the wall, the wall that stands, swung round, feinted, read)
+                              (18c: shoved, pushed off the wall, the wall that stands, swung round, feinted, read; 18d: the
+                              other hand, the whirl)
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed, the places' painted pictures)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,

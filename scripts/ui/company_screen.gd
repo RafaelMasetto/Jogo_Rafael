@@ -705,6 +705,8 @@ func _build_stash(m: Combatant) -> Control:
 		var replaced := GameData.item_name(current) if current != "" else tr("nothing")
 		if GameData.is_two_handed(id) and m.has_shield():
 			replaced = tr("%s and the shield") % replaced
+		elif GameData.is_two_handed(id) and m.has_two_weapons():
+			replaced = tr("%s and %s") % [replaced, GameData.item_name(m.gear("left_hand"))]
 		text.add_child(UIStyle.wrapped_label(tr("replaces: %s") % replaced, 13, UIStyle.MUTED))
 		row.add_child(text)
 		var b := UIStyle.small_button(tr("Equip"), 100)
@@ -712,6 +714,14 @@ func _build_stash(m: Combatant) -> Control:
 		b.tooltip_text = m.equip_block_reason(id)
 		b.pressed.connect(_equip.bind(i))
 		row.add_child(b)
+		if m.can_hold_second() and GameData.fits_left_hand(id):  # step 18d
+			var left := UIStyle.small_button(tr("Left hand"), 100)
+			left.disabled = not m.can_equip(id, "left_hand")
+			left.tooltip_text = tr("%s wields a two-handed weapon: no hand left for another.") % m.display_name if left.disabled \
+				else tr("Wields it in the left hand, beside the other weapon. Replaces: %s.") \
+					% (GameData.item_name(m.gear("left_hand")) if m.gear("left_hand") != "" else tr("nothing"))
+			left.pressed.connect(_equip.bind(i, "left_hand"))
+			row.add_child(left)
 		list.add_child(row)
 	col.add_child(scroll)
 	return col
@@ -731,8 +741,8 @@ static func _item_icon(id: String, size := 32) -> Control:
 
 # ------------------------------------------------------------------ actions
 
-func _equip(stash_index: int) -> void:
-	Game.equip_from_stash(Game.company[selected], stash_index)
+func _equip(stash_index: int, in_slot := "") -> void:
+	Game.equip_from_stash(Game.company[selected], stash_index, in_slot)
 	_rebuild()
 
 

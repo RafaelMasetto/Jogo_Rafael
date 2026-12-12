@@ -378,6 +378,36 @@ func _test_fighting_styles() -> void:
 	us.read_hit = 0
 	await _until(func(): await _battle._resolve_attack(foe, us), func(): return us.read_hit >= GameData.READ_MAX)
 	_check(us.read_hit == GameData.READ_MAX and _battle.style_hit(us, us.cell) == 30, "each miss read: +10 to hit, up to +30")
+	# Two weapons (step 18d): the other hand follows, the axe that fells swings on, the whirl strikes with both.
+	us.data.set_gear("left_hand", "axe")
+	us.data.skills = ["other_hand_follows"]
+	us.cooldowns = {}
+	foe.data.hp = 500
+	reset.call()
+	var told := func(text: String) -> int: return _battle.hud._log.get_parsed_text().count(text)
+	var before: int = told.call("other hand follows")
+	us.ap = 9
+	us.fatigue = 0
+	await _battle.perform_attack(us, foe)
+	_check(told.call("other hand follows") == before + 1 and us.ap == 5, "after the Slash the axe follows, for no AP")
+	await _battle.use_ability(us, "chop", foe)
+	_check(told.call("other hand follows") == before + 2 and us.ap == 0, "after the Chop, for the axe's 5 AP, the sword")
+	_check(us.data.hand == "" and us.data.forced_hand == "" and us.blow_share == 1.0, "and everything is back as it was")
+	us.data.skills = ["carry_through"]
+	us.carried = false
+	_place(other, Vector2i(4, 1))
+	await _until(func():
+		us.carried = false
+		foe.data.hp = 1
+		await _battle._resolve_attack(us, foe), func(): return not foe.is_alive())
+	_check(not us.carried, "a kill with the sword does not carry the axe through")
+	us.data.skills = ["whirl_of_steel"]
+	other.data.hp = 500
+	us.ap = 9
+	us.cooldowns = {}
+	var blows: int = told.call(other.data.display_name)
+	await _battle.use_ability(us, "whirl_of_steel")
+	_check(us.ap == 3 and told.call(other.data.display_name) >= blows + 2, "the whirl strikes the one beside with both weapons")
 	_battle.queue_free()
 	await get_tree().process_frame
 
@@ -667,6 +697,8 @@ func _test_four_abilities_fit() -> void:
 		# Step 17b, and the third action since 18b: the most a fighter holds, a sword, a shield, the War cry and the breath:
 		# seven buttons still fit.
 		var five := ["slash", "parry", "answering_steel", "shield_wall", "shield_shove", "war_cry", "catch_breath"]
+		# Step 18d: two weapons with both third actions, the whirl, the War cry and the breath: nine, in smaller buttons.
+		var nine := ["slash", "parry", "answering_steel", "chop", "hook_shield", "make_kindling", "whirl_of_steel", "war_cry", "catch_breath"]
 		var wide: Array = []
 		for i in five.size():
 			var label := tr(str(GameData.ACTIONS[five[i]]["short"]))
@@ -676,5 +708,13 @@ func _test_four_abilities_fit() -> void:
 		await get_tree().process_frame
 		var room_needed: float = hud._bottom_bar.get_combined_minimum_size().x
 		_check(room_needed <= hud.bar_width + 1.0, "seven action buttons fit the bottom bar, as wide as the board, in %s (%d of %d)" % [lang, room_needed, hud.bar_width])
+		var crowd: Array = nine.map(func(id):
+			var label := tr(str(GameData.ACTIONS[id]["short"]))
+			return {"id": id, "name": label, "short": label, "ap": 4, "desc": "", "reason": "", "item": ""})
+		hud.set_abilities(crowd)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		room_needed = hud._bottom_bar.get_combined_minimum_size().x
+		_check(room_needed <= hud.bar_width + 1.0, "nine action buttons fit too, in %s (%d of %d)" % [lang, room_needed, hud.bar_width])
 	Engine.time_scale = speed
 	Loc.set_language("en", false)

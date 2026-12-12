@@ -49,6 +49,8 @@ var rimmed := false
 var opened := false
 var wall_kept := false
 var read_hit := 0
+## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
+var blow_share := 1.0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
 ## counted down at the start of each of its turns), and the attack the player picked for it, which stays picked
 ## from one turn to the next ("" = none yet).

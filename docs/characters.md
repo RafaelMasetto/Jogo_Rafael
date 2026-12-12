@@ -234,6 +234,11 @@ and Precise strikes adds damage (so that one is done here, not in 18f, with the 
 strikes from behind the Wall through *The wall stands*: the wall stays up for its fatigue each turn, with no AP, until they
 move.
 
+**Two weapons, built in 18d** (2026-12-12), as settled above, the table in the README: the left weapon's actions on the bar
+come with any skill of the branch (so no skill of it is wasted without the first), tier 2 is the 30% free blow, tier 5 makes
+it 50%, tier 6 is the second enemy, tier 8 the whirl, **Whirl of steel**. The free blow's share is taken after armour, or it
+would do nothing against any.
+
 ### Draft: skills that give actions
 
 Each an action on the bar, with AP, fatigue (step 19) and maybe a wait. Branches are first guesses.

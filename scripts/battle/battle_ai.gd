@@ -117,7 +117,7 @@ func best_action(unit: BattleUnit) -> Array:
 		if kind == "around":
 			var total := 0.0
 			for e in targets:
-				total += action_score(unit, e, id)
+				total += action_score(unit, e, id) * (2.0 if id == "whirl_of_steel" else 1.0)  # step 18d: both weapons
 			if (total - price) / ap > best_value:
 				best_value = (total - price) / ap
 				best = [id, null]
@@ -138,6 +138,9 @@ func best_action(unit: BattleUnit) -> Array:
 			var second := battle.second_target(unit, e) if Battle.is_plain(id) else null  # step 18c: Two at a swing
 			if second != null:
 				worth += action_score(unit, second, id)
+			var after := battle.following_odds(unit, e, id)  # step 18d: the other hand's blow
+			if not after.is_empty():
+				worth += after[0] / 100.0 * (after[1].x + after[1].y) / 2.0
 			var value := (worth - price) / ap
 			if value > best_value:
 				best_value = value

@@ -70,7 +70,10 @@ extends RefCounted
 ## saved on the tree of before gets every skill point back and draws a new pool (GameData.SKILL_TREE_VERSION 3, as in v30).
 ## v35: the fighting styles' branches of eight tiers (step 18c), as v34: every skill point back, a new pool
 ## (GameData.SKILL_TREE_VERSION 4).
-const SAVE_VERSION := 35
+## v36: a weapon in the left hand ("equipment", "left_hand": an older build would drop it) and the Two weapons branch (step
+## 18d, GameData.SKILL_TREE_VERSION 5): every skill point back and a new pool, as v34. Whoever comes back without the skill
+## for the weapon in their left hand finds it in the stash.
+const SAVE_VERSION := 36
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

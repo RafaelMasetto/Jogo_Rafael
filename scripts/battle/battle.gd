@@ -712,7 +712,7 @@ func _strike(target: BattleUnit) -> void:
 		await use_ability(current, id, target)
 		_after_player_action()
 		return
-	if not is_plain(id):
+	if not is_main_blow(current, id):
 		hud.set_hint(tr("%s cannot reach them from here.") % GameData.action_name(id))
 		return
 	var plan := strike_plan(current, target)
@@ -778,7 +778,7 @@ func strike_targets(u: BattleUnit) -> Array:
 	var now: Array = []
 	var later: Array = []
 	var id := u.picked if u != null and u.data.action_ids().has(u.picked) else ""
-	if id != "" and not is_plain(id):
+	if id != "" and not is_main_blow(u, id):
 		for e in ability_targets(u, id):
 			now.append([e, ability_chance(u, id, e)])
 		now.sort_custom(func(a, b): return a[1] > b[1])
@@ -922,7 +922,7 @@ func _refresh_player_view() -> void:
 	var id := picked_action()
 	if is_area(id) and can_use_ability(current, id):
 		move_cells = []  # step 18b: with a tile to aim at, a click shoots, it does not walk
-	if id != "" and not is_plain(id):
+	if id != "" and not is_main_blow(current, id):
 		if ability_ap(current, id) <= current.ap:
 			attack_cells = ability_targets(current, id).map(func(e): return e.cell)
 	else:
@@ -1023,7 +1023,7 @@ func _update_hover() -> void:
 			tip = _area_tooltip(current, id, cell)
 			if in_range(current, cell, current.cell):
 				area = area_cells(cell)
-		elif hovered != null and hovered.team != current.team and id != "" and not is_plain(id):
+		elif hovered != null and hovered.team != current.team and id != "" and not is_main_blow(current, id):
 			tip = _action_tooltip(current, id, hovered)  # step 17a: the picked action's odds
 		elif hovered != null and hovered.team != current.team:
 			var plan := {} if can_attack(current, hovered, current.cell) else strike_plan(current, hovered)
@@ -1113,6 +1113,9 @@ func _action_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 				lines.append(tr("They feel no fear: a hit only hurts."))
 			else:
 				lines.append(tr("After a hit, %d%% to keep their nerve.") % morale_chance(target, GameData.NERVE_BONUS))
+	var after := following_odds(u, target, id)  # step 18d
+	if not after.is_empty():
+		lines.append(tr("The other hand follows: %d%% to hit, %d-%d damage") % [after[0], after[1].x, after[1].y])
 	for e in behind(u, target, id):
 		lines.append(tr("Behind them: %s, %d%% to hit if the bolt goes through") % [e.data.display_name, through_chance(u, id, target, e)])
 	var reason := ability_block_reason(u, id)
@@ -1215,6 +1218,9 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 	if damage_mult(attacker, target) > 1.0:
 		dmg_line += "  " + tr("Mercy stroke!")
 	lines.append(dmg_line)
+	var after := following_odds(attacker, target, "")  # step 18d
+	if not after.is_empty():
+		lines.append(tr("The other hand follows: %d%% to hit, %d-%d damage") % [after[0], after[1].x, after[1].y])
 	var second := second_target(attacker, target)  # step 18c: Two at a swing
 	if second != null:
 		lines.append(tr("And on into %s: %d%% to hit") % [second.data.display_name, clampi(hit_chance(attacker, second, attacker.cell) + GameData.SECOND_FOE_HIT, 5, 95)])
@@ -1349,7 +1355,10 @@ func action_fatigue(u: BattleUnit, id: String) -> int:
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
 	if a.has("fatigue"):
 		return maxi(0, int(a["fatigue"]) + int(u.data.act_mod(id, "fatigue")))  # step 18c: Strapped tight
-	return u.data.blow_fatigue() + int(a.get("fatigue_extra", 0))
+	var was := u.data.hold(id)
+	var cost := u.data.blow_fatigue() + int(a.get("fatigue_extra", 0))
+	u.data.hand = was
+	return cost
 
 
 ## What the weapon's plain blow costs "u" in fatigue.
@@ -1472,6 +1481,8 @@ func surround_bonus(attacker: BattleUnit, target: BattleUnit, at_cell := NO_CELL
 		var other := unit_at(tcell + dir)
 		if other != null and other != attacker and other.team == attacker.team and not other.is_fleeing() and not other.data.is_object():
 			allies += 1
+	if target.data.knows("eyes_on_both_sides"):
+		allies = maxi(0, allies - 1)  # step 18d: the second enemy is watched too
 	return allies * 10
 
 
@@ -1489,6 +1500,13 @@ func cover_count(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, 
 ## "free": it is a free attack (zone of control or retreat), which has its own skills.
 ## "action": the action it is (step 17b): its "hit", and whether it ignores the shield.
 func hit_chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, at_cell := NO_CELL, free := false, action := "") -> int:
+	var was := attacker.data.hold(action)  # step 18d: the hand it comes from
+	var chance := _chance(attacker, target, from_cell, at_cell, free, action)
+	attacker.data.hand = was
+	return chance
+
+
+func _chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, at_cell: Vector2i, free: bool, action: String) -> int:
 	var tcell := target.cell if at_cell == NO_CELL else at_cell
 	var w := attacker.data.weapon()
 	var ranged: bool = w["ranged"]
@@ -1635,7 +1653,9 @@ func damage_mult(attacker: BattleUnit, target: BattleUnit) -> float:
 
 ## Damage of a blow (x = minimum, y = maximum), with armor already subtracted; of that action, if one is given.
 func damage_range(attacker: BattleUnit, target: BattleUnit, action := "") -> Vector2i:
+	var was := attacker.data.hold(action)
 	var raw := attacker.data.weapon_damage()
+	attacker.data.hand = was
 	return Vector2i(_damage_after_armor(attacker, target, raw.x, action), _damage_after_armor(attacker, target, raw.y, action))
 
 
@@ -1645,13 +1665,18 @@ func _damage_after_armor(attacker: BattleUnit, target: BattleUnit, raw: int, act
 	var a: Dictionary = GameData.ACTIONS.get(action, {})
 	# Step 18b: what their skills add to this action, and to blows against light or heavy armor.
 	var d := attacker.data
+	var was := d.hold(action)
 	raw += int(d.act_mod(action, "add")) + d.skill_mod("heavy_damage" if target.data.armor_type() == "heavy" else "light_damage")
 	var pierce := d.armor_pierce() + int(d.act_mod(action, "pierce"))
 	var armor := 0 if a.get("ignores_armor", false) else maxi(0, target.armor_now() - pierce)
 	var mult := damage_mult(attacker, target) * (float(a.get("damage", 1.0)) + d.act_mod(action, "damage"))
 	if a.get("mercy", false):
 		mult *= GameData.MERCY_DAMAGE if is_helpless(attacker, target) else GameData.MERCY_WEAK
-	return maxi(1, int(round(raw * mult)) - armor)
+	d.hand = was
+	var dealt := int(round(raw * mult)) - armor
+	if attacker.blow_share != 1.0:
+		dealt = int(round(dealt * attacker.blow_share))  # step 18d: the other hand's free blow
+	return maxi(1, dealt)
 
 
 ## Step 18b: is the target helpless for a Last kindness: reeling, staked to the ground, or below MERCY_BELOW of its Health
@@ -1721,7 +1746,7 @@ func path_risk(unit: BattleUnit, path: Array) -> Dictionary:
 				continue
 			if not risky.has(step):
 				risky.append(step)
-			var chance := hit_chance(e, unit, e.cell, step, true)
+			var chance := hit_chance(e, unit, e.cell, step, true, "thrust" if e.data.hand_of("thrust") == "left_hand" else "")
 			threats.append([e, chance])
 			damage += p_pass * chance / 100.0 * expected_damage(e, unit)
 			p_pass *= 1.0 - chance / 100.0
@@ -1735,7 +1760,15 @@ func path_risk(unit: BattleUnit, path: Array) -> Dictionary:
 func spearwall_threats(unit: BattleUnit, from: Vector2i, to: Vector2i) -> Array:
 	return enemies_of(unit).filter(func(e): return (e.spearwall or (e.spearwall_struck.is_empty() and e.data.knows("hedge_of_points"))) \
 		and exerts_zoc(e) and not e.spearwall_struck.has(unit) \
-		and reaches(e, to, e.cell) and not reaches(e, from, e.cell))
+		and _spear_reaches(e, to) and not _spear_reaches(e, from))
+
+
+## Step 18d: whether the hand that holds the spear reaches the tile.
+func _spear_reaches(u: BattleUnit, cell: Vector2i) -> bool:
+	var was := u.data.hold("thrust")
+	var yes := reaches(u, cell, u.cell)
+	u.data.hand = was
+	return yes
 
 
 # --- previews (what the player sees before acting)
@@ -1948,7 +1981,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 					break
 				e.spearwall_struck.append(unit)
 				_float_text(e, tr("Levelled spear!") if e.spearwall else tr("Hedge of points!"), Color(0.85, 0.9, 1.0), 26.0)
-				if await free_attack(e, unit):
+				if await free_attack(e, unit, e.data.hand_of("thrust")):
 					stopped = true
 					break
 	if flying and unit.is_alive():
@@ -1974,6 +2007,7 @@ func perform_attack(attacker: BattleUnit, target: BattleUnit) -> void:
 	if second != null and units.has(second) and second.is_alive() and attacker.is_alive() and reaches(attacker, second.cell, attacker.cell):
 		hud.log_message(tr("The swing goes on into %s.") % _name_bb(second))
 		await _resolve_attack(attacker, second, false, GameData.SECOND_FOE_HIT)
+	await _other_hand(attacker, target, "")  # step 18d
 	if _ai_turn and attacker == current:
 		for u in units:
 			u.set_highlighted(u == _queue_hover)
@@ -2003,17 +2037,76 @@ func _attack_beat(attacker: BattleUnit, target: BattleUnit) -> void:
 
 ## Free attack (zone of control or retreat): costs the attacker no AP.
 ## Returns true if it hit.
-func free_attack(attacker: BattleUnit, target: BattleUnit) -> bool:
+func free_attack(attacker: BattleUnit, target: BattleUnit, hand := "right_hand") -> bool:
 	_float_text(attacker, tr("Free attack!"), Color(1.0, 0.78, 0.35), 26.0)
 	hud.log_message(tr("%s strikes at %s's open guard.") % [_name_bb(attacker), _name_bb(target)])
-	return await _resolve_attack(attacker, target, true)
+	return await _blow_with(attacker, target, hand, true)
+
+
+## Step 18d: a blow of that hand's weapon, whatever the other holds. "share": how much of its damage.
+func _blow_with(u: BattleUnit, target: BattleUnit, hand: String, free := false, action := "", share := 1.0) -> bool:
+	var was := u.data.forced_hand
+	var was_share := u.blow_share
+	u.data.forced_hand = hand
+	u.blow_share = share
+	var hit := await _resolve_attack(u, target, free, 0, action)
+	u.data.forced_hand = was
+	u.blow_share = was_share
+	return hit
+
+
+## Step 18d: how much of its damage the hand that did not strike does after an attack: 0 without the skills or a second weapon.
+func other_hand_share(u: BattleUnit) -> float:
+	if u.data.knows("no_lesser_hand"):
+		return GameData.OTHER_HAND_SHARE_MORE
+	return GameData.OTHER_HAND_SHARE if u.data.knows("other_hand_follows") else 0.0
+
+
+## Step 18d: the hand that would follow an attack of this action at that target, or "": the other weapon's, if it reaches.
+func following_hand(u: BattleUnit, target: BattleUnit, action: String) -> String:
+	if other_hand_share(u) <= 0.0 or str(GameData.ACTIONS.get(action, {}).get("kind", "attack")) != "attack":
+		return ""
+	var other := "left_hand" if u.data.hand_of(action) == "right_hand" else "right_hand"
+	var was := u.data.hand
+	u.data.hand = other
+	var yes := reaches(u, target.cell, u.cell)
+	u.data.hand = was
+	return other if yes else ""
+
+
+## Step 18d: the chance and the damage of the blow that would follow: [chance, Vector2i], or [] if none does.
+func following_odds(u: BattleUnit, target: BattleUnit, action: String) -> Array:
+	var hand := following_hand(u, target, action)
+	if hand == "":
+		return []
+	u.data.forced_hand = hand
+	u.blow_share = other_hand_share(u)
+	var odds := [hit_chance(u, target, u.cell), damage_range(u, target)]
+	u.data.forced_hand = ""
+	u.blow_share = 1.0
+	return odds
+
+
+## Step 18d: the other hand's free blow after an attack, hit or miss, at the same enemy if it still stands in reach.
+func _other_hand(u: BattleUnit, target: BattleUnit, action: String) -> void:
+	if not u.is_alive() or not units.has(u) or not units.has(target) or not target.is_alive():
+		return
+	var hand := following_hand(u, target, action)
+	if hand == "":
+		return
+	hud.log_message(tr("%s's other hand follows.") % _name_bb(u))
+	await _blow_with(u, target, hand, false, "", other_hand_share(u))
 
 
 ## Rolls the hit, animates, applies damage, XP and morale. Returns true if it hit.
 ## "bonus": added to the chance, still within 5 to 95%. "action": the action it is (step 17b): its chance and
 ## damage, and what a hit does besides (on_hit); one with "no_damage" (a Sweep, a Shove) only does that.
 func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bonus := 0, action := "") -> bool:
+	var was := attacker.data.hold(action)  # step 18d: the hand that strikes, and what it strikes with
+	var hand := attacker.data.hand
 	var w := attacker.data.weapon()
+	var raw := attacker.data.weapon_damage()
+	attacker.data.hand = was
 	var a: Dictionary = GameData.ACTIONS.get(action, {})
 	var chance := hit_chance(attacker, target, attacker.cell, NO_CELL, free, action)
 	if bonus != 0:
@@ -2040,7 +2133,6 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		await _on_hit_effect(attacker, target, str(a.get("on_hit", "")))
 		await _style_on_hit(attacker, target, action, free)
 	elif hit:
-		var raw := attacker.data.weapon_damage()
 		var dmg := _damage_after_armor(attacker, target, rng.randi_range(raw.x, raw.y), action)
 		var dealt := mini(dmg, target.data.hp)
 		var heavy := is_heavy_blow(target, dmg)
@@ -2068,11 +2160,11 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			_float_text(target, Loc.tg("Killed!", target.data.is_female()), Color(1.0, 0.3, 0.25), 26.0)
 			hud.log_message("%s [color=#ff8a70]%s[/color]" % [whom, tr("is down!")])
 			await _kill_unit(target)
-			_mastery_on_hit(attacker, target)
-			await _carry_through(attacker)
+			_mastery_on_hit(attacker, target, hand)
+			await _carry_through(attacker, hand)
 		else:
 			await target.play_hurt(heavy)
-			_mastery_on_hit(attacker, target)
+			_mastery_on_hit(attacker, target, hand)
 			var effect := str(a.get("on_hit", ""))
 			# Break their nerve rolls once, the action's own roll, not the wound's besides.
 			if target.data.hp * 2 < target.data.max_hp and not target.data.has_trait("stubborn") and effect != "nerve":
@@ -2155,7 +2247,9 @@ func can_swing_round(u: BattleUnit, target: BattleUnit) -> bool:
 
 ## Step 18b: what the weapon masteries get from a hit: Sword song's Defense, Knife and smoke's open way out, a dent in the
 ## armor of a target still standing (Dent the plate).
-func _mastery_on_hit(attacker: BattleUnit, target: BattleUnit) -> void:
+func _mastery_on_hit(attacker: BattleUnit, target: BattleUnit, hand: String) -> void:
+	var was := attacker.data.hand
+	attacker.data.hand = hand  # step 18d: the masteries of the weapon that struck
 	if attacker.data.knows("sword_song"):
 		attacker.song = mini(GameData.SONG_MAX, attacker.song + GameData.SONG_DEFENSE)
 	if attacker.data.knows("knife_and_smoke"):
@@ -2164,11 +2258,16 @@ func _mastery_on_hit(attacker: BattleUnit, target: BattleUnit) -> void:
 		target.dents += 1
 		target.queue_redraw()
 		hud.log_message(tr("%s's armor is dented: %d left.") % [_name_bb(target), target.armor_now()])
+	attacker.data.hand = was
 
 
 ## Step 18b: Carry through (axes): once a turn, after bringing someone down, a free attack on the weakest enemy next to them.
-func _carry_through(u: BattleUnit) -> void:
-	if u.carried or not u.is_alive() or not units.has(u) or u.is_fleeing() or not u.data.knows("carry_through"):
+func _carry_through(u: BattleUnit, hand: String) -> void:
+	var was := u.data.hand
+	u.data.hand = hand
+	var can := u.data.knows("carry_through")
+	u.data.hand = was
+	if u.carried or not u.is_alive() or not units.has(u) or u.is_fleeing() or not can:
 		return
 	var near := _adjacent_enemies(u, u.cell)
 	if near.is_empty():
@@ -2177,7 +2276,7 @@ func _carry_through(u: BattleUnit) -> void:
 	u.carried = true
 	_float_text(u, tr("Carry through!"), Color(1.0, 0.82, 0.45), 26.0)
 	hud.log_message(tr("%s's axe swings on into %s.") % [_name_bb(u), _name_bb(near[0])])
-	await _resolve_attack(u, near[0], true)
+	await _blow_with(u, near[0], hand, true)
 
 
 ## Step 18b: a blow has missed "u", who holds Answering steel: a free attack back, if the sword reaches. The stance is then
@@ -2191,7 +2290,7 @@ func _answer(u: BattleUnit, foe: BattleUnit) -> void:
 		u.queue_redraw()
 	_float_text(u, tr("Answering steel!"), Color(0.85, 0.9, 1.0), 26.0)
 	hud.log_message(tr("%s answers the miss with steel.") % _name_bb(u))
-	await _resolve_attack(u, foe, true)
+	await _blow_with(u, foe, u.data.hand_of("answering_steel"), true)
 
 
 ## What an action's hit does besides its damage (step 17b, GameData.ACTIONS "on_hit"), on a target still standing.
@@ -2338,7 +2437,7 @@ func abilities_for(u: BattleUnit) -> Array:
 		var a: Dictionary = GameData.ACTIONS[id]
 		list.append({"id": id, "name": tr(str(a["name"])), "short": tr(str(a["short"])), "ap": ability_ap(u, id),
 			"target": ability_needs_target(id), "desc": action_desc(u, id),
-			"item": u.data.gear("right_hand") if a.get("plain", false) else ""})
+			"item": u.data.gear(u.data.hand_of(id)) if a.get("plain", false) else ""})
 	return list
 
 
@@ -2379,6 +2478,8 @@ func action_desc(u: BattleUnit, id: String) -> String:
 					% [roundi(100.0 * u.data.act_mod(id, "damage")), int(u.data.act_mod(id, "pierce"))]
 		"sweep":
 			text = tr("Sweeps the legs of an enemy next to them: no damage, but a hit costs them %d AP on their next turn.") % ap_lost(u, id)
+		"whirl_of_steel":
+			text = tr("Both weapons strike every enemy next to them, one after the other, each at %d%% less to hit.") % -action_hit(u, id)
 		"by_the_collar":
 			text = tr("Grabs an enemy next to them with the free hand and swings them round: no damage, but a hit trades their places and costs the target %d AP on their next turn.") % GameData.DAZE_AP
 		"false_blow":
@@ -2409,8 +2510,15 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Ends the turn and gets back %d fatigue at once, besides the %d that comes back at the start of each turn. Each enemy next to them gets a free attack first.") % [GameData.CATCH_BREATH_RECOVERY, u.data.turn_fatigue_recovery()]
 		_:
 			if a.get("plain", false):
+				var was := u.data.hold(id)
 				var raw := u.data.weapon_damage() + Vector2i.ONE * int(u.data.act_mod(id, "add"))
+				u.data.hand = was
 				text = tr("Their weapon's own blow: %d-%d damage.") % [raw.x, raw.y]
+				if not is_main_blow(u, id):
+					text += " " + tr("With the left hand, from where they stand.")
+	var share := other_hand_share(u)
+	if share > 0.0 and str(a.get("kind", "")) == "attack":  # step 18d
+		text += " " + tr("The other hand follows with %d%% of its damage, if it reaches.") % roundi(share * 100.0)
 	if action_cooldown(u, id) > 1:  # 1: ready again on the next turn
 		text += " " + tr("Then waits %d turns.") % action_cooldown(u, id)
 	elif action_cooldown(u, id) == 1:
@@ -2445,7 +2553,10 @@ func ability_ap(u: BattleUnit, id: String) -> int:
 	var less := int(u.data.act_mod(id, "ap"))  # step 18b: a skill that makes this action cheaper
 	if a.has("ap"):
 		return maxi(0, int(a["ap"]) + less)
-	return maxi(1, u.data.attack_ap() + int(a.get("ap_extra", 0)) + less)
+	var was := u.data.hold(id)
+	var ap := maxi(1, u.data.attack_ap() + int(a.get("ap_extra", 0)) + less)
+	u.data.hand = was
+	return ap
 
 
 ## Actions that need a target picked on the board: the attacks, and since step 18b a tile (is_area).
@@ -2516,9 +2627,22 @@ static func is_plain(id: String) -> bool:
 	return bool(GameData.ACTIONS.get(id, {}).get("plain", false))
 
 
+## Step 18d: whether it is the right hand's plain blow, the only one that walks to its target (a left hand's strikes from
+## where they stand, like the special attacks).
+func is_main_blow(u: BattleUnit, id: String) -> bool:
+	return is_plain(id) and (u == null or u.data.hand_of(id) == "right_hand")
+
+
 ## Who an action can be used on now, from where they stand: an attack of the weapon's reach any enemy it reaches;
 ## one "adjacent" (Shield bash) or one "around" (Roundhouse) the enemies next to them.
 func ability_targets(u: BattleUnit, id: String) -> Array:
+	var was := u.data.hold(id)
+	var found := _targets_of(u, id)
+	u.data.hand = was
+	return found
+
+
+func _targets_of(u: BattleUnit, id: String) -> Array:
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
 	match str(a.get("kind", "")):
 		"attack":
@@ -2554,7 +2678,7 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 			return tr("Needs the War Cry skill.")
 		if GameData.SHIELD_ACTIONS.has(id):
 			return tr("Needs a shield.")
-		if GameData.THIRD_ACTIONS.get(u.data.weapon_family(), "") == id:
+		if u.data._hand_brings("right_hand", id) or u.data._hand_brings("left_hand", id):
 			return tr("Needs the skill %s.") % GameData.skill_name(id)
 		return tr("Not with what they hold.")
 	var a: Dictionary = GameData.ACTIONS[id]
@@ -2619,7 +2743,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			return
 	elif ability_needs_target(id) and not ability_targets(u, id).has(target):
 		return
-	if is_plain(id):
+	if is_main_blow(u, id):
 		await perform_attack(u, target)
 		return
 	var a: Dictionary = GameData.ACTIONS[id]
@@ -2675,7 +2799,12 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			if a["kind"] == "around":
 				for e in ability_targets(u, id):
 					if units.has(e) and e.is_alive() and u.is_alive() and BattleGrid.manhattan(e.cell, u.cell) == 1:
-						await _resolve_attack(u, e, false, 0, id)
+						if id == "whirl_of_steel":  # step 18d: one weapon, then the other
+							await _blow_with(u, e, "right_hand", false, id)
+							if units.has(e) and e.is_alive() and u.is_alive() and BattleGrid.manhattan(e.cell, u.cell) == 1:
+								await _blow_with(u, e, "left_hand", false, id)
+						else:
+							await _resolve_attack(u, e, false, 0, id)
 			elif a["kind"] == "area":
 				for e in area_targets(u, cell):
 					if units.has(e) and e.is_alive() and u.is_alive():
@@ -2689,6 +2818,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 					hud.log_message(tr("The bolt goes on to %s.") % _name_bb(e))
 					var gone := through_chance(u, id, target, e) - hit_chance(u, e, u.cell, NO_CELL, false, id)
 					through = await _resolve_attack(u, e, false, gone, id)
+				await _other_hand(u, target, id)  # step 18d
 	if beat:
 		for o in units:
 			o.set_highlighted(o == _queue_hover)

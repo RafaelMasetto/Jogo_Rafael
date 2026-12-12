@@ -1422,7 +1422,8 @@ const WEAPON_FAMILIES := {
 ## A branch's "when" says what turns its skills' "mods" on:
 ##   a weapon family or a list of them (wielding that type of weapon), "light" / "heavy" (wearing that body armor;
 ##   none counts as light), "shield" (carrying one) or "" (always).
-##   (step 18c) "two_handed" (a two-handed melee weapon), "free_hand" (a one-handed melee weapon, the other hand empty).
+##   (step 18c) "two_handed" (a two-handed melee weapon), "free_hand" (a one-handed melee weapon, the other hand empty),
+##   (step 18d) "two_weapons" (one in each hand).
 ## "group" places the branch on the tree screen; "hint" is its tooltip.
 const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
 ## Step 18a: the tree's shape. A recruit draws POOL_BRANCHES_RANGE whole basic branches (their background's
@@ -1431,7 +1432,7 @@ const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
 ## whose skills were learned on an older tree gets every point back and draws a new pool (Combatant.reset_skills).
 const POOL_BRANCHES_RANGE := [3, 5]
 const POOL_SUGGESTED_WEIGHT := 3
-const SKILL_TREE_VERSION := 4
+const SKILL_TREE_VERSION := 5
 const SKILL_GROUPS := {"weapons": "Weapons", "styles": "Fighting styles", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
 const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
@@ -1446,6 +1447,7 @@ const SKILL_BRANCHES := {
 	"shield_and_steel": {"name": "Shield and steel", "group": "styles", "when": "shield", "icon": "shield_bash", "hint": "Weapon and shield together, attack and defense both. Works while carrying a shield."},
 	"two_handed": {"name": "Two-handed", "group": "styles", "when": "two_handed", "hint": "Works while wielding a two-handed melee weapon (not a bow or a crossbow)."},
 	"duelist": {"name": "Free hand", "group": "styles", "when": "free_hand", "hint": "A one-handed weapon and nothing in the other hand: all for the attack. Works while wielding a one-handed melee weapon with no shield."},
+	"two_weapons": {"name": "Two weapons", "group": "styles", "when": "two_weapons", "icon": "parry", "hint": "Any skill of this branch teaches them to carry a one-handed weapon in the left hand too: its actions join the battle bar. Works while holding two weapons."},
 	"light_armor": {"name": "Light armor", "group": "armor", "when": "light", "hint": "Works in a gambeson, in leather or with no body armor."},
 	"heavy_armor": {"name": "Heavy armor", "group": "armor", "when": "heavy", "hint": "Works in chainmail or plate."},
 	"vanguard": {"name": "Vanguard", "group": "roles", "when": "", "hint": "The front line: takes the blows and holds the enemy. Always works."},
@@ -1606,6 +1608,15 @@ const SKILLS := {
 	"by_the_collar": {"branch": "duelist", "tier": 6, "name": "By the collar", "desc": "Opens the By the collar action: the free hand swings an enemy round, trading places with them, and costs them 2 AP on their next turn."},
 	"false_blow": {"branch": "duelist", "tier": 7, "name": "False blow", "desc": "Opens the False blow action: a feint that, on a hit, leaves the target's guard open; its defense counts for nothing against the next attack."},
 	"reads_the_arm": {"branch": "duelist", "tier": 8, "name": "Reads the arm", "desc": "Each blow that misses them gives +10 to hit until the end of their next turn, up to +30."},
+	# Two weapons (step 18d)
+	"one_in_each": {"branch": "two_weapons", "tier": 1, "name": "One in each hand", "desc": "With two weapons, +5 to hit with the plain blow of either.", "acts": {"plain": {"hit": 5}}},
+	"other_hand_follows": {"branch": "two_weapons", "tier": 2, "name": "The other hand follows", "desc": "After an attack with one weapon, the other strikes the same enemy for free, if it reaches: 30% of its damage."},
+	"crossed_steel": {"branch": "two_weapons", "tier": 3, "name": "Crossed steel", "desc": "With two weapons, +10 Defense.", "mods": {"defense": 10}},
+	"even_load": {"branch": "two_weapons", "tier": 4, "name": "Even load", "desc": "With two weapons, every attack costs 3 fatigue less.", "mods": {"blow_fatigue": -3}},
+	"no_lesser_hand": {"branch": "two_weapons", "tier": 5, "name": "No lesser hand", "desc": "The other hand's free blow does 50% of its damage instead of 30%, with or without The other hand follows."},
+	"eyes_on_both_sides": {"branch": "two_weapons", "tier": 6, "name": "Eyes on both sides", "desc": "With two weapons, a second enemy beside them gives no bonus for surrounding them; only a third does."},
+	"both_arms": {"branch": "two_weapons", "tier": 7, "name": "Both arms", "desc": "With two weapons, +2 damage with either.", "mods": {"damage": 2}},
+	"whirl_of_steel": {"branch": "two_weapons", "tier": 8, "name": "Whirl of steel", "desc": "Opens the Whirl of steel action: both weapons strike every enemy next to them, each at 10% less to hit."},
 	# Light armor
 	"dodge": {"branch": "light_armor", "tier": 1, "name": "Slip aside", "desc": "+5 Defense and +5 Ranged Def. in light armor.", "mods": {"defense": 5, "ranged_defense": 5}},
 	"light_step": {"branch": "light_armor", "tier": 3, "name": "Light step", "desc": "In light armor, the first tile they move each turn is free.", "mods": {"free_steps": 1}},
@@ -1772,6 +1783,9 @@ const LONE_FOE_DEFENSE := 10
 const LONE_FOE_HIT := 5
 const SECOND_FOE_HIT := -10
 const CRUSHING_AP := 1
+## Step 18d: what the other hand's free blow does, of its damage after armor (The other hand follows, No lesser hand).
+const OTHER_HAND_SHARE := 0.3
+const OTHER_HAND_SHARE_MORE := 0.5
 const READ_HIT := 10
 const READ_MAX := 30
 ## The heavy actions of two-handed weapons that Room to swing turns into a push.
@@ -1831,6 +1845,8 @@ const ACTIONS := {
 	# The free hand's (step 18c), each opened by the skill of the same id.
 	"by_the_collar": {"name": "By the collar", "short": "Collar", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "swing_round", "cooldown": 2, "fatigue": 8, "icon": "by_the_collar"},
 	"false_blow": {"name": "False blow", "short": "Feint", "kind": "attack", "reach": "weapon", "ap": 2, "hit": 20, "no_damage": true, "on_hit": "opened", "cooldown": 2, "fatigue": 5, "icon": "false_blow"},
+	# Two weapons' mastery (step 18d): both weapons at everyone around.
+	"whirl_of_steel": {"name": "Whirl of steel", "short": "Whirl", "kind": "around", "ap_extra": 2, "hit": -10, "cooldown": 3, "fatigue_extra": 12, "icon": "whirl_of_steel"},
 	# Stances: until their next turn, one at a time.
 	"shield_wall": {"name": "Shield Wall", "short": "Wall", "kind": "stance", "ap": SHIELD_WALL_AP, "fatigue": 10, "icon": "shield_wall"},
 	"parry": {"name": "Parry", "short": "Parry", "kind": "stance", "ap": 3, "fatigue": 8, "icon": "parry"},
@@ -1858,8 +1874,8 @@ const THIRD_ACTIONS := {
 }
 ## A shield's actions, unless the shield lists its own. (The Shield bash is the buckler's, when it comes in 17c.)
 const SHIELD_ACTIONS := ["shield_wall", "shield_shove"]
-## Skills that give an action, whose id they share: the free hand's (step 18c) and War cry.
-const SKILL_ACTIONS := ["by_the_collar", "false_blow", "war_cry"]
+## Skills that give an action, whose id they share: the free hand's (step 18c), the Whirl of steel (18d) and War cry.
+const SKILL_ACTIONS := ["by_the_collar", "false_blow", "whirl_of_steel", "war_cry"]
 ## Step 12f's technique skills, gone with step 17a (their actions came to the gear): whoever had learned one gets
 ## its skill point back when the save loads (Combatant.from_dict).
 const RETIRED_SKILLS := ["aimed_shot", "shield_bash", "wide_swing"]
@@ -2003,6 +2019,11 @@ static func sell_price(id: String) -> int:
 ## Weapon that takes both hands (no shield allowed).
 static func is_two_handed(id: String) -> bool:
 	return bool(WEAPONS.get(id, {}).get("two_handed", false))
+
+
+## Step 18d: a weapon that can go in the left hand: one-handed, for melee, nobody's own fangs or fists.
+static func fits_left_hand(id: String) -> bool:
+	return WEAPONS.has(id) and not is_two_handed(id) and not bool(WEAPONS[id].get("ranged", false)) and not is_natural(id)
 
 
 ## "; actions: Slash, Parry" for an item that brings actions (step 17b), "" for one that brings none.
@@ -2427,7 +2448,7 @@ const BACKGROUNDS := {
 		"prowess": {"melee_skill": 3, "melee_defense": 2, "endurance": 2},
 		"endurance": [95, 110], "pool_branches": 4, "price": 100,
 		"right_hand": "axe", "chest": "leather_armor", "head": "hood",
-		"branches": ["axes", "light_armor", "skirmisher"],
+		"branches": ["axes", "two_weapons", "skirmisher"],
 		"where": {"village": 1, "town": 1, "city": 1}, "regions": ["north"],
 	},
 	"turncloak": {

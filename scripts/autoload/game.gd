@@ -818,20 +818,23 @@ func hire(town: Town, index: int) -> void:
 
 ## Puts an item from the stash on a mercenary; what they were using goes back to the stash.
 ## Wielding a two-handed weapon also sends the shield to the stash.
-func equip_from_stash(merc: Combatant, stash_index: int) -> bool:
+## "in_slot": "left_hand" for a second weapon (step 18d).
+func equip_from_stash(merc: Combatant, stash_index: int, in_slot := "") -> bool:
 	if stash_index < 0 or stash_index >= stash.size():
 		return false
 	var item_id: String = stash[stash_index]
-	if not merc.can_equip(item_id):
+	if not merc.can_equip(item_id, in_slot):
 		return false
+	var second := merc.has_two_weapons()
 	var old_shield := merc.gear("left_hand")
 	stash.remove_at(stash_index)
-	var old := merc.equip(item_id)
+	var old := merc.equip(item_id, in_slot)
 	if old != "":
 		stash.append(old)
 	if old_shield != "" and merc.gear("left_hand") == "" and GameData.item_slot(item_id) == "right_hand":
 		stash.append(old_shield)
-		add_log(tr("%s put the shield away: the new weapon needs both hands.") % merc.display_name)
+		add_log((tr("%s put the second weapon away: the new one needs both hands.") if second \
+			else tr("%s put the shield away: the new weapon needs both hands.")) % merc.display_name)
 	return true
 
 
@@ -2504,6 +2507,9 @@ func apply_save_dict(d: Dictionary) -> bool:
 	for item_id in d.get("stash", []):
 		if GameData.item_slot(str(item_id)) != "":
 			stash.append(str(item_id))
+	for m in company:  # step 18d: a second weapon whose skill is gone (the tree was reworked since) waits in the stash
+		if m.has_two_weapons() and not m.can_hold_second():
+			stash.append(m.unequip("left_hand"))
 	game_over = company.is_empty()
 	return true
 

@@ -13,15 +13,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
 - **In progress:** nothing half done in the game code.
+- **Step 18d, two weapons, is done** (2026-12-12, save version 36): a one-handed weapon in the left hand, by the new branch
+  Two weapons. **Next: step 18e**, the skills that give actions. Worth a look in play: equipping the left hand from the
+  stash; a bar of up to nine actions; how the figure holds the second weapon (upright, in the far hand); whether two weapons
+  hold up against a shield.
 - **Step 18c, the fighting styles, is done** (2026-12-12, save version 35): Shields, Shield and steel, Two-handed and
-  Free hand (the old Duelist), eight tiers each, with two new actions (By the collar, False blow). **Next: step 18d**, two
-  weapons. Worth a look in play: a wall that stands and a wall that pushes back; trading places by the collar; whether a
+  Free hand (the old Duelist), eight tiers each, with two new actions (By the collar, False blow). Worth a look in play: a wall that stands and a wall that pushes back; trading places by the collar; whether a
   Free hand holds up without a shield.
 - **Step 18b, the weapon branches and the third actions, is done** (2026-12-12, save version 34): seven weapon branches of
   eight tiers, a third action per weapon type opened at level 7, the AI using them. Not painted yet: the seven actions'
-  icons, the Bows and Crossbows emblems, and 18c's two actions and Shield and steel emblem (12 so far, prompts ready in `art_source/gemini/action_icons_prompts.md`,
+  icons, the Bows and Crossbows emblems, 18c's two actions and Shield and steel emblem, and 18d's Whirl of steel and Two weapons emblem (14 so far, prompts ready in `art_source/gemini/action_icons_prompts.md`,
   *The third actions*); until then the buttons show names. **Not to paint yet** (the owner, 2026-12-12): wait until there are 16
-  icons, so four more from 18d-18e fill one 4x4 sheet. Worth a look in play: every company member of an old save has
+  icons, so two more from 18e fill one 4x4 sheet. Worth a look in play: every company member of an old save has
   their skill points back to spend; the tree's wider window; a Rain of arrows aimed at a tile, with a friend under it;
   whether the third actions and the masteries feel worth their levels (all numbers are first guesses, 18h balances).
 - **Step 22, our own identity** (2026-12-11, the owner's worry that the game is too like Battle Brothers; design
@@ -141,6 +144,22 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 18d: two weapons** (2026-12-12, save version 36; design in `docs/characters.md`, *Settled with the owner*; the table in
+  the README):
+  - **A weapon in the left hand** (`GameData.fits_left_hand`, `Combatant.can_hold_second`): one-handed, melee, for whoever knows
+    any skill of the new branch **Two weapons**. A *Left hand* button in the stash; a two-handed weapon sends both away.
+  - **Each action from its own hand** (`Combatant.hand_of`, `hold`): AP, fatigue, damage, reach and weapon skills are those of the
+    weapon it comes from, in the rules, the tooltips and the AI alike; the bar takes up to nine buttons.
+  - **The branch**: the other hand's free blow (30%, then 50%, after armour), +10 Defense, less fatigue, no surrounding bonus for
+    the second enemy, +2 damage, and the Whirl of steel, both weapons at everyone around. Reavers lean to it.
+  - On screen: the figures with painted layers hold the second weapon upright in the far hand (the old 16x20 drawings do not
+    show it); the side panel names the left hand's damage; the tooltips give the odds of the blow that follows.
+  - Enemies do not carry two weapons yet (18h).
+  - **Trial runs** (12 autoplay battles, bandits and orcs at strength 1, the company at level 1 with two weapons each and the
+    whole branch): no errors, all won, in 4.7 rounds on average; the other hand followed 125 times, the Whirl came 6 times.
+  - **Old saves**: `SKILL_TREE_VERSION` 5, every point back and a new pool; a second weapon with no skill for it goes to the stash.
+  - Tests: combat (`_test_two_weapons`), progression (`_test_second_weapon`: who may, the stash, saves), battle input (the other
+    hand, the whirl, nine buttons). Window shots of the tree, the company and the battle in both languages.
 - **Step 18c: the Shield branch and the style branches** (2026-12-12, save version 35; design in `docs/characters.md`, *Skills,
   the second look*; the table in the README):
   - **Four branches of eight tiers** in a group of their own, *Fighting styles*, working by what both hands hold
@@ -1526,8 +1545,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       actions** (every weapon type, and the weapons with their own lists);
     - ~~**18c. The Shield branch and the style branches**~~ Done (see *Done*, 2026-12-12): Shields (defence), Shield and steel (the
       mix), Two-handed, Free hand (the Duelist);
-    - **18d. Two weapons**: a weapon in the left hand, its actions on the bar, the 30% free blow, the Defense, the
-      second enemy with no surrounded penalty;
+    - ~~**18d. Two weapons**~~ Done (see *Done*, 2026-12-12): a weapon in the left hand, its actions on the bar, the 30% free blow,
+      the Defense, the second enemy with no surrounded penalty;
     - **18e. Skills that give actions**: Sidestep, Trade places, Rally, Taunt, Brace, First aid (War cry reworked);
     - **18f. The role branches**: the skills that copy each other made different;
     - **18g. The background and race skills**, one by one with the owner (the out-of-battle ones wait for the

@@ -171,8 +171,8 @@ these are painted, its button on the bar shows its name, and the skill shows its
 cells are the **branch emblems** of Bows and of Crossbows, two branches since 18b: the old picture showed both weapons, so
 today they borrow the Aimed shot's and Point blank's.
 
-**Waiting (the owner, 2026-12-12): paint these only when there are 16.** Twelve are written (9 below from 18b, 3 from 18c
-after them); 18d and 18e add the rest as cells 13 to 16; then the sheet is a 4x4 grid of 16, like sheet A: change the 9 and the 3x3 in the
+**Waiting (the owner, 2026-12-12): paint these only when there are 16.** Fourteen are written (9 below from 18b, 3 from 18c
+and 2 from 18d after them); 18e adds the rest as cells 15 and 16 (more than two: a second sheet); then the sheet is a 4x4 grid of 16, like sheet A: change the 9 and the 3x3 in the
 text and in the command. As written today, for nine:
 
 **One sheet of 9 in a 3x3 grid**, saved as `art_source/gemini/action_icons/sheet_b.png` (tries: `sheet_b_2.png`...).
@@ -316,6 +316,31 @@ which borrows the Shield bash's picture today.
 
 They become `by_the_collar`, `false_blow` and `shield_and_steel` (then take the `"icon"` off that branch in
 `GameData.SKILL_BRANCHES`).
+
+### Cells 13 and 14 (step 18d, two weapons)
+
+The mastery's action, and the emblem of the branch Two weapons (which borrows the Parry's picture today).
+
+> 13. **Whirl of steel** (accent: burnt copper-orange leaves and dust). Seen straight from above, like looking down a
+>     well: on trampled autumn ground two weapons sweep round one empty centre, chasing each other's tail. On the
+>     upper right a straight arming sword, on the lower left a short-hafted bearded axe, quite unlike each other, both
+>     pointing outward and both in mid-sweep the same way round, so that together they draw one broken ring. Behind
+>     each edge trails a thick curved band of flung copper-orange oak leaves, grit and dust, strong and opaque,
+>     thickest just behind the steel and thinning into single tumbling leaves. In the very centre, small, only the
+>     twisted print of one boot heel, ground deep into the earth. At the rim of the ring, three cut things fly outward:
+>     half a spear shaft, a snapped strap, a splinter of shield. It must **not** look like: the Roundhouse's old icon
+>     (never one single axe in a circle: two different weapons, and seen from above); a tornado, wind magic or fire (the
+>     orange is leaves and dust, no glow); a saw blade, a yin-yang or a recycling sign; no person in the middle.
+> 14. **Two weapons, the branch's emblem** (accent: one hilt wrapped in bright verdigris green cord, the other in bone
+>     white). Two worn weapons hanging side by side, upright, points down, from one broad, cracked black leather belt
+>     that crosses the top of the cell: on the left a narrow sword, its grip bound in verdigris-green cord, on the
+>     right a small flanged iron mace, its grip bound in bone-white cord. Their shadows fall on the dark wall behind
+>     and there, and only there, they cross. The belt is worn through in two places where they have knocked
+>     for years, and an old brass ring joins the two hangers. Still, heavy, at rest, a traveller's tools after the
+>     day. It must **not** look like: the Parry icon or any X of crossed blades (they hang parallel, they never touch);
+>     a matched pair of twin swords or daggers; a shop display, a coat of arms; hands or a figure.
+
+They become `whirl_of_steel` and `two_weapons` (then take the `"icon"` off that branch).
 
 ## Later
 

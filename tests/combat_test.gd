@@ -45,6 +45,7 @@ func _ready() -> void:
 	_test_weapon_branches()
 	_test_third_actions()
 	_test_fighting_styles()
+	_test_two_weapons()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -2134,3 +2135,70 @@ func _test_fighting_styles() -> void:
 	u.data.set_gear("right_hand", "sword")
 	beside.cell = Vector2i(4, 2)
 	_check(b.second_target(u, foe) == null, "nor with a one-handed sword")
+
+
+## Step 18d: two weapons: each action with its own hand's numbers and skills, the blow that follows, the second enemy, the AI.
+func _test_two_weapons() -> void:
+	var b := _make_battle()
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword", ["one_in_each"])
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	u.data.set_gear("left_hand", "axe")
+	_check(u.data.action_ids().slice(0, 4) == ["slash", "parry", "chop", "hook_shield"], "the sword's actions, then the axe's")
+	_check(u.data.hand_of("slash") == "right_hand" and u.data.hand_of("chop") == "left_hand" and u.data.hand_of("shield_wall") == "right_hand", "each from its own hand")
+	_check(b.ability_ap(u, "slash") == 4 and b.ability_ap(u, "chop") == 5 and b.action_fatigue(u, "chop") == 13 and b.action_fatigue(u, "slash") == 10, "each at its weapon's cost")
+	_check(b.damage_range(u, foe, "slash").y == 16 and b.damage_range(u, foe, "chop").y == 18 and u.data.weapon_damage().y == 16, "and damage; the sheet's is the right hand's")
+	_check(b.is_main_blow(u, "slash") and not b.is_main_blow(u, "chop"), "only the right hand's blow walks to its target")
+	_check(b.abilities_for(u)[2]["item"] == "axe", "the Chop shows the axe")
+	# The skills of one weapon stay with it.
+	var slash := b.ability_chance(u, "slash", foe)
+	var chop := b.ability_chance(u, "chop", foe)
+	u.data.skills = ["one_in_each", "axe_drills", "fellers_eye", "cleave", "flurry", "let_the_weight_work"]
+	_check(b.ability_chance(u, "slash", foe) == slash and b.ability_chance(u, "chop", foe) == chop + 10, "the axe's skills better the Chop, not the Slash")
+	_check(b.damage_range(u, foe, "chop").y == 21 and b.damage_range(u, foe, "slash").y == 16, "its damage too")
+	_check(b.ability_ap(u, "slash") == 3 and b.ability_ap(u, "chop") == 5 and b.action_fatigue(u, "chop") == 10 and b.action_fatigue(u, "slash") == 10, "and the sword's the Slash")
+	_check(u.data.hand == "" and u.data.forced_hand == "", "no hand left at work afterwards")
+	u.data.skills = ["one_in_each", "make_kindling", "answering_steel"]
+	_check(u.data.action_ids().slice(0, 6) == ["slash", "parry", "answering_steel", "chop", "hook_shield", "make_kindling"], "both third actions")
+	u.data.set_gear("left_hand", "broadsword")
+	_check(u.data.action_ids().slice(0, 4) == ["slash", "parry", "answering_steel", "catch_breath"], "two swords: the actions once")
+	# The other hand follows: 30%, then half, of the damage after armor; only what reaches.
+	u.data.set_gear("left_hand", "axe")
+	u.data.skills = ["crossed_steel"]
+	_check(b.following_odds(u, foe, "slash").is_empty(), "nothing follows without the skill")
+	_check(u.data.defense(false) == u.data.melee_defense + 10 and u.data.defense(true) == u.data.ranged_defense, "crossed steel: +10 Defense, not against arrows")
+	u.data.skills = ["other_hand_follows"]
+	_check(b.following_hand(u, foe, "slash") == "left_hand" and b.following_hand(u, foe, "") == "left_hand" and b.following_hand(u, foe, "hook_shield") == "right_hand",
+		"the axe follows the sword, the sword the axe")
+	_check(b.following_odds(u, foe, "")[1] == Vector2i(4, 5), "at 30%% of its damage (%s)" % str(b.following_odds(u, foe, "")))
+	u.data.skills.append("no_lesser_hand")
+	_check(b.following_odds(u, foe, "hook_shield")[1] == Vector2i(5, 8), "then half, whichever hand it is")
+	_check(b._attack_tooltip(u, foe).contains("The other hand follows") and b.action_desc(u, "slash").contains("50%"), "the tooltips tell of it")
+	_check(b.following_hand(u, foe, "parry") == "" and u.blow_share == 1.0, "nothing follows a stance")
+	foe.cell = Vector2i(6, 3)
+	u.data.set_gear("right_hand", "spear")
+	_check(b.ability_targets(u, "thrust") == [foe] and b.ability_targets(u, "chop").is_empty() and b.following_hand(u, foe, "") == "", "the spear reaches 2 tiles, the axe does not follow")
+	# A spear in the left hand holds its reach too.
+	u.data.set_gear("right_hand", "sword")
+	u.data.set_gear("left_hand", "spear")
+	u.spearwall = true
+	foe.cell = Vector2i(7, 3)
+	_check(b.spearwall_threats(foe, Vector2i(7, 3), Vector2i(6, 3)) == [u], "a levelled spear in the left hand reaches 2 tiles")
+	u.spearwall = false
+	# Eyes on both sides.
+	foe.cell = Vector2i(5, 3)
+	var second := _armed(b, GameData.TEAM_ENEMY, Vector2i(4, 2), "sword")
+	_check(b.surround_bonus(foe, u) == 10, "two beside them: surrounded")
+	u.data.skills = ["eyes_on_both_sides"]
+	_check(b.surround_bonus(foe, u) == 0, "eyes on both sides: the second gives nothing")
+	_armed(b, GameData.TEAM_ENEMY, Vector2i(4, 4), "sword")
+	_check(b.surround_bonus(foe, u) == 10, "the third does")
+	u.data.set_gear("left_hand", "")
+	_check(b.surround_bonus(foe, u) == 20, "without the second weapon both do")
+	# The whirl, and the AI with two weapons.
+	u.data.set_gear("left_hand", "axe")
+	u.data.skills = ["whirl_of_steel", "other_hand_follows"]
+	u.ap = 9
+	_check(u.data.action_ids().has("whirl_of_steel") and b.ability_ap(u, "whirl_of_steel") == 6, "the whirl: a blow's AP and 2")
+	var pick := BattleAI.new(b).best_action(u)
+	_check(pick[0] == "whirl_of_steel", "the AI whirls among three (%s)" % pick[0])
+	_check(second.is_alive(), "nobody was hurt by weighing it")

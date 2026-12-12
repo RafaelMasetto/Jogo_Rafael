@@ -21,6 +21,8 @@ const TOP_BAR_HEIGHT := 68.0
 const BOTTOM_BAR_HEIGHT := 112.0
 ## The painted icon on an ability button (step 14a).
 const ABILITY_ICON := 28
+## The width of an action's button when there are eight or more (step 18d).
+const CROWDED_WIDTH := 46
 ## The turn order in the top bar: where it starts (after the title and the round) and the room each
 ## portrait takes, separation included.
 const QUEUE_LEFT := 430.0
@@ -261,6 +263,11 @@ func show_unit(u: BattleUnit) -> void:
 		_fatigue_name.tooltip_text = tired
 	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.gear("right_hand")), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()]
 	_weapon_desc.text = GameData.item_desc(d.gear("right_hand"))
+	if d.has_two_weapons():  # step 18d: the left hand's, in place of the first one's words
+		d.hand = "left_hand"
+		_weapon_desc.text = tr("Left hand: %s") % (tr("%s  —  damage %d-%d, %d AP") \
+			% [GameData.item_name(d.gear("left_hand")), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()])
+		d.hand = ""
 	_shield_label.text = ""
 	if d.has_shield():
 		_shield_label.text = tr("%s: defense +%d, ranged +%d") % [GameData.item_name(d.gear("left_hand")), u.shield_now(false), u.shield_now(true)]
@@ -424,6 +431,8 @@ func set_abilities(list: Array) -> void:
 	# five): up to two show their name and key; from three the key leaves the label (it stays in the tooltip, and
 	# still works) and the turn buttons drop theirs too; from four a button with a picture shows only that.
 	_compact_turn_buttons(list.size() >= 3)
+	var crowded := list.size() >= 8  # step 18d: two weapons, their third actions and more: smaller still
+	_ability_box.add_theme_constant_override("separation", 3 if crowded else 8)
 	for i in list.size():
 		var a: Dictionary = list[i]
 		var id: String = a["id"]
@@ -455,6 +464,17 @@ func set_abilities(list: Array) -> void:
 			SkillIcons.give_tooltip_icon(b, pic)
 			if list.size() >= 4:
 				b.text = ""  # the picture alone; the name is in the tooltip
+		if crowded:
+			b.custom_minimum_size.x = CROWDED_WIDTH
+			if pic == null:  # not painted yet: its name, cut to fit (whole in the tooltip)
+				b.add_theme_font_size_override("font_size", 11)
+				b.clip_text = true
+			var boxes := UIStyle._button_boxes()
+			for look in boxes:
+				var sb: StyleBoxFlat = boxes[look]
+				sb.content_margin_left = 4
+				sb.content_margin_right = 4
+				b.add_theme_stylebox_override(look, sb)
 		b.pressed.connect(func(): ability_requested.emit(id))
 		_ability_box.add_child(b)
 

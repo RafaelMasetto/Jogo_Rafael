@@ -9286,3 +9286,90 @@ msgstr "Gola"
 
 msgid "Feint"
 msgstr "Finta"
+
+msgid "%s put the second weapon away: the new one needs both hands."
+msgstr "%s guardou a segunda arma: a nova precisa das duas mãos."
+
+msgid "The other hand follows: %d%% to hit, %d-%d damage"
+msgstr "A outra mão vem atrás: %d%% de acerto, %d-%d de dano"
+
+msgid "%s's other hand follows."
+msgstr "A outra mão de %s vem atrás."
+
+msgid "Both weapons strike every enemy next to them, one after the other, each at %d%% less to hit."
+msgstr "As duas armas golpeiam cada inimigo ao lado, uma depois da outra, cada golpe com %d%% a menos de acerto."
+
+msgid "With the left hand, from where they stand."
+msgstr "Com a mão esquerda, de onde está."
+
+msgid "The other hand follows with %d%% of its damage, if it reaches."
+msgstr "A outra mão vem atrás com %d%% do dano dela, se alcançar."
+
+msgid "Left hand: %s"
+msgstr "Mão esquerda: %s"
+
+msgid "%s and %s"
+msgstr "%s e %s"
+
+msgid "%s wields a two-handed weapon: no hand left for another."
+msgstr "%s empunha uma arma de duas mãos: não sobra mão para outra."
+
+msgid "Wields it in the left hand, beside the other weapon. Replaces: %s."
+msgstr "Empunha na mão esquerda, ao lado da outra arma. Substitui: %s."
+
+msgid "One in each hand"
+msgstr "Uma em cada mão"
+
+msgid "With two weapons, +5 to hit with the plain blow of either."
+msgstr "Com duas armas, +5 de acerto com o golpe simples de qualquer uma."
+
+msgid "The other hand follows"
+msgstr "A outra mão vem atrás"
+
+msgid "After an attack with one weapon, the other strikes the same enemy for free, if it reaches: 30% of its damage."
+msgstr "Depois de um ataque com uma arma, a outra golpeia o mesmo inimigo de graça, se alcançar: 30% do dano dela."
+
+msgid "Crossed steel"
+msgstr "Aço cruzado"
+
+msgid "With two weapons, +10 Defense."
+msgstr "Com duas armas, +10 de Defesa."
+
+msgid "Even load"
+msgstr "Peso repartido"
+
+msgid "With two weapons, every attack costs 3 fatigue less."
+msgstr "Com duas armas, todo ataque custa 3 de fadiga a menos."
+
+msgid "No lesser hand"
+msgstr "Nenhuma mão menor"
+
+msgid "The other hand's free blow does 50% of its damage instead of 30%, with or without The other hand follows."
+msgstr "O golpe livre da outra mão causa 50% do dano em vez de 30%, com ou sem A outra mão vem atrás."
+
+msgid "Eyes on both sides"
+msgstr "Olhos nos dois lados"
+
+msgid "With two weapons, a second enemy beside them gives no bonus for surrounding them; only a third does."
+msgstr "Com duas armas, um segundo inimigo ao lado não dá bônus por cercar; só um terceiro dá."
+
+msgid "Both arms"
+msgstr "Os dois braços"
+
+msgid "With two weapons, +2 damage with either."
+msgstr "Com duas armas, +2 de dano com qualquer uma."
+
+msgid "Whirl of steel"
+msgstr "Roda de aço"
+
+msgid "Opens the Whirl of steel action: both weapons strike every enemy next to them, each at 10% less to hit."
+msgstr "Abre a ação Roda de aço: as duas armas golpeiam cada inimigo ao lado, cada golpe com 10% a menos de acerto."
+
+msgid "Two weapons"
+msgstr "Duas armas"
+
+msgid "Any skill of this branch teaches them to carry a one-handed weapon in the left hand too: its actions join the battle bar. Works while holding two weapons."
+msgstr "Qualquer habilidade deste ramo ensina a levar uma arma de uma mão também na mão esquerda: as ações dela entram na barra de batalha. Funciona ao empunhar duas armas."
+
+msgid "Whirl"
+msgstr "Roda"

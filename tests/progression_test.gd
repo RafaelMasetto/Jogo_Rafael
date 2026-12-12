@@ -102,7 +102,7 @@ func _test_skill_tree() -> void:
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]
 		for when in families:
-			_check(when == "" or ["light", "heavy", "shield", "two_handed", "free_hand"].has(when) or GameData.WEAPON_FAMILIES.has(when), "branch %s: known rule %s" % [branch, when])
+			_check(when == "" or ["light", "heavy", "shield", "two_handed", "free_hand", "two_weapons"].has(when) or GameData.WEAPON_FAMILIES.has(when), "branch %s: known rule %s" % [branch, when])
 	for id in GameData.SKILLS:
 		var t: Dictionary = GameData.SKILLS[id]
 		_check(GameData.SKILL_BRANCHES.has(t["branch"]), "skill %s is in a known branch" % id)
@@ -1762,6 +1762,7 @@ func _test_more_skills() -> void:
 	_check(m.branch_active("two_handed") and m.skill_mod("damage") == 2, "two-handed skills work with a greatsword")
 	m.set_gear("right_hand", "sword")
 	_check(not m.branch_active("two_handed") and m.skill_mod("damage") == 0, "and not with a sword")
+	_test_second_weapon()
 	# Step 18c: the hand left free, or the shield in it; never both, and never bare fists or a bow.
 	m.set_gear("left_hand", "")
 	_check(m.branch_active("duelist") and not m.branch_active("shields"), "a sword alone: the free hand's style")
@@ -1783,6 +1784,44 @@ func _test_more_skills() -> void:
 	var basic := GameData.SKILL_BRANCHES.keys().filter(func(b): return not GameData.SKILL_BRANCHES[b].has("background") \
 		and not GameData.SKILL_BRANCHES[b].has("race")).size()
 	_check(basic > most * 2, "more basic branches (%d) than twice the largest pool (%d)" % [basic, most])
+
+
+## Step 18d: a weapon in the left hand: who may, which ones, the stash, the sheet's buttons and the saves.
+func _test_second_weapon() -> void:
+	_new_campaign(18)
+	var m: Combatant = Game.company[0]
+	m.skills = []
+	m.set_gear("right_hand", "sword")
+	m.set_gear("left_hand", "wooden_shield")
+	_check(not m.can_equip("axe", "left_hand") and not m.can_hold_second(), "no second weapon without the skill")
+	m.skills = ["crossed_steel"]
+	_check(m.can_hold_second() and m.can_equip("axe", "left_hand"), "any skill of Two weapons allows one")
+	_check(["bow", "greatsword", "bite", "wooden_shield"].all(func(id): return not GameData.fits_left_hand(id)), "not a bow, nor one for two hands, nor fangs")
+	Game.stash = ["axe", "greatsword"]
+	_check(Game.equip_from_stash(m, 0, "left_hand") and m.gear("left_hand") == "axe" and Game.stash.has("wooden_shield") and not Game.stash.has("axe"),
+		"the axe goes in the left hand, the shield to the stash")
+	_check(m.has_two_weapons() and not m.has_shield() and m.shield_defense(false) == 0, "two weapons are no shield")
+	_check(m.branch_active("two_weapons") and m.branch_active("axes") and m.branch_active("swords") and not m.branch_active("shields") and not m.branch_active("duelist"),
+		"both weapons' branches work, and their style; not the shield's nor the free hand's")
+	_check(m.gear_fatigue() >= 9, "and both weigh on the pool")
+	# The saves: kept with the skill; without it (an older tree gives the points back) it waits in the stash.
+	var again := Combatant.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	_check(again.gear("left_hand") == "axe", "a save keeps the second weapon")
+	var d: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	d["company"][0]["skill_tree"] = 1
+	var in_stash := Game.stash.size()
+	_check(Game.apply_save_dict(d) and Game.company[0].gear("left_hand") == "" and Game.stash.has("axe") and Game.stash.size() == in_stash + 1,
+		"the skill gone with an old tree, the axe is in the stash")
+	m = Game.company[0]
+	m.skills = ["crossed_steel"]
+	m.set_gear("left_hand", "axe")
+	var screen := CompanyScreen.new(0)
+	add_child(screen)
+	_check(_find_button(screen, "Left hand") != null, "the stash offers the left hand for a one-handed weapon")
+	screen.free()
+	Game.equip_from_stash(m, Game.stash.find("greatsword"))
+	_check(m.gear("right_hand") == "greatsword" and m.gear("left_hand") == "" and Game.stash.count("axe") == 2, "a two-handed weapon sends both others to the stash")
+	_check(not m.can_equip("axe", "left_hand"), "and leaves no hand for a second")
 
 
 ## Step 12d: each character's own skill pool: its size, what is always in it, the rules and saves.

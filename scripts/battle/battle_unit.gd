@@ -49,6 +49,13 @@ var rimmed := false
 var opened := false
 var wall_kept := false
 var read_hit := 0
+## Step 18e. Until its next turn: its heels dug in (nothing pushes, swings round, stakes down or slows it). On its next turn:
+## whoever called it out, the only one it can strike (let go at that turn's end). Who blew the horn it heard (the Resolve
+## lasts until their next turn). Whether its wound has been bound this battle.
+var heels := false
+var called_by: BattleUnit = null
+var horn_by: BattleUnit = null
+var bound := false
 ## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
 var blow_share := 1.0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";

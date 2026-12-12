@@ -408,8 +408,93 @@ func _test_fighting_styles() -> void:
 	var blows: int = told.call(other.data.display_name)
 	await _battle.use_ability(us, "whirl_of_steel")
 	_check(us.ap == 3 and told.call(other.data.display_name) >= blows + 2, "the whirl strikes the one beside with both weapons")
+	await _test_skill_actions(us, other)
 	_battle.queue_free()
 	await get_tree().process_frame
+
+
+## Step 18e: the skills' actions, some picked and clicked as the player does.
+func _test_skill_actions(us: BattleUnit, foe: BattleUnit) -> void:
+	var mate: BattleUnit = _battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER and u != us)[0]
+	us.data.set_gear("left_hand", "")
+	us.data.set_gear("right_hand", "sword")
+	us.data.skills = ["slip_past", "trade_places", "call_them_out", "heels_in_the_mud", "bind_the_wound", "sound_the_horn", "war_cry"]
+	_place(us, Vector2i(4, 2))
+	_place(foe, Vector2i(5, 2))
+	_place(mate, Vector2i(3, 2))
+	foe.data.hp = 500
+	us.data.hp = 500
+	us.set_morale(GameData.Morale.STEADY)
+	mate.set_morale(GameData.Morale.STEADY)
+	us.cooldowns = {}
+	us.fatigue = 0
+	us.ap = 9
+	_battle.state = Battle.State.PLAYER_INPUT
+	_battle._refresh_player_view()
+	var told := func(text: String) -> int: return _battle.hud._log.get_parsed_text().count(text)
+	var openings: int = told.call("open guard")
+	# Slip past, picked with its key: a tile far off does nothing, the one beside is a step with no free attack.
+	var keys: Array = _battle.abilities_for(us).map(func(a): return a["id"])
+	_press(KEY_1 + keys.find("slip_past"))
+	_check(_battle.picked_action() == "slip_past" and _battle.hud._hint.text.contains("free tile next to them"), "slip past is picked, then a tile")
+	_battle._on_board_click(Vector2i(8, 5))
+	_check(us.cell == Vector2i(4, 2) and us.ap == 9, "not a tile far away")
+	_battle._on_board_click(Vector2i(4, 3))
+	await _idle()
+	_check(us.cell == Vector2i(4, 3) and us.ap == 7 and told.call("open guard") == openings and us.picked == "", "one tile for 2 AP, no free attack, the pick taken back")
+	# Trade places with the friend, clicking on them.
+	_place(mate, Vector2i(4, 2))
+	_press(KEY_1 + keys.find("trade_places"))
+	_battle._on_board_click(Vector2i(4, 2))
+	await _idle()
+	_check(us.cell == Vector2i(4, 2) and mate.cell == Vector2i(4, 3) and us.ap == 4 and told.call("open guard") == openings, "they trade places, 3 AP, no free attack")
+	# Bind the friend's wound: some Health back, once.
+	mate.data.hp = 100
+	_press(KEY_1 + keys.find("bind_the_wound"))
+	_battle._on_board_click(Vector2i(4, 3))
+	await _idle()
+	_check(mate.data.hp >= 106 and mate.data.hp <= 110 and mate.bound and not _battle.can_bind(mate), "6 to 10 Health back, once a battle (%d)" % mate.data.hp)
+	# Called out, with no roll; and it lasts until the end of its next turn.
+	us.ap = 9
+	await _battle.use_ability(us, "call_them_out", foe)
+	_check(foe.called_by == us and _battle.hud._stance_text(foe).contains("Called out by"), "called out, and the sheet says by whom")
+	foe.called_by = null
+	# Heels in the mud: no push, no lost AP, no stake.
+	us.heels = false
+	await _battle.use_ability(us, "heels_in_the_mud")
+	us.ap_penalty = 0
+	for effect in ["push", "daze", "root", "swing_round"]:
+		await _battle._on_hit_effect(foe, us, effect)
+	_check(us.heels and us.cell == Vector2i(4, 2) and us.ap_penalty == 0 and not us.rooted, "heels in the mud: not pushed, slowed, staked nor swung round")
+	us.heels = false
+	await _battle._on_hit_effect(foe, us, "daze")
+	_check(us.ap_penalty == GameData.DAZE_AP, "without them, slowed as ever")
+	us.ap_penalty = 0
+	# The horn: the fleeing come back on a roll (95% here), and everyone hears it.
+	mate.data.resolve = 200
+	mate.set_morale(GameData.Morale.FLEEING)
+	await _until(func():
+		us.spent = []
+		us.ap = 9
+		await _battle.use_ability(us, "sound_the_horn"), func(): return mate.morale != GameData.Morale.FLEEING)
+	_check(mate.morale == GameData.Morale.SHAKEN and _battle.hears_horn(mate) and _battle.hears_horn(us) and not _battle.hears_horn(foe), "the horn brings one back a step; allies hear it, enemies do not")
+	# The War Cry: an enemy with no nerve loses a step.
+	foe.data.resolve = -200
+	foe.set_morale(GameData.Morale.STEADY)
+	await _until(func():
+		us.spent = []
+		us.ap = 9
+		us.fatigue = 0
+		await _battle.use_ability(us, "war_cry"), func(): return foe.morale != GameData.Morale.STEADY)
+	_check(foe.morale == GameData.Morale.SHAKEN and us.morale == GameData.Morale.STEADY, "the War Cry shakes the enemy, not its own")
+
+
+## Until the battle waits for the player again.
+func _idle() -> void:
+	for _i in 3000:
+		await get_tree().process_frame
+		if _battle.state != Battle.State.BUSY:
+			return
 
 
 func _place(u: BattleUnit, cell: Vector2i) -> void:
@@ -716,5 +801,14 @@ func _test_four_abilities_fit() -> void:
 		await get_tree().process_frame
 		room_needed = hud._bottom_bar.get_combined_minimum_size().x
 		_check(room_needed <= hud.bar_width + 1.0, "nine action buttons fit too, in %s (%d of %d)" % [lang, room_needed, hud.bar_width])
+		# Step 18e: every action skill on top of that: fifteen.
+		for id in ["slip_past", "trade_places", "call_them_out", "heels_in_the_mud", "bind_the_wound", "sound_the_horn"]:
+			var label := tr(str(GameData.ACTIONS[id]["short"]))
+			crowd.append({"id": id, "name": label, "short": label, "ap": 4, "desc": "", "reason": "", "item": ""})
+		hud.set_abilities(crowd)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		room_needed = hud._bottom_bar.get_combined_minimum_size().x
+		_check(room_needed <= hud.bar_width + 1.0, "even fifteen, in %s (%d of %d)" % [lang, room_needed, hud.bar_width])
 	Engine.time_scale = speed
 	Loc.set_language("en", false)

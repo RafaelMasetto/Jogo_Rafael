@@ -188,7 +188,9 @@ Superstitious, Raider. **For step 18's code**: its drafts (`docs/characters.md`,
 *Footwork*, *Duelist* and *Riposte*; give them names of our own when they are written. **18b did its own** (2026-12-12): Riposte
 is *Answering steel*, Shield splitter (BB's Split Shield) *Make kindling*, Skull-cracker *Break their nerve*, Pinning thrust
 *Stake down*, Coup de grâce *Last kindness*; the skills Flurry, Cleave and Impale are *Quick blade*, *Deep bite* and gone.
-**18c**: the Duelist is *Free hand*, and the old branch's skill Riposte is gone. Taunt and Footwork's Sidestep wait for 18e.
+**18c**: the Duelist is *Free hand*, and the old branch's skill Riposte is gone. **18e**: Taunt is *Call them out*,
+Sidestep (BB's Footwork) *Slip past*, Rally *Sound the horn*, Brace *Heels in the mud*, First aid *Bind the wound*; Trade places stays, a
+plain description.
 
 ## Left as they are
 

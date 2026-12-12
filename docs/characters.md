@@ -254,6 +254,11 @@ Each an action on the bar, with AP, fatigue (step 19) and maybe a wait. Branches
 - **War cry** (Veteran) does today what Rally does, without the roll: Claude suggests it turns on the enemy instead
   (enemies within 3 tiles roll Resolve or lose a step of morale), so the two do not overlap.
 
+**Built in 18e** (2026-12-12), with names of our own (`docs/identity.md`): *Slip past*, *Trade places*, *Sound the horn*, *Call them
+out*, *Heels in the mud* and *Bind the wound*, in the branches above, between the skills those have today; the War Cry turned on
+the enemy. First guesses: calling out needs no roll; a wound is bound once a person a battle (there is no bleeding yet: step
+20); heels in the mud also hold against a stake and the collar, and go with any stance.
+
 ### Draft: the role, background and race skills
 
 - Role branches: the skills that copy each other get new effects (Flanker and Battle sense; Sentinel and Keep at

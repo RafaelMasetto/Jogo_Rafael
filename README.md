@@ -475,9 +475,14 @@ shield.
 |---|---|---|---|---|
 | Light armor | gambeson, leather or none | Slip aside: +5 Defense and Ranged Def. | Light step: the first tile each turn is free | Quick reflexes: +15 Initiative |
 | Heavy armor | chainmail or plate | Broad back: body armor takes half as much off the fatigue pool | Unyielding: +10 Resolve | Iron hide: +2 armor |
-| Vanguard | always | Sturdy: +10 max Health | Sentinel: their free attacks +15 to hit | Brute force: two-handed melee costs 1 AP less |
+| Vanguard | always | Sturdy: +10 max Health | Sentinel: their free attacks +15 to hit (level 5: **Trade places**) | Brute force: two-handed melee costs 1 AP less (level 7: **Call them out**) |
 | Skirmisher | always | Fleet-footed: free attacks against them −25 to hit | Flanker: +10 to hit if an ally is already next to the target | Mercy stroke: +30% damage below half health |
-| Veteran | always | Quick learner: +20% XP | Heart of oak: +10 Resolve, never flees | War cry: ability (5 AP, once per battle), morale up one step within 3 tiles |
+| Veteran | always | Quick learner: +20% XP | Heart of oak: +10 Resolve, never flees | **War cry**: enemies within 3 tiles hold their nerve or lose a step of morale |
+| Survivor | always | Hardy: +1 armor, 5 more fatigue back (level 3: **Bind the wound**) | Stubborn: +10 Resolve (level 5: **Heels in the mud**) | Second wind: +10 Health, half the fatigue back once a battle |
+| Leadership | always | Watchful eye: allies next to them +3 Defense | Steady voice: +5 Resolve and Initiative | Battle sense: +10 to hit if an ally is already next to the target (level 7: **Sound the horn**) |
+| On the move | always | Quick feet: +5 Initiative, a tile 1 fatigue less | **Slip past** | Sprinter: the first tile each turn is free |
+
+The skills in bold open an **action** (step 18e; the table of actions, *Battle*). The roles' branches are reworked in 18f.
 
 ### Backgrounds
 
@@ -702,6 +707,7 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 37 adds the skills that give actions (step 18e): the points back and a new pool, as the ones before.
 - Version 36 lets a weapon sit in the left hand and adds the Two weapons branch (step 18d): again the points back and a new
   pool; a second weapon whose owner no longer has the skill for it goes to the stash.
 - Version 35 gave the fighting styles theirs (step 18c), the same way: the points back, a new pool.
@@ -822,7 +828,17 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   | Shield Wall | shields | 4 AP | | +15% defense until their next turn |
   | Shield shove | shields | 3 AP | 2 | an enemy next to them pushed one tile straight back if it is free; no damage |
   | Shield bash | the buckler | 4 AP | | 2-5 damage to an enemy next to them whatever the armor, and a push one tile straight back if it is free |
-  | War Cry | the War cry skill | 5 AP | once a battle | allies within 3 tiles one step steadier |
+  | Slip past | its skill (On the move) | 2 AP | once a turn | one tile to a free one beside them, with no free attack on them |
+  | Trade places | its skill (Vanguard) | 3 AP | 2 | they and one of their own side next to them change tiles, no free attack on either |
+  | Call them out | its skill (Vanguard) | 2 AP | 2 | an enemy next to them, no roll: on its next turn it can strike nobody else |
+  | Heels in the mud | its skill (Survivor) | 2 AP | | until their next turn nothing pushes them, swings them round, stakes them down or costs them AP; it goes with a stance |
+  | Bind the wound | its skill (Survivor) | 4 AP | | 6-10 Health back to one of their own side next to them or to themselves, each person once a battle |
+  | Sound the horn | its skill (Leadership) | 5 AP | once a battle | every ally on the field +10 Resolve until their next turn; the shaken and fleeing roll to recover a step |
+  | War Cry | its skill (Veteran) | 5 AP | once a battle | every enemy within 3 tiles rolls Resolve (+10) or loses a step of morale |
+
+  **The skills' actions** (step 18e): a *Slip past* is picked and then a tile beside them; *Trade places* and *Bind the wound*
+  are picked and then one of their own side (the tiles light up in blue); the rest happen at once or at an enemy. The pick is
+  taken back after those on a tile or a friend.
 
   **The third actions** (step 18b, the bold ones; `GameData.THIRD_ACTIONS`): one per weapon type, for every weapon of it,
   those with actions of their own too. Only who knows the skill at tier 6 of that weapon's branch has it: it comes
@@ -837,7 +853,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   Hovering an enemy with
   an attack picked shows that attack's chance and damage (and for a shove, whether there is room to push). The bar
   keeps the board's width: from three actions the keys leave the labels (they stay in the tooltips, and still
-  work), the turn buttons' too; from four a button with a picture shows only that, and from eight (two weapons, step 18d) they are narrower still.
+  work), the turn buttons' too; from four a button with a picture shows only that, and from eight (two weapons, step 18d) they are narrower still, the more the narrower; `0` is the tenth's key.
 - **Holding `Alt`** shows, over each enemy, the chance to hit them from where your man stands and the damage
   of a blow (a gold frame: he can strike them now), and tints red every tile the enemies could strike on
   their next turn (each walks what its AP allows while keeping enough for a blow, then reaches out with its
@@ -935,10 +951,12 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 - **Shield Wall** (anyone with a shield; 4 AP, 2 with *Quick to the wall*): **+15%** Defense and Ranged Def.
   until their next turn. A small blue shield shows next to the health bar. Whoever flees drops the wall,
   and the war axe ignores it.
-- **War Cry** (skill; 5 AP, once per battle): they and allies within 3 tiles improve one step
-  of morale (fleeing → shaken → steady). The **raider chief**, the **orc tusk-lord** and the **goblin boss**
+- **War Cry** (skill; 5 AP, once per battle): since step 18e it turns on the enemy: every enemy within 3 tiles holds its nerve
+  on a Resolve roll (+10) or loses a step of morale. What it did for allies, the war horn does (*Sound the horn*). The **raider chief**, the **orc tusk-lord** and the **goblin boss**
   already know how to cry out.
-- The AI (enemies, allies, and the company with `--autoplay`) cries out when several nearby allies waver. It
+- The AI (enemies, allies, and the company with `--autoplay`) cries out with two enemies or more near enough to frighten, sounds the horn when its
+  side wavers, binds wounds below half the Health, digs its heels in with AP to spare, slips an archer out of melee and calls
+  an enemy off a weaker friend; it does not trade places yet (18e). It
   weighs every attack its gear brings like the plain blow (step 17d, `BattleAI.best_action`): the chance and the
   damage, plus what a hit leaves (each AP a daze or a sweep takes off is worth 2 points of damage, a hooked shield
   half its defense, a push a little), divided by the AP it costs; a Roundhouse adds up everyone it reaches. So a
@@ -1120,17 +1138,18 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               branches and the third actions (18b: every weapon's, the skills that better one action,
                               who each reaches and what it leaves, the AI with them), the fighting styles (18c:
                               the wall beside, the one foe, the open guard, the second blow, the AI's feint), two
-                              weapons (18d: each action with its own hand's numbers and skills, what follows)
+                              weapons (18d: each action with its own hand's numbers and skills, what follows), the
+                              skills' actions (18e: who each is for, the called out, the horn, the AI)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
                               blow, it stays picked), what a hit leaves (a daze, a hooked shield, a shove) and a
-                              spearwall's blow in a real battle, four, seven and nine action buttons fitting the
+                              spearwall's blow in a real battle, four to fifteen action buttons fitting the
                               board's width, each with its icon, and the third actions played out in a second
                               battle (18b: staked, split, shaken, dented, answered, gone through, the Rain of
                               arrows aimed with a click and asked about friends) and the fighting styles in a third
                               (18c: shoved, pushed off the wall, the wall that stands, swung round, feinted, read; 18d: the
-                              other hand, the whirl)
+                              other hand, the whirl; 18e: every action of a skill, picked and clicked)
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed, the places' painted pictures)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,

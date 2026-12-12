@@ -361,10 +361,6 @@ msgid "War Cry"
 msgstr "Grito de guerra"
 
 #: scripts/battle/battle.gd
-msgid "They and allies within %d tiles improve one step of morale. Once per battle."
-msgstr "Ele e os aliados a até %d casas melhoram um passo na moral. Uma vez por batalha."
-
-#: scripts/battle/battle.gd
 msgid "Fleeing units don't obey."
 msgstr "Quem está fugindo não obedece."
 
@@ -387,10 +383,6 @@ msgstr "Precisa da habilidade Grito de guerra."
 #: scripts/battle/battle.gd
 msgid "Already shouted this battle."
 msgstr "Já gritou nesta batalha."
-
-#: scripts/battle/battle.gd
-msgid "Nobody nearby is shaken or fleeing."
-msgstr "Ninguém por perto está abalado ou fugindo."
 
 #: scripts/battle/battle.gd
 msgid "Unknown ability."
@@ -2463,10 +2455,6 @@ msgstr "+30% de dano contra quem tem menos da metade da vida."
 #. data table: talent war_cry
 msgid "War cry"
 msgstr "Grito de guerra"
-
-#. data table: talent war_cry
-msgid "Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale."
-msgstr "Habilidade (5 PA, uma vez por batalha): ele e os aliados a até 3 casas melhoram um passo na moral."
 
 #. data table: injury broken_ribs
 msgid "Broken ribs"
@@ -4828,9 +4816,6 @@ msgstr "Pés ligeiros"
 
 msgid "+5 Initiative."
 msgstr "+5 de Iniciativa."
-
-msgid "Sidestep"
-msgstr "Esquiva lateral"
 
 msgid "+5 Ranged Def."
 msgstr "+5 de Def. à distância."
@@ -9373,3 +9358,183 @@ msgstr "Qualquer habilidade deste ramo ensina a levar uma arma de uma mão tamb�
 
 msgid "Whirl"
 msgstr "Roda"
+
+msgid "Only a free tile next to them."
+msgstr "Só uma casa livre ao lado."
+
+msgid "%s: pick one of their own side next to them."
+msgstr "%s: escolha alguém do próprio lado, ao lado dele."
+
+msgid "%s picked: click a free tile next to them. Esc or a right click takes it back."
+msgstr "%s: ação escolhida, clique numa casa livre ao lado. Esc ou o botão direito desfaz."
+
+msgid "%s picked: click one of their own side next to them. Esc or a right click takes it back."
+msgstr "%s: ação escolhida, clique em alguém do próprio lado, ao lado dele. Esc ou o botão direito desfaz."
+
+msgid "%s: here, and nobody gets a free attack."
+msgstr "%s: aqui, e ninguém tem ataque livre."
+
+msgid "Their wound has been bound already this battle."
+msgstr "A ferida dele já foi atada nesta batalha."
+
+msgid "Not next to them, or with no wound to bind."
+msgstr "Não está ao lado, ou não tem ferida para atar."
+
+msgid "They cannot trade places with them from here."
+msgstr "Não dá para trocar de lugar com ele daqui."
+
+msgid "%d to %d Health back (%d of %d now)"
+msgstr "%d a %d de Vida de volta (%d de %d agora)"
+
+msgid "They change tiles; nobody gets a free attack on either."
+msgstr "Trocam de casa; ninguém tem ataque livre em nenhum dos dois."
+
+msgid "No roll: on their next turn they can strike nobody else."
+msgstr "Sem rolagem: no próximo turno ele não pode golpear mais ninguém."
+
+msgid "Stands firm!"
+msgstr "Firme!"
+
+msgid "%s has their heels in the mud and does not budge."
+msgstr "%s tem os pés fincados e não cede."
+
+msgid "Every enemy within %d tiles holds its nerve on a Resolve roll (+%d) or loses a step of morale. Once per battle."
+msgstr "Cada inimigo a até %d casas mantém a coragem num teste de Determinação (+%d) ou perde um passo de moral. Uma vez por batalha."
+
+msgid "Every ally on the field gets +%d Resolve until their next turn, and the shaken and the fleeing roll their Resolve to recover a step of morale. Once per battle."
+msgstr "Todo aliado em campo ganha +%d de Determinação até o próximo turno de quem tocou, e os abalados e em fuga testam a Determinação para recuperar um passo de moral. Uma vez por batalha."
+
+msgid "One tile to a free one next to them, and nobody gets a free attack on them for it."
+msgstr "Uma casa, para uma livre ao lado, e ninguém tem ataque livre por isso."
+
+msgid "They and one of their own side next to them change tiles; nobody gets a free attack on either."
+msgstr "Troca de casa com alguém do próprio lado que esteja ao lado; ninguém tem ataque livre em nenhum dos dois."
+
+msgid "An insult to an enemy next to them, with no roll: on its next turn it can strike nobody else."
+msgstr "Um insulto a um inimigo ao lado, sem rolagem: no próximo turno ele não pode golpear mais ninguém."
+
+msgid "Until their next turn nothing pushes them, swings them round, stakes them down or costs them AP. It goes with any stance."
+msgstr "Até o próximo turno nada o empurra, gira, crava no chão ou lhe custa PA. Combina com qualquer postura."
+
+msgid "Gives %d to %d Health back to one of their own side next to them, or to themselves. Each person once a battle."
+msgstr "Devolve %d a %d de Vida a alguém do próprio lado que esteja ao lado, ou a si. Cada pessoa uma vez por batalha."
+
+msgid "Their heels are in the mud already."
+msgstr "Os pés já estão fincados."
+
+msgid "%s called them out: they can strike nobody else this turn."
+msgstr "%s o chamou para a briga: neste turno não pode golpear mais ninguém."
+
+msgid "Staked to the ground."
+msgstr "Com o pé cravado no chão."
+
+msgid "No free tile next to them."
+msgstr "Nenhuma casa livre ao lado."
+
+msgid "Nobody next to them has a wound to bind."
+msgstr "Ninguém ao lado tem ferida para atar."
+
+msgid "Nobody next to them can trade places."
+msgstr "Ninguém ao lado pode trocar de lugar."
+
+msgid "No enemy near enough to frighten."
+msgstr "Nenhum inimigo perto o bastante para assustar."
+
+msgid "%s slips past: nobody finds an opening."
+msgstr "%s passa de lado: ninguém acha uma abertura."
+
+msgid "%s and %s trade places."
+msgstr "%s e %s trocam de lugar."
+
+msgid "Come here!"
+msgstr "Vem cá!"
+
+msgid "%s calls %s out: on their next turn they can strike nobody else."
+msgstr "%s chama %s para a briga: no próximo turno ele não pode golpear mais ninguém."
+
+msgid "Heels in the mud!"
+msgstr "Pés fincados!"
+
+msgid "%s digs in: nothing will move or slow them until their next turn."
+msgstr "%s finca os pés: nada o move nem o atrasa até o próximo turno."
+
+msgid "%s binds %s's wound: %d Health back."
+msgstr "%s ata a ferida de %s: %d de Vida de volta."
+
+msgid "%s binds their own wound: %d Health back."
+msgstr "%s ata a própria ferida: %d de Vida de volta."
+
+msgid "The horn!"
+msgstr "A trompa!"
+
+msgid "%s sounds the [color=#f0d070]war horn[/color]!"
+msgstr "%s toca a [color=#f0d070]trompa de guerra[/color]!"
+
+msgid "Heels in the mud: nothing moves or slows them"
+msgstr "Pés fincados: nada o move nem o atrasa"
+
+msgid "Called out by %s: can strike nobody else"
+msgstr "Na briga com %s: não pode golpear mais ninguém"
+
+msgid "The horn (+%d Resolve)"
+msgstr "A trompa (+%d de Determinação)"
+
+msgid "Picked: click one of their own side. Its key again takes it back."
+msgstr "Escolhida: clique em alguém do próprio lado. A tecla de novo desfaz."
+
+msgid "Trade places"
+msgstr "Trocar de lugar"
+
+msgid "Opens the Trade places action: they and an ally next to them change tiles, and nobody gets a free attack on either."
+msgstr "Abre a ação Trocar de lugar: ele e um aliado ao lado trocam de casa, e ninguém tem ataque livre em nenhum dos dois."
+
+msgid "Call them out"
+msgstr "Chamar para a briga"
+
+msgid "Opens the Call them out action: an enemy next to them can strike nobody else on its next turn."
+msgstr "Abre a ação Chamar para a briga: um inimigo ao lado não pode golpear mais ninguém no próximo turno dele."
+
+msgid "Opens the War Cry action (5 AP, once per battle): every enemy within 3 tiles holds its nerve on a Resolve roll or loses a step of morale."
+msgstr "Abre a ação Grito de guerra (5 PA, uma vez por batalha): cada inimigo a até 3 casas mantém a coragem num teste de Determinação ou perde um passo de moral."
+
+msgid "Bind the wound"
+msgstr "Atar a ferida"
+
+msgid "Opens the Bind the wound action: gives 6 to 10 Health back to an ally next to them, or to themselves; each person once a battle."
+msgstr "Abre a ação Atar a ferida: devolve 6 a 10 de Vida a um aliado ao lado, ou a si; cada pessoa uma vez por batalha."
+
+msgid "Heels in the mud"
+msgstr "Pés fincados"
+
+msgid "Opens the Heels in the mud action: until their next turn nothing pushes them, swings them round, stakes them down or costs them AP."
+msgstr "Abre a ação Pés fincados: até o próximo turno nada o empurra, gira, crava no chão ou lhe custa PA."
+
+msgid "Sound the horn"
+msgstr "Tocar a trompa"
+
+msgid "Opens the Sound the horn action (5 AP, once per battle): every ally on the field gets +10 Resolve until their next turn, and the shaken and the fleeing roll to recover a step of morale."
+msgstr "Abre a ação Tocar a trompa (5 PA, uma vez por batalha): todo aliado em campo ganha +10 de Determinação até o próximo turno dele, e os abalados e em fuga testam para recuperar um passo de moral."
+
+msgid "Slip past"
+msgstr "Passar de lado"
+
+msgid "Opens the Slip past action: one tile away, and nobody gets a free attack on them for it."
+msgstr "Abre a ação Passar de lado: uma casa, e ninguém tem ataque livre por isso."
+
+msgid "Slip"
+msgstr "Passar"
+
+msgid "Trade"
+msgstr "Trocar"
+
+msgid "Call out"
+msgstr "Chamar"
+
+msgid "Heels"
+msgstr "Fincar"
+
+msgid "Bind"
+msgstr "Atar"
+
+msgid "Horn"
+msgstr "Trompa"

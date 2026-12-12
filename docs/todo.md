@@ -13,8 +13,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
 - **In progress:** nothing half done in the game code.
+- **Step 18e, the skills that give actions, is done** (2026-12-12, save version 37): Slip past, Trade places, Sound the horn, Call
+  them out, Heels in the mud, Bind the wound, and the War Cry turned on the enemy. **Next: step 18f**, the role branches. **The
+  sixteen icons the owner waited for are written**: sheet B in `art_source/gemini/action_icons_prompts.md` (*The sheets*), to
+  paint on the owner's word. Worth a look in play: chiefs now frighten the company with their War Cry (too hard early on?);
+  being called out; slipping past an enemy.
 - **Step 18d, two weapons, is done** (2026-12-12, save version 36): a one-handed weapon in the left hand, by the new branch
-  Two weapons. **Next: step 18e**, the skills that give actions. Worth a look in play: equipping the left hand from the
+  Two weapons. Worth a look in play: equipping the left hand from the
   stash; a bar of up to nine actions; how the figure holds the second weapon (upright, in the far hand); whether two weapons
   hold up against a shield.
 - **Step 18c, the fighting styles, is done** (2026-12-12, save version 35): Shields, Shield and steel, Two-handed and
@@ -23,8 +28,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Step 18b, the weapon branches and the third actions, is done** (2026-12-12, save version 34): seven weapon branches of
   eight tiers, a third action per weapon type opened at level 7, the AI using them. Not painted yet: the seven actions'
   icons, the Bows and Crossbows emblems, 18c's two actions and Shield and steel emblem, and 18d's Whirl of steel and Two weapons emblem (14 so far, prompts ready in `art_source/gemini/action_icons_prompts.md`,
-  *The third actions*); until then the buttons show names. **Not to paint yet** (the owner, 2026-12-12): wait until there are 16
-  icons, so two more from 18e fill one 4x4 sheet. Worth a look in play: every company member of an old save has
+  *The third actions*); until then the buttons show names. The owner (2026-12-12) waited for 16 before painting;
+  18e made them up. Worth a look in play: every company member of an old save has
   their skill points back to spend; the tree's wider window; a Rain of arrows aimed at a tile, with a friend under it;
   whether the third actions and the masteries feel worth their levels (all numbers are first guesses, 18h balances).
 - **Step 22, our own identity** (2026-12-11, the owner's worry that the game is too like Battle Brothers; design
@@ -144,6 +149,24 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 18e: the skills that give actions** (2026-12-12, save version 37; design in `docs/characters.md`, *Skills that give
+  actions*; the table of actions in the README):
+  - **Six new actions**, each opened by a skill of the same id (`GameData.SKILL_ACTIONS`): Slip past (On the move, in Sidestep's
+    place), Trade places and Call them out (Vanguard), Heels in the mud and Bind the wound (Survivor), Sound the horn
+    (Leadership), each with AP, fatigue, wait and tooltip.
+  - **The War Cry turned on the enemy** (the owner's decision): within 3 tiles, a Resolve roll or a step of morale. The chiefs
+    of the raiders, orcs and goblins know it.
+  - **New ways of aiming**: a tile beside them (`"step"`), one of their own side (`"ally"`); who was called out can strike nobody
+    else (`Battle.may_strike`), in the rules, the previews and the AI.
+  - **The AI** uses all but Trade places.
+  - **The bar** takes any number of buttons, narrower as they grow; `0` is the tenth's key.
+  - **Old saves**: `SKILL_TREE_VERSION` 6, every point back and a new pool.
+  - **Trial runs** (24 autoplay battles, four factions at strength 1, three seeds, the company at level 1 with every one of these
+    skills and with none): no errors, all won, in 5.8 rounds on average instead of 7.3; 32 War Cries (most of them the
+    company's, a few chiefs'), 14 heels dug in, 6 enemies called out, 5 wounds bound. **For 18h**: five War Cries in one battle
+    shake a small warband at once.
+  - Tests: combat (`_test_skill_actions`), battle input (the same, picked and clicked; fifteen buttons), progression (the tiers).
+    Window shots of the tree and the battle at 16:9 and 1366x768 in both languages.
 - **Step 18d: two weapons** (2026-12-12, save version 36; design in `docs/characters.md`, *Settled with the owner*; the table in
   the README):
   - **A weapon in the left hand** (`GameData.fits_left_hand`, `Combatant.can_hold_second`): one-handed, melee, for whoever knows
@@ -1547,7 +1570,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       mix), Two-handed, Free hand (the Duelist);
     - ~~**18d. Two weapons**~~ Done (see *Done*, 2026-12-12): a weapon in the left hand, its actions on the bar, the 30% free blow,
       the Defense, the second enemy with no surrounded penalty;
-    - **18e. Skills that give actions**: Sidestep, Trade places, Rally, Taunt, Brace, First aid (War cry reworked);
+    - ~~**18e. Skills that give actions**~~ Done (see *Done*, 2026-12-12): Slip past, Trade places, Sound the horn, Call them out,
+      Heels in the mud, Bind the wound (War cry reworked);
     - **18f. The role branches**: the skills that copy each other made different;
     - **18g. The background and race skills**, one by one with the owner (the out-of-battle ones wait for the
       economy step);

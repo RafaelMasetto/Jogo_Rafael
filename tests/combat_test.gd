@@ -46,6 +46,7 @@ func _ready() -> void:
 	_test_third_actions()
 	_test_fighting_styles()
 	_test_two_weapons()
+	_test_skill_actions()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -548,14 +549,16 @@ func _test_skills() -> void:
 	b.morale_check(runner, -500)
 	_check(runner.morale == GameData.Morale.SHAKEN, "fearless never flees")
 
-	# War cry: only with the skill, someone shaken nearby and once per battle.
+	# War cry (step 18e: at the enemy): only with the skill, an enemy with a nerve nearby, and once per battle.
 	var leader := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(9, 1))
 	_check(b.ability_block_reason(leader, "war_cry") != "" and not leader.data.action_ids().has("war_cry"), "no skill, no cry")
 	leader.data.skills.append("war_cry")
-	_check(leader.data.action_ids().has("war_cry") and not b.can_use_ability(leader, "war_cry"), "with the skill, but nobody shaken nearby")
-	var scared := _add_unit(b, "spearman", GameData.TEAM_PLAYER, Vector2i(9, 3))
-	scared.set_morale(GameData.Morale.FLEEING)
-	_check(b.can_use_ability(leader, "war_cry") and b.war_cry_targets(leader) == [scared], "an ally fleeing 2 tiles away: can cry out")
+	_check(leader.data.action_ids().has("war_cry") and not b.can_use_ability(leader, "war_cry"), "with the skill, but no enemy nearby")
+	var scared := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(9, 3))
+	_check(b.can_use_ability(leader, "war_cry") and b.war_cry_targets(leader) == [scared], "an enemy 2 tiles away: can cry out")
+	scared.morale = GameData.Morale.FLEEING
+	_check(not b.can_use_ability(leader, "war_cry"), "not at one who already flees")
+	scared.morale = GameData.Morale.STEADY
 	scared.cell = Vector2i(9, 5)
 	_check(not b.can_use_ability(leader, "war_cry"), "at 4 tiles the cry does not reach")
 	scared.cell = Vector2i(9, 3)
@@ -1554,7 +1557,7 @@ func _test_actions() -> void:
 			_check(acts.size() >= 2, "every weapon has more than its blow (%s)" % w)
 	for id in GameData.ACTIONS:
 		var a: Dictionary = GameData.ACTIONS[id]
-		_check(["attack", "around", "area", "stance", "shout", "rest"].has(a.get("kind", "")) and a.has("name") and a.has("short"), "action %s is whole" % id)
+		_check(["attack", "around", "area", "stance", "shout", "rest", "step", "ally", "guard"].has(a.get("kind", "")) and a.has("name") and a.has("short"), "action %s is whole" % id)
 	_check(GameData.item_summary("axe").contains("Chop, Hook shield") and GameData.item_summary("wooden_shield").contains("Shield Wall, Shield shove")
 		and not GameData.item_summary("chainmail").contains("actions"), "an item's summary lists its actions (17b)")
 
@@ -2202,3 +2205,68 @@ func _test_two_weapons() -> void:
 	var pick := BattleAI.new(b).best_action(u)
 	_check(pick[0] == "whirl_of_steel", "the AI whirls among three (%s)" % pick[0])
 	_check(second.is_alive(), "nobody was hurt by weighing it")
+
+
+## Step 18e: who each skill's action is for, and what it leaves; the AI's use of them (what they do is played in the battle
+## input test).
+func _test_skill_actions() -> void:
+	var b := _make_battle([Vector2i(4, 2)])
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword",
+		["slip_past", "trade_places", "call_them_out", "heels_in_the_mud", "bind_the_wound", "sound_the_horn"])
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	var mate := _armed(b, GameData.TEAM_PLAYER, Vector2i(3, 3), "spear")
+	for id in ["slip_past", "trade_places", "call_them_out", "heels_in_the_mud", "bind_the_wound", "sound_the_horn"]:
+		_check(GameData.SKILLS.has(id) and u.data.action_ids().has(id) and b.action_fatigue(u, id) > 0 and b.action_desc(u, id).length() > 30, "%s: a skill, an action, its fatigue and its words" % id)
+		_check(not mate.data.action_ids().has(id) and b.ability_block_reason(mate, id).contains(GameData.skill_name(id)), "%s: only with its skill" % id)
+	# Slip past: free tiles beside them only.
+	_check(_sorted(b.step_cells(u)) == [Vector2i(4, 4)], "slip past: not onto a rock, a friend or a foe (%s)" % str(b.step_cells(u)))
+	u.rooted = true
+	_check(b.step_cells(u).is_empty() and b.ability_block_reason(u, "slip_past") == "Staked to the ground.", "nor staked down")
+	_check(b.ability_targets(u, "trade_places").is_empty(), "staked down they trade no places either")
+	u.rooted = false
+	# Trade places and Bind the wound: friends beside them; the wound once a battle, their own too.
+	_check(b.ability_targets(u, "trade_places") == [mate], "trade places: the friend beside")
+	_check(b.ability_targets(u, "bind_the_wound").is_empty(), "nobody hurt: nothing to bind")
+	mate.data.hp = 10
+	u.data.hp = 30
+	_check(b.ability_targets(u, "bind_the_wound").size() == 2, "the friend's wound, and their own")
+	mate.bound = true
+	_check(b.ability_targets(u, "bind_the_wound") == [u] and b._friend_tooltip(u, "bind_the_wound", mate).contains("already"), "each once a battle, and the tooltip says so")
+	mate.bound = false
+	# Called out: nobody else can be struck, whoever plans it.
+	var other := _armed(b, GameData.TEAM_PLAYER, Vector2i(5, 4), "sword")
+	foe.ap = 9
+	_check(b.can_attack(foe, other, foe.cell) and b.ability_targets(foe, "slash").size() == 2, "free to choose between two")
+	foe.called_by = u
+	_check(not b.can_attack(foe, other, foe.cell) and b.ability_targets(foe, "slash") == [u] and b.strike_plan(foe, other).is_empty(), "called out: only who called")
+	var ai := BattleAI.new(b)
+	_check(ai.best_target(foe, foe.cell, 9) == u and ai.best_action(foe)[1] == u, "the AI too")
+	u.data.hp = 0
+	_check(b.can_attack(foe, other, foe.cell), "the caller fallen, free again")
+	u.data.hp = 40
+	foe.called_by = null
+	# Heels in the mud, beside a stance.
+	foe.heels = true
+	_check(not b.can_swing_round(u, foe), "heels in the mud: not swung round")
+	u.heels = true
+	_check(b.ability_block_reason(u, "heels_in_the_mud") != "", "not twice")
+	u.heels = false
+	foe.heels = false
+	# The horn's Resolve counts in every morale roll while its blower stands.
+	var plain := b.morale_chance(mate, 0)
+	mate.horn_by = u
+	_check(b.morale_chance(mate, 0) == mini(95, plain + GameData.HORN_RESOLVE), "the horn: +10 to hold their nerve")
+	u.data.hp = 0
+	_check(not b.hears_horn(mate), "gone with its blower")
+	u.data.hp = 40
+	mate.horn_by = null
+	# The AI: cries at two near, calls a foe off a weaker friend.
+	u.data.skills = ["war_cry", "call_them_out"]
+	u.ap = 9
+	_check(not ai._should_war_cry(u), "one enemy near: the AI keeps its cry")
+	_armed(b, GameData.TEAM_ENEMY, Vector2i(6, 3), "sword")
+	_check(ai._should_war_cry(u), "two: it cries")
+	other.data.hp = 10
+	_check(ai.action_score(u, foe, "call_them_out") > 0.0, "it calls a foe off a friend in a worse state")
+	other.data.hp = 40
+	_check(ai.action_score(u, foe, "call_them_out") == 0.0, "not off one who is not")

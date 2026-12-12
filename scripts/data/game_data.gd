@@ -1432,7 +1432,7 @@ const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
 ## whose skills were learned on an older tree gets every point back and draws a new pool (Combatant.reset_skills).
 const POOL_BRANCHES_RANGE := [3, 5]
 const POOL_SUGGESTED_WEIGHT := 3
-const SKILL_TREE_VERSION := 5
+const SKILL_TREE_VERSION := 6
 const SKILL_GROUPS := {"weapons": "Weapons", "styles": "Fighting styles", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
 const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
@@ -1628,7 +1628,9 @@ const SKILLS := {
 	# Vanguard
 	"sturdy": {"branch": "vanguard", "tier": 1, "name": "Sturdy", "desc": "+10 max Health."},
 	"sentinel": {"branch": "vanguard", "tier": 3, "name": "Sentinel", "desc": "Their free attacks hit 15% more often."},
+	"trade_places": {"branch": "vanguard", "tier": 4, "name": "Trade places", "desc": "Opens the Trade places action: they and an ally next to them change tiles, and nobody gets a free attack on either."},
 	"brute_force": {"branch": "vanguard", "tier": 5, "name": "Brute force", "desc": "Two-handed melee weapons cost 1 AP less."},
+	"call_them_out": {"branch": "vanguard", "tier": 6, "name": "Call them out", "desc": "Opens the Call them out action: an enemy next to them can strike nobody else on its next turn."},
 	# Skirmisher
 	"fleet_footed": {"branch": "skirmisher", "tier": 1, "name": "Fleet-footed", "desc": "Free attacks against them hit 25% less often."},
 	"flanker": {"branch": "skirmisher", "tier": 3, "name": "Flanker", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
@@ -1636,18 +1638,21 @@ const SKILLS := {
 	# Veteran
 	"quick_learner": {"branch": "veteran", "tier": 1, "name": "Quick learner", "desc": "Gains 20% more XP."},
 	"fearless": {"branch": "veteran", "tier": 3, "name": "Heart of oak", "desc": "+10 Resolve and never flees (at worst becomes shaken)."},
-	"war_cry": {"branch": "veteran", "tier": 5, "name": "War cry", "desc": "Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale."},
+	"war_cry": {"branch": "veteran", "tier": 5, "name": "War cry", "desc": "Opens the War Cry action (5 AP, once per battle): every enemy within 3 tiles holds its nerve on a Resolve roll or loses a step of morale."},
 	# Survivor
 	"hardy": {"branch": "survivor", "tier": 1, "name": "Hardy", "desc": "+1 armor, and 5 more fatigue comes back at the start of each turn.", "mods": {"armor": 1, "fatigue_recovery": 5}},
+	"bind_the_wound": {"branch": "survivor", "tier": 2, "name": "Bind the wound", "desc": "Opens the Bind the wound action: gives 6 to 10 Health back to an ally next to them, or to themselves; each person once a battle."},
 	"stubborn": {"branch": "survivor", "tier": 3, "name": "Stubborn", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"heels_in_the_mud": {"branch": "survivor", "tier": 4, "name": "Heels in the mud", "desc": "Opens the Heels in the mud action: until their next turn nothing pushes them, swings them round, stakes them down or costs them AP."},
 	"second_wind": {"branch": "survivor", "tier": 5, "name": "Second wind", "desc": "+10 max Health. Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back.", "stats": {"max_hp": 10}},
 	# Leadership
 	"watchful_eye": {"branch": "leadership", "tier": 1, "name": "Watchful eye", "desc": "Allies next to them get +3 Defense.", "mods": {"guard": 3}},
 	"steady_voice": {"branch": "leadership", "tier": 3, "name": "Steady voice", "desc": "+5 Resolve and +5 Initiative.", "mods": {"resolve": 5, "initiative": 5}},
 	"battle_sense": {"branch": "leadership", "tier": 5, "name": "Battle sense", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
+	"sound_the_horn": {"branch": "leadership", "tier": 6, "name": "Sound the horn", "desc": "Opens the Sound the horn action (5 AP, once per battle): every ally on the field gets +10 Resolve until their next turn, and the shaken and the fleeing roll to recover a step of morale."},
 	# Footwork
 	"quick_feet": {"branch": "footwork", "tier": 1, "name": "Quick feet", "desc": "+5 Initiative, and each tile they move costs 1 fatigue less.", "mods": {"initiative": 5, "step_fatigue": -1}},
-	"sidestep": {"branch": "footwork", "tier": 3, "name": "Sidestep", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
+	"slip_past": {"branch": "footwork", "tier": 3, "name": "Slip past", "desc": "Opens the Slip past action: one tile away, and nobody gets a free attack on them for it."},
 	"sprinter": {"branch": "footwork", "tier": 5, "name": "Sprinter", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
 	# ---- Background skills: two for each background, in its own branch
 	"field_hand": {"branch": "bg_farmer", "tier": 1, "name": "Field hand", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
@@ -1746,6 +1751,11 @@ const SHIELD_WALL_BONUS := 15
 ## War Cry (skill): AP and range in tiles.
 const WAR_CRY_AP := 5
 const WAR_CRY_RANGE := 3
+## Step 18e (first guesses): what is added to the Resolve roll against a War Cry; the horn's Resolve, until its blower's next turn;
+## the Health a bound wound gives back.
+const WAR_CRY_BONUS := 10
+const HORN_RESOLVE := 10
+const BIND_HEALTH := Vector2i(6, 10)
 ## Aimed shot (bows): +20% to hit for 2 AP more than a shot. Shield bash (shields): 4 AP, 2-5 damage whatever the
 ## armor and a push one tile back. Roundhouse (two-handed axes): every enemy next to them at 10% less to hit, for
 ## 1 AP more than a blow. (Step 12f's techniques, which step 17a moved from the skills to the gear.)
@@ -1851,6 +1861,15 @@ const ACTIONS := {
 	"shield_wall": {"name": "Shield Wall", "short": "Wall", "kind": "stance", "ap": SHIELD_WALL_AP, "fatigue": 10, "icon": "shield_wall"},
 	"parry": {"name": "Parry", "short": "Parry", "kind": "stance", "ap": 3, "fatigue": 8, "icon": "parry"},
 	"spearwall": {"name": "Levelled spear", "short": "Levelled", "kind": "stance", "ap": 4, "fatigue": 10, "icon": "spearwall"},
+	# The skills' own (step 18e), each opened by the skill of the same id. Kinds: "step" (a tile next to them is picked), "ally"
+	# (one of their side next to them; "self": or themselves), "guard" (at once, until their next turn, beside any stance), and
+	# "sure": no roll.
+	"slip_past": {"name": "Slip past", "short": "Slip", "kind": "step", "ap": 2, "cooldown": 1, "fatigue": 8, "icon": "slip_past"},
+	"trade_places": {"name": "Trade places", "short": "Trade", "kind": "ally", "ap": 3, "cooldown": 2, "fatigue": 8, "icon": "trade_places"},
+	"call_them_out": {"name": "Call them out", "short": "Call out", "kind": "attack", "reach": "adjacent", "ap": 2, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 5, "icon": "call_them_out"},
+	"heels_in_the_mud": {"name": "Heels in the mud", "short": "Heels", "kind": "guard", "ap": 2, "fatigue": 5, "icon": "heels_in_the_mud"},
+	"bind_the_wound": {"name": "Bind the wound", "short": "Bind", "kind": "ally", "self": true, "ap": 4, "fatigue": 8, "icon": "bind_the_wound"},
+	"sound_the_horn": {"name": "Sound the horn", "short": "Horn", "kind": "shout", "ap": 5, "once": true, "fatigue": 10, "icon": "sound_the_horn"},
 	"war_cry": {"name": "War Cry", "short": "Cry", "kind": "shout", "ap": WAR_CRY_AP, "once": true, "fatigue": 15, "icon": "war_cry"},
 	# Step 19c: open to everyone, at any time of their turn, also when exhausted: it ends the turn and gives back
 	# CATCH_BREATH_RECOVERY fatigue at once; each enemy next to them gets a free attack first (the owner, 2026-12-11).
@@ -1874,8 +1893,10 @@ const THIRD_ACTIONS := {
 }
 ## A shield's actions, unless the shield lists its own. (The Shield bash is the buckler's, when it comes in 17c.)
 const SHIELD_ACTIONS := ["shield_wall", "shield_shove"]
-## Skills that give an action, whose id they share: the free hand's (step 18c), the Whirl of steel (18d) and War cry.
-const SKILL_ACTIONS := ["by_the_collar", "false_blow", "whirl_of_steel", "war_cry"]
+## Skills that give an action, whose id they share: the free hand's (step 18c), the Whirl of steel (18d), the roles'
+## (18e) and War cry.
+const SKILL_ACTIONS := ["by_the_collar", "false_blow", "whirl_of_steel", "slip_past", "trade_places", "call_them_out",
+	"heels_in_the_mud", "bind_the_wound", "sound_the_horn", "war_cry"]
 ## Step 12f's technique skills, gone with step 17a (their actions came to the gear): whoever had learned one gets
 ## its skill point back when the save loads (Combatant.from_dict).
 const RETIRED_SKILLS := ["aimed_shot", "shield_bash", "wide_swing"]

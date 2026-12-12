@@ -35,6 +35,8 @@ const NERVE_VALUE := 8.0
 const ROOT_VALUE := 4.0
 const FRIEND_WEIGHT := 1.5
 const ANSWER_BELOW := 60
+## Step 18e: what drawing an enemy off a weaker friend is worth, in points of damage.
+const CALL_OUT_VALUE := 4.0
 const TIRED_WEIGHT := 3.0
 const REST_WHEN_TIRED := 0.5
 
@@ -51,12 +53,14 @@ func take_turn(unit: BattleUnit) -> void:
 		return
 	if not unit.is_fleeing() and _should_war_cry(unit):
 		await battle.use_ability(unit, "war_cry")
+	await _skill_start(unit)  # step 18e
 	await _fight(unit)
 	if battle.is_over() or not unit.is_alive() or not battle.units.has(unit) or unit.is_fleeing():
 		return
 	var stance := take_stance(unit)
 	if stance != "":
 		await battle.use_ability(unit, stance)
+	await _skill_end(unit)  # step 18e
 	if battle.is_over() or not unit.is_alive() or not battle.units.has(unit):
 		return
 	if should_rest_at_end(unit):  # step 19d: nothing more to do, nobody next to it: the breath is free
@@ -141,6 +145,8 @@ func best_action(unit: BattleUnit) -> Array:
 			var after := battle.following_odds(unit, e, id)  # step 18d: the other hand's blow
 			if not after.is_empty():
 				worth += after[0] / 100.0 * (after[1].x + after[1].y) / 2.0
+			if worth <= 0.0 and GameData.ACTIONS[id].get("sure", false):
+				continue  # step 18e: nobody worth calling out
 			var value := (worth - price) / ap
 			if value > best_value:
 				best_value = value
@@ -163,6 +169,12 @@ func _area_centers(unit: BattleUnit, targets: Array) -> Array:
 ## (half its defense, for everyone who strikes after), a push (a little), a shield bash's few points whatever the armor.
 func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	if id == "call_them_out":  # step 18e: only to draw a melee enemy off one of its side in a worse state than itself
+		if target.called_by != null or target.is_fleeing() or target.data.weapon()["ranged"]:
+			return 0.0
+		var weaker := battle.units.any(func(o): return o != unit and o.team == unit.team and o.is_alive() and o.data.hp < unit.data.hp \
+			and BattleGrid.manhattan(o.cell, target.cell) == 1)
+		return CALL_OUT_VALUE if weaker else 0.0
 	var chance := battle.hit_chance(unit, target, unit.cell, Battle.NO_CELL, false, id) / 100.0
 	var score := 0.0
 	var avg := 0.0
@@ -250,11 +262,46 @@ func should_rest_at_end(unit: BattleUnit) -> bool:
 	return unit.fatigue > unit.data.turn_fatigue_recovery()
 
 
+## Step 18e: the War Cry frightens enemies now: worth it with two or more near.
 func _should_war_cry(unit: BattleUnit) -> bool:
-	if not battle.can_use_ability(unit, "war_cry"):
-		return false
-	var targets := battle.war_cry_targets(unit)
-	return targets.size() >= 2 or targets.any(func(u): return u.is_fleeing())
+	return battle.can_use_ability(unit, "war_cry") and battle.war_cry_targets(unit).size() >= 2
+
+
+## Step 18e, before the fight: the horn when its side wavers, a wound bound while nobody is next to them, and an archer caught
+## in melee slips to a tile where nobody is. (It does not trade places yet: 18h.)
+func _skill_start(unit: BattleUnit) -> void:
+	if unit.is_fleeing() or not unit.is_alive() or not battle.units.has(unit):
+		return
+	if battle.can_use_ability(unit, "sound_the_horn"):
+		var wavering := battle.units.filter(func(o): return o.team == unit.team and o.is_alive() and o.morale != GameData.Morale.STEADY and not o.data.is_object())
+		if wavering.size() >= 2 or wavering.any(func(o): return o.is_fleeing()):
+			await battle.use_ability(unit, "sound_the_horn")
+	if _adjacent_enemies(unit, unit.cell) == 0:
+		await _bind(unit)
+	elif unit.data.weapon()["ranged"] and battle.can_use_ability(unit, "slip_past"):
+		var away := battle.step_cells(unit).filter(func(c): return _adjacent_enemies(unit, c) == 0)
+		if not away.is_empty():
+			await battle.use_ability(unit, "slip_past", null, away[0])
+
+
+## Step 18e, after it, with the AP left: a wound bound, then the heels in the mud with enemies next to them.
+func _skill_end(unit: BattleUnit) -> void:
+	if battle.is_over() or unit.is_fleeing() or not unit.is_alive() or not battle.units.has(unit):
+		return
+	await _bind(unit)
+	if _adjacent_enemies(unit, unit.cell) > 0 and battle.can_use_ability(unit, "heels_in_the_mud") and stance_leaves_blow(unit, "heels_in_the_mud"):
+		await battle.use_ability(unit, "heels_in_the_mud")
+
+
+## Step 18e: binds the worst wound in reach, if it is below half the Health.
+func _bind(unit: BattleUnit) -> void:
+	if not battle.can_use_ability(unit, "bind_the_wound"):
+		return
+	var hurt := battle.ability_targets(unit, "bind_the_wound").filter(func(o): return o.data.hp * 2 < o.data.max_hp)
+	if hurt.is_empty():
+		return
+	hurt.sort_custom(func(a, b): return a.data.hp < b.data.hp)
+	await battle.use_ability(unit, "bind_the_wound", hurt[0])
 
 
 func _enemy_within(unit: BattleUnit, distance: int) -> bool:
@@ -308,7 +355,7 @@ func best_target(unit: BattleUnit, from_cell: Vector2i, available_ap: int) -> Ba
 	var best_score := -INF
 	for e in battle.enemies_of(unit):
 		var enemy: BattleUnit = e
-		if not battle.reaches(unit, enemy.cell, from_cell):
+		if not battle.reaches(unit, enemy.cell, from_cell) or not battle.may_strike(unit, enemy):
 			continue
 		var score := attack_score(unit, enemy, from_cell)
 		if score > best_score:
@@ -354,7 +401,7 @@ func path_to_attack_position(unit: BattleUnit) -> Array:
 		var risk := _risk_of(unit, flood, cell)
 		for e in battle.enemies_of(unit):
 			var enemy: BattleUnit = e
-			if not battle.reaches(unit, enemy.cell, cell):
+			if not battle.reaches(unit, enemy.cell, cell) or not battle.may_strike(unit, enemy):
 				continue
 			# If a free attack stops the path halfway, the planned attack does not happen.
 			var score: float = attack_score(unit, enemy, cell) * float(risk["p_pass"]) - float(risk["damage"]) * 0.7 - steps * 0.3
@@ -375,7 +422,8 @@ func path_to_approach(unit: BattleUnit) -> Array:
 		return []
 	var sources: Array = []
 	for e in battle.enemies_of(unit):
-		sources.append(e.cell)
+		if battle.may_strike(unit, e):  # step 18e: called out, it goes for who called
+			sources.append(e.cell)
 	if sources.is_empty():
 		return []
 	# A cargo's wagon draws half of the melee fighters: they go for the loot, not the nearest foe.

@@ -23,6 +23,8 @@ const BOTTOM_BAR_HEIGHT := 112.0
 const ABILITY_ICON := 28
 ## The width of an action's button when there are eight or more (step 18d).
 const CROWDED_WIDTH := 46
+## The room all of them share then, beside the turn buttons (step 18e).
+const CROWDED_ROOM := 441
 ## The turn order in the top bar: where it starts (after the title and the round) and the room each
 ## portrait takes, separation included.
 const QUEUE_LEFT := 430.0
@@ -356,6 +358,12 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Answering steel: strikes back at a miss"))
 	if u.song > 0:
 		parts.append(tr("Sword song (+%d against blows)") % u.song)
+	if u.heels:  # step 18e
+		parts.append(tr("Heels in the mud: nothing moves or slows them"))
+	if u.called_by != null and is_instance_valid(u.called_by) and u.called_by.is_alive():
+		parts.append(tr("Called out by %s: can strike nobody else") % u.called_by.data.display_name)
+	if u.horn_by != null and is_instance_valid(u.horn_by) and u.horn_by.is_alive():
+		parts.append(tr("The horn (+%d Resolve)") % GameData.HORN_RESOLVE)
 	if u.wall_kept:  # step 18c
 		parts.append(tr("The wall stands until they move"))
 	if u.board_first:
@@ -440,7 +448,9 @@ func set_abilities(list: Array) -> void:
 		var b := UIStyle.button(label, 0)
 		var reason: String = a["reason"]
 		b.disabled = reason != ""
-		b.tooltip_text = tr("%s (%d AP)\n%s") % [a["name"], a["ap"], a["desc"]] + "\n" + tr("Key: %d") % (i + 1)
+		b.tooltip_text = tr("%s (%d AP)\n%s") % [a["name"], a["ap"], a["desc"]]
+		if i < 10:  # (the tenth is 0; from there on only the mouse: step 18e)
+			b.tooltip_text += "\n" + tr("Key: %d") % ((i + 1) % 10)
 		if reason != "":
 			b.tooltip_text += "\n" + tr("Not now: %s") % reason
 		elif str(a.get("note", "")) != "":
@@ -448,7 +458,8 @@ func set_abilities(list: Array) -> void:
 		if a.get("picked", false):
 			b.toggle_mode = true
 			b.button_pressed = true
-			b.tooltip_text += "\n" + (tr("Picked: click a tile. Its key again takes it back.") if Battle.is_area(id) \
+			b.tooltip_text += "\n" + (tr("Picked: click a tile. Its key again takes it back.") if Battle.is_area(id) or Battle.kind_of(id) == "step" \
+				else tr("Picked: click one of their own side. Its key again takes it back.") if Battle.kind_of(id) == "ally" \
 				else tr("Picked: click an enemy. Its key again takes it back."))
 		# Its painted icon (step 14a) on the button, and bigger in the tooltip; a plain blow shows its weapon (pixel
 		# art, kept sharp).
@@ -465,15 +476,19 @@ func set_abilities(list: Array) -> void:
 			if list.size() >= 4:
 				b.text = ""  # the picture alone; the name is in the tooltip
 		if crowded:
-			b.custom_minimum_size.x = CROWDED_WIDTH
+			# The more there are, the narrower (step 18e), down to a small picture.
+			var width := clampi(int(CROWDED_ROOM / float(list.size())) - 3, 22, CROWDED_WIDTH)
+			b.custom_minimum_size.x = width
+			b.add_theme_constant_override("icon_max_width", mini(ABILITY_ICON, width - 8))
 			if pic == null:  # not painted yet: its name, cut to fit (whole in the tooltip)
 				b.add_theme_font_size_override("font_size", 11)
 				b.clip_text = true
+			var margin := 4 if width > 34 else 2
 			var boxes := UIStyle._button_boxes()
 			for look in boxes:
 				var sb: StyleBoxFlat = boxes[look]
-				sb.content_margin_left = 4
-				sb.content_margin_right = 4
+				sb.content_margin_left = margin
+				sb.content_margin_right = margin
 				b.add_theme_stylebox_override(look, sb)
 		b.pressed.connect(func(): ability_requested.emit(id))
 		_ability_box.add_child(b)

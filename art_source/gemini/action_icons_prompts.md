@@ -171,8 +171,8 @@ these are painted, its button on the bar shows its name, and the skill shows its
 cells are the **branch emblems** of Bows and of Crossbows, two branches since 18b: the old picture showed both weapons, so
 today they borrow the Aimed shot's and Point blank's.
 
-**Waiting (the owner, 2026-12-12): paint these only when there are 16.** Fourteen are written (9 below from 18b, 3 from 18c
-and 2 from 18d after them); 18e adds the rest as cells 15 and 16 (more than two: a second sheet); then the sheet is a 4x4 grid of 16, like sheet A: change the 9 and the 3x3 in the
+**Waiting (the owner, 2026-12-12): paint these only when there are 16.** **They are 16 now** (2026-12-12, after 18e; read *The
+sheets* at the end of the cells first: the sixteen actions make sheet B, the four branch emblems a small sheet C); then the sheet is a 4x4 grid of 16, like sheet A: change the 9 and the 3x3 in the
 text and in the command. As written today, for nine:
 
 **One sheet of 9 in a 3x3 grid**, saved as `art_source/gemini/action_icons/sheet_b.png` (tries: `sheet_b_2.png`...).
@@ -341,6 +341,65 @@ The mastery's action, and the emblem of the branch Two weapons (which borrows th
 >     a matched pair of twin swords or daggers; a shop display, a coat of arms; hands or a figure.
 
 They become `whirl_of_steel` and `two_weapons` (then take the `"icon"` off that branch).
+
+### Cells 15 to 20 (step 18e, the skills' own actions)
+
+> 15. **Slip past** (accent: pale straw yellow). Seen low, from behind: a lean figure from the waist down only, in patched
+>     dun trousers and soft wrapped shoes, is sliding sideways through a gap hardly wider than itself between two big
+>     dark shapes, the hem of an enemy's mail on the left and the rim of a shield on the right, both cut off by the
+>     edges of the cell. The trailing foot has just left a fresh, curved skid mark in a floor of pale straw, and the straw
+>     it kicks up, light yellow, the brightest thing in the icon, hangs in the gap exactly where the body was a moment
+>     ago; a rusty blade coming down from above cuts nothing but that straw. It must **not** look like: the boots icon of
+>     On the move (a whole gap and two enemies, not a pair of shoes); someone running away in the open; a dancer.
+> 16. **Trade places** (accent: two cloth armbands, one teal, one madder red). Two forearms, seen from above, gripping each
+>     other just below the elbow in the middle of the cell, the left one in a boiled leather bracer with a teal armband,
+>     the right one bare and hairy with a madder-red armband, each pulling the other past: round the clasp the two pairs
+>     of boot prints in grey mud cross over in a figure of eight, the fresh ones deep and wet. The muscles are drawn
+>     tight, the leather creaks, a little mud flies off one elbow. It must **not** look like: a friendly handshake or
+>     arm-wrestling (they grip by the forearm and both lean past each other); the By the collar icon (no fist in
+>     cloth, both willing); arrows or symbols of exchange.
+> 17. **Call them out** (accent: spilt dark ale, amber brown). An insult made into an object: a dented pewter tankard,
+>     upside down, has just been slammed on the top rim of a battered shield held flat like a table, and the last of the
+>     dark amber ale leaps up from under it in a ragged crown of drops. Behind it, out of the dark, a crooked,
+>     grimy finger in a torn glove beckons the viewer, once, plainly. A broken tooth lies on the shield beside the
+>     tankard. It must **not** look like: the War Cry icon (no horn, no open mouth); a tavern sign or a toast (the cup is
+>     upside down, everything is spilt); a rude modern gesture: the finger only beckons.
+> 18. **Heels in the mud** (accent: thick wet slate-blue clay). Two heavy, iron-shod boots side by side, seen from
+>     the front at ground level, driven ankle-deep into slick slate-blue clay, toes turned out; in front of them the clay
+>     has been pushed up in a thick folded ridge, like cloth, by something that shoved and lost, and the broken butt of
+>     a pole lies snapped against the left shin. Water fills the ruts behind the heels. Nothing moves; all the force
+>     shows in the mud. It must **not** look like: the Stake down icon (nothing pierces the boots, no spear, two feet and
+>     planted by choice); the On the move boots (sunk and immovable, not walking); roots or a tree.
+> 19. **Bind the wound** (accent: clean white linen with one poppy-red stain). Close: a forearm lying on a folded cloak, and
+>     round it a strip of clean white linen, half wound, the only bright clean thing on this whole sheet, with one
+>     round poppy-red stain coming through the second turn. Two steady, weathered hands work it, one
+>     holding the turn down with the thumb, the other pulling the strip taut toward the upper right, its end caught between
+>     teeth that we only guess beyond the edge. Beside the arm a small open clay pot of green salve and a sprig of
+>     yarrow. It must **not** look like: the Last kindness icon (no dagger, no candle, work and not farewell); a modern
+>     bandage, a cross or a medical sign; a glove or a bracer; gore.
+> 20. **Sound the horn** (accent: winter sunrise rose and gold on black horn). A huge curved aurochs war horn, black and
+>     glossy, banded with three hammered bronze rings and chipped at the rim, rises diagonally from the lower left, its
+>     wide mouth opening toward the upper right against a small patch of sky where a cold rose and gold dawn is breaking.
+>     The breath of it comes out as a thick cone of frosty air that shakes the snow off a pine bough at the edge and
+>     sets a torn pennant snapping. A mitten holds it from below, the strap swinging. It must **not** look like: the
+>     **War Cry icon, which is also a horn** (that one is small, brown and aimed sideways; this one is huge, black and
+>     banded, aimed up at a dawn); a drinking horn, a musical note, sound waves as lines; a hunting scene.
+
+They become `slip_past`, `trade_places`, `call_them_out`, `heels_in_the_mud`, `bind_the_wound` and `sound_the_horn`.
+
+### The sheets
+
+- **Sheet B, 4x4, the sixteen actions**: cells 1 to 7, 10, 11, 13 and 15 to 20, in that order (use sheet A's style text as it is,
+  "a sheet of 16 skill icons", "an exact 4x4 grid"). Save it as `art_source/gemini/action_icons/sheet_b.png`. The command:
+
+      tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --trim --size=48 res://art_source/gemini/action_icons/sheet_b.png res://assets/ui/skill_icons answering_steel stake_down make_kindling break_their_nerve last_kindness rain_of_arrows bolt_through by_the_collar false_blow whirl_of_steel slip_past trade_places call_them_out heels_in_the_mud bind_the_wound sound_the_horn
+
+- **Sheet C, 2x2, the four branch emblems**: cells 8, 9, 12 and 14 ("a sheet of 4 skill icons", "an exact 2x2 grid"), saved as
+  `sheet_c.png` and cut with `--grid=2x2` into `bows crossbows shield_and_steel two_weapons`; then take the `"icon"` off
+  those four branches. They already borrow good pictures, so this sheet can wait.
+
+The sixteen prompts are long: if Gemini will not take them in one go, ask for the sheet in two halves of 8 (a 4x2 grid each),
+the first attached as the style of the second.
 
 ## Later
 

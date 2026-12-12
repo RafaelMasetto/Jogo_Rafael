@@ -96,6 +96,9 @@ func _test_skill_tree() -> void:
 			# The weapon types' (18b) and the fighting styles' (18c) have a skill at each of the eight tiers. Until 18e-18g rework the others,
 			# their skills keep the levels of before (2, 4, 6): tiers 1, 3 and 5. A background's branch has two (tiers 1 and 3).
 			var wanted := 1 if [1, 3, 5].has(tier) or ["weapons", "styles"].has(info["group"]) else 0
+			# Step 18e's action skills sit between them in the roles' branches, until 18f reworks those.
+			if {"vanguard": [4, 6], "survivor": [2, 4], "leadership": [6]}.get(branch, []).has(tier):
+				wanted = 1
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])

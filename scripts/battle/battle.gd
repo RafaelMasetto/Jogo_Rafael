@@ -432,6 +432,10 @@ func _next_turn() -> void:
 	current.board_first = false  # step 18c
 	current.rimmed = false
 	current.opened = false
+	current.heels = false  # step 18e
+	for u in units:
+		if u.horn_by == current:
+			u.horn_by = null
 	if not current.has_waited:
 		current.moved = false  # (who waited has not moved: waiting comes before anything else)
 	if current.rooted:
@@ -504,6 +508,7 @@ func _end_turn() -> void:
 		current.set_active(false)
 		if not turn_queue.has(current):
 			current.read_hit = 0  # step 18c
+			current.called_by = null  # step 18e
 		if current.rooted and not turn_queue.has(current):  # step 18b: that was the turn it could not move
 			current.rooted = false
 			current.queue_redraw()
@@ -654,9 +659,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_end_turn_requested()
 		elif event.keycode == KEY_W:
 			_on_wait_requested()
-		elif event.keycode >= KEY_1 and event.keycode <= KEY_9 and state == State.PLAYER_INPUT:
+		elif event.keycode >= KEY_0 and event.keycode <= KEY_9 and state == State.PLAYER_INPUT:
 			var list := abilities_for(current)
-			var index: int = event.keycode - KEY_1
+			var index: int = event.keycode - KEY_1 if event.keycode != KEY_0 else 9  # 0: the tenth (step 18e)
 			if index < list.size():
 				_on_ability_requested(list[index]["id"])
 
@@ -674,6 +679,15 @@ func _on_board_click(cell: Vector2i) -> void:
 		_aim_area(cell)  # step 18b: a tile, not an enemy, is picked
 		return
 	var target := unit_at(cell)
+	if kind_of(picked_action()) == "step" and can_use_ability(current, picked_action()):  # step 18e
+		if step_cells(current).has(cell):
+			_use_at(picked_action(), null, cell)
+		else:
+			hud.set_hint(tr("Only a free tile next to them."))
+		return
+	if target != null and kind_of(picked_action()) == "ally" and target.team == current.team:
+		_strike(target)
+		return
 	if target != null and target.team != current.team:
 		_strike(target)  # with the picked action; none picked, it only says so
 		return
@@ -708,12 +722,16 @@ func _strike(target: BattleUnit) -> void:
 		if reason != "":
 			hud.set_hint(reason)
 			return
+		if kind_of(id) == "ally":
+			_use_at(id, target)
+			return
 		state = State.BUSY
 		await use_ability(current, id, target)
 		_after_player_action()
 		return
 	if not is_main_blow(current, id):
-		hud.set_hint(tr("%s cannot reach them from here.") % GameData.action_name(id))
+		hud.set_hint(tr("%s: pick one of their own side next to them.") % GameData.action_name(id) if kind_of(id) == "ally" \
+			else tr("%s cannot reach them from here.") % GameData.action_name(id))
 		return
 	var plan := strike_plan(current, target)
 	if plan.is_empty():
@@ -744,18 +762,19 @@ func _aim_area(cell: Vector2i) -> void:
 		return
 	var friends := struck.filter(func(u): return u.team == current.team)
 	if friends.is_empty():
-		_use_area(id, cell)
+		_use_at(id, null, cell)
 		return
 	var names: Array = friends.map(func(u): return "%s (%d%%)" % [u.data.display_name, ability_chance(current, id, u)])
 	hud.ask(tr("Shoot at your own?"), tr("The arrows would fall on %s too.") % ", ".join(names),
-		tr("Shoot anyway"), tr("Hold"), _use_area.bind(id, cell))
+		tr("Shoot anyway"), tr("Hold"), _use_at.bind(id, null, cell))
 
 
-func _use_area(id: String, cell: Vector2i) -> void:
+## Uses an action picked once at a tile or at one of their own side (step 18e), and takes the pick back.
+func _use_at(id: String, target: BattleUnit, cell := NO_CELL) -> void:
 	if state != State.PLAYER_INPUT:
 		return
 	state = State.BUSY
-	await use_ability(current, id, null, cell)
+	await use_ability(current, id, target, cell)
 	current.picked = ""
 	_after_player_action()
 
@@ -820,7 +839,7 @@ func _on_enter() -> void:
 	if state != State.PLAYER_INPUT or hud.is_dialog_open():
 		return
 	var target := _key_target if _key_target != null and units.has(_key_target) else unit_at(_mouse_cell())
-	if target != null and target.team != current.team:
+	if target != null and (target.team != current.team or kind_of(picked_action()) == "ally"):
 		_strike(target)
 
 
@@ -886,6 +905,8 @@ func _on_ability_requested(id: String) -> void:
 		current.picked = id  # the enemy Tab chose stays chosen: Enter then strikes it with this
 		_refresh_player_view()
 		hud.set_hint((tr("%s picked: click the tile it should fall on. Esc or a right click takes it back.") if is_area(id) \
+			else tr("%s picked: click a free tile next to them. Esc or a right click takes it back.") if kind_of(id) == "step" \
+			else tr("%s picked: click one of their own side next to them. Esc or a right click takes it back.") if kind_of(id) == "ally" \
 			else tr("%s picked: click an enemy (or Tab, then Enter). Esc or a right click takes it back.")) % GameData.action_name(id))
 		return
 	if not can_use_ability(current, id):
@@ -922,7 +943,12 @@ func _refresh_player_view() -> void:
 	var id := picked_action()
 	if is_area(id) and can_use_ability(current, id):
 		move_cells = []  # step 18b: with a tile to aim at, a click shoots, it does not walk
-	if id != "" and not is_main_blow(current, id):
+	if kind_of(id) == "step" and can_use_ability(current, id):  # step 18e: the tiles to slip to; whom it may help
+		move_cells = step_cells(current)
+	elif kind_of(id) == "ally":
+		if can_use_ability(current, id):
+			move_cells = ability_targets(current, id).map(func(e): return e.cell)
+	elif id != "" and not is_main_blow(current, id):
 		if ability_ap(current, id) <= current.ap:
 			attack_cells = ability_targets(current, id).map(func(e): return e.cell)
 	else:
@@ -1023,6 +1049,10 @@ func _update_hover() -> void:
 			tip = _area_tooltip(current, id, cell)
 			if in_range(current, cell, current.cell):
 				area = area_cells(cell)
+		elif kind_of(id) == "step" and can_use_ability(current, id) and hovered == null:
+			tip = tr("%s: here, and nobody gets a free attack.") % GameData.action_name(id) if step_cells(current).has(cell) else tr("Only a free tile next to them.")
+		elif kind_of(id) == "ally" and hovered != null and hovered.team == current.team:
+			tip = _friend_tooltip(current, id, hovered)  # step 18e
 		elif hovered != null and hovered.team != current.team and id != "" and not is_main_blow(current, id):
 			tip = _action_tooltip(current, id, hovered)  # step 17a: the picked action's odds
 		elif hovered != null and hovered.team != current.team:
@@ -1062,6 +1092,24 @@ func _update_hover() -> void:
 	hud.set_tooltip(tip, anchor)
 
 
+## Step 18e: an action for one of their own side, over them: what it would do and cost, or why it cannot.
+func _friend_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
+	var lines: Array = ["%s: %s" % [GameData.action_name(id), target.data.display_name]]
+	if not ability_targets(u, id).has(target):
+		if id == "bind_the_wound":
+			lines.append(tr("Their wound has been bound already this battle.") if target.bound else tr("Not next to them, or with no wound to bind."))
+		else:
+			lines.append(tr("They cannot trade places with them from here."))
+		return "\n".join(lines)
+	if id == "bind_the_wound":
+		lines.append(tr("%d to %d Health back (%d of %d now)") % [GameData.BIND_HEALTH.x, GameData.BIND_HEALTH.y, target.data.hp, target.data.max_hp])
+	else:
+		lines.append(tr("They change tiles; nobody gets a free attack on either."))
+	var reason := ability_block_reason(u, id)
+	lines.append(tr("Cost: %d AP") % ability_ap(u, id) if reason == "" else reason)
+	return "\n".join(lines)
+
+
 ## Step 18b: the picked area action over a tile: everyone it would shoot at, with the odds, the company's own side marked.
 func _area_tooltip(u: BattleUnit, id: String, cell: Vector2i) -> String:
 	var name := GameData.action_name(id)
@@ -1089,8 +1137,11 @@ func _action_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 	if not ability_targets(u, id).has(target):
 		return "%s\n%s" % [target.data.display_name, tr("%s cannot reach them from here.") % name]
 	var lines: Array = ["%s: %s" % [name, target.data.display_name]]
-	lines.append(tr("Hit chance: %d%%") % ability_chance(u, id, target))
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	if a.get("sure", false):
+		lines.append(tr("No roll: on their next turn they can strike nobody else."))  # step 18e
+	else:
+		lines.append(tr("Hit chance: %d%%") % ability_chance(u, id, target))
 	if id == "shield_bash" or a.get("on_hit", "") == "push":
 		if push_cell(u, target) != NO_CELL:
 			lines.append(tr("A hit pushes them one tile back."))
@@ -1464,8 +1515,19 @@ func reaches(attacker: BattleUnit, target_cell: Vector2i, from_cell: Vector2i) -
 		or grid.clear_line(from_cell, target_cell, attacker.data.has_trait("forest_born"))
 
 
+## Step 18e: whoever was called out can strike nobody but who called, while they stand on the field.
+func may_strike(u: BattleUnit, target: BattleUnit) -> bool:
+	return caller_of(u) == null or caller_of(u) == target
+
+
+func caller_of(u: BattleUnit) -> BattleUnit:
+	if u.called_by == null or not is_instance_valid(u.called_by) or not units.has(u.called_by) or not u.called_by.is_alive():
+		return null
+	return u.called_by
+
+
 func can_attack(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> bool:
-	if target == null or attacker.team == target.team or not target.is_alive():
+	if target == null or attacker.team == target.team or not target.is_alive() or not may_strike(attacker, target):
 		return false
 	if attacker.is_fleeing() or attacker.ap < attacker.data.attack_ap() or not can_afford(attacker, blow_fatigue(attacker)):
 		return false
@@ -1778,7 +1840,7 @@ func _spear_reaches(u: BattleUnit, cell: Vector2i) -> bool:
 ## {} if it cannot this turn; otherwise {"path" (empty: it strikes from where it stands), "cell",
 ## "ap_left" (after the blow), "chance", "risk" (see path_risk)}.
 func strike_plan(attacker: BattleUnit, target: BattleUnit) -> Dictionary:
-	if target == null or not target.is_alive() or attacker.team == target.team or attacker.is_fleeing():
+	if target == null or not target.is_alive() or attacker.team == target.team or attacker.is_fleeing() or not may_strike(attacker, target):
 		return {}
 	var ap_cost := attacker.data.attack_ap()
 	if attacker.ap < ap_cost or not can_afford(attacker, blow_fatigue(attacker)):
@@ -1850,6 +1912,8 @@ func morale_advantage(team: int) -> int:
 ## Chance of passing a morale check (5 to 95%).
 func morale_chance(u: BattleUnit, bonus: int) -> int:
 	var chance := u.data.current_resolve() + bonus + morale_advantage(u.team)
+	if hears_horn(u):
+		chance += GameData.HORN_RESOLVE  # step 18e
 	if u.data.has_trait("shoulder_to_shoulder") and allies_next_to(u) == 0:
 		chance += GameData.SHOULDER_ALONE_RESOLVE  # step 22a
 	for dir in BattleGrid.DIRS:
@@ -2191,15 +2255,14 @@ func _style_on_hit(attacker: BattleUnit, target: BattleUnit, action: String, fre
 	if not target.is_alive() or not units.has(target) or not attacker.is_alive():
 		return
 	if attacker.data.knows("crushing_force"):
-		target.ap_penalty += GameData.CRUSHING_AP
+		_lose_ap(target, GameData.CRUSHING_AP, false)
 	if GameData.HEAVY_ACTIONS.has(action) and attacker.data.knows("room_to_swing"):
 		await _push(attacker, target)
 	if GameData.SHIELD_BLOWS.has(action):
 		if attacker.data.knows("board_first"):
 			attacker.board_first = true
 		if attacker.data.knows("shoulder_behind_it"):
-			target.ap_penalty += GameData.DAZE_AP
-			hud.log_message(tr("%s will lose %d AP on their next turn.") % [_name_bb(target), GameData.DAZE_AP])
+			_lose_ap(target, GameData.DAZE_AP)
 	if not free and not attacker.rimmed and (action == "" or is_plain(action)) and attacker.data.knows("rim_to_the_teeth") \
 			and BattleGrid.manhattan(attacker.cell, target.cell) == 1:
 		attacker.rimmed = true
@@ -2228,6 +2291,9 @@ func _push_back(u: BattleUnit, foe: BattleUnit) -> void:
 ## Step 18c: pushes "target" one tile straight away from "u", if it can go there. Torn off a stake (18b). A cargo stays put.
 func _push(u: BattleUnit, target: BattleUnit) -> bool:
 	var dest := push_cell(u, target)
+	if target.heels:  # step 18e
+		_stands_firm(target)
+		return false
 	if dest == NO_CELL or target.data.is_object():
 		return false
 	target.rooted = false
@@ -2239,9 +2305,26 @@ func _push(u: BattleUnit, target: BattleUnit) -> bool:
 	return true
 
 
+## A blow costs the target AP on its next turn, unless its heels are in the mud (step 18e). Returns whether it does.
+func _lose_ap(target: BattleUnit, ap: int, told := true) -> bool:
+	if target.heels:
+		if told:
+			_stands_firm(target)
+		return false
+	target.ap_penalty += ap
+	if told:
+		hud.log_message(tr("%s will lose %d AP on their next turn.") % [_name_bb(target), ap])
+	return true
+
+
+func _stands_firm(u: BattleUnit) -> void:
+	_float_text(u, tr("Stands firm!"), Color(0.85, 0.9, 1.0), 26.0)
+	hud.log_message(tr("%s has their heels in the mud and does not budge.") % _name_bb(u))
+
+
 ## Step 18c: whether By the collar can trade their places: each can stand on the other's tile, and nobody is staked down.
 func can_swing_round(u: BattleUnit, target: BattleUnit) -> bool:
-	return not u.rooted and not target.rooted and not target.data.is_object() and BattleGrid.manhattan(u.cell, target.cell) == 1 \
+	return not u.rooted and not target.rooted and not target.heels and not target.data.is_object() and BattleGrid.manhattan(u.cell, target.cell) == 1 \
 		and grid.can_stand(target.cell, u.data.can_fly()) and grid.can_stand(u.cell, target.data.can_fly())
 
 
@@ -2301,9 +2384,8 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 	match effect:
 		"daze", "off_balance":
 			var lost := ap_lost(attacker, "daze" if effect == "daze" else "sweep")
-			target.ap_penalty += lost
-			_float_text(target, tr("Dazed!") if effect == "daze" else tr("Off balance!"), Color(0.95, 0.85, 0.5), 26.0)
-			hud.log_message(tr("%s will lose %d AP on their next turn.") % [whom, lost])
+			if _lose_ap(target, lost):
+				_float_text(target, tr("Dazed!") if effect == "daze" else tr("Off balance!"), Color(0.95, 0.85, 0.5), 26.0)
 		"hook":
 			if target.data.has_shield():
 				target.shield_hooked = true
@@ -2311,7 +2393,9 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 				_float_text(target, tr("Shield hooked!"), Color(0.95, 0.85, 0.5), 26.0)
 				hud.log_message(tr("%s's shield is hooked aside: it counts for nothing until their next turn.") % whom)
 		"root":  # step 18b
-			if not target.data.is_object():
+			if target.heels:
+				_stands_firm(target)
+			elif not target.data.is_object():
 				target.rooted = true
 				target.queue_redraw()
 				_float_text(target, tr("Staked!"), Color(0.95, 0.85, 0.5), 26.0)
@@ -2328,24 +2412,13 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 			if can_lose and target.morale == before:
 				hud.log_message(tr("%s keeps their nerve.") % whom)
 		"push":
-			if not await _push(attacker, target):
+			if not await _push(attacker, target) and not target.heels:
 				hud.log_message(tr("%s has nowhere to go: the shove only staggers them.") % whom)
 		"swing_round":  # step 18c
-			target.ap_penalty += GameData.DAZE_AP
 			if can_swing_round(attacker, target):
-				var there := target.cell
-				var here := attacker.cell
-				if target.wall_kept:
-					target.set_shield_wall(false)
-				attacker.moved = true
 				hud.log_message(tr("%s swings %s round by the collar: they trade places.") % [_name_bb(attacker), whom])
-				await target.move_along([here], grid)
-				target.settle(perch_height(here))
-				await attacker.move_along([there], grid)
-				attacker.settle(perch_height(there))
-				if attacker == current:
-					grid.set_active_cell(attacker.cell)
-			hud.log_message(tr("%s will lose %d AP on their next turn.") % [whom, GameData.DAZE_AP])
+				await _swap(attacker, target)
+			_lose_ap(target, GameData.DAZE_AP)
 		"opened":
 			target.opened = true
 			_float_text(target, tr("Guard open!"), Color(0.95, 0.85, 0.5), 26.0)
@@ -2449,7 +2522,19 @@ func action_desc(u: BattleUnit, id: String) -> String:
 		"shield_wall":
 			text = tr("+%d%% defense (melee and ranged) until their next turn.") % shield_wall_bonus(u)
 		"war_cry":
-			text = tr("They and allies within %d tiles improve one step of morale. Once per battle.") % GameData.WAR_CRY_RANGE
+			text = tr("Every enemy within %d tiles holds its nerve on a Resolve roll (+%d) or loses a step of morale. Once per battle.") % [GameData.WAR_CRY_RANGE, GameData.WAR_CRY_BONUS]
+		"sound_the_horn":
+			text = tr("Every ally on the field gets +%d Resolve until their next turn, and the shaken and the fleeing roll their Resolve to recover a step of morale. Once per battle.") % GameData.HORN_RESOLVE
+		"slip_past":
+			text = tr("One tile to a free one next to them, and nobody gets a free attack on them for it.")
+		"trade_places":
+			text = tr("They and one of their own side next to them change tiles; nobody gets a free attack on either.")
+		"call_them_out":
+			text = tr("An insult to an enemy next to them, with no roll: on its next turn it can strike nobody else.")
+		"heels_in_the_mud":
+			text = tr("Until their next turn nothing pushes them, swings them round, stakes them down or costs them AP. It goes with any stance.")
+		"bind_the_wound":
+			text = tr("Gives %d to %d Health back to one of their own side next to them, or to themselves. Each person once a battle.") % [GameData.BIND_HEALTH.x, GameData.BIND_HEALTH.y]
 		"aimed_shot":
 			text = tr("A careful shot at an enemy in reach: +%d%% to hit.") % action_hit(u, id)
 		"shield_bash":
@@ -2559,9 +2644,34 @@ func ability_ap(u: BattleUnit, id: String) -> int:
 	return ap
 
 
-## Actions that need a target picked on the board: the attacks, and since step 18b a tile (is_area).
+## Actions that need a target picked on the board: the attacks, since step 18b a tile (is_area), and since step 18e a tile next
+## to them or one of their own side.
 func ability_needs_target(id: String) -> bool:
-	return str(GameData.ACTIONS.get(id, {}).get("kind", "")) == "attack" or is_area(id)
+	return ["attack", "area", "step", "ally"].has(kind_of(id))
+
+
+## Step 18e: an action's kind ("" for none).
+static func kind_of(id: String) -> String:
+	return str(GameData.ACTIONS.get(id, {}).get("kind", ""))
+
+
+## Step 18e: the tiles Slip past can go to: free ones next to them, where they can stand.
+func step_cells(u: BattleUnit) -> Array:
+	if u.rooted:
+		return []
+	return BattleGrid.DIRS.map(func(dir): return u.cell + dir).filter(func(c): return grid.in_bounds(c) and can_land(u, c))
+
+
+## Step 18e: whether two of a side can change tiles: neither staked down, each able to stand on the other's, the other not
+## fleeing.
+func can_trade(u: BattleUnit, mate: BattleUnit) -> bool:
+	return not u.rooted and not mate.rooted and not mate.is_fleeing() and grid.can_stand(mate.cell, u.data.can_fly()) \
+		and grid.can_stand(u.cell, mate.data.can_fly())
+
+
+## Step 18e: whether there is a wound to bind: hurt, not bound yet this battle, and not one of the undead.
+func can_bind(u: BattleUnit) -> bool:
+	return u.data.hp < u.data.max_hp and not u.bound and not u.data.has_trait("undead")
 
 
 ## Step 18b: whether it is aimed at a tile and strikes everyone round it (Rain of arrows).
@@ -2638,6 +2748,8 @@ func is_main_blow(u: BattleUnit, id: String) -> bool:
 func ability_targets(u: BattleUnit, id: String) -> Array:
 	var was := u.data.hold(id)
 	var found := _targets_of(u, id)
+	if kind_of(id) != "ally":
+		found = found.filter(func(e): return may_strike(u, e))  # step 18e
 	u.data.hand = was
 	return found
 
@@ -2645,6 +2757,10 @@ func ability_targets(u: BattleUnit, id: String) -> Array:
 func _targets_of(u: BattleUnit, id: String) -> Array:
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
 	match str(a.get("kind", "")):
+		"ally":  # step 18e
+			return units.filter(func(o): return o.team == u.team and o.is_alive() and not o.data.is_object() \
+				and (BattleGrid.manhattan(o.cell, u.cell) == 1 or (o == u and a.get("self", false))) \
+				and (can_trade(u, o) if id == "trade_places" else can_bind(o)))
 		"attack":
 			if str(a.get("reach", "weapon")) == "adjacent":
 				return enemies_of(u).filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) == 1)
@@ -2676,6 +2792,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 	if not GameData.ACTIONS.has(id) or not u.data.action_ids().has(id):
 		if id == "war_cry":
 			return tr("Needs the War Cry skill.")
+		if GameData.SKILL_ACTIONS.has(id) and not u.data.has_skill(id):
+			return tr("Needs the skill %s.") % GameData.skill_name(id)
 		if GameData.SHIELD_ACTIONS.has(id):
 			return tr("Needs a shield.")
 		if u.data._hand_brings("right_hand", id) or u.data._hand_brings("left_hand", id):
@@ -2697,6 +2815,10 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 		return tr("The wall is already up.")
 	if a["kind"] == "stance" and u.stance() == id:
 		return tr("Already holding that stance.")
+	if a["kind"] == "guard" and u.heels:  # step 18e
+		return tr("Their heels are in the mud already.")
+	if a["kind"] == "area" and caller_of(u) != null:
+		return tr("%s called them out: they can strike nobody else this turn.") % caller_of(u).data.display_name
 	if u.ap < ability_ap(u, id):
 		return tr("Not enough AP (needs %d).") % ability_ap(u, id)
 	var tiring := action_fatigue(u, id)
@@ -2707,9 +2829,15 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 			if ability_targets(u, id).is_empty():
 				var near: bool = a["kind"] == "around" or str(a.get("reach", "weapon")) == "adjacent"
 				return tr("No enemy next to them.") if near else tr("No enemy in reach.")
+		"step":  # step 18e
+			if step_cells(u).is_empty():
+				return tr("Staked to the ground.") if u.rooted else tr("No free tile next to them.")
+		"ally":
+			if ability_targets(u, id).is_empty():
+				return tr("Nobody next to them has a wound to bind.") if id == "bind_the_wound" else tr("Nobody next to them can trade places.")
 		"shout":
-			if war_cry_targets(u).is_empty():
-				return tr("Nobody nearby is shaken or fleeing.")
+			if id == "war_cry" and war_cry_targets(u).is_empty():
+				return tr("No enemy near enough to frighten.")
 	return ""
 
 
@@ -2725,10 +2853,9 @@ func count_down_cooldowns(u: BattleUnit) -> void:
 			u.cooldowns.erase(id)
 
 
-## Who the War Cry reaches: the shouter and allies within WAR_CRY_RANGE tiles whose morale is not steady.
+## Whom the War Cry frightens (step 18e: it turned on the enemy): those within WAR_CRY_RANGE tiles with a nerve to lose.
 func war_cry_targets(u: BattleUnit) -> Array:
-	return units.filter(func(o): return o.team == u.team and o.is_alive() and not o.data.is_object() \
-		and o.morale != GameData.Morale.STEADY \
+	return enemies_of(u).filter(func(o): return o.is_alive() and not feels_no_fear(o) \
 		and BattleGrid.manhattan(o.cell, u.cell) <= GameData.WAR_CRY_RANGE)
 
 
@@ -2740,6 +2867,9 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 		return
 	if is_area(id):
 		if cell == NO_CELL or not in_range(u, cell, u.cell):
+			return
+	elif kind_of(id) == "step":
+		if not step_cells(u).has(cell):
 			return
 	elif ability_needs_target(id) and not ability_targets(u, id).has(target):
 		return
@@ -2784,11 +2914,41 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 		"war_cry":
 			_float_text(u, tr("War Cry!"), Color(1.0, 0.85, 0.4), 26.0)
 			hud.log_message(tr("%s lets out a [color=#f0d070]war cry[/color]!") % _name_bb(u))
-			for o in war_cry_targets(u):
-				o.set_morale(o.morale - 1)
-				if o != u:
-					_float_text(o, tr("Courage!"), Color(0.6, 0.9, 0.55), 26.0)
-				hud.log_message("%s [color=#a0e090]%s[/color]" % [_name_bb(o), tr("is now %s.") % GameData.morale_name(o.morale, o.data.is_female()).to_lower()])
+			for o in war_cry_targets(u):  # step 18e: each enemy near holds its nerve, or loses a step
+				var before: int = o.morale
+				morale_check(o, GameData.WAR_CRY_BONUS)
+				if o.morale == before:
+					hud.log_message(tr("%s keeps their nerve.") % _name_bb(o))
+		"sound_the_horn":
+			_sound_the_horn(u)
+		"slip_past":
+			u.moved = true
+			if u.wall_kept:
+				u.set_shield_wall(false)
+			hud.log_message(tr("%s slips past: nobody finds an opening.") % _name_bb(u))
+			await u.move_along([cell], grid)
+			u.settle(perch_height(cell))
+			if u == current:
+				grid.set_active_cell(u.cell)
+		"trade_places":
+			hud.log_message(tr("%s and %s trade places.") % [_name_bb(u), _name_bb(target)])
+			await _swap(u, target)
+		"call_them_out":
+			target.called_by = u
+			_float_text(u, tr("Come here!"), Color(1.0, 0.85, 0.4), 26.0)
+			hud.log_message(tr("%s calls %s out: on their next turn they can strike nobody else.") % [_name_bb(u), _name_bb(target)])
+		"heels_in_the_mud":
+			u.heels = true
+			_float_text(u, tr("Heels in the mud!"), Color(0.85, 0.9, 1.0), 26.0)
+			hud.log_message(tr("%s digs in: nothing will move or slow them until their next turn.") % _name_bb(u))
+		"bind_the_wound":
+			var back := mini(rng.randi_range(GameData.BIND_HEALTH.x, GameData.BIND_HEALTH.y), target.data.max_hp - target.data.hp)
+			target.data.hp += back
+			target.bound = true
+			target.queue_redraw()
+			_float_text(target, "+%d" % back, Color(0.6, 0.9, 0.55))
+			hud.log_message(tr("%s binds %s's wound: %d Health back.") % [_name_bb(u), _name_bb(target), back] if target != u \
+				else tr("%s binds their own wound: %d Health back.") % [_name_bb(u), back])
 		"shield_bash":
 			await _shield_bash(u, target)
 		"catch_breath":
@@ -2824,6 +2984,50 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			o.set_highlighted(o == _queue_hover)
 	hud.refresh()
 	await get_tree().create_timer(0.35).timeout
+
+
+## Step 18e: the war horn: every ally hears it (more Resolve until the blower's next turn), and who is shaken or fleeing rolls to
+## come back a step.
+func _sound_the_horn(u: BattleUnit) -> void:
+	_float_text(u, tr("The horn!"), Color(1.0, 0.85, 0.4), 26.0)
+	hud.log_message(tr("%s sounds the [color=#f0d070]war horn[/color]!") % _name_bb(u))
+	for o in units:
+		if o.team != u.team or not o.is_alive() or o.data.is_object():
+			continue
+		o.horn_by = u
+		if o.morale == GameData.Morale.STEADY:
+			continue
+		if rng.randi_range(1, 100) <= horn_chance(o):
+			note_practice(o, "resolve")
+			o.set_morale(o.morale - 1)
+			_float_text(o, tr("Courage!"), Color(0.6, 0.9, 0.55), 26.0)
+			hud.log_message("%s [color=#a0e090]%s[/color]" % [_name_bb(o), tr("is now %s.") % GameData.morale_name(o.morale, o.data.is_female()).to_lower()])
+
+
+## Step 18e: the chance that the horn brings one of the shaken or fleeing back a step.
+func horn_chance(o: BattleUnit) -> int:
+	return clampi(o.data.current_resolve() + GameData.HORN_RESOLVE + morale_advantage(o.team), 5, 95)
+
+
+## Step 18e: whether this unit still hears a horn (its blower on the field, and not yet at their next turn).
+func hears_horn(o: BattleUnit) -> bool:
+	return o.horn_by != null and is_instance_valid(o.horn_by) and units.has(o.horn_by) and o.horn_by.is_alive()
+
+
+## Step 18c, 18e: two units change tiles, with no free attack on either.
+func _swap(u: BattleUnit, other: BattleUnit) -> void:
+	var there := other.cell
+	var here := u.cell
+	for o in [u, other]:
+		o.moved = true
+		if o.wall_kept:
+			o.set_shield_wall(false)
+	await other.move_along([here], grid)
+	other.settle(perch_height(here))
+	await u.move_along([there], grid)
+	u.settle(perch_height(there))
+	if u == current:
+		grid.set_active_cell(u.cell)
 
 
 ## Catch breath (step 19c): each enemy next to them strikes first, a free attack, as if they had stepped away (the

@@ -40,6 +40,15 @@ var shield_split := false
 var dents := 0
 var moved := false
 var carried := false
+## Step 18c. Until its next turn: whether its shield opened the way (Board first), and whether its shield has followed a
+## blow this turn (Rim to the teeth). Its guard opened by a False blow: no defense against the next attack, at the latest
+## until its next turn. The wall kept up from the turn before (The wall stands): it drops if it moves. What it has read in
+## the blows that missed it (Reads the arm), until the end of its turn.
+var board_first := false
+var rimmed := false
+var opened := false
+var wall_kept := false
+var read_hit := 0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
 ## counted down at the start of each of its turns), and the attack the player picked for it, which stays picked
 ## from one turn to the next ("" = none yet).
@@ -185,12 +194,14 @@ func set_morale(value: int) -> void:
 
 func set_shield_wall(value: bool) -> void:
 	shield_wall = value
+	wall_kept = false
 	queue_redraw()
 
 
 ## Drops every stance (Shield Wall, Parry, Spearwall): at the start of its turn, when it flees, or for another.
 func clear_stances() -> void:
 	shield_wall = false
+	wall_kept = false
 	parrying = false
 	spearwall = false
 	answering = false

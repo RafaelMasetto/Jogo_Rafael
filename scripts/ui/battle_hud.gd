@@ -349,6 +349,14 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Answering steel: strikes back at a miss"))
 	if u.song > 0:
 		parts.append(tr("Sword song (+%d against blows)") % u.song)
+	if u.wall_kept:  # step 18c
+		parts.append(tr("The wall stands until they move"))
+	if u.board_first:
+		parts.append(tr("Board first (+%d%% to hit)") % GameData.BOARD_FIRST_HIT)
+	if u.read_hit > 0:
+		parts.append(tr("Reads the arm (+%d%% to hit)") % u.read_hit)
+	if u.opened:
+		parts.append(tr("Guard open: no defense against the next attack"))
 	if u.slipping:
 		parts.append(tr("Knife and smoke: no free attacks on them"))
 	if u.rooted:

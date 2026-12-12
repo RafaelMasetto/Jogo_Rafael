@@ -33,6 +33,7 @@ func _ready() -> void:
 	_battle.queue_free()
 	await get_tree().process_frame
 	await _test_third_actions()
+	await _test_fighting_styles()
 	_check(is_equal_approx(Engine.time_scale, 8.0) and is_equal_approx(BattleUnit.time_factor, 1.0),
 		"the battle over, the speed it began with comes back (%.1f)" % Engine.time_scale)
 	if _failures.is_empty():
@@ -277,6 +278,106 @@ func _test_third_actions() -> void:
 	await _until(func(): await _battle._resolve_attack(us, mate, false, 0, "rain_of_arrows"), func(): return mate.data.hp < mate_hp)
 	_check(mate.data.hp < mate_hp and _battle.deeds_of(us.data)["dealt"] == dealt and int(_battle._xp.get(us.data, 0)) == earned,
 		"an arrow in a friend's back earns nothing")
+	_battle.queue_free()
+	await get_tree().process_frame
+
+
+## Step 18c: what the fighting styles do when a blow lands or misses, in a battle held still.
+func _test_fighting_styles() -> void:
+	_battle = BATTLE_SCENE.instantiate()
+	add_child(_battle)
+	if not await _wait_for_turn():
+		_check(false, "the third battle reaches a player's turn")
+		return
+	var us := _battle.current
+	var foes: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_ENEMY)
+	var foe: BattleUnit = foes[0]
+	var other: BattleUnit = foes[1]
+	_battle.grid.blocked = {}
+	_battle.grid.obstacles = {}
+	var x := 0
+	for u in _battle.units:
+		_place(u, Vector2i(x % 12, 7 - x / 12))
+		x += 1
+		u.data.traits = []
+		u.data.skills = []
+		u.data.max_hp = 500
+		u.data.hp = 500
+		u.data.set_gear("left_hand", "")
+		u.data.set_gear("right_hand", "sword")
+		u.max_fatigue = 500
+	us.data.melee_skill = 200
+	foe.data.melee_skill = -100
+	var home := Vector2i(4, 2)
+	var side := Vector2i(5, 2)
+	var reset := func():
+		_place(us, home)
+		_place(foe, side)
+		foe.ap_penalty = 0
+	reset.call()
+	# The shield: a shove that staggers and opens the way; a wall that pushes back; the rim after the blade.
+	us.data.set_gear("left_hand", "wooden_shield")
+	us.data.skills = ["board_first", "shoulder_behind_it"]
+	await _until(func():
+		reset.call()
+		await _battle._resolve_attack(us, foe, false, 0, "shield_shove"), func(): return us.board_first)
+	_check(us.board_first and foe.cell == Vector2i(6, 2) and foe.ap_penalty == GameData.DAZE_AP, "a shove that hits pushes, staggers, and opens the way for the blade")
+	us.board_first = false
+	us.data.skills = ["wall_pushes_back"]
+	us.set_shield_wall(true)
+	reset.call()
+	await _until(func(): await _battle._resolve_attack(foe, us), func(): return foe.cell != side)
+	_check(foe.cell == Vector2i(6, 2), "a blow that misses the wall is pushed back")
+	us.set_shield_wall(false)
+	us.data.skills = ["rim_to_the_teeth"]
+	reset.call()
+	await _until(func(): await _battle._resolve_attack(us, foe), func(): return us.rimmed)
+	_check(us.rimmed and _battle.hud._log.get_parsed_text().contains("shield follows into"), "the rim follows the blade, once a turn")
+	# The wall that stands: kept for its fatigue, gone with the first step.
+	us.data.skills = ["the_wall_stands"]
+	us.set_shield_wall(true)
+	us.fatigue = 0
+	us.has_waited = false
+	_battle._drop_stances(us)
+	_check(us.shield_wall and us.wall_kept and us.fatigue == 10, "the wall stands into the next turn, for its fatigue")
+	us.ap = 9
+	await _battle.perform_move(us, [Vector2i(4, 1)])
+	_check(us.cell == Vector2i(4, 1) and not us.shield_wall, "and drops at the first step")
+	us.set_shield_wall(true)
+	us.data.skills = []
+	_battle._drop_stances(us)
+	_check(not us.shield_wall, "without the skill it lasts one turn, as ever")
+	us.data.set_gear("left_hand", "")
+	# Two hands: a push after the heavy blow, an AP lost at every hit, two at a swing.
+	us.data.set_gear("right_hand", "greatsword")
+	us.data.skills = ["room_to_swing", "crushing_force"]
+	await _until(func():
+		reset.call()
+		await _battle._resolve_attack(us, foe, false, 0, "overhead_cut"), func(): return foe.cell != side)
+	_check(foe.cell == Vector2i(6, 2) and foe.ap_penalty == GameData.CRUSHING_AP, "a Headsman's cut that hits pushes back and costs an AP")
+	us.data.skills = ["two_at_a_swing"]
+	reset.call()
+	_place(other, Vector2i(4, 1))
+	other.data.hp = 400  # the weakest beside the target
+	us.ap = 9
+	us.fatigue = 0
+	await _battle.perform_attack(us, foe)
+	_check(_battle.hud._log.get_parsed_text().contains("The swing goes on into"), "a plain blow goes on into the one beside")
+	_place(other, Vector2i(0, 7))
+	# The free hand: round by the collar, a false blow and the next one, the blows read.
+	us.data.set_gear("right_hand", "sword")
+	reset.call()
+	await _until_hit(us, "by_the_collar", foe, func(): return us.cell == side)
+	_check(us.cell == side and foe.cell == home and foe.ap_penalty == GameData.DAZE_AP, "by the collar: they trade places, and it costs them 2 AP")
+	reset.call()
+	await _until_hit(us, "false_blow", foe, func(): return foe.opened)
+	_check(foe.opened, "a feint that lands opens the guard")
+	await _battle._resolve_attack(us, foe)
+	_check(not foe.opened, "for one attack")
+	us.data.skills = ["reads_the_arm"]
+	us.read_hit = 0
+	await _until(func(): await _battle._resolve_attack(foe, us), func(): return us.read_hit >= GameData.READ_MAX)
+	_check(us.read_hit == GameData.READ_MAX and _battle.style_hit(us, us.cell) == 30, "each miss read: +10 to hit, up to +30")
 	_battle.queue_free()
 	await get_tree().process_frame
 

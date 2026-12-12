@@ -226,6 +226,14 @@ Also eight tiers; they work only while the hands hold that style (as "when" does
   second weapon; then the free blow stronger, less fatigue, no surrounded penalty from the second enemy, and at 8 a
   whirl that strikes with both at once.
 
+**Built in 18c** (2026-12-12): **Shields**, **Shield and steel** (one hand and shield), **Two-handed** and **Free hand**
+(the Duelist, with a name of our own), eight tiers each; the table is in the README (*Skills*). Where it differs from the
+draft: the free hand's grab is **By the collar**, which trades places with the enemy, and its feint **False blow**, both
+actions of their own; its mastery reads the blows that miss. The armour-ignoring Crushing force now costs the target an AP,
+and Precise strikes adds damage (so that one is done here, not in 18f, with the old Riposte, which is gone). Shield and steel
+strikes from behind the Wall through *The wall stands*: the wall stays up for its fatigue each turn, with no AP, until they
+move.
+
 ### Draft: skills that give actions
 
 Each an action on the bar, with AP, fatigue (step 19) and maybe a wait. Branches are first guesses.

@@ -1422,6 +1422,7 @@ const WEAPON_FAMILIES := {
 ## A branch's "when" says what turns its skills' "mods" on:
 ##   a weapon family or a list of them (wielding that type of weapon), "light" / "heavy" (wearing that body armor;
 ##   none counts as light), "shield" (carrying one) or "" (always).
+##   (step 18c) "two_handed" (a two-handed melee weapon), "free_hand" (a one-handed melee weapon, the other hand empty).
 ## "group" places the branch on the tree screen; "hint" is its tooltip.
 const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
 ## Step 18a: the tree's shape. A recruit draws POOL_BRANCHES_RANGE whole basic branches (their background's
@@ -1430,8 +1431,8 @@ const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
 ## whose skills were learned on an older tree gets every point back and draws a new pool (Combatant.reset_skills).
 const POOL_BRANCHES_RANGE := [3, 5]
 const POOL_SUGGESTED_WEIGHT := 3
-const SKILL_TREE_VERSION := 3
-const SKILL_GROUPS := {"weapons": "Weapons", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
+const SKILL_TREE_VERSION := 4
+const SKILL_GROUPS := {"weapons": "Weapons", "styles": "Fighting styles", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
 const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
 	"spears": {"name": "Spears", "group": "weapons", "when": "spear", "hint": "Works while wielding a spear."},
@@ -1440,14 +1441,16 @@ const SKILL_BRANCHES := {
 	"daggers": {"name": "Daggers", "group": "weapons", "when": "dagger", "hint": "Works while wielding a dagger or a knife."},
 	"bows": {"name": "Bows", "group": "weapons", "when": "bow", "icon": "aimed_shot", "hint": "Works while wielding a bow."},
 	"crossbows": {"name": "Crossbows", "group": "weapons", "when": "crossbow", "icon": "point_blank", "hint": "Works while wielding a crossbow."},
+	# The ways of fighting (step 18c), by what both hands hold.
+	"shields": {"name": "Shields", "group": "styles", "when": "shield", "hint": "The shield as a wall, for defense. Works while carrying a shield."},
+	"shield_and_steel": {"name": "Shield and steel", "group": "styles", "when": "shield", "icon": "shield_bash", "hint": "Weapon and shield together, attack and defense both. Works while carrying a shield."},
+	"two_handed": {"name": "Two-handed", "group": "styles", "when": "two_handed", "hint": "Works while wielding a two-handed melee weapon (not a bow or a crossbow)."},
+	"duelist": {"name": "Free hand", "group": "styles", "when": "free_hand", "hint": "A one-handed weapon and nothing in the other hand: all for the attack. Works while wielding a one-handed melee weapon with no shield."},
 	"light_armor": {"name": "Light armor", "group": "armor", "when": "light", "hint": "Works in a gambeson, in leather or with no body armor."},
 	"heavy_armor": {"name": "Heavy armor", "group": "armor", "when": "heavy", "hint": "Works in chainmail or plate."},
-	"shields": {"name": "Shields", "group": "armor", "when": "shield", "hint": "Works while carrying a shield."},
 	"vanguard": {"name": "Vanguard", "group": "roles", "when": "", "hint": "The front line: takes the blows and holds the enemy. Always works."},
 	"skirmisher": {"name": "Skirmisher", "group": "roles", "when": "", "hint": "Hits where it hurts and slips away. Always works."},
 	"veteran": {"name": "Veteran", "group": "roles", "when": "", "hint": "Experience and nerve; leads the others. Always works."},
-	"two_handed": {"name": "Two-handed weapons", "group": "weapons", "when": "two_handed", "hint": "Works while wielding a two-handed melee weapon (not a bow or a crossbow)."},
-	"duelist": {"name": "Duelist", "group": "roles", "when": "", "hint": "The fine work of the one-on-one fight. Always works."},
 	"survivor": {"name": "Survivor", "group": "roles", "when": "", "hint": "Lives through what kills others. Always works."},
 	"leadership": {"name": "Leadership", "group": "roles", "when": "", "hint": "Keeps the line together. Always works."},
 	"footwork": {"name": "On the move", "group": "roles", "when": "", "hint": "Light on the feet. Always works."},
@@ -1497,7 +1500,7 @@ const SKILL_BRANCHES := {
 ## Shield Wall bonus), shield_cut (% of the target's shield ignored) and guard (Defense for adjacent allies).
 ## "acts" (step 18b) make single actions better while the branch works (Combatant.act_mod): by action id, or "plain" (the
 ## weapon's own blow, free attacks too), each with "ap", "hit", "cooldown", "damage" (added to the multiplier), "add"
-## (points of damage), "pierce", "range", "ap_lost" (what a daze or a sweep takes), and Parry's "bonus" and "arrows".
+## (points of damage), "pierce", "range", "ap_lost" (what a daze or a sweep takes), "fatigue", and Parry's "bonus" and "arrows".
 ## Skills with neither have their own rules (search for has_skill("...") and knows("...")).
 const SKILLS := {
 	# ---- The weapon branches (step 18b): eight tiers each, in one rhythm: the plain blow surer, less fatigue, the
@@ -1566,6 +1569,43 @@ const SKILLS := {
 	"bolt_through": {"branch": "crossbows", "tier": 6, "name": "Bolt through", "desc": "Opens the Bolt through action with any crossbow: a bolt that hits goes on to the enemy behind."},
 	"heavy_bolts": {"branch": "crossbows", "tier": 7, "name": "Heavy bolts", "desc": "+3 damage with a crossbow against heavy body armor.", "mods": {"heavy_damage": 3}},
 	"dug_in": {"branch": "crossbows", "tier": 8, "name": "Dug in", "desc": "On a turn in which they have not moved, crossbow shots hit 15% more often. Bolt through goes on to a third enemy."},
+	# ---- The fighting styles (step 18c): eight tiers each, all first guesses.
+	# Shields: defence
+	"shieldbearer": {"branch": "shields", "tier": 1, "name": "Shieldbearer", "desc": "The shield defends half again as much."},
+	"strapped_tight": {"branch": "shields", "tier": 2, "name": "Strapped tight", "desc": "Shield Wall, Shield shove and Shield bash cost 3 fatigue less.", "acts": {"shield_wall": {"fatigue": -3}, "shield_shove": {"fatigue": -3}, "shield_bash": {"fatigue": -3}}},
+	"quick_wall": {"branch": "shields", "tier": 3, "name": "Quick to the wall", "desc": "Shield Wall costs 2 AP less.", "acts": {"shield_wall": {"ap": -2}}},
+	"steady_wall": {"branch": "shields", "tier": 4, "name": "Steady wall", "desc": "Their Shield Wall gives 10% more defense.", "mods": {"shield_wall": 10}},
+	"shield_brother": {"branch": "shields", "tier": 5, "name": "Shieldmate", "desc": "With a shield, allies next to them get +5 Defense.", "mods": {"guard": 5}},
+	"room_behind_it": {"branch": "shields", "tier": 6, "name": "Room behind it", "desc": "While their Shield Wall is up, allies next to them get +10 Defense and +10 Ranged Def. too."},
+	"shoulder_behind_it": {"branch": "shields", "tier": 7, "name": "Shoulder behind it", "desc": "Shield shove and Shield bash hit 15% more often, and a hit also costs the target 2 AP on its next turn.", "acts": {"shield_shove": {"hit": 15}, "shield_bash": {"hit": 15}}},
+	"wall_pushes_back": {"branch": "shields", "tier": 8, "name": "The wall pushes back", "desc": "While their Shield Wall is up, an enemy next to them whose blow misses is pushed one tile back, if the tile is free."},
+	# Shield and steel: the mix
+	"over_the_rim": {"branch": "shield_and_steel", "tier": 1, "name": "Over the rim", "desc": "With a shield, +5 to hit with the weapon's plain blow.", "acts": {"plain": {"hit": 5}}},
+	"used_to_the_weight": {"branch": "shield_and_steel", "tier": 2, "name": "Used to the weight", "desc": "With a shield, every attack with the weapon costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
+	"board_first": {"branch": "shield_and_steel", "tier": 3, "name": "Board first", "desc": "After a Shield shove or a Shield bash that hits, their attacks hit 10% more often until their next turn."},
+	"rim_and_edge": {"branch": "shield_and_steel", "tier": 4, "name": "Rim and edge", "desc": "+5 to hit with every attack, the shield's too.", "mods": {"hit": 5}},
+	"both_hands_busy": {"branch": "shield_and_steel", "tier": 5, "name": "Both hands busy", "desc": "Shield Wall, Shield shove and Shield bash cost 1 AP less.", "acts": {"shield_wall": {"ap": -1}, "shield_shove": {"ap": -1}, "shield_bash": {"ap": -1}}},
+	"rim_to_the_teeth": {"branch": "shield_and_steel", "tier": 6, "name": "Rim to the teeth", "desc": "Once a turn, after a hit with the weapon's plain blow on an enemy next to them, the shield follows: 2 to 5 damage more, whatever the armor."},
+	"full_arm": {"branch": "shield_and_steel", "tier": 7, "name": "Full arm", "desc": "With a shield, +3 damage with the weapon's plain blow.", "acts": {"plain": {"add": 3}}},
+	"the_wall_stands": {"branch": "shield_and_steel", "tier": 8, "name": "The wall stands", "desc": "Their Shield Wall stays up turn after turn, for its fatigue each turn and no AP, until they move or take another stance."},
+	# Two-handed weapons
+	"firm_grip": {"branch": "two_handed", "tier": 1, "name": "Firm grip", "desc": "+5 to hit with a two-handed weapon's plain blow.", "acts": {"plain": {"hit": 5}}},
+	"hips_not_arms": {"branch": "two_handed", "tier": 2, "name": "Hips, not arms", "desc": "Every attack with a two-handed weapon costs 4 fatigue less.", "mods": {"blow_fatigue": -4}},
+	"long_swing": {"branch": "two_handed", "tier": 3, "name": "Long swing", "desc": "The Headsman's cut, the Roundhouse and the Sweep hit 10% more often.", "acts": {"overhead_cut": {"hit": 10}, "roundhouse": {"hit": 10}, "sweep": {"hit": 10}}},
+	"sweeping_blows": {"branch": "two_handed", "tier": 4, "name": "Sweeping blows", "desc": "+2 damage with two-handed weapons.", "mods": {"damage": 2}},
+	"no_second_thoughts": {"branch": "two_handed", "tier": 5, "name": "No second thoughts", "desc": "The Headsman's cut, the Roundhouse and the Sweep wait 1 turn less.", "acts": {"overhead_cut": {"cooldown": -1}, "roundhouse": {"cooldown": -1}, "sweep": {"cooldown": -1}}},
+	"room_to_swing": {"branch": "two_handed", "tier": 6, "name": "Room to swing", "desc": "The Headsman's cut, the Roundhouse and the Sweep also push whoever they hit one tile back, if the tile is free."},
+	"crushing_force": {"branch": "two_handed", "tier": 7, "name": "Crushing force", "desc": "Every hit with a two-handed weapon also costs the target 1 AP on its next turn."},
+	"two_at_a_swing": {"branch": "two_handed", "tier": 8, "name": "Two at a swing", "desc": "The plain blow goes on into a second enemy in reach beside the first, at 10% less to hit."},
+	# Free hand (the old Duelist role; its id stays)
+	"clean_line": {"branch": "duelist", "tier": 1, "name": "Clean line", "desc": "With a hand free, +5 to hit with the weapon's plain blow.", "acts": {"plain": {"hit": 5}}},
+	"nothing_to_carry": {"branch": "duelist", "tier": 2, "name": "Nothing to carry", "desc": "With a hand free, every attack costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
+	"measured_stance": {"branch": "duelist", "tier": 3, "name": "Measured stance", "desc": "With a hand free, +5 Defense, +5 Ranged Def. and +10 Initiative.", "mods": {"defense": 5, "ranged_defense": 5, "initiative": 10}},
+	"one_at_a_time": {"branch": "duelist", "tier": 4, "name": "One at a time", "desc": "With exactly one enemy next to them: +10 Defense against blows, and +5 to hit."},
+	"precise_strikes": {"branch": "duelist", "tier": 5, "name": "Precise strikes", "desc": "With a hand free, +2 damage with every blow.", "mods": {"damage": 2}},
+	"by_the_collar": {"branch": "duelist", "tier": 6, "name": "By the collar", "desc": "Opens the By the collar action: the free hand swings an enemy round, trading places with them, and costs them 2 AP on their next turn."},
+	"false_blow": {"branch": "duelist", "tier": 7, "name": "False blow", "desc": "Opens the False blow action: a feint that, on a hit, leaves the target's guard open; its defense counts for nothing against the next attack."},
+	"reads_the_arm": {"branch": "duelist", "tier": 8, "name": "Reads the arm", "desc": "Each blow that misses them gives +10 to hit until the end of their next turn, up to +30."},
 	# Light armor
 	"dodge": {"branch": "light_armor", "tier": 1, "name": "Slip aside", "desc": "+5 Defense and +5 Ranged Def. in light armor.", "mods": {"defense": 5, "ranged_defense": 5}},
 	"light_step": {"branch": "light_armor", "tier": 3, "name": "Light step", "desc": "In light armor, the first tile they move each turn is free.", "mods": {"free_steps": 1}},
@@ -1574,10 +1614,6 @@ const SKILLS := {
 	"broad_back": {"branch": "heavy_armor", "tier": 1, "name": "Broad back", "desc": "Body armor takes only half as much off their fatigue pool."},
 	"unyielding": {"branch": "heavy_armor", "tier": 3, "name": "Unyielding", "desc": "+10 Resolve in heavy armor.", "mods": {"resolve": 10}},
 	"iron_hide": {"branch": "heavy_armor", "tier": 5, "name": "Iron hide", "desc": "+2 armor in heavy armor.", "mods": {"armor": 2}},
-	# Shields
-	"shieldbearer": {"branch": "shields", "tier": 1, "name": "Shieldbearer", "desc": "The shield defends 50% more and Shield Wall costs 2 AP less."},
-	"steady_wall": {"branch": "shields", "tier": 3, "name": "Steady wall", "desc": "Their Shield Wall gives 10% more defense.", "mods": {"shield_wall": 10}},
-	"shield_brother": {"branch": "shields", "tier": 5, "name": "Shieldmate", "desc": "With a shield, allies next to them get +5 Defense.", "mods": {"guard": 5}},
 	# Vanguard
 	"sturdy": {"branch": "vanguard", "tier": 1, "name": "Sturdy", "desc": "+10 max Health."},
 	"sentinel": {"branch": "vanguard", "tier": 3, "name": "Sentinel", "desc": "Their free attacks hit 15% more often."},
@@ -1590,14 +1626,6 @@ const SKILLS := {
 	"quick_learner": {"branch": "veteran", "tier": 1, "name": "Quick learner", "desc": "Gains 20% more XP."},
 	"fearless": {"branch": "veteran", "tier": 3, "name": "Heart of oak", "desc": "+10 Resolve and never flees (at worst becomes shaken)."},
 	"war_cry": {"branch": "veteran", "tier": 5, "name": "War cry", "desc": "Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale."},
-	# Two-handed weapons
-	"firm_grip": {"branch": "two_handed", "tier": 1, "name": "Firm grip", "desc": "+5 to hit with two-handed weapons, and their blows cost 3 fatigue less.", "mods": {"hit": 5, "blow_fatigue": -3}},
-	"sweeping_blows": {"branch": "two_handed", "tier": 3, "name": "Sweeping blows", "desc": "+2 damage with two-handed weapons.", "mods": {"damage": 2}},
-	"crushing_force": {"branch": "two_handed", "tier": 5, "name": "Crushing force", "desc": "Two-handed blows ignore 2 points of armor.", "mods": {"pierce": 2}},
-	# Duelist
-	"measured_stance": {"branch": "duelist", "tier": 1, "name": "Measured stance", "desc": "+3 Defense and +3 Ranged Def.", "mods": {"defense": 3, "ranged_defense": 3}},
-	"riposte": {"branch": "duelist", "tier": 3, "name": "Riposte", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
-	"precise_strikes": {"branch": "duelist", "tier": 5, "name": "Precise strikes", "desc": "+3 to hit, and their blows ignore 1 point of armor.", "mods": {"hit": 3, "pierce": 1}},
 	# Survivor
 	"hardy": {"branch": "survivor", "tier": 1, "name": "Hardy", "desc": "+1 armor, and 5 more fatigue comes back at the start of each turn.", "mods": {"armor": 1, "fatigue_recovery": 5}},
 	"stubborn": {"branch": "survivor", "tier": 3, "name": "Stubborn", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
@@ -1694,7 +1722,7 @@ const SKILL_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_h
 	"fatigue_recovery", "step_fatigue", "blow_fatigue",  # these three: step 19d
 	"light_damage", "heavy_damage"]  # step 18b: damage against light (or no) and heavy body armor
 ## What a skill's "acts" may change in an action (step 18b, Combatant.act_mod).
-const SKILL_ACT_KEYS := ["ap", "hit", "cooldown", "damage", "add", "pierce", "range", "ap_lost", "bonus", "arrows"]
+const SKILL_ACT_KEYS := ["ap", "hit", "cooldown", "damage", "add", "pierce", "range", "ap_lost", "bonus", "arrows", "fatigue"]
 ## No attack gets cheaper than this, whatever the skills.
 const MIN_ATTACK_AP := 2
 
@@ -1736,6 +1764,20 @@ const SONG_DEFENSE := 5
 const SONG_MAX := 15
 const DENT_MAX := 3
 const DUG_IN_HIT := 15
+## Step 18c, the fighting styles (first guesses): Room behind it, Board first, One at a time, Two at a swing, Crushing force
+## and Reads the arm; Shoulder behind it and By the collar take off DAZE_AP.
+const WALL_COVER := 10
+const BOARD_FIRST_HIT := 10
+const LONE_FOE_DEFENSE := 10
+const LONE_FOE_HIT := 5
+const SECOND_FOE_HIT := -10
+const CRUSHING_AP := 1
+const READ_HIT := 10
+const READ_MAX := 30
+## The heavy actions of two-handed weapons that Room to swing turns into a push.
+const HEAVY_ACTIONS := ["overhead_cut", "roundhouse", "sweep"]
+## The shield's own blows, for Board first and Shoulder behind it.
+const SHIELD_BLOWS := ["shield_shove", "shield_bash"]
 
 ## What a fighter can do in battle (step 17a, docs/actions.md): the gear in their hands brings it, and a few skills
 ## (War cry). Each action: "name" and "short" (the button's label), "kind":
@@ -1751,7 +1793,7 @@ const DUG_IN_HIT := 15
 ## shield and wall do not count), "no_damage", "range" (only at that distance), and "on_hit": "daze" (DAZE_AP off
 ## the target's next turn), "off_balance" (SWEEP_AP off it), "hook" (its shield counts for nothing until its next
 ## turn), "push" (one tile straight back, if free), and since step 18b "root" (it cannot move on its next turn), "splinter" (its
-## shield defends half for the battle) and "nerve" (a Resolve roll or a step of morale). "mercy": Last kindness's damage;
+## shield defends half for the battle), "swing_round" (trades places with it), "opened" (no defense against the next attack) and "nerve" (a Resolve roll or a step of morale). "mercy": Last kindness's damage;
 ## "over_heads": nobody and nothing in the way matters; "through": how many more enemies behind it a hit goes on to.
 ## The cooldowns are first guesses, for 17e to balance.
 ## Step 19c: "fatigue", what the action costs in fatigue, or "fatigue_extra", on top of the weapon's plain blow
@@ -1786,6 +1828,9 @@ const ACTIONS := {
 	"last_kindness": {"name": "Last kindness", "short": "Kindness", "kind": "attack", "reach": "weapon", "ap_extra": 1, "mercy": true, "cooldown": 2, "fatigue_extra": 4, "icon": "last_kindness"},
 	"rain_of_arrows": {"name": "Rain of arrows", "short": "Rain", "kind": "area", "reach": "weapon", "ap_extra": 2, "hit": -20, "over_heads": true, "cooldown": 3, "fatigue_extra": 8, "icon": "rain_of_arrows"},
 	"bolt_through": {"name": "Bolt through", "short": "Through", "kind": "attack", "reach": "weapon", "ap_extra": 1, "through": 1, "cooldown": 2, "fatigue_extra": 4, "icon": "bolt_through"},
+	# The free hand's (step 18c), each opened by the skill of the same id.
+	"by_the_collar": {"name": "By the collar", "short": "Collar", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "swing_round", "cooldown": 2, "fatigue": 8, "icon": "by_the_collar"},
+	"false_blow": {"name": "False blow", "short": "Feint", "kind": "attack", "reach": "weapon", "ap": 2, "hit": 20, "no_damage": true, "on_hit": "opened", "cooldown": 2, "fatigue": 5, "icon": "false_blow"},
 	# Stances: until their next turn, one at a time.
 	"shield_wall": {"name": "Shield Wall", "short": "Wall", "kind": "stance", "ap": SHIELD_WALL_AP, "fatigue": 10, "icon": "shield_wall"},
 	"parry": {"name": "Parry", "short": "Parry", "kind": "stance", "ap": 3, "fatigue": 8, "icon": "parry"},
@@ -1813,8 +1858,8 @@ const THIRD_ACTIONS := {
 }
 ## A shield's actions, unless the shield lists its own. (The Shield bash is the buckler's, when it comes in 17c.)
 const SHIELD_ACTIONS := ["shield_wall", "shield_shove"]
-## Skills that give an action: War cry.
-const SKILL_ACTIONS := ["war_cry"]
+## Skills that give an action, whose id they share: the free hand's (step 18c) and War cry.
+const SKILL_ACTIONS := ["by_the_collar", "false_blow", "war_cry"]
 ## Step 12f's technique skills, gone with step 17a (their actions came to the gear): whoever had learned one gets
 ## its skill point back when the save loads (Combatant.from_dict).
 const RETIRED_SKILLS := ["aimed_shot", "shield_bash", "wide_swing"]
@@ -2429,7 +2474,7 @@ const BACKGROUNDS := {
 		"endurance": [85, 100], "pool_branches": 5, "price": 150,
 		"right_hand": "spear", "weapons": ["spear", "axe"], "chest": "leather_armor", "head": "helmet",
 		"shield_chance": 0.6,
-		"branches": ["spears", "shields", "veteran"],
+		"branches": ["spears", "shield_and_steel", "veteran"],
 		"where": {"village": 1, "town": 2, "city": 3},
 	},
 	"castle_guard": {

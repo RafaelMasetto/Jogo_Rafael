@@ -68,7 +68,9 @@ extends RefCounted
 ## no practice yet, and a level up waiting to be spent gets its two lessons on dice seeded by the name.
 ## v34: the weapon types' skill branches of eight tiers (step 18b): new skill ids and a "crossbows" branch; a company member
 ## saved on the tree of before gets every skill point back and draws a new pool (GameData.SKILL_TREE_VERSION 3, as in v30).
-const SAVE_VERSION := 34
+## v35: the fighting styles' branches of eight tiers (step 18c), as v34: every skill point back, a new pool
+## (GameData.SKILL_TREE_VERSION 4).
+const SAVE_VERSION := 35
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

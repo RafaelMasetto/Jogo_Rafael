@@ -171,8 +171,8 @@ these are painted, its button on the bar shows its name, and the skill shows its
 cells are the **branch emblems** of Bows and of Crossbows, two branches since 18b: the old picture showed both weapons, so
 today they borrow the Aimed shot's and Point blank's.
 
-**Waiting (the owner, 2026-12-12): paint these only when there are 16.** The parts after 18b (18c-18e) add their new
-actions' icons below as cells 10 to 16; then the sheet is a 4x4 grid of 16, like sheet A: change the 9 and the 3x3 in the
+**Waiting (the owner, 2026-12-12): paint these only when there are 16.** Twelve are written (9 below from 18b, 3 from 18c
+after them); 18d and 18e add the rest as cells 13 to 16; then the sheet is a 4x4 grid of 16, like sheet A: change the 9 and the 3x3 in the
 text and in the command. As written today, for nine:
 
 **One sheet of 9 in a 3x3 grid**, saved as `art_source/gemini/action_icons/sheet_b.png` (tries: `sheet_b_2.png`...).
@@ -280,6 +280,42 @@ Left to right, top to bottom, the cells become: `answering_steel`, `stake_down`,
 
 then `--import`. The actions and their skills already name their pictures; for the two branches, take the `"icon"` off
 `"bows"` and `"crossbows"` in `GameData.SKILL_BRANCHES`.
+
+### Cells 10 to 12 (step 18c, the fighting styles)
+
+By the collar and False blow are the free hand's two actions; the third is the emblem of the branch Shield and steel,
+which borrows the Shield bash's picture today.
+
+> 10. **By the collar** (accent: mustard yellow cloth). Seen close, from the side, at the height of the chest: a big bare
+>     left hand, scarred across the knuckles and with a dirty linen wrap round the palm, has closed on the bunched
+>     collar of an enemy's quilted mustard-yellow jacket and is hauling it hard round to the right, so that the cloth is
+>     twisted into a tight spiral of folds under the fist, two wooden toggles flying off it and one seam bursting white
+>     stuffing. The jacket is empty of a face: the top of the cell cuts it at the throat, where a loose chain and a
+>     small tin badge swing out sideways with the turn. Under the fist two curved, worn boot-scrapes in the dust make a
+>     half circle on the ground, the path of two people changing places. At the left edge, held low, back and out of the
+>     way, the pommel of the sword that this hand does not need. It must **not** look like: the Shield shove icon (no
+>     shield, no flat push: the movement is a turn); a punch or a brawl (the hand grips, it does not strike); a
+>     hanging or a strangling; a handshake; no faces.
+> 11. **False blow** (accent: ghostly pale blue against one true line of warm white steel). One and the same sword
+>     drawn twice. High on the left, coming down in a wide, showy cut, is the lie: a sword of nothing but thin pale
+>     blue outline and mist, see-through, its tail of motion fraying into smoke. Low on the right, coming up short and
+>     straight from below, is the truth: the same sword solid, plain, nicked, its edge lit warm white. Between them,
+>     in the middle of the cell, an enemy's round iron-rimmed buckler has been lifted high to meet the false one and
+>     has left everything beneath it bare: we see its worn inside, the straps, the forearm, and under the raised arm a
+>     wide open patch of undyed shirt. It must **not** look like: the Parry icon (the blades never touch, no sparks);
+>     the Answering steel icon (no beaten blade in the dirt, the same sword twice); magic or a ghost (the pale sword is
+>     a trick of the eye, drawn like smoke, no glow); two fighters, no faces.
+> 12. **Shield and steel, the branch's emblem** (accent: deep oxblood red). A round wooden shield painted deep oxblood red,
+>     much used, seen three-quarters from the right, its iron rim polished bright at the top edge by years of blows;
+>     over that rim, resting in a groove worn into it, lies the blade of a short broad arming sword, pointing up and to
+>     the left, both held still, ready, as one single tool. On the red boards, seven short tally cuts in two rows, and one
+>     replaced plank of raw new wood. The sword's grip is wrapped in the same red leather as the shield's strap, which
+>     shows hanging below. It must **not** look like: the Shields branch icon or the Shield Wall (never a shield alone,
+>     nor a row of them); the Shield bash (nothing is being struck, no impact lines); a heraldic coat of arms, crossed
+>     swords behind a shield, a trophy on a wall.
+
+They become `by_the_collar`, `false_blow` and `shield_and_steel` (then take the `"icon"` off that branch in
+`GameData.SKILL_BRANCHES`).
 
 ## Later
 

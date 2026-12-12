@@ -44,6 +44,7 @@ func _ready() -> void:
 	_test_battle_practice()
 	_test_weapon_branches()
 	_test_third_actions()
+	_test_fighting_styles()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -306,8 +307,9 @@ func _test_shields() -> void:
 	guard.data.set_gear("left_hand", "wooden_shield")
 	guard.ap = 3
 	_check(not b.can_use_ability(guard, "shield_wall"), "no AP, no wall")
+	guard.data.skills.append("quick_wall")
+	_check(b.shield_wall_ap(guard) == GameData.SHIELD_WALL_AP - 2 and b.can_use_ability(guard, "shield_wall"), "quick to the wall: cheaper")
 	guard.data.skills.append("shieldbearer")
-	_check(b.shield_wall_ap(guard) == GameData.SHIELD_WALL_AP - 2 and b.can_use_ability(guard, "shield_wall"), "shieldbearer: cheaper wall")
 	_check(guard.data.shield_defense(false) == 15 and guard.data.shield_defense(true) == 15, "shieldbearer: the shield defends 50% more")
 	guard.set_shield_wall(true)
 	guard.set_morale(GameData.Morale.FLEEING)
@@ -1485,19 +1487,19 @@ func _test_fatigue_ai_and_skills() -> void:
 	us.data.set_gear("left_hand", "")
 	us.fatigue = 0
 
-	# Hardy: 5 more back each turn. Quick feet: a tile 1 less. Firm grip: a two-handed blow 3 less.
+	# Hardy: 5 more back each turn. Quick feet: a tile 1 less. Hips, not arms: a two-handed blow 4 less.
 	_check(us.data.turn_fatigue_recovery() == GameData.FATIGUE_RECOVERY and us.data.fatigue_skill_names() == "", "no skills: the plain numbers")
 	us.data.skills.append("hardy")
 	_check(us.data.turn_fatigue_recovery() == GameData.FATIGUE_RECOVERY + 5, "Hardy: 5 more back each turn")
 	us.data.skills.append("quick_feet")
 	_check(b.step_fatigue(us) == GameData.STEP_FATIGUE - 1, "Quick feet: a tile costs 1 less")
 	us.data.set_gear("right_hand", "greatsword")
-	us.data.skills.append("firm_grip")
-	_check(b.blow_fatigue(us) == GameData.TWO_HANDED_BLOW_FATIGUE - 3 and b.action_fatigue(us, "overhead_cut") == 17 + 8,
-		"Firm grip: a two-handed blow costs 3 less, and the actions built on it too")
+	us.data.skills.append("hips_not_arms")
+	_check(b.blow_fatigue(us) == GameData.TWO_HANDED_BLOW_FATIGUE - 4 and b.action_fatigue(us, "overhead_cut") == 16 + 8,
+		"Hips, not arms: a two-handed blow costs 4 less, and the actions built on it too")
 	us.data.set_gear("right_hand", "sword")
-	_check(b.blow_fatigue(us) == 10, "Firm grip does nothing with a sword")
-	_check(us.data.fatigue_skill_names().contains("Hardy") and not us.data.fatigue_skill_names().contains("Firm grip"),
+	_check(b.blow_fatigue(us) == 10, "Hips, not arms does nothing with a sword")
+	_check(us.data.fatigue_skill_names().contains("Hardy") and not us.data.fatigue_skill_names().contains("Hips, not arms"),
 		"the tooltip names the fatigue skills that work with the gear")
 	for key in ["fatigue_recovery", "step_fatigue", "blow_fatigue"]:
 		_check(GameData.SKILL_MOD_KEYS.has(key), "the mod %s is known" % key)
@@ -2052,3 +2054,83 @@ func _test_third_actions() -> void:
 	striker.morale = GameData.Morale.STEADY
 	striker.data.resolve = 90
 	_check(shaken > ai.action_score(blade, striker, "break_their_nerve"), "the AI breaks the weaker nerve")
+
+
+## Step 18c: the fighting styles' rules (what a hit leaves is played out in the battle input test).
+func _test_fighting_styles() -> void:
+	var b := _make_battle()
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	var archer := _armed(b, GameData.TEAM_ENEMY, Vector2i(9, 3), "bow")
+	# Shields: cheaper, less tiring, and a wall that covers those next to it.
+	u.data.set_gear("left_hand", "wooden_shield")
+	u.data.skills = ["strapped_tight", "quick_wall", "both_hands_busy", "shoulder_behind_it"]
+	_check(b.ability_ap(u, "shield_wall") == 1 and b.action_fatigue(u, "shield_wall") == 7, "the wall: 1 AP and 7 fatigue with both styles' skills")
+	_check(b.ability_ap(u, "shield_shove") == 2 and b.action_fatigue(u, "shield_shove") == 5 and b.action_hit(u, "shield_shove") == 15, "the shove: 2 AP, 5 fatigue, 15% surer")
+	var mate := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 4), "axe")
+	var blow := b.target_defense(foe, mate, false)
+	var arrow := b.target_defense(archer, mate, true)
+	u.data.skills = ["room_behind_it"]
+	_check(b.target_defense(foe, mate, false) == blow, "room behind it: nothing until the wall is up")
+	u.set_shield_wall(true)
+	_check(b.target_defense(foe, mate, false) == blow + 10 and b.target_defense(archer, mate, true) == arrow + 10, "the wall up: +10 to the one beside, against arrows too")
+	_check(b.target_defense(foe, mate, false, Vector2i(1, 6)) == blow, "not a few tiles away")
+	u.set_shield_wall(false)
+	u.data.set_gear("left_hand", "")
+	u.data.skills = ["over_the_rim", "rim_and_edge"]
+	var bare := b.hit_chance(u, foe, u.cell)
+	u.data.set_gear("left_hand", "wooden_shield")
+	_check(b.hit_chance(u, foe, u.cell) == bare + 10, "shield and steel: only with the shield on the arm")
+	u.data.skills = []
+	u.board_first = true
+	_check(b.hit_chance(u, foe, u.cell) == bare + 10, "board first: +10 after the shield")
+	u.board_first = false
+	u.data.set_gear("left_hand", "")
+	b.units.erase(mate)
+
+	# The free hand: one foe, not two; the open guard; the two actions.
+	u.data.skills = ["one_at_a_time"]
+	var alone := b.target_defense(foe, u, false)
+	_check(b.foes_beside(u) == 1 and b.hit_chance(u, foe, u.cell) == bare + 5, "one at a time: +5 to hit with one foe beside")
+	var third := _armed(b, GameData.TEAM_ENEMY, Vector2i(4, 2), "sword")
+	_check(b.target_defense(foe, u, false) == alone - 10 and b.style_hit(u, u.cell) == 0, "two beside: neither the Defense nor the hit")
+	b.units.erase(third)
+	foe.data.set_gear("left_hand", "wooden_shield")
+	foe.set_shield_wall(true)
+	foe.opened = true
+	_check(b.target_defense(u, foe, false) == 0 and b.target_defense(archer, foe, true) == 0, "an open guard: stat, shield and wall count for nothing")
+	_check(b._attack_tooltip(u, foe).contains("guard open"), "and the tooltip says so")
+	foe.opened = false
+	u.data.skills = ["by_the_collar", "false_blow", "war_cry"]
+	_check(u.data.action_ids().slice(0, 5) == ["slash", "parry", "by_the_collar", "false_blow", "war_cry"], "the free hand's actions come after the gear's")
+	_check(b.can_swing_round(u, foe), "they can trade places")
+	foe.rooted = true
+	_check(not b.can_swing_round(u, foe), "not with one staked down")
+	foe.rooted = false
+	u.data.set_gear("left_hand", "wooden_shield")
+	_check(not u.data.action_ids().has("by_the_collar") and u.data.action_ids().has("war_cry"), "with a shield there is no free hand")
+	u.data.set_gear("left_hand", "")
+	# The AI feints at a guard worth opening, when a blow is left for it; not at one who has none.
+	var ai := BattleAI.new(b)
+	u.ap = 9
+	var worth := ai.action_score(u, foe, "false_blow")
+	_check(worth > 2.0, "a feint at a raised wall is worth something (%.1f)" % worth)
+	u.ap = 4
+	_check(ai.action_score(u, foe, "false_blow") == 0.0, "nothing with no AP left for the blow")
+	u.ap = 9
+	foe.set_shield_wall(false)
+	foe.data.set_gear("left_hand", "")
+
+	# Two-handed weapons: less tiring, sooner again, two at a swing.
+	u.data.set_gear("right_hand", "greatsword")
+	u.data.skills = ["hips_not_arms", "long_swing", "no_second_thoughts", "two_at_a_swing"]
+	_check(u.data.blow_fatigue() == GameData.TWO_HANDED_BLOW_FATIGUE - 4 and b.action_hit(u, "overhead_cut") == -5 and b.action_cooldown(u, "overhead_cut") == 1,
+		"the Headsman's cut: 4 fatigue less, 10% surer, every turn")
+	_check(b.second_target(u, foe) == null, "nobody beside the target: one blow")
+	var beside := _armed(b, GameData.TEAM_ENEMY, Vector2i(4, 2), "sword")
+	_check(b.second_target(u, foe) == beside and b._attack_tooltip(u, foe).contains(beside.data.display_name), "one on a slant from it, in reach: the swing goes on, and the tooltip tells")
+	beside.cell = Vector2i(3, 3)
+	_check(b.second_target(u, foe) == null, "not to one on the other side")
+	u.data.set_gear("right_hand", "sword")
+	beside.cell = Vector2i(4, 2)
+	_check(b.second_target(u, foe) == null, "nor with a one-handed sword")

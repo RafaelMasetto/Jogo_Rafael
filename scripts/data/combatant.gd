@@ -929,6 +929,8 @@ func branch_active(branch: String) -> bool:
 			return has_shield()
 		"two_handed":  # two-handed melee weapons only: bows and crossbows have their own branch
 			return is_two_handed() and not bool(weapon().get("ranged", false))
+		"free_hand":  # step 18c: a one-handed melee weapon and nothing in the left hand (no beasts, no empty hands)
+			return not is_two_handed() and not has_shield() and not bool(weapon().get("ranged", false)) and weapon_family() != "natural"
 	return weapon_family() == when
 
 
@@ -1169,7 +1171,7 @@ func _kit_skill_weight(id: String) -> int:
 	match str(b.get("group", "")):
 		"weapons":
 			return KIT_WEIGHT_WEAPON
-		"armor":
+		"armor", "styles":
 			return KIT_WEIGHT_GEAR
 	return 1
 
@@ -1185,7 +1187,7 @@ func action_ids() -> Array:
 		if not ids.has(id):
 			ids.append(id)
 	for id in GameData.SKILL_ACTIONS:
-		if has_skill(id) and not ids.has(id):
+		if knows(id) and not ids.has(id):
 			ids.append(id)
 	if not is_object():
 		ids.append(GameData.REST_ACTION)  # step 19c: everyone can catch their breath

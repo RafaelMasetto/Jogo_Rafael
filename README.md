@@ -310,16 +310,16 @@ or just open `project.godot` in an installed Godot 4.7.
   98): 10 by level 11, 39 by 99 (step 18a, `GameData.gives_skill_point`). After spending the stats, *Open skill tree*
   (or the *Skill tree* button on the sheet, any time) shows **their own skill pool** (skills were called talents
   before step 12d). Each character draws it when born: **3 to 5 whole branches** (step 18a; the background's
-  `"pool_branches"`: 3 for a rat-catcher or farmer, 4 for a hunter or thief, 5 for a border veteran, castle guard or free lance), drawn from the 18 basic branches
-  (weapons, two-handed weapons, armor, shields and roles such as Duelist, Survivor, Leadership and On the move), the
+  `"pool_branches"`: 3 for a rat-catcher or farmer, 4 for a hunter or thief, 5 for a border veteran, castle guard or free lance), drawn from the 19 basic branches
+  (weapons, fighting styles, armor and roles such as Survivor, Leadership and On the move), the
   branches their background suits three times as likely, and always their background's branch (2 skills) and their
   race's (3). So two farmers have different trees, and nobody learns another background's or race's skills. A
-  branch has **eight tiers**, opening at levels **2, 3, 4, 5, 6, 7, 9 and 11** (step 18a). The seven weapon branches have a skill at
-  each (step 18b, the table in *Skills*); until the others are reworked (18c-18g) theirs sit at tiers 1, 3 and 5
+  branch has **eight tiers**, opening at levels **2, 3, 4, 5, 6, 7, 9 and 11** (step 18a). The seven weapon branches (step 18b) and the
+  four fighting styles (18c) have a skill at each (the tables in *Skills*); until the others are reworked (18e-18g) theirs sit at tiers 1, 3 and 5
   (levels 2, 4 and 6). The tree shows only the tiers that hold a skill (hover a column's level for its tier), and its
   window is wider than the sheet's, a skill's name on up to two lines. **Only the level gates a
   skill**: none needs the one before it. Weapon branches work only while wielding that type of weapon (the two-handed
-  branch with any two-handed melee weapon; bows and crossbows take two hands too but work only their own branches), armor branches only in that armor (or with a shield), and the role,
+  branch with any two-handed melee weapon; bows and crossbows take two hands too but work only their own branches), the fighting styles by what both hands hold, armor branches only in that armor, and the role,
   background and race branches always. Some skills raise a stat once (Second wind: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Skills that the current gear switches off are greyed out.
   Each branch has a **painted icon** before its name (step 14a); hovering a skill shows the icon beside what it
@@ -438,11 +438,25 @@ attacks too), or everything its branch works for through its `"mods"` (`Combatan
 weapon skills (Impale, Armor breaker, Find the gap) are gone: armor is now the business of Find the gap, Point blank,
 Heavy bolts and Dent the plate.
 
+**The fighting styles** (step 18c): four ways to fill both hands, for any weapon type, eight tiers each (first guesses too).
+A one-handed fighter chooses: a shield as a wall (*Shields*), a shield as a second weapon (*Shield and steel*), both at
+once, or no shield at all (*Free hand*, the old Duelist role).
+
+| Level | Shields (with a shield) | Shield and steel (with a shield) | Two-handed (melee) | Free hand (one-handed melee, no shield) |
+|---|---|---|---|---|
+| 2 | Shieldbearer: the shield defends half again as much | Over the rim: the plain blow +5 to hit | Firm grip: the plain blow +5 to hit | Clean line: the plain blow +5 to hit |
+| 3 | Strapped tight: Shield Wall, Shove and Bash 3 fatigue less | Used to the weight: 2 fatigue less an attack | Hips, not arms: 4 less | Nothing to carry: 2 less |
+| 4 | Quick to the wall: Shield Wall 2 AP less | Board first: after a Shove or Bash that hits, +10 to hit until the next turn | Long swing: Headsman's cut, Roundhouse and Sweep +10 to hit | Measured stance: +5 Defense and Ranged Def., +10 Initiative |
+| 5 | Steady wall: Shield Wall +10 | Rim and edge: +5 to hit, every attack, the shield's too | Sweeping blows: +2 damage | One at a time: with exactly one enemy beside, +10 Defense and +5 to hit |
+| 6 | Shieldmate: allies next to them +5 Defense | Both hands busy: Shield Wall, Shove and Bash 1 AP less | No second thoughts: those three wait 1 turn less | Precise strikes: +2 damage |
+| 7 | Room behind it: the Wall gives allies next to them +10 Defense and Ranged Def. | Rim to the teeth: once a turn, a plain blow that hits is followed by the shield, 2-5 damage whatever the armor | Room to swing: those three also push one tile back | **By the collar** (action) |
+| 9 | Shoulder behind it: Shove and Bash +15 to hit, and a hit costs 2 AP | Full arm: the plain blow +3 damage | Crushing force: every hit costs the target 1 AP | **False blow** (action) |
+| 11 | The wall pushes back: an enemy whose blow misses the Wall goes one tile back | The wall stands: the Wall stays up for its fatigue each turn, until they move | Two at a swing: the plain blow goes on into an enemy beside the first, at 10% less | Reads the arm: each miss against them +10 to hit until the end of their next turn, up to +30 |
+
 | Other branches | Works | Level 2 | Level 4 | Level 6 |
 |---|---|---|---|---|
 | Light armor | gambeson, leather or none | Slip aside: +5 Defense and Ranged Def. | Light step: the first tile each turn is free | Quick reflexes: +15 Initiative |
 | Heavy armor | chainmail or plate | Broad back: body armor takes half as much off the fatigue pool | Unyielding: +10 Resolve | Iron hide: +2 armor |
-| Shields | with a shield | Shieldbearer: the shield defends 50% more, Shield Wall costs 2 AP less | Steady wall: Shield Wall +10 | Shieldmate: allies next to them +5 Defense |
 | Vanguard | always | Sturdy: +10 max Health | Sentinel: their free attacks +15 to hit | Brute force: two-handed melee costs 1 AP less |
 | Skirmisher | always | Fleet-footed: free attacks against them −25 to hit | Flanker: +10 to hit if an ally is already next to the target | Mercy stroke: +30% damage below half health |
 | Veteran | always | Quick learner: +20% XP | Heart of oak: +10 Resolve, never flees | War cry: ability (5 AP, once per battle), morale up one step within 3 tiles |
@@ -670,6 +684,7 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 35 gave the fighting styles theirs (step 18c), the same way: the points back, a new pool.
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
 - Version 33 added practice (step 22c): each person's `"practice"`, `"practice_deeds"` and the `"level_lessons"` of a
@@ -781,6 +796,8 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   | **Last kindness** | daggers, with its skill | a blow's AP + 1 | 2 | double damage to whoever is reeling, staked down or below a quarter of their Health; half to anyone else |
   | **Rain of arrows** | bows, with its skill | a shot's AP + 2 | 3 | aimed at a tile: a shot at everyone on it and next to it, friends too, at 20% less to hit, over whatever is in the way |
   | **Bolt through** | the crossbow, with its skill | a shot's AP + 1 | 2 | a bolt that hits goes on to the enemy in line behind (up to 2 tiles), with a roll of its own |
+  | **By the collar** | a one-handed weapon and no shield, with its skill (Free hand) | 3 AP | 2 | an enemy next to them: no damage; a hit trades their places and costs them 2 AP on their next turn |
+  | **False blow** | the same, with its skill | 2 AP | 2 | an enemy in reach, +20% to hit: no damage; a hit opens their guard, no defense at all (stat, shield, wall or stance) against the next attack, whoever makes it |
   | Shield Wall | shields | 4 AP | | +15% defense until their next turn |
   | Shield shove | shields | 3 AP | 2 | an enemy next to them pushed one tile straight back if it is free; no damage |
   | Shield bash | the buckler | 4 AP | | 2-5 damage to an enemy next to them whatever the armor, and a push one tile straight back if it is free |
@@ -838,8 +855,8 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   Fatigue resets every battle. **The undead never tire.** A thin amber bar under the health bars fills as it builds
   up (red when exhausted); the side panel and the sheet show "Fatigue 34 / 70" with a tooltip, and the tooltips of
   moves, blows and actions say what they cost and what is left. **The first fatigue skills** (step 19d): Hardy
-  (survivor) gives back 5 more each turn, Quick feet (footwork) makes a tile cost 1 less, Firm grip (two-handed) a
-  two-handed blow 3 less (and the actions built on it), and Second wind (survivor) gives back half the pool once a
+  (survivor) gives back 5 more each turn, Quick feet (footwork) makes a tile cost 1 less, Hips, not arms (two-handed) a
+  two-handed blow 4 less (and the actions built on it), and Second wind (survivor) gives back half the pool once a
   battle, at the start of a turn with three quarters of it spent; none makes a step or blow cheaper than 1. The
   sheet's fatigue tooltip names the skills that change it. **The AI plans with it** (step 19d, `BattleAI`): every
   attack is weighed less its fatigue, dearer the more tired it would leave them (so a tired fighter takes the cheaper
@@ -894,7 +911,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 
 #### Abilities
 
-- **Shield Wall** (anyone with a shield; 4 AP, 2 with *Shieldbearer*): **+15%** Defense and Ranged Def.
+- **Shield Wall** (anyone with a shield; 4 AP, 2 with *Quick to the wall*): **+15%** Defense and Ranged Def.
   until their next turn. A small blue shield shows next to the health bar. Whoever flees drops the wall,
   and the war axe ignores it.
 - **War Cry** (skill; 5 AP, once per battle): they and allies within 3 tiles improve one step
@@ -911,7 +928,8 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   it 60% of the time or less. The third actions (18b) are weighed the same way: a stake is worth 4 points of damage (1
   against an archer), a split shield half its defense, a step of morale 8 by the chance to lose it, whoever a bolt goes
   on to their own share, and a Rain every tile near an enemy, a friend under it counting one and a half times against
-  it (first guesses, 18h). It never spends its last AP on a Shield shove when it
+  it (first guesses, 18h). By the collar is worth the AP it takes, and a False blow what the open guard adds to a blow
+  they still have the AP for (18c). It never spends its last AP on a Shield shove when it
   could take a stance instead (17e).
 
 #### Allies
@@ -1076,9 +1094,10 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               hook shield, point blank, spearwall, the items' summaries; 17d's AI: the daze, the
                               hook, the roundhouse, a cooldown, the stances), fatigue (19c's costs, pool,
                               Initiative, the undead, the sheet; 19d's AI pricing its attacks and catching its
-                              breath, and the fatigue skills: Hardy, Quick feet, Firm grip, Second wind), the weapon
+                              breath, and the fatigue skills: Hardy, Quick feet, Hips not arms, Second wind), the weapon
                               branches and the third actions (18b: every weapon's, the skills that better one action,
-                              who each reaches and what it leaves, the AI with them)
+                              who each reaches and what it leaves, the AI with them), the fighting styles (18c:
+                              the wall beside, the one foe, the open guard, the second blow, the AI's feint)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
@@ -1086,7 +1105,8 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               spearwall's blow in a real battle, four and seven action buttons fitting the
                               board's width, each with its icon, and the third actions played out in a second
                               battle (18b: staked, split, shaken, dented, answered, gone through, the Rain of
-                              arrows aimed with a click and asked about friends)
+                              arrows aimed with a click and asked about friends) and the fighting styles in a third
+                              (18c: shoved, pushed off the wall, the wall that stands, swung round, feinted, read)
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed, the places' painted pictures)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,

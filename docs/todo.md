@@ -13,12 +13,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
 - **In progress:** nothing half done in the game code.
+- **Step 18c, the fighting styles, is done** (2026-12-12, save version 35): Shields, Shield and steel, Two-handed and
+  Free hand (the old Duelist), eight tiers each, with two new actions (By the collar, False blow). **Next: step 18d**, two
+  weapons. Worth a look in play: a wall that stands and a wall that pushes back; trading places by the collar; whether a
+  Free hand holds up without a shield.
 - **Step 18b, the weapon branches and the third actions, is done** (2026-12-12, save version 34): seven weapon branches of
-  eight tiers, a third action per weapon type opened at level 7, the AI using them. **Next: step 18c**, the Shield branch and
-  the style branches (its Duelist wants a name of our own, `docs/identity.md`, 22d). Not painted yet: the seven actions'
-  icons and the Bows and Crossbows emblems (one sheet of 9, prompt ready in `art_source/gemini/action_icons_prompts.md`,
+  eight tiers, a third action per weapon type opened at level 7, the AI using them. Not painted yet: the seven actions'
+  icons, the Bows and Crossbows emblems, and 18c's two actions and Shield and steel emblem (12 so far, prompts ready in `art_source/gemini/action_icons_prompts.md`,
   *The third actions*); until then the buttons show names. **Not to paint yet** (the owner, 2026-12-12): wait until there are 16
-  icons, so seven more from 18c-18e fill one 4x4 sheet. Worth a look in play: every company member of an old save has
+  icons, so four more from 18d-18e fill one 4x4 sheet. Worth a look in play: every company member of an old save has
   their skill points back to spend; the tree's wider window; a Rain of arrows aimed at a tile, with a friend under it;
   whether the third actions and the masteries feel worth their levels (all numbers are first guesses, 18h balances).
 - **Step 22, our own identity** (2026-12-11, the owner's worry that the game is too like Battle Brothers; design
@@ -138,6 +141,26 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 18c: the Shield branch and the style branches** (2026-12-12, save version 35; design in `docs/characters.md`, *Skills,
+  the second look*; the table in the README):
+  - **Four branches of eight tiers** in a group of their own, *Fighting styles*, working by what both hands hold
+    (`Combatant.branch_active`, with a new `"free_hand"`): Shields (defence), Shield and steel (the mix), Two-handed,
+    Free hand (the old Duelist role; its id stays).
+  - **Two new actions**, the free hand's: By the collar (trades places, 2 AP lost) and False blow (opens the guard for the next
+    attack), each with its fatigue, wait and tooltip.
+  - **What the high tiers do**: a wall that covers the ally beside, that pushes back whoever misses it, that stays up from turn
+    to turn; a shield that follows the blade; heavy blows that push and a swing through two; blows that missed, read.
+    Their marks show on the sheet and the side panel, their odds in the tooltips.
+  - Crushing force and Precise strikes no longer ignore armour; the old Riposte (free attacks +10) is gone.
+  - Border veterans lean to Shield and steel instead of Shields. 19 basic branches now.
+  - **The AI** weighs the two actions and the second blow of a swing; the rest works through the same rules.
+  - **Old saves**: `SKILL_TREE_VERSION` 4, every point back and a new pool.
+  - **Trial runs** (24 autoplay battles, four factions at strength 1, three seeds, the company at level 1 with every style skill
+    and with none): no errors, none stalled, all won, in 5.5 rounds on average instead of 7.3. The AI used By the collar 13
+    times and the False blow 12. **For 18h**: it walls up very often once the wall is cheap.
+  - Tests: combat (`_test_fighting_styles`), battle input (`_test_fighting_styles`, a battle held still), progression (the tiers,
+    when each style works). The tree's rows are a little
+    lower and its headers keep over their columns when it scrolls. Window shots of the tree, the company and the battle at 16:9 and 1366x768 in both languages.
 - **Step 18b: the weapon branches and the third actions** (2026-12-12, save version 34; design in `docs/characters.md`, *Skills,
   the second look*, and `docs/actions.md`; the tables in the README):
   - **Seven branches of eight tiers** (`GameData.SKILLS`): swords, spears, axes, maces, daggers, bows and crossbows (two
@@ -1501,8 +1524,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       points back; a new save version;
     - ~~**18b. The weapon-type branches**~~ Done (see *Done*, 2026-12-12): seven, bows and crossbows apart, and the **third
       actions** (every weapon type, and the weapons with their own lists);
-    - **18c. The Shield branch and the style branches**: Shield (defence), One hand and shield (the mix),
-      Two-handed, Duelist;
+    - ~~**18c. The Shield branch and the style branches**~~ Done (see *Done*, 2026-12-12): Shields (defence), Shield and steel (the
+      mix), Two-handed, Free hand (the Duelist);
     - **18d. Two weapons**: a weapon in the left hand, its actions on the bar, the 30% free blow, the Defense, the
       second enemy with no surrounded penalty;
     - **18e. Skills that give actions**: Sidestep, Trade places, Rally, Taunt, Brace, First aid (War cry reworked);

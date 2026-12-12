@@ -93,16 +93,16 @@ func _test_skill_tree() -> void:
 		_check(GameData.SKILL_TIER_LEVELS == [2, 3, 4, 5, 6, 7, 9, 11], "eight tiers, at levels 2, 3, 4, 5, 6, 7, 9 and 11 (18a)")
 		for tier in range(1, GameData.SKILL_TIER_LEVELS.size() + 1):
 			var found: Array = GameData.SKILLS.keys().filter(func(id): return GameData.SKILLS[id]["branch"] == branch and int(GameData.SKILLS[id]["tier"]) == tier)
-			# The weapon types' branches have a skill at each of the eight tiers (18b). Until 18c-18g rework the others,
+			# The weapon types' (18b) and the fighting styles' (18c) have a skill at each of the eight tiers. Until 18e-18g rework the others,
 			# their skills keep the levels of before (2, 4, 6): tiers 1, 3 and 5. A background's branch has two (tiers 1 and 3).
-			var wanted := 1 if [1, 3, 5].has(tier) or GameData.WEAPON_FAMILIES.has(str(info["when"])) else 0
+			var wanted := 1 if [1, 3, 5].has(tier) or ["weapons", "styles"].has(info["group"]) else 0
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]
 		for when in families:
-			_check(when == "" or ["light", "heavy", "shield", "two_handed"].has(when) or GameData.WEAPON_FAMILIES.has(when), "branch %s: known rule %s" % [branch, when])
+			_check(when == "" or ["light", "heavy", "shield", "two_handed", "free_hand"].has(when) or GameData.WEAPON_FAMILIES.has(when), "branch %s: known rule %s" % [branch, when])
 	for id in GameData.SKILLS:
 		var t: Dictionary = GameData.SKILLS[id]
 		_check(GameData.SKILL_BRANCHES.has(t["branch"]), "skill %s is in a known branch" % id)
@@ -1762,6 +1762,15 @@ func _test_more_skills() -> void:
 	_check(m.branch_active("two_handed") and m.skill_mod("damage") == 2, "two-handed skills work with a greatsword")
 	m.set_gear("right_hand", "sword")
 	_check(not m.branch_active("two_handed") and m.skill_mod("damage") == 0, "and not with a sword")
+	# Step 18c: the hand left free, or the shield in it; never both, and never bare fists or a bow.
+	m.set_gear("left_hand", "")
+	_check(m.branch_active("duelist") and not m.branch_active("shields"), "a sword alone: the free hand's style")
+	m.set_gear("left_hand", "wooden_shield")
+	_check(not m.branch_active("duelist") and m.branch_active("shields") and m.branch_active("shield_and_steel"), "a sword and a shield: the two shield styles")
+	m.set_gear("left_hand", "")
+	for none in ["bow", "greatsword", "no_weapon"]:
+		m.set_gear("right_hand", none)
+		_check(not m.branch_active("duelist"), "no free hand with %s" % none)
 	for ranged in ["bow", "crossbow"]:
 		m.set_gear("right_hand", ranged)
 		_check(GameData.is_two_handed(ranged) and not m.branch_active("two_handed") and m.branch_active(ranged + "s"),

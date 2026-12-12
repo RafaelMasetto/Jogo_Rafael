@@ -2420,10 +2420,6 @@ msgstr "Ataques livres contra ele acertam 25% menos."
 msgid "Shieldbearer"
 msgstr "Porta-escudo"
 
-#. data table: talent shieldbearer
-msgid "The shield defends 50% more and Shield Wall costs 2 AP less."
-msgstr "O escudo defende 50% mais e a Parede de escudos custa 2 PA a menos."
-
 #. data table: talent arcing_shot
 msgid "Arcing shot"
 msgstr "Tiro por cima"
@@ -3047,9 +3043,6 @@ msgstr "Funciona de cota de malha ou de placas."
 
 msgid "Shields"
 msgstr "Escudos"
-
-msgid "Works while carrying a shield."
-msgstr "Funciona carregando um escudo."
 
 msgid "Vanguard"
 msgstr "Vanguarda"
@@ -4579,9 +4572,6 @@ msgstr "Apanha sem vacilar: não testa a moral por estar gravemente ferido."
 msgid "Lucky"
 msgstr "Sortudo"
 
-msgid "+3 Defense and +3 Ranged Def."
-msgstr "+3 de Defesa e +3 de Def. à distância."
-
 msgid "Clumsy"
 msgstr "Desajeitado"
 
@@ -4746,17 +4736,11 @@ msgctxt "female"
 msgid "Proud"
 msgstr "Orgulhosa"
 
-msgid "Two-handed weapons"
-msgstr "Armas de duas mãos"
+msgid "Two-handed"
+msgstr "Duas mãos"
 
 msgid "Works while wielding a two-handed melee weapon (not a bow or a crossbow)."
 msgstr "Funciona empunhando uma arma corpo a corpo de duas mãos (não um arco nem uma besta)."
-
-msgid "Duelist"
-msgstr "Duelista"
-
-msgid "The fine work of the one-on-one fight. Always works."
-msgstr "A arte fina da luta de um contra um. Sempre funciona."
 
 msgid "Survivor"
 msgstr "Sobrevivente"
@@ -4803,23 +4787,14 @@ msgstr "+2 de dano com armas de duas mãos."
 msgid "Crushing force"
 msgstr "Força esmagadora"
 
-msgid "Two-handed blows ignore 2 points of armor."
-msgstr "Golpes de duas mãos ignoram 2 pontos de armadura."
-
 msgid "Measured stance"
 msgstr "Postura medida"
-
-msgid "Riposte"
-msgstr "Contra-ataque"
 
 msgid "Their free attacks hit 10% more often."
 msgstr "Seus ataques livres acertam 10% mais vezes."
 
 msgid "Precise strikes"
 msgstr "Golpes precisos"
-
-msgid "+3 to hit, and their blows ignore 1 point of armor."
-msgstr "+3 para acertar, e seus golpes ignoram 1 ponto de armadura."
 
 msgid "Hardy"
 msgstr "Calejado"
@@ -7707,9 +7682,6 @@ msgstr "+10 de Vida máxima. Uma vez por batalha, ao começar um turno com três
 msgid "+5 Initiative, and each tile they move costs 1 fatigue less."
 msgstr "+5 de Iniciativa, e cada casa andada custa 1 de fadiga a menos."
 
-msgid "+5 to hit with two-handed weapons, and their blows cost 3 fatigue less."
-msgstr "+5 para acertar com armas de duas mãos, e os golpes delas custam 3 de fadiga a menos."
-
 msgid "%s finds a second wind: %d fatigue back."
 msgstr "%s encontra um segundo fôlego: %d de fadiga recuperados."
 
@@ -9077,3 +9049,240 @@ msgstr "Chuva"
 
 msgid "Through"
 msgstr "Virote"
+
+msgid "%s keeps the wall up."
+msgstr "%s mantém a parede erguida."
+
+msgid "A hit trades their places."
+msgstr "Um acerto troca os dois de lugar."
+
+msgid "They cannot trade places here: a hit only costs AP."
+msgstr "Não dá para trocar de lugar aqui: o acerto só custa PA."
+
+msgid "(guard open: their defense counts for nothing)"
+msgstr "(guarda aberta: a defesa não conta)"
+
+msgid "(behind an ally's shield wall: −%d%%)"
+msgstr "(atrás da parede de escudo de um aliado: −%d%%)"
+
+msgid "And on into %s: %d%% to hit"
+msgstr "E segue até %s: %d%% de acerto"
+
+msgid "The swing goes on into %s."
+msgstr "O golpe segue até %s."
+
+msgid "%s's shield follows into %s: [color=#ff8a70]%d damage[/color]."
+msgstr "O escudo de %s vem logo atrás em %s: [color=#ff8a70]%d de dano[/color]."
+
+msgid "Back!"
+msgstr "Para trás!"
+
+msgid "%s swings %s round by the collar: they trade places."
+msgstr "%s gira %s pela gola: os dois trocam de lugar."
+
+msgid "Guard open!"
+msgstr "Guarda aberta!"
+
+msgid "%s's guard is open: their defense counts for nothing against the next attack."
+msgstr "A guarda de %s está aberta: a defesa não conta contra o próximo ataque."
+
+msgid "Grabs an enemy next to them with the free hand and swings them round: no damage, but a hit trades their places and costs the target %d AP on their next turn."
+msgstr "Agarra um inimigo ao lado com a mão livre e o gira: sem dano, mas o acerto troca os dois de lugar e custa %d PA ao alvo no próximo turno."
+
+msgid "A feint, at %d%% more to hit: no damage, but a hit opens the target's guard. Their defense counts for nothing against the next attack, whoever makes it."
+msgstr "Uma finta, com %d%% a mais de acerto: sem dano, mas o acerto abre a guarda do alvo. A defesa dele não conta contra o próximo ataque, de quem quer que seja."
+
+msgid "The wall stands until they move"
+msgstr "A parede fica até que se mova"
+
+msgid "Board first (+%d%% to hit)"
+msgstr "Escudo primeiro (+%d%% de acerto)"
+
+msgid "Reads the arm (+%d%% to hit)"
+msgstr "Leitura do braço (+%d%% de acerto)"
+
+msgid "Guard open: no defense against the next attack"
+msgstr "Guarda aberta: sem defesa contra o próximo ataque"
+
+msgid "The shield defends half again as much."
+msgstr "O escudo defende metade a mais."
+
+msgid "Strapped tight"
+msgstr "Bem amarrado"
+
+msgid "Shield Wall, Shield shove and Shield bash cost 3 fatigue less."
+msgstr "Parede de escudos, Empurrão e Golpe de escudo custam 3 de fadiga a menos."
+
+msgid "Quick to the wall"
+msgstr "Rápido na parede"
+
+msgid "Shield Wall costs 2 AP less."
+msgstr "Parede de escudos custa 2 PA a menos."
+
+msgid "Room behind it"
+msgstr "Lugar atrás dela"
+
+msgid "While their Shield Wall is up, allies next to them get +10 Defense and +10 Ranged Def. too."
+msgstr "Com a Parede de escudos erguida, os aliados ao lado também ganham +10 de Defesa e +10 de Def. à distância."
+
+msgid "Shoulder behind it"
+msgstr "Ombro atrás dele"
+
+msgid "Shield shove and Shield bash hit 15% more often, and a hit also costs the target 2 AP on its next turn."
+msgstr "O Empurrão e o Golpe de escudo acertam 15% mais vezes, e o acerto também custa 2 PA ao alvo no próximo turno."
+
+msgid "The wall pushes back"
+msgstr "A parede empurra"
+
+msgid "While their Shield Wall is up, an enemy next to them whose blow misses is pushed one tile back, if the tile is free."
+msgstr "Com a Parede de escudos erguida, o inimigo ao lado que erra o golpe é empurrado uma casa para trás, se ela estiver livre."
+
+msgid "Over the rim"
+msgstr "Por cima da borda"
+
+msgid "With a shield, +5 to hit with the weapon's plain blow."
+msgstr "Com escudo, +5 de acerto com o golpe simples da arma."
+
+msgid "Used to the weight"
+msgstr "Acostumado ao peso"
+
+msgid "With a shield, every attack with the weapon costs 2 fatigue less."
+msgstr "Com escudo, todo ataque com a arma custa 2 de fadiga a menos."
+
+msgid "Board first"
+msgstr "Escudo primeiro"
+
+msgid "After a Shield shove or a Shield bash that hits, their attacks hit 10% more often until their next turn."
+msgstr "Depois de um Empurrão ou Golpe de escudo que acerta, os ataques acertam 10% mais vezes até o próximo turno."
+
+msgid "Rim and edge"
+msgstr "Borda e fio"
+
+msgid "+5 to hit with every attack, the shield's too."
+msgstr "+5 de acerto com todo ataque, os do escudo também."
+
+msgid "Both hands busy"
+msgstr "Duas mãos ocupadas"
+
+msgid "Shield Wall, Shield shove and Shield bash cost 1 AP less."
+msgstr "Parede de escudos, Empurrão e Golpe de escudo custam 1 PA a menos."
+
+msgid "Rim to the teeth"
+msgstr "Borda nos dentes"
+
+msgid "Once a turn, after a hit with the weapon's plain blow on an enemy next to them, the shield follows: 2 to 5 damage more, whatever the armor."
+msgstr "Uma vez por turno, depois de um acerto com o golpe simples da arma num inimigo ao lado, o escudo vem atrás: mais 2 a 5 de dano, seja qual for a armadura."
+
+msgid "Full arm"
+msgstr "Braço inteiro"
+
+msgid "With a shield, +3 damage with the weapon's plain blow."
+msgstr "Com escudo, +3 de dano com o golpe simples da arma."
+
+msgid "The wall stands"
+msgstr "A parede fica"
+
+msgid "Their Shield Wall stays up turn after turn, for its fatigue each turn and no AP, until they move or take another stance."
+msgstr "A Parede de escudos continua erguida turno após turno, pela fadiga dela a cada turno e sem PA, até que se mova ou tome outra postura."
+
+msgid "+5 to hit with a two-handed weapon's plain blow."
+msgstr "+5 de acerto com o golpe simples de uma arma de duas mãos."
+
+msgid "Hips, not arms"
+msgstr "Quadril, não braço"
+
+msgid "Every attack with a two-handed weapon costs 4 fatigue less."
+msgstr "Todo ataque com arma de duas mãos custa 4 de fadiga a menos."
+
+msgid "Long swing"
+msgstr "Balanço longo"
+
+msgid "The Headsman's cut, the Roundhouse and the Sweep hit 10% more often."
+msgstr "O Corte de carrasco, o Giro e a Rasteira acertam 10% mais vezes."
+
+msgid "No second thoughts"
+msgstr "Sem pensar duas vezes"
+
+msgid "The Headsman's cut, the Roundhouse and the Sweep wait 1 turn less."
+msgstr "O Corte de carrasco, o Giro e a Rasteira esperam 1 turno a menos."
+
+msgid "Room to swing"
+msgstr "Espaço para o golpe"
+
+msgid "The Headsman's cut, the Roundhouse and the Sweep also push whoever they hit one tile back, if the tile is free."
+msgstr "O Corte de carrasco, o Giro e a Rasteira também empurram quem acertam uma casa para trás, se ela estiver livre."
+
+msgid "Every hit with a two-handed weapon also costs the target 1 AP on its next turn."
+msgstr "Cada acerto com arma de duas mãos também custa 1 PA ao alvo no próximo turno."
+
+msgid "Two at a swing"
+msgstr "Dois num golpe"
+
+msgid "The plain blow goes on into a second enemy in reach beside the first, at 10% less to hit."
+msgstr "O golpe simples segue até um segundo inimigo ao alcance ao lado do primeiro, com 10% a menos de acerto."
+
+msgid "Clean line"
+msgstr "Linha limpa"
+
+msgid "With a hand free, +5 to hit with the weapon's plain blow."
+msgstr "Com uma mão livre, +5 de acerto com o golpe simples da arma."
+
+msgid "Nothing to carry"
+msgstr "Nada a carregar"
+
+msgid "With a hand free, every attack costs 2 fatigue less."
+msgstr "Com uma mão livre, todo ataque custa 2 de fadiga a menos."
+
+msgid "With a hand free, +5 Defense, +5 Ranged Def. and +10 Initiative."
+msgstr "Com uma mão livre, +5 de Defesa, +5 de Def. à distância e +10 de Iniciativa."
+
+msgid "One at a time"
+msgstr "Um de cada vez"
+
+msgid "With exactly one enemy next to them: +10 Defense against blows, and +5 to hit."
+msgstr "Com exatamente um inimigo ao lado: +10 de Defesa contra golpes e +5 de acerto."
+
+msgid "With a hand free, +2 damage with every blow."
+msgstr "Com uma mão livre, +2 de dano em cada golpe."
+
+msgid "By the collar"
+msgstr "Pela gola"
+
+msgid "Opens the By the collar action: the free hand swings an enemy round, trading places with them, and costs them 2 AP on their next turn."
+msgstr "Abre a ação Pela gola: a mão livre gira um inimigo, troca de lugar com ele e lhe custa 2 PA no próximo turno."
+
+msgid "False blow"
+msgstr "Golpe falso"
+
+msgid "Opens the False blow action: a feint that, on a hit, leaves the target's guard open; its defense counts for nothing against the next attack."
+msgstr "Abre a ação Golpe falso: uma finta que, num acerto, deixa aberta a guarda do alvo; a defesa dele não conta contra o próximo ataque."
+
+msgid "Reads the arm"
+msgstr "Leitura do braço"
+
+msgid "Each blow that misses them gives +10 to hit until the end of their next turn, up to +30."
+msgstr "Cada golpe que erra dá +10 de acerto até o fim do próximo turno, até +30."
+
+msgid "The shield as a wall, for defense. Works while carrying a shield."
+msgstr "O escudo como parede, para a defesa. Funciona ao carregar um escudo."
+
+msgid "Shield and steel"
+msgstr "Escudo e aço"
+
+msgid "Weapon and shield together, attack and defense both. Works while carrying a shield."
+msgstr "Arma e escudo juntos, ataque e defesa. Funciona ao carregar um escudo."
+
+msgid "Free hand"
+msgstr "Mão livre"
+
+msgid "A one-handed weapon and nothing in the other hand: all for the attack. Works while wielding a one-handed melee weapon with no shield."
+msgstr "Uma arma de uma mão e nada na outra: tudo pelo ataque. Funciona ao empunhar uma arma corpo a corpo de uma mão, sem escudo."
+
+msgid "Fighting styles"
+msgstr "Estilos de luta"
+
+msgid "Collar"
+msgstr "Gola"
+
+msgid "Feint"
+msgstr "Finta"

@@ -16,9 +16,9 @@ const BRANCH_ICON := 24
 ## Step 18b: eight columns. The tree is wider than the sheet (the window grows with it, to nearly the whole 1280), and a
 ## skill's name takes two lines of its button.
 const TREE_WIDTH := 966.0
-const TREE_NAME_WIDTH := 172.0
+const TREE_NAME_WIDTH := 186.0
 const TREE_GAP := 4
-const NODE_HEIGHT := 40.0
+const NODE_HEIGHT := 35.0
 const NODE_FONT := 12
 
 var selected := 0
@@ -513,12 +513,20 @@ func _build_tree(m: Combatant) -> Control:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 2)
 	scroll.add_child(rows)
+	# When the rows scroll, their bar takes room on the right: the headers give up as much, to stay over their columns.
+	var bar := scroll.get_v_scroll_bar()
+	var bar_room := Control.new()
+	bar_room.visible = false
+	head.add_child(bar_room)
+	bar.visibility_changed.connect(func():
+		bar_room.visible = bar.visible
+		bar_room.custom_minimum_size.x = maxf(0.0, bar.size.x - TREE_GAP))
 	var suggested: Array = GameData.background(m.background_id).get("branches", [])
 	for group in GameData.SKILL_GROUPS:
 		var branches: Array = shown[group]
 		if branches.is_empty():
 			continue
-		rows.add_child(UIStyle.label(GameData.skill_group_name(group), 13, UIStyle.GOLD))
+		rows.add_child(UIStyle.label(GameData.skill_group_name(group), 12, UIStyle.GOLD))
 		for branch in branches:
 			rows.add_child(_tree_row(m, branch, suggested.has(branch), tiers))
 	col.add_child(scroll)
@@ -534,7 +542,7 @@ func _tree_row(m: Combatant, branch: String, suits: bool, tiers: Array) -> Contr
 	if suits:
 		name_text = "◆ " + name_text
 	var active := m.branch_active(branch)
-	var in_use: bool = active and ["weapons", "armor"].has(GameData.SKILL_BRANCHES[branch]["group"])  # the others always work
+	var in_use: bool = active and ["weapons", "styles", "armor"].has(GameData.SKILL_BRANCHES[branch]["group"])  # the others always work
 	# Name and "in use" on one line.
 	var name_box := HBoxContainer.new()
 	name_box.custom_minimum_size.x = TREE_NAME_WIDTH
@@ -545,7 +553,7 @@ func _tree_row(m: Combatant, branch: String, suits: bool, tiers: Array) -> Contr
 	if not active:
 		icon.modulate = Color(0.6, 0.6, 0.6)
 	name_box.add_child(icon)
-	var name_label := UIStyle.trimmed_label(name_text, 14, UIStyle.TEXT if active else UIStyle.MUTED)
+	var name_label := UIStyle.trimmed_label(name_text, 13, UIStyle.TEXT if active else UIStyle.MUTED)
 	name_label.tooltip_text = GameData.branch_hint(branch)
 	name_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	name_box.add_child(name_label)

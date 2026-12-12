@@ -135,6 +135,9 @@ func best_action(unit: BattleUnit) -> Array:
 			var worth := action_score(unit, e, id)
 			for other in battle.behind(unit, e, id):  # step 18b: whom a bolt goes on to, if it hits
 				worth += action_score(unit, other, id) * battle.hit_chance(unit, e, unit.cell, Battle.NO_CELL, false, id) / 100.0
+			var second := battle.second_target(unit, e) if Battle.is_plain(id) else null  # step 18c: Two at a swing
+			if second != null:
+				worth += action_score(unit, second, id)
 			var value := (worth - price) / ap
 			if value > best_value:
 				best_value = value
@@ -179,6 +182,14 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 					score += chance * target.data.shield_defense(false) / 2.0
 			"push":
 				score += chance * 1.0
+			"swing_round":  # step 18c: the AP it costs them, a little for the place
+				score += chance * GameData.DAZE_AP * AP_DENIED_VALUE
+			"opened":  # worth what it adds to a blow they can still make this turn
+				var left := unit.ap - battle.ability_ap(unit, id)
+				if not target.opened and left >= unit.data.attack_ap():
+					var now := battle.hit_chance(unit, target, unit.cell)
+					var guard := maxi(0, battle.target_defense(unit, target, false))
+					score += chance * mini(95 - now, guard) / 100.0 * battle.expected_damage(unit, target)
 			"root":  # step 18b: worth most against one who must walk to strike, little against an archer
 				if not target.rooted and not target.data.is_object():
 					score += chance * (1.0 if target.data.weapon()["ranged"] else ROOT_VALUE)

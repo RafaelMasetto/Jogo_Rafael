@@ -98,7 +98,7 @@ func update_status() -> void:
 	_btn_camp.text = tr("Break camp  [R]") if map.camping else tr("Camp  [R]")
 
 
-## The top bar's Glory and relations button: the company's tier ("★ Sellswords"); the tooltip has its Glory
+## The top bar's Glory and relations button: the company's tier ("★ Nameless"); the tooltip has its Glory
 ## and the next tier.
 func _update_relations_button() -> void:
 	var text := "★ %s  [H]" % Glory.tier_name(Game.glory)
@@ -355,7 +355,7 @@ func show_town(town: Town) -> void:
 	if not Reputation.offers_work(Game.town_reputation(town)):
 		_modal_box.add_child(UIStyle.wrapped_label(tr("%s will not deal with the company: its standing here is too low.") % town.giver_title(), 14, UIStyle.BAD))
 	elif Glory.max_target_tier(Game.glory, town.kind) < 0:
-		_modal_box.add_child(UIStyle.wrapped_label(tr("%s deals only with renowned companies: the company needs more Glory (Renowned).") % town.giver_title(), 14, UIStyle.MUTED))
+		_modal_box.add_child(UIStyle.wrapped_label(tr("%s deals only with companies of renown: the company needs more Glory (%s).") % [town.giver_title(), Loc.t(Glory.TIERS[Glory.IN_THE_HALLS][1])], 14, UIStyle.MUTED))
 	elif town.contract_offers.is_empty():
 		_modal_box.add_child(UIStyle.wrapped_label(tr("No contracts right now."), 14, UIStyle.MUTED))
 	for i in town.contract_offers.size():

@@ -20,7 +20,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   too** (2026-12-12, save version 32): the BB-like ones replaced, ten new ones tied to regions and races, the starting
   company drawn from its region. **22c, growing by doing, is done too** (2026-12-12, save
   version 33): practice gathered in battle raises two stats on a level up and the player picks one more; Prowess shows as
-  flames and multiplies the practice. **Next: 22d** (the renown tiers and a last pass for BB's words); step 18b waits for step 22 (the owner's order). Worth a look in play: the
+  flames and multiplies the practice. **22d is done too** (2026-12-12: the tiers as how far the company's
+  song has travelled, and a last pass over the names), **and so all of step 22. Next: step 18b**, the new skill branches
+  (its drafts' Taunt, Footwork, Duelist and Riposte want names of our own: `docs/identity.md`, 22d); step 18b waited for step 22 (the owner's order). Worth a look in play: the
   tooltips' two sides, a Woods-wise or Superstitious choice in an event, a Lone wolf or Shoulder to shoulder in a
   line, an old save loading (the replaced traits and backgrounds); whether the starting four are strong enough (no bow is
   sure any more, and a Fair champion starts without armor), and whether taverns feel different by region; whether the two practised stats feel earned, and how fast
@@ -129,6 +131,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 22d: the renown tiers, and the last borrowed words** (2026-12-12; no new save version; `docs/identity.md`), **and
+  so all of step 22**:
+  - **The tiers** (`Glory.TIERS`, same thresholds and rules): Nameless, Talked of in taverns, Known on the roads, Named in
+    the markets, Sung in the halls, Sung at court, A legend. The castle's refusal names the tier it wants.
+  - **The names** that were both BB's word and its thing: Walks alone, Strong as an ox, Slippery, Slip aside, Mercy stroke,
+    Knife in the crowd, On the move, Heart of oak, Shieldmate, Levelled spear, Headsman's cut, Ring the helm, Orc Tusker,
+    Orc Tusk-lord, Goblin Sneak (the table of what each was is in `docs/identity.md`). Ids unchanged.
+  - Both languages; the windows that show them checked at 16:9 and 1366x768, with the longest tier in the top bar.
 - **Step 22c: growing by doing** (2026-12-12, save version 33; design in `docs/identity.md`):
   - **How many gifts** (the owner, 2026-12-12): still 3 to 5 stats with Prowess, but four (1 in 5) and five (1 in 20) are
     rarer now; before, each was as likely as three. Those already born keep theirs.
@@ -1535,7 +1545,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       gets its own; the starting company drawn from the starting region;
     - ~~**22c. Growing by doing**~~ Done (see *Done*, 2026-12-12): practice gathered in battle decides most of a level up's rises, the player picks
       one more; Prowess with its own mark;
-    - **22d. The renown tiers' names**, and a last pass for BB's words left anywhere.
+    - ~~**22d. The renown tiers' names**~~ Done (see *Done*, 2026-12-12), and a last pass for BB's words left anywhere.
     Order: before step 18's code (the owner, 2026-12-11), so its branches are written for the new
     backgrounds). Later, a second step makes one core system play differently (height and the air, a company of
     many races with bonds and grudges, or magic early).

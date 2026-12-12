@@ -1415,7 +1415,7 @@ func _take(count: int, bands_only := false) -> void:
 
 
 func _test_boards() -> void:
-	Game.debug_glory = int(Glory.TIERS[Glory.FAMOUS][0])  # castles and every target: full boards
+	Game.debug_glory = int(Glory.TIERS[Glory.AT_COURT][0])  # castles and every target: full boards
 	_start(51)
 	Game.debug_glory = 0
 	var counts := {}
@@ -1629,7 +1629,7 @@ func _test_type_boards() -> void:
 	var extras_ok := true
 	var texts_ok := true
 	var variety_ok := true
-	Game.debug_glory = int(Glory.TIERS[Glory.FAMOUS][0])  # castles and every target: full boards
+	Game.debug_glory = int(Glory.TIERS[Glory.AT_COURT][0])  # castles and every target: full boards
 	for s in [55, 56, 57, 58]:
 		_start(s)
 		for t in _visited_towns():
@@ -2088,15 +2088,15 @@ func _test_glory_tiers() -> void:
 	var names: Array = []
 	for t in Glory.TIERS:
 		names.append(Glory.tier_name(int(t[0])))
-	_check(names == ["Nobodies", "Sellswords", "Known Blades", "Proven", "Renowned", "Famous", "Legendary"], "seven tiers of Glory")
+	_check(names == ["Nameless", "Talked of in taverns", "Known on the roads", "Named in the markets", "Sung in the halls", "Sung at court", "A legend"], "seven tiers of Glory")
 	_check(Glory.tier(24) == 0 and Glory.tier(25) == 1 and Glory.tier(5000) == 6, "a tier starts at its threshold")
-	_check(Glory.next_threshold(30) == 75 and Glory.next_threshold(1100) == -1, "the next tier, none past Legendary")
+	_check(Glory.next_threshold(30) == 75 and Glory.next_threshold(1100) == -1, "the next tier, none past A legend")
 	_check(is_equal_approx(Glory.pay_factor(0), 1.0) and is_equal_approx(Glory.pay_factor(25), 1.08)
 		and is_equal_approx(Glory.pay_factor(1100), 1.48), "each tier pays +8%")
-	_check(Glory.max_target_tier(0, "town") == 2 and Glory.max_target_tier(75, "town") == 3, "very strong targets from Known Blades on")
+	_check(Glory.max_target_tier(0, "town") == 2 and Glory.max_target_tier(75, "town") == 3, "very strong targets from Known on the roads on")
 	_check(Glory.max_target_tier(175, "castle") == -1 and Glory.max_target_tier(350, "castle") == 2
-		and Glory.max_target_tier(650, "castle") == 3, "castles: Renowned for work, Famous for their best")
-	_check(Glory.extra_recruits(75) == 0 and Glory.extra_recruits(175) == 1 and Glory.extra_recruits(650) == 2, "more recruits from Proven on")
+		and Glory.max_target_tier(650, "castle") == 3, "castles: Sung in the halls for work, Sung at court for their best")
+	_check(Glory.extra_recruits(75) == 0 and Glory.extra_recruits(175) == 1 and Glory.extra_recruits(650) == 2, "more recruits from Named in the markets on")
 	_check(Glory.recruit_xp(75) == 0 and Glory.recruit_xp(175) == 150 and Glory.recruit_xp(1100) == 600, "and better ones")
 
 
@@ -2134,43 +2134,43 @@ func _test_glory_effects() -> void:
 	var town := _start(82)
 	var band := Game.world.spawn_party(Game.rng, 2, "bandits")
 	var plain := int(Game._make_offer(town, band, "warband")["reward"])
-	Game.glory = int(Glory.TIERS[Glory.FAMOUS][0])
+	Game.glory = int(Glory.TIERS[Glory.AT_COURT][0])
 	_check(absi(int(Game._make_offer(town, band, "warband")["reward"]) - roundi(plain * Glory.pay_factor(Game.glory))) <= 1, "a famous company is paid more")
-	# Very strong targets only for Known Blades and up.
+	# Very strong targets only for Known on the roads and up.
 	var strong := Game.world.spawn_party(Game.rng, 3, "orcs")
 	Game.glory = 0
 	town.contract_offers = []
 	Game.visit_town(town)
-	_check(town.contract_offers.all(func(o): return int(o["tier"]) <= 2), "Nobodies: no very strong targets on the board")
-	Game.glory = int(Glory.TIERS[Glory.KNOWN_BLADES][0])
-	_check(strong.tier == 3 and Glory.max_target_tier(Game.glory, town.kind) == 3, "Known Blades may take them")
-	# Castles deal only with Renowned companies.
+	_check(town.contract_offers.all(func(o): return int(o["tier"]) <= 2), "Nameless: no very strong targets on the board")
+	Game.glory = int(Glory.TIERS[Glory.ON_THE_ROADS][0])
+	_check(strong.tier == 3 and Glory.max_target_tier(Game.glory, town.kind) == 3, "Known on the roads may take them")
+	# Castles deal only with companies Sung in the halls.
 	var castle: Town = null
 	for t in Game.world.towns:
 		if t.kind == "castle":
 			castle = t
 			break
 	if castle != null:
-		Game.glory = int(Glory.TIERS[Glory.PROVEN][0])
+		Game.glory = int(Glory.TIERS[Glory.IN_THE_MARKETS][0])
 		Game.visit_town(castle)
-		_check(castle.contract_offers.is_empty() and Game.offers_wanted(castle) == 0, "a castle ignores a company less than Renowned")
-		Game.glory = int(Glory.TIERS[Glory.RENOWNED][0])
+		_check(castle.contract_offers.is_empty() and Game.offers_wanted(castle) == 0, "a castle ignores a company not yet Sung in the halls")
+		Game.glory = int(Glory.TIERS[Glory.IN_THE_HALLS][0])
 		castle.contract_offers = []
 		Game.visit_town(castle)
 		_check(not castle.contract_offers.is_empty() and castle.contract_offers.all(func(o): return int(o["tier"]) <= 2),
-			"Renowned: the castle offers work, but not its best")
+			"Sung in the halls: the castle offers work, but not its best")
 		_check(castle.recruits.is_empty(), "castles still have no tavern")
-	# Taverns: more and better recruits from Proven on.
+	# Taverns: more and better recruits from Named in the markets on.
 	var tavern := town
 	Game.glory = 0
 	tavern.recruits_day = -100
 	Game.visit_town(tavern)
-	_check(tavern.recruits.all(func(r): return r.level == 1), "Nobodies: recruits are green")
-	Game.glory = int(Glory.TIERS[Glory.FAMOUS][0])
+	_check(tavern.recruits.all(func(r): return r.level == 1), "Nameless: recruits are green")
+	Game.glory = int(Glory.TIERS[Glory.AT_COURT][0])
 	tavern.recruits_day = -100
 	Game.visit_town(tavern)
 	var count: Vector2i = Town.RECRUITS[tavern.kind]
-	_check(tavern.recruits.size() >= count.x + 2, "Famous: two more recruits")
+	_check(tavern.recruits.size() >= count.x + 2, "Sung at court: two more recruits")
 	_check(tavern.recruits.all(func(r): return r.level > 1 and r.level_ups > 0), "and they come with levels to choose")
 
 

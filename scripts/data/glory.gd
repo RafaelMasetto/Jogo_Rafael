@@ -4,15 +4,15 @@ extends RefCounted
 ## contracts (more for dangerous ones and for bounties). A failed contract costs reputation, never Glory.
 ## Each tier pays more and opens better work: stronger targets, castles, better recruits.
 
-## Each tier: the Glory it starts at and its name.
-const TIERS := [[0, "Nobodies"], [25, "Sellswords"], [75, "Known Blades"], [175, "Proven"], [350, "Renowned"],
-	[650, "Famous"], [1100, "Legendary"]]
-const KNOWN_BLADES := 2
-const PROVEN := 3
-const RENOWNED := 4
-const FAMOUS := 5
+## Each tier: the Glory it starts at and its name: how far the company's song has travelled (step 22d).
+const TIERS := [[0, "Nameless"], [25, "Talked of in taverns"], [75, "Known on the roads"], [175, "Named in the markets"],
+	[350, "Sung in the halls"], [650, "Sung at court"], [1100, "A legend"]]
+const ON_THE_ROADS := 2
+const IN_THE_MARKETS := 3
+const IN_THE_HALLS := 4
+const AT_COURT := 5
 
-## Contract pay grows this much with each tier (Sellswords +8%, Legendary +48%).
+## Contract pay grows this much with each tier (Talked of in taverns +8%, A legend +48%).
 const PAY_PER_TIER := 0.08
 
 ## Glory won: a victory (and per strength of the enemy), a lair destroyed (and per strength), a
@@ -49,26 +49,26 @@ static func pay_factor(points: int) -> float:
 
 
 ## The strongest target (EnemyParty.TIER_NAMES index) a settlement offers a company this famous:
-## Very strong ones from Known Blades on (castles: from Famous on); -1 for no work at all (castles deal
-## only with Renowned companies and up).
+## Very strong ones from Known on the roads on (castles: from Sung at court on); -1 for no work at all (castles deal
+## only with those Sung in the halls and up).
 static func max_target_tier(points: int, settlement_kind: String) -> int:
 	var t := tier(points)
 	if settlement_kind == "castle":
-		if t < RENOWNED:
+		if t < IN_THE_HALLS:
 			return -1
-		return 3 if t >= FAMOUS else 2
-	return 3 if t >= KNOWN_BLADES else 2
+		return 3 if t >= AT_COURT else 2
+	return 3 if t >= ON_THE_ROADS else 2
 
 
-## How many more recruits a tavern has for a company this famous (Proven: 1, Famous: 2).
+## How many more recruits a tavern has for a company this famous (Named in the markets: 1, Sung at court: 2).
 static func extra_recruits(points: int) -> int:
 	var t := tier(points)
-	return 2 if t >= FAMOUS else (1 if t >= PROVEN else 0)
+	return 2 if t >= AT_COURT else (1 if t >= IN_THE_MARKETS else 0)
 
 
-## Experience the recruits come with (Proven 150, Renowned 300, Famous 450, Legendary 600).
+## Experience the recruits come with (Named in the markets 150, then 300, 450 and 600).
 static func recruit_xp(points: int) -> int:
-	return maxi(0, tier(points) - PROVEN + 1) * 150
+	return maxi(0, tier(points) - IN_THE_MARKETS + 1) * 150
 
 
 ## What a tier brings, for the Relations window.
@@ -76,13 +76,13 @@ static func tier_text(t: int) -> String:
 	var parts: Array = []
 	if t > 0:
 		parts.append(Loc.t("contracts pay +%d%%") % roundi(PAY_PER_TIER * t * 100))
-	parts.append(Loc.t("very strong targets") if t >= KNOWN_BLADES else Loc.t("targets up to strong"))
-	if t >= FAMOUS:
+	parts.append(Loc.t("very strong targets") if t >= ON_THE_ROADS else Loc.t("targets up to strong"))
+	if t >= AT_COURT:
 		parts.append(Loc.t("castles offer all their work"))
-	elif t >= RENOWNED:
+	elif t >= IN_THE_HALLS:
 		parts.append(Loc.t("castles offer work"))
 	else:
 		parts.append(Loc.t("castles ignore the company"))
-	if t >= PROVEN:
+	if t >= IN_THE_MARKETS:
 		parts.append(Loc.t("more and better recruits"))
 	return ", ".join(parts)

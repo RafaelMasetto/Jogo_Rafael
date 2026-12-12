@@ -346,7 +346,7 @@ func _stance_text(u: BattleUnit) -> String:
 	if u.parrying:
 		parts.append(tr("Parrying (+%d against blows)") % GameData.PARRY_BONUS)
 	if u.spearwall:
-		parts.append(tr("Spearwall"))
+		parts.append(tr("Levelled spear"))
 	if u.shield_hooked:
 		parts.append(tr("Shield hooked aside"))
 	if u.ap_penalty > 0:

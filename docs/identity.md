@@ -11,7 +11,7 @@ halfway there), a company of many races with bonds and grudges, or magic as an e
 first, cheaper one: **rename and reshape the giveaways**, while little content hangs on them.
 
 Status: **settled with the owner on 2026-12-11** (the answers are in *Decided with the owner*, at the end). 22a is
-in the code (2026-12-11, see the todo's *Done*); 22b and 22c too (2026-12-12); 22d is not yet.
+in the code (2026-12-11, see the todo's *Done*); 22b, 22c and 22d too (2026-12-12): all of step 22 is done.
 
 ## What lines up with Battle Brothers today
 
@@ -170,6 +170,22 @@ same thresholds and the same rules.
 
 Then a pass over every name the player reads (actions, skills, events, the README) for anything left that is BB's
 word for BB's thing.
+
+**As built (2026-12-12)**: the seven tiers as proposed. The pass renamed what was both BB's word and BB's thing (names
+only; the ids stay, so saves do not change):
+
+| Was | Is now | BB's |
+|---|---|---|
+| Lone wolf, Brawny (traits) | Walks alone, Strong as an ox | perks of those names |
+| Nimble (goblins) | Slippery | perk |
+| Dodge, Executioner, Backstab, Footwork (skills and a branch) | Slip aside, Mercy stroke, Knife in the crowd, On the move | perks |
+| Fearless, Shield brother | Heart of oak, Shieldmate | a trait; its "brothers" |
+| Spearwall, Overhead cut, Daze (actions) | Levelled spear, Headsman's cut, Ring the helm | skills |
+| Orc Warrior, Orc Warlord, Goblin Skirmisher | Orc Tusker, Orc Tusk-lord, Goblin Sneak | enemies |
+
+Kept as plain words any such game has: Shield Wall, Parry, Aimed shot, Riposte, Duelist, Brave, Shortsighted,
+Superstitious, Raider. **For step 18's code**: its drafts (`docs/characters.md`, `docs/actions.md`) still say *Taunt*,
+*Footwork*, *Duelist* and *Riposte*; give them names of our own when they are written.
 
 ## Left as they are
 

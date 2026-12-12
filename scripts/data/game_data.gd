@@ -680,7 +680,7 @@ const KITS := {
 	# ---- Orcs: tough and hard-hitting, poor defense.
 	# "race": the race they are born as. "weapons": one of these, at random (instead of "weapon").
 	"orc_warrior": {
-		"title": "Orc Warrior", "plural": "Orc Warriors", "race": "orc",
+		"title": "Orc Tusker", "plural": "Orc Tuskers", "race": "orc",
 		"right_hand": "orc_cleaver", "weapons": ["orc_cleaver", "orc_cleaver", "orc_axe", "spiked_club"],
 		"chest": "leather_armor", "head": "", "shield_chance": 0.25,
 		"level": [1, 2],
@@ -699,7 +699,7 @@ const KITS := {
 		"look": {},
 	},
 	"orc_warlord": {
-		"title": "Orc Warlord", "plural": "Orc Warlords", "race": "orc",
+		"title": "Orc Tusk-lord", "plural": "Orc Tusk-lords", "race": "orc",
 		"right_hand": "orc_axe", "chest": "chainmail", "head": "helmet", "left_hand": "wooden_shield",
 		"level": [4, 6],
 		"stats": {"max_hp": [50, 62], "melee_skill": [60, 66], "ranged_skill": [12, 18], "melee_defense": [2, 6],
@@ -709,7 +709,7 @@ const KITS := {
 	},
 	# ---- Goblins: fast and weak, but many.
 	"goblin_skirmisher": {
-		"title": "Goblin Skirmisher", "plural": "Goblin Skirmishers", "race": "goblin",
+		"title": "Goblin Sneak", "plural": "Goblin Sneaks", "race": "goblin",
 		"right_hand": "goblin_shiv", "weapons": ["goblin_shiv", "goblin_shiv", "goblin_spear", "goblin_sickle"],
 		"chest": "", "head": "hood", "shield_chance": 0.3,
 		"level": [1, 2],
@@ -1056,7 +1056,7 @@ const TRAITS := {
 		"gift": "+5 Initiative; quick to get away: enemies get 10 less to hit them with free attacks.",
 		"cost": "-10 Resolve.", "mods": {"resolve": -10, "initiative": 5},
 		"excludes": ["brave", "headstrong", "proud", "stubborn"]},
-	"brawny": {"name": "Brawny", "kind": "good",
+	"brawny": {"name": "Strong as an ox", "kind": "good",
 		"gift": "+1 damage with every blow.", "cost": "Heavy-handed: each blow costs 2 more fatigue.",
 		"mods": {"damage": 1, "blow_fatigue": 2}, "excludes": ["wiry"]},
 	"wiry": {"name": "Wiry", "kind": "neutral",
@@ -1083,7 +1083,7 @@ const TRAITS := {
 	"homesick": {"name": "Homesick", "kind": "neutral",
 		"gift": "+5 Resolve in their home region (where they joined).",
 		"cost": "Their mood sinks each day after 20 days away from it."},
-	"lone_wolf": {"name": "Lone wolf", "kind": "neutral",
+	"lone_wolf": {"name": "Walks alone", "kind": "neutral",
 		"gift": "+5 Defense with no ally next to them.", "cost": "-5 Defense with two or more allies next to them.",
 		"excludes": ["shoulder_to_shoulder"]},
 	"shoulder_to_shoulder": {"name": "Shoulder to shoulder", "kind": "neutral",
@@ -1128,7 +1128,7 @@ const TRAITS := {
 	"flight": {"name": "Flight", "desc": "Flies over rocks, trees and people. Can land on rocks, fences and crates, not on trees or huts. Leaving an enemy's side still gives a free attack. Only flies in light armor (gambeson, leather or none).",
 		"kind": "good", "race": true},
 	"undead": {"name": "Undead", "desc": "Feels no fear: never shaken, never flees.", "kind": "good", "race": true},
-	"nimble": {"name": "Nimble", "desc": "Small and slippery: enemies get 15 less to hit it with free attacks.",
+	"nimble": {"name": "Slippery", "desc": "Small and hard to grab: enemies get 15 less to hit it with free attacks.",
 		"kind": "good", "race": true},
 	# Chance race traits (step 12e): a few of each race's people have them.
 	"resilient": {"name": "Resilient", "desc": "+5 Health.", "kind": "good", "race": true, "stats": {"max_hp": 5},
@@ -1448,7 +1448,7 @@ const SKILL_BRANCHES := {
 	"duelist": {"name": "Duelist", "group": "roles", "when": "", "hint": "The fine work of the one-on-one fight. Always works."},
 	"survivor": {"name": "Survivor", "group": "roles", "when": "", "hint": "Lives through what kills others. Always works."},
 	"leadership": {"name": "Leadership", "group": "roles", "when": "", "hint": "Keeps the line together. Always works."},
-	"footwork": {"name": "Footwork", "group": "roles", "when": "", "hint": "Light on the feet. Always works."},
+	"footwork": {"name": "On the move", "group": "roles", "when": "", "hint": "Light on the feet. Always works."},
 	# ---- Background skills (step 12e): only someone of that background sees and learns them ("background").
 	"bg_farmer": {"name": "Farmer", "group": "calling", "when": "", "background": "farmer", "hint": "Only someone of this background learns these. Always works."},
 	"bg_fisherman": {"name": "Fisherman", "group": "calling", "when": "", "background": "fisherman", "hint": "Only someone of this background learns these. Always works."},
@@ -1520,7 +1520,7 @@ const SKILLS := {
 	"eagle_eye": {"branch": "bows", "tier": 3, "name": "Eagle eye", "desc": "Bows reach 1 tile farther and lose only half the accuracy with distance."},
 	"deadeye": {"branch": "bows", "tier": 5, "name": "Deadeye", "desc": "+10 to hit with bows and crossbows.", "mods": {"hit": 10}},
 	# Light armor
-	"dodge": {"branch": "light_armor", "tier": 1, "name": "Dodge", "desc": "+5 Defense and +5 Ranged Def. in light armor.", "mods": {"defense": 5, "ranged_defense": 5}},
+	"dodge": {"branch": "light_armor", "tier": 1, "name": "Slip aside", "desc": "+5 Defense and +5 Ranged Def. in light armor.", "mods": {"defense": 5, "ranged_defense": 5}},
 	"light_step": {"branch": "light_armor", "tier": 3, "name": "Light step", "desc": "In light armor, the first tile they move each turn is free.", "mods": {"free_steps": 1}},
 	"quick_reflexes": {"branch": "light_armor", "tier": 5, "name": "Quick reflexes", "desc": "+15 Initiative in light armor.", "mods": {"initiative": 15}},
 	# Heavy armor
@@ -1530,7 +1530,7 @@ const SKILLS := {
 	# Shields
 	"shieldbearer": {"branch": "shields", "tier": 1, "name": "Shieldbearer", "desc": "The shield defends 50% more and Shield Wall costs 2 AP less."},
 	"steady_wall": {"branch": "shields", "tier": 3, "name": "Steady wall", "desc": "Their Shield Wall gives 10% more defense.", "mods": {"shield_wall": 10}},
-	"shield_brother": {"branch": "shields", "tier": 5, "name": "Shield brother", "desc": "With a shield, allies next to them get +5 Defense.", "mods": {"guard": 5}},
+	"shield_brother": {"branch": "shields", "tier": 5, "name": "Shieldmate", "desc": "With a shield, allies next to them get +5 Defense.", "mods": {"guard": 5}},
 	# Vanguard
 	"sturdy": {"branch": "vanguard", "tier": 1, "name": "Sturdy", "desc": "+10 max Health."},
 	"sentinel": {"branch": "vanguard", "tier": 3, "name": "Sentinel", "desc": "Their free attacks hit 15% more often."},
@@ -1538,10 +1538,10 @@ const SKILLS := {
 	# Skirmisher
 	"fleet_footed": {"branch": "skirmisher", "tier": 1, "name": "Fleet-footed", "desc": "Free attacks against them hit 25% less often."},
 	"flanker": {"branch": "skirmisher", "tier": 3, "name": "Flanker", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
-	"executioner": {"branch": "skirmisher", "tier": 5, "name": "Executioner", "desc": "+30% damage against anyone below half health."},
+	"executioner": {"branch": "skirmisher", "tier": 5, "name": "Mercy stroke", "desc": "+30% damage against anyone below half health."},
 	# Veteran
 	"quick_learner": {"branch": "veteran", "tier": 1, "name": "Quick learner", "desc": "Gains 20% more XP."},
-	"fearless": {"branch": "veteran", "tier": 3, "name": "Fearless", "desc": "+10 Resolve and never flees (at worst becomes shaken)."},
+	"fearless": {"branch": "veteran", "tier": 3, "name": "Heart of oak", "desc": "+10 Resolve and never flees (at worst becomes shaken)."},
 	"war_cry": {"branch": "veteran", "tier": 5, "name": "War cry", "desc": "Ability (5 AP, once per battle): they and allies within 3 tiles improve one step of morale."},
 	# Two-handed weapons
 	"firm_grip": {"branch": "two_handed", "tier": 1, "name": "Firm grip", "desc": "+5 to hit with two-handed weapons, and their blows cost 3 fatigue less.", "mods": {"hit": 5, "blow_fatigue": -3}},
@@ -1581,7 +1581,7 @@ const SKILLS := {
 	"gutter_survivor": {"branch": "bg_rat_catcher", "tier": 1, "name": "Cellar-wise", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
 	"nothing_to_lose": {"branch": "bg_rat_catcher", "tier": 3, "name": "Seen worse", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
 	"light_fingers": {"branch": "bg_thief", "tier": 1, "name": "Light fingers", "desc": "+10 Initiative.", "mods": {"initiative": 10}},
-	"backstab": {"branch": "bg_thief", "tier": 3, "name": "Backstab", "desc": "+15 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 15}},
+	"backstab": {"branch": "bg_thief", "tier": 3, "name": "Knife in the crowd", "desc": "+15 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 15}},
 	"ambusher": {"branch": "bg_reaver", "tier": 1, "name": "Ambusher", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
 	"fight_dirty": {"branch": "bg_reaver", "tier": 3, "name": "Fight dirty", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
 	"run_for_it": {"branch": "bg_turncloak", "tier": 1, "name": "Run for it", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
@@ -1700,9 +1700,9 @@ const ACTIONS := {
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "fatigue_extra": 4, "icon": "aimed_shot"},
 	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2, "fatigue_extra": 0, "icon": "point_blank"},
-	"overhead_cut": {"name": "Overhead cut", "short": "Overhead", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -15, "damage": 1.5, "cooldown": 2, "fatigue_extra": 8, "icon": "overhead_cut"},
+	"overhead_cut": {"name": "Headsman's cut", "short": "Headsman", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -15, "damage": 1.5, "cooldown": 2, "fatigue_extra": 8, "icon": "overhead_cut"},
 	"hook_shield": {"name": "Hook shield", "short": "Hook", "kind": "attack", "reach": "weapon", "hit": -10, "ignores_shield": true, "on_hit": "hook", "cooldown": 2, "fatigue_extra": 2, "icon": "hook_shield"},
-	"daze": {"name": "Daze", "short": "Daze", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "daze", "cooldown": 3, "fatigue_extra": 3, "icon": "daze"},
+	"daze": {"name": "Ring the helm", "short": "Ring", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "daze", "cooldown": 3, "fatigue_extra": 3, "icon": "daze"},
 	"find_the_gap": {"name": "Find the gap", "short": "Gap", "kind": "attack", "reach": "weapon", "damage": 0.5, "ignores_armor": true, "cooldown": 2, "fatigue_extra": 0, "icon": "find_the_gap"},
 	"sweep": {"name": "Sweep", "short": "Sweep", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "off_balance", "cooldown": 3, "fatigue": 10, "icon": "sweep"},
 	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2, "fatigue": 8, "icon": "shield_shove"},
@@ -1711,7 +1711,7 @@ const ACTIONS := {
 	# Stances: until their next turn, one at a time.
 	"shield_wall": {"name": "Shield Wall", "short": "Wall", "kind": "stance", "ap": SHIELD_WALL_AP, "fatigue": 10, "icon": "shield_wall"},
 	"parry": {"name": "Parry", "short": "Parry", "kind": "stance", "ap": 3, "fatigue": 8, "icon": "parry"},
-	"spearwall": {"name": "Spearwall", "short": "Spearwall", "kind": "stance", "ap": 4, "fatigue": 10, "icon": "spearwall"},
+	"spearwall": {"name": "Levelled spear", "short": "Levelled", "kind": "stance", "ap": 4, "fatigue": 10, "icon": "spearwall"},
 	"war_cry": {"name": "War Cry", "short": "Cry", "kind": "shout", "ap": WAR_CRY_AP, "once": true, "fatigue": 15, "icon": "war_cry"},
 	# Step 19c: open to everyone, at any time of their turn, also when exhausted: it ends the turn and gives back
 	# CATCH_BREATH_RECOVERY fatigue at once; each enemy next to them gets a free attack first (the owner, 2026-12-11).

@@ -269,8 +269,8 @@ msgid "Damage: %d-%d  (target health: %d)"
 msgstr "Dano: %d-%d  (vida dele: %d)"
 
 #: scripts/battle/battle.gd
-msgid "Executioner!"
-msgstr "Executor!"
+msgid "Mercy stroke!"
+msgstr "Golpe de misericórdia!"
 
 #: scripts/battle/battle.gd
 msgid "Cost: %d AP"
@@ -1873,12 +1873,12 @@ msgid "Raider Chiefs"
 msgstr "Chefes Saqueadores"
 
 #. data table: class orc_warrior
-msgid "Orc Warrior"
-msgstr "Guerreiro Orc"
+msgid "Orc Tusker"
+msgstr "Orc Presudo"
 
 #. data table: class orc_warrior
-msgid "Orc Warriors"
-msgstr "Guerreiros Orcs"
+msgid "Orc Tuskers"
+msgstr "Orcs Presudos"
 
 #. data table: class orc_archer
 msgid "Orc Archer"
@@ -1889,20 +1889,20 @@ msgid "Orc Archers"
 msgstr "Arqueiros Orcs"
 
 #. data table: class orc_warlord
-msgid "Orc Warlord"
-msgstr "Senhor da Guerra Orc"
+msgid "Orc Tusk-lord"
+msgstr "Senhor das Presas Orc"
 
 #. data table: class orc_warlord
-msgid "Orc Warlords"
-msgstr "Senhores da Guerra Orcs"
+msgid "Orc Tusk-lords"
+msgstr "Senhores das Presas Orcs"
 
 #. data table: class goblin_skirmisher
-msgid "Goblin Skirmisher"
-msgstr "Escaramuçador Goblin"
+msgid "Goblin Sneak"
+msgstr "Goblin Sorrateiro"
 
 #. data table: class goblin_skirmisher
-msgid "Goblin Skirmishers"
-msgstr "Escaramuçadores Goblins"
+msgid "Goblin Sneaks"
+msgstr "Goblins Sorrateiros"
 
 #. data table: class goblin_archer
 msgid "Goblin Archer"
@@ -2377,12 +2377,12 @@ msgid "Feels no fear: never shaken, never flees."
 msgstr "Não sente medo: nunca fica abalado, nunca foge."
 
 #. data table: race trait nimble
-msgid "Nimble"
-msgstr "Ágil"
+msgid "Slippery"
+msgstr "Escorregadio"
 
 #. data table: race trait nimble
-msgid "Small and slippery: enemies get 15 less to hit it with free attacks."
-msgstr "Pequeno e escorregadio: os inimigos têm 15 a menos para acertá-lo com ataques livres."
+msgid "Small and hard to grab: enemies get 15 less to hit it with free attacks."
+msgstr "Pequeno e difícil de agarrar: inimigos têm 15 a menos para acertá-lo com ataques livres."
 
 #. data table: talent sturdy
 msgid "Sturdy"
@@ -2433,8 +2433,8 @@ msgid "People in the way do not hinder their arrows."
 msgstr "Gente no caminho não atrapalha as flechas dele."
 
 #. data table: talent fearless
-msgid "Fearless"
-msgstr "Destemido"
+msgid "Heart of oak"
+msgstr "Coração de carvalho"
 
 #. data table: talent fearless
 msgid "+10 Resolve and never flees (at worst becomes shaken)."
@@ -2465,8 +2465,8 @@ msgid "Two-handed melee weapons cost 1 AP less."
 msgstr "Armas de duas mãos de corpo a corpo custam 1 PA a menos."
 
 #. data table: talent executioner
-msgid "Executioner"
-msgstr "Executor"
+msgid "Mercy stroke"
+msgstr "Golpe de misericórdia"
 
 #. data table: talent executioner
 msgid "+30% damage against anyone below half health."
@@ -2700,20 +2700,20 @@ msgid "Raider Chief"
 msgstr "Chefe Saqueadora"
 
 msgctxt "female"
-msgid "Orc Warrior"
-msgstr "Guerreira Orc"
+msgid "Orc Tusker"
+msgstr "Orc Presuda"
 
 msgctxt "female"
 msgid "Orc Archer"
 msgstr "Arqueira Orc"
 
 msgctxt "female"
-msgid "Orc Warlord"
-msgstr "Senhora da Guerra Orc"
+msgid "Orc Tusk-lord"
+msgstr "Senhora das Presas Orc"
 
 msgctxt "female"
-msgid "Goblin Skirmisher"
-msgstr "Escaramuçadora Goblin"
+msgid "Goblin Sneak"
+msgstr "Goblin Sorrateira"
 
 msgctxt "female"
 msgid "Goblin Archer"
@@ -2900,8 +2900,8 @@ msgstr "Pé-de-Lama"
 msgid "(flanker: +%d%%)"
 msgstr "(flanqueador: +%d%%)"
 
-msgid "(shield brother next to the target: −%d%%)"
-msgstr "(irmão de escudo ao lado do alvo: −%d%%)"
+msgid "(shieldmate next to the target: −%d%%)"
+msgstr "(companheiro de escudo ao lado do alvo: −%d%%)"
 
 msgid "(skills: +%d%%)"
 msgstr "(habilidades: +%d%%)"
@@ -3023,8 +3023,8 @@ msgstr "Mira certeira"
 msgid "+10 to hit with bows and crossbows."
 msgstr "+10 para acertar com arcos e bestas."
 
-msgid "Dodge"
-msgstr "Esquiva"
+msgid "Slip aside"
+msgstr "Jogo de corpo"
 
 msgid "+5 Defense and +5 Ranged Def. in light armor."
 msgstr "+5 de Defesa e +5 de Def. à distância em armadura leve."
@@ -3059,8 +3059,8 @@ msgstr "Parede firme"
 msgid "Their Shield Wall gives 10% more defense."
 msgstr "A Parede de escudos dele dá 10% a mais de defesa."
 
-msgid "Shield brother"
-msgstr "Irmão de escudo"
+msgid "Shieldmate"
+msgstr "Companheiro de escudo"
 
 msgid "With a shield, allies next to them get +5 Defense."
 msgstr "Com escudo, os aliados ao lado dele ganham +5 de Defesa."
@@ -3714,26 +3714,26 @@ msgid "Your standing: %s"
 msgstr "Sua reputação: %s"
 
 # Glory (step 5d)
-msgid "Nobodies"
-msgstr "Ninguéns"
+msgid "Nameless"
+msgstr "Sem nome"
 
-msgid "Sellswords"
-msgstr "Mercenários"
+msgid "Talked of in taverns"
+msgstr "Falada nas tavernas"
 
-msgid "Known Blades"
-msgstr "Lâminas Conhecidas"
+msgid "Known on the roads"
+msgstr "Conhecida nas estradas"
 
-msgid "Proven"
-msgstr "Comprovados"
+msgid "Named in the markets"
+msgstr "Citada nos mercados"
 
-msgid "Renowned"
-msgstr "Renomados"
+msgid "Sung in the halls"
+msgstr "Cantada nos salões"
 
-msgid "Famous"
-msgstr "Famosos"
+msgid "Sung at court"
+msgstr "Cantada na corte"
 
-msgid "Legendary"
-msgstr "Lendários"
+msgid "A legend"
+msgstr "Uma lenda"
 
 msgid "The company's name spreads: they are %s now. %s."
 msgstr "O nome da companhia se espalha: agora são %s. %s."
@@ -3774,8 +3774,8 @@ msgstr "%s com %d"
 msgid "Glory and relations: how the houses and settlements see the company  [H]"
 msgstr "Glória e relações: como as casas e os povoados veem a companhia  [H]"
 
-msgid "%s deals only with renowned companies: the company needs more Glory (Renowned)."
-msgstr "%s só trata com companhias renomadas: a companhia precisa de mais Glória (Renomados)."
+msgid "%s deals only with companies of renown: the company needs more Glory (%s)."
+msgstr "%s só trata com companhias de renome: a companhia precisa de mais Glória (%s)."
 
 # ---- step 6a: allies in battle
 
@@ -4844,8 +4844,8 @@ msgstr "Liderança"
 msgid "Keeps the line together. Always works."
 msgstr "Mantém a linha unida. Sempre funciona."
 
-msgid "Footwork"
-msgstr "Jogo de pés"
+msgid "On the move"
+msgstr "Em movimento"
 
 msgid "Light on the feet. Always works."
 msgstr "Leve nos pés. Sempre funciona."
@@ -4991,8 +4991,8 @@ msgstr "Espanta-lobos"
 msgid "Light fingers"
 msgstr "Dedos leves"
 
-msgid "Backstab"
-msgstr "Punhalada nas costas"
+msgid "Knife in the crowd"
+msgstr "Faca na multidão"
 
 msgid "+15 to hit in melee when another ally is already next to the target."
 msgstr "+15 para acertar corpo a corpo quando outro aliado já está ao lado do alvo."
@@ -5461,7 +5461,7 @@ msgstr "A criança vai embora. Um ou dois da companhia desviam o olhar."
 msgid "The local bully"
 msgstr "O valentão do lugar"
 
-msgid "The tavern goes quiet when a man the size of a door stops beside {name}'s bench. He says something about sellswords and their mothers, loud enough for the whole room, and pours {name}'s ale onto the floor."
+msgid "The tavern goes quiet when a man the size of a door stops beside {name}'s bench. He says something about blades for hire and their mothers, loud enough for the whole room, and pours {name}'s ale onto the floor."
 msgstr "A taverna fica em silêncio quando um homem do tamanho de uma porta para ao lado do banco de {name}. Ele diz algo sobre mercenários e as mães deles, alto o bastante para o salão inteiro, e derrama a cerveja de {name} no chão."
 
 msgid "Everyone on their feet."
@@ -7555,8 +7555,8 @@ msgstr "%s ainda está zonzo: perde %d PA."
 msgid "Nowhere to push them: the shove would do nothing."
 msgstr "Não há para onde empurrar: o empurrão não faria nada."
 
-msgid "Spearwall!"
-msgstr "Muralha de lanças!"
+msgid "Levelled spear!"
+msgstr "Lança em riste!"
 
 msgid "%s's %s lands on %s (%d%%, rolled %d)."
 msgstr "%s usa %s em %s e acerta (%d%%, tirou %d)."
@@ -7624,8 +7624,8 @@ msgstr "ações: %s"
 msgid "Parrying (+%d against blows)"
 msgstr "Aparando (+%d contra golpes)"
 
-msgid "Spearwall"
-msgstr "Muralha de lanças"
+msgid "Levelled spear"
+msgstr "Lança em riste"
 
 msgid "Shield hooked aside"
 msgstr "Escudo puxado de lado"
@@ -7645,11 +7645,11 @@ msgstr "Golpe"
 msgid "Point blank"
 msgstr "À queima-roupa"
 
-msgid "Overhead cut"
-msgstr "Corte por cima"
+msgid "Headsman's cut"
+msgstr "Corte de carrasco"
 
-msgid "Overhead"
-msgstr "Por cima"
+msgid "Headsman"
+msgstr "Carrasco"
 
 msgid "Hook shield"
 msgstr "Puxar escudo"
@@ -7657,8 +7657,8 @@ msgstr "Puxar escudo"
 msgid "Hook"
 msgstr "Puxar"
 
-msgid "Daze"
-msgstr "Atordoar"
+msgid "Ring the helm"
+msgstr "Badalada"
 
 msgid "Gap"
 msgstr "Brecha"
@@ -7943,12 +7943,12 @@ msgctxt "female"
 msgid "Skittish"
 msgstr "Assustadiça"
 
-msgid "Brawny"
-msgstr "Brutamontes"
+msgid "Strong as an ox"
+msgstr "Forte como um touro"
 
 msgctxt "female"
-msgid "Brawny"
-msgstr "Brutamontes"
+msgid "Strong as an ox"
+msgstr "Forte como um touro"
 
 msgid "Wiry"
 msgstr "Rijo"
@@ -7999,12 +7999,12 @@ msgctxt "female"
 msgid "Homesick"
 msgstr "Saudosa"
 
-msgid "Lone wolf"
-msgstr "Lobo Solitário"
+msgid "Walks alone"
+msgstr "Anda só"
 
 msgctxt "female"
-msgid "Lone wolf"
-msgstr "Loba Solitária"
+msgid "Walks alone"
+msgstr "Anda só"
 
 msgid "Shoulder to shoulder"
 msgstr "Ombro a Ombro"
@@ -8643,3 +8643,13 @@ msgstr "Vem da fadiga gasta."
 
 msgid "%d fatigue spent since it last rose that way."
 msgstr "%d de fadiga gasta desde a última vez que subiu assim."
+
+msgid "Levelled"
+msgstr "Em riste"
+
+msgid "Ring"
+msgstr "Badalada"
+
+msgctxt "female"
+msgid "Slippery"
+msgstr "Escorregadia"

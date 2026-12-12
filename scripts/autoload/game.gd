@@ -49,7 +49,7 @@ extends Node
 ##   --ui-scale=F         interface size this time only (1, 0.9, 0.8 or 0.7; see DisplaySettings)
 ##   --grant-xp=N         a new campaign starts with N XP for every mercenary (for testers and
 ##                        screenshots of level-ups and the skill tree; 450 XP = level 4)
-##   --glory=N            a new campaign starts with N Glory (Glory.TIERS: 350 = Renowned)
+##   --glory=N            a new campaign starts with N Glory (Glory.TIERS: 350 = Sung in the halls)
 ##   --mood=N             a new campaign's company starts at that mood (0-100)
 ##   --away=WHY           a new campaign's last member is away for that reason (harvest, married, held,
 ##                        training), their return due now; "keep": a deserter kept 20 days ago (step 15d)

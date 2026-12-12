@@ -1071,7 +1071,7 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 				lines.append("   " + tr("(flanker: +%d%%)") % flank)
 		var guard := guard_bonus(target)
 		if guard > 0:
-			lines.append("   " + tr("(shield brother next to the target: −%d%%)") % guard)
+			lines.append("   " + tr("(shieldmate next to the target: −%d%%)") % guard)
 	var skill_hit := attacker.data.skill_mod("hit") + attacker.data.skill_mod("ranged_hit" if ranged else "melee_hit")
 	if skill_hit != 0:
 		lines.append("   " + tr("(skills and traits: %s%%)") % (("+" if skill_hit > 0 else "") + str(skill_hit)))
@@ -1092,7 +1092,7 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 	var dmg := damage_range(attacker, target)
 	var dmg_line := tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp]
 	if damage_mult(attacker, target) > 1.0:
-		dmg_line += "  " + tr("Executioner!")
+		dmg_line += "  " + tr("Mercy stroke!")
 	lines.append(dmg_line)
 	lines.append(tr("Cost: %d AP") % ap_cost)
 	var tiring := fatigue_line(attacker, blow_fatigue(attacker))  # step 19c
@@ -1750,7 +1750,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 				if not unit.is_alive() or not units.has(e):
 					break
 				e.spearwall_struck.append(unit)
-				_float_text(e, tr("Spearwall!"), Color(0.85, 0.9, 1.0), 26.0)
+				_float_text(e, tr("Levelled spear!"), Color(0.85, 0.9, 1.0), 26.0)
 				if await free_attack(e, unit):
 					stopped = true
 					break
@@ -2163,7 +2163,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null) -> void:
 		"spearwall":
 			u.spearwall = true
 			u.queue_redraw()
-			_float_text(u, tr("Spearwall!"), Color(0.85, 0.9, 1.0), 26.0)
+			_float_text(u, tr("Levelled spear!"), Color(0.85, 0.9, 1.0), 26.0)
 			hud.log_message(tr("%s levels the spear: whoever steps into reach is struck first.") % _name_bb(u))
 		"war_cry":
 			_float_text(u, tr("War Cry!"), Color(1.0, 0.85, 0.4), 26.0)

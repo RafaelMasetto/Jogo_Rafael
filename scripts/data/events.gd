@@ -264,7 +264,7 @@ const EVENTS := {
 	"tavern_bully": {
 		"place": "town", "cooldown": 30, "needs": {"tavern": true}, "who": "lowest_resolve",
 		"title": "The local bully",
-		"text": "The tavern goes quiet when a man the size of a door stops beside {name}'s bench. He says something about sellswords and their mothers, loud enough for the whole room, and pours {name}'s ale onto the floor.",
+		"text": "The tavern goes quiet when a man the size of a door stops beside {name}'s bench. He says something about blades for hire and their mothers, loud enough for the whole room, and pours {name}'s ale onto the floor.",
 		"choices": [
 			{"text": "{name2} stands up.", "needs": {"background": ["fair_champion"]}, "distinct": true, "outcomes": [
 				{"chance": 80, "text": "It is over in three blows, and the first two are the bully's. The room cheers, and the bets come {name2}'s way.",

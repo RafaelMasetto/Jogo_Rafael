@@ -233,10 +233,11 @@ or just open `project.godot` in an installed Godot 4.7.
   *Battle*). The encounter window says so before the fight, and the settlement tooltip says whose militia would
   come (`Allies`).
 - **Glory**, the company's fame, only ever grows: from victories, destroyed lairs and contracts paid (more for
-  dangerous ones and for bounties). Seven tiers: Nobodies, Sellswords, Known Blades, Proven, Renowned, Famous,
-  Legendary. Each tier pays +8% more on contracts; very strong targets are offered from Known Blades on; castles
-  deal only with Renowned companies (their very strong targets need Famous); from Proven on, taverns offer more
-  recruits who come with experience. The tier shows in the top bar, the company window and the Glory and
+  dangerous ones and for bounties). Seven tiers, by how far the company's song has travelled (step 22d): Nameless,
+  Talked of in taverns (25), Known on the roads (75), Named in the markets (175), Sung in the halls (350), Sung at court
+  (650), A legend (1100). Each tier pays +8% more on contracts; very strong targets are offered from *Known on the roads*
+  on; castles deal only with companies *Sung in the halls* (their very strong targets need *Sung at court*); from *Named
+  in the markets* on, taverns offer more recruits who come with experience. The tier shows in the top bar, the company window and the Glory and
   relations window (`H`), and the journal tells each new tier.
   The company starts in a city or town of the Heartlands.
 - **Noble houses** each have a seat (a castle), a name, colours and a sigil (lion, eagle, tower, boar, stag, wolf,
@@ -310,7 +311,7 @@ or just open `project.godot` in an installed Godot 4.7.
   (or the *Skill tree* button on the sheet, any time) shows **their own skill pool** (skills were called talents
   before step 12d). Each character draws it when born: **3 to 5 whole branches** (step 18a; the background's
   `"pool_branches"`: 3 for a rat-catcher or farmer, 4 for a hunter or thief, 5 for a border veteran, castle guard or free lance), drawn from the 17 basic branches
-  (weapons, two-handed weapons, armor, shields and roles such as Duelist, Survivor, Leadership and Footwork), the
+  (weapons, two-handed weapons, armor, shields and roles such as Duelist, Survivor, Leadership and On the move), the
   branches their background suits three times as likely, and always their background's branch (2 skills) and their
   race's (3). So two farmers have different trees, and nobody learns another background's or race's skills. A
   branch has **eight tiers**, opening at levels **2, 3, 4, 5, 6, 7, 9 and 11** (step 18a); until the branches are
@@ -410,12 +411,12 @@ turn standing still, but armor takes more off its weak blows.
 | Maces and hammers | with a club, mace, hammer or flail | Mace drills: +5 to hit | Bruiser: +2 damage | Armor breaker: ignores 2 armor |
 | Daggers | with a dagger or knife | Knife drills: +5 to hit | Quick stab: attacks cost 1 AP less | Find the gap: ignores 3 armor |
 | Bows and crossbows | with a bow or crossbow | Arcing shot: people in the way don't hinder | Eagle eye: +1 range, half the distance penalty | Deadeye: +10 to hit |
-| Light armor | gambeson, leather or none | Dodge: +5 Defense and Ranged Def. | Light step: the first tile each turn is free | Quick reflexes: +15 Initiative |
+| Light armor | gambeson, leather or none | Slip aside: +5 Defense and Ranged Def. | Light step: the first tile each turn is free | Quick reflexes: +15 Initiative |
 | Heavy armor | chainmail or plate | Broad back: body armor takes half as much off the fatigue pool | Unyielding: +10 Resolve | Iron hide: +2 armor |
-| Shields | with a shield | Shieldbearer: the shield defends 50% more, Shield Wall costs 2 AP less | Steady wall: Shield Wall +10 | Shield brother: allies next to them +5 Defense |
+| Shields | with a shield | Shieldbearer: the shield defends 50% more, Shield Wall costs 2 AP less | Steady wall: Shield Wall +10 | Shieldmate: allies next to them +5 Defense |
 | Vanguard | always | Sturdy: +10 max Health | Sentinel: their free attacks +15 to hit | Brute force: two-handed melee costs 1 AP less |
-| Skirmisher | always | Fleet-footed: free attacks against them −25 to hit | Flanker: +10 to hit if an ally is already next to the target | Executioner: +30% damage below half health |
-| Veteran | always | Quick learner: +20% XP | Fearless: +10 Resolve, never flees | War cry: ability (5 AP, once per battle), morale up one step within 3 tiles |
+| Skirmisher | always | Fleet-footed: free attacks against them −25 to hit | Flanker: +10 to hit if an ally is already next to the target | Mercy stroke: +30% damage below half health |
+| Veteran | always | Quick learner: +20% XP | Heart of oak: +10 Resolve, never flees | War cry: ability (5 AP, once per battle), morale up one step within 3 tiles |
 
 ### Backgrounds
 
@@ -464,7 +465,7 @@ a tavern in the North looks unlike one in the Desert, and every race has a calli
 The untrained draw a skill tree of about 20 skills, the highly trained about 40 (step 12d). A new campaign starts
 with **four people of the region it begins in** (`GameData.roll_start_company`): two different ones who have fought (a
 Border veteran, Fair champion or Castle guard; in the North a Reaver too), a Watchman, and one of the region's own (in
-the Heartlands, where every campaign begins today, a Charcoal burner or a Hunter). Enemies and allies are *kits* (raider, orc warrior,
+the Heartlands, where every campaign begins today, a Charcoal burner or a Hunter). Enemies and allies are *kits* (raider, orc tusker,
 militia...): ready-made fighters with their own gear; the kits of people name their background (see *Enemies*).
 
 ### Races
@@ -480,7 +481,7 @@ look and the names, and gives **race traits**: some every one of them has, some 
 | Centaurs | rare | x1.7 | **Gallop** (all): the first 2 tiles of each turn cost no AP; Powerful flanks (30%): +1 damage; Proud (25%): +10 Resolve |
 | Winged | rare | x1.7 | **Flight** (all); Sharp-eyed (30%): +5 to hit with bows; Hollow-boned (30%): −5 Health, +5 Initiative |
 
-Orcs always have thick skin, goblins are always nimble and the undead are always fearless.
+Orcs always have thick skin, goblins are always slippery and the undead are always fearless.
 
 ### Traits
 
@@ -489,7 +490,7 @@ Everyone is born with **two traits** on top of their race's, rolled at random. S
 climate and ground, who the enemy is, who stands beside whom, the mood) rather than a bare stat. Their colour says
 which side weighs more (green, red, grey-blue); hover one for both sides ("Gift: ... Cost: ..."). Two that
 contradict each other never come together, race traits included (`"excludes"`, checked both ways by
-`GameData.traits_clash`): Winter-born and Sun-baked, Brave and Skittish, Lone wolf and Shoulder to shoulder, Brawny
+`GameData.traits_clash`): Winter-born and Sun-baked, Brave and Skittish, Walks alone and Shoulder to shoulder, Strong as an ox
 and Wiry, Grasping and Thrifty, Quick study and Slow but sure, Pious and Superstitious or Blood-hungry, Farsighted
 (or Keen-eyed, Sharp-eyed) and Shortsighted, and others like them. Someone saved before a pair came to clash keeps
 the first (their race's) and loses the other, with its Health. They show as coloured words in the tavern, on the
@@ -510,7 +511,7 @@ form (*Teimosa*, *Mateira*).
 | Charm-bearer | +3 to both Defenses | a comrade's death weighs three times on their mood |
 | Brave | +10 Resolve; defeats and retreats weigh half on their mood | −5 Defense |
 | Skittish | +5 Initiative; free attacks at them −10 to hit | −10 Resolve |
-| Brawny | +1 damage | each blow +2 fatigue |
+| Strong as an ox | +1 damage | each blow +2 fatigue |
 | Wiry | blows and steps −1 fatigue | −1 damage |
 | Grasping | contract pay lifts their mood twice as much | a quarter more pay; a missed payday hurts half again as much |
 | Thrifty | a quarter less pay; a missed payday hurts half as much | mood −1 each day the company holds over 2000 gold |
@@ -518,7 +519,7 @@ form (*Teimosa*, *Mateira*).
 | Superstitious | +5 Defense against the undead; event choices (the Leshy) | −10 Resolve against the undead |
 | Grudge-keeper | +10 to hit the faction that last wounded them | −5 Resolve against any other |
 | Homesick | +5 Resolve in battles in their home region (where they joined) | mood −1 each day after 20 days away from it |
-| Lone wolf | +5 Defense with no ally beside them | −5 Defense with two or more |
+| Walks alone | +5 Defense with no ally beside them | −5 Defense with two or more |
 | Shoulder to shoulder | +3 Defense for each ally beside them (up to +9) | −10 to morale checks with no ally beside them |
 | Blood-hungry | mood +3 for each kill | mood −4 after a battle won without one |
 | Drinker | a night at an inn lifts their mood twice as much | a long march sinks their mood three times as fast |
@@ -538,7 +539,7 @@ joined (`home_region`, the days away in `days_from_home`). The table is `GameDat
 (`GRUDGE_HIT`, `LONE_WOLF_DEFENSE`...) and in `Mood` (`BLOOD_KILL`, `DRINKER_INN_MULT`...) are drafts to tune in play.
 **Older saves** (before version 31) map the old traits to the new (Iron Lungs → Deep breather, Iron Jaw → Stubborn,
 Bright → Quick study, Dimwitted → Slow but sure, Athletic → Light-footed, Lucky → Charm-bearer, Craven → Skittish,
-Strong → Brawny, Weak → Wiry, Greedy → Grasping, Frugal → Thrifty; `GameData.OLD_TRAITS`); Tough, Frail, Quick, Slow
+Strong → Strong as an ox, Weak → Wiry, Greedy → Grasping, Frugal → Thrifty; `GameData.OLD_TRAITS`); Tough, Frail, Quick, Slow
 and Clumsy went for good and each is replaced by another common trait, on dice seeded by the name, their Health or
 AP taken back.
 
@@ -587,8 +588,8 @@ and how many blows it holds (step 19e).
 | Faction | Who fights | What to expect |
 |---|---|---|
 | Bandits | raiders (axe, club, cleaver, war hammer or flail), raider archers (bow or crossbow), the raider chief | the old warbands; the chief knows the war cry |
-| Orcs | orc warriors (cleaver, axe or spiked club), orc archers (horn bow), the orc warlord | tough and hard-hitting, but easy to hit; **thick skin** (+1 armor) |
-| Goblins | goblin skirmishers (shiv, spear or sickle), goblin archers, the goblin boss | many of them, fast and weak; **nimble**: free attacks against them hit 15% less often |
+| Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord | tough and hard-hitting, but easy to hit; **thick skin** (+1 armor) |
+| Goblins | goblin sneaks (shiv, spear or sickle), goblin archers, the goblin boss | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
 | Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
 | Wolves | wolves, the warg (pack leader) | fast packs that surround you |
 | Giant spiders | giant spiders, the broodmother | their fangs **pierce** armor |
@@ -733,12 +734,12 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   | Action | Comes with | Cost | Wait | What it does |
   |---|---|---|---|---|
   | Parry | swords (not the greatsword) | 3 AP | | +20% defense against blows (not arrows) until their next turn |
-  | Overhead cut | the greatsword | a blow's AP + 1 | 2 | half again the damage, at 15% less to hit |
-  | Spearwall | spears | 4 AP | | until their next turn, a free attack on each enemy that steps into the spear's reach (once each) |
+  | Headsman's cut | the greatsword | a blow's AP + 1 | 2 | half again the damage, at 15% less to hit |
+  | Levelled spear | spears | 4 AP | | until their next turn, a free attack on each enemy that steps into the spear's reach (once each) |
   | Sweep | the war spear | 4 AP | 3 | an enemy next to them: no damage, a hit costs them 3 AP on their next turn |
   | Hook shield | axes (not the war axe) | a blow's AP | 2 | a blow that ignores the shield, at 10% less to hit; a hit leaves it hooked aside (it counts for nothing, for anyone) until their next turn |
   | Roundhouse | the war axe and the woodcutter's axe | a blow's AP + 1 | 2 | a blow at every enemy next to them, each at 10% less to hit |
-  | Daze | maces (club, hammer, flail...) | a blow's AP + 1 | 3 | a hit also costs the target 2 AP on their next turn |
+  | Ring the helm | maces (club, hammer, flail...) | a blow's AP + 1 | 3 | a hit also costs the target 2 AP on their next turn |
   | Find the gap | daggers | a blow's AP | 2 | half the damage, but no armor stops it |
   | Aimed shot | bows | a shot's AP + 2 | 2 | a shot at an enemy in reach at +20% to hit |
   | Point blank | the crossbow | a shot's AP | 2 | a shot at an enemy exactly 2 tiles away, at +20% to hit |
@@ -747,9 +748,9 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   | Shield bash | the buckler | 4 AP | | 2-5 damage to an enemy next to them whatever the armor, and a push one tile straight back if it is free |
   | War Cry | the War cry skill | 5 AP | once a battle | allies within 3 tiles one step steadier |
 
-  One stance at a time (Shield Wall, Parry, Spearwall); each ends at the fighter's next turn, and so does a hooked
-  shield. AP lost to a Daze or a Sweep comes off the start of the next turn (the log says so). The sheet and the
-  side panel show the stance and what a blow left; a small badge by the health bar shows a Parry or a Spearwall.
+  One stance at a time (Shield Wall, Parry, Levelled spear); each ends at the fighter's next turn, and so does a hooked
+  shield. AP lost to a Ring the helm or a Sweep comes off the start of the next turn (the log says so). The sheet and the
+  side panel show the stance and what a blow left; a small badge by the health bar shows a Parry or a Levelled spear.
   Hovering an enemy with
   an attack picked shows that attack's chance and damage (and for a shove, whether there is room to push). The bar
   keeps the board's width: from three actions the keys leave the labels (they stay in the tooltips, and still
@@ -782,8 +783,8 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   (free tiles too: they are free of AP, not of effort); a weapon's blow **7** (dagger), **8** (bow, crossbow, a
   beast's bite), **10** (sword, spear), **13** (axe, mace) or **20** (a two-handed melee weapon; step 19e's numbers,
   up from 5, 6, 8, 10 and 15); the actions their own (Shield Wall,
-  Spearwall, Shield bash and Sweep 10, Parry and Shove 8, War Cry 15) or the blow's and a little more (Overhead cut
-  and Roundhouse +8, Aimed shot +4, Daze +3, Hook shield +2). It builds up to the **pool** (Endurance less the gear's
+  Levelled spear, Shield bash and Sweep 10, Parry and Shove 8, War Cry 15) or the blow's and a little more (Headsman's cut
+  and Roundhouse +8, Aimed shot +4, Ring the helm +3, Hook shield +2). It builds up to the **pool** (Endurance less the gear's
   fatigue, see *Progression*): an action that would take it past is greyed out ("Too tired: 8 fatigue needed, 5
   left."), the walk stops short, and at the most they are **exhausted** and can only catch their breath. **10**
   comes back at the start of each of their turns (15 before step 19e: a fighter who struck every turn never tired). **Catch breath** (every fighter's last action, 0 AP): it ends the
@@ -799,7 +800,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   blow and keeps the heavy specials for a target worth them); it walks only as far as leaves the breath for its
   blow; it catches its breath at the start of its turn when it cannot strike anyone this turn and is half spent (or
   cannot afford its blow), and at the end of a turn with nobody next to it, when it has more fatigue than its next
-  turn gives back; it takes a stance (Shield Wall, Parry, Spearwall) only if it still leaves the breath for its
+  turn gives back; it takes a stance (Shield Wall, Parry, Levelled spear) only if it still leaves the breath for its
   blow at the start of its next turn (step 19e: otherwise a tired shield-bearer walled up with every breath that came
   back and never struck again). Catch breath has its painted icon (a sword planted in the mud, breath steaming over the hands on its pommel).
 - Everyone **passes through their own side's people** (the company and its allies alike, enemies through enemies),
@@ -851,7 +852,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   until their next turn. A small blue shield shows next to the health bar. Whoever flees drops the wall,
   and the war axe ignores it.
 - **War Cry** (skill; 5 AP, once per battle): they and allies within 3 tiles improve one step
-  of morale (fleeing → shaken → steady). The **raider chief**, the **orc warlord** and the **goblin boss**
+  of morale (fleeing → shaken → steady). The **raider chief**, the **orc tusk-lord** and the **goblin boss**
   already know how to cry out.
 - The AI (enemies, allies, and the company with `--autoplay`) cries out when several nearby allies waver. It
   weighs every attack its gear brings like the plain blow (step 17d, `BattleAI.best_action`): the chance and the
@@ -859,7 +860,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   half its defense, a push a little), divided by the AP it costs; a Roundhouse adds up everyone it reaches. So a
   mace dazes, an axe hooks a big shield, a war axe between two enemies swings round, and a waiting cooldown sends
   it back to the plain blow. With AP to spare and an enemy within 4 tiles it takes a stance (`take_stance`): a
-  Spearwall if melee enemies are coming that its spear does not reach yet; otherwise the Shield Wall if an enemy
+  Levelled spear if melee enemies are coming that its spear does not reach yet; otherwise the Shield Wall if an enemy
   archer is about (it counts against arrows), else a Parry. It never spends its last AP on a Shield shove when it
   could take a stance instead (17e).
 
@@ -1387,7 +1388,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--take-contract[=N]`: a new campaign starts with N contracts already taken (1 by default, at most 3: the
   starting settlement's offers first, then the nearest ones'), to try the journal:
   `-- --new-game --take-contract=3 --open-menu=quest`
-- `--glory=N`: a new campaign starts with N Glory (350 = Renowned), to try the later tiers:
+- `--glory=N`: a new campaign starts with N Glory (350 = Sung in the halls), to try the later tiers:
   `-- --new-game --glory=420 --open-menu=relations`
 - `--reputation=N`: a new campaign starts with standing N (-100 to 100) with every settlement and house (10 is
   Liked, so their militia join the company's fights near their walls): `-- --new-game --reputation=30`

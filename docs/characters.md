@@ -279,7 +279,7 @@ now: they get their eight in step 20a, which changes what armor is, with a Mediu
 `docs/fatigue_and_injuries.md`, *Light, medium and heavy*). All numbers are first guesses for 18h. The backgrounds' and races'
 copies (Run for it, Grass sea, Light-footed...) go in 18g.
 
-**The backgrounds and races, drafted for 18g** (2026-12-13): the whole list, for the owner to go through one by one, is in
+**The backgrounds and races, settled for 18g** (2026-12-13): the whole list, gone through with the owner one by one, is in
 `docs/background_skills.md`.
 
 ### The last questions

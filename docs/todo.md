@@ -19,7 +19,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   that gallop with wolves that hop. Worth a look in play: the gallop's speed and the flinch.
 - **Step 18f, the role branches, is done** (2026-12-13, save version 38): Vanguard, Skirmisher, Veteran, Survivor, Leadership and On
   the move have eight tiers each, no two skills alike. **In progress: step 18g**, the background and race
-  skills: the whole list is drafted in `docs/background_skills.md` (2026-12-13) and **waits for the owner to go through it**; no code yet.
+  skills: the whole list is settled with the owner, one by one (2026-12-13, `docs/background_skills.md`); **18g-1**, the
+  skills with no button, is being coded, then 18g-2, the new actions.
   Then 18h. **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
   `docs/fatigue_and_injuries.md`, *Light, medium and heavy*). Worth a look in play: being
   stopped by a miss (Nobody gets past); walking through an enemy (Through the gap: do the two figures look right for that
@@ -1615,8 +1616,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**18f. The role branches**~~ Done (see *Done*, 2026-12-13): eight tiers each, the skills that copied each other made
       different;
     - **18g. The background and race skills**, one by one with the owner (the out-of-battle ones wait for the
-      economy step): drafted in `docs/background_skills.md` (2026-12-13), waiting for the owner; then in two parts, the
-      passive ones (18g-1) and the five new actions (18g-2);
+      economy step): settled in `docs/background_skills.md` (2026-12-13), in two parts: the passive ones (18g-1), and the
+      five new actions and the Wind rider (18g-2);
     - **18h. The AI and balance**: enemies use the new actions; autoplay runs (`tools/balance_runs.ps1`).
     Not in step 18: **trade goods, as part of a trade and economy system as a whole** (trade between the players,
     the world's powers and the settlements; the owner's wish of 2026-12-11), which the gathering skills need; a

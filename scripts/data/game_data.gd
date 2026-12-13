@@ -419,6 +419,7 @@ const WEAPONS := {
 	"warg_bite": {
 		"name": "Crushing bite",
 		"family": "natural",
+		"kind": "blunt",  # step 20b: jaws that break bones
 		"min_dmg": 13, "max_dmg": 20,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -1433,6 +1434,21 @@ const WEAPON_ARMOR := {
 	"sword": [0.20, 1.0], "spear": [0.25, 1.0], "axe": [0.15, 1.3], "mace": [0.30, 1.3], "dagger": [0.40, 0.6],
 	"bow": [0.15, 0.8], "crossbow": [0.35, 1.0], "natural": [0.15, 0.8],
 }
+## Step 20b, head hits (docs/fatigue_and_injuries.md, *Where a blow lands*): a hit lands on the head HEAD_HIT_MELEE% of the
+## time in melee, HEAD_HIT_RANGED% for a shot, plus an action's "head_hit" (the Headsman's cut aims high); only on a body
+## with a head slot (people and centaurs; not beasts nor the wagon). A head hit does HEAD_DAMAGE times the blow and meets
+## the head's layer alone (the helmet's points); a body hit the body's (everything else: body armor, legs, feet, hide,
+## skills).
+const HEAD_HIT_MELEE := 20
+const HEAD_HIT_RANGED := 15
+const HEAD_DAMAGE := 1.25
+## Step 20b, damage kinds: every weapon cuts, pierces or crushes (a weapon's own "kind" wins over its type's). The kind
+## picks the injuries a blow can cause (step 20c) and what some skills meet (Rings that turn: cuts); how a weapon meets
+## armor is its own "through" and "vs_armor" (WEAPON_ARMOR), not its kind.
+const WEAPON_KINDS := {
+	"sword": "cut", "axe": "cut", "mace": "blunt", "dagger": "pierce", "spear": "pierce", "bow": "pierce",
+	"crossbow": "pierce", "natural": "pierce",
+}
 ## Each point of "pierce" (a weapon's, a skill's, an action's) lets this much more of the blow through.
 const PIERCE_THROUGH := 0.05
 ## Dent the plate: the armor points each hit of a blunt weapon wears besides. Scar tissue: the points each hit gives
@@ -1688,10 +1704,10 @@ const SKILLS := {
 	"second_skin": {"branch": "medium_armor", "tier": 1, "name": "Second skin", "desc": "Body armor takes a third less off their fatigue pool."},
 	"well_oiled": {"branch": "medium_armor", "tier": 2, "name": "Well oiled", "desc": "Blows wear their armor a quarter less."},
 	"swings_freely": {"branch": "medium_armor", "tier": 3, "name": "Swings freely", "desc": "In medium armor, every attack costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
-	"rings_that_turn": {"branch": "medium_armor", "tier": 4, "name": "Rings that turn", "desc": "Cuts (swords and axes) let 10% less of a blow through their armor."},
+	"rings_that_turn": {"branch": "medium_armor", "tier": 4, "name": "Rings that turn", "desc": "Cuts (swords, axes and every other cutting blow) let 10% less of a blow through their armor."},
 	"neither_slow_nor_bare": {"branch": "medium_armor", "tier": 5, "name": "Neither slow nor bare", "desc": "+5 Defense and +5 Initiative in medium armor.", "mods": {"defense": 5, "initiative": 5}},
 	"mail_takes_it": {"branch": "medium_armor", "tier": 6, "name": "The mail takes it", "desc": "Once between their turns, a hit only wears their armor, while it has points: nothing goes through to Health."},
-	"spread_the_blow": {"branch": "medium_armor", "tier": 7, "name": "Spread the blow", "desc": "Once a battle, a blow that would break their armor leaves it 1 point."},
+	"spread_the_blow": {"branch": "medium_armor", "tier": 7, "name": "Spread the blow", "desc": "Once a battle, a blow that would break the armor it strikes (head or body) leaves it 1 point, and the other layer takes the rest of the wear."},
 	"at_home_in_anything": {"branch": "medium_armor", "tier": 8, "name": "At home in anything", "desc": "In medium armor, the Light and Heavy armor skills they know work too."},
 	# Heavy armor: let them come
 	"broad_back": {"branch": "heavy_armor", "tier": 1, "name": "Broad back", "desc": "Body armor takes only half as much off their fatigue pool."},
@@ -1939,14 +1955,14 @@ const ACTIONS := {
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "fatigue_extra": 4, "icon": "aimed_shot"},
 	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2, "fatigue_extra": 0, "icon": "point_blank"},
-	"overhead_cut": {"name": "Headsman's cut", "short": "Headsman", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -15, "damage": 1.5, "cooldown": 2, "fatigue_extra": 8, "icon": "overhead_cut"},
+	"overhead_cut": {"name": "Headsman's cut", "short": "Headsman", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -15, "damage": 1.5, "head_hit": 20, "cooldown": 2, "fatigue_extra": 8, "icon": "overhead_cut"},
 	"hook_shield": {"name": "Hook shield", "short": "Hook", "kind": "attack", "reach": "weapon", "hit": -10, "ignores_shield": true, "on_hit": "hook", "cooldown": 2, "fatigue_extra": 2, "icon": "hook_shield"},
 	"daze": {"name": "Ring the helm", "short": "Ring", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "daze", "cooldown": 3, "fatigue_extra": 3, "icon": "daze"},
 	"find_the_gap": {"name": "Find the gap", "short": "Gap", "kind": "attack", "reach": "weapon", "damage": 0.5, "ignores_armor": true, "cooldown": 2, "fatigue_extra": 0, "icon": "find_the_gap"},
 	"sweep": {"name": "Sweep", "short": "Sweep", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "off_balance", "cooldown": 3, "fatigue": 10, "icon": "sweep"},
 	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2, "fatigue": 8, "icon": "shield_shove"},
 	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "cooldown": 2, "fatigue_extra": 8, "icon": "wide_swing"},
-	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "ap": SHIELD_BASH_AP, "fatigue": 10, "icon": "shield_bash"},
+	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "damage_kind": "blunt", "ap": SHIELD_BASH_AP, "fatigue": 10, "icon": "shield_bash"},
 	# The third actions (step 18b), one per weapon type, for every weapon of it: each is opened by the skill of the same
 	# id, at tier 6 of the type's branch (THIRD_ACTIONS).
 	"answering_steel": {"name": "Answering steel", "short": "Answer", "kind": "stance", "ap": 3, "fatigue": 10, "icon": "answering_steel"},
@@ -2316,7 +2332,7 @@ static func worn_text(id: String, lost: int) -> String:
 static func item_summary(id: String) -> String:
 	if WEAPONS.has(id):
 		var w: Dictionary = WEAPONS[id]
-		var parts: Array = [weapon_family_name(str(w.get("family", ""))).to_lower(),
+		var parts: Array = [weapon_family_name(str(w.get("family", ""))).to_lower(), kind_word(weapon_kind(id)),
 			Loc.t("damage %d-%d, %d AP") % [w["min_dmg"], w["max_dmg"], w["ap"]]]
 		if int(w["max_range"]) > 1:
 			parts.append(Loc.t("range %d-%d") % [w["min_range"], w["max_range"]])
@@ -2333,9 +2349,22 @@ static func item_summary(id: String) -> String:
 	if a["slot"] == "left_hand":
 		return Loc.t("defense +%d, ranged +%d, fatigue %d") % [a["defense"], a["ranged_defense"], int(a.get("fatigue", 0))] + _actions_text(id)
 	var text := Loc.t("armor %d, fatigue %d") % [a["armor"], int(a.get("fatigue", 0))]
+	if a["slot"] == "head" and int(a["armor"]) > 0:  # step 20b: the head's own layer
+		text = Loc.t("head armor %d, fatigue %d") % [a["armor"], int(a.get("fatigue", 0))]
 	if a.has("type"):
 		text = {"light": Loc.t("light armor"), "medium": Loc.t("medium armor"), "heavy": Loc.t("heavy armor")}.get(a["type"], "") + ", " + text
 	return text
+
+
+## Step 20b: the kind of damage a weapon does: its own "kind", or its type's (WEAPON_KINDS).
+static func weapon_kind(id: String) -> String:
+	var w: Dictionary = WEAPONS.get(id, {})
+	return str(w.get("kind", WEAPON_KINDS.get(str(w.get("family", "")), "blunt")))
+
+
+## Step 20b: a damage kind in a weapon's summary: "cuts", "pierces", "crushes".
+static func kind_word(kind: String) -> String:
+	return {"cut": Loc.t("cuts"), "pierce": Loc.t("pierces"), "blunt": Loc.t("crushes")}.get(kind, "")
 
 
 static func skill_name(id: String) -> String:

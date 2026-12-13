@@ -401,12 +401,23 @@ through: the war hammer and spiked club 1, the flanged mace and crossbow 2, Poin
 
 Find the gap goes all through and wears nothing; the Shield bash's 2-5 lands whatever the armor. Dent the plate wears
 4 points more a blunt hit; Scar tissue gives back 3 points a hit, up to 9 a battle. The armor lost in a battle
-**stays off the pieces** (the body first, then the legs, the feet and the helmet) until mended: **3 points a day** for
+**stays off the pieces** (the body's layer: the body armor first, then the legs and the feet; the head's: the helmet) until mended: **3 points a day** for
 each worn piece on the road, **8 in camp**, and all at once by a **smith** in towns and cities, for half of each
 piece's price for all of its points (*Smith* in the settlement window). The stash keeps each worn copy's wear
 (`Game.stash_wear`), the gear rows and the stash say "worn: 16 of 28 armor left", a worn piece sells for less (a fifth
 of its price at least, the rest by what it has left), and **loot comes worn** (20-70% of its points gone). A beast's
 hide and the skills' points come back whole for every battle.
+
+**Head hits and damage kinds** (step 20b). Armor has **two layers**: the **head** (the helmet's points) and the **body**
+(everything else: body armor, legs, feet, a beast's hide, the skills' and traits' points). A hit lands on the **head 20%**
+of the time in melee and **15%** for a shot (`GameData.HEAD_HIT_MELEE`, `HEAD_HIT_RANGED`), **40%** for the Headsman's cut
+(its `"head_hit"`); beasts and the cargo wagon have no head to hit. A head hit does **a quarter more** (`HEAD_DAMAGE`) and
+meets the helmet alone: with no helmet, or the helmet gone, it lands whole, while the body's layer still holds. "Head!"
+floats over the fighter and the log says "hits X on the head". Every weapon **cuts** (swords, axes), **pierces** (spears,
+daggers, bows, crossbows, fangs) or **crushes** (blunt weapons, the warg's jaws, the Shield bash) (`GameData.WEAPON_KINDS`;
+a weapon's own `"kind"` wins): its summary says which. The kind picks the injuries of step 20c; how a weapon meets armor
+stays its own through and vs. armor. *Rings that turn* takes every cut; *Spread the blow* keeps 1 point on the layer struck
+and puts the rest of the wear on the other one.
 
 **Weapons and shields wear too** (step 20a-2). Every weapon has a **durability** by its type (sword 60, spear and axe 50, blunt
 70, dagger 40, bow 50, crossbow 60; two-handed ones 20 more; natural weapons never wear) and every shield its own (buckler 20,
@@ -595,13 +606,13 @@ anything* lets a man in medium armor use the Light and Heavy skills he knows too
 | 2 | Slip aside: +5 Defense and Ranged Def. | Second skin: body armor takes a third less off the fatigue pool | Broad back: body armor takes half as much off the fatigue pool |
 | 3 | Not yet touched: +5 Defense and Ranged Def. more until the first hit of the battle | Well oiled: blows wear the armor a quarter less | Iron hide: the armor's points 15% more |
 | 4 | Light step: tiles cost no fatigue | Swings freely: attacks cost 2 fatigue less | Unyielding: +10 Resolve |
-| 5 | Quick reflexes: +15 Initiative | Rings that turn: swords and axes let 10% less through (cuts, until 20b's damage kinds) | Like hitting an anvil: a melee blow the armor takes costs its striker 4 fatigue |
+| 5 | Quick reflexes: +15 Initiative | Rings that turn: cuts (swords, axes) let 10% less through | Like hitting an anvil: a melee blow the armor takes costs its striker 4 fatigue |
 | 6 | Only a scratch: a hit that landed by 10 or less does half | Neither slow nor bare: +5 Defense, +5 Initiative | Arrows glance off: shots do a third less |
 | 7 | A step aside: once between turns, after a melee miss, one tile back from the striker with no free attack | The mail takes it: once between turns, a hit only wears the armor | Rooted: nothing pushes them or swings them round (as Deck legs, which stays) |
-| 9 | Hard to pin: half the surrounding bonus against them | Spread the blow: once a battle, a blow that would break the armor leaves it 1 point | No gap to find: Find the gap goes through only half their armor |
+| 9 | Hard to pin: half the surrounding bonus against them | Spread the blow: once a battle, a blow that would break the layer it strikes leaves it 1 point; the other layer takes the rest | No gap to find: Find the gap goes through only half their armor |
 | 11 | Thin air: once between turns, the first hit on them is rolled again | At home in anything: the Light and Heavy skills work in medium armor | The last plate: while half the armor is left, no hit takes more than a quarter of their Health |
 
-*Spread the blow* stands in for the draft's "wears the legs and the helmet first", which needs 20b's two layers. The free
+The free
 lance now suggests Medium armor. Old saves (version 42, `GameData.SKILL_TREE_VERSION` 10) get every point back and a new pool.
 
 ### Backgrounds
@@ -1000,9 +1011,11 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   their next turn (each walks what its AP allows while keeping enough for a blow, then reaches out with its
   weapon).
 - Hovering a portrait in the turn order lights that unit up on the board; hovering a unit lights up its portrait.
-- Under each health bar, a thin grey bar shows the armor left of its whole (step 20a-1), emptying as it wears; the panel and
-  the sheet show it as `20 / 36`, and its tooltip says where the points come from. The odds of an attack add a line:
-  `Armor: -6-9  (target armor: 20 of 36)`, what a hit would wear.
+- Under each health bar, a thin grey bar shows the armor left of its whole (step 20a-1), emptying as it wears; step 20b
+  splits it in two, the head's (the helmet, a warmer grey, on the left, as wide as its share) and the body's. The panel and
+  the sheet show `20 / 28, head 8 / 8`, and the tooltip says where the points come from and how often the head is hit. The
+  odds of an attack add a line for the body, `Armor: -6-9  (target armor: 20 of 28)`, and one for the head,
+  `Head (20%): 9-13 damage, helmet -2-3 (8 of 8)` (or `no helmet`).
 - `Tab` goes through the enemies your man can strike this turn: those in reach first (best chance first), then
   those he can walk to. The picked one shows its tooltip as if hovered, until the mouse moves.
 - When your man has nothing left to do (no move, no blow, no ability), his turn ends by itself; with that option
@@ -1054,7 +1067,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 - **Hit chance** = Attack − the target's Defense (with the shield) + weapon bonus. Each ally next to the target gives **+10%** (surround; +20% for one with Battle sense).
 - **Bows** lose 5% per tile from 4 tiles away on.
 - **Damage** (step 20a-1): the weapon's roll, split by the target's armor while it lasts (see *Armor that wears down*);
-  at least 1 on Health.
+  at least 1 on Health. A hit on the head (step 20b: 20% in melee, 15% a shot) does a quarter more and meets the helmet alone.
 - **Spears** reach 2 tiles: you can attack from behind an ally.
 - The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks,
   a **lair** is cramped with both, and a fight at a settlement's walls (a raid, see *World map*) is among
@@ -1295,7 +1308,9 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               skills' actions (18e: who each is for, the called out, the horn, the AI), the roles (18f: each
                               skill's number and when it counts, the start of a turn, no two alike), the backgrounds and
                               races (18g: the same, the poison, the nerve, who is stopped and who is not moved; 18g-2: the six
-                              new actions, what stops them, the AI)
+                              new actions, what stops them, the AI), head hits and damage kinds (20b: the two layers,
+                              how often the head is hit and by what, a quarter more on the helmet alone, the wear kept
+                              apart, the sheet and odds, Spread the blow and Rings that turn, every weapon's kind)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the

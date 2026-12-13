@@ -324,7 +324,7 @@ func _stat_values(u: BattleUnit) -> Dictionary:
 		range_text = "%d-%d" % [d.min_range(), d.max_range()]
 	return {
 		"ap": "%d / %d" % [ap_now, d.max_ap],
-		"armor": "%d / %d" % [u.armor_now(), u.armor_max()] if u.armor_max() > 0 else "0",  # step 20a-1: left of whole
+		"armor": armor_value(u.data, u.body_now(), u.head_now()),  # step 20a-1: left of whole; step 20b: body and head
 		"melee": str(d.melee_skill),
 		"defense": _defense_text(u, false),
 		"ranged": str(d.ranged_skill),
@@ -353,14 +353,30 @@ func fatigue_tip(u: BattleUnit) -> String:
 
 ## Step 20a-1: the armor's tooltip on the panel and the sheet: what it is, its points and where they come from, what changes them.
 func armor_tip(u: BattleUnit) -> String:
-	return armor_tip_for(u.data, u.armor_now(), u.armor_max())
+	return armor_tip_for(u.data, u.body_now(), u.head_now())
 
 
-## The same for anyone, outside a battle too (the company's sheet): "now" of "whole" points.
-static func armor_tip_for(d: Combatant, now: int, whole: int) -> String:
+## Step 20b: the sheet's armor value: "20 / 28" for the body, with the head beside it when there is a helmet ("20 / 28,
+## head 8 / 8").
+static func armor_value(d: Combatant, body_now: int, head_now: int) -> String:
+	if d.total_armor() <= 0:
+		return "0"
+	if d.head_armor() <= 0:
+		return "%d / %d" % [body_now, d.body_armor()]
+	return Loc.t("%d / %d, head %d / %d") % [body_now, d.body_armor(), head_now, d.head_armor()]
+
+
+## The same for anyone, outside a battle too (the company's sheet): the body's "body_now" and the head's "head_now" points.
+static func armor_tip_for(d: Combatant, body_now: int, head_now: int) -> String:
+	var whole := d.total_armor()
+	var head_line := Loc.t("A hit lands on the head %d%% of the time in melee, %d%% for a shot (some actions aim higher): it does %d%% more and meets the helmet alone.") % [GameData.HEAD_HIT_MELEE, GameData.HEAD_HIT_RANGED, roundi((GameData.HEAD_DAMAGE - 1.0) * 100)] if d.has_head() else ""
 	if whole <= 0:
-		return Loc.t("Armor: none. Every blow lands on Health whole.")
-	var lines: Array = [Loc.t("Armor %d of %d: a second layer of health. While it holds, part of each blow goes through to Health (more for daggers, maces and crossbows) and the rest wears it down (faster under axes and maces); once it is gone, blows land on Health whole.") % [now, whole]]
+		var none := Loc.t("Armor: none. Every blow lands on Health whole.")
+		return none + "\n" + head_line if head_line != "" else none
+	var lines: Array = [Loc.t("Armor %d of %d: a second layer of health. While it holds, part of each blow goes through to Health (more for daggers, maces and crossbows) and the rest wears it down (faster under axes and maces); once it is gone, blows land on Health whole.") % [body_now + head_now, whole]]
+	if d.has_head():  # step 20b: two layers
+		lines.append(Loc.t("Body %d of %d (body armor, legs, feet and the rest); head %d of %d (the helmet).") % [body_now, d.body_armor(), head_now, d.head_armor()])
+		lines.append(head_line)
 	lines.append(Loc.t("From: %s.") % d.armor_breakdown())
 	lines.append(Loc.t("Worn pieces stay worn after the battle, until mended: a little each day on the road, more in camp, all at once at a smith in a town or city."))
 	return "\n".join(lines)

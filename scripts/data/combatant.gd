@@ -737,15 +737,56 @@ func worn_points() -> int:
 	return lost
 
 
-## The order a battle's lost points come off the pieces: the body first, then the legs, the feet and the helmet (step
-## 20b sends the head's blows to the helmet alone).
-const WEAR_ORDER := ["chest", "legs", "feet", "head"]
+## The order a battle's lost body points come off the pieces: the body armor first, then the legs and the feet. The
+## head's layer is the helmet alone (step 20b).
+const WEAR_ORDER := ["chest", "legs", "feet"]
 
 
-## After a battle: "lost" armor points come off the pieces in WEAR_ORDER, each down to nothing before the next; what is
-## left over came off their own points (hide, skills), which come back. Returns the points the pieces lost.
-func wear_armor(lost: int) -> int:
+# ---- step 20b: two layers, head and body
+
+## Does a blow ever land on their head? Only on a body with a head slot (people and centaurs; not beasts nor objects).
+func has_head() -> bool:
+	return has_slot("head")
+
+
+## The head's layer whole: the helmet's points (Iron hide's share too).
+func head_armor() -> int:
+	var p := piece_armor("head")
+	return roundi(p * GameData.IRON_HIDE_SHARE) if knows("iron_hide") else p
+
+
+## The body's layer whole: every other point (body armor, legs, feet, hide, skills and traits).
+func body_armor() -> int:
+	return total_armor() - head_armor()
+
+
+## The head's layer now: its whole less what the helmet has lost.
+func head_left() -> int:
+	return maxi(0, head_armor() - (piece_armor("head") - piece_left("head")))
+
+
+## The body's layer now.
+func body_left() -> int:
+	return maxi(0, armor_left() - head_left())
+
+
+## The kind of damage the weapon in the hand at work does (GameData.WEAPON_KINDS): "cut", "pierce" or "blunt".
+func damage_kind() -> String:
+	if hand == "" and has_two_weapons():
+		return _of_right(damage_kind)
+	var w := weapon()
+	return str(w.get("kind", GameData.WEAPON_KINDS.get(str(w.get("family", "")), "blunt")))
+
+
+## After a battle: "lost" body points come off the pieces in WEAR_ORDER, each down to nothing before the next, what is left
+## over off their own points (hide, skills), which come back; "head_lost" off the helmet. Returns the points the pieces
+## lost.
+func wear_armor(lost: int, head_lost := 0) -> int:
 	var taken := 0
+	var off_head := mini(piece_left("head"), head_lost)
+	if off_head > 0:
+		set_wear("head", int(armor_wear.get("head", 0)) + off_head)
+		taken += off_head
 	for slot in WEAR_ORDER:
 		if lost <= 0:
 			break

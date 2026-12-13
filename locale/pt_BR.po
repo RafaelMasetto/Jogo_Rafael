@@ -10319,3 +10319,51 @@ msgstr "Funciona de cota de escamas ou de cota de malha."
 
 msgid "Works in a coat of plates or plate."
 msgstr "Funciona de brigantina ou de placas."
+
+msgid "Cuts (swords, axes and every other cutting blow) let 10% less of a blow through their armor."
+msgstr "Cortes (espadas, machados e todo golpe cortante) fazem 10% a menos do golpe atravessar sua armadura."
+
+msgid "Once a battle, a blow that would break the armor it strikes (head or body) leaves it 1 point, and the other layer takes the rest of the wear."
+msgstr "Uma vez por batalha, um golpe que romperia a armadura que atinge (cabeça ou corpo) a deixa com 1 ponto, e a outra camada recebe o resto do desgaste."
+
+msgid "Head (%d%%): %d-%d damage, helmet -%d-%d (%d of %d)"
+msgstr "Cabeça (%d%%): %d-%d de dano, elmo -%d-%d (%d de %d)"
+
+msgid "Head (%d%%): %d-%d damage, no helmet"
+msgstr "Cabeça (%d%%): %d-%d de dano, sem elmo"
+
+msgid "Head!"
+msgstr "Na cabeça!"
+
+msgid "%s hits %s on the head (%d%%, rolled %d): [color=#ff8a70]%d damage[/color]."
+msgstr "%s acerta %s na cabeça (%d%%, tirou %d): [color=#ff8a70]%d de dano[/color]."
+
+msgid "Helmet broken!"
+msgstr "Elmo rompido!"
+
+msgid "%s's helmet gives out."
+msgstr "O elmo de %s cede."
+
+msgid "%s's helmet takes %d (%d left)."
+msgstr "O elmo de %s absorve %d (restam %d)."
+
+msgid "%d / %d, head %d / %d"
+msgstr "%d / %d, cabeça %d / %d"
+
+msgid "A hit lands on the head %d%% of the time in melee, %d%% for a shot (some actions aim higher): it does %d%% more and meets the helmet alone."
+msgstr "Um acerto cai na cabeça %d%% das vezes no corpo a corpo, %d%% num disparo (algumas ações miram mais alto): causa %d%% a mais e só encontra o elmo."
+
+msgid "Body %d of %d (body armor, legs, feet and the rest); head %d of %d (the helmet)."
+msgstr "Corpo %d de %d (armadura do corpo, pernas, pés e o resto); cabeça %d de %d (o elmo)."
+
+msgid "head armor %d, fatigue %d"
+msgstr "armadura da cabeça %d, fadiga %d"
+
+msgid "cuts"
+msgstr "corta"
+
+msgid "pierces"
+msgstr "perfura"
+
+msgid "crushes"
+msgstr "esmaga"

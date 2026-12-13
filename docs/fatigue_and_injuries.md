@@ -253,6 +253,10 @@ step 18. *Rooted* and 18g's *Deck legs* do the same: one of them changes, whiche
 - **A head hit** wears down the **helmet's** layer only and does **+25% damage**; a body hit the body's layer. The
   sheet shows **Head** and **Body** armor.
 - The log and the floating words say "Head!" on a head hit.
+- **As built in 20b** (2026-12-13): as drafted, the Headsman's cut 20 more; beasts and the wagon have no head; the body's layer is
+  everything but the helmet (legs and feet too). *Spread the blow* keeps 1 point on the layer struck and the other takes the rest of
+  the wear. Kinds: swords and axes cut; spears, daggers, bows, crossbows and fangs pierce; blunt weapons, the warg's bite and the
+  Shield bash crush.
 
 ### Weapons' damage kinds
 

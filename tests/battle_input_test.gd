@@ -198,10 +198,23 @@ func _test_third_actions() -> void:
 	foe.data.set_gear("chest", "chainmail")
 	us.data.skills = ["dent_the_plate"]
 	foe.armor_lost = 0
+	_battle.force_part = "body"
 	var club_wear := _battle.wear_range(us, foe).x
 	await _until(func(): await _battle._resolve_attack(us, foe), func(): return foe.armor_lost > 0)
 	_check(foe.armor_lost >= club_wear + GameData.DENT_WEAR, "a blunt hit wears the armor %d points more (%d)" % [GameData.DENT_WEAR, foe.armor_lost])
 	foe.armor_lost = 0
+	foe.data.hp = foe.data.max_hp
+	# Step 20b: a hit on the head wears the helmet alone, does a quarter more, and says so.
+	us.data.skills = []
+	foe.data.set_gear("head", "closed_helmet")
+	foe.head_lost = 0
+	_battle.force_part = "head"
+	await _until(func(): await _battle._resolve_attack(us, foe), func(): return foe.head_lost > 0)
+	_check(foe.head_lost > 0 and foe.armor_lost == 0, "a head hit wears the helmet, not the body (%d off the helmet)" % foe.head_lost)
+	_check(_battle.hud._log.get_parsed_text().contains("on the head"), "the log says the hit landed on the head")
+	_battle.force_part = ""
+	foe.head_lost = 0
+	foe.data.set_gear("head", "")
 	foe.data.hp = foe.data.max_hp
 	# Step 20a-2: a shield worn out breaks, its wall with it; a weapon worn out does a quarter less; every attack wears it.
 	foe.data.set_gear("left_hand", "wooden_shield")
@@ -223,7 +236,7 @@ func _test_third_actions() -> void:
 	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(6, 10), 1, 50) == Vector2i(6, 10), "... once between their turns")
 	foe.data.skills = ["spread_the_blow"]
 	foe.spread_used = false
-	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(5, 99), 1, 50).y == foe.armor_now() - 1, "spread the blow: the armor keeps a point, once a battle")
+	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(5, 99), 1, 50).y == foe.body_now() - 1, "spread the blow: the armor keeps a point, once a battle")
 	foe.data.set_gear("chest", "")  # the light armor's next
 	foe.data.skills = ["only_a_scratch"]
 	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(8, 10), 45, 50) == Vector2i(4, 5), "only a scratch: a hit within 10 of its chance does half")
@@ -379,8 +392,11 @@ func _test_fighting_styles() -> void:
 	_battle._drop_stances(us)
 	_check(us.shield_wall and us.wall_kept and us.fatigue == 10, "the wall stands into the next turn, for its fatigue")
 	us.ap = 9
+	var foe_was := foe.cell
+	_place(foe, Vector2i(9, 6))  # far: no free attack to stop the step (step 20b's head roll moved the seeded rolls)
 	await _battle.perform_move(us, [Vector2i(4, 1)])
-	_check(us.cell == Vector2i(4, 1) and not us.shield_wall, "and drops at the first step")
+	_check(us.cell == Vector2i(4, 1) and not us.shield_wall, "and drops at the first step (at %s)" % us.cell)
+	_place(foe, foe_was)
 	us.set_shield_wall(true)
 	us.data.skills = []
 	_battle._drop_stances(us)

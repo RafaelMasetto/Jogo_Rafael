@@ -2323,7 +2323,7 @@ func _keep_wear() -> void:
 	for c in _fought_by:
 		var u: BattleUnit = _fought_by[c]
 		if u.team == GameData.TEAM_PLAYER:
-			c.wear_armor(u.armor_worn())
+			c.wear_armor(u.armor_worn(), u.head_lost)  # step 20b: the helmet keeps its own
 
 
 ## Shield Wall's bonus for this unit (Steady wall adds to it).
@@ -2381,7 +2381,8 @@ func _damage_after_armor(attacker: BattleUnit, target: BattleUnit, raw: int, act
 ## Step 20a-1: [Health taken, armor points worn] by a blow of "raw" (the weapon's roll) on the target as it is now. The
 ## blow is the roll with what the skills and the action add and multiply (an Overhead cut's 1.5, Find the gap's 0.5);
 ## then the armor's layer takes its share (armor_split), and last what softens a wound (Rides the blow, Ward marks...).
-func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action := "") -> Vector2i:
+## Step 20b: on the head ("head"), the blow does HEAD_DAMAGE times as much and meets the head's layer alone.
+func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action := "", head := false) -> Vector2i:
 	var a: Dictionary = GameData.ACTIONS.get(action, {})
 	# Step 18b: what their skills add to this action, and to blows against light or heavy armor.
 	var d := attacker.data
@@ -2395,10 +2396,12 @@ func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action :=
 		mult *= GameData.MERCY_DAMAGE if is_helpless(attacker, target) else GameData.MERCY_WEAK
 	if d.weapon()["ranged"] and target.data.knows("arrows_glance_off"):
 		mult *= GameData.GLANCE_SHARE  # step 20a-3
+	if head:
+		mult *= GameData.HEAD_DAMAGE  # step 20b
 	var blow := maxi(0, int(round(raw * mult)))
 	if attacker.blow_share != 1.0:
 		blow = int(round(blow * attacker.blow_share))  # step 18d: the other hand's free blow
-	var split := armor_split(attacker, target, blow, action)
+	var split := armor_split(attacker, target, blow, action, head)
 	d.hand = was
 	var dealt := split.x
 	if not target.rode and target.data.knows("rides_the_blow"):
@@ -2416,21 +2419,22 @@ func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action :=
 ## points, the weapon's through share goes to Health and the rest wears the armor, times its vs_armor; if that breaks
 ## the armor, what the armor could not hold lands on Health whole. With no armor left, all of it lands. An action that
 ## ignores armor (Find the gap) goes all through and wears nothing. (Called with the attacker's hand already held.)
-func armor_split(attacker: BattleUnit, target: BattleUnit, blow: int, action := "") -> Vector2i:
-	var left := target.armor_now()
+## Step 20b: the layer it meets is the head's ("head") or the body's.
+func armor_split(attacker: BattleUnit, target: BattleUnit, blow: int, action := "", head := false) -> Vector2i:
+	var left := target.layer_now(head)
 	if left <= 0 or blow <= 0:
 		return Vector2i(blow, 0)
 	if GameData.ACTIONS.get(action, {}).get("ignores_armor", false):
 		if not target.data.knows("no_gap_to_find"):
 			return Vector2i(blow, 0)
 		var half := int(blow / 2.0)  # step 20a-3, No gap to find: half goes through, the rest meets the armor
-		var met := armor_split(attacker, target, blow - half)
+		var met := armor_split(attacker, target, blow - half, "", head)
 		return Vector2i(half + met.x, met.y)
 	var ways := attacker.data.armor_through()
 	var through := clampf(ways.x + attacker.data.act_mod(action, "pierce") * GameData.PIERCE_THROUGH, 0.0, 1.0)
 	var vs := maxf(0.05, ways.y)
-	if target.data.knows("rings_that_turn") and ["sword", "axe"].has(attacker.data.weapon_family()):
-		through = maxf(0.0, through - GameData.RINGS_LESS)  # step 20a-3: cuts
+	if target.data.knows("rings_that_turn") and attack_kind(attacker, action) == "cut":
+		through = maxf(0.0, through - GameData.RINGS_LESS)  # step 20a-3; step 20b: every cut, by its kind
 	if target.data.knows("well_oiled"):
 		vs *= GameData.OILED_WEAR  # step 20a-3
 	var past := int(round(blow * through))
@@ -2449,20 +2453,76 @@ func is_helpless(attacker: BattleUnit, target: BattleUnit) -> bool:
 	return target.ap_penalty > 0 or target.rooted or target.data.hp < target.data.max_hp * below
 
 
+## Step 20b: the kind of damage a blow does (cut, pierce or blunt): the action's own "damage_kind" (Shield bash: blunt),
+## or the weapon's in the hand at work.
+func attack_kind(attacker: BattleUnit, action := "") -> String:
+	var own := str(GameData.ACTIONS.get(action, {}).get("damage_kind", ""))
+	if own != "":
+		return own
+	var was := attacker.data.hold(action)
+	var kind := attacker.data.damage_kind()
+	attacker.data.hand = was
+	return kind
+
+
+## Step 20b: the chance (in %) that a hit lands on the target's head: HEAD_HIT_MELEE in melee, HEAD_HIT_RANGED for a shot,
+## plus the action's "head_hit"; 0 for a body with no head (beasts, the wagon).
+func head_chance(attacker: BattleUnit, target: BattleUnit, action := "") -> int:
+	if not target.data.has_head():
+		return 0
+	var was := attacker.data.hold(action)
+	var ranged := bool(attacker.data.weapon()["ranged"])
+	attacker.data.hand = was
+	var chance := (GameData.HEAD_HIT_RANGED if ranged else GameData.HEAD_HIT_MELEE) + int(GameData.ACTIONS.get(action, {}).get("head_hit", 0))
+	return clampi(chance, 0, 100)
+
+
+## Step 20b: tests set this to "head" or "body" to pick where every hit lands ("" rolls it).
+var force_part := ""
+
+
+## Step 20b: rolls where a hit lands: true for the head.
+func _roll_head(attacker: BattleUnit, target: BattleUnit, action := "") -> bool:
+	if force_part != "":
+		return force_part == "head" and target.data.has_head()
+	var chance := head_chance(attacker, target, action)
+	return chance > 0 and rng.randi_range(1, 100) <= chance
+
+
 ## Step 20a-1: the armor points a hit would wear (x = the weakest roll, y = the strongest), on the target as it is now.
-func wear_range(attacker: BattleUnit, target: BattleUnit, action := "") -> Vector2i:
+## Step 20b: on its head's layer ("head") or its body's.
+func wear_range(attacker: BattleUnit, target: BattleUnit, action := "", head := false) -> Vector2i:
 	var was := attacker.data.hold(action)
 	var raw := attacker.data.weapon_damage()
 	attacker.data.hand = was
-	return Vector2i(_blow_outcome(attacker, target, raw.x, action).y, _blow_outcome(attacker, target, raw.y, action).y)
+	return Vector2i(_blow_outcome(attacker, target, raw.x, action, head).y, _blow_outcome(attacker, target, raw.y, action, head).y)
+
+
+## Step 20b: the Health a hit on the head would take (x = the weakest roll, y = the strongest).
+func head_damage_range(attacker: BattleUnit, target: BattleUnit, action := "") -> Vector2i:
+	var was := attacker.data.hold(action)
+	var raw := attacker.data.weapon_damage()
+	attacker.data.hand = was
+	return Vector2i(_blow_outcome(attacker, target, raw.x, action, true).x, _blow_outcome(attacker, target, raw.y, action, true).x)
 
 
 ## Step 20a-1: the odds' line on the armor: "Armor: -4-7  (target armor: 20 of 36)", or "" if it has none left or the blow ignores it.
+## Step 20b: the body's layer, and a second line for a hit on the head: "Head (20%): 9-13 damage, helmet -2-3 (8 of 8)".
 func armor_line(attacker: BattleUnit, target: BattleUnit, action := "") -> String:
-	if target.armor_now() <= 0 or GameData.ACTIONS.get(action, {}).get("ignores_armor", false):
-		return ""
-	var wear := wear_range(attacker, target, action)
-	return tr("Armor: -%d-%d  (target armor: %d of %d)") % [wear.x, wear.y, target.armor_now(), target.armor_max()]
+	var lines: Array = []
+	var ignores: bool = GameData.ACTIONS.get(action, {}).get("ignores_armor", false)
+	if target.body_now() > 0 and not ignores:
+		var wear := wear_range(attacker, target, action)
+		lines.append(tr("Armor: -%d-%d  (target armor: %d of %d)") % [wear.x, wear.y, target.body_now(), target.data.body_armor()])
+	var head := head_chance(attacker, target, action)
+	if head > 0 and not GameData.ACTIONS.get(action, {}).get("no_damage", false):
+		var hurt := head_damage_range(attacker, target, action)
+		if target.head_now() > 0 and not ignores:
+			var hw := wear_range(attacker, target, action, true)
+			lines.append(tr("Head (%d%%): %d-%d damage, helmet -%d-%d (%d of %d)") % [head, hurt.x, hurt.y, hw.x, hw.y, target.head_now(), target.data.head_armor()])
+		else:
+			lines.append(tr("Head (%d%%): %d-%d damage, no helmet") % [head, hurt.x, hurt.y])
+	return "\n".join(lines)
 
 
 ## Average damage of a blow that hits (with armor already subtracted).
@@ -2949,7 +3009,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		roll = rng.randi_range(1, 100)
 		hit = roll <= chance
 	if not a.get("no_damage", false):  # step 20a-2: the weapon wears, more on armor still there
-		var edge := GameData.ARMOR_EDGE_WEAR * (2 if target.data.armor_type() == "heavy" else 1) if hit and target.armor_now() > 0 else 0
+		var edge := GameData.ARMOR_EDGE_WEAR * (2 if target.data.armor_type() == "heavy" else 1) if hit and target.body_now() > 0 else 0
 		_wear_weapon(attacker, hand, GameData.WEAPON_USE_WEAR + edge)
 	_take_measure(attacker, target)  # step 18f
 	if w["ranged"]:  # step 18g: Sees it coming, Stage feint: the first one is past
@@ -2978,10 +3038,13 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		_role_on_hit(attacker, target, w["ranged"], free)
 		await _origin_on_hit(attacker, target, w["ranged"], free, false)  # step 18g
 	elif hit:
-		var outcome := _armor_skills_on_hit(attacker, target, _blow_outcome(attacker, target, rng.randi_range(raw.x, raw.y), action), roll, chance)
+		var head := _roll_head(attacker, target, action)  # step 20b: where it lands
+		var outcome := _armor_skills_on_hit(attacker, target, _blow_outcome(attacker, target, rng.randi_range(raw.x, raw.y), action, head), roll, chance, head)
 		var dmg := outcome.x
 		target.touched = true  # step 20a-3: Not yet touched is over
-		_wear_armor(attacker, target, outcome.y, hand)  # step 20a-1
+		if head:
+			_float_text(target, tr("Head!"), Color(1.0, 0.8, 0.45), 24.0)
+		_wear_armor(attacker, target, outcome.y, hand, head)  # step 20a-1
 		if outcome.y > 0 and not w["ranged"] and target.data.knows("like_an_anvil") and not attacker.data.never_tires():
 			_spend_fatigue(attacker, GameData.ANVIL_FATIGUE)  # step 20a-3
 			tally(target, "like_an_anvil")
@@ -3007,7 +3070,10 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			if target.data.hp <= 0:
 				_add_xp(attacker.data, GameData.XP_PER_KILL)
 		_float_text(target, "-%d" % dmg, Color(1.0, 0.42, 0.35))
-		hud.log_message(tr("%s hits %s (%d%%, rolled %d): [color=#ff8a70]%d damage[/color].") % [who, whom, chance, roll, dmg])
+		if head:  # step 20b
+			hud.log_message(tr("%s hits %s on the head (%d%%, rolled %d): [color=#ff8a70]%d damage[/color].") % [who, whom, chance, roll, dmg])
+		else:
+			hud.log_message(tr("%s hits %s (%d%%, rolled %d): [color=#ff8a70]%d damage[/color].") % [who, whom, chance, roll, dmg])
 		if heavy:
 			_shake_board()
 			if target.data.hp <= 0:
@@ -3144,21 +3210,30 @@ func _mastery_on_hit(attacker: BattleUnit, target: BattleUnit, hand: String) -> 
 ## Step 20a-3: what the armor branches do to a hit's [Health, wear]: Only a scratch (a hit that barely landed does half),
 ## The mail takes it (once between their turns, nothing through while the armor holds), Spread the blow (once a battle, the
 ## armor keeps 1 point).
-func _armor_skills_on_hit(attacker: BattleUnit, target: BattleUnit, outcome: Vector2i, roll: int, chance: int) -> Vector2i:
+## Step 20b: on the layer the hit met ("head" or the body); Spread the blow puts the wear past it on the other layer.
+func _armor_skills_on_hit(attacker: BattleUnit, target: BattleUnit, outcome: Vector2i, roll: int, chance: int, head := false) -> Vector2i:
 	var d := target.data
 	if d.knows("only_a_scratch") and roll > chance - GameData.SCRATCH_MARGIN:
 		outcome = Vector2i(maxi(1, int(ceil(outcome.x * GameData.SCRATCH_SHARE))), int(outcome.y * GameData.SCRATCH_SHARE))
 		tally(target, "only_a_scratch")
 		hud.log_message(tr("%s takes only a scratch.") % _name_bb(target))
-	if d.knows("mail_takes_it") and not target.mail_took and target.armor_now() > 0:
+	var layer := target.layer_now(head)
+	if d.knows("mail_takes_it") and not target.mail_took and layer > 0:
 		target.mail_took = true
 		tally(target, "mail_takes_it")
 		hud.log_message(tr("%s's armor takes the whole blow.") % _name_bb(target))
-		outcome = Vector2i(0, mini(target.armor_now(), outcome.y + outcome.x))
-	if d.knows("spread_the_blow") and not target.spread_used and target.armor_now() > 1 and outcome.y >= target.armor_now():
+		outcome = Vector2i(0, mini(layer, outcome.y + outcome.x))
+	if d.knows("spread_the_blow") and not target.spread_used and layer > 1 and outcome.y >= layer:
 		target.spread_used = true
 		tally(target, "spread_the_blow")
-		outcome.y = target.armor_now() - 1
+		var past := outcome.y - (layer - 1)
+		outcome.y = layer - 1
+		var other := mini(past, target.layer_now(not head))  # step 20b: the other layer takes the rest of the wear
+		if other > 0:
+			if head:
+				target.armor_lost += other
+			else:
+				target.head_lost += other
 	return outcome
 
 
@@ -3208,25 +3283,31 @@ func _wear_shield(u: BattleUnit) -> void:
 
 ## Step 20a-1: a hit wears the target's armor by "wear" points (and Dent the plate's DENT_WEAR more, for a blunt weapon
 ## that struck armor still there); told in the log, and when it gives out.
-func _wear_armor(attacker: BattleUnit, target: BattleUnit, wear: int, hand: String) -> void:
-	if target.armor_now() <= 0:
+## Step 20b: on the head's layer ("head", the helmet) or the body's.
+func _wear_armor(attacker: BattleUnit, target: BattleUnit, wear: int, hand: String, head := false) -> void:
+	if target.layer_now(head) <= 0:
 		return
 	var was := attacker.data.hand
 	attacker.data.hand = hand
 	if attacker.data.knows("dent_the_plate"):
 		wear += GameData.DENT_WEAR
 	attacker.data.hand = was
-	wear = mini(wear, target.armor_now())
+	wear = mini(wear, target.layer_now(head))
 	if wear <= 0:
 		return
-	target.armor_lost += wear
-	target.queue_redraw()
-	if target.armor_now() <= 0:
-		tally(attacker, "armor_broken")  # (the balance runs' count)
-		_float_text(target, tr("Armor broken!"), Color(0.75, 0.78, 0.82), 24.0)
-		hud.log_message(tr("%s's armor gives out.") % _name_bb(target))
+	if head:
+		target.head_lost += wear
 	else:
-		hud.log_message(tr("%s's armor takes %d (%d left).") % [_name_bb(target), wear, target.armor_now()])
+		target.armor_lost += wear
+	target.queue_redraw()
+	if target.layer_now(head) <= 0:
+		tally(attacker, "armor_broken")  # (the balance runs' count)
+		_float_text(target, tr("Helmet broken!") if head else tr("Armor broken!"), Color(0.75, 0.78, 0.82), 24.0)
+		hud.log_message((tr("%s's helmet gives out.") if head else tr("%s's armor gives out.")) % _name_bb(target))
+	elif head:
+		hud.log_message(tr("%s's helmet takes %d (%d left).") % [_name_bb(target), wear, target.head_now()])
+	else:
+		hud.log_message(tr("%s's armor takes %d (%d left).") % [_name_bb(target), wear, target.body_now()])
 
 
 ## Step 18b: Carry through (axes): once a turn, after bringing someone down, a free attack on the weakest enemy next to them.

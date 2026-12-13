@@ -29,8 +29,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   that wears down, is done** (save version 41): armor points worn by the blows, kept between battles, mended on the road, in camp and
   by a smith. **20a-2, weapons and shields wear, is done too** (weapons worn out do
   less, shields break). **20a-3 is done too** (save version 42): a tunic, a scale coat and a coat of plates, chainmail medium, and Light,
-  Medium and Heavy armor of eight tiers each, **and so all of step 20a**. **Next: 20b**, head hits and damage kinds (the helmet's
-  own layer; Spread the blow and Rings that turn then take their drafted form). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  Medium and Heavy armor of eight tiers each, **and so all of step 20a**. **20b, head hits and damage kinds, is done too**
+  (no new save version): the helmet is the head's own layer, a fifth of the blows land there for a quarter more, every weapon
+  cuts, pierces or crushes; Spread the blow and Rings that turn took their drafted form. Worth a look in play: the two bars
+  (the head's on the left), "Head!" and how often it comes, the sheet's "20 / 28, head 8 / 8". **Next: 20c**, injuries during
+  battle (by the damage kind and the part hit, both now there). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -173,6 +176,27 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 20b: head hits and damage kinds** (2026-12-13, no new save version: the helmet's wear was already kept per piece;
+  design in `docs/fatigue_and_injuries.md`, *Where a blow lands* and *Weapons' damage kinds*):
+  - **Two layers**: the head's, the helmet's points (Iron hide's share too), and the body's, everything else (`Combatant.head_armor`,
+    `body_armor`, `head_left`, `body_left`; `BattleUnit.head_now`, `body_now`, `head_lost` beside `armor_lost`). `armor_now`
+    stays the sum. After a battle the helmet keeps its own wear; body losses no longer spill onto it.
+  - **Head hits**: 20% of melee hits, 15% of shots (`GameData.HEAD_HIT_MELEE`, `HEAD_HIT_RANGED`), plus an action's `"head_hit"`
+    (the Headsman's cut +20); none on a body with no head slot (beasts, the wagon). A head hit does a quarter more
+    (`HEAD_DAMAGE`) and meets the helmet alone. "Head!" floats, the log says "on the head", the helmet breaks on its own.
+    `Battle.force_part` lets the tests pick the part.
+  - **Damage kinds**: `GameData.WEAPON_KINDS` by type (swords and axes cut; spears, daggers, bows, crossbows and fangs pierce;
+    blunt weapons crush), a weapon's own `"kind"` (the warg's bite crushes), an action's `"damage_kind"` (Shield bash);
+    `Combatant.damage_kind`, `Battle.attack_kind`. The weapons' summaries say "cuts", "pierces" or "crushes"; a helmet's says
+    "head armor". For the injuries of 20c.
+  - **Skills**: *Rings that turn* takes every cut; *Spread the blow* keeps 1 point on the layer struck and the other layer takes the
+    rest of the wear (the draft's "wears the legs and the helmet first").
+  - On screen: the armor bar split in two (the head's on the left, a warmer grey, as wide as its share); the panel and both sheets
+    "20 / 28, head 8 / 8", the tooltip with both layers and how often the head is hit; the odds a second line, "Head (20%): 9-13
+    damage, helmet -2-3 (8 of 8)". Both languages.
+  - Tests: combat (`_test_head_hits`: the layers, the chances, beasts, the roll's share, the head's quarter and the helmet alone,
+    the odds, the wear kept apart, the sheet, Spread the blow, Rings that turn, every weapon's kind, the summaries); battle input (a
+    real head hit wears the helmet, not the body, and the log says so).
 - **Step 20a-3: the new pieces and the three armor branches** (2026-12-13, save version 42; the owner took Claude's draft as it
   was; the table in the README, *The armor branches*), **and so all of step 20a**:
   - **New pieces**: a thick tunic (light, 3 points, no fatigue: the owner's "simple clothing"), a scale coat (medium, 20, fatigue
@@ -1798,8 +1822,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       - ~~**20a-2. Weapons and shields wear**~~ Done (see *Done*, 2026-12-13; shields break, the owner's word) (the design's *Weapons and shields wear*): durability, worn out, mended;
       - ~~**20a-3. The new pieces and the three armor branches**~~ Done (see *Done*, 2026-12-13, save version 42): scale coat, coat of plates, simple clothing; Light,
         Medium and Heavy of eight tiers; Soft marks and Heavy bolts reworked; old saves' points back;
-    - **20b. Head hits and damage kinds**: a share of blows land on the head (the helmet's layer, +25% damage);
-      each weapon a kind (cut, pierce, blunt);
+    - ~~**20b. Head hits and damage kinds**~~ Done (see *Done*, 2026-12-13, no new save version): a share of blows land on
+      the head (the helmet's layer, +25% damage); each weapon a kind (cut, pierce, blunt);
     - **20c. Injuries during battle**: a blow that takes 25%+ of full Health (after the armor) can injure on the
       spot, the injury picked by kind and part hit; it weighs at once and tests Resolve; heals after the battle; the same injury twice keeps the worse penalty and adds the days (the owner, 2026-12-11);
     - **20d. Lasting injuries**: rare scars for good (a lost eye, a maimed hand, a bad knee...), mostly for the

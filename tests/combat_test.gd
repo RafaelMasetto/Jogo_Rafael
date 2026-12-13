@@ -54,6 +54,7 @@ func _ready() -> void:
 	_test_origin_actions()
 	_test_enemies_grow()
 	_test_armor_wears()
+	_test_head_hits()
 	_test_armor_branches()
 	for b in _battles:
 		b.free()
@@ -1877,7 +1878,7 @@ func _test_armor_wears() -> void:
 	_check(is_equal_approx(u.data.armor_through().x, GameData.WEAPON_ARMOR["mace"][0] + GameData.PIERCE_THROUGH), "a hammer's pierce: 5% more through")
 	u.data.set_gear("right_hand", "sword")
 	_check(b._blow_outcome(u, foe, 20) == Vector2i(4, 16), "the blow's outcome: Health and wear")
-	_check(b.armor_line(u, foe).contains("28 of 28") and BattleHUD.armor_tip_for(foe.data, 28, 28).contains("Chainmail 28"), "the odds and the tooltip tell the armor")
+	_check(b.armor_line(u, foe).contains("28 of 28") and BattleHUD.armor_tip_for(foe.data, 28, 0).contains("Chainmail 28"), "the odds and the tooltip tell the armor")
 	# Kept after the battle, on the pieces: the body first, then the legs.
 	foe.data.set_gear("legs", "leather_leggings")
 	foe.armor_lost = 30
@@ -2037,6 +2038,87 @@ func _test_enemies_grow() -> void:
 # ------------------------------------------------------------------ the weapon branches (step 18b)
 
 ## A fighter with this weapon and these skills, nothing else in the hands, ready to act.
+## Step 20b: head hits (the helmet's own layer, a quarter more damage, by chance and action; none on beasts) and the
+## weapons' damage kinds (Rings that turn takes every cut; the summaries say the kind; Spread the blow's other layer).
+func _test_head_hits() -> void:
+	var b := _make_battle()
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	foe.data.set_gear("chest", "chainmail")
+	foe.data.set_gear("head", "helmet")
+	for slot in ["legs", "feet"]:
+		foe.data.set_gear(slot, "")
+	# Two layers: the helmet's and the rest.
+	_check(foe.data.has_head() and foe.data.head_armor() == 8 and foe.data.body_armor() == 28 and foe.armor_now() == 36,
+		"two layers: head 8 (the helmet), body 28 (%d, %d)" % [foe.data.head_armor(), foe.data.body_armor()])
+	# Where a hit lands.
+	_check(b.head_chance(u, foe) == GameData.HEAD_HIT_MELEE and b.head_chance(u, foe, "overhead_cut") == GameData.HEAD_HIT_MELEE + 20,
+		"a blow lands on the head 20%% of the time, the Headsman's cut 40%%")
+	var archer := _armed(b, GameData.TEAM_PLAYER, Vector2i(1, 3), "bow")
+	_check(b.head_chance(archer, foe) == GameData.HEAD_HIT_RANGED, "a shot 15%")
+	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(8, 3))
+	_check(not wolf.data.has_head() and b.head_chance(u, wolf) == 0 and wolf.data.head_armor() == 0, "a beast is never hit on the head")
+	b.force_part = "head"
+	_check(not b._roll_head(u, wolf) and b._roll_head(u, foe), "the tests can pick the part (never a head a body lacks)")
+	b.force_part = ""
+	var heads := 0
+	for i in 400:
+		if b._roll_head(u, foe):
+			heads += 1
+	_check(heads > 40 and heads < 130, "rolled, about one hit in five lands on the head (%d of 400)" % heads)
+	# A head hit: a quarter more, on the helmet alone.
+	_check(b._blow_outcome(u, foe, 20) == Vector2i(4, 16), "a body hit of 20: 4 on Health, 16 off the mail")
+	_check(b._blow_outcome(u, foe, 20, "", true) == Vector2i(17, 8),
+		"a head hit of 20 is 25: 5 through, the helmet holds 8 and gives, 12 more land (%s)" % b._blow_outcome(u, foe, 20, "", true))
+	foe.head_lost = 8
+	_check(foe.head_now() == 0 and foe.body_now() == 28 and b._blow_outcome(u, foe, 20, "", true) == Vector2i(25, 0),
+		"the helmet gone: a head hit lands whole, the body's layer untouched")
+	_check(b.armor_line(u, foe).contains("Head (20%)") and b.armor_line(u, foe).contains("no helmet"), "the odds give the head's own line")
+	foe.head_lost = 0
+	_check(b.armor_line(u, foe).contains("helmet -") and b.armor_line(u, foe).contains("8 of 8"), "... with the helmet's wear")
+	# Kept after the battle: the helmet its own, the body its own.
+	foe.armor_lost = 5
+	foe.head_lost = 3
+	foe.team = GameData.TEAM_PLAYER
+	b._fought_by[foe.data] = foe
+	b._keep_wear()
+	_check(foe.data.armor_wear == {"chest": 5, "head": 3}, "after the battle, the mail and the helmet each keep their own wear (%s)" % foe.data.armor_wear)
+	_check(foe.data.head_left() == 5 and foe.data.body_left() == 23, "and their layers read it back")
+	foe.data.wear_armor(50)
+	_check(int(foe.data.armor_wear.get("head", 0)) == 3, "body losses never spill onto the helmet")
+	foe.data.armor_wear.clear()
+	b._fought_by.clear()
+	# The sheet: body and head.
+	_check(BattleHUD.armor_value(foe.data, 28, 8) == "28 / 28, head 8 / 8" and BattleHUD.armor_tip_for(foe.data, 28, 8).contains("head 8 of 8"),
+		"the sheet shows both layers, and the tooltip says what each is")
+	_check(BattleHUD.armor_value(wolf.data, wolf.body_now(), 0) == "%d / %d" % [wolf.body_now(), wolf.data.body_armor()], "a beast: one layer")
+	# Spread the blow: what would break the body's layer goes on the helmet.
+	foe.data.skills = ["spread_the_blow"]
+	foe.spread_used = false
+	foe.armor_lost = 0
+	foe.head_lost = 0
+	var spread := b._armor_skills_on_hit(u, foe, Vector2i(5, 32), 1, 50)
+	_check(spread.y == 27 and foe.head_lost == 5, "spread the blow: the mail keeps a point, the helmet takes the rest (%s, helmet %d)" % [spread, foe.head_lost])
+	foe.data.skills = []
+	foe.head_lost = 0
+	# Damage kinds.
+	_check(GameData.weapon_kind("sword") == "cut" and GameData.weapon_kind("axe") == "cut" and GameData.weapon_kind("spear") == "pierce" \
+		and GameData.weapon_kind("club") == "blunt" and GameData.weapon_kind("dagger") == "pierce" and GameData.weapon_kind("warg_bite") == "blunt",
+		"every weapon cuts, pierces or crushes")
+	for id in GameData.WEAPONS:
+		_check(["cut", "pierce", "blunt"].has(GameData.weapon_kind(id)), "%s has a damage kind" % id)
+	_check(b.attack_kind(u) == "cut" and b.attack_kind(u, "shield_bash") == "blunt", "a sword cuts; a shield bash crushes")
+	_check(GameData.item_summary("sword").contains("cuts") and GameData.item_summary("helmet").contains("head armor"),
+		"the summaries say how a weapon wounds and what a helmet covers")
+	foe.data.skills = ["rings_that_turn"]
+	var cut := b.armor_split(u, foe, 20)
+	u.data.set_gear("right_hand", "spear")
+	var thrust := b.armor_split(u, foe, 20)
+	foe.data.skills = []
+	var bare := b.armor_split(u, foe, 20)
+	_check(cut == Vector2i(2, 18) and thrust == bare, "rings that turn: a cut lets 10%% less through, a thrust is untouched (%s, %s)" % [cut, thrust])
+
+
 func _armed(b: Battle, team: int, cell: Vector2i, weapon_id: String, skills: Array = []) -> BattleUnit:
 	var u := _add_unit(b, "raider", team, cell)
 	u.data.set_gear("left_hand", "")

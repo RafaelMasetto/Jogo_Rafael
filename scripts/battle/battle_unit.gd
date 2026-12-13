@@ -73,6 +73,8 @@ var scars := 0
 ## Scar tissue gave back.
 var armor_lost := 0
 var armor_back := 0
+## Step 20b: the points the head's layer (the helmet) lost in this battle; armor_lost is the body's.
+var head_lost := 0
 ## Step 20a-3, the armor branches: hit yet this battle (Not yet touched); used between their turns (A step aside, Thin air,
 ## The mail takes it; reset at the start of their turn); used this battle (Spread the blow).
 var touched := false
@@ -154,6 +156,8 @@ const RING_ENEMY := Color(1.0, 0.4, 0.32, 0.8)
 const FLASH_COLOR := Color(2.6, 2.6, 2.6)
 
 ## Step 19c: the fatigue bar's colours (amber; red at the limit).
+## Step 20b: the head's armor bar (the helmet), a warmer grey than the body's.
+const HEAD_ARMOR_COLOR := Color(0.82, 0.76, 0.62)
 const FATIGUE_COLOR := Color(0.92, 0.7, 0.25)
 const FATIGUE_EXHAUSTED := Color(0.9, 0.25, 0.2)
 const HEALTH_BAR_WIDTH := 44.0
@@ -289,9 +293,24 @@ func stance() -> String:
 	return "spearwall" if spearwall else ""
 
 
-## Step 20a-1: its armor points now (worn down by the hits; Scar tissue gives some back).
+## Step 20a-1: its armor points now (worn down by the hits; Scar tissue gives some back). Step 20b: both layers.
 func armor_now() -> int:
-	return maxi(0, data.armor_left() - armor_worn())
+	return body_now() + head_now()
+
+
+## Step 20b: the body's layer now (armor_lost is the body's; Scar tissue gives back to it).
+func body_now() -> int:
+	return maxi(0, data.body_left() - armor_worn())
+
+
+## Step 20b: the head's layer now (the helmet's points less head_lost).
+func head_now() -> int:
+	return maxi(0, data.head_left() - head_lost)
+
+
+## Step 20b: the layer a hit meets now: the head's or the body's.
+func layer_now(head: bool) -> int:
+	return head_now() if head else body_now()
 
 
 ## Step 20a-1: the points it lost in this battle, less those Scar tissue gave back.
@@ -444,8 +463,21 @@ func _draw() -> void:
 	var frac := clampf(float(data.hp) / float(data.max_hp), 0.0, 1.0)
 	draw_rect(Rect2(-bar_w / 2.0, top, bar_w * frac, 4.0), GameData.hp_color(frac))
 	if armor > 0:
-		draw_rect(Rect2(-bar_w / 2.0, top + 5.0, bar_w, 2.0), Color(0.22, 0.22, 0.24))
-		draw_rect(Rect2(-bar_w / 2.0, top + 5.0, bar_w * clampf(float(armor_now()) / float(armor), 0.0, 1.0), 2.0), Color(0.68, 0.7, 0.72))
+		# Step 20b: two thin bars side by side, the head's (the helmet, on the left, its share of the width) and the body's.
+		var head_w := 0.0
+		var whole_head := data.head_armor()
+		if whole_head > 0:
+			head_w = clampf(roundf(bar_w * float(whole_head) / float(armor)), 6.0, bar_w - 6.0) if whole_head < armor else bar_w
+		var body_w := bar_w - head_w - (1.0 if head_w > 0.0 and head_w < bar_w else 0.0)
+		var x0 := -bar_w / 2.0
+		if head_w > 0.0:
+			draw_rect(Rect2(x0, top + 5.0, head_w, 2.0), Color(0.22, 0.22, 0.24))
+			draw_rect(Rect2(x0, top + 5.0, head_w * clampf(float(head_now()) / float(whole_head), 0.0, 1.0), 2.0), HEAD_ARMOR_COLOR)
+		if body_w > 0.0:
+			var bx := bar_w / 2.0 - body_w
+			var whole_body := maxi(1, data.body_armor())
+			draw_rect(Rect2(bx, top + 5.0, body_w, 2.0), Color(0.22, 0.22, 0.24))
+			draw_rect(Rect2(bx, top + 5.0, body_w * clampf(float(body_now()) / float(whole_body), 0.0, 1.0), 2.0), Color(0.68, 0.7, 0.72))
 	# Step 19c: a thin fatigue bar under them, filling as fatigue builds up (red when exhausted); none for those who
 	# never tire, nor while there is none.
 	if fatigue > 0 and not data.never_tires():

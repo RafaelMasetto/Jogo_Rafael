@@ -250,7 +250,7 @@ func _build_stats(m: Combatant) -> Control:
 		[tr("Initiative"), _bonus_text(m.current_initiative(), m.gear_bonus("initiative")), "initiative"],
 		[tr("Resolve"), _bonus_text(m.current_resolve(), m.gear_bonus("resolve")), "resolve"],
 		[tr("Endurance"), tr("%d  (pool %d)") % [m.endurance, m.max_fatigue()] if m.fatigue_penalty() > 0 else str(m.endurance), "endurance", endurance_tip(m)],
-		[tr("Armor"), ("%d / %d" % [m.armor_left(), m.total_armor()]) if m.total_armor() > 0 else "0", "", BattleHUD.armor_tip_for(m, m.armor_left(), m.total_armor())],  # step 20a-1
+		[tr("Armor"), BattleHUD.armor_value(m, m.body_left(), m.head_left()), "", BattleHUD.armor_tip_for(m, m.body_left(), m.head_left())],  # step 20a-1; step 20b: body and head
 	]
 	for r in rows:
 		# The name, its Prowess flames (what they mean on hover), and the practice gathered in a thin bar under them.

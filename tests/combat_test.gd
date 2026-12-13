@@ -49,6 +49,8 @@ func _ready() -> void:
 	_test_skill_actions()
 	_test_role_skills()
 	_test_role_turns()
+	_test_origin_skills()
+	_test_origin_turns()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -2469,3 +2471,320 @@ func _test_role_turns() -> void:
 		u.set(flag, true)
 	b._begin_role_turn(u)
 	_check(not (u.ran or u.rode or u.held_fast or u.darted or u.spoke), "every turn begins anew")
+
+
+## Step 18g: the numbers the backgrounds' and races' skills change, one by one (what happens in the middle of a blow or a move is
+## played in the battle input test).
+func _test_origin_skills() -> void:
+	var b := _make_battle()
+	b.round_number = 9
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	var plain := b.hit_chance(u, foe, u.cell)
+	var struck := b.hit_chance(foe, u, foe.cell)
+	var bare := b.damage_range(u, foe)
+	var gain := func(skill: String) -> int:
+		u.data.skills = [skill]
+		return b.hit_chance(u, foe, u.cell) - plain
+	var guard := func(skill: String) -> int:
+		u.data.skills = [skill]
+		return struck - b.hit_chance(foe, u, foe.cell)
+	var harm := func(skill: String) -> int:
+		u.data.skills = [skill]
+		return b.damage_range(u, foe).y - bare.y
+
+	# To hit.
+	_check(gain.call("patient_line") == 0, "patient line: not without waiting")
+	u.has_waited = true
+	_check(gain.call("patient_line") == 10, "after waiting +10")
+	u.has_waited = false
+	_check(gain.call("blood_trail") == 0, "blood trail: not on the whole")
+	foe.data.hp = 19
+	_check(gain.call("blood_trail") == 10, "below half +10")
+	foe.data.hp = 40
+	_check(gain.call("out_of_the_shadows") == 0 and harm.call("out_of_the_shadows") == 0, "out of the shadows: not once they have acted")
+	b.turn_queue = [foe]
+	_check(gain.call("out_of_the_shadows") == 10 and harm.call("out_of_the_shadows") == 2, "before they act: +10 and +2 damage")
+	b.turn_queue = []
+	_check(gain.call("knows_both_banners") == 8, "knows both banners: +8 against people")
+	foe.data.race_id = "orc"
+	_check(gain.call("knows_both_banners") == 3, "+3 against the rest")
+	_check(guard.call("held_the_marches") == 10, "held the marches: +10 against orcs")
+	foe.data.race_id = "human"
+	_check(guard.call("held_the_marches") == 3 and guard.call("wolf_chaser") == 3, "+3 against others")
+	foe.data.race_id = "beast"
+	_check(guard.call("wolf_chaser") == 10, "wolf chaser: +10 against beasts")
+	foe.data.race_id = "human"
+	_check(gain.call("the_long_war") == 5 and guard.call("the_long_war") == 5, "the long war, late: +5 and +5")
+	b.round_number = 2
+	_check(gain.call("the_long_war") == 0, "not before the third round")
+	b.round_number = 9
+	foe.pruned = true
+	u.data.skills = []
+	_check(b.hit_chance(foe, u, foe.cell) == struck - 5, "pruning cut: who was cut strikes 5% less surely")
+	foe.pruned = false
+	_check(guard.call("smoke_and_soot") == 5, "smoke and soot: so does who stands beside it")
+
+	# Defense.
+	_check(guard.call("stage_feint") == 15, "stage feint: the first blow 15% less sure")
+	u.feinted = true
+	_check(guard.call("stage_feint") == 0, "only the first")
+	u.feinted = false
+	u.tricks[foe] = 10
+	_check(guard.call("not_the_same_trick") == 10, "not the same trick: what was learned counts")
+	u.tricks = {}
+	_check(guard.call("cellar_wise") == 0, "cellar-wise: not in the open")
+	b.grid.blocked[Vector2i(4, 2)] = true
+	_check(guard.call("cellar_wise") == 5, "+5 for a rock beside")
+	_check(guard.call("hold_the_gate") == 0, "hold the gate: one post is no gate")
+	var mate := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 4), "sword")
+	_check(guard.call("hold_the_gate") == 10, "a rock on one side, an ally on the other: +10")
+	b.grid.blocked[Vector2i(4, 4)] = true
+	b.grid.blocked[Vector2i(3, 3)] = true
+	_check(guard.call("cellar_wise") == 10, "cellar-wise: up to +10")
+	b.grid.blocked = {}
+	u.data.skills = []
+	mate.data.skills = ["keeps_the_flock"]
+	_check(b.hit_chance(foe, u, foe.cell) == struck, "keeps the flock: not the whole")
+	u.data.hp = 19
+	_check(b.hit_chance(foe, u, foe.cell) == struck - 10, "the wounded beside them +10")
+	u.data.hp = 40
+	mate.data.skills = []
+	u.stood = 3
+	u.stone_cell = u.cell
+	_check(guard.call("standing_stone") == 6, "standing stone: +2 a turn")
+	u.stone_cell = Vector2i(0, 0)
+	_check(guard.call("standing_stone") == 0, "gone with the first step")
+
+	# Damage.
+	_check(harm.call("harvest_swing") == 0, "harvest swing: not the first")
+	u.attacks_done = 1
+	_check(harm.call("harvest_swing") == 2, "+2 from the second")
+	u.steps_taken = 3
+	_check(harm.call("thundering_charge") == 0, "the charge is the first attack's")
+	u.attacks_done = 0
+	_check(harm.call("thundering_charge") == 3, "+1 for each tile")
+	u.steps_taken = 9
+	_check(harm.call("thundering_charge") == 4, "up to +4")
+	u.steps_taken = 0
+	u.dived = true
+	_check(harm.call("diving_strike") == 4, "diving strike +4")
+	u.dived = false
+	u.last_hit = foe
+	_check(harm.call("notch_and_fell") == 2, "notch and fell: +2 on the same enemy")
+	u.last_hit = null
+	_check(harm.call("notch_and_fell") == 0, "not on another")
+	u.heated = true
+	_check(harm.call("used_to_the_heat") == 2, "used to the heat +2")
+	u.heated = false
+	_check(harm.call("lays_them_to_rest") == 1, "lays them to rest: +1 against the living")
+	foe.data.traits = ["undead"]
+	_check(harm.call("lays_them_to_rest") >= 3, "a quarter more against the undead")
+	foe.data.traits = []
+	_check(harm.call("against_the_wall") == 0, "against the wall: not in the open")
+	b.grid.blocked[Vector2i(6, 3)] = true
+	_check(harm.call("against_the_wall") == 3, "+3 with a rock behind")
+	b.grid.blocked = {}
+	u.rows = {1: true, 2: true}
+	_check(harm.call("row_by_row") == 2, "row by row: +1 for each different enemy")
+	u.rows = {1: true, 2: true, 3: true, 4: true, 5: true, 6: true}
+	_check(harm.call("row_by_row") == 4, "up to +4")
+	u.rows = {}
+	_check(harm.call("sharpened_last_night") == 0, "sharpened last night: blunt by now")
+	b.round_number = 1
+	u.data.skills = []
+	mate.data.skills = ["sharpened_last_night"]
+	_check(b.damage_range(u, foe).y == bare.y + 1, "the first rounds: +1 for everyone")
+	b.round_number = 9
+	foe.data.set_gear("chest", "plate_armor")
+	foe.data.set_gear("head", "closed_helmet")
+	u.data.set_gear("right_hand", "dagger")
+	u.data.skills = ["ancestral_steel"]
+	_check(b.damage_range(u, foe).x == 4, "ancestral steel: never less than 4")
+	u.data.set_gear("right_hand", "sword")
+	foe.data.set_gear("chest", "")
+	foe.data.set_gear("head", "")
+	u.data.skills = []
+	mate.data.skills = ["ward_marks"]
+	var whole := b.damage_range(foe, mate).y
+	_check(b.damage_range(foe, u).y == whole - 2, "ward-marks: 2 less for the ally beside")
+	u.ward_spent = true
+	_check(b.damage_range(foe, u).y == whole, "once")
+	u.ward_spent = false
+	mate.data.skills = []
+
+	# Shots.
+	var bow := _make_battle()
+	bow.round_number = 9
+	var archer := _armed(bow, GameData.TEAM_PLAYER, Vector2i(1, 3), "bow")
+	var mark := _armed(bow, GameData.TEAM_ENEMY, Vector2i(6, 3), "bow")
+	var shot := bow.hit_chance(archer, mark, archer.cell)
+	archer.data.skills = ["downwind"]
+	_check(bow.hit_chance(archer, mark, archer.cell) == shot + 10, "downwind: +10 with nobody near")
+	_check(bow.hit_chance(archer, mark, Vector2i(3, 3)) == bow.hit_chance(archer, mark, Vector2i(3, 3)), "(and it can be asked about another tile)")
+	archer.data.skills = []
+	mark.data.skills = ["hard_to_see"]
+	_check(bow.hit_chance(archer, mark, archer.cell) == shot - 10, "hard to see from afar")
+	mark.data.skills = ["sees_it_coming"]
+	_check(bow.hit_chance(archer, mark, archer.cell) == 0, "sees it coming: the first shot misses")
+	mark.shot_seen = true
+	_check(bow.hit_chance(archer, mark, archer.cell) == shot, "the second may not")
+	mark.data.skills = []
+	var watcher := _armed(bow, GameData.TEAM_PLAYER, Vector2i(1, 5), "bow", ["calls_the_wind"])
+	_check(bow.hit_chance(archer, mark, archer.cell) == shot + 5, "calls the wind: +5 for the shots near them")
+	watcher.data.skills = ["circle_the_wagons"]
+	watcher.cell = Vector2i(1, 4)
+	bow.round_number = 1
+	var other_shot := bow.hit_chance(mark, archer, mark.cell)
+	watcher.data.skills = []
+	_check(bow.hit_chance(mark, archer, mark.cell) == other_shot + 10, "circle the wagons: +10 against the first arrows")
+	bow.round_number = 9
+	watcher.cell = Vector2i(6, 4)
+	archer.data.skills = ["sees_the_opening"]
+	_check(bow.hit_chance(archer, mark, archer.cell) == shot + 5, "sees the opening: an enemy busy with an ally")
+	mark.cell = Vector2i(2, 3)
+	_check(not bow.reaches(archer, mark.cell, archer.cell), "a bow does not shoot right beside")
+	archer.data.skills = ["parting_shot"]
+	_check(bow.reaches(archer, mark.cell, archer.cell) and bow.role_hits(archer, mark, archer.cell, true) == [["parting_shot", -10]], "a parting shot does, 10% less sure")
+
+	# Fatigue, AP and Initiative.
+	u.data.skills = []
+	var tiring := b.blow_fatigue(u)
+	u.data.skills = ["dawn_to_dusk"]
+	_check(b.blow_fatigue(u) == tiring - 4 and b.action_fatigue(u, "parry") == 8, "dawn to dusk, late: 4 less for an attack, not for a stance")
+	u.data.skills = ["stonefoot"]
+	_check(b.blow_fatigue(u) == tiring - 2, "stonefoot: 2 less standing")
+	u.steps_taken = 2
+	_check(b.blow_fatigue(u) == tiring, "not after two tiles")
+	u.steps_taken = 0
+	u.data.skills = ["endless_stride"]
+	u.free_steps = 2
+	_check(b.walk_fatigue(u, 3) == b.step_fatigue(u), "endless stride: the free tiles cost no fatigue")
+	u.free_steps = 0
+	u.fatigue = 20
+	_check(b.round_initiative_of(u) == u.data.current_initiative() - 10, "fatigue slows")
+	u.data.skills = ["between_fire_and_sun"]
+	_check(b.round_initiative_of(u) == u.data.current_initiative(), "not between fire and sun")
+	u.fatigue = 0
+	b.round_number = 1
+	mate.data.skills = ["raises_the_alarm"]
+	u.data.skills = []
+	_check(b.round_initiative_of(u) == u.data.current_initiative() + 10, "raises the alarm: +10 for the others")
+	_check(b.round_initiative_of(mate) == mate.data.current_initiative(), "not their own")
+	b.round_number = 9
+	var ap := u.data.attack_ap()
+	u.data.ap_less = 2
+	_check(u.data.attack_ap() == maxi(GameData.MIN_ATTACK_AP, ap - 2), "clear the stand: the next attack 2 AP less")
+	b._begin_attack(u)
+	_check(u.data.attack_ap() == ap, "only the next")
+	u.data.skills = ["gatehouse_drill"]
+	_check(b.ability_ap(u, "parry") == 3, "gatehouse drill: a new stance costs the same")
+	u.last_stance = "parry"
+	_check(b.ability_ap(u, "parry") == 2, "the one of before costs half")
+	mate.data.skills = ["keeps_them_moving"]
+	_check(b.turn_free_steps(u) == 1 and b.turn_free_steps(mate) == 0, "keeps them moving: the one beside gets a free tile")
+
+
+## Step 18g: turns, morale, pushes and walls of people: what these skills begin, end and forbid.
+func _test_origin_turns() -> void:
+	var b := _make_battle()
+	b.round_number = 9
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	var mate := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 4), "sword")
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	# The turn's start: poison, the heat, what begins anew; its end: the stone, the salt.
+	u.poison = 2
+	b._begin_origin_turn(u)
+	_check(u.data.hp == 38 and u.poison == 1, "poison: 2 Health a turn")
+	u.data.hp = 1
+	b._begin_origin_turn(u)
+	_check(u.data.hp == 1 and u.poison == 0, "never the last one")
+	u.data.hp = 40
+	u.fatigue = u.max_fatigue
+	b._begin_origin_turn(u)
+	_check(u.heated, "more than half spent: hot")
+	u.fatigue = 0
+	for flag in ["feinted", "shot_seen", "ward_spent", "halted", "twig_used", "dived", "poled", "trampled", "loosed"]:
+		u.set(flag, true)
+	b._begin_origin_turn(u)
+	_check(not (u.feinted or u.shot_seen or u.ward_spent or u.halted or u.twig_used or u.dived or u.poled or u.trampled or u.loosed or u.heated), "every turn begins anew")
+	for i in 7:
+		b._end_origin_turn(u)
+	_check(u.stood == 4, "the stone stands, up to four turns")
+	u.cell = Vector2i(3, 3)
+	b._end_origin_turn(u)
+	_check(u.stood == 0, "and starts again elsewhere")
+	u.cell = Vector2i(4, 3)
+	u.salted = true
+	u.pruned = true
+	u.data.hp = 20
+	_check(b.breath_back(u) == 0 and not b.can_bind(u), "salt in the wound: no breath, no bandage")
+	b._end_origin_turn(u)
+	_check(not u.salted and not u.pruned and b.can_bind(u), "until the end of their turn")
+	u.data.hp = 40
+	foe.data.skills = ["grindstone"]
+	_check(b.breath_back(u) == GameData.FATIGUE_RECOVERY - 3, "grindstone: 3 less back beside it")
+	foe.data.skills = []
+	# What an enemy's death gives.
+	u.data.skills = ["clear_the_stand", "light_fingers", "first_over_the_side", "plays_to_the_crowd"]
+	mate.fatigue = 12
+	mate.killed = false
+	b.hud = null
+	u.killed = true
+	b._origin_on_kill(u, foe)
+	_check(u.data.ap_less == 2 and b._picked_over.has(foe.data) and mate.fatigue == 7, "a kill: the next attack cheaper, the gear to take, breath for the crowd")
+	u.data.ap_less = 0
+	# What a wound leaves.
+	u.data.skills = ["nightshade", "row_by_row"]
+	foe.data.skills = ["not_the_same_trick"]
+	for i in 5:
+		b._origin_on_wound(u, foe)
+	_check(foe.poison == 2 and u.rows.size() == 1 and int(foe.tricks[u]) == 15, "a wound: poison, one row, the trick learned up to 15")
+	foe.poison = 0
+	foe.data.traits = ["undead"]
+	b._origin_on_wound(u, foe)
+	_check(foe.poison == 0, "no poison for the dead")
+	foe.data.traits = []
+	# Nerve.
+	u.data.skills = ["grave_calm"]
+	_check(b.feels_no_fear(u) and not b.war_cry_targets(foe).has(u), "grave calm: no cry reaches them")
+	u.data.skills = ["run_for_it"]
+	u.set_morale(GameData.Morale.FLEEING)
+	_check(b.zoc_threats(u, u.cell).is_empty() and b.zoc_cells(u).is_empty(), "run for it: nobody strikes at their back")
+	b._recover_step(u)
+	_check(u.morale == GameData.Morale.STEADY, "and steady at once")
+	u.data.skills = []
+	u.set_morale(GameData.Morale.FLEEING)
+	b._recover_step(u)
+	_check(u.morale == GameData.Morale.SHAKEN, "the others only shaken")
+	mate.data.skills = ["litany"]
+	b._litany(u)
+	_check(u.morale == GameData.Morale.STEADY and mate.litany_used, "litany: the first shaken is steadied")
+	u.set_morale(GameData.Morale.SHAKEN)
+	b._litany(u)
+	_check(u.morale == GameData.Morale.SHAKEN, "only the first")
+	u.set_morale(GameData.Morale.STEADY)
+	# Stopped, and not moved.
+	mate.data.skills = []
+	u.data.skills = ["halt"]
+	foe.cell = Vector2i(7, 3)
+	foe.ap = 9
+	_check(b.halter_at(foe, Vector2i(6, 3), Vector2i(5, 3)) == u, "halt: stopped beside them")
+	var risk := b.path_risk(foe, [Vector2i(6, 3), Vector2i(5, 3), Vector2i(5, 4)])
+	_check(risk["halted_by"] == u and is_zero_approx(risk["p_pass"]), "the preview and the AI know")
+	u.halted = true
+	_check(b.halter_at(foe, Vector2i(6, 3), Vector2i(5, 3)) == null, "once between their turns")
+	foe.cell = Vector2i(5, 3)
+	u.data.skills = ["deck_legs"]
+	_check(b.immovable(u) and not b.can_swing_round(foe, u), "deck legs: not swung round")
+	u.data.skills = ["iron_chin"]
+	u.ap_penalty = 0
+	b._lose_ap(u, 3, false)
+	_check(u.ap_penalty == 1, "iron chin: 1 AP at most")
+	u.data.skills = ["no_twig_snaps"]
+	_check(b.path_risk(u, [Vector2i(3, 3)])["threats"].is_empty(), "no twig snaps: the first step away is free")
+	u.twig_used = true
+	_check(b.path_risk(u, [Vector2i(3, 3)])["threats"].size() == 1, "once a turn")
+	# From two tiles away, a push is still one tile.
+	u.cell = Vector2i(3, 3)
+	_check(b.push_cell(u, foe) == Vector2i(6, 3), "one tile back, from two tiles away too")

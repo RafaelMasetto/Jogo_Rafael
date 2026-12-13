@@ -72,6 +72,38 @@ var landed_on: BattleUnit = null
 var measures := {}
 var scars := 0
 var marked_by: BattleUnit = null
+## Step 18g, the backgrounds' and races' skills. This turn: the attacks made (Harvest swing, Thundering charge), whether it
+## began it hot (Used to the heat), flew over something (Diving strike), and has used its push, its trample, its free tiles after
+## a shot and its step no one hears. Between its turns: whether the feint, the first shot, the ward and the Halt! are spent.
+var attacks_done := 0
+var heated := false
+var dived := false
+var poled := false
+var trampled := false
+var loosed := false
+var twig_used := false
+var feinted := false
+var shot_seen := false
+var ward_spent := false
+var halted := false
+## Until the end of its next turn: cut (strikes less surely) and salted (no healing, no breath). Turns of poison left.
+var pruned := false
+var salted := false
+var poison := 0
+## For the battle: whom its last attack hit, whom it has wounded, what it knows of each enemy's blows (BattleUnit -> Defense),
+## the stance it held the turn before, the tile it last ended a turn on and how many turns running, whether it has killed, and
+## what is used up (Faith, Litany, Pit prop, Makes do).
+var last_hit: BattleUnit = null
+var rows := {}
+var tricks := {}
+var last_stance := ""
+var stone_cell := Vector2i(-1000, -1000)
+var stood := 0
+var killed := false
+var faith_used := false
+var litany_used := false
+var prop_used := false
+var made_do := false
 ## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
 var blow_share := 1.0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
@@ -258,6 +290,8 @@ func role_defenses(ranged: bool) -> Array:
 		list.append(["stubborn", GameData.CORNERED_DEFENSE])
 	if ran and data.knows("moving_target"):
 		list.append(["moving_target", GameData.MOVING_RANGED_DEFENSE if ranged else GameData.MOVING_DEFENSE])
+	if stood > 0 and cell == stone_cell and data.knows("standing_stone"):  # step 18g
+		list.append(["standing_stone", stood * GameData.STONE_DEFENSE])
 	return list
 
 

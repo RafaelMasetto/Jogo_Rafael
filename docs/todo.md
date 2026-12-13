@@ -20,7 +20,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Step 18f, the role branches, is done** (2026-12-13, save version 38): Vanguard, Skirmisher, Veteran, Survivor, Leadership and On
   the move have eight tiers each, no two skills alike. **In progress: step 18g**, the background and race
   skills: the whole list is settled with the owner, one by one (2026-12-13, `docs/background_skills.md`); **18g-1**, the
-  skills with no button, is being coded, then 18g-2, the new actions.
+  skills with no button, is done (2026-12-13, save version 39). **Next: 18g-2**, the five new actions and the Wind rider, their icons
+  and the AI. Worth a look in play: poison, Halt! (too strong beside Nobody gets past?), a centaur's charge and trample.
   Then 18h. **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
   `docs/fatigue_and_injuries.md`, *Light, medium and heavy*). Worth a look in play: being
   stopped by a miss (Nobody gets past); walking through an enemy (Through the gap: do the two figures look right for that
@@ -159,6 +160,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 18g-1: the background and race skills** (2026-12-13, save version 39; the list, settled with the owner one by one, and the
+  choices made in the code are in `docs/background_skills.md`; the tables in the README):
+  - **69 skills with rules of their own** in place of the same few numbers: two for each of the 30 backgrounds and three for each of
+    the 5 races, less the six that wait for their button (18g-2). The rules are together in `battle.gd`, *the backgrounds and
+    the races* (`origin_hits`, `origin_defenses`, `origin_damage`...), with the turn's and the battle's flags in `BattleUnit`.
+  - **Poison**, the first lasting harm (`BattleUnit.poison`), ready for the spiders.
+  - **On screen**: the attack's tooltip names each bonus and each hindrance with its number, the panel and the sheet say what lasts
+    (poisoned, salted, cut, the stone that stands), the path's tooltip says who will cry halt, the battle's end and the log the
+    gold paid by the head.
+  - **The AI** knows them through the same rules (a path that Halt! cuts short is worth nothing to it).
+  - **Fixed on the way**: a push from two tiles away (Room to swing with a long weapon) sent the target two tiles back, not one.
+  - **Old saves**: `SKILL_TREE_VERSION` 8, every point back, a new pool, the old skills' Health taken back.
+  - **Trial runs** (48 autoplay battles, four factions at strengths 1 and 2, three seeds, the company at level 1 with every one of
+    these skills and with none): no errors, none stalled. With them all the company won 24 of 24 in 4.2 rounds on average and nobody died;
+    with none, 18 of 24 in 10.8, 37 dead. As in 18f, nobody has them all (two or three each), so this says that the rules run. **For
+    18h**: Halt! stopped two enemies a battle, the poison burned 2 to 3 times.
+  - Tests: combat (`_test_origin_skills`, `_test_origin_turns`), battle input (`_test_origin_skills`, played out), progression (the sheet,
+    old saves). Pictures of the tree and of the longest tooltip and panel in both languages; every background's names
+    measured at 16:9 and 1366x768.
 - **Art: the first animated beasts** (2026-12-13, 9 PixelLab generations, no new save version): the grey wolf, the black wolf
   and the warg:
   - idle (8 frames), a gallop for the walk (8) and a flinch for the hit (7), the east view only, each clip 1 generation;
@@ -1616,8 +1636,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**18f. The role branches**~~ Done (see *Done*, 2026-12-13): eight tiers each, the skills that copied each other made
       different;
     - **18g. The background and race skills**, one by one with the owner (the out-of-battle ones wait for the
-      economy step): settled in `docs/background_skills.md` (2026-12-13), in two parts: the passive ones (18g-1), and the
-      five new actions and the Wind rider (18g-2);
+      economy step): settled in `docs/background_skills.md` (2026-12-13), in two parts: ~~the passive ones (18g-1)~~ done
+      (see *Done*, 2026-12-13), and the five new actions and the Wind rider (18g-2);
     - **18h. The AI and balance**: enemies use the new actions; autoplay runs (`tools/balance_runs.ps1`).
     Not in step 18: **trade goods, as part of a trade and economy system as a whole** (trade between the players,
     the world's powers and the settlements; the owner's wish of 2026-12-11), which the gathering skills need; a

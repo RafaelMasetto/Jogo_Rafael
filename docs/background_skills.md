@@ -84,6 +84,20 @@ guesses for 18h.
   being afraid (*Run for it*), the Vineyard hand's Long harvest (*Row by row*), the Salt-boiler's blow at the nerve (no healing and
   no breath instead).
 
+## As built in 18g-1 (2026-12-13)
+
+Everything but the buttons, as settled. Where the code had to choose:
+
+- *Between their turns* is how "each round" works (Stage feint, Sees it coming, Ward-marks, Halt!): it begins again with their own turn,
+  like the stances.
+- **Poison never takes the last Health**: it weakens, a blow has to finish. A new hit starts its two turns again.
+- *Knows both banners* counts as people anyone of the playable races, bandits included; *Held the marches* looks at the attacker's race and
+  *Wolf chaser* at whether it is a beast, so they work in any mixed battle, not by the warband.
+- *Thundering charge* and *Trample* count every tile moved in the turn, not only the Gallop's, and *Endless stride* every free tile.
+- *Paid by the head* is paid after a victory or a retreat; after a defeat there is nobody to pay.
+- *Clear the stand* and *Makes do* work by themselves, on the next attack and on the first action with a wait.
+- No enemy learns Paid by the head, Light fingers, Iron constitution or Adaptable, which would do nothing for them.
+
 ## To build it
 
 In two parts, so that each can be played: **18g-1**, the backgrounds and the races without the actions (the same kinds of rules as 18f's,

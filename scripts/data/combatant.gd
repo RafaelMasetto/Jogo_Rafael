@@ -255,6 +255,8 @@ func weapon() -> Dictionary:
 ## action says (the other hand's follow-up, an answer). Neither is saved.
 var hand := ""
 var forced_hand := ""
+## Step 18g: how much less AP their weapon's next attack costs this turn (Clear the stand); only in battle, never saved.
+var ap_less := 0
 
 
 ## Turns to the hand an action comes from, and returns what "hand" was, to be put back.
@@ -490,6 +492,11 @@ func is_beast() -> bool:
 	return race_id == "beast"
 
 
+## Of the free peoples (the playable races), bandits included: neither orcs and goblins nor the undead, beasts and things.
+func is_of_the_peoples() -> bool:
+	return bool(GameData.race(race_id).get("playable", true))
+
+
 ## Objects (a cargo wagon): they cannot move or fight, take no turn and feel nothing.
 func is_object() -> bool:
 	return bool(GameData.KITS.get(kit_id, {}).get("object", false))
@@ -521,7 +528,9 @@ func fatigue_penalty() -> int:
 	var total := gear_fatigue()
 	if has_skill("broad_back") and skill_active("broad_back"):
 		total -= int(int(GameData.item(gear("chest")).get("fatigue", 0)) / 2.0)
-	return total
+	if has_skill("sack_hauler"):
+		total -= GameData.SACK_FATIGUE  # step 18g
+	return maxi(0, total)
 
 
 ## Step 19b: the fatigue they can build up in a battle: Endurance minus the gear's fatigue (fatigue_penalty), never
@@ -579,7 +588,7 @@ func attack_ap() -> int:
 		return _of_right(attack_ap)
 	var w := weapon()
 	var base := int(w["ap"])
-	var ap := base + skill_mod("attack_ap")
+	var ap := base + skill_mod("attack_ap") - ap_less
 	return maxi(mini(base, GameData.MIN_ATTACK_AP), ap)
 
 
@@ -619,6 +628,12 @@ func max_range() -> int:
 	if knows("eagle_eye"):
 		r += 1
 	return r
+
+
+## Minimum range of the current weapon (step 18g, Parting shot: bows and crossbows shoot right beside them too).
+func min_range() -> int:
+	var w := weapon()
+	return 1 if bool(w.get("ranged", false)) and has_skill("parting_shot") else int(w["min_range"])
 
 
 ## The item in a slot (GameData.GEAR_SLOTS), "" if it is empty.
@@ -824,7 +839,7 @@ func add_practice(done: Dictionary) -> void:
 
 ## How much faster a stat gathers practice for its Prowess (1 without any).
 func practice_mult(stat: String) -> float:
-	return float(GameData.PROWESS_PRACTICE[prowess_flames(stat)])
+	return float(GameData.PROWESS_PRACTICE[prowess_flames(stat)]) * (GameData.ADAPTABLE_PRACTICE if has_skill("adaptable") else 1.0)
 
 
 ## The stats practised most, best first (only those practised at all): the first LEVEL_UP_LESSONS rise by themselves.
@@ -1189,7 +1204,8 @@ func change_mood(amount: int, kind := "") -> int:
 
 
 ## Skills no kit's fighter picks: they only bring XP, which enemies and allies never earn, or save the company's fallen.
-const KIT_SKIPS := ["quick_learner", "calm_mind", "adaptable", "hard_to_bury"]
+const KIT_SKIPS := ["quick_learner", "calm_mind", "adaptable", "hard_to_bury", "paid_by_the_head", "light_fingers",
+	"iron_constitution"]
 ## How much likelier a kit's fighter picks a skill, by what it is (see _kit_skill_weight).
 const KIT_WEIGHT_WEAPON := 3
 const KIT_WEIGHT_GEAR := 2
@@ -1280,12 +1296,18 @@ func turn_fatigue_recovery() -> int:
 	return GameData.FATIGUE_RECOVERY + skill_mod("fatigue_recovery")
 
 
+## Step 18g: the fatigue Catch breath gives them back (more with Slow fire).
+func catch_breath_recovery() -> int:
+	return GameData.CATCH_BREATH_RECOVERY + (GameData.SLOW_FIRE_FATIGUE if has_skill("slow_fire") else 0)
+
+
 ## Step 19d: the skills they know that change their fatigue, by name ("" if none), for the tooltips.
 func fatigue_skill_names() -> String:
 	var names: Array = []
 	for id in skills:
 		var mods: Dictionary = GameData.SKILLS.get(id, {}).get("mods", {})
-		if ["second_wind", "nothing_wasted", "walks_it_off"].has(id) or ((mods.has("fatigue_recovery") or mods.has("step_fatigue") or mods.has("blow_fatigue") or mods.has("no_step_fatigue")) \
+		if ["second_wind", "nothing_wasted", "walks_it_off", "dawn_to_dusk", "sack_hauler", "slow_fire", "between_fire_and_sun",
+				"stonefoot", "endless_stride"].has(id) or ((mods.has("fatigue_recovery") or mods.has("step_fatigue") or mods.has("blow_fatigue") or mods.has("no_step_fatigue")) \
 				and skill_active(id)):
 			names.append(GameData.skill_name(id))
 	return ", ".join(names)
@@ -1317,6 +1339,8 @@ func add_random_injury(rng: RandomNumberGenerator) -> String:
 func add_injury(id: String, stat: String, amount: int, days: float) -> void:
 	if not GameData.INJURY_STATS.has(stat):
 		return
+	if has_skill("iron_constitution"):  # step 18g: half as heavy, but never nothing
+		amount = signi(amount) * maxi(1, roundi(absi(amount) / 2.0))
 	_change_stat(stat, amount)
 	injuries.append({"id": id, "stat": stat, "amount": amount, "days_left": days})
 
@@ -1616,7 +1640,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 	if m.kit_id == "" and m.background_id != "" and int(d.get("skill_tree", 1)) < GameData.SKILL_TREE_VERSION:
 		var tree_dice := RandomNumberGenerator.new()
 		tree_dice.seed = hash([m.display_name, "skill_tree", GameData.SKILL_TREE_VERSION])
-		for id in m.skills:  # step 18f: what a skill gave the sheet then and no longer gives
+		for id in saved_skills if saved_skills is Array else []:  # step 18f: what a skill gave the sheet then and no longer gives
 			var old: Array = GameData.OLD_SKILL_STATS.get(id, [])
 			if not old.is_empty() and int(d.get("skill_tree", 1)) < int(old[0]):
 				for stat in old[1]:

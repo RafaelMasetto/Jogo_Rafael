@@ -1432,10 +1432,12 @@ const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
 ## whose skills were learned on an older tree gets every point back and draws a new pool (Combatant.reset_skills).
 const POOL_BRANCHES_RANGE := [3, 5]
 const POOL_SUGGESTED_WEIGHT := 3
-const SKILL_TREE_VERSION := 7
+const SKILL_TREE_VERSION := 8
 ## What a skill did to the sheet once and no longer does, undone when a save of an older tree gives the points back:
-## skill -> [the first tree without it, {stat: amount}] (Combatant.from_dict). Second wind's Health went with step 18f.
-const OLD_SKILL_STATS := {"second_wind": [7, {"max_hp": 10}]}
+## skill -> [the first tree without it, {stat: amount}] (Combatant.from_dict). Second wind's Health went with step 18f, the
+## backgrounds' and the dwarves' with 18g.
+const OLD_SKILL_STATS := {"second_wind": [7, {"max_hp": 10}], "field_hand": [8, {"max_hp": 5}], "broad_shoulders": [8, {"max_hp": 5}],
+	"iron_chin": [8, {"max_hp": 5}], "soot_and_sweat": [8, {"max_hp": 5}], "iron_constitution": [8, {"max_hp": 10}]}
 const SKILL_GROUPS := {"weapons": "Weapons", "styles": "Fighting styles", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
 const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
@@ -1683,82 +1685,84 @@ const SKILLS := {
 	"through_the_gap": {"branch": "footwork", "tier": 6, "name": "Through the gap", "desc": "They can pass through an enemy's tile, if they do not stop on it. Those they leave behind still get their free attacks."},
 	"runs_them_ragged": {"branch": "footwork", "tier": 7, "name": "Runs them ragged", "desc": "A melee blow that misses them costs whoever swung it 1 AP on their next turn."},
 	"seven_league_stride": {"branch": "footwork", "tier": 8, "name": "Seven-league stride", "desc": "Each tile costs them 1 AP instead of 2."},
-	# ---- Background skills: two for each background, in its own branch
-	"field_hand": {"branch": "bg_farmer", "tier": 1, "name": "Field hand", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
-	"harvest_swing": {"branch": "bg_farmer", "tier": 3, "name": "Harvest swing", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
-	"sea_legs": {"branch": "bg_fisherman", "tier": 1, "name": "Sea legs", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
+	# ---- Background skills: two for each background, in its own branch (step 18g, docs/background_skills.md: settled with the owner
+	# one by one; first guesses). Net caster, Tumbler, Fight dirty, Snare setter, Bitter draught and the winged's Wind rider are the
+	# old ones, until 18g-2 gives them their actions.
+	"dawn_to_dusk": {"branch": "bg_farmer", "tier": 1, "name": "Dawn to dusk", "desc": "From the fifth round of a battle on, their attacks cost 4 less fatigue."},
+	"harvest_swing": {"branch": "bg_farmer", "tier": 3, "name": "Harvest swing", "desc": "Every attack after the first in the same turn does 2 more damage."},
+	"patient_line": {"branch": "bg_fisherman", "tier": 1, "name": "Patient line", "desc": "After waiting in a round, +10 to hit in that turn."},
 	"net_caster": {"branch": "bg_fisherman", "tier": 3, "name": "Net caster", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
-	"tracker": {"branch": "bg_hunter", "tier": 1, "name": "Tracker", "desc": "+5 to hit with bows and crossbows.", "mods": {"ranged_hit": 5}},
-	"clean_kill": {"branch": "bg_hunter", "tier": 3, "name": "Clean kill", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
-	"feller": {"branch": "bg_woodcutter", "tier": 1, "name": "Feller", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
-	"heavy_chop": {"branch": "bg_woodcutter", "tier": 3, "name": "Heavy chop", "desc": "Against their blows, shields defend a quarter less.", "mods": {"shield_cut": 25}},
-	"broad_shoulders": {"branch": "bg_miller", "tier": 1, "name": "Broad shoulders", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
-	"grindstone": {"branch": "bg_miller", "tier": 3, "name": "Grindstone", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"forge_hardened": {"branch": "bg_blacksmith", "tier": 1, "name": "Forge-hardened", "desc": "+1 armor.", "mods": {"armor": 1}},
-	"tempered_arm": {"branch": "bg_blacksmith", "tier": 3, "name": "Tempered arm", "desc": "+2 damage with every blow.", "mods": {"damage": 2}},
-	"watchman": {"branch": "bg_shepherd", "tier": 1, "name": "Long watches", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
-	"wolf_chaser": {"branch": "bg_shepherd", "tier": 3, "name": "Wolf chaser", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
-	"gutter_survivor": {"branch": "bg_rat_catcher", "tier": 1, "name": "Cellar-wise", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
-	"nothing_to_lose": {"branch": "bg_rat_catcher", "tier": 3, "name": "Seen worse", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"light_fingers": {"branch": "bg_thief", "tier": 1, "name": "Light fingers", "desc": "+10 Initiative.", "mods": {"initiative": 10}},
-	"backstab": {"branch": "bg_thief", "tier": 3, "name": "Knife in the crowd", "desc": "+15 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 15}},
-	"ambusher": {"branch": "bg_reaver", "tier": 1, "name": "Ambusher", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
+	"downwind": {"branch": "bg_hunter", "tier": 1, "name": "Downwind", "desc": "+10 to hit with shots while no enemy is within 3 tiles."},
+	"blood_trail": {"branch": "bg_hunter", "tier": 3, "name": "Blood trail", "desc": "+10 to hit against anyone below half of their Health."},
+	"notch_and_fell": {"branch": "bg_woodcutter", "tier": 1, "name": "Notch and fell", "desc": "+2 damage on an enemy they also hit with their last attack."},
+	"clear_the_stand": {"branch": "bg_woodcutter", "tier": 3, "name": "Clear the stand", "desc": "After bringing an enemy down, their weapon's next attack that turn costs 2 less AP."},
+	"sack_hauler": {"branch": "bg_miller", "tier": 1, "name": "Sack-hauler", "desc": "What they wear and hold takes 5 less off their fatigue pool."},
+	"grindstone": {"branch": "bg_miller", "tier": 3, "name": "Grindstone", "desc": "Enemies who start their turn next to them get 3 less fatigue back."},
+	"sharpened_last_night": {"branch": "bg_blacksmith", "tier": 1, "name": "Sharpened last night", "desc": "In the first two rounds of a battle, the whole company does 1 more damage (one blacksmith is enough)."},
+	"used_to_the_heat": {"branch": "bg_blacksmith", "tier": 3, "name": "Used to the heat", "desc": "On a turn begun with more than half of their fatigue spent, +2 damage."},
+	"wolf_chaser": {"branch": "bg_shepherd", "tier": 1, "name": "Wolf chaser", "desc": "+10 Defense against beasts, +3 against everyone else."},
+	"keeps_the_flock": {"branch": "bg_shepherd", "tier": 3, "name": "Keeps the flock", "desc": "Allies next to them who are below half of their Health get +10 Defense."},
+	"cellar_wise": {"branch": "bg_rat_catcher", "tier": 1, "name": "Cellar-wise", "desc": "+5 Defense for each tree, rock, fence or edge of the field beside them, up to +10."},
+	"seen_worse": {"branch": "bg_rat_catcher", "tier": 3, "name": "Seen worse", "desc": "An ally's death never makes them roll to keep their nerve."},
+	"light_fingers": {"branch": "bg_thief", "tier": 1, "name": "Light fingers", "desc": "Whoever they bring down leaves their gear as loot twice as often."},
+	"out_of_the_shadows": {"branch": "bg_thief", "tier": 3, "name": "Out of the shadows", "desc": "+10 to hit and +2 damage against an enemy who has not acted yet this round."},
+	"first_over_the_side": {"branch": "bg_reaver", "tier": 1, "name": "First over the side", "desc": "The first enemy they bring down in a battle steadies every shaken ally."},
 	"fight_dirty": {"branch": "bg_reaver", "tier": 3, "name": "Fight dirty", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
-	"run_for_it": {"branch": "bg_turncloak", "tier": 1, "name": "Run for it", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
-	"old_drills": {"branch": "bg_turncloak", "tier": 3, "name": "Old drills", "desc": "+5 Defense.", "mods": {"defense": 5}},
-	"hold_the_line": {"branch": "bg_watchman", "tier": 1, "name": "Hold the line", "desc": "+5 Defense.", "mods": {"defense": 5}},
-	"shield_drill": {"branch": "bg_watchman", "tier": 3, "name": "Shield drill", "desc": "Their Shield Wall gives 10% more defense.", "mods": {"shield_wall": 10}},
-	"faith": {"branch": "bg_monk", "tier": 1, "name": "Faith", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"calm_mind": {"branch": "bg_monk", "tier": 3, "name": "Calm mind", "desc": "Gains 10% more XP.", "mods": {"xp": 10}},
-	"old_hand": {"branch": "bg_border_veteran", "tier": 1, "name": "Old hand", "desc": "+5 to hit with every attack.", "mods": {"hit": 5}},
-	"seen_it_all": {"branch": "bg_border_veteran", "tier": 3, "name": "Seen it all", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"yard_training": {"branch": "bg_castle_guard", "tier": 1, "name": "Gatehouse drill", "desc": "+3 to hit and +3 Defense.", "mods": {"hit": 3, "defense": 3}},
-	"knightly_bearing": {"branch": "bg_castle_guard", "tier": 3, "name": "Hold the gate", "desc": "Allies next to them get +5 Defense.", "mods": {"guard": 5}},
-	"professional": {"branch": "bg_free_lance", "tier": 1, "name": "Professional", "desc": "+5 to hit and +3 Defense.", "mods": {"hit": 5, "defense": 3}},
-	"killing_stroke": {"branch": "bg_free_lance", "tier": 3, "name": "Killing stroke", "desc": "+2 damage with every blow.", "mods": {"damage": 2}},
-	"grave_calm": {"branch": "bg_barrow_warden", "tier": 1, "name": "Grave calm", "desc": "+15 Resolve.", "mods": {"resolve": 15}},
-	"spade_arm": {"branch": "bg_barrow_warden", "tier": 3, "name": "Spade arm", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
-	"crowd_pleaser": {"branch": "bg_fair_champion", "tier": 1, "name": "Crowd pleaser", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
-	"iron_chin": {"branch": "bg_fair_champion", "tier": 3, "name": "Iron chin", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
-	"silent_step": {"branch": "bg_trapper", "tier": 1, "name": "Silent step", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
+	"run_for_it": {"branch": "bg_turncloak", "tier": 1, "name": "Run for it", "desc": "While fleeing nobody gets a free attack on them, and when they stop they are steady at once, not shaken."},
+	"knows_both_banners": {"branch": "bg_turncloak", "tier": 3, "name": "Knows both banners", "desc": "+8 to hit against bandits and others of the free peoples, +3 against everyone else."},
+	"raises_the_alarm": {"branch": "bg_watchman", "tier": 1, "name": "Raises the alarm", "desc": "In the first round of a battle, every ally gets +10 Initiative."},
+	"halt": {"branch": "bg_watchman", "tier": 3, "name": "Halt!", "desc": "Once between their turns, the first enemy to step next to them must stop there."},
+	"faith": {"branch": "bg_monk", "tier": 1, "name": "Faith", "desc": "Once a battle, a failed roll to keep their nerve is rolled again."},
+	"litany": {"branch": "bg_monk", "tier": 3, "name": "Litany", "desc": "The first ally to be shaken within 3 tiles of them in a battle is steady again at once."},
+	"held_the_marches": {"branch": "bg_border_veteran", "tier": 1, "name": "Held the marches", "desc": "+10 Defense against orcs, +3 against everyone else."},
+	"not_the_same_trick": {"branch": "bg_border_veteran", "tier": 3, "name": "Not the same trick twice", "desc": "Each hit an enemy lands on them gives them +5 Defense and Ranged Def. against that enemy, up to +15, for the rest of the battle."},
+	"gatehouse_drill": {"branch": "bg_castle_guard", "tier": 1, "name": "Gatehouse drill", "desc": "A stance they also held the turn before costs half the AP."},
+	"hold_the_gate": {"branch": "bg_castle_guard", "tier": 3, "name": "Hold the gate", "desc": "+10 Defense while an ally, a tree, a rock or a fence stands on two opposite sides of them."},
+	"paid_by_the_head": {"branch": "bg_free_lance", "tier": 1, "name": "Paid by the head", "desc": "Brings the company 5 gold for every enemy they bring down, unless the company is defeated."},
+	"killing_stroke": {"branch": "bg_free_lance", "tier": 3, "name": "Killing stroke", "desc": "An enemy their weapon's hit would leave with 3 Health or less falls."},
+	"grave_calm": {"branch": "bg_barrow_warden", "tier": 1, "name": "Grave calm", "desc": "No War Cry and no blow at the nerve shakes them."},
+	"lays_them_to_rest": {"branch": "bg_barrow_warden", "tier": 3, "name": "Lays them to rest", "desc": "A quarter more damage against the undead, 1 more against everyone else."},
+	"plays_to_the_crowd": {"branch": "bg_fair_champion", "tier": 1, "name": "Plays to the crowd", "desc": "When they bring an enemy down, allies within 3 tiles get 5 fatigue back."},
+	"iron_chin": {"branch": "bg_fair_champion", "tier": 3, "name": "Iron chin", "desc": "Whatever takes AP from them takes 1 at most."},
+	"hard_to_see": {"branch": "bg_trapper", "tier": 1, "name": "Hard to see", "desc": "Shots from more than 3 tiles away hit them 10% less often."},
 	"snare_setter": {"branch": "bg_trapper", "tier": 3, "name": "Snare setter", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
-	"road_wise": {"branch": "bg_drover", "tier": 1, "name": "Road-wise", "desc": "+5 Initiative.", "mods": {"initiative": 5}},
-	"wagon_guard": {"branch": "bg_drover", "tier": 3, "name": "Wagon guard", "desc": "Allies next to them get +3 Defense.", "mods": {"guard": 3}},
-	"slow_fire": {"branch": "bg_charcoal_burner", "tier": 1, "name": "Slow fire", "desc": "+2 fatigue back each turn.", "mods": {"fatigue_recovery": 2}},
-	"soot_and_sweat": {"branch": "bg_charcoal_burner", "tier": 3, "name": "Soot and sweat", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
-	"pit_prop": {"branch": "bg_tunnel_digger", "tier": 1, "name": "Pit prop", "desc": "+5 Defense.", "mods": {"defense": 5}},
-	"rock_breaker": {"branch": "bg_tunnel_digger", "tier": 3, "name": "Rock breaker", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
-	"standing_watch": {"branch": "bg_stone_keeper", "tier": 1, "name": "Standing watch", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"ward_marks": {"branch": "bg_stone_keeper", "tier": 3, "name": "Ward-marks", "desc": "Allies next to them get +5 Defense.", "mods": {"guard": 5}},
-	"long_pole": {"branch": "bg_bargeman", "tier": 1, "name": "Long pole", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
-	"deck_legs": {"branch": "bg_bargeman", "tier": 3, "name": "Deck legs", "desc": "+5 Defense.", "mods": {"defense": 5}},
-	"grass_sea": {"branch": "bg_steppe_runner", "tier": 1, "name": "Grass sea", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
-	"loose_and_run": {"branch": "bg_steppe_runner", "tier": 3, "name": "Loose and run", "desc": "+5 to hit with bows and crossbows.", "mods": {"ranged_hit": 5}},
-	"high_ledge": {"branch": "bg_cliff_lookout", "tier": 1, "name": "High ledge", "desc": "+5 Ranged Def.", "mods": {"ranged_defense": 5}},
-	"wind_reader": {"branch": "bg_cliff_lookout", "tier": 3, "name": "Wind-reader", "desc": "+5 to hit with bows and crossbows.", "mods": {"ranged_hit": 5}},
-	"pruning_cut": {"branch": "bg_vineyard_hand", "tier": 1, "name": "Pruning cut", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
-	"long_harvest": {"branch": "bg_vineyard_hand", "tier": 3, "name": "Long harvest", "desc": "+2 fatigue back each turn.", "mods": {"fatigue_recovery": 2}},
-	"salt_cured": {"branch": "bg_salt_boiler", "tier": 1, "name": "Salt-cured", "desc": "+1 armor.", "mods": {"armor": 1}},
-	"brine_arm": {"branch": "bg_salt_boiler", "tier": 3, "name": "Brine arm", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
-	"tumbler": {"branch": "bg_mummer", "tier": 1, "name": "Tumbler", "desc": "+10 Initiative.", "mods": {"initiative": 10}},
-	"stage_feint": {"branch": "bg_mummer", "tier": 3, "name": "Stage feint", "desc": "+5 Defense.", "mods": {"defense": 5}},
+	"keeps_them_moving": {"branch": "bg_drover", "tier": 1, "name": "Keeps them moving", "desc": "Allies who start their turn next to them move the first tile free."},
+	"circle_the_wagons": {"branch": "bg_drover", "tier": 3, "name": "Circle the wagons", "desc": "In the first two rounds of a battle, allies next to them get +10 Ranged Def."},
+	"slow_fire": {"branch": "bg_charcoal_burner", "tier": 1, "name": "Slow fire", "desc": "Catch breath gives them 10 more fatigue back."},
+	"smoke_and_soot": {"branch": "bg_charcoal_burner", "tier": 3, "name": "Smoke and soot", "desc": "Enemies next to them hit 5% less often, whoever they strike at."},
+	"pit_prop": {"branch": "bg_tunnel_digger", "tier": 1, "name": "Pit prop", "desc": "Once a battle, a blow that would bring down an ally next to them leaves that ally with 1 Health."},
+	"against_the_wall": {"branch": "bg_tunnel_digger", "tier": 3, "name": "Against the wall", "desc": "+3 damage to an enemy with a rock, a tree, a fence or the edge of the field right behind it."},
+	"standing_stone": {"branch": "bg_stone_keeper", "tier": 1, "name": "Standing stone", "desc": "Each turn they end on the same tile as the last gives +2 Defense and Ranged Def., up to +8, until they leave it."},
+	"ward_marks": {"branch": "bg_stone_keeper", "tier": 3, "name": "Ward-marks", "desc": "The first hit of a weapon on each ally next to them does 2 less damage, once between that ally's turns."},
+	"deck_legs": {"branch": "bg_bargeman", "tier": 1, "name": "Deck legs", "desc": "Nothing pushes them back or swings them round."},
+	"long_pole": {"branch": "bg_bargeman", "tier": 3, "name": "Long pole", "desc": "Once a turn, a hit with a melee weapon that reaches 2 tiles pushes the target one tile back, if the tile is free."},
+	"loose_and_run": {"branch": "bg_steppe_runner", "tier": 1, "name": "Loose and run", "desc": "Once a turn, after a shot, the next two tiles they move cost no AP."},
+	"parting_shot": {"branch": "bg_steppe_runner", "tier": 3, "name": "Parting shot", "desc": "Can shoot at an enemy right next to them, at 10% less to hit."},
+	"calls_the_wind": {"branch": "bg_cliff_lookout", "tier": 1, "name": "Calls the wind", "desc": "Allies' shots hit 5% more often while they are within 3 tiles of them."},
+	"sees_it_coming": {"branch": "bg_cliff_lookout", "tier": 3, "name": "Sees it coming", "desc": "The first shot at them between their turns always misses."},
+	"pruning_cut": {"branch": "bg_vineyard_hand", "tier": 1, "name": "Pruning cut", "desc": "An enemy they hit strikes 5% less surely until the end of its next turn."},
+	"row_by_row": {"branch": "bg_vineyard_hand", "tier": 3, "name": "Row by row", "desc": "Each different enemy they have wounded in the battle gives 1 more damage, up to +4."},
+	"between_fire_and_sun": {"branch": "bg_salt_boiler", "tier": 1, "name": "Between fire and sun", "desc": "Fatigue takes nothing off their Initiative."},
+	"salt_in_the_wound": {"branch": "bg_salt_boiler", "tier": 3, "name": "Salt in the wound", "desc": "An enemy they hit cannot be healed or get any fatigue back until the end of its next turn."},
+	"stage_feint": {"branch": "bg_mummer", "tier": 1, "name": "Stage feint", "desc": "The first blow at them between their turns hits 15% less often."},
+	"tumbler": {"branch": "bg_mummer", "tier": 3, "name": "Tumbler", "desc": "+10 Initiative.", "mods": {"initiative": 10}},
 	"bitter_draught": {"branch": "bg_herbalist", "tier": 1, "name": "Bitter draught", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"soft_spots": {"branch": "bg_herbalist", "tier": 3, "name": "Soft spots", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
+	"nightshade": {"branch": "bg_herbalist", "tier": 3, "name": "Nightshade on the blade", "desc": "Their weapon's hits poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."},
 	# ---- Race skills: three for each playable race, in its own branch
-	"adaptable": {"branch": "race_human", "tier": 1, "name": "Adaptable", "desc": "Gains 10% more XP.", "mods": {"xp": 10}},
-	"stubborn_will": {"branch": "race_human", "tier": 3, "name": "Stubborn will", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
-	"ingenuity": {"branch": "race_human", "tier": 5, "name": "Ingenuity", "desc": "+5 to hit with every attack.", "mods": {"hit": 5}},
-	"stonefoot": {"branch": "race_dwarf", "tier": 1, "name": "Stonefoot", "desc": "+5 Defense.", "mods": {"defense": 5}},
-	"iron_constitution": {"branch": "race_dwarf", "tier": 3, "name": "Iron constitution", "desc": "+10 max Health.", "stats": {"max_hp": 10}},
-	"ancestral_steel": {"branch": "race_dwarf", "tier": 5, "name": "Ancestral steel", "desc": "Their blows ignore 2 points of armor.", "mods": {"pierce": 2}},
-	"keen_eyes": {"branch": "race_elf", "tier": 1, "name": "Keen eyes", "desc": "+5 to hit with bows and crossbows.", "mods": {"ranged_hit": 5}},
-	"light_footed": {"branch": "race_elf", "tier": 3, "name": "Light-footed", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
-	"elder_grace": {"branch": "race_elf", "tier": 5, "name": "Elder grace", "desc": "+15 Initiative.", "mods": {"initiative": 15}},
-	"trample": {"branch": "race_centaur", "tier": 1, "name": "Trample", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
-	"thundering_charge": {"branch": "race_centaur", "tier": 3, "name": "Thundering charge", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
-	"endless_stride": {"branch": "race_centaur", "tier": 5, "name": "Endless stride", "desc": "One more tile each turn costs no AP.", "mods": {"free_steps": 1}},
-	"hollow_bones": {"branch": "race_winged", "tier": 1, "name": "Hollow bones", "desc": "+10 Initiative.", "mods": {"initiative": 10}},
-	"diving_strike": {"branch": "race_winged", "tier": 3, "name": "Diving strike", "desc": "+5 to hit in melee.", "mods": {"melee_hit": 5}},
+	"adaptable": {"branch": "race_human", "tier": 1, "name": "Adaptable", "desc": "What they do in battle teaches them half again as much (practice)."},
+	"gets_back_up": {"branch": "race_human", "tier": 3, "name": "Gets back up", "desc": "Shaken or fleeing, they can pull themselves together at the start of their turn even with an enemy next to them."},
+	"makes_do": {"branch": "race_human", "tier": 5, "name": "Makes do", "desc": "The first action with a wait that they use in a battle is ready again at once."},
+	"stonefoot": {"branch": "race_dwarf", "tier": 1, "name": "Stonefoot", "desc": "On a turn in which they have moved one tile at most, their attacks cost 2 less fatigue."},
+	"iron_constitution": {"branch": "race_dwarf", "tier": 3, "name": "Iron constitution", "desc": "New injuries weigh half as much on them."},
+	"ancestral_steel": {"branch": "race_dwarf", "tier": 5, "name": "Ancestral steel", "desc": "A hit of their weapon never does less than 4 damage, whatever the armor."},
+	"sees_the_opening": {"branch": "race_elf", "tier": 1, "name": "Sees the opening", "desc": "+5 to hit with shots at an enemy who has one of their allies next to it."},
+	"no_twig_snaps": {"branch": "race_elf", "tier": 3, "name": "No twig snaps", "desc": "Once a turn, stepping away from enemies gives them no free attack."},
+	"the_long_war": {"branch": "race_elf", "tier": 5, "name": "The long war", "desc": "From the third round of a battle on, +5 to hit, +5 Defense and +5 Ranged Def."},
+	"endless_stride": {"branch": "race_centaur", "tier": 1, "name": "Endless stride", "desc": "The tiles they move free of AP cost no fatigue either."},
+	"thundering_charge": {"branch": "race_centaur", "tier": 3, "name": "Thundering charge", "desc": "The first attack of a turn does 1 more damage for each tile moved before it, up to +4."},
+	"trample": {"branch": "race_centaur", "tier": 5, "name": "Trample", "desc": "Once a turn, a melee hit after moving 3 tiles or more pushes the target one tile back, and they take its tile."},
+	"hawks_patience": {"branch": "race_winged", "tier": 1, "name": "Hawk's patience", "desc": "Perched on a rock, a fence or crates, +10 Ranged Def. and +5 to hit."},
+	"diving_strike": {"branch": "race_winged", "tier": 3, "name": "Diving strike", "desc": "+4 damage with the first attack after flying over a tree, a rock or a person in the same turn."},
 	"wind_rider": {"branch": "race_winged", "tier": 5, "name": "Wind rider", "desc": "+10 Ranged Def.", "mods": {"ranged_defense": 10}},
 }
 ## The skill "mods" the rules know (a test checks every skill uses only these).
@@ -1968,6 +1972,72 @@ const MOVING_RANGED_DEFENSE := 10
 const WALK_OFF_FATIGUE := 8
 const RAGGED_AP := 1
 const LEAGUE_MOVE_COST := 1
+## Step 18g, the backgrounds and races (first guesses): to hit.
+const PATIENT_HIT := 10
+const DOWNWIND_HIT := 10
+const DOWNWIND_RANGE := 3
+const BLOOD_TRAIL_HIT := 10
+const SHADOWS_HIT := 10
+const SHADOWS_DAMAGE := 2
+const BANNERS_HIT := 8
+const OPENING_HIT := 5
+const LONG_WAR_ROUND := 3
+const LONG_WAR_BONUS := 5
+const PERCH_HIT := 5
+const PERCH_RANGED_DEFENSE := 10
+const WIND_HIT := 5
+const WIND_RANGE := 3
+const PARTING_SHOT_LESS := 10
+const PRUNED_LESS := 5
+const SOOT_LESS := 5
+## Defense. KNOWN_FOE_LITTLE: what a skill against one kind of enemy gives against all the others.
+const KNOWN_FOE_DEFENSE := 10
+const KNOWN_FOE_LITTLE := 3
+const TRICK_DEFENSE := 5
+const TRICK_MAX := 15
+const HARD_TO_SEE := 10
+const HARD_TO_SEE_RANGE := 3
+const WAGONS_DEFENSE := 10
+const WAGONS_ROUNDS := 2
+const FEINT_DEFENSE := 15
+const CELLAR_DEFENSE := 5
+const CELLAR_MAX := 10
+const GATE_DEFENSE := 10
+const FLOCK_DEFENSE := 10
+const STONE_DEFENSE := 2
+const STONE_TURNS := 4
+## Damage.
+const HARVEST_DAMAGE := 2
+const NOTCH_DAMAGE := 2
+const HEAT_DAMAGE := 2
+const WALL_DAMAGE := 3
+const ROWS_MAX := 4
+const CHARGE_MAX := 4
+const DIVE_DAMAGE := 4
+const SHARPENED_ROUNDS := 2
+const REST_DAMAGE := 1.25
+const ANCESTRAL_LEAST := 4
+const KILLING_STROKE := 3
+const WARD_LESS := 2
+const POISON_DAMAGE := 2
+const POISON_TURNS := 2
+## Fatigue, AP, tiles and the rest.
+const DUSK_ROUND := 5
+const DUSK_FATIGUE := 4
+const STONEFOOT_FATIGUE := 2
+const SACK_FATIGUE := 5
+const GRIND_FATIGUE := 3
+const SLOW_FIRE_FATIGUE := 10
+const CROWD_FATIGUE := 5
+const CROWD_RANGE := 3
+const CLEAR_STAND_AP := 2
+const CHIN_AP := 1
+const ALARM_INITIATIVE := 10
+const LOOSE_TILES := 2
+const TRAMPLE_TILES := 3
+const LITANY_RANGE := 3
+const HEAD_GOLD := 5
+const ADAPTABLE_PRACTICE := 1.5
 
 ## Fraction of the price the market pays when buying one of your items.
 const SELL_FACTOR := 0.5

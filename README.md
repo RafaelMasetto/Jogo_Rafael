@@ -499,6 +499,55 @@ two of their skills do the same thing. The skills in bold open an **action** (st
 The tooltips of an attack name each of these that counts and its number; the side panel and the sheet show what lasts (a moving
 target, a back to the wall, scars, a mark); the path's tooltip says who would let nobody past.
 
+**The backgrounds and the races** (step 18g, gone through with the owner one by one: `docs/background_skills.md`): two skills for each
+background and three for each race, always in their people's pool and in nobody else's, none like another. Each makes *this* person
+worth having in the line. (The six marked are the old ones, until 18g-2 brings their actions: the net, playing dead, the
+draught, the dirt, the snare and the Wind rider.)
+
+| Background | Level 2 | Level 4 |
+|---|---|---|
+| Farmer | Dawn to dusk: From the fifth round of a battle on, their attacks cost 4 less fatigue | Harvest swing: Every attack after the first in the same turn does 2 more damage |
+| Fisherman | Patient line: After waiting in a round, +10 to hit in that turn | Net caster: Their free attacks hit 10% more often *(until 18g-2)* |
+| Hunter | Downwind: +10 to hit with shots while no enemy is within 3 tiles | Blood trail: +10 to hit against anyone below half of their Health |
+| Woodcutter | Notch and fell: +2 damage on an enemy they also hit with their last attack | Clear the stand: After bringing an enemy down, their weapon's next attack that turn costs 2 less AP |
+| Miller | Sack-hauler: What they wear and hold takes 5 less off their fatigue pool | Grindstone: Enemies who start their turn next to them get 3 less fatigue back |
+| Blacksmith | Sharpened last night: In the first two rounds of a battle, the whole company does 1 more damage (one blacksmith is enough) | Used to the heat: On a turn begun with more than half of their fatigue spent, +2 damage |
+| Shepherd | Wolf chaser: +10 Defense against beasts, +3 against everyone else | Keeps the flock: Allies next to them who are below half of their Health get +10 Defense |
+| Rat-catcher | Cellar-wise: +5 Defense for each tree, rock, fence or edge of the field beside them, up to +10 | Seen worse: An ally's death never makes them roll to keep their nerve |
+| Thief | Light fingers: Whoever they bring down leaves their gear as loot twice as often | Out of the shadows: +10 to hit and +2 damage against an enemy who has not acted yet this round |
+| Reaver | First over the side: The first enemy they bring down in a battle steadies every shaken ally | Fight dirty: Their blows ignore 1 point of armor *(until 18g-2)* |
+| Turncloak | Run for it: While fleeing nobody gets a free attack on them, and when they stop they are steady at once, not shaken | Knows both banners: +8 to hit against bandits and others of the free peoples, +3 against everyone else |
+| Watchman | Raises the alarm: In the first round of a battle, every ally gets +10 Initiative | Halt!: Once between their turns, the first enemy to step next to them must stop there |
+| Monk | Faith: Once a battle, a failed roll to keep their nerve is rolled again | Litany: The first ally to be shaken within 3 tiles of them in a battle is steady again at once |
+| Border veteran | Held the marches: +10 Defense against orcs, +3 against everyone else | Not the same trick twice: Each hit an enemy lands on them gives them +5 Defense and Ranged Def. against that enemy, up to +15, for the rest of the battle |
+| Castle guard | Gatehouse drill: A stance they also held the turn before costs half the AP | Hold the gate: +10 Defense while an ally, a tree, a rock or a fence stands on two opposite sides of them |
+| Free lance | Paid by the head: Brings the company 5 gold for every enemy they bring down, unless the company is defeated | Killing stroke: An enemy their weapon's hit would leave with 3 Health or less falls |
+| Barrow-warden | Grave calm: No War Cry and no blow at the nerve shakes them | Lays them to rest: A quarter more damage against the undead, 1 more against everyone else |
+| Fair champion | Plays to the crowd: When they bring an enemy down, allies within 3 tiles get 5 fatigue back | Iron chin: Whatever takes AP from them takes 1 at most |
+| Trapper | Hard to see: Shots from more than 3 tiles away hit them 10% less often | Snare setter: Their free attacks hit 10% more often *(until 18g-2)* |
+| Drover | Keeps them moving: Allies who start their turn next to them move the first tile free | Circle the wagons: In the first two rounds of a battle, allies next to them get +10 Ranged Def |
+| Charcoal burner | Slow fire: Catch breath gives them 10 more fatigue back | Smoke and soot: Enemies next to them hit 5% less often, whoever they strike at |
+| Tunnel-digger | Pit prop: Once a battle, a blow that would bring down an ally next to them leaves that ally with 1 Health | Against the wall: +3 damage to an enemy with a rock, a tree, a fence or the edge of the field right behind it |
+| Stone-keeper | Standing stone: Each turn they end on the same tile as the last gives +2 Defense and Ranged Def., up to +8, until they leave it | Ward-marks: The first hit of a weapon on each ally next to them does 2 less damage, once between that ally's turns |
+| Bargeman | Deck legs: Nothing pushes them back or swings them round | Long pole: Once a turn, a hit with a melee weapon that reaches 2 tiles pushes the target one tile back, if the tile is free |
+| Steppe runner | Loose and run: Once a turn, after a shot, the next two tiles they move cost no AP | Parting shot: Can shoot at an enemy right next to them, at 10% less to hit |
+| Cliff lookout | Calls the wind: Allies' shots hit 5% more often while they are within 3 tiles of them | Sees it coming: The first shot at them between their turns always misses |
+| Vineyard hand | Pruning cut: An enemy they hit strikes 5% less surely until the end of its next turn | Row by row: Each different enemy they have wounded in the battle gives 1 more damage, up to +4 |
+| Salt-boiler | Between fire and sun: Fatigue takes nothing off their Initiative | Salt in the wound: An enemy they hit cannot be healed or get any fatigue back until the end of its next turn |
+| Mummer | Stage feint: The first blow at them between their turns hits 15% less often | Tumbler: +10 Initiative *(until 18g-2)* |
+| Herbalist | Bitter draught: +10 Resolve *(until 18g-2)* | Nightshade on the blade: Their weapon's hits poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing |
+
+| Race | Level 2 | Level 4 | Level 6 |
+|---|---|---|---|
+| Human | Adaptable: What they do in battle teaches them half again as much (practice) | Gets back up: Shaken or fleeing, they can pull themselves together at the start of their turn even with an enemy next to them | Makes do: The first action with a wait that they use in a battle is ready again at once |
+| Dwarf | Stonefoot: On a turn in which they have moved one tile at most, their attacks cost 2 less fatigue | Iron constitution: New injuries weigh half as much on them | Ancestral steel: A hit of their weapon never does less than 4 damage, whatever the armor |
+| Elf | Sees the opening: +5 to hit with shots at an enemy who has one of their allies next to it | No twig snaps: Once a turn, stepping away from enemies gives them no free attack | The long war: From the third round of a battle on, +5 to hit, +5 Defense and +5 Ranged Def |
+| Centaur | Endless stride: The tiles they move free of AP cost no fatigue either | Thundering charge: The first attack of a turn does 1 more damage for each tile moved before it, up to +4 | Trample: Once a turn, a melee hit after moving 3 tiles or more pushes the target one tile back, and they take its tile |
+| Winged | Hawk's patience: Perched on a rock, a fence or crates, +10 Ranged Def. and +5 to hit | Diving strike: +4 damage with the first attack after flying over a tree, a rock or a person in the same turn | Wind rider: +10 Ranged Def *(until 18g-2)* |
+
+**Poison** (Nightshade on the blade) is the game's first lasting harm: 2 Health at the start of each of the next two turns, never
+the last one, nothing to the undead; another hit starts it again. The spiders are to use the same rule (`BattleUnit.poison`).
+
 | Armor branches | Works | Level 2 | Level 4 | Level 6 |
 |---|---|---|---|---|
 | Light armor | gambeson, leather or none | Slip aside: +5 Defense and Ranged Def. | Light step: tiles cost no fatigue | Quick reflexes: +15 Initiative |
@@ -728,6 +777,8 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 39 gave the backgrounds and the races skills of their own (step 18g): the points back and a new pool; the Health that
+  five of the old ones gave (Field hand, Iron constitution...) goes with its point.
 - Version 38 gave the roles their branches of eight tiers (step 18f): the points back and a new pool, as the ones before; the
   10 Health Second wind used to give goes with its point (`GameData.OLD_SKILL_STATS`).
 - Version 37 adds the skills that give actions (step 18e): the points back and a new pool, as the ones before.
@@ -1167,7 +1218,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               the wall beside, the one foe, the open guard, the second blow, the AI's feint), two
                               weapons (18d: each action with its own hand's numbers and skills, what follows), the
                               skills' actions (18e: who each is for, the called out, the horn, the AI), the roles (18f: each
-                              skill's number and when it counts, the start of a turn, no two alike)
+                              skill's number and when it counts, the start of a turn, no two alike), the backgrounds and
+                              races (18g: the same, the poison, the nerve, who is stopped and who is not moved)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
@@ -1178,7 +1230,8 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               arrows aimed with a click and asked about friends) and the fighting styles in a third
                               (18c: shoved, pushed off the wall, the wall that stands, swung round, feinted, read; 18d: the
                               other hand, the whirl; 18e: every action of a skill, picked and clicked; 18f: stopped by a miss,
-                              through the gap, the word given, a kill that frightens)
+                              through the gap, the word given, a kill that frightens; 18g: halted, trampled,
+                              poisoned, propped up, paid by the head)
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed, the places' painted pictures)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,

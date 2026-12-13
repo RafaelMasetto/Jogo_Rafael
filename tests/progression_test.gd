@@ -149,15 +149,15 @@ func _test_skill_tree() -> void:
 	# Bonuses follow the gear.
 	var s := Combatant.create("swordsman", Game.rng, false)
 	s.traits = []  # skills alone (a Lucky or Cautious trait would add Defense too)
-	s.skills = ["true_edge", "pit_prop", "dodge", "iron_hide", "quick_reflexes"]
+	s.skills = ["true_edge", "crossed_steel", "dodge", "iron_hide", "quick_reflexes"]
 	s.set_gear("right_hand", "sword")
 	s.set_gear("chest", "chainmail")
 	var armor := s.total_armor()
-	_check(s.skill_active("true_edge") and s.skill_mod("hit") == 5 and s.skill_mod("defense") == 5, "with a sword in chainmail: True edge works, dodge adds no Defense")
+	_check(s.skill_active("true_edge") and s.skill_mod("hit") == 5 and s.skill_mod("defense") == 0, "with a sword in chainmail: True edge works, dodge adds no Defense")
 	_check(s.skill_mod("armor") == 2 and not s.skill_active("dodge"), "iron hide works in chainmail, dodge doesn't")
 	s.set_gear("chest", "leather_armor")
 	_check(s.total_armor() == armor - 3 + 2 - 2, "leather: armor 2 and no iron hide")
-	_check(s.skill_mod("defense") == 10 and s.skill_mod("ranged_defense") == 5, "leather: dodge adds its Defense")
+	_check(s.skill_mod("defense") == 5 and s.skill_mod("ranged_defense") == 5, "leather: dodge adds its Defense")
 	_check(s.current_initiative() == s.initiative + 15, "quick reflexes: +15 Initiative in light armor")
 	s.unequip("chest")
 	_check(s.armor_type() == "light" and s.skill_active("dodge"), "no body armor counts as light")
@@ -1783,13 +1783,39 @@ func _test_more_skills() -> void:
 	m.skill_points = 5
 	_check(m.branch_open("bg_farmer") and m.branch_open("race_dwarf") and m.branch_open("swords"), "a dwarf farmer: farmer, dwarf and basic branches")
 	_check(not m.branch_open("bg_hunter") and not m.branch_open("race_elf"), "but no hunter or elf branches")
-	_check(not m.can_learn_skill("tracker") and m.skill_block_reason("tracker").contains("another background"), "a hunter's skill is not theirs")
+	_check(not m.can_learn_skill("downwind") and m.skill_block_reason("downwind").contains("another background"), "a hunter's skill is not theirs")
 	var hp := m.max_hp
-	_check(m.learn_skill("field_hand") and m.max_hp == hp + 5 and m.hp == m.max_hp, "Field hand: +5 Health, once, healed")
-	_check(m.learn_skill("stonefoot") and m.learn_skill("iron_constitution") and m.max_hp == hp + 15, "Iron constitution: +10 more")
+	_check(m.learn_skill("dawn_to_dusk") and m.learn_skill("stonefoot") and m.learn_skill("iron_constitution") and m.max_hp == hp,
+		"their own skills, learned; since step 18g none of them is a bare number")
+	# Step 18g: what these skills do to the sheet.
 	m.traits = []
-	m.skills.append("calm_mind")
-	_check(m.xp_with_bonus(100) == 110, "Calm mind: 10% more XP")
+	var attack := m.melee_skill
+	m.add_injury("test", "melee_skill", -10, 3.0)
+	_check(m.melee_skill == attack - 5, "Iron constitution: an injury weighs half")
+	m.tick_injuries(10.0)
+	_check(m.melee_skill == attack, "and heals by as much as it took")
+	m.skills = ["sack_hauler"]
+	_check(m.fatigue_penalty() == maxi(0, m.gear_fatigue() - 5), "Sack-hauler: the gear takes 5 less, never below nothing")
+	m.skills = ["slow_fire"]
+	_check(m.catch_breath_recovery() == GameData.CATCH_BREATH_RECOVERY + 10, "Slow fire: 10 more with Catch breath")
+	m.skills = ["adaptable"]
+	m.prowess = {}
+	_check(is_equal_approx(m.practice_mult("resolve"), 1.5), "Adaptable: half again the practice")
+	m.skills = ["parting_shot"]
+	m.set_gear("right_hand", "bow")
+	_check(m.min_range() == 1, "Parting shot: a bow shoots right beside them")
+	m.skills = []
+	_check(m.min_range() == 2, "and not without it")
+	for id in ["paid_by_the_head", "light_fingers", "iron_constitution", "adaptable"]:
+		_check(Combatant.KIT_SKIPS.has(id), "no enemy learns %s" % id)
+	for group in ["calling", "heritage"]:
+		var seen := {}
+		for id in GameData.SKILLS:
+			if ["net_caster", "snare_setter"].has(id):
+				continue  # both the old ones, until 18g-2 gives them the net and the snare
+			if GameData.SKILL_BRANCHES[GameData.skill_branch(id)]["group"] == group:
+				_check(not seen.has(GameData.SKILLS[id]["desc"]), "%s is like no other" % id)
+				seen[GameData.SKILLS[id]["desc"]] = id
 	m.set_gear("right_hand", "greatsword")
 	m.skills.append("sweeping_blows")
 	_check(m.branch_active("two_handed") and m.skill_mod("damage") == 2, "two-handed skills work with a greatsword")
@@ -2004,4 +2030,10 @@ func _test_skill_tree_reset() -> void:
 		"18f: Second wind's Health is taken back with its point")
 	td["skill_tree"] = GameData.SKILL_TREE_VERSION
 	_check(Combatant.from_dict(td).max_hp == tough.max_hp + 10, "only from a save of before")
+	# Step 18g: a skill that is gone takes its Health with it too.
+	td["skill_tree"] = 7
+	td["skills"] = ["field_hand"]
+	td["max_hp"] = tough.max_hp + 5
+	var rested_too := Combatant.from_dict(td)
+	_check(rested_too.max_hp == tough.max_hp and rested_too.skill_points == tough.skill_points + 1, "18g: Field hand's Health goes with its point")
 	_check(back.skills.is_empty() and back.skill_points == 6, "18b: the points of skills that are gone come back too (%d)" % back.skill_points)

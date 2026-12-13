@@ -313,11 +313,10 @@ func _side_text(u: BattleUnit) -> String:
 ## The stats of the side panel and the full sheet, by key (see STAT_ENTRIES), as shown.
 func _stat_values(u: BattleUnit) -> Dictionary:
 	var d := u.data
-	var w := d.weapon()
 	var ap_now := u.ap if u.active else d.max_ap
 	var range_text := str(d.max_range())
-	if int(w["min_range"]) != d.max_range():
-		range_text = "%d-%d" % [w["min_range"], d.max_range()]
+	if d.min_range() != d.max_range():
+		range_text = "%d-%d" % [d.min_range(), d.max_range()]
 	return {
 		"ap": "%d / %d" % [ap_now, d.max_ap],
 		"armor": str(u.armor_now()),
@@ -340,7 +339,7 @@ func fatigue_tip(u: BattleUnit) -> String:
 		return tr("Fatigue: the undead never tire.")
 	var lines: Array = [tr("Fatigue %d of %d: the effort spent this battle. Steps and actions add to it; an action that would take it past the most is greyed out, and at the most they are exhausted and can only catch their breath.") % [u.fatigue, u.max_fatigue]]
 	lines.append(tr("The most, %d: Endurance %d less %d for the gear's fatigue.") % [u.max_fatigue, d.endurance, d.fatigue_penalty()])
-	lines.append(tr("A tile costs %d; %d comes back at the start of each turn, %d more with Catch breath.") % [d.step_fatigue(), d.turn_fatigue_recovery(), GameData.CATCH_BREATH_RECOVERY])
+	lines.append(tr("A tile costs %d; %d comes back at the start of each turn, %d more with Catch breath.") % [d.step_fatigue(), d.turn_fatigue_recovery(), d.catch_breath_recovery()])
 	if d.fatigue_skill_names() != "":  # step 19d
 		lines.append(tr("Their skills change it: %s.") % d.fatigue_skill_names())
 	lines.append(tr("Slows them: half of it comes off their Initiative in the next round's order."))
@@ -378,6 +377,16 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Moving target (+%d Defense, +%d Ranged Def.)") % [GameData.MOVING_DEFENSE, GameData.MOVING_RANGED_DEFENSE])
 	if u.data.hp * 2 < u.data.max_hp and u.data.knows("stubborn"):
 		parts.append(tr("Back to the wall (+%d Defense and Ranged Def.)") % GameData.CORNERED_DEFENSE)
+	if u.stood > 0 and u.cell == u.stone_cell and u.data.knows("standing_stone"):  # step 18g
+		parts.append(tr("Standing stone (+%d to both Defenses)") % (u.stood * GameData.STONE_DEFENSE))
+	if u.heated and u.data.knows("used_to_the_heat"):
+		parts.append(tr("Used to the heat (+%d damage)") % GameData.HEAT_DAMAGE)
+	if u.poison > 0:
+		parts.append(tr("Poisoned: %d Health at the start of their next %d turn(s)") % [GameData.POISON_DAMAGE, u.poison])
+	if u.salted:
+		parts.append(tr("Salt in the wound: no healing and no breath back"))
+	if u.pruned:
+		parts.append(tr("Cut: strikes %d%% less surely") % GameData.PRUNED_LESS)
 	if u.scars > 0:
 		parts.append(tr("Scar tissue (+%d armor)") % u.scars)
 	if u.marked_by != null and is_instance_valid(u.marked_by) and u.marked_by.is_alive():

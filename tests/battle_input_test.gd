@@ -410,6 +410,7 @@ func _test_fighting_styles() -> void:
 	_check(us.ap == 3 and told.call(other.data.display_name) >= blows + 2, "the whirl strikes the one beside with both weapons")
 	await _test_skill_actions(us, other)
 	await _test_role_skills(us, other)
+	await _test_origin_skills(us)
 	_battle.queue_free()
 	await get_tree().process_frame
 
@@ -595,6 +596,120 @@ func _test_role_skills(us: BattleUnit, foe: BattleUnit) -> void:
 		await _battle.use_ability(us, "slash", foe), func(): return not foe.is_alive())
 	_check(us.cooldowns.is_empty() and us.slipping and told.call("Nobody saw") == 1, "nobody saw a thing: the waits over, the way open")
 	_check(comrade.morale != GameData.Morale.STEADY, "and the comrade loses a step")
+
+
+## Step 18g: what the backgrounds' and races' skills do in the middle of a move or a blow.
+func _test_origin_skills(us: BattleUnit) -> void:
+	var foe: BattleUnit = _battle.units.filter(func(u): return u.team == GameData.TEAM_ENEMY)[0]
+	var mate: BattleUnit = _battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER and u != us)[0]
+	var x := 0
+	for u in _battle.units:
+		u.data.skills = []
+		u.data.max_hp = 500
+		u.data.hp = 500
+		u.data.resolve = 60
+		u.ap_penalty = 0
+		u.called_by = null
+		u.marked_by = null
+		u.set_morale(GameData.Morale.STEADY)
+		if not [us, foe, mate].has(u):
+			_place(u, Vector2i(11, x))
+			x += 1
+	var told := func(text: String) -> int: return _battle.hud._log.get_parsed_text().count(text)
+	var ready := func(u: BattleUnit, cell: Vector2i):
+		_place(u, cell)
+		u.ap = 9
+		u.free_steps = 0
+		u.fatigue = 0
+		u.steps_taken = 0
+		u.slipping = false
+		u.cooldowns = {}
+	_place(mate, Vector2i(1, 6))
+	us.data.melee_skill = 300
+	foe.data.melee_skill = -300
+	# Halt!: they stop beside, and walk on the next time.
+	us.data.skills = ["halt"]
+	ready.call(us, Vector2i(4, 2))
+	us.halted = false
+	ready.call(foe, Vector2i(6, 2))
+	await _battle.perform_move(foe, [Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4)])
+	_check(foe.cell == Vector2i(5, 2) and us.halted and told.call("cries halt") == 1, "halt: they stop beside")
+	# The pole pushes from two tiles away, once; the trample takes the tile.
+	us.data.set_gear("right_hand", "spear")
+	us.data.skills = ["long_pole"]
+	us.poled = false
+	await _until(func():
+		ready.call(us, Vector2i(4, 2))
+		ready.call(foe, Vector2i(6, 2))
+		await _battle._resolve_attack(us, foe), func(): return us.poled)
+	_check(foe.cell == Vector2i(7, 2), "the long pole: one tile back, from two away")
+	us.data.set_gear("right_hand", "sword")
+	us.data.skills = ["trample"]
+	us.trampled = false
+	await _until(func():
+		ready.call(us, Vector2i(4, 2))
+		ready.call(foe, Vector2i(5, 2))
+		us.steps_taken = 3
+		await _battle._resolve_attack(us, foe), func(): return us.trampled)
+	_check(foe.cell == Vector2i(6, 2) and us.cell == Vector2i(5, 2), "trample: pushed back, and their tile taken")
+	foe.data.skills = ["deck_legs"]
+	us.data.skills = []
+	await _battle._on_hit_effect(us, foe, "push")
+	_check(foe.cell == Vector2i(6, 2) and told.call("keeps their feet") == 1, "deck legs: not pushed")
+	foe.data.skills = []
+	# What a hit leaves, and the sheet says it.
+	us.data.skills = ["pruning_cut", "salt_in_the_wound", "nightshade"]
+	await _until(func(): await _battle._resolve_attack(us, foe), func(): return foe.poison > 0)
+	var says: String = _battle.hud._stance_text(foe)
+	_check(foe.pruned and foe.salted and says.contains("Poisoned") and says.contains("Salt in the wound") and says.contains("Cut:"), "cut, salted and poisoned, and the sheet says so (%s)" % says)
+	# Killing stroke, and the prop that holds.
+	foe.poison = 0
+	us.data.skills = ["killing_stroke"]
+	var most: int = _battle.damage_range(us, foe).y
+	mate.data.skills = ["pit_prop"]
+	_place(mate, Vector2i(3, 2))
+	ready.call(us, Vector2i(4, 2))
+	ready.call(foe, Vector2i(5, 2))
+	us.data.hp = 1
+	foe.data.melee_skill = 300
+	await _until(func(): await _battle._resolve_attack(foe, us), func(): return mate.prop_used)
+	_check(us.is_alive() and us.data.hp == 1 and told.call("takes the weight") == 1, "the pit prop holds")
+	us.data.hp = 500
+	foe.data.melee_skill = -300
+	# Makes do: the first wait does not begin; the second does.
+	us.data.skills = ["makes_do"]
+	us.data.set_gear("right_hand", "club")
+	us.made_do = false
+	ready.call(us, Vector2i(4, 2))
+	await _battle.use_ability(us, "daze", foe)
+	_check(us.made_do and not us.cooldowns.has("daze"), "makes do: ready again at once")
+	us.ap = 9
+	await _battle.use_ability(us, "daze", foe)
+	_check(us.cooldowns.has("daze"), "once a battle")
+	us.data.set_gear("right_hand", "sword")
+	# A shot, then two free tiles.
+	us.data.set_gear("right_hand", "bow")
+	us.data.ranged_skill = 300
+	us.data.skills = ["loose_and_run"]
+	us.loosed = false
+	ready.call(us, Vector2i(4, 2))
+	ready.call(foe, Vector2i(7, 2))
+	await _battle.use_ability(us, "shoot", foe)
+	_check(us.free_steps == 2 and us.loosed, "loose and run: two free tiles")
+	us.data.set_gear("right_hand", "sword")
+	us.free_steps = 0
+	# The killing stroke, the gold and the first over the side.
+	us.data.skills = ["killing_stroke", "paid_by_the_head", "first_over_the_side"]
+	us.killed = false
+	mate.set_morale(GameData.Morale.SHAKEN)
+	foe.data.hp = most + 1
+	await _until(func():
+		foe.data.hp = most + 1
+		ready.call(us, Vector2i(4, 2))
+		ready.call(foe, Vector2i(5, 2))
+		await _battle._resolve_attack(us, foe), func(): return not foe.is_alive())
+	_check(not foe.is_alive() and _battle._bounty == 5, "a killing stroke, paid by the head")
+	_check(mate.morale == GameData.Morale.STEADY, "first over the side: the shaken take heart")
 
 
 ## Until the battle waits for the player again.

@@ -2233,6 +2233,10 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 	var lair_id: int = pending_battle.get("lair_id", -1)
 	var party_name: String = pending_battle.get("party_name", tr("the warband"))
 	encounter_grace = 0.2
+	var bounty := int(report.get("bounty", 0))  # step 18g: Paid by the head
+	if bounty > 0 and outcome != GameData.Outcome.DEFEAT:
+		gold += bounty
+		add_log(tr("Paid by the head: %d gold.") % bounty)
 	match outcome:
 		GameData.Outcome.VICTORY:
 			battles_won += 1

@@ -184,8 +184,32 @@ there is art. The winged still fly by the armor's fatigue, not by its kind.
 | 9 | Hard to pin: enemies beside them give half the surrounding bonus | Spread the blow: what would break the armor wears the legs and the helmet first | No gap to find: the actions that ignore armor ignore only half of it |
 | 11 | Thin air: once a round, the first blow that hits them is rolled again | At home in anything: in medium armor, the Light and Heavy skills they know work too | The last plate: while half the armor's points are left, no single hit takes more than a quarter of their Health |
 
-To settle then: whether *Soft marks* (bows, against light) and *Heavy bolts* (crossbows, against heavy) count medium, half each in this
-draft; which backgrounds lean to Medium (the free lance wears mail; the woodcutter, the miller, the blacksmith and the
+**Settled with the owner (2026-12-13, when 20a started):**
+- **The table above is taken as it is** (numbers are first guesses, for the balance runs).
+- **New pieces**: the scale coat (medium) and the coat of plates (heavy), and **simple clothing** besides: a very light
+  "armor" with a few points and next to no fatigue (a padded jerkin, a thick tunic), for whoever wears nothing today.
+- **Every weapon has its armor penetration**: the share of its damage that goes through armor to Health (`through` above);
+  bows low, crossbows high. *Soft marks* and *Heavy bolts* change with it: the crossbow skill raises the crossbow's
+  penetration; the bow skill raises the bow's base damage, best against targets with little or no armor left. (No
+  separate rule for medium armor.)
+- **Rooted and 18g's *Deck legs* both stay**: whoever has Deck legs spends the point elsewhere, or keeps their feet in
+  light or medium armor.
+- **Weapons and shields wear down too** (the owner, 2026-12-13): see *Weapons and shields wear*, below.
+
+### Weapons and shields wear *(Claude's draft, 2026-12-13)*
+
+The owner's ask: with armor as a second health, weapons and shields get durability too, worn slowly by use.
+- **Durability points** on every weapon and shield (a sword 60, an axe 50, a dagger 40, a spear 50, two-handed 70, a bow 50,
+  a wooden shield 40, a reinforced one 70: drafts). Beasts' natural weapons never wear.
+- **What wears them**: each attack made wears the weapon 1, and 1 more when it lands on armor that still has points (the
+  harder the armor, the more: plate 2); a shield loses 1 each time a blow at its bearer misses, and 2 for a Shield Wall
+  held through an enemy turn in which it was struck at.
+- **Worn out** (0 points) the piece does not break: a weapon does 25% less damage, a shield gives half its defense, until
+  mended. The sheet and the item's tooltip show "Durability 23 / 60"; below a quarter it shows worn.
+- **Mended** like armor: a little each day on the road, faster in camp, at once and for gold at a smith. Loot comes worn.
+
+The old question was whether *Soft marks* (bows, against light) and *Heavy bolts* (crossbows, against heavy) count medium, half each in this
+draft (answered above); which backgrounds lean to Medium (the free lance wears mail; the woodcutter, the miller, the blacksmith and the
 tunnel-digger lean to Heavy today, in clothes that are light); a new branch makes 21, and old saves get the points back and a new pool, as in
 step 18. *Rooted* and 18g's *Deck legs* do the same: one of them changes, whichever is built last.
 

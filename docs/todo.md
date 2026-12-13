@@ -1724,7 +1724,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       damaged armor kept between battles, mended on the road, at camp and by a smith; damaged loot; a new save
       version; battles kept short by both lowering the armor points and raising weapon damage, a little each (the owner, 2026-12-11), to at most a fifth more blows to kill than today, Health as it is;
       **and the armor branches** (the owner, 2026-12-13): eight tiers for Light and Heavy, and a new **Medium armor** branch
-      beside them (draft in the design, *Light, medium and heavy*);
+      beside them (draft in the design, *Light, medium and heavy*). **Settled with the owner when it started (2026-12-13; in the
+      design)**: the branch table as drafted; a scale coat, a coat of plates and simple clothing; every weapon's armor
+      penetration, Soft marks and Heavy bolts reworked by it; Rooted and Deck legs both stay; weapons and shields wear too.
+      In three parts:
+      - **20a-1. Armor that wears down**: the layers' points, each weapon's penetration and wear of armor, `pierce` and its
+        skills reworked, the bars, sheet and odds, damage kept between battles, mending (road, camp, smith), damaged
+        loot, a new save version, the balance runs (at most a fifth more blows to kill);
+      - **20a-2. Weapons and shields wear** (the design's *Weapons and shields wear*): durability, worn out, mended;
+      - **20a-3. The new pieces and the three armor branches**: scale coat, coat of plates, simple clothing; Light,
+        Medium and Heavy of eight tiers; Soft marks and Heavy bolts reworked; old saves' points back;
     - **20b. Head hits and damage kinds**: a share of blows land on the head (the helmet's layer, +25% damage);
       each weapon a kind (cut, pierce, blunt);
     - **20c. Injuries during battle**: a blow that takes 25%+ of full Health (after the armor) can injure on the

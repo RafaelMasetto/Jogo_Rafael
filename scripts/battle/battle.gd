@@ -418,8 +418,10 @@ func _next_turn() -> void:
 	current.ap = current.data.max_ap
 	current.free_steps = turn_free_steps(current)
 	current.resting = false
-	if current.fatigue > 0:  # step 19c: some breath comes back at the start of each turn (step 19d: Hardy, more)
-		current.add_fatigue(-current.data.turn_fatigue_recovery())
+	if not current.has_waited:  # whoever waited has begun this turn already
+		if current.fatigue > 0:  # step 19c: some breath comes back at the start of each turn (step 19d: Hardy, more)
+			current.add_fatigue(-breath_back(current))
+		_begin_role_turn(current)  # step 18f
 	_second_wind(current)  # step 19d
 	_note_fatigue_turn(current)  # step 19e: for the FATIGUE line at the end
 	if not current.has_waited and not current.is_fleeing() and ahead_of_most(current):
@@ -436,6 +438,8 @@ func _next_turn() -> void:
 	for u in units:
 		if u.horn_by == current:
 			u.horn_by = null
+		if u.marked_by == current:
+			u.marked_by = null  # step 18f
 	if not current.has_waited:
 		current.moved = false  # (who waited has not moved: waiting comes before anything else)
 	if current.rooted:
@@ -444,7 +448,8 @@ func _next_turn() -> void:
 		current.ap = maxi(0, current.ap - current.ap_penalty)
 		hud.log_message(tr("%s is still reeling: %d AP lost.") % [_name_bb(current), current.ap_penalty])
 		current.ap_penalty = 0
-	count_down_cooldowns(current)
+	if not current.has_waited:
+		count_down_cooldowns(current)
 	current.set_active(true)
 	grid.set_active_cell(current.cell)
 	hud.update_queue(current, turn_queue)
@@ -506,6 +511,7 @@ func _end_turn() -> void:
 		return
 	if current != null:
 		current.set_active(false)
+		current.steps_taken = 0  # step 18f
 		if not turn_queue.has(current):
 			current.read_hit = 0  # step 18c
 			current.called_by = null  # step 18e
@@ -745,7 +751,7 @@ func _strike(target: BattleUnit) -> void:
 		parts.append("%s (%d%%)" % [t[0].data.display_name, t[1]])
 	hud.ask(tr("Walk into a free attack?"),
 		tr("On the way to %s, a free attack comes from %s. If it hits, the move stops there and the blow may not happen.") \
-			% [target.data.display_name, ", ".join(parts)],
+			% [target.data.display_name, ", ".join(parts)] + "".join(_hold_lines(threats).map(func(line): return "\n" + line)),
 		tr("Go anyway"), tr("Stay"), _move_and_strike.bind(target, plan))
 
 
@@ -1086,6 +1092,8 @@ func _update_hover() -> void:
 				for t in risk["threats"]:
 					parts.append("%s (%d%%)" % [t[0].data.display_name, t[1]])
 				tip += "\n" + tr("Free attack from: %s\nIf it hits, the move is interrupted.") % ", ".join(parts)
+				for line in _hold_lines(risk["threats"]):
+					tip += "\n" + line
 	grid.set_hover(cell, path, risky)
 	if not area.is_empty():
 		grid.set_area(area)
@@ -1198,8 +1206,15 @@ func _approach_tooltip(attacker: BattleUnit, target: BattleUnit, plan: Dictionar
 		for t in threats:
 			parts.append("%s (%d%%)" % [t[0].data.display_name, t[1]])
 		lines.append(tr("Free attack from: %s\nIf it hits, the move is interrupted.") % ", ".join(parts))
+		lines.append_array(_hold_lines(threats))
 	lines.append(tr("Click (or Enter): walk there and strike."))
 	return "\n".join(lines)
+
+
+## Step 18f: a line for each of those who would stop the move even with a miss (Nobody gets past).
+func _hold_lines(threats: Array) -> Array:
+	return threats.filter(func(t): return holds_fast(t[0])).map(func(t): \
+		return tr("%s lets nobody past: the move stops there even if it misses.") % t[0].data.display_name)
 
 
 func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
@@ -1246,6 +1261,11 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		+ int(attacker.data.act_mod("", "hit")) + dug_in_bonus(attacker, attacker.cell)
 	if skill_hit != 0:
 		lines.append("   " + tr("(skills and traits: %s%%)") % (("+" if skill_hit > 0 else "") + str(skill_hit)))
+	for bonus in role_hits(attacker, target, attacker.cell, ranged):  # step 18f
+		lines.append("   " + tr("(%s: +%d%%)") % [GameData.skill_name(bonus[0]), bonus[1]])
+	if not target.opened:
+		for bonus in role_defenses(target, ranged):
+			lines.append("   " + tr("(%s: −%d%%)") % [GameData.skill_name(bonus[0]), bonus[1]])
 	if target.data.has_shield():
 		if breaks_shield(attacker):
 			lines.append("   " + tr("(%s splits the shield: its defense doesn't count)") % GameData.item_name(attacker.data.gear("right_hand")).to_lower())
@@ -1304,9 +1324,9 @@ func occupied_cells(except: BattleUnit = null) -> Dictionary:
 
 
 ## Can "u" pass through "other"'s tile? Its own side's people step aside (the company and its allies alike);
-## enemies and cargo wagons do not.
+## enemies and cargo wagons do not (step 18f: an enemy does not stop who knows Through the gap).
 func can_pass_through(u: BattleUnit, other: BattleUnit) -> bool:
-	return other != u and other.team == u.team and not other.data.is_object()
+	return other != u and not other.data.is_object() and (other.team == u.team or u.data.knows("through_the_gap"))
 
 
 ## Tiles "u" cannot pass through: the enemies' and the wagons' (see can_pass_through).
@@ -1318,7 +1338,7 @@ func blocking_cells(u: BattleUnit) -> Dictionary:
 	return occ
 
 
-## Tiles "u" can pass through but not stop on: its own side's people.
+## Tiles "u" can pass through but not stop on: its own side's people (and, through the gap, the enemies).
 func ally_cells(u: BattleUnit) -> Dictionary:
 	var occ := {}
 	for other in units:
@@ -1344,7 +1364,7 @@ func turn_free_steps(u: BattleUnit) -> int:
 func move_steps(u: BattleUnit, ap_budget: int, fatigue_reserve := 0) -> int:
 	if u.rooted:
 		return 0  # step 18b: staked to the ground
-	var steps := u.free_steps + floori(maxi(0, ap_budget) / float(GameData.MOVE_COST))
+	var steps := u.free_steps + floori(maxi(0, ap_budget) / float(step_ap(u)))
 	var per := step_fatigue(u)
 	if per > 0 and not u.is_fleeing():
 		steps = mini(steps, floori(maxi(0, u.fatigue_left() - fatigue_reserve) / float(per)))
@@ -1353,22 +1373,35 @@ func move_steps(u: BattleUnit, ap_budget: int, fatigue_reserve := 0) -> int:
 
 ## AP to move "steps" tiles (the first ones are free with the gallop).
 func move_cost(u: BattleUnit, steps: int) -> int:
-	return maxi(0, steps - u.free_steps) * GameData.MOVE_COST
+	return maxi(0, steps - u.free_steps) * step_ap(u)
+
+
+## What a tile costs "u" in AP (step 18f: less with the Seven-league stride).
+func step_ap(u: BattleUnit) -> int:
+	return GameData.LEAGUE_MOVE_COST if u.data.knows("seven_league_stride") else GameData.MOVE_COST
 
 
 func can_pay_step(u: BattleUnit) -> bool:
-	return not u.rooted and (u.free_steps > 0 or u.ap >= GameData.MOVE_COST) and (u.is_fleeing() or can_afford(u, step_fatigue(u)))
+	return not u.rooted and (u.free_steps > 0 or u.ap >= step_ap(u)) and (u.is_fleeing() or can_afford(u, step_fatigue(u)))
 
 
 func _pay_step(u: BattleUnit) -> void:
 	u.moved = true  # step 18b: Dug in counts only for who has not
+	_count_step(u)
 	if u.wall_kept:
 		u.set_shield_wall(false)  # step 18c: The wall stands only where it is
 	if u.free_steps > 0:
 		u.free_steps -= 1
 	else:
-		u.ap -= GameData.MOVE_COST
+		u.ap -= step_ap(u)
 	_spend_fatigue(u, step_fatigue(u))  # step 19c: free tiles are free of AP, not of effort
+
+
+## Step 18f: a tile moved on their own turn, for a Running start and a Moving target.
+func _count_step(u: BattleUnit) -> void:
+	u.steps_taken += 1
+	if u.steps_taken >= GameData.RUN_TILES:
+		u.ran = true
 
 
 # --- fatigue (step 19c, docs/fatigue_and_injuries.md)
@@ -1422,9 +1455,11 @@ func can_afford(u: BattleUnit, cost: int) -> bool:
 	return cost <= 0 or cost <= u.fatigue_left()
 
 
-## The Initiative "u" takes into the next round's order: its own, less a share of the fatigue built up.
+## The Initiative "u" takes into the next round's order: its own, less a share of the fatigue built up (step 18f: more in
+## the first round, Up before dawn).
 func round_initiative_of(u: BattleUnit) -> int:
-	return u.data.current_initiative() - int(u.fatigue * GameData.FATIGUE_INITIATIVE_SHARE)
+	var early := GameData.DAWN_INITIATIVE if round_number <= 1 and u.data.knows("up_before_dawn") else 0
+	return u.data.current_initiative() + early - int(u.fatigue * GameData.FATIGUE_INITIATIVE_SHARE)
 
 
 ## Step 19e: the tally of a team's tiredness (_fatigue_stats), made on first use.
@@ -1534,17 +1569,20 @@ func can_attack(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i) -
 	return reaches(attacker, target.cell, from_cell)
 
 
-## +10% melee hit chance for each other ally next to the target.
+## +10% melee hit chance for each other ally next to the target (+20% for one with Battle sense).
 ## "at_cell": where the target is (or would be); by default, its own tile.
 func surround_bonus(attacker: BattleUnit, target: BattleUnit, at_cell := NO_CELL) -> int:
 	var tcell := target.cell if at_cell == NO_CELL else at_cell
 	var allies := 0
+	var most := 0  # how much the one who counts most counts (Battle sense, step 18f: as two)
 	for dir in BattleGrid.DIRS:
 		var other := unit_at(tcell + dir)
 		if other != null and other != attacker and other.team == attacker.team and not other.is_fleeing() and not other.data.is_object():
-			allies += 1
+			var counts := 2 if other.data.knows("battle_sense") else 1
+			allies += counts
+			most = maxi(most, counts)
 	if target.data.knows("eyes_on_both_sides"):
-		allies = maxi(0, allies - 1)  # step 18d: the second enemy is watched too
+		allies -= most  # step 18d: the second enemy is watched too
 	return allies * 10
 
 
@@ -1576,6 +1614,8 @@ func _chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, at_c
 	chance += int(GameData.ACTIONS.get(action, {}).get("hit", 0)) + int(attacker.data.act_mod(action, "hit"))
 	chance += dug_in_bonus(attacker, from_cell)  # step 18b
 	chance += style_hit(attacker, from_cell)  # step 18c
+	for bonus in role_hits(attacker, target, from_cell, ranged, free):  # step 18f
+		chance += bonus[1]
 	chance += attacker.data.skill_mod("ranged_hit" if ranged else "melee_hit")  # Farsighted, Reckless...
 	if ranged:
 		chance += attacker.data.ranged_skill
@@ -1595,8 +1635,6 @@ func _chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, at_c
 			chance -= GameData.NIMBLE_DODGE
 		if target.data.has_trait("skittish"):
 			chance -= GameData.SKITTISH_DODGE  # step 22a
-		if attacker.data.has_skill("sentinel"):
-			chance += GameData.FREE_ATTACK_SENTINEL
 		chance += attacker.data.skill_mod("free_hit")  # Keep at bay
 	chance -= GameData.MORALE_HIT_PENALTY[attacker.morale]
 	chance += GameData.MORALE_DEFENSE_PENALTY[target.morale]
@@ -1617,6 +1655,8 @@ func target_defense(attacker: BattleUnit, target: BattleUnit, ranged: bool, at_c
 		return 0  # step 18c: a False blow opened its guard
 	var value := target.data.defense(ranged) + trait_position_defense(target, at_cell)  # step 22a
 	value += wall_cover(target, at_cell)  # step 18c
+	for bonus in role_defenses(target, ranged, at_cell):  # step 18f
+		value += bonus[1]
 	if not ranged:
 		value += guard_bonus(target, at_cell)
 		if target.parrying:
@@ -1635,6 +1675,197 @@ func target_defense(attacker: BattleUnit, target: BattleUnit, ranged: bool, at_c
 	if target.shield_wall:
 		value += shield_wall_bonus(target)
 	return value
+
+
+# --- the roles (step 18f)
+
+## What the roles add to this attack's chance: [[skill, %], ...]: the attacker's own Running start (not a free attack's) and
+## measure of the target, an ally's Watchful eye beside them, and an ally who has marked the target (That one first).
+func role_hits(u: BattleUnit, target: BattleUnit, from_cell: Vector2i, ranged: bool, free := false) -> Array:
+	var list: Array = []
+	if not ranged and not free and u.data.knows("running_start") \
+			and u.steps_taken + BattleGrid.manhattan(u.cell, from_cell) >= GameData.RUN_TILES:
+		list.append(["running_start", GameData.RUNNING_START_HIT])
+	if int(u.measures.get(target, 0)) > 0 and u.data.knows("their_measure"):
+		list.append(["their_measure", int(u.measures[target])])
+	var guide := 0
+	for mate in mates_beside(u, from_cell):
+		guide = maxi(guide, mate.data.skill_mod("guide"))
+	if guide > 0:
+		list.append(["watchful_eye", guide])
+	var marker := marker_of(target)
+	if marker != null and marker != u and marker.team == u.team:
+		list.append(["that_one_first", GameData.MARKED_HIT])
+	return list
+
+
+## What the roles add to their defense against a blow or an arrow: [[skill, amount], ...].
+func role_defenses(u: BattleUnit, ranged: bool, at_cell := NO_CELL) -> Array:
+	var list := u.role_defenses(ranged)
+	if not ranged and u.data.knows("wall_of_one"):
+		var more := mini(GameData.WALL_OF_ONE_MAX, (foes_beside(u, at_cell) - 1) * GameData.WALL_OF_ONE)
+		if more > 0:
+			list.append(["wall_of_one", more])
+	return list
+
+
+## What the roles add to a blow's damage, before armor: Brute force, the straggler, First blood. (The hand that strikes is
+## already held, see _damage_after_armor.)
+func role_damage(u: BattleUnit, target: BattleUnit) -> int:
+	var more := 0
+	if u.data.knows("brute_force") and not u.data.weapon()["ranged"]:
+		more += mini(GameData.BRUTE_FORCE_MAX, foes_beside(u))
+	if u.data.knows("straggler") and mates_beside(target).is_empty():
+		more += GameData.STRAGGLER_DAMAGE
+	if u.data.knows("first_blood") and target.data.hp >= target.data.max_hp:
+		more += GameData.FIRST_BLOOD_DAMAGE
+	return more
+
+
+## The people of their own side next to this unit (or to the tile it would be on), still fighting.
+func mates_beside(u: BattleUnit, at_cell := NO_CELL) -> Array:
+	var cell := u.cell if at_cell == NO_CELL else at_cell
+	return units.filter(func(o): return o != u and o.team == u.team and BattleGrid.manhattan(o.cell, cell) == 1 \
+		and o.is_alive() and not o.is_fleeing() and not o.data.is_object())
+
+
+## Who has marked this unit (That one first) and still stands, or null.
+func marker_of(u: BattleUnit) -> BattleUnit:
+	if u.marked_by == null or not is_instance_valid(u.marked_by) or not units.has(u.marked_by) or not u.marked_by.is_alive():
+		return null
+	return u.marked_by
+
+
+## Whether this unit can still stop, even with a miss, someone who steps away from it (Nobody gets past).
+func holds_fast(u: BattleUnit) -> bool:
+	return u.is_alive() and not u.held_fast and u.data.knows("nobody_gets_past")
+
+
+## The Resolve a Steady voice nearby lends them (several do not add up).
+func voice_bonus(u: BattleUnit) -> int:
+	var heard := units.any(func(o): return o != u and o.team == u.team and o.is_alive() and not o.is_fleeing() \
+		and o.data.knows("steady_voice") and BattleGrid.manhattan(o.cell, u.cell) <= GameData.VOICE_RANGE)
+	return GameData.VOICE_RESOLVE if heard else 0
+
+
+## Whether someone next to them keeps them from running (Nobody runs).
+func kept_from_running(u: BattleUnit) -> bool:
+	return mates_beside(u).any(func(o): return o.data.knows("nobody_runs"))
+
+
+## The fatigue that comes back at the start of their turn: their own, and the roles' (In step, Walks it off).
+func breath_back(u: BattleUnit) -> int:
+	var back := u.data.turn_fatigue_recovery()
+	if mates_beside(u).any(func(o): return o.data.knows("in_step")):
+		back += GameData.IN_STEP_FATIGUE
+	if not u.struck and u.data.knows("walks_it_off"):
+		back += GameData.WALK_OFF_FATIGUE
+	return back
+
+
+## What the roles' skills begin anew with each of their turns, and the wound that clots (Clots fast).
+func _begin_role_turn(u: BattleUnit) -> void:
+	u.struck = false
+	u.ran = false
+	u.steps_taken = 0
+	u.rode = false
+	u.held_fast = false
+	u.darted = false
+	u.spoke = false
+	if u.data.knows("clots_fast") and u.data.hp * 2 < u.data.max_hp:
+		u.data.hp += GameData.CLOTS_HEALTH
+		u.queue_redraw()
+		if hud != null:  # the rules' tests run without one
+			_float_text(u, "+%d" % GameData.CLOTS_HEALTH, Color(0.6, 0.9, 0.55))
+			hud.log_message(tr("%s's wounds close: %d Health back.") % [_name_bb(u), GameData.CLOTS_HEALTH])
+
+
+## An attack begins: it has landed on nobody yet (see _after_attack).
+func _begin_attack(u: BattleUnit) -> void:
+	u.struck = true
+	u.landed_on = null
+
+
+## An attack is over: one that hit nobody gives back half of its fatigue (Nothing wasted); one that hit may bring an ally's
+## blow after it (On my word), once a turn.
+func _after_attack(u: BattleUnit, cost: int) -> void:
+	var target := u.landed_on
+	u.landed_on = null
+	if not u.is_alive() or not units.has(u):
+		return
+	if target == null:
+		var back := int(cost * GameData.WASTED_SHARE)
+		if back > 0 and u.data.knows("nothing_wasted"):
+			u.add_fatigue(-back)
+			hud.log_message(tr("%s wastes nothing: %d fatigue back.") % [_name_bb(u), back])
+		return
+	var mate := word_mate(u, target)
+	if mate == null:
+		return
+	u.spoke = true
+	_float_text(u, tr("On my word!"), Color(1.0, 0.85, 0.4), 26.0)
+	hud.log_message(tr("%s gives the word, and %s strikes too.") % [_name_bb(u), _name_bb(mate)])
+	await _blow_with(mate, target, "right_hand", true)
+
+
+## Who strikes at the word (On my word): the ally with a melee weapon next to that enemy who would do most; null for nobody.
+func word_mate(u: BattleUnit, target: BattleUnit) -> BattleUnit:
+	if u.spoke or not u.data.knows("on_my_word") or not units.has(target) or not target.is_alive() or target.team == u.team:
+		return null
+	var best: BattleUnit = null
+	var most := 0.0
+	for o in units:
+		if o == u or o.team != u.team or not exerts_zoc(o) or BattleGrid.manhattan(o.cell, target.cell) != 1:
+			continue
+		var worth := hit_chance(o, target, o.cell, NO_CELL, true) * expected_damage(o, target)
+		if worth > most:
+			most = worth
+			best = o
+	return best
+
+
+## What a role's skill gets from an attack of theirs that hit: the next tile free after a blow (In and out) and the target
+## marked for the others (That one first). From a free attack, the AP a Sentinel takes.
+func _role_on_hit(u: BattleUnit, target: BattleUnit, ranged: bool, free: bool) -> void:
+	if u.team == target.team:
+		return
+	if free:
+		if target.is_alive() and units.has(target) and u.data.knows("sentinel"):
+			_lose_ap(target, GameData.SENTINEL_AP)
+		return
+	if not ranged and not u.darted and u.is_alive() and u.data.knows("in_and_out"):
+		u.darted = true
+		u.free_steps += 1
+	if target.is_alive() and u.data.knows("that_one_first"):
+		target.marked_by = u
+
+
+## What a weapon's hit leaves on whoever took it: the blow ridden (Rides the blow), and a scar (Scar tissue).
+func _role_on_wound(u: BattleUnit) -> void:
+	u.rode = true
+	if u.is_alive() and u.scars < GameData.SCARS_MAX and u.data.knows("scar_tissue"):
+		u.scars += 1
+		u.queue_redraw()
+
+
+## Bringing an enemy down: every wait over, and a clear way out (Nobody saw a thing).
+func _role_on_kill(u: BattleUnit, target: BattleUnit) -> void:
+	if u.team != target.team and u.is_alive() and u.data.knows("nobody_saw"):
+		u.cooldowns.clear()
+		u.slipping = true
+		hud.log_message(tr("Nobody saw %s do it: every action is ready again.") % _name_bb(u))
+
+
+## Has their measure: the next attack on the same enemy hits more often.
+func _take_measure(u: BattleUnit, target: BattleUnit) -> void:
+	if u.data.knows("their_measure"):
+		u.measures[target] = mini(GameData.MEASURE_MAX, int(u.measures.get(target, 0)) + GameData.MEASURE_HIT)
+
+
+## Runs them ragged: a blow that missed them costs whoever swung it.
+func _run_ragged(u: BattleUnit, foe: BattleUnit) -> void:
+	if u.is_alive() and foe.is_alive() and units.has(foe) and u.data.knows("runs_them_ragged"):
+		_lose_ap(foe, GameData.RAGGED_AP)
 
 
 ## Step 18b: what a Parry gives this unit (more with The whole blade).
@@ -1729,6 +1960,7 @@ func _damage_after_armor(attacker: BattleUnit, target: BattleUnit, raw: int, act
 	var d := attacker.data
 	var was := d.hold(action)
 	raw += int(d.act_mod(action, "add")) + d.skill_mod("heavy_damage" if target.data.armor_type() == "heavy" else "light_damage")
+	raw += role_damage(attacker, target)  # step 18f
 	var pierce := d.armor_pierce() + int(d.act_mod(action, "pierce"))
 	var armor := 0 if a.get("ignores_armor", false) else maxi(0, target.armor_now() - pierce)
 	var mult := damage_mult(attacker, target) * (float(a.get("damage", 1.0)) + d.act_mod(action, "damage"))
@@ -1738,6 +1970,8 @@ func _damage_after_armor(attacker: BattleUnit, target: BattleUnit, raw: int, act
 	var dealt := int(round(raw * mult)) - armor
 	if attacker.blow_share != 1.0:
 		dealt = int(round(dealt * attacker.blow_share))  # step 18d: the other hand's free blow
+	if not target.rode and target.data.knows("rides_the_blow"):
+		dealt = int(round(dealt * GameData.RIDES_SHARE))  # step 18f
 	return maxi(1, dealt)
 
 
@@ -1801,7 +2035,7 @@ func path_risk(unit: BattleUnit, path: Array) -> Dictionary:
 			var chance := hit_chance(e, unit, e.cell, from, true)
 			threats.append([e, chance])
 			damage += p_pass * chance / 100.0 * expected_damage(e, unit)
-			p_pass *= 1.0 - chance / 100.0
+			p_pass *= 0.0 if holds_fast(e) else 1.0 - chance / 100.0  # step 18f: Nobody gets past
 		# A Spearwall (17b) strikes whoever steps into its reach, once each.
 		for e in spearwall_threats(unit, from, step):
 			if threats.any(func(t): return t[0] == e):
@@ -1877,7 +2111,7 @@ func enemy_reach_cells(team: int) -> Dictionary:
 		if e.team == team or not e.is_alive() or e.is_fleeing() or e.data.is_object():
 			continue
 		var budget := maxi(0, e.data.max_ap - e.data.attack_ap())
-		var steps := 0 if e.rooted else turn_free_steps(e) + floori(budget / float(GameData.MOVE_COST))
+		var steps := 0 if e.rooted else turn_free_steps(e) + floori(budget / float(step_ap(e)))
 		var standing := grid.flood(e.cell, steps, blocking_cells(e), {}, e.data.can_fly(), ally_cells(e))
 		for y in grid.height:
 			for x in grid.width:
@@ -1911,7 +2145,7 @@ func morale_advantage(team: int) -> int:
 
 ## Chance of passing a morale check (5 to 95%).
 func morale_chance(u: BattleUnit, bonus: int) -> int:
-	var chance := u.data.current_resolve() + bonus + morale_advantage(u.team)
+	var chance := u.data.current_resolve() + bonus + morale_advantage(u.team) + voice_bonus(u)  # step 18f: Steady voice
 	if hears_horn(u):
 		chance += GameData.HORN_RESOLVE  # step 18e
 	if u.data.has_trait("shoulder_to_shoulder") and allies_next_to(u) == 0:
@@ -1938,7 +2172,7 @@ func morale_check(u: BattleUnit, bonus: int) -> void:
 		return  # the undead feel no fear
 	if u.vip and u.morale == GameData.Morale.SHAKEN:
 		return  # a VIP may be shaken, but has nowhere to run
-	if u.morale == GameData.Morale.SHAKEN and u.data.has_skill("fearless"):
+	if u.morale == GameData.Morale.SHAKEN and (u.data.has_skill("fearless") or kept_from_running(u)):
 		return
 	if rng.randi_range(1, 100) <= morale_chance(u, bonus):
 		note_practice(u, "resolve")  # step 22c
@@ -1957,7 +2191,7 @@ func morale_check(u: BattleUnit, bonus: int) -> void:
 func _try_rally(u: BattleUnit) -> void:
 	if u.morale == GameData.Morale.STEADY or not _adjacent_enemies(u, u.cell).is_empty():
 		return
-	var chance := clampi(u.data.current_resolve() / 2 + morale_advantage(u.team), 5, 95)
+	var chance := clampi(u.data.current_resolve() / 2 + morale_advantage(u.team) + voice_bonus(u), 5, 95)
 	if rng.randi_range(1, 100) > chance:
 		return
 	note_practice(u, "resolve")  # step 22c
@@ -1973,24 +2207,26 @@ func _adjacent_enemies(u: BattleUnit, cell: Vector2i) -> Array:
 
 
 ## After a death: the fallen unit's nearby allies check morale (if it was the chief,
-## the whole warband checks); shaken enemies nearby may regain courage.
-func _morale_after_death(dead: BattleUnit) -> void:
+## the whole warband checks); shaken enemies nearby may regain courage. "killer": who brought it down, whose name may
+## frighten those near (They know the name, step 18f).
+func _morale_after_death(dead: BattleUnit, killer: BattleUnit = null) -> void:
 	if dead.data.is_object():
 		return  # a wagon broken open shakes nobody
 	var leader: bool = GameData.KITS.get(dead.data.kit_id, {}).get("leader", false)
 	if leader:
 		hud.log_message("[color=#f0c060]%s[/color]" % tr("The chief has fallen! The warband wavers."))
+	var fear := GameData.NAME_FEAR if killer != null and killer.team != dead.team and killer.data.knows("know_the_name") else 0
 	for u in units.duplicate():
 		if not u.is_alive():
 			continue
 		var near := BattleGrid.manhattan(u.cell, dead.cell) <= GameData.MORALE_RANGE
 		if u.team == dead.team:
 			if leader and u.ally == dead.ally:  # a chief's fall shakes their own warband
-				morale_check(u, GameData.MORALE_BONUS_LEADER_DIED)
+				morale_check(u, GameData.MORALE_BONUS_LEADER_DIED + (fear if near else 0))
 			elif near:
-				morale_check(u, GameData.MORALE_BONUS_ALLY_DIED)
+				morale_check(u, GameData.MORALE_BONUS_ALLY_DIED + fear)
 		elif near and u.morale == GameData.Morale.SHAKEN:
-			if rng.randi_range(1, 100) <= clampi(u.data.current_resolve() + morale_advantage(u.team), 5, 95):
+			if rng.randi_range(1, 100) <= clampi(u.data.current_resolve() + morale_advantage(u.team) + voice_bonus(u), 5, 95):
 				u.set_morale(GameData.Morale.STEADY)
 				_float_text(u, tr("Regained courage!"), Color(0.6, 0.9, 0.55), 26.0)
 
@@ -2034,6 +2270,12 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 				if await free_attack(e, unit):
 					stopped = true
 					break
+				if holds_fast(e) and unit.is_alive():  # step 18f: a miss stops them too, once between its turns
+					e.held_fast = true
+					stopped = true
+					_float_text(e, tr("Nobody gets past!"), Color(0.85, 0.9, 1.0), 26.0)
+					hud.log_message(tr("%s bars the way: %s goes no farther.") % [_name_bb(e), _name_bb(unit)])
+					break
 		if not unit.is_alive() or (stopped and can_land(unit, unit.cell)):
 			break
 		var from_cell := unit.cell
@@ -2059,7 +2301,9 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 
 func perform_attack(attacker: BattleUnit, target: BattleUnit) -> void:
 	attacker.ap -= attacker.data.attack_ap()
-	_spend_fatigue(attacker, blow_fatigue(attacker))  # step 19c
+	var cost := blow_fatigue(attacker)
+	_spend_fatigue(attacker, cost)  # step 19c
+	_begin_attack(attacker)  # step 18f
 	grid.clear_highlights()
 	grid.set_hover(Vector2i(-1, -1), [])
 	grid.set_active_cell(attacker.cell)
@@ -2072,6 +2316,7 @@ func perform_attack(attacker: BattleUnit, target: BattleUnit) -> void:
 		hud.log_message(tr("The swing goes on into %s.") % _name_bb(second))
 		await _resolve_attack(attacker, second, false, GameData.SECOND_FOE_HIT)
 	await _other_hand(attacker, target, "")  # step 18d
+	await _after_attack(attacker, cost)  # step 18f
 	if _ai_turn and attacker == current:
 		for u in units:
 			u.set_highlighted(u == _queue_hover)
@@ -2179,6 +2424,9 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		target.opened = false  # step 18c: the open guard is for one attack
 	var roll := rng.randi_range(1, 100)
 	var hit := roll <= chance
+	_take_measure(attacker, target)  # step 18f
+	if hit and not free:
+		attacker.landed_on = target
 	note_practice(attacker, "ranged_skill" if w["ranged"] else "melee_skill")  # step 22c: a blow swung, hit or miss
 	if not hit:
 		note_practice(target, "ranged_defense" if w["ranged"] else "melee_defense")
@@ -2196,11 +2444,13 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		hud.log_message(tr("%s's %s lands on %s (%d%%, rolled %d).") % [who, GameData.action_name(action).to_lower(), whom, chance, roll])
 		await _on_hit_effect(attacker, target, str(a.get("on_hit", "")))
 		await _style_on_hit(attacker, target, action, free)
+		_role_on_hit(attacker, target, w["ranged"], free)
 	elif hit:
 		var dmg := _damage_after_armor(attacker, target, rng.randi_range(raw.x, raw.y), action)
 		var dealt := mini(dmg, target.data.hp)
 		var heavy := is_heavy_blow(target, dmg)
 		target.data.hp = maxi(0, target.data.hp - dmg)
+		_role_on_wound(target)  # step 18f
 		if dmg > 0 and target.bleeds():
 			grid.add_blood(target.cell, heavy)
 		var foe := attacker.team != target.team  # step 18b: an arrow of their own rain earns them nothing
@@ -2223,8 +2473,9 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		if target.data.hp <= 0:
 			_float_text(target, Loc.tg("Killed!", target.data.is_female()), Color(1.0, 0.3, 0.25), 26.0)
 			hud.log_message("%s [color=#ff8a70]%s[/color]" % [whom, tr("is down!")])
-			await _kill_unit(target)
+			await _kill_unit(target, attacker)
 			_mastery_on_hit(attacker, target, hand)
+			_role_on_hit(attacker, target, w["ranged"], free)
 			await _carry_through(attacker, hand)
 		else:
 			await target.play_hurt(heavy)
@@ -2235,12 +2486,14 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 				morale_check(target, GameData.MORALE_BONUS_WOUNDED)
 			await _on_hit_effect(attacker, target, effect)
 			await _style_on_hit(attacker, target, action, free)
+			_role_on_hit(attacker, target, w["ranged"], free)
 	else:
 		_float_text(target, tr("Miss!"), Color(0.85, 0.85, 0.85))
 		hud.log_message(tr("%s misses %s (%d%%, rolled %d).") % [who, whom, chance, roll])
 		await target.play_dodge()
 		if not w["ranged"]:
 			_read(target)  # step 18c
+			_run_ragged(target, attacker)  # step 18f
 			if not free:
 				await _answer(target, attacker)  # step 18b
 				await _push_back(target, attacker)
@@ -2434,7 +2687,7 @@ func ap_lost(u: BattleUnit, id: String) -> int:
 ## check cannot bring lower (see morale_check).
 func feels_no_fear(u: BattleUnit) -> bool:
 	return u.data.is_fearless() or u.data.is_object() or u.is_fleeing() \
-		or (u.morale == GameData.Morale.SHAKEN and (u.vip or u.data.has_skill("fearless")))
+		or (u.morale == GameData.Morale.SHAKEN and (u.vip or u.data.has_skill("fearless") or kept_from_running(u)))
 
 
 ## The fallen unit leaves the field (the units and the turn order); its body stays where it fell until the end
@@ -2447,8 +2700,10 @@ func lay_down(u: BattleUnit) -> void:
 		u.reparent(corpses)
 
 
-## Removes the fallen unit from the field (lay_down()) and plays its fall.
-func _kill_unit(u: BattleUnit) -> void:
+## Removes the fallen unit from the field (lay_down()) and plays its fall. "killer": who brought it down.
+func _kill_unit(u: BattleUnit, killer: BattleUnit = null) -> void:
+	if killer != null:
+		_role_on_kill(killer, u)  # step 18f
 	lay_down(u)
 	hud.update_queue(current, turn_queue)
 	# The weapon falls from the hand and lies beside the body (16d).
@@ -2460,7 +2715,7 @@ func _kill_unit(u: BattleUnit) -> void:
 			hud.log_message("[color=#ff6a50]%s[/color]" % tr("The wagon is broken open! The cargo is lost."))
 		else:
 			hud.log_message("[color=#ff6a50]%s[/color]" % tr("%s has fallen! The contract is lost.") % u.data.display_name)
-	_morale_after_death(u)
+	_morale_after_death(u, killer)
 
 
 ## A fleeing unit that reached its own edge leaves the battle (alive).
@@ -2884,7 +3139,11 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 	if beat:
 		await _attack_beat(u, target)
 	u.ap -= ability_ap(u, id)
-	_spend_fatigue(u, action_fatigue(u, id))  # step 19c
+	var cost := action_fatigue(u, id)
+	_spend_fatigue(u, cost)  # step 19c
+	var strikes: bool = ["attack", "around", "area"].has(str(a["kind"])) and not a.get("sure", false)
+	if strikes:
+		_begin_attack(u)  # step 18f
 	if a.get("once", false):
 		u.spent.append(id)
 	if a.has("cooldown"):
@@ -2923,6 +3182,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			_sound_the_horn(u)
 		"slip_past":
 			u.moved = true
+			_count_step(u)  # step 18f
 			if u.wall_kept:
 				u.set_shield_wall(false)
 			hud.log_message(tr("%s slips past: nobody finds an opening.") % _name_bb(u))
@@ -2979,11 +3239,18 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 					var gone := through_chance(u, id, target, e) - hit_chance(u, e, u.cell, NO_CELL, false, id)
 					through = await _resolve_attack(u, e, false, gone, id)
 				await _other_hand(u, target, id)  # step 18d
+	if strikes:
+		await _after_attack(u, cost)  # step 18f
 	if beat:
 		for o in units:
 			o.set_highlighted(o == _queue_hover)
 	hud.refresh()
 	await get_tree().create_timer(0.35).timeout
+
+
+## The chance that one of the fallen is found alive (step 18f: better for who is Hard to bury).
+func survive_chance(c: Combatant, outcome: int) -> float:
+	return float((GameData.BURY_CHANCE if c.has_skill("hard_to_bury") else GameData.SURVIVE_CHANCE)[outcome])
 
 
 ## Step 18e: the war horn: every ally hears it (more Resolve until the blower's next turn), and who is shaken or fleeing rolls to
@@ -3006,7 +3273,7 @@ func _sound_the_horn(u: BattleUnit) -> void:
 
 ## Step 18e: the chance that the horn brings one of the shaken or fleeing back a step.
 func horn_chance(o: BattleUnit) -> int:
-	return clampi(o.data.current_resolve() + GameData.HORN_RESOLVE + morale_advantage(o.team), 5, 95)
+	return clampi(o.data.current_resolve() + GameData.HORN_RESOLVE + morale_advantage(o.team) + voice_bonus(o), 5, 95)
 
 
 ## Step 18e: whether this unit still hears a horn (its blower on the field, and not yet at their next turn).
@@ -3054,8 +3321,11 @@ func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
 	target.opened = false  # step 18c
 	var roll := rng.randi_range(1, 100)
 	note_practice(u, "melee_skill")  # step 22c
+	_take_measure(u, target)  # step 18f
 	if roll > chance:
 		note_practice(target, "melee_defense")
+	else:
+		u.landed_on = target
 	_float_text(u, tr("Shield bash!"), Color(0.7, 0.85, 1.0), 26.0)
 	await u.lunge(target.position)
 	u.recover()
@@ -3064,12 +3334,14 @@ func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
 		hud.log_message(tr("%s swings the shield at %s and misses (%d%%, rolled %d).") % [_name_bb(u), _name_bb(target), chance, roll])
 		await target.play_dodge()
 		_read(target)  # step 18c
+		_run_ragged(target, u)  # step 18f
 		await _answer(target, u)  # step 18b
 		await _push_back(target, u)
 		return
 	var dmg := rng.randi_range(GameData.SHIELD_BASH_DAMAGE.x, GameData.SHIELD_BASH_DAMAGE.y)
 	hud.log_message(tr("%s bashes %s with the shield (%d%%, rolled %d): [color=#ff8a70]%d damage[/color].") % [_name_bb(u), _name_bb(target), chance, roll, dmg])
 	await _shield_wound(u, target, dmg)
+	_role_on_hit(u, target, false, false)  # step 18f
 	if not target.is_alive():
 		return
 	await _push(u, target)
@@ -3095,7 +3367,7 @@ func _shield_wound(u: BattleUnit, target: BattleUnit, dmg: int) -> void:
 			_add_xp(u.data, GameData.XP_PER_KILL)
 		_float_text(target, Loc.tg("Killed!", target.data.is_female()), Color(1.0, 0.3, 0.25), 26.0)
 		hud.log_message("%s [color=#ff8a70]%s[/color]" % [_name_bb(target), tr("is down!")])
-		await _kill_unit(target)
+		await _kill_unit(target, u)
 		return
 	await target.play_hurt()
 
@@ -3300,7 +3572,7 @@ func _check_battle_end() -> bool:
 		var merc: Combatant = c
 		if merc.hp > 0:
 			continue
-		if rng.randf() < float(GameData.SURVIVE_CHANCE[_outcome]):
+		if rng.randf() < survive_chance(merc, _outcome):
 			merc.hp = 1
 			var injury := merc.add_random_injury(rng)
 			_injured.append(merc.display_name)

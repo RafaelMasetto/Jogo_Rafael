@@ -56,6 +56,22 @@ var heels := false
 var called_by: BattleUnit = null
 var horn_by: BattleUnit = null
 var bound := false
+## Step 18f, the roles' skills. From the start of each of its turns to the next: whether it has moved RUN_TILES (Moving
+## target), ridden a blow (Rides the blow), stopped someone with a miss (Nobody gets past), got its free tile (In and out),
+## given the word (On my word) and struck at anyone (Walks it off). The tiles moved this turn (Running start). Whom the
+## attack under way has hit last. For the battle: what it has learned of each enemy (Has their measure: BattleUnit -> % to
+## hit) and its scars (Scar tissue: armor). Who has marked it for the others, until their next turn (That one first).
+var ran := false
+var rode := false
+var held_fast := false
+var darted := false
+var spoke := false
+var struck := false
+var steps_taken := 0
+var landed_on: BattleUnit = null
+var measures := {}
+var scars := 0
+var marked_by: BattleUnit = null
 ## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
 var blow_share := 1.0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
@@ -229,9 +245,20 @@ func stance() -> String:
 	return "spearwall" if spearwall else ""
 
 
-## Step 18b: its armor in this battle, less what dents have taken off (Dent the plate).
+## Step 18b: its armor in this battle, less what dents have taken off (Dent the plate); step 18f: with its scars.
 func armor_now() -> int:
-	return maxi(0, data.total_armor() - dents)
+	return maxi(0, data.total_armor() + scars - dents)
+
+
+## Step 18f: the defense its roles' skills give it whatever stands around it: [[skill, amount], ...] (Battle.role_defenses
+## adds what depends on the enemies beside it).
+func role_defenses(ranged: bool) -> Array:
+	var list: Array = []
+	if data.hp * 2 < data.max_hp and data.knows("stubborn"):
+		list.append(["stubborn", GameData.CORNERED_DEFENSE])
+	if ran and data.knows("moving_target"):
+		list.append(["moving_target", GameData.MOVING_RANGED_DEFENSE if ranged else GameData.MOVING_DEFENSE])
+	return list
 
 
 ## Step 18b: what its shield adds to its defense in this battle: half once split (Make kindling).

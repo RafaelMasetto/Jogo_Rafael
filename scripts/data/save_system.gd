@@ -74,7 +74,9 @@ extends RefCounted
 ## 18d, GameData.SKILL_TREE_VERSION 5): every skill point back and a new pool, as v34. Whoever comes back without the skill
 ## for the weapon in their left hand finds it in the stash.
 ## v37: the skills that give actions (step 18e, GameData.SKILL_TREE_VERSION 6): every skill point back and a new pool.
-const SAVE_VERSION := 37
+## v38: the roles' branches of eight tiers (step 18f, GameData.SKILL_TREE_VERSION 7): every skill point back and a new pool;
+## the Health Second wind gave before is taken back (GameData.OLD_SKILL_STATS).
+const SAVE_VERSION := 38
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

@@ -409,6 +409,7 @@ func _test_fighting_styles() -> void:
 	await _battle.use_ability(us, "whirl_of_steel")
 	_check(us.ap == 3 and told.call(other.data.display_name) >= blows + 2, "the whirl strikes the one beside with both weapons")
 	await _test_skill_actions(us, other)
+	await _test_role_skills(us, other)
 	_battle.queue_free()
 	await get_tree().process_frame
 
@@ -487,6 +488,113 @@ func _test_skill_actions(us: BattleUnit, foe: BattleUnit) -> void:
 		us.fatigue = 0
 		await _battle.use_ability(us, "war_cry"), func(): return foe.morale != GameData.Morale.STEADY)
 	_check(foe.morale == GameData.Morale.SHAKEN and us.morale == GameData.Morale.STEADY, "the War Cry shakes the enemy, not its own")
+
+
+## Step 18f: what the roles' skills do in the middle of a move or a blow.
+func _test_role_skills(us: BattleUnit, foe: BattleUnit) -> void:
+	var mate: BattleUnit = _battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER and u != us)[0]
+	var x := 0
+	for u in _battle.units:  # everyone else out of the way
+		if u != us and u != foe and u != mate:
+			_place(u, Vector2i(11, x))
+			x += 1
+	for u in [us, foe, mate]:
+		u.data.skills = []
+		u.data.max_hp = 500
+		u.data.hp = 500
+		u.data.melee_skill = 60
+		u.data.set_gear("left_hand", "")
+		u.data.set_gear("right_hand", "sword")
+		u.set_morale(GameData.Morale.STEADY)
+		u.called_by = null
+		u.ap_penalty = 0
+		u.rooted = false
+		u.slipping = false
+		u.heels = false
+	var told := func(text: String) -> int: return _battle.hud._log.get_parsed_text().count(text)
+	var ready := func(u: BattleUnit, cell: Vector2i):
+		_place(u, cell)
+		u.ap = 9
+		u.free_steps = 0
+		u.fatigue = 0
+		u.slipping = false
+		u.cooldowns = {}
+	_battle.state = Battle.State.BUSY
+	_place(mate, Vector2i(1, 6))
+
+	# Nobody gets past: a miss stops them too, once.
+	us.data.skills = ["nobody_gets_past"]
+	us.data.melee_skill = -300
+	await _until(func():
+		us.held_fast = false
+		ready.call(us, Vector2i(4, 2))
+		ready.call(foe, Vector2i(5, 2))
+		await _battle.perform_move(foe, [Vector2i(6, 2), Vector2i(7, 2)]), func(): return us.held_fast)
+	_check(us.held_fast and foe.cell == Vector2i(5, 2) and told.call("bars the way") == 1, "nobody gets past: stopped by a miss")
+	await _until(func():
+		ready.call(foe, Vector2i(5, 2))
+		await _battle.perform_move(foe, [Vector2i(6, 2), Vector2i(7, 2)]), func(): return foe.cell == Vector2i(7, 2))
+	_check(foe.cell == Vector2i(7, 2) and told.call("bars the way") == 1, "only once: then a miss lets them go")
+	# Through the gap: past the enemy, whose free attacks miss, two tiles on; the seven-league stride pays 1 AP each.
+	us.data.skills = ["through_the_gap", "seven_league_stride"]
+	foe.data.melee_skill = -300
+	await _until(func():
+		ready.call(us, Vector2i(4, 2))
+		ready.call(foe, Vector2i(5, 2))
+		await _battle.perform_move(us, [Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2)]), func(): return us.cell == Vector2i(7, 2))
+	_check(us.cell == Vector2i(7, 2) and foe.cell == Vector2i(5, 2) and us.ap == 6, "through the gap, 1 AP a tile")
+	# Runs them ragged: their miss costs them 1 AP. Sentinel: a free attack that hits costs 2.
+	us.data.skills = ["runs_them_ragged"]
+	ready.call(us, Vector2i(4, 2))
+	foe.ap_penalty = 0
+	await _until(func(): await _battle._resolve_attack(foe, us), func(): return foe.ap_penalty > 0)
+	_check(foe.ap_penalty == 1, "runs them ragged: 1 AP for the miss")
+	us.data.skills = ["sentinel", "scar_tissue", "rides_the_blow"]
+	us.data.melee_skill = 300
+	foe.ap_penalty = 0
+	await _until(func(): await _battle.free_attack(us, foe), func(): return foe.ap_penalty > 0)
+	_check(foe.ap_penalty == 2, "sentinel: 2 AP off whoever it catches")
+	foe.ap_penalty = 0
+	# Wounds that toughen.
+	us.scars = 0
+	us.rode = false
+	foe.data.melee_skill = 300
+	await _until(func(): await _battle._resolve_attack(foe, us), func(): return us.scars > 0)
+	_check(us.rode and us.scars == 1 and _battle.hud._stance_text(us).contains("Scar tissue (+1 armor)"), "a hit ridden, and a scar the sheet shows")
+	us.data.hp = 500
+	# Nothing wasted: half of a miss's fatigue back, and only of a miss's.
+	us.data.skills = ["nothing_wasted"]
+	us.data.melee_skill = -300
+	await _until(func():
+		ready.call(us, Vector2i(4, 2))
+		ready.call(foe, Vector2i(5, 2))
+		await _battle.use_ability(us, "slash", foe), func(): return told.call("wastes nothing") > 0)
+	_check(us.fatigue == 5, "nothing wasted: 5 of 10 back (%d)" % us.fatigue)
+	# On my word: the friend beside the enemy strikes too, once a turn; the enemy is marked for them.
+	us.data.skills = ["on_my_word", "that_one_first"]
+	us.data.melee_skill = 300
+	_place(mate, Vector2i(5, 3))
+	us.spoke = false
+	await _until(func():
+		ready.call(us, Vector2i(4, 2))
+		await _battle.use_ability(us, "slash", foe), func(): return us.spoke)
+	_check(us.spoke and told.call("gives the word") == 1 and foe.marked_by == us, "on my word: the friend strikes too, and the enemy is marked")
+	await _battle.use_ability(us, "slash", foe)
+	_check(told.call("gives the word") == 1, "once a turn")
+	# They know the name, nobody saw a thing: a kill frightens the comrades beside, ends the waits and opens the way.
+	var comrade: BattleUnit = _battle.units.filter(func(u): return u.team == GameData.TEAM_ENEMY and u != foe)[0]
+	_place(comrade, Vector2i(6, 2))
+	comrade.data.resolve = -200
+	comrade.set_morale(GameData.Morale.STEADY)
+	us.data.skills = ["know_the_name", "nobody_saw"]
+	foe.data.hp = 1
+	await _until(func():
+		ready.call(us, Vector2i(4, 2))
+		us.cooldowns = {"parry": 2}
+		comrade.set_morale(GameData.Morale.STEADY)
+		await _battle.use_ability(us, "slash", foe), func(): return not foe.is_alive())
+	_check(us.cooldowns.is_empty() and us.slipping and told.call("Nobody saw") == 1, "nobody saw a thing: the waits over, the way open")
+	_check(comrade.morale != GameData.Morale.STEADY, "and the comrade loses a step")
 
 
 ## Until the battle waits for the player again.

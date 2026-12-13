@@ -47,6 +47,8 @@ func _ready() -> void:
 	_test_fighting_styles()
 	_test_two_weapons()
 	_test_skill_actions()
+	_test_role_skills()
+	_test_role_turns()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -327,11 +329,7 @@ func _test_shields() -> void:
 		"the wooden shield's fatigue (6) comes back to the pool")
 	c.set_gear("right_hand", "war_axe")
 	c.skills.append("brute_force")
-	_check(c.attack_ap() == int(GameData.WEAPONS["war_axe"]["ap"]) - 1, "brute force: two-handed weapons cost 1 AP less")
-	c.set_gear("right_hand", "axe")
-	_check(c.attack_ap() == int(GameData.WEAPONS["axe"]["ap"]), "brute force does not apply to a one-handed weapon")
-	c.set_gear("right_hand", "bow")
-	_check(c.attack_ap() == int(GameData.WEAPONS["bow"]["ap"]), "brute force does not apply to a bow")
+	_check(c.attack_ap() == int(GameData.WEAPONS["war_axe"]["ap"]), "brute force makes nothing cheaper since step 18f")
 
 
 # ------------------------------------------------------------------ skills
@@ -363,7 +361,6 @@ func _test_skill_tree_in_battle() -> void:
 	_check(hero.data.attack_ap() == int(GameData.WEAPONS["spear"]["ap"]), "sword skills do nothing with a spear")
 	hero.data.set_gear("right_hand", "dagger")
 	hero.data.skills.append("quick_stab")
-	hero.data.skills.append("brute_force")
 	_check(hero.data.attack_ap() == GameData.MIN_ATTACK_AP, "quick stab: a dagger attack costs 2 AP, never less")
 	hero.data.skills = []
 	hero.data.set_gear("right_hand", "sword")
@@ -416,12 +413,15 @@ func _test_skill_tree_in_battle() -> void:
 	hero.set_shield_wall(false)
 	hero.data.skills = []
 
-	# Light step: 1 free tile each turn, only in light armor.
+	# Sprinter: 1 free tile each turn. Light step: tiles with no fatigue, only in light armor (step 18f).
+	hero.data.skills.append("sprinter")
+	_check(b.turn_free_steps(hero) == 1, "sprinter: 1 free tile")
+	hero.data.skills = []
 	hero.data.set_gear("chest", "leather_armor")
 	hero.data.skills.append("light_step")
-	_check(b.turn_free_steps(hero) == 1, "light step: 1 free tile in leather")
+	_check(b.step_fatigue(hero) == 0 and b.turn_free_steps(hero) == 0, "light step: no fatigue for a tile in leather, and no free AP")
 	hero.data.set_gear("chest", "chainmail")
-	_check(b.turn_free_steps(hero) == 0, "light step does nothing in chainmail")
+	_check(b.step_fatigue(hero) == GameData.STEP_FATIGUE, "light step does nothing in chainmail")
 	hero.data.skills = []
 
 	# Unyielding: Resolve for morale checks in heavy armor.
@@ -532,11 +532,8 @@ func _test_skills() -> void:
 	runner.data.skills.append("fleet_footed")
 	_check(b.hit_chance(watcher, runner, watcher.cell, Battle.NO_CELL, true) == normal - GameData.FREE_ATTACK_DODGE, "fleet-footed: free attacks hit less often")
 	_check(b.hit_chance(watcher, runner, watcher.cell) == normal, "fleet-footed does not apply to a regular attack")
-	watcher.data.skills.append("sentinel")
-	_check(b.hit_chance(watcher, runner, watcher.cell, Battle.NO_CELL, true) == normal - GameData.FREE_ATTACK_DODGE + GameData.FREE_ATTACK_SENTINEL,
-		"sentinel: free attacks hit more often")
 	var risk := b.path_risk(runner, [Vector2i(7, 5)])
-	_check(risk["threats"][0][1] == normal - GameData.FREE_ATTACK_DODGE + GameData.FREE_ATTACK_SENTINEL, "the path preview uses the free attack skills")
+	_check(risk["threats"][0][1] == normal - GameData.FREE_ATTACK_DODGE, "the path preview uses the free attack skills")
 
 	watcher.data.skills.append("executioner")
 	var full_dmg := b.damage_range(watcher, runner)
@@ -2270,3 +2267,205 @@ func _test_skill_actions() -> void:
 	_check(ai.action_score(u, foe, "call_them_out") > 0.0, "it calls a foe off a friend in a worse state")
 	other.data.hp = 40
 	_check(ai.action_score(u, foe, "call_them_out") == 0.0, "not off one who is not")
+
+
+## Step 18f: the numbers the roles' skills change: to hit, defense, damage, AP, morale. (What happens in the middle of a blow or
+## a move is played in the battle input test.)
+func _test_role_skills() -> void:
+	var b := _make_battle()
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	var plain := b.hit_chance(u, foe, u.cell)
+	var struck := b.hit_chance(foe, u, foe.cell)
+
+	# No two skills of the basic branches do the same thing with numbers alone.
+	var seen := {}
+	for id in GameData.SKILLS:
+		var branch: Dictionary = GameData.SKILL_BRANCHES[GameData.skill_branch(id)]
+		if branch["group"] != "roles":
+			continue
+		for field in ["mods", "stats", "acts"]:
+			if GameData.SKILLS[id].has(field):
+				var what := str(GameData.SKILLS[id][field])
+				_check(not seen.has(what), "%s does not copy %s" % [id, seen.get(what, "")])
+				seen[what] = id
+		_check(not seen.has(GameData.SKILLS[id]["desc"]), "%s has words of its own" % id)
+		seen[GameData.SKILLS[id]["desc"]] = id
+
+	# Vanguard.
+	u.data.skills = ["wall_of_one"]
+	_check(b.hit_chance(foe, u, foe.cell) == struck, "a wall of one: nothing for one enemy")
+	var second := _armed(b, GameData.TEAM_ENEMY, Vector2i(4, 2), "sword")
+	var two := b.hit_chance(foe, u, foe.cell)
+	u.data.skills = []
+	_check(b.hit_chance(foe, u, foe.cell) == two + 3, "a wall of one: +3 for the second")
+	u.data.skills = ["brute_force"]
+	var bare := u.data.weapon_damage()
+	_check(b.damage_range(u, foe) == bare + Vector2i(2, 2), "brute force: +1 damage for each of two")
+	u.data.set_gear("right_hand", "bow")
+	_check(b.damage_range(u, foe) == u.data.weapon_damage(), "brute force: not with a bow")
+	u.data.set_gear("right_hand", "sword")
+	u.data.skills = []
+	var whole := b.damage_range(foe, u)
+	u.data.skills = ["rides_the_blow"]
+	_check(b.damage_range(foe, u).y == roundi(whole.y * 2.0 / 3.0), "rides the blow: a third less")
+	u.rode = true
+	_check(b.damage_range(foe, u) == whole, "only the first one")
+	u.rode = false
+	u.data.skills = ["nobody_gets_past"]
+	var risk := b.path_risk(foe, [Vector2i(6, 3)])
+	_check(is_zero_approx(risk["p_pass"]) and b._hold_lines(risk["threats"]).size() == 1, "nobody gets past: the preview and the AI know")
+	u.held_fast = true
+	_check(b.path_risk(foe, [Vector2i(6, 3)])["p_pass"] > 0.0, "once between their turns")
+	b.units.erase(second)
+
+	# Skirmisher.
+	u.data.skills = ["running_start"]
+	_check(b.hit_chance(u, foe, u.cell) == plain, "running start: not standing still")
+	u.steps_taken = 2
+	_check(b.hit_chance(u, foe, u.cell) == plain + 10, "after two tiles +10")
+	_check(b.hit_chance(u, foe, u.cell, Battle.NO_CELL, true) == plain, "not for a free attack")
+	u.steps_taken = 0
+	_check(b.hit_chance(u, foe, Vector2i(5, 2)) == plain + 10, "the plan of a walk counts its tiles")
+	u.data.skills = ["straggler"]
+	_check(b.damage_range(u, foe) == bare + Vector2i(3, 3), "the straggler: +3 against one alone")
+	var friend := _armed(b, GameData.TEAM_ENEMY, Vector2i(6, 3), "sword")
+	_check(b.damage_range(u, foe) == bare, "not with a friend of theirs beside")
+	b.units.erase(friend)
+	u.data.skills = ["first_blood"]
+	_check(b.damage_range(u, foe) == bare + Vector2i(4, 4), "first blood: +4 at full Health")
+	foe.data.hp -= 1
+	_check(b.damage_range(u, foe) == bare, "not once hurt")
+	foe.data.hp += 1
+
+	# Veteran.
+	u.data.skills = ["up_before_dawn"]
+	b.round_number = 1
+	_check(b.round_initiative_of(u) == u.data.current_initiative() + 30, "up before dawn: +30 in the first round")
+	b.round_number = 2
+	_check(b.round_initiative_of(u) == u.data.current_initiative(), "and only then")
+	u.data.skills = ["their_measure"]
+	for i in 5:
+		b._take_measure(u, foe)
+	_check(b.hit_chance(u, foe, u.cell) == plain + 15, "has their measure: up to +15")
+	_check(b.hit_chance(foe, u, foe.cell) == struck, "theirs alone")
+	u.data.skills = ["practised_arm"]
+	_check(u.data.weapon_damage() == Vector2i(ceili((bare.x + bare.y) / 2.0), bare.y), "practised arm: from the middle up")
+
+	# Survivor.
+	u.data.skills = ["stubborn"]
+	_check(b.hit_chance(foe, u, foe.cell) == struck, "back to the wall: not at full Health")
+	u.data.hp = 19
+	_check(b.hit_chance(foe, u, foe.cell) == struck - 10 and u.role_defenses(true) == [["stubborn", 10]], "below half: +10 against blows and arrows")
+	u.data.hp = 40
+	u.data.skills = ["scar_tissue"]
+	var armor := u.armor_now()
+	for i in 5:
+		b._role_on_wound(u)
+	_check(u.armor_now() == armor + 3, "scar tissue: +1 armor a hit, up to 3")
+	u.scars = 0
+	u.data.skills = ["hard_to_bury"]
+	_check(is_equal_approx(b.survive_chance(u.data, GameData.Outcome.VICTORY), 1.0) and is_equal_approx(b.survive_chance(u.data, GameData.Outcome.RETREAT), 0.5)
+		and is_zero_approx(b.survive_chance(u.data, GameData.Outcome.DEFEAT)), "hard to bury: always after a victory, half the time after a retreat")
+	_check(is_equal_approx(b.survive_chance(foe.data, GameData.Outcome.VICTORY), 0.5), "the others as ever")
+	_check(Combatant.KIT_SKIPS.has("hard_to_bury"), "no enemy learns it")
+
+	# Leadership.
+	u.data.skills = []
+	var mate := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 2), "sword")
+	plain = b.hit_chance(u, foe, u.cell)
+	mate.data.skills = ["watchful_eye"]
+	_check(b.hit_chance(u, foe, u.cell) == plain + 5, "watchful eye: the one beside hits more often")
+	_check(b.hit_chance(u, foe, u.cell) - b.hit_chance(u, foe, Vector2i(5, 4)) == 5, "from a tile away from them it does not count")
+	var nerve := b.morale_chance(u, 0)
+	mate.data.skills = ["steady_voice"]
+	_check(b.morale_chance(u, 0) == nerve + 10, "steady voice: +10 on the roll")
+	mate.cell = Vector2i(0, 3)
+	_check(b.voice_bonus(u) == 0, "not four tiles away")
+	mate.cell = Vector2i(5, 2)
+	mate.data.skills = []
+	_check(b.surround_bonus(u, foe) == 10, "one beside the enemy: +10")
+	mate.data.skills = ["battle_sense"]
+	_check(b.surround_bonus(u, foe) == 20 and b.surround_bonus(mate, foe) == 10, "battle sense: they count as two, for the others")
+	foe.data.set_gear("left_hand", "axe")
+	foe.data.skills = ["eyes_on_both_sides"]
+	_check(b.surround_bonus(u, foe) == 0, "eyes on both sides watch the one who counts as two")
+	foe.data.set_gear("left_hand", "")
+	foe.data.skills = []
+	mate.data.skills = ["nobody_runs"]
+	mate.cell = Vector2i(4, 2)
+	u.set_morale(GameData.Morale.SHAKEN)
+	b.morale_check(u, -500)
+	_check(u.morale == GameData.Morale.SHAKEN and b.feels_no_fear(u), "nobody runs: at worst shaken beside them")
+	u.set_morale(GameData.Morale.STEADY)
+	mate.data.skills = []
+	plain = b.hit_chance(mate, foe, mate.cell)
+	foe.marked_by = u
+	_check(b.hit_chance(mate, foe, mate.cell) == plain + 10, "that one first: +10 for the others")
+	_check(b.role_hits(u, foe, u.cell, false).is_empty(), "not for who marked it")
+	foe.marked_by = null
+	u.data.skills = ["on_my_word"]
+	mate.cell = Vector2i(5, 2)
+	_check(b.word_mate(u, foe) == mate, "on my word: the ally beside the enemy strikes")
+	mate.data.set_gear("right_hand", "bow")
+	_check(b.word_mate(u, foe) == null, "not an archer")
+	mate.data.set_gear("right_hand", "sword")
+	u.spoke = true
+	_check(b.word_mate(u, foe) == null, "once a turn")
+
+	# On the move.
+	u.data.skills = ["seven_league_stride"]
+	u.ap = 5
+	_check(b.step_ap(u) == 1 and b.move_steps(u, 5) == 5 and b.move_cost(u, 3) == 3 and b.move_steps(mate, 5) == 2, "seven-league stride: a tile for 1 AP")
+	u.data.skills = ["moving_target"]
+	b._count_step(u)
+	_check(u.role_defenses(false).is_empty(), "moving target: not after one tile")
+	b._count_step(u)
+	_check(u.role_defenses(false) == [["moving_target", 5]] and u.role_defenses(true) == [["moving_target", 10]], "after two: +5 and +10")
+	_check(not b.can_pass_through(u, foe), "an enemy's tile is closed")
+	u.data.skills = ["through_the_gap"]
+	_check(b.can_pass_through(u, foe) and not b.can_land(u, foe.cell), "through the gap: passed through, not stopped on")
+	# Between two rocks, the only way leads through the enemy.
+	var narrow := _make_battle([Vector2i(5, 2), Vector2i(5, 4)])
+	var thin := _armed(narrow, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword", ["through_the_gap"])
+	_armed(narrow, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	_check(narrow.move_flood(thin, 2).has(Vector2i(6, 3)), "two tiles lead past him")
+	thin.data.skills = []
+	_check(not narrow.move_flood(thin, 2).has(Vector2i(6, 3)), "not without the skill")
+
+
+## Step 18f: what the roles' skills do at the start of a turn, and after an attack.
+func _test_role_turns() -> void:
+	var b := _make_battle()
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	var mate := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 2), "sword", ["in_step"])
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	_check(b.breath_back(u) == GameData.FATIGUE_RECOVERY + 3 and b.breath_back(mate) == GameData.FATIGUE_RECOVERY, "in step: 3 more for the one beside")
+	mate.data.skills = []
+	u.data.skills = ["walks_it_off"]
+	_check(b.breath_back(u) == GameData.FATIGUE_RECOVERY + 8, "walks it off: 8 more after a turn without an attack")
+	b._begin_attack(u)
+	_check(b.breath_back(u) == GameData.FATIGUE_RECOVERY, "not after one")
+	u.data.skills = ["clots_fast"]
+	u.data.hp = 25
+	b._begin_role_turn(u)
+	_check(u.data.hp == 25 and not u.struck, "clots fast: nothing above half")
+	u.data.hp = 10
+	b._begin_role_turn(u)
+	_check(u.data.hp == 13, "3 Health back below half")
+	u.data.hp = 40
+	# What a hit gives.
+	u.data.skills = ["in_and_out", "that_one_first"]
+	u.free_steps = 0
+	b._role_on_hit(u, foe, false, false)
+	b._role_on_hit(u, foe, false, false)
+	_check(u.free_steps == 1 and foe.marked_by == u, "in and out: one free tile a turn; and the enemy is marked")
+	u.darted = false
+	b._role_on_hit(u, foe, true, false)
+	_check(u.free_steps == 1, "not for an arrow")
+	u.data.skills = ["nothing_wasted"]
+	_check(u.data.fatigue_skill_names() == "Nothing wasted", "the fatigue's tooltip names it")
+	for flag in ["ran", "rode", "held_fast", "darted", "spoke"]:
+		u.set(flag, true)
+	b._begin_role_turn(u)
+	_check(not (u.ran or u.rode or u.held_fast or u.darted or u.spoke), "every turn begins anew")

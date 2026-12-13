@@ -2402,7 +2402,7 @@ msgstr "A armadura do corpo tira só metade da sua reserva de fadiga."
 
 #. data table: talent fleet_footed
 msgid "Fleet-footed"
-msgstr "Pés ligeiros"
+msgstr "Difícil de agarrar"
 
 #. data table: talent fleet_footed
 msgid "Free attacks against them hit 25% less often."
@@ -2428,10 +2428,6 @@ msgstr "+10 de Determinação e nunca foge (no máximo fica abalado)."
 msgid "Sentinel"
 msgstr "Sentinela"
 
-#. data table: talent sentinel
-msgid "Their free attacks hit 15% more often."
-msgstr "Os ataques livres dele acertam 15% mais."
-
 #. data table: talent eagle_eye
 msgid "Eagle eye"
 msgstr "Olho de águia"
@@ -2439,10 +2435,6 @@ msgstr "Olho de águia"
 #. data table: talent brute_force
 msgid "Brute force"
 msgstr "Força bruta"
-
-#. data table: talent brute_force
-msgid "Two-handed melee weapons cost 1 AP less."
-msgstr "Armas de duas mãos de corpo a corpo custam 1 PA a menos."
 
 #. data table: talent executioner
 msgid "Mercy stroke"
@@ -2947,9 +2939,6 @@ msgstr "+5 de Defesa e +5 de Def. à distância em armadura leve."
 
 msgid "Light step"
 msgstr "Passo leve"
-
-msgid "In light armor, the first tile they move each turn is free."
-msgstr "Em armadura leve, a primeira casa que anda em cada turno é grátis."
 
 msgid "Quick reflexes"
 msgstr "Reflexos rápidos"
@@ -4804,9 +4793,6 @@ msgstr "Aliados ao seu lado ganham +3 de Defesa."
 
 msgid "Steady voice"
 msgstr "Voz firme"
-
-msgid "+5 Resolve and +5 Initiative."
-msgstr "+5 de Determinação e +5 de Iniciativa."
 
 msgid "Battle sense"
 msgstr "Instinto de batalha"
@@ -7661,9 +7647,6 @@ msgstr "Deixa mais lento: metade dela sai da Iniciativa na ordem da rodada segui
 msgid "+1 armor, and 5 more fatigue comes back at the start of each turn."
 msgstr "+1 de armadura, e 5 de fadiga a mais voltam no começo de cada turno."
 
-msgid "+10 max Health. Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back."
-msgstr "+10 de Vida máxima. Uma vez por batalha, ao começar um turno com três quartos da fadiga gastos, recupera metade dela."
-
 msgid "+5 Initiative, and each tile they move costs 1 fatigue less."
 msgstr "+5 de Iniciativa, e cada casa andada custa 1 de fadiga a menos."
 
@@ -8687,9 +8670,6 @@ msgstr "Aço que responde: revida quando erram"
 msgid "Sword song (+%d against blows)"
 msgstr "Canto da espada (+%d contra golpes)"
 
-msgid "Knife and smoke: no free attacks on them"
-msgstr "Faca e fumaça: ninguém tem ataque livre"
-
 msgid "Staked to the ground: cannot move"
 msgstr "Pé cravado no chão: não pode se mover"
 
@@ -9538,3 +9518,227 @@ msgstr "Atar"
 
 msgid "Horn"
 msgstr "Trompa"
+
+# ---- Step 18f: the role branches.
+
+msgid "%s lets nobody past: the move stops there even if it misses."
+msgstr "%s não deixa ninguém passar: o movimento para ali mesmo se errar."
+
+msgid "(%s: +%d%%)"
+msgstr "(%s: +%d%%)"
+
+msgid "(%s: −%d%%)"
+msgstr "(%s: −%d%%)"
+
+msgid "%s's wounds close: %d Health back."
+msgstr "As feridas de %s se fecham: %d de Vida de volta."
+
+msgid "%s wastes nothing: %d fatigue back."
+msgstr "%s não desperdiça nada: %d de fadiga de volta."
+
+msgid "On my word!"
+msgstr "Ao meu sinal!"
+
+msgid "%s gives the word, and %s strikes too."
+msgstr "%s dá o sinal, e %s também ataca."
+
+msgid "Nobody saw %s do it: every action is ready again."
+msgstr "Ninguém viu %s agir: todas as ações estão prontas de novo."
+
+msgid "Nobody gets past!"
+msgstr "Ninguém passa!"
+
+msgid "%s bars the way: %s goes no farther."
+msgstr "%s barra o caminho: %s não vai além."
+
+msgid "Slipping away: no free attacks on them"
+msgstr "Escapando: ninguém tem ataque livre"
+
+msgid "Moving target (+%d Defense, +%d Ranged Def.)"
+msgstr "Alvo em movimento (+%d de Defesa, +%d de Def. à distância)"
+
+msgid "Back to the wall (+%d Defense and Ranged Def.)"
+msgstr "De costas para o muro (+%d de Defesa e Def. à distância)"
+
+msgid "Scar tissue (+%d armor)"
+msgstr "Pele de cicatriz (+%d de armadura)"
+
+msgid "Marked by %s: their allies hit %d%% more often"
+msgstr "Na mira de %s: os aliados acertam %d%% mais"
+
+msgid "In light armor, the tiles they move cost no fatigue."
+msgstr "Em armadura leve, as casas que anda não custam fadiga."
+
+msgid "A wall of one"
+msgstr "Muralha de um só"
+
+msgid "+3 Defense against blows for each enemy next to them after the first, up to +9."
+msgstr "+3 de Defesa contra golpes para cada inimigo ao seu lado depois do primeiro, até +9."
+
+msgid "Their free attacks, on a hit, also cost the target 2 AP on its next turn."
+msgstr "Seus ataques livres, quando acertam, também custam 2 PA ao alvo no próximo turno dele."
+
+msgid "+1 damage with melee blows for each enemy next to them, up to +3."
+msgstr "+1 de dano nos golpes corpo a corpo para cada inimigo ao seu lado, até +3."
+
+msgid "Rides the blow"
+msgstr "Acompanha o golpe"
+
+msgid "From the start of each of their turns to the next, the first hit of a weapon on them does a third less damage."
+msgstr "Do começo de cada turno seu até o próximo, o primeiro acerto de uma arma nele causa um terço a menos de dano."
+
+msgid "Nobody gets past"
+msgstr "Ninguém passa"
+
+msgid "Once between their turns, an enemy that steps away from them is stopped even if their free attack misses."
+msgstr "Uma vez entre seus turnos, um inimigo que sai do seu lado é detido mesmo se o ataque livre errar."
+
+msgid "Running start"
+msgstr "Embalo da corrida"
+
+msgid "+10 to hit with melee blows on a turn in which they have moved 2 tiles or more."
+msgstr "+10 para acertar golpes corpo a corpo em um turno em que andou 2 casas ou mais."
+
+msgid "Pick off the straggler"
+msgstr "Caça ao desgarrado"
+
+msgid "+3 damage against an enemy with nobody of its own side next to it."
+msgstr "+3 de dano contra um inimigo sem ninguém do lado dele por perto."
+
+msgid "In and out"
+msgstr "Entra e sai"
+
+msgid "Once a turn, after a hit in melee, the next tile they move costs no AP."
+msgstr "Uma vez por turno, depois de acertar corpo a corpo, a próxima casa que anda não custa PA."
+
+msgid "First blood"
+msgstr "Primeiro sangue"
+
+msgid "+4 damage against anyone still at full Health."
+msgstr "+4 de dano contra quem ainda está com a Vida cheia."
+
+msgid "Nobody saw a thing"
+msgstr "Ninguém viu nada"
+
+msgid "When they bring an enemy down, all their actions are ready again and nobody gets a free attack on them until their next turn."
+msgstr "Ao derrubar um inimigo, todas as suas ações ficam prontas de novo e ninguém tem ataque livre contra ele até seu próximo turno."
+
+msgid "Up before dawn"
+msgstr "De pé antes do sol"
+
+msgid "+30 Initiative in the first round of a battle."
+msgstr "+30 de Iniciativa na primeira rodada de uma batalha."
+
+msgid "Has their measure"
+msgstr "Já tomou a medida"
+
+msgid "Each attack on the same enemy hits 5% more often than the last, up to +15%, for the rest of the battle."
+msgstr "Cada ataque contra o mesmo inimigo acerta 5% mais que o anterior, até +15%, pelo resto da batalha."
+
+msgid "Nothing wasted"
+msgstr "Nada se perde"
+
+msgid "An attack that hits nobody gives half of its fatigue back."
+msgstr "Um ataque que não acerta ninguém devolve metade da fadiga."
+
+msgid "Practised arm"
+msgstr "Braço treinado"
+
+msgid "Their weapon never does less than the middle of its damage."
+msgstr "Sua arma nunca causa menos que a metade da faixa de dano dela."
+
+msgid "They know the name"
+msgstr "Nome temido"
+
+msgid "When they bring an enemy down, its comrades nearby roll to keep their nerve at 30 less."
+msgstr "Ao derrubar um inimigo, os companheiros dele por perto testam a coragem com 30 a menos."
+
+msgid "Back to the wall"
+msgstr "De costas para o muro"
+
+msgid "Below half of their Health, +10 Defense and +10 Ranged Def."
+msgstr "Abaixo da metade da Vida, +10 de Defesa e +10 de Def. à distância."
+
+msgid "Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back."
+msgstr "Uma vez por batalha, ao começar um turno com três quartos da fadiga gastos, recupera metade dela."
+
+msgid "Clots fast"
+msgstr "Sangue grosso"
+
+msgid "Starting a turn below half of their Health, they get 3 Health back."
+msgstr "Ao começar um turno abaixo da metade da Vida, recupera 3 de Vida."
+
+msgid "Scar tissue"
+msgstr "Pele de cicatriz"
+
+msgid "Each hit of a weapon on them gives +1 armor for the rest of the battle, up to +3."
+msgstr "Cada acerto de uma arma nele dá +1 de armadura pelo resto da batalha, até +3."
+
+msgid "Hard to bury"
+msgstr "Duro de enterrar"
+
+msgid "Struck down, they are always found alive if the company wins, and half of the time after a retreat."
+msgstr "Derrubado, é sempre encontrado vivo se a companhia vence, e metade das vezes depois de uma retirada."
+
+msgid "Allies next to them hit 5% more often."
+msgstr "Aliados ao seu lado acertam 5% mais."
+
+msgid "In step"
+msgstr "No mesmo passo"
+
+msgid "Allies who start their turn next to them get 3 more fatigue back."
+msgstr "Aliados que começam o turno ao seu lado recuperam 3 a mais de fadiga."
+
+msgid "Allies within 3 tiles get +10 Resolve on every roll to keep their nerve or find it again."
+msgstr "Aliados a até 3 casas ganham +10 de Determinação em todo teste para manter ou recuperar a coragem."
+
+msgid "That one first"
+msgstr "Aquele primeiro"
+
+msgid "An enemy they hit is easier for their allies to hit: +10% until their next turn."
+msgstr "Um inimigo que ele acerta fica mais fácil para os aliados: +10% para acertar até seu próximo turno."
+
+msgid "Next to an enemy they count as two when their side surrounds it: +20% for each ally's blows instead of +10%."
+msgstr "Ao lado de um inimigo, conta como dois quando seu lado o cerca: +20% para os golpes de cada aliado em vez de +10%."
+
+msgid "Nobody runs"
+msgstr "Ninguém corre"
+
+msgid "No ally next to them flees: at worst they are shaken."
+msgstr "Nenhum aliado ao seu lado foge: no pior caso, fica abalado."
+
+msgid "On my word"
+msgstr "Ao meu sinal"
+
+msgid "Once a turn, when an attack of theirs hits, an ally next to that enemy strikes it too, a free attack."
+msgstr "Uma vez por turno, quando um ataque seu acerta, um aliado ao lado daquele inimigo também o golpeia, um ataque livre."
+
+msgid "Moving target"
+msgstr "Alvo em movimento"
+
+msgid "After moving 2 tiles or more in a turn, +5 Defense and +10 Ranged Def. until their next turn."
+msgstr "Depois de andar 2 casas ou mais em um turno, +5 de Defesa e +10 de Def. à distância até seu próximo turno."
+
+msgid "Walks it off"
+msgstr "Passa andando"
+
+msgid "After a turn without an attack, 8 more fatigue comes back at the start of the next."
+msgstr "Depois de um turno sem atacar, 8 a mais de fadiga voltam no começo do próximo."
+
+msgid "Through the gap"
+msgstr "Pela brecha"
+
+msgid "They can pass through an enemy's tile, if they do not stop on it. Those they leave behind still get their free attacks."
+msgstr "Pode passar pela casa de um inimigo, se não parar nela. Quem fica para trás ainda tem seu ataque livre."
+
+msgid "Runs them ragged"
+msgstr "Cansa quem persegue"
+
+msgid "A melee blow that misses them costs whoever swung it 1 AP on their next turn."
+msgstr "Um golpe corpo a corpo que erra nele custa 1 PA a quem o deu no próximo turno."
+
+msgid "Seven-league stride"
+msgstr "Passo de sete léguas"
+
+msgid "Each tile costs them 1 AP instead of 2."
+msgstr "Cada casa custa 1 PA em vez de 2."

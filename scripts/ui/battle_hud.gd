@@ -373,7 +373,15 @@ func _stance_text(u: BattleUnit) -> String:
 	if u.opened:
 		parts.append(tr("Guard open: no defense against the next attack"))
 	if u.slipping:
-		parts.append(tr("Knife and smoke: no free attacks on them"))
+		parts.append(tr("Slipping away: no free attacks on them"))  # Knife and smoke, Nobody saw a thing
+	if u.ran and u.data.knows("moving_target"):  # step 18f
+		parts.append(tr("Moving target (+%d Defense, +%d Ranged Def.)") % [GameData.MOVING_DEFENSE, GameData.MOVING_RANGED_DEFENSE])
+	if u.data.hp * 2 < u.data.max_hp and u.data.knows("stubborn"):
+		parts.append(tr("Back to the wall (+%d Defense and Ranged Def.)") % GameData.CORNERED_DEFENSE)
+	if u.scars > 0:
+		parts.append(tr("Scar tissue (+%d armor)") % u.scars)
+	if u.marked_by != null and is_instance_valid(u.marked_by) and u.marked_by.is_alive():
+		parts.append(tr("Marked by %s: their allies hit %d%% more often") % [u.marked_by.data.display_name, GameData.MARKED_HIT])
 	if u.rooted:
 		parts.append(tr("Staked to the ground: cannot move"))
 	if u.shield_split:
@@ -403,6 +411,8 @@ func _defense_text(u: BattleUnit, ranged: bool) -> String:
 		wall += _parry(u)  # a Parry (17b) counts against blows (step 18b: with The whole blade, arrows too)
 	if not ranged:
 		wall += u.song  # step 18b
+	for bonus in u.role_defenses(ranged):
+		wall += bonus[1]  # step 18f
 	var extra := (0 if u.shield_hooked else u.shield_now(ranged)) + wall
 	var total := d.defense(ranged) - d.shield_defense(ranged) + u.shield_now(ranged) + wall
 	if extra == 0:

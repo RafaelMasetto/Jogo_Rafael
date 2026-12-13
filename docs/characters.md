@@ -267,6 +267,17 @@ the enemy. First guesses: calling out needs no roll; a wound is bound once a per
 - Background and race skills: each gets one that fits its life before the company, in battle or out of it; the
   out-of-battle ones wait for the economy step. To list one by one with the owner in their part.
 
+**The roles, built in 18f** (2026-12-13): six branches of **eight tiers**, as settled for every branch, so 25 skills are new; the
+table is in the README (*Skills*). The copies of the draft: *Sentinel* takes AP (Keep at bay keeps the chance), *Battle sense*
+counts as two round an enemy (Flanker keeps its +10), *Second wind* is only the breath (Sturdy keeps the Health), and it is *Light
+step* that changed, to tiles without fatigue, so *Sprinter* keeps the free tile. Others found on the way: *Stubborn* (+10
+Resolve, as Heart of oak, and the name of a trait) is *Back to the wall*; *Watchful eye* (Shieldmate's guard) helps the allies hit;
+*Steady voice* (two small numbers) is heard by the others; *Brute force* (worked only with two hands, in a branch that always
+works) grows with the enemies beside them. What the masteries do: stop whoever steps away, vanish after a kill, frighten with a
+name, come back from the dead, bring a friend's blow, walk for half the AP. **The armor branches keep their three skills**: no part
+of step 18 covers them, and step 20a changes what armor is. All numbers are first guesses for 18h. The backgrounds' and races'
+copies (Run for it, Grass sea, Light-footed...) go in 18g.
+
 ### The last questions
 
 Nothing left to decide before the code; the numbers are balanced in the parts. Settled in the fourth round

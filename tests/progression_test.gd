@@ -93,12 +93,9 @@ func _test_skill_tree() -> void:
 		_check(GameData.SKILL_TIER_LEVELS == [2, 3, 4, 5, 6, 7, 9, 11], "eight tiers, at levels 2, 3, 4, 5, 6, 7, 9 and 11 (18a)")
 		for tier in range(1, GameData.SKILL_TIER_LEVELS.size() + 1):
 			var found: Array = GameData.SKILLS.keys().filter(func(id): return GameData.SKILLS[id]["branch"] == branch and int(GameData.SKILLS[id]["tier"]) == tier)
-			# The weapon types' (18b) and the fighting styles' (18c) have a skill at each of the eight tiers. Until 18e-18g rework the others,
-			# their skills keep the levels of before (2, 4, 6): tiers 1, 3 and 5. A background's branch has two (tiers 1 and 3).
-			var wanted := 1 if [1, 3, 5].has(tier) or ["weapons", "styles"].has(info["group"]) else 0
-			# Step 18e's action skills sit between them in the roles' branches, until 18f reworks those.
-			if {"vanguard": [4, 6], "survivor": [2, 4], "leadership": [6]}.get(branch, []).has(tier):
-				wanted = 1
+			# The weapon types' (18b), the fighting styles' (18c) and the roles' (18f) have a skill at each of the eight tiers. The
+			# others keep the levels of before (2, 4, 6): tiers 1, 3 and 5. A background's branch has two (tiers 1 and 3).
+			var wanted := 1 if [1, 3, 5].has(tier) or ["weapons", "styles", "roles"].has(info["group"]) else 0
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
@@ -1995,4 +1992,16 @@ func _test_skill_tree_reset() -> void:
 	bd["skills"] = ["deadeye", "impale", "parry", "sturdy"]
 	bd["skill_tree"] = 2
 	var back := Combatant.from_dict(bd)
+	# Step 18f: Second wind's Health of before goes with its point.
+	var tough := Combatant.create_recruit("farmer", dice)
+	tough.skills = ["second_wind"]
+	var td := tough.to_dict()
+	td["skill_tree"] = 6
+	td["max_hp"] = tough.max_hp + 10
+	td["hp"] = tough.max_hp + 10
+	var rested := Combatant.from_dict(td)
+	_check(rested.skills.is_empty() and rested.max_hp == tough.max_hp and rested.hp == tough.max_hp and rested.skill_points == tough.skill_points + 1,
+		"18f: Second wind's Health is taken back with its point")
+	td["skill_tree"] = GameData.SKILL_TREE_VERSION
+	_check(Combatant.from_dict(td).max_hp == tough.max_hp + 10, "only from a save of before")
 	_check(back.skills.is_empty() and back.skill_points == 6, "18b: the points of skills that are gone come back too (%d)" % back.skill_points)

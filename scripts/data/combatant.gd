@@ -573,16 +573,13 @@ func is_two_handed() -> bool:
 	return GameData.is_two_handed(gear("right_hand"))
 
 
-## AP of one attack with the current weapon (Brute force: two-handed melee costs 1 less; Flurry and
-## Quick stab: 1 less with their weapons). Skills never take it below GameData.MIN_ATTACK_AP.
+## AP of one attack with the current weapon (Flurry and Quick stab: 1 less with their weapons). Skills never take it below GameData.MIN_ATTACK_AP.
 func attack_ap() -> int:
 	if hand == "" and has_two_weapons():  # step 18d: outside any action, the right hand's blow, its own skills only
 		return _of_right(attack_ap)
 	var w := weapon()
 	var base := int(w["ap"])
 	var ap := base + skill_mod("attack_ap")
-	if has_skill("brute_force") and is_two_handed() and not w["ranged"]:
-		ap -= 1
 	return maxi(mini(base, GameData.MIN_ATTACK_AP), ap)
 
 
@@ -592,7 +589,10 @@ func weapon_damage() -> Vector2i:
 		return _of_right(weapon_damage)
 	var w := weapon()
 	var bonus := skill_mod("damage")
-	return Vector2i(int(w["min_dmg"]) + bonus, int(w["max_dmg"]) + bonus)
+	var least := int(w["min_dmg"])
+	if has_skill("practised_arm"):  # step 18f: never below the middle
+		least = ceili((least + int(w["max_dmg"])) / 2.0)
+	return Vector2i(least + bonus, int(w["max_dmg"]) + bonus)
 
 
 ## Points of the target's armor each blow ignores: the weapon's "pierce" plus skills.
@@ -1188,8 +1188,8 @@ func change_mood(amount: int, kind := "") -> int:
 	return mood - before
 
 
-## Skills no kit's fighter picks: they only bring XP, which enemies and allies never earn.
-const KIT_SKIPS := ["quick_learner", "calm_mind", "adaptable"]
+## Skills no kit's fighter picks: they only bring XP, which enemies and allies never earn, or save the company's fallen.
+const KIT_SKIPS := ["quick_learner", "calm_mind", "adaptable", "hard_to_bury"]
 ## How much likelier a kit's fighter picks a skill, by what it is (see _kit_skill_weight).
 const KIT_WEIGHT_WEAPON := 3
 const KIT_WEIGHT_GEAR := 2
@@ -1271,7 +1271,7 @@ func blow_fatigue() -> int:
 ## Step 19d: what a tile walked costs them in fatigue (less with Quick feet), never below 1.
 func step_fatigue() -> int:
 	if skill_mod("no_step_fatigue") > 0:
-		return 0  # step 22b: a Tunnel-digger on hills
+		return 0  # step 22b: a Tunnel-digger on hills; step 18f: Light step
 	return maxi(1, GameData.STEP_FATIGUE + skill_mod("step_fatigue"))
 
 
@@ -1285,7 +1285,7 @@ func fatigue_skill_names() -> String:
 	var names: Array = []
 	for id in skills:
 		var mods: Dictionary = GameData.SKILLS.get(id, {}).get("mods", {})
-		if id == "second_wind" or ((mods.has("fatigue_recovery") or mods.has("step_fatigue") or mods.has("blow_fatigue")) \
+		if ["second_wind", "nothing_wasted", "walks_it_off"].has(id) or ((mods.has("fatigue_recovery") or mods.has("step_fatigue") or mods.has("blow_fatigue") or mods.has("no_step_fatigue")) \
 				and skill_active(id)):
 			names.append(GameData.skill_name(id))
 	return ", ".join(names)
@@ -1616,5 +1616,10 @@ static func from_dict(d: Dictionary) -> Combatant:
 	if m.kit_id == "" and m.background_id != "" and int(d.get("skill_tree", 1)) < GameData.SKILL_TREE_VERSION:
 		var tree_dice := RandomNumberGenerator.new()
 		tree_dice.seed = hash([m.display_name, "skill_tree", GameData.SKILL_TREE_VERSION])
+		for id in m.skills:  # step 18f: what a skill gave the sheet then and no longer gives
+			var old: Array = GameData.OLD_SKILL_STATS.get(id, [])
+			if not old.is_empty() and int(d.get("skill_tree", 1)) < int(old[0]):
+				for stat in old[1]:
+					m._change_stat(stat, -int(old[1][stat]))
 		m.reset_skills(tree_dice)
 	return m

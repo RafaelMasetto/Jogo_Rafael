@@ -17,8 +17,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   wolf and the warg breathe, gallop and flinch in battle. Left: 9 beast looks, 3 generations each (27; 5 free a day), in the
   order of `art_source/pixellab/variants.md`, *Beasts' animations*, which has the prompts. Until then a pack mixes wolves
   that gallop with wolves that hop. Worth a look in play: the gallop's speed and the flinch.
+- **Step 18f, the role branches, is done** (2026-12-13, save version 38): Vanguard, Skirmisher, Veteran, Survivor, Leadership and On
+  the move have eight tiers each, no two skills alike. **Next: step 18g**, the background and race skills, one by one with the
+  owner; then 18h. **A question for the owner**: the Light and Heavy armor branches still have three skills each, and no part of step
+  18 covers them; Claude suggests giving them their eight with step 20a, which changes what armor is. Worth a look in play: being
+  stopped by a miss (Nobody gets past); walking through an enemy (Through the gap: do the two figures look right for that
+  moment?); a Leadership in the middle of the line; whether the Seven-league stride is too much.
 - **Step 18e, the skills that give actions, is done** (2026-12-12, save version 37): Slip past, Trade places, Sound the horn, Call
-  them out, Heels in the mud, Bind the wound, and the War Cry turned on the enemy. **Next: step 18f**, the role branches. **The
+  them out, Heels in the mud, Bind the wound, and the War Cry turned on the enemy. **The
   sixteen icons of 18b to 18e are painted and in the game** (2026-12-12, sheet B of `art_source/gemini/action_icons_prompts.md`);
   the four branch emblems (sheet C: Bows, Crossbows, Shield and steel, Two weapons) can still be painted, and borrow others' pictures
   today. Worth a look in play: chiefs now frighten the company with their War Cry (too hard early on?);
@@ -157,6 +163,31 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - `tools/import_beast_animations.gd` bakes them to `assets/units/beasts/anim/<look>/`, and `PixelArt.beast_animations()` gives
     them to the battle, which plays them as it does the people's; a look with none still hops and shakes;
   - tests: whole frames of one size, the first breath exactly where the still figure stands, the battle plays them.
+- **Step 18f: the role branches** (2026-12-13, save version 38; design in `docs/characters.md`, *The role, background and race
+  skills*; the tables in the README):
+  - **Six branches of eight tiers**: 25 new skills and 8 changed, no two doing the same thing (a test checks it). What changed
+    and why is in the design; the ids stay, so enemies' and allies' saved skills still load.
+  - **New kinds of effect**: for the allies beside (to hit, breath, morale, a free attack at their word), for the battle (a
+    measure taken, scars), for what comes before and after a blow (a running start, a miss that gives breath back, a kill that
+    readies every action), for walking (through an enemy, a tile for 1 AP). The rules are together in `battle.gd`, *the roles*;
+    what depends on the unit alone is in `BattleUnit.role_defenses`.
+  - **On screen**: the attack's tooltip names each bonus and its number; the panel and the sheet say what lasts; the path's
+    tooltip and its question say who lets nobody past. No new art: they show their branch's picture with the tier.
+  - **The AI** counts them all through the same rules (a path that ends at Nobody gets past is worth nothing to it). No enemy
+    learns Hard to bury.
+  - **Fixed on the way**: whoever waited got the breath of a turn's start and a cooldown's turn twice in the same round.
+  - Second wind no longer gives 10 Health; older saves give it back with the point (`GameData.OLD_SKILL_STATS`). In Portuguese,
+    Fleet-footed and Quick feet had the same name: the first is *Difícil de agarrar* now.
+  - **Old saves**: `SKILL_TREE_VERSION` 7, every point back and a new pool.
+  - **Trial runs** (48 autoplay battles, four factions at strengths 1 and 2, three seeds, the company at level 1 with every role
+    skill and with none): no errors. With all 48 of them the company won 24 of 24 in 3.6 rounds on average and nobody died; with
+    none, 18 of 24 in 10.5 rounds, 38 dead. Nobody ever has so many (10 points by level 11), so this says that the rules run, not
+    that they are balanced. **For 18h**: a battle counted 6 blows that cost their striker 1 AP (Runs them ragged), 3 to 4 kills that
+    readied everything, 3 misses that gave breath back and 2 to 3 blows at someone's word; a few branches at a time still have to be
+    tried.
+  - Tests: combat (`_test_role_skills`, `_test_role_turns`), battle input (`_test_role_skills`, played out), progression (the tiers,
+    Second wind's Health). Pictures of the tree at 16:9 and 1366x768, of the
+    longest attack tooltip and of the sheet, in both languages.
 - **Step 18e: the skills that give actions** (2026-12-12, save version 37; design in `docs/characters.md`, *Skills that give
   actions*; the table of actions in the README):
   - **Six new actions**, each opened by a skill of the same id (`GameData.SKILL_ACTIONS`): Slip past (On the move, in Sidestep's
@@ -1580,7 +1611,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       the Defense, the second enemy with no surrounded penalty;
     - ~~**18e. Skills that give actions**~~ Done (see *Done*, 2026-12-12): Slip past, Trade places, Sound the horn, Call them out,
       Heels in the mud, Bind the wound (War cry reworked);
-    - **18f. The role branches**: the skills that copy each other made different;
+    - ~~**18f. The role branches**~~ Done (see *Done*, 2026-12-13): eight tiers each, the skills that copied each other made
+      different;
     - **18g. The background and race skills**, one by one with the owner (the out-of-battle ones wait for the
       economy step);
     - **18h. The AI and balance**: enemies use the new actions; autoplay runs (`tools/balance_runs.ps1`).

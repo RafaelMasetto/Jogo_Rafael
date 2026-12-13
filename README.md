@@ -314,13 +314,13 @@ or just open `project.godot` in an installed Godot 4.7.
   (weapons, fighting styles, armor and roles such as Survivor, Leadership and On the move), the
   branches their background suits three times as likely, and always their background's branch (2 skills) and their
   race's (3). So two farmers have different trees, and nobody learns another background's or race's skills. A
-  branch has **eight tiers**, opening at levels **2, 3, 4, 5, 6, 7, 9 and 11** (step 18a). The seven weapon branches (step 18b) and the
-  five fighting styles (18c, 18d) have a skill at each (the tables in *Skills*); until the others are reworked (18e-18g) theirs sit at tiers 1, 3 and 5
-  (levels 2, 4 and 6). The tree shows only the tiers that hold a skill (hover a column's level for its tier), and its
+  branch has **eight tiers**, opening at levels **2, 3, 4, 5, 6, 7, 9 and 11** (step 18a). The seven weapon branches (step 18b), the
+  five fighting styles (18c, 18d) and the six roles (18f) have a skill at each (the tables in *Skills*); the two armor branches', the
+  backgrounds' and the races' sit at tiers 1, 3 and 5 (levels 2, 4 and 6). The tree shows only the tiers that hold a skill (hover a column's level for its tier), and its
   window is wider than the sheet's, a skill's name on up to two lines. **Only the level gates a
   skill**: none needs the one before it. Weapon branches work only while wielding that type of weapon (the two-handed
   branch with any two-handed melee weapon; bows and crossbows take two hands too but work only their own branches), the fighting styles by what both hands hold, armor branches only in that armor, and the role,
-  background and race branches always. Some skills raise a stat once (Second wind: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
+  background and race branches always. Some skills raise a stat once (Sturdy: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Skills that the current gear switches off are greyed out.
   Each branch has a **painted icon** before its name (step 14a); hovering a skill shows the icon beside what it
   does, and the panel under the tree shows it large. A skill with no picture of its own shows its branch's,
@@ -471,18 +471,38 @@ shield.
 | 9 | Both arms: +2 damage |
 | 11 | **Whirl of steel** (action): both weapons at every enemy next to them |
 
-| Other branches | Works | Level 2 | Level 4 | Level 6 |
-|---|---|---|---|---|
-| Light armor | gambeson, leather or none | Slip aside: +5 Defense and Ranged Def. | Light step: the first tile each turn is free | Quick reflexes: +15 Initiative |
-| Heavy armor | chainmail or plate | Broad back: body armor takes half as much off the fatigue pool | Unyielding: +10 Resolve | Iron hide: +2 armor |
-| Vanguard | always | Sturdy: +10 max Health | Sentinel: their free attacks +15 to hit (level 5: **Trade places**) | Brute force: two-handed melee costs 1 AP less (level 7: **Call them out**) |
-| Skirmisher | always | Fleet-footed: free attacks against them −25 to hit | Flanker: +10 to hit if an ally is already next to the target | Mercy stroke: +30% damage below half health |
-| Veteran | always | Quick learner: +20% XP | Heart of oak: +10 Resolve, never flees | **War cry**: enemies within 3 tiles hold their nerve or lose a step of morale |
-| Survivor | always | Hardy: +1 armor, 5 more fatigue back (level 3: **Bind the wound**) | Stubborn: +10 Resolve (level 5: **Heels in the mud**) | Second wind: +10 Health, half the fatigue back once a battle |
-| Leadership | always | Watchful eye: allies next to them +3 Defense | Steady voice: +5 Resolve and Initiative | Battle sense: +10 to hit if an ally is already next to the target (level 7: **Sound the horn**) |
-| On the move | always | Quick feet: +5 Initiative, a tile 1 fatigue less | **Slip past** | Sprinter: the first tile each turn is free |
+**The roles** (step 18f): six ways to be useful whatever the hands hold, always working, eight tiers each (first guesses too). No
+two of their skills do the same thing. The skills in bold open an **action** (step 18e; the table of actions, *Battle*).
 
-The skills in bold open an **action** (step 18e; the table of actions, *Battle*). The roles' branches are reworked in 18f.
+| Level | Vanguard: holds the enemy | Skirmisher: hits where it hurts, and gone | Veteran: experience and nerve |
+|---|---|---|---|
+| 2 | Sturdy: +10 max Health | Fleet-footed: free attacks against them −25 to hit | Quick learner: +20% XP |
+| 3 | A wall of one: +3 Defense for each enemy beside them after the first, up to +9 | Running start: melee blows +10 to hit after moving 2 tiles in the turn | Up before dawn: +30 Initiative in the first round |
+| 4 | Sentinel: their free attacks that hit cost the target 2 AP on its next turn | Flanker: +10 to hit in melee if an ally is already next to the target | Heart of oak: +10 Resolve, never flees |
+| 5 | **Trade places** | Pick off the straggler: +3 damage against an enemy with nobody of its side beside it | Has their measure: each attack on the same enemy +5 to hit, up to +15, for the battle |
+| 6 | Brute force: melee blows +1 damage for each enemy beside them, up to +3 | Mercy stroke: +30% damage below half Health | **War Cry** |
+| 7 | **Call them out** | In and out: once a turn, after a hit in melee, the next tile is free | Nothing wasted: an attack that hits nobody gives half its fatigue back |
+| 9 | Rides the blow: the first weapon's hit on them between two of their turns does a third less | First blood: +4 damage against full Health | Practised arm: the weapon never does less than the middle of its damage |
+| 11 | Nobody gets past: once between their turns, an enemy that steps away is stopped even by a miss | Nobody saw a thing: a kill readies every action and gives no free attacks on them until their next turn | They know the name: those near an enemy they bring down roll their morale at 30 less |
+
+| Level | Survivor: lives through it | Leadership: what those beside them do | On the move |
+|---|---|---|---|
+| 2 | Hardy: +1 armor, 5 more fatigue back a turn | Watchful eye: allies beside them +5 to hit | Quick feet: +5 Initiative, a tile 1 fatigue less |
+| 3 | **Bind the wound** | In step: allies who start their turn beside them get 3 more fatigue back | Moving target: after 2 tiles in a turn, +5 Defense and +10 Ranged Def. until the next |
+| 4 | Back to the wall: below half Health, +10 Defense and Ranged Def. | Steady voice: allies within 3 tiles +10 Resolve on every morale roll | **Slip past** |
+| 5 | **Heels in the mud** | That one first: an enemy they hit is +10% easier for their allies until their next turn | Walks it off: after a turn without an attack, 8 more fatigue back |
+| 6 | Second wind: once a battle, half the fatigue back | Battle sense: beside an enemy they count as two for the surround bonus | Sprinter: the first tile each turn is free |
+| 7 | Clots fast: 3 Health back at the start of a turn below half | **Sound the horn** | Through the gap: can pass through an enemy's tile (free attacks as ever) |
+| 9 | Scar tissue: each weapon's hit gives +1 armor for the battle, up to +3 | Nobody runs: no ally beside them flees, at worst shaken | Runs them ragged: a melee blow that misses them costs its striker 1 AP |
+| 11 | Hard to bury: fallen, always found alive after a victory, half the time after a retreat | On my word: once a turn, an attack that hits brings a free attack from an ally next to that enemy | Seven-league stride: a tile costs 1 AP instead of 2 |
+
+The tooltips of an attack name each of these that counts and its number; the side panel and the sheet show what lasts (a moving
+target, a back to the wall, scars, a mark); the path's tooltip says who would let nobody past.
+
+| Armor branches | Works | Level 2 | Level 4 | Level 6 |
+|---|---|---|---|---|
+| Light armor | gambeson, leather or none | Slip aside: +5 Defense and Ranged Def. | Light step: tiles cost no fatigue | Quick reflexes: +15 Initiative |
+| Heavy armor | chainmail or plate | Broad back: body armor takes half as much off the fatigue pool | Unyielding: +10 Resolve | Iron hide: +2 armor |
 
 ### Backgrounds
 
@@ -708,6 +728,8 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 38 gave the roles their branches of eight tiers (step 18f): the points back and a new pool, as the ones before; the
+  10 Health Second wind used to give goes with its point (`GameData.OLD_SKILL_STATS`).
 - Version 37 adds the skills that give actions (step 18e): the points back and a new pool, as the ones before.
 - Version 36 lets a weapon sit in the left hand and adds the Two weapons branch (step 18d): again the points back and a new
   pool; a second weapon whose owner no longer has the skill for it goes to the stash.
@@ -877,7 +899,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   new level; the dead and a defeat gain none), then who leveled up, the fallen, the allies and the loot.
 - Each round, everyone acts once, in order of **Initiative**, less half the fatigue they have built up (step 19c;
   the gear takes nothing off it since 19b).
-- On your turn, each combatant has **9 AP**. Moving costs **2 AP per tile** (centaurs move 2 for free; the winged fly);
+- On your turn, each combatant has **9 AP**. Moving costs **2 AP per tile** (1 with the Seven-league stride; centaurs move 2 for free; the winged fly);
   attacking costs the weapon's value.
 - **Fatigue** (step 19c, `docs/fatigue_and_injuries.md`): besides AP, everything costs effort. A tile costs **4**
   (free tiles too: they are free of AP, not of effort); a weapon's blow **7** (dagger), **8** (bow, crossbow, a
@@ -895,7 +917,9 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   moves, blows and actions say what they cost and what is left. **The first fatigue skills** (step 19d): Hardy
   (survivor) gives back 5 more each turn, Quick feet (footwork) makes a tile cost 1 less, Hips, not arms (two-handed) a
   two-handed blow 4 less (and the actions built on it), and Second wind (survivor) gives back half the pool once a
-  battle, at the start of a turn with three quarters of it spent; none makes a step or blow cheaper than 1. The
+  battle, at the start of a turn with three quarters of it spent; none makes a step or blow cheaper than 1 (but Light step, in light armor, makes
+  a step free of it). Step 18f added In step, Walks it off and Nothing wasted. Waiting does not bring the breath back, nor wear
+  a cooldown down, a second time in the round. The
   sheet's fatigue tooltip names the skills that change it. **The AI plans with it** (step 19d, `BattleAI`): every
   attack is weighed less its fatigue, dearer the more tired it would leave them (so a tired fighter takes the cheaper
   blow and keeps the heavy specials for a target worth them); it walks only as far as leaves the breath for its
@@ -907,7 +931,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 - Everyone **passes through their own side's people** (the company and its allies alike, enemies through enemies),
   but cannot stop on them; never through an enemy or a cargo wagon. A free attack that hits while passing through
   an ally lets the move go on to the next tile where it can stop.
-- **Hit chance** = Attack − the target's Defense (with the shield) + weapon bonus. Each ally next to the target gives **+10%** (surround).
+- **Hit chance** = Attack − the target's Defense (with the shield) + weapon bonus. Each ally next to the target gives **+10%** (surround; +20% for one with Battle sense).
 - **Bows** lose 5% per tile from 4 tiles away on.
 - **Damage** = weapon damage − the target's Armor (armor + helmet; minimum 1). Piercing weapons ignore part of it.
 - **Spears** reach 2 tiles: you can attack from behind an ally.
@@ -999,7 +1023,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 
 - **Retreat**: every enemy next to your men gets a free attack and the battle ends. No loot and no victory XP
   (the XP from damage and kills is kept). The warband stays on the map with whoever is left, and you get half a day of truce to get away.
-- Whoever **falls** may have survived: **50%** chance in a victory, **25%** in a retreat, none in a total defeat.
+- Whoever **falls** may have survived: **50%** chance in a victory, **25%** in a retreat, none in a total defeat (Hard to bury: always, and half the time).
   The survivor comes back with 1 health and an **injury**:
 
 | Injury | Effect | Days to heal |
@@ -1142,7 +1166,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               who each reaches and what it leaves, the AI with them), the fighting styles (18c:
                               the wall beside, the one foe, the open guard, the second blow, the AI's feint), two
                               weapons (18d: each action with its own hand's numbers and skills, what follows), the
-                              skills' actions (18e: who each is for, the called out, the horn, the AI)
+                              skills' actions (18e: who each is for, the called out, the horn, the AI), the roles (18f: each
+                              skill's number and when it counts, the start of a turn, no two alike)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
@@ -1152,7 +1177,8 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               battle (18b: staked, split, shaken, dented, answered, gone through, the Rain of
                               arrows aimed with a click and asked about friends) and the fighting styles in a third
                               (18c: shoved, pushed off the wall, the wall that stands, swung round, feinted, read; 18d: the
-                              other hand, the whirl; 18e: every action of a skill, picked and clicked)
+                              other hand, the whirl; 18e: every action of a skill, picked and clicked; 18f: stopped by a miss,
+                              through the gap, the word given, a kill that frightens)
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed, the places' painted pictures)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,

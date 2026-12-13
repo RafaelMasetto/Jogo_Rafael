@@ -190,7 +190,8 @@ is *Answering steel*, Shield splitter (BB's Split Shield) *Make kindling*, Skull
 *Stake down*, Coup de grâce *Last kindness*; the skills Flurry, Cleave and Impale are *Quick blade*, *Deep bite* and gone.
 **18c**: the Duelist is *Free hand*, and the old branch's skill Riposte is gone. **18e**: Taunt is *Call them out*,
 Sidestep (BB's Footwork) *Slip past*, Rally *Sound the horn*, Brace *Heels in the mud*, First aid *Bind the wound*; Trade places stays, a
-plain description.
+plain description. **18f** named its new ones
+the same way (Nobody gets past, Nobody saw a thing, Hard to bury, On my word, Seven-league stride...).
 
 ## Left as they are
 

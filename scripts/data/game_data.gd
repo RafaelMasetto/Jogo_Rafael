@@ -1417,8 +1417,8 @@ const WEAPON_FAMILIES := {
 
 ## Skill tree: skill points come with the levels (gives_skill_point). Skills sit in branches of up to 8 tiers
 ## (step 18a); a tier opens at its level in SKILL_TIER_LEVELS, and nothing else gates it (step 12d). The weapon types'
-## branches have all eight (step 18b); until the others are reworked (18c to 18g) their skills of before keep their
-## levels: tiers 1, 3 and 5 (levels 2, 4, 6).
+## branches (step 18b), the fighting styles' (18c, 18d) and the roles' (18f) have all eight; the two armors', the
+## backgrounds' and the races' (18g) have theirs of before: tiers 1, 3 and 5 (levels 2, 4, 6).
 ## A branch's "when" says what turns its skills' "mods" on:
 ##   a weapon family or a list of them (wielding that type of weapon), "light" / "heavy" (wearing that body armor;
 ##   none counts as light), "shield" (carrying one) or "" (always).
@@ -1432,7 +1432,10 @@ const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
 ## whose skills were learned on an older tree gets every point back and draws a new pool (Combatant.reset_skills).
 const POOL_BRANCHES_RANGE := [3, 5]
 const POOL_SUGGESTED_WEIGHT := 3
-const SKILL_TREE_VERSION := 6
+const SKILL_TREE_VERSION := 7
+## What a skill did to the sheet once and no longer does, undone when a save of an older tree gives the points back:
+## skill -> [the first tree without it, {stat: amount}] (Combatant.from_dict). Second wind's Health went with step 18f.
+const OLD_SKILL_STATS := {"second_wind": [7, {"max_hp": 10}]}
 const SKILL_GROUPS := {"weapons": "Weapons", "styles": "Fighting styles", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
 const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
@@ -1619,41 +1622,67 @@ const SKILLS := {
 	"whirl_of_steel": {"branch": "two_weapons", "tier": 8, "name": "Whirl of steel", "desc": "Opens the Whirl of steel action: both weapons strike every enemy next to them, each at 10% less to hit."},
 	# Light armor
 	"dodge": {"branch": "light_armor", "tier": 1, "name": "Slip aside", "desc": "+5 Defense and +5 Ranged Def. in light armor.", "mods": {"defense": 5, "ranged_defense": 5}},
-	"light_step": {"branch": "light_armor", "tier": 3, "name": "Light step", "desc": "In light armor, the first tile they move each turn is free.", "mods": {"free_steps": 1}},
+	"light_step": {"branch": "light_armor", "tier": 3, "name": "Light step", "desc": "In light armor, the tiles they move cost no fatigue.", "mods": {"no_step_fatigue": 1}},
 	"quick_reflexes": {"branch": "light_armor", "tier": 5, "name": "Quick reflexes", "desc": "+15 Initiative in light armor.", "mods": {"initiative": 15}},
 	# Heavy armor
 	"broad_back": {"branch": "heavy_armor", "tier": 1, "name": "Broad back", "desc": "Body armor takes only half as much off their fatigue pool."},
 	"unyielding": {"branch": "heavy_armor", "tier": 3, "name": "Unyielding", "desc": "+10 Resolve in heavy armor.", "mods": {"resolve": 10}},
 	"iron_hide": {"branch": "heavy_armor", "tier": 5, "name": "Iron hide", "desc": "+2 armor in heavy armor.", "mods": {"armor": 2}},
-	# Vanguard
+	# ---- The roles (step 18f): eight tiers each, no two skills doing the same thing. First guesses.
+	# Vanguard: holds the enemy in place
 	"sturdy": {"branch": "vanguard", "tier": 1, "name": "Sturdy", "desc": "+10 max Health."},
-	"sentinel": {"branch": "vanguard", "tier": 3, "name": "Sentinel", "desc": "Their free attacks hit 15% more often."},
+	"wall_of_one": {"branch": "vanguard", "tier": 2, "name": "A wall of one", "desc": "+3 Defense against blows for each enemy next to them after the first, up to +9."},
+	"sentinel": {"branch": "vanguard", "tier": 3, "name": "Sentinel", "desc": "Their free attacks, on a hit, also cost the target 2 AP on its next turn."},
 	"trade_places": {"branch": "vanguard", "tier": 4, "name": "Trade places", "desc": "Opens the Trade places action: they and an ally next to them change tiles, and nobody gets a free attack on either."},
-	"brute_force": {"branch": "vanguard", "tier": 5, "name": "Brute force", "desc": "Two-handed melee weapons cost 1 AP less."},
+	"brute_force": {"branch": "vanguard", "tier": 5, "name": "Brute force", "desc": "+1 damage with melee blows for each enemy next to them, up to +3."},
 	"call_them_out": {"branch": "vanguard", "tier": 6, "name": "Call them out", "desc": "Opens the Call them out action: an enemy next to them can strike nobody else on its next turn."},
-	# Skirmisher
+	"rides_the_blow": {"branch": "vanguard", "tier": 7, "name": "Rides the blow", "desc": "From the start of each of their turns to the next, the first hit of a weapon on them does a third less damage."},
+	"nobody_gets_past": {"branch": "vanguard", "tier": 8, "name": "Nobody gets past", "desc": "Once between their turns, an enemy that steps away from them is stopped even if their free attack misses."},
+	# Skirmisher: hits where it hurts, and gone
 	"fleet_footed": {"branch": "skirmisher", "tier": 1, "name": "Fleet-footed", "desc": "Free attacks against them hit 25% less often."},
+	"running_start": {"branch": "skirmisher", "tier": 2, "name": "Running start", "desc": "+10 to hit with melee blows on a turn in which they have moved 2 tiles or more."},
 	"flanker": {"branch": "skirmisher", "tier": 3, "name": "Flanker", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
+	"straggler": {"branch": "skirmisher", "tier": 4, "name": "Pick off the straggler", "desc": "+3 damage against an enemy with nobody of its own side next to it."},
 	"executioner": {"branch": "skirmisher", "tier": 5, "name": "Mercy stroke", "desc": "+30% damage against anyone below half health."},
-	# Veteran
+	"in_and_out": {"branch": "skirmisher", "tier": 6, "name": "In and out", "desc": "Once a turn, after a hit in melee, the next tile they move costs no AP."},
+	"first_blood": {"branch": "skirmisher", "tier": 7, "name": "First blood", "desc": "+4 damage against anyone still at full Health."},
+	"nobody_saw": {"branch": "skirmisher", "tier": 8, "name": "Nobody saw a thing", "desc": "When they bring an enemy down, all their actions are ready again and nobody gets a free attack on them until their next turn."},
+	# Veteran: experience and nerve
 	"quick_learner": {"branch": "veteran", "tier": 1, "name": "Quick learner", "desc": "Gains 20% more XP."},
+	"up_before_dawn": {"branch": "veteran", "tier": 2, "name": "Up before dawn", "desc": "+30 Initiative in the first round of a battle."},
 	"fearless": {"branch": "veteran", "tier": 3, "name": "Heart of oak", "desc": "+10 Resolve and never flees (at worst becomes shaken)."},
+	"their_measure": {"branch": "veteran", "tier": 4, "name": "Has their measure", "desc": "Each attack on the same enemy hits 5% more often than the last, up to +15%, for the rest of the battle."},
 	"war_cry": {"branch": "veteran", "tier": 5, "name": "War cry", "desc": "Opens the War Cry action (5 AP, once per battle): every enemy within 3 tiles holds its nerve on a Resolve roll or loses a step of morale."},
-	# Survivor
+	"nothing_wasted": {"branch": "veteran", "tier": 6, "name": "Nothing wasted", "desc": "An attack that hits nobody gives half of its fatigue back."},
+	"practised_arm": {"branch": "veteran", "tier": 7, "name": "Practised arm", "desc": "Their weapon never does less than the middle of its damage."},
+	"know_the_name": {"branch": "veteran", "tier": 8, "name": "They know the name", "desc": "When they bring an enemy down, its comrades nearby roll to keep their nerve at 30 less."},
+	# Survivor: lives through it
 	"hardy": {"branch": "survivor", "tier": 1, "name": "Hardy", "desc": "+1 armor, and 5 more fatigue comes back at the start of each turn.", "mods": {"armor": 1, "fatigue_recovery": 5}},
 	"bind_the_wound": {"branch": "survivor", "tier": 2, "name": "Bind the wound", "desc": "Opens the Bind the wound action: gives 6 to 10 Health back to an ally next to them, or to themselves; each person once a battle."},
-	"stubborn": {"branch": "survivor", "tier": 3, "name": "Stubborn", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"stubborn": {"branch": "survivor", "tier": 3, "name": "Back to the wall", "desc": "Below half of their Health, +10 Defense and +10 Ranged Def."},
 	"heels_in_the_mud": {"branch": "survivor", "tier": 4, "name": "Heels in the mud", "desc": "Opens the Heels in the mud action: until their next turn nothing pushes them, swings them round, stakes them down or costs them AP."},
-	"second_wind": {"branch": "survivor", "tier": 5, "name": "Second wind", "desc": "+10 max Health. Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back.", "stats": {"max_hp": 10}},
-	# Leadership
-	"watchful_eye": {"branch": "leadership", "tier": 1, "name": "Watchful eye", "desc": "Allies next to them get +3 Defense.", "mods": {"guard": 3}},
-	"steady_voice": {"branch": "leadership", "tier": 3, "name": "Steady voice", "desc": "+5 Resolve and +5 Initiative.", "mods": {"resolve": 5, "initiative": 5}},
-	"battle_sense": {"branch": "leadership", "tier": 5, "name": "Battle sense", "desc": "+10 to hit in melee when another ally is already next to the target.", "mods": {"flank_hit": 10}},
+	"second_wind": {"branch": "survivor", "tier": 5, "name": "Second wind", "desc": "Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back."},
+	"clots_fast": {"branch": "survivor", "tier": 6, "name": "Clots fast", "desc": "Starting a turn below half of their Health, they get 3 Health back."},
+	"scar_tissue": {"branch": "survivor", "tier": 7, "name": "Scar tissue", "desc": "Each hit of a weapon on them gives +1 armor for the rest of the battle, up to +3."},
+	"hard_to_bury": {"branch": "survivor", "tier": 8, "name": "Hard to bury", "desc": "Struck down, they are always found alive if the company wins, and half of the time after a retreat."},
+	# Leadership: what those beside them do
+	"watchful_eye": {"branch": "leadership", "tier": 1, "name": "Watchful eye", "desc": "Allies next to them hit 5% more often.", "mods": {"guide": 5}},
+	"in_step": {"branch": "leadership", "tier": 2, "name": "In step", "desc": "Allies who start their turn next to them get 3 more fatigue back."},
+	"steady_voice": {"branch": "leadership", "tier": 3, "name": "Steady voice", "desc": "Allies within 3 tiles get +10 Resolve on every roll to keep their nerve or find it again."},
+	"that_one_first": {"branch": "leadership", "tier": 4, "name": "That one first", "desc": "An enemy they hit is easier for their allies to hit: +10% until their next turn."},
+	"battle_sense": {"branch": "leadership", "tier": 5, "name": "Battle sense", "desc": "Next to an enemy they count as two when their side surrounds it: +20% for each ally's blows instead of +10%."},
 	"sound_the_horn": {"branch": "leadership", "tier": 6, "name": "Sound the horn", "desc": "Opens the Sound the horn action (5 AP, once per battle): every ally on the field gets +10 Resolve until their next turn, and the shaken and the fleeing roll to recover a step of morale."},
-	# Footwork
+	"nobody_runs": {"branch": "leadership", "tier": 7, "name": "Nobody runs", "desc": "No ally next to them flees: at worst they are shaken."},
+	"on_my_word": {"branch": "leadership", "tier": 8, "name": "On my word", "desc": "Once a turn, when an attack of theirs hits, an ally next to that enemy strikes it too, a free attack."},
+	# On the move (footwork)
 	"quick_feet": {"branch": "footwork", "tier": 1, "name": "Quick feet", "desc": "+5 Initiative, and each tile they move costs 1 fatigue less.", "mods": {"initiative": 5, "step_fatigue": -1}},
+	"moving_target": {"branch": "footwork", "tier": 2, "name": "Moving target", "desc": "After moving 2 tiles or more in a turn, +5 Defense and +10 Ranged Def. until their next turn."},
 	"slip_past": {"branch": "footwork", "tier": 3, "name": "Slip past", "desc": "Opens the Slip past action: one tile away, and nobody gets a free attack on them for it."},
+	"walks_it_off": {"branch": "footwork", "tier": 4, "name": "Walks it off", "desc": "After a turn without an attack, 8 more fatigue comes back at the start of the next."},
 	"sprinter": {"branch": "footwork", "tier": 5, "name": "Sprinter", "desc": "The first tile moved each turn costs no AP.", "mods": {"free_steps": 1}},
+	"through_the_gap": {"branch": "footwork", "tier": 6, "name": "Through the gap", "desc": "They can pass through an enemy's tile, if they do not stop on it. Those they leave behind still get their free attacks."},
+	"runs_them_ragged": {"branch": "footwork", "tier": 7, "name": "Runs them ragged", "desc": "A melee blow that misses them costs whoever swung it 1 AP on their next turn."},
+	"seven_league_stride": {"branch": "footwork", "tier": 8, "name": "Seven-league stride", "desc": "Each tile costs them 1 AP instead of 2."},
 	# ---- Background skills: two for each background, in its own branch
 	"field_hand": {"branch": "bg_farmer", "tier": 1, "name": "Field hand", "desc": "+5 max Health.", "stats": {"max_hp": 5}},
 	"harvest_swing": {"branch": "bg_farmer", "tier": 3, "name": "Harvest swing", "desc": "+1 damage with every blow.", "mods": {"damage": 1}},
@@ -1736,7 +1765,8 @@ const SKILLS := {
 const SKILL_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
 	"ranged_defense", "armor", "initiative", "resolve", "free_steps", "shield_wall", "shield_cut", "guard",
 	"fatigue_recovery", "step_fatigue", "blow_fatigue",  # these three: step 19d
-	"light_damage", "heavy_damage"]  # step 18b: damage against light (or no) and heavy body armor
+	"light_damage", "heavy_damage",  # step 18b: damage against light (or no) and heavy body armor
+	"guide", "no_step_fatigue"]  # step 18f: to hit for the allies next to them; tiles with no fatigue (Light step)
 ## What a skill's "acts" may change in an action (step 18b, Combatant.act_mod).
 const SKILL_ACT_KEYS := ["ap", "hit", "cooldown", "damage", "add", "pierce", "range", "ap_lost", "bonus", "arrows", "fatigue"]
 ## No attack gets cheaper than this, whatever the skills.
@@ -1902,9 +1932,42 @@ const SKILL_ACTIONS := ["by_the_collar", "false_blow", "whirl_of_steel", "slip_p
 const RETIRED_SKILLS := ["aimed_shot", "shield_bash", "wide_swing"]
 ## Skills with numbers.
 const FREE_ATTACK_DODGE := 25     # Fleet-footed
-const FREE_ATTACK_SENTINEL := 15  # Sentinel
 const EXECUTIONER_BONUS := 0.3    # Executioner
 const APPRENTICE_BONUS := 0.2     # Quick learner
+## Step 18f, the roles (first guesses). Vanguard: A wall of one, Sentinel's AP, Brute force, Rides the blow.
+const WALL_OF_ONE := 3
+const WALL_OF_ONE_MAX := 9
+const SENTINEL_AP := 2
+const BRUTE_FORCE_MAX := 3
+const RIDES_SHARE := 2.0 / 3.0
+## Skirmisher: the tiles of a Running start (and of a Moving target) and its bonus, the straggler, First blood.
+const RUN_TILES := 2
+const RUNNING_START_HIT := 10
+const STRAGGLER_DAMAGE := 3
+const FIRST_BLOOD_DAMAGE := 4
+## Veteran: the first round's Initiative, Has their measure, what comes back of a miss, They know the name.
+const DAWN_INITIATIVE := 30
+const MEASURE_HIT := 5
+const MEASURE_MAX := 15
+const WASTED_SHARE := 0.5
+const NAME_FEAR := -30
+## Survivor: Back to the wall, Clots fast, Scar tissue, and the chance a fallen Hard to bury is found alive.
+const CORNERED_DEFENSE := 10
+const CLOTS_HEALTH := 3
+const SCARS_MAX := 3
+const BURY_CHANCE := {Outcome.VICTORY: 1.0, Outcome.RETREAT: 0.5, Outcome.DEFEAT: 0.0}
+## Leadership: In step, Steady voice and its reach, That one first.
+const IN_STEP_FATIGUE := 3
+const VOICE_RESOLVE := 10
+const VOICE_RANGE := 3
+const MARKED_HIT := 10
+## On the move: Moving target (against blows, against arrows), Walks it off, Runs them ragged, a tile's AP with the
+## Seven-league stride.
+const MOVING_DEFENSE := 5
+const MOVING_RANGED_DEFENSE := 10
+const WALK_OFF_FATIGUE := 8
+const RAGGED_AP := 1
+const LEAGUE_MOVE_COST := 1
 
 ## Fraction of the price the market pays when buying one of your items.
 const SELL_FACTOR := 0.5

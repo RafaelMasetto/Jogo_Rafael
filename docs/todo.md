@@ -25,8 +25,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   skills with no button, and **18g-2**, the five new actions and the Wind rider, are done (2026-12-13, save versions 39 and 40), **and so
   all of step 18g**. **Step 18h, the AI and balance, is done too** (2026-12-13, no new save version), **and so all of step 18**:
   a stronger warband's people are born one or two levels higher and bring the trees' skills, some carry two weapons, the AI trades
-  places, Answering steel costs 3 AP. **Next: step 20a**, the armor branches (with the new Medium armor branch), then the rest of
-  step 20. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
+  places, Answering steel costs 3 AP. **Step 20a** started (2026-12-13): settled with the owner and split in three; **20a-1, armor
+  that wears down, is done** (save version 41): armor points worn by the blows, kept between battles, mended on the road, in camp and
+  by a smith. **Next: 20a-2**, weapons and shields wear (Claude's draft in the design), then **20a-3**, the new pieces and the three
+  armor branches. Worth a look in play from 20a-1: the grey bar emptying, a long march mending the armor, the smith's price,
+  worn loot. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
   **To paint**: sheet D of `art_source/gemini/action_icons_prompts.md`, the six new buttons, which borrow pictures today (and sheet C, the four
@@ -168,6 +171,28 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 20a-1: armor that wears down** (2026-12-13, save version 41; design in `docs/fatigue_and_injuries.md`, *As built in 20a-1*):
+  - **Armor is a second layer of health**: each piece's armor points (gambeson 6, leather 12, chainmail 28, plate 55; hood 2, iron
+    helmet 8, closed 15; leggings 5, chausses 10, hobnailed boots 4; hides 8 to 25, the wagon 30; Thick skin and Hardy 8, Iron hide
+    15). A blow is split while the armor lasts: the weapon type's *through* share on Health, the rest wearing the armor times its
+    *vs. armor* (`GameData.WEAPON_ARMOR`; a point of pierce is 5% more through); what breaks the armor lands whole; with none left
+    all of it lands (`Battle.armor_split`, `_blow_outcome`). Every weapon's damage a tenth higher.
+  - **Reworked**: Find the gap all through; Dent the plate 4 points more wear a blunt hit; Scar tissue 3 points back a hit, up to
+    9; Into the breastplate 10% more through. The battle's dents are gone.
+  - **On screen**: the grey bar empties as the armor wears; the panel, the sheet and the company screen show "20 / 36" with a
+    tooltip (what it is, where the points come from, how it mends); the odds add "Armor: -6-9 (target armor: 20 of 36)"; the log
+    tells what each hit wears and when the armor gives out.
+  - **Between battles**: the company's lost points stay on its pieces (the body first, then legs, feet, helmet;
+    `Combatant.armor_wear`), mend 3 a day on the road and 8 in camp, and all at once at a **smith** in towns and cities (half of
+    a piece's price for all its points); the stash keeps each worn copy's wear (`Game.stash_wear`), worn pieces sell for less,
+    loot comes 20-70% worn.
+  - **The AI** counts the armor a blow wears (0.4 a point) besides the Health it takes.
+  - **Balance** (72 autoplay battles, every faction at strengths 1 to 3, the same as 18h's): 9.0 rounds a battle against 9.3
+    before, the same 42 wins; the armor gives out about 3 times a battle on each side. Within the owner's fifth.
+  - Tests: combat (`_test_armor_wears`: the split, the break, Find the gap, an axe, pierce, the wear kept on the pieces, saved,
+    mended, a new piece whole, the stash's worn copies, the smith's price), battle input (Dent the plate's wear, the scar's
+    text), progression and factions (the new numbers). Window shots of the battle, the company, the town and the market at 16:9
+    and 1366x768 in both languages.
 - **Art: the accessories' icons, the bridges and the fords from Pixel Engine** (2026-12-13, the owner's go: 30 of its
   36 credits this month; no new save version): the bone amulet, silver ring and bronze medallion have icons of their own
   (`assets/ui/item_icons/`, read by `Paperdoll.item_icon`, so the market, the stash and the accessory slot show them;
@@ -1728,7 +1753,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       design)**: the branch table as drafted; a scale coat, a coat of plates and simple clothing; every weapon's armor
       penetration, Soft marks and Heavy bolts reworked by it; Rooted and Deck legs both stay; weapons and shields wear too.
       In three parts:
-      - **20a-1. Armor that wears down**: the layers' points, each weapon's penetration and wear of armor, `pierce` and its
+      - ~~**20a-1. Armor that wears down**~~ Done (see *Done*, 2026-12-13, save version 41): the layers' points, each weapon's penetration and wear of armor, `pierce` and its
         skills reworked, the bars, sheet and odds, damage kept between battles, mending (road, camp, smith), damaged
         loot, a new save version, the balance runs (at most a fifth more blows to kill);
       - **20a-2. Weapons and shields wear** (the design's *Weapons and shields wear*): durability, worn out, mended;

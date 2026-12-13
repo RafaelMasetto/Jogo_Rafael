@@ -318,6 +318,20 @@ func show_town(town: Town) -> void:
 	rest_btn.pressed.connect(map.rest_in_town.bind(town))
 	inn.add_child(rest_btn)
 	_modal_box.add_child(inn)
+	# Step 20a-1: a smith, in towns and cities, mends every worn piece at once.
+	if Game.has_smith(town):
+		var smith := HBoxContainer.new()
+		smith.add_theme_constant_override("separation", 10)
+		var mend := Game.smith_cost()
+		var smith_text := UIStyle.wrapped_label(tr("Smith: mends every worn piece of armor at once, worn or in the stash.") if mend > 0 else tr("Smith: none of the company's armor is worn."))
+		smith_text.tooltip_text = tr("Armor worn in battle mends a little each day on the road and more in camp; the smith mends it all now, for half of each piece's price for all of its points.")
+		smith_text.mouse_filter = Control.MOUSE_FILTER_PASS
+		smith.add_child(smith_text)
+		var mend_btn := UIStyle.button(tr("Mend (%d gold)") % mend, 220)
+		mend_btn.disabled = mend <= 0 or Game.gold < mend
+		mend_btn.pressed.connect(map.mend_in_town.bind(town))
+		smith.add_child(mend_btn)
+		_modal_box.add_child(smith)
 
 	# Contracts: the pay waiting here, then every offer on the board, each with its own Accept.
 	_modal_box.add_child(HSeparator.new())

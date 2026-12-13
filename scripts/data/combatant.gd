@@ -51,6 +51,9 @@ var hair_look := -1
 ## The right hand always holds a weapon (beasts: their natural one). A shield in the left hand needs a
 ## one-handed weapon (see can_equip()).
 var equipment := {}
+## Step 20a-1: the armor points each worn piece has lost (slot -> points), kept between battles until mended. A slot not
+## in it is whole; a new piece put in a slot (set_gear) comes whole unless its wear is set after (set_wear).
+var armor_wear := {}
 
 var level := 1
 var xp := 0
@@ -508,7 +511,8 @@ func is_object() -> bool:
 
 # ------------------------------------------------------------------ gear
 
-## Total armor (every slot's piece + the dwarves' thick skin + skills): taken off every blow received.
+## Total armor points, whole (every slot's piece + a beast's hide + the dwarves' thick skin + skills): step 20a-1's second
+## layer of health (armor_left: what is left of it now).
 func total_armor() -> int:
 	var natural := int(GameData.KITS.get(kit_id, {}).get("natural_armor", 0))  # beasts' hide and chitin
 	var worn := 0
@@ -647,10 +651,112 @@ func gear(slot: String) -> String:
 
 ## Puts an item straight in a slot ("" empties it), without the rules of equip(): for building units and saves.
 func set_gear(slot: String, item_id: String) -> void:
+	if item_id != gear(slot):
+		armor_wear.erase(slot)  # step 20a-1: another piece, whole (set_wear after, for a worn one)
 	if item_id == "":
 		equipment.erase(slot)
 	else:
 		equipment[slot] = item_id
+
+
+# ------------------------------------------------------------------ armor that wears down (step 20a-1)
+
+## The armor points the piece in a slot has when whole (0 for none, or a piece with no armor).
+func piece_armor(slot: String) -> int:
+	return int(GameData.item(gear(slot)).get("armor", 0))
+
+
+## The points the piece in a slot has left.
+func piece_left(slot: String) -> int:
+	return maxi(0, piece_armor(slot) - int(armor_wear.get(slot, 0)))
+
+
+## Sets how worn the piece in a slot is (points lost), within its points; 0 makes it whole.
+func set_wear(slot: String, lost: int) -> void:
+	lost = clampi(lost, 0, piece_armor(slot))
+	if lost <= 0:
+		armor_wear.erase(slot)
+	else:
+		armor_wear[slot] = lost
+
+
+## The armor points they have now: every piece's left, and the points of their own (hide, skills), which never wear
+## between battles. total_armor() is the same, whole.
+func armor_left() -> int:
+	return total_armor() - worn_points()
+
+
+## Where their armor points come from, in words: "Chainmail 20 of 28, Iron helmet 8, hide 16, skills and traits 8".
+func armor_breakdown() -> String:
+	var parts: Array = []
+	for slot in GameData.GEAR_SLOTS:
+		if piece_armor(slot) <= 0:
+			continue
+		var name := GameData.item_name(gear(slot))
+		parts.append("%s %d" % [name, piece_armor(slot)] if piece_left(slot) == piece_armor(slot) \
+			else Loc.t("%s %d of %d") % [name, piece_left(slot), piece_armor(slot)])
+	var natural := int(GameData.KITS.get(kit_id, {}).get("natural_armor", 0))
+	if natural > 0:
+		parts.append(Loc.t("hide %d") % natural)
+	if skill_mod("armor") > 0:
+		parts.append(Loc.t("skills and traits %d") % skill_mod("armor"))
+	return ", ".join(parts) if not parts.is_empty() else Loc.t("nothing")
+
+
+## The points lost by every piece worn.
+func worn_points() -> int:
+	var lost := 0
+	for slot in equipment:
+		lost += piece_armor(slot) - piece_left(slot)
+	return lost
+
+
+## The order a battle's lost points come off the pieces: the body first, then the legs, the feet and the helmet (step
+## 20b sends the head's blows to the helmet alone).
+const WEAR_ORDER := ["chest", "legs", "feet", "head"]
+
+
+## After a battle: "lost" armor points come off the pieces in WEAR_ORDER, each down to nothing before the next; what is
+## left over came off their own points (hide, skills), which come back. Returns the points the pieces lost.
+func wear_armor(lost: int) -> int:
+	var taken := 0
+	for slot in WEAR_ORDER:
+		if lost <= 0:
+			break
+		var can := piece_left(slot)
+		var off := mini(can, lost)
+		if off > 0:
+			set_wear(slot, int(armor_wear.get(slot, 0)) + off)
+			lost -= off
+			taken += off
+	return taken
+
+
+## Mends "points" of armor over the worn pieces, the most worn first (step 20a-1: on the road, in camp, at a smith).
+## Returns the points mended.
+func mend_armor(points: int) -> int:
+	var mended := 0
+	while points > 0 and not armor_wear.is_empty():
+		var worst: String = armor_wear.keys()[0]
+		for slot in armor_wear:
+			if int(armor_wear[slot]) > int(armor_wear[worst]):
+				worst = slot
+		var fix := mini(points, int(armor_wear[worst]))
+		set_wear(worst, int(armor_wear[worst]) - fix)
+		points -= fix
+		mended += fix
+	return mended
+
+
+## [through, vs_armor] of the weapon in the hand at work (GameData.WEAPON_ARMOR; the weapon's own win), the through
+## share raised by every point of pierce (the weapon's and their skills'), at most all of the blow.
+func armor_through() -> Vector2:
+	if hand == "" and has_two_weapons():
+		return _of_right(armor_through)
+	var w := weapon()
+	var base: Array = GameData.WEAPON_ARMOR.get(str(w.get("family", "")), [0.2, 1.0])
+	var through := float(w.get("through", base[0])) + armor_pierce() * GameData.PIERCE_THROUGH
+	return Vector2(clampf(through, 0.0, 1.0), float(w.get("vs_armor", base[1])))
 
 
 ## Dresses empty legs and feet (on a body that has them) in the race's basic pair (GameData.basic_pair).
@@ -1441,6 +1547,7 @@ func to_dict() -> Dictionary:
 	for slot in equipment:
 		worn[slot] = gear(slot)  # the right hand of a beast, which has no slots to change
 	d["equipment"] = worn
+	d["armor_wear"] = armor_wear.duplicate()  # step 20a-1 (save version 41)
 	return d
 
 
@@ -1477,6 +1584,11 @@ static func from_dict(d: Dictionary) -> Combatant:
 	else:
 		for slot in OLD_GEAR_FIELDS:
 			m.set_gear(slot, str(d.get(OLD_GEAR_FIELDS[slot], "")))
+	# Step 20a-1 (version 41): each piece's lost armor points; older saves' pieces are whole.
+	var saved_wear = d.get("armor_wear", {})
+	if saved_wear is Dictionary:
+		for slot in saved_wear:
+			m.set_wear(str(slot), int(saved_wear[slot]))
 	# Before step 12a (save version 20 or older) everyone had a class ("class_id"): the company's three become a
 	# background below; the others (escort allies) are kits of the same name.
 	if not d.has("kit_id") and d.has("class_id"):

@@ -375,6 +375,7 @@ func _spawn_army(combatants: Array, team: int, allies := false) -> void:
 		var u := BattleUnit.new()
 		entities.add_child(u)
 		u.setup(combatant, team, cell, grid.cell_to_world(cell), allies)
+		_fought_by[combatant] = u  # step 20a-1: whose armor wore how much (_keep_wear)
 		units.append(u)
 
 
@@ -1183,6 +1184,8 @@ func _action_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 	if not a.get("no_damage", false) and id != "shield_bash":
 		var dmg := damage_range(u, target, id)
 		lines.append(tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp])
+		if armor_line(u, target, id) != "":
+			lines.append(armor_line(u, target, id))  # step 20a-1
 	# Step 18b: what the third actions turn on.
 	if a.get("mercy", false):
 		lines.append(tr("Helpless: double damage.") if is_helpless(u, target) else tr("Not helpless: half the damage."))
@@ -1220,6 +1223,8 @@ func _approach_tooltip(attacker: BattleUnit, target: BattleUnit, plan: Dictionar
 	lines.append(tr("Reach them in %d tile(s), then strike: %d%% to hit") % [path.size(), int(plan["chance"])])
 	var dmg := damage_range(attacker, target)
 	lines.append(tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp])
+	if armor_line(attacker, target) != "":
+		lines.append(armor_line(attacker, target))  # step 20a-1
 	var cost := attacker.ap - int(plan["ap_left"])
 	lines.append(tr("Cost: %d AP (%d left after the blow)") % [cost, int(plan["ap_left"])])
 	var tiring := fatigue_line(attacker, walk_fatigue(attacker, path.size()) + blow_fatigue(attacker))  # step 19c
@@ -1350,6 +1355,8 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 	if damage_mult(attacker, target) > 1.0:
 		dmg_line += "  " + tr("Mercy stroke!")
 	lines.append(dmg_line)
+	if armor_line(attacker, target) != "":
+		lines.append(armor_line(attacker, target))  # step 20a-1
 	var after := following_odds(attacker, target, "")  # step 18d
 	if not after.is_empty():
 		lines.append(tr("The other hand follows: %d%% to hit, %d-%d damage") % [after[0], after[1].x, after[1].y])
@@ -1941,6 +1948,7 @@ func _role_on_wound(u: BattleUnit) -> void:
 	u.rode = true
 	if u.is_alive() and u.scars < GameData.SCARS_MAX and u.data.knows("scar_tissue"):
 		u.scars += 1
+		u.armor_back += GameData.SCAR_POINTS  # step 20a-1: points back
 		u.queue_redraw()
 
 
@@ -2300,6 +2308,19 @@ func wall_cover(u: BattleUnit, at_cell := NO_CELL) -> int:
 	return 0
 
 
+## Step 20a-1: each fighter of the battle -> its unit (the fallen's too, gone from `units`).
+var _fought_by := {}
+
+
+## Step 20a-1: the armor points the company and its allies lost in this battle stay off their pieces (Combatant.wear_armor),
+## until mended; the enemies' armor goes nowhere.
+func _keep_wear() -> void:
+	for c in _fought_by:
+		var u: BattleUnit = _fought_by[c]
+		if u.team == GameData.TEAM_PLAYER:
+			c.wear_armor(u.armor_worn())
+
+
 ## Shield Wall's bonus for this unit (Steady wall adds to it).
 func shield_wall_bonus(u: BattleUnit) -> int:
 	return GameData.SHIELD_WALL_BONUS + u.data.skill_mod("shield_wall")
@@ -2347,33 +2368,59 @@ func damage_range(attacker: BattleUnit, target: BattleUnit, action := "") -> Vec
 	return Vector2i(_damage_after_armor(attacker, target, raw.x, action), _damage_after_armor(attacker, target, raw.y, action))
 
 
-## Armor is taken off each blow; some weapons and skills ("pierce") ignore part of it, and some actions all of it
-## (Find the gap). An action may multiply the blow (an Overhead cut's 1.5, Find the gap's 0.5).
+## The Health a blow of "raw" takes (see _blow_outcome).
 func _damage_after_armor(attacker: BattleUnit, target: BattleUnit, raw: int, action := "") -> int:
+	return _blow_outcome(attacker, target, raw, action).x
+
+
+## Step 20a-1: [Health taken, armor points worn] by a blow of "raw" (the weapon's roll) on the target as it is now. The
+## blow is the roll with what the skills and the action add and multiply (an Overhead cut's 1.5, Find the gap's 0.5);
+## then the armor's layer takes its share (armor_split), and last what softens a wound (Rides the blow, Ward marks...).
+func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action := "") -> Vector2i:
 	var a: Dictionary = GameData.ACTIONS.get(action, {})
 	# Step 18b: what their skills add to this action, and to blows against light or heavy armor.
 	var d := attacker.data
 	var was := d.hold(action)
 	raw += int(d.act_mod(action, "add")) + d.skill_mod("heavy_damage" if target.data.armor_type() == "heavy" else "light_damage")
 	raw += role_damage(attacker, target) + origin_damage(attacker, target)  # steps 18f, 18g
-	var pierce := d.armor_pierce() + int(d.act_mod(action, "pierce"))
-	var armor := 0 if a.get("ignores_armor", false) else maxi(0, target.armor_now() - pierce)
 	var mult := damage_mult(attacker, target) * (float(a.get("damage", 1.0)) + d.act_mod(action, "damage"))
 	if target.data.has_trait("undead") and d.knows("lays_them_to_rest"):
 		mult *= GameData.REST_DAMAGE  # step 18g
 	if a.get("mercy", false):
 		mult *= GameData.MERCY_DAMAGE if is_helpless(attacker, target) else GameData.MERCY_WEAK
-	d.hand = was
-	var dealt := int(round(raw * mult)) - armor
+	var blow := maxi(0, int(round(raw * mult)))
 	if attacker.blow_share != 1.0:
-		dealt = int(round(dealt * attacker.blow_share))  # step 18d: the other hand's free blow
+		blow = int(round(blow * attacker.blow_share))  # step 18d: the other hand's free blow
+	var split := armor_split(attacker, target, blow, action)
+	d.hand = was
+	var dealt := split.x
 	if not target.rode and target.data.knows("rides_the_blow"):
 		dealt = int(round(dealt * GameData.RIDES_SHARE))  # step 18f
 	if not target.ward_spent and mates_beside(target).any(func(o): return o.data.knows("ward_marks")):
 		dealt -= GameData.WARD_LESS  # step 18g
 	if attacker.blow_share == 1.0 and attacker.data.knows("ancestral_steel"):
 		dealt = maxi(GameData.ANCESTRAL_LEAST, dealt)
-	return maxi(1, dealt)
+	return Vector2i(maxi(1, dealt), split.y)
+
+
+## Step 20a-1: how a blow of "blow" points meets the target's armor: [Health, armor points worn]. While the armor has
+## points, the weapon's through share goes to Health and the rest wears the armor, times its vs_armor; if that breaks
+## the armor, what the armor could not hold lands on Health whole. With no armor left, all of it lands. An action that
+## ignores armor (Find the gap) goes all through and wears nothing. (Called with the attacker's hand already held.)
+func armor_split(attacker: BattleUnit, target: BattleUnit, blow: int, action := "") -> Vector2i:
+	var left := target.armor_now()
+	if left <= 0 or blow <= 0 or GameData.ACTIONS.get(action, {}).get("ignores_armor", false):
+		return Vector2i(blow, 0)
+	var ways := attacker.data.armor_through()
+	var through := clampf(ways.x + attacker.data.act_mod(action, "pierce") * GameData.PIERCE_THROUGH, 0.0, 1.0)
+	var vs := maxf(0.05, ways.y)
+	var past := int(round(blow * through))
+	var rest := blow - past
+	var wear := int(round(rest * vs))
+	if wear <= left:
+		return Vector2i(past, wear)
+	var held := int(floor(left / vs))  # what of the rest the armor still took before it gave
+	return Vector2i(past + rest - held, left)
 
 
 ## Step 18b: is the target helpless for a Last kindness: reeling, staked to the ground, or below MERCY_BELOW of its Health
@@ -2381,6 +2428,22 @@ func _damage_after_armor(attacker: BattleUnit, target: BattleUnit, raw: int, act
 func is_helpless(attacker: BattleUnit, target: BattleUnit) -> bool:
 	var below := GameData.MERCY_BELOW_MASTER if attacker.data.knows("knife_and_smoke") else GameData.MERCY_BELOW
 	return target.ap_penalty > 0 or target.rooted or target.data.hp < target.data.max_hp * below
+
+
+## Step 20a-1: the armor points a hit would wear (x = the weakest roll, y = the strongest), on the target as it is now.
+func wear_range(attacker: BattleUnit, target: BattleUnit, action := "") -> Vector2i:
+	var was := attacker.data.hold(action)
+	var raw := attacker.data.weapon_damage()
+	attacker.data.hand = was
+	return Vector2i(_blow_outcome(attacker, target, raw.x, action).y, _blow_outcome(attacker, target, raw.y, action).y)
+
+
+## Step 20a-1: the odds' line on the armor: "Armor: -4-7  (target armor: 20 of 36)", or "" if it has none left or the blow ignores it.
+func armor_line(attacker: BattleUnit, target: BattleUnit, action := "") -> String:
+	if target.armor_now() <= 0 or GameData.ACTIONS.get(action, {}).get("ignores_armor", false):
+		return ""
+	var wear := wear_range(attacker, target, action)
+	return tr("Armor: -%d-%d  (target armor: %d of %d)") % [wear.x, wear.y, target.armor_now(), target.armor_max()]
 
 
 ## Average damage of a blow that hits (with armor already subtracted).
@@ -2887,7 +2950,9 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		_role_on_hit(attacker, target, w["ranged"], free)
 		await _origin_on_hit(attacker, target, w["ranged"], free, false)  # step 18g
 	elif hit:
-		var dmg := _damage_after_armor(attacker, target, rng.randi_range(raw.x, raw.y), action)
+		var outcome := _blow_outcome(attacker, target, rng.randi_range(raw.x, raw.y), action)
+		var dmg := outcome.x
+		_wear_armor(attacker, target, outcome.y, hand)  # step 20a-1
 		if attacker.data.knows("killing_stroke") and dmg < target.data.hp and target.data.hp - dmg <= GameData.KILLING_STROKE:
 			dmg = target.data.hp  # step 18g
 		dmg = _propped(target, dmg)
@@ -3039,11 +3104,30 @@ func _mastery_on_hit(attacker: BattleUnit, target: BattleUnit, hand: String) -> 
 		attacker.song = mini(GameData.SONG_MAX, attacker.song + GameData.SONG_DEFENSE)
 	if attacker.data.knows("knife_and_smoke"):
 		attacker.slipping = true
-	if attacker.data.knows("dent_the_plate") and target.is_alive() and target.dents < GameData.DENT_MAX and target.armor_now() > 0:
-		target.dents += 1
-		target.queue_redraw()
-		hud.log_message(tr("%s's armor is dented: %d left.") % [_name_bb(target), target.armor_now()])
 	attacker.data.hand = was
+
+
+## Step 20a-1: a hit wears the target's armor by "wear" points (and Dent the plate's DENT_WEAR more, for a blunt weapon
+## that struck armor still there); told in the log, and when it gives out.
+func _wear_armor(attacker: BattleUnit, target: BattleUnit, wear: int, hand: String) -> void:
+	if target.armor_now() <= 0:
+		return
+	var was := attacker.data.hand
+	attacker.data.hand = hand
+	if attacker.data.knows("dent_the_plate"):
+		wear += GameData.DENT_WEAR
+	attacker.data.hand = was
+	wear = mini(wear, target.armor_now())
+	if wear <= 0:
+		return
+	target.armor_lost += wear
+	target.queue_redraw()
+	if target.armor_now() <= 0:
+		tally(attacker, "armor_broken")  # (the balance runs' count)
+		_float_text(target, tr("Armor broken!"), Color(0.75, 0.78, 0.82), 24.0)
+		hud.log_message(tr("%s's armor gives out.") % _name_bb(target))
+	else:
+		hud.log_message(tr("%s's armor takes %d (%d left).") % [_name_bb(target), wear, target.armor_now()])
 
 
 ## Step 18b: Carry through (axes): once a turn, after bringing someone down, a free attack on the weakest enemy next to them.
@@ -4116,6 +4200,7 @@ func _check_battle_end() -> bool:
 	grid.set_hover(Vector2i(-1, -1), [])
 	var survivors := _player_roster.filter(func(c): return c.hp > 0).size()
 	_outcome = end_outcome()
+	_keep_wear()  # step 20a-1
 	_covered_by_allies = _outcome == GameData.Outcome.RETREAT and survivors == 0
 
 	# The fallen may have survived, wounded (the chance depends on who held the field).

@@ -337,6 +337,12 @@ func rest_in_town(town: Town) -> void:
 		_show_game_over()
 
 
+## Step 20a-1: the smith mends the company's armor.
+func mend_in_town(town: Town) -> void:
+	Game.mend_at_smith(town)
+	hud.show_town(town)
+
+
 func accept_contract(town: Town, index: int) -> void:
 	Game.accept_contract(town, index)
 	hud.show_town(town)

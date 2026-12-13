@@ -10079,3 +10079,73 @@ msgstr "Gole"
 
 msgid "Wind"
 msgstr "Vento"
+
+# Step 20a-1: armor that wears down
+msgid "The smith mended the company's armor (%d gold)."
+msgstr "O ferreiro consertou as armaduras da companhia (%d de ouro)."
+
+msgid "Armor: -%d-%d  (target armor: %d of %d)"
+msgstr "Armadura: -%d-%d  (armadura do alvo: %d de %d)"
+
+msgid "Armor broken!"
+msgstr "Armadura rompida!"
+
+msgid "%s's armor gives out."
+msgstr "A armadura de %s cede."
+
+msgid "%s's armor takes %d (%d left)."
+msgstr "A armadura de %s absorve %d (restam %d)."
+
+msgid "%s %d of %d"
+msgstr "%s %d de %d"
+
+msgid "hide %d"
+msgstr "couro %d"
+
+msgid "skills and traits %d"
+msgstr "habilidades e traços %d"
+
+msgid "worn: %d of %d armor left"
+msgstr "gasta: restam %d de %d de armadura"
+
+msgid "Armor: none. Every blow lands on Health whole."
+msgstr "Armadura: nenhuma. Todo golpe cai inteiro na Vida."
+
+msgid "Armor %d of %d: a second layer of health. While it holds, part of each blow goes through to Health (more for daggers, maces and crossbows) and the rest wears it down (faster under axes and maces); once it is gone, blows land on Health whole."
+msgstr "Armadura %d de %d: uma segunda camada de vida. Enquanto aguenta, parte de cada golpe passa para a Vida (mais com adagas, maças e bestas) e o resto a desgasta (mais rápido sob machados e maças); quando acaba, os golpes caem inteiros na Vida."
+
+msgid "From: %s."
+msgstr "Vem de: %s."
+
+msgid "Worn pieces stay worn after the battle, until mended: a little each day on the road, more in camp, all at once at a smith in a town or city."
+msgstr "Peças gastas continuam gastas depois da batalha, até serem consertadas: um pouco a cada dia na estrada, mais no acampamento, tudo de uma vez num ferreiro de vila ou cidade."
+
+msgid "Smith: mends every worn piece of armor at once, worn or in the stash."
+msgstr "Ferreiro: conserta de uma vez toda peça de armadura gasta, vestida ou na bagagem."
+
+msgid "Smith: none of the company's armor is worn."
+msgstr "Ferreiro: nenhuma armadura da companhia está gasta."
+
+msgid "Armor worn in battle mends a little each day on the road and more in camp; the smith mends it all now, for half of each piece's price for all of its points."
+msgstr "A armadura gasta em batalha se conserta um pouco a cada dia na estrada e mais no acampamento; o ferreiro conserta tudo agora, por metade do preço de cada peça por todos os seus pontos."
+
+msgid "Mend (%d gold)"
+msgstr "Consertar (%d de ouro)"
+
+msgid "+8 armor points of their own, added to the gear's."
+msgstr "+8 pontos de armadura próprios, somados aos do equipamento."
+
+msgid "Each hit with a blunt weapon wears the target's armor 4 points more."
+msgstr "Cada acerto com arma contundente desgasta a armadura do alvo 4 pontos a mais."
+
+msgid "Point blank does a quarter more damage and 10% more of it goes through armor."
+msgstr "À queima-roupa causa um quarto a mais de dano e 10% a mais dele atravessa a armadura."
+
+msgid "+15 armor points in heavy armor."
+msgstr "+15 pontos de armadura em armadura pesada."
+
+msgid "+8 armor points, and 5 more fatigue comes back at the start of each turn."
+msgstr "+8 pontos de armadura, e 5 de fadiga a mais voltam no início de cada turno."
+
+msgid "Each hit of a weapon on them gives back 3 armor points, up to 9 a battle."
+msgstr "Cada acerto de arma que recebem devolve 3 pontos de armadura, até 9 por batalha."

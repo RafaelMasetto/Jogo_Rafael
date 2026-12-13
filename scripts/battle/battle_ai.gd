@@ -37,6 +37,8 @@ const FRIEND_WEIGHT := 1.5
 const ANSWER_BELOW := 65  # step 18h: 60 before, and it never came
 ## Step 18e: what drawing an enemy off a weaker friend is worth, in points of damage.
 const CALL_OUT_VALUE := 4.0
+## Step 20a-1: what a point of armor worn is worth, in points of Health taken (it lets later blows land whole).
+const ARMOR_WEAR_VALUE := 0.4
 ## Step 18g-2: how near an enemy on foot must come for a snare to be worth setting.
 const SNARE_NEAR := 5
 ## Step 18h: when it trades places with a friend (_trade_places): the friend below this share of their Health, the
@@ -189,7 +191,9 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	elif not a.get("no_damage", false):
 		var r := battle.damage_range(unit, target, id)
 		avg = (r.x + r.y) / 2.0
-	score = chance * avg
+		var worn := battle.wear_range(unit, target, id)  # step 20a-1: armor worn brings the next blows closer
+		score += chance * (worn.x + worn.y) / 2.0 * ARMOR_WEAR_VALUE
+	score += chance * avg
 	if avg >= target.data.hp:
 		score += 12.0 * chance
 	elif not target.is_fleeing():
@@ -433,7 +437,8 @@ func best_target(unit: BattleUnit, from_cell: Vector2i, available_ap: int) -> Ba
 func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> float:
 	var chance := battle.hit_chance(unit, target, from_cell) / 100.0
 	var avg_dmg := battle.expected_damage(unit, target)
-	var score := chance * avg_dmg
+	var worn := battle.wear_range(unit, target)  # step 20a-1
+	var score := chance * (avg_dmg + (worn.x + worn.y) / 2.0 * ARMOR_WEAR_VALUE)
 	if avg_dmg >= target.data.hp:
 		score += 12.0 * chance
 	if target.data.weapon()["ranged"]:

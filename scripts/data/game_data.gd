@@ -64,7 +64,7 @@ const WEAPONS := {
 	"sword": {
 		"name": "Sword",
 		"family": "sword",
-		"min_dmg": 10, "max_dmg": 16,
+		"min_dmg": 11, "max_dmg": 18,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -75,7 +75,7 @@ const WEAPONS := {
 	"broadsword": {
 		"name": "Broadsword",
 		"family": "sword",
-		"min_dmg": 13, "max_dmg": 20,
+		"min_dmg": 14, "max_dmg": 22,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -86,7 +86,7 @@ const WEAPONS := {
 	"spear": {
 		"name": "Spear",
 		"family": "spear",
-		"min_dmg": 8, "max_dmg": 13,
+		"min_dmg": 9, "max_dmg": 14,
 		"ap": 5,
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
@@ -97,7 +97,7 @@ const WEAPONS := {
 	"war_spear": {
 		"name": "War spear",
 		"family": "spear",
-		"min_dmg": 11, "max_dmg": 17,
+		"min_dmg": 12, "max_dmg": 19,
 		"ap": 5,
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
@@ -110,7 +110,7 @@ const WEAPONS := {
 	"axe": {
 		"name": "Axe",
 		"family": "axe",
-		"min_dmg": 12, "max_dmg": 18,
+		"min_dmg": 13, "max_dmg": 20,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -121,7 +121,7 @@ const WEAPONS := {
 	"war_axe": {
 		"name": "War axe",
 		"family": "axe",
-		"min_dmg": 16, "max_dmg": 24,
+		"min_dmg": 18, "max_dmg": 26,
 		"ap": 6,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
@@ -134,7 +134,7 @@ const WEAPONS := {
 	"woodcutter_axe": {
 		"name": "Woodcutter's axe",
 		"family": "axe",
-		"min_dmg": 13, "max_dmg": 20,
+		"min_dmg": 14, "max_dmg": 22,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
@@ -147,7 +147,7 @@ const WEAPONS := {
 	"bow": {
 		"name": "Bow",
 		"family": "bow",
-		"min_dmg": 8, "max_dmg": 13,
+		"min_dmg": 9, "max_dmg": 14,
 		"ap": 5,
 		"min_range": 2, "max_range": 6,
 		"hit_bonus": 0,
@@ -159,7 +159,7 @@ const WEAPONS := {
 	"longbow": {
 		"name": "Longbow",
 		"family": "bow",
-		"min_dmg": 10, "max_dmg": 16,
+		"min_dmg": 11, "max_dmg": 18,
 		"ap": 5,
 		"min_range": 2, "max_range": 7,
 		"hit_bonus": 5,
@@ -171,7 +171,7 @@ const WEAPONS := {
 	"greatsword": {
 		"name": "Greatsword",
 		"family": "sword",
-		"min_dmg": 17, "max_dmg": 25,
+		"min_dmg": 19, "max_dmg": 28,
 		"ap": 6,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -184,7 +184,7 @@ const WEAPONS := {
 	"dagger": {
 		"name": "Dagger",
 		"family": "dagger",
-		"min_dmg": 6, "max_dmg": 11,
+		"min_dmg": 7, "max_dmg": 12,
 		"ap": 3,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 10,
@@ -195,7 +195,7 @@ const WEAPONS := {
 	"club": {
 		"name": "Club",
 		"family": "mace",
-		"min_dmg": 8, "max_dmg": 13,
+		"min_dmg": 9, "max_dmg": 14,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -206,7 +206,7 @@ const WEAPONS := {
 	"cleaver": {
 		"name": "Cleaver",
 		"family": "axe",
-		"min_dmg": 10, "max_dmg": 15,
+		"min_dmg": 11, "max_dmg": 17,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -217,7 +217,7 @@ const WEAPONS := {
 	"hammer": {
 		"name": "War hammer",
 		"family": "mace",
-		"min_dmg": 9, "max_dmg": 15,
+		"min_dmg": 10, "max_dmg": 17,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -229,7 +229,7 @@ const WEAPONS := {
 	"flail": {
 		"name": "Flail",
 		"family": "mace",
-		"min_dmg": 9, "max_dmg": 15,
+		"min_dmg": 10, "max_dmg": 17,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
@@ -241,7 +241,7 @@ const WEAPONS := {
 	"crossbow": {
 		"name": "Crossbow",
 		"family": "crossbow",
-		"min_dmg": 13, "max_dmg": 20,
+		"min_dmg": 14, "max_dmg": 22,
 		"ap": 6,
 		"min_range": 2, "max_range": 6,
 		"hit_bonus": 5,
@@ -256,7 +256,7 @@ const WEAPONS := {
 	"orc_cleaver": {
 		"name": "Orc cleaver",
 		"family": "axe",
-		"min_dmg": 13, "max_dmg": 19,
+		"min_dmg": 14, "max_dmg": 21,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
@@ -267,7 +267,7 @@ const WEAPONS := {
 	"orc_axe": {
 		"name": "Orc axe",
 		"family": "axe",
-		"min_dmg": 14, "max_dmg": 21,
+		"min_dmg": 15, "max_dmg": 23,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
@@ -278,7 +278,7 @@ const WEAPONS := {
 	"spiked_club": {
 		"name": "Spiked club",
 		"family": "mace",
-		"min_dmg": 10, "max_dmg": 16,
+		"min_dmg": 11, "max_dmg": 18,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -290,7 +290,7 @@ const WEAPONS := {
 	"horn_bow": {
 		"name": "Horn bow",
 		"family": "bow",
-		"min_dmg": 9, "max_dmg": 15,
+		"min_dmg": 10, "max_dmg": 17,
 		"ap": 5,
 		"min_range": 2, "max_range": 6,
 		"hit_bonus": -5,
@@ -302,7 +302,7 @@ const WEAPONS := {
 	"goblin_shiv": {
 		"name": "Goblin shiv",
 		"family": "dagger",
-		"min_dmg": 6, "max_dmg": 10,
+		"min_dmg": 7, "max_dmg": 11,
 		"ap": 3,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 10,
@@ -313,7 +313,7 @@ const WEAPONS := {
 	"goblin_spear": {
 		"name": "Goblin spear",
 		"family": "spear",
-		"min_dmg": 7, "max_dmg": 11,
+		"min_dmg": 8, "max_dmg": 12,
 		"ap": 5,
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
@@ -324,7 +324,7 @@ const WEAPONS := {
 	"goblin_sickle": {
 		"name": "Goblin sickle",
 		"family": "dagger",
-		"min_dmg": 7, "max_dmg": 12,
+		"min_dmg": 8, "max_dmg": 13,
 		"ap": 3,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -335,7 +335,7 @@ const WEAPONS := {
 	"goblin_bow": {
 		"name": "Goblin bow",
 		"family": "bow",
-		"min_dmg": 6, "max_dmg": 10,
+		"min_dmg": 7, "max_dmg": 11,
 		"ap": 4,
 		"min_range": 2, "max_range": 5,
 		"hit_bonus": 0,
@@ -347,7 +347,7 @@ const WEAPONS := {
 	"rusted_sword": {
 		"name": "Rusted sword",
 		"family": "sword",
-		"min_dmg": 8, "max_dmg": 13,
+		"min_dmg": 9, "max_dmg": 14,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -358,7 +358,7 @@ const WEAPONS := {
 	"old_spear": {
 		"name": "Barrow spear",
 		"family": "spear",
-		"min_dmg": 7, "max_dmg": 12,
+		"min_dmg": 8, "max_dmg": 13,
 		"ap": 5,
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
@@ -369,7 +369,7 @@ const WEAPONS := {
 	"bearded_axe": {
 		"name": "Bearded axe",
 		"family": "axe",
-		"min_dmg": 11, "max_dmg": 17,
+		"min_dmg": 12, "max_dmg": 19,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -381,7 +381,7 @@ const WEAPONS := {
 	"flanged_mace": {
 		"name": "Flanged mace",
 		"family": "mace",
-		"min_dmg": 11, "max_dmg": 16,
+		"min_dmg": 12, "max_dmg": 18,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -407,7 +407,7 @@ const WEAPONS := {
 	"bite": {
 		"name": "Bite",
 		"family": "natural",
-		"min_dmg": 8, "max_dmg": 13,
+		"min_dmg": 9, "max_dmg": 14,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -419,7 +419,7 @@ const WEAPONS := {
 	"warg_bite": {
 		"name": "Crushing bite",
 		"family": "natural",
-		"min_dmg": 12, "max_dmg": 18,
+		"min_dmg": 13, "max_dmg": 20,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -431,7 +431,7 @@ const WEAPONS := {
 	"fangs": {
 		"name": "Venom fangs",
 		"family": "natural",
-		"min_dmg": 9, "max_dmg": 14,
+		"min_dmg": 10, "max_dmg": 15,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -444,7 +444,7 @@ const WEAPONS := {
 	"brood_fangs": {
 		"name": "Brood-mother's fangs",
 		"family": "natural",
-		"min_dmg": 13, "max_dmg": 19,
+		"min_dmg": 14, "max_dmg": 21,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -462,13 +462,13 @@ const WEAPONS := {
 ## "look" is the helmet's appearance (see PixelArt.unit_texture).
 ## Body armor "type": "light" or "heavy", for the skill tree (no body armor counts as light).
 const ARMORS := {
-	"gambeson": {"slot": "chest", "name": "Padded gambeson", "type": "light", "armor": 1, "fatigue": 2, "price": 40},
-	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 2, "fatigue": 6, "price": 100},
-	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "heavy", "armor": 3, "fatigue": 12, "price": 230},
-	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 5, "fatigue": 22, "price": 480},
-	"hood": {"slot": "head", "name": "Hood", "armor": 0, "fatigue": 0, "price": 10, "look": "hood"},
-	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 1, "fatigue": 3, "price": 80, "look": "helmet"},
-	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 2, "fatigue": 6, "price": 220, "look": "closed_helmet"},
+	"gambeson": {"slot": "chest", "name": "Padded gambeson", "type": "light", "armor": 6, "fatigue": 2, "price": 40},
+	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 12, "fatigue": 6, "price": 100},
+	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "heavy", "armor": 28, "fatigue": 12, "price": 230},
+	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 55, "fatigue": 22, "price": 480},
+	"hood": {"slot": "head", "name": "Hood", "armor": 2, "fatigue": 0, "price": 10, "look": "hood"},
+	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 8, "fatigue": 3, "price": 80, "look": "helmet"},
+	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 15, "fatigue": 6, "price": 220, "look": "closed_helmet"},
 	# Shields: add "defense" to Defense and "ranged_defense" to Ranged Def.
 	# Only with a one-handed weapon (see "two_handed" on the weapons).
 	# The buckler (step 17c): small, iron, held in the fist; it brings the Shield bash but no wall.
@@ -486,9 +486,9 @@ const ARMORS := {
 	"grave_rags": {"slot": "legs", "name": "Grave rags", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
 	"rotted_boots": {"slot": "feet", "name": "Rotted boots", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
 	# Better ones: in the markets, the loot and on strong warbands (UPGRADES).
-	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 1, "fatigue": 2, "price": 70},
-	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 2, "fatigue": 8, "price": 200},
-	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 1, "fatigue": 3, "price": 60},
+	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 5, "fatigue": 2, "price": 70},
+	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 10, "fatigue": 8, "price": 200},
+	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 4, "fatigue": 3, "price": 60},
 	# Accessories: "bonus" adds to stats (read by Combatant.current_resolve() and current_initiative()).
 	# "rare": seldom in a market, and never in a village's. "look": the icon drawn (PixelArt.item_texture).
 	"bone_amulet": {"slot": "accessory", "name": "Bone amulet", "armor": 0, "price": 140, "rare": true,
@@ -673,7 +673,7 @@ const KITS := {
 		"right_hand": "no_weapon", "chest": "", "head": "",
 		"endurance": [0, 0], "stats": {"max_hp": [72, 88], "melee_skill": [0, 0], "ranged_skill": [0, 0], "melee_defense": [0, 0],
 			"ranged_defense": [9, 11], "initiative": [0, 0], "resolve": [100, 100]},
-		"natural_armor": 3, "object": true,
+		"natural_armor": 30, "object": true,
 		"art": ["cargo_wagon"],
 		"look": {},
 	},
@@ -774,7 +774,7 @@ const KITS := {
 		"level": [1, 2],
 		"endurance": [105, 120], "stats": {"max_hp": [27, 33], "melee_skill": [50, 60], "ranged_skill": [0, 0], "melee_defense": [13, 17],
 			"ranged_defense": [13, 17], "initiative": [114, 136], "resolve": [36, 44]},
-		"natural_armor": 1, "loot": 6,
+		"natural_armor": 8, "loot": 6,
 		"art": ["wolf_grey", "wolf_black", "wolf_red", "wolf_scarred", "wolf_mangy", "wolf_brindled"],
 		"look": {},
 	},
@@ -784,7 +784,7 @@ const KITS := {
 		"level": [4, 6],
 		"endurance": [115, 130], "stats": {"max_hp": [40, 52], "melee_skill": [55, 61], "ranged_skill": [0, 0], "melee_defense": [6, 10],
 			"ranged_defense": [8, 12], "initiative": [108, 124], "resolve": [55, 65]},
-		"natural_armor": 2, "loot": 24, "leader": true,
+		"natural_armor": 16, "loot": 24, "leader": true,
 		"art": ["warg"],
 		"look": {},
 	},
@@ -794,7 +794,7 @@ const KITS := {
 		"level": [1, 2],
 		"endurance": [95, 110], "stats": {"max_hp": [36, 44], "melee_skill": [52, 64], "ranged_skill": [0, 0], "melee_defense": [8, 12],
 			"ranged_defense": [8, 12], "initiative": [98, 118], "resolve": [45, 55]},
-		"natural_armor": 2, "loot": 10,
+		"natural_armor": 16, "loot": 10,
 		"art": ["spider_black", "spider_cave", "spider_venom"],
 		"look": {},
 	},
@@ -804,7 +804,7 @@ const KITS := {
 		"level": [4, 6],
 		"endurance": [110, 125], "stats": {"max_hp": [60, 72], "melee_skill": [56, 62], "ranged_skill": [0, 0], "melee_defense": [2, 6],
 			"ranged_defense": [4, 6], "initiative": [90, 110], "resolve": [75, 85]},
-		"natural_armor": 3, "loot": 40, "leader": true,
+		"natural_armor": 25, "loot": 40, "leader": true,
 		"art": ["spider_skullback"],
 		"look": {},
 	},
@@ -1126,8 +1126,8 @@ const TRAITS := {
 	# ---- Race traits: only from a race's "fixed_traits" or "chance_traits" (race true)
 	"versatile": {"name": "Versatile", "desc": "Learns fast: gains 10% more XP.", "kind": "good", "race": true,
 		"mods": {"xp": 10}},
-	"thick_skin": {"name": "Thick skin", "desc": "+1 natural armor, added to the gear's armor.", "kind": "good",
-		"race": true, "mods": {"armor": 1}},
+	"thick_skin": {"name": "Thick skin", "desc": "+8 armor points of their own, added to the gear's.", "kind": "good",
+		"race": true, "mods": {"armor": 8}},
 	"forest_born": {"name": "Forest-born", "desc": "Trees do not block their ranged attacks (rocks still do).",
 		"kind": "good", "race": true},
 	"gallop": {"name": "Gallop", "desc": "The first 2 tiles moved each turn cost no AP.", "kind": "good", "race": true},
@@ -1421,6 +1421,21 @@ const WEAPON_FAMILIES := {
 	"bow": "Bow", "crossbow": "Crossbow", "natural": "Natural weapon",
 }
 
+## Step 20a-1, armor that wears down (docs/fatigue_and_injuries.md): armor is a second layer of health, its points the
+## sum of every piece's "armor" (and a beast's "natural_armor", and skills). While it has points a blow is split: its
+## weapon type's "through" share goes to Health, the rest wears the armor, times its "vs_armor"; once the armor is
+## gone, blows land on Health whole. [through, vs_armor] by weapon type; a weapon's own "through" / "vs_armor" win.
+const WEAPON_ARMOR := {
+	"sword": [0.20, 1.0], "spear": [0.25, 1.0], "axe": [0.15, 1.3], "mace": [0.30, 1.3], "dagger": [0.40, 0.6],
+	"bow": [0.15, 0.8], "crossbow": [0.35, 1.0], "natural": [0.15, 0.8],
+}
+## Each point of "pierce" (a weapon's, a skill's, an action's) lets this much more of the blow through.
+const PIERCE_THROUGH := 0.05
+## Dent the plate: the armor points each hit of a blunt weapon wears besides. Scar tissue: the points each hit gives
+## back (up to SCARS_MAX hits).
+const DENT_WEAR := 4
+const SCAR_POINTS := 3
+
 ## Skill tree: skill points come with the levels (gives_skill_point). Skills sit in branches of up to 8 tiers
 ## (step 18a); a tier opens at its level in SKILL_TIER_LEVELS, and nothing else gates it (step 12d). The weapon types'
 ## branches (step 18b), the fighting styles' (18c, 18d) and the roles' (18f) have all eight; the two armors', the
@@ -1554,7 +1569,7 @@ const SKILLS := {
 	"long_echo": {"branch": "maces", "tier": 5, "name": "Long echo", "desc": "Ring the helm costs its target 1 AP more and waits 1 turn less.", "acts": {"daze": {"ap_lost": 1, "cooldown": -1}}},
 	"break_their_nerve": {"branch": "maces", "tier": 6, "name": "Break their nerve", "desc": "Opens the Break their nerve action with any blunt weapon: on a hit, the target holds on to its nerve or loses a step of morale."},
 	"bruiser": {"branch": "maces", "tier": 7, "name": "Bruiser", "desc": "+3 damage with the Bash.", "acts": {"plain": {"add": 3}}},
-	"dent_the_plate": {"branch": "maces", "tier": 8, "name": "Dent the plate", "desc": "Each hit with a blunt weapon dents the target's armor for everyone: 1 point less for the rest of the battle, up to 3."},
+	"dent_the_plate": {"branch": "maces", "tier": 8, "name": "Dent the plate", "desc": "Each hit with a blunt weapon wears the target's armor 4 points more."},
 	# Daggers
 	"knife_drills": {"branch": "daggers", "tier": 1, "name": "Knife drills", "desc": "+5 to hit with the Stab.", "acts": {"plain": {"hit": 5}}},
 	"light_hand": {"branch": "daggers", "tier": 2, "name": "Light hand", "desc": "Every attack with a dagger costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
@@ -1578,7 +1593,7 @@ const SKILLS := {
 	"steady_crank": {"branch": "crossbows", "tier": 2, "name": "Steady crank", "desc": "Every shot with a crossbow costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
 	"near_enough": {"branch": "crossbows", "tier": 3, "name": "Near enough", "desc": "Point blank reaches enemies 3 tiles away too.", "acts": {"point_blank": {"range": 1}}},
 	"rested_stock": {"branch": "crossbows", "tier": 4, "name": "Rested stock", "desc": "+5 to hit with every crossbow shot.", "mods": {"hit": 5}},
-	"into_the_breastplate": {"branch": "crossbows", "tier": 5, "name": "Into the breastplate", "desc": "Point blank does a quarter more damage and ignores 2 more points of armor.", "acts": {"point_blank": {"damage": 0.25, "pierce": 2}}},
+	"into_the_breastplate": {"branch": "crossbows", "tier": 5, "name": "Into the breastplate", "desc": "Point blank does a quarter more damage and 10% more of it goes through armor.", "acts": {"point_blank": {"damage": 0.25, "pierce": 2}}},
 	"bolt_through": {"branch": "crossbows", "tier": 6, "name": "Bolt through", "desc": "Opens the Bolt through action with any crossbow: a bolt that hits goes on to the enemy behind."},
 	"heavy_bolts": {"branch": "crossbows", "tier": 7, "name": "Heavy bolts", "desc": "+3 damage with a crossbow against heavy body armor.", "mods": {"heavy_damage": 3}},
 	"dug_in": {"branch": "crossbows", "tier": 8, "name": "Dug in", "desc": "On a turn in which they have not moved, crossbow shots hit 15% more often. Bolt through goes on to a third enemy."},
@@ -1635,7 +1650,7 @@ const SKILLS := {
 	# Heavy armor
 	"broad_back": {"branch": "heavy_armor", "tier": 1, "name": "Broad back", "desc": "Body armor takes only half as much off their fatigue pool."},
 	"unyielding": {"branch": "heavy_armor", "tier": 3, "name": "Unyielding", "desc": "+10 Resolve in heavy armor.", "mods": {"resolve": 10}},
-	"iron_hide": {"branch": "heavy_armor", "tier": 5, "name": "Iron hide", "desc": "+2 armor in heavy armor.", "mods": {"armor": 2}},
+	"iron_hide": {"branch": "heavy_armor", "tier": 5, "name": "Iron hide", "desc": "+15 armor points in heavy armor.", "mods": {"armor": 15}},
 	# ---- The roles (step 18f): eight tiers each, no two skills doing the same thing. First guesses.
 	# Vanguard: holds the enemy in place
 	"sturdy": {"branch": "vanguard", "tier": 1, "name": "Sturdy", "desc": "+10 max Health."},
@@ -1665,13 +1680,13 @@ const SKILLS := {
 	"practised_arm": {"branch": "veteran", "tier": 7, "name": "Practised arm", "desc": "Their weapon never does less than the middle of its damage."},
 	"know_the_name": {"branch": "veteran", "tier": 8, "name": "They know the name", "desc": "When they bring an enemy down, its comrades nearby roll to keep their nerve at 30 less."},
 	# Survivor: lives through it
-	"hardy": {"branch": "survivor", "tier": 1, "name": "Hardy", "desc": "+1 armor, and 5 more fatigue comes back at the start of each turn.", "mods": {"armor": 1, "fatigue_recovery": 5}},
+	"hardy": {"branch": "survivor", "tier": 1, "name": "Hardy", "desc": "+8 armor points, and 5 more fatigue comes back at the start of each turn.", "mods": {"armor": 8, "fatigue_recovery": 5}},
 	"bind_the_wound": {"branch": "survivor", "tier": 2, "name": "Bind the wound", "desc": "Opens the Bind the wound action: gives 6 to 10 Health back to an ally next to them, or to themselves; each person once a battle."},
 	"stubborn": {"branch": "survivor", "tier": 3, "name": "Back to the wall", "desc": "Below half of their Health, +10 Defense and +10 Ranged Def."},
 	"heels_in_the_mud": {"branch": "survivor", "tier": 4, "name": "Heels in the mud", "desc": "Opens the Heels in the mud action: until their next turn nothing pushes them, swings them round, stakes them down or costs them AP."},
 	"second_wind": {"branch": "survivor", "tier": 5, "name": "Second wind", "desc": "Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back."},
 	"clots_fast": {"branch": "survivor", "tier": 6, "name": "Clots fast", "desc": "Starting a turn below half of their Health, they get 3 Health back."},
-	"scar_tissue": {"branch": "survivor", "tier": 7, "name": "Scar tissue", "desc": "Each hit of a weapon on them gives +1 armor for the rest of the battle, up to +3."},
+	"scar_tissue": {"branch": "survivor", "tier": 7, "name": "Scar tissue", "desc": "Each hit of a weapon on them gives back 3 armor points, up to 9 a battle."},
 	"hard_to_bury": {"branch": "survivor", "tier": 8, "name": "Hard to bury", "desc": "Struck down, they are always found alive if the company wins, and half of the time after a retreat."},
 	# Leadership: what those beside them do
 	"watchful_eye": {"branch": "leadership", "tier": 1, "name": "Watchful eye", "desc": "Allies next to them hit 5% more often.", "mods": {"guide": 5}},
@@ -1813,7 +1828,7 @@ const SWEEP_AP := 3
 ## Step 18b, the third actions and the masteries (first guesses). Last kindness: its damage against whoever is helpless (reeling,
 ## staked down, or below MERCY_BELOW of their Health; MERCY_BELOW_MASTER with Knife and smoke) and against anyone else.
 ## Break their nerve: added to the target's Resolve roll. Rain of arrows: how far from its tile it falls. Sword song: Defense a hit, and the
-## most. Dent the plate: the most armor dents take off. Dug in: to hit without having moved.
+## most. Dug in: to hit without having moved.
 const MERCY_DAMAGE := 2.0
 const MERCY_WEAK := 0.5
 const MERCY_BELOW := 0.25
@@ -1822,7 +1837,6 @@ const NERVE_BONUS := 0
 const RAIN_RADIUS := 1
 const SONG_DEFENSE := 5
 const SONG_MAX := 15
-const DENT_MAX := 3
 const DUG_IN_HIT := 15
 ## Step 18c, the fighting styles (first guesses): Room behind it, Board first, One at a time, Two at a swing, Crushing force
 ## and Reads the arm; Shoulder behind it and By the collar take off DAZE_AP.
@@ -2211,6 +2225,12 @@ static func _actions_text(id: String) -> String:
 	if third != "":  # step 18b
 		text += "; " + Loc.t("with its skill: %s") % action_name(third)
 	return text
+
+
+## Step 20a-1: "worn: 16 of 28 armor left" for a piece that has lost "lost" of its armor points.
+static func worn_text(id: String, lost: int) -> String:
+	var points := int(item(id).get("armor", 0))
+	return Loc.t("worn: %d of %d armor left") % [maxi(0, points - lost), points]
 
 
 ## Short item summary: "damage 10-16, 4 AP", "armor 3, fatigue 12" or "defense +10, ..."; a weapon's and a shield's

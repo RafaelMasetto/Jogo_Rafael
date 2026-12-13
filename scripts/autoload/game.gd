@@ -353,6 +353,7 @@ func new_campaign(settings: WorldSettings = null) -> void:
 			m.add_practice({"melee_skill": dice.randi_range(0, 8), "melee_defense": dice.randi_range(0, 5),  # step 22c
 				"max_hp": dice.randi_range(0, 40), "initiative": dice.randi_range(0, 8), "endurance": dice.randi_range(40, 160)})
 	stash.clear()
+	stash_wear = {}
 	gold = START_GOLD
 	time_days = 1.25
 	contracts = []
@@ -490,6 +491,10 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		if whole > 0:
 			merc.hp = mini(merc.max_hp, merc.hp + whole)
 			merc.heal_buffer -= whole
+	# Step 20a-1: the company mends its worn armor a little each day, more in camp.
+	var mend := floori(time_days) - floori(time_days - dd)
+	if mend > 0:
+		_mend_all(mend * (MEND_PER_DAY_CAMPING if camping else MEND_PER_DAY))
 	# Injuries heal with time (twice as fast when camping).
 	for m in company:
 		var merc: Combatant = m
@@ -630,7 +635,7 @@ func stay_gone(m: Combatant) -> Array:
 		var id := str(m.equipment[slot])
 		if id != "":
 			items.append(id)
-	stash.append_array(items)
+			stash_add(id, int(m.armor_wear.get(slot, 0)))
 	add_log("[color=#ff8a70]%s[/color]" % tr("%s left the company for good.") % m.display_name)
 	return items
 
@@ -831,10 +836,14 @@ func equip_from_stash(merc: Combatant, stash_index: int, in_slot := "") -> bool:
 		return false
 	var second := merc.has_two_weapons()
 	var old_shield := merc.gear("left_hand")
+	var slot := GameData.item_slot(item_id) if in_slot == "" else in_slot
+	var old_lost := int(merc.armor_wear.get(slot, 0))  # step 20a-1: each piece keeps its wear
+	var lost := take_stash_wear(stash_index)
 	stash.remove_at(stash_index)
 	var old := merc.equip(item_id, in_slot)
+	merc.set_wear(slot, lost)
 	if old != "":
-		stash.append(old)
+		stash_add(old, old_lost)
 	if old_shield != "" and merc.gear("left_hand") == "" and GameData.item_slot(item_id) == "right_hand":
 		stash.append(old_shield)
 		add_log((tr("%s put the second weapon away: the new one needs both hands.") if second \
@@ -842,13 +851,125 @@ func equip_from_stash(merc: Combatant, stash_index: int, in_slot := "") -> bool:
 	return true
 
 
-## Takes off what is in a slot (any but the right hand) and stores it in the stash.
+## Takes off what is in a slot (any but the right hand) and stores it in the stash, as worn as it was.
 func unequip_to_stash(merc: Combatant, slot: String) -> bool:
+	var lost := int(merc.armor_wear.get(slot, 0))
 	var old := merc.unequip(slot)
 	if old == "":
 		return false
-	stash.append(old)
+	stash_add(old, lost)
 	return true
+
+
+# ------------------------------------------------------------------ worn armor (step 20a-1)
+
+## The armor points each worn piece in the stash has lost: item id -> [points, ...], one entry per worn copy (the
+## other copies of that id are whole). The stash itself keeps plain ids, so everything that adds or takes items works
+## as before; _tidy_stash_wear drops the entries of copies that left (the most worn first).
+var stash_wear := {}
+## Armor points mended a day, for each worn piece of the company's (worn or in the stash): on the road, and in camp.
+const MEND_PER_DAY := 3
+const MEND_PER_DAY_CAMPING := 8
+## A smith (towns and cities) mends everything at once: this share of a piece's price for all of its points.
+const SMITH_SHARE := 0.5
+## A worn piece sells for this share of its price at least, the rest by the points it has left.
+const WORN_SELL_LEAST := 0.2
+## Loot comes off the fallen worn: between these shares of its points lost.
+const LOOT_WEAR := Vector2(0.2, 0.7)
+
+
+## Puts an item in the stash, "lost" armor points worn.
+func stash_add(item_id: String, lost := 0) -> void:
+	stash.append(item_id)
+	lost = mini(lost, int(GameData.item(item_id).get("armor", 0)))
+	if lost > 0:
+		if not stash_wear.has(item_id):
+			stash_wear[item_id] = []
+		stash_wear[item_id].append(lost)
+
+
+## Drops the wear of copies no longer in the stash (the most worn go first), and empty lists.
+func _tidy_stash_wear() -> void:
+	for id in stash_wear.keys():
+		var list: Array = stash_wear[id]
+		list.sort()
+		while list.size() > stash.count(id):
+			list.pop_back()
+		if list.is_empty():
+			stash_wear.erase(id)
+
+
+## The armor points the stash's item at "index" has lost: of the copies of its id, the first ones (in stash order) are the
+## whole ones, then the worn from the least worn.
+func stash_entry_wear(index: int) -> int:
+	_tidy_stash_wear()
+	if index < 0 or index >= stash.size():
+		return 0
+	var id: String = stash[index]
+	var list: Array = stash_wear.get(id, [])
+	var nth := stash.slice(0, index).count(id)
+	var whole := stash.count(id) - list.size()
+	return 0 if nth < whole else int(list[nth - whole])
+
+
+## Takes the wear of the item at "index" out of the list, as it leaves the stash (call before stash.remove_at). Returns it.
+func take_stash_wear(index: int) -> int:
+	var lost := stash_entry_wear(index)
+	if lost > 0:
+		stash_wear[stash[index]].erase(lost)
+	return lost
+
+
+## Every worn piece of the company's, worn or in the stash, mends "points" (on the road, in camp: advance_time).
+func _mend_all(points: int) -> void:
+	for m in company:
+		m.mend_armor(points * m.armor_wear.size())  # each worn piece its share
+	_tidy_stash_wear()
+	for id in stash_wear:
+		stash_wear[id] = stash_wear[id].map(func(lost): return maxi(0, int(lost) - points)).filter(func(lost): return lost > 0)
+	_tidy_stash_wear()
+
+
+## What a smith asks to mend everything: SMITH_SHARE of each piece's price for all of its points, by the points lost.
+func smith_cost() -> int:
+	var total := 0.0
+	var pieces: Array = []  # [id, lost]
+	for m in company:
+		for slot in m.armor_wear:
+			pieces.append([m.gear(slot), int(m.armor_wear[slot])])
+	_tidy_stash_wear()
+	for id in stash_wear:
+		for lost in stash_wear[id]:
+			pieces.append([id, int(lost)])
+	for p in pieces:
+		var item := GameData.item(p[0])
+		total += float(item.get("price", 0)) * SMITH_SHARE * float(p[1]) / float(maxi(1, int(item.get("armor", 1))))
+	return 0 if pieces.is_empty() else maxi(1, roundi(total))
+
+
+## Whether a settlement has a smith: towns and cities.
+static func has_smith(town: Town) -> bool:
+	return town.kind == "town" or town.kind == "city"
+
+
+## The smith mends everything worn, for smith_cost().
+func mend_at_smith(town: Town) -> bool:
+	var cost := smith_cost()
+	if cost <= 0 or gold < cost or not has_smith(town):
+		return false
+	gold -= cost
+	for m in company:
+		m.armor_wear.clear()
+	stash_wear.clear()
+	add_log(tr("The smith mended the company's armor (%d gold).") % cost)
+	return true
+
+
+## Step 20a-1: the loot of a won battle comes worn: each piece with armor loses LOOT_WEAR of its points.
+func stash_loot(items: Array) -> void:
+	for id in items:
+		var points := int(GameData.item(str(id)).get("armor", 0))
+		stash_add(str(id), roundi(points * rng.randf_range(LOOT_WEAR.x, LOOT_WEAR.y)) if points > 0 else 0)
 
 
 func level_up(merc: Combatant, fields: Array) -> bool:
@@ -887,7 +1008,8 @@ func sell_item(town: Town, stash_index: int) -> bool:
 	var item_id: String = stash[stash_index]
 	if GameData.is_basic(item_id):
 		return false
-	var price := sell_price(town, item_id)
+	var price := sell_price(town, item_id, stash_entry_wear(stash_index))
+	take_stash_wear(stash_index)
 	stash.remove_at(stash_index)
 	gold += price
 	town.market.append(item_id)
@@ -1394,9 +1516,13 @@ func buy_price(town: Town, item_id: String) -> int:
 	return maxi(1, roundi(int(GameData.item(item_id).get("price", 0)) / price_factor(town)))
 
 
-## What a settlement's market pays for an item.
-func sell_price(town: Town, item_id: String) -> int:
-	return maxi(1, roundi(GameData.sell_price(item_id) * price_factor(town)))
+## What a settlement's market pays for an item; a worn one ("lost" armor points, step 20a-1) less, by what it has left.
+func sell_price(town: Town, item_id: String, lost := 0) -> int:
+	var share := 1.0
+	var points := int(GameData.item(item_id).get("armor", 0))
+	if lost > 0 and points > 0:
+		share = WORN_SELL_LEAST + (1.0 - WORN_SELL_LEAST) * float(points - lost) / float(points)
+	return maxi(1, roundi(GameData.sell_price(item_id) * price_factor(town) * share))
 
 
 ## Changes the company's standing with a settlement by "change" and with its house by "house_change"
@@ -2256,7 +2382,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 				_lair_destroyed(lair)
 				add_log("[color=#e0b060]%s[/color]" % tr("The %s is destroyed!") % lair.kind_name().to_lower())
 			if not items.is_empty():
-				stash.append_array(items)
+				stash_loot(items)  # step 20a-1: worn
 				var names: Array = items.map(func(id): return GameData.item_name(id))
 				add_log(tr("Items collected: %s.") % ", ".join(names))
 		GameData.Outcome.RETREAT:
@@ -2405,6 +2531,7 @@ func to_save_dict() -> Dictionary:
 		"event_people": event_people.duplicate(true),
 		"glory": glory,
 		"stash": stash.duplicate(),
+		"stash_wear": stash_wear.duplicate(true),  # step 20a-1 (version 41)
 	}
 
 
@@ -2515,6 +2642,13 @@ func apply_save_dict(d: Dictionary) -> bool:
 	for item_id in d.get("stash", []):
 		if GameData.item_slot(str(item_id)) != "":
 			stash.append(str(item_id))
+	stash_wear = {}  # step 20a-1 (version 41; older saves: everything whole)
+	var saved_wear = d.get("stash_wear", {})
+	if saved_wear is Dictionary:
+		for id in saved_wear:
+			if saved_wear[id] is Array:
+				stash_wear[str(id)] = saved_wear[id].map(func(n): return int(n)).filter(func(n): return n > 0)
+	_tidy_stash_wear()
 	for m in company:  # step 18d: a second weapon whose skill is gone (the tree was reworked since) waits in the stash
 		if m.has_two_weapons() and not m.can_hold_second():
 			stash.append(m.unequip("left_hand"))

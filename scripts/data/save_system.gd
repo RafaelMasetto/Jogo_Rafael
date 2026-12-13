@@ -79,7 +79,9 @@ extends RefCounted
 ## v39: the backgrounds' and races' skills (step 18g, GameData.SKILL_TREE_VERSION 8): the same, and the Health five of the old ones
 ## gave is taken back.
 ## v40: the backgrounds' new actions and the Wind rider (step 18g-2, GameData.SKILL_TREE_VERSION 9): the same.
-const SAVE_VERSION := 40
+## v41: armor that wears down (step 20a-1): each fighter's "armor_wear" (slot -> armor points lost) and the stash's
+## "stash_wear" (item id -> the points lost of each worn copy); older saves' pieces are whole.
+const SAVE_VERSION := 41
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

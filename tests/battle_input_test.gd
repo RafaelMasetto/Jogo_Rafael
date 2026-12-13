@@ -197,10 +197,12 @@ func _test_third_actions() -> void:
 	foe.set_morale(GameData.Morale.STEADY)
 	foe.data.set_gear("chest", "chainmail")
 	us.data.skills = ["dent_the_plate"]
-	for _i in 8:
-		await _battle._resolve_attack(us, foe)
-	_check(foe.dents == GameData.DENT_MAX, "blunt blows dent the armor, 3 points at the most (%d)" % foe.dents)
-	foe.dents = 0
+	foe.armor_lost = 0
+	var club_wear := _battle.wear_range(us, foe).x
+	await _until(func(): await _battle._resolve_attack(us, foe), func(): return foe.armor_lost > 0)
+	_check(foe.armor_lost >= club_wear + GameData.DENT_WEAR, "a blunt hit wears the armor %d points more (%d)" % [GameData.DENT_WEAR, foe.armor_lost])
+	foe.armor_lost = 0
+	foe.data.hp = foe.data.max_hp
 	# Dagger: hit, and slip away.
 	us.data.set_gear("right_hand", "dagger")
 	us.data.skills = ["knife_and_smoke"]
@@ -562,7 +564,7 @@ func _test_role_skills(us: BattleUnit, foe: BattleUnit) -> void:
 	us.rode = false
 	foe.data.melee_skill = 300
 	await _until(func(): await _battle._resolve_attack(foe, us), func(): return us.scars > 0)
-	_check(us.rode and us.scars == 1 and _battle.hud._stance_text(us).contains("Scar tissue (+1 armor)"), "a hit ridden, and a scar the sheet shows")
+	_check(us.rode and us.scars == 1 and _battle.hud._stance_text(us).contains("Scar tissue (+%d armor)" % GameData.SCAR_POINTS), "a hit ridden, and a scar the sheet shows")
 	us.data.hp = 500
 	# Nothing wasted: half of a miss's fatigue back, and only of a miss's.
 	us.data.skills = ["nothing_wasted"]

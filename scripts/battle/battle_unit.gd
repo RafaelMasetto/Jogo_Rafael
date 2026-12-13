@@ -30,14 +30,12 @@ var shield_hooked := false
 var ap_penalty := 0
 ## Step 18b, until this unit's next turn: the Answering steel stance, the Defense its hits have earned it (Sword song), and
 ## whether it slips away from everyone (Knife and smoke). Staked down: it cannot move on its next turn (let go at that
-## turn's end, Battle._end_turn). For the rest of the battle: its shield split (defends half), and the points of armor
-## dents have taken off (Dent the plate). This turn: whether it has moved (Dug in) and swung on (Carry through).
+## turn's end, Battle._end_turn). For the rest of the battle: its shield split (defends half). This turn: whether it has moved (Dug in) and swung on (Carry through).
 var answering := false
 var song := 0
 var slipping := false
 var rooted := false
 var shield_split := false
-var dents := 0
 var moved := false
 var carried := false
 ## Step 18c. Until its next turn: whether its shield opened the way (Board first), and whether its shield has followed a
@@ -71,6 +69,10 @@ var steps_taken := 0
 var landed_on: BattleUnit = null
 var measures := {}
 var scars := 0
+## Step 20a-1: the armor points it lost in this battle (they go to the pieces at the end: Battle._keep_wear), and those
+## Scar tissue gave back.
+var armor_lost := 0
+var armor_back := 0
 var marked_by: BattleUnit = null
 ## Step 18g, the backgrounds' and races' skills. This turn: the attacks made (Harvest swing, Thundering charge), whether it
 ## began it hot (Used to the heat), flew over something (Diving strike), and has used its push, its trample, its free tiles after
@@ -147,8 +149,6 @@ const FLASH_COLOR := Color(2.6, 2.6, 2.6)
 ## Step 19c: the fatigue bar's colours (amber; red at the limit).
 const FATIGUE_COLOR := Color(0.92, 0.7, 0.25)
 const FATIGUE_EXHAUSTED := Color(0.9, 0.25, 0.2)
-## Armor that fills the grey bar under the health bar (plate, a closed helmet and Iron hide come near).
-const ARMOR_BAR_FULL := 10.0
 const HEALTH_BAR_WIDTH := 44.0
 ## How far above the top of the figure the health bar sits.
 const BAR_GAP := 8.0
@@ -282,9 +282,19 @@ func stance() -> String:
 	return "spearwall" if spearwall else ""
 
 
-## Step 18b: its armor in this battle, less what dents have taken off (Dent the plate); step 18f: with its scars.
+## Step 20a-1: its armor points now (worn down by the hits; Scar tissue gives some back).
 func armor_now() -> int:
-	return maxi(0, data.total_armor() + scars - dents)
+	return maxi(0, data.armor_left() - armor_worn())
+
+
+## Step 20a-1: the points it lost in this battle, less those Scar tissue gave back.
+func armor_worn() -> int:
+	return maxi(0, armor_lost - armor_back)
+
+
+## Step 20a-1: its armor points whole (the bar's full width).
+func armor_max() -> int:
+	return data.total_armor()
 
 
 ## Step 18f: the defense its roles' skills give it whatever stands around it: [[skill, amount], ...] (Battle.role_defenses
@@ -420,12 +430,13 @@ func _draw() -> void:
 	# a thin grey bar for the armor, when there is any.
 	var bar_w := HEALTH_BAR_WIDTH
 	var top := bar_top()
-	var armor := armor_now()
+	var armor := armor_max()  # step 20a-1: the bar's room while it has any armor whole, emptied as it wears
 	draw_rect(Rect2(-bar_w / 2.0 - 2.0, top - 2.0, bar_w + 4.0, 10.0 if armor > 0 else 8.0), Color(0.07, 0.05, 0.05))
 	var frac := clampf(float(data.hp) / float(data.max_hp), 0.0, 1.0)
 	draw_rect(Rect2(-bar_w / 2.0, top, bar_w * frac, 4.0), GameData.hp_color(frac))
 	if armor > 0:
-		draw_rect(Rect2(-bar_w / 2.0, top + 5.0, bar_w * clampf(armor / ARMOR_BAR_FULL, 0.0, 1.0), 2.0), Color(0.68, 0.7, 0.72))
+		draw_rect(Rect2(-bar_w / 2.0, top + 5.0, bar_w, 2.0), Color(0.22, 0.22, 0.24))
+		draw_rect(Rect2(-bar_w / 2.0, top + 5.0, bar_w * clampf(float(armor_now()) / float(armor), 0.0, 1.0), 2.0), Color(0.68, 0.7, 0.72))
 	# Step 19c: a thin fatigue bar under them, filling as fatigue builds up (red when exhausted); none for those who
 	# never tire, nor while there is none.
 	if fatigue > 0 and not data.never_tires():

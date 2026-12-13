@@ -332,8 +332,8 @@ or just open `project.godot` in an installed Godot 4.7.
   whole little scenes. Bows and Crossbows borrow the Aimed
   shot's and Point blank's pictures (`"icon"` in `GameData.SKILL_BRANCHES`) until their own are painted.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
-  weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of
-  every piece adds up and is taken off every blow received. Every piece but the accessories, weapons and shields
+  weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor points of
+  every piece add up into a second layer of health that blows wear down (step 20a-1, below the weapons' table). Every piece but the accessories, weapons and shields
   too, has a **fatigue** (step 19b, it was *weight*): together they take that much off the wearer's **fatigue pool**
   (see *Endurance*). The gear no longer lowers Initiative.
 - **Accessories**: a bone amulet (Resolve +10), a silver ring (Initiative +10) and a bronze medallion (Resolve
@@ -365,38 +365,65 @@ or just open `project.godot` in an installed Godot 4.7.
 
 | Weapon | Damage | AP | Range | Hands | Fatigue | Price |
 |---|---|---|---|---|---|---|
-| Sword / Broadsword | 10-16 / 13-20 | 4 | 1 | one | 4 / 5 | 80 / 300 |
-| Greatsword | 17-25 | 6 | 1 | two | 14 | 360 |
-| Spear / War spear | 8-13 / 11-17 | 5 | 1-2 | one / two | 4 / 10 | 60 / 260 |
-| Axe / War axe | 12-18 / 16-24 | 5 / 6 | 1 | one / two | 5 / 14 | 70 / 280 |
-| Woodcutter's axe | 13-20 | 5 | 1 | two | 12 | 60 |
-| Bow / Longbow | 8-13 / 10-16 | 5 | 2-6 / 2-7 | two | 4 / 5 | 70 / 280 |
-| Crossbow | 13-20 | 6 | 2-6 | two | 8 | 180 |
-| Dagger | 6-11 | 3 | 1 | one | 2 | 40 |
-| Club / Cleaver | 8-13 / 10-15 | 4 | 1 | one | 4 / 4 | 30 / 50 |
-| War hammer | 9-15 | 4 | 1 | one | 6 | 90 |
-| Flail | 9-15 | 5 | 1 | one | 7 | 130 |
+| Sword / Broadsword | 11-18 / 14-22 | 4 | 1 | one | 4 / 5 | 80 / 300 |
+| Greatsword | 19-28 | 6 | 1 | two | 14 | 360 |
+| Spear / War spear | 9-14 / 12-19 | 5 | 1-2 | one / two | 4 / 10 | 60 / 260 |
+| Axe / War axe | 13-20 / 18-26 | 5 / 6 | 1 | one / two | 5 / 14 | 70 / 280 |
+| Woodcutter's axe | 14-22 | 5 | 1 | two | 12 | 60 |
+| Bow / Longbow | 9-14 / 11-18 | 5 | 2-6 / 2-7 | two | 4 / 5 | 70 / 280 |
+| Crossbow | 14-22 | 6 | 2-6 | two | 8 | 180 |
+| Dagger | 7-12 | 3 | 1 | one | 2 | 40 |
+| Club / Cleaver | 9-14 / 11-17 | 4 | 1 | one | 4 / 4 | 30 / 50 |
+| War hammer | 10-17 | 4 | 1 | one | 6 | 90 |
+| Flail | 10-17 | 5 | 1 | one | 7 | 130 |
 
+(Step 20a-1 raised every weapon's damage by a tenth, to keep the battles short with armor that wears down.)
 The **war axe and the flail split shields**: against them, the target's shield (and shield wall) does not count.
-The **war hammer** ignores 1 point of the target's armor and the **crossbow** 2. The dagger strikes three times a
-turn standing still, but armor takes more off its weak blows.
+The dagger strikes three times a turn standing still.
+
+**Armor that wears down** (step 20a-1; `docs/fatigue_and_injuries.md`): armor is a **second layer of health**. Each
+piece has **armor points**, added up (with a beast's hide and skills such as Thick skin, Hardy and Iron hide). While
+the armor has points, a blow is split: the weapon's **through** share lands on Health, and the rest **wears the
+armor**, times the weapon's **vs. armor**; if that breaks the armor, what it could not hold lands on Health whole.
+With no armor left, blows land whole. By weapon type (`GameData.WEAPON_ARMOR`; each point of *pierce* lets 5% more
+through: the war hammer and spiked club 1, the flanged mace and crossbow 2, Point blank with Into the breastplate 2):
+
+| Weapon type | Through | vs. armor |
+|---|---|---|
+| Sword | 20% | 1.0 |
+| Spear | 25% | 1.0 |
+| Axe | 15% | 1.3 |
+| Blunt (club, hammer, flail, maces) | 30% | 1.3 |
+| Dagger | 40% | 0.6 |
+| Bow | 15% | 0.8 |
+| Crossbow | 35% | 1.0 |
+| Fangs and bites | 15% | 0.8 |
+
+Find the gap goes all through and wears nothing; the Shield bash's 2-5 lands whatever the armor. Dent the plate wears
+4 points more a blunt hit; Scar tissue gives back 3 points a hit, up to 9 a battle. The armor lost in a battle
+**stays off the pieces** (the body first, then the legs, the feet and the helmet) until mended: **3 points a day** for
+each worn piece on the road, **8 in camp**, and all at once by a **smith** in towns and cities, for half of each
+piece's price for all of its points (*Smith* in the settlement window). The stash keeps each worn copy's wear
+(`Game.stash_wear`), the gear rows and the stash say "worn: 16 of 28 armor left", a worn piece sells for less (a fifth
+of its price at least, the rest by what it has left), and **loot comes worn** (20-70% of its points gone). A beast's
+hide and the skills' points come back whole for every battle.
 
 | Armor, helmet, shield, legs or feet | Armor | Defense / ranged | Fatigue | Price |
 |---|---|---|---|---|
-| Padded gambeson | 1 | — | 2 | 40 |
-| Leather cuirass | 2 | — | 6 | 100 |
-| Chainmail | 3 | — | 12 | 230 |
-| Plate cuirass | 5 | — | 22 | 480 |
-| Hood | 0 | — | 0 | 10 |
-| Iron helmet | 1 | — | 3 | 80 |
-| Closed helmet | 2 | — | 6 | 220 |
+| Padded gambeson | 6 | — | 2 | 40 |
+| Leather cuirass | 12 | — | 6 | 100 |
+| Chainmail | 28 | — | 12 | 230 |
+| Plate cuirass | 55 | — | 22 | 480 |
+| Hood | 2 | — | 0 | 10 |
+| Iron helmet | 8 | — | 3 | 80 |
+| Closed helmet | 15 | — | 6 | 220 |
 | Buckler (Shield bash, no wall) | — | +5 / +5 | 3 | 50 |
 | Wooden shield | — | +10 / +10 | 6 | 60 |
 | Reinforced shield | — | +15 / +20 | 12 | 250 |
 | Basic trousers and boots (each people's) | 0 | — | 0 | — |
-| Leather leggings | 1 | — | 2 | 70 |
-| Mail chausses | 2 | — | 8 | 200 |
-| Hobnailed boots | 1 | — | 3 | 60 |
+| Leather leggings | 5 | — | 2 | 70 |
+| Mail chausses | 10 | — | 8 | 200 |
+| Hobnailed boots | 4 | — | 3 | 60 |
 
 | Accessory | Bonus | Price |
 |---|---|---|
@@ -420,7 +447,7 @@ balances them).
 | 6 | The whole blade: Parry 5% more, arrows too; Headsman's cut +10 to hit | Keep at bay: free attacks +15 to hit; a Sweep takes 1 AP more | Hew: Hook shield and Roundhouse every turn; shields defend half against the axe | Long echo: Ring the helm takes 1 AP more, waits 1 turn less |
 | 7 | **Answering steel** | **Stake down** | **Make kindling** | **Break their nerve** |
 | 9 | Quick blade: attacks cost 1 AP less | Driven point: Thrust +3 damage | Deep bite: Chop and Downward strike +3 damage | Bruiser: Bash +3 damage |
-| 11 | Sword song: each hit +5 Defense until the next turn, up to +15; Answering steel answers every miss | Hedge of points: the first to step into reach between turns is struck, with no stance; Stake down waits 1 turn less | Carry through: once a turn, a blow that fells someone is a free attack on another next to them | Dent the plate: each hit takes 1 armor off the target for the battle, up to 3 |
+| 11 | Sword song: each hit +5 Defense until the next turn, up to +15; Answering steel answers every miss | Hedge of points: the first to step into reach between turns is struck, with no stance; Stake down waits 1 turn less | Carry through: once a turn, a blow that fells someone is a free attack on another next to them | Dent the plate: each hit wears the target's armor 4 points more |
 
 | Level | Daggers | Bows | Crossbows |
 |---|---|---|---|
@@ -428,7 +455,7 @@ balances them).
 | 3 | Light hand: 2 fatigue less an attack | Easy draw: 2 less | Steady crank: 2 less |
 | 4 | Seam-finder: Find the gap +10 to hit | Held string: Aimed shot 1 AP less | Near enough: Point blank at 3 tiles too |
 | 5 | Close work: +5 to hit, every attack | Deadeye: the same | Rested stock: the same |
-| 6 | Between the plates: Find the gap at three quarters of the damage, every turn | Arcing shot: people in the way don't hinder; Aimed shot +5 to hit | Into the breastplate: Point blank a quarter more damage, 2 more armor ignored |
+| 6 | Between the plates: Find the gap at three quarters of the damage, every turn | Arcing shot: people in the way don't hinder; Aimed shot +5 to hit | Into the breastplate: Point blank a quarter more damage, 10% more of it through the armor |
 | 7 | **Last kindness** | **Rain of arrows** | **Bolt through** |
 | 9 | Quick stab: attacks cost 1 AP less | Soft marks: +3 damage against light or no body armor | Heavy bolts: +3 damage against heavy body armor |
 | 11 | Knife and smoke: after a hit, nobody next to them gets a free attack until their next turn; Last kindness doubles below half Health | Eagle eye: +1 range, half the distance penalty; the Rain spares friends | Dug in: +15 to hit without having moved; Bolt through goes on to a third |
@@ -487,13 +514,13 @@ two of their skills do the same thing. The skills in bold open an **action** (st
 
 | Level | Survivor: lives through it | Leadership: what those beside them do | On the move |
 |---|---|---|---|
-| 2 | Hardy: +1 armor, 5 more fatigue back a turn | Watchful eye: allies beside them +5 to hit | Quick feet: +5 Initiative, a tile 1 fatigue less |
+| 2 | Hardy: +8 armor points, 5 more fatigue back a turn | Watchful eye: allies beside them +5 to hit | Quick feet: +5 Initiative, a tile 1 fatigue less |
 | 3 | **Bind the wound** | In step: allies who start their turn beside them get 3 more fatigue back | Moving target: after 2 tiles in a turn, +5 Defense and +10 Ranged Def. until the next |
 | 4 | Back to the wall: below half Health, +10 Defense and Ranged Def. | Steady voice: allies within 3 tiles +10 Resolve on every morale roll | **Slip past** |
 | 5 | **Heels in the mud** | That one first: an enemy they hit is +10% easier for their allies until their next turn | Walks it off: after a turn without an attack, 8 more fatigue back |
 | 6 | Second wind: once a battle, half the fatigue back | Battle sense: beside an enemy they count as two for the surround bonus | Sprinter: the first tile each turn is free |
 | 7 | Clots fast: 3 Health back at the start of a turn below half | **Sound the horn** | Through the gap: can pass through an enemy's tile (free attacks as ever) |
-| 9 | Scar tissue: each weapon's hit gives +1 armor for the battle, up to +3 | Nobody runs: no ally beside them flees, at worst shaken | Runs them ragged: a melee blow that misses them costs its striker 1 AP |
+| 9 | Scar tissue: each weapon's hit gives back 3 armor points, up to 9 a battle | Nobody runs: no ally beside them flees, at worst shaken | Runs them ragged: a melee blow that misses them costs its striker 1 AP |
 | 11 | Hard to bury: fallen, always found alive after a victory, half the time after a retreat | On my word: once a turn, an attack that hits brings a free attack from an ally next to that enemy | Seven-league stride: a tile costs 1 AP instead of 2 |
 
 The tooltips of an attack name each of these that counts and its number; the side panel and the sheet show what lasts (a moving
@@ -550,7 +577,7 @@ the last one, nothing to the undead; another hit starts it again. The spiders ar
 | Armor branches | Works | Level 2 | Level 4 | Level 6 |
 |---|---|---|---|---|
 | Light armor | gambeson, leather or none | Slip aside: +5 Defense and Ranged Def. | Light step: tiles cost no fatigue | Quick reflexes: +15 Initiative |
-| Heavy armor | chainmail or plate | Broad back: body armor takes half as much off the fatigue pool | Unyielding: +10 Resolve | Iron hide: +2 armor |
+| Heavy armor | chainmail or plate | Broad back: body armor takes half as much off the fatigue pool | Unyielding: +10 Resolve | Iron hide: +15 armor points |
 
 ### Backgrounds
 
@@ -610,7 +637,7 @@ look and the names, and gives **race traits**: some every one of them has, some 
 | Race | In the tavern | Price | Race traits |
 |---|---|---|---|
 | Humans | common | x1 | **Versatile** (half of them): +10% XP; Ambitious (25%): +5% XP, +5 Resolve; Resilient (20%): +5 Health |
-| Dwarves | uncommon | x1.3 | **Thick skin** (60%): +1 natural armor; Headstrong (30%): +10 Resolve; Stocky (25%): +5 Health, −5 Initiative |
+| Dwarves | uncommon | x1.3 | **Thick skin** (60%): +8 armor points of their own; Headstrong (30%): +10 Resolve; Stocky (25%): +5 Health, −5 Initiative |
 | Elves | rare | x1.6 | **Forest-born** (60%): trees do not block their ranged attacks; Keen-eyed (35%): +5 to hit with bows; Graceful (25%): +3 Defense, +5 Initiative |
 | Centaurs | rare | x1.7 | **Gallop** (all): the first 2 tiles of each turn cost no AP; Powerful flanks (30%): +1 damage; Proud (25%): +10 Resolve |
 | Winged | rare | x1.7 | **Flight** (all); Sharp-eyed (30%): +5 to hit with bows; Hollow-boned (30%): −5 Health, +5 Initiative |
@@ -728,7 +755,7 @@ and how many blows it holds (step 19e).
 | Faction | Who fights | What to expect |
 |---|---|---|
 | Bandits | raiders (axe, club, cleaver, war hammer or flail), raider archers (bow or crossbow), the raider chief | the old warbands; the chief knows the war cry |
-| Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord | tough and hard-hitting, but easy to hit; **thick skin** (+1 armor) |
+| Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points) |
 | Goblins | goblin sneaks (shiv, spear or sickle), goblin archers, the goblin boss | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
 | Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
 | Wolves | wolves, the warg (pack leader) | fast packs that surround you |
@@ -737,8 +764,8 @@ and how many blows it holds (step 19e).
 - Orcs, goblins and the undead drop their weapons as loot (never sold in markets): orc cleaver and axe,
   spiked club, horn bow, goblin shiv, spear, sickle and bow, rusted sword, barrow spear, bearded axe (splits shields)
   and flanged mace.
-- **Piercing** weapons ignore part of the target's armor: the spiked club, the war hammer and spider fangs
-  1 point, the flanged mace, the crossbow and the broodmother's fangs 2.
+- **Piercing** weapons let more of a blow through the armor (5% a point): the spiked club, the war hammer and spider
+  fangs 1 point, the flanged mace, the crossbow and the broodmother's fangs 2.
 - **Beasts** fight with bites and fangs, wear nothing and leave no items, only some gold for their pelts.
   They use ready-made PixelLab art (`assets/units/beasts/`), in several looks (grey, black or red wolves, and so on);
   the ring at their feet shows their side. The grey and black wolves and the warg are animated (they breathe, gallop and
@@ -782,6 +809,8 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 41 (step 20a-1): each fighter's armor pieces keep the points they lost (`armor_wear`), and the stash keeps its worn
+  copies' (`stash_wear`); older saves' armor is whole.
 - Version 40 gave six of them their actions (step 18g-2): the points back and a new pool once more.
 - Version 39 gave the backgrounds and the races skills of their own (step 18g): the points back and a new pool; the Health that
   five of the old ones gave (Field hand, Iron constitution...) goes with its point.
@@ -945,7 +974,9 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   their next turn (each walks what its AP allows while keeping enough for a blow, then reaches out with its
   weapon).
 - Hovering a portrait in the turn order lights that unit up on the board; hovering a unit lights up its portrait.
-- Under each health bar, a thin grey bar shows the armor (full at 10).
+- Under each health bar, a thin grey bar shows the armor left of its whole (step 20a-1), emptying as it wears; the panel and
+  the sheet show it as `20 / 36`, and its tooltip says where the points come from. The odds of an attack add a line:
+  `Armor: -6-9  (target armor: 20 of 36)`, what a hit would wear.
 - `Tab` goes through the enemies your man can strike this turn: those in reach first (best chance first), then
   those he can walk to. The picked one shows its tooltip as if hovered, until the mouse moves.
 - When your man has nothing left to do (no move, no blow, no ability), his turn ends by itself; with that option
@@ -996,7 +1027,8 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   an ally lets the move go on to the next tile where it can stop.
 - **Hit chance** = Attack − the target's Defense (with the shield) + weapon bonus. Each ally next to the target gives **+10%** (surround; +20% for one with Battle sense).
 - **Bows** lose 5% per tile from 4 tiles away on.
-- **Damage** = weapon damage − the target's Armor (armor + helmet; minimum 1). Piercing weapons ignore part of it.
+- **Damage** (step 20a-1): the weapon's roll, split by the target's armor while it lasts (see *Armor that wears down*);
+  at least 1 on Health.
 - **Spears** reach 2 tiles: you can attack from behind an ally.
 - The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks,
   a **lair** is cramped with both, and a fight at a settlement's walls (a raid, see *World map*) is among
@@ -1072,7 +1104,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   enemies, near their own side; the enemies go for them first. If they fall, the contract is lost.
 - A cargo's **wagon** (an *object*: the cargo's gold ring, *Cargo, guard it* on its sheet) stands at the back of
   the company's side. It takes no turn, cannot move or strike, pins and surrounds nobody, feels no fear and is not
-  a fighter (the battle never goes on for it alone). Its planks give 3 armor; half of the enemy melee fighters
+  a fighter (the battle never goes on for it alone). Its planks give 30 armor points; half of the enemy melee fighters
   make for it, and the enemies favour it as a target.
 - They count as the company's side for every rule: they surround (+10%), pin (zone of control), guard, are
   counted in the morale of numbers, and their fall shakes the company nearby (and the other way round). A War

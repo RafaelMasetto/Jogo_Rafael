@@ -258,6 +258,8 @@ func show_unit(u: BattleUnit) -> void:
 	for key in values:
 		_stat_labels[key].text = values[key]
 	_stat_labels["morale"].add_theme_color_override("font_color", MORALE_COLORS[u.morale])
+	_stat_labels["armor"].tooltip_text = armor_tip(u)  # step 20a-1
+	_stat_labels["armor"].mouse_filter = Control.MOUSE_FILTER_PASS
 	var tired := fatigue_tip(u)  # step 19c
 	_stat_labels["fatigue"].tooltip_text = tired
 	_stat_labels["fatigue"].add_theme_color_override("font_color", UIStyle.BAD if u.is_exhausted() else UIStyle.TEXT)
@@ -319,7 +321,7 @@ func _stat_values(u: BattleUnit) -> Dictionary:
 		range_text = "%d-%d" % [d.min_range(), d.max_range()]
 	return {
 		"ap": "%d / %d" % [ap_now, d.max_ap],
-		"armor": str(u.armor_now()),
+		"armor": "%d / %d" % [u.armor_now(), u.armor_max()] if u.armor_max() > 0 else "0",  # step 20a-1: left of whole
 		"melee": str(d.melee_skill),
 		"defense": _defense_text(u, false),
 		"ranged": str(d.ranged_skill),
@@ -343,6 +345,21 @@ func fatigue_tip(u: BattleUnit) -> String:
 	if d.fatigue_skill_names() != "":  # step 19d
 		lines.append(tr("Their skills change it: %s.") % d.fatigue_skill_names())
 	lines.append(tr("Slows them: half of it comes off their Initiative in the next round's order."))
+	return "\n".join(lines)
+
+
+## Step 20a-1: the armor's tooltip on the panel and the sheet: what it is, its points and where they come from, what changes them.
+func armor_tip(u: BattleUnit) -> String:
+	return armor_tip_for(u.data, u.armor_now(), u.armor_max())
+
+
+## The same for anyone, outside a battle too (the company's sheet): "now" of "whole" points.
+static func armor_tip_for(d: Combatant, now: int, whole: int) -> String:
+	if whole <= 0:
+		return Loc.t("Armor: none. Every blow lands on Health whole.")
+	var lines: Array = [Loc.t("Armor %d of %d: a second layer of health. While it holds, part of each blow goes through to Health (more for daggers, maces and crossbows) and the rest wears it down (faster under axes and maces); once it is gone, blows land on Health whole.") % [now, whole]]
+	lines.append(Loc.t("From: %s.") % d.armor_breakdown())
+	lines.append(Loc.t("Worn pieces stay worn after the battle, until mended: a little each day on the road, more in camp, all at once at a smith in a town or city."))
 	return "\n".join(lines)
 
 
@@ -388,7 +405,7 @@ func _stance_text(u: BattleUnit) -> String:
 	if u.pruned:
 		parts.append(tr("Cut: strikes %d%% less surely") % GameData.PRUNED_LESS)
 	if u.scars > 0:
-		parts.append(tr("Scar tissue (+%d armor)") % u.scars)
+		parts.append(tr("Scar tissue (+%d armor)") % (u.scars * GameData.SCAR_POINTS))
 	if u.marked_by != null and is_instance_valid(u.marked_by) and u.marked_by.is_alive():
 		parts.append(tr("Marked by %s: their allies hit %d%% more often") % [u.marked_by.data.display_name, GameData.MARKED_HIT])
 	if u.netted:  # step 18g-2
@@ -401,8 +418,6 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Plays dead: left alone while someone else is near"))
 	if u.shield_split:
 		parts.append(tr("Shield split: it defends half"))
-	if u.dents > 0:
-		parts.append(tr("Dented: -%d armor") % u.dents)
 	if u.spearwall:
 		parts.append(tr("Levelled spear"))
 	if u.shield_hooked:
@@ -991,9 +1006,9 @@ func open_sheet(u: BattleUnit) -> void:
 		value.custom_minimum_size = Vector2(70, 0)
 		if entry[0] == "morale":
 			value.add_theme_color_override("font_color", MORALE_COLORS[u.morale])
-		if entry[0] == "fatigue":  # step 19c
+		if entry[0] == "fatigue" or entry[0] == "armor":  # steps 19c, 20a-1
 			for l in [name_label, value]:
-				l.tooltip_text = fatigue_tip(u)
+				l.tooltip_text = fatigue_tip(u) if entry[0] == "fatigue" else armor_tip(u)
 				l.mouse_filter = Control.MOUSE_FILTER_PASS
 		stats.add_child(value)
 	_sheet_box.add_child(stats)

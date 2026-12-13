@@ -250,7 +250,7 @@ func _build_stats(m: Combatant) -> Control:
 		[tr("Initiative"), _bonus_text(m.current_initiative(), m.gear_bonus("initiative")), "initiative"],
 		[tr("Resolve"), _bonus_text(m.current_resolve(), m.gear_bonus("resolve")), "resolve"],
 		[tr("Endurance"), tr("%d  (pool %d)") % [m.endurance, m.max_fatigue()] if m.fatigue_penalty() > 0 else str(m.endurance), "endurance", endurance_tip(m)],
-		[tr("Armor"), str(m.total_armor()), ""],
+		[tr("Armor"), ("%d / %d" % [m.armor_left(), m.total_armor()]) if m.total_armor() > 0 else "0", "", BattleHUD.armor_tip_for(m, m.armor_left(), m.total_armor())],  # step 20a-1
 	]
 	for r in rows:
 		# The name, its Prowess flames (what they mean on hover), and the practice gathered in a thin bar under them.
@@ -341,6 +341,8 @@ func _build_gear(m: Combatant) -> Control:
 		slot_label.custom_minimum_size.x = 92
 		row.add_child(slot_label)
 		var summary := GameData.item_summary(id)
+		if m.armor_wear.has(slot):  # step 20a-1
+			summary += "; " + GameData.worn_text(id, int(m.armor_wear[slot]))
 		if slot == "left_hand" and empty and m.is_two_handed():
 			summary = tr("the two-handed weapon takes both hands")
 		var text := UIStyle.label(GameData.item_name(id) if not empty else "—", 14, EMPTY_SLOT_COLOR if empty else UIStyle.TEXT)
@@ -700,7 +702,9 @@ func _build_stash(m: Combatant) -> Control:
 		var text := VBoxContainer.new()
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.add_theme_constant_override("separation", 0)
-		text.add_child(UIStyle.wrapped_label("%s  —  %s" % [GameData.item_name(id), GameData.item_summary(id)], 14, UIStyle.TEXT))
+		var lost := Game.stash_entry_wear(i)  # step 20a-1
+		text.add_child(UIStyle.wrapped_label("%s  —  %s" % [GameData.item_name(id), GameData.item_summary(id) \
+			+ ("; " + GameData.worn_text(id, lost) if lost > 0 else "")], 14, UIStyle.TEXT))
 		var current := m.gear(GameData.item_slot(id))
 		var replaced := GameData.item_name(current) if current != "" else tr("nothing")
 		if GameData.is_two_handed(id) and m.has_shield():

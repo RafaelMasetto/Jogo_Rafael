@@ -85,9 +85,10 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.add_theme_constant_override("separation", 0)
 		text.add_child(UIStyle.wrapped_label(GameData.item_name(id), 14, UIStyle.TEXT))
-		text.add_child(UIStyle.wrapped_label(GameData.item_summary(id), 13, UIStyle.MUTED))
+		var lost := 0 if buying else Game.stash_entry_wear(i)  # step 20a-1
+		text.add_child(UIStyle.wrapped_label(GameData.item_summary(id) + ("; " + GameData.worn_text(id, lost) if lost > 0 else ""), 13, UIStyle.MUTED))
 		row.add_child(text)
-		var price := Game.buy_price(town, id) if buying else Game.sell_price(town, id)
+		var price := Game.buy_price(town, id) if buying else Game.sell_price(town, id, lost)
 		var b := UIStyle.button((tr("Buy  %d") if buying else tr("Sell  %d")) % price, 140)
 		b.custom_minimum_size.y = 34
 		if buying:

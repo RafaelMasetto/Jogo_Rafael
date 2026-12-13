@@ -162,6 +162,20 @@ neither alone, so the unarmored do not die much faster than today. The target, m
 `tools/kit_stats.gd` and `tools/balance_runs.ps1` in 20a: blows to kill and rounds per battle at most about a
 fifth above today's, and the wins by kit where they were. Health stays as it is.
 
+### As built in 20a-1 (2026-12-13)
+
+- **One layer for now**: every piece's points add up (helmet too) and the blows wear them in the order body, legs, feet,
+  helmet. Step 20b splits the head off with the head hits.
+- **The numbers** (below the draft, with every weapon's damage a tenth up, the owner's "both, a little each"): gambeson 6,
+  leather 12, chainmail 28, plate 55; hood 2, iron helmet 8, closed helmet 15; leather leggings 5, mail chausses 10,
+  hobnailed boots 4; wolves' hide 8, warg and spiders 16, broodmother 25, the wagon 30; Thick skin and Hardy 8, Iron hide 15.
+- **Through / vs. armor** by weapon type: sword 20% / 1.0, spear 25% / 1.0, axe 15% / 1.3, blunt 30% / 1.3, dagger 40% /
+  0.6, bow 15% / 0.8, crossbow 35% / 1.0, fangs 15% / 0.8; a point of the old *pierce* is 5% more through.
+- **Mending**: 3 points a day for each worn piece on the road, 8 in camp, the stash's too; a smith in towns and cities
+  mends all for half of each piece's price for all of its points. A worn piece sells for a fifth of its price at least,
+  the rest by what is left; loot comes 20-70% worn. The armor's own points (hide, skills) come back every battle.
+- **Measured**: 72 autoplay battles, the same as step 18h's: 9.0 rounds against 9.3, the same wins.
+
 ### Light, medium and heavy: the armor's skill branches *(draft)*
 
 **Decided with the owner (2026-12-13)**: the armor branches get their **eight tiers** here, with the new armor, and there are **three** of

@@ -99,7 +99,7 @@ func _test_combatants() -> void:
 	_check(Combatant.create("draugr", _rng, true).is_fearless(), "a draugr is fearless")
 	_check(not Combatant.create("orc_warrior", _rng, true).is_fearless(), "an orc can be frightened")
 	var orc := Combatant.create("orc_warrior", _rng, true)
-	_check(orc.has_trait("thick_skin") and orc.total_armor() == 2 + 1, "orcs have thick skin")
+	_check(orc.has_trait("thick_skin") and orc.total_armor() == int(GameData.item(orc.gear("chest")).get("armor", 0)) + int(GameData.item(orc.gear("head")).get("armor", 0)) + int(GameData.item(orc.gear("legs")).get("armor", 0)) + int(GameData.item(orc.gear("feet")).get("armor", 0)) + 8, "orcs have thick skin (8 armor points)")
 	# The same orc in a different team colour, and an orc vs a human: different figures.
 	var human := Combatant.create("raider", _rng, true)
 	human.set_gear("right_hand", orc.gear("right_hand"))
@@ -170,14 +170,15 @@ func _test_battle_rules() -> void:
 	_check(bones.morale == GameData.Morale.STEADY, "the undead never waver, whatever happens")
 	_check(b.morale_chance(bones, -100) == 5, "(even with no chance at all to pass)")
 
-	# Piercing: the flanged mace ignores 2 points of armor, a sword none.
+	# Piercing (step 20a-1): the flanged mace lets 10% more of a blow through the armor, a sword nothing more.
 	var lord := _add_unit(b, "draugr_lord", GameData.TEAM_ENEMY, Vector2i(5, 5))
 	lord.data.set_gear("right_hand", "flanged_mace")
 	var armor := merc.data.total_armor()
 	var mult := b.damage_mult(lord, merc)
-	_check(b.damage_range(lord, merc).x == maxi(1, int(round(11 * mult)) - maxi(0, armor - 2)), "a flanged mace ignores 2 armor")
+	var own := lord.data.skill_mod("pierce") * GameData.PIERCE_THROUGH  # what the lord's own skills add
+	_check(is_equal_approx(lord.data.armor_through().x, GameData.WEAPON_ARMOR["mace"][0] + 2 * GameData.PIERCE_THROUGH + own) and armor >= 0 and mult > 0.0, "a flanged mace lets 10% more through")
 	lord.data.set_gear("right_hand", "rusted_sword")
-	_check(b.damage_range(lord, merc).x == maxi(1, int(round(8 * mult)) - armor), "a rusted sword does not pierce")
+	_check(is_equal_approx(lord.data.armor_through().x, GameData.WEAPON_ARMOR["sword"][0] + own), "a rusted sword does not pierce")
 
 	# Nimble: free attacks against goblins are harder.
 	var gob := _add_unit(b, "goblin_skirmisher", GameData.TEAM_ENEMY, Vector2i(2, 3))

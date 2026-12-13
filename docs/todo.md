@@ -15,8 +15,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **In progress:** nothing half done in the game code.
 - **Step 18e, the skills that give actions, is done** (2026-12-12, save version 37): Slip past, Trade places, Sound the horn, Call
   them out, Heels in the mud, Bind the wound, and the War Cry turned on the enemy. **Next: step 18f**, the role branches. **The
-  sixteen icons the owner waited for are written**: sheet B in `art_source/gemini/action_icons_prompts.md` (*The sheets*), to
-  paint on the owner's word. Worth a look in play: chiefs now frighten the company with their War Cry (too hard early on?);
+  sixteen icons of 18b to 18e are painted and in the game** (2026-12-12, sheet B of `art_source/gemini/action_icons_prompts.md`);
+  the four branch emblems (sheet C: Bows, Crossbows, Shield and steel, Two weapons) can still be painted, and borrow others' pictures
+  today. Worth a look in play: chiefs now frighten the company with their War Cry (too hard early on?);
   being called out; slipping past an enemy.
 - **Step 18d, two weapons, is done** (2026-12-12, save version 36): a one-handed weapon in the left hand, by the new branch
   Two weapons. Worth a look in play: equipping the left hand from the
@@ -26,10 +27,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   Free hand (the old Duelist), eight tiers each, with two new actions (By the collar, False blow). Worth a look in play: a wall that stands and a wall that pushes back; trading places by the collar; whether a
   Free hand holds up without a shield.
 - **Step 18b, the weapon branches and the third actions, is done** (2026-12-12, save version 34): seven weapon branches of
-  eight tiers, a third action per weapon type opened at level 7, the AI using them. Not painted yet: the seven actions'
-  icons, the Bows and Crossbows emblems, 18c's two actions and Shield and steel emblem, and 18d's Whirl of steel and Two weapons emblem (14 so far, prompts ready in `art_source/gemini/action_icons_prompts.md`,
-  *The third actions*); until then the buttons show names. The owner (2026-12-12) waited for 16 before painting;
-  18e made them up. Worth a look in play: every company member of an old save has
+  eight tiers, a third action per weapon type opened at level 7, the AI using them. Their icons came with 18e's. Worth a look in play: every company member of an old save has
   their skill points back to spend; the tree's wider window; a Rain of arrows aimed at a tile, with a friend under it;
   whether the third actions and the masteries feel worth their levels (all numbers are first guesses, 18h balances).
 - **Step 22, our own identity** (2026-12-11, the owner's worry that the game is too like Battle Brothers; design

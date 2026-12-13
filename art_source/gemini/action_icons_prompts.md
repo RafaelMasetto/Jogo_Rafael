@@ -166,6 +166,16 @@ code change.
 
 ## The third actions (step 18b, seven icons) and the two bow branches
 
+**Sheet B is painted and in the game** (2026-12-12): all sixteen actions, `action_icons/sheet_b.jpeg`, in the owner's personal
+Gemini (Hydrogen, thinking on High, sheet A attached, the whole prompt in one go). The first try was right but for two cells:
+Answering steel came out as two crossed swords, like the Parry, and Trade places as a handshake; one request for those two,
+saying exactly where each thing lies in the cell, put them right and kept the other fourteen. Its cells are whole scenes, so they
+were cut as squares, without clearing the background (it ate holes in the skies and shadows):
+
+    tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --inset=12 --tolerance=-1 --size=48 res://art_source/gemini/action_icons/sheet_b.jpeg res://assets/ui/skill_icons answering_steel stake_down make_kindling break_their_nerve last_kindness rain_of_arrows bolt_through by_the_collar false_blow whirl_of_steel slip_past trade_places call_them_out heels_in_the_mud bind_the_wound sound_the_horn
+
+Sheet C, the four branch emblems, is still to paint.
+
 The skill at tier 6 of each weapon branch opens that weapon type's **third action** (`GameData.THIRD_ACTIONS`). Until
 these are painted, its button on the bar shows its name, and the skill shows its branch's icon marked VI. Two more
 cells are the **branch emblems** of Bows and of Crossbows, two branches since 18b: the old picture showed both weapons, so

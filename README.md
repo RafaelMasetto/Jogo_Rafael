@@ -328,8 +328,8 @@ or just open `project.godot` in an installed Godot 4.7.
   Roundhouse with the old Wide swing's) have their own, also on their buttons in battle and in those buttons'
   tooltips. (The Techniques branch went with step 17a: its abilities came to the gear, and whoever had learned one
   got the skill point back when the save loaded.) The other actions name their pictures too (`GameData.ACTIONS`,
-  "icon"): those of 17f are painted; the seven third actions (step 18b) wait for theirs
-  (`art_source/gemini/action_icons_prompts.md`) and show their name until then. Bows and Crossbows borrow the Aimed
+  "icon"), all painted since 2026-12-12 (`art_source/gemini/action_icons_prompts.md`): the sixteen of steps 18b to 18e are
+  whole little scenes. Bows and Crossbows borrow the Aimed
   shot's and Point blank's pictures (`"icon"` in `GameData.SKILL_BRANCHES`) until their own are painted.
 - **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor of

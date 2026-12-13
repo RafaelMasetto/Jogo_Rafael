@@ -1169,6 +1169,7 @@ func _test_backgrounds_data() -> void:
 				var bonus := int(b.get("bonus", {}).get(stat, 0))
 				for t in r.traits:  # Tough and Frail move Health once, at birth (step 12b)
 					bonus += int(GameData.TRAITS[t].get("stats", {}).get(stat, 0))
+				bonus += _scar_mod(r, stat)  # step 20d: a scarred recruit, below the range by the scar
 				var value := int(r.get(stat))
 				if value < int(span[0]) + bonus or value > int(span[1]) + bonus:
 					inside = false
@@ -1639,9 +1640,11 @@ func _test_endurance() -> void:
 	for i in 60:
 		var d := Combatant.create_recruit("farmer", dice, "dwarf")
 		var e := Combatant.create_recruit("farmer", dice, "elf")
-		ok = ok and d.endurance >= 92 + 10 and d.endurance <= 105 + 10 and e.endurance >= 92 - 5 and e.endurance <= 105 - 5
-		dwarves += d.endurance
-		elves += e.endurance
+		var de := d.endurance - _scar_mod(d, "endurance")  # step 20d: a scar's Endurance put back
+		var ee := e.endurance - _scar_mod(e, "endurance")
+		ok = ok and de >= 92 + 10 and de <= 105 + 10 and ee >= 92 - 5 and ee <= 105 - 5
+		dwarves += de
+		elves += ee
 	_check(ok, "a recruit's Endurance is in their background's range plus their race's bonus")
 	_check(dwarves > elves, "dwarves are hardier than elves (%d, %d)" % [dwarves, elves])
 	var a := RandomNumberGenerator.new()
@@ -2046,3 +2049,11 @@ func _test_skill_tree_reset() -> void:
 	var rested_too := Combatant.from_dict(td)
 	_check(rested_too.max_hp == tough.max_hp and rested_too.skill_points == tough.skill_points + 1, "18g: Field hand's Health goes with its point")
 	_check(back.skills.is_empty() and back.skill_points == 6, "18b: the points of skills that are gone come back too (%d)" % back.skill_points)
+
+
+## Step 20d: what a fighter's lasting injuries take off a stat (a negative number, 0 if none).
+func _scar_mod(c: Combatant, stat: String) -> int:
+	var total := 0
+	for id in c.scars:
+		total += int(GameData.LASTING_INJURIES[id]["stats"].get(stat, 0))
+	return total

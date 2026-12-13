@@ -73,6 +73,27 @@ const INJURY_CHANCE_LOW := 0.25
 const INJURY_CHANCE_HIGH := 0.75
 const BEAST_INJURY_AT := 0.5
 const MORALE_BONUS_INJURED := 30
+## Step 20d, lasting injuries (docs/fatigue_and_injuries.md): scars for good, never healed, each with its "stats" taken
+## once (like a trait's). They come to LASTING_FOR_RESCUED of the fallen who are rescued alive (in place of a passing
+## injury), and to LASTING_FROM_BLOW of the blows that take INJURY_SURE_AT of full Health or more (LASTING_BY_BLOW: by the
+## part hit and the damage kind; not to beasts). A recruit comes scarred SCARRED_RECRUIT_CHANCE of the time and asks
+## SCARRED_PRICE of the price for each; a company member who gets one loses LASTING_MOOD of mood.
+const LASTING_INJURIES := {
+	"lost_eye": {"name": "Lost eye", "stats": {"ranged_skill": -10, "ranged_defense": -5}},
+	"broken_nose": {"name": "Broken nose", "stats": {"resolve": -3}},
+	"maimed_hand": {"name": "Maimed hand", "stats": {"melee_skill": -8}},
+	"bad_knee": {"name": "Bad knee", "stats": {"initiative": -10, "endurance": -5}},
+	"ruined_lung": {"name": "Ruined lung", "stats": {"endurance": -12}},
+}
+const LASTING_BY_BLOW := {
+	"head": {"cut": "lost_eye", "pierce": "lost_eye", "blunt": "broken_nose"},
+	"body": {"cut": "maimed_hand", "pierce": "ruined_lung", "blunt": "bad_knee"},
+}
+const LASTING_FOR_RESCUED := 0.25
+const LASTING_FROM_BLOW := 0.05
+const SCARRED_RECRUIT_CHANCE := 0.08
+const SCARRED_PRICE := 0.75
+const LASTING_MOOD := -10
 const STAT_NAMES := {
 	"max_hp": "Health", "melee_skill": "Attack", "ranged_skill": "Aim", "melee_defense": "Defense",
 	"ranged_defense": "Ranged Def.", "initiative": "Initiative", "resolve": "Resolve", "endurance": "Endurance",

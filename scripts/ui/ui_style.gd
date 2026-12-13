@@ -17,6 +17,8 @@ const MUTED := Color(0.72, 0.66, 0.53)
 const GOLD := Color(0.88, 0.69, 0.38)
 const BAD := Color(0.85, 0.3, 0.25)
 const GOOD := Color(0.55, 0.66, 0.36)
+## Step 20d: lasting injuries, scars for good (their own colour, apart from the passing ones' red).
+const SCAR := Color(0.74, 0.56, 0.86)
 
 
 ## The canvas as it is now: SCREEN on a 16:9 screen at full interface size, wider on an ultrawide

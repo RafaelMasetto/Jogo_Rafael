@@ -2514,6 +2514,43 @@ static func injuries_for(kind: String, head: bool) -> Array:
 var force_injury := ""
 ## Step 20c: the company's people injured during this battle -> the injury ids, for the end window.
 var _hurt_in_battle := {}
+## Step 20d: the company's people scarred for good by a blow in this battle -> the lasting injury's id.
+var _scarred_in_battle := {}
+## Step 20d: tests set this to "yes" or "no" to decide the roll for a lasting injury from a blow ("" rolls it).
+var force_scar := ""
+
+
+## Step 20d: the lasting injury a blow of this kind on that part leaves (GameData.LASTING_BY_BLOW).
+static func scar_for(kind: String, head: bool) -> String:
+	var part: Dictionary = GameData.LASTING_BY_BLOW["head" if head else "body"]
+	return str(part.get(kind, part["blunt"]))
+
+
+## Step 20d: very rarely (LASTING_FROM_BLOW) a blow of INJURY_SURE_AT of full Health or more scars for good, by its kind and the
+## part hit: not a beast, the undead nor an object, nor one already carrying that scar. Returns true if it did.
+func _scar(attacker: BattleUnit, target: BattleUnit, dmg: int, head: bool, action := "") -> bool:
+	var d := target.data
+	if d.is_object() or d.has_trait("undead") or d.body_type() == "beast" or d.max_hp <= 0:
+		return false
+	if float(dmg) / float(d.max_hp) < GameData.INJURY_SURE_AT or force_scar == "no":
+		return false
+	if force_scar != "yes" and rng.randf() >= GameData.LASTING_FROM_BLOW:
+		return false
+	var id := scar_for(attack_kind(attacker, action), head)
+	if not d.add_scar(id):
+		return false
+	if GameData.LASTING_INJURIES[id]["stats"].has("endurance"):  # the pool shrinks at once
+		target.max_fatigue = d.max_fatigue()
+		target.fatigue = mini(target.fatigue, target.max_fatigue)
+	tally(target, "scarred")
+	if target.is_company():
+		d.change_mood(GameData.LASTING_MOOD)
+		_scarred_in_battle[d] = id
+	_float_text(target, tr("Scarred for good!"), Color(0.74, 0.56, 0.86), 24.0)
+	if hud != null:
+		hud.log_message(tr("%s is scarred for good: %s.") % [_name_bb(target), Combatant.scar_text(id)])
+	morale_check(target, GameData.MORALE_BONUS_INJURED)
+	return true
 
 
 ## Step 20c: a blow that took "dmg" Health of a target still standing may injure it on the spot (injury_chance): an injury
@@ -2522,6 +2559,8 @@ var _hurt_in_battle := {}
 func _injure(attacker: BattleUnit, target: BattleUnit, dmg: int, head: bool, action := "") -> bool:
 	if not target.is_alive() or target.data.hp <= 0:
 		return false
+	if _scar(attacker, target, dmg, head, action):  # step 20d: very rarely, for good, in place of a passing injury
+		return true
 	var chance := injury_chance(target, dmg)
 	if force_injury == "no" or chance <= 0.0 or (force_injury != "yes" and rng.randf() >= chance):
 		return false
@@ -4452,9 +4491,14 @@ func _check_battle_end() -> bool:
 			continue
 		if rng.randf() < survive_chance(merc, _outcome):
 			merc.hp = 1
-			var injury := merc.add_random_injury(rng)
 			_injured.append(merc.display_name)
-			fates.append(tr("%s survived: %s") % [merc.display_name, Combatant.injury_name(injury)])
+			var scar := merc.random_scar(rng) if rng.randf() < GameData.LASTING_FOR_RESCUED else ""
+			if scar != "" and merc.add_scar(scar):  # step 20d: scarred for good, in place of a passing injury
+				merc.change_mood(GameData.LASTING_MOOD)
+				fates.append(tr("%s survived, scarred for good: %s") % [merc.display_name, Combatant.scar_text(scar)])
+			else:
+				var injury := merc.add_random_injury(rng)
+				fates.append(tr("%s survived: %s") % [merc.display_name, Combatant.injury_name(injury)])
 		else:
 			dead += 1
 			fates.append(tr("%s died") % merc.display_name)
@@ -4462,6 +4506,10 @@ func _check_battle_end() -> bool:
 		var merc: Combatant = c
 		if merc.hp > 0:
 			fates.append(tr("%s was injured: %s") % [merc.display_name, ", ".join(_hurt_in_battle[c].map(func(id): return Combatant.injury_name(id)))])
+	for c in _scarred_in_battle:  # step 20d
+		var merc: Combatant = c
+		if merc.hp > 0:
+			fates.append(tr("%s was scarred for good: %s") % [merc.display_name, Combatant.scar_text(_scarred_in_battle[c])])
 
 	var body := ""
 	var title := ""

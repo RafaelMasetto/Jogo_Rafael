@@ -83,7 +83,9 @@ extends RefCounted
 ## "stash_wear" (item id -> the points lost of each worn copy); older saves' pieces are whole.
 ## v42: the armor branches of eight tiers and Medium armor (step 20a-3, GameData.SKILL_TREE_VERSION 10): every point back and a
 ## new pool, as with the trees before.
-const SAVE_VERSION := 42
+## v43: lasting injuries (step 20d): each fighter's "scars" (GameData.LASTING_INJURIES ids, their penalty already in the
+## stats); older saves have none.
+const SAVE_VERSION := 43
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

@@ -845,6 +845,7 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 43 (step 20d): each fighter's lasting injuries (`scars`), their penalty already in the stats; older saves have none.
 - Version 42 (step 20a-3): the armor branches of eight tiers and Medium armor: every point back and a new pool once more.
 - Version 41 (step 20a-1): each fighter's armor pieces keep the points they lost (`armor_wear`), and the stash keeps its worn
   copies' (`stash_wear`); older saves' armor is whole.
@@ -1187,6 +1188,22 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   dropping below half Health). The end window names who was injured. **The same injury twice** makes no second copy: the
   one carried keeps the worse penalty and the new days are added to it (the owner); different injuries stack. Any of these
   can also come to a rescued survivor.
+- **Lasting injuries** (step 20d): scars **for good**, never healed, in their own colour on the sheets:
+
+| Lasting injury | Effect | Comes from a blow on |
+|---|---|---|
+| Lost eye | −10 Aim, −5 Ranged Def. | the head, a cut or a thrust |
+| Broken nose | −3 Resolve | the head, a crushing blow |
+| Maimed hand | −8 Attack | the body, a cut |
+| Ruined lung | −12 Endurance | the body, a thrust |
+| Bad knee | −10 Initiative, −5 Endurance | the body, a crushing blow |
+
+  **One in four** of the fallen who are rescued alive comes back scarred instead of with a passing injury (any of the five
+  they do not carry yet), and **one blow in twenty** that takes half of full Health or more scars instead of injuring (by its
+  part and kind; never a beast, the undead nor the wagon; "Scarred for good!", a log line, a Resolve test). A company member
+  who gets one loses **10 mood**. Never the same one twice. In the tavern, **one recruit in twelve** comes scarred, and asks
+  **a quarter less** for each scar (the wage follows). `GameData.LASTING_INJURIES`, `LASTING_BY_BLOW`, `LASTING_FOR_RESCUED`,
+  `LASTING_FROM_BLOW`, `SCARRED_RECRUIT_CHANCE`, `SCARRED_PRICE`, `LASTING_MOOD`.
 - Injuries heal over time; **camping** or sleeping at the **inn** counts double.
   They show in red on the Company screen, the map panel and the battle sheet, with a tooltip on what they are and where
   they come from.
@@ -1330,7 +1347,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               how often the head is hit and by what, a quarter more on the helmet alone, the wear kept
                               apart, the sheet and odds, Spread the blow and Rings that turn, every weapon's kind), injuries
                               during battle (20c: the chance by the blow's share, beasts and the undead, the injury
-                              by kind and part, the same injury twice, Endurance, the tooltip)
+                              by kind and part, the same injury twice, Endurance, the tooltip), lasting injuries (20d: for good,
+                              never twice, saved, by blow, the scarred recruits, the tooltip)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the

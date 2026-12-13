@@ -295,6 +295,11 @@ injuries a blow can cause; how a weapon meets armor is its own `through` and `vs
   −Endurance), a ruined lung (−Endurance), a broken nose (only a look and a small −Resolve?). Draft numbers.
 - **Where they come from**: mostly a fighter who **falls and is rescued alive**: about 1 in 4 of them carry a lasting
   injury instead of a passing one; and very rarely a blow that takes 50% or more of full Health.
+- **As built in 20d** (2026-12-13, Claude's draft, for the owner to look over): one in four of the rescued; one in twenty
+  of the blows of half full Health or more (by part and kind: lost eye for a cut or thrust to the head, broken nose for a crushing
+  one, maimed hand, ruined lung, bad knee for the body's cut, thrust and crush); one recruit in twelve scarred, a quarter less a
+  scar; 10 mood. Lost eye −10 Aim −5 Ranged Def., broken nose −3 Resolve, maimed hand −8 Attack, ruined lung −12 Endurance, bad
+  knee −10 Initiative −5 Endurance.
 - They show on the sheet in their own colour, never heal, lower a recruit's price in the tavern (one of the step
   15 ideas: scarred veterans for hire), and give a reason to retire someone. The mood (15a) can drop when one
   happens.

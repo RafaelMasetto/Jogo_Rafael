@@ -36,8 +36,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   is done too** (no new save version): a blow of a quarter of full Health or more can injure on the spot (25% to 75%), the
   injury by the blow's kind and the part hit, tested against Resolve; the same injury twice keeps the worse and adds the days.
   The injury table is Claude's draft of the design's examples, **to go through with the owner**. Worth a look in play: how
-  often fighters come out injured, and whether a mid-battle injury feels fair. **Next: 20d**, lasting injuries (a new save
-  version). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  often fighters come out injured, and whether a mid-battle injury feels fair. **20d, lasting injuries, is done too** (save
+  version 43): five scars for good (a quarter of the rescued, one heavy blow in twenty, a scarred recruit now and then, for less),
+  in their own colour; also **to go through with the owner** (the five and their numbers). Worth a look in play: an old save
+  loading; a scarred recruit in a tavern. **Next: 20e**, the surgeon. Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -180,6 +182,24 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 20d: lasting injuries** (2026-12-13, **save version 43**: each fighter's `scars`; older saves have none; design in
+  `docs/fatigue_and_injuries.md`, *Lasting injuries*):
+  - Five scars for good (`GameData.LASTING_INJURIES`, Claude's draft): lost eye (−10 Aim, −5 Ranged Def.), broken nose
+    (−3 Resolve), maimed hand (−8 Attack), ruined lung (−12 Endurance), bad knee (−10 Initiative, −5 Endurance). Their stats are
+    taken once, like a trait's (`Combatant.add_scar`); never the same twice; never healed.
+  - Where they come from: a quarter of the fallen rescued alive, in place of the passing injury (`LASTING_FOR_RESCUED`); one blow
+    in twenty of half full Health or more, by part and kind (`LASTING_FROM_BLOW`, `LASTING_BY_BLOW`, `Battle._scar`), not beasts,
+    the undead nor objects, with "Scarred for good!", a log line and a Resolve test; the end window names them.
+  - The mood: 10 less for a company member who gets one (`LASTING_MOOD`). The tavern: one recruit in twelve comes scarred
+    (`SCARRED_RECRUIT_CHANCE`, own dice) and asks a quarter less a scar (`SCARRED_PRICE`; the wage follows).
+  - On screen: "Scarred for good: ..." in its own colour (`UIStyle.SCAR`) on the battle panel and sheet, the company sheet and the
+    tavern's row, with a tooltip. Both languages.
+  - Not yet: retiring someone (no such thing in the game yet); events giving scars (20f).
+  - Window shots: the company screen, the town (its tavern) and the battle at 16:9 and 1366x768, both languages, fit (the scar line is a
+    wrapped label like the traits', in a window that scrolls; no recruit in the shots happened to be scarred). The progression
+    test's range checks now put a scarred recruit's penalty back.
+  - Tests: combat (`_test_lasting_injuries`: the penalty once, never twice, never healed, saved and an older save, by blow, the
+    scarred recruits); battle input (a real blow scars, the mood, the log, a light blow never).
 - **Step 20c: injuries during battle** (2026-12-13, no new save version: injuries were already saved, Endurance joins the
   stats they can take; design in `docs/fatigue_and_injuries.md`, *Injuries during battle*):
   - **When**: a blow that takes a quarter or more of the target's full Health after the armor, on someone still standing:
@@ -1850,7 +1870,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       the head (the helmet's layer, +25% damage); each weapon a kind (cut, pierce, blunt);
     - ~~**20c. Injuries during battle**~~ Done (see *Done*, 2026-12-13, no new save version): a blow that takes 25%+ of
       full Health (after the armor) can injure on the spot, the injury picked by kind and part hit; it weighs at once and tests Resolve; heals after the battle; the same injury twice keeps the worse penalty and adds the days (the owner, 2026-12-11);
-    - **20d. Lasting injuries**: rare scars for good (a lost eye, a maimed hand, a bad knee...), mostly for the
+    - ~~**20d. Lasting injuries**~~ Done (see *Done*, 2026-12-13, save version 43): rare scars for good (a lost eye, a maimed hand, a bad knee...), mostly for the
       fallen rescued alive; on the sheet, in recruits' prices and the mood; a new save version;
     - **20e. The surgeon** in towns and cities, and in castles for a company at Friendly standing or better with the house (the owner, 2026-12-11): gold to shorten an injury's days;
     - **20f. Ties**: events use the new injuries; balance.21. **Tooltips for everything the player should know about** (the owner's ask of 2026-12-10). An audit of the same

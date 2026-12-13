@@ -56,6 +56,7 @@ func _ready() -> void:
 	_test_armor_wears()
 	_test_head_hits()
 	_test_battle_injuries()
+	_test_lasting_injuries()
 	_test_armor_branches()
 	for b in _battles:
 		b.free()
@@ -2166,6 +2167,53 @@ func _test_battle_injuries() -> void:
 	c.tick_injuries(10.0)
 	_check(c.injuries.is_empty() and c.melee_skill == attack and c.endurance == endurance, "and they all heal")
 	_check(BattleHUD.injuries_tip().contains("25%") and BattleHUD.injuries_tip().contains("75%"), "the tooltip gives the chances")
+
+
+## Step 20d: lasting injuries: their penalty once and for good, never twice, never healed, saved and loaded, by blow, the
+## scarred recruits' price, the tooltip.
+func _test_lasting_injuries() -> void:
+	var c := Combatant.create_recruit("farmer", _rng, "human")
+	c.injuries.clear()
+	var aim := c.ranged_skill
+	var rdef := c.ranged_defense
+	var had := c.scars.duplicate()
+	c.scars.clear()
+	_check(c.add_scar("lost_eye") and c.ranged_skill == aim - 10 and c.ranged_defense == rdef - 5, "a lost eye: -10 Aim, -5 Ranged Def., for good")
+	_check(not c.add_scar("lost_eye") and c.ranged_skill == aim - 10, "never the same scar twice")
+	_check(not c.add_scar("no_such_scar"), "an unknown scar is refused")
+	c.tick_injuries(999.0)
+	_check(c.scars == ["lost_eye"] and c.ranged_skill == aim - 10, "scars never heal")
+	var back := Combatant.from_dict(c.to_dict())
+	_check(back.scars == ["lost_eye"] and back.ranged_skill == c.ranged_skill, "saved and loaded, the penalty not taken twice")
+	var old := c.to_dict()
+	old.erase("scars")
+	_check(Combatant.from_dict(old).scars.is_empty(), "an older save has none")
+	_check(Combatant.scar_text("bad_knee").contains("Initiative") and Combatant.scar_text("bad_knee").contains("Endurance"), "the text names every stat it takes")
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 3
+	for id in GameData.LASTING_INJURIES:
+		c.add_scar(id)
+	_check(c.random_scar(dice) == "", "with every scar, none is left to draw")
+	# By blow: the part and the kind.
+	_check(Battle.scar_for("cut", true) == "lost_eye" and Battle.scar_for("blunt", true) == "broken_nose" and Battle.scar_for("pierce", false) == "ruined_lung",
+		"a blow's scar by part and kind")
+	for part in GameData.LASTING_BY_BLOW:
+		for kind in GameData.LASTING_BY_BLOW[part]:
+			_check(GameData.LASTING_INJURIES.has(GameData.LASTING_BY_BLOW[part][kind]), "%s %s leaves a known scar" % [part, kind])
+	for id in GameData.LASTING_INJURIES:
+		for stat in GameData.LASTING_INJURIES[id]["stats"]:
+			_check(stat in c and int(GameData.LASTING_INJURIES[id]["stats"][stat]) < 0, "%s takes from %s" % [id, stat])
+	# Scarred recruits: some, and for less.
+	var scarred := 0
+	var pick := RandomNumberGenerator.new()
+	pick.seed = 11
+	for i in 400:
+		var r := Combatant.create_recruit("farmer", pick, "human")
+		if not r.scars.is_empty():
+			scarred += 1
+	_check(scarred > 10 and scarred < 70, "about one recruit in twelve comes scarred (%d of 400)" % scarred)
+	_check(is_equal_approx(GameData.SCARRED_PRICE, 0.75), "and asks a quarter less")
+	_check(BattleHUD.scars_tip().contains("never heals") and BattleHUD.scars_line(back).contains("Lost eye"), "the line and its tooltip")
 
 
 func _armed(b: Battle, team: int, cell: Vector2i, weapon_id: String, skills: Array = []) -> BattleUnit:

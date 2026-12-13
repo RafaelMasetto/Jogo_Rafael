@@ -296,6 +296,8 @@ func show_town(town: Town) -> void:
 		stats_line.mouse_filter = Control.MOUSE_FILTER_PASS
 		info.add_child(stats_line)
 		info.add_child(UIStyle.trait_row(r, 13))  # hover a trait to read it
+		if not r.scars.is_empty():  # step 20d: a scarred veteran, for less
+			info.add_child(BattleHUD.scars_label(r))
 		row.add_child(info)
 		var price := UIStyle.label(tr("%d gold\n%d/day") % [Game.hire_cost(town, r), r.wage], 13, UIStyle.GOLD)
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

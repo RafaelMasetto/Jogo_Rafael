@@ -229,6 +229,24 @@ func _test_third_actions() -> void:
 	_check(_battle._hurt_in_battle.has(us.data), "the end window will name it")
 	us.data.tick_injuries(99.0)
 	_battle._hurt_in_battle.clear()
+	# Step 20d: a blow of half their Health or more may scar for good, by its kind and part; the mood drops; never a light one.
+	_battle.force_scar = "yes"
+	var scar_mood := us.data.mood
+	var scar_id := Battle.scar_for(_battle.attack_kind(foe), false)
+	_check(_battle._injure(foe, us, us.data.max_hp, false, "") and us.data.scars.has(scar_id), "a heavy blow scars for good (%s)" % scar_id)
+	_check(us.data.mood < scar_mood and _battle._scarred_in_battle.get(us.data, "") == scar_id, "the mood drops, and the end window will name it")
+	_check(_battle.hud._log.get_parsed_text().contains("scarred for good"), "the log says so")
+	_check(not _battle._scar(foe, us, 1, false, ""), "a light blow never scars")
+	_battle.force_scar = ""
+	for id in us.data.scars.duplicate():  # undo it, for the checks after
+		var undo: Dictionary = GameData.LASTING_INJURIES[id]["stats"]
+		for stat in undo:
+			us.data.set(stat, int(us.data.get(stat)) - int(undo[stat]))
+	us.data.scars.clear()
+	us.data.tick_injuries(99.0)
+	us.max_fatigue = us.data.max_fatigue()
+	_battle._scarred_in_battle.clear()
+	us.set_morale(GameData.Morale.STEADY)
 	us.set_morale(GameData.Morale.STEADY)
 	# Step 20a-2: a shield worn out breaks, its wall with it; a weapon worn out does a quarter less; every attack wears it.
 	foe.data.set_gear("left_hand", "wooden_shield")

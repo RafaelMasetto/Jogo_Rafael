@@ -10405,3 +10405,38 @@ msgstr "%s se feriu: %s"
 
 msgid "Injuries: each lowers one stat until it heals, a day at a time (faster in camp). A blow that takes a quarter or more of full Health after the armor can injure on the spot, %d%% to %d%% of the time (more for a heavier blow); which injury depends on the blow (a cut, a thrust or a crushing blow) and where it landed (head or body), and a new one tests Resolve. The same injury twice keeps the worse penalty and adds the days."
 msgstr "Ferimentos: cada um baixa um atributo até sarar, um dia de cada vez (mais rápido no acampamento). Um golpe que tira um quarto ou mais da Vida máxima depois da armadura pode ferir na hora, de %d%% a %d%% das vezes (mais num golpe mais pesado); o ferimento depende do golpe (um corte, uma estocada ou um golpe esmagador) e de onde acertou (cabeça ou corpo), e um novo testa a Determinação. O mesmo ferimento duas vezes fica com a penalidade pior e soma os dias."
+msgid "Lost eye"
+msgstr "Olho perdido"
+
+msgid "Broken nose"
+msgstr "Nariz quebrado"
+
+msgid "Maimed hand"
+msgstr "Mão aleijada"
+
+msgid "Bad knee"
+msgstr "Joelho ruim"
+
+msgid "Ruined lung"
+msgstr "Pulmão arruinado"
+
+msgid "Scar"
+msgstr "Cicatriz"
+
+msgid "%s survived, scarred for good: %s"
+msgstr "%s sobreviveu, marcado para sempre: %s"
+
+msgid "%s was scarred for good: %s"
+msgstr "%s ficou marcado para sempre: %s"
+
+msgid "Scarred for good!"
+msgstr "Marcado para sempre!"
+
+msgid "%s is scarred for good: %s."
+msgstr "%s fica marcado para sempre: %s."
+
+msgid "Scarred for good: %s"
+msgstr "Marcas para sempre: %s"
+
+msgid "Scarred for good: a lasting injury never heals, and its penalty stays. It comes to about one in %d of the fallen who are rescued alive, in place of a passing injury, and very rarely from a blow that takes half of full Health or more. It lowers the mood when it happens; a scarred recruit asks a quarter less to join, for each scar."
+msgstr "Marcas para sempre: um ferimento duradouro nunca sara, e a penalidade fica. Vem para cerca de um em cada %d dos caídos resgatados com vida, no lugar de um ferimento passageiro, e muito raramente de um golpe que tira metade da Vida máxima ou mais. Baixa o ânimo quando acontece; um recruta marcado pede um quarto a menos para entrar, por marca."

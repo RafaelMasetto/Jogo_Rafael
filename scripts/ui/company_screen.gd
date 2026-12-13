@@ -218,6 +218,8 @@ func _build_detail(m: Combatant) -> Control:
 		hurt.tooltip_text = BattleHUD.injuries_tip()  # step 20c
 		hurt.mouse_filter = Control.MOUSE_FILTER_PASS
 		info.add_child(hurt)
+	if not m.scars.is_empty():  # step 20d
+		info.add_child(BattleHUD.scars_label(m))
 	top.add_child(info)
 	col.add_child(top)
 

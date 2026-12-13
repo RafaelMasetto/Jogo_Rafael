@@ -101,6 +101,8 @@ var heal_buffer := 0.0
 ## Injuries not healed yet: [{"id", "stat", "amount", "days_left"}].
 ## The "amount" is already taken off the stat; when it heals, it is given back.
 var injuries: Array = []
+## Step 20d: lasting injuries, for good (GameData.LASTING_INJURIES ids); their "stats" are already in the saved stats.
+var scars: Array = []
 
 
 ## A new recruit (step 12a): a background and a race, no kit. Each stat is rolled in the background's range,
@@ -136,7 +138,12 @@ static func create_recruit(new_background_id: String, rng: RandomNumberGenerator
 	var stamina := RandomNumberGenerator.new()  # Endurance on dice of its own too (step 19a)
 	stamina.seed = hash([rng.state, new_background_id, "endurance"])
 	m.roll_endurance(stamina)
-	m.hire_price = maxi(20, roundi(base_price(new_background_id, m.race_id) * (1.0 + PRICE_FOR_LUCK * luck)))
+	var old_wounds := RandomNumberGenerator.new()  # step 20d: a scarred veteran now and then, on dice of its own
+	old_wounds.seed = hash([rng.state, new_background_id, "scars"])
+	if old_wounds.randf() < GameData.SCARRED_RECRUIT_CHANCE:
+		m.add_scar(m.random_scar(old_wounds))
+	m.hire_price = maxi(20, roundi(base_price(new_background_id, m.race_id) * (1.0 + PRICE_FOR_LUCK * luck)
+		* pow(GameData.SCARRED_PRICE, m.scars.size())))
 	# Greedy and Frugal change what they ask each day, not to join.
 	m.wage = maxi(3, int(round(m.hire_price / 10.0 * (1.0 + m.trait_mod("wage") / 100.0))))
 	return m
@@ -1550,6 +1557,38 @@ func add_injury(id: String, stat: String, amount: int, days: float) -> void:
 	injuries.append({"id": id, "stat": stat, "amount": amount, "days_left": days})
 
 
+# ---- step 20d: lasting injuries
+
+## Gains a lasting injury for good, its "stats" taken off once. Returns false if the id is unknown or already carried.
+func add_scar(id: String) -> bool:
+	if not GameData.LASTING_INJURIES.has(id) or scars.has(id):
+		return false
+	scars.append(id)
+	var stats: Dictionary = GameData.LASTING_INJURIES[id]["stats"]
+	for stat in stats:
+		_change_stat(stat, int(stats[stat]))
+	return true
+
+
+## A lasting injury they do not carry yet, at random ("" when they carry every one).
+func random_scar(rng: RandomNumberGenerator) -> String:
+	var options: Array = GameData.LASTING_INJURIES.keys().filter(func(id): return not scars.has(id))
+	return "" if options.is_empty() else str(options[rng.randi() % options.size()])
+
+
+static func scar_name(id: String) -> String:
+	return Loc.t(str(GameData.LASTING_INJURIES.get(id, {}).get("name", "Scar")))
+
+
+## "Lost eye (-10 Aim, -5 Ranged Def.)".
+static func scar_text(id: String) -> String:
+	var stats: Dictionary = GameData.LASTING_INJURIES.get(id, {}).get("stats", {})
+	var parts: Array = []
+	for stat in stats:
+		parts.append("%d %s" % [int(stats[stat]), GameData.stat_name(stat)])
+	return "%s (%s)" % [scar_name(id), ", ".join(parts)]
+
+
 ## Step 20c: the injury carried by this id ({} if none).
 func injury(id: String) -> Dictionary:
 	for inj in injuries:
@@ -1621,6 +1660,7 @@ func to_dict() -> Dictionary:
 	d["practice_deeds"] = practice_deeds.duplicate()
 	d["level_lessons"] = level_lessons.duplicate()
 	d["injuries"] = injuries.map(func(inj): return inj.duplicate())
+	d["scars"] = scars.duplicate()  # step 20d, save version 43
 	d["skills"] = skills.duplicate()
 	d["skill_pool"] = skill_pool.duplicate()
 	d["skill_tree"] = GameData.SKILL_TREE_VERSION  # step 18a: the tree their skills were learned on
@@ -1843,6 +1883,12 @@ static func from_dict(d: Dictionary) -> Combatant:
 		m.level_lessons = []
 		while m.level_lessons.size() < GameData.LEVEL_UP_LESSONS:
 			m.level_lessons.append(m._past_lesson(past, m.level_lessons))
+	# Step 20d: lasting injuries, their penalty already in the saved stats (older saves have none).
+	var saved_scars = d.get("scars", [])
+	if saved_scars is Array:
+		for id in saved_scars:
+			if GameData.LASTING_INJURIES.has(str(id)) and not m.scars.has(str(id)):
+				m.scars.append(str(id))
 	# Injuries: the penalty is already in the saved stats; here only the list is kept.
 	var saved_injuries = d.get("injuries", [])
 	if saved_injuries is Array:

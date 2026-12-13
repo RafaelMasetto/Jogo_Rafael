@@ -296,9 +296,14 @@ func show_unit(u: BattleUnit) -> void:
 	_skill_label.text = trait_text
 	_skill_label.tooltip_text = d.traits_tooltip()
 	_skill_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	_injury_label.visible = not d.injuries.is_empty()
-	_injury_label.text = tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj)))
-	_injury_label.tooltip_text = injuries_tip()  # step 20c
+	_injury_label.visible = not d.injuries.is_empty() or not d.scars.is_empty()
+	var hurt_lines: Array = []
+	if not d.injuries.is_empty():
+		hurt_lines.append(tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj))))
+	if not d.scars.is_empty():  # step 20d
+		hurt_lines.append(scars_line(d))
+	_injury_label.text = "\n".join(hurt_lines)
+	_injury_label.tooltip_text = injuries_tip() + ("\n\n" + scars_tip() if not d.scars.is_empty() else "")  # step 20c
 	_injury_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
@@ -357,6 +362,24 @@ func fatigue_tip(u: BattleUnit) -> String:
 ## how they heal.
 static func injuries_tip() -> String:
 	return Loc.t("Injuries: each lowers one stat until it heals, a day at a time (faster in camp). A blow that takes a quarter or more of full Health after the armor can injure on the spot, %d%% to %d%% of the time (more for a heavier blow); which injury depends on the blow (a cut, a thrust or a crushing blow) and where it landed (head or body), and a new one tests Resolve. The same injury twice keeps the worse penalty and adds the days.") % [roundi(GameData.INJURY_CHANCE_LOW * 100), roundi(GameData.INJURY_CHANCE_HIGH * 100)]
+
+
+## Step 20d: "Scarred for good: Lost eye (-10 Aim, -5 Ranged Def.)".
+static func scars_line(d: Combatant) -> String:
+	return Loc.t("Scarred for good: %s") % ", ".join(d.scars.map(func(id): return Combatant.scar_text(id)))
+
+
+## Step 20d: the lasting injuries' tooltip: what they are and where they come from.
+static func scars_tip() -> String:
+	return Loc.t("Scarred for good: a lasting injury never heals, and its penalty stays. It comes to about one in %d of the fallen who are rescued alive, in place of a passing injury, and very rarely from a blow that takes half of full Health or more. It lowers the mood when it happens; a scarred recruit asks a quarter less to join, for each scar.") % roundi(1.0 / GameData.LASTING_FOR_RESCUED)
+
+
+## Step 20d: the lasting injuries' line, in their own colour, with its tooltip (the battle sheet, the company's, the tavern).
+static func scars_label(d: Combatant, font_size := 13) -> Label:
+	var l := UIStyle.wrapped_label(scars_line(d), font_size, UIStyle.SCAR)
+	l.tooltip_text = scars_tip()
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	return l
 
 
 ## Step 20a-1: the armor's tooltip on the panel and the sheet: what it is, its points and where they come from, what changes them.
@@ -1079,6 +1102,8 @@ func open_sheet(u: BattleUnit) -> void:
 		hurt.tooltip_text = injuries_tip()  # step 20c
 		hurt.mouse_filter = Control.MOUSE_FILTER_PASS
 		_sheet_box.add_child(hurt)
+	if not d.scars.is_empty():  # step 20d
+		_sheet_box.add_child(scars_label(d))
 	var hint := UIStyle.label(tr("Click anywhere or press Esc to close."), 13, UIStyle.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sheet_box.add_child(hint)

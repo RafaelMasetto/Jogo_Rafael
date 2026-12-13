@@ -10367,3 +10367,41 @@ msgstr "perfura"
 
 msgid "crushes"
 msgstr "esmaga"
+msgid "Cut brow"
+msgstr "Supercílio cortado"
+
+msgid "Cut scalp"
+msgstr "Couro cabeludo cortado"
+
+msgid "Pierced cheek"
+msgstr "Bochecha perfurada"
+
+msgid "Slashed arm"
+msgstr "Braço retalhado"
+
+msgid "Cut leg"
+msgstr "Perna cortada"
+
+msgid "Pierced side"
+msgstr "Flanco perfurado"
+
+msgid "Pierced shoulder"
+msgstr "Ombro perfurado"
+
+msgid "Cracked ribs"
+msgstr "Costelas trincadas"
+
+msgid "Bruised arm"
+msgstr "Braço machucado"
+
+msgid "Injured!"
+msgstr "Ferido!"
+
+msgid "%s is injured: %s."
+msgstr "%s se fere: %s."
+
+msgid "%s was injured: %s"
+msgstr "%s se feriu: %s"
+
+msgid "Injuries: each lowers one stat until it heals, a day at a time (faster in camp). A blow that takes a quarter or more of full Health after the armor can injure on the spot, %d%% to %d%% of the time (more for a heavier blow); which injury depends on the blow (a cut, a thrust or a crushing blow) and where it landed (head or body), and a new one tests Resolve. The same injury twice keeps the worse penalty and adds the days."
+msgstr "Ferimentos: cada um baixa um atributo até sarar, um dia de cada vez (mais rápido no acampamento). Um golpe que tira um quarto ou mais da Vida máxima depois da armadura pode ferir na hora, de %d%% a %d%% das vezes (mais num golpe mais pesado); o ferimento depende do golpe (um corte, uma estocada ou um golpe esmagador) e de onde acertou (cabeça ou corpo), e um novo testa a Determinação. O mesmo ferimento duas vezes fica com a penalidade pior e soma os dias."

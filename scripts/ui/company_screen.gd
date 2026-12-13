@@ -214,7 +214,10 @@ func _build_detail(m: Combatant) -> Control:
 	info.add_child(skill_row)
 	if not m.injuries.is_empty():
 		var texts: Array = m.injuries.map(func(inj): return m.injury_text(inj))
-		info.add_child(UIStyle.wrapped_label(tr("Wounded: %s") % ", ".join(texts), 13, UIStyle.BAD))
+		var hurt := UIStyle.wrapped_label(tr("Wounded: %s") % ", ".join(texts), 13, UIStyle.BAD)
+		hurt.tooltip_text = BattleHUD.injuries_tip()  # step 20c
+		hurt.mouse_filter = Control.MOUSE_FILTER_PASS
+		info.add_child(hurt)
 	top.add_child(info)
 	col.add_child(top)
 

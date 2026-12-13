@@ -298,6 +298,8 @@ func show_unit(u: BattleUnit) -> void:
 	_skill_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_injury_label.visible = not d.injuries.is_empty()
 	_injury_label.text = tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj)))
+	_injury_label.tooltip_text = injuries_tip()  # step 20c
+	_injury_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 ## Steady, shaken, fleeing.
@@ -349,6 +351,12 @@ func fatigue_tip(u: BattleUnit) -> String:
 		lines.append(tr("Their skills change it: %s.") % d.fatigue_skill_names())
 	lines.append(tr("Slows them: half of it comes off their Initiative in the next round's order."))
 	return "\n".join(lines)
+
+
+## Step 20c: the injuries' tooltip (the battle's panel and sheet, the company's sheet): what they are, where they come from,
+## how they heal.
+static func injuries_tip() -> String:
+	return Loc.t("Injuries: each lowers one stat until it heals, a day at a time (faster in camp). A blow that takes a quarter or more of full Health after the armor can injure on the spot, %d%% to %d%% of the time (more for a heavier blow); which injury depends on the blow (a cut, a thrust or a crushing blow) and where it landed (head or body), and a new one tests Resolve. The same injury twice keeps the worse penalty and adds the days.") % [roundi(GameData.INJURY_CHANCE_LOW * 100), roundi(GameData.INJURY_CHANCE_HIGH * 100)]
 
 
 ## Step 20a-1: the armor's tooltip on the panel and the sheet: what it is, its points and where they come from, what changes them.
@@ -1067,7 +1075,10 @@ func open_sheet(u: BattleUnit) -> void:
 			var line := "%s — %s" % [GameData.skill_name(id), GameData.skill_desc(id)]
 			_sheet_box.add_child(UIStyle.wrapped_label(line, 13, Color(0.85, 0.78, 0.55) if d.skill_active(id) else UIStyle.MUTED))
 	if not d.injuries.is_empty():
-		_sheet_box.add_child(UIStyle.wrapped_label(tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj))), 13, UIStyle.BAD))
+		var hurt := UIStyle.wrapped_label(tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj))), 13, UIStyle.BAD)
+		hurt.tooltip_text = injuries_tip()  # step 20c
+		hurt.mouse_filter = Control.MOUSE_FILTER_PASS
+		_sheet_box.add_child(hurt)
 	var hint := UIStyle.label(tr("Click anywhere or press Esc to close."), 13, UIStyle.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sheet_box.add_child(hint)

@@ -1170,8 +1170,26 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 | Concussion | −8 Defense | 3-6 |
 | Swollen eye | −10 Aim | 3-6 |
 
+- **Injuries during battle** (step 20c): a blow that takes **a quarter or more of the target's full Health** after the
+  armor can injure on the spot: **25%** of the time at a quarter, rising to **75%** at half or more
+  (`GameData.INJURY_AT`, `INJURY_SURE_AT`, `INJURY_CHANCE_LOW`, `INJURY_CHANCE_HIGH`); a beast only from half its Health;
+  never the undead nor the wagon. The injury is picked by the blow's **damage kind** and the **part it hit** (step 20b;
+  `GameData.BATTLE_INJURIES`), one they do not carry first:
+
+| | Head | Body |
+|---|---|---|
+| **Cut** | Cut brow (−10 Aim, 2-4 days), Cut scalp (−10 Resolve, 2-4) | Slashed arm (−10 Attack, 3-5), Cut leg (−15 Initiative, 3-5) |
+| **Pierce** | Pierced cheek (−5 Defense, 3-5) | Pierced side (−15 Endurance, 4-6), Pierced shoulder (−10 Aim, 3-5) |
+| **Blunt** | Concussion (−8 Defense, 3-6), Swollen eye (−10 Aim, 3-6) | Cracked ribs (−15 Endurance, 4-7), Bruised arm (−8 Attack, 2-4) |
+
+  It weighs at once, for the rest of the battle and after it until healed ("Injured!" floats, the log names it, an
+  Endurance injury shrinks the fatigue pool there and then), and a new injury **tests Resolve** (in place of the test for
+  dropping below half Health). The end window names who was injured. **The same injury twice** makes no second copy: the
+  one carried keeps the worse penalty and the new days are added to it (the owner); different injuries stack. Any of these
+  can also come to a rescued survivor.
 - Injuries heal over time; **camping** or sleeping at the **inn** counts double.
-  They show in red on the Company screen, the map panel and the battle sheet.
+  They show in red on the Company screen, the map panel and the battle sheet, with a tooltip on what they are and where
+  they come from.
 
 ## Structure
 
@@ -1310,7 +1328,9 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               races (18g: the same, the poison, the nerve, who is stopped and who is not moved; 18g-2: the six
                               new actions, what stops them, the AI), head hits and damage kinds (20b: the two layers,
                               how often the head is hit and by what, a quarter more on the helmet alone, the wear kept
-                              apart, the sheet and odds, Spread the blow and Rings that turn, every weapon's kind)
+                              apart, the sheet and odds, Spread the blow and Rings that turn, every weapon's kind), injuries
+                              during battle (20c: the chance by the blow's share, beasts and the undead, the injury
+                              by kind and part, the same injury twice, Endurance, the tooltip)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the

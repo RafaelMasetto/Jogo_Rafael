@@ -1532,13 +1532,30 @@ func add_random_injury(rng: RandomNumberGenerator) -> String:
 	return id
 
 
+## Step 20c (the owner, 2026-12-11): the same injury twice makes no second copy: the one carried keeps the worse penalty and
+## the new days are added to its days left. Different injuries stack.
 func add_injury(id: String, stat: String, amount: int, days: float) -> void:
 	if not GameData.INJURY_STATS.has(stat):
 		return
 	if has_skill("iron_constitution"):  # step 18g: half as heavy, but never nothing
 		amount = signi(amount) * maxi(1, roundi(absi(amount) / 2.0))
+	for inj in injuries:
+		if inj["id"] == id and inj["stat"] == stat:
+			if amount < int(inj["amount"]):
+				_change_stat(stat, amount - int(inj["amount"]))
+				inj["amount"] = amount
+			inj["days_left"] = float(inj["days_left"]) + days
+			return
 	_change_stat(stat, amount)
 	injuries.append({"id": id, "stat": stat, "amount": amount, "days_left": days})
+
+
+## Step 20c: the injury carried by this id ({} if none).
+func injury(id: String) -> Dictionary:
+	for inj in injuries:
+		if inj["id"] == id:
+			return inj
+	return {}
 
 
 func has_injury(id: String) -> bool:

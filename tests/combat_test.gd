@@ -55,6 +55,7 @@ func _ready() -> void:
 	_test_enemies_grow()
 	_test_armor_wears()
 	_test_head_hits()
+	_test_battle_injuries()
 	_test_armor_branches()
 	for b in _battles:
 		b.free()
@@ -556,10 +557,12 @@ func _test_skills() -> void:
 	_check(risk["threats"][0][1] == normal - GameData.FREE_ATTACK_DODGE, "the path preview uses the free attack skills")
 
 	watcher.data.skills.append("executioner")
+	for slot in ["chest", "head", "legs", "feet"]:  # no armor: the bonus must show past the rounding
+		runner.data.set_gear(slot, "")
 	var full_dmg := b.damage_range(watcher, runner)
 	runner.data.hp = int(runner.data.max_hp / 2.0) - 1
 	var low_dmg := b.damage_range(watcher, runner)
-	_check(low_dmg.y > full_dmg.y and is_equal_approx(b.damage_mult(watcher, runner), 1.0 + GameData.EXECUTIONER_BONUS), "executioner: more damage against someone badly hurt")
+	_check(low_dmg.y > full_dmg.y and is_equal_approx(b.damage_mult(watcher, runner), 1.0 + GameData.EXECUTIONER_BONUS), "executioner: more damage against someone badly hurt (%s -> %s, mult %.2f, hp %d/%d)" % [full_dmg, low_dmg, b.damage_mult(watcher, runner), runner.data.hp, runner.data.max_hp])
 
 	runner.data.skills.append("fearless")
 	runner.set_morale(GameData.Morale.SHAKEN)
@@ -2117,6 +2120,52 @@ func _test_head_hits() -> void:
 	foe.data.skills = []
 	var bare := b.armor_split(u, foe, 20)
 	_check(cut == Vector2i(2, 18) and thrust == bare, "rings that turn: a cut lets 10%% less through, a thrust is untouched (%s, %s)" % [cut, thrust])
+
+
+## Step 20c: injuries during battle: the chance by the blow's share of full Health, beasts, the undead and objects, the injury
+## by kind and part, the same injury twice, Endurance among the stats, the tooltip.
+func _test_battle_injuries() -> void:
+	var b := _make_battle()
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	foe.data.max_hp = 40
+	foe.data.hp = 40
+	_check(b.injury_chance(foe, 9) == 0.0, "a blow under a quarter of full Health never injures")
+	_check(is_equal_approx(b.injury_chance(foe, 10), GameData.INJURY_CHANCE_LOW), "a quarter: 25%")
+	_check(is_equal_approx(b.injury_chance(foe, 15), 0.5), "three eighths: halfway, 50%% (%.2f)" % b.injury_chance(foe, 15))
+	_check(is_equal_approx(b.injury_chance(foe, 30), GameData.INJURY_CHANCE_HIGH), "half or more: 75%")
+	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(8, 3))
+	var wolf_hp := wolf.data.max_hp
+	_check(b.injury_chance(wolf, ceili(wolf_hp * 0.4)) == 0.0 and is_equal_approx(b.injury_chance(wolf, ceili(wolf_hp * 0.5)), GameData.INJURY_CHANCE_HIGH),
+		"a beast only from half its Health")
+	var bones := _add_unit(b, "skeleton", GameData.TEAM_ENEMY, Vector2i(8, 6))
+	_check(b.injury_chance(bones, 999) == 0.0, "the undead are never injured")
+	# Which injury: by kind and part, every one a real injury of a known stat.
+	_check(Battle.injuries_for("cut", true) == ["cut_brow", "cut_scalp"] and Battle.injuries_for("blunt", false) == ["cracked_ribs", "bruised_arm"],
+		"a cut to the head, a crushing blow to the body")
+	for part in GameData.BATTLE_INJURIES:
+		for kind in ["cut", "pierce", "blunt"]:
+			for id in GameData.BATTLE_INJURIES[part][kind]:
+				_check(GameData.INJURIES.has(id) and GameData.INJURY_STATS.has(str(GameData.INJURIES[id]["stat"])), "%s is an injury of a known stat" % id)
+	# The same injury twice: the worse penalty, the days added; another stacks; Endurance can be hurt.
+	var c := foe.data
+	c.injuries.clear()
+	var attack := c.melee_skill
+	c.add_injury("slashed_arm", "melee_skill", -5, 3.0)
+	c.add_injury("slashed_arm", "melee_skill", -10, 4.0)
+	_check(c.injuries.size() == 1 and int(c.injury("slashed_arm")["amount"]) == -10 and is_equal_approx(float(c.injury("slashed_arm")["days_left"]), 7.0)
+		and c.melee_skill == attack - 10, "the same injury twice: one, the worse penalty, the days added")
+	c.add_injury("slashed_arm", "melee_skill", -3, 1.0)
+	_check(int(c.injury("slashed_arm")["amount"]) == -10 and c.melee_skill == attack - 10 and is_equal_approx(float(c.injury("slashed_arm")["days_left"]), 8.0),
+		"a lighter copy only adds its days")
+	c.add_injury("bruised_arm", "melee_skill", -8, 2.0)
+	_check(c.injuries.size() == 2 and c.melee_skill == attack - 18, "different injuries stack, even on the same stat")
+	var endurance := c.endurance
+	c.add_injury("pierced_side", "endurance", -15, 5.0)
+	_check(c.endurance == endurance - 15, "an injury can take Endurance")
+	c.tick_injuries(10.0)
+	_check(c.injuries.is_empty() and c.melee_skill == attack and c.endurance == endurance, "and they all heal")
+	_check(BattleHUD.injuries_tip().contains("25%") and BattleHUD.injuries_tip().contains("75%"), "the tooltip gives the chances")
 
 
 func _armed(b: Battle, team: int, cell: Vector2i, weapon_id: String, skills: Array = []) -> BattleUnit:

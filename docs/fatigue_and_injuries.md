@@ -283,6 +283,11 @@ injuries a blow can cause; how a weapon meets armor is its own `through` and `vs
 - After the battle it heals like today's injuries (a few days each); a fighter can carry several, of different
   kinds. **The same injury twice** (the owner, 2026-12-11): no second copy; the one carried keeps the worse penalty
   and the new days are added to its days left. Different injuries stack, even of the same damage kind.
+- **As built in 20c** (2026-12-13, Claude's draft of the table, for the owner to look over): one stat each, as every injury.
+  Head: cut brow (−10 Aim), cut scalp (−10 Resolve), pierced cheek (−5 Defense), concussion (−8 Defense), swollen eye (−10 Aim).
+  Body: slashed arm (−10 Attack), cut leg (−15 Initiative), pierced side and cracked ribs (−15 Endurance), pierced shoulder
+  (−10 Aim), bruised arm (−8 Attack). 2 to 7 days. Beasts from half their Health, at 75%. A new injury's Resolve test replaces
+  the half-Health one for that blow.
 
 ### Lasting injuries
 

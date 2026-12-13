@@ -32,8 +32,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   Medium and Heavy armor of eight tiers each, **and so all of step 20a**. **20b, head hits and damage kinds, is done too**
   (no new save version): the helmet is the head's own layer, a fifth of the blows land there for a quarter more, every weapon
   cuts, pierces or crushes; Spread the blow and Rings that turn took their drafted form. Worth a look in play: the two bars
-  (the head's on the left), "Head!" and how often it comes, the sheet's "20 / 28, head 8 / 8". **Next: 20c**, injuries during
-  battle (by the damage kind and the part hit, both now there). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  (the head's on the left), "Head!" and how often it comes, the sheet's "20 / 28, head 8 / 8". **20c, injuries during battle,
+  is done too** (no new save version): a blow of a quarter of full Health or more can injure on the spot (25% to 75%), the
+  injury by the blow's kind and the part hit, tested against Resolve; the same injury twice keeps the worse and adds the days.
+  The injury table is Claude's draft of the design's examples, **to go through with the owner**. Worth a look in play: how
+  often fighters come out injured, and whether a mid-battle injury feels fair. **Next: 20d**, lasting injuries (a new save
+  version). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -176,6 +180,26 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 20c: injuries during battle** (2026-12-13, no new save version: injuries were already saved, Endurance joins the
+  stats they can take; design in `docs/fatigue_and_injuries.md`, *Injuries during battle*):
+  - **When**: a blow that takes a quarter or more of the target's full Health after the armor, on someone still standing:
+    25% at a quarter, rising to 75% at half (`GameData.INJURY_AT`, `INJURY_SURE_AT`, `INJURY_CHANCE_LOW`, `INJURY_CHANCE_HIGH`);
+    beasts only from half (`BEAST_INJURY_AT`); never the undead nor objects (`Battle.injury_chance`). Only the blows of
+    `_resolve_attack` (not a Shield bash's own roll nor the free blows' other paths).
+  - **Which**: by the blow's damage kind (`Battle.attack_kind`) and the part hit (`GameData.BATTLE_INJURIES`), one they do not
+    carry first: nine new injuries (cut brow, cut scalp, pierced cheek, slashed arm, cut leg, pierced side, pierced shoulder,
+    cracked ribs, bruised arm) beside concussion and swollen eye; the drafts' two-stat ones (concussion, cut leg) keep one
+    stat each, as every injury does. Endurance can be injured (the pool shrinks at once). Claude's draft of the numbers.
+  - **What**: weighs at once; "Injured!", a log line, a Resolve test (`MORALE_BONUS_INJURED`, in place of the half-Health
+    test for that blow); the end window's "X was injured: ..."; heals after the battle like the rest.
+  - **The same injury twice** (`Combatant.add_injury`, the owner's rule of 2026-12-11): the worse penalty, the days added; events
+    and the rescued follow it too.
+  - On screen: the "Wounded" lines (battle panel and sheet, company sheet) have a tooltip. Both languages.
+  - Balance: 54 autoplay battles (every faction and strength, 3 seeds): the company won 32 (59%; 20a: 42 of 72, 58%), about 1.7
+    injuries a battle on our side and 1.4 on theirs. No window changed its layout (a tooltip, log lines, the end window's list).
+  - Tests: combat (`_test_battle_injuries`: the chances, beasts and the undead, the table, the same injury twice, Endurance, the
+    tooltip; the executioner's check now on an unarmored target, its 30% lost in the rounding under armor); battle input (a
+    real injury by kind and part, the log, a light blow never, the end window's list).
 - **Step 20b: head hits and damage kinds** (2026-12-13, no new save version: the helmet's wear was already kept per piece;
   design in `docs/fatigue_and_injuries.md`, *Where a blow lands* and *Weapons' damage kinds*):
   - **Two layers**: the head's, the helmet's points (Iron hide's share too), and the body's, everything else (`Combatant.head_armor`,
@@ -1824,8 +1848,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
         Medium and Heavy of eight tiers; Soft marks and Heavy bolts reworked; old saves' points back;
     - ~~**20b. Head hits and damage kinds**~~ Done (see *Done*, 2026-12-13, no new save version): a share of blows land on
       the head (the helmet's layer, +25% damage); each weapon a kind (cut, pierce, blunt);
-    - **20c. Injuries during battle**: a blow that takes 25%+ of full Health (after the armor) can injure on the
-      spot, the injury picked by kind and part hit; it weighs at once and tests Resolve; heals after the battle; the same injury twice keeps the worse penalty and adds the days (the owner, 2026-12-11);
+    - ~~**20c. Injuries during battle**~~ Done (see *Done*, 2026-12-13, no new save version): a blow that takes 25%+ of
+      full Health (after the armor) can injure on the spot, the injury picked by kind and part hit; it weighs at once and tests Resolve; heals after the battle; the same injury twice keeps the worse penalty and adds the days (the owner, 2026-12-11);
     - **20d. Lasting injuries**: rare scars for good (a lost eye, a maimed hand, a bad knee...), mostly for the
       fallen rescued alive; on the sheet, in recruits' prices and the mood; a new save version;
     - **20e. The surgeon** in towns and cities, and in castles for a company at Friendly standing or better with the house (the owner, 2026-12-11): gold to shorten an injury's days;

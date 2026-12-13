@@ -2489,6 +2489,65 @@ func _roll_head(attacker: BattleUnit, target: BattleUnit, action := "") -> bool:
 	return chance > 0 and rng.randi_range(1, 100) <= chance
 
 
+## Step 20c: the chance (0 to 1) that a blow taking "dmg" Health injures the target: none below INJURY_AT of their full Health,
+## INJURY_CHANCE_LOW there, rising to INJURY_CHANCE_HIGH at INJURY_SURE_AT; a beast only from BEAST_INJURY_AT; never the undead
+## nor an object.
+func injury_chance(target: BattleUnit, dmg: int) -> float:
+	var d := target.data
+	if d.is_object() or d.has_trait("undead") or d.max_hp <= 0:
+		return 0.0
+	var share := float(dmg) / float(d.max_hp)
+	if d.body_type() == "beast":
+		return GameData.INJURY_CHANCE_HIGH if share >= GameData.BEAST_INJURY_AT else 0.0
+	if share < GameData.INJURY_AT:
+		return 0.0
+	var t := clampf((share - GameData.INJURY_AT) / (GameData.INJURY_SURE_AT - GameData.INJURY_AT), 0.0, 1.0)
+	return lerpf(GameData.INJURY_CHANCE_LOW, GameData.INJURY_CHANCE_HIGH, t)
+
+
+## Step 20c: the injuries a blow of this kind can cause on that part (GameData.BATTLE_INJURIES).
+static func injuries_for(kind: String, head: bool) -> Array:
+	return GameData.BATTLE_INJURIES["head" if head else "body"].get(kind, GameData.BATTLE_INJURIES["head" if head else "body"]["blunt"])
+
+
+## Step 20c: tests set this to "yes" or "no" to decide every injury roll ("" rolls it).
+var force_injury := ""
+## Step 20c: the company's people injured during this battle -> the injury ids, for the end window.
+var _hurt_in_battle := {}
+
+
+## Step 20c: a blow that took "dmg" Health of a target still standing may injure it on the spot (injury_chance): an injury
+## picked by the blow's kind and the part hit (one they do not carry first), weighing at once, a floating word, a log line, and
+## a Resolve test. Returns true if it injured.
+func _injure(attacker: BattleUnit, target: BattleUnit, dmg: int, head: bool, action := "") -> bool:
+	if not target.is_alive() or target.data.hp <= 0:
+		return false
+	var chance := injury_chance(target, dmg)
+	if force_injury == "no" or chance <= 0.0 or (force_injury != "yes" and rng.randf() >= chance):
+		return false
+	var options := injuries_for(attack_kind(attacker, action), head)
+	var fresh := options.filter(func(id): return not target.data.has_injury(id))
+	var pool := fresh if not fresh.is_empty() else options
+	var id: String = pool[rng.randi() % pool.size()]
+	var info: Dictionary = GameData.INJURIES[id]
+	target.data.add_injury(id, str(info["stat"]), int(info["amount"]), float(rng.randi_range(info["days"][0], info["days"][1])))
+	if str(info["stat"]) == "endurance":  # the pool shrinks at once
+		target.max_fatigue = target.data.max_fatigue()
+		target.fatigue = mini(target.fatigue, target.max_fatigue)
+	target.queue_redraw()
+	tally(target, "injured")
+	if target.is_company():
+		var list: Array = _hurt_in_battle.get(target.data, [])
+		if not list.has(id):
+			list.append(id)
+		_hurt_in_battle[target.data] = list
+	_float_text(target, tr("Injured!"), Color(1.0, 0.55, 0.3), 24.0)
+	if hud != null:
+		hud.log_message(tr("%s is injured: %s.") % [_name_bb(target), target.data.injury_text(target.data.injury(id))])
+	morale_check(target, GameData.MORALE_BONUS_INJURED)
+	return true
+
+
 ## Step 20a-1: the armor points a hit would wear (x = the weakest roll, y = the strongest), on the target as it is now.
 ## Step 20b: on its head's layer ("head") or its body's.
 func wear_range(attacker: BattleUnit, target: BattleUnit, action := "", head := false) -> Vector2i:
@@ -3089,8 +3148,9 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			await target.play_hurt(heavy)
 			_mastery_on_hit(attacker, target, hand)
 			var effect := str(a.get("on_hit", ""))
+			var injured := _injure(attacker, target, dmg, head, action)  # step 20c: it tests Resolve itself
 			# Break their nerve rolls once, the action's own roll, not the wound's besides.
-			if target.data.hp * 2 < target.data.max_hp and not target.data.has_trait("stubborn") and effect != "nerve":
+			if not injured and target.data.hp * 2 < target.data.max_hp and not target.data.has_trait("stubborn") and effect != "nerve":
 				morale_check(target, GameData.MORALE_BONUS_WOUNDED)
 			await _on_hit_effect(attacker, target, effect)
 			await _style_on_hit(attacker, target, action, free)
@@ -4398,6 +4458,10 @@ func _check_battle_end() -> bool:
 		else:
 			dead += 1
 			fates.append(tr("%s died") % merc.display_name)
+	for c in _hurt_in_battle:  # step 20c: injured in the fight, still standing (or rescued)
+		var merc: Combatant = c
+		if merc.hp > 0:
+			fates.append(tr("%s was injured: %s") % [merc.display_name, ", ".join(_hurt_in_battle[c].map(func(id): return Combatant.injury_name(id)))])
 
 	var body := ""
 	var title := ""

@@ -47,8 +47,32 @@ const INJURIES := {
 	"wounded_leg": {"name": "Wounded leg", "stat": "initiative", "amount": -15, "days": [4, 7]},
 	"concussion": {"name": "Concussion", "stat": "melee_defense", "amount": -8, "days": [3, 6]},
 	"swollen_eye": {"name": "Swollen eye", "stat": "ranged_skill", "amount": -10, "days": [3, 6]},
+	# Step 20c: the injuries a blow causes during a battle (BATTLE_INJURIES picks them by damage kind and the part hit).
+	"cut_brow": {"name": "Cut brow", "stat": "ranged_skill", "amount": -10, "days": [2, 4]},
+	"cut_scalp": {"name": "Cut scalp", "stat": "resolve", "amount": -10, "days": [2, 4]},
+	"pierced_cheek": {"name": "Pierced cheek", "stat": "melee_defense", "amount": -5, "days": [3, 5]},
+	"slashed_arm": {"name": "Slashed arm", "stat": "melee_skill", "amount": -10, "days": [3, 5]},
+	"cut_leg": {"name": "Cut leg", "stat": "initiative", "amount": -15, "days": [3, 5]},
+	"pierced_side": {"name": "Pierced side", "stat": "endurance", "amount": -15, "days": [4, 6]},
+	"pierced_shoulder": {"name": "Pierced shoulder", "stat": "ranged_skill", "amount": -10, "days": [3, 5]},
+	"cracked_ribs": {"name": "Cracked ribs", "stat": "endurance", "amount": -15, "days": [4, 7]},
+	"bruised_arm": {"name": "Bruised arm", "stat": "melee_skill", "amount": -8, "days": [2, 4]},
 }
-const INJURY_STATS := ["max_hp", "melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve"]
+const INJURY_STATS := ["max_hp", "melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "endurance"]
+## Step 20c, injuries during battle (docs/fatigue_and_injuries.md): a blow that takes INJURY_AT of the target's full Health or
+## more (after the armor) can injure on the spot: INJURY_CHANCE_LOW at INJURY_AT, rising to INJURY_CHANCE_HIGH at
+## INJURY_SURE_AT or more; a beast only from BEAST_INJURY_AT, at the high chance; never the undead nor an object. The injury is
+## picked by the blow's damage kind and the part it hit; a new one tests Resolve (MORALE_BONUS_INJURED).
+const BATTLE_INJURIES := {
+	"head": {"cut": ["cut_brow", "cut_scalp"], "pierce": ["pierced_cheek"], "blunt": ["concussion", "swollen_eye"]},
+	"body": {"cut": ["slashed_arm", "cut_leg"], "pierce": ["pierced_side", "pierced_shoulder"], "blunt": ["cracked_ribs", "bruised_arm"]},
+}
+const INJURY_AT := 0.25
+const INJURY_SURE_AT := 0.5
+const INJURY_CHANCE_LOW := 0.25
+const INJURY_CHANCE_HIGH := 0.75
+const BEAST_INJURY_AT := 0.5
+const MORALE_BONUS_INJURED := 30
 const STAT_NAMES := {
 	"max_hp": "Health", "melee_skill": "Attack", "ranged_skill": "Aim", "melee_defense": "Defense",
 	"ranged_defense": "Ranged Def.", "initiative": "Initiative", "resolve": "Resolve", "endurance": "Endurance",

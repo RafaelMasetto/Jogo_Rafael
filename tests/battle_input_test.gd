@@ -216,6 +216,20 @@ func _test_third_actions() -> void:
 	foe.head_lost = 0
 	foe.data.set_gear("head", "")
 	foe.data.hp = foe.data.max_hp
+	# Step 20c: a heavy blow injures on the spot, by its kind and the part it hit, says so, and the end window names it.
+	foe.data.injuries.clear()
+	_battle.force_injury = "yes"
+	us.data.injuries.clear()
+	_check(_battle._injure(foe, us, us.data.max_hp, true, "") and us.data.injuries.size() == 1, "a heavy blow injures")
+	var club_kind := _battle.attack_kind(foe)
+	_check(Battle.injuries_for(club_kind, true).has(str(us.data.injuries[0]["id"])), "the injury fits the blow's kind (%s) and the head" % club_kind)
+	_check(_battle.hud._log.get_parsed_text().contains("is injured"), "the log tells the injury")
+	_check(not _battle._injure(foe, us, 1, false, ""), "a light blow never injures, whatever the roll")
+	_battle.force_injury = ""
+	_check(_battle._hurt_in_battle.has(us.data), "the end window will name it")
+	us.data.tick_injuries(99.0)
+	_battle._hurt_in_battle.clear()
+	us.set_morale(GameData.Morale.STEADY)
 	# Step 20a-2: a shield worn out breaks, its wall with it; a weapon worn out does a quarter less; every attack wears it.
 	foe.data.set_gear("left_hand", "wooden_shield")
 	foe.data.set_wear("left_hand", GameData.item_points("wooden_shield") - 1)

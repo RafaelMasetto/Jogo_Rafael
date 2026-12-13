@@ -1,0 +1,90 @@
+# The background and race skills (step 18g)
+
+**Status: a draft by Claude (2026-12-13), waiting for the owner to go through it, one by one.** Nothing here is in the game yet.
+To answer, a word per line is enough: *keep*, *change* (how) or *drop*. The numbers are first guesses for 18h.
+
+## What is settled, and what is wrong today
+
+- Settled on 2026-12-11 (`docs/characters.md`, *Skills, the second look*): each background's and race's skills fit the life
+  before the company; those used **outside battle wait for the trade and economy step**; the owner goes through the list one by
+  one. The skills that ignored armor (Clean kill, Fight dirty, Rock breaker, Soft spots, Ancestral steel) are reworked here.
+- The shape stays: **two skills a background** (levels 2 and 4), **three a race** (levels 2, 4 and 6), always in their pool.
+- Today most are the same few numbers under different names: of the 75, eight give Resolve, eight Initiative, eight Defense,
+  seven 1 or 2 more damage, five Health, four a free tile. A farmer and a salt-boiler differ only on paper.
+- The rule of 18f goes on here: **no two skills do the same thing**, neither among these nor among the weapons', styles' and
+  roles'. Each should make the player do something differently because *this* person is in the line.
+- Five of them would be **new actions** (in bold), each needing a picture and the AI taught to use it.
+- The last column is an idea for **later**, with the economy step; nothing to decide about it now.
+
+## Backgrounds
+
+### The trades found everywhere
+
+| Background | Level 2 | Level 4 | Later, outside battle |
+|---|---|---|---|
+| **Farmer** | *Dawn to dusk*: from the fifth round on, their attacks cost 4 less fatigue | *Harvest swing*: every attack after the first in the same turn does 2 more damage | works a village's fields while the company rests |
+| **Fisherman** | *Patient line*: after waiting in a round, +10 to hit in that turn | ***Cast the net***: once a battle, an enemy within 3 tiles; a hit keeps it from moving on its next turn, with −10 Defense | fish, by rivers and coasts |
+| **Hunter** | *Opening shot*: their first shot of the battle hits 20% more often | *Blood trail*: +10 to hit against anyone below half Health | game and hides |
+| **Woodcutter** | *Notch and fell*: +2 damage on an enemy they also struck with their last attack | *Timber!*: an enemy they bring down falls on the one behind it: 2 to 5 damage, whatever the armor | firewood and timber |
+| **Miller** | *Sack-hauler*: what they wear and hold takes 5 less off the fatigue pool | *Grindstone*: enemies next to them get 3 less fatigue back at the start of their turn | flour, and work at a mill |
+| **Blacksmith** | *Sharpened last night*: in the first two rounds the whole company does 1 more damage | *Reads the rivets*: +5 to hit against chainmail and plate | mends the company's gear on the road |
+| **Shepherd** | *Wolf chaser*: +10 Defense against beasts | *Keeps the flock*: an ally next to them who is below half Health gets +10 Defense | milk, wool, and a night watch |
+| **Rat-catcher** | *Cellar-wise*: +5 Defense for each tree, rock, fence or board's edge beside them, up to +10 | *Seen worse*: an ally's death never makes them check their nerve | clears a town's cellars for coin |
+| **Thief** | *Light fingers*: whoever they bring down leaves their gear twice as often | *Knife in the crowd*: a quarter more damage when an ally stands right across the target from them | gets into places, for better or worse |
+| **Monk** | *Faith*: once a battle, a failed roll to keep their nerve is rolled again | *Last rites*: when an ally falls within 3 tiles, the others roll to keep their nerve at +20 | lodging at cloisters, the wounded's mood |
+| **Mummer** | *Stage feint*: the first blow at them in each round is 15% less sure | ***Play dead***: once a battle, until their next turn no enemy strikes them while it can reach someone else | coin for a show in the square |
+| **Herbalist** | ***Bitter draught***: once a battle, an ally next to them gets 20 fatigue back | *Nightshade on the blade*: a hit poisons: 2 damage at the start of each of the target's next two turns (never the undead) | herbs, mushrooms and berries |
+
+### Those who have fought
+
+| Background | Level 2 | Level 4 | Later, outside battle |
+|---|---|---|---|
+| **Watchman** | *Raises the alarm*: in the first round, every ally gets +10 Initiative | *Halt!*: once between their turns, the first enemy to step next to them must stop there | fewer night surprises |
+| **Castle guard** | *Gatehouse drill*: a stance they also held the turn before costs half the AP | *Hold the gate*: +10 Defense while an ally, a tree, a rock or a fence stands on two opposite sides of them | a word with the houses' guards |
+| **Border veteran** | *Held the marches*: +10 Defense against orcs | *Not the same trick twice*: each hit an enemy lands on them gives +5 Defense against that enemy, up to +15 | knows where warbands pass |
+| **Turncloak** | *Used to being afraid*: shaken, they lose nothing to hit or on Defense | *Knows both banners*: +5 to hit against bandits and other people | news of the houses, at a price |
+| **Reaver** | *First over the side*: the first enemy they bring down steadies every shaken ally | ***Dirt in the eyes***: an enemy next to them, 2 AP: a hit makes its attacks 20% less sure until the end of its next turn | a share of what a raid leaves |
+| **Fair champion** | *Plays to the crowd*: when they bring someone down, allies within 3 tiles get 5 fatigue back | *Iron chin*: whatever takes AP from them takes 1 at most | prize money at fairs |
+| **Free lance** | *Paid by the head*: 5 gold for every enemy they bring down | *Killing stroke*: an enemy their hit leaves with 3 Health or less falls | better terms on a contract |
+| **Barrow-warden** | *Grave calm*: no enemy's cry or blow at their nerve shakes them | *Lays them to rest*: a quarter more damage against the undead | safe passage by the old mounds |
+
+### The regions' and the races' own
+
+| Background | Level 2 | Level 4 | Later, outside battle |
+|---|---|---|---|
+| **Trapper** (the North) | *Hard to see*: arrows from more than 3 tiles away are 10% less sure against them | ***Set a snare***: twice a battle, on a free tile beside them: the first enemy to step there stops and loses 2 AP | furs, and food in the snow |
+| **Drover** (the South, the Desert) | *Keeps them moving*: an ally who starts a turn next to them moves the first tile free | *Circle the wagons*: in the first two rounds, allies next to them get +10 Ranged Def. | wagons, and better prices far away |
+| **Charcoal burner** (the Heartlands) | *Slow fire*: Catch breath gives them 10 more fatigue back | *Smoke and soot*: enemies next to them are 5% less sure against anyone | charcoal for the smiths |
+| **Tunnel-digger** (the North, dwarves) | *Pit prop*: once a battle, a blow that would bring down an ally next to them leaves that ally with 1 Health | *Against the wall*: +3 damage to an enemy with a rock, a tree, a fence or the board's edge behind it | ore, and ways under the hills |
+| **Stone-keeper** (the West, elves) | *Standing stone*: each turn they end on the same tile, +2 to both Defenses, up to +8 | *Ward-marks*: the first hit on each ally next to them in a round does 2 less damage | the Fair Folk's favour |
+| **Bargeman** (the East) | *Deck legs*: nothing pushes them or swings them round | *Long pole*: once a turn, a hit with a weapon that reaches 2 tiles pushes the target one tile back | crossings and river freight |
+| **Steppe runner** (the East, centaurs) | *Loose and run*: once a turn, after a shot, the next two tiles cost no AP | *Parting shot*: can shoot an enemy right next to them, at 10% less to hit | letters carried for coin |
+| **Cliff lookout** (the West, the winged) | *Calls the wind*: allies' shots within 3 tiles of them hit 5% more often | *Sees it coming*: the first shot at them in each round misses | sees farther on the map |
+| **Vineyard hand** (the South) | *Pruning cut*: a hit makes the target's blows 5% less sure until the end of its next turn | *Long harvest*: each enemy they bring down gives them 10 fatigue back | wine, and the mood with it |
+| **Salt-boiler** (the Desert) | *Between fire and sun*: fatigue never takes anything off their Initiative | *Salt in the wound*: an enemy badly wounded by them rolls to keep its nerve at 15 less | salt, worth carrying north |
+
+## Races
+
+| Race | Level 2 | Level 4 | Level 6 |
+|---|---|---|---|
+| **Human** | *Adaptable*: everything they do in battle teaches half again as much (practice) | *Gets back up*: shaken or fleeing, they can pull themselves together even with an enemy beside them | *Makes do*: the first action of each battle that has a wait does not start it |
+| **Dwarf** | *Stonefoot*: on a turn in which they move one tile at most, their attacks cost 2 less fatigue | *Iron constitution*: injuries weigh half as much on them | *Ancestral steel*: a hit of theirs never does less than 4 damage, whatever the armor |
+| **Elf** | *Sees the opening*: +5 to hit with shots at an enemy who is fighting one of their allies hand to hand | *No twig snaps*: the first time each turn that they step away from an enemy, there is no free attack | *The long war*: from the third round on, +5 to hit and +5 to both Defenses |
+| **Centaur** | *Endless stride*: the Gallop's free tiles cost no fatigue | *Thundering charge*: the first blow of a turn does 1 more damage for each tile galloped before it, up to +4 | *Trample*: once a turn, a blow that hits after 3 tiles or more pushes the target back, and they take its tile |
+| **Winged** | *Hawk's patience*: perched on a rock, a fence or crates, +10 Ranged Def. and +5 to hit | *Diving strike*: +4 damage with the first blow after flying over a tree, a rock or a person | *Wind rider*: once a battle, a turn with 4 more free tiles |
+
+## Worth deciding first
+
+1. **The five new actions** (Cast the net, Play dead, Bitter draught, Dirt in the eyes, Set a snare): all of them, or fewer? They
+   are the most work, and the most fun to have in a company.
+2. **Skills that only work against one enemy** (Wolf chaser, Held the marches, Lays them to rest, Knows both banners): strong in
+   some contracts and idle in others. Fine for a background, or should each also do a little everywhere?
+3. **Poison** (Nightshade on the blade) would be the game's first lasting damage. The spiders are meant to get it too
+   (README, *Milestone 8*), so the rule would serve both.
+
+## To build it
+
+In two parts, so that each can be played: **18g-1**, the backgrounds and the races without the actions (the same kinds of rules as 18f's,
+together in `battle.gd`), with `SKILL_TREE_VERSION` up and the points back once; **18g-2**, the five actions, the AI's use of them, and
+their icons (a Gemini sheet, with the four branch emblems still to paint). Orcs need a place of their own in
+`GameData.TRAIT_PLACES` for *Held the marches*.

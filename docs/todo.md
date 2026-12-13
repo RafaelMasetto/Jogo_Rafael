@@ -18,9 +18,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   order of `art_source/pixellab/variants.md`, *Beasts' animations*, which has the prompts. Until then a pack mixes wolves
   that gallop with wolves that hop. Worth a look in play: the gallop's speed and the flinch.
 - **Step 18f, the role branches, is done** (2026-12-13, save version 38): Vanguard, Skirmisher, Veteran, Survivor, Leadership and On
-  the move have eight tiers each, no two skills alike. **Next: step 18g**, the background and race skills, one by one with the
-  owner; then 18h. **A question for the owner**: the Light and Heavy armor branches still have three skills each, and no part of step
-  18 covers them; Claude suggests giving them their eight with step 20a, which changes what armor is. Worth a look in play: being
+  the move have eight tiers each, no two skills alike. **In progress: step 18g**, the background and race
+  skills: the whole list is drafted in `docs/background_skills.md` (2026-12-13) and **waits for the owner to go through it**; no code yet.
+  Then 18h. **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
+  `docs/fatigue_and_injuries.md`, *Light, medium and heavy*). Worth a look in play: being
   stopped by a miss (Nobody gets past); walking through an enemy (Through the gap: do the two figures look right for that
   moment?); a Leadership in the middle of the line; whether the Seven-league stride is too much.
 - **Step 18e, the skills that give actions, is done** (2026-12-12, save version 37): Slip past, Trade places, Sound the horn, Call
@@ -1614,7 +1615,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**18f. The role branches**~~ Done (see *Done*, 2026-12-13): eight tiers each, the skills that copied each other made
       different;
     - **18g. The background and race skills**, one by one with the owner (the out-of-battle ones wait for the
-      economy step);
+      economy step): drafted in `docs/background_skills.md` (2026-12-13), waiting for the owner; then in two parts, the
+      passive ones (18g-1) and the five new actions (18g-2);
     - **18h. The AI and balance**: enemies use the new actions; autoplay runs (`tools/balance_runs.ps1`).
     Not in step 18: **trade goods, as part of a trade and economy system as a whole** (trade between the players,
     the world's powers and the settlements; the owner's wish of 2026-12-11), which the gathering skills need; a
@@ -1641,6 +1643,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       gone, blows land on Health whole; today's `pierce` and its skills reworked; the bars, sheet and odds;
       damaged armor kept between battles, mended on the road, at camp and by a smith; damaged loot; a new save
       version; battles kept short by both lowering the armor points and raising weapon damage, a little each (the owner, 2026-12-11), to at most a fifth more blows to kill than today, Health as it is;
+      **and the armor branches** (the owner, 2026-12-13): eight tiers for Light and Heavy, and a new **Medium armor** branch
+      beside them (draft in the design, *Light, medium and heavy*);
     - **20b. Head hits and damage kinds**: a share of blows land on the head (the helmet's layer, +25% damage);
       each weapon a kind (cut, pierce, blunt);
     - **20c. Injuries during battle**: a blow that takes 25%+ of full Health (after the armor) can injure on the

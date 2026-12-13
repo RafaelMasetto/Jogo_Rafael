@@ -274,9 +274,13 @@ step* that changed, to tiles without fatigue, so *Sprinter* keeps the free tile.
 Resolve, as Heart of oak, and the name of a trait) is *Back to the wall*; *Watchful eye* (Shieldmate's guard) helps the allies hit;
 *Steady voice* (two small numbers) is heard by the others; *Brute force* (worked only with two hands, in a branch that always
 works) grows with the enemies beside them. What the masteries do: stop whoever steps away, vanish after a kill, frighten with a
-name, come back from the dead, bring a friend's blow, walk for half the AP. **The armor branches keep their three skills**: no part
-of step 18 covers them, and step 20a changes what armor is. All numbers are first guesses for 18h. The backgrounds' and races'
+name, come back from the dead, bring a friend's blow, walk for half the AP. **The armor branches keep their three skills** for
+now: they get their eight in step 20a, which changes what armor is, with a Medium branch beside them (the owner, 2026-12-13;
+`docs/fatigue_and_injuries.md`, *Light, medium and heavy*). All numbers are first guesses for 18h. The backgrounds' and races'
 copies (Run for it, Grass sea, Light-footed...) go in 18g.
+
+**The backgrounds and races, drafted for 18g** (2026-12-13): the whole list, for the owner to go through one by one, is in
+`docs/background_skills.md`.
 
 ### The last questions
 

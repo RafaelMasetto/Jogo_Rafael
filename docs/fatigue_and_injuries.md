@@ -162,6 +162,33 @@ neither alone, so the unarmored do not die much faster than today. The target, m
 `tools/kit_stats.gd` and `tools/balance_runs.ps1` in 20a: blows to kill and rounds per battle at most about a
 fifth above today's, and the wins by kit where they were. Health stays as it is.
 
+### Light, medium and heavy: the armor's skill branches *(draft)*
+
+**Decided with the owner (2026-12-13)**: the armor branches get their **eight tiers** here, with the new armor, and there are **three** of
+them: a **Medium armor** branch joins Light and Heavy. (Step 18 reworked every other branch; today Light and Heavy have three skills
+each, at tiers 1, 3 and 5.) What follows is Claude's draft, to go through with the owner when 20a starts.
+
+**What counts as what** (today there are only four body armors): **light**, nothing, the gambeson and the leather cuirass;
+**medium**, the chainmail (heavy until now); **heavy**, the plate. One more piece each for medium and heavy (a scale coat between
+leather and mail, a coat of plates between mail and plate) would make both a choice; they can borrow a picture, recoloured, until
+there is art. The winged still fly by the armor's fatigue, not by its kind.
+
+| Level | Light: not being there | Medium: a bit of both | Heavy: let them come |
+|---|---|---|---|
+| 2 | Slip aside: +5 to both Defenses | Second skin: the armor takes a third less off the fatigue pool | Broad back: the armor takes half as much off the fatigue pool |
+| 3 | Not yet touched: +5 more to both Defenses until the first hit of the battle | Well oiled: blows wear the armor a quarter less | Iron hide: the armor has 15% more points |
+| 4 | Light step: tiles cost no fatigue | Swings freely: attacks cost 2 less fatigue | Unyielding: +10 Resolve |
+| 5 | Quick reflexes: +15 Initiative | Rings that turn: cuts let less through (with 20b's kinds) | Like hitting an anvil: a melee blow the armor stops costs its striker 4 fatigue |
+| 6 | Only a scratch: a hit that barely landed (by 10 or less) does half the damage | Neither slow nor bare: +5 Defense and +5 Initiative | Arrows glance off: shots do a third less |
+| 7 | A step aside: once a round, after a blow misses them, they may step one tile with no free attack | The mail takes it: once a round, a hit wears the mail and nothing goes through | Rooted: nothing pushes them or swings them round |
+| 9 | Hard to pin: enemies beside them give half the surrounding bonus | Spread the blow: what would break the armor wears the legs and the helmet first | No gap to find: the actions that ignore armor ignore only half of it |
+| 11 | Thin air: once a round, the first blow that hits them is rolled again | At home in anything: in medium armor, the Light and Heavy skills they know work too | The last plate: while half the armor's points are left, no single hit takes more than a quarter of their Health |
+
+To settle then: whether *Soft marks* (bows, against light) and *Heavy bolts* (crossbows, against heavy) count medium, half each in this
+draft; which backgrounds lean to Medium (the free lance wears mail; the woodcutter, the miller, the blacksmith and the
+tunnel-digger lean to Heavy today, in clothes that are light); a new branch makes 21, and old saves get the points back and a new pool, as in
+step 18. *Rooted* and 18g's *Deck legs* do the same: one of them changes, whichever is built last.
+
 ### After the battle
 
 - **Damaged armor stays damaged** (the owner, 2026-12-10): each piece keeps its points between battles.

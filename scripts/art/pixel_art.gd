@@ -1256,7 +1256,7 @@ static func item_texture(id: String) -> Texture2D:
 		_cache[key] = ImageTexture.create_from_image(art)
 		return _cache[key]
 	if GameData.item_slot(id) == "accessory":
-		# No art yet (step 8d): a small drawn picture.
+		# Without its icon (step 8d; Pixel Engine drew the three of 2026-12-13): a small drawn picture.
 		_cache[key] = ImageTexture.create_from_image(accessory_image(str(GameData.item(id).get("look", ""))))
 		return _cache[key]
 	var pal := _character_palette()

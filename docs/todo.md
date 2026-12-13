@@ -13,6 +13,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
 - **In progress:** nothing half done in the game code.
+- **Pixel Engine** (2026-12-13): the accessory icons, the bridge and the ford are drawn and in the game; 6 credits left this month.
+  It suits single objects on no figure (the paper-doll gear stays with PixelLab).
 - **The wolves are being animated** (2026-12-13, the owner's choice for PixelLab's daily generations): the grey wolf, the black
   wolf and the warg breathe, gallop and flinch in battle. Left: 9 beast looks, 3 generations each (27; 5 free a day), in the
   order of `art_source/pixellab/variants.md`, *Beasts' animations*, which has the prompts. Until then a pack mixes wolves
@@ -166,6 +168,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: the accessories' icons, the bridges and the fords from Pixel Engine** (2026-12-13, the owner's go: 30 of its
+  36 credits this month; no new save version): the bone amulet, silver ring and bronze medallion have icons of their own
+  (`assets/ui/item_icons/`, read by `Paperdoll.item_icon`, so the market, the stash and the accessory slot show them;
+  `missing_other_art` no longer lists them). The world map draws a Pixel Engine bridge and ford (snapped to the palette) in
+  place of the code rectangles: one bridge per crossing, laid bank to bank along the road (it used to draw one on every river
+  cell of a road, so a road that ran along the river got two or three crossed bridges), and the ford's stones square across
+  the river's flow. Tests: the icons are those files, and the bridge and ford pictures exist. Originals in
+  `art_source/pixel_engine/`; 6 credits left.
 - **Step 18h: the AI and balance of the trees** (2026-12-13, no new save version), **and so all of step 18**:
   - **The finding**: enemies hardly used the new skills because they hardly had them: the rank and file are born at level 1 or 2
     (one point at most), whatever the warband's strength, and no kit could ever learn Two weapons (its skills only work with a

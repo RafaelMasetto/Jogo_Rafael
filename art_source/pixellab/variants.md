@@ -146,9 +146,9 @@ By group of sets:
 
 The allowance is 2000 generations a month (147 left on 2026-12-10, 51 after group A on 2026-12-11, 27 after the weapons and shields, 3 after the four group C pieces, until 2027-01-07, and 5 free a day). So the
 whole list takes about a third of a month; group A fits this month. Other missing art, outside this list: the war axe
-and the greatsword (6 each, as objects), the two shields (6 each), the three accessories' icons, the centaur and
+and the greatsword (6 each, as objects), the two shields (6 each), the three accessories' icons (done with Pixel Engine, 2026-12-13), the centaur and
 undead women masters with their three animations each (a master, then about 3 for the animations, then their own
-gear), the bridges and fords.
+gear), the bridges and fords (done with Pixel Engine, 2026-12-13).
 
 ### Made so far
 

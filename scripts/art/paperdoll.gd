@@ -13,6 +13,8 @@ extends RefCounted
 
 const DIR := "res://assets/units/paperdoll/"
 const WEAPON_DIR := "res://assets/units/weapons/"
+## The accessories' icons (Pixel Engine, 2026-12-13), "<item id>.png": nobody wears them on the figure.
+const ITEM_ICON_DIR := "res://assets/ui/item_icons/"
 ## On-screen scale (step 10f): a whole 2x, so every art pixel is a clean square; the same as the beasts. A
 ## figure is about 45 px tall: 90 px on screen, on the 64 px battle tile.
 const SCALE := 2.0
@@ -139,7 +141,7 @@ static func idle_strip(c: Combatant) -> Texture2D:
 
 
 ## An item's icon from the same art the figures wear: the weapon's picture, the human man's armour or
-## headwear layer (with the same stand-in colours), the drawn shield. null if it has none (beasts'
+## headwear layer (with the same stand-in colours), the shield, the accessory's own icon. null if it has none (beasts'
 ## fangs, gear with no layer): PixelArt draws those.
 static func item_icon(id: String) -> Image:
 	var key := "icon|" + id
@@ -157,6 +159,10 @@ static func item_icon(id: String) -> Image:
 		"left_hand":
 			if str(item.get("look", "")) != "":
 				img = shield_image(str(item["look"]))
+		"accessory":
+			var path := ITEM_ICON_DIR + id + ".png"
+			if ResourceLoader.exists(path):
+				img = _rgba((load(path) as Texture2D).get_image())
 	if img != null:
 		img = img.get_region(img.get_used_rect())
 	_images[key] = img
@@ -601,7 +607,8 @@ static func missing_other_art() -> Dictionary:
 				if not ResourceLoader.exists(WEAPON_DIR + look + "_shield.png"):
 					shields.append(id)  # still drawn in code
 			"accessory":
-				accessories.append(id)
+				if not ResourceLoader.exists(ITEM_ICON_DIR + id + ".png"):
+					accessories.append(id)  # still drawn in code
 	return {"weapons": weapons, "shields": shields, "accessories": accessories}
 
 

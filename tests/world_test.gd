@@ -247,6 +247,11 @@ func _test_world(preset: String, seed_value: int) -> void:
 		if w.road.has(c) and not w.bridges.has(c):
 			rivers_ok = false
 	_check(rivers_ok, "rivers are crossed only at bridges and fords (%s)" % tag)
+	# 2026-12-13: the map draws them with Pixel Engine pictures, laid along the crossing road or track.
+	var bridge := WorldArt.icon("bridge")
+	var ford := WorldArt.icon("ford")
+	_check(bridge != null and bridge.get_width() > bridge.get_height() and ford != null,
+		"the bridge (planks running left to right) and the ford have pictures (%s)" % tag)
 	# Every step of every road and track can be walked (no slipping between river tiles).
 	var routes_ok := true
 	for line in w.road_lines + w.track_lines:

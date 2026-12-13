@@ -1162,7 +1162,9 @@ assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race 
 assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab)
 assets/units/beasts/          wolves, wargs, giant spiders and the cargo wagon (one PNG per look, from PixelLab); the animated
                               looks' strips of frames in anim/<look>/
-assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons
+assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons;
+                              the bridge and ford from Pixel Engine
+assets/ui/item_icons/         the accessories' icons (Pixel Engine), one PNG per item id
 assets/illustrations/         large pictures (the main menu backdrop)
 assets/illustrations/places/  the painted pictures of the places you enter, 1080x360 JPEG strips (painted in
                               Gemini, cut from art_source/gemini/places/ by tools/cut_places.ps1)
@@ -1358,8 +1360,9 @@ art yet, so it borrows the nearest layer, recoloured (`Paperdoll.BODY_ART` and `
 leather, chainmail and plate are the gambeson in brown, grey rings and dark steel; the iron and closed helmets are
 the hood as a mail coif; leather leggings and mail chausses are the people's trousers in brown and grey rings, and
 hobnailed boots their boots in iron grey;
-the woodcutter's axe is the undead bearded axe in iron, and the buckler is drawn in code (the war axe, greatsword, wooden and reinforced shields have their own PixelLab pictures since 2026-12-11; a shield's is `assets/units/weapons/<look>_shield.png`). Accessories are not shown on the figure, and their icons
-are drawn in code. Centaurs, and women of the undead, keep the 16x20 code drawing until their art exists.
+the woodcutter's axe is the undead bearded axe in iron, and the buckler is drawn in code (the war axe, greatsword, wooden and reinforced shields have their own PixelLab pictures since 2026-12-11; a shield's is `assets/units/weapons/<look>_shield.png`). Accessories are not shown on the figure; their icons are Pixel Engine pictures (2026-12-13),
+`assets/ui/item_icons/<item id>.png`, used as they come (not snapped, so the ring keeps its blue stone), with the old code
+drawing for an accessory without one. Centaurs, and women of the undead, keep the 16x20 code drawing until their art exists.
 
 **Adding art**: put the PixelLab outfit export in `art_source/pixellab/bases/<race>_<sex>/x/` (or a weapon in
 `art_source/pixellab/weapons/<name>/`), then run the import and let Godot import the new pictures:
@@ -1382,8 +1385,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script r
 ```
 
 To list the gear that still has no art of its own, by item and set, with what each borrows (the shopping list
-for the next PixelLab credits: the armour, helmets, legs and feet of the non-human sets, the shields and the
-accessory icons, drawn in the step 10 direction; prices by group in `art_source/pixellab/variants.md`):
+for the next PixelLab credits: the armour, helmets, legs and feet of the non-human sets and the buckler, drawn in the step 10 direction; prices by group in `art_source/pixellab/variants.md`):
 
 ```
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/paperdoll_sheet.gd -- --missing
@@ -1395,7 +1397,9 @@ How the PixelLab sets were made, and their ids, is in `art_source/pixellab/varia
 
 Pixel Engine (model `pe_image_v1`) already delivers real pixels, at the requested size and with no background.
 Its early tests (a dwarf swordsman with breathing frames, and a Gemini version) are kept in `art_source/` and
-`art_source/pixel_engine/`.
+`art_source/pixel_engine/`. Since 2026-12-13 it also drew the three accessory icons (32x32), the bridge
+(48x24) and the ford (32x24), 6 credits each; their originals are in `art_source/pixel_engine/`. It suits single
+objects that sit on no figure; the paper-doll gear stays with PixelLab, whose layers fit its figures.
 
 To convert an image from another AI (flat magenta background), keep the original in `art_source/` and run:
 
@@ -1432,6 +1436,11 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   `WorldArt.house_icon()` repaints in the owning house's field and charge colours; a settlement no house holds flies
   grey. Settlements and lairs stand in clearings (no trees or rocks drawn on their cell), and a lair sits on a patch
   of dark trampled earth, so it shows in a forest.
+- **Bridges and fords**: `bridge.png` and `ford.png` (Pixel Engine, 2026-12-13, snapped to the palette; the code drawing
+  without them). A bridge is laid once for each place a road or track crosses the river, from the bank cell before
+  it to the bank cell after it, turned along the road and never upside down; a long crossing gets several spans in
+  a line, with their posts between them. A track sharing a crossing with a road adds no second bridge. A ford's
+  stepping stones lie square across the river's flow.
 - **Tokens**: `token_company.png` and `token_<faction>.png` (`bandits`, `orcs`, `goblins`, `undead`, `wolves`,
   `spiders`): the company and each warband shown as a small group, facing right, trimmed to their drawn pixels so
   they stand on their ring, and drawn one-to-one (`MapToken.native`). Without one, a token shows its leader's battle

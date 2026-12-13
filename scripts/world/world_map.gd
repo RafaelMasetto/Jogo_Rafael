@@ -783,18 +783,13 @@ func _draw_terrain() -> void:
 	terrain_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Hills and mountains under the roads (a road crosses a hill)...
 	_draw_overlays([WorldState.Terrain.HILLS, WorldState.Terrain.MOUNTAIN], clear)
-	# Rivers (frozen in the north), then the fords' stepping stones. Rivers, tracks and roads are
-	# drawn as smooth curves (see _smooth_line), with soft edges.
+	# Rivers (frozen in the north). Rivers, tracks and roads are drawn as smooth curves (see
+	# _smooth_line), with soft edges.
 	for line in world.river_lines:
 		var frozen := world.climate_at(world.world_to_cell(line[0])) == WorldState.Climate.SNOW
 		var curve := _smooth_line(line)
 		terrain_layer.draw_polyline(curve, Color("1f2a33") if not frozen else Color("6a7f88"), 12.0, true)
 		terrain_layer.draw_polyline(curve, Color("3a4d59") if not frozen else Color("b9c0c4"), 8.0, true)
-	for c in world.fords:
-		var center := world.cell_center(c)
-		for k in 4:
-			var off := Vector2(-9 + k * 6, -3 + (k % 2) * 6)
-			terrain_layer.draw_rect(Rect2(center + off - Vector2(2, 2), Vector2(5, 4)), Color("8f8d86"))
 	# Village tracks under the roads; every edge first, then every surface, so crossings merge.
 	# A stretch shared by two roads (or a track along a road) is drawn once.
 	var drawn := {}
@@ -814,9 +809,11 @@ func _draw_terrain() -> void:
 		terrain_layer.draw_polyline(curve, Color("2f261f"), 10.0, true)
 	for curve in roads:
 		terrain_layer.draw_polyline(curve, Color("765f45"), 6.0, true)
-	# Bridges: a plank deck with rails, laid along the road that crosses the river.
-	for c in world.bridges:
-		_draw_bridge(c)
+	# Bridges: a plank deck with rails, laid along the road that crosses the river; fords: stepping
+	# stones across it.
+	_draw_bridges()
+	for c in world.fords:
+		_draw_ford(c)
 	# ...and forests over them: a road through the woods vanishes under the trees, where ambushes wait.
 	_draw_overlays([WorldState.Terrain.FOREST], clear)
 
@@ -871,32 +868,105 @@ static func _smooth_line(points: PackedVector2Array) -> PackedVector2Array:
 	return line
 
 
-## A bridge on a river cell: planks across the water, turned along the road (or track) through it.
-func _draw_bridge(c: Vector2i) -> void:
-	var ends: Array = []
+## The bridges: one per place where a road or track crosses the river, laid from the bank cell
+## before it to the bank cell after it (a road that runs a few cells along the river is still one
+## crossing). The Pixel Engine picture (2026-12-13, planks running left to right) is drawn whole,
+## one span per 48 px, all in a line, so a long crossing shows its piers between the spans.
+func _draw_bridges() -> void:
+	var done := {}
+	for line in world.road_lines + world.track_lines:
+		var i := 0
+		while i < line.size():
+			if not world.bridges.has(world.world_to_cell(line[i])):
+				i += 1
+				continue
+			var j := i
+			while j + 1 < line.size() and world.bridges.has(world.world_to_cell(line[j + 1])):
+				j += 1
+			# A track that wades the same crossing as a road (they share a cell) is drawn once.
+			var seen := false
+			for k in range(i, j + 1):
+				seen = seen or done.has(world.world_to_cell(line[k]))
+			for k in range(i, j + 1):
+				done[world.world_to_cell(line[k])] = true
+			if not seen:
+				_draw_bridge(line[maxi(i - 1, 0)], line[mini(j + 1, line.size() - 1)])
+			i = j + 1
+	# A bridge cell on no line (none today): a short span over it, across the cell.
+	for c in world.bridges:
+		if not done.has(c):
+			var center := world.cell_center(c)
+			_draw_bridge(center - Vector2(16, 0), center + Vector2(16, 0))
+
+
+## A bridge from bank point "from" to bank point "to".
+func _draw_bridge(from: Vector2, to: Vector2) -> void:
+	var dir := _upright((to - from).normalized() if from != to else Vector2.RIGHT)
+	var center := (from + to) / 2.0
+	var picture := WorldArt.icon("bridge")
+	terrain_layer.draw_set_transform(center, dir.angle(), Vector2.ONE)
+	if picture == null:
+		terrain_layer.draw_rect(Rect2(-14, -7, 28, 14), Color("45372b"))
+		for k in 6:  # planks
+			terrain_layer.draw_rect(Rect2(-12 + k * 4, -5, 3, 10), Color("765f45"))
+		terrain_layer.draw_rect(Rect2(-14, -8, 28, 2), Color("2f261f"))  # rails
+		terrain_layer.draw_rect(Rect2(-14, 6, 28, 2), Color("2f261f"))
+	else:
+		var size := picture.get_size()
+		# Bank to bank, less a little on each bank; at least one span.
+		var length := maxf(from.distance_to(to) - 16.0, size.x)
+		var spans := ceili(length / size.x)
+		var step := (length - size.x) / maxf(spans - 1, 1)
+		for k in spans:
+			var x := -length / 2.0 + k * step
+			terrain_layer.draw_texture(picture, Vector2(roundf(x), -size.y / 2.0))
+	terrain_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The angle of the stones in ford.png: they run from its lower left to its upper right.
+const FORD_STONES_ANGLE := -0.59
+
+
+## A ford: stepping stones across the river, square to its flow (the Pixel Engine picture,
+## 2026-12-13).
+func _draw_ford(c: Vector2i) -> void:
+	var center := world.cell_center(c)
+	var picture := WorldArt.icon("ford")
+	if picture == null:
+		for k in 4:
+			var off := Vector2(-9 + k * 6, -3 + (k % 2) * 6)
+			terrain_layer.draw_rect(Rect2(center + off - Vector2(2, 2), Vector2(5, 4)), Color("8f8d86"))
+		return
+	var across := _upright(_river_flow(c).orthogonal())
+	terrain_layer.draw_set_transform(center, across.angle() - FORD_STONES_ANGLE, Vector2.ONE)
+	terrain_layer.draw_texture(picture, -picture.get_size() / 2.0)
+	terrain_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Which way the river runs through a cell: between the two river cells around it farthest apart.
+## Right when it has fewer than two river neighbours.
+func _river_flow(c: Vector2i) -> Vector2:
+	var around: Array = []
 	for dy in range(-1, 2):
 		for dx in range(-1, 2):
 			var n := c + Vector2i(dx, dy)
-			if n != c and (world.road.has(n) or world.track.has(n)) and not world.river.has(n):
-				ends.append(Vector2(n))
-	var dir := Vector2.RIGHT
-	if ends.size() >= 2:
-		# The two road cells farthest apart: the road runs from one to the other.
-		var best := -1.0
-		for a in ends:
-			for b in ends:
-				if a.distance_to(b) > best:
-					best = a.distance_to(b)
-					dir = (b - a).normalized()
-	elif ends.size() == 1:
-		dir = (ends[0] - Vector2(c)).normalized()
-	terrain_layer.draw_set_transform(world.cell_center(c), dir.angle(), Vector2.ONE)
-	terrain_layer.draw_rect(Rect2(-14, -7, 28, 14), Color("45372b"))
-	for k in 6:  # planks
-		terrain_layer.draw_rect(Rect2(-12 + k * 4, -5, 3, 10), Color("765f45"))
-	terrain_layer.draw_rect(Rect2(-14, -8, 28, 2), Color("2f261f"))  # rails
-	terrain_layer.draw_rect(Rect2(-14, 6, 28, 2), Color("2f261f"))
-	terrain_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			if n != c and world.river.has(n):
+				around.append(Vector2(n))
+	var flow := Vector2.RIGHT
+	var best := -1.0
+	for a in around:
+		for b in around:
+			if a.distance_to(b) > best:
+				best = a.distance_to(b)
+				flow = (b - a).normalized()
+	return flow
+
+
+## The same line, pointing right or down, so the pictures (lit from the top) are never drawn upside down.
+static func _upright(dir: Vector2) -> Vector2:
+	if dir.x < -0.001 or (absf(dir.x) <= 0.001 and dir.y < 0.0):
+		return -dir
+	return dir
 
 
 ## The noble houses' lands: a faint wash of the house colour and a border line in it.

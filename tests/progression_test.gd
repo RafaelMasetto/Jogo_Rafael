@@ -448,7 +448,14 @@ func _test_icons_and_missing_art() -> void:
 	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
 		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()
-	_check(other["accessories"].size() == 3 and other["shields"] == ["buckler"], "the accessories and the buckler are listed as drawn in code, the two round shields no longer")
+	_check(other["accessories"].is_empty() and other["shields"] == ["buckler"], "only the buckler is listed as drawn in code: the round shields and the accessories have pictures")
+	# 2026-12-13: the three accessories' icons (Pixel Engine), loaded as they are.
+	for id in ["bone_amulet", "silver_ring", "bronze_medallion"]:
+		var icon := Paperdoll.item_icon(id)
+		var file := (load(Paperdoll.ITEM_ICON_DIR + id + ".png") as Texture2D).get_image()
+		_check(icon != null and icon.get_size() == file.get_used_rect().size and icon.get_size().x >= 20,
+			"the %s has its own icon (%s)" % [id, icon.get_size() if icon != null else Vector2i.ZERO])
+		_check(PixelArt.item_texture(id).get_size() == Vector2(icon.get_size()), "the %s's market and company icon is that picture" % id)
 	# 2026-12-11: the war axe, greatsword and the two round shields have their own PixelLab pictures.
 	for id in ["war_axe", "greatsword"]:
 		_check(not other["weapons"].has(id) and str(GameData.WEAPONS[id]["art"]) == id, "the %s has its own picture, not a recoloured one" % id)

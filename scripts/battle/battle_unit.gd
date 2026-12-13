@@ -603,6 +603,19 @@ func bleeds() -> bool:
 ## The fallen let go of their weapon (step 16d): the figure's frames are rebuilt without it, and its picture is
 ## returned, for the ground beside them (BattleGrid.add_dropped). null if there is nothing to drop: beasts and their
 ## fangs, the empty-handed, figures with no frames. The combatant keeps the weapon (it is only let go of on the field).
+## Step 20a-2: draws them again after their gear changed in the battle (a shield broken): the portrait, and the animations
+## of figures that have them (a figure on an idle strip keeps its picture).
+func refresh_look() -> void:
+	if data == null:
+		return
+	portrait = PixelArt.unit_texture(data, team)
+	var anims := PixelArt.unit_animations(data, team)
+	if anims.has("idle") and not _anims.is_empty():
+		_anims = anims
+		play_anim("idle")
+	queue_redraw()
+
+
 func drop_weapon() -> Texture2D:
 	if data == null or _anims.is_empty():
 		return null

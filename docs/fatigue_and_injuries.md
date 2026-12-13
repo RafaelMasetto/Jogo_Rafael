@@ -218,8 +218,12 @@ The owner's ask: with armor as a second health, weapons and shields get durabili
 - **What wears them**: each attack made wears the weapon 1, and 1 more when it lands on armor that still has points (the
   harder the armor, the more: plate 2); a shield loses 1 each time a blow at its bearer misses, and 2 for a Shield Wall
   held through an enemy turn in which it was struck at.
-- **Worn out** (0 points) the piece does not break: a weapon does 25% less damage, a shield gives half its defense, until
-  mended. The sheet and the item's tooltip show "Durability 23 / 60"; below a quarter it shows worn.
+- **Worn out** (0 points) a weapon does not break: it does 25% less damage until mended. **A shield breaks** (the owner,
+  2026-12-13: "Shields should actually break"): at 0 it is gone, in the middle of the battle too, with its defense and
+  its actions. The sheet and the item's row show "durability 23 of 60".
+- **As built in 20a-2** (2026-12-13): weapons as drafted, blunt 70, crossbow 60, two-handed 20 more; the shields lower than
+  the draft so that one can break (buckler 20, wooden 30, reinforced 50); heavy armor wears a weapon 2 more, lighter 1.
+  Nothing wore out or broke within one battle in 18 autoplay battles: the wear tells across battles left unmended.
 - **Mended** like armor: a little each day on the road, faster in camp, at once and for gold at a smith. Loot comes worn.
 
 The old question was whether *Soft marks* (bows, against light) and *Heavy bolts* (crossbows, against heavy) count medium, half each in this

@@ -609,7 +609,10 @@ func weapon_damage() -> Vector2i:
 	var least := int(w["min_dmg"])
 	if has_skill("practised_arm"):  # step 18f: never below the middle
 		least = ceili((least + int(w["max_dmg"])) / 2.0)
-	return Vector2i(least + bonus, int(w["max_dmg"]) + bonus)
+	var dmg := Vector2i(least + bonus, int(w["max_dmg"]) + bonus)
+	if worn_out(hand if hand != "" else "right_hand"):  # step 20a-2: a worn-out weapon, until mended
+		dmg = Vector2i(roundi(dmg.x * GameData.WORN_WEAPON_DAMAGE), roundi(dmg.y * GameData.WORN_WEAPON_DAMAGE))
+	return dmg
 
 
 ## Points of the target's armor each blow ignores: the weapon's "pierce" plus skills.
@@ -671,13 +674,32 @@ func piece_left(slot: String) -> int:
 	return maxi(0, piece_armor(slot) - int(armor_wear.get(slot, 0)))
 
 
-## Sets how worn the piece in a slot is (points lost), within its points; 0 makes it whole.
+## Sets how worn the piece in a slot is (points lost), within its points (armor, or a weapon's or shield's durability,
+## step 20a-2); 0 makes it whole.
 func set_wear(slot: String, lost: int) -> void:
-	lost = clampi(lost, 0, piece_armor(slot))
+	lost = clampi(lost, 0, GameData.item_points(gear(slot)))
 	if lost <= 0:
 		armor_wear.erase(slot)
 	else:
 		armor_wear[slot] = lost
+
+
+## Step 20a-2: the durability left of the weapon or shield in a slot (its points less what it lost).
+func durability_left(slot: String) -> int:
+	return maxi(0, GameData.item_points(gear(slot)) - int(armor_wear.get(slot, 0)))
+
+
+## Step 20a-2: is the weapon or shield in a slot worn out (it had durability, and has none left)?
+func worn_out(slot: String) -> bool:
+	return GameData.item_points(gear(slot)) > 0 and durability_left(slot) <= 0 and int(GameData.item(gear(slot)).get("armor", 0)) <= 0
+
+
+## Step 20a-2: wears the weapon or shield in a slot by "points"; returns true if that wore it out.
+func wear_gear(slot: String, points: int) -> bool:
+	if points <= 0 or GameData.item_points(gear(slot)) <= 0 or worn_out(slot):
+		return false
+	set_wear(slot, int(armor_wear.get(slot, 0)) + points)
+	return worn_out(slot)
 
 
 ## The armor points they have now: every piece's left, and the points of their own (hide, skills), which never wear

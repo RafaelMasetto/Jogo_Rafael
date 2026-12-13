@@ -352,6 +352,8 @@ func _build_gear(m: Combatant) -> Control:
 		text.clip_text = true
 		text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		text.tooltip_text = text.text
+		if not empty and GameData.wear_tip(id) != "":  # step 20a-2: what the points are
+			text.tooltip_text += "\n" + GameData.wear_tip(id)
 		text.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(text)
 		if slot != "right_hand" and not empty:
@@ -703,8 +705,12 @@ func _build_stash(m: Combatant) -> Control:
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.add_theme_constant_override("separation", 0)
 		var lost := Game.stash_entry_wear(i)  # step 20a-1
-		text.add_child(UIStyle.wrapped_label("%s  —  %s" % [GameData.item_name(id), GameData.item_summary(id) \
-			+ ("; " + GameData.worn_text(id, lost) if lost > 0 else "")], 14, UIStyle.TEXT))
+		var line := UIStyle.wrapped_label("%s  —  %s" % [GameData.item_name(id), GameData.item_summary(id) \
+			+ ("; " + GameData.worn_text(id, lost) if lost > 0 else "")], 14, UIStyle.TEXT)
+		if lost > 0:  # step 20a-2: what the points are
+			line.tooltip_text = GameData.wear_tip(id)
+			line.mouse_filter = Control.MOUSE_FILTER_PASS
+		text.add_child(line)
 		var current := m.gear(GameData.item_slot(id))
 		var replaced := GameData.item_name(current) if current != "" else tr("nothing")
 		if GameData.is_two_handed(id) and m.has_shield():

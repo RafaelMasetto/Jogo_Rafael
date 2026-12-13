@@ -2923,6 +2923,9 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		target.opened = false  # step 18c: the open guard is for one attack
 	var roll := rng.randi_range(1, 100)
 	var hit := roll <= chance
+	if not a.get("no_damage", false):  # step 20a-2: the weapon wears, more on armor still there
+		var edge := GameData.ARMOR_EDGE_WEAR * (2 if target.data.armor_type() == "heavy" else 1) if hit and target.armor_now() > 0 else 0
+		_wear_weapon(attacker, hand, GameData.WEAPON_USE_WEAR + edge)
 	_take_measure(attacker, target)  # step 18f
 	if w["ranged"]:  # step 18g: Sees it coming, Stage feint: the first one is past
 		target.shot_seen = true
@@ -3000,6 +3003,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			await _origin_on_hit(attacker, target, w["ranged"], free)  # step 18g
 	else:
 		_float_text(target, tr("Miss!"), Color(0.85, 0.85, 0.85))
+		_wear_shield(target)  # step 20a-2
 		hud.log_message(tr("%s misses %s (%d%%, rolled %d).") % [who, whom, chance, roll])
 		await target.play_dodge()
 		if not w["ranged"]:
@@ -3105,6 +3109,32 @@ func _mastery_on_hit(attacker: BattleUnit, target: BattleUnit, hand: String) -> 
 	if attacker.data.knows("knife_and_smoke"):
 		attacker.slipping = true
 	attacker.data.hand = was
+
+
+## Step 20a-2: an attack wears the weapon of the hand that struck; worn out, it does less until mended (told once).
+func _wear_weapon(u: BattleUnit, hand: String, points: int) -> void:
+	var slot := hand if hand != "" else "right_hand"
+	if u.data.wear_gear(slot, points):
+		tally(u, "weapon_worn_out")
+		_float_text(u, tr("Worn out!"), Color(0.8, 0.75, 0.65), 24.0)
+		hud.log_message(tr("%s's %s is worn out: %d%% less damage until it is mended.") % [_name_bb(u), GameData.item_name(u.data.gear(slot)).to_lower(), roundi(100 * (1.0 - GameData.WORN_WEAPON_DAMAGE))])
+
+
+## Step 20a-2: a blow that missed a shield's bearer wears the shield (more behind a Shield Wall); worn out, the shield breaks
+## and is gone, with the wall.
+func _wear_shield(u: BattleUnit) -> void:
+	if not u.data.has_shield() or not u.is_alive():
+		return
+	var shield := u.data.gear("left_hand")
+	if not u.data.wear_gear("left_hand", GameData.WALL_MISS_WEAR if u.shield_wall else GameData.SHIELD_MISS_WEAR):
+		return
+	tally(u, "shield_broken")
+	u.data.set_gear("left_hand", "")
+	if u.shield_wall:
+		u.set_shield_wall(false)
+	u.refresh_look()
+	_float_text(u, tr("Shield broken!"), Color(0.85, 0.7, 0.5), 26.0)
+	hud.log_message(tr("%s's %s breaks apart!") % [_name_bb(u), GameData.item_name(shield).to_lower()])
 
 
 ## Step 20a-1: a hit wears the target's armor by "wear" points (and Dent the plate's DENT_WEAR more, for a blunt weapon

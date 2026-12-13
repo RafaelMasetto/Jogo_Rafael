@@ -408,6 +408,14 @@ piece's price for all of its points (*Smith* in the settlement window). The stas
 of its price at least, the rest by what it has left), and **loot comes worn** (20-70% of its points gone). A beast's
 hide and the skills' points come back whole for every battle.
 
+**Weapons and shields wear too** (step 20a-2). Every weapon has a **durability** by its type (sword 60, spear and axe 50, blunt
+70, dagger 40, bow 50, crossbow 60; two-handed ones 20 more; natural weapons never wear) and every shield its own (buckler 20,
+wooden 30, reinforced 50). Each attack wears the weapon 1, and 1 more on armor still there (2 on heavy armor); each blow that
+misses a shield's bearer wears the shield 1 (2 behind a Shield Wall). A **weapon worn out** does 25% less damage until mended
+(the battle panel says so); a **shield worn out breaks** and is gone, its wall with it, in the middle of a fight too (the owner's
+rule). They mend like armor (3 a day on the road, 8 in camp, the smith), the gear rows say "durability 23 of 60" with a tooltip
+on what wears it, loot comes worn and a worn one sells for less (`GameData.item_points`, `Combatant.wear_gear`).
+
 | Armor, helmet, shield, legs or feet | Armor | Defense / ranged | Fatigue | Price |
 |---|---|---|---|---|
 | Padded gambeson | 6 | — | 2 | 40 |

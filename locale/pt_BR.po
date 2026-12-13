@@ -10081,9 +10081,6 @@ msgid "Wind"
 msgstr "Vento"
 
 # Step 20a-1: armor that wears down
-msgid "The smith mended the company's armor (%d gold)."
-msgstr "O ferreiro consertou as armaduras da companhia (%d de ouro)."
-
 msgid "Armor: -%d-%d  (target armor: %d of %d)"
 msgstr "Armadura: -%d-%d  (armadura do alvo: %d de %d)"
 
@@ -10120,15 +10117,6 @@ msgstr "Vem de: %s."
 msgid "Worn pieces stay worn after the battle, until mended: a little each day on the road, more in camp, all at once at a smith in a town or city."
 msgstr "Peças gastas continuam gastas depois da batalha, até serem consertadas: um pouco a cada dia na estrada, mais no acampamento, tudo de uma vez num ferreiro de vila ou cidade."
 
-msgid "Smith: mends every worn piece of armor at once, worn or in the stash."
-msgstr "Ferreiro: conserta de uma vez toda peça de armadura gasta, vestida ou na bagagem."
-
-msgid "Smith: none of the company's armor is worn."
-msgstr "Ferreiro: nenhuma armadura da companhia está gasta."
-
-msgid "Armor worn in battle mends a little each day on the road and more in camp; the smith mends it all now, for half of each piece's price for all of its points."
-msgstr "A armadura gasta em batalha se conserta um pouco a cada dia na estrada e mais no acampamento; o ferreiro conserta tudo agora, por metade do preço de cada peça por todos os seus pontos."
-
 msgid "Mend (%d gold)"
 msgstr "Consertar (%d de ouro)"
 
@@ -10149,3 +10137,43 @@ msgstr "+8 pontos de armadura, e 5 de fadiga a mais voltam no início de cada tu
 
 msgid "Each hit of a weapon on them gives back 3 armor points, up to 9 a battle."
 msgstr "Cada acerto de arma que recebem devolve 3 pontos de armadura, até 9 por batalha."
+
+# Step 20a-2: weapons and shields wear
+msgid "The smith mended the company's gear (%d gold)."
+msgstr "O ferreiro consertou o equipamento da companhia (%d de ouro)."
+
+msgid "Worn out!"
+msgstr "Gasta!"
+
+msgid "%s's %s is worn out: %d%% less damage until it is mended."
+msgstr "%s: a arma (%s) está gasta, %d%% menos dano até ser consertada."
+
+msgid "Shield broken!"
+msgstr "Escudo quebrado!"
+
+msgid "%s's %s breaks apart!"
+msgstr "%s: %s se despedaça!"
+
+msgid "Armor points: blows wear them down in battle; they stay worn until mended (a little each day on the road, more in camp, all at once at a smith)."
+msgstr "Pontos de armadura: os golpes os desgastam em batalha; continuam gastos até o conserto (um pouco a cada dia na estrada, mais no acampamento, tudo de uma vez num ferreiro)."
+
+msgid "Durability: each attack wears the weapon, more against armor; worn out, it does %d%% less damage until mended (on the road, in camp, at a smith)."
+msgstr "Durabilidade: cada ataque desgasta a arma, mais contra armadura; gasta, causa %d%% menos dano até o conserto (na estrada, no acampamento, num ferreiro)."
+
+msgid "Durability: each blow that misses its bearer wears the shield, twice behind a Shield Wall; worn out, it breaks and is gone. It mends on the road, in camp and at a smith."
+msgstr "Durabilidade: cada golpe que erra quem o carrega desgasta o escudo, o dobro atrás de uma Parede de escudos; gasto, ele quebra e se perde. Conserta-se na estrada, no acampamento e num ferreiro."
+
+msgid "durability %d of %d"
+msgstr "durabilidade %d de %d"
+
+msgid "Worn out: %d%% less damage until it is mended."
+msgstr "Gasta: %d%% menos dano até ser consertada."
+
+msgid "Smith: mends every worn piece of armor, weapon and shield at once, worn or in the stash."
+msgstr "Ferreiro: conserta de uma vez toda armadura, arma e escudo gastos, em uso ou na bagagem."
+
+msgid "Smith: none of the company's gear is worn."
+msgstr "Ferreiro: nenhum equipamento da companhia está gasto."
+
+msgid "Gear worn in battle (armor, weapons and shields) mends a little each day on the road and more in camp; the smith mends it all now, for half of each piece's price for all of its points. A shield worn out breaks, and cannot be mended."
+msgstr "O equipamento gasto em batalha (armaduras, armas e escudos) se conserta um pouco a cada dia na estrada e mais no acampamento; o ferreiro conserta tudo agora, por metade do preço de cada peça por todos os seus pontos. Um escudo gasto quebra e não tem conserto."

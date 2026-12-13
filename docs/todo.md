@@ -27,9 +27,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   a stronger warband's people are born one or two levels higher and bring the trees' skills, some carry two weapons, the AI trades
   places, Answering steel costs 3 AP. **Step 20a** started (2026-12-13): settled with the owner and split in three; **20a-1, armor
   that wears down, is done** (save version 41): armor points worn by the blows, kept between battles, mended on the road, in camp and
-  by a smith. **Next: 20a-2**, weapons and shields wear (Claude's draft in the design), then **20a-3**, the new pieces and the three
-  armor branches. Worth a look in play from 20a-1: the grey bar emptying, a long march mending the armor, the smith's price,
-  worn loot. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
+  by a smith. **20a-2, weapons and shields wear, is done too** (weapons worn out do
+  less, shields break). **Next: 20a-3**, the new pieces (scale coat, coat of plates, simple clothing) and the three armor
+  branches. Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
   **To paint**: sheet D of `art_source/gemini/action_icons_prompts.md`, the six new buttons, which borrow pictures today (and sheet C, the four
@@ -171,6 +172,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 20a-2: weapons and shields wear** (2026-12-13, no new save version: version 41's `armor_wear` and `stash_wear` hold
+  any piece's lost points; design in `docs/fatigue_and_injuries.md`, *Weapons and shields wear*):
+  - **Durability** (`GameData.item_points`): weapons by type (sword 60, spear and axe 50, blunt 70, dagger 40, bow 50, crossbow
+    60, two-handed 20 more; natural none), shields their own (buckler 20, wooden 30, reinforced 50).
+  - **Worn by use**: each attack wears the weapon 1, and 1 more on armor still there (2 on heavy); a blow that misses a shield's
+    bearer wears the shield 1, 2 behind a Shield Wall.
+  - **Worn out**: a weapon does 25% less damage until mended; **a shield breaks** and is gone, with its wall (the owner, when
+    the draft was shown: "Shields should actually break").
+  - Mended, sold, looted and kept in the stash like armor; the smith now mends all of the gear; the gear rows show "durability
+    23 of 60" with a tooltip on what wears it; the battle panel says when the weapon in hand is worn out.
+  - **Balance**: 18 autoplay battles at strengths 2 and 3: nothing wore out or broke within a battle (everyone starts whole),
+    10.6 rounds; wear tells over several battles without mending.
+  - Tests: combat (durability, worn out, mended, saved, the stash and the smith), battle input (a shield breaking with its wall,
+    a worn-out weapon's damage, an attack's wear).
 - **Step 20a-1: armor that wears down** (2026-12-13, save version 41; design in `docs/fatigue_and_injuries.md`, *As built in 20a-1*):
   - **Armor is a second layer of health**: each piece's armor points (gambeson 6, leather 12, chainmail 28, plate 55; hood 2, iron
     helmet 8, closed 15; leggings 5, chausses 10, hobnailed boots 4; hides 8 to 25, the wagon 30; Thick skin and Hardy 8, Iron hide
@@ -1756,7 +1771,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       - ~~**20a-1. Armor that wears down**~~ Done (see *Done*, 2026-12-13, save version 41): the layers' points, each weapon's penetration and wear of armor, `pierce` and its
         skills reworked, the bars, sheet and odds, damage kept between battles, mending (road, camp, smith), damaged
         loot, a new save version, the balance runs (at most a fifth more blows to kill);
-      - **20a-2. Weapons and shields wear** (the design's *Weapons and shields wear*): durability, worn out, mended;
+      - ~~**20a-2. Weapons and shields wear**~~ Done (see *Done*, 2026-12-13; shields break, the owner's word) (the design's *Weapons and shields wear*): durability, worn out, mended;
       - **20a-3. The new pieces and the three armor branches**: scale coat, coat of plates, simple clothing; Light,
         Medium and Heavy of eight tiers; Soft marks and Heavy bolts reworked; old saves' points back;
     - **20b. Head hits and damage kinds**: a share of blows land on the head (the helmet's layer, +25% damage);

@@ -203,6 +203,21 @@ func _test_third_actions() -> void:
 	_check(foe.armor_lost >= club_wear + GameData.DENT_WEAR, "a blunt hit wears the armor %d points more (%d)" % [GameData.DENT_WEAR, foe.armor_lost])
 	foe.armor_lost = 0
 	foe.data.hp = foe.data.max_hp
+	# Step 20a-2: a shield worn out breaks, its wall with it; a weapon worn out does a quarter less; every attack wears it.
+	foe.data.set_gear("left_hand", "wooden_shield")
+	foe.data.set_wear("left_hand", GameData.item_points("wooden_shield") - 1)
+	foe.set_shield_wall(true)
+	_battle._wear_shield(foe)
+	_check(not foe.data.has_shield() and not foe.shield_wall and _battle.hud._log.get_parsed_text().contains("breaks apart"),
+		"a shield worn out breaks, its wall with it")
+	var whole := us.data.weapon_damage()
+	us.data.set_wear("right_hand", 999)
+	_check(us.data.worn_out("right_hand") and us.data.weapon_damage().y == roundi(whole.y * GameData.WORN_WEAPON_DAMAGE),
+		"a weapon worn out does a quarter less")
+	us.data.set_wear("right_hand", 0)
+	await _battle._resolve_attack(us, foe)
+	_check(int(us.data.armor_wear.get("right_hand", 0)) >= GameData.WEAPON_USE_WEAR, "an attack wears the weapon")
+	us.data.set_wear("right_hand", 0)
 	# Dagger: hit, and slip away.
 	us.data.set_gear("right_hand", "dagger")
 	us.data.skills = ["knife_and_smoke"]

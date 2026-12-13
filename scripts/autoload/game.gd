@@ -838,6 +838,7 @@ func equip_from_stash(merc: Combatant, stash_index: int, in_slot := "") -> bool:
 	var old_shield := merc.gear("left_hand")
 	var slot := GameData.item_slot(item_id) if in_slot == "" else in_slot
 	var old_lost := int(merc.armor_wear.get(slot, 0))  # step 20a-1: each piece keeps its wear
+	var shield_lost := int(merc.armor_wear.get("left_hand", 0))
 	var lost := take_stash_wear(stash_index)
 	stash.remove_at(stash_index)
 	var old := merc.equip(item_id, in_slot)
@@ -845,7 +846,7 @@ func equip_from_stash(merc: Combatant, stash_index: int, in_slot := "") -> bool:
 	if old != "":
 		stash_add(old, old_lost)
 	if old_shield != "" and merc.gear("left_hand") == "" and GameData.item_slot(item_id) == "right_hand":
-		stash.append(old_shield)
+		stash_add(old_shield, shield_lost)
 		add_log((tr("%s put the second weapon away: the new one needs both hands.") if second \
 			else tr("%s put the shield away: the new weapon needs both hands.")) % merc.display_name)
 	return true
@@ -881,7 +882,7 @@ const LOOT_WEAR := Vector2(0.2, 0.7)
 ## Puts an item in the stash, "lost" armor points worn.
 func stash_add(item_id: String, lost := 0) -> void:
 	stash.append(item_id)
-	lost = mini(lost, int(GameData.item(item_id).get("armor", 0)))
+	lost = mini(lost, GameData.item_points(item_id))  # armor, or durability (step 20a-2)
 	if lost > 0:
 		if not stash_wear.has(item_id):
 			stash_wear[item_id] = []
@@ -943,7 +944,7 @@ func smith_cost() -> int:
 			pieces.append([id, int(lost)])
 	for p in pieces:
 		var item := GameData.item(p[0])
-		total += float(item.get("price", 0)) * SMITH_SHARE * float(p[1]) / float(maxi(1, int(item.get("armor", 1))))
+		total += float(item.get("price", 0)) * SMITH_SHARE * float(p[1]) / float(maxi(1, GameData.item_points(p[0])))
 	return 0 if pieces.is_empty() else maxi(1, roundi(total))
 
 
@@ -961,14 +962,14 @@ func mend_at_smith(town: Town) -> bool:
 	for m in company:
 		m.armor_wear.clear()
 	stash_wear.clear()
-	add_log(tr("The smith mended the company's armor (%d gold).") % cost)
+	add_log(tr("The smith mended the company's gear (%d gold).") % cost)
 	return true
 
 
 ## Step 20a-1: the loot of a won battle comes worn: each piece with armor loses LOOT_WEAR of its points.
 func stash_loot(items: Array) -> void:
 	for id in items:
-		var points := int(GameData.item(str(id)).get("armor", 0))
+		var points := GameData.item_points(str(id))  # armor, or a weapon's or shield's durability (step 20a-2)
 		stash_add(str(id), roundi(points * rng.randf_range(LOOT_WEAR.x, LOOT_WEAR.y)) if points > 0 else 0)
 
 
@@ -1519,7 +1520,7 @@ func buy_price(town: Town, item_id: String) -> int:
 ## What a settlement's market pays for an item; a worn one ("lost" armor points, step 20a-1) less, by what it has left.
 func sell_price(town: Town, item_id: String, lost := 0) -> int:
 	var share := 1.0
-	var points := int(GameData.item(item_id).get("armor", 0))
+	var points := GameData.item_points(item_id)
 	if lost > 0 and points > 0:
 		share = WORN_SELL_LEAST + (1.0 - WORN_SELL_LEAST) * float(points - lost) / float(points)
 	return maxi(1, roundi(GameData.sell_price(item_id) * price_factor(town) * share))

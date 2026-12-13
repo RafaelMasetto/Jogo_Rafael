@@ -1900,6 +1900,22 @@ func _test_armor_wears() -> void:
 	Game._mend_all(Game.MEND_PER_DAY_CAMPING)
 	_check(Game.stash_entry_wear(0) == 14 - Game.MEND_PER_DAY_CAMPING, "the stash mends in camp too")
 	_check(GameData.worn_text("chainmail", 14).contains("14 of 28"), "worn: 14 of 28 armor left")
+	# Step 20a-2: weapons and shields wear too.
+	_check(GameData.item_points("sword") == 60 and GameData.item_points("war_axe") == 70 and GameData.item_points("wooden_shield") == 30
+		and GameData.item_points("bite") == 0 and GameData.item_points("chainmail") == 28, "durability: a sword 60, a war axe 70, a wooden shield 30, a bite none")
+	var smith := u.data
+	smith.set_gear("left_hand", "wooden_shield")
+	_check(not smith.wear_gear("right_hand", 59) and smith.durability_left("right_hand") == 1 and not smith.worn_out("right_hand"), "59 of 60 worn: still whole enough")
+	_check(smith.wear_gear("right_hand", 5) and smith.worn_out("right_hand"), "worn out at 0")
+	_check(GameData.worn_text("sword", 60).contains("durability 0 of 60") and GameData.wear_tip("sword").contains("less damage")
+		and GameData.wear_tip("wooden_shield").contains("breaks"), "the texts tell durability, and what wears it")
+	smith.mend_armor(10)
+	_check(smith.durability_left("right_hand") == 10 and not smith.worn_out("right_hand"), "mended like armor")
+	_check(Combatant.from_dict(smith.to_dict()).durability_left("right_hand") == 10, "saved and loaded")
+	Game.stash.clear()
+	Game.stash_wear.clear()
+	Game.stash_add("sword", 25)
+	_check(Game.stash_entry_wear(0) == 25 and Game.smith_cost() == roundi(80 * Game.SMITH_SHARE * 25 / 60.0), "a worn sword in the stash, and its mending's price")
 	Game.stash = kept
 	Game.stash_wear = kept_wear
 

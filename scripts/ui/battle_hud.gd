@@ -267,6 +267,9 @@ func show_unit(u: BattleUnit) -> void:
 		_fatigue_name.tooltip_text = tired
 	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.gear("right_hand")), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()]
 	_weapon_desc.text = GameData.item_desc(d.gear("right_hand"))
+	if d.worn_out("right_hand"):  # step 20a-2
+		_weapon_desc.text = tr("Worn out: %d%% less damage until it is mended.") % roundi(100 * (1.0 - GameData.WORN_WEAPON_DAMAGE)) \
+			+ ("\n" + _weapon_desc.text if _weapon_desc.text != "" else "")
 	if d.has_two_weapons():  # step 18d: the left hand's, in place of the first one's words
 		d.hand = "left_hand"
 		_weapon_desc.text = tr("Left hand: %s") % (tr("%s  —  damage %d-%d, %d AP") \

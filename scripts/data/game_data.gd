@@ -472,9 +472,9 @@ const ARMORS := {
 	# Shields: add "defense" to Defense and "ranged_defense" to Ranged Def.
 	# Only with a one-handed weapon (see "two_handed" on the weapons).
 	# The buckler (step 17c): small, iron, held in the fist; it brings the Shield bash but no wall.
-	"buckler": {"slot": "left_hand", "name": "Buckler", "armor": 0, "defense": 5, "ranged_defense": 5, "fatigue": 3, "price": 50, "look": "buckler", "actions": ["shield_bash"]},
-	"wooden_shield": {"slot": "left_hand", "name": "Wooden shield", "armor": 0, "defense": 10, "ranged_defense": 10, "fatigue": 6, "price": 60, "look": "wooden"},
-	"reinforced_shield": {"slot": "left_hand", "name": "Reinforced shield", "armor": 0, "defense": 15, "ranged_defense": 20, "fatigue": 12, "price": 250, "look": "reinforced"},
+	"buckler": {"slot": "left_hand", "name": "Buckler", "armor": 0, "durability": 20, "defense": 5, "ranged_defense": 5, "fatigue": 3, "price": 50, "look": "buckler", "actions": ["shield_bash"]},
+	"wooden_shield": {"slot": "left_hand", "name": "Wooden shield", "armor": 0, "durability": 30, "defense": 10, "ranged_defense": 10, "fatigue": 6, "price": 60, "look": "wooden"},
+	"reinforced_shield": {"slot": "left_hand", "name": "Reinforced shield", "armor": 0, "durability": 50, "defense": 15, "ranged_defense": 20, "fatigue": 12, "price": 250, "look": "reinforced"},
 	# Legs and feet. "basic": the clothes everyone is born in (each race's pair, see RACES "legs" and "feet"):
 	# weightless, no armor, never in a market or the loot, and no market buys them.
 	"wool_trousers": {"slot": "legs", "name": "Wool trousers", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
@@ -1436,6 +1436,19 @@ const PIERCE_THROUGH := 0.05
 const DENT_WEAR := 4
 const SCAR_POINTS := 3
 
+## Step 20a-2, weapons and shields wear (docs/fatigue_and_injuries.md): a weapon's durability by its type (a two-handed one
+## TWO_HANDED_DURABILITY more; a weapon's own "durability" wins; natural weapons never wear), a shield's in its entry.
+## Each attack wears the weapon WEAPON_USE_WEAR, and a hit on armor still there ARMOR_EDGE_WEAR more (heavy armor twice
+## that); a blow that misses a shield's bearer wears the shield SHIELD_MISS_WEAR (WALL_MISS_WEAR behind a Shield Wall).
+## A weapon worn out does WORN_WEAPON_DAMAGE of its damage until mended; a shield worn out breaks, and is gone.
+const WEAPON_DURABILITY := {"sword": 60, "spear": 50, "axe": 50, "mace": 70, "dagger": 40, "bow": 50, "crossbow": 60}
+const TWO_HANDED_DURABILITY := 20
+const WEAPON_USE_WEAR := 1
+const ARMOR_EDGE_WEAR := 1
+const SHIELD_MISS_WEAR := 1
+const WALL_MISS_WEAR := 2
+const WORN_WEAPON_DAMAGE := 0.75
+
 ## Skill tree: skill points come with the levels (gives_skill_point). Skills sit in branches of up to 8 tiers
 ## (step 18a); a tier opens at its level in SKILL_TIER_LEVELS, and nothing else gates it (step 12d). The weapon types'
 ## branches (step 18b), the fighting styles' (18c, 18d) and the roles' (18f) have all eight; the two armors', the
@@ -2227,10 +2240,37 @@ static func _actions_text(id: String) -> String:
 	return text
 
 
-## Step 20a-1: "worn: 16 of 28 armor left" for a piece that has lost "lost" of its armor points.
+## Steps 20a-1, 20a-2: the points a piece has whole, that wear and mend: armor for armor, durability for weapons and shields
+## (0: it never wears: an accessory, the basic clothes, a natural weapon).
+static func item_points(id: String) -> int:
+	if WEAPONS.has(id):
+		var w: Dictionary = WEAPONS[id]
+		if bool(w.get("natural", false)):
+			return 0
+		var base := int(WEAPON_DURABILITY.get(str(w.get("family", "")), 0))
+		return int(w.get("durability", base + (TWO_HANDED_DURABILITY if is_two_handed(id) else 0)))
+	var it := item(id)
+	return int(it.get("armor", 0)) if int(it.get("armor", 0)) > 0 else int(it.get("durability", 0))
+
+
+## Step 20a-2: what a piece's points are and what wears them, for a tooltip ("" for one that never wears).
+static func wear_tip(id: String) -> String:
+	if item_points(id) <= 0:
+		return ""
+	if int(item(id).get("armor", 0)) > 0:
+		return Loc.t("Armor points: blows wear them down in battle; they stay worn until mended (a little each day on the road, more in camp, all at once at a smith).")
+	if WEAPONS.has(id):
+		return Loc.t("Durability: each attack wears the weapon, more against armor; worn out, it does %d%% less damage until mended (on the road, in camp, at a smith).") % roundi(100 * (1.0 - WORN_WEAPON_DAMAGE))
+	return Loc.t("Durability: each blow that misses its bearer wears the shield, twice behind a Shield Wall; worn out, it breaks and is gone. It mends on the road, in camp and at a smith.")
+
+
+## "worn: 16 of 28 armor left" for an armor piece that has lost "lost" of its points; "durability 23 of 60" for a weapon or
+## a shield (step 20a-2).
 static func worn_text(id: String, lost: int) -> String:
-	var points := int(item(id).get("armor", 0))
-	return Loc.t("worn: %d of %d armor left") % [maxi(0, points - lost), points]
+	var points := item_points(id)
+	if int(item(id).get("armor", 0)) > 0:
+		return Loc.t("worn: %d of %d armor left") % [maxi(0, points - lost), points]
+	return Loc.t("durability %d of %d") % [maxi(0, points - lost), points]
 
 
 ## Short item summary: "damage 10-16, 4 AP", "armor 3, fatigue 12" or "defense +10, ..."; a weapon's and a shield's

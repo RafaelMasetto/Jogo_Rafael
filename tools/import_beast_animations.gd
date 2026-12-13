@@ -1,0 +1,102 @@
+extends SceneTree
+## Bakes the beasts' animations into the game: PixelLab animates each look whole (beasts wear nothing, so there
+## are no layers to fit, unlike tools/import_animations.gd), and this writes
+##   assets/units/beasts/anim/<look>/<animation>.png  its frames side by side, all of one size
+##   assets/units/beasts/anim/<look>/anims.json       per animation: its frame count and seconds per frame
+## PixelArt.unit_animations() gives them to the battle. Every animation of a look shares one crop, its bottom
+## centre under the standing figure's (assets/units/beasts/<look>.png), so the beast does not jump when one
+## animation follows another.
+##
+## Source: art_source/pixellab/anims_beasts/<look>/<animation>/frame_NNN.png, facing right (the "east" view), on a
+## canvas that may be wider than the still rotation's, which sits in its middle. An animation that is missing is
+## left out: the battle hops or shakes the figure there, as it does a still one.
+## Run after tools/import_beasts.gd, then import the new pictures:
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_beast_animations.gd
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
+
+const Beasts := preload("res://tools/import_beasts.gd")
+const STILLS := "res://art_source/pixellab/beasts/"
+const SOURCE := "res://art_source/pixellab/anims_beasts/"
+const OUT := "res://assets/units/beasts/anim/"
+## The animations the game plays, with their seconds per frame.
+const ANIMS := {"idle": 0.16, "walk": 0.06, "hit": 0.06}
+
+
+func _init() -> void:
+	var done := 0
+	for look in Beasts.LOOKS:
+		if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(SOURCE + look)) and _import_look(look):
+			done += 1
+	print("%d beasts with animations" % done)
+	quit(0)
+
+
+func _import_look(look: String) -> bool:
+	var still := _load(STILLS + Beasts.LOOKS[look] + "/x/Idle/rotations/east.png")
+	if still == null:
+		push_error("%s: no still rotation" % look)
+		return false
+	var animations := {}
+	var canvas := Vector2i.ZERO
+	for anim in ANIMS:
+		var frames := _frames(SOURCE + look + "/" + anim)
+		if frames.is_empty():
+			continue
+		if canvas == Vector2i.ZERO:
+			canvas = frames[0].get_size()
+		for f in frames:
+			if f.get_size() != canvas:
+				push_error("%s %s: a frame is %s, the others %s" % [look, anim, f.get_size(), canvas])
+				return false
+		animations[anim] = frames
+	if animations.is_empty():
+		return false
+	# Where the standing figure is on the animations' canvas.
+	var stand := still.get_used_rect()
+	stand.position += (canvas - still.get_size()) / 2
+	var used := stand
+	for anim in animations:
+		for f in animations[anim]:
+			used = used.merge(f.get_used_rect())
+	# As wide to the left as to the right of the standing figure's middle, and down to
+	# its feet: what a leap or a recoil draws below them is cut, so the figure never floats above the ground.
+	var middle := stand.position.x * 2 + stand.size.x
+	var width := maxi(middle - used.position.x * 2, used.end.x * 2 - middle)
+	var crop := Rect2i((middle - width) / 2, used.position.y, width, stand.end.y - used.position.y)
+	var out_dir := ProjectSettings.globalize_path(OUT + look)
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	var manifest := {}
+	for anim in animations:
+		var frames: Array = animations[anim]
+		var strip := Image.create(crop.size.x * frames.size(), crop.size.y, false, Image.FORMAT_RGBA8)
+		for i in frames.size():
+			# blit_rect clips a source rect that leaves the picture, and would shift it: place it by hand.
+			var inside := crop.intersection(Rect2i(Vector2i.ZERO, canvas))
+			strip.blit_rect(frames[i], inside, Vector2i(crop.size.x * i, 0) + inside.position - crop.position)
+		strip.save_png(out_dir.path_join(anim + ".png"))
+		manifest[anim] = {"frames": frames.size(), "time": ANIMS[anim]}
+		print("%s %s: %d frames of %dx%d" % [look, anim, frames.size(), crop.size.x, crop.size.y])
+	var file := FileAccess.open(out_dir.path_join("anims.json"), FileAccess.WRITE)
+	file.store_string(JSON.stringify(manifest, "\t", false) + "\n")
+	return true
+
+
+func _frames(dir: String) -> Array:
+	var frames: Array = []
+	while true:
+		var f := _load(dir.path_join("frame_%03d.png" % frames.size()))
+		if f == null:
+			break
+		frames.append(f)
+	return frames
+
+
+func _load(path: String) -> Image:
+	path = ProjectSettings.globalize_path(path)
+	if not FileAccess.file_exists(path):
+		return null
+	var img := Image.load_from_file(path)
+	if img == null:
+		return null
+	img.convert(Image.FORMAT_RGBA8)
+	return img

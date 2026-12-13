@@ -14,7 +14,7 @@ const SCALE := 4
 ## Humanoids with PixelLab paper-doll art (every race and sex but centaurs and undead women) are
 ## stacked from layers by Paperdoll, so their gear shows; the 16x20 drawings below are the fallback.
 
-## Beasts (wolves, wargs, giant spiders): PixelLab figures, one PNG per look ("wolf_black.png"),
+## Beasts (wolves, wargs, giant spiders): PixelLab figures, one PNG per look ("wolf_black.png"; its animations in anim/),
 ## facing right and cropped to the figure (see tools/import_beasts.gd). They have no team clothing:
 ## the ring at their feet shows the side. On-screen scale: more detailed than the code figures.
 const BEAST_DIR := "res://assets/units/beasts/"
@@ -699,18 +699,18 @@ static func pixel_scale(tex: Texture2D) -> float:
 
 
 ## Breathing frames of a paper-doll figure, side by side, each the size of unit_texture(), or null
-## for figures that stand still (beasts and the 16x20 drawings).
+## for the others (beasts, whose own breathing is in unit_animations(), and the 16x20 drawings).
 static func unit_idle_strip(c: Combatant, _team: int) -> Texture2D:
 	if c.look_id != "":
 		return null
 	return Paperdoll.idle_strip(c)
 
 
-## The animations of a paper-doll figure whose set has them baked (idle, walk, hit; see
-## Paperdoll.animations()), or {} (beasts, the 16x20 drawings, sets not animated yet).
+## The animations of a figure that has them baked (idle, walk, hit; see Paperdoll.animations() and, for the beasts,
+## beast_animations()), or {} (the 16x20 drawings, the wagon, beasts not animated yet).
 static func unit_animations(c: Combatant, _team: int) -> Dictionary:
 	if c.look_id != "":
-		return {}
+		return beast_animations(c.look_id)
 	return Paperdoll.animations(c)
 
 
@@ -720,6 +720,26 @@ static func _beast_art(look_id: String) -> Texture2D:
 		var tex: Texture2D = load(BEAST_DIR + look_id + ".png")
 		tex.set_meta("pixel_scale", BEAST_SCALE)
 		_cache[key] = tex
+	return _cache[key]
+
+
+## A beast's animations (assets/units/beasts/anim/<look>/, written by tools/import_beast_animations.gd): name ->
+## {"texture": the frames side by side, "frames": how many, "time": seconds per frame}, as Paperdoll.animations()
+## gives a person's; an animation the look lacks is left out. {} for a look with none yet.
+static func beast_animations(look_id: String) -> Dictionary:
+	var key := "beast_anims|" + look_id
+	if not _cache.has(key):
+		var animated := {}
+		var dir := BEAST_DIR + "anim/" + look_id + "/"
+		var baked = null
+		if FileAccess.file_exists(dir + "anims.json"):
+			baked = JSON.parse_string(FileAccess.get_file_as_string(dir + "anims.json"))
+		if baked is Dictionary:
+			for anim in baked:
+				var tex: Texture2D = load(dir + str(anim) + ".png")
+				tex.set_meta("pixel_scale", BEAST_SCALE)
+				animated[anim] = {"texture": tex, "frames": int(baked[anim]["frames"]), "time": float(baked[anim]["time"])}
+		_cache[key] = animated
 	return _cache[key]
 
 

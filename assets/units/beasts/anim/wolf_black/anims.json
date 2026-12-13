@@ -1,0 +1,14 @@
+{
+	"idle": {
+		"frames": 8,
+		"time": 0.16
+	},
+	"walk": {
+		"frames": 8,
+		"time": 0.06
+	},
+	"hit": {
+		"frames": 7,
+		"time": 0.06
+	}
+}

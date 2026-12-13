@@ -200,7 +200,8 @@ and a scrap of red cloth tied at the back, detailed shading"*. After them the mo
 
 ### What next, by how often it is seen
 
-The daily free generations (5 a day) go here, a piece (6) at a time, in this order:
+The daily free generations (5 a day) go here, a piece (6) at a time, in this order, once the beasts' animations are done
+(*Beasts' animations* below; the owner chose them first on 2026-12-13):
 1. **The company's other peoples (group B), the common gear first**: leather cuirass, iron helmet and chainmail on
    the dwarf, elf and winged masters, both sexes (18 pieces): recruits of those races wear them from the first towns;
 2. group B's plate, closed helmet, leggings, chausses and hobnailed boots (30 pieces);
@@ -277,3 +278,26 @@ feet stay planted*; the winged add *wings stay folded*). The human man's are nam
 and `test_hit_custom`. Download: `https://api.pixellab.ai/mcp/characters/<master id>/download?states=<master id>`;
 the frames go to `anims/<set>/<idle|walk|hit>/`, then `tools/import_animations.gd` (see the README, *Animated
 figures*).
+
+## Beasts' animations (2026-12-13)
+
+Only the **east** view (the one the battle uses), 1 generation per clip, **3 per look**. All three looks came out right at
+the first try; frames on an 80x80 or 76x76 canvas, the still figure in its middle, its colours and ground line kept.
+
+| Clip | How (`animate_character`, `directions=["east"]`) | Frames |
+|---|---|---|
+| `idle` | `template_action="idle breathing"` (PixMiniMax) | 8, the first is the still figure |
+| `walk` | `template_action="running"` (PixMiniMax): a gallop, as a wolf crosses a tile in 0.16 s | 8, loops |
+| `hit` | `mode="v3"`, `frame_count=6`, the prompt below | 7, the first is the still figure |
+
+The hit's prompt: *the wolf flinches from a blow to the shoulder: it recoils backwards a little, head ducking and ears flat,
+back hunched for a moment, then recovers to the same standing pose facing the same way; paws stay planted on the same spot,
+the tail dips and comes back*.
+
+Made and in the game: `wolf_grey`, `wolf_black`, `warg` (9 generations; sheet: `previews/beast_anims.png`, each look's rows
+idle, walk, hit, the still figure first). Download: the character's `/download` ZIP, `Idle/animations/<clip>/east/`; the
+frames go to `anims_beasts/<look>/<clip>/`, then `tools/import_beast_animations.gd` (README, *Animated figures*).
+
+**Left: 9 looks, 27 generations**, in this order: `wolf_red`, `wolf_scarred`, `wolf_mangy`, `wolf_brindled` (every pack has
+some), `spider_black`, `spider_cave`, `spider_venom`, `spider_skullback`, `wolf_snow`. The spiders need their own words for the
+walk and the hit (eight legs, no tail or ears): try one before the rest.

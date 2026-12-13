@@ -13,6 +13,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
 - **In progress:** nothing half done in the game code.
+- **The wolves are being animated** (2026-12-13, the owner's choice for PixelLab's daily generations): the grey wolf, the black
+  wolf and the warg breathe, gallop and flinch in battle. Left: 9 beast looks, 3 generations each (27; 5 free a day), in the
+  order of `art_source/pixellab/variants.md`, *Beasts' animations*, which has the prompts. Until then a pack mixes wolves
+  that gallop with wolves that hop. Worth a look in play: the gallop's speed and the flinch.
 - **Step 18e, the skills that give actions, is done** (2026-12-12, save version 37): Slip past, Trade places, Sound the horn, Call
   them out, Heels in the mud, Bind the wound, and the War Cry turned on the enemy. **Next: step 18f**, the role branches. **The
   sixteen icons of 18b to 18e are painted and in the game** (2026-12-12, sheet B of `art_source/gemini/action_icons_prompts.md`);
@@ -121,8 +125,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   iron helmet, for the Orc Warlord and the Goblin Boss); left are the other peoples' armour, helmets, legs and feet
   (groups B, the rest of C, and D, 480 generations), the accessory icons, centaurs and undead women (the war axe,
   greatsword and shields are done, 2026-12-11; prices in `art_source/pixellab/variants.md`). **The month's PixelLab
-  allowance is spent** (3 generations left until 2027-01-07, the owner's go of 2026-12-11 to use it up); from now on
-  the 5 free generations a day go on the list, a piece (6) at a time, in `variants.md`'s order of what is seen most.
+  allowance is spent** (until 2027-01-07); the 5 free generations a day go first on the beasts' animations (the owner's
+  choice, 2026-12-13), then on this list, a piece (6) at a time, in `variants.md`'s order of what is seen most.
 - **Not yet played in the game** (only the tests and screenshots): steps 7b, 7c, 7d, 8, 10c to 10f, 12, 13a, 13b, 15a and 15b
   (15b: how often do events come in play, and do the texts read well in the window?)
   (15a: does the mood move as it should over a few days, a missed payday, a battle won and lost?)
@@ -147,6 +151,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: the first animated beasts** (2026-12-13, 9 PixelLab generations, no new save version): the grey wolf, the black wolf
+  and the warg:
+  - idle (8 frames), a gallop for the walk (8) and a flinch for the hit (7), the east view only, each clip 1 generation;
+  - `tools/import_beast_animations.gd` bakes them to `assets/units/beasts/anim/<look>/`, and `PixelArt.beast_animations()` gives
+    them to the battle, which plays them as it does the people's; a look with none still hops and shakes;
+  - tests: whole frames of one size, the first breath exactly where the still figure stands, the battle plays them.
 - **Step 18e: the skills that give actions** (2026-12-12, save version 37; design in `docs/characters.md`, *Skills that give
   actions*; the table of actions in the README):
   - **Six new actions**, each opened by a skill of the same id (`GameData.SKILL_ACTIONS`): Slip past (On the move, in Sidestep's

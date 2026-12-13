@@ -833,6 +833,39 @@ func _test_art() -> void:
 	woman.sex = "female"
 	_check(PixelArt.unit_animations(woman, GameData.TEAM_PLAYER).has("walk"), "an orc woman walks too")
 	_check(PixelArt.unit_animations(Combatant.create("spearman", rng, false, "centaur"), 0).is_empty(), "a code-drawn figure has no animations")
+	# The beasts' own animations (tools/import_beast_animations.gd): the looks made so far, on the standing figure's feet.
+	for look in ["wolf_grey", "wolf_black", "warg"]:
+		var beast := Combatant.create("warg" if look == "warg" else "wolf", rng, true)
+		beast.look_id = look
+		var beast_anims := PixelArt.unit_animations(beast, GameData.TEAM_ENEMY)
+		_check(beast_anims.has("idle") and beast_anims.has("walk") and beast_anims.has("hit"), "%s has idle, walk and hit" % look)
+		var beast_still := PixelArt.unit_texture(beast, GameData.TEAM_ENEMY)
+		var frame_size := Vector2i.ZERO
+		for anim_name in beast_anims:
+			var a: Dictionary = beast_anims[anim_name]
+			var tex: Texture2D = a["texture"]
+			var n := int(a["frames"])
+			var size := Vector2i(tex.get_width() / n, tex.get_height())
+			_check(n > 1 and tex.get_width() == size.x * n and (frame_size == Vector2i.ZERO or size == frame_size),
+				"%s %s: whole frames, the size of the other animations'" % [look, anim_name])
+			frame_size = size
+			_check(size.x >= beast_still.get_width() and size.y >= beast_still.get_height(), "%s %s: the standing figure fits" % [look, anim_name])
+			_check(PixelArt.pixel_scale(tex) == PixelArt.pixel_scale(beast_still), "%s %s has the figure's scale" % [look, anim_name])
+		if beast_anims.has("idle"):
+			# The first breath is the standing figure itself, where the still picture stands: nothing jumps.
+			var first: Image = beast_anims["idle"]["texture"].get_image().get_region(Rect2i(Vector2i.ZERO, frame_size))
+			var used := first.get_used_rect()
+			_check(used.end.y == frame_size.y and used.size == Vector2i(beast_still.get_size())
+				and used.position.x * 2 + used.size.x == frame_size.x, "%s stands on its feet, centred" % look)
+		var runner := BattleUnit.new()
+		runner.setup(beast, GameData.TEAM_ENEMY, Vector2i.ZERO, Vector2.ZERO)
+		_check(runner.anim == "idle", "%s breathes in battle" % look)
+		_check(runner.play_anim("walk") and runner.play_anim("hit"), "%s runs and flinches" % look)
+		_check(runner.drop_weapon() == null, "%s drops no fangs" % look)
+		runner.free()
+	var still_beast := Combatant.create("wolf", rng, true)
+	still_beast.look_id = "cargo_wagon"
+	_check(PixelArt.unit_animations(still_beast, GameData.TEAM_ENEMY).is_empty(), "the wagon has no animations")
 
 	# In battle: the idle plays; a blow plays the recoil once, then the idle; a move walks, then idles.
 	var mover := BattleUnit.new()

@@ -667,7 +667,8 @@ and how many blows it holds (step 19e).
   1 point, the flanged mace, the crossbow and the broodmother's fangs 2.
 - **Beasts** fight with bites and fangs, wear nothing and leave no items, only some gold for their pelts.
   They use ready-made PixelLab art (`assets/units/beasts/`), in several looks (grey, black or red wolves, and so on);
-  the ring at their feet shows their side.
+  the ring at their feet shows their side. The grey and black wolves and the warg are animated (they breathe, gallop and
+  flinch; *Animated figures* below); the other looks stand still, hop and shake until theirs are made.
 
 ### Saving and loading
 
@@ -1070,7 +1071,8 @@ scripts/
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
 assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab)
-assets/units/beasts/          wolves, wargs, giant spiders and the cargo wagon (one PNG per look, from PixelLab)
+assets/units/beasts/          wolves, wargs, giant spiders and the cargo wagon (one PNG per look, from PixelLab); the animated
+                              looks' strips of frames in anim/<look>/
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons
 assets/illustrations/         large pictures (the main menu backdrop)
 assets/illustrations/places/  the painted pictures of the places you enter, 1080x360 JPEG strips (painted in
@@ -1083,6 +1085,7 @@ locale/pt_BR.po               Brazilian Portuguese translation of every text pla
 art_source/                   original images from the AIs (Godot ignores this folder)
 tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
 tools/import_beasts.gd        copies the beasts' PixelLab figures from art_source/ to assets/units/beasts/
+tools/import_beast_animations.gd  the beasts' animations, from art_source/ to assets/units/beasts/anim/
 tools/import_paperdoll.gd     copies the paper-doll layers and weapons from art_source/ to assets/units/
 tools/paperdoll_sheet.gd      draws every paper-doll set in several outfits, to check the layers line up;
                               with --missing, lists the gear that has no art of its own yet
@@ -1206,8 +1209,8 @@ for every unit animated or not: a blow winds up (a step back, leaning away), lun
 follows through a little past and settles back; the fallen stagger, topple ever faster onto their back, bounce once
 and stay where they fell for the rest of the battle, darkened, under the living, with a pool of blood (not the
 undead, nor the wagon), and no ring or bars. Every paper-doll set
-is animated (idle 4 frames, walk 8, hit 7); the code-drawn figures (centaurs, women of the undead) and the beasts
-are not. A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
+is animated (idle 4 frames, walk 8, hit 7); the code-drawn figures (centaurs, women of the undead) are not,
+and of the beasts only the grey wolf, the black wolf and the warg so far (idle 8, a gallop for the walk 8, hit 7). A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
 cached); portraits and the Company screen use the still picture. The animations' frames share one size, cropped
 around all of them, and stand on the feet like the still picture. Known flaws, small at battle size: a bare arm
 swings out of the sleeve in the human woman's recoil, and a flash of bare leg shows where the elf woman's legs
@@ -1237,6 +1240,21 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script r
 
 (the folder also needs the master's rotation as `rest.png`; the step 10 tests in `art_source/pixellab/step10/`
 have it.)
+
+**A beast's animations** are simpler: it wears nothing, so PixelLab animates the whole figure and nothing is fitted.
+The battle faces beasts by the **east** view, so only that one is animated; the prompts and prices are in
+`art_source/pixellab/variants.md` (*Beasts' animations*). Put the frames in
+`art_source/pixellab/anims_beasts/<look>/<idle|walk|hit>/frame_NNN.png` (the look's id in the game: `wolf_grey`, `warg`),
+then:
+
+```
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_beast_animations.gd
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
+```
+
+It writes a strip per animation and `anims.json` in `assets/units/beasts/anim/<look>/`, all of a look's frames cropped alike
+with the standing figure in the middle, on its feet. `PixelArt.beast_animations()` finds them by the look's id: a look with
+no folder stands still as before.
 
 **Humans (man and woman) have their own art for all the armour** (2026-12-11): leather cuirass, chainmail, plate,
 iron and closed helmets, leather leggings, mail chausses and hobnailed boots. On the other peoples some gear has no

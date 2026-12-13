@@ -391,8 +391,14 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Scar tissue (+%d armor)") % u.scars)
 	if u.marked_by != null and is_instance_valid(u.marked_by) and u.marked_by.is_alive():
 		parts.append(tr("Marked by %s: their allies hit %d%% more often") % [u.marked_by.data.display_name, GameData.MARKED_HIT])
-	if u.rooted:
+	if u.netted:  # step 18g-2
+		parts.append(tr("In the net: cannot move, %d%% easier to hit") % GameData.NETTED_HIT)
+	elif u.rooted:
 		parts.append(tr("Staked to the ground: cannot move"))
+	if u.blinded:
+		parts.append(tr("Dirt in the eyes: strikes %d%% less surely") % GameData.DIRT_LESS)
+	if u.playing_dead:
+		parts.append(tr("Plays dead: left alone while someone else is near"))
 	if u.shield_split:
 		parts.append(tr("Shield split: it defends half"))
 	if u.dents > 0:

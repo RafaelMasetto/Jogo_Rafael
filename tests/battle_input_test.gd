@@ -411,6 +411,7 @@ func _test_fighting_styles() -> void:
 	await _test_skill_actions(us, other)
 	await _test_role_skills(us, other)
 	await _test_origin_skills(us)
+	await _test_origin_actions(us)
 	_battle.queue_free()
 	await get_tree().process_frame
 
@@ -710,6 +711,88 @@ func _test_origin_skills(us: BattleUnit) -> void:
 		await _battle._resolve_attack(us, foe), func(): return not foe.is_alive())
 	_check(not foe.is_alive() and _battle._bounty == 5, "a killing stroke, paid by the head")
 	_check(mate.morale == GameData.Morale.STEADY, "first over the side: the shaken take heart")
+
+
+## Step 18g-2: the six new actions, two of them picked and clicked as the player does.
+func _test_origin_actions(us: BattleUnit) -> void:
+	var foe: BattleUnit = _battle.units.filter(func(u): return u.team == GameData.TEAM_ENEMY)[0]
+	var mate: BattleUnit = _battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER and u != us)[0]
+	var told := func(text: String) -> int: return _battle.hud._log.get_parsed_text().count(text)
+	for u in [us, foe, mate]:
+		u.data.skills = []
+		u.data.traits = []
+		u.data.max_hp = 500
+		u.data.hp = 500
+		u.ap_penalty = 0
+		u.heels = false
+		u.rooted = false
+		u.set_morale(GameData.Morale.STEADY)
+	us.data.skills = ["cast_the_net", "dirt_in_the_eyes", "set_a_snare", "bitter_draught", "play_dead", "wind_rider"]
+	us.data.melee_skill = 300
+	foe.data.melee_skill = -300
+	us.cooldowns = {}
+	us.spent = []
+	us.fatigue = 0
+	us.ap = 9
+	us.picked = ""
+	_place(us, Vector2i(4, 2))
+	_place(mate, Vector2i(3, 2))
+	_place(foe, Vector2i(7, 2))
+	_battle.turn_queue.erase(us)
+	_battle.current = us  # (the turns have gone round since the first of these tests)
+	_battle.state = Battle.State.PLAYER_INPUT
+	_battle._refresh_player_view()
+	var keys: Array = _battle.abilities_for(us).map(func(a): return a["id"])
+	# The snare, picked with its key, on the tile clicked; the enemy who steps there stops.
+	_press(KEY_1 + keys.find("set_a_snare"))
+	_check(_battle.picked_action() == "set_a_snare", "the snare is picked, then a tile")
+	_battle._on_board_click(Vector2i(5, 2))
+	await _idle()
+	_check(_battle.grid.snares.has(Vector2i(5, 2)) and us.ap == 6 and _battle.uses_left(us, "set_a_snare") == 1, "a snare on the tile, for 3 AP")
+	# The draught, on a click.
+	mate.fatigue = 35
+	_press(KEY_1 + keys.find("bitter_draught"))
+	_battle._on_board_click(Vector2i(3, 2))
+	await _idle()
+	_check(mate.fatigue == 15 and us.ap == 3 and not _battle.can_use_ability(us, "bitter_draught"), "20 fatigue back, once a battle")
+	_battle.state = Battle.State.BUSY
+	foe.ap = 9
+	foe.fatigue = 0
+	await _battle.perform_move(foe, [Vector2i(6, 2), Vector2i(5, 2), Vector2i(5, 3)])
+	_check(foe.cell == Vector2i(5, 2) and foe.ap_penalty == 2 and not _battle.grid.snares.has(Vector2i(5, 2)) and told.call("steps into a snare") == 1, "the enemy steps into it, stops and loses 2 AP")
+	foe.ap_penalty = 0
+	# The net and the dirt, until they hit.
+	_place(foe, Vector2i(6, 2))
+	await _until(func():
+		us.spent = []
+		us.ap = 9
+		us.fatigue = 0
+		await _battle.use_ability(us, "cast_the_net", foe), func(): return foe.netted)
+	_check(foe.netted and foe.rooted and _battle.hud._stance_text(foe).contains("In the net"), "the net holds, and the sheet says so")
+	foe.netted = false
+	foe.rooted = false
+	_place(foe, Vector2i(5, 2))
+	await _until(func():
+		us.cooldowns = {}
+		us.ap = 9
+		us.fatigue = 0
+		await _battle.use_ability(us, "dirt_in_the_eyes", foe), func(): return foe.blinded)
+	_check(foe.blinded and foe.data.hp == 500 and _battle.hud._stance_text(foe).contains("Dirt in the eyes"), "dirt in the eyes, with no wound")
+	foe.blinded = false
+	# Playing dead, until the next turn begins.
+	us.ap = 9
+	await _battle.use_ability(us, "play_dead")
+	_check(us.playing_dead and not _battle.may_strike(foe, us) and _battle.hud._stance_text(us).contains("Plays dead"), "dead to the enemy while a friend is near")
+	_battle._begin_origin_turn(us)
+	_check(not us.playing_dead and told.call("was not dead at all") == 1, "up again with their next turn")
+	# The wind.
+	us.data.traits = ["flight"]
+	us.data.set_gear("chest", "")
+	us.free_steps = 0
+	us.ap = 9
+	await _battle.use_ability(us, "wind_rider")
+	_check(us.free_steps == 4 and us.ap == 9, "the wind: four free tiles for no AP")
+	us.data.traits = []
 
 
 ## Until the battle waits for the player again.

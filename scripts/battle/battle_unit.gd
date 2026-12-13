@@ -89,6 +89,11 @@ var halted := false
 ## Until the end of its next turn: cut (strikes less surely) and salted (no healing, no breath). Turns of poison left.
 var pruned := false
 var salted := false
+## Step 18g-2: until the end of its next turn, caught in a net (with "rooted": it cannot move, and is easier to hit) and with dirt
+## in its eyes (strikes less surely). Until its next turn: lying as if dead.
+var netted := false
+var blinded := false
+var playing_dead := false
 var poison := 0
 ## For the battle: whom its last attack hit, whom it has wounded, what it knows of each enemy's blows (BattleUnit -> Defense),
 ## the stance it held the turn before, the tile it last ended a turn on and how many turns running, whether it has killed, and
@@ -442,8 +447,13 @@ func _draw() -> void:
 			draw_rect(Rect2(badge + Vector2(-1.0, -4.5), Vector2(2.0, 5.5)), Color(0.15, 0.08, 0.04))
 			draw_rect(Rect2(badge + Vector2(-1.0, 2.5), Vector2(2.0, 2.0)), Color(0.15, 0.08, 0.04))
 
+	# In a net (step 18g-2): its meshes over the legs.
+	if netted:
+		for i in 5:
+			draw_line(Vector2(-24 + i * 10, -30), Vector2(-14 + i * 10, 0), Color(0.82, 0.76, 0.58, 0.9), 1.5)
+			draw_line(Vector2(-14 + i * 10, -30), Vector2(-24 + i * 10, 0), Color(0.82, 0.76, 0.58, 0.9), 1.5)
 	# Staked to the ground (step 18b): a spear point down into it, at the feet.
-	if rooted:
+	elif rooted:
 		draw_line(Vector2(29, -22), Vector2(29, 0), Color(0.07, 0.05, 0.05), 5.0)
 		draw_line(Vector2(29, -22), Vector2(29, -2), Color(0.8, 0.64, 0.42), 2.5)
 		draw_arc(Vector2(29, 0), 6.0, 0.0, PI, 10, Color(0.95, 0.45, 0.3), 2.0)

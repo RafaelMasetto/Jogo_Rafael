@@ -98,7 +98,19 @@ Everything but the buttons, as settled. Where the code had to choose:
 - *Clear the stand* and *Makes do* work by themselves, on the next attack and on the first action with a wait.
 - No enemy learns Paid by the head, Light fingers, Iron constitution or Adaptable, which would do nothing for them.
 
-## To build it
+## As built in 18g-2 (2026-12-13)
+
+The five new actions and the Wind rider, as settled. Where the code had to choose:
+
+- **The net** is thrown by hand whatever the weapon (a bowman by their Aim), three tiles in plain sight.
+- **The snare** shows on the ground (pale for the company's, reddish for an enemy's). Its own side walks over it; a flyer passes above it and
+  only lands in it; whoever is pushed onto it is caught too. An enemy does not see it coming: the AI does not walk round it.
+- **Playing dead**: near enough means within the tiles the enemy could walk and strike in a turn, as the crow flies. An arrow from a Rain or
+  a bolt going through still hits.
+- **Dirt** is the one of the five that enemies know: raiders are reavers.
+- Until sheet D of `art_source/gemini/action_icons_prompts.md` is painted, the six buttons borrow their branch's picture.
+
+## To build it (as planned)
 
 In two parts, so that each can be played: **18g-1**, the backgrounds and the races without the actions (the same kinds of rules as 18f's,
 together in `battle.gd`), with `SKILL_TREE_VERSION` up and the points back once; **18g-2**, the five actions and the Wind rider

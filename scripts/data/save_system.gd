@@ -78,7 +78,8 @@ extends RefCounted
 ## the Health Second wind gave before is taken back (GameData.OLD_SKILL_STATS).
 ## v39: the backgrounds' and races' skills (step 18g, GameData.SKILL_TREE_VERSION 8): the same, and the Health five of the old ones
 ## gave is taken back.
-const SAVE_VERSION := 39
+## v40: the backgrounds' new actions and the Wind rider (step 18g-2, GameData.SKILL_TREE_VERSION 9): the same.
+const SAVE_VERSION := 40
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

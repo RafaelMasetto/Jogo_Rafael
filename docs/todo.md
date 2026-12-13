@@ -18,11 +18,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   order of `art_source/pixellab/variants.md`, *Beasts' animations*, which has the prompts. Until then a pack mixes wolves
   that gallop with wolves that hop. Worth a look in play: the gallop's speed and the flinch.
 - **Step 18f, the role branches, is done** (2026-12-13, save version 38): Vanguard, Skirmisher, Veteran, Survivor, Leadership and On
-  the move have eight tiers each, no two skills alike. **In progress: step 18g**, the background and race
+  the move have eight tiers each, no two skills alike. **Step 18g**, the background and race
   skills: the whole list is settled with the owner, one by one (2026-12-13, `docs/background_skills.md`); **18g-1**, the
-  skills with no button, is done (2026-12-13, save version 39). **Next: 18g-2**, the five new actions and the Wind rider, their icons
-  and the AI. Worth a look in play: poison, Halt! (too strong beside Nobody gets past?), a centaur's charge and trample.
-  Then 18h. **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
+  skills with no button, and **18g-2**, the five new actions and the Wind rider, are done (2026-12-13, save versions 39 and 40), **and so
+  all of step 18g**. **Next: step 18h**, the AI and the balance of everything 18b to 18g brought. Worth a look in play: poison, Halt! (too
+  strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
+  **To paint**: sheet D of `art_source/gemini/action_icons_prompts.md`, the six new buttons, which borrow pictures today (and sheet C, the four
+  branch emblems). **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
   `docs/fatigue_and_injuries.md`, *Light, medium and heavy*). Worth a look in play: being
   stopped by a miss (Nobody gets past); walking through an enemy (Through the gap: do the two figures look right for that
   moment?); a Leadership in the middle of the line; whether the Seven-league stride is too much.
@@ -160,6 +162,24 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 18g-2: the new actions** (2026-12-13, save version 40; the choices made in the code in `docs/background_skills.md`, *As built in
+  18g-2*; the table of actions in the README):
+  - **Six actions**, each opened by the skill of the same id: Cast the net (Fisherman), Dirt in the eyes (Reaver), Set a snare
+    (Trapper), Bitter draught (Herbalist), Play dead (Mummer) and the winged's Wind rider, each with its AP, fatigue, limit and tooltip.
+  - **New ways**: something thrown at three tiles whatever the weapon (`"reach": "thrown"`), a number of uses a battle (`"uses"`), a trap on
+    the ground (`BattleGrid.snares`), someone the enemy leaves alone (`Battle.may_strike`).
+  - **On screen**: the snares on the field, the net over the legs, the states on the panel and the sheet, the snare in the path's
+    tooltip, why someone lying still cannot be picked.
+  - **The AI** uses all six: the draught for who is half spent, the snare toward whoever comes on foot, the dead man's trick when badly hurt with
+    others near, the wind when nobody is in reach; the net and the dirt are weighed with its other attacks. Raiders throw dirt.
+  - **Old saves**: `SKILL_TREE_VERSION` 9, every point back and a new pool.
+  - **Trial runs** (48 autoplay battles, four factions at strengths 1 and 2, three seeds, the company at level 1 with the six actions and
+    with none): no errors, 18 of 24 won either way, in 11.7 rounds on average against 10.7: they are tools, not more blows. One battle
+    against armored orcs took 38 rounds (25 without them), as the AI threw dirt where a second blow was worth more; it values dirt at half
+    that now, and the twelve battles at strength 2 played again took 20 rounds at most. **For 18h**: one snare in six caught
+    someone; the net hit two times in three.
+  - Tests: combat (`_test_origin_actions`), battle input (`_test_origin_actions`, two of them picked and clicked). Pictures of the bar with eleven
+    buttons, the snares and the net at 1366x768 in both languages. The six icons' prompts are written (sheet D).
 - **Step 18g-1: the background and race skills** (2026-12-13, save version 39; the list, settled with the owner one by one, and the
   choices made in the code are in `docs/background_skills.md`; the tables in the README):
   - **69 skills with rules of their own** in place of the same few numbers: two for each of the 30 backgrounds and three for each of
@@ -1635,9 +1655,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       Heels in the mud, Bind the wound (War cry reworked);
     - ~~**18f. The role branches**~~ Done (see *Done*, 2026-12-13): eight tiers each, the skills that copied each other made
       different;
-    - **18g. The background and race skills**, one by one with the owner (the out-of-battle ones wait for the
-      economy step): settled in `docs/background_skills.md` (2026-12-13), in two parts: ~~the passive ones (18g-1)~~ done
-      (see *Done*, 2026-12-13), and the five new actions and the Wind rider (18g-2);
+    - ~~**18g. The background and race skills**~~ Done (2026-12-13), one by one with the owner (the out-of-battle ones wait for the
+      economy step): settled in `docs/background_skills.md` (2026-12-13), in two parts: the passive ones (18g-1), and the
+      five new actions and the Wind rider (18g-2);
     - **18h. The AI and balance**: enemies use the new actions; autoplay runs (`tools/balance_runs.ps1`).
     Not in step 18: **trade goods, as part of a trade and economy system as a whole** (trade between the players,
     the world's powers and the settlements; the owner's wish of 2026-12-11), which the gathering skills need; a

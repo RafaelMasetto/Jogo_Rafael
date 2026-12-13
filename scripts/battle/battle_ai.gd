@@ -37,6 +37,8 @@ const FRIEND_WEIGHT := 1.5
 const ANSWER_BELOW := 60
 ## Step 18e: what drawing an enemy off a weaker friend is worth, in points of damage.
 const CALL_OUT_VALUE := 4.0
+## Step 18g-2: how near an enemy on foot must come for a snare to be worth setting.
+const SNARE_NEAR := 5
 const TIRED_WEIGHT := 3.0
 const REST_WHEN_TIRED := 0.5
 
@@ -205,6 +207,12 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 					var now := battle.hit_chance(unit, target, unit.cell)
 					var guard := maxi(0, battle.target_defense(unit, target, false))
 					score += chance * mini(95 - now, guard) / 100.0 * battle.expected_damage(unit, target)
+			"net":  # step 18g-2: as a stake, and everyone hits it more often
+				if not target.rooted and not target.data.is_object():
+					score += chance * ((1.0 if target.data.weapon()["ranged"] else ROOT_VALUE) + 1.0)
+			"dirt":  # what it takes off one of the target's blows (its second may go elsewhere, and a fall ends them all)
+				if not target.blinded:
+					score += chance * GameData.DIRT_LESS / 100.0 * battle.expected_damage(target, unit)
 			"root":  # step 18b: worth most against one who must walk to strike, little against an archer
 				if not target.rooted and not target.data.is_object():
 					score += chance * (1.0 if target.data.weapon()["ranged"] else ROOT_VALUE)
@@ -276,6 +284,14 @@ func _skill_start(unit: BattleUnit) -> void:
 		var wavering := battle.units.filter(func(o): return o.team == unit.team and o.is_alive() and o.morale != GameData.Morale.STEADY and not o.data.is_object())
 		if wavering.size() >= 2 or wavering.any(func(o): return o.is_fleeing()):
 			await battle.use_ability(unit, "sound_the_horn")
+	if battle.can_use_ability(unit, "bitter_draught"):  # step 18g-2: for whoever is half spent, the most tired first
+		var tired := battle.ability_targets(unit, "bitter_draught").filter(func(o): return o.fatigue * 2 > o.max_fatigue)
+		if not tired.is_empty():
+			tired.sort_custom(func(a, b): return a.fatigue > b.fatigue)
+			await battle.use_ability(unit, "bitter_draught", tired[0])
+	if battle.can_use_ability(unit, "wind_rider") and not battle.enemies_of(unit).is_empty() and best_action(unit).is_empty() \
+			and path_to_attack_position(unit).is_empty():
+		await battle.use_ability(unit, "wind_rider")  # nobody in reach: the wind may bring them there
 	if _adjacent_enemies(unit, unit.cell) == 0:
 		await _bind(unit)
 	elif unit.data.weapon()["ranged"] and battle.can_use_ability(unit, "slip_past"):
@@ -289,8 +305,26 @@ func _skill_end(unit: BattleUnit) -> void:
 	if battle.is_over() or unit.is_fleeing() or not unit.is_alive() or not battle.units.has(unit):
 		return
 	await _bind(unit)
+	await _lay_snare(unit)  # step 18g-2
+	if unit.data.hp * 2 < unit.data.max_hp and _adjacent_enemies(unit, unit.cell) > 0 and battle.can_use_ability(unit, "play_dead") \
+			and battle.enemies_of(unit).any(func(e): return battle.exerts_zoc(e) and battle.has_other_prey(e, unit)):
+		await battle.use_ability(unit, "play_dead")  # badly hurt, with others about to take the blows
+		return
 	if _adjacent_enemies(unit, unit.cell) > 0 and battle.can_use_ability(unit, "heels_in_the_mud") and stance_leaves_blow(unit, "heels_in_the_mud"):
 		await battle.use_ability(unit, "heels_in_the_mud")
+
+
+## Step 18g-2: a snare between them and the nearest enemy on foot, with nobody beside them yet.
+func _lay_snare(unit: BattleUnit) -> void:
+	if not battle.can_use_ability(unit, "set_a_snare") or _adjacent_enemies(unit, unit.cell) > 0:
+		return
+	var coming := battle.enemies_of(unit).filter(func(e): return battle.exerts_zoc(e) and BattleGrid.manhattan(e.cell, unit.cell) <= SNARE_NEAR)
+	if coming.is_empty():
+		return
+	coming.sort_custom(func(a, b): return BattleGrid.manhattan(a.cell, unit.cell) < BattleGrid.manhattan(b.cell, unit.cell))
+	var cells := battle.pick_cells(unit, "set_a_snare")
+	cells.sort_custom(func(a, b): return BattleGrid.manhattan(a, coming[0].cell) < BattleGrid.manhattan(b, coming[0].cell))
+	await battle.use_ability(unit, "set_a_snare", null, cells[0])
 
 
 ## Step 18e: binds the worst wound in reach, if it is below half the Health.

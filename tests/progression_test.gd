@@ -1811,8 +1811,6 @@ func _test_more_skills() -> void:
 	for group in ["calling", "heritage"]:
 		var seen := {}
 		for id in GameData.SKILLS:
-			if ["net_caster", "snare_setter"].has(id):
-				continue  # both the old ones, until 18g-2 gives them the net and the snare
 			if GameData.SKILL_BRANCHES[GameData.skill_branch(id)]["group"] == group:
 				_check(not seen.has(GameData.SKILLS[id]["desc"]), "%s is like no other" % id)
 				seen[GameData.SKILLS[id]["desc"]] = id

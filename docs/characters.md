@@ -280,7 +280,7 @@ now: they get their eight in step 20a, which changes what armor is, with a Mediu
 copies (Run for it, Grass sea, Light-footed...) go in 18g.
 
 **The backgrounds and races, settled for 18g** (2026-12-13): the whole list, gone through with the owner one by one, is in
-`docs/background_skills.md`. Built in two parts: 18g-1 (2026-12-13), everything without a button; then 18g-2, the new actions.
+`docs/background_skills.md`. Built in two parts: 18g-1, everything without a button, and 18g-2, the new actions (both 2026-12-13).
 
 ### The last questions
 

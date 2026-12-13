@@ -4495,9 +4495,6 @@ msgstr "-10 de Determinação."
 msgid "Quick"
 msgstr "Ligeiro"
 
-msgid "+10 Initiative."
-msgstr "+10 de Iniciativa."
-
 msgid "Slow"
 msgstr "Lerdo"
 
@@ -4767,9 +4764,6 @@ msgstr "Força esmagadora"
 msgid "Measured stance"
 msgstr "Postura medida"
 
-msgid "Their free attacks hit 10% more often."
-msgstr "Seus ataques livres acertam 10% mais vezes."
-
 msgid "Precise strikes"
 msgstr "Golpes precisos"
 
@@ -4803,12 +4797,6 @@ msgstr "Velocista"
 msgid "Harvest swing"
 msgstr "Golpe de colheita"
 
-msgid "Net caster"
-msgstr "Lançador de redes"
-
-msgid "Their blows ignore 1 point of armor."
-msgstr "Seus golpes ignoram 1 ponto de armadura."
-
 msgid "Grindstone"
 msgstr "Pedra de moinho"
 
@@ -4820,9 +4808,6 @@ msgstr "Dedos leves"
 
 msgid "+5 to hit in melee."
 msgstr "+5 para acertar corpo a corpo."
-
-msgid "Fight dirty"
-msgstr "Briga suja"
 
 msgid "Run for it"
 msgstr "Pernas para que te quero"
@@ -4841,9 +4826,6 @@ msgstr "Calma de cemitério"
 
 msgid "Iron chin"
 msgstr "Queixo duro"
-
-msgid "Snare setter"
-msgstr "Armador de laços"
 
 msgid "Adaptable"
 msgstr "Adaptável"
@@ -4871,9 +4853,6 @@ msgstr "Ataque em mergulho"
 
 msgid "Wind rider"
 msgstr "Cavaleiro do vento"
-
-msgid "+10 Ranged Def."
-msgstr "+10 de Def. à distância."
 
 # ---- Step 12d: the skill pool
 
@@ -8239,9 +8218,6 @@ msgstr "Atirar e correr"
 msgid "Pruning cut"
 msgstr "Corte de poda"
 
-msgid "Tumbler"
-msgstr "Acrobata"
-
 msgid "Stage feint"
 msgstr "Finta de palco"
 
@@ -9957,3 +9933,149 @@ msgstr "Empoleirado em uma pedra, uma cerca ou caixotes, +10 de Def. à distânc
 
 msgid "+4 damage with the first attack after flying over a tree, a rock or a person in the same turn."
 msgstr "+4 de dano no primeiro ataque depois de voar sobre uma árvore, uma pedra ou uma pessoa no mesmo turno."
+
+# ---- Step 18g-2: the backgrounds' new actions and the Wind rider.
+
+msgid "%s struggles in the net and cannot move this turn."
+msgstr "%s se debate na rede e não pode se mover neste turno."
+
+msgid "%s: here, for the first enemy to step on it."
+msgstr "%s: aqui, para o primeiro inimigo que pisar."
+
+msgid "Not next to them, or not tired."
+msgstr "Não está ao seu lado, ou não está cansado."
+
+msgid "%d fatigue back (%d of %d now)"
+msgstr "%d de fadiga de volta (%d de %d agora)"
+
+msgid "There is a snare on the way: it stops them and costs %d AP."
+msgstr "Há um laço no caminho: ele o detém e custa %d PA."
+
+msgid "Snared!"
+msgstr "Laçado!"
+
+msgid "%s steps into a snare."
+msgstr "%s pisa em um laço."
+
+msgid "Lies as if dead: nobody strikes at them while someone else is near enough."
+msgstr "Está caído como morto: ninguém o ataca enquanto houver outro perto o bastante."
+
+msgid "%s was not dead at all."
+msgstr "%s não estava morto coisa nenhuma."
+
+msgid "Netted!"
+msgstr "Enredado!"
+
+msgid "%s is tangled in the net: no moving on their next turn, and an easy mark."
+msgstr "%s se enrosca na rede: não se move no próximo turno, e é alvo fácil."
+
+msgid "Blinded!"
+msgstr "Cego!"
+
+msgid "%s has dirt in the eyes and strikes %d%% less surely until the end of their next turn."
+msgstr "%s está com terra nos olhos e acerta %d%% menos até o fim do próximo turno."
+
+msgid "Thrown at an enemy up to %d tiles away, in plain sight: no damage, but a hit keeps it from moving on its next turn, and until then everyone hits it %d%% more often. Once per battle."
+msgstr "Atirada em um inimigo a até %d casas, à vista: não causa dano, mas um acerto o impede de se mover no próximo turno, e até lá todos o acertam %d%% mais. Uma vez por batalha."
+
+msgid "A handful of dirt at an enemy next to them: no damage, but a hit makes it strike %d%% less surely until the end of its next turn."
+msgstr "Um punhado de terra em um inimigo ao seu lado: não causa dano, mas um acerto o faz acertar %d%% menos até o fim do próximo turno."
+
+msgid "A loop of cord on a free tile next to them: the first enemy to step there stops and loses %d AP. Twice per battle (%d left)."
+msgstr "Um laço de corda em uma casa livre ao seu lado: o primeiro inimigo que pisar ali para e perde %d PA. Duas vezes por batalha (restam %d)."
+
+msgid "An ally next to them gets %d fatigue back. Once per battle."
+msgstr "Um aliado ao seu lado recupera %d de fadiga. Uma vez por batalha."
+
+msgid "They drop and lie still: until their next turn no enemy strikes at them while it could reach someone else, and they get no free attacks themselves. Once per battle."
+msgstr "Cai e fica imóvel: até seu próximo turno nenhum inimigo o ataca enquanto puder alcançar outro, e ele mesmo não faz ataques livres. Uma vez por batalha."
+
+msgid "The wind under their wings: %d more tiles this turn at no AP. Once per battle."
+msgstr "O vento sob as asas: mais %d casas neste turno sem gastar PA. Uma vez por batalha."
+
+msgid "No more of them this battle."
+msgstr "Não há mais nenhum nesta batalha."
+
+msgid "Too heavy to fly."
+msgstr "Pesado demais para voar."
+
+msgid "Nobody next to them is tired."
+msgstr "Ninguém ao seu lado está cansado."
+
+msgid "Set a snare!"
+msgstr "Arma um laço!"
+
+msgid "%s sets a snare."
+msgstr "%s arma um laço."
+
+msgid "Bitter draught!"
+msgstr "Gole amargo!"
+
+msgid "%s gives %s a bitter draught: %d fatigue back."
+msgstr "%s dá a %s um gole amargo: %d de fadiga de volta."
+
+msgid "Plays dead!"
+msgstr "Finge-se de morto!"
+
+msgid "%s drops and lies still."
+msgstr "%s cai e fica imóvel."
+
+msgid "Wind rider!"
+msgstr "Cavaleiro do vento!"
+
+msgid "%s catches the wind: %d more tiles this turn."
+msgstr "%s pega o vento: mais %d casas neste turno."
+
+msgid "In the net: cannot move, %d%% easier to hit"
+msgstr "Na rede: não pode se mover, %d%% mais fácil de acertar"
+
+msgid "Dirt in the eyes: strikes %d%% less surely"
+msgstr "Terra nos olhos: acerta %d%% menos"
+
+msgid "Plays dead: left alone while someone else is near"
+msgstr "Finge-se de morto: deixado em paz enquanto houver outro por perto"
+
+msgid "Cast the net"
+msgstr "Lançar a rede"
+
+msgid "Opens the Cast the net action, once a battle: thrown at an enemy up to 3 tiles away; a hit keeps it from moving on its next turn and makes it 10% easier to hit until then."
+msgstr "Abre a ação Lançar a rede, uma vez por batalha: atirada em um inimigo a até 3 casas; um acerto o impede de se mover no próximo turno e até lá o deixa 10% mais fácil de acertar."
+
+msgid "Dirt in the eyes"
+msgstr "Terra nos olhos"
+
+msgid "Opens the Dirt in the eyes action: an enemy next to them; a hit makes it strike 20% less surely until the end of its next turn."
+msgstr "Abre a ação Terra nos olhos: um inimigo ao seu lado; um acerto o faz acertar 20% menos até o fim do próximo turno."
+
+msgid "Set a snare"
+msgstr "Armar um laço"
+
+msgid "Opens the Set a snare action, twice a battle: on a free tile next to them; the first enemy to step there stops and loses 2 AP."
+msgstr "Abre a ação Armar um laço, duas vezes por batalha: em uma casa livre ao seu lado; o primeiro inimigo que pisar ali para e perde 2 PA."
+
+msgid "Play dead"
+msgstr "Fingir-se de morto"
+
+msgid "Opens the Play dead action, once a battle: until their next turn no enemy strikes at them while it could reach someone else."
+msgstr "Abre a ação Fingir-se de morto, uma vez por batalha: até seu próximo turno nenhum inimigo o ataca enquanto puder alcançar outro."
+
+msgid "Opens the Bitter draught action, once a battle: an ally next to them gets 20 fatigue back."
+msgstr "Abre a ação Gole amargo, uma vez por batalha: um aliado ao seu lado recupera 20 de fadiga."
+
+msgid "Opens the Wind rider action, once a battle: 4 more tiles that turn at no AP, if they can fly."
+msgstr "Abre a ação Cavaleiro do vento, uma vez por batalha: mais 4 casas naquele turno sem gastar PA, se puder voar."
+
+msgid "Net"
+msgstr "Rede"
+
+msgid "Dirt"
+msgstr "Terra"
+
+msgid "Snare"
+msgstr "Laço"
+
+msgid "Draught"
+msgstr "Gole"
+
+msgid "Wind"
+msgstr "Vento"

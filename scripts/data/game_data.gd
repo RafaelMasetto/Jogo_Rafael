@@ -1432,7 +1432,7 @@ const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
 ## whose skills were learned on an older tree gets every point back and draws a new pool (Combatant.reset_skills).
 const POOL_BRANCHES_RANGE := [3, 5]
 const POOL_SUGGESTED_WEIGHT := 3
-const SKILL_TREE_VERSION := 8
+const SKILL_TREE_VERSION := 9
 ## What a skill did to the sheet once and no longer does, undone when a save of an older tree gives the points back:
 ## skill -> [the first tree without it, {stat: amount}] (Combatant.from_dict). Second wind's Health went with step 18f, the
 ## backgrounds' and the dwarves' with 18g.
@@ -1686,12 +1686,11 @@ const SKILLS := {
 	"runs_them_ragged": {"branch": "footwork", "tier": 7, "name": "Runs them ragged", "desc": "A melee blow that misses them costs whoever swung it 1 AP on their next turn."},
 	"seven_league_stride": {"branch": "footwork", "tier": 8, "name": "Seven-league stride", "desc": "Each tile costs them 1 AP instead of 2."},
 	# ---- Background skills: two for each background, in its own branch (step 18g, docs/background_skills.md: settled with the owner
-	# one by one; first guesses). Net caster, Tumbler, Fight dirty, Snare setter, Bitter draught and the winged's Wind rider are the
-	# old ones, until 18g-2 gives them their actions.
+	# one by one; first guesses).
 	"dawn_to_dusk": {"branch": "bg_farmer", "tier": 1, "name": "Dawn to dusk", "desc": "From the fifth round of a battle on, their attacks cost 4 less fatigue."},
 	"harvest_swing": {"branch": "bg_farmer", "tier": 3, "name": "Harvest swing", "desc": "Every attack after the first in the same turn does 2 more damage."},
 	"patient_line": {"branch": "bg_fisherman", "tier": 1, "name": "Patient line", "desc": "After waiting in a round, +10 to hit in that turn."},
-	"net_caster": {"branch": "bg_fisherman", "tier": 3, "name": "Net caster", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
+	"cast_the_net": {"branch": "bg_fisherman", "tier": 3, "name": "Cast the net", "desc": "Opens the Cast the net action, once a battle: thrown at an enemy up to 3 tiles away; a hit keeps it from moving on its next turn and makes it 10% easier to hit until then."},
 	"downwind": {"branch": "bg_hunter", "tier": 1, "name": "Downwind", "desc": "+10 to hit with shots while no enemy is within 3 tiles."},
 	"blood_trail": {"branch": "bg_hunter", "tier": 3, "name": "Blood trail", "desc": "+10 to hit against anyone below half of their Health."},
 	"notch_and_fell": {"branch": "bg_woodcutter", "tier": 1, "name": "Notch and fell", "desc": "+2 damage on an enemy they also hit with their last attack."},
@@ -1707,7 +1706,7 @@ const SKILLS := {
 	"light_fingers": {"branch": "bg_thief", "tier": 1, "name": "Light fingers", "desc": "Whoever they bring down leaves their gear as loot twice as often."},
 	"out_of_the_shadows": {"branch": "bg_thief", "tier": 3, "name": "Out of the shadows", "desc": "+10 to hit and +2 damage against an enemy who has not acted yet this round."},
 	"first_over_the_side": {"branch": "bg_reaver", "tier": 1, "name": "First over the side", "desc": "The first enemy they bring down in a battle steadies every shaken ally."},
-	"fight_dirty": {"branch": "bg_reaver", "tier": 3, "name": "Fight dirty", "desc": "Their blows ignore 1 point of armor.", "mods": {"pierce": 1}},
+	"dirt_in_the_eyes": {"branch": "bg_reaver", "tier": 3, "name": "Dirt in the eyes", "desc": "Opens the Dirt in the eyes action: an enemy next to them; a hit makes it strike 20% less surely until the end of its next turn."},
 	"run_for_it": {"branch": "bg_turncloak", "tier": 1, "name": "Run for it", "desc": "While fleeing nobody gets a free attack on them, and when they stop they are steady at once, not shaken."},
 	"knows_both_banners": {"branch": "bg_turncloak", "tier": 3, "name": "Knows both banners", "desc": "+8 to hit against bandits and others of the free peoples, +3 against everyone else."},
 	"raises_the_alarm": {"branch": "bg_watchman", "tier": 1, "name": "Raises the alarm", "desc": "In the first round of a battle, every ally gets +10 Initiative."},
@@ -1725,7 +1724,7 @@ const SKILLS := {
 	"plays_to_the_crowd": {"branch": "bg_fair_champion", "tier": 1, "name": "Plays to the crowd", "desc": "When they bring an enemy down, allies within 3 tiles get 5 fatigue back."},
 	"iron_chin": {"branch": "bg_fair_champion", "tier": 3, "name": "Iron chin", "desc": "Whatever takes AP from them takes 1 at most."},
 	"hard_to_see": {"branch": "bg_trapper", "tier": 1, "name": "Hard to see", "desc": "Shots from more than 3 tiles away hit them 10% less often."},
-	"snare_setter": {"branch": "bg_trapper", "tier": 3, "name": "Snare setter", "desc": "Their free attacks hit 10% more often.", "mods": {"free_hit": 10}},
+	"set_a_snare": {"branch": "bg_trapper", "tier": 3, "name": "Set a snare", "desc": "Opens the Set a snare action, twice a battle: on a free tile next to them; the first enemy to step there stops and loses 2 AP."},
 	"keeps_them_moving": {"branch": "bg_drover", "tier": 1, "name": "Keeps them moving", "desc": "Allies who start their turn next to them move the first tile free."},
 	"circle_the_wagons": {"branch": "bg_drover", "tier": 3, "name": "Circle the wagons", "desc": "In the first two rounds of a battle, allies next to them get +10 Ranged Def."},
 	"slow_fire": {"branch": "bg_charcoal_burner", "tier": 1, "name": "Slow fire", "desc": "Catch breath gives them 10 more fatigue back."},
@@ -1745,8 +1744,8 @@ const SKILLS := {
 	"between_fire_and_sun": {"branch": "bg_salt_boiler", "tier": 1, "name": "Between fire and sun", "desc": "Fatigue takes nothing off their Initiative."},
 	"salt_in_the_wound": {"branch": "bg_salt_boiler", "tier": 3, "name": "Salt in the wound", "desc": "An enemy they hit cannot be healed or get any fatigue back until the end of its next turn."},
 	"stage_feint": {"branch": "bg_mummer", "tier": 1, "name": "Stage feint", "desc": "The first blow at them between their turns hits 15% less often."},
-	"tumbler": {"branch": "bg_mummer", "tier": 3, "name": "Tumbler", "desc": "+10 Initiative.", "mods": {"initiative": 10}},
-	"bitter_draught": {"branch": "bg_herbalist", "tier": 1, "name": "Bitter draught", "desc": "+10 Resolve.", "mods": {"resolve": 10}},
+	"play_dead": {"branch": "bg_mummer", "tier": 3, "name": "Play dead", "desc": "Opens the Play dead action, once a battle: until their next turn no enemy strikes at them while it could reach someone else."},
+	"bitter_draught": {"branch": "bg_herbalist", "tier": 1, "name": "Bitter draught", "desc": "Opens the Bitter draught action, once a battle: an ally next to them gets 20 fatigue back."},
 	"nightshade": {"branch": "bg_herbalist", "tier": 3, "name": "Nightshade on the blade", "desc": "Their weapon's hits poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."},
 	# ---- Race skills: three for each playable race, in its own branch
 	"adaptable": {"branch": "race_human", "tier": 1, "name": "Adaptable", "desc": "What they do in battle teaches them half again as much (practice)."},
@@ -1763,7 +1762,7 @@ const SKILLS := {
 	"trample": {"branch": "race_centaur", "tier": 5, "name": "Trample", "desc": "Once a turn, a melee hit after moving 3 tiles or more pushes the target one tile back, and they take its tile."},
 	"hawks_patience": {"branch": "race_winged", "tier": 1, "name": "Hawk's patience", "desc": "Perched on a rock, a fence or crates, +10 Ranged Def. and +5 to hit."},
 	"diving_strike": {"branch": "race_winged", "tier": 3, "name": "Diving strike", "desc": "+4 damage with the first attack after flying over a tree, a rock or a person in the same turn."},
-	"wind_rider": {"branch": "race_winged", "tier": 5, "name": "Wind rider", "desc": "+10 Ranged Def.", "mods": {"ranged_defense": 10}},
+	"wind_rider": {"branch": "race_winged", "tier": 5, "name": "Wind rider", "desc": "Opens the Wind rider action, once a battle: 4 more tiles that turn at no AP, if they can fly."},
 }
 ## The skill "mods" the rules know (a test checks every skill uses only these).
 const SKILL_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
@@ -1908,6 +1907,14 @@ const ACTIONS := {
 	# Step 19c: open to everyone, at any time of their turn, also when exhausted: it ends the turn and gives back
 	# CATCH_BREATH_RECOVERY fatigue at once; each enemy next to them gets a free attack first (the owner, 2026-12-11).
 	# Its picture is not painted yet (a Gemini prompt to write): until then its button shows its name.
+	# The backgrounds' and the winged's (step 18g-2), each opened by the skill of the same id. "thrown": an enemy within NET_RANGE in
+	# plain sight, whatever the weapon; "uses": how many times a battle. They borrow their branch's picture until theirs is painted.
+	"cast_the_net": {"name": "Cast the net", "short": "Net", "kind": "attack", "reach": "thrown", "ap": 4, "no_damage": true, "on_hit": "net", "once": true, "fatigue": 8, "icon": "bg_fisherman"},
+	"dirt_in_the_eyes": {"name": "Dirt in the eyes", "short": "Dirt", "kind": "attack", "reach": "adjacent", "ap": 2, "no_damage": true, "on_hit": "dirt", "cooldown": 2, "fatigue": 5, "icon": "bg_reaver"},
+	"set_a_snare": {"name": "Set a snare", "short": "Snare", "kind": "step", "ap": 3, "uses": 2, "cooldown": 1, "fatigue": 6, "icon": "bg_trapper"},
+	"bitter_draught": {"name": "Bitter draught", "short": "Draught", "kind": "ally", "ap": 3, "once": true, "fatigue": 5, "icon": "bg_herbalist"},
+	"play_dead": {"name": "Play dead", "short": "Play dead", "kind": "guard", "ap": 3, "once": true, "fatigue": 0, "icon": "bg_mummer"},
+	"wind_rider": {"name": "Wind rider", "short": "Wind", "kind": "guard", "ap": 0, "once": true, "fatigue": 0, "icon": "race_winged"},
 	"catch_breath": {"name": "Catch breath", "short": "Breathe", "kind": "rest", "ap": 0, "fatigue": 0, "icon": "catch_breath"},
 }
 ## Step 19c: the action everyone has (Combatant.action_ids puts it last).
@@ -1930,7 +1937,8 @@ const SHIELD_ACTIONS := ["shield_wall", "shield_shove"]
 ## Skills that give an action, whose id they share: the free hand's (step 18c), the Whirl of steel (18d), the roles'
 ## (18e) and War cry.
 const SKILL_ACTIONS := ["by_the_collar", "false_blow", "whirl_of_steel", "slip_past", "trade_places", "call_them_out",
-	"heels_in_the_mud", "bind_the_wound", "sound_the_horn", "war_cry"]
+	"heels_in_the_mud", "bind_the_wound", "sound_the_horn", "war_cry",
+	"cast_the_net", "dirt_in_the_eyes", "set_a_snare", "bitter_draught", "play_dead", "wind_rider"]  # (these six: step 18g-2)
 ## Step 12f's technique skills, gone with step 17a (their actions came to the gear): whoever had learned one gets
 ## its skill point back when the save loads (Combatant.from_dict).
 const RETIRED_SKILLS := ["aimed_shot", "shield_bash", "wide_swing"]
@@ -2038,6 +2046,13 @@ const TRAMPLE_TILES := 3
 const LITANY_RANGE := 3
 const HEAD_GOLD := 5
 const ADAPTABLE_PRACTICE := 1.5
+## Step 18g-2, the new actions (first guesses).
+const NET_RANGE := 3
+const NETTED_HIT := 10
+const DIRT_LESS := 20
+const SNARE_AP := 2
+const DRAUGHT_FATIGUE := 20
+const WIND_TILES := 4
 
 ## Fraction of the price the market pays when buying one of your items.
 const SELL_FACTOR := 0.5

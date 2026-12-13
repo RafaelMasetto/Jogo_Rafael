@@ -291,6 +291,33 @@ func add_dropped(c: Vector2i, tex: Texture2D, art_scale: float, facing: float) -
 	queue_redraw()
 
 
+## Step 18g-2: the snares set on the field: tile -> the team (GameData.TEAM_*) that set it.
+var snares := {}
+
+
+func set_snare(c: Vector2i, team: int) -> void:
+	snares[c] = team
+	queue_redraw()
+
+
+func clear_snare(c: Vector2i) -> void:
+	snares.erase(c)
+	queue_redraw()
+
+
+## A loop of cord on the ground, with its peg: pale for the company's, reddish for the enemy's.
+func _draw_snares() -> void:
+	for c in snares:
+		var at := cell_rect(c).get_center() + Vector2(0, 10)
+		var cord := Color(0.86, 0.78, 0.55) if snares[c] == GameData.TEAM_PLAYER else Color(0.9, 0.45, 0.35)
+		draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
+		draw_arc(Vector2.ZERO, 15.0, 0.0, TAU, 24, Color(0.1, 0.07, 0.05, 0.85), 5.0)
+		draw_arc(Vector2.ZERO, 15.0, 0.0, TAU, 24, cord, 2.5)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		draw_line(at + Vector2(15, 0), at + Vector2(22, -12), Color(0.1, 0.07, 0.05, 0.85), 5.0)
+		draw_line(at + Vector2(15, 0), at + Vector2(22, -12), cord, 2.5)
+
+
 func _count_marks(kind: String) -> int:
 	return marks.filter(func(m): return m["kind"] == kind).size()
 
@@ -633,6 +660,7 @@ func _draw() -> void:
 	_draw_ready_ground()
 	_draw_pieces()
 	_draw_marks()
+	_draw_snares()
 
 	var line := Color(0, 0, 0, 0.16)
 	for x in width + 1:

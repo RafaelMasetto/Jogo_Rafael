@@ -51,6 +51,7 @@ func _ready() -> void:
 	_test_role_turns()
 	_test_origin_skills()
 	_test_origin_turns()
+	_test_origin_actions()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -2788,3 +2789,76 @@ func _test_origin_turns() -> void:
 	# From two tiles away, a push is still one tile.
 	u.cell = Vector2i(3, 3)
 	_check(b.push_cell(u, foe) == Vector2i(6, 3), "one tile back, from two tiles away too")
+
+
+## Step 18g-2: the backgrounds' new actions and the Wind rider: who each is for, what stops it, what it changes, and when the AI uses
+## it (what they do is played in the battle input test).
+func _test_origin_actions() -> void:
+	var ids := ["cast_the_net", "dirt_in_the_eyes", "set_a_snare", "bitter_draught", "play_dead", "wind_rider"]
+	var b := _make_battle([Vector2i(4, 2)])
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword", ids)
+	var mate := _armed(b, GameData.TEAM_PLAYER, Vector2i(3, 3), "sword")
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(7, 3), "sword")
+	for id in ids:
+		_check(GameData.SKILLS.has(id) and u.data.action_ids().has(id) and b.action_desc(u, id).length() > 30, "%s: a skill, an action and its words" % id)
+		_check(not mate.data.action_ids().has(id) and b.ability_block_reason(mate, id).contains(GameData.skill_name(id)), "%s: only with its skill" % id)
+	# The net: three tiles, in plain sight, whatever the weapon.
+	_check(b.ability_targets(u, "cast_the_net") == [foe], "the net reaches three tiles")
+	b.grid.blocked[Vector2i(5, 3)] = true
+	b.grid.obstacles[Vector2i(5, 3)] = "rock"
+	_check(b.ability_targets(u, "cast_the_net").is_empty(), "not through a rock")
+	b.grid.blocked.erase(Vector2i(5, 3))
+	b.grid.obstacles.erase(Vector2i(5, 3))
+	foe.cell = Vector2i(8, 3)
+	_check(b.ability_targets(u, "cast_the_net").is_empty(), "nor four tiles")
+	foe.cell = Vector2i(5, 3)
+	var plain := b.hit_chance(mate, foe, mate.cell)
+	foe.netted = true
+	_check(b.hit_chance(mate, foe, mate.cell) == plain + 10, "in the net: an easy mark for everyone")
+	foe.netted = false
+	var struck := b.hit_chance(foe, u, foe.cell)
+	foe.blinded = true
+	_check(b.hit_chance(foe, u, foe.cell) == struck - 20, "dirt in the eyes: 20% less sure")
+	foe.netted = true
+	b._end_origin_turn(foe)
+	_check(not foe.blinded and not foe.netted, "until the end of their turn")
+	# The snare: free tiles with none yet, twice.
+	_check(_sorted(b.pick_cells(u, "set_a_snare")) == [Vector2i(4, 4)], "a snare on a free tile beside them (%s)" % str(b.pick_cells(u, "set_a_snare")))
+	b.grid.snares[Vector2i(4, 4)] = GameData.TEAM_PLAYER
+	_check(b.pick_cells(u, "set_a_snare").is_empty(), "one to a tile")
+	_check(b._snare_line(foe, [Vector2i(5, 4), Vector2i(4, 4)]) != "" and b._snare_line(u, [Vector2i(4, 4)]) == "", "the enemy's warns, their own does not")
+	b.grid.snares.clear()
+	_check(b.uses_left(u, "set_a_snare") == 2, "two a battle")
+	u.spent = ["set_a_snare", "set_a_snare"]
+	_check(b.ability_block_reason(u, "set_a_snare") == "No more of them this battle.", "and no more")
+	u.spent = []
+	# The draught: the tired beside them.
+	_check(b.ability_targets(u, "bitter_draught").is_empty() and b.ability_block_reason(u, "bitter_draught") == "Nobody next to them is tired.", "nobody tired: no draught")
+	mate.fatigue = 30
+	_check(b.ability_targets(u, "bitter_draught") == [mate] and b._friend_tooltip(u, "bitter_draught", mate).contains("20 fatigue back"), "the tired friend")
+	mate.salted = true
+	_check(b.ability_targets(u, "bitter_draught").is_empty(), "not with salt in the wound")
+	mate.salted = false
+	# Playing dead: left alone while someone else is near; no hold on anyone.
+	u.playing_dead = true
+	_check(not b.may_strike(foe, u) and b.may_strike(foe, mate) and not b.ability_targets(foe, "slash").has(u), "left alone while a friend is near")
+	_check(not b.exerts_zoc(u), "and they hold nobody")
+	_check(b._attack_tooltip(foe, u).contains("as if dead"), "the tooltip says why")
+	mate.cell = Vector2i(0, 7)
+	foe.cell = Vector2i(5, 3)
+	foe.rooted = true
+	_check(b.may_strike(foe, u), "nobody else near enough: struck like anyone")
+	foe.rooted = false
+	u.playing_dead = false
+	mate.cell = Vector2i(3, 3)
+	# The wind: only for who can fly.
+	_check(b.ability_block_reason(u, "wind_rider") == "Too heavy to fly.", "the wind lifts nobody without wings")
+	u.data.traits = ["flight"]
+	_check(b.can_use_ability(u, "wind_rider") and b.ability_ap(u, "wind_rider") == 0, "the winged, for no AP")
+	u.data.traits = []
+	# The AI.
+	var ai := BattleAI.new(b)
+	_check(ai.action_score(u, foe, "dirt_in_the_eyes") > 0.0 and ai.action_score(u, foe, "cast_the_net") > 0.0, "the AI sees what dirt and a net are worth")
+	foe.blinded = true
+	foe.rooted = true
+	_check(is_zero_approx(ai.action_score(u, foe, "dirt_in_the_eyes")) and is_zero_approx(ai.action_score(u, foe, "cast_the_net")), "and nothing twice")

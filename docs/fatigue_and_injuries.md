@@ -226,6 +226,11 @@ The owner's ask: with armor as a second health, weapons and shields get durabili
   Nothing wore out or broke within one battle in 18 autoplay battles: the wear tells across battles left unmended.
 - **Mended** like armor: a little each day on the road, faster in camp, at once and for gold at a smith. Loot comes worn.
 
+**As built in 20a-3** (2026-12-13): the table as drafted, with these readings: *Spread the blow* is "once a battle, a blow that
+would break the armor leaves it 1 point" until 20b gives the head its own layer; *Rings that turn* takes swords and axes for
+cuts until 20b's damage kinds; *Iron hide* is 15% more of the pieces' points; *Only a scratch* halves the wear too. New pieces:
+thick tunic (light, 3 points, fatigue 0, price 15), scale coat (medium, 20, 9, 160), coat of plates (heavy, 40, 16, 340).
+
 The old question was whether *Soft marks* (bows, against light) and *Heavy bolts* (crossbows, against heavy) count medium, half each in this
 draft (answered above); which backgrounds lean to Medium (the free lance wears mail; the woodcutter, the miller, the blacksmith and the
 tunnel-digger lean to Heavy today, in clothes that are light); a new branch makes 21, and old saves get the points back and a new pool, as in

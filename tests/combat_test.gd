@@ -54,6 +54,7 @@ func _ready() -> void:
 	_test_origin_actions()
 	_test_enemies_grow()
 	_test_armor_wears()
+	_test_armor_branches()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -432,7 +433,13 @@ func _test_skill_tree_in_battle() -> void:
 
 	# Unyielding: Resolve for morale checks in heavy armor.
 	hero.data.skills.append("unyielding")
-	_check(hero.data.current_resolve() == hero.data.resolve + 10, "unyielding: +10 Resolve in chainmail")
+	hero.data.set_gear("chest", "plate_armor")
+	_check(hero.data.current_resolve() == hero.data.resolve + 10, "unyielding: +10 Resolve in plate")
+	hero.data.set_gear("chest", "chainmail")
+	_check(hero.data.current_resolve() == hero.data.resolve, "... not in chainmail, medium armor since 20a-3")
+	hero.data.skills.append("at_home_in_anything")
+	_check(hero.data.current_resolve() == hero.data.resolve + 10, "at home in anything: in medium armor the heavy skills work too")
+	hero.data.skills.erase("at_home_in_anything")
 	hero.data.set_gear("chest", "")
 	_check(hero.data.current_resolve() == hero.data.resolve, "unyielding does nothing without heavy armor")
 	hero.data.skills = []
@@ -476,7 +483,13 @@ func _test_skills() -> void:
 	var heavy := Combatant.create("swordsman", _rng, false)
 	heavy.traits = []  # no Quick or Slow
 	heavy.skills.append("broad_back")
-	_check(heavy.fatigue_penalty() == heavy.gear_fatigue() - 6, "broad back: chainmail (12) takes only 6 off the fatigue pool")
+	heavy.set_gear("chest", "plate_armor")  # (chainmail is medium since 20a-3)
+	_check(heavy.fatigue_penalty() == heavy.gear_fatigue() - 11, "broad back: plate (22) takes only 11 off the fatigue pool")
+	heavy.skills = ["second_skin"]
+	heavy.set_gear("chest", "chainmail")
+	_check(heavy.fatigue_penalty() == heavy.gear_fatigue() - 4, "second skin: chainmail (12) takes a third less (20a-3)")
+	heavy.skills = ["broad_back"]
+	heavy.set_gear("chest", "plate_armor")
 	heavy.set_gear("chest", "leather_armor")
 	_check(heavy.fatigue_penalty() == heavy.gear_fatigue(), "broad back does nothing in light armor")
 
@@ -1920,6 +1933,60 @@ func _test_armor_wears() -> void:
 	Game.stash_wear = kept_wear
 
 
+## Step 20a-3: the three armor branches' rules (what happens during a hit is played out in the battle input test).
+func _test_armor_branches() -> void:
+	var b := _make_battle()
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	for slot in ["legs", "feet"]:
+		foe.data.set_gear(slot, "")
+	_check(GameData.item("scale_coat")["type"] == "medium" and GameData.item("chainmail")["type"] == "medium" and GameData.item("coat_of_plates")["type"] == "heavy"
+		and int(GameData.item("tunic")["fatigue"]) == 0, "a scale coat and chainmail are medium, a coat of plates heavy, a tunic weighs nothing")
+	_check(GameData.item_summary("scale_coat").begins_with("medium armor"), "the summary says medium")
+	# Light: not yet touched, hard to pin.
+	foe.data.skills = ["not_yet_touched", "hard_to_pin"]
+	_check(foe.role_defenses(false).has(["not_yet_touched", GameData.UNTOUCHED_DEFENSE]), "not yet touched: +5 Defense until the first hit")
+	foe.touched = true
+	_check(not foe.role_defenses(false).has(["not_yet_touched", GameData.UNTOUCHED_DEFENSE]), "... and none after it")
+	var mate := _armed(b, GameData.TEAM_PLAYER, Vector2i(5, 2), "sword")
+	_check(b.surround_bonus(u, foe) == 5, "hard to pin: half the surrounding bonus (%d)" % b.surround_bonus(u, foe))
+	b.units.erase(mate)
+	# Medium: well oiled, rings that turn.
+	foe.data.set_gear("chest", "chainmail")
+	foe.data.skills = []
+	var plain := b.armor_split(u, foe, 20)
+	foe.data.skills = ["well_oiled"]
+	_check(b.armor_split(u, foe, 20).y < plain.y, "well oiled: the armor wears a quarter less (%s against %s)" % [b.armor_split(u, foe, 20), plain])
+	foe.data.skills = ["rings_that_turn"]
+	_check(b.armor_split(u, foe, 20).x < plain.x, "rings that turn: a sword lets less through")
+	u.data.set_gear("right_hand", "club")
+	var club := b.armor_split(u, foe, 20)
+	foe.data.skills = []
+	_check(b.armor_split(u, foe, 20) == club, "... a club as much as ever")
+	u.data.set_gear("right_hand", "sword")
+	# Heavy: no gap to find, arrows glance off, the last plate, rooted.
+	foe.data.set_gear("chest", "plate_armor")
+	foe.data.skills = ["no_gap_to_find"]
+	_check(b.armor_split(u, foe, 20, "find_the_gap").x < 20 and b.armor_split(u, foe, 20, "find_the_gap").y > 0, "no gap to find: only half goes through")
+	foe.data.skills = []
+	u.data.set_gear("right_hand", "bow")
+	var shot := b.damage_range(u, foe)
+	foe.data.skills = ["arrows_glance_off"]
+	_check(b.damage_range(u, foe).y < shot.y, "arrows glance off a man in plate")
+	u.data.set_gear("right_hand", "greatsword")
+	foe.data.skills = ["the_last_plate"]
+	foe.data.max_hp = 40
+	foe.data.hp = 40
+	_check(b._blow_outcome(u, foe, 200).x == 10, "the last plate: no hit takes more than a quarter of the Health (%s)" % b._blow_outcome(u, foe, 200))
+	foe.armor_lost = foe.armor_max()
+	_check(b._blow_outcome(u, foe, 200).x > 10, "... once the armor is below half")
+	foe.armor_lost = 0
+	foe.data.skills = ["rooted"]
+	_check(b.immovable(foe), "rooted: nothing moves them in plate")
+	foe.data.set_gear("chest", "chainmail")
+	_check(not b.immovable(foe), "... not in mail")
+
+
 # ------------------------------------------------------------------ the AI and balance (step 18h)
 
 ## Stronger warbands' people are born higher and learn more; some carry a second weapon, with the skill for it; the AI
@@ -2048,7 +2115,7 @@ func _test_weapon_branches() -> void:
 	u.data.skills = []
 	var heavy := b.damage_range(u, foe)
 	u.data.skills = ["soft_marks", "heavy_bolts"]
-	_check(b.damage_range(u, foe) == heavy, "soft marks: nothing against chainmail")
+	_check(b.damage_range(u, foe).y > heavy.y, "soft marks (20a-3): more damage with a bow, armor or not")
 	foe.data.set_gear("chest", "")
 	u.data.skills = []
 	var light := b.damage_range(u, foe)

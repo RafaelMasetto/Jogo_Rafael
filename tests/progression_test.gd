@@ -93,16 +93,16 @@ func _test_skill_tree() -> void:
 		_check(GameData.SKILL_TIER_LEVELS == [2, 3, 4, 5, 6, 7, 9, 11], "eight tiers, at levels 2, 3, 4, 5, 6, 7, 9 and 11 (18a)")
 		for tier in range(1, GameData.SKILL_TIER_LEVELS.size() + 1):
 			var found: Array = GameData.SKILLS.keys().filter(func(id): return GameData.SKILLS[id]["branch"] == branch and int(GameData.SKILLS[id]["tier"]) == tier)
-			# The weapon types' (18b), the fighting styles' (18c) and the roles' (18f) have a skill at each of the eight tiers. The
-			# others keep the levels of before (2, 4, 6): tiers 1, 3 and 5. A background's branch has two (tiers 1 and 3).
-			var wanted := 1 if [1, 3, 5].has(tier) or ["weapons", "styles", "roles"].has(info["group"]) else 0
+			# The weapon types' (18b), the fighting styles' (18c), the roles' (18f) and the armor's (20a-3) have a skill at each of the
+			# eight tiers. The others keep the levels of before (2, 4, 6): tiers 1, 3 and 5. A background's branch has two (tiers 1 and 3).
+			var wanted := 1 if [1, 3, 5].has(tier) or ["weapons", "styles", "roles", "armor"].has(info["group"]) else 0
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]
 		for when in families:
-			_check(when == "" or ["light", "heavy", "shield", "two_handed", "free_hand", "two_weapons"].has(when) or GameData.WEAPON_FAMILIES.has(when), "branch %s: known rule %s" % [branch, when])
+			_check(when == "" or ["light", "medium", "heavy", "shield", "two_handed", "free_hand", "two_weapons"].has(when) or GameData.WEAPON_FAMILIES.has(when), "branch %s: known rule %s" % [branch, when])
 	for id in GameData.SKILLS:
 		var t: Dictionary = GameData.SKILLS[id]
 		_check(GameData.SKILL_BRANCHES.has(t["branch"]), "skill %s is in a known branch" % id)
@@ -154,9 +154,13 @@ func _test_skill_tree() -> void:
 	s.set_gear("chest", "chainmail")
 	var armor := s.total_armor()
 	_check(s.skill_active("true_edge") and s.skill_mod("hit") == 5 and s.skill_mod("defense") == 0, "with a sword in chainmail: True edge works, dodge adds no Defense")
-	_check(s.skill_mod("armor") == 15 and not s.skill_active("dodge"), "iron hide works in chainmail, dodge doesn't")
+	var pieces := func(): return s.equipment.values().reduce(func(sum, id): return sum + int(GameData.item(id).get("armor", 0)), 0)
+	_check(not s.knows("iron_hide") and armor == pieces.call() + s.skill_mod("armor") and s.armor_type() == "medium", "chainmail is medium armor now (20a-3): no iron hide")
+	s.set_gear("chest", "plate_armor")
+	_check(s.knows("iron_hide") and not s.skill_active("dodge") and s.total_armor() == roundi(pieces.call() * GameData.IRON_HIDE_SHARE) + s.skill_mod("armor"),
+		"iron hide works in plate: 15%% more points (%d), dodge doesn't" % s.total_armor())
 	s.set_gear("chest", "leather_armor")
-	_check(s.total_armor() == armor - 28 + 12 - 15, "leather: 12 armor points and no iron hide")
+	_check(s.total_armor() == pieces.call() + s.skill_mod("armor"), "leather: no iron hide")
 	_check(s.skill_mod("defense") == 5 and s.skill_mod("ranged_defense") == 5, "leather: dodge adds its Defense")
 	_check(s.current_initiative() == s.initiative + 15, "quick reflexes: +15 Initiative in light armor")
 	s.unequip("chest")

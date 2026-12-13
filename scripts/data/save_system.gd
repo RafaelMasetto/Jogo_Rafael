@@ -81,7 +81,9 @@ extends RefCounted
 ## v40: the backgrounds' new actions and the Wind rider (step 18g-2, GameData.SKILL_TREE_VERSION 9): the same.
 ## v41: armor that wears down (step 20a-1): each fighter's "armor_wear" (slot -> armor points lost) and the stash's
 ## "stash_wear" (item id -> the points lost of each worn copy); older saves' pieces are whole.
-const SAVE_VERSION := 41
+## v42: the armor branches of eight tiers and Medium armor (step 20a-3, GameData.SKILL_TREE_VERSION 10): every point back and a
+## new pool, as with the trees before.
+const SAVE_VERSION := 42
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

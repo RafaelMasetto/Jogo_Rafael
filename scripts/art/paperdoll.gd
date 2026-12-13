@@ -43,6 +43,9 @@ const BODY_ART := {
 		"leather_armor": [["top-gambeson", "leather"]],
 		"chainmail": [["top-gambeson", "mail"]],
 		"plate_armor": [["top-gambeson", "plate"]],
+		"tunic": [["top-gambeson", "leather"]],  # step 20a-3: borrowed until they have art
+		"scale_coat": [["top-gambeson", "iron"]],
+		"coat_of_plates": [["top-gambeson", "mail_dark"]],
 	},
 	"orc": {
 		"hide_leggings": [["bottoms-orc-hide-leggings", ""]],
@@ -54,6 +57,9 @@ const BODY_ART := {
 		"leather_armor": [["top-orc-bone-armor", ""]],
 		"chainmail": [["top-orc-bone-armor", "iron"]],
 		"plate_armor": [["top-orc-bone-armor", "plate"]],
+		"tunic": [["top-orc-bone-armor", ""]],
+		"scale_coat": [["top-orc-bone-armor", "iron"]],
+		"coat_of_plates": [["top-orc-bone-armor", "plate"]],
 	},
 	"goblin": {
 		"patched_trousers": [["bottoms-goblin-patched-trousers", ""]],
@@ -65,6 +71,9 @@ const BODY_ART := {
 		"leather_armor": [["top-goblin-patched-jerkin", ""]],
 		"chainmail": [["top-goblin-patched-jerkin", "iron"]],
 		"plate_armor": [["top-goblin-patched-jerkin", "plate"]],
+		"tunic": [["top-goblin-patched-jerkin", ""]],
+		"scale_coat": [["top-goblin-patched-jerkin", "iron"]],
+		"coat_of_plates": [["top-goblin-patched-jerkin", "plate"]],
 	},
 	"skeleton": {
 		"grave_rags": [["bottoms-tattered-cloth-loincloth", ""], ["arms-worn-leather-arm-bindings", ""]],
@@ -76,6 +85,9 @@ const BODY_ART := {
 		"leather_armor": [["top-rusty-chainmail-shirt", ""]],
 		"chainmail": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
 		"plate_armor": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
+		"tunic": [["top-rusty-chainmail-shirt", ""]],
+		"scale_coat": [["top-rusty-chainmail-shirt", ""]],
+		"coat_of_plates": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
 	},
 	"draugr": {
 		"grave_rags": [["bottoms-draugr-tattered-trousers", ""]],
@@ -87,6 +99,9 @@ const BODY_ART := {
 		"leather_armor": [["top-draugr-rusted-mail", ""]],
 		"chainmail": [["top-draugr-rusted-mail", ""]],
 		"plate_armor": [["top-draugr-rusted-mail", ""]],
+		"tunic": [["top-draugr-rusted-mail", ""]],
+		"scale_coat": [["top-draugr-rusted-mail", ""]],
+		"coat_of_plates": [["top-draugr-rusted-mail", ""]],
 	},
 }
 ## Headwear, by the helmet's "look" (GameData.ARMORS): [layer, tint]. Missing = drawn bare-headed.

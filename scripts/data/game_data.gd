@@ -460,11 +460,14 @@ const WEAPONS := {
 ## taken off the damage received. "fatigue" (step 19b, was "weight") lowers the wearer's fatigue pool (see
 ## Combatant.max_fatigue); weapons have one too; accessories never do. It no longer lowers Initiative.
 ## "look" is the helmet's appearance (see PixelArt.unit_texture).
-## Body armor "type": "light" or "heavy", for the skill tree (no body armor counts as light).
+## Body armor "type": "light", "medium" (step 20a-3) or "heavy", for the skill tree (no body armor counts as light).
 const ARMORS := {
+	"tunic": {"slot": "chest", "name": "Thick tunic", "type": "light", "armor": 3, "fatigue": 0, "price": 15},  # step 20a-3: simple clothing
 	"gambeson": {"slot": "chest", "name": "Padded gambeson", "type": "light", "armor": 6, "fatigue": 2, "price": 40},
 	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 12, "fatigue": 6, "price": 100},
-	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "heavy", "armor": 28, "fatigue": 12, "price": 230},
+	"scale_coat": {"slot": "chest", "name": "Scale coat", "type": "medium", "armor": 20, "fatigue": 9, "price": 160},  # step 20a-3
+	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "medium", "armor": 28, "fatigue": 12, "price": 230},
+	"coat_of_plates": {"slot": "chest", "name": "Coat of plates", "type": "heavy", "armor": 40, "fatigue": 16, "price": 340},  # step 20a-3
 	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 55, "fatigue": 22, "price": 480},
 	"hood": {"slot": "head", "name": "Hood", "armor": 2, "fatigue": 0, "price": 10, "look": "hood"},
 	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 8, "fatigue": 3, "price": 80, "look": "helmet"},
@@ -521,7 +524,8 @@ const BODY_TYPES := {
 ## Better version of each item: strong warbands sometimes show up with it.
 const UPGRADES := {
 	"sword": "broadsword", "spear": "war_spear", "axe": "war_axe", "woodcutter_axe": "war_axe", "bow": "longbow",
-	"gambeson": "leather_armor", "leather_armor": "chainmail", "chainmail": "plate_armor",
+	"tunic": "gambeson", "gambeson": "leather_armor", "leather_armor": "chainmail", "chainmail": "plate_armor",
+	"scale_coat": "chainmail", "coat_of_plates": "plate_armor",
 	"hood": "helmet", "helmet": "closed_helmet",
 	"wooden_shield": "reinforced_shield",
 	"wool_trousers": "leather_leggings", "hide_leggings": "leather_leggings", "patched_trousers": "leather_leggings",
@@ -1449,6 +1453,19 @@ const SHIELD_MISS_WEAR := 1
 const WALL_MISS_WEAR := 2
 const WORN_WEAPON_DAMAGE := 0.75
 
+## Step 20a-3, the armor branches' numbers (first guesses): Not yet touched's Defense, Only a scratch's margin and share, Well
+## oiled's wear, Rings that turn's through less, Iron hide's points, Like hitting an anvil's fatigue, Arrows glance off's share,
+## The last plate's most a hit takes (of the Health).
+const UNTOUCHED_DEFENSE := 5
+const SCRATCH_MARGIN := 10
+const SCRATCH_SHARE := 0.5
+const OILED_WEAR := 0.75
+const RINGS_LESS := 0.10
+const IRON_HIDE_SHARE := 1.15
+const ANVIL_FATIGUE := 4
+const GLANCE_SHARE := 2.0 / 3.0
+const LAST_PLATE_MOST := 0.25
+
 ## Skill tree: skill points come with the levels (gives_skill_point). Skills sit in branches of up to 8 tiers
 ## (step 18a); a tier opens at its level in SKILL_TIER_LEVELS, and nothing else gates it (step 12d). The weapon types'
 ## branches (step 18b), the fighting styles' (18c, 18d) and the roles' (18f) have all eight; the two armors', the
@@ -1466,7 +1483,7 @@ const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
 ## whose skills were learned on an older tree gets every point back and draws a new pool (Combatant.reset_skills).
 const POOL_BRANCHES_RANGE := [3, 5]
 const POOL_SUGGESTED_WEIGHT := 3
-const SKILL_TREE_VERSION := 9
+const SKILL_TREE_VERSION := 10
 ## What a skill did to the sheet once and no longer does, undone when a save of an older tree gives the points back:
 ## skill -> [the first tree without it, {stat: amount}] (Combatant.from_dict). Second wind's Health went with step 18f, the
 ## backgrounds' and the dwarves' with 18g.
@@ -1487,8 +1504,9 @@ const SKILL_BRANCHES := {
 	"two_handed": {"name": "Two-handed", "group": "styles", "when": "two_handed", "hint": "Works while wielding a two-handed melee weapon (not a bow or a crossbow)."},
 	"duelist": {"name": "Free hand", "group": "styles", "when": "free_hand", "hint": "A one-handed weapon and nothing in the other hand: all for the attack. Works while wielding a one-handed melee weapon with no shield."},
 	"two_weapons": {"name": "Two weapons", "group": "styles", "when": "two_weapons", "icon": "parry", "hint": "Any skill of this branch teaches them to carry a one-handed weapon in the left hand too: its actions join the battle bar. Works while holding two weapons."},
-	"light_armor": {"name": "Light armor", "group": "armor", "when": "light", "hint": "Works in a gambeson, in leather or with no body armor."},
-	"heavy_armor": {"name": "Heavy armor", "group": "armor", "when": "heavy", "hint": "Works in chainmail or plate."},
+	"light_armor": {"name": "Light armor", "group": "armor", "when": "light", "hint": "Works in a tunic, a gambeson, in leather or with no body armor."},
+	"medium_armor": {"name": "Medium armor", "group": "armor", "when": "medium", "icon": "heavy_armor", "hint": "Works in a scale coat or chainmail."},
+	"heavy_armor": {"name": "Heavy armor", "group": "armor", "when": "heavy", "hint": "Works in a coat of plates or plate."},
 	"vanguard": {"name": "Vanguard", "group": "roles", "when": "", "hint": "The front line: takes the blows and holds the enemy. Always works."},
 	"skirmisher": {"name": "Skirmisher", "group": "roles", "when": "", "hint": "Hits where it hurts and slips away. Always works."},
 	"veteran": {"name": "Veteran", "group": "roles", "when": "", "hint": "Experience and nerve; leads the others. Always works."},
@@ -1599,7 +1617,7 @@ const SKILLS := {
 	"deadeye": {"branch": "bows", "tier": 4, "name": "Deadeye", "desc": "+5 to hit with every bow shot.", "mods": {"hit": 5}},
 	"arcing_shot": {"branch": "bows", "tier": 5, "name": "Arcing shot", "desc": "People in the way do not hinder their arrows, and the Aimed shot hits 5% more often.", "acts": {"aimed_shot": {"hit": 5}}},
 	"rain_of_arrows": {"branch": "bows", "tier": 6, "name": "Rain of arrows", "desc": "Opens the Rain of arrows action with any bow: shoots at everyone on a tile and next to it, friends too."},
-	"soft_marks": {"branch": "bows", "tier": 7, "name": "Soft marks", "desc": "+3 damage with a bow against light or no body armor.", "mods": {"light_damage": 3}},
+	"soft_marks": {"branch": "bows", "tier": 7, "name": "Soft marks", "desc": "+3 damage with a bow: most of it lands on Health against little or no armor.", "mods": {"damage": 3}},
 	"eagle_eye": {"branch": "bows", "tier": 8, "name": "Eagle eye", "desc": "Bows reach 1 tile farther and lose only half the accuracy with distance. Their Rain of arrows spares friends."},
 	# Crossbows
 	"crossbow_drills": {"branch": "crossbows", "tier": 1, "name": "Crossbow drills", "desc": "+5 to hit with a crossbow's plain shot.", "acts": {"plain": {"hit": 5}}},
@@ -1608,7 +1626,7 @@ const SKILLS := {
 	"rested_stock": {"branch": "crossbows", "tier": 4, "name": "Rested stock", "desc": "+5 to hit with every crossbow shot.", "mods": {"hit": 5}},
 	"into_the_breastplate": {"branch": "crossbows", "tier": 5, "name": "Into the breastplate", "desc": "Point blank does a quarter more damage and 10% more of it goes through armor.", "acts": {"point_blank": {"damage": 0.25, "pierce": 2}}},
 	"bolt_through": {"branch": "crossbows", "tier": 6, "name": "Bolt through", "desc": "Opens the Bolt through action with any crossbow: a bolt that hits goes on to the enemy behind."},
-	"heavy_bolts": {"branch": "crossbows", "tier": 7, "name": "Heavy bolts", "desc": "+3 damage with a crossbow against heavy body armor.", "mods": {"heavy_damage": 3}},
+	"heavy_bolts": {"branch": "crossbows", "tier": 7, "name": "Heavy bolts", "desc": "A crossbow's bolts let 15% more of the blow through armor.", "mods": {"pierce": 3}},
 	"dug_in": {"branch": "crossbows", "tier": 8, "name": "Dug in", "desc": "On a turn in which they have not moved, crossbow shots hit 15% more often. Bolt through goes on to a third enemy."},
 	# ---- The fighting styles (step 18c): eight tiers each, all first guesses.
 	# Shields: defence
@@ -1656,14 +1674,34 @@ const SKILLS := {
 	"eyes_on_both_sides": {"branch": "two_weapons", "tier": 6, "name": "Eyes on both sides", "desc": "With two weapons, a second enemy beside them gives no bonus for surrounding them; only a third does."},
 	"both_arms": {"branch": "two_weapons", "tier": 7, "name": "Both arms", "desc": "With two weapons, +2 damage with either.", "mods": {"damage": 2}},
 	"whirl_of_steel": {"branch": "two_weapons", "tier": 8, "name": "Whirl of steel", "desc": "Opens the Whirl of steel action: both weapons strike every enemy next to them, each at 10% less to hit."},
-	# Light armor
+	# ---- The armor branches (step 20a-3, the owner's go-ahead on Claude's draft, docs/fatigue_and_injuries.md): eight tiers each.
+	# Light armor: not being there
 	"dodge": {"branch": "light_armor", "tier": 1, "name": "Slip aside", "desc": "+5 Defense and +5 Ranged Def. in light armor.", "mods": {"defense": 5, "ranged_defense": 5}},
+	"not_yet_touched": {"branch": "light_armor", "tier": 2, "name": "Not yet touched", "desc": "+5 Defense and +5 Ranged Def. more until the first hit they take in a battle."},
 	"light_step": {"branch": "light_armor", "tier": 3, "name": "Light step", "desc": "In light armor, the tiles they move cost no fatigue.", "mods": {"no_step_fatigue": 1}},
-	"quick_reflexes": {"branch": "light_armor", "tier": 5, "name": "Quick reflexes", "desc": "+15 Initiative in light armor.", "mods": {"initiative": 15}},
-	# Heavy armor
+	"quick_reflexes": {"branch": "light_armor", "tier": 4, "name": "Quick reflexes", "desc": "+15 Initiative in light armor.", "mods": {"initiative": 15}},
+	"only_a_scratch": {"branch": "light_armor", "tier": 5, "name": "Only a scratch", "desc": "A hit that barely landed (rolled within 10 of its chance) does half the damage."},
+	"step_aside": {"branch": "light_armor", "tier": 6, "name": "A step aside", "desc": "Once between their turns, after a melee blow misses them, they step one tile back from the striker, if it is free, with no free attack."},
+	"hard_to_pin": {"branch": "light_armor", "tier": 7, "name": "Hard to pin", "desc": "Enemies beside them give half the bonus for surrounding them."},
+	"thin_air": {"branch": "light_armor", "tier": 8, "name": "Thin air", "desc": "Once between their turns, the first blow that hits them is rolled again."},
+	# Medium armor: a bit of both
+	"second_skin": {"branch": "medium_armor", "tier": 1, "name": "Second skin", "desc": "Body armor takes a third less off their fatigue pool."},
+	"well_oiled": {"branch": "medium_armor", "tier": 2, "name": "Well oiled", "desc": "Blows wear their armor a quarter less."},
+	"swings_freely": {"branch": "medium_armor", "tier": 3, "name": "Swings freely", "desc": "In medium armor, every attack costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
+	"rings_that_turn": {"branch": "medium_armor", "tier": 4, "name": "Rings that turn", "desc": "Cuts (swords and axes) let 10% less of a blow through their armor."},
+	"neither_slow_nor_bare": {"branch": "medium_armor", "tier": 5, "name": "Neither slow nor bare", "desc": "+5 Defense and +5 Initiative in medium armor.", "mods": {"defense": 5, "initiative": 5}},
+	"mail_takes_it": {"branch": "medium_armor", "tier": 6, "name": "The mail takes it", "desc": "Once between their turns, a hit only wears their armor, while it has points: nothing goes through to Health."},
+	"spread_the_blow": {"branch": "medium_armor", "tier": 7, "name": "Spread the blow", "desc": "Once a battle, a blow that would break their armor leaves it 1 point."},
+	"at_home_in_anything": {"branch": "medium_armor", "tier": 8, "name": "At home in anything", "desc": "In medium armor, the Light and Heavy armor skills they know work too."},
+	# Heavy armor: let them come
 	"broad_back": {"branch": "heavy_armor", "tier": 1, "name": "Broad back", "desc": "Body armor takes only half as much off their fatigue pool."},
+	"iron_hide": {"branch": "heavy_armor", "tier": 2, "name": "Iron hide", "desc": "Their armor has 15% more points, in heavy armor."},
 	"unyielding": {"branch": "heavy_armor", "tier": 3, "name": "Unyielding", "desc": "+10 Resolve in heavy armor.", "mods": {"resolve": 10}},
-	"iron_hide": {"branch": "heavy_armor", "tier": 5, "name": "Iron hide", "desc": "+15 armor points in heavy armor.", "mods": {"armor": 15}},
+	"like_an_anvil": {"branch": "heavy_armor", "tier": 4, "name": "Like hitting an anvil", "desc": "A melee blow their armor takes costs its striker 4 fatigue."},
+	"arrows_glance_off": {"branch": "heavy_armor", "tier": 5, "name": "Arrows glance off", "desc": "Shots at them do a third less damage, in heavy armor."},
+	"rooted": {"branch": "heavy_armor", "tier": 6, "name": "Rooted", "desc": "Nothing pushes them or swings them round, in heavy armor."},
+	"no_gap_to_find": {"branch": "heavy_armor", "tier": 7, "name": "No gap to find", "desc": "The actions that go through armor (Find the gap) go through only half of theirs."},
+	"the_last_plate": {"branch": "heavy_armor", "tier": 8, "name": "The last plate", "desc": "While half their armor's points are left, no single hit takes more than a quarter of their Health."},
 	# ---- The roles (step 18f): eight tiers each, no two skills doing the same thing. First guesses.
 	# Vanguard: holds the enemy in place
 	"sturdy": {"branch": "vanguard", "tier": 1, "name": "Sturdy", "desc": "+10 max Health."},
@@ -2296,7 +2334,7 @@ static func item_summary(id: String) -> String:
 		return Loc.t("defense +%d, ranged +%d, fatigue %d") % [a["defense"], a["ranged_defense"], int(a.get("fatigue", 0))] + _actions_text(id)
 	var text := Loc.t("armor %d, fatigue %d") % [a["armor"], int(a.get("fatigue", 0))]
 	if a.has("type"):
-		text = (Loc.t("light armor") if a["type"] == "light" else Loc.t("heavy armor")) + ", " + text
+		text = {"light": Loc.t("light armor"), "medium": Loc.t("medium armor"), "heavy": Loc.t("heavy armor")}.get(a["type"], "") + ", " + text
 	return text
 
 
@@ -2754,7 +2792,7 @@ const BACKGROUNDS := {
 		"endurance": [90, 105], "pool_branches": 5, "price": 240,
 		"right_hand": "sword", "weapons": ["sword", "axe", "spear"], "chest": "chainmail", "head": "helmet",
 		"shield_chance": 0.7,
-		"branches": ["swords", "heavy_armor", "veteran"],
+		"branches": ["swords", "medium_armor", "veteran"],
 		"where": {"city": 2},
 	},
 	"barrow_warden": {

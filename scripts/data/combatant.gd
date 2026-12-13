@@ -518,6 +518,8 @@ func total_armor() -> int:
 	var worn := 0
 	for id in equipment.values():
 		worn += int(GameData.item(id).get("armor", 0))
+	if knows("iron_hide"):  # step 20a-3: the pieces' points 15% more
+		worn = roundi(worn * GameData.IRON_HIDE_SHARE)
 	return worn + natural + skill_mod("armor")
 
 
@@ -536,6 +538,8 @@ func fatigue_penalty() -> int:
 	var total := gear_fatigue()
 	if has_skill("broad_back") and skill_active("broad_back"):
 		total -= int(int(GameData.item(gear("chest")).get("fatigue", 0)) / 2.0)
+	elif knows("second_skin"):  # step 20a-3: a third less
+		total -= int(int(GameData.item(gear("chest")).get("fatigue", 0)) / 3.0)
 	if has_skill("sack_hauler"):
 		total -= GameData.SACK_FATIGUE  # step 18g
 	return maxi(0, total)
@@ -1127,7 +1131,10 @@ func branch_active(branch: String) -> bool:
 		"":
 			return true
 		"light", "heavy":
-			return armor_type() == when
+			# Step 20a-3: At home in anything: in medium armor, the Light and Heavy skills work too.
+			return armor_type() == when or (armor_type() == "medium" and has_skill("at_home_in_anything"))
+		"medium":
+			return armor_type() == "medium"
 		"shield":
 			return has_shield()
 		"two_handed":  # two-handed melee weapons only: bows and crossbows have their own branch

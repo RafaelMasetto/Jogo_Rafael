@@ -315,8 +315,8 @@ or just open `project.godot` in an installed Godot 4.7.
   branches their background suits three times as likely, and always their background's branch (2 skills) and their
   race's (3). So two farmers have different trees, and nobody learns another background's or race's skills. A
   branch has **eight tiers**, opening at levels **2, 3, 4, 5, 6, 7, 9 and 11** (step 18a). The seven weapon branches (step 18b), the
-  five fighting styles (18c, 18d) and the six roles (18f) have a skill at each (the tables in *Skills*); the two armor branches', the
-  backgrounds' and the races' sit at tiers 1, 3 and 5 (levels 2, 4 and 6). The tree shows only the tiers that hold a skill (hover a column's level for its tier), and its
+  five fighting styles (18c, 18d), the six roles (18f) and the three armor branches (20a-3) have a skill at each (the tables in
+  *Skills*); the backgrounds' and the races' sit at tiers 1, 3 and 5 (levels 2, 4 and 6). The tree shows only the tiers that hold a skill (hover a column's level for its tier), and its
   window is wider than the sheet's, a skill's name on up to two lines. **Only the level gates a
   skill**: none needs the one before it. Weapon branches work only while wielding that type of weapon (the two-handed
   branch with any two-handed melee weapon; bows and crossbows take two hands too but work only their own branches), the fighting styles by what both hands hold, armor branches only in that armor, and the role,
@@ -418,9 +418,12 @@ on what wears it, loot comes worn and a worn one sells for less (`GameData.item_
 
 | Armor, helmet, shield, legs or feet | Armor | Defense / ranged | Fatigue | Price |
 |---|---|---|---|---|
+| Thick tunic (light, step 20a-3) | 3 | — | 0 | 15 |
 | Padded gambeson | 6 | — | 2 | 40 |
 | Leather cuirass | 12 | — | 6 | 100 |
-| Chainmail | 28 | — | 12 | 230 |
+| Scale coat (medium, step 20a-3) | 20 | — | 9 | 160 |
+| Chainmail (medium) | 28 | — | 12 | 230 |
+| Coat of plates (heavy, step 20a-3) | 40 | — | 16 | 340 |
 | Plate cuirass | 55 | — | 22 | 480 |
 | Hood | 2 | — | 0 | 10 |
 | Iron helmet | 8 | — | 3 | 80 |
@@ -465,7 +468,7 @@ balances them).
 | 5 | Close work: +5 to hit, every attack | Deadeye: the same | Rested stock: the same |
 | 6 | Between the plates: Find the gap at three quarters of the damage, every turn | Arcing shot: people in the way don't hinder; Aimed shot +5 to hit | Into the breastplate: Point blank a quarter more damage, 10% more of it through the armor |
 | 7 | **Last kindness** | **Rain of arrows** | **Bolt through** |
-| 9 | Quick stab: attacks cost 1 AP less | Soft marks: +3 damage against light or no body armor | Heavy bolts: +3 damage against heavy body armor |
+| 9 | Quick stab: attacks cost 1 AP less | Soft marks: +3 damage with a bow, armor or not (step 20a-3) | Heavy bolts: bolts let 15% more through armor (step 20a-3) |
 | 11 | Knife and smoke: after a hit, nobody next to them gets a free attack until their next turn; Last kindness doubles below half Health | Eagle eye: +1 range, half the distance penalty; the Rain spares friends | Dug in: +15 to hit without having moved; Bolt through goes on to a third |
 
 A skill betters a single action through its `"acts"` (`Combatant.act_mod`; `"plain"`: the weapon's own blow, its free
@@ -582,10 +585,24 @@ worth having in the line. The six in bold open an **action** (18g-2; the table o
 **Poison** (Nightshade on the blade) is the game's first lasting harm: 2 Health at the start of each of the next two turns, never
 the last one, nothing to the undead; another hit starts it again. The spiders are to use the same rule (`BattleUnit.poison`).
 
-| Armor branches | Works | Level 2 | Level 4 | Level 6 |
-|---|---|---|---|---|
-| Light armor | gambeson, leather or none | Slip aside: +5 Defense and Ranged Def. | Light step: tiles cost no fatigue | Quick reflexes: +15 Initiative |
-| Heavy armor | chainmail or plate | Broad back: body armor takes half as much off the fatigue pool | Unyielding: +10 Resolve | Iron hide: +15 armor points |
+**The armor branches** (step 20a-3, Claude's draft taken by the owner as it was; first guesses): three, eight tiers each. A
+**tunic**, a **gambeson**, **leather** or nothing is light armor; a **scale coat** or **chainmail** medium; a **coat of plates**
+or **plate** heavy. (Chainmail counted as heavy before 20a-3.) Each branch works only in its own armor; *At home in
+anything* lets a man in medium armor use the Light and Heavy skills he knows too.
+
+| Level | Light armor: not being there | Medium armor: a bit of both | Heavy armor: let them come |
+|---|---|---|---|
+| 2 | Slip aside: +5 Defense and Ranged Def. | Second skin: body armor takes a third less off the fatigue pool | Broad back: body armor takes half as much off the fatigue pool |
+| 3 | Not yet touched: +5 Defense and Ranged Def. more until the first hit of the battle | Well oiled: blows wear the armor a quarter less | Iron hide: the armor's points 15% more |
+| 4 | Light step: tiles cost no fatigue | Swings freely: attacks cost 2 fatigue less | Unyielding: +10 Resolve |
+| 5 | Quick reflexes: +15 Initiative | Rings that turn: swords and axes let 10% less through (cuts, until 20b's damage kinds) | Like hitting an anvil: a melee blow the armor takes costs its striker 4 fatigue |
+| 6 | Only a scratch: a hit that landed by 10 or less does half | Neither slow nor bare: +5 Defense, +5 Initiative | Arrows glance off: shots do a third less |
+| 7 | A step aside: once between turns, after a melee miss, one tile back from the striker with no free attack | The mail takes it: once between turns, a hit only wears the armor | Rooted: nothing pushes them or swings them round (as Deck legs, which stays) |
+| 9 | Hard to pin: half the surrounding bonus against them | Spread the blow: once a battle, a blow that would break the armor leaves it 1 point | No gap to find: Find the gap goes through only half their armor |
+| 11 | Thin air: once between turns, the first hit on them is rolled again | At home in anything: the Light and Heavy skills work in medium armor | The last plate: while half the armor is left, no hit takes more than a quarter of their Health |
+
+*Spread the blow* stands in for the draft's "wears the legs and the helmet first", which needs 20b's two layers. The free
+lance now suggests Medium armor. Old saves (version 42, `GameData.SKILL_TREE_VERSION` 10) get every point back and a new pool.
 
 ### Backgrounds
 
@@ -817,6 +834,7 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 42 (step 20a-3): the armor branches of eight tiers and Medium armor: every point back and a new pool once more.
 - Version 41 (step 20a-1): each fighter's armor pieces keep the points they lost (`armor_wear`), and the stash keeps its worn
   copies' (`stash_wear`); older saves' armor is whole.
 - Version 40 gave six of them their actions (step 18g-2): the points back and a new pool once more.

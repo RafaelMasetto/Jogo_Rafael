@@ -119,7 +119,7 @@ const PLATE := [
 	"......MmMmM.....",
 ]
 
-const BODY_ARMOR_SPRITES := {"leather_armor": LEATHER, "chainmail": CHAIN_MAIL, "plate_armor": PLATE}
+const BODY_ARMOR_SPRITES := {"leather_armor": LEATHER, "chainmail": CHAIN_MAIL, "plate_armor": PLATE, "scale_coat": CHAIN_MAIL, "coat_of_plates": PLATE}
 
 const MASK := [
 	"................",

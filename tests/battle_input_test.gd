@@ -214,6 +214,27 @@ func _test_third_actions() -> void:
 	us.data.set_wear("right_hand", 999)
 	_check(us.data.worn_out("right_hand") and us.data.weapon_damage().y == roundi(whole.y * GameData.WORN_WEAPON_DAMAGE),
 		"a weapon worn out does a quarter less")
+	# Step 20a-3: what the armor branches do during a hit.
+	foe.data.set_gear("chest", "chainmail")
+	foe.data.skills = ["mail_takes_it"]
+	foe.mail_took = false
+	var held := _battle._armor_skills_on_hit(us, foe, Vector2i(6, 10), 1, 50)
+	_check(held.x == 0 and held.y == 16 and foe.mail_took, "the mail takes it: nothing through, all on the mail (%s)" % held)
+	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(6, 10), 1, 50) == Vector2i(6, 10), "... once between their turns")
+	foe.data.skills = ["spread_the_blow"]
+	foe.spread_used = false
+	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(5, 99), 1, 50).y == foe.armor_now() - 1, "spread the blow: the armor keeps a point, once a battle")
+	foe.data.set_gear("chest", "")  # the light armor's next
+	foe.data.skills = ["only_a_scratch"]
+	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(8, 10), 45, 50) == Vector2i(4, 5), "only a scratch: a hit within 10 of its chance does half")
+	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(8, 10), 20, 50) == Vector2i(8, 10), "... a clean hit does all")
+	foe.data.skills = ["step_aside"]
+	foe.stepped = false
+	_place(foe, us.cell + Vector2i(1, 0))
+	var spot := foe.cell
+	await _battle._step_aside(foe, us)
+	_check(foe.cell != spot and foe.stepped, "a step aside: back one tile after a miss")
+	foe.data.skills = []
 	us.data.set_wear("right_hand", 0)
 	await _battle._resolve_attack(us, foe)
 	_check(int(us.data.armor_wear.get("right_hand", 0)) >= GameData.WEAPON_USE_WEAR, "an attack wears the weapon")

@@ -3009,14 +3009,8 @@ msgstr "Funciona empunhando uma adaga ou uma faca."
 msgid "Light armor"
 msgstr "Armadura leve"
 
-msgid "Works in a gambeson, in leather or with no body armor."
-msgstr "Funciona de gibão, de couro ou sem armadura."
-
 msgid "Heavy armor"
 msgstr "Armadura pesada"
-
-msgid "Works in chainmail or plate."
-msgstr "Funciona de cota de malha ou de placas."
 
 msgid "Shields"
 msgstr "Escudos"
@@ -8736,9 +8730,6 @@ msgstr "Abre a ação Chuva de flechas com qualquer arco: atira em todos que est
 msgid "Soft marks"
 msgstr "Alvos macios"
 
-msgid "+3 damage with a bow against light or no body armor."
-msgstr "+3 de dano com arco contra armadura leve ou nenhuma."
-
 msgid "Bows reach 1 tile farther and lose only half the accuracy with distance. Their Rain of arrows spares friends."
 msgstr "Os arcos alcançam 1 casa a mais e perdem só metade da precisão com a distância. A Chuva de flechas poupa os amigos."
 
@@ -8780,9 +8771,6 @@ msgstr "Abre a ação Virote que atravessa com qualquer besta: o virote que acer
 
 msgid "Heavy bolts"
 msgstr "Virotes pesados"
-
-msgid "+3 damage with a crossbow against heavy body armor."
-msgstr "+3 de dano com besta contra armadura pesada."
 
 msgid "Dug in"
 msgstr "Posição firme"
@@ -10129,9 +10117,6 @@ msgstr "Cada acerto com arma contundente desgasta a armadura do alvo 4 pontos a 
 msgid "Point blank does a quarter more damage and 10% more of it goes through armor."
 msgstr "À queima-roupa causa um quarto a mais de dano e 10% a mais dele atravessa a armadura."
 
-msgid "+15 armor points in heavy armor."
-msgstr "+15 pontos de armadura em armadura pesada."
-
 msgid "+8 armor points, and 5 more fatigue comes back at the start of each turn."
 msgstr "+8 pontos de armadura, e 5 de fadiga a mais voltam no início de cada turno."
 
@@ -10177,3 +10162,160 @@ msgstr "Ferreiro: nenhum equipamento da companhia está gasto."
 
 msgid "Gear worn in battle (armor, weapons and shields) mends a little each day on the road and more in camp; the smith mends it all now, for half of each piece's price for all of its points. A shield worn out breaks, and cannot be mended."
 msgstr "O equipamento gasto em batalha (armaduras, armas e escudos) se conserta um pouco a cada dia na estrada e mais no acampamento; o ferreiro conserta tudo agora, por metade do preço de cada peça por todos os seus pontos. Um escudo gasto quebra e não tem conserto."
+
+# Step 20a-3: the new pieces and the three armor branches
+msgid "%s is not where the blow lands: it is rolled again."
+msgstr "%s não está onde o golpe cai: ele é rolado de novo."
+
+msgid "%s takes only a scratch."
+msgstr "%s leva só um arranhão."
+
+msgid "%s's armor takes the whole blow."
+msgstr "A armadura de %s recebe o golpe inteiro."
+
+msgid "A step aside!"
+msgstr "Um passo de lado!"
+
+msgid "%s steps aside."
+msgstr "%s dá um passo de lado."
+
+msgid "medium armor"
+msgstr "armadura média"
+
+msgid "Thick tunic"
+msgstr "Túnica grossa"
+
+msgid "Scale coat"
+msgstr "Cota de escamas"
+
+msgid "Coat of plates"
+msgstr "Brigantina"
+
+msgid "+3 damage with a bow: most of it lands on Health against little or no armor."
+msgstr "+3 de dano com arco: quase tudo cai na Vida contra pouca ou nenhuma armadura."
+
+msgid "A crossbow's bolts let 15% more of the blow through armor."
+msgstr "Os virotes da besta fazem 15% a mais do golpe atravessar a armadura."
+
+msgid "Not yet touched"
+msgstr "Ainda intocado"
+
+msgid "+5 Defense and +5 Ranged Def. more until the first hit they take in a battle."
+msgstr "+5 de Defesa e +5 de Def. à distância a mais até o primeiro acerto que recebem na batalha."
+
+msgid "Only a scratch"
+msgstr "Só um arranhão"
+
+msgid "A hit that barely landed (rolled within 10 of its chance) does half the damage."
+msgstr "Um acerto por pouco (rolado a até 10 da chance) causa metade do dano."
+
+msgid "A step aside"
+msgstr "Um passo de lado"
+
+msgid "Once between their turns, after a melee blow misses them, they step one tile back from the striker, if it is free, with no free attack."
+msgstr "Uma vez entre seus turnos, depois que um golpe corpo a corpo erra, recuam uma casa de quem golpeou, se estiver livre, sem ataque livre."
+
+msgid "Hard to pin"
+msgstr "Difícil de cercar"
+
+msgid "Enemies beside them give half the bonus for surrounding them."
+msgstr "Inimigos ao seu lado dão metade do bônus por cercá-los."
+
+msgid "Thin air"
+msgstr "Ar rarefeito"
+
+msgid "Once between their turns, the first blow that hits them is rolled again."
+msgstr "Uma vez entre seus turnos, o primeiro golpe que os acerta é rolado de novo."
+
+msgid "Second skin"
+msgstr "Segunda pele"
+
+msgid "Body armor takes a third less off their fatigue pool."
+msgstr "A armadura do corpo tira um terço a menos da reserva de fadiga."
+
+msgid "Well oiled"
+msgstr "Bem lubrificada"
+
+msgid "Blows wear their armor a quarter less."
+msgstr "Os golpes desgastam sua armadura um quarto a menos."
+
+msgid "Swings freely"
+msgstr "Golpes soltos"
+
+msgid "In medium armor, every attack costs 2 fatigue less."
+msgstr "Em armadura média, todo ataque custa 2 de fadiga a menos."
+
+msgid "Rings that turn"
+msgstr "Anéis que desviam"
+
+msgid "Cuts (swords and axes) let 10% less of a blow through their armor."
+msgstr "Cortes (espadas e machados) fazem 10% a menos do golpe atravessar sua armadura."
+
+msgid "Neither slow nor bare"
+msgstr "Nem lento nem nu"
+
+msgid "+5 Defense and +5 Initiative in medium armor."
+msgstr "+5 de Defesa e +5 de Iniciativa em armadura média."
+
+msgid "The mail takes it"
+msgstr "A malha aguenta"
+
+msgid "Once between their turns, a hit only wears their armor, while it has points: nothing goes through to Health."
+msgstr "Uma vez entre seus turnos, um acerto só desgasta a armadura, enquanto ela tiver pontos: nada passa para a Vida."
+
+msgid "Spread the blow"
+msgstr "Espalhar o golpe"
+
+msgid "Once a battle, a blow that would break their armor leaves it 1 point."
+msgstr "Uma vez por batalha, um golpe que romperia a armadura a deixa com 1 ponto."
+
+msgid "At home in anything"
+msgstr "À vontade em qualquer coisa"
+
+msgid "In medium armor, the Light and Heavy armor skills they know work too."
+msgstr "Em armadura média, as habilidades de armadura leve e pesada que conhecem também funcionam."
+
+msgid "Their armor has 15% more points, in heavy armor."
+msgstr "Sua armadura tem 15% mais pontos, em armadura pesada."
+
+msgid "Like hitting an anvil"
+msgstr "Como bater numa bigorna"
+
+msgid "A melee blow their armor takes costs its striker 4 fatigue."
+msgstr "Um golpe corpo a corpo que a armadura recebe custa 4 de fadiga a quem golpeou."
+
+msgid "Arrows glance off"
+msgstr "Flechas resvalam"
+
+msgid "Shots at them do a third less damage, in heavy armor."
+msgstr "Disparos contra eles causam um terço a menos de dano, em armadura pesada."
+
+msgid "Rooted"
+msgstr "Enraizado"
+
+msgid "Nothing pushes them or swings them round, in heavy armor."
+msgstr "Nada os empurra nem os gira, em armadura pesada."
+
+msgid "No gap to find"
+msgstr "Sem brecha a achar"
+
+msgid "The actions that go through armor (Find the gap) go through only half of theirs."
+msgstr "As ações que atravessam a armadura (Achar a brecha) atravessam só metade da sua."
+
+msgid "The last plate"
+msgstr "A última placa"
+
+msgid "While half their armor's points are left, no single hit takes more than a quarter of their Health."
+msgstr "Enquanto restar metade dos pontos da armadura, nenhum acerto tira mais de um quarto da sua Vida."
+
+msgid "Works in a tunic, a gambeson, in leather or with no body armor."
+msgstr "Funciona de túnica, de gibão, de couro ou sem armadura."
+
+msgid "Medium armor"
+msgstr "Armadura média"
+
+msgid "Works in a scale coat or chainmail."
+msgstr "Funciona de cota de escamas ou de cota de malha."
+
+msgid "Works in a coat of plates or plate."
+msgstr "Funciona de brigantina ou de placas."

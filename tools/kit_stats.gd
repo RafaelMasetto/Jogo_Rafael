@@ -66,16 +66,17 @@ func _init() -> void:
 		var tires := {"End": 0.0, "gear": 0.0, "pool": 0.0, "blow": 0.0, "fresh": 0.0, "turn": 0.0, "floor": 0}
 		for i in rolls:
 			var m := Combatant.create(kit_id, rng, true, GameData.kit_race(kit_id))
-			if m.never_tires() or m.is_object():
-				continue
-			tires["End"] += m.endurance
-			tires["gear"] += m.fatigue_penalty()
-			tires["pool"] += m.max_fatigue()
-			tires["blow"] += m.blow_fatigue()
-			tires["fresh"] += float(m.max_fatigue()) / m.blow_fatigue()
-			tires["turn"] += float(m.turn_fatigue_recovery()) / m.blow_fatigue()
-			if m.endurance - m.fatigue_penalty() <= GameData.MIN_FATIGUE_POOL:
-				tires["floor"] += 1
+			# (The undead and objects never tire: no fatigue numbers for them, but their stats count. Skipping them whole left
+			# their sums empty, and the tool stopped on an error and hung, from step 19e to 20a-3.)
+			if not m.never_tires() and not m.is_object():
+				tires["End"] += m.endurance
+				tires["gear"] += m.fatigue_penalty()
+				tires["pool"] += m.max_fatigue()
+				tires["blow"] += m.blow_fatigue()
+				tires["fresh"] += float(m.max_fatigue()) / m.blow_fatigue()
+				tires["turn"] += float(m.turn_fatigue_recovery()) / m.blow_fatigue()
+				if m.endurance - m.fatigue_penalty() <= GameData.MIN_FATIGUE_POOL:
+					tires["floor"] += 1
 			# Traits and skills change stats too: count them, as a battle would meet them.
 			for stat in STATS:
 				sums[stat] = float(sums.get(stat, 0.0)) + float(m.get(stat))

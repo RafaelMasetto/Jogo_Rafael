@@ -28,8 +28,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   places, Answering steel costs 3 AP. **Step 20a** started (2026-12-13): settled with the owner and split in three; **20a-1, armor
   that wears down, is done** (save version 41): armor points worn by the blows, kept between battles, mended on the road, in camp and
   by a smith. **20a-2, weapons and shields wear, is done too** (weapons worn out do
-  less, shields break). **Next: 20a-3**, the new pieces (scale coat, coat of plates, simple clothing) and the three armor
-  branches. Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  less, shields break). **20a-3 is done too** (save version 42): a tunic, a scale coat and a coat of plates, chainmail medium, and Light,
+  Medium and Heavy armor of eight tiers each, **and so all of step 20a**. **Next: 20b**, head hits and damage kinds (the helmet's
+  own layer; Spread the blow and Rings that turn then take their drafted form). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -172,6 +173,29 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 20a-3: the new pieces and the three armor branches** (2026-12-13, save version 42; the owner took Claude's draft as it
+  was; the table in the README, *The armor branches*), **and so all of step 20a**:
+  - **New pieces**: a thick tunic (light, 3 points, no fatigue: the owner's "simple clothing"), a scale coat (medium, 20, fatigue
+    9) and a coat of plates (heavy, 40, fatigue 16), on sale and in loot, borrowing recoloured pictures. **Chainmail is medium
+    now.** The free lance suggests Medium armor.
+  - **Three branches of eight tiers**: Light (not being there), Medium (a bit of both, new) and Heavy (let them come), 24
+    skills, 18 of them new: Not yet touched, Only a scratch, A step aside, Hard to pin, Thin air; Second skin, Well oiled,
+    Swings freely, Rings that turn, Neither slow nor bare, The mail takes it, Spread the blow, At home in anything; Iron hide
+    (now 15% more points), Like hitting an anvil, Arrows glance off, Rooted, No gap to find, The last plate. Rooted and Deck legs
+    both stay (the owner). *Spread the blow* stands in for "wears the legs and helmet first" until 20b's two layers; *Rings
+    that turn* counts swords and axes as cuts until 20b's damage kinds.
+  - **Soft marks** is +3 damage with a bow, **Heavy bolts** 15% more through armor (the owner's penetration rule).
+  - **Old saves**: `SKILL_TREE_VERSION` 10, every point back and a new pool.
+  - **Balance** (the 18 battles of 18h's level-11 run, strength 3): 17 wins against 14 then, rounds much the same (orcs 14.3
+    against 18.7); armor gave out 6.9 times a battle, shields broke 0.2 times, A step aside 0.2. The armor skills that act on a
+    hit never came up there (their branches are rare in the pools): worth a look in play, Thin air above all (with
+    `--skills=thin_air` it saved 16 blows in one battle).
+  - Tests: combat (`_test_armor_branches`: the pieces' types, Not yet touched, Hard to pin, Well oiled, Rings that turn, No gap
+    to find, Arrows glance off, The last plate, Rooted; Second skin, Broad back in plate, Unyielding and At home in anything),
+    battle input (The mail takes it, Only a scratch, Spread the blow, A step aside, played on the field), progression (eight
+    tiers in each armor branch, Iron hide in plate). Window shots of the tree and the market in both languages.
+  - **Also fixed**: `tools/kit_stats.gd` stopped on a script error and hung since step 19e (the kits that never tire were skipped
+    whole, their sums left empty); now only their fatigue numbers are left out.
 - **Step 20a-2: weapons and shields wear** (2026-12-13, no new save version: version 41's `armor_wear` and `stash_wear` hold
   any piece's lost points; design in `docs/fatigue_and_injuries.md`, *Weapons and shields wear*):
   - **Durability** (`GameData.item_points`): weapons by type (sword 60, spear and axe 50, blunt 70, dagger 40, bow 50, crossbow
@@ -1772,7 +1796,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
         skills reworked, the bars, sheet and odds, damage kept between battles, mending (road, camp, smith), damaged
         loot, a new save version, the balance runs (at most a fifth more blows to kill);
       - ~~**20a-2. Weapons and shields wear**~~ Done (see *Done*, 2026-12-13; shields break, the owner's word) (the design's *Weapons and shields wear*): durability, worn out, mended;
-      - **20a-3. The new pieces and the three armor branches**: scale coat, coat of plates, simple clothing; Light,
+      - ~~**20a-3. The new pieces and the three armor branches**~~ Done (see *Done*, 2026-12-13, save version 42): scale coat, coat of plates, simple clothing; Light,
         Medium and Heavy of eight tiers; Soft marks and Heavy bolts reworked; old saves' points back;
     - **20b. Head hits and damage kinds**: a share of blows land on the head (the helmet's layer, +25% damage);
       each weapon a kind (cut, pierce, blunt);

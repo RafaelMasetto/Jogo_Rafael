@@ -73,6 +73,13 @@ var scars := 0
 ## Scar tissue gave back.
 var armor_lost := 0
 var armor_back := 0
+## Step 20a-3, the armor branches: hit yet this battle (Not yet touched); used between their turns (A step aside, Thin air,
+## The mail takes it; reset at the start of their turn); used this battle (Spread the blow).
+var touched := false
+var stepped := false
+var thin_used := false
+var mail_took := false
+var spread_used := false
 var marked_by: BattleUnit = null
 ## Step 18g, the backgrounds' and races' skills. This turn: the attacks made (Harvest swing, Thundering charge), whether it
 ## began it hot (Used to the heat), flew over something (Diving strike), and has used its push, its trample, its free tiles after
@@ -301,6 +308,8 @@ func armor_max() -> int:
 ## adds what depends on the enemies beside it).
 func role_defenses(ranged: bool) -> Array:
 	var list: Array = []
+	if not touched and data.knows("not_yet_touched"):  # step 20a-3
+		list.append(["not_yet_touched", GameData.UNTOUCHED_DEFENSE])
 	if data.hp * 2 < data.max_hp and data.knows("stubborn"):
 		list.append(["stubborn", GameData.CORNERED_DEFENSE])
 	if ran and data.knows("moving_target"):

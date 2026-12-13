@@ -165,6 +165,8 @@ var debug_enemy_tier := 2
 var debug_allies: Array = []
 ## --skills=ID,ID...: (standalone battle) everyone in the company knows these skills (the abilities, to try them).
 var debug_skills: Array = []
+## --company-level=N (step 18h): the standalone battle's company grows to level N and spends its points from its pool.
+var debug_company_level := 1
 ## --vip: the standalone battle's first ally must survive (an escort's client).
 var debug_vip := false
 ## --hold-alt: the battle shows its Alt overlay all the time (for screenshots).
@@ -271,6 +273,8 @@ func _ready() -> void:
 			debug_allies = Array(arg.get_slice("=", 1).split(",", false))
 		elif arg.begins_with("--skills="):
 			debug_skills = Array(arg.get_slice("=", 1).split(",", false))
+		elif arg.begins_with("--company-level="):
+			debug_company_level = maxi(1, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--map-zoom="):
 			debug_map_zoom = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--map-focus="):

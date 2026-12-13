@@ -148,7 +148,7 @@ const PRICE_FOR_LUCK := 0.4
 ## bonus, like a recruit's; then the fighter rolls Prowess and grows to the kit's "level", spending each level up on
 ## its focus stats (grow_to). The shared dice roll only the seven stats, as many as the old ±10% did, so a seeded
 ## world or battle moves on as before; the level, Prowess and growth use their own dice.
-static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: bool, new_race_id := "human") -> Combatant:
+static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: bool, new_race_id := "human", tier := 0) -> Combatant:
 	var c: Dictionary = GameData.KITS[new_kit_id]
 	var m := Combatant.new()
 	m.kit_id = new_kit_id
@@ -180,8 +180,12 @@ static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: boo
 	growth.seed = hash([rng.state, new_kit_id, "level"])
 	m.prowess = GameData.roll_prowess(m.background_id, growth)
 	var levels: Array = c.get("level", [1, 1])
-	m.grow_to(growth.randi_range(int(levels[0]), int(levels[1])), GameData.kit_focus(new_kit_id, m.gear("right_hand")), growth)
+	var born := growth.randi_range(int(levels[0]), int(levels[1]))
+	if not m.is_beast() and not m.is_object():  # step 18h: a stronger warband's people are more seasoned
+		born += int(GameData.TIER_LEVELS[clampi(tier, 0, GameData.TIER_LEVELS.size() - 1)])
+	m.grow_to(born, GameData.kit_focus(new_kit_id, m.gear("right_hand")), growth)
 	if not m.is_beast() and not m.is_object():
+		m.arm_second_hand(c, growth)  # step 18h
 		m.learn_as_kit(growth)
 	m.hp = m.max_hp
 	m.hair_color = Color(_pick(r.get("hair", GameData.HAIR_COLORS), rng))
@@ -1217,6 +1221,10 @@ const KIT_WEIGHT_OWN := 2
 ## at random with its weapon's skills likelier, then its armor's and
 ## shield's and its background's and race's, then the roles. Beasts and objects learn nothing (see create).
 func learn_as_kit(rng: RandomNumberGenerator) -> void:
+	# Step 18h: a second weapon in hand (arm_second_hand) needs the skill that allows it, first.
+	if has_two_weapons() and not can_hold_second():
+		if not learn_skill("one_in_each"):
+			set_gear("left_hand", "")
 	# The levels that brought their points (step 18a: one a level to 11, then one every three), the last ones first
 	# spent in order.
 	var point_levels: Array = range(2, level + 1).filter(func(l): return GameData.gives_skill_point(l))
@@ -1237,7 +1245,19 @@ func learn_as_kit(rng: RandomNumberGenerator) -> void:
 
 func _kit_can_pick(id: String, at_level: int) -> bool:
 	return not has_skill(id) and not KIT_SKIPS.has(id) and skill_level(id) <= at_level \
-		and branch_open(GameData.skill_branch(id)) and skill_active(id)
+		and in_pool(id) and skill_active(id)
+
+
+## Step 18h: a kit's fighter with a one-handed melee weapon, nothing in the left hand and a skill point to spend takes a
+## second weapon now and then (GameData.KIT_TWO_WEAPONS_CHANCE): one of its kit's weapons that fits the left hand, or
+## another of its own. learn_as_kit then spends the first point on the skill that allows it.
+func arm_second_hand(kit: Dictionary, rng: RandomNumberGenerator) -> void:
+	if skill_points <= 0 or gear("left_hand") != "" or not has_slot("left_hand") or not GameData.fits_left_hand(gear("right_hand")):
+		return
+	if rng.randf() >= GameData.KIT_TWO_WEAPONS_CHANCE:
+		return
+	var options: Array = Array(kit.get("weapons", [])).filter(func(id): return GameData.fits_left_hand(str(id)))
+	set_gear("left_hand", str(options[rng.randi() % options.size()]) if not options.is_empty() else gear("right_hand"))
 
 
 func _kit_skill_weight(id: String) -> int:

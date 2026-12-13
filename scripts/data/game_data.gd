@@ -875,6 +875,12 @@ const FACTIONS := {
 }
 ## Strongest warband tier (lair garrisons).
 const MAX_TIER := 3
+## Step 18h: levels an enemy of a warband of each tier is born above its kit's "level" (people only: beasts learn no
+## skills), so the stronger warbands bring the skills and actions of the trees into their fights.
+const TIER_LEVELS := [0, 0, 1, 2]
+## Step 18h: the chance that an enemy (or ally) of a kit, with a one-handed weapon, no shield and a skill point, carries a
+## second weapon in the left hand; its first point then goes to One in each hand, the skill that allows it.
+const KIT_TWO_WEAPONS_CHANCE := 0.35
 
 ## The name of each beast look (see the classes' "art" and PixelArt.BEAST_ART).
 const BEAST_LOOK_NAMES := {
@@ -1878,7 +1884,7 @@ const ACTIONS := {
 	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "ap": SHIELD_BASH_AP, "fatigue": 10, "icon": "shield_bash"},
 	# The third actions (step 18b), one per weapon type, for every weapon of it: each is opened by the skill of the same
 	# id, at tier 6 of the type's branch (THIRD_ACTIONS).
-	"answering_steel": {"name": "Answering steel", "short": "Answer", "kind": "stance", "ap": 4, "fatigue": 10, "icon": "answering_steel"},
+	"answering_steel": {"name": "Answering steel", "short": "Answer", "kind": "stance", "ap": 3, "fatigue": 10, "icon": "answering_steel"},
 	"stake_down": {"name": "Stake down", "short": "Stake", "kind": "attack", "reach": "weapon", "on_hit": "root", "cooldown": 3, "fatigue_extra": 4, "icon": "stake_down"},
 	"make_kindling": {"name": "Make kindling", "short": "Kindling", "kind": "attack", "reach": "weapon", "on_hit": "splinter", "cooldown": 2, "fatigue_extra": 4, "icon": "make_kindling"},
 	"break_their_nerve": {"name": "Break their nerve", "short": "Nerve", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "nerve", "cooldown": 3, "fatigue_extra": 5, "icon": "break_their_nerve"},

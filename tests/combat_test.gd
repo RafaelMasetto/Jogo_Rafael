@@ -52,6 +52,7 @@ func _ready() -> void:
 	_test_origin_skills()
 	_test_origin_turns()
 	_test_origin_actions()
+	_test_enemies_grow()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -1833,6 +1834,53 @@ func _test_battle_practice() -> void:
 	b.note_practice(ally, "melee_skill")
 	_check(not b._practice.has(ally.data), "allies do not practise")
 	_check(b.practice_summary().contains("melee_skill=6.0"), "the balance runs' line (%s)" % b.practice_summary())
+
+
+# ------------------------------------------------------------------ the AI and balance (step 18h)
+
+## Stronger warbands' people are born higher and learn more; some carry a second weapon, with the skill for it; the AI
+## trades places with a friend in trouble; the balance runs' tally.
+func _test_enemies_grow() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 18
+	var low := 0
+	var high := 0
+	var two := 0
+	var wrong := 0
+	for i in 40:
+		var weak := Combatant.create("raider", dice, true, "human", 0)
+		var strong := Combatant.create("raider", dice, true, "human", 3)
+		low += weak.level
+		high += strong.level
+		for m in [weak, strong]:
+			if m.has_two_weapons():
+				two += 1
+				if not m.has_skill("one_in_each") or not GameData.fits_left_hand(m.gear("left_hand")):
+					wrong += 1
+	_check(high - low >= 40 * (int(GameData.TIER_LEVELS[3]) - 0.5), "a strength 3 warband's raiders are born %d levels higher (%d against %d)" % [GameData.TIER_LEVELS[3], high, low])
+	_check(two > 0 and wrong == 0, "some raiders carry two weapons (%d), always with One in each hand" % two)
+	var beast_kit: String = GameData.KITS.keys().filter(func(k): return Combatant.create(k, dice, true).is_beast())[0]
+	_check(Combatant.create(beast_kit, dice, true, "human", 3).skills.is_empty(), "beasts learn nothing, whatever the warband")
+	# Trade places: a fresh fighter takes the place of a badly hurt friend at the front.
+	var b := _make_battle()
+	var ai := BattleAI.new(b)
+	var fresh := _armed(b, GameData.TEAM_ENEMY, Vector2i(6, 3), "sword", ["trade_places"])
+	var hurt := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	var foe := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	hurt.data.hp = int(hurt.data.max_hp * 0.25)
+	_check(ai.trade_pick(fresh) == hurt, "the AI takes the place of a friend at the front with a quarter of their Health")
+	hurt.data.hp = hurt.data.max_hp
+	_check(ai.trade_pick(fresh) == null, "... but not of a friend still whole")
+	hurt.data.hp = int(hurt.data.max_hp * 0.25)
+	foe.cell = Vector2i(4, 6)
+	_check(ai.trade_pick(fresh) == null, "... nor of one with nobody next to them")
+	foe.cell = Vector2i(4, 3)
+	fresh.ap = 3
+	_check(ai.trade_pick(fresh) == null, "... nor without the AP for a blow after it")
+	b.tally(fresh, "trade_places")
+	b.tally(fresh, "trade_places")
+	b.tally(foe, "halt")
+	_check(b.tally_summary() == "company halt=1 | enemies trade_places=2", "the balance runs' line (%s)" % b.tally_summary())
 
 
 # ------------------------------------------------------------------ the weapon branches (step 18b)

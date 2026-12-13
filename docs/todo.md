@@ -21,7 +21,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   the move have eight tiers each, no two skills alike. **Step 18g**, the background and race
   skills: the whole list is settled with the owner, one by one (2026-12-13, `docs/background_skills.md`); **18g-1**, the
   skills with no button, and **18g-2**, the five new actions and the Wind rider, are done (2026-12-13, save versions 39 and 40), **and so
-  all of step 18g**. **Next: step 18h**, the AI and the balance of everything 18b to 18g brought. Worth a look in play: poison, Halt! (too
+  all of step 18g**. **Step 18h, the AI and balance, is done too** (2026-12-13, no new save version), **and so all of step 18**:
+  a stronger warband's people are born one or two levels higher and bring the trees' skills, some carry two weapons, the AI trades
+  places, Answering steel costs 3 AP. **Next: step 20a**, the armor branches (with the new Medium armor branch), then the rest of
+  step 20. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
+  two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
   **To paint**: sheet D of `art_source/gemini/action_icons_prompts.md`, the six new buttons, which borrow pictures today (and sheet C, the four
   branch emblems). **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
@@ -162,6 +166,30 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 18h: the AI and balance of the trees** (2026-12-13, no new save version), **and so all of step 18**:
+  - **The finding**: enemies hardly used the new skills because they hardly had them: the rank and file are born at level 1 or 2
+    (one point at most), whatever the warband's strength, and no kit could ever learn Two weapons (its skills only work with a
+    second weapon in hand, which none carried). And the standalone battle's company was five level 1 recruits with no skills,
+    so the balance runs never tried the trees at all.
+  - **Enemies grow with their warband**: a tier 2 warband's people are born a level above their kit's, a tier 3 one's two
+    (`GameData.TIER_LEVELS`; beasts not). Some with a one-handed weapon, no shield and a point carry a second weapon
+    (`KIT_TWO_WEAPONS_CHANCE`, 35%, `Combatant.arm_second_hand`) and learn One in each hand first. A kit's picks now keep to
+    the pool, so a recruit can grow the same way (`learn_as_kit`).
+  - **The AI**: trades places (`BattleAI.trade_pick`): a fresh fighter takes the place of a friend beside them at the front below
+    40% of their Health, with a blow left after it. **Answering steel** never came (4 AP, so never left over after the blows,
+    and only against a 60% chance): now 3 AP, like the Parry, and against 65%; it came about once a battle where known.
+  - **Balance runs** (`tools/balance_runs.ps1`): `-CompanyLevel N` (`--company-level`: the company grown to level N, its points spent
+    from its pools) and an `ACTIONS:` line at each battle's end with every action and passive skill counted per side. 144 battles
+    at company levels 1 and 5 (every faction, strengths 1 to 3, four seeds), 18 at level 11 against strength 3, and 14 with every
+    skill action known. Wins at level 1: all at strength 1, 15 of 24 at strength 2 (undead 0 of 4, bandits 1 of 4), 3 of 24 at
+    strength 3; at level 5: 19 of 24 at strength 2, 8 of 24 at strength 3; at level 11, 14 of 18 at strength 3. Strength 3
+    against five men was nearly unwinnable before too (17e). With every skill action known, all came up but the third actions of
+    weapons the test company does not carry (mace, dagger, crossbow).
+  - **The earlier notes for 18h**, looked at: Halt! acted 0.3 to 0.5 times a battle and the Shield Wall 6 to 8 times (at the end of
+    a turn with AP left, as meant); the War Cry 0.3 to 0.5. None was changed. The third actions stay rare (tier 6, level 7): at
+    level 11 a Stake down 0.7 a battle, the rest less.
+  - Tests: combat (`_test_enemies_grow`: the levels by tier, two weapons always with their skill, beasts learn nothing, the trade's
+    choice, the tally line), battle input (Answering steel's 3 AP). No new text for the player.
 - **Step 18g-2: the new actions** (2026-12-13, save version 40; the choices made in the code in `docs/background_skills.md`, *As built in
   18g-2*; the table of actions in the README):
   - **Six actions**, each opened by the skill of the same id: Cast the net (Fisherman), Dirt in the eyes (Reaver), Set a snare
@@ -1658,7 +1686,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**18g. The background and race skills**~~ Done (2026-12-13), one by one with the owner (the out-of-battle ones wait for the
       economy step): settled in `docs/background_skills.md` (2026-12-13), in two parts: the passive ones (18g-1), and the
       five new actions and the Wind rider (18g-2);
-    - **18h. The AI and balance**: enemies use the new actions; autoplay runs (`tools/balance_runs.ps1`).
+    - ~~**18h. The AI and balance**~~ Done (see *Done*, 2026-12-13): enemies grow with their warband's strength and some carry
+      two weapons, the AI trades places, Answering steel at 3 AP; autoplay runs at company levels 1, 5 and 11.
     Not in step 18: **trade goods, as part of a trade and economy system as a whole** (trade between the players,
     the world's powers and the settlements; the owner's wish of 2026-12-11), which the gathering skills need; a
     step of its own, to plan with the owner.

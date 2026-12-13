@@ -1,11 +1,15 @@
-﻿# Balance runs (step 17e): many standalone battles played by the AI on both sides (--autoplay), for each enemy
+# Balance runs (step 17e): many standalone battles played by the AI on both sides (--autoplay), for each enemy
 # faction and strength, over a few seeds, with the AI using every action of the gear and again as before step 17
 # (--plain-ai: the plain blow, the Shield Wall and the War Cry only). Writes one CSV line per battle (the result,
 # the rounds, who is left, and how often each action was used, counted from the battle log) and prints a summary
 # per faction, strength and mode: the company's wins, the rounds, the enemies left, the actions per battle.
 #
 # Usage (from the project folder; one battle takes about 7 seconds):
-#   powershell -ExecutionPolicy Bypass -File tools\balance_runs.ps1 [-Seeds 6] [-Factions bandits,orcs] [-Strengths 1,2,3] [-Out FILE.csv]
+#   powershell -ExecutionPolicy Bypass -File tools\balance_runs.ps1 [-Seeds 6] [-Factions bandits,orcs] [-Strengths 1,2,3] [-CompanyLevel 4] [-Out FILE.csv]
+#
+# Step 18h: -CompanyLevel N grows the company to level N with its points spent from its pools (--company-level), so the
+# trees are tried on both sides; the actions are counted per side from the battle's "ACTIONS:" line (every action used,
+# and the passive skills when they act: halt, nobody_gets_past, poison, runs_them_ragged, answered).
 #
 # The battles run one after another (they share the test save folder).
 
@@ -14,6 +18,7 @@ param(
     [string[]]$Factions = @("bandits", "orcs", "goblins", "undead", "wolves", "spiders"),
     [int[]]$Strengths = @(1, 2, 3),
     [string[]]$Modes = @("actions", "plain"),
+    [int]$CompanyLevel = 1,
     [string]$Out = (Join-Path $env:TEMP "laminas_balance.csv")
 )
 
@@ -31,6 +36,7 @@ foreach ($faction in $Factions) {
                     "--speed=30", "--quit-on-end", "--battle-log", "--seed=$seed", "--enemies=${faction}:$strength",
                     "--save-dir=user://saves_teste")
                 if ($mode -eq "plain") { $gameArgs += "--plain-ai" }
+                if ($CompanyLevel -gt 1) { $gameArgs += "--company-level=$CompanyLevel" }
                 $text = (& $godot @gameArgs 2>&1 | Out-String)
                 $result = [regex]::Match($text, "RESULT: (\w+) \| rounds=(\d+) \| players_alive=(\d+) \| enemies_alive=(\d+)")
                 if (-not $result.Success) {
@@ -42,6 +48,7 @@ foreach ($faction in $Factions) {
                 foreach ($m in [regex]::Matches($text, "(company|enemies) turns=(\d+) tired=(\d+) exhausted=(\d+) avg=([\d.]+) peak=([\d.]+) breaths=(\d+)")) {
                     $fat[$m.Groups[1].Value] = $m
                 }
+                $tally = [regex]::Match($text, "ACTIONS: company ([^|\r\n]*)\| enemies ([^\r\n]*)")
                 $used = @{}
                 foreach ($m in [regex]::Matches($text, "\| .+? uses (.+?)\.\r?\n")) { $used[$m.Groups[1].Value] = 1 + [int]$used[$m.Groups[1].Value] }
                 foreach ($k in $stances.Keys) {
@@ -59,6 +66,8 @@ foreach ($faction in $Factions) {
                     e_exhausted = [int]$fat["enemies"].Groups[4].Value; e_avg = [double]$fat["enemies"].Groups[5].Value
                     e_peak = [double]$fat["enemies"].Groups[6].Value; e_breaths = [int]$fat["enemies"].Groups[7].Value
                     actions = (($used.Keys | Sort-Object | ForEach-Object { "$_=$($used[$_])" }) -join ";")
+                    ours = $(if ($tally.Success) { $tally.Groups[1].Value.Trim() } else { "" })
+                    theirs = $(if ($tally.Success) { $tally.Groups[2].Value.Trim() } else { "" })
                 }
                 Write-Host ("{0,-8} {1} {2,-7} seed {3}: {4,-8} rounds {5,2}  ours {6}  theirs {7}" -f $faction, $strength, $mode,
                     $seed, $result.Groups[1].Value, $result.Groups[2].Value, $result.Groups[3].Value, $result.Groups[4].Value)
@@ -105,6 +114,21 @@ foreach ($r in ($rows | Where-Object { $_.mode -eq "actions" })) {
 }
 foreach ($k in ($totals.Keys | Sort-Object)) {
     Write-Host ("  {0,-16} {1,5:N2}" -f $k, ($totals[$k] / [math]::Max(1, $battles)))
+}
+foreach ($side in @("ours", "theirs")) {
+    Write-Host ""
+    Write-Host "Step 18h, every action and passive per battle ($side side, mode 'actions'):"
+    $sum = @{}
+    foreach ($r in ($rows | Where-Object { $_.mode -eq "actions" })) {
+        foreach ($pair in ($r.$side -split ",")) {
+            if ($pair -eq "") { continue }
+            $kv = $pair -split "="
+            $sum[$kv[0]] = [int]$sum[$kv[0]] + [int]$kv[1]
+        }
+    }
+    foreach ($k in ($sum.Keys | Sort-Object { -$sum[$_] })) {
+        Write-Host ("  {0,-22} {1,6:N2}" -f $k, ($sum[$k] / [math]::Max(1, $battles)))
+    }
 }
 Write-Host ""
 Write-Host "CSV: $Out"

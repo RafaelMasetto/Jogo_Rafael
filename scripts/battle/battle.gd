@@ -158,6 +158,13 @@ func _ready() -> void:
 	else:
 		_build_scene(Game.debug_battle_terrain)  # --battle-terrain=K
 		var company := _create_recruits(PLAYER_ARMY, PLAYER_RACES)
+		if Game.debug_company_level > 1:  # --company-level=N (step 18h): grown and their points spent from their pool
+			for c in company:
+				var growth := RandomNumberGenerator.new()
+				growth.seed = hash([rng.seed, c.display_name, "company_level"])
+				c.grow_to(Game.debug_company_level, GameData.kit_focus("", c.gear("right_hand")), growth)
+				c.learn_as_kit(growth)
+				c.hp = c.max_hp
 		for c in company:  # --skills=ID,...
 			for id in Game.debug_skills:
 				if GameData.SKILLS.has(str(id)) and not c.skills.has(str(id)):
@@ -204,7 +211,7 @@ func _create_army(kit_ids: Array, is_enemy: bool, tier := 0, races: Array = []) 
 	var army: Array = []
 	for i in kit_ids.size():
 		var race_id: String = races[i] if i < races.size() else GameData.kit_race(kit_ids[i])
-		var c := Combatant.create(kit_ids[i], rng, is_enemy, race_id)
+		var c := Combatant.create(kit_ids[i], rng, is_enemy, race_id, tier if is_enemy else 0)
 		if is_enemy:
 			c.upgrade_gear(rng, GEAR_UPGRADE_CHANCE[clampi(tier, 0, GEAR_UPGRADE_CHANCE.size() - 1)])
 		army.append(c)
@@ -1957,6 +1964,7 @@ func _take_measure(u: BattleUnit, target: BattleUnit) -> void:
 ## Runs them ragged: a blow that missed them costs whoever swung it.
 func _run_ragged(u: BattleUnit, foe: BattleUnit) -> void:
 	if u.is_alive() and foe.is_alive() and units.has(foe) and u.data.knows("runs_them_ragged"):
+		tally(u, "runs_them_ragged")
 		_lose_ap(foe, GameData.RAGGED_AP)
 
 
@@ -2209,6 +2217,7 @@ func _origin_on_wound(u: BattleUnit, target: BattleUnit) -> void:
 	if target.data.knows("not_the_same_trick"):
 		target.tricks[u] = mini(GameData.TRICK_MAX, int(target.tricks.get(u, 0)) + GameData.TRICK_DEFENSE)
 	if target.is_alive() and u.data.knows("nightshade") and not target.data.has_trait("undead") and not target.data.is_object():
+		tally(u, "poison")
 		target.poison = GameData.POISON_TURNS
 		target.queue_redraw()
 
@@ -2685,6 +2694,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 					stopped = true
 					break
 				if holds_fast(e) and unit.is_alive():  # step 18f: a miss stops them too, once between its turns
+					tally(e, "nobody_gets_past")
 					e.held_fast = true
 					stopped = true
 					_float_text(e, tr("Nobody gets past!"), Color(0.85, 0.9, 1.0), 26.0)
@@ -2710,6 +2720,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 			stopped = true
 		var halter := halter_at(unit, from_cell, unit.cell) if not stopped and unit.is_alive() else null
 		if halter != null:  # step 18g
+			tally(halter, "halt")
 			halter.halted = true
 			stopped = true
 			_float_text(halter, tr("Halt!"), Color(0.85, 0.9, 1.0), 26.0)
@@ -2828,6 +2839,7 @@ func _other_hand(u: BattleUnit, target: BattleUnit, action: String) -> void:
 	if hand == "":
 		return
 	hud.log_message(tr("%s's other hand follows.") % _name_bb(u))
+	tally(u, "other_hand")  # step 18h
 	await _blow_with(u, target, hand, false, "", other_hand_share(u))
 
 
@@ -3063,6 +3075,7 @@ func _answer(u: BattleUnit, foe: BattleUnit) -> void:
 		u.queue_redraw()
 	_float_text(u, tr("Answering steel!"), Color(0.85, 0.9, 1.0), 26.0)
 	hud.log_message(tr("%s answers the miss with steel.") % _name_bb(u))
+	tally(u, "answered")
 	await _blow_with(u, foe, u.data.hand_of("answering_steel"), true)
 
 
@@ -3609,6 +3622,28 @@ func war_cry_targets(u: BattleUnit) -> Array:
 ## Uses the action. "target": the enemy picked for an attack (it must be one of ability_targets). A plain blow is
 ## perform_attack; the rest pay their AP here and start their cooldown, or are spent for the battle. "cell": the tile an
 ## area action is aimed at (step 18b), in the weapon's range.
+## Step 18h: how often each side used each action, or set off each passive skill, for the balance runs (the end's
+## "ACTIONS:" line): "company" or "enemies" -> id -> count. Allies count with the company.
+var _tally := {"company": {}, "enemies": {}}
+
+
+## Counts one use of "id" (an action, or a passive skill's id when it acts) for u's side.
+func tally(u: BattleUnit, id: String) -> void:
+	var side: Dictionary = _tally["enemies" if u.team == GameData.TEAM_ENEMY else "company"]
+	side[id] = int(side.get(id, 0)) + 1
+
+
+## "company a=1,b=2 | enemies c=3": the tally, each side's ids sorted.
+func tally_summary() -> String:
+	var parts: Array = []
+	for side in ["company", "enemies"]:
+		var d: Dictionary = _tally[side]
+		var keys := d.keys()
+		keys.sort()
+		parts.append("%s %s" % [side, ",".join(keys.map(func(k): return "%s=%d" % [k, d[k]]))])
+	return " | ".join(parts)
+
+
 func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := NO_CELL) -> void:
 	if not can_use_ability(u, id):
 		return
@@ -3620,6 +3655,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			return
 	elif ability_needs_target(id) and not ability_targets(u, id).has(target):
 		return
+	tally(u, id)
 	if is_main_blow(u, id):
 		await perform_attack(u, target)
 		return
@@ -4176,6 +4212,7 @@ func _check_battle_end() -> bool:
 		fled_enemies + enemies_fleeing_on_field(), _injured.size(), dead, allies_standing(), allies_count()])
 	print("FATIGUE: %s" % fatigue_summary())
 	print("PRACTICE: %s" % practice_summary())
+	print("ACTIONS: %s" % tally_summary())
 	if campaign and autoplay:
 		get_tree().create_timer(1.0).timeout.connect(_on_restart_requested)
 	elif Game.quit_on_end:

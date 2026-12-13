@@ -706,7 +706,13 @@ them (a raider archer trained the bow); monsters, beasts and the escorts' client
 and file are born at level 1 or 2, chiefs, lords, the warg and the broodmother at 4 to 6 (their sheet says so),
 with lower ranges, so that on average every kit is as strong as its old fixed numbers (`tools/kit_stats.gd` prints
 the averages next to them). The old sellsword kits (swordsman, spearman, archer), left for the tests and the main
-menu, stay at level 1. The table is `GameData.KITS` (`"background"`, `"stats"`, `"level"`, `"focus"`). Their
+menu, stay at level 1. The table is `GameData.KITS` (`"background"`, `"stats"`, `"level"`, `"focus"`). Since step 18h
+the people of a strong warband are more seasoned: those of a tier 2 warband are born a level above their kit's, those of
+a tier 3 two (`GameData.TIER_LEVELS`; beasts not, who learn no skills), so the stronger warbands bring the trees' skills
+and actions into the fight. Some of those with a one-handed weapon, no shield and a skill point carry a second weapon in
+the left hand (`GameData.KIT_TWO_WEAPONS_CHANCE`, 35%; one of their kit's weapons, or another of their own), and their
+first point goes to *One in each hand*, the skill that allows it. Their
+Endurance (step 19a) is their background's range, or the kit's own `"endurance"` (wolves 105-120, the warg 115-130,
 Endurance (step 19a) is their background's range, or the kit's own `"endurance"` (wolves 105-120, the warg 115-130,
 spiders, the undead 100, which will never tire), or 85-100 for kits of no background, plus their race's bonus (orcs
 +8, goblins −5); it is rolled on dice of its own, so a seeded world or battle makes the same fighters as before.
@@ -889,7 +895,7 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   | Find the gap | daggers | a blow's AP | 2 | half the damage, but no armor stops it |
   | Aimed shot | bows | a shot's AP + 2 | 2 | a shot at an enemy in reach at +20% to hit |
   | Point blank | the crossbow | a shot's AP | 2 | a shot at an enemy exactly 2 tiles away, at +20% to hit |
-  | **Answering steel** | swords, with its skill | 4 AP | | until their next turn, the first blow that misses them draws a free attack back, if the sword reaches |
+  | **Answering steel** | swords, with its skill | 3 AP | | until their next turn, the first blow that misses them draws a free attack back, if the sword reaches |
   | **Stake down** | spears, with its skill | a blow's AP | 3 | a hit pins the target: it cannot move on its next turn (a push tears it loose) |
   | **Make kindling** | axes, with its skill | a blow's AP | 2 | a hit splits the target's shield: it defends half for the rest of the battle |
   | **Break their nerve** | maces, with its skill | a blow's AP + 1 | 3 | at 10% less to hit; after a hit the target holds on a Resolve roll or loses a step of morale |
@@ -1038,7 +1044,9 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   already know how to cry out.
 - The AI (enemies, allies, and the company with `--autoplay`) cries out with two enemies or more near enough to frighten, sounds the horn when its
   side wavers, binds wounds below half the Health, digs its heels in with AP to spare, slips an archer out of melee and calls
-  an enemy off a weaker friend; it does not trade places yet (18e). It
+  an enemy off a weaker friend. Since step 18h a fresh fighter with Trade places, from a quiet tile, takes the place of a friend
+  beside them who is at the front below 40% of their Health (with 30% more of their own, and the AP for a blow after it); and a
+  swordsman takes the Answering steel when an enemy beside them hits 65% of the time or less. It
   weighs every attack its gear brings like the plain blow (step 17d, `BattleAI.best_action`): the chance and the
   damage, plus what a hit leaves (each AP a daze or a sweep takes off is worth 2 points of damage, a hooked shield
   half its defense, a push a little), divided by the AP it costs; a Roundhouse adds up everyone it reaches. So a
@@ -1189,7 +1197,8 @@ tools/kit_stats.gd            prints every kit's average stats and level against
                               pool holds and how many come back a turn (19e)
 tools/balance_runs.ps1        plays standalone battles with the AI on both sides, every faction and strength, with
                               the actions and with --plain-ai, and sums up the wins and the actions used (17e), and
-                              how each side tired (19e: the battle's FATIGUE line)
+                              how each side tired (19e: the battle's FATIGUE line); since 18h with -CompanyLevel N
+                              (--company-level) and every action and passive skill counted per side (the ACTIONS line)
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
@@ -1588,7 +1597,12 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   the enemies left and how often each action was used (step 17e), and how each side tired: every battle prints a
   `FATIGUE:` line after its `RESULT:` (per side: the turns of those who tire, how many began too tired for the plain
   blow or exhausted, the share of the pool spent at a turn's start on average and at the most, the breaths caught;
-  step 19e)
+  step 19e), and an `ACTIONS:` line (step 18h): per side, how often each action was used and each passive skill acted
+  (`halt`, `nobody_gets_past`, `poison`, `runs_them_ragged`, `answered`, `other_hand`). Pass lists to the script
+  through `-Command` (`powershell -ExecutionPolicy Bypass -Command "& .\tools\balance_runs.ps1 -Strengths 2,3"`):
+  with `-File` a list arrives as one number
+- `--company-level=N`: (standalone battle) the company grows to level N and spends its skill points from its pools, as an
+  enemy of a kit does, so the balance runs try the trees on both sides (`tools\balance_runs.ps1 -CompanyLevel 11`)
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
 - `--mouse=X,Y`: in battle and on the map, pretends the mouse is at that point of the screen (to capture the tooltips)
 - `--map-zoom=Z`: the world map starts at zoom Z (`0.5`, `1` or `2`; `0.5` shows much more of the map)

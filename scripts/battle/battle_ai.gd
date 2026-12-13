@@ -34,11 +34,15 @@ const FATIGUE_PRICE := 0.1
 const NERVE_VALUE := 8.0
 const ROOT_VALUE := 4.0
 const FRIEND_WEIGHT := 1.5
-const ANSWER_BELOW := 60
+const ANSWER_BELOW := 65  # step 18h: 60 before, and it never came
 ## Step 18e: what drawing an enemy off a weaker friend is worth, in points of damage.
 const CALL_OUT_VALUE := 4.0
 ## Step 18g-2: how near an enemy on foot must come for a snare to be worth setting.
 const SNARE_NEAR := 5
+## Step 18h: when it trades places with a friend (_trade_places): the friend below this share of their Health, the
+## trader at least this share above them.
+const TRADE_HURT := 0.4
+const TRADE_MARGIN := 0.3
 const TIRED_WEIGHT := 3.0
 const REST_WHEN_TIRED := 0.5
 
@@ -294,6 +298,7 @@ func _skill_start(unit: BattleUnit) -> void:
 		await battle.use_ability(unit, "wind_rider")  # nobody in reach: the wind may bring them there
 	if _adjacent_enemies(unit, unit.cell) == 0:
 		await _bind(unit)
+		await _trade_places(unit)  # step 18h
 	elif unit.data.weapon()["ranged"] and battle.can_use_ability(unit, "slip_past"):
 		var away := battle.step_cells(unit).filter(func(c): return _adjacent_enemies(unit, c) == 0)
 		if not away.is_empty():
@@ -325,6 +330,32 @@ func _lay_snare(unit: BattleUnit) -> void:
 	var cells := battle.pick_cells(unit, "set_a_snare")
 	cells.sort_custom(func(a, b): return BattleGrid.manhattan(a, coming[0].cell) < BattleGrid.manhattan(b, coming[0].cell))
 	await battle.use_ability(unit, "set_a_snare", null, cells[0])
+
+
+## Step 18h: from a quiet tile, takes the place of a friend beside them who is in a worse state at the front: below
+## TRADE_HURT of their Health, with enemies next to them, and the trader with more Health left (by TRADE_MARGIN of its
+## own) and a melee weapon, so the blows fall on someone fresh who can answer them. The worst hurt first.
+func _trade_places(unit: BattleUnit) -> void:
+	var friend := trade_pick(unit)
+	if friend != null:
+		await battle.use_ability(unit, "trade_places", friend)
+
+
+## The friend to trade places with (see _trade_places), or null.
+func trade_pick(unit: BattleUnit) -> BattleUnit:
+	if not battle.can_use_ability(unit, "trade_places") or unit.data.weapon()["ranged"] or unit.vip:
+		return null
+	if unit.ap - battle.ability_ap(unit, "trade_places") < unit.data.attack_ap():
+		return null  # the trade is worth it only with a blow after it
+	var mine := float(unit.data.hp) / float(maxi(1, unit.data.max_hp))
+	var hurt := battle.ability_targets(unit, "trade_places").filter(func(o):
+		var theirs := float(o.data.hp) / float(maxi(1, o.data.max_hp))
+		return not o.vip and not o.data.is_object() and theirs < TRADE_HURT and mine - theirs >= TRADE_MARGIN \
+			and _adjacent_enemies(o, o.cell) > 0)
+	if hurt.is_empty():
+		return null
+	hurt.sort_custom(func(a, b): return a.data.hp < b.data.hp)
+	return hurt[0]
 
 
 ## Step 18e: binds the worst wound in reach, if it is below half the Health.

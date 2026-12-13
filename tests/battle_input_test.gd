@@ -223,7 +223,7 @@ func _test_third_actions() -> void:
 	us.data.skills = ["answering_steel"]
 	us.ap = 9
 	await _battle.use_ability(us, "answering_steel")
-	_check(us.stance() == "answering_steel" and us.ap == 5, "the stance is up, for 4 AP")
+	_check(us.stance() == "answering_steel" and us.ap == 6, "the stance is up, for 3 AP (step 18h)")
 	other.data.melee_skill = -100  # 5% to hit
 	await _until(func(): await _battle._resolve_attack(other, us), func(): return not us.answering)
 	_check(not us.answering, "a blow that misses is answered, and the stance is spent")

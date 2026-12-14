@@ -10481,15 +10481,3 @@ msgstr "Curar já (%d)"
 
 msgid "Heals it at once, its penalty gone: %d gold."
 msgstr "Cura na hora, sem a penalidade: %d de ouro."
-# Step 20f: events that scar for good
-msgid "The cart slips as they lift it and comes down on {name}'s hand. The merchant pays, pale and apologising, while {name} looks at two fingers that will never bend again."
-msgstr "A carroça escorrega enquanto a erguem e desaba sobre a mão de {name}. O mercador paga, pálido, pedindo desculpas, enquanto {name} olha para dois dedos que nunca mais vão dobrar."
-
-msgid "The bully is better than he looks, and his forehead is harder. {name2} wakes up on the floor with a nose that now points somewhere new."
-msgstr "O valentão é melhor do que parece, e a testa dele é mais dura. {name2} acorda no chão com um nariz que agora aponta para outro lado."
-
-msgid "It does not loosen up. On the third day something in the knee gives with a wet click, and {name} knows, the way old soldiers know, that it will never be right again."
-msgstr "Não solta. No terceiro dia, algo no joelho cede com um estalo úmido, e {name} sabe, como os velhos soldados sabem, que nunca mais vai ficar bom."
-
-msgid "They drag {name} out at last, blue and still, and pump the river out of {name}'s chest. {name} lives, but the cough that comes with the next frost never leaves."
-msgstr "Por fim arrastam {name} para fora, sem cor e sem respirar, e espremem o rio do peito de {name}. {name} sobrevive, mas a tosse que chega com a próxima geada nunca mais vai embora."

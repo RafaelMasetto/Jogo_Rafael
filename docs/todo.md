@@ -42,8 +42,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   loading; a scarred recruit in a tavern. **20e, the surgeon, is done too** (save version 44): towns, cities and castles (a
   castle's only for a company its house likes): halve an injury's days once for 15 gold a day saved, or heal it now for 30 a day
   left. Worth a look in play: whether the prices feel right against the inn and the smith. **20f, ties, is done too** (no new
-  save version), **and so all of step 20**: events hand out the new injuries, and four rare outcomes scar for good (the cart, the
-  bully, the old wound, the ford); balance unchanged (32 of 54). **Next: step 21**, tooltips, starting with **21a** (one text
+  save version), **and so all of step 20**: events hand out the new injuries, never a scar for good (the owner, 2026-12-14);
+  balance unchanged (32 of 54). The owner has started going through 20c to 20f's numbers (Claude's list of five questions:
+  Broken nose's −3 Resolve, a quarter of the rescued scarred, the surgeon's prices, two head injuries on Aim). **Next: step 21**, tooltips, starting with **21a** (one text
   per term). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
@@ -191,16 +192,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   all of step 20:
   - **Events use the new injuries**: the tavern brawl hands out any of concussion, swollen eye, cut brow, bruised arm and cracked
     ribs; the fair's wrestling cracks ribs (it broke them); the challenge's blunt steel bruises an arm.
-  - **A lasting injury from an event gone wrong**: a new effect, `"scar"` (id, who, and the passing injury given instead to
-    someone who already carries it; `Events._scar`: the penalty for good, mood −10, a result line and a log line). Four rare
-    outcomes, cut out of the old bad ones so the odds of trouble are the same: the broken axle's cart on a hand (4%, Maimed
-    hand), the bully's forehead (4%, Broken nose), the old wound marched on (10%, 5% if Stubborn: Bad knee), the music at the
-    ford (5%, Ruined lung). Both languages.
+  - **No lasting injury from an event** (the owner, 2026-12-14): the design had one come from an event gone wrong, but the
+    player cannot steer an event's dice the way they can a battle, so scars come only from battle. (A first version gave four
+    rare outcomes a scar; taken out the same day.)
   - **Balance**: 32 of 54 battles won (59%), as after 20c; scars in battle about one in 25 battles. Nothing changed.
-  - Tests: contracts (the scar effect: the penalty, the mood, the line and the log, twice gives the passing injury, the four
-    outcomes; every event's injury and scar ids known).
-  - Window shots: none taken; the event window is unchanged, and the new outcome texts are no longer than the event texts it
-    already shows.
+  - Tests: contracts (every event's injury ids known, `injury_some`'s too; no event gives a lasting injury).
+  - Window shots: none taken; the event window and its texts are unchanged.
 - **Step 20e: the surgeon** (2026-12-13, **save version 44**: an injury's `treated`, older saves' untreated; design in
   `docs/fatigue_and_injuries.md`, *The surgeon*):
   - Towns, cities and castles, not villages (`Game.has_surgeon`); a castle's only for a company Liked or better by its house, at the

@@ -88,10 +88,8 @@ const EVENTS := {
 			{"text": "Help him lift the cart and mend the axle.", "outcomes": [
 				{"chance": 70, "text": "It takes the rest of the morning and a good deal of swearing, but the cart rolls again. The merchant presses a purse into your hand and promises to speak well of you in {settlement}.",
 					"effects": [["gold", 20], ["rep", 3], ["time", 0.3]]},
-				{"chance": 26, "text": "The cart slips as they lift it and comes down on {name}'s arm. The merchant pays, pale and apologising.",
+				{"chance": 30, "text": "The cart slips as they lift it and comes down on {name}'s arm. The merchant pays, pale and apologising.",
 					"effects": [["gold", 10], ["injury", "wounded_arm"], ["time", 0.3]]},
-				{"chance": 4, "text": "The cart slips as they lift it and comes down on {name}'s hand. The merchant pays, pale and apologising, while {name} looks at two fingers that will never bend again.",
-					"effects": [["gold", 10], ["scar", "maimed_hand", "name", "wounded_arm"], ["time", 0.3]]},
 			]},
 			{"text": "{name2} has a look at the axle.", "needs": {"background": ["blacksmith", "drover"]}, "outcomes": [
 				{"text": "{name2} wedges the axle, binds it with wire from the merchant's own load, and has the wheel back on before the merchant has finished thanking the gods. He pays double, out of sheer surprise.",
@@ -271,10 +269,8 @@ const EVENTS := {
 			{"text": "{name2} stands up.", "needs": {"background": ["fair_champion"]}, "distinct": true, "outcomes": [
 				{"chance": 80, "text": "It is over in three blows, and the first two are the bully's. The room cheers, and the bets come {name2}'s way.",
 					"effects": [["gold", 15], ["glory", 1], ["mood_all", 4]]},
-				{"chance": 16, "text": "The bully is better than he looks. {name2} wakes up on the floor, to laughter.",
+				{"chance": 20, "text": "The bully is better than he looks. {name2} wakes up on the floor, to laughter.",
 					"effects": [["injury", "concussion", "name2"], ["mood", -4, "name2"]]},
-				{"chance": 4, "text": "The bully is better than he looks, and his forehead is harder. {name2} wakes up on the floor with a nose that now points somewhere new.",
-					"effects": [["scar", "broken_nose", "name2", "concussion"], ["mood", -4, "name2"]]},
 			]},
 			{"text": "Everyone on their feet.", "outcomes": [
 				{"chance": 60, "text": "The bully counts the company, counts again, and remembers he has somewhere to be.", "effects": [["mood_all", 2]]},
@@ -573,10 +569,8 @@ const EVENTS := {
 					"effects": [["time", 1.0], ["mood", 4]]},
 			]},
 			{"text": "March on; it'll loosen up.", "outcomes": [
-				{"chance": 45, "chance_if": {"stubborn": 20}, "text": "It does not loosen up.",
+				{"chance": 55, "chance_if": {"stubborn": 25}, "text": "It does not loosen up.",
 					"effects": [["injury", "wounded_leg"]]},
-				{"chance": 10, "chance_if": {"stubborn": 5}, "text": "It does not loosen up. On the third day something in the knee gives with a wet click, and {name} knows, the way old soldiers know, that it will never be right again.",
-					"effects": [["scar", "bad_knee", "name", "wounded_leg"]]},
 				{"chance": 45, "chance_if": {"stubborn": 75}, "text": "By noon it has, more or less.",
 					"effects": [["mood", -3]]},
 			]},
@@ -1008,9 +1002,7 @@ const EVENTS := {
 			{"text": "Run in after {name}.", "outcomes": [
 				{"chance": 70, "text": "The current is cold and strong, but the hands that grab {name} are stronger. The music stops all at once.",
 					"effects": [["hurt", 0.33], ["mood_all", 2]]},
-				{"chance": 25, "text": "{name} fights them, half drowned, all the way to the bank.", "effects": [["injury", "concussion"], ["mood_all", -2]]},
-				{"chance": 5, "text": "They drag {name} out at last, blue and still, and pump the river out of {name}'s chest. {name} lives, but the cough that comes with the next frost never leaves.",
-					"effects": [["scar", "ruined_lung", "name", "concussion"], ["mood_all", -2]]},
+				{"chance": 30, "text": "{name} fights them, half drowned, all the way to the bank.", "effects": [["injury", "concussion"], ["mood_all", -2]]},
 			]},
 			{"text": "Shout. Throw something. Make noise.", "outcomes": [
 				{"chance": 50, "text": "The tune breaks. {name} stands in the river, blinking, and wades back alone.", "effects": [["mood", -4]]},
@@ -1898,7 +1890,7 @@ static func _chance_from(spec: Array, m: Combatant) -> int:
 ## ({name}'s wage up by {raise}), "trait" (gained; one it clashes with goes, a race trait never), "leave" (days from,
 ## to, why, mood on coming back: away, kept, see Game.send_away), "desert" (gone for good, with what they wear),
 ## "flag" (a mark for later, with {name}), "hire" ({recruit} joins, "free" or for their "price"), "hurt" (a share of
-## the Health, {name} or a slot), "hurt_some" (a share, from and to how many members). Step 20f: "scar" (a lasting injury
+## the Health, {name} or a slot), "hurt_some" (a share, from and to how many members).
 ## by id, {name} or a slot; one they already carry gives the passing injury named last instead, if any).
 static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: RandomNumberGenerator) -> void:
 	var lines: Array = result["lines"]
@@ -2142,10 +2134,6 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 			var who := _target(effect, 2, ev)
 			if who != null:
 				_injure(who, str(effect[1]), lines, rng)
-		"scar":
-			var who := _target(effect, 2, ev)
-			if who != null:
-				_scar(who, str(effect[1]), str(effect[3]) if effect.size() > 3 else "", lines, rng)
 		"injury_some":
 			var pool: Array = Game.company.duplicate()
 			var count := rng.randi_range(1, int(effect[2]))
@@ -2244,19 +2232,6 @@ static func _injure(m: Combatant, injury_id: String, lines: Array, rng: RandomNu
 	var days := rng.randi_range(int(info["days"][0]), int(info["days"][1]))
 	m.add_injury(injury_id, str(info["stat"]), int(info["amount"]), float(days))
 	lines.append(Loc.t("%s: %s, %d days") % [m.display_name, Combatant.injury_name(injury_id).to_lower(), days])
-
-
-## Step 20f: a lasting injury from an event gone wrong, as a hard blow gives one in battle (Battle._scar): the penalty
-## for good, the mood down, a log line. Someone who already carries it gets the passing injury "fallback" instead.
-static func _scar(m: Combatant, scar_id: String, fallback: String, lines: Array, rng: RandomNumberGenerator) -> void:
-	if not m.add_scar(scar_id):
-		if fallback != "":
-			_injure(m, fallback, lines, rng)
-		return
-	m.change_mood(GameData.LASTING_MOOD)
-	var line := Loc.t("%s is scarred for good: %s.") % [m.display_name, Combatant.scar_text(scar_id)]
-	lines.append(line)
-	Game.add_log(line)
 
 
 # ------------------------------------------------------------------ helpers

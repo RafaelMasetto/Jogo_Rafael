@@ -5,6 +5,7 @@ extends Node
 ## - beasts never drop items; faction gear never shows up in markets; enemy races never in taverns;
 ## - step 23a: the campaign's stages bring stronger warbands and lairs, and the new enemies;
 ## - step 23b: the late game's gear: where it is sold, who wears it, its pictures;
+## - step 23c: the named pieces: each found once, in late lairs' hoards and on late chiefs, kept by the saves;
 ## - lairs are placed where they belong, send out warbands (never more than their cap),
 ##   can be destroyed or held after a retreat, and come back in saves (old saves get lairs too).
 ##
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_test_saves()
 	_test_campaign_stages()
 	_test_late_gear()
+	_test_named_pieces()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -519,3 +521,87 @@ func _test_late_gear() -> void:
 			c.set_gear(pair[0], pair[1])
 		_check(PixelArt.unit_texture(c, GameData.TEAM_ENEMY) != null, "a %s in knight's plate and a tower shield has a figure" % race_id)
 	_check(Paperdoll.shield_image("heater").get_size() != Paperdoll.shield_image("tower").get_size(), "the heater and the tower shield are drawn apart")
+
+# ------------------------------------------------------------------ step 23c: named pieces
+
+func _test_named_pieces() -> void:
+	var ids := GameData.unique_ids()
+	_check(ids.size() >= 12, "a dozen named pieces or more (%d)" % ids.size())
+	var slots := {}
+	for id in ids:
+		slots[GameData.item_slot(id)] = true
+		_check(str(GameData.item(id).get("story", "")) != "", "%s has a story" % id)
+		_check(GameData.item_details(id).contains("One of a kind"), "%s says it is one of a kind" % id)
+		_check(GameData.is_loot_only(id) and not GameData.is_late(id), "%s is never sold" % id)
+		_check(PixelArt.item_texture(id) != null, "%s has an icon" % id)
+	_check(slots.size() == 5, "named pieces for the weapon, the chest, the head, the shield and the accessory (%s)" % [slots.keys()])
+	var city := Town.new()
+	city.kind = "city"
+	var sold := false
+	for i in 60:
+		city.refresh_market(_rng, i, 2)
+		if city.market.any(func(id): return GameData.is_unique(id)):
+			sold = true
+	_check(not sold, "no market ever sells a named piece")
+	# Found once: the pick skips what was found and what the company holds.
+	var keep_company := Game.company
+	var keep_stash := Game.stash
+	var keep_found := Game.found_uniques
+	Game.company = [Combatant.create("swordsman", _rng, false)]
+	Game.stash = []
+	Game.found_uniques = []
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 9
+	Game.company[0].set_gear("right_hand", "mercy_of_saint_ilse")
+	Game.stash = ["the_doorward"]
+	var seen := {}
+	for i in 300:
+		seen[Game.pick_unique(dice)] = true
+	_check(not seen.has("mercy_of_saint_ilse") and not seen.has("the_doorward"), "a piece the company holds is not found again")
+	_check(Game.pick_unique(dice, ["accessory"]) in ["tusk_of_the_first_chief", "ring_of_the_drowned_queen"], "a pick can ask for a slot")
+	for i in 50:
+		_check(not bool(GameData.item(Game.pick_unique(dice, ["right_hand"], 0)).get("ranged", false)), "a melee chief gets no bow")
+	var lair := Lair.create(1, "bandit_camp", Vector2i(3, 3), dice)
+	lair.tier = 3
+	_check(Game.lair_hoard(lair, dice) == "", "a very strong lair keeps no named piece")
+	lair.tier = 4
+	var hoard := Game.lair_hoard(lair, dice)
+	_check(GameData.is_unique(hoard), "a deadly lair's hoard holds one (%s)" % hoard)
+	Game.stash = []
+	Game.stash_loot([hoard])
+	_check(Game.found_uniques == [hoard] and Game.stash == [hoard] and not Game.stash_wear.has(hoard), "looted: found for good, and whole")
+	Game.found_uniques = ids.duplicate()
+	_check(Game.pick_unique(dice) == "" and Game.lair_hoard(lair, dice) == "", "once all are found, none turns up again")
+	# Saves keep them; an older save has found none.
+	var d := Game.to_save_dict()
+	_check(d.get("found_uniques", []).size() == ids.size(), "a save keeps the pieces found")
+	_check(SaveSystem.SAVE_VERSION >= 45, "the save version knows the named pieces")
+	# A late chief carries one and always drops it; the rank and file never do.
+	Game.found_uniques = []
+	Game.stash = []
+	var b := _make_battle()
+	var carried := 0
+	var dropped := 0
+	for i in 40:
+		b._enemy_roster = b._create_army(["robber_baron", "deserter", "raider"], true, 5)
+		var named: Array = []
+		for c in b._enemy_roster:
+			for slot in GameData.GEAR_SLOTS:
+				if GameData.is_unique(c.gear(slot)):
+					named.append([c.kit_id, c.gear(slot)])
+		if not named.is_empty():
+			carried += 1
+			_check(named.size() == 1 and named[0][0] == "robber_baron", "only the chief carries a named piece (%s)" % [named])
+			if b._roll_item_loot().has(named[0][1]):
+				dropped += 1
+		var low := b._create_army(["raider_chief", "raider"], true, 3)
+		_check(not low.any(func(c): return GameData.GEAR_SLOTS.any(func(s): return GameData.is_unique(c.gear(s)))), "a very strong band's chief carries none")
+	_check(carried > 5 and carried < 35, "a legendary chief carries one about half the time (%d of 40)" % carried)
+	_check(dropped == carried, "and always leaves it behind")
+	Game.company = keep_company
+	Game.stash = keep_stash
+	Game.found_uniques = keep_found
+	var c := Combatant.create("robber_baron", _rng, true)
+	c.set_gear("chest", "gilded_hauberk")
+	c.set_gear("head", "crown_helm_of_hrafn")
+	_check(PixelArt.unit_texture(c, GameData.TEAM_ENEMY) != null, "a figure in the gilded hauberk and the crown-helm")

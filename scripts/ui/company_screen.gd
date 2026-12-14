@@ -717,7 +717,8 @@ func _build_stash(m: Combatant) -> Control:
 		text.add_theme_constant_override("separation", 0)
 		var lost := Game.stash_entry_wear(i)  # step 20a-1
 		var line := UIStyle.wrapped_label("%s  —  %s" % [GameData.item_name(id), GameData.item_summary(id) \
-			+ ("; " + GameData.worn_text(id, lost) if lost > 0 else "")], 14, UIStyle.TEXT)
+			+ ("; " + GameData.worn_text(id, lost) if lost > 0 else "")], 14, UIStyle.GOLD if GameData.is_unique(id) else UIStyle.TEXT)  # 23c
+		line.name = "StashLine_%d" % i  # step 23c: --show-tip
 		var current := m.gear(GameData.item_slot(id))
 		# Step 21b: the full numbers, and the difference from what is worn there.
 		line.tooltip_text = GameData.item_details(id) + ("\n" + GameData.worn_text(id, lost) if lost > 0 else "") \

@@ -11,7 +11,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   an interface of our own), at the end of this list, under *Content and look*. **23a is done** (no new save version): the
   campaign's three stages, Deadly and Legendary warbands, lairs that grow, fourteen new enemy kits. **23b is done too** (no
   new save version): masterwork weapons and the late armor, in cities and castles from Hard times on, on the deadly and
-  legendary warbands. **Next: 23c**, named pieces (or 24a, the interface, if the owner prefers). Worth a look in play
+  legendary warbands. **23c is done too** (save version 45): thirteen named pieces, once each, in the late lairs' hoards and on the late chiefs.
+  **Next: 23d**, the late beasts (PixelLab), or 24a, the interface (the owner's call). Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
   level 8 or so; whether Hard times on day 30 comes too soon; the stage in the top bar's day tooltip.
 - **Last finished:** step 15e, the rest of the forty (2026-12-10: batch 4's eighteen events, folklore and the rest;
@@ -205,6 +206,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23c: named pieces** (2026-12-14, save version 45):
+  - Thirteen pieces of one of a kind, each with a name, a story in its tooltip and stats a notch above the masterwork:
+    seven weapons (Mercy of Saint Ilse, The Toll-taker, The Long Answer, Heron's Neck, Bell of the Barrow, The Last Word,
+    The Magistrate), two body armors (The Gilded Hauberk, The Iron Saint), a helm (Crown-helm of Hrafn), a tower shield
+    (The Doorward) and two accessories (Tusk of the First Chief, Ring of the Drowned Queen). Never sold.
+  - Found once a campaign (`Game.found_uniques`, saved): one in the hoard of each deadly or legendary lair destroyed
+    (`Game.lair_hoard`), and on the chief of a deadly or legendary warband half the time (`Battle._arm_chief_with_unique`,
+    a slot that suits the chief), who always drops it. Looted whole; never one the company holds or has found.
+  - Pictures: the masterwork's, gilded (a new `"gilded"` tint), on every people's figure.
+  - Tests: the factions test's `_test_named_pieces` (stories, never sold, picks skipping what is held and found, the
+    hoards by strength, looted whole and found, a save keeping them, only a legendary chief carrying one, always dropped);
+    the translation test checks every item's story; the progression test's list of pictures still drawn in code.
+  - The stash shows a named piece's line in gold. Window shots `tip_named` (new: The Last Word's tooltip, story and all) and
+    `company` at 16:9 and 1366x768, both languages: they fit.
 - **Step 23b: the late game's gear** (2026-12-14, no new save version; the owner chose gear before the interface):
   - Eight masterwork weapons, one a step above the best of each family: the knight's sword, the partisan, the Dane axe,
     the battle axe, the war bow, the arbalest, the morning star and the rondel dagger (380 to 680 gold). Armor: a boiled
@@ -2107,8 +2122,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       boiled leather jack, a kettle hat and a great helm, plate greaves, sabatons, a heater and a tower shield, two
       accessories; sold by the settlement's size and the stage, worn and dropped by the deadly and legendary warbands.
       Pictures borrowed (their own from PixelLab later);
-    - **23c. Named pieces**: a handful of unique items with a name and a story (the deadly and legendary lairs' hoards,
-      one each, and the late chiefs);
+    - ~~**23c. Named pieces**~~ Done (see *Done*): thirteen, each found once, in the late lairs' hoards and on the late chiefs;
     - **23d. Beasts of the late game** with their own looks (PixelLab, a line each in the creatures' design sheet first):
       a dire wolf, a spitting spider, so the late packs are not just more of the same;
     - **23e. Balance**: `tools/balance_runs.ps1` against strengths 4 and 5 with a company of level 8 to 11, and the prices of

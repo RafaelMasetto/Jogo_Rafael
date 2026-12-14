@@ -11252,3 +11252,110 @@ msgstr "Anel dourado"
 
 msgid "Masterwork: sold only in cities and castles from Hard times on (in towns too in Dark times), and worn by the deadly and legendary warbands."
 msgstr "Obra-prima: vendida só em cidades e castelos a partir dos Tempos difíceis (também em vilas nos Tempos sombrios), e usada pelos bandos mortais e lendários."
+
+# Step 23c: named pieces.
+
+msgid "Mercy of Saint Ilse"
+msgstr "Misericórdia de Santa Ilse"
+
+msgid "A knight's sword, light for its length and never out of true."
+msgstr "Uma espada de cavaleiro, leve para o tamanho e sempre bem alinhada."
+
+msgid "A temple sword, its blade etched with the hundred names of those it spared. Pilgrims still kneel when it passes."
+msgstr "Uma espada de templo, com a lâmina gravada com os cem nomes dos que ela poupou. Os peregrinos ainda se ajoelham quando ela passa."
+
+msgid "The Toll-taker"
+msgstr "O Cobrador de Pedágio"
+
+msgid "A two-handed axe with a bit as wide as a man's chest. Splits shields: the target's shield defense does not count."
+msgstr "Um machado de duas mãos com a lâmina da largura do peito de um homem. Racha escudos: a defesa do escudo do alvo não conta."
+
+msgid "An orc warchief took one coin from every village it passed and nailed it to the haft. There are four hundred and twelve."
+msgstr "Um chefe de guerra orc tomava uma moeda de cada aldeia por onde passava e a pregava no cabo. São quatrocentas e doze."
+
+msgid "The Long Answer"
+msgstr "A Longa Resposta"
+
+msgid "A winged spear on a black ash pole, two-handed. Reaches 2 tiles."
+msgstr "Uma lança alada numa haste de freixo negro, de duas mãos. Alcança 2 casas."
+
+msgid "A border lord's reply to every herald who came to ask for his land. He never had to send another."
+msgstr "A resposta de um senhor da fronteira a cada arauto que vinha pedir suas terras. Ele nunca precisou mandar outra."
+
+msgid "Heron's Neck"
+msgstr "Pescoço de Garça"
+
+msgid "A pale, thin bow that shoots from 2 to 8 tiles; its arrows ignore 1 point of armor."
+msgstr "Um arco claro e fino que atira de 2 a 8 casas; suas flechas ignoram 1 ponto de armadura."
+
+msgid "A marsh hermit strung it with a grey heron's sinew. No bow made since has shot as far."
+msgstr "Um eremita do pântano o encordoou com o tendão de uma garça-cinzenta. Nenhum arco feito desde então atirou tão longe."
+
+msgid "Bell of the Barrow"
+msgstr "Sino do Túmulo"
+
+msgid "A bronze head on an iron haft, ringing faintly at every blow. Ignores 3 points of armor."
+msgstr "Uma cabeça de bronze num cabo de ferro, que soa baixinho a cada golpe. Ignora 3 pontos de armadura."
+
+msgid "Cast from the bell of a temple under the hills. They say the dead wake at its ring, and fall at its stroke."
+msgstr "Fundida do sino de um templo sob as colinas. Dizem que os mortos acordam com seu toque, e caem com seu golpe."
+
+msgid "The Last Word"
+msgstr "A Última Palavra"
+
+msgid "A slim rondel with a gilded guard. Very sure, and ignores 3 points of armor."
+msgstr "Uma adaga de rodela fina com guarda dourada. Muito certeira, e ignora 3 pontos de armadura."
+
+msgid "Three kings were stabbed with it, each by the man who would be the next. The fourth had it melted down; this is the copy."
+msgstr "Três reis foram apunhalados com ela, cada um pelo homem que seria o próximo. O quarto mandou derretê-la; esta é a cópia."
+
+msgid "The Magistrate"
+msgstr "O Magistrado"
+
+msgid "A steel crossbow with a judge's seal on the stock. Shoots from 2 to 7 tiles; the bolt ignores 3 points of armor."
+msgstr "Uma besta de aço com o selo de um juiz na coronha. Atira de 2 a 7 casas; o virote ignora 3 pontos de armadura."
+
+msgid "A city's judge kept it by his bench and handed down sentences from the window. Nobody ever appealed."
+msgstr "O juiz de uma cidade a guardava junto à sua bancada e dava as sentenças pela janela. Ninguém jamais recorreu."
+
+msgid "The Gilded Hauberk"
+msgstr "A Cota Dourada"
+
+msgid "Each ring was dipped in gold for a prince's wedding. He wore it to his first battle instead, and came home."
+msgstr "Cada anel foi banhado em ouro para o casamento de um príncipe. Ele a vestiu na sua primeira batalha, e voltou para casa."
+
+msgid "The Iron Saint"
+msgstr "O Santo de Ferro"
+
+msgid "Plate made for a statue of a warrior saint, and worn by a smith's son when raiders came for the shrine."
+msgstr "Armadura de placas feita para a estátua de um santo guerreiro, e vestida pelo filho de um ferreiro quando saqueadores vieram atrás do santuário."
+
+msgid "Crown-helm of Hrafn"
+msgstr "Elmo-coroa de Hrafn"
+
+msgid "A northern king's helm, with a thin crown hammered into the brow. Draugr bow to it, it is said, before they swing."
+msgstr "O elmo de um rei do norte, com uma coroa fina martelada na testa. Dizem que os draugar se curvam diante dele antes de golpear."
+
+msgid "The Doorward"
+msgstr "O Guarda-Porta"
+
+msgid "The door of a besieged keep, cut down and given straps. The keep never fell while it stood in the gate."
+msgstr "A porta de uma torre sitiada, arrancada e com alças. A torre nunca caiu enquanto ela esteve no portão."
+
+msgid "Tusk of the First Chief"
+msgstr "Presa do Primeiro Chefe"
+
+msgid "The tusk of the orc who first united the tribes, on a chain of human teeth. Orcs who see it hesitate."
+msgstr "A presa do orc que primeiro uniu as tribos, numa corrente de dentes humanos. Os orcs que a veem hesitam."
+
+msgid "Ring of the Drowned Queen"
+msgstr "Anel da Rainha Afogada"
+
+msgid "Pulled from the lake where a queen fled her own court. Whoever wears it always seems to move first."
+msgstr "Tirado do lago onde uma rainha fugiu da própria corte. Quem o usa sempre parece agir primeiro."
+
+msgid "One of a kind: there is no other in the world. Found in the hoards of deadly and legendary lairs, or on their warbands' chiefs."
+msgstr "Peça única: não há outra no mundo. Encontrada nos tesouros dos covis mortais e lendários, ou com os chefes de seus bandos."
+
+msgid "In the lair's hoard: %s!"
+msgstr "No tesouro do covil: %s!"

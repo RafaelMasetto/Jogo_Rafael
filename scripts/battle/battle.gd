@@ -217,7 +217,30 @@ func _create_army(kit_ids: Array, is_enemy: bool, tier := 0, races: Array = []) 
 			if tier >= GameData.MAX_TIER:  # step 23b: a legendary warband's gear may take two steps (a sword to a knight's)
 				c.upgrade_gear(rng, GEAR_UPGRADE_CHANCE[GameData.MAX_TIER])
 		army.append(c)
+	if is_enemy and tier >= Game.UNIQUE_MIN_TIER:
+		_arm_chief_with_unique(army)
 	return army
+
+
+## Step 23c: the chief of a deadly or legendary warband may carry a named piece not found yet (one a battle), in a
+## slot that suits it (a bow only for a bowman, a shield only beside a one-handed weapon); it always drops it.
+func _arm_chief_with_unique(army: Array) -> void:
+	for c in army:
+		var chief: Combatant = c
+		if not GameData.KITS[chief.kit_id].get("leader", false) or chief.is_beast() or rng.randf() >= Game.CHIEF_UNIQUE_CHANCE:
+			continue
+		var ranged := 1 if bool(chief.weapon().get("ranged", false)) else 0
+		var slots: Array = ["right_hand", "chest", "head", "accessory"].filter(func(s): return chief.has_slot(s))
+		if not chief.is_two_handed() and chief.has_slot("left_hand"):
+			slots.append("left_hand")
+		var id := Game.pick_unique(rng, slots, ranged)
+		if id == "":
+			return
+		var slot := GameData.item_slot(id)
+		chief.set_gear(slot, id)
+		if chief.is_two_handed():
+			chief.set_gear("left_hand", "")
+		return
 
 
 ## The allies of the fight (see Allies): each entry is a Combatant (it lives on after the battle,
@@ -4359,6 +4382,9 @@ func _roll_item_loot() -> Array:
 			var id := enemy.gear(slot)
 			if GameData.is_natural(id) or GameData.is_basic(id):
 				continue  # beasts' fangs and the trousers and boots everyone is born in are not loot
+			if GameData.is_unique(id):  # step 23c: a named piece is always left behind
+				items.append(id)
+				continue
 			if id != "" and rng.randf() < float(ITEM_DROP_CHANCE[slot]) * (2.0 if _picked_over.has(enemy) else 1.0):  # step 18g
 				items.append(id)
 	return items

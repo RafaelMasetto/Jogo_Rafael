@@ -120,7 +120,8 @@ const PLATE := [
 ]
 
 const BODY_ARMOR_SPRITES := {"leather_armor": LEATHER, "chainmail": CHAIN_MAIL, "plate_armor": PLATE, "scale_coat": CHAIN_MAIL, "coat_of_plates": PLATE,
-	"boiled_jack": LEATHER, "riveted_mail": CHAIN_MAIL, "full_plate": PLATE}  # step 23b: borrowed
+	"boiled_jack": LEATHER, "riveted_mail": CHAIN_MAIL, "full_plate": PLATE,  # step 23b: borrowed
+	"gilded_hauberk": CHAIN_MAIL, "the_iron_saint": PLATE}  # step 23c
 
 const MASK := [
 	"................",

@@ -185,6 +185,7 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		for id in table:
 			_add(texts, str(table[id].get("name", "")), "item " + id)
 			_add(texts, str(table[id].get("desc", "")), "item " + id)
+			_add(texts, str(table[id].get("story", "")), "item " + id)  # step 23c: the named pieces' stories
 	for id in GameData.KITS:
 		var c: Dictionary = GameData.KITS[id]
 		for key in ["title", "plural", "desc"]:

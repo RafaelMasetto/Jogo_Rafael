@@ -397,6 +397,110 @@ const WEAPONS := {
 		"fatigue": 2, "price": 380, "sprite": "dagger", "art": "dagger", "art_tint": "fine", "late": true,
 		"desc": "A stiff, square blade made for the gaps in plate. Quick and sure, and ignores 2 points of armor.",
 	},
+	# ---- Step 23c: named pieces, one of each in a whole campaign ("unique"; Game.found_uniques). Never sold: found in the
+	# hoard of a deadly or legendary lair, or carried by the chief of a deadly or legendary warband (who always drops
+	# it). "story": a line of who made or carried it, shown in its tooltip. Pictures: the masterwork's, gilded.
+	"mercy_of_saint_ilse": {
+		"name": "Mercy of Saint Ilse",
+		"family": "sword",
+		"min_dmg": 18, "max_dmg": 27,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 12,
+		"ranged": false,
+		"fatigue": 5, "price": 1200, "sprite": "broadsword", "art": "short_sword", "art_tint": "gilded",
+		"unique": true, "loot_only": true,
+		"desc": "A knight's sword, light for its length and never out of true.",
+		"story": "A temple sword, its blade etched with the hundred names of those it spared. Pilgrims still kneel when it passes.",
+	},
+	"the_toll_taker": {
+		"name": "The Toll-taker",
+		"family": "axe",
+		"min_dmg": 25, "max_dmg": 35,
+		"ap": 6,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": -5,
+		"ranged": false,
+		"two_handed": true, "ignores_shield": true,
+		"actions": ["downward_strike", "roundhouse"],
+		"fatigue": 15, "price": 1300, "sprite": "war_axe", "art": "war_axe", "art_tint": "gilded",
+		"unique": true, "loot_only": true,
+		"desc": "A two-handed axe with a bit as wide as a man's chest. Splits shields: the target's shield defense does not count.",
+		"story": "An orc warchief took one coin from every village it passed and nailed it to the haft. There are four hundred and twelve.",
+	},
+	"the_long_answer": {
+		"name": "The Long Answer",
+		"family": "spear",
+		"min_dmg": 17, "max_dmg": 25,
+		"ap": 5,
+		"min_range": 1, "max_range": 2,
+		"hit_bonus": 12,
+		"ranged": false,
+		"two_handed": true,
+		"actions": ["thrust", "spearwall", "sweep"],
+		"fatigue": 10, "price": 1200, "sprite": "war_spear", "art": "spear", "art_tint": "gilded",
+		"unique": true, "loot_only": true,
+		"desc": "A winged spear on a black ash pole, two-handed. Reaches 2 tiles.",
+		"story": "A border lord's reply to every herald who came to ask for his land. He never had to send another.",
+	},
+	"herons_neck": {
+		"name": "Heron's Neck",
+		"family": "bow",
+		"min_dmg": 15, "max_dmg": 23,
+		"ap": 5,
+		"min_range": 2, "max_range": 8,
+		"hit_bonus": 8,
+		"ranged": true,
+		"two_handed": true,
+		"pierce": 1,
+		"fatigue": 6, "price": 1200, "sprite": "longbow", "art": "shortbow", "art_tint": "gilded",
+		"unique": true, "loot_only": true,
+		"desc": "A pale, thin bow that shoots from 2 to 8 tiles; its arrows ignore 1 point of armor.",
+		"story": "A marsh hermit strung it with a grey heron's sinew. No bow made since has shot as far.",
+	},
+	"bell_of_the_barrow": {
+		"name": "Bell of the Barrow",
+		"family": "mace",
+		"min_dmg": 15, "max_dmg": 22,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 0,
+		"ranged": false,
+		"pierce": 3,
+		"fatigue": 7, "price": 1200, "sprite": "club", "art": "undead_flanged_mace", "art_tint": "gilded",
+		"unique": true, "loot_only": true,
+		"desc": "A bronze head on an iron haft, ringing faintly at every blow. Ignores 3 points of armor.",
+		"story": "Cast from the bell of a temple under the hills. They say the dead wake at its ring, and fall at its stroke.",
+	},
+	"the_last_word": {
+		"name": "The Last Word",
+		"family": "dagger",
+		"min_dmg": 10, "max_dmg": 15,
+		"ap": 3,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 20,
+		"ranged": false,
+		"pierce": 3,
+		"fatigue": 2, "price": 1100, "sprite": "dagger", "art": "dagger", "art_tint": "gilded",
+		"unique": true, "loot_only": true,
+		"desc": "A slim rondel with a gilded guard. Very sure, and ignores 3 points of armor.",
+		"story": "Three kings were stabbed with it, each by the man who would be the next. The fourth had it melted down; this is the copy.",
+	},
+	"the_magistrate": {
+		"name": "The Magistrate",
+		"family": "crossbow",
+		"min_dmg": 20, "max_dmg": 30,
+		"ap": 6,
+		"min_range": 2, "max_range": 7,
+		"hit_bonus": 8,
+		"ranged": true,
+		"two_handed": true,
+		"pierce": 3,
+		"fatigue": 10, "price": 1300, "sprite": "bow", "art": "crossbow", "art_tint": "gilded",
+		"unique": true, "loot_only": true,
+		"desc": "A steel crossbow with a judge's seal on the stock. Shoots from 2 to 7 tiles; the bolt ignores 3 points of armor.",
+		"story": "A city's judge kept it by his bench and handed down sentences from the window. Nobody ever appealed.",
+	},
 	# ---- Faction weapons: carried by orcs, goblins and the undead. "loot_only": markets never sell them,
 	# but the company can take them from the field, use them and sell them.
 	"orc_cleaver": {
@@ -658,6 +762,25 @@ const ARMORS := {
 		"bonus": {"initiative": 10}, "look": "ring"},
 	"bronze_medallion": {"slot": "accessory", "name": "Bronze medallion", "armor": 0, "price": 280, "rare": true,
 		"bonus": {"resolve": 15, "initiative": 5}, "look": "medallion"},
+	# Step 23c: the named pieces that are worn (see the named weapons).
+	"gilded_hauberk": {"slot": "chest", "name": "The Gilded Hauberk", "type": "medium", "armor": 44, "fatigue": 11, "price": 1300,
+		"unique": true, "loot_only": true,
+		"story": "Each ring was dipped in gold for a prince's wedding. He wore it to his first battle instead, and came home."},
+	"the_iron_saint": {"slot": "chest", "name": "The Iron Saint", "type": "heavy", "armor": 82, "fatigue": 24, "price": 1500,
+		"unique": true, "loot_only": true,
+		"story": "Plate made for a statue of a warrior saint, and worn by a smith's son when raiders came for the shrine."},
+	"crown_helm_of_hrafn": {"slot": "head", "name": "Crown-helm of Hrafn", "armor": 26, "fatigue": 8, "price": 1200, "look": "great_helm",
+		"unique": true, "loot_only": true,
+		"story": "A northern king's helm, with a thin crown hammered into the brow. Draugr bow to it, it is said, before they swing."},
+	"the_doorward": {"slot": "left_hand", "name": "The Doorward", "armor": 0, "durability": 100, "defense": 22, "ranged_defense": 34,
+		"fatigue": 15, "price": 1300, "look": "tower", "unique": true, "loot_only": true,
+		"story": "The door of a besieged keep, cut down and given straps. The keep never fell while it stood in the gate."},
+	"tusk_of_the_first_chief": {"slot": "accessory", "name": "Tusk of the First Chief", "armor": 0, "price": 1100, "look": "amulet",
+		"bonus": {"resolve": 25, "initiative": 5}, "unique": true, "loot_only": true,
+		"story": "The tusk of the orc who first united the tribes, on a chain of human teeth. Orcs who see it hesitate."},
+	"ring_of_the_drowned_queen": {"slot": "accessory", "name": "Ring of the Drowned Queen", "armor": 0, "price": 1100, "look": "ring",
+		"bonus": {"initiative": 20, "resolve": 5}, "unique": true, "loot_only": true,
+		"story": "Pulled from the lake where a queen fled her own court. Whoever wears it always seems to move first."},
 	# Step 23b: two of the late game, rare and dear.
 	"iron_torc": {"slot": "accessory", "name": "Iron torc", "armor": 0, "price": 420, "rare": true, "late": true,
 		"bonus": {"resolve": 22}, "look": "amulet"},
@@ -2926,6 +3049,9 @@ static func item_details(id: String) -> String:
 		lines.append(item_desc(id))
 	if wear_tip(id) != "":
 		lines.append(wear_tip(id))
+	if is_unique(id):  # step 23c
+		lines.append(Loc.t(str(item(id).get("story", ""))))
+		lines.append(Loc.t("One of a kind: there is no other in the world. Found in the hoards of deadly and legendary lairs, or on their warbands' chiefs."))
 	if is_late(id):  # step 23b
 		lines.append(Loc.t("Masterwork: sold only in cities and castles from Hard times on (in towns too in Dark times), and worn by the deadly and legendary warbands."))
 	return "\n".join(lines)
@@ -2973,6 +3099,16 @@ static func is_rare(id: String) -> bool:
 
 
 ## Faction gear: comes only from the battlefield, never from a market.
+## Step 23c: a named piece, one of a kind (see the "unique" items).
+static func is_unique(id: String) -> bool:
+	return bool(item(id).get("unique", false))
+
+
+## Step 23c: every named piece, weapons first.
+static func unique_ids() -> Array:
+	return (WEAPONS.keys() + ARMORS.keys()).filter(func(id): return is_unique(id))
+
+
 ## Step 23b: the late game's gear: sold only in cities and castles from Hard times on, worn only by the strongest warbands.
 static func is_late(id: String) -> bool:
 	return bool(item(id).get("late", false))

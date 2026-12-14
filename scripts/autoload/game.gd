@@ -131,6 +131,12 @@ const KEPT_DAYS := 60
 const RETURN_WAIT := 7
 var town_visits: Dictionary = {}
 var flags: Dictionary = {}
+## Step 23c: the named pieces already found in this campaign (GameData.is_unique ids): each turns up once.
+var found_uniques: Array = []
+## Step 23c: the chance that the chief of a deadly or legendary warband carries a named piece not found yet.
+const CHIEF_UNIQUE_CHANCE := 0.5
+## Step 23c: the strength of a lair, or a warband, from which named pieces turn up (Deadly).
+const UNIQUE_MIN_TIER := 4
 var event_people: Dictionary = {}
 ## --event=ID: opens that event on the map (tests and screenshots).
 var debug_event := ""
@@ -385,6 +391,7 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	kept = []
 	town_visits = {}
 	flags = {}
+	found_uniques = []
 	event_people = {}
 	glory = debug_glory
 	if debug_mood >= 0:
@@ -1043,6 +1050,10 @@ func mend_at_smith(town: Town) -> bool:
 ## Step 20a-1: the loot of a won battle comes worn: each piece with armor loses LOOT_WEAR of its points.
 func stash_loot(items: Array) -> void:
 	for id in items:
+		if GameData.is_unique(str(id)):  # step 23c: a named piece comes whole, and is found for good
+			mark_unique_found(str(id))
+			stash_add(str(id), 0)
+			continue
 		var points := GameData.item_points(str(id))  # armor, or a weapon's or shield's durability (step 20a-2)
 		stash_add(str(id), roundi(points * rng.randf_range(LOOT_WEAR.x, LOOT_WEAR.y)) if points > 0 else 0)
 
@@ -2456,6 +2467,10 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 				world.remove_lair(lair_id)
 				_lair_destroyed(lair)
 				add_log("[color=#e0b060]%s[/color]" % tr("The %s is destroyed!") % lair.kind_name().to_lower())
+				var hoard := lair_hoard(lair, rng)  # step 23c
+				if hoard != "":
+					items.append(hoard)
+					add_log("[color=#e0b060]%s[/color]" % tr("In the lair's hoard: %s!") % GameData.item_name(hoard))
 			if not items.is_empty():
 				stash_loot(items)  # step 20a-1: worn
 				var names: Array = items.map(func(id): return GameData.item_name(id))
@@ -2603,6 +2618,7 @@ func to_save_dict() -> Dictionary:
 		"kept": kept.map(func(k): return {"member": k["member"].to_dict(), "day": k["day"]}),
 		"town_visits": _keys_to_text(town_visits),
 		"flags": flags.duplicate(),
+		"found_uniques": found_uniques.duplicate(),  # step 23c (version 45)
 		"event_people": event_people.duplicate(true),
 		"glory": glory,
 		"stash": stash.duplicate(),
@@ -2700,6 +2716,10 @@ func apply_save_dict(d: Dictionary) -> bool:
 	if saved_visits is Dictionary:
 		for k in saved_visits:
 			town_visits[int(k)] = int(saved_visits[k])
+	found_uniques = []  # step 23c: older saves found none
+	for id in d.get("found_uniques", []):
+		if GameData.is_unique(str(id)):
+			found_uniques.append(str(id))
 	flags = {}
 	var saved_flags = d.get("flags", {})
 	if saved_flags is Dictionary:
@@ -2818,3 +2838,35 @@ func _quit_with_summary() -> void:
 	print("SUMMARY: day=%.2f | gold=%d | company=%d | victories=%d | game_over=%s" % [
 		time_days, gold, company.size(), battles_won, game_over])
 	get_tree().quit()
+
+# ------------------------------------------------------------------ step 23c: named pieces
+
+## A named piece not found yet in this campaign (and not held by the company), of one of these slots ([] = any), or "".
+func pick_unique(dice: RandomNumberGenerator, slots: Array = [], ranged := -1) -> String:
+	var held := stash.duplicate()
+	for m in company:
+		for slot in GameData.GEAR_SLOTS:
+			held.append(m.gear(slot))
+	var pool: Array = []
+	for id in GameData.unique_ids():
+		if found_uniques.has(id) or held.has(id):
+			continue
+		var slot := GameData.item_slot(id)
+		if not slots.is_empty() and not slots.has(slot):
+			continue
+		if ranged >= 0 and slot == "right_hand" and bool(GameData.item(id).get("ranged", false)) != (ranged == 1):
+			continue  # a bow only for a bowman
+		pool.append(id)
+	return "" if pool.is_empty() else str(pool[dice.randi() % pool.size()])
+
+
+## The named piece in a destroyed lair's hoard: one for a deadly or legendary lair (while any is left to find), else "".
+func lair_hoard(lair: Lair, dice: RandomNumberGenerator) -> String:
+	if lair == null or lair.tier < UNIQUE_MIN_TIER:
+		return ""
+	return pick_unique(dice)
+
+
+func mark_unique_found(id: String) -> void:
+	if GameData.is_unique(id) and not found_uniques.has(id):
+		found_uniques.append(id)

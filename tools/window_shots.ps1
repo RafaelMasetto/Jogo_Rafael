@@ -34,7 +34,7 @@ param(
     [string[]]$Shapes = @(),
     # Windows to take (menu, setup, menu_options, menu_load, map, pause, options, save, company, company_away, levelup,
     # talents, quest, journal, quest_none, relations, town, town_contracts, market, castle, quartermaster,
-    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, battle, battle_mid, retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a); all by default.
+    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, battle, battle_mid, retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c); all by default.
     [string[]]$Windows = @(),
     [string[]]$Languages = @("en", "pt_BR")
 )
@@ -79,6 +79,7 @@ $allWindows = @(
     @("tip_standing", "", 3, @("--new-game", $world, "--open-town", "--show-tip=StandingRow")),
     @("tip_glory", "", 3, @("--new-game", $world, "--glory=420", "--open-menu=relations", "--show-tip=GloryHeader")),
     @("tip_day", "", 3, @("--new-game", $world, "--show-tip=DayLabel")),  # step 23a: the stage under the day
+    @("tip_named", "", 3, @("--new-game", $world, "--stash=the_last_word,crossbow", "--open-menu=company", "--show-tip=StashLine_0")),  # step 23c: a named piece's story
     @("tip_stat", "", 3, @("--new-game", $world, "--open-menu=company", "--show-tip=Stat_melee_defense")),
     @("tip_battle", "res://scenes/battle.tscn", 14, @("--seed=5", "--autoplay-rounds=3", "--show-tip=Stat_armor")),
     @("market", "", 3, @("--new-game", $world, "--open-town", "--open-menu=market")),

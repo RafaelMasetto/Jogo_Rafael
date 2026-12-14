@@ -86,7 +86,9 @@ extends RefCounted
 ## v43: lasting injuries (step 20d): each fighter's "scars" (GameData.LASTING_INJURIES ids, their penalty already in the
 ## stats); older saves have none.
 ## v44: the surgeon (step 20e): an injury's "treated" (already halved by a surgeon); older saves' injuries are untreated.
-const SAVE_VERSION := 44
+## v45: named pieces (step 23c): the game's "found_uniques" (each found once); older saves have found none, and an older
+## build must not drop the named pieces a company carries.
+const SAVE_VERSION := 45
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

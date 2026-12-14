@@ -396,6 +396,18 @@ hobnailed boots → sabatons, reinforced shield → heater shield), but only at 
 found. The pictures are borrowed until they have their own: the common weapon in bright steel (`"art_tint": "fine"`), the
 armor recoloured as plate; the heater and the tower shield are drawn in code (`Paperdoll._heater_or_tower_image`).
 
+**Named pieces** (step 23c, `"unique"` on the item, with a `"story"`): thirteen pieces of one of a kind, each found **once in
+a campaign** (`Game.found_uniques`, saved since version 45): Mercy of Saint Ilse (sword), The Toll-taker (two-handed axe),
+The Long Answer (two-handed spear), Heron's Neck (bow, 2-8 tiles), Bell of the Barrow (mace, pierce 3), The Last Word
+(dagger, +20 to hit, pierce 3), The Magistrate (crossbow), The Gilded Hauberk (medium, 44), The Iron Saint (heavy, 82),
+the Crown-helm of Hrafn (26), The Doorward (a tower shield, +22 / +34), the Tusk of the First Chief (Resolve +25,
+Initiative +5) and the Ring of the Drowned Queen (Initiative +20, Resolve +5). No market sells them. They turn up in the
+**hoard of a deadly or legendary lair** when it is destroyed (one each, "In the lair's hoard: ..."), and on the **chief of
+a deadly or legendary warband** (`Game.CHIEF_UNIQUE_CHANCE`, half the time; a slot that suits the chief: a bow only for a
+bowman, a shield only beside a one-handed weapon), who **always leaves it behind** when beaten. They come whole, never
+worn; their tooltip tells their story. A piece the company holds or has found never turns up again. Pictures: the
+masterwork's, **gilded** (`"art_tint": "gilded"`).
+
 (Step 20a-1 raised every weapon's damage by a tenth, to keep the battles short with armor that wears down.)
 The **war axe and the flail split shields**: against them, the target's shield (and shield wall) does not count.
 The dagger strikes three times a turn standing still.
@@ -884,6 +896,7 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 45 (step 23c): the named pieces found in the campaign (`found_uniques`); older saves have found none.
 - Version 44 (step 20e): an injury remembers whether a surgeon halved it (`treated`); older saves' injuries are untreated.
 - Version 43 (step 20d): each fighter's lasting injuries (`scars`), their penalty already in the stats; older saves have none.
 - Version 42 (step 20a-3): the armor branches of eight tiers and Medium armor: every point back and a new pool once more.

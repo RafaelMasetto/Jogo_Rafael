@@ -50,6 +50,8 @@ const BODY_ART := {
 		"boiled_jack": [["top-gambeson", "leather"]],
 		"riveted_mail": [["top-gambeson", "mail"]],
 		"full_plate": [["top-gambeson", "plate"]],
+		"gilded_hauberk": [["top-gambeson", "gilded"]],  # step 23c
+		"the_iron_saint": [["top-gambeson", "plate"]],
 		"plate_greaves": [["bottoms-wool-trousers", "plate"]],
 		"sabatons": [["shoes-leather-boots", "plate"]],
 	},
@@ -69,6 +71,8 @@ const BODY_ART := {
 		"boiled_jack": [["top-orc-bone-armor", "leather"]],
 		"riveted_mail": [["top-orc-bone-armor", "iron"]],
 		"full_plate": [["top-orc-bone-armor", "plate"]],
+		"gilded_hauberk": [["top-orc-bone-armor", "gilded"]],
+		"the_iron_saint": [["top-orc-bone-armor", "plate"]],
 		"plate_greaves": [["bottoms-orc-hide-leggings", "plate"]],
 		"sabatons": [["shoes-orc-fur-boots", "plate"]],
 	},
@@ -88,6 +92,8 @@ const BODY_ART := {
 		"boiled_jack": [["top-goblin-patched-jerkin", "leather"]],
 		"riveted_mail": [["top-goblin-patched-jerkin", "iron"]],
 		"full_plate": [["top-goblin-patched-jerkin", "plate"]],
+		"gilded_hauberk": [["top-goblin-patched-jerkin", "gilded"]],
+		"the_iron_saint": [["top-goblin-patched-jerkin", "plate"]],
 		"plate_greaves": [["bottoms-goblin-patched-trousers", "plate"]],
 		"sabatons": [["shoes-goblin-foot-wraps", "plate"]],
 	},
@@ -107,6 +113,8 @@ const BODY_ART := {
 		"boiled_jack": [["top-rusty-chainmail-shirt", ""]],
 		"riveted_mail": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
 		"full_plate": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
+		"gilded_hauberk": [["top-rusty-chainmail-shirt", "gilded"]],
+		"the_iron_saint": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
 		"plate_greaves": [["bottoms-tattered-cloth-loincloth", "plate"], ["arms-worn-leather-arm-bindings", ""]],
 		"sabatons": [["shoes-worn-leather-boots", "plate"]],
 	},
@@ -126,6 +134,8 @@ const BODY_ART := {
 		"boiled_jack": [["top-draugr-rusted-mail", ""]],
 		"riveted_mail": [["top-draugr-rusted-mail", ""]],
 		"full_plate": [["top-draugr-rusted-mail", ""]],
+		"gilded_hauberk": [["top-draugr-rusted-mail", "gilded"]],
+		"the_iron_saint": [["top-draugr-rusted-mail", ""]],
 		"plate_greaves": [["bottoms-draugr-tattered-trousers", "plate"]],
 		"sabatons": [["shoes-draugr-wrapped-boots", "plate"]],
 	},
@@ -629,6 +639,9 @@ static func _tint(src: Image, kind: String) -> Image:
 				"steel":
 					if c.s > 0.25 and (c.h < 0.11 or c.h > 0.95):
 						c = Color.from_hsv(0.6, 0.07, minf(v * 1.25, 0.9), c.a)
+				"gilded":  # step 23c, the named pieces: the grey metal turned to old gold, the wood and leather as drawn
+					if c.s < 0.22:
+						c = Color.from_hsv(0.12, 0.55, clampf(v * 1.1 + 0.05, 0.0, 0.95), c.a)
 				"fine":  # step 23b, masterwork: the grey metal brighter and a little blue, the wood and leather as drawn
 					if c.s < 0.22:
 						c = Color.from_hsv(0.58, 0.12, clampf(v * 1.18 + 0.06, 0.0, 0.96), c.a)

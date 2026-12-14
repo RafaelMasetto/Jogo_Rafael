@@ -41,8 +41,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   in their own colour; also **to go through with the owner** (the five and their numbers). Worth a look in play: an old save
   loading; a scarred recruit in a tavern. **20e, the surgeon, is done too** (save version 44): towns, cities and castles (a
   castle's only for a company its house likes): halve an injury's days once for 15 gold a day saved, or heal it now for 30 a day
-  left. Worth a look in play: whether the prices feel right against the inn and the smith. **Next: 20f**, ties (events use the
-  new injuries; balance), the last part of step 20. Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  left. Worth a look in play: whether the prices feel right against the inn and the smith. **20f, ties, is done too** (no new
+  save version), **and so all of step 20**: events hand out the new injuries, and four rare outcomes scar for good (the cart, the
+  bully, the old wound, the ford); balance unchanged (32 of 54). **Next: step 21**, tooltips, starting with **21a** (one text
+  per term). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -185,6 +187,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 20f: ties** (2026-12-14, no new save version; design in `docs/fatigue_and_injuries.md`, *Ties to the rest*), and so
+  all of step 20:
+  - **Events use the new injuries**: the tavern brawl hands out any of concussion, swollen eye, cut brow, bruised arm and cracked
+    ribs; the fair's wrestling cracks ribs (it broke them); the challenge's blunt steel bruises an arm.
+  - **A lasting injury from an event gone wrong**: a new effect, `"scar"` (id, who, and the passing injury given instead to
+    someone who already carries it; `Events._scar`: the penalty for good, mood −10, a result line and a log line). Four rare
+    outcomes, cut out of the old bad ones so the odds of trouble are the same: the broken axle's cart on a hand (4%, Maimed
+    hand), the bully's forehead (4%, Broken nose), the old wound marched on (10%, 5% if Stubborn: Bad knee), the music at the
+    ford (5%, Ruined lung). Both languages.
+  - **Balance**: 32 of 54 battles won (59%), as after 20c; scars in battle about one in 25 battles. Nothing changed.
+  - Tests: contracts (the scar effect: the penalty, the mood, the line and the log, twice gives the passing injury, the four
+    outcomes; every event's injury and scar ids known).
+  - Window shots: none taken; the event window is unchanged, and the new outcome texts are no longer than the event texts it
+    already shows.
 - **Step 20e: the surgeon** (2026-12-13, **save version 44**: an injury's `treated`, older saves' untreated; design in
   `docs/fatigue_and_injuries.md`, *The surgeon*):
   - Towns, cities and castles, not villages (`Game.has_surgeon`); a castle's only for a company Liked or better by its house, at the
@@ -1888,7 +1904,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**20d. Lasting injuries**~~ Done (see *Done*, 2026-12-13, save version 43): rare scars for good (a lost eye, a maimed hand, a bad knee...), mostly for the
       fallen rescued alive; on the sheet, in recruits' prices and the mood; a new save version;
     - ~~**20e. The surgeon**~~ Done (see *Done*, 2026-12-13, save version 44) in towns and cities, and in castles for a company at Friendly standing or better with the house (the owner, 2026-12-11): gold to shorten an injury's days;
-    - **20f. Ties**: events use the new injuries; balance.21. **Tooltips for everything the player should know about** (the owner's ask of 2026-12-10). An audit of the same
+    - ~~**20f. Ties**~~ Done (see *Done*, 2026-12-14, no new save version): events use the new injuries; balance.
+21. **Tooltips for everything the player should know about** (the owner's ask of 2026-12-10). An audit of the same
     day: the skill tree, the ability buttons, the mood, Prowess, the battle queue and log, the contract button and
     the recruits' backgrounds explain themselves; the stats' names, the gear and stash rows, the market's items, the
     town window's numbers, the relations window (no tooltip at all), the battle's unit sheet, the terrain, the end

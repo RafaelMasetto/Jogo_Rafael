@@ -318,7 +318,8 @@ injuries a blow can cause; how a weapon meets armor is its own `through` and `vs
 
 - **Events** (step 15) already injure and heal: they use the same injuries, and a lasting one can come from an event
   gone wrong.
-- **Mood**: a lasting injury lowers it; healing at the surgeon raises it a little.
+  *As built (step 20f)*: the events' injuries include the new ones (a brawl's cut brow, bruised arm, cracked ribs), and a
+  new effect, `- **Mood**: a lasting injury lowers it; healing at the surgeon raises it a little.
 - **Retreat and death** stay as today, with the lasting injuries added to the rescued.
 
 ## Save

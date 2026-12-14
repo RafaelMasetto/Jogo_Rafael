@@ -1204,7 +1204,10 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   part and kind; never a beast, the undead nor the wagon; "Scarred for good!", a log line, a Resolve test). A company member
   who gets one loses **10 mood**. Never the same one twice. In the tavern, **one recruit in twelve** comes scarred, and asks
   **a quarter less** for each scar (the wage follows). `GameData.LASTING_INJURIES`, `LASTING_BY_BLOW`, `LASTING_FOR_RESCUED`,
-  `LASTING_FROM_BLOW`, `SCARRED_RECRUIT_CHANCE`, `SCARRED_PRICE`, `LASTING_MOOD`.
+  `LASTING_FROM_BLOW`, `SCARRED_RECRUIT_CHANCE`, `SCARRED_PRICE`, `LASTING_MOOD`. **Events gone wrong** (step 20f) can scar
+  too, rarely: a cart on a hand (Maimed hand), a bully's forehead (Broken nose), an old wound marched on (Bad knee), a near
+  drowning at a ford (Ruined lung); someone who already carries that scar gets a passing injury instead. The events' passing
+  injuries include the new ones of step 20c (a tavern brawl's cut brow, bruised arm or cracked ribs).
 - **The surgeon** (step 20e): towns, cities and castles (not villages) have one in the settlement window, below the inn and
   the smith. For each passing injury of the company: **Halve** (once an injury) halves the days left for **15 gold a day
   saved**, **Heal now** heals it at once for **30 gold a day left** (`Game.SURGEON_DAY_PRICE`, `SURGEON_NOW_FACTOR`); both
@@ -1378,7 +1381,7 @@ tests/translation_test.tscn   automated test of the translations (every text tra
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
                               running out, a vanished warband, old saves), each kind of contract (escorts too), the contracts journal
                               and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)
-                              and the events (conditions, cooldowns, the clock, choices, pages, effects, saves),
+                              and the events (conditions, cooldowns, the clock, choices, pages, effects, saves, scars),
                               batch 2's events about the company's people (desertion, leaving and coming back,
                               raises, traits, the stranger, sickness, once for each member, saves) and batch 3's
                               chains (flags, the returns' events, the kept deserter, the spared raider, the widow's

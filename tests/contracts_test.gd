@@ -595,6 +595,32 @@ func _test_company_people(town: Town) -> void:
 		m.hp = m.max_hp
 	Events.apply(["hurt_some", 0.33, 2, 2], ev2, res, dice)
 	_check(Game.company.filter(func(m): return m.hp < m.max_hp).size() == 2, "hurt_some: that many members")
+	# Step 20f: an event gone wrong may scar for good; twice the same gives the passing injury instead.
+	b.scars = []
+	b.injuries = []
+	b.mood = 70
+	var skill := b.melee_skill
+	res = {"lines": [], "fight": {}, "reveal": {}}
+	Events.apply(["scar", "maimed_hand", "name", "wounded_arm"], ev2, res, dice)
+	_check(b.scars == ["maimed_hand"] and b.melee_skill == skill - 8, "scar: Maimed hand for good, -8 Attack (%d)" % b.melee_skill)
+	_check(b.mood == 70 + GameData.LASTING_MOOD, "scar: the mood falls (%d)" % b.mood)
+	_check(res["lines"].size() == 1 and str(res["lines"][0]).contains("scarred for good")
+		and Game.log_lines.any(func(l): return str(l).contains("scarred for good")), "scar: a line, and the log")
+	Events.apply(["scar", "maimed_hand", "name", "wounded_arm"], ev2, res, dice)
+	_check(b.scars == ["maimed_hand"] and b.injuries.size() == 1 and str(b.injuries[0]["id"]) == "wounded_arm"
+		and b.mood == 70 + GameData.LASTING_MOOD, "scar twice: the passing injury instead, no second fall of the mood")
+	Events.apply(["scar", "maimed_hand"], ev2, res, dice)
+	_check(b.injuries.size() == 1, "scar twice with no other: nothing")
+	var scar_events := 0
+	for id in Events.EVENTS:
+		for c in Events.EVENTS[id]["choices"]:
+			for o in c["outcomes"]:
+				if o.get("effects", []).any(func(fx): return str(fx[0]) == "scar"):
+					scar_events += 1
+	_check(scar_events == 4, "four outcomes scar for good: the cart, the bully, the old wound, the ford (%d)" % scar_events)
+	b.heal_injury(0)
+	b.scars = []
+	b.melee_skill += 8
 
 	# The challenge: a stranger, named and gendered in the texts, hired free on a win.
 	town.kind = "town"
@@ -1073,13 +1099,18 @@ func _effects_known(choices: Array) -> bool:
 		"flag_here", "clear_flag", "back", "stay_gone", "forget", "wage_down", "skill_point", "master_skill",
 		"upgrade_weapon", "plain_weapon", "give_item", "lose_item",
 		"item", "lose_trait", "trait_random", "rep_rival", "mood_bg", "xp_all", "escort", "skip_town", "best_weapon",
-		"fight_faction"]
+		"fight_faction", "scar"]
 	for c in choices:
 		for o in c["outcomes"]:
 			for fx in o.get("effects", []):
 				if not effects.has(str(fx[0])):
 					return false
 				if str(fx[0]) == "injury" and not GameData.INJURIES.has(str(fx[1])):
+					return false
+				if str(fx[0]) == "injury_some" and not fx[1].all(func(i): return GameData.INJURIES.has(str(i))):
+					return false
+				if str(fx[0]) == "scar" and (not GameData.LASTING_INJURIES.has(str(fx[1]))
+						or (fx.size() > 3 and not GameData.INJURIES.has(str(fx[3])))):
 					return false
 				if str(fx[0]) == "fight" and not fx[1].all(func(k): return GameData.KITS.has(str(k))):
 					return false

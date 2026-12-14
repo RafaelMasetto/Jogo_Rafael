@@ -10,8 +10,8 @@ extends RefCounted
 
 const SECTION := "display"
 const MODES := ["windowed", "fullscreen"]
-## Window sizes offered (those that fit the screen); "fit" = the largest 16:9 size that fits.
-const SIZES := ["fit", "1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440"]
+## Window sizes offered (those that do not fit the screen greyed out); "fit" = the largest 16:9 size that fits.
+const SIZES := ["fit", "1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160"]
 ## Interface sizes offered: 1.0 fills the screen with the 1280x720 layout; smaller shows more map.
 const UI_SCALES := [1.0, 0.9, 0.8, 0.7]
 ## Room left around the window when fitting it to the screen: the title bar and frame.
@@ -126,6 +126,11 @@ static func fit_size() -> Vector2i:
 static func size_fits(window: Vector2i) -> bool:
 	var room := Vector2(_free_area().size) - WINDOW_FRAME_ROOM
 	return window.x <= int(room.x) and window.y <= int(room.y)
+
+
+## The resolution of the screen the window is on (what fullscreen plays at).
+static func screen_size() -> Vector2i:
+	return DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
 
 
 ## "1600x900" -> Vector2i(1600, 900); Vector2i.ZERO if it isn't a size.

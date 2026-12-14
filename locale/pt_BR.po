@@ -10855,8 +10855,6 @@ msgstr "Cria este mundo e começa a campanha nele, com uma companhia de quatro."
 msgid "In a window of the size below, or over the whole screen at its own size."
 msgstr "Numa janela do tamanho abaixo, ou na tela inteira, no tamanho dela."
 
-msgid "The window's size, in windowed mode; sizes bigger than this screen are not offered. Fit to screen: as big as the screen allows."
-msgstr "O tamanho da janela, no modo janela; tamanhos maiores que esta tela não são oferecidos. Ajustar à tela: o maior que a tela permite."
 
 msgid "Yes: once a fighter can do nothing more, their turn ends by itself. No: it waits for Space (or End turn), so you can look before going on."
 msgstr "Sim: quando um lutador não pode fazer mais nada, o turno acaba sozinho. Não: espera o Espaço (ou Encerrar turno), para você olhar antes de seguir."
@@ -10947,3 +10945,13 @@ msgstr "Preços aqui: o valor de um item, dividido pelo fator da sua reputação
 
 msgid "Stash: what the company carries and nobody wears; give it to someone with Equip."
 msgstr "Bagagem: o que a companhia carrega e ninguém usa; entregue a alguém com Equipar."
+
+# Window sizes: 4K, and the sizes too big for a window
+msgid "Fullscreen (%s)"
+msgstr "Tela cheia (%s)"
+
+msgid "Too big for a window on this screen (%s): choose Fullscreen to play at the screen's own resolution."
+msgstr "Grande demais para uma janela nesta tela (%s): escolha Tela cheia para jogar na resolução da própria tela."
+
+msgid "The window's size, in windowed mode; sizes too big for this screen are greyed out. Fit to screen: as big as the screen allows."
+msgstr "O tamanho da janela, no modo janela; tamanhos grandes demais para esta tela ficam apagados. Ajustar à tela: o maior que a tela permite."

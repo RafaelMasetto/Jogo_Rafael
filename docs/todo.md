@@ -198,6 +198,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Fix: Full HD and 4K in the Options** (2026-12-14, the owner's question during play: "the game does not support 4K
+  and Full HD?"). It did, in fullscreen, but the Options hid every window size too big for the screen, so a 1080p screen
+  listed nothing past 1600x900. Now the Fullscreen button names the screen's resolution, 3840x2160 joins the window
+  sizes, and the sizes too big for a window are greyed out with a tooltip pointing to Fullscreen
+  (`DisplaySettings.screen_size`). The window sizes take four columns, so the main menu's Options still fit at
+  1366x768. Window shots: options and menu_options at 16:9 and 1366x768, both languages, fit.
 - **Step 21f: the audit and the longest tooltips** (2026-12-14, no new save version), and so all of step 21:
   - `tests/tooltip_audit.gd`: every label that names a game term (the Glossary's, in the language shown; prose of 70
     characters or more left out) must have a tooltip on itself or on the row, cell or button it sits in (three levels up).

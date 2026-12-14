@@ -910,10 +910,12 @@ battle board sits in the middle of the room they leave.
 
 **Options** (in the main menu, or in the pause menu: `Esc` on the map) has, besides the language:
 
-- **Window**: *Windowed* or *Fullscreen* (fullscreen uses the screen's own size).
+- **Window**: *Windowed* or *Fullscreen*; fullscreen plays at the screen's own resolution, which its button names
+  ("Fullscreen (1920×1080)"): Full HD, 1440p and 4K all work there, the interface scaled to fit.
 - **Window size** (windowed): *Fit to screen*, the default, is the largest 16:9 window that fits the screen it
   is on (below the taskbar, with room for the title bar), centred; or a fixed size (1280x720, 1366x768,
-  1600x900, 1920x1080, 2560x1440), offering only the sizes that fit the screen.
+  1600x900, 1920x1080, 2560x1440, 3840x2160). A size too big for a window on this screen (a 1920x1080 window on a
+  1080p screen leaves no room for the title bar and the taskbar) is greyed out, its tooltip pointing to Fullscreen.
 - **Interface size**: 100%, 90%, 80% or 70%. A smaller interface shows more of the map, and everything is drawn
   smaller. A size that would draw the canvas smaller than the screen's own pixels (too small to read) is greyed
   out: on a 1080p screen the smallest is 80% in a fitted window and 70% in fullscreen; on a 1366x768 one, 100%.

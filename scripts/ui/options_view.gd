@@ -50,16 +50,18 @@ func _build() -> void:
 	var windowed := DisplaySettings.mode == "windowed"
 	add_child(_choice_row(tr("Window"), [
 		[tr("Windowed"), windowed, true, func(): DisplaySettings.set_mode("windowed")],
-		[tr("Fullscreen"), not windowed, true, func(): DisplaySettings.set_mode("fullscreen")],
+		[tr("Fullscreen (%s)") % _size_text(DisplaySettings.screen_size()), not windowed, true, func(): DisplaySettings.set_mode("fullscreen")],
 	], 2, tr("In a window of the size below, or over the whole screen at its own size.")))
 
 	var sizes: Array = []
 	for id in DisplaySettings.SIZES:
 		var text: String = tr("Fit to screen") if id == "fit" else id.replace("x", "×")
 		var fits: bool = id == "fit" or DisplaySettings.size_fits(DisplaySettings.parse_size(id))
-		if fits:
-			sizes.append([text, windowed and DisplaySettings.size == id, windowed, func(): DisplaySettings.set_size(id)])
-	add_child(_choice_row(tr("Window size"), sizes, 3, tr("The window's size, in windowed mode; sizes bigger than this screen are not offered. Fit to screen: as big as the screen allows.")))
+		# A size too big for this screen shows greyed out, with why (a window that big cannot fit beside the title
+		# bar and the taskbar; fullscreen plays at the screen's own resolution).
+		sizes.append([text, windowed and DisplaySettings.size == id, windowed and fits, func(): DisplaySettings.set_size(id),
+			"" if fits else tr("Too big for a window on this screen (%s): choose Fullscreen to play at the screen's own resolution.") % _size_text(DisplaySettings.screen_size())])
+	add_child(_choice_row(tr("Window size"), sizes, 4, tr("The window's size, in windowed mode; sizes too big for this screen are greyed out. Fit to screen: as big as the screen allows.")))
 	if not windowed:
 		add_child(_note(tr("Fullscreen uses the screen's own size.")))
 
@@ -103,7 +105,12 @@ func _note(text: String) -> Label:
 	return l
 
 
-## A label and a grid of toggle buttons; each choice is [text, chosen, enabled, action].
+## "1920×1080".
+static func _size_text(size: Vector2i) -> String:
+	return "%d×%d" % [size.x, size.y]
+
+
+## A label and a grid of toggle buttons; each choice is [text, chosen, enabled, action, its own tooltip if any].
 func _choice_row(text: String, choices: Array, columns: int, tip := "") -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
@@ -122,7 +129,7 @@ func _choice_row(text: String, choices: Array, columns: int, tip := "") -> Contr
 		b.toggle_mode = true
 		b.set_pressed_no_signal(choice[1])
 		b.disabled = not choice[2]
-		b.tooltip_text = tip
+		b.tooltip_text = str(choice[4]) if choice.size() > 4 and str(choice[4]) != "" else tip
 		var action: Callable = choice[3]
 		b.pressed.connect(func():
 			b.set_pressed_no_signal(true)

@@ -964,9 +964,9 @@ what they count, XP in numbers (`BattleHUD.end_column_tips`).
 
 **Menus and events too** (step 21e). The main menu's buttons, each preset of the world setup (`WorldSettings.PRESET_DESCS`)
 and each slider (`FIELD_DESCS`), the seed and the preview, and every option say what they do. An event's choice says, on
-hover, who takes it (by name, or how they are picked: "the best shot"), what it costs, their chance when a stat or a contest
-decides, what it may cost the company and how often something goes wrong (time lost alone does not count), what it may
-bring, and whether more choices follow; never which outcome is which (`Events.choice_tip`, `outcome_shares`).
+hover, only who takes it (by name and what opens it to them, or how they are picked: "the best shot"; `Events.choice_tip`).
+What a choice costs, its odds and what it may bring or cost stay hidden: the player finds out from the outcome (the owner,
+2026-12-14).
 
 ### Battle
 
@@ -1430,7 +1430,7 @@ tests/contracts_test.tscn     automated test of contracts (the days allowed, the
                               running out, a vanished warband, old saves), each kind of contract (escorts too), the contracts journal
                               and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)
                               and the events (conditions, cooldowns, the clock, choices, pages, effects, saves, never a scar,
-                              21e's choice tooltips: odds, risks and gains),
+                              21e's choice tooltips: who, and nothing of the odds, costs or gains),
                               batch 2's events about the company's people (desertion, leaving and coming back,
                               raises, traits, the stranger, sickness, once for each member, saves) and batch 3's
                               chains (flags, the returns' events, the kept deserter, the spared raider, the widow's

@@ -10822,21 +10822,6 @@ msgstr "XP ganha: %d por ponto de dano causado, %d por abate, %d para cada um nu
 msgid "Who: %s."
 msgstr "Quem: %s."
 
-msgid "It costs %d gold."
-msgstr "Custa %d de ouro."
-
-msgid "Their chance: %d%%."
-msgstr "A chance: %d%%."
-
-msgid "It may cost: %s (%d%% of the time)."
-msgstr "Pode custar: %s (%d%% das vezes)."
-
-msgid "It may bring: %s."
-msgstr "Pode trazer: %s."
-
-msgid "It may lead to more choices."
-msgstr "Pode levar a outras escolhas."
-
 msgid "Loads the latest save and carries on."
 msgstr "Carrega o último jogo salvo e continua."
 
@@ -10878,42 +10863,6 @@ msgstr "Sim: quando um lutador não pode fazer mais nada, o turno acaba sozinho.
 
 msgid "How fast the figures move and strike in battle. Holding Space hurries the enemies' turns too."
 msgstr "A rapidez com que as figuras se movem e golpeiam na batalha. Segurar Espaço também apressa os turnos dos inimigos."
-
-msgid "injuries"
-msgstr "ferimentos"
-
-msgid "gold"
-msgstr "ouro"
-
-msgid "standing"
-msgstr "reputação"
-
-msgid "mood"
-msgstr "ânimo"
-
-msgid "time"
-msgstr "tempo"
-
-msgid "a fight"
-msgstr "uma luta"
-
-msgid "someone leaving"
-msgstr "alguém indo embora"
-
-msgid "gear"
-msgstr "equipamento"
-
-msgid "higher wages"
-msgstr "salários maiores"
-
-msgid "a newcomer"
-msgstr "alguém novo"
-
-msgid "skills"
-msgstr "habilidades"
-
-msgid "lower wages"
-msgstr "salários menores"
 
 msgid "anyone in the company"
 msgstr "qualquer um da companhia"

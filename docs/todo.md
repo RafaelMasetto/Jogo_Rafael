@@ -51,7 +51,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   side panel, the map's hover, the settlement window, the market, the journal and the relations window. **21d, battle, is
   done too**: every stat with its numbers, the weapon, the marks, the tile under the mouse, Health's bar, the end window's
   columns. **21e, menus and events, is done too**: the main menu, the world setup's presets and sliders, every option, an
-  event's choices (who, the cost, the odds, what it may cost and bring). **Next: 21f**, the test that opens each window and
+  event's choices (only who takes it: the owner keeps the costs, odds and gains hidden until the outcome). **Next: 21f**, the test that opens each window and
   lists every stat or term label without a tooltip, and shots of the longest tooltips (`--mouse`), the last part of step 21. Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
@@ -199,12 +199,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - **Main menu**: each button. **World setup**: each preset (`WorldSettings.PRESET_DESCS`), each slider on its name,
     slider and value (`FIELD_DESCS`), the seed, New seed, the preview, Start. **Options**: each row on its name and buttons
     (`OptionsView._choice_row`'s tip), the language buttons.
-  - **An event's choices** (`Events.choice_tip`): who takes it (the member by name and what opens it, or how they are
-    picked: `WHO_WORDS`), what it costs, their chance when a stat or a contest decides, what it may cost (and how often
-    something goes wrong, from `outcome_shares`; time lost alone does not count, and comes last), what it may bring
-    (`effect_kind`, `EFFECT_WORDS`), whether more choices follow. Never which outcome is which.
-  - Both languages (58 new texts). Tests: contracts (the axle's tip: an injury 30% of the time, gold and standing; the
-    shares sum to 100; the fair's archery: who, the chance).
+  - **An event's choices** (`Events.choice_tip`): only who takes it (the member by name and what opens it, or how they are
+    picked: `WHO_WORDS`). The owner, the same day: what a choice costs, its odds and what it may bring or cost stay hidden,
+    found out from the outcome; a first version that showed them was taken out.
+  - Both languages. Tests: contracts (the axle's tip shows no odds, costs or gains; the fair's archery: "Who: the best
+    shot." and nothing more).
   - Window shots: the menu, the setup, the options (menu and map) and an event at 16:9 and 1366x768, both languages, fit
     (only tooltips changed).
 - **Step 21d: battle** (2026-12-14, no new save version):
@@ -2007,7 +2006,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       (shaken, fleeing, Shield Wall), the tile under the mouse (cover, trees, rocks, what it does), the bars and the
       end window's columns;
     - ~~**21e. Menus and events**~~ Done (see *Done*, 2026-12-14): the world setup's presets and sliders, every option, an event's choices (who can
-      take it, what it risks);
+      take it; what it costs or risks stays hidden, the owner's word of 2026-12-14);
     - **21f. A test** that opens each window and lists every stat or term label without a tooltip, and window
       shots of the longest tooltips at 16:9 and 1366x768 in both languages (`--mouse`).
     Order: after step 20, all of it (the owner, 2026-12-10). Steps 17-20 change the battle sheet and the gear rows, so 21b and 21d are cheaper

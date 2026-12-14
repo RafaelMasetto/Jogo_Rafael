@@ -931,11 +931,24 @@ func _test_art() -> void:
 			"... his attack's frames the size of his idle's (one crop for all)")
 	for weapon in ["spear", "greatsword", "bow"]:
 		_check(PixelArt.unit_animations(_armed(weapon), GameData.TEAM_PLAYER).has("attack"), "... and with a %s" % weapon)
-	var unpainted := _armed("sword")
-	unpainted.hair_look = 3
+	# Step 25b: all of the human man's worn things and hair looks, and most weapons.
+	for look in 8:
+		var haired := _armed("sword")
+		haired.hair_look = look
+		_check(PixelArt.unit_animations(haired, GameData.TEAM_PLAYER).has("attack"), "... with hair look %d" % look)
+	for kit in [["chest", "chainmail"], ["chest", "leather_armor"], ["chest", "plate_armor"], ["legs", "leather_leggings"],
+			["legs", "mail_chausses"], ["feet", "hobnailed_boots"], ["head", "closed_helmet"], ["head", "hood"]]:
+		var worn_kit := _armed("sword")
+		worn_kit.set_gear(kit[0], kit[1])
+		var dressed_anims := PixelArt.unit_animations(worn_kit, GameData.TEAM_PLAYER)
+		_check(dressed_anims.has("attack") and dressed_anims.has("death"), "... in %s" % kit[1])
+	for weapon in ["axe", "war_axe", "dagger", "club", "cleaver", "hammer", "flail", "crossbow", "morning_star", "orc_cleaver",
+			"orc_axe", "spiked_club", "horn_bow", "goblin_shiv", "goblin_spear"]:
+		_check(PixelArt.unit_animations(_armed(weapon), GameData.TEAM_PLAYER).has("attack"), "... with a %s" % weapon)
+	var unpainted := _armed("goblin_bow")
 	var plain := PixelArt.unit_animations(unpainted, GameData.TEAM_PLAYER)
-	_check(plain.has("idle") and not plain.has("attack") and not plain.has("death"),
-		"a hair look not painted for the clips yet: the battle lunges and topples him as before")
+	_check(plain.has("idle") and not plain.has("attack") and plain.has("death"),
+		"a weapon not painted for the clips yet: the battle lunges with him as before (he still dies with his own frames)")
 	var dual := _armed("sword", "sword")
 	_check(not PixelArt.unit_animations(dual, GameData.TEAM_PLAYER).has("attack"), "two weapons: not drawn in the clips yet")
 	_check(PixelArt.unit_animations(Combatant.create("spearman", rng, false, "centaur"), 0).is_empty(), "a code-drawn figure has no animations")

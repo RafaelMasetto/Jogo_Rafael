@@ -20,8 +20,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   owner's idea, and now the rule for beasts and monsters, CLAUDE.md). **Step 25 started** (the people animated from Gemini):
   **25a is done**: the human man in gambeson, trousers, boots and helmet, with the first hair look, slashes with a short
   sword, thrusts with a spear, swings a greatsword, shoots a bow (a wooden shield on his arm) and dies with his own frames.
-  **Next: 25b**, the rest of the human man (his other armour, hair looks, weapons, shields), then the other sets: about 40
-  sheets each, in both Gemini accounts (the owner: their limits reset every few hours). **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
+  **25b is mostly done**: every armour, legwear, boot, helmet and hood and every hair look of the human man, and fifteen
+  weapons; both Gemini accounts hit their limits (the personal one resets on 2026-12-15). **Next: the rest of 25b**, nine
+  sheets (two goblin and three undead weapons, four shields: `art_source/gemini/figures_prompts.md`, *Left for the human
+  man*), then the other sets, about 40 sheets each. **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
@@ -217,6 +219,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 25b (first batch): the human man's gear, hair and most weapons, painted in Gemini** (2026-12-14, no new save version):
+  - 30 more edits of his actions sheet, every one kept at the first try: chainmail, leather and plate armour, leather
+    leggings, mail chausses, hobnailed boots, the closed helmet and the hood; the seven other hair looks; and the hand axe,
+    cleaver, club, hammer, flail, flanged mace, orc cleaver, orc axe and spiked club (the slash), the dagger, goblin shiv and
+    goblin spear (the thrust), the war axe (the two-handed swing), the crossbow and the horn bow (the shot; the bow's pose
+    holds a crossbow well, so it needs no row of its own). Both Gemini accounts until both hit their limits.
+  - Baked by `tools/import_figure_actions.gd` as before (no code change); a human man in any armour, legwear, boots or
+    headwear, with any hair, now attacks and dies with his own frames when his weapon and shield are painted too.
+  - Left (the rest of 25b): the goblin sickle and bow, the undead's rusted sword, old spear and bearded axe, and four
+    shields (`art_source/gemini/figures_prompts.md`).
+  - Tests: the progression test (every hair look, every worn thing and fifteen more weapons give the attack and death; an
+    unpainted weapon, the goblin bow, keeps the old lunge and still dies with its own frames); the combat test's "no clip of
+    its own" figure is now a goblin (the raider's gear is painted).
 - **Step 25a: the human man's attacks and death, painted in Gemini** (2026-12-14, no new save version):
   - His bare body as an actions sheet (a one-handed slash, a thrust, a two-handed swing, a bow shot, a death), then ten
     edits of it, "the same sheet with only X added": gambeson, wool trousers, leather boots, helmet, the first hair look,
@@ -2252,7 +2267,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**25a. The human man's actions, and the game playing them**~~ Done (see *Done*): his actions sheet and ten edits
       (gambeson, wool trousers, leather boots, helmet, one hair look, short sword, spear, greatsword, short bow, wooden
       shield);
-    - **25b. The rest of the human man**: his other worn layers (chainmail, leather and plate armour, leggings, chausses,
-      hobnailed boots, closed helmet, hood), his seven other hair looks, every other weapon picture and shield; a crossbow
-      row if the bow's pose looks wrong for it;
+    - **25b. The rest of the human man**: ~~his other worn layers, his seven other hair looks, fifteen weapons~~ (done,
+      see *Done*); left: the goblin sickle and bow, the undead's rusted sword, old spear and bearded axe, and the heater,
+      tower, buckler and reinforced shields (nine sheets, `figures_prompts.md` lists them);
     - **25c and on. The other sets**, one at a time (the human woman, the dwarves, elves, winged, orcs, goblins, the undead).

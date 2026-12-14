@@ -1339,9 +1339,9 @@ func _test_attack_and_fall() -> void:
 	var dire := _add_unit(b, "dire_wolf", GameData.TEAM_ENEMY, Vector2i(6, 3))
 	dire.lunge(merc.position)  # (not awaited: the clip starts at once)
 	_check(dire.anim == "attack", "a dire wolf bites with its own clip")
-	var raider := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(6, 5))
+	var raider := _add_unit(b, "goblin_skirmisher", GameData.TEAM_ENEMY, Vector2i(6, 5))  # goblins have no Gemini clips yet (step 25)
 	raider.lunge(merc.position)
-	_check(raider.anim != "attack", "a raider has none: he lunges")
+	_check(raider.anim != "attack", "a goblin has none yet: he lunges")
 	dire.data.hp = 0
 	dire.play_death()
 	_check(dire.anim == "death" and is_zero_approx(dire.sprite.rotation), "a dire wolf dies with its own clip, not toppled over")
@@ -1351,7 +1351,7 @@ func _test_attack_and_fall() -> void:
 	spitter.play_shot()
 	_check(spitter.anim == "attack", "a spitting spider rears up to spit before the glob flies")
 	raider.play_shot()
-	_check(raider.anim != "attack", "... an archer shoots at once")
+	_check(raider.anim != "attack", "... and shoots at once")
 
 
 ## Step 19c: fatigue in battle: what steps and actions cost, what can no longer be afforded (and why), exhaustion,

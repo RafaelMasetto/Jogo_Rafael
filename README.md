@@ -1564,8 +1564,9 @@ frame), and one with a **death** clip plays it and lies on its last frame instea
 shoot and topple as before. **People** (step 25): a paper-doll set may have Gemini's action clips (`attack_slash`,
 `attack_thrust`, `attack_heavy`, `attack_shoot`, `death`, painted as "the same sheet with only X added" and baked by
 `tools/import_figure_actions.gd` from `art_source/gemini/figures/<set>/`); a person plays their weapon's blow
-(`Paperdoll.attack_clip()`) and their death when every part of them is painted for it, so far the human man in gambeson,
-wool trousers, leather boots and helmet with the first hair look, a short sword, spear, greatsword or bow and a wooden shield. A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
+(`Paperdoll.attack_clip()`) and their death when every part of them is painted for it, so far the human man in any of his armour, legwear, boots and
+headwear, with any hair, with most weapons and the wooden shield (the goblin sickle and bow, the undead's weapons and the other
+shields are still to paint). A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
 cached); portraits and the Company screen use the still picture. The animations' frames share one size, cropped
 around all of them, and stand on the feet like the still picture. Known flaws, small at battle size: a bare arm
 swings out of the sleeve in the human woman's recoil, and a flash of bare leg shows where the elf woman's legs

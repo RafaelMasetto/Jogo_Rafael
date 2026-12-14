@@ -50,6 +50,15 @@ the first try, five in each account, two chats at a time: `top-gambeson`, `botto
 (so it never builds on another edit) and the thing's own picture (`refs/`). Baked by `tools/import_figure_actions.gd`;
 what the game draws: `human_male_clips_in_game.png`.
 
-**Left for the human man (25b)**: his other worn layers (`bottoms-leather-leggings`, `bottoms-mail-chausses`,
-`shoes-hobnailed-boots`, `top-chainmail`, `top-leather-armor`, `top-plate-armor`, `head-closed-helmet`, `head-hood`), the
-seven other hair looks, the other weapons' pictures (`assets/units/weapons/`) and shields.
+**The human man, step 25b (2026-12-14, first batch)**: 30 more edits, every one kept at the first try, two chats in each
+account until both hit their limits: his other worn layers (`top-chainmail`, `top-leather-armor`, `top-plate-armor`,
+`bottoms-leather-leggings`, `bottoms-mail-chausses`, `shoes-hobnailed-boots`, `head-closed-helmet`, `head-hood`), the seven
+other hair looks (`hair-hair-2` to `hair-hair-8`), and fifteen weapons: `hand_axe`, `cleaver`, `club`, `hammer`, `flail`,
+`undead_flanged_mace`, `orc_cleaver`, `orc_axe`, `orc_spiked_club` (row 1), `dagger`, `goblin_shiv`, `goblin_spear` (row 2),
+`war_axe` (row 3), `crossbow` (row 4: the bow's pose holds it well, no row of its own needed), `orc_horn_bow` (row 4). What
+the game draws for ten kits: `human_male_clips_25b.png` (idle, attack, death).
+
+**Left for the human man (the rest of 25b)**: the weapons `goblin_sickle` (row 2), `goblin_bow` (row 4),
+`undead_rusted_sword` (row 1), `undead_old_spear` (row 2) and `undead_bearded_axe` (rows 1 and 3: the woodcutter's axe is
+two-handed, the bearded axe one-handed), and the shields `heater`, `tower`, `buckler` and `reinforced` (rows 1 and 2, on the
+left forearm, like the wooden one). The references are in `refs/`; the prompts are the template above.

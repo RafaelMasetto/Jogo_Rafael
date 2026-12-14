@@ -63,6 +63,7 @@ func _ready() -> void:
 	_test_events()
 	_test_chains()
 	_test_batch4()
+	_test_tooltip_audit()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -2751,3 +2752,69 @@ func _test_background_days() -> void:
 	hurt.hp = hurt.max_hp
 	for i in old.size():
 		Game.company[i].background_id = old[i]
+
+
+## Step 21f: every window of the world, opened for real, and every label in it that names a game term has a tooltip
+## (on itself or the row it sits in). The list of those that do not is printed, and must be empty.
+func _test_tooltip_audit() -> void:
+	var audit := preload("res://tests/tooltip_audit.gd")
+	var town := _start(2101)
+	town.kind = "town"
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	hud.update_status()
+	hud.refresh_roster()
+	Game.company[0].add_injury("wounded_arm", "melee_skill", -10, 4.0)
+	Game.stash.append("axe")
+	var missing: Array = []
+	missing.append_array(audit.untipped(hud, "map"))
+	var opened := {
+		"town": func(): hud.show_town(town),
+		"market": func(): hud.show_market(town),
+		"company": func(): hud.show_company(func(): pass),
+		"journal": func(): hud.show_quest(func(): pass),
+		"relations": func(): hud.show_relations(func(): pass),
+		"options": func(): hud.show_options(),
+	}
+	var castle: Town = Game.world.towns[Game.world.houses[0].seat] if not Game.world.houses.is_empty() else null
+	var village: Town = null
+	for t in Game.world.towns:
+		if t.kind == "village":
+			village = t
+			break
+	if castle != null:
+		opened["castle"] = func(): hud.show_town(castle)
+	if village != null:
+		opened["village"] = func(): hud.show_town(village)
+	if not Game.world.parties.is_empty():
+		opened["encounter"] = func(): hud.show_encounter(Game.world.parties[0], false)
+	if not Game.world.lairs.is_empty():
+		opened["lair"] = func(): hud.show_lair_encounter(Game.world.lairs[0], 0)
+	for window in opened:
+		opened[window].call()
+		missing.append_array(audit.untipped(hud, window))
+		hud.close_modal()
+	Game.event_days.erase("town_fair")
+	if Game.start_event("town_fair", {"town": town}):
+		hud.show_event()
+		missing.append_array(audit.untipped(hud, "event"))
+		Game.event_now = {}
+		hud.close_modal()
+	var bare := Label.new()
+	bare.text = "Attack 61"
+	var holder := VBoxContainer.new()
+	holder.add_child(bare)
+	_check(audit.untipped(holder, "test").size() == 1, "the audit finds a bare label that names a term")
+	bare.tooltip_text = "x"
+	_check(audit.untipped(holder, "test").is_empty(), "... and passes it once it has a tooltip")
+	holder.free()
+	var seen := {}
+	for line in missing:
+		seen[line] = true
+	for line in seen:
+		print("  no tooltip: ", line)
+	_check(seen.is_empty(), "every label of the world's windows that names a term has a tooltip (%d without)" % seen.size())
+	Game.company[0].injuries.clear()
+	Game.stash.clear()
+	map.queue_free()

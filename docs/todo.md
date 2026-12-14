@@ -51,8 +51,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   side panel, the map's hover, the settlement window, the market, the journal and the relations window. **21d, battle, is
   done too**: every stat with its numbers, the weapon, the marks, the tile under the mouse, Health's bar, the end window's
   columns. **21e, menus and events, is done too**: the main menu, the world setup's presets and sliders, every option, an
-  event's choices (only who takes it: the owner keeps the costs, odds and gains hidden until the outcome). **Next: 21f**, the test that opens each window and
-  lists every stat or term label without a tooltip, and shots of the longest tooltips (`--mouse`), the last part of step 21. Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  event's choices (only who takes it: the owner keeps the costs, odds and gains hidden until the outcome). **21f is done too, and so all of step 21**: a test
+  opens every window and finds no term without a tooltip; shots of the longest tooltips fit. **Every numbered step of
+  this list is now done.** What is left: the painting (sheets C and D of the action icons), the beasts' animations, the
+  second identity step (one core system that plays differently: the owner to choose), and the play-throughs below.
+  **Next: the owner's call.** Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -195,6 +198,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 21f: the audit and the longest tooltips** (2026-12-14, no new save version), and so all of step 21:
+  - `tests/tooltip_audit.gd`: every label that names a game term (the Glossary's, in the language shown; prose of 70
+    characters or more left out) must have a tooltip on itself or on the row, cell or button it sits in (three levels up).
+    The contracts test (`_test_tooltip_audit`) opens the map's bars, a town, a castle, a village, the market, the Company
+    screen, the journal, relations, the options, an encounter, a lair and an event; the battle input test the side panel,
+    the full sheet (ours and an enemy) and the end window. Both print what they find, and must find nothing; a bare label
+    checks the audit itself.
+  - What it found, now explained: the surgeon's injury rows, the market's and the Company screen's money lines, the
+    relations title, the battle sheet's Health; the sheet's trait and skill descriptions now show their terms hoverable
+    (`UIStyle.term_text`).
+  - `--show-tip=NAME` (test option): the tooltip of the visible control of that name, held under it in the HUD's own panel.
+    Window shots `tip_standing` (the standing's levels, the longest), `tip_glory` (the Glory tiers), `tip_stat` (Defense
+    on the Company screen) and `tip_battle` (Armor on the battle panel) at 16:9 and 1366x768, both languages: all fit and
+    wrap.
 - **Step 21e: menus and events** (2026-12-14, no new save version):
   - **Main menu**: each button. **World setup**: each preset (`WorldSettings.PRESET_DESCS`), each slider on its name,
     slider and value (`FIELD_DESCS`), the seed, New seed, the preview, Start. **Options**: each row on its name and buttons
@@ -2007,7 +2024,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       end window's columns;
     - ~~**21e. Menus and events**~~ Done (see *Done*, 2026-12-14): the world setup's presets and sliders, every option, an event's choices (who can
       take it; what it costs or risks stays hidden, the owner's word of 2026-12-14);
-    - **21f. A test** that opens each window and lists every stat or term label without a tooltip, and window
+    - ~~**21f. A test**~~ Done (see *Done*, 2026-12-14): that opens each window and lists every stat or term label without a tooltip, and window
       shots of the longest tooltips at 16:9 and 1366x768 in both languages (`--mouse`).
     Order: after step 20, all of it (the owner, 2026-12-10). Steps 17-20 change the battle sheet and the gear rows, so 21b and 21d are cheaper
     after them; 21a, 21c and 21e could come any time.

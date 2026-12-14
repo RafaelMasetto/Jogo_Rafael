@@ -25,6 +25,8 @@ func _rebuild() -> void:
 	UIStyle.clear_children(self)
 	var title := UIStyle.label(tr("Glory and relations"), 28, UIStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.tooltip_text = Glossary.tip("glory") + "\n" + Glossary.tip("standing")  # step 21f
+	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(title)
 	_add_header()
 	var intro := UIStyle.wrapped_label(tr("How the noble houses and the settlements see the company. Fulfilled contracts raise it, failed ones lower it; serving a house cools its rivals. Better standing means better pay and prices, and more work."), 14, UIStyle.MUTED)
@@ -58,6 +60,7 @@ func _add_header() -> void:
 	var points := UIStyle.label(tr("Glory: %d") % Game.glory, 15, UIStyle.TEXT)
 	points.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.tooltip_text = Glory.tiers_tip(Game.glory)  # step 21c: every tier and what wins Glory
+	card.name = "GloryHeader"  # step 21f: --show-tip
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	points.tooltip_text = card.tooltip_text
 	points.mouse_filter = Control.MOUSE_FILTER_PASS

@@ -133,7 +133,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _tooltip.visible:
+	if _show_named_tip():  # step 21f: --show-tip holds the tooltip by its control
+		pass
+	elif _tooltip.visible:
 		_place_tooltip()
 
 
@@ -719,12 +721,36 @@ func open_retreat_dialog() -> void:
 
 ## "anchor": a canvas point to put it by (a unit Tab picked); by default it follows the mouse.
 func set_tooltip(text: String, anchor := Vector2(-1, -1)) -> void:
+	if _show_named_tip():
+		return
 	_tooltip_anchor = anchor
 	UIStyle.set_tooltip_text(_tooltip_label, text)
 	_tooltip.visible = text != ""
 	if _tooltip.visible:
 		_tooltip.reset_size()
 		_place_tooltip()
+
+
+## Step 21f: --show-tip=NAME (window shots): the tooltip of the visible control of that name, in the HUD's own panel
+## under it, as if hovered (Godot draws a real tooltip only for a real mouse). Returns true while it shows.
+func _show_named_tip() -> bool:
+	if Game.debug_show_tip == "":
+		return false
+	var c := find_child(Game.debug_show_tip, true, false) as Control
+	if c == null or not c.is_visible_in_tree() or c.tooltip_text == "":
+		return false
+	UIStyle.set_tooltip_text(_tooltip_label, c.tooltip_text)
+	_tooltip.visible = true
+	_tooltip.reset_size()
+	var rect := c.get_global_rect()
+	var screen := UIStyle.screen_size()
+	var pos := Vector2(rect.position.x + 12.0, rect.end.y + 6.0)
+	pos.x = clampf(pos.x, 6.0, screen.x - _tooltip.size.x - 6.0)
+	if pos.y + _tooltip.size.y > screen.y - 6.0:
+		pos.y = maxf(6.0, rect.position.y - _tooltip.size.y - 6.0)
+	_tooltip.global_position = pos
+	_tooltip.move_to_front()
+	return true
 
 
 ## "good": victory (golden title); otherwise, red title (retreat or defeat).
@@ -884,6 +910,7 @@ func _build_side_panel() -> void:
 		value.custom_minimum_size = Vector2(56, 0)
 		stats.add_child(value)
 		_stat_labels[entry[0]] = value
+		value.name = "Stat_" + str(entry[0])  # step 21f: --show-tip
 		_stat_names[entry[0]] = name_label  # step 21d: both explain the stat, set in show_unit for the unit shown
 		for l in [name_label, value]:
 			l.tooltip_text = Glossary.tip(entry[2])
@@ -1141,7 +1168,10 @@ func open_sheet(u: BattleUnit) -> void:
 	var bar := UIStyle.hp_bar(d.hp, d.max_hp, Vector2(0, 12))
 	bar.add_theme_stylebox_override("fill", UIStyle.flat(GameData.hp_color(float(d.hp) / float(d.max_hp))))
 	info.add_child(bar)
-	info.add_child(UIStyle.label(tr("Health: %d / %d") % [d.hp, d.max_hp], 14))
+	var health := UIStyle.label(tr("Health: %d / %d") % [d.hp, d.max_hp], 14)
+	health.tooltip_text = tr("Health %d of %d.") % [d.hp, d.max_hp] + "\n" + d.breakdown_text("max_hp") + "\n" + Glossary.tip("max_hp")  # step 21f
+	health.mouse_filter = Control.MOUSE_FILTER_PASS
+	info.add_child(health)
 	head.add_child(info)
 	_sheet_box.add_child(head)
 
@@ -1189,14 +1219,14 @@ func open_sheet(u: BattleUnit) -> void:
 			var line := "%s: %s" % [GameData.trait_name(id, d.is_female()), GameData.trait_desc(id)]
 			if id == "flight" and not d.can_fly():
 				line += " " + tr("(too heavy to fly)")
-			_sheet_box.add_child(UIStyle.wrapped_label(line, 12, UIStyle.MUTED))
+			_sheet_box.add_child(UIStyle.term_text(line, 12, UIStyle.MUTED))  # step 21f: its terms hoverable
 	if d.skills.is_empty():
 		_sheet_box.add_child(UIStyle.wrapped_label(tr("No skills yet."), 13, UIStyle.MUTED))
 	else:
 		_sheet_box.add_child(UIStyle.label(tr("Skills"), 16, UIStyle.GOLD))
 		for id in d.skills:
 			var line := "%s — %s" % [GameData.skill_name(id), GameData.skill_desc(id)]
-			_sheet_box.add_child(UIStyle.wrapped_label(line, 13, Color(0.85, 0.78, 0.55) if d.skill_active(id) else UIStyle.MUTED))
+			_sheet_box.add_child(UIStyle.term_text(line, 13, Color(0.85, 0.78, 0.55) if d.skill_active(id) else UIStyle.MUTED))
 	if not d.injuries.is_empty():
 		var hurt := UIStyle.wrapped_label(tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj))), 13, UIStyle.BAD)
 		hurt.tooltip_text = injuries_tip()  # step 20c

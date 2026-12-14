@@ -48,6 +48,8 @@ func _rebuild() -> void:
 	head.add_child(UIStyle.label(tr("Company"), 28, UIStyle.GOLD))
 	var sub := UIStyle.label(tr("Gold: %d   ·   Wages: %d/day   ·   Stash: %d %s") % [
 		Game.gold, Game.total_wages(), Game.stash.size(), tr("item") if Game.stash.size() == 1 else tr("items")], 14, UIStyle.MUTED)
+	sub.tooltip_text = Glossary.tip("gold") + "\n" + Glossary.tip("wages") + "\n" + tr("Stash: what the company carries and nobody wears; give it to someone with Equip.")  # step 21f
+	sub.mouse_filter = Control.MOUSE_FILTER_PASS
 	var fame := UIStyle.label("★ %s  (%s)" % [Glory.tier_name(Game.glory), tr("Glory: %d") % Game.glory], 14, UIStyle.GOLD)
 	fame.tooltip_text = Glossary.tip("glory") + "\n" + tr("Glory and relations: how the houses and settlements see the company  [H]")
 	fame.mouse_filter = Control.MOUSE_FILTER_PASS

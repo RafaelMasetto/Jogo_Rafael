@@ -30,6 +30,7 @@ func _ready() -> void:
 	await _test_hit_effects()
 	await _test_fatigue()
 	await _test_four_abilities_fit()
+	_test_tooltip_audit()
 	_battle.queue_free()
 	await get_tree().process_frame
 	await _test_third_actions()
@@ -1204,3 +1205,35 @@ func _test_four_abilities_fit() -> void:
 		_check(room_needed <= hud.bar_width + 1.0, "even fifteen, in %s (%d of %d)" % [lang, room_needed, hud.bar_width])
 	Engine.time_scale = speed
 	Loc.set_language("en", false)
+
+
+## Step 21f: the battle's side panel, the full sheet (one of ours and an enemy) and the end window: every label that
+## names a game term has a tooltip.
+func _test_tooltip_audit() -> void:
+	var audit := preload("res://tests/tooltip_audit.gd")
+	var hud := _battle.hud
+	var missing: Array = []
+	var ours: BattleUnit = null
+	var theirs: BattleUnit = null
+	for u in _battle.units:
+		if u.team == GameData.TEAM_PLAYER and ours == null:
+			ours = u
+		elif u.team != GameData.TEAM_PLAYER and theirs == null:
+			theirs = u
+	for u in [ours, theirs]:
+		if u == null:
+			continue
+		hud.show_unit(u)
+		missing.append_array(audit.untipped(hud, "panel"))
+		hud.open_sheet(u)
+		missing.append_array(audit.untipped(hud, "sheet"))
+		hud._sheet_overlay.visible = false
+	hud.show_end("Victory", true, "", "Continue", [["Ser Test", 30, 1, 12, "50 ▲", true]])
+	missing.append_array(audit.untipped(hud, "end"))
+	hud._end_overlay.visible = false
+	var seen := {}
+	for line in missing:
+		seen[line] = true
+	for line in seen:
+		print("  no tooltip: ", line)
+	_check(seen.is_empty(), "every label of the battle that names a term has a tooltip (%d without)" % seen.size())

@@ -64,7 +64,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _tooltip.visible:
+	if _show_named_tip():  # step 21f: --show-tip holds the tooltip by its control
+		pass
+	elif _tooltip.visible:
 		_place_tooltip()
 	if _hint_timer > 0.0:
 		_hint_timer -= delta / maxf(Engine.time_scale, 0.01)
@@ -220,11 +222,35 @@ static func kind_tip(town: Town) -> String:
 
 
 func set_tooltip(text: String) -> void:
+	if _show_named_tip():
+		return
 	UIStyle.set_tooltip_text(_tooltip_label, text)
 	_tooltip.visible = text != ""
 	if _tooltip.visible:
 		_tooltip.reset_size()
 		_place_tooltip()
+
+
+## Step 21f: --show-tip=NAME (window shots): the tooltip of the visible control of that name, in the HUD's own panel
+## under it, as if hovered (Godot draws a real tooltip only for a real mouse). Returns true while it shows.
+func _show_named_tip() -> bool:
+	if Game.debug_show_tip == "":
+		return false
+	var c := find_child(Game.debug_show_tip, true, false) as Control
+	if c == null or not c.is_visible_in_tree() or c.tooltip_text == "":
+		return false
+	UIStyle.set_tooltip_text(_tooltip_label, c.tooltip_text)
+	_tooltip.visible = true
+	_tooltip.reset_size()
+	var rect := c.get_global_rect()
+	var screen := UIStyle.screen_size()
+	var pos := Vector2(rect.position.x + 12.0, rect.end.y + 6.0)
+	pos.x = clampf(pos.x, 6.0, screen.x - _tooltip.size.x - 6.0)
+	if pos.y + _tooltip.size.y > screen.y - 6.0:
+		pos.y = maxf(6.0, rect.position.y - _tooltip.size.y - 6.0)
+	_tooltip.global_position = pos
+	_tooltip.move_to_front()
+	return true
 
 
 func flash_hint(text: String, seconds := 2.0) -> void:
@@ -463,6 +489,7 @@ func _standing_row(town: Town) -> Control:
 		var house_value := Game.house_reputation(house.id)
 		row.add_child(UIStyle.label("  ·  " + tr("with %s:") % house.display_name, 14, UIStyle.MUTED))
 		row.add_child(UIStyle.label(Reputation.text(house_value), 14, Reputation.color(house_value)))
+	row.name = "StandingRow"  # step 21f: --show-tip
 	row.tooltip_text = tr("Contract pay ×%.2f, recruits and goods ×%.2f, what you sell ×%.2f.  H: relations") % [
 		Game.price_factor(town), 1.0 / Game.price_factor(town), Game.price_factor(town)] + "\n" + Reputation.levels_tip()  # step 21c
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -490,6 +517,8 @@ func _add_surgeon(town: Town) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		var what := UIStyle.wrapped_label("%s — %s" % [m.display_name, m.injury_text(m.injuries[i])], 13, UIStyle.TEXT)
+		what.tooltip_text = Glossary.tip("injury")  # step 21f
+		what.mouse_filter = Control.MOUSE_FILTER_PASS
 		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(what)
 		var halve := Game.surgeon_cost(town, m, i, false)

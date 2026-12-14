@@ -25,6 +25,8 @@ func _rebuild() -> void:
 	add_child(title)
 	var sub := UIStyle.label(tr("Gold: %d   ·   The market pays half price for what you sell.") % Game.gold, 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.tooltip_text = Glossary.tip("gold") + "\n" + tr("Prices here: what an item is worth, divided by your standing's factor (%.2f); what you sell, half its worth times the factor.") % Game.price_factor(town)  # step 21f
+	sub.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(sub)
 
 	var cols := HBoxContainer.new()

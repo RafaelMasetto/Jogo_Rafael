@@ -34,7 +34,7 @@ param(
     [string[]]$Shapes = @(),
     # Windows to take (menu, setup, menu_options, menu_load, map, pause, options, save, company, company_away, levelup,
     # talents, quest, journal, quest_none, relations, town, town_contracts, market, castle, quartermaster,
-    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, battle, battle_mid, retreat); all by default.
+    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, battle, battle_mid, retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f); all by default.
     [string[]]$Windows = @(),
     [string[]]$Languages = @("en", "pt_BR")
 )
@@ -76,6 +76,10 @@ $allWindows = @(
     @("quest_none", "", 3, @("--new-game", $world, "--open-menu=quest")),
     @("relations", "", 3, @("--new-game", $world, "--glory=420", "--open-menu=relations")),
     @("town", "", 3, @("--new-game", $world, "--open-town")),
+    @("tip_standing", "", 3, @("--new-game", $world, "--open-town", "--show-tip=StandingRow")),
+    @("tip_glory", "", 3, @("--new-game", $world, "--glory=420", "--open-menu=relations", "--show-tip=GloryHeader")),
+    @("tip_stat", "", 3, @("--new-game", $world, "--open-menu=company", "--show-tip=Stat_melee_defense")),
+    @("tip_battle", "res://scenes/battle.tscn", 14, @("--seed=5", "--autoplay-rounds=3", "--show-tip=Stat_armor")),
     @("market", "", 3, @("--new-game", $world, "--open-town", "--open-menu=market")),
     @("castle", "", 3, @("--new-game", $world, "--open-town=castle")),
     @("quartermaster", "", 3, @("--new-game", $world, "--open-town=castle", "--open-menu=market")),

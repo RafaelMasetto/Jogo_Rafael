@@ -10941,3 +10941,9 @@ msgstr "Castelos: a sede e as fortalezas de uma casa nobre; trabalho só para um
 
 msgid "Noble houses: they hold the castles and the lands around them, with rivals and allies of their own."
 msgstr "Casas nobres: têm os castelos e as terras em volta, com rivais e aliados próprios."
+# Step 21f
+msgid "Prices here: what an item is worth, divided by your standing's factor (%.2f); what you sell, half its worth times the factor."
+msgstr "Preços aqui: o valor de um item, dividido pelo fator da sua reputação (%.2f); o que você vende, metade do valor vezes o fator."
+
+msgid "Stash: what the company carries and nobody wears; give it to someone with Equip."
+msgstr "Bagagem: o que a companhia carrega e ninguém usa; entregue a alguém com Equipar."

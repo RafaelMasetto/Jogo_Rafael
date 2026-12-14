@@ -968,6 +968,12 @@ hover, only who takes it (by name and what opens it to them, or how they are pic
 What a choice costs, its odds and what it may bring or cost stay hidden: the player finds out from the outcome (the owner,
 2026-12-14).
 
+**Nothing that names a term goes unexplained** (step 21f): the contracts test opens every window of the world for real
+(the map's bars, a town, a castle, a village, the market, the Company screen, the journal, relations, the options, an
+encounter, a lair, an event) and the battle input test the battle's panel, sheet and end window; every label that names a
+game term must have a tooltip, on itself or on the row it sits in (`tests/tooltip_audit.gd`, which prints those that do
+not). On the battle sheet, trait and skill descriptions show their terms hoverable too.
+
 ### Battle
 
 | Action | How |
@@ -1760,6 +1766,9 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   to show the result page
 - `--mood=N`: with `--new-game`, the company starts at mood N (0 to 100); `--mood=10 --event=camp_desertion` opens
   the desertion event
+- `--show-tip=NAME`: shows the tooltip of the visible control of that name, as if hovered, in the HUD's own panel
+  under it (Godot draws a real tooltip only for a real mouse); the window shots `tip_standing`, `tip_glory`, `tip_stat`
+  and `tip_battle` use it for the longest tooltips
 - `--stash=IDS`: with `--new-game`, the stash starts with these items (comma-separated ids, e.g.
   `--stash=axe,wooden_shield,bone_amulet`; the Company screen's window shots use it)
 - `--away=WHY`: with `--new-game`, the company's last member is away for that reason (`harvest`, `married`,

@@ -17,7 +17,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   for rules), sliced in nine by `UIFrame`; titles, headings and the game's name in Grenze Gotisch (the owner's pick); the
   crest on the main menu. **23d is done too** (no new save version): dire wolves and spitting spiders in the late packs and
   broods; the dire wolf in three looks; every beast animated from Gemini sheets (idle, run, bite, flinch, death; the
-  owner's idea, and now the rule for beasts and monsters, CLAUDE.md). **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
+  owner's idea, and now the rule for beasts and monsters, CLAUDE.md). **The paper-doll experiment is done** (art_source/gemini/figures_experiment.md):
+  Gemini keeps a sheet's poses when asked to add one thing, so a weapon or a coat is the difference of two sheets, turning
+  with the body through slashes, thrusts and falls; step 25 proposes doing it for every set (some 750 sheets). **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
@@ -2221,3 +2223,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       cut by `tools/cut_ui_frames.gd` and sliced in nine by `UIFrame`;
     - ~~**24c. The battle's HUD, the map's bars, the main menu and a title font**~~ Done (see *Done*): Grenze Gotisch for
       titles, headings and the game's name; the crest on the main menu; the map's bottom bar in a thinner oak strip.
+25. **The people animated from Gemini** (proposed, the owner's idea of 2026-12-14; the experiment is done, see
+    `art_source/gemini/figures_experiment.md`): a paper-doll set's bare body painted as an actions sheet (slash, thrust, the
+    bow's draw, a fall...), then each piece of gear and each weapon as "the same sheet with only X added", the difference
+    being X's frames; the battle plays attack and death clips for people, each layer stacked. About 50 sheets a set, 15 sets:
+    weeks at Gemini's daily limits, set by set, the human man first. Not started: the owner's call.

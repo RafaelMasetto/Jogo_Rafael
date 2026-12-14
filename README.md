@@ -1419,6 +1419,9 @@ tools/cut_place.gd            cuts a painted picture (16:9, Gemini) to a 3:1 str
 tools/cut_places.ps1          runs it over every painting in art_source/gemini/places/ into
                               assets/illustrations/places/ (with -Set events, the event pictures into
                               assets/illustrations/events/); keeps each strip's height and the renamed tries
+tools/sheet_layer.gd            the paper-doll experiment: the difference of two Gemini sheets (bare, and with one thing added)
+                              as that thing's layer, frame by frame (art_source/gemini/figures_experiment.md)
+tools/cut_figure_sheet.gd      cuts a figure's Gemini sheet (or a layer of one) onto a paper-doll set's canvas, anchored by the legs
 tools/cut_beast_sheet.gd       cuts a beast's Gemini animation sheet (6x5 frames on white) into the stills and frames
                               the beast importers read (step 23d, the dire wolf)
 tools/cut_ui_frames.gd        cuts the interface's five Gemini pictures into assets/ui/frames/: white taken out,

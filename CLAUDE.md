@@ -73,8 +73,9 @@ Each ends with `... TEST: PASSED (N checks)`.
   Chrome: the personal one and the school one, which has Neon; set thinking on High in each new chat), cut
   by `tools/cut_beast_sheet.gd` (`art_source/gemini/beast_sprites_prompts.md`). Gemini also paints **variations** of such
   figures (new looks of a beast). The owner said to use both accounts freely for this, downloads included. The paper-doll
-  humanoids keep PixelLab's layered animations: a Gemini sheet bakes the gear in, and gear changes; animating the bare body
-  in Gemini and fitting PixelLab's gear on it is untried.
+  humanoids keep PixelLab's layered animations for now; the experiment of 2026-12-14 (`art_source/gemini/figures_experiment.md`)
+  showed Gemini can give them too, a layer at a time: a bare sheet, then "the same sheet with only X added", the difference
+  being X's frames (`tools/sheet_layer.gd`, `tools/cut_figure_sheet.gd`).
 - **Every Gemini prompt is extremely fleshed out** (the owner's rule, 2026-12-11), for every picture of every set
   (events, places, portraits, icons, anything painted): **the art must be splendid, creative, unique and
   detailed, and every picture as unlike every other as it can be.** A short prompt gets Gemini's average picture,

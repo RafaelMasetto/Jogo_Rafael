@@ -4,6 +4,7 @@ extends Node
 ## - the undead never waver or flee; goblins dodge free attacks; maces and fangs pierce armor;
 ## - beasts never drop items; faction gear never shows up in markets; enemy races never in taverns;
 ## - step 23a: the campaign's stages bring stronger warbands and lairs, and the new enemies;
+## - step 23b: the late game's gear: where it is sold, who wears it, its pictures;
 ## - lairs are placed where they belong, send out warbands (never more than their cap),
 ##   can be destroyed or held after a retreat, and come back in saves (old saves get lairs too).
 ##
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_test_lair_battles()
 	_test_saves()
 	_test_campaign_stages()
+	_test_late_gear()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -459,3 +461,61 @@ func _test_campaign_stages() -> void:
 	_check(Glory.max_target_tier(int(Glory.TIERS[Glory.IN_THE_HALLS][0]), "town") == 4, "Sung in the halls: deadly targets")
 	_check(Glory.max_target_tier(int(Glory.TIERS[Glory.LEGEND][0]), "town") == 5, "A legend: legendary targets")
 	_check(Glory.max_target_tier(0, "town") == 2 and Glory.max_target_tier(int(Glory.TIERS[Glory.ON_THE_ROADS][0]), "village") == 3, "the early caps are unchanged")
+
+# ------------------------------------------------------------------ step 23b: the late game's gear
+
+func _test_late_gear() -> void:
+	var late: Array = (GameData.WEAPONS.keys() + GameData.ARMORS.keys()).filter(func(id): return GameData.is_late(id))
+	_check(late.size() >= 18, "the late game has its gear (%d pieces)" % late.size())
+	for id in late:
+		_check(int(GameData.item(id)["price"]) >= 250, "%s is dear (%d)" % [id, int(GameData.item(id)["price"])])
+		_check(PixelArt.item_texture(id) != null, "%s has an icon" % id)
+		_check(GameData.item_details(id).contains("Masterwork"), "%s says where it is found" % id)
+		_check(not GameData.is_loot_only(id) and not GameData.is_basic(id), "%s can be bought" % id)
+	# Each masterwork weapon is better than the one it follows in its family.
+	for pair in [["broadsword", "knights_sword"], ["war_spear", "partisan"], ["war_axe", "dane_axe"], ["longbow", "war_bow"],
+			["crossbow", "arbalest"], ["hammer", "morning_star"], ["dagger", "rondel_dagger"]]:
+		var a := GameData.item(pair[0])
+		var b := GameData.item(pair[1])
+		_check(GameData.UPGRADES.get(pair[0], "") == pair[1] and int(b["max_dmg"]) > int(a["max_dmg"]) and a["family"] == b["family"],
+			"%s follows %s, and hits harder" % [pair[1], pair[0]])
+	for pair in [["plate_armor", "full_plate"], ["closed_helmet", "great_helm"], ["reinforced_shield", "heater_shield"]]:
+		_check(GameData.UPGRADES.get(pair[0], "") == pair[1], "%s follows %s" % [pair[1], pair[0]])
+	_check(int(GameData.item("full_plate")["armor"]) > int(GameData.item("plate_armor")["armor"]), "knight's plate outdoes the plate cuirass")
+	_check(int(GameData.item("tower_shield")["ranged_defense"]) > int(GameData.item("reinforced_shield")["ranged_defense"]), "a tower shield stops more arrows")
+	# Markets: late gear only in cities and castles from Hard times on, in towns too in Dark times, never in villages.
+	for kind in Town.KINDS:
+		for stage in 3:
+			var town := Town.new()
+			town.kind = kind
+			var sold := {}
+			for i in 80:
+				town.refresh_market(_rng, i, stage)
+				for id in town.market:
+					sold[id] = true
+			var any_late := sold.keys().any(func(id): return GameData.is_late(id))
+			var should := town.late_gear_sold(stage)
+			_check(any_late == should, "a %s's market in stage %d: late gear %s" % [kind, stage, "sold" if should else "never"])
+	_check(not Town.new().late_gear_sold(2) or Town.new().kind != "village", "never in a village")
+	# Who wears it: only the deadly and legendary warbands.
+	var worn_low := false
+	var worn_high := false
+	for i in 120:
+		var low := Combatant.create("raider_chief", _rng, true, "human", 3)
+		low.upgrade_gear(_rng, 0.6)
+		var high := Combatant.create("robber_baron", _rng, true, "human", 5)
+		high.upgrade_gear(_rng, 0.9)
+		for slot in GameData.GEAR_SLOTS:
+			if GameData.is_late(low.gear(slot)) and not GameData.KITS["raider_chief"].values().has(low.gear(slot)):
+				worn_low = true
+			if GameData.is_late(high.gear(slot)):
+				worn_high = true
+	_check(not worn_low, "a very strong warband never upgrades to the late game's gear")
+	_check(worn_high, "a legendary warband's chief wears some")
+	# The figures: the new pieces on every people, and the new shields drawn.
+	for race_id in ["human", "orc", "goblin", "skeleton", "draugr"]:
+		var c := Combatant.create("robber_baron", _rng, true, race_id)
+		for pair in [["chest", "full_plate"], ["head", "great_helm"], ["legs", "plate_greaves"], ["feet", "sabatons"], ["left_hand", "tower_shield"]]:
+			c.set_gear(pair[0], pair[1])
+		_check(PixelArt.unit_texture(c, GameData.TEAM_ENEMY) != null, "a %s in knight's plate and a tower shield has a figure" % race_id)
+	_check(Paperdoll.shield_image("heater").get_size() != Paperdoll.shield_image("tower").get_size(), "the heater and the tower shield are drawn apart")

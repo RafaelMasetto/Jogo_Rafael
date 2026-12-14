@@ -214,6 +214,8 @@ func _create_army(kit_ids: Array, is_enemy: bool, tier := 0, races: Array = []) 
 		var c := Combatant.create(kit_ids[i], rng, is_enemy, race_id, tier if is_enemy else 0)
 		if is_enemy:
 			c.upgrade_gear(rng, GEAR_UPGRADE_CHANCE[clampi(tier, 0, GEAR_UPGRADE_CHANCE.size() - 1)])
+			if tier >= GameData.MAX_TIER:  # step 23b: a legendary warband's gear may take two steps (a sword to a knight's)
+				c.upgrade_gear(rng, GEAR_UPGRADE_CHANCE[GameData.MAX_TIER])
 		army.append(c)
 	return army
 

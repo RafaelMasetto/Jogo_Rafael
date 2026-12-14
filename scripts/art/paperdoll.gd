@@ -46,6 +46,12 @@ const BODY_ART := {
 		"tunic": [["top-gambeson", "leather"]],  # step 20a-3: borrowed until they have art
 		"scale_coat": [["top-gambeson", "iron"]],
 		"coat_of_plates": [["top-gambeson", "mail_dark"]],
+		# Step 23b: borrowed until they have art.
+		"boiled_jack": [["top-gambeson", "leather"]],
+		"riveted_mail": [["top-gambeson", "mail"]],
+		"full_plate": [["top-gambeson", "plate"]],
+		"plate_greaves": [["bottoms-wool-trousers", "plate"]],
+		"sabatons": [["shoes-leather-boots", "plate"]],
 	},
 	"orc": {
 		"hide_leggings": [["bottoms-orc-hide-leggings", ""]],
@@ -60,6 +66,11 @@ const BODY_ART := {
 		"tunic": [["top-orc-bone-armor", ""]],
 		"scale_coat": [["top-orc-bone-armor", "iron"]],
 		"coat_of_plates": [["top-orc-bone-armor", "plate"]],
+		"boiled_jack": [["top-orc-bone-armor", "leather"]],
+		"riveted_mail": [["top-orc-bone-armor", "iron"]],
+		"full_plate": [["top-orc-bone-armor", "plate"]],
+		"plate_greaves": [["bottoms-orc-hide-leggings", "plate"]],
+		"sabatons": [["shoes-orc-fur-boots", "plate"]],
 	},
 	"goblin": {
 		"patched_trousers": [["bottoms-goblin-patched-trousers", ""]],
@@ -74,6 +85,11 @@ const BODY_ART := {
 		"tunic": [["top-goblin-patched-jerkin", ""]],
 		"scale_coat": [["top-goblin-patched-jerkin", "iron"]],
 		"coat_of_plates": [["top-goblin-patched-jerkin", "plate"]],
+		"boiled_jack": [["top-goblin-patched-jerkin", "leather"]],
+		"riveted_mail": [["top-goblin-patched-jerkin", "iron"]],
+		"full_plate": [["top-goblin-patched-jerkin", "plate"]],
+		"plate_greaves": [["bottoms-goblin-patched-trousers", "plate"]],
+		"sabatons": [["shoes-goblin-foot-wraps", "plate"]],
 	},
 	"skeleton": {
 		"grave_rags": [["bottoms-tattered-cloth-loincloth", ""], ["arms-worn-leather-arm-bindings", ""]],
@@ -88,6 +104,11 @@ const BODY_ART := {
 		"tunic": [["top-rusty-chainmail-shirt", ""]],
 		"scale_coat": [["top-rusty-chainmail-shirt", ""]],
 		"coat_of_plates": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
+		"boiled_jack": [["top-rusty-chainmail-shirt", ""]],
+		"riveted_mail": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
+		"full_plate": [["top-rusty-chainmail-shirt", ""], ["shoulders-rusty-metal-shoulder-armour", ""]],
+		"plate_greaves": [["bottoms-tattered-cloth-loincloth", "plate"], ["arms-worn-leather-arm-bindings", ""]],
+		"sabatons": [["shoes-worn-leather-boots", "plate"]],
 	},
 	"draugr": {
 		"grave_rags": [["bottoms-draugr-tattered-trousers", ""]],
@@ -102,17 +123,26 @@ const BODY_ART := {
 		"tunic": [["top-draugr-rusted-mail", ""]],
 		"scale_coat": [["top-draugr-rusted-mail", ""]],
 		"coat_of_plates": [["top-draugr-rusted-mail", ""]],
+		"boiled_jack": [["top-draugr-rusted-mail", ""]],
+		"riveted_mail": [["top-draugr-rusted-mail", ""]],
+		"full_plate": [["top-draugr-rusted-mail", ""]],
+		"plate_greaves": [["bottoms-draugr-tattered-trousers", "plate"]],
+		"sabatons": [["shoes-draugr-wrapped-boots", "plate"]],
 	},
 }
 ## Headwear, by the helmet's "look" (GameData.ARMORS): [layer, tint]. Missing = drawn bare-headed.
 ## The helmets of the free peoples are the hood recoloured as a mail coif for now.
 const HEAD_ART := {
-	"": {"hood": ["head-hood", ""], "helmet": ["head-hood", "mail"], "closed_helmet": ["head-hood", "mail_dark"]},
-	"orc": {"helmet": ["head-orc-horned-helmet", ""], "closed_helmet": ["head-orc-horned-helmet", "iron"]},
+	"": {"hood": ["head-hood", ""], "helmet": ["head-hood", "mail"], "closed_helmet": ["head-hood", "mail_dark"],
+		"great_helm": ["head-hood", "plate"]},  # step 23b
+	"orc": {"helmet": ["head-orc-horned-helmet", ""], "closed_helmet": ["head-orc-horned-helmet", "iron"],
+		"great_helm": ["head-orc-horned-helmet", "plate"]},
 	"goblin": {"hood": ["head-goblin-red-cap", ""], "helmet": ["head-goblin-red-cap", "iron"],
-		"closed_helmet": ["head-goblin-red-cap", "mail_dark"]},
-	"skeleton": {"helmet": ["head-undead-rusted-helmet", ""], "closed_helmet": ["head-undead-rusted-helmet", ""]},
-	"draugr": {"helmet": ["head-draugr-spectacle-helm", ""], "closed_helmet": ["head-draugr-spectacle-helm", ""]},
+		"closed_helmet": ["head-goblin-red-cap", "mail_dark"], "great_helm": ["head-goblin-red-cap", "plate"]},
+	"skeleton": {"helmet": ["head-undead-rusted-helmet", ""], "closed_helmet": ["head-undead-rusted-helmet", ""],
+		"great_helm": ["head-undead-rusted-helmet", "steel"]},
+	"draugr": {"helmet": ["head-draugr-spectacle-helm", ""], "closed_helmet": ["head-draugr-spectacle-helm", ""],
+		"great_helm": ["head-draugr-spectacle-helm", "steel"]},
 }
 ## Hands, where the weapon (near hand, screen left) and the shield or bow (far hand) are held,
 ## in the set's canvas pixels. Sets not listed find theirs from the bare body (see _hands()).
@@ -435,6 +465,9 @@ static func shield_image(look: String) -> Image:
 	if art != null:
 		_images[key] = art
 		return art
+	if look == "heater" or look == "tower":
+		_images[key] = _heater_or_tower_image(look == "tower")
+		return _images[key]
 	var reinforced := look == "reinforced"
 	var size := Vector2i(13, 17)
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
@@ -470,6 +503,46 @@ static func shield_image(look: String) -> Image:
 		for p in [Vector2i(0, -5), Vector2i(0, 5), Vector2i(-4, 0), Vector2i(4, 0)]:
 			img.set_pixelv(boss + p, iron_light)
 	_images[key] = img
+	return img
+
+
+## Step 23b: the heater shield, a knight's: flat-topped, its sides curving to a point, steel-rimmed over a blue field with
+## a pale stripe; and the tower shield: a tall rounded-top rectangle of dark planks, iron bands across, a steel rim.
+## Both lit from the upper left like the others.
+static func _heater_or_tower_image(tower: bool) -> Image:
+	var size := Vector2i(13, 22) if tower else Vector2i(13, 17)
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var outline := Color("1c1512")
+	var rim := Color("9a9ea8")
+	var rim_light := Color("d2d6dc")
+	var half := size.x / 2.0
+	for y in size.y:
+		for x in size.x:
+			var dx := absf(x + 0.5 - half)
+			var width := half
+			if tower:
+				if y < 3:
+					width = half - (3 - y) * 0.9  # the rounded top
+			elif y > size.y * 0.45:
+				var t := (y - size.y * 0.45) / (size.y * 0.55)
+				width = half * (1.0 - t * t)  # the sides curve to the point
+			if dx > width:
+				continue
+			var edge := dx > width - 1.0 or y == 0 or (tower and y == size.y - 1)
+			var col: Color
+			if edge:
+				col = outline
+			elif dx > width - 2.0 or y == 1 or (tower and y == size.y - 2):
+				col = rim_light if (x + y) % 3 == 0 else rim
+			elif tower:
+				col = Color("4a3220") if (x / 3) % 2 == 0 else Color("3e2a1a")
+				if y % 6 == 3:
+					col = rim  # the iron bands
+			else:
+				col = Color("2e4a7a") if absi(x - int(half)) > 1 else Color("d8cfb4")  # blue field, pale stripe
+			var light := (half - x) / half * 0.5 + (size.y / 2.0 - y) / size.y * 0.6
+			col = col.lightened(clampf(light, 0.0, 1.0) * 0.3).darkened(clampf(-light, 0.0, 1.0) * 0.3)
+			img.set_pixel(x, y, col)
 	return img
 
 
@@ -556,6 +629,9 @@ static func _tint(src: Image, kind: String) -> Image:
 				"steel":
 					if c.s > 0.25 and (c.h < 0.11 or c.h > 0.95):
 						c = Color.from_hsv(0.6, 0.07, minf(v * 1.25, 0.9), c.a)
+				"fine":  # step 23b, masterwork: the grey metal brighter and a little blue, the wood and leather as drawn
+					if c.s < 0.22:
+						c = Color.from_hsv(0.58, 0.12, clampf(v * 1.18 + 0.06, 0.0, 0.96), c.a)
 			img.set_pixel(x, y, c)
 	return img
 

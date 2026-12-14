@@ -10347,8 +10347,8 @@ msgstr "O elmo de %s cede."
 msgid "%s's helmet takes %d (%d left)."
 msgstr "O elmo de %s absorve %d (restam %d)."
 
-msgid "%d / %d, head %d / %d"
-msgstr "%d / %d, cabeça %d / %d"
+msgid "%d/%d, head %d/%d"
+msgstr "%d/%d, cabeça %d/%d"
 
 msgid "A hit lands on the head %d%% of the time in melee, %d%% for a shot (some actions aim higher): it does %d%% more and meets the helmet alone."
 msgstr "Um acerto cai na cabeça %d%% das vezes no corpo a corpo, %d%% num disparo (algumas ações miram mais alto): causa %d%% a mais e só encontra o elmo."
@@ -11166,3 +11166,89 @@ msgstr "Goblin Atiradora"
 msgctxt "female"
 msgid "Goblin Overseer"
 msgstr "Goblin Capataz"
+
+# Step 23b: the late game's gear.
+
+msgid "Knight's sword"
+msgstr "Espada de cavaleiro"
+
+msgid "A smith's masterpiece, light and long, balanced a finger from the guard. Hits often and hard."
+msgstr "A obra-prima de um ferreiro, leve e longa, equilibrada a um dedo da guarda. Acerta muito e forte."
+
+msgid "Partisan"
+msgstr "Partasana"
+
+msgid "A broad, winged blade on an ash pole, two-handed. Reaches 2 tiles, and the wings catch what it misses."
+msgstr "Uma lâmina larga e com asas numa haste de freixo, de duas mãos. Alcança 2 casas, e as asas pegam o que ela erra."
+
+msgid "Dane axe"
+msgstr "Machado dinamarquês"
+
+msgid "A long-hafted axe with a thin, wide bit, two-handed. Splits shields and helmets alike: the target's shield defense does not count."
+msgstr "Um machado de cabo longo com lâmina fina e larga, de duas mãos. Racha escudos e elmos: a defesa do escudo do alvo não conta."
+
+msgid "Battle axe"
+msgstr "Machado de batalha"
+
+msgid "A one-handed axe of good steel with a bearded bit. As heavy-hitting as an axe gets with a shield."
+msgstr "Um machado de uma mão, de bom aço e lâmina barbada. O golpe mais pesado que um machado dá com escudo."
+
+msgid "War bow"
+msgstr "Arco de guerra"
+
+msgid "A yew bow as tall as its archer and a hard pull. Shoots from 2 to 7 tiles; its bodkins ignore 1 point of armor."
+msgstr "Um arco de teixo da altura do arqueiro e duro de puxar. Atira de 2 a 7 casas; suas pontas furadoras ignoram 1 ponto de armadura."
+
+msgid "Arbalest"
+msgstr "Balestra"
+
+msgid "A steel-bowed crossbow wound with a windlass. Shoots from 2 to 7 tiles, and the bolt ignores 3 points of armor."
+msgstr "Uma besta de arco de aço armada com manivela. Atira de 2 a 7 casas, e o virote ignora 3 pontos de armadura."
+
+msgid "Morning star"
+msgstr "Maça-estrela"
+
+msgid "A spiked iron ball on a steel haft. Crushes and punches through mail: ignores 2 points of armor."
+msgstr "Uma bola de ferro com cravos num cabo de aço. Esmaga e fura a malha: ignora 2 pontos de armadura."
+
+msgid "Rondel dagger"
+msgstr "Adaga de rodela"
+
+msgid "A stiff, square blade made for the gaps in plate. Quick and sure, and ignores 2 points of armor."
+msgstr "Uma lâmina rígida e quadrada, feita para as frestas da armadura de placas. Rápida e certeira, e ignora 2 pontos de armadura."
+
+msgid "Boiled leather jack"
+msgstr "Gibão de couro fervido"
+
+msgid "Riveted mail"
+msgstr "Malha rebitada"
+
+msgid "Knight's plate"
+msgstr "Armadura de cavaleiro"
+
+msgid "Kettle hat"
+msgstr "Chapéu de ferro"
+
+msgid "Great helm"
+msgstr "Elmo fechado de cavaleiro"
+
+msgid "Heater shield"
+msgstr "Escudo de cavaleiro"
+
+msgid "Tower shield"
+msgstr "Escudo torre"
+
+msgid "Plate greaves"
+msgstr "Grevas de placas"
+
+msgid "Sabatons"
+msgstr "Escarpes"
+
+msgid "Iron torc"
+msgstr "Torque de ferro"
+
+msgid "Gilded ring"
+msgstr "Anel dourado"
+
+msgid "Masterwork: sold only in cities and castles from Hard times on (in towns too in Dark times), and worn by the deadly and legendary warbands."
+msgstr "Obra-prima: vendida só em cidades e castelos a partir dos Tempos difíceis (também em vilas nos Tempos sombrios), e usada pelos bandos mortais e lendários."

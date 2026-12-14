@@ -817,7 +817,7 @@ func visit_town(town: Town) -> void:
 	elif day() - town.recruits_day >= 3:
 		town.refresh_recruits(rng, day(), Glory.extra_recruits(glory), Glory.recruit_xp(glory))
 	if not town.is_sacked(day()) and day() - town.market_day >= 3:
-		town.refresh_market(rng, day())
+		town.refresh_market(rng, day(), WorldState.stage(time_days, glory))
 	_refresh_contract_offers(town)
 	autosave()
 

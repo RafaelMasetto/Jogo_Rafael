@@ -1020,6 +1020,8 @@ func upgrade_gear(rng: RandomNumberGenerator, chance: float) -> void:
 	for slot in UPGRADE_ORDER:
 		var current := gear(slot)
 		if GameData.UPGRADES.has(current) and rng.randf() < chance:
+			if GameData.is_late(GameData.UPGRADES[current]) and chance < LATE_UPGRADE_MIN:
+				continue  # step 23b: masterwork only for the deadly and legendary warbands
 			set_gear(slot, GameData.UPGRADES[current])
 	if is_two_handed():
 		set_gear("left_hand", "")
@@ -1032,6 +1034,9 @@ func upgrade_gear(rng: RandomNumberGenerator, chance: float) -> void:
 ## Medallions come only with an upgrade chance this high (the strongest warbands), to this share of it.
 const MEDALLION_MIN_CHANCE := 0.6
 const MEDALLION_SHARE := 0.25
+## Step 23b: the upgrade chance (Battle.GEAR_UPGRADE_CHANCE) from which a step may reach the late game's gear: the
+## deadly and legendary warbands only.
+const LATE_UPGRADE_MIN := 0.75
 
 # ------------------------------------------------------------------ experience and levels
 

@@ -119,7 +119,8 @@ const PLATE := [
 	"......MmMmM.....",
 ]
 
-const BODY_ARMOR_SPRITES := {"leather_armor": LEATHER, "chainmail": CHAIN_MAIL, "plate_armor": PLATE, "scale_coat": CHAIN_MAIL, "coat_of_plates": PLATE}
+const BODY_ARMOR_SPRITES := {"leather_armor": LEATHER, "chainmail": CHAIN_MAIL, "plate_armor": PLATE, "scale_coat": CHAIN_MAIL, "coat_of_plates": PLATE,
+	"boiled_jack": LEATHER, "riveted_mail": CHAIN_MAIL, "full_plate": PLATE}  # step 23b: borrowed
 
 const MASK := [
 	"................",
@@ -499,7 +500,7 @@ const HEATER_SHIELD := [
 ]
 
 ## Drawing of each shield (the shield's "look" key in GameData.ARMORS).
-const SHIELD_SPRITES := {"wooden": ROUND_SHIELD, "reinforced": HEATER_SHIELD}
+const SHIELD_SPRITES := {"wooden": ROUND_SHIELD, "reinforced": HEATER_SHIELD, "heater": HEATER_SHIELD, "tower": HEATER_SHIELD}
 
 # ---------------------------------------------------------------- scenery
 # r/R/l rock; g/G/L tree canopy; t/T trunk
@@ -660,11 +661,11 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	match head_look:
 		"helmet":
 			layers.append(_at(HELMET, off))
-		"closed_helmet":
+		"closed_helmet", "great_helm":
 			layers.append(_at(CLOSED_HELMET, off))
 		"hood":
 			layers.append(_at(HOOD, off))
-	if head_look != "closed_helmet":
+	if head_look != "closed_helmet" and head_look != "great_helm":
 		if c.race_id == "elf":
 			layers.append(ELF_EARS)
 		elif c.race_id == "winged":
@@ -1279,7 +1280,7 @@ static func item_texture(id: String) -> Texture2D:
 			match GameData.item(id).get("look", ""):
 				"helmet":
 					layers.append(HELMET)
-				"closed_helmet":
+				"closed_helmet", "great_helm":
 					layers.append(CLOSED_HELMET)
 				"hood":
 					layers.append(HOOD)

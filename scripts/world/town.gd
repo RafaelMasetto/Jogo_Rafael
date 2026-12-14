@@ -115,7 +115,9 @@ func people_text() -> String:
 
 ## Refreshes the market stock. Expensive items show up less often.
 ## Villages sell only cheap gear; cities and castle quartermasters favour the good stuff.
-func refresh_market(rng: RandomNumberGenerator, day: int) -> void:
+## Step 23b: the late game's gear ("late") only in cities and castles, from Hard times on ("stage", WorldState.stage),
+## and in towns too in Dark times; it shows up more often in Dark times.
+func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 	var catalog: Array = []
 	var weights: Array = []
 	var total := 0
@@ -124,6 +126,13 @@ func refresh_market(rng: RandomNumberGenerator, day: int) -> void:
 			continue  # beasts' fangs, faction gear and everyone's basic clothes never show up in a market
 		var price := int(GameData.item(id)["price"])
 		var w := 4 if price <= 120 else (2 if price <= 300 else 1)
+		if GameData.is_late(id):
+			if not late_gear_sold(stage):
+				continue
+			catalog.append(id)
+			weights.append(1 if stage < 2 or GameData.is_rare(id) else 2)
+			total += weights[-1]
+			continue
 		if GameData.is_rare(id):
 			if kind == "village":
 				continue  # accessories: towns and up only, and seldom
@@ -154,6 +163,13 @@ func refresh_market(rng: RandomNumberGenerator, day: int) -> void:
 				market.append(catalog[j])
 				break
 	market_day = day
+
+
+## Step 23b: whether this market sells the late game's gear in this stage of the campaign.
+func late_gear_sold(stage: int) -> bool:
+	if kind == "city" or kind == "castle":
+		return stage >= 1
+	return kind == "town" and stage >= 2
 
 
 # ------------------------------------------------------------------ save and load

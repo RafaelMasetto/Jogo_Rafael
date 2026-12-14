@@ -296,6 +296,107 @@ const WEAPONS := {
 		"fatigue": 8, "price": 180, "sprite": "bow", "art": "crossbow",
 		"desc": "Shoots from 2 to 6 tiles. Slow to reload, but the bolt hits hard and ignores 2 points of armor.",
 	},
+	# ---- Step 23b: masterwork weapons, the late game's. "late": sold only in cities and castles from Hard times on
+	# (WorldState.stage), worn only by the deadly and legendary warbands (Combatant.upgrade_gear). Their pictures are
+	# the common ones in bright steel ("art_tint": "fine") until they have their own.
+	"knights_sword": {
+		"name": "Knight's sword",
+		"family": "sword",
+		"min_dmg": 16, "max_dmg": 25,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 10,
+		"ranged": false,
+		"fatigue": 5, "price": 620, "sprite": "broadsword", "art": "short_sword", "art_tint": "fine", "late": true,
+		"desc": "A smith's masterpiece, light and long, balanced a finger from the guard. Hits often and hard.",
+	},
+	"partisan": {
+		"name": "Partisan",
+		"family": "spear",
+		"min_dmg": 15, "max_dmg": 23,
+		"ap": 5,
+		"min_range": 1, "max_range": 2,
+		"hit_bonus": 10,
+		"ranged": false,
+		"two_handed": true,
+		"actions": ["thrust", "spearwall", "sweep"],
+		"fatigue": 11, "price": 640, "sprite": "war_spear", "art": "spear", "art_tint": "fine", "late": true,
+		"desc": "A broad, winged blade on an ash pole, two-handed. Reaches 2 tiles, and the wings catch what it misses.",
+	},
+	"dane_axe": {
+		"name": "Dane axe",
+		"family": "axe",
+		"min_dmg": 22, "max_dmg": 32,
+		"ap": 6,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": -5,
+		"ranged": false,
+		"two_handed": true, "ignores_shield": true,
+		"actions": ["downward_strike", "roundhouse"],
+		"fatigue": 15, "price": 680, "sprite": "war_axe", "art": "war_axe", "art_tint": "fine", "late": true,
+		"desc": "A long-hafted axe with a thin, wide bit, two-handed. Splits shields and helmets alike: the target's shield defense does not count.",
+	},
+	"battle_axe": {
+		"name": "Battle axe",
+		"family": "axe",
+		"min_dmg": 16, "max_dmg": 24,
+		"ap": 5,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 0,
+		"ranged": false,
+		"fatigue": 6, "price": 420, "sprite": "axe", "art": "hand_axe", "art_tint": "fine", "late": true,
+		"desc": "A one-handed axe of good steel with a bearded bit. As heavy-hitting as an axe gets with a shield.",
+	},
+	"war_bow": {
+		"name": "War bow",
+		"family": "bow",
+		"min_dmg": 13, "max_dmg": 21,
+		"ap": 5,
+		"min_range": 2, "max_range": 7,
+		"hit_bonus": 5,
+		"ranged": true,
+		"two_handed": true,
+		"pierce": 1,
+		"fatigue": 6, "price": 600, "sprite": "longbow", "art": "shortbow", "art_tint": "fine", "late": true,
+		"desc": "A yew bow as tall as its archer and a hard pull. Shoots from 2 to 7 tiles; its bodkins ignore 1 point of armor.",
+	},
+	"arbalest": {
+		"name": "Arbalest",
+		"family": "crossbow",
+		"min_dmg": 18, "max_dmg": 28,
+		"ap": 6,
+		"min_range": 2, "max_range": 7,
+		"hit_bonus": 5,
+		"ranged": true,
+		"two_handed": true,
+		"pierce": 3,
+		"fatigue": 10, "price": 640, "sprite": "bow", "art": "crossbow", "art_tint": "fine", "late": true,
+		"desc": "A steel-bowed crossbow wound with a windlass. Shoots from 2 to 7 tiles, and the bolt ignores 3 points of armor.",
+	},
+	"morning_star": {
+		"name": "Morning star",
+		"family": "mace",
+		"min_dmg": 13, "max_dmg": 20,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 0,
+		"ranged": false,
+		"pierce": 2,
+		"fatigue": 7, "price": 520, "sprite": "club", "art": "undead_flanged_mace", "art_tint": "fine", "late": true,
+		"desc": "A spiked iron ball on a steel haft. Crushes and punches through mail: ignores 2 points of armor.",
+	},
+	"rondel_dagger": {
+		"name": "Rondel dagger",
+		"family": "dagger",
+		"min_dmg": 9, "max_dmg": 14,
+		"ap": 3,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 15,
+		"ranged": false,
+		"pierce": 2,
+		"fatigue": 2, "price": 380, "sprite": "dagger", "art": "dagger", "art_tint": "fine", "late": true,
+		"desc": "A stiff, square blade made for the gaps in plate. Quick and sure, and ignores 2 points of armor.",
+	},
 	# ---- Faction weapons: carried by orcs, goblins and the undead. "loot_only": markets never sell them,
 	# but the company can take them from the field, use them and sell them.
 	"orc_cleaver": {
@@ -515,7 +616,13 @@ const ARMORS := {
 	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "medium", "armor": 28, "fatigue": 12, "price": 230},
 	"coat_of_plates": {"slot": "chest", "name": "Coat of plates", "type": "heavy", "armor": 40, "fatigue": 16, "price": 340},  # step 20a-3
 	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 55, "fatigue": 22, "price": 480},
+	# Step 23b: the late game's body armor ("late": see the masterwork weapons).
+	"boiled_jack": {"slot": "chest", "name": "Boiled leather jack", "type": "light", "armor": 18, "fatigue": 7, "price": 320, "late": true},
+	"riveted_mail": {"slot": "chest", "name": "Riveted mail", "type": "medium", "armor": 36, "fatigue": 13, "price": 540, "late": true},
+	"full_plate": {"slot": "chest", "name": "Knight's plate", "type": "heavy", "armor": 70, "fatigue": 26, "price": 900, "late": true},
 	"hood": {"slot": "head", "name": "Hood", "armor": 2, "fatigue": 0, "price": 10, "look": "hood"},
+	"kettle_hat": {"slot": "head", "name": "Kettle hat", "armor": 11, "fatigue": 4, "price": 150, "look": "helmet"},  # step 23b
+	"great_helm": {"slot": "head", "name": "Great helm", "armor": 22, "fatigue": 9, "price": 460, "look": "great_helm", "late": true},  # step 23b
 	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 8, "fatigue": 3, "price": 80, "look": "helmet"},
 	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 15, "fatigue": 6, "price": 220, "look": "closed_helmet"},
 	# Shields: add "defense" to Defense and "ranged_defense" to Ranged Def.
@@ -524,6 +631,9 @@ const ARMORS := {
 	"buckler": {"slot": "left_hand", "name": "Buckler", "armor": 0, "durability": 20, "defense": 5, "ranged_defense": 5, "fatigue": 3, "price": 50, "look": "buckler", "actions": ["shield_bash"]},
 	"wooden_shield": {"slot": "left_hand", "name": "Wooden shield", "armor": 0, "durability": 30, "defense": 10, "ranged_defense": 10, "fatigue": 6, "price": 60, "look": "wooden"},
 	"reinforced_shield": {"slot": "left_hand", "name": "Reinforced shield", "armor": 0, "durability": 50, "defense": 15, "ranged_defense": 20, "fatigue": 12, "price": 250, "look": "reinforced"},
+	# Step 23b: a heater (a knight's: lighter and as good) and a tower shield (a wall to hide behind, heavy).
+	"heater_shield": {"slot": "left_hand", "name": "Heater shield", "armor": 0, "durability": 60, "defense": 17, "ranged_defense": 18, "fatigue": 9, "price": 420, "look": "heater", "late": true},
+	"tower_shield": {"slot": "left_hand", "name": "Tower shield", "armor": 0, "durability": 80, "defense": 20, "ranged_defense": 32, "fatigue": 18, "price": 520, "look": "tower", "late": true},
 	# Legs and feet. "basic": the clothes everyone is born in (each race's pair, see RACES "legs" and "feet"):
 	# weightless, no armor, never in a market or the loot, and no market buys them.
 	"wool_trousers": {"slot": "legs", "name": "Wool trousers", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
@@ -538,6 +648,8 @@ const ARMORS := {
 	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 5, "fatigue": 2, "price": 70},
 	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 10, "fatigue": 8, "price": 200},
 	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 4, "fatigue": 3, "price": 60},
+	"plate_greaves": {"slot": "legs", "name": "Plate greaves", "armor": 16, "fatigue": 12, "price": 420, "late": true},  # step 23b
+	"sabatons": {"slot": "feet", "name": "Sabatons", "armor": 8, "fatigue": 6, "price": 260, "late": true},  # step 23b
 	# Accessories: "bonus" adds to stats (read by Combatant.current_resolve() and current_initiative()).
 	# "rare": seldom in a market, and never in a village's. "look": the icon drawn (PixelArt.item_texture).
 	"bone_amulet": {"slot": "accessory", "name": "Bone amulet", "armor": 0, "price": 140, "rare": true,
@@ -546,6 +658,11 @@ const ARMORS := {
 		"bonus": {"initiative": 10}, "look": "ring"},
 	"bronze_medallion": {"slot": "accessory", "name": "Bronze medallion", "armor": 0, "price": 280, "rare": true,
 		"bonus": {"resolve": 15, "initiative": 5}, "look": "medallion"},
+	# Step 23b: two of the late game, rare and dear.
+	"iron_torc": {"slot": "accessory", "name": "Iron torc", "armor": 0, "price": 420, "rare": true, "late": true,
+		"bonus": {"resolve": 22}, "look": "amulet"},
+	"gilded_ring": {"slot": "accessory", "name": "Gilded ring", "armor": 0, "price": 440, "rare": true, "late": true,
+		"bonus": {"initiative": 15, "resolve": 5}, "look": "ring"},
 }
 ## The stats an item "bonus" may raise.
 const BONUS_STATS := ["resolve", "initiative"]
@@ -578,6 +695,11 @@ const UPGRADES := {
 	"grave_rags": "leather_leggings", "leather_leggings": "mail_chausses",
 	"leather_boots": "hobnailed_boots", "fur_boots": "hobnailed_boots", "foot_wraps": "hobnailed_boots",
 	"rotted_boots": "hobnailed_boots",
+	# Step 23b: the masterwork step, only for the deadly and legendary warbands (Combatant.LATE_UPGRADE_MIN).
+	"broadsword": "knights_sword", "war_spear": "partisan", "war_axe": "dane_axe", "longbow": "war_bow", "crossbow": "arbalest",
+	"hammer": "morning_star", "flanged_mace": "morning_star", "dagger": "rondel_dagger", "bearded_axe": "battle_axe",
+	"plate_armor": "full_plate", "closed_helmet": "great_helm", "mail_chausses": "plate_greaves", "hobnailed_boots": "sabatons",
+	"reinforced_shield": "heater_shield",
 }
 
 ## Kits: the ready-made fighters of the enemies, the allies and the beasts (what used to be classes). Since step 12a
@@ -2804,6 +2926,8 @@ static func item_details(id: String) -> String:
 		lines.append(item_desc(id))
 	if wear_tip(id) != "":
 		lines.append(wear_tip(id))
+	if is_late(id):  # step 23b
+		lines.append(Loc.t("Masterwork: sold only in cities and castles from Hard times on (in towns too in Dark times), and worn by the deadly and legendary warbands."))
 	return "\n".join(lines)
 
 
@@ -2849,6 +2973,11 @@ static func is_rare(id: String) -> bool:
 
 
 ## Faction gear: comes only from the battlefield, never from a market.
+## Step 23b: the late game's gear: sold only in cities and castles from Hard times on, worn only by the strongest warbands.
+static func is_late(id: String) -> bool:
+	return bool(item(id).get("late", false))
+
+
 static func is_loot_only(id: String) -> bool:
 	return bool(item(id).get("loot_only", false))
 

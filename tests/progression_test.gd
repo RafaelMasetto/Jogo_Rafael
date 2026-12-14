@@ -518,7 +518,8 @@ func _test_icons_and_missing_art() -> void:
 	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
 		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()
-	_check(other["accessories"].is_empty() and other["shields"] == ["buckler"], "only the buckler is listed as drawn in code: the round shields and the accessories have pictures")
+	_check(other["accessories"] == ["iron_torc", "gilded_ring"] and other["shields"] == ["buckler", "heater_shield", "tower_shield"],
+		"drawn in code: the buckler, and 23b's shields and accessories, which have no pictures yet (%s)" % [other])
 	# 2026-12-13: the three accessories' icons (Pixel Engine), loaded as they are.
 	for id in ["bone_amulet", "silver_ring", "bronze_medallion"]:
 		var icon := Paperdoll.item_icon(id)

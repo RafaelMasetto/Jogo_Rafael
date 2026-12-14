@@ -9,8 +9,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 - **Now: steps 23 and 24** (2026-12-14, the owner's ask before play-testing: more content from early to late game, and
   an interface of our own), at the end of this list, under *Content and look*. **23a is done** (no new save version): the
-  campaign's three stages, Deadly and Legendary warbands, lairs that grow, fourteen new enemy kits. **Next: 23b**, the
-  late game's gear. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
+  campaign's three stages, Deadly and Legendary warbands, lairs that grow, fourteen new enemy kits. **23b is done too** (no
+  new save version): masterwork weapons and the late armor, in cities and castles from Hard times on, on the deadly and
+  legendary warbands. **Next: 23c**, named pieces (or 24a, the interface, if the owner prefers). Worth a look in play
+  from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
   level 8 or so; whether Hard times on day 30 comes too soon; the stage in the top bar's day tooltip.
 - **Last finished:** step 15e, the rest of the forty (2026-12-10: batch 4's eighteen events, folklore and the rest;
   the game has fifty-two events; no new save version, the last is 28, from 15d); before it 15d, chains.
@@ -203,6 +205,24 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23b: the late game's gear** (2026-12-14, no new save version; the owner chose gear before the interface):
+  - Eight masterwork weapons, one a step above the best of each family: the knight's sword, the partisan, the Dane axe,
+    the battle axe, the war bow, the arbalest, the morning star and the rondel dagger (380 to 680 gold). Armor: a boiled
+    leather jack (light), riveted mail (medium), knight's plate (heavy, 70), a great helm, plate greaves, sabatons, a heater
+    and a tower shield; the iron torc and the gilded ring. A kettle hat (150) fills the gap between the iron and the closed
+    helmet, sold everywhere.
+  - `"late"` items (`GameData.is_late`): markets sell them only in cities and castles from Hard times on, in towns too in
+    Dark times (`Town.late_gear_sold`; `refresh_market` takes the stage); every item's tooltip says so. Enemies reach them
+    by the gear upgrades' last step, only at an upgrade chance of 75% or more (`Combatant.LATE_UPGRADE_MIN`: the deadly
+    and legendary warbands), and a legendary warband's gear may take two steps; they leave it as loot like any gear.
+  - Pictures borrowed: the common weapon in bright steel (a new `"fine"` tint), the armor recoloured as plate on every
+    people's figure, the heater and tower shields drawn in code. Their own art is for PixelLab later.
+  - The battle's side panel and full sheet: high armor (`76 / 76, cabeça 22 / 22`) beside the Portuguese names pushed the
+    panel past the screen's edge. Armor now has a line of its own over the other stats, written `76/76, head 22/22`, and the
+    pairs below keep together (Attack and Defense, Aim and Ranged Def., Initiative and Resolve). Shots of Deadly and
+    Legendary battles (bandits, orcs, goblins, undead) at 1280x720 and 1366x768, both languages: they fit.
+  - Tests: the factions test's `_test_late_gear` (prices, icons, tooltips, each masterwork above its family's best, the
+    markets by kind and stage, nobody below deadly wearing it, the figures of every people in the new plate).
 - **Step 23a: the campaign's stages and the late enemies** (2026-12-14, no new save version; the owner's ask for more content
   from early to late game):
   - `WorldState.stage`: *Early days*, *Hard times* (day 30 or *Known on the roads*) and *Dark times* (day 70 or *Sung in the
@@ -2083,11 +2103,10 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**23a. The stages and the late enemies**~~ Done (see *Done*): Early days, Hard times and Dark times, by the days or
       by Glory; two more strengths (Deadly, Legendary); lairs that grow; four new kits per people faction (fighters of the
       middle game and a late chief each), no new art;
-    - **23b. The gear of the late game**: a masterwork step for every weapon family (a knight's sword, a glaive or a
-      bardiche, a Dane axe, a war bow, an arbalest, a morning star, a rondel dagger), the heavy pieces still missing (a
-      great helm, plate greaves and sabatons, a heater and a tower shield), two or three accessories more; markets stock by
-      the settlement's size and the stage, the late warbands wear and drop them. Pictures borrowed first (as the
-      woodcutter's axe), PixelLab later;
+    - ~~**23b. The gear of the late game**~~ Done (see *Done*): eight masterwork weapons, knight's plate, riveted mail, a
+      boiled leather jack, a kettle hat and a great helm, plate greaves, sabatons, a heater and a tower shield, two
+      accessories; sold by the settlement's size and the stage, worn and dropped by the deadly and legendary warbands.
+      Pictures borrowed (their own from PixelLab later);
     - **23c. Named pieces**: a handful of unique items with a name and a story (the deadly and legendary lairs' hoards,
       one each, and the late chiefs);
     - **23d. Beasts of the late game** with their own looks (PixelLab, a line each in the creatures' design sheet first):

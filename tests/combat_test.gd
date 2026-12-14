@@ -2136,9 +2136,9 @@ func _test_head_hits() -> void:
 	foe.data.armor_wear.clear()
 	b._fought_by.clear()
 	# The sheet: body and head.
-	_check(BattleHUD.armor_value(foe.data, 28, 8) == "28 / 28, head 8 / 8" and BattleHUD.armor_tip_for(foe.data, 28, 8).contains("head 8 of 8"),
+	_check(BattleHUD.armor_value(foe.data, 28, 8) == "28/28, head 8/8" and BattleHUD.armor_tip_for(foe.data, 28, 8).contains("head 8 of 8"),
 		"the sheet shows both layers, and the tooltip says what each is")
-	_check(BattleHUD.armor_value(wolf.data, wolf.body_now(), 0) == "%d / %d" % [wolf.body_now(), wolf.data.body_armor()], "a beast: one layer")
+	_check(BattleHUD.armor_value(wolf.data, wolf.body_now(), 0) == "%d/%d" % [wolf.body_now(), wolf.data.body_armor()], "a beast: one layer")
 	# Spread the blow: what would break the body's layer goes on the helmet.
 	foe.data.skills = ["spread_the_blow"]
 	foe.spread_used = false

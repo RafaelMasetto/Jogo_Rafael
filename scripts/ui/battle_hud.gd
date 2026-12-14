@@ -483,8 +483,9 @@ static func armor_value(d: Combatant, body_now: int, head_now: int) -> String:
 	if d.total_armor() <= 0:
 		return "0"
 	if d.head_armor() <= 0:
-		return "%d / %d" % [body_now, d.body_armor()]
-	return Loc.t("%d / %d, head %d / %d") % [body_now, d.body_armor(), head_now, d.head_armor()]
+		return "%d/%d" % [body_now, d.body_armor()]
+	# Step 23b: without the spaces, so the late game's armor ("76/76, head 22/22") fits the battle panel's column.
+	return Loc.t("%d/%d, head %d/%d") % [body_now, d.body_armor(), head_now, d.head_armor()]
 
 
 ## The same for anyone, outside a battle too (the company's sheet): the body's "body_now" and the head's "head_now" points.
@@ -898,6 +899,11 @@ func _build_side_panel() -> void:
 	info.add_child(_hp_bar)
 	info.add_child(_hp_label)
 
+	# Step 23b: Armor on a line of its own, over the grid: the late game's armor ("76/76, head 22/22") beside the
+	# Portuguese names pushed the panel off the screen.
+	var armor_row := HBoxContainer.new()
+	armor_row.add_theme_constant_override("separation", 10)
+	col.add_child(armor_row)
 	var stats := GridContainer.new()
 	stats.columns = 4
 	stats.add_theme_constant_override("h_separation", 10)
@@ -905,10 +911,11 @@ func _build_side_panel() -> void:
 	col.add_child(stats)
 	for entry in _stat_entries():
 		var name_label := UIStyle.label(entry[1], 14, UIStyle.MUTED)
-		stats.add_child(name_label)
 		var value := UIStyle.label("-", 15)
 		value.custom_minimum_size = Vector2(56, 0)
-		stats.add_child(value)
+		var holder: Control = armor_row if entry[0] == "armor" else stats
+		holder.add_child(name_label)
+		holder.add_child(value)
 		_stat_labels[entry[0]] = value
 		value.name = "Stat_" + str(entry[0])  # step 21f: --show-tip
 		_stat_names[entry[0]] = name_label  # step 21d: both explain the stat, set in show_unit for the unit shown
@@ -945,12 +952,12 @@ func _build_side_panel() -> void:
 ## The stats shown, in pairs per row: [key in _stat_values(), name, its term in the Glossary (step 21a)].
 func _stat_entries() -> Array:
 	return [
+		["armor", tr("Armor"), "armor"],  # step 23b: on its own line, over the grid
 		["ap", tr("Action points"), "ap"], ["fatigue", tr("Fatigue"), "fatigue"],
-		["armor", tr("Armor"), "armor"], ["initiative", tr("Initiative"), "initiative"],
 		["melee", tr("Attack"), "melee_skill"], ["defense", tr("Defense"), "melee_defense"],
 		["ranged", tr("Aim"), "ranged_skill"], ["ranged_defense", tr("Ranged Def."), "ranged_defense"],
-		["range", tr("Range"), "range"], ["resolve", tr("Resolve"), "resolve"],
-		["morale", tr("Morale"), "morale"],
+		["initiative", tr("Initiative"), "initiative"], ["resolve", tr("Resolve"), "resolve"],
+		["range", tr("Range"), "range"], ["morale", tr("Morale"), "morale"],
 	]
 
 
@@ -1180,9 +1187,13 @@ func open_sheet(u: BattleUnit) -> void:
 	stats.add_theme_constant_override("h_separation", 12)
 	stats.add_theme_constant_override("v_separation", 2)
 	var values := _stat_values(u)
+	var armor_row := HBoxContainer.new()  # step 23b: Armor on its own line, as on the side panel
+	armor_row.add_theme_constant_override("separation", 12)
+	_sheet_box.add_child(armor_row)
 	for entry in _stat_entries():
 		var name_label := UIStyle.label(entry[1], 14, UIStyle.MUTED)
-		stats.add_child(name_label)
+		var holder: Control = armor_row if entry[0] == "armor" else stats
+		holder.add_child(name_label)
 		var value := UIStyle.label(values[entry[0]], 15)
 		value.custom_minimum_size = Vector2(70, 0)
 		if entry[0] == "morale":
@@ -1190,7 +1201,7 @@ func open_sheet(u: BattleUnit) -> void:
 		for l in [name_label, value]:  # steps 19c, 20a-1; step 21a: the rest, the glossary's text
 			l.tooltip_text = stat_tip(u, entry[0])  # step 21d
 			l.mouse_filter = Control.MOUSE_FILTER_PASS
-		stats.add_child(value)
+		holder.add_child(value)
 	_sheet_box.add_child(stats)
 
 	_sheet_box.add_child(HSeparator.new())

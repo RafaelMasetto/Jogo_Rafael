@@ -376,6 +376,25 @@ or just open `project.godot` in an installed Godot 4.7.
 | Club / Cleaver | 9-14 / 11-17 | 4 | 1 | one | 4 / 4 | 30 / 50 |
 | War hammer | 10-17 | 4 | 1 | one | 6 | 90 |
 | Flail | 10-17 | 5 | 1 | one | 7 | 130 |
+| *Masterwork (step 23b):* Knight's sword | 16-25, +10 to hit | 4 | 1 | one | 5 | 620 |
+| Partisan | 15-23, +10 to hit | 5 | 1-2 | two | 11 | 640 |
+| Dane axe (splits shields) | 22-32 | 6 | 1 | two | 15 | 680 |
+| Battle axe | 16-24 | 5 | 1 | one | 6 | 420 |
+| War bow (pierce 1) | 13-21 | 5 | 2-7 | two | 6 | 600 |
+| Arbalest (pierce 3) | 18-28 | 6 | 2-7 | two | 10 | 640 |
+| Morning star (pierce 2) | 13-20 | 4 | 1 | one | 7 | 520 |
+| Rondel dagger (pierce 2, +15 to hit) | 9-14 | 3 | 1 | one | 2 | 380 |
+
+**The late game's gear** (step 23b, `"late"` on the item): the masterwork weapons above and the pieces marked *late* in the
+armor table. Markets sell it only in **cities and castles from Hard times on**, in **towns too in Dark times**, never in
+villages (`Town.late_gear_sold`), and more often in Dark times. Enemies wear it only in the **deadly and legendary
+warbands**: the gear upgrades (`GameData.UPGRADES`) go one step further (broadsword → knight's sword, war spear → partisan,
+war axe → Dane axe, longbow → war bow, crossbow → arbalest, hammer and flanged mace → morning star, dagger → rondel dagger,
+bearded axe → battle axe, plate cuirass → knight's plate, closed helmet → great helm, mail chausses → plate greaves,
+hobnailed boots → sabatons, reinforced shield → heater shield), but only at an upgrade chance of 75% or more
+(`Combatant.LATE_UPGRADE_MIN`), and a legendary warband's gear may take two steps. The item's tooltip says where it is
+found. The pictures are borrowed until they have their own: the common weapon in bright steel (`"art_tint": "fine"`), the
+armor recoloured as plate; the heater and the tower shield are drawn in code (`Paperdoll._heater_or_tower_image`).
 
 (Step 20a-1 raised every weapon's damage by a tenth, to keep the battles short with armor that wears down.)
 The **war axe and the flail split shields**: against them, the target's shield (and shield wall) does not count.
@@ -436,22 +455,33 @@ on what wears it, loot comes worn and a worn one sells for less (`GameData.item_
 | Chainmail (medium) | 28 | — | 12 | 230 |
 | Coat of plates (heavy, step 20a-3) | 40 | — | 16 | 340 |
 | Plate cuirass | 55 | — | 22 | 480 |
+| Boiled leather jack (light, late) | 18 | — | 7 | 320 |
+| Riveted mail (medium, late) | 36 | — | 13 | 540 |
+| Knight's plate (heavy, late) | 70 | — | 26 | 900 |
 | Hood | 2 | — | 0 | 10 |
 | Iron helmet | 8 | — | 3 | 80 |
 | Closed helmet | 15 | — | 6 | 220 |
+| Kettle hat (step 23b) | 11 | — | 4 | 150 |
+| Great helm (late) | 22 | — | 9 | 460 |
 | Buckler (Shield bash, no wall) | — | +5 / +5 | 3 | 50 |
 | Wooden shield | — | +10 / +10 | 6 | 60 |
 | Reinforced shield | — | +15 / +20 | 12 | 250 |
+| Heater shield (late; durability 60) | — | +17 / +18 | 9 | 420 |
+| Tower shield (late; durability 80) | — | +20 / +32 | 18 | 520 |
 | Basic trousers and boots (each people's) | 0 | — | 0 | — |
 | Leather leggings | 5 | — | 2 | 70 |
 | Mail chausses | 10 | — | 8 | 200 |
 | Hobnailed boots | 4 | — | 3 | 60 |
+| Plate greaves (late) | 16 | — | 12 | 420 |
+| Sabatons (late) | 8 | — | 6 | 260 |
 
 | Accessory | Bonus | Price |
 |---|---|---|
 | Bone amulet | Resolve +10 | 140 |
 | Silver ring | Initiative +10 | 160 |
 | Bronze medallion | Resolve +15, Initiative +5 | 280 |
+| Iron torc (late) | Resolve +22 | 420 |
+| Gilded ring (late) | Initiative +15, Resolve +5 | 440 |
 
 #### Skills
 
@@ -1074,7 +1104,7 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
 - Hovering a portrait in the turn order lights that unit up on the board; hovering a unit lights up its portrait.
 - Under each health bar, a thin grey bar shows the armor left of its whole (step 20a-1), emptying as it wears; step 20b
   splits it in two, the head's (the helmet, a warmer grey, on the left, as wide as its share) and the body's. The panel and
-  the sheet show `20 / 28, head 8 / 8`, and the tooltip says where the points come from and how often the head is hit. The
+  the sheet show `20/28, head 8/8` (on a line of its own over the other stats since step 23b, so the late game's armor fits), and the tooltip says where the points come from and how often the head is hit. The
   odds of an attack add a line for the body, `Armor: -6-9  (target armor: 20 of 28)`, and one for the head,
   `Head (20%): 9-13 damage, helmet -2-3 (8 of 8)` (or `no helmet`).
 - `Tab` goes through the enemies your man can strike this turn: those in reach first (best chance first), then

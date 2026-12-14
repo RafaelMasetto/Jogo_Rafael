@@ -35,7 +35,8 @@ static func make_theme() -> Theme:
 	Flames.install()
 	var t := Theme.new()
 	t.default_font_size = 16
-	t.set_stylebox("panel", "PanelContainer", box(Color(0.137, 0.106, 0.078), Color(0.48, 0.36, 0.2), 3))
+	# Step 24b: the oak lid of the company's war chest, iron-strapped, brass corner guards (UIFrame, painted).
+	t.set_stylebox("panel", "PanelContainer", UIFrame.make(UIFrame.Kind.WINDOW))
 	var boxes := _button_boxes()
 	for state in boxes:
 		t.set_stylebox(state, "Button", boxes[state])
@@ -47,7 +48,21 @@ static func make_theme() -> Theme:
 	t.set_color("font_color", "Label", TEXT)
 	t.set_color("default_color", "RichTextLabel", Color(0.85, 0.8, 0.69))
 	t.set_font_size("normal_font_size", "RichTextLabel", 14)
-	t.set_stylebox("panel", "TooltipPanel", box(Color(0.08, 0.06, 0.05), GOLD, 2))
+	t.set_stylebox("panel", "TooltipPanel", UIFrame.make(UIFrame.Kind.TOOLTIP, Color(0.08, 0.06, 0.05), GOLD))
+	# Rules across a window: an iron strap with a brass coin in its middle. Upright ones stay a thin brass line.
+	t.set_stylebox("separator", "HSeparator", UIFrame.make(UIFrame.Kind.DIVIDER))
+	t.set_constant("separation", "HSeparator", 14)
+	for sep in ["VSeparator"]:
+		var line := StyleBoxLine.new()
+		line.color = Color(UIFrame.BRASS, 0.7)
+		line.thickness = 1
+		line.vertical = true
+		line.grow_begin = -2.0
+		line.grow_end = -2.0
+		t.set_stylebox("separator", sep, line)
+		t.set_constant("separation", sep, 8)
+	# Bars (Health, armor, fatigue, practice) sit in a brass-rimmed trough.
+	t.set_stylebox("background", "ProgressBar", bar_frame(Color(0.1, 0.075, 0.055)))
 	t.set_color("font_color", "TooltipLabel", TEXT)
 	# Scroll bars in the windows' wood and brass, not Godot's grey; a window's content keeps clear of its bar.
 	for bar in ["VScrollBar", "HScrollBar"]:
@@ -104,14 +119,30 @@ static func wrapped_label(text: String, font_size: int = 14, color: Color = MUTE
 	return l
 
 
-## Button background in each state (normal, hovered, pressed, disabled).
+## Button background in each state (normal, hovered, pressed, disabled): step 24b, a slab of brass-bound leather
+## (painted), lit under the mouse, shaded and sunk when pressed, dim and sunk when it cannot be used.
 static func _button_boxes() -> Dictionary:
-	return {
-		"normal": box(Color(0.29, 0.22, 0.15), Color(0.63, 0.48, 0.27), 2),
-		"hover": box(Color(0.37, 0.27, 0.19), GOLD, 2),
-		"pressed": box(Color(0.2, 0.15, 0.1), GOLD, 2),
-		"disabled": box(Color(0.17, 0.14, 0.11), Color(0.29, 0.24, 0.19), 2),
-	}
+	var looks := {}
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		looks[state] = button_box(state)
+	return looks
+
+
+static func button_box(state: String) -> UIFrame:
+	var b: UIFrame
+	match state:
+		"hover":
+			b = UIFrame.make(UIFrame.Kind.BUTTON)
+			b.tint = Color(1.25, 1.15, 1.0)
+		"pressed":
+			b = UIFrame.make(UIFrame.Kind.BUTTON, UIFrame.WOOD, UIFrame.BRASS, true)
+			b.tint = Color(0.78, 0.72, 0.66)
+		"disabled":
+			b = UIFrame.make(UIFrame.Kind.BUTTON, UIFrame.WOOD, UIFrame.BRASS, true)
+			b.tint = Color(0.42, 0.4, 0.38)
+		_:
+			b = UIFrame.make(UIFrame.Kind.BUTTON)
+	return b
 
 
 static func button(text: String, width: float) -> Button:
@@ -130,13 +161,104 @@ static func small_button(text: String, width: float, font_size := 14) -> Button:
 	b.add_theme_font_size_override("font_size", font_size)
 	var boxes := _button_boxes()
 	for state in boxes:
-		var sb: StyleBoxFlat = boxes[state]
-		sb.content_margin_top = 3
-		sb.content_margin_bottom = 3
-		sb.content_margin_left = 8
-		sb.content_margin_right = 8
+		var sb: UIFrame = boxes[state]
+		# The lip's room stays: the text still sinks with the face.
+		var sunk := sb.pressed
+		sb.content_margin_top = 3 + (UIFrame.LIP if sunk else 0)
+		sb.content_margin_bottom = 3 + (0 if sunk else UIFrame.LIP)
+		sb.content_margin_left = 10
+		sb.content_margin_right = 10
 		b.add_theme_stylebox_override(state, sb)
 	return b
+
+
+## Step 24b: a window's title on its plaque (painted: an oak board with iron spear-point ends, hung by a rope).
+static func title(text: String, font_size: int = 28, color: Color = GOLD) -> Label:
+	return plate(label(text, font_size, color))
+
+
+## Puts a label that is made already (a trimmed one, say) on a title plate.
+static func plate(l: Label) -> Label:
+	l.add_theme_stylebox_override("normal", UIFrame.make(UIFrame.Kind.PLATE))
+	return l
+
+
+## Step 24b: a section's heading inside a window, with an iron strap under it (painted).
+static func header(text: String, font_size: int = 16, color: Color = GOLD) -> Label:
+	var l := label(text, font_size, color)
+	l.add_theme_stylebox_override("normal", UIFrame.make(UIFrame.Kind.RULE))
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
+## Step 24a: the inks for words on parchment (parchment()), in place of the light colours made for the dark wood.
+const INK := Color(0.2, 0.13, 0.07)
+const INK_MUTED := Color(0.36, 0.27, 0.17)
+const INK_GOLD := Color(0.47, 0.25, 0.05)
+const INK_BAD := Color(0.56, 0.12, 0.08)
+const INK_GOOD := Color(0.2, 0.36, 0.12)
+## The journal's colours (Game.add_log, the battle's lines) and their inks on the page.
+const INK_BBCODE := {
+	"#9a8a70": "#5c4930", "#ff8a70": "#93261a", "#e0b060": "#7a4510", "#a0e0a0": "#2c5a20", "#f0e0a0": "#6b4a12",
+}
+
+
+## Step 24a: a page of parchment for the windows of words (an event's story, the journal); what goes on it is written
+## in ink (ink()). Step 24b: a page of the quartermaster's ledger, painted: singed edges, an ale cup's ring.
+static func parchment() -> PanelContainer:
+	var page := PanelContainer.new()
+	page.add_theme_stylebox_override("panel", UIFrame.make(UIFrame.Kind.PARCHMENT, UIFrame.PAPER))
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return page
+
+
+## The ink for a colour made for the dark wood (TEXT, MUTED, GOLD, BAD, GOOD): its darker twin on parchment.
+static func ink_for(color: Color) -> Color:
+	for pair in [[TEXT, INK], [MUTED, INK_MUTED], [GOLD, INK_GOLD], [BAD, INK_BAD], [GOOD, INK_GOOD]]:
+		if color.is_equal_approx(pair[0]):
+			return pair[1]
+	return INK if color.get_luminance() > 0.45 else color
+
+
+## Writes a node and everything in it in ink: labels and rich text take the dark twins of their colours (buttons
+## keep theirs: they stand on the page in wood).
+static func ink(node: Node) -> void:
+	if node is Label:
+		var l := node as Label
+		l.add_theme_color_override("font_color", ink_for(l.get_theme_color("font_color")))
+	elif node is RichTextLabel:
+		var r := node as RichTextLabel
+		r.add_theme_color_override("default_color", ink_for(r.get_theme_color("default_color")))
+	if node is Button:
+		return
+	for child in node.get_children():
+		ink(child)
+
+
+## A journal line's colours made for the dark wood, turned to their inks.
+static func ink_bbcode(line: String) -> String:
+	for light in INK_BBCODE:
+		line = line.replacen("[color=%s]" % light, "[color=%s]" % INK_BBCODE[light])
+	return line
+
+
+## Step 24b: a bar's trough: dark oak edged in blackened iron (painted).
+static func bar_frame(trough: Color) -> UIFrame:
+	return UIFrame.make(UIFrame.Kind.BAR, trough, Color(0.42, 0.31, 0.17))
+
+
+## A bar's fill, kept inside the trough's rim (its own clear border, 3 pixels, lets the iron show).
+static func bar_fill(color: Color) -> StyleBoxFlat:
+	var s := flat(color)
+	s.border_color = Color(0, 0, 0, 0)
+	s.set_border_width_all(3)
+	return s
+
+
+## Frames a bar made elsewhere: its trough in the rim, its fill inside it.
+static func frame_bar(bar: Range, trough: Color, fill: Color) -> void:
+	bar.add_theme_stylebox_override("background", bar_frame(trough))
+	bar.add_theme_stylebox_override("fill", bar_fill(fill))
 
 
 ## Framed portrait of a sprite.
@@ -165,8 +287,7 @@ static func hp_bar(hp: int, max_hp: int, min_size: Vector2) -> ProgressBar:
 	bar.max_value = max_hp
 	bar.value = hp
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_theme_stylebox_override("background", flat(Color(0.23, 0.1, 0.09)))
-	bar.add_theme_stylebox_override("fill", flat(GameData.hp_color(float(hp) / float(maxi(1, max_hp)))))
+	frame_bar(bar, Color(0.23, 0.1, 0.09), GameData.hp_color(float(hp) / float(maxi(1, max_hp))))
 	return bar
 
 
@@ -174,9 +295,7 @@ static func hp_bar(hp: int, max_hp: int, min_size: Vector2) -> ProgressBar:
 static func tooltip_panel() -> PanelContainer:
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var b := box(Color(0.08, 0.06, 0.05, 0.94), GOLD, 2)
-	b.set_content_margin_all(8)
-	p.add_theme_stylebox_override("panel", b)
+	p.add_theme_stylebox_override("panel", UIFrame.make(UIFrame.Kind.TOOLTIP, Color(0.08, 0.06, 0.05, 0.96), GOLD))
 	p.visible = false
 	return p
 

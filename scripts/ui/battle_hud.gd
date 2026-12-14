@@ -254,7 +254,7 @@ func show_unit(u: BattleUnit) -> void:
 	_class_label.text = tr("%s  ·  Level %d  ·  %s") % [d.full_title(), d.level, _side_text(u)]
 	_hp_bar.max_value = d.max_hp
 	_hp_bar.value = d.hp
-	_hp_bar.add_theme_stylebox_override("fill", UIStyle.flat(GameData.hp_color(float(d.hp) / float(d.max_hp))))
+	_hp_bar.add_theme_stylebox_override("fill", UIStyle.bar_fill(GameData.hp_color(float(d.hp) / float(d.max_hp))))
 	_hp_label.text = tr("Health: %d / %d") % [d.hp, d.max_hp]
 	var values := _stat_values(u)
 	for key in values:
@@ -667,7 +667,7 @@ func set_abilities(list: Array) -> void:
 			var margin := 4 if width > 34 else 2
 			var boxes := UIStyle._button_boxes()
 			for look in boxes:
-				var sb: StyleBoxFlat = boxes[look]
+				var sb: StyleBox = boxes[look]
 				sb.content_margin_left = margin
 				sb.content_margin_right = margin
 				b.add_theme_stylebox_override(look, sb)
@@ -937,7 +937,7 @@ func _build_side_panel() -> void:
 	_injury_label.visible = false
 	col.add_child(_injury_label)
 	col.add_child(HSeparator.new())
-	col.add_child(UIStyle.label(tr("Combat log"), 15, UIStyle.GOLD))
+	col.add_child(UIStyle.header(tr("Combat log"), 15))
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
@@ -1018,7 +1018,7 @@ func _build_confirm_panel() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 14)
 	panel.add_child(col)
-	var title := UIStyle.label(tr("Retreat from battle?"), 26, UIStyle.GOLD)
+	var title := UIStyle.title(tr("Retreat from battle?"), 26)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
 	var survive := int(round(float(GameData.SURVIVE_CHANCE[GameData.Outcome.RETREAT]) * 100.0))
@@ -1054,7 +1054,7 @@ func _build_ask_panel() -> void:
 	col.add_theme_constant_override("separation", 14)
 	col.custom_minimum_size = Vector2(480, 0)
 	panel.add_child(col)
-	_ask_title = UIStyle.label("", 24, UIStyle.GOLD)
+	_ask_title = UIStyle.title("", 24)
 	_ask_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_ask_title)
 	_ask_text = UIStyle.wrapped_label("", 15, UIStyle.TEXT)
@@ -1081,7 +1081,7 @@ func _build_ask_panel() -> void:
 func open_keys() -> void:
 	set_tooltip("")
 	UIStyle.clear_children(_sheet_box)
-	var title := UIStyle.label(tr("Battle keys"), 22, UIStyle.GOLD)
+	var title := UIStyle.title(tr("Battle keys"), 22)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sheet_box.add_child(title)
 	var grid := GridContainer.new()
@@ -1173,7 +1173,7 @@ func open_sheet(u: BattleUnit) -> void:
 	if d.background_desc() != "":
 		info.add_child(UIStyle.wrapped_label(d.background_desc(), 13, UIStyle.MUTED))
 	var bar := UIStyle.hp_bar(d.hp, d.max_hp, Vector2(0, 12))
-	bar.add_theme_stylebox_override("fill", UIStyle.flat(GameData.hp_color(float(d.hp) / float(d.max_hp))))
+	bar.add_theme_stylebox_override("fill", UIStyle.bar_fill(GameData.hp_color(float(d.hp) / float(d.max_hp))))
 	info.add_child(bar)
 	var health := UIStyle.label(tr("Health: %d / %d") % [d.hp, d.max_hp], 14)
 	health.tooltip_text = tr("Health %d of %d.") % [d.hp, d.max_hp] + "\n" + d.breakdown_text("max_hp") + "\n" + Glossary.tip("max_hp")  # step 21f
@@ -1205,7 +1205,7 @@ func open_sheet(u: BattleUnit) -> void:
 	_sheet_box.add_child(stats)
 
 	_sheet_box.add_child(HSeparator.new())
-	_sheet_box.add_child(UIStyle.label(tr("Gear"), 16, UIStyle.GOLD))
+	_sheet_box.add_child(UIStyle.header(tr("Gear"), 16))
 	for slot in d.gear_slots():
 		var id := d.gear(slot)
 		if id == "" and not slot in ["left_hand", "head", "chest"]:
@@ -1234,7 +1234,7 @@ func open_sheet(u: BattleUnit) -> void:
 	if d.skills.is_empty():
 		_sheet_box.add_child(UIStyle.wrapped_label(tr("No skills yet."), 13, UIStyle.MUTED))
 	else:
-		_sheet_box.add_child(UIStyle.label(tr("Skills"), 16, UIStyle.GOLD))
+		_sheet_box.add_child(UIStyle.header(tr("Skills"), 16))
 		for id in d.skills:
 			var line := "%s — %s" % [GameData.skill_name(id), GameData.skill_desc(id)]
 			_sheet_box.add_child(UIStyle.term_text(line, 13, Color(0.85, 0.78, 0.55) if d.skill_active(id) else UIStyle.MUTED))

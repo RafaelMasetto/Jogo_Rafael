@@ -37,7 +37,7 @@ func _queue_build() -> void:
 func _build() -> void:
 	_rebuild_queued = false
 	UIStyle.clear_children(self)
-	var title := UIStyle.label(tr("Options"), 28, UIStyle.GOLD)
+	var title := UIStyle.title(tr("Options"), 28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
 

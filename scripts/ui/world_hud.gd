@@ -58,7 +58,7 @@ func _ready() -> void:
 	# A window resized, or the interface size changed: keep an open window centered and inside.
 	_root.resized.connect(_on_root_resized)
 	for line in Game.log_lines:
-		_log.append_text(line + "\n")
+		_log.append_text(UIStyle.ink_bbcode(line) + "\n")
 	Game.log_added.connect(_on_log_added)
 	refresh_roster()
 
@@ -259,7 +259,7 @@ func flash_hint(text: String, seconds := 2.0) -> void:
 
 
 func _on_log_added(line: String) -> void:
-	_log.append_text(line + "\n")
+	_log.append_text(UIStyle.ink_bbcode(line) + "\n")
 
 
 # ------------------------------------------------------------------ windows
@@ -301,7 +301,7 @@ func show_town(town: Town) -> void:
 		banner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		banner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		title_row.add_child(banner)
-	title_row.add_child(UIStyle.label(town.display_name, 28, UIStyle.GOLD))
+	title_row.add_child(UIStyle.title(town.display_name, 28))
 	_modal_box.add_child(title_row)
 	var where := "%s %s" % [town.kind_name(), WorldState.region_of(town.region)]
 	if house != null:
@@ -338,7 +338,7 @@ func show_town(town: Town) -> void:
 	if not town.has_tavern():
 		_modal_box.add_child(UIStyle.label(tr("Barracks — the garrison serves the house, not the highest bidder."), 15, UIStyle.MUTED))
 	else:
-		_modal_box.add_child(UIStyle.label(tr("Tavern — mercenaries looking for work"), 17, UIStyle.GOLD))
+		_modal_box.add_child(UIStyle.header(tr("Tavern — mercenaries looking for work"), 17))
 		_add_picture("tavern", TAVERN_PICTURE)
 	if town.recruits.is_empty() and town.has_tavern():
 		_modal_box.add_child(UIStyle.label(tr("Nobody is looking for work. Come back in a few days."), 14, UIStyle.MUTED))
@@ -416,7 +416,7 @@ func show_town(town: Town) -> void:
 	# Contracts: the pay waiting here, then every offer on the board, each with its own Accept.
 	_modal_box.add_child(HSeparator.new())
 	var board_title := HBoxContainer.new()
-	board_title.add_child(UIStyle.label(tr("Contract board"), 17, UIStyle.GOLD))
+	board_title.add_child(UIStyle.header(tr("Contract board"), 17))
 	var held := UIStyle.label(tr("Your contracts: %d of %d") % [Game.contracts.size(), Game.MAX_CONTRACTS], 13, UIStyle.MUTED)
 	held.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	held.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -661,7 +661,10 @@ func show_event() -> void:
 	_event_on_choices = true
 	_event_head(ev)
 	var body := UIStyle.wrapped_label(Events.page_text(ev), 15, UIStyle.TEXT)
-	_modal_box.add_child(body)
+	var page := UIStyle.parchment()  # step 24a: the story on a page of parchment
+	page.add_child(body)
+	_modal_box.add_child(page)
+	UIStyle.ink(page)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 6)
 	var texts := Events.choice_texts(ev)
@@ -697,14 +700,21 @@ func show_event_result(result: Dictionary) -> void:
 	_open_modal(EVENT_SIZE, "event")
 	if not ev.is_empty():
 		_event_head(ev)
-	_modal_box.add_child(UIStyle.wrapped_label(str(result.get("text", "")), 15, UIStyle.TEXT))
+	# Step 24a: the story and what changed on a page of parchment.
+	var page := UIStyle.parchment()
+	var page_col := VBoxContainer.new()
+	page.add_child(page_col)
+	_modal_box.add_child(page)
+	page_col.add_child(UIStyle.wrapped_label(str(result.get("text", "")), 15, UIStyle.TEXT))
 	var lines: Array = result.get("lines", [])
 	if not lines.is_empty():
 		var changes := VBoxContainer.new()
 		changes.add_theme_constant_override("separation", 2)
 		for line in lines:
 			changes.add_child(UIStyle.term_text("•  " + str(line), 14, UIStyle.GOLD))  # step 21a: its terms hoverable
-		_modal_box.add_child(changes)
+		page_col.add_child(changes)
+		page_col.add_theme_constant_override("separation", 8)
+	UIStyle.ink(page)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var go := UIStyle.button(tr("To arms!") if not result.get("fight", {}).is_empty() else tr("Continue"), 220)
@@ -724,7 +734,7 @@ func _event_head(ev: Dictionary) -> void:
 		_modal_box.add_child(painted)
 	else:
 		_event_placeholder()
-	var title := UIStyle.label(Events.title(ev), 26, UIStyle.GOLD)
+	var title := UIStyle.title(Events.title(ev), 26)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
 
@@ -744,7 +754,7 @@ func _event_placeholder() -> void:
 func show_game_over() -> void:
 	_open_modal(Vector2(PLACE_WIDTH, 330), "game_over")
 	_add_picture("game_over", PLACE_PICTURE)
-	var title := UIStyle.label(tr("END OF THE COMPANY"), 32, UIStyle.BAD)
+	var title := UIStyle.title(tr("END OF THE COMPANY"), 32, UIStyle.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
 	var body := UIStyle.wrapped_label(tr("The company broke up on day %d, after %d victory(ies).\nOther mercenaries will tell this story in the taverns.") % [
@@ -772,7 +782,7 @@ func show_game_over() -> void:
 ## Esc menu: back, save, load, options, main menu and quit.
 func show_pause_menu() -> void:
 	_open_modal(Vector2(400, 470), "pause")
-	var title := UIStyle.label(tr("Game paused"), 28, UIStyle.GOLD)
+	var title := UIStyle.title(tr("Game paused"), 28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
 	var sub := UIStyle.label(tr("Day %d, %02d:00  ·  %d gold") % [Game.day(), Game.hour(), Game.gold], 14, UIStyle.MUTED)
@@ -932,7 +942,7 @@ func _build_side_panel() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
-	_roster_title = UIStyle.label(tr("Company"), 16, UIStyle.GOLD)
+	_roster_title = UIStyle.header(tr("Company"), 16)
 	col.add_child(_roster_title)
 	_roster_box = VBoxContainer.new()
 	_roster_box.add_theme_constant_override("separation", 4)
@@ -947,13 +957,18 @@ func _build_side_panel() -> void:
 	_btn_company.pressed.connect(func(): map.open_company())
 	col.add_child(_btn_company)
 	col.add_child(HSeparator.new())
-	col.add_child(UIStyle.label(tr("Journal"), 15, UIStyle.GOLD))
+	col.add_child(UIStyle.header(tr("Journal"), 15))
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_log.add_theme_font_size_override("normal_font_size", 13)
-	col.add_child(_log)
+	# Step 24a: the journal on a page of parchment, its lines in ink (UIStyle.ink_bbcode).
+	var page := UIStyle.parchment()
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(_log)
+	col.add_child(page)
+	UIStyle.ink(page)
 
 
 func _build_bottom_bar() -> void:

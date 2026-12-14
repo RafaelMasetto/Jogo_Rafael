@@ -20,7 +20,7 @@ func _init(for_town: Town) -> void:
 
 func _rebuild() -> void:
 	UIStyle.clear_children(self)
-	var title := UIStyle.label(tr("%s Market") % town.display_name, 28, UIStyle.GOLD)
+	var title := UIStyle.title(tr("%s Market") % town.display_name, 28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
 	var sub := UIStyle.label(tr("Gold: %d   ·   The market pays half price for what you sell.") % Game.gold, 14, UIStyle.MUTED)
@@ -65,7 +65,7 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 4)
-	col.add_child(UIStyle.label(heading, 17, UIStyle.GOLD))
+	col.add_child(UIStyle.header(heading, 17))
 	if indices.is_empty():
 		var empty_text := tr("Nothing for sale. The stock changes every few days.") if buying \
 			else tr("Your stash is empty. Items come from battle loot.")

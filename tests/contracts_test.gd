@@ -64,6 +64,7 @@ func _ready() -> void:
 	_test_chains()
 	_test_batch4()
 	_test_tooltip_audit()
+	_test_look()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -2818,3 +2819,99 @@ func _test_tooltip_audit() -> void:
 	Game.company[0].injuries.clear()
 	Game.stash.clear()
 	map.queue_free()
+
+
+## Step 24a: the interface's own look: carved-wood windows, buttons that stand and sink, a title plate on every
+## window, ruled headers, parchment for the words (an event, the journal) in ink, framed bars.
+func _test_look() -> void:
+	var theme := UIStyle.make_theme()
+	var panel := theme.get_stylebox("panel", "PanelContainer")
+	_check(panel is UIFrame and (panel as UIFrame).kind == UIFrame.Kind.WINDOW, "windows are carved wood (UIFrame)")
+	var normal := theme.get_stylebox("normal", "Button") as UIFrame
+	var pressed := theme.get_stylebox("pressed", "Button") as UIFrame
+	_check(normal != null and pressed != null and not normal.pressed and pressed.pressed, "a button stands, and sinks when pressed")
+	_check(pressed.content_margin_top > normal.content_margin_top, "... and its words sink with it")
+	_check(theme.get_stylebox("hover", "Button") is UIFrame and theme.get_stylebox("disabled", "Button") is UIFrame,
+		"hovered and disabled buttons have their looks too")
+	var rule := theme.get_stylebox("separator", "HSeparator") as UIFrame
+	_check(rule != null and rule.kind == UIFrame.Kind.DIVIDER, "rules across a window are the iron strap with its coin")
+	_check(rule.get_minimum_size().y >= 14.0 and theme.get_constant("separation", "HSeparator") >= rule.get_minimum_size().y,
+		"... with room for the coin")
+	# Step 24b: every piece is painted, and its picture is there.
+	var painted := true
+	for file in UIFrame.SLICES:
+		var tex := UIFrame._texture(file)
+		var s: Array = UIFrame.SLICES[file]
+		painted = painted and tex != null and tex.get_width() > s[0] + s[2] and tex.get_height() >= s[1] + s[3]
+	painted = painted and UIFrame._texture("coin") != null
+	_check(painted, "every painted piece loads, and is larger than its kept corners")
+	var small := UIStyle.small_button("x", 40)
+	_check(small.get_theme_stylebox("normal") is UIFrame, "small buttons have the same look")
+	var head := UIStyle.header("Heading")
+	_check((head.get_theme_stylebox("normal") as UIFrame).kind == UIFrame.Kind.RULE, "a header has its rule")
+	var bar := UIStyle.hp_bar(5, 10, Vector2(50, 10))
+	_check((bar.get_theme_stylebox("background") as UIFrame).kind == UIFrame.Kind.BAR, "Health's bar is framed")
+	for node in [small, head, bar]:
+		node.free()
+	_check(UIStyle.ink_for(UIStyle.TEXT).get_luminance() < 0.3 and UIStyle.ink_for(UIStyle.GOLD).get_luminance() < 0.3,
+		"words on parchment are in dark ink")
+	_check(UIStyle.ink_bbcode("[color=#e0b060]x[/color]") == "[color=#7a4510]x[/color]", "the journal's colours turn to ink")
+	# Every kind draws at every size, from none at all to a whole screen, without an error.
+	var ci := RenderingServer.canvas_item_create()
+	for k in UIFrame.Kind.values():
+		for size in [Vector2.ZERO, Vector2(3, 3), Vector2(40, 20), Vector2(1280, 720)]:
+			for sunk in [false, true]:
+				UIFrame.make(k, UIFrame.WOOD, UIFrame.BRASS, sunk).draw(ci, Rect2(Vector2(4, 4), size))
+	RenderingServer.free_rid(ci)
+	_check(true, "every kind of frame draws at every size")
+	# The world's windows: each has its title on a plate; an event's story and the journal are on parchment, in ink.
+	var town := _start(2402)
+	town.kind = "town"
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	_check(_frames(hud._log.get_parent(), UIFrame.Kind.PARCHMENT) == 1, "the journal is on parchment")
+	_check(hud._log.get_theme_color("default_color").get_luminance() < 0.3, "... in ink")
+	var opened := {
+		"town": func(): hud.show_town(town),
+		"market": func(): hud.show_market(town),
+		"company": func(): hud.show_company(func(): pass),
+		"journal": func(): hud.show_quest(func(): pass),
+		"relations": func(): hud.show_relations(func(): pass),
+		"options": func(): hud.show_options(),
+		"pause": func(): hud.show_pause_menu(),
+	}
+	for window in opened:
+		opened[window].call()
+		_check(_frames(hud._modal_panel, UIFrame.Kind.PLATE) >= 1, "the %s window has its title on a plate" % window)
+		hud.close_modal()
+	Game.event_days.erase("town_fair")
+	if Game.start_event("town_fair", {"town": town}):
+		hud.show_event()
+		_check(_frames(hud._modal_panel, UIFrame.Kind.PLATE) == 1, "an event has its title on a plate")
+		var pages := _nodes_with(hud._modal_panel, UIFrame.Kind.PARCHMENT)
+		_check(pages.size() == 1, "an event's story is on a page of parchment")
+		var inked := true
+		for l in pages[0].find_children("*", "Label", true, false):
+			inked = inked and (l as Label).get_theme_color("font_color").get_luminance() < 0.35
+		_check(inked, "... written in ink")
+		Game.event_now = {}
+		hud.close_modal()
+	map.queue_free()
+
+
+## The nodes under `root` (itself too) drawn with a UIFrame of this kind, as a panel or a label's plate.
+func _nodes_with(root: Node, kind: UIFrame.Kind) -> Array:
+	var out: Array = []
+	for node in [root] + root.find_children("*", "Control", true, false):
+		var c := node as Control
+		for slot in ["panel", "normal"]:
+			if c.has_theme_stylebox_override(slot):
+				var sb := c.get_theme_stylebox(slot) as UIFrame
+				if sb != null and sb.kind == kind:
+					out.append(c)
+	return out
+
+
+func _frames(root: Node, kind: UIFrame.Kind) -> int:
+	return _nodes_with(root, kind).size()

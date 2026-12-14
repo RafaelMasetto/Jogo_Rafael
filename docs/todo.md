@@ -12,7 +12,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   campaign's three stages, Deadly and Legendary warbands, lairs that grow, fourteen new enemy kits. **23b is done too** (no
   new save version): masterwork weapons and the late armor, in cities and castles from Hard times on, on the deadly and
   legendary warbands. **23c is done too** (save version 45): thirteen named pieces, once each, in the late lairs' hoards and on the late chiefs.
-  **Next: 23d**, the late beasts (PixelLab), or 24a, the interface (the owner's call). Worth a look in play
+  **24a and 24b are done too** (no new save version): the interface painted in Gemini, the company's kit (a war-chest lid
+  for the windows, a plaque for titles, brass-bound leather buttons, a ledger page for the journal and events, an iron strap
+  for rules), sliced in nine by `UIFrame`. **Next: 24c** (the battle's HUD, the map's bars, the main menu; a display font)
+  or 23d, the late beasts (PixelLab): the owner's call. Worth a look in play: the new look at 1366x768 and in a 1080p
+  window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
   level 8 or so; whether Hard times on day 30 comes too soon; the stage in the top bar's day tooltip.
 - **Last finished:** step 15e, the rest of the forty (2026-12-10: batch 4's eighteen events, folklore and the rest;
@@ -206,6 +210,30 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Steps 24a and 24b: the interface's own look, painted** (2026-12-14, no new save version):
+  - The theme's parts (24a), in `UIStyle`, so every window takes them: each window's title on a plaque
+    (`UIStyle.title`, `plate`), each section's heading over an iron strap (`header`), the journal and an event's story
+    and outcome on a page of parchment written in ink (`parchment`, `ink`, `ink_bbcode`: the light colours made for
+    the dark wood turn to their dark twins), the bars in a trough (`frame_bar`), buttons that sink with their words when
+    pressed. First drawn in code (lines, bevels, brass diamonds); the owner: "not looking good at all".
+  - So painted (24b), in Gemini (the owner's account, Hydrogen on High: Neon is a paid upgrade there), one chat so the
+    five share their style: the window frame, the lid of the company's war chest (smoke-stained oak, iron straps,
+    brass corner guards shaped like sword cross-guards, tally marks carved on the inner edge); the title plaque (oak,
+    iron spear-point ends, hung by a hemp rope); the button (oiled red-brown leather in a studded brass binding, linen
+    stitching); the parchment (a ledger page, singed edges, an ale cup's ring, needle holes); the ornaments sheet (the
+    divider strap and its coin, a brass corner, a stud, the bar's trough, the leather tooltip frame, a crest). Prompts and
+    sources in `art_source/gemini/ui_frames_prompts.md` and `art_source/gemini/ui/`.
+  - `tools/cut_ui_frames.gd` takes the white out of the pieces painted on white, crops them and shrinks them (Lanczos,
+    not snapped, like the skill icons) into `assets/ui/frames/`. `UIFrame` (a StyleBox) slices each in nine: corners
+    kept, riveted and studded sides repeated along the edge, plain middles stretched; the plaque scales with the title;
+    a window smaller than 64 pixels either way, and every tooltip, is stitched leather. Hovered buttons are lit,
+    pressed ones shaded and sunk, disabled ones dim. Rules across a window (HSeparator) are the strap with its coin.
+  - Downloads from the app's browser pane do not reach the disk; the pictures came through Claude in Chrome (the page's
+    canvas saved as a file; Chrome asks once to allow a site several downloads).
+  - Tests: the contracts test's `_test_look` (the theme's frames and buttons, words sinking, the strap and its room, every
+    painted piece loading and larger than its kept corners, every kind drawing at every size, plaques on the town,
+    market, company, journal, relations, options and pause windows, the journal and an event on parchment in ink).
+    Window shots: every window at 16:9 and 1366x768, both languages: they fit.
 - **Step 23c: named pieces** (2026-12-14, save version 45):
   - Thirteen pieces of one of a kind, each with a name, a story in its tooltip and stats a notch above the masterwork:
     seven weapons (Mercy of Saint Ilse, The Toll-taker, The Long Answer, Heron's Neck, Bell of the Barrow, The Last Word,
@@ -2128,10 +2156,11 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - **23e. Balance**: `tools/balance_runs.ps1` against strengths 4 and 5 with a company of level 8 to 11, and the prices of
       23b against a late campaign's wages.
 24. **The interface's own look** (the owner, 2026-12-14: "way too bland"). Parts:
-    - **24a. A theme in code**: carved-wood windows with brass corners and an inner bevel, a title plate on every window,
-      buttons with depth (raised, hovered, pressed), a parchment look for the windows of words (journal, events, letters),
-      section headers with a rule, the bars (Health, armor, fatigue) framed; one `UIStyle` change that every window takes;
-    - **24b. Painted frames and ornaments**: Gemini prompts in `art_source/gemini/ui_frames_prompts.md` (a window frame
-      to slice in nine, a title banner, a button plate, corner pieces, a divider), cut and snapped like the icons; a display
-      font for titles (free, chosen with the owner);
-    - **24c. The battle's HUD and the map's bars** in the new look, and the main menu.
+    - ~~**24a. The theme's parts**~~ Done with 24b (see *Done*): a title plaque on every window, section headers with a
+      rule, parchment for the windows of words in ink, framed bars, buttons that sink; drawn in code first, which the owner
+      found "not looking good at all", so painted instead;
+    - ~~**24b. Painted frames and ornaments**~~ Done (see *Done*): five Gemini pictures (`art_source/gemini/ui_frames_prompts.md`),
+      the company's kit: a war-chest lid for the windows, a plaque, a leather button, a ledger page, an ornaments sheet;
+      cut by `tools/cut_ui_frames.gd` and sliced in nine by `UIFrame`;
+    - **24c. The battle's HUD and the map's bars** in the new look, and the main menu (its title, the crest of the
+      ornaments sheet); a display font for titles (free, chosen with the owner, left over from 24b).

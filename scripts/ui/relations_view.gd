@@ -23,7 +23,7 @@ func _init() -> void:
 
 func _rebuild() -> void:
 	UIStyle.clear_children(self)
-	var title := UIStyle.label(tr("Glory and relations"), 28, UIStyle.GOLD)
+	var title := UIStyle.title(tr("Glory and relations"), 28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.tooltip_text = Glossary.tip("glory") + "\n" + Glossary.tip("standing")  # step 21f
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -38,7 +38,7 @@ func _rebuild() -> void:
 	if not free.is_empty():
 		var card := _card()
 		var col := _column(card)
-		col.add_child(UIStyle.label(tr("Free settlements"), 17, UIStyle.GOLD))
+		col.add_child(UIStyle.header(tr("Free settlements"), 17))
 		col.add_child(_town_grid(free))
 		add_child(card)
 	add_child(_deeds())
@@ -181,7 +181,7 @@ func _standing_bar(value: int) -> Control:
 func _deeds() -> Control:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
-	col.add_child(UIStyle.label(tr("Latest deeds"), 17, UIStyle.GOLD))
+	col.add_child(UIStyle.header(tr("Latest deeds"), 17))
 	var events: Array = Game.reputation_events.slice(maxi(0, Game.reputation_events.size() - DEEDS))
 	events.reverse()
 	if events.is_empty():

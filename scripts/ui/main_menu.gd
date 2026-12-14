@@ -197,7 +197,7 @@ func _on_language_chosen(code: String) -> void:
 
 func _show_confirm_new() -> void:
 	_open_panel("confirm", Vector2(560, 0), PANEL_TOP)
-	var title := UIStyle.label(tr("Start a new campaign?"), 24, UIStyle.GOLD)
+	var title := UIStyle.title(tr("Start a new campaign?"), 24)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(title)
 	var body := UIStyle.wrapped_label(tr("The autosave (%s) will be replaced by the new campaign.\nManual save slots are kept.") % [
@@ -227,7 +227,7 @@ func _show_setup() -> void:
 		if _setup.world_seed == 0:
 			_setup.world_seed = _random_seed()
 	_setup_sliders.clear()
-	var title := UIStyle.label(tr("A new world"), 26, UIStyle.GOLD)
+	var title := UIStyle.title(tr("A new world"), 26)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(title)
 

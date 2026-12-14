@@ -45,7 +45,7 @@ func _rebuild() -> void:
 
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
-	head.add_child(UIStyle.label(tr("Company"), 28, UIStyle.GOLD))
+	head.add_child(UIStyle.title(tr("Company"), 28))
 	var sub := UIStyle.label(tr("Gold: %d   ·   Wages: %d/day   ·   Stash: %d %s") % [
 		Game.gold, Game.total_wages(), Game.stash.size(), tr("item") if Game.stash.size() == 1 else tr("items")], 14, UIStyle.MUTED)
 	sub.tooltip_text = Glossary.tip("gold") + "\n" + Glossary.tip("wages") + "\n" + tr("Stash: what the company carries and nobody wears; give it to someone with Equip.")  # step 21f
@@ -92,7 +92,7 @@ func _build_roster() -> Control:
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(0, 48)
 		if i == selected:
-			b.add_theme_stylebox_override("normal", UIStyle.box(Color(0.37, 0.27, 0.19), UIStyle.GOLD, 2))
+			b.add_theme_stylebox_override("normal", UIStyle.button_box("hover"))
 		b.pressed.connect(_select.bind(i))
 		# Content drawn on top of the button (portrait + two lines of text).
 		var row := HBoxContainer.new()
@@ -178,8 +178,7 @@ func _build_detail(m: Combatant) -> Control:
 	bar.show_percentage = false
 	bar.custom_minimum_size = Vector2(220, 10)
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bar.add_theme_stylebox_override("background", UIStyle.flat(Color(0.12, 0.1, 0.08)))
-	bar.add_theme_stylebox_override("fill", UIStyle.flat(Color(0.55, 0.45, 0.85)))
+	UIStyle.frame_bar(bar, Color(0.12, 0.1, 0.08), Color(0.55, 0.45, 0.85))  # step 24a: framed
 	if next < 0:
 		bar.max_value = 1
 		bar.value = 1
@@ -483,7 +482,7 @@ func _build_tree(m: Combatant) -> Control:
 	var titles := VBoxContainer.new()
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.add_theme_constant_override("separation", 0)
-	titles.add_child(UIStyle.trimmed_label(tr("Skill tree — %s") % m.display_name, 20, UIStyle.GOLD))
+	titles.add_child(UIStyle.plate(UIStyle.trimmed_label(tr("Skill tree — %s") % m.display_name, 20, UIStyle.GOLD)))
 	var points_text := tr("Level %d  ·  skill points: %d") % [m.level, m.skill_points]
 	var points_label := UIStyle.label(points_text, 13, UIStyle.GOLD if m.skill_points > 0 else UIStyle.MUTED)
 	points_label.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -693,7 +692,7 @@ func _build_stash(m: Combatant) -> Control:
 	var col := VBoxContainer.new()
 	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 4)
-	col.add_child(UIStyle.label(tr("Stash — click Equip to give it to %s") % m.display_name, 15, UIStyle.GOLD))
+	col.add_child(UIStyle.header(tr("Stash — click Equip to give it to %s") % m.display_name, 15))
 	if Game.stash.is_empty():
 		col.add_child(UIStyle.label(tr("Empty. Items come from battle loot or town markets."), 13, UIStyle.MUTED))
 		return col

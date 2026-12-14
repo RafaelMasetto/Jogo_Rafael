@@ -50,7 +50,7 @@ func select(id: int) -> void:
 
 func _rebuild() -> void:
 	UIStyle.clear_children(self)
-	var title := UIStyle.label(tr("Contracts"), 28, UIStyle.GOLD)
+	var title := UIStyle.title(tr("Contracts"), 28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
 	if Game.contracts.is_empty():
@@ -363,7 +363,7 @@ func _progress(c: Dictionary, giver: Town) -> Control:
 	var done: bool = c.get("done", false)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
-	col.add_child(UIStyle.label(tr("Progress"), 17, UIStyle.GOLD))
+	col.add_child(UIStyle.header(tr("Progress"), 17))
 	var town_name := giver.display_name if giver != null else str(c.get("town", ""))
 	col.add_child(_step(Step.DONE, tr("Contract taken in %s on day %d") % [town_name, int(c.get("accepted_day", Game.day()))], null))
 	var fight_detail: Control = null
@@ -463,7 +463,7 @@ func _card_column(card: PanelContainer, heading: String) -> VBoxContainer:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	card.add_child(col)
-	col.add_child(UIStyle.label(heading, 15, UIStyle.GOLD))
+	col.add_child(UIStyle.header(heading, 15))
 	return col
 
 

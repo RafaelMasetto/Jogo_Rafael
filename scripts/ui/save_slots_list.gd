@@ -17,7 +17,7 @@ func _init(mode: String, status := "") -> void:
 	add_theme_constant_override("separation", 8)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
-	var title := UIStyle.label(tr("Load game") if mode == "load" else tr("Save game"), 28, UIStyle.GOLD)
+	var title := UIStyle.title(tr("Load game") if mode == "load" else tr("Save game"), 28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
 	var note := UIStyle.label(status, 14, UIStyle.GOLD)

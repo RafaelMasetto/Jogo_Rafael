@@ -1360,7 +1360,9 @@ scripts/
   art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
   art/world_art.gd            ready-made world map art from assets/world (ground tilesets, forests, icons)
-  ui/ui_style.gd              shared interface style
+  ui/ui_style.gd              shared interface style: the theme, title plaques, headers, parchment and ink, bars
+  ui/ui_frame.gd              the painted frames (24b), each sliced in nine: windows, buttons, plaques, parchment,
+                              rules, bars, tooltips
   ui/flames.gd                the mark of Prowess: a flame drawn in code and added to the font, for any text (22c)
   ui/skill_icons.gd           the painted skill icons: a skill's or ability's picture, the tier mark, the icon in
                               a tooltip (with ui/icon_tooltip_button.gd)
@@ -1390,6 +1392,8 @@ assets/illustrations/events/  the events' painted pictures, the same strips, nam
                               art_source/gemini/event_pictures/ by tools/cut_places.ps1 -Set events)
 assets/ui/skill_icons/        48 painted skill icons, 48x48: one per skill branch (named after it) and per battle
                               ability (painted in Gemini, cut from art_source/gemini/skill_icons/)
+assets/ui/frames/              the interface's painted pieces (Gemini, cut from art_source/gemini/ui/ by
+                              tools/cut_ui_frames.gd): window, plaque, button, page, strap, coin, trough, leather
 locale/pt_BR.po               Brazilian Portuguese translation of every text players see
 art_source/                   original images from the AIs (Godot ignores this folder)
 tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
@@ -1411,6 +1415,8 @@ tools/cut_place.gd            cuts a painted picture (16:9, Gemini) to a 3:1 str
 tools/cut_places.ps1          runs it over every painting in art_source/gemini/places/ into
                               assets/illustrations/places/ (with -Set events, the event pictures into
                               assets/illustrations/events/); keeps each strip's height and the renamed tries
+tools/cut_ui_frames.gd        cuts the interface's five Gemini pictures into assets/ui/frames/: white taken out,
+                              cropped, shrunk (Lanczos, kept painted) to the size they are drawn at
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know, or with --fatigue
                               their Endurance, the gear's fatigue, the pool, the blow's cost, how many blows a fresh
@@ -1782,6 +1788,11 @@ Portuguese texts run about a third longer than English ones, so a window must ne
   rows and columns of pixels. Pixel art in the interface (a `TextureRect` of a figure, an item, a banner) sets
   `TEXTURE_FILTER_NEAREST` itself to stay sharp; painted pictures set `TEXTURE_FILTER_LINEAR`.
 - Tooltips go through `UIStyle.set_tooltip_text()`, which wraps them at `UIStyle.TOOLTIP_MAX_WIDTH`.
+- The look (steps 24a and 24b) comes from `UIStyle`, so a new window takes it by using it: a window's title in
+  `UIStyle.title()` (on its plaque), a section's heading in `UIStyle.header()` (over an iron strap), words to read
+  at length in `UIStyle.parchment()` then `UIStyle.ink()` (dark ink on the page), a bar framed by
+  `UIStyle.frame_bar()`. Every `PanelContainer` is the oak war-chest frame (stitched leather below 64 pixels), whose
+  border reaches 7 pixels outside it; every `HSeparator` is the strap with its coin, and needs 14 pixels.
 - No font below 12 px; body text is 13 to 15 px.
 - Check a changed window in both languages with `--screenshot` and `--lang=en` / `--lang=pt_BR`, and at every
   screen shape with `tools\window_shots.ps1` (see [Test options](#test-options)).

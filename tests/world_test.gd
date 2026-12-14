@@ -39,6 +39,7 @@ func _ready() -> void:
 	_test_preview()
 	_test_place_pictures()
 	_test_surgeon()
+	_test_world_tips()
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -161,6 +162,47 @@ func _test_place_pictures() -> void:
 	if strip != null:
 		strip.free()
 
+
+## Step 21c: the world's tooltips: the standing levels, the Glory tiers, a member on the side panel, the kinds of
+## settlement, the market against what the company wears, the prices, a warband's strength, the contract kinds.
+func _test_world_tips() -> void:
+	var w := _generate(WorldSettings.from_preset(WorldSettings.PRESET_ORDER[0]), SEEDS[0])
+	var kept_world = Game.world
+	var kept_company: Array = Game.company.duplicate()
+	Game.world = w
+	var levels := Reputation.levels_tip().split("\n")
+	_check(levels.size() == Reputation.LEVELS.size() + 2 and levels[0] == Glossary.tip("standing"), "the standing's tip: the term, each level, the deeds")
+	_check(levels[1].contains("no work offered") and levels[2].contains("no work offered") and not levels[3].contains("no work"),
+		"Hated and Hostile offer no work, Distrusted does")
+	_check(levels[Reputation.LIKED + 1].contains("militia") and levels[Reputation.TRUSTED + 1].contains("one more contract"), "Liked: the militia; Trusted: one more offer")
+	var tiers := Glory.tiers_tip(80).split("\n")
+	_check(tiers.size() == Glory.TIERS.size() + 2 and tiers[Glory.tier(80) + 1].begins_with("▸ "), "the Glory tiers, the company's marked")
+	var m := Combatant.create_recruit(GameData.BACKGROUNDS.keys()[0], Game.rng)
+	m.add_injury("wounded_arm", "melee_skill", -10, 4.0)
+	var tip := WorldHUD._member_tip(m)
+	_check(tip.contains("%d gold a day" % m.wage) and tip.contains("Health %d of %d" % [m.hp, m.max_hp]) and tip.contains(m.injury_text(m.injuries[0])),
+		"a member on the side panel: wage, Health, injuries")
+	var kinds := {}
+	for t in w.towns:
+		kinds[WorldHUD.kind_tip(t)] = true
+	_check(kinds.size() == 3, "three kinds of settlement, each explained")
+	# The market: one line for each thing worn in the slot, naming who wears it.
+	var a := Combatant.create_recruit(GameData.BACKGROUNDS.keys()[0], Game.rng)
+	var b := Combatant.create_recruit(GameData.BACKGROUNDS.keys()[0], Game.rng)
+	a.set_gear("right_hand", "sword")
+	b.set_gear("right_hand", "spear")
+	Game.company = [a, b]
+	var lines := MarketView.company_compare("axe").split("\n")
+	_check(lines.size() == 2 and lines[0].begins_with(a.display_name.get_slice(" ", 0) + ": Against Sword") and lines[1].contains("Against Spear"),
+		"the market: the axe against each one's weapon (%s)" % str(lines))
+	b.set_gear("right_hand", "sword")
+	_check(MarketView.company_compare("axe").split("\n").size() == 1, "the same weapon: one line, both names")
+	var town: Town = w.towns[0]
+	_check(MarketView.price_tip(town, "axe", true).contains(str(int(GameData.item("axe")["price"]))), "a price says the item's worth")
+	_check(WorldMap.strength_line(2).begins_with("Strength 3 of 4"), "a warband's strength in numbers")
+	_check(ContractTypes.TYPES.keys().all(func(k): return ContractTypes.type_desc(k) != ""), "every kind of contract says what it asks")
+	Game.company = kept_company
+	Game.world = kept_world
 
 func _check(condition: bool, what: String) -> void:
 	_checks += 1

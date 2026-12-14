@@ -665,6 +665,7 @@ func _update_hover() -> void:
 	var party := _party_at(pos)
 	if party != null:
 		var lines: Array = ["%s  (%s, %s)" % [party.display_name, party.faction_name(), party.strength_name().to_lower()], tr("Numbers: %s") % party.rough_army()]
+		lines.append(strength_line(party.tier))  # step 21c
 		var against := Game.open_contract_against(party.id)
 		if not against.is_empty():
 			lines.append(contract_line(against))
@@ -684,6 +685,8 @@ func _update_hover() -> void:
 		hud.set_tooltip("")
 		return
 	var text := world.terrain_description(cell)
+	if world.is_walkable(cell) or world.fords.has(cell) or world.bridges.has(cell):  # step 21c: the number behind "slow"
+		text += "\n" + tr("Travel: %s the time of open ground") % ("×" + Loc.decimal(world.travel_cost(cell)))
 	var owner_id := world.domain_at(cell)
 	if owner_id >= 0 and world.house_by_id(owner_id) != null:
 		text += "\n" + tr("Lands of %s") % world.house_by_id(owner_id).display_name
@@ -693,6 +696,7 @@ func _update_hover() -> void:
 ## "Orc warcamp  (Very strong) / Garrison: ... / 1 of its warbands is out / Click to attack"
 func lair_tooltip(lair: Lair) -> String:
 	var lines: Array = ["%s  (%s)" % [lair.kind_name(), lair.strength_name()], tr("Garrison: %s") % lair.rough_garrison()]
+	lines.append(tr("A lair sends warbands out until it is destroyed; destroying it wins Glory, its hoard and the standing of the settlements near it."))  # step 21c
 	var out := world.bands_of(lair)
 	if out > 0:
 		lines.append(tr("%d of its warbands roam nearby") % out if out > 1 else tr("One of its warbands roams nearby"))
@@ -701,6 +705,11 @@ func lair_tooltip(lair: Lair) -> String:
 		lines.append(contract_line(against))
 	lines.append(tr("Click to attack (destroying it wins its hoard)"))
 	return "\n".join(lines)
+
+
+## Step 21c: what a warband's strength means: "Strength 2 of 4: the stronger, the more fighters and the higher their levels."
+static func strength_line(tier: int) -> String:
+	return Loc.t("Strength %d of %d: the stronger, the more fighters, the higher their levels and the better their gear.") % [tier + 1, EnemyParty.TIER_NAMES.size()]
 
 
 ## A tooltip line on a contract's target: "◆ Bounty from Ashford: Gorbag Bloodaxe".
@@ -717,7 +726,7 @@ func settlement_tooltip(town: Town) -> String:
 		lines.append("%s%s" % [house.display_name, seat])
 	else:
 		lines.append(tr("Free settlement (no noble house)"))
-	lines.append(tr("Your standing: %s") % Reputation.text(Game.town_reputation(town)))
+	lines.append(tr("Your standing: %s") % Reputation.text(Game.town_reputation(town)) + "  ·  " + tr("contract pay ×%.2f, prices ÷%.2f") % [Game.price_factor(town), Game.price_factor(town)])  # step 21c
 	for c in Game.contracts:
 		if ContractTypes.is_escort(c) and Game.escort_dest(c) == town:
 			lines.append(contract_line(c))

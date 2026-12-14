@@ -71,6 +71,17 @@ static func recruit_xp(points: int) -> int:
 	return maxi(0, tier(points) - IN_THE_MARKETS + 1) * 150
 
 
+## Step 21c: every tier, from where it starts, and what it brings; then what wins Glory.
+static func tiers_tip(points: int) -> String:
+	var lines: Array = [Glossary.tip("glory")]
+	for i in TIERS.size():
+		var mark := "▸ " if i == tier(points) else "   "
+		lines.append(Loc.t("%s%s (from %d): %s") % [mark, Loc.t(TIERS[i][1]), int(TIERS[i][0]), tier_text(i)])
+	lines.append(Loc.t("A victory wins %d (+%d for each step of the enemy's strength), a lair %d (+%d), a contract paid %d (+%d), a bounty %d more.") % [
+		VICTORY, VICTORY_PER_TIER, LAIR, LAIR_PER_TIER, CONTRACT, CONTRACT_PER_TIER, BOUNTY])
+	return "\n".join(lines)
+
+
 ## What a tier brings, for the Relations window.
 static func tier_text(t: int) -> String:
 	var parts: Array = []

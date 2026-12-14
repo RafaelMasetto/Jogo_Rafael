@@ -143,15 +143,17 @@ func _build_contract(into: VBoxContainer, c: Dictionary) -> void:
 	var terms := HBoxContainer.new()
 	terms.add_theme_constant_override("separation", 10)
 	into.add_child(terms)
-	terms.add_child(_term(tr("Kind"), ContractTypes.type_name(type), ContractTypes.color(type), ""))
-	terms.add_child(_term(tr("Reward"), tr("%d gold") % int(c.get("reward", 0)), UIStyle.GOLD, ""))
+	terms.add_child(_term(tr("Kind"), ContractTypes.type_name(type), ContractTypes.color(type), "", ContractTypes.type_desc(type)))
+	terms.add_child(_term(tr("Reward"), tr("%d gold") % int(c.get("reward", 0)), UIStyle.GOLD, "",
+		tr("Paid when the work is done and the company comes back to the settlement that gave it (an escort: on arrival). Set when it was offered, by the danger, the distance, your standing there and your Glory.")))
 	var days_left := Game.contract_days_left(c)
 	if done:
 		terms.add_child(_term(tr("Time left"), tr("Done"), UIStyle.GOOD, tr("the pay waits for you")))
 	else:
 		var urgent := UIStyle.BAD if days_left <= 1 else (UIStyle.GOLD if days_left <= 2 else UIStyle.TEXT)
 		terms.add_child(_term(tr("Time left"), Game.days_left_text(days_left), urgent,
-			tr("until the end of day %d") % int(c.get("due_day", Game.day()))))
+			tr("until the end of day %d") % int(c.get("due_day", Game.day())),
+			tr("If time runs out the contract fails: your standing falls by %d with the settlement and %d with its house.") % [-Reputation.CONTRACT_FAILED, -Reputation.CONTRACT_FAILED_HOUSE]))
 	terms.add_child(_term(tr("Taken"), tr("Day %d") % int(c.get("accepted_day", Game.day())), UIStyle.TEXT,
 		tr("today") if int(c.get("accepted_day", -1)) == Game.day() else ""))
 
@@ -217,8 +219,11 @@ func _task_text(c: Dictionary, town_name: String) -> String:
 
 
 ## A small box: a caption, a big value and an optional note under it.
-func _term(caption: String, value: String, color: Color, note: String) -> Control:
+func _term(caption: String, value: String, color: Color, note: String, tip := "") -> Control:
 	var card := _card()
+	if tip != "":  # step 21c: what the term means, on the whole box
+		card.tooltip_text = tip
+		card.mouse_filter = Control.MOUSE_FILTER_PASS
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	card.add_child(col)
@@ -226,6 +231,9 @@ func _term(caption: String, value: String, color: Color, note: String) -> Contro
 	col.add_child(UIStyle.trimmed_label(value, 20, color))
 	if note != "":
 		col.add_child(UIStyle.trimmed_label(note, 12, UIStyle.MUTED))
+	if tip != "":
+		for l in col.get_children():
+			l.tooltip_text = tip
 	return card
 
 

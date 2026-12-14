@@ -10608,3 +10608,144 @@ msgstr "Na batalha, %+d para acertar: %s."
 
 msgid "Wage: %d gold a day. It began as a tenth of their price to join, more or less by their traits and background, and rises by %d with each level; some events raise it."
 msgstr "Salário: %d de ouro por dia. Começou como um décimo do preço para entrar, mais ou menos pelos traços e pela origem, e sobe %d a cada nível; alguns eventos o aumentam."
+# Step 21c: the world's tooltips
+msgid "%s%s (from %d): %s"
+msgstr "%s%s (a partir de %d): %s"
+
+msgid "A victory wins %d (+%d for each step of the enemy's strength), a lair %d (+%d), a contract paid %d (+%d), a bounty %d more."
+msgstr "Uma vitória rende %d (+%d por grau de força do inimigo), um covil %d (+%d), um contrato pago %d (+%d), uma recompensa por cabeça mais %d."
+
+msgid "%s (from %+d): contract pay and sales ×%.2f, purchases ÷%.2f"
+msgstr "%s (a partir de %+d): pagamento de contratos e vendas ×%.2f, compras ÷%.2f"
+
+msgid "no work offered"
+msgstr "nenhum trabalho oferecido"
+
+msgid "its militia fight beside the company"
+msgstr "a milícia luta ao lado da companhia"
+
+msgid "one more contract offered"
+msgstr "um contrato a mais oferecido"
+
+msgid "A contract done raises it by %d with the settlement and %d with its house (rivals of that house lose %d); a contract failed costs %d and %d; a lair destroyed nearby gives %d."
+msgstr "Um contrato cumprido a aumenta em %d com o povoado e %d com a casa dele (os rivais dessa casa perdem %d); um contrato fracassado custa %d e %d; um covil destruído por perto dá %d."
+
+msgid "...and others."
+msgstr "...e outros."
+
+msgid "Worth %d gold; your standing in %s divides it by %.2f."
+msgstr "Vale %d de ouro; sua reputação em %s o divide por %.2f."
+
+msgid "The market pays half its worth (%d of %d), times %.2f for your standing in %s."
+msgstr "O mercado paga metade do valor (%d de %d), vezes %.2f pela sua reputação em %s."
+
+msgid "Worn: less, by what it has left."
+msgstr "Gasto: menos, conforme o que lhe resta."
+
+msgid "Paid when the work is done and the company comes back to the settlement that gave it (an escort: on arrival). Set when it was offered, by the danger, the distance, your standing there and your Glory."
+msgstr "Pago quando o trabalho está feito e a companhia volta ao povoado que o deu (uma escolta: na chegada). Definido quando foi oferecido, pelo perigo, pela distância, pela sua reputação lá e pela sua Glória."
+
+msgid "If time runs out the contract fails: your standing falls by %d with the settlement and %d with its house."
+msgstr "Se o tempo acabar, o contrato fracassa: sua reputação cai %d com o povoado e %d com a casa dele."
+
+msgid "A noble house holds a castle and the settlements of its lands. A contract done for any of them raises your standing with the house, and its rivals think less of you; its castles give work, and their surgeon, only to a company of renown it likes."
+msgstr "Uma casa nobre tem um castelo e os povoados das suas terras. Um contrato cumprido para qualquer um deles aumenta sua reputação com a casa, e os rivais dela passam a pensar menos de você; os castelos dela só dão trabalho, e o cirurgião, a uma companhia de renome de quem ela goste."
+
+msgid "%s: contract pay and sales ×%.2f, purchases ÷%.2f."
+msgstr "%s: pagamento de contratos e vendas ×%.2f, compras ÷%.2f."
+
+msgid "Time passes only while the company travels or camps: wounds heal and gear mends with it, wages fall due and contracts run out."
+msgstr "O tempo só passa enquanto a companhia viaja ou acampa: com ele os ferimentos saram e o equipamento se conserta, os salários vencem e os contratos se esgotam."
+
+msgid "In camp: time passes, the wounded heal and the gear mends faster than on the road. R breaks camp."
+msgstr "No acampamento: o tempo passa, os feridos saram e o equipamento se conserta mais rápido que na estrada. R levanta acampamento."
+
+msgid "On the march: time passes. Space pauses; click elsewhere on the map to change the way."
+msgstr "Em marcha: o tempo passa. Espaço pausa; clique em outro lugar do mapa para mudar o caminho."
+
+msgid "Standing still: time stands still too. Click the map to travel, or R to camp."
+msgstr "Parado: o tempo também para. Clique no mapa para viajar, ou R para acampar."
+
+msgid "Level %d · %d gold a day"
+msgstr "Nível %d · %d de ouro por dia"
+
+msgid "Health %d of %d: it comes back a little each day, faster in camp or at an inn."
+msgstr "Vida %d de %d: volta um pouco a cada dia, mais rápido no acampamento ou numa estalagem."
+
+msgid "I: the Company screen, for every stat and the gear."
+msgstr "I: a tela da Companhia, com todos os atributos e o equipamento."
+
+msgid "A village: a tavern, an inn, a small market (never accessories) and a contract board."
+msgstr "Uma aldeia: uma taverna, uma estalagem, um mercado pequeno (nunca acessórios) e um quadro de contratos."
+
+msgid "A castle: a noble house's. A quartermaster, a contract board for companies of renown, and a surgeon for a company the house likes; no tavern."
+msgstr "Um castelo: de uma casa nobre. Uma intendência, um quadro de contratos para companhias de renome, e um cirurgião para uma companhia de quem a casa goste; nenhuma taverna."
+
+msgid "A town or a city: a tavern, an inn, a market, a smith, a surgeon and a contract board."
+msgstr "Uma vila ou uma cidade: uma taverna, uma estalagem, um mercado, um ferreiro, um cirurgião e um quadro de contratos."
+
+msgid "People: who live here; the recruits in the tavern are mostly of them."
+msgstr "Povos: quem vive aqui; os recrutas da taverna são quase todos deles."
+
+msgid "Company: at most %d members."
+msgstr "Companhia: no máximo %d membros."
+
+msgid "Their stats now; the flames mark Prowess."
+msgstr "Os atributos de agora; as chamas marcam a Proeza."
+
+msgid "To hire: %d gold, their asking price of %d divided by your standing here (×%.2f). Then %d gold a day in wages."
+msgstr "Para contratar: %d de ouro, o preço pedido de %d dividido pela sua reputação aqui (×%.2f). Depois, %d de ouro por dia de salário."
+
+msgid "A night at the inn: %d gold for each of the wounded (%d now), and everyone is whole again by morning (7:00). Injuries heal by days (a night here counts double), or at a surgeon."
+msgstr "Uma noite na estalagem: %d de ouro por ferido (%d agora), e de manhã (7:00) estão todos inteiros. Os ferimentos que pesam num atributo saram por dias (uma noite aqui conta em dobro), ou num cirurgião."
+
+msgid "The company can hold at most %d contracts at once; the journal (J) lists them."
+msgstr "A companhia pode ter no máximo %d contratos de uma vez; o diário (J) os lista."
+
+msgid "Travel: %s the time of open ground"
+msgstr "Viagem: %s o tempo de campo aberto"
+
+msgid "A lair sends warbands out until it is destroyed; destroying it wins Glory, its hoard and the standing of the settlements near it."
+msgstr "Um covil manda bandos para fora até ser destruído; destruí-lo rende Glória, o tesouro dele e a reputação dos povoados por perto."
+
+msgid "Strength %d of %d: the stronger, the more fighters, the higher their levels and the better their gear."
+msgstr "Força %d de %d: quanto mais forte, mais lutadores, de nível mais alto e com equipamento melhor."
+
+msgid "contract pay ×%.2f, prices ÷%.2f"
+msgstr "pagamento de contratos ×%.2f, preços ÷%.2f"
+
+msgid "Deal with a warband: beat it, wherever it goes."
+msgstr "Dar conta de um bando: vencê-lo, aonde quer que vá."
+
+msgid "Hunt a wolf pack or a spider brood down."
+msgstr "Caçar uma alcateia de lobos ou uma ninhada de aranhas."
+
+msgid "The named chief of a warband must fall; the rest of the band is up to you."
+msgstr "O chefe nomeado de um bando tem de cair; o resto do bando fica a seu critério."
+
+msgid "Destroy a lair, its garrison and all."
+msgstr "Destruir um covil, com guarnição e tudo."
+
+msgid "Beat the warband that carries off a treasure, and bring the treasure back (or sell it elsewhere, for more, and that settlement never forgets)."
+msgstr "Vencer o bando que leva um tesouro e trazer o tesouro de volta (ou vendê-lo em outro lugar, por mais, e esse povoado nunca esquece)."
+
+msgid "Free the people a warband or a lair holds, and bring them home; they slow the company a little on the way."
+msgstr "Libertar as pessoas que um bando ou um covil mantém presas e levá-las para casa; no caminho elas atrasam um pouco a companhia."
+
+msgid "Guard a merchant's caravan to another settlement; its guards fight beside the company."
+msgstr "Guardar a caravana de um mercador até outro povoado; os guardas dela lutam ao lado da companhia."
+
+msgid "Bring an important person safely to another settlement; if they fall, the contract is lost."
+msgstr "Levar uma pessoa importante em segurança até outro povoado; se ela cair, o contrato está perdido."
+
+msgid "Carry a valuable cargo to another settlement; its wagon stands among the company in battle, and thieves give chase from farther away."
+msgstr "Levar uma carga valiosa até outro povoado; a carroça fica no meio da companhia na batalha, e os ladrões a perseguem de mais longe."
+
+msgid "A raid is coming on a known day: beat it on the road or at the walls, or the settlement is sacked."
+msgstr "Um ataque vem num dia sabido: vença-o na estrada ou junto às muralhas, ou o povoado é saqueado."
+
+msgid "Gold"
+msgstr "Ouro"
+
+msgid "Gold: the company's purse. Contracts, loot and sales fill it; wages, hiring, the market, the inn, the smith and the surgeon empty it."
+msgstr "Ouro: a bolsa da companhia. Contratos, saque e vendas a enchem; salários, contratações, o mercado, a estalagem, o ferreiro e o cirurgião a esvaziam."

@@ -91,6 +91,15 @@ func update_status() -> void:
 	elif moving:
 		state = tr("Paused") if map.paused else tr("Traveling")
 	_state_label.text = state
+	# Step 21c: the top bar explains itself.
+	_gold_label.tooltip_text = Glossary.tip("gold") + "\n" + tr("Wages: %d gold per day") % Game.total_wages()
+	_time_label.tooltip_text = tr("Time passes only while the company travels or camps: wounds heal and gear mends with it, wages fall due and contracts run out.")
+	if map.camping:
+		_state_label.tooltip_text = tr("In camp: time passes, the wounded heal and the gear mends faster than on the road. R breaks camp.")
+	elif moving:
+		_state_label.tooltip_text = tr("On the march: time passes. Space pauses; click elsewhere on the map to change the way.")
+	else:
+		_state_label.tooltip_text = tr("Standing still: time stands still too. Click the map to travel, or R to camp.")
 	_update_contract_button()
 	_update_relations_button()
 	_btn_pause.text = tr("Resume  [Space]") if map.paused else tr("Pause  [Space]")
@@ -174,10 +183,40 @@ func refresh_roster() -> void:
 		hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		hp.add_child(hp_text)
 		row.add_child(hp)
+		var member_tip := _member_tip(merc)  # step 21c: on the row and every line in it
+		row.tooltip_text = member_tip
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		for l in row.find_children("*", "Label", true, false):
+			l.tooltip_text = member_tip
+			l.mouse_filter = Control.MOUSE_FILTER_PASS
 		_roster_box.add_child(row)
 	_wages_label.text = tr("Wages: %d gold per day") % Game.total_wages()
 	if map != null:
 		map.refresh_player_token()
+
+
+## Step 21c: a company member on the side panel: who, level and wage, Health, injuries and mood; the Company screen for more.
+static func _member_tip(m: Combatant) -> String:
+	var lines: Array = ["%s, %s" % [m.display_name, m.full_title()],
+		Loc.t("Level %d · %d gold a day") % [m.level, m.wage],
+		Loc.t("Health %d of %d: it comes back a little each day, faster in camp or at an inn.") % [m.hp, m.max_hp]]
+	for inj in m.injuries:
+		lines.append(m.injury_text(inj))
+	if not m.scars.is_empty():
+		lines.append(BattleHUD.scars_line(m))
+	lines.append(Mood.tooltip(m.mood).get_slice("\n", 0))
+	lines.append(Loc.t("I: the Company screen, for every stat and the gear."))
+	return "\n".join(lines)
+
+
+## Step 21c: what a kind of settlement offers.
+static func kind_tip(town: Town) -> String:
+	match town.kind:
+		"village":
+			return Loc.t("A village: a tavern, an inn, a small market (never accessories) and a contract board.")
+		"castle":
+			return Loc.t("A castle: a noble house's. A quartermaster, a contract board for companies of renown, and a surgeon for a company the house likes; no tavern.")
+	return Loc.t("A town or a city: a tavern, an inn, a market, a smith, a surgeon and a contract board.")
 
 
 func set_tooltip(text: String) -> void:
@@ -247,10 +286,15 @@ func show_town(town: Town) -> void:
 		where += "   ·   " + tr("free settlement")
 	var where_label := UIStyle.wrapped_label(where, 15, UIStyle.TEXT)
 	where_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	where_label.tooltip_text = kind_tip(town)  # step 21c
+	where_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_modal_box.add_child(where_label)
 	var sub := UIStyle.wrapped_label(tr("People: %s   ·   Gold: %d   ·   Company: %d/%d   ·   Wages: %d/day") % [
 		town.people_text().to_lower(), Game.gold, Game.company.size(), Game.MAX_COMPANY, Game.total_wages()], 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.tooltip_text = tr("People: who live here; the recruits in the tavern are mostly of them.") + "\n" + tr("Company: at most %d members.") % Game.MAX_COMPANY \
+		+ "\n" + Glossary.tip("wages")  # step 21c
+	sub.mouse_filter = Control.MOUSE_FILTER_PASS
 	_modal_box.add_child(sub)
 	_modal_box.add_child(_standing_row(town))
 	if town.is_sacked(Game.day()):
@@ -292,7 +336,7 @@ func show_town(town: Town) -> void:
 			s.call(r.max_hp, "max_hp"), s.call(r.melee_skill, "melee_skill"), s.call(r.melee_defense, "melee_defense"),
 			s.call(r.ranged_skill, "ranged_skill"), s.call(r.current_initiative(), "initiative"), r.total_armor(),
 			s.call(r.current_resolve(), "resolve"), s.call(r.endurance, "endurance")], 13, UIStyle.MUTED)
-		stats_line.tooltip_text = CompanyScreen.endurance_tip(r)  # the new stat explains itself (step 19a)
+		stats_line.tooltip_text = tr("Their stats now; the flames mark Prowess.") + "\n" + Glossary.tip("prowess") + "\n" + CompanyScreen.endurance_tip(r)  # step 19a; step 21c
 		stats_line.mouse_filter = Control.MOUSE_FILTER_PASS
 		info.add_child(stats_line)
 		info.add_child(UIStyle.trait_row(r, 13))  # hover a trait to read it
@@ -301,6 +345,9 @@ func show_town(town: Town) -> void:
 		row.add_child(info)
 		var price := UIStyle.label(tr("%d gold\n%d/day") % [Game.hire_cost(town, r), r.wage], 13, UIStyle.GOLD)
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		price.tooltip_text = tr("To hire: %d gold, their asking price of %d divided by your standing here (×%.2f). Then %d gold a day in wages.") % [
+			Game.hire_cost(town, r), r.hire_price, Game.price_factor(town), r.wage] + "\n" + CompanyScreen.wage_tip(r)  # step 21c
+		price.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(price)
 		var b := UIStyle.button(tr("Hire"), 120)
 		b.disabled = Game.gold < Game.hire_cost(town, r) or Game.company.size() >= Game.MAX_COMPANY
@@ -314,7 +361,10 @@ func show_town(town: Town) -> void:
 	inn.add_theme_constant_override("separation", 10)
 	var cost := Game.rest_cost()
 	var inn_text := tr("Inn: a night's rest heals all the wounded.") if cost > 0 else tr("Inn: nobody is wounded.")
-	inn.add_child(UIStyle.wrapped_label(inn_text))
+	var inn_label := UIStyle.wrapped_label(inn_text)
+	inn_label.tooltip_text = tr("A night at the inn: %d gold for each of the wounded (%d now), and everyone is whole again by morning (7:00). Injuries heal by days (a night here counts double), or at a surgeon.") % [Game.REST_COST_PER_WOUNDED, Game.wounded_count()]  # step 21c
+	inn_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	inn.add_child(inn_label)
 	var rest_btn := UIStyle.button(tr("Rest (%d gold)") % cost, 220)
 	rest_btn.disabled = cost <= 0 or Game.gold < cost
 	rest_btn.pressed.connect(map.rest_in_town.bind(town))
@@ -344,6 +394,8 @@ func show_town(town: Town) -> void:
 	var held := UIStyle.label(tr("Your contracts: %d of %d") % [Game.contracts.size(), Game.MAX_CONTRACTS], 13, UIStyle.MUTED)
 	held.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	held.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	held.tooltip_text = tr("The company can hold at most %d contracts at once; the journal (J) lists them.") % Game.MAX_CONTRACTS  # step 21c
+	held.mouse_filter = Control.MOUSE_FILTER_PASS
 	board_title.add_child(held)
 	_modal_box.add_child(board_title)
 	var to_claim := Game.contracts_to_claim(town)
@@ -412,7 +464,7 @@ func _standing_row(town: Town) -> Control:
 		row.add_child(UIStyle.label("  ·  " + tr("with %s:") % house.display_name, 14, UIStyle.MUTED))
 		row.add_child(UIStyle.label(Reputation.text(house_value), 14, Reputation.color(house_value)))
 	row.tooltip_text = tr("Contract pay ×%.2f, recruits and goods ×%.2f, what you sell ×%.2f.  H: relations") % [
-		Game.price_factor(town), 1.0 / Game.price_factor(town), Game.price_factor(town)]
+		Game.price_factor(town), 1.0 / Game.price_factor(town), Game.price_factor(town)] + "\n" + Reputation.levels_tip()  # step 21c
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	return row
 
@@ -695,6 +747,9 @@ func show_pause_menu() -> void:
 	_modal_box.add_child(title)
 	var sub := UIStyle.label(tr("Day %d, %02d:00  ·  %d gold") % [Game.day(), Game.hour(), Game.gold], 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.tooltip_text = tr("People: who live here; the recruits in the tavern are mostly of them.") + "\n" + tr("Company: at most %d members.") % Game.MAX_COMPANY \
+		+ "\n" + Glossary.tip("wages")  # step 21c
+	sub.mouse_filter = Control.MOUSE_FILTER_PASS
 	_modal_box.add_child(sub)
 	var entries := [
 		[tr("Back to game  [Esc]"), map.close_pause_menu],

@@ -22,6 +22,7 @@ const TERMS := {
 		"Lifted by battles won, contract pay, nights at an inn and new levels; lowered by missed paydays, defeats and retreats, wounds, comrades killed and long marches away from any settlement. It drifts back toward the middle with time. Someone Ready to quit leaves when a payday is missed."]},
 	"prowess": {"name": "Prowess", "lines": ["Prowess: a natural gift in a stat, one to three flames, born with them. The stat rises more when a level up raises it, and gathers practice faster in battle."]},
 	"xp": {"name": "XP", "lines": ["XP: experience, won in battle and in events. Enough of it brings a level up: stats rise, and skill points come."]},
+	"gold": {"name": "Gold", "lines": ["Gold: the company's purse. Contracts, loot and sales fill it; wages, hiring, the market, the inn, the smith and the surgeon empty it."]},
 	"glory": {"name": "Glory", "lines": ["Glory: the company's fame. It only grows, with victories, destroyed lairs and contracts paid, more for dangerous ones; each tier pays more and opens better work and recruits."]},
 	"standing": {"name": "Standing", "lines": ["Standing: how a settlement or a house sees the company, from Hated to Honored. Contracts done raise it, failed ones lower it; it changes the pay, the prices and the work offered."]},
 	"wages": {"name": "Wages", "lines": ["Wages: the gold each fighter asks for every day, paid on paydays. A missed payday sours the mood, and someone Ready to quit leaves."]},

@@ -47,8 +47,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   nose's −3 Resolve, a quarter of the rescued scarred, the surgeon's prices, two head injuries on Aim were raised). **Step 21
   started: 21a, one text per term, is done** (no new save version): `Glossary`, the stats' and terms' tooltips from it, terms
   hoverable in the battle log and an event's changes. **21b, the Company screen, is done too**: every stat's breakdown, the
-  wage, the gear's full numbers and the stash compared with what is worn. **Next: 21c**, the world (the top bar, the company
-  panel, the map's hover, the settlement window, the market, the journal and relations). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  wage, the gear's full numbers and the stash compared with what is worn. **21c, the world, is done too**: the top bar, the
+  side panel, the map's hover, the settlement window, the market, the journal and the relations window. **Next: 21d**,
+  battle (the unit sheet's stats with breakdowns, the weapon's numbers, the marks, the tile under the mouse, the bars, the
+  end window's columns). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -191,6 +193,24 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 21c: the world** (2026-12-14, no new save version):
+  - **Top bar**: Gold (the glossary's new term, and the day's wages), the time (when it passes), the company's state (what it
+    means, the key for the other). **Side panel**: each member's row and lines: level, wage, Health, injuries, scars, mood
+    (`WorldHUD._member_tip`).
+  - **Map hover**: a tile's travel time as a number (`WorldState.travel_cost`), a warband's strength in numbers and what it
+    means (`WorldMap.strength_line`), what a lair does, a settlement's factor beside its standing.
+  - **Settlement window**: what its kind offers (`WorldHUD.kind_tip`), its people and the company's size, the standing's
+    levels (`Reputation.levels_tip`: each level's factor, no work at Hostile and below, the militia from Liked, one more
+    offer from Trusted, what deeds move it), a recruit's stats (Prowess) and price (asking price, the factor, the wage), the
+    inn's price, the contracts held.
+  - **Market**: each item's full numbers and what it changes for those who wear something in its slot, grouped by what they
+    wear (`MarketView.company_compare`); each price's source (`MarketView.price_tip`).
+  - **Journal**: each contract kind's task (`ContractTypes.type_desc`, a new "desc" on each kind), how the reward is set and
+    paid, what failing costs. **Relations**: every Glory tier and what wins Glory (`Glory.tiers_tip`), each house, each
+    standing.
+  - Both languages (47 new texts). Tests: world (`_test_world_tips`).
+  - Window shots: the map, the town, the market, the castle, the journal and relations at 16:9 and 1366x768, both
+    languages, fit (only tooltips changed; the map's hover shows the travel line).
 - **Step 21b: the Company screen** (2026-12-14, no new save version):
   - **Every stat** opens its tooltip with its breakdown, summing exactly to the number shown (`Combatant.stat_breakdown`,
     `sheet_value`, `breakdown_text`): own (born with, levels), what traits and skills added once (Sturdy, Fearless, a trait's
@@ -1951,7 +1971,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**21b. The Company screen**~~ Done (see *Done*, 2026-12-14): every stat with its breakdown (own, gear, skills, traits, injuries), traits,
       background, injuries with days left, wage, XP and the next level, each gear row and stash item with its full
       numbers and the difference from what is worn;
-    - **21c. The world**: the top bar (gold, day and time, what the company is doing), the company panel, the map's
+    - ~~**21c. The world**~~ Done (see *Done*, 2026-12-14): the top bar (gold, day and time, what the company is doing), the company panel, the map's
       hover (settlements, warbands, lairs, roads, terrain), the settlement window (standing, its people, the inn,
       the recruits' stars and traits, prices), the market (each item against what is worn), the contracts journal
       and the relations window (standing levels, Glory tiers, houses);

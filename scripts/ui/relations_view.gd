@@ -57,6 +57,10 @@ func _add_header() -> void:
 	row.add_child(UIStyle.label("★ " + Glory.tier_name(Game.glory), 20, UIStyle.GOLD))
 	var points := UIStyle.label(tr("Glory: %d") % Game.glory, 15, UIStyle.TEXT)
 	points.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.tooltip_text = Glory.tiers_tip(Game.glory)  # step 21c: every tier and what wins Glory
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	points.tooltip_text = card.tooltip_text
+	points.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(points)
 	var next := Glory.next_threshold(Game.glory)
 	var t := Glory.tier(Game.glory)
@@ -97,12 +101,15 @@ func _house_card(house: NobleHouse) -> Control:
 	row.add_child(banner)
 	var name := UIStyle.trimmed_label(house.display_name, 18, UIStyle.TEXT)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.tooltip_text = house.display_name + "\n" + tr("A noble house holds a castle and the settlements of its lands. A contract done for any of them raises your standing with the house, and its rivals think less of you; its castles give work, and their surgeon, only to a company of renown it likes.")  # step 21c
 	row.add_child(name)
 	var value := Game.house_reputation(house.id)
 	row.add_child(_standing_bar(value))
 	var standing := UIStyle.label(Reputation.text(value), 16, Reputation.color(value))
 	standing.custom_minimum_size.x = 150
 	standing.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	standing.tooltip_text = Reputation.levels_tip()  # step 21c
+	standing.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(standing)
 	var friends: Array = []
 	var foes: Array = []
@@ -140,7 +147,11 @@ func _town_grid(towns: Array) -> Control:
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.add_child(name)
 		var value := Game.town_reputation(town)
-		cell.add_child(UIStyle.label(Reputation.text(value), 13, Reputation.color(value)))
+		var standing := UIStyle.label(Reputation.text(value), 13, Reputation.color(value))
+		standing.tooltip_text = tr("%s: contract pay and sales ×%.2f, purchases ÷%.2f.") % [town.display_name, Reputation.factor(value), Reputation.factor(value)] + "\n" + Reputation.levels_tip()  # step 21c
+		standing.mouse_filter = Control.MOUSE_FILTER_PASS
+		cell.add_child(standing)
+		name.tooltip_text = WorldHUD.kind_tip(town)
 		grid.add_child(cell)
 	return grid
 

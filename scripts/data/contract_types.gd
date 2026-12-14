@@ -26,16 +26,16 @@ extends RefCounted
 ## "name": shown on the board and in the journal. "pay": multiplies the usual pay. "bonus": gold on top.
 ## "extra_days": more time than the distance alone gives. "color": its marker's colour.
 const TYPES := {
-	"warband": {"name": "Warband", "pay": 1.0, "bonus": 0, "extra_days": 0, "color": Color(0.95, 0.76, 0.3)},
-	"hunt": {"name": "Beast hunt", "pay": 0.85, "bonus": 0, "extra_days": 0, "color": Color(0.78, 0.6, 0.36)},
-	"bounty": {"name": "Bounty", "pay": 1.3, "bonus": 60, "extra_days": 1, "color": Color(0.88, 0.36, 0.3)},
-	"lair": {"name": "Clear a lair", "pay": 1.35, "bonus": 80, "extra_days": 2, "color": Color(0.9, 0.55, 0.25)},
-	"stolen": {"name": "Stolen goods", "pay": 1.1, "bonus": 40, "extra_days": 0, "color": Color(0.62, 0.74, 0.88)},
-	"rescue": {"name": "Rescue", "pay": 1.15, "bonus": 40, "extra_days": 1, "color": Color(0.62, 0.84, 0.56)},
-	"caravan": {"name": "Caravan guard", "pay": 1.0, "bonus": 30, "extra_days": 1, "color": Color(0.86, 0.72, 0.42)},
-	"escort": {"name": "Bodyguard", "pay": 1.15, "bonus": 50, "extra_days": 1, "color": Color(0.78, 0.62, 0.86)},
-	"cargo": {"name": "Valuable cargo", "pay": 1.25, "bonus": 60, "extra_days": 0, "color": Color(0.72, 0.76, 0.8)},
-	"defense": {"name": "Defense", "pay": 1.2, "bonus": 40, "extra_days": 0, "color": Color(0.84, 0.46, 0.36)},
+	"warband": {"desc": "Deal with a warband: beat it, wherever it goes.", "name": "Warband", "pay": 1.0, "bonus": 0, "extra_days": 0, "color": Color(0.95, 0.76, 0.3)},
+	"hunt": {"desc": "Hunt a wolf pack or a spider brood down.", "name": "Beast hunt", "pay": 0.85, "bonus": 0, "extra_days": 0, "color": Color(0.78, 0.6, 0.36)},
+	"bounty": {"desc": "The named chief of a warband must fall; the rest of the band is up to you.", "name": "Bounty", "pay": 1.3, "bonus": 60, "extra_days": 1, "color": Color(0.88, 0.36, 0.3)},
+	"lair": {"desc": "Destroy a lair, its garrison and all.", "name": "Clear a lair", "pay": 1.35, "bonus": 80, "extra_days": 2, "color": Color(0.9, 0.55, 0.25)},
+	"stolen": {"desc": "Beat the warband that carries off a treasure, and bring the treasure back (or sell it elsewhere, for more, and that settlement never forgets).", "name": "Stolen goods", "pay": 1.1, "bonus": 40, "extra_days": 0, "color": Color(0.62, 0.74, 0.88)},
+	"rescue": {"desc": "Free the people a warband or a lair holds, and bring them home; they slow the company a little on the way.", "name": "Rescue", "pay": 1.15, "bonus": 40, "extra_days": 1, "color": Color(0.62, 0.84, 0.56)},
+	"caravan": {"desc": "Guard a merchant's caravan to another settlement; its guards fight beside the company.", "name": "Caravan guard", "pay": 1.0, "bonus": 30, "extra_days": 1, "color": Color(0.86, 0.72, 0.42)},
+	"escort": {"desc": "Bring an important person safely to another settlement; if they fall, the contract is lost.", "name": "Bodyguard", "pay": 1.15, "bonus": 50, "extra_days": 1, "color": Color(0.78, 0.62, 0.86)},
+	"cargo": {"desc": "Carry a valuable cargo to another settlement; its wagon stands among the company in battle, and thieves give chase from farther away.", "name": "Valuable cargo", "pay": 1.25, "bonus": 60, "extra_days": 0, "color": Color(0.72, 0.76, 0.8)},
+	"defense": {"desc": "A raid is coming on a known day: beat it on the road or at the walls, or the settlement is sacked.", "name": "Defense", "pay": 1.2, "bonus": 40, "extra_days": 0, "color": Color(0.84, 0.46, 0.36)},
 }
 const ORDER := ["warband", "hunt", "bounty", "lair", "stolen", "rescue", "caravan", "escort", "cargo", "defense"]
 
@@ -99,6 +99,11 @@ static func type_of(d: Dictionary) -> String:
 
 static func type_name(type: String) -> String:
 	return Loc.t(TYPES.get(type, TYPES["warband"])["name"])
+
+
+## Step 21c: what a kind of contract asks, in a sentence.
+static func type_desc(type: String) -> String:
+	return Loc.t(str(TYPES.get(type, {}).get("desc", "")))
 
 
 static func color(type: String) -> Color:

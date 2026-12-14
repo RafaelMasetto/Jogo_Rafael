@@ -941,6 +941,17 @@ the wage (where it came from, what raises it), the XP line the level and what XP
 full numbers and what it is (`GameData.item_details`); each stash item says, under it and in its tooltip, what it changes
 from what is worn in its slot: "Against Spear: most damage +6, range -1, fatigue +1" (`GameData.item_compare`).
 
+**The world explains itself too** (step 21c). The top bar: Gold (what fills and empties it, the day's wages), the time (when
+it passes) and what the company is doing (and the key for the other). The side panel: each member's level, wage, Health,
+injuries and mood. The map's hover: how much longer a tile takes to cross ("×2 the time of open ground"), a warband's
+strength in numbers and what it means, what a lair does, what your standing pays and costs at a settlement. The settlement
+window: what its kind offers, its people, the standing's levels (`Reputation.levels_tip`: each level's factor, no work at
+Hostile and below, the militia from Liked, one more offer from Trusted, what deeds move it), a recruit's price and wage,
+the inn's price, the contracts the company can hold. The market: each item's full numbers, what it changes for those who
+wear something in its slot, grouped by what they wear (`MarketView.company_compare`), and where its price comes from. The
+journal: each contract kind's task, how the reward is set and paid, what failing costs. The relations window: every Glory
+tier and what wins Glory (`Glory.tiers_tip`), each house and each standing.
+
 ### Battle
 
 | Action | How |
@@ -1390,7 +1401,9 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               borne by the wind)
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed, the places' painted pictures), the surgeon (20e:
-                              where, a castle's for friends of the house, the prices, halve once, heal now, the mood)
+                              where, a castle's for friends of the house, the prices, halve once, heal now, the mood), the
+                              world's tooltips (21c: standing levels, Glory tiers, the side panel, kinds of settlement,
+                              the market against the company's gear, prices, a warband's strength, contract kinds)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders) and of the

@@ -64,6 +64,25 @@ static func offers_work(value: int) -> bool:
 	return level(value) > HOSTILE
 
 
+## Step 21c: every level, from where it starts, and what it does: "Liked (from +10): contract pay ×1.08, prices ÷1.08;
+## its militia fight beside the company."
+static func levels_tip() -> String:
+	var lines: Array = [Glossary.tip("standing")]
+	for i in LEVELS.size():
+		var f := float(LEVELS[i][2])
+		var line := Loc.t("%s (from %+d): contract pay and sales ×%.2f, purchases ÷%.2f") % [Loc.t(LEVELS[i][1]), int(LEVELS[i][0]), f, f]
+		if i <= HOSTILE:
+			line += "; " + Loc.t("no work offered")
+		if i >= LIKED:
+			line += "; " + Loc.t("its militia fight beside the company")
+		if i >= TRUSTED:
+			line += "; " + Loc.t("one more contract offered")
+		lines.append(line)
+	lines.append(Loc.t("A contract done raises it by %d with the settlement and %d with its house (rivals of that house lose %d); a contract failed costs %d and %d; a lair destroyed nearby gives %d.") % [
+		CONTRACT_DONE, CONTRACT_DONE_HOUSE, -RIVALS_COOL, -CONTRACT_FAILED, -CONTRACT_FAILED_HOUSE, LAIR_NEARBY])
+	return "\n".join(lines)
+
+
 ## "Liked (+14)".
 static func text(value: int) -> String:
 	return "%s (%+d)" % [level_name(value), value]

@@ -87,9 +87,15 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 		text.add_child(UIStyle.wrapped_label(GameData.item_name(id), 14, UIStyle.TEXT))
 		var lost := 0 if buying else Game.stash_entry_wear(i)  # step 20a-1
 		text.add_child(UIStyle.wrapped_label(GameData.item_summary(id) + ("; " + GameData.worn_text(id, lost) if lost > 0 else ""), 13, UIStyle.MUTED))
+		# Step 21c: the full numbers and what it changes from what the company wears.
+		var tip := GameData.item_details(id) + ("\n" + GameData.worn_text(id, lost) if lost > 0 else "") + "\n" + company_compare(id)
+		for l in text.get_children():
+			l.tooltip_text = tip
+			l.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(text)
 		var price := Game.buy_price(town, id) if buying else Game.sell_price(town, id, lost)
 		var b := UIStyle.button((tr("Buy  %d") if buying else tr("Sell  %d")) % price, 140)
+		b.tooltip_text = price_tip(town, id, buying, lost)  # step 21c
 		b.custom_minimum_size.y = 34
 		if buying:
 			b.disabled = Game.gold < price
@@ -104,6 +110,39 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 		list.add_child(row)
 	col.add_child(scroll)
 	return col
+
+
+## Step 21c: what an item changes for those of the company who wear something in its slot, grouped by what they wear:
+## "Roy, Vance: Against Spear: most damage +6, range -1." (a few lines at most).
+static func company_compare(id: String) -> String:
+	var slot := GameData.item_slot(id)
+	var by_worn := {}
+	for m in Game.company:
+		if not m.gear_slots().has(slot):
+			continue
+		var worn: String = m.gear(slot)
+		if not by_worn.has(worn):
+			by_worn[worn] = []
+		by_worn[worn].append(m.display_name.get_slice(" ", 0))
+	var lines: Array = []
+	for worn in by_worn:
+		if lines.size() >= 4:
+			lines.append(Loc.t("...and others."))
+			break
+		lines.append("%s: %s" % [", ".join(by_worn[worn]), GameData.item_compare(id, str(worn))])
+	return "\n".join(lines)
+
+
+## Step 21c: where a price comes from: the item's worth and the standing's factor here (and its wear, selling).
+static func price_tip(town: Town, id: String, buying: bool, lost := 0) -> String:
+	var worth := int(GameData.item(id).get("price", 0))
+	var f := Game.price_factor(town)
+	if buying:
+		return Loc.t("Worth %d gold; your standing in %s divides it by %.2f.") % [worth, town.display_name, f]
+	var text := Loc.t("The market pays half its worth (%d of %d), times %.2f for your standing in %s.") % [GameData.sell_price(id), worth, f, town.display_name]
+	if lost > 0:
+		text += " " + Loc.t("Worn: less, by what it has left.")
+	return text
 
 
 func _buy(index: int) -> void:

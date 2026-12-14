@@ -1891,7 +1891,6 @@ static func _chance_from(spec: Array, m: Combatant) -> int:
 ## to, why, mood on coming back: away, kept, see Game.send_away), "desert" (gone for good, with what they wear),
 ## "flag" (a mark for later, with {name}), "hire" ({recruit} joins, "free" or for their "price"), "hurt" (a share of
 ## the Health, {name} or a slot), "hurt_some" (a share, from and to how many members).
-## by id, {name} or a slot; one they already carry gives the passing injury named last instead, if any).
 static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: RandomNumberGenerator) -> void:
 	var lines: Array = result["lines"]
 	var m := member(ev)

@@ -19,6 +19,15 @@ const BAD := Color(0.85, 0.3, 0.25)
 const GOOD := Color(0.55, 0.66, 0.36)
 ## Step 20d: lasting injuries, scars for good (their own colour, apart from the passing ones' red).
 const SCAR := Color(0.74, 0.56, 0.86)
+## Step 24c: the titles' face, Grenze Gotisch (a readable blackletter, chosen by the owner; SIL Open Font License,
+## assets/fonts/GrenzeGotisch_OFL.txt), a variable font drawn at this weight.
+const TITLE_FONT := "res://assets/fonts/GrenzeGotisch.ttf"
+const TITLE_WEIGHT := 600
+## Grenze Gotisch draws smaller than the body font at the same size: titles and headers take these points more.
+const TITLE_FONT_BUMP := 4
+const HEADER_FONT_BUMP := 3
+
+static var _title_font: FontVariation
 
 
 ## The canvas as it is now: SCREEN on a 16:9 screen at full interface size, wider on an ultrawide
@@ -174,21 +183,40 @@ static func small_button(text: String, width: float, font_size := 14) -> Button:
 
 ## Step 24b: a window's title on its plaque (painted: an oak board with iron spear-point ends, hung by a rope).
 static func title(text: String, font_size: int = 28, color: Color = GOLD) -> Label:
-	return plate(label(text, font_size, color))
+	# The titles' face runs small: a few points more to match the size asked for.
+	return plate(label(text, font_size + TITLE_FONT_BUMP, color))
 
 
-## Puts a label that is made already (a trimmed one, say) on a title plate.
+## Puts a label that is made already (a trimmed one, say) on a title plate, in the titles' face.
 static func plate(l: Label) -> Label:
 	l.add_theme_stylebox_override("normal", UIFrame.make(UIFrame.Kind.PLATE))
+	return display(l)
+
+
+## Step 24c: the titles' face (Grenze Gotisch), falling back on the game's own font for what it lacks (the flame).
+static func title_font() -> Font:
+	if _title_font == null:
+		_title_font = FontVariation.new()
+		var face: FontFile = load(TITLE_FONT)
+		_title_font.base_font = face
+		_title_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): TITLE_WEIGHT}
+		if ThemeDB.fallback_font != null:
+			_title_font.fallbacks = [ThemeDB.fallback_font]
+	return _title_font
+
+
+## Writes a label in the titles' face: a window's title, a section's heading, the company's name on a bar.
+static func display(l: Label) -> Label:
+	l.add_theme_font_override("font", title_font())
 	return l
 
 
 ## Step 24b: a section's heading inside a window, with an iron strap under it (painted).
 static func header(text: String, font_size: int = 16, color: Color = GOLD) -> Label:
-	var l := label(text, font_size, color)
+	var l := label(text, font_size + HEADER_FONT_BUMP, color)
 	l.add_theme_stylebox_override("normal", UIFrame.make(UIFrame.Kind.RULE))
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return l
+	return display(l)
 
 
 ## Step 24a: the inks for words on parchment (parchment()), in place of the light colours made for the dark wood.

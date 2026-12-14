@@ -2897,7 +2897,25 @@ func _test_look() -> void:
 		_check(inked, "... written in ink")
 		Game.event_now = {}
 		hud.close_modal()
+	# Step 24c: titles and headings in the titles' face; the map's low bottom bar in the thinner oak strip.
+	var face := UIStyle.title_font()
+	_check(face is FontVariation and (face as FontVariation).base_font != null, "the titles' face (Grenze Gotisch) loads")
+	_check(hud._roster_title.get_theme_font("font") == face, "a heading is in the titles' face")
+	var plaque := UIStyle.title("x")
+	_check(plaque.get_theme_font("font") == face and plaque.get_theme_font_size("font_size") == 28 + UIStyle.TITLE_FONT_BUMP,
+		"... and a title, a little larger")
+	plaque.free()
+	var strip := hud._hint.get_parent().get_parent() as PanelContainer
+	_check(strip != null and (strip.get_theme_stylebox("panel") as UIFrame).kind == UIFrame.Kind.STRIP, "the map's bottom bar is the oak strip")
 	map.queue_free()
+	# The main menu: the game's name in the titles' face, the crest on each side.
+	var menu: Node = load(Game.MENU_SCENE).instantiate()
+	add_child(menu)
+	var game_name := menu.find_child("GameName", true, false) as Label
+	_check(game_name != null and game_name.get_theme_font("font") == face, "the main menu's name is in the titles' face")
+	var crests := menu.find_children("Crest*", "TextureRect", true, false)
+	_check(crests.size() == 2 and crests.all(func(c): return (c as TextureRect).texture != null), "... between two crests")
+	menu.queue_free()
 
 
 ## The nodes under `root` (itself too) drawn with a UIFrame of this kind, as a panel or a label's plate.

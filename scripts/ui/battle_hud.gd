@@ -856,7 +856,7 @@ func _build_top_bar() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	bar.add_child(row)
-	row.add_child(UIStyle.label("LÂMINAS DE ALUGUEL", 20, UIStyle.GOLD))
+	row.add_child(UIStyle.display(UIStyle.label("Lâminas de Aluguel", 24, UIStyle.GOLD)))
 	row.add_child(VSeparator.new())
 	_round_label = UIStyle.label(tr("Round %d") % 1, 18)
 	row.add_child(_round_label)

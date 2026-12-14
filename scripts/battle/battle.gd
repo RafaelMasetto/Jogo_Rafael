@@ -4567,12 +4567,12 @@ func _check_battle_end() -> bool:
 	var title := ""
 	match _outcome:
 		GameData.Outcome.VICTORY:
-			title = tr("VICTORY!")
+			title = tr("Victory!")
 			body = tr("The company won in %d rounds (%d of %d standing).") % [round_number, players, _player_start]
 			if _escaped.any(func(u): return u.team == GameData.TEAM_ENEMY) or enemies < _count_team(GameData.TEAM_ENEMY):
 				body += "\n" + tr("The remaining enemies fled.")
 		GameData.Outcome.RETREAT:
-			title = tr("RETREAT")
+			title = tr("In retreat")
 			if _retreating:
 				body = tr("The company retreated in round %d.") % round_number
 			elif _covered_by_allies:
@@ -4580,7 +4580,7 @@ func _check_battle_end() -> bool:
 			else:
 				body = tr("The company broke and fled in round %d.") % round_number
 		_:
-			title = tr("DEFEAT")
+			title = tr("Defeat")
 			body = tr("The company was defeated in round %d.\nThe raiders keep your gold...") % round_number
 
 	# Each man's deeds, and his XP: damage and kills always count; those on the field in a victory get the

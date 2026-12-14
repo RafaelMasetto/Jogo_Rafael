@@ -12,10 +12,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   campaign's three stages, Deadly and Legendary warbands, lairs that grow, fourteen new enemy kits. **23b is done too** (no
   new save version): masterwork weapons and the late armor, in cities and castles from Hard times on, on the deadly and
   legendary warbands. **23c is done too** (save version 45): thirteen named pieces, once each, in the late lairs' hoards and on the late chiefs.
-  **24a and 24b are done too** (no new save version): the interface painted in Gemini, the company's kit (a war-chest lid
+  **Step 24 is done** (24a to 24c, no new save version): the interface painted in Gemini, the company's kit (a war-chest lid
   for the windows, a plaque for titles, brass-bound leather buttons, a ledger page for the journal and events, an iron strap
-  for rules), sliced in nine by `UIFrame`. **Next: 24c** (the battle's HUD, the map's bars, the main menu; a display font)
-  or 23d, the late beasts (PixelLab): the owner's call. Worth a look in play: the new look at 1366x768 and in a 1080p
+  for rules), sliced in nine by `UIFrame`; titles, headings and the game's name in Grenze Gotisch (the owner's pick); the
+  crest on the main menu. **Next: 23d**, the late beasts (PixelLab), then 23e, balance. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
   level 8 or so; whether Hard times on day 30 comes too soon; the stage in the top bar's day tooltip.
@@ -210,6 +210,22 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 24c: the title font, the main menu, the bars** (2026-12-14, no new save version), and so all of step 24:
+  - Titles, section headings and the game's name in **Grenze Gotisch**, a readable blackletter chosen by the owner from
+    four free fonts (Google Fonts, SIL Open Font License: `assets/fonts/GrenzeGotisch.ttf` and its `_OFL.txt`), a variable
+    font drawn at weight 600 (`UIStyle.title_font()`, `display()`), falling back on the game's font for the flame. It runs
+    small, so titles take 4 points more and headings 3 (`TITLE_FONT_BUMP`, `HEADER_FONT_BUMP`).
+  - Blackletter capitals read badly, so the titles that were all capitals are in sentence case now: "Victory!", "In
+    retreat" (the button keeps "Retreat"), "Defeat", "The end of the company" (and in Portuguese).
+  - The main menu: "Lâminas de Aluguel" in it, 76 points, between the company's crest on each side (crossed blades behind a
+    buckler, cut from the ornaments sheet by `tools/cut_ui_frames.gd` into `assets/ui/frames/crest.png`). The map's and the
+    battle's top bars write the name in it too.
+  - The map's bottom bar (70 pixels, three lines of hints) in a new `UIFrame.Kind.STRIP`: the oak frame at half scale.
+    The battle's bars and panel already took the painted frame from 24b; the turn order's coloured boxes stay (their colour
+    is the side).
+  - Tests: the contracts test's `_test_look` (the face loads; a heading and a title in it, the title larger; the map's
+    bottom bar a strip; the main menu's name in the face between two crests). Window shots: every window at 16:9 and
+    1366x768, both languages: they fit.
 - **Steps 24a and 24b: the interface's own look, painted** (2026-12-14, no new save version):
   - The theme's parts (24a), in `UIStyle`, so every window takes them: each window's title on a plaque
     (`UIStyle.title`, `plate`), each section's heading over an iron strap (`header`), the journal and an event's story
@@ -2162,5 +2178,5 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**24b. Painted frames and ornaments**~~ Done (see *Done*): five Gemini pictures (`art_source/gemini/ui_frames_prompts.md`),
       the company's kit: a war-chest lid for the windows, a plaque, a leather button, a ledger page, an ornaments sheet;
       cut by `tools/cut_ui_frames.gd` and sliced in nine by `UIFrame`;
-    - **24c. The battle's HUD and the map's bars** in the new look, and the main menu (its title, the crest of the
-      ornaments sheet); a display font for titles (free, chosen with the owner, left over from 24b).
+    - ~~**24c. The battle's HUD, the map's bars, the main menu and a title font**~~ Done (see *Done*): Grenze Gotisch for
+      titles, headings and the game's name; the crest on the main menu; the map's bottom bar in a thinner oak strip.

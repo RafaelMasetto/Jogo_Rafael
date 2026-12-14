@@ -421,8 +421,8 @@ msgid "%s died"
 msgstr "%s morreu"
 
 #: scripts/battle/battle.gd
-msgid "VICTORY!"
-msgstr "VITÓRIA!"
+msgid "Victory!"
+msgstr "Vitória!"
 
 #: scripts/battle/battle.gd
 msgid "The company won in %d rounds (%d of %d standing)."
@@ -433,8 +433,8 @@ msgid "The remaining enemies fled."
 msgstr "Os inimigos que restavam fugiram."
 
 #: scripts/battle/battle.gd
-msgid "RETREAT"
-msgstr "RETIRADA"
+msgid "In retreat"
+msgstr "Em retirada"
 
 #: scripts/battle/battle.gd
 msgid "The company retreated in round %d."
@@ -445,8 +445,8 @@ msgid "The company broke and fled in round %d."
 msgstr "A companhia debandou na rodada %d."
 
 #: scripts/battle/battle.gd
-msgid "DEFEAT"
-msgstr "DERROTA"
+msgid "Defeat"
+msgstr "Derrota"
 
 #: scripts/battle/battle.gd
 msgid "The company was defeated in round %d.\nThe raiders keep your gold..."
@@ -1285,8 +1285,8 @@ msgid "Leave it  [Esc]"
 msgstr "Deixar para lá  [Esc]"
 
 #: scripts/ui/world_hud.gd
-msgid "END OF THE COMPANY"
-msgstr "FIM DA COMPANHIA"
+msgid "The end of the company"
+msgstr "O fim da companhia"
 
 #: scripts/ui/world_hud.gd
 msgid "The company broke up on day %d, after %d victory(ies).\nOther mercenaries will tell this story in the taverns."

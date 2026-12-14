@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cuts the interface's painted pieces (step 24b, Gemini; see art_source/gemini/ui_frames_prompts.md) into the
 ## small pictures UIFrame slices in nine: the window frame, the title plaque, the button, the parchment page, and
-## from the ornaments sheet the divider strap and its coin, the bar's trough and the leather tooltip frame.
+## from the ornaments sheet the divider strap and its coin, the bar's trough, the leather tooltip frame and the crest (24c).
 ##
 ## Usage (from the project folder):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_ui_frames.gd
@@ -36,6 +36,9 @@ func _init() -> void:
 	_save(_to_height(trough, 15), "trough.png")
 	var leather := sheet.get_region(_bounds(sheet, Rect2i(530, 580, 240, 240)))
 	_save(_shrink(leather, Vector2i(64, 64)), "leather.png")
+	# The crest (crossed blades behind a buckler), for the main menu (24c): 64 pixels high.
+	var crest := sheet.get_region(_bounds(sheet, Rect2i(770, 580, 254, 240)))
+	_save(_to_height(crest, 64), "crest.png")
 	quit()
 
 

@@ -754,7 +754,7 @@ func _event_placeholder() -> void:
 func show_game_over() -> void:
 	_open_modal(Vector2(PLACE_WIDTH, 330), "game_over")
 	_add_picture("game_over", PLACE_PICTURE)
-	var title := UIStyle.title(tr("END OF THE COMPANY"), 32, UIStyle.BAD)
+	var title := UIStyle.title(tr("The end of the company"), 32, UIStyle.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
 	var body := UIStyle.wrapped_label(tr("The company broke up on day %d, after %d victory(ies).\nOther mercenaries will tell this story in the taverns.") % [
@@ -902,7 +902,7 @@ func _build_top_bar() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	bar.add_child(row)
-	row.add_child(UIStyle.label("LÂMINAS DE ALUGUEL", 18, UIStyle.GOLD))
+	row.add_child(UIStyle.display(UIStyle.label("Lâminas de Aluguel", 22, UIStyle.GOLD)))
 	row.add_child(VSeparator.new())
 	_gold_label = UIStyle.label("", 16, Color(0.95, 0.8, 0.4))
 	row.add_child(_gold_label)
@@ -973,9 +973,8 @@ func _build_side_panel() -> void:
 
 func _build_bottom_bar() -> void:
 	var bar := PanelContainer.new()
-	var bar_box := UIStyle.box(Color(0.137, 0.106, 0.078), Color(0.48, 0.36, 0.2), 3)
-	bar_box.set_content_margin_all(6)
-	bar.add_theme_stylebox_override("panel", bar_box)
+	# Step 24c: the oak frame, half as thick (a strip): the bar is too low for the windows' border.
+	bar.add_theme_stylebox_override("panel", UIFrame.make(UIFrame.Kind.STRIP))
 	_root.add_child(bar)
 	# Along the bottom edge, from the left edge to the right panel.
 	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)

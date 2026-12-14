@@ -64,11 +64,28 @@ func _ready() -> void:
 	_title_box.offset_bottom = 206
 	_title_box.add_theme_constant_override("separation", 4)
 	_root.add_child(_title_box)
-	var title := UIStyle.label("LÂMINAS DE ALUGUEL", 60, UIStyle.GOLD)
+	# Step 24c: the name in the titles' face, between the company's crest (crossed blades behind a buckler) on each side.
+	var name_row := HBoxContainer.new()
+	name_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	name_row.add_theme_constant_override("separation", 22)
+	_title_box.add_child(name_row)
+	var title := UIStyle.display(UIStyle.label("Lâminas de Aluguel", 76, UIStyle.GOLD))
+	title.name = "GameName"
 	title.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03))
 	title.add_theme_constant_override("outline_size", 12)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_box.add_child(title)
+	for side in 3:
+		if side == 1:
+			name_row.add_child(title)
+			continue
+		var crest := TextureRect.new()
+		crest.name = "CrestLeft" if side == 0 else "CrestRight"
+		crest.texture = load(UIFrame.DIR + "crest.png")
+		crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		crest.custom_minimum_size = Vector2(64, 64)
+		crest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		crest.flip_h = side == 2
+		name_row.add_child(crest)
 	var sub := UIStyle.label(tr("A mercenary company in search of gold and glory"), 18, UIStyle.TEXT)
 	sub.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03))
 	sub.add_theme_constant_override("outline_size", 6)

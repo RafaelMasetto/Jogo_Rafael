@@ -1393,7 +1393,10 @@ assets/illustrations/events/  the events' painted pictures, the same strips, nam
 assets/ui/skill_icons/        48 painted skill icons, 48x48: one per skill branch (named after it) and per battle
                               ability (painted in Gemini, cut from art_source/gemini/skill_icons/)
 assets/ui/frames/              the interface's painted pieces (Gemini, cut from art_source/gemini/ui/ by
-                              tools/cut_ui_frames.gd): window, plaque, button, page, strap, coin, trough, leather
+                              tools/cut_ui_frames.gd): window, plaque, button, page, strap, coin, trough, leather,
+                              crest
+assets/fonts/GrenzeGotisch.ttf the titles' face (Grenze Gotisch, Google Fonts, SIL Open Font License: its
+                              GrenzeGotisch_OFL.txt beside it)
 locale/pt_BR.po               Brazilian Portuguese translation of every text players see
 art_source/                   original images from the AIs (Godot ignores this folder)
 tools/sprite_converter.gd     turns an AI "pixel art style" image into a real sprite
@@ -1793,6 +1796,9 @@ Portuguese texts run about a third longer than English ones, so a window must ne
   at length in `UIStyle.parchment()` then `UIStyle.ink()` (dark ink on the page), a bar framed by
   `UIStyle.frame_bar()`. Every `PanelContainer` is the oak war-chest frame (stitched leather below 64 pixels), whose
   border reaches 7 pixels outside it; every `HSeparator` is the strap with its coin, and needs 14 pixels.
+- Titles and headings are in the titles' face, Grenze Gotisch (step 24c, `UIStyle.title_font()`; `UIStyle.display()`
+  puts any label in it). It draws small: `title()` and `header()` add 4 and 3 points to the size asked for. A low bar
+  along a screen's edge takes `UIFrame.Kind.STRIP`, the oak frame half as thick.
 - No font below 12 px; body text is 13 to 15 px.
 - Check a changed window in both languages with `--screenshot` and `--lang=en` / `--lang=pt_BR`, and at every
   screen shape with `tools\window_shots.ps1` (see [Test options](#test-options)).

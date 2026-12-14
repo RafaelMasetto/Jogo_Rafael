@@ -9,7 +9,7 @@ extends StyleBox
 ## (Step 24a drew all this in code; the owner found it "not looking good at all".)
 ## UIStyle hands these out (make_theme, title, header, parchment...), so every window takes them.
 
-enum Kind { WINDOW, BUTTON, PLATE, RULE, PARCHMENT, BAR, TOOLTIP, DIVIDER }
+enum Kind { WINDOW, BUTTON, PLATE, RULE, PARCHMENT, BAR, TOOLTIP, DIVIDER, STRIP }
 
 const DIR := "res://assets/ui/frames/"
 const WOOD := Color(0.137, 0.106, 0.078)
@@ -21,6 +21,8 @@ const LIP := 2
 const WINDOW_MIN := 64.0
 ## The oak frame reaches this far outside the window's rect, so its border is mostly outside the content margin.
 const WINDOW_OUTSET := 7.0
+## A strip (a low bar along a screen's edge, step 24c) is the oak frame at this scale: half as thick.
+const STRIP_SCALE := 0.5
 
 ## Each picture's slices: [left, top, right, bottom] kept as they are, in picture pixels.
 const SLICES := {
@@ -81,6 +83,8 @@ static func make(k: Kind, face_color: Color = WOOD, rim_color: Color = BRASS, is
 			f.content_margin_bottom = 14
 		Kind.BAR:
 			f.set_content_margin_all(2)
+		Kind.STRIP:
+			f.set_content_margin_all(9)
 		Kind.DIVIDER:
 			# A separator draws its box as high as the box's least size: room for the coin.
 			f.content_margin_top = 7
@@ -99,6 +103,8 @@ func _draw(ci: RID, rect: Rect2) -> void:
 				_nine(ci, rect.grow(WINDOW_OUTSET), "window", true)
 		Kind.TOOLTIP:
 			_nine(ci, rect, "leather", true)
+		Kind.STRIP:
+			_draw_scaled(ci, rect, "window", STRIP_SCALE)
 		Kind.BUTTON:
 			var r := rect
 			if pressed:
@@ -159,6 +165,13 @@ func _draw_plate(ci: RID, rect: Rect2) -> void:
 		return
 	RenderingServer.canvas_item_add_set_transform(ci, Transform2D(0.0, Vector2(scale, scale), 0.0, rect.position))
 	_nine(ci, Rect2(Vector2.ZERO, Vector2(rect.size.x / scale, t.get_height())), "plaque", false)
+	RenderingServer.canvas_item_add_set_transform(ci, Transform2D())
+
+
+## A picture sliced in nine drawn at a scale: its corners and sides that much thinner (a strip's oak frame).
+func _draw_scaled(ci: RID, rect: Rect2, file: String, scale: float) -> void:
+	RenderingServer.canvas_item_add_set_transform(ci, Transform2D(0.0, Vector2(scale, scale), 0.0, rect.position))
+	_nine(ci, Rect2(Vector2.ZERO, rect.size / scale), file, true)
 	RenderingServer.canvas_item_add_set_transform(ci, Transform2D())
 
 

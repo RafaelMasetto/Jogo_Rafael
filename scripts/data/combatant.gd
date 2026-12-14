@@ -1589,6 +1589,15 @@ static func scar_text(id: String) -> String:
 	return "%s (%s)" % [scar_name(id), ", ".join(parts)]
 
 
+## Step 20e: heals the injury at "index" at once (a surgeon's doing): its penalty given back, gone from the list.
+func heal_injury(index: int) -> void:
+	if index < 0 or index >= injuries.size():
+		return
+	var inj: Dictionary = injuries[index]
+	_change_stat(str(inj["stat"]), -int(inj["amount"]))
+	injuries.remove_at(index)
+
+
 ## Step 20c: the injury carried by this id ({} if none).
 func injury(id: String) -> Dictionary:
 	for inj in injuries:
@@ -1899,6 +1908,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 					"stat": str(inj["stat"]),
 					"amount": int(inj.get("amount", 0)),
 					"days_left": float(inj.get("days_left", 1.0)),
+					"treated": bool(inj.get("treated", false)),  # step 20e, save version 44
 				})
 	# Step 18a (save version 30): a company member whose skills were learned on an older tree (no "skill_tree", or a
 	# lower one) gets every point back and draws a new pool of whole branches, on dice seeded by the name.

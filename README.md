@@ -845,6 +845,7 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 44 (step 20e): an injury remembers whether a surgeon halved it (`treated`); older saves' injuries are untreated.
 - Version 43 (step 20d): each fighter's lasting injuries (`scars`), their penalty already in the stats; older saves have none.
 - Version 42 (step 20a-3): the armor branches of eight tiers and Medium armor: every point back and a new pool once more.
 - Version 41 (step 20a-1): each fighter's armor pieces keep the points they lost (`armor_wear`), and the stash keeps its worn
@@ -1204,6 +1205,12 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
   who gets one loses **10 mood**. Never the same one twice. In the tavern, **one recruit in twelve** comes scarred, and asks
   **a quarter less** for each scar (the wage follows). `GameData.LASTING_INJURIES`, `LASTING_BY_BLOW`, `LASTING_FOR_RESCUED`,
   `LASTING_FROM_BLOW`, `SCARRED_RECRUIT_CHANCE`, `SCARRED_PRICE`, `LASTING_MOOD`.
+- **The surgeon** (step 20e): towns, cities and castles (not villages) have one in the settlement window, below the inn and
+  the smith. For each passing injury of the company: **Halve** (once an injury) halves the days left for **15 gold a day
+  saved**, **Heal now** heals it at once for **30 gold a day left** (`Game.SURGEON_DAY_PRICE`, `SURGEON_NOW_FACTOR`); both
+  divided by the settlement's price factor, like its goods. The treated fighter's mood rises 3. Scars for good are beyond any
+  surgeon. **A castle's surgeon** treats only a company **Liked** or better by its house (the owner), at the town price;
+  otherwise the window says the house's surgeon is not for hire.
 - Injuries heal over time; **camping** or sleeping at the **inn** counts double.
   They show in red on the Company screen, the map panel and the battle sheet, with a tooltip on what they are and where
   they come from.
@@ -1363,7 +1370,8 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               poisoned, propped up, paid by the head; 18g-2: snared, netted, blinded, playing dead,
                               borne by the wind)
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
-                              same seed same world, old worlds, speed, the places' painted pictures)
+                              same seed same world, old worlds, speed, the places' painted pictures), the surgeon (20e:
+                              where, a castle's for friends of the house, the prices, halve once, heal now, the mood)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders)

@@ -337,6 +337,12 @@ func rest_in_town(town: Town) -> void:
 		_show_game_over()
 
 
+## Step 20e: the surgeon treats an injury (halves its days, or heals it now).
+func treat_in_town(town: Town, m: Combatant, index: int, now: bool) -> void:
+	Game.treat_injury(town, m, index, now)
+	hud.show_town(town)
+
+
 ## Step 20a-1: the smith mends the company's armor.
 func mend_in_town(town: Town) -> void:
 	Game.mend_at_smith(town)

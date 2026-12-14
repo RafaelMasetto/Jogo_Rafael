@@ -38,6 +38,7 @@ func _ready() -> void:
 	_test_speed()
 	_test_preview()
 	_test_place_pictures()
+	_test_surgeon()
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -46,6 +47,53 @@ func _ready() -> void:
 		for f in _failures:
 			print("  - ", f)
 		get_tree().quit(1)
+
+
+## Step 20e: the surgeon: where there is one, a castle's only for a company its house likes, the prices (halve once, heal
+## now at twice the day's price, by the standing), the treatment itself, the mood, an injury saved as treated.
+func _test_surgeon() -> void:
+	var w := _generate(WorldSettings.from_preset(WorldSettings.PRESET_ORDER[0]), SEEDS[0])
+	var kept_world = Game.world
+	var kept_gold := Game.gold
+	var kept_house: Dictionary = Game.house_rep.duplicate()
+	var kept_town: Dictionary = Game.town_rep.duplicate()
+	Game.world = w
+	var village: Town = null
+	var town: Town = null
+	for t in w.towns:
+		if t.kind == "village" and village == null:
+			village = t
+		if (t.kind == "town" or t.kind == "city") and town == null:
+			town = t
+	var h = w.houses[0]
+	var castle: Town = w.towns[h.seat]
+	_check(not Game.has_surgeon(village) and Game.has_surgeon(town) and Game.has_surgeon(castle), "a surgeon in towns, cities and castles, not villages")
+	Game.house_rep[h.id] = 0
+	_check(Game.surgeon_refusal(castle).contains("not for hire"), "a castle's surgeon turns away a company its house does not like")
+	Game.house_rep[h.id] = 15  # Liked
+	_check(Game.surgeon_refusal(castle) == "", "... and tends one it likes")
+	Game.town_rep[town.id] = 0
+	var m := Combatant.create_recruit("farmer", RandomNumberGenerator.new(), "human")
+	m.injuries.clear()
+	var attack := m.melee_skill
+	m.add_injury("slashed_arm", "melee_skill", -10, 6.0)
+	var mood := m.mood
+	_check(Game.surgeon_cost(town, m, 0, false) == 3 * Game.SURGEON_DAY_PRICE, "halving 6 days saves 3: 45 gold (%d)" % Game.surgeon_cost(town, m, 0, false))
+	_check(Game.surgeon_cost(town, m, 0, true) == 6 * Game.SURGEON_DAY_PRICE * 2, "healing it now: 6 days at twice the price, 180 gold")
+	Game.gold = 1000
+	_check(Game.treat_injury(town, m, 0, false) and is_equal_approx(float(m.injuries[0]["days_left"]), 3.0) and Game.gold == 1000 - 45,
+		"halved: 3 days left, 45 gold paid")
+	_check(Game.surgeon_cost(town, m, 0, false) == 0 and not Game.treat_injury(town, m, 0, false), "once only: then only healing it now")
+	_check(Combatant.from_dict(m.to_dict()).injuries[0].get("treated", false), "saved as treated")
+	_check(Game.treat_injury(town, m, 0, true) and m.injuries.is_empty() and m.melee_skill == attack, "healed now: gone, its penalty given back")
+	_check(m.mood > mood, "treated, the mood rises")
+	m.add_injury("bruised_arm", "melee_skill", -8, 4.0)
+	Game.gold = 5
+	_check(not Game.treat_injury(town, m, 0, true), "not without the gold")
+	Game.world = kept_world
+	Game.gold = kept_gold
+	Game.house_rep = kept_house
+	Game.town_rep = kept_town
 
 
 ## The painted pictures of the places (step 14b, PlacePictures): the 40 names they can have, every picture in

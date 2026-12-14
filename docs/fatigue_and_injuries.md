@@ -309,6 +309,8 @@ injuries a blow can cause; how a weapon meets armor is its own `through` and `vs
 - **Towns, cities and castles** (not villages) have a **surgeon** in the settlement
   window, below the inn: pay gold to halve what is left of an injury's days, or to heal a fresh one at once (dear).
 - Price by days left and the injury's weight (draft: 15 gold a day saved). A lasting injury can't be healed.
+- **As built in 20e** (2026-12-13): halve once an injury for 15 gold a day saved; heal now for 30 gold a day left ("a fresh one at
+  once, dear" read as any injury, at twice the price); both by the settlement's price factor; mood +3.
 - **A castle's surgeon** (the owner, 2026-12-11) treats only a company at **Friendly** standing or better with the
   castle's noble house, at the town price; to anyone else the window says the house's surgeon is not for hire.
 

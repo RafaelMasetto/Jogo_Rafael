@@ -10440,3 +10440,44 @@ msgstr "Marcas para sempre: %s"
 
 msgid "Scarred for good: a lasting injury never heals, and its penalty stays. It comes to about one in %d of the fallen who are rescued alive, in place of a passing injury, and very rarely from a blow that takes half of full Health or more. It lowers the mood when it happens; a scarred recruit asks a quarter less to join, for each scar."
 msgstr "Marcas para sempre: um ferimento duradouro nunca sara, e a penalidade fica. Vem para cerca de um em cada %d dos caídos resgatados com vida, no lugar de um ferimento passageiro, e muito raramente de um golpe que tira metade da Vida máxima ou mais. Baixa o ânimo quando acontece; um recruta marcado pede um quarto a menos para entrar, por marca."
+msgid "There is no surgeon here."
+msgstr "Não há cirurgião aqui."
+
+msgid "The house's surgeon is not for hire: only for a company Liked or better by %s."
+msgstr "O cirurgião da casa não é de aluguel: só atende uma companhia Bem-vista ou mais por %s."
+
+msgid "the house"
+msgstr "a casa"
+
+msgid "The surgeon healed %s's %s (%d gold)."
+msgstr "O cirurgião curou: %s, %s (%d de ouro)."
+
+msgid "The surgeon tended %s's %s: half the days left (%d gold)."
+msgstr "O cirurgião tratou: %s, %s; metade dos dias restantes (%d de ouro)."
+
+msgid "Surgeon: shortens injuries for gold. Scars for good are beyond any surgeon."
+msgstr "Cirurgião: encurta ferimentos por ouro. Marcas para sempre estão além de qualquer cirurgião."
+
+msgid "Surgeon: nobody is injured."
+msgstr "Cirurgião: ninguém está ferido."
+
+msgid "A passing injury heals a day at a time (faster in camp). The surgeon can halve what is left of it, once, for %d gold a day saved, or heal it at once for %d gold a day left; prices follow your standing here. A treated fighter's mood rises a little."
+msgstr "Um ferimento passageiro sara um dia de cada vez (mais rápido no acampamento). O cirurgião pode cortar pela metade o que falta, uma vez, por %d de ouro por dia poupado, ou curá-lo na hora por %d de ouro por dia restante; os preços seguem sua reputação aqui. O ânimo de quem é tratado sobe um pouco."
+
+msgid "Halve (%d)"
+msgstr "Pela metade (%d)"
+
+msgid "Halved"
+msgstr "Já tratado"
+
+msgid "Halves the days left, once: %d gold."
+msgstr "Corta pela metade os dias restantes, uma vez: %d de ouro."
+
+msgid "Already halved: only healing it at once is left."
+msgstr "Já cortado pela metade: só resta curar na hora."
+
+msgid "Heal now (%d)"
+msgstr "Curar já (%d)"
+
+msgid "Heals it at once, its penalty gone: %d gold."
+msgstr "Cura na hora, sem a penalidade: %d de ouro."

@@ -39,7 +39,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   often fighters come out injured, and whether a mid-battle injury feels fair. **20d, lasting injuries, is done too** (save
   version 43): five scars for good (a quarter of the rescued, one heavy blow in twenty, a scarred recruit now and then, for less),
   in their own colour; also **to go through with the owner** (the five and their numbers). Worth a look in play: an old save
-  loading; a scarred recruit in a tavern. **Next: 20e**, the surgeon. Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  loading; a scarred recruit in a tavern. **20e, the surgeon, is done too** (save version 44): towns, cities and castles (a
+  castle's only for a company its house likes): halve an injury's days once for 15 gold a day saved, or heal it now for 30 a day
+  left. Worth a look in play: whether the prices feel right against the inn and the smith. **Next: 20f**, ties (events use the
+  new injuries; balance), the last part of step 20. Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -182,6 +185,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 20e: the surgeon** (2026-12-13, **save version 44**: an injury's `treated`, older saves' untreated; design in
+  `docs/fatigue_and_injuries.md`, *The surgeon*):
+  - Towns, cities and castles, not villages (`Game.has_surgeon`); a castle's only for a company Liked or better by its house, at the
+    town price, else "not for hire" (`Game.surgeon_refusal`; the owner, 2026-12-11).
+  - For each passing injury: **halve** the days left, once an injury, for 15 gold a day saved; **heal now** for 30 gold a day left
+    (`SURGEON_DAY_PRICE`, `SURGEON_NOW_FACTOR`), both divided by the settlement's price factor (`Game.surgeon_cost`,
+    `treat_injury`, `Combatant.heal_injury`). The treated fighter's mood rises 3 (`SURGEON_MOOD`). Scars for good: never.
+  - On screen: the settlement window's Surgeon section under the smith, a row per injury with its two buttons and their tooltips,
+    the section's tooltip; a log line. Both languages.
+  - Tests: world (`_test_surgeon`: where, the castle's rule, the prices, halve once, heal now, saved as treated, the mood, no gold).
+  - Window shots: the town and the castle at 16:9 and 1366x768, both languages, fit (a new game has nobody injured, so they show the
+    one-line "nobody is injured"; a row is a wrapped name and injury with two buttons of 130 and 150, inside a window that scrolls).
 - **Step 20d: lasting injuries** (2026-12-13, **save version 43**: each fighter's `scars`; older saves have none; design in
   `docs/fatigue_and_injuries.md`, *Lasting injuries*):
   - Five scars for good (`GameData.LASTING_INJURIES`, Claude's draft): lost eye (−10 Aim, −5 Ranged Def.), broken nose
@@ -1872,7 +1887,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       full Health (after the armor) can injure on the spot, the injury picked by kind and part hit; it weighs at once and tests Resolve; heals after the battle; the same injury twice keeps the worse penalty and adds the days (the owner, 2026-12-11);
     - ~~**20d. Lasting injuries**~~ Done (see *Done*, 2026-12-13, save version 43): rare scars for good (a lost eye, a maimed hand, a bad knee...), mostly for the
       fallen rescued alive; on the sheet, in recruits' prices and the mood; a new save version;
-    - **20e. The surgeon** in towns and cities, and in castles for a company at Friendly standing or better with the house (the owner, 2026-12-11): gold to shorten an injury's days;
+    - ~~**20e. The surgeon**~~ Done (see *Done*, 2026-12-13, save version 44) in towns and cities, and in castles for a company at Friendly standing or better with the house (the owner, 2026-12-11): gold to shorten an injury's days;
     - **20f. Ties**: events use the new injuries; balance.21. **Tooltips for everything the player should know about** (the owner's ask of 2026-12-10). An audit of the same
     day: the skill tree, the ability buttons, the mood, Prowess, the battle queue and log, the contract button and
     the recruits' backgrounds explain themselves; the stats' names, the gear and stash rows, the market's items, the

@@ -85,7 +85,8 @@ extends RefCounted
 ## new pool, as with the trees before.
 ## v43: lasting injuries (step 20d): each fighter's "scars" (GameData.LASTING_INJURIES ids, their penalty already in the
 ## stats); older saves have none.
-const SAVE_VERSION := 43
+## v44: the surgeon (step 20e): an injury's "treated" (already halved by a surgeon); older saves' injuries are untreated.
+const SAVE_VERSION := 44
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

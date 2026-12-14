@@ -953,6 +953,68 @@ static func has_smith(town: Town) -> bool:
 	return town.kind == "town" or town.kind == "city"
 
 
+# ---- step 20e: the surgeon (docs/fatigue_and_injuries.md, *The surgeon*)
+
+## The surgeon's price: SURGEON_DAY_PRICE gold a day saved (divided by the settlement's price factor, like its goods); to heal
+## at once, SURGEON_NOW_FACTOR times that for every day left. A treated fighter's mood rises SURGEON_MOOD.
+const SURGEON_DAY_PRICE := 15
+const SURGEON_NOW_FACTOR := 2.0
+const SURGEON_MOOD := 3
+
+
+## Whether a settlement has a surgeon: towns, cities and castles (not villages).
+static func has_surgeon(town: Town) -> bool:
+	return town.kind == "town" or town.kind == "city" or town.kind == "castle"
+
+
+## Why the surgeon here will not treat the company ("" if it will): a castle's surgeon tends only a company Liked or better
+## by its house (the owner, 2026-12-11), at the town price.
+func surgeon_refusal(town: Town) -> String:
+	if not has_surgeon(town):
+		return tr("There is no surgeon here.")
+	if town.kind == "castle":
+		var house := world.house_by_id(town.house_id) if world != null else null
+		var standing := house_reputation(house.id) if house != null else 0
+		if Reputation.level(standing) < Reputation.LIKED:
+			return tr("The house's surgeon is not for hire: only for a company Liked or better by %s.") % (house.display_name if house != null else tr("the house"))
+	return ""
+
+
+## What the surgeon asks for an injury of "m": to halve its days left ("now" false; once an injury), or to heal it at once.
+## 0 if it cannot be done (an injury already halved can only be healed at once).
+func surgeon_cost(town: Town, m: Combatant, index: int, now: bool) -> int:
+	if index < 0 or index >= m.injuries.size():
+		return 0
+	var inj: Dictionary = m.injuries[index]
+	if not now and bool(inj.get("treated", false)):
+		return 0
+	var days := float(inj["days_left"])
+	var price := (days * SURGEON_DAY_PRICE * SURGEON_NOW_FACTOR) if now else (days / 2.0 * SURGEON_DAY_PRICE)
+	return maxi(1, ceili(price / price_factor(town)))
+
+
+## The surgeon treats an injury: halves its days left, or heals it now. Returns false if it cannot (no surgeon, refused,
+## nothing to do, not enough gold).
+func treat_injury(town: Town, m: Combatant, index: int, now: bool) -> bool:
+	if surgeon_refusal(town) != "":
+		return false
+	var cost := surgeon_cost(town, m, index, now)
+	if cost <= 0 or gold < cost:
+		return false
+	gold -= cost
+	var inj: Dictionary = m.injuries[index]
+	var name := Combatant.injury_name(str(inj["id"]))
+	if now:
+		m.heal_injury(index)
+		add_log(tr("The surgeon healed %s's %s (%d gold).") % [m.display_name, name.to_lower(), cost])
+	else:
+		inj["days_left"] = float(inj["days_left"]) / 2.0
+		inj["treated"] = true
+		add_log(tr("The surgeon tended %s's %s: half the days left (%d gold).") % [m.display_name, name.to_lower(), cost])
+	m.change_mood(SURGEON_MOOD)
+	return true
+
+
 ## The smith mends everything worn, for smith_cost().
 func mend_at_smith(town: Town) -> bool:
 	var cost := smith_cost()

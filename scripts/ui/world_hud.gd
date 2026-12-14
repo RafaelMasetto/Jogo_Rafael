@@ -334,6 +334,8 @@ func show_town(town: Town) -> void:
 		mend_btn.pressed.connect(map.mend_in_town.bind(town))
 		smith.add_child(mend_btn)
 		_modal_box.add_child(smith)
+	if Game.has_surgeon(town):  # step 20e
+		_add_surgeon(town)
 
 	# Contracts: the pay waiting here, then every offer on the board, each with its own Accept.
 	_modal_box.add_child(HSeparator.new())
@@ -413,6 +415,44 @@ func _standing_row(town: Town) -> Control:
 		Game.price_factor(town), 1.0 / Game.price_factor(town), Game.price_factor(town)]
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	return row
+
+
+## Step 20e: the surgeon (towns, cities and castles): each passing injury of the company with its two treatments, halve
+## the days left (once) or heal it now; a castle's surgeon only for a company the house likes.
+func _add_surgeon(town: Town) -> void:
+	var refusal := Game.surgeon_refusal(town)
+	var hurt: Array = []  # [member, index]
+	for m in Game.company:
+		for i in m.injuries.size():
+			hurt.append([m, i])
+	var head := UIStyle.wrapped_label(tr("Surgeon: shortens injuries for gold. Scars for good are beyond any surgeon.") if not hurt.is_empty() else tr("Surgeon: nobody is injured."))
+	head.tooltip_text = tr("A passing injury heals a day at a time (faster in camp). The surgeon can halve what is left of it, once, for %d gold a day saved, or heal it at once for %d gold a day left; prices follow your standing here. A treated fighter's mood rises a little.") % [Game.SURGEON_DAY_PRICE, roundi(Game.SURGEON_DAY_PRICE * Game.SURGEON_NOW_FACTOR)]
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	_modal_box.add_child(head)
+	if refusal != "" and not hurt.is_empty():
+		_modal_box.add_child(UIStyle.wrapped_label(refusal, 13, UIStyle.BAD))
+		return
+	for pair in hurt:
+		var m: Combatant = pair[0]
+		var i: int = pair[1]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var what := UIStyle.wrapped_label("%s — %s" % [m.display_name, m.injury_text(m.injuries[i])], 13, UIStyle.TEXT)
+		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(what)
+		var halve := Game.surgeon_cost(town, m, i, false)
+		var halve_btn := UIStyle.button(tr("Halve (%d)") % halve if halve > 0 else tr("Halved"), 130)
+		halve_btn.disabled = halve <= 0 or Game.gold < halve
+		halve_btn.tooltip_text = tr("Halves the days left, once: %d gold.") % halve if halve > 0 else tr("Already halved: only healing it at once is left.")
+		halve_btn.pressed.connect(map.treat_in_town.bind(town, m, i, false))
+		row.add_child(halve_btn)
+		var now := Game.surgeon_cost(town, m, i, true)
+		var now_btn := UIStyle.button(tr("Heal now (%d)") % now, 150)
+		now_btn.disabled = now <= 0 or Game.gold < now
+		now_btn.tooltip_text = tr("Heals it at once, its penalty gone: %d gold.") % now
+		now_btn.pressed.connect(map.treat_in_town.bind(town, m, i, true))
+		row.add_child(now_btn)
+		_modal_box.add_child(row)
 
 
 ## One offer on a contract board: who to deal with and the pay, then the rumours and where it was

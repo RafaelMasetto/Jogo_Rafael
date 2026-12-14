@@ -1,0 +1,65 @@
+# Beasts' animation sheets: Gemini prompts (the dire wolf, step 23d)
+
+The owner's idea of 2026-12-14: Gemini drew the dire wolf's animation frames from its PixelLab picture
+(`beasts/dire_wolf_a.webp` and `dire_wolf_b.webp`, the owner's first two sheets), and they came out clean at the
+board's size. So the dire wolf's frames come from Gemini, an exception to the rule that figures and their animations are
+PixelLab's (the owner's call); the board shows beasts side-on only (facing right, mirrored when they face left), so one
+view is every angle the game uses.
+
+The dire wolf's marks (its line in the creatures' design sheet, `event_pictures_prompts.md`): **a heavy dark mane over the
+neck and shoulders, almost a lion's, that bristles when it snarls, and old bone-white scars**. The spear shaft of the first
+picture is dropped (the owner: it "had no place in the design").
+
+## Where the sheets go
+
+`art_source/gemini/beasts/`: `dire_wolf_scarred.png` (the rust one, with its scars), `dire_wolf_tawny.png`,
+`dire_wolf_pale.png` (the two new looks). Claude cuts each cell, takes out the white, shrinks it to the board's size and
+lines the frames up on one ground line (`tools/cut_beast_sheet.gd`), then writes the strips the game plays.
+
+## The sheet (the same in every prompt)
+
+> A sprite sheet of pixel-art animation frames for a 2D tactical game, on a flat pure white background: exactly 6 columns
+> and 5 rows of equal cells, one frame in each, every frame the same size and seen exactly from the side, the wolf facing
+> right, its paws on the same ground line in every cell of a row, no shadow, no ground, no text, no numbers, no grid lines.
+> Crisp pixel art with a dark outline, the same wolf in every frame. Row 1: standing still, breathing (6 frames, the chest
+> rising and falling, the mane stirring). Row 2: walking (6 frames). Row 3: a full gallop (6 frames). Row 4: a lunging bite
+> (6 frames: crouch, spring, jaws open wide, snap, pull back, stand). Row 5: flinching from a blow (2 frames), then falling
+> dead (4 frames: knocked over, then lying still on its side).
+
+## 1. The rust dire wolf, scarred (attach `dire_wolf_a.webp`)
+
+> The same sprite sheet as the picture attached, the same rust-brown dire wolf in the same 30 poses, frame for frame, in the
+> same pixel art: a huge hulking wolf, heavy shoulders higher than its hips, a big blunt head, coarse rust-brown fur going to
+> soot black on the legs, amber eyes, and its heavy dark-brown mane over the neck and shoulders like a lion's, bristling when
+> it snarls. Add only its old scars, in every frame, in the same places: three bone-white claw scars raked across the left
+> flank, a pale scar across the bridge of the muzzle, and a notch torn out of the right ear. Nothing else changes: no spear, no
+> collar, no armour, nothing glowing.
+
+## 2. The tawny old one (attach the scarred sheet kept)
+
+> [the sheet]
+>
+> In exactly the same pixel art, size, poses and layout as the attached sheet, a different dire wolf of the same kind: an
+> old pack-father, the same hulking build and the same heavy lion-like mane, but his coat is a dusty tawny dun going grey
+> along the muzzle and jaw, his mane coal black, and his left eye is gone: a milky-white blind eye under a long pale scar
+> from brow to cheek; more old scars, bone-white, on his shoulders. He moves a little stiffer but just as heavy. It must not
+> look like the rust wolf recoloured only: grey muzzle, the black mane and the blind eye are his.
+
+## 3. The pale winter one (attach the scarred sheet kept)
+
+> [the sheet]
+>
+> In exactly the same pixel art, size, poses and layout as the attached sheet, a different dire wolf of the same kind, from
+> the frozen north: the same hulking build and the same heavy lion-like mane, but her coat is a dirty bone-cream white with
+> faint grey dapples, her mane iron grey and frosted at the tips, her legs ash grey, her eyes pale ice blue; long pale-pink
+> scars show through the thin fur of her flank, and frozen clumps hang from her mane. It must not look like a snow fox, a
+> white husky or a ghost: a huge, heavy, dirty-white wolf with an iron-grey mane.
+
+## Painted so far
+
+2026-12-14, in the owner's Gemini through Claude in Chrome (Hydrogen on High), one chat ("Dire Wolf Sprite Sheet"), each kept
+at the first try: `dire_wolf_scarred.png` (from the owner's `dire_wolf_a.webp` attached, scars added), `dire_wolf_tawny.png`
+and `dire_wolf_pale.png` (asked "in exactly the same pixel art ... as the scarred sheet"). 1344x756 each. Cut by
+`tools/cut_beast_sheet.gd` (the standing figure 60 pixels high) into the looks `wolf_dire`, `wolf_dire_tawny`,
+`wolf_dire_pale`: idle (row 1), walk (the gallop, row 3), hit (the still, the two flinches and back). The bite rows and
+the deaths wait for clips the game does not play yet. The tawny one's blind eye hardly shows at the board's size.

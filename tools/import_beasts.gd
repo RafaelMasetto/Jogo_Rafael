@@ -14,6 +14,8 @@ const LOOKS := {
 	"spider_skullback": "spider_4_skullback",
 	# Step 23d: drawn as one picture facing right (PixelLab Pixflux, no character, no other views): "<folder>/east.png".
 	"wolf_dire": "wolf_9_dire/east.png", "spider_spitting": "spider_5_spitting/east.png",
+	# The dire wolf's looks: standing figures cut from Gemini's animation sheets (tools/cut_beast_sheet.gd).
+	"wolf_dire_tawny": "wolf_10_dire_tawny/east.png", "wolf_dire_pale": "wolf_11_dire_pale/east.png",
 }
 
 

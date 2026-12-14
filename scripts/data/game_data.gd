@@ -1301,7 +1301,7 @@ const KITS := {
 		"endurance": [125, 140], "stats": {"max_hp": [72, 86], "melee_skill": [62, 68], "ranged_skill": [0, 0], "melee_defense": [10, 14],
 			"ranged_defense": [10, 14], "initiative": [104, 118], "resolve": [80, 90]},
 		"natural_armor": 24, "loot": 60, "leader": true,
-		"art": ["wolf_dire"],
+		"art": ["wolf_dire", "wolf_dire_tawny", "wolf_dire_pale"],
 		"look": {},
 	},
 	"spitting_spider": {
@@ -1406,7 +1406,7 @@ const BEAST_LOOK_NAMES := {
 	"wolf_scarred": "Scarred wolf", "wolf_mangy": "Mangy wolf", "wolf_brindled": "Brindled wolf", "warg": "Warg",
 	"spider_black": "Black spider", "spider_cave": "Cave spider", "spider_venom": "Venom spider",
 	"spider_skullback": "Skull-backed broodmother",
-	"wolf_dire": "Dire wolf", "spider_spitting": "Spitting spider",
+	"wolf_dire": "Dire wolf", "wolf_dire_tawny": "Old dire wolf", "wolf_dire_pale": "Pale dire wolf", "spider_spitting": "Spitting spider",
 	"cargo_wagon": "Cargo wagon",
 }
 

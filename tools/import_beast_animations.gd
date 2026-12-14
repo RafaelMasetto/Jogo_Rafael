@@ -32,7 +32,8 @@ func _init() -> void:
 
 
 func _import_look(look: String) -> bool:
-	var still := _load(STILLS + Beasts.LOOKS[look] + "/x/Idle/rotations/east.png")
+	var source: String = Beasts.LOOKS[look]
+	var still := _load(STILLS + (source if source.ends_with(".png") else source + "/x/Idle/rotations/east.png"))
 	if still == null:
 		push_error("%s: no still rotation" % look)
 		return false

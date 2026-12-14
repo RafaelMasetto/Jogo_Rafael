@@ -11387,3 +11387,9 @@ msgstr "Aranhas cuspideiras"
 
 msgid "Spit"
 msgstr "Cuspir"
+
+msgid "Old dire wolf"
+msgstr "Lobo terrível velho"
+
+msgid "Pale dire wolf"
+msgstr "Lobo terrível pálido"

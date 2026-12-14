@@ -66,7 +66,9 @@ Each ends with `... TEST: PASSED (N checks)`.
   before downloading, and never buy, upgrade or accept terms. Without a browser the owner paints them by hand and
   saves them in that folder. Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
   wires them into the game. Don't paint these with PixelLab or through `tools/gemini_image.ps1`. PixelLab stays
-  for the pixel art: figures, paper-doll gear, animations, map pieces and tiles.
+  for the pixel art: figures, paper-doll gear, animations, map pieces and tiles. One exception, the owner's (2026-12-14): a
+  beast's animations may come from a Gemini sheet of side-on frames (`art_source/gemini/beast_sprites_prompts.md`, cut by
+  `tools/cut_beast_sheet.gd`), as the dire wolf's do.
 - **Every Gemini prompt is extremely fleshed out** (the owner's rule, 2026-12-11), for every picture of every set
   (events, places, portraits, icons, anything painted): **the art must be splendid, creative, unique and
   detailed, and every picture as unlike every other as it can be.** A short prompt gets Gemini's average picture,

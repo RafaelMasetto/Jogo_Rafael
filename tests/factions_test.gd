@@ -620,7 +620,13 @@ func _test_late_beasts() -> void:
 	# Each has a look of its own, bigger for the dire wolf than for the warg.
 	var dire := Combatant.create("dire_wolf", _rng, true)
 	var warg := Combatant.create("warg", _rng, true)
-	_check(dire.look_id == "wolf_dire" and dire.display_name == "Dire wolf", "a dire wolf looks and is named like one")
+	_check(GameData.KITS["dire_wolf"]["art"].has(dire.look_id) and dire.display_name == GameData.BEAST_LOOK_NAMES[dire.look_id],
+		"a dire wolf has one of its looks, and is named by it")
+	# Its three looks (Gemini's sheets, tools/cut_beast_sheet.gd) breathe, gallop and flinch.
+	for look in GameData.KITS["dire_wolf"]["art"]:
+		var anims := PixelArt.beast_animations(look)
+		_check(anims.has("idle") and anims.has("walk") and anims.has("hit") and int(anims["walk"]["frames"]) == 6,
+			"the %s is animated (%s)" % [look, anims.keys()])
 	_check(PixelArt.unit_texture(dire, GameData.TEAM_ENEMY).get_height() > PixelArt.unit_texture(warg, GameData.TEAM_ENEMY).get_height(),
 		"a dire wolf stands taller than a warg")
 	_check(dire.max_hp > warg.max_hp and GameData.WEAPONS["dire_bite"]["max_dmg"] > GameData.WEAPONS["warg_bite"]["max_dmg"],

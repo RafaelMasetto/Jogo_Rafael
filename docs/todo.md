@@ -16,7 +16,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   for the windows, a plaque for titles, brass-bound leather buttons, a ledger page for the journal and events, an iron strap
   for rules), sliced in nine by `UIFrame`; titles, headings and the game's name in Grenze Gotisch (the owner's pick); the
   crest on the main menu. **23d is done too** (no new save version): dire wolves and spitting spiders in the late packs and
-  broods. **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
+  broods; the dire wolf in three looks, animated from Gemini sheets (the owner's idea). **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
@@ -224,6 +224,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     beast. Drawn in PixelLab as one picture each facing right (Pixflux, 1 generation: the month's generations are spent),
     the spider's venom painted by hand; `tools/import_beasts.gd` takes a single picture now (`"<folder>/east.png"`). Not
     animated yet (they hop like the other unanimated looks).
+  - **The dire wolf, redone with the owner** (the same day): the owner had Gemini animate its PixelLab picture, and the
+    frames came out clean at the board's size. The spear shaft is dropped ("it had no place in the design"); its marks are
+    a heavy dark mane, almost a lion's, and old bone-white scars. Three looks, painted in Gemini as sheets of 30 side-on
+    frames (`art_source/gemini/beast_sprites_prompts.md`, `beasts/`): the rust one scarred, a tawny old one with a black
+    mane and a blind eye, a pale winter she-wolf with an iron-grey mane (Old dire wolf, Pale dire wolf). `tools/cut_beast_sheet.gd`
+    floods the white out from each cell's edges (and the white the legs fence in), shrinks each frame to the board's size
+    and writes the stills and frames the importers read; each look breathes (6 frames), gallops (6) and flinches (6). The
+    battle draws beasts side-on only, so one view is every angle it uses. The owner's exception to PixelLab-only
+    animations is in CLAUDE.md. The bite and death rows wait for clips the game does not play yet.
   - Tests: the factions test's `_test_late_beasts` (only the deadly and legendary packs and broods bring them; their looks
     and names; the dire wolf taller and stronger than the warg; the spider's spit, its range of 1 to 4, its missile, reaching
     a mercenary 3 tiles away who cannot strike back from there); every kit's checks cover them too (a look of their own,

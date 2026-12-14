@@ -855,8 +855,8 @@ and how many blows it holds (step 19e).
   fangs 1 point, the flanged mace, the crossbow and the broodmother's fangs 2.
 - **Beasts** fight with bites and fangs, wear nothing and leave no items, only some gold for their pelts.
   They use ready-made PixelLab art (`assets/units/beasts/`), in several looks (grey, black or red wolves, and so on);
-  the ring at their feet shows their side. The grey and black wolves and the warg are animated (they breathe, gallop and
-  flinch; *Animated figures* below); the other looks stand still, hop and shake until theirs are made.
+  the ring at their feet shows their side. The grey and black wolves, the warg and the dire wolf's three looks are animated
+  (they breathe, gallop and flinch; *Animated figures* below); the other looks stand still, hop and shake until theirs are made.
 
 ### Saving and loading
 
@@ -1419,6 +1419,8 @@ tools/cut_place.gd            cuts a painted picture (16:9, Gemini) to a 3:1 str
 tools/cut_places.ps1          runs it over every painting in art_source/gemini/places/ into
                               assets/illustrations/places/ (with -Set events, the event pictures into
                               assets/illustrations/events/); keeps each strip's height and the renamed tries
+tools/cut_beast_sheet.gd       cuts a beast's Gemini animation sheet (6x5 frames on white) into the stills and frames
+                              the beast importers read (step 23d, the dire wolf)
 tools/cut_ui_frames.gd        cuts the interface's five Gemini pictures into assets/ui/frames/: white taken out,
                               cropped, shrunk (Lanczos, kept painted) to the size they are drawn at
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
@@ -1549,7 +1551,8 @@ follows through a little past and settles back; the fallen stagger, topple ever 
 and stay where they fell for the rest of the battle, darkened, under the living, with a pool of blood (not the
 undead, nor the wagon), and no ring or bars. Every paper-doll set
 is animated (idle 4 frames, walk 8, hit 7); the code-drawn figures (centaurs, women of the undead) are not,
-and of the beasts only the grey wolf, the black wolf and the warg so far (idle 8, a gallop for the walk 8, hit 7). A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
+and of the beasts only the grey wolf, the black wolf and the warg so far (idle 8, a gallop for the walk 8, hit 7), and the
+dire wolf's three looks (idle 6, gallop 6, hit 6: painted in Gemini as sheets of 30 frames, cut by `tools/cut_beast_sheet.gd`). A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
 cached); portraits and the Company screen use the still picture. The animations' frames share one size, cropped
 around all of them, and stand on the feet like the still picture. Known flaws, small at battle size: a bare arm
 swings out of the sleeve in the human woman's recoil, and a flash of bare leg shows where the elf woman's legs

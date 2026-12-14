@@ -855,8 +855,8 @@ and how many blows it holds (step 19e).
   fangs 1 point, the flanged mace, the crossbow and the broodmother's fangs 2.
 - **Beasts** fight with bites and fangs, wear nothing and leave no items, only some gold for their pelts.
   They use ready-made PixelLab art (`assets/units/beasts/`), in several looks (grey, black or red wolves, and so on);
-  the ring at their feet shows their side. The grey and black wolves, the warg and the dire wolf's three looks are animated
-  (they breathe, gallop and flinch; *Animated figures* below); the other looks stand still, hop and shake until theirs are made.
+  the ring at their feet shows their side. Every look of every beast is animated (step 23d, from Gemini
+  sheets): it breathes, runs, bites (the spitting spider rears up and spits), flinches and dies (*Animated figures* below).
 
 ### Saving and loading
 
@@ -1551,11 +1551,12 @@ follows through a little past and settles back; the fallen stagger, topple ever 
 and stay where they fell for the rest of the battle, darkened, under the living, with a pool of blood (not the
 undead, nor the wagon), and no ring or bars. Every paper-doll set
 is animated (idle 4 frames, walk 8, hit 7); the code-drawn figures (centaurs, women of the undead) are not,
-and of the beasts only the grey wolf, the black wolf and the warg so far (idle 8, a gallop for the walk 8, hit 7), and the
-dire wolf's three looks (idle 6, gallop 6, hit 6, and a bite 6 and a death 4: painted in Gemini as sheets of 30 frames, cut by
-`tools/cut_beast_sheet.gd`). A figure with an **attack** clip plays it instead of the lunge (the blow lands on its middle
+and every beast look (idle 6, a run for the walk 6, hit 6, a bite 6 and a death 4: painted in Gemini as sheets of 30 frames,
+the look's still being the sheet's first frame, cut by `tools/cut_beast_sheet.gd`; PixelLab's first animations of the grey
+and black wolves and the warg are replaced). A figure with an **attack** clip plays it instead of the lunge (the blow lands on its middle
 frame), and one with a **death** clip plays it and lies on its last frame instead of toppling over (`BattleUnit.lunge()`,
-`play_death()`); the others lunge and topple as before. A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
+`play_death()`); a shooter with one plays it before its missile flies (`play_shot()`: the spitting spider); the others lunge,
+shoot and topple as before. A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
 cached); portraits and the Company screen use the still picture. The animations' frames share one size, cropped
 around all of them, and stand on the feet like the still picture. Known flaws, small at battle size: a bare arm
 swings out of the sleeve in the human woman's recoil, and a flash of bare leg shows where the elf woman's legs

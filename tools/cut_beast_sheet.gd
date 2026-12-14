@@ -10,8 +10,9 @@ extends SceneTree
 ## canvas with its feet on the canvas's ground line, where it stood in its cell left to right.
 ##
 ## Usage (from the project folder):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_sheet.gd -- SHEET LOOK FOLDER [HEIGHT]
-## HEIGHT: the standing figure's height in pixels on the board (default 60). Then run tools/import_beasts.gd and
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_sheet.gd -- SHEET LOOK FOLDER [HEIGHT] [WHITE]
+## HEIGHT: the standing figure's height in pixels on the board (default 60). WHITE (default 0.88): how light the sheet's
+## white is; a white beast (the snow wolf) takes a stricter one, 0.97, so its fur is not taken for the white. Then run tools/import_beasts.gd and
 ## tools/import_beast_animations.gd.
 
 const COLS := 6
@@ -19,6 +20,8 @@ const ROWS := 5
 const CANVAS := Vector2i(96, 80)
 ## An enclosed patch of white at least this big (in the sheet's pixels) is background, not a highlight.
 const MIN_PATCH := 20
+## How light a pixel must be to count as the sheet's white (a white beast needs it stricter: the 5th argument).
+var white_floor := 0.88
 
 
 func _init() -> void:
@@ -32,6 +35,8 @@ func _init() -> void:
 	var look := String(args[1])
 	var folder := String(args[2])
 	var height := int(args[3]) if args.size() > 3 else 60
+	if args.size() > 4:
+		white_floor = float(args[4])
 	var cell := Vector2i(sheet.get_width() / COLS, sheet.get_height() / ROWS)
 	var cells := []
 	for r in ROWS:
@@ -115,7 +120,7 @@ func _clear_white(img: Image) -> Image:
 
 ## The sheet's white (and the near-white of its edges), never a beast's cream fur.
 func _white(c: Color) -> bool:
-	return minf(c.r, minf(c.g, c.b)) >= 0.88 and maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b)) <= 0.08
+	return minf(c.r, minf(c.g, c.b)) >= white_floor and maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b)) <= 0.08
 
 
 ## A frame shrunk by `scale` and set on the canvas: feet on its bottom row, across it where it stood in its cell.

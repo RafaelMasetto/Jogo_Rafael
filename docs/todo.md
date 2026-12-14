@@ -16,7 +16,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   for the windows, a plaque for titles, brass-bound leather buttons, a ledger page for the journal and events, an iron strap
   for rules), sliced in nine by `UIFrame`; titles, headings and the game's name in Grenze Gotisch (the owner's pick); the
   crest on the main menu. **23d is done too** (no new save version): dire wolves and spitting spiders in the late packs and
-  broods; the dire wolf in three looks, animated from Gemini sheets (the owner's idea). **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
+  broods; the dire wolf in three looks; every beast animated from Gemini sheets (idle, run, bite, flinch, death; the
+  owner's idea, and now the rule for beasts and monsters, CLAUDE.md). **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
@@ -233,6 +234,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     and writes the stills and frames the importers read; each look breathes (6 frames), gallops (6) and flinches (6). The
     battle draws beasts side-on only, so one view is every angle it uses. The owner's exception to PixelLab-only
     animations is in CLAUDE.md.
+  - **Every beast animated from Gemini** (the owner: "use them freely and animate everything we need"): the other twelve
+    looks (eight wolves, five spiders with the spitting spider) painted as sheets in the owner's two Gemini accounts, two chats
+    at a time, and cut like the dire wolf's; each look's still is now its sheet's first frame, and PixelLab's first animations
+    of the grey and black wolves and the warg are replaced. Every beast now breathes, runs, bites, flinches and dies; the
+    spitting spider rears up and spits before its glob flies (`BattleUnit.play_shot()`). `tools/cut_beast_sheet.gd` takes a
+    stricter white for a white beast (the snow wolf). CLAUDE.md's art rule: Gemini animates beasts and monsters and paints
+    their variations; the paper-doll humanoids keep PixelLab's layered animations (a bare-body experiment is untried). Tests:
+    every look of every beast kit has its five clips; a spitting spider rears up before spitting, an archer shoots at once.
   - **Attack and death clips** (the owner's ask): the battle now plays a figure's own **attack** clip in place of the lunge
     (the blow lands on its middle frame; `recover()` leaves it to the clip) and its own **death** clip in place of the
     topple (it lies on the last frame, darkened, bleeding as before). The dire wolf's bite (row 4, 6 frames) and death (row

@@ -1347,6 +1347,11 @@ func _test_attack_and_fall() -> void:
 	_check(dire.anim == "death" and is_zero_approx(dire.sprite.rotation), "a dire wolf dies with its own clip, not toppled over")
 	dire._process(5.0)
 	_check(dire.anim == "death" and dire.sprite.frame == dire.sprite.hframes - 1, "... and lies on its last frame")
+	var spitter := _add_unit(b, "spitting_spider", GameData.TEAM_ENEMY, Vector2i(7, 3))
+	spitter.play_shot()
+	_check(spitter.anim == "attack", "a spitting spider rears up to spit before the glob flies")
+	raider.play_shot()
+	_check(raider.anim != "attack", "... an archer shoots at once")
 
 
 ## Step 19c: fatigue in battle: what steps and actions cost, what can no longer be afforded (and why), exhaustion,

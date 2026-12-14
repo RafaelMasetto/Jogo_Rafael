@@ -7,13 +7,15 @@ extends SceneTree
 ## The game picks them up through PixelArt.BEAST_ART (look id -> file).
 
 const LOOKS := {
-	"wolf_grey": "wolf_1_grey", "wolf_black": "wolf_2_black", "wolf_snow": "wolf_3_snow",
-	"wolf_red": "wolf_4_red", "wolf_scarred": "wolf_5_scarred", "wolf_mangy": "wolf_6_mangy",
-	"warg": "wolf_7_warg", "wolf_brindled": "wolf_8_brindled",
-	"spider_black": "spider_1_black", "spider_cave": "spider_2_cave", "spider_venom": "spider_3_venom",
-	"spider_skullback": "spider_4_skullback",
+	# Step 23d: every look stands as the first frame of its Gemini animation sheet (tools/cut_beast_sheet.gd), so the still
+	# matches its frames; PixelLab's first pictures stay in the folders beside, under x/.
+	"wolf_grey": "wolf_1_grey/gemini/east.png", "wolf_black": "wolf_2_black/gemini/east.png", "wolf_snow": "wolf_3_snow/gemini/east.png",
+	"wolf_red": "wolf_4_red/gemini/east.png", "wolf_scarred": "wolf_5_scarred/gemini/east.png", "wolf_mangy": "wolf_6_mangy/gemini/east.png",
+	"warg": "wolf_7_warg/gemini/east.png", "wolf_brindled": "wolf_8_brindled/gemini/east.png",
+	"spider_black": "spider_1_black/gemini/east.png", "spider_cave": "spider_2_cave/gemini/east.png", "spider_venom": "spider_3_venom/gemini/east.png",
+	"spider_skullback": "spider_4_skullback/gemini/east.png",
 	# Step 23d: drawn as one picture facing right (PixelLab Pixflux, no character, no other views): "<folder>/east.png".
-	"wolf_dire": "wolf_9_dire/east.png", "spider_spitting": "spider_5_spitting/east.png",
+	"wolf_dire": "wolf_9_dire/east.png", "spider_spitting": "spider_5_spitting/gemini/east.png",
 	# The dire wolf's looks: standing figures cut from Gemini's animation sheets (tools/cut_beast_sheet.gd).
 	"wolf_dire_tawny": "wolf_10_dire_tawny/east.png", "wolf_dire_pale": "wolf_11_dire_pale/east.png",
 }

@@ -622,11 +622,15 @@ func _test_late_beasts() -> void:
 	var warg := Combatant.create("warg", _rng, true)
 	_check(GameData.KITS["dire_wolf"]["art"].has(dire.look_id) and dire.display_name == GameData.BEAST_LOOK_NAMES[dire.look_id],
 		"a dire wolf has one of its looks, and is named by it")
-	# Its three looks (Gemini's sheets, tools/cut_beast_sheet.gd) breathe, gallop and flinch.
-	for look in GameData.KITS["dire_wolf"]["art"]:
-		var anims := PixelArt.beast_animations(look)
-		_check(anims.has("idle") and anims.has("walk") and anims.has("hit") and int(anims["walk"]["frames"]) == 6,
-			"the %s is animated (%s)" % [look, anims.keys()])
+	# Every look of every beast (Gemini's sheets, tools/cut_beast_sheet.gd) breathes, runs, bites, flinches and dies.
+	for kit_id in GameData.KITS:
+		if GameData.KITS[kit_id].get("race", "") != "beast":
+			continue  # (the cargo wagon has a look, and no life)
+		for look in GameData.KITS[kit_id].get("art", []):
+			var anims := PixelArt.beast_animations(look)
+			var clips := ["idle", "walk", "hit", "attack", "death"].filter(func(c): return anims.has(c))
+			_check(clips.size() == 5 and int(anims["walk"]["frames"]) == 6 and int(anims["death"]["frames"]) == 4,
+				"the %s (%s) has all five clips (%s)" % [look, kit_id, clips])
 	_check(PixelArt.unit_texture(dire, GameData.TEAM_ENEMY).get_height() > PixelArt.unit_texture(warg, GameData.TEAM_ENEMY).get_height(),
 		"a dire wolf stands taller than a warg")
 	_check(dire.max_hp > warg.max_hp and GameData.WEAPONS["dire_bite"]["max_dmg"] > GameData.WEAPONS["warg_bite"]["max_dmg"],

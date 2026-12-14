@@ -620,6 +620,17 @@ func lunge(target_pos: Vector2) -> void:
 	await blow.finished
 
 
+## Step 23d: a shot (a bow, a spit): a figure with an attack clip of its own plays it, and the missile flies from its middle
+## frame (the spitting spider's spit); the others shoot at once.
+func play_shot() -> void:
+	if not play_anim("attack"):
+		return
+	var a: Dictionary = _anims["attack"]
+	var wait := create_tween()
+	wait.tween_interval(float(a["time"]) * int(a["frames"]) / 2.0)
+	await wait.finished
+
+
 ## After the blow: a follow-through a little past the lunge, then back into the stance with a small settle.
 func recover() -> void:
 	if anim == "attack":

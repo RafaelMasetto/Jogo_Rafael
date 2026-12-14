@@ -102,3 +102,16 @@ glob of green venom forward); 5 two frames flinching, then four dying, legs curl
   round abdomen, many black eyes.
 - `spider_spitting`: the spitting spider: bone-white on long legs, black bands, its swollen abdomen showing yellow-green
   venom sacs through the skin, a green thread of venom at its fangs.
+
+### Painted so far: the other beasts (2026-12-14)
+
+All thirteen, in an afternoon, two chats at a time in each of the owner's two accounts (the personal one, Hydrogen on High,
+took the wolves and the spitting spider; the school one, Neon on High, took four spiders, then said "image generation
+tools are currently unavailable", its day's limit): `wolf_grey`, `wolf_black`, `wolf_red`, `wolf_scarred`, `wolf_mangy`,
+`wolf_brindled`, `wolf_snow`, `warg`, `spider_black`, `spider_cave` (at the second try: the first ended in an error),
+`spider_venom`, `spider_skullback`, `spider_spitting` (it came cream rather than bone-white, with its green sacs and the
+glob flying in row 4: kept). The first sheet of each chat had the dire wolf's sheet (or the black spider's) attached for
+the layout and the look's enlarged sprite (`refs/`); the next ones only the sprite, "exactly the same sheet as your ...
+sheet". Cut at the looks' old heights (wolves 38 to 41 pixels, the warg 46, the spiders 42 to 48); the snow wolf with a
+stricter white (0.98) so its fur stays. Each look's still is now its sheet's first frame
+(`art_source/pixellab/beasts/<folder>/gemini/east.png`).

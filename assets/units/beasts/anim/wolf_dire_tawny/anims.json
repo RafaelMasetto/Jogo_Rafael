@@ -10,5 +10,13 @@
 	"hit": {
 		"frames": 6,
 		"time": 0.06
+	},
+	"attack": {
+		"frames": 6,
+		"time": 0.07
+	},
+	"death": {
+		"frames": 4,
+		"time": 0.1
 	}
 }

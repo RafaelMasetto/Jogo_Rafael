@@ -168,9 +168,10 @@ const BAR_GAP := 8.0
 const IDLE_FRAME_TIME := 0.18
 var _idle_frames := 1
 var _idle_clock := 0.0
-## Animated figures (PixelArt.unit_animations: "idle", "walk", "hit"), in place of the breathing strip and the
-## hop and shake tweens. "anim" is the one playing ("" for none): the idle loops, the walk loops while the unit
-## moves, the hit plays once and goes back to the idle.
+## Animated figures (PixelArt.unit_animations: "idle", "walk", "hit", and some "attack" and "death"), in place of the
+## breathing strip and the hop, shake, lunge and topple tweens. "anim" is the one playing ("" for none): the idle loops,
+## the walk loops while the unit moves, the hit and the attack play once and go back to the idle, the death plays once
+## and its last frame stays (the body lying where it fell).
 var _anims := {}
 var anim := ""
 var _anim_clock := 0.0
@@ -405,6 +406,8 @@ func _step_anim(delta: float, calm_delta: float) -> void:
 				play_anim("idle")
 				return
 			_anim_clock = fmod(_anim_clock + delta, time * frames)
+		"death":
+			_anim_clock = minf(_anim_clock + delta, time * frames)  # the last frame stays: the body lies there
 		_:
 			_anim_clock += delta
 			if _anim_clock >= time * frames:
@@ -417,7 +420,7 @@ func _step_anim(delta: float, calm_delta: float) -> void:
 func _process(delta: float) -> void:
 	var battle_delta := delta
 	delta /= maxf(time_factor, 0.01)
-	if anim != "" and is_alive():
+	if anim != "" and (is_alive() or anim == "death"):
 		_step_anim(battle_delta, delta)
 	elif _idle_frames > 1 and is_alive():
 		_idle_clock = fmod(_idle_clock + delta, IDLE_FRAME_TIME * _idle_frames)
@@ -598,6 +601,13 @@ func settle(height := 0.0) -> void:
 ## The hit is decided when it returns; then recover() follows through and settles back into the stance.
 func lunge(target_pos: Vector2) -> void:
 	face_towards(target_pos)
+	# Step 23d: a figure with a blow of its own (the dire wolf's bite) plays it; the blow lands on its middle frame.
+	if play_anim("attack"):
+		var a: Dictionary = _anims["attack"]
+		var wait := create_tween()
+		wait.tween_interval(float(a["time"]) * int(a["frames"]) / 2.0)
+		await wait.finished
+		return
 	_strike_dir = (target_pos - position).normalized()
 	_strike_lean = lean_towards(_strike_dir.x, signf(sprite.scale.x))
 	var wind := create_tween().set_parallel(true)
@@ -612,6 +622,8 @@ func lunge(target_pos: Vector2) -> void:
 
 ## After the blow: a follow-through a little past the lunge, then back into the stance with a small settle.
 func recover() -> void:
+	if anim == "attack":
+		return  # its own clip carries it back into the stance
 	var t := create_tween().set_parallel(true)
 	t.tween_property(sprite, "position", _rest() + _strike_dir * (LUNGE + 4.0), 0.05)
 	t.tween_property(sprite, "rotation", _strike_lean * 1.3, 0.05)
@@ -722,10 +734,22 @@ func play_escape(dir_x: float) -> void:
 ## for the rest of the battle (no ring, no bars; a pool of blood under those who bleed).
 func play_death() -> void:
 	active = false
-	if anim != "":
-		play_anim("idle")  # falls from the standing pose, not from the middle of a recoil
 	_blood = 0.0
 	queue_redraw()
+	# Step 23d: a figure with a death of its own (the dire wolf) plays it and lies on its last frame, not toppled.
+	if play_anim("death"):
+		sprite.position = _rest()
+		sprite.rotation = 0.0
+		var a: Dictionary = _anims["death"]
+		var lie := create_tween()
+		lie.tween_interval(float(a["time"]) * int(a["frames"]))
+		lie.tween_property(sprite, "modulate", CORPSE_TINT, 0.5)
+		if bleeds():
+			lie.parallel().tween_method(_set_blood, 0.0, 1.0, 0.9)
+		await lie.finished
+		return
+	if anim != "":
+		play_anim("idle")  # falls from the standing pose, not from the middle of a recoil
 	var fall := fall_angle()
 	var t := create_tween()
 	t.tween_property(sprite, "position", Vector2.ZERO, 0.06)

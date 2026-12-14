@@ -61,5 +61,44 @@ lines the frames up on one ground line (`tools/cut_beast_sheet.gd`), then writes
 at the first try: `dire_wolf_scarred.png` (from the owner's `dire_wolf_a.webp` attached, scars added), `dire_wolf_tawny.png`
 and `dire_wolf_pale.png` (asked "in exactly the same pixel art ... as the scarred sheet"). 1344x756 each. Cut by
 `tools/cut_beast_sheet.gd` (the standing figure 60 pixels high) into the looks `wolf_dire`, `wolf_dire_tawny`,
-`wolf_dire_pale`: idle (row 1), walk (the gallop, row 3), hit (the still, the two flinches and back). The bite rows and
-the deaths wait for clips the game does not play yet. The tawny one's blind eye hardly shows at the board's size.
+`wolf_dire_pale`: idle (row 1), walk (the gallop, row 3), hit (the still, the two flinches and back), attack (the bite,
+row 4) and death (row 5's last four frames). The tawny one's blind eye hardly shows at the board's size.
+
+## The other beasts (2026-12-14, the owner: "animate everything we need in the game")
+
+Every beast look gets a sheet, so all of them breathe, run, bite, flinch and die the same way: the eight wolves (the
+grey, black and warg ones had PixelLab's idle, walk and hit; their sheets add the bite and the death) and the five
+spiders. Each prompt attaches the look's own standing picture (`beasts/refs/<look>.png`, the board's sprite enlarged six
+times) and keeps the sheet's layout above. Saved as `beasts/<look>.png`.
+
+**The wolves** (rows as the dire wolf's: idle, walk, gallop, lunging bite, two flinches and a death):
+
+- `wolf_grey`: a lean grey timber wolf, pale grey and cream under the jaw and belly, darker saddle along the back, yellow
+  eyes; ordinary, wiry, alert, the commonest of the packs.
+- `wolf_black`: a jet-black wolf, coat glossy blue-black, a little heavier in the chest, amber eyes that catch the light;
+  nothing grey on it.
+- `wolf_red`: a red-brown wolf, fox-coloured back, dark brown saddle and tail tip, cream throat and legs, a narrow
+  pointed muzzle.
+- `wolf_scarred`: a grey wolf covered in old wounds: red half-healed gashes on the shoulder and flank, a torn ear,
+  patchy fur where the scars are; it limps a little on the walk.
+- `wolf_mangy`: a starved brown wolf with mange: thin, ribs showing, bald patches of grey skin on the back and legs, a
+  ragged tail; hungry and desperate, head held low.
+- `wolf_brindled`: a dark brown wolf with a brindled coat, black streaks over tawny brown, a dark mask over the eyes,
+  pale cream legs.
+- `wolf_snow`: a pure white snow wolf, thick soft fur, ice-blue eyes, a bushy tail; not a fox, not a dog: a wolf.
+- `warg`: a monstrous dark-grey warg, lean and bony, a bristling ridge of grey fur from neck to tail, long yellowed fangs
+  always showing, small pale eyes; bigger than a wolf, smaller than the dire wolf, without its mane.
+
+**The spiders** (rows: 1 standing, legs shifting and body bobbing; 2 walking, a scuttle; 3 running, a fast scuttle;
+4 a strike, rearing up on the back legs and lunging down with the fangs (the spitting spider: rearing up and spitting a
+glob of green venom forward); 5 two frames flinching, then four dying, legs curling under it, falling on its back):
+
+- `spider_black`: a giant black widow-like spider, glossy black body and long black legs, a blood-red hourglass mark on
+  the round abdomen, red fangs.
+- `spider_cave`: a blind pale cave spider, ghostly white and glassy, no eyes, long thin translucent legs, a small body;
+  nothing green on it.
+- `spider_venom`: a red-and-black striped spider, bulbous striped abdomen, striped legs, dripping fangs.
+- `spider_skullback`: the broodmother: a big brown hairy spider, thick hairy legs, a pale skull-shaped pattern on its
+  round abdomen, many black eyes.
+- `spider_spitting`: the spitting spider: bone-white on long legs, black bands, its swollen abdomen showing yellow-green
+  venom sacs through the skin, a green thread of venom at its fangs.

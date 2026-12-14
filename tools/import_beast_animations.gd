@@ -19,7 +19,7 @@ const STILLS := "res://art_source/pixellab/beasts/"
 const SOURCE := "res://art_source/pixellab/anims_beasts/"
 const OUT := "res://assets/units/beasts/anim/"
 ## The animations the game plays, with their seconds per frame.
-const ANIMS := {"idle": 0.16, "walk": 0.06, "hit": 0.06}
+const ANIMS := {"idle": 0.16, "walk": 0.06, "hit": 0.06, "attack": 0.07, "death": 0.1}
 
 
 func _init() -> void:

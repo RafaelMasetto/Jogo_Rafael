@@ -1335,6 +1335,18 @@ func _test_attack_and_fall() -> void:
 	_check(signf(foe.fall_angle()) == (1.0 if foe.sprite.scale.x < 0.0 else -1.0), "he falls on his back, away from the way he faced")
 	merc.data.traits.append("undead")
 	_check(not merc.bleeds(), "the undead do not bleed")
+	# Step 23d: a figure with a bite and a death of its own (the dire wolf) plays them; the others lunge and topple.
+	var dire := _add_unit(b, "dire_wolf", GameData.TEAM_ENEMY, Vector2i(6, 3))
+	dire.lunge(merc.position)  # (not awaited: the clip starts at once)
+	_check(dire.anim == "attack", "a dire wolf bites with its own clip")
+	var raider := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(6, 5))
+	raider.lunge(merc.position)
+	_check(raider.anim != "attack", "a raider has none: he lunges")
+	dire.data.hp = 0
+	dire.play_death()
+	_check(dire.anim == "death" and is_zero_approx(dire.sprite.rotation), "a dire wolf dies with its own clip, not toppled over")
+	dire._process(5.0)
+	_check(dire.anim == "death" and dire.sprite.frame == dire.sprite.hframes - 1, "... and lies on its last frame")
 
 
 ## Step 19c: fatigue in battle: what steps and actions cost, what can no longer be afforded (and why), exhaustion,

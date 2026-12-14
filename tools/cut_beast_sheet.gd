@@ -5,7 +5,7 @@ extends SceneTree
 ##   art_source/pixellab/anims_beasts/<look>/<anim>/frame_NNN.png
 ## The sheet is 6 columns by 5 rows on white, the beast facing right: row 1 idle, row 2 a walk, row 3 a gallop,
 ## row 4 a bite, row 5 two flinches then a death. The game plays idle (row 1), walk (the gallop: a beast crosses a tile
-## in a blink) and hit (the still, the two flinches and back). The white around each frame is taken out by a flood
+## in a blink), hit (the still, the two flinches and back), attack (the bite, row 4) and death (row 5's last four). The white around each frame is taken out by a flood
 ## from the cell's edges (so a pale beast keeps its fur), each frame is shrunk to the board's size and set on one
 ## canvas with its feet on the canvas's ground line, where it stood in its cell left to right.
 ##
@@ -46,6 +46,8 @@ func _init() -> void:
 		"idle": cells[0],
 		"walk": cells[2],
 		"hit": [cells[0][0], cells[4][0], cells[4][1], cells[4][1], cells[4][0], cells[0][0]],
+		"attack": cells[3],
+		"death": (cells[4] as Array).slice(2, 6),
 	}
 	var anims_dir := ProjectSettings.globalize_path("res://art_source/pixellab/anims_beasts/" + look)
 	for anim in frames:

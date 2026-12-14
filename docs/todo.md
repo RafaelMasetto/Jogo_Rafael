@@ -232,7 +232,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     floods the white out from each cell's edges (and the white the legs fence in), shrinks each frame to the board's size
     and writes the stills and frames the importers read; each look breathes (6 frames), gallops (6) and flinches (6). The
     battle draws beasts side-on only, so one view is every angle it uses. The owner's exception to PixelLab-only
-    animations is in CLAUDE.md. The bite and death rows wait for clips the game does not play yet.
+    animations is in CLAUDE.md.
+  - **Attack and death clips** (the owner's ask): the battle now plays a figure's own **attack** clip in place of the lunge
+    (the blow lands on its middle frame; `recover()` leaves it to the clip) and its own **death** clip in place of the
+    topple (it lies on the last frame, darkened, bleeding as before). The dire wolf's bite (row 4, 6 frames) and death (row
+    5's last four) are cut and baked; every other figure lunges and topples as before. The combat test checks both, and that
+    a raider still lunges; two whole battles against legendary packs ran with no error.
   - Tests: the factions test's `_test_late_beasts` (only the deadly and legendary packs and broods bring them; their looks
     and names; the dire wolf taller and stronger than the warg; the spider's spit, its range of 1 to 4, its missile, reaching
     a mercenary 3 tiles away who cannot strike back from there); every kit's checks cover them too (a look of their own,

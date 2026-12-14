@@ -10560,3 +10560,51 @@ msgstr "Ferimentos"
 
 msgid "Scarred for good"
 msgstr "Marcas para sempre"
+# Step 21b: the Company screen's breakdowns and comparisons
+msgid "own"
+msgstr "de base"
+
+msgid "other"
+msgstr "outros"
+
+msgid "least damage"
+msgstr "dano mínimo"
+
+msgid "most damage"
+msgstr "dano máximo"
+
+msgid "AP a blow"
+msgstr "PA por golpe"
+
+msgid "range"
+msgstr "alcance"
+
+msgid "to hit"
+msgstr "para acertar"
+
+msgid "fatigue"
+msgstr "fadiga"
+
+msgid "defense"
+msgstr "defesa"
+
+msgid "ranged defense"
+msgstr "defesa à distância"
+
+msgid "armor"
+msgstr "armadura"
+
+msgid "Against %s"
+msgstr "Contra %s"
+
+msgid "Against nothing worn there"
+msgstr "Contra nada usado ali"
+
+msgid "%s: the same numbers."
+msgstr "%s: os mesmos números."
+
+msgid "In battle, %+d to hit: %s."
+msgstr "Na batalha, %+d para acertar: %s."
+
+msgid "Wage: %d gold a day. It began as a tenth of their price to join, more or less by their traits and background, and rises by %d with each level; some events raise it."
+msgstr "Salário: %d de ouro por dia. Começou como um décimo do preço para entrar, mais ou menos pelos traços e pela origem, e sobe %d a cada nível; alguns eventos o aumentam."

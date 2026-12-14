@@ -22,6 +22,7 @@ func _ready() -> void:
 	_test_saves()
 	_test_art()
 	_test_company_ui()
+	_test_breakdowns()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	if _failures.is_empty():
@@ -422,6 +423,71 @@ func _test_accessories() -> void:
 	_check(_has_label(screen, "(+10 gear)") and _has_label(screen, "Resolve +10"), "the sheet shows the amulet's +10 Resolve")
 	screen.queue_free()
 	merc.set_gear("accessory", "")
+
+## Step 21b: every stat's breakdown adds up to what the sheet shows, names its sources, and the gear compares with what is worn.
+func _test_breakdowns() -> void:
+	_new_campaign(21)
+	var sums_ok := true
+	var own_first := true
+	for i in 40:
+		var r := Combatant.create_recruit(GameData.BACKGROUNDS.keys()[i % GameData.BACKGROUNDS.size()], Game.rng)
+		for stat in GameData.STAT_NAMES:
+			var parts := r.stat_breakdown(stat)
+			var total := 0
+			for p in parts:
+				total += int(p[1])
+			if total != r.sheet_value(stat) or parts.any(func(p): return str(p[0]) == "other"):
+				sums_ok = false
+				print("  breakdown: ", r.background_id, " ", stat, " ", parts, " vs ", r.sheet_value(stat))
+			if str(parts[0][0]) != "own":
+				own_first = false
+	_check(sums_ok, "forty recruits: every stat's breakdown sums to the sheet's number, nothing unexplained")
+	_check(own_first, "a breakdown starts with their own")
+	var m: Combatant = Game.company[0]
+	m.injuries = []
+	m.scars = []
+	m.set_gear("left_hand", "wooden_shield") if GameData.item("wooden_shield").size() > 0 else null
+	var before := m.melee_skill
+	m.add_injury("wounded_arm", "melee_skill", -10, 4.0)
+	m.add_scar("maimed_hand")
+	var parts := m.stat_breakdown("melee_skill")
+	_check(parts.has(["Wounded arm", -10]) and parts.has(["Maimed hand", -8]) and int(parts[0][1]) == before,
+		"Attack: own as before, the injury and the scar (%s)" % str(parts))
+	_check(m.breakdown_text("melee_skill").begins_with("Attack %d: %d own, -10 Wounded arm, -8 Maimed hand" % [m.melee_skill, before]),
+		"the text: %s" % m.breakdown_text("melee_skill"))
+	if m.has_shield():
+		var shield := GameData.item_name(m.gear("left_hand"))
+		_check(m.stat_breakdown("melee_defense").any(func(p): return str(p[0]) == shield and int(p[1]) == m.shield_defense(false)),
+			"Defense names the shield and what it adds")
+	var tip := CompanyScreen.stat_tip(m, "melee_skill")
+	_check(tip.contains(m.breakdown_text("melee_skill")) and tip.contains(Glossary.tip("melee_skill")), "the stat's tooltip: the breakdown, then the glossary")
+	_check(CompanyScreen.wage_tip(m).contains("%d gold a day" % m.wage) and CompanyScreen.wage_tip(m).contains(Glossary.tip("wages")), "the wage's tooltip")
+	# The gear: full numbers, and the difference from what is worn.
+	_check(GameData.item_details("axe").begins_with(GameData.item_name("axe") + ": ") and GameData.item_details("axe").contains(GameData.item_desc("axe")),
+		"an item's details: name, numbers, what it is")
+	_check(GameData.item_compare("axe", "axe").ends_with("the same numbers."), "the same item: the same numbers")
+	var diff := int(GameData.item("axe")["max_dmg"]) - int(GameData.item("sword")["max_dmg"])
+	_check(GameData.item_compare("axe", "sword").begins_with("Against Sword: ") and (diff == 0 or GameData.item_compare("axe", "sword").contains("most damage %+d" % diff)),
+		"an axe against a sword: %s" % GameData.item_compare("axe", "sword"))
+	_check(GameData.item_compare("wooden_shield", "").begins_with("Against nothing worn there: defense +"), "a shield against nothing: all a gain")
+	# On the screen.
+	Game.stash.clear()
+	Game.stash.append("axe")
+	var screen := CompanyScreen.new(0)
+	add_child(screen)
+	var ok := true
+	for stat in GameData.STAT_NAMES:
+		var l := screen.find_child("Stat_" + stat, true, false) as Label
+		if l == null or not l.tooltip_text.begins_with(m.breakdown_text(stat)):
+			ok = false
+			print("  sheet: ", stat, " ", l.tooltip_text.substr(0, 60) if l != null else "missing")
+	_check(ok, "every stat on the sheet opens with its breakdown")
+	var title := screen.find_child("TitleLine", true, false) as Label
+	_check(title != null and title.tooltip_text == CompanyScreen.wage_tip(m), "the title line explains the wage")
+	var compare := screen.find_child("Compare_0", true, false) as Label
+	_check(compare != null and compare.text.contains(GameData.item_compare("axe", m.gear("right_hand"))), "the stash row compares with what is worn")
+	screen.queue_free()
+	Game.stash.clear()
 
 ## Step 8d: every item has an icon, and the list of art still missing is right.
 func _test_icons_and_missing_art() -> void:

@@ -46,7 +46,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   balance unchanged (32 of 54). The owner went through 20c to 20f's numbers on 2026-12-14 and left them as they are (Broken
   nose's −3 Resolve, a quarter of the rescued scarred, the surgeon's prices, two head injuries on Aim were raised). **Step 21
   started: 21a, one text per term, is done** (no new save version): `Glossary`, the stats' and terms' tooltips from it, terms
-  hoverable in the battle log and an event's changes. **Next: 21b**, the Company screen (every stat with its breakdown). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  hoverable in the battle log and an event's changes. **21b, the Company screen, is done too**: every stat's breakdown, the
+  wage, the gear's full numbers and the stash compared with what is worn. **Next: 21c**, the world (the top bar, the company
+  panel, the map's hover, the settlement window, the market, the journal and relations). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -189,6 +191,23 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 21b: the Company screen** (2026-12-14, no new save version):
+  - **Every stat** opens its tooltip with its breakdown, summing exactly to the number shown (`Combatant.stat_breakdown`,
+    `sheet_value`, `breakdown_text`): own (born with, levels), what traits and skills added once (Sturdy, Fearless, a trait's
+    "stats"), the shield, the accessories, the "mods" of traits, the background and the skills that work with the gear
+    (`mod_sources`), injuries and scars; anything left unexplained shows as "other" (never outside a battle: tested). Attack
+    and Aim add the bonuses to hit that count only in battle. Then the glossary's text, then the practice
+    (`CompanyScreen.stat_tip`). Endurance keeps its own tip after the breakdown; Armor its own.
+  - **The title line** explains the wage (`CompanyScreen.wage_tip`), the **XP line** adds what XP is. Traits, the
+    background's text, the injuries with their days and the mood already explained themselves.
+  - **The gear**: each row's tooltip has the item's full numbers and description (`GameData.item_details`); each stash item
+    says what it changes from what is worn in its slot, under its name and in its tooltip (`GameData.item_compare`:
+    damage, AP, range, to hit, fatigue; defense; armor; an accessory's bonuses).
+  - A test option, `--stash=IDS`, for the Company screen's shots. Both languages (16 new texts).
+  - Tests: progression (`_test_breakdowns`: forty recruits, the sums, an injury and a scar, the shield, the text, the
+    tooltips on the screen, the wage, the comparisons).
+  - Window shots: the Company screen with three stash items at 16:9 and 1366x768, both languages, fit (the comparison
+    wraps under the item; the stash scrolls).
 - **Step 21a: one text per term** (2026-12-14, no new save version):
   - `Glossary` (`scripts/data/glossary.gd`): twenty-one terms (the eight stats, Action points, Range, Fatigue, Morale, Mood,
     Prowess, XP, Glory, Standing, Wages, Armor, Injuries, Scarred for good), each its name as the sheets show it and its tip:
@@ -1929,7 +1948,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       wages, injuries, armor; fatigue and Endurance when step 19 lands) used by every tooltip, so a term reads the
       same everywhere; and terms inside rich text (skill and trait descriptions, event texts) hoverable through
       BBCode links, like the log's names;
-    - **21b. The Company screen**: every stat with its breakdown (own, gear, skills, traits, injuries), traits,
+    - ~~**21b. The Company screen**~~ Done (see *Done*, 2026-12-14): every stat with its breakdown (own, gear, skills, traits, injuries), traits,
       background, injuries with days left, wage, XP and the next level, each gear row and stash item with its full
       numbers and the difference from what is worn;
     - **21c. The world**: the top bar (gold, day and time, what the company is doing), the company panel, the map's

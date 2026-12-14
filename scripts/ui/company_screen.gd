@@ -162,7 +162,11 @@ func _build_detail(m: Combatant) -> Control:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 2)
 	info.add_child(UIStyle.label(m.display_name, 22, UIStyle.GOLD))
-	info.add_child(UIStyle.label(tr("%s  ·  Level %d  ·  %d gold per day") % [m.full_title(), m.level, m.wage], 14))
+	var title_line := UIStyle.label(tr("%s  ·  Level %d  ·  %d gold per day") % [m.full_title(), m.level, m.wage], 14)
+	title_line.name = "TitleLine"
+	title_line.tooltip_text = wage_tip(m)  # step 21b
+	title_line.mouse_filter = Control.MOUSE_FILTER_PASS
+	info.add_child(title_line)
 	if m.background_desc() != "":
 		info.add_child(UIStyle.wrapped_label(m.background_desc(), 13, UIStyle.MUTED))
 	var xp_row := HBoxContainer.new()
@@ -184,7 +188,7 @@ func _build_detail(m: Combatant) -> Control:
 	xp_row.add_child(bar)
 	var xp_label := UIStyle.label(tr("XP %d / %s") % [m.xp, str(next) if next >= 0 else tr("max")], 13, UIStyle.MUTED)
 	xp_row.mouse_filter = Control.MOUSE_FILTER_STOP
-	xp_row.tooltip_text = level_tip(m)
+	xp_row.tooltip_text = level_tip(m) + "\n" + Glossary.tip("xp")  # step 21b
 	xp_row.add_child(xp_label)
 	info.add_child(xp_row)
 	var mood_line := UIStyle.label(tr("Mood: %s (%d)") % [Mood.level_name(m.mood), m.mood], 13, Mood.color(m.mood))
@@ -254,7 +258,7 @@ func _build_stats(m: Combatant) -> Control:
 		[tr("Ranged Def."), _defense_text(m, true), "ranged_defense"],
 		[tr("Initiative"), _bonus_text(m.current_initiative(), m.gear_bonus("initiative")), "initiative"],
 		[tr("Resolve"), _bonus_text(m.current_resolve(), m.gear_bonus("resolve")), "resolve"],
-		[tr("Endurance"), tr("%d  (pool %d)") % [m.endurance, m.max_fatigue()] if m.fatigue_penalty() > 0 else str(m.endurance), "endurance", endurance_tip(m)],
+		[tr("Endurance"), tr("%d  (pool %d)") % [m.endurance, m.max_fatigue()] if m.fatigue_penalty() > 0 else str(m.endurance), "endurance", m.breakdown_text("endurance") + "\n" + endurance_tip(m)],
 		[tr("Armor"), BattleHUD.armor_value(m, m.body_left(), m.head_left()), "", BattleHUD.armor_tip_for(m, m.body_left(), m.head_left())],  # step 20a-1; step 20b: body and head
 	]
 	for r in rows:
@@ -262,7 +266,7 @@ func _build_stats(m: Combatant) -> Control:
 		var name_cell := HBoxContainer.new()
 		name_cell.add_theme_constant_override("separation", 4)
 		var name_label := UIStyle.label(r[0], 14, UIStyle.MUTED)
-		var tip := str(r[3]) if r.size() > 3 else Glossary.tip(r[2])  # step 21a: the glossary's text, or a tip with the numbers
+		var tip := str(r[3]) if r.size() > 3 else stat_tip(m, r[2])  # step 21b: its numbers and where they come from, then the glossary's text
 		if r[2] != "" and not GameData.is_veteran_level(m.level + 1):
 			tip += ("\n\n" if tip != "" else "") + practice_tip(m, r[2])
 		if tip != "":
@@ -356,9 +360,9 @@ func _build_gear(m: Combatant) -> Control:
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.clip_text = true
 		text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		text.tooltip_text = text.text
-		if not empty and GameData.wear_tip(id) != "":  # step 20a-2: what the points are
-			text.tooltip_text += "\n" + GameData.wear_tip(id)
+		text.tooltip_text = text.text if empty else GameData.item_details(id)  # step 21b: the full numbers
+		if m.armor_wear.has(slot):
+			text.tooltip_text += "\n" + GameData.worn_text(id, int(m.armor_wear[slot]))
 		text.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(text)
 		if slot != "right_hand" and not empty:
@@ -712,17 +716,20 @@ func _build_stash(m: Combatant) -> Control:
 		var lost := Game.stash_entry_wear(i)  # step 20a-1
 		var line := UIStyle.wrapped_label("%s  —  %s" % [GameData.item_name(id), GameData.item_summary(id) \
 			+ ("; " + GameData.worn_text(id, lost) if lost > 0 else "")], 14, UIStyle.TEXT)
-		if lost > 0:  # step 20a-2: what the points are
-			line.tooltip_text = GameData.wear_tip(id)
-			line.mouse_filter = Control.MOUSE_FILTER_PASS
-		text.add_child(line)
 		var current := m.gear(GameData.item_slot(id))
+		# Step 21b: the full numbers, and the difference from what is worn there.
+		line.tooltip_text = GameData.item_details(id) + ("\n" + GameData.worn_text(id, lost) if lost > 0 else "") \
+			+ "\n" + GameData.item_compare(id, current)
+		line.mouse_filter = Control.MOUSE_FILTER_PASS
+		text.add_child(line)
 		var replaced := GameData.item_name(current) if current != "" else tr("nothing")
 		if GameData.is_two_handed(id) and m.has_shield():
 			replaced = tr("%s and the shield") % replaced
 		elif GameData.is_two_handed(id) and m.has_two_weapons():
 			replaced = tr("%s and %s") % [replaced, GameData.item_name(m.gear("left_hand"))]
-		text.add_child(UIStyle.wrapped_label(tr("replaces: %s") % replaced, 13, UIStyle.MUTED))
+		var replaces := UIStyle.wrapped_label(tr("replaces: %s") % replaced + "  ·  " + GameData.item_compare(id, current), 13, UIStyle.MUTED)
+		replaces.name = "Compare_%d" % i
+		text.add_child(replaces)
 		row.add_child(text)
 		var b := UIStyle.small_button(tr("Equip"), 100)
 		b.disabled = not m.can_equip(id)
@@ -804,6 +811,30 @@ func _select_skill(id: String) -> void:
 func _confirm_skill() -> void:
 	Game.learn_skill(Game.company[selected], _skill_pick)
 	_rebuild()
+
+
+## Step 21b: a stat's tooltip on the sheet: its number and where it comes from ("Defense 30: 20 own, +10 Wooden shield"), the
+## bonuses to hit that count only in battle (Attack, Aim), then what the stat is and what changes it (the glossary).
+static func stat_tip(m: Combatant, stat: String) -> String:
+	var lines: Array = [m.breakdown_text(stat)]
+	if stat in ["melee_skill", "ranged_skill"]:
+		var keys := ["hit", "melee_hit" if stat == "melee_skill" else "ranged_hit"]
+		var sources := m.mod_sources(keys)
+		if not sources.is_empty():
+			var total := 0
+			var words: Array = []
+			for s in sources:
+				total += int(s[1])
+				words.append("%+d %s" % [int(s[1]), str(s[0])])
+			lines.append(Loc.t("In battle, %+d to hit: %s.") % [total, ", ".join(words)])
+	lines.append(Glossary.tip(stat))
+	return "\n".join(lines)
+
+
+## Step 21b: the wage's tooltip on the sheet's title line: how much, where it came from, what changes it.
+static func wage_tip(m: Combatant) -> String:
+	return Loc.t("Wage: %d gold a day. It began as a tenth of their price to join, more or less by their traits and background, and rises by %d with each level; some events raise it.") % [m.wage, GameData.WAGE_PER_LEVEL] \
+		+ "\n" + Glossary.tip("wages")
 
 
 ## A stat's practice (step 22c): how much, from what, and whether it will rise by itself on the next level up.

@@ -2621,6 +2621,55 @@ static func bonus_text(id: String) -> String:
 	return ", ".join(parts)
 
 
+## Step 21b: an item's full numbers for a tooltip: its name and summary, what it is (its description), and what its points
+## are (wear_tip).
+static func item_details(id: String) -> String:
+	if id == "":
+		return ""
+	var lines: Array = ["%s: %s" % [item_name(id), item_summary(id)]]
+	if item_desc(id) != "":
+		lines.append(item_desc(id))
+	if wear_tip(id) != "":
+		lines.append(wear_tip(id))
+	return "\n".join(lines)
+
+
+## Step 21b: the numbers an item is compared by, as [[name, value], ...] (the same names for every item of a slot).
+static func item_numbers(id: String, slot: String) -> Array:
+	var it := item(id)
+	if slot == "right_hand" or WEAPONS.has(id):
+		return [[Loc.t("least damage"), int(it.get("min_dmg", 0))], [Loc.t("most damage"), int(it.get("max_dmg", 0))],
+			[Loc.t("AP a blow"), int(it.get("ap", 0))], [Loc.t("range"), int(it.get("max_range", 0))],
+			[Loc.t("to hit"), int(it.get("hit_bonus", 0))], [Loc.t("fatigue"), int(it.get("fatigue", 0))]]
+	if slot == "accessory":
+		var out: Array = []
+		for stat in BONUS_STATS:
+			out.append([stat_name(stat), item_bonus(id, stat)])
+		return out
+	if slot == "left_hand":
+		return [[Loc.t("defense"), int(it.get("defense", 0))], [Loc.t("ranged defense"), int(it.get("ranged_defense", 0))],
+			[Loc.t("fatigue"), int(it.get("fatigue", 0))]]
+	return [[Loc.t("armor"), int(it.get("armor", 0))], [Loc.t("fatigue"), int(it.get("fatigue", 0))]]
+
+
+## Step 21b: "Against Wooden shield: defense +5, fatigue +2", what an item changes from what is worn in its slot
+## ("worn_id", "" for nothing).
+static func item_compare(id: String, worn_id: String) -> String:
+	var slot := item_slot(id)
+	var new_numbers := item_numbers(id, slot)
+	var old_numbers := item_numbers(worn_id, slot) if worn_id != "" else []
+	var parts: Array = []
+	for i in new_numbers.size():
+		var old_value := int(old_numbers[i][1]) if i < old_numbers.size() else 0
+		var diff := int(new_numbers[i][1]) - old_value
+		if diff != 0:
+			parts.append("%s %+d" % [new_numbers[i][0], diff])
+	var against := Loc.t("Against %s") % item_name(worn_id) if worn_id != "" else Loc.t("Against nothing worn there")
+	if parts.is_empty():
+		return Loc.t("%s: the same numbers.") % against
+	return "%s: %s." % [against, ", ".join(parts)]
+
+
 ## Seldom in a market and never in a village's (the accessories).
 static func is_rare(id: String) -> bool:
 	return bool(item(id).get("rare", false))

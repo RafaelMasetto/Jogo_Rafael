@@ -933,6 +933,14 @@ Company screen on every stat's name (with its practice), the map panel on the wa
 Glory, and the Prowess flames under their own numbers. In the battle log and in an event's list of changes, a term is
 underlined: hover over it for its text (the first time it appears in a line).
 
+**The Company screen explains every number** (step 21b). Each stat's tooltip opens with where it comes from, summing to the
+number shown: "Defense 25: 15 own, +10 Wooden shield", with what traits and skills added once, the shield, the accessories,
+the bonuses of traits, the background and skills, passing injuries and scars (`Combatant.stat_breakdown`); Attack and Aim
+add the bonuses to hit that count only in battle. Then the stat's glossary text, then its practice. The title line explains
+the wage (where it came from, what raises it), the XP line the level and what XP is. Each gear row's tooltip has the item's
+full numbers and what it is (`GameData.item_details`); each stash item says, under it and in its tooltip, what it changes
+from what is worn in its slot: "Against Spear: most damage +6, range -1, fatigue +1" (`GameData.item_compare`).
+
 ### Battle
 
 | Action | How |
@@ -1330,7 +1338,8 @@ tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges, grown to their
                               level and taught skills; step 18a: levels to 99, the points' rhythm, veterans,
                               pools of whole branches, the reset of a save on an older tree), Endurance (ranges, race bonus, level ups, old saves,
-                              its tooltip), the gear's fatigue and the fatigue pool (Broad back, flight, item
+                              its tooltip), step 21b's breakdowns (every stat of forty recruits sums to the sheet, the
+                              sources named, the gear compared, on the screen), the gear's fatigue and the fatigue pool (Broad back, flight, item
                               texts, the oldest saves' Initiative; fatigue in battle is in the combat and battle
                               input tests), gear (the seven slots, bodies, legs and feet,
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
@@ -1719,6 +1728,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   to show the result page
 - `--mood=N`: with `--new-game`, the company starts at mood N (0 to 100); `--mood=10 --event=camp_desertion` opens
   the desertion event
+- `--stash=IDS`: with `--new-game`, the stash starts with these items (comma-separated ids, e.g.
+  `--stash=axe,wooden_shield,bone_amulet`; the Company screen's window shots use it)
 - `--away=WHY`: with `--new-game`, the company's last member is away for that reason (`harvest`, `married`,
   `held`, `training`, `hunt`) with their return due (the Company screen lists them under *Away*; window shots:
   `company_away`), or `keep`: a deserter kept on good terms 20 days ago (step 15d);

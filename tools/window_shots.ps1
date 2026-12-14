@@ -66,7 +66,7 @@ $allWindows = @(
     @("pause", "", 3, @("--new-game", $world, "--open-menu=pause")),
     @("options", "", 3, @("--new-game", $world, "--open-menu=options")),
     @("save", "", 3, @("--new-game", $world, "--open-menu=save")),
-    @("company", "", 3, @("--new-game", $world, "--open-menu=company")),
+    @("company", "", 3, @("--new-game", $world, "--stash=axe,wooden_shield,bone_amulet", "--open-menu=company")),
     @("levelup", "", 3, @("--new-game", $world, "--grant-xp=800", "--open-menu=company")),
     @("company_away", "", 3, @("--new-game", $world, "--away=harvest", "--open-menu=company")),
     @("talents", "", 3, @("--new-game", $world, "--grant-xp=800", "--open-menu=skills")),

@@ -577,6 +577,106 @@ func current_resolve() -> int:
 	return resolve + skill_mod("resolve") + gear_bonus("resolve")
 
 
+## Step 21b: the stat as the Company screen shows it (Defense with the shield and skills, Initiative and Resolve with skills
+## and accessories; the rest as stored).
+func sheet_value(stat: String) -> int:
+	match stat:
+		"melee_defense":
+			return defense(false)
+		"ranged_defense":
+			return defense(true)
+		"initiative":
+			return current_initiative()
+		"resolve":
+			return current_resolve()
+	return int(get(stat))
+
+
+## Step 21b: what makes up sheet_value(stat), as [[source, amount], ...] summing to it exactly: their own first (what they
+## were born with and gained by levels), then what their traits and skills added once, the shield, what worn items add,
+## the bonuses of traits, the background and skills, passing injuries and scars. Sources of 0 are left out.
+func stat_breakdown(stat: String) -> Array:
+	var parts: Array = []
+	var stored := int(get(stat))
+	var others := 0
+	for id in traits:  # added once, when the trait came
+		var n := int(GameData.TRAITS.get(id, {}).get("stats", {}).get(stat, 0))
+		if n != 0:
+			parts.append([GameData.trait_name(id, is_female()), n])
+			others += n
+	for id in skills:  # added once, when the skill was learned
+		var n := int(GameData.SKILLS.get(id, {}).get("stats", {}).get(stat, 0))
+		if id == "sturdy" and stat == "max_hp":
+			n += 10
+		if id == "fearless" and stat == "resolve":
+			n += 10
+		if n != 0:
+			parts.append([GameData.skill_name(id), n])
+			others += n
+	for inj in injuries:
+		if str(inj["stat"]) == stat and int(inj["amount"]) != 0:
+			parts.append([injury_name(str(inj["id"])), int(inj["amount"])])
+			others += int(inj["amount"])
+	for id in scars:
+		var n := int(GameData.LASTING_INJURIES.get(id, {}).get("stats", {}).get(stat, 0))
+		if n != 0:
+			parts.append([scar_name(id), n])
+			others += n
+	parts.push_front([Loc.t("own"), stored - others])
+	var key: String = {"melee_defense": "defense", "ranged_defense": "ranged_defense", "initiative": "initiative", "resolve": "resolve"}.get(stat, "")
+	if stat in ["melee_defense", "ranged_defense"] and shield_defense(stat == "ranged_defense") != 0:
+		parts.append([GameData.item_name(gear("left_hand")), shield_defense(stat == "ranged_defense")])
+	if stat in ["initiative", "resolve"]:
+		for slot in equipment:
+			var n := GameData.item_bonus(str(equipment[slot]), stat)
+			if n != 0:
+				parts.append([GameData.item_name(str(equipment[slot])), n])
+	if key != "":
+		parts.append_array(mod_sources([key]))
+		var counted := 0
+		for p in parts:
+			counted += int(p[1])
+		var rest := sheet_value(stat) - counted  # a bonus of a battle's place or the like: never hidden
+		if rest != 0:
+			parts.append([Loc.t("other"), rest])
+	return parts
+
+
+## Step 21b: where a bonus comes from (the "mods" of traits, the background and the skills that work with this gear), as
+## [[source, amount], ...], for the keys given (summed per source); outside a battle's own place and foe.
+func mod_sources(keys: Array) -> Array:
+	var parts: Array = []
+	for id in traits:
+		var n := 0
+		for k in keys:
+			n += int(GameData.TRAITS.get(id, {}).get("mods", {}).get(k, 0))
+		if n != 0:
+			parts.append([GameData.trait_name(id, is_female()), n])
+	var n_bg := 0
+	for k in keys:
+		n_bg += int(GameData.background(background_id).get("mods", {}).get(k, 0))
+	if n_bg != 0:
+		parts.append([background_name(), n_bg])
+	for id in skills:
+		if not skill_active(id):
+			continue
+		var n := 0
+		for k in keys:
+			n += int(GameData.SKILLS.get(id, {}).get("mods", {}).get(k, 0))
+		if n != 0:
+			parts.append([GameData.skill_name(id), n])
+	return parts
+
+
+## Step 21b: "Defense 30: 20 own, +10 Wooden shield" (the first part plain, the others signed).
+func breakdown_text(stat: String) -> String:
+	var parts := stat_breakdown(stat)
+	var words: Array = []
+	for i in parts.size():
+		words.append(("%d %s" if i == 0 else "%+d %s") % [int(parts[i][1]), str(parts[i][0])])
+	return "%s %d: %s" % [GameData.stat_name(stat), sheet_value(stat), ", ".join(words)]
+
+
 func has_shield() -> bool:
 	return gear("left_hand") != "" and not has_two_weapons()
 

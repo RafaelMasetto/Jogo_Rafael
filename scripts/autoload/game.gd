@@ -51,6 +51,7 @@ extends Node
 ##                        screenshots of level-ups and the skill tree; 450 XP = level 4)
 ##   --glory=N            a new campaign starts with N Glory (Glory.TIERS: 350 = Sung in the halls)
 ##   --mood=N             a new campaign's company starts at that mood (0-100)
+##   --stash=IDS          a new campaign's stash starts with these items (comma-separated ids; step 21b's shots)
 ##   --away=WHY           a new campaign's last member is away for that reason (harvest, married, held,
 ##                        training), their return due now; "keep": a deserter kept 20 days ago (step 15d)
 ##   --reputation=N       a new campaign starts with standing N (-100 to 100) with every settlement and
@@ -184,6 +185,8 @@ var debug_grant_xp := 0
 var debug_glory := 0
 ## --mood=N: a new campaign's company starts at that mood (the desertion event needs someone below 20).
 var debug_mood := -1
+## --stash=IDS: items a new campaign's stash starts with.
+var debug_stash: Array = []
 ## --away=WHY: a new campaign's last member is away for that reason with the return due ("keep": a kept deserter).
 var debug_away := ""
 ## --reputation=N: the standing a new campaign starts with, with every settlement and house (0 = none).
@@ -244,6 +247,8 @@ func _ready() -> void:
 			debug_glory = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--mood="):
 			debug_mood = clampi(int(arg.get_slice("=", 1)), 0, Mood.MAX)
+		elif arg.begins_with("--stash="):
+			debug_stash = Array(arg.get_slice("=", 1).split(",", false)).filter(func(id): return not GameData.item(str(id)).is_empty())
 		elif arg.begins_with("--away="):
 			debug_away = arg.get_slice("=", 1)
 		elif arg.begins_with("--reputation="):
@@ -380,6 +385,8 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	if debug_mood >= 0:
 		for m in company:
 			m.mood = debug_mood
+	for id in debug_stash:
+		stash.append(str(id))
 	if debug_away != "" and company.size() > 1:
 		var last: Combatant = company.pop_back()
 		if debug_away == "keep":

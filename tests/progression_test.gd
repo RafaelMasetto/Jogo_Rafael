@@ -865,6 +865,8 @@ func _test_art() -> void:
 	for file in DirAccess.get_files_at(set_dir):
 		if file.ends_with(".png"):
 			for anim_name in baked:
+				if bool(baked[anim_name].get("gemini", false)):
+					continue  # step 25: an action clip has only the layers painted for it so far
 				_check(ResourceLoader.exists("%sanim/%s/%s" % [set_dir, anim_name, file]), "%s has a %s strip" % [file, anim_name])
 	var walker := Combatant.create("swordsman", rng, false, "human")
 	walker.sex = "male"
@@ -903,11 +905,39 @@ func _test_art() -> void:
 		for file in DirAccess.get_files_at(Paperdoll.DIR + set_id):
 			if file.ends_with(".png"):
 				for anim_name in set_anims:
+					if bool(set_anims[anim_name].get("gemini", false)):
+						continue
 					_check(ResourceLoader.exists("%s%s/anim/%s/%s" % [Paperdoll.DIR, set_id, anim_name, file]),
 						"%s: %s has a %s strip" % [set_id, file, anim_name])
 	var woman := Combatant.create("swordsman", rng, false, "orc")
 	woman.sex = "female"
 	_check(PixelArt.unit_animations(woman, GameData.TEAM_PLAYER).has("walk"), "an orc woman walks too")
+	# Step 25: the people's own attack and death (Gemini's sheets, tools/import_figure_actions.gd), for whoever is drawn whole.
+	_check(Paperdoll.attack_clip(_armed("sword")) == "attack_slash" and Paperdoll.attack_clip(_armed("spear")) == "attack_thrust"
+		and Paperdoll.attack_clip(_armed("war_spear")) == "attack_thrust" and Paperdoll.attack_clip(_armed("greatsword")) == "attack_heavy"
+		and Paperdoll.attack_clip(_armed("bow")) == "attack_shoot" and Paperdoll.attack_clip(_armed("")) == "attack_slash",
+		"each weapon family has its blow: slash, thrust, two-handed swing, shot (bare fists slash)")
+	var baked_actions := Paperdoll.animations_of("human_male")
+	_check(baked_actions.has("attack_slash") and bool(baked_actions["attack_slash"].get("gemini", false)) and baked_actions.has("death"),
+		"the human man has Gemini's action clips")
+	var soldier := _armed("sword", "wooden_shield")
+	var soldier_anims := PixelArt.unit_animations(soldier, GameData.TEAM_PLAYER)
+	_check(soldier_anims.has("attack") and int(soldier_anims["attack"]["frames"]) == 6 and soldier_anims.has("death")
+		and int(soldier_anims["death"]["frames"]) == 6, "a man in gambeson and helmet, sword and shield, slashes and dies with his own frames")
+	if soldier_anims.has("attack"):
+		var idle_h: int = soldier_anims["idle"]["texture"].get_height()
+		var frame_w: int = soldier_anims["idle"]["texture"].get_width() / int(soldier_anims["idle"]["frames"])
+		_check(soldier_anims["attack"]["texture"].get_height() == idle_h and soldier_anims["attack"]["texture"].get_width() == frame_w * 6,
+			"... his attack's frames the size of his idle's (one crop for all)")
+	for weapon in ["spear", "greatsword", "bow"]:
+		_check(PixelArt.unit_animations(_armed(weapon), GameData.TEAM_PLAYER).has("attack"), "... and with a %s" % weapon)
+	var unpainted := _armed("sword")
+	unpainted.hair_look = 3
+	var plain := PixelArt.unit_animations(unpainted, GameData.TEAM_PLAYER)
+	_check(plain.has("idle") and not plain.has("attack") and not plain.has("death"),
+		"a hair look not painted for the clips yet: the battle lunges and topples him as before")
+	var dual := _armed("sword", "sword")
+	_check(not PixelArt.unit_animations(dual, GameData.TEAM_PLAYER).has("attack"), "two weapons: not drawn in the clips yet")
 	_check(PixelArt.unit_animations(Combatant.create("spearman", rng, false, "centaur"), 0).is_empty(), "a code-drawn figure has no animations")
 	# The beasts' own animations (tools/import_beast_animations.gd): the looks made so far, on the standing figure's feet.
 	for look in ["wolf_grey", "wolf_black", "warg"]:
@@ -2125,3 +2155,18 @@ func _scar_mod(c: Combatant, stat: String) -> int:
 	for id in c.scars:
 		total += int(GameData.LASTING_INJURIES[id]["stats"].get(stat, 0))
 	return total
+
+
+## Step 25: a human man dressed in what Gemini has painted for him (gambeson, wool trousers, leather boots, helmet, the
+## first hair look), with this weapon and (optionally) this in his left hand.
+func _armed(weapon: String, left := "") -> Combatant:
+	var c := Combatant.create("swordsman", RandomNumberGenerator.new(), false, "human")
+	c.sex = "male"
+	c.hair_look = 0
+	c.set_gear("chest", "gambeson")
+	c.set_gear("legs", "wool_trousers")
+	c.set_gear("feet", "leather_boots")
+	c.set_gear("head", "helmet")
+	c.set_gear("right_hand", weapon)
+	c.set_gear("left_hand", left)
+	return c

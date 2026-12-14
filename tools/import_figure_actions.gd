@@ -1,0 +1,255 @@
+extends SceneTree
+## Step 25: bakes the people's attack and death clips from Gemini (see art_source/gemini/figures_prompts.md). For each
+## paper-doll set with an actions sheet in art_source/gemini/figures/<set>/:
+##   actions_bare.png   the bare body, 6 by 5 frames on white: row 1 a one-handed slash, 2 a thrust, 3 a two-handed swing,
+##                      4 a bow shot, 5 a death
+##   <layer>.png        the same sheet with only that thing added: a worn layer of the set (top-gambeson, head-helmet,
+##                      hair-hair-1-short-beard...), a weapon (weapon-<art>) or a shield (shield-<look>)
+## The difference of a sheet and the bare one is the thing's own frames. Each frame is cut onto the set's canvas (its
+## bare.png), anchored by the legs, and written as a strip, as tools/import_animations.gd writes PixelLab's:
+##   assets/units/paperdoll/<set>/anim/<clip>/<layer>.png   clips attack_slash, attack_thrust, attack_heavy, attack_shoot,
+##                                                          death; a thing seen only in some rows gets only those clips
+##   assets/units/paperdoll/<set>/anim/anims.json          the clips added ("gemini": true), the others kept
+## Paperdoll.animations() plays a person's attack clip (their weapon's family) and death when every part of them has
+## frames in it, and the battle's lunge and topple otherwise.
+##
+## Usage (from the project folder; then let Godot import the strips):
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_figure_actions.gd [-- SET ...]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
+
+const SOURCE := "res://art_source/gemini/figures/"
+const OUT := "res://assets/units/paperdoll/"
+const COLS := 6
+const ROWS := 5
+const CLIPS := ["attack_slash", "attack_thrust", "attack_heavy", "attack_shoot", "death"]
+const CLIP_TIME := {"attack_slash": 0.07, "attack_thrust": 0.07, "attack_heavy": 0.08, "attack_shoot": 0.08, "death": 0.1}
+## How far a pixel must change to belong to the added thing: finer for what is worn (a coat close to the skin's colour),
+## coarser for weapons (a blade crossing the body's outline).
+const TOLERANCE_WORN := 0.06
+const TOLERANCE_HELD := 0.16
+## Specks of difference smaller than this (in the sheet's pixels) are the body's outline shifting, not the thing.
+const MIN_SPECK := 30
+## A row whose layer frames have fewer pixels than this in all (on the set's canvas) has no such thing: no clip for it.
+const MIN_ROW_PIXELS := 12
+## ... and at least this share of the busiest row's: a held thing (weapon, shield) is asked for in some rows only, and the
+## others keep a ghost of the body's outline; a worn thing is in every row.
+const ROW_SHARE := 0.25
+const ROW_SHARE_HELD := 0.5
+
+
+func _init() -> void:
+	var wanted := Array(OS.get_cmdline_user_args())
+	var root := ProjectSettings.globalize_path(SOURCE)
+	var done := 0
+	for set_id in DirAccess.get_directories_at(root):
+		if not wanted.is_empty() and not wanted.has(set_id):
+			continue
+		if FileAccess.file_exists(root.path_join(set_id).path_join("actions_bare.png")) and _import_set(set_id):
+			done += 1
+	print("%d sets with action clips" % done)
+	quit()
+
+
+func _import_set(set_id: String) -> bool:
+	var src := ProjectSettings.globalize_path(SOURCE).path_join(set_id)
+	var set_dir := ProjectSettings.globalize_path(OUT).path_join(set_id)
+	var rest := _load(set_dir.path_join("bare.png"))
+	if rest == null:
+		push_error("%s: no paper-doll set" % set_id)
+		return false
+	var bare := _load(src.path_join("actions_bare.png"))
+	var cell := Vector2i(bare.get_width() / COLS, bare.get_height() / ROWS)
+	var stand := rest.get_used_rect()
+	var bare_cells: Array = []
+	for k in COLS * ROWS:
+		bare_cells.append(_clear_white(bare.get_region(_cell_rect(k, cell))))
+	var scale := float(stand.size.y) / (bare_cells[0] as Image).get_used_rect().size.y
+	# Where each frame goes: its legs' middle, from the bare figure.
+	var anchors: Array = []
+	for k in COLS * ROWS:
+		var img: Image = bare_cells[k]
+		anchors.append(_legs_mid(img, img.get_used_rect()))
+	for clip in CLIPS:
+		var d := set_dir.path_join("anim").path_join(clip)
+		if DirAccess.dir_exists_absolute(d):
+			for f in DirAccess.get_files_at(d):
+				DirAccess.remove_absolute(d.path_join(f))
+		DirAccess.make_dir_recursive_absolute(d)
+	_write(set_dir, "bare", bare_cells, bare_cells, anchors, scale, cell, rest.get_size(), stand)
+	var layers := 0
+	for file in DirAccess.get_files_at(src):
+		if not file.ends_with(".png") or file == "actions_bare.png":
+			continue
+		var name := file.get_basename()
+		var dressed := _load(src.path_join(file))
+		if dressed.get_size() != bare.get_size():
+			dressed.resize(bare.get_width(), bare.get_height(), Image.INTERPOLATE_NEAREST)
+		var held := name.begins_with("weapon-")
+		var layer := _difference(bare, dressed, TOLERANCE_HELD if held else TOLERANCE_WORN, not held)
+		var cells: Array = []
+		for k in COLS * ROWS:
+			cells.append(layer.get_region(_cell_rect(k, cell)))
+		layers += _write(set_dir, name, cells, bare_cells, anchors, scale, cell, rest.get_size(), stand)
+	# The clips in the set's manifest, beside PixelLab's.
+	var path := set_dir.path_join("anim").path_join("anims.json")
+	var manifest = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
+	if not manifest is Dictionary:
+		manifest = {}
+	for r in ROWS:
+		manifest[CLIPS[r]] = {"frames": COLS, "time": CLIP_TIME[CLIPS[r]], "gemini": true}
+	var out := FileAccess.open(path, FileAccess.WRITE)
+	out.store_string(JSON.stringify(manifest, "\t", false) + "\n")
+	print("%s: action clips for the body and %d layer clips" % [set_id, layers])
+	return true
+
+
+## Writes a layer's strips, one per clip whose row has it; returns how many. A row has it when it draws at least
+## ROW_SHARE of what the layer's busiest row draws: a weapon asked for in one row leaves a few stray pixels in the others.
+func _write(set_dir: String, name: String, cells: Array, bare_cells: Array, anchors: Array, scale: float, cell: Vector2i,
+		size: Vector2i, stand: Rect2i) -> int:
+	var strips: Array = []
+	var counts: Array = []
+	for r in ROWS:
+		var strip := Image.create(size.x * COLS, size.y, false, Image.FORMAT_RGBA8)
+		var pixels := 0
+		for c in COLS:
+			var k := r * COLS + c
+			var frame := _place(cells[k], (bare_cells[k] as Image).get_used_rect(), anchors[k], scale, size, stand)
+			pixels += _count(frame)
+			strip.blit_rect(frame, Rect2i(Vector2i.ZERO, size), Vector2i(size.x * c, 0))
+		strips.append(strip)
+		counts.append(pixels)
+	var busiest: int = counts.max()
+	var written := 0
+	for r in ROWS:
+		if name == "bare" or (counts[r] >= MIN_ROW_PIXELS and counts[r] >= busiest * (ROW_SHARE_HELD if name.begins_with("weapon-") or name.begins_with("shield-") else ROW_SHARE)):
+			(strips[r] as Image).save_png(set_dir.path_join("anim").path_join(CLIPS[r]).path_join(name + ".png"))
+			written += 1
+	return written
+
+
+## A frame (of the body or of a layer) shrunk and set on the set's canvas, its feet on the standing figure's feet, its
+## legs' middle on the standing figure's middle. What the layer draws outside the body's box is kept.
+func _place(img: Image, body: Rect2i, legs_mid: float, scale: float, size: Vector2i, stand: Rect2i) -> Image:
+	var out := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var box := img.get_used_rect()
+	if not box.has_area():
+		return out
+	var part := img.get_region(box)
+	part.resize(maxi(1, roundi(box.size.x * scale)), maxi(1, roundi(box.size.y * scale)), Image.INTERPOLATE_CUBIC)
+	for y in part.get_height():
+		for x in part.get_width():
+			var c := part.get_pixel(x, y)
+			part.set_pixel(x, y, Color(c.r, c.g, c.b, 1.0) if c.a > 0.5 else Color(0, 0, 0, 0))
+	var x0 := stand.position.x + stand.size.x / 2.0 + (box.position.x - legs_mid) * scale
+	var y0 := stand.end.y - (body.end.y - box.position.y) * scale
+	out.blend_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), Vector2i(roundi(x0), roundi(y0)))
+	return out
+
+
+## The pixels of `dressed` that differ from `bare`: the added thing, its holes filled (worn things), its specks dropped.
+func _difference(bare: Image, dressed: Image, tolerance: float, fill: bool) -> Image:
+	var layer := Image.create(bare.get_width(), bare.get_height(), false, Image.FORMAT_RGBA8)
+	for y in bare.get_height():
+		for x in bare.get_width():
+			var a := bare.get_pixel(x, y)
+			var b := dressed.get_pixel(x, y)
+			if not _white(b) and absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > tolerance * 3.0:
+				layer.set_pixel(x, y, Color(b.r, b.g, b.b, 1.0))
+	_drop_specks(layer)
+	if fill:
+		for pass_i in 3:
+			var add: Array[Vector2i] = []
+			for y in range(1, layer.get_height() - 1):
+				for x in range(1, layer.get_width() - 1):
+					if layer.get_pixel(x, y).a > 0.5 or _white(dressed.get_pixel(x, y)):
+						continue
+					var n := 0
+					for d in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
+						if layer.get_pixelv(Vector2i(x, y) + d).a > 0.5:
+							n += 1
+					if n >= 5:
+						add.append(Vector2i(x, y))
+			for p in add:
+				var c := dressed.get_pixelv(p)
+				layer.set_pixelv(p, Color(c.r, c.g, c.b, 1.0))
+	return layer
+
+
+func _drop_specks(layer: Image) -> void:
+	var w := layer.get_width()
+	var seen := PackedByteArray()
+	seen.resize(w * layer.get_height())
+	for y in layer.get_height():
+		for x in w:
+			if seen[y * w + x] or layer.get_pixel(x, y).a < 0.5:
+				continue
+			var part: Array[Vector2i] = []
+			var todo: Array[Vector2i] = [Vector2i(x, y)]
+			while not todo.is_empty():
+				var p: Vector2i = todo.pop_back()
+				if p.x < 0 or p.y < 0 or p.x >= w or p.y >= layer.get_height() or seen[p.y * w + p.x] or layer.get_pixelv(p).a < 0.5:
+					continue
+				seen[p.y * w + p.x] = 1
+				part.append(p)
+				todo.append_array([p + Vector2i.RIGHT, p + Vector2i.LEFT, p + Vector2i.DOWN, p + Vector2i.UP])
+			if part.size() < MIN_SPECK:
+				for p in part:
+					layer.set_pixelv(p, Color(0, 0, 0, 0))
+
+
+func _legs_mid(frame: Image, used: Rect2i) -> float:
+	var lo := used.end.x
+	var hi := used.position.x
+	for y in range(used.end.y - used.size.y / 4, used.end.y):
+		for x in range(used.position.x, used.end.x):
+			if frame.get_pixel(x, y).a > 0.5:
+				lo = mini(lo, x)
+				hi = maxi(hi, x)
+	return (lo + hi) / 2.0 if hi >= lo else used.position.x + used.size.x / 2.0
+
+
+func _clear_white(img: Image) -> Image:
+	var w := img.get_width()
+	var h := img.get_height()
+	var seen := PackedByteArray()
+	seen.resize(w * h)
+	var stack: Array[Vector2i] = []
+	for x in w:
+		stack.append_array([Vector2i(x, 0), Vector2i(x, h - 1)])
+	for y in h:
+		stack.append_array([Vector2i(0, y), Vector2i(w - 1, y)])
+	while not stack.is_empty():
+		var p: Vector2i = stack.pop_back()
+		if p.x < 0 or p.y < 0 or p.x >= w or p.y >= h or seen[p.y * w + p.x]:
+			continue
+		seen[p.y * w + p.x] = 1
+		if not _white(img.get_pixel(p.x, p.y)):
+			continue
+		img.set_pixel(p.x, p.y, Color(0, 0, 0, 0))
+		stack.append_array([p + Vector2i.RIGHT, p + Vector2i.LEFT, p + Vector2i.DOWN, p + Vector2i.UP])
+	return img
+
+
+func _white(c: Color) -> bool:
+	return minf(c.r, minf(c.g, c.b)) >= 0.88 and maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b)) <= 0.08
+
+
+func _cell_rect(k: int, cell: Vector2i) -> Rect2i:
+	return Rect2i((k % COLS) * cell.x, (k / COLS) * cell.y, cell.x, cell.y)
+
+
+func _count(img: Image) -> int:
+	var n := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			if img.get_pixel(x, y).a > 0.5:
+				n += 1
+	return n
+
+
+func _load(path: String) -> Image:
+	var img := Image.load_from_file(path)
+	if img != null:
+		img.convert(Image.FORMAT_RGBA8)
+	return img

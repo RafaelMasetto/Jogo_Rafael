@@ -245,7 +245,11 @@ static func animations(c: Combatant) -> Dictionary:
 	var used := figure.get_used_rect()
 	# Each animation's frames: the layers fitted to that frame, the weapon and shield at its hands.
 	var anim_images := {}
+	var times := {}
 	for anim in anims:
+		if bool(anims[anim].get("gemini", false)):
+			continue  # step 25: Gemini's action clips are stacked below, each layer drawn for them
+		times[anim] = float(anims[anim]["time"])
 		var frames: Array = []
 		for i in int(anims[anim]["frames"]):
 			var img := _figure(c, set_id, info, anim, i)
@@ -256,16 +260,86 @@ static func animations(c: Combatant) -> Dictionary:
 			used = used.merge(img.get_used_rect())
 			frames.append(img)
 		anim_images[anim] = frames
+	# Step 25: the attack of their weapon's family and the death, when every part of them is drawn for it.
+	for pair in [["attack", attack_clip(c)], ["death", "death"]]:
+		var clip: String = pair[1]
+		if not bool(anims.get(clip, {}).get("gemini", false)):
+			continue
+		var frames := _action_frames(c, set_id, info, clip, int(anims[clip]["frames"]))
+		if frames.is_empty():
+			continue
+		for img in frames:
+			used = used.merge((img as Image).get_used_rect())
+		anim_images[pair[0]] = frames
+		times[pair[0]] = float(anims[clip]["time"])
 	var crop := _crop(used, info, figure.get_width())
 	var animated := {}
 	for anim in anim_images:
 		var cropped: Array = []
 		for img in anim_images[anim]:
 			cropped.append(img.get_region(crop))
-		animated[anim] = {"texture": _texture(_side_by_side(cropped)), "frames": cropped.size(),
-			"time": float(anims[anim]["time"])}
+		animated[anim] = {"texture": _texture(_side_by_side(cropped)), "frames": cropped.size(), "time": times[anim]}
 	_cache[key] = animated
 	return animated
+
+
+## Step 25: the action clip a person's blow plays, by the weapon in their right hand: a shot for bows and crossbows, a
+## thrust for spears and daggers, a two-handed swing for two-handed weapons, and a one-handed slash for the rest (and
+## for bare fists).
+static func attack_clip(c: Combatant) -> String:
+	var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
+	if bool(w.get("ranged", false)):
+		return "attack_shoot"
+	if ["spear", "dagger"].has(str(w.get("family", ""))):
+		return "attack_thrust"
+	if bool(w.get("two_handed", false)):
+		return "attack_heavy"
+	return "attack_slash"
+
+
+## Step 25: the frames of one of Gemini's action clips for this person (on the canvas with MARGIN, like _figure()'s):
+## the body, what they wear, their hair under their headwear, then their shield and weapon (in an attack; the fallen drop
+## theirs). [] when any of those has no frames in the clip yet, or they hold a second weapon (not drawn for it yet): the
+## battle then lunges or topples the standing figure as before.
+static func _action_frames(c: Combatant, set_id: String, info: Dictionary, clip: String, count: int) -> Array:
+	var parts: Array = [["bare", ""]]
+	var kind := _kind(c.race_id)
+	for slot in WORN_ORDER:
+		parts.append_array(set_layers(set_id, kind, slot, c.gear(slot)))
+	var looks: Array = info["hair"]
+	var hair := str(looks[posmod(c.hair_look, looks.size())]) if not looks.is_empty() else ""
+	if hair != "":
+		parts.append([hair, ""])
+	var head_parts := set_layers(set_id, kind, "head", c.gear("head"))
+	parts.append_array(head_parts)
+	if clip != "death":
+		if GameData.WEAPONS.has(c.gear("left_hand")):
+			return []
+		var shield_look := str(GameData.item(c.gear("left_hand")).get("look", ""))
+		if shield_look != "":
+			parts.append(["shield-" + shield_look, ""])
+		var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
+		if str(w.get("art", "")) != "":
+			parts.append(["weapon-" + str(w["art"]), str(w.get("art_tint", ""))])
+	for part in parts:
+		if not ResourceLoader.exists("%s%s/anim/%s/%s.png" % [DIR, set_id, clip, part[0]]):
+			return []
+	var size := Vector2i(int(info["canvas"][0]), int(info["canvas"][1])) + Vector2i(MARGIN, MARGIN) * 2
+	var frames: Array = []
+	for i in count:
+		var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+		var head: Image = null
+		if not head_parts.is_empty():
+			head = _layer(set_id, head_parts[0][0], head_parts[0][1], clip, i)
+		for part in parts:
+			var layer := _layer(set_id, part[0], part[1], clip, i)
+			if part[0] == hair and head != null and layer != null:
+				# Crests and ponytails would poke through the top of a hood or helmet.
+				layer = layer.duplicate()
+				layer.fill_rect(Rect2i(0, 0, layer.get_width(), head.get_used_rect().position.y + 1), Color(0, 0, 0, 0))
+			_stack(img, layer)
+		frames.append(img)
+	return frames
 
 
 ## The animations baked for a set (anim/anims.json, written by tools/import_animations.gd): name ->

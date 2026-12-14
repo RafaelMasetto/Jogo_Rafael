@@ -1419,6 +1419,8 @@ tools/cut_place.gd            cuts a painted picture (16:9, Gemini) to a 3:1 str
 tools/cut_places.ps1          runs it over every painting in art_source/gemini/places/ into
                               assets/illustrations/places/ (with -Set events, the event pictures into
                               assets/illustrations/events/); keeps each strip's height and the renamed tries
+tools/import_figure_actions.gd  bakes a paper-doll set's Gemini action sheets (bare, and one per layer, weapon or shield) into
+                              its attack and death clips (step 25)
 tools/sheet_layer.gd            the paper-doll experiment: the difference of two Gemini sheets (bare, and with one thing added)
                               as that thing's layer, frame by frame (art_source/gemini/figures_experiment.md)
 tools/cut_figure_sheet.gd      cuts a figure's Gemini sheet (or a layer of one) onto a paper-doll set's canvas, anchored by the legs
@@ -1559,7 +1561,11 @@ the look's still being the sheet's first frame, cut by `tools/cut_beast_sheet.gd
 and black wolves and the warg are replaced). A figure with an **attack** clip plays it instead of the lunge (the blow lands on its middle
 frame), and one with a **death** clip plays it and lies on its last frame instead of toppling over (`BattleUnit.lunge()`,
 `play_death()`); a shooter with one plays it before its missile flies (`play_shot()`: the spitting spider); the others lunge,
-shoot and topple as before. A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
+shoot and topple as before. **People** (step 25): a paper-doll set may have Gemini's action clips (`attack_slash`,
+`attack_thrust`, `attack_heavy`, `attack_shoot`, `death`, painted as "the same sheet with only X added" and baked by
+`tools/import_figure_actions.gd` from `art_source/gemini/figures/<set>/`); a person plays their weapon's blow
+(`Paperdoll.attack_clip()`) and their death when every part of them is painted for it, so far the human man in gambeson,
+wool trousers, leather boots and helmet with the first hair look, a short sword, spear, greatsword or bow and a wooden shield. A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
 cached); portraits and the Company screen use the still picture. The animations' frames share one size, cropped
 around all of them, and stand on the feet like the still picture. Known flaws, small at battle size: a bare arm
 swings out of the sleeve in the human woman's recoil, and a flash of bare leg shows where the elf woman's legs

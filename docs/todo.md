@@ -17,9 +17,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   for rules), sliced in nine by `UIFrame`; titles, headings and the game's name in Grenze Gotisch (the owner's pick); the
   crest on the main menu. **23d is done too** (no new save version): dire wolves and spitting spiders in the late packs and
   broods; the dire wolf in three looks; every beast animated from Gemini sheets (idle, run, bite, flinch, death; the
-  owner's idea, and now the rule for beasts and monsters, CLAUDE.md). **The paper-doll experiment is done** (art_source/gemini/figures_experiment.md):
-  Gemini keeps a sheet's poses when asked to add one thing, so a weapon or a coat is the difference of two sheets, turning
-  with the body through slashes, thrusts and falls; step 25 proposes doing it for every set (some 750 sheets). **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
+  owner's idea, and now the rule for beasts and monsters, CLAUDE.md). **Step 25 started** (the people animated from Gemini):
+  **25a is done**: the human man in gambeson, trousers, boots and helmet, with the first hair look, slashes with a short
+  sword, thrusts with a spear, swings a greatsword, shoots a bow (a wooden shield on his arm) and dies with his own frames.
+  **Next: 25b**, the rest of the human man (his other armour, hair looks, weapons, shields), then the other sets: about 40
+  sheets each, in both Gemini accounts (the owner: their limits reset every few hours). **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
@@ -215,6 +217,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 25a: the human man's attacks and death, painted in Gemini** (2026-12-14, no new save version):
+  - His bare body as an actions sheet (a one-handed slash, a thrust, a two-handed swing, a bow shot, a death), then ten
+    edits of it, "the same sheet with only X added": gambeson, wool trousers, leather boots, helmet, the first hair look,
+    short sword, spear, greatsword, short bow, wooden shield. Both Gemini accounts, two chats at a time; every sheet kept at
+    the first try (`art_source/gemini/figures/human_male/`, `figures_prompts.md`).
+  - `tools/import_figure_actions.gd` takes each edit's difference from the bare sheet as that thing's frames (a finer
+    tolerance and holes filled for what is worn, specks dropped, a row kept only when it really carries the thing: a quarter
+    of the busiest row's pixels, half for weapons and shields), cuts every frame onto the set's canvas anchored by the legs,
+    and writes strips `anim/<clip>/<layer>.png` for the clips `attack_slash`, `attack_thrust`, `attack_heavy`,
+    `attack_shoot` and `death` (marked `"gemini"` in `anims.json`, beside PixelLab's idle, walk and hit).
+  - `Paperdoll.animations()` gives a person an **attack** (their weapon's family: `Paperdoll.attack_clip()`, a shot for bows
+    and crossbows, a thrust for spears and daggers, a two-handed swing for two-handed weapons, a slash for the rest and bare
+    fists) and a **death**, stacked from every part they show (body, worn layers, hair under their headwear, shield and
+    weapon in the attack; the fallen drop theirs), when every part has frames in the clip; otherwise (chainmail, another
+    hair look, two weapons...) the battle lunges and topples them as before. The battle already plays a figure's own attack
+    and death (23d). Tinted stand-ins (leather armour drawn as a tinted gambeson...) take the gambeson's frames tinted.
+  - Tests: the progression test (each family's clip; the human man's Gemini clips; a man in gambeson and helmet with sword
+    and shield, spear, greatsword or bow gets a 6-frame attack and death the size of his idle's; an unpainted hair look or
+    two weapons keep the old motion; Gemini clips left out of the every-layer-has-a-strip checks).
 - **Step 23d: the late beasts** (2026-12-14, no new save version):
   - The **dire wolf** (`dire_wolf`, level 7-9, 72-86 Health, 24 natural armor, a pack leader): a wolf as tall at the shoulder
     as a man's chest, rust and soot with an ash-grey mane, a broken spear shaft in its shoulder; its Dire bite crushes
@@ -2223,8 +2244,15 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       cut by `tools/cut_ui_frames.gd` and sliced in nine by `UIFrame`;
     - ~~**24c. The battle's HUD, the map's bars, the main menu and a title font**~~ Done (see *Done*): Grenze Gotisch for
       titles, headings and the game's name; the crest on the main menu; the map's bottom bar in a thinner oak strip.
-25. **The people animated from Gemini** (proposed, the owner's idea of 2026-12-14; the experiment is done, see
-    `art_source/gemini/figures_experiment.md`): a paper-doll set's bare body painted as an actions sheet (slash, thrust, the
-    bow's draw, a fall...), then each piece of gear and each weapon as "the same sheet with only X added", the difference
-    being X's frames; the battle plays attack and death clips for people, each layer stacked. About 50 sheets a set, 15 sets:
-    weeks at Gemini's daily limits, set by set, the human man first. Not started: the owner's call.
+25. **The people animated from Gemini** (the owner's idea of 2026-12-14; the experiment: `art_source/gemini/figures_experiment.md`;
+    the prompts: `figures_prompts.md`): a paper-doll set's bare body painted as an actions sheet (a slash, a thrust, a
+    two-handed swing, a bow shot, a death), then each piece of gear and each weapon as "the same sheet with only X added",
+    the difference being X's frames; a person plays their weapon's blow and their death when all of them is painted. About 50
+    sheets a set, 15 sets, at Gemini's limits (both accounts). Parts:
+    - ~~**25a. The human man's actions, and the game playing them**~~ Done (see *Done*): his actions sheet and ten edits
+      (gambeson, wool trousers, leather boots, helmet, one hair look, short sword, spear, greatsword, short bow, wooden
+      shield);
+    - **25b. The rest of the human man**: his other worn layers (chainmail, leather and plate armour, leggings, chausses,
+      hobnailed boots, closed helmet, hood), his seven other hair looks, every other weapon picture and shield; a crossbow
+      row if the bow's pose looks wrong for it;
+    - **25c and on. The other sets**, one at a time (the human woman, the dwarves, elves, winged, orcs, goblins, the undead).

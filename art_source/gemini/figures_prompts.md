@@ -1,0 +1,55 @@
+# The people's actions: Gemini prompts (step 25)
+
+How it works (the experiment, `figures_experiment.md`): Gemini paints a paper-doll set's **bare body** as an actions sheet,
+then, for each piece of gear and each weapon, **the same sheet with only that thing added**. The difference of the two
+sheets is the thing's own frames (`tools/sheet_layer.gd`), cut onto the set's canvas (`tools/cut_figure_sheet.gd`) and baked
+as the set's attack and death clips (`tools/import_figure_actions.gd`). Idle, walk and hit stay PixelLab's, fitted as before.
+
+Both of the owner's Gemini accounts (Claude in Chrome; set thinking on High in each new chat). The owner: the limits reset
+every few hours.
+
+## Where the sheets go
+
+`art_source/gemini/figures/<set>/`: `actions_bare.png`, then one per thing, named after its layer or weapon:
+`top-gambeson.png`, `head-helmet.png`, `hair-hair-1-short-beard.png`, `weapon-short_sword.png`, `shield-wooden.png`...
+
+## The bare actions sheet (attach the set's `refs/<set>_bare.png`)
+
+> Create an image, 16:9: a sprite sheet of pixel-art animation frames for a 2D tactical game, of the figure in the attached
+> picture, exactly as drawn there [the set's body: "a bald, stocky man with tanned skin wearing only a dark grey
+> loincloth"], crisp pixel art with a dark outline. Flat pure white background, exactly 6 columns and 5 rows of equal cells,
+> one frame in each, every frame the same size, no shadow, no ground, no text, no grid lines. In every frame he is seen
+> exactly as in the attached picture: a three-quarter view from slightly above, his body turned towards the lower right, the
+> same size, his feet on the same ground line in every cell of a row. His hands close on nothing, as if gripping.
+> Row 1, a one-handed slash: right fist raised high, wound back, swung down and forward, follow through, recover, stand.
+> Row 2, a one-handed thrust: right fist drawn back at the hip, then driven straight forward to the lower right, and back.
+> Row 3, a two-handed swing: both fists together on one grip, raised over the right shoulder, swung down hard across, follow
+> through low, recover, stand.
+> Row 4, a bow shot: left fist held out to the lower right as if holding a bow, right hand draws back to the cheek, holds,
+> releases, lowers.
+> Row 5, a death: struck, staggering back, falling, landing on his back, lying still (6 frames).
+
+## An edit (attach the bare actions sheet, and a picture of the thing when there is one)
+
+> Edit the attached sprite sheet, a new image, 16:9: keep everything exactly as it is, the same 30 frames, the same cells,
+> the same figure in the same poses pixel for pixel, the same size and position in every cell. Add only one thing: [the
+> thing], [where: in every frame / only in rows N]. Change nothing else.
+
+- Worn things (trousers, boots, body armour, helmets, hair): in every frame, following the body.
+- Weapons: only in the rows that use them (a one-handed sword, axe or mace in row 1; a spear or dagger in row 2; a two-handed
+  weapon in row 3; a bow in the left fist in row 4, its string drawn by the right; a crossbow held at the shoulder in row 4).
+  Not in the death row: the battle drops the fallen's weapon beside them.
+- Shields: on the left forearm in rows 1 and 2.
+
+## Painted so far
+
+**The human man, step 25a (2026-12-14)**: `human_male/actions_bare.png` (the personal account), then ten edits, each kept at
+the first try, five in each account, two chats at a time: `top-gambeson`, `bottoms-wool-trousers`, `shoes-leather-boots`,
+`head-helmet`, `hair-hair-1-short-beard` (personal, Hydrogen on High), `weapon-short_sword`, `weapon-spear`,
+`weapon-greatsword`, `weapon-shortbow`, `shield-wooden` (school, Neon on High). Each edit had the bare sheet attached again
+(so it never builds on another edit) and the thing's own picture (`refs/`). Baked by `tools/import_figure_actions.gd`;
+what the game draws: `human_male_clips_in_game.png`.
+
+**Left for the human man (25b)**: his other worn layers (`bottoms-leather-leggings`, `bottoms-mail-chausses`,
+`shoes-hobnailed-boots`, `top-chainmail`, `top-leather-armor`, `top-plate-armor`, `head-closed-helmet`, `head-hood`), the
+seven other hair looks, the other weapons' pictures (`assets/units/weapons/`) and shields.

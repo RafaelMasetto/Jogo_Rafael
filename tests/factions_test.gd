@@ -3,6 +3,7 @@ extends Node
 ## - every faction builds its warbands at every tier, with the right races, gear and looks;
 ## - the undead never waver or flee; goblins dodge free attacks; maces and fangs pierce armor;
 ## - beasts never drop items; faction gear never shows up in markets; enemy races never in taverns;
+## - step 23a: the campaign's stages bring stronger warbands and lairs, and the new enemies;
 ## - lairs are placed where they belong, send out warbands (never more than their cap),
 ##   can be destroyed or held after a retreat, and come back in saves (old saves get lairs too).
 ##
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_test_lair_spawning()
 	_test_lair_battles()
 	_test_saves()
+	_test_campaign_stages()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -393,3 +395,67 @@ func _test_saves() -> void:
 	broken["lairs"] = [{"kind": "dragon_lair", "cell": [3, 3], "garrison": ["raider"]}, {"kind": "goblin_den", "cell": [5, 5], "garrison": []}]
 	var c := WorldState.from_dict(broken)
 	_check(c != null and c.lairs.is_empty(), "broken lairs are dropped")
+
+
+# ------------------------------------------------------------------ step 23a: the campaign's stages
+
+func _test_campaign_stages() -> void:
+	_check(GameData.MAX_TIER == 5 and EnemyParty.TIER_NAMES.size() == 6 and GameData.TIER_LEVELS.size() == 6,
+		"six strengths, Weak to Legendary, each with its levels")
+	for faction in GameData.FACTIONS:
+		_check((GameData.FACTIONS[faction]["tiers"] as Array).size() == GameData.MAX_TIER + 1, "%s has a warband for every strength" % faction)
+	# Every people faction brings a new chief in the late tiers, and new fighters in the middle ones.
+	var late_chiefs := {"bandits": "robber_baron", "orcs": "orc_warchief", "goblins": "goblin_overseer", "undead": "barrow_king"}
+	for faction in late_chiefs:
+		for tier in [4, 5]:
+			var army := GameData.roll_army(faction, tier, _rng)
+			_check(army.has(late_chiefs[faction]), "%s: a %s leads a %s warband" % [faction, late_chiefs[faction], EnemyParty.TIER_NAMES[tier]])
+		_check(GameData.KITS[late_chiefs[faction]].get("leader", false), "%s is a chief" % late_chiefs[faction])
+		_check(not GameData.roll_army(faction, 1, _rng).has(late_chiefs[faction]), "%s: no %s in a Medium warband" % [faction, late_chiefs[faction]])
+	for kit_id in ["bandit_brute", "deserter", "bandit_crossbowman", "orc_bloodrager", "orc_ironback", "goblin_cutthroat",
+			"goblin_sharpshooter", "skeleton_archer", "grave_legionary", "draugr_champion"]:
+		var found := false
+		for faction in GameData.FACTIONS:
+			for tier in GameData.FACTIONS[faction]["tiers"]:
+				for entry in tier:
+					if (entry is Array and entry[0] == kit_id) or (entry is String and entry == kit_id):
+						found = true
+		_check(found, "%s fights in some warband" % kit_id)
+	# Chiefs of the late campaign come stronger than the ones before them.
+	var baron := Combatant.create("robber_baron", _rng, true, "human", 5)
+	var chief := Combatant.create("raider_chief", _rng, true, "human", 3)
+	_check(baron.level > chief.level and baron.total_armor() > chief.total_armor(), "a robber baron outranks a raider chief (lv %d against %d)" % [baron.level, chief.level])
+	# The stages: by the days or by Glory, whichever comes first.
+	_check(WorldState.stage(1.0, 0) == 0 and WorldState.stage(29.0, 0) == 0, "the first month is the early days")
+	_check(WorldState.stage(30.0, 0) == 1 and WorldState.stage(70.0, 0) == 2, "hard times on day 30, dark times on day 70")
+	_check(WorldState.stage(5.0, int(Glory.TIERS[Glory.ON_THE_ROADS][0])) == 1, "a company Known on the roads brings hard times sooner")
+	_check(WorldState.stage(5.0, int(Glory.TIERS[Glory.IN_THE_HALLS][0])) == 2, "a company Sung in the halls brings dark times sooner")
+	_check(WorldState.stage_name(2) == "Dark times" and WorldState.stage_tip(1.0, 0).contains("day 30"), "the stage has a name and a tooltip")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var early := {}
+	var late := {}
+	for i in 200:
+		early[WorldState.band_tier(0, 5.0, rng)] = true
+		late[WorldState.band_tier(2, 80.0, rng)] = true
+	_check(early.keys().all(func(t): return t <= 1), "the first days bring only weak and medium warbands (%s)" % [early.keys()])
+	_check(late.has(5) and late.has(4) and late.keys().all(func(t): return t >= 2), "dark times bring deadly and legendary warbands (%s)" % [late.keys()])
+	# Lairs grow with the stage, never past the strongest, never with the company at the door.
+	var w := _world("large", 4321)
+	w.player_pos = Vector2(-10000, -10000)
+	var before := {}
+	for lair in w.lairs:
+		before[lair.id] = lair.tier
+	w.update_spawns(80.0, rng, 0)
+	w.update_spawns(80.1, rng, 0)
+	var grew := true
+	for lair in w.lairs:
+		if before.has(lair.id) and lair.tier != mini(GameData.MAX_TIER, int(Lair.KINDS[lair.kind]["tier"]) + 2):
+			grew = false
+	_check(grew, "in dark times every lair's garrison is two strengths above its kind's")
+	_check(w.lairs.all(func(l): return l.garrison.size() >= GameData.roll_army(l.faction(), int(Lair.KINDS[l.kind]["tier"]), rng).size()),
+		"a grown garrison is no smaller")
+	# Glory opens the late targets.
+	_check(Glory.max_target_tier(int(Glory.TIERS[Glory.IN_THE_HALLS][0]), "town") == 4, "Sung in the halls: deadly targets")
+	_check(Glory.max_target_tier(int(Glory.TIERS[Glory.LEGEND][0]), "town") == 5, "A legend: legendary targets")
+	_check(Glory.max_target_tier(0, "town") == 2 and Glory.max_target_tier(int(Glory.TIERS[Glory.ON_THE_ROADS][0]), "village") == 3, "the early caps are unchanged")

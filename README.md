@@ -236,7 +236,7 @@ or just open `project.godot` in an installed Godot 4.7.
   dangerous ones and for bounties). Seven tiers, by how far the company's song has travelled (step 22d): Nameless,
   Talked of in taverns (25), Known on the roads (75), Named in the markets (175), Sung in the halls (350), Sung at court
   (650), A legend (1100). Each tier pays +8% more on contracts; very strong targets are offered from *Known on the roads*
-  on; castles deal only with companies *Sung in the halls* (their very strong targets need *Sung at court*); from *Named
+  on, deadly ones from *Sung in the halls* and legendary ones to *A legend* (step 23a; castles: deadly from *Sung at court*); castles deal only with companies *Sung in the halls* (their very strong targets need *Sung at court*); from *Named
   in the markets* on, taverns offer more recruits who come with experience. The tier shows in the top bar, the company window and the Glory and
   relations window (`H`), and the journal tells each new tier.
   The company starts in a city or town of the Heartlands.
@@ -758,8 +758,17 @@ AP taken back.
 
 ### Enemies
 
-Each faction has its own warbands, from weak (tier 0) to very strong (tier 3), and its own chief.
-Stronger warbands are bigger, bring their chief and come with better gear more often.
+Each faction has its own warbands, from weak (tier 0) to very strong (tier 3), then deadly (4) and legendary (5) in the
+late campaign (step 23a), and its own chief. Stronger warbands are bigger, bring their chief and come with better gear more
+often (`Battle.GEAR_UPGRADE_CHANCE`: none, 20%, 40%, 60%, 75%, 90%).
+
+**The campaign's three stages** (step 23a, `WorldState.stage`): *Early days*, *Hard times* and *Dark times*. A stage
+comes with the days or with the company's Glory, whichever is first: Hard times from day 30 or *Known on the roads*, Dark
+times from day 70 or *Sung in the halls*. New warbands are rolled from the stage's strengths (`STAGE_BAND_TIERS`: the
+early days keep the old rule, weak or medium for ten days, then medium or strong; Hard times medium to very strong; Dark
+times strong to legendary, mostly very strong and deadly), and every lair's garrison grows a strength in Hard times and
+another in Dark times (`STAGE_LAIR_GROWTH`; rolled again, never while the company stands at its door; a lair's bands stay
+a strength below it). The top bar's day says on hover which stage it is, what it brings and when the next comes.
 
 **No two enemies are alike** (step 13a). Every fighter of a kit (enemies and allies) is rolled like a recruit: each
 stat inside a range, with two traits and Prowess, then grown to the kit's level, each level up spent on what the
@@ -771,7 +780,7 @@ with lower ranges, so that on average every kit is as strong as its old fixed nu
 the averages next to them). The old sellsword kits (swordsman, spearman, archer), left for the tests and the main
 menu, stay at level 1. The table is `GameData.KITS` (`"background"`, `"stats"`, `"level"`, `"focus"`). Since step 18h
 the people of a strong warband are more seasoned: those of a tier 2 warband are born a level above their kit's, those of
-a tier 3 two (`GameData.TIER_LEVELS`; beasts not, who learn no skills), so the stronger warbands bring the trees' skills
+a tier 3 two, tier 4 three and tier 5 four (`GameData.TIER_LEVELS`; beasts not, who learn no skills), so the stronger warbands bring the trees' skills
 and actions into the fight. Some of those with a one-handed weapon, no shield and a skill point carry a second weapon in
 the left hand (`GameData.KIT_TWO_WEAPONS_CHANCE`, 35%; one of their kit's weapons, or another of their own), and their
 first point goes to *One in each hand*, the skill that allows it. Their
@@ -790,12 +799,12 @@ and how many blows it holds (step 19e).
 
 | Faction | Who fights | What to expect |
 |---|---|---|
-| Bandits | raiders (axe, club, cleaver, war hammer or flail), raider archers (bow or crossbow), the raider chief | the old warbands; the chief knows the war cry |
-| Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points) |
-| Goblins | goblin sneaks (shiv, spear or sickle), goblin archers, the goblin boss | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
-| Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
-| Wolves | wolves, the warg (pack leader) | fast packs that surround you |
-| Giant spiders | giant spiders, the broodmother | their fangs **pierce** armor |
+| Bandits | raiders (axe, club, cleaver, war hammer or flail), raider archers (bow or crossbow), the raider chief; from strong warbands on **brutes** (two-handed axe or greatsword), **deserters** (spear and often a shield, scale coat), **crossbowmen**; leading the deadly and legendary ones the **robber baron** (broadsword, coat of plates, reinforced shield, level 7-9) | the old warbands; the chiefs know the war cry |
+| Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord; **whelps** (young, unarmored) in the strong bands, **bloodragers** (war axe, lots of Health, no guard) and **ironbacks** (coat of plates and a reinforced shield) later; the **orc warchief** (war axe, plate, level 8-10) leads the deadly and legendary | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points) |
+| Goblins | goblin sneaks (shiv, spear or sickle), goblin archers, the goblin boss; **cutthroats** (very quick, hard to hit) from very strong gangs on, **sharpshooters** (crossbow) and the **goblin overseer** (war spear, scale coat, level 7-9) in the late ones | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
+| Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord; **skeleton archers** from strong hosts on, **grave legionaries** (spear, shield and scale); **draugr champions** (greatsword, plate) and the **barrow king** (flanged mace or greatsword, plate, level 8-10) in the late ones | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
+| Wolves | wolves, the warg (pack leader; three or four in the late packs) | fast packs that surround you |
+| Giant spiders | giant spiders, the broodmother (two in the late broods) | their fangs **pierce** armor |
 
 - Orcs, goblins and the undead drop their weapons as loot (never sold in markets): orc cleaver and axe,
   spiked club, horn bow, goblin shiv, spear, sickle and bow, rusted sword, barrow spear, bearded axe (splits shields)
@@ -1801,7 +1810,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--map-zoom=Z`: the world map starts at zoom Z (`0.5`, `1` or `2`; `0.5` shows much more of the map)
 - `--map-focus=X,Y`: the world map camera starts on that cell and stays there (to capture the far north or south)
 - `--enemies=FACTION[:TIER]`: (standalone battle) fights that faction (`bandits`, `orcs`, `goblins`, `undead`,
-  `wolves`, `spiders`) at that strength (0 to 3; default 2)
+  `wolves`, `spiders`) at that strength (0 to 5; default 2)
 - `--allies[=CLASS,CLASS...]`: (standalone battle) allies fight beside the company (`militia`,
   `militia_archer`, `man_at_arms`, or any kit; default two militia and a militia archer)
 - `--skills=ID,ID...`: (standalone battle) everyone in the company knows these skills, to try them:

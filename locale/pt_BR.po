@@ -10955,3 +10955,214 @@ msgstr "Grande demais para uma janela nesta tela (%s): escolha Tela cheia para j
 
 msgid "The window's size, in windowed mode; sizes too big for this screen are greyed out. Fit to screen: as big as the screen allows."
 msgstr "O tamanho da janela, no modo janela; tamanhos grandes demais para esta tela ficam apagados. Ajustar à tela: o maior que a tela permite."
+
+# Step 23a: the campaign's stages and the enemies of the middle and late campaign.
+
+msgid "Brute"
+msgstr "Bruto"
+
+msgid "Brutes"
+msgstr "Brutos"
+
+msgid "The biggest of the gang, with the biggest axe. Hits like a falling tree and guards like one."
+msgstr "O maior do bando, com o maior machado. Bate como uma árvore caindo e se defende como uma."
+
+msgid "Deserter"
+msgstr "Desertor"
+
+msgid "Deserters"
+msgstr "Desertores"
+
+msgid "Ran from a lord's army with its spear and its drill. Holds a line better than any bandit."
+msgstr "Fugiu do exército de um senhor com a lança e o treino. Segura uma linha melhor que qualquer bandido."
+
+msgid "Crossbowman"
+msgstr "Besteiro"
+
+msgid "Crossbowmen"
+msgstr "Besteiros"
+
+msgid "A stolen crossbow and the patience to use it. Slow to load, and a bolt goes through mail."
+msgstr "Uma besta roubada e a paciência para usá-la. Lenta para carregar, e um virote atravessa a cota de malha."
+
+msgid "Robber Baron"
+msgstr "Barão Salteador"
+
+msgid "Robber Barons"
+msgstr "Barões Salteadores"
+
+msgid "A fallen knight who rules the roads of a whole region. Fine steel, a heavy coat and a hundred debts."
+msgstr "Um cavaleiro caído que domina as estradas de uma região inteira. Aço fino, uma couraça pesada e cem dívidas."
+
+msgid "Orc Whelp"
+msgstr "Orc Filhote"
+
+msgid "Orc Whelps"
+msgstr "Orcs Filhotes"
+
+msgid "Too young for a tusk-name and eager to earn one. Strong already, but wild and easy to read."
+msgstr "Jovem demais para um nome de presa, e ansioso por ganhar um. Já é forte, mas selvagem e fácil de prever."
+
+msgid "Orc Bloodrager"
+msgstr "Orc Fúria-de-Sangue"
+
+msgid "Orc Bloodragers"
+msgstr "Orcs Fúria-de-Sangue"
+
+msgid "Fights with a two-handed axe and no thought of guarding. Every wound only makes it angrier."
+msgstr "Luta com um machado de duas mãos e nenhuma ideia de defesa. Cada ferida só o deixa mais furioso."
+
+msgid "Orc Ironback"
+msgstr "Orc Costas-de-Ferro"
+
+msgid "Orc Ironbacks"
+msgstr "Orcs Costas-de-Ferro"
+
+msgid "Wears iron plates hammered from a whole village's pots, and a door of a shield. Almost nothing gets through."
+msgstr "Veste placas de ferro marteladas das panelas de uma aldeia inteira, e um escudo do tamanho de uma porta. Quase nada passa."
+
+msgid "Orc Warchief"
+msgstr "Orc Chefe de Guerra"
+
+msgid "Orc Warchiefs"
+msgstr "Orcs Chefes de Guerra"
+
+msgid "Leads many warbands, not one. Its plate was a knight's, and so was the knight's horse, once."
+msgstr "Comanda muitos bandos de guerra, não um. Sua armadura de placas era de um cavaleiro, e o cavalo do cavaleiro também, um dia."
+
+msgid "Goblin Cutthroat"
+msgstr "Goblin Degolador"
+
+msgid "Goblin Cutthroats"
+msgstr "Goblins Degoladores"
+
+msgid "Quick even for a goblin, and always behind someone. Goes for the back and the throat."
+msgstr "Rápido até para um goblin, e sempre atrás de alguém. Vai nas costas e na garganta."
+
+msgid "Goblin Sharpshooter"
+msgstr "Goblin Atirador"
+
+msgid "Goblin Sharpshooters"
+msgstr "Goblins Atiradores"
+
+msgid "A crossbow nearly as big as itself, braced on a rock. Rarely misses, and laughs when it hits."
+msgstr "Uma besta quase do seu tamanho, apoiada numa pedra. Raramente erra, e ri quando acerta."
+
+msgid "Goblin Overseer"
+msgstr "Goblin Capataz"
+
+msgid "Goblin Overseers"
+msgstr "Goblins Capatazes"
+
+msgid "Rules a warren of hundreds from a heap of stolen gear. Cunning, cruel and well armored."
+msgstr "Governa uma toca de centenas do alto de um monte de equipamento roubado. Astuto, cruel e bem armado."
+
+msgid "Skeleton Archer"
+msgstr "Esqueleto Arqueiro"
+
+msgid "Skeleton Archers"
+msgstr "Esqueletos Arqueiros"
+
+msgid "Still draws the bow it was buried with. Its arrows fly true; its own ribs let arrows through."
+msgstr "Ainda puxa o arco com que foi enterrado. Suas flechas voam certeiras; suas costelas deixam as flechas passar."
+
+msgid "Grave Legionary"
+msgstr "Legionário da Cova"
+
+msgid "Grave Legionaries"
+msgstr "Legionários da Cova"
+
+msgid "A soldier of an empire nobody remembers, still in rank, still with its scale and its shield."
+msgstr "Um soldado de um império de que ninguém se lembra, ainda em fileira, ainda com sua cota de escamas e seu escudo."
+
+msgid "Draugr Champion"
+msgstr "Campeão Draugr"
+
+msgid "Draugr Champions"
+msgstr "Campeões Draugar"
+
+msgid "Was a king's champion in life, and was buried with the sword. Huge, cold and tireless."
+msgstr "Foi o campeão de um rei em vida, e foi enterrado com a espada. Enorme, frio e incansável."
+
+msgid "Barrow King"
+msgstr "Rei do Túmulo"
+
+msgid "Barrow Kings"
+msgstr "Reis do Túmulo"
+
+msgid "Sat a throne under the hill for a thousand years, and has woken. The dead march at its word."
+msgstr "Ocupou um trono sob a colina por mil anos, e despertou. Os mortos marcham à sua palavra."
+
+msgid "Deadly"
+msgstr "Mortal"
+
+msgid "Legendary"
+msgstr "Lendário"
+
+msgid "Early days"
+msgstr "Primeiros dias"
+
+msgid "Hard times"
+msgstr "Tempos difíceis"
+
+msgid "Dark times"
+msgstr "Tempos sombrios"
+
+msgid "The land's danger: %s."
+msgstr "O perigo da terra: %s."
+
+msgid "Early days: weak to strong warbands roam. Hard times: strong and very strong ones too, and the lairs' garrisons grow. Dark times: deadly and legendary warbands, led by robber barons, warchiefs, overseers and barrow kings."
+msgstr "Primeiros dias: bandos de fracos a fortes vagam pela terra. Tempos difíceis: também fortes e muito fortes, e as guarnições dos covis crescem. Tempos sombrios: bandos mortais e lendários, liderados por barões salteadores, chefes de guerra, capatazes e reis do túmulo."
+
+msgid "%s come on day %d, or sooner when the company is %s."
+msgstr "%s chegam no dia %d, ou antes se a companhia for %s."
+
+msgid "legendary targets"
+msgstr "alvos lendários"
+
+msgid "deadly targets"
+msgstr "alvos mortais"
+
+msgctxt "female"
+msgid "Brute"
+msgstr "Bruta"
+
+msgctxt "female"
+msgid "Deserter"
+msgstr "Desertora"
+
+msgctxt "female"
+msgid "Crossbowwoman"
+msgstr "Besteira"
+
+msgctxt "female"
+msgid "Robber Baroness"
+msgstr "Baronesa Salteadora"
+
+msgctxt "female"
+msgid "Orc Whelp"
+msgstr "Orc Filhote"
+
+msgctxt "female"
+msgid "Orc Bloodrager"
+msgstr "Orc Fúria-de-Sangue"
+
+msgctxt "female"
+msgid "Orc Ironback"
+msgstr "Orc Costas-de-Ferro"
+
+msgctxt "female"
+msgid "Orc Warchief"
+msgstr "Orc Chefe de Guerra"
+
+msgctxt "female"
+msgid "Goblin Cutthroat"
+msgstr "Goblin Degoladora"
+
+msgctxt "female"
+msgid "Goblin Sharpshooter"
+msgstr "Goblin Atiradora"
+
+msgctxt "female"
+msgid "Goblin Overseer"
+msgstr "Goblin Capataz"

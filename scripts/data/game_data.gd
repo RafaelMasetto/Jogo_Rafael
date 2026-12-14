@@ -648,6 +648,50 @@ const KITS := {
 		"loot": 80, "leader": true, "skills": ["war_cry"],
 		"look": {"mask": true, "plume": true},
 	},
+	# Step 23a: the bandits of the middle and late campaign (strong warbands and up).
+	"bandit_brute": {
+		"title": "Brute", "plural": "Brutes", "background": "reaver",
+		"desc": "The biggest of the gang, with the biggest axe. Hits like a falling tree and guards like one.",
+		"right_hand": "woodcutter_axe", "weapons": ["woodcutter_axe", "woodcutter_axe", "war_axe", "greatsword"],
+		"chest": "leather_armor", "head": "helmet",
+		"level": [2, 3],
+		"stats": {"max_hp": [44, 54], "melee_skill": [52, 60], "melee_defense": [0, 4], "ranged_defense": [2, 6],
+			"initiative": [84, 96], "resolve": [40, 50]},
+		"loot": 30,
+		"look": {"mask": true},
+	},
+	"deserter": {
+		"title": "Deserter", "plural": "Deserters", "background": "border_veteran",
+		"desc": "Ran from a lord's army with its spear and its drill. Holds a line better than any bandit.",
+		"right_hand": "spear", "weapons": ["spear", "spear", "war_spear", "sword"],
+		"chest": "scale_coat", "head": "helmet", "shield_chance": 0.6,
+		"level": [2, 4],
+		"stats": {"max_hp": [36, 44], "melee_skill": [56, 64], "melee_defense": [10, 16], "ranged_defense": [8, 14],
+			"initiative": [96, 108], "resolve": [38, 48]},
+		"loot": 35,
+		"look": {},
+	},
+	"bandit_crossbowman": {
+		"title": "Crossbowman", "title_female": "Crossbowwoman", "plural": "Crossbowmen", "background": "reaver",
+		"desc": "A stolen crossbow and the patience to use it. Slow to load, and a bolt goes through mail.",
+		"right_hand": "crossbow", "chest": "gambeson", "head": "helmet",
+		"level": [2, 3],
+		"stats": {"max_hp": [28, 36], "melee_skill": [34, 42], "ranged_skill": [56, 64], "melee_defense": [2, 8],
+			"ranged_defense": [8, 14], "initiative": [92, 104], "resolve": [32, 40]},
+		"loot": 30,
+		"look": {"mask": true},
+	},
+	"robber_baron": {
+		"title": "Robber Baron", "title_female": "Robber Baroness", "plural": "Robber Barons", "background": "reaver",
+		"desc": "A fallen knight who rules the roads of a whole region. Fine steel, a heavy coat and a hundred debts.",
+		"right_hand": "broadsword", "chest": "coat_of_plates", "head": "closed_helmet", "left_hand": "reinforced_shield",
+		"accessory": "bronze_medallion",
+		"level": [7, 9],
+		"stats": {"max_hp": [46, 56], "melee_skill": [58, 64], "melee_defense": [10, 14], "ranged_defense": [14, 20],
+			"resolve": [50, 60]},
+		"loot": 200, "leader": true, "skills": ["war_cry"],
+		"look": {"plume": true},
+	},
 	# ---- Allies: they fight beside the company, driven by the AI, and are never hired (see Allies).
 	# Settlements' militia are townsfolk with a spear or a bow; castles send their men-at-arms.
 	"militia": {
@@ -758,6 +802,48 @@ const KITS := {
 		"look": {"plume": true},
 	},
 	# ---- Goblins: fast and weak, but many.
+	# Step 23a: the orcs of the early and late campaign.
+	"orc_whelp": {
+		"title": "Orc Whelp", "plural": "Orc Whelps", "race": "orc",
+		"desc": "Too young for a tusk-name and eager to earn one. Strong already, but wild and easy to read.",
+		"right_hand": "spiked_club", "weapons": ["spiked_club", "spiked_club", "orc_cleaver"],
+		"chest": "", "head": "",
+		"stats": {"max_hp": [34, 42], "melee_skill": [44, 52], "ranged_skill": [10, 20], "melee_defense": [0, 4],
+			"ranged_defense": [0, 4], "initiative": [92, 104], "resolve": [30, 40]},
+		"loot": 8,
+		"look": {},
+	},
+	"orc_bloodrager": {
+		"title": "Orc Bloodrager", "plural": "Orc Bloodragers", "race": "orc",
+		"desc": "Fights with a two-handed axe and no thought of guarding. Every wound only makes it angrier.",
+		"right_hand": "war_axe", "chest": "leather_armor", "head": "",
+		"level": [3, 4],
+		"stats": {"max_hp": [60, 72], "melee_skill": [56, 64], "ranged_skill": [10, 20], "melee_defense": [0, 4],
+			"ranged_defense": [0, 4], "initiative": [96, 110], "resolve": [60, 70]},
+		"loot": 40,
+		"look": {},
+	},
+	"orc_ironback": {
+		"title": "Orc Ironback", "plural": "Orc Ironbacks", "race": "orc",
+		"desc": "Wears iron plates hammered from a whole village's pots, and a door of a shield. Almost nothing gets through.",
+		"right_hand": "orc_cleaver", "weapons": ["orc_cleaver", "spiked_club"],
+		"chest": "coat_of_plates", "head": "closed_helmet", "left_hand": "reinforced_shield",
+		"level": [4, 5],
+		"stats": {"max_hp": [56, 66], "melee_skill": [54, 62], "ranged_skill": [10, 20], "melee_defense": [10, 16],
+			"ranged_defense": [10, 16], "initiative": [80, 92], "resolve": [60, 70]},
+		"loot": 60,
+		"look": {},
+	},
+	"orc_warchief": {
+		"title": "Orc Warchief", "plural": "Orc Warchiefs", "race": "orc",
+		"desc": "Leads many warbands, not one. Its plate was a knight's, and so was the knight's horse, once.",
+		"right_hand": "war_axe", "chest": "plate_armor", "head": "closed_helmet", "accessory": "bone_amulet",
+		"level": [8, 10],
+		"stats": {"max_hp": [66, 78], "melee_skill": [60, 66], "ranged_skill": [10, 20], "melee_defense": [8, 12],
+			"ranged_defense": [10, 14], "initiative": [94, 106], "resolve": [70, 80]},
+		"loot": 240, "leader": true, "skills": ["war_cry"],
+		"look": {},
+	},
 	"goblin_skirmisher": {
 		"title": "Goblin Sneak", "plural": "Goblin Sneaks", "race": "goblin",
 		"right_hand": "goblin_shiv", "weapons": ["goblin_shiv", "goblin_shiv", "goblin_spear", "goblin_sickle"],
@@ -784,6 +870,38 @@ const KITS := {
 		"stats": {"max_hp": [24, 32], "melee_skill": [50, 56], "ranged_skill": [26, 34], "melee_defense": [6, 10],
 			"ranged_defense": [13, 17], "initiative": [108, 122], "resolve": [40, 50]},
 		"loot": 50, "leader": true, "skills": ["war_cry"],
+		"look": {},
+	},
+	# Step 23a: the goblins of the middle and late campaign.
+	"goblin_cutthroat": {
+		"title": "Goblin Cutthroat", "plural": "Goblin Cutthroats", "race": "goblin",
+		"desc": "Quick even for a goblin, and always behind someone. Goes for the back and the throat.",
+		"right_hand": "goblin_shiv", "weapons": ["goblin_shiv", "goblin_sickle", "dagger"],
+		"chest": "leather_armor", "head": "hood",
+		"level": [2, 4],
+		"stats": {"max_hp": [22, 28], "melee_skill": [52, 60], "ranged_skill": [26, 34], "melee_defense": [16, 22],
+			"ranged_defense": [14, 20], "initiative": [124, 140], "resolve": [28, 36]},
+		"loot": 20,
+		"look": {},
+	},
+	"goblin_sharpshooter": {
+		"title": "Goblin Sharpshooter", "plural": "Goblin Sharpshooters", "race": "goblin",
+		"desc": "A crossbow nearly as big as itself, braced on a rock. Rarely misses, and laughs when it hits.",
+		"right_hand": "crossbow", "chest": "leather_armor", "head": "helmet",
+		"level": [3, 4],
+		"stats": {"max_hp": [20, 26], "melee_skill": [26, 34], "ranged_skill": [60, 68], "melee_defense": [8, 12],
+			"ranged_defense": [16, 22], "initiative": [110, 124], "resolve": [26, 34]},
+		"loot": 30,
+		"look": {},
+	},
+	"goblin_overseer": {
+		"title": "Goblin Overseer", "plural": "Goblin Overseers", "race": "goblin",
+		"desc": "Rules a warren of hundreds from a heap of stolen gear. Cunning, cruel and well armored.",
+		"right_hand": "war_spear", "chest": "scale_coat", "head": "closed_helmet", "accessory": "silver_ring",
+		"level": [7, 9],
+		"stats": {"max_hp": [30, 38], "melee_skill": [54, 60], "ranged_skill": [30, 40], "melee_defense": [12, 16],
+			"ranged_defense": [16, 22], "initiative": [114, 128], "resolve": [50, 60]},
+		"loot": 160, "leader": true, "skills": ["war_cry"],
 		"look": {},
 	},
 	# ---- Undead: fearless (they never waver or flee). Arrows pass through bones.
@@ -814,6 +932,49 @@ const KITS := {
 		"endurance": [100, 100], "stats": {"max_hp": [54, 66], "melee_skill": [60, 66], "ranged_skill": [12, 18], "melee_defense": [6, 10],
 			"ranged_defense": [13, 17], "initiative": [90, 106], "resolve": [100, 100]},
 		"loot": 120, "leader": true,
+		"look": {},
+	},
+	# Step 23a: the undead of the middle and late campaign.
+	"skeleton_archer": {
+		"title": "Skeleton Archer", "plural": "Skeleton Archers", "race": "skeleton",
+		"desc": "Still draws the bow it was buried with. Its arrows fly true; its own ribs let arrows through.",
+		"right_hand": "bow", "chest": "", "head": "",
+		"level": [1, 2],
+		"endurance": [100, 100], "stats": {"max_hp": [22, 28], "melee_skill": [30, 38], "ranged_skill": [48, 56], "melee_defense": [4, 8],
+			"ranged_defense": [22, 28], "initiative": [84, 98], "resolve": [100, 100]},
+		"loot": 8,
+		"look": {},
+	},
+	"grave_legionary": {
+		"title": "Grave Legionary", "plural": "Grave Legionaries", "race": "skeleton",
+		"desc": "A soldier of an empire nobody remembers, still in rank, still with its scale and its shield.",
+		"right_hand": "old_spear", "weapons": ["old_spear", "old_spear", "rusted_sword"],
+		"chest": "scale_coat", "head": "helmet", "left_hand": "wooden_shield",
+		"level": [2, 3],
+		"endurance": [100, 100], "stats": {"max_hp": [28, 34], "melee_skill": [52, 60], "ranged_skill": [8, 12], "melee_defense": [12, 16],
+			"ranged_defense": [24, 30], "initiative": [82, 96], "resolve": [100, 100]},
+		"loot": 20,
+		"look": {},
+	},
+	"draugr_champion": {
+		"title": "Draugr Champion", "plural": "Draugr Champions", "race": "draugr",
+		"desc": "Was a king's champion in life, and was buried with the sword. Huge, cold and tireless.",
+		"right_hand": "greatsword", "chest": "plate_armor", "head": "closed_helmet",
+		"level": [4, 6],
+		"endurance": [100, 100], "stats": {"max_hp": [60, 70], "melee_skill": [62, 70], "ranged_skill": [12, 18], "melee_defense": [8, 12],
+			"ranged_defense": [10, 14], "initiative": [86, 100], "resolve": [100, 100]},
+		"loot": 90,
+		"look": {},
+	},
+	"barrow_king": {
+		"title": "Barrow King", "title_female": "Barrow Queen", "plural": "Barrow Kings", "race": "draugr",
+		"desc": "Sat a throne under the hill for a thousand years, and has woken. The dead march at its word.",
+		"right_hand": "flanged_mace", "weapons": ["flanged_mace", "greatsword"],
+		"chest": "plate_armor", "head": "closed_helmet", "left_hand": "reinforced_shield", "accessory": "bronze_medallion",
+		"level": [8, 10],
+		"endurance": [100, 100], "stats": {"max_hp": [70, 82], "melee_skill": [62, 68], "ranged_skill": [12, 18], "melee_defense": [8, 12],
+			"ranged_defense": [16, 20], "initiative": [92, 108], "resolve": [100, 100]},
+		"loot": 260, "leader": true,
 		"look": {},
 	},
 	# ---- Beasts: natural weapons, no gear and no items to loot (only pelts and trophies: "loot").
@@ -862,7 +1023,7 @@ const KITS := {
 
 # ---------------------------------------------------------------- enemy factions
 
-## Enemy factions. "tiers": the warband of each strength (0 weak … 3 very strong; the lairs'
+## Enemy factions. "tiers": the warband of each strength (0 weak … 3 very strong, 4 deadly, 5 legendary; the lairs'
 ## garrisons are one tier above the bands they send out). Each entry is a class id; a
 ## [class, chance] pair is there only with that chance. "leader": the class whose look is the token
 ## on the map. "band": the warband's name ("%s" = the leader's name, when it has one).
@@ -873,8 +1034,10 @@ const FACTIONS := {
 		"tiers": [
 			["raider", "raider", ["raider_archer", 0.5], ["raider", 0.5]],
 			["raider", "raider", "raider", "raider_archer", ["raider_archer", 0.5]],
-			["raider_chief", "raider", "raider", "raider", "raider_archer", "raider_archer", ["raider", 0.5]],
-			["raider_chief", "raider", "raider", "raider", "raider", "raider", "raider_archer", "raider_archer", "raider_archer"],
+			["raider_chief", "raider", "raider", "raider", "raider_archer", "raider_archer", ["bandit_brute", 0.5]],
+			["raider_chief", "bandit_brute", "raider", "raider", "raider", "deserter", "raider_archer", "raider_archer", "bandit_crossbowman"],
+			["robber_baron", "deserter", "deserter", "bandit_brute", "bandit_brute", "raider", "raider", "bandit_crossbowman", "bandit_crossbowman", "raider_archer"],
+			["robber_baron", "raider_chief", "deserter", "deserter", "deserter", "bandit_brute", "bandit_brute", "raider", "bandit_crossbowman", "bandit_crossbowman", "bandit_crossbowman"],
 		],
 	},
 	"orcs": {
@@ -882,8 +1045,10 @@ const FACTIONS := {
 		"tiers": [
 			["orc_warrior", "orc_warrior", ["orc_archer", 0.4]],
 			["orc_warrior", "orc_warrior", "orc_warrior", "orc_archer"],
-			["orc_warlord", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", ["orc_archer", 0.5]],
-			["orc_warlord", "orc_warrior", "orc_warrior", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", "orc_archer"],
+			["orc_warlord", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", ["orc_archer", 0.5], ["orc_whelp", 0.5]],
+			["orc_warlord", "orc_bloodrager", "orc_warrior", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", "orc_archer", "orc_whelp"],
+			["orc_warchief", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", "orc_archer", "orc_whelp"],
+			["orc_warchief", "orc_warlord", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", "orc_archer"],
 		],
 	},
 	"goblins": {
@@ -892,7 +1057,9 @@ const FACTIONS := {
 			["goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", ["goblin_archer", 0.6]],
 			["goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_archer", "goblin_archer"],
 			["goblin_boss", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_archer", "goblin_archer", ["goblin_skirmisher", 0.5]],
-			["goblin_boss", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_archer", "goblin_archer", "goblin_archer"],
+			["goblin_boss", "goblin_cutthroat", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_archer", "goblin_archer", "goblin_archer"],
+			["goblin_overseer", "goblin_boss", "goblin_cutthroat", "goblin_cutthroat", "goblin_cutthroat", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_sharpshooter", "goblin_sharpshooter", "goblin_archer", "goblin_archer"],
+			["goblin_overseer", "goblin_boss", "goblin_boss", "goblin_cutthroat", "goblin_cutthroat", "goblin_cutthroat", "goblin_cutthroat", "goblin_skirmisher", "goblin_skirmisher", "goblin_sharpshooter", "goblin_sharpshooter", "goblin_sharpshooter", "goblin_archer"],
 		],
 	},
 	"undead": {
@@ -900,8 +1067,10 @@ const FACTIONS := {
 		"tiers": [
 			["skeleton", "skeleton", "skeleton"],
 			["skeleton", "skeleton", "skeleton", "skeleton", ["draugr", 0.5]],
-			["draugr", "draugr", "skeleton", "skeleton", "skeleton", "skeleton"],
-			["draugr_lord", "draugr", "draugr", "skeleton", "skeleton", "skeleton", "skeleton", "skeleton"],
+			["draugr", "draugr", "skeleton", "skeleton", "skeleton", "skeleton_archer"],
+			["draugr_lord", "draugr", "draugr", "grave_legionary", "skeleton", "skeleton", "skeleton", "skeleton_archer"],
+			["barrow_king", "draugr_champion", "draugr", "draugr", "grave_legionary", "grave_legionary", "skeleton", "skeleton", "skeleton_archer", "skeleton_archer"],
+			["barrow_king", "draugr_lord", "draugr_champion", "draugr_champion", "draugr", "draugr", "grave_legionary", "grave_legionary", "skeleton", "skeleton", "skeleton_archer", "skeleton_archer"],
 		],
 	},
 	"wolves": {
@@ -911,6 +1080,8 @@ const FACTIONS := {
 			["wolf", "wolf", "wolf", "wolf", ["wolf", 0.5]],
 			["warg", "wolf", "wolf", "wolf", "wolf"],
 			["warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],
+			["warg", "warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],
+			["warg", "warg", "warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf", "wolf"],
 		],
 	},
 	"spiders": {
@@ -920,14 +1091,16 @@ const FACTIONS := {
 			["giant_spider", "giant_spider", "giant_spider"],
 			["spider_broodmother", "giant_spider", "giant_spider", ["giant_spider", 0.5]],
 			["spider_broodmother", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
+			["spider_broodmother", "spider_broodmother", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
+			["spider_broodmother", "spider_broodmother", "giant_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
 		],
 	},
 }
-## Strongest warband tier (lair garrisons).
-const MAX_TIER := 3
+## Strongest warband tier (step 23a: 4 Deadly and 5 Legendary, the late campaign's; see WorldState.stage).
+const MAX_TIER := 5
 ## Step 18h: levels an enemy of a warband of each tier is born above its kit's "level" (people only: beasts learn no
 ## skills), so the stronger warbands bring the skills and actions of the trees into their fights.
-const TIER_LEVELS := [0, 0, 1, 2]
+const TIER_LEVELS := [0, 0, 1, 2, 3, 4]
 ## Step 18h: the chance that an enemy (or ally) of a kit, with a one-handed weapon, no shield and a skill point, carries a
 ## second weapon in the left hand; its first point then goes to One in each hand, the skill that allows it.
 const KIT_TWO_WEAPONS_CHANCE := 0.35

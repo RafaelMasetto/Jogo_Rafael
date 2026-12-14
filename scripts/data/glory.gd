@@ -11,6 +11,7 @@ const ON_THE_ROADS := 2
 const IN_THE_MARKETS := 3
 const IN_THE_HALLS := 4
 const AT_COURT := 5
+const LEGEND := 6
 
 ## Contract pay grows this much with each tier (Talked of in taverns +8%, A legend +48%).
 const PAY_PER_TIER := 0.08
@@ -56,7 +57,12 @@ static func max_target_tier(points: int, settlement_kind: String) -> int:
 	if settlement_kind == "castle":
 		if t < IN_THE_HALLS:
 			return -1
-		return 3 if t >= AT_COURT else 2
+		return 5 if t >= LEGEND else (4 if t >= AT_COURT else 2)
+	# Step 23a: deadly targets from Sung in the halls, legendary ones for A legend.
+	if t >= LEGEND:
+		return 5
+	if t >= IN_THE_HALLS:
+		return 4
 	return 3 if t >= ON_THE_ROADS else 2
 
 
@@ -87,7 +93,12 @@ static func tier_text(t: int) -> String:
 	var parts: Array = []
 	if t > 0:
 		parts.append(Loc.t("contracts pay +%d%%") % roundi(PAY_PER_TIER * t * 100))
-	parts.append(Loc.t("very strong targets") if t >= ON_THE_ROADS else Loc.t("targets up to strong"))
+	if t >= LEGEND:
+		parts.append(Loc.t("legendary targets"))
+	elif t >= IN_THE_HALLS:
+		parts.append(Loc.t("deadly targets"))
+	else:
+		parts.append(Loc.t("very strong targets") if t >= ON_THE_ROADS else Loc.t("targets up to strong"))
 	if t >= AT_COURT:
 		parts.append(Loc.t("castles offer all their work"))
 	elif t >= IN_THE_HALLS:

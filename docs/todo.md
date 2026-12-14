@@ -7,6 +7,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
+- **Now: steps 23 and 24** (2026-12-14, the owner's ask before play-testing: more content from early to late game, and
+  an interface of our own), at the end of this list, under *Content and look*. **23a is done** (no new save version): the
+  campaign's three stages, Deadly and Legendary warbands, lairs that grow, fourteen new enemy kits. **Next: 23b**, the
+  late game's gear. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
+  level 8 or so; whether Hard times on day 30 comes too soon; the stage in the top bar's day tooltip.
 - **Last finished:** step 15e, the rest of the forty (2026-12-10: batch 4's eighteen events, folklore and the rest;
   the game has fifty-two events; no new save version, the last is 28, from 15d); before it 15d, chains.
 - **Also finished:** the owner's bug list of 2026-12-10 (see *Done*, *Fixes*): bows out of the two-handed
@@ -198,6 +203,24 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23a: the campaign's stages and the late enemies** (2026-12-14, no new save version; the owner's ask for more content
+  from early to late game):
+  - `WorldState.stage`: *Early days*, *Hard times* (day 30 or *Known on the roads*) and *Dark times* (day 70 or *Sung in the
+    halls*). New warbands roll their strength from the stage (`STAGE_BAND_TIERS`; the early days keep the old rule), and
+    lairs' garrisons grow a strength in each later stage (`_grow_lairs`, never with the company at the door). The top bar's
+    day tells the stage, what it brings and when the next comes (`stage_tip`).
+  - Two more strengths, *Deadly* and *Legendary* (`MAX_TIER` 5): every faction has their warbands (10 to 13 fighters), their
+    people born three and four levels up, gear upgraded 75% and 90% of the time. Glory opens them as contract targets
+    (*Sung in the halls* deadly, *A legend* legendary; castles deadly from *Sung at court*).
+  - Fourteen new kits, all on the figures we have: bandit **brutes**, **deserters**, **crossbowmen** and the **robber
+    baron**; orc **whelps**, **bloodragers**, **ironbacks** and the **warchief**; goblin **cutthroats**, **sharpshooters**
+    and the **overseer**; **skeleton archers**, **grave legionaries**, **draugr champions** and the **barrow king**. The
+    middle ones join the strong and very strong warbands (a chance of one, or one in place of a raider), so those change a
+    little; weak and medium ones are as before. Wolves and spiders bring more wargs and broodmothers.
+  - Tests: the factions test's `_test_campaign_stages` (the strengths, the late chiefs, every new kit in some warband, the
+    stages by days and Glory, band strengths per stage, lairs growing, Glory's caps); the world and contracts tests take the
+    six strengths and the castles' new caps. Window shots `tip_day` (new: the day's tooltip with the stage) and `tip_glory`
+    at 16:9 and 1366x768, both languages: they fit.
 - **Fix: Full HD and 4K in the Options** (2026-12-14, the owner's question during play: "the game does not support 4K
   and Full HD?"). It did, in fullscreen, but the Options hid every window size too big for the screen, so a 1080p screen
   listed nothing past 1600x900. Now the Fullscreen button names the screen's resolution, 3840x2160 joins the window
@@ -2050,3 +2073,32 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     Order: before step 18's code (the owner, 2026-12-11), so its branches are written for the new
     backgrounds). Later, a second step makes one core system play differently (height and the air, a company of
     many races with bonds and grudges, or magic early).
+
+## Content and look
+*The owner's ask of 2026-12-14, before play-testing: more content from the early to the middle to the late game (more
+enemies, weapons and armor), and an interface of our own (the current one is too bland).*
+
+23. **The campaign's three stages**: the world used to stop growing on day 10 (bands of strong at most, lairs of very
+    strong), and the best gear was in reach early. Parts:
+    - ~~**23a. The stages and the late enemies**~~ Done (see *Done*): Early days, Hard times and Dark times, by the days or
+      by Glory; two more strengths (Deadly, Legendary); lairs that grow; four new kits per people faction (fighters of the
+      middle game and a late chief each), no new art;
+    - **23b. The gear of the late game**: a masterwork step for every weapon family (a knight's sword, a glaive or a
+      bardiche, a Dane axe, a war bow, an arbalest, a morning star, a rondel dagger), the heavy pieces still missing (a
+      great helm, plate greaves and sabatons, a heater and a tower shield), two or three accessories more; markets stock by
+      the settlement's size and the stage, the late warbands wear and drop them. Pictures borrowed first (as the
+      woodcutter's axe), PixelLab later;
+    - **23c. Named pieces**: a handful of unique items with a name and a story (the deadly and legendary lairs' hoards,
+      one each, and the late chiefs);
+    - **23d. Beasts of the late game** with their own looks (PixelLab, a line each in the creatures' design sheet first):
+      a dire wolf, a spitting spider, so the late packs are not just more of the same;
+    - **23e. Balance**: `tools/balance_runs.ps1` against strengths 4 and 5 with a company of level 8 to 11, and the prices of
+      23b against a late campaign's wages.
+24. **The interface's own look** (the owner, 2026-12-14: "way too bland"). Parts:
+    - **24a. A theme in code**: carved-wood windows with brass corners and an inner bevel, a title plate on every window,
+      buttons with depth (raised, hovered, pressed), a parchment look for the windows of words (journal, events, letters),
+      section headers with a rule, the bars (Health, armor, fatigue) framed; one `UIStyle` change that every window takes;
+    - **24b. Painted frames and ornaments**: Gemini prompts in `art_source/gemini/ui_frames_prompts.md` (a window frame
+      to slice in nine, a title banner, a button plate, corner pieces, a divider), cut and snapped like the icons; a display
+      font for titles (free, chosen with the owner);
+    - **24c. The battle's HUD and the map's bars** in the new look, and the main menu.

@@ -519,7 +519,7 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		_pay_wages(d)
 		_come_back(d)
 	if world != null:
-		world.update_spawns(time_days, rng)
+		world.update_spawns(time_days, rng, glory)
 	if day() > old_day:
 		if world != null:
 			_check_contracts()

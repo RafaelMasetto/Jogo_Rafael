@@ -95,7 +95,7 @@ func update_status() -> void:
 	_state_label.text = state
 	# Step 21c: the top bar explains itself.
 	_gold_label.tooltip_text = Glossary.tip("gold") + "\n" + tr("Wages: %d gold per day") % Game.total_wages()
-	_time_label.tooltip_text = tr("Time passes only while the company travels or camps: wounds heal and gear mends with it, wages fall due and contracts run out.")
+	_time_label.tooltip_text = tr("Time passes only while the company travels or camps: wounds heal and gear mends with it, wages fall due and contracts run out.") + "\n\n" + WorldState.stage_tip(Game.time_days, Game.glory)  # step 23a
 	if map.camping:
 		_state_label.tooltip_text = tr("In camp: time passes, the wounded heal and the gear mends faster than on the road. R breaks camp.")
 	elif moving:
@@ -898,6 +898,7 @@ func _build_top_bar() -> void:
 	row.add_child(_gold_label)
 	row.add_child(VSeparator.new())
 	_time_label = UIStyle.label("", 16)
+	_time_label.name = "DayLabel"  # step 23a: --show-tip
 	row.add_child(_time_label)
 	row.add_child(VSeparator.new())
 	_state_label = UIStyle.label("", 15, UIStyle.MUTED)

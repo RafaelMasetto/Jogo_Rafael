@@ -2122,7 +2122,7 @@ func _test_glory_tiers() -> void:
 		and is_equal_approx(Glory.pay_factor(1100), 1.48), "each tier pays +8%")
 	_check(Glory.max_target_tier(0, "town") == 2 and Glory.max_target_tier(75, "town") == 3, "very strong targets from Known on the roads on")
 	_check(Glory.max_target_tier(175, "castle") == -1 and Glory.max_target_tier(350, "castle") == 2
-		and Glory.max_target_tier(650, "castle") == 3, "castles: Sung in the halls for work, Sung at court for their best")
+		and Glory.max_target_tier(650, "castle") == 4 and Glory.max_target_tier(1100, "castle") == 5, "castles: Sung in the halls for work, Sung at court for deadly targets, A legend for legendary ones (23a)")
 	_check(Glory.extra_recruits(75) == 0 and Glory.extra_recruits(175) == 1 and Glory.extra_recruits(650) == 2, "more recruits from Named in the markets on")
 	_check(Glory.recruit_xp(75) == 0 and Glory.recruit_xp(175) == 150 and Glory.recruit_xp(1100) == 600, "and better ones")
 

@@ -39,6 +39,18 @@ const LAIR_GAP := 7.0
 const LAIR_PLAYER_GAP := 12.0
 ## Warbands that roam without a lair (bandits, lone wolf packs): at least this many.
 const MIN_FREE_PARTIES := 3
+## Step 23a: the campaign's three stages (early, middle, late). A stage comes with the days or with the company's
+## Glory, whichever is first: the middle from day STAGE_DAYS[1] or Known on the roads, the late from day
+## STAGE_DAYS[2] or Sung in the halls. The warbands that roam grow with it, and so do the lairs' garrisons.
+const STAGE_DAYS := [0.0, 30.0, 70.0]
+const STAGE_GLORY := [0, Glory.ON_THE_ROADS, Glory.IN_THE_HALLS]
+const STAGE_NAMES := ["Early days", "Hard times", "Dark times"]
+## The strengths a new warband rolls from in each stage (one entry picked at random). The first stage keeps the
+## old rule: Weak or Medium in the first EARLY_EASY_DAYS days, then Medium or Strong.
+const EARLY_EASY_DAYS := 10.0
+const STAGE_BAND_TIERS := [[1, 2], [1, 2, 2, 3], [2, 3, 3, 4, 4, 5]]
+## How many tiers a lair's garrison has grown over its kind's own in each stage.
+const STAGE_LAIR_GROWTH := [0, 1, 2]
 
 var width := LEGACY_SIZE.x
 var height := LEGACY_SIZE.y
@@ -370,8 +382,10 @@ func bands_of(lair: Lair) -> int:
 
 ## Every so often new warbands show up (stronger as the days go by): lairs send out their own,
 ## free bandits and wolf packs wander in, and new lairs appear where old ones were destroyed.
-func update_spawns(time_days: float, rng: RandomNumberGenerator) -> void:
-	var tier := rng.randi_range(0, 1) if time_days < 10.0 else rng.randi_range(1, 2)
+func update_spawns(time_days: float, rng: RandomNumberGenerator, glory := 0) -> void:
+	var now := stage(time_days, glory)
+	var tier := band_tier(now, time_days, rng)
+	_grow_lairs(now)
 	for lair in lairs:
 		if time_days < lair.next_band_day or parties.size() >= party_target():
 			continue
@@ -394,6 +408,56 @@ func update_spawns(time_days: float, rng: RandomNumberGenerator) -> void:
 	if parties.size() >= party_target() and free >= MIN_FREE_PARTIES:
 		return
 	spawn_party(rng, tier, _free_faction(rng))
+
+
+## Step 23a: the campaign's stage (0 early, 1 middle, 2 late) on this day for a company this famous.
+static func stage(time_days: float, glory: int) -> int:
+	var fame := Glory.tier(glory)
+	var found := 0
+	for i in STAGE_DAYS.size():
+		if time_days >= float(STAGE_DAYS[i]) or fame >= int(STAGE_GLORY[i]):
+			found = i
+	return found
+
+
+static func stage_name(s: int) -> String:
+	return Loc.t(STAGE_NAMES[clampi(s, 0, STAGE_NAMES.size() - 1)])
+
+
+## What each stage brings, and when the next comes, for the tooltips (the top bar's day).
+static func stage_tip(time_days: float, glory: int) -> String:
+	var s := stage(time_days, glory)
+	var lines: Array = [Loc.t("The land's danger: %s.") % stage_name(s)]
+	lines.append(Loc.t("Early days: weak to strong warbands roam. Hard times: strong and very strong ones too, and the lairs' garrisons grow. Dark times: deadly and legendary warbands, led by robber barons, warchiefs, overseers and barrow kings."))
+	if s + 1 < STAGE_DAYS.size():
+		lines.append(Loc.t("%s come on day %d, or sooner when the company is %s.") % [stage_name(s + 1), int(STAGE_DAYS[s + 1]), Loc.t(Glory.TIERS[int(STAGE_GLORY[s + 1])][1])])
+	return "\n".join(lines)
+
+
+## The strength of a new warband in this stage.
+static func band_tier(s: int, time_days: float, rng: RandomNumberGenerator) -> int:
+	if s == 0 and time_days < EARLY_EASY_DAYS:
+		return rng.randi_range(0, 1)
+	var choices: Array = STAGE_BAND_TIERS[clampi(s, 0, STAGE_BAND_TIERS.size() - 1)]
+	return int(choices[rng.randi() % choices.size()])
+
+
+## The strength a lair of this kind holds in this stage.
+static func lair_tier(kind: String, s: int) -> int:
+	return mini(GameData.MAX_TIER, int(Lair.KINDS[kind]["tier"]) + int(STAGE_LAIR_GROWTH[clampi(s, 0, STAGE_LAIR_GROWTH.size() - 1)]))
+
+
+## A lair behind its stage takes in fighters: its garrison is rolled again a tier stronger (never while the company
+## stands at its door).
+func _grow_lairs(s: int) -> void:
+	for lair in lairs:
+		var want := lair_tier(lair.kind, s)
+		if lair.tier >= want or Vector2(lair.cell).distance_to(player_pos / TILE) < 6.0:
+			continue
+		lair.tier += 1
+		var dice := RandomNumberGenerator.new()
+		dice.seed = hash([lair.id, lair.tier])
+		lair.garrison = GameData.roll_army(lair.faction(), lair.tier, dice)
 
 
 # ------------------------------------------------------------------ lairs

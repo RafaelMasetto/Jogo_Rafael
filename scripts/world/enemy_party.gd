@@ -11,7 +11,7 @@ const DETECT_RANGE := 6.0    # in tiles
 const GIVE_UP_RANGE := 10.0
 const WANDER_SPEED := 9.0    # open-field tiles per day
 const CHASE_SPEED := 16.0    # the company moves 18: it can escape, barely
-const TIER_NAMES := ["Weak", "Medium", "Strong", "Very strong"]
+const TIER_NAMES := ["Weak", "Medium", "Strong", "Very strong", "Deadly", "Legendary"]
 
 var id := 0
 var display_name := ""

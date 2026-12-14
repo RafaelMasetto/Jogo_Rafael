@@ -195,7 +195,7 @@ func _ready() -> void:
 
 
 ## Chance that each piece of an enemy's gear comes upgraded, by the warband's strength.
-const GEAR_UPGRADE_CHANCE := [0.0, 0.2, 0.4, 0.6]
+const GEAR_UPGRADE_CHANCE := [0.0, 0.2, 0.4, 0.6, 0.75, 0.9]
 
 
 ## The standalone battle's company: a recruit of each background, of the race in the same place of "races".

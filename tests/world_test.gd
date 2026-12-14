@@ -199,7 +199,7 @@ func _test_world_tips() -> void:
 	_check(MarketView.company_compare("axe").split("\n").size() == 1, "the same weapon: one line, both names")
 	var town: Town = w.towns[0]
 	_check(MarketView.price_tip(town, "axe", true).contains(str(int(GameData.item("axe")["price"]))), "a price says the item's worth")
-	_check(WorldMap.strength_line(2).begins_with("Strength 3 of 4"), "a warband's strength in numbers")
+	_check(WorldMap.strength_line(2).begins_with("Strength 3 of 6"), "a warband's strength in numbers")
 	_check(ContractTypes.TYPES.keys().all(func(k): return ContractTypes.type_desc(k) != ""), "every kind of contract says what it asks")
 	Game.company = kept_company
 	Game.world = kept_world

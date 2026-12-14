@@ -4339,7 +4339,9 @@ func _shield_wound(u: BattleUnit, target: BattleUnit, dmg: int) -> void:
 
 func _shoot_arrow(from: BattleUnit, to: BattleUnit) -> void:
 	var arrow := Sprite2D.new()
-	arrow.texture = PixelArt.arrow_texture()
+	# Step 23d: a weapon may fly something else (the spitting spider's venom).
+	var missile := str(from.data.weapon().get("missile", ""))
+	arrow.texture = PixelArt.spit_texture() if missile == "spit" else PixelArt.arrow_texture()
 	arrow.scale = Vector2(3, 3)
 	var start := from.position + Vector2(0, -44)
 	var finish := to.position + Vector2(0, -40)

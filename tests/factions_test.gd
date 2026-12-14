@@ -33,6 +33,7 @@ func _ready() -> void:
 	_test_campaign_stages()
 	_test_late_gear()
 	_test_named_pieces()
+	_test_late_beasts()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -605,3 +606,34 @@ func _test_named_pieces() -> void:
 	c.set_gear("chest", "gilded_hauberk")
 	c.set_gear("head", "crown_helm_of_hrafn")
 	_check(PixelArt.unit_texture(c, GameData.TEAM_ENEMY) != null, "a figure in the gilded hauberk and the crown-helm")
+
+# ------------------------------------------------------------------ step 23d: the late beasts
+
+func _test_late_beasts() -> void:
+	# Only the deadly and legendary packs and broods bring them.
+	for tier in GameData.MAX_TIER + 1:
+		var wolves: Array = EnemyParty.create(1, tier, _rng, "wolves").army
+		var spiders: Array = EnemyParty.create(1, tier, _rng, "spiders").army
+		var late := tier >= 4
+		_check(wolves.has("dire_wolf") == late, "a tier %d wolf pack %s dire wolves" % [tier, "has" if late else "has no"])
+		_check(spiders.has("spitting_spider") == late, "a tier %d brood %s spitting spiders" % [tier, "has" if late else "has no"])
+	# Each has a look of its own, bigger for the dire wolf than for the warg.
+	var dire := Combatant.create("dire_wolf", _rng, true)
+	var warg := Combatant.create("warg", _rng, true)
+	_check(dire.look_id == "wolf_dire" and dire.display_name == "Dire wolf", "a dire wolf looks and is named like one")
+	_check(PixelArt.unit_texture(dire, GameData.TEAM_ENEMY).get_height() > PixelArt.unit_texture(warg, GameData.TEAM_ENEMY).get_height(),
+		"a dire wolf stands taller than a warg")
+	_check(dire.max_hp > warg.max_hp and GameData.WEAPONS["dire_bite"]["max_dmg"] > GameData.WEAPONS["warg_bite"]["max_dmg"],
+		"... and is stronger, with a harder bite")
+	# The spitting spider spits from afar, a glob of venom rather than an arrow.
+	var spit := Combatant.create("spitting_spider", _rng, true)
+	_check(spit.look_id == "spider_spitting" and spit.gear("right_hand") == "acid_spit", "a spitting spider has its look and its venom")
+	_check(spit.action_ids().has("spit") and not spit.action_ids().has("bite") and not spit.action_ids().has("shoot"),
+		"... its attack is a spit")
+	_check(GameData.WEAPONS["acid_spit"]["ranged"] and spit.max_range() == 4 and spit.min_range() == 1, "... from 1 to 4 tiles")
+	_check(PixelArt.spit_texture() != null and GameData.WEAPONS["acid_spit"].get("missile", "") == "spit", "... flying a glob of venom")
+	var b := _make_battle()
+	var spider := _add_unit(b, "spitting_spider", GameData.TEAM_ENEMY, Vector2i(3, 3))
+	var merc := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(6, 3))
+	_check(b.reaches(spider, merc.cell, spider.cell), "a spitting spider reaches a mercenary 3 tiles away")
+	_check(not b.reaches(merc, spider.cell, merc.cell), "... who must close in to strike back")

@@ -15,7 +15,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **Step 24 is done** (24a to 24c, no new save version): the interface painted in Gemini, the company's kit (a war-chest lid
   for the windows, a plaque for titles, brass-bound leather buttons, a ledger page for the journal and events, an iron strap
   for rules), sliced in nine by `UIFrame`; titles, headings and the game's name in Grenze Gotisch (the owner's pick); the
-  crest on the main menu. **Next: 23d**, the late beasts (PixelLab), then 23e, balance. Worth a look in play: the new look at 1366x768 and in a 1080p
+  crest on the main menu. **23d is done too** (no new save version): dire wolves and spitting spiders in the late packs and
+  broods. **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
+  play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
   level 8 or so; whether Hard times on day 30 comes too soon; the stage in the top bar's day tooltip.
@@ -210,6 +212,22 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23d: the late beasts** (2026-12-14, no new save version):
+  - The **dire wolf** (`dire_wolf`, level 7-9, 72-86 Health, 24 natural armor, a pack leader): a wolf as tall at the shoulder
+    as a man's chest, rust and soot with an ash-grey mane, a broken spear shaft in its shoulder; its Dire bite crushes
+    (blunt, 18-27). One in each deadly wolf pack, two in each legendary one.
+  - The **spitting spider** (`spitting_spider`, level 5-7, Aim 56-64): bone-white on long legs, its venom sacs showing
+    through the abdomen. Its Acid spit is a ranged natural weapon (1 to 4 tiles, 11-17, ignores 3 points of armor) with an
+    action of its own, Spit, and flies a glob of venom (`PixelArt.spit_texture()`, the weapon's `"missile"`) instead of an
+    arrow. Two in each deadly brood, three in each legendary one.
+  - Their lines first in the creatures' design sheet (`art_source/gemini/event_pictures_prompts.md`), unlike every other
+    beast. Drawn in PixelLab as one picture each facing right (Pixflux, 1 generation: the month's generations are spent),
+    the spider's venom painted by hand; `tools/import_beasts.gd` takes a single picture now (`"<folder>/east.png"`). Not
+    animated yet (they hop like the other unanimated looks).
+  - Tests: the factions test's `_test_late_beasts` (only the deadly and legendary packs and broods bring them; their looks
+    and names; the dire wolf taller and stronger than the warg; the spider's spit, its range of 1 to 4, its missile, reaching
+    a mercenary 3 tiles away who cannot strike back from there); every kit's checks cover them too (a look of their own,
+    drawn at the beasts' scale, natural armor). A battle log of a legendary brood shows them spitting.
 - **Step 24c: the title font, the main menu, the bars** (2026-12-14, no new save version), and so all of step 24:
   - Titles, section headings and the game's name in **Grenze Gotisch**, a readable blackletter chosen by the owner from
     four free fonts (Google Fonts, SIL Open Font License: `assets/fonts/GrenzeGotisch.ttf` and its `_OFL.txt`), a variable
@@ -2167,8 +2185,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       accessories; sold by the settlement's size and the stage, worn and dropped by the deadly and legendary warbands.
       Pictures borrowed (their own from PixelLab later);
     - ~~**23c. Named pieces**~~ Done (see *Done*): thirteen, each found once, in the late lairs' hoards and on the late chiefs;
-    - **23d. Beasts of the late game** with their own looks (PixelLab, a line each in the creatures' design sheet first):
-      a dire wolf, a spitting spider, so the late packs are not just more of the same;
+    - ~~**23d. Beasts of the late game**~~ Done (see *Done*): the dire wolf and the spitting spider, each with its own look
+      (PixelLab) and its line in the creatures' design sheet, in the deadly and legendary packs and broods;
     - **23e. Balance**: `tools/balance_runs.ps1` against strengths 4 and 5 with a company of level 8 to 11, and the prices of
       23b against a late campaign's wages.
 24. **The interface's own look** (the owner, 2026-12-14: "way too bland"). Parts:

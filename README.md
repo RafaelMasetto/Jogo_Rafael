@@ -845,8 +845,8 @@ and how many blows it holds (step 19e).
 | Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord; **whelps** (young, unarmored) in the strong bands, **bloodragers** (war axe, lots of Health, no guard) and **ironbacks** (coat of plates and a reinforced shield) later; the **orc warchief** (war axe, plate, level 8-10) leads the deadly and legendary | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points) |
 | Goblins | goblin sneaks (shiv, spear or sickle), goblin archers, the goblin boss; **cutthroats** (very quick, hard to hit) from very strong gangs on, **sharpshooters** (crossbow) and the **goblin overseer** (war spear, scale coat, level 7-9) in the late ones | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
 | Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord; **skeleton archers** from strong hosts on, **grave legionaries** (spear, shield and scale); **draugr champions** (greatsword, plate) and the **barrow king** (flanged mace or greatsword, plate, level 8-10) in the late ones | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
-| Wolves | wolves, the warg (pack leader; three or four in the late packs) | fast packs that surround you |
-| Giant spiders | giant spiders, the broodmother (two in the late broods) | their fangs **pierce** armor |
+| Wolves | wolves, the warg (pack leader); one or two **dire wolves** (huge, a crushing bite, level 7-9) in the deadly and legendary packs (step 23d) | fast packs that surround you |
+| Giant spiders | giant spiders, the broodmother (two in the late broods); two or three **spitting spiders** in the deadly and legendary broods (step 23d): they **spit** acid from up to 4 tiles, which ignores 3 points of armor, and fly a glob of venom instead of an arrow | their fangs **pierce** armor |
 
 - Orcs, goblins and the undead drop their weapons as loot (never sold in markets): orc cleaver and axe,
   spiked club, horn bow, goblin shiv, spear, sickle and bow, rusted sword, barrow spear, bearded axe (splits shields)
@@ -1380,7 +1380,8 @@ scripts/
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
 assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab)
-assets/units/beasts/          wolves, wargs, giant spiders and the cargo wagon (one PNG per look, from PixelLab); the animated
+assets/units/beasts/          wolves, wargs, dire wolves, giant and spitting spiders and the cargo wagon (one PNG per look,
+                              from PixelLab; tools/import_beasts.gd); the animated
                               looks' strips of frames in anim/<look>/
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons;
                               the bridge and ford from Pixel Engine

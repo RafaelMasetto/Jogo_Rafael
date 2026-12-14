@@ -11359,3 +11359,31 @@ msgstr "Peça única: não há outra no mundo. Encontrada nos tesouros dos covis
 
 msgid "In the lair's hoard: %s!"
 msgstr "No tesouro do covil: %s!"
+
+#. step 23d: the late beasts
+msgid "Dire bite"
+msgstr "Mordida terrível"
+
+msgid "Jaws as wide as a man's chest, that crush what they close on."
+msgstr "Mandíbulas largas como o peito de um homem, que esmagam o que abocanham."
+
+msgid "Acid spit"
+msgstr "Cuspe ácido"
+
+msgid "Venom spat from up to 4 tiles, that eats through armor. Ignores 3 points of armor."
+msgstr "Veneno cuspido a até 4 casas, que corrói a armadura. Ignora 3 pontos de armadura."
+
+msgid "Dire wolf"
+msgstr "Lobo terrível"
+
+msgid "Dire wolves"
+msgstr "Lobos terríveis"
+
+msgid "Spitting spider"
+msgstr "Aranha cuspideira"
+
+msgid "Spitting spiders"
+msgstr "Aranhas cuspideiras"
+
+msgid "Spit"
+msgstr "Cuspir"

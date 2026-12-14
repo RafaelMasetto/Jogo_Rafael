@@ -705,6 +705,35 @@ const WEAPONS := {
 		"price": 0, "sprite": "",
 		"desc": "Fangs as long as daggers. Ignores 2 points of armor.",
 	},
+	# Step 23d: the late beasts' weapons.
+	"dire_bite": {
+		"name": "Dire bite",
+		"family": "natural",
+		"kind": "blunt",  # jaws that crush through mail
+		"min_dmg": 18, "max_dmg": 27,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"desc": "Jaws as wide as a man's chest, that crush what they close on.",
+	},
+	"acid_spit": {
+		"name": "Acid spit",
+		"family": "natural",
+		"actions": ["spit"],
+		"missile": "spit",  # a green glob flies, not an arrow (Battle._shoot_arrow)
+		"min_dmg": 11, "max_dmg": 17,
+		"ap": 5,
+		"min_range": 1, "max_range": 4,
+		"hit_bonus": 0,
+		"ranged": true,
+		"pierce": 3,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"desc": "Venom spat from up to 4 tiles, that eats through armor. Ignores 3 points of armor.",
+	},
 }
 
 ## Body armor ("chest"), helmets ("head") and shields ("left_hand"). The armor of each piece is added up and
@@ -1264,6 +1293,27 @@ const KITS := {
 		"art": ["spider_skullback"],
 		"look": {},
 	},
+	# Step 23d: the late packs' beasts, with looks of their own.
+	"dire_wolf": {
+		"title": "Dire wolf", "plural": "Dire wolves", "race": "beast",
+		"right_hand": "dire_bite", "chest": "", "head": "",
+		"level": [7, 9],
+		"endurance": [125, 140], "stats": {"max_hp": [72, 86], "melee_skill": [62, 68], "ranged_skill": [0, 0], "melee_defense": [10, 14],
+			"ranged_defense": [10, 14], "initiative": [104, 118], "resolve": [80, 90]},
+		"natural_armor": 24, "loot": 60, "leader": true,
+		"art": ["wolf_dire"],
+		"look": {},
+	},
+	"spitting_spider": {
+		"title": "Spitting spider", "plural": "Spitting spiders", "race": "beast",
+		"right_hand": "acid_spit", "chest": "", "head": "",
+		"level": [5, 7],
+		"endurance": [100, 115], "stats": {"max_hp": [44, 54], "melee_skill": [30, 40], "ranged_skill": [56, 64], "melee_defense": [8, 12],
+			"ranged_defense": [14, 18], "initiative": [100, 116], "resolve": [55, 65]},
+		"natural_armor": 12, "loot": 30,
+		"art": ["spider_spitting"],
+		"look": {},
+	},
 }
 
 # ---------------------------------------------------------------- enemy factions
@@ -1325,8 +1375,8 @@ const FACTIONS := {
 			["wolf", "wolf", "wolf", "wolf", ["wolf", 0.5]],
 			["warg", "wolf", "wolf", "wolf", "wolf"],
 			["warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],
-			["warg", "warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],
-			["warg", "warg", "warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf", "wolf"],
+			["dire_wolf", "warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],
+			["dire_wolf", "dire_wolf", "warg", "warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],
 		],
 	},
 	"spiders": {
@@ -1336,8 +1386,8 @@ const FACTIONS := {
 			["giant_spider", "giant_spider", "giant_spider"],
 			["spider_broodmother", "giant_spider", "giant_spider", ["giant_spider", 0.5]],
 			["spider_broodmother", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
-			["spider_broodmother", "spider_broodmother", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
-			["spider_broodmother", "spider_broodmother", "giant_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
+			["spider_broodmother", "spider_broodmother", "spitting_spider", "spitting_spider", "giant_spider", "giant_spider", "giant_spider"],
+			["spider_broodmother", "spider_broodmother", "spitting_spider", "spitting_spider", "spitting_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
 		],
 	},
 }
@@ -1356,6 +1406,7 @@ const BEAST_LOOK_NAMES := {
 	"wolf_scarred": "Scarred wolf", "wolf_mangy": "Mangy wolf", "wolf_brindled": "Brindled wolf", "warg": "Warg",
 	"spider_black": "Black spider", "spider_cave": "Cave spider", "spider_venom": "Venom spider",
 	"spider_skullback": "Skull-backed broodmother",
+	"wolf_dire": "Dire wolf", "spider_spitting": "Spitting spider",
 	"cargo_wagon": "Cargo wagon",
 }
 
@@ -2415,6 +2466,7 @@ const ACTIONS := {
 	"stab": {"name": "Stab", "short": "Stab", "kind": "attack", "plain": true, "reach": "weapon", "icon": "stab"},
 	"shoot": {"name": "Shoot", "short": "Shoot", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},
 	"bite": {"name": "Bite", "short": "Bite", "kind": "attack", "plain": true, "reach": "weapon"},
+	"spit": {"name": "Spit", "short": "Spit", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},  # step 23d: the spitting spider (only beasts spit: the shot's icon)
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "fatigue_extra": 4, "icon": "aimed_shot"},
 	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2, "fatigue_extra": 0, "icon": "point_blank"},

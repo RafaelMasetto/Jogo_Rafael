@@ -12,6 +12,8 @@ const LOOKS := {
 	"warg": "wolf_7_warg", "wolf_brindled": "wolf_8_brindled",
 	"spider_black": "spider_1_black", "spider_cave": "spider_2_cave", "spider_venom": "spider_3_venom",
 	"spider_skullback": "spider_4_skullback",
+	# Step 23d: drawn as one picture facing right (PixelLab Pixflux, no character, no other views): "<folder>/east.png".
+	"wolf_dire": "wolf_9_dire/east.png", "spider_spitting": "spider_5_spitting/east.png",
 }
 
 
@@ -20,7 +22,8 @@ func _init() -> void:
 	var out_dir := ProjectSettings.globalize_path("res://assets/units/beasts/")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	for look in LOOKS:
-		var path: String = src_dir + LOOKS[look] + "/x/Idle/rotations/east.png"
+		var source: String = LOOKS[look]
+		var path: String = src_dir + (source if source.ends_with(".png") else source + "/x/Idle/rotations/east.png")
 		var img := Image.load_from_file(path)
 		if img == null:
 			print("missing ", path)

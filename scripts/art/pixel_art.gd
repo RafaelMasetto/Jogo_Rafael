@@ -611,6 +611,14 @@ const ARROW := [
 	".xx....m..",
 	"..........",
 ]
+## Step 23d: a glob of venom (the spitting spider's missile), flying head first with a trail.
+const SPIT := [
+	"..........",
+	"...d.dGG..",
+	".d.dGGlLG.",
+	"...d.dGG..",
+	"..........",
+]
 
 
 ## A combatant's sprite, assembled in layers according to race, class and team.
@@ -845,6 +853,17 @@ static func arrow_texture() -> Texture2D:
 		return _cache[key]
 	var pal := {"x": Color("e8e0d0"), "w": Color("8a5a32"), "m": Color("a8b0b8"), "l": Color("e4ecf0")}
 	var tex := _compose([ARROW], pal, Vector2i(10, 5))
+	_cache[key] = tex
+	return tex
+
+
+## Step 23d: the spitting spider's glob of venom (a weapon's "missile": "spit").
+static func spit_texture() -> Texture2D:
+	var key := "spit"
+	if _cache.has(key):
+		return _cache[key]
+	var pal := {"d": Color("4f7a24"), "G": Color("8db53a"), "L": Color("c8e05c"), "l": Color("e6f5a0")}
+	var tex := _compose([SPIT], pal, Vector2i(10, 5))
 	_cache[key] = tex
 	return tex
 

@@ -201,6 +201,21 @@ static func set_tooltip_text(l: Label, text: String) -> void:
 			return
 
 
+## Step 21a: wrapped text whose terms (Glossary) explain themselves on hover, for a line made in code ("Glory: +2").
+static func term_text(text: String, font_size: int = 14, color: Color = TEXT) -> RichTextLabel:
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.fit_content = true
+	r.scroll_active = false
+	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.mouse_filter = Control.MOUSE_FILTER_PASS
+	r.add_theme_font_size_override("normal_font_size", font_size)
+	r.add_theme_color_override("default_color", color)
+	r.text = Glossary.linked(text.replace("[", "[lb]"))
+	return r
+
+
 ## A one-line label that never widens its container: a text too long for the room it gets ends
 ## in "...", and the whole text shows as its tooltip.
 static func trimmed_label(text: String, font_size: int = 14, color: Color = TEXT) -> Label:

@@ -102,4 +102,4 @@ static func scaled(m: Combatant, amount: int, kind := "") -> int:
 
 ## A tooltip for a member's mood: the word, the number and what moves it.
 static func tooltip(value: int) -> String:
-	return Loc.t("Mood: %s (%d of %d).") % [level_name(value), value, MAX] + "\n" + Loc.t("Lifted by battles won, contract pay, nights at an inn and new levels; lowered by missed paydays, defeats and retreats, wounds, comrades killed and long marches away from any settlement. It drifts back toward the middle with time. Someone Ready to quit leaves when a payday is missed.")
+	return Loc.t("Mood: %s (%d of %d).") % [level_name(value), value, MAX] + "\n" + Loc.t(str(Glossary.TERMS["mood"]["lines"][1]))  # step 21a: the glossary's text

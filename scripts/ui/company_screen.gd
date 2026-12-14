@@ -49,7 +49,7 @@ func _rebuild() -> void:
 	var sub := UIStyle.label(tr("Gold: %d   ·   Wages: %d/day   ·   Stash: %d %s") % [
 		Game.gold, Game.total_wages(), Game.stash.size(), tr("item") if Game.stash.size() == 1 else tr("items")], 14, UIStyle.MUTED)
 	var fame := UIStyle.label("★ %s  (%s)" % [Glory.tier_name(Game.glory), tr("Glory: %d") % Game.glory], 14, UIStyle.GOLD)
-	fame.tooltip_text = tr("The company's fame: it grows with victories, destroyed lairs and contracts paid.  H: Glory and relations")
+	fame.tooltip_text = Glossary.tip("glory") + "\n" + tr("Glory and relations: how the houses and settlements see the company  [H]")
 	fame.mouse_filter = Control.MOUSE_FILTER_PASS
 	head.add_child(sub)
 	head.add_child(fame)
@@ -262,7 +262,7 @@ func _build_stats(m: Combatant) -> Control:
 		var name_cell := HBoxContainer.new()
 		name_cell.add_theme_constant_override("separation", 4)
 		var name_label := UIStyle.label(r[0], 14, UIStyle.MUTED)
-		var tip := str(r[3]) if r.size() > 3 else ""  # a stat that explains itself on hover (step 21's rule for what is new)
+		var tip := str(r[3]) if r.size() > 3 else Glossary.tip(r[2])  # step 21a: the glossary's text, or a tip with the numbers
 		if r[2] != "" and not GameData.is_veteran_level(m.level + 1):
 			tip += ("\n\n" if tip != "" else "") + practice_tip(m, r[2])
 		if tip != "":
@@ -830,7 +830,7 @@ static func prowess_tip(m: Combatant, stat: String) -> String:
 	var text := Loc.t("Prowess %s: rises %d to %d when a level up raises it, and gathers practice %s times as fast.") % [
 		m.flames_text(stat), span.x, span.y, Loc.decimal(m.practice_mult(stat))]
 	var vet := m.veteran_rise_range(stat)
-	return text + "\n" + Loc.t("As a veteran (above level %d): %d to %d on every level up.") % [GameData.VETERAN_AFTER, vet.x, vet.y]
+	return text + "\n" + Loc.t("As a veteran (above level %d): %d to %d on every level up.") % [GameData.VETERAN_AFTER, vet.x, vet.y] + "\n" + Glossary.tip("prowess")
 
 
 ## The level's tooltip (step 18a), on the sheet's XP line and the tree's points: the level and what the next needs,

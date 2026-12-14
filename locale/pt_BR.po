@@ -10481,3 +10481,82 @@ msgstr "Curar já (%d)"
 
 msgid "Heals it at once, its penalty gone: %d gold."
 msgstr "Cura na hora, sem a penalidade: %d de ouro."
+
+# Step 21a: the glossary
+msgid "Health: how much harm a fighter can take before falling. Blows that get past the armor take it; it comes back a little each day, faster in camp or at an inn. Levels and some traits raise the most; broken ribs lower it."
+msgstr "Vida: quanto dano um lutador aguenta antes de cair. Os golpes que passam da armadura a tiram; ela volta um pouco a cada dia, mais rápido no acampamento ou numa estalagem. Níveis e alguns traços aumentam o máximo; costelas quebradas o baixam."
+
+msgid "Attack: the chance to hit in melee, less the target's Defense. Rises on level ups; the weapon, skills, traits, injuries, morale and the ground change it."
+msgstr "Ataque: a chance de acertar no corpo a corpo, menos a Defesa do alvo. Sobe ao subir de nível; a arma, as habilidades, os traços, os ferimentos, a moral e o terreno a mudam."
+
+msgid "Aim: the chance to hit with a bow, a crossbow or a thrown weapon, less the target's Ranged Def. Rises on level ups; the distance, cover, skills, traits and injuries change it."
+msgstr "Pontaria: a chance de acertar com um arco, uma besta ou uma arma de arremesso, menos a Def. à distância do alvo. Sobe ao subir de nível; a distância, a cobertura, as habilidades, os traços e os ferimentos a mudam."
+
+msgid "Defense: taken off the chance of a melee blow to hit them. A shield, skills and traits raise it; some injuries lower it."
+msgstr "Defesa: tirada da chance de um golpe corpo a corpo acertar. Um escudo, habilidades e traços a aumentam; alguns ferimentos a baixam."
+
+msgid "Ranged Def.: taken off the chance of a shot to hit them. A shield raises it most, more behind a Shield Wall; skills and traits too."
+msgstr "Def. à distância: tirada da chance de um disparo acertar. Um escudo a aumenta mais que tudo, mais ainda atrás de uma Parede de escudos; habilidades e traços também."
+
+msgid "Initiative: who acts first in a round, the highest first. Heavy gear and fatigue lower it in battle; levels, skills and traits raise it, a wounded leg lowers it."
+msgstr "Iniciativa: quem age primeiro numa rodada, a maior primeiro. Equipamento pesado e fadiga a baixam na batalha; níveis, habilidades e traços a aumentam, uma perna ferida a baixa."
+
+msgid "Resolve: nerve. It is tested when a friend falls nearby, after a heavy hit or a new injury, and against worse odds; a failed test shakes them or sends them fleeing. Levels, traits, skills and friends beside them help."
+msgstr "Determinação: a coragem. É testada quando um aliado cai por perto, depois de um golpe pesado ou de um novo ferimento, e diante de chances piores; um teste falho abala o lutador ou o faz fugir. Níveis, traços, habilidades e aliados ao lado ajudam."
+
+msgid "Endurance: the effort they can give in a battle before tiring. Less the fatigue of their gear, it sets the most fatigue they can build up. Rises on level ups; some injuries and scars lower it."
+msgstr "Vigor: o esforço que o lutador aguenta numa batalha antes de se cansar. Menos a fadiga do equipamento, ele define o máximo de fadiga que pode acumular. Sobe ao subir de nível; alguns ferimentos e marcas o baixam."
+
+msgid "Fatigue: the effort spent this battle. Steps and actions add to it and a little comes back each turn, more with Catch breath; at the most they are exhausted. It is gone by the next battle."
+msgstr "Fadiga: o esforço gasto nesta batalha. Passos e ações a aumentam e um pouco volta a cada turno, mais com Recuperar o fôlego; no máximo, o lutador fica exausto. Ela some até a próxima batalha."
+
+msgid "Action points: what a fighter can do in one turn. Each step and each action costs some, and every turn starts with them all again."
+msgstr "Pontos de ação: o que um lutador pode fazer num turno. Cada passo e cada ação custa alguns, e todo turno começa com todos de novo."
+
+msgid "Range: how many tiles away the weapon reaches: 1 for most melee weapons, 2 for a spear's reach, more for bows and crossbows."
+msgstr "Alcance: a quantas casas a arma chega: 1 para a maioria das armas corpo a corpo, 2 para o alcance de uma lança, mais para arcos e bestas."
+
+msgid "Morale: how a fighter holds in this battle: Steady, Shaken or Fleeing. A failed Resolve test lowers it; the shaken hit less often and are hit more often, the fleeing run. On their turn they may rally, by their Resolve."
+msgstr "Moral: como um lutador se aguenta nesta batalha: firme, abalado ou fugindo. Um teste de Determinação falho a baixa; quem está abalado acerta menos e é acertado mais, quem foge corre. No seu turno pode se recompor, pela Determinação."
+
+msgid "Mood"
+msgstr "Ânimo"
+
+msgid "Mood: how a fighter feels about the company, apart from the morale of a battle."
+msgstr "Ânimo: como um lutador se sente na companhia, à parte da moral de uma batalha."
+
+msgid "Prowess"
+msgstr "Proeza"
+
+msgid "Prowess: a natural gift in a stat, one to three flames, born with them. The stat rises more when a level up raises it, and gathers practice faster in battle."
+msgstr "Proeza: um dom natural num atributo, de uma a três chamas, de nascença. O atributo sobe mais quando um nível o aumenta, e a prática rende mais rápido na batalha."
+
+msgid "XP: experience, won in battle and in events. Enough of it brings a level up: stats rise, and skill points come."
+msgstr "XP: experiência, ganha em batalhas e em eventos. Com o bastante, vem um novo nível: os atributos sobem, e chegam pontos de habilidade."
+
+msgid "Glory"
+msgstr "Glória"
+
+msgid "Glory: the company's fame. It only grows, with victories, destroyed lairs and contracts paid, more for dangerous ones; each tier pays more and opens better work and recruits."
+msgstr "Glória: a fama da companhia. Só cresce, com vitórias, covis destruídos e contratos pagos, mais pelos perigosos; cada patamar paga mais e abre trabalhos e recrutas melhores."
+
+msgid "Standing"
+msgstr "Reputação"
+
+msgid "Standing: how a settlement or a house sees the company, from Hated to Honored. Contracts done raise it, failed ones lower it; it changes the pay, the prices and the work offered."
+msgstr "Reputação: como um povoado ou uma casa vê a companhia, de Odiada a Honrada. Contratos cumpridos a aumentam, os fracassados a baixam; ela muda o pagamento, os preços e o trabalho oferecido."
+
+msgid "Wages"
+msgstr "Salários"
+
+msgid "Wages: the gold each fighter asks for every day, paid on paydays. A missed payday sours the mood, and someone Ready to quit leaves."
+msgstr "Salários: o ouro que cada lutador pede por dia, pago nos dias de pagamento. Um pagamento atrasado azeda o ânimo, e quem está Prestes a sair vai embora."
+
+msgid "Armor: a second layer of health. While it holds, part of each blow goes through to Health and the rest wears it down; worn pieces stay worn until mended on the road, in camp or by a smith."
+msgstr "Armadura: uma segunda camada de vida. Enquanto aguenta, parte de cada golpe passa para a Vida e o resto a desgasta; as peças gastas continuam gastas até serem consertadas na estrada, no acampamento ou por um ferreiro."
+
+msgid "Injuries"
+msgstr "Ferimentos"
+
+msgid "Scarred for good"
+msgstr "Marcas para sempre"

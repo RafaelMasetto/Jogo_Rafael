@@ -43,9 +43,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   castle's only for a company its house likes): halve an injury's days once for 15 gold a day saved, or heal it now for 30 a day
   left. Worth a look in play: whether the prices feel right against the inn and the smith. **20f, ties, is done too** (no new
   save version), **and so all of step 20**: events hand out the new injuries, never a scar for good (the owner, 2026-12-14);
-  balance unchanged (32 of 54). The owner has started going through 20c to 20f's numbers (Claude's list of five questions:
-  Broken nose's −3 Resolve, a quarter of the rescued scarred, the surgeon's prices, two head injuries on Aim). **Next: step 21**, tooltips, starting with **21a** (one text
-  per term). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  balance unchanged (32 of 54). The owner went through 20c to 20f's numbers on 2026-12-14 and left them as they are (Broken
+  nose's −3 Resolve, a quarter of the rescued scarred, the surgeon's prices, two head injuries on Aim were raised). **Step 21
+  started: 21a, one text per term, is done** (no new save version): `Glossary`, the stats' and terms' tooltips from it, terms
+  hoverable in the battle log and an event's changes. **Next: 21b**, the Company screen (every stat with its breakdown). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -188,6 +189,21 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 21a: one text per term** (2026-12-14, no new save version):
+  - `Glossary` (`scripts/data/glossary.gd`): twenty-one terms (the eight stats, Action points, Range, Fatigue, Morale, Mood,
+    Prowess, XP, Glory, Standing, Wages, Armor, Injuries, Scarred for good), each its name as the sheets show it and its tip:
+    what it is and what changes it, with no numbers that go stale (the injuries' and scars' carry theirs from `GameData`).
+    The injuries', scars' and mood's tooltips now come from it (the same texts as before).
+  - Where: the battle panel and sheet (every stat's name and value; Armor and Fatigue keep their own tips with the numbers),
+    the Company screen (every stat's name, before its practice; the Prowess flames; Glory), the map panel's wages, the top
+    bar's Glory.
+  - Rich text: `Glossary.linked` makes the first appearance of each term in a line a `[hint]` (whole word, as written, never
+    inside a tag or a name's link), in the battle log and an event's list of changes (`UIStyle.term_text`). Skill and trait
+    descriptions live in tooltips, which cannot be hovered into, so they stay plain; event stories are prose and stay plain.
+  - Both languages (26 new texts). Tests: translation (`_test_glossary`: every tip starts with its name and has its numbers,
+    the stats' names, the battle panel's terms, linking, a bracket in a line, Portuguese).
+  - Window shots: the company screen, the battle and an event's result at 16:9 and 1366x768, both languages, fit (the terms
+    of an event's changes show underlined). A hint's tooltip itself was not seen on screen (the shots do not hover).
 - **Step 20f: ties** (2026-12-14, no new save version; design in `docs/fatigue_and_injuries.md`, *Ties to the rest*), and so
   all of step 20:
   - **Events use the new injuries**: the tavern brawl hands out any of concussion, swollen eye, cut brow, bruised arm and cracked
@@ -1909,7 +1925,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     window's table, the world setup and the options mostly do not. The rule for every tooltip: **what it is, its
     number and where the number comes from** ("Defense 30: 20 own, +10 shield"), **and what changes it**; short,
     wrapped at `UIStyle.TOOLTIP_MAX_WIDTH`, in both languages. Parts:
-    - **21a. One text per term**: a shared glossary in code (stats, AP, morale, mood, Prowess, Glory, standing,
+    - ~~**21a. One text per term**~~ Done (see *Done*, 2026-12-14): a shared glossary in code (stats, AP, morale, mood, Prowess, Glory, standing,
       wages, injuries, armor; fatigue and Endurance when step 19 lands) used by every tooltip, so a term reads the
       same everywhere; and terms inside rich text (skill and trait descriptions, event texts) hoverable through
       BBCode links, like the log's names;

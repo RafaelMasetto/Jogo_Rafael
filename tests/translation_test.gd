@@ -34,6 +34,7 @@ func _ready() -> void:
 	for locale in LOCALES:
 		_test_locale(locale, texts, female)
 	_test_switching()
+	_test_glossary()
 	if _failures.is_empty():
 		print("TRANSLATION TEST: PASSED (%d checks, %d texts)" % [_checks, texts.size()])
 	else:
@@ -114,6 +115,47 @@ func _test_switching() -> void:
 	_check(Loc.language() == "en", "an unknown language must fall back to English")
 	Loc.set_language("en", false)
 
+
+## Step 21a: one text per term, its names in both languages, and terms made hoverable in rich text.
+func _test_glossary() -> void:
+	Loc.set_language("en", false)
+	var ok := true
+	for id in Glossary.TERMS:
+		var tip := Glossary.tip(id)
+		if not tip.begins_with(Glossary.term_name(id) + ":") or tip.contains("%d") or tip.contains("%s"):
+			ok = false
+			print("  glossary: ", id, ": ", tip.substr(0, 60))
+	_check(ok, "every glossary tip starts with its term's name and has its numbers filled in")
+	_check(Glossary.tip("injury").contains("%d%%" % roundi(GameData.INJURY_CHANCE_LOW * 100)), "the injuries' tip carries the chance")
+	_check(BattleHUD.injuries_tip() == Glossary.tip("injury") and BattleHUD.scars_tip() == Glossary.tip("scar"),
+		"the injuries' and scars' tooltips are the glossary's")
+	_check(Mood.tooltip(60).contains(Loc.t(str(Glossary.TERMS["mood"]["lines"][1]))), "the mood's tooltip uses the glossary's text")
+	var hud := BattleHUD.new()
+	_check(hud._stat_entries().all(func(e): return e.size() > 2 and Glossary.TERMS.has(str(e[2]))),
+		"every stat of the battle panel and sheet has its glossary term")
+	hud.free()
+	for stat in GameData.STAT_NAMES:
+		_check(Glossary.TERMS.has(stat) and Glossary.term_name(stat) == Loc.t(str(GameData.STAT_NAMES[stat])),
+			"the stat %s has its glossary term, under the sheet's name" % stat)
+	# Linking: the first appearance, a whole word, never inside a tag or a name's link.
+	var line := Glossary.linked("Resolve holds. Resolve again.")
+	_check(line.begins_with("[hint=") and line.count("[hint=") == 1 and line.ends_with("[/hint] holds. Resolve again."),
+		"the first Resolve becomes hoverable, once: %s" % line.substr(0, 40))
+	_check(Glossary.linked("Aimed shot") == "Aimed shot", "a word that only begins with a term stays as it is")
+	_check(Glossary.linked("[url=unit:5]Aim[/url] shoots") == "[url=unit:5]Aim[/url] shoots", "a name's link is left alone")
+	_check(Glossary.linked("Ranged Def. 30").begins_with("[hint="), "a term with a dot")
+	var two := Glossary.linked("Morale and Resolve")
+	_check(two.count("[hint=") == 2 and two.count("[/hint]") == 2, "two terms in a line, each its own hint")
+	var rich := UIStyle.term_text("•  Glory: +2")
+	_check(rich.text.contains("[hint=") and rich.bbcode_enabled, "an event's change line: Glory hoverable")
+	var bracket := UIStyle.term_text("a [b] here")
+	_check(bracket.get_parsed_text() == "a [b] here", "a bracket in a plain line stays text: %s" % bracket.get_parsed_text())
+	rich.free()
+	bracket.free()
+	Loc.set_language("pt_BR", false)
+	_check(Glossary.term_name("resolve") == "Determinação" and Glossary.tip("resolve").begins_with("Determinação:"), "the terms in Portuguese")
+	_check(Glossary.linked("Teste de Determinação").contains("]Determinação[/hint]"), "Portuguese terms are linked by their Portuguese name")
+	Loc.set_language("en", false)
 
 # ------------------------------------------------------------------ gathering the texts
 
@@ -218,6 +260,10 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(GameData.INJURIES[id]["name"]), "injury " + id)
 	for id in GameData.STAT_NAMES:
 		_add(texts, str(GameData.STAT_NAMES[id]), "stat " + id)
+	for id in Glossary.TERMS:  # step 21a
+		_add(texts, str(Glossary.TERMS[id]["name"]), "glossary term " + id)
+		for line in Glossary.TERMS[id]["lines"]:
+			_add(texts, str(line), "glossary tip " + id)
 	for name in GameData.MORALE_NAMES:
 		_add(texts, str(name), "morale")
 		_add(female, str(name), "morale")

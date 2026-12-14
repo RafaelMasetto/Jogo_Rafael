@@ -39,6 +39,7 @@ var _class_label: Label
 var _hp_bar: ProgressBar
 var _hp_label: Label
 var _stat_labels := {}
+var _armor_name: Label  # step 21a: the panel's "Armor", with the value's tooltip
 ## Step 19c: the side panel's "Fatigue" name, whose tooltip follows the unit shown.
 var _fatigue_name: Label = null
 var _weapon_label: Label
@@ -144,7 +145,7 @@ func set_round(n: int) -> void:
 
 
 func log_message(text: String) -> void:
-	_log.append_text(text + "\n")
+	_log.append_text(Glossary.linked(text) + "\n")  # step 21a: the terms in it explain themselves on hover
 	if Game.print_battle_log:
 		print("  | ", _strip_bbcode(text))
 
@@ -260,6 +261,8 @@ func show_unit(u: BattleUnit) -> void:
 	_stat_labels["morale"].add_theme_color_override("font_color", MORALE_COLORS[u.morale])
 	_stat_labels["armor"].tooltip_text = armor_tip(u)  # step 20a-1
 	_stat_labels["armor"].mouse_filter = Control.MOUSE_FILTER_PASS
+	if _armor_name != null:
+		_armor_name.tooltip_text = _stat_labels["armor"].tooltip_text
 	var tired := fatigue_tip(u)  # step 19c
 	_stat_labels["fatigue"].tooltip_text = tired
 	_stat_labels["fatigue"].add_theme_color_override("font_color", UIStyle.BAD if u.is_exhausted() else UIStyle.TEXT)
@@ -361,7 +364,8 @@ func fatigue_tip(u: BattleUnit) -> String:
 ## Step 20c: the injuries' tooltip (the battle's panel and sheet, the company's sheet): what they are, where they come from,
 ## how they heal.
 static func injuries_tip() -> String:
-	return Loc.t("Injuries: each lowers one stat until it heals, a day at a time (faster in camp). A blow that takes a quarter or more of full Health after the armor can injure on the spot, %d%% to %d%% of the time (more for a heavier blow); which injury depends on the blow (a cut, a thrust or a crushing blow) and where it landed (head or body), and a new one tests Resolve. The same injury twice keeps the worse penalty and adds the days.") % [roundi(GameData.INJURY_CHANCE_LOW * 100), roundi(GameData.INJURY_CHANCE_HIGH * 100)]
+	return Glossary.tip("injury")  # step 21a: the glossary's text
+
 
 
 ## Step 20d: "Scarred for good: Lost eye (-10 Aim, -5 Ranged Def.)".
@@ -371,7 +375,8 @@ static func scars_line(d: Combatant) -> String:
 
 ## Step 20d: the lasting injuries' tooltip: what they are and where they come from.
 static func scars_tip() -> String:
-	return Loc.t("Scarred for good: a lasting injury never heals, and its penalty stays. It comes to about one in %d of the fallen who are rescued alive, in place of a passing injury, and very rarely from a blow that takes half of full Health or more. It lowers the mood when it happens; a scarred recruit asks a quarter less to join, for each scar.") % roundi(1.0 / GameData.LASTING_FOR_RESCUED)
+	return Glossary.tip("scar")  # step 21a: the glossary's text
+
 
 
 ## Step 20d: the lasting injuries' line, in their own colour, with its tooltip (the battle sheet, the company's, the tavern).
@@ -787,6 +792,13 @@ func _build_side_panel() -> void:
 			for l in [name_label, value]:
 				l.mouse_filter = Control.MOUSE_FILTER_PASS
 			_fatigue_name = name_label
+		elif entry[0] != "armor":  # step 21a: the glossary's text (the armor's is set in show_unit)
+			for l in [name_label, value]:
+				l.tooltip_text = Glossary.tip(entry[2])
+				l.mouse_filter = Control.MOUSE_FILTER_PASS
+		else:
+			name_label.mouse_filter = Control.MOUSE_FILTER_PASS
+			_armor_name = name_label
 
 	_weapon_label = UIStyle.label("", 15, UIStyle.GOLD)
 	_weapon_desc = UIStyle.wrapped_label("", 13)
@@ -814,15 +826,15 @@ func _build_side_panel() -> void:
 	col.add_child(_log)
 
 
-## The stats shown, in pairs per row: [key in _stat_values(), name].
+## The stats shown, in pairs per row: [key in _stat_values(), name, its term in the Glossary (step 21a)].
 func _stat_entries() -> Array:
 	return [
-		["ap", tr("Action points")], ["fatigue", tr("Fatigue")],
-		["armor", tr("Armor")], ["initiative", tr("Initiative")],
-		["melee", tr("Attack")], ["defense", tr("Defense")],
-		["ranged", tr("Aim")], ["ranged_defense", tr("Ranged Def.")],
-		["range", tr("Range")], ["resolve", tr("Resolve")],
-		["morale", tr("Morale")],
+		["ap", tr("Action points"), "ap"], ["fatigue", tr("Fatigue"), "fatigue"],
+		["armor", tr("Armor"), "armor"], ["initiative", tr("Initiative"), "initiative"],
+		["melee", tr("Attack"), "melee_skill"], ["defense", tr("Defense"), "melee_defense"],
+		["ranged", tr("Aim"), "ranged_skill"], ["ranged_defense", tr("Ranged Def."), "ranged_defense"],
+		["range", tr("Range"), "range"], ["resolve", tr("Resolve"), "resolve"],
+		["morale", tr("Morale"), "morale"],
 	]
 
 
@@ -1056,10 +1068,9 @@ func open_sheet(u: BattleUnit) -> void:
 		value.custom_minimum_size = Vector2(70, 0)
 		if entry[0] == "morale":
 			value.add_theme_color_override("font_color", MORALE_COLORS[u.morale])
-		if entry[0] == "fatigue" or entry[0] == "armor":  # steps 19c, 20a-1
-			for l in [name_label, value]:
-				l.tooltip_text = fatigue_tip(u) if entry[0] == "fatigue" else armor_tip(u)
-				l.mouse_filter = Control.MOUSE_FILTER_PASS
+		for l in [name_label, value]:  # steps 19c, 20a-1; step 21a: the rest, the glossary's text
+			l.tooltip_text = fatigue_tip(u) if entry[0] == "fatigue" else armor_tip(u) if entry[0] == "armor" else Glossary.tip(entry[2])
+			l.mouse_filter = Control.MOUSE_FILTER_PASS
 		stats.add_child(value)
 	_sheet_box.add_child(stats)
 

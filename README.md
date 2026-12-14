@@ -926,6 +926,13 @@ Every window stays inside the screen: when its content is taller than the room i
 wrap; a line that has to stay on one line (a name in the roster, a race trait) ends in "..." and shows the
 whole text when you hover over it. Tooltips wrap at about a third of the screen's width.
 
+**Terms explain themselves** (step 21a): every game term (the stats, Action points, Range, Fatigue, Morale, Mood, Prowess,
+XP, Glory, Standing, Wages, Armor, Injuries, Scarred for good) has one text, the same in every tooltip: what it is and what
+changes it (`Glossary`, `scripts/data/glossary.gd`). The battle panel and sheet show it on every stat's name and value, the
+Company screen on every stat's name (with its practice), the map panel on the wages, the top bar and the Company screen on
+Glory, and the Prowess flames under their own numbers. In the battle log and in an event's list of changes, a term is
+underlined: hover over it for its text (the first time it appears in a line).
+
 ### Battle
 
 | Action | How |
@@ -1235,6 +1242,7 @@ scripts/
   data/glory.gd               the company's fame: tiers, the Glory each deed wins, what each tier opens
   data/mood.gd                the company's mood: its levels, what moves it and how traits change that
   data/events.gd              events with choices: their texts and conditions, the clock, outcomes and effects
+  data/glossary.gd            one text per game term (step 21a), and terms made hoverable in rich text
   data/allies.gd              allies in battle: who a friendly settlement's militia are, how far they come
   data/world_names.gd         settlement and noble house names for each region
   data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
@@ -1376,7 +1384,8 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               where, a castle's for friends of the house, the prices, halve once, heal now, the mood)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves)
-tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders)
+tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders) and of the
+                              glossary (every term's tip, the stats' names, the hoverable terms, in both languages)
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
                               running out, a vanished warband, old saves), each kind of contract (escorts too), the contracts journal
                               and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)

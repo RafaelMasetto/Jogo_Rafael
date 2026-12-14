@@ -106,7 +106,7 @@ func _update_relations_button() -> void:
 	var glory_line := tr("Glory: %d") % Game.glory
 	if next > 0:
 		glory_line += "  ·  " + tr("%s at %d") % [Loc.t(Glory.TIERS[Glory.tier(Game.glory) + 1][1]), next]
-	var tip := "%s\n%s" % [glory_line, tr("Glory and relations: how the houses and settlements see the company  [H]")]
+	var tip := "%s\n%s\n%s" % [glory_line, Glossary.tip("glory"), tr("Glory and relations: how the houses and settlements see the company  [H]")]
 	if _relations_button.text != text or _relations_button.tooltip_text != tip:
 		_relations_button.text = text
 		_relations_button.tooltip_text = tip
@@ -621,7 +621,7 @@ func show_event_result(result: Dictionary) -> void:
 		var changes := VBoxContainer.new()
 		changes.add_theme_constant_override("separation", 2)
 		for line in lines:
-			changes.add_child(UIStyle.wrapped_label("•  " + str(line), 14, UIStyle.GOLD))
+			changes.add_child(UIStyle.term_text("•  " + str(line), 14, UIStyle.GOLD))  # step 21a: its terms hoverable
 		_modal_box.add_child(changes)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -852,6 +852,8 @@ func _build_side_panel() -> void:
 	_roster_box.add_theme_constant_override("separation", 4)
 	col.add_child(_roster_box)
 	_wages_label = UIStyle.label("", 13, UIStyle.MUTED)
+	_wages_label.tooltip_text = Glossary.tip("wages")  # step 21a
+	_wages_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	col.add_child(_wages_label)
 	_btn_company = UIStyle.button(tr("View company  [I]"), 0)
 	_btn_company.custom_minimum_size.y = 34

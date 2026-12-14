@@ -962,6 +962,12 @@ a fence, a hut or crates says what it does (nobody stands there, no shot or long
 through trees, a flyer can land on the low ones), and your own snares (`Battle.tile_tip`). The end window's columns say
 what they count, XP in numbers (`BattleHUD.end_column_tips`).
 
+**Menus and events too** (step 21e). The main menu's buttons, each preset of the world setup (`WorldSettings.PRESET_DESCS`)
+and each slider (`FIELD_DESCS`), the seed and the preview, and every option say what they do. An event's choice says, on
+hover, who takes it (by name, or how they are picked: "the best shot"), what it costs, their chance when a stat or a contest
+decides, what it may cost the company and how often something goes wrong (time lost alone does not count), what it may
+bring, and whether more choices follow; never which outcome is which (`Events.choice_tip`, `outcome_shares`).
+
 ### Battle
 
 | Action | How |
@@ -1423,7 +1429,8 @@ tests/translation_test.tscn   automated test of the translations (every text tra
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
                               running out, a vanished warband, old saves), each kind of contract (escorts too), the contracts journal
                               and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)
-                              and the events (conditions, cooldowns, the clock, choices, pages, effects, saves, never a scar),
+                              and the events (conditions, cooldowns, the clock, choices, pages, effects, saves, never a scar,
+                              21e's choice tooltips: odds, risks and gains),
                               batch 2's events about the company's people (desertion, leaving and coming back,
                               raises, traits, the stranger, sickness, once for each member, saves) and batch 3's
                               chains (flags, the returns' events, the kept deserter, the spared raider, the widow's

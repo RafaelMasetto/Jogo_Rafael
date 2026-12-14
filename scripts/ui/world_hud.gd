@@ -642,6 +642,7 @@ func show_event() -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size.y = 36
 		b.pressed.connect(_event_choose.bind(i))
+		b.tooltip_text = Events.choice_tip(ev["choices"][i], ev)  # step 21e: who, the cost, the odds, what it risks
 		list.add_child(b)
 	_modal_box.add_child(list)
 

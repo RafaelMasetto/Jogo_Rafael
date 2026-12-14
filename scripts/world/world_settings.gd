@@ -50,6 +50,31 @@ const PRESETS := {
 		"enemy_density": 3},
 }
 const PRESET_ORDER := ["small", "medium", "large", "frozen_north", "civilized", "wild_lands"]
+## Step 21e: what each preset is, for its button's tooltip.
+const PRESET_DESCS := {
+	"small": "A small map (56×36): a few settlements close together, short marches.",
+	"medium": "The usual map (80×50): settlements, houses and wilds in balance.",
+	"large": "A large map (110×70): more of everything, and long marches between.",
+	"frozen_north": "A cold land: half of it under snow, more forest and mountains, no desert, few cities.",
+	"civilized": "A settled land: more cities and towns, less wild land, and fewer enemies.",
+	"wild_lands": "A wild land: thick forests, few settlements far apart, and more enemies.",
+}
+## Step 21e: what each slider of the setup changes, for its tooltip.
+const FIELD_DESCS := {
+	"size": "How big the map is: small 56×36, medium 80×50, large 110×70 tiles. A bigger map holds more settlements.",
+	"enemy_density": "How many lairs and warbands roam the map: low, normal or high.",
+	"water": "Lakes, as a share of the whole map.",
+	"snow": "Snowy land, as a share of the land: slower to cross.",
+	"desert": "Desert, as a share of the land: slower to cross.",
+	"forest": "Forest, as a share of the open land: slower to cross, and its battles crowded with trees.",
+	"mountains": "Mountains, as a share of the land: they cannot be crossed.",
+	"rivers": "How many rivers cross the map: crossed only at bridges and fords.",
+	"cities": "Cities: the biggest settlements, with every service and the best markets.",
+	"towns": "Towns: a tavern, an inn, a market, a smith and a surgeon. The company starts in a city or a town.",
+	"villages": "Villages: small, with a tavern, an inn and a small market; they post beast hunts and rescues.",
+	"castles": "Castles: a noble house's seat and strongholds; work only for a company of renown. At least one per house.",
+	"houses": "Noble houses: they hold the castles and the lands around them, with rivals and allies of their own.",
+}
 
 ## Every saved field (also the sliders, in this order after "size").
 const FIELDS := ["size", "water", "snow", "desert", "forest", "mountains", "rivers",

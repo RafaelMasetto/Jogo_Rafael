@@ -10818,3 +10818,177 @@ msgstr "O dano que os golpes causaram a cada um."
 
 msgid "XP won: %d for each point of damage dealt, %d a kill, %d each for a victory (none after a retreat); some traits and skills add to it. ▲: a level up waits on the Company screen."
 msgstr "XP ganha: %d por ponto de dano causado, %d por abate, %d para cada um numa vitória (nada depois de uma retirada); alguns traços e habilidades somam a ela. ▲: um novo nível espera na tela da Companhia."
+# Step 21e: menus and event choices
+msgid "Who: %s."
+msgstr "Quem: %s."
+
+msgid "It costs %d gold."
+msgstr "Custa %d de ouro."
+
+msgid "Their chance: %d%%."
+msgstr "A chance: %d%%."
+
+msgid "It may cost: %s (%d%% of the time)."
+msgstr "Pode custar: %s (%d%% das vezes)."
+
+msgid "It may bring: %s."
+msgstr "Pode trazer: %s."
+
+msgid "It may lead to more choices."
+msgstr "Pode levar a outras escolhas."
+
+msgid "Loads the latest save and carries on."
+msgstr "Carrega o último jogo salvo e continua."
+
+msgid "Makes a new world to your settings, with a new company. Your saves stay."
+msgstr "Cria um mundo novo do seu jeito, com uma companhia nova. Seus jogos salvos continuam."
+
+msgid "Picks one of your saved campaigns."
+msgstr "Escolhe uma das suas campanhas salvas."
+
+msgid "Language, display and battle."
+msgstr "Idioma, tela e batalha."
+
+msgid "Closes the game."
+msgstr "Fecha o jogo."
+
+msgid "The game's language; it changes at once."
+msgstr "O idioma do jogo; muda na hora."
+
+msgid "The world these settings make, seen from above (it changes as you move the sliders)."
+msgstr "O mundo que estas opções criam, visto de cima (muda conforme você move os controles)."
+
+msgid "The number the world is made from: the same seed and settings make the same world. Type one to share a world, or roll a new one."
+msgstr "O número de que o mundo é feito: a mesma semente e as mesmas opções criam o mesmo mundo. Digite uma para compartilhar um mundo, ou sorteie outra."
+
+msgid "A new world from the same settings."
+msgstr "Um mundo novo com as mesmas opções."
+
+msgid "Makes this world and starts the campaign in it, with a company of four."
+msgstr "Cria este mundo e começa a campanha nele, com uma companhia de quatro."
+
+msgid "In a window of the size below, or over the whole screen at its own size."
+msgstr "Numa janela do tamanho abaixo, ou na tela inteira, no tamanho dela."
+
+msgid "The window's size, in windowed mode; sizes bigger than this screen are not offered. Fit to screen: as big as the screen allows."
+msgstr "O tamanho da janela, no modo janela; tamanhos maiores que esta tela não são oferecidos. Ajustar à tela: o maior que a tela permite."
+
+msgid "Yes: once a fighter can do nothing more, their turn ends by itself. No: it waits for Space (or End turn), so you can look before going on."
+msgstr "Sim: quando um lutador não pode fazer mais nada, o turno acaba sozinho. Não: espera o Espaço (ou Encerrar turno), para você olhar antes de seguir."
+
+msgid "How fast the figures move and strike in battle. Holding Space hurries the enemies' turns too."
+msgstr "A rapidez com que as figuras se movem e golpeiam na batalha. Segurar Espaço também apressa os turnos dos inimigos."
+
+msgid "injuries"
+msgstr "ferimentos"
+
+msgid "gold"
+msgstr "ouro"
+
+msgid "standing"
+msgstr "reputação"
+
+msgid "mood"
+msgstr "ânimo"
+
+msgid "time"
+msgstr "tempo"
+
+msgid "a fight"
+msgstr "uma luta"
+
+msgid "someone leaving"
+msgstr "alguém indo embora"
+
+msgid "gear"
+msgstr "equipamento"
+
+msgid "higher wages"
+msgstr "salários maiores"
+
+msgid "a newcomer"
+msgstr "alguém novo"
+
+msgid "skills"
+msgstr "habilidades"
+
+msgid "lower wages"
+msgstr "salários menores"
+
+msgid "anyone in the company"
+msgstr "qualquer um da companhia"
+
+msgid "the faintest heart"
+msgstr "o coração mais fraco"
+
+msgid "the best shot"
+msgstr "a melhor pontaria"
+
+msgid "the strongest"
+msgstr "o mais forte"
+
+msgid "the best blade"
+msgstr "a melhor lâmina"
+
+msgid "the most seasoned"
+msgstr "o mais experiente"
+
+msgid "a hot head, if there is one"
+msgstr "um esquentado, se houver"
+
+msgid "A small map (56×36): a few settlements close together, short marches."
+msgstr "Um mapa pequeno (56×36): poucos povoados, perto uns dos outros, marchas curtas."
+
+msgid "The usual map (80×50): settlements, houses and wilds in balance."
+msgstr "O mapa de sempre (80×50): povoados, casas e ermos em equilíbrio."
+
+msgid "A large map (110×70): more of everything, and long marches between."
+msgstr "Um mapa grande (110×70): mais de tudo, e marchas longas entre uma coisa e outra."
+
+msgid "A cold land: half of it under snow, more forest and mountains, no desert, few cities."
+msgstr "Uma terra fria: metade sob a neve, mais floresta e montanhas, nenhum deserto, poucas cidades."
+
+msgid "A settled land: more cities and towns, less wild land, and fewer enemies."
+msgstr "Uma terra povoada: mais cidades e vilas, menos ermos, e menos inimigos."
+
+msgid "A wild land: thick forests, few settlements far apart, and more enemies."
+msgstr "Uma terra selvagem: florestas densas, poucos povoados e distantes, e mais inimigos."
+
+msgid "How big the map is: small 56×36, medium 80×50, large 110×70 tiles. A bigger map holds more settlements."
+msgstr "O tamanho do mapa: pequeno 56×36, médio 80×50, grande 110×70 casas. Um mapa maior comporta mais povoados."
+
+msgid "How many lairs and warbands roam the map: low, normal or high."
+msgstr "Quantos covis e bandos há pelo mapa: poucos, o normal ou muitos."
+
+msgid "Lakes, as a share of the whole map."
+msgstr "Lagos, como parte do mapa inteiro."
+
+msgid "Snowy land, as a share of the land: slower to cross."
+msgstr "Terra nevada, como parte da terra: mais lenta de atravessar."
+
+msgid "Desert, as a share of the land: slower to cross."
+msgstr "Deserto, como parte da terra: mais lento de atravessar."
+
+msgid "Forest, as a share of the open land: slower to cross, and its battles crowded with trees."
+msgstr "Floresta, como parte da terra aberta: mais lenta de atravessar, e com batalhas cheias de árvores."
+
+msgid "Mountains, as a share of the land: they cannot be crossed."
+msgstr "Montanhas, como parte da terra: não podem ser atravessadas."
+
+msgid "How many rivers cross the map: crossed only at bridges and fords."
+msgstr "Quantos rios cortam o mapa: só se atravessam em pontes e vaus."
+
+msgid "Cities: the biggest settlements, with every service and the best markets."
+msgstr "Cidades: os maiores povoados, com todos os serviços e os melhores mercados."
+
+msgid "Towns: a tavern, an inn, a market, a smith and a surgeon. The company starts in a city or a town."
+msgstr "Vilas: uma taverna, uma estalagem, um mercado, um ferreiro e um cirurgião. A companhia começa numa cidade ou numa vila."
+
+msgid "Villages: small, with a tavern, an inn and a small market; they post beast hunts and rescues."
+msgstr "Aldeias: pequenas, com uma taverna, uma estalagem e um mercado pequeno; oferecem caçadas de feras e resgates."
+
+msgid "Castles: a noble house's seat and strongholds; work only for a company of renown. At least one per house."
+msgstr "Castelos: a sede e as fortalezas de uma casa nobre; trabalho só para uma companhia de renome. Pelo menos um por casa."
+
+msgid "Noble houses: they hold the castles and the lands around them, with rivals and allies of their own."
+msgstr "Casas nobres: têm os castelos e as terras em volta, com rivais e aliados próprios."

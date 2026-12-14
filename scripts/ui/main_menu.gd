@@ -120,6 +120,7 @@ func _show_main() -> void:
 	cont.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	cont.disabled = latest == ""
 	cont.pressed.connect(func(): _load(latest))
+	cont.tooltip_text = tr("Loads the latest save and carries on.")  # step 21e
 	_box.add_child(cont)
 	var info_text := tr("No saved campaign yet.")
 	if latest != "":
@@ -131,22 +132,26 @@ func _show_main() -> void:
 	var new_game := UIStyle.button(tr("New campaign"), 380)
 	new_game.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	new_game.pressed.connect(_on_new_campaign_pressed)
+	new_game.tooltip_text = tr("Makes a new world to your settings, with a new company. Your saves stay.")
 	_box.add_child(new_game)
 
 	var load_btn := UIStyle.button(tr("Load"), 380)
 	load_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	load_btn.disabled = latest == ""
 	load_btn.pressed.connect(_show_load)
+	load_btn.tooltip_text = tr("Picks one of your saved campaigns.")
 	_box.add_child(load_btn)
 
 	var options := UIStyle.button(tr("Options"), 380)
 	options.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	options.pressed.connect(_show_options)
+	options.tooltip_text = tr("Language, display and battle.")
 	_box.add_child(options)
 
 	var quit := UIStyle.button(tr("Quit"), 380)
 	quit.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	quit.pressed.connect(func(): get_tree().quit())
+	quit.tooltip_text = tr("Closes the game.")
 	_box.add_child(quit)
 
 
@@ -175,6 +180,7 @@ static func language_button(code: String, width: int, on_chosen: Callable) -> Bu
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.toggle_mode = true
 	b.set_pressed_no_signal(code == Loc.language())
+	b.tooltip_text = Loc.t("The game's language; it changes at once.")  # step 21e
 	b.pressed.connect(func():
 		b.set_pressed_no_signal(true)
 		if code != Loc.language():
@@ -231,6 +237,7 @@ func _show_setup() -> void:
 	for id in WorldSettings.PRESET_ORDER:
 		var b := UIStyle.small_button(tr(WorldSettings.PRESETS[id]["name"]), 150)
 		b.toggle_mode = true
+		b.tooltip_text = tr(WorldSettings.PRESET_DESCS[id])  # step 21e
 		b.pressed.connect(_on_preset.bind(id))
 		presets.add_child(b)
 		_setup_preset_buttons[id] = b
@@ -268,11 +275,15 @@ func _show_setup() -> void:
 	_setup_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	right.add_child(_setup_preview)
 	_setup_summary = UIStyle.wrapped_label("", 13, UIStyle.MUTED)
+	_setup_preview.tooltip_text = tr("The world these settings make, seen from above (it changes as you move the sliders).")
 	_setup_summary.custom_minimum_size = Vector2(440, 0)
 	right.add_child(_setup_summary)
 	var seed_row := HBoxContainer.new()
 	seed_row.add_theme_constant_override("separation", 8)
-	seed_row.add_child(UIStyle.label(tr("Seed"), 15))
+	var seed_label := UIStyle.label(tr("Seed"), 15)
+	seed_label.tooltip_text = tr("The number the world is made from: the same seed and settings make the same world. Type one to share a world, or roll a new one.")  # step 21e
+	seed_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	seed_row.add_child(seed_label)
 	_setup_seed_edit = LineEdit.new()
 	_setup_seed_edit.custom_minimum_size = Vector2(150, 0)
 	_setup_seed_edit.text = str(_setup.world_seed)
@@ -280,6 +291,7 @@ func _show_setup() -> void:
 	_setup_seed_edit.focus_exited.connect(_on_seed_typed)
 	seed_row.add_child(_setup_seed_edit)
 	var reroll := UIStyle.small_button(tr("New seed"), 120)
+	reroll.tooltip_text = tr("A new world from the same settings.")
 	reroll.pressed.connect(func():
 		_setup.world_seed = _random_seed()
 		_setup_seed_edit.text = str(_setup.world_seed)
@@ -291,6 +303,7 @@ func _show_setup() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
 	var go := UIStyle.button(tr("Start the campaign"), 240)
+	go.tooltip_text = tr("Makes this world and starts the campaign in it, with a company of four.")
 	go.pressed.connect(func():
 		_on_seed_typed()
 		Game.new_campaign(_setup)
@@ -305,8 +318,13 @@ func _show_setup() -> void:
 
 
 func _add_setup_slider(grid: GridContainer, key: String, text: String, lo: int, hi: int) -> void:
-	grid.add_child(UIStyle.label(text, 14))
+	var tip := tr(WorldSettings.FIELD_DESCS.get(key, ""))  # step 21e: what it changes, on the name, the slider and the value
+	var name := UIStyle.label(text, 14)
+	name.tooltip_text = tip
+	name.mouse_filter = Control.MOUSE_FILTER_PASS
+	grid.add_child(name)
 	var slider := HSlider.new()
+	slider.tooltip_text = tip
 	slider.min_value = lo
 	slider.max_value = hi
 	slider.step = 1
@@ -316,6 +334,8 @@ func _add_setup_slider(grid: GridContainer, key: String, text: String, lo: int, 
 	grid.add_child(slider)
 	var value := UIStyle.label("", 14, UIStyle.GOLD)
 	value.custom_minimum_size = Vector2(64, 0)
+	value.tooltip_text = tip
+	value.mouse_filter = Control.MOUSE_FILTER_PASS
 	grid.add_child(value)
 	_setup_sliders[key] = [slider, value]
 

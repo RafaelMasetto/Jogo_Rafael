@@ -50,8 +50,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   wage, the gear's full numbers and the stash compared with what is worn. **21c, the world, is done too**: the top bar, the
   side panel, the map's hover, the settlement window, the market, the journal and the relations window. **21d, battle, is
   done too**: every stat with its numbers, the weapon, the marks, the tile under the mouse, Health's bar, the end window's
-  columns. **Next: 21e**, menus and events (the world setup's presets and sliders, every option, an event's choices: who
-  can take it, what it risks); then 21f, the test that finds every label without a tooltip. Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  columns. **21e, menus and events, is done too**: the main menu, the world setup's presets and sliders, every option, an
+  event's choices (who, the cost, the odds, what it may cost and bring). **Next: 21f**, the test that opens each window and
+  lists every stat or term label without a tooltip, and shots of the longest tooltips (`--mouse`), the last part of step 21. Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -194,6 +195,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 21e: menus and events** (2026-12-14, no new save version):
+  - **Main menu**: each button. **World setup**: each preset (`WorldSettings.PRESET_DESCS`), each slider on its name,
+    slider and value (`FIELD_DESCS`), the seed, New seed, the preview, Start. **Options**: each row on its name and buttons
+    (`OptionsView._choice_row`'s tip), the language buttons.
+  - **An event's choices** (`Events.choice_tip`): who takes it (the member by name and what opens it, or how they are
+    picked: `WHO_WORDS`), what it costs, their chance when a stat or a contest decides, what it may cost (and how often
+    something goes wrong, from `outcome_shares`; time lost alone does not count, and comes last), what it may bring
+    (`effect_kind`, `EFFECT_WORDS`), whether more choices follow. Never which outcome is which.
+  - Both languages (58 new texts). Tests: contracts (the axle's tip: an injury 30% of the time, gold and standing; the
+    shares sum to 100; the fair's archery: who, the chance).
+  - Window shots: the menu, the setup, the options (menu and map) and an event at 16:9 and 1366x768, both languages, fit
+    (only tooltips changed).
 - **Step 21d: battle** (2026-12-14, no new save version):
   - **Every stat** on the side panel and the full sheet (`BattleHUD.stat_tip`): Attack, Aim, Initiative and Resolve with
     the Company screen's breakdown and bonuses to hit; both Defenses with it and what this battle adds (`defense_parts`:
@@ -1993,7 +2006,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     - ~~**21d. Battle**~~ Done (see *Done*, 2026-12-14): the unit sheet's stats with breakdowns, the weapon's numbers, the marks over the figures
       (shaken, fleeing, Shield Wall), the tile under the mouse (cover, trees, rocks, what it does), the bars and the
       end window's columns;
-    - **21e. Menus and events**: the world setup's presets and sliders, every option, an event's choices (who can
+    - ~~**21e. Menus and events**~~ Done (see *Done*, 2026-12-14): the world setup's presets and sliders, every option, an event's choices (who can
       take it, what it risks);
     - **21f. A test** that opens each window and lists every stat or term label without a tooltip, and window
       shots of the longest tooltips at 16:9 and 1366x768 in both languages (`--mouse`).

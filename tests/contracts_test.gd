@@ -264,6 +264,26 @@ func _test_events() -> void:
 	_check(Game.start_event("battle_trophy_banner", {"chief": true}) and Game.event_days["battle_trophy_banner"] == Game.day(),
 		"starting an event records its day")
 	_check(not Events.available("battle", {"faction": "bandits", "chief": true}).has("battle_trophy_banner"), "then it cools down")
+	# Step 21e: a choice's tooltip: who, the odds, what it may cost and bring.
+	world.player_pos = world.cell_center(on_road)
+	Game.event_days.erase("road_broken_axle")
+	_check(Game.start_event("road_broken_axle", {}), "the broken axle starts")
+	var axle: Dictionary = Game.event_now
+	var tip := Events.choice_tip(axle["choices"][0], axle)
+	_check(tip.contains("It may cost: injuries") and tip.contains("(30% of the time)") and tip.contains("It may bring: gold, standing"),
+		"helping with the axle: an injury 30%% of the time, gold and standing (%s)" % tip.replace("\n", " / "))
+	var shares := Events.outcome_shares(axle["choices"][0], axle)
+	_check(is_equal_approx(shares.values().reduce(func(a, b): return a + b, 0.0), 100.0), "the outcomes' shares sum to 100")
+	Game.event_now = {}
+	Game.event_days.erase("town_fair")
+	town.kind = "town"
+	world.player_pos = world.cell_center(town.cell)
+	if Game.start_event("town_fair", {"town": town}):
+		var fair: Dictionary = Game.event_now
+		var archery: Dictionary = fair["choices"][0]
+		var fair_tip := Events.choice_tip(archery, fair)
+		_check(fair_tip.contains("Who: the best shot") and fair_tip.contains("Their chance: "), "the fair's archery: who, and their chance (%s)" % fair_tip.replace("\n", " / "))
+		Game.event_now = {}
 	Game.end_event()
 
 	# The clock: nothing right after an event; then, on the road, one comes before long.

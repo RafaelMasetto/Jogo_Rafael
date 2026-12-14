@@ -261,6 +261,12 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(GameData.INJURIES[id]["name"]), "injury " + id)
 	for id in GameData.STAT_NAMES:
 		_add(texts, str(GameData.STAT_NAMES[id]), "stat " + id)
+	for word in Events.EFFECT_WORDS + Events.WHO_WORDS.values():  # step 21e
+		_add(texts, str(word), "event choice tooltip")
+	for id in WorldSettings.PRESET_DESCS:
+		_add(texts, str(WorldSettings.PRESET_DESCS[id]), "world preset " + id)
+	for id in WorldSettings.FIELD_DESCS:
+		_add(texts, str(WorldSettings.FIELD_DESCS[id]), "world setting " + id)
 	for id in Glossary.TERMS:  # step 21a
 		_add(texts, str(Glossary.TERMS[id]["name"]), "glossary term " + id)
 		for line in Glossary.TERMS[id]["lines"]:

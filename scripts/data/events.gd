@@ -1677,6 +1677,147 @@ static func qualifies(m: Combatant, needs: Dictionary) -> Array:
 	return []
 
 
+## Step 21e: what a choice's tooltip says: who takes it, what it costs, the odds when a stat or a contest decides them,
+## and what it may cost the company or bring it (and how often something goes wrong), from its outcomes' effects; never
+## which outcome is which.
+static func choice_tip(choice: Dictionary, ev: Dictionary) -> String:
+	var lines: Array = []
+	var who := ""
+	if choice.has("_who"):
+		var m := member(ev, str(choice["_who"]))
+		if m != null:
+			who = "%s (%s)" % [m.display_name, choice_label(choice, ev).strip_edges().trim_prefix("[").trim_suffix("]")]
+	elif choice.has("who"):
+		who = WHO_WORDS.get(str(choice["who"]), "")
+		who = Loc.t(who) if who != "" else ""
+	elif str(choice.get("text", "")).contains("{name}") and member(ev) != null:
+		who = member(ev).display_name
+	if who != "":
+		lines.append(Loc.t("Who: %s.") % who)
+	if cost_of(choice, ev) > 0:
+		lines.append(Loc.t("It costs %d gold.") % cost_of(choice, ev))
+	var shares := outcome_shares(choice, ev)
+	var open: Array = shares.keys()
+	var skilled: Array = open.filter(func(o): return o.has("chance_from") or o.has("chance_vs"))
+	if not skilled.is_empty() and who != "":
+		lines.append(Loc.t("Their chance: %d%%.") % roundi(shares[skilled[0]]))
+	var risks := {}
+	var gains := {}
+	var bad := 0.0
+	for o in open:
+		var hurts := false
+		for fx in o.get("effects", []):
+			var kind := effect_kind(fx)
+			if kind[0] == "risk":
+				risks[kind[1]] = true
+				hurts = hurts or kind[1] != "time"  # time lost alone is not things going wrong
+			elif kind[0] == "gain":
+				gains[kind[1]] = true
+		if hurts:
+			bad += float(shares[o])
+	if not risks.is_empty():
+		var words: Array = risks.keys().filter(func(k): return k != "time")
+		if risks.has("time"):
+			words.append("time")  # the small cost last
+		lines.append(Loc.t("It may cost: %s (%d%% of the time).") % [", ".join(words.map(func(k): return Loc.t(k))), roundi(bad)])
+	if not gains.is_empty():
+		lines.append(Loc.t("It may bring: %s.") % ", ".join(gains.keys().map(func(k): return Loc.t(k))))
+	if open.any(func(o): return o.has("page")):
+		lines.append(Loc.t("It may lead to more choices."))
+	return "\n".join(lines)
+
+
+## Step 21e: the words effect_kind gives (for the translation test).
+const EFFECT_WORDS := ["injuries", "gold", "standing", "mood", "time", "a fight", "someone leaving", "gear", "higher wages",
+	"Glory", "XP", "a newcomer", "skills", "lower wages"]
+## How a choice's "who" picks {name}, for its tooltip.
+const WHO_WORDS := {"random": "anyone in the company", "lowest_resolve": "the faintest heart", "best_aim": "the best shot",
+	"best_health": "the strongest", "best_attack": "the best blade", "veteran": "the most seasoned",
+	"hot_headed_first": "a hot head, if there is one"}
+
+
+## Step 21e: each open outcome of a choice and its chance in % (as _roll_outcome rolls them).
+static func outcome_shares(choice: Dictionary, ev: Dictionary) -> Dictionary:
+	var open: Array = choice.get("outcomes", []).filter(func(o): return not o.has("if") or str(o["if"]) == str(ev.get("state", "")))
+	var out := {}
+	if open.is_empty():
+		return out
+	var kept_as = ev.get("_as", null)
+	ev["_as"] = str(choice.get("_who", "name"))
+	var skilled: Array = open.filter(func(o): return o.has("chance_from"))
+	var contest: Array = open.filter(func(o): return o.has("chance_vs"))
+	if not skilled.is_empty():
+		var win := float(_chance_from(skilled[0]["chance_from"], member(ev)))
+		out[skilled[0]] = win
+		var left := 100.0 - win
+		var rest: Array = open.filter(func(o): return not o.has("chance_from"))
+		for o in rest:
+			if o.has("chance_from_rest"):
+				out[o] = left * int(o["chance_from_rest"]) / 100.0
+				left -= out[o]
+		var plain: Array = rest.filter(func(o): return not o.has("chance_from_rest"))
+		if not plain.is_empty():
+			out[plain[0]] = left
+	elif not contest.is_empty():
+		var win := float(_chance_vs(contest[0]["chance_vs"], member(ev, str(ev["_as"])), ev.get("recruit")))
+		out[contest[0]] = win
+		var others: Array = open.filter(func(o): return not o.has("chance_vs"))
+		if not others.is_empty():
+			out[others[0]] = 100.0 - win
+	else:
+		var total := 0.0
+		for o in open:
+			total += _chance_of(o, ev)
+		for o in open:
+			out[o] = 100.0 * _chance_of(o, ev) / maxf(1.0, total)
+	if kept_as == null:
+		ev.erase("_as")
+	else:
+		ev["_as"] = kept_as
+	return out
+
+
+## Step 21e: whether an effect is a risk or a gain for the company, and its word: ["risk" | "gain" | "", word].
+static func effect_kind(fx: Array) -> Array:
+	var amount := float(fx[1]) if fx.size() > 1 and (fx[1] is int or fx[1] is float) else 0.0
+	match str(fx[0]):
+		"injury", "injury_some", "hurt", "hurt_some":
+			return ["risk", "injuries"]
+		"gold", "gold_var":
+			return ["risk", "gold"] if amount < 0 else ["gain", "gold"]
+		"gold_each", "half_loot":
+			return ["gain", "gold"]
+		"rep", "rep_house":
+			return ["risk", "standing"] if amount < 0 else ["gain", "standing"]
+		"rep_rival":
+			return ["risk", "standing"]
+		"mood", "mood_all", "mood_others", "mood_young", "mood_bg":
+			return ["risk", "mood"] if amount < 0 else ["gain", "mood"]
+		"time":
+			return ["risk", "time"]
+		"fight", "fight_faction":
+			return ["risk", "a fight"]
+		"desert", "leave":
+			return ["risk", "someone leaving"]
+		"lose_weapon", "lose_item", "plain_weapon":
+			return ["risk", "gear"]
+		"wage":
+			return ["risk", "higher wages"]
+		"glory":
+			return ["gain", "Glory"]
+		"xp", "xp_young", "xp_all":
+			return ["gain", "XP"]
+		"hire", "recruit", "back":
+			return ["gain", "a newcomer"]
+		"item", "give_item", "upgrade_weapon", "best_weapon":
+			return ["gain", "gear"]
+		"skill_point", "master_skill":
+			return ["gain", "skills"]
+		"wage_down":
+			return ["gain", "lower wages"]
+	return ["", ""]
+
+
 ## A choice's button label, "[Hunter] ", in the member's form ("[Caçadora] "), or "" for a choice anyone can take.
 static func choice_label(choice: Dictionary, ev: Dictionary) -> String:
 	var label: Array = choice.get("_label", [])

@@ -10749,3 +10749,72 @@ msgstr "Ouro"
 
 msgid "Gold: the company's purse. Contracts, loot and sales fill it; wages, hiring, the market, the inn, the smith and the surgeon empty it."
 msgstr "Ouro: a bolsa da companhia. Contratos, saque e vendas a enchem; salários, contratações, o mercado, a estalagem, o ferreiro e o cirurgião a esvaziam."
+# Step 21d: the battle's tooltips
+msgid "A tree"
+msgstr "Uma árvore"
+
+msgid "A rock"
+msgstr "Uma rocha"
+
+msgid "A fence"
+msgstr "Uma cerca"
+
+msgid "A hut"
+msgstr "Uma choupana"
+
+msgid "Stacked crates"
+msgstr "Caixotes empilhados"
+
+msgid "%s: nobody can stand here, and no shot or reach longer than one tile passes it."
+msgstr "%s: ninguém pode ficar aqui, e nenhum disparo ou alcance de mais de uma casa passa por ela."
+
+msgid "The Forest-born shoot through trees."
+msgstr "Os Filhos do bosque atiram por entre as árvores."
+
+msgid "A flyer can land on it and fight from up there."
+msgstr "Quem voa pode pousar nela e lutar lá de cima."
+
+msgid "Your snare: the first enemy to step here is caught."
+msgstr "Sua armadilha: o primeiro inimigo a pisar aqui fica preso."
+
+msgid "Health %d of %d."
+msgstr "Vida %d de %d."
+
+msgid "%d of %d this turn."
+msgstr "%d de %d neste turno."
+
+msgid "In this battle: %s."
+msgstr "Nesta batalha: %s."
+
+msgid "Range %s: %s."
+msgstr "Alcance %s: %s."
+
+msgid "the shield split"
+msgstr "o escudo rachado"
+
+msgid "Their blow: damage %d-%d, %d AP, from their weapon, skills and wear."
+msgstr "O golpe: dano %d-%d, %d PA, pela arma, pelas habilidades e pelo desgaste."
+
+msgid "Shield Wall: +%d to both Defenses until their next turn; it costs %d AP."
+msgstr "Parede de escudos: +%d nas duas Defesas até o próximo turno; custa %d PA."
+
+msgid "Shaken: %d%% less sure to hit, and %d%% easier to hit. On their turn they may rally, by their Resolve."
+msgstr "Abalo: acerta com %d%% menos certeza, e é %d%% mais fácil de acertar. No seu turno pode se recompor, pela Determinação."
+
+msgid "Fleeing: runs for the edge of the field, %d%% easier to hit, and may rally on their turn."
+msgstr "Fuga: corre para a borda do campo, %d%% mais fácil de acertar, e pode se recompor no seu turno."
+
+msgid "Who fought for the company; the fallen in grey."
+msgstr "Quem lutou pela companhia; os caídos em cinza."
+
+msgid "The damage their blows did to the enemy."
+msgstr "O dano que os golpes de cada um causaram ao inimigo."
+
+msgid "The enemies they struck down."
+msgstr "Os inimigos que cada um derrubou."
+
+msgid "The damage blows did to them."
+msgstr "O dano que os golpes causaram a cada um."
+
+msgid "XP won: %d for each point of damage dealt, %d a kill, %d each for a victory (none after a retreat); some traits and skills add to it. ▲: a level up waits on the Company screen."
+msgstr "XP ganha: %d por ponto de dano causado, %d por abate, %d para cada um numa vitória (nada depois de uma retirada); alguns traços e habilidades somam a ela. ▲: um novo nível espera na tela da Companhia."

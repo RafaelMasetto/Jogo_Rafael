@@ -48,9 +48,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   started: 21a, one text per term, is done** (no new save version): `Glossary`, the stats' and terms' tooltips from it, terms
   hoverable in the battle log and an event's changes. **21b, the Company screen, is done too**: every stat's breakdown, the
   wage, the gear's full numbers and the stash compared with what is worn. **21c, the world, is done too**: the top bar, the
-  side panel, the map's hover, the settlement window, the market, the journal and the relations window. **Next: 21d**,
-  battle (the unit sheet's stats with breakdowns, the weapon's numbers, the marks, the tile under the mouse, the bars, the
-  end window's columns). Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
+  side panel, the map's hover, the settlement window, the market, the journal and the relations window. **21d, battle, is
+  done too**: every stat with its numbers, the weapon, the marks, the tile under the mouse, Health's bar, the end window's
+  columns. **Next: 21e**, menus and events (the world setup's presets and sliders, every option, an event's choices: who
+  can take it, what it risks); then 21f, the test that finds every label without a tooltip. Worth a look in play from 20a-1 and 20a-2: the grey bar emptying, a long march mending the gear, the smith's price,
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
@@ -193,6 +194,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 21d: battle** (2026-12-14, no new save version):
+  - **Every stat** on the side panel and the full sheet (`BattleHUD.stat_tip`): Attack, Aim, Initiative and Resolve with
+    the Company screen's breakdown and bonuses to hit; both Defenses with it and what this battle adds (`defense_parts`:
+    a split shield, the Shield Wall, a Parry, the Sword song, the skills of the moment); AP this turn; Range; Morale; Fatigue
+    and Armor their own tips. Health's bar and line: its breakdown.
+  - **The weapon's line**: the item's full numbers and their own blow (`weapon_tip`). **The shield's line**: the shield and
+    every mark, each a line saying what it does (`marks_tip`: Shaken and Fleeing in numbers, the Shield Wall's bonus and
+    cost, and every stance or blow's mark). Hovering a unit with nothing else to say shows the same marks.
+  - **The tile under the mouse** (`Battle.tile_tip`): a tree, rock, fence, hut or crates (nobody stands there; no shot or
+    reach past one tile goes through; the Forest-born shoot through trees; a flyer lands on the low ones), the company's
+    own snares (never the enemy's).
+  - **The end window's columns** say what they count, XP in numbers (`end_column_tips`).
+  - Both languages (23 new texts). Tests: combat (21d's checks in `_test_fatigue`'s sheet part).
+  - Window shots: the battle and the battle in the middle at 16:9 and 1366x768, both languages, fit (only tooltips changed).
 - **Step 21c: the world** (2026-12-14, no new save version):
   - **Top bar**: Gold (the glossary's new term, and the day's wages), the time (when it passes), the company's state (what it
     means, the key for the other). **Side panel**: each member's row and lines: level, wage, Health, injuries, scars, mood
@@ -1975,7 +1990,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       hover (settlements, warbands, lairs, roads, terrain), the settlement window (standing, its people, the inn,
       the recruits' stars and traits, prices), the market (each item against what is worn), the contracts journal
       and the relations window (standing levels, Glory tiers, houses);
-    - **21d. Battle**: the unit sheet's stats with breakdowns, the weapon's numbers, the marks over the figures
+    - ~~**21d. Battle**~~ Done (see *Done*, 2026-12-14): the unit sheet's stats with breakdowns, the weapon's numbers, the marks over the figures
       (shaken, fleeing, Shield Wall), the tile under the mouse (cover, trees, rocks, what it does), the bars and the
       end window's columns;
     - **21e. Menus and events**: the world setup's presets and sliders, every option, an event's choices (who can

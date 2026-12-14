@@ -39,9 +39,8 @@ var _class_label: Label
 var _hp_bar: ProgressBar
 var _hp_label: Label
 var _stat_labels := {}
-var _armor_name: Label  # step 21a: the panel's "Armor", with the value's tooltip
+var _stat_names := {}  # step 21d: the panel's stat names, by key
 ## Step 19c: the side panel's "Fatigue" name, whose tooltip follows the unit shown.
-var _fatigue_name: Label = null
 var _weapon_label: Label
 var _weapon_desc: Label
 var _log: RichTextLabel
@@ -259,17 +258,18 @@ func show_unit(u: BattleUnit) -> void:
 	for key in values:
 		_stat_labels[key].text = values[key]
 	_stat_labels["morale"].add_theme_color_override("font_color", MORALE_COLORS[u.morale])
-	_stat_labels["armor"].tooltip_text = armor_tip(u)  # step 20a-1
-	_stat_labels["armor"].mouse_filter = Control.MOUSE_FILTER_PASS
-	if _armor_name != null:
-		_armor_name.tooltip_text = _stat_labels["armor"].tooltip_text
-	var tired := fatigue_tip(u)  # step 19c
-	_stat_labels["fatigue"].tooltip_text = tired
 	_stat_labels["fatigue"].add_theme_color_override("font_color", UIStyle.BAD if u.is_exhausted() else UIStyle.TEXT)
-	if _fatigue_name != null:
-		_fatigue_name.tooltip_text = tired
+	for key in _stat_labels:  # step 21d: every stat with its numbers and where they come from (19c, 20a-1: fatigue, armor)
+		var tip := stat_tip(u, key)
+		_stat_labels[key].tooltip_text = tip
+		if _stat_names.has(key):
+			_stat_names[key].tooltip_text = tip
+	var hp_tip := tr("Health %d of %d.") % [d.hp, d.max_hp] + "\n" + d.breakdown_text("max_hp") + "\n" + Glossary.tip("max_hp")
+	_hp_bar.tooltip_text = hp_tip
+	_hp_label.tooltip_text = hp_tip
 	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.gear("right_hand")), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()]
 	_weapon_desc.text = GameData.item_desc(d.gear("right_hand"))
+	_weapon_label.tooltip_text = weapon_tip(u)  # step 21d
 	if d.worn_out("right_hand"):  # step 20a-2
 		_weapon_desc.text = tr("Worn out: %d%% less damage until it is mended.") % roundi(100 * (1.0 - GameData.WORN_WEAPON_DAMAGE)) \
 			+ ("\n" + _weapon_desc.text if _weapon_desc.text != "" else "")
@@ -287,6 +287,7 @@ func show_unit(u: BattleUnit) -> void:
 	if state != "":
 		_shield_label.text += ("  ·  " if _shield_label.text != "" else "") + state
 	_shield_label.visible = _shield_label.text != ""
+	_shield_label.tooltip_text = marks_tip(u, true)  # step 21d: the shield and every mark, one a line
 	# Traits and skills (if any).
 	var trait_text := tr("Traits: %s") % d.trait_names() if not d.traits.is_empty() else ""
 	if d.has_trait("flight") and not d.can_fly():
@@ -308,6 +309,88 @@ func show_unit(u: BattleUnit) -> void:
 	_injury_label.text = "\n".join(hurt_lines)
 	_injury_label.tooltip_text = injuries_tip() + ("\n\n" + scars_tip() if not d.scars.is_empty() else "")  # step 20c
 	_injury_label.mouse_filter = Control.MOUSE_FILTER_PASS
+
+
+## Step 21d: a stat's tooltip on the panel and the sheet, by its key (_stat_entries): its number and where it comes from
+## in this battle, then what it is (the glossary).
+func stat_tip(u: BattleUnit, key: String) -> String:
+	var d := u.data
+	match key:
+		"fatigue":
+			return fatigue_tip(u)
+		"armor":
+			return armor_tip(u)
+		"ap":
+			return tr("%d of %d this turn.") % [u.ap if u.active else d.max_ap, d.max_ap] + "\n" + Glossary.tip("ap")
+		"melee":
+			return CompanyScreen.stat_tip(d, "melee_skill")
+		"ranged":
+			return CompanyScreen.stat_tip(d, "ranged_skill")
+		"initiative":
+			return CompanyScreen.stat_tip(d, "initiative")
+		"resolve":
+			return CompanyScreen.stat_tip(d, "resolve")
+		"defense", "ranged_defense":
+			var ranged := key == "ranged_defense"
+			var stat := "ranged_defense" if ranged else "melee_defense"
+			var lines: Array = [d.breakdown_text(stat)]
+			var extra := defense_parts(u, ranged)
+			if not extra.is_empty():
+				lines.append(tr("In this battle: %s.") % ", ".join(extra.map(func(p): return "%+d %s" % [int(p[1]), str(p[0])])))
+			lines.append(Glossary.tip(stat))
+			return "\n".join(lines)
+		"range":
+			return tr("Range %s: %s.") % [_stat_values(u)["range"], GameData.item_name(d.gear("right_hand"))] + "\n" + Glossary.tip("range")
+		"morale":
+			return GameData.morale_name(u.morale, d.is_female()) + "\n" + Glossary.tip("morale")
+	return ""
+
+
+## Step 21d: what this battle adds to a defense beyond the sheet's (_defense_text's parts): the shield's wear, the Shield
+## Wall, a Parry, the Sword song, the skills of the moment; as [[source, amount], ...].
+func defense_parts(u: BattleUnit, ranged: bool) -> Array:
+	var d := u.data
+	var parts: Array = []
+	var worn := u.shield_now(ranged) - d.shield_defense(ranged)
+	if worn != 0:
+		parts.append([tr("the shield split"), worn])
+	if u.shield_wall and d.has_shield():
+		parts.append([tr("Shield Wall"), GameData.SHIELD_WALL_BONUS + d.skill_mod("shield_wall")])
+	if u.parrying and (not ranged or d.act_mod("parry", "arrows") > 0):
+		parts.append([tr("Parry"), _parry(u)])
+	if not ranged and u.song > 0:
+		parts.append([GameData.skill_name("sword_song") if GameData.SKILLS.has("sword_song") else tr("Sword song"), u.song])
+	for bonus in u.role_defenses(ranged):
+		parts.append([GameData.skill_name(str(bonus[0])), int(bonus[1])])
+	return parts
+
+
+## Step 21d: the weapon's tooltip: the item's full numbers, then their own blow with it (skills and wear included).
+func weapon_tip(u: BattleUnit) -> String:
+	var d := u.data
+	var dmg := d.weapon_damage()
+	var lines: Array = [GameData.item_details(d.gear("right_hand"))]
+	lines.append(tr("Their blow: damage %d-%d, %d AP, from their weapon, skills and wear.") % [dmg.x, dmg.y, d.attack_ap()])
+	return "\n".join(lines)
+
+
+## Step 21d: every mark on a unit, one a line, each saying what it does (the marks over the figures and the panel's line):
+## its morale when not steady, the shield (with "shield": its numbers), and what a stance or a blow left (_stance_text).
+func marks_tip(u: BattleUnit, shield := false) -> String:
+	var lines: Array = []
+	var d := u.data
+	if shield and d.has_shield():
+		lines.append(GameData.item_details(d.gear("left_hand")))
+	if u.shield_wall and d.has_shield():
+		lines.append(tr("Shield Wall: +%d to both Defenses until their next turn; it costs %d AP.") % [GameData.SHIELD_WALL_BONUS + d.skill_mod("shield_wall"), GameData.SHIELD_WALL_AP])
+	if u.morale == 1:
+		lines.append(tr("Shaken: %d%% less sure to hit, and %d%% easier to hit. On their turn they may rally, by their Resolve.") % [GameData.MORALE_HIT_PENALTY[1], GameData.MORALE_DEFENSE_PENALTY[1]])
+	elif u.morale == 2:
+		lines.append(tr("Fleeing: runs for the edge of the field, %d%% easier to hit, and may rally on their turn.") % GameData.MORALE_DEFENSE_PENALTY[2])
+	var stance := _stance_text(u)
+	if stance != "":
+		lines.append_array(stance.split("  ·  "))
+	return "\n".join(lines)
 
 
 ## Steady, shaken, fleeing.
@@ -662,6 +745,16 @@ func show_end(title: String, good: bool, body: String, button_text: String, rows
 	_fit_end_panel.call_deferred()
 
 
+## Step 21d: what each column of the end window's table counts.
+static func end_column_tips() -> Array:
+	return [Loc.t("Who fought for the company; the fallen in grey."),
+		Loc.t("The damage their blows did to the enemy."),
+		Loc.t("The enemies they struck down."),
+		Loc.t("The damage blows did to them."),
+		Loc.t("XP won: %d for each point of damage dealt, %d a kill, %d each for a victory (none after a retreat); some traits and skills add to it. ▲: a level up waits on the Company screen.") % [
+			GameData.XP_PER_DAMAGE, GameData.XP_PER_KILL, GameData.XP_VICTORY]]
+
+
 ## The deeds table: a header and a row per man (the dead greyed), numbers right-aligned.
 func _fill_end_table(rows: Array) -> void:
 	UIStyle.clear_children(_end_table)
@@ -669,8 +762,11 @@ func _fill_end_table(rows: Array) -> void:
 	if rows.is_empty():
 		return
 	var headers := [tr("Fighter"), tr("Damage dealt"), tr("Kills"), tr("Damage taken"), tr("XP")]
+	var tips := end_column_tips()  # step 21d
 	for i in headers.size():
 		var h := UIStyle.label(headers[i], 13, UIStyle.MUTED)
+		h.tooltip_text = tips[i]
+		h.mouse_filter = Control.MOUSE_FILTER_PASS
 		h.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 		h.custom_minimum_size = Vector2(END_NAME_WIDTH if i == 0 else END_NUMBER_WIDTH, 0)
 		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # "Damage dealt" over two lines keeps the columns narrow
@@ -788,17 +884,10 @@ func _build_side_panel() -> void:
 		value.custom_minimum_size = Vector2(56, 0)
 		stats.add_child(value)
 		_stat_labels[entry[0]] = value
-		if entry[0] == "fatigue":  # step 19c: explains itself on hover (its text is set in show_unit)
-			for l in [name_label, value]:
-				l.mouse_filter = Control.MOUSE_FILTER_PASS
-			_fatigue_name = name_label
-		elif entry[0] != "armor":  # step 21a: the glossary's text (the armor's is set in show_unit)
-			for l in [name_label, value]:
-				l.tooltip_text = Glossary.tip(entry[2])
-				l.mouse_filter = Control.MOUSE_FILTER_PASS
-		else:
-			name_label.mouse_filter = Control.MOUSE_FILTER_PASS
-			_armor_name = name_label
+		_stat_names[entry[0]] = name_label  # step 21d: both explain the stat, set in show_unit for the unit shown
+		for l in [name_label, value]:
+			l.tooltip_text = Glossary.tip(entry[2])
+			l.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	_weapon_label = UIStyle.label("", 15, UIStyle.GOLD)
 	_weapon_desc = UIStyle.wrapped_label("", 13)
@@ -1069,7 +1158,7 @@ func open_sheet(u: BattleUnit) -> void:
 		if entry[0] == "morale":
 			value.add_theme_color_override("font_color", MORALE_COLORS[u.morale])
 		for l in [name_label, value]:  # steps 19c, 20a-1; step 21a: the rest, the glossary's text
-			l.tooltip_text = fatigue_tip(u) if entry[0] == "fatigue" else armor_tip(u) if entry[0] == "armor" else Glossary.tip(entry[2])
+			l.tooltip_text = stat_tip(u, entry[0])  # step 21d
 			l.mouse_filter = Control.MOUSE_FILTER_PASS
 		stats.add_child(value)
 	_sheet_box.add_child(stats)

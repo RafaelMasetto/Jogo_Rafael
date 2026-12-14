@@ -1116,10 +1116,34 @@ func _update_hover() -> void:
 				tip += "\n" + _halt_line(risk["halted_by"])
 			if _snare_line(current, path) != "":  # step 18g-2
 				tip += "\n" + _snare_line(current, path)
+	# Step 21d: with nothing else to say, a unit's marks, or what the tile is.
+	if tip == "" and hovered != null:
+		tip = hud.marks_tip(hovered)
+	if hovered == null:
+		var ground := tile_tip(cell, current.team if current != null else GameData.TEAM_PLAYER)
+		if ground != "":
+			tip = ground if tip == "" else tip + "\n" + ground
 	grid.set_hover(cell, path, risky)
 	if not area.is_empty():
 		grid.set_area(area)
 	hud.set_tooltip(tip, anchor)
+
+
+## Step 21d: what a tile under the mouse is and does: a tree or a rock (in the way, and between a shot and its target),
+## a perch for flyers, the team's own snare ("" for open ground).
+func tile_tip(cell: Vector2i, team: int) -> String:
+	var lines: Array = []
+	var what := str(grid.obstacles.get(cell, ""))
+	if what != "":
+		var name: String = {"tree": tr("A tree"), "rock": tr("A rock"), "fence": tr("A fence"), "hut": tr("A hut"), "crates": tr("Stacked crates")}.get(what, what)
+		lines.append(tr("%s: nobody can stand here, and no shot or reach longer than one tile passes it.") % name)
+		if what == "tree":
+			lines.append(tr("The Forest-born shoot through trees."))
+		if grid.is_perch(cell):
+			lines.append(tr("A flyer can land on it and fight from up there."))
+	if grid.snares.has(cell) and int(grid.snares[cell]) == team:
+		lines.append(tr("Your snare: the first enemy to step here is caught."))
+	return "\n".join(lines)
 
 
 ## Step 18e: an action for one of their own side, over them: what it would do and cost, or why it cannot.

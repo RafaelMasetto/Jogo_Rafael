@@ -1423,6 +1423,49 @@ func _test_fatigue() -> void:
 	var tip := hud.fatigue_tip(us)
 	_check(tip.contains("12 of 60") and tip.contains(str(us.data.endurance)) and tip.contains("Catch breath"),
 		"the tooltip: the numbers, where the most comes from, what gives it back")
+	# Step 21d: every stat of the panel and the sheet explains itself, its numbers first.
+	var tips_ok := true
+	for entry in hud._stat_entries():
+		var t: String = hud.stat_tip(us, entry[0])
+		if t == "" or (not entry[0] in ["fatigue", "armor"] and not t.contains(Glossary.tip(entry[2]))):
+			tips_ok = false
+			print("  stat tip: ", entry[0], ": ", t.substr(0, 60))
+	_check(tips_ok, "every stat on the battle panel has its tooltip, with the glossary's text")
+	_check(hud.stat_tip(us, "melee").begins_with(us.data.breakdown_text("melee_skill")), "Attack in battle: the breakdown first")
+	us.data.set_gear("left_hand", "wooden_shield")
+	us.shield_wall = true
+	var wall := hud.defense_parts(us, false)
+	_check(wall.any(func(p): return str(p[0]) == "Shield Wall" and int(p[1]) == GameData.SHIELD_WALL_BONUS + us.data.skill_mod("shield_wall"))
+		and hud.stat_tip(us, "defense").contains("In this battle: "), "Defense in battle: the Shield Wall named, with its number")
+	_check(hud.marks_tip(us).contains("Shield Wall: +"), "the Shield Wall mark says what it does")
+	us.shield_wall = false
+	us.data.set_gear("left_hand", "")
+	us.morale = 1
+	_check(hud.marks_tip(us).begins_with("Shaken: %d%% less sure to hit" % GameData.MORALE_HIT_PENALTY[1]), "the shaken mark in numbers")
+	us.morale = 0
+	_check(hud.weapon_tip(us).begins_with(GameData.item_details("sword")) and hud.weapon_tip(us).contains("Their blow: damage"), "the weapon: the item, then their blow")
+	var cols := BattleHUD.end_column_tips()
+	_check(cols.size() == 5 and str(cols[4]).contains("%d a kill" % GameData.XP_PER_KILL), "the end window's columns, XP in numbers")
+	# The tile under the mouse: an obstacle, a perch, our snare; open ground says nothing.
+	var tree := Vector2i(6, 1)
+	b.grid.blocked[tree] = true
+	b.grid.obstacles[tree] = "tree"
+	var rock := Vector2i(6, 2)
+	b.grid.blocked[rock] = true
+	b.grid.obstacles[rock] = "rock"
+	_check(b.tile_tip(tree, GameData.TEAM_PLAYER).contains("nobody can stand here") and b.tile_tip(tree, GameData.TEAM_PLAYER).contains("Forest-born")
+		and not b.tile_tip(tree, GameData.TEAM_PLAYER).contains("flyer"), "a tree: in the way, not for the Forest-born, no perch")
+	_check(b.tile_tip(rock, GameData.TEAM_PLAYER).contains("A flyer can land on it"), "a rock: a perch")
+	var open := Vector2i(7, 4)
+	b.grid.blocked.erase(open)
+	b.grid.obstacles.erase(open)
+	_check(b.tile_tip(open, GameData.TEAM_PLAYER) == "", "open ground: nothing to say")
+	b.grid.snares[open] = GameData.TEAM_PLAYER
+	_check(b.tile_tip(open, GameData.TEAM_PLAYER).contains("Your snare") and b.tile_tip(open, GameData.TEAM_ENEMY) == "", "our snare shows to us, never to them")
+	b.grid.snares.erase(open)
+	for c in [tree, rock]:
+		b.grid.blocked.erase(c)
+		b.grid.obstacles.erase(c)
 	hud.free()
 
 

@@ -952,6 +952,16 @@ wear something in its slot, grouped by what they wear (`MarketView.company_compa
 journal: each contract kind's task, how the reward is set and paid, what failing costs. The relations window: every Glory
 tier and what wins Glory (`Glory.tiers_tip`), each house and each standing.
 
+**And so does a battle** (step 21d). Every stat on the side panel and the full sheet opens its tooltip with its numbers and
+where they come from (`BattleHUD.stat_tip`): the sheet's breakdown, then what this battle adds to a Defense (the Shield
+Wall, a Parry, the Sword song, a split shield, the skills of the moment: `defense_parts`), the AP left this turn, the
+weapon's range, the morale; Health on its bar. The weapon's line has the item's full numbers and their own blow with it;
+the shield's line every mark, one a line, each saying what it does (`marks_tip`: Shaken and Fleeing in numbers, the Shield
+Wall, and what a stance or a blow left). Hovering a unit with nothing else to say shows its marks; hovering a tree, a rock,
+a fence, a hut or crates says what it does (nobody stands there, no shot or long reach passes it, the Forest-born shoot
+through trees, a flyer can land on the low ones), and your own snares (`Battle.tile_tip`). The end window's columns say
+what they count, XP in numbers (`BattleHUD.end_column_tips`).
+
 ### Battle
 
 | Action | How |
@@ -1359,6 +1369,8 @@ tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolle
                               list of art still missing, and a painted icon for every skill branch and ability (on
                               the tree and in its tooltips)
 tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, skills,
+                              the battle's tooltips (21d: every stat, the Shield Wall, marks, the weapon, the tile, the
+                              end window's columns),
                               races (flight, landing on rocks, fences and crates, gallop, thick skin, forest-born),
                               passing through allies, retreat, allies and the militia, heavy blows, each man's
                               deeds, the log's links to units, the blow's lean and the fallen (laid down under the

@@ -952,6 +952,24 @@ func _test_art() -> void:
 		_check(PixelArt.unit_animations(_armed(weapon), GameData.TEAM_PLAYER).has("attack"), "... with a %s" % weapon)
 	for shield in ["buckler", "reinforced_shield", "heater_shield", "tower_shield"]:
 		_check(PixelArt.unit_animations(_armed("sword", shield), GameData.TEAM_PLAYER).has("attack"), "... with a %s" % shield)
+	# Step 25c: the human woman, painted as the man was (her worn things, hair looks and most weapons so far).
+	for look in 8:
+		var haired_woman := _armed("sword")
+		haired_woman.sex = "female"
+		haired_woman.hair_look = look
+		var woman_anims := PixelArt.unit_animations(haired_woman, GameData.TEAM_PLAYER)
+		_check(woman_anims.has("attack") and woman_anims.has("death"), "a woman with hair look %d slashes and dies with her own frames" % look)
+	for kit in [["chest", "chainmail"], ["chest", "leather_armor"], ["chest", "plate_armor"], ["legs", "leather_leggings"],
+			["legs", "mail_chausses"], ["feet", "hobnailed_boots"], ["head", "closed_helmet"], ["head", "hood"]]:
+		var dressed_woman := _armed("sword")
+		dressed_woman.sex = "female"
+		dressed_woman.set_gear(kit[0], kit[1])
+		_check(PixelArt.unit_animations(dressed_woman, GameData.TEAM_PLAYER).has("attack"), "... a woman in %s" % kit[1])
+	for weapon in ["spear", "greatsword", "bow", "axe", "cleaver", "club", "hammer", "flail", "morning_star", "orc_cleaver",
+			"orc_axe", "spiked_club", "dagger"]:
+		var armed_woman := _armed(weapon)
+		armed_woman.sex = "female"
+		_check(PixelArt.unit_animations(armed_woman, GameData.TEAM_PLAYER).has("attack"), "... a woman with a %s" % weapon)
 	var unpainted: Array = []
 	for id in GameData.WEAPONS:
 		var art := str(GameData.WEAPONS[id].get("art", ""))

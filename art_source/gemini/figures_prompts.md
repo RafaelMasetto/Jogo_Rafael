@@ -76,8 +76,24 @@ said it would reset at 10:33, two hours later):
 `top-gambeson`, `top-chainmail`, `top-leather-armor`, `top-plate-armor`, `bottoms-wool-trousers`,
 `bottoms-leather-leggings`, `bottoms-mail-chausses`, `shoes-leather-boots`, `shoes-hobnailed-boots`.
 
-**Left for the human woman**: `head-helmet`, `head-closed-helmet`, `head-hood`, the eight hair looks (`hair-hair-1-long-braid`
-to `hair-hair-8-long-straight`), the 24 weapons and the 5 shields, as the man's (the same rows, the same references).
+**The human woman, second batch (2026-12-15, the school account)**: her three headwears, eight hair looks and 14 weapons
+(`short_sword`, `spear`, `greatsword`, `shortbow`, `hand_axe`, `cleaver`, `club`, `hammer`, `flail`, `undead_flanged_mace`,
+`orc_cleaver`, `orc_axe`, `orc_spiked_club`, `dagger`), in the owner's school account (a second Chrome window, "Browser 2" in
+Claude in Chrome). What went wrong and what to do about it:
+- **Say "keep the background pure white"**, at the start and the end: one helmet sheet came back on green (redone). Every prompt
+  since says it twice.
+- **Neon on High thinks for up to ten minutes**; a chat reloaded while it thinks is lost. Neon ran out after about six
+  pictures and the account fell back to Hydrogen (just as good here); the account's images ran out after about 19.
+- **Set the thinking level from the page, not by clicking places on the screen**: the window's height changes (Chrome's
+  download bar), and the menu moves. In the page: click `button[aria-label^="Abrir seletor de modo"]`, then the
+  `[role=menuitem]` "Nível de raciocínio", then the `[role=menuitemradio]` "Alto"; the button's label then reads "... Alto".
+- Gemini once answered with text (it "cannot edit images"); asked again in a new chat, it painted.
+- That window saves downloads under their real names (the first one, under `.tmp` names).
+
+**Left for the human woman**: the weapons `goblin_shiv`, `goblin_spear` (row 2), `war_axe` (row 3), `crossbow`,
+`orc_horn_bow`, `goblin_bow` (row 4), `goblin_sickle`, `undead_old_spear` (row 2), `undead_rusted_sword` (row 1),
+`undead_bearded_axe` (rows 1 and 3), and the five shields (`wooden`, `heater`, `tower`, `buckler`, `reinforced`), as the
+man's. What the game draws for six of her kits so far: `human_female_clips_25c.png`.
 
 Saving a sheet: the generated picture on the page (`generated-image img`, 1344 by 756, the size of the bare sheet) drawn on a
 canvas and saved as a PNG through a link with `download` (Chrome keeps it in Downloads under a `.tmp` name; copy it in).

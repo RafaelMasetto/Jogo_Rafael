@@ -38,7 +38,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
   kits, actions, skills, the sounders; the todo's step 26), their design-sheet lines and three first pictures from
-  PixelLab are done; **next: the eight Gemini sheets** (`beast_sprites_prompts.md`, *The boars*), then 26b, the game. Worth a look in play: a legendary pack's bleeding;
+  PixelLab are done. **26b is done too** (no new save version): the boars are in the game, standing as PixelLab's first pictures
+  (they hop); **next: the eight Gemini sheets** and the two place pictures (`beast_sprites_prompts.md`, *The boars*;
+  `places_prompts.md`, `encounter_boars` and `lair_boar_wallow`), then 26c, the balance runs. Worth a look in play: a
+  sounder's charge against a line; whether the AI ever Bowls over; the boars' size on the board. Worth a look in play: a legendary pack's bleeding;
   whether Hamstring is used (the AI picked it once in 12 battles). Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
@@ -242,6 +245,28 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 26b: the boars in the game** (2026-12-15, no new save version). The owner's pick of the new beasts
+  (`docs/creature_research.md`), designed in 26a (the design sheet's three lines, the todo's step 26):
+  - Three kits, `boar` (level 1-2, slower than a wolf, harder to kill), `great_boar` (4-6, the sounder's leader) and
+    `razorback` (7-9), with **Tusks**, **Great tusks** and **Razor tusks** (cutting; the razor tusks send a fifth past the
+    armor, as the dire bite). Their actions: **Gore** (the plain blow) and **Bowl over** (60% of the damage, a push, as the
+    Shield shove's; its tooltip says a hit only hurts when there is nowhere to push). Their Beast skills: **Headlong
+    charge** (the centaur's Thundering charge rule), **Thick hide**, **Ripping tusks** (Tearing jaws' bleeding), **Dies
+    hard** (once a battle, a death blow leaves it 1 Health, before Pit prop; `BattleUnit.hard_used`).
+  - The **boars** faction (a beast faction, beast hunts): sounders of 3 boars up to 11 with three razorbacks, Elders in the
+    deadly and legendary ones; a new lair, the **Boar wallow** (forests first; the Heartlands, the West and the South more).
+  - Art: the three looks are PixelLab's first pictures (`tools/import_beasts.gd`), unanimated until their Gemini sheets
+    are cut; the map's wallow icon (the first try, a red lump, rejected) and the sounder's token (drawn facing left,
+    mirrored) from PixelLab, snapped; the wallow's battlefield borrows hoof prints, a puddle, a mud stain, bones and tufts
+    (`battle_pieces/lair_boars`, until a pack of its own); the encounter and lair pictures' Gemini prompts are written
+    (`places_prompts.md`), not painted (the windows show none).
+  - A world saved and loaded once came back a digit off in a party's `idle_left` (a long float through JSON; the boars'
+    lair shifted the world's random draws onto one): it is saved rounded to 0.0001 now.
+  - Tests: the factions test (the kits, tusks, looks, skills and actions; harder than a wolf; the sounders by strength;
+    Elders; hunts; the wallow, its icon and the token; Headlong charge's +1 a tile up to +4, the first attack only; Bowl
+    over; Ripping tusks; the boars' looks stand as stills until their sheets, `STILL_LOOKS`), the battle input test (Dies
+    hard: 1 Health, the log, once a battle), the progression test (the Beast branch's eight; Gore a plain blow, as the
+    bite), the world test (42 place pictures, the boars' two waiting).
 - **Step 23e-2: the late beasts against plate** (2026-12-15, no new save version). The owner's choice: all three (bites for
   the gaps, toned down; harder bites; bigger packs), and dangers besides the bite:
   - **Elder**, a Beast skill every beast of a deadly or legendary pack or brood is born with (`BEAST_ELDER_TIER` 4): +4
@@ -2396,10 +2421,10 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - **26a. The look**: ~~the design-sheet lines and the three first pictures (PixelLab, Pixflux from text, 1 generation
       each)~~ done 2026-12-15 (`art_source/pixellab/beasts/boar_1_brown`, `boar_5_great`, `boar_7_razorback`; their refs in
       `art_source/gemini/beasts/refs/`). Left: **the eight Gemini sheets** (`art_source/gemini/beast_sprites_prompts.md`,
-      *The boars*), cut by `tools/cut_beast_sheet.gd`;
-    - **26b. The game**: the kits, weapons, actions and skills, the faction and its lair, the hunt contracts, the map token;
-      tooltips and translations for all of it; tests (the factions test: kits, tiers, actions, skills; the combat test:
-      Headlong charge, Bowl over's push, Dies hard; the world and contracts tests: the wallow and the hunts); the README;
+      *The boars*), cut by `tools/cut_beast_sheet.gd`; the two place pictures (`art_source/gemini/places_prompts.md`,
+      `encounter_boars`, `lair_boar_wallow`); a battlefield pack of the wallow's own (PixelLab, 10 generations);
+    - ~~**26b. The game**~~ Done (see *Done*): kits, tusks, actions, skills, the sounders, the wallow, the hunts, the map
+      icon and token;
     - **26c. Balance**: `tools/balance_runs.ps1` against the sounders at every strength (five recruits for the early ones, a
       late company for the deadly and legendary ones), as the wolves' in 23e.
 27. **Sheet B: the people's guards and shields** (the owner's pick, 2026-12-15, from `docs/weapon_motions.md`; the prompt:

@@ -3,7 +3,7 @@ extends RefCounted
 ## The kinds of contract a settlement posts (see Game._make_offer), what each pays and the marker
 ## that shows its target on the map, on the board and in the journal.
 ##   warband: deal with a warband, any settlement;
-##   hunt: a wolf pack or spider brood (beasts), villages;
+##   hunt: a wolf pack, spider brood or sounder of boars (beasts), villages;
 ##   bounty: the named chief of a warband must fall, towns, cities and castles;
 ##   lair: destroy a lair, cities and castles;
 ##   stolen: a warband carries off a named treasure: beat it and carry the treasure back (or sell it
@@ -27,7 +27,7 @@ extends RefCounted
 ## "extra_days": more time than the distance alone gives. "color": its marker's colour.
 const TYPES := {
 	"warband": {"desc": "Deal with a warband: beat it, wherever it goes.", "name": "Warband", "pay": 1.0, "bonus": 0, "extra_days": 0, "color": Color(0.95, 0.76, 0.3)},
-	"hunt": {"desc": "Hunt a wolf pack or a spider brood down.", "name": "Beast hunt", "pay": 0.85, "bonus": 0, "extra_days": 0, "color": Color(0.78, 0.6, 0.36)},
+	"hunt": {"desc": "Hunt a wolf pack, a spider brood or a sounder of boars down.", "name": "Beast hunt", "pay": 0.85, "bonus": 0, "extra_days": 0, "color": Color(0.78, 0.6, 0.36)},
 	"bounty": {"desc": "The named chief of a warband must fall; the rest of the band is up to you.", "name": "Bounty", "pay": 1.3, "bonus": 60, "extra_days": 1, "color": Color(0.88, 0.36, 0.3)},
 	"lair": {"desc": "Destroy a lair, its garrison and all.", "name": "Clear a lair", "pay": 1.35, "bonus": 80, "extra_days": 2, "color": Color(0.9, 0.55, 0.25)},
 	"stolen": {"desc": "Beat the warband that carries off a treasure, and bring the treasure back (or sell it elsewhere, for more, and that settlement never forgets).", "name": "Stolen goods", "pay": 1.1, "bonus": 40, "extra_days": 0, "color": Color(0.62, 0.74, 0.88)},
@@ -49,7 +49,7 @@ const BY_SETTLEMENT := {
 
 ## Factions whose bands are beasts (hunted, never paid off as warbands), that have a named chief
 ## (bounties), that steal and that take captives.
-const BEASTS := ["wolves", "spiders"]
+const BEASTS := ["wolves", "spiders", "boars"]  # step 26: the boars
 const CHIEFS := ["bandits", "orcs", "goblins"]
 const THIEVES := ["bandits", "orcs", "goblins"]
 const SLAVERS := ["bandits", "orcs", "goblins"]

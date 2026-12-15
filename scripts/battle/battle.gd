@@ -1242,7 +1242,7 @@ func _action_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 		if push_cell(u, target) != NO_CELL and not immovable(target):
 			lines.append(tr("A hit pushes them one tile back."))
 		else:
-			lines.append(tr("Nowhere to push them: a hit only hurts.") if id == "shield_bash" else tr("Nowhere to push them: the shove would do nothing."))
+			lines.append(tr("Nowhere to push them: a hit only hurts.") if id == "shield_bash" or not a.get("no_damage", false) else tr("Nowhere to push them: the shove would do nothing."))  # step 26: Bowl over hurts too
 	if not a.get("no_damage", false) and id != "shield_bash":
 		var dmg := damage_range(u, target, id)
 		lines.append(tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp])
@@ -2144,7 +2144,7 @@ func origin_damage(u: BattleUnit, target: BattleUnit) -> int:
 		more += GameData.WALL_DAMAGE
 	if d.knows("row_by_row"):
 		more += mini(GameData.ROWS_MAX, u.rows.size())
-	if u.attacks_done == 0 and d.knows("thundering_charge"):
+	if u.attacks_done == 0 and (d.knows("thundering_charge") or d.knows("headlong_charge")):  # step 26: the boars charge as the centaurs do
 		more += mini(GameData.CHARGE_MAX, u.steps_taken)
 	if u.attacks_done == 0 and u.dived and d.knows("diving_strike"):
 		more += GameData.DIVE_DAMAGE
@@ -2203,6 +2203,11 @@ func halter_at(unit: BattleUnit, from: Vector2i, to: Vector2i) -> BattleUnit:
 func _propped(target: BattleUnit, dmg: int) -> int:
 	if dmg < target.data.hp:
 		return dmg
+	if not target.hard_used and target.data.knows("dies_hard"):  # step 26: a boar fights on with a mortal wound
+		target.hard_used = true
+		_float_text(target, tr("Dies hard!"), Color(0.95, 0.6, 0.45), 26.0)
+		hud.log_message(tr("%s takes a mortal wound and fights on with 1 Health.") % _name_bb(target))
+		return target.data.hp - 1
 	for mate in mates_beside(target):
 		if not mate.prop_used and mate.data.knows("pit_prop"):
 			mate.prop_used = true
@@ -2306,7 +2311,7 @@ func _origin_on_wound(u: BattleUnit, target: BattleUnit) -> void:
 		tally(u, "poison")
 		target.poison = GameData.POISON_TURNS
 		target.queue_redraw()
-	if target.is_alive() and u.data.knows("tearing_jaws") and target.bleeds():  # step 23e-2: the undead do not bleed
+	if target.is_alive() and (u.data.knows("tearing_jaws") or u.data.knows("ripping_tusks")) and target.bleeds():  # step 23e-2: the undead do not bleed; step 26: a razorback's tusks too
 		tally(u, "bleed")
 		target.bleed = mini(GameData.BLEED_MOST, target.bleed + GameData.BLEED_DAMAGE)
 		target.bleed_turns = GameData.BLEED_TURNS

@@ -847,13 +847,14 @@ and how many blows it holds (step 19e).
 | Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord; **skeleton archers** from strong hosts on, **grave legionaries** (spear, shield and scale); **draugr champions** (greatsword, plate) and the **barrow king** (flanged mace or greatsword, plate, level 8-10) in the late ones | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
 | Wolves | wolves, the warg (pack leader); two or three **dire wolves** (huge, a crushing bite that finds the joints of plate: a fifth of it past the armor, level 7-9) in the deadly and legendary packs (steps 23d, 23e-2) | fast packs that surround you; **pack hunters** (+10 to hit beside a packmate); wolves **hamstring** (a weaker bite that keeps you from moving on your next turn), wargs **drag down** (a hit costs AP), dire wolves do both; wargs and dire wolves have a **thick hide** (+6 armor) and **tearing jaws** (a wound bleeds, below) |
 | Giant spiders | giant spiders, the broodmother (two in the late broods); three or four **spitting spiders** in the deadly and legendary broods (steps 23d, 23e-2): they **spit** acid from up to 4 tiles, which ignores 2 points of armor, and fly a glob of venom instead of an arrow, or a **blinding spit** (half the damage, and the target strikes less surely) | their fangs **pierce** armor and carry **venom** (a bite poisons: 2 Health at the start of each of the next two turns); giant spiders and broodmothers throw a **web** (no damage; the target cannot move on its next turn and is hit more often until then); the broodmother has a **thick hide** |
+| Wild boars | wild boars, the **great boar** (the sounder's leader, from strong sounders on); two or three **razorbacks** (huge, razor tusks that send a fifth of the blow past the armor, level 7-9) in the deadly and legendary sounders (step 26) | slower than wolves and harder to kill; they **gore** with their tusks (cutting) and **charge**: the turn's first attack does 1 more damage for each tile run before it, up to +4 (*Headlong charge*, the centaur's rule); **Bowl over** (60% of the damage, the target pushed a tile back); the great boar and the razorback have a **thick hide** and **die hard** (once a battle, a blow that would kill them leaves them 1 Health); the razorback's tusks make wounds **bleed** (*Ripping tusks*, as Tearing jaws). They live in **boar wallows** (forests first; more in the Heartlands, the West and the South), and a sounder is a beast hunt |
 
 - Orcs, goblins and the undead drop their weapons as loot (never sold in markets): orc cleaver and axe,
   spiked club, horn bow, goblin shiv, spear, sickle and bow, rusted sword, barrow spear, bearded axe (splits shields)
   and flanged mace.
 - **Piercing** weapons let more of a blow through the armor (5% a point): the spiked club, the war hammer and spider
   fangs 1 point, the flanged mace, the crossbow and the broodmother's fangs 2.
-- **Beasts** fight with bites and fangs, wear nothing and leave no items, only some gold for their pelts.
+- **Beasts** fight with bites, fangs and tusks, wear nothing and leave no items, only some gold for their pelts.
   Step 23e: each has a second action besides its bite (Hamstring, Drag down, Web, Blinding spit) and skills of its own from
   birth, in their own branch (*Beast*: Pack hunter, Venom, Thick hide), which no mercenary can learn; the AI weighs them as
   it does the company's. The actions borrow the pictures of what they are like (Stake down, Sweep, Cast the net, Dirt in the
@@ -871,6 +872,9 @@ and how many blows it holds (step 19e).
   They use ready-made PixelLab art (`assets/units/beasts/`), in several looks (grey, black or red wolves, and so on);
   the ring at their feet shows their side. Every look of every beast is animated (step 23d, from Gemini
   sheets): it breathes, runs, bites (the spitting spider rears up and spits), flinches and dies (*Animated figures* below).
+  Step 26: the boars' three looks (`boar_brown`, `boar_great`, `boar_razorback`) are still PixelLab's first pictures and
+  hop as the unanimated looks did, until their Gemini sheets are painted (eight looks in all:
+  `art_source/gemini/beast_sprites_prompts.md`, *The boars*).
 
 ### Saving and loading
 
@@ -1394,7 +1398,7 @@ scripts/
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
 assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab)
-assets/units/beasts/          wolves, wargs, dire wolves, giant and spitting spiders and the cargo wagon (one PNG per look,
+assets/units/beasts/          wolves, wargs, dire wolves, giant and spitting spiders, boars and the cargo wagon (one PNG per look,
                               from PixelLab; tools/import_beasts.gd); the animated
                               looks' strips of frames in anim/<look>/
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons;
@@ -1511,7 +1515,8 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               other hand, the whirl; 18e: every action of a skill, picked and clicked; 18f: stopped by a miss,
                               through the gap, the word given, a kill that frightens; 18g: halted, trampled,
                               poisoned, propped up, paid by the head; 18g-2: snared, netted, blinded, playing dead,
-                              borne by the wind; 23e-2: torn by a dire wolf, the sheet's Bleeding, bound and stanched)
+                              borne by the wind; 23e-2: torn by a dire wolf, the sheet's Bleeding, bound and stanched;
+                              26: Dies hard, once a battle)
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed, the places' painted pictures), the surgeon (20e:
                               where, a castle's for friends of the house, the prices, halve once, heal now, the mood), the
@@ -1519,7 +1524,8 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               the market against the company's gear, prices, a warband's strength, contract kinds)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
-                              late packs' Elders, Tearing jaws, the bigger late packs and broods)
+                              late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,
+                              actions, skills, sounders, wallow and token, Headlong charge, Bowl over, Ripping tusks)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders) and of the
                               glossary (every term's tip, the stats' names, the hoverable terms, in both languages)
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
@@ -1704,8 +1710,8 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   `forest_snow_1.png`, `hills_desert_1.png`... for the snow and the desert (which fall back to the temperate ones); each
   is also used mirrored, and each sits a few pixels off the grid. Hills and mountains go under the roads,
   forests over them: a road through the woods vanishes under the trees.
-- **Icons**: `<kind>.png` for settlements (`village`, `town`, `city`, `castle`) and the six lairs (`bandit_camp`,
-  `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`). Settlements outside the Heartlands look
+- **Icons**: `<kind>.png` for settlements (`village`, `town`, `city`, `castle`) and the seven lairs (`bandit_camp`,
+  `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`, `boar_wallow`). Settlements outside the Heartlands look
   up `<kind>_<region>.png` first (`town_north`, `castle_desert`...): Norse, Celtic, Slavic, Greco-Roman and desert
   looks, by `WorldState.Region`. Castle banners are kept in four
   marker colours (bright red, deep red, bright yellow, deep yellow; snapped with `--banner`), which
@@ -1718,7 +1724,7 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   a line, with their posts between them. A track sharing a crossing with a road adds no second bridge. A ford's
   stepping stones lie square across the river's flow.
 - **Tokens**: `token_company.png` and `token_<faction>.png` (`bandits`, `orcs`, `goblins`, `undead`, `wolves`,
-  `spiders`): the company and each warband shown as a small group, facing right, trimmed to their drawn pixels so
+  `spiders`, `boars`): the company and each warband shown as a small group, facing right, trimmed to their drawn pixels so
   they stand on their ring, and drawn one-to-one (`MapToken.native`). Without one, a token shows its leader's battle
   figure.
 - **Battlefields**: the battle grid uses the same ground, drawn on the same shifted grid, at 2 screen pixels per art
@@ -1864,8 +1870,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--open-menu=encounter[:FACTION]`, `lair[:KIND]`, `game_over`: with `--new-game`, opens the window of the first
-  warband (of that faction: `bandits`, `orcs`, `goblins`, `undead`, `wolves`, `spiders`) or lair (of that kind:
-  `bandit_camp`, `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`) on the map, or one made
+  warband (of that faction: `bandits`, `orcs`, `goblins`, `undead`, `wolves`, `spiders`, `boars`) or lair (of that kind:
+  `bandit_camp`, `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`, `boar_wallow`) on the map, or one made
   up for the picture if the map has none; `game_over` the company's end window. For screenshots of the places'
   pictures: `-- --new-game --open-menu=encounter:wolves`
 - `--event=ID`: with `--new-game`, opens that event on the map at once (`town_fair`, `road_man_in_ditch`...: the ids in

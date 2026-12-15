@@ -100,7 +100,7 @@ func _test_skill_tree() -> void:
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
 			if branch == "beast":  # step 23e: all at tier 1, from birth (the kits' "skills"; step 23e-2: Tearing jaws, Elder)
-				wanted = 5 if tier == 1 else 0
+				wanted = 8 if tier == 1 else 0  # step 26: Headlong charge, Ripping tusks, Dies hard
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]
@@ -546,7 +546,7 @@ func _test_icons_and_missing_art() -> void:
 	# Step 17a: the actions that are more than a plain blow keep 12f's painted icons (the plain blows show the weapon).
 	for id in GameData.ACTIONS:
 		var icon := str(GameData.ACTIONS[id].get("icon", ""))
-		_check(icon != "" or id == "bite", "the action %s names its picture (17f)" % id)
+		_check(icon != "" or id == "bite" or id == "gore", "the action %s names its picture (17f)" % id)  # step 26: the boars' plain blow, as the bite
 		var pic := SkillIcons.ability_icon(id)
 		if ["aimed_shot", "shield_bash", "shield_wall", "war_cry", "roundhouse"].has(id):  # painted in 14a
 			_check(pic != null and pic.get_width() == SkillIcons.SIZE, "the action %s has its own %d px icon" % [id, SkillIcons.SIZE])

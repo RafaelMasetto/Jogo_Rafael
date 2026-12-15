@@ -10717,8 +10717,8 @@ msgstr "pagamento de contratos ×%.2f, preços ÷%.2f"
 msgid "Deal with a warband: beat it, wherever it goes."
 msgstr "Dar conta de um bando: vencê-lo, aonde quer que vá."
 
-msgid "Hunt a wolf pack or a spider brood down."
-msgstr "Caçar uma alcateia de lobos ou uma ninhada de aranhas."
+msgid "Hunt a wolf pack, a spider brood or a sounder of boars down."
+msgstr "Caçar uma alcateia de lobos, uma ninhada de aranhas ou uma vara de javalis."
 
 msgid "The named chief of a warband must fall; the rest of the band is up to you."
 msgstr "O chefe nomeado de um bando tem de cair; o resto do bando fica a seu critério."
@@ -11475,3 +11475,78 @@ msgstr "Cuspe cegante"
 
 msgid "Blind"
 msgstr "Cegar"
+# Step 26: the boars.
+msgid "Tusks"
+msgstr "Presas"
+
+msgid "Short tusks that rip upward from the lower jaw."
+msgstr "Presas curtas que rasgam para cima, saindo da mandíbula de baixo."
+
+msgid "Great tusks"
+msgstr "Presas enormes"
+
+msgid "Tusks as long as daggers, behind a ton of muscle."
+msgstr "Presas longas como adagas, atrás de uma tonelada de músculo."
+
+msgid "Razor tusks"
+msgstr "Presas-navalha"
+
+msgid "Two pairs of old tusks, the lower ones curled into rings, that find the joints of plate: a fifth of the blow goes past the armor, where another beast's gets 15%."
+msgstr "Dois pares de presas velhas, as de baixo enroladas em anéis, que acham as juntas da placa: um quinto do golpe passa pela armadura, onde o de outra fera passa 15%."
+
+msgid "Wild boar"
+msgstr "Javali"
+
+msgid "Wild boars"
+msgstr "Javalis"
+
+msgid "Great boar"
+msgstr "Grande javali"
+
+msgid "Great boars"
+msgstr "Grandes javalis"
+
+msgid "Razorback"
+msgstr "Lombo-navalha"
+
+msgid "Razorbacks"
+msgstr "Lombos-navalha"
+
+msgid "A sounder of boars"
+msgstr "Uma vara de javalis"
+
+msgid "Boar wallow"
+msgstr "Chafurda de javalis"
+
+msgid "Headlong charge"
+msgstr "Investida desabalada"
+
+msgid "Ripping tusks"
+msgstr "Presas que rasgam"
+
+msgid "Its tusks rip: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."
+msgstr "Suas presas rasgam: uma ferida sangra 3 de Vida no início de cada um dos próximos dois turnos do alvo, 3 a mais por turno a cada nova ferida (no máximo 9), nunca o último. Atar a ferida estanca; os mortos-vivos não sangram."
+
+msgid "Dies hard"
+msgstr "Duro de matar"
+
+msgid "Once a battle, a blow that would kill it leaves it 1 Health: it fights on with a mortal wound."
+msgstr "Uma vez por batalha, um golpe que o mataria o deixa com 1 de Vida: segue lutando com uma ferida mortal."
+
+msgid "Gore"
+msgstr "Presada"
+
+msgid "Bowl over"
+msgstr "Atropelar"
+
+msgid "Bowl"
+msgstr "Atropelo"
+
+msgid "Dies hard!"
+msgstr "Duro de matar!"
+
+msgid "%s takes a mortal wound and fights on with 1 Health."
+msgstr "%s leva uma ferida mortal e segue lutando com 1 de Vida."
+
+msgid "It charges with its head down: the first attack of a turn does 1 more damage for each tile it ran before it, up to +4."
+msgstr "Investe de cabeça baixa: o primeiro ataque do turno causa 1 a mais de dano para cada casa que correu antes dele, até +4."

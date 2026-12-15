@@ -791,6 +791,12 @@ func _test_origin_skills(us: BattleUnit) -> void:
 	foe.data.melee_skill = 300
 	await _until(func(): await _battle._resolve_attack(foe, us), func(): return mate.prop_used)
 	_check(us.is_alive() and us.data.hp == 1 and told.call("takes the weight") == 1, "the pit prop holds")
+	# Step 26, Dies hard: once a battle, a death blow leaves it 1 Health; the second is not (a boar's; here on us).
+	us.data.skills = ["dies_hard"]
+	await _until(func(): await _battle._resolve_attack(foe, us), func(): return us.hard_used)
+	_check(us.is_alive() and us.data.hp == 1 and told.call("fights on with 1 Health") == 1, "Dies hard: 1 Health left, and the log says so")
+	_check(_battle._propped(us, 50) == 50, "... once a battle: the next death blow is not stopped")
+	us.data.skills = []
 	us.data.hp = 500
 	foe.data.melee_skill = -300
 	# Makes do: the first wait does not begin; the second does.

@@ -210,6 +210,43 @@
 			]
 		}
 	},
+	"lair_boars": {
+		"bones_scattered": {
+			"kind": "feature",
+			"size": [
+				36,
+				35
+			]
+		},
+		"bristle_tufts": {
+			"kind": "grass",
+			"size": [
+				35,
+				37
+			]
+		},
+		"hoof_prints": {
+			"kind": "road",
+			"size": [
+				40,
+				41
+			]
+		},
+		"mud_stain": {
+			"kind": "road",
+			"size": [
+				29,
+				28
+			]
+		},
+		"puddle_round": {
+			"kind": "road",
+			"size": [
+				45,
+				42
+			]
+		}
+	},
 	"lair_goblins": {
 		"rag_goblin": {
 			"kind": "feature",

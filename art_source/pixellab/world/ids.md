@@ -66,6 +66,7 @@ colours, strategy map ... seen from above at an angle".
 | `goblin_den.png` | object `707c2ad5-0689-4aac-8c89-416e573bef9e` | 48x40, "a goblin burrow: a dark cave hole dug into a mossy grey rock mound..." |
 | `undead_barrow.png` | object `f682cff6-e109-4cba-b243-74ebacab218b` | 48x40, "an ancient burial mound..." |
 | `wolf_den.png` | object `535d4034-1bbd-4cdf-945b-82db64b6cd57` | 48x40, "a wolf den: a hollow under the roots of a huge dead tree..." |
+| `boar_wallow.png` | object `aa6696ed-e107-414a-86dd-4ee39c021a8d` | 48x40, "a boar wallow: a round churned pool of glossy black mud in a forest clearing, one big dark bristly wild boar lying half sunk in the mud with white tusks showing, hoof prints all around..." (step 26) |
 | `spider_nest.png` | object `6f83f81e-0434-4be4-a857-de15bb35ec94` | 48x40, "a giant spider nest: a gnarled dead tree draped in thick white-grey spider webs..." |
 
 ### Regional settlement icons
@@ -94,6 +95,7 @@ Used for settlements in that region (`<kind>_<region>`); the Heartlands use the 
 | `token_undead.png` | object `6539fa9b-367e-4511-b2b4-96231821b2c6` | a small band of three undead skeleton warriors in rusted armour with old swords and spears, shambling, a faint cold blue glow in their eye sockets |
 | `token_wolves.png` | object `7ff90767-da0d-4a2b-b6c5-21b4fa1e0261` | a pack of three gaunt grey wolves running together, bared fangs |
 | `token_spiders.png` | object `cb76b50d-0eb9-4941-9e54-b7a9560d84b0` | two giant black hairy spiders with dull red markings crawling together, long legs |
+| `token_boars.png` | object `aa19fa58-3e38-4d1b-9c04-1336770eb418` | two dark bristly wild boars with white tusks, running (asked for three; drawn facing left, mirrored; step 26) |
 
 ### Battlefield obstacles
 
@@ -129,6 +131,7 @@ sand `--map`). Each description ends with "muted overcast colours, game obstacle
 | `city_rejected.png` | object `cf7acd4c-836b-411b-8bc2-5ab569553c20` | a mostly empty walled yard, not a crowded city |
 | `goblin_den_rejected.png` | object `77ef2c31-77d5-49f5-96d7-148afbff5b6a` | a bare doorframe on sand, no hillside |
 | `spider_nest_rejected.png` | object `844062c3-4a8e-4fbf-90df-faf66aa31303` | a purple dead tree with no webs |
+| `boar_wallow_rejected.png` | object `e27ae8a9-a7d0-4995-8c2c-c0caf9d810a6` | a red-brown lump in a puddle, no wallow to read (step 26) |
 | `town_north_rejected.png` | object `bebe6782-ab5a-4347-836f-ad3e9eead7a5` | scattered fragments ("crowded ... houses") |
 | `town_west_rejected.png` | object `fd209019-9acd-4abb-b18f-289eafd46ec6` | scattered fragments |
 | `town_south_rejected.png` | object `adaf52fb-8c35-41bc-a08e-1d96d4a5f04c` | scattered fragments |

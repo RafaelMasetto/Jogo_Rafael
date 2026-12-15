@@ -26,8 +26,12 @@ const KINDS := {
 	"spider_nest": {"name": "Spider nest", "faction": "spiders", "tier": 2, "max_bands": 1,
 		"terrain": {WorldState.Terrain.FOREST: 4.0, WorldState.Terrain.HILLS: 0.6, WorldState.Terrain.GRASS: 0.2},
 		"climate": {WorldState.Climate.SNOW: 0.2}, "regions": {WorldState.Region.WEST: 1.5, WorldState.Region.SOUTH: 1.5}},
+	"boar_wallow": {"name": "Boar wallow", "faction": "boars", "tier": 2, "max_bands": 2,  # step 26
+		"terrain": {WorldState.Terrain.FOREST: 3.0, WorldState.Terrain.GRASS: 1.0, WorldState.Terrain.HILLS: 0.8},
+		"climate": {WorldState.Climate.SNOW: 0.3, WorldState.Climate.DESERT: 0.1},
+		"regions": {WorldState.Region.HEARTLANDS: 1.5, WorldState.Region.WEST: 1.3, WorldState.Region.SOUTH: 1.3}},
 }
-const KIND_ORDER := ["bandit_camp", "orc_warcamp", "goblin_den", "undead_barrow", "wolf_den", "spider_nest"]
+const KIND_ORDER := ["bandit_camp", "orc_warcamp", "goblin_den", "undead_barrow", "wolf_den", "spider_nest", "boar_wallow"]
 ## Days between two warbands leaving the same lair.
 const SPAWN_DAYS := Vector2(4.0, 7.0)
 

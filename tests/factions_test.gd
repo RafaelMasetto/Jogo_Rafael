@@ -1,4 +1,8 @@
 extends Node
+
+## Step 26: the boars' looks stand as PixelLab's first pictures until their Gemini sheets are painted (step 26a);
+## take each out of this list when its sheet is cut.
+const STILL_LOOKS := ["boar_brown", "boar_great", "boar_razorback"]
 ## Automated test of the enemy factions and their lairs:
 ## - every faction builds its warbands at every tier, with the right races, gear and looks;
 ## - the undead never waver or flee; goblins dodge free attacks; maces and fangs pierce armor;
@@ -35,6 +39,7 @@ func _ready() -> void:
 	_test_named_pieces()
 	_test_late_beasts()
 	_test_beast_actions()
+	_test_boars()  # step 26
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -688,6 +693,10 @@ func _test_late_beasts() -> void:
 		if GameData.KITS[kit_id].get("race", "") != "beast":
 			continue  # (the cargo wagon has a look, and no life)
 		for look in GameData.KITS[kit_id].get("art", []):
+			if STILL_LOOKS.has(look):
+				_check(PixelArt.beast_animations(look).is_empty() and load(PixelArt.BEAST_DIR + look + ".png") != null,
+					"the %s stands as its still until its sheet is painted" % look)
+				continue
 			var anims := PixelArt.beast_animations(look)
 			var clips := ["idle", "walk", "hit", "attack", "death"].filter(func(c): return anims.has(c))
 			_check(clips.size() == 5 and int(anims["walk"]["frames"]) == 6 and int(anims["death"]["frames"]) == 4,
@@ -708,3 +717,70 @@ func _test_late_beasts() -> void:
 	var merc := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(6, 3))
 	_check(b.reaches(spider, merc.cell, spider.cell), "a spitting spider reaches a mercenary 3 tiles away")
 	_check(not b.reaches(merc, spider.cell, merc.cell), "... who must close in to strike back")
+
+
+# ------------------------------------------------------------------ step 26: the boars
+
+func _test_boars() -> void:
+	# Three kits with their tusks, looks, skills and actions.
+	var skills := {"boar": ["headlong_charge"], "great_boar": ["headlong_charge", "thick_hide", "dies_hard"],
+		"razorback": ["headlong_charge", "thick_hide", "ripping_tusks", "dies_hard"]}
+	var tusks := {"boar": "tusks", "great_boar": "great_tusks", "razorback": "razor_tusks"}
+	for kit_id in skills:
+		var boar := Combatant.create(kit_id, _rng, true)
+		_check(boar.race_id == "beast" and boar.gear("right_hand") == tusks[kit_id] and GameData.weapon_kind(tusks[kit_id]) == "cut",
+			"a %s gores with its %s (cutting)" % [kit_id, tusks[kit_id]])
+		_check(GameData.KITS[kit_id]["art"].has(boar.look_id) and boar.display_name == GameData.BEAST_LOOK_NAMES[boar.look_id],
+			"... has one of its looks, and is named by it (%s)" % boar.display_name)
+		_check((skills[kit_id] as Array).all(func(id): return boar.knows(id)), "... knows %s" % [skills[kit_id]])
+		var acts := boar.action_ids()
+		_check(acts.has("gore") and acts.has("bowl_over") and not acts.has("bite"), "... can Gore and Bowl over (%s)" % [acts])
+	var boar := Combatant.create("boar", _rng, true)
+	var great := Combatant.create("great_boar", _rng, true)
+	var razor := Combatant.create("razorback", _rng, true)
+	_check(boar.max_hp > Combatant.create("wolf", _rng, true).max_hp and boar.total_armor() > int(GameData.KITS["wolf"]["natural_armor"]),
+		"a wild boar is harder to kill than a wolf")
+	_check(GameData.KITS["boar"]["stats"]["initiative"][1] < GameData.KITS["wolf"]["stats"]["initiative"][0], "... and slower")
+	_check(razor.max_hp > great.max_hp and great.max_hp > boar.max_hp and great.total_armor() == int(GameData.KITS["great_boar"]["natural_armor"]) + 6,
+		"the great boar and the razorback: bigger, and a thick hide (%d armor)" % great.total_armor())
+	_check(is_equal_approx(GameData.WEAPONS["razor_tusks"].get("through", 0.0), 0.20), "the razor tusks: a fifth past the armor")
+	_check(PixelArt.unit_texture(razor, GameData.TEAM_ENEMY).get_height() > PixelArt.unit_texture(boar, GameData.TEAM_ENEMY).get_height(),
+		"a razorback stands taller than a wild boar")
+	var merc := Combatant.create_recruit("hunter", _rng, "human")
+	_check(not ["headlong_charge", "ripping_tusks", "dies_hard"].any(func(id): return merc.in_pool(id)), "no mercenary learns the boars' skills")
+	for id in ["headlong_charge", "ripping_tusks", "dies_hard"]:
+		_check(str(GameData.SKILLS[id].get("desc", "")).length() > 40 and GameData.SKILLS[id]["branch"] == "beast", "%s: a Beast skill that says what it does" % id)
+	# The sounders: a great boar leads from strength 2, razorbacks in the deadly and legendary ones, Elders there too.
+	var tiers: Array = GameData.FACTIONS["boars"]["tiers"]
+	_check(tiers.size() == 6 and tiers[0].count("boar") == 3 and tiers[2].has("great_boar") and not tiers[3].has("razorback"),
+		"a sounder: 3 boars at first, a great boar from strength 2, no razorback before the deadly ones")
+	_check(tiers[4].count("razorback") == 2 and tiers[4].size() == 9 and tiers[5].count("razorback") == 3 and tiers[5].size() == 11,
+		"a deadly sounder: 9 with 2 razorbacks; a legendary one: 11 with 3")
+	for tier in 6:
+		var army: Array = EnemyParty.create(1, tier, _rng, "boars").army
+		_check(not army.is_empty() and army.all(func(k): return ["boar", "great_boar", "razorback"].has(k)), "a tier %d sounder is all boars (%s)" % [tier, army])
+	_check(Combatant.create("boar", _seeded(7), true, "beast", 4).has_skill("elder"), "a deadly sounder's boars are Elders")
+	_check(GameData.BEAST_FACTIONS.has("boars") and ContractTypes.party_types("boars", true) == ["hunt"], "a sounder is a beast hunt")
+	_check(Lair.KINDS["boar_wallow"]["faction"] == "boars" and Lair.KIND_ORDER.has("boar_wallow") and WorldArt.icon("boar_wallow") != null
+		and WorldArt.token("boars") != null, "the boars live in a wallow, with its icon and their token on the map")
+	# In battle. Headlong charge: +1 damage to the turn's first attack for each tile moved, up to +4.
+	var b := _make_battle()
+	var u := _add_unit(b, "boar", GameData.TEAM_ENEMY, Vector2i(3, 3))
+	var foe := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 3))
+	var still := b.damage_range(u, foe)
+	u.steps_taken = 3
+	_check(b.origin_damage(u, foe) == 3, "a boar that ran 3 tiles gores 3 harder (%d)" % b.origin_damage(u, foe))
+	u.steps_taken = 9
+	_check(b.origin_damage(u, foe) == 4, "... up to +4")
+	u.attacks_done = 1
+	_check(b.origin_damage(u, foe) == 0, "... only the turn's first attack")
+	u.steps_taken = 0
+	u.attacks_done = 0
+	# Bowl over: less damage, and a push the tooltip tells of.
+	_check(GameData.ACTIONS["bowl_over"]["on_hit"] == "push" and b.damage_range(u, foe, "bowl_over").y < still.y, "Bowl over: less damage, and a push")
+	_check(b.action_desc(u, "bowl_over").length() > 40, "... its tooltip says what it does")
+	# Ripping tusks: a razorback's wound bleeds.
+	var r := _add_unit(b, "razorback", GameData.TEAM_ENEMY, Vector2i(3, 5))
+	var bled := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 5))
+	b._origin_on_wound(r, bled)
+	_check(bled.bleed == GameData.BLEED_DAMAGE and bled.bleed_turns == GameData.BLEED_TURNS, "a razorback's tusks make a wound bleed")

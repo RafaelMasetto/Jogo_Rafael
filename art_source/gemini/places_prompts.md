@@ -307,7 +307,7 @@ Dunes, oasis city-states and buried tombs.
 > mail shirts on wooden stands, helmets on shelves, a grim old quartermaster at a table with a ledger, cold stone
 > walls, firelight and cold daylight mixing.
 
-## Warbands met on the road (6)
+## Warbands met on the road (7)
 
 Every picture: the warband in the road ahead, coming at the viewer or blocking the way, seen at about eye level,
 the menace clear.
@@ -353,7 +353,25 @@ the menace clear.
 > broodmother behind them, thick grey webs strung between the trunks, a wrapped body hanging in the webs, gloom,
 > cold green-grey light.
 
-## Lairs (6)
+**`encounter_boars`** (step 26, 2026-12-15; not painted yet)
+> [the style above]
+>
+> A sounder of wild boars bursting out of a beech and oak wood across a muddy forest track, seen from the track at
+> the height of a man's knee, in the last grey light of an autumn afternoon. In the middle of the band, charging
+> straight at the viewer, a **great boar as big as a pony**: a hump of muscle over the shoulders, its head held low
+> like a ram's, a shaggy black crest of bristles standing straight up along its spine, its shoulders and flanks
+> **plated with cracked grey dried mud and amber pine resin like old armour**, yellowed tusks as long as daggers
+> curving up out of its lower jaw on each side of the mouth, small red-rimmed eyes, a torn left ear, clods of mud
+> flying from its hooves. Beside and behind it four or five ordinary wild boars, low dark-brown wedges with
+> short white tusks, crests raised, one black, one grizzled grey, one young and reddish, all running flat out,
+> one leaping a fallen trunk. Under the trees on the left, half hidden, a churned wallow of black mud and two
+> tree trunks rubbed pale and smeared with mud where the boars scratch; on the right, a broken boar-spear lying in
+> the ruts of the track and a dropped wicker basket of acorns. Wet brown leaves, ferns trampled flat, steam from
+> the animals' breath and flanks, cold grey light through bare branches behind them, the bristles rim-lit. It
+> must not look like farm pigs (no pink skin, no curly tails, no round bellies), warthogs, a cartoon, or demon pigs
+> with fire or glowing eyes: wild, heavy, real animals, the most dangerous thing in the forest.
+
+## Lairs (7)
 
 Every picture: the lair seen from cover, a little above, at the moment the company is about to attack it.
 
@@ -393,6 +411,23 @@ Every picture: the lair seen from cover, a little above, at the moment the compa
 >
 > A giant spider nest in a dead forest: thick grey webs covering the trees like sheets, wrapped bodies hanging
 > from them, egg sacs, a dark hole in the ground at the centre, gloom, cold green-grey light.
+
+**`lair_boar_wallow`** (step 26, 2026-12-15; not painted yet)
+> [the style above]
+>
+> A boar wallow in the heart of an old oak wood, seen from behind a fallen trunk a little above, at the still grey
+> hour of dawn with mist lying low between the trees. In the middle of the band, a **round churned pool of glossy
+> black mud** the size of a cottage floor, its edge trampled into a ring of deep hoof prints, a few dark wild boars
+> lying half sunk in it like stones, only their bristled backs, snouts and white tusks showing; one stands at the
+> edge shaking itself, mud flying. At the far side, the **razorback**: a monstrous slate-grey boar as tall at the
+> shoulder as a man's chest, scarred and bald in patches, a **ridge of long stiff bristles like a row of iron-grey
+> blades stained rust-red at the tips** along its whole spine, two pairs of old yellowed tusks, the lower ones curled
+> back into almost full rings, standing still and looking straight at the viewer. Around the wallow, the oaks'
+> lower trunks rubbed smooth and pale and smeared grey with dried mud to the height of a man's waist, their roots
+> grubbed up, the ground torn open in long furrows where the boars have rooted for acorns, a heap of dug-up earth, a
+> sow's nest of broken branches and dry ferns under a holly bush, and the half-eaten carcass of a deer at the edge.
+> Grey-green moss, rotten leaves, pale mist, no sun: cold, still, and wrong. It must not look like a farmyard, a
+> pigsty, a swamp with water birds, or a pretty pond: a place the wood itself avoids.
 
 ## The end (1)
 

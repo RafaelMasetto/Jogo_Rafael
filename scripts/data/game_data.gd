@@ -741,6 +741,50 @@ const WEAPONS := {
 		"price": 0, "sprite": "",
 		"desc": "Venom spat from up to 4 tiles, that eats through armor. Ignores 2 points of armor.",
 	},
+	# Step 26: the boars' tusks, that gash (cut) and bowl a man over.
+	"tusks": {
+		"name": "Tusks",
+		"family": "natural",
+		"kind": "cut",
+		"min_dmg": 10, "max_dmg": 15,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"actions": ["gore", "bowl_over"],
+		"desc": "Short tusks that rip upward from the lower jaw.",
+	},
+	"great_tusks": {
+		"name": "Great tusks",
+		"family": "natural",
+		"kind": "cut",
+		"min_dmg": 14, "max_dmg": 21,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"actions": ["gore", "bowl_over"],
+		"desc": "Tusks as long as daggers, behind a ton of muscle.",
+	},
+	"razor_tusks": {
+		"name": "Razor tusks",
+		"family": "natural",
+		"kind": "cut",
+		"min_dmg": 20, "max_dmg": 30,
+		"through": 0.20,  # as the dire bite: a fifth of the blow past the armor
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"actions": ["gore", "bowl_over"],
+		"desc": "Two pairs of old tusks, the lower ones curled into rings, that find the joints of plate: a fifth of the blow goes past the armor, where another beast's gets 15%.",
+	},
 }
 
 ## Body armor ("chest"), helmets ("head") and shields ("left_hand"). The armor of each piece is added up and
@@ -1321,6 +1365,37 @@ const KITS := {
 		"art": ["spider_spitting"],
 		"look": {},
 	},
+	# Step 26: the boars (a sounder): slower than wolves, harder to kill, and they charge.
+	"boar": {
+		"title": "Wild boar", "plural": "Wild boars", "race": "beast",
+		"right_hand": "tusks", "chest": "", "head": "",
+		"level": [1, 2],
+		"endurance": [110, 125], "stats": {"max_hp": [34, 42], "melee_skill": [48, 56], "ranged_skill": [0, 0], "melee_defense": [8, 12],
+			"ranged_defense": [10, 14], "initiative": [96, 112], "resolve": [50, 60]},
+		"natural_armor": 12, "loot": 8, "skills": ["headlong_charge"],
+		"art": ["boar_brown"],
+		"look": {},
+	},
+	"great_boar": {
+		"title": "Great boar", "plural": "Great boars", "race": "beast",
+		"right_hand": "great_tusks", "chest": "", "head": "",
+		"level": [4, 6],
+		"endurance": [125, 140], "stats": {"max_hp": [58, 70], "melee_skill": [54, 60], "ranged_skill": [0, 0], "melee_defense": [4, 8],
+			"ranged_defense": [8, 12], "initiative": [92, 106], "resolve": [70, 80]},
+		"natural_armor": 20, "loot": 30, "leader": true, "skills": ["headlong_charge", "thick_hide", "dies_hard"],
+		"art": ["boar_great"],
+		"look": {},
+	},
+	"razorback": {
+		"title": "Razorback", "plural": "Razorbacks", "race": "beast",
+		"right_hand": "razor_tusks", "chest": "", "head": "",
+		"level": [7, 9],
+		"endurance": [135, 150], "stats": {"max_hp": [80, 95], "melee_skill": [60, 66], "ranged_skill": [0, 0], "melee_defense": [6, 10],
+			"ranged_defense": [10, 14], "initiative": [98, 112], "resolve": [85, 95]},
+		"natural_armor": 26, "loot": 70, "leader": true, "skills": ["headlong_charge", "thick_hide", "ripping_tusks", "dies_hard"],
+		"art": ["boar_razorback"],
+		"look": {},
+	},
 }
 
 # ---------------------------------------------------------------- enemy factions
@@ -1397,6 +1472,18 @@ const FACTIONS := {
 			["spider_broodmother", "spider_broodmother", "spitting_spider", "spitting_spider", "spitting_spider", "spitting_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
 		],
 	},
+	# Step 26: a sounder of wild boars, led by a great boar; razorbacks in the late ones.
+	"boars": {
+		"name": "Wild boars", "leader": "great_boar", "lair": "boar_wallow", "band": "A sounder of boars",
+		"tiers": [
+			["boar", "boar", "boar"],
+			["boar", "boar", "boar", "boar", ["boar", 0.5]],
+			["great_boar", "boar", "boar", "boar", "boar"],
+			["great_boar", "great_boar", "boar", "boar", "boar", "boar", "boar"],
+			["razorback", "razorback", "great_boar", "great_boar", "boar", "boar", "boar", "boar", "boar"],
+			["razorback", "razorback", "razorback", "great_boar", "great_boar", "great_boar", "boar", "boar", "boar", "boar", "boar"],
+		],
+	},
 }
 ## Strongest warband tier (step 23a: 4 Deadly and 5 Legendary, the late campaign's; see WorldState.stage).
 const MAX_TIER := 5
@@ -1420,6 +1507,7 @@ const BEAST_LOOK_NAMES := {
 	"spider_black": "Black spider", "spider_cave": "Cave spider", "spider_venom": "Venom spider",
 	"spider_skullback": "Skull-backed broodmother",
 	"wolf_dire": "Dire wolf", "wolf_dire_tawny": "Old dire wolf", "wolf_dire_pale": "Pale dire wolf", "spider_spitting": "Spitting spider",
+	"boar_brown": "Wild boar", "boar_great": "Great boar", "boar_razorback": "Razorback",  # step 26
 	"cargo_wagon": "Cargo wagon",
 }
 
@@ -1705,7 +1793,7 @@ const COMMON_TRAITS := 2
 const TRAIT_PLACES := ["temperate", "snow", "desert", "field", "forest", "hills", "undead", "people", "goblins", "beasts"]
 const PEOPLE_FACTIONS := ["bandits"]
 ## Step 22b: the factions that are beasts (the Rat-catcher's).
-const BEAST_FACTIONS := ["wolves", "spiders"]
+const BEAST_FACTIONS := ["wolves", "spiders", "boars"]  # step 26: the boars
 ## Step 22a: the traits that went, and what each became in a save of before (save version 31); "" when it went for
 ## good (a new common trait is rolled in its place). OLD_TRAIT_STATS: what the old ones had added to the sheet.
 const OLD_TRAITS := {"iron_lungs": "deep_breather", "iron_jaw": "stubborn", "bright": "quick_study",
@@ -2387,6 +2475,10 @@ const SKILLS := {
 	# Step 23e-2: the late beasts against plate (the owner, 2026-12-15).
 	"tearing_jaws": {"branch": "beast", "tier": 1, "name": "Tearing jaws", "desc": "Its bites tear: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
 	"elder": {"branch": "beast", "tier": 1, "name": "Elder", "desc": "Born to a deadly or legendary pack: older, bigger, and it knows where plate has its gaps. +4 damage, and 2 points of armor ignored.", "mods": {"damage": 4, "pierce": 2}},
+	# Step 26: the boars'.
+	"headlong_charge": {"branch": "beast", "tier": 1, "name": "Headlong charge", "desc": "It charges with its head down: the first attack of a turn does 1 more damage for each tile it ran before it, up to +4."},
+	"ripping_tusks": {"branch": "beast", "tier": 1, "name": "Ripping tusks", "desc": "Its tusks rip: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
+	"dies_hard": {"branch": "beast", "tier": 1, "name": "Dies hard", "desc": "Once a battle, a blow that would kill it leaves it 1 Health: it fights on with a mortal wound."},
 }
 ## The skill "mods" the rules know (a test checks every skill uses only these).
 const SKILL_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
@@ -2494,6 +2586,9 @@ const ACTIONS := {
 	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "icon": "sweep"},
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "icon": "bg_fisherman"},
 	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "icon": "bg_reaver"},
+	# Step 26: the boars' (their tusks' "actions").
+	"gore": {"name": "Gore", "short": "Gore", "kind": "attack", "plain": true, "reach": "weapon"},
+	"bowl_over": {"name": "Bowl over", "short": "Bowl", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.6, "on_hit": "push", "cooldown": 2, "fatigue_extra": 5, "icon": "shield_shove"},
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "fatigue_extra": 4, "icon": "aimed_shot"},
 	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2, "fatigue_extra": 0, "icon": "point_blank"},

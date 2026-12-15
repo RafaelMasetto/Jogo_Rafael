@@ -97,7 +97,7 @@ func _test_surgeon() -> void:
 	Game.town_rep = kept_town
 
 
-## The painted pictures of the places (step 14b, PlacePictures): the 40 names they can have, every picture in
+## The painted pictures of the places (step 14b, PlacePictures): the 42 names they can have (40 before step 26), every picture in
 ## the folder is one of them and is a 3:1 strip, every settlement, warband and lair asks for one of them, and a
 ## picture not painted yet gives no picture (the window shows none).
 func _test_place_pictures() -> void:
@@ -109,7 +109,7 @@ func _test_place_pictures() -> void:
 		names["encounter_" + faction] = true
 	for kind in Lair.KINDS:
 		names["lair_" + kind] = true
-	_check(names.size() == 40, "40 place pictures in all, as the prompts list (%d)" % names.size())
+	_check(names.size() == 42, "42 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two
 	var painted := 0
 	for file in DirAccess.get_files_at(PlacePictures.DIR):
 		if not file.ends_with(".jpg"):
@@ -120,7 +120,9 @@ func _test_place_pictures() -> void:
 		var tex: Texture2D = load(PlacePictures.path(picture)) if PlacePictures.path(picture) != "" else null
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
-	_check(painted == names.size(), "every place has its painted picture (%d of %d)" % [painted, names.size()])
+	# Step 26: the boars' encounter and wallow are not painted yet (places_prompts.md); take each out when it is.
+	var waiting := ["encounter_boars", "lair_boar_wallow"].filter(func(p): return PlacePictures.path(p) == "")
+	_check(painted + waiting.size() == names.size(), "every place has its painted picture, but the boars' (%d of %d, %s waiting)" % [painted, names.size(), waiting])
 	# The events' pictures (15f): each named after an event, a 3:1 strip.
 	var event_pictures := 0
 	for file in DirAccess.get_files_at(PlacePictures.EVENT_DIR):

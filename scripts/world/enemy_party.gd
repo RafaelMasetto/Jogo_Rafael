@@ -193,7 +193,7 @@ func to_dict() -> Dictionary:
 		"home": SaveSystem.cell_to_array(home),
 		"path": SaveSystem.points_to_array(path),
 		"mode": mode,
-		"idle_left": idle_left,
+		"idle_left": snappedf(idle_left, 0.0001),  # step 26: a long float came back from JSON a digit off
 		"repath_left": repath_left,
 		"raid_cell": SaveSystem.cell_to_array(raid_cell),
 		"raid_day": raid_day,

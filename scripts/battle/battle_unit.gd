@@ -122,6 +122,8 @@ var killed := false
 var faith_used := false
 var litany_used := false
 var prop_used := false
+## Step 26: Dies hard spent (a boar left 1 Health once a battle).
+var hard_used := false
 var made_do := false
 ## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
 var blow_share := 1.0

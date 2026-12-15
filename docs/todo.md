@@ -34,7 +34,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   for the gaps), wargs and dire wolves make wounds bleed (Tearing jaws; Bind the wound stops it), bigger late packs and
   broods. **Next: 23e-3**, orcs a real threat at every strength (the owner, 2026-12-15); then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
-  **new monsters and beasts** (a step of its own, to design with them). Worth a look in play: a legendary pack's bleeding;
+  **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
+  `docs/creature_research.md`, 2026-12-15). Worth a look in play: a legendary pack's bleeding;
   whether Hamstring is used (the AI picked it once in 12 battles). Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play

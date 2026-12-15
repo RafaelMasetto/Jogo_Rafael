@@ -1,7 +1,8 @@
 # World and mythology
 
 Decided with the user on 2026-12-07. This is the reference for monsters, factions, names and art
-variants. The roster is open: new factions and monsters will keep coming.
+variants. The roster is open: new factions and monsters will keep coming. The wider pool to choose them from,
+region by region, with the lore and a battle idea for each, is `docs/creature_research.md` (2026-12-15).
 
 ## The idea
 

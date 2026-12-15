@@ -157,7 +157,18 @@ func _ready() -> void:
 		_log_vip()
 	else:
 		_build_scene(Game.debug_battle_terrain)  # --battle-terrain=K
-		var company := _create_recruits(PLAYER_ARMY, PLAYER_RACES)
+		var backgrounds: Array = PLAYER_ARMY
+		var races: Array = PLAYER_RACES
+		if Game.debug_company_size > 0:  # --company-size=N (step 23e): the five over again
+			backgrounds = []
+			races = []
+			for i in Game.debug_company_size:
+				backgrounds.append(PLAYER_ARMY[i % PLAYER_ARMY.size()])
+				races.append(PLAYER_RACES[i % PLAYER_RACES.size()])
+		var company := _create_recruits(backgrounds, races)
+		for c in company:  # --company-gear=N (step 23e): every piece N steps up, as bought in a late market
+			for step in Game.debug_company_gear:
+				c.upgrade_gear(rng, 1.0)
 		if Game.debug_company_level > 1:  # --company-level=N (step 18h): grown and their points spent from their pool
 			for c in company:
 				var growth := RandomNumberGenerator.new()
@@ -2278,7 +2289,7 @@ func _origin_on_wound(u: BattleUnit, target: BattleUnit) -> void:
 	u.rows[target] = true
 	if target.data.knows("not_the_same_trick"):
 		target.tricks[u] = mini(GameData.TRICK_MAX, int(target.tricks.get(u, 0)) + GameData.TRICK_DEFENSE)
-	if target.is_alive() and u.data.knows("nightshade") and not target.data.has_trait("undead") and not target.data.is_object():
+	if target.is_alive() and (u.data.knows("nightshade") or u.data.knows("venom")) and not target.data.has_trait("undead") and not target.data.is_object():  # step 23e: a spider's Venom too
 		tally(u, "poison")
 		target.poison = GameData.POISON_TURNS
 		target.queue_redraw()
@@ -3516,6 +3527,14 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 				target.queue_redraw()
 				_float_text(target, tr("Staked!"), Color(0.95, 0.85, 0.5), 26.0)
 				hud.log_message(tr("%s is staked to the ground: no moving on their next turn.") % whom)
+		"hamstring":  # step 23e: a wolf's, as a stake
+			if target.heels:
+				_stands_firm(target)
+			elif not target.data.is_object():
+				target.rooted = true
+				target.queue_redraw()
+				_float_text(target, tr("Hamstrung!"), Color(0.95, 0.85, 0.5), 26.0)
+				hud.log_message(tr("%s is hamstrung: no moving on their next turn.") % whom)
 		"net":  # step 18g-2
 			if target.heels:
 				_stands_firm(target)
@@ -3670,6 +3689,14 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Gives %d to %d Health back to one of their own side next to them, or to themselves. Each person once a battle.") % [GameData.BIND_HEALTH.x, GameData.BIND_HEALTH.y]
 		"cast_the_net":  # step 18g-2
 			text = tr("Thrown at an enemy up to %d tiles away, in plain sight: no damage, but a hit keeps it from moving on its next turn, and until then everyone hits it %d%% more often. Once per battle.") % [GameData.NET_RANGE, GameData.NETTED_HIT]
+		"hamstring":  # step 23e: the beasts'
+			text = tr("A bite at the legs, for %d%% of the damage at %d%% less to hit: a hit keeps the target from moving on its next turn.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id)]
+		"drag_down":
+			text = tr("Jaws that drag the target down, at %d%% less to hit: a hit costs it %d AP on its next turn.") % [-action_hit(u, id), ap_lost(u, "sweep")]
+		"web":
+			text = tr("Silk thrown over an enemy next to it: no damage, but a hit keeps it from moving on its next turn, and until then everyone hits it %d%% more often.") % GameData.NETTED_HIT
+		"blinding_spit":
+			text = tr("Venom at the eyes, for %d%% of the damage at %d%% less to hit: a hit makes the target strike %d%% less surely until the end of its next turn.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id), GameData.DIRT_LESS]
 		"dirt_in_the_eyes":
 			text = tr("A handful of dirt at an enemy next to them: no damage, but a hit makes it strike %d%% less surely until the end of its next turn.") % GameData.DIRT_LESS
 		"set_a_snare":
@@ -3757,6 +3784,11 @@ func action_desc(u: BattleUnit, id: String) -> String:
 	if tiring > 0:  # step 19c
 		text += " " + tr("Costs %d fatigue (%d left).") % [tiring, u.fatigue_left()]
 	return text
+
+
+## Step 23e: the share of the weapon's damage an action deals (its "damage", with what their skills add to it).
+func action_damage_share(u: BattleUnit, id: String) -> float:
+	return float(GameData.ACTIONS.get(id, {}).get("damage", 1.0)) + u.data.act_mod(id, "damage")
 
 
 ## Step 18b: an action's own change to the hit chance, with what their skills add to it.

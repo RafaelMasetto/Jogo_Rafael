@@ -221,7 +221,7 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"dirt":  # what it takes off one of the target's blows (its second may go elsewhere, and a fall ends them all)
 				if not target.blinded:
 					score += chance * GameData.DIRT_LESS / 100.0 * battle.expected_damage(target, unit)
-			"root":  # step 18b: worth most against one who must walk to strike, little against an archer
+			"root", "hamstring":  # step 18b: worth most against one who must walk to strike, little against an archer
 				if not target.rooted and not target.data.is_object():
 					score += chance * (1.0 if target.data.weapon()["ranged"] else ROOT_VALUE)
 			"splinter":

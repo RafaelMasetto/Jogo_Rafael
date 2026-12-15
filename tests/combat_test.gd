@@ -2076,7 +2076,8 @@ func _test_enemies_grow() -> void:
 	_check(high - low >= 40 * (int(GameData.TIER_LEVELS[3]) - 0.5), "a strength 3 warband's raiders are born %d levels higher (%d against %d)" % [GameData.TIER_LEVELS[3], high, low])
 	_check(two > 0 and wrong == 0, "some raiders carry two weapons (%d), always with One in each hand" % two)
 	var beast_kit: String = GameData.KITS.keys().filter(func(k): return Combatant.create(k, dice, true).is_beast())[0]
-	_check(Combatant.create(beast_kit, dice, true, "human", 3).skills.is_empty(), "beasts learn nothing, whatever the warband")
+	_check(Combatant.create(beast_kit, dice, true, "human", 3).skills == GameData.KITS[beast_kit].get("skills", []),
+		"beasts learn nothing but their kit's, whatever the warband")
 	# Trade places: a fresh fighter takes the place of a badly hurt friend at the front.
 	var b := _make_battle()
 	var ai := BattleAI.new(b)

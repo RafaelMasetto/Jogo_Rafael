@@ -5,11 +5,14 @@
 # per faction, strength and mode: the company's wins, the rounds, the enemies left, the actions per battle.
 #
 # Usage (from the project folder; one battle takes about 7 seconds):
-#   powershell -ExecutionPolicy Bypass -File tools\balance_runs.ps1 [-Seeds 6] [-Factions bandits,orcs] [-Strengths 1,2,3] [-CompanyLevel 4] [-Out FILE.csv]
+#   powershell -ExecutionPolicy Bypass -File tools\balance_runs.ps1 [-Seeds 6] [-Factions bandits,orcs] [-Strengths 1,2,3] [-CompanyLevel 4] [-CompanySize 8] [-CompanyGear 2] [-Out FILE.csv]
 #
 # Step 18h: -CompanyLevel N grows the company to level N with its points spent from its pools (--company-level), so the
 # trees are tried on both sides; the actions are counted per side from the battle's "ACTIONS:" line (every action used,
 # and the passive skills when they act: halt, nobody_gets_past, poison, runs_them_ragged, answered).
+#
+# Step 23e: -CompanySize N (up to 10, the five backgrounds over again) and -CompanyGear N (every piece N steps up, as bought
+# in the market: 1 the middle game's gear, 2 the late game's) make a late company to try the deadly and legendary warbands.
 #
 # The battles run one after another (they share the test save folder).
 
@@ -19,6 +22,8 @@ param(
     [int[]]$Strengths = @(1, 2, 3),
     [string[]]$Modes = @("actions", "plain"),
     [int]$CompanyLevel = 1,
+    [int]$CompanySize = 0,
+    [int]$CompanyGear = 0,
     [string]$Out = (Join-Path $env:TEMP "laminas_balance.csv")
 )
 
@@ -37,6 +42,8 @@ foreach ($faction in $Factions) {
                     "--save-dir=user://saves_teste")
                 if ($mode -eq "plain") { $gameArgs += "--plain-ai" }
                 if ($CompanyLevel -gt 1) { $gameArgs += "--company-level=$CompanyLevel" }
+                if ($CompanySize -gt 0) { $gameArgs += "--company-size=$CompanySize" }
+                if ($CompanyGear -gt 0) { $gameArgs += "--company-gear=$CompanyGear" }
                 $text = (& $godot @gameArgs 2>&1 | Out-String)
                 $result = [regex]::Match($text, "RESULT: (\w+) \| rounds=(\d+) \| players_alive=(\d+) \| enemies_alive=(\d+)")
                 if (-not $result.Success) {

@@ -560,6 +560,16 @@ func _test_skill_actions(us: BattleUnit, foe: BattleUnit) -> void:
 	await _battle._on_hit_effect(foe, us, "daze")
 	_check(us.ap_penalty == GameData.DAZE_AP, "without them, slowed as ever")
 	us.ap_penalty = 0
+	# Step 23e: a wolf's Hamstring holds them where they stand; a spider's Venom poisons a wound.
+	await _battle._on_hit_effect(foe, us, "hamstring")
+	_check(us.rooted and told.call("hamstrung") > 0, "hamstrung: no moving on their next turn, and the log says so")
+	us.rooted = false
+	foe.data.skills.append("venom")
+	us.poison = 0
+	_battle._origin_on_wound(foe, us)
+	_check(us.poison == GameData.POISON_TURNS, "a bite of a beast with Venom poisons for %d turns" % GameData.POISON_TURNS)
+	us.poison = 0
+	foe.data.skills.erase("venom")
 	# The horn: the fleeing come back on a roll (95% here), and everyone hears it.
 	mate.data.resolve = 200
 	mate.set_morale(GameData.Morale.FLEEING)

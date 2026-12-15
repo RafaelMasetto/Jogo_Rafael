@@ -845,8 +845,8 @@ and how many blows it holds (step 19e).
 | Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord; **whelps** (young, unarmored) in the strong bands, **bloodragers** (war axe, lots of Health, no guard) and **ironbacks** (coat of plates and a reinforced shield) later; the **orc warchief** (war axe, plate, level 8-10) leads the deadly and legendary | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points) |
 | Goblins | goblin sneaks (shiv, spear or sickle), goblin archers, the goblin boss; **cutthroats** (very quick, hard to hit) from very strong gangs on, **sharpshooters** (crossbow) and the **goblin overseer** (war spear, scale coat, level 7-9) in the late ones | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
 | Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord; **skeleton archers** from strong hosts on, **grave legionaries** (spear, shield and scale); **draugr champions** (greatsword, plate) and the **barrow king** (flanged mace or greatsword, plate, level 8-10) in the late ones | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
-| Wolves | wolves, the warg (pack leader); one or two **dire wolves** (huge, a crushing bite, level 7-9) in the deadly and legendary packs (step 23d) | fast packs that surround you |
-| Giant spiders | giant spiders, the broodmother (two in the late broods); two or three **spitting spiders** in the deadly and legendary broods (step 23d): they **spit** acid from up to 4 tiles, which ignores 3 points of armor, and fly a glob of venom instead of an arrow | their fangs **pierce** armor |
+| Wolves | wolves, the warg (pack leader); one or two **dire wolves** (huge, a crushing bite, level 7-9) in the deadly and legendary packs (step 23d) | fast packs that surround you; **pack hunters** (+10 to hit beside a packmate); wolves **hamstring** (a weaker bite that keeps you from moving on your next turn), wargs **drag down** (a hit costs AP), dire wolves do both; wargs and dire wolves have a **thick hide** (+6 armor) |
+| Giant spiders | giant spiders, the broodmother (two in the late broods); two or three **spitting spiders** in the deadly and legendary broods (step 23d): they **spit** acid from up to 4 tiles, which ignores 3 points of armor, and fly a glob of venom instead of an arrow, or a **blinding spit** (half the damage, and the target strikes less surely) | their fangs **pierce** armor and carry **venom** (a bite poisons: 2 Health at the start of each of the next two turns); giant spiders and broodmothers throw a **web** (no damage; the target cannot move on its next turn and is hit more often until then); the broodmother has a **thick hide** |
 
 - Orcs, goblins and the undead drop their weapons as loot (never sold in markets): orc cleaver and axe,
   spiked club, horn bow, goblin shiv, spear, sickle and bow, rusted sword, barrow spear, bearded axe (splits shields)
@@ -854,6 +854,12 @@ and how many blows it holds (step 19e).
 - **Piercing** weapons let more of a blow through the armor (5% a point): the spiked club, the war hammer and spider
   fangs 1 point, the flanged mace, the crossbow and the broodmother's fangs 2.
 - **Beasts** fight with bites and fangs, wear nothing and leave no items, only some gold for their pelts.
+  Step 23e: each has a second action besides its bite (Hamstring, Drag down, Web, Blinding spit) and skills of its own from
+  birth, in their own branch (*Beast*: Pack hunter, Venom, Thick hide), which no mercenary can learn; the AI weighs them as
+  it does the company's. The actions borrow the pictures of what they are like (Stake down, Sweep, Cast the net, Dirt in the
+  eyes) until they have their own. A deadly pack's or brood's beasts are born 3 levels above their kit's, a legendary one's 4
+  (`GameData.BEAST_TIER_LEVELS`): older, bigger beasts. A legendary warband's people are born 3 levels up, as a deadly one's
+  (it was 4: no late company could beat one).
   They use ready-made PixelLab art (`assets/units/beasts/`), in several looks (grey, black or red wolves, and so on);
   the ring at their feet shows their side. Every look of every beast is animated (step 23d, from Gemini
   sheets): it breathes, runs, bites (the spitting spider rears up and spits), flinches and dies (*Animated figures* below).
@@ -1435,7 +1441,8 @@ tools/kit_stats.gd            prints every kit's average stats and level against
 tools/balance_runs.ps1        plays standalone battles with the AI on both sides, every faction and strength, with
                               the actions and with --plain-ai, and sums up the wins and the actions used (17e), and
                               how each side tired (19e: the battle's FATIGUE line); since 18h with -CompanyLevel N
-                              (--company-level) and every action and passive skill counted per side (the ACTIONS line)
+                              (--company-level) and every action and passive skill counted per side (the ACTIONS line);
+                              since 23e a late company with -CompanySize N and -CompanyGear N
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
@@ -1883,6 +1890,11 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   with `-File` a list arrives as one number
 - `--company-level=N`: (standalone battle) the company grows to level N and spends its skill points from its pools, as an
   enemy of a kit does, so the balance runs try the trees on both sides (`tools\balance_runs.ps1 -CompanyLevel 11`)
+- `--company-size=N`: (standalone battle) the company has N people (1 to 10), the five backgrounds over again (step 23e;
+  `tools\balance_runs.ps1 -CompanySize 8`)
+- `--company-gear=N`: (standalone battle) every piece the company wears and holds is upgraded N steps, as a company buys
+  it in a late market: 1 the middle game's gear, 2 the late game's masterwork where it has some (step 23e;
+  `tools\balance_runs.ps1 -CompanyGear 2`)
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
 - `--mouse=X,Y`: in battle and on the map, pretends the mouse is at that point of the screen (to capture the tooltips)
 - `--map-zoom=Z`: the world map starts at zoom Z (`0.5`, `1` or `2`; `0.5` shows much more of the map)

@@ -34,6 +34,7 @@ func _ready() -> void:
 	_test_late_gear()
 	_test_named_pieces()
 	_test_late_beasts()
+	_test_beast_actions()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -100,7 +101,7 @@ func _test_combatants() -> void:
 			_check(c.display_name == GameData.BEAST_LOOK_NAMES[c.look_id], "%s is named by its look (%s)" % [kit_id, c.display_name])
 			_check(is_equal_approx(PixelArt.pixel_scale(PixelArt.unit_texture(c, GameData.TEAM_ENEMY)), PixelArt.BEAST_SCALE),
 				"%s is drawn at the beasts' scale" % kit_id)
-			_check(c.total_armor() == int(info["natural_armor"]), "%s: its hide is its armor" % kit_id)
+			_check(c.total_armor() == int(info["natural_armor"]) + c.skill_mod("armor"), "%s: its hide is its armor (and its Thick hide, 23e)" % kit_id)
 	var skeleton := Combatant.create("skeleton", _rng, true)
 	_check(skeleton.display_name == "Skeleton" and skeleton.is_fearless(), "a skeleton is nameless and fearless")
 	_check(Combatant.create("draugr", _rng, true).is_fearless(), "a draugr is fearless")
@@ -606,6 +607,49 @@ func _test_named_pieces() -> void:
 	c.set_gear("chest", "gilded_hauberk")
 	c.set_gear("head", "crown_helm_of_hrafn")
 	_check(PixelArt.unit_texture(c, GameData.TEAM_ENEMY) != null, "a figure in the gilded hauberk and the crown-helm")
+
+# ------------------------------------------------------------------ step 23e: the beasts' actions and skills
+
+func _test_beast_actions() -> void:
+	# Each beast has a second action besides its bite (or its spit), and skills of its own from birth.
+	var own := {"wolf": ["hamstring"], "warg": ["drag_down"], "dire_wolf": ["hamstring", "drag_down"], "giant_spider": ["web"],
+		"spider_broodmother": ["web"], "spitting_spider": ["blinding_spit"]}
+	var skills := {"wolf": ["pack_hunter"], "warg": ["pack_hunter", "thick_hide"], "dire_wolf": ["pack_hunter", "thick_hide"],
+		"giant_spider": ["venom"], "spider_broodmother": ["venom", "thick_hide"], "spitting_spider": []}
+	for kit_id in own:
+		var beast := Combatant.create(kit_id, _rng, true)
+		var acts := beast.action_ids()
+		_check((own[kit_id] as Array).all(func(id): return acts.has(id)) and (acts.has("bite") or acts.has("spit")),
+			"a %s can %s, besides its own blow (%s)" % [kit_id, own[kit_id], acts])
+		_check((skills[kit_id] as Array).all(func(id): return beast.knows(id)), "... and knows %s" % [skills[kit_id]])
+		for id in own[kit_id]:
+			_check(GameData.ACTIONS.has(id) and GameData.ACTIONS[id].has("on_hit"), "... %s does something besides its damage" % id)
+	# Thick hide adds to the hide's armor; Pack hunter is a flanker's bonus.
+	var warg := Combatant.create("warg", _rng, true)
+	_check(warg.total_armor() == int(GameData.KITS["warg"]["natural_armor"]) + 6, "a warg's thick hide: 6 more armor (%d)" % warg.total_armor())
+	_check(Combatant.create("wolf", _rng, true).skill_mod("flank_hit") == 10, "a wolf hunts as a pack: +10 to hit beside a packmate")
+	# Nobody in the company can learn them.
+	var merc := Combatant.create_recruit("hunter", _rng, "human")
+	_check(not ["pack_hunter", "venom", "thick_hide"].any(func(id): return merc.in_pool(id)), "no mercenary learns the beasts' skills")
+	# A deadly or legendary pack's beasts are born older (and bigger).
+	for tier in [3, 5]:
+		var young := Combatant.create("wolf", _seeded(7), true, "beast", 0)
+		var old := Combatant.create("wolf", _seeded(7), true, "beast", tier)
+		_check(old.level == young.level + int(GameData.BEAST_TIER_LEVELS[tier]),
+			"a wolf of a tier %d pack is born %d levels up (%d against %d)" % [tier, GameData.BEAST_TIER_LEVELS[tier], old.level, young.level])
+	# The battle tells what each does.
+	var b := _make_battle()
+	var dire := _add_unit(b, "dire_wolf", GameData.TEAM_ENEMY, Vector2i(3, 3))
+	var spitter := _add_unit(b, "spitting_spider", GameData.TEAM_ENEMY, Vector2i(3, 5))
+	var spider := _add_unit(b, "giant_spider", GameData.TEAM_ENEMY, Vector2i(3, 7))
+	for pair in [[dire, "hamstring"], [dire, "drag_down"], [spitter, "blinding_spit"], [spider, "web"]]:
+		_check(b.action_desc(pair[0], pair[1]).length() > 40, "the %s's tooltip says what it does" % pair[1])
+
+
+func _seeded(s: int) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = s
+	return r
 
 # ------------------------------------------------------------------ step 23d: the late beasts
 

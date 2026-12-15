@@ -664,6 +664,7 @@ const WEAPONS := {
 		"ranged": false,
 		"natural": true,
 		"price": 0, "sprite": "",
+		"actions": ["bite", "hamstring"],  # step 23e
 		"desc": "Fangs.",
 	},
 	"warg_bite": {
@@ -677,6 +678,7 @@ const WEAPONS := {
 		"ranged": false,
 		"natural": true,
 		"price": 0, "sprite": "",
+		"actions": ["bite", "drag_down"],  # step 23e
 		"desc": "Jaws that break bones.",
 	},
 	"fangs": {
@@ -690,6 +692,7 @@ const WEAPONS := {
 		"pierce": 1,
 		"natural": true,
 		"price": 0, "sprite": "",
+		"actions": ["bite", "web"],  # step 23e
 		"desc": "Fangs that slip between the plates. Ignores 1 point of armor.",
 	},
 	"brood_fangs": {
@@ -703,6 +706,7 @@ const WEAPONS := {
 		"pierce": 2,
 		"natural": true,
 		"price": 0, "sprite": "",
+		"actions": ["bite", "web"],  # step 23e
 		"desc": "Fangs as long as daggers. Ignores 2 points of armor.",
 	},
 	# Step 23d: the late beasts' weapons.
@@ -717,12 +721,14 @@ const WEAPONS := {
 		"ranged": false,
 		"natural": true,
 		"price": 0, "sprite": "",
+		"actions": ["bite", "hamstring", "drag_down"],  # step 23e
 		"desc": "Jaws as wide as a man's chest, that crush what they close on.",
 	},
 	"acid_spit": {
 		"name": "Acid spit",
 		"family": "natural",
-		"actions": ["spit"],
+		"actions": ["spit", "blinding_spit"],  # step 23e: the second
+
 		"missile": "spit",  # a green glob flies, not an arrow (Battle._shoot_arrow)
 		"min_dmg": 11, "max_dmg": 17,
 		"ap": 5,
@@ -1259,7 +1265,7 @@ const KITS := {
 		"level": [1, 2],
 		"endurance": [105, 120], "stats": {"max_hp": [27, 33], "melee_skill": [50, 60], "ranged_skill": [0, 0], "melee_defense": [13, 17],
 			"ranged_defense": [13, 17], "initiative": [114, 136], "resolve": [36, 44]},
-		"natural_armor": 8, "loot": 6,
+		"natural_armor": 8, "loot": 6, "skills": ["pack_hunter"],
 		"art": ["wolf_grey", "wolf_black", "wolf_red", "wolf_scarred", "wolf_mangy", "wolf_brindled"],
 		"look": {},
 	},
@@ -1269,7 +1275,7 @@ const KITS := {
 		"level": [4, 6],
 		"endurance": [115, 130], "stats": {"max_hp": [40, 52], "melee_skill": [55, 61], "ranged_skill": [0, 0], "melee_defense": [6, 10],
 			"ranged_defense": [8, 12], "initiative": [108, 124], "resolve": [55, 65]},
-		"natural_armor": 16, "loot": 24, "leader": true,
+		"natural_armor": 16, "loot": 24, "leader": true, "skills": ["pack_hunter", "thick_hide"],
 		"art": ["warg"],
 		"look": {},
 	},
@@ -1279,7 +1285,7 @@ const KITS := {
 		"level": [1, 2],
 		"endurance": [95, 110], "stats": {"max_hp": [36, 44], "melee_skill": [52, 64], "ranged_skill": [0, 0], "melee_defense": [8, 12],
 			"ranged_defense": [8, 12], "initiative": [98, 118], "resolve": [45, 55]},
-		"natural_armor": 16, "loot": 10,
+		"natural_armor": 16, "loot": 10, "skills": ["venom"],
 		"art": ["spider_black", "spider_cave", "spider_venom"],
 		"look": {},
 	},
@@ -1289,7 +1295,7 @@ const KITS := {
 		"level": [4, 6],
 		"endurance": [110, 125], "stats": {"max_hp": [60, 72], "melee_skill": [56, 62], "ranged_skill": [0, 0], "melee_defense": [2, 6],
 			"ranged_defense": [4, 6], "initiative": [90, 110], "resolve": [75, 85]},
-		"natural_armor": 25, "loot": 40, "leader": true,
+		"natural_armor": 25, "loot": 40, "leader": true, "skills": ["venom", "thick_hide"],
 		"art": ["spider_skullback"],
 		"look": {},
 	},
@@ -1300,7 +1306,7 @@ const KITS := {
 		"level": [7, 9],
 		"endurance": [125, 140], "stats": {"max_hp": [72, 86], "melee_skill": [62, 68], "ranged_skill": [0, 0], "melee_defense": [10, 14],
 			"ranged_defense": [10, 14], "initiative": [104, 118], "resolve": [80, 90]},
-		"natural_armor": 24, "loot": 60, "leader": true,
+		"natural_armor": 24, "loot": 60, "leader": true, "skills": ["pack_hunter", "thick_hide"],
 		"art": ["wolf_dire", "wolf_dire_tawny", "wolf_dire_pale"],
 		"look": {},
 	},
@@ -1395,7 +1401,10 @@ const FACTIONS := {
 const MAX_TIER := 5
 ## Step 18h: levels an enemy of a warband of each tier is born above its kit's "level" (people only: beasts learn no
 ## skills), so the stronger warbands bring the skills and actions of the trees into their fights.
-const TIER_LEVELS := [0, 0, 1, 2, 3, 4]
+const TIER_LEVELS := [0, 0, 1, 2, 3, 3]
+## Step 23e: levels a beast of a deadly or legendary pack or brood is born above its kit's "level" (older, bigger beasts:
+## the stats only, as beasts learn no skills); before, the late packs fell to a late company without a scratch.
+const BEAST_TIER_LEVELS := [0, 0, 0, 0, 3, 4]
 ## Step 18h: the chance that an enemy (or ally) of a kit, with a one-handed weapon, no shield and a skill point, carries a
 ## second weapon in the left hand; its first point then goes to One in each hand, the skill that allows it.
 const KIT_TWO_WEAPONS_CHANCE := 0.35
@@ -2080,6 +2089,8 @@ const SKILL_BRANCHES := {
 	"race_elf": {"name": "Elf", "group": "heritage", "when": "", "race": "elf", "hint": "Only someone of this race learns these. Always works."},
 	"race_centaur": {"name": "Centaur", "group": "heritage", "when": "", "race": "centaur", "hint": "Only someone of this race learns these. Always works."},
 	"race_winged": {"name": "Winged", "group": "heritage", "when": "", "race": "winged", "hint": "Only someone of this race learns these. Always works."},
+	# Step 23e: the beasts' own, given by their kits ("skills"); no company member is a beast, so nobody else learns them.
+	"beast": {"name": "Beast", "group": "heritage", "when": "", "race": "beast", "icon": "bg_hunter", "hint": "Only beasts have these, from birth. Always works."},
 }
 
 ## Skills: "branch", "tier" (1 to 8), name and description. "mods" are bonuses that count while the
@@ -2365,6 +2376,10 @@ const SKILLS := {
 	"hawks_patience": {"branch": "race_winged", "tier": 1, "name": "Hawk's patience", "desc": "Perched on a rock, a fence or crates, +10 Ranged Def. and +5 to hit."},
 	"diving_strike": {"branch": "race_winged", "tier": 3, "name": "Diving strike", "desc": "+4 damage with the first attack after flying over a tree, a rock or a person in the same turn."},
 	"wind_rider": {"branch": "race_winged", "tier": 5, "name": "Wind rider", "desc": "Opens the Wind rider action, once a battle: 4 more tiles that turn at no AP, if they can fly."},
+	# Step 23e: the beasts' (their kits' "skills").
+	"pack_hunter": {"branch": "beast", "tier": 1, "name": "Pack hunter", "desc": "+10 to hit when another of its pack is already next to the prey.", "mods": {"flank_hit": 10}},
+	"venom": {"branch": "beast", "tier": 1, "name": "Venom", "desc": "Its bites poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."},
+	"thick_hide": {"branch": "beast", "tier": 1, "name": "Thick hide", "desc": "+6 armor: a hide, or a shell, that blades slide off.", "mods": {"armor": 6}},
 }
 ## The skill "mods" the rules know (a test checks every skill uses only these).
 const SKILL_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
@@ -2467,6 +2482,11 @@ const ACTIONS := {
 	"shoot": {"name": "Shoot", "short": "Shoot", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},
 	"bite": {"name": "Bite", "short": "Bite", "kind": "attack", "plain": true, "reach": "weapon"},
 	"spit": {"name": "Spit", "short": "Spit", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},  # step 23d: the spitting spider (only beasts spit: the shot's icon)
+	# Step 23e: the beasts' own (their natural weapons' "actions"), borrowing the pictures of what they are like.
+	"hamstring": {"name": "Hamstring", "short": "Hamstring", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.6, "on_hit": "hamstring", "cooldown": 2, "fatigue_extra": 4, "icon": "stake_down"},
+	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "icon": "sweep"},
+	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "icon": "bg_fisherman"},
+	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "icon": "bg_reaver"},
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "fatigue_extra": 4, "icon": "aimed_shot"},
 	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2, "fatigue_extra": 0, "icon": "point_blank"},

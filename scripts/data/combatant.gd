@@ -193,6 +193,8 @@ static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: boo
 	var born := growth.randi_range(int(levels[0]), int(levels[1]))
 	if not m.is_beast() and not m.is_object():  # step 18h: a stronger warband's people are more seasoned
 		born += int(GameData.TIER_LEVELS[clampi(tier, 0, GameData.TIER_LEVELS.size() - 1)])
+	elif m.is_beast():  # step 23e: a late pack's beasts are older and bigger
+		born += int(GameData.BEAST_TIER_LEVELS[clampi(tier, 0, GameData.BEAST_TIER_LEVELS.size() - 1)])
 	m.grow_to(born, GameData.kit_focus(new_kit_id, m.gear("right_hand")), growth)
 	if not m.is_beast() and not m.is_object():
 		m.arm_second_hand(c, growth)  # step 18h

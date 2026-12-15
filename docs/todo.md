@@ -23,7 +23,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **25b is mostly done**: every armour, legwear, boot, helmet and hood and every hair look of the human man, and fifteen
   weapons; both Gemini accounts hit their limits (the personal one resets on 2026-12-15). **Next: the rest of 25b**, nine
   sheets (two goblin and three undead weapons, four shields: `art_source/gemini/figures_prompts.md`, *Left for the human
-  man*), then the other sets, about 40 sheets each. **Next: 23e**, balance (strengths 4 and 5 against a company of level 8 to 11; the late gear's prices). Worth a look in
+  man*), then the other sets, about 40 sheets each. **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
+  warband's people are born 3 levels up, not 4; beasts have a second action each (Hamstring, Drag down, Web, Blinding spit)
+  and skills of their own (Pack hunter, Venom, Thick hide; the owner's ask, 2026-12-14), and the late packs' beasts are born
+  older. **Next: 23e-2**, the late beasts against plate (the owner to choose how) and the late gear's prices. Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
@@ -219,6 +222,27 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23e-1: the late company in the balance runs, the legendary warbands and the beasts' actions and skills** (2026-12-15,
+  no new save version):
+  - Two test options for the standalone battle, `--company-size=N` and `--company-gear=N` (every piece N steps up, as bought
+    in a late market), and the balance runs' `-CompanySize` and `-CompanyGear`: the old five recruits in starting gear could
+    say nothing about strengths 4 and 5.
+  - The runs (8 people in late gear, 3 seeds a line): the deadly warbands are right (level 8 wins 10 of 12, level 11 all);
+    the legendary ones' people were out of reach (level 11 won 2 of 12), so they are born 3 levels up, as the deadly ones'
+    (`TIER_LEVELS`; it was 4); now level 11 wins 3 of 3 against orcs, 1 of 3 against goblins and the undead, none against
+    bandits; level 8 seldom wins.
+  - Beasts (the owner's ask): a second action each on their natural weapons, with the effects the company's actions
+    already had: **Hamstring** (wolves, dire wolves: 60% of the damage, the target cannot move on its next turn), **Drag
+    down** (wargs, dire wolves: costs AP), **Web** (giant spiders, broodmothers: as Cast the net), **Blinding spit**
+    (spitting spiders: half the damage, as Dirt in the eyes); and skills from birth in their own branch, *Beast*, which no
+    mercenary can learn: **Pack hunter** (+10 to hit beside a packmate), **Venom** (as Nightshade), **Thick hide** (+6
+    armor). They borrow pictures (Stake down, Sweep, Cast the net, Dirt in the eyes; the Hunter's for the branch): their own
+    are for Gemini, later. A deadly pack's beasts are born 3 levels up, a legendary one's 4 (`BEAST_TIER_LEVELS`).
+  - Left for 23e-2: the AI uses the new actions (2 to 6 a battle), but a late company in plate still beats every late pack
+    and brood, losing about one in eight; and the late gear's prices.
+  - Tests: the factions test (each beast's actions and skills, Thick hide's armor, no mercenary learns them, the late
+    beasts born older, the tooltips), the battle input test (Hamstring holds, Venom poisons); the progression, combat and
+    factions tests now allow beasts their kit's skills.
 - **Step 25b (first batch): the human man's gear, hair and most weapons, painted in Gemini** (2026-12-14, no new save version):
   - 30 more edits of his actions sheet, every one kept at the first try: chainmail, leather and plate armour, leather
     leggings, mail chausses, hobnailed boots, the closed helmet and the hood; the seven other hair looks; and the hand axe,
@@ -2249,7 +2273,11 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**23d. Beasts of the late game**~~ Done (see *Done*): the dire wolf and the spitting spider, each with its own look
       (PixelLab) and its line in the creatures' design sheet, in the deadly and legendary packs and broods;
     - **23e. Balance**: `tools/balance_runs.ps1` against strengths 4 and 5 with a company of level 8 to 11, and the prices of
-      23b against a late campaign's wages.
+      23b against a late campaign's wages. Parts:
+      - ~~**23e-1. The late company, the legendary warbands and the beasts' actions**~~ Done (see *Done*);
+      - **23e-2. The late beasts against plate, and the late gear's prices**: a late company in plate still beats every deadly
+        and legendary pack and brood without a loss (a bite of 9-14 does little against 70 points of plate); to settle with
+        the owner (harder bites, more dire wolves, bites that go for the gaps), then the prices.
 24. **The interface's own look** (the owner, 2026-12-14: "way too bland"). Parts:
     - ~~**24a. The theme's parts**~~ Done with 24b (see *Done*): a title plaque on every window, section headers with a
       rule, parchment for the windows of words in ink, framed bars, buttons that sink; drawn in code first, which the owner

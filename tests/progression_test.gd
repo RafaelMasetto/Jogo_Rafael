@@ -99,6 +99,8 @@ func _test_skill_tree() -> void:
 			var wanted := 1 if [1, 3, 5].has(tier) or ["weapons", "styles", "roles", "armor"].has(info["group"]) else 0
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
+			if branch == "beast":  # step 23e: three skills, all at tier 1, from birth (the kits' "skills")
+				wanted = 3 if tier == 1 else 0
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]
@@ -1563,13 +1565,14 @@ func _test_kit_skills() -> void:
 			if own.has("war_cry") and not m.has_skill("war_cry"):
 				cries = false
 		for kit_id in ["wolf", "warg", "spider_broodmother"]:
-			if not Combatant.create(kit_id, dice, true, "beast").skills.is_empty():
+			var beast := Combatant.create(kit_id, dice, true, "beast")  # step 23e: only its kit's own, from birth
+			if beast.skills != GameData.KITS[kit_id].get("skills", []):
 				beasts_learn = true
 	_check(counts_ok, "a kit's fighter learns one skill per level above the first, and keeps no point")
 	_check(fits_ok, "every skill a kit's fighter learns: its level allows it, its gear uses it, it is open to them, not an XP skill")
 	_check(not techniques, "no one learns the techniques: since step 17a they come with the gear")
 	_check(cries, "chiefs keep their War Cry")
-	_check(not beasts_learn, "beasts learn no skills, not even the warg at level 4-6")
+	_check(not beasts_learn, "beasts learn no skills but their kit's, not even the warg at level 4-6")
 
 	var a := RandomNumberGenerator.new()
 	a.seed = 78

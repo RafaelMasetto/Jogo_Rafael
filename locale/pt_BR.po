@@ -11393,3 +11393,61 @@ msgstr "Lobo terrível velho"
 
 msgid "Pale dire wolf"
 msgstr "Lobo terrível pálido"
+
+# Step 23e: the beasts' actions and skills
+msgid "Hamstrung!"
+msgstr "Jarretado!"
+
+msgid "%s is hamstrung: no moving on their next turn."
+msgstr "%s está jarretado: não se move no próximo turno."
+
+msgid "A bite at the legs, for %d%% of the damage at %d%% less to hit: a hit keeps the target from moving on its next turn."
+msgstr "Uma mordida nas pernas, com %d%% do dano e %d%% menos de acerto: um acerto impede o alvo de se mover no próximo turno."
+
+msgid "Jaws that drag the target down, at %d%% less to hit: a hit costs it %d AP on its next turn."
+msgstr "Mandíbulas que arrastam o alvo ao chão, com %d%% menos de acerto: um acerto lhe custa %d PA no próximo turno."
+
+msgid "Silk thrown over an enemy next to it: no damage, but a hit keeps it from moving on its next turn, and until then everyone hits it %d%% more often."
+msgstr "Seda lançada sobre um inimigo ao lado: sem dano, mas um acerto o impede de se mover no próximo turno e, até lá, todos o acertam %d%% mais vezes."
+
+msgid "Venom at the eyes, for %d%% of the damage at %d%% less to hit: a hit makes the target strike %d%% less surely until the end of its next turn."
+msgstr "Veneno nos olhos, com %d%% do dano e %d%% menos de acerto: um acerto faz o alvo golpear com %d%% menos de certeza até o fim do próximo turno."
+
+msgid "Pack hunter"
+msgstr "Caçador de matilha"
+
+msgid "+10 to hit when another of its pack is already next to the prey."
+msgstr "+10 de acerto quando outro da matilha já está ao lado da presa."
+
+msgid "Venom"
+msgstr "Peçonha"
+
+msgid "Its bites poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."
+msgstr "Suas mordidas envenenam: 2 de Vida perdidos no início de cada um dos próximos dois turnos do alvo, nunca o último. Os mortos-vivos nada sentem."
+
+msgid "Thick hide"
+msgstr "Couro grosso"
+
+msgid "+6 armor: a hide, or a shell, that blades slide off."
+msgstr "+6 de armadura: um couro, ou uma carapaça, em que as lâminas escorregam."
+
+msgid "Only beasts have these, from birth. Always works."
+msgstr "Só as feras têm estas, de nascença. Sempre funciona."
+
+msgid "Hamstring"
+msgstr "Jarretar"
+
+msgid "Drag down"
+msgstr "Derrubar"
+
+msgid "Drag"
+msgstr "Derrubar"
+
+msgid "Web"
+msgstr "Teia"
+
+msgid "Blinding spit"
+msgstr "Cuspe cegante"
+
+msgid "Blind"
+msgstr "Cegar"

@@ -175,6 +175,11 @@ var debug_allies: Array = []
 var debug_skills: Array = []
 ## --company-level=N (step 18h): the standalone battle's company grows to level N and spends its points from its pool.
 var debug_company_level := 1
+## --company-size=N (step 23e): the standalone battle's company has N people (the five backgrounds over again), up to MAX_COMPANY.
+var debug_company_size := 0
+## --company-gear=N (step 23e): every piece of the standalone battle's company is upgraded N steps (GameData.UPGRADES),
+## as a company buys it in the market: 1 the middle game's gear, 2 the late game's masterwork where it has some.
+var debug_company_gear := 0
 ## --vip: the standalone battle's first ally must survive (an escort's client).
 var debug_vip := false
 ## --hold-alt: the battle shows its Alt overlay all the time (for screenshots).
@@ -291,6 +296,10 @@ func _ready() -> void:
 			debug_skills = Array(arg.get_slice("=", 1).split(",", false))
 		elif arg.begins_with("--company-level="):
 			debug_company_level = maxi(1, int(arg.get_slice("=", 1)))
+		elif arg.begins_with("--company-size="):
+			debug_company_size = clampi(int(arg.get_slice("=", 1)), 1, MAX_COMPANY)
+		elif arg.begins_with("--company-gear="):
+			debug_company_gear = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--map-zoom="):
 			debug_map_zoom = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--map-focus="):

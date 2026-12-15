@@ -1572,8 +1572,7 @@ shoot and topple as before. **People** (step 25): a paper-doll set may have Gemi
 `attack_thrust`, `attack_heavy`, `attack_shoot`, `death`, painted as "the same sheet with only X added" and baked by
 `tools/import_figure_actions.gd` from `art_source/gemini/figures/<set>/`); a person plays their weapon's blow
 (`Paperdoll.attack_clip()`) and their death when every part of them is painted for it, so far the human man in any of his armour, legwear, boots and
-headwear, with any hair, with most weapons and the wooden shield (the goblin sickle and bow, the undead's weapons and the other
-shields are still to paint). A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
+headwear, with any hair, with every weapon and every shield (step 25b); the other sets are still to paint. A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
 cached); portraits and the Company screen use the still picture. The animations' frames share one size, cropped
 around all of them, and stand on the feet like the still picture. Known flaws, small at battle size: a bare arm
 swings out of the sleeve in the human woman's recoil, and a flash of bare leg shows where the elf woman's legs

@@ -947,10 +947,18 @@ func _test_art() -> void:
 	for weapon in ["axe", "war_axe", "dagger", "club", "cleaver", "hammer", "flail", "crossbow", "morning_star", "orc_cleaver",
 			"orc_axe", "spiked_club", "horn_bow", "goblin_shiv", "goblin_spear"]:
 		_check(PixelArt.unit_animations(_armed(weapon), GameData.TEAM_PLAYER).has("attack"), "... with a %s" % weapon)
-	var unpainted := _armed("goblin_bow")
-	var plain := PixelArt.unit_animations(unpainted, GameData.TEAM_PLAYER)
-	_check(plain.has("idle") and not plain.has("attack") and plain.has("death"),
-		"a weapon not painted for the clips yet: the battle lunges with him as before (he still dies with his own frames)")
+	# The rest of 25b (2026-12-15): the goblins' and the undead's last weapons and the four other shields.
+	for weapon in ["goblin_sickle", "goblin_bow", "rusted_sword", "old_spear", "bearded_axe", "woodcutter_axe"]:
+		_check(PixelArt.unit_animations(_armed(weapon), GameData.TEAM_PLAYER).has("attack"), "... with a %s" % weapon)
+	for shield in ["buckler", "reinforced_shield", "heater_shield", "tower_shield"]:
+		_check(PixelArt.unit_animations(_armed("sword", shield), GameData.TEAM_PLAYER).has("attack"), "... with a %s" % shield)
+	var unpainted: Array = []
+	for id in GameData.WEAPONS:
+		var art := str(GameData.WEAPONS[id].get("art", ""))
+		if art != "" and not ["attack_slash", "attack_thrust", "attack_heavy", "attack_shoot"].any(
+				func(clip): return ResourceLoader.exists("res://assets/units/paperdoll/human_male/anim/%s/weapon-%s.png" % [clip, art])):
+			unpainted.append(id)
+	_check(unpainted.is_empty(), "every weapon's picture is painted for the human man's clips (missing: %s)" % [unpainted])
 	var dual := _armed("sword", "sword")
 	_check(not PixelArt.unit_animations(dual, GameData.TEAM_PLAYER).has("attack"), "two weapons: not drawn in the clips yet")
 	_check(PixelArt.unit_animations(Combatant.create("spearman", rng, false, "centaur"), 0).is_empty(), "a code-drawn figure has no animations")

@@ -20,10 +20,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   owner's idea, and now the rule for beasts and monsters, CLAUDE.md). **Step 25 started** (the people animated from Gemini):
   **25a is done**: the human man in gambeson, trousers, boots and helmet, with the first hair look, slashes with a short
   sword, thrusts with a spear, swings a greatsword, shoots a bow (a wooden shield on his arm) and dies with his own frames.
-  **25b is mostly done**: every armour, legwear, boot, helmet and hood and every hair look of the human man, and fifteen
-  weapons; both Gemini accounts hit their limits (the personal one resets on 2026-12-15). **Next: the rest of 25b**, nine
-  sheets (two goblin and three undead weapons, four shields: `art_source/gemini/figures_prompts.md`, *Left for the human
-  man*), then the other sets, about 40 sheets each. **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
+  **25b is done too** (2026-12-15): every armour, legwear, boot, helmet and hood, every hair look, every weapon and every
+  shield of the human man; he is whole. **Next: 25c**, the other sets one at a time (the human woman first), about 40
+  sheets each: its references in `refs/` first (only the human man's are there so far), a bare actions sheet from
+  `refs/<set>_bare.png`, then one edit per thing
+  (`art_source/gemini/figures_prompts.md`). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
   warband's people are born 3 levels up, not 4; beasts have a second action each (Hamstring, Drag down, Web, Blinding spit)
   and skills of their own (Pack hunter, Venom, Thick hide; the owner's ask, 2026-12-14), and the late packs' beasts are born
   older. **Next: 23e-2**, the late beasts against plate (the owner to choose how) and the late gear's prices. Worth a look in
@@ -243,6 +244,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - Tests: the factions test (each beast's actions and skills, Thick hide's armor, no mercenary learns them, the late
     beasts born older, the tooltips), the battle input test (Hamstring holds, Venom poisons); the progression, combat and
     factions tests now allow beasts their kit's skills.
+- **Step 25b (the rest): the human man's last weapons and shields, painted in Gemini** (2026-12-15, no new save version):
+  - Nine more edits, every one kept at the first try, in the personal account (the school one is not signed in on this
+    PC's Chrome): the goblin sickle (the thrust) and bow (the shot), the undead's rusted sword (the slash), old spear (the
+    thrust) and bearded axe (the slash and the two-handed swing in one sheet, for the bearded axe and the woodcutter's axe),
+    and the buckler, heater, tower and reinforced shields (the slash and the thrust). Baked by
+    `tools/import_figure_actions.gd` with no code change. **The human man is whole**: whatever he wears and holds (one
+    weapon, or a weapon and a shield), he attacks and dies with his own frames. What the game draws for seven new kits:
+    `art_source/gemini/figures/human_male_clips_25b_rest.png`.
+  - The sheets are saved from the page's own picture (1344 by 756) through a canvas, as `figures_prompts.md` says; Gemini's
+    download button gives a doubled JPEG.
+  - Tests: the progression test (the five weapons, the woodcutter's axe and the four shields give the attack; every weapon
+    of the game has its picture painted in the clips; the old "unpainted weapon" check is gone, there is none left).
 - **Step 25b (first batch): the human man's gear, hair and most weapons, painted in Gemini** (2026-12-14, no new save version):
   - 30 more edits of his actions sheet, every one kept at the first try: chainmail, leather and plate armour, leather
     leggings, mail chausses, hobnailed boots, the closed helmet and the hood; the seven other hair looks; and the hand axe,
@@ -2295,7 +2308,6 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**25a. The human man's actions, and the game playing them**~~ Done (see *Done*): his actions sheet and ten edits
       (gambeson, wool trousers, leather boots, helmet, one hair look, short sword, spear, greatsword, short bow, wooden
       shield);
-    - **25b. The rest of the human man**: ~~his other worn layers, his seven other hair looks, fifteen weapons~~ (done,
-      see *Done*); left: the goblin sickle and bow, the undead's rusted sword, old spear and bearded axe, and the heater,
-      tower, buckler and reinforced shields (nine sheets, `figures_prompts.md` lists them);
+    - ~~**25b. The rest of the human man**~~ Done (see *Done*): his other worn layers, his seven other hair looks, every
+      weapon and every shield;
     - **25c and on. The other sets**, one at a time (the human woman, the dwarves, elves, winged, orcs, goblins, the undead).

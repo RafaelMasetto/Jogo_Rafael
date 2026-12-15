@@ -58,7 +58,14 @@ other hair looks (`hair-hair-2` to `hair-hair-8`), and fifteen weapons: `hand_ax
 `war_axe` (row 3), `crossbow` (row 4: the bow's pose holds it well, no row of its own needed), `orc_horn_bow` (row 4). What
 the game draws for ten kits: `human_male_clips_25b.png` (idle, attack, death).
 
-**Left for the human man (the rest of 25b)**: the weapons `goblin_sickle` (row 2), `goblin_bow` (row 4),
-`undead_rusted_sword` (row 1), `undead_old_spear` (row 2) and `undead_bearded_axe` (rows 1 and 3: the woodcutter's axe is
-two-handed, the bearded axe one-handed), and the shields `heater`, `tower`, `buckler` and `reinforced` (rows 1 and 2, on the
-left forearm, like the wooden one). The references are in `refs/`; the prompts are the template above.
+**The human man, step 25b (2026-12-15, the rest)**: nine more edits, every one kept at the first try, three chats at a time
+in the personal account (Hydrogen on High; the school account was not signed in on this PC's Chrome): the weapons
+`goblin_sickle` (row 2), `goblin_bow` (row 4), `undead_rusted_sword` (row 1), `undead_old_spear` (row 2) and
+`undead_bearded_axe` (rows 1 and 3, asked for in one sheet: the woodcutter's axe is two-handed, the bearded axe one-handed),
+and the shields `heater`, `tower`, `buckler` (in the fist) and `reinforced` (rows 1 and 2, on the left forearm, like the
+wooden one). Each prompt named the thing's look in a few words besides attaching its picture. The human man is now whole:
+every worn thing, hair look, weapon and shield. What the game draws for seven of the new kits: `human_male_clips_25b_rest.png`.
+
+Saving a sheet: the generated picture on the page (`generated-image img`, 1344 by 756, the size of the bare sheet) drawn on a
+canvas and saved as a PNG through a link with `download` (Chrome keeps it in Downloads under a `.tmp` name; copy it in).
+Gemini's own download button gives a 2688 by 1512 JPEG instead, which is not what the import expects.

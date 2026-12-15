@@ -922,6 +922,22 @@ func _test_art() -> void:
 		and Paperdoll.attack_clip(_armed("war_spear")) == "attack_thrust" and Paperdoll.attack_clip(_armed("greatsword")) == "attack_heavy"
 		and Paperdoll.attack_clip(_armed("bow")) == "attack_shoot" and Paperdoll.attack_clip(_armed("")) == "attack_slash",
 		"each weapon family has its blow: slash, thrust, two-handed swing, shot (bare fists slash)")
+	# Step 27: sheet B's clips, by the gear: the two-handed guard for two-handed weapons; the importer's sheets name them.
+	var guard_of := func(c: Combatant) -> String:
+		return str(Paperdoll.action_clips(c).filter(func(p): return p[0] == "guard")[0][1])
+	_check(guard_of.call(_armed("sword")) == "guard_one" and guard_of.call(_armed("")) == "guard_one"
+		and guard_of.call(_armed("greatsword")) == "guard_two" and guard_of.call(_armed("war_spear")) == "guard_two",
+		"one guard for one hand, another for two")
+	var importer: Dictionary = load("res://tools/import_figure_actions.gd").get_script_constant_map()
+	var sheet_b: Array = importer["SHEETS"]["b"]
+	var named := Paperdoll.action_clips(_armed("sword")).map(func(p): return p[1]) + ["guard_two"]
+	_check(sheet_b.size() == 5 and sheet_b.all(func(clip): return named.has(clip) and importer["CLIP_TIME"].has(clip)),
+		"sheet B's five rows are clips the figures play, each with its pace")
+	_check(importer["HOLD"].keys().all(func(clip): return ["guard_one", "guard_two", "brace"].has(clip)) and importer["HOLD"].size() == 3,
+		"the guards and the brace hold their last frames")
+	if not Paperdoll.animations_of("human_male").has("guard_one"):  # until 27b paints it
+		_check(not PixelArt.unit_animations(_armed("sword", "wooden_shield"), GameData.TEAM_PLAYER).has("guard"),
+			"no sheet B yet: no guard clip, the figure stands as before")
 	var baked_actions := Paperdoll.animations_of("human_male")
 	_check(baked_actions.has("attack_slash") and bool(baked_actions["attack_slash"].get("gemini", false)) and baked_actions.has("death"),
 		"the human man has Gemini's action clips")

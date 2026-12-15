@@ -260,8 +260,10 @@ static func animations(c: Combatant) -> Dictionary:
 			used = used.merge(img.get_used_rect())
 			frames.append(img)
 		anim_images[anim] = frames
-	# Step 25: the attack of their weapon's family and the death, when every part of them is drawn for it.
-	for pair in [["attack", attack_clip(c)], ["death", "death"]]:
+	# Step 25: the attack of their weapon's family and the death, when every part of them is drawn for it; step 27: sheet
+	# B's guard (one hand or two), brace, shield punch and thrown back, the same way.
+	var holds := {}
+	for pair in action_clips(c):
 		var clip: String = pair[1]
 		if not bool(anims.get(clip, {}).get("gemini", false)):
 			continue
@@ -272,6 +274,8 @@ static func animations(c: Combatant) -> Dictionary:
 			used = used.merge((img as Image).get_used_rect())
 		anim_images[pair[0]] = frames
 		times[pair[0]] = float(anims[clip]["time"])
+		if int(anims[clip].get("hold", 0)) > 0:
+			holds[pair[0]] = int(anims[clip]["hold"])
 	var crop := _crop(used, info, figure.get_width())
 	var animated := {}
 	for anim in anim_images:
@@ -279,8 +283,19 @@ static func animations(c: Combatant) -> Dictionary:
 		for img in anim_images[anim]:
 			cropped.append(img.get_region(crop))
 		animated[anim] = {"texture": _texture(_side_by_side(cropped)), "frames": cropped.size(), "time": times[anim]}
+		if holds.has(anim):
+			animated[anim]["hold"] = holds[anim]  # step 27: a stance's last frames, looped while it lasts
 	_cache[key] = animated
 	return animated
+
+
+## Step 27: the battle's names for Gemini's clips and the clip each plays for this person: [name, clip] pairs. The guard
+## is sheet B's two-handed one for a two-handed weapon, the one-handed one otherwise.
+static func action_clips(c: Combatant) -> Array:
+	var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
+	var guard := "guard_two" if bool(w.get("two_handed", false)) else "guard_one"
+	return [["attack", attack_clip(c)], ["death", "death"], ["guard", guard], ["brace", "brace"],
+		["shield_punch", "shield_punch"], ["thrown_back", "thrown_back"]]
 
 
 ## Step 25: the action clip a person's blow plays, by the weapon in their right hand: a shot for bows and crossbows, a

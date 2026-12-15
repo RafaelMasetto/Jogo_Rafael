@@ -1352,6 +1352,67 @@ func _test_attack_and_fall() -> void:
 	_check(spitter.anim == "attack", "a spitting spider rears up to spit before the glob flies")
 	raider.play_shot()
 	_check(raider.anim != "attack", "... and shoots at once")
+	_test_sheet_b_poses(b)
+
+
+## Step 27: sheet B's clips in battle, with stand-in clips (the art is not painted yet): a stance's pose held and come back
+## to, dropped with the stance; the parried and blocked misses; the shield punch; thrown back by a shove; the fallbacks.
+func _test_sheet_b_poses(b: Battle) -> void:
+	var u := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(2, 6))
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(3, 6))
+	_check(u._anims.has("idle"), "a swordsman has his idle (PixelLab's)")
+	var bare_anims: Dictionary = u._anims.duplicate()
+	u.parrying = true
+	_check(u.pose == "" and u.anim != "guard", "without a guard clip, Parry leaves the figure as it stood")
+	u.parrying = false
+	_check(u.miss_clip() == "" or u.data.has_shield(), "without the clips, a missed blow is dodged")
+	var tex := ImageTexture.create_from_image(Image.create(60, 10, false, Image.FORMAT_RGBA8))
+	for clip in ["guard", "brace", "shield_punch", "thrown_back", "hit"]:
+		u._anims[clip] = {"texture": tex, "frames": 6, "time": 0.1}
+	u._anims["guard"]["hold"] = 3
+	u._anims["brace"]["hold"] = 3
+	u.parrying = true
+	_check(u.pose == "guard" and u.anim == "guard" and u.sprite.frame == 0, "Parry: into the guard")
+	u._process(5.0)
+	_check(u.anim == "guard" and u.sprite.frame >= 3, "... then its last three frames held while it lasts (frame %d)" % u.sprite.frame)
+	u.play_hurt()
+	_check(u.anim == "hit", "a hit while parrying recoils")
+	u._process(1.0)
+	_check(u.anim == "guard" and u.sprite.frame >= 3, "... and comes back to the held guard, not to the idle")
+	_check(u.miss_clip() == "guard", "a blow that misses a parrying man is parried")
+	u.play_miss()
+	u._process(0.15)
+	_check(u.anim == "guard" and u.sprite.frame <= 2, "... the guard's first frames")
+	u.clear_stances()
+	_check(u.pose == "" and u.anim == "idle", "the stance dropped: back to the idle")
+	u.data.set_gear("left_hand", "wooden_shield")
+	_check(u.miss_clip() == "brace", "a man with a shield blocks a missed blow")
+	u.shield_wall = true
+	_check(u.pose == "brace" and u.anim == "brace", "Shield Wall: braced behind the shield")
+	u.set_shield_wall(false)
+	_check(u.pose == "" and u.anim == "idle", "... dropped")
+	u.heels = true
+	_check(u.pose == "brace", "Heels in the mud braces too")
+	u.heels = false
+	u.data.set_gear("left_hand", "")
+	u.lunge(foe.position, "shield_punch")
+	_check(u.anim == "shield_punch", "a Shield shove plays the shield punch")
+	u._process(2.0)
+	u.play_hurt(false, true)
+	_check(u.anim == "thrown_back", "shoved, swept or dazed: thrown back and down")
+	u.play_thrown_back()
+	_check(u.anim == "thrown_back", "... also without a wound")
+	u._anims = bare_anims
+	u.lunge(foe.position, "shield_punch")
+	_check(u.anim != "shield_punch", "without the clip, the shove plays the weapon's blow (or the lunge)")
+	u.play_hurt(false, true)
+	_check(u.anim == "hit" or not u._anims.has("hit"), "... and the shoved recoils as before")
+	for id in GameData.ACTIONS:
+		var a: Dictionary = GameData.ACTIONS[id]
+		if a.has("motion"):
+			_check(Paperdoll.action_clips(u.data).any(func(p): return p[0] == a["motion"]), "%s's motion %s is a clip the figures have" % [id, a["motion"]])
+	for id in ["shield_shove", "shield_bash", "sweep", "daze", "bowl_over"]:
+		_check(bool(GameData.ACTIONS[id].get("throws_back", false)), "%s throws its target back" % id)
 
 
 ## Step 19c: fatigue in battle: what steps and actions cost, what can no longer be afforded (and why), exhaustion,

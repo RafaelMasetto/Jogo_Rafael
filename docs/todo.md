@@ -68,8 +68,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   how it was used, the techniques as action ideas, a palette per region, a backlog of about sixty weapons) and
   `docs/weapon_motions.md` (every motion as a row of six frames for new Gemini actions sheets B to F, which action plays
   which row, and what a second sheet needs in the code). A menu, nothing decided: to go through with the owner. **The
-  owner picked sheet B** (guards and shields): planned as **step 27** (at the end of this list), its prompt written; **next:
-  27a, the code**, once the boars' 26b is committed (the same battle files), then the human man's 50 pictures (27b).
+  owner picked sheet B** (guards and shields): planned as **step 27** (at the end of this list), its prompt written; **27a, the code, is done** (no new
+  save version): the stances, the shield punch and thrown back play sheet B's clips once painted. **Next: 27b**, the human
+  man's sheet B in Gemini (the bare sheet and 49 edits), then `tools/import_figure_actions.gd human_male`.
 - **Last finished:** step 15e, the rest of the forty (2026-12-10: batch 4's eighteen events, folklore and the rest;
   the game has fifty-two events; no new save version, the last is 28, from 15d); before it 15d, chains.
 - **Also finished:** the owner's bug list of 2026-12-10 (see *Done*, *Fixes*): bows out of the two-handed
@@ -261,6 +262,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 27a: sheet B's code, the people's guards and shields** (2026-12-15, no new save version, no new text for the
+  player). The code for the second Gemini actions sheet (`docs/weapon_motions.md`, *Sheet B*), ready before its art:
+  - `tools/import_figure_actions.gd` bakes every sheet of a set (`SHEETS`): sheet A at the set's root as before, sheet B
+    from `art_source/gemini/figures/<set>/b/` into the clips `guard_one`, `guard_two`, `brace`, `shield_punch`,
+    `thrown_back`; the stances' clips hold their last three frames (`"hold"` in `anims.json`).
+  - `Paperdoll.action_clips()`: the battle's names for them (`guard`, the two-handed one for a two-handed weapon; `brace`,
+    `shield_punch`, `thrown_back`), each built only when every part of the person is painted for it.
+  - `BattleUnit.pose`: Parry, Levelled spear and Answering steel take the guard, Shield Wall and Heels in the mud the
+    brace (setters on the stance flags call `refresh_pose()`, so every way a stance starts or ends counts); the figure goes
+    into it, loops its held frames, comes back to it after a blow or a hit (`play_rest()`), and to the idle when the stance
+    ends. A miss on a man in his guard is parried, on a man with a shield blocked (`play_miss()`, three frames); the others
+    dodge as before.
+  - `GameData.ACTIONS`: `"motion"` (the Shield shove and Shield bash play the shield punch, `BattleUnit.lunge(pos,
+    motion)`) and `"throws_back"` (the Shield shove, Shield bash, Sweep, Ring the helm and Bowl over: their target is
+    thrown back and down, `play_hurt(heavy, true)`, `play_thrown_back()`).
+  - Without the clips (every set today) each falls back to what it did before.
+  - Tests: the combat test plays the poses with stand-in clips (into the guard, held, back to it after a hit, parried,
+    braced for Shield Wall and Heels in the mud, dropped, the shield punch, thrown back, the fallbacks; every action's
+    motion and the five that throw back); the progression test the guard by the gear and the importer's sheet B rows.
 - **Step 26c: the boars' balance** (2026-12-15, no new save version). `tools/balance_runs.ps1`, the sounders beside the wolf
   packs: five level-1 recruits against strengths 0 to 3 (4 seeds, then 6), eight people in late gear at levels 8 and 11
   against 4 and 5 (3 seeds).
@@ -2563,8 +2583,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     had (one guard cannot serve both: the importer would take a left arm moved onto a haft as part of the weapon); the
     sidestep went to sheet F. **Thrown back** replaces *knocked down* (it serves five actions today; nothing knocks down yet).
     **Play dead** plays the death row held, not a new row. No new save version, no new text for the player. Parts:
-    - **27a. The code** (no art needed: everything falls back to today's look while a clip is missing). Waits until the
-      boars' 26b is committed: it touches the same files (`battle.gd`, `battle_unit.gd`, `game_data.gd`).
+    - ~~**27a. The code**~~ Done (see *Done*). The plan it followed (no art needed: everything falls back to today's look while a clip is missing; it waited until the
+      boars' 26b was committed: the same files):
       - `tools/import_figure_actions.gd` reads every sheet of a set: sheet A at the set's root (its clips as today), sheet B
         in `<set>/b/` (clips `guard_one`, `guard_two`, `brace`, `shield_punch`, `thrown_back`); a held thing gets only the
         clips of the rows it is in (as today); `anims.json` gains them, the stances with `"hold": 3` (frames 4 to 6 loop).

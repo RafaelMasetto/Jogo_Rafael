@@ -1469,7 +1469,8 @@ tools/cut_places.ps1          runs it over every painting in art_source/gemini/p
                               assets/illustrations/places/ (with -Set events, the event pictures into
                               assets/illustrations/events/); keeps each strip's height and the renamed tries
 tools/import_figure_actions.gd  bakes a paper-doll set's Gemini action sheets (bare, and one per layer, weapon or shield) into
-                              its attack and death clips (step 25)
+                              its attack and death clips (step 25), and sheet B (in <set>/b/) into its guards, brace,
+                              shield punch and thrown back (step 27)
 tools/figure_refs.gd            the references Gemini is shown for a set's action sheets: its bare body, and the body wearing
                               each of its layers, six times larger on white (art_source/gemini/figures/refs/)
 tools/sheet_layer.gd            the paper-doll experiment: the difference of two Gemini sheets (bare, and with one thing added)
@@ -1626,7 +1627,7 @@ shoot and topple as before. **People** (step 25): a paper-doll set may have Gemi
 `attack_thrust`, `attack_heavy`, `attack_shoot`, `death`, painted as "the same sheet with only X added" and baked by
 `tools/import_figure_actions.gd` from `art_source/gemini/figures/<set>/`); a person plays their weapon's blow
 (`Paperdoll.attack_clip()`) and their death when every part of them is painted for it, so far the human man in any of his armour, legwear, boots and
-headwear, with any hair, with every weapon and every shield (step 25b), and the human woman likewise (step 25c); the other sets are still to paint. A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
+headwear, with any hair, with every weapon and every shield (step 25b), and the human woman likewise (step 25c); the other sets are still to paint. **Sheet B** (step 27, `<set>/b/`; the code is in, the art not yet painted): `guard_one` or `guard_two` (`Paperdoll.action_clips()`: two-handed weapons take the second), `brace`, `shield_punch` and `thrown_back`. A stance (Parry, Levelled spear, Answering steel: the guard; Shield Wall, Heels in the mud: the brace) plays its clip, then loops its last three frames while it lasts, and is where the figure comes back to after a blow or a hit (`BattleUnit.pose`, `refresh_pose()`); a blow that misses a man in his guard is parried, one that misses a man with a shield blocked (the first three frames; `play_miss()`); the Shield shove and Shield bash play the shield punch (an action's `"motion"`); whoever they, a Sweep, Ring the helm or Bowl over hit is thrown back and down (`"throws_back"`). Without the clip each falls back to what it did before. A figure's animations are built only when a battle asks for them (about 0.1 s for each new look, then
 cached); portraits and the Company screen use the still picture. The animations' frames share one size, cropped
 around all of them, and stand on the feet like the still picture. Known flaws, small at battle size: a bare arm
 swings out of the sleeve in the human woman's recoil, and a flash of bare leg shows where the elf woman's legs

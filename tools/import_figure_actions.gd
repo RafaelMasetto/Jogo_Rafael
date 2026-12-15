@@ -12,6 +12,9 @@ extends SceneTree
 ##   assets/units/paperdoll/<set>/anim/anims.json          the clips added ("gemini": true), the others kept
 ## Paperdoll.animations() plays a person's attack clip (their weapon's family) and death when every part of them has
 ## frames in it, and the battle's lunge and topple otherwise.
+## Step 27: a set may have more sheets, each in its own folder with the same names (SHEETS): sheet B, in <set>/b/, is the
+## guards and the shield (rows: a one-handed guard, a two-handed guard, braced behind a shield, a shield punch, thrown back
+## and down). Its stances' clips loop their last HOLD frames while the stance lasts ("hold" in the manifest).
 ##
 ## Usage (from the project folder; then let Godot import the strips):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_figure_actions.gd [-- SET ...]
@@ -21,8 +24,15 @@ const SOURCE := "res://art_source/gemini/figures/"
 const OUT := "res://assets/units/paperdoll/"
 const COLS := 6
 const ROWS := 5
-const CLIPS := ["attack_slash", "attack_thrust", "attack_heavy", "attack_shoot", "death"]
-const CLIP_TIME := {"attack_slash": 0.07, "attack_thrust": 0.07, "attack_heavy": 0.08, "attack_shoot": 0.08, "death": 0.1}
+## Each sheet's folder (under the set's) and its rows' clips, top to bottom.
+const SHEETS := {
+	"": ["attack_slash", "attack_thrust", "attack_heavy", "attack_shoot", "death"],
+	"b": ["guard_one", "guard_two", "brace", "shield_punch", "thrown_back"],
+}
+const CLIP_TIME := {"attack_slash": 0.07, "attack_thrust": 0.07, "attack_heavy": 0.08, "attack_shoot": 0.08, "death": 0.1,
+	"guard_one": 0.09, "guard_two": 0.09, "brace": 0.09, "shield_punch": 0.07, "thrown_back": 0.09}
+## The stances: their last frames are the held guard, looped while the stance lasts.
+const HOLD := {"guard_one": 3, "guard_two": 3, "brace": 3}
 ## How far a pixel must change to belong to the added thing: finer for what is worn (a coat close to the skin's colour),
 ## coarser for weapons (a blade crossing the body's outline).
 const TOLERANCE_WORN := 0.06
@@ -44,14 +54,19 @@ func _init() -> void:
 	for set_id in DirAccess.get_directories_at(root):
 		if not wanted.is_empty() and not wanted.has(set_id):
 			continue
-		if FileAccess.file_exists(root.path_join(set_id).path_join("actions_bare.png")) and _import_set(set_id):
+		var any := false
+		for sheet in SHEETS:
+			if FileAccess.file_exists(root.path_join(set_id).path_join(sheet).path_join("actions_bare.png")):
+				any = _import_sheet(set_id, sheet) or any
+		if any:
 			done += 1
 	print("%d sets with action clips" % done)
 	quit()
 
 
-func _import_set(set_id: String) -> bool:
-	var src := ProjectSettings.globalize_path(SOURCE).path_join(set_id)
+func _import_sheet(set_id: String, sheet: String) -> bool:
+	var clips: Array = SHEETS[sheet]
+	var src := ProjectSettings.globalize_path(SOURCE).path_join(set_id).path_join(sheet)
 	var set_dir := ProjectSettings.globalize_path(OUT).path_join(set_id)
 	var rest := _load(set_dir.path_join("bare.png"))
 	if rest == null:
@@ -69,13 +84,13 @@ func _import_set(set_id: String) -> bool:
 	for k in COLS * ROWS:
 		var img: Image = bare_cells[k]
 		anchors.append(_legs_mid(img, img.get_used_rect()))
-	for clip in CLIPS:
+	for clip in clips:
 		var d := set_dir.path_join("anim").path_join(clip)
 		if DirAccess.dir_exists_absolute(d):
 			for f in DirAccess.get_files_at(d):
 				DirAccess.remove_absolute(d.path_join(f))
 		DirAccess.make_dir_recursive_absolute(d)
-	_write(set_dir, "bare", bare_cells, bare_cells, anchors, scale, cell, rest.get_size(), stand)
+	_write(set_dir, clips, "bare", bare_cells, bare_cells, anchors, scale, cell, rest.get_size(), stand)
 	var layers := 0
 	for file in DirAccess.get_files_at(src):
 		if not file.ends_with(".png") or file == "actions_bare.png":
@@ -89,23 +104,26 @@ func _import_set(set_id: String) -> bool:
 		var cells: Array = []
 		for k in COLS * ROWS:
 			cells.append(layer.get_region(_cell_rect(k, cell)))
-		layers += _write(set_dir, name, cells, bare_cells, anchors, scale, cell, rest.get_size(), stand)
+		layers += _write(set_dir, clips, name, cells, bare_cells, anchors, scale, cell, rest.get_size(), stand)
 	# The clips in the set's manifest, beside PixelLab's.
 	var path := set_dir.path_join("anim").path_join("anims.json")
 	var manifest = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 	if not manifest is Dictionary:
 		manifest = {}
 	for r in ROWS:
-		manifest[CLIPS[r]] = {"frames": COLS, "time": CLIP_TIME[CLIPS[r]], "gemini": true}
+		var entry := {"frames": COLS, "time": CLIP_TIME[clips[r]], "gemini": true}
+		if HOLD.has(clips[r]):
+			entry["hold"] = HOLD[clips[r]]
+		manifest[clips[r]] = entry
 	var out := FileAccess.open(path, FileAccess.WRITE)
 	out.store_string(JSON.stringify(manifest, "\t", false) + "\n")
-	print("%s: action clips for the body and %d layer clips" % [set_id, layers])
+	print("%s%s: action clips for the body and %d layer clips" % [set_id, " (sheet " + sheet + ")" if sheet != "" else "", layers])
 	return true
 
 
 ## Writes a layer's strips, one per clip whose row has it; returns how many. A row has it when it draws at least
 ## ROW_SHARE of what the layer's busiest row draws: a weapon asked for in one row leaves a few stray pixels in the others.
-func _write(set_dir: String, name: String, cells: Array, bare_cells: Array, anchors: Array, scale: float, cell: Vector2i,
+func _write(set_dir: String, clips: Array, name: String, cells: Array, bare_cells: Array, anchors: Array, scale: float, cell: Vector2i,
 		size: Vector2i, stand: Rect2i) -> int:
 	var strips: Array = []
 	var counts: Array = []
@@ -123,7 +141,7 @@ func _write(set_dir: String, name: String, cells: Array, bare_cells: Array, anch
 	var written := 0
 	for r in ROWS:
 		if name == "bare" or (counts[r] >= MIN_ROW_PIXELS and counts[r] >= busiest * (ROW_SHARE_HELD if name.begins_with("weapon-") or name.begins_with("shield-") else ROW_SHARE)):
-			(strips[r] as Image).save_png(set_dir.path_join("anim").path_join(CLIPS[r]).path_join(name + ".png"))
+			(strips[r] as Image).save_png(set_dir.path_join("anim").path_join(clips[r]).path_join(name + ".png"))
 			written += 1
 	return written
 

@@ -3221,13 +3221,15 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		await attacker.play_shot()  # step 23d: a figure with its own clip (the spitting spider) rears up first
 		await _shoot_arrow(attacker, target)
 	else:
-		await attacker.lunge(target.position)
+		await attacker.lunge(target.position, str(a.get("motion", "attack")))
 		attacker.recover()
 
 	var who := _name_bb(attacker)
 	var whom := _name_bb(target)
 	if hit and a.get("no_damage", false):
 		hud.log_message(tr("%s's %s lands on %s (%d%%, rolled %d).") % [who, GameData.action_name(action).to_lower(), whom, chance, roll])
+		if a.get("throws_back", false):
+			target.play_thrown_back()  # step 27
 		await _on_hit_effect(attacker, target, str(a.get("on_hit", "")))
 		await _style_on_hit(attacker, target, action, free)
 		_role_on_hit(attacker, target, w["ranged"], free)
@@ -3281,7 +3283,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			_role_on_hit(attacker, target, w["ranged"], free)
 			await _carry_through(attacker, hand)
 		else:
-			await target.play_hurt(heavy)
+			await target.play_hurt(heavy, bool(a.get("throws_back", false)))
 			_mastery_on_hit(attacker, target, hand)
 			var effect := str(a.get("on_hit", ""))
 			var injured := _injure(attacker, target, dmg, head, action)  # step 20c: it tests Resolve itself
@@ -3296,7 +3298,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		_float_text(target, tr("Miss!"), Color(0.85, 0.85, 0.85))
 		_wear_shield(target)  # step 20a-2
 		hud.log_message(tr("%s misses %s (%d%%, rolled %d).") % [who, whom, chance, roll])
-		await target.play_dodge()
+		await target.play_miss()
 		if not w["ranged"]:
 			_read(target)  # step 18c
 			_run_ragged(target, attacker)  # step 18f
@@ -4365,12 +4367,12 @@ func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
 	else:
 		u.landed_on = target
 	_float_text(u, tr("Shield bash!"), Color(0.7, 0.85, 1.0), 26.0)
-	await u.lunge(target.position)
+	await u.lunge(target.position, str(GameData.ACTIONS["shield_bash"].get("motion", "attack")))
 	u.recover()
 	if roll > chance:
 		_float_text(target, tr("Miss!"), Color(0.85, 0.85, 0.85))
 		hud.log_message(tr("%s swings the shield at %s and misses (%d%%, rolled %d).") % [_name_bb(u), _name_bb(target), chance, roll])
-		await target.play_dodge()
+		await target.play_miss()
 		_read(target)  # step 18c
 		_run_ragged(target, u)  # step 18f
 		await _answer(target, u)  # step 18b
@@ -4408,7 +4410,7 @@ func _shield_wound(u: BattleUnit, target: BattleUnit, dmg: int) -> void:
 		hud.log_message("%s [color=#ff8a70]%s[/color]" % [_name_bb(target), tr("is down!")])
 		await _kill_unit(target, u)
 		return
-	await target.play_hurt()
+	await target.play_hurt(false, true)  # step 27: a shield's blow throws back
 
 
 func _shoot_arrow(from: BattleUnit, to: BattleUnit) -> void:

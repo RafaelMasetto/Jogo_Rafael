@@ -2807,6 +2807,8 @@ const SHIELD_BLOWS := ["shield_shove", "shield_bash"]
 ## The cooldowns are first guesses, for 17e to balance.
 ## Step 19c: "fatigue", what the action costs in fatigue, or "fatigue_extra", on top of the weapon's plain blow
 ## (FAMILY_BLOW_FATIGUE); a plain blow costs the blow's. "kind" "rest": Catch breath.
+## Step 27: "motion", the clip the blow plays when the figure has it (BattleUnit.lunge; "attack", the weapon's own blow,
+## otherwise); "throws_back", its target is thrown back and down on a hit (BattleUnit.play_hurt, play_thrown_back).
 const ACTIONS := {
 	# The weapons' own blows, one name per family.
 	"slash": {"name": "Slash", "short": "Slash", "kind": "attack", "plain": true, "reach": "weapon", "icon": "slash"},
@@ -2825,18 +2827,18 @@ const ACTIONS := {
 	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "icon": "bg_reaver"},
 	# Step 26: the boars' (their tusks' "actions").
 	"gore": {"name": "Gore", "short": "Gore", "kind": "attack", "plain": true, "reach": "weapon"},
-	"bowl_over": {"name": "Bowl over", "short": "Bowl", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 5, "icon": "sweep"},
+	"bowl_over": {"name": "Bowl over", "short": "Bowl", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 5, "throws_back": true, "icon": "sweep"},
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "fatigue_extra": 4, "icon": "aimed_shot"},
 	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2, "fatigue_extra": 0, "icon": "point_blank"},
 	"overhead_cut": {"name": "Headsman's cut", "short": "Headsman", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -15, "damage": 1.5, "head_hit": 20, "cooldown": 2, "fatigue_extra": 8, "icon": "overhead_cut"},
 	"hook_shield": {"name": "Hook shield", "short": "Hook", "kind": "attack", "reach": "weapon", "hit": -10, "ignores_shield": true, "on_hit": "hook", "cooldown": 2, "fatigue_extra": 2, "icon": "hook_shield"},
-	"daze": {"name": "Ring the helm", "short": "Ring", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "daze", "cooldown": 3, "fatigue_extra": 3, "icon": "daze"},
+	"daze": {"name": "Ring the helm", "short": "Ring", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "daze", "cooldown": 3, "fatigue_extra": 3, "throws_back": true, "icon": "daze"},
 	"find_the_gap": {"name": "Find the gap", "short": "Gap", "kind": "attack", "reach": "weapon", "damage": 0.5, "ignores_armor": true, "cooldown": 2, "fatigue_extra": 0, "icon": "find_the_gap"},
-	"sweep": {"name": "Sweep", "short": "Sweep", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "off_balance", "cooldown": 3, "fatigue": 10, "icon": "sweep"},
-	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2, "fatigue": 8, "icon": "shield_shove"},
+	"sweep": {"name": "Sweep", "short": "Sweep", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "off_balance", "cooldown": 3, "fatigue": 10, "throws_back": true, "icon": "sweep"},
+	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2, "fatigue": 8, "motion": "shield_punch", "throws_back": true, "icon": "shield_shove"},
 	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "cooldown": 2, "fatigue_extra": 8, "icon": "wide_swing"},
-	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "damage_kind": "blunt", "ap": SHIELD_BASH_AP, "fatigue": 10, "icon": "shield_bash"},
+	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "damage_kind": "blunt", "ap": SHIELD_BASH_AP, "fatigue": 10, "motion": "shield_punch", "throws_back": true, "icon": "shield_bash"},
 	# The third actions (step 18b), one per weapon type, for every weapon of it: each is opened by the skill of the same
 	# id, at tier 6 of the type's branch (THIRD_ACTIONS).
 	"answering_steel": {"name": "Answering steel", "short": "Answer", "kind": "stance", "ap": 3, "fatigue": 10, "icon": "answering_steel"},

@@ -19,19 +19,31 @@ var round_initiative := 0
 ## GameData.Morale: steady, shaken or fleeing (only during this battle).
 var morale: int = GameData.Morale.STEADY
 ## Shield Wall raised (until this unit's next turn).
-var shield_wall := false
+var shield_wall := false:  # step 27: a stance taken or dropped changes the pose
+	set(value):
+		shield_wall = value
+		refresh_pose()
 ## Step 17b, until this unit's next turn: the other stances (Parry: +20 Defense against blows; Spearwall: a free
 ## attack on each enemy that steps into reach, those already struck listed), and what blows left on it (its shield
 ## hooked aside: it counts for nothing; AP it loses when its turn comes, from a Daze or a Sweep).
-var parrying := false
-var spearwall := false
+var parrying := false:  # step 27: a stance taken or dropped changes the pose
+	set(value):
+		parrying = value
+		refresh_pose()
+var spearwall := false:  # step 27: a stance taken or dropped changes the pose
+	set(value):
+		spearwall = value
+		refresh_pose()
 var spearwall_struck: Array = []
 var shield_hooked := false
 var ap_penalty := 0
 ## Step 18b, until this unit's next turn: the Answering steel stance, the Defense its hits have earned it (Sword song), and
 ## whether it slips away from everyone (Knife and smoke). Staked down: it cannot move on its next turn (let go at that
 ## turn's end, Battle._end_turn). For the rest of the battle: its shield split (defends half). This turn: whether it has moved (Dug in) and swung on (Carry through).
-var answering := false
+var answering := false:  # step 27: a stance taken or dropped changes the pose
+	set(value):
+		answering = value
+		refresh_pose()
 var song := 0
 var slipping := false
 var rooted := false
@@ -50,7 +62,10 @@ var read_hit := 0
 ## Step 18e. Until its next turn: its heels dug in (nothing pushes, swings round, stakes down or slows it). On its next turn:
 ## whoever called it out, the only one it can strike (let go at that turn's end). Who blew the horn it heard (the Resolve
 ## lasts until their next turn). Whether its wound has been bound this battle.
-var heels := false
+var heels := false:  # step 27: a stance taken or dropped changes the pose
+	set(value):
+		heels = value
+		refresh_pose()
 var called_by: BattleUnit = null
 var horn_by: BattleUnit = null
 var bound := false
@@ -183,10 +198,17 @@ var _idle_clock := 0.0
 var _anims := {}
 var anim := ""
 var _anim_clock := 0.0
+## Step 27: the stance's pose it holds ("guard" or "brace", sheet B; "" for none): it goes into it, loops its held frames
+## ("hold") while the stance lasts, and comes back to it after a blow or a hit instead of the idle. A reaction (a parried
+## or blocked blow) plays only the first _anim_end frames of a clip (-1: all of them).
+var pose := ""
+var _anim_end := -1
 var _moving := false
 ## Seconds since the last step: the walk keeps going between the steps of one move.
 var _still_for := 0.0
 const WALK_LINGER := 0.1
+## Step 27: how many frames of a guard or a brace a parried or blocked blow plays (into the guard and braced).
+const REACTION_FRAMES := 3
 
 ## The blow (lunge(), recover()): how far the figure steps back to wind up and lunges in (px), and how far it
 ## leans (radians, about 7.5 degrees). The direction and lean of the blow under way.
@@ -288,7 +310,34 @@ func clear_stances() -> void:
 	spearwall = false
 	answering = false
 	spearwall_struck = []
+	refresh_pose()
 	queue_redraw()
+
+
+## Step 27: the pose its stances call for: a guard for Parry, Levelled spear and Answering steel, braced for Shield Wall and
+## Heels in the mud, none otherwise.
+func wanted_pose() -> String:
+	if parrying or spearwall or answering:
+		return "guard"
+	if shield_wall or heels:
+		return "brace"
+	return ""
+
+
+## Step 27: takes up the pose its stances call for (when its figure has that clip), or leaves the one it held. Called
+## whenever a stance starts or ends.
+func refresh_pose() -> void:
+	var want := wanted_pose()
+	if not _anims.has(want):
+		want = ""
+	if want == pose:
+		return
+	var was := pose
+	pose = want
+	if pose != "":
+		play_anim(pose)  # into the guard, then held
+	elif anim == was:
+		play_anim("idle")
 
 
 ## The stance it holds ("" if none), for the sheet.
@@ -391,6 +440,7 @@ func play_anim(anim_name: String) -> bool:
 	var a: Dictionary = _anims[anim_name]
 	anim = anim_name
 	_anim_clock = 0.0
+	_anim_end = -1
 	var tex: Texture2D = a["texture"]
 	sprite.texture = tex
 	sprite.hframes = int(a["frames"])
@@ -398,6 +448,16 @@ func play_anim(anim_name: String) -> bool:
 	# The animations' frames may be cropped wider or taller than the portrait: the bottom centre stays on the feet.
 	sprite.offset = Vector2(-tex.get_width() / float(sprite.hframes) / 2.0, -tex.get_height())
 	return true
+
+
+## Back to where it rests: the stance's held frames when it holds one (step 27), the idle otherwise.
+func play_rest() -> void:
+	if pose != "" and play_anim(pose):
+		var a: Dictionary = _anims[pose]
+		_anim_clock = float(a["time"]) * (int(a["frames"]) - int(a.get("hold", 0)))
+		sprite.frame = int(a["frames"]) - int(a.get("hold", 0))  # straight back into the held guard
+		return
+	play_anim("idle")
 
 
 ## Moves the animation on: the walk and the hit at the battle's speed ("delta"), the idle at its own pace.
@@ -411,16 +471,21 @@ func _step_anim(delta: float, calm_delta: float) -> void:
 		"walk":
 			_still_for = 0.0 if _moving else _still_for + delta
 			if _still_for > WALK_LINGER:
-				play_anim("idle")
+				play_rest()
 				return
 			_anim_clock = fmod(_anim_clock + delta, time * frames)
 		"death":
 			_anim_clock = minf(_anim_clock + delta, time * frames)  # the last frame stays: the body lies there
 		_:
 			_anim_clock += delta
-			if _anim_clock >= time * frames:
+			var hold := int(a.get("hold", 0))
+			if anim == pose and hold > 0 and _anim_end < 0:
+				# Step 27: a stance's held frames loop for as long as it lasts.
+				if _anim_clock >= time * frames:
+					_anim_clock = time * (frames - hold) + fmod(_anim_clock - time * frames, time * hold)
+			elif _anim_clock >= time * (frames if _anim_end < 0 else mini(_anim_end, frames)):
 				if not (_moving and play_anim("walk")):
-					play_anim("idle")
+					play_rest()
 				return
 	sprite.frame = mini(int(_anim_clock / time), frames - 1)
 
@@ -607,11 +672,14 @@ func settle(height := 0.0) -> void:
 
 ## The blow, in two beats: a wind-up (a step back, leaning away) and the strike (a quick lunge, leaning in).
 ## The hit is decided when it returns; then recover() follows through and settles back into the stance.
-func lunge(target_pos: Vector2) -> void:
+func lunge(target_pos: Vector2, motion := "attack") -> void:
 	face_towards(target_pos)
-	# Step 23d: a figure with a blow of its own (the dire wolf's bite) plays it; the blow lands on its middle frame.
-	if play_anim("attack"):
-		var a: Dictionary = _anims["attack"]
+	# Step 23d: a figure with a blow of its own (the dire wolf's bite) plays it; the blow lands on its middle frame. Step 27:
+	# an action with a motion of its own (the Shield shove's punch) plays that when the figure has it.
+	if motion != "attack" and not _anims.has(motion):
+		motion = "attack"
+	if play_anim(motion):
+		var a: Dictionary = _anims[motion]
 		var wait := create_tween()
 		wait.tween_interval(float(a["time"]) * int(a["frames"]) / 2.0)
 		await wait.finished
@@ -641,7 +709,7 @@ func play_shot() -> void:
 
 ## After the blow: a follow-through a little past the lunge, then back into the stance with a small settle.
 func recover() -> void:
-	if anim == "attack":
+	if anim == "attack" or anim == "shield_punch":
 		return  # its own clip carries it back into the stance
 	var t := create_tween().set_parallel(true)
 	t.tween_property(sprite, "position", _rest() + _strike_dir * (LUNGE + 4.0), 0.05)
@@ -684,7 +752,9 @@ func refresh_look() -> void:
 	var anims := PixelArt.unit_animations(data, team)
 	if anims.has("idle") and not _anims.is_empty():
 		_anims = anims
-		play_anim("idle")
+		if pose != "" and not _anims.has(pose):
+			pose = ""
+		play_rest()
 	queue_redraw()
 
 
@@ -703,8 +773,9 @@ func drop_weapon() -> Texture2D:
 	return PixelArt.item_texture(id)
 
 
-## "heavy": a heavy blow (Battle.is_heavy_blow): a white flash first, then the red, and a wider shake.
-func play_hurt(heavy := false) -> void:
+## "heavy": a heavy blow (Battle.is_heavy_blow): a white flash first, then the red, and a wider shake. "thrown": a blow
+## that shoves, sweeps or dazes (step 27): a figure with sheet B is thrown back and down instead of recoiling.
+func play_hurt(heavy := false, thrown := false) -> void:
 	queue_redraw()
 	var t := create_tween()
 	if heavy:
@@ -714,7 +785,7 @@ func play_hurt(heavy := false) -> void:
 		sprite.modulate = Color(1.0, 0.3, 0.3)
 	t.tween_property(sprite, "modulate", Color.WHITE, 0.3)
 	# An animated figure recoils; the others shake.
-	if not play_anim("hit"):
+	if not (thrown and play_anim("thrown_back")) and not play_anim("hit"):
 		var swing := 9.0 if heavy else 5.0
 		var shake := create_tween()
 		shake.tween_property(sprite, "position:x", swing, 0.04)
@@ -728,6 +799,35 @@ func flash() -> void:
 	sprite.modulate = FLASH_COLOR
 	var t := create_tween()
 	t.tween_property(sprite, "modulate", Color.WHITE, 0.12)
+
+
+## Step 27: a blow that shoves, sweeps or dazes it without a wound (the Shield shove, the Sweep): thrown back and down,
+## when its figure has the clip. Does not wait for it: the push moves it while it staggers.
+func play_thrown_back() -> void:
+	play_anim("thrown_back")
+
+
+## Step 27: what a missed blow looks like on it: a man in his guard parries (the guard's first frames), a man with a shield
+## blocks (the brace's), when the figure has those clips; the others dodge.
+func play_miss() -> void:
+	var clip := miss_clip()
+	if clip != "":
+		play_anim(clip)
+		_anim_end = REACTION_FRAMES
+		var wait := create_tween()
+		wait.tween_interval(float(_anims[clip]["time"]) * REACTION_FRAMES)
+		await wait.finished
+		return
+	await play_dodge()
+
+
+## The clip play_miss() plays: "guard" (parried), "brace" (blocked) or "" (a dodge).
+func miss_clip() -> String:
+	if (parrying or answering or spearwall) and _anims.has("guard"):
+		return "guard"
+	if data != null and data.has_shield() and not shield_hooked and _anims.has("brace"):
+		return "brace"
+	return ""
 
 
 func play_dodge() -> void:
@@ -755,6 +855,7 @@ func play_death() -> void:
 	active = false
 	_blood = 0.0
 	queue_redraw()
+	pose = ""  # step 27: the dead hold no stance
 	# Step 23d: a figure with a death of its own (the dire wolf) plays it and lies on its last frame, not toppled.
 	if play_anim("death"):
 		sprite.position = _rest()

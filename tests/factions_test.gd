@@ -844,7 +844,7 @@ func _test_boars() -> void:
 	var boar := Combatant.create("boar", _rng, true)
 	var great := Combatant.create("great_boar", _rng, true)
 	var razor := Combatant.create("razorback", _rng, true)
-	_check(boar.max_hp > Combatant.create("wolf", _rng, true).max_hp and boar.total_armor() > int(GameData.KITS["wolf"]["natural_armor"]),
+	_check(GameData.KITS["boar"]["stats"]["max_hp"][0] > GameData.KITS["wolf"]["stats"]["max_hp"][0] and boar.total_armor() > int(GameData.KITS["wolf"]["natural_armor"]),
 		"a wild boar is harder to kill than a wolf")
 	_check(GameData.KITS["boar"]["stats"]["initiative"][1] < GameData.KITS["wolf"]["stats"]["initiative"][0], "... and slower")
 	_check(razor.max_hp > great.max_hp and great.max_hp > boar.max_hp and great.total_armor() == int(GameData.KITS["great_boar"]["natural_armor"]) + 6,
@@ -873,6 +873,8 @@ func _test_boars() -> void:
 	var b := _make_battle()
 	var u := _add_unit(b, "boar", GameData.TEAM_ENEMY, Vector2i(3, 3))
 	var foe := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 3))
+	foe.data.set_gear("chest", "")
+	foe.data.set_gear("head", "")  # bare, so the armor does not swallow the difference
 	var still := b.damage_range(u, foe)
 	u.steps_taken = 3
 	_check(b.origin_damage(u, foe) == 3, "a boar that ran 3 tiles gores 3 harder (%d)" % b.origin_damage(u, foe))
@@ -882,8 +884,8 @@ func _test_boars() -> void:
 	_check(b.origin_damage(u, foe) == 0, "... only the turn's first attack")
 	u.steps_taken = 0
 	u.attacks_done = 0
-	# Bowl over: less damage, and a push the tooltip tells of.
-	_check(GameData.ACTIONS["bowl_over"]["on_hit"] == "push" and b.damage_range(u, foe, "bowl_over").y < still.y, "Bowl over: less damage, and a push")
+	# Bowl over (26c): less damage, and the target knocked off balance (AP off its next turn), as the Sweep.
+	_check(GameData.ACTIONS["bowl_over"]["on_hit"] == "off_balance" and b.damage_range(u, foe, "bowl_over").y < still.y, "Bowl over: less damage, and off balance (%s against %s)" % [b.damage_range(u, foe, "bowl_over"), still])
 	_check(b.action_desc(u, "bowl_over").length() > 40, "... its tooltip says what it does")
 	# Ripping tusks: a razorback's wound bleeds.
 	var r := _add_unit(b, "razorback", GameData.TEAM_ENEMY, Vector2i(3, 5))

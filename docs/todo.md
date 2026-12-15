@@ -54,8 +54,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   kits, actions, skills, the sounders; the todo's step 26), their design-sheet lines and three first pictures from
   PixelLab are done. **26b is done too** (no new save version): the boars are in the game, standing as PixelLab's first pictures
   (they hop); **next: the eight Gemini sheets** and the two place pictures (`beast_sprites_prompts.md`, *The boars*;
-  `places_prompts.md`, `encounter_boars` and `lair_boar_wallow`), then 26c, the balance runs. Worth a look in play: a
-  sounder's charge against a line; whether the AI ever Bowls over; the boars' size on the board. Worth a look in play: a legendary pack's bleeding;
+  `places_prompts.md`, `encounter_boars` and `lair_boar_wallow`). **26c is done too** (the balance: a little harder than the
+  wolves, by design). Worth a look in play: a sounder's charge against a line; the boars' size on the board. Worth a look in play: a legendary pack's bleeding;
   whether Hamstring is used (the AI picked it once in 12 battles). Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
@@ -259,6 +259,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 26c: the boars' balance** (2026-12-15, no new save version). `tools/balance_runs.ps1`, the sounders beside the wolf
+  packs: five level-1 recruits against strengths 0 to 3 (4 seeds, then 6), eight people in late gear at levels 8 and 11
+  against 4 and 5 (3 seeds).
+  - First run: the boars a strength harder than the wolves (strength 2 won 1 of 4 against the wolves' 4 of 4, strength 3
+    none against 1 of 4; level 8 against deadly 2 of 3, against 3 of 3; level 11 against legendary 2 of 3, against 3 of 3),
+    and the AI never used Bowl over (a push is worth little to it).
+  - So: the wild boar 30-36 Health and 10 armor (was 34-42 and 12), the great boar 48-58 and 14 (was 58-70 and 20; it
+    leads from strength 2), the razorback 70-82 and 22 (was 80-95 and 26); **Bowl over** 70% of the damage and the target
+    knocked **off balance** (AP off its next turn, as the Sweep), not a push.
+  - Then: strength 0 and 1 won 6 of 6, strength 2 4 of 6, strength 3 none (the wolves 1 of 4); level 8 the deadly 3 of 3,
+    the legendary none (as the wolves); level 11 the deadly 3 of 3, the legendary 2 of 3 (the wolves 3 of 3): a little
+    harder than a pack, slower and tougher, by design. Bowl over 3 to 7 times a battle, the razorbacks' bleeding about 10.
+  - Tests: the factions test (Bowl over knocks off balance; a boar's Health range above a wolf's).
 - **Step 23g: a young company's world** (2026-12-15, no new save version). The owner: "Early companies should be really
   limited on what they actually can face. Small packs of early beasts only, really rabble like bandits, and then slowly
   build up"; "It's okay for orcs to be a menace early on":
@@ -272,11 +285,6 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - The day's tooltip says when each people comes, in both languages.
   - Tests: the world test (the days, by Glory too, early raiders and watchers, day one's warbands and the next ten days'
     on every seed, the early rolls, the tooltip).
-- **Step 23e-3: the orcs a real threat** (2026-12-15, no new save version). The owner: "Legendary Orcs seem to pose no
-  threat at all against late game companies", and orcs should be a bigger threat as a whole. The runs agreed: from the
-  middle game on they were the easiest people to beat (their weapons never got better, their Defense is 3-7):
-  - A new heritage branch, *Orc* (only orcs, from birth, never learned; a race's `"skills"` are now given at birth):
-    **Blood fury** (every orc: +2 damage for the rest of the battle for each wound taken, up to +6: `FURY_DAMAGE`,
 - **Step 23f: each faction's own gear** (2026-12-15, no new save version). The owner: "Orcs using human made weapons is
   kinda... not fitting"; "We should never give them man made stuff"; art can come later:
   - Orcs, goblins and the undead get their own weapons, body armor, helmets and shields in four grades (low, middle, high,
@@ -300,6 +308,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     with names and words, upgraded legendary warbands still in their own make, nothing legendary below the late
     warbands, a raider's looted cleaver stays, an orc chief's named piece, the tooltips, the pictures), the progression
     test (the new shields drawn in code).
+- **Step 23e-3: the orcs a real threat** (2026-12-15, no new save version). The owner: "Legendary Orcs seem to pose no
+  threat at all against late game companies", and orcs should be a bigger threat as a whole. The runs agreed: from the
+  middle game on they were the easiest people to beat (their weapons never got better, their Defense is 3-7):
+  - A new heritage branch, *Orc* (only orcs, from birth, never learned; a race's `"skills"` are now given at birth):
+    **Blood fury** (every orc: +2 damage for the rest of the battle for each wound taken, up to +6: `FURY_DAMAGE`,
     `FURY_MOST`) and **Too stubborn to fall** (the orcs of a deadly or legendary horde, `ORC_STUBBORN_TIER` 4: once a
     battle, a blow that would bring it down leaves it 1 Health). The sheet says both; the log too.
   - The orcs' weapons get better with the warband (`UPGRADES`): the cleaver to the orc axe to the battle axe (late), the
@@ -2440,11 +2453,6 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       - **23e-5. The late gear's prices** against a late campaign's income (a full late kit about 3,000 gold a person; a big
         contract pays about 800; 8 people at level 10 cost about 200 a day): first how much late gear the deadly and
         legendary warbands drop.
-24. **The interface's own look** (the owner, 2026-12-14: "way too bland"). Parts:
-    - ~~**24a. The theme's parts**~~ Done with 24b (see *Done*): a title plaque on every window, section headers with a
-      rule, parchment for the windows of words in ink, framed bars, buttons that sink; drawn in code first, which the owner
-      found "not looking good at all", so painted instead;
-    - ~~**24b. Painted frames and ornaments**~~ Done (see *Done*): five Gemini pictures (`art_source/gemini/ui_frames_prompts.md`),
     - ~~**23f. Each faction's own gear**~~ Done (see *Done*; the owner, 2026-12-15: "Orcs using human made weapons is kinda... not fitting";
       "We should never give them man made stuff"; the art can come later): orcs, goblins and the undead each get their own
       weapons, body armor, helmets and shields in four grades (low, middle, high, legendary), their kits dressed only in
@@ -2455,6 +2463,11 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       campaign's start only small packs of beasts and rabble bandits near the company; orcs, goblins, the undead and the
       stronger bands come in slowly, with the days, the stage and the company's Glory. Orcs stay a menace when met (the
       owner: "It's okay for orcs to be a menace early on").
+24. **The interface's own look** (the owner, 2026-12-14: "way too bland"). Parts:
+    - ~~**24a. The theme's parts**~~ Done with 24b (see *Done*): a title plaque on every window, section headers with a
+      rule, parchment for the windows of words in ink, framed bars, buttons that sink; drawn in code first, which the owner
+      found "not looking good at all", so painted instead;
+    - ~~**24b. Painted frames and ornaments**~~ Done (see *Done*): five Gemini pictures (`art_source/gemini/ui_frames_prompts.md`),
       the company's kit: a war-chest lid for the windows, a plaque, a leather button, a ledger page, an ornaments sheet;
       cut by `tools/cut_ui_frames.gd` and sliced in nine by `UIFrame`;
     - ~~**24c. The battle's HUD, the map's bars, the main menu and a title font**~~ Done (see *Done*): Grenze Gotisch for
@@ -2502,8 +2515,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       `encounter_boars`, `lair_boar_wallow`); a battlefield pack of the wallow's own (PixelLab, 10 generations);
     - ~~**26b. The game**~~ Done (see *Done*): kits, tusks, actions, skills, the sounders, the wallow, the hunts, the map
       icon and token;
-    - **26c. Balance**: `tools/balance_runs.ps1` against the sounders at every strength (five recruits for the early ones, a
-      late company for the deadly and legendary ones), as the wolves' in 23e.
+    - ~~**26c. Balance**~~ Done (see *Done*): a strength harder than the wolves at first; less Health and armor, and Bowl
+      over a knock-down the AI uses.
 27. **Sheet B: the people's guards and shields** (the owner's pick, 2026-12-15, from `docs/weapon_motions.md`; the prompt:
     `art_source/gemini/figures_prompts.md`, *Sheet B*). Step 25's sheet gives every person a blow and a death; the stances
     have no body (a parrying man stands as he stood), the Shield shove and Shield bash play the weapon's blow, and a man

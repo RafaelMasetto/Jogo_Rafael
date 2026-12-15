@@ -176,8 +176,28 @@ same rows as the man's; `undead_bearded_axe` in rows 1 and 3) and the five shiel
   hangs over the chest and swings with him).
 - **Painted (2026-12-15, the personal account, Hydrogen on High, each kept at the first try)**: `actions_bare` (the same 30
   poses as the man's, his short build kept), `top-gambeson`, `bottoms-wool-trousers`, `shoes-leather-boots`. Then both
-  accounts were at their limit (the personal one used earlier that day; it said it would reset at 15:33). **Left**: 
-  `head-hood`, the four hair looks, the 24 weapons and the 5 shields (34). The edit prompt used: "Edit the attached sprite
+  accounts were at their limit (the personal one used earlier that day; it said it would reset at 15:33). The owner then
+  opened a third Chrome with a third account (the school's IT one, "TI Insa", Edu), which painted 18 more before its own
+  limit: `head-hood`, the four hair looks, and the weapons `short_sword`, `hand_axe`, `cleaver`, `club`, `hammer`, `flail`,
+  `undead_flanged_mace`, `orc_cleaver`, `orc_axe`, `orc_spiked_club`, `undead_rusted_sword` (row 1), `spear` (row 2),
+  `greatsword` (row 3), `shortbow` (row 4). All kept; `orc_axe`'s first frame has the axe in the wrong hand (the other five
+  are right): redo it if a picture is to spare. Hair look 4's ring topknot and the skin through the beard are in its
+  reference too. **Left (15)**: `dagger`, `goblin_shiv`, `goblin_spear`, `goblin_sickle`, `undead_old_spear` (row 2),
+  `war_axe` (row 3), `crossbow`, `orc_horn_bow`, `goblin_bow` (row 4), `undead_bearded_axe` (rows 1 and 3), and the five
+  shields. Weapon edits: "... Add only one thing: the [look] of the second attached picture, gripped in his right fist, only
+  in row 1 (the one-handed slash), following the swing in each of its six frames. Rows 2 to 5 stay exactly as they are, with
+  no [thing]..." (row 2: "its point driven forward to the lower right with the fist"; row 3: "gripped in both his fists
+  together ... raised over his shoulder and swung down across"; row 4: "held upright in his left fist ... its string drawn
+  back to his cheek by his right hand and released").
+- **Gemini answered with text about one time in four** in that account ("cannot output edited image files", a Python script
+  instead). Asked again in a new chat with the prompt starting "Create an image, 16:9: the attached sprite sheet (the first
+  picture) redrawn exactly as it is, keep the background pure white, the same 30 frames..." instead of "Edit the attached
+  sprite sheet", every one painted. Use that opening from the start. At the account's limit it says "I can create more
+  images as soon as your limit resets".
+- The save script can name the download (`a.download = 'weapon-club.png'`): this Chrome keeps the name, so three sheets
+  are saved at once and moved in from Downloads by name. Wait about three seconds after opening a new chat before looking
+  for its file input, or the page is not ready.
+- The first edit prompt used: "Edit the attached sprite "Edit the attached sprite
   sheet (the first picture), a new image, 16:9, keep the background pure white: keep everything exactly as it is, the same
   30 frames, the same cells, the same dwarf in the same poses pixel for pixel, the same size and position in every cell.
   Add only one thing: the [thing] that he wears in the second attached picture, in every frame, following his [body / legs

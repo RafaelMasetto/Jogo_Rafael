@@ -983,6 +983,22 @@ func _test_art() -> void:
 				armed_woman.sex = "female"
 				_check(PixelArt.unit_animations(armed_woman, GameData.TEAM_PLAYER).has("attack"), "... a woman with a %s" % id)
 		_check(unpainted.is_empty(), "every weapon's picture is painted for the %s clips (missing: %s)" % [set_id, unpainted])
+	# Step 25d (part): the dwarf man: his bare sheet, every worn thing and hair look, and 14 weapons so far.
+	for look in 4:
+		var bearded := _dwarf("sword")
+		bearded.hair_look = look
+		var bearded_anims := PixelArt.unit_animations(bearded, GameData.TEAM_PLAYER)
+		_check(bearded_anims.has("attack") and bearded_anims.has("death"), "a dwarf with hair look %d slashes and dies with his own frames" % look)
+	for weapon in ["sword", "spear", "greatsword", "bow", "axe", "club", "cleaver", "hammer", "flail", "morning_star",
+			"orc_cleaver", "orc_axe", "spiked_club", "rusted_sword"]:
+		_check(PixelArt.unit_animations(_dwarf(weapon), GameData.TEAM_PLAYER).has("attack"), "... a dwarf with a %s" % weapon)
+	var bare_dwarf := _dwarf("sword")
+	for slot in ["chest", "legs", "feet", "head"]:
+		bare_dwarf.set_gear(slot, "")
+	_check(PixelArt.unit_animations(bare_dwarf, GameData.TEAM_PLAYER).has("attack"), "... a dwarf in nothing but his loincloth")
+	var dagger_dwarf := PixelArt.unit_animations(_dwarf("dagger"), GameData.TEAM_PLAYER)
+	_check(not dagger_dwarf.has("attack") and dagger_dwarf.has("death"),
+		"a dwarf's weapon not painted yet (the dagger): the old lunge, but his own death")
 	var dual := _armed("sword", "sword")
 	_check(not PixelArt.unit_animations(dual, GameData.TEAM_PLAYER).has("attack"), "two weapons: not drawn in the clips yet")
 	_check(PixelArt.unit_animations(Combatant.create("spearman", rng, false, "centaur"), 0).is_empty(), "a code-drawn figure has no animations")
@@ -2215,6 +2231,20 @@ func _armed(weapon: String, left := "") -> Combatant:
 	c.set_gear("legs", "wool_trousers")
 	c.set_gear("feet", "leather_boots")
 	c.set_gear("head", "helmet")
+	c.set_gear("right_hand", weapon)
+	c.set_gear("left_hand", left)
+	return c
+
+
+## A dwarf man in everything his set draws as its own (step 25d): gambeson, wool trousers, leather boots, hood.
+func _dwarf(weapon: String, left := "") -> Combatant:
+	var c := Combatant.create("swordsman", RandomNumberGenerator.new(), false, "dwarf")
+	c.sex = "male"
+	c.hair_look = 0
+	c.set_gear("chest", "gambeson")
+	c.set_gear("legs", "wool_trousers")
+	c.set_gear("feet", "leather_boots")
+	c.set_gear("head", "hood")
 	c.set_gear("right_hand", weapon)
 	c.set_gear("left_hand", left)
 	return c

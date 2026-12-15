@@ -2462,7 +2462,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - **B5, thrown back and down** (struck, a step back, down on a knee, up again): the target of the Shield shove, the
       Shield bash, the Sweep, Ring the helm and the boars' Bowl over; later its first three frames are the *knocked down*
       state (the polearms' Pull down, the trips).
-    Claude's choices in the plan, for the owner to confirm: **the two-handed guard** replaces the sidestep the catalogue first
+    Claude's choices in the plan, **confirmed by the owner (2026-12-15)**: **the two-handed guard** replaces the sidestep the catalogue first
     had (one guard cannot serve both: the importer would take a left arm moved onto a haft as part of the weapon); the
     sidestep went to sheet F. **Thrown back** replaces *knocked down* (it serves five actions today; nothing knocks down yet).
     **Play dead** plays the death row held, not a new row. No new save version, no new text for the player. Parts:

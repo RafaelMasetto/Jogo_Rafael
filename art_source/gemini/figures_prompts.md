@@ -44,6 +44,60 @@ play it: `docs/weapon_motions.md`.
   Not in the death row: the battle drops the fallen's weapon beside them.
 - Shields: on the left forearm in rows 1 and 2.
 
+## Sheet B: guard and shield (step 27, planned 2026-12-15)
+
+The second actions sheet (`docs/weapon_motions.md`, *Sheet B*): how a person guards, braces, punches with a shield and is
+thrown back, so the stances (Parry, Shield Wall, Levelled spear, Heels in the mud) have a body, the Shield shove and
+Shield bash a blow of their own, and a man shoved, swept or dazed a reaction. **Not painted yet**: step 27a (the code)
+comes first.
+
+**Where:** `art_source/gemini/figures/<set>/b/`, the same names as sheet A's: `b/actions_bare.png`, then one per thing,
+`b/top-gambeson.png`, `b/weapon-short_sword.png`, `b/shield-wooden.png`...
+
+**The bare sheet** (attach the set's `refs/<set>_bare.png`, then its sheet A `actions_bare.png` as the guide for the size,
+the cells and the drawing, not the poses). For the human man:
+
+> Create an image, 16:9, keep the background pure white: a sprite sheet of pixel-art animation frames for a 2D tactical
+> game, of the figure in the first attached picture, exactly as drawn there: a bald, stocky man with tanned skin wearing
+> only a dark grey loincloth; crisp pixel art with a dark outline. Draw it exactly as the second attached picture is drawn,
+> his first sheet of actions: the same picture size, exactly 6 columns and 5 rows of equal cells, one frame in each, every
+> frame the same size, the man the same size as there, seen the same way, a three-quarter view from slightly above with his
+> body turned towards the lower right, his feet on the same ground line in every cell of a row. Only the poses are new:
+> these are not blows but how he guards himself. His hands close on nothing, as if gripping.
+> Row 1, a one-handed guard: first standing ready, the right fist at his right shoulder and the left forearm held forward
+> at chest height as if bearing a shield; then the right fist swung up and across in front of his face, the elbow high,
+> as if holding a sword point-up with its blade before his eyes; then that arm braced and the shoulders tensed, as if a
+> blow lands on the blade; then three frames held in that guard, his shoulders rising and falling a little with his breath.
+> Row 2, a two-handed guard: first both fists together on one grip low at his right hip, as if holding a long weapon;
+> then the fists raised to the front of his right shoulder, so that the unseen weapon would lie across his body, its tip up
+> and to the left; then braced, the knees bent, as if a blow lands on it; then three frames held, breathing.
+> Row 3, braced behind a shield: first standing ready; then the left forearm raised square in front of his chest and face,
+> as if bearing a round shield; then the knees bending, the left shoulder leaning into the forearm, the right fist drawn
+> back high beside his head as if ready to strike over a shield's rim; then three frames held low and braced, breathing.
+> Row 4, a shield punch: first standing ready; then the left forearm drawn back across his chest, the body turning away;
+> then driven forward hard from the shoulder, the left foot stepping forward; then the left forearm fully out to the lower
+> right, his weight behind it; then drawn back; then standing ready.
+> Row 5, thrown back and down: first struck in the chest, his body jerked back, his arms flung wide; then staggering a step
+> back; then down on his right knee with his left hand on the ground; then pushing up on the knee; then rising; then
+> standing ready.
+> Flat pure white background, no shadow, no ground, no text, no grid lines. Keep the background pure white.
+
+For the woman and the other sets, the man's sheet B is the pose guide, as with sheet A ("copy its layout, cell sizes and
+every pose exactly, frame for frame, only with [the set's figure] instead of the man").
+
+**An edit**: as sheet A's (the set's sheet B `actions_bare.png` attached first, the thing's picture second), with these
+rows:
+- Worn things and hair: in every frame, following the body.
+- One-handed weapons (swords, axes, maces, the flail, cleavers, clubs, hammers, daggers, sickles, one-handed spears):
+  in the right fist in **rows 1, 3, 4 and 5**: row 1 held up before the face, point up (a spear's shaft upright, its head
+  above); row 3 drawn back high over the shield's rim; row 4 held back at the hip; row 5 kept in the fist.
+- Two-handed weapons (the greatsword, the war axe, war spears): in both fists in **rows 2 and 5**: row 2 across the body,
+  the tip or the head up and to the left; row 5 kept in the right fist. The bearded axe (one- and two-handed) in all five.
+- Bows and crossbows: in **row 5** only, in the right fist, held low (worth painting last: an archer is rarely shoved).
+- Shields: on the left forearm in **rows 1, 3, 4 and 5** (in row 4 its face leads the punch); the buckler in the left fist.
+
+What it costs: the human man has 50 things (20 worn and hair, 5 shields, 24 weapons), so about 50 edits a set, as sheet A.
+
 ## Painted so far
 
 **The human man, step 25a (2026-12-14)**: `human_male/actions_bare.png` (the personal account), then ten edits, each kept at

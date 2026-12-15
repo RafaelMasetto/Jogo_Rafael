@@ -41,7 +41,7 @@ action-to-clip field (`ACTIONS[id]["motion"]`), so an action plays its own row a
 - **No smear or speed lines** (they would be cut as part of the weapon), no ground, no shadow, no effects: sparks, blood
   and dust are the battle's own effects, drawn on top.
 - **One figure only.** A grapple or a throw is mimed (the hands close on a man who is not there); the victim's half is his
-  own **knocked down** row (B5).
+  own **thrown back and down** row (B5).
 
 ## The catalogue
 
@@ -72,33 +72,38 @@ loosed, string hand flying back; 6 lowered. *Families:* bow, crossbow (held at t
 
 ### Sheet B: guard and shield (everyone; the first new sheet to paint)
 
-Used by every fighter whatever he holds, so it pays first. Weapons and shields are seen in rows 1 to 3; rows 4 and 5 need
-them only in the hands at the start.
+Used by every fighter whatever he holds, so it pays first. Its plan, as a step of the todo, is step 27 (2026-12-15).
+A weapon held in one hand and one held in two cannot share a guard (the importer takes everything an edit changes for the
+weapon: a left arm moved onto a haft would come out as a second arm), so the sheet has a guard for each; the sidestep it
+first had went to sheet F (F4).
 
-**B1 Guard and parry (a stance).** 1 guard; 2 the weapon swung up across the body, the point up and to the left, hilt high
-(the sword's *hanging guard*); 3 the blade meeting an unseen blow, elbows braced; 4 to 6 held: the guard, a small breath
-in the shoulders. *For two-handed weapons:* the haft held across the body, hands wide. *Actions:* Parry, Answering steel
-(B1 frames 1 to 3, then A1), High guard / Low guard / Point on line (the stance's look), Haft ward, Bind and wind; and a
-**blocked** reaction (frames 2 and 3) when a blow misses a parrying man.
+**B1 One-handed guard (a stance).** 1 ready, the weapon at the shoulder, the shield arm forward; 2 the weapon swung up
+across the body, the point up and to the left, hilt high (the sword's *hanging guard*); 3 the blade meeting an unseen
+blow, the elbow braced; 4 to 6 held: the guard, a small breath in the shoulders. *Actions:* Parry, Answering steel (B1
+frames 1 to 3, then A1), Levelled spear (one-handed spears), High guard / Low guard / Point on line (the stance's look),
+Bind and wind; and the **parried** reaction (frames 2 and 3) when a blow misses a man in his guard.
 
-**B2 Shield up and braced (a stance).** 1 guard; 2 the shield raised square in front, the body sinking behind it; 3 the
+**B2 Two-handed guard (a stance).** 1 ready, both fists together on one grip at the right hip; 2 raised before the right
+shoulder, the weapon lying across the body, its tip up and to the left; 3 braced against an unseen blow; 4 to 6 held,
+breathing. *Actions:* Parry (greatswords), Levelled spear (war spears, the partisan), Haft ward, the longsword's guards;
+the parried reaction for two-handed fighters.
+
+**B3 Shield up and braced (a stance).** 1 ready; 2 the shield raised square in front, the body sinking behind it; 3 the
 front knee bent, shoulder into the shield, the weapon drawn back over its rim; 4 to 6 held, braced. *Actions:* Shield
-Wall, Heels in the mud, Cover a friend, Raise the shield (the same pose with the shield tilted up), Set the pavise, Stakes
-(the kneeling variant: see C5); the shield's **blocked** reaction.
+Wall, Heels in the mud (without a shield, the forearm alone), Cover a friend, Raise the shield (the same pose with the
+shield tilted up), Set the pavise, Stakes (the kneeling variant: see C5); the **blocked** reaction (frames 2 and 3) when a
+blow misses a man with a shield.
 
-**B3 Shield punch.** 1 guard; 2 the shield drawn back to the chest, the body turning; 3 driven forward from the shoulder,
-the front foot stepping in; 4 contact: the boss (or rim) at the lower right, arm straight; 5 drawn back; 6 guard.
+**B4 Shield punch.** 1 ready; 2 the shield drawn back to the chest, the body turning; 3 driven forward from the shoulder,
+the front foot stepping in; 4 contact: the boss (or rim) at the lower right, arm straight; 5 drawn back; 6 ready.
 *Actions:* Shield shove, Shield bash, Push of shields, Pin the blade (the buckler held forward pressing, frame 4 held), and,
-**without a shield**, the **pommel strike** and a punch (the fist or hilt leading).
+**without a shield**, the **pommel strike** and a punch (the fist leading).
 
-**B4 Sidestep.** 1 guard; 2 weight shifted to the left foot, the body leaning away; 3 the right foot swung back and round,
-the body turned side-on, weapon kept between; 4 the new stance, low; 5 settling; 6 guard again, facing the same way.
-*Actions:* Slip past, Step out of line, Duck (frames 2 and 3 lower, under a blow), Trade places' start; a **dodged**
-reaction when a blow misses a light fighter.
-
-**B5 Knocked down and up again.** 1 struck off balance, arms out; 2 falling back; 3 on the ground, on one elbow; 4 rolling
-to a knee; 5 pushing up on the knee; 6 standing in guard. *For the game:* frames 1 to 3 when a fighter is tripped, thrown
-or pulled down (the **knocked down** state), 4 to 6 when he gets up. Also *Play dead* (frames 1 to 3, held).
+**B5 Thrown back and down.** 1 struck in the chest, jerked back, arms flung wide; 2 staggering a step back; 3 down on the
+right knee, the left hand on the ground; 4 pushing up on the knee; 5 rising; 6 ready. *For the game:* the whole row when a
+fighter is shoved, swept, dazed or bowled over (Shield shove, Shield bash, Sweep, Ring the helm, the boars' Bowl over);
+frames 1 to 3, held on 3, for the **knocked down** state when it comes (Pull down, the trips and throws), 4 to 6 when he
+gets up. *Play dead* uses the death row instead (its last frame held, then the idle).
 
 ### Sheet C: long and heavy (when polearms and the longsword's grips come)
 
@@ -189,8 +194,11 @@ horn; the carnyx; the Wild Hunt.
 hands working; 6 standing. *Actions:* Bind the wound, Set a snare, Bitter draught (the hands to the mouth in frame 4),
 Catch breath (hands on the knees, frames 3 to 5).
 
-**F4 Aimed draw.** Sheet A's A4 with frame 4 held three frames, the bow trembling: Aimed shot's own look, if A4 held longer
-does not read well enough.
+**F4 Sidestep** (sheet B's first row 4, moved here for the two-handed guard). 1 ready; 2 weight shifted to the left foot,
+the body leaning away; 3 the right foot swung back and round, the body turned side-on, weapon kept between; 4 the new
+stance, low; 5 settling; 6 ready again, facing the same way. *Actions:* Slip past, Step out of line, Duck (frames 2 and 3
+lower, under a blow), Trade places' start; a **dodged** reaction when a blow misses a light fighter. (The aimed draw this
+row first held is Sheet A's A4 with frame 4 held longer, in code.)
 
 **F5 Arrows in hand.** 1 bow raised, three arrows held against the grip; 2 the first drawn and loosed; 3 the next nocked; 4
 loosed; 5 the third; 6 lowered. *Actions:* Arrows in hand, the steppe's rapid shooting.
@@ -208,12 +216,13 @@ loosed; 5 the third; 6 lowered. *Actions:* Arrows in hand, the steppe's rapid sh
 | Last kindness | the family's | E1 | E |
 | Hook shield | A1 | C3 | C |
 | Sweep, Roundhouse, Whirl of steel | the family's | C2 | C |
-| Parry, Answering steel, False blow | the family's / none | B1 (+ A1) | B |
-| Shield Wall, Heels in the mud | none | B2 | B |
-| Shield shove, Shield bash | the family's | B3 | B |
-| Levelled spear | none | B1 / C5 | B / C |
-| Slip past, Trade places | the walk | B4 | B |
-| Play dead | none | B5 (frames 1 to 3) | B |
+| Parry, Answering steel, False blow | the family's / none | B1 or B2 (+ the blow) | B |
+| Shield Wall, Heels in the mud | none | B3 | B |
+| Shield shove, Shield bash | the family's | B4 (their target: B5) | B |
+| Levelled spear | none | B1 or B2 / C5 | B / C |
+| Slip past, Trade places | the walk | F4 | F |
+| Sweep, Ring the helm (their target) | the hit | B5 | B |
+| Play dead | none | A5 (the death, held) | A ✓ |
 | By the collar | the family's | E3 | E |
 | Cast the net, Dirt in the eyes | the family's | D2 | D |
 | War Cry, Call them out | none | F1 | F |
@@ -222,8 +231,8 @@ loosed; 5 the third; 6 lowered. *Actions:* Arrows in hand, the steppe's rapid sh
 
 ## Order, if the owner wants them
 
-1. **Sheet B** first: every fighter uses it (guard, shield, sidestep, knocked down), it gives the stances a body, and B5's
-   knocked down state opens the trips and throws of the study.
+1. **Sheet B** first (step 27 of the todo): every fighter uses it (the guards, the shield, thrown back), it gives the
+   stances a body, and B5's knocked down frames open the trips and throws of the study.
 2. **Sheet C** with the polearm family (the study's biggest gap: halberd, bill, poleaxe) and the longsword.
 3. **Sheet D** with thrown weapons and the sling.
 4. **Sheet F** for the skills' actions; **sheet E** with wrestling and the flail's own row.
@@ -238,13 +247,7 @@ In the words of `art_source/gemini/figures_prompts.md`, *The bare actions sheet*
 row, hands closing on nothing), then the five rows of the sheet. To be written out in full in `figures_prompts.md` when a
 sheet is chosen (the owner's rule: every prompt fleshed out); these are the rows' bones.
 
-- **Sheet B.** Row 1, a guard and parry: from a ready stance, the right fist swung up across the body to hold an unseen
-  blade point-up before the face, elbows braced; then held, breathing. Row 2, braced behind a shield: the left forearm
-  raised square in front, the body sinking low behind it, the right fist drawn back over its rim; then held. Row 3, a
-  shield punch: the left forearm drawn to the chest, then driven forward from the shoulder with a step, and back. Row 4, a
-  sidestep: the weight shifted, the right foot swung back and round, the body turned side-on and low, then back to the
-  ready stance. Row 5, knocked down and getting up: thrown off balance, falling on the back, up on one elbow, rolling to a
-  knee, pushing up, standing ready.
+- **Sheet B**: written out in full in `art_source/gemini/figures_prompts.md`, *Sheet B: guard and shield*.
 - **Sheet C.** Row 1, a two-handed thrust: both fists apart on one level grip at the hip, drawn back, driven forward to the
   lower right at face height with a step, pulled back. Row 2, a horizontal sweep: both fists at the left hip, the body
   coiled, swung round at waist height, carried on round to the right, slowly back. Row 3, hook and pull: both fists raised
@@ -268,7 +271,8 @@ sheet is chosen (the owner's rule: every prompt fleshed out); these are the rows
   over and down far forward.
 - **Sheet F.** Row 1, a war cry: head thrown back, chest out, the right fist raised high, mouth wide, held. Row 2, a horn:
   both hands raising a horn to the mouth, head back, cheeks full, held. Row 3, kneeling to tend: down on one knee, hands busy
-  low in front, standing again. Row 4, a long aimed draw: like sheet A's bow shot, the draw held for three frames. Row 5,
+  low in front, standing again. Row 4, a sidestep: the weight shifted, the right foot swung back and round, the body turned
+  side-on and low, then back to the ready stance. Row 5,
   rapid shooting: the bow raised, three draws and releases in quick succession, lowered.
 
 For the edits, the existing rule holds: worn layers in every frame; weapons and shields only in the rows that use them (the

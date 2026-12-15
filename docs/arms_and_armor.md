@@ -199,7 +199,7 @@ And the four answers to a man in good armour, each an action idea (part 5):
 ## 4. The weapon families
 
 Each family: what it is, how it was held and used (attack, defence), what it beat and what beat it, the historical
-weapons by region, and the game's ideas. *In game* marks weapons the game has. Motion ids (A1, B3...) are the rows of
+weapons by region, and the game's ideas. *In game* marks weapons the game has. Motion ids (A1, B4...) are the rows of
 `docs/weapon_motions.md`.
 
 ### 4.1 Knives and daggers
@@ -297,7 +297,7 @@ sword strikes (*schiltslac*, the shield strike; *stichslac*). Later masters (Lig
 Italy, sword and buckler was the street and fair weapon of apprentices and servants ("swashbucklers").
 **Game ideas:** the buckler gives *Shield bash* (in game). Add: **Pin the blade** (buckler and sword bind the enemy's weapon:
 he cannot attack next turn, or attacks at a penalty; you get a free blow if he moves away), **Cover the hand** (a stance:
-the next blow against you is worse, and you strike back). Motions: B3 (buckler punch), B1 (guard).
+the next blow against you is worse, and you strike back). Motions: B4 (buckler punch), B1 (guard).
 
 ### 4.5 The longsword (hand-and-a-half)
 
@@ -323,7 +323,7 @@ sword** (half-sword: a sure thrust, ignores part of the armour, short range), **
 stuns, good against plate and helmets). And the masters' cuts as rare skills or actions: *Wrath-stroke* (attack that
 gives Defence until your turn: the Zornhau's "strike and cover"), *Crooked stroke* (to the hands: the enemy's next blow is
 weaker or he drops his weapon), *Squinting stroke* (breaks a spear's guard: cancels Levelled spear). Motions: A3, C1
-(two-handed thrust), C4 (hilt first), B1.
+(two-handed thrust), C4 (hilt first), B2 (the two-handed guard).
 
 ### 4.6 Great swords
 
@@ -554,7 +554,7 @@ Mamluk rapid shooting; but avoid the *name*, see 5.4: **Arrows in hand**), **Sho
 a tile: the Parthian shot; for the steppe, centaurs, elves), **Broadhead** and **bodkin** (an arrow choice: bleeding vs.
 armour), **Fire arrow** (on a lit camp or a burning field; sets the target alight), **Whistling arrow** (no damage: shakes
 the target's side's Resolve), **Stakes** (an archer plants a stake in front of himself: anything that charges into it
-stops). Motions: A4, F4 (high volley), F5 (quick release).
+stops). Motions: A4, D5 (high volley), F5 (quick release).
 
 ### 4.18 Crossbows
 
@@ -650,9 +650,9 @@ stance, m for move, r for ranged. Motions refer to `docs/weapon_motions.md`.
 | **Thwart stroke** | the Zwerchhau, a horizontal blow at the head with the hilt high | a | aimed at the head (its own head-hit chance), +Defence against blows from above | longsword, sabre | C2 |
 | **Shorten the sword** | half-swording | a | a sure thrust, pierce, ignores part of the armour; adjacent only | longsword, greatsword, swords | C1 |
 | **Hilt first** | the murder-stroke (*Mordschlag*) | a | the sword reversed: crush damage, good against plate and helmets, dazes | longsword, greatsword, swords | C4 |
-| **Pommel strike** | everywhere in the manuals | a | a cheap quick blow to the face: low crush damage, pushes back | swords, daggers | B3 (as a punch) |
+| **Pommel strike** | everywhere in the manuals | a | a cheap quick blow to the face: low crush damage, pushes back | swords, daggers | B4 (as a punch) |
 | **Bind and wind** | the bind (*Winden*) | a | the two weapons lock: neither may attack anyone else until one breaks off; the stronger (Melee) wins a free blow | swords, longsword, spears | B1 |
-| **Pin the blade** | the buckler pins the sword (I.33) | a | the target cannot use his weapon next turn, or at a penalty | sword and buckler | B3 |
+| **Pin the blade** | the buckler pins the sword (I.33) | a | the target cannot use his weapon next turn, or at a penalty | sword and buckler | B4 |
 | **Strike the hand** | the commonest target of single combat | a | low damage; his weapon's damage falls until he binds the hurt or rests | maces, swords | E2 |
 | **Knee breaker** | the low blow under the shield (Visby) | a | to the legs, under the shield; slows the target | maces, axes, swords | E2 |
 | **Throw the axe / Throw the spear / Throw the knife** | francisca, javelin, kern's darts | r | one throw a battle from 2 to 4 tiles; the weapon lies where it fell | axes, spears, daggers, javelins | D1, D2 |
@@ -683,16 +683,16 @@ stance, m for move, r for ranged. Motions refer to `docs/weapon_motions.md`.
 | **High guard** | Vom Tag, Fiore's *finestra* and *posta di donna* | stance: the next blow you strike is stronger; you defend worse | swords, longsword, axes | B1 (high) |
 | **Low guard** | Alber, *porta di ferro*: the inviting guard | stance: worse Defence, but anyone who misses you takes a free blow | swords, longsword | B1 (low) |
 | **Point on line** | Pflug, Ochs, *posta longa* | stance: a free thrust on the first enemy who steps next to you (a sword's Levelled spear) | swords, longsword, spears | B1 |
-| **Cover a friend** | the shield wall's overlap; the aspis covering the man on the left | stance: an adjacent ally gets your shield's Defence too | shields | B2 |
+| **Cover a friend** | the shield wall's overlap; the aspis covering the man on the left | stance: an adjacent ally gets your shield's Defence too | shields | B3 |
 | **Brace for the charge** | the spear's butt set in the ground; the schiltron | stance: double damage to an enemy that charges or leaps on you | spears, pikes, polearms | C5 |
-| **Raise the shield** | lifting the shield against arrows; the testudo | stance: big Defence against arrows and bolts, none against blows | shields | B2 |
-| **Push of shields** | the Greeks' *othismos* | a shove that pushes the target and moves you into his tile; allies with shields beside you add to it | shields | B3 |
-| **Set the pavise** | the crossbowman's pavise | places a cover tile in front of the shooter | pavise | B2 (kneel) |
-| **Haft ward** | the staff's and long axe's guard across the body | stance: blocks the first blow from the front or the side | staffs, long axes | B1 |
-| **Step out of line** | Fiore's footwork, the void | after an attack misses you, a free step | anyone light | B4 |
-| **Duck** | going under a swing | the next sweep (Roundhouse, Whirl) misses you | anyone light | B4 |
+| **Raise the shield** | lifting the shield against arrows; the testudo | stance: big Defence against arrows and bolts, none against blows | shields | B3 |
+| **Push of shields** | the Greeks' *othismos* | a shove that pushes the target and moves you into his tile; allies with shields beside you add to it | shields | B4 |
+| **Set the pavise** | the crossbowman's pavise | places a cover tile in front of the shooter | pavise | B3 (kneel) |
+| **Haft ward** | the staff's and long axe's guard across the body | stance: blocks the first blow from the front or the side | staffs, long axes | B2 |
+| **Step out of line** | Fiore's footwork, the void | after an attack misses you, a free step | anyone light | F4 |
+| **Duck** | going under a swing | the next sweep (Roundhouse, Whirl) misses you | anyone light | F4 |
 | **Whirl** | the flail kept moving | stance: a free crush blow on whoever steps next to you | flails | E5 |
-| **Stakes** | the longbowmen's stakes at Agincourt | places a stake tile in front: anything that charges into it stops and is hurt | bows | B2 (kneel) |
+| **Stakes** | the longbowmen's stakes at Agincourt | places a stake tile in front: anything that charges into it stops and is hurt | bows | B3 (kneel) |
 
 ### 5.4 Names to stay away from
 
@@ -900,14 +900,14 @@ late (the campaign's stages of 23a).
 | Lasso | thrown | 1 | — | M | steppe nomads, orcs | Rope him | D3 |
 | Net | thrown | 1 | — | E | goblins, gladiator-like pit fighters | Cast the net (the skill's, on an item) | D2 |
 | Spine-whip | whip (new) | 1 | c | L | the Dullahan | Lash at reach 2, Disarm, Break their nerve | E2 |
-| Pavise | shield | — | — | M | crossbowmen | Set the pavise, Shield Wall | B2 |
-| Scutum | shield | — | — | E | the Dead Legion | Shield Wall, Push of shields, Raise the shield | B2, B3 |
-| Aspis | shield | — | — | E | the South's hoplite dead | Shield Wall, Cover a friend | B2 |
-| Round shield (Norse) | shield | — | — | E | northern raiders, draugr | Shield shove, Hook back | B2, B3 |
-| Targe | shield | — | — | M | Highland-like clans of the West | Shield bash (spiked boss) | B3 |
-| Kite shield | shield | — | — | M | the East's nobles | Shield Wall, covers the legs (no low hits) | B2 |
-| Isihlangu | shield | — | — | M | distant Africa | Hook shield with the shield's edge | B3 |
-| Bronze mirror shield | shield (named) | — | — | L | a named piece (the gorgon's bane) | turns a gaze back | B2 |
+| Pavise | shield | — | — | M | crossbowmen | Set the pavise, Shield Wall | B3 |
+| Scutum | shield | — | — | E | the Dead Legion | Shield Wall, Push of shields, Raise the shield | B3, B4 |
+| Aspis | shield | — | — | E | the South's hoplite dead | Shield Wall, Cover a friend | B3 |
+| Round shield (Norse) | shield | — | — | E | northern raiders, draugr | Shield shove, Hook back | B3, B4 |
+| Targe | shield | — | — | M | Highland-like clans of the West | Shield bash (spiked boss) | B4 |
+| Kite shield | shield | — | — | M | the East's nobles | Shield Wall, covers the legs (no low hits) | B3 |
+| Isihlangu | shield | — | — | M | distant Africa | Hook shield with the shield's edge | B4 |
+| Bronze mirror shield | shield (named) | — | — | L | a named piece (the gorgon's bane) | turns a gaze back | B3 |
 
 Armour pieces worth adding, by the same reasoning: **lamellar** (the East, orcs in bone, the Desert in leather) ★,
 **brigandine** (the Heartlands' soldiers) ★, **mail-and-mirror coat** (the Desert), **lorica segmentata** (the Dead Legion),

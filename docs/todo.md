@@ -48,7 +48,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   region and new animations for their actions: `docs/arms_and_armor.md` (armour and what beat it, every weapon family and
   how it was used, the techniques as action ideas, a palette per region, a backlog of about sixty weapons) and
   `docs/weapon_motions.md` (every motion as a row of six frames for new Gemini actions sheets B to F, which action plays
-  which row, and what a second sheet needs in the code). A menu, nothing decided: to go through with the owner.
+  which row, and what a second sheet needs in the code). A menu, nothing decided: to go through with the owner. **The
+  owner picked sheet B** (guards and shields): planned as **step 27** (at the end of this list), its prompt written; **next:
+  27a, the code**, once the boars' 26b is committed (the same battle files), then the human man's 50 pictures (27b).
 - **Last finished:** step 15e, the rest of the forty (2026-12-10: batch 4's eighteen events, folklore and the rest;
   the game has fifty-two events; no new save version, the last is 28, from 15d); before it 15d, chains.
 - **Also finished:** the owner's bug list of 2026-12-10 (see *Done*, *Fixes*): bows out of the two-handed
@@ -2400,3 +2402,44 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       Headlong charge, Bowl over's push, Dies hard; the world and contracts tests: the wallow and the hunts); the README;
     - **26c. Balance**: `tools/balance_runs.ps1` against the sounders at every strength (five recruits for the early ones, a
       late company for the deadly and legendary ones), as the wolves' in 23e.
+27. **Sheet B: the people's guards and shields** (the owner's pick, 2026-12-15, from `docs/weapon_motions.md`; the prompt:
+    `art_source/gemini/figures_prompts.md`, *Sheet B*). Step 25's sheet gives every person a blow and a death; the stances
+    have no body (a parrying man stands as he stood), the Shield shove and Shield bash play the weapon's blow, and a man
+    shoved or dazed only flinches. A second Gemini actions sheet, five rows of six frames:
+    - **B1, a one-handed guard** (a stance: into the guard, then three frames held, breathing): Parry, Levelled spear
+      (one-handed spears), and the *parried* reaction;
+    - **B2, a two-handed guard** (the same, the weapon across the body): Parry with a greatsword, Levelled spear with a war
+      spear or the partisan; the parried reaction of two-handed fighters;
+    - **B3, braced behind a shield** (a stance): Shield Wall, Heels in the mud, and the *blocked* reaction;
+    - **B4, a shield punch**: Shield shove, Shield bash;
+    - **B5, thrown back and down** (struck, a step back, down on a knee, up again): the target of the Shield shove, the
+      Shield bash, the Sweep, Ring the helm and the boars' Bowl over; later its first three frames are the *knocked down*
+      state (the polearms' Pull down, the trips).
+    Claude's choices in the plan, for the owner to confirm: **the two-handed guard** replaces the sidestep the catalogue first
+    had (one guard cannot serve both: the importer would take a left arm moved onto a haft as part of the weapon); the
+    sidestep went to sheet F. **Thrown back** replaces *knocked down* (it serves five actions today; nothing knocks down yet).
+    **Play dead** plays the death row held, not a new row. No new save version, no new text for the player. Parts:
+    - **27a. The code** (no art needed: everything falls back to today's look while a clip is missing). Waits until the
+      boars' 26b is committed: it touches the same files (`battle.gd`, `battle_unit.gd`, `game_data.gd`).
+      - `tools/import_figure_actions.gd` reads every sheet of a set: sheet A at the set's root (its clips as today), sheet B
+        in `<set>/b/` (clips `guard_one`, `guard_two`, `brace`, `shield_punch`, `thrown_back`); a held thing gets only the
+        clips of the rows it is in (as today); `anims.json` gains them, the stances with `"hold": 3` (frames 4 to 6 loop).
+      - `Paperdoll.animations()` adds, besides `attack` and `death`, `guard` (B1, or B2 for a two-handed weapon), `brace`,
+        `shield_punch` and `thrown_back`, each only when every part of the person has frames in it.
+      - `GameData.ACTIONS` gets a `"motion"` where an action has its own (`shield_shove` and `shield_bash`: shield_punch;
+        `parry` and `spearwall`: guard; `shield_wall` and `heels_in_the_mud`: brace); `BattleUnit.lunge()` plays the
+        action's motion when the figure has it, else the attack.
+      - Stances: `BattleUnit` plays the stance's clip, then loops its held frames while the stance lasts; the stance is its
+        rest pose (after a hit or a blow it goes back to it, not to the idle) until the stance ends.
+      - Reactions: a blow that misses a parrying man plays guard frames 2 and 3, one that misses a man with a shield brace
+        frames 2 and 3; the targets of the five actions above play `thrown_back` instead of the hit.
+      - Tests (the battle input or combat test): every motion names a known clip; the clip chosen by the gear (one hand, two
+        hands, a shield); a stance's rest pose and its end; the fallback without art. The README (*Files*: the sheets'
+        folders; how the people move in battle).
+    - **27b. The human man's sheet B**: the bare sheet (from his `refs/human_male_bare.png`, his sheet A attached as the
+      guide), then his 49 edits (20 worn and hair, 5 shields, 24 weapons; the four bows last), both accounts; imported;
+      looked at in a battle (Parry, Shield Wall, a shove, a dazed man) with a picture of what the game draws
+      (`human_male_clips_27b.png`); the held frames' pace tuned.
+    - **27c. The human woman's**, with the man's sheet B as the pose guide.
+    - **27d. The other sets**: each set's sheet B in its turn of step 25, right after its sheet A (about twice the pictures
+      a set: some 100 for a human, 70 for the dwarf man), or later: the owner's call when 27b is seen in play.

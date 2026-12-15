@@ -42,7 +42,56 @@ play it: `docs/weapon_motions.md`.
 - Weapons: only in the rows that use them (a one-handed sword, axe or mace in row 1; a spear or dagger in row 2; a two-handed
   weapon in row 3; a bow in the left fist in row 4, its string drawn by the right; a crossbow held at the shoulder in row 4).
   Not in the death row: the battle drops the fallen's weapon beside them.
-- Shields: on the left forearm in rows 1 and 2.
+- Shields: on the left forearm in rows 1 and 2. **Use the fixed shield prompt below**, not this line alone.
+
+## Fixes for the next sheets (the owner, 2026-12-15)
+
+The owner saw two faults in the people's attacks in the game. The sheets already baked (the human man and woman, and the
+dwarf man's weapons) are to be fixed later; every new sheet uses these.
+
+**1. Shields changed hands.** With only "on the left forearm in rows 1 and 2", Gemini put the shield on the striking arm in
+frames 3 and 4 of both rows (and the buckler in frames 2 to 4), where the body turns, the left arm is hidden and the right
+arm reaches out: the shield jumped from one hand to the other. It was so in every shield of the man, the woman and the
+dwarf. The fix, tried on the dwarf's heater shield and right at the first try: name which arm is which and where the shield
+stays when the other arm reaches out. The prompt (after the "Create an image ... redrawn exactly as it is" opening):
+
+> Add only one thing: the [shield] of the second attached picture, strapped on his LEFT forearm only, in rows 1 and 2 only.
+> His left arm is the guard arm: in frame 1 of each row it is the fist held bent in front of his belly, on the right-hand
+> side of the figure, and it barely moves. His right arm is the weapon arm: it rises and swings down in row 1 and punches
+> straight out to the lower right in row 2; it stays bare and empty in every frame, the shield never touches it and never
+> travels out along it. So the shield stays in nearly the same place in all twelve frames, close in front of his left side
+> at chest height, its face turned to the lower right; in frames 3 and 4 of each row, where the right arm reaches far out,
+> the shield stays back against his chest and the outstretched right arm passes in front of it. In frame 5 of row 2, where
+> the right fist is drawn back across his chest after the thrust, the shield stays on the left forearm at his left side and
+> the right fist passes in front of it, empty, never gripping it. Rows 3, 4 and 5 stay exactly as they are, with no
+> shield. Change nothing else. Keep the background pure white.
+
+The "frame 5 of row 2" sentence came after the dwarf's heater, wooden, tower and reinforced shields (the owner, 2026-12-15):
+in those, the right fist drawn back after the thrust lands on the shield's face, so the shield looks held in the right
+hand for that frame. They were kept as they are, to be fixed with the rest later; the buckler was the first painted with it.
+For the buckler: "held by its grip in his LEFT fist", the rest the same. Look at frames 2 to 5 of rows 1 and 2 of every
+shield sheet before keeping it: the shield must be on the side of the figure's left fist, never at the end of the punching
+arm, and never under the right fist.
+
+**2. The two-handed swing (row 3) moves badly.** The man's bare sheet, which every set copies as its pose guide, has a row 3
+that does not read as one blow: the fists go up in front (frame 1), behind the head (2), out to the upper LEFT, away from
+the enemy (3), down to the lower right (4), up in front again (5) and off to the side (6). The weapons drawn on it follow
+those jumps. The fix is in the bare sheet, since every edit keeps its poses: a new set's bare sheet copies rows 1, 2, 4 and 5
+from the man's and paints row 3 from this description instead (to be tried on the next set; then the man's, the woman's and
+the dwarf's bare sheets and their two-handed weapons are redone with it):
+
+> Row 3 is NOT copied from the second picture: paint it from this description. A two-handed overhead chop toward the lower
+> right, one smooth arc from high behind him to low in front of him, both fists always together, one just above the other,
+> on one long grip as if it were a big axe handle. Frame 1, guard: fists together at his belly, forearms level, the grip
+> pointing up and forward to the lower right. Frame 2, wind-up: fists lifted high above and behind his right shoulder,
+> elbows up, body leaning back, weight on the back foot. Frame 3, top of the swing: fists straight above his head, arms
+> stretched up, body upright, about to come down. Frame 4, the blow: fists swept down in front of him to waist height
+> toward the lower right, body leaning forward, front knee bent, weight on the front foot. Frame 5, follow-through: fists low
+> beside his front knee, back bent forward, the blow finished. Frame 6, recover: standing again, fists back at his belly as
+> in frame 1. From frame 3 to frame 5 the fists only ever move down and forward, never back to the left.
+
+And the two-handed weapons' edits say where the weapon points: "the blade above the fists, pointing up and back in frames 2
+and 3, swept down to the lower right in frames 4 and 5".
 
 ## Sheet B: guard and shield (step 27, planned 2026-12-15)
 
@@ -184,7 +233,10 @@ same rows as the man's; `undead_bearded_axe` in rows 1 and 3) and the five shiel
   are right): redo it if a picture is to spare. Hair look 4's ring topknot and the skin through the beard are in its
   reference too. **Left (15)**: `dagger`, `goblin_shiv`, `goblin_spear`, `goblin_sickle`, `undead_old_spear` (row 2),
   `war_axe` (row 3), `crossbow`, `orc_horn_bow`, `goblin_bow` (row 4), `undead_bearded_axe` (rows 1 and 3), and the five
-  shields. Weapon edits: "... Add only one thing: the [look] of the second attached picture, gripped in his right fist, only
+  shields. **Then (2026-12-15, after 16:00, the personal account again)**: those ten weapons, all kept, and the shields:
+  the first four (wooden, heater, tower, reinforced) came back with the shield on the striking arm in frames 3 and 4 and
+  were redone with the fixed prompt (*Fixes for the next sheets*); kept, with the small fault of frame 5 of the thrust.
+  The buckler is left (every account at its limit). Weapon edits: "... Add only one thing: the [look] of the second attached picture, gripped in his right fist, only
   in row 1 (the one-handed slash), following the swing in each of its six frames. Rows 2 to 5 stay exactly as they are, with
   no [thing]..." (row 2: "its point driven forward to the lower right with the fist"; row 3: "gripped in both his fists
   together ... raised over his shoulder and swung down across"; row 4: "held upright in his left fist ... its string drawn

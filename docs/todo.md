@@ -26,11 +26,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   whole. **25d started** (2026-12-15), the other sets one at a time (the dwarves, elves, winged, orcs, goblins, the
   undead): first **the dwarf man**, 38 sheets (his set has only four worn things and four hair looks). Done: his references
   (`refs/dwarf_male_*.png`), his prompts (`art_source/gemini/figures_prompts.md`, *The dwarf man*), his bare actions sheet,
-  every worn thing and hair look of his, and 14 of the 24 weapons, baked and tested (a dwarf with one of them and no shield
-  attacks and dies with his own frames). **Not done: 15 sheets**: the dagger, goblin shiv, spear and sickle, old spear,
-  war axe, crossbow, horn bow, goblin bow, bearded axe, and the five shields (`figures_prompts.md` lists them and the
-  prompts). All three Gemini accounts (personal, school, the school's IT one) were at their limit on 2026-12-15 after
-  noon; the personal one resets at 15:33. Then bake again and widen the dwarf's test to every weapon and shield. Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
+  every worn thing and hair look of his, every weapon, and four of the five shields, baked and tested. **Not done: the
+  buckler** (one sheet, with the fixed shield prompt of `figures_prompts.md`, *Fixes for the next sheets*); all three
+  Gemini accounts were at their limit on 2026-12-15 evening (the personal one resets every few hours, 20:33 that day; the
+  school one and the school's IT one seem to be daily). Then bake again, test the buckler, and 25d's dwarf man is whole.
+  **The owner saw two faults in the attacks** (2026-12-15): shields jumping to the weapon hand, and a two-handed swing that
+  moves badly. Both fixes are written in `figures_prompts.md` (*Fixes for the next sheets*) and are for every sheet from
+  now on: the shield prompt names the guard arm and the weapon arm (tried on the dwarf's four shields: right but for
+  frame 5 of the thrust, now in the prompt too); row 3 of a new set's bare sheet is painted from a new description, not
+  copied from the man's. The sheets already baked (man, woman, the dwarf's weapons and shields) are to be fixed later
+  (the owner). Next after the buckler: the next set (the dwarf woman), trying the new row 3 on her bare sheet. Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
   warband's people are born 3 levels up, not 4; beasts have a second action each (Hamstring, Drag down, Web, Blinding spit)
   and skills of their own (Pack hunter, Venom, Thick hide; the owner's ask, 2026-12-14), and the late packs' beasts are born
   older. **23e-2 is done too** (no new save version): a deadly or legendary pack's beasts are born Elders (harder bites,
@@ -2453,7 +2458,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**25c. The human woman**~~ Done (see *Done*): references, bare actions sheet, everything worn, hair, every weapon
       and every shield;
     - **25d and on. The other sets**, one at a time (the dwarves, elves, winged, orcs, goblins, the undead). Started with
-      the dwarf man: his bare sheet, worn things, hair and 14 weapons painted, 15 left.
+      the dwarf man: everything painted but the buckler. Later (the owner): redo the shields and the two-handed swing of
+      the sets already painted, with the fixed prompts (`figures_prompts.md`, *Fixes for the next sheets*).
 26. **The boars** (the owner's pick, 2026-12-15, the first of the new monsters and beasts; the research:
     `docs/creature_research.md`, *Families*, *Boars*): a third hunt beast beside the wolves and the spiders, a **sounder**
     in every temperate region, for every stage. Three kits, each with its line in the creatures' design sheet

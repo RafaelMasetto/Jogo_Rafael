@@ -984,7 +984,7 @@ func _test_art() -> void:
 				armed_woman.sex = "female"
 				_check(PixelArt.unit_animations(armed_woman, GameData.TEAM_PLAYER).has("attack"), "... a woman with a %s" % id)
 		_check(unpainted.is_empty(), "every weapon's picture is painted for the %s clips (missing: %s)" % [set_id, unpainted])
-	# Step 25d (part): the dwarf man: his bare sheet, every worn thing and hair look, and 14 weapons so far.
+	# Step 25d (part): the dwarf man: his bare sheet, every worn thing and hair look, every weapon, four of the five shields.
 	for look in 4:
 		var bearded := _dwarf("sword")
 		bearded.hair_look = look
@@ -997,9 +997,19 @@ func _test_art() -> void:
 	for slot in ["chest", "legs", "feet", "head"]:
 		bare_dwarf.set_gear(slot, "")
 	_check(PixelArt.unit_animations(bare_dwarf, GameData.TEAM_PLAYER).has("attack"), "... a dwarf in nothing but his loincloth")
-	var dagger_dwarf := PixelArt.unit_animations(_dwarf("dagger"), GameData.TEAM_PLAYER)
-	_check(not dagger_dwarf.has("attack") and dagger_dwarf.has("death"),
-		"a dwarf's weapon not painted yet (the dagger): the old lunge, but his own death")
+	var dwarf_unpainted: Array = []
+	for id in GameData.WEAPONS:
+		var art := str(GameData.WEAPONS[id].get("art", ""))
+		if art == "":
+			continue
+		if not PixelArt.unit_animations(_dwarf(id), GameData.TEAM_PLAYER).has("attack"):
+			dwarf_unpainted.append(id)
+	_check(dwarf_unpainted.is_empty(), "a dwarf attacks with his own frames whatever weapon he holds (not: %s)" % [dwarf_unpainted])
+	for shield in ["wooden_shield", "reinforced_shield", "heater_shield", "tower_shield"]:
+		_check(PixelArt.unit_animations(_dwarf("sword", shield), GameData.TEAM_PLAYER).has("attack"), "... a dwarf with a %s" % shield)
+	var buckler_dwarf := PixelArt.unit_animations(_dwarf("sword", "buckler"), GameData.TEAM_PLAYER)
+	_check(not buckler_dwarf.has("attack") and buckler_dwarf.has("death"),
+		"a dwarf's buckler not painted yet: the old lunge, but his own death")
 	var dual := _armed("sword", "sword")
 	_check(not PixelArt.unit_animations(dual, GameData.TEAM_PLAYER).has("attack"), "two weapons: not drawn in the clips yet")
 	_check(PixelArt.unit_animations(Combatant.create("spearman", rng, false, "centaur"), 0).is_empty(), "a code-drawn figure has no animations")

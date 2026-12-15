@@ -61,7 +61,8 @@ Each ends with `... TEST: PASSED (N checks)`.
   sheets of several pictures for small ones, where to save each file), then paints them in the owner's own Gemini
   through Claude in Chrome (the owner's word, 2026-12-12; first used for sheet D of the skill icons): the owner's
   personal account first, the second one when its image limit is reached; the thinking level on High, checked before
-  every batch (each new page drops it back to Low), and Neon where the account has it; an earlier sheet attached as
+  every batch (each new page drops it back to Low), on Hydrogen in both accounts (not Neon: no better here, and far
+  slower; the owner, 2026-12-15); an earlier sheet attached as
   the style; the prompt typed in pieces of two or three paragraphs, with no line breaks. Ask the owner once per batch
   before downloading, and never buy, upgrade or accept terms. Without a browser the owner paints them by hand and
   saves them in that folder. Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
@@ -70,7 +71,7 @@ Each ends with `... TEST: PASSED (N checks)`.
 - **Animations from Gemini** (the owner, 2026-12-14): PixelLab makes a figure's first sprite; **Gemini animates the beasts and
   monsters** (whole figures with nothing to swap): a sheet of 30 side-on frames, 6 by 5 on white (idle, walk, run, attack,
   two flinches and a death), with the figure's sprite attached, painted in both of the owner's Gemini accounts (Claude in
-  Chrome: the personal one and the school one, which has Neon; set thinking on High in each new chat), cut
+  Chrome: the personal one and the school one, in its own Chrome window; Hydrogen, thinking on High in each new chat), cut
   by `tools/cut_beast_sheet.gd` (`art_source/gemini/beast_sprites_prompts.md`). Gemini also paints **variations** of such
   figures (new looks of a beast). The owner said to use both accounts freely for this, downloads included. The paper-doll
   humanoids keep PixelLab's idle, walk and hit; their **attacks and deaths come from Gemini** (step 25), a layer at a time:

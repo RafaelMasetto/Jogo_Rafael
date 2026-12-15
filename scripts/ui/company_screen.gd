@@ -367,6 +367,11 @@ func _build_gear(m: Combatant) -> Control:
 		text.tooltip_text = text.text if empty else GameData.item_details(id)  # step 21b: the full numbers
 		if m.armor_wear.has(slot):
 			text.tooltip_text += "\n" + GameData.worn_text(id, int(m.armor_wear[slot]))
+		if slot == "right_hand" and m.ammo_block_reason() != "":  # step 23h-2: a bow with nothing to shoot
+			text.name = "NoAmmo"
+			text.text = GameData.item_name(id) + "  ·  " + tr("no %s!") % GameData.ammo_word(m.ammo_needed())
+			text.add_theme_color_override("font_color", UIStyle.BAD)
+			text.tooltip_text += "\n" + m.ammo_block_reason()
 		text.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(text)
 		if slot != "right_hand" and not empty:

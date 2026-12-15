@@ -12056,9 +12056,6 @@ msgstr "Bolsa"
 msgid "Bag: up to %d items of any kind a fighter carries besides what they wear, each as worn as it was put in. Outside a fight anything in it can be swapped with what they wear, for nothing; in battle only a weapon, a shield or the usable item, for %d AP (the Bag action)."
 msgstr "Bolsa: até %d itens de qualquer tipo que um combatente carrega além do que veste, cada um tão gasto quanto foi guardado. Fora de uma luta, qualquer coisa nela pode ser trocada pelo que veste, de graça; em batalha, só uma arma, um escudo ou o item de uso, por %d PA (a ação Bolsa)."
 
-msgid "Usable item: a slot for something carried to be used in battle. Taken off, it goes to the stash or the bag like any other piece."
-msgstr "Item de uso: um espaço para algo carregado para ser usado em batalha. Tirado, vai para a bagagem ou para a bolsa como qualquer outra peça."
-
 msgid "Nothing there."
 msgstr "Não há nada ali."
 
@@ -12127,3 +12124,64 @@ msgstr "Usar (no lugar de %s)"
 
 msgid "To the stash"
 msgstr "Para a bagagem"
+
+# Step 23h-2: quivers.
+msgid "Quiver of arrows"
+msgstr "Aljava de flechas"
+
+msgid "Great quiver"
+msgstr "Aljava grande"
+
+msgid "Case of bolts"
+msgstr "Estojo de virotes"
+
+msgid "Great bolt case"
+msgstr "Estojo de virotes grande"
+
+msgid "Goose-fletched arrows in a leather quiver at the hip. A bow shoots none without it."
+msgstr "Flechas com penas de ganso numa aljava de couro presa ao quadril. Sem ela, um arco não dispara nada."
+
+msgid "A deep quiver of war arrows, enough for a long fight."
+msgstr "Uma aljava funda de flechas de guerra, que bastam para uma luta longa."
+
+msgid "Square-headed bolts in a hard case. A crossbow shoots none without it."
+msgstr "Virotes de ponta quadrada num estojo duro. Sem ele, uma besta não dispara nada."
+
+msgid "A deep case of bolts, enough for a long fight."
+msgstr "Um estojo fundo de virotes, que bastam para uma luta longa."
+
+msgid "arrows"
+msgstr "flechas"
+
+msgid "bolts"
+msgstr "virotes"
+
+msgid "shots"
+msgstr "disparos"
+
+msgid "%s, %d shots a battle, fatigue %d"
+msgstr "%s, %d disparos por batalha, fadiga %d"
+
+msgid "Their %s are no use to a %s: it needs %s in the usable-item slot."
+msgstr "Suas %s não servem para esta arma (%s): ela precisa de %s no espaço do item de uso."
+
+msgid "No %s: a %s shoots nothing without them in the usable-item slot."
+msgstr "Sem %s: sem elas no espaço do item de uso, esta arma (%s) não dispara nada."
+
+msgid "Out of %s: all %d shot this battle. The quiver is full again after it."
+msgstr "Acabaram as %s: todos os %d disparos desta batalha foram feitos. A aljava volta a estar cheia depois dela."
+
+msgid "Needs %d %s, %d left."
+msgstr "Precisa de %d %s, restam %d."
+
+msgid "no %s"
+msgstr "sem %s"
+
+msgid "no %s!"
+msgstr "sem %s!"
+
+msgid "%s: %d shots a battle, %d shot so far. Each shot or Aimed shot takes one, a Rain of arrows %d; out of them, the weapon cannot shoot until the battle is over, and the quiver is full again after it."
+msgstr "%s: %d disparos por batalha, %d feitos até agora. Cada disparo ou Tiro mirado gasta um, uma Chuva de flechas %d; sem eles, a arma não dispara até a batalha acabar, e a aljava volta a estar cheia depois dela."
+
+msgid "Usable item: a slot for something carried to be used in battle: a quiver of arrows for a bow, a case of bolts for a crossbow. A bow or a crossbow shoots nothing without its own there, and only as many shots a battle as it holds; it is full again after the battle. Every market sells them."
+msgstr "Item de uso: um espaço para algo carregado para ser usado em batalha: uma aljava de flechas para um arco, um estojo de virotes para uma besta. Um arco ou uma besta não dispara nada sem a sua ali, e só tantos disparos por batalha quanto ela guarda; volta a estar cheia depois da batalha. Todo mercado as vende."

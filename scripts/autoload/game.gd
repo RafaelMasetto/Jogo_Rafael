@@ -2711,6 +2711,9 @@ func apply_save_dict(d: Dictionary) -> bool:
 		for m in company:  # step 22a: saves before version 31 knew nobody's home; where the company is now
 			if m.home_region < 0:
 				m.home_region = region_here()
+	if meta is Dictionary and int(meta.get("version", SaveSystem.SAVE_VERSION)) < 47:
+		for m in company:  # step 23h-2: before version 47 bows needed nothing; each archer gets the plain quiver
+			m.supply_ammo()
 	rng.seed = str(d.get("rng_seed", "0")).to_int()  # the seed must come before the state
 	rng.state = str(d.get("rng_state", "0")).to_int()
 	gold = int(d.get("gold", 0))
@@ -2768,6 +2771,8 @@ func apply_save_dict(d: Dictionary) -> bool:
 				away.append({"member": m, "back": int(a.get("back", day())), "why": str(a.get("why", "")),
 					"mood": int(a.get("mood", Mood.START)), "due": bool(a.get("due", false)),
 					"left": int(a.get("left", int(a.get("back", day())) - 20))})
+				if meta is Dictionary and int(meta.get("version", SaveSystem.SAVE_VERSION)) < 47:
+					m.supply_ammo()  # step 23h-2, as the company's above
 	# Saves before version 28 kept no deserters (step 15d).
 	kept = []
 	for k in d.get("kept", []):

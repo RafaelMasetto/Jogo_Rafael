@@ -217,6 +217,63 @@ func _test_gear() -> void:
 		"a strong warband upgrades its gear")
 	_test_slots()
 	_test_bag()
+	_test_quivers()
+
+
+## Step 23h-2: quivers: the items, what each weapon needs, who is born with one, the reasons, an old save's archers.
+func _test_quivers() -> void:
+	for id in ["arrow_quiver", "great_quiver", "bolt_case", "great_bolt_case"]:
+		_check(GameData.item_slot(id) == "usable" and GameData.item_shots(id) > 0 and GameData.item_ammo(id) != ""
+			and GameData.item_summary(id).contains("shots") and GameData.item_desc(id) != "" and PixelArt.item_texture(id) != null,
+			"%s: a usable item with its shots, its words and an icon" % id)
+	_check(GameData.item_shots("great_quiver") > GameData.item_shots("arrow_quiver") and GameData.item_shots("great_bolt_case") > GameData.item_shots("bolt_case"),
+		"the great ones hold more")
+	for id in GameData.WEAPONS:
+		var family := str(GameData.WEAPONS[id].get("family", ""))
+		_check(GameData.ammo_needed(id) == ("arrow" if family == "bow" else "bolt" if family == "crossbow" else ""), "%s needs %s" % [id, GameData.ammo_needed(id)])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2302
+	var m := Combatant.create("swordsman", rng, false)
+	m.set_gear("right_hand", "bow")
+	m.set_gear("usable", "")
+	_check(m.ammo_needed() == "arrow" and m.ammo_shots() == 0 and m.ammo_block_reason().contains("No arrows"), "a bow without a quiver: no arrows, and the reason says so")
+	m.set_gear("usable", "bolt_case")
+	_check(m.ammo_shots() == 0 and m.ammo_block_reason().contains("no use"), "bolts are no use to a bow")
+	m.set_gear("usable", "")
+	m.supply_ammo()
+	_check(m.gear("usable") == "arrow_quiver" and m.ammo_block_reason() == "" and m.ammo_shots() == 12, "supply_ammo gives the plain quiver: 12 shots")
+	m.set_gear("right_hand", "sword")
+	m.set_gear("usable", "")
+	m.supply_ammo()
+	_check(m.gear("usable") == "" and m.ammo_block_reason() == "", "a sword needs nothing and gets nothing")
+	# Every kit and recruit born with a bow or a crossbow carries its quiver, upgraded or not.
+	var unarmed: Array = []
+	for kit_id in GameData.KITS:
+		for i in 3:
+			var c := Combatant.create(kit_id, rng, true, "human", 5)
+			c.upgrade_gear(rng, 1.0)
+			if c.ammo_needed() != "" and c.ammo_block_reason() != "":
+				unarmed.append(kit_id)
+	_check(unarmed.is_empty(), "every archer kit carries its arrows or bolts (missing: %s)" % ", ".join(unarmed))
+	var shooters := 0
+	for bg in GameData.BACKGROUNDS:
+		for i in 3:
+			var r := Combatant.create_recruit(bg, rng)
+			if r.ammo_needed() != "":
+				shooters += 1
+				_check(r.ammo_block_reason() == "", "a %s recruit with a %s has its quiver" % [bg, r.gear("right_hand")])
+	_check(shooters > 0, "some recruits are born with a bow or a crossbow (%d)" % shooters)
+	# The Company screen: a bow with nothing to shoot shows in red, and says why.
+	var company_before: Array = Game.company.duplicate()
+	m.set_gear("right_hand", "crossbow")
+	m.set_gear("usable", "")
+	Game.company = [m]
+	var screen := CompanyScreen.new(0)
+	add_child(screen)
+	var warn: Label = screen.find_child("NoAmmo", true, false)
+	_check(warn != null and warn.text.contains("no bolts") and warn.tooltip_text.contains("usable-item slot"), "the sheet warns of a crossbow with no bolts")
+	screen.queue_free()
+	Game.company = company_before
 
 
 ## Step 23h-1: the bag and the usable-item slot: who has them, the rules of a swap, wear, the save, and the Company screen.
@@ -661,7 +718,9 @@ func _test_market() -> void:
 	_new_campaign(13)
 	var town: Town = Game.world.towns[0]
 	Game.visit_town(town)
-	_check(town.market.size() >= 4 and town.market.size() <= 6, "market with 4 to 6 items")
+	var rolled: Array = town.market.filter(func(id): return GameData.item_ammo(id) == "")
+	_check(rolled.size() >= 4 and rolled.size() <= 6, "market with 4 to 6 items by the dice")
+	_check(town.market.has("arrow_quiver") and town.market.has("bolt_case"), "and arrows and bolts always (23h-2)")
 	for id in town.market:
 		_check(GameData.item_slot(id) != "", "market item exists: %s" % id)
 	Game.stash.clear()

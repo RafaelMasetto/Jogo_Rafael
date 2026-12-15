@@ -1035,7 +1035,7 @@ func _refresh_player_view() -> void:
 		a["picked"] = a["id"] == id
 		# An attack can be picked even when it cannot strike from here yet (it waits for a target, or a plain blow
 		# walks first): why it cannot strike now is only a note on its button.
-		if a["target"] and not current.is_fleeing():
+		if a["target"] and not current.is_fleeing() and action_ammo_reason(current, a["id"]) == "":  # step 23h-2: no arrows, no pick
 			a["note"] = a["reason"]
 			a["reason"] = ""
 	hud.set_abilities(abilities)
@@ -1726,7 +1726,60 @@ func can_attack(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i) -
 		return false
 	if attacker.is_fleeing() or attacker.ap < attacker.data.attack_ap() or not can_afford(attacker, blow_fatigue(attacker)):
 		return false
+	if ammo_reason(attacker) != "":  # step 23h-2: no arrows, no shot
+		return false
 	return reaches(attacker, target.cell, from_cell)
+
+
+# ------------------------------------------------------------------ ammunition (step 23h-2)
+
+## The shots left this battle to the weapon in the hand at work (0 for one that needs none: see ammo_reason).
+func shots_left(u: BattleUnit) -> int:
+	return maxi(0, u.data.ammo_shots() - u.shots)
+
+
+## Is the action a blow or a shot of the weapon in hand (an attack or an area of the weapon's reach)? Those of a bow or a
+## crossbow need its ammunition.
+static func _shoots(id: String) -> bool:
+	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	return ["attack", "area"].has(str(a.get("kind", ""))) and str(a.get("reach", "weapon")) == "weapon"
+
+
+## How many shots an action looses: a Rain of arrows GameData.RAIN_ARROWS, every other shot one.
+static func ammo_cost(id: String) -> int:
+	return GameData.RAIN_ARROWS if id == "rain_of_arrows" else 1
+
+
+## Why the weapon in the hand at work cannot shoot now ("" = it can, or needs no ammunition): no quiver, the wrong one,
+## or every shot of the battle gone ("cost": how many the shot needs).
+func ammo_reason(u: BattleUnit, cost := 1) -> String:
+	if u.data.ammo_needed() == "":
+		return ""
+	var why := u.data.ammo_block_reason()
+	if why != "":
+		return why
+	var left := shots_left(u)
+	if left <= 0:
+		return tr("Out of %s: all %d shot this battle. The quiver is full again after it.") % [GameData.ammo_word(u.data.ammo_needed()), u.data.ammo_shots()]
+	if left < cost:
+		return tr("Needs %d %s, %d left.") % [cost, GameData.ammo_word(u.data.ammo_needed()), left]
+	return ""
+
+
+## Why the action cannot shoot for want of ammunition, from whichever hand it comes ("" = it can, or needs none).
+func action_ammo_reason(u: BattleUnit, id: String) -> String:
+	if not _shoots(id):
+		return ""
+	var was_hand := u.data.hold(id)
+	var why := ammo_reason(u, ammo_cost(id))
+	u.data.hand = was_hand
+	return why
+
+
+## Spends the shots of an action ("id": "" for the plain blow) of the hand at work, if its weapon needs any.
+func _spend_ammo(u: BattleUnit, id := "") -> void:
+	if u.data.ammo_needed() != "":
+		u.shots += ammo_cost(id)
 
 
 ## +10% melee hit chance for each other ally next to the target (+20% for one with Battle sense).
@@ -2838,7 +2891,7 @@ func strike_plan(attacker: BattleUnit, target: BattleUnit) -> Dictionary:
 	if target == null or not target.is_alive() or attacker.team == target.team or attacker.is_fleeing() or not may_strike(attacker, target):
 		return {}
 	var ap_cost := attacker.data.attack_ap()
-	if attacker.ap < ap_cost or not can_afford(attacker, blow_fatigue(attacker)):
+	if attacker.ap < ap_cost or not can_afford(attacker, blow_fatigue(attacker)) or ammo_reason(attacker) != "":  # step 23h-2
 		return {}
 	if reaches(attacker, target.cell, attacker.cell):
 		return {"path": [], "cell": attacker.cell, "ap_left": attacker.ap - ap_cost,
@@ -3085,6 +3138,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 
 func perform_attack(attacker: BattleUnit, target: BattleUnit) -> void:
 	attacker.ap -= attacker.data.attack_ap()
+	_spend_ammo(attacker)  # step 23h-2
 	var cost := blow_fatigue(attacker)
 	_spend_fatigue(attacker, cost)  # step 19c
 	_begin_attack(attacker)  # step 18f
@@ -4079,6 +4133,9 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 		return tr("%s called them out: they can strike nobody else this turn.") % caller_of(u).data.display_name
 	if u.ap < ability_ap(u, id):
 		return tr("Not enough AP (needs %d).") % ability_ap(u, id)
+	var no_ammo := action_ammo_reason(u, id)  # step 23h-2: a shot with the weapon needs its ammunition
+	if no_ammo != "":
+		return no_ammo
 	var tiring := action_fatigue(u, id)
 	if not can_afford(u, tiring):
 		return tr("Too tired: %d fatigue needed, %d left.") % [tiring, u.fatigue_left()]
@@ -4208,6 +4265,10 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 	var strikes: bool = ["attack", "around", "area"].has(str(a["kind"])) and not a.get("sure", false)
 	if strikes:
 		_begin_attack(u)  # step 18f
+	if _shoots(id):  # step 23h-2
+		var was_hand := u.data.hold(id)
+		_spend_ammo(u, id)
+		u.data.hand = was_hand
 	if a.get("once", false) or a.has("uses"):
 		u.spent.append(id)
 	if a.has("cooldown"):

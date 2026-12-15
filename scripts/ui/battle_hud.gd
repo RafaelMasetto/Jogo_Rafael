@@ -281,6 +281,9 @@ func show_unit(u: BattleUnit) -> void:
 	_weapon_label.text = tr("%s  —  damage %d-%d, %d AP") % [GameData.item_name(d.gear("right_hand")), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()]
 	_weapon_desc.text = GameData.item_desc(d.gear("right_hand"))
 	_weapon_label.tooltip_text = weapon_tip(u)  # step 21d
+	if d.ammo_needed() != "":  # step 23h-2: the shots left, or why there are none
+		_weapon_label.text += "  ·  " + ammo_text(u)
+		_weapon_label.tooltip_text += "\n" + ammo_tip(u)
 	if d.worn_out("right_hand"):  # step 20a-2
 		_weapon_desc.text = tr("Worn out: %d%% less damage until it is mended.") % roundi(100 * (1.0 - GameData.WORN_WEAPON_DAMAGE)) \
 			+ ("\n" + _weapon_desc.text if _weapon_desc.text != "" else "")
@@ -320,6 +323,23 @@ func show_unit(u: BattleUnit) -> void:
 	_injury_label.text = "\n".join(hurt_lines)
 	_injury_label.tooltip_text = injuries_tip() + ("\n\n" + scars_tip() if not d.scars.is_empty() else "")  # step 20c
 	_injury_label.mouse_filter = Control.MOUSE_FILTER_PASS
+
+
+## Step 23h-2: "arrows 8 / 12" (the shots left this battle), or "no arrows".
+static func ammo_text(u: BattleUnit) -> String:
+	var d := u.data
+	if d.ammo_shots() <= 0:
+		return Loc.t("no %s") % GameData.ammo_word(d.ammo_needed())
+	return "%s %d / %d" % [GameData.ammo_word(d.ammo_needed()), maxi(0, d.ammo_shots() - u.shots), d.ammo_shots()]
+
+
+## Step 23h-2: where the shots come from, and what happens when they run out.
+static func ammo_tip(u: BattleUnit) -> String:
+	var d := u.data
+	if d.ammo_shots() <= 0:
+		return d.ammo_block_reason()
+	return Loc.t("%s: %d shots a battle, %d shot so far. Each shot or Aimed shot takes one, a Rain of arrows %d; out of them, the weapon cannot shoot until the battle is over, and the quiver is full again after it.") \
+		% [GameData.item_name(d.gear("usable")), d.ammo_shots(), u.shots, GameData.RAIN_ARROWS]
 
 
 ## Step 21d: a stat's tooltip on the panel and the sheet, by its key (_stat_entries): its number and where it comes from

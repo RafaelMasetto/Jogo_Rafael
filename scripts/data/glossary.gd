@@ -31,7 +31,7 @@ const TERMS := {
 	"scar": {"name": "Scarred for good", "lines": ["Scarred for good: a lasting injury never heals, and its penalty stays. It comes to about one in %d of the fallen who are rescued alive, in place of a passing injury, and very rarely from a blow that takes half of full Health or more. It lowers the mood when it happens; a scarred recruit asks a quarter less to join, for each scar."]},
 	# Step 23h-1.
 	"bag": {"name": "Bag", "lines": ["Bag: up to %d items of any kind a fighter carries besides what they wear, each as worn as it was put in. Outside a fight anything in it can be swapped with what they wear, for nothing; in battle only a weapon, a shield or the usable item, for %d AP (the Bag action)."]},
-	"usable": {"name": "Usable item", "lines": ["Usable item: a slot for something carried to be used in battle. Taken off, it goes to the stash or the bag like any other piece."]},
+	"usable": {"name": "Usable item", "lines": ["Usable item: a slot for something carried to be used in battle: a quiver of arrows for a bow, a case of bolts for a crossbow. A bow or a crossbow shoots nothing without its own there, and only as many shots a battle as it holds; it is full again after the battle. Every market sells them."]},
 }
 
 

@@ -241,6 +241,7 @@ static func _dress(m: Combatant, src: Dictionary, rng: RandomNumberGenerator, se
 	# The winged swap heavy armor for leather, so they can fly.
 	if m.has_trait("flight") and int(GameData.item(m.gear("chest")).get("fatigue", 0)) > GameData.FLIGHT_MAX_ARMOR_FATIGUE:
 		m.set_gear("chest", "leather_armor")
+	m.supply_ammo()  # step 23h-2: every bow and crossbow comes with its quiver
 
 
 ## Names are written in the language being played when they are made, and stay so. "nameless_title": what
@@ -271,6 +272,39 @@ static func _pick(list: Array, rng: RandomNumberGenerator) -> String:
 
 func weapon() -> Dictionary:
 	return GameData.WEAPONS[gear(hand if hand != "" else "right_hand")]
+
+
+# --- ammunition (step 23h-2)
+
+## The ammunition the weapon in the hand at work needs ("arrow", "bolt"), "" for one that needs none.
+func ammo_needed() -> String:
+	return GameData.ammo_needed(gear(hand if hand != "" else "right_hand"))
+
+
+## The shots a battle their usable item gives for the weapon in the hand at work: 0 with no quiver, or the wrong one.
+func ammo_shots() -> int:
+	var need := ammo_needed()
+	return GameData.item_shots(gear("usable")) if need != "" and GameData.item_ammo(gear("usable")) == need else 0
+
+
+## Why the weapon in the hand at work cannot shoot at all, whatever is left: no quiver, or one of the wrong kind ("" =
+## it can, or needs none).
+func ammo_block_reason() -> String:
+	var need := ammo_needed()
+	if need == "" or ammo_shots() > 0:
+		return ""
+	var held := GameData.item_ammo(gear("usable"))
+	if held != "":
+		return Loc.t("Their %s are no use to a %s: it needs %s in the usable-item slot.") % [GameData.ammo_word(held), GameData.item_name(gear(hand if hand != "" else "right_hand")).to_lower(), GameData.ammo_word(need)]
+	return Loc.t("No %s: a %s shoots nothing without them in the usable-item slot.") % [GameData.ammo_word(need), GameData.item_name(gear(hand if hand != "" else "right_hand")).to_lower()]
+
+
+## Gives whoever holds a bow or a crossbow and has an empty usable-item slot the plain quiver for it (kits, recruits and
+## the saves from before step 23h-2).
+func supply_ammo() -> void:
+	var need := GameData.ammo_needed(gear("right_hand"))
+	if need != "" and has_slot("usable") and gear("usable") == "":
+		set_gear("usable", str(GameData.BASIC_AMMO[need]))
 
 
 # --- a weapon in each hand (step 18d)
@@ -1132,6 +1166,7 @@ func upgrade_gear(rng: RandomNumberGenerator, chance: float) -> void:
 			set_gear(slot, GameData.UPGRADES[current])
 	if is_two_handed():
 		set_gear("left_hand", "")
+	supply_ammo()  # step 23h-2
 	# The strongest warbands: now and then one carries a bronze medallion.
 	if chance >= MEDALLION_MIN_CHANCE and maker == "" and has_slot("accessory") and gear("accessory") == "" \
 			and rng.randf() < chance * MEDALLION_SHARE:

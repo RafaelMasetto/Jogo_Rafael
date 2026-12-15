@@ -1280,6 +1280,9 @@ static func item_texture(id: String) -> Texture2D:
 		# Without its icon (step 8d; Pixel Engine drew the three of 2026-12-13): a small drawn picture.
 		_cache[key] = ImageTexture.create_from_image(accessory_image(str(GameData.item(id).get("look", ""))))
 		return _cache[key]
+	if GameData.item_slot(id) == "usable":  # step 23h-2: a quiver or a bolt case, drawn until it has art
+		_cache[key] = ImageTexture.create_from_image(quiver_image(str(GameData.item(id).get("look", "")), int(GameData.item(id).get("shots", 0)) > 12))
+		return _cache[key]
 	var pal := _character_palette()
 	pal["c"] = Color("8a8274")
 	pal["C"] = Color("666056")
@@ -1354,6 +1357,45 @@ static func accessory_image(look: String) -> Image:
 							var light := (centre.x - x + centre.y - y) / 6.0
 							img.set_pixel(x, y, outline if d > 2.8 else Color("b07a3a").lightened(clampf(light, 0.0, 1.0) * 0.4).darkened(clampf(-light, 0.0, 1.0) * 0.35))
 				img.set_pixel(6, 9, Color("6e4a22"))
+	return img
+
+
+## Step 23h-2: a quiver's icon until it has art, 13x13: "quiver" (a leather tube, fletchings out of the top) or
+## "bolt_case" (a square case, bolt heads out of the top); "great": fuller, with a brass band. Dark outline, lit from the
+## upper left, like the accessories.
+static func quiver_image(look: String, great := false) -> Image:
+	var img := Image.create(13, 13, false, Image.FORMAT_RGBA8)
+	var outline := Color("1c1512")
+	var leather := Color("7a4e2c")
+	var dark := Color("54331c")
+	var band := Color("c09a48") if great else Color("3a2a1c")
+	if look == "bolt_case":
+		for y in range(4, 13):  # the case
+			for x in range(2, 11):
+				var edge := x == 2 or x == 10 or y == 4 or y == 12
+				img.set_pixel(x, y, outline if edge else (Color("6a5a4a") if x < 6 else Color("4a3e34")))
+		for x in range(3, 10):
+			img.set_pixel(x, 7, band)
+		var heads := [3, 5, 7, 9] if great else [4, 6, 8]
+		for x in heads:  # square bolt heads
+			img.set_pixel(x, 3, Color("9aa0a8"))
+			img.set_pixel(x, 2, outline)
+		return img
+	var shafts := [4, 6, 8] if great else [5, 7]
+	for x in shafts:  # the arrows out of the mouth: red and white fletchings over a shaft
+		img.set_pixel(x, 0, Color("c8402c"))
+		img.set_pixel(x, 1, Color("e8e0c8"))
+		img.set_pixel(x, 2, Color("c8402c"))
+		img.set_pixel(x, 3, Color("a07a4a"))
+	for y in range(4, 13):  # the tube, upright
+		for x in range(3, 10):
+			var edge := x == 3 or x == 9 or y == 12
+			var fill := Color("a8744a") if x <= 5 else (leather if x <= 7 else dark)
+			img.set_pixel(x, y, outline if edge else fill)
+	for x in range(3, 10):  # the rim and a band
+		img.set_pixel(x, 4, outline)
+		if x > 3 and x < 9:
+			img.set_pixel(x, 8, band if great else Color("4a2e18"))
 	return img
 
 

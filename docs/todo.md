@@ -49,9 +49,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   people roams from its day (spiders 6, goblins 12, the undead 18, orcs 24, all in Hard times), day one's warbands are
   rabble and small packs. Worth a look in play: a new campaign's first month. **23h-1 is done too** (save version 46): the
   bag (3 items, swapped for nothing outside a fight, for 3 AP in one: only weapons, shields and the usable item) and the
-  usable-item slot, empty until the quivers. Worth a look in play: the Bag window, and whether 3 AP is right. **Next:
-  23h-2**, quivers (the owner, 2026-12-15: step 23h, many kinds of fighters and the gear to arm them: bag, quivers, thrown
-  weapons, then each people's variety). Then 23e-4, a dire wolf alpha and a
+  usable-item slot. Worth a look in play: the Bag window, and whether 3 AP is right. **23h-2 is done too** (save version 47):
+  quivers; a bow or crossbow shoots only with its arrows or bolts in the usable slot, 12 or 10 shots a battle (20 or 16 for
+  the great ones). Worth a look in play: whether archers run dry in long fights (an archer out of arrows stands idle: the
+  kits carry no spare weapon until 23h-3), and the shots per quiver. **Next: 23h-3**, thrown weapons (the owner,
+  2026-12-15: step 23h, many kinds of fighters and the gear to arm them: bag, quivers, thrown weapons, then each people's
+  variety). Then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -264,6 +267,23 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23h-2: quivers** (2026-12-15, save version 47). The owner: "we must also add arrows and bolts quivers to the game.
+  In order for a unit to be able to shoot a bow or a crossbow, they need the ammo equipped in the 'Usable item' slot":
+  - Four usable items: quiver of arrows (12 shots a battle, 30 gold), great quiver (20, 110), case of bolts (10, 40), great
+    bolt case (16, 130); `"ammo"` and `"shots"` in `GameData.ARMORS`, `AMMO_FOR_FAMILY` (bow: arrows, crossbow: bolts).
+  - In battle (`Battle.ammo_reason`, `action_ammo_reason`, `shots_left`, `BattleUnit.shots`): no shot without the right
+    ammunition, nor once a battle's shots are spent; a shot or an Aimed shot takes one, a Rain of arrows three. The
+    buttons are greyed (not just noted) and say why; `can_attack` and the AI's `strike_plan` refuse too. The side panel's
+    weapon line counts them, its tooltip says where they come from. The quiver is full again after the battle.
+  - Every kit and recruit born with a bow or a crossbow carries the plain one, upgraded or not (`Combatant.supply_ammo`, in
+    `_dress` and `upgrade_gear`); an older save's archers (and those away) get it as it loads.
+  - Every market sells the plain ones, cities and castles the great ones too, appended outside the dice so a seeded market
+    rolls as before. Not loot (they would crowd it).
+  - The Company screen shows a bow or crossbow with nothing to shoot in red; the usable item's glossary line explains the
+    quivers. Their icons are drawn in code (`PixelArt.quiver_image`) until they have art; the figures don't wear them.
+  - Tests: progression (the items, what each weapon needs, every archer kit and recruit armed, the reasons, the market,
+    the sheet's warning), combat (no shot without or with the wrong ones, spent, a Rain's three, the AI's plan), battle
+    input (a real shot spends one, the side panel counts it). The older tests that hand out bows give them their quivers.
 - **Step 23h-1: the bag and the usable-item slot** (2026-12-15, save version 46). The owner: "We need to add a 'bag' slot,
   and also a 'usable item' slot. In the bag, a unit can have anything, like a second shield, other weapon, more usable
   items. Change anything in the bag with an equipped item costs AP":
@@ -2521,7 +2541,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
         item come out of the bag): two new slots for everyone (a new save version; old saves load with
         them empty); the bag holds a few items of any kind; in battle, swapping an item of the bag with one worn or held
         costs AP (an action on the bar, with its tooltip); the Company screen, the stash and the market show both;
-      - **23h-2. Quivers**: arrows and bolts, in the usable-item slot; no bow nor crossbow shoots without its own (the
+      - ~~**23h-2. Quivers**~~ Done (see *Done*): arrows and bolts, in the usable-item slot; no bow nor crossbow shoots without its own (the
         tooltip says why); markets sell them; every archer kit and every recruit with a bow or crossbow gets one; how many
         shots a quiver holds in a battle, then refilled after it;
       - **23h-3. Thrown weapons**: held in the left hand to be thrown (a Throw action, a few throws a battle, the main

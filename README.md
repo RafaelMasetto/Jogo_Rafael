@@ -333,7 +333,7 @@ or just open `project.godot` in an installed Godot 4.7.
   shot's and Point blank's pictures (`"icon"` in `GameData.SKILL_BRANCHES`) until their own are painted.
 - **Gear**: each mercenary has **eight slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet**, an **accessory** and, since step 23h-1, a
-  **usable item** (empty until the quivers of 23h-2; its row's tooltip says what it is for). The armor points of
+  **usable item** (the quivers, below; its row's tooltip says what it is for). The armor points of
   every piece add up into a second layer of health that blows wear down (step 20a-1, below the weapons' table). Every piece but the accessories, weapons and shields
   too, has a **fatigue** (step 19b, it was *weight*): together they take that much off the wearer's **fatigue pool**
   (see *Endurance*). The gear no longer lowers Initiative.
@@ -369,6 +369,16 @@ or just open `project.godot` in an installed Godot 4.7.
   picked attack goes back to the plain blow if it left with the weapon. The bag's items mend on the road and at the smith,
   go to the stash with one who leaves for good, and are not for sale until put back in the stash (the market says how
   many the bags hold). The battle sheet lists the bag; its line and the Company screen's explain it (`Glossary`, "bag").
+- **Quivers** (step 23h-2): a bow shoots only with arrows, a crossbow only with bolts, in the usable-item slot
+  (`GameData.AMMO_FOR_FAMILY`). A **quiver of arrows** holds 12 shots a battle, a **great quiver** 20, a **case of bolts**
+  10, a **great bolt case** 16; every shot and Aimed shot takes one, a Rain of arrows 3 (`GameData.RAIN_ARROWS`). Out of
+  them, or with none (or the wrong ones), the weapon's actions are greyed out and say why, the AI plans no shot, and the
+  side panel's weapon line counts what is left ("arrows 8 / 12", or "no arrows", its tooltip saying where they come
+  from); the quiver is full again after the battle (`BattleUnit.shots`). Every kit and recruit born with a bow or a
+  crossbow carries the plain one (`Combatant.supply_ammo`), and so do the company's archers of an older save. Every market
+  sells the plain ones, cities and castles the great ones too, outside the market's dice (`Town.refresh_market`); they
+  are not loot. On the Company screen a bow or crossbow with nothing to shoot shows in red. Their icons are drawn in code
+  (`PixelArt.quiver_image`) until they have art; the figures don't show them.
 - **Loot**: besides gold, defeated enemies sometimes leave weapons, armor, helmets, shields, leggings and boots
   (never anyone's basic trousers or boots), and accessories. Medium and strong warbands sometimes show up with better gear,
   leggings and boots included (and leave it behind).
@@ -957,6 +967,8 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 47 (step 23h-2): bows and crossbows need their quivers; the company's archers of an older save (and those away)
+  get the plain one as it loads.
 - Version 46 (step 23h-1): each fighter's bag (`"bag"`: `[{"id", "lost"}]`) and the eighth slot, the usable item; older
   saves load with both empty.
 - Version 45 (step 23c): the named pieces found in the campaign (`found_uniques`); older saves have found none.
@@ -1513,7 +1525,9 @@ tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolle
                               sources named, the gear compared, on the screen), the gear's fatigue and the fatigue pool (Broad back, flight, item
                               texts, the oldest saves' Initiative; fatigue in battle is in the combat and battle
                               input tests), gear (the eight slots, the bag (23h-1: its size, swaps and their
-                              wear, two-handed weapons, the save, mending, the Company screen's buttons), bodies, legs and feet,
+                              wear, two-handed weapons, the save, mending, the Company screen's buttons), the quivers
+                              (23h-2: what each weapon needs, every archer kit and recruit armed, the reasons, the
+                              market's), bodies, legs and feet,
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
                               figures (every look, armor and helmet shows, breathing, the animations: every layer
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the
@@ -1553,6 +1567,7 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               fury up to +6, Too stubborn to fall once a battle)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the Bag action and its window (step 23h-1: armor greyed, a swap's AP and fatigue, Esc),
+                              a real shot spending an arrow and the side panel's count (23h-2),
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
                               blow, it stays picked), what a hit leaves (a daze, a hooked shield, a shove) and a

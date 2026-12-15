@@ -37,6 +37,7 @@ func _ready() -> void:
 	_test_battle_lanes()
 	_test_actions()
 	_test_fatigue()
+	_test_ammo()
 	_test_fatigue_ai_and_skills()
 	_test_fatigue_tally()
 	_test_two_sided_traits()
@@ -1415,6 +1416,39 @@ func _test_sheet_b_poses(b: Battle) -> void:
 		_check(bool(GameData.ACTIONS[id].get("throws_back", false)), "%s throws its target back" % id)
 
 
+## Step 23h-2: a bow shoots only with arrows: none, the wrong ones, every shot spent, a Rain of arrows' three; the AI's plan;
+## a sword never cares.
+func _test_ammo() -> void:
+	var b := _make_battle()
+	var us := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(2, 3))
+	us.data.set_gear("left_hand", "")
+	us.data.set_gear("right_hand", "bow")
+	us.data.set_gear("usable", "")
+	us.max_fatigue = 200
+	us.ap = us.data.max_ap
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(6, 3))
+	var shoot: String = GameData.item_actions("bow")[0]
+	_check(not b.can_attack(us, foe, us.cell) and b.ability_block_reason(us, shoot).contains("No arrows") and b.strike_plan(us, foe).is_empty(),
+		"no quiver: no shot, the button says why, and no plan to shoot")
+	us.data.set_gear("usable", "bolt_case")
+	_check(not b.can_attack(us, foe, us.cell) and b.ability_block_reason(us, shoot).contains("no use"), "bolts: still no shot")
+	us.data.set_gear("usable", "arrow_quiver")
+	_check(b.can_attack(us, foe, us.cell) and b.ability_block_reason(us, shoot) == "" and b.shots_left(us) == 12, "a quiver: 12 shots")
+	b._spend_ammo(us, shoot)
+	_check(us.shots == 1 and b.shots_left(us) == 11, "a shot takes one")
+	us.shots = 10
+	us.data.skills = ["rain_of_arrows"]
+	_check(Battle.ammo_cost("rain_of_arrows") == GameData.RAIN_ARROWS and b.ability_block_reason(us, "rain_of_arrows").contains("Needs 3"),
+		"a Rain of arrows needs %d, and two are not enough" % GameData.RAIN_ARROWS)
+	us.shots = 12
+	_check(not b.can_attack(us, foe, us.cell) and b.ability_block_reason(us, shoot).contains("Out of arrows"), "every shot spent: out of arrows")
+	_check(b.action_ammo_reason(us, shoot) != "" and b.action_ammo_reason(us, "rain_of_arrows") != "", "the ammo's reason, by action")
+	us.data.set_gear("right_hand", "sword")
+	_check(b.ammo_reason(us) == "" and b.action_ammo_reason(us, "slash") == "", "a sword needs no arrows")
+	us.shots = 0
+	us.data.skills = []
+
+
 ## Step 19c: fatigue in battle: what steps and actions cost, what can no longer be afforded (and why), exhaustion,
 ## the walk kept short for the blow, Initiative, the undead, the AI's breath, and the sheet's numbers.
 func _test_fatigue() -> void:
@@ -2344,6 +2378,8 @@ func _armed(b: Battle, team: int, cell: Vector2i, weapon_id: String, skills: Arr
 	u.data.set_gear("chest", "")
 	u.data.set_gear("head", "")
 	u.data.set_gear("right_hand", weapon_id)
+	u.data.set_gear("usable", "")
+	u.data.supply_ammo()  # step 23h-2: a bow or a crossbow comes with its quiver
 	u.data.skills = skills.duplicate()
 	u.ap = u.data.max_ap
 	return u

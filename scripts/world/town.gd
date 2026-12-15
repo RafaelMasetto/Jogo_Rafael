@@ -124,6 +124,8 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 	for id in GameData.WEAPONS.keys() + GameData.ARMORS.keys():
 		if GameData.is_natural(id) or GameData.is_loot_only(id) or GameData.is_basic(id):
 			continue  # beasts' fangs, faction gear and everyone's basic clothes never show up in a market
+		if GameData.item_ammo(id) != "":
+			continue  # step 23h-2: quivers are always on sale, outside the dice (below)
 		var price := int(GameData.item(id)["price"])
 		var w := 4 if price <= 120 else (2 if price <= 300 else 1)
 		if GameData.is_late(id):
@@ -162,6 +164,10 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 			if roll <= 0:
 				market.append(catalog[j])
 				break
+	# Step 23h-2: every market sells arrows and bolts; cities and castles the great quivers too.
+	market.append_array(GameData.BASIC_AMMO.values())
+	if kind == "city" or kind == "castle":
+		market.append_array(["great_quiver", "great_bolt_case"])
 	market_day = day
 
 

@@ -90,7 +90,9 @@ extends RefCounted
 ## build must not drop the named pieces a company carries.
 ## v46: the bag and the usable item (step 23h-1): each fighter's "bag" ([{"id", "lost"}]) and an eighth slot, "usable", in
 ## "equipment"; older saves load with both empty, and an older build would drop what the bags hold.
-const SAVE_VERSION := 46
+## v47: quivers (step 23h-2): a bow or a crossbow shoots only with its arrows or bolts in the usable slot; the company's
+## archers of an older save get the plain quiver as it loads (Game.apply_save_dict).
+const SAVE_VERSION := 47
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

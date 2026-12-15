@@ -1066,7 +1066,23 @@ const ARMORS := {
 		"bonus": {"resolve": 22}, "look": "amulet"},
 	"gilded_ring": {"slot": "accessory", "name": "Gilded ring", "armor": 0, "price": 440, "rare": true, "late": true,
 		"bonus": {"initiative": 15, "resolve": 5}, "look": "ring"},
+	# Step 23h-2: the quivers, in the usable-item slot. "ammo": what they hold (a bow needs arrows, a crossbow bolts:
+	# AMMO_FOR_FAMILY); "shots": how many a battle, all back after it (picked up, fletched anew). Every market has the plain
+	# ones (Town.refresh_market); the great ones come by the dice like any piece.
+	"arrow_quiver": {"slot": "usable", "name": "Quiver of arrows", "armor": 0, "fatigue": 1, "price": 30, "ammo": "arrow", "shots": 12, "look": "quiver",
+		"desc": "Goose-fletched arrows in a leather quiver at the hip. A bow shoots none without it."},
+	"great_quiver": {"slot": "usable", "name": "Great quiver", "armor": 0, "fatigue": 2, "price": 110, "ammo": "arrow", "shots": 20, "look": "quiver",
+		"desc": "A deep quiver of war arrows, enough for a long fight."},
+	"bolt_case": {"slot": "usable", "name": "Case of bolts", "armor": 0, "fatigue": 1, "price": 40, "ammo": "bolt", "shots": 10, "look": "bolt_case",
+		"desc": "Square-headed bolts in a hard case. A crossbow shoots none without it."},
+	"great_bolt_case": {"slot": "usable", "name": "Great bolt case", "armor": 0, "fatigue": 2, "price": 130, "ammo": "bolt", "shots": 16, "look": "bolt_case",
+		"desc": "A deep case of bolts, enough for a long fight."},
 }
+## Step 23h-2: the ammunition each kind of shooting weapon needs in the usable-item slot, and the plain quiver each is given.
+const AMMO_FOR_FAMILY := {"bow": "arrow", "crossbow": "bolt"}
+const BASIC_AMMO := {"arrow": "arrow_quiver", "bolt": "bolt_case"}
+## Step 23h-2: what a Rain of arrows looses (the other shots one each: Battle.ammo_cost).
+const RAIN_ARROWS := 3
 ## The stats an item "bonus" may raise.
 const BONUS_STATS := ["resolve", "initiative"]
 
@@ -3243,6 +3259,8 @@ static func item_summary(id: String) -> String:
 		return ""
 	if a["slot"] == "accessory":
 		return bonus_text(id)
+	if a["slot"] == "usable" and a.has("ammo"):  # step 23h-2
+		return Loc.t("%s, %d shots a battle, fatigue %d") % [ammo_word(str(a["ammo"])), int(a["shots"]), int(a.get("fatigue", 0))]
 	if a["slot"] == "left_hand":
 		return Loc.t("defense +%d, ranged +%d, fatigue %d") % [a["defense"], a["ranged_defense"], int(a.get("fatigue", 0))] + _actions_text(id)
 	var text := Loc.t("armor %d, fatigue %d") % [a["armor"], int(a.get("fatigue", 0))]
@@ -3251,6 +3269,25 @@ static func item_summary(id: String) -> String:
 	if a.has("type"):
 		text = {"light": Loc.t("light armor"), "medium": Loc.t("medium armor"), "heavy": Loc.t("heavy armor")}.get(a["type"], "") + ", " + text
 	return text
+
+
+## Step 23h-2: the ammunition a weapon needs ("arrow", "bolt"), "" for one that needs none.
+static func ammo_needed(weapon_id: String) -> String:
+	return str(AMMO_FOR_FAMILY.get(str(WEAPONS.get(weapon_id, {}).get("family", "")), ""))
+
+
+## Step 23h-2: what a usable item holds ("arrow", "bolt"; "" for none) and how many shots a battle.
+static func item_ammo(id: String) -> String:
+	return str(item(id).get("ammo", ""))
+
+
+static func item_shots(id: String) -> int:
+	return int(item(id).get("shots", 0))
+
+
+## "arrows" or "bolts", in the language played.
+static func ammo_word(ammo: String) -> String:
+	return {"arrow": Loc.t("arrows"), "bolt": Loc.t("bolts")}.get(ammo, "")
 
 
 ## Step 20b: the kind of damage a weapon does: its own "kind", or its type's (WEAPON_KINDS).
@@ -3513,6 +3550,8 @@ static func item_numbers(id: String, slot: String) -> Array:
 	if slot == "left_hand":
 		return [[Loc.t("defense"), int(it.get("defense", 0))], [Loc.t("ranged defense"), int(it.get("ranged_defense", 0))],
 			[Loc.t("fatigue"), int(it.get("fatigue", 0))]]
+	if slot == "usable":  # step 23h-2
+		return [[Loc.t("shots"), int(it.get("shots", 0))], [Loc.t("fatigue"), int(it.get("fatigue", 0))]]
 	return [[Loc.t("armor"), int(it.get("armor", 0))], [Loc.t("fatigue"), int(it.get("fatigue", 0))]]
 
 

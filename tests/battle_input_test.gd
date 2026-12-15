@@ -31,6 +31,7 @@ func _ready() -> void:
 	await _test_fatigue()
 	await _test_four_abilities_fit()
 	await _test_bag()
+	await _test_ammo_shot()
 	_test_tooltip_audit()
 	_battle.queue_free()
 	await get_tree().process_frame
@@ -321,6 +322,7 @@ func _test_third_actions() -> void:
 	us.song = 0
 	# Crossbow: the bolt goes on.
 	us.data.set_gear("right_hand", "crossbow")
+	us.data.set_gear("usable", "bolt_case")  # step 23h-2
 	us.data.skills = ["bolt_through"]
 	_place(other, Vector2i(6, 2))
 	var back: BattleUnit = foes[2]
@@ -331,6 +333,8 @@ func _test_third_actions() -> void:
 	_check(int(us.cooldowns.get("bolt_through", 0)) == 2, "and the crossbow waits")
 	# Bow: the rain, picked with its key, asks about the friend under it, then falls on everyone there.
 	us.data.set_gear("right_hand", "bow")
+	us.data.set_gear("usable", "arrow_quiver")
+	us.shots = 0
 	us.data.skills = ["rain_of_arrows"]
 	us.cooldowns = {}
 	us.ap = us.data.max_ap
@@ -813,6 +817,8 @@ func _test_origin_skills(us: BattleUnit) -> void:
 	us.data.set_gear("right_hand", "sword")
 	# A shot, then two free tiles.
 	us.data.set_gear("right_hand", "bow")
+	us.data.set_gear("usable", "arrow_quiver")  # step 23h-2
+	us.shots = 0
 	us.data.ranged_skill = 300
 	us.data.skills = ["loose_and_run"]
 	us.loosed = false
@@ -946,6 +952,7 @@ func _until_hit(u: BattleUnit, id: String, target: BattleUnit, done: Callable) -
 		u.cooldowns = {}
 		u.ap = u.data.max_ap
 		u.fatigue = 0
+		u.shots = 0  # step 23h-2: a full quiver each try
 		await _battle.use_ability(u, id, target), done)
 
 
@@ -1221,6 +1228,41 @@ func _test_bag() -> void:
 	us.fatigue = 0
 	_battle.current = was_current
 	_battle.state = was_state
+
+
+## Step 23h-2: a real shot spends an arrow, and the side panel counts what is left.
+func _test_ammo_shot() -> void:
+	if _battle.state == Battle.State.ENDED:
+		return
+	var ours: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER and u.is_alive())
+	var foes: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_ENEMY and u.is_alive())
+	if ours.is_empty() or foes.is_empty():
+		_check(false, "fighters on both sides for the shot")
+		return
+	var us: BattleUnit = ours[0]
+	var was_right: String = us.data.gear("right_hand")
+	var was_left: String = us.data.gear("left_hand")
+	var was_usable: String = us.data.gear("usable")
+	us.data.set_gear("left_hand", "")
+	us.data.set_gear("right_hand", "bow")
+	us.data.set_gear("usable", "arrow_quiver")
+	us.shots = 0
+	us.ap = 9
+	us.fatigue = 0
+	await _battle.perform_attack(us, foes[0])
+	_check(us.shots == 1, "a shot spends an arrow (%d)" % us.shots)
+	_battle.hud.show_unit(us)
+	_check(_battle.hud._weapon_label.text.contains("11 / 12") and _battle.hud._weapon_label.tooltip_text.contains("12 shots a battle"),
+		"the side panel counts the arrows left, and says where they come from (%s)" % _battle.hud._weapon_label.text)
+	us.data.set_gear("usable", "")
+	_battle.hud.show_unit(us)
+	_check(_battle.hud._weapon_label.text.contains("no arrows"), "with no quiver it says so")
+	us.data.set_gear("right_hand", was_right)
+	us.data.set_gear("left_hand", was_left)
+	us.data.set_gear("usable", was_usable)
+	us.shots = 0
+	us.refresh_look()
+	us.ap = us.data.max_ap
 
 
 ## A fighter with a mace, a shield and the War cry has four actions (step 17a): their buttons still fit the bottom bar.

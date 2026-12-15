@@ -154,6 +154,8 @@ var picked := ""
 ## Step 19c: the fatigue built up this battle (0 at the start), the most it can take (the pool, Combatant.max_fatigue,
 ## fixed for the battle) and whether it caught its breath this turn (which ended the turn).
 var fatigue := 0
+## Step 23h-2: the arrows or bolts shot this battle (Battle.shots_left); the quiver is full again after it.
+var shots := 0
 var max_fatigue := 1
 var resting := false
 ## Step 19d: whether Second wind (the skill) has given its breath back this battle.

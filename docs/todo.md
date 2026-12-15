@@ -44,6 +44,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
   level 8 or so; whether Hard times on day 30 comes too soon; the stage in the top bar's day tooltip.
+- **A study of historical arms and armour** (the owner's ask, 2026-12-15), to keep adding weapons for every faction and
+  region and new animations for their actions: `docs/arms_and_armor.md` (armour and what beat it, every weapon family and
+  how it was used, the techniques as action ideas, a palette per region, a backlog of about sixty weapons) and
+  `docs/weapon_motions.md` (every motion as a row of six frames for new Gemini actions sheets B to F, which action plays
+  which row, and what a second sheet needs in the code). A menu, nothing decided: to go through with the owner.
 - **Last finished:** step 15e, the rest of the forty (2026-12-10: batch 4's eighteen events, folklore and the rest;
   the game has fifty-two events; no new save version, the last is 28, from 15d); before it 15d, chains.
 - **Also finished:** the owner's bug list of 2026-12-10 (see *Done*, *Fixes*): bows out of the two-handed

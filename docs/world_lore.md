@@ -118,6 +118,9 @@ Each faction has its own equipment and weapons, so a warband reads at a glance. 
 Regional flavors reuse these sets with new pieces where it matters (northern raiders' furs, the Dead Legion's
 rusted legionary armor, tomb kings' gold and linen).
 
+New weapons and armour for each region, faction and race, with how they were really used: `docs/arms_and_armor.md`
+(the study of 2026-12-15; part 6 has a palette per region).
+
 ## Art variants
 
 Rule from the user: **at least 4 different looks for every race and monster, and 8 for the most common ones.**

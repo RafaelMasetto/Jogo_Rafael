@@ -8,6 +8,9 @@ as the set's attack and death clips (`tools/import_figure_actions.gd`). Idle, wa
 Both of the owner's Gemini accounts (Claude in Chrome; set thinking on High in each new chat). The owner: the limits reset
 every few hours.
 
+More sheets (guard and shield, polearms, throws, grappling, war cries), each row frame by frame with the actions that would
+play it: `docs/weapon_motions.md`.
+
 ## Where the sheets go
 
 `art_source/gemini/figures/<set>/`: `actions_bare.png`, then one per thing, named after its layer or weapon:

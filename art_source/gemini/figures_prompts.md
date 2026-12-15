@@ -117,6 +117,18 @@ same rows as the man's; `undead_bearded_axe` in rows 1 and 3) and the five shiel
 - **An edit**: as the woman's ("Add only one thing: the [thing] that he wears in the second attached picture, in every frame,
   following his body as it moves"), the dwarf's bare sheet attached first. For a hair look, "his hair and beard" (the beard
   hangs over the chest and swings with him).
+- **Painted (2026-12-15, the personal account, Hydrogen on High, each kept at the first try)**: `actions_bare` (the same 30
+  poses as the man's, his short build kept), `top-gambeson`, `bottoms-wool-trousers`, `shoes-leather-boots`. Then both
+  accounts were at their limit (the personal one used earlier that day; it said it would reset at 15:33). **Left**: 
+  `head-hood`, the four hair looks, the 24 weapons and the 5 shields (34). The edit prompt used: "Edit the attached sprite
+  sheet (the first picture), a new image, 16:9, keep the background pure white: keep everything exactly as it is, the same
+  30 frames, the same cells, the same dwarf in the same poses pixel for pixel, the same size and position in every cell.
+  Add only one thing: the [thing] that he wears in the second attached picture, in every frame, following his [body / legs
+  / feet / head] as it moves. Change nothing else. Keep the background pure white." For hair: "his hair and beard as in the
+  second attached picture ([its look]), in every frame, following his head as it moves, the beard swinging with him."
+- In the personal account the thinking menu item reads "Nível de pensamento" (the school one, "Nível de raciocínio"); the
+  page script that sets it should look for either. When the account is at its limit, a "Limite atingido" line shows above
+  the prompt box, with the reset time.
 
 Chrome deletes the `.tmp` downloads after a while: copy each in as soon as it is saved, before leaving the chat.
 

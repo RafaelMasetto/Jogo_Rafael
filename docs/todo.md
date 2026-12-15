@@ -25,9 +25,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (`tools/figure_refs.gd` makes a set's references; her bare sheet was painted with the man's as the pose guide); she is
   whole. **25d started** (2026-12-15), the other sets one at a time (the dwarves, elves, winged, orcs, goblins, the
   undead): first **the dwarf man**, 38 sheets (his set has only four worn things and four hair looks). Done: his references
-  (`refs/dwarf_male_*.png`) and his prompts (`art_source/gemini/figures_prompts.md`, *The dwarf man*). **Not done: every
-  sheet**; Claude in Chrome was not connected that session. Next: his bare sheet in Gemini, then the edits, then
-  `tools/import_figure_actions.gd dwarf_male` and a test like the woman's. Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
+  (`refs/dwarf_male_*.png`), his prompts (`art_source/gemini/figures_prompts.md`, *The dwarf man*), his bare actions sheet
+  and three edits (gambeson, wool trousers, leather boots), baked. **Not done: 34 sheets** (the hood, four hair looks, 24
+  weapons, 5 shields), both Gemini accounts being at their limit (the personal one resets at 15:33 on 2026-12-15). Then
+  `tools/import_figure_actions.gd dwarf_male` and a test like the woman's in the progression test. Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
   warband's people are born 3 levels up, not 4; beasts have a second action each (Hamstring, Drag down, Web, Blinding spit)
   and skills of their own (Pack hunter, Venom, Thick hide; the owner's ask, 2026-12-14), and the late packs' beasts are born
   older. **23e-2 is done too** (no new save version): a deadly or legendary pack's beasts are born Elders (harder bites,
@@ -2361,4 +2362,4 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**25c. The human woman**~~ Done (see *Done*): references, bare actions sheet, everything worn, hair, every weapon
       and every shield;
     - **25d and on. The other sets**, one at a time (the dwarves, elves, winged, orcs, goblins, the undead). Started with
-      the dwarf man: references and prompts ready, no sheet painted yet.
+      the dwarf man: his bare sheet and three edits painted, 34 left.

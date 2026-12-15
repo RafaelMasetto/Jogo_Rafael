@@ -48,7 +48,16 @@ const STAGE_NAMES := ["Early days", "Hard times", "Dark times"]
 ## The strengths a new warband rolls from in each stage (one entry picked at random). The first stage keeps the
 ## old rule: Weak or Medium in the first EARLY_EASY_DAYS days, then Medium or Strong.
 const EARLY_EASY_DAYS := 10.0
-const STAGE_BAND_TIERS := [[1, 2], [1, 2, 2, 3], [2, 3, 3, 4, 4, 5]]
+## Step 23g, a young company's world (the owner, 2026-12-15: "Small packs of early beasts only, really rabble like bandits,
+## and then slowly build up"): the first EARLY_EASY_DAYS are rabble and small packs (EARLY_EASY_TIERS), the rest of the
+## early days mostly weak and medium bands.
+const EARLY_EASY_TIERS := [0, 0, 1]
+const STAGE_BAND_TIERS := [[0, 1, 1, 2], [1, 2, 2, 3], [2, 3, 3, 4, 4, 5]]
+## Step 23g: the day each faction's warbands start to roam (their lairs keep their garrisons till then, send no band out and
+## take no contract against them); every faction from Hard times on, whether they come by the days or by Glory.
+const FACTION_OPEN_DAYS := {"bandits": 0.0, "wolves": 0.0, "boars": 0.0, "spiders": 6.0, "goblins": 12.0, "undead": 18.0, "orcs": 24.0}
+## The warbands roaming when the world is made: rabble and small packs (step 23g; were up to Strong).
+const START_BAND_TIERS := [0, 0, 0, 0, 1, 1, 1]
 ## How many tiers a lair's garrison has grown over its kind's own in each stage.
 const STAGE_LAIR_GROWTH := [0, 1, 2]
 
@@ -114,13 +123,16 @@ func generate(rng: RandomNumberGenerator, new_settings: WorldSettings = null) ->
 	next_party_id = 1
 	next_spawn_day = 4.0
 	_place_lairs(rng)
-	# Each lair starts with one weak band out; free bandits and wolf packs fill up the rest.
+	# Each lair whose people roam from the first day starts with one band of rabble out (step 23g: the others wait for their
+	# day); free bandits and wolf packs fill up the rest.
 	for lair in lairs:
-		spawn_party(rng, rng.randi_range(0, 1), lair.faction(), lair)
-	var tiers: Array = [0, 0, 0, 1, 1, 1, 2]
+		rng.randi_range(0, 1)  # the strength it used to roll (kept, so the dice of a seeded world move as before)
+		if faction_open(lair.faction(), 0.0, 0):
+			spawn_party(rng, 0, lair.faction(), lair)
+	var tiers: Array = START_BAND_TIERS.duplicate()
 	var extra := party_target() - tiers.size()
 	for i in extra:
-		tiers.append(i % 3)
+		tiers.append(i % 2)
 	var free := maxi(MIN_FREE_PARTIES, party_target() - parties.size())
 	for i in mini(tiers.size(), free):
 		spawn_party(rng, tiers[i], _free_faction(rng))
@@ -391,6 +403,8 @@ func update_spawns(time_days: float, rng: RandomNumberGenerator, glory := 0) -> 
 			continue
 		if bands_of(lair) >= lair.max_bands():
 			continue
+		if not faction_open(lair.faction(), time_days, glory):
+			continue  # step 23g: its people do not roam yet
 		# Not while the company stands at the door.
 		if Vector2(lair.cell).distance_to(player_pos / TILE) < 6.0:
 			continue
@@ -420,6 +434,17 @@ static func stage(time_days: float, glory: int) -> int:
 	return found
 
 
+## Step 23g: whether a faction's warbands roam on this day (FACTION_OPEN_DAYS), for a company this famous.
+static func faction_open(faction: String, time_days: float, glory: int) -> bool:
+	return time_days >= float(FACTION_OPEN_DAYS.get(faction, 0.0)) or stage(time_days, glory) >= 1
+
+
+## Step 23g: the factions of a list (raiders, road watchers) that roam on this day; ["bandits"] if none.
+static func open_factions(list: Array, time_days: float, glory: int) -> Array:
+	var open := list.filter(func(f): return faction_open(str(f), time_days, glory))
+	return open if not open.is_empty() else ["bandits"]
+
+
 static func stage_name(s: int) -> String:
 	return Loc.t(STAGE_NAMES[clampi(s, 0, STAGE_NAMES.size() - 1)])
 
@@ -428,7 +453,7 @@ static func stage_name(s: int) -> String:
 static func stage_tip(time_days: float, glory: int) -> String:
 	var s := stage(time_days, glory)
 	var lines: Array = [Loc.t("The land's danger: %s.") % stage_name(s)]
-	lines.append(Loc.t("Early days: weak to strong warbands roam. Hard times: strong and very strong ones too, and the lairs' garrisons grow. Dark times: deadly and legendary warbands, led by robber barons, warchiefs, overseers and barrow kings."))
+	lines.append(Loc.t("Early days: rabble bandits and small packs of beasts at first, then weak to strong warbands; spiders roam from day 6, goblins from day 12, the undead from day 18 and orcs from day 24 (their lairs send nobody out before). Hard times: strong and very strong ones too, and the lairs' garrisons grow. Dark times: deadly and legendary warbands, led by robber barons, warchiefs, overseers and barrow kings."))
 	if s + 1 < STAGE_DAYS.size():
 		lines.append(Loc.t("%s come on day %d, or sooner when the company is %s.") % [stage_name(s + 1), int(STAGE_DAYS[s + 1]), Loc.t(Glory.TIERS[int(STAGE_GLORY[s + 1])][1])])
 	return "\n".join(lines)
@@ -437,7 +462,7 @@ static func stage_tip(time_days: float, glory: int) -> String:
 ## The strength of a new warband in this stage.
 static func band_tier(s: int, time_days: float, rng: RandomNumberGenerator) -> int:
 	if s == 0 and time_days < EARLY_EASY_DAYS:
-		return rng.randi_range(0, 1)
+		return int(EARLY_EASY_TIERS[rng.randi() % EARLY_EASY_TIERS.size()])  # step 23g: mostly rabble
 	var choices: Array = STAGE_BAND_TIERS[clampi(s, 0, STAGE_BAND_TIERS.size() - 1)]
 	return int(choices[rng.randi() % choices.size()])
 

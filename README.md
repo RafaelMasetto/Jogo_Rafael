@@ -807,10 +807,19 @@ often (`Battle.GEAR_UPGRADE_CHANCE`: none, 20%, 40%, 60%, 75%, 90%).
 **The campaign's three stages** (step 23a, `WorldState.stage`): *Early days*, *Hard times* and *Dark times*. A stage
 comes with the days or with the company's Glory, whichever is first: Hard times from day 30 or *Known on the roads*, Dark
 times from day 70 or *Sung in the halls*. New warbands are rolled from the stage's strengths (`STAGE_BAND_TIERS`: the
-early days keep the old rule, weak or medium for ten days, then medium or strong; Hard times medium to very strong; Dark
+early days rabble and weak bands for ten days, mostly rabble (`EARLY_EASY_TIERS`), then mostly weak and medium, now and
+then strong (step 23g); Hard times medium to very strong; Dark
 times strong to legendary, mostly very strong and deadly), and every lair's garrison grows a strength in Hard times and
 another in Dark times (`STAGE_LAIR_GROWTH`; rolled again, never while the company stands at its door; a lair's bands stay
 a strength below it). The top bar's day says on hover which stage it is, what it brings and when the next comes.
+
+**A young company's world** (step 23g; the owner: "Early companies should be really limited on what they actually can
+face. Small packs of early beasts only, really rabble like bandits, and then slowly build up"). The world starts with
+rabble and small packs only (`START_BAND_TIERS`, strengths 0 and 1), and each people starts to roam on its day
+(`FACTION_OPEN_DAYS`): bandits, wolves and boars from the first, spiders from day 6, goblins from day 12, the undead from
+day 18 and orcs from day 24, or all of them once Hard times come (by the days or by Glory; `WorldState.faction_open`).
+Till then their lairs are there with their garrisons but send no band out, no board asks to clear them, and no escort's
+road watchers nor raid on a settlement is of their people (`open_factions`). Orcs stay a menace once they come (the owner).
 
 **No two enemies are alike** (step 13a). Every fighter of a kit (enemies and allies) is rolled like a recruit: each
 stat inside a range, with two traits and Prowess, then grown to the kit's level, each level up spent on what the
@@ -1544,7 +1553,9 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               same seed same world, old worlds, speed, the places' painted pictures), the surgeon (20e:
                               where, a castle's for friends of the house, the prices, halve once, heal now, the mood), the
                               world's tooltips (21c: standing levels, Glory tiers, the side panel, kinds of settlement,
-                              the market against the company's gear, prices, a warband's strength, contract kinds)
+                              the market against the company's gear, prices, a warband's strength, contract kinds), a
+                              young company's world (23g: day one's rabble, each people on its day, the first ten
+                              days' bands, early raiders and road watchers, the day's tooltip)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,

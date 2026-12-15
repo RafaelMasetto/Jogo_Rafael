@@ -1405,7 +1405,8 @@ func _make_escort_offer(town: Town, dest: Town, type: String) -> Dictionary:
 	var leagues := maxi(1, roundi(dest_pos.distance_to(town_pos) / WorldState.TILE / 3.0))
 	var key := absi(hash([town.id, dest.id, type, day()]))
 	var tier := mini(clampi(floori(leagues / 3.0), 0, 2), maxi(0, Glory.max_target_tier(glory, town.kind)))
-	var faction: String = ContractTypes.ROAD_WATCHERS[key % ContractTypes.ROAD_WATCHERS.size()]
+	var watchers := WorldState.open_factions(ContractTypes.ROAD_WATCHERS, time_days, glory)  # step 23g: who roams yet
+	var faction: String = watchers[key % watchers.size()]
 	var info: Dictionary = ContractTypes.TYPES[type]
 	var reward := int(round(((80 + 30 * leagues + 100 * tier) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
 	var size: int = (GameData.FACTIONS[faction]["tiers"][tier] as Array).size()
@@ -1472,7 +1473,8 @@ func _make_defense_offer(town: Town) -> Dictionary:
 	var key := absi(hash([town.id, "raid", day()]))
 	var top := 1 if town.kind == "village" else 2
 	var tier := mini(top - (key % 2), maxi(0, Glory.max_target_tier(glory, town.kind)))
-	var faction: String = ContractTypes.RAIDERS[key % ContractTypes.RAIDERS.size()]
+	var raiders := WorldState.open_factions(ContractTypes.RAIDERS, time_days, glory)  # step 23g: who roams yet
+	var faction: String = raiders[key % raiders.size()]
 	var size: int = (GameData.FACTIONS[faction]["tiers"][tier] as Array).size()
 	var info: Dictionary = ContractTypes.TYPES["defense"]
 	var reward := int(round(((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
@@ -2093,6 +2095,8 @@ func _refresh_contract_offers(town: Town) -> void:
 			continue
 		if lair.tier > max_tier:
 			continue
+		if not WorldState.faction_open(lair.faction(), time_days, glory):
+			continue  # step 23g: nobody asks to clear a lair whose people do not roam yet
 		for type in ContractTypes.lair_types(lair.faction()):
 			if allowed.has(type):
 				candidates.append({"type": type, "lair": lair, "dist": world.cell_center(lair.cell).distance_to(town_pos)})

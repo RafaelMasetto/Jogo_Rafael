@@ -40,6 +40,7 @@ func _ready() -> void:
 	_test_place_pictures()
 	_test_surgeon()
 	_test_world_tips()
+	_test_young_world()  # step 23g
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -210,6 +211,39 @@ func _check(condition: bool, what: String) -> void:
 	_checks += 1
 	if not condition:
 		_failures.append(what)
+
+
+## Step 23g: a young company's world: rabble and small packs at first, each people on its day.
+func _test_young_world() -> void:
+	_check(WorldState.faction_open("bandits", 0.0, 0) and WorldState.faction_open("wolves", 0.0, 0)
+		and not WorldState.faction_open("orcs", 10.0, 0) and not WorldState.faction_open("goblins", 11.0, 0)
+		and WorldState.faction_open("goblins", 12.0, 0) and WorldState.faction_open("orcs", 24.0, 0),
+		"bandits and wolves roam from the start, goblins from day 12, orcs from day 24")
+	_check(WorldState.faction_open("orcs", 2.0, int(Glory.TIERS[Glory.ON_THE_ROADS][0])), "... and every people once Hard times come by Glory")
+	_check(WorldState.open_factions(["bandits", "orcs", "goblins"], 1.0, 0) == ["bandits"]
+		and WorldState.open_factions(["orcs"], 1.0, 0) == ["bandits"], "early raiders and road watchers: bandits only")
+	for seed_value in SEEDS:
+		var w := _generate(WorldSettings.from_preset("medium"), seed_value)
+		var wrong: Array = []
+		for p in w.parties:
+			var party: EnemyParty = p
+			if party.tier > 1 or not WorldState.faction_open(party.faction, 0.0, 0):
+				wrong.append("%s %d" % [party.faction, party.tier])
+		_check(wrong.is_empty() and not w.parties.is_empty(), "seed %d: day one's warbands are rabble and small packs (%s)" % [seed_value, wrong])
+		# Days 2 to 11: no orc, goblin or undead band leaves its lair; nothing stronger than Medium.
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		for d in range(2, 12):
+			w.update_spawns(float(d), rng, 0)
+		var early: Array = w.parties.filter(func(p): return ["orcs", "goblins", "undead"].has(p.faction) or p.tier > 1)
+		_check(early.is_empty(), "seed %d: the first ten days bring no orcs, goblins, undead nor strong bands (%s)" % [seed_value, early.map(func(p): return "%s %d" % [p.faction, p.tier])])
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 5
+	var tiers := {}
+	for i in 200:
+		tiers[WorldState.band_tier(0, 4.0, dice)] = true
+	_check(tiers.keys().all(func(t): return t <= 1), "the first days roll rabble and weak bands only (%s)" % [tiers.keys()])
+	_check(WorldState.stage_tip(1.0, 0).contains("orcs from day 24"), "the day's tooltip says when each people comes")
 
 
 func _generate(settings: WorldSettings, seed_value: int) -> WorldState:

@@ -281,7 +281,9 @@ func _test_lair_placement() -> void:
 				if w.terrain_at(lair.cell) == WorldState.Terrain.FOREST:
 					nests_forest += 1
 		_check(ok, "lairs stand on open, reachable ground away from settlements and each other (seed %d)" % seed_value)
-		_check(w.parties.filter(func(p): return p.lair_id >= 0).size() == w.lairs.size(), "each lair starts with one band out (seed %d)" % seed_value)
+		# Step 23g: only the lairs whose people roam from the first day have a band out.
+		var roaming: int = w.lairs.filter(func(l): return WorldState.faction_open(l.faction(), 0.0, 0)).size()
+		_check(w.parties.filter(func(p): return p.lair_id >= 0).size() == roaming, "each lair of a people that roams starts with one band out (seed %d)" % seed_value)
 		var beside := true
 		for p in w.parties:
 			if p.lair_id < 0:

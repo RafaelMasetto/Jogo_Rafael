@@ -45,8 +45,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   orcs now beat a level 11 company, as legendary bandits do. Worth a look in play: a starting company against a strength 2
   orc band (0 of 6 in the runs, half of them retreats; the owner: "It's okay for orcs to be a menace early on"). **23f is
   done too** (no new save version): orcs, goblins and the undead wear and carry only their own make, four grades each (76
-  pieces, art borrowed); tests run through `tools\run_tests.ps1`. **Next: 23g**, a young company's world (only small beast
-  packs and rabble bandits at first, then slowly harder). Then 23e-4, a dire wolf alpha and a
+  pieces, art borrowed); tests run through `tools\run_tests.ps1`. **23g is done too** (no new save version): each
+  people roams from its day (spiders 6, goblins 12, the undead 18, orcs 24, all in Hard times), day one's warbands are
+  rabble and small packs. Worth a look in play: a new campaign's first month. **Next: 23e-4**, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -258,6 +259,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23g: a young company's world** (2026-12-15, no new save version). The owner: "Early companies should be really
+  limited on what they actually can face. Small packs of early beasts only, really rabble like bandits, and then slowly
+  build up"; "It's okay for orcs to be a menace early on":
+  - Each people starts to roam on its day (`WorldState.FACTION_OPEN_DAYS`): bandits, wolves and boars from the first,
+    spiders from day 6, goblins from day 12, the undead from day 18, orcs from day 24; every one once Hard times come (by
+    the days or by Glory). Till then their lairs keep their garrisons but send no band out, and no board posts a contract
+    against them; an escort's road watchers and a raid on a settlement are only of a people that roams (`open_factions`).
+  - Day one's warbands are rabble and small packs (`START_BAND_TIERS`, strengths 0 and 1; the lairs' first bands
+    strength 0); the first ten days roll mostly rabble (`EARLY_EASY_TIERS`), the rest of the early days mostly weak and
+    medium (`STAGE_BAND_TIERS[0]`, was medium or strong). A seeded world's dice move as before.
+  - The day's tooltip says when each people comes, in both languages.
+  - Tests: the world test (the days, by Glory too, early raiders and watchers, day one's warbands and the next ten days'
+    on every seed, the early rolls, the tooltip).
 - **Step 23e-3: the orcs a real threat** (2026-12-15, no new save version). The owner: "Legendary Orcs seem to pose no
   threat at all against late game companies", and orcs should be a bigger threat as a whole. The runs agreed: from the
   middle game on they were the easiest people to beat (their weapons never got better, their Defense is 3-7):
@@ -2436,7 +2450,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       weapons, body armor, helmets and shields in four grades (low, middle, high, legendary), their kits dressed only in
       their own, and their upgrades climbing their own ladder (no human item ever on them, nor reached by an upgrade). Loot
       only, never sold. Pictures borrowed from the nearest human piece until painted;
-    - **23g. A young company's world** (the owner, 2026-12-15: "Early companies should be really limited on what they
+    - ~~**23g. A young company's world**~~ Done (see *Done*) (the owner, 2026-12-15: "Early companies should be really limited on what they
       actually can face. Small packs of early beasts only, really rabble like bandits, and then slowly build up"): at the
       campaign's start only small packs of beasts and rabble bandits near the company; orcs, goblins, the undead and the
       stronger bands come in slowly, with the days, the stage and the company's Glory. Orcs stay a menace when met (the

@@ -11111,8 +11111,8 @@ msgstr "Tempos sombrios"
 msgid "The land's danger: %s."
 msgstr "O perigo da terra: %s."
 
-msgid "Early days: weak to strong warbands roam. Hard times: strong and very strong ones too, and the lairs' garrisons grow. Dark times: deadly and legendary warbands, led by robber barons, warchiefs, overseers and barrow kings."
-msgstr "Primeiros dias: bandos de fracos a fortes vagam pela terra. Tempos difíceis: também fortes e muito fortes, e as guarnições dos covis crescem. Tempos sombrios: bandos mortais e lendários, liderados por barões salteadores, chefes de guerra, capatazes e reis do túmulo."
+msgid "Early days: rabble bandits and small packs of beasts at first, then weak to strong warbands; spiders roam from day 6, goblins from day 12, the undead from day 18 and orcs from day 24 (their lairs send nobody out before). Hard times: strong and very strong ones too, and the lairs' garrisons grow. Dark times: deadly and legendary warbands, led by robber barons, warchiefs, overseers and barrow kings."
+msgstr "Primeiros dias: no começo, bandidos maltrapilhos e pequenas matilhas de feras, depois bandos de fracos a fortes; as aranhas vagam a partir do dia 6, os goblins do dia 12, os mortos-vivos do dia 18 e os orcs do dia 24 (antes disso seus covis não mandam ninguém). Tempos difíceis: também fortes e muito fortes, e as guarnições dos covis crescem. Tempos sombrios: bandos mortais e lendários, liderados por barões salteadores, chefes de guerra, capatazes e reis do túmulo."
 
 msgid "%s come on day %d, or sooner when the company is %s."
 msgstr "%s chegam no dia %d, ou antes se a companhia for %s."

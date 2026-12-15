@@ -2851,7 +2851,8 @@ func _quit_with_summary() -> void:
 # ------------------------------------------------------------------ step 23c: named pieces
 
 ## A named piece not found yet in this campaign (and not held by the company), of one of these slots ([] = any), or "".
-func pick_unique(dice: RandomNumberGenerator, slots: Array = [], ranged := -1) -> String:
+## "maker" (step 23f): "*" any; otherwise only the named pieces of that maker (an orc chief carries an orc's, never a man's).
+func pick_unique(dice: RandomNumberGenerator, slots: Array = [], ranged := -1, maker := "*") -> String:
 	var held := stash.duplicate()
 	for m in company:
 		for slot in GameData.GEAR_SLOTS:
@@ -2865,6 +2866,8 @@ func pick_unique(dice: RandomNumberGenerator, slots: Array = [], ranged := -1) -
 			continue
 		if ranged >= 0 and slot == "right_hand" and bool(GameData.item(id).get("ranged", false)) != (ranged == 1):
 			continue  # a bow only for a bowman
+		if maker != "*" and str(GameData.item(id).get("faction", "")) != maker:
+			continue
 		pool.append(id)
 	return "" if pool.is_empty() else str(pool[dice.randi() % pool.size()])
 

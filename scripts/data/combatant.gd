@@ -232,7 +232,7 @@ static func _dress(m: Combatant, src: Dictionary, rng: RandomNumberGenerator, se
 		m.set_gear(slot, str(src.get(slot, "")))
 	m.put_on_basic_pair()
 	if src.has("shield_chance") and rng.randf() < float(src["shield_chance"]):
-		m.set_gear("left_hand", "wooden_shield")
+		m.set_gear("left_hand", str(src.get("own_shield", "wooden_shield")))  # step 23f: a faction's own ("own_shield")
 	if m.is_two_handed():
 		m.set_gear("left_hand", "")
 	# The winged swap heavy armor for leather, so they can fly.
@@ -1026,16 +1026,19 @@ const UPGRADE_ORDER := ["right_hand", "chest", "head", "left_hand", "legs", "fee
 
 
 func upgrade_gear(rng: RandomNumberGenerator, chance: float) -> void:
+	var maker := GameData.race_maker(race_id)
 	for slot in UPGRADE_ORDER:
 		var current := gear(slot)
 		if GameData.UPGRADES.has(current) and rng.randf() < chance:
 			if GameData.is_late(GameData.UPGRADES[current]) and chance < LATE_UPGRADE_MIN:
 				continue  # step 23b: masterwork only for the deadly and legendary warbands
+			if str(GameData.item(GameData.UPGRADES[current]).get("faction", "")) != maker:
+				continue  # step 23f: only their own people's make (an orc never steps up into a man's gear, nor a man into an orc's)
 			set_gear(slot, GameData.UPGRADES[current])
 	if is_two_handed():
 		set_gear("left_hand", "")
 	# The strongest warbands: now and then one carries a bronze medallion.
-	if chance >= MEDALLION_MIN_CHANCE and has_slot("accessory") and gear("accessory") == "" \
+	if chance >= MEDALLION_MIN_CHANCE and maker == "" and has_slot("accessory") and gear("accessory") == "" \
 			and rng.randf() < chance * MEDALLION_SHARE:
 		set_gear("accessory", "bronze_medallion")
 

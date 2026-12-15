@@ -11485,6 +11485,474 @@ msgstr "Fúria de sangue: +%d de dano (%d ferida(s), até %d)"
 msgid "Too stubborn to fall: spent this battle"
 msgstr "Teimoso demais para cair: já usado nesta batalha"
 
+msgid "Orc make: only orcs carry it, and no market sells it; taken from them on the field."
+msgstr "Feitio orc: só orcs o carregam, e nenhum mercado o vende; tomado deles em campo."
+
+msgid "Goblin make: only goblins carry it, and no market sells it; taken from them on the field."
+msgstr "Feitio goblin: só goblins o carregam, e nenhum mercado o vende; tomado deles em campo."
+
+msgid "From the barrows: only the undead carry it, and no market sells it; taken from them on the field."
+msgstr "Dos túmulos: só os mortos-vivos o carregam, e nenhum mercado o vende; tomado deles em campo."
+
+msgid "Their legendary grade: only their deadly and legendary warbands carry it."
+msgstr "Seu grau lendário: só os bandos mortais e lendários deles o carregam."
+
+msgid "Black-iron hewer"
+msgstr "Talhador de ferro negro"
+
+msgid "A war-chief's axe forged from a whole cart of black iron. Hits very hard, misses often."
+msgstr "O machado de um chefe de guerra, forjado de uma carroça inteira de ferro negro. Bate com muita força, erra muito."
+
+msgid "Skullreaver"
+msgstr "Ceifa-crânios"
+
+msgid "A crescent of blackened steel with a skull hammered flat on each side. An orc smith's life work."
+msgstr "Um crescente de aço enegrecido com um crânio achatado a martelo de cada lado. A obra de uma vida de um ferreiro orc."
+
+msgid "Iron-banded club"
+msgstr "Clava cintada de ferro"
+
+msgid "A knotted club bound in iron bands, spikes and all. Ignores 1 point of armor."
+msgstr "Uma clava nodosa presa com cintas de ferro, cravos e tudo. Ignora 1 ponto de armadura."
+
+msgid "Skull-crusher"
+msgstr "Esmaga-crânios"
+
+msgid "An iron ball on a thick haft, studded with nails. Ignores 2 points of armor."
+msgstr "Uma bola de ferro num cabo grosso, cravejada de pregos. Ignora 2 pontos de armadura."
+
+msgid "Bonebreaker"
+msgstr "Quebra-ossos"
+
+msgid "A maul of black iron with a jaw-bone for a guard. Ignores 3 points of armor."
+msgstr "Um malho de ferro negro com uma mandíbula por guarda. Ignora 3 pontos de armadura."
+
+msgid "Orc great cleaver"
+msgstr "Grande cutelo orc"
+
+msgid "A cleaver as long as a man, swung with both hands. Two-handed."
+msgstr "Um cutelo do tamanho de um homem, brandido com as duas mãos. De duas mãos."
+
+msgid "Headtaker"
+msgstr "Toma-cabeças"
+
+msgid "A two-handed blade of black iron, notched for every chief it has beheaded. Two-handed."
+msgstr "Uma lâmina de duas mãos de ferro negro, com um entalhe para cada chefe que decapitou. De duas mãos."
+
+msgid "Gutripper"
+msgstr "Rasga-tripas"
+
+msgid "A warchief's great blade, hooked at the end to pull out what it opens. Two-handed."
+msgstr "A grande lâmina de um chefe guerreiro, com gancho na ponta para puxar o que abre. De duas mãos."
+
+msgid "Orc great bow"
+msgstr "Grande arco orc"
+
+msgid "A longer horn bow that only an orc can draw. Shoots from 2 to 6 tiles."
+msgstr "Um arco de chifre mais longo, que só um orc consegue puxar. Atira de 2 a 6 casas."
+
+msgid "Black-horn bow"
+msgstr "Arco de chifre negro"
+
+msgid "Horns of a black bull, glued and bound with iron wire. Shoots from 2 to 7 tiles."
+msgstr "Chifres de um touro negro, colados e amarrados com arame de ferro. Atira de 2 a 7 casas."
+
+msgid "Thunder-horn"
+msgstr "Chifre-trovão"
+
+msgid "Its string cracks like thunder, and its arrows go through shields. Shoots from 2 to 7 tiles."
+msgstr "Sua corda estala como trovão, e suas flechas atravessam escudos. Atira de 2 a 7 casas."
+
+msgid "Notched knife"
+msgstr "Faca dentada"
+
+msgid "A long knife with a saw-toothed back. Quick: three stabs a turn standing still."
+msgstr "Uma faca longa com o dorso serrilhado. Rápida: três estocadas por turno parado."
+
+msgid "Hookblade"
+msgstr "Lâmina-gancho"
+
+msgid "A sickle beaten into a hook with an inner edge. 3 AP a cut."
+msgstr "Uma foice batida em gancho com o fio por dentro. 3 PA por corte."
+
+msgid "Wyrmtooth knife"
+msgstr "Faca de dente de serpe"
+
+msgid "A blade of a cave-lizard's tooth on a bone grip. Ignores 1 point of armor."
+msgstr "Uma lâmina de dente de lagarto das cavernas num cabo de osso. Ignora 1 ponto de armadura."
+
+msgid "Night-blade"
+msgstr "Lâmina da noite"
+
+msgid "A black blade that drinks the light, made for the boss's own hand. Ignores 2 points of armor."
+msgstr "Uma lâmina negra que bebe a luz, feita para a mão do próprio chefe. Ignora 2 pontos de armadura."
+
+msgid "Hook spear"
+msgstr "Lança de gancho"
+
+msgid "A pole with a barbed iron hook, for pulling riders down. Reaches 2 tiles."
+msgstr "Uma vara com um gancho farpado de ferro, para derrubar cavaleiros. Alcança 2 casas."
+
+msgid "Barbed pike"
+msgstr "Pique farpado"
+
+msgid "A long pike with barbs that tear on the way out. Reaches 2 tiles."
+msgstr "Um pique longo com farpas que rasgam na saída. Alcança 2 casas."
+
+msgid "King's sting"
+msgstr "Ferrão do rei"
+
+msgid "The goblin king's own spear, its point a stolen dagger blade. Reaches 2 tiles; ignores 1 point of armor."
+msgstr "A lança do próprio rei goblin, com uma lâmina de adaga roubada por ponta. Alcança 2 casas; ignora 1 ponto de armadura."
+
+msgid "Recurve bow"
+msgstr "Arco recurvo"
+
+msgid "A small bow bent back on itself, quick and sharper than it looks. Shoots from 2 to 5 tiles."
+msgstr "Um arco pequeno curvado para trás, rápido e mais afiado do que parece. Atira de 2 a 5 casas."
+
+msgid "Barb-arrow bow"
+msgstr "Arco de flechas farpadas"
+
+msgid "Shoots barbed arrows that stay in the wound. Shoots from 2 to 6 tiles."
+msgstr "Atira flechas farpadas que ficam na ferida. Atira de 2 a 6 casas."
+
+msgid "Widowmaker"
+msgstr "Fazedor de viúvas"
+
+msgid "A black bow strung with a wyvern's sinew, quick and deadly sure. Shoots from 2 to 6 tiles."
+msgstr "Um arco negro encordoado com tendão de serpe alada, rápido e mortalmente certeiro. Atira de 2 a 6 casas."
+
+msgid "Crank crossbow"
+msgstr "Besta de manivela"
+
+msgid "A goblin crossbow wound by a crank, for arms too weak to span it. Shoots from 2 to 6 tiles."
+msgstr "Uma besta goblin armada por manivela, para braços fracos demais para retesá-la. Atira de 2 a 6 casas."
+
+msgid "Spitfire crossbow"
+msgstr "Besta cospe-fogo"
+
+msgid "A crossbow with a steel lath stolen from a wagon spring. Shoots from 2 to 6 tiles; ignores 1 point of armor."
+msgstr "Uma besta com um arco de aço roubado de uma mola de carroça. Atira de 2 a 6 casas; ignora 1 ponto de armadura."
+
+msgid "Deathwhistle"
+msgstr "Apito da morte"
+
+msgid "Its bolts are bored to whistle in flight. Shoots from 2 to 7 tiles; ignores 2 points of armor."
+msgstr "Seus virotes são furados para assobiar no voo. Atira de 2 a 7 casas; ignora 2 pontos de armadura."
+
+msgid "Barrow blade"
+msgstr "Lâmina do túmulo"
+
+msgid "A sword laid in a barrow with its lord, dark but still keen."
+msgstr "Uma espada deitada num túmulo com seu senhor, escura mas ainda afiada."
+
+msgid "Legion sword"
+msgstr "Espada da legião"
+
+msgid "The short, broad sword of a legion nobody remembers, of a steel nobody makes."
+msgstr "A espada curta e larga de uma legião de que ninguém se lembra, de um aço que ninguém mais faz."
+
+msgid "Grave-king's blade"
+msgstr "Lâmina do rei do túmulo"
+
+msgid "A king's sword from under the hill, cold to the touch even in summer."
+msgstr "A espada de um rei de sob a colina, fria ao toque mesmo no verão."
+
+msgid "Legion spear"
+msgstr "Lança da legião"
+
+msgid "A legionary's spear, its shaft replaced by something that is not quite wood. Reaches 2 tiles."
+msgstr "A lança de um legionário, com a haste trocada por algo que não é bem madeira. Alcança 2 casas."
+
+msgid "Barrow pike"
+msgstr "Pique do túmulo"
+
+msgid "A long pike of the barrow guard, its blade leaf-shaped and black. Reaches 2 tiles."
+msgstr "Um pique longo da guarda do túmulo, de lâmina negra em forma de folha. Alcança 2 casas."
+
+msgid "Deathless spear"
+msgstr "Lança imorredoura"
+
+msgid "A spear that has outlived a hundred bearers. Reaches 2 tiles; ignores 1 point of armor."
+msgstr "Uma lança que sobreviveu a cem portadores. Alcança 2 casas; ignora 1 ponto de armadura."
+
+msgid "Draugr war axe"
+msgstr "Machado de guerra draugr"
+
+msgid "A long-bearded axe of a draugr's grave, inlaid with dead silver: the target's shield defense does not count."
+msgstr "Um machado de barba longa da cova de um draugr, incrustado de prata morta: a defesa do escudo do alvo não conta."
+
+msgid "Doom axe"
+msgstr "Machado da perdição"
+
+msgid "A barrow king's axe, said to have split the last shield of a kingdom: the target's shield defense does not count."
+msgstr "O machado de um rei do túmulo, que dizem ter partido o último escudo de um reino: a defesa do escudo do alvo não conta."
+
+msgid "Barrow maul"
+msgstr "Malho do túmulo"
+
+msgid "A heavy flanged maul of the barrow guard. Ignores 3 points of armor."
+msgstr "Um malho pesado de flanges da guarda do túmulo. Ignora 3 pontos de armadura."
+
+msgid "Deathknell"
+msgstr "Dobre fúnebre"
+
+msgid "A mace whose every blow rings like a funeral bell. Ignores 4 points of armor."
+msgstr "Uma maça cujo golpe soa como sino de enterro. Ignora 4 pontos de armadura."
+
+msgid "Barrow greatsword"
+msgstr "Montante do túmulo"
+
+msgid "A champion's two-handed sword, buried with him and drawn again. Two-handed."
+msgstr "A espada de duas mãos de um campeão, enterrada com ele e sacada de novo. De duas mãos."
+
+msgid "Draugr kingsword"
+msgstr "Espada-rei draugr"
+
+msgid "A great sword of the first draugr kings, as long as a grave is deep. Two-handed."
+msgstr "Uma grande espada dos primeiros reis draugr, tão longa quanto uma cova é funda. De duas mãos."
+
+msgid "Bone bow"
+msgstr "Arco de osso"
+
+msgid "A bow of yellowed bone strung with grave-cord. Shoots from 2 to 6 tiles."
+msgstr "Um arco de osso amarelado encordoado com corda de mortalha. Atira de 2 a 6 casas."
+
+msgid "Barrow bow"
+msgstr "Arco do túmulo"
+
+msgid "A black yew bow from a barrow, as strong as the day it was buried. Shoots from 2 to 6 tiles."
+msgstr "Um arco de teixo negro de um túmulo, tão forte quanto no dia em que foi enterrado. Atira de 2 a 6 casas."
+
+msgid "Legion bow"
+msgstr "Arco da legião"
+
+msgid "The composite bow of the forgotten legion's archers. Shoots from 2 to 7 tiles."
+msgstr "O arco composto dos arqueiros da legião esquecida. Atira de 2 a 7 casas."
+
+msgid "Wraith bow"
+msgstr "Arco espectral"
+
+msgid "A pale bow whose arrows make no sound. Shoots from 2 to 7 tiles; ignores 1 point of armor."
+msgstr "Um arco pálido cujas flechas não fazem som. Atira de 2 a 7 casas; ignora 1 ponto de armadura."
+
+msgid "Hide jerkin"
+msgstr "Gibão de couro cru"
+
+msgid "Thick boar hide sewn with bone plates."
+msgstr "Couro grosso de javali costurado com placas de osso."
+
+msgid "Scrap mail"
+msgstr "Malha de sucata"
+
+msgid "Rings, links and nails of every size, hammered into a shirt."
+msgstr "Anéis, elos e pregos de todo tamanho, martelados numa camisa."
+
+msgid "Pot-iron plates"
+msgstr "Placas de ferro de panela"
+
+msgid "Iron plates hammered from a whole village's pots, riveted to hide."
+msgstr "Placas de ferro marteladas das panelas de uma aldeia inteira, rebitadas em couro."
+
+msgid "Black warplate"
+msgstr "Placa de guerra negra"
+
+msgid "Plates of blackened orc steel as thick as a thumb, spiked at the shoulders."
+msgstr "Placas de aço orc enegrecido da grossura de um polegar, com cravos nos ombros."
+
+msgid "Bone cap"
+msgstr "Gorro de osso"
+
+msgid "The top of a big skull, lined with fur."
+msgstr "O topo de um crânio grande, forrado de pele."
+
+msgid "Horned helm"
+msgstr "Elmo de chifres"
+
+msgid "A crude iron pot with a bull's horns."
+msgstr "Uma panela de ferro tosca com chifres de touro."
+
+msgid "Iron war-mask"
+msgstr "Máscara de guerra de ferro"
+
+msgid "A closed helm with a snarling face of riveted iron."
+msgstr "Um elmo fechado com uma cara rosnando de ferro rebitado."
+
+msgid "Dread helm"
+msgstr "Elmo do pavor"
+
+msgid "A warchief's helm of black steel, crowned with the tusks of rivals."
+msgstr "O elmo de aço negro de um chefe guerreiro, coroado com as presas de rivais."
+
+msgid "Hide shield"
+msgstr "Escudo de couro cru"
+
+msgid "Hide stretched over a frame of bones."
+msgstr "Couro esticado sobre uma armação de ossos."
+
+msgid "Iron-bound shield"
+msgstr "Escudo cintado de ferro"
+
+msgid "Planks bound with iron straps and studded with nails."
+msgstr "Tábuas presas com tiras de ferro e cravejadas de pregos."
+
+msgid "Door shield"
+msgstr "Escudo-porta"
+
+msgid "A door torn from a keep, with a grip nailed on. Almost nothing gets through."
+msgstr "Uma porta arrancada de uma torre, com uma alça pregada. Quase nada passa."
+
+msgid "Skull wall"
+msgstr "Muralha de crânios"
+
+msgid "A great shield of black iron, hung with the skulls of champions."
+msgstr "Um grande escudo de ferro negro, pendurado com crânios de campeões."
+
+msgid "Patched jerkin"
+msgstr "Gibão remendado"
+
+msgid "Rags and scraps of leather sewn together with sinew."
+msgstr "Trapos e retalhos de couro costurados com tendão."
+
+msgid "Scrap-ring shirt"
+msgstr "Camisa de anéis de sucata"
+
+msgid "Rings picked from the dead, threaded on a leather shirt."
+msgstr "Anéis tirados dos mortos, enfiados numa camisa de couro."
+
+msgid "Lizard-scale coat"
+msgstr "Casaco de escamas de lagarto"
+
+msgid "The scales of a cave lizard, overlapping like a fish's. Light for what it stops."
+msgstr "As escamas de um lagarto das cavernas, sobrepostas como as de um peixe. Leve para o que detém."
+
+msgid "Shadow mail"
+msgstr "Malha das sombras"
+
+msgid "Fine blackened mail that makes no sound, for the boss's own guards."
+msgstr "Malha fina e enegrecida que não faz som, para os guardas do próprio chefe."
+
+msgid "Red cap"
+msgstr "Gorro vermelho"
+
+msgid "A pointed felt cap, dyed red. Goblins say it is not dye."
+msgstr "Um gorro pontudo de feltro, tingido de vermelho. Os goblins dizem que não é tinta."
+
+msgid "Pot helm"
+msgstr "Elmo de panela"
+
+msgid "A cooking pot with a chin strap."
+msgstr "Uma panela de cozinha com uma tira no queixo."
+
+msgid "Spiked helm"
+msgstr "Elmo de espigão"
+
+msgid "A tall helm with a spike, to look bigger than it is."
+msgstr "Um elmo alto com um espigão, para parecer maior do que é."
+
+msgid "Crowned helm"
+msgstr "Elmo coroado"
+
+msgid "A closed helm with a crown of iron teeth: a boss's, until someone takes it."
+msgstr "Um elmo fechado com uma coroa de dentes de ferro: de um chefe, até alguém tomá-lo."
+
+msgid "Pot-lid buckler"
+msgstr "Broquel de tampa de panela"
+
+msgid "A pot lid with a handle. Good for a bash."
+msgstr "Uma tampa de panela com alça. Boa para uma pancada."
+
+msgid "Board shield"
+msgstr "Escudo de tábuas"
+
+msgid "Planks of a cart, nailed together."
+msgstr "Tábuas de uma carroça, pregadas juntas."
+
+msgid "Bone shield"
+msgstr "Escudo de osso"
+
+msgid "The shoulder blade of something very large."
+msgstr "A omoplata de algo muito grande."
+
+msgid "Troll-hide shield"
+msgstr "Escudo de couro de troll"
+
+msgid "Hide that heals its own cuts, stretched over iron."
+msgstr "Couro que cura os próprios cortes, esticado sobre ferro."
+
+msgid "Grave wrappings"
+msgstr "Mortalhas"
+
+msgid "Burial cloth, stiff with age and worse."
+msgstr "Pano de enterro, duro de velhice e coisa pior."
+
+msgid "Barrow mail"
+msgstr "Malha do túmulo"
+
+msgid "Mail from a barrow, rusted black but whole."
+msgstr "Malha de um túmulo, enferrujada de negro mas inteira."
+
+msgid "Barrow plate"
+msgstr "Placa do túmulo"
+
+msgid "A champion's burial plate, green with age, that no blade has dented in a thousand years."
+msgstr "A placa funerária de um campeão, verde de idade, que nenhuma lâmina amassou em mil anos."
+
+msgid "Deathless plate"
+msgstr "Placa imorredoura"
+
+msgid "The plate of a barrow king, cold as the hill, of a steel nobody makes."
+msgstr "A placa de um rei do túmulo, fria como a colina, de um aço que ninguém mais faz."
+
+msgid "Grave cap"
+msgstr "Gorro de cova"
+
+msgid "A rusted iron cap from a grave."
+msgstr "Um gorro de ferro enferrujado tirado de uma cova."
+
+msgid "Legion helm"
+msgstr "Elmo da legião"
+
+msgid "The crested helm of the forgotten legion."
+msgstr "O elmo de crista da legião esquecida."
+
+msgid "Barrow visor"
+msgstr "Viseira do túmulo"
+
+msgid "A closed helm with eye-rings, as the barrow guards wore."
+msgstr "Um elmo fechado com aros nos olhos, como os da guarda do túmulo."
+
+msgid "Death-mask helm"
+msgstr "Elmo de máscara mortuária"
+
+msgid "A king's helm with a mask of beaten gold over a face that is no longer there."
+msgstr "O elmo de um rei com uma máscara de ouro batido sobre um rosto que já não está lá."
+
+msgid "Rotted shield"
+msgstr "Escudo apodrecido"
+
+msgid "A grave shield, its boards soft with rot."
+msgstr "Um escudo de cova, com as tábuas moles de podre."
+
+msgid "Legion shield"
+msgstr "Escudo da legião"
+
+msgid "A curved shield of the legion, its emblem worn away."
+msgstr "Um escudo curvo da legião, com o emblema gasto."
+
+msgid "Barrow tower shield"
+msgstr "Escudo-torre do túmulo"
+
+msgid "A tall shield of the barrow guard, bronze over black oak."
+msgstr "Um escudo alto da guarda do túmulo, bronze sobre carvalho negro."
+
+msgid "King's ward"
+msgstr "Guarda do rei"
+
+msgid "The shield of a barrow king, that his guard locked into a wall around him."
+msgstr "O escudo de um rei do túmulo, que sua guarda travava numa muralha ao seu redor."
+
 msgid "Hamstring"
 msgstr "Jarretar"
 

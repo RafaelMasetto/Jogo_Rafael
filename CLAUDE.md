@@ -47,6 +47,18 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://test
 
 Each ends with `... TEST: PASSED (N checks)`.
 
+**Run them through `tools\run_tests.ps1`** (all eight, or `-Suites factions_test,combat_test`): headless Godot often
+does not quit after a script error and waits forever with no output, which looked like a stuck session again and again
+(the owner, 2026-12-15). The runner gives each suite a time limit (`-TimeoutSec`, 420 by default), stops only the Godot it
+started, prints the script errors and failed checks, and ends with one line per suite. Also:
+
+- Never wait in silence: anything longer than a couple of minutes (the balance runs, all eight suites) runs in the
+  background, and the owner hears in one line what is running and about how long it takes.
+- Before a long run, check for another session's Godot (`Get-Process Godot*`): two runs of the tests at once share the
+  save folder. Never stop a Godot you did not start.
+- A balance run of `tools\balance_runs.ps1` takes about 30 seconds a battle: 3 seeds x 2 strengths x 6 factions is about
+  20 minutes. Keep them small (`-Factions`, `-Strengths`) and say the expected time.
+
 ## Conventions
 
 - Godot 4.7.2, GDScript, statically typed where it helps. Comments and docs in plain English; the game is in

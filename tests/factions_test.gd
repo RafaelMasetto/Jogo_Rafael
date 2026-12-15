@@ -37,6 +37,7 @@ func _ready() -> void:
 	_test_campaign_stages()
 	_test_late_gear()
 	_test_orcs_threat()  # step 23e-3
+	_test_faction_gear()  # step 23f
 	_test_named_pieces()
 	_test_late_beasts()
 	_test_beast_actions()
@@ -475,7 +476,8 @@ func _test_campaign_stages() -> void:
 # ------------------------------------------------------------------ step 23b: the late game's gear
 
 func _test_late_gear() -> void:
-	var late: Array = (GameData.WEAPONS.keys() + GameData.ARMORS.keys()).filter(func(id): return GameData.is_late(id))
+	# Step 23f: the factions' legendary grade is theirs, never sold.
+	var late: Array = (GameData.WEAPONS.keys() + GameData.ARMORS.keys()).filter(func(id): return GameData.is_late(id) and GameData.item(id).get("faction", "") == "")
 	_check(late.size() >= 18, "the late game has its gear (%d pieces)" % late.size())
 	for id in late:
 		_check(int(GameData.item(id)["price"]) >= 250, "%s is dear (%d)" % [id, int(GameData.item(id)["price"])])
@@ -669,6 +671,81 @@ func _test_beast_actions() -> void:
 		_check(str(GameData.SKILLS[id].get("desc", "")).length() > 40 and GameData.SKILLS[id]["branch"] == "beast", "%s: a Beast skill that says what it does" % id)
 
 
+# ------------------------------------------------------------------ step 23f: each faction's own gear
+
+func _test_faction_gear() -> void:
+	# No kit of orcs, goblins or the undead wears or carries a man's piece, nor a piece of another maker.
+	var wrong: Array = []
+	for kit_id in GameData.KITS:
+		var kit: Dictionary = GameData.KITS[kit_id]
+		var maker := GameData.race_maker(str(kit.get("race", "")))
+		if maker == "":
+			continue
+		var ids: Array = Array(kit.get("weapons", [])) + [kit.get("own_shield", "")]
+		for slot in ["right_hand", "chest", "head", "left_hand"]:
+			ids.append(kit.get(slot, ""))
+		for id in ids:
+			if str(id) != "" and str(GameData.item(str(id)).get("faction", "")) != maker:
+				wrong.append("%s: %s" % [kit_id, id])
+	_check(wrong.is_empty(), "the orcs', goblins' and undead's kits hold only their own make (wrong: %s)" % [wrong])
+	# Every faction's ladder stays within its maker, and ends in a piece of the late game.
+	var crossing: Array = []
+	for from in GameData.UPGRADES:
+		var a := str(GameData.item(str(from)).get("faction", ""))
+		var b := str(GameData.item(str(GameData.UPGRADES[from])).get("faction", ""))
+		if (a != "" or b != "") and a != b:
+			crossing.append("%s>%s" % [from, GameData.UPGRADES[from]])
+	_check(crossing.is_empty(), "no upgrade crosses makers (%s)" % [crossing])
+	for maker in ["orc", "goblin", "undead"]:
+		var items: Array = (GameData.WEAPONS.keys() + GameData.ARMORS.keys()).filter(func(id): return GameData.item(id).get("faction", "") == maker and not GameData.item(id).get("unique", false))
+		var slots := {}
+		for id in items:
+			slots[GameData.item_slot(id)] = int(slots.get(GameData.item_slot(id), 0)) + 1
+		_check(items.all(func(id): return GameData.item(id).get("loot_only", false)), "the %s gear is loot only" % maker)
+		_check(int(slots.get("chest", 0)) == 4 and int(slots.get("head", 0)) == 4 and int(slots.get("left_hand", 0)) == 4,
+			"the %s have four grades of body armor, helmets and shields (%s)" % [maker, slots])
+		_check(items.filter(func(id): return GameData.is_late(id)).size() >= 6, "... and a legendary grade of each")
+		_check(items.all(func(id): return str(GameData.item(id).get("name", "")) != "" and str(GameData.item(id).get("desc", "")).length() > 15),
+			"every %s piece has a name and says what it is" % maker)
+	# Their warbands upgrade along their own ladders only, the legendary step only in the late warbands.
+	for kit_id in ["orc_ironback", "goblin_overseer", "barrow_king", "skeleton", "goblin_skirmisher"]:
+		for seed in 6:
+			var m := Combatant.create(kit_id, _seeded(seed), true, GameData.kit_race(kit_id), 5)
+			for i in 4:
+				m.upgrade_gear(_seeded(seed * 10 + i), 1.0)
+			var maker := GameData.race_maker(m.race_id)
+			for slot in ["right_hand", "chest", "head", "left_hand"]:
+				var id := m.gear(slot)
+				if id != "" and str(GameData.item(id).get("faction", "")) != maker:
+					wrong.append("%s %s" % [kit_id, id])
+	_check(wrong.is_empty(), "a legendary warband's upgraded gear is still its own make (%s)" % [wrong])
+	var mid := Combatant.create("orc_warlord", _seeded(4), true, "orc", 2)
+	for i in 4:
+		mid.upgrade_gear(_seeded(40 + i), 0.5)
+	_check(["chest", "head", "right_hand", "left_hand"].all(func(s): return not GameData.is_late(mid.gear(s))), "no legendary piece below the late warbands")
+	# A man never steps into an orc's piece; an orc chief never carries a man's named piece.
+	var man := Combatant.create("raider", _seeded(5), true, "human", 5)
+	man.set_gear("right_hand", "orc_cleaver")
+	man.upgrade_gear(_seeded(6), 1.0)
+	_check(man.gear("right_hand") == "orc_cleaver", "a raider with a looted cleaver does not climb the orcs' ladder")
+	var keep_found: Array = Game.found_uniques.duplicate()
+	Game.found_uniques = []
+	var picks := {}
+	for i in 40:
+		picks[Game.pick_unique(_seeded(i), [], -1, "orc")] = true
+	Game.found_uniques = keep_found
+	_check(picks.keys().all(func(id): return id == "" or GameData.item(id).get("faction", "") == "orc") and picks.has("the_toll_taker"),
+		"an orc chief's named piece is an orc's (%s)" % [picks.keys()])
+	# The tooltip says who made it, and where its legendary grade is found.
+	_check(GameData.item_details("orc_hide_jerkin").contains("Orc make") and GameData.item_details("orc_skullreaver").contains("legendary grade")
+		and not GameData.item_details("orc_skullreaver").contains("Masterwork"), "a faction piece's tooltip: its maker, never sold, its grade")
+	# The pictures: each new body armor borrows a layer until it is painted.
+	for id in ["orc_pot_plates", "goblin_lizard_scale", "barrow_plate"]:
+		_check(not Paperdoll.worn_layers("", id).is_empty(), "%s borrows a picture" % id)
+	var orc := Combatant.create("orc_ironback", _seeded(2), true, "orc")
+	_check(PixelArt.unit_texture(orc, GameData.TEAM_ENEMY) != null, "an ironback in his own gear is drawn")
+
+
 # ------------------------------------------------------------------ step 23e-3: the orcs a real threat
 
 func _test_orcs_threat() -> void:
@@ -681,15 +758,12 @@ func _test_orcs_threat() -> void:
 	_check(not Combatant.create("raider", _seeded(11), true, "human", 5).has_skill("blood_fury"), "a raider has no Blood fury")
 	var merc := Combatant.create_recruit("hunter", _rng, "human")
 	_check(not ["blood_fury", "too_stubborn_to_fall"].any(func(id): return merc.in_pool(id)), "no mercenary learns the orcs' skills")
-	# The orcs' weapons get better with the warband, the axe up to the late masterwork.
-	_check(GameData.UPGRADES.get("orc_cleaver", "") == "orc_axe" and GameData.UPGRADES.get("orc_axe", "") == "battle_axe"
-		and GameData.UPGRADES.get("spiked_club", "") == "flanged_mace" and GameData.UPGRADES.get("horn_bow", "") == "longbow",
-		"orc weapons upgrade: cleaver to axe to battle axe, club to flanged mace, horn bow to longbow")
+	# The orcs' weapons get better with the warband, on their own ladder (step 23f).
 	var c := Combatant.create("orc_warrior", _seeded(11), true, "orc", 5)
 	c.set_gear("right_hand", "orc_cleaver")
-	c.upgrade_gear(_seeded(3), 1.0)
-	c.upgrade_gear(_seeded(3), 1.0)
-	_check(c.gear("right_hand") == "battle_axe", "a legendary orc's cleaver can reach a battle axe (%s)" % c.gear("right_hand"))
+	for i in 3:
+		c.upgrade_gear(_seeded(3 + i), 1.0)
+	_check(c.gear("right_hand") == "orc_skullreaver", "a legendary orc's cleaver can reach the Skullreaver (%s)" % c.gear("right_hand"))
 	# The late hordes: more bloodragers and ironbacks, fewer tuskers.
 	var legend: Array = GameData.FACTIONS["orcs"]["tiers"][5]
 	_check(legend.count("orc_ironback") == 3 and legend.count("orc_bloodrager") == 3 and legend.count("orc_warrior") == 2,

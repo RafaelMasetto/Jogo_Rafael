@@ -805,7 +805,10 @@ const SLOT_PREFIX := {"chest": "top", "legs": "bottoms", "feet": "shoes", "head"
 static func worn_layers(kind: String, id: String) -> Array:
 	if id == "":
 		return []
-	return BODY_ART.get(kind, {}).get(id, BODY_ART[""].get(id, []))
+	var table: Dictionary = BODY_ART.get(kind, {})
+	if not table.has(id) and not BODY_ART[""].has(id) and GameData.item(id).has("art_as"):
+		id = str(GameData.item(id)["art_as"])  # step 23f: a faction's piece with no art yet wears the nearest one's layers
+	return table.get(id, BODY_ART[""].get(id, []))
 
 
 ## The layers a set draws an item with: its own layer when it has one (named "<slot>-<item>", e.g.

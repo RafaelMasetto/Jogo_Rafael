@@ -842,9 +842,9 @@ and how many blows it holds (step 19e).
 | Faction | Who fights | What to expect |
 |---|---|---|
 | Bandits | raiders (axe, club, cleaver, war hammer or flail), raider archers (bow or crossbow), the raider chief; from strong warbands on **brutes** (two-handed axe or greatsword), **deserters** (spear and often a shield, scale coat), **crossbowmen**; leading the deadly and legendary ones the **robber baron** (broadsword, coat of plates, reinforced shield, level 7-9) | the old warbands; the chiefs know the war cry |
-| Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord; **whelps** (young, unarmored) in the strong bands, **bloodragers** (war axe, lots of Health, no guard) and **ironbacks** (coat of plates and a reinforced shield) later; the **orc warchief** (war axe, plate, level 8-10) leads the deadly and legendary, whose hordes are mostly bloodragers and ironbacks (step 23e-3) | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points); **blood fury** (+2 damage for each wound taken, up to +6); from very strong warbands on, **too stubborn to fall** (once a battle, a killing blow leaves 1 Health); their weapons get better with the warband (cleaver to orc axe to battle axe, spiked club to flanged mace, horn bow to longbow) |
-| Goblins | goblin sneaks (shiv, spear or sickle), goblin archers, the goblin boss; **cutthroats** (very quick, hard to hit) from very strong gangs on, **sharpshooters** (crossbow) and the **goblin overseer** (war spear, scale coat, level 7-9) in the late ones | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
-| Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord; **skeleton archers** from strong hosts on, **grave legionaries** (spear, shield and scale); **draugr champions** (greatsword, plate) and the **barrow king** (flanged mace or greatsword, plate, level 8-10) in the late ones | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
+| Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord; **whelps** (young, unarmored) in the strong bands, **bloodragers** (orc great cleaver, lots of Health, no guard) and **ironbacks** (pot-iron plates and a door shield) later; the **orc warchief** (a two-handed Headtaker, pot-iron plates, level 8-10) leads the deadly and legendary, whose hordes are mostly bloodragers and ironbacks (step 23e-3) | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points); **blood fury** (+2 damage for each wound taken, up to +6); from very strong warbands on, **too stubborn to fall** (once a battle, a killing blow leaves 1 Health); their gear gets better with the warband, along their own ladder (step 23f, below) |
+| Goblins | goblin sneaks (shiv, spear or sickle), goblin archers, the goblin boss; **cutthroats** (very quick, hard to hit) from very strong gangs on, **sharpshooters** (crank crossbow) and the **goblin overseer** (barbed pike, lizard-scale coat, level 7-9) in the late ones | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
+| Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord; **skeleton archers** from strong hosts on, **grave legionaries** (spear, legion shield and barrow mail); **draugr champions** (barrow greatsword and plate) and the **barrow king** (flanged mace or barrow greatsword, barrow plate, level 8-10) in the late ones | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
 | Wolves | wolves, the warg (pack leader); two or three **dire wolves** (huge, a crushing bite that finds the joints of plate: a fifth of it past the armor, level 7-9) in the deadly and legendary packs (steps 23d, 23e-2) | fast packs that surround you; **pack hunters** (+10 to hit beside a packmate); wolves **hamstring** (a weaker bite that keeps you from moving on your next turn), wargs **drag down** (a hit costs AP), dire wolves do both; wargs and dire wolves have a **thick hide** (+6 armor) and **tearing jaws** (a wound bleeds, below) |
 | Giant spiders | giant spiders, the broodmother (two in the late broods); three or four **spitting spiders** in the deadly and legendary broods (steps 23d, 23e-2): they **spit** acid from up to 4 tiles, which ignores 2 points of armor, and fly a glob of venom instead of an arrow, or a **blinding spit** (half the damage, and the target strikes less surely) | their fangs **pierce** armor and carry **venom** (a bite poisons: 2 Health at the start of each of the next two turns); giant spiders and broodmothers throw a **web** (no damage; the target cannot move on its next turn and is hit more often until then); the broodmother has a **thick hide** |
 | Wild boars | wild boars, the **great boar** (the sounder's leader, from strong sounders on); two or three **razorbacks** (huge, razor tusks that send a fifth of the blow past the armor, level 7-9) in the deadly and legendary sounders (step 26) | slower than wolves and harder to kill; they **gore** with their tusks (cutting) and **charge**: the turn's first attack does 1 more damage for each tile run before it, up to +4 (*Headlong charge*, the centaur's rule); **Bowl over** (60% of the damage, the target pushed a tile back); the great boar and the razorback have a **thick hide** and **die hard** (once a battle, a blow that would kill them leaves them 1 Health); the razorback's tusks make wounds **bleed** (*Ripping tusks*, as Tearing jaws). They live in **boar wallows** (forests first; more in the Heartlands, the West and the South), and a sounder is a beast hunt |
@@ -852,6 +852,28 @@ and how many blows it holds (step 19e).
 - Orcs, goblins and the undead drop their weapons as loot (never sold in markets): orc cleaver and axe,
   spiked club, horn bow, goblin shiv, spear, sickle and bow, rusted sword, barrow spear, bearded axe (splits shields)
   and flanged mace.
+- **Each faction's own gear** (step 23f; the owner: "We should never give them man made stuff"): orcs, goblins and the
+  undead wear and carry only what their own people make (an item's `"faction"`; `GameData.RACE_MAKERS`), in four grades:
+  low (their kits'), middle, high and legendary (`"late"`: the deadly and legendary warbands only). A strong warband's
+  pieces step up their own ladder in `UPGRADES` (`Combatant.upgrade_gear` never crosses makers, so their legs and feet
+  stay the race's own pair, and they get no bronze medallion); a kit's `"own_shield"` is the one its `"shield_chance"` brings.
+  - Orcs: cleaver, orc axe, black-iron hewer, Skullreaver; spiked club, iron-banded club, skull-crusher, Bonebreaker; orc
+    great cleaver, Headtaker, Gutripper (two-handed); horn bow, orc great bow, black-horn bow, Thunder-horn; hide jerkin,
+    scrap mail, pot-iron plates, black warplate; bone cap, horned helm, iron war-mask, dread helm; hide, iron-bound and
+    door shields, the skull wall.
+  - Goblins: shiv, notched knife, wyrmtooth knife, night-blade (and sickle, hookblade); goblin spear, hook spear, barbed
+    pike, King's sting; goblin bow, recurve bow, barb-arrow bow, Widowmaker; crank crossbow, spitfire crossbow,
+    Deathwhistle; patched jerkin, scrap-ring shirt, lizard-scale coat, shadow mail; red cap, pot helm, spiked helm,
+    crowned helm; pot-lid buckler, board, bone and troll-hide shields.
+  - The undead: rusted sword, barrow blade, legion sword, grave-king's blade; barrow spear, legion spear, barrow pike,
+    deathless spear; bearded axe, draugr war axe, doom axe; flanged mace, barrow maul, Deathknell; barrow greatsword,
+    draugr kingsword (two-handed); bone, barrow, legion and wraith bows; grave wrappings, barrow mail, barrow plate,
+    deathless plate; grave cap, legion helm, barrow visor, death-mask helm; rotted, legion and barrow tower shields, the
+    King's ward.
+  - Loot only, the company may take and use them. No art of their own yet: weapons borrow their nearest faction weapon's
+    picture recoloured (`"art_tint"`), body armor the nearest piece's layers (`"art_as"`, `Paperdoll.worn_layers`),
+    helmets and shields their `"look"`. A chief of theirs carries only a named piece of its own people (the Toll-taker and
+    the Tusk of the First Chief, the orcs'; the Bell of the Barrow and the Crown-helm of Hrafn, the undead's).
 - **Piercing** weapons let more of a blow through the armor (5% a point): the spiked club, the war hammer and spider
   fangs 1 point, the flanged mace, the crossbow and the broodmother's fangs 2.
 - **Beasts** fight with bites, fangs and tusks, wear nothing and leave no items, only some gold for their pelts.
@@ -1974,6 +1996,11 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://test
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/contracts_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/battle_input_test.tscn
 ```
+
+Or all of them, each with a time limit, through `tools\run_tests.ps1` (step 23f; `-Suites a,b` for some, `-TimeoutSec N`):
+headless Godot does not always quit after a script error and then waits forever with no output; the runner stops a suite
+that runs past its limit (only the Godot it started), prints the script errors and the failed checks, warns when another
+Godot is running tests, and ends with one line per suite (exit code 1 if any failed).
 
 They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED`, `COMBAT TEST: PASSED`,
 `WORLD TEST: PASSED`, `FACTIONS TEST: PASSED`, `TRANSLATION TEST: PASSED`, `CONTRACTS TEST: PASSED` and

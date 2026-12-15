@@ -523,7 +523,8 @@ func _test_icons_and_missing_art() -> void:
 		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()
 	_check(other["accessories"] == ["tusk_of_the_first_chief", "ring_of_the_drowned_queen", "iron_torc", "gilded_ring"]
-		and other["shields"] == ["buckler", "heater_shield", "tower_shield", "the_doorward"],
+		and other["shields"] == ["buckler", "heater_shield", "orc_door_shield", "orc_skull_wall", "goblin_pot_lid",
+			"goblin_troll_hide_shield", "barrow_tower", "kings_ward", "tower_shield", "the_doorward"],  # step 23f: the factions' new ones too
 		"drawn in code: the buckler, and 23b's and 23c's shields and accessories, which have no pictures yet (%s)" % [other])
 	# 2026-12-13: the three accessories' icons (Pixel Engine), loaded as they are.
 	for id in ["bone_amulet", "silver_ring", "bronze_medallion"]:

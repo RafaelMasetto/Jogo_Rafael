@@ -38,8 +38,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   broods. **23e-3 is done too** (no new save version): every orc has Blood fury, a deadly or legendary horde's orcs are Too
   stubborn to fall, the orcs' weapons get better with the warband, the late hordes are bloodragers and ironbacks; legendary
   orcs now beat a level 11 company, as legendary bandits do. Worth a look in play: a starting company against a strength 2
-  orc band (0 of 6 in the runs, half of them retreats: easy to ease, Blood fury's +2 a wound, if it feels too hard). **Next:
-  23e-4**, a dire wolf alpha and a
+  orc band (0 of 6 in the runs, half of them retreats; the owner: "It's okay for orcs to be a menace early on"). **23f is
+  done too** (no new save version): orcs, goblins and the undead wear and carry only their own make, four grades each (76
+  pieces, art borrowed); tests run through `tools\run_tests.ps1`. **Next: 23g**, a young company's world (only small beast
+  packs and rabble bandits at first, then slowly harder). Then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -256,6 +258,29 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   middle game on they were the easiest people to beat (their weapons never got better, their Defense is 3-7):
   - A new heritage branch, *Orc* (only orcs, from birth, never learned; a race's `"skills"` are now given at birth):
     **Blood fury** (every orc: +2 damage for the rest of the battle for each wound taken, up to +6: `FURY_DAMAGE`,
+- **Step 23f: each faction's own gear** (2026-12-15, no new save version). The owner: "Orcs using human made weapons is
+  kinda... not fitting"; "We should never give them man made stuff"; art can come later:
+  - Orcs, goblins and the undead get their own weapons, body armor, helmets and shields in four grades (low, middle, high,
+    legendary), 76 pieces in all (each faction's lines in the README, *Each faction's own gear*); every one loot only,
+    with its maker in `"faction"` (`GameData.RACE_MAKERS`). Their kits wear only their own (a kit's `"own_shield"` is the
+    one its shield chance brings), and `UPGRADES` holds each faction's ladder, its legendary step `"late"`.
+  - `Combatant.upgrade_gear` never crosses makers: an orc never steps into a man's piece nor a man into an orc's; their
+    legs and feet stay the race's own pair; no bronze medallion for them. 23e-3's upgrades into a battle axe, a flanged mace
+    and a longbow are gone, and so are the old late steps from the undead's bearded axe and flanged mace into man-made
+    masterwork.
+  - A chief of theirs carries only a named piece of its own people (`Game.pick_unique`'s `maker`): the Toll-taker and the
+    Tusk of the First Chief are the orcs', the Bell of the Barrow and the Crown-helm of Hrafn the undead's.
+  - The tooltip says the maker, that no market sells it, and the legendary grade's warbands. No art yet: weapons borrow
+    the nearest painted weapon, recoloured; body armor the nearest piece's layers (`"art_as"`); helmets and shields their
+    `"look"`.
+  - `tools/run_tests.ps1`, the owner's ask ("It's been happening a lot... work a permanent solution"): headless Godot waits
+    forever after a script error (here a key twice in `UPGRADES`), which looked like a stuck session. The runner gives each
+    suite a time limit, stops only its own Godot, prints the errors and failed checks; CLAUDE.md now says to use it and
+    never to wait in silence.
+  - Tests: the factions test (no faction kit holds another maker's piece, no upgrade crosses makers, four grades of each
+    with names and words, upgraded legendary warbands still in their own make, nothing legendary below the late
+    warbands, a raider's looted cleaver stays, an orc chief's named piece, the tooltips, the pictures), the progression
+    test (the new shields drawn in code).
     `FURY_MOST`) and **Too stubborn to fall** (the orcs of a deadly or legendary horde, `ORC_STUBBORN_TIER` 4: once a
     battle, a blow that would bring it down leaves it 1 Health). The sheet says both; the log too.
   - The orcs' weapons get better with the warband (`UPGRADES`): the cleaver to the orc axe to the battle axe (late), the
@@ -2401,6 +2426,16 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       rule, parchment for the windows of words in ink, framed bars, buttons that sink; drawn in code first, which the owner
       found "not looking good at all", so painted instead;
     - ~~**24b. Painted frames and ornaments**~~ Done (see *Done*): five Gemini pictures (`art_source/gemini/ui_frames_prompts.md`),
+    - ~~**23f. Each faction's own gear**~~ Done (see *Done*; the owner, 2026-12-15: "Orcs using human made weapons is kinda... not fitting";
+      "We should never give them man made stuff"; the art can come later): orcs, goblins and the undead each get their own
+      weapons, body armor, helmets and shields in four grades (low, middle, high, legendary), their kits dressed only in
+      their own, and their upgrades climbing their own ladder (no human item ever on them, nor reached by an upgrade). Loot
+      only, never sold. Pictures borrowed from the nearest human piece until painted;
+    - **23g. A young company's world** (the owner, 2026-12-15: "Early companies should be really limited on what they
+      actually can face. Small packs of early beasts only, really rabble like bandits, and then slowly build up"): at the
+      campaign's start only small packs of beasts and rabble bandits near the company; orcs, goblins, the undead and the
+      stronger bands come in slowly, with the days, the stage and the company's Glory. Orcs stay a menace when met (the
+      owner: "It's okay for orcs to be a menace early on").
       the company's kit: a war-chest lid for the windows, a plaque, a leather button, a ledger page, an ornaments sheet;
       cut by `tools/cut_ui_frames.gd` and sliced in nine by `UIFrame`;
     - ~~**24c. The battle's HUD, the map's bars, the main menu and a title font**~~ Done (see *Done*): Grenze Gotisch for

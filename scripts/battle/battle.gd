@@ -244,7 +244,8 @@ func _arm_chief_with_unique(army: Array) -> void:
 		var slots: Array = ["right_hand", "chest", "head", "accessory"].filter(func(s): return chief.has_slot(s))
 		if not chief.is_two_handed() and chief.has_slot("left_hand"):
 			slots.append("left_hand")
-		var id := Game.pick_unique(rng, slots, ranged)
+		var maker := GameData.race_maker(chief.race_id)  # step 23f: an orc, goblin or undead chief carries only its own make
+		var id := Game.pick_unique(rng, slots, ranged, "*" if maker == "" else maker)
 		if id == "":
 			return
 		var slot := GameData.item_slot(id)

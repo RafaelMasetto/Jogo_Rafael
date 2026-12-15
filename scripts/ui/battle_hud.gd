@@ -541,6 +541,8 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Used to the heat (+%d damage)") % GameData.HEAT_DAMAGE)
 	if u.poison > 0:
 		parts.append(tr("Poisoned: %d Health at the start of their next %d turn(s)") % [GameData.POISON_DAMAGE, u.poison])
+	if u.bleed_turns > 0:  # step 23e-2: Tearing jaws
+		parts.append(tr("Bleeding: %d Health at the start of their next %d turn(s), never the last; Bind the wound stops it") % [u.bleed, u.bleed_turns])
 	if u.salted:
 		parts.append(tr("Salt in the wound: no healing and no breath back"))
 	if u.pruned:

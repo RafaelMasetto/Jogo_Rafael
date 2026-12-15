@@ -362,11 +362,12 @@ func trade_pick(unit: BattleUnit) -> BattleUnit:
 	return hurt[0]
 
 
-## Step 18e: binds the worst wound in reach, if it is below half the Health.
+## Step 18e: binds the worst wound in reach, if it is below half the Health (step 23e-2: or bleeds hard).
 func _bind(unit: BattleUnit) -> void:
 	if not battle.can_use_ability(unit, "bind_the_wound"):
 		return
-	var hurt := battle.ability_targets(unit, "bind_the_wound").filter(func(o): return o.data.hp * 2 < o.data.max_hp)
+	var hurt := battle.ability_targets(unit, "bind_the_wound").filter(func(o): return o.data.hp * 2 < o.data.max_hp \
+		or o.bleed >= GameData.BLEED_DAMAGE * 2)
 	if hurt.is_empty():
 		return
 	hurt.sort_custom(func(a, b): return a.data.hp < b.data.hp)

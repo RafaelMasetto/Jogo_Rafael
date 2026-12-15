@@ -99,8 +99,8 @@ func _test_skill_tree() -> void:
 			var wanted := 1 if [1, 3, 5].has(tier) or ["weapons", "styles", "roles", "armor"].has(info["group"]) else 0
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
-			if branch == "beast":  # step 23e: three skills, all at tier 1, from birth (the kits' "skills")
-				wanted = 3 if tier == 1 else 0
+			if branch == "beast":  # step 23e: all at tier 1, from birth (the kits' "skills"; step 23e-2: Tearing jaws, Elder)
+				wanted = 5 if tier == 1 else 0
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]

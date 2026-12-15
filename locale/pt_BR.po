@@ -9192,8 +9192,8 @@ msgstr "Um insulto a um inimigo ao lado, sem rolagem: no próximo turno ele não
 msgid "Until their next turn nothing pushes them, swings them round, stakes them down or costs them AP. It goes with any stance."
 msgstr "Até o próximo turno nada o empurra, gira, crava no chão ou lhe custa PA. Combina com qualquer postura."
 
-msgid "Gives %d to %d Health back to one of their own side next to them, or to themselves. Each person once a battle."
-msgstr "Devolve %d a %d de Vida a alguém do próprio lado que esteja ao lado, ou a si. Cada pessoa uma vez por batalha."
+msgid "Gives %d to %d Health back to one of their own side next to them, or to themselves, and stops any bleeding. Each person once a battle."
+msgstr "Devolve %d a %d de Vida a alguém do próprio lado que esteja ao lado, ou a si, e estanca qualquer sangramento. Cada pessoa uma vez por batalha."
 
 msgid "Their heels are in the mud already."
 msgstr "Os pés já estão fincados."
@@ -9276,8 +9276,8 @@ msgstr "Abre a ação Grito de guerra (5 PA, uma vez por batalha): cada inimigo 
 msgid "Bind the wound"
 msgstr "Atar a ferida"
 
-msgid "Opens the Bind the wound action: gives 6 to 10 Health back to an ally next to them, or to themselves; each person once a battle."
-msgstr "Abre a ação Atar a ferida: devolve 6 a 10 de Vida a um aliado ao lado, ou a si; cada pessoa uma vez por batalha."
+msgid "Opens the Bind the wound action: gives 6 to 10 Health back to an ally next to them, or to themselves, and stops any bleeding; each person once a battle."
+msgstr "Abre a ação Atar a ferida: devolve 6 a 10 de Vida a um aliado ao lado, ou a si, e estanca qualquer sangramento; cada pessoa uma vez por batalha."
 
 msgid "Heels in the mud"
 msgstr "Pés fincados"
@@ -11364,14 +11364,14 @@ msgstr "No tesouro do covil: %s!"
 msgid "Dire bite"
 msgstr "Mordida terrível"
 
-msgid "Jaws as wide as a man's chest, that crush what they close on."
-msgstr "Mandíbulas largas como o peito de um homem, que esmagam o que abocanham."
+msgid "Jaws as wide as a man's chest, that crush what they close on and find the joints of plate: a fifth of the bite goes past the armor, where another beast's gets 15%."
+msgstr "Mandíbulas largas como o peito de um homem, que esmagam o que abocanham e acham as juntas da placa: um quinto da mordida passa pela armadura, onde a de outra fera passa 15%."
 
 msgid "Acid spit"
 msgstr "Cuspe ácido"
 
-msgid "Venom spat from up to 4 tiles, that eats through armor. Ignores 3 points of armor."
-msgstr "Veneno cuspido a até 4 casas, que corrói a armadura. Ignora 3 pontos de armadura."
+msgid "Venom spat from up to 4 tiles, that eats through armor. Ignores 2 points of armor."
+msgstr "Veneno cuspido a até 4 casas, que corrói a armadura. Ignora 2 pontos de armadura."
 
 msgid "Dire wolf"
 msgstr "Lobo terrível"
@@ -11427,6 +11427,30 @@ msgstr "Suas mordidas envenenam: 2 de Vida perdidos no início de cada um dos pr
 
 msgid "Thick hide"
 msgstr "Couro grosso"
+
+msgid "Tearing jaws"
+msgstr "Mandíbulas que rasgam"
+
+msgid "Its bites tear: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."
+msgstr "Suas mordidas rasgam: uma ferida sangra 3 de Vida no início de cada um dos próximos dois turnos do alvo, 3 a mais por turno a cada nova ferida (no máximo 9), nunca o último. Atar a ferida estanca; os mortos-vivos não sangram."
+
+msgid "Elder"
+msgstr "Ancião"
+
+msgid "Born to a deadly or legendary pack: older, bigger, and it knows where plate has its gaps. +4 damage, and 2 points of armor ignored."
+msgstr "Nascido numa matilha mortal ou lendária: mais velho, maior, e sabe onde a placa tem suas frestas. +4 de dano, e 2 pontos de armadura ignorados."
+
+msgid "%s bleeds: %d Health lost."
+msgstr "%s sangra: %d de Vida perdidos."
+
+msgid "The bleeding stops."
+msgstr "O sangramento estanca."
+
+msgid "Stops the bleeding (%d Health a turn)"
+msgstr "Estanca o sangramento (%d de Vida por turno)"
+
+msgid "Bleeding: %d Health at the start of their next %d turn(s), never the last; Bind the wound stops it"
+msgstr "Sangrando: %d de Vida no início dos próximos %d turno(s), nunca o último; Atar a ferida estanca"
 
 msgid "+6 armor: a hide, or a shell, that blades slide off."
 msgstr "+6 de armadura: um couro, ou uma carapaça, em que as lâminas escorregam."

@@ -714,7 +714,8 @@ const WEAPONS := {
 		"name": "Dire bite",
 		"family": "natural",
 		"kind": "blunt",  # jaws that crush through mail
-		"min_dmg": 18, "max_dmg": 27,
+		"min_dmg": 20, "max_dmg": 30,  # step 23e-2: was 18-27
+		"through": 0.20,  # step 23e-2: a fifth of the bite past the armor (a beast's is 15%)
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -722,7 +723,7 @@ const WEAPONS := {
 		"natural": true,
 		"price": 0, "sprite": "",
 		"actions": ["bite", "hamstring", "drag_down"],  # step 23e
-		"desc": "Jaws as wide as a man's chest, that crush what they close on.",
+		"desc": "Jaws as wide as a man's chest, that crush what they close on and find the joints of plate: a fifth of the bite goes past the armor, where another beast's gets 15%.",
 	},
 	"acid_spit": {
 		"name": "Acid spit",
@@ -735,10 +736,10 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 4,
 		"hit_bonus": 0,
 		"ranged": true,
-		"pierce": 3,
+		"pierce": 2,  # step 23e-2: was 3 (every spitter is born Elder now, with 2 more)
 		"natural": true,
 		"price": 0, "sprite": "",
-		"desc": "Venom spat from up to 4 tiles, that eats through armor. Ignores 3 points of armor.",
+		"desc": "Venom spat from up to 4 tiles, that eats through armor. Ignores 2 points of armor.",
 	},
 }
 
@@ -1275,7 +1276,7 @@ const KITS := {
 		"level": [4, 6],
 		"endurance": [115, 130], "stats": {"max_hp": [40, 52], "melee_skill": [55, 61], "ranged_skill": [0, 0], "melee_defense": [6, 10],
 			"ranged_defense": [8, 12], "initiative": [108, 124], "resolve": [55, 65]},
-		"natural_armor": 16, "loot": 24, "leader": true, "skills": ["pack_hunter", "thick_hide"],
+		"natural_armor": 16, "loot": 24, "leader": true, "skills": ["pack_hunter", "thick_hide", "tearing_jaws"],
 		"art": ["warg"],
 		"look": {},
 	},
@@ -1306,7 +1307,7 @@ const KITS := {
 		"level": [7, 9],
 		"endurance": [125, 140], "stats": {"max_hp": [72, 86], "melee_skill": [62, 68], "ranged_skill": [0, 0], "melee_defense": [10, 14],
 			"ranged_defense": [10, 14], "initiative": [104, 118], "resolve": [80, 90]},
-		"natural_armor": 24, "loot": 60, "leader": true, "skills": ["pack_hunter", "thick_hide"],
+		"natural_armor": 24, "loot": 60, "leader": true, "skills": ["pack_hunter", "thick_hide", "tearing_jaws"],
 		"art": ["wolf_dire", "wolf_dire_tawny", "wolf_dire_pale"],
 		"look": {},
 	},
@@ -1381,8 +1382,8 @@ const FACTIONS := {
 			["wolf", "wolf", "wolf", "wolf", ["wolf", 0.5]],
 			["warg", "wolf", "wolf", "wolf", "wolf"],
 			["warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],
-			["dire_wolf", "warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],
-			["dire_wolf", "dire_wolf", "warg", "warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],
+			["dire_wolf", "dire_wolf", "warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],  # step 23e-2: bigger
+			["dire_wolf", "dire_wolf", "dire_wolf", "warg", "warg", "warg", "wolf", "wolf", "wolf", "wolf", "wolf"],
 		],
 	},
 	"spiders": {
@@ -1392,8 +1393,8 @@ const FACTIONS := {
 			["giant_spider", "giant_spider", "giant_spider"],
 			["spider_broodmother", "giant_spider", "giant_spider", ["giant_spider", 0.5]],
 			["spider_broodmother", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
-			["spider_broodmother", "spider_broodmother", "spitting_spider", "spitting_spider", "giant_spider", "giant_spider", "giant_spider"],
-			["spider_broodmother", "spider_broodmother", "spitting_spider", "spitting_spider", "spitting_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
+			["spider_broodmother", "spider_broodmother", "spitting_spider", "spitting_spider", "spitting_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],  # step 23e-2: bigger
+			["spider_broodmother", "spider_broodmother", "spitting_spider", "spitting_spider", "spitting_spider", "spitting_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
 		],
 	},
 }
@@ -1405,6 +1406,9 @@ const TIER_LEVELS := [0, 0, 1, 2, 3, 3]
 ## Step 23e: levels a beast of a deadly or legendary pack or brood is born above its kit's "level" (older, bigger beasts:
 ## the stats only, as beasts learn no skills); before, the late packs fell to a late company without a scratch.
 const BEAST_TIER_LEVELS := [0, 0, 0, 0, 3, 4]
+## Step 23e-2: a beast of a pack or brood of this tier or above is born with Elder (harder bites that go for the gaps): a
+## late company in plate had nothing to fear from them.
+const BEAST_ELDER_TIER := 4
 ## Step 18h: the chance that an enemy (or ally) of a kit, with a one-handed weapon, no shield and a skill point, carries a
 ## second weapon in the left hand; its first point then goes to One in each hand, the skill that allows it.
 const KIT_TWO_WEAPONS_CHANCE := 0.35
@@ -2273,7 +2277,7 @@ const SKILLS := {
 	"know_the_name": {"branch": "veteran", "tier": 8, "name": "They know the name", "desc": "When they bring an enemy down, its comrades nearby roll to keep their nerve at 30 less."},
 	# Survivor: lives through it
 	"hardy": {"branch": "survivor", "tier": 1, "name": "Hardy", "desc": "+8 armor points, and 5 more fatigue comes back at the start of each turn.", "mods": {"armor": 8, "fatigue_recovery": 5}},
-	"bind_the_wound": {"branch": "survivor", "tier": 2, "name": "Bind the wound", "desc": "Opens the Bind the wound action: gives 6 to 10 Health back to an ally next to them, or to themselves; each person once a battle."},
+	"bind_the_wound": {"branch": "survivor", "tier": 2, "name": "Bind the wound", "desc": "Opens the Bind the wound action: gives 6 to 10 Health back to an ally next to them, or to themselves, and stops any bleeding; each person once a battle."},
 	"stubborn": {"branch": "survivor", "tier": 3, "name": "Back to the wall", "desc": "Below half of their Health, +10 Defense and +10 Ranged Def."},
 	"heels_in_the_mud": {"branch": "survivor", "tier": 4, "name": "Heels in the mud", "desc": "Opens the Heels in the mud action: until their next turn nothing pushes them, swings them round, stakes them down or costs them AP."},
 	"second_wind": {"branch": "survivor", "tier": 5, "name": "Second wind", "desc": "Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back."},
@@ -2380,6 +2384,9 @@ const SKILLS := {
 	"pack_hunter": {"branch": "beast", "tier": 1, "name": "Pack hunter", "desc": "+10 to hit when another of its pack is already next to the prey.", "mods": {"flank_hit": 10}},
 	"venom": {"branch": "beast", "tier": 1, "name": "Venom", "desc": "Its bites poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."},
 	"thick_hide": {"branch": "beast", "tier": 1, "name": "Thick hide", "desc": "+6 armor: a hide, or a shell, that blades slide off.", "mods": {"armor": 6}},
+	# Step 23e-2: the late beasts against plate (the owner, 2026-12-15).
+	"tearing_jaws": {"branch": "beast", "tier": 1, "name": "Tearing jaws", "desc": "Its bites tear: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
+	"elder": {"branch": "beast", "tier": 1, "name": "Elder", "desc": "Born to a deadly or legendary pack: older, bigger, and it knows where plate has its gaps. +4 damage, and 2 points of armor ignored.", "mods": {"damage": 4, "pierce": 2}},
 }
 ## The skill "mods" the rules know (a test checks every skill uses only these).
 const SKILL_MOD_KEYS := ["hit", "melee_hit", "ranged_hit", "xp", "wage", "free_hit", "flank_hit", "damage", "pierce", "attack_ap", "defense",
@@ -2651,6 +2658,11 @@ const KILLING_STROKE := 3
 const WARD_LESS := 2
 const POISON_DAMAGE := 2
 const POISON_TURNS := 2
+## Step 23e-2, Tearing jaws: a wound bleeds BLEED_DAMAGE Health at the start of each of the target's next BLEED_TURNS turns;
+## each new wound adds BLEED_DAMAGE more a turn (at most BLEED_MOST) and starts the turns again. Never the last Health.
+const BLEED_DAMAGE := 3
+const BLEED_TURNS := 2
+const BLEED_MOST := 9
 ## Fatigue, AP, tiles and the rest.
 const DUSK_ROUND := 5
 const DUSK_FATIGUE := 4

@@ -845,8 +845,8 @@ and how many blows it holds (step 19e).
 | Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord; **whelps** (young, unarmored) in the strong bands, **bloodragers** (war axe, lots of Health, no guard) and **ironbacks** (coat of plates and a reinforced shield) later; the **orc warchief** (war axe, plate, level 8-10) leads the deadly and legendary | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points) |
 | Goblins | goblin sneaks (shiv, spear or sickle), goblin archers, the goblin boss; **cutthroats** (very quick, hard to hit) from very strong gangs on, **sharpshooters** (crossbow) and the **goblin overseer** (war spear, scale coat, level 7-9) in the late ones | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
 | Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord; **skeleton archers** from strong hosts on, **grave legionaries** (spear, shield and scale); **draugr champions** (greatsword, plate) and the **barrow king** (flanged mace or greatsword, plate, level 8-10) in the late ones | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
-| Wolves | wolves, the warg (pack leader); one or two **dire wolves** (huge, a crushing bite, level 7-9) in the deadly and legendary packs (step 23d) | fast packs that surround you; **pack hunters** (+10 to hit beside a packmate); wolves **hamstring** (a weaker bite that keeps you from moving on your next turn), wargs **drag down** (a hit costs AP), dire wolves do both; wargs and dire wolves have a **thick hide** (+6 armor) |
-| Giant spiders | giant spiders, the broodmother (two in the late broods); two or three **spitting spiders** in the deadly and legendary broods (step 23d): they **spit** acid from up to 4 tiles, which ignores 3 points of armor, and fly a glob of venom instead of an arrow, or a **blinding spit** (half the damage, and the target strikes less surely) | their fangs **pierce** armor and carry **venom** (a bite poisons: 2 Health at the start of each of the next two turns); giant spiders and broodmothers throw a **web** (no damage; the target cannot move on its next turn and is hit more often until then); the broodmother has a **thick hide** |
+| Wolves | wolves, the warg (pack leader); two or three **dire wolves** (huge, a crushing bite that finds the joints of plate: a fifth of it past the armor, level 7-9) in the deadly and legendary packs (steps 23d, 23e-2) | fast packs that surround you; **pack hunters** (+10 to hit beside a packmate); wolves **hamstring** (a weaker bite that keeps you from moving on your next turn), wargs **drag down** (a hit costs AP), dire wolves do both; wargs and dire wolves have a **thick hide** (+6 armor) and **tearing jaws** (a wound bleeds, below) |
+| Giant spiders | giant spiders, the broodmother (two in the late broods); three or four **spitting spiders** in the deadly and legendary broods (steps 23d, 23e-2): they **spit** acid from up to 4 tiles, which ignores 2 points of armor, and fly a glob of venom instead of an arrow, or a **blinding spit** (half the damage, and the target strikes less surely) | their fangs **pierce** armor and carry **venom** (a bite poisons: 2 Health at the start of each of the next two turns); giant spiders and broodmothers throw a **web** (no damage; the target cannot move on its next turn and is hit more often until then); the broodmother has a **thick hide** |
 
 - Orcs, goblins and the undead drop their weapons as loot (never sold in markets): orc cleaver and axe,
   spiked club, horn bow, goblin shiv, spear, sickle and bow, rusted sword, barrow spear, bearded axe (splits shields)
@@ -860,6 +860,14 @@ and how many blows it holds (step 19e).
   eyes) until they have their own. A deadly pack's or brood's beasts are born 3 levels above their kit's, a legendary one's 4
   (`GameData.BEAST_TIER_LEVELS`): older, bigger beasts. A legendary warband's people are born 3 levels up, as a deadly one's
   (it was 4: no late company could beat one).
+  Step 23e-2, the late beasts against plate (the owner's choice, 2026-12-15: bites for the gaps, toned down, harder bites,
+  bigger packs, and other dangers than the bite): every beast of a deadly or legendary pack or brood is born an **Elder**
+  (`GameData.BEAST_ELDER_TIER`): +4 damage and 2 points of armor ignored, so a wolf's bite sends a quarter past the armor
+  and a dire wolf's 30% (a beast's is 15%). Wargs and dire wolves have **Tearing jaws**: a wound **bleeds** 3 Health at the
+  start of each of the target's next two turns, 3 more a turn for each new wound (at most 9: `BLEED_DAMAGE`, `BLEED_TURNS`,
+  `BLEED_MOST`), never the last Health; the undead do not bleed, and **Bind the wound** stops it (the AI binds whoever bleeds
+  6 or more). The deadly packs have two dire wolves, the legendary three (9 and 11 beasts); the deadly broods three spitters,
+  the legendary four (9 and 11). The sheet's *Bleeding* line says how much and for how long.
   They use ready-made PixelLab art (`assets/units/beasts/`), in several looks (grey, black or red wolves, and so on);
   the ring at their feet shows their side. Every look of every beast is animated (step 23d, from Gemini
   sheets): it breathes, runs, bites (the spitting spider rears up and spits), flinches and dies (*Animated figures* below).
@@ -1088,7 +1096,7 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   | Trade places | its skill (Vanguard) | 3 AP | 2 | they and one of their own side next to them change tiles, no free attack on either |
   | Call them out | its skill (Vanguard) | 2 AP | 2 | an enemy next to them, no roll: on its next turn it can strike nobody else |
   | Heels in the mud | its skill (Survivor) | 2 AP | | until their next turn nothing pushes them, swings them round, stakes them down or costs them AP; it goes with a stance |
-  | Bind the wound | its skill (Survivor) | 4 AP | | 6-10 Health back to one of their own side next to them or to themselves, each person once a battle |
+  | Bind the wound | its skill (Survivor) | 4 AP | | 6-10 Health back to one of their own side next to them or to themselves, and stops any bleeding (step 23e-2), each person once a battle |
   | Sound the horn | its skill (Leadership) | 5 AP | once a battle | every ally on the field +10 Resolve until their next turn; the shaken and fleeing roll to recover a step |
   | War Cry | its skill (Veteran) | 5 AP | once a battle | every enemy within 3 tiles rolls Resolve (+10) or loses a step of morale |
   | Cast the net | its skill (Fisherman) | 4 AP | once a battle | an enemy up to 3 tiles away in plain sight, whatever the weapon: no damage; a hit keeps it from moving on its next turn, and everyone hits it 10% more often until then |
@@ -1489,7 +1497,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               apart, the sheet and odds, Spread the blow and Rings that turn, every weapon's kind), injuries
                               during battle (20c: the chance by the blow's share, beasts and the undead, the injury
                               by kind and part, the same injury twice, Endurance, the tooltip), lasting injuries (20d: for good,
-                              never twice, saved, by blow, the scarred recruits, the tooltip)
+                              never twice, saved, by blow, the scarred recruits, the tooltip), bleeding (23e-2: more
+                              with each wound up to 9, two turns, never the last Health, not the undead)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
@@ -1502,14 +1511,15 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               other hand, the whirl; 18e: every action of a skill, picked and clicked; 18f: stopped by a miss,
                               through the gap, the word given, a kill that frightens; 18g: halted, trampled,
                               poisoned, propped up, paid by the head; 18g-2: snared, netted, blinded, playing dead,
-                              borne by the wind)
+                              borne by the wind; 23e-2: torn by a dire wolf, the sheet's Bleeding, bound and stanched)
 tests/world_test.tscn         automated test of the world generator (settings, reachability, rivers, noble houses,
                               same seed same world, old worlds, speed, the places' painted pictures), the surgeon (20e:
                               where, a castle's for friends of the house, the prices, halve once, heal now, the mood), the
                               world's tooltips (21c: standing levels, Glory tiers, the side panel, kinds of settlement,
                               the market against the company's gear, prices, a warband's strength, contract kinds)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
-                              nimble, loot, where lairs show up, lair warbands, lair battles, old saves)
+                              nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
+                              late packs' Elders, Tearing jaws, the bigger late packs and broods)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders) and of the
                               glossary (every term's tip, the stats' names, the hoverable terms, in both languages)
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time

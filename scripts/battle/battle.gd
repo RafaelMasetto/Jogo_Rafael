@@ -1195,6 +1195,8 @@ func _friend_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 		return "\n".join(lines)
 	if id == "bind_the_wound":
 		lines.append(tr("%d to %d Health back (%d of %d now)") % [GameData.BIND_HEALTH.x, GameData.BIND_HEALTH.y, target.data.hp, target.data.max_hp])
+		if target.bleed_turns > 0:  # step 23e-2
+			lines.append(tr("Stops the bleeding (%d Health a turn)") % target.bleed)
 	elif id == "bitter_draught":  # step 18g-2
 		lines.append(tr("%d fatigue back (%d of %d now)") % [mini(GameData.DRAUGHT_FATIGUE, target.fatigue), target.fatigue, target.max_fatigue])
 	else:
@@ -2241,6 +2243,17 @@ func _begin_origin_turn(u: BattleUnit) -> void:
 				_float_text(u, "-%d" % lost, Color(0.6, 0.85, 0.4))
 				hud.log_message(tr("The poison burns in %s: %d Health lost.") % [_name_bb(u), lost])
 		u.queue_redraw()
+	if u.bleed_turns > 0:  # step 23e-2: Tearing jaws
+		u.bleed_turns -= 1
+		var lost := mini(u.bleed, u.data.hp - 1)  # as the poison: it weakens, a blow has to finish
+		if lost > 0:
+			u.data.hp -= lost
+			if hud != null:
+				_float_text(u, "-%d" % lost, Color(0.85, 0.2, 0.2))
+				hud.log_message(tr("%s bleeds: %d Health lost.") % [_name_bb(u), lost])
+		if u.bleed_turns == 0:
+			u.bleed = 0
+		u.queue_redraw()
 
 
 ## The end of their turn (not a wait): what lasted until here, and the stone that stands.
@@ -2292,6 +2305,11 @@ func _origin_on_wound(u: BattleUnit, target: BattleUnit) -> void:
 	if target.is_alive() and (u.data.knows("nightshade") or u.data.knows("venom")) and not target.data.has_trait("undead") and not target.data.is_object():  # step 23e: a spider's Venom too
 		tally(u, "poison")
 		target.poison = GameData.POISON_TURNS
+		target.queue_redraw()
+	if target.is_alive() and u.data.knows("tearing_jaws") and target.bleeds():  # step 23e-2: the undead do not bleed
+		tally(u, "bleed")
+		target.bleed = mini(GameData.BLEED_MOST, target.bleed + GameData.BLEED_DAMAGE)
+		target.bleed_turns = GameData.BLEED_TURNS
 		target.queue_redraw()
 
 
@@ -3686,7 +3704,7 @@ func action_desc(u: BattleUnit, id: String) -> String:
 		"heels_in_the_mud":
 			text = tr("Until their next turn nothing pushes them, swings them round, stakes them down or costs them AP. It goes with any stance.")
 		"bind_the_wound":
-			text = tr("Gives %d to %d Health back to one of their own side next to them, or to themselves. Each person once a battle.") % [GameData.BIND_HEALTH.x, GameData.BIND_HEALTH.y]
+			text = tr("Gives %d to %d Health back to one of their own side next to them, or to themselves, and stops any bleeding. Each person once a battle.") % [GameData.BIND_HEALTH.x, GameData.BIND_HEALTH.y]
 		"cast_the_net":  # step 18g-2
 			text = tr("Thrown at an enemy up to %d tiles away, in plain sight: no damage, but a hit keeps it from moving on its next turn, and until then everyone hits it %d%% more often. Once per battle.") % [GameData.NET_RANGE, GameData.NETTED_HIT]
 		"hamstring":  # step 23e: the beasts'
@@ -4200,10 +4218,15 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			var back := mini(rng.randi_range(GameData.BIND_HEALTH.x, GameData.BIND_HEALTH.y), target.data.max_hp - target.data.hp)
 			target.data.hp += back
 			target.bound = true
+			var stanched := target.bleed_turns > 0  # step 23e-2: the bleeding stops
+			target.bleed = 0
+			target.bleed_turns = 0
 			target.queue_redraw()
 			_float_text(target, "+%d" % back, Color(0.6, 0.9, 0.55))
 			hud.log_message(tr("%s binds %s's wound: %d Health back.") % [_name_bb(u), _name_bb(target), back] if target != u \
 				else tr("%s binds their own wound: %d Health back.") % [_name_bb(u), back])
+			if stanched:
+				hud.log_message(tr("The bleeding stops."))
 		"shield_bash":
 			await _shield_bash(u, target)
 		"catch_breath":

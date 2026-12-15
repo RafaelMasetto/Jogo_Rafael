@@ -570,6 +570,25 @@ func _test_skill_actions(us: BattleUnit, foe: BattleUnit) -> void:
 	_check(us.poison == GameData.POISON_TURNS, "a bite of a beast with Venom poisons for %d turns" % GameData.POISON_TURNS)
 	us.poison = 0
 	foe.data.skills.erase("venom")
+	# Step 23e-2: a dire wolf's Tearing jaws make a wound bleed; the sheet says so, and Bind the wound stops it.
+	foe.data.skills.append("tearing_jaws")
+	_battle._origin_on_wound(foe, us)
+	_check(us.bleed == GameData.BLEED_DAMAGE and _battle.hud._stance_text(us).contains("Bleeding"), "torn: it bleeds, and the sheet says so")
+	foe.data.skills.erase("tearing_jaws")
+	us.bound = false
+	us.spent = []
+	us.ap = 9
+	var hp_was: int = us.data.hp
+	us.data.hp = mini(us.data.hp, us.data.max_hp - 20)
+	if _battle.can_use_ability(us, "bind_the_wound"):
+		_check(_battle._friend_tooltip(us, "bind_the_wound", us).contains("Stops the bleeding"), "binding a bleeding wound: the tooltip says it stops")
+		await _battle.use_ability(us, "bind_the_wound", us)
+		_check(us.bleed == 0 and us.bleed_turns == 0, "bound: the bleeding stops")
+	else:
+		_check(false, "they could bind their own wound")
+	us.data.hp = hp_was
+	us.bleed = 0
+	us.bleed_turns = 0
 	# The horn: the fleeing come back on a roll (95% here), and everyone hears it.
 	mate.data.resolve = 200
 	mate.set_morale(GameData.Morale.FLEEING)

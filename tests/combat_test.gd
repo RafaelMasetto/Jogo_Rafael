@@ -3190,7 +3190,22 @@ func _test_origin_turns() -> void:
 	foe.data.traits = ["undead"]
 	b._origin_on_wound(u, foe)
 	_check(foe.poison == 0, "no poison for the dead")
+	# Step 23e-2, Tearing jaws: each wound bleeds 3 more a turn (at most 9), for two turns, never the last Health.
+	u.data.skills = ["tearing_jaws"]
+	b._origin_on_wound(u, foe)
+	_check(foe.bleed == 0, "the undead do not bleed")
 	foe.data.traits = []
+	for i in 4:
+		b._origin_on_wound(u, foe)
+	_check(foe.bleed == GameData.BLEED_MOST and foe.bleed_turns == GameData.BLEED_TURNS, "four wounds bleed %d a turn (at most), for %d turns (%d)" % [GameData.BLEED_MOST, GameData.BLEED_TURNS, foe.bleed])
+	foe.data.hp = 30
+	b._begin_origin_turn(foe)
+	_check(foe.data.hp == 21 and foe.bleed_turns == 1, "the turn's start: 9 Health lost (%d)" % foe.data.hp)
+	foe.data.hp = 5
+	b._begin_origin_turn(foe)
+	_check(foe.data.hp == 1 and foe.bleed_turns == 0 and foe.bleed == 0, "never the last one, and it stops")
+	foe.data.hp = 40
+	u.data.skills = []
 	# Nerve.
 	u.data.skills = ["grave_calm"]
 	_check(b.feels_no_fear(u) and not b.war_cry_targets(foe).has(u), "grave calm: no cry reaches them")

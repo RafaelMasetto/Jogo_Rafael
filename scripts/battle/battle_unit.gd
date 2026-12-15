@@ -106,6 +106,9 @@ var netted := false
 var blinded := false
 var playing_dead := false
 var poison := 0
+## Step 23e-2: bleeding from Tearing jaws: Health lost at the start of each turn, and the turns left.
+var bleed := 0
+var bleed_turns := 0
 ## For the battle: whom its last attack hit, whom it has wounded, what it knows of each enemy's blows (BattleUnit -> Defense),
 ## the stance it held the turn before, the tile it last ended a turn on and how many turns running, whether it has killed, and
 ## what is used up (Faith, Litany, Pit prop, Makes do).

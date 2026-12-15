@@ -28,7 +28,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   limits on 2026-12-15 (the personal one reset at 10:33). Then the other sets, one at a time. **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
   warband's people are born 3 levels up, not 4; beasts have a second action each (Hamstring, Drag down, Web, Blinding spit)
   and skills of their own (Pack hunter, Venom, Thick hide; the owner's ask, 2026-12-14), and the late packs' beasts are born
-  older. **Next: 23e-2**, the late beasts against plate (the owner to choose how) and the late gear's prices. Worth a look in
+  older. **23e-2 is done too** (no new save version): a deadly or legendary pack's beasts are born Elders (harder bites,
+  for the gaps), wargs and dire wolves make wounds bleed (Tearing jaws; Bind the wound stops it), bigger late packs and
+  broods. **Next: 23e-3**, orcs a real threat at every strength (the owner, 2026-12-15); then 23e-4, a dire wolf alpha and a
+  special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
+  **new monsters and beasts** (a step of its own, to design with them). Worth a look in play: a legendary pack's bleeding;
+  whether Hamstring is used (the AI picked it once in 12 battles). Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
@@ -223,6 +228,24 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures_prompts.md` once its texts are approved; the owner paints them into
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
+- **Step 23e-2: the late beasts against plate** (2026-12-15, no new save version). The owner's choice: all three (bites for
+  the gaps, toned down; harder bites; bigger packs), and dangers besides the bite:
+  - **Elder**, a Beast skill every beast of a deadly or legendary pack or brood is born with (`BEAST_ELDER_TIER` 4): +4
+    damage, 2 points of armor ignored (10% more of the bite past the armor: a wolf's 25%, a dire wolf's 30%, where a
+    beast's was 15%). The dire bite 20-30 (was 18-27) with its own 20% through; the acid spit ignores 2 points (was 3: every
+    spitter is an Elder now).
+  - **Tearing jaws** (wargs, dire wolves): a wound bleeds 3 Health at the start of each of the next two turns, 3 more a turn
+    for each new wound, at most 9; never the last Health, not the undead. **Bind the wound** stops it (its tooltip and the
+    skill say so), and the AI binds whoever bleeds 6 or more. The sheet's *Bleeding* line, the log's "bleeds".
+  - Bigger late packs and broods: two dire wolves in a deadly pack, three in a legendary one (9 and 11 beasts); three
+    spitters in a deadly brood, four in a legendary one (9 and 11).
+  - The runs (8 people in late gear, 3 seeds): at level 8 the deadly packs and broods are won losing 0 to 4 people, the
+    legendary brood 2 of 3, the legendary pack never (it was 12 of 12, about one lost); at level 11 all 12 are won, losing 0
+    to 2 people. The AI bit 37 times a battle, made 9 wounds bleed and poisoned 7.
+  - Tests: the factions test (the Elders by tier, their damage and share past the armor, the dire bite's 30%, the new
+    skills, the bigger packs), the combat test (bleeding: more with each wound up to 9, two turns, never the last Health, not
+    the undead), the battle input test (torn, the sheet's Bleeding, Bind the wound's tooltip, stanched), the progression test
+    (the Beast branch's five).
 ## Done
 - **Step 23e-1: the late company in the balance runs, the legendary warbands and the beasts' actions and skills** (2026-12-15,
   no new save version):
@@ -2289,9 +2312,18 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - **23e. Balance**: `tools/balance_runs.ps1` against strengths 4 and 5 with a company of level 8 to 11, and the prices of
       23b against a late campaign's wages. Parts:
       - ~~**23e-1. The late company, the legendary warbands and the beasts' actions**~~ Done (see *Done*);
-      - **23e-2. The late beasts against plate, and the late gear's prices**: a late company in plate still beats every deadly
-        and legendary pack and brood without a loss (a bite of 9-14 does little against 70 points of plate); to settle with
-        the owner (harder bites, more dire wolves, bites that go for the gaps), then the prices.
+      - ~~**23e-2. The late beasts against plate**~~ Done (see *Done*): the owner chose all three (2026-12-15: bites for the
+        gaps, toned down; harder bites; bigger packs) and other dangers than the bite (bleeding);
+      - **23e-3. Orcs a real threat** (the owner, 2026-12-15: "Legendary Orcs seem to pose no threat at all against late game
+        companies"; orcs should be a much bigger threat as a whole, at every strength): their kits, numbers, skills and
+        actions, then the balance runs from strength 1 to 5;
+      - **23e-4. The pack's alpha and the brood's queen** (the owner, 2026-12-15): a Dire wolf alpha, far stronger, and a
+        special spider, to raise the late stakes: each a new creature with its line in the design sheet (*The creatures*),
+        its first sprite from PixelLab and its Gemini animation sheet, its own actions and skills, leading the legendary
+        packs and broods;
+      - **23e-5. The late gear's prices** against a late campaign's income (a full late kit about 3,000 gold a person; a big
+        contract pays about 800; 8 people at level 10 cost about 200 a day): first how much late gear the deadly and
+        legendary warbands drop.
 24. **The interface's own look** (the owner, 2026-12-14: "way too bland"). Parts:
     - ~~**24a. The theme's parts**~~ Done with 24b (see *Done*): a title plaque on every window, section headers with a
       rule, parchment for the windows of words in ink, framed bars, buttons that sink; drawn in code first, which the owner

@@ -202,7 +202,7 @@ four looks for every monster) and costs one set of code and one battle behaviour
 
 The owner decides; these are Claude's picks for the order, by what each adds and what it costs.
 
-1. **Boars** (every temperate region; leader: a great boar, later Twrch Trwyth or the Calydonian boar). A third hunt
+1. **Boars** (chosen by the owner, 2026-12-15: step 26 of the todo; every temperate region; leader: a great boar, later Twrch Trwyth or the Calydonian boar). A third hunt
    beast beside wolves and spiders, needing only what wolves already use (a four-legged Gemini sheet, a pack, a den,
    hunt contracts): charge, gore, thick hide. Cheap and everywhere.
 2. **Myrmekes, the gold ants** (South and Desert). A second brood beast, **with gold in the nest**, so a hunt pays in

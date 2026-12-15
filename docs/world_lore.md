@@ -96,6 +96,7 @@ The planned factions are the first ones, not the only ones. Each gets regional f
 
 | Faction | Flavors by region |
 |---|---|
+| Beasts (hunts, dens) | wolves everywhere (wargs and dire wolves), giant spiders (west and south), wild boars in every temperate region (step 26: the boar, the great boar, the razorback) |
 | Brigands / raiders (already in the game) | heartland brigands, northern raiders, steppe nomads, desert bandits |
 | Goblins | kobolds (heartland mines), redcaps (west); plain goblins everywhere |
 | Orcs | steppe orcs (east); later more clans |

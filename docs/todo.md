@@ -36,7 +36,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   broods. **Next: 23e-3**, orcs a real threat at every strength (the owner, 2026-12-15); then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
-  `docs/creature_research.md`, 2026-12-15). Worth a look in play: a legendary pack's bleeding;
+  `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
+  kits, actions, skills, the sounders; the todo's step 26), their design-sheet lines and three first pictures from
+  PixelLab are done; **next: the eight Gemini sheets** (`beast_sprites_prompts.md`, *The boars*), then 26b, the game. Worth a look in play: a legendary pack's bleeding;
   whether Hamstring is used (the AI picked it once in 12 battles). Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
@@ -2363,3 +2365,33 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       and every shield;
     - **25d and on. The other sets**, one at a time (the dwarves, elves, winged, orcs, goblins, the undead). Started with
       the dwarf man: his bare sheet and three edits painted, 34 left.
+26. **The boars** (the owner's pick, 2026-12-15, the first of the new monsters and beasts; the research:
+    `docs/creature_research.md`, *Families*, *Boars*): a third hunt beast beside the wolves and the spiders, a **sounder**
+    in every temperate region, for every stage. Three kits, each with its line in the creatures' design sheet
+    (`art_source/gemini/event_pictures_prompts.md`, *The creatures*):
+    - **Wild boar** (`boar`, level 1-2): slower than a wolf, harder to kill (about 34-42 Health, 12 natural armor,
+      Initiative about 96-112, Resolve 50-60); **Tusks** (cutting, 10-15). Four looks: brown, black, grizzled, red.
+    - **Great boar** (`great_boar`, level 4-6, the sounder's leader and its token on the map): about 58-70 Health, 20
+      armor; **Great tusks** (14-21). Two looks: mud-plated, and black with a scarred snout and a broken tusk.
+    - **Razorback** (`razorback`, level 7-9, the late sounders): about 80-95 Health, 26 armor; **Razor tusks** (20-30, a
+      fifth past the armor, as the dire bite). Two looks: slate grey, and the white boar of the Celtic tales.
+    - Their actions (natural weapons' `"actions"`): **Gore**, the plain blow, and **Bowl over**: half the damage, the target
+      pushed back a tile (the Shield shove's push), cooldown 2.
+    - Their skills (the *Beast* branch): **Headlong charge** (every boar: the centaur's Thundering charge, +1 damage to the
+      turn's first attack for each tile moved, up to +4), **Thick hide** (the great boar and the razorback), **Ripping
+      tusks** (the razorback: Tearing jaws' bleeding), **Dies hard** (the great boar and the razorback: once a battle, a blow
+      that would kill it leaves it 1 Health, as Pit prop; boars are known to fight on with a mortal wound).
+    - The sounders, by strength: 3 boars; 4 and a half; a great boar and 4; 2 great boars and 5; then deadly: 2 razorbacks,
+      2 great boars, 5 boars (9); legendary: 3, 3 and 5 (11). A new lair, the **Boar wallow** (forests first, then grass and
+      hills; the Heartlands, the West and the South more; hardly in snow or desert); hunt contracts ("a wolf pack, a spider
+      brood or a sounder of boars"); their loot a little above the wolves' (meat, hides, tusks).
+    Parts:
+    - **26a. The look**: ~~the design-sheet lines and the three first pictures (PixelLab, Pixflux from text, 1 generation
+      each)~~ done 2026-12-15 (`art_source/pixellab/beasts/boar_1_brown`, `boar_5_great`, `boar_7_razorback`; their refs in
+      `art_source/gemini/beasts/refs/`). Left: **the eight Gemini sheets** (`art_source/gemini/beast_sprites_prompts.md`,
+      *The boars*), cut by `tools/cut_beast_sheet.gd`;
+    - **26b. The game**: the kits, weapons, actions and skills, the faction and its lair, the hunt contracts, the map token;
+      tooltips and translations for all of it; tests (the factions test: kits, tiers, actions, skills; the combat test:
+      Headlong charge, Bowl over's push, Dies hard; the world and contracts tests: the wallow and the hunts); the README;
+    - **26c. Balance**: `tools/balance_runs.ps1` against the sounders at every strength (five recruits for the early ones, a
+      late company for the deadly and legendary ones), as the wolves' in 23e.

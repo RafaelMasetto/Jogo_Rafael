@@ -115,3 +115,109 @@ the layout and the look's enlarged sprite (`refs/`); the next ones only the spri
 sheet". Cut at the looks' old heights (wolves 38 to 41 pixels, the warg 46, the spiders 42 to 48); the snow wolf with a
 stricter white (0.98) so its fur stays. Each look's still is now its sheet's first frame
 (`art_source/pixellab/beasts/<folder>/gemini/east.png`).
+
+## The boars (step 26, 2026-12-15)
+
+The owner chose the boars as the next creature (`docs/creature_research.md`): a third hunt beast beside the wolves and the
+spiders, in three kits, each with its line in the creatures' design sheet (`event_pictures_prompts.md`): the **wild
+boar**, the **great boar** that leads the sounder, and the late **razorback**. One PixelLab picture each, from text,
+facing right (Pixflux, 1 generation each, from the day's free ones; `art_source/pixellab/beasts/boar_1_brown`,
+`boar_5_great`, `boar_7_razorback`), enlarged six times on white in `beasts/refs/boar_brown.png`, `boar_great.png`,
+`boar_razorback.png`. **The pictures are a start, not the look**: the wild boar came out plain (no mud, small tusks, its
+crest flat), and the great boar's tusk sits on the tip of its nose like a rhinoceros's horn. The sheets below put that
+right; the razorback's red blade-ridge is good as it is.
+
+**Eight sheets**, saved as `beasts/<look>.png`, each in its own chat (Hydrogen, thinking on High):
+
+| Sheet | Attach | Kit |
+|---|---|---|
+| `boar_brown` | `refs/boar_brown.png` and `dire_wolf_scarred.png` (the layout) | wild boar |
+| `boar_black`, `boar_grizzled`, `boar_red` | the kept `boar_brown.png` | wild boar |
+| `boar_great` | `refs/boar_great.png` and the kept `boar_brown.png` | great boar |
+| `boar_great_black` | the kept `boar_great.png` | great boar |
+| `boar_razorback` | `refs/boar_razorback.png` and the kept `boar_brown.png` | razorback |
+| `boar_white` | the kept `boar_razorback.png` | razorback |
+
+### The boars' sheet (the same in every prompt)
+
+> A sprite sheet of pixel-art animation frames for a 2D tactical game, on a flat pure white background: exactly 6 columns
+> and 5 rows of equal cells, one frame in each, every frame the same size and seen exactly from the side, the boar facing
+> right, its hooves on the same ground line in every cell of a row, no shadow, no ground, no text, no numbers, no grid lines,
+> the background pure white (#FFFFFF) and nothing else. Crisp pixel art with a dark outline, the same boar in every frame.
+> Row 1: standing still, breathing (6 frames: the flanks rising and falling, the snout lifting to sniff, an ear flicking).
+> Row 2: trotting (6 frames). Row 3: a headlong charge (6 frames: head low, tusks forward, the crest of bristles standing
+> straight up, all four legs off the ground in two of them). Row 4: a goring strike (6 frames: head dropped low, a short
+> lunge, the head ripping up and sideways so the tusks hook upward, the head high, pulling back, standing). Row 5: flinching
+> from a blow (2 frames, the head jerking aside), then falling dead (4 frames: the legs buckling, toppling onto its side,
+> lying still with its legs stiff).
+
+### 1. `boar_brown`, the wild boar (attach `refs/boar_brown.png` and `dire_wolf_scarred.png`)
+
+> [the sheet] Use the second picture attached only for the layout of the sheet and the size of the cells, not for the
+> animal. The boar is the one in the first picture, made right: a European wild boar, a low **wedge** of an animal with all
+> its weight in front, the shoulders clearly higher than the hips, a deep chest, short thin legs and small hooves, a long
+> straight snout ending in a flat pink-grey disc, small dark eyes set high, small upright pointed ears. Its coat is coarse
+> dark earth-brown bristles, darker on the legs, with a **crest of longer black bristles along the spine** from the neck to
+> the hips, lying flat when it stands and **bristling straight up when it charges or gores**. **Short white tusks curve up
+> and out of the lower jaw**, on the side of the mouth, never on top of the snout. Grey-black **mud** caked on its legs and
+> belly from the wallow, a thin tail with a black tuft. It must not look like a farm pig (no pink skin, no curly tail, no
+> round belly), a warthog, a bear or a cartoon: a wild animal, wary and dangerous.
+
+### 2. The other wild boars (attach the kept `boar_brown.png`)
+
+> [the sheet] In exactly the same pixel art, size, poses and layout as the attached sheet, a different wild boar of the
+> same kind, the same wedge build, crest and short upcurved tusks:
+
+- `boar_black`: **a black forest boar**, its coat coal black with a faint blue sheen, the crest a little longer and shaggier,
+  the snout dark grey, the tusks bright white against the black; heavier in the neck. Not a black pig: wild, bristly, lean
+  behind.
+- `boar_grizzled`: **an old grizzled boar**, its dark grey-brown bristles **tipped with silver** all over so it looks
+  frosted, grey around the eyes and snout, one ear torn into a notch, its tusks longer and yellowed, a little slower and
+  stiffer in every pose. Not white, not a ghost: an old grey boar.
+- `boar_red`: **a red-ginger boar**, its coat a rusty foxy red-brown, darker along the crest, a **pale cream snout and
+  cheeks**, dark stockings on the legs, a slimmer, longer-legged build. Not a fox, not a deer: a boar.
+
+### 3. `boar_great`, the great boar (attach `refs/boar_great.png` and the kept `boar_brown.png`)
+
+> [the sheet] Use the second picture attached for the layout, the poses and the art; the animal is the first picture's,
+> made right: a **great boar as big as a pony**, the wild boar's wedge build made massive, a **hump of muscle over the
+> shoulders**, the head carried low like a ram's, a long shaggy black crest from the hump to the neck. Its shoulders and
+> flanks are **plated with dried ash-grey mud and amber pine resin, cracked into plates like old armour**, flaking at the
+> edges; the bare hide between them brown-black. **Its tusks are as long as daggers, yellowed, curving up out of the lower
+> jaw on each side of the mouth** and past the snout; nothing grows on top of the snout (it must not look like a
+> rhinoceros). A torn left ear, small **red-rimmed eyes**. It must not look like the wild boar only bigger, a bull or a
+> war-pig in armour: the mud and resin plates are the hide's own.
+
+### 4. `boar_great_black` (attach the kept `boar_great.png`)
+
+> [the sheet] In exactly the same pixel art, size, poses and layout as the attached sheet, a different great boar of the
+> same kind, the same hump, crest and dagger-long tusks: its bristles are **black**, the mud plates darker, a slate-grey
+> clay, and a **long white scar runs down its snout** from between the eyes to the nose disc, where no bristle grows; one
+> tusk is broken off short. Not a recolour only: the scar and the broken tusk are his.
+
+### 5. `boar_razorback`, the razorback (attach `refs/boar_razorback.png` and the kept `boar_brown.png`)
+
+> [the sheet] Use the second picture attached for the layout, the poses and the art; the animal is the first picture's,
+> kept as it is and made bigger and older: a **monstrous boar, its shoulder as high as a man's chest**, a mountain of a hump,
+> a short thick neck, a huge long head. **Slate-grey hide**, scarred and bald in patches where the bristles are gone. Along
+> the whole spine from the head to the tail a **ridge of long stiff bristles like a row of iron-grey blades, stained rust-red
+> at the tips**, that rises and fans out in the charge and the gore. **Two pairs of old yellowed ivory tusks**: the upper
+> ones short and thick, the lower ones grown so long that they **curl back toward the eyes into almost full rings**. Small
+> pale eyes. It must not look like the great boar only bigger, a dinosaur, a triceratops, a rhinoceros, or a demon with fire
+> or glowing eyes.
+
+### 6. `boar_white`, the white boar (attach the kept `boar_razorback.png`)
+
+> [the sheet] In exactly the same pixel art, size, poses and layout as the attached sheet, a different razorback of the same
+> kind, the white boar of the old Celtic tales that leads hunters off into the mist: the same huge build, the same
+> blade-ridge and ringed tusks, but its hide and bristles are **bone white**, the blade-ridge pale grey stained dark red at
+> the tips, its **ears red** inside and out, its eyes **pale pink**, its tusks ivory. Faint old scars show grey on the white.
+> It must not glow, be see-through or look like a ghost: a living white boar, heavy and real.
+
+### Cutting
+
+`tools/cut_beast_sheet.gd` as for the wolves; the boars' folders: `boar_1_brown`, `boar_2_black`, `boar_3_grizzled`,
+`boar_4_red`, `boar_5_great`, `boar_6_great_black`, `boar_7_razorback`, `boar_8_white`. Heights on the board (to try in
+play): the wild boar a little under a wolf (about 34 pixels), the great boar about the warg's (46), the razorback the
+dire wolf's or a little more (about 52). The boar's rows: idle, walk (the trot), run (the charge), the attack (the gore),
+then the flinch and the death, as the wolves'.

@@ -47,7 +47,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   done too** (no new save version): orcs, goblins and the undead wear and carry only their own make, four grades each (76
   pieces, art borrowed); tests run through `tools\run_tests.ps1`. **23g is done too** (no new save version): each
   people roams from its day (spiders 6, goblins 12, the undead 18, orcs 24, all in Hard times), day one's warbands are
-  rabble and small packs. Worth a look in play: a new campaign's first month. **Next: 23e-4**, a dire wolf alpha and a
+  rabble and small packs. Worth a look in play: a new campaign's first month. **Next: 23h-1**, the bag and the usable-item slot (the owner,
+  2026-12-15: step 23h, many kinds of fighters and the gear to arm them: bag, quivers, thrown weapons, then each people's
+  variety). Then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -2458,6 +2460,33 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       weapons, body armor, helmets and shields in four grades (low, middle, high, legendary), their kits dressed only in
       their own, and their upgrades climbing their own ladder (no human item ever on them, nor reached by an upgrade). Loot
       only, never sold. Pictures borrowed from the nearest human piece until painted;
+    - **23h. Many kinds of fighters, and the gear to arm them** (the owner, 2026-12-15: "Factions should never have only
+      one type of weapon, armor"; orcs with shield and one-handed weapons of many types, orcs with two-handed weapons "from
+      cleavers to axes and hammers", almost never ranged weapons, "maybe only throwing weapons (their own throwing weapons,
+      usually bigger and heavier than man made ones)"; goblins "from shivs, daggers and small swords, to polearms, bows and
+      lighter throwing weapons", "known to fight with wits, so using poison, nets, etc."; the undead "many kinds of units
+      as well, that use different kinds of armor and weapons"). And the gear system it needs (the owner, the same day:
+      "We need to add a 'bag' slot, and also a 'usable item' slot. In the bag, a unit can have anything, like a second
+      shield, other weapon, more usable items. Change anything in the bag with an equipped item costs AP. And thrown weapons
+      must be held in the Left Hand in order to be thrown. [...] we must also add arrows and bolts quivers to the game. In
+      order for a unit to be able to shoot a bow or a crossbow, they need the ammo equipped in the 'Usable item' slot").
+      Parts, in order:
+      - **23h-1. The bag and the usable-item slot**: two new slots for everyone (a new save version; old saves load with
+        them empty); the bag holds a few items of any kind; in battle, swapping an item of the bag with one worn or held
+        costs AP (an action on the bar, with its tooltip); the Company screen, the stash and the market show both;
+      - **23h-2. Quivers**: arrows and bolts, in the usable-item slot; no bow nor crossbow shoots without its own (the
+        tooltip says why); markets sell them; every archer kit and every recruit with a bow or crossbow gets one; how many
+        shots a quiver holds in a battle, then refilled after it;
+      - **23h-3. Thrown weapons**: held in the left hand to be thrown (a Throw action, a few throws a battle, the main
+        weapon still in the right hand); men's javelins and throwing axes, the orcs' heavier own (throwing axes,
+        heavy javelins), the goblins' lighter (darts, throwing knives); kits carry spares in the bag;
+      - **23h-4. Orcs of many kinds**: shield and one-handed fighters with many weapon lines (cleavers, axes, maces and
+        hammers), two-handed ones from cleavers to axes and hammers, throwers instead of archers (almost no bows), each
+        line on its own four grades (23f);
+      - **23h-5. Goblins of many kinds**: shivs, daggers and small swords, polearms, bows and light throwing weapons;
+        their wits: poison, nets and snares (the kits' skills and actions);
+      - **23h-6. The undead of many kinds**: more kits, each with its own armor and weapons;
+      - then the balance runs at every strength, and the art (Gemini and PixelLab) for what has none.
     - ~~**23g. A young company's world**~~ Done (see *Done*) (the owner, 2026-12-15: "Early companies should be really limited on what they
       actually can face. Small packs of early beasts only, really rabble like bandits, and then slowly build up"): at the
       campaign's start only small packs of beasts and rabble bandits near the company; orcs, goblins, the undead and the

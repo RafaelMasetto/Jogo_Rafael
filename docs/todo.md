@@ -33,7 +33,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   and skills of their own (Pack hunter, Venom, Thick hide; the owner's ask, 2026-12-14), and the late packs' beasts are born
   older. **23e-2 is done too** (no new save version): a deadly or legendary pack's beasts are born Elders (harder bites,
   for the gaps), wargs and dire wolves make wounds bleed (Tearing jaws; Bind the wound stops it), bigger late packs and
-  broods. **Next: 23e-3**, orcs a real threat at every strength (the owner, 2026-12-15); then 23e-4, a dire wolf alpha and a
+  broods. **23e-3 is done too** (no new save version): every orc has Blood fury, a deadly or legendary horde's orcs are Too
+  stubborn to fall, the orcs' weapons get better with the warband, the late hordes are bloodragers and ironbacks; legendary
+  orcs now beat a level 11 company, as legendary bandits do. Worth a look in play: a starting company against a strength 2
+  orc band (0 of 6 in the runs, half of them retreats: easy to ease, Blood fury's +2 a wound, if it feels too hard). **Next:
+  23e-4**, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -245,6 +249,23 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23e-3: the orcs a real threat** (2026-12-15, no new save version). The owner: "Legendary Orcs seem to pose no
+  threat at all against late game companies", and orcs should be a bigger threat as a whole. The runs agreed: from the
+  middle game on they were the easiest people to beat (their weapons never got better, their Defense is 3-7):
+  - A new heritage branch, *Orc* (only orcs, from birth, never learned; a race's `"skills"` are now given at birth):
+    **Blood fury** (every orc: +2 damage for the rest of the battle for each wound taken, up to +6: `FURY_DAMAGE`,
+    `FURY_MOST`) and **Too stubborn to fall** (the orcs of a deadly or legendary horde, `ORC_STUBBORN_TIER` 4: once a
+    battle, a blow that would bring it down leaves it 1 Health). The sheet says both; the log too.
+  - The orcs' weapons get better with the warband (`UPGRADES`): the cleaver to the orc axe to the battle axe (late), the
+    spiked club to the flanged mace, the horn bow to the longbow.
+  - The late hordes: three bloodragers and two or three ironbacks, two tuskers (10 and 12 orcs; the legendary horde had 11).
+  - The runs (3 seeds a line, 6 for the first two): a starting company of five against strength 2: 0 of 6 (was 1 of 3;
+    bandits and the undead 1 of 3); level 5 against strength 3: 1 of 6 (was 2 of 3; bandits and undead 1 of 3); level 8
+    against deadly orcs 2 of 3, legendary 0 of 3; level 11 against deadly orcs 3 of 3 losing 3 to 5 of 8, legendary 0 of 3
+    (was 3 of 3; legendary bandits 0 of 3). Strength 1 still 3 of 3.
+  - Tests: the factions test (the skills by tier, no raider nor mercenary has them, the weapons' upgrades, a legendary
+    cleaver reaching a battle axe, the late hordes), the combat test (Blood fury up to +6, Too stubborn to fall once), the
+    progression test (the Orc branch's two; a race's skills are a kit fighter's own, not learned).
 - **Step 26b: the boars in the game** (2026-12-15, no new save version). The owner's pick of the new beasts
   (`docs/creature_research.md`), designed in 26a (the design sheet's three lines, the todo's step 26):
   - Three kits, `boar` (level 1-2, slower than a wolf, harder to kill), `great_boar` (4-6, the sounder's leader) and
@@ -2364,9 +2385,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       - ~~**23e-1. The late company, the legendary warbands and the beasts' actions**~~ Done (see *Done*);
       - ~~**23e-2. The late beasts against plate**~~ Done (see *Done*): the owner chose all three (2026-12-15: bites for the
         gaps, toned down; harder bites; bigger packs) and other dangers than the bite (bleeding);
-      - **23e-3. Orcs a real threat** (the owner, 2026-12-15: "Legendary Orcs seem to pose no threat at all against late game
-        companies"; orcs should be a much bigger threat as a whole, at every strength): their kits, numbers, skills and
-        actions, then the balance runs from strength 1 to 5;
+      - ~~**23e-3. Orcs a real threat**~~ Done (see *Done*; the owner, 2026-12-15: "Legendary Orcs seem to pose no threat
+        at all against late game companies");
       - **23e-4. The pack's alpha and the brood's queen** (the owner, 2026-12-15): a Dire wolf alpha, far stronger, and a
         special spider, to raise the late stakes: each a new creature with its line in the design sheet (*The creatures*),
         its first sprite from PixelLab and its Gemini animation sheet, its own actions and skills, leading the legendary

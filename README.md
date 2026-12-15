@@ -842,7 +842,7 @@ and how many blows it holds (step 19e).
 | Faction | Who fights | What to expect |
 |---|---|---|
 | Bandits | raiders (axe, club, cleaver, war hammer or flail), raider archers (bow or crossbow), the raider chief; from strong warbands on **brutes** (two-handed axe or greatsword), **deserters** (spear and often a shield, scale coat), **crossbowmen**; leading the deadly and legendary ones the **robber baron** (broadsword, coat of plates, reinforced shield, level 7-9) | the old warbands; the chiefs know the war cry |
-| Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord; **whelps** (young, unarmored) in the strong bands, **bloodragers** (war axe, lots of Health, no guard) and **ironbacks** (coat of plates and a reinforced shield) later; the **orc warchief** (war axe, plate, level 8-10) leads the deadly and legendary | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points) |
+| Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord; **whelps** (young, unarmored) in the strong bands, **bloodragers** (war axe, lots of Health, no guard) and **ironbacks** (coat of plates and a reinforced shield) later; the **orc warchief** (war axe, plate, level 8-10) leads the deadly and legendary, whose hordes are mostly bloodragers and ironbacks (step 23e-3) | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points); **blood fury** (+2 damage for each wound taken, up to +6); from very strong warbands on, **too stubborn to fall** (once a battle, a killing blow leaves 1 Health); their weapons get better with the warband (cleaver to orc axe to battle axe, spiked club to flanged mace, horn bow to longbow) |
 | Goblins | goblin sneaks (shiv, spear or sickle), goblin archers, the goblin boss; **cutthroats** (very quick, hard to hit) from very strong gangs on, **sharpshooters** (crossbow) and the **goblin overseer** (war spear, scale coat, level 7-9) in the late ones | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
 | Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord; **skeleton archers** from strong hosts on, **grave legionaries** (spear, shield and scale); **draugr champions** (greatsword, plate) and the **barrow king** (flanged mace or greatsword, plate, level 8-10) in the late ones | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
 | Wolves | wolves, the warg (pack leader); two or three **dire wolves** (huge, a crushing bite that finds the joints of plate: a fifth of it past the armor, level 7-9) in the deadly and legendary packs (steps 23d, 23e-2) | fast packs that surround you; **pack hunters** (+10 to hit beside a packmate); wolves **hamstring** (a weaker bite that keeps you from moving on your next turn), wargs **drag down** (a hit costs AP), dire wolves do both; wargs and dire wolves have a **thick hide** (+6 armor) and **tearing jaws** (a wound bleeds, below) |
@@ -1502,7 +1502,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               during battle (20c: the chance by the blow's share, beasts and the undead, the injury
                               by kind and part, the same injury twice, Endurance, the tooltip), lasting injuries (20d: for good,
                               never twice, saved, by blow, the scarred recruits, the tooltip), bleeding (23e-2: more
-                              with each wound up to 9, two turns, never the last Health, not the undead)
+                              with each wound up to 9, two turns, never the last Health, not the undead; 23e-3: Blood
+                              fury up to +6, Too stubborn to fall once a battle)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
@@ -1525,7 +1526,9 @@ tests/world_test.tscn         automated test of the world generator (settings, r
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,
-                              actions, skills, sounders, wallow and token, Headlong charge, Bowl over, Ripping tusks)
+                              actions, skills, sounders, wallow and token, Headlong charge, Bowl over, Ripping tusks;
+                              23e-3: the orcs' Blood fury and Too stubborn to fall by tier, their weapons' upgrades,
+                              the late hordes)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders) and of the
                               glossary (every term's tip, the stats' names, the hoverable terms, in both languages)
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time

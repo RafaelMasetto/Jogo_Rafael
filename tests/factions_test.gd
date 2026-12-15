@@ -36,6 +36,7 @@ func _ready() -> void:
 	_test_saves()
 	_test_campaign_stages()
 	_test_late_gear()
+	_test_orcs_threat()  # step 23e-3
 	_test_named_pieces()
 	_test_late_beasts()
 	_test_beast_actions()
@@ -666,6 +667,35 @@ func _test_beast_actions() -> void:
 		_check(b.action_desc(pair[0], pair[1]).length() > 40, "the %s's tooltip says what it does" % pair[1])
 	for id in ["tearing_jaws", "elder"]:
 		_check(str(GameData.SKILLS[id].get("desc", "")).length() > 40 and GameData.SKILLS[id]["branch"] == "beast", "%s: a Beast skill that says what it does" % id)
+
+
+# ------------------------------------------------------------------ step 23e-3: the orcs a real threat
+
+func _test_orcs_threat() -> void:
+	# Every orc is born with Blood fury; those of a very strong warband or worse are Too stubborn to fall.
+	for tier in [0, 2, 3, 5]:
+		var orc := Combatant.create("orc_warrior", _seeded(11), true, "orc", tier)
+		_check(orc.has_skill("blood_fury"), "a tier %d orc has Blood fury" % tier)
+		_check(orc.has_skill("too_stubborn_to_fall") == (tier >= GameData.ORC_STUBBORN_TIER),
+			"a tier %d orc %s too stubborn to fall" % [tier, "is" if tier >= GameData.ORC_STUBBORN_TIER else "is not"])
+	_check(not Combatant.create("raider", _seeded(11), true, "human", 5).has_skill("blood_fury"), "a raider has no Blood fury")
+	var merc := Combatant.create_recruit("hunter", _rng, "human")
+	_check(not ["blood_fury", "too_stubborn_to_fall"].any(func(id): return merc.in_pool(id)), "no mercenary learns the orcs' skills")
+	# The orcs' weapons get better with the warband, the axe up to the late masterwork.
+	_check(GameData.UPGRADES.get("orc_cleaver", "") == "orc_axe" and GameData.UPGRADES.get("orc_axe", "") == "battle_axe"
+		and GameData.UPGRADES.get("spiked_club", "") == "flanged_mace" and GameData.UPGRADES.get("horn_bow", "") == "longbow",
+		"orc weapons upgrade: cleaver to axe to battle axe, club to flanged mace, horn bow to longbow")
+	var c := Combatant.create("orc_warrior", _seeded(11), true, "orc", 5)
+	c.set_gear("right_hand", "orc_cleaver")
+	c.upgrade_gear(_seeded(3), 1.0)
+	c.upgrade_gear(_seeded(3), 1.0)
+	_check(c.gear("right_hand") == "battle_axe", "a legendary orc's cleaver can reach a battle axe (%s)" % c.gear("right_hand"))
+	# The late hordes: more bloodragers and ironbacks, fewer tuskers.
+	var legend: Array = GameData.FACTIONS["orcs"]["tiers"][5]
+	_check(legend.count("orc_ironback") == 3 and legend.count("orc_bloodrager") == 3 and legend.count("orc_warrior") == 2,
+		"a legendary horde: 3 ironbacks, 3 bloodragers, 2 tuskers")
+	for id in ["blood_fury", "too_stubborn_to_fall"]:
+		_check(str(GameData.SKILLS[id].get("desc", "")).length() > 40 and GameData.SKILLS[id]["branch"] == "orc", "%s: an Orc skill that says what it does" % id)
 
 
 func _seeded(s: int) -> RandomNumberGenerator:

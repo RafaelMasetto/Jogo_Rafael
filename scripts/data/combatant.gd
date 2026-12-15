@@ -173,6 +173,11 @@ static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: boo
 	for t in c.get("skills", []):
 		if GameData.SKILLS.has(t):
 			m.skills.append(t)
+	for t in r.get("skills", []):  # step 23e-3: a race's own skills from birth (the orcs' Blood fury)
+		if GameData.SKILLS.has(t) and not m.skills.has(t):
+			m.skills.append(t)
+	if m.race_id == "orc" and tier >= GameData.ORC_STUBBORN_TIER:
+		m.skills.append("too_stubborn_to_fall")
 	var ranges := GameData.kit_ranges(new_kit_id)
 	var bonus: Dictionary = GameData.background(m.background_id).get("bonus", {})
 	for entry in GameData.LEVEL_UP_STATS:

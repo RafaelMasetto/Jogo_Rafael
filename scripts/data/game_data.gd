@@ -903,6 +903,8 @@ const UPGRADES := {
 	"hammer": "morning_star", "flanged_mace": "morning_star", "dagger": "rondel_dagger", "bearded_axe": "battle_axe",
 	"plate_armor": "full_plate", "closed_helmet": "great_helm", "mail_chausses": "plate_greaves", "hobnailed_boots": "sabatons",
 	"reinforced_shield": "heater_shield",
+	# Step 23e-3: the orcs' weapons get better with the warband too (they never did: a late orc swung a starting cleaver).
+	"orc_cleaver": "orc_axe", "spiked_club": "flanged_mace", "horn_bow": "longbow", "orc_axe": "battle_axe",
 }
 
 ## Kits: the ready-made fighters of the enemies, the allies and the beasts (what used to be classes). Since step 12a
@@ -1424,8 +1426,8 @@ const FACTIONS := {
 			["orc_warrior", "orc_warrior", "orc_warrior", "orc_archer"],
 			["orc_warlord", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", ["orc_archer", 0.5], ["orc_whelp", 0.5]],
 			["orc_warlord", "orc_bloodrager", "orc_warrior", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", "orc_archer", "orc_whelp"],
-			["orc_warchief", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", "orc_archer", "orc_whelp"],
-			["orc_warchief", "orc_warlord", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_warrior", "orc_warrior", "orc_warrior", "orc_archer", "orc_archer"],
+			["orc_warchief", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_bloodrager", "orc_warrior", "orc_warrior", "orc_archer", "orc_archer"],  # step 23e-3
+			["orc_warchief", "orc_warlord", "orc_ironback", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_bloodrager", "orc_warrior", "orc_warrior", "orc_archer", "orc_archer"],
 		],
 	},
 	"goblins": {
@@ -1579,7 +1581,7 @@ const RACES := {
 	# Their stats come from their classes; "named": false means they get the class's name ("Skeleton").
 	"orc": {
 		"name": "Orc", "plural": "Orcs", "adjective": "", "playable": false,
-		"frequency": 0, "price_mult": 1.0, "endurance": 8, "fixed_traits": ["thick_skin"],
+		"frequency": 0, "price_mult": 1.0, "endurance": 8, "fixed_traits": ["thick_skin"], "skills": ["blood_fury"],  # step 23e-3
 		"legs": "hide_leggings", "feet": "fur_boots",
 		"hair": ["1e1a18", "2b2228", "3a2e26"],
 		"first_names": ["Gorbag", "Uzdar", "Krothak", "Morgash", "Grishnak", "Durzak", "Ulgar", "Brakka", "Snorgul", "Vorgrim"],
@@ -2183,6 +2185,7 @@ const SKILL_BRANCHES := {
 	"race_winged": {"name": "Winged", "group": "heritage", "when": "", "race": "winged", "hint": "Only someone of this race learns these. Always works."},
 	# Step 23e: the beasts' own, given by their kits ("skills"); no company member is a beast, so nobody else learns them.
 	"beast": {"name": "Beast", "group": "heritage", "when": "", "race": "beast", "icon": "bg_hunter", "hint": "Only beasts have these, from birth. Always works."},
+	"orc": {"name": "Orc", "group": "heritage", "when": "", "race": "orc", "icon": "bg_reaver", "hint": "Only orcs have these, from birth. Always works."},  # step 23e-3
 }
 
 ## Skills: "branch", "tier" (1 to 8), name and description. "mods" are bonuses that count while the
@@ -2474,6 +2477,9 @@ const SKILLS := {
 	"thick_hide": {"branch": "beast", "tier": 1, "name": "Thick hide", "desc": "+6 armor: a hide, or a shell, that blades slide off.", "mods": {"armor": 6}},
 	# Step 23e-2: the late beasts against plate (the owner, 2026-12-15).
 	"tearing_jaws": {"branch": "beast", "tier": 1, "name": "Tearing jaws", "desc": "Its bites tear: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
+	# Step 23e-3: the orcs, a real threat at every strength (the owner, 2026-12-15).
+	"blood_fury": {"branch": "orc", "tier": 1, "name": "Blood fury", "desc": "Every wound only makes it angrier: +2 damage for the rest of the battle each time it is wounded, up to +6."},
+	"too_stubborn_to_fall": {"branch": "orc", "tier": 1, "name": "Too stubborn to fall", "desc": "Born to a deadly or legendary warband: once a battle, a blow that would bring it down leaves it with 1 Health instead."},
 	"elder": {"branch": "beast", "tier": 1, "name": "Elder", "desc": "Born to a deadly or legendary pack: older, bigger, and it knows where plate has its gaps. +4 damage, and 2 points of armor ignored.", "mods": {"damage": 4, "pierce": 2}},
 	# Step 26: the boars'.
 	"headlong_charge": {"branch": "beast", "tier": 1, "name": "Headlong charge", "desc": "It charges with its head down: the first attack of a turn does 1 more damage for each tile it ran before it, up to +4."},
@@ -2758,6 +2764,11 @@ const POISON_TURNS := 2
 const BLEED_DAMAGE := 3
 const BLEED_TURNS := 2
 const BLEED_MOST := 9
+## Step 23e-3, the orcs: Blood fury's damage for each wound taken, and the most wounds it counts; the warband tier from which
+## its orcs are born Too stubborn to fall.
+const FURY_DAMAGE := 2
+const FURY_MOST := 3
+const ORC_STUBBORN_TIER := 4
 ## Fatigue, AP, tiles and the rest.
 const DUSK_ROUND := 5
 const DUSK_FATIGUE := 4

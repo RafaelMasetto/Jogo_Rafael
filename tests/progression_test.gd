@@ -97,6 +97,8 @@ func _test_skill_tree() -> void:
 			# The weapon types' (18b), the fighting styles' (18c), the roles' (18f) and the armor's (20a-3) have a skill at each of the
 			# eight tiers. The others keep the levels of before (2, 4, 6): tiers 1, 3 and 5. A background's branch has two (tiers 1 and 3).
 			var wanted := 1 if [1, 3, 5].has(tier) or ["weapons", "styles", "roles", "armor"].has(info["group"]) else 0
+			if branch == "orc":  # step 23e-3: Blood fury and Too stubborn to fall, from birth
+				wanted = 2 if tier == 1 else 0
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
 			if branch == "beast":  # step 23e: all at tier 1, from birth (the kits' "skills"; step 23e-2: Tearing jaws, Elder)
@@ -1582,7 +1584,7 @@ func _test_kit_skills() -> void:
 	for i in 300:
 		for kit_id in ["raider", "orc_archer", "raider_chief", "goblin_boss", "draugr_lord", "militia"]:
 			var m := Combatant.create(kit_id, dice, true, GameData.kit_race(kit_id))
-			var own: Array = GameData.KITS[kit_id].get("skills", [])
+			var own: Array = GameData.KITS[kit_id].get("skills", []) + GameData.race(m.race_id).get("skills", [])  # step 23e-3: the race's too
 			var learned: Array = m.skills.filter(func(id): return not own.has(id))
 			if learned.size() != m.level - 1 or m.skill_points != 0:
 				counts_ok = false

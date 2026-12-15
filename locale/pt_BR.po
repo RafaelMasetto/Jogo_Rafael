@@ -11458,6 +11458,33 @@ msgstr "+6 de armadura: um couro, ou uma carapaça, em que as lâminas escorrega
 msgid "Only beasts have these, from birth. Always works."
 msgstr "Só as feras têm estas, de nascença. Sempre funciona."
 
+msgid "Only orcs have these, from birth. Always works."
+msgstr "Só os orcs têm estas, de nascença. Sempre funciona."
+
+msgid "Blood fury"
+msgstr "Fúria de sangue"
+
+msgid "Every wound only makes it angrier: +2 damage for the rest of the battle each time it is wounded, up to +6."
+msgstr "Cada ferida só o deixa mais furioso: +2 de dano pelo resto da batalha a cada vez que é ferido, até +6."
+
+msgid "Too stubborn to fall"
+msgstr "Teimoso demais para cair"
+
+msgid "Born to a deadly or legendary warband: once a battle, a blow that would bring it down leaves it with 1 Health instead."
+msgstr "Nascido num bando mortal ou lendário: uma vez por batalha, um golpe que o derrubaria o deixa com 1 de Vida."
+
+msgid "Too stubborn to fall!"
+msgstr "Teimoso demais para cair!"
+
+msgid "%s should be dead, and stays on their feet with 1 Health."
+msgstr "%s devia estar morto, e segue de pé com 1 de Vida."
+
+msgid "Blood fury: +%d damage (%d wound(s), up to %d)"
+msgstr "Fúria de sangue: +%d de dano (%d ferida(s), até %d)"
+
+msgid "Too stubborn to fall: spent this battle"
+msgstr "Teimoso demais para cair: já usado nesta batalha"
+
 msgid "Hamstring"
 msgstr "Jarretar"
 

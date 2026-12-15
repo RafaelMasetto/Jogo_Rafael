@@ -3206,6 +3206,20 @@ func _test_origin_turns() -> void:
 	_check(foe.data.hp == 1 and foe.bleed_turns == 0 and foe.bleed == 0, "never the last one, and it stops")
 	foe.data.hp = 40
 	u.data.skills = []
+	# Step 23e-3, Blood fury: each wound taken, +2 damage, up to +6; Too stubborn to fall: once a battle, 1 Health left.
+	foe.data.skills = ["blood_fury"]
+	var calm := b.origin_damage(foe, u)
+	for i in 5:
+		b._origin_on_wound(u, foe)
+	_check(foe.fury == GameData.FURY_MOST and b.origin_damage(foe, u) == calm + GameData.FURY_MOST * GameData.FURY_DAMAGE,
+		"blood fury: +%d damage after many wounds, no more (%d)" % [GameData.FURY_MOST * GameData.FURY_DAMAGE, b.origin_damage(foe, u) - calm])
+	foe.data.skills = ["too_stubborn_to_fall"]
+	foe.data.hp = 10
+	_check(b._propped(foe, 25) == 9 and foe.stubborn_used, "too stubborn to fall: a killing blow leaves 1 Health")
+	_check(b._propped(foe, 25) == 25, "... once a battle")
+	foe.data.hp = 40
+	foe.data.skills = []
+	foe.fury = 0
 	# Nerve.
 	u.data.skills = ["grave_calm"]
 	_check(b.feels_no_fear(u) and not b.war_cry_targets(foe).has(u), "grave calm: no cry reaches them")

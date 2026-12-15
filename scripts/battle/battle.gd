@@ -2148,6 +2148,8 @@ func origin_damage(u: BattleUnit, target: BattleUnit) -> int:
 		more += mini(GameData.CHARGE_MAX, u.steps_taken)
 	if u.attacks_done == 0 and u.dived and d.knows("diving_strike"):
 		more += GameData.DIVE_DAMAGE
+	if u.fury > 0 and d.knows("blood_fury"):  # step 23e-3
+		more += u.fury * GameData.FURY_DAMAGE
 	if round_number <= GameData.SHARPENED_ROUNDS and units.any(func(o): return o.team == u.team and o.is_alive() and o.data.knows("sharpened_last_night")):
 		more += 1
 	return more
@@ -2214,6 +2216,13 @@ func _propped(target: BattleUnit, dmg: int) -> int:
 			_float_text(target, tr("Pit prop!"), Color(0.7, 0.95, 0.7), 26.0)
 			hud.log_message(tr("%s takes the weight: %s stays on their feet with 1 Health.") % [_name_bb(mate), _name_bb(target)])
 			return target.data.hp - 1
+	if not target.stubborn_used and target.data.knows("too_stubborn_to_fall"):  # step 23e-3: the late orcs
+		target.stubborn_used = true
+		tally(target, "too_stubborn_to_fall")
+		if hud != null:
+			_float_text(target, tr("Too stubborn to fall!"), Color(0.95, 0.5, 0.35), 26.0)
+			hud.log_message(tr("%s should be dead, and stays on their feet with 1 Health.") % _name_bb(target))
+		return target.data.hp - 1
 	return dmg
 
 
@@ -2304,6 +2313,9 @@ func _origin_on_wound(u: BattleUnit, target: BattleUnit) -> void:
 	target.ward_spent = true
 	if u.team == target.team:
 		return
+	if target.is_alive() and target.data.knows("blood_fury") and target.fury < GameData.FURY_MOST:  # step 23e-3: angrier
+		target.fury += 1
+		tally(target, "blood_fury")
 	u.rows[target] = true
 	if target.data.knows("not_the_same_trick"):
 		target.tricks[u] = mini(GameData.TRICK_MAX, int(target.tricks.get(u, 0)) + GameData.TRICK_DEFENSE)

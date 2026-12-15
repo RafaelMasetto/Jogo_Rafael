@@ -90,10 +90,19 @@ Claude in Chrome). What went wrong and what to do about it:
 - Gemini once answered with text (it "cannot edit images"); asked again in a new chat, it painted.
 - That window saves downloads under their real names (the first one, under `.tmp` names).
 
-**Left for the human woman**: the weapons `goblin_shiv`, `goblin_spear` (row 2), `war_axe` (row 3), `crossbow`,
-`orc_horn_bow`, `goblin_bow` (row 4), `goblin_sickle`, `undead_old_spear` (row 2), `undead_rusted_sword` (row 1),
-`undead_bearded_axe` (rows 1 and 3), and the five shields (`wooden`, `heater`, `tower`, `buckler`, `reinforced`), as the
-man's. What the game draws for six of her kits so far: `human_female_clips_25c.png`.
+**The human woman, the rest (2026-12-15, the personal account again, Hydrogen on High)**: 15 more edits, every one
+kept: the weapons `goblin_shiv`, `goblin_spear`, `goblin_sickle`, `undead_old_spear` (row 2), `war_axe` (row 3),
+`crossbow`, `orc_horn_bow`, `goblin_bow` (row 4), `undead_rusted_sword` (row 1), `undead_bearded_axe` (rows 1 and 3), and
+the five shields (`wooden`, `heater`, `tower`, `buckler`, `reinforced`). One came back with a "temporary service
+interruption" and was asked again. **The human woman is whole.** What the game draws for six of her kits:
+`human_female_clips_25c.png`.
+
+**A new set, step by step** (as the woman was done): `tools/figure_refs.gd SET` for its references; the bare actions sheet
+from `refs/SET_bare.png` with the man's `actions_bare.png` attached as the pose guide; then one edit per worn layer, hair
+look, weapon and shield, the set's own bare sheet attached each time, with the same rows as the man's; three chats at a
+time; `tools/import_figure_actions.gd SET`; a test like the woman's in the progression test.
+
+Chrome deletes the `.tmp` downloads after a while: copy each in as soon as it is saved, before leaving the chat.
 
 Saving a sheet: the generated picture on the page (`generated-image img`, 1344 by 756, the size of the bare sheet) drawn on a
 canvas and saved as a PNG through a link with `download` (Chrome keeps it in Downloads under a `.tmp` name; copy it in).

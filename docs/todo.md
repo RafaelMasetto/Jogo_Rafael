@@ -21,11 +21,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **25a is done**: the human man in gambeson, trousers, boots and helmet, with the first hair look, slashes with a short
   sword, thrusts with a spear, swings a greatsword, shoots a bow (a wooden shield on his arm) and dies with his own frames.
   **25b is done too** (2026-12-15): every armour, legwear, boot, helmet and hood, every hair look, every weapon and every
-  shield of the human man; he is whole. **25c, the human woman, is in progress** (2026-12-15): her references
-  (`tools/figure_refs.gd`), her bare actions sheet, everything she wears, her eight hair looks and 14 weapons are painted and
-  baked: a woman with one of those weapons and no shield now attacks and dies with her own frames. **Left**: ten weapons and
-  the five shields (`art_source/gemini/figures_prompts.md`, *Left for the human woman*). Both Gemini accounts hit their
-  limits on 2026-12-15 (the personal one reset at 10:33). Then the other sets, one at a time. **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
+  shield of the human man; he is whole. **25c is done too** (2026-12-15): the human woman, the same way
+  (`tools/figure_refs.gd` makes a set's references; her bare sheet was painted with the man's as the pose guide); she is
+  whole. **Next: 25d**, the other sets one at a time (the dwarves, elves, winged, orcs, goblins, the undead), about 50
+  sheets each (`art_source/gemini/figures_prompts.md`, *A new set, step by step*). Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
   warband's people are born 3 levels up, not 4; beasts have a second action each (Hamstring, Drag down, Web, Blinding spit)
   and skills of their own (Pack hunter, Venom, Thick hide; the owner's ask, 2026-12-14), and the late packs' beasts are born
   older. **23e-2 is done too** (no new save version): a deadly or legendary pack's beasts are born Elders (harder bites,
@@ -228,6 +227,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures_prompts.md` once its texts are approved; the owner paints them into
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
+## Done
 - **Step 23e-2: the late beasts against plate** (2026-12-15, no new save version). The owner's choice: all three (bites for
   the gaps, toned down; harder bites; bigger packs), and dangers besides the bite:
   - **Elder**, a Beast skill every beast of a deadly or legendary pack or brood is born with (`BEAST_ELDER_TIER` 4): +4
@@ -246,7 +246,6 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     skills, the bigger packs), the combat test (bleeding: more with each wound up to 9, two turns, never the last Health, not
     the undead), the battle input test (torn, the sheet's Bleeding, Bind the wound's tooltip, stanched), the progression test
     (the Beast branch's five).
-## Done
 - **Step 23e-1: the late company in the balance runs, the legendary warbands and the beasts' actions and skills** (2026-12-15,
   no new save version):
   - Two test options for the standalone battle, `--company-size=N` and `--company-gear=N` (every piece N steps up, as bought
@@ -268,6 +267,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - Tests: the factions test (each beast's actions and skills, Thick hide's armor, no mercenary learns them, the late
     beasts born older, the tooltips), the battle input test (Hamstring holds, Venom poisons); the progression, combat and
     factions tests now allow beasts their kit's skills.
+- **Step 25c: the human woman's attacks and death, painted in Gemini** (2026-12-15, no new save version):
+  - `tools/figure_refs.gd SET` makes a set's references (its bare body, and the body wearing each layer, six times larger on
+    white). Her bare actions sheet was painted with the man's attached as the pose guide: the same 30 poses at the first try.
+  - Then 49 edits in three batches, as the man's: her four tops, three legwears, two boots, three headwears, eight hair
+    looks, all 24 weapon pictures and the five shields. The personal account, then the school one (in its own Chrome window)
+    until its image limit, then the personal one again after its reset. One helmet sheet came back on green and was redone
+    (every prompt now asks for a pure white background twice); a few chats failed and were asked again. Neon was tried and
+    dropped: no better than Hydrogen and up to ten minutes a sheet (the owner, 2026-12-15, CLAUDE.md).
+  - Baked by `tools/import_figure_actions.gd` with no code change: a woman in anything she wears, with any hair, weapon and
+    shield, attacks and dies with her own frames. What the game draws: `art_source/gemini/figures/human_female_clips_25c.png`.
+  - Tests: the progression test (every hair look and worn thing, every weapon and shield of the game for the woman, and every
+    weapon's picture painted in both sets' clips).
 - **Step 25b (the rest): the human man's last weapons and shields, painted in Gemini** (2026-12-15, no new save version):
   - Nine more edits, every one kept at the first try, in the personal account (the school one is not signed in on this
     PC's Chrome): the goblin sickle (the thrust) and bow (the shot), the undead's rusted sword (the slash), old spear (the
@@ -2343,6 +2354,6 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       shield);
     - ~~**25b. The rest of the human man**~~ Done (see *Done*): his other worn layers, his seven other hair looks, every
       weapon and every shield;
-    - **25c. The human woman** (in progress): ~~references, bare actions sheet, everything worn, hair, 14 weapons~~; left:
-      ten weapons and the five shields;
+    - ~~**25c. The human woman**~~ Done (see *Done*): references, bare actions sheet, everything worn, hair, every weapon
+      and every shield;
     - **25d and on. The other sets**, one at a time (the dwarves, elves, winged, orcs, goblins, the undead).

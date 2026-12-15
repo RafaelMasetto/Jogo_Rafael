@@ -952,7 +952,7 @@ func _test_art() -> void:
 		_check(PixelArt.unit_animations(_armed(weapon), GameData.TEAM_PLAYER).has("attack"), "... with a %s" % weapon)
 	for shield in ["buckler", "reinforced_shield", "heater_shield", "tower_shield"]:
 		_check(PixelArt.unit_animations(_armed("sword", shield), GameData.TEAM_PLAYER).has("attack"), "... with a %s" % shield)
-	# Step 25c: the human woman, painted as the man was (her worn things, hair looks and most weapons so far).
+	# Step 25c: the human woman, painted as the man was: every worn thing, hair look, weapon and shield.
 	for look in 8:
 		var haired_woman := _armed("sword")
 		haired_woman.sex = "female"
@@ -965,18 +965,22 @@ func _test_art() -> void:
 		dressed_woman.sex = "female"
 		dressed_woman.set_gear(kit[0], kit[1])
 		_check(PixelArt.unit_animations(dressed_woman, GameData.TEAM_PLAYER).has("attack"), "... a woman in %s" % kit[1])
-	for weapon in ["spear", "greatsword", "bow", "axe", "cleaver", "club", "hammer", "flail", "morning_star", "orc_cleaver",
-			"orc_axe", "spiked_club", "dagger"]:
-		var armed_woman := _armed(weapon)
-		armed_woman.sex = "female"
-		_check(PixelArt.unit_animations(armed_woman, GameData.TEAM_PLAYER).has("attack"), "... a woman with a %s" % weapon)
-	var unpainted: Array = []
-	for id in GameData.WEAPONS:
-		var art := str(GameData.WEAPONS[id].get("art", ""))
-		if art != "" and not ["attack_slash", "attack_thrust", "attack_heavy", "attack_shoot"].any(
-				func(clip): return ResourceLoader.exists("res://assets/units/paperdoll/human_male/anim/%s/weapon-%s.png" % [clip, art])):
-			unpainted.append(id)
-	_check(unpainted.is_empty(), "every weapon's picture is painted for the human man's clips (missing: %s)" % [unpainted])
+	for shield in ["wooden_shield", "buckler", "reinforced_shield", "heater_shield", "tower_shield"]:
+		var shielded_woman := _armed("sword", shield)
+		shielded_woman.sex = "female"
+		_check(PixelArt.unit_animations(shielded_woman, GameData.TEAM_PLAYER).has("attack"), "... a woman with a %s" % shield)
+	for set_id in ["human_male", "human_female"]:
+		var unpainted: Array = []
+		for id in GameData.WEAPONS:
+			var art := str(GameData.WEAPONS[id].get("art", ""))
+			if art != "" and not ["attack_slash", "attack_thrust", "attack_heavy", "attack_shoot"].any(
+					func(clip): return ResourceLoader.exists("res://assets/units/paperdoll/%s/anim/%s/weapon-%s.png" % [set_id, clip, art])):
+				unpainted.append(id)
+			elif art != "" and set_id == "human_female":
+				var armed_woman := _armed(id)
+				armed_woman.sex = "female"
+				_check(PixelArt.unit_animations(armed_woman, GameData.TEAM_PLAYER).has("attack"), "... a woman with a %s" % id)
+		_check(unpainted.is_empty(), "every weapon's picture is painted for the %s clips (missing: %s)" % [set_id, unpainted])
 	var dual := _armed("sword", "sword")
 	_check(not PixelArt.unit_animations(dual, GameData.TEAM_PLAYER).has("attack"), "two weapons: not drawn in the clips yet")
 	_check(PixelArt.unit_animations(Combatant.create("spearman", rng, false, "centaur"), 0).is_empty(), "a code-drawn figure has no animations")

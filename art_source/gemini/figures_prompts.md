@@ -102,6 +102,22 @@ from `refs/SET_bare.png` with the man's `actions_bare.png` attached as the pose 
 look, weapon and shield, the set's own bare sheet attached each time, with the same rows as the man's; three chats at a
 time; `tools/import_figure_actions.gd SET`; a test like the woman's in the progression test.
 
+**The dwarf man, step 25d (first set; references made 2026-12-15)**: `tools/figure_refs.gd dwarf_male` made his nine
+references (`refs/dwarf_male_*.png`). His set has fewer worn things than the humans' (the game draws only these on him):
+`top-gambeson`, `bottoms-wool-trousers`, `shoes-leather-boots`, `head-hood`, and four hair looks (`hair-hair-1` to
+`hair-hair-4`, each with its beard). So his sheets are: the bare one, 8 worn and hair edits, the 24 weapon pictures (the
+same rows as the man's; `undead_bearded_axe` in rows 1 and 3) and the five shields: 38 in all.
+- **The bare sheet** (attach `refs/dwarf_male_bare.png`, then the man's `human_male/actions_bare.png`): "Create an image,
+  16:9, keep the background pure white: a sprite sheet of pixel-art animation frames for a 2D tactical game, of the figure in
+  the first attached picture, exactly as drawn there: a short, broad dwarf, bald, with tanned skin and thick arms and a barrel
+  chest, wearing only a dark grey loincloth; crisp pixel art with a dark outline. Copy the second attached picture's layout,
+  cell sizes and every pose exactly, frame for frame, only with the dwarf of the first picture instead of the man, keeping
+  the dwarf's own short, stocky build (his head large, his legs short): ..." then the rows of *The bare actions sheet*, and
+  "Flat pure white background, no shadow, no ground, no text, no grid lines."
+- **An edit**: as the woman's ("Add only one thing: the [thing] that he wears in the second attached picture, in every frame,
+  following his body as it moves"), the dwarf's bare sheet attached first. For a hair look, "his hair and beard" (the beard
+  hangs over the chest and swings with him).
+
 Chrome deletes the `.tmp` downloads after a while: copy each in as soon as it is saved, before leaving the chat.
 
 Saving a sheet: the generated picture on the page (`generated-image img`, 1344 by 756, the size of the bare sheet) drawn on a

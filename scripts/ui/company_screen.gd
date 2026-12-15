@@ -349,6 +349,9 @@ func _build_gear(m: Combatant) -> Control:
 		row.add_child(_item_icon(id, 24))
 		var slot_label := UIStyle.label(GameData.slot_name(slot), 13, EMPTY_SLOT_COLOR if empty else UIStyle.MUTED)
 		slot_label.custom_minimum_size.x = 92
+		if slot == "usable":  # step 23h-1: a new slot, explained
+			slot_label.tooltip_text = Glossary.tip("usable")
+			slot_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(slot_label)
 		var summary := GameData.item_summary(id)
 		if m.armor_wear.has(slot):  # step 20a-1
@@ -367,12 +370,85 @@ func _build_gear(m: Combatant) -> Control:
 		text.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(text)
 		if slot != "right_hand" and not empty:
+			if m.has_bag():  # step 23h-1
+				var bag := UIStyle.small_button(tr("To bag"), 80)
+				bag.name = "ToBag_" + slot
+				bag.disabled = m.bag_full()
+				bag.tooltip_text = tr("The bag is full (%d of %d).") % [m.bag.size(), GameData.BAG_SIZE] if bag.disabled \
+					else tr("Puts it in %s's bag, to swap in battle (%d AP).") % [m.display_name, GameData.BAG_SWAP_AP]
+				bag.pressed.connect(_wear_to_bag.bind(slot))
+				row.add_child(bag)
 			var off := UIStyle.small_button(tr("Remove"), 80)
 			off.tooltip_text = tr("Puts it in the stash.")
 			off.pressed.connect(_unequip.bind(slot))
 			row.add_child(off)
 		box.add_child(row)
+	if m.has_bag():
+		box.add_child(_build_bag(m))
 	return box
+
+
+## Step 23h-1: the bag under the gear, in one row (the sheet has no height to spare): "Bag (2 of 3)", then a button per
+## item (its icon and name; the item's numbers on hover). A click opens a small menu: Wear (swaps it with what is worn in
+## its slot) and Stash.
+const BAG_WEAR := 0
+const BAG_STASH := 1
+
+
+func _build_bag(m: Combatant) -> Control:
+	var row := HBoxContainer.new()
+	row.name = "Bag"
+	row.add_theme_constant_override("separation", 6)
+	row.custom_minimum_size.y = 28
+	var head := UIStyle.label(tr("Bag (%d of %d)") % [m.bag.size(), GameData.BAG_SIZE], 13, UIStyle.MUTED if not m.bag.is_empty() else EMPTY_SLOT_COLOR)
+	head.name = "BagHead"
+	head.custom_minimum_size.x = 124
+	head.tooltip_text = Glossary.tip("bag")
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(head)
+	if m.bag.is_empty():
+		var empty := UIStyle.label(tr("empty: put items in it from the gear or the stash"), 13, EMPTY_SLOT_COLOR)
+		empty.tooltip_text = Glossary.tip("bag")
+		empty.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(empty)
+		return row
+	for i in m.bag.size():
+		var id := str(m.bag[i]["id"])
+		var lost := m.bag_wear(i)
+		var worn := m.gear(GameData.item_slot(id))
+		var b := UIStyle.small_button(GameData.item_name(id), 0, 13)
+		b.name = "BagItem_%d" % i
+		b.icon = PixelArt.item_texture(id)
+		b.add_theme_constant_override("icon_max_width", 20)
+		b.expand_icon = true  # a tall weapon's picture shrinks to the row instead of stretching the button
+		b.custom_minimum_size.y = 26
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.x = 60
+		b.tooltip_text = GameData.item_details(id) + ("\n" + GameData.worn_text(id, lost) if lost > 0 else "") \
+			+ "\n" + GameData.item_compare(id, worn) + "\n" + tr("Click: wear it, or put it in the stash.")
+		var menu := PopupMenu.new()
+		menu.name = "BagMenu_%d" % i
+		var why := m.bag_swap_block_reason(i)
+		menu.add_item(tr("Wear (replaces %s)") % (GameData.item_name(worn) if worn != "" else tr("nothing")), BAG_WEAR)
+		menu.set_item_disabled(menu.get_item_index(BAG_WEAR), why != "")
+		menu.set_item_tooltip(menu.get_item_index(BAG_WEAR), why if why != "" else tr("Swaps it with what is worn there (%s), which goes into the bag.") % (GameData.item_name(worn) if worn != "" else tr("nothing")))
+		menu.add_item(tr("To the stash"), BAG_STASH)
+		menu.set_item_tooltip(menu.get_item_index(BAG_STASH), tr("Puts it in the stash."))
+		menu.id_pressed.connect(_bag_menu.bind(i))
+		b.add_child(menu)
+		b.pressed.connect(func(): menu.popup(Rect2i(Vector2i(b.get_screen_position() + Vector2(0, b.size.y)), Vector2i.ZERO)))
+		row.add_child(b)
+	return row
+
+
+func _bag_menu(choice: int, bag_index: int) -> void:
+	if choice == BAG_WEAR:
+		_bag_swap(bag_index)
+	else:
+		_bag_to_stash(bag_index)
 
 func _build_level_up(m: Combatant) -> Control:
 	var panel := PanelContainer.new()
@@ -746,6 +822,14 @@ func _build_stash(m: Combatant) -> Control:
 					% (GameData.item_name(m.gear("left_hand")) if m.gear("left_hand") != "" else tr("nothing"))
 			left.pressed.connect(_equip.bind(i, "left_hand"))
 			row.add_child(left)
+		if m.has_bag():  # step 23h-1
+			var bag := UIStyle.small_button(tr("To bag"), 90)
+			bag.name = "StashToBag_%d" % i
+			bag.disabled = m.bag_full()
+			bag.tooltip_text = tr("The bag is full (%d of %d).") % [m.bag.size(), GameData.BAG_SIZE] if bag.disabled \
+				else tr("Puts it in %s's bag, to swap in battle (%d AP).") % [m.display_name, GameData.BAG_SWAP_AP]
+			bag.pressed.connect(_stash_to_bag.bind(i))
+			row.add_child(bag)
 		list.add_child(row)
 	col.add_child(scroll)
 	return col
@@ -772,6 +856,27 @@ func _equip(stash_index: int, in_slot := "") -> void:
 
 func _unequip(slot: String) -> void:
 	Game.unequip_to_stash(Game.company[selected], slot)
+	_rebuild()
+
+
+# Step 23h-1: the bag.
+func _wear_to_bag(slot: String) -> void:
+	Game.wear_to_bag(Game.company[selected], slot)
+	_rebuild()
+
+
+func _stash_to_bag(stash_index: int) -> void:
+	Game.stash_to_bag(Game.company[selected], stash_index)
+	_rebuild()
+
+
+func _bag_to_stash(bag_index: int) -> void:
+	Game.bag_to_stash(Game.company[selected], bag_index)
+	_rebuild()
+
+
+func _bag_swap(bag_index: int) -> void:
+	Game.bag_swap(Game.company[selected], bag_index)
 	_rebuild()
 
 

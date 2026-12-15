@@ -331,8 +331,9 @@ or just open `project.godot` in an installed Godot 4.7.
   "icon"), all painted since 2026-12-12 (`art_source/gemini/action_icons_prompts.md`): the sixteen of steps 18b to 18e are
   whole little scenes. Bows and Crossbows borrow the Aimed
   shot's and Point blank's pictures (`"icon"` in `GameData.SKILL_BRANCHES`) until their own are painted.
-- **Gear**: each mercenary has **seven slots**: **right hand** (the weapon), **left hand** (a shield, if the
-  weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet** and an **accessory**. The armor points of
+- **Gear**: each mercenary has **eight slots**: **right hand** (the weapon), **left hand** (a shield, if the
+  weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet**, an **accessory** and, since step 23h-1, a
+  **usable item** (empty until the quivers of 23h-2; its row's tooltip says what it is for). The armor points of
   every piece add up into a second layer of health that blows wear down (step 20a-1, below the weapons' table). Every piece but the accessories, weapons and shields
   too, has a **fatigue** (step 19b, it was *weight*): together they take that much off the wearer's **fatigue pool**
   (see *Endurance*). The gear no longer lowers Initiative.
@@ -347,7 +348,7 @@ or just open `project.godot` in an installed Godot 4.7.
   but no market sells or buys them and they never drop as loot. Leather leggings, mail chausses and hobnailed
   boots are better, and the figure shows what is worn (humans in their own art; the other peoples in their basic
   pieces recoloured until theirs is made).
-- **Bodies**: the body decides the slots. People have all seven; centaurs have no legs or feet to dress; beasts
+- **Bodies**: the body decides the slots. People have all eight; centaurs have no legs or feet to dress; beasts
   (wolves, spiders) change nothing and keep their fangs as a natural weapon. An item can be made to fit only some
   bodies.
 - **Shield**: adds to Defense and Ranged Def. and brings its actions in battle (Shield Wall and Shield shove; the
@@ -357,6 +358,17 @@ or just open `project.godot` in an installed Godot 4.7.
 - **Stash**: whatever nobody is using. On the Company screen the slots are compact rows with their icons (empty
   ones greyed; a hover shows an item's numbers whole). *Equip* swaps the piece (the old one goes back to the
   stash) and *Remove* stores what is in any slot but the right hand.
+- **Bag** (step 23h-1): everyone with a usable-item slot (people and centaurs) carries a bag of **3 items of any kind**
+  besides what they wear (`GameData.BAG_SIZE`), each as worn as it was put in (`Combatant.bag`). On the Company screen the
+  bag is one row under the gear, a button per item (its numbers on hover): *To bag* on a worn piece or a stash item puts it
+  in; a click on a bag item opens a menu: *Wear* swaps it with what is worn in its slot (for nothing, outside a fight),
+  *To the stash* takes it out. A two-handed weapon from the bag puts the shield (or the
+  second weapon) in the bag too, so it needs a free place. In battle the **Bag** action (3 AP, 3 fatigue:
+  `GameData.BAG_SWAP_AP`) opens a window with the bag's items and what each replaces: only a weapon, a shield or the usable
+  item comes out in a fight (`GameData.BAG_BATTLE_SLOTS`; armor is greyed, its button says why); the stances drop and the
+  picked attack goes back to the plain blow if it left with the weapon. The bag's items mend on the road and at the smith,
+  go to the stash with one who leaves for good, and are not for sale until put back in the stash (the market says how
+  many the bags hold). The battle sheet lists the bag; its line and the Company screen's explain it (`Glossary`, "bag").
 - **Loot**: besides gold, defeated enemies sometimes leave weapons, armor, helmets, shields, leggings and boots
   (never anyone's basic trousers or boots), and accessories. Medium and strong warbands sometimes show up with better gear,
   leggings and boots included (and leave it behind).
@@ -945,6 +957,8 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 46 (step 23h-1): each fighter's bag (`"bag"`: `[{"id", "lost"}]`) and the eighth slot, the usable item; older
+  saves load with both empty.
 - Version 45 (step 23c): the named pieces found in the campaign (`found_uniques`); older saves have found none.
 - Version 44 (step 20e): an injury remembers whether a surgeon halved it (`treated`); older saves' injuries are untreated.
 - Version 43 (step 20d): each fighter's lasting injuries (`scars`), their penalty already in the stats; older saves have none.
@@ -1498,7 +1512,8 @@ tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolle
                               its tooltip), step 21b's breakdowns (every stat of forty recruits sums to the sheet, the
                               sources named, the gear compared, on the screen), the gear's fatigue and the fatigue pool (Broad back, flight, item
                               texts, the oldest saves' Initiative; fatigue in battle is in the combat and battle
-                              input tests), gear (the seven slots, bodies, legs and feet,
+                              input tests), gear (the eight slots, the bag (23h-1: its size, swaps and their
+                              wear, two-handed weapons, the save, mending, the Company screen's buttons), bodies, legs and feet,
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
                               figures (every look, armor and helmet shows, breathing, the animations: every layer
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the
@@ -1537,6 +1552,7 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               with each wound up to 9, two turns, never the last Health, not the undead; 23e-3: Blood
                               fury up to +6, Too stubborn to fall once a battle)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
+                              the Bag action and its window (step 23h-1: armor greyed, a swap's AP and fatigue, Esc),
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
                               blow, it stays picked), what a hit leaves (a daze, a hooked shield, a shove) and a
@@ -1921,6 +1937,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   and `tip_battle` use it for the longest tooltips
 - `--stash=IDS`: with `--new-game`, the stash starts with these items (comma-separated ids, e.g.
   `--stash=axe,wooden_shield,bone_amulet`; the Company screen's window shots use it)
+- `--bag=IDS`: with `--new-game`, the first member's bag starts with these items (step 23h-1; the Company screen's window
+  shots fill it: `--bag=greatsword,helmet,buckler`)
 - `--away=WHY`: with `--new-game`, the company's last member is away for that reason (`harvest`, `married`,
   `held`, `training`, `hunt`) with their return due (the Company screen lists them under *Away*; window shots:
   `company_away`), or `keep`: a deserter kept on good terms 20 days ago (step 15d);

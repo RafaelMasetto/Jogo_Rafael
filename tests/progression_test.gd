@@ -216,12 +216,105 @@ func _test_gear() -> void:
 	_check(bandit.gear("right_hand") == "war_axe" and bandit.gear("chest") == "chainmail" and bandit.gear("head") == "helmet",
 		"a strong warband upgrades its gear")
 	_test_slots()
+	_test_bag()
+
+
+## Step 23h-1: the bag and the usable-item slot: who has them, the rules of a swap, wear, the save, and the Company screen.
+func _test_bag() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2301
+	var m := Combatant.create("swordsman", rng, false)
+	m.display_name = "Bag Tester"
+	_check(m.has_slot("usable") and m.has_bag() and m.bag.is_empty() and m.gear("usable") == "", "a person has the usable slot and an empty bag")
+	var wolf := Combatant.create("wolf", rng, true)
+	_check(not wolf.has_bag() and not wolf.bag_put("dagger"), "a beast has no bag")
+	m.set_gear("right_hand", "sword")
+	m.set_gear("left_hand", "wooden_shield")
+	_check(m.bag_put("spear", 3) and m.bag_put("helmet") and m.bag_put("dagger") and m.bag_full() and not m.bag_put("axe"),
+		"the bag holds %d items, no more" % GameData.BAG_SIZE)
+	_check(m.bag_ids() == ["spear", "helmet", "dagger"] and m.bag_wear(0) == 3, "each item keeps its wear")
+	_check(m.action_ids().has(GameData.BAG_ACTION) and m.action_ids().back() == GameData.REST_ACTION, "a full bag brings the Bag action, before Catch breath")
+	# Out of battle any piece swaps; in battle no armor.
+	_check(m.bag_swap_block_reason(1, true) != "" and m.bag_swap_block_reason(1) == "", "a helmet swaps only outside a fight")
+	# A two-handed spear? The spear is one-handed: it swaps with the sword, the shield stays.
+	m.set_wear("right_hand", 2)
+	_check(m.swap_from_bag(0, true) and m.gear("right_hand") == "spear" and m.gear("left_hand") == "wooden_shield"
+		and m.bag_ids()[0] == "sword" and m.bag_wear(0) == 2 and int(m.armor_wear.get("right_hand", 0)) == 3,
+		"a swap: the spear in hand as worn as it was, the sword in its place in the bag with its own wear")
+	# A two-handed weapon needs room for the shield.
+	m.bag[2] = {"id": "greatsword", "lost": 0}
+	_check(m.bag_swap_block_reason(2) != "", "a two-handed weapon from a full bag: no room for the shield (%s)" % m.bag_swap_block_reason(2))
+	m.bag_take(1)  # the helmet out
+	var at := m.bag_ids().find("greatsword")
+	_check(m.swap_from_bag(at) and m.gear("right_hand") == "greatsword" and m.gear("left_hand") == "" and m.bag_ids().has("wooden_shield")
+		and m.bag_ids().has("spear") and m.bag.size() == 3, "with room, the greatsword comes out and the spear and shield go in")
+	_check(m.bag_swap_block_reason(m.bag_ids().find("wooden_shield")) != "", "no shield beside a two-handed weapon")
+	# The save.
+	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	_check(copy.bag == m.bag and copy.gear_slots().has("usable"), "the bag goes through a save whole")
+	var old := m.to_dict()
+	old.erase("bag")
+	_check(Combatant.from_dict(old).bag.is_empty(), "an older save loads with an empty bag")
+	var junk := m.to_dict()
+	junk["bag"].append({"id": "no_such_thing", "lost": 0})
+	_check(Combatant.from_dict(junk).bag.size() == 3, "an item that no longer exists is dropped")
+	_check(SaveSystem.SAVE_VERSION >= 46, "the save version is 46 or later")
+	# Game: the stash and the bag; wear mends; the smith; a member who goes for good leaves the bag in the stash.
+	var stash_before: Array = Game.stash.duplicate()
+	var wear_before: Dictionary = Game.stash_wear.duplicate(true)
+	var company_before: Array = Game.company.duplicate()
+	Game.stash = ["axe"]
+	Game.stash_wear = {"axe": [4]}
+	var n := Combatant.create("swordsman", rng, false)
+	n.display_name = "Bag Keeper"
+	Game.company = [n]
+	_check(Game.stash_to_bag(n, 0) and Game.stash.is_empty() and n.bag_ids() == ["axe"] and n.bag_wear(0) == 4, "the stash's axe goes into the bag, worn")
+	Game._mend_all(3)
+	_check(n.bag_wear(0) == 1, "what is in the bag mends on the road")
+	_check(Game.smith_cost() > 0, "the smith counts what is in the bag")
+	_check(Game.bag_to_stash(n, 0) and Game.stash == ["axe"] and Game.stash_entry_wear(0) == 1 and n.bag.is_empty(), "back in the stash, as worn")
+	n.set_gear("head", "hood")
+	_check(Game.wear_to_bag(n, "head") and n.gear("head") == "" and n.bag_ids() == ["hood"], "a worn piece goes into the bag")
+	_check(not Game.wear_to_bag(n, "right_hand"), "the right hand is never left empty")
+	n.bag.clear()
+	n.bag_put("dagger")
+	Game.stay_gone(n)
+	_check(Game.stash.has("dagger") and n.bag.is_empty(), "one who leaves for good leaves the bag's items in the stash")
+	# The Company screen: the bag under the gear, Wear and Stash, To bag.
+	Game.company = [n]
+	Game.stash = ["spear"]
+	Game.stash_wear = {}
+	var screen := CompanyScreen.new(0)
+	add_child(screen)
+	_check(screen.find_child("Slot_usable", true, false) != null and screen.find_child("BagHead", true, false) != null, "the sheet shows the usable slot and the bag")
+	var head: Label = screen.find_child("BagHead", true, false)
+	_check(head != null and head.tooltip_text == Glossary.tip("bag") and Glossary.tip("bag").contains(str(GameData.BAG_SIZE)), "the bag's line explains it, with its numbers")
+	var to_bag: Button = screen.find_child("StashToBag_0", true, false)
+	if to_bag != null:
+		to_bag.pressed.emit()
+	_check(n.bag_ids() == ["spear"] and Game.stash.is_empty(), "To bag on the stash puts the spear in the bag")
+	var item: Button = screen.find_child("BagItem_0", true, false)
+	var menu: PopupMenu = screen.find_child("BagMenu_0", true, false)
+	_check(item != null and item.tooltip_text.contains("Spear") and menu != null and not menu.is_item_disabled(0) and menu.get_item_text(0).contains("replaces"),
+		"the bag's row: a button for the spear, its menu offers Wear (and says what it replaces)")
+	var held := n.gear("right_hand")
+	if menu != null:
+		menu.id_pressed.emit(CompanyScreen.BAG_WEAR)
+	_check(n.gear("right_hand") == "spear" and n.bag_ids() == [held], "Wear swaps it with the weapon in hand")
+	menu = screen.find_child("BagMenu_0", true, false)
+	if menu != null:
+		menu.id_pressed.emit(CompanyScreen.BAG_STASH)
+	_check(n.bag.is_empty() and Game.stash == [held], "To the stash empties the bag into the stash")
+	screen.queue_free()
+	Game.company = company_before
+	Game.stash = stash_before
+	Game.stash_wear = wear_before
 
 
 ## The seven slots (step 8a): the tables, the bodies that have them and the saves that carry them.
 func _test_slots() -> void:
-	_check(GameData.GEAR_SLOTS.size() == 7 and GameData.GEAR_SLOTS.all(func(s): return GameData.SLOT_NAMES.has(s)), "seven slots, each with a name")
-	_check(GameData.BODY_TYPES["humanoid"] == GameData.GEAR_SLOTS, "a humanoid has all seven")
+	_check(GameData.GEAR_SLOTS.size() == 8 and GameData.GEAR_SLOTS.all(func(s): return GameData.SLOT_NAMES.has(s)), "eight slots (23h-1: the usable item), each with a name")
+	_check(GameData.BODY_TYPES["humanoid"] == GameData.GEAR_SLOTS, "a humanoid has all eight")
 	for id in GameData.ARMORS:
 		_check(GameData.GEAR_SLOTS.has(GameData.item_slot(id)) and GameData.item_slot(id) != "right_hand", "%s goes in a known slot" % id)
 	for id in GameData.WEAPONS:
@@ -269,7 +362,7 @@ func _test_slots() -> void:
 	# A centaur has no legs or feet; a beast changes nothing but keeps its fangs.
 	var centaur := Combatant.create("spearman", rng, false, "centaur")
 	_check(centaur.body_type() == "centaur" and not centaur.has_slot("legs") and not centaur.has_slot("feet")
-		and centaur.has_slot("accessory") and centaur.gear_slots().size() == 5, "a centaur has five slots")
+		and centaur.has_slot("accessory") and centaur.has_slot("usable") and centaur.gear_slots().size() == 6, "a centaur has six slots (23h-1: the usable item)")
 	_check(centaur.can_equip("chainmail") and centaur.unequip("legs") == "", "a centaur wears a chest piece, has no legs to undress")
 	var wolf := Combatant.create("wolf", rng, true)
 	_check(wolf.body_type() == "beast" and wolf.gear_slots().is_empty() and GameData.is_natural(wolf.gear("right_hand")), "a wolf keeps its fangs and has no slots")
@@ -1182,7 +1275,7 @@ func _test_company_ui() -> void:
 	_check(m.gear("right_hand") == "axe" and Game.stash == ["sword"], "clicking Equip swaps the weapon")
 	# Seven compact slot rows; Remove only on what is worn, never on the right hand.
 	var rows := GameData.GEAR_SLOTS.map(func(slot): return screen.find_child("Slot_" + slot, true, false))
-	_check(rows.all(func(r): return r != null), "the sheet has a row for each of the seven slots")
+	_check(rows.all(func(r): return r != null), "the sheet has a row for each of the eight slots")
 	if rows.all(func(r): return r != null):
 		for i in rows.size():
 			var slot: String = GameData.GEAR_SLOTS[i]

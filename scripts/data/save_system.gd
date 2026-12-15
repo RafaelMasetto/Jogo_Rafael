@@ -88,7 +88,9 @@ extends RefCounted
 ## v44: the surgeon (step 20e): an injury's "treated" (already halved by a surgeon); older saves' injuries are untreated.
 ## v45: named pieces (step 23c): the game's "found_uniques" (each found once); older saves have found none, and an older
 ## build must not drop the named pieces a company carries.
-const SAVE_VERSION := 45
+## v46: the bag and the usable item (step 23h-1): each fighter's "bag" ([{"id", "lost"}]) and an eighth slot, "usable", in
+## "equipment"; older saves load with both empty, and an older build would drop what the bags hold.
+const SAVE_VERSION := 46
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

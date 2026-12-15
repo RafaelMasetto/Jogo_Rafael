@@ -9,6 +9,8 @@ signal retreat_requested
 signal restart_requested
 ## Ability button (Shield Wall, War Cry...).
 signal ability_requested(id: String)
+## Step 23h-1: an item of the bag picked to take out (its place in the bag).
+signal bag_swap_requested(index: int)
 ## The mouse went over a portrait in the turn order (null: it left it).
 signal queue_hovered(unit: BattleUnit)
 ## Right click on a portrait in the turn order: that unit's full sheet.
@@ -88,6 +90,9 @@ var _ask_text: Label
 var _ask_yes: Button
 var _ask_no: Button
 var _ask_action := Callable()
+## Step 23h-1: the Bag window (open_bag): which item to take out.
+var _bag_overlay: ColorRect
+var _bag_box: VBoxContainer
 ## Where the tooltip goes when it is not following the mouse (Tab picked a target): canvas point, or x < 0.
 var _tooltip_anchor := Vector2(-1, -1)
 
@@ -111,6 +116,7 @@ func _ready() -> void:
 	_root.add_child(_tooltip)
 	_build_confirm_panel()
 	_build_ask_panel()
+	_build_bag_panel()
 	_build_sheet_panel()
 	_build_end_panel()
 	# A window resized, or the interface size changed: keep the end window fitted and centered.
@@ -126,6 +132,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif _ask_overlay.visible:
 		_ask_overlay.visible = false
+		get_viewport().set_input_as_handled()
+	elif _bag_overlay.visible:
+		_bag_overlay.visible = false
 		get_viewport().set_input_as_handled()
 	elif _confirm_overlay.visible:
 		_confirm_overlay.visible = false
@@ -609,6 +618,7 @@ func set_player_controls(enabled: bool, can_wait: bool) -> void:
 	if not enabled:
 		_confirm_overlay.visible = false
 		_ask_overlay.visible = false
+		_bag_overlay.visible = false
 		set_abilities([])
 	if enabled:
 		_hint.text = tr("Your turn! Pick an action below (1, 2...), then click an enemy. Blue: move. Amber border: leaving it gives the enemy a free attack. F1 lists every key.")
@@ -695,7 +705,7 @@ func set_hint(text: String) -> void:
 
 
 func is_dialog_open() -> bool:
-	return _confirm_overlay.visible or _sheet_overlay.visible or _ask_overlay.visible
+	return _confirm_overlay.visible or _sheet_overlay.visible or _ask_overlay.visible or _bag_overlay.visible
 
 
 ## A question before an action: "yes" runs "action", "no" (or Esc) does nothing.
@@ -1083,6 +1093,71 @@ func _build_ask_panel() -> void:
 	col.add_child(buttons)
 
 
+## Step 23h-1: the Bag window's frame, filled by open_bag each time.
+func _build_bag_panel() -> void:
+	_bag_overlay = ColorRect.new()
+	_bag_overlay.name = "BagWindow"
+	_bag_overlay.color = Color(0, 0, 0, 0.55)
+	_bag_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bag_overlay.visible = false
+	_root.add_child(_bag_overlay)
+	var panel := PanelContainer.new()
+	_bag_overlay.add_child(panel)
+	_bag_box = VBoxContainer.new()
+	_bag_box.add_theme_constant_override("separation", 10)
+	_bag_box.custom_minimum_size = Vector2(560, 0)
+	panel.add_child(_bag_box)
+
+
+## Step 23h-1: the Bag window: each item of the bag ({"id", "lost", "slot", "worn", "reason"}, see Battle.bag_entries),
+## with what it replaces; a click on one takes it out for "ap" AP (bag_swap_requested). Esc or Close shuts it.
+func open_bag(who: String, entries: Array, ap: int) -> void:
+	set_tooltip("")
+	UIStyle.clear_children(_bag_box)
+	var title := UIStyle.title(tr("%s's bag") % who, 24)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bag_box.add_child(title)
+	var hint := UIStyle.wrapped_label(tr("Take an item out for %d AP: what it replaces goes into the bag in its place. Armor is changed only outside a fight.") % ap, 14, UIStyle.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bag_box.add_child(hint)
+	for i in entries.size():
+		var e: Dictionary = entries[i]
+		var id := str(e["id"])
+		var row := HBoxContainer.new()
+		row.name = "BagItem_%d" % i
+		row.add_theme_constant_override("separation", 8)
+		row.add_child(CompanyScreen._item_icon(id))
+		var worn := str(e["worn"])
+		var text := UIStyle.wrapped_label("%s  ·  %s" % [GameData.item_name(id), tr("replaces: %s") % (GameData.item_name(worn) if worn != "" else tr("nothing"))], 14)
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.tooltip_text = GameData.item_details(id) + ("\n" + GameData.worn_text(id, int(e["lost"])) if int(e["lost"]) > 0 else "") \
+			+ "\n" + GameData.item_compare(id, worn)
+		text.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(text)
+		var take := UIStyle.small_button(tr("Take out"), 120)
+		take.name = "BagTake_%d" % i
+		var reason := str(e["reason"])
+		take.disabled = reason != ""
+		take.tooltip_text = (tr("Not now: %s") % reason) if reason != "" else tr("Swaps it with what is in the %s slot, for %d AP.") % [GameData.slot_name(str(e["slot"])).to_lower(), ap]
+		take.pressed.connect(func():
+			_bag_overlay.visible = false
+			bag_swap_requested.emit(i))
+		row.add_child(take)
+		_bag_box.add_child(row)
+	var close := UIStyle.button(tr("Close  [Esc]"), 200)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(func(): _bag_overlay.visible = false)
+	_bag_box.add_child(close)
+	_bag_overlay.visible = true
+	var panel: PanelContainer = _bag_overlay.get_child(0)
+	panel.reset_size()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+
+
+func is_bag_open() -> bool:
+	return _bag_overlay.visible
+
+
 ## Every battle key (F1 or the "?" button), in the sheet's window.
 func open_keys() -> void:
 	set_tooltip("")
@@ -1222,6 +1297,12 @@ func open_sheet(u: BattleUnit) -> void:
 			summary = tr("the two-handed weapon takes both hands")
 		if summary != "":
 			_sheet_box.add_child(UIStyle.wrapped_label(summary, 13, UIStyle.MUTED))
+	if not d.bag.is_empty():  # step 23h-1
+		var bag_line := UIStyle.wrapped_label(tr("Bag: %s") % ", ".join(d.bag_ids().map(func(i): return GameData.item_name(i))), 14)
+		bag_line.name = "SheetBag"
+		bag_line.tooltip_text = Glossary.tip("bag")
+		bag_line.mouse_filter = Control.MOUSE_FILTER_PASS
+		_sheet_box.add_child(bag_line)
 	if u.shield_wall and d.has_shield():
 		_sheet_box.add_child(UIStyle.wrapped_label(tr("Shield Wall (+%d)") % (GameData.SHIELD_WALL_BONUS + d.skill_mod("shield_wall")), 13, Color(0.7, 0.82, 0.95)))
 	var state := _stance_text(u)

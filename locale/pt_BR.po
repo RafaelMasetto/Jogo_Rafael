@@ -12045,3 +12045,85 @@ msgstr "%s leva uma ferida mortal e segue lutando com 1 de Vida."
 
 msgid "It charges with its head down: the first attack of a turn does 1 more damage for each tile it ran before it, up to +4."
 msgstr "Investe de cabeça baixa: o primeiro ataque do turno causa 1 a mais de dano para cada casa que correu antes dele, até +4."
+
+# Step 23h-1: the bag and the usable item.
+msgid "Usable item"
+msgstr "Item de uso"
+
+msgid "Bag"
+msgstr "Bolsa"
+
+msgid "Bag: up to %d items of any kind a fighter carries besides what they wear, each as worn as it was put in. Outside a fight anything in it can be swapped with what they wear, for nothing; in battle only a weapon, a shield or the usable item, for %d AP (the Bag action)."
+msgstr "Bolsa: até %d itens de qualquer tipo que um combatente carrega além do que veste, cada um tão gasto quanto foi guardado. Fora de uma luta, qualquer coisa nela pode ser trocada pelo que veste, de graça; em batalha, só uma arma, um escudo ou o item de uso, por %d PA (a ação Bolsa)."
+
+msgid "Usable item: a slot for something carried to be used in battle. Taken off, it goes to the stash or the bag like any other piece."
+msgstr "Item de uso: um espaço para algo carregado para ser usado em batalha. Tirado, vai para a bagagem ou para a bolsa como qualquer outra peça."
+
+msgid "Nothing there."
+msgstr "Não há nada ali."
+
+msgid "No time to change armor in a fight: only weapons, shields and the usable item."
+msgstr "Não há tempo para trocar de armadura numa luta: só armas, escudos e o item de uso."
+
+msgid "%s cannot use that now."
+msgstr "%s não pode usar isso agora."
+
+msgid "Needs both hands, and the bag has no room for %s."
+msgstr "Precisa das duas mãos, e a bolsa não tem espaço para %s."
+
+msgid "Nothing in the bag they can take out now: in a fight only weapons, shields and the usable item."
+msgstr "Nada na bolsa que possa ser tirado agora: numa luta, só armas, escudos e o item de uso."
+
+msgid "%s takes %s out of the bag and puts %s away."
+msgstr "%s tira %s da bolsa e guarda %s."
+
+msgid "%s takes %s out of the bag."
+msgstr "%s tira %s da bolsa."
+
+msgid "Takes an item out of the bag and puts what it replaces in its place: a weapon, a shield or the usable item (armor only outside a fight). In the bag: %s."
+msgstr "Tira um item da bolsa e guarda no lugar dele o que ele substitui: uma arma, um escudo ou o item de uso (armadura só fora de uma luta). Na bolsa: %s."
+
+msgid "%s's bag"
+msgstr "Bolsa de %s"
+
+msgid "Take an item out for %d AP: what it replaces goes into the bag in its place. Armor is changed only outside a fight."
+msgstr "Tire um item por %d PA: o que ele substitui vai para a bolsa no lugar dele. Armadura só se troca fora de uma luta."
+
+msgid "Take out"
+msgstr "Tirar"
+
+msgid "Swaps it with what is in the %s slot, for %d AP."
+msgstr "Troca pelo que está no espaço %s, por %d PA."
+
+msgid "Bag: %s"
+msgstr "Bolsa: %s"
+
+msgid "To bag"
+msgstr "Na bolsa"
+
+msgid "The bag is full (%d of %d)."
+msgstr "A bolsa está cheia (%d de %d)."
+
+msgid "Puts it in %s's bag, to swap in battle (%d AP)."
+msgstr "Guarda na bolsa de %s, para trocar em batalha (%d PA)."
+
+msgid "Bag (%d of %d)"
+msgstr "Bolsa (%d de %d)"
+
+msgid "empty: put items in it from the gear or the stash"
+msgstr "vazia: guarde itens nela do equipamento ou da bagagem"
+
+msgid "Swaps it with what is worn there (%s), which goes into the bag."
+msgstr "Troca pelo que está em uso ali (%s), que vai para a bolsa."
+
+msgid "In the company's bags: %d more (put them in the stash on the Company screen to sell them)."
+msgstr "Nas bolsas da companhia: mais %d (guarde-os na bagagem, na tela da Companhia, para vendê-los)."
+
+msgid "Click: wear it, or put it in the stash."
+msgstr "Clique: usar, ou guardar na bagagem."
+
+msgid "Wear (replaces %s)"
+msgstr "Usar (no lugar de %s)"
+
+msgid "To the stash"
+msgstr "Para a bagagem"

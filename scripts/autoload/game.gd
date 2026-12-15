@@ -52,6 +52,7 @@ extends Node
 ##   --glory=N            a new campaign starts with N Glory (Glory.TIERS: 350 = Sung in the halls)
 ##   --mood=N             a new campaign's company starts at that mood (0-100)
 ##   --stash=IDS          a new campaign's stash starts with these items (comma-separated ids; step 21b's shots)
+##   --bag=IDS            a new campaign's first member's bag starts with these items (step 23h-1's shots)
 ##   --show-tip=NAME      the tooltip of the control of that name shows, as if hovered (step 21f's window shots)
 ##   --away=WHY           a new campaign's last member is away for that reason (harvest, married, held,
 ##                        training), their return due now; "keep": a deserter kept 20 days ago (step 15d)
@@ -199,6 +200,8 @@ var debug_glory := 0
 var debug_mood := -1
 ## --stash=IDS: items a new campaign's stash starts with.
 var debug_stash: Array = []
+## --bag=IDS: items a new campaign's first member carries in the bag (step 23h-1).
+var debug_bag: Array = []
 ## --show-tip=NAME: the control whose tooltip the HUD shows as if hovered (window shots).
 var debug_show_tip := ""
 ## --away=WHY: a new campaign's last member is away for that reason with the return due ("keep": a kept deserter).
@@ -265,6 +268,8 @@ func _ready() -> void:
 			debug_show_tip = arg.get_slice("=", 1)
 		elif arg.begins_with("--stash="):
 			debug_stash = Array(arg.get_slice("=", 1).split(",", false)).filter(func(id): return not GameData.item(str(id)).is_empty())
+		elif arg.begins_with("--bag="):
+			debug_bag = Array(arg.get_slice("=", 1).split(",", false)).filter(func(id): return not GameData.item(str(id)).is_empty())
 		elif arg.begins_with("--away="):
 			debug_away = arg.get_slice("=", 1)
 		elif arg.begins_with("--reputation="):
@@ -408,6 +413,9 @@ func new_campaign(settings: WorldSettings = null) -> void:
 			m.mood = debug_mood
 	for id in debug_stash:
 		stash.append(str(id))
+	if not company.is_empty():
+		for id in debug_bag:
+			company[0].bag_put(str(id))
 	if debug_away != "" and company.size() > 1:
 		var last: Combatant = company.pop_back()
 		if debug_away == "keep":
@@ -664,6 +672,10 @@ func stay_gone(m: Combatant) -> Array:
 		if id != "":
 			items.append(id)
 			stash_add(id, int(m.armor_wear.get(slot, 0)))
+	for e in m.bag:  # step 23h-1: and what was in their bag
+		items.append(str(e["id"]))
+		stash_add(str(e["id"]), int(e.get("lost", 0)))
+	m.bag.clear()
 	add_log("[color=#ff8a70]%s[/color]" % tr("%s left the company for good.") % m.display_name)
 	return items
 
@@ -890,6 +902,38 @@ func unequip_to_stash(merc: Combatant, slot: String) -> bool:
 	return true
 
 
+# ------------------------------------------------------------------ the bag (step 23h-1)
+
+## Puts the stash's item at "stash_index" in a mercenary's bag, as worn as it was. False if the bag is full.
+func stash_to_bag(merc: Combatant, stash_index: int) -> bool:
+	if stash_index < 0 or stash_index >= stash.size() or not merc.has_bag() or merc.bag_full():
+		return false
+	var lost := take_stash_wear(stash_index)
+	var id: String = stash[stash_index]
+	stash.remove_at(stash_index)
+	merc.bag_put(id, lost)
+	return true
+
+
+## Puts the bag's item at "bag_index" back in the stash.
+func bag_to_stash(merc: Combatant, bag_index: int) -> bool:
+	var e := merc.bag_take(bag_index)
+	if e.is_empty():
+		return false
+	stash_add(str(e["id"]), int(e.get("lost", 0)))
+	return true
+
+
+## Outside a fight: swaps the bag's item at "bag_index" with what is worn in its slot, for nothing.
+func bag_swap(merc: Combatant, bag_index: int) -> bool:
+	return merc.swap_from_bag(bag_index)
+
+
+## Puts what is worn in a slot (any but the right hand) in the bag. False if it is full.
+func wear_to_bag(merc: Combatant, slot: String) -> bool:
+	return merc.wear_to_bag(slot)
+
+
 # ------------------------------------------------------------------ worn armor (step 20a-1)
 
 ## The armor points each worn piece in the stash has lost: item id -> [points, ...], one entry per worn copy (the
@@ -953,6 +997,8 @@ func take_stash_wear(index: int) -> int:
 func _mend_all(points: int) -> void:
 	for m in company:
 		m.mend_armor(points * m.armor_wear.size())  # each worn piece its share
+		for e in m.bag:  # step 23h-1: what is in the bag mends too
+			e["lost"] = maxi(0, int(e.get("lost", 0)) - points)
 	_tidy_stash_wear()
 	for id in stash_wear:
 		stash_wear[id] = stash_wear[id].map(func(lost): return maxi(0, int(lost) - points)).filter(func(lost): return lost > 0)
@@ -966,6 +1012,9 @@ func smith_cost() -> int:
 	for m in company:
 		for slot in m.armor_wear:
 			pieces.append([m.gear(slot), int(m.armor_wear[slot])])
+		for e in m.bag:  # step 23h-1
+			if int(e.get("lost", 0)) > 0:
+				pieces.append([str(e["id"]), int(e["lost"])])
 	_tidy_stash_wear()
 	for id in stash_wear:
 		for lost in stash_wear[id]:
@@ -1051,6 +1100,8 @@ func mend_at_smith(town: Town) -> bool:
 	gold -= cost
 	for m in company:
 		m.armor_wear.clear()
+		for e in m.bag:  # step 23h-1
+			e["lost"] = 0
 	stash_wear.clear()
 	add_log(tr("The smith mended the company's gear (%d gold).") % cost)
 	return true
@@ -2861,6 +2912,7 @@ func pick_unique(dice: RandomNumberGenerator, slots: Array = [], ranged := -1, m
 	for m in company:
 		for slot in GameData.GEAR_SLOTS:
 			held.append(m.gear(slot))
+		held.append_array(m.bag_ids())  # step 23h-1
 	var pool: Array = []
 	for id in GameData.unique_ids():
 		if found_uniques.has(id) or held.has(id):

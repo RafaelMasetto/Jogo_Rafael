@@ -29,6 +29,9 @@ const TERMS := {
 	"armor": {"name": "Armor", "lines": ["Armor: a second layer of health. While it holds, part of each blow goes through to Health and the rest wears it down; worn pieces stay worn until mended on the road, in camp or by a smith."]},
 	"injury": {"name": "Injuries", "lines": ["Injuries: each lowers one stat until it heals, a day at a time (faster in camp). A blow that takes a quarter or more of full Health after the armor can injure on the spot, %d%% to %d%% of the time (more for a heavier blow); which injury depends on the blow (a cut, a thrust or a crushing blow) and where it landed (head or body), and a new one tests Resolve. The same injury twice keeps the worse penalty and adds the days."]},
 	"scar": {"name": "Scarred for good", "lines": ["Scarred for good: a lasting injury never heals, and its penalty stays. It comes to about one in %d of the fallen who are rescued alive, in place of a passing injury, and very rarely from a blow that takes half of full Health or more. It lowers the mood when it happens; a scarred recruit asks a quarter less to join, for each scar."]},
+	# Step 23h-1.
+	"bag": {"name": "Bag", "lines": ["Bag: up to %d items of any kind a fighter carries besides what they wear, each as worn as it was put in. Outside a fight anything in it can be swapped with what they wear, for nothing; in battle only a weapon, a shield or the usable item, for %d AP (the Bag action)."]},
+	"usable": {"name": "Usable item", "lines": ["Usable item: a slot for something carried to be used in battle. Taken off, it goes to the stash or the bag like any other piece."]},
 }
 
 
@@ -54,6 +57,8 @@ static func _filled(id: String, text: String) -> String:
 			return text % [roundi(GameData.INJURY_CHANCE_LOW * 100), roundi(GameData.INJURY_CHANCE_HIGH * 100)]
 		"scar":
 			return text % roundi(1.0 / GameData.LASTING_FOR_RESCUED)
+		"bag":
+			return text % [GameData.BAG_SIZE, GameData.BAG_SWAP_AP]
 	return text
 
 

@@ -30,6 +30,7 @@ func _ready() -> void:
 	await _test_hit_effects()
 	await _test_fatigue()
 	await _test_four_abilities_fit()
+	await _test_bag()
 	_test_tooltip_audit()
 	_battle.queue_free()
 	await get_tree().process_frame
@@ -1164,6 +1165,62 @@ func _test_fatigue() -> void:
 	us.resting = false
 	us.fatigue = 0
 	us.ap = us.data.max_ap
+
+
+## Step 23h-1: the Bag action: its button, its window (armor greyed out), a swap for its AP and fatigue, the log.
+func _test_bag() -> void:
+	if _battle.state == Battle.State.ENDED:
+		return
+	var ours: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER and u.is_alive() and not u.data.never_tires())
+	if ours.is_empty():
+		_check(false, "someone of ours for the bag")
+		return
+	var us: BattleUnit = ours[0]
+	var was_right: String = us.data.gear("right_hand")
+	var was_left: String = us.data.gear("left_hand")
+	var was_current: BattleUnit = _battle.current
+	var was_state: int = _battle.state
+	us.data.set_gear("right_hand", "sword")
+	us.data.set_gear("left_hand", "wooden_shield")
+	us.data.bag.clear()
+	us.data.bag_put("helmet")
+	us.ap = 9
+	us.fatigue = 0
+	us.resting = false
+	_battle.current = us
+	_battle.state = Battle.State.PLAYER_INPUT
+	_check(us.data.action_ids().has(GameData.BAG_ACTION) and _battle.ability_block_reason(us, GameData.BAG_ACTION).contains("only weapons"),
+		"a bag with only a helmet: the Bag action is there, and says why it cannot be used in a fight")
+	us.data.bag_put("spear")
+	_check(_battle.can_use_ability(us, GameData.BAG_ACTION) and _battle.action_desc(us, GameData.BAG_ACTION).contains("Spear"),
+		"with a spear in it, it can, and its tooltip names what the bag holds")
+	_battle._on_ability_requested(GameData.BAG_ACTION)
+	_check(_battle.hud.is_bag_open() and _battle.hud.is_dialog_open(), "the Bag action opens its window")
+	var helmet_take: Button = _battle.hud.find_child("BagTake_0", true, false)
+	var spear_take: Button = _battle.hud.find_child("BagTake_1", true, false)
+	_check(helmet_take != null and helmet_take.disabled and helmet_take.tooltip_text.contains("armor"), "the helmet cannot come out in a fight, and its button says why")
+	_check(spear_take != null and not spear_take.disabled, "the spear can")
+	var before: String = _battle.hud._log.get_parsed_text()
+	if spear_take != null:
+		spear_take.pressed.emit()
+	await get_tree().process_frame
+	_check(not _battle.hud.is_bag_open() and us.data.gear("right_hand") == "spear" and us.data.bag_ids() == ["helmet", "sword"]
+		and us.ap == 9 - GameData.BAG_SWAP_AP and us.fatigue == int(GameData.ACTIONS[GameData.BAG_ACTION]["fatigue"]),
+		"the spear comes out for %d AP, the sword goes in (%s, %d AP)" % [GameData.BAG_SWAP_AP, str(us.data.bag_ids()), us.ap])
+	_check(_battle.hud._log.get_parsed_text().substr(before.length()).contains("out of the bag"), "the log tells of it")
+	# Esc shuts the window.
+	_battle.hud.open_bag("x", _battle.bag_entries(us), 3)
+	_press(KEY_ESCAPE)
+	await get_tree().process_frame
+	_check(not _battle.hud.is_bag_open(), "Esc shuts the Bag window")
+	us.data.bag.clear()
+	us.data.set_gear("right_hand", was_right)
+	us.data.set_gear("left_hand", was_left)
+	us.refresh_look()
+	us.ap = us.data.max_ap
+	us.fatigue = 0
+	_battle.current = was_current
+	_battle.state = was_state
 
 
 ## A fighter with a mace, a shield and the War cry has four actions (step 17a): their buttons still fit the bottom bar.

@@ -54,6 +54,9 @@ var equipment := {}
 ## Step 20a-1: the armor points each worn piece has lost (slot -> points), kept between battles until mended. A slot not
 ## in it is whole; a new piece put in a slot (set_gear) comes whole unless its wear is set after (set_wear).
 var armor_wear := {}
+## Step 23h-1, the bag: up to GameData.BAG_SIZE items of any kind carried besides what they wear, each with its own wear:
+## [{"id": item id, "lost": points}]. Only bodies with a usable-item slot have one (people and centaurs; has_bag()).
+var bag: Array = []
 
 var level := 1
 var xp := 0
@@ -1020,6 +1023,98 @@ func unequip(slot: String) -> String:
 	return old
 
 
+# ------------------------------------------------------------------ the bag (step 23h-1)
+
+## Do they carry a bag? Everyone with a usable-item slot: people and centaurs, not beasts nor objects.
+func has_bag() -> bool:
+	return has_slot("usable")
+
+
+func bag_full() -> bool:
+	return bag.size() >= GameData.BAG_SIZE
+
+
+## The item ids in the bag, in order.
+func bag_ids() -> Array:
+	return bag.map(func(e): return str(e["id"]))
+
+
+## The points the bag's item at "index" has lost (armor, or a weapon's or shield's durability).
+func bag_wear(index: int) -> int:
+	return int(bag[index].get("lost", 0)) if index >= 0 and index < bag.size() else 0
+
+
+## Puts an item in the bag, "lost" points worn. False if there is no room (or no bag).
+func bag_put(item_id: String, lost := 0) -> bool:
+	if item_id == "" or not has_bag() or bag_full():
+		return false
+	bag.append({"id": item_id, "lost": clampi(lost, 0, GameData.item_points(item_id))})
+	return true
+
+
+## Takes the bag's item at "index" out: {"id", "lost"}, or {} if there is none.
+func bag_take(index: int) -> Dictionary:
+	if index < 0 or index >= bag.size():
+		return {}
+	var entry: Dictionary = bag[index]
+	bag.remove_at(index)
+	return entry
+
+
+## The slot the bag's item at "index" would go in.
+func bag_slot(index: int) -> String:
+	return GameData.item_slot(str(bag[index]["id"])) if index >= 0 and index < bag.size() else ""
+
+
+## Why the bag's item at "index" cannot be swapped with what they wear now ("" = it can). "in_battle": only the hands and
+## the usable item change in a fight (GameData.BAG_BATTLE_SLOTS).
+func bag_swap_block_reason(index: int, in_battle := false) -> String:
+	if index < 0 or index >= bag.size():
+		return Loc.t("Nothing there.")
+	var id := str(bag[index]["id"])
+	var slot := GameData.item_slot(id)
+	if in_battle and not GameData.BAG_BATTLE_SLOTS.has(slot):
+		return Loc.t("No time to change armor in a fight: only weapons, shields and the usable item.")
+	if not can_equip(id):
+		var why := equip_block_reason(id)
+		return why if why != "" else Loc.t("%s cannot use that now.") % display_name
+	# A two-handed weapon frees the left hand: what it holds needs the bag's room (the place the weapon leaves is
+	# taken by the one in the right hand).
+	if slot == "right_hand" and GameData.is_two_handed(id) and gear("left_hand") != "" and bag_full():
+		return Loc.t("Needs both hands, and the bag has no room for %s.") % GameData.item_name(gear("left_hand"))
+	return ""
+
+
+## Swaps the bag's item at "index" with what is worn in its slot: the item comes out, as worn as it was, and what was
+## there goes into its place in the bag (nothing there: the place is freed). A two-handed weapon also puts what the left
+## hand held in the bag. Returns true if it was swapped.
+func swap_from_bag(index: int, in_battle := false) -> bool:
+	if bag_swap_block_reason(index, in_battle) != "":
+		return false
+	var id := str(bag[index]["id"])
+	var lost := bag_wear(index)
+	var slot := GameData.item_slot(id)
+	var old_lost := int(armor_wear.get(slot, 0))
+	var left := gear("left_hand")
+	var left_lost := int(armor_wear.get("left_hand", 0))
+	bag.remove_at(index)
+	var old := equip(id)
+	set_wear(slot, lost)
+	if old != "":
+		bag.insert(index, {"id": old, "lost": old_lost})
+	if left != "" and gear("left_hand") == "" and slot == "right_hand":
+		bag.append({"id": left, "lost": left_lost})
+	return true
+
+
+## Puts what is worn in a slot (any but the right hand) in the bag, as worn as it was. False if there is no room.
+func wear_to_bag(slot: String) -> bool:
+	if slot == "right_hand" or gear(slot) == "" or not has_bag() or bag_full():
+		return false
+	var lost := int(armor_wear.get(slot, 0))
+	return bag_put(unequip(slot), lost)
+
+
 ## Strong warbands sometimes show up with better gear (and leave it as loot).
 ## The slots roll in this order, the one from before the seven slots, so a seeded warband stays the same.
 const UPGRADE_ORDER := ["right_hand", "chest", "head", "left_hand", "legs", "feet", "accessory"]
@@ -1587,6 +1682,8 @@ func action_ids() -> Array:
 	for id in GameData.SKILL_ACTIONS:
 		if knows(id) and not ids.has(id):
 			ids.append(id)
+	if has_bag() and not bag.is_empty():
+		ids.append(GameData.BAG_ACTION)  # step 23h-1
 	if not is_object():
 		ids.append(GameData.REST_ACTION)  # step 19c: everyone can catch their breath
 	return ids
@@ -1801,6 +1898,7 @@ func to_dict() -> Dictionary:
 		worn[slot] = gear(slot)  # the right hand of a beast, which has no slots to change
 	d["equipment"] = worn
 	d["armor_wear"] = armor_wear.duplicate()  # step 20a-1 (save version 41)
+	d["bag"] = bag.map(func(e): return {"id": str(e["id"]), "lost": int(e.get("lost", 0))})  # step 23h-1 (save version 46)
 	return d
 
 
@@ -1842,6 +1940,12 @@ static func from_dict(d: Dictionary) -> Combatant:
 	if saved_wear is Dictionary:
 		for slot in saved_wear:
 			m.set_wear(str(slot), int(saved_wear[slot]))
+	# Step 23h-1 (version 46): the bag; older saves' is empty. Items that no longer exist are dropped.
+	var saved_bag = d.get("bag", [])
+	if saved_bag is Array:
+		for e in saved_bag:
+			if e is Dictionary and GameData.item_slot(str(e.get("id", ""))) != "":
+				m.bag.append({"id": str(e["id"]), "lost": int(e.get("lost", 0))})
 	# Before step 12a (save version 20 or older) everyone had a class ("class_id"): the company's three become a
 	# background below; the others (escort allies) are kits of the same name.
 	if not d.has("kit_id") and d.has("class_id"):

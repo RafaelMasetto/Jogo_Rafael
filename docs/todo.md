@@ -47,9 +47,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   done too** (no new save version): orcs, goblins and the undead wear and carry only their own make, four grades each (76
   pieces, art borrowed); tests run through `tools\run_tests.ps1`. **23g is done too** (no new save version): each
   people roams from its day (spiders 6, goblins 12, the undead 18, orcs 24, all in Hard times), day one's warbands are
-  rabble and small packs. Worth a look in play: a new campaign's first month. **Next: 23h-1**, the bag and the usable-item slot (the owner,
-  2026-12-15: step 23h, many kinds of fighters and the gear to arm them: bag, quivers, thrown weapons, then each people's
-  variety). Then 23e-4, a dire wolf alpha and a
+  rabble and small packs. Worth a look in play: a new campaign's first month. **23h-1 is done too** (save version 46): the
+  bag (3 items, swapped for nothing outside a fight, for 3 AP in one: only weapons, shields and the usable item) and the
+  usable-item slot, empty until the quivers. Worth a look in play: the Bag window, and whether 3 AP is right. **Next:
+  23h-2**, quivers (the owner, 2026-12-15: step 23h, many kinds of fighters and the gear to arm them: bag, quivers, thrown
+  weapons, then each people's variety). Then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -262,6 +264,30 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23h-1: the bag and the usable-item slot** (2026-12-15, save version 46). The owner: "We need to add a 'bag' slot,
+  and also a 'usable item' slot. In the bag, a unit can have anything, like a second shield, other weapon, more usable
+  items. Change anything in the bag with an equipped item costs AP":
+  - An eighth slot, the **usable item** (`"usable"` in `GameData.GEAR_SLOTS`, people and centaurs), empty until the quivers
+    of 23h-2; its row on the Company screen explains it (`Glossary`, "usable").
+  - The **bag** (`Combatant.bag`, `[{"id", "lost"}]`): 3 items of any kind (`GameData.BAG_SIZE`), each keeping its wear;
+    `bag_put`, `bag_take`, `swap_from_bag` (what was worn takes the item's place in the bag; a two-handed weapon also puts the
+    shield or second weapon in, so it needs a free place), `wear_to_bag`, `bag_swap_block_reason`.
+  - **Company screen**: *To bag* on worn pieces and stash items; the bag in one row under the gear (four rows pushed the
+    stash out of the window), a button per item whose menu offers *Wear* and *To the stash*; its label says how full it is
+    and explains the bag. `Game.stash_to_bag`, `bag_to_stash`, `bag_swap`, `wear_to_bag`. Test option `--bag=IDS`, used by
+    the Company screen's window shots (checked at 16x9 and 1366x768, both languages).
+  - **Battle**: the **Bag** action (`use_bag`, kind "bag", 3 AP and 3 fatigue; after the skills' actions, before Catch
+    breath; no picture yet) opens a window (`BattleHUD.open_bag`) with each item and what it replaces; a click swaps it
+    (`Battle.swap_from_bag`), drops the stances, takes back a picked attack that left with the weapon, redraws the figure and
+    tells the log. **Only weapons, shields and the usable item in a fight** (`GameData.BAG_BATTLE_SLOTS`; my call, as the
+    battle's armor layers are counted from what is worn when it starts: armor is greyed in the window and its button says
+    why). The battle sheet lists the bag. The AI never uses it (it only picks attacks).
+  - The bag mends on the road and at the smith (and the smith's price counts it), goes to the stash with one who leaves
+    for good, holds back named pieces from being found again, and is not for sale: the market says how many items the bags
+    hold.
+  - Save version 46: `"bag"` per fighter and the usable slot; older saves load with both empty.
+  - Tests: progression (the slots, the bag's rules, the save, Game's moves, mending, the smith, the Company screen's
+    buttons), battle input (the action, its window, a swap's AP and fatigue, the log, Esc), combat (the action's kind).
 - **Step 27a: sheet B's code, the people's guards and shields** (2026-12-15, no new save version, no new text for the
   player). The code for the second Gemini actions sheet (`docs/weapon_motions.md`, *Sheet B*), ready before its art:
   - `tools/import_figure_actions.gd` bakes every sheet of a set (`SHEETS`): sheet A at the set's root as before, sheet B
@@ -2491,7 +2517,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       must be held in the Left Hand in order to be thrown. [...] we must also add arrows and bolts quivers to the game. In
       order for a unit to be able to shoot a bow or a crossbow, they need the ammo equipped in the 'Usable item' slot").
       Parts, in order:
-      - **23h-1. The bag and the usable-item slot**: two new slots for everyone (a new save version; old saves load with
+      - ~~**23h-1. The bag and the usable-item slot**~~ Done (see *Done*; in battle only weapons, shields and the usable
+        item come out of the bag): two new slots for everyone (a new save version; old saves load with
         them empty); the bag holds a few items of any kind; in battle, swapping an item of the bag with one worn or held
         costs AP (an action on the bar, with its tooltip); the Company screen, the stash and the market show both;
       - **23h-2. Quivers**: arrows and bolts, in the usable-item slot; no bow nor crossbow shoots without its own (the

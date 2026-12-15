@@ -1699,7 +1699,7 @@ func _test_actions() -> void:
 			_check(acts.size() >= 2, "every weapon has more than its blow (%s)" % w)
 	for id in GameData.ACTIONS:
 		var a: Dictionary = GameData.ACTIONS[id]
-		_check(["attack", "around", "area", "stance", "shout", "rest", "step", "ally", "guard"].has(a.get("kind", "")) and a.has("name") and a.has("short"), "action %s is whole" % id)
+		_check(["attack", "around", "area", "stance", "shout", "rest", "step", "ally", "guard", "bag"].has(a.get("kind", "")) and a.has("name") and a.has("short"), "action %s is whole" % id)
 	_check(GameData.item_summary("axe").contains("Chop, Hook shield") and GameData.item_summary("wooden_shield").contains("Shield Wall, Shield shove")
 		and not GameData.item_summary("chainmail").contains("actions"), "an item's summary lists its actions (17b)")
 

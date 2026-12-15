@@ -363,6 +363,7 @@ func _build_scene(terrain_kind: String) -> void:
 	hud.wait_requested.connect(_on_wait_requested)
 	hud.retreat_requested.connect(_on_retreat_requested)
 	hud.ability_requested.connect(_on_ability_requested)
+	hud.bag_swap_requested.connect(_on_bag_swap_requested)  # step 23h-1
 	hud.restart_requested.connect(_on_restart_requested)
 	hud.queue_hovered.connect(_on_queue_hovered)
 	hud.sheet_requested.connect(hud.open_sheet)
@@ -969,8 +970,20 @@ func _on_ability_requested(id: String) -> void:
 		return
 	if not can_use_ability(current, id):
 		return
+	if kind_of(id) == "bag":  # step 23h-1: a window asks which item
+		hud.open_bag(current.data.display_name, bag_entries(current), ability_ap(current, id))
+		return
 	state = State.BUSY
 	await use_ability(current, id)
+	_after_player_action()
+
+
+## Step 23h-1: an item picked in the Bag window.
+func _on_bag_swap_requested(index: int) -> void:
+	if state != State.PLAYER_INPUT:
+		return
+	state = State.BUSY
+	swap_from_bag(current, index)
 	_after_player_action()
 
 
@@ -3725,6 +3738,9 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Until their next turn nothing pushes them, swings them round, stakes them down or costs them AP. It goes with any stance.")
 		"bind_the_wound":
 			text = tr("Gives %d to %d Health back to one of their own side next to them, or to themselves, and stops any bleeding. Each person once a battle.") % [GameData.BIND_HEALTH.x, GameData.BIND_HEALTH.y]
+		"use_bag":  # step 23h-1
+			text = tr("Takes an item out of the bag and puts what it replaces in its place: a weapon, a shield or the usable item (armor only outside a fight). In the bag: %s.") \
+				% ", ".join(u.data.bag_ids().map(func(i): return GameData.item_name(i)))
 		"cast_the_net":  # step 18g-2
 			text = tr("Thrown at an enemy up to %d tiles away, in plain sight: no damage, but a hit keeps it from moving on its next turn, and until then everyone hits it %d%% more often. Once per battle.") % [GameData.NET_RANGE, GameData.NETTED_HIT]
 		"hamstring":  # step 23e: the beasts'
@@ -4081,11 +4097,48 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 		"shout":
 			if id == "war_cry" and war_cry_targets(u).is_empty():
 				return tr("No enemy near enough to frighten.")
+		"bag":  # step 23h-1
+			if range(u.data.bag.size()).all(func(i): return u.data.bag_swap_block_reason(i, true) != ""):
+				return tr("Nothing in the bag they can take out now: in a fight only weapons, shields and the usable item.")
 	return ""
 
 
 func can_use_ability(u: BattleUnit, id: String) -> bool:
 	return ability_block_reason(u, id) == ""
+
+
+## Step 23h-1: what the Bag window lists for "u": one entry per item of the bag, {"id", "lost", "slot", "worn" (what it
+## would swap with), "reason" ("" = it can be taken out now)}.
+func bag_entries(u: BattleUnit) -> Array:
+	var list: Array = []
+	for i in u.data.bag.size():
+		var id := str(u.data.bag[i]["id"])
+		var slot := GameData.item_slot(id)
+		list.append({"id": id, "lost": u.data.bag_wear(i), "slot": slot, "worn": u.data.gear(slot),
+			"reason": u.data.bag_swap_block_reason(i, true)})
+	return list
+
+
+## Step 23h-1: swaps the bag's item at "index" with what "u" holds (GameData.BAG_SWAP_AP and the action's fatigue). The
+## stances that hang on what was in hand drop; the picked attack goes back to the plain blow if it left with the item.
+func swap_from_bag(u: BattleUnit, index: int) -> bool:
+	if not can_use_ability(u, GameData.BAG_ACTION) or u.data.bag_swap_block_reason(index, true) != "":
+		return false
+	tally(u, GameData.BAG_ACTION)
+	var id := str(u.data.bag[index]["id"])
+	var slot := GameData.item_slot(id)
+	var old := u.data.gear(slot)
+	u.ap -= ability_ap(u, GameData.BAG_ACTION)
+	_spend_fatigue(u, action_fatigue(u, GameData.BAG_ACTION))
+	u.data.swap_from_bag(index, true)
+	if slot != "usable":
+		u.clear_stances()
+	if u.picked != "" and not u.data.action_ids().has(u.picked):
+		u.picked = ""
+	u.refresh_look()
+	hud.log_message((tr("%s takes %s out of the bag and puts %s away.") % [_name_bb(u), GameData.item_name(id), GameData.item_name(old)]) if old != "" \
+		else tr("%s takes %s out of the bag.") % [_name_bb(u), GameData.item_name(id)])
+	return true
 
 
 ## At the start of the unit's turn: each action waiting out its cooldown waits a turn less.

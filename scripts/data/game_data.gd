@@ -1070,19 +1070,26 @@ const ARMORS := {
 ## The stats an item "bonus" may raise.
 const BONUS_STATS := ["resolve", "initiative"]
 
-## The seven places a unit wears gear, in the order the sheets show them. Weapons go in the right hand,
-## shields in the left, body armor on the chest ("slot" on each item of ARMORS).
-const GEAR_SLOTS := ["right_hand", "left_hand", "head", "chest", "legs", "feet", "accessory"]
+## The eight places a unit wears gear, in the order the sheets show them. Weapons go in the right hand,
+## shields in the left, body armor on the chest ("slot" on each item of ARMORS). Step 23h-1: the usable item ("usable"),
+## the quivers' place from 23h-2 on.
+const GEAR_SLOTS := ["right_hand", "left_hand", "head", "chest", "legs", "feet", "accessory", "usable"]
 const SLOT_NAMES := {
 	"right_hand": "Right hand", "left_hand": "Left hand", "head": "Head", "chest": "Chest",
-	"legs": "Legs", "feet": "Feet", "accessory": "Accessory",
+	"legs": "Legs", "feet": "Feet", "accessory": "Accessory", "usable": "Usable item",
 }
+## Step 23h-1, the bag: how many items of any kind each person carries besides what they wear (Combatant.bag), the AP a
+## swap of one with what they hold costs in battle (Battle.swap_from_bag), and the slots a swap may change in battle
+## (armor takes too long to put on in a fight: only outside one).
+const BAG_SIZE := 3
+const BAG_SWAP_AP := 3
+const BAG_BATTLE_SLOTS := ["right_hand", "left_hand", "usable"]
 ## Which slots each body has (a race's "body", humanoid by default). Beasts change none: their natural
 ## weapon stays in the right hand, but nothing can be put on or taken off.
 ## An item may list the bodies it "fit"s ("fit": ["humanoid"]); without it, it fits any body with its slot.
 const BODY_TYPES := {
-	"humanoid": ["right_hand", "left_hand", "head", "chest", "legs", "feet", "accessory"],
-	"centaur": ["right_hand", "left_hand", "head", "chest", "accessory"],
+	"humanoid": ["right_hand", "left_hand", "head", "chest", "legs", "feet", "accessory", "usable"],
+	"centaur": ["right_hand", "left_hand", "head", "chest", "accessory", "usable"],
 	"beast": [],
 	"object": [],  # a cargo wagon wears nothing
 }
@@ -2879,7 +2886,11 @@ const ACTIONS := {
 	"play_dead": {"name": "Play dead", "short": "Play dead", "kind": "guard", "ap": 3, "once": true, "fatigue": 0, "icon": "bg_mummer"},
 	"wind_rider": {"name": "Wind rider", "short": "Wind", "kind": "guard", "ap": 0, "once": true, "fatigue": 0, "icon": "race_winged"},
 	"catch_breath": {"name": "Catch breath", "short": "Breathe", "kind": "rest", "ap": 0, "fatigue": 0, "icon": "catch_breath"},
+	# Step 23h-1: swaps an item of the bag with what is held (a window asks which: Battle.swap_from_bag). No picture yet.
+	"use_bag": {"name": "Bag", "short": "Bag", "kind": "bag", "ap": BAG_SWAP_AP, "fatigue": 3, "icon": "use_bag"},
 }
+## Step 23h-1: the action that opens the bag in battle (Combatant.action_ids puts it before Catch breath).
+const BAG_ACTION := "use_bag"
 ## Step 19c: the action everyone has (Combatant.action_ids puts it last).
 const REST_ACTION := "catch_breath"
 ## Each weapon family's actions, the plain blow first; a weapon's own "actions" list takes their place (the

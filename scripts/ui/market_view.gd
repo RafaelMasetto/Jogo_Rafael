@@ -49,12 +49,12 @@ func _rebuild() -> void:
 	add_child(buttons)
 
 
-## List indices sorted by type (weapons, armor, helmets, leggings, boots, the rest) and price.
+## List indices sorted by type (weapons, armor, helmets, leggings, boots, usable items, the rest) and price.
 static func _sorted_indices(items: Array) -> Array:
-	var order := {"right_hand": 0, "chest": 1, "head": 2, "legs": 3, "feet": 4}
+	var order := {"right_hand": 0, "chest": 1, "head": 2, "legs": 3, "feet": 4, "usable": 5}
 	var keys: Array = []
 	for i in items.size():
-		var slot_order: int = order.get(GameData.item_slot(items[i]), 5)
+		var slot_order: int = order.get(GameData.item_slot(items[i]), 6)
 		var price := int(GameData.item(items[i]).get("price", 0))
 		keys.append(slot_order * 100000000 + price * 1000 + i)  # type, then price, then position
 	keys.sort()
@@ -66,6 +66,16 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 4)
 	col.add_child(UIStyle.header(heading, 17))
+	if not buying:  # step 23h-1: what the bags hold is not for sale until it is back in the stash
+		var in_bags := 0
+		for m in Game.company:
+			in_bags += m.bag.size()
+		if in_bags > 0:
+			var bags := UIStyle.wrapped_label(tr("In the company's bags: %d more (put them in the stash on the Company screen to sell them).") % in_bags, 13, UIStyle.MUTED)
+			bags.name = "BagsNote"
+			bags.tooltip_text = Glossary.tip("bag")
+			bags.mouse_filter = Control.MOUSE_FILTER_PASS
+			col.add_child(bags)
 	if indices.is_empty():
 		var empty_text := tr("Nothing for sale. The stock changes every few days.") if buying \
 			else tr("Your stash is empty. Items come from battle loot.")

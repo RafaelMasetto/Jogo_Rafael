@@ -48,9 +48,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   region and new animations for their actions: `docs/arms_and_armor.md` (armour and what beat it, every weapon family and
   how it was used, the techniques as action ideas, a palette per region, a backlog of about sixty weapons) and
   `docs/weapon_motions.md` (every motion as a row of six frames for new Gemini actions sheets B to F, which action plays
-  which row, and what a second sheet needs in the code). A menu, nothing decided: to go through with the owner. **Close
-  fighting and wrestling are set aside** (the owner, 2026-12-15): sheet E's stab, grapple and kick rows and the Trip,
-  Disarm, Kick and Bear him down actions stay in the docs for later, not to be built.
+  which row, and what a second sheet needs in the code). A menu, nothing decided: to go through with the owner.
 - **Last finished:** step 15e, the rest of the forty (2026-12-10: batch 4's eighteen events, folklore and the rest;
   the game has fifty-two events; no new save version, the last is 28, from 15d); before it 15d, chains.
 - **Also finished:** the owner's bug list of 2026-12-10 (see *Done*, *Fixes*): bows out of the two-handed

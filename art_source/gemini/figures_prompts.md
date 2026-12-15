@@ -66,6 +66,19 @@ and the shields `heater`, `tower`, `buckler` (in the fist) and `reinforced` (row
 wooden one). Each prompt named the thing's look in a few words besides attaching its picture. The human man is now whole:
 every worn thing, hair look, weapon and shield. What the game draws for seven of the new kits: `human_male_clips_25b_rest.png`.
 
+**The human woman, step 25c (2026-12-15, first batch)**: her references made by `tools/figure_refs.gd human_female`; her
+bare actions sheet, painted from `refs/human_female_bare.png` with **the man's `actions_bare.png` attached as the pose guide**
+("copy its layout, cell sizes and every pose exactly, frame for frame, only with the woman of the first picture instead of the
+man", then the rows as above): the same 30 poses at the first try. Then nine edits (worn things: "Add only one thing: the
+[thing] that she wears in the second attached picture, in every frame, following her body as it moves"), all kept at the
+first try, three chats at a time, until the personal account's limit (19 pictures that day with the rest of 25b; Gemini
+said it would reset at 10:33, two hours later):
+`top-gambeson`, `top-chainmail`, `top-leather-armor`, `top-plate-armor`, `bottoms-wool-trousers`,
+`bottoms-leather-leggings`, `bottoms-mail-chausses`, `shoes-leather-boots`, `shoes-hobnailed-boots`.
+
+**Left for the human woman**: `head-helmet`, `head-closed-helmet`, `head-hood`, the eight hair looks (`hair-hair-1-long-braid`
+to `hair-hair-8-long-straight`), the 24 weapons and the 5 shields, as the man's (the same rows, the same references).
+
 Saving a sheet: the generated picture on the page (`generated-image img`, 1344 by 756, the size of the bare sheet) drawn on a
 canvas and saved as a PNG through a link with `download` (Chrome keeps it in Downloads under a `.tmp` name; copy it in).
 Gemini's own download button gives a 2688 by 1512 JPEG instead, which is not what the import expects.

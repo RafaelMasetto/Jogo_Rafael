@@ -1427,6 +1427,8 @@ tools/cut_places.ps1          runs it over every painting in art_source/gemini/p
                               assets/illustrations/events/); keeps each strip's height and the renamed tries
 tools/import_figure_actions.gd  bakes a paper-doll set's Gemini action sheets (bare, and one per layer, weapon or shield) into
                               its attack and death clips (step 25)
+tools/figure_refs.gd            the references Gemini is shown for a set's action sheets: its bare body, and the body wearing
+                              each of its layers, six times larger on white (art_source/gemini/figures/refs/)
 tools/sheet_layer.gd            the paper-doll experiment: the difference of two Gemini sheets (bare, and with one thing added)
                               as that thing's layer, frame by frame (art_source/gemini/figures_experiment.md)
 tools/cut_figure_sheet.gd      cuts a figure's Gemini sheet (or a layer of one) onto a paper-doll set's canvas, anchored by the legs

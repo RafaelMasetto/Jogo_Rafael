@@ -21,10 +21,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **25a is done**: the human man in gambeson, trousers, boots and helmet, with the first hair look, slashes with a short
   sword, thrusts with a spear, swings a greatsword, shoots a bow (a wooden shield on his arm) and dies with his own frames.
   **25b is done too** (2026-12-15): every armour, legwear, boot, helmet and hood, every hair look, every weapon and every
-  shield of the human man; he is whole. **Next: 25c**, the other sets one at a time (the human woman first), about 40
-  sheets each: its references in `refs/` first (only the human man's are there so far), a bare actions sheet from
-  `refs/<set>_bare.png`, then one edit per thing
-  (`art_source/gemini/figures_prompts.md`). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
+  shield of the human man; he is whole. **25c, the human woman, is in progress** (2026-12-15): her references
+  (`tools/figure_refs.gd`), her bare actions sheet and nine worn things are painted and baked (her four tops, three legwears,
+  two boots); **left**: her three headwears, eight hair looks, 24 weapons and 5 shields (`art_source/gemini/figures_prompts.md`,
+  *Left for the human woman*). Until her hair is painted she still lunges and topples (every woman has a hair look). The
+  personal Gemini account hit its limit at 08:39 (reset 10:33). Then the other sets, one at a time. **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
   warband's people are born 3 levels up, not 4; beasts have a second action each (Hamstring, Drag down, Web, Blinding spit)
   and skills of their own (Pack hunter, Venom, Thick hide; the owner's ask, 2026-12-14), and the late packs' beasts are born
   older. **Next: 23e-2**, the late beasts against plate (the owner to choose how) and the late gear's prices. Worth a look in
@@ -2310,4 +2311,6 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       shield);
     - ~~**25b. The rest of the human man**~~ Done (see *Done*): his other worn layers, his seven other hair looks, every
       weapon and every shield;
-    - **25c and on. The other sets**, one at a time (the human woman, the dwarves, elves, winged, orcs, goblins, the undead).
+    - **25c. The human woman** (in progress): ~~references, bare actions sheet, tops, legwear, boots~~; left: headwear,
+      hair, weapons, shields;
+    - **25d and on. The other sets**, one at a time (the dwarves, elves, winged, orcs, goblins, the undead).

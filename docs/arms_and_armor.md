@@ -225,9 +225,9 @@ finisher: through the visor, the armpit, the palm.
 | Bagh nakh ("tiger claws") | India | four or five curved blades on a bar between the fingers; concealed |
 | Tantō | Japan | the samurai's knife; finishing and grappling |
 
-**Game ideas:** *Stab* and *Find the gap* exist. Add: **reverse-grip stab** (more damage, a shorter range only for a man
-already in your grip or down); **a thrown knife** (one use, short range); **an off-hand dagger** (the dual-wielding skill
-of step 18 already opens this: a parrying dagger gives a little Defence); **disarm** (a grapple that knocks a weapon out of
+**Game ideas:** *Stab* and *Find the gap* exist. Add: **reverse-grip stab** (*set aside with close fighting, the owner,
+2026-12-15*: more damage, a shorter range only for a man already in your grip or down); **a thrown knife** (one use, short range); **an off-hand dagger** (the dual-wielding skill
+of step 18 already opens this: a parrying dagger gives a little Defence); **disarm** (*set aside too*: a grapple that knocks a weapon out of
 an enemy's hand; Fiore). Bagh nakh: a hidden weapon for an assassin or a monster-hunter. Motions: A2 (thrust), E1
 (reverse stab), D2 (throw).
 
@@ -589,6 +589,10 @@ weak bolts, three at once). Motions: A4 (shoot), D4 (span with the stirrup).
 
 ### 4.20 Wrestling and the empty hand
 
+**Set aside (the owner, 2026-12-15): close fighting and wrestling are not for now.** Kept here for later; the actions
+below (and Bear him down, Trip, Disarm and Kick in 5.2) are not to be built until the owner brings them back. The
+**knocked down** state stays useful without them: Pull down (the polearm's hook) and Play dead need it.
+
 Every manual has it: **Ringen** in German, Fiore's *abrazare*. Throws over the hip, trips behind the leg, arm locks,
 knee strikes, pushing a man off balance, and **in armour** throwing him down to finish him with a dagger. A disarm is a
 grapple. A kick to the knee or the groin is in the manuals too.
@@ -639,6 +643,8 @@ tiles it galloped.*
 
 ### 5.2 New attack actions
 
+*Close fighting and wrestling are set aside (the owner, 2026-12-15)*: the rows marked *(set aside)* stay for later.
+
 Names are drafts in the game's voice; the second column says where the idea comes from. "Kind": a for attack, s for
 stance, m for move, r for ranged. Motions refer to `docs/weapon_motions.md`.
 
@@ -663,10 +669,10 @@ stance, m for move, r for ranged. Motions refer to `docs/weapon_motions.md`.
 | **Butt-spike** | the sauroter; the butt of every polearm | a | a quick blow behind or beside, no reach needed; finishes a man down | spears, polearms | C1 (reversed) |
 | **Overhand stab** | the hoplite's thrust over the shield rims | a | ignores part of the target's shield, worse to hit | spears with a shield | A2 (overhand variant) |
 | **Feint high, strike low** | the spear's feints | a | after a miss on the target last turn, sure to hit | spears | C1 |
-| **Bear him down** | wrestling a man in armour to the ground | a | knocked down; costs much AP; strength against strength | anyone with a free hand | E3 |
-| **Trip** | the manuals' leg trip | a | knocked down on a hit; no damage | daggers, staffs, polearms, the free hand | E3 |
-| **Disarm** | Fiore's dagger disarms | a | his weapon falls beside him | daggers, the free hand, hook swords, whips | E3 |
-| **Kick** | the manuals' kicks | a | a shove of one tile, no damage; cheap | anyone | E4 |
+| **Bear him down** *(set aside)* | wrestling a man in armour to the ground | a | knocked down; costs much AP; strength against strength | anyone with a free hand | E3 |
+| **Trip** *(set aside)* | the manuals' leg trip | a | knocked down on a hit; no damage | daggers, staffs, polearms, the free hand | E3 |
+| **Disarm** *(set aside)* | Fiore's dagger disarms | a | his weapon falls beside him | daggers, the free hand, hook swords, whips | E3 |
+| **Kick** *(set aside)* | the manuals' kicks | a | a shove of one tile, no damage; cheap | anyone | E4 |
 | **Take alive** | the club of the Aztec flower wars; contracts for living men | a | a blow that knocks out at 0 Health instead of killing | clubs, staffs | A1 |
 | **Rope him** | the lasso of the steppe and the Mamluks | r | pulls an enemy one or two tiles; a rider falls | lasso | D3 (the throw) |
 | **Arrows in hand** | the rapid shooting of the steppe and the Mamluks | r | two shots at −to hit each, for the AP of one and a half | horn bow, short bows | F5 |
@@ -854,7 +860,7 @@ late (the campaign's stages of 23a).
 | Bauernwehr | dagger | 1 | c | E | peasants, militia | Stab, Find the gap | A2 |
 | Seax | dagger | 1 | c | E | northern raiders, draugr | Stab, Strike the hand | A2 |
 | Skean | dagger | 1 | p | E | the West's kern | Stab, Throw the knife | A2, D2 |
-| Jambiya | dagger | 1 | c | E | desert bandits | Stab, Find the gap | E1 |
+| Jambiya | dagger | 1 | c | E | desert bandits | Stab, Find the gap | A2 |
 | Longsword | sword (new grips) | 1–2 | c/p | M | fencing masters, knights, deserters | Slash, Shorten the sword, Hilt first | A3, C1, C4 |
 | Gladius | sword | 1 | p | E | the Dead Legion | Thrust-first sword: Stab, Parry | A2 |
 | Sabre | sword | 1 | c | M | steppe riders, Rus | Slash (bleeds), Parry | A1 |
@@ -899,7 +905,7 @@ late (the campaign's stages of 23a).
 | Repeating crossbow | crossbow | 2 | p | M | distant East | three weak bolts | A4 |
 | Lasso | thrown | 1 | — | M | steppe nomads, orcs | Rope him | D3 |
 | Net | thrown | 1 | — | E | goblins, gladiator-like pit fighters | Cast the net (the skill's, on an item) | D2 |
-| Spine-whip | whip (new) | 1 | c | L | the Dullahan | Lash at reach 2, Disarm, Break their nerve | E2 |
+| Spine-whip | whip (new) | 1 | c | L | the Dullahan | Lash at reach 2, Break their nerve | E2 |
 | Pavise | shield | — | — | M | crossbowmen | Set the pavise, Shield Wall | B2 |
 | Scutum | shield | — | — | E | the Dead Legion | Shield Wall, Push of shields, Raise the shield | B2, B3 |
 | Aspis | shield | — | — | E | the South's hoplite dead | Shield Wall, Cover a friend | B2 |

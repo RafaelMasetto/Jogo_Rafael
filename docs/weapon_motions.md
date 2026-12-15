@@ -153,9 +153,14 @@ of its own.
 ear at 45 degrees up; 5 loosed, the bow hand still high; 6 lowered. *Actions:* Rain of arrows (today it plays A4), Fire
 arrow over a wall.
 
-### Sheet E: close and dirty (when wrestling, flails and the new dagger moves come)
+### Sheet E: close and dirty (when the flail's own row comes)
 
-**E1 Reverse-grip stab.** 1 the dagger held point down, fist at the chest; 2 raised above the head, the left hand reaching
+**Set aside (the owner, 2026-12-15): close fighting and wrestling.** E1, E3 and E4 are kept here for later, but are not
+to be painted or built; their actions play what they play today (Find the gap and Last kindness the dagger's thrust, A2;
+By the collar the family's blow). E2 and E5 are not close fighting and stay: if sheet E is painted before close fighting
+comes back, its rows 1, 3 and 4 can take other motions (F4 and F5, say).
+
+**E1 Reverse-grip stab** *(set aside)*. 1 the dagger held point down, fist at the chest; 2 raised above the head, the left hand reaching
 forward to seize; 3 driven down; 4 contact low at the lower right, the body bent over it (a man held or on the ground); 5
 wrenched out; 6 guard. *Actions:* Last kindness, Find the gap (in armour), the jambiya's and rondel's stab.
 
@@ -163,12 +168,12 @@ wrenched out; 6 guard. *Actions:* Last kindness, Find the gap (in armour), the j
 height in front; 5 carried up over the left shoulder; 6 guard. *Actions:* Crooked stroke, Strike the hand, Knee breaker
 (the same, aimed lower), the spine-whip's lash (the whip a long arc).
 
-**E3 Grapple and throw.** 1 guard, weapon hand drawn back; 2 the free hand reaching out to the lower right at collar
+**E3 Grapple and throw** *(set aside)*. 1 guard, weapon hand drawn back; 2 the free hand reaching out to the lower right at collar
 height; 3 seized: the arm pulled in, the front foot stepping behind an unseen leg; 4 the hip turning, the body twisting
 hard; 5 the arms flung down and across (the throw); 6 standing over the spot. *Actions:* By the collar, Trip, Bear him
 down, Disarm (frames 1 to 4, then a jerk back).
 
-**E4 Kick.** 1 guard; 2 the right knee raised high; 3 the leg driven out; 4 contact, the sole at the lower right, knee
+**E4 Kick** *(set aside)*. 1 guard; 2 the right knee raised high; 3 the leg driven out; 4 contact, the sole at the lower right, knee
 height, the arms out for balance; 5 the leg drawn back; 6 guard. *Actions:* Kick, the centaurs' kick (their own sheet).
 
 **E5 Flail whirl and strike.** 1 the flail hanging; 2 swung round beside the body; 3 whirled overhead, the head trailing;
@@ -204,8 +209,8 @@ loosed; 5 the third; 6 lowered. *Actions:* Arrows in hand, the steppe's rapid sh
 | Downward strike, Headsman's cut, Make kindling | A3 | A3 | A ✓ |
 | Shoot, Aimed shot, Point blank, Bolt through | A4 | A4 | A ✓ |
 | Rain of arrows | A4 | D5 | D |
-| Find the gap | A2 | A2 / E1 in armour | E |
-| Last kindness | the family's | E1 | E |
+| Find the gap | A2 | A2 (E1 set aside) | A ✓ |
+| Last kindness | the family's | A2 (E1 set aside) | A ✓ |
 | Hook shield | A1 | C3 | C |
 | Sweep, Roundhouse, Whirl of steel | the family's | C2 | C |
 | Parry, Answering steel, False blow | the family's / none | B1 (+ A1) | B |
@@ -214,7 +219,7 @@ loosed; 5 the third; 6 lowered. *Actions:* Arrows in hand, the steppe's rapid sh
 | Levelled spear | none | B1 / C5 | B / C |
 | Slip past, Trade places | the walk | B4 | B |
 | Play dead | none | B5 (frames 1 to 3) | B |
-| By the collar | the family's | E3 | E |
+| By the collar | the family's | the family's (E3 set aside) | — |
 | Cast the net, Dirt in the eyes | the family's | D2 | D |
 | War Cry, Call them out | none | F1 | F |
 | Sound the horn | none | F2 | F |
@@ -223,10 +228,11 @@ loosed; 5 the third; 6 lowered. *Actions:* Arrows in hand, the steppe's rapid sh
 ## Order, if the owner wants them
 
 1. **Sheet B** first: every fighter uses it (guard, shield, sidestep, knocked down), it gives the stances a body, and B5's
-   knocked down state opens the trips and throws of the study.
+   knocked down state serves Pull down and Play dead (and the trips and throws, when close fighting comes back).
 2. **Sheet C** with the polearm family (the study's biggest gap: halberd, bill, poleaxe) and the longsword.
 3. **Sheet D** with thrown weapons and the sling.
-4. **Sheet F** for the skills' actions; **sheet E** with wrestling and the flail's own row.
+4. **Sheet F** for the skills' actions; **sheet E** for the rising cut and the flail's own row (close fighting and
+   wrestling set aside, the owner, 2026-12-15).
 
 Each sheet: the code first (the import tool and the action-to-clip field), then one set (the human man), checked in play,
 then the other sets in the order of step 25.
@@ -259,8 +265,8 @@ sheet is chosen (the owner's rule: every prompt fleshed out); these are the rows
   forward with the right foot forward as if in a stirrup, both fists pulling up from the ground to the belt, straightening,
   then the hands raised to the shoulder. Row 5, a high volley: the left fist raised high to the lower right at 45 degrees as
   if holding a bow, the right hand drawn back to the ear, held, loosed, lowered.
-- **Sheet E.** Row 1, a downward stab: the right fist held point-down at the chest, raised above the head while the left
-  hand reaches forward to seize, driven down low, wrenched back. Row 2, a rising cut: the right fist dropped low behind the
+- **Sheet E** (rows 1, 3 and 4 set aside with close fighting). Row 1, a downward stab: the right fist held point-down at
+  the chest, raised above the head while the left hand reaches forward to seize, driven down low, wrenched back. Row 2, a rising cut: the right fist dropped low behind the
   hip, swept up and forward from below, carried up over the left shoulder. Row 3, a grapple and throw: the left hand reaching
   out at collar height, seizing, the front foot stepping behind an unseen leg, the hips turning, both arms flung down and
   across. Row 4, a kick: the right knee raised high, the leg driven out to the lower right at knee height, the arms out for

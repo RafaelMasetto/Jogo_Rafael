@@ -328,8 +328,8 @@ static func _action_frames(c: Combatant, set_id: String, info: Dictionary, clip:
 	var head_parts := set_layers(set_id, kind, "head", c.gear("head"))
 	parts.append_array(head_parts)
 	if clip != "death":
-		if GameData.WEAPONS.has(c.gear("left_hand")):
-			return []
+		if GameData.WEAPONS.has(c.gear("left_hand")) and not GameData.is_thrown(c.gear("left_hand")):
+			return []  # (step 23h-3: a weapon to throw is not drawn in these clips; the figure keeps them)
 		var shield_look := str(GameData.item(c.gear("left_hand")).get("look", ""))
 		if shield_look != "":
 			parts.append(["shield-" + shield_look, ""])

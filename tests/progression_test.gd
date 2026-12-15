@@ -218,6 +218,54 @@ func _test_gear() -> void:
 	_test_slots()
 	_test_bag()
 	_test_quivers()
+	_test_thrown()
+
+
+## Step 23h-3: thrown weapons: the left hand for anyone, not a second weapon nor a shield, their action, the kits that
+## carry them with spares in the bag, the stash's Equip, each people's own.
+func _test_thrown() -> void:
+	var thrown: Array = GameData.WEAPONS.keys().filter(func(id): return GameData.is_thrown(id))
+	_check(thrown.size() == 6, "six thrown weapons (%d)" % thrown.size())
+	for id in thrown:
+		_check(GameData.item_slot(id) == "left_hand" and GameData.weapon_throws(id) > 0 and GameData.item_actions(id) == ["throw"]
+			and GameData.item_summary(id).contains("throws a battle") and PixelArt.item_texture(id) != null,
+			"%s: the left hand, its throws, the Throw action, its words and a picture" % id)
+	_check(not GameData.is_loot_only("javelin") and not GameData.is_loot_only("throwing_axe") and GameData.item("orc_heavy_javelin")["faction"] == "orc"
+		and GameData.item("goblin_darts")["faction"] == "goblin", "men's in the markets, the orcs' and goblins' their own")
+	_check(GameData.weapon_throws("goblin_darts") > GameData.weapon_throws("javelin") and int(GameData.WEAPONS["orc_heavy_javelin"]["max_dmg"]) > int(GameData.WEAPONS["javelin"]["max_dmg"]),
+		"goblins' lighter, more of them; orcs' heavier")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2303
+	var m := Combatant.create("swordsman", rng, false)
+	m.skills = []
+	m.set_gear("right_hand", "sword")
+	m.set_gear("left_hand", "")
+	_check(m.can_equip("javelin") and not m.can_equip("javelin", "right_hand") and not m.can_hold_second(), "anyone may hold a javelin in the left hand (no skill), never in the right")
+	m.set_gear("left_hand", "javelin")
+	_check(m.holds_thrown() and not m.has_two_weapons() and not m.has_shield() and m.action_ids().has("throw") and m.hand_of("throw") == "left_hand"
+		and m.hand_of("slash") == "right_hand" and m.shield_defense(false) == 0, "a javelin: Throw from the left hand, not a second weapon, no shield")
+	m.set_gear("right_hand", "greatsword")
+	_check(not m.can_equip("javelin") and m.equip_block_reason("javelin").contains("throw"), "not beside a two-handed weapon")
+	# Kits: the raider without a shield throws javelins, a spare in the bag; the goblin sneak darts, knives in the bag.
+	var raiders := 0
+	for i in 20:
+		var r := Combatant.create("raider", rng, true)
+		if r.holds_thrown():
+			raiders += 1
+			_check(r.gear("left_hand") == "javelin", "a raider's thrown weapon is a javelin")
+		_check(r.bag_ids().has("javelin"), "every raider has a spare javelin in the bag")
+	_check(raiders > 0, "some raiders carry javelins (%d of 20)" % raiders)
+	var orc := Combatant.create("orc_warrior", rng, true, "orc")
+	_check(orc.bag_ids() == ["orc_heavy_javelin"] and (orc.gear("left_hand") == "orc_throwing_axe" or orc.has_shield() or orc.is_two_handed() or orc.has_two_weapons()), "an orc tusker throws orc axes, a heavy javelin spare")
+	var gob := Combatant.create("goblin_skirmisher", rng, true, "goblin")
+	_check(gob.bag_ids() == ["goblin_throwing_knives"] and (gob.gear("left_hand") == "goblin_darts" or gob.has_shield() or gob.has_two_weapons()), "a goblin sneak throws darts, knives spare")
+	# The stash's Equip puts a javelin in the left hand and the shield in the stash.
+	var stash_before: Array = Game.stash.duplicate()
+	m.set_gear("right_hand", "sword")
+	m.set_gear("left_hand", "wooden_shield")
+	Game.stash = ["javelin"]
+	_check(Game.equip_from_stash(m, 0) and m.gear("left_hand") == "javelin" and Game.stash == ["wooden_shield"], "Equip: the javelin in the left hand, the shield to the stash")
+	Game.stash = stash_before
 
 
 ## Step 23h-2: quivers: the items, what each weapon needs, who is born with one, the reasons, an old save's archers.
@@ -375,7 +423,7 @@ func _test_slots() -> void:
 	for id in GameData.ARMORS:
 		_check(GameData.GEAR_SLOTS.has(GameData.item_slot(id)) and GameData.item_slot(id) != "right_hand", "%s goes in a known slot" % id)
 	for id in GameData.WEAPONS:
-		_check(GameData.item_slot(id) == "right_hand", "%s goes in the right hand" % id)
+		_check(GameData.item_slot(id) == ("left_hand" if GameData.is_thrown(id) else "right_hand"), "%s goes in the right hand (thrown ones in the left, 23h-3)" % id)
 	for kit_id in GameData.KITS:
 		var c: Dictionary = GameData.KITS[kit_id]
 		for key in ["weapon", "body", "shield"]:
@@ -1143,6 +1191,8 @@ func _test_art() -> void:
 	for set_id in ["human_male", "human_female"]:
 		var unpainted: Array = []
 		for id in GameData.WEAPONS:
+			if GameData.is_thrown(id):
+				continue  # step 23h-3: held in the left hand, not drawn in the attack clips
 			var art := str(GameData.WEAPONS[id].get("art", ""))
 			if art != "" and not ["attack_slash", "attack_thrust", "attack_heavy", "attack_shoot"].any(
 					func(clip): return ResourceLoader.exists("res://assets/units/paperdoll/%s/anim/%s/weapon-%s.png" % [set_id, clip, art])):
@@ -1168,8 +1218,8 @@ func _test_art() -> void:
 	var dwarf_unpainted: Array = []
 	for id in GameData.WEAPONS:
 		var art := str(GameData.WEAPONS[id].get("art", ""))
-		if art == "":
-			continue
+		if art == "" or GameData.is_thrown(id):
+			continue  # (step 23h-3: thrown ones are held in the left hand)
 		if not PixelArt.unit_animations(_dwarf(id), GameData.TEAM_PLAYER).has("attack"):
 			dwarf_unpainted.append(id)
 	_check(dwarf_unpainted.is_empty(), "a dwarf attacks with his own frames whatever weapon he holds (not: %s)" % [dwarf_unpainted])

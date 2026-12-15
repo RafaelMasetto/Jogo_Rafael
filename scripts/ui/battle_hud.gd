@@ -287,11 +287,13 @@ func show_unit(u: BattleUnit) -> void:
 	if d.worn_out("right_hand"):  # step 20a-2
 		_weapon_desc.text = tr("Worn out: %d%% less damage until it is mended.") % roundi(100 * (1.0 - GameData.WORN_WEAPON_DAMAGE)) \
 			+ ("\n" + _weapon_desc.text if _weapon_desc.text != "" else "")
-	if d.has_two_weapons():  # step 18d: the left hand's, in place of the first one's words
+	if d.has_two_weapons() or d.holds_thrown():  # step 18d: the left hand's, in place of the first one's words
 		d.hand = "left_hand"
 		_weapon_desc.text = tr("Left hand: %s") % (tr("%s  —  damage %d-%d, %d AP") \
 			% [GameData.item_name(d.gear("left_hand")), d.weapon_damage().x, d.weapon_damage().y, d.attack_ap()])
 		d.hand = ""
+		if d.holds_thrown():  # step 23h-3: the throws left
+			_weapon_desc.text += "  ·  " + tr("%d of %d throws left") % [maxi(0, GameData.weapon_throws(d.gear("left_hand")) - u.throws), GameData.weapon_throws(d.gear("left_hand"))]
 	_shield_label.text = ""
 	if d.has_shield():
 		_shield_label.text = tr("%s: defense +%d, ranged +%d") % [GameData.item_name(d.gear("left_hand")), u.shield_now(false), u.shield_now(true)]

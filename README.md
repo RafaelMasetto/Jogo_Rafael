@@ -379,6 +379,17 @@ or just open `project.godot` in an installed Godot 4.7.
   sells the plain ones, cities and castles the great ones too, outside the market's dice (`Town.refresh_market`); they
   are not loot. On the Company screen a bow or crossbow with nothing to shoot shows in red. Their icons are drawn in code
   (`PixelArt.quiver_image`) until they have art; the figures don't show them.
+- **Thrown weapons** (step 23h-3, `"family": "thrown"`): held in the **left hand** (`GameData.item_slot`), beside the
+  weapon in the right, by anyone (no skill; no shield then, and not beside a two-handed weapon). The **Throw** action
+  looses one from where they stand, by Aim, for the weapon's AP, a few times a battle (`"throws"`); after the last the hand
+  is empty (the weapon lies on the field, `BattleUnit.thrown_away`) and a spare can come out of the bag; at the battle's
+  end they are picked up (back in the hand, else the bag, else the stash). A thrown weapon is not a second weapon: no
+  follow-up, no two-weapons skills, and a second weapon rolled for a kit takes its place. Men's **javelin** (2 throws, 8-14,
+  range 4) and **throwing axe** (2, 9-13, range 3) are sold; the orcs' **heavy javelin** and **throwing axe** are heavier
+  (11-17, 12-16), the goblins' **darts** (4 throws, 4-8) and **throwing knives** (3, 5-9) lighter, their own make, loot only.
+  Raiders (when they have no shield), deserters, orc tuskers and whelps, and goblin sneaks carry them, most with a spare in
+  the bag (a kit's `"bag"`); the AI draws the spare when its hand is empty and no enemy is next to it. The side panel shows
+  the throws left. Pictures borrowed from the nearest weapon until painted.
 - **Loot**: besides gold, defeated enemies sometimes leave weapons, armor, helmets, shields, leggings and boots
   (never anyone's basic trousers or boots), and accessories. Medium and strong warbands sometimes show up with better gear,
   leggings and boots included (and leave it behind).
@@ -1527,7 +1538,8 @@ tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolle
                               input tests), gear (the eight slots, the bag (23h-1: its size, swaps and their
                               wear, two-handed weapons, the save, mending, the Company screen's buttons), the quivers
                               (23h-2: what each weapon needs, every archer kit and recruit armed, the reasons, the
-                              market's), bodies, legs and feet,
+                              market's), thrown weapons (23h-3: the left hand for anyone, not a second weapon, the
+                              kits and their spares, Equip), bodies, legs and feet,
                               accessories, old saves), market, races in the tavern and the company screen, paper-doll
                               figures (every look, armor and helmet shows, breathing, the animations: every layer
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the
@@ -1567,7 +1579,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               fury up to +6, Too stubborn to fall once a battle)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the Bag action and its window (step 23h-1: armor greyed, a swap's AP and fatigue, Esc),
-                              a real shot spending an arrow and the side panel's count (23h-2),
+                              a real shot spending an arrow and the side panel's count (23h-2), real throws emptying
+                              the hand, the spare from the bag and the weapons given back (23h-3),
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
                               blow, it stays picked), what a hit leaves (a daze, a hooked shield, a shove) and a

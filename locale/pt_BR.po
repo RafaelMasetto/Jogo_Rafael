@@ -12185,3 +12185,64 @@ msgstr "%s: %d disparos por batalha, %d feitos até agora. Cada disparo ou Tiro 
 
 msgid "Usable item: a slot for something carried to be used in battle: a quiver of arrows for a bow, a case of bolts for a crossbow. A bow or a crossbow shoots nothing without its own there, and only as many shots a battle as it holds; it is full again after the battle. Every market sells them."
 msgstr "Item de uso: um espaço para algo carregado para ser usado em batalha: uma aljava de flechas para um arco, um estojo de virotes para uma besta. Um arco ou uma besta não dispara nada sem a sua ali, e só tantos disparos por batalha quanto ela guarda; volta a estar cheia depois da batalha. Todo mercado as vende."
+
+# Step 23h-3: thrown weapons.
+msgid "Javelin"
+msgstr "Dardo de arremesso"
+
+msgid "Throwing axe"
+msgstr "Machadinha de arremesso"
+
+msgid "Orc heavy javelin"
+msgstr "Dardo pesado orc"
+
+msgid "Orc throwing axe"
+msgstr "Machado de arremesso orc"
+
+msgid "Goblin darts"
+msgstr "Setas goblins"
+
+msgid "Goblin throwing knives"
+msgstr "Facas de arremesso goblins"
+
+msgid "A light spear made to be thrown, from the left hand. Two throws a battle."
+msgstr "Uma lança leve feita para ser arremessada, com a mão esquerda. Dois arremessos por batalha."
+
+msgid "A small axe balanced to turn once in the air, from the left hand. Two throws a battle."
+msgstr "Um machado pequeno, equilibrado para dar uma volta no ar, com a mão esquerda. Dois arremessos por batalha."
+
+msgid "An iron-shod shaft as thick as a wrist. It flies short and lands like a ram. Two throws a battle."
+msgstr "Uma haste ferrada da grossura de um pulso. Voa pouco e cai como um aríete. Dois arremessos por batalha."
+
+msgid "A slab of black iron on a short haft, thrown overhand. Two throws a battle."
+msgstr "Uma placa de ferro negro num cabo curto, arremessada por cima da cabeça. Dois arremessos por batalha."
+
+msgid "A fistful of barbed darts, thrown three at a time from the left hand. Four throws a battle."
+msgstr "Um punhado de setas farpadas, arremessadas três de cada vez com a mão esquerda. Quatro arremessos por batalha."
+
+msgid "Thin knives with no grips, kept in a bandolier. Three throws a battle."
+msgstr "Facas finas sem cabo, guardadas numa bandoleira. Três arremessos por batalha."
+
+msgid "Thrown weapon"
+msgstr "Arma de arremesso"
+
+msgid "Throw"
+msgstr "Arremessar"
+
+msgid "left hand, %d throws a battle"
+msgstr "mão esquerda, %d arremessos por batalha"
+
+msgid "%s wields a two-handed weapon: no hand left to throw with."
+msgstr "%s empunha uma arma de duas mãos: não sobra mão para arremessar."
+
+msgid "Nothing left to throw this battle."
+msgstr "Nada mais para arremessar nesta batalha."
+
+msgid "%s has thrown the last of the %s."
+msgstr "%s arremessou o último: %s."
+
+msgid "%d of %d throws left"
+msgstr "restam %d de %d arremessos"
+
+msgid "Throws the %s from the left hand, from where they stand: %d-%d damage, by their Aim. %d of %d throws left this battle; after the last the hand is empty until the battle is over (a spare can come out of the bag), and they are picked up after it."
+msgstr "Arremessa com a mão esquerda (%s), de onde está: %d-%d de dano, pela Pontaria. Restam %d de %d arremessos nesta batalha; depois do último a mão fica vazia até a batalha acabar (um reserva pode sair da bolsa), e são recolhidos depois dela."

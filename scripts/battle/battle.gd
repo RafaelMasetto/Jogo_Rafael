@@ -1753,6 +1753,8 @@ static func ammo_cost(id: String) -> int:
 ## Why the weapon in the hand at work cannot shoot now ("" = it can, or needs no ammunition): no quiver, the wrong one,
 ## or every shot of the battle gone ("cost": how many the shot needs).
 func ammo_reason(u: BattleUnit, cost := 1) -> String:
+	if str(u.data.weapon().get("family", "")) == "thrown" and throws_left(u) <= 0:  # step 23h-3
+		return tr("Nothing left to throw this battle.")
 	if u.data.ammo_needed() == "":
 		return ""
 	var why := u.data.ammo_block_reason()
@@ -1780,6 +1782,43 @@ func action_ammo_reason(u: BattleUnit, id: String) -> String:
 func _spend_ammo(u: BattleUnit, id := "") -> void:
 	if u.data.ammo_needed() != "":
 		u.shots += ammo_cost(id)
+	if str(u.data.weapon().get("family", "")) == "thrown":  # step 23h-3
+		u.throws += 1
+
+
+## Step 23h-3: the throws left this battle to the thrown weapon in the left hand (0 for none).
+func throws_left(u: BattleUnit) -> int:
+	return maxi(0, GameData.weapon_throws(u.data.gear("left_hand")) - u.throws)
+
+
+## Step 23h-3: after a throw, a thrown weapon whose throws are all spent leaves the hand (it lies on the field), until the
+## battle is over; the hand is free for a spare from the bag.
+func _after_throw(u: BattleUnit) -> void:
+	var id := u.data.gear("left_hand")
+	if not GameData.is_thrown(id) or throws_left(u) > 0:
+		return
+	u.thrown_away.append([id, int(u.data.armor_wear.get("left_hand", 0))])
+	u.data.set_gear("left_hand", "")
+	u.throws = 0
+	if u.picked != "" and not u.data.action_ids().has(u.picked):
+		u.picked = ""
+	u.refresh_look()
+	hud.log_message(tr("%s has thrown the last of the %s.") % [_name_bb(u), GameData.item_name(id).to_lower()])
+
+
+## Step 23h-3: at the battle's end the thrown weapons are picked up: back in the left hand if it is free, else in the bag,
+## else (the company's) in the stash.
+func _give_back_thrown() -> void:
+	for c in _fought_by:
+		var u: BattleUnit = _fought_by[c]
+		for entry in u.thrown_away:
+			var id := str(entry[0])
+			if c.gear("left_hand") == "" and c.can_equip(id):
+				c.set_gear("left_hand", id)
+				c.set_wear("left_hand", int(entry[1]))
+			elif not c.bag_put(id, int(entry[1])) and campaign and u.team == GameData.TEAM_PLAYER:
+				Game.stash_add(id, int(entry[1]))
+		u.thrown_away = []
 
 
 ## +10% melee hit chance for each other ally next to the target (+20% for one with Battle sense).
@@ -3213,6 +3252,8 @@ func other_hand_share(u: BattleUnit) -> float:
 func following_hand(u: BattleUnit, target: BattleUnit, action: String) -> String:
 	if other_hand_share(u) <= 0.0 or str(GameData.ACTIONS.get(action, {}).get("kind", "attack")) != "attack":
 		return ""
+	if u.data.holds_thrown():
+		return ""  # step 23h-3: a weapon to throw follows nothing, and nothing follows a throw
 	var other := "left_hand" if u.data.hand_of(action) == "right_hand" else "right_hand"
 	var was := u.data.hand
 	u.data.hand = other
@@ -3792,6 +3833,12 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Until their next turn nothing pushes them, swings them round, stakes them down or costs them AP. It goes with any stance.")
 		"bind_the_wound":
 			text = tr("Gives %d to %d Health back to one of their own side next to them, or to themselves, and stops any bleeding. Each person once a battle.") % [GameData.BIND_HEALTH.x, GameData.BIND_HEALTH.y]
+		"throw":  # step 23h-3
+			var was_hand := u.data.hold(id)
+			var raw := u.data.weapon_damage()
+			u.data.hand = was_hand
+			text = tr("Throws the %s from the left hand, from where they stand: %d-%d damage, by their Aim. %d of %d throws left this battle; after the last the hand is empty until the battle is over (a spare can come out of the bag), and they are picked up after it.") \
+				% [GameData.item_name(u.data.gear("left_hand")).to_lower(), raw.x, raw.y, throws_left(u), GameData.weapon_throws(u.data.gear("left_hand"))]
 		"use_bag":  # step 23h-1
 			text = tr("Takes an item out of the bag and puts what it replaces in its place: a weapon, a shield or the usable item (armor only outside a fight). In the bag: %s.") \
 				% ", ".join(u.data.bag_ids().map(func(i): return GameData.item_name(i)))
@@ -4393,6 +4440,8 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 				await _other_hand(u, target, id)  # step 18d
 	if strikes:
 		await _after_attack(u, cost)  # step 18f
+	if _shoots(id) and u.data.hand_of(id) == "left_hand":
+		_after_throw(u)  # step 23h-3
 	if beat:
 		for o in units:
 			o.set_highlighted(o == _queue_hover)
@@ -4724,6 +4773,7 @@ func _check_battle_end() -> bool:
 	var survivors := _player_roster.filter(func(c): return c.hp > 0).size()
 	_outcome = end_outcome()
 	_keep_wear()  # step 20a-1
+	_give_back_thrown()  # step 23h-3
 	_covered_by_allies = _outcome == GameData.Outcome.RETREAT and survivors == 0
 
 	# The fallen may have survived, wounded (the chance depends on who held the field).

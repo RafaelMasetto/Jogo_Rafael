@@ -912,6 +912,46 @@ const WEAPONS := {
 		"actions": ["gore", "bowl_over"],
 		"desc": "Two pairs of old tusks, the lower ones curled into rings, that find the joints of plate: a fifth of the blow goes past the armor, where another beast's gets 15%.",
 	},
+	# Step 23h-3: thrown weapons ("family": "thrown"). They go in the left hand (item_slot), beside the weapon in the right,
+	# for anyone (no skill needed; no shield then); the Throw action looses one, "throws" times a battle, then the hand is
+	# empty until the battle is over (a spare can come out of the bag). Not a second weapon: no follow-up, no two-weapons
+	# skills. Men's in the markets; the orcs' heavier and the goblins' lighter only from them. Pictures borrowed.
+	"javelin": {
+		"name": "Javelin", "family": "thrown", "kind": "pierce",
+		"min_dmg": 8, "max_dmg": 14, "ap": 4, "min_range": 1, "max_range": 4, "hit_bonus": 0, "ranged": true,
+		"throws": 2, "fatigue": 2, "price": 35, "sprite": "spear", "art": "spear",
+		"desc": "A light spear made to be thrown, from the left hand. Two throws a battle.",
+	},
+	"throwing_axe": {
+		"name": "Throwing axe", "family": "thrown", "kind": "cut",
+		"min_dmg": 9, "max_dmg": 13, "ap": 4, "min_range": 1, "max_range": 3, "hit_bonus": 5, "ranged": true,
+		"throws": 2, "fatigue": 2, "price": 45, "sprite": "axe", "art": "hand_axe",
+		"desc": "A small axe balanced to turn once in the air, from the left hand. Two throws a battle.",
+	},
+	"orc_heavy_javelin": {
+		"name": "Orc heavy javelin", "family": "thrown", "kind": "pierce",
+		"min_dmg": 11, "max_dmg": 17, "ap": 5, "min_range": 1, "max_range": 3, "hit_bonus": -5, "ranged": true,
+		"throws": 2, "fatigue": 4, "price": 50, "sprite": "spear", "art": "goblin_spear", "loot_only": true, "faction": "orc",
+		"desc": "An iron-shod shaft as thick as a wrist. It flies short and lands like a ram. Two throws a battle.",
+	},
+	"orc_throwing_axe": {
+		"name": "Orc throwing axe", "family": "thrown", "kind": "cut",
+		"min_dmg": 12, "max_dmg": 16, "ap": 5, "min_range": 1, "max_range": 3, "hit_bonus": 0, "ranged": true,
+		"throws": 2, "fatigue": 4, "price": 60, "sprite": "axe", "art": "orc_axe", "loot_only": true, "faction": "orc",
+		"desc": "A slab of black iron on a short haft, thrown overhand. Two throws a battle.",
+	},
+	"goblin_darts": {
+		"name": "Goblin darts", "family": "thrown", "kind": "pierce",
+		"min_dmg": 4, "max_dmg": 8, "ap": 3, "min_range": 1, "max_range": 4, "hit_bonus": 10, "ranged": true,
+		"throws": 4, "fatigue": 1, "price": 20, "sprite": "dagger", "art": "goblin_shiv", "loot_only": true, "faction": "goblin",
+		"desc": "A fistful of barbed darts, thrown three at a time from the left hand. Four throws a battle.",
+	},
+	"goblin_throwing_knives": {
+		"name": "Goblin throwing knives", "family": "thrown", "kind": "pierce",
+		"min_dmg": 5, "max_dmg": 9, "ap": 3, "min_range": 1, "max_range": 3, "hit_bonus": 10, "ranged": true,
+		"throws": 3, "fatigue": 1, "price": 25, "sprite": "dagger", "art": "dagger", "loot_only": true, "faction": "goblin",
+		"desc": "Thin knives with no grips, kept in a bandolier. Three throws a battle.",
+	},
 }
 
 ## Body armor ("chest"), helmets ("head") and shields ("left_hand"). The armor of each piece is added up and
@@ -1196,6 +1236,7 @@ const KITS := {
 		"desc": "Robbed travellers on the roads. Knows how to fight dirty.",
 		"right_hand": "axe", "weapons": ["axe", "axe", "club", "cleaver", "hammer", "flail", "woodcutter_axe"],
 		"chest": "leather_armor", "head": "hood", "shield_chance": 0.4,
+		"left_hand": "javelin", "bag": ["javelin"],  # step 23h-3: javelins when no shield, a spare in the bag
 		"level": [1, 2],
 		"stats": {"max_hp": [30, 40], "melee_skill": [51, 59]},
 		"loot": 20,
@@ -1239,6 +1280,7 @@ const KITS := {
 		"desc": "Ran from a lord's army with its spear and its drill. Holds a line better than any bandit.",
 		"right_hand": "spear", "weapons": ["spear", "spear", "war_spear", "sword"],
 		"chest": "scale_coat", "head": "helmet", "shield_chance": 0.6,
+		"left_hand": "throwing_axe", "bag": ["throwing_axe"],  # step 23h-3
 		"level": [2, 4],
 		"stats": {"max_hp": [36, 44], "melee_skill": [56, 64], "melee_defense": [10, 16], "ranged_defense": [8, 14],
 			"initiative": [96, 108], "resolve": [38, 48]},
@@ -1351,6 +1393,7 @@ const KITS := {
 		"title": "Orc Tusker", "plural": "Orc Tuskers", "race": "orc",
 		"right_hand": "orc_cleaver", "weapons": ["orc_cleaver", "orc_cleaver", "orc_axe", "spiked_club"],
 		"chest": "orc_hide_jerkin", "head": "", "shield_chance": 0.25, "own_shield": "orc_hide_shield",
+		"left_hand": "orc_throwing_axe", "bag": ["orc_heavy_javelin"],  # step 23h-3
 		"level": [1, 2],
 		"stats": {"max_hp": [43, 53], "melee_skill": [55, 65], "ranged_skill": [12, 18], "melee_defense": [3, 7],
 			"ranged_defense": [3, 7], "initiative": [88, 102], "resolve": [45, 55]},
@@ -1381,7 +1424,7 @@ const KITS := {
 		"title": "Orc Whelp", "plural": "Orc Whelps", "race": "orc",
 		"desc": "Too young for a tusk-name and eager to earn one. Strong already, but wild and easy to read.",
 		"right_hand": "spiked_club", "weapons": ["spiked_club", "spiked_club", "orc_cleaver"],
-		"chest": "", "head": "",
+		"chest": "", "head": "", "left_hand": "orc_heavy_javelin",  # step 23h-3
 		"stats": {"max_hp": [34, 42], "melee_skill": [44, 52], "ranged_skill": [10, 20], "melee_defense": [0, 4],
 			"ranged_defense": [0, 4], "initiative": [92, 104], "resolve": [30, 40]},
 		"loot": 8,
@@ -1422,6 +1465,7 @@ const KITS := {
 		"title": "Goblin Sneak", "plural": "Goblin Sneaks", "race": "goblin",
 		"right_hand": "goblin_shiv", "weapons": ["goblin_shiv", "goblin_shiv", "goblin_spear", "goblin_sickle"],
 		"chest": "", "head": "goblin_red_cap", "shield_chance": 0.3, "own_shield": "goblin_pot_lid",
+		"left_hand": "goblin_darts", "bag": ["goblin_throwing_knives"],  # step 23h-3
 		"level": [1, 2],
 		"stats": {"max_hp": [21, 27], "melee_skill": [45, 55], "ranged_skill": [26, 34], "melee_defense": [13, 17],
 			"ranged_defense": [13, 17], "initiative": [110, 126], "resolve": [22, 28]},
@@ -2090,7 +2134,7 @@ const CATCH_BREATH_RECOVERY := 15
 const FATIGUE_INITIATIVE_SHARE := 0.5
 ## A weapon's plain blow costs this much fatigue, by its type; a two-handed melee weapon's TWO_HANDED_BLOW_FATIGUE.
 ## An action costs its own "fatigue", or the blow's and its "fatigue_extra" (see GameData.ACTIONS).
-const FAMILY_BLOW_FATIGUE := {"dagger": 7, "sword": 10, "spear": 10, "axe": 13, "mace": 13, "bow": 8, "crossbow": 8, "natural": 8}
+const FAMILY_BLOW_FATIGUE := {"dagger": 7, "sword": 10, "spear": 10, "axe": 13, "mace": 13, "bow": 8, "crossbow": 8, "natural": 8, "thrown": 8}
 const TWO_HANDED_BLOW_FATIGUE := 20
 ## Step 19d: Second wind (survivor) gives back SECOND_WIND_SHARE of the pool, once a battle, at the start of a turn
 ## with at least SECOND_WIND_AT of it spent. No step or blow costs less than 1 fatigue, whatever the skills.
@@ -2294,7 +2338,7 @@ static func _pick_stars(rng: RandomNumberGenerator) -> int:
 ## Weapon types ("family" on each weapon) as the skill tree and the item lists name them.
 const WEAPON_FAMILIES := {
 	"sword": "Sword", "spear": "Spear", "axe": "Axe", "mace": "Blunt weapon", "dagger": "Dagger",
-	"bow": "Bow", "crossbow": "Crossbow", "natural": "Natural weapon",
+	"bow": "Bow", "crossbow": "Crossbow", "natural": "Natural weapon", "thrown": "Thrown weapon",
 }
 
 ## Step 20a-1, armor that wears down (docs/fatigue_and_injuries.md): armor is a second layer of health, its points the
@@ -2303,7 +2347,7 @@ const WEAPON_FAMILIES := {
 ## gone, blows land on Health whole. [through, vs_armor] by weapon type; a weapon's own "through" / "vs_armor" win.
 const WEAPON_ARMOR := {
 	"sword": [0.20, 1.0], "spear": [0.25, 1.0], "axe": [0.15, 1.3], "mace": [0.30, 1.3], "dagger": [0.40, 0.6],
-	"bow": [0.15, 0.8], "crossbow": [0.35, 1.0], "natural": [0.15, 0.8],
+	"bow": [0.15, 0.8], "crossbow": [0.35, 1.0], "natural": [0.15, 0.8], "thrown": [0.25, 1.0],
 }
 ## Step 20b, head hits (docs/fatigue_and_injuries.md, *Where a blow lands*): a hit lands on the head HEAD_HIT_MELEE% of the
 ## time in melee, HEAD_HIT_RANGED% for a shot, plus an action's "head_hit" (the Headsman's cut aims high); only on a body
@@ -2318,7 +2362,7 @@ const HEAD_DAMAGE := 1.25
 ## armor is its own "through" and "vs_armor" (WEAPON_ARMOR), not its kind.
 const WEAPON_KINDS := {
 	"sword": "cut", "axe": "cut", "mace": "blunt", "dagger": "pierce", "spear": "pierce", "bow": "pierce",
-	"crossbow": "pierce", "natural": "pierce",
+	"crossbow": "pierce", "natural": "pierce", "thrown": "pierce",
 }
 ## Each point of "pierce" (a weapon's, a skill's, an action's) lets this much more of the blow through.
 const PIERCE_THROUGH := 0.05
@@ -2332,7 +2376,7 @@ const SCAR_POINTS := 3
 ## Each attack wears the weapon WEAPON_USE_WEAR, and a hit on armor still there ARMOR_EDGE_WEAR more (heavy armor twice
 ## that); a blow that misses a shield's bearer wears the shield SHIELD_MISS_WEAR (WALL_MISS_WEAR behind a Shield Wall).
 ## A weapon worn out does WORN_WEAPON_DAMAGE of its damage until mended; a shield worn out breaks, and is gone.
-const WEAPON_DURABILITY := {"sword": 60, "spear": 50, "axe": 50, "mace": 70, "dagger": 40, "bow": 50, "crossbow": 60}
+const WEAPON_DURABILITY := {"sword": 60, "spear": 50, "axe": 50, "mace": 70, "dagger": 40, "bow": 50, "crossbow": 60, "thrown": 30}
 const TWO_HANDED_DURABILITY := 20
 const WEAPON_USE_WEAR := 1
 const ARMOR_EDGE_WEAR := 1
@@ -2841,6 +2885,8 @@ const ACTIONS := {
 	"bash": {"name": "Bash", "short": "Bash", "kind": "attack", "plain": true, "reach": "weapon", "icon": "bash"},
 	"stab": {"name": "Stab", "short": "Stab", "kind": "attack", "plain": true, "reach": "weapon", "icon": "stab"},
 	"shoot": {"name": "Shoot", "short": "Shoot", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},
+	# Step 23h-3: a thrown weapon's, from the left hand (its picture is the weapon's, as a plain blow's).
+	"throw": {"name": "Throw", "short": "Throw", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},
 	"bite": {"name": "Bite", "short": "Bite", "kind": "attack", "plain": true, "reach": "weapon"},
 	"spit": {"name": "Spit", "short": "Spit", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},  # step 23d: the spitting spider (only beasts spit: the shot's icon)
 	# Step 23e: the beasts' own (their natural weapons' "actions"), borrowing the pictures of what they are like.
@@ -2914,7 +2960,7 @@ const REST_ACTION := "catch_breath"
 const FAMILY_ACTIONS := {
 	"sword": ["slash", "parry"], "spear": ["thrust", "spearwall"], "axe": ["chop", "hook_shield"],
 	"mace": ["bash", "daze"], "dagger": ["stab", "find_the_gap"], "bow": ["shoot", "aimed_shot"],
-	"crossbow": ["shoot", "point_blank"], "natural": ["bite"],
+	"crossbow": ["shoot", "point_blank"], "natural": ["bite"], "thrown": ["throw"],
 }
 ## Step 18b: each weapon type's third action, for every weapon of the type (those with their own list too); only whoever
 ## knows the skill of the same id has it (Combatant.action_ids).
@@ -3128,7 +3174,7 @@ static func action_name(id: String) -> String:
 ## The slot an item goes in (see GEAR_SLOTS): "right_hand" for every weapon. "" if it does not exist.
 static func item_slot(id: String) -> String:
 	if WEAPONS.has(id):
-		return "right_hand"
+		return "left_hand" if is_thrown(id) else "right_hand"  # step 23h-3: thrown from the left hand
 	return ARMORS.get(id, {}).get("slot", "")
 
 
@@ -3188,6 +3234,16 @@ static func sell_price(id: String) -> int:
 ## Weapon that takes both hands (no shield allowed).
 static func is_two_handed(id: String) -> bool:
 	return bool(WEAPONS.get(id, {}).get("two_handed", false))
+
+
+## Step 23h-3: a weapon made to be thrown, from the left hand.
+static func is_thrown(id: String) -> bool:
+	return str(WEAPONS.get(id, {}).get("family", "")) == "thrown"
+
+
+## Step 23h-3: how many times a battle a thrown weapon is thrown (0 for any other).
+static func weapon_throws(id: String) -> int:
+	return int(WEAPONS.get(id, {}).get("throws", 0)) if is_thrown(id) else 0
 
 
 ## Step 18d: a weapon that can go in the left hand: one-handed, for melee, nobody's own fangs or fists.
@@ -3251,6 +3307,8 @@ static func item_summary(id: String) -> String:
 			parts.append(Loc.t("range %d-%d") % [w["min_range"], w["max_range"]])
 		if w.get("two_handed", false):
 			parts.append(Loc.t("two-handed"))
+		if is_thrown(id):  # step 23h-3
+			parts.append(Loc.t("left hand, %d throws a battle") % weapon_throws(id))
 		if int(w.get("fatigue", 0)) > 0:
 			parts.append(Loc.t("fatigue %d") % int(w["fatigue"]))
 		return ", ".join(parts) + _actions_text(id)
@@ -3560,7 +3618,8 @@ static func item_numbers(id: String, slot: String) -> Array:
 static func item_compare(id: String, worn_id: String) -> String:
 	var slot := item_slot(id)
 	var new_numbers := item_numbers(id, slot)
-	var old_numbers := item_numbers(worn_id, slot) if worn_id != "" else []
+	# (Step 23h-3: a thrown weapon and a shield share the left hand, but not their numbers.)
+	var old_numbers := item_numbers(worn_id, slot) if worn_id != "" and WEAPONS.has(worn_id) == WEAPONS.has(id) else []
 	var parts: Array = []
 	for i in new_numbers.size():
 		var old_value := int(old_numbers[i][1]) if i < old_numbers.size() else 0

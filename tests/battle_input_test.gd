@@ -32,6 +32,7 @@ func _ready() -> void:
 	await _test_four_abilities_fit()
 	await _test_bag()
 	await _test_ammo_shot()
+	await _test_throw()
 	_test_tooltip_audit()
 	_battle.queue_free()
 	await get_tree().process_frame
@@ -1228,6 +1229,64 @@ func _test_bag() -> void:
 	us.fatigue = 0
 	_battle.current = was_current
 	_battle.state = was_state
+
+
+## Step 23h-3: real throws: two javelin throws empty the left hand, the button then says so, a spare comes out of the bag,
+## and the battle's end gives back what was thrown.
+func _test_throw() -> void:
+	if _battle.state == Battle.State.ENDED:
+		return
+	var ours: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER and u.is_alive() and not u.data.never_tires())
+	var foes: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_ENEMY and u.is_alive())
+	if ours.is_empty() or foes.is_empty():
+		_check(false, "fighters on both sides for the throw")
+		return
+	var us: BattleUnit = ours[0]
+	var foe: BattleUnit = foes[0]
+	var was_right: String = us.data.gear("right_hand")
+	var was_left: String = us.data.gear("left_hand")
+	us.data.set_gear("right_hand", "sword")
+	us.data.set_gear("left_hand", "javelin")
+	us.data.bag.clear()
+	us.data.bag_put("javelin")
+	us.throws = 0
+	us.thrown_away = []
+	foe.data.hp = 999
+	foe.data.max_hp = 999
+	var spot := us.cell
+	var foe_spot := foe.cell
+	for dir in BattleGrid.DIRS:  # the foe right beside them: a throw always reaches (a javelin's least range is 1)
+		var c: Vector2i = us.cell + dir
+		if _battle.grid.in_bounds(c) and not _battle.grid.blocked.has(c) and _battle.unit_at(c) == null:
+			_place(foe, c)
+			break
+	_battle._fought_by[us.data] = us
+	_check(us.data.action_ids().has("throw") and _battle.throws_left(us) == 2 and _battle.action_desc(us, "throw").contains("2 of 2"),
+		"a javelin in the left hand: Throw, 2 throws, and its tooltip says so")
+	for i in 2:
+		us.ap = 9
+		us.fatigue = 0
+		us.cooldowns = {}
+		if _battle.ability_targets(us, "throw").has(foe):
+			await _battle.use_ability(us, "throw", foe)
+		else:
+			_check(false, "the foe within a throw (%s to %s)" % [us.cell, foe.cell])
+			break
+	_check(us.data.gear("left_hand") == "" and us.thrown_away.size() == 1 and not us.data.action_ids().has("throw")
+		and _battle.hud._log.get_parsed_text().contains("thrown the last"), "two throws: the hand is empty, the javelin lies on the field, the log says so")
+	us.ap = 9
+	_check(_battle.swap_from_bag(us, 0) and us.data.gear("left_hand") == "javelin" and us.throws == 0 and _battle.throws_left(us) == 2,
+		"the spare out of the bag: two more throws")
+	_battle._give_back_thrown()
+	_check(us.data.bag_ids() == ["javelin"] and us.thrown_away.is_empty(), "at the end the thrown one is picked up, into the bag (the hand is full)")
+	us.data.bag.clear()
+	us.data.set_gear("right_hand", was_right)
+	us.data.set_gear("left_hand", was_left)
+	us.refresh_look()
+	us.ap = us.data.max_ap
+	_place(us, spot)
+	if foe.is_alive():
+		_place(foe, foe_spot)
 
 
 ## Step 23h-2: a real shot spends an arrow, and the side panel counts what is left.

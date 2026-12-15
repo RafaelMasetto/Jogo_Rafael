@@ -97,6 +97,9 @@ func _add_unit(b: Battle, kit_id: String, team: int, cell: Vector2i) -> BattleUn
 	# Only the race's fixed traits (step 12b): the rules are tested on plain people, not Brave or Quick ones.
 	c.traits = GameData.race(c.race_id).get("fixed_traits", []).duplicate()
 	c.skills = GameData.KITS[kit_id].get("skills", []).duplicate()  # only the kit's own: a level 2 raider learns one at random
+	c.bag.clear()  # step 23h-3: no spares (they would add the Bag action to the lists these tests compare)
+	if c.holds_thrown():
+		c.set_gear("left_hand", "")
 	c.max_ap = GameData.MAX_AP
 	c.melee_skill = 60
 	c.ranged_skill = 70
@@ -1729,7 +1732,7 @@ func _test_actions() -> void:
 		var acts := GameData.item_actions(w)
 		_check(not acts.is_empty() and acts.all(func(id): return GameData.ACTIONS.has(id)) and Battle.is_plain(acts[0]),
 			"every weapon has known actions, its blow first (%s)" % w)
-		if not GameData.WEAPONS[w].get("natural", false):
+		if not GameData.WEAPONS[w].get("natural", false) and not GameData.is_thrown(w):  # (step 23h-3: a thrown one only throws)
 			_check(acts.size() >= 2, "every weapon has more than its blow (%s)" % w)
 	for id in GameData.ACTIONS:
 		var a: Dictionary = GameData.ACTIONS[id]

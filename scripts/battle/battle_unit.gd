@@ -156,6 +156,10 @@ var picked := ""
 var fatigue := 0
 ## Step 23h-2: the arrows or bolts shot this battle (Battle.shots_left); the quiver is full again after it.
 var shots := 0
+## Step 23h-3: the throws made with the thrown weapon in the left hand, and the thrown weapons whose throws are all spent,
+## gone from the hand until the battle is over: [[item id, points lost], ...] (Battle._give_back_thrown).
+var throws := 0
+var thrown_away: Array = []
 var max_fatigue := 1
 var resting := false
 ## Step 19d: whether Second wind (the skill) has given its breath back this battle.

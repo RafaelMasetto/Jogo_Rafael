@@ -242,6 +242,8 @@ static func _dress(m: Combatant, src: Dictionary, rng: RandomNumberGenerator, se
 	if m.has_trait("flight") and int(GameData.item(m.gear("chest")).get("fatigue", 0)) > GameData.FLIGHT_MAX_ARMOR_FATIGUE:
 		m.set_gear("chest", "leather_armor")
 	m.supply_ammo()  # step 23h-2: every bow and crossbow comes with its quiver
+	for id in src.get("bag", []):  # step 23h-3: spares (a kit's or a background's "bag")
+		m.bag_put(str(id))
 
 
 ## Names are written in the language being played when they are made, and stay so. "nameless_title": what
@@ -327,13 +329,20 @@ func hold(action: String) -> String:
 
 
 ## Do they hold a weapon in the left hand too?
+## (Step 23h-3: a thrown weapon in the left hand is not a second weapon: see holds_thrown.)
 func has_two_weapons() -> bool:
-	return GameData.WEAPONS.has(gear("left_hand"))
+	return GameData.WEAPONS.has(gear("left_hand")) and not holds_thrown()
 
 
-## The hand an action comes from: the left only for what its weapon brings and the right's does not.
+## Step 23h-3: do they hold a weapon to throw in the left hand?
+func holds_thrown() -> bool:
+	return GameData.is_thrown(gear("left_hand"))
+
+
+## The hand an action comes from: the left only for what its weapon brings and the right's does not (a second weapon's,
+## or since step 23h-3 a thrown one's).
 func hand_of(action: String) -> String:
-	if action == "" or not has_two_weapons() or _hand_brings("right_hand", action) or not _hand_brings("left_hand", action):
+	if action == "" or not GameData.WEAPONS.has(gear("left_hand")) or _hand_brings("right_hand", action) or not _hand_brings("left_hand", action):
 		return "right_hand"
 	return "left_hand"
 
@@ -724,7 +733,7 @@ func breakdown_text(stat: String) -> String:
 
 
 func has_shield() -> bool:
-	return gear("left_hand") != "" and not has_two_weapons()
+	return gear("left_hand") != "" and not GameData.WEAPONS.has(gear("left_hand"))
 
 
 ## How much the shield adds to defense (melee or ranged). Shieldbearer: +50%.
@@ -1012,6 +1021,10 @@ func gear_slots() -> Array:
 ## "in_slot": "left_hand" for a weapon in the left hand (step 18d: one-handed, not a bow, for who has learned it).
 func can_equip(item_id: String, in_slot := "") -> bool:
 	var slot := GameData.item_slot(item_id) if in_slot == "" else in_slot
+	if slot == "right_hand" and GameData.is_thrown(item_id):
+		return false  # step 23h-3: thrown only from the left hand
+	if slot == "left_hand" and GameData.is_thrown(item_id):  # step 23h-3: anyone may hold one to throw, no skill needed
+		return has_slot(slot) and not is_two_handed() and not GameData.is_natural(gear("right_hand"))
 	if slot == "left_hand" and GameData.WEAPONS.has(item_id):
 		return GameData.fits_left_hand(item_id) and can_hold_second() and has_slot(slot) and not is_two_handed() and not GameData.is_natural(gear("right_hand"))
 	if slot == "" or GameData.is_natural(item_id):
@@ -1031,6 +1044,8 @@ func equip_block_reason(item_id: String) -> String:
 	if slot != "" and not GameData.item_fits(item_id, body_type()):
 		return Loc.t("That does not fit %s.") % display_name
 	if slot == "left_hand" and is_two_handed():
+		if GameData.is_thrown(item_id):  # step 23h-3
+			return Loc.t("%s wields a two-handed weapon: no hand left to throw with.") % display_name
 		return Loc.t("%s wields a two-handed weapon: no hand left for a shield.") % display_name
 	return ""
 
@@ -1638,8 +1653,9 @@ func change_mood(amount: int, kind := "") -> int:
 
 
 ## Skills no kit's fighter picks: they only bring XP, which enemies and allies never earn, or save the company's fallen.
+## Too stubborn to fall is the strong orc warbands' birthright (step 23e-3: by tier, in create), never learned on the way.
 const KIT_SKIPS := ["quick_learner", "calm_mind", "adaptable", "hard_to_bury", "paid_by_the_head", "light_fingers",
-	"iron_constitution"]
+	"iron_constitution", "too_stubborn_to_fall"]
 ## How much likelier a kit's fighter picks a skill, by what it is (see _kit_skill_weight).
 const KIT_WEIGHT_WEAPON := 3
 const KIT_WEIGHT_GEAR := 2
@@ -1682,7 +1698,8 @@ func _kit_can_pick(id: String, at_level: int) -> bool:
 ## second weapon now and then (GameData.KIT_TWO_WEAPONS_CHANCE): one of its kit's weapons that fits the left hand, or
 ## another of its own. learn_as_kit then spends the first point on the skill that allows it.
 func arm_second_hand(kit: Dictionary, rng: RandomNumberGenerator) -> void:
-	if skill_points <= 0 or gear("left_hand") != "" or not has_slot("left_hand") or not GameData.fits_left_hand(gear("right_hand")):
+	# (Step 23h-3: a thrown weapon gives way to a second weapon, as it did to nothing before; its spare stays in the bag.)
+	if skill_points <= 0 or (gear("left_hand") != "" and not holds_thrown()) or not has_slot("left_hand") or not GameData.fits_left_hand(gear("right_hand")):
 		return
 	if rng.randf() >= GameData.KIT_TWO_WEAPONS_CHANCE:
 		return

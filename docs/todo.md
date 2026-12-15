@@ -52,9 +52,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   usable-item slot. Worth a look in play: the Bag window, and whether 3 AP is right. **23h-2 is done too** (save version 47):
   quivers; a bow or crossbow shoots only with its arrows or bolts in the usable slot, 12 or 10 shots a battle (20 or 16 for
   the great ones). Worth a look in play: whether archers run dry in long fights (an archer out of arrows stands idle: the
-  kits carry no spare weapon until 23h-3), and the shots per quiver. **Next: 23h-3**, thrown weapons (the owner,
-  2026-12-15: step 23h, many kinds of fighters and the gear to arm them: bag, quivers, thrown weapons, then each people's
-  variety). Then 23e-4, a dire wolf alpha and a
+  kits carry no spare melee weapon yet), and the shots per quiver. **23h-3 is done too** (no new save version): thrown
+  weapons in the left hand, a few throws a battle, spares in the bag; raiders, deserters, orc tuskers and whelps, goblin
+  sneaks throw. Worth a look in play: how much the early raiders' javelins hurt a young company (23g wanted the first
+  month gentle), and whether the AI throws well. **Next: 23h-4**, orcs of many kinds (the owner, 2026-12-15: step 23h,
+  many kinds of fighters and the gear to arm them). Then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -267,6 +269,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23h-3: thrown weapons** (2026-12-15, no new save version: an item in a slot, as before). The owner: "thrown
+  weapons must be held in the Left Hand in order to be thrown"; the orcs' "their own throwing weapons, usually bigger and
+  heavier than man made ones"; the goblins' "lighter throwing weapons":
+  - Six weapons of the family "thrown", their `item_slot` the left hand: javelin and throwing axe (sold), the orcs' heavy
+    javelin and throwing axe, the goblins' darts and throwing knives (their make, loot only). Pictures borrowed.
+  - Anyone may hold one in the left hand (`Combatant.can_equip`), never with a two-handed weapon. It is not a second weapon
+    (`has_two_weapons` leaves it out, `holds_thrown`): no follow-up, no two-weapons skills; `has_shield` is false.
+  - The **Throw** action (plain, from the left hand: `hand_of` now looks at any left-hand weapon), "throws" times a battle
+    (`Battle.throws_left`, `BattleUnit.throws`); after the last the weapon leaves the hand (`_after_throw`,
+    `thrown_away`) and is picked up at the end (`_give_back_thrown`: the hand, else the bag, else the stash). The button's
+    tooltip and the side panel count the throws left.
+  - Kits: raiders (javelins when no shield), deserters (throwing axes), orc tuskers (orc throwing axes) and whelps (heavy
+    javelins), goblin sneaks (darts), with spares in the bag (a kit's `"bag"`). A second weapon rolled for a kit takes
+    the thrown one's place (my call: as it took the empty hand's before). The AI draws a spare from the bag when its hand is
+    empty and no enemy is next to it (`BattleAI._draw_spare`).
+  - The thrown weapons sit at the end of `GameData.WEAPONS`, so the market's dice walk the older ones as before.
+  - Tests: progression (the weapons, the left hand, not a second weapon, the kits and spares, Equip), battle input (two real
+    throws empty the hand, the spare, the weapons given back), combat (the actions' lists; the tests' fighters carry no
+    spares). The figures keep their attack clips with a thrown weapon in hand.
 - **Step 23h-2: quivers** (2026-12-15, save version 47). The owner: "we must also add arrows and bolts quivers to the game.
   In order for a unit to be able to shoot a bow or a crossbow, they need the ammo equipped in the 'Usable item' slot":
   - Four usable items: quiver of arrows (12 shots a battle, 30 gold), great quiver (20, 110), case of bolts (10, 40), great
@@ -2544,7 +2565,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       - ~~**23h-2. Quivers**~~ Done (see *Done*): arrows and bolts, in the usable-item slot; no bow nor crossbow shoots without its own (the
         tooltip says why); markets sell them; every archer kit and every recruit with a bow or crossbow gets one; how many
         shots a quiver holds in a battle, then refilled after it;
-      - **23h-3. Thrown weapons**: held in the left hand to be thrown (a Throw action, a few throws a battle, the main
+      - ~~**23h-3. Thrown weapons**~~ Done (see *Done*): held in the left hand to be thrown (a Throw action, a few throws a battle, the main
         weapon still in the right hand); men's javelins and throwing axes, the orcs' heavier own (throwing axes,
         heavy javelins), the goblins' lighter (darts, throwing knives); kits carry spares in the bag;
       - **23h-4. Orcs of many kinds**: shield and one-handed fighters with many weapon lines (cleavers, axes, maces and

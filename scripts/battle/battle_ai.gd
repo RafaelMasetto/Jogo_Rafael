@@ -62,6 +62,7 @@ func take_turn(unit: BattleUnit) -> void:
 	if not unit.is_fleeing() and _should_war_cry(unit):
 		await battle.use_ability(unit, "war_cry")
 	await _skill_start(unit)  # step 18e
+	_draw_spare(unit)  # step 23h-3
 	await _fight(unit)
 	if battle.is_over() or not unit.is_alive() or not battle.units.has(unit) or unit.is_fleeing():
 		return
@@ -73,6 +74,22 @@ func take_turn(unit: BattleUnit) -> void:
 		return
 	if should_rest_at_end(unit):  # step 19d: nothing more to do, nobody next to it: the breath is free
 		await battle.use_ability(unit, GameData.REST_ACTION)
+
+
+## Step 23h-3: with the left hand empty (its thrown weapon all thrown) and a spare to throw in the bag, it takes the spare
+## out first (the Bag action's AP), if that leaves enough for a throw and no enemy stands next to it (then the weapon in
+## hand does better).
+func _draw_spare(unit: BattleUnit) -> void:
+	var d := unit.data
+	if unit.is_fleeing() or d.gear("left_hand") != "" or d.is_two_handed() or not battle.can_use_ability(unit, GameData.BAG_ACTION):
+		return
+	if battle.enemies_of(unit).any(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, unit.cell) == 1):
+		return
+	for i in d.bag.size():
+		var id := str(d.bag[i]["id"])
+		if GameData.is_thrown(id) and unit.ap >= battle.ability_ap(unit, GameData.BAG_ACTION) + int(GameData.WEAPONS[id]["ap"]):
+			battle.swap_from_bag(unit, i)
+			return
 
 
 ## The stance worth taking with the AP left (step 17d), or "": a Spearwall if melee enemies are coming that are not

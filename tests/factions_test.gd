@@ -702,7 +702,8 @@ func _test_faction_gear() -> void:
 		var items: Array = (GameData.WEAPONS.keys() + GameData.ARMORS.keys()).filter(func(id): return GameData.item(id).get("faction", "") == maker and not GameData.item(id).get("unique", false))
 		var slots := {}
 		for id in items:
-			slots[GameData.item_slot(id)] = int(slots.get(GameData.item_slot(id), 0)) + 1
+			var where := "thrown" if GameData.is_thrown(id) else GameData.item_slot(id)  # step 23h-3: thrown ones apart from the shields
+			slots[where] = int(slots.get(where, 0)) + 1
 		_check(items.all(func(id): return GameData.item(id).get("loot_only", false)), "the %s gear is loot only" % maker)
 		_check(int(slots.get("chest", 0)) == 4 and int(slots.get("head", 0)) == 4 and int(slots.get("left_hand", 0)) == 4,
 			"the %s have four grades of body armor, helmets and shields (%s)" % [maker, slots])

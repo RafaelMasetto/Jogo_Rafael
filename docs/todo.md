@@ -57,8 +57,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   kits carry no spare melee weapon yet), and the shots per quiver. **23h-3 is done too** (no new save version): thrown
   weapons in the left hand, a few throws a battle, spares in the bag; raiders, deserters, orc tuskers and whelps, goblin
   sneaks throw. Worth a look in play: how much the early raiders' javelins hurt a young company (23g wanted the first
-  month gentle), and whether the AI throws well. **Next: 23h-4**, orcs of many kinds (the owner, 2026-12-15: step 23h,
-  many kinds of fighters and the gear to arm them). Then 23e-4, a dire wolf alpha and a
+  month gentle), and whether the AI throws well. **23h-4 is done too** (no new save version): every orc weapon line on
+  its own four grades (cleavers, axes, clubs, hammers; two-handed cleavers, axes, mauls; javelins and throwing axes),
+  shield-tusks, spear- and axe-hurlers instead of archers, skullbreakers with mauls. Worth a look in play: how hard the
+  hurlers' javelins land on a young company. **Next: 23h-5**, goblins of many kinds (no new art needed), then 23h-6, the
+  undead. Then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -278,6 +281,26 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23h-4: orcs of many kinds** (2026-12-16, no new save version; the owner, 2026-12-15: "Factions should never have
+  only one type of weapon", two-handed ones "from cleavers to axes and hammers", almost no bows, "maybe only throwing
+  weapons"). Pictures borrowed (tinted orc cleaver, orc axe, war hammer, war axe, goblin spear) until painted.
+  - Every orc weapon line on its own four grades (`UPGRADES`; the last `"late"`): cleavers (butcher's slab, flaying
+    cleaver, Maw of the Clan; the cleaver no longer climbs into the axe), axes (a new high grade, the black crescent),
+    spiked clubs, **hammers** (stone hammer, iron pick-hammer, rivet-driver, Anvilfist: less damage, 2 to 5 points of armor
+    ignored); two-handed great cleavers (a new high grade, the Bonesplitter), **great axes** (orc great axe, twin-moon axe,
+    chieftain's axe, Worldsplitter: Downward strike and Roundhouse, they split shields) and **mauls** (orc maul, iron-shod
+    maul, ram's-head maul, Gatebreaker); thrown: heavy javelins (barbed, iron spit, Chief's skewer) and throwing axes
+    (hurling axe, skull-splitter hatchet, Bloodmoon). 23 new pieces, loot only.
+  - Four new kits: the **Shield-tusk** (a hide shield and a bone cap, level 2-3), the **Spear-hurler** and **Axe-hurler**
+    (thrown weapons in the left hand, two spares in the bag) and the **Skullbreaker** (a two-handed maul, scrap mail, level
+    3-5). Tuskers and ironbacks may carry a stone hammer or an axe, bloodragers a great axe.
+  - The hordes: hurlers instead of archers at every strength; an archer only by chance in the very strong, deadly and
+    legendary ones; shield-tusks from strength 1, skullbreakers from strength 3 (two in the legendary horde, which has one
+    bloodrager and one tusker fewer). The captive's trap (an event) brings a shield-tusk and a spear-hurler, not an archer.
+  - Tests: the factions test checks every line's four grades (same family and grip, harder each, the last late, orc make,
+    an icon), the new kits' gear and figures, and that the hordes throw far more than they shoot. The mauls swing the war
+    axe's layer in the two-handed clip (no maul is painted) and show the hammer as their still and icon.
+  - Balance (a starting company, 3 seeds): strength 1 orcs 3 wins of 3; strength 2 none of 3 (as before, 0 of 6).
 - **Step 26a (part): the boars' place pictures** (2026-12-16, no new save version). The owner painted `encounter_boars`
   (the great boar, its mud-and-resin plates, charging out of the wood with its sounder) and `lair_boar_wallow` (the
   razorback over the wallow, boars sunk in the mud, a half-eaten deer) from `places_prompts.md`; cut by
@@ -2619,7 +2642,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       - ~~**23h-3. Thrown weapons**~~ Done (see *Done*): held in the left hand to be thrown (a Throw action, a few throws a battle, the main
         weapon still in the right hand); men's javelins and throwing axes, the orcs' heavier own (throwing axes,
         heavy javelins), the goblins' lighter (darts, throwing knives); kits carry spares in the bag;
-      - **23h-4. Orcs of many kinds**: shield and one-handed fighters with many weapon lines (cleavers, axes, maces and
+      - ~~**23h-4. Orcs of many kinds**~~ Done (see *Done*): shield and one-handed fighters with many weapon lines (cleavers, axes, maces and
         hammers), two-handed ones from cleavers to axes and hammers, throwers instead of archers (almost no bows), each
         line on its own four grades (23f);
       - **23h-5. Goblins of many kinds**: shivs, daggers and small swords, polearms, bows and light throwing weapons;

@@ -12262,3 +12262,194 @@ msgstr "Grande javali negro"
 
 msgid "White boar"
 msgstr "Javali branco"
+
+# Step 23h-4: orcs of many kinds, and their weapons.
+msgid "Butcher's slab"
+msgstr "Laje de açougueiro"
+
+msgid "A cleaver as broad as a spade, for carving cattle or men. Hits hard, misses often."
+msgstr "Um cutelo largo como uma pá, para retalhar gado ou gente. Bate forte, erra muito."
+
+msgid "Flaying cleaver"
+msgstr "Cutelo de esfolar"
+
+msgid "A long cleaver with a hooked tip for peeling hide. Its blows go deep, when they land."
+msgstr "Um cutelo comprido com a ponta em gancho para arrancar couro. Seus golpes vão fundo, quando acertam."
+
+msgid "Maw of the Clan"
+msgstr "Bocarra do Clã"
+
+msgid "A clan's war-cleaver, its back toothed like a jaw. Every chief who carried it died with it in hand."
+msgstr "O cutelo de guerra de um clã, o dorso dentado como uma mandíbula. Todo chefe que o carregou morreu com ele na mão."
+
+msgid "Black crescent"
+msgstr "Crescente negro"
+
+msgid "A moon-shaped axe of black iron, ground sharp on both horns. Hits very hard."
+msgstr "Um machado de ferro negro em forma de lua, afiado nas duas pontas. Bate muito forte."
+
+msgid "Stone hammer"
+msgstr "Martelo de pedra"
+
+msgid "A river stone lashed to a haft with wet hide that dried hard. Ignores 2 points of armor."
+msgstr "Uma pedra de rio amarrada a um cabo com couro molhado que secou duro. Ignora 2 pontos de armadura."
+
+msgid "Iron pick-hammer"
+msgstr "Martelo-picareta de ferro"
+
+msgid "A miner's pick beaten into a war hammer, a spike behind the head. Ignores 3 points of armor."
+msgstr "Uma picareta de mineiro malhada em martelo de guerra, com um espigão atrás da cabeça. Ignora 3 pontos de armadura."
+
+msgid "Rivet-driver"
+msgstr "Crava-rebites"
+
+msgid "A smith's hammer with a square face that drives mail rings into flesh. Ignores 4 points of armor."
+msgstr "Um martelo de ferreiro de face quadrada que crava os anéis da malha na carne. Ignora 4 pontos de armadura."
+
+msgid "Anvilfist"
+msgstr "Punho-de-bigorna"
+
+msgid "The horn of a stolen anvil on an iron haft. Plate folds under it: ignores 5 points of armor."
+msgstr "O chifre de uma bigorna roubada num cabo de ferro. A placa se dobra sob ele: ignora 5 pontos de armadura."
+
+msgid "Bonesplitter"
+msgstr "Racha-ossos"
+
+msgid "A great cleaver with a spine of iron as thick as a finger, for cutting through the bone. Two-handed."
+msgstr "Um grande cutelo com o dorso de ferro grosso como um dedo, para cortar através do osso. De duas mãos."
+
+msgid "Orc great axe"
+msgstr "Grande machado orc"
+
+msgid "A crude, heavy war axe on a haft of oak. Two-handed. Splits shields: the target's shield defense does not count."
+msgstr "Um machado de guerra tosco e pesado num cabo de carvalho. De duas mãos. Racha escudos: a defesa do escudo do alvo não conta."
+
+msgid "Twin-moon axe"
+msgstr "Machado das luas gêmeas"
+
+msgid "Two crescent bits back to back, so no swing is wasted. Two-handed. Splits shields."
+msgstr "Duas lâminas crescentes costas com costas, para nenhum golpe se perder. De duas mãos. Racha escudos."
+
+msgid "Chieftain's axe"
+msgstr "Machado do cacique"
+
+msgid "A great axe hung with the beads of every clan it brought to heel. Two-handed. Splits shields."
+msgstr "Um grande machado enfeitado com as contas de cada clã que submeteu. De duas mãos. Racha escudos."
+
+msgid "Worldsplitter"
+msgstr "Racha-mundos"
+
+msgid "The orcs say it split the mountain their first clan was born in. Two-handed. Splits shields."
+msgstr "Os orcs dizem que ele rachou a montanha onde nasceu seu primeiro clã. De duas mãos. Racha escudos."
+
+msgid "Orc maul"
+msgstr "Marreta orc"
+
+msgid "A stump of hardwood bound in iron on a long haft. Two-handed. Ignores 2 points of armor."
+msgstr "Um toco de madeira dura cintado de ferro num cabo longo. De duas mãos. Ignora 2 pontos de armadura."
+
+msgid "Iron-shod maul"
+msgstr "Marreta ferrada"
+
+msgid "A block of black iron the size of a head, on a haft of ash. Two-handed. Ignores 3 points of armor."
+msgstr "Um bloco de ferro negro do tamanho de uma cabeça, num cabo de freixo. De duas mãos. Ignora 3 pontos de armadura."
+
+msgid "Ram's-head maul"
+msgstr "Marreta cabeça-de-carneiro"
+
+msgid "A maul cast in the shape of a ram's skull, horns and all. Two-handed. Ignores 4 points of armor."
+msgstr "Uma marreta fundida na forma de um crânio de carneiro, com chifres e tudo. De duas mãos. Ignora 4 pontos de armadura."
+
+msgid "Gatebreaker"
+msgstr "Quebra-portões"
+
+msgid "A warchief's maul that once broke a castle's gate in three blows. Two-handed. Ignores 5 points of armor."
+msgstr "A marreta de um chefe guerreiro que um dia quebrou o portão de um castelo em três golpes. De duas mãos. Ignora 5 pontos de armadura."
+
+msgid "Barbed orc javelin"
+msgstr "Dardo orc farpado"
+
+msgid "A heavy javelin with barbs that will not come out. Two throws a battle."
+msgstr "Um dardo pesado com farpas que não saem. Dois arremessos por batalha."
+
+msgid "Iron spit"
+msgstr "Espeto de ferro"
+
+msgid "A roasting spit as long as a man, all iron, pointed for war. Two throws a battle."
+msgstr "Um espeto de assar do tamanho de um homem, todo de ferro, apontado para a guerra. Dois arremessos por batalha."
+
+msgid "Chief's skewer"
+msgstr "Espeto do chefe"
+
+msgid "A black steel javelin that pins a man to the shield behind him. Ignores 2 points of armor. Two throws a battle."
+msgstr "Um dardo de aço negro que prega um homem ao escudo atrás dele. Ignora 2 pontos de armadura. Dois arremessos por batalha."
+
+msgid "Orc hurling axe"
+msgstr "Machado arremessador orc"
+
+msgid "A throwing axe with a second bit, so whichever way it lands it bites. Two throws a battle."
+msgstr "Um machado de arremesso com uma segunda lâmina: caia como cair, ele morde. Dois arremessos por batalha."
+
+msgid "Skull-splitter hatchet"
+msgstr "Machadinha racha-crânios"
+
+msgid "A heavy hatchet thrown at the head, end over end. Two throws a battle."
+msgstr "Uma machadinha pesada atirada na cabeça, girando. Dois arremessos por batalha."
+
+msgid "Bloodmoon"
+msgstr "Lua de Sangue"
+
+msgid "A red-lacquered throwing axe, said to come back to the hand that threw it true. Two throws a battle."
+msgstr "Um machado de arremesso laqueado de vermelho, que dizem voltar à mão que o atirou certeiro. Dois arremessos por batalha."
+
+msgid "Orc Shield-tusk"
+msgstr "Orc Presa-Escudo"
+
+msgctxt "female"
+msgid "Orc Shield-tusk"
+msgstr "Orc Presa-Escudo"
+
+msgid "Orc Shield-tusks"
+msgstr "Orcs Presa-Escudo"
+
+msgid "Holds the line behind a shield of hide and bones, and hacks at whatever comes close."
+msgstr "Segura a linha atrás de um escudo de couro e ossos, e talha o que chegar perto."
+
+msgid "Orc Spear-hurler"
+msgstr "Orc Lança-Dardos"
+
+msgctxt "female"
+msgid "Orc Spear-hurler"
+msgstr "Orc Lança-Dardos"
+
+msgid "Orc Spear-hurlers"
+msgstr "Orcs Lança-Dardos"
+
+msgid "Hurls heavy javelins as the line closes, then wades in with a cleaver."
+msgstr "Arremessa dardos pesados enquanto a linha se aproxima, e depois avança com um cutelo."
+
+msgid "Orc Axe-hurler"
+msgstr "Orc Lança-Machados"
+
+msgctxt "female"
+msgid "Orc Axe-hurler"
+msgstr "Orc Lança-Machados"
+
+msgid "Orc Axe-hurlers"
+msgstr "Orcs Lança-Machados"
+
+msgid "Carries a belt of throwing axes and throws them at the head, end over end."
+msgstr "Carrega um cinto de machados de arremesso e os atira na cabeça, girando."
+
+msgid "Orc Skullbreaker"
+msgstr "Orc Quebra-Crânios"
+
+msgctxt "female"
+msgid "Orc Skullbreaker"
+msgstr "Orc Quebra-Crânios"
+
+msgid "Orc Skullbreakers"
+msgstr "Orcs Quebra-Crânios"
+
+msgid "Swings a two-handed maul that goes through helmets as if they were bread crust."
+msgstr "Brande uma marreta de duas mãos que atravessa elmos como se fossem casca de pão."

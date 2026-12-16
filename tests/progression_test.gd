@@ -225,7 +225,7 @@ func _test_gear() -> void:
 ## carry them with spares in the bag, the stash's Equip, each people's own.
 func _test_thrown() -> void:
 	var thrown: Array = GameData.WEAPONS.keys().filter(func(id): return GameData.is_thrown(id))
-	_check(thrown.size() == 6, "six thrown weapons (%d)" % thrown.size())
+	_check(thrown.size() == 12, "twelve thrown weapons (%d; step 23h-4: the orcs' grades)" % thrown.size())
 	for id in thrown:
 		_check(GameData.item_slot(id) == "left_hand" and GameData.weapon_throws(id) > 0 and GameData.item_actions(id) == ["throw"]
 			and GameData.item_summary(id).contains("throws a battle") and PixelArt.item_texture(id) != null,

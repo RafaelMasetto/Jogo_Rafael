@@ -1188,7 +1188,7 @@ const EVENTS := {
 				{"if": "true", "text": "He leads the company to a hill above their camp, and then he runs, as promised.", "effects": [["reveal_lair", "faction"]]},
 				{"if": "trap", "text": "He leads the company into a gully, and the gully is full of his friends.", "effects": [["fight_faction", {
 					"bandits": ["raider", "raider", "raider", "raider_archer", "raider_archer"],
-					"orcs": ["orc_warrior", "orc_warrior", "orc_warrior", "orc_archer"],
+					"orcs": ["orc_warrior", "orc_warrior", "orc_shield_tusk", "orc_spear_hurler"],
 					"goblins": ["goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_archer", "goblin_archer"]}]]},
 			]},
 			{"text": "Make him draw it in the dirt instead.", "outcomes": [

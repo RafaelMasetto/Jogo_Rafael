@@ -37,6 +37,7 @@ func _ready() -> void:
 	_test_late_gear()
 	_test_orcs_threat()  # step 23e-3
 	_test_faction_gear()  # step 23f
+	_test_orc_kinds()  # step 23h-4
 	_test_named_pieces()
 	_test_late_beasts()
 	_test_beast_actions()
@@ -765,13 +766,63 @@ func _test_orcs_threat() -> void:
 	c.set_gear("right_hand", "orc_cleaver")
 	for i in 3:
 		c.upgrade_gear(_seeded(3 + i), 1.0)
-	_check(c.gear("right_hand") == "orc_skullreaver", "a legendary orc's cleaver can reach the Skullreaver (%s)" % c.gear("right_hand"))
-	# The late hordes: more bloodragers and ironbacks, fewer tuskers.
+	_check(c.gear("right_hand") == "orc_maw_cleaver", "a legendary orc's cleaver can reach the Maw of the Clan (%s)" % c.gear("right_hand"))
+	# The late hordes: more bloodragers, skullbreakers and ironbacks, fewer tuskers (step 23h-4: the skullbreakers).
 	var legend: Array = GameData.FACTIONS["orcs"]["tiers"][5]
-	_check(legend.count("orc_ironback") == 3 and legend.count("orc_bloodrager") == 3 and legend.count("orc_warrior") == 2,
-		"a legendary horde: 3 ironbacks, 3 bloodragers, 2 tuskers")
+	_check(legend.count("orc_ironback") == 3 and legend.count("orc_bloodrager") == 2 and legend.count("orc_skullbreaker") == 2
+		and legend.count("orc_warrior") == 1, "a legendary horde: 3 ironbacks, 2 bloodragers, 2 skullbreakers, 1 tusker")
 	for id in ["blood_fury", "too_stubborn_to_fall"]:
 		_check(str(GameData.SKILLS[id].get("desc", "")).length() > 40 and GameData.SKILLS[id]["branch"] == "orc", "%s: an Orc skill that says what it does" % id)
+
+
+# ------------------------------------------------------------------ step 23h-4: orcs of many kinds
+
+func _test_orc_kinds() -> void:
+	# Every orc weapon line climbs four grades of its own: the same family and grip, each harder than the last, the last
+	# of the late game.
+	var lines := {"one": 0, "two": 0, "thrown": 0}
+	for start in ["orc_cleaver", "orc_axe", "spiked_club", "orc_stone_hammer", "orc_great_cleaver", "orc_great_axe", "orc_maul",
+			"orc_heavy_javelin", "orc_throwing_axe"]:
+		var chain: Array = [start]
+		while GameData.UPGRADES.has(chain[-1]) and chain.size() < 8:
+			chain.append(str(GameData.UPGRADES[chain[-1]]))
+		_check(chain.size() == 4, "%s: four grades (%s)" % [start, chain])
+		var first := GameData.item(start)
+		for i in range(1, chain.size()):
+			var a := GameData.item(chain[i - 1])
+			var b := GameData.item(chain[i])
+			_check(a["family"] == b["family"] and bool(a.get("two_handed", false)) == bool(b.get("two_handed", false))
+				and int(b["max_dmg"]) > int(a["max_dmg"]), "%s follows %s in its line, and hits harder" % [chain[i], chain[i - 1]])
+		_check(GameData.is_late(chain[-1]) and chain.slice(0, -1).all(func(id): return not GameData.is_late(id)), "%s's line ends in the late game" % start)
+		_check(chain.all(func(id): return GameData.item(id).get("faction", "") == "orc" and PixelArt.item_texture(id) != null),
+			"%s's line: orc make, each with an icon" % start)
+		lines["thrown" if GameData.is_thrown(start) else ("two" if bool(first.get("two_handed", false)) else "one")] += 1
+	_check(lines["one"] >= 4 and lines["two"] >= 3 and lines["thrown"] >= 2, "one-handed, two-handed and thrown lines (%s)" % lines)
+	# The new kinds: a shield line, hurlers with spares, the mauls.
+	var tusk := Combatant.create("orc_shield_tusk", _seeded(5), true, "orc", 2)
+	_check(tusk.has_shield() and not tusk.is_two_handed(), "a shield-tusk holds a shield")
+	for kit_id in ["orc_spear_hurler", "orc_axe_hurler"]:
+		var h := Combatant.create(kit_id, _seeded(6), true, "orc", 1)
+		_check(h.holds_thrown() and h.bag.size() == 2, "a %s throws, with two spares in the bag" % kit_id)
+	var breaker := Combatant.create("orc_skullbreaker", _seeded(7), true, "orc", 3)
+	_check(breaker.is_two_handed() and breaker.gear("left_hand") == "", "a skullbreaker swings with both hands")
+	for kit_id in ["orc_shield_tusk", "orc_spear_hurler", "orc_axe_hurler", "orc_skullbreaker"]:
+		_check(PixelArt.unit_texture(Combatant.create(kit_id, _seeded(8), true, "orc"), GameData.TEAM_ENEMY) != null, "a %s is drawn" % kit_id)
+	# Almost no bows: hurlers in every warband, an archer only now and then, in the strong ones.
+	var bows := 0
+	var throwers := 0
+	var kinds := {}
+	for tier in GameData.MAX_TIER + 1:
+		for i in 12:
+			var army: Array = EnemyParty.create(1, tier, _rng, "orcs").army
+			bows += army.count("orc_archer")
+			throwers += army.count("orc_spear_hurler") + army.count("orc_axe_hurler")
+			for kit_id in army:
+				kinds[kit_id] = true
+		var fixed: Array = Array(GameData.FACTIONS["orcs"]["tiers"][tier]).filter(func(e): return e is String)
+		_check(not fixed.has("orc_archer"), "a tier %d horde has no archer for sure" % tier)
+	_check(throwers > bows * 4, "the orcs throw far more than they shoot (%d throwers, %d archers)" % [throwers, bows])
+	_check(kinds.size() >= 9, "many kinds of orcs in the warbands (%d)" % kinds.size())
 
 
 func _seeded(s: int) -> RandomNumberGenerator:

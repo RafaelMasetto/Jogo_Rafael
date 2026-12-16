@@ -886,7 +886,7 @@ and how many blows it holds (step 19e).
 | Faction | Who fights | What to expect |
 |---|---|---|
 | Bandits | raiders (axe, club, cleaver, war hammer or flail), raider archers (bow or crossbow), the raider chief; from strong warbands on **brutes** (two-handed axe or greatsword), **deserters** (spear and often a shield, scale coat), **crossbowmen**; leading the deadly and legendary ones the **robber baron** (broadsword, coat of plates, reinforced shield, level 7-9) | the old warbands; the chiefs know the war cry |
-| Orcs | orc tuskers (cleaver, axe or spiked club), orc archers (horn bow), the orc tusk-lord; **whelps** (young, unarmored) in the strong bands, **bloodragers** (orc great cleaver, lots of Health, no guard) and **ironbacks** (pot-iron plates and a door shield) later; the **orc warchief** (a two-handed Headtaker, pot-iron plates, level 8-10) leads the deadly and legendary, whose hordes are mostly bloodragers and ironbacks (step 23e-3) | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points); **blood fury** (+2 damage for each wound taken, up to +6); from very strong warbands on, **too stubborn to fall** (once a battle, a killing blow leaves 1 Health); their gear gets better with the warband, along their own ladder (step 23f, below) |
+| Orcs | orc tuskers (cleaver, axe, spiked club or stone hammer), **shield-tusks** (a hide shield, a bone cap, level 2-3), **spear-hurlers** and **axe-hurlers** (heavy javelins or throwing axes, two spares in the bag, then a cleaver or axe) instead of archers, the orc tusk-lord; an **orc archer** (horn bow) only now and then in the strong hordes (step 23h-4: orcs almost never shoot bows); **whelps** (young, unarmored) in the strong bands, **bloodragers** (orc great cleaver or great axe, lots of Health, no guard), **skullbreakers** (a two-handed maul, scrap mail, level 3-5) and **ironbacks** (pot-iron plates and a door shield) later; the **orc warchief** (a two-handed Headtaker, pot-iron plates, level 8-10) leads the deadly and legendary, whose hordes are mostly bloodragers and ironbacks (step 23e-3) | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points); **blood fury** (+2 damage for each wound taken, up to +6); from very strong warbands on, **too stubborn to fall** (once a battle, a killing blow leaves 1 Health); their gear gets better with the warband, along their own ladder (step 23f, below) |
 | Goblins | goblin sneaks (shiv, spear or sickle), goblin archers, the goblin boss; **cutthroats** (very quick, hard to hit) from very strong gangs on, **sharpshooters** (crank crossbow) and the **goblin overseer** (barbed pike, lizard-scale coat, level 7-9) in the late ones | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
 | Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord; **skeleton archers** from strong hosts on, **grave legionaries** (spear, legion shield and barrow mail); **draugr champions** (barrow greatsword and plate) and the **barrow king** (flanged mace or barrow greatsword, barrow plate, level 8-10) in the late ones | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
 | Wolves | wolves, the warg (pack leader); two or three **dire wolves** (huge, a crushing bite that finds the joints of plate: a fifth of it past the armor, level 7-9) in the deadly and legendary packs (steps 23d, 23e-2) | fast packs that surround you; **pack hunters** (+10 to hit beside a packmate); wolves **hamstring** (a weaker bite that keeps you from moving on your next turn), wargs **drag down** (a hit costs AP), dire wolves do both; wargs and dire wolves have a **thick hide** (+6 armor) and **tearing jaws** (a wound bleeds, below) |
@@ -901,8 +901,13 @@ and how many blows it holds (step 19e).
   low (their kits'), middle, high and legendary (`"late"`: the deadly and legendary warbands only). A strong warband's
   pieces step up their own ladder in `UPGRADES` (`Combatant.upgrade_gear` never crosses makers, so their legs and feet
   stay the race's own pair, and they get no bronze medallion); a kit's `"own_shield"` is the one its `"shield_chance"` brings.
-  - Orcs: cleaver, orc axe, black-iron hewer, Skullreaver; spiked club, iron-banded club, skull-crusher, Bonebreaker; orc
-    great cleaver, Headtaker, Gutripper (two-handed); horn bow, orc great bow, black-horn bow, Thunder-horn; hide jerkin,
+  - Orcs (step 23h-4: every weapon line on its own four grades): orc cleaver, butcher's slab, flaying cleaver, Maw of the
+    Clan (wide blows); orc axe, black-iron hewer, black crescent, Skullreaver; spiked club, iron-banded club, skull-crusher,
+    Bonebreaker; stone hammer, iron pick-hammer, rivet-driver, Anvilfist (less damage, 2 to 5 points of armor ignored);
+    two-handed: orc great cleaver, Headtaker, Bonesplitter, Gutripper; orc great axe, twin-moon axe, chieftain's axe,
+    Worldsplitter (Downward strike and Roundhouse; they split shields, as the war axe); orc maul, iron-shod maul, ram's-head
+    maul, Gatebreaker (2 to 5 points of armor ignored); thrown: heavy javelin, barbed orc javelin, iron spit, Chief's skewer;
+    orc throwing axe, hurling axe, skull-splitter hatchet, Bloodmoon; horn bow, orc great bow, black-horn bow, Thunder-horn; hide jerkin,
     scrap mail, pot-iron plates, black warplate; bone cap, horned helm, iron war-mask, dread helm; hide, iron-bound and
     door shields, the skull wall.
   - Goblins: shiv, notched knife, wyrmtooth knife, night-blade (and sickle, hookblade); goblin spear, hook spear, barbed
@@ -1611,7 +1616,8 @@ tests/factions_test.tscn      automated test of the enemy factions and lairs (wa
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,
                               actions, skills, sounders, wallow and token, Headlong charge, Bowl over, Ripping tusks;
                               23e-3: the orcs' Blood fury and Too stubborn to fall by tier, their weapons' upgrades,
-                              the late hordes)
+                              the late hordes; 23h-4: every orc weapon line's four grades, the shield-tusks, hurlers
+                              and skullbreakers, almost no bows)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders) and of the
                               glossary (every term's tip, the stats' names, the hoverable terms, in both languages)
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time

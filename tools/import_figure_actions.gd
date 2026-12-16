@@ -29,8 +29,15 @@ const SHEETS := {
 	"": ["attack_slash", "attack_thrust", "attack_heavy", "attack_shoot", "death"],
 	"b": ["guard_one", "guard_two", "brace", "shield_punch", "thrown_back"],
 }
-const CLIP_TIME := {"attack_slash": 0.07, "attack_thrust": 0.07, "attack_heavy": 0.08, "attack_shoot": 0.08, "death": 0.1,
+const CLIP_TIME := {"attack_slash": 0.07, "attack_thrust": 0.07, "attack_heavy": 0.09, "attack_shoot": 0.08, "death": 0.1,
 	"guard_one": 0.09, "guard_two": 0.09, "brace": 0.09, "shield_punch": 0.07, "thrown_back": 0.09}
+## The owner, 2026-12-16: on the sheets painted from the human man's poses, two rows hold frames that break the motion:
+## the thrust's frame 5 draws the fist back across the chest, onto the shield (it looks held in the striking hand), and
+## the two-handed swing's frame 3 sends the weapon back to the upper left, away from the enemy, and its frame 6 leaves it
+## flat at the hip. Those frames are left out of the clips (the frames kept, counted from 0). A set whose bare sheet was
+## painted from the new description of those rows (figures_prompts.md, *Fixes for the next sheets*) is not listed.
+const OLD_POSE_SETS := ["human_male", "human_female", "dwarf_male"]
+const KEEP_FRAMES := {"attack_thrust": [0, 1, 2, 3, 5], "attack_heavy": [0, 1, 3, 4]}
 ## The stances: their last frames are the held guard, looped while the stance lasts.
 const HOLD := {"guard_one": 3, "guard_two": 3, "brace": 3}
 ## How far a pixel must change to belong to the added thing: finer for what is worn (a coat close to the skin's colour),
@@ -111,7 +118,7 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	if not manifest is Dictionary:
 		manifest = {}
 	for r in ROWS:
-		var entry := {"frames": COLS, "time": CLIP_TIME[clips[r]], "gemini": true}
+		var entry := {"frames": _kept(set_id, clips[r]).size(), "time": CLIP_TIME[clips[r]], "gemini": true}
 		if HOLD.has(clips[r]):
 			entry["hold"] = HOLD[clips[r]]
 		manifest[clips[r]] = entry
@@ -127,14 +134,16 @@ func _write(set_dir: String, clips: Array, name: String, cells: Array, bare_cell
 		size: Vector2i, stand: Rect2i) -> int:
 	var strips: Array = []
 	var counts: Array = []
+	var set_id := set_dir.get_file()
 	for r in ROWS:
-		var strip := Image.create(size.x * COLS, size.y, false, Image.FORMAT_RGBA8)
+		var keep: Array = _kept(set_id, clips[r])
+		var strip := Image.create(size.x * keep.size(), size.y, false, Image.FORMAT_RGBA8)
 		var pixels := 0
-		for c in COLS:
-			var k := r * COLS + c
+		for i in keep.size():
+			var k: int = r * COLS + int(keep[i])
 			var frame := _place(cells[k], (bare_cells[k] as Image).get_used_rect(), anchors[k], scale, size, stand)
 			pixels += _count(frame)
-			strip.blit_rect(frame, Rect2i(Vector2i.ZERO, size), Vector2i(size.x * c, 0))
+			strip.blit_rect(frame, Rect2i(Vector2i.ZERO, size), Vector2i(size.x * i, 0))
 		strips.append(strip)
 		counts.append(pixels)
 	var busiest: int = counts.max()
@@ -144,6 +153,13 @@ func _write(set_dir: String, clips: Array, name: String, cells: Array, bare_cell
 			(strips[r] as Image).save_png(set_dir.path_join("anim").path_join(clips[r]).path_join(name + ".png"))
 			written += 1
 	return written
+
+
+## The frames of a row that go into its clip (KEEP_FRAMES), counted from 0.
+func _kept(set_id: String, clip: String) -> Array:
+	if OLD_POSE_SETS.has(set_id) and KEEP_FRAMES.has(clip):
+		return KEEP_FRAMES[clip]
+	return range(COLS)
 
 
 ## A frame (of the body or of a layer) shrunk and set on the set's canvas, its feet on the standing figure's feet, its

@@ -96,6 +96,13 @@ the dwarf's bare sheets and their two-handed weapons are redone with it):
 And the two-handed weapons' edits say where the weapon points: "the blade above the fists, pointing up and back in frames 2
 and 3, swept down to the lower right in frames 4 and 5".
 
+**3. Still wrong after the fixes (the owner, 2026-12-16)**: with the buckler painted from the fixed prompt, frame 5 of the
+thrust still looks like the shield in the right hand: the bare pose itself draws that fist back across the chest, onto the
+shield. The sets painted from the man's poses (the human man and woman, the dwarf man) now leave out the thrust's frame 5
+and the two-handed swing's frames 3 and 6 when baked (`tools/import_figure_actions.gd`, `KEEP_FRAMES`). A new set's bare
+sheet paints row 2 from a description too, frame 5's fist pulled back to the RIGHT hip (`figures_dwarf_prompts.md`, the
+dwarf woman's bare sheet), and keeps all six frames.
+
 ## Sheet B: guard and shield (step 27, planned 2026-12-15)
 
 The second actions sheet (`docs/weapon_motions.md`, *Sheet B*): how a person guards, braces, punches with a shield and is
@@ -239,7 +246,8 @@ same rows as the man's; `undead_bearded_axe` in rows 1 and 3) and the five shiel
   shields. **Then (2026-12-15, after 16:00, the personal account again)**: those ten weapons, all kept, and the shields:
   the first four (wooden, heater, tower, reinforced) came back with the shield on the striking arm in frames 3 and 4 and
   were redone with the fixed prompt (*Fixes for the next sheets*); kept, with the small fault of frame 5 of the thrust.
-  The buckler is left (every account at its limit). Weapon edits: "... Add only one thing: the [look] of the second attached picture, gripped in his right fist, only
+  The buckler is left (every account at its limit). **The buckler was painted on 2026-12-16** (the owner, by hand):
+  the dwarf man is whole. Weapon edits: "... Add only one thing: the [look] of the second attached picture, gripped in his right fist, only
   in row 1 (the one-handed slash), following the swing in each of its six frames. Rows 2 to 5 stay exactly as they are, with
   no [thing]..." (row 2: "its point driven forward to the lower right with the fist"; row 3: "gripped in both his fists
   together ... raised over his shoulder and swung down across"; row 4: "held upright in his left fist ... its string drawn

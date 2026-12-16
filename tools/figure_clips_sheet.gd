@@ -1,0 +1,66 @@
+extends SceneTree
+## Step 25: a picture of the people's Gemini attack clips as the battle draws them (Paperdoll.animations), to look at
+## before keeping a set: one row per kit, its attack frames side by side, enlarged, on a light grey ground.
+##
+## Usage (from the project folder):
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/figure_clips_sheet.gd -- OUT.png RACE:SEX:WEAPON[:LEFT] ...
+## e.g. dwarf:male:greatsword dwarf:male:spear:buckler human:female:war_axe; RACE:SEX:* for every weapon art once
+
+const SCALE := 3
+const GAP := 4
+
+
+func _init() -> void:
+	var args := Array(OS.get_cmdline_user_args())
+	if args.size() < 2:
+		push_error("give OUT.png and at least one RACE:SEX:WEAPON[:LEFT]")
+		quit(1)
+		return
+	var rows: Array = []
+	var width := 0
+	var height := 0
+	var specs: Array = []
+	for spec in args.slice(1):
+		var q := str(spec).split(":")
+		if q.size() > 2 and q[2] == "*":  # every weapon art once (the first weapon drawn with it), no shield
+			var seen := {}
+			for id in GameData.WEAPONS:
+				var art := str(GameData.WEAPONS[id].get("art", ""))
+				if art != "" and not seen.has(art) and str(GameData.WEAPONS[id].get("family", "")) != "natural":
+					seen[art] = true
+					specs.append("%s:%s:%s" % [q[0], q[1], id])
+		else:
+			specs.append(spec)
+	for spec in specs:
+		var p := str(spec).split(":")
+		var c := Combatant.create("swordsman", RandomNumberGenerator.new(), false, p[0])
+		c.sex = p[1]
+		c.hair_look = 0
+		c.set_gear("chest", "gambeson")
+		c.set_gear("legs", "wool_trousers")
+		c.set_gear("feet", "leather_boots")
+		c.set_gear("head", "")
+		c.set_gear("right_hand", p[2])
+		c.set_gear("left_hand", p[3] if p.size() > 3 else "")
+		var anims := Paperdoll.animations(c)
+		if not anims.has("attack"):
+			push_error("%s: no attack clip" % spec)
+			continue
+		var tex: Texture2D = anims["attack"]["texture"]
+		var img := tex.get_image()
+		img.convert(Image.FORMAT_RGBA8)
+		img.resize(img.get_width() * SCALE, img.get_height() * SCALE, Image.INTERPOLATE_NEAREST)
+		print("%s: %d frames" % [spec, int(anims["attack"]["frames"])])
+		rows.append(img)
+		width = maxi(width, img.get_width())
+		height += img.get_height() + GAP
+	var out := Image.create(maxi(1, width), maxi(1, height), false, Image.FORMAT_RGBA8)
+	out.fill(Color(0.86, 0.86, 0.84))
+	var y := 0
+	for img in rows:
+		out.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(0, y))
+		y += img.get_height() + GAP
+	var path: String = args[0]
+	out.save_png(ProjectSettings.globalize_path(path) if path.begins_with("res://") else path)
+	print("saved %s" % path)
+	quit()

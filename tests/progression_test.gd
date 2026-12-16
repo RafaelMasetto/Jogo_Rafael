@@ -1164,6 +1164,17 @@ func _test_art() -> void:
 	var baked_actions := Paperdoll.animations_of("human_male")
 	_check(baked_actions.has("attack_slash") and bool(baked_actions["attack_slash"].get("gemini", false)) and baked_actions.has("death"),
 		"the human man has Gemini's action clips")
+	# The owner, 2026-12-16: the sets painted from the man's poses leave out the thrust's frame 5 (the fist across the
+	# chest, onto the shield) and the two-handed swing's frames 3 and 6 (the weapon back to the upper left, then flat).
+	for set_id in ["human_male", "human_female", "dwarf_male"]:
+		var set_anims := Paperdoll.animations_of(set_id)
+		_check(int(set_anims.get("attack_thrust", {}).get("frames", 0)) == 5 and int(set_anims.get("attack_heavy", {}).get("frames", 0)) == 4
+			and int(set_anims.get("attack_slash", {}).get("frames", 0)) == 6,
+			"%s: the thrust keeps 5 frames, the two-handed swing 4, the slash all 6" % set_id)
+	var greatswordsman := PixelArt.unit_animations(_armed("greatsword"), GameData.TEAM_PLAYER)
+	_check(int(greatswordsman.get("attack", {}).get("frames", 0)) == 4, "a man with a greatsword swings in 4 frames")
+	var spearman := PixelArt.unit_animations(_armed("spear", "wooden_shield"), GameData.TEAM_PLAYER)
+	_check(int(spearman.get("attack", {}).get("frames", 0)) == 5, "a man with a spear and a shield thrusts in 5 frames")
 	var soldier := _armed("sword", "wooden_shield")
 	var soldier_anims := PixelArt.unit_animations(soldier, GameData.TEAM_PLAYER)
 	_check(soldier_anims.has("attack") and int(soldier_anims["attack"]["frames"]) == 6 and soldier_anims.has("death")
@@ -1246,11 +1257,8 @@ func _test_art() -> void:
 		if not PixelArt.unit_animations(_dwarf(id), GameData.TEAM_PLAYER).has("attack"):
 			dwarf_unpainted.append(id)
 	_check(dwarf_unpainted.is_empty(), "a dwarf attacks with his own frames whatever weapon he holds (not: %s)" % [dwarf_unpainted])
-	for shield in ["wooden_shield", "reinforced_shield", "heater_shield", "tower_shield"]:
+	for shield in ["wooden_shield", "reinforced_shield", "heater_shield", "tower_shield", "buckler"]:  # the buckler: 2026-12-16
 		_check(PixelArt.unit_animations(_dwarf("sword", shield), GameData.TEAM_PLAYER).has("attack"), "... a dwarf with a %s" % shield)
-	var buckler_dwarf := PixelArt.unit_animations(_dwarf("sword", "buckler"), GameData.TEAM_PLAYER)
-	_check(not buckler_dwarf.has("attack") and buckler_dwarf.has("death"),
-		"a dwarf's buckler not painted yet: the old lunge, but his own death")
 	var dual := _armed("sword", "sword")
 	_check(not PixelArt.unit_animations(dual, GameData.TEAM_PLAYER).has("attack"), "two weapons: not drawn in the clips yet")
 	_check(PixelArt.unit_animations(Combatant.create("spearman", rng, false, "centaur"), 0).is_empty(), "a code-drawn figure has no animations")

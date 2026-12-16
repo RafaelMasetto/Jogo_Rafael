@@ -26,16 +26,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   whole. **25d started** (2026-12-15), the other sets one at a time (the dwarves, elves, winged, orcs, goblins, the
   undead): first **the dwarf man**, 38 sheets (his set has only four worn things and four hair looks). Done: his references
   (`refs/dwarf_male_*.png`), his prompts (`art_source/gemini/figures_prompts.md`, *The dwarf man*), his bare actions sheet,
-  every worn thing and hair look of his, every weapon, and four of the five shields, baked and tested. **Not done: the
-  buckler** (one sheet, with the fixed shield prompt of `figures_prompts.md`, *Fixes for the next sheets*); all three
-  Gemini accounts were at their limit on 2026-12-15 evening (the personal one resets every few hours, 20:33 that day; the
-  school one and the school's IT one seem to be daily). Then bake again, test the buckler, and 25d's dwarf man is whole.
-  **The owner saw two faults in the attacks** (2026-12-15): shields jumping to the weapon hand, and a two-handed swing that
-  moves badly. Both fixes are written in `figures_prompts.md` (*Fixes for the next sheets*) and are for every sheet from
-  now on: the shield prompt names the guard arm and the weapon arm (tried on the dwarf's four shields: right but for
-  frame 5 of the thrust, now in the prompt too); row 3 of a new set's bare sheet is painted from a new description, not
-  copied from the man's. The sheets already baked (man, woman, the dwarf's weapons and shields) are to be fixed later
-  (the owner). **Since 2026-12-16 the owner paints them by hand**: every sheet left of the dwarves is written out ready to paste in `art_source/gemini/figures_dwarf_prompts.md` (the buckler, then the dwarf woman's 38: her references are made). Next after the buckler: the next set (the dwarf woman), trying the new row 3 on her bare sheet. Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
+  every worn thing and hair look of his, every weapon and all five shields (the buckler on 2026-12-16), baked and tested:
+  **the dwarf man is whole.** The owner saw the thrust's frame 5 (the fist across the chest, onto the shield) and the
+  two-handed swing's frames 3 and 6 (the weapon back to the upper left, then flat) still wrong (2026-12-16): the sets
+  painted from the man's poses (human man and woman, dwarf man) now leave those frames out when baked (a 5-frame thrust, a
+  4-frame swing: a stopgap that reads well; repainting rows 2 and 3 of their bare sheets and their weapons would be the
+  cure, later). The owner also saw axes turned the wrong way (2026-12-16): the edge facing back, away from the enemy, in the
+  two-handed war axe's and bearded axe's wind-up and the dwarf's hand and orc axes at rest, and the man's greatsword's last kept frame; **nine redos** are written
+  (section 2 of `art_source/gemini/figures_dwarf_prompts.md`, the edge said frame by frame), to paint before the dwarf
+  woman, whose own prompts say it too. **Since 2026-12-16 the owner paints them by hand**: every sheet left of the dwarves is written out ready to paste in `art_source/gemini/figures_dwarf_prompts.md` (the buckler, then the dwarf woman's 38: her references are made). Next after the buckler: the next set (the dwarf woman), trying the new row 3 on her bare sheet. Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
   warband's people are born 3 levels up, not 4; beasts have a second action each (Hamstring, Drag down, Web, Blinding spit)
   and skills of their own (Pack hunter, Venom, Thick hide; the owner's ask, 2026-12-14), and the late packs' beasts are born
   older. **23e-2 is done too** (no new save version): a deadly or legendary pack's beasts are born Elders (harder bites,
@@ -275,6 +274,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   razorback over the wallow, boars sunk in the mud, a half-eaten deer) from `places_prompts.md`; cut by
   `tools/cut_places.ps1` into 3:1 strips (centred at 0.47 and 0.41, so the crest and the blade ridge stay whole). The
   encounter and lair windows show them. Tests: the world test (every one of the 42 places has its picture).
+- **Step 25d (part): the dwarf man whole, and the bad frames left out** (2026-12-16, no new save version).
+  - The buckler, painted by the owner by hand from `art_source/gemini/figures_dwarf_prompts.md` (every sheet left of the
+    dwarves, written out whole, ready to paste); baked: the dwarf man has all his worn things, hair, weapons and shields.
+  - The owner saw two faults still there: the thrust's frame 5 draws the striking fist back across the chest, onto the
+    shield (so it looks held in that hand, and a weapon would cross the body), and the two-handed swing's frames 3 and 6
+    send the weapon back to the upper left, then flat at the hip. `tools/import_figure_actions.gd` leaves those frames out
+    for the sets painted from the man's poses (`OLD_POSE_SETS`, `KEEP_FRAMES`): a thrust of 5 frames, a two-handed swing of
+    4 (guard, over the shoulder, down to the lower right, guard), 0.09 s each. A picture of the clips as the battle draws
+    them: `art_source/gemini/figures/clips_frames_dropped*.png`. The dwarf woman's bare-sheet prompt paints rows 2 and 3
+    from new descriptions (frame 5's fist at the right hip), so she keeps all six frames.
+  - Two tools: `tools/sheet_to_png.gd` (a sheet saved by hand, Gemini's JPEG or a WebP, into the 1344x756 PNG the import
+    reads) and `tools/figure_clips_sheet.gd` (the clips as the battle draws them, for a look before keeping a set).
+  - Tests: the progression test checks the three sets' frame counts and a greatsword's and a spear's clips.
 - **Art: sheet E of the action icons** (2026-12-16, no new save version). Sixteen pictures that were borrowed or missing,
   painted by the owner in Gemini from `art_source/gemini/action_icons_prompts.md` (*Sheet E*), right at the first try:
   the beasts' Bite, Gore, Spit, Hamstring, Drag down, Web, Blinding spit and Bowl over, the Throw, the Bag, the

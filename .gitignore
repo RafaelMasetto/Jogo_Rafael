@@ -17,3 +17,8 @@ art_source/pixellab/**/*.zip
 # Claude Code: this PC's worktrees and local settings
 .claude/worktrees/
 .claude/settings.local.json
+
+# The local-model test (tools/llm_spike): the plugin and the model are downloaded, see docs/negotiation.md
+tools/llm_spike/addons/
+tools/llm_spike/models/
+tools/llm_spike/.godot/

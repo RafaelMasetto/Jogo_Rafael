@@ -73,6 +73,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
   level 8 or so; whether Hard times on day 30 comes too soon; the stage in the top bar's day tooltip.
+- **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
+  contract (the design: `docs/negotiation.md`). The AI runs inside the game (the owner's choice): the NobodyWho plugin and a
+  small model were tried on the work PC (`tools/llm_spike/`, results in the design): the plugin works in 4.7.2, Qwen3 1.7B
+  labels about half the lines right and writes poor replies. **Waiting on the owner**: written replies with the model only
+  labelling (Claude's suggestion), and whether to try a bigger model (Qwen3 4B) or the keyword labeller alone. Not started
+  in the game; it comes after the current steps unless the owner says otherwise.
 - **A study of historical arms and armour** (the owner's ask, 2026-12-15), to keep adding weapons for every faction and
   region and new animations for their actions: `docs/arms_and_armor.md` (armour and what beat it, every weapon family and
   how it was used, the techniques as action ideas, a palette per region, a backlog of about sixty weapons) and
@@ -2719,3 +2725,14 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - **27c. The human woman's**, with the man's sheet B as the pose guide.
     - **27d. The other sets**: each set's sheet B in its turn of step 25, right after its sheet A (about twice the pictures
       a set: some 100 for a human, 70 for the dwarf man), or later: the owner's call when 27b is seen in play.
+28. **Contract events, the negotiation table and signing** (the owner's ask of 2026-12-16; the design and the local-model
+    test: `docs/negotiation.md`). The contract giver of each settlement (a portrait, a personality); an event when a
+    contract is taken and another when it is paid; a table where the player types their case over three rounds and the
+    giver adds or takes back money bags (the game's rules decide the numbers, a model or a keyword labeller only reads the
+    player's line); the contract signed with the mouse. Built as a general deal, for trading later. Parts (a draft):
+    - **28a.** The givers (persona data, portrait prompts) and the opening and closing contract events;
+    - **28b.** Signing (the parchment, the strokes, the seal; kept in the save);
+    - **28c.** The table with the keyword labeller: the terms, the bags, the giver's written replies, the rounds; tests;
+    - **28d.** The model inside the game (NobodyWho), if the owner keeps it after 28c: the labeller swapped in, its download,
+      the Options switch;
+    - **28e.** The art: the table and the bags, the parchment (Gemini prompts for the owner).

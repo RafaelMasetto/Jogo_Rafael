@@ -35,7 +35,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   now on: the shield prompt names the guard arm and the weapon arm (tried on the dwarf's four shields: right but for
   frame 5 of the thrust, now in the prompt too); row 3 of a new set's bare sheet is painted from a new description, not
   copied from the man's. The sheets already baked (man, woman, the dwarf's weapons and shields) are to be fixed later
-  (the owner). Next after the buckler: the next set (the dwarf woman), trying the new row 3 on her bare sheet. Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
+  (the owner). **Since 2026-12-16 the owner paints them by hand**: every sheet left of the dwarves is written out ready to paste in `art_source/gemini/figures_dwarf_prompts.md` (the buckler, then the dwarf woman's 38: her references are made). Next after the buckler: the next set (the dwarf woman), trying the new row 3 on her bare sheet. Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
   warband's people are born 3 levels up, not 4; beasts have a second action each (Hamstring, Drag down, Web, Blinding spit)
   and skills of their own (Pack hunter, Venom, Thick hide; the owner's ask, 2026-12-14), and the late packs' beasts are born
   older. **23e-2 is done too** (no new save version): a deadly or legendary pack's beasts are born Elders (harder bites,
@@ -132,10 +132,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
   **To paint**: sheet D of `art_source/gemini/action_icons_prompts.md`, the six new buttons, which borrow pictures today (and sheet C, the four
-  branch emblems); and **sheet E** (prompt written 2026-12-16): the sixteen pictures still borrowed or missing, the
-  beasts' blows and second actions (Bite, Gore, Spit, Hamstring, Drag down, Web, Blinding spit, Bowl over), Throw, Bag,
-  the Roundhouse, the Medium armor, Beast and Orc emblems, Venom and Blood fury; once painted, Claude cuts it and points
-  each `"icon"` at its own picture (the file says how). **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
+  branch emblems); **sheet E is painted and in** (2026-12-16, see *Done*). **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
   `docs/fatigue_and_injuries.md`, *Light, medium and heavy*). Worth a look in play: being
   stopped by a miss (Nobody gets past); walking through an enemy (Through the gap: do the two figures look right for that
   moment?); a Leadership in the middle of the line; whether the Seven-league stride is too much.
@@ -278,6 +275,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   razorback over the wallow, boars sunk in the mud, a half-eaten deer) from `places_prompts.md`; cut by
   `tools/cut_places.ps1` into 3:1 strips (centred at 0.47 and 0.41, so the crest and the blade ridge stay whole). The
   encounter and lair windows show them. Tests: the world test (every one of the 42 places has its picture).
+- **Art: sheet E of the action icons** (2026-12-16, no new save version). Sixteen pictures that were borrowed or missing,
+  painted by the owner in Gemini from `art_source/gemini/action_icons_prompts.md` (*Sheet E*), right at the first try:
+  the beasts' Bite, Gore, Spit, Hamstring, Drag down, Web, Blinding spit and Bowl over, the Throw, the Bag, the
+  Roundhouse, the Medium armor, Beast and Orc emblems, Venom and Blood fury. Cut as squares like sheet B (whole little
+  scenes: `--inset=12 --tolerance=-1`); each action's `"icon"` names its own picture, the three branches lost theirs.
+  The progression test checks all sixteen. Sheets C and D are still to paint.
 - **Step 26a (part): the boars animated from Gemini** (2026-12-16, no new save version). The eight sheets of
   `art_source/gemini/beast_sprites_prompts.md` (*The boars*), painted in the owner's personal account (the other two at their
   image limit), every one kept at the first try (the first chat answered with text; asked again in a new chat, it painted):

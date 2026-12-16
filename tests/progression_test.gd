@@ -755,6 +755,14 @@ func _test_icons_and_missing_art() -> void:
 			"the %s is the new picture recoloured" % id)
 	var lumberjack := _armed("woodcutter_axe")
 	_check(PixelArt.unit_animations(lumberjack, GameData.TEAM_PLAYER).has("attack"), "a man with the woodcutter's axe still swings it with painted frames")
+	# Sheet E of the action icons (2026-12-16): sixteen pictures of their own, no longer borrowed.
+	const SHEET_E := ["bite", "gore", "spit", "hamstring", "drag_down", "web", "blinding_spit", "bowl_over", "throw", "use_bag", "roundhouse"]
+	for id in SHEET_E:
+		_check(str(GameData.ACTIONS[id].get("icon", "")) == id, "the action %s shows its own picture (sheet E)" % id)
+	for b in ["medium_armor", "beast", "orc"]:
+		_check(SkillIcons.branch_picture(b) == SkillIcons.picture(b) and SkillIcons.picture(b) != null, "the branch %s has its own emblem (sheet E)" % b)
+	for id in ["venom", "blood_fury"]:
+		_check(SkillIcons.skill_icon(id) == SkillIcons.picture(id) and SkillIcons.skill_mark(id) == 0, "%s shows its own icon, unmarked (sheet E)" % id)
 	# Step 14a: a painted icon for every skill branch and every battle ability; a skill borrows its branch's,
 	# marked with its tier, unless it has its own.
 	var no_icon: Array = GameData.SKILL_BRANCHES.keys().filter(func(b): return SkillIcons.branch_picture(b) == null)
@@ -762,9 +770,9 @@ func _test_icons_and_missing_art() -> void:
 	# Step 17a: the actions that are more than a plain blow keep 12f's painted icons (the plain blows show the weapon).
 	for id in GameData.ACTIONS:
 		var icon := str(GameData.ACTIONS[id].get("icon", ""))
-		_check(icon != "" or id == "bite" or id == "gore", "the action %s names its picture (17f)" % id)  # step 26: the boars' plain blow, as the bite
+		_check(icon != "", "the action %s names its picture (17f)" % id)
 		var pic := SkillIcons.ability_icon(id)
-		if ["aimed_shot", "shield_bash", "shield_wall", "war_cry", "roundhouse"].has(id):  # painted in 14a
+		if ["aimed_shot", "shield_bash", "shield_wall", "war_cry"].has(id) or SHEET_E.has(id):  # painted in 14a, and sheet E
 			_check(pic != null and pic.get_width() == SkillIcons.SIZE, "the action %s has its own %d px icon" % [id, SkillIcons.SIZE])
 		elif pic != null:  # the 17f sheet, once the owner has painted it (art_source/gemini/action_icons_prompts.md)
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])

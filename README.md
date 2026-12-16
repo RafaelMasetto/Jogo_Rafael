@@ -324,12 +324,14 @@ or just open `project.godot` in an installed Godot 4.7.
   branches the gear in use turns on. Skills that the current gear switches off are greyed out.
   Each branch has a **painted icon** before its name (step 14a); hovering a skill shows the icon beside what it
   does, and the panel under the tree shows it large. A skill with no picture of its own shows its branch's,
-  marked with its tier (I to VIII); the battle actions (Shield Wall, War Cry, Aimed shot, Shield bash, and the
-  Roundhouse with the old Wide swing's) have their own, also on their buttons in battle and in those buttons'
+  marked with its tier (I to VIII); the battle actions (Shield Wall, War Cry, Aimed shot, Shield bash, and, since sheet
+  E, the Roundhouse) have their own, also on their buttons in battle and in those buttons'
   tooltips. (The Techniques branch went with step 17a: its abilities came to the gear, and whoever had learned one
   got the skill point back when the save loaded.) The other actions name their pictures too (`GameData.ACTIONS`,
   "icon"), all painted since 2026-12-12 (`art_source/gemini/action_icons_prompts.md`): the sixteen of steps 18b to 18e are
-  whole little scenes. Bows and Crossbows borrow the Aimed
+  whole little scenes, and so are sheet E's sixteen (2026-12-16): the beasts' Bite, Gore, Spit, Hamstring, Drag down, Web,
+  Blinding spit and Bowl over, the Throw, the Bag, the Roundhouse, the Medium armor, Beast and Orc emblems, and Venom and
+  Blood fury. Bows and Crossbows borrow the Aimed
   shot's and Point blank's pictures (`"icon"` in `GameData.SKILL_BRANCHES`) until their own are painted.
 - **Gear**: each mercenary has **eight slots**: **right hand** (the weapon), **left hand** (a shield, if the
   weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet**, an **accessory** and, since step 23h-1, a
@@ -921,8 +923,7 @@ and how many blows it holds (step 19e).
 - **Beasts** fight with bites, fangs and tusks, wear nothing and leave no items, only some gold for their pelts.
   Step 23e: each has a second action besides its bite (Hamstring, Drag down, Web, Blinding spit) and skills of its own from
   birth, in their own branch (*Beast*: Pack hunter, Venom, Thick hide), which no mercenary can learn; the AI weighs them as
-  it does the company's. The actions borrow the pictures of what they are like (Stake down, Sweep, Cast the net, Dirt in the
-  eyes) until they have their own. A deadly pack's or brood's beasts are born 3 levels above their kit's, a legendary one's 4
+  it does the company's. The actions have painted pictures of their own (sheet E of the action icons). A deadly pack's or brood's beasts are born 3 levels above their kit's, a legendary one's 4
   (`GameData.BEAST_TIER_LEVELS`): older, bigger beasts. A legendary warband's people are born 3 levels up, as a deadly one's
   (it was 4: no late company could beat one).
   Step 23e-2, the late beasts against plate (the owner's choice, 2026-12-15: bites for the gaps, toned down, harder bites,

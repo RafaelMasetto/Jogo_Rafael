@@ -2440,7 +2440,7 @@ const SKILL_BRANCHES := {
 	"duelist": {"name": "Free hand", "group": "styles", "when": "free_hand", "hint": "A one-handed weapon and nothing in the other hand: all for the attack. Works while wielding a one-handed melee weapon with no shield."},
 	"two_weapons": {"name": "Two weapons", "group": "styles", "when": "two_weapons", "icon": "parry", "hint": "Any skill of this branch teaches them to carry a one-handed weapon in the left hand too: its actions join the battle bar. Works while holding two weapons."},
 	"light_armor": {"name": "Light armor", "group": "armor", "when": "light", "hint": "Works in a tunic, a gambeson, in leather or with no body armor."},
-	"medium_armor": {"name": "Medium armor", "group": "armor", "when": "medium", "icon": "heavy_armor", "hint": "Works in a scale coat or chainmail."},
+	"medium_armor": {"name": "Medium armor", "group": "armor", "when": "medium", "hint": "Works in a scale coat or chainmail."},
 	"heavy_armor": {"name": "Heavy armor", "group": "armor", "when": "heavy", "hint": "Works in a coat of plates or plate."},
 	"vanguard": {"name": "Vanguard", "group": "roles", "when": "", "hint": "The front line: takes the blows and holds the enemy. Always works."},
 	"skirmisher": {"name": "Skirmisher", "group": "roles", "when": "", "hint": "Hits where it hurts and slips away. Always works."},
@@ -2486,8 +2486,8 @@ const SKILL_BRANCHES := {
 	"race_centaur": {"name": "Centaur", "group": "heritage", "when": "", "race": "centaur", "hint": "Only someone of this race learns these. Always works."},
 	"race_winged": {"name": "Winged", "group": "heritage", "when": "", "race": "winged", "hint": "Only someone of this race learns these. Always works."},
 	# Step 23e: the beasts' own, given by their kits ("skills"); no company member is a beast, so nobody else learns them.
-	"beast": {"name": "Beast", "group": "heritage", "when": "", "race": "beast", "icon": "bg_hunter", "hint": "Only beasts have these, from birth. Always works."},
-	"orc": {"name": "Orc", "group": "heritage", "when": "", "race": "orc", "icon": "bg_reaver", "hint": "Only orcs have these, from birth. Always works."},  # step 23e-3
+	"beast": {"name": "Beast", "group": "heritage", "when": "", "race": "beast", "hint": "Only beasts have these, from birth. Always works."},
+	"orc": {"name": "Orc", "group": "heritage", "when": "", "race": "orc", "hint": "Only orcs have these, from birth. Always works."},  # step 23e-3
 }
 
 ## Skills: "branch", "tier" (1 to 8), name and description. "mods" are bonuses that count while the
@@ -2889,18 +2889,18 @@ const ACTIONS := {
 	"bash": {"name": "Bash", "short": "Bash", "kind": "attack", "plain": true, "reach": "weapon", "icon": "bash"},
 	"stab": {"name": "Stab", "short": "Stab", "kind": "attack", "plain": true, "reach": "weapon", "icon": "stab"},
 	"shoot": {"name": "Shoot", "short": "Shoot", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},
-	# Step 23h-3: a thrown weapon's, from the left hand (its picture is the weapon's, as a plain blow's).
-	"throw": {"name": "Throw", "short": "Throw", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},
-	"bite": {"name": "Bite", "short": "Bite", "kind": "attack", "plain": true, "reach": "weapon"},
-	"spit": {"name": "Spit", "short": "Spit", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},  # step 23d: the spitting spider (only beasts spit: the shot's icon)
-	# Step 23e: the beasts' own (their natural weapons' "actions"), borrowing the pictures of what they are like.
-	"hamstring": {"name": "Hamstring", "short": "Hamstring", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.6, "on_hit": "hamstring", "cooldown": 2, "fatigue_extra": 4, "icon": "stake_down"},
-	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "icon": "sweep"},
-	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "icon": "bg_fisherman"},
-	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "icon": "bg_reaver"},
+	# Step 23h-3: a thrown weapon's, from the left hand. Sheet E of the action icons (2026-12-16) painted it, and the beasts' below.
+	"throw": {"name": "Throw", "short": "Throw", "kind": "attack", "plain": true, "reach": "weapon", "icon": "throw"},
+	"bite": {"name": "Bite", "short": "Bite", "kind": "attack", "plain": true, "reach": "weapon", "icon": "bite"},
+	"spit": {"name": "Spit", "short": "Spit", "kind": "attack", "plain": true, "reach": "weapon", "icon": "spit"},  # step 23d: the spitting spider (only beasts spit)
+	# Step 23e: the beasts' own (their natural weapons' "actions").
+	"hamstring": {"name": "Hamstring", "short": "Hamstring", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.6, "on_hit": "hamstring", "cooldown": 2, "fatigue_extra": 4, "icon": "hamstring"},
+	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "icon": "drag_down"},
+	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "icon": "web"},
+	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "icon": "blinding_spit"},
 	# Step 26: the boars' (their tusks' "actions").
-	"gore": {"name": "Gore", "short": "Gore", "kind": "attack", "plain": true, "reach": "weapon"},
-	"bowl_over": {"name": "Bowl over", "short": "Bowl", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 5, "throws_back": true, "icon": "sweep"},
+	"gore": {"name": "Gore", "short": "Gore", "kind": "attack", "plain": true, "reach": "weapon", "icon": "gore"},
+	"bowl_over": {"name": "Bowl over", "short": "Bowl", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 5, "throws_back": true, "icon": "bowl_over"},
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "fatigue_extra": 4, "icon": "aimed_shot"},
 	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2, "fatigue_extra": 0, "icon": "point_blank"},
@@ -2910,7 +2910,7 @@ const ACTIONS := {
 	"find_the_gap": {"name": "Find the gap", "short": "Gap", "kind": "attack", "reach": "weapon", "damage": 0.5, "ignores_armor": true, "cooldown": 2, "fatigue_extra": 0, "icon": "find_the_gap"},
 	"sweep": {"name": "Sweep", "short": "Sweep", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "off_balance", "cooldown": 3, "fatigue": 10, "throws_back": true, "icon": "sweep"},
 	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2, "fatigue": 8, "motion": "shield_punch", "throws_back": true, "icon": "shield_shove"},
-	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "cooldown": 2, "fatigue_extra": 8, "icon": "wide_swing"},
+	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "cooldown": 2, "fatigue_extra": 8, "icon": "roundhouse"},
 	"shield_bash": {"name": "Shield bash", "short": "Shield bash", "kind": "attack", "reach": "adjacent", "damage_kind": "blunt", "ap": SHIELD_BASH_AP, "fatigue": 10, "motion": "shield_punch", "throws_back": true, "icon": "shield_bash"},
 	# The third actions (step 18b), one per weapon type, for every weapon of it: each is opened by the skill of the same
 	# id, at tier 6 of the type's branch (THIRD_ACTIONS).

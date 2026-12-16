@@ -486,6 +486,11 @@ the first attached as the style of the second.
 
 ## Sheet E: the beasts, the throw, the bag and three emblems (2026-12-16)
 
+**Painted and in the game** (2026-12-16): `action_icons/sheet_e.jpeg`, the owner's Gemini, every cell right at the first
+try. Cut as whole scenes, like sheet B:
+
+    tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --inset=12 --tolerance=-1 --size=48 res://art_source/gemini/action_icons/sheet_e.jpeg res://assets/ui/skill_icons bite gore spit hamstring drag_down web blinding_spit bowl_over throw use_bag roundhouse medium_armor beast orc venom blood_fury
+
 Sixteen pictures the game still borrows or lacks, gathered into one 4x4 sheet (the list comes from `GameData.ACTIONS` and
 `SKILL_BRANCHES`, every `"icon"` that names someone else's picture):
 

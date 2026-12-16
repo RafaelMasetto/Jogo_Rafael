@@ -720,12 +720,12 @@ func _test_icons_and_missing_art() -> void:
 	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
 		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()
-	_check(other["accessories"] == ["tusk_of_the_first_chief", "ring_of_the_drowned_queen", "iron_torc", "gilded_ring"]
+	_check(other["accessories"] == ["ring_of_the_drowned_queen", "iron_torc", "gilded_ring"]
 		and other["shields"] == ["buckler", "heater_shield", "orc_door_shield", "orc_skull_wall", "goblin_pot_lid",
 			"goblin_troll_hide_shield", "barrow_tower", "kings_ward", "tower_shield", "the_doorward"],  # step 23f: the factions' new ones too
 		"drawn in code: the buckler, and 23b's and 23c's shields and accessories, which have no pictures yet (%s)" % [other])
-	# 2026-12-13: the three accessories' icons (Pixel Engine), loaded as they are.
-	for id in ["bone_amulet", "silver_ring", "bronze_medallion"]:
+	# 2026-12-13: the three accessories' icons (Pixel Engine), loaded as they are; 2026-12-16 the Tusk of the First Chief.
+	for id in ["bone_amulet", "silver_ring", "bronze_medallion", "tusk_of_the_first_chief"]:
 		var icon := Paperdoll.item_icon(id)
 		var file := (load(Paperdoll.ITEM_ICON_DIR + id + ".png") as Texture2D).get_image()
 		_check(icon != null and icon.get_size() == file.get_used_rect().size and icon.get_size().x >= 20,
@@ -739,7 +739,22 @@ func _test_icons_and_missing_art() -> void:
 		var file := (load("res://assets/units/weapons/%s_shield.png" % look) as Texture2D).get_image()
 		_check(pic != null and pic.get_size() == file.get_size() and pic.get_size().y > 17,
 			"the %s shield is drawn from its picture (%s), not in code" % [look, pic.get_size() if pic != null else Vector2i.ZERO])
-	_check(other["weapons"].get("woodcutter_axe", "") == "undead_bearded_axe, iron", "the woodcutter's axe borrows the bearded axe, in iron (17c)")
+	# 2026-12-16: pictures of their own (PixelLab, Pixflux) for the woodcutter's axe, the orc great cleaver and the legion
+	# bow, held in the still figure and shown as the icon; the painted attack clips still swing the borrowed "art".
+	for id in ["woodcutter_axe", "orc_great_cleaver", "legion_bow"]:
+		var w: Dictionary = GameData.WEAPONS[id]
+		var file := (load(Paperdoll.WEAPON_DIR + id + ".png") as Texture2D).get_image()
+		_check(not other["weapons"].has(id) and Paperdoll.still_art(w) == id and Paperdoll.still_tint(w) == "",
+			"the %s is drawn from its own picture" % id)
+		_check(Paperdoll.item_icon(id) != null and Paperdoll.item_icon(id).get_size() == file.get_used_rect().size,
+			"the %s's icon is that picture" % id)
+		_check(str(w["art"]) != id and ResourceLoader.exists(Paperdoll.WEAPON_DIR + str(w["art"]) + ".png"),
+			"the %s's attack clips keep the borrowed layer (%s)" % [id, w["art"]])
+	for id in ["orc_headtaker", "orc_gutripper", "wraith_bow"]:
+		_check(Paperdoll.still_art(GameData.WEAPONS[id]) in ["orc_great_cleaver", "legion_bow"] and Paperdoll.still_tint(GameData.WEAPONS[id]) != "",
+			"the %s is the new picture recoloured" % id)
+	var lumberjack := _armed("woodcutter_axe")
+	_check(PixelArt.unit_animations(lumberjack, GameData.TEAM_PLAYER).has("attack"), "a man with the woodcutter's axe still swings it with painted frames")
 	# Step 14a: a painted icon for every skill branch and every battle ability; a skill borrows its branch's,
 	# marked with its tier, unless it has its own.
 	var no_icon: Array = GameData.SKILL_BRANCHES.keys().filter(func(b): return SkillIcons.branch_picture(b) == null)

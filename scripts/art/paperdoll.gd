@@ -161,7 +161,8 @@ const HANDS := {}
 ## Long weapons are held further up the shaft.
 const GRIP := 4
 const GRIPS := {"spear": 18, "undead_old_spear": 20, "goblin_spear": 12, "orc_axe": 8, "undead_bearded_axe": 8,
-	"orc_spiked_club": 6, "orc_cleaver": 6, "undead_flanged_mace": 6, "crossbow": 8}
+	"orc_spiked_club": 6, "orc_cleaver": 6, "undead_flanged_mace": 6, "crossbow": 8,
+	"woodcutter_axe": 8, "orc_great_cleaver": 10}
 ## The set whose armour layers are the item icons.
 const ICON_SET := "human_male"
 ## Breathing: frames of the strip (0 = standing, 1 = the upper body 1 px lower), each IDLE_FRAME long.
@@ -206,7 +207,7 @@ static func item_icon(id: String) -> Image:
 	var item := GameData.item(id)
 	match GameData.item_slot(id):
 		"right_hand":
-			img = _weapon(str(item.get("art", "")), str(item.get("art_tint", "")))
+			img = _weapon(still_art(item), still_tint(item))
 		"chest", "legs", "feet", "head":
 			var parts := set_layers(ICON_SET, "", GameData.item_slot(id), id)
 			if not parts.is_empty():
@@ -472,13 +473,13 @@ static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array =
 		img.blend_rect(shield, Rect2i(Vector2i.ZERO, shield.get_size()), far - shield.get_size() / 2 + Vector2i(1, 0))
 	# A second weapon (step 18d): held upright in the far hand, by the grip, as a guard.
 	var second: Dictionary = GameData.WEAPONS.get(c.gear("left_hand"), {})
-	var other := _weapon(str(second.get("art", "")), str(second.get("art_tint", "")))
+	var other := _weapon(still_art(second), still_tint(second))
 	if other != null:
-		var hold := GRIPS.get(str(second["art"]), GRIP) as int
+		var hold := GRIPS.get(still_art(second), GRIP) as int
 		img.blend_rect(other, Rect2i(Vector2i.ZERO, other.get_size()), far - Vector2i(other.get_width() / 2, other.get_height() - hold))
 	var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
-	var art := str(w.get("art", ""))
-	var weapon := _weapon(art, str(w.get("art_tint", "")))
+	var art := still_art(w)
+	var weapon := _weapon(art, still_tint(w))
 	if weapon != null:
 		var bow := bool(w.get("ranged", false)) and art != "crossbow"
 		var grip := GRIPS.get(art, GRIP) as int
@@ -530,6 +531,18 @@ static func _lowest(img: Image, x0: int, x1: int, from: int, to: int) -> int:
 			if img.get_pixel(x, y).a > 0.5:
 				lowest = y
 	return lowest
+
+
+## The picture a weapon is drawn with in a still figure and as an icon: its own "picture" when it has one
+## (2026-12-16), else its "art". The painted attack clips keep "art" (their layers are named after it), so a weapon
+## with a picture of its own but no painted clips of its own still swings the borrowed one.
+static func still_art(w: Dictionary) -> String:
+	return str(w.get("picture", w.get("art", "")))
+
+
+## The recolouring of still_art(): "picture_tint" with a picture of its own, else "art_tint".
+static func still_tint(w: Dictionary) -> String:
+	return str(w.get("picture_tint", "")) if w.has("picture") else str(w.get("art_tint", ""))
 
 
 ## The weapon's picture (upright, grip at the bottom), recoloured if asked, or null.
@@ -786,11 +799,11 @@ static func missing_other_art() -> Dictionary:
 		if GameData.is_natural(id):
 			continue
 		var w: Dictionary = GameData.WEAPONS[id]
-		var art := str(w.get("art", ""))
+		var art := still_art(w)
 		if art == "" or not ResourceLoader.exists(WEAPON_DIR + art + ".png"):
 			weapons[id] = "drawn in code"
-		elif str(w.get("art_tint", "")) != "":
-			weapons[id] = "%s, %s" % [art, w["art_tint"]]
+		elif still_tint(w) != "":
+			weapons[id] = "%s, %s" % [art, still_tint(w)]
 	var shields: Array = []
 	var accessories: Array = []
 	for id in GameData.ARMORS:

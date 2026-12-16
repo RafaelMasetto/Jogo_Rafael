@@ -84,7 +84,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   branch, smoothed text at 1366x768, the wheel over a window, the scroll bar's look and room, three lanes across
   every battlefield. Worth a look in play: the text's sharpness at 1366x768 and in a 1080p window.
 - **In progress:** nothing half done in the game code.
-- **Pixel Engine** (2026-12-13): the accessory icons, the bridge and the ford are drawn and in the game; 6 credits left this month.
+- **Pixel Engine** (2026-12-13): the accessory icons, the bridge and the ford are drawn and in the game; the last 6 credits drew the Tusk of the First Chief's icon (2026-12-16).
   It suits single objects on no figure (the paper-doll gear stays with PixelLab).
 - **The wolves are being animated** (2026-12-13, the owner's choice for PixelLab's daily generations): the grey wolf, the black
   wolf and the warg breathe, gallop and flinch in battle. Left: 9 beast looks, 3 generations each (27; 5 free a day), in the
@@ -269,6 +269,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: three weapons and an icon from the free credits** (2026-12-16, no new save version; the owner: "make some art with the credits we have"):
+  - PixelLab's 5 free daily generations (Pixflux, 1 each): the woodcutter's axe, the orc great cleaver and the legion bow,
+    cropped (the bow shrunk to 44 px) into `assets/units/weapons/`; the Headtaker, Gutripper and Wraith bow are them recoloured.
+    The goblin crank crossbow (drawn aslant, one arm lost when stood up) and the bone bow (a stick once shrunk) were not used;
+    all five sources are in `art_source/pixellab/weapons_pixflux/` for another try.
+  - A weapon's new `"picture"` key (`Paperdoll.still_art`, `still_tint`): the still figure and the icon; `"art"` stays the layer
+    the painted attack clips are named after, so these weapons keep their painted attacks (with the borrowed weapon) until painted.
+  - Pixel Engine's last 6 credits: the Tusk of the First Chief's icon (`assets/ui/item_icons/`). Pixel Engine is at 0 until it refills.
+  - Tests: progression (the pictures, the icons, the clips kept, the missing-art list).
 - **Step 23h-3: thrown weapons** (2026-12-15, no new save version: an item in a slot, as before). The owner: "thrown
   weapons must be held in the Left Hand in order to be thrown"; the orcs' "their own throwing weapons, usually bigger and
   heavier than man made ones"; the goblins' "lighter throwing weapons":

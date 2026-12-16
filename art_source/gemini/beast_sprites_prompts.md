@@ -221,3 +221,16 @@ right; the razorback's red blade-ridge is good as it is.
 play): the wild boar a little under a wolf (about 34 pixels), the great boar about the warg's (46), the razorback the
 dire wolf's or a little more (about 52). The boar's rows: idle, walk (the trot), run (the charge), the attack (the gore),
 then the flinch and the death, as the wolves'.
+
+### Painted so far: the boars (2026-12-16)
+
+All eight, in the owner's personal account ("Browser 3" in Claude in Chrome; Hydrogen, thinking on High): the school
+account and the other one were both at their image limit ("I can create more images as soon as your limit resets"). The
+first try of `boar_brown` came back as text (a prompt to paste elsewhere); asked again in a new chat, it painted. Then three
+chats at a time, every sheet kept at the first try: `boar_black`, `boar_grizzled`, `boar_red` (the brown sheet attached),
+`boar_great` and `boar_razorback` (their PixelLab refs, the brown sheet for the layout), `boar_great_black` and `boar_white`
+(their own kind's sheet). What came out: the great boar's tusks rightly from the lower jaw (no horn on the nose), its
+mud plates only faint patches; the razorback's rust-red blade ridge and big curved tusks (short of full rings); the black
+great boar mostly a recolour (no clear scar or broken tusk; named "Black great boar", not after a scar it does not show).
+Cut at 36 pixels (the wild boars), 48 (the great boars) and 60 (the razorbacks; the white one with the stricter white,
+0.97); the brown, great and razorback ones into `<folder>/gemini/`, so PixelLab's first pictures stay beside.

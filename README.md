@@ -936,9 +936,9 @@ and how many blows it holds (step 19e).
   They use ready-made PixelLab art (`assets/units/beasts/`), in several looks (grey, black or red wolves, and so on);
   the ring at their feet shows their side. Every look of every beast is animated (step 23d, from Gemini
   sheets): it breathes, runs, bites (the spitting spider rears up and spits), flinches and dies (*Animated figures* below).
-  Step 26: the boars' three looks (`boar_brown`, `boar_great`, `boar_razorback`) are still PixelLab's first pictures and
-  hop as the unanimated looks did, until their Gemini sheets are painted (eight looks in all:
-  `art_source/gemini/beast_sprites_prompts.md`, *The boars*).
+  Step 26: the boars come in eight looks, each animated from its Gemini sheet (`art_source/gemini/beast_sprites_prompts.md`,
+  *The boars*): the wild boar brown, black, grizzled or red; the great boar brown or black; the razorback slate grey, or
+  the white boar of the Celtic tales. They trot, charge, gore, flinch and die.
 
 ### Saving and loading
 

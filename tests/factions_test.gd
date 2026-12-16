@@ -1,8 +1,7 @@
 extends Node
 
-## Step 26: the boars' looks stand as PixelLab's first pictures until their Gemini sheets are painted (step 26a);
-## take each out of this list when its sheet is cut.
-const STILL_LOOKS := ["boar_brown", "boar_great", "boar_razorback"]
+## Looks that stand as a still until their Gemini sheet is painted (none now: the boars' were, until step 26a).
+const STILL_LOOKS := []
 ## Automated test of the enemy factions and their lairs:
 ## - every faction builds its warbands at every tier, with the right races, gear and looks;
 ## - the undead never waver or flee; goblins dodge free attacks; maces and fangs pierce armor;

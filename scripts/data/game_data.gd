@@ -1669,7 +1669,7 @@ const KITS := {
 		"endurance": [110, 125], "stats": {"max_hp": [30, 36], "melee_skill": [48, 56], "ranged_skill": [0, 0], "melee_defense": [8, 12],
 			"ranged_defense": [10, 14], "initiative": [96, 112], "resolve": [50, 60]},
 		"natural_armor": 10, "loot": 8, "skills": ["headlong_charge"],
-		"art": ["boar_brown"],
+		"art": ["boar_brown", "boar_black", "boar_grizzled", "boar_red"],
 		"look": {},
 	},
 	"great_boar": {
@@ -1679,7 +1679,7 @@ const KITS := {
 		"endurance": [125, 140], "stats": {"max_hp": [48, 58], "melee_skill": [54, 60], "ranged_skill": [0, 0], "melee_defense": [4, 8],
 			"ranged_defense": [8, 12], "initiative": [92, 106], "resolve": [70, 80]},
 		"natural_armor": 14, "loot": 30, "leader": true, "skills": ["headlong_charge", "thick_hide", "dies_hard"],
-		"art": ["boar_great"],
+		"art": ["boar_great", "boar_great_black"],
 		"look": {},
 	},
 	"razorback": {
@@ -1689,7 +1689,7 @@ const KITS := {
 		"endurance": [135, 150], "stats": {"max_hp": [70, 82], "melee_skill": [60, 66], "ranged_skill": [0, 0], "melee_defense": [6, 10],
 			"ranged_defense": [10, 14], "initiative": [98, 112], "resolve": [85, 95]},
 		"natural_armor": 22, "loot": 70, "leader": true, "skills": ["headlong_charge", "thick_hide", "ripping_tusks", "dies_hard"],
-		"art": ["boar_razorback"],
+		"art": ["boar_razorback", "boar_white"],
 		"look": {},
 	},
 }
@@ -1810,7 +1810,8 @@ const BEAST_LOOK_NAMES := {
 	"spider_black": "Black spider", "spider_cave": "Cave spider", "spider_venom": "Venom spider",
 	"spider_skullback": "Skull-backed broodmother",
 	"wolf_dire": "Dire wolf", "wolf_dire_tawny": "Old dire wolf", "wolf_dire_pale": "Pale dire wolf", "spider_spitting": "Spitting spider",
-	"boar_brown": "Wild boar", "boar_great": "Great boar", "boar_razorback": "Razorback",  # step 26
+	"boar_brown": "Wild boar", "boar_black": "Black boar", "boar_grizzled": "Grizzled boar", "boar_red": "Red boar",  # step 26
+	"boar_great": "Great boar", "boar_great_black": "Black great boar", "boar_razorback": "Razorback", "boar_white": "White boar",
 	"cargo_wagon": "Cargo wagon",
 }
 

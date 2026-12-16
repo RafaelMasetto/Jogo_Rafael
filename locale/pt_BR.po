@@ -12246,3 +12246,19 @@ msgstr "restam %d de %d arremessos"
 
 msgid "Throws the %s from the left hand, from where they stand: %d-%d damage, by their Aim. %d of %d throws left this battle; after the last the hand is empty until the battle is over (a spare can come out of the bag), and they are picked up after it."
 msgstr "Arremessa com a mão esquerda (%s), de onde está: %d-%d de dano, pela Pontaria. Restam %d de %d arremessos nesta batalha; depois do último a mão fica vazia até a batalha acabar (um reserva pode sair da bolsa), e são recolhidos depois dela."
+
+# Step 26a: the boars' other looks.
+msgid "Black boar"
+msgstr "Javali negro"
+
+msgid "Grizzled boar"
+msgstr "Javali grisalho"
+
+msgid "Red boar"
+msgstr "Javali ruivo"
+
+msgid "Black great boar"
+msgstr "Grande javali negro"
+
+msgid "White boar"
+msgstr "Javali branco"

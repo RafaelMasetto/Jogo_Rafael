@@ -1,0 +1,22 @@
+{
+	"idle": {
+		"frames": 6,
+		"time": 0.16
+	},
+	"walk": {
+		"frames": 6,
+		"time": 0.06
+	},
+	"hit": {
+		"frames": 6,
+		"time": 0.06
+	},
+	"attack": {
+		"frames": 6,
+		"time": 0.07
+	},
+	"death": {
+		"frames": 4,
+		"time": 0.1
+	}
+}

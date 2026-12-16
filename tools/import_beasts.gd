@@ -18,9 +18,11 @@ const LOOKS := {
 	"wolf_dire": "wolf_9_dire/east.png", "spider_spitting": "spider_5_spitting/gemini/east.png",
 	# The dire wolf's looks: standing figures cut from Gemini's animation sheets (tools/cut_beast_sheet.gd).
 	"wolf_dire_tawny": "wolf_10_dire_tawny/east.png", "wolf_dire_pale": "wolf_11_dire_pale/east.png",
-	# Step 26: the boars' first pictures (PixelLab Pixflux), standing in until their Gemini sheets are cut; then
-	# "<folder>/gemini/east.png" and the other looks (boar_black, boar_grizzled, boar_red, boar_great_black, boar_white).
-	"boar_brown": "boar_1_brown/east.png", "boar_great": "boar_5_great/east.png", "boar_razorback": "boar_7_razorback/east.png",
+	# Step 26: the boars, each standing as the first frame of its Gemini sheet (tools/cut_beast_sheet.gd); PixelLab's first
+	# pictures of the brown, great and razorback ones stay beside, in their folders' east.png.
+	"boar_brown": "boar_1_brown/gemini/east.png", "boar_black": "boar_2_black/east.png", "boar_grizzled": "boar_3_grizzled/east.png",
+	"boar_red": "boar_4_red/east.png", "boar_great": "boar_5_great/gemini/east.png", "boar_great_black": "boar_6_great_black/east.png",
+	"boar_razorback": "boar_7_razorback/gemini/east.png", "boar_white": "boar_8_white/east.png",
 }
 
 

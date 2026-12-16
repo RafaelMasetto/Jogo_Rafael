@@ -2077,7 +2077,7 @@ const FACTIONS := {
 			["draugr", "draugr_huscarl", "skeleton", "skeleton", "grave_javelineer", "skeleton_archer"],
 			["draugr_lord", "draugr", "draugr_reaver", "grave_legionary", "barrow_warden", "skeleton", "grave_javelineer", "skeleton_archer"],
 			["barrow_king", "draugr_champion", "draugr_reaver", "draugr_huscarl", "grave_legionary", "grave_legionary", "barrow_warden", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
-			["barrow_king", "draugr_lord", "draugr_champion", "draugr_champion", "draugr_reaver", "draugr_huscarl", "grave_legionary", "grave_legionary", "barrow_warden", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
+			["barrow_king", "draugr_lord", "draugr_champion", "draugr_champion", "draugr_reaver", "draugr", "grave_legionary", "grave_legionary", "barrow_warden", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
 		],
 	},
 	"wolves": {

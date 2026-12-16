@@ -64,8 +64,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   own four grades (small swords and two-handed polearms new), netters, snarers, poisoners and pole-hands, a trick in
   every gang. Worth a look in play: whether the nets and snares feel fair against a young company. **23h-6 is done too**
   (no new save version): every undead weapon line on its own four grades (long axes and pila new), javelineers, wardens,
-  huscarls and reavers. **Next**: the rest of 23h, the balance runs at every strength (code only), then the art for what
-  has none (Gemini and PixelLab: the owner's). Then 23e-4, a dire wolf alpha and a
+  huscarls and reavers. **23h's balance runs are done too**: only the legendary undead had grown harder (fixed); the
+  legendary goblins are the easiest late horde, and a level 5 company seldom beats strength 3 (both as before). Left of
+  23h: the art for what has none (Gemini and PixelLab: the owner's). **Next in code: 23e-5**, the late gear's prices
+  (23e-4 needs new creatures' art). Then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -285,6 +287,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23h: the balance runs at every strength** (2026-12-16, no new save version). The orcs, goblins and undead of
+  23h-4 to 23h-6 against the company each strength is meant for, 3 seeds a line, and the same seeds on the data from
+  before 23h-4 (in brackets):
+  - Strengths 1 and 2, a starting company: in the *Done* entries of 23h-4 to 23h-6 (as before).
+  - Level 5 against strength 3: orcs 0 of 3 (0), goblins 0 of 3 (1), the undead 0 of 3 (0).
+  - Level 8, eight people in gear two steps up, against the deadly: orcs 1 of 3, goblins 2 of 3, the undead 3 of 3 (23e-1
+    had 10 of 12).
+  - Level 11, the same, against the legendary: orcs 1 of 3 (1), goblins 3 of 3 (3), the undead 0 of 3 (2). The legendary
+    host had grown harder (a reaver and a huscarl, born higher, for two plain draugr): a plain draugr is back for the
+    huscarl, and it wins 2 of 3 again.
+  - Worth the owner's eye: a level 5 company against strength 3 seldom wins at any faction, as before 23h (18h's runs
+    had 8 of 24); and the legendary goblins are the easiest of the late hordes (3 of 3 both before and after).
 - **Step 23h-6: the undead of many kinds** (2026-12-16, no new save version; the owner, 2026-12-15: the undead "many
   kinds of units as well, that use different kinds of armor and weapons"). Pictures borrowed (tinted bearded axe,
   flanged mace, greatsword, barrow spear) until painted.
@@ -2686,7 +2700,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       - ~~**23h-5. Goblins of many kinds**~~ Done (see *Done*): shivs, daggers and small swords, polearms, bows and light throwing weapons;
         their wits: poison, nets and snares (the kits' skills and actions);
       - ~~**23h-6. The undead of many kinds**~~ Done (see *Done*): more kits, each with its own armor and weapons;
-      - then the balance runs at every strength, and the art (Gemini and PixelLab) for what has none.
+      - ~~then the balance runs at every strength~~ Done (see *Done*, 23h's balance), and the art (Gemini and PixelLab)
+        for what has none.
     - ~~**23g. A young company's world**~~ Done (see *Done*) (the owner, 2026-12-15: "Early companies should be really limited on what they
       actually can face. Small packs of early beasts only, really rabble like bandits, and then slowly build up"): at the
       campaign's start only small packs of beasts and rabble bandits near the company; orcs, goblins, the undead and the

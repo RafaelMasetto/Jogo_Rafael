@@ -55,7 +55,7 @@ const EARLY_EASY_TIERS := [0, 0, 1]
 const STAGE_BAND_TIERS := [[0, 1, 1, 2], [1, 2, 2, 3], [2, 3, 3, 4, 4, 5]]
 ## Step 23g: the day each faction's warbands start to roam (their lairs keep their garrisons till then, send no band out and
 ## take no contract against them); every faction from Hard times on, whether they come by the days or by Glory.
-const FACTION_OPEN_DAYS := {"bandits": 0.0, "wolves": 0.0, "boars": 0.0, "spiders": 6.0, "goblins": 12.0, "undead": 18.0, "orcs": 24.0}
+const FACTION_OPEN_DAYS := {"bandits": 0.0, "wolves": 0.0, "boars": 0.0, "spiders": 6.0, "ants": 6.0, "goblins": 12.0, "undead": 18.0, "orcs": 24.0}
 ## The warbands roaming when the world is made: rabble and small packs (step 23g; were up to Strong).
 const START_BAND_TIERS := [0, 0, 0, 0, 1, 1, 1]
 ## How many tiers a lair's garrison has grown over its kind's own in each stage.

@@ -3681,6 +3681,14 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 				target.queue_redraw()
 				_float_text(target, tr("Hamstrung!"), Color(0.95, 0.85, 0.5), 26.0)
 				hud.log_message(tr("%s is hamstrung: no moving on their next turn.") % whom)
+		"grip":  # step 29: a gold ant's jaws, as a stake
+			if target.heels:
+				_stands_firm(target)
+			elif not target.data.is_object():
+				target.rooted = true
+				target.queue_redraw()
+				_float_text(target, tr("Gripped!"), Color(0.95, 0.85, 0.5), 26.0)
+				hud.log_message(tr("%s is held fast in the jaws: no moving on their next turn.") % whom)
 		"net":  # step 18g-2
 			if target.heels:
 				_stands_firm(target)
@@ -3846,6 +3854,8 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Thrown at an enemy up to %d tiles away, in plain sight: no damage, but a hit keeps it from moving on its next turn, and until then everyone hits it %d%% more often. Once per battle.") % [GameData.NET_RANGE, GameData.NETTED_HIT]
 		"hamstring":  # step 23e: the beasts'
 			text = tr("A bite at the legs, for %d%% of the damage at %d%% less to hit: a hit keeps the target from moving on its next turn.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id)]
+		"lock_jaws":  # step 29: the gold ants'
+			text = tr("Jaws that close on a leg and hold it, for %d%% of the damage at %d%% less to hit: a hit keeps the target from moving on its next turn.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id)]
 		"drag_down":
 			text = tr("Jaws that drag the target down, at %d%% less to hit: a hit costs it %d AP on its next turn.") % [-action_hit(u, id), ap_lost(u, "sweep")]
 		"web":

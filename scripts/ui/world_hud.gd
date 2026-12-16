@@ -619,6 +619,11 @@ func show_lair_encounter(lair: Lair, bands_out: int) -> void:
 	_add_picture(PlacePictures.lair(lair), PLACE_PICTURE)
 	var title := UIStyle.label(lair.kind_name(), 32, UIStyle.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Step 29: what the lair is, and its hoard (the gold-ant hill's is three times a lair's).
+	title.tooltip_text = tr("A lair of the %s: its garrison guards it, and it sends warbands out until it is destroyed. Its hoard: %d gold on top of what the garrison carries (%d a strength, times %d for this kind of lair).") % [
+		GameData.faction_name(lair.faction()).to_lower(), Game.LAIR_HOARD * lair.tier * int(Lair.KINDS.get(lair.kind, {}).get("hoard", 1)),
+		Game.LAIR_HOARD, int(Lair.KINDS.get(lair.kind, {}).get("hoard", 1))]
+	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	_modal_box.add_child(title)
 	var out_text := ""
 	if bands_out == 1:

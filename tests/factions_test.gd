@@ -40,6 +40,7 @@ func _ready() -> void:
 	_test_orc_kinds()  # step 23h-4
 	_test_goblin_kinds()  # step 23h-5
 	_test_undead_kinds()  # step 23h-6
+	_test_ants()  # step 29
 	_test_named_pieces()
 	_test_late_beasts()
 	_test_beast_actions()
@@ -105,10 +106,11 @@ func _test_combatants() -> void:
 		if c.is_beast():
 			_check(c.gear("chest") == "" and c.gear("head") == "" and c.gear("left_hand") == "" and GameData.is_natural(c.gear("right_hand")),
 				"%s: a beast has fangs and wears nothing" % kit_id)
-			_check(info["art"].has(c.look_id) and ResourceLoader.exists(PixelArt.BEAST_DIR + c.look_id + ".png"),
-				"%s: has a beast look (%s)" % [kit_id, c.look_id])
+			_check(info["art"].has(c.look_id) and (ResourceLoader.exists(PixelArt.BEAST_DIR + c.look_id + ".png") or PixelArt.is_code_beast(c.look_id)),
+				"%s: has a beast look (%s)" % [kit_id, c.look_id])  # (step 29: or one drawn in code until painted)
 			_check(c.display_name == GameData.BEAST_LOOK_NAMES[c.look_id], "%s is named by its look (%s)" % [kit_id, c.display_name])
-			_check(is_equal_approx(PixelArt.pixel_scale(PixelArt.unit_texture(c, GameData.TEAM_ENEMY)), PixelArt.BEAST_SCALE),
+			var scale := float(PixelArt.SCALE) if PixelArt.is_code_beast(c.look_id) else PixelArt.BEAST_SCALE  # step 29: code drawings at theirs
+			_check(is_equal_approx(PixelArt.pixel_scale(PixelArt.unit_texture(c, GameData.TEAM_ENEMY)), scale),
 				"%s is drawn at the beasts' scale" % kit_id)
 			_check(c.total_armor() == int(info["natural_armor"]) + c.skill_mod("armor"), "%s: its hide is its armor (and its Thick hide, 23e)" % kit_id)
 	var skeleton := Combatant.create("skeleton", _rng, true)
@@ -867,6 +869,49 @@ func _test_goblin_kinds() -> void:
 	_check(kinds.size() >= 10, "many kinds of goblins in the gangs (%d)" % kinds.size())
 
 
+# ------------------------------------------------------------------ step 29: the gold ants
+
+func _test_ants() -> void:
+	# A beast brood, hunted, of the warm dry lands; its hill keeps three times a lair's gold.
+	_check(GameData.BEAST_FACTIONS.has("ants") and ContractTypes.BEASTS.has("ants"), "the gold ants are beasts, hunted")
+	_check(ContractTypes.party_types("ants", true) == ["hunt"], "a brood is a hunt contract")
+	var hill: Dictionary = Lair.KINDS["ant_hill"]
+	_check(hill["faction"] == "ants" and int(hill.get("hoard", 1)) == 3 and Lair.KIND_ORDER.has("ant_hill"), "the gold-ant hill keeps a big hoard")
+	_check(float(hill["regions"][WorldState.Region.DESERT]) > 1.0 and float(hill["regions"][WorldState.Region.NORTH]) < 1.0, "it likes the desert, not the north")
+	for tier in GameData.MAX_TIER + 1:
+		var army: Array = EnemyParty.create(1, tier, _rng, "ants").army
+		_check(army.size() >= 3 and army.all(func(k): return GameData.KITS[k]["race"] == "beast"), "a tier %d brood: beasts, %d of them" % [tier, army.size()])
+		_check(army.has("ant_queen") == (tier >= 3), "a tier %d brood %s a queen" % [tier, "has" if tier >= 3 else "has no"])
+	# Each kind: its jaws, its skills, and a figure drawn in code until painted.
+	var soldier := Combatant.create("ant_soldier", _seeded(4), true, "human", 2)
+	_check(soldier.is_beast() and soldier.action_ids().has("lock_jaws") and soldier.knows("thick_hide"), "a soldier's jaws lock on")
+	_check(GameData.ACTIONS["lock_jaws"]["on_hit"] == "grip", "Lock jaws grips")
+	var worker := Combatant.create("gold_ant", _seeded(4), true)
+	_check(worker.weapon()["ap"] == 3 and worker.knows("pack_hunter") and not worker.action_ids().has("lock_jaws"), "a worker bites quickly, in a swarm")
+	_check(Combatant.create("ant_queen", _seeded(4), true).knows("dies_hard"), "the queen dies hard")
+	for kit_id in ["gold_ant", "ant_soldier", "ant_queen"]:
+		for look in GameData.KITS[kit_id]["art"]:
+			_check(PixelArt.is_code_beast(look) and GameData.BEAST_LOOK_NAMES.has(look), "%s is drawn in code and named" % look)
+			var u := Combatant.create(kit_id, _seeded(5), true)
+			u.look_id = look
+			var tex := PixelArt.unit_texture(u, GameData.TEAM_ENEMY)
+			_check(tex != null and tex.get_width() >= 20, "%s has a figure (%d wide)" % [look, tex.get_width() if tex else 0])
+	var w := PixelArt.unit_texture(worker, GameData.TEAM_ENEMY).get_width()
+	var queen := Combatant.create("ant_queen", _seeded(4), true)
+	_check(PixelArt.unit_texture(queen, GameData.TEAM_ENEMY).get_width() > w, "the queen is bigger than a worker")
+	_check(PixelArt.lair_texture("ant_hill") != PixelArt.lair_texture("bandit_camp"), "the hill has its own map icon")
+	# They carry gold dust: a brood pays more than a wolf pack of the same strength.
+	var ants := 0
+	var wolves := 0
+	for k in GameData.FACTIONS["ants"]["tiers"][2]:
+		if k is String:
+			ants += int(GameData.KITS[k]["loot"])
+	for k in GameData.FACTIONS["wolves"]["tiers"][2]:
+		if k is String:
+			wolves += int(GameData.KITS[k]["loot"])
+	_check(ants > wolves, "a brood carries more gold than a pack (%d against %d)" % [ants, wolves])
+
+
 # ------------------------------------------------------------------ step 23h-6: the undead of many kinds
 
 func _test_undead_kinds() -> void:
@@ -918,6 +963,9 @@ func _test_late_beasts() -> void:
 		if GameData.KITS[kit_id].get("race", "") != "beast":
 			continue  # (the cargo wagon has a look, and no life)
 		for look in GameData.KITS[kit_id].get("art", []):
+			if PixelArt.is_code_beast(look):  # step 29: drawn in code, a still, until PixelLab and Gemini paint it
+				_check(PixelArt.beast_animations(look).is_empty(), "the %s stands still until it is painted" % look)
+				continue
 			if STILL_LOOKS.has(look):
 				_check(PixelArt.beast_animations(look).is_empty() and load(PixelArt.BEAST_DIR + look + ".png") != null,
 					"the %s stands as its still until its sheet is painted" % look)

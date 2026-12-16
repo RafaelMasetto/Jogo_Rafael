@@ -2418,7 +2418,7 @@ func start_lair_battle(lair: Lair) -> void:
 		"tier": lair.tier,
 		"terrain": "lair",
 		"climate": world.battle_climate(pos),
-		"loot": _roll_gold_loot(lair.garrison) + LAIR_HOARD * lair.tier,
+		"loot": _roll_gold_loot(lair.garrison) + LAIR_HOARD * lair.tier * int(Lair.KINDS.get(lair.kind, {}).get("hoard", 1)),  # step 29: the ant hill's gold
 		"battle_seed": rng.randi(),
 	}
 	_add_escort(pending_battle)

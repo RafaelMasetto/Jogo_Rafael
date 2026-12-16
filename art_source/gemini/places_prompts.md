@@ -307,7 +307,7 @@ Dunes, oasis city-states and buried tombs.
 > mail shirts on wooden stands, helmets on shelves, a grim old quartermaster at a table with a ledger, cold stone
 > walls, firelight and cold daylight mixing.
 
-## Warbands met on the road (7)
+## Warbands met on the road (8)
 
 Every picture: the warband in the road ahead, coming at the viewer or blocking the way, seen at about eye level,
 the menace clear.
@@ -371,7 +371,25 @@ the menace clear.
 > must not look like farm pigs (no pink skin, no curly tails, no round bellies), warthogs, a cartoon, or demon pigs
 > with fire or glowing eyes: wild, heavy, real animals, the most dangerous thing in the forest.
 
-## Lairs (7)
+**`encounter_ants`** (step 29, 2026-12-16; not painted yet: the window shows no picture until it is)
+> [the style above]
+>
+> A brood of giant gold ants pouring out of the sand across a dry caravan road in the hills of the south, seen from
+> the road at the height of a man's knee, at the white blinding hour just after noon, the sky bleached almost
+> colourless, the light flat and hard, short black shadows. In the middle of the band, coming straight at the
+> viewer with its front legs braced, a **gold-ant soldier as big as a large dog**: a heavy square head like a
+> helmet, dull near-black shell scratched like old armour, small red eyes, and **mandibles as long as a forearm,
+> hooked at the tips**, still clamped on a torn strip of leather and half a broken spear. Around and behind it a
+> dozen **workers, ants as big as foxes**, low and long, glossy amber-brown shells, tawny hairs at the joints, **gold
+> dust glinting in every seam**, streaming out of three fresh holes in a slope of pale yellow sand, their feelers
+> waving; one carries a gold nugget in its jaws, another drags a leather water skin. On the right, the reason they
+> came out: an overturned two-wheeled cart, its sacks split and **spilling glittering gold-bearing sand** onto the
+> road, a pickaxe and a sieve dropped beside it, and far off up the road two camels running away with their loads
+> bouncing, their drivers clinging on. Dry thorn bushes, a dead olive tree, heat shimmer over the sand, sweat-dark
+> dust. It must not look like spiders, beetles or scorpions, nor a cartoon, nor a cave: real ants made huge, in the
+> open, in the heat.
+
+## Lairs (8)
 
 Every picture: the lair seen from cover, a little above, at the moment the company is about to attack it.
 
@@ -428,6 +446,22 @@ Every picture: the lair seen from cover, a little above, at the moment the compa
 > sow's nest of broken branches and dry ferns under a holly bush, and the half-eaten carcass of a deer at the edge.
 > Grey-green moss, rotten leaves, pale mist, no sun: cold, still, and wrong. It must not look like a farmyard, a
 > pigsty, a swamp with water birds, or a pretty pond: a place the wood itself avoids.
+
+**`lair_ant_hill`** (step 29, 2026-12-16; not painted yet: the window shows no picture until it is)
+> [the style above]
+>
+> A gold-ant hill in a stony desert valley, seen from behind a boulder a little above, in the copper light of late
+> afternoon with long shadows stretching east. In the middle of the band, a **great cone of pale sand as high as a
+> house**, its sides streaked with **seams of glittering gold dust** where the ants have thrown up the spoil from
+> below, ringed at the foot by smaller heaps and a dozen dark tunnel mouths. Ant workers as big as foxes stream up
+> and down its sides in lines, glossy amber-brown, gold dust sparkling on their backs; two dog-sized soldiers with
+> huge hooked jaws stand guard at the largest tunnel. Half out of that tunnel, the **queen**: long and enormous,
+> her **swollen gaster banded in burnished gold and dark bronze like a great hooped cask**, dragging on the sand,
+> **two pairs of torn glassy wing stumps** on her back, gold dust falling from her as she moves. Around the hill,
+> what is left of the men who came for the gold: a **camel skeleton** half buried, sacks and leather buckets, a
+> broken ladder, a sun-bleached sieve, a gold-digger's straw hat, a dropped knife. Red rock walls, a few dusty
+> palm trees at the valley's end, a hawk circling. It must not look like a termite tower, a sandcastle, a spider
+> nest or a cave: a heap of riches that something huge is guarding.
 
 ## The end (1)
 

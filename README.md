@@ -145,15 +145,16 @@ or just open `project.godot` in an installed Godot 4.7.
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
 - **Warbands** roam and chase you if you get close. Hover over them to see who they are and how strong.
-  They belong to six factions: bandits, orcs, goblins, the undead, wolves and giant spiders (see *Enemies*).
-- **Lairs**: bandit camps, orc warcamps, goblin dens, undead barrows, wolf dens and spider nests. Each one holds
+  They belong to eight factions: bandits, orcs, goblins, the undead, wolves, giant spiders, wild boars and gold ants (see *Enemies*).
+- **Lairs**: bandit camps, orc warcamps, goblin dens, undead barrows, wolf dens, spider nests, boar wallows and gold-ant hills. Each one holds
   a **garrison** and sends out warbands of its faction, 1 or 2 at a time. Click a lair to attack it:
   - the battle is against the garrison, on a cramped battlefield full of rocks and trees;
   - destroying it wins its **hoard** (more gold the stronger it is) and it sends out no more warbands;
   - retreating leaves the survivors as its new garrison.
 
   Where they show up: goblins in hills and near mountains, barrows in the north and the snow, orc warcamps in
-  the east, spiders in forests, wolves in forests and snow. New lairs appear over time far from the settlements.
+  the east, spiders in forests, wolves in forests and snow, gold-ant hills in the South and the Desert (they keep three
+  times a lair's gold). New lairs appear over time far from the settlements.
   The *enemies* slider of the world setup sets how many there are. Hover over a lair to see its garrison.
 - **How many enemies:** before a fight the game never gives a number, only a word: *Few* (1–3), *Some* (4–8),
   *Many* (9–14), *Lots* (15–20), *Throngs* (21–30), *Hordes* (31–50) and *Legions* (more). It shows under each
@@ -891,6 +892,7 @@ and how many blows it holds (step 19e).
 | Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord; since step 23h-6 **grave javelineers** (pila in the left hand, a spare in the bag, then a sword) from the weakest hosts, **draugr huscarls** (a legion shield, mace, axe or sword) from strength 2, **draugr reavers** (a two-handed long axe that splits shields, level 3-4) and **barrow wardens** (skeletons with a two-handed rusted greatsword) from strength 3; **skeleton archers** from strong hosts on, **grave legionaries** (spear, legion shield and barrow mail); **draugr champions** (barrow greatsword and plate) and the **barrow king** (flanged mace or barrow greatsword, barrow plate, level 8-10) in the late ones | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
 | Wolves | wolves, the warg (pack leader); two or three **dire wolves** (huge, a crushing bite that finds the joints of plate: a fifth of it past the armor, level 7-9) in the deadly and legendary packs (steps 23d, 23e-2) | fast packs that surround you; **pack hunters** (+10 to hit beside a packmate); wolves **hamstring** (a weaker bite that keeps you from moving on your next turn), wargs **drag down** (a hit costs AP), dire wolves do both; wargs and dire wolves have a **thick hide** (+6 armor) and **tearing jaws** (a wound bleeds, below) |
 | Giant spiders | giant spiders, the broodmother (two in the late broods); three or four **spitting spiders** in the deadly and legendary broods (steps 23d, 23e-2): they **spit** acid from up to 4 tiles, which ignores 2 points of armor, and fly a glob of venom instead of an arrow, or a **blinding spit** (half the damage, and the target strikes less surely) | their fangs **pierce** armor and carry **venom** (a bite poisons: 2 Health at the start of each of the next two turns); giant spiders and broodmothers throw a **web** (no damage; the target cannot move on its next turn and is hit more often until then); the broodmother has a **thick hide** |
+| Gold ants | (step 29, the myrmekes of Herodotus) **gold ants** as big as foxes, many of them; **gold-ant soldiers** (dog-sized, a head like a helmet, level 3-5) from strength 1; the **gold-ant queen** (level 5-7, slow, a swollen gold-banded body) from very strong broods on, two in the legendary. Drawn in code until painted (`PixelArt.CODE_BEASTS`; `tools/code_beasts_sheet.gd` shows them beside a wolf) | quick bites (3 AP) in a swarm (**pack hunters**); hard shells (14 to 24 armor); soldiers and the queen **Lock jaws** (70% of the damage at 5% less to hit; a hit holds the target: no moving on its next turn, as a stake); soldiers and the queen have a **thick hide**, the queen **dies hard**. They carry **gold dust** (more gold than a pack of the same strength), and their **gold-ant hill** (the South and the Desert, open ground and hills) keeps **three times** a lair's hoard. A brood is a beast hunt; they roam from day 6 |
 | Wild boars | wild boars, the **great boar** (the sounder's leader, from strong sounders on); two or three **razorbacks** (huge, razor tusks that send a fifth of the blow past the armor, level 7-9) in the deadly and legendary sounders (step 26) | slower than wolves and harder to kill; they **gore** with their tusks (cutting) and **charge**: the turn's first attack does 1 more damage for each tile run before it, up to +4 (*Headlong charge*, the centaur's rule); **Bowl over** (70% of the damage, and the target knocked off balance: AP off its next turn, as the Sweep); the great boar and the razorback have a **thick hide** and **die hard** (once a battle, a blow that would kill them leaves them 1 Health); the razorback's tusks make wounds **bleed** (*Ripping tusks*, as Tearing jaws). They live in **boar wallows** (forests first; more in the Heartlands, the West and the South), and a sounder is a beast hunt |
 
 - Orcs, goblins and the undead drop their weapons as loot (never sold in markets): orc cleaver and axe,
@@ -1536,6 +1538,8 @@ tools/cut_beast_sheet.gd       cuts a beast's Gemini animation sheet (6x5 frames
                               the beast importers read (step 23d, the dire wolf)
 tools/cut_ui_frames.gd        cuts the interface's five Gemini pictures into assets/ui/frames/: white taken out,
                               cropped, shrunk (Lanczos, kept painted) to the size they are drawn at
+tools/code_beasts_sheet.gd    step 29: every beast drawn in code (PixelArt.CODE_BEASTS) beside a grey wolf, each at its
+                              battle scale, into a PNG: `-- OUT.png`
 tools/loot_stats.gd           step 23e-5: what a won battle leaves on average, by faction and strength (gold, items as
                               sold worn, the late pieces among them and what they would cost to buy); `-- --rolls=100
                               --tiers=4,5 --factions=orcs` (about 4 minutes for all four factions at 100 rolls)
@@ -1817,7 +1821,8 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   is also used mirrored, and each sits a few pixels off the grid. Hills and mountains go under the roads,
   forests over them: a road through the woods vanishes under the trees.
 - **Icons**: `<kind>.png` for settlements (`village`, `town`, `city`, `castle`) and the seven lairs (`bandit_camp`,
-  `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`, `boar_wallow`). Settlements outside the Heartlands look
+  `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`, `boar_wallow`; the `ant_hill` has none yet and
+  is drawn in code, `PixelArt.LAIR_DRAWINGS`). Settlements outside the Heartlands look
   up `<kind>_<region>.png` first (`town_north`, `castle_desert`...): Norse, Celtic, Slavic, Greco-Roman and desert
   looks, by `WorldState.Region`. Castle banners are kept in four
   marker colours (bright red, deep red, bright yellow, deep yellow; snapped with `--banner`), which
@@ -1830,7 +1835,7 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   a line, with their posts between them. A track sharing a crossing with a road adds no second bridge. A ford's
   stepping stones lie square across the river's flow.
 - **Tokens**: `token_company.png` and `token_<faction>.png` (`bandits`, `orcs`, `goblins`, `undead`, `wolves`,
-  `spiders`, `boars`): the company and each warband shown as a small group, facing right, trimmed to their drawn pixels so
+  `spiders`, `boars`; the gold ants' is not painted yet): the company and each warband shown as a small group, facing right, trimmed to their drawn pixels so
   they stand on their ring, and drawn one-to-one (`MapToken.native`). Without one, a token shows its leader's battle
   figure.
 - **Battlefields**: the battle grid uses the same ground, drawn on the same shifted grid, at 2 screen pixels per art
@@ -1976,8 +1981,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--open-menu=encounter[:FACTION]`, `lair[:KIND]`, `game_over`: with `--new-game`, opens the window of the first
-  warband (of that faction: `bandits`, `orcs`, `goblins`, `undead`, `wolves`, `spiders`, `boars`) or lair (of that kind:
-  `bandit_camp`, `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`, `boar_wallow`) on the map, or one made
+  warband (of that faction: `bandits`, `orcs`, `goblins`, `undead`, `wolves`, `spiders`, `boars`, `ants`) or lair (of that kind:
+  `bandit_camp`, `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`, `boar_wallow`, `ant_hill`) on the map, or one made
   up for the picture if the map has none; `game_over` the company's end window. For screenshots of the places'
   pictures: `-- --new-game --open-menu=encounter:wolves`
 - `--event=ID`: with `--new-game`, opens that event on the map at once (`town_fair`, `road_man_in_ditch`...: the ids in

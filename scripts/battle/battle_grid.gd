@@ -143,8 +143,15 @@ static func field_set(kind: String, faction: String = "") -> String:
 		"forest", "hills", "settlement":
 			return kind
 		"lair":
-			return "lair_" + faction if faction != "" else ""
+			if faction == "":
+				return ""
+			return str(BORROWED_LAIR_SETS.get(faction, "lair_" + faction))
 	return ""
+
+
+## Step 29: a lair whose leavings are not drawn yet borrows another's (the gold-ant hill the wolf den's bones, the dead
+## gold-diggers' and their camels') until PixelLab draws its own set.
+const BORROWED_LAIR_SETS := {"ants": "lair_wolves"}
 
 
 ## Scatters the pieces over this field, from "seed" alone (same seed, same pieces): road pieces along the road,

@@ -49,7 +49,7 @@ const BY_SETTLEMENT := {
 
 ## Factions whose bands are beasts (hunted, never paid off as warbands), that have a named chief
 ## (bounties), that steal and that take captives.
-const BEASTS := ["wolves", "spiders", "boars"]  # step 26: the boars
+const BEASTS := ["wolves", "spiders", "boars", "ants"]  # step 26: the boars; step 29: the gold ants
 const CHIEFS := ["bandits", "orcs", "goblins"]
 const THIEVES := ["bandits", "orcs", "goblins"]
 const SLAVERS := ["bandits", "orcs", "goblins"]

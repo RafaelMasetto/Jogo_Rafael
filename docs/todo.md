@@ -67,8 +67,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   huscarls and reavers. **23h's balance runs are done too**: only the legendary undead had grown harder (fixed); the
   legendary goblins are the easiest late horde, and a level 5 company seldom beats strength 3 (both as before). Left of
   23h: the art for what has none (Gemini and PixelLab: the owner's). **23e-5 is measured** (`tools/loot_stats.gd`): the
-  prices are kept, the numbers and the levers in *Done* for the owner to judge in play. **Next in code**: the owner's
-  pick (23e-4 needs new creatures' art; step 28's rule-based negotiation table, 28a-c, is code only). Then 23e-4, a dire wolf alpha and a
+  prices are kept, the numbers and the levers in *Done* for the owner to judge in play. **Step 29, the gold ants**
+  (2026-12-16, the owner: a new creature drawn in code until its art comes): **29a is done**, the ants are in the game,
+  drawn in code; **29b, their art, is the owner's** (the prompts are written: the design sheet's lines, the two place
+  pictures; PixelLab's first sprites next). **Next in code**: the owner's pick (another creature drawn in code the same
+  way; 23e-4 needs new creatures' art; step 28's rule-based negotiation table, 28a-c, is code only). Then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -288,6 +291,33 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 29a: the gold ants in the game, drawn in code** (2026-12-16, no new save version; the owner: a new creature
+  drawn in code like the centaur until its art comes; Claude's pick, the research's second suggestion).
+  - Three kits, all beasts: the **gold ant** (`gold_ant`, level 1-2, as big as a fox: 20-26 Health, 14 armor of shell,
+    quick Mandibles at 3 AP, Pack hunter; two looks, gold and red), the **gold-ant soldier** (`ant_soldier`, 3-5, dog-sized:
+    Soldier's mandibles and **Lock jaws**, Pack hunter, Thick hide) and the **gold-ant queen** (`ant_queen`, 5-7, slow and
+    huge: Queen's mandibles that ignore 1 point of armor, Lock jaws, Thick hide, Dies hard).
+  - **Lock jaws**: 70% of the damage at 5% less to hit, cooldown 2; a hit **grips** (the stake's rule: no moving on the
+    next turn; Heels in the mud holds; the AI weighs it as a stake). Its icon borrowed (Hamstring's).
+  - The **ants** faction (a brood: workers, soldiers from strength 1, a queen from strength 3, two in the legendary), a
+    beast hunt, roaming from day 6; the **gold-ant hill** (the South and the Desert, open ground and hills, almost never
+    the North or the West), whose **hoard is three times** a lair's (`Lair.KINDS` "hoard"). They carry gold dust: a brood
+    leaves more gold than a pack of the same strength.
+  - **Drawn in code** until painted (`PixelArt.CODE_BEASTS`, `is_code_beast`): side-on ants at the code figures' scale (a
+    worker about 80 pixels wide on screen, a wolf 94, the queen 140), the hill's map icon too (`LAIR_DRAWINGS`); the map
+    token is the soldier's figure, as for any faction without a token. A painted picture in `assets/units/beasts/` takes
+    over by itself. `tools/code_beasts_sheet.gd` draws them beside a wolf. The hill's battlefield borrows the wolf den's
+    leavings, its bones and tufts (`BattleGrid.BORROWED_LAIR_SETS`), until PixelLab draws its own.
+  - A lair window's title now has its tooltip: what a lair is, and its hoard in gold (the audit caught "Gold-ant hill",
+    which names a term).
+  - The art written for the owner: the three creatures' lines in the design sheet (*The creatures*), and the prompts of
+    `encounter_ants` and `lair_ant_hill` (`places_prompts.md`; their windows show no picture until painted).
+  - Tests: the factions test (the brood at every strength, the queen from strength 3, the kits' jaws and skills, Lock
+    jaws' grip, the figures drawn in code and named, the queen bigger than a worker, the hill's icon and hoard, more gold
+    than a pack; the beasts' checks now let a code drawing stand for a picture); the world test (44 places, the ants' two
+    waiting).
+  - Balance (a starting company, 3 seeds): strength 0 and 1 win 3 of 3, strength 2 1 of 3 (the boars, when they came, 1
+    of 4 at strength 2); the soldiers lock their jaws about once a battle.
 - **Step 23e-5: the late gear's prices, measured** (2026-12-16, no change to the game; no new save version). A tool,
   `tools/loot_stats.gd`, builds warbands the way a battle does and adds up what a won battle leaves on average (100 a
   line; gold, items sold worn at a plain market, the late pieces among them):
@@ -2840,3 +2870,14 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - **28d.** The model inside the game (NobodyWho), if the owner keeps it after 28c: the labeller swapped in, its download,
       the Options switch;
     - **28e.** The art: the table and the bags, the parchment (Gemini prompts for the owner).
+29. **The gold ants** (the owner, 2026-12-16: "take another beast/creature and start adding them into the game", drawn in
+    code as placeholders "until we get their art"; Claude's pick from `docs/creature_research.md`, its second suggestion:
+    the myrmekes of Herodotus, South and Desert, a brood with gold in the nest). Parts:
+    - ~~**29a. The ants in the game, drawn in code**~~ Done (see *Done*);
+    - **29b. Their art** (the owner's): the three figures' first sprites (PixelLab: a worker in two looks, the soldier,
+      the queen; the design sheet's lines in `art_source/gemini/event_pictures_prompts.md`, *The creatures*), then their
+      Gemini sheets (`beast_sprites_prompts.md`: to write when the sprites are in); the map token and the hill's icon
+      (PixelLab); the two place pictures, `encounter_ants` and `lair_ant_hill` (`places_prompts.md`, written). As each
+      lands, the code drawing steps aside by itself (`PixelArt.is_code_beast`, a picture in `assets/units/beasts/`).
+      The art rule asks four looks for a monster: two more worker looks (and a second soldier) when painting.
+    - **29c. Balance** in play: a brood against a young company (strength 0 and 1 from day 6), the soldiers' grip.

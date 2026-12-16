@@ -626,6 +626,8 @@ const SPIT := [
 static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	if c.look_id != "" and ResourceLoader.exists(BEAST_DIR + c.look_id + ".png"):
 		return _beast_art(c.look_id)
+	if is_code_beast(c.look_id):  # step 29: drawn here until painted
+		return _code_beast_art(c.look_id)
 	var doll := Paperdoll.texture(c)
 	if doll != null:
 		return doll
@@ -722,6 +724,94 @@ static func unit_animations(c: Combatant, _team: int) -> Dictionary:
 	if c.look_id != "":
 		return beast_animations(c.look_id)
 	return Paperdoll.animations(c)
+
+
+## Step 29: beasts with no picture yet, drawn here until PixelLab and Gemini paint them (the owner, 2026-12-16: "draw them
+## by code for now, much like the centaur, as placeholders"). Facing right, drawn at the code figures' SCALE: a worker
+## is fox-sized beside a wolf, the queen a third bigger. b body, B its shade, h gold dust on the shell, o gold bands,
+## l legs and feelers, m mandibles, e eye, w wings.
+const CODE_BEASTS := {
+	"ant_gold": {"rows": "ant_worker", "pal": {"b": "8a5a1e", "B": "5a3a12", "h": "d9a441", "l": "3a2510", "m": "c9973a", "e": "1b1420"}},
+	"ant_red": {"rows": "ant_worker", "pal": {"b": "8e3a22", "B": "5e2414", "h": "c9873a", "l": "2e1a10", "m": "b98a3a", "e": "1b1420"}},
+	"ant_soldier": {"rows": "ant_soldier", "pal": {"b": "3a302a", "B": "221c18", "h": "b88a2e", "l": "1e1814", "m": "d9b45a", "e": "c8302a"}},
+	"ant_queen": {"rows": "ant_queen", "pal": {"b": "6b4a1f", "B": "432c10", "h": "f0c75a", "o": "e8b23a", "l": "2e1e0c", "m": "e0b850",
+		"e": "1b1420", "w": "d8e4f08c"}},
+}
+const CODE_BEAST_ROWS := {
+	"ant_worker": [
+		"...............l..l.",
+		"..............l..l..",
+		"..............bbbb..",
+		"..hhhh.......bbbbbb.",
+		".hbbbbh..hhh.bbebbbm",
+		"hbbbbbbBbbbbbbbbbbmm",
+		"BbbbbbbB.BbbB.BbbB.m",
+		".BBBBB...lBl.l......",
+		"........l.l..l......",
+		".......l..l...l.....",
+		"......l...l....l....",
+		".....l....l.....l...",
+	],
+	"ant_soldier": [
+		"...................l..l...",
+		"..................l..l....",
+		"................hbbbbh....",
+		"...hhhhh.......bbbbbbbb...",
+		"..hbbbbbh.....bbbbbebbb...",
+		".hbbbbbbbh.hhhbbbbbbbbbmm.",
+		"hbbbbbbbbbBbbbbBbbbbbbBmmm",
+		"bbbbbbbbbbBbbbbbBbbbbbB..m",
+		"BbbbbbbbbB.BbbbB.BBBBB.mm.",
+		".BBBBBBBB...lBl.l.........",
+		"...........l..l..l........",
+		"..........l...l...l.......",
+		".........l....l....l......",
+		"........l.....l.....l.....",
+		"........l.....l.....l.....",
+	],
+	"ant_queen": [
+		".............................l.l..",
+		"............................l.l...",
+		".................ww........bbbb...",
+		"................wwww......bbbbbb..",
+		"....hhhhhh.....wwwww.....bbbebbbm.",
+		"..hhbbbbbbhh....www.hh..bbbbbbbmm.",
+		".hbbbbbbbbbbh..hhbbbbh.bbbbbbbbm..",
+		"hboooooooooobh.bbbbbbbBbbbbbbB....",
+		"bbbbbbbbbbbbbbBbbbbbbbBBBBBBB.....",
+		"boooooooooooobBbbbbbbB............",
+		"bbbbbbbbbbbbbbB.BbbbB.............",
+		"Boooooooooooob..lBl.l.............",
+		".BbbbbbbbbbbB..l..l..l............",
+		"..BBBBBBBBBB..l...l...l...........",
+		"............l....l....l...........",
+		"...........l.....l.....l..........",
+		"..........l......l......l.........",
+		"..........l......l......l.........",
+	],
+}
+
+
+## Step 29: is this look drawn here (no picture of its own yet)?
+static func is_code_beast(look_id: String) -> bool:
+	return CODE_BEASTS.has(look_id) and not ResourceLoader.exists(BEAST_DIR + look_id + ".png")
+
+
+static func _code_beast_art(look_id: String) -> Texture2D:
+	var key := "code_beast|" + look_id
+	if not _cache.has(key):
+		var info: Dictionary = CODE_BEASTS[look_id]
+		var rows: Array = CODE_BEAST_ROWS[info["rows"]]
+		var pal := {}
+		for ch in info["pal"]:
+			pal[ch] = Color(str(info["pal"][ch]))
+		var width := 0
+		for r in rows:
+			width = maxi(width, str(r).length())
+		var img := _draw_layers([rows], pal, Vector2i(width + 2, rows.size() + 2))  # room for the outline
+		_add_outline(img)
+		_cache[key] = ImageTexture.create_from_image(img)
+	return _cache[key]
 
 
 static func _beast_art(look_id: String) -> Texture2D:
@@ -1185,12 +1275,24 @@ const LAIR_DRAWINGS := {
 		"..x.....x....x..",
 		".x......x.....x.",
 	],
+	# Step 29: the gold ants' hill, a mound of pale sand with a dark mouth and gold glinting in the spoil.
+	"ant_hill": [
+		"................",
+		"......aaa.......",
+		".....aaoaa......",
+		"....aaaaaaa.....",
+		"...aaAddAaoa....",
+		"..aaoAdddAaaa...",
+		".aaaaAdddAaaaa..",
+		"aoaAAAAAAAAaaoa.",
+		"AAAAAAAAAAAAAAAA",
+	],
 }
 const LAIR_PALETTE := {
 	"t": Color("a87a4a"), "T": Color("7a5530"), "r": Color("b03a2a"), "f": Color("f0b030"), "F": Color("e05a20"),
 	"w": Color("8a5a32"), "W": Color("5e3c22"), "g": Color("5f8f40"), "G": Color("3f6a30"), "s": Color("8a8a86"),
 	"S": Color("5e5e5c"), "d": Color("1b1420"), "b": Color("e8e0c8"), "x": Color("e8e8f0"), "k": Color("2a2228"),
-	"y": Color("b8c040"),
+	"y": Color("b8c040"), "a": Color("d2ad66"), "A": Color("9c7a3e"), "o": Color("f2cf4a"),
 }
 
 

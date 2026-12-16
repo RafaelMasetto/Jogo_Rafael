@@ -12733,3 +12733,76 @@ msgstr "Saqueadores Draugr"
 
 msgid "Went raiding in life with a long axe, and was buried with it. Splits shields and the men behind them."
 msgstr "Saqueava em vida com um machado longo, e foi enterrado com ele. Racha escudos e os homens atrás deles."
+
+# Step 29: the gold ants.
+msgid "Gold ant"
+msgstr "Formiga-de-ouro"
+
+msgid "Gold ants"
+msgstr "Formigas-de-ouro"
+
+msgid "An ant as big as a fox, its shell dusted with the gold it digs. Alone it is a nuisance; they are never alone."
+msgstr "Uma formiga do tamanho de uma raposa, a carapaça polvilhada do ouro que escava. Sozinha é um incômodo; nunca estão sozinhas."
+
+msgid "Gold-ant soldier"
+msgstr "Formiga-de-ouro soldado"
+
+msgid "Gold-ant soldiers"
+msgstr "Formigas-de-ouro soldados"
+
+msgid "A dog-sized ant with a head like a helmet and jaws as long as a forearm. What it bites, it holds."
+msgstr "Uma formiga do tamanho de um cão, com a cabeça como um elmo e mandíbulas do comprimento de um antebraço. O que morde, segura."
+
+msgid "Gold-ant queen"
+msgstr "Rainha formiga-de-ouro"
+
+msgid "Gold-ant queens"
+msgstr "Rainhas formiga-de-ouro"
+
+msgid "Bloated with eggs and gilded with a lifetime of gold dust, she leaves the hill only when it is threatened. Then the whole brood fights."
+msgstr "Inchada de ovos e dourada por uma vida de pó de ouro, só deixa o formigueiro quando ele é ameaçado. Então a ninhada inteira luta."
+
+msgid "Red gold ant"
+msgstr "Formiga-de-ouro ruiva"
+
+msgid "Mandibles"
+msgstr "Mandíbulas"
+
+msgid "Small, quick jaws like shears: three bites a turn standing still."
+msgstr "Mandíbulas pequenas e rápidas como tesouras: três mordidas por turno sem sair do lugar."
+
+msgid "Soldier's mandibles"
+msgstr "Mandíbulas de soldado"
+
+msgid "Jaws as long as a forearm, hooked at the tips, that close and do not let go."
+msgstr "Mandíbulas do comprimento de um antebraço, em gancho nas pontas, que se fecham e não soltam."
+
+msgid "Queen's mandibles"
+msgstr "Mandíbulas da rainha"
+
+msgid "Great jaws crusted with gold dust, that shear through mail. Ignores 1 point of armor."
+msgstr "Grandes mandíbulas incrustadas de pó de ouro, que cortam a malha. Ignora 1 ponto de armadura."
+
+msgid "Lock jaws"
+msgstr "Travar mandíbulas"
+
+msgid "Lock"
+msgstr "Travar"
+
+msgid "Gripped!"
+msgstr "Preso!"
+
+msgid "%s is held fast in the jaws: no moving on their next turn."
+msgstr "%s está preso nas mandíbulas: sem se mover no próximo turno."
+
+msgid "Jaws that close on a leg and hold it, for %d%% of the damage at %d%% less to hit: a hit keeps the target from moving on its next turn."
+msgstr "Mandíbulas que se fecham numa perna e a seguram, com %d%% do dano e %d%% a menos de acerto: um acerto impede o alvo de se mover no próximo turno."
+
+msgid "A brood of gold ants"
+msgstr "Uma ninhada de formigas-de-ouro"
+
+msgid "Gold-ant hill"
+msgstr "Formigueiro de ouro"
+
+msgid "A lair of the %s: its garrison guards it, and it sends warbands out until it is destroyed. Its hoard: %d gold on top of what the garrison carries (%d a strength, times %d for this kind of lair)."
+msgstr "Um covil de %s: sua guarnição o guarda, e ele manda bandos para fora até ser destruído. Seu tesouro: %d de ouro além do que a guarnição carrega (%d por força, vezes %d para este tipo de covil)."

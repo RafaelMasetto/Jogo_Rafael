@@ -30,8 +30,13 @@ const KINDS := {
 		"terrain": {WorldState.Terrain.FOREST: 3.0, WorldState.Terrain.GRASS: 1.0, WorldState.Terrain.HILLS: 0.8},
 		"climate": {WorldState.Climate.SNOW: 0.3, WorldState.Climate.DESERT: 0.1},
 		"regions": {WorldState.Region.HEARTLANDS: 1.5, WorldState.Region.WEST: 1.3, WorldState.Region.SOUTH: 1.3}},
+	# Step 29: the gold ants' hill, in the warm dry lands; "hoard": times the usual gold a lair keeps (Game.LAIR_HOARD).
+	"ant_hill": {"name": "Gold-ant hill", "faction": "ants", "tier": 2, "max_bands": 2, "hoard": 3,
+		"terrain": {WorldState.Terrain.GRASS: 2.0, WorldState.Terrain.HILLS: 2.0, WorldState.Terrain.FOREST: 0.3},
+		"climate": {WorldState.Climate.DESERT: 4.0, WorldState.Climate.SNOW: 0.05},
+		"regions": {WorldState.Region.SOUTH: 3.0, WorldState.Region.DESERT: 4.0, WorldState.Region.NORTH: 0.1, WorldState.Region.WEST: 0.2}},
 }
-const KIND_ORDER := ["bandit_camp", "orc_warcamp", "goblin_den", "undead_barrow", "wolf_den", "spider_nest", "boar_wallow"]
+const KIND_ORDER := ["bandit_camp", "orc_warcamp", "goblin_den", "undead_barrow", "wolf_den", "spider_nest", "boar_wallow", "ant_hill"]
 ## Days between two warbands leaving the same lair.
 const SPAWN_DAYS := Vector2(4.0, 7.0)
 

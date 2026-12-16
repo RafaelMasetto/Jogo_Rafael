@@ -110,7 +110,7 @@ func _test_place_pictures() -> void:
 		names["encounter_" + faction] = true
 	for kind in Lair.KINDS:
 		names["lair_" + kind] = true
-	_check(names.size() == 42, "42 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two
+	_check(names.size() == 44, "44 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
 	var painted := 0
 	for file in DirAccess.get_files_at(PlacePictures.DIR):
 		if not file.ends_with(".jpg"):
@@ -121,7 +121,9 @@ func _test_place_pictures() -> void:
 		var tex: Texture2D = load(PlacePictures.path(picture)) if PlacePictures.path(picture) != "" else null
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
-	_check(painted == names.size(), "every place has its painted picture (%d of %d)" % [painted, names.size()])  # step 26a: the boars' too
+	# Step 29: the gold ants' two are prompted (places_prompts.md), not painted yet; their windows show no picture meanwhile.
+	var unpainted := ["encounter_ants", "lair_ant_hill"].filter(func(p): return PlacePictures.path(p) == "")
+	_check(painted + unpainted.size() == names.size(), "every place has its painted picture (%d of %d; waiting: %s)" % [painted, names.size(), unpainted])
 	# The events' pictures (15f): each named after an event, a 3:1 strip.
 	var event_pictures := 0
 	for file in DirAccess.get_files_at(PlacePictures.EVENT_DIR):

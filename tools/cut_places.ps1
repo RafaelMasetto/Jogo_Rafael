@@ -17,6 +17,7 @@ $Centers = @{
     city_heartlands = 0.45; town_heartlands = 0.45
     encounter_orcs = 0.42; lair_orc_warcamp = 0.44
     town_desert = 0.42; castle_desert = 0.42; game_over = 0.45
+    lair_boar_wallow = 0.41; encounter_boars = 0.47  # step 26: the razorback's ridge and the great boar's crest whole
     # events
     tavern_bully = 0.42; battle_dying_enemy = 0.6; battle_trophy_banner = 0.46; battle_widow_son = 0.38
     road_gallows_crow = 0.39; town_plague_gates = 0.43; battle_banshee = 0.37; road_leshy = 0.38

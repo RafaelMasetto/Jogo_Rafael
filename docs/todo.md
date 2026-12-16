@@ -62,9 +62,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
   kits, actions, skills, the sounders; the todo's step 26), their design-sheet lines and three first pictures from
   PixelLab are done. **26b is done too** (no new save version): the boars are in the game. **Their eight Gemini sheets
-  are painted and in** (2026-12-16): every look trots, charges, gores, flinches and dies. **Left of 26a: the two place
-  pictures** (`places_prompts.md`, `encounter_boars` and `lair_boar_wallow`) and a battlefield pack of the wallow's own
-  (PixelLab). **26c is done too** (the balance: a little harder than the
+  are painted and in** (2026-12-16): every look trots, charges, gores, flinches and dies. The two place pictures are painted
+  and in too (the owner, 2026-12-16). **Left of 26a: only a battlefield pack of the wallow's own** (PixelLab, 10 generations,
+  after 2027-01-07). **26c is done too** (the balance: a little harder than the
   wolves, by design). Worth a look in play: a sounder's charge against a line; the boars' size on the board. Worth a look in play: a legendary pack's bleeding;
   whether Hamstring is used (the AI picked it once in 12 battles). Worth a look in
   play: the dire wolves' size on the board; how hard the spitting spiders' acid bites. Worth a look in play: the new look at 1366x768 and in a 1080p
@@ -270,6 +270,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 26a (part): the boars' place pictures** (2026-12-16, no new save version). The owner painted `encounter_boars`
+  (the great boar, its mud-and-resin plates, charging out of the wood with its sounder) and `lair_boar_wallow` (the
+  razorback over the wallow, boars sunk in the mud, a half-eaten deer) from `places_prompts.md`; cut by
+  `tools/cut_places.ps1` into 3:1 strips (centred at 0.47 and 0.41, so the crest and the blade ridge stay whole). The
+  encounter and lair windows show them. Tests: the world test (every one of the 42 places has its picture).
 - **Step 26a (part): the boars animated from Gemini** (2026-12-16, no new save version). The eight sheets of
   `art_source/gemini/beast_sprites_prompts.md` (*The boars*), painted in the owner's personal account (the other two at their
   image limit), every one kept at the first try (the first chat answered with text; asked again in a new chat, it painted):
@@ -2646,8 +2651,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     Parts:
     - **26a. The look**: ~~the design-sheet lines and the three first pictures (PixelLab, Pixflux from text, 1 generation
       each)~~ done 2026-12-15 (`art_source/pixellab/beasts/boar_1_brown`, `boar_5_great`, `boar_7_razorback`; their refs in
-      `art_source/gemini/beasts/refs/`); ~~the eight Gemini sheets~~ done 2026-12-16 (see *Done*). Left: the two place pictures (`art_source/gemini/places_prompts.md`,
-      `encounter_boars`, `lair_boar_wallow`); a battlefield pack of the wallow's own (PixelLab, 10 generations);
+      `art_source/gemini/beasts/refs/`); ~~the eight Gemini sheets~~ done 2026-12-16 (see *Done*). ~~the two place pictures~~ done 2026-12-16 (the owner
+      painted them). Left: a battlefield pack of the wallow's own (PixelLab, 10 generations);
     - ~~**26b. The game**~~ Done (see *Done*): kits, tusks, actions, skills, the sounders, the wallow, the hunts, the map
       icon and token;
     - ~~**26c. Balance**~~ Done (see *Done*): a strength harder than the wolves at first; less Health and armor, and Bowl

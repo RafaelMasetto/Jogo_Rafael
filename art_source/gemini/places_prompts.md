@@ -353,7 +353,7 @@ the menace clear.
 > broodmother behind them, thick grey webs strung between the trunks, a wrapped body hanging in the webs, gloom,
 > cold green-grey light.
 
-**`encounter_boars`** (step 26, 2026-12-15; not painted yet)
+**`encounter_boars`** (step 26, 2026-12-15; painted by the owner 2026-12-16)
 > [the style above]
 >
 > A sounder of wild boars bursting out of a beech and oak wood across a muddy forest track, seen from the track at
@@ -412,7 +412,7 @@ Every picture: the lair seen from cover, a little above, at the moment the compa
 > A giant spider nest in a dead forest: thick grey webs covering the trees like sheets, wrapped bodies hanging
 > from them, egg sacs, a dark hole in the ground at the centre, gloom, cold green-grey light.
 
-**`lair_boar_wallow`** (step 26, 2026-12-15; not painted yet)
+**`lair_boar_wallow`** (step 26, 2026-12-15; painted by the owner 2026-12-16)
 > [the style above]
 >
 > A boar wallow in the heart of an old oak wood, seen from behind a fallen trunk a little above, at the still grey

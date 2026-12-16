@@ -121,9 +121,7 @@ func _test_place_pictures() -> void:
 		var tex: Texture2D = load(PlacePictures.path(picture)) if PlacePictures.path(picture) != "" else null
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
-	# Step 26: the boars' encounter and wallow are not painted yet (places_prompts.md); take each out when it is.
-	var waiting := ["encounter_boars", "lair_boar_wallow"].filter(func(p): return PlacePictures.path(p) == "")
-	_check(painted + waiting.size() == names.size(), "every place has its painted picture, but the boars' (%d of %d, %s waiting)" % [painted, names.size(), waiting])
+	_check(painted == names.size(), "every place has its painted picture (%d of %d)" % [painted, names.size()])  # step 26a: the boars' too
 	# The events' pictures (15f): each named after an event, a 3:1 strip.
 	var event_pictures := 0
 	for file in DirAccess.get_files_at(PlacePictures.EVENT_DIR):

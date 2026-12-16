@@ -22,3 +22,4 @@ art_source/pixellab/**/*.zip
 tools/llm_spike/addons/
 tools/llm_spike/models/
 tools/llm_spike/.godot/
+tools/llm_spike/*.log

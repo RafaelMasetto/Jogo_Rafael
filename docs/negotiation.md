@@ -132,3 +132,23 @@ What it means (Claude's reading, for the owner to decide):
   reads the player's line and speaks for the giver.
 - Size: the plugin's Windows library is 145 MB, a 4B model 2.5 GB: an optional download, not part of the game's. Memory:
   about 3 GB of RAM (or of the graphics card) while negotiating.
+
+### For the home PC: the speed test on a graphics card
+
+What is still unknown is the speed on a proper graphics card. On the home PC, from the project's folder:
+
+1. The plugin: download
+   https://github.com/nobodywho-ooo/nobodywho/releases/download/nobodywho-godot-v14.0.0/nobodywho-godot-nobodywho-godot-v14.0.0.zip
+   (367 MB) and copy from its `bin/addons/nobodywho/` the files `nobodywho.gdextension`, `icon.svg`, `LICENSE` and
+   `libnobodywho-godot-x86_64-pc-windows-msvc-release.dll` into `tools/llm_spike/addons/nobodywho/`.
+2. The model: download
+   https://huggingface.co/unsloth/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf (2.5 GB) into
+   `tools/llm_spike/models/`, as `gemma-3-4b-it-q4_k_m.gguf`.
+3. In PowerShell, once: `tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path tools/llm_spike --import`
+4. On the graphics card:
+   `$env:SPIKE_GPU = "1"; $env:SPIKE_MODEL = "res://models/gemma-3-4b-it-q4_k_m.gguf"; tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path tools/llm_spike > tools/llm_spike/run_gpu.log 2>&1`
+5. On the processor alone, to compare: the same with `$env:SPIKE_GPU = "0"` and `run_cpu.log`.
+
+Each run takes a few minutes. The lines that start with `SPIKE` and `  labels`, `  rule`, `  reply` are the results
+(the times in ms). Claude reads both logs and writes the results here. The logs and the downloads are not committed
+(`.gitignore`). Still to try after that: Gemma's replies forced to hold `{offer}` and no digit (`constrain_with_regex`).

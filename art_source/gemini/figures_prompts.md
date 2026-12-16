@@ -11,6 +11,9 @@ every few hours.
 More sheets (guard and shield, polearms, throws, grappling, war cries), each row frame by frame with the actions that would
 play it: `docs/weapon_motions.md`.
 
+**Ready to paste** (2026-12-16, the owner paints by hand): the dwarf man's buckler and all of the dwarf woman's sheets,
+each prompt whole, with its file name and what to attach: `figures_dwarf_prompts.md`.
+
 ## Where the sheets go
 
 `art_source/gemini/figures/<set>/`: `actions_bare.png`, then one per thing, named after its layer or weapon:

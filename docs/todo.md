@@ -60,8 +60,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   month gentle), and whether the AI throws well. **23h-4 is done too** (no new save version): every orc weapon line on
   its own four grades (cleavers, axes, clubs, hammers; two-handed cleavers, axes, mauls; javelins and throwing axes),
   shield-tusks, spear- and axe-hurlers instead of archers, skullbreakers with mauls. Worth a look in play: how hard the
-  hurlers' javelins land on a young company. **Next: 23h-5**, goblins of many kinds (no new art needed), then 23h-6, the
-  undead. Then 23e-4, a dire wolf alpha and a
+  hurlers' javelins land on a young company. **23h-5 is done too** (no new save version): every goblin weapon line on its
+  own four grades (small swords and two-handed polearms new), netters, snarers, poisoners and pole-hands, a trick in
+  every gang. Worth a look in play: whether the nets and snares feel fair against a young company. **Next: 23h-6**, the
+  undead of many kinds (no new art needed). Then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -281,6 +283,23 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23h-5: goblins of many kinds** (2026-12-16, no new save version; the owner, 2026-12-15: goblins "from shivs,
+  daggers and small swords, to polearms, bows and lighter throwing weapons", "known to fight with wits, so using poison,
+  nets, etc."). Pictures borrowed (tinted goblin shiv, sickle, spear, short sword, dagger, crossbow) until painted.
+  - Every goblin weapon line on its own four grades (`UPGRADES`; the last `"late"`): the sickle line made whole (gutting
+    hook, Reaper's Grin; it no longer climbs into the knives), the crank crossbow's (a new high grade, the rat-catcher),
+    **small swords** (scrap sword, sawback, fang sword, Grinning Edge), **two-handed polearms** (pole-cleaver, crow's beak,
+    gutting glaive, Moonhook: reach 2, Thrust, Spearwall and Sweep), darts (barbed, wasp, Widow's kiss) and throwing
+    knives (balanced, whisper, Nightfall). 17 new pieces, loot only.
+  - Their wits, the backgrounds' tricks given by the kits (the AI already used them): the **Netter** (Cast the net, a
+    spear), the **Snarer** (Set a snare, a sickle, darts), the **Poisoner** (Nightshade on the blade: its blades and
+    throwing knives poison), the **Pole-hand** (a two-handed polearm); cutthroats throw Dirt in the eyes; sneaks may carry
+    a scrap sword.
+  - The gangs: a snarer from the weakest, netters from strength 1, poisoners and pole-hands from strength 2 or 3, fewer
+    plain sneaks; the late gangs keep their cutthroats, sharpshooters and an archer.
+  - Tests: the factions test checks every goblin line (as the orcs', one helper for both), each new kind's trick, gear and
+    figure, a trick in every gang, ten kinds or more in the gangs.
+  - Balance (a starting company, 3 seeds): strength 1 goblins 3 wins of 3; strength 2 two wins and a retreat.
 - **Step 23h-4: orcs of many kinds** (2026-12-16, no new save version; the owner, 2026-12-15: "Factions should never have
   only one type of weapon", two-handed ones "from cleavers to axes and hammers", almost no bows, "maybe only throwing
   weapons"). Pictures borrowed (tinted orc cleaver, orc axe, war hammer, war axe, goblin spear) until painted.
@@ -2645,7 +2664,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       - ~~**23h-4. Orcs of many kinds**~~ Done (see *Done*): shield and one-handed fighters with many weapon lines (cleavers, axes, maces and
         hammers), two-handed ones from cleavers to axes and hammers, throwers instead of archers (almost no bows), each
         line on its own four grades (23f);
-      - **23h-5. Goblins of many kinds**: shivs, daggers and small swords, polearms, bows and light throwing weapons;
+      - ~~**23h-5. Goblins of many kinds**~~ Done (see *Done*): shivs, daggers and small swords, polearms, bows and light throwing weapons;
         their wits: poison, nets and snares (the kits' skills and actions);
       - **23h-6. The undead of many kinds**: more kits, each with its own armor and weapons;
       - then the balance runs at every strength, and the art (Gemini and PixelLab) for what has none.

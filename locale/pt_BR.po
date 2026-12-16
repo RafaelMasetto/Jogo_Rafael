@@ -12453,3 +12453,158 @@ msgstr "Orcs Quebra-Crânios"
 
 msgid "Swings a two-handed maul that goes through helmets as if they were bread crust."
 msgstr "Brande uma marreta de duas mãos que atravessa elmos como se fossem casca de pão."
+
+# Step 23h-5: goblins of many kinds, and their weapons.
+msgid "Gutting hook"
+msgstr "Gancho de estripar"
+
+msgid "A hooked blade with a second edge inside the curve, for opening bellies. 3 AP a cut; ignores 1 point of armor."
+msgstr "Uma lâmina em gancho com um segundo fio dentro da curva, para abrir barrigas. 3 PA por corte; ignora 1 ponto de armadura."
+
+msgid "Reaper's Grin"
+msgstr "Sorriso do Ceifador"
+
+msgid "A black sickle shaped like a smile, said to have reaped a whole village in a night. Ignores 2 points of armor."
+msgstr "Uma foice negra em forma de sorriso, que dizem ter ceifado uma aldeia inteira numa noite. Ignora 2 pontos de armadura."
+
+msgid "Rat-catcher crossbow"
+msgstr "Besta caça-ratos"
+
+msgid "A goblin crossbow with a double crank and an iron stirrup. Shoots from 2 to 6 tiles; ignores 2 points of armor."
+msgstr "Uma besta goblin com manivela dupla e estribo de ferro. Atira de 2 a 6 casas; ignora 2 pontos de armadura."
+
+msgid "Scrap sword"
+msgstr "Espada de sucata"
+
+msgid "A broken sword ground down to a goblin's size, the grip wrapped in rag."
+msgstr "Uma espada quebrada desbastada até o tamanho de um goblin, o cabo enrolado em trapo."
+
+msgid "Sawback sword"
+msgstr "Espada de dorso serrilhado"
+
+msgid "A short sword with teeth filed along its back, to saw what the edge only cut."
+msgstr "Uma espada curta com dentes limados no dorso, para serrar o que o fio só cortou."
+
+msgid "Fang sword"
+msgstr "Espada-presa"
+
+msgid "A curved blade cut from a cave-wyrm's fang, harder than iron. Ignores 1 point of armor."
+msgstr "Uma lâmina curva talhada da presa de uma serpe das cavernas, mais dura que o ferro. Ignora 1 ponto de armadura."
+
+msgid "Grinning Edge"
+msgstr "Fio Sorridente"
+
+msgid "A knight's sword cut down to goblin length, its guard bent into a grin. Very sure; ignores 1 point of armor."
+msgstr "Uma espada de cavaleiro cortada no tamanho de um goblin, a guarda dobrada num sorriso. Muito certeira; ignora 1 ponto de armadura."
+
+msgid "Pole-cleaver"
+msgstr "Cutelo de vara"
+
+msgid "A butcher's cleaver nailed to a long pole. Two-handed; reaches 2 tiles and sweeps legs."
+msgstr "Um cutelo de açougueiro pregado numa vara comprida. De duas mãos; alcança 2 casas e varre pernas."
+
+msgid "Crow's beak"
+msgstr "Bico de corvo"
+
+msgid "A long pole with a hooked iron beak for dragging riders down. Two-handed; reaches 2 tiles."
+msgstr "Uma vara comprida com um bico de ferro em gancho para derrubar cavaleiros. De duas mãos; alcança 2 casas."
+
+msgid "Gutting glaive"
+msgstr "Glaive de estripar"
+
+msgid "A curved blade on a pole twice a goblin's height, hooked at the back. Two-handed; reaches 2 tiles."
+msgstr "Uma lâmina curva numa vara com o dobro da altura de um goblin, com gancho atrás. De duas mãos; alcança 2 casas."
+
+msgid "Moonhook"
+msgstr "Gancho-da-lua"
+
+msgid "A crescent of pale steel on a black pole, the goblin king's own. Two-handed; reaches 2 tiles; ignores 1 point of armor."
+msgstr "Um crescente de aço pálido numa vara negra, do próprio rei goblin. De duas mãos; alcança 2 casas; ignora 1 ponto de armadura."
+
+msgid "Barbed darts"
+msgstr "Dardos farpados"
+
+msgid "Darts with fish-hook barbs, thrown three at a time. Four throws a battle."
+msgstr "Dardos com farpas de anzol, atirados de três em três. Quatro arremessos por batalha."
+
+msgid "Wasp darts"
+msgstr "Dardos-vespa"
+
+msgid "Iron darts fletched with wasp wings, that buzz as they fly. Four throws a battle."
+msgstr "Dardos de ferro emplumados com asas de vespa, que zumbem no voo. Quatro arremessos por batalha."
+
+msgid "Widow's kiss"
+msgstr "Beijo da viúva"
+
+msgid "Black needles in a silver case, the overseers' own. Ignores 1 point of armor. Five throws a battle."
+msgstr "Agulhas negras num estojo de prata, dos próprios capatazes. Ignora 1 ponto de armadura. Cinco arremessos por batalha."
+
+msgid "Balanced knives"
+msgstr "Facas balanceadas"
+
+msgid "Knives weighted with lead at the tip, so they always land point first. Three throws a battle."
+msgstr "Facas com chumbo na ponta, para sempre caírem de ponta. Três arremessos por batalha."
+
+msgid "Whisper knives"
+msgstr "Facas-sussurro"
+
+msgid "Thin blades blackened with soot, that nobody sees coming. Three throws a battle."
+msgstr "Lâminas finas enegrecidas com fuligem, que ninguém vê chegando. Três arremessos por batalha."
+
+msgid "Nightfall knives"
+msgstr "Facas do anoitecer"
+
+msgid "A bandolier of black steel knives, each with a name scratched on it. Ignores 1 point of armor. Four throws a battle."
+msgstr "Uma bandoleira de facas de aço negro, cada uma com um nome riscado. Ignora 1 ponto de armadura. Quatro arremessos por batalha."
+
+msgid "Goblin Netter"
+msgstr "Goblin Redeiro"
+
+msgctxt "female"
+msgid "Goblin Netter"
+msgstr "Goblin Redeira"
+
+msgid "Goblin Netters"
+msgstr "Goblins Redeiros"
+
+msgid "Throws a weighted net over the biggest enemy it can find, then pokes at it with a spear while the others swarm in."
+msgstr "Joga uma rede com pesos sobre o maior inimigo que encontrar, e o cutuca com uma lança enquanto os outros chegam em bando."
+
+msgid "Goblin Snarer"
+msgstr "Goblin Armadilheiro"
+
+msgctxt "female"
+msgid "Goblin Snarer"
+msgstr "Goblin Armadilheira"
+
+msgid "Goblin Snarers"
+msgstr "Goblins Armadilheiros"
+
+msgid "Lays snares of wire and bent sticks in the enemy's path, and throws darts at whoever gets caught."
+msgstr "Arma laços de arame e varas vergadas no caminho do inimigo, e atira dardos em quem ficar preso."
+
+msgid "Goblin Poisoner"
+msgstr "Goblin Envenenador"
+
+msgctxt "female"
+msgid "Goblin Poisoner"
+msgstr "Goblin Envenenadora"
+
+msgid "Goblin Poisoners"
+msgstr "Goblins Envenenadores"
+
+msgid "Dips every blade and dart in a pot of something green. Its cuts are small, and they do not stop hurting."
+msgstr "Mergulha cada lâmina e dardo num pote de algo verde. Seus cortes são pequenos, e não param de doer."
+
+msgid "Goblin Pole-hand"
+msgstr "Goblin Varejador"
+
+msgctxt "female"
+msgid "Goblin Pole-hand"
+msgstr "Goblin Varejadora"
+
+msgid "Goblin Pole-hands"
+msgstr "Goblins Varejadores"
+
+msgid "Stands behind the others with a blade on a long pole, and cuts at legs from two tiles away."
+msgstr "Fica atrás dos outros com uma lâmina numa vara comprida, e corta pernas a duas casas de distância."

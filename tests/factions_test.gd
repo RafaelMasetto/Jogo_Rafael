@@ -38,6 +38,7 @@ func _ready() -> void:
 	_test_orcs_threat()  # step 23e-3
 	_test_faction_gear()  # step 23f
 	_test_orc_kinds()  # step 23h-4
+	_test_goblin_kinds()  # step 23h-5
 	_test_named_pieces()
 	_test_late_beasts()
 	_test_beast_actions()
@@ -778,11 +779,17 @@ func _test_orcs_threat() -> void:
 # ------------------------------------------------------------------ step 23h-4: orcs of many kinds
 
 func _test_orc_kinds() -> void:
-	# Every orc weapon line climbs four grades of its own: the same family and grip, each harder than the last, the last
-	# of the late game.
-	var lines := {"one": 0, "two": 0, "thrown": 0}
-	for start in ["orc_cleaver", "orc_axe", "spiked_club", "orc_stone_hammer", "orc_great_cleaver", "orc_great_axe", "orc_maul",
-			"orc_heavy_javelin", "orc_throwing_axe"]:
+	var lines := _weapon_lines("orc", ["orc_cleaver", "orc_axe", "spiked_club", "orc_stone_hammer", "orc_great_cleaver", "orc_great_axe",
+		"orc_maul", "orc_heavy_javelin", "orc_throwing_axe"])
+	_check(lines["one"] >= 4 and lines["two"] >= 3 and lines["thrown"] >= 2, "one-handed, two-handed and thrown lines (%s)" % lines)
+	_test_orc_kits()
+
+
+## Steps 23h-4 and 23h-5: every weapon line of a maker climbs four grades of its own: the same family and grip, each harder
+## than the last, the last of the late game. How many lines of each grip.
+func _weapon_lines(maker: String, starts: Array) -> Dictionary:
+	var lines := {"one": 0, "two": 0, "thrown": 0, "ranged": 0}
+	for start in starts:
 		var chain: Array = [start]
 		while GameData.UPGRADES.has(chain[-1]) and chain.size() < 8:
 			chain.append(str(GameData.UPGRADES[chain[-1]]))
@@ -794,10 +801,15 @@ func _test_orc_kinds() -> void:
 			_check(a["family"] == b["family"] and bool(a.get("two_handed", false)) == bool(b.get("two_handed", false))
 				and int(b["max_dmg"]) > int(a["max_dmg"]), "%s follows %s in its line, and hits harder" % [chain[i], chain[i - 1]])
 		_check(GameData.is_late(chain[-1]) and chain.slice(0, -1).all(func(id): return not GameData.is_late(id)), "%s's line ends in the late game" % start)
-		_check(chain.all(func(id): return GameData.item(id).get("faction", "") == "orc" and PixelArt.item_texture(id) != null),
-			"%s's line: orc make, each with an icon" % start)
-		lines["thrown" if GameData.is_thrown(start) else ("two" if bool(first.get("two_handed", false)) else "one")] += 1
-	_check(lines["one"] >= 4 and lines["two"] >= 3 and lines["thrown"] >= 2, "one-handed, two-handed and thrown lines (%s)" % lines)
+		_check(chain.all(func(id): return GameData.item(id).get("faction", "") == maker and PixelArt.item_texture(id) != null),
+			"%s's line: %s make, each with an icon" % [start, maker])
+		var grip := "thrown" if GameData.is_thrown(start) else ("ranged" if bool(first.get("ranged", false)) \
+			else ("two" if bool(first.get("two_handed", false)) else "one"))
+		lines[grip] += 1
+	return lines
+
+
+func _test_orc_kits() -> void:
 	# The new kinds: a shield line, hurlers with spares, the mauls.
 	var tusk := Combatant.create("orc_shield_tusk", _seeded(5), true, "orc", 2)
 	_check(tusk.has_shield() and not tusk.is_two_handed(), "a shield-tusk holds a shield")
@@ -823,6 +835,35 @@ func _test_orc_kinds() -> void:
 		_check(not fixed.has("orc_archer"), "a tier %d horde has no archer for sure" % tier)
 	_check(throwers > bows * 4, "the orcs throw far more than they shoot (%d throwers, %d archers)" % [throwers, bows])
 	_check(kinds.size() >= 9, "many kinds of orcs in the warbands (%d)" % kinds.size())
+
+
+# ------------------------------------------------------------------ step 23h-5: goblins of many kinds
+
+func _test_goblin_kinds() -> void:
+	var lines := _weapon_lines("goblin", ["goblin_shiv", "goblin_sickle", "goblin_scrap_sword", "goblin_spear", "goblin_pole_cleaver",
+		"goblin_bow", "goblin_crank_bow", "goblin_darts", "goblin_throwing_knives"])
+	_check(lines["one"] >= 4 and lines["two"] >= 1 and lines["ranged"] >= 2 and lines["thrown"] >= 2,
+		"knives, sickles, swords, spears, polearms, bows, crossbows and thrown lines (%s)" % lines)
+	_check(GameData.item_actions("goblin_pole_cleaver").has("sweep"), "a goblin polearm sweeps")
+	# Their wits: each new kind has its trick, and the AI's actions for it.
+	for pair in [["goblin_netter", "cast_the_net"], ["goblin_snarer", "set_a_snare"], ["goblin_cutthroat", "dirt_in_the_eyes"]]:
+		var g := Combatant.create(pair[0], _seeded(9), true, "goblin", 2)
+		_check(g.knows(pair[1]) and g.action_ids().has(pair[1]), "a %s has %s" % pair)
+	var poisoner := Combatant.create("goblin_poisoner", _seeded(9), true, "goblin", 2)
+	_check(poisoner.knows("nightshade") and poisoner.holds_thrown(), "a poisoner's blades and knives poison")
+	var pole := Combatant.create("goblin_pole_hand", _seeded(9), true, "goblin", 2)
+	_check(pole.is_two_handed() and pole.gear("left_hand") == "", "a pole-hand holds its pole with both hands")
+	for kit_id in ["goblin_netter", "goblin_snarer", "goblin_poisoner", "goblin_pole_hand"]:
+		_check(PixelArt.unit_texture(Combatant.create(kit_id, _seeded(8), true, "goblin"), GameData.TEAM_ENEMY) != null, "a %s is drawn" % kit_id)
+	# The gangs: many kinds, a trick in every one.
+	var kinds := {}
+	for tier in GameData.MAX_TIER + 1:
+		var fixed: Array = Array(GameData.FACTIONS["goblins"]["tiers"][tier]).filter(func(e): return e is String)
+		_check(fixed.any(func(k): return ["goblin_snarer", "goblin_netter", "goblin_poisoner"].has(k)), "a tier %d gang fights with wits" % tier)
+		for i in 12:
+			for kit_id in EnemyParty.create(1, tier, _rng, "goblins").army:
+				kinds[kit_id] = true
+	_check(kinds.size() >= 10, "many kinds of goblins in the gangs (%d)" % kinds.size())
 
 
 func _seeded(s: int) -> RandomNumberGenerator:

@@ -104,12 +104,12 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	_write(set_dir, clips, "bare", bare_cells, bare_cells, anchors, scale, cell, rest.get_size(), stand)
 	var layers := 0
 	for file in DirAccess.get_files_at(src):
-		if not file.ends_with(".png") or file == "actions_bare.png":
+		if not (file.get_extension().to_lower() in ["png", "jpg", "jpeg", "webp"]) or file.get_basename() == "actions_bare":
 			continue
 		var name := file.get_basename()
 		var dressed := _load(src.path_join(file))
 		if dressed.get_size() != bare.get_size():
-			dressed.resize(bare.get_width(), bare.get_height(), Image.INTERPOLATE_NEAREST)
+			dressed.resize(bare.get_width(), bare.get_height(), Image.INTERPOLATE_LANCZOS)  # Gemini's big JPEG: smoothly, so its noise averages out
 		var held := name.begins_with("weapon-")
 		var layer := _difference(bare, dressed, TOLERANCE_HELD if held else float(TOLERANCE_WORN_BY_SET.get(set_id, TOLERANCE_WORN)), not held)
 		if not held and not name.begins_with("shield-") and not name.begins_with("hair-"):
@@ -151,7 +151,7 @@ func _write(set_dir: String, clips: Array, name: String, cells: Array, bare_cell
 			pixels += _count(frame)
 			strip.blit_rect(frame, Rect2i(Vector2i.ZERO, size), Vector2i(size.x * i, 0))
 		strips.append(strip)
-		counts.append(pixels)
+		counts.append(pixels * COLS / keep.size())  # per frame, as if six: a row cut to fewer frames still weighs the same
 	var busiest: int = counts.max()
 	var written := 0
 	for r in ROWS:
@@ -370,8 +370,22 @@ func _count(img: Image) -> int:
 	return n
 
 
+## Any picture Gemini gives, whatever its name says (the owner, 2026-12-16: "Save image as" gives a WebP named .png,
+## the download button a JPEG): the format read from the file's first bytes.
 func _load(path: String) -> Image:
-	var img := Image.load_from_file(path)
-	if img != null:
-		img.convert(Image.FORMAT_RGBA8)
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if bytes.size() < 12:
+		return null
+	var img := Image.new()
+	var err := ERR_FILE_UNRECOGNIZED
+	if bytes[0] == 0x89 and bytes[1] == 0x50:
+		err = img.load_png_from_buffer(bytes)
+	elif bytes[0] == 0xFF and bytes[1] == 0xD8:
+		err = img.load_jpg_from_buffer(bytes)
+	elif bytes[0] == 0x52 and bytes[1] == 0x49 and bytes[8] == 0x57 and bytes[9] == 0x45:
+		err = img.load_webp_from_buffer(bytes)
+	if err != OK:
+		push_error("%s: not a picture this tool reads" % path)
+		return null
+	img.convert(Image.FORMAT_RGBA8)
 	return img

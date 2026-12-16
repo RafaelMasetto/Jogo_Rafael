@@ -7,7 +7,7 @@ itself) and the whole prompt, ready to paste as it is. The rules behind them are
 **How to paint each one:** a new Gemini chat, Hydrogen, thinking on High; attach the pictures; paste the prompt. One
 sheet per chat (a sheet must never build on another edit). Look at the picture before keeping it (below).
 
-**Saving:** right-click the picture in the chat, *Save image as...*, and save it under the name given, in the folder given.
+**Saving:** right-click the picture in the chat, *Save image as...*, and save it under the name given, in the folder given (Gemini's picture is really a WebP even when saved as `.png`: Claude turns each one into a true PNG with `tools/sheet_to_png.gd` before baking, so that is fine).
 PNG is best; if Gemini only gives its big JPEG (2688 by 1512), save that, with the same name and `.jpg`: Claude turns it
 into the PNG the import needs (1344 by 756) before baking. **The bare sheet first**: every other sheet of the set is made
 from it, so attach the bare sheet exactly as you saved it.
@@ -89,7 +89,11 @@ never in front of her chest; in row 3, from frame 3 to frame 5 the fists only mo
 right. If either is wrong, ask again in a new chat; if it stays wrong after three tries, tell Claude: she can join the
 sets whose bad frames are left out.
 
-### The bare sheet (first)
+### The bare sheet (first): painted and kept, 2026-12-16
+
+Painted at the first try: row 2's frame 5 has the fist back at her side, and row 3 is the owner's swing (guard, lift,
+top of the wind-up, halfway down, the blow, recover). Every sheet below attaches it.
+
 
 **`dwarf_female/actions_bare.png`**  attach: `refs/dwarf_female_bare.png`, then `dwarf_male/actions_bare.png` (the pose guide)
 

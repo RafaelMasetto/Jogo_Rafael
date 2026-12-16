@@ -35,7 +35,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   two-handed war axe's and bearded axe's wind-up and the dwarf's hand and orc axes at rest, and the man's greatsword's last kept frame; **nine redos** are written
   (section 2 of `art_source/gemini/figures_dwarf_prompts.md`, the edge said frame by frame), to paint before the dwarf
   woman, whose own prompts say it too; the man's war axe is redone and in (2026-12-16). The owner's better swing
-  (2026-12-16): guard, lift, top of the wind-up, halfway down, the blow, recover; the dwarf woman's row 3 asks for it.
+  (2026-12-16): guard, lift, top of the wind-up, halfway down, the blow, recover; the dwarf woman's row 3 asks for it, and her bare sheet came out right at the first try (2026-12-16): her 37 other sheets are next.
   For the three older sets it would mean repainting row 3 of the bare body, of every worn thing and hair look and of the
   two-handed weapons (about 60 sheets): **the owner's call**. **Since 2026-12-16 the owner paints them by hand**: every sheet left of the dwarves is written out ready to paste in `art_source/gemini/figures_dwarf_prompts.md` (the buckler, then the dwarf woman's 38: her references are made). Next after the buckler: the next set (the dwarf woman), trying the new row 3 on her bare sheet. Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
   warband's people are born 3 levels up, not 4; beasts have a second action each (Hamstring, Drag down, Web, Blinding spit)

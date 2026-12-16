@@ -1534,6 +1534,9 @@ tools/cut_beast_sheet.gd       cuts a beast's Gemini animation sheet (6x5 frames
                               the beast importers read (step 23d, the dire wolf)
 tools/cut_ui_frames.gd        cuts the interface's five Gemini pictures into assets/ui/frames/: white taken out,
                               cropped, shrunk (Lanczos, kept painted) to the size they are drawn at
+tools/loot_stats.gd           step 23e-5: what a won battle leaves on average, by faction and strength (gold, items as
+                              sold worn, the late pieces among them and what they would cost to buy); `-- --rolls=100
+                              --tiers=4,5 --factions=orcs` (about 4 minutes for all four factions at 100 rolls)
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know, or with --fatigue
                               their Endurance, the gear's fatigue, the pool, the blow's cost, how many blows a fresh

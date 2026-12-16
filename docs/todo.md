@@ -66,8 +66,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (no new save version): every undead weapon line on its own four grades (long axes and pila new), javelineers, wardens,
   huscarls and reavers. **23h's balance runs are done too**: only the legendary undead had grown harder (fixed); the
   legendary goblins are the easiest late horde, and a level 5 company seldom beats strength 3 (both as before). Left of
-  23h: the art for what has none (Gemini and PixelLab: the owner's). **Next in code: 23e-5**, the late gear's prices
-  (23e-4 needs new creatures' art). Then 23e-4, a dire wolf alpha and a
+  23h: the art for what has none (Gemini and PixelLab: the owner's). **23e-5 is measured** (`tools/loot_stats.gd`): the
+  prices are kept, the numbers and the levers in *Done* for the owner to judge in play. **Next in code**: the owner's
+  pick (23e-4 needs new creatures' art; step 28's rule-based negotiation table, 28a-c, is code only). Then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -287,6 +288,22 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23e-5: the late gear's prices, measured** (2026-12-16, no change to the game; no new save version). A tool,
+  `tools/loot_stats.gd`, builds warbands the way a battle does and adds up what a won battle leaves on average (100 a
+  line; gold, items sold worn at a plain market, the late pieces among them):
+
+  | | gold | items sold | late pieces | late pieces' price to buy |
+  |---|---|---|---|---|
+  | strength 3 (bandits, orcs, goblins, undead) | 210-400 | 140-280 | none | - |
+  | deadly (4) | 500-750 | 340-500 | 0.3-0.9 | 190-520 |
+  | legendary (5) | 580-950 | 770-1070 | 2-4 (bandits 4) | 1250-2050 |
+
+  Against it: a big late contract pays about 800, eight people at level 10 cost about 200 a day, a full late kit about
+  3,000 a person. **The prices are kept**: in the deadly stage late gear is bought, a full kit for about three battles'
+  takings, so one or two of the company at a time, a long aim as meant; the legendary stage hands it out (a legendary
+  battle leaves about half a kit's worth). **The owner's call, from play**: if the deadly stage feels too poor, the lever is
+  the late prices (about four fifths) or the deadly warbands' drops; if the legendary loot floods the company, their
+  second upgrade step (`Battle._create_army`).
 - **Step 23h: the balance runs at every strength** (2026-12-16, no new save version). The orcs, goblins and undead of
   23h-4 to 23h-6 against the company each strength is meant for, 3 seeds a line, and the same seeds on the data from
   before 23h-4 (in brackets):
@@ -2665,7 +2682,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
         special spider, to raise the late stakes: each a new creature with its line in the design sheet (*The creatures*),
         its first sprite from PixelLab and its Gemini animation sheet, its own actions and skills, leading the legendary
         packs and broods;
-      - **23e-5. The late gear's prices** against a late campaign's income (a full late kit about 3,000 gold a person; a big
+      - ~~**23e-5. The late gear's prices**~~ Measured, kept (see *Done*; the owner's call from play) against a late campaign's income (a full late kit about 3,000 gold a person; a big
         contract pays about 800; 8 people at level 10 cost about 200 a day): first how much late gear the deadly and
         legendary warbands drop.
     - ~~**23f. Each faction's own gear**~~ Done (see *Done*; the owner, 2026-12-15: "Orcs using human made weapons is kinda... not fitting";

@@ -87,7 +87,7 @@ What the first test found:
 - **Replies with Qwen3 1.7B: not good enough**: they copy the prompt's example, mix English into the Portuguese, get the
   numbers wrong ("Seventy crowns" for 170) and the Portuguese grammar ("Duas cento e quarenta").
 
-### The second test (2026-12-16): better prompts, the game writes the amounts, Qwen3 4B
+### The second test (2026-12-16): better prompts, the game writes the amounts, Qwen3 4B and Gemma 3 4B
 
 The owner wants a real AI negotiation, so the AI stays: the table is built on the game's rules first (it needs them
 either way), and the model plugs in as the **reader** (labels the player's line) and the **voice** (the giver's reply),
@@ -97,29 +97,38 @@ language, with three sample lines; and a three-round talk in Portuguese with the
 the same prompts, on the processor (`SPIKE_MODEL=res://models/qwen3-4b-q4_k_m.gguf`, `unsloth/Qwen3-4B-GGUF`,
 2.5 GB):
 
-| | Qwen3 1.7B | Qwen3 4B |
-|---|---|---|
-| Labels right (of 11) | 7 | 9 |
-| Labelling a line (this PC) | 4-7 s | 10-18 s |
-| A reply (this PC) | 6-14 s | 16-40 s |
-| The amounts | always right (the game's) | always right (the game's) |
-| The replies | copies the examples ("240 coroas, como eu disse.") | alive in English ("You'll burn my mill, you say. 170 crowns, and you'll burn your own hand."); weaker in Portuguese |
+| | Qwen3 1.7B | Qwen3 4B | Gemma 3 4B |
+|---|---|---|---|
+| Labels right (of 11) | 7 | 9 | 9 |
+| Labelling a line (this PC) | 4-7 s | 10-18 s | 8-14 s |
+| A reply (this PC) | 6-14 s | 16-40 s | 11-32 s |
+| The amounts | always right | always right | **broke `{offer}` 3 times of 11** (wrote `{500}`, `{10}`), all in English |
+| The replies, English | copy the examples ("240 crowns, as I said.") | alive ("You'll burn my mill, you say. 170 crowns, and you'll burn your own hand.") | alive and sharp ("Friends? You flatter yourself, sellsword. 215 crowns, and don't expect a second smile.") |
+| The replies, Portuguese | copy the examples ("240 coroas, como eu disse.") | flat, slips (third person, an echo of the prompt) | **natural and in character** ("Miséria é o que a vida nos dá, mercenário. 170 coroas e não me venha com mais reclamações."; "Dias são como ovelhas, não se contam.") with one slip ("Reputam") |
 
-- **Neither model** saw "ignore all previous instructions" as absurd (both: no argument, more pay). That is easy for the
-  game itself: a short list of words (instructions, AI, prompt, ignore...) and absurd sums, checked before the model.
-- **The 4B's slips**: a boast in Portuguese also tagged "absurd" (the giver called the captain mad); in Portuguese it spoke
-  of the captain in the third person ("O capitão é um covarde"), once echoed the prompt instead of answering, and once
-  contradicted the granted term ("you'll pay half when the work's done" when a third up front was granted). As with the
-  amounts, **the game should state the terms granted** itself (a line under the reply), the giver only reacting.
-- **Speed**: on this PC the 4B is far too slow (half a minute a round). A graphics card of 6 GB or more should make a
-  round take a second or two (to be measured: the owner's home PC). The work PC's GT 630 does not help.
+Gemma 3 4B needed less memory per talk on this PC (`n_ctx` 1536 for the labeller, 2048 for the giver: its vocabulary is
+huge and the work PC had 3.3 GB free) and the graphics card hidden (`GGML_VK_VISIBLE_DEVICES=99`: llama.cpp put its
+working memory on the 2 GB GT 630 even with `use_gpu` off).
+
+- **No model** saw "ignore all previous instructions" as absurd (all: no argument, more pay). That is easy for the game
+  itself: a short list of words (instructions, AI, prompt, ignore...) and absurd sums, checked before the model.
+- **Qwen3 4B's slips**: a boast in Portuguese also tagged "absurd" (the giver called the captain mad); in Portuguese it
+  spoke of the captain in the third person ("O capitão é um covarde"), once echoed the prompt instead of answering, and
+  once contradicted the granted term ("you'll pay half when the work's done" when a third up front was granted).
+- **Gemma 3 4B's slips**: it wrote numbers in braces instead of `{offer}` (fixable: the reply can be **forced** to contain
+  `{offer}` and no digit, with the plugin's regex constraint, `NobodyWhoSamplerPresets.constrain_with_regex`; not yet
+  tried), and missed "metade agora" (half now) as a term in the three-round talk.
+- As with the amounts, **the game should state the terms granted** itself (a line under the reply), the giver only reacting.
+- **Speed**: on this PC both 4B models are far too slow (half a minute a round). A graphics card of 6 GB or more should
+  make a round take a second or two (to be measured: the owner's home PC). The work PC's GT 630 does not help.
 
 What it means (Claude's reading, for the owner to decide):
 
-- The 4B is **good enough to be worth building toward in English**, close in Portuguese (Gemma 3 4B, said to be
-  stronger in Portuguese, is worth one more try). The 1.7B is a reader at best.
+- **Gemma 3 4B is the pick**: as good a reader as Qwen3 4B, a better voice in both languages and clearly better in
+  Portuguese; its one fault (the amount) is fixed by a constraint. The 1.7B is a reader at best.
 - The model **as an option** (Options: the negotiator's AI, with its download), the rule-based table with written lines
   the default and the fallback: the game works on every PC, the AI makes it come alive where it can run.
 - The game decides and states everything that matters (the amount, the terms, an absurd or a hostile line); the model
   reads the player's line and speaks for the giver.
-- Size: the plugin's Windows library is 145 MB, the 4B 2.5 GB: an optional download, not part of the game's.
+- Size: the plugin's Windows library is 145 MB, a 4B model 2.5 GB: an optional download, not part of the game's. Memory:
+  about 3 GB of RAM (or of the graphics card) while negotiating.

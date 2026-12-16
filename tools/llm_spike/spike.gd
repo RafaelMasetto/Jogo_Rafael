@@ -102,8 +102,8 @@ func _run() -> void:
 
 	var schema_cfg = await _done(NobodyWhoSamplerPresets.constrain_with_json_schema(JSON.stringify(LABEL_SCHEMA)))
 	var no_think := {"enable_thinking": false}
-	var labeler = await _done(NobodyWhoChat.create(model, {"system_prompt": LABEL_PROMPT, "n_ctx": 3072, "sampler": schema_cfg, "template_variables": no_think}))
-	var voice = await _done(NobodyWhoChat.create(model, {"system_prompt": PERSONA["en"], "n_ctx": 3072, "template_variables": no_think}))
+	var labeler = await _done(NobodyWhoChat.create(model, {"system_prompt": LABEL_PROMPT, "n_ctx": 1536, "sampler": schema_cfg, "template_variables": no_think}))
+	var voice = await _done(NobodyWhoChat.create(model, {"system_prompt": PERSONA["en"], "n_ctx": 2048, "template_variables": no_think}))
 
 	var offer := 200
 	for c in CASES:

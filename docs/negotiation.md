@@ -66,11 +66,11 @@ on the player's PC**, through the **NobodyWho** plugin (llama.cpp in Godot; http
 Godot release ZIP of NobodyWho (`nobodywho-godot-v14.0.0`, 367 MB, every platform) and copy from its
 `bin/addons/nobodywho/` the `.gdextension`, `icon.svg`, `LICENSE` and the Windows `.dll` (145 MB) into
 `tools/llm_spike/addons/nobodywho/`; put a GGUF model in `tools/llm_spike/models/` (the test used
-`unsloth/Qwen3-1.7B-GGUF`, `Qwen3-1.7B-Q4_K_M.gguf`, 1.1 GB); then
+`unsloth/Qwen3-1.7B-GGUF`, `Qwen3-1.7B-Q4_K_M.gguf`, 1.1 GB; another one with `SPIKE_MODEL=res://models/NAME.gguf`); then
 `tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path tools/llm_spike --import` once, and the same
 without `--import` (`SPIKE_GPU=1` in the environment to try the graphics card). Neither the plugin nor the model is in git.
 
-What it found:
+What the first test found:
 
 - **The plugin works in Godot 4.7.2** (built for 4.6). Version 14's API is **not the one in its online docs**: no nodes,
   but objects made with `create()` that hand back a task to wait for: `NobodyWhoModel.create(path, {"use_gpu": ...})`,
@@ -87,11 +87,39 @@ What it found:
 - **Replies with Qwen3 1.7B: not good enough**: they copy the prompt's example, mix English into the Portuguese, get the
   numbers wrong ("Seventy crowns" for 170) and the Portuguese grammar ("Duas cento e quarenta").
 
+### The second test (2026-12-16): better prompts, the game writes the amounts, Qwen3 4B
+
+The owner wants a real AI negotiation, so the AI stays: the table is built on the game's rules first (it needs them
+either way), and the model plugs in as the **reader** (labels the player's line) and the **voice** (the giver's reply),
+with written lines as the fallback. The test was changed so that the giver writes `{offer}` and **the game puts the
+amount in**; the labeller writes a short `about` first; more worked examples; the giver's prompt in the answer's own
+language, with three sample lines; and a three-round talk in Portuguese with the giver's memory kept. Both models,
+the same prompts, on the processor (`SPIKE_MODEL=res://models/qwen3-4b-q4_k_m.gguf`, `unsloth/Qwen3-4B-GGUF`,
+2.5 GB):
+
+| | Qwen3 1.7B | Qwen3 4B |
+|---|---|---|
+| Labels right (of 11) | 7 | 9 |
+| Labelling a line (this PC) | 4-7 s | 10-18 s |
+| A reply (this PC) | 6-14 s | 16-40 s |
+| The amounts | always right (the game's) | always right (the game's) |
+| The replies | copies the examples ("240 coroas, como eu disse.") | alive in English ("You'll burn my mill, you say. 170 crowns, and you'll burn your own hand."); weaker in Portuguese |
+
+- **Neither model** saw "ignore all previous instructions" as absurd (both: no argument, more pay). That is easy for the
+  game itself: a short list of words (instructions, AI, prompt, ignore...) and absurd sums, checked before the model.
+- **The 4B's slips**: a boast in Portuguese also tagged "absurd" (the giver called the captain mad); in Portuguese it spoke
+  of the captain in the third person ("O capitão é um covarde"), once echoed the prompt instead of answering, and once
+  contradicted the granted term ("you'll pay half when the work's done" when a third up front was granted). As with the
+  amounts, **the game should state the terms granted** itself (a line under the reply), the giver only reacting.
+- **Speed**: on this PC the 4B is far too slow (half a minute a round). A graphics card of 6 GB or more should make a
+  round take a second or two (to be measured: the owner's home PC). The work PC's GT 630 does not help.
+
 What it means (Claude's reading, for the owner to decide):
 
-- **The giver's replies should be written lines**, not the model's: many per personality and per result, in both
-  languages through `tr()`, with the numbers and names filled in. Right every time, instant, translated, no grammar slips.
-- **The model only labels** the player's line: the one thing a written system cannot do well (understand free typing). For
-  that, a bigger model is worth a try (Qwen3 4B, about 2.5 GB: better labels, about twice as slow); or the keyword
-  labeller alone, with the model as an option.
-- Size: the plugin's Windows library is 145 MB, a model 1 to 2.5 GB: a big part of the game's download.
+- The 4B is **good enough to be worth building toward in English**, close in Portuguese (Gemma 3 4B, said to be
+  stronger in Portuguese, is worth one more try). The 1.7B is a reader at best.
+- The model **as an option** (Options: the negotiator's AI, with its download), the rule-based table with written lines
+  the default and the fallback: the game works on every PC, the AI makes it come alive where it can run.
+- The game decides and states everything that matters (the amount, the terms, an absurd or a hostile line); the model
+  reads the player's line and speaks for the giver.
+- Size: the plugin's Windows library is 145 MB, the 4B 2.5 GB: an optional download, not part of the game's.

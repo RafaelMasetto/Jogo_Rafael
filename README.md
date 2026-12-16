@@ -1529,6 +1529,7 @@ tools/sheet_to_png.gd           turns an actions sheet saved by hand from Gemini
 tools/figure_clips_sheet.gd     a picture of people's attack clips as the battle draws them, one row per RACE:SEX:WEAPON[:LEFT]
                               (RACE:SEX:* for every weapon)
 tools/clip_layers_sheet.gd      a set's baked clip drawn from the layers named, to look at a set before all its parts are painted
+tools/sheet_rows.gd             one row cut from several actions sheets and stacked, to compare a set's weapons frame by frame
 tools/figure_refs.gd            the references Gemini is shown for a set's action sheets: its bare body, and the body wearing
                               each of its layers, six times larger on white (art_source/gemini/figures/refs/)
 tools/sheet_layer.gd            the paper-doll experiment: the difference of two Gemini sheets (bare, and with one thing added)

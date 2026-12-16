@@ -35,7 +35,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   two-handed war axe's and bearded axe's wind-up and the dwarf's hand and orc axes at rest, and the man's greatsword's last kept frame; **nine redos** are written
   (section 2 of `art_source/gemini/figures_dwarf_prompts.md`, the edge said frame by frame), to paint before the dwarf
   woman, whose own prompts say it too; the man's war axe is redone and in (2026-12-16). The owner's better swing
-  (2026-12-16): guard, lift, top of the wind-up, halfway down, the blow, recover; the dwarf woman's row 3 asks for it, and her bare sheet came out right at the first try (2026-12-16): her 37 other sheets are next.
+  (2026-12-16): guard, lift, top of the wind-up, halfway down, the blow, recover; the dwarf woman's row 3 asks for it, and her bare sheet came out right at the first try (2026-12-16); her gambeson, trousers, boots, hood and war axe are in and baked (the swing reads well). Her other 32 sheets are next. **Left for later** (the owner, 2026-12-16: "not perfect, a few glitches, we can better it later"): small stray patches still show on the layers (pink specks at the legs and edges, light marks on the hood's cape), on her and, fewer, on the older sets; to look at once more sets are in.
   For the three older sets it would mean repainting row 3 of the bare body, of every worn thing and hair look and of the
   two-handed weapons (about 60 sheets): **the owner's call**. **Since 2026-12-16 the owner paints them by hand**: every sheet left of the dwarves is written out ready to paste in `art_source/gemini/figures_dwarf_prompts.md` (the buckler, then the dwarf woman's 38: her references are made). Next after the buckler: the next set (the dwarf woman), trying the new row 3 on her bare sheet. Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
   warband's people are born 3 levels up, not 4; beasts have a second action each (Hamstring, Drag down, Web, Blinding spit)
@@ -375,6 +375,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   razorback over the wallow, boars sunk in the mud, a half-eaten deer) from `places_prompts.md`; cut by
   `tools/cut_places.ps1` into 3:1 strips (centred at 0.47 and 0.41, so the crest and the blade ridge stay whole). The
   encounter and lair windows show them. Tests: the world test (every one of the 42 places has its picture).
+- **Step 25d (part): the dwarf woman's first sheets, and clean layers** (2026-12-16, no new save version).
+  - Her bare sheet (the new thrust and the owner's six-frame swing), gambeson, trousers, boots, hood and war axe, painted
+    by the owner; the war axe's swing reads well: guard, lift, top of the wind-up, halfway down, the blow, recover.
+  - The owner saw patches all over her (2026-12-16). Three causes, three fixes in `tools/import_figure_actions.gd`:
+    her clothes were saved as Gemini's 2688-wide JPEG and her bare sheet as its 1344-wide picture, so every body pixel
+    differed a little and the hood and trousers carried ghosts of her torso and face (`TOLERANCE_WORN_BY_SET`, 0.14 for
+    her set); the background is now only the pure white joined to the sheet's edges (`_outside`, `_pure_white`: her
+    cream gambeson's highlights passed for white); and the small gaps a worn thing surrounds are filled with its own
+    colours (`_fill_enclosed`: the coat's shadows matched her bare sheet's grey top). The other sets bake as before.
+  - `tools/clip_layers_sheet.gd`: a clip drawn from its layers, to look at a set before every part is painted (the
+    battle draws a clip only then). `tools/sheet_to_png.gd` whitens only the background joined to the edges.
 - **Step 25d (part): the dwarf man whole, and the bad frames left out** (2026-12-16, no new save version).
   - The buckler, painted by the owner by hand from `art_source/gemini/figures_dwarf_prompts.md` (every sheet left of the
     dwarves, written out whole, ready to paste); baked: the dwarf man has all his worn things, hair, weapons and shields.

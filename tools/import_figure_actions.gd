@@ -43,6 +43,10 @@ const HOLD := {"guard_one": 3, "guard_two": 3, "brace": 3}
 ## How far a pixel must change to belong to the added thing: finer for what is worn (a coat close to the skin's colour),
 ## coarser for weapons (a blade crossing the body's outline).
 const TOLERANCE_WORN := 0.06
+## Sets whose worn sheets were saved another way than their bare sheet (the owner, 2026-12-16: the bare one as Gemini's
+## 1344-wide picture, the worn ones as its 2688-wide JPEG, shrunk by tools/sheet_to_png.gd): every pixel of the body
+## differs a little, and at 0.06 the hood and the trousers carried ghosts of her torso and face over the other layers.
+const TOLERANCE_WORN_BY_SET := {"dwarf_female": 0.14}
 const TOLERANCE_HELD := 0.16
 ## Specks of difference smaller than this (in the sheet's pixels) are the body's outline shifting, not the thing.
 const MIN_SPECK := 30
@@ -107,7 +111,9 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		if dressed.get_size() != bare.get_size():
 			dressed.resize(bare.get_width(), bare.get_height(), Image.INTERPOLATE_NEAREST)
 		var held := name.begins_with("weapon-")
-		var layer := _difference(bare, dressed, TOLERANCE_HELD if held else TOLERANCE_WORN, not held)
+		var layer := _difference(bare, dressed, TOLERANCE_HELD if held else float(TOLERANCE_WORN_BY_SET.get(set_id, TOLERANCE_WORN)), not held)
+		if not held and not name.begins_with("shield-") and not name.begins_with("hair-"):
+			_fill_enclosed(layer, dressed)
 		var cells: Array = []
 		for k in COLS * ROWS:
 			cells.append(layer.get_region(_cell_rect(k, cell)))
@@ -184,11 +190,14 @@ func _place(img: Image, body: Rect2i, legs_mid: float, scale: float, size: Vecto
 ## The pixels of `dressed` that differ from `bare`: the added thing, its holes filled (worn things), its specks dropped.
 func _difference(bare: Image, dressed: Image, tolerance: float, fill: bool) -> Image:
 	var layer := Image.create(bare.get_width(), bare.get_height(), false, Image.FORMAT_RGBA8)
+	# The background is the white joined to the sheet's edges, not every light pixel: a light cream coat's highlights
+	# are white enough to pass for it, and were left out as holes (the dwarf woman's gambeson, 2026-12-16).
+	var outside := _outside(dressed)
 	for y in bare.get_height():
 		for x in bare.get_width():
 			var a := bare.get_pixel(x, y)
 			var b := dressed.get_pixel(x, y)
-			if not _white(b) and absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > tolerance * 3.0:
+			if not outside[y * bare.get_width() + x] and absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > tolerance * 3.0:
 				layer.set_pixel(x, y, Color(b.r, b.g, b.b, 1.0))
 	_drop_specks(layer)
 	if fill:
@@ -196,7 +205,7 @@ func _difference(bare: Image, dressed: Image, tolerance: float, fill: bool) -> I
 			var add: Array[Vector2i] = []
 			for y in range(1, layer.get_height() - 1):
 				for x in range(1, layer.get_width() - 1):
-					if layer.get_pixel(x, y).a > 0.5 or _white(dressed.get_pixel(x, y)):
+					if layer.get_pixel(x, y).a > 0.5 or outside[y * layer.get_width() + x]:
 						continue
 					var n := 0
 					for d in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
@@ -208,6 +217,55 @@ func _difference(bare: Image, dressed: Image, tolerance: float, fill: bool) -> I
 				var c := dressed.get_pixelv(p)
 				layer.set_pixelv(p, Color(c.r, c.g, c.b, 1.0))
 	return layer
+
+
+## The gaps a worn thing surrounds on every side, filled with the dressed sheet's own colours: where the coat's shadows
+## are the colour of the bare body's grey cloth under them, the difference misses them, and the body showed through in
+## patches (the dwarf woman, whose bare sheet wears a grey top, 2026-12-16). Only gaps up to MAX_HOLE pixels (not a face
+## inside a hood); hair is left out (it frames the face).
+const MAX_HOLE := 500
+
+
+func _fill_enclosed(layer: Image, dressed: Image) -> void:
+	var w := layer.get_width()
+	var h := layer.get_height()
+	var outside := _outside(dressed)
+	# Reached from the background without crossing the layer: not a gap.
+	var reached := PackedByteArray()
+	reached.resize(w * h)
+	var stack: Array[Vector2i] = []
+	for i in w * h:
+		if outside[i]:
+			reached[i] = 1
+			stack.append(Vector2i(i % w, i / w))
+	while not stack.is_empty():
+		var p: Vector2i = stack.pop_back()
+		for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var q: Vector2i = p + d
+			if q.x < 0 or q.y < 0 or q.x >= w or q.y >= h or reached[q.y * w + q.x] or layer.get_pixelv(q).a > 0.5:
+				continue
+			reached[q.y * w + q.x] = 1
+			stack.append(q)
+	# Each gap left, if small, takes the dressed colours.
+	for i in w * h:
+		if reached[i] or layer.get_pixel(i % w, i / w).a > 0.5:
+			continue
+		var gap: Array[Vector2i] = []
+		var todo: Array[Vector2i] = [Vector2i(i % w, i / w)]
+		reached[i] = 1
+		while not todo.is_empty():
+			var p: Vector2i = todo.pop_back()
+			gap.append(p)
+			for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+				var q: Vector2i = p + d
+				if q.x < 0 or q.y < 0 or q.x >= w or q.y >= h or reached[q.y * w + q.x] or layer.get_pixelv(q).a > 0.5:
+					continue
+				reached[q.y * w + q.x] = 1
+				todo.append(q)
+		if gap.size() <= MAX_HOLE:
+			for p in gap:
+				var c := dressed.get_pixelv(p)
+				layer.set_pixelv(p, Color(c.r, c.g, c.b, 1.0))
 
 
 func _drop_specks(layer: Image) -> void:
@@ -263,6 +321,36 @@ func _clear_white(img: Image) -> Image:
 		img.set_pixel(p.x, p.y, Color(0, 0, 0, 0))
 		stack.append_array([p + Vector2i.RIGHT, p + Vector2i.LEFT, p + Vector2i.DOWN, p + Vector2i.UP])
 	return img
+
+
+## Which pixels of a sheet are its background: the white reached from the edges of the picture or of a cell (the cells
+## are separated by white), 1 for each.
+func _outside(img: Image) -> PackedByteArray:
+	var w := img.get_width()
+	var h := img.get_height()
+	var seen := PackedByteArray()
+	seen.resize(w * h)
+	var stack: Array[Vector2i] = []
+	for x in w:
+		stack.append_array([Vector2i(x, 0), Vector2i(x, h - 1)])
+	for y in h:
+		stack.append_array([Vector2i(0, y), Vector2i(w - 1, y)])
+	while not stack.is_empty():
+		var p: Vector2i = stack.pop_back()
+		if p.x < 0 or p.y < 0 or p.x >= w or p.y >= h or seen[p.y * w + p.x]:
+			continue
+		if not _pure_white(img.get_pixel(p.x, p.y)):
+			continue
+		seen[p.y * w + p.x] = 1
+		stack.append_array([p + Vector2i.RIGHT, p + Vector2i.LEFT, p + Vector2i.DOWN, p + Vector2i.UP])
+	return seen
+
+
+## The sheet's own white, strictly: a cream coat's palest highlights reach 0.96 to 0.98 and, with the looser _white,
+## the background flowed into the coat through any gap in its outline. A background speck that is not quite this white
+## does no harm: it differs too little from the bare sheet to join a layer.
+func _pure_white(c: Color) -> bool:
+	return minf(c.r, minf(c.g, c.b)) >= 0.985 and maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b)) <= 0.03
 
 
 func _white(c: Color) -> bool:

@@ -1,14 +1,15 @@
 extends SceneTree
 ## Step 25: turns a Gemini actions sheet saved by hand (Gemini's big JPEG, 2688 by 1512, or a WebP or PNG of any size)
 ## into the PNG that tools/import_figure_actions.gd reads: 1344 by 756 (the size of the sheets painted so far), shrunk
-## smoothly so that the JPEG's noise averages out, and its near-white background made pure white again.
+## smoothly so that the JPEG's noise averages out, and its near-white background (the white joined to the edges) made
+## pure white again.
 ##
 ## Usage (from the project folder; SOURCE may be any path, OUT a res:// or absolute path ending in .png):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/sheet_to_png.gd -- SOURCE OUT [SOURCE OUT ...]
 
 const SIZE := Vector2i(1344, 756)
 ## How close to white a pixel must be to become pure white (JPEG leaves faint grey specks on the background).
-const WHITE := 0.94
+const WHITE := 0.97
 
 
 func _init() -> void:
@@ -28,13 +29,26 @@ func _init() -> void:
 		var was := img.get_size()
 		if was != SIZE:
 			img.resize(SIZE.x, SIZE.y, Image.INTERPOLATE_LANCZOS)
-		for y in img.get_height():
-			for x in img.get_width():
-				var c := img.get_pixel(x, y)
-				if c.r >= WHITE and c.g >= WHITE and c.b >= WHITE:
-					img.set_pixel(x, y, Color.WHITE)
-				elif c.a < 1.0:
-					img.set_pixel(x, y, Color(c.r, c.g, c.b, 1.0))
+		# Only the white joined to the edges becomes pure white: a light coat's highlights inside the figure stay as painted.
+		var w := img.get_width()
+		var h := img.get_height()
+		var seen := PackedByteArray()
+		seen.resize(w * h)
+		var stack: Array[Vector2i] = []
+		for x in w:
+			stack.append_array([Vector2i(x, 0), Vector2i(x, h - 1)])
+		for y in h:
+			stack.append_array([Vector2i(0, y), Vector2i(w - 1, y)])
+		while not stack.is_empty():
+			var p: Vector2i = stack.pop_back()
+			if p.x < 0 or p.y < 0 or p.x >= w or p.y >= h or seen[p.y * w + p.x]:
+				continue
+			var c := img.get_pixel(p.x, p.y)
+			if c.r < WHITE or c.g < WHITE or c.b < WHITE:
+				continue
+			seen[p.y * w + p.x] = 1
+			img.set_pixel(p.x, p.y, Color.WHITE)
+			stack.append_array([p + Vector2i.RIGHT, p + Vector2i.LEFT, p + Vector2i.DOWN, p + Vector2i.UP])
 		DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 		img.save_png(out)
 		print("%s (%dx%d) -> %s" % [src, was.x, was.y, out])

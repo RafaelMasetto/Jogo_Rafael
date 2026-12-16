@@ -7,7 +7,7 @@ itself) and the whole prompt, ready to paste as it is. The rules behind them are
 **How to paint each one:** a new Gemini chat, Hydrogen, thinking on High; attach the pictures; paste the prompt. One
 sheet per chat (a sheet must never build on another edit). Look at the picture before keeping it (below).
 
-**Saving:** right-click the picture in the chat, *Save image as...*, and save it under the name given, in the folder given (Gemini's picture is really a WebP even when saved as `.png`: Claude turns each one into a true PNG with `tools/sheet_to_png.gd` before baking, so that is fine).
+**Saving:** right-click the picture in the chat, *Save image as...*, and save it under the name given, in the folder given (Gemini's picture is really a WebP even when saved as `.png`: Claude turns each one into a true PNG with `tools/sheet_to_png.gd` before baking, so that is fine). **Save every sheet of a set the same way as its bare sheet** (the owner, 2026-12-16): the dwarf woman's bare sheet was saved with *Save image as* and her clothes with Gemini's download button (a 2688-wide JPEG); the two routes differ a little in every pixel, and her clothing layers came out with ghosts of her body in them, patches over the other layers. The baking now allows for it on her set (`TOLERANCE_WORN_BY_SET`), but one way for all is safer: either is fine, as long as it is always the same.
 PNG is best; if Gemini only gives its big JPEG (2688 by 1512), save that, with the same name and `.jpg`: Claude turns it
 into the PNG the import needs (1344 by 756) before baking. **The bare sheet first**: every other sheet of the set is made
 from it, so attach the bare sheet exactly as you saved it.

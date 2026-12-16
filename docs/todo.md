@@ -132,7 +132,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
   **To paint**: sheet D of `art_source/gemini/action_icons_prompts.md`, the six new buttons, which borrow pictures today (and sheet C, the four
-  branch emblems). **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
+  branch emblems); and **sheet E** (prompt written 2026-12-16): the sixteen pictures still borrowed or missing, the
+  beasts' blows and second actions (Bite, Gore, Spit, Hamstring, Drag down, Web, Blinding spit, Bowl over), Throw, Bag,
+  the Roundhouse, the Medium armor, Beast and Orc emblems, Venom and Blood fury; once painted, Claude cuts it and points
+  each `"icon"` at its own picture (the file says how). **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
   `docs/fatigue_and_injuries.md`, *Light, medium and heavy*). Worth a look in play: being
   stopped by a miss (Nobody gets past); walking through an enemy (Through the gap: do the two figures look right for that
   moment?); a Leadership in the middle of the line; whether the Seven-league stride is too much.

@@ -484,6 +484,199 @@ They become `cast_the_net`, `dirt_in_the_eyes`, `set_a_snare`, `bitter_draught`,
 The sixteen prompts are long: if Gemini will not take them in one go, ask for the sheet in two halves of 8 (a 4x2 grid each),
 the first attached as the style of the second.
 
+## Sheet E: the beasts, the throw, the bag and three emblems (2026-12-16)
+
+Sixteen pictures the game still borrows or lacks, gathered into one 4x4 sheet (the list comes from `GameData.ACTIONS` and
+`SKILL_BRANCHES`, every `"icon"` that names someone else's picture):
+
+- the beasts' blows and second actions (steps 23d, 23e, 26), which the player sees on the enemy's turn, in the battle log
+  and in the enemy's tooltip: **Bite** and **Gore** (no picture at all), **Spit** (the Shoot's), **Hamstring** (Stake
+  down's), **Drag down**, **Bowl over** (both the Sweep's), **Web** (the Fisherman's), **Blinding spit** (the Reaver's);
+- the company's own new buttons: **Throw** (step 23h-3, the Shoot's) and **Bag** (step 23h-1, none at all);
+- the **Roundhouse**, which has always borrowed the Wide swing's;
+- three branch emblems: **Medium armor** (step 20a-3, the Heavy armor's), **Beast** and **Orc** (the heritage skills, which
+  show on every wolf's, spider's, boar's and orc's sheet: today the Hunter's and the Reaver's);
+- two skills of their own, the ones the player meets most on the enemy: **Venom** (every spider) and **Blood fury**
+  (every orc).
+
+So that the sheet is told apart at a glance from sheets A and B, **ten of the sixteen are about beasts and orcs**: they
+must look like the enemy's tools, never like the company's. The beasts' cells show **only part of the beast** (a jaw, a
+leg, a tusk, a strand of web), never a whole animal portrait, and each beast's part matches its line in the creatures'
+design sheet (`event_pictures_prompts.md`, *The creatures*): the dire wolf's rust and soot fur and bone-white scars, the
+spitting spider's bone-white carapace with black bands and yellow-green venom, the boars' bristles, dried mud and
+yellowed tusks.
+
+**How to paint it:** a **square (1:1)** picture, in a new chat, with **sheet B attached** (`action_icons/sheet_b.jpeg`,
+the most recent painted sheet) and **sheet A attached** too (`action_icons/sheet_a.jpeg`), saying *"in exactly the same
+style as these two sheets"*. Paste the style of sheet A (above, *The style*) as it is ("a sheet of 16 skill icons", "an
+exact 4x4 grid"), then the text below. Save it as `art_source/gemini/action_icons/sheet_e.png` (tries: `sheet_e_2.png`...).
+If Gemini will not take the whole prompt in one go, ask for cells 1 to 8 as a 4x2 sheet first and cells 9 to 16 as a
+second 4x2 sheet with the first attached; save them as `sheet_e_top.png` and `sheet_e_bottom.png`.
+
+> [the style above]
+>
+> The 16 icons, left to right, top to bottom. Each is one emblem caught at its most telling instant, each is built around
+> its own accent colour, and no two share one. Cells 1 to 8 are a wild animal's attacks: show only the part of the beast
+> that does it (jaws, a leg, tusks, a spinneret), close and huge, never a whole animal standing for a portrait, never a
+> cute or noble animal. They are things done **to** a soldier, so the soldier's worn gear is in each of them too, small.
+>
+> 1. **Bite** (accent: wet raw pink of the gums and tongue, with ivory teeth). Seen from just in front, at the instant
+>    the jaws close: the open mouth of a huge wolf fills the cell from the upper right, the heavy underslung lower jaw
+>    and the upper one closing on the leather-bound forearm of a soldier that comes in from the lower left. The fur round
+>    the muzzle is coarse, rust-brown going to soot black, with one old bone-white scar across the nose. The gums are
+>    drawn back, glistening **raw pink**, the strongest colour, with a thick rope of saliva stretched between the teeth;
+>    the long yellowed ivory canines sink into a boiled-leather bracer and crack it, two of its brass studs popping off
+>    and flying. The soldier's fist is clenched, a broken strap swinging. It must **not** look like: a dog's head on a
+>    coat of arms, a snarling wolf portrait with both eyes looking at us (the eyes are out of the cell or a single slit at
+>    the top edge); a dragon or a monster's maw (four plain wolf canines, no rows of fangs); the Stab icon's dark blood.
+> 2. **Gore** (accent: muddy yellow-ivory tusks with a smear of fresh scarlet). Seen low, from the side, at ground level:
+>    the long straight snout of a wild boar comes in from the left, its head jerked **upward** at the very end of the
+>    thrust, so that one curved, chipped, yellow-ivory tusk, long as a knife, is hooking up from under the hem of a quilted
+>    gambeson that hangs in from the right. The quilting splits along a seam and spills grey wool stuffing; one bright
+>    scarlet streak runs along the inner curve of the tusk. The boar's snout is a wet, flat, black disc of a nose caked
+>    with grey mud; its bristles stand up along the top of the head like a brush; clods of dry mud fall off the jaw. It
+>    must **not** look like: the Bite icon (no open mouth, no wolf, no teeth closing: one tusk, hooking upward); a
+>    mammoth's or elephant's tusk; a horn on a ram or a bull; a hunting trophy on a wall.
+> 3. **Spit** (accent: sickly poison yellow-green). Seen from the side: from the upper left corner a narrow, pointed,
+>    bone-white spider's head, banded with black, between two long thin jointed legs raised high like the poles of a tent,
+>    **spits** a single long, thick, glistening string of poison yellow-green venom that arcs across the cell in a
+>    curve and lands, at the lower right, on the iron rim of a round shield, where it sizzles and pits the metal in
+>    little craters, sending up three thin grey threads of fume and dripping off the rim in heavy drops. The shield's
+>    wood beside it is blackening. It must **not** look like: the Shoot icon (no arrow, no bow); a dragon's fire, a magic
+>    bolt or anything that glows (the venom is wet and heavy, it drips, it falls in an arc); a snake; vomit; the Venom
+>    icon (cell 15, where the poison is in a bite, not spat across the air).
+> 4. **Hamstring** (accent: the bright scarlet line of a cut sinew, on grey wool). Seen low from behind, close to the
+>    ground: the back of a soldier's lower leg, in coarse grey wool hose and a battered boot with its heel lifted mid-step.
+>    From the lower right corner, low along the earth, a grey wolf's long muzzle has darted in and is already pulling
+>    **away**, its jaws snapping shut on nothing, two thin ghost lines behind it showing how fast it came and went. Above
+>    the boot top, across the back of the ankle, the hose is sliced open in one clean diagonal, and from it a thin, bright
+>    scarlet line, the only red in the icon, runs down into the boot. The knee above has started to buckle, the whole leg
+>    beginning to fold, a scuff of dust under the heel. It must **not** look like: the Stake down icon (no spear, nothing
+>    pins the foot: the leg is folding, the wolf is leaving); the Sweep icon (no shaft, the foot is not kicked up into the
+>    air); the Bite icon (the wolf does not hold on).
+> 5. **Drag down** (accent: deep soot black of a huge mane, with one ember-orange glint in the eye). Seen from above and to
+>    the side: a hulking dire wolf, only its massive blunt head, its short thick neck and a heavy dark mane, almost a lion's,
+>    filling the left half of the cell, has its jaws locked on the leather shoulder strap of a soldier's mail shirt and is
+>    **hauling it down and backward** with all its weight, its forelegs braced, claws digging four furrows into the earth.
+>    The soldier is only the shoulder, the strap pulled taut as a bowstring, the mail sagging off it in a heavy grey fold,
+>    and a gloved hand thrown out to the right, open, grabbing at air for balance, a dropped iron helmet tumbling past it.
+>    The wolf's single visible eye is a small ember-orange glint in the black. It must **not** look like: the Bite icon (it
+>    is about the weight and the pull, the jaws on the strap, not on flesh; no pink gums); a dog playing tug-of-war; the
+>    Sweep icon (no shaft, no foot in the air); a hunting tapestry.
+> 6. **Web** (accent: wet silver-white silk, glistening). Seen from in front: a soldier's arm, raised to strike, holding a
+>    short sword, is caught in mid-swing by **thick ropes of sticky silver-white silk** that have just been thrown over it
+>    from the upper left and stretch back out of the cell toward their spinner, of which only the tips of two long, thin,
+>    jointed black-and-bone-banded legs show at the very edge. The silk is not a neat round web: it is heavy, wet, clinging
+>    strands and sheets, beaded with glistening droplets, wound round the wrist and the blade and glued to the shoulder,
+>    pulling the arm back. The sword's point is stuck fast to a strand that stretches like melted cheese. It must **not**
+>    look like: the Cast the net icon (no knotted green cord, no cork floats, no fisherman's hands); a neat spoked spider's
+>    web with dew on it in a garden; cotton wool or cloud; Halloween decoration; a whole spider.
+> 7. **Blinding spit** (accent: acid lime green on a dented iron helmet). Very close, from the side: the dented brow and
+>    cheek plate of an open iron helmet, the head inside it **jerking back and away** to the left; a thick splash of
+>    bright acid lime-green venom has just struck the eye-opening of the helmet, spattering across the brow in a fan of
+>    drops, eating little smoking pits into the iron and running down into the gap where the eye is, shown only as tightly
+>    squeezed lashes and a wet track. A gloved hand flies up from below to cover it, too late, its fingers spread. From the
+>    right edge, the thin, bone-white, black-banded tip of a spider's leg is just being drawn back. It must **not** look
+>    like: the Dirt in the eyes icon (no brown dirt, no pebbles, no open hand throwing: the hand here is the victim's,
+>    covering); the Spit icon (cell 3: no long arc across the cell, the venom has already landed, in the face); magic; a
+>    whole face.
+> 8. **Bowl over** (accent: flying clods of dark peat-brown mud and a burst of white dust). Seen from the side, at ground
+>    level, at the instant of the impact: the hunched, bristling shoulder of a great boar, plated with cracked dried grey
+>    mud and pine resin like old armour, slams in from the left **low, at knee height**, into a soldier's legs; the
+>    soldier is only two legs in the air from the knees down, boots flipped up off the ground, toes pointing at the sky,
+>    a dropped spear spinning above them. A huge spray of dark peat-brown mud clods and a burst of pale dust fly from where
+>    the boar's front hooves dig in. A motion arc runs behind the shoulder, short and enormously heavy. It must **not**
+>    look like: the Sweep icon (no spear shaft hitting the ankle, one boot only there: here a whole body is thrown, by an
+>    animal's bulk); the Shield shove icon (no shield); the Gore icon (no tusk in the cloth: here it is the shoulder, the
+>    weight); a bull at a bullfight.
+>
+> Cells 9 to 11 are the company's own moves.
+>
+> 9. **Throw** (accent: ash-pale wood and a red cloth grip, against a cold sky blue). Seen from just behind and below the
+>    thrower's shoulder: a bare, sinewy right arm, sleeve rolled up, wrist band of plain leather, at the end of a full
+>    overarm throw, the hand open and the fingers still spread, while a short heavy javelin, its ash shaft pale and its
+>    middle wrapped in a grip of worn red cloth, its small barbed iron head pointing up and away, flies off **toward the
+>    upper right** into a pale cold blue sky, spinning slightly so its tail is blurred. Behind it in the same arc, a second
+>    weapon tumbling end over end, a little bearded throwing axe, shows it is a throw of many. It must **not** look like:
+>    the Shoot icon (no bow, no feathered arrow, the shaft is thick and short); the Thrust icon (the spear has left the
+>    hand, it is flying, the hand is empty); the Rain of arrows icon; a sport, an Olympic javelin.
+> 10. **Bag** (accent: warm saddle brown leather with a bright brass buckle). The swap made into one picture: a worn
+>    soldier's satchel of saddle-brown leather, its flap thrown back, its strap slung over a shoulder that we only guess at
+>    the top edge, a **bright brass buckle** swinging open, the strongest colour. Out of its mouth a hand in a cracked
+>    glove pulls the grip of a short spare sword, half drawn, while a second hand pushes into it from the other side a
+>    dented quiver with three grey-fletched arrows: one thing going in, one coming out, at the same instant. Peeking out of
+>    the bag's corner, a corked clay flask and a coil of cord. It must **not** look like: a merchant's money pouch or a
+>    sack of gold (no coins anywhere); a traveller's backpack on a hook; a treasure chest; the Bind the wound icon (no
+>    linen, no salve).
+> 11. **Roundhouse** (accent: cold steel grey with a scarlet streak, against a dust-yellow blur). Seen straight from above,
+>    like looking down on a fighter from a tower: a big two-handed war axe at the end of its long haft, sweeping in **one
+>    full circle** around a single pair of iron-shod boots planted in pale yellow dust, the dust ripped up in a wide ring
+>    by the blade; at three points of the ring, the axe's long blur strikes something and flings it outward: a splintered
+>    shield rim, a spear's broken head, a spray of scarlet. Only one weapon, one boot pair, one ring. It must **not** look
+>    like: the Whirl of steel icon (that one is two different weapons chasing each other, with copper-orange leaves; this is
+>    one axe, a closed ring of yellow dust, a pair of boots); the Wide swing icon (seen from the side, a half arc); a saw
+>    blade; a tornado.
+>
+> Cells 12 to 14 are the emblems of three kinds of skills: calm, still, nothing moving, like a still life.
+>
+> 12. **Medium armor, the branch's emblem** (accent: blue-black oiled scale with one warm brass edge). A short coat of
+>    small overlapping iron scales, laid flat and slightly crumpled on a dark board, like a sleeping animal, each scale
+>    blued almost black by oil and heat, with a thin brass edge round every row so the coat ripples with warm brass lines.
+>    The leather lining shows at the turned-up hem; one scale is missing, its two lacing holes empty, and a new bright
+>    scale waits beside it with a curved awl and a coil of fine wire. A mail coif, plain grey rings, lies half under the
+>    coat's collar. It must **not** look like: the Heavy armor icon (no plate, no breastplate, nothing polished); a fish or
+>    a dragon's scales; a chainmail shirt alone; a fantasy knight's armour on a stand.
+> 13. **Beast, the branch's emblem** (accent: amber yellow of an animal's eye in the dark). Night, close, the stillest of
+>    the beasts' cells: out of a deep black-green thicket of bracken, at the height of a man's knee, **two round amber eyes
+>    shine**, set close together, low, steady, watching; between the stems below them a single huge clawed paw print, fresh,
+>    pressed into wet black earth, the water still filling it; a tuft of coarse grey fur caught on a thorn on the left, and a
+>    gnawed white rib bone on the right. Nothing else of the animal is seen. It must **not** look like: the Hunter's emblem
+>    (no bow, no hunter's tools, no snare); a cat's face, a cartoon of eyes in the dark; a werewolf; a moon.
+> 14. **Orc, the branch's emblem** (accent: dried blood brown-red on iron, and one yellowed tusk). A crude orc war-cleaver,
+>    broad, heavy, hammered out of black pot-iron with the hammer marks still on it and a wedge of a blade notched like a
+>    saw, driven upright into a stump, its haft wrapped in strips of hide; tied round the haft with sinew hangs a single
+>    huge yellowed **tusk**, chipped, carved with three rough rings, swinging on its thong; the iron is crusted with dried
+>    brown-red at the edge, and a crude red handprint is smeared on the stump below. Around it, trampled ground, a broken
+>    horn bow. It must **not** look like: the Reaver's emblem (no Norse bearded axe, no ship, no braids); a butcher's
+>    kitchen cleaver; a goblin's knife; a tribal mask; a skull totem.
+>
+> Cells 15 and 16 are two skills that the enemy is born with.
+>
+> 15. **Venom** (accent: thick poison yellow-green going into dark purple veins). Close, from above: a soldier's bare
+>    forearm laid on dark ground, and on it **two small round puncture wounds** side by side, from which the skin all round
+>    has turned a bruised dark purple, with thin dark veins spreading out from them in a branching star, toward the elbow;
+>    one fat drop of yellow-green venom still sits glistening in one of the holes. Beside the arm, the long, curved,
+>    glossy black fang that did it, snapped off at the root, lies in the dirt. The fingers of the hand are clenched and
+>    pale. It must **not** look like: the Bitter draught icon (no cup, no liquid poured, no herbs); a snake bite with a
+>    snake; a potion or a skull-and-bones; the Spit icon (nothing flies; the poison is in the arm); gore.
+> 16. **Blood fury** (accent: hot furious crimson red, the strongest red on the sheet). Very close, from the side: the
+>    grey-green knuckles of a huge orc fist, scarred, with a heavy iron ring on one finger, clenched so hard round the hide
+>    grip of a notched cleaver that the hide creaks; down the back of the hand and the wrist run **three fresh wounds**, a
+>    cut, a stab, an arrow still stuck in the forearm with its shaft broken off, and from them flows bright crimson blood
+>    that the orc does not care about at all. Steam rises off the hot blood and off the skin. The fist is not falling:
+>    it is rising, lifting the cleaver for the next blow. It must **not** look like: the Orc emblem (cell 14: no stump, no
+>    tusk, this is a living fist in the fight); the War Cry (no mouth, no horn); a face; fire or a magic aura (the heat is
+>    steam off blood, no glow).
+
+If two of the beasts' cells come out alike: *"Cell N again: [its accent] the strongest colour, and [its one telling
+thing] much bigger."* If Gemini paints whole animals: *"Cells 1 to 8 with only the part of the beast that acts (the
+jaws, the tusk, the leg tips, the shoulder), cut by the edges of the cell, no whole animal."* If the orc in cell 16
+comes out green like a cartoon: *"Cell 16 with the skin a dark, dull grey-green, scarred and weathered, nothing
+bright except the blood."*
+
+The cells become (in `assets/ui/skill_icons/`): `bite`, `gore`, `spit`, `hamstring`, `drag_down`, `web`,
+`blinding_spit`, `bowl_over`, `throw`, `use_bag`, `roundhouse`, `medium_armor`, `beast`, `orc`, `venom`, `blood_fury`.
+The command, once the sheet is saved (one line; for a sheet of whole little scenes like sheet B's, `--inset=12
+--tolerance=-1` instead of `--trim`):
+
+    tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --trim --size=48 res://art_source/gemini/action_icons/sheet_e.png res://assets/ui/skill_icons bite gore spit hamstring drag_down web blinding_spit bowl_over throw use_bag roundhouse medium_armor beast orc venom blood_fury
+
+then `--import`. Then in `GameData.ACTIONS` each of the eleven actions' `"icon"` becomes its own id (Bite and Gore get
+one), and the `"icon"` comes off `medium_armor`, `beast` and `orc` in `GameData.SKILL_BRANCHES`; Venom and Blood fury need
+nothing (a skill shows its own picture when there is one). The test of step 14a (every branch and action has a picture)
+still passes.
+
 ## Later
 
-Beasts' blows (Bite) and an own picture for the Roundhouse can come with a second sheet when wanted.
+Sheet C (the four branch emblems) and sheet D (the six actions of 18g-2) are written above, still to paint. Step 27's
+sheet B of the figures (guards, braces, the shield punch) will want buttons of its own when its stances are on the bar.

@@ -62,8 +62,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   shield-tusks, spear- and axe-hurlers instead of archers, skullbreakers with mauls. Worth a look in play: how hard the
   hurlers' javelins land on a young company. **23h-5 is done too** (no new save version): every goblin weapon line on its
   own four grades (small swords and two-handed polearms new), netters, snarers, poisoners and pole-hands, a trick in
-  every gang. Worth a look in play: whether the nets and snares feel fair against a young company. **Next: 23h-6**, the
-  undead of many kinds (no new art needed). Then 23e-4, a dire wolf alpha and a
+  every gang. Worth a look in play: whether the nets and snares feel fair against a young company. **23h-6 is done too**
+  (no new save version): every undead weapon line on its own four grades (long axes and pila new), javelineers, wardens,
+  huscarls and reavers. **Next**: the rest of 23h, the balance runs at every strength (code only), then the art for what
+  has none (Gemini and PixelLab: the owner's). Then 23e-4, a dire wolf alpha and a
   special spider (new creatures: design sheet, PixelLab, Gemini); then 23e-5, the late gear's prices. The owner also wants
   **new monsters and beasts** (a step of its own, to design with them; the research to choose from, region by region:
   `docs/creature_research.md`, 2026-12-15). **Step 26, the boars, started** (the owner's pick, 2026-12-15): designed (three
@@ -283,6 +285,23 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 23h-6: the undead of many kinds** (2026-12-16, no new save version; the owner, 2026-12-15: the undead "many
+  kinds of units as well, that use different kinds of armor and weapons"). Pictures borrowed (tinted bearded axe,
+  flanged mace, greatsword, barrow spear) until painted.
+  - Every undead weapon line on its own four grades (`UPGRADES`; the last `"late"`): the axe line (a new high grade, the
+    rime axe), the mace line (the mourning mace), the greatswords (a low grade, the rusted greatsword, and a high one, the
+    gravewarden's sword), new **two-handed long axes** for the draugr (barrow long-axe, draugr broad-axe, wight's axe,
+    Hel's Harvest: Downward strike and Roundhouse, they split shields) and the legion's **pila** (grave, legion, barrow,
+    deathless; thrown). 12 new pieces, loot only.
+  - Four new kits: the **Grave Javelineer** (a skeleton with pila and a sword), the **Barrow Warden** (a skeleton with a
+    two-handed rusted greatsword), the **Draugr Huscarl** (a legion shield and a mace, axe or sword) and the **Draugr
+    Reaver** (a long axe, level 3-4).
+  - The hosts: a javelineer from the weakest, huscarls from strength 2, reavers and wardens from strength 3, fewer plain
+    skeletons and draugr.
+  - Tests: the factions test checks every undead line (the same helper), the new kits' gear, fearlessness and figures, ten
+    kinds or more in the hosts.
+  - Balance (a starting company, 3 seeds): strength 1 undead 3 wins of 3; strength 2 none (two retreats), as before the
+    change (the old host, the same seeds: none, two retreats).
 - **Step 23h-5: goblins of many kinds** (2026-12-16, no new save version; the owner, 2026-12-15: goblins "from shivs,
   daggers and small swords, to polearms, bows and lighter throwing weapons", "known to fight with wits, so using poison,
   nets, etc."). Pictures borrowed (tinted goblin shiv, sickle, spear, short sword, dagger, crossbow) until painted.
@@ -2666,7 +2685,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
         line on its own four grades (23f);
       - ~~**23h-5. Goblins of many kinds**~~ Done (see *Done*): shivs, daggers and small swords, polearms, bows and light throwing weapons;
         their wits: poison, nets and snares (the kits' skills and actions);
-      - **23h-6. The undead of many kinds**: more kits, each with its own armor and weapons;
+      - ~~**23h-6. The undead of many kinds**~~ Done (see *Done*): more kits, each with its own armor and weapons;
       - then the balance runs at every strength, and the art (Gemini and PixelLab) for what has none.
     - ~~**23g. A young company's world**~~ Done (see *Done*) (the owner, 2026-12-15: "Early companies should be really limited on what they
       actually can face. Small packs of early beasts only, really rabble like bandits, and then slowly build up"): at the

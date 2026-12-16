@@ -39,6 +39,7 @@ func _ready() -> void:
 	_test_faction_gear()  # step 23f
 	_test_orc_kinds()  # step 23h-4
 	_test_goblin_kinds()  # step 23h-5
+	_test_undead_kinds()  # step 23h-6
 	_test_named_pieces()
 	_test_late_beasts()
 	_test_beast_actions()
@@ -864,6 +865,32 @@ func _test_goblin_kinds() -> void:
 			for kit_id in EnemyParty.create(1, tier, _rng, "goblins").army:
 				kinds[kit_id] = true
 	_check(kinds.size() >= 10, "many kinds of goblins in the gangs (%d)" % kinds.size())
+
+
+# ------------------------------------------------------------------ step 23h-6: the undead of many kinds
+
+func _test_undead_kinds() -> void:
+	var lines := _weapon_lines("undead", ["rusted_sword", "old_spear", "bearded_axe", "flanged_mace", "rusted_greatsword",
+		"barrow_long_axe", "bone_bow", "grave_pilum"])
+	_check(lines["one"] >= 4 and lines["two"] >= 2 and lines["ranged"] >= 1 and lines["thrown"] >= 1,
+		"swords, spears, axes, maces, greatswords, long axes, bows and pila (%s)" % lines)
+	var jav := Combatant.create("grave_javelineer", _seeded(9), true, "skeleton", 1)
+	_check(jav.holds_thrown() and jav.bag.size() == 1 and jav.race_id == "skeleton", "a javelineer throws a pilum, a spare in the bag")
+	var warden := Combatant.create("barrow_warden", _seeded(9), true, "skeleton", 2)
+	_check(warden.is_two_handed() and warden.gear("left_hand") == "", "a barrow warden holds a long sword with both hands")
+	var huscarl := Combatant.create("draugr_huscarl", _seeded(9), true, "draugr", 2)
+	_check(huscarl.has_shield() and huscarl.race_id == "draugr", "a huscarl holds a shield")
+	var reaver := Combatant.create("draugr_reaver", _seeded(9), true, "draugr", 3)
+	_check(reaver.is_two_handed() and GameData.item(reaver.gear("right_hand")).get("ignores_shield", false), "a reaver's long axe splits shields")
+	for kit_id in ["grave_javelineer", "barrow_warden", "draugr_huscarl", "draugr_reaver"]:
+		var u := Combatant.create(kit_id, _seeded(8), true, GameData.kit_race(kit_id))
+		_check(u.is_fearless() and PixelArt.unit_texture(u, GameData.TEAM_ENEMY) != null, "a %s is fearless and drawn" % kit_id)
+	var kinds := {}
+	for tier in GameData.MAX_TIER + 1:
+		for i in 12:
+			for kit_id in EnemyParty.create(1, tier, _rng, "undead").army:
+				kinds[kit_id] = true
+	_check(kinds.size() >= 10, "many kinds of undead in the hosts (%d)" % kinds.size())
 
 
 func _seeded(s: int) -> RandomNumberGenerator:

@@ -12608,3 +12608,128 @@ msgstr "Goblins Varejadores"
 
 msgid "Stands behind the others with a blade on a long pole, and cuts at legs from two tiles away."
 msgstr "Fica atrás dos outros com uma lâmina numa vara comprida, e corta pernas a duas casas de distância."
+
+# Step 23h-6: the undead of many kinds, and their weapons.
+msgid "Rime axe"
+msgstr "Machado da geada"
+
+msgid "A bearded axe furred with a frost that never melts: the target's shield defense does not count."
+msgstr "Um machado barbado coberto de uma geada que nunca derrete: a defesa do escudo do alvo não conta."
+
+msgid "Mourning mace"
+msgstr "Maça do luto"
+
+msgid "A flanged mace wound in black funeral cloth. Ignores 3 points of armor."
+msgstr "Uma maça de abas enrolada em pano negro de funeral. Ignora 3 pontos de armadura."
+
+msgid "Rusted greatsword"
+msgstr "Montante enferrujado"
+
+msgid "A long grave-sword eaten by rust, still heavy enough to split a man. Two-handed."
+msgstr "Uma longa espada de túmulo comida pela ferrugem, ainda pesada o bastante para rachar um homem. De duas mãos."
+
+msgid "Gravewarden's sword"
+msgstr "Espada do guardião do túmulo"
+
+msgid "The blade of those who guard the barrow doors, its edge kept keen by the dead. Two-handed."
+msgstr "A lâmina dos que guardam as portas do túmulo, o fio mantido afiado pelos mortos. De duas mãos."
+
+msgid "Barrow long-axe"
+msgstr "Machado longo do túmulo"
+
+msgid "A northern axe on a haft as tall as a man, black with grave earth. Two-handed. Splits shields: the target's shield defense does not count."
+msgstr "Um machado nórdico num cabo da altura de um homem, negro de terra de cova. De duas mãos. Racha escudos: a defesa do escudo do alvo não conta."
+
+msgid "Draugr broad-axe"
+msgstr "Machado largo draugr"
+
+msgid "A wide axe-blade inlaid with dead silver, buried with a jarl. Two-handed. Splits shields."
+msgstr "Uma lâmina larga de machado incrustada de prata morta, enterrada com um jarl. De duas mãos. Racha escudos."
+
+msgid "Wight's axe"
+msgstr "Machado do espectro"
+
+msgid "Its haft is cold to the touch even in summer, and it hums near the living. Two-handed. Splits shields."
+msgstr "Seu cabo é frio ao toque até no verão, e zumbe perto dos vivos. De duas mãos. Racha escudos."
+
+msgid "Hel's Harvest"
+msgstr "Colheita de Hel"
+
+msgid "A great axe said to have reaped the first draugr for the grave. Two-handed. Splits shields."
+msgstr "Um grande machado que dizem ter ceifado o primeiro draugr para a cova. De duas mãos. Racha escudos."
+
+msgid "Grave pilum"
+msgstr "Pilo de túmulo"
+
+msgid "A heavy javelin with a long iron shank, from a forgotten legion's grave. Two throws a battle."
+msgstr "Um dardo pesado com uma longa haste de ferro, do túmulo de uma legião esquecida. Dois arremessos por batalha."
+
+msgid "Legion pilum"
+msgstr "Pilo da legião"
+
+msgid "Its soft shank bends on striking, so it cannot be thrown back. Two throws a battle."
+msgstr "Sua haste mole entorta ao acertar, para não poder ser devolvido. Dois arremessos por batalha."
+
+msgid "Barrow pilum"
+msgstr "Pilo do túmulo"
+
+msgid "A pilum with a barbed pyramid point that goes through mail. Ignores 1 point of armor. Two throws a battle."
+msgstr "Um pilo com ponta piramidal farpada que atravessa a malha. Ignora 1 ponto de armadura. Dois arremessos por batalha."
+
+msgid "Deathless pilum"
+msgstr "Pilo imortal"
+
+msgid "The legion's eagle-bearer's pila, that never rust. Ignores 2 points of armor. Three throws a battle."
+msgstr "Os pilos do porta-águia da legião, que nunca enferrujam. Ignora 2 pontos de armadura. Três arremessos por batalha."
+
+msgid "Grave Javelineer"
+msgstr "Dardeiro do Túmulo"
+
+msgctxt "female"
+msgid "Grave Javelineer"
+msgstr "Dardeira do Túmulo"
+
+msgid "Grave Javelineers"
+msgstr "Dardeiros do Túmulo"
+
+msgid "A legion's skirmisher, still carrying the pila it died with. Throws them first, then draws its sword."
+msgstr "Um escaramuçador de legião, ainda com os pilos com que morreu. Atira-os primeiro, depois saca a espada."
+
+msgid "Barrow Warden"
+msgstr "Guardião do Túmulo"
+
+msgctxt "female"
+msgid "Barrow Warden"
+msgstr "Guardiã do Túmulo"
+
+msgid "Barrow Wardens"
+msgstr "Guardiões do Túmulo"
+
+msgid "Stood guard at a barrow's door for centuries with a sword as long as itself. It still does."
+msgstr "Montou guarda à porta de um túmulo por séculos com uma espada do seu tamanho. Ainda monta."
+
+msgid "Draugr Huscarl"
+msgstr "Huscarl Draugr"
+
+msgctxt "female"
+msgid "Draugr Huscarl"
+msgstr "Huscarl Draugr"
+
+msgid "Draugr Huscarls"
+msgstr "Huscarls Draugr"
+
+msgid "A dead lord's sworn shield-man, still standing between its master and the living."
+msgstr "O escudeiro juramentado de um senhor morto, ainda de pé entre o seu amo e os vivos."
+
+msgid "Draugr Reaver"
+msgstr "Saqueador Draugr"
+
+msgctxt "female"
+msgid "Draugr Reaver"
+msgstr "Saqueadora Draugr"
+
+msgid "Draugr Reavers"
+msgstr "Saqueadores Draugr"
+
+msgid "Went raiding in life with a long axe, and was buried with it. Splits shields and the men behind them."
+msgstr "Saqueava em vida com um machado longo, e foi enterrado com ele. Racha escudos e os homens atrás deles."

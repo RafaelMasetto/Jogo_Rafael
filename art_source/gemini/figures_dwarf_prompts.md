@@ -302,18 +302,23 @@ the guide for the size, the cells and the drawing, not the poses)
 > weight on the front foot; frame 5, pulled back: both fists drawn back along the same line to her right hip; frame 6,
 > guard: as frame 1. The two fists always stay on one straight line pointing to the lower right, never crossing, never
 > one above her head.
-> Row 2, a horizontal sweep from her left to her right: frame 1, both fists together at her left hip, as if the weapon
+> Row 2, a polearm's long cut, diagonal, from high on her right down to the lower right: her hands stay apart on the long
+> shaft the whole time, the right fist near its end, the left a forearm's length up it. Frame 1, guard: both fists low
+> at her right hip as in row 1; frame 2, raised: both fists lifted high above her right shoulder, the right fist behind
+> her head, the left in front of it higher still, as if the long weapon's blade stood up and back behind her; frame 3,
+> the cut begins: the left fist pulled down and forward, the right fist pushed up and over, her body turning to the
+> lower right; frame 4, the hit: both arms long in front of her, the left fist at the lower right at waist height, the
+> right fist at her chest, her front knee bent and her weight forward; frame 5, the follow-through: both fists low beside
+> her front knee, her back bent forward; frame 6, back to guard as in frame 1. The fists move together, always apart by
+> the same length, never crossing.
+> Row 3, a horizontal sweep from her left to her right: frame 1, both fists together at her left hip, as if the weapon
 > pointed back behind her; frame 2, her body coiled to the left, the fists further back; frame 3, swung round at waist
 > height, the hips leading, the fists passing in front of her belly; frame 4, the fists out in front of her right side, arms
 > long; frame 5, carried on round to the right, her body turned almost away; frame 6, slowly back to the guard of row 1.
-> Row 3, hook and pull: frame 1, both fists raised high and forward, as if a hooked polearm reached out; frame 2, reached out
+> Row 4, hook and pull: frame 1, both fists raised high and forward, as if a hooked polearm reached out; frame 2, reached out
 > high to the lower right, arms stretched; frame 3, the fists brought down as if the hook came down over something; frame 4,
 > caught: the arms locked, leaning back; frame 5, pulling back hard, her back foot braced, her body low; frame 6, back to
 > guard.
-> Row 4, a reversed overhead blow: frame 1, both fists together high over her right shoulder, gripping as if holding a
-> sword by its blade, the hilt up like a hammer; frame 2, raised higher; frame 3, brought down hard toward the lower
-> right; frame 4, the hit at head height, the fists in front of her; frame 5, pulled clear; frame 6, standing, the fists at
-> her belly.
 > Row 5, bracing for a charge: frame 1, guard as in row 1; frame 2, dropping onto her right knee; frame 3, both fists low
 > and apart as if setting a long spear's butt in the ground behind her back foot, the unseen point angled up to the lower
 > right at chest height; frames 4 to 6, held there, the hands tight, her shoulders rising and falling a little.

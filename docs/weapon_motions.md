@@ -61,7 +61,7 @@ hand), dagger. *Actions:* Thrust, Stab, Find the gap, Stake down, Levelled spear
 
 **A3 ✓ Two-handed swing.** 1 both hands on one grip, weapon over the right shoulder; 2 raised higher, body twisted away; 3
 the great downward swing; 4 contact, low in front; 5 follow through low past the left foot; 6 slow recovery. *Families:*
-greatsword, two-handed axes, military flail, two-handed maces, polearms' cut. *Actions:* Downward strike, Headsman's cut,
+greatsword, two-handed axes, military flail, two-handed maces (the polearms' cut: C6, 2026-12-16). *Actions:* Downward strike, Headsman's cut,
 Make kindling, Cleave the helm.
 
 **A4 ✓ Bow shot.** 1 bow held low; 2 raised to the lower right, arrow nocked; 3 drawn to the cheek; 4 held (the aim); 5
@@ -106,6 +106,20 @@ frames 1 to 3, held on 3, for the **knocked down** state when it comes (Pull dow
 gets up. *Play dead* uses the death row instead (its last frame held, then the idle).
 
 ### Sheet C: long and heavy (when polearms and the longsword's grips come)
+
+**Sheet C as it is painted** (the owner, 2026-12-16: "two-handed thrusts, two-handed slashes for polearms like voulges,
+bardiches and glaives"): row 1 **C1** the two-handed thrust, row 2 **C6** the polearm's long cut (below), row 3 C2 the
+horizontal sweep, row 4 C3 hook and pull, row 5 C5 bracing. C4, the hilt-first murder-stroke, moves to a later sheet
+(only the longsword needs it). Written out for the dwarf woman: `art_source/gemini/figures_dwarf_prompts.md`, section 4.
+
+**C6 The polearm's long cut** (2026-12-16). The hands stay apart on the haft the whole time, the back hand near the end,
+the front hand a forearm up it: what sets it apart from A3, where the fists are together on a short grip. 1 guard, both
+fists low at the right hip; 2 raised high over the right shoulder, the blade standing up and back behind the head, the
+front hand higher; 3 the cut begins, the front hand pulling down and forward, the back hand pushing up and over, the body
+turning to the lower right; 4 contact, both arms long, the blade at the lower right at waist height; 5 follow-through
+low beside the front knee; 6 guard. The long haft gives the blade a wider arc and more weight than A3's. *Families:*
+voulge, bardiche, glaive, Lochaber axe, the halberd's and the bill's blade, the war scythe, the poleaxe's axe. *Actions:*
+the plain cut of those weapons, Cleave the helm (halberd, poleaxe), Reap (the scythe, low).
 
 **C1 Two-handed thrust.** 1 the weapon held low and level at the hip, both hands apart on the haft (or one on the grip,
 one on the blade: the half-sword); 2 drawn back, the back hand at the hip; 3 driven forward, the front foot stepping; 4
@@ -203,6 +217,31 @@ row first held is Sheet A's A4 with frame 4 held longer, in code.)
 **F5 Arrows in hand.** 1 bow raised, three arrows held against the grip; 2 the first drawn and loosed; 3 the next nocked; 4
 loosed; 5 the third; 6 lowered. *Actions:* Arrows in hand, the steppe's rapid shooting.
 
+## Which weapon plays which row (2026-12-16)
+
+The owner: one thrust and one swing for everything will not do; each kind of weapon its own motion. The rows each family
+should play, today's weapons and the study's backlog (`docs/arms_and_armor.md`) together:
+
+| Weapons | Held | Their blow | Their thrust |
+|---|---|---|---|
+| Sword, arming sword, messer, sabre, axe, mace, club, hammer, cleaver, flail | one hand | A1 | A2 (swords) |
+| Dagger, knife, shiv, sickle | one hand | A1 (a sickle's hook) | A2 |
+| Spear, javelin held, goblin spear, old spear | one hand | none | A2 (underhand, the shaft behind) |
+| **Rapier, foil (fleuret), small-sword** (one-handed, though long: the free hand back for balance, or with a dagger or cloak) | one hand | A1 (a light cut) | **G1, the fencing lunge** (new, below) |
+| Greatsword, Zweihänder, war axe, two-handed mace, military flail | two hands, together | A3 | none (C1's half-sword for the longsword) |
+| Longsword | two hands | A3 | C1 (half-sword) |
+| **Estoc** (the two-handed thrusting sword against plate) | two hands, apart | A3 (rarely) | **C1** |
+| War spear, pike, partisan, spetum, goblin hook spear and barbed pike, barrow pike, legion and deathless spear | two hands, apart | none | **C1** |
+| **Voulge, bardiche, glaive, Lochaber axe, war scythe** | two hands, apart | **C6, the polearm's long cut** | C1 (the glaive's point) |
+| Halberd, bill, poleaxe, guisarme, goblin pole-cleaver, crow's beak, gutting glaive, moonhook | two hands, apart | **C6** | C1 (the spike); C3 (the hook) |
+| Bow, crossbow | two hands | A4 | none |
+
+**G1 The fencing lunge** (one hand; for a later sheet with the duellist's moves: the rapier, the foil, the small-sword).
+1 en garde: side-on, the sword arm forward and bent, the point toward the lower right at face height, the free arm raised
+and curved behind the head for balance, knees bent; 2 the sword arm straightening first, the point leading; 3 the front
+foot stepping far forward, the back leg pushing straight; 4 the full lunge: the body long and low, the front knee over the
+foot, the sword arm and the back leg in one line, the free arm flung straight back; 5 the recovery, pushing back off the
+front foot; 6 en garde. Not A2: A2 is a soldier's short stab from the hip, the free fist kept at the belly.
 ## Today's actions and the row each should play
 
 | Action | Plays now | Should play | Sheet |
@@ -214,7 +253,7 @@ loosed; 5 the third; 6 lowered. *Actions:* Arrows in hand, the steppe's rapid sh
 | Rain of arrows | A4 | D5 | D |
 | Find the gap | A2 | A2 / E1 in armour | E |
 | Last kindness | the family's | E1 | E |
-| Hook shield | A1 | C3 | C |
+| Hook shield | A1 | C3 (sheet C's row 4) | C |
 | Sweep, Roundhouse, Whirl of steel | the family's | C2 | C |
 | Parry, Answering steel, False blow | the family's / none | B1 or B2 (+ the blow) | B |
 | Shield Wall, Heels in the mud | none | B3 | B |
@@ -233,7 +272,8 @@ loosed; 5 the third; 6 lowered. *Actions:* Arrows in hand, the steppe's rapid sh
 
 1. **Sheet B** first (step 27 of the todo): every fighter uses it (the guards, the shield, thrown back), it gives the
    stances a body, and B5's knocked down frames open the trips and throws of the study.
-2. **Sheet C** with the polearm family (the study's biggest gap: halberd, bill, poleaxe) and the longsword.
+2. **Sheet C** with the polearm family (the study's biggest gap: halberd, bill, poleaxe) and the longsword: started with the
+   dwarf woman (2026-12-16), its rows C1, C6, C2, C3, C5.
 3. **Sheet D** with thrown weapons and the sling.
 4. **Sheet F** for the skills' actions; **sheet E** with wrestling and the flail's own row.
 

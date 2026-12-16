@@ -70,22 +70,19 @@ started, prints the script errors and failed checks, and ends with one line per 
 - **Painted art comes from Gemini prompts** (the owner's rule, 2026-12-10): skill icons, portraits, the
   backgrounds of places (settlement, tavern, market, encounter and lair windows) and event pictures. Claude writes
   the prompts into `art_source/gemini/` (one file per set, like `skill_icons_prompts.md`: a shared style block,
-  sheets of several pictures for small ones, where to save each file), then paints them in the owner's own Gemini
-  through Claude in Chrome (the owner's word, 2026-12-12; first used for sheet D of the skill icons): the owner's
-  personal account first, the second one when its image limit is reached; the thinking level on High, checked before
-  every batch (each new page drops it back to Low), on Hydrogen in both accounts (not Neon: no better here, and far
-  slower; the owner, 2026-12-15); an earlier sheet attached as
-  the style; the prompt typed in pieces of two or three paragraphs, with no line breaks. Ask the owner once per batch
-  before downloading, and never buy, upgrade or accept terms. Without a browser the owner paints them by hand and
-  saves them in that folder. Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
+  sheets of several pictures for small ones, where to save each file, what to attach to each prompt). **The owner
+  paints them in Gemini by hand** and saves them in that folder (the owner, 2026-12-16: Claude driving Gemini through
+  Claude in Chrome spent too much of the Claude limits; this way Claude works on other systems while the owner paints).
+  **Claude does not paint through Claude in Chrome** any more, unless the owner asks for a given batch. The prompt file
+  says, for each picture: its file name, the pictures to attach (an earlier sheet as the style, a reference), and the
+  text to paste, ready as it is (the owner's Gemini: Hydrogen, thinking on High). Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
   wires them into the game. Don't paint these with PixelLab or through `tools/gemini_image.ps1`. PixelLab stays
   for the pixel art: figures, paper-doll gear, animations, map pieces and tiles.
 - **Animations from Gemini** (the owner, 2026-12-14): PixelLab makes a figure's first sprite; **Gemini animates the beasts and
   monsters** (whole figures with nothing to swap): a sheet of 30 side-on frames, 6 by 5 on white (idle, walk, run, attack,
-  two flinches and a death), with the figure's sprite attached, painted in both of the owner's Gemini accounts (Claude in
-  Chrome: the personal one and the school one, in its own Chrome window; Hydrogen, thinking on High in each new chat), cut
-  by `tools/cut_beast_sheet.gd` (`art_source/gemini/beast_sprites_prompts.md`). Gemini also paints **variations** of such
-  figures (new looks of a beast). The owner said to use both accounts freely for this, downloads included. The paper-doll
+  two flinches and a death), with the figure's sprite attached, painted by the owner from Claude's prompts (as the
+  painted art above, since 2026-12-16), cut by `tools/cut_beast_sheet.gd` (`art_source/gemini/beast_sprites_prompts.md`).
+  Gemini also paints **variations** of such figures (new looks of a beast). The paper-doll
   humanoids keep PixelLab's idle, walk and hit; their **attacks and deaths come from Gemini** (step 25), a layer at a time:
   the set's bare actions sheet, then "the same sheet with only X added" for each worn layer, weapon and shield, always with
   the bare sheet attached again (`art_source/gemini/figures_prompts.md`, baked by `tools/import_figure_actions.gd`).

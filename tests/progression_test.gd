@@ -1178,10 +1178,36 @@ func _test_art() -> void:
 		"each weapon family has its blow: slash, thrust, two-handed swing, shot (bare fists slash)")
 	# 2026-12-17: spears thrust from sheet C, two-handed ones with both hands, one-handed ones overhand over the shield, and
 	# fall back on sheet A's thrust where a set has no sheet C.
-	_check(Paperdoll.attack_clips(_armed("spear")) == ["attack_thrust_over", "attack_thrust"]
-		and Paperdoll.attack_clips(_armed("war_spear")) == ["attack_thrust_two", "attack_thrust"]
-		and Paperdoll.attack_clips(_armed("sword")) == ["attack_slash"],
-		"a one-handed spear thrusts overhand, a two-handed one with both hands, else sheet A's thrust")
+	_check(Paperdoll.attack_clips(_armed("spear")) == ["spear_thrust", "attack_thrust_over", "attack_thrust"]
+		and Paperdoll.attack_clips(_armed("war_spear")) == ["spear_thrust_two", "attack_thrust_two", "attack_thrust"]
+		and Paperdoll.attack_clips(_armed("sword")) == ["sword_slash", "attack_slash"],
+		"a one-handed spear thrusts overhand, a two-handed one with both hands, else sheet A's thrust (each after its 12-frame clip)")
+	# 2026-12-17 (figures_12frame_plan.md): each way of fighting has its own 12-frame clip, tried first.
+	var twelve := {"sword": "sword_slash", "greatsword": "greatsword_slash", "rusted_greatsword": "greatsword_slash",
+		"axe": "axe_chop", "cleaver": "axe_chop", "war_axe": "greataxe_strike", "orc_great_cleaver": "greataxe_strike",
+		"club": "mace_bash", "flail": "flail_bash", "orc_maul": "maul_bash", "dagger": "dagger_stab",
+		"goblin_sickle": "sickle_stab", "goblin_hookblade": "sickle_stab", "spear": "spear_thrust",
+		"war_spear": "spear_thrust_two", "goblin_crows_beak": "pole_hook", "goblin_gutting_glaive": "pole_cut",
+		"bow": "bow_shoot", "crossbow": "crossbow_shoot", "javelin": "throw_over", "throwing_axe": "throw_over",
+		"goblin_darts": "throw_flick", "goblin_throwing_knives": "throw_flick", "": "punch"}
+	var wrong := []
+	for weapon in twelve:
+		if Paperdoll.twelve_clip(_armed(weapon)) != twelve[weapon]:
+			wrong.append("%s: %s" % [weapon, Paperdoll.twelve_clip(_armed(weapon))])
+	_check(wrong.is_empty(), "each weapon plays its way of fighting's 12-frame clip %s" % str(wrong))
+	var sheets_12: Dictionary = load("res://tools/import_figure_actions.gd").get_script_constant_map()["SHEETS_12"]
+	var baked_clips := []
+	for folder in sheets_12:
+		baked_clips.append_array(sheets_12[folder])
+	var unbaked := []
+	for weapon in GameData.WEAPONS:
+		if str(GameData.WEAPONS[weapon].get("family", "")) == "natural" and weapon != "no_weapon":
+			continue
+		if not baked_clips.has(Paperdoll.twelve_clip(_armed("" if weapon == "no_weapon" else weapon))):
+			unbaked.append(weapon)
+	_check(unbaked.is_empty() and sheets_12.size() == 27 and baked_clips.has("die"),
+		"every weapon's 12-frame clip has a sheet to be painted on (27 sheets, the death too) %s" % str(unbaked))
+	_check(Paperdoll.DEATH_CLIPS == ["die", "death"], "the death tries the 12-frame fall first")
 	var sheet_c: Array = (load("res://tools/import_figure_actions.gd").get_script_constant_map()["SHEETS"] as Dictionary)["c"]
 	_check(sheet_c.has("attack_thrust_two") and sheet_c.has("attack_thrust_over") and sheet_c.size() == 5,
 		"sheet C's rows hold both spear thrusts")

@@ -154,8 +154,11 @@ every action; it will pass the action along.
 - `Paperdoll`: the clip for an action and a weapon, the 12-frame clip first; the thrown weapons drawn in their throw; the
   bare fists for no weapon
 - the battle: the action used passed to the figure's animation (today every attack plays one clip)
-- `GameData.WEAPONS`: `"motion"` on the flail, the sickles and hooks, the darts and knives to throw, the goblin glaives
-  and hooks, the mauls
+- the few weapons whose move is not their family's: `Paperdoll.POLE_MOTION` (the goblin glaives and hooks), `ART_MOTION`
+  (the flail, the sickles and hooks), `FLICKED_ART` (darts and knives to throw); the mauls are the two-handed maces
+- **Done (2026-12-17)**: the bake's 12-frame sheets (`SHEETS_12`, 27 folders), `Paperdoll.twelve_clip()` tried first
+  for the blow, the 12-frame death (`die`) first for the fall; tested on the pilot. Still to do: the action passed from
+  the battle (each action its own clip), the thrown weapons drawn in their throw.
 - tests: each weapon and action finds its clip, old sets keep theirs, a 12-frame set plays 12 frames
 
 The prompts (one generator, like `figures_elves_prompts.ps1`) are written once this plan is agreed, sheet by sheet,

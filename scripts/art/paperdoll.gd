@@ -270,7 +270,7 @@ static func animations(c: Combatant) -> Dictionary:
 		# The blow tries its clips in turn (a spear's sheet C thrust, then sheet A's): the first drawn for all of them.
 		var clip := ""
 		var frames: Array = []
-		for candidate in (attack_clips(c) if pair[0] == "attack" else [pair[1]]):
+		for candidate in (attack_clips(c) if pair[0] == "attack" else (DEATH_CLIPS if pair[0] == "death" else [pair[1]])):
 			if not bool(anims.get(candidate, {}).get("gemini", false)):
 				continue
 			frames = _action_frames(c, set_id, info, candidate, int(anims[candidate]["frames"]))
@@ -324,10 +324,55 @@ static func attack_clip(c: Combatant) -> String:
 	return "attack_slash"
 
 
-## The clips a person's blow may play, the best first: a spear's sheet C thrust, then sheet A's for the sets without it.
+## The clips a person's blow may play, the best first: the 12-frame clip of their way of fighting (twelve_clip), then a
+## spear's sheet C thrust, then sheet A's for the sets without them.
 static func attack_clips(c: Combatant) -> Array:
 	var first := attack_clip(c)
-	return [first, "attack_thrust"] if first in ["attack_thrust_two", "attack_thrust_over"] else [first]
+	var old: Array = [first, "attack_thrust"] if first in ["attack_thrust_two", "attack_thrust_over"] else [first]
+	return [twelve_clip(c)] + old
+
+
+## The 12-frame polearms that do not thrust (art_source/gemini/figures_12frame_plan.md): the glaives cut, the hooks hook.
+## The death's clips, the best first: the 12-frame fall (the sheet `body/`), then the 6-frame one.
+const DEATH_CLIPS := ["die", "death"]
+const POLE_MOTION := {"goblin_pole_cleaver": "pole_cut", "goblin_gutting_glaive": "pole_cut",
+	"goblin_crows_beak": "pole_hook", "goblin_moonhook": "pole_hook"}
+## Weapon pictures whose 12-frame move is not their family's: the flail swings, the sickles hook, darts and knives are flicked.
+const ART_MOTION := {"flail": "flail_bash", "goblin_sickle": "sickle_stab"}
+const FLICKED_ART := ["goblin_shiv", "dagger"]
+
+
+## The 12-frame clip of a person's plain blow (2026-12-17, figures_12frame_plan.md): by the right hand's weapon, its family,
+## two hands or one, and the few whose move is not their family's. A set without 12-frame sheets has none of these
+## clips, and attack_clips() goes on to its 6-frame ones.
+static func twelve_clip(c: Combatant) -> String:
+	var id := c.gear("right_hand")
+	var w: Dictionary = GameData.WEAPONS.get(id, {})
+	var family := str(w.get("family", ""))
+	var art := str(w.get("art", ""))
+	var two := bool(w.get("two_handed", false))
+	if POLE_MOTION.has(id):
+		return POLE_MOTION[id]
+	if ART_MOTION.has(art) and family != "thrown":
+		return ART_MOTION[art]
+	match family:
+		"sword":
+			return "greatsword_slash" if two else "sword_slash"
+		"axe":
+			return "greataxe_strike" if two else "axe_chop"
+		"mace":
+			return "maul_bash" if two else "mace_bash"
+		"dagger":
+			return "dagger_stab"
+		"spear":
+			return "spear_thrust_two" if two else "spear_thrust"
+		"bow":
+			return "bow_shoot"
+		"crossbow":
+			return "crossbow_shoot"
+		"thrown":
+			return "throw_flick" if art in FLICKED_ART else "throw_over"
+	return "punch"
 
 
 ## Step 25: the frames of one of Gemini's action clips for this person (on the canvas with MARGIN, like _figure()'s):
@@ -345,7 +390,7 @@ static func _action_frames(c: Combatant, set_id: String, info: Dictionary, clip:
 		parts.append([hair, ""])
 	var head_parts := set_layers(set_id, kind, "head", c.gear("head"))
 	parts.append_array(head_parts)
-	if clip != "death":
+	if not clip in DEATH_CLIPS:
 		if GameData.WEAPONS.has(c.gear("left_hand")) and not GameData.is_thrown(c.gear("left_hand")):
 			return []  # (step 23h-3: a weapon to throw is not drawn in these clips; the figure keeps them)
 		var shield_look := str(GameData.item(c.gear("left_hand")).get("look", ""))

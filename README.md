@@ -1532,7 +1532,9 @@ tools/import_figure_actions.gd  bakes a paper-doll set's Gemini action sheets (b
                               its own order: KEEP_FRAMES_BY_SET)
                               ; it reads a sheet saved as PNG, JPEG or WebP, whatever its name, and of two sheets with one name (a .png and a .jpeg) bakes the newer and says so;
                               a weapon painted on past its row's top into the row above (a greatsword held straight up) is followed
-                              across the edge, up to a quarter of a cell; a weapon or shield frame left (nearly) empty is named, to paint again
+                              across the edge, up to a quarter of a cell; a weapon or shield frame left (nearly) empty is named, to paint again;
+                              the 12-frame sheets (in <set>/12/<folder>/: 6 by 4, two clips of 12 frames, SHEETS_12 in the tool,
+                              art_source/gemini/figures_12frame_plan.md) bake the same way, at about half the frame time
 tools/sheet_to_png.gd           turns an actions sheet saved by hand from Gemini (its big JPEG, a WebP) into the 1344x756 PNG
                               the import reads, the background pure white again
 tools/figure_clips_sheet.gd     a picture of people's attack clips as the battle draws them, one row per RACE:SEX:WEAPON[:LEFT]

@@ -33,6 +33,31 @@ const SHEETS := {
 	"b": ["guard_one", "guard_two", "brace", "shield_punch", "thrown_back"],
 	"c": ["attack_thrust_two", "attack_pole_cut", "attack_thrust_over", "attack_hook", "brace_spear"],
 }
+## The 12-frame sheets (2026-12-17, art_source/gemini/figures_12frame_plan.md): in <set>/12/<folder>/, 6 by 4 cells, two
+## clips of 12 frames each (rows 1-2 and rows 3-4, read like a book). "" is a half not painted (yet).
+const SHEETS_12 := {
+	"swords": ["sword_slash", "sword_parry"], "swords2": ["sword_riposte", "sword_feint"],
+	"greatswords": ["greatsword_slash", "greatsword_headsman"], "greatswords2": ["greatsword_parry", "greatsword_riposte"],
+	"axes": ["axe_chop", "axe_hook"], "axes2": ["axe_kindling", ""],
+	"greataxes": ["greataxe_strike", "greataxe_roundhouse"], "greataxes2": ["greataxe_kindling", ""],
+	"maces": ["mace_bash", "mace_daze"], "maces2": ["mace_nerve", ""],
+	"flail": ["flail_bash", "flail_daze"], "mauls": ["maul_bash", "maul_daze"],
+	"daggers": ["dagger_stab", "dagger_gap"], "daggers2": ["dagger_kindness", "sickle_stab"],
+	"spears": ["spear_thrust", "spear_thrust_two"], "spears2": ["spear_brace", "spear_sweep"],
+	"spears3": ["spear_stake", "spear_stake_two"], "polearms": ["pole_cut", "pole_hook"],
+	"bows": ["bow_shoot", "bow_rain"], "crossbows": ["crossbow_shoot", "crossbow_reload"],
+	"throws": ["throw_over", "throw_flick"], "shield": ["shield_wall", "shield_bash"], "body": ["die", "punch"],
+	"freehand": ["collar", "dirt"], "tricks": ["net", "snare"], "voice": ["war_cry", "horn"], "care": ["bind", "call_out"],
+}
+const FRAMES_12 := 12
+## A 12-frame clip's frame time: half a 6-frame clip's, so a move lasts the same; heavier moves and stances slower.
+const TIME_12 := 0.035
+const TIME_12_BY_CLIP := {"greatsword_slash": 0.045, "greatsword_headsman": 0.05, "greataxe_strike": 0.045,
+	"greataxe_roundhouse": 0.05, "maul_bash": 0.05, "maul_daze": 0.05, "die": 0.05, "bow_shoot": 0.04, "bow_rain": 0.045,
+	"crossbow_shoot": 0.04, "crossbow_reload": 0.05, "sword_parry": 0.045, "greatsword_parry": 0.045, "shield_wall": 0.045,
+	"spear_brace": 0.045}
+## The 12-frame stances: their last frames looped while the stance lasts.
+const HOLD_12 := {"sword_parry": 4, "greatsword_parry": 4, "shield_wall": 4, "spear_brace": 4}
 const CLIP_TIME := {"attack_slash": 0.07, "attack_thrust": 0.07, "attack_heavy": 0.09, "attack_shoot": 0.08, "death": 0.1,
 	"guard_one": 0.09, "guard_two": 0.09, "brace": 0.09, "shield_punch": 0.07, "thrown_back": 0.09,
 	"attack_thrust_two": 0.08, "attack_pole_cut": 0.09, "attack_thrust_over": 0.07, "attack_hook": 0.09, "brace_spear": 0.09}
@@ -71,6 +96,12 @@ const ROW_SHARE_HELD := 0.5
 const EMPTY_FRAME_SHARE := 0.25
 
 
+## The grid of the sheet being baked (6 by 5 for sheets A, B and C, 6 by 4 for the 12-frame ones) and its frames a clip.
+var _cols := COLS
+var _rows := ROWS
+var _per_clip := COLS
+
+
 func _init() -> void:
 	var wanted := Array(OS.get_cmdline_user_args())
 	var root := ProjectSettings.globalize_path(SOURCE)
@@ -82,6 +113,9 @@ func _init() -> void:
 		for sheet in SHEETS:
 			if _bare_path(root.path_join(set_id).path_join(sheet)) != "":
 				any = _import_sheet(set_id, sheet) or any
+		for folder in SHEETS_12:
+			if _bare_path(root.path_join(set_id).path_join("12").path_join(folder)) != "":
+				any = _import_sheet(set_id, "12/" + folder) or any
 		if any:
 			done += 1
 	print("%d sets with action clips" % done)
@@ -89,7 +123,11 @@ func _init() -> void:
 
 
 func _import_sheet(set_id: String, sheet: String) -> bool:
-	var clips: Array = SHEETS[sheet]
+	var twelve := sheet.begins_with("12/")
+	var clips: Array = SHEETS_12[sheet.trim_prefix("12/")] if twelve else SHEETS[sheet]
+	_cols = COLS
+	_rows = 4 if twelve else ROWS
+	_per_clip = FRAMES_12 if twelve else COLS
 	var src := ProjectSettings.globalize_path(SOURCE).path_join(set_id).path_join(sheet)
 	var set_dir := ProjectSettings.globalize_path(OUT).path_join(set_id)
 	var rest := _load(set_dir.path_join("bare.png"))
@@ -97,18 +135,20 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		push_error("%s: no paper-doll set" % set_id)
 		return false
 	var bare := _load(_bare_path(src))
-	var cell := Vector2i(bare.get_width() / COLS, bare.get_height() / ROWS)
+	var cell := Vector2i(bare.get_width() / _cols, bare.get_height() / _rows)
 	var stand := rest.get_used_rect()
 	var bare_cells: Array = []
-	for k in COLS * ROWS:
+	for k in _cols * _rows:
 		bare_cells.append(_clear_white(bare.get_region(_cell_rect(k, cell))))
 	var scale := float(stand.size.y) / (bare_cells[0] as Image).get_used_rect().size.y
 	# Where each frame goes: its legs' middle, from the bare figure.
 	var anchors: Array = []
-	for k in COLS * ROWS:
+	for k in _cols * _rows:
 		var img: Image = bare_cells[k]
 		anchors.append(_legs_mid(img, img.get_used_rect()))
 	for clip in clips:
+		if clip == "":
+			continue
 		var d := set_dir.path_join("anim").path_join(clip)
 		if DirAccess.dir_exists_absolute(d):
 			for f in DirAccess.get_files_at(d):
@@ -147,7 +187,7 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		# A weapon sheet is played in one row, so a long blade may be painted on past its row's top, over the white of
 		# the row above (the owner, 2026-12-17): its frames are cut taller, with what crosses the edge joined on.
 		var reach: Array = _overhangs(layer, cell) if held else []
-		for k in COLS * ROWS:
+		for k in _cols * _rows:
 			if reach.is_empty():
 				cells.append(layer.get_region(_cell_rect(k, cell)))
 				bodies.append(body_rects[k])
@@ -164,10 +204,14 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	var manifest = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 	if not manifest is Dictionary:
 		manifest = {}
-	for r in ROWS:
-		var entry := {"frames": _kept(set_id, clips[r]).size(), "time": CLIP_TIME[clips[r]], "gemini": true}
-		if HOLD.has(clips[r]):
-			entry["hold"] = HOLD[clips[r]]
+	for r in clips.size():
+		if clips[r] == "":
+			continue
+		var entry := {"frames": _kept(set_id, clips[r]).size(), "time": _clip_time(clips[r]), "gemini": true}
+		if HOLD.has(clips[r]) or HOLD_12.has(clips[r]):
+			entry["hold"] = HOLD.get(clips[r], HOLD_12.get(clips[r], 0))
+		if twelve:
+			entry["twelve"] = true
 		manifest[clips[r]] = entry
 	var out := FileAccess.open(path, FileAccess.WRITE)
 	out.store_string(JSON.stringify(manifest, "\t", false) + "\n")
@@ -183,32 +227,34 @@ func _write(set_dir: String, clips: Array, name: String, cells: Array, bodies: A
 	var counts: Array = []
 	var frames_of: Array = []
 	var set_id := set_dir.get_file()
-	for r in ROWS:
+	for r in clips.size():
 		var keep: Array = _kept(set_id, clips[r])
 		var strip := Image.create(size.x * keep.size(), size.y, false, Image.FORMAT_RGBA8)
 		var pixels := 0
 		var per_frame: Array = []
 		for i in keep.size():
-			var k: int = r * COLS + int(keep[i])
+			var k: int = r * _per_clip + int(keep[i])
 			var frame := _place(cells[k], bodies[k], anchors[k], scale, size, stand)
 			per_frame.append(_count(frame))
 			pixels += per_frame[-1]
 			strip.blit_rect(frame, Rect2i(Vector2i.ZERO, size), Vector2i(size.x * i, 0))
 		strips.append(strip)
 		frames_of.append(per_frame)
-		counts.append(pixels * COLS / keep.size())  # per frame, as if six: a row cut to fewer frames still weighs the same
+		counts.append(pixels * _per_clip / maxi(1, keep.size()))  # per frame, as if all: a row cut to fewer frames still weighs the same
 	var busiest: int = counts.max()
 	var written := 0
-	for r in ROWS:
+	for r in clips.size():
+		if clips[r] == "":
+			continue
 		if name == "bare" or (counts[r] >= MIN_ROW_PIXELS and counts[r] >= busiest * (ROW_SHARE_HELD if name.begins_with("weapon-") or name.begins_with("shield-") else ROW_SHARE)):
 			(strips[r] as Image).save_png(set_dir.path_join("anim").path_join(clips[r]).path_join(name + ".png"))
 			written += 1
 			# A held thing Gemini left out of a frame (the elf's old spear, row 1, frame 5): said, to paint again.
 			if name.begins_with("weapon-") or name.begins_with("shield-"):
-				var mean := float(counts[r]) / COLS
+				var mean := float(counts[r]) / _per_clip
 				for i in (frames_of[r] as Array).size():
 					if frames_of[r][i] < mean * EMPTY_FRAME_SHARE:
-						print("%s: %s, row %d, frame %d is (nearly) empty: paint it again" % [set_id, name, r + 1, int(_kept(set_id, clips[r])[i]) + 1])
+						print("%s: %s, %s, frame %d is (nearly) empty: paint it again" % [set_id, name, clips[r], int(_kept(set_id, clips[r])[i]) + 1])
 	return written
 
 
@@ -224,13 +270,13 @@ func _overhangs(layer: Image, cell: Vector2i) -> Array:
 	var ov := _overhang(cell)
 	var out: Array = []
 	var taken: Array = []
-	for k in COLS * ROWS:
+	for k in _cols * _rows:
 		var img := Image.create(cell.x, ov, false, Image.FORMAT_RGBA8)
 		out.append(img)
-		var r := k / COLS
+		var r := k / _cols
 		if r == 0:
 			continue
-		var x0 := (k % COLS) * cell.x
+		var x0 := (k % _cols) * cell.x
 		var y0 := r * cell.y
 		var seen := {}
 		var todo: Array = []
@@ -257,6 +303,11 @@ func _overhangs(layer: Image, cell: Vector2i) -> Array:
 	return out
 
 
+## A clip's frame time: the 6-frame clips' from CLIP_TIME, the 12-frame ones' from TIME_12_BY_CLIP or TIME_12.
+func _clip_time(clip: String) -> float:
+	return float(CLIP_TIME[clip]) if CLIP_TIME.has(clip) else float(TIME_12_BY_CLIP.get(clip, TIME_12))
+
+
 ## A sheet folder's bare sheet, whatever it was saved as; "" without one.
 func _bare_path(dir: String) -> String:
 	for ext in ["png", "jpg", "jpeg", "webp"]:
@@ -271,7 +322,7 @@ func _kept(set_id: String, clip: String) -> Array:
 		return KEEP_FRAMES_BY_SET[set_id][clip]
 	if OLD_POSE_SETS.has(set_id) and KEEP_FRAMES.has(clip):
 		return KEEP_FRAMES[clip]
-	return range(COLS)
+	return range(_per_clip)
 
 
 ## A frame (of the body or of a layer) shrunk and set on the set's canvas, its feet on the standing figure's feet, its
@@ -464,7 +515,7 @@ func _white(c: Color) -> bool:
 
 
 func _cell_rect(k: int, cell: Vector2i) -> Rect2i:
-	return Rect2i((k % COLS) * cell.x, (k / COLS) * cell.y, cell.x, cell.y)
+	return Rect2i((k % _cols) * cell.x, (k / _cols) * cell.y, cell.x, cell.y)
 
 
 func _count(img: Image) -> int:

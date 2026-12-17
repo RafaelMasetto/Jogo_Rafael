@@ -96,7 +96,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   contract (the design: `docs/negotiation.md`). The AI runs inside the game (the owner's choice): the NobodyWho plugin and a
   small models were tried on the work PC (`tools/llm_spike/`, results in the design): the plugin works in 4.7.2; Gemma 3 4B (the pick)
   labels 9 lines of 11 right and speaks well in both languages, but takes half a minute a round on the work PC.
-  The plan: the rule-based table first (28a-c), the model as an option after (28d). **Next**: the owner times it on the home PC's graphics card (the steps: `docs/negotiation.md`, *For the home PC*), then Claude reads the logs. Not started
+  The plan: the rule-based table first (28a-c), the model as an option after (28d). **Timed on the home PC's graphics card** (2026-12-17, an RX 580 with 8 GB; `docs/negotiation.md`, *The home PC's results*): a round takes about 3.5 to 5.5 seconds (the first 10 to 15, warming up), against 15 to 35 on its processor and half a minute on the work PC: playable on such a card. Still to try: forcing `{offer}` in the replies (`constrain_with_regex`; the amount was still written 2 times of 11). Not started
   in the game; it comes after the current steps unless the owner says otherwise.
 - **A study of historical arms and armour** (the owner's ask, 2026-12-15), to keep adding weapons for every faction and
   region and new animations for their actions: `docs/arms_and_armor.md` (armour and what beat it, every weapon family and

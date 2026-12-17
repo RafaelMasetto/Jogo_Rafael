@@ -120,7 +120,7 @@ working memory on the 2 GB GT 630 even with `use_gpu` off).
   tried), and missed "metade agora" (half now) as a term in the three-round talk.
 - As with the amounts, **the game should state the terms granted** itself (a line under the reply), the giver only reacting.
 - **Speed**: on this PC both 4B models are far too slow (half a minute a round). A graphics card of 6 GB or more should
-  make a round take a second or two (to be measured: the owner's home PC). The work PC's GT 630 does not help.
+  make a round take a second or two (measured on the owner's home PC: 3.5 to 5.5 seconds a round, *The home PC's results* below). The work PC's GT 630 does not help.
 
 What it means (Claude's reading, for the owner to decide):
 
@@ -152,3 +152,32 @@ What is still unknown is the speed on a proper graphics card. On the home PC, fr
 Each run takes a few minutes. The lines that start with `SPIKE` and `  labels`, `  rule`, `  reply` are the results
 (the times in ms). Claude reads both logs and writes the results here. The logs and the downloads are not committed
 (`.gitignore`). Still to try after that: Gemma's replies forced to hold `{offer}` and no digit (`constrain_with_regex`).
+
+### The home PC's results (2026-12-17)
+
+The home PC: an AMD Radeon RX 580 2048SP with 8 GB, an Intel Core i7-4770. Gemma 3 4B (Q4_K_M, its checksum checked
+against Hugging Face's), the plugin v14.0.0, the same eleven lines as on the work PC.
+
+| | Work PC (processor) | Home PC, processor alone | **Home PC, graphics card** |
+|---|---|---|---|
+| Model loaded | | 4.6 s | 3.9 s |
+| Labelling a line | 8-14 s | 6.5-12.7 s (39 s the first) | **1.5-2.5 s** (10.7 s the first, warming up) |
+| A reply | 11-32 s | 7-23 s | **1.5-3.2 s** |
+| A whole round | about half a minute | 15-35 s | **about 3.5-5.5 s** |
+| The whole run (11 lines) | | 315 s | 64 s |
+
+- **On the graphics card a round takes a few seconds**, about five times faster than the processor. It went through
+  Vulkan with the AMD driver: all 35 layers on the card, 7.3 GB of it free before loading. A first round of 10 to 15
+  seconds (the warm-up) would want a "thinking" mark, or a warm-up line run while the negotiation window opens.
+- The processor alone (`GGML_VK_VISIBLE_DEVICES=99`, as on the work PC) is too slow for play here as well.
+- **The labels and replies read as on the work PC** (the same model): the replies alive in both languages, the slips
+  the same. `{offer}` was broken by a written amount 2 times of 11 on the card (`{500}`, `{10}`) and 4 of 11 on the
+  processor, so forcing `{offer}` (`constrain_with_regex`) stays the next thing to try. "Metade agora" (half now) was
+  again labelled more pay, not an advance, in the three-round talk.
+- The `--import` of `tools/llm_spike` ended with an access violation (0xC0000005) after importing everything; the runs
+  themselves exit cleanly. Most likely the plugin unloading on the editor's exit: harmless for the spike, to watch for
+  once the plugin is in the game.
+
+What it means (Claude's reading, for the owner): the model is playable on a 6 to 8 GB graphics card like this one, so
+the plan holds: the rule-based table first (28a-c), the model as an option after (28d), with a "thinking" mark for the
+first round.

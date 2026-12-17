@@ -764,7 +764,7 @@ func _test_icons_and_missing_art() -> void:
 		if ResourceLoader.exists(path):
 			var file := (load(path) as Texture2D).get_image()
 			_check(Paperdoll.item_icon(id) != null and Paperdoll.item_icon(id).get_size() == file.get_used_rect().size
-				and file.get_height() >= 20, "the %s's icon is that picture (%s)" % [id, file.get_size()])
+				and file.get_height() >= 12, "the %s's icon is that picture (%s)" % [id, file.get_size()])
 		_check(str(w["art"]) != id, "the %s's attack clips keep the borrowed layer (%s)" % [id, w["art"]])
 	# The arbalest is a crossbow by its family, not its picture's name: held level, not upright like a bow.
 	var held := {}

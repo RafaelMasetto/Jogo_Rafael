@@ -305,7 +305,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   art; their grips set (`Paperdoll.GRIPS`); a crossbow is held level by its family (the arbalest was held like a bow). The
   plain sword was the yardstick and keeps its PixelLab picture. The first cut was thin and faint: the tool now shrinks on
   premultiplied colours, draws weapons 1.4 times wider than true and a 1 px outline round them. `tools/paperdoll_sheet.gd
-  --weapons=...` draws chosen weapons held. Tests: progression (each has its own picture and icon, the arbalest level and
+  --weapons=...` draws chosen weapons held. Cut again shorter the same day (the owner: too big for the figures): a pixel is
+  about 4 cm and a weapon about a sixth longer than true (a sword 27 to 30 px, a spear 46 to 48; `weapons_prompts.md`).
+  Tests: progression (each has its own picture and icon, the arbalest level and
   the war bow upright).
 - **Art: weapons from Gemini, the prompts and the cutting tool** (2026-12-17, no new save version). The owner's call:
   weapons are painted in Gemini, not PixelLab (the game uses one view of each, and the attacks are Gemini's already).

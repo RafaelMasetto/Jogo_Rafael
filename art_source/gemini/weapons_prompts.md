@@ -35,14 +35,19 @@ JPEG or WebP do too.
 ## What Claude does with a sheet
 
 ```
-tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_weapon_sheet.gd -- --rows=2 --keep-tilt=battle_axe,dane_axe --preview=art_source/gemini/weapons/sheet_a_preview.png art_source/gemini/weapons/sheet_a.jpeg - broadsword:38 knights_sword:42 rondel_dagger:24 battle_axe:34 morning_star:38:1.15 war_spear:58 partisan:60 dane_axe:56 longbow:48 war_bow:50 arbalest:38:1
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_weapon_sheet.gd -- --rows=2 --keep-tilt=battle_axe,dane_axe --preview=art_source/gemini/weapons/sheet_a_preview.png art_source/gemini/weapons/sheet_a.jpeg - broadsword:27 knights_sword:30 rondel_dagger:15 battle_axe:21 morning_star:23:1.15 war_spear:46 partisan:48 dane_axe:40 longbow:40 war_bow:42 arbalest:26:1
 ```
 
 **Sheet A is painted and in the game** (2026-12-17, the command above as it was run): the two axes kept as painted (their
 heads made the tool turn them 9 to 10 degrees), the morning star and the arbalest less widened (a round ball, a bow), the
 plain sword left out (`-`): it was the yardstick, and its PixelLab picture stays until the owner says otherwise. The first cut
 was too thin and faint (slender blades 2 px wide, the painted outline lost when shrunk): the tool now widens the weapons and
-draws a 1 px outline round them.
+draws a 1 px outline round them. Then cut again shorter (the owner: "a wee bit too huge for the characters"): the
+heights had been the borrowed pictures', which are oversized themselves (a 32 px sword beside a 45 px man is 1.3 m). **The
+lengths now**: a pixel is about 4 cm (the human man is 45 px tall, about 1.8 m), and a weapon is drawn about a sixth
+longer than true, to read: a sword 27 to 30 px, a dagger 15, a one-handed axe or mace 21 to 23, a crossbow 26, a two-handed
+axe 40, a bow 40 to 42 (about the archer's height), a spear 46 to 48 (a little taller than its bearer). Use these for the
+next sheets.
 
 The tool clears the green, finds the weapons left to right and row by row, stands each one up, shrinks it to its height in
 the game's pixels (the number after the name), darkens its edge into an outline, and writes `assets/units/weapons/<id>.png`;
@@ -127,8 +132,8 @@ weapon everyone sees: a yardstick to set against its PixelLab picture.
 ## Sheet B: the named weapons (seven, after A)
 
 The seven named weapons of step 23c, one of each in the world, found in the late lairs' hoards and on the late chiefs. Today
-they are common pictures, gilded. One row, on magenta (the bell's green patina would go with a green background). Cut with `--rows=1 --key=magenta ... mercy_of_saint_ilse:44 the_toll_taker:56
-the_long_answer:60 herons_neck:50 bell_of_the_barrow:40 the_last_word:26 the_magistrate:38`. Attach the sheet A kept too.
+they are common pictures, gilded. One row, on magenta (the bell's green patina would go with a green background). Cut with `--rows=1 --key=magenta ... mercy_of_saint_ilse:30 the_toll_taker:40
+the_long_answer:48 herons_neck:42 bell_of_the_barrow:23:1.15 the_last_word:15 the_magistrate:26:1`. Attach the sheet A kept too.
 
 > Create an image, 16:9, on a flat pure magenta background (#FF00FF, the same magenta everywhere): a game sprite sheet of
 > seven legendary medieval weapons in one row, in crisp pixel art with a dark outline, in exactly the style of the first

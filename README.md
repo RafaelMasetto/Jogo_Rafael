@@ -1481,7 +1481,8 @@ scripts/
   ui/relations_view.gd        the Glory and relations window (`H`)
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
-assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab)
+assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab; new ones from Gemini sheets,
+                              tools/cut_weapon_sheet.gd)
 assets/units/beasts/          wolves, wargs, dire wolves, giant and spitting spiders, boars and the cargo wagon (one PNG per look,
                               from PixelLab; tools/import_beasts.gd); the animated
                               looks' strips of frames in anim/<look>/
@@ -1541,6 +1542,9 @@ tools/sheet_layer.gd            the paper-doll experiment: the difference of two
 tools/cut_figure_sheet.gd      cuts a figure's Gemini sheet (or a layer of one) onto a paper-doll set's canvas, anchored by the legs
 tools/cut_beast_sheet.gd       cuts a beast's Gemini animation sheet (6x5 frames on white) into the stills and frames
                               the beast importers read (step 23d, the dire wolf)
+tools/cut_weapon_sheet.gd      cuts a Gemini sheet of weapons (upright on chroma green, art_source/gemini/weapons_prompts.md)
+                              into assets/units/weapons/<id>.png: green cleared, each weapon found and stood upright, shrunk
+                              to its height in pixels, edges darkened into an outline; --preview sets them beside the old ones
 tools/cut_ui_frames.gd        cuts the interface's five Gemini pictures into assets/ui/frames/: white taken out,
                               cropped, shrunk (Lanczos, kept painted) to the size they are drawn at
 tools/code_beasts_sheet.gd    step 29: every beast drawn in code (PixelArt.CODE_BEASTS) beside a grey wolf, each at its
@@ -1761,7 +1765,9 @@ the buckler is drawn in code. A weapon's `"picture"` (with `"picture_tint"`), wh
 `assets/ui/item_icons/<item id>.png`, used as they come (not snapped, so the ring keeps its blue stone), with the old code
 drawing for an accessory without one. Centaurs, and women of the undead, keep the 16x20 code drawing until their art exists.
 
-**Adding art**: put the PixelLab outfit export in `art_source/pixellab/bases/<race>_<sex>/x/` (or a weapon in
+**Adding art**: weapons are painted in Gemini since 2026-12-17 (`art_source/gemini/weapons_prompts.md`): cut a sheet with
+`tools/cut_weapon_sheet.gd` (the command is in that file), let Godot import the pictures, and give each weapon
+`"picture": "<id>"`. Put the PixelLab outfit export in `art_source/pixellab/bases/<race>_<sex>/x/` (the older weapons are in
 `art_source/pixellab/weapons/<name>/`), then run the import and let Godot import the new pictures:
 
 ```

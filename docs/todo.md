@@ -7,6 +7,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
+- **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
+  and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **the owner paints sheet A**, the test, then Claude cuts
+  and wires it.
 - **Now: steps 23 and 24** (2026-12-14, the owner's ask before play-testing: more content from early to late game, and
   an interface of our own), at the end of this list, under *Content and look*. **23a is done** (no new save version): the
   campaign's three stages, Deadly and Legendary warbands, lairs that grow, fourteen new enemy kits. **23b is done too** (no
@@ -289,6 +292,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: weapons from Gemini, the prompts and the cutting tool** (2026-12-17, no new save version). The owner's call:
+  weapons are painted in Gemini, not PixelLab (the game uses one view of each, and the attacks are Gemini's already).
+  `art_source/gemini/weapons_prompts.md`: sheets A (twelve masterwork and late weapons, the test) and B (the seven named
+  ones), every weapon described on its own, the sides as the PixelLab ones (an axe's bit left, a bow's string right).
+  `tools/cut_weapon_sheet.gd`: clears the chroma green (or magenta), groups each weapon's pieces, reads them row by row,
+  stands a tilted one upright, shrinks it to its height in pixels and darkens its edge into an outline; checked on a mock
+  sheet of twelve PixelLab weapons blown up and tilted, which came back at their own sizes. Tests: none needed (no game
+  code changed); all eight suites run to be sure.
 - **Step 25d (part): the elves' references and prompts** (2026-12-17, no new save version). `tools/figure_refs.gd elf_male
   elf_female`; `art_source/gemini/figures_elves_prompts.md`, written by `figures_elves_prompts.ps1` beside it (one template per
   kind of sheet; copy it for the next sets): 52 sheets an elf, sheets A and C. What the dwarves taught is in every prompt:
@@ -2555,6 +2566,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
       illustrations: 320x180 shown at 4x, painted in Gemini from prompts.
       This is the world art's last open item (step 1);
     - **14c. Event pictures**: they come with the events themselves (step 15).
+    - **14d. Weapons from Gemini** (the owner, 2026-12-17): a picture of its own for each of the ~75 weapons that borrow
+      one recoloured. Written: `art_source/gemini/weapons_prompts.md` (sheet A, the test: the twelve masterwork and late
+      market weapons; sheet B, the seven named ones) and `tools/cut_weapon_sheet.gd`. Next: the owner paints sheet A; Claude
+      cuts it, wires `"picture"` and shows it beside the PixelLab ones; once approved, sheet B and the faction sheets.
 
 ## World, part 2
 15. **Events with choices, and the company's mood** (designed with the owner on 2026-12-10: `docs/events.md`).

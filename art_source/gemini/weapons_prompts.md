@@ -1,0 +1,169 @@
+# Weapons: Gemini prompts (the still pictures the figures hold and the market shows)
+
+The owner, 2026-12-17: weapons are painted in Gemini from now on, not PixelLab. The game draws **one picture per weapon**:
+upright, the grip at the bottom, about 25 to 60 px tall (`assets/units/weapons/<name>.png`, `Paperdoll._weapon`). The figure
+holds it level in the near hand, pointing at the enemy (the picture turned a quarter clockwise: its top points right), or
+upright in the far hand for a bow; the market and the company show it as the item's icon. PixelLab made the first 26 as
+8-direction objects, but the game only ever used one view; and since step 25 the attacks are painted in Gemini, so a sword
+painted in Gemini now looks like the sword that swings.
+
+About 75 weapons still borrow another weapon's picture, recoloured (`"art_tint"`: iron, fine, gilded); each gets its own
+here, a sheet at a time. A weapon with a picture of its own gets `"picture": "<id>"` in `GameData.WEAPONS`; its attack keeps
+the borrowed `"art"`, whose painted frames the figures already have.
+
+**Start with sheet A as the test.** Claude cuts it and puts it beside the PixelLab pictures; only when the owner likes how
+they read in a battle, paint sheet B and the faction sheets (written once A is approved).
+
+## How to paint a sheet
+
+A new Gemini chat, Hydrogen, thinking on High. Attach `art_source/pixellab/previews/weapons.png` (the PixelLab weapons: the
+scale of detail, the upright pose, which way each kind faces), and for every sheet after A the sheet A that was kept as well
+(the style). Paste the sheet's prompt as it is.
+
+Save the sheet as `art_source/gemini/weapons/sheet_a.png` (`sheet_b.png`...; a second try `sheet_a_2.png`). PNG is best;
+JPEG or WebP do too.
+
+**Tips for Gemini**
+- If the background is not a flat bright green: *"The same sheet on a flat pure chroma green background, #00FF00, the same
+  green everywhere, no shadow, no gradient."*
+- If a weapon is tilted, lying down or upside down: *"Redraw weapon N standing straight up, the grip at the bottom."* (a
+  little tilt is fine: the cutting tool stands it up).
+- If it writes names or numbers: *"The same sheet with no text, letters or numbers anywhere."*
+- If two weapons touch or overlap: *"The same sheet with clear green space around every weapon."*
+- If one weapon is wrong, ask for that one again by its number (left to right, top row first).
+
+## What Claude does with a sheet
+
+```
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_weapon_sheet.gd -- --rows=2 --preview=art_source/gemini/weapons/sheet_a_preview.png art_source/gemini/weapons/sheet_a.png sword:32 broadsword:38 knights_sword:42 rondel_dagger:24 battle_axe:34 morning_star:38 war_spear:58 partisan:60 dane_axe:56 longbow:48 war_bow:50 arbalest:38
+```
+
+The tool clears the green, finds the weapons left to right and row by row, stands each one up, shrinks it to its height in
+the game's pixels (the number after the name), darkens its edge into an outline, and writes `assets/units/weapons/<id>.png`;
+the preview shows each beside the picture it replaces. Then `--headless --import`, `"picture"` in `GameData.WEAPONS`, and the
+tests. Options for a weapon that came out wrong: `--flip=` (painted upside down), `--mirror=` (an axe's bit or a bow's string
+on the wrong side), `--keep-tilt=` (an axe whose heavy head made the tool turn it).
+
+## The style (the same in every prompt)
+
+Every weapon is shrunk to 25 to 60 pixels tall, so what matters is **a clear silhouette and big shapes**: a blade's outline,
+a guard's width, an axe's bit, the colour of a grip. Fine engraving vanishes; a red tassel, a brass pommel, a bright edge band
+or a dark wrapped grip stays. Every weapon faces the same way as the PixelLab ones: **an axe's bit on the LEFT of its haft, a
+bow's string on the RIGHT with the bow's belly bulging left, a crossbow's bow at the TOP and its stock's butt at the bottom**.
+
+## Sheet A: the masterwork and late weapons of the markets (the test)
+
+Twelve weapons sold in the cities and castles from Hard times on, and carried by deadly and legendary warbands. Today they are
+the common pictures in bright steel. Row 1 the one-handed ones, row 2 the long ones. The first (the plain sword) is the one
+weapon everyone sees: a yardstick to set against its PixelLab picture.
+
+> Create an image, 16:9, on a flat pure chroma green background (#00FF00, the same green everywhere): a game sprite sheet of
+> twelve medieval weapons in crisp pixel art with a dark outline, in two rows of six, each weapon standing perfectly straight
+> up, seen flat from the side, the grip or butt at the bottom and the point or head at the top, every weapon alone with clear
+> green space all round it, none touching another; the long ones in row 2 drawn longer than the short ones in row 1, at their
+> true lengths beside each other. Draw them like the attached weapons: the same upright pose, the same chunky pixel art with
+> few colours and a dark outline, the same muted, worn, grimdark palette, but bigger and with more care, as weapons a
+> smith would be proud of. Every axe has its bit on the left of the haft; every bow its string on the right and its belly
+> bulging to the left; the crossbow stands with its bow at the top and its stock's butt at the bottom. No hands, no
+> belts, no scabbards, no shadows, no ground, no text, no numbers, no grid lines. Twelve weapons, each unlike every other:
+>
+> Row 1, left to right:
+> 1. A plain soldier's arming sword, the first sword a mercenary buys: a straight double-edged blade of dull grey steel
+>    with nicks along both edges and a shallow fuller, a simple straight iron crossguard a little rusty at its square ends, a
+>    grip of dark brown leather cord wound tight and frayed near the guard, and a plain round iron pommel. Honest, worn,
+>    nothing gilded.
+> 2. A broadsword of quality steel: a wider blade than the plain sword, bright and clean, with a deep fuller running down two
+>    thirds of it, its edges sharp and unchipped; a crossguard whose two arms curve gently down toward the blade; a grip of
+>    oxblood-red leather over cords that make three raised ribs; a heavy wheel-shaped pommel of blackened steel with a bright
+>    polished rim.
+> 3. A knight's sword, long and slender, a smith's masterpiece: a long tapering blade, light grey and mirror-bright, with a
+>    narrow fuller and a small inlaid brass cross just below the guard (the smith's mark); a long straight crossguard with
+>    flared fish-tail ends; a grip bound in twisted silver-grey wire; a pommel shaped like a brazil nut, of polished steel. It
+>    is the longest of row 1 and the most elegant.
+> 4. A rondel dagger: a stiff, narrow blade of square section that tapers to a needle point for the gaps in plate, dark
+>    blue-grey steel with a bright ridge down the middle; a flat round disc for a guard and another flat round disc for a
+>    pommel, both of dark iron, the hand's place between them on a grip of pale ash wood wrapped with a black leather strap.
+>    The shortest weapon of the sheet.
+> 5. A one-handed battle axe with a bearded bit: a short haft of dark oiled ash with a leather strip wound around its lower
+>    third for the grip; at its top, on the LEFT side of the haft, a steel bit whose lower edge hooks down far along the haft
+>    (the beard), its cutting edge a bright band of polished steel against the darker forged body; two iron straps (langets)
+>    riveted down the haft below the head; a short square iron spike sticking out on the right side opposite the bit.
+> 6. A morning star: a heavy round ball of dark iron studded with eight short pyramid spikes in a ring and one on top, on a
+>    straight steel haft as long as a forearm, a grip of brown leather with a looped leather wrist-thong hanging from the
+>    bottom, and a small iron collar where the haft meets the ball. Dull, heavy, scratched; no chain.
+>
+> Row 2, left to right:
+> 7. A war spear: a long thick shaft of pale ash, straight and smooth, with a dark iron butt-cap at the bottom; at the top a
+>    broad leaf-shaped steel head as long as a hand and a half, with a raised middle ridge, and just below the head two small
+>    square lugs sticking out to each side to stop a blade sliding down; a band of red-brown leather wound around the shaft
+>    where the hands go.
+> 8. A partisan: a long black-stained ash pole with iron studs in a spiral near the bottom and a pointed iron butt-spike;
+>    at its top a big, broad, flat triangular blade, and at the base of the blade two large curved wings sweeping up and out
+>    on both sides like the horns of a crescent moon, all of bright steel with an etched dark line along the middle; a
+>    bushy tassel of red horsehair tied where the blade meets the pole. Unmistakably not the war spear: its head is twice as
+>    wide, with those big upswept wings and the red tassel.
+> 9. A Dane axe: a very long, slim haft of pale ash with a slight curve, as tall as a man, wrapped in dark leather only at the
+>    bottom; at its top, on the LEFT side of the haft, a thin, wide crescent bit far taller than the socket that holds it, its
+>    curved edge a bright line of steel, the rest dark grey with a pattern of hammer marks; the bit's top corner curls up and
+>    its lower corner sweeps down in a long beard. Long and elegant, made for both hands.
+> 10. A longbow of plain elm: a tall straight stave, pale honey-yellow, thick in the middle and thinning to both tips, a grip
+>     of plain brown leather at its middle, and simple notched tips; strung, the string a thin pale line on the RIGHT, the
+>     wood's belly bulging gently to the LEFT. Plain, light-coloured, a working bow.
+> 11. A war bow of yew, taller and thicker than the longbow: its belly the deep orange-brown of heartwood and its back the
+>     pale cream of sapwood, so the stave shows two colours side by side; tips capped with black horn nocks; a grip bound in
+>     red-dyed linen; strung tight, the string dark on the RIGHT, the belly bulging to the LEFT. Dark, heavy, a bow few men can
+>     draw.
+> 12. An arbalest, standing on its butt: at the TOP a short, thick bow of dark steel (the prod) with a steel stirrup loop
+>     above it for the foot; below it a long, heavy stock of dark walnut with iron bands, a thick twisted string drawn back
+>     across the stock to the trigger nut; at the BOTTOM of the stock a windlass of two iron crank handles and a small wheel
+>     with coiled cord. Heavy, iron-bound, a siege weapon carried by one man.
+
+## Sheet B: the named weapons (seven, after A)
+
+The seven named weapons of step 23c, one of each in the world, found in the late lairs' hoards and on the late chiefs. Today
+they are common pictures, gilded. One row, on magenta (the bell's green patina would go with a green background). Cut with `--rows=1 --key=magenta ... mercy_of_saint_ilse:44 the_toll_taker:56
+the_long_answer:60 herons_neck:50 bell_of_the_barrow:40 the_last_word:26 the_magistrate:38`. Attach the sheet A kept too.
+
+> Create an image, 16:9, on a flat pure magenta background (#FF00FF, the same magenta everywhere): a game sprite sheet of
+> seven legendary medieval weapons in one row, in crisp pixel art with a dark outline, in exactly the style of the first
+> attached sheet (the same chunky pixel art, the same upright pose, the same outline and palette), each weapon standing
+> perfectly straight up, seen flat from the side, the grip or butt at the bottom, alone with clear magenta space all round it;
+> the long ones drawn longer, at their true lengths beside each other. Every axe has its bit on the left of the haft; the bow
+> its string on the right and its belly bulging to the left; the crossbow its bow at the top and its stock's butt at the
+> bottom. No hands, no shadows, no ground, no text, no numbers, no grid lines. Each is famous, old and unlike any other weapon:
+>
+> 1. Mercy of Saint Ilse, a temple sword: a long slim blade of pale silvery steel, almost white, etched from guard to point
+>    with tiny dark lines of writing (the names of the spared: at this size a fine dark stripe down the blade); a crossguard
+>    shaped like two open hands, palms up, in old gold; a grip wound in white cord gone ivory with age; a round pommel of
+>    clear blue glass set in gold, like a drop of water. Holy and gentle, the palest weapon of the sheet.
+> 2. The Toll-taker, a huge two-handed orc axe: a thick crooked haft of black wood, and hammered into it all the way up, in
+>    crowded rows, hundreds of little coins of copper, silver and green-stained bronze, so the haft glitters with them; at the
+>    top, on the LEFT of the haft, a bit as wide as a man's chest, of dark pitted iron with a ragged bright edge, rough and
+>    brutal; a dirty red rag knotted below the head. Ugly, heavy, rich.
+> 3. The Long Answer, a winged spear: a long pole of black ash, polished, with three bands of dull gold along it and a gold
+>    butt-cap; at the top a long narrow blade of dark blued steel, with two short straight wings below it like a cross, and a
+>    small black-and-gold pennant knotted under the wings, hanging still. Tall, severe, a lord's weapon: dark and gold only.
+> 4. Heron's Neck, a pale bow: a very thin, very tall bow of bleached wood, pale grey-white like driftwood, with a long, gentle
+>    double curve like a heron's neck; its tips carved as small heron heads with long beaks; a grip wound in grey feathers and
+>    cord; strung with a thin grey string on the RIGHT, the belly bulging to the LEFT. The lightest, slimmest weapon of the
+>    sheet.
+> 5. Bell of the Barrow, a mace: a heavy head cast in green-brown temple bronze in the shape of a small bell, with flanges
+>    standing out from it like the bell's ribs and a green patina in its hollows; on a straight iron haft wound with black
+>    leather, ending in a little bronze knob. It should look like a bell made into a weapon.
+> 6. The Last Word, a slim rondel dagger: a thin needle blade of dark steel with a gilded line down its middle; a gilded disc
+>    for a guard and another gilded disc for a pommel, both engraved with a crown; a grip of black wood with gold wire wound
+>    in a spiral. Small, rich, quiet, the shortest weapon of the sheet.
+> 7. The Magistrate, a crossbow, standing on its butt: at the TOP a slim steel bow polished bright, with a steel stirrup above
+>    it; the stock of dark red-brown wood, inlaid along its side with a large round seal of white bone carved with a pair of
+>    scales; brass fittings and a brass trigger; the string drawn back. Neat, precise, expensive, a judge's weapon, not a
+>    soldier's.
+
+## Later sheets (written once sheet A is approved)
+
+- **The orcs' lines** (about 30: hewers, clubs, great cleavers, great axes, mauls, horn bows, cleavers, hammers), in sheets
+  of twelve, from their names and descriptions in `GameData.WEAPONS`.
+- **The goblins' lines** (about 25: knives, hook blades, spears, pole-cleavers, bows, crank crossbows, scrap swords). Goblin
+  weapons may carry green rags: cut those sheets on magenta (`--key=magenta`, the background asked as #FF00FF).
+- **The undead lines** (about 20: barrow blades, legion spears, draugr axes, maces, greatswords, long axes, bone bows).
+- **Shields** (the code-drawn heater, tower and buckler, the factions' shields): seen from the front, a sheet of their own.
+- **Redos of the PixelLab weapons**, if sheet A's sword reads better than its PixelLab picture: the owner's call.

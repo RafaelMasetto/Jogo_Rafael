@@ -78,6 +78,9 @@ started, prints the script errors and failed checks, and ends with one line per 
   text to paste, ready as it is (the owner's Gemini: Hydrogen, thinking on High). Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
   wires them into the game. Don't paint these with PixelLab or through `tools/gemini_image.ps1`. PixelLab stays
   for the pixel art: figures, paper-doll gear, animations, map pieces and tiles.
+- **Weapons from Gemini** (the owner, 2026-12-17): the pictures the figures hold and the market shows (one upright picture
+  per weapon) are painted in Gemini by the owner, sheets of a dozen on chroma green, from
+  `art_source/gemini/weapons_prompts.md`, and cut by `tools/cut_weapon_sheet.gd`; no more PixelLab weapon objects.
 - **Animations from Gemini** (the owner, 2026-12-14): PixelLab makes a figure's first sprite; **Gemini animates the beasts and
   monsters** (whole figures with nothing to swap): a sheet of 30 side-on frames, 6 by 5 on white (idle, walk, run, attack,
   two flinches and a death), with the figure's sprite attached, painted by the owner from Claude's prompts (as the

@@ -1524,7 +1524,7 @@ tools/import_figure_actions.gd  bakes a paper-doll set's Gemini action sheets (b
                               its attack and death clips (step 25), and sheet B (in <set>/b/) into its guards, brace,
                               shield punch and thrown back (step 27); for the sets painted from the man's poses it leaves
                               out the thrust's frame 5 and the two-handed swing's frames 3 and 6 (KEEP_FRAMES)
-                              ; it reads a sheet saved as PNG, JPEG or WebP, whatever its name
+                              ; it reads a sheet saved as PNG, JPEG or WebP, whatever its name, and of two sheets with one name (a .png and a .jpeg) bakes the newer and says so
 tools/sheet_to_png.gd           turns an actions sheet saved by hand from Gemini (its big JPEG, a WebP) into the 1344x756 PNG
                               the import reads, the background pure white again
 tools/figure_clips_sheet.gd     a picture of people's attack clips as the battle draws them, one row per RACE:SEX:WEAPON[:LEFT]

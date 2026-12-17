@@ -103,10 +103,22 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		DirAccess.make_dir_recursive_absolute(d)
 	_write(set_dir, clips, "bare", bare_cells, bare_cells, anchors, scale, cell, rest.get_size(), stand)
 	var layers := 0
+	# One sheet per layer name: when a repaint was saved under another extension (weapon-hammer.jpeg beside the old
+	# weapon-hammer.png), the newest file wins and the bake says so, rather than the alphabetical last one quietly.
+	var newest := {}
 	for file in DirAccess.get_files_at(src):
 		if not (file.get_extension().to_lower() in ["png", "jpg", "jpeg", "webp"]) or file.get_basename() == "actions_bare":
 			continue
-		var name := file.get_basename()
+		var key := file.get_basename()
+		if newest.has(key):
+			var other: String = newest[key]
+			var keep := file if FileAccess.get_modified_time(src.path_join(file)) >= FileAccess.get_modified_time(src.path_join(other)) else other
+			print("%s: two sheets named %s (%s, %s): baking the newer, %s; delete the other" % [set_id, key, other, file, keep])
+			newest[key] = keep
+		else:
+			newest[key] = file
+	for file in newest.values():
+		var name := (file as String).get_basename()
 		var dressed := _load(src.path_join(file))
 		if dressed.get_size() != bare.get_size():
 			dressed.resize(bare.get_width(), bare.get_height(), Image.INTERPOLATE_LANCZOS)  # Gemini's big JPEG: smoothly, so its noise averages out

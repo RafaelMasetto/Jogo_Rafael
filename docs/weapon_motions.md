@@ -108,9 +108,10 @@ gets up. *Play dead* uses the death row instead (its last frame held, then the i
 ### Sheet C: long and heavy (when polearms and the longsword's grips come)
 
 **Sheet C as it is painted** (the owner, 2026-12-16: "two-handed thrusts, two-handed slashes for polearms like voulges,
-bardiches and glaives"): row 1 **C1** the two-handed thrust, row 2 **C6** the polearm's long cut (below), row 3 C2 the
-horizontal sweep, row 4 C3 hook and pull, row 5 C5 bracing. C4, the hilt-first murder-stroke, moves to a later sheet
-(only the longsword needs it). Written out for the dwarf woman: `art_source/gemini/figures_dwarf_prompts.md`, section 4.
+bardiches and glaives"): row 1 **C1** the two-handed thrust, row 2 **C6** the polearm's long cut (below), row 3 **C7** the
+one-handed spear thrust, overhand over a shield (below; 2026-12-17, in place of C2, the horizontal sweep, which no weapon
+played), row 4 C3 hook and pull, row 5 C5 bracing: every spear move on one sheet. C4, the hilt-first murder-stroke, moves
+to a later sheet (only the longsword needs it). Written out for the dwarf woman: `art_source/gemini/figures_dwarf_prompts.md`, section 4.
 
 **C6 The polearm's long cut** (2026-12-16). The hands stay apart on the haft the whole time, the back hand near the end,
 the front hand a forearm up it: what sets it apart from A3, where the fists are together on a short grip. 1 guard, both
@@ -120,6 +121,15 @@ turning to the lower right; 4 contact, both arms long, the blade at the lower ri
 low beside the front knee; 6 guard. The long haft gives the blade a wider arc and more weight than A3's. *Families:*
 voulge, bardiche, glaive, Lochaber axe, the halberd's and the bill's blade, the war scythe, the poleaxe's axe. *Actions:*
 the plain cut of those weapons, Cleave the helm (halberd, poleaxe), Reap (the scythe, low).
+
+**C7 One-handed spear thrust, overhand** (2026-12-17). The free arm carries the shield: its fist raised in front of the
+left shoulder, still, the shield covering the left side. The spear in the right fist overhand, knuckles up, the shaft along
+the forearm, the fist above the right shoulder. 1 guard, the point forward and a little down at the enemy's face; 2 drawn
+back beside the ear, the weight on the back foot; 3 driving forward and down over the shield rim, the front foot stepping;
+4 contact, the arm straight out at shoulder height above the shield, almost the whole spear in front of the fist; 5 pulled
+back over the shoulder; 6 guard. Overhand rather than underhand at the hip: the shaft never crosses the legs, where Gemini
+kept drawing it behind the body. *Families:* the one-handed spears (spear, goblin spear, old spear, a held javelin).
+*Actions:* Thrust, Levelled spear's free blow, Stake down (one-handed).
 
 **C1 Two-handed thrust.** 1 the weapon held low and level at the hip, both hands apart on the haft (or one on the grip,
 one on the blade: the half-sword); 2 drawn back, the back hand at the hip; 3 driven forward, the front foot stepping; 4
@@ -226,7 +236,7 @@ should play, today's weapons and the study's backlog (`docs/arms_and_armor.md`) 
 |---|---|---|---|
 | Sword, arming sword, messer, sabre, axe, mace, club, hammer, cleaver, flail | one hand | A1 | A2 (swords) |
 | Dagger, knife, shiv, sickle | one hand | A1 (a sickle's hook) | A2 |
-| Spear, javelin held, goblin spear, old spear | one hand | none | A2 (underhand, the shaft behind) |
+| Spear, javelin held, goblin spear, old spear | one hand | none | **C7, overhand over the shield** (A2 until sheet C is played) |
 | **Rapier, foil (fleuret), small-sword** (one-handed, though long: the free hand back for balance, or with a dagger or cloak) | one hand | A1 (a light cut) | **G1, the fencing lunge** (new, below) |
 | Greatsword, Zweihänder, war axe, two-handed mace, military flail | two hands, together | A3 | none (C1's half-sword for the longsword) |
 | Longsword | two hands | A3 | C1 (half-sword) |
@@ -257,15 +267,17 @@ woman's weapons). To settle before the next set's bare sheet (the elves) is pain
   whole arm and shoulder drive the shaft forward past the fist, and the spear stays in front of the body in every frame
   (the dwarf woman's spear was drawn behind her legs). So **two thrust rows**: the blade's stab and the spear's thrust,
   underhand at the hip or overhand at the shoulder (the owner to choose).
-- **Where the second thrust goes** (the owner's call): a sixth row on sheet A (the importer and the 6 x 5 layout change: the
-  cells get smaller), or in place of one of sheet C's long-weapon rows (no code plays its rows 2 to 5 yet, and sheet C is not painted for anyone), or a sheet of
-  its own with the duellist's G1.
+- **Where the second thrust goes: decided** (the owner, 2026-12-17, on Claude's suggestion): sheet C's row 3, **C7**,
+  overhand over a shield, in place of the horizontal sweep. Cheapest: every set paints sheet C anyway for the two-handed
+  spears and polearms, a sixth row on sheet A would shrink the figures and mean repainting the four sets done, and a sheet
+  of its own would mean painting every worn thing again. Sheet A's row 2 stays the blade's stab; the rapier family gets
+  G1 later. Written out for the dwarf woman (`figures_dwarf_prompts.md`, section 4).
 ## Today's actions and the row each should play
 
 | Action | Plays now | Should play | Sheet |
 |---|---|---|---|
 | Slash, Chop, Bash, Ring the helm, Break their nerve | A1 | A1 | A ✓ |
-| Thrust, Stab, Stake down | A2 | A2 (one hand) / C1 (two hands) | A ✓ / C |
+| Thrust, Stab, Stake down | A2 | A2 (blades) / C7 (one-handed spears) / C1 (two hands) | A ✓ / C |
 | Downward strike, Headsman's cut, Make kindling | A3 | A3 | A ✓ |
 | Shoot, Aimed shot, Point blank, Bolt through | A4 | A4 | A ✓ |
 | Rain of arrows | A4 | D5 | D |

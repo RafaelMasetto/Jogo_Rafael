@@ -242,6 +242,24 @@ and curved behind the head for balance, knees bent; 2 the sword arm straightenin
 foot stepping far forward, the back leg pushing straight; 4 the full lunge: the body long and low, the front knee over the
 foot, the sword arm and the back leg in one line, the free arm flung straight back; 5 the recovery, pushing back off the
 front foot; 6 en garde. Not A2: A2 is a soldier's short stab from the hip, the free fist kept at the belly.
+
+**For the next set: a better one-handed slash, and two one-handed thrusts** (the owner, 2026-12-17, after the dwarf
+woman's weapons). To settle before the next set's bare sheet (the elves) is painted:
+- **A1, the slash, needs a better bare row.** The painted rows drifted from A1 above: the guard is the fist low at the hip,
+  not the weapon up at the shoulder, so every weapon edit has to hang the weapon down in frames 1, 5 and 6, and a sword
+  hanging point-down is no ready stance ("really ugly"). Paint the next bare sheet's row 1 from a frame-by-frame
+  description, as the dwarf woman's row 3 was: a real guard (the weapon arm up, the weapon ready), the wind-up, the cut,
+  the follow-through, back to the guard.
+- **A thrust with a blade is not a thrust with a spear.** A2 serves both today, and both look wrong in places. A dagger, a
+  short sword's point, a rapier (and the backlog's foils and small-swords) stab with the fist: the point leads from the fist,
+  the arm is the whole reach (A2 as it is, or G1's lunge for the rapier family). A one-handed spear (spear, goblin spear,
+  old spear, a held javelin) is a different body: the shaft lies along the forearm, the fist grips it behind its middle, the
+  whole arm and shoulder drive the shaft forward past the fist, and the spear stays in front of the body in every frame
+  (the dwarf woman's spear was drawn behind her legs). So **two thrust rows**: the blade's stab and the spear's thrust,
+  underhand at the hip or overhand at the shoulder (the owner to choose).
+- **Where the second thrust goes** (the owner's call): a sixth row on sheet A (the importer and the 6 x 5 layout change: the
+  cells get smaller), or in place of one of sheet C's long-weapon rows (no code plays its rows 2 to 5 yet, and sheet C is not painted for anyone), or a sheet of
+  its own with the duellist's G1.
 ## Today's actions and the row each should play
 
 | Action | Plays now | Should play | Sheet |

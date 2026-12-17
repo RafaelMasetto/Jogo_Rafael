@@ -254,7 +254,8 @@ foot, the sword arm and the back leg in one line, the free arm flung straight ba
 front foot; 6 en garde. Not A2: A2 is a soldier's short stab from the hip, the free fist kept at the belly.
 
 **For the next set: a better one-handed slash, and two one-handed thrusts** (the owner, 2026-12-17, after the dwarf
-woman's weapons). To settle before the next set's bare sheet (the elves) is painted:
+woman's weapons). Done in the elves' prompts (`art_source/gemini/figures_elves_prompts.md`, 2026-12-17): their row 1 is the
+blow below, their row 2 the blade's stab, the spears on sheet C. What was to settle:
 - **A1, the slash, needs a better bare row.** The painted rows drifted from A1 above: the guard is the fist low at the hip,
   not the weapon up at the shoulder, so every weapon edit has to hang the weapon down in frames 1, 5 and 6, and a sword
   hanging point-down is no ready stance ("really ugly"). Paint the next bare sheet's row 1 from a frame-by-frame

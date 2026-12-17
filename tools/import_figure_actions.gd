@@ -15,6 +15,9 @@ extends SceneTree
 ## Step 27: a set may have more sheets, each in its own folder with the same names (SHEETS): sheet B, in <set>/b/, is the
 ## guards and the shield (rows: a one-handed guard, a two-handed guard, braced behind a shield, a shield punch, thrown back
 ## and down). Its stances' clips loop their last HOLD frames while the stance lasts ("hold" in the manifest).
+## Sheet C, in <set>/c/, is the spears and polearms (2026-12-17, docs/weapon_motions.md): a two-handed thrust (C1), the
+## polearm's long cut (C6), the one-handed spear thrust overhand over a shield (C7), hook and pull (C3), bracing for a
+## charge (C5). A bare sheet may be saved as PNG, JPEG or WebP (actions_bare.*).
 ##
 ## Usage (from the project folder; then let Godot import the strips):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_figure_actions.gd [-- SET ...]
@@ -28,9 +31,11 @@ const ROWS := 5
 const SHEETS := {
 	"": ["attack_slash", "attack_thrust", "attack_heavy", "attack_shoot", "death"],
 	"b": ["guard_one", "guard_two", "brace", "shield_punch", "thrown_back"],
+	"c": ["attack_thrust_two", "attack_pole_cut", "attack_thrust_over", "attack_hook", "brace_spear"],
 }
 const CLIP_TIME := {"attack_slash": 0.07, "attack_thrust": 0.07, "attack_heavy": 0.09, "attack_shoot": 0.08, "death": 0.1,
-	"guard_one": 0.09, "guard_two": 0.09, "brace": 0.09, "shield_punch": 0.07, "thrown_back": 0.09}
+	"guard_one": 0.09, "guard_two": 0.09, "brace": 0.09, "shield_punch": 0.07, "thrown_back": 0.09,
+	"attack_thrust_two": 0.08, "attack_pole_cut": 0.09, "attack_thrust_over": 0.07, "attack_hook": 0.09, "brace_spear": 0.09}
 ## The owner, 2026-12-16: on the sheets painted from the human man's poses, two rows hold frames that break the motion:
 ## the thrust's frame 5 draws the fist back across the chest, onto the shield (it looks held in the striking hand), and
 ## the two-handed swing's frame 3 sends the weapon back to the upper left, away from the enemy, and its frame 6 leaves it
@@ -38,6 +43,9 @@ const CLIP_TIME := {"attack_slash": 0.07, "attack_thrust": 0.07, "attack_heavy":
 ## painted from the new description of those rows (figures_prompts.md, *Fixes for the next sheets*) is not listed.
 const OLD_POSE_SETS := ["human_male", "human_female", "dwarf_male"]
 const KEEP_FRAMES := {"attack_thrust": [0, 1, 2, 3, 5], "attack_heavy": [0, 1, 3, 4]}
+## A set's own frames to keep (a frame may be shown twice), for a row with one bad frame: the dwarf woman's sheet C row 3
+## crouches in frame 4 where the overhand thrust's hit should be held (kept by the owner, 2026-12-17), so the hit shows twice.
+const KEEP_FRAMES_BY_SET := {"dwarf_female": {"attack_thrust_over": [0, 1, 2, 2, 4, 5]}}
 ## The stances: their last frames are the held guard, looped while the stance lasts.
 const HOLD := {"guard_one": 3, "guard_two": 3, "brace": 3}
 ## How far a pixel must change to belong to the added thing: finer for what is worn (a coat close to the skin's colour),
@@ -67,7 +75,7 @@ func _init() -> void:
 			continue
 		var any := false
 		for sheet in SHEETS:
-			if FileAccess.file_exists(root.path_join(set_id).path_join(sheet).path_join("actions_bare.png")):
+			if _bare_path(root.path_join(set_id).path_join(sheet)) != "":
 				any = _import_sheet(set_id, sheet) or any
 		if any:
 			done += 1
@@ -83,7 +91,7 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	if rest == null:
 		push_error("%s: no paper-doll set" % set_id)
 		return false
-	var bare := _load(src.path_join("actions_bare.png"))
+	var bare := _load(_bare_path(src))
 	var cell := Vector2i(bare.get_width() / COLS, bare.get_height() / ROWS)
 	var stand := rest.get_used_rect()
 	var bare_cells: Array = []
@@ -173,8 +181,18 @@ func _write(set_dir: String, clips: Array, name: String, cells: Array, bare_cell
 	return written
 
 
-## The frames of a row that go into its clip (KEEP_FRAMES), counted from 0.
+## A sheet folder's bare sheet, whatever it was saved as; "" without one.
+func _bare_path(dir: String) -> String:
+	for ext in ["png", "jpg", "jpeg", "webp"]:
+		if FileAccess.file_exists(dir.path_join("actions_bare." + ext)):
+			return dir.path_join("actions_bare." + ext)
+	return ""
+
+
+## The frames of a row that go into its clip (KEEP_FRAMES, KEEP_FRAMES_BY_SET), counted from 0.
 func _kept(set_id: String, clip: String) -> Array:
+	if KEEP_FRAMES_BY_SET.get(set_id, {}).has(clip):
+		return KEEP_FRAMES_BY_SET[set_id][clip]
 	if OLD_POSE_SETS.has(set_id) and KEEP_FRAMES.has(clip):
 		return KEEP_FRAMES[clip]
 	return range(COLS)

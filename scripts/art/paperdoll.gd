@@ -265,11 +265,17 @@ static func animations(c: Combatant) -> Dictionary:
 	# B's guard (one hand or two), brace, shield punch and thrown back, the same way.
 	var holds := {}
 	for pair in action_clips(c):
-		var clip: String = pair[1]
-		if not bool(anims.get(clip, {}).get("gemini", false)):
-			continue
-		var frames := _action_frames(c, set_id, info, clip, int(anims[clip]["frames"]))
-		if frames.is_empty():
+		# The blow tries its clips in turn (a spear's sheet C thrust, then sheet A's): the first drawn for all of them.
+		var clip := ""
+		var frames: Array = []
+		for candidate in (attack_clips(c) if pair[0] == "attack" else [pair[1]]):
+			if not bool(anims.get(candidate, {}).get("gemini", false)):
+				continue
+			frames = _action_frames(c, set_id, info, candidate, int(anims[candidate]["frames"]))
+			if not frames.is_empty():
+				clip = candidate
+				break
+		if clip == "":
 			continue
 		for img in frames:
 			used = used.merge((img as Image).get_used_rect())
@@ -301,16 +307,25 @@ static func action_clips(c: Combatant) -> Array:
 
 ## Step 25: the action clip a person's blow plays, by the weapon in their right hand: a shot for bows and crossbows, a
 ## thrust for spears and daggers, a two-handed swing for two-handed weapons, and a one-handed slash for the rest (and
-## for bare fists).
+## for bare fists). Spears thrust from sheet C (2026-12-17): two-handed ones with both hands (C1), one-handed ones overhand
+## over the shield (C7); a set without sheet C falls back on sheet A's thrust (attack_clips()).
 static func attack_clip(c: Combatant) -> String:
 	var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
 	if bool(w.get("ranged", false)):
 		return "attack_shoot"
-	if ["spear", "dagger"].has(str(w.get("family", ""))):
+	if str(w.get("family", "")) == "spear":
+		return "attack_thrust_two" if bool(w.get("two_handed", false)) else "attack_thrust_over"
+	if str(w.get("family", "")) == "dagger":
 		return "attack_thrust"
 	if bool(w.get("two_handed", false)):
 		return "attack_heavy"
 	return "attack_slash"
+
+
+## The clips a person's blow may play, the best first: a spear's sheet C thrust, then sheet A's for the sets without it.
+static func attack_clips(c: Combatant) -> Array:
+	var first := attack_clip(c)
+	return [first, "attack_thrust"] if first in ["attack_thrust_two", "attack_thrust_over"] else [first]
 
 
 ## Step 25: the frames of one of Gemini's action clips for this person (on the canvas with MARGIN, like _figure()'s):

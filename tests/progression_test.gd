@@ -1141,10 +1141,36 @@ func _test_art() -> void:
 	woman.sex = "female"
 	_check(PixelArt.unit_animations(woman, GameData.TEAM_PLAYER).has("walk"), "an orc woman walks too")
 	# Step 25: the people's own attack and death (Gemini's sheets, tools/import_figure_actions.gd), for whoever is drawn whole.
-	_check(Paperdoll.attack_clip(_armed("sword")) == "attack_slash" and Paperdoll.attack_clip(_armed("spear")) == "attack_thrust"
-		and Paperdoll.attack_clip(_armed("war_spear")) == "attack_thrust" and Paperdoll.attack_clip(_armed("greatsword")) == "attack_heavy"
+	_check(Paperdoll.attack_clip(_armed("sword")) == "attack_slash" and Paperdoll.attack_clip(_armed("dagger")) == "attack_thrust"
+		and Paperdoll.attack_clip(_armed("greatsword")) == "attack_heavy"
 		and Paperdoll.attack_clip(_armed("bow")) == "attack_shoot" and Paperdoll.attack_clip(_armed("")) == "attack_slash",
 		"each weapon family has its blow: slash, thrust, two-handed swing, shot (bare fists slash)")
+	# 2026-12-17: spears thrust from sheet C, two-handed ones with both hands, one-handed ones overhand over the shield, and
+	# fall back on sheet A's thrust where a set has no sheet C.
+	_check(Paperdoll.attack_clips(_armed("spear")) == ["attack_thrust_over", "attack_thrust"]
+		and Paperdoll.attack_clips(_armed("war_spear")) == ["attack_thrust_two", "attack_thrust"]
+		and Paperdoll.attack_clips(_armed("sword")) == ["attack_slash"],
+		"a one-handed spear thrusts overhand, a two-handed one with both hands, else sheet A's thrust")
+	var sheet_c: Array = (load("res://tools/import_figure_actions.gd").get_script_constant_map()["SHEETS"] as Dictionary)["c"]
+	_check(sheet_c.has("attack_thrust_two") and sheet_c.has("attack_thrust_over") and sheet_c.size() == 5,
+		"sheet C's rows hold both spear thrusts")
+	var dwarf_anims := Paperdoll.animations_of("dwarf_female")
+	_check(int(dwarf_anims.get("attack_thrust_two", {}).get("frames", 0)) == 6 and int(dwarf_anims.get("attack_thrust_over", {}).get("frames", 0)) == 6,
+		"the dwarf woman has sheet C's thrusts, six frames each (the overhand one shows its hit twice)")
+	var dwarf_woman := func(weapon: String, left := "") -> Combatant:
+		var c := Combatant.create("swordsman", RandomNumberGenerator.new(), false, "dwarf")
+		c.sex = "female"
+		c.hair_look = 0
+		c.set_gear("chest", "gambeson")
+		c.set_gear("legs", "wool_trousers")
+		c.set_gear("feet", "leather_boots")
+		c.set_gear("head", "")
+		c.set_gear("right_hand", weapon)
+		c.set_gear("left_hand", left)
+		return c
+	_check(int(PixelArt.unit_animations(dwarf_woman.call("spear", "wooden_shield"), GameData.TEAM_PLAYER).get("attack", {}).get("frames", 0)) == 6
+		and int(PixelArt.unit_animations(dwarf_woman.call("war_spear"), GameData.TEAM_PLAYER).get("attack", {}).get("frames", 0)) == 6,
+		"a dwarf woman thrusts her spears from sheet C, with a shield or two-handed")
 	# Step 27: sheet B's clips, by the gear: the two-handed guard for two-handed weapons; the importer's sheets name them.
 	var guard_of := func(c: Combatant) -> String:
 		return str(Paperdoll.action_clips(c).filter(func(p): return p[0] == "guard")[0][1])

@@ -138,21 +138,19 @@ top of the wind-up, halfway down, the blow, recover). Every sheet below attaches
 Every one-handed prompt says where the weapon is in each frame (the owner, 2026-12-16: "the basic one-handed slash and thrust
 need the same care as the two-handed"). With only "in row 1", Gemini laid the weapon across her belly or let it hang back to
 the left in the ready frames, and gave the spear to both hands; the three painted with the frames said (hand axe, cleaver,
-orc cleaver) came out right. **Painted and kept** (looked at again on 2026-12-17): the hand axe, cleaver, club, hammer,
-flail, flanged mace, orc cleaver, orc axe and orc spiked club, and the war axe. **Paint again over the old file**:
-- **the two swords** (short sword, rusted sword): hanging point-down beside her leg is no way to stand ready with a sword
-  (the owner, 2026-12-17: "really ugly"); their prompts now hold it up in a guard, the blade slanting up to the right in
-  front of her, the point at her chin. The clubs, maces, axes and cleavers keep hanging down.
-- **the dagger**: big and slanting up across her belly in frames 1 and 5, pointing down in frame 2; its prompt, and the
-  shiv's, now say it is small and held level at her hip.
+orc cleaver) came out right. **Painted and kept** (looked at again on 2026-12-17): the short sword and rusted sword (repainted 2026-12-17, in a guard: the
+blade slanting up in front of her, not hanging point-down, which the owner found "really ugly"), the hand axe, cleaver, club,
+hammer, flail, flanged mace, orc cleaver, orc axe and orc spiked club, and the war axe. The clubs, maces, axes and cleavers
+keep hanging down in the ready frames. **Paint again over the old file**: **the dagger** (big and slanting up across her
+belly in frames 1 and 5, pointing down in frame 2; its prompt, and the shiv's, now say it is small and held level at her hip).
 
 **The spears are not painted again here.** The fault was never the spear's length but that Gemini drew it BEHIND her legs
 (the owner, 2026-12-17), which makes no sense and leaves holes in the baked layer. The one-handed spears now thrust
-overhand over a shield, on sheet C's row 3 (section 4), where the shaft never crosses her legs; the spear painted here
-stays in the game until the code plays sheet C.
+overhand over a shield, on sheet C's row 3 (section 4), where the shaft never crosses her legs. The spear painted here
+(repainted 2026-12-17, now drawn over her legs) stays in the game until the code plays sheet C.
 
 **Not painted yet**, in this order: the goblin shiv, goblin sickle, greatsword, the three bows, the crossbow, the bearded
-axe, then her five shields: 13 sheets (16 with the three to paint again), then sheet C (section 4, 17 sheets). Save over
+axe, then her five shields: 13 sheets (14 with the dagger), then sheet C (section 4, 17 sheets). Save over
 the old file under the same name, or delete the old one: if two files share a name
 (`weapon-hammer.png` and `.jpeg`), the bake takes the newer and says so.
 

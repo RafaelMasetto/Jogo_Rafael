@@ -1,8 +1,9 @@
 # Working on Lâminas de Aluguel
 
 The owner works on this project from more than one PC (work and home), sometimes with different Claude accounts.
-**The home PC is the main one** (the owner, 2026-12-17; before that it was the work PC): it has Godot, Python, the
-`GEMINI_API_KEY` and PixelLab, and a real graphics card. The work PC is the second one (no Python, a weak graphics card).
+**The home PC is the main one** (the owner, 2026-12-17; before that it was the work PC): it has Godot, Python and
+PixelLab, and a real graphics card. No PC has a `GEMINI_API_KEY`, and none needs one: the owner paints all Gemini art by
+hand (the owner, 2026-12-17). The work PC is the second one (no Python, a weak graphics card).
 **The repository is the only shared memory**: everything needed to carry on must be in git and pushed.
 
 ## Starting a session
@@ -114,7 +115,8 @@ started, prints the script errors and failed checks, and ends with one line per 
 ## Per-machine setup (not in git)
 
 - **Godot**: put `Godot_v4.7.2-stable_win64.exe` and `..._console.exe` in `tools/godot/` (see the README).
-- **Gemini** (`tools/gemini_image.ps1`): the `GEMINI_API_KEY` environment variable of the Windows user.
+- **Gemini**: nothing to set up. The owner paints by hand in Gemini; `tools/gemini_image.ps1` (which would need a
+  `GEMINI_API_KEY`) is not used.
 - **PixelLab** (art): its MCP server has to be connected in that PC's Claude app; the art sources and prompts are
   in `art_source/` and `art_source/pixellab/variants.md`.
 - The work PC has no Python: edit files with the editor tools or PowerShell, not Python scripts.

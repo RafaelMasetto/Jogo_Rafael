@@ -1,6 +1,8 @@
 # Working on Lâminas de Aluguel
 
 The owner works on this project from more than one PC (work and home), sometimes with different Claude accounts.
+**The home PC is the main one** (the owner, 2026-12-17; before that it was the work PC): it has Godot, Python, the
+`GEMINI_API_KEY` and PixelLab, and a real graphics card. The work PC is the second one (no Python, a weak graphics card).
 **The repository is the only shared memory**: everything needed to carry on must be in git and pushed.
 
 ## Starting a session

@@ -350,8 +350,9 @@ in row 3 frames 1, 2, 5 and 6 are right and frame 3 is the hit, but **frame 4 is
 chest, where the hit should be held). She is also drawn a little differently from sheet A (a softer face turned more
 toward the viewer, a warmer tan), and **sheet C is the faithful one** (the owner, 2026-12-17): that is her reference
 (`refs/dwarf_female_bare.png`, from her PixelLab sprite, which the battle shows when she stands and walks); her sheet A
-took the dwarf man's grim face and paler skin from his sheet, attached as the pose guide. The owner's call: keep it (the code then plays frame 3 again in place of frame 4) or
-paint it again; every other sheet C picture attaches it, so decide before painting them.
+took the dwarf man's grim face and paler skin from his sheet, attached as the pose guide. **Kept** (the owner, 2026-12-17): when the code plays sheet C, row 3 shows frame 3, the hit, again in place of frame 4
+(frames 1, 2, 3, 3, 5, 6). Every sheet C picture below attaches `dwarf_female/c/actions_bare.jpeg` (saved as JPEG; "c/actions_bare.png" in the
+attach lines means this file).
 
 Look at rows 1 and 3 before going on: in row 1 both fists on one straight line to the lower right in every frame, the left
 one in front; in row 3 the right fist above the shoulder in every frame and the left fist up in front of the left shoulder,

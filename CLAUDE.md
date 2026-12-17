@@ -120,3 +120,14 @@ started, prints the script errors and failed checks, and ends with one line per 
 - **PixelLab** (art): its MCP server has to be connected in that PC's Claude app; the art sources and prompts are
   in `art_source/` and `art_source/pixellab/variants.md`.
 - The work PC has no Python: edit files with the editor tools or PowerShell, not Python scripts.
+- **A second Claude account** (both PCs): a second instance of the Claude desktop app, open beside the first, from
+  `tools\launch_claude_second.ps1`, after https://chadtimbl.in/writings/files/multi-account-claude-setup-guide.md
+  (its Windows appendix). The app is the Microsoft Store (MSIX) install, so the script starts it through its alias
+  `%LOCALAPPDATA%\Microsoft\WindowsApps\claude-desktop.exe` (running `app\Claude.exe` from WindowsApps is refused,
+  "Access denied"), with its own profile (`--user-data-dir=%APPDATA%\Claude-Second`) and its own `LOCALAPPDATA`
+  (`%USERPROFILE%\.claude-second-localappdata`), otherwise the app's single-instance lock in
+  `%LOCALAPPDATA%\Claude-Data` hands it to the first instance and nothing opens. A desktop shortcut "Claude Second"
+  runs it: target `powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "<repo>\tools\launch_claude_second.ps1"`.
+  Sign in to the second account in that window once. `~\.claude` (Claude Code settings, history) is shared by both;
+  MCP servers such as PixelLab are per account and must be connected again in the second one. Set up on the home PC
+  2026-12-17.

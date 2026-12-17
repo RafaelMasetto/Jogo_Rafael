@@ -34,7 +34,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   cure, later). The owner also saw axes turned the wrong way (2026-12-16): the edge facing back, away from the enemy, in the
   two-handed war axe's and bearded axe's wind-up and the dwarf's hand and orc axes at rest, and the man's greatsword's last kept frame; **nine redos** are written
   (section 2 of `art_source/gemini/figures_dwarf_prompts.md`, the edge said frame by frame), to paint before the dwarf
-  woman, whose own prompts say it too; the man's war axe is redone and in (2026-12-16); by 2026-12-17 the man's bearded axe and the dwarf man's war axe too; the woman's war axe came back with the blade on the wrong side of the haft in frames 3 and 4, and the redo prompts now say which side the blade is on in each frame. The owner's better swing
+  woman, whose own prompts say it too; the man's war axe is redone and in (2026-12-16); by 2026-12-17 **all nine redos are painted and in** (the woman's war axe twice: the first had the blade on the wrong side of the haft; the prompts now say which side the blade is on in each frame), and the human man's two-handed swing plays his frame 3, the lower wind-up, before frame 2 (the owner; `KEEP_FRAMES_BY_SET`). The two gold-ant place pictures are painted and in. **Icon sheets C and D** are painted and in (2026-12-17). The owner's better swing
   (2026-12-16): guard, lift, top of the wind-up, halfway down, the blow, recover; the dwarf woman's row 3 asks for it, and her bare sheet came out right at the first try (2026-12-16); her gambeson, trousers, boots, hood and war axe are in and baked (the swing reads well). Her other 32 sheets are next. **Left for later** (the owner, 2026-12-16: "not perfect, a few glitches, we can better it later"): small stray patches still show on the layers (pink specks at the legs and edges, light marks on the hood's cape), on her and, fewer, on the older sets; to look at once more sets are in. **The one-handed rows need the same care** (the owner, 2026-12-16): with only "in row 1" or "in row 2", Gemini laid her weapons across her belly or let them hang back in the ready frames, gave the spear to both hands and turned the dagger every way; her prompts now say each frame (`figures_dwarf_prompts.md`, section 3): ten of her weapons to paint again, three kept; by 2026-12-17 **her sheet A is painted and baked**: every weapon and shield kept (the two swords repainted in a guard, the point up at the enemy, not hanging down: the owner found hanging "really ugly"; the spear repainted, drawn over her legs; the dagger small and level at her hip), the buckler and the wooden shield painted again with firmer prompts (the first tries put each on her swinging right arm): **sheet A is done**. Her bare sheet C is painted (2026-12-17): row 3's frame 4 is wrong (a crouch where the hit should be held) and she is drawn a little differently; **kept** (the owner, 2026-12-17: sheet C is the faithful one, her reference's own tan and face; her sheet A took the dwarf man's from his sheet, the pose guide). **Her sheet C is painted and in the game** (2026-12-17): two-handed spears thrust with both hands, one-handed ones overhand over the shield, other sets fall back on sheet A's thrust; her row 3 shows the hit twice. **The dwarf woman is whole.** Next set: the elves (references, prompts with the better slash and the face-from-the-reference rule, sheets A and C). **The one-handed spears move to sheet C** (2026-12-17, the owner on Claude's suggestion): its row 3 is now **C7**, the one-handed spear thrust overhand over a shield, in place of the horizontal sweep (Gemini kept drawing the spear behind her legs; overhand, the shaft never crosses them); sheet A's row 2 stays the blade's stab.  (bare, worn things and hair, the three spear pictures, the five shields on row 3). **For the next set** (the owner, 2026-12-17): a better one-handed slash, painted frame by frame (`docs/weapon_motions.md`, *For the next set*). The older sets have the same fault in their ready frames: to redo later, the owner's call. **The two-handed spears** (the war spear, the goblin and undead polearms) play the one-handed thrust today: **sheet C** (`docs/weapon_motions.md`, its row 1 the two-handed thrust) is written for her (`figures_dwarf_prompts.md`, section 4); its code comes once it is painted.
   For the three older sets it would mean repainting row 3 of the bare body, of every worn thing and hair look and of the
   two-handed weapons (about 60 sheets): **the owner's call**. **Since 2026-12-16 the owner paints them by hand**: every sheet left of the dwarves is written out ready to paste in `art_source/gemini/figures_dwarf_prompts.md` (the buckler, then the dwarf woman's 38: her references are made). Next after the buckler: the next set (the dwarf woman), trying the new row 3 on her bare sheet. Gemini on Hydrogen only (the owner). **23e-1 is done** (no new save version): the balance runs try a late company (`-CompanySize`, `-CompanyGear`); a legendary
@@ -152,16 +152,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   worn loot, a shield breaking in a long campaign without a smith. Worth a look in play: a strength 3 warband (harder now: every human or orc in it is two levels up); enemies with
   two weapons. Worth a look in play from 18g: poison, Halt! (too
   strong beside Nobody gets past?), a centaur's charge and trample, the net, the snares, a Mummer playing dead, raiders throwing dirt.
-  **To paint**: sheet D of `art_source/gemini/action_icons_prompts.md`, the six new buttons, which borrow pictures today (and sheet C, the four
-  branch emblems); **sheet E is painted and in** (2026-12-16, see *Done*). **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
+  Sheets C and D of `art_source/gemini/action_icons_prompts.md` (the four branch emblems, the six new buttons) **are painted and in** (2026-12-17); **sheet E is painted and in** (2026-12-16, see *Done*). **The armor branches** get their eight tiers in step 20a, with a new Medium armor branch (the owner, 2026-12-13; draft in
   `docs/fatigue_and_injuries.md`, *Light, medium and heavy*). Worth a look in play: being
   stopped by a miss (Nobody gets past); walking through an enemy (Through the gap: do the two figures look right for that
   moment?); a Leadership in the middle of the line; whether the Seven-league stride is too much.
 - **Step 18e, the skills that give actions, is done** (2026-12-12, save version 37): Slip past, Trade places, Sound the horn, Call
   them out, Heels in the mud, Bind the wound, and the War Cry turned on the enemy. **The
   sixteen icons of 18b to 18e are painted and in the game** (2026-12-12, sheet B of `art_source/gemini/action_icons_prompts.md`);
-  the four branch emblems (sheet C: Bows, Crossbows, Shield and steel, Two weapons) can still be painted, and borrow others' pictures
-  today. Worth a look in play: chiefs now frighten the company with their War Cry (too hard early on?);
+  the four branch emblems (sheet C: Bows, Crossbows, Shield and steel, Two weapons) are painted and in too (2026-12-17). Worth a look in play: chiefs now frighten the company with their War Cry (too hard early on?);
   being called out; slipping past an enemy.
 - **Step 18d, two weapons, is done** (2026-12-12, save version 36): a one-handed weapon in the left hand, by the new branch
   Two weapons. Worth a look in play: equipping the left hand from the
@@ -291,6 +289,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 25d (part): the edges turned the right way, the man's swing reordered, the ants' place pictures** (2026-12-17,
+  no new save version).
+  - The nine edge redos of section 2 of `figures_dwarf_prompts.md`, painted by the owner and baked: the war axes, the bearded
+    axes, the dwarf man's hand axe and orc axe, the man's greatsword. The redo prompts now say which side of the haft the
+    blade sticks out on, frame by frame (the woman's war axe came back wrong the first time).
+  - The human man's two-handed swing plays his frame 3 (the lower wind-up) before frame 2 (the higher), as the owner asked,
+    without a repaint: `KEEP_FRAMES_BY_SET` may reorder a set's frames; his swing has 5 frames now.
+  - `encounter_ants` and `lair_ant_hill`, painted by the owner, cut into their strips (`tools/cut_places.ps1`, centres
+    0.6 and 0.51): the brood's encounter and the ant hill's window show them.
+  - Icon sheets C (the Bows, Crossbows, Shield and steel, Two weapons emblems) and D (Cast the net, Dirt in the eyes, Set a
+    snare, Bitter draught, Play dead, Wind rider), written as one ready-to-paste block each (the owner found the old layout
+    confusing), painted by the owner and cut as whole scenes; the ten no longer borrow others' pictures.
 - **Step 25d (part): the dwarf woman whole, and sheet C, the spears' own moves** (2026-12-17, no new save version).
   - Her sheet A painted to the end by the owner and baked: every worn thing, hair look, weapon and shield. Fixes on the way
     (the owner): swords stand in a guard, the point up at the enemy, not hanging point-down ("really ugly"); the spear drawn
@@ -2892,7 +2902,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - **29b. Their art** (the owner's): the three figures' first sprites (PixelLab: a worker in two looks, the soldier,
       the queen; the design sheet's lines in `art_source/gemini/event_pictures_prompts.md`, *The creatures*), then their
       Gemini sheets (`beast_sprites_prompts.md`: to write when the sprites are in); the map token and the hill's icon
-      (PixelLab); the two place pictures, `encounter_ants` and `lair_ant_hill` (`places_prompts.md`, written). As each
+      (PixelLab); the two place pictures, `encounter_ants` and `lair_ant_hill` (painted by the owner and in, 2026-12-17). As each
       lands, the code drawing steps aside by itself (`PixelArt.is_code_beast`, a picture in `assets/units/beasts/`).
       The art rule asks four looks for a monster: two more worker looks (and a second soldier) when painting.
     - **29c. Balance** in play: a brood against a young company (strength 0 and 1 from day 6), the soldiers' grip.

@@ -2837,14 +2837,14 @@ const SKILL_BRANCHES := {
 	"axes": {"name": "Axes", "group": "weapons", "when": "axe", "hint": "Works while wielding an axe or a cleaver."},
 	"maces": {"name": "Maces and hammers", "group": "weapons", "when": "mace", "hint": "Works while wielding a club, mace, hammer or flail."},
 	"daggers": {"name": "Daggers", "group": "weapons", "when": "dagger", "hint": "Works while wielding a dagger or a knife."},
-	"bows": {"name": "Bows", "group": "weapons", "when": "bow", "icon": "aimed_shot", "hint": "Works while wielding a bow."},
-	"crossbows": {"name": "Crossbows", "group": "weapons", "when": "crossbow", "icon": "point_blank", "hint": "Works while wielding a crossbow."},
+	"bows": {"name": "Bows", "group": "weapons", "when": "bow", "hint": "Works while wielding a bow."},
+	"crossbows": {"name": "Crossbows", "group": "weapons", "when": "crossbow", "hint": "Works while wielding a crossbow."},
 	# The ways of fighting (step 18c), by what both hands hold.
 	"shields": {"name": "Shields", "group": "styles", "when": "shield", "hint": "The shield as a wall, for defense. Works while carrying a shield."},
-	"shield_and_steel": {"name": "Shield and steel", "group": "styles", "when": "shield", "icon": "shield_bash", "hint": "Weapon and shield together, attack and defense both. Works while carrying a shield."},
+	"shield_and_steel": {"name": "Shield and steel", "group": "styles", "when": "shield", "hint": "Weapon and shield together, attack and defense both. Works while carrying a shield."},
 	"two_handed": {"name": "Two-handed", "group": "styles", "when": "two_handed", "hint": "Works while wielding a two-handed melee weapon (not a bow or a crossbow)."},
 	"duelist": {"name": "Free hand", "group": "styles", "when": "free_hand", "hint": "A one-handed weapon and nothing in the other hand: all for the attack. Works while wielding a one-handed melee weapon with no shield."},
-	"two_weapons": {"name": "Two weapons", "group": "styles", "when": "two_weapons", "icon": "parry", "hint": "Any skill of this branch teaches them to carry a one-handed weapon in the left hand too: its actions join the battle bar. Works while holding two weapons."},
+	"two_weapons": {"name": "Two weapons", "group": "styles", "when": "two_weapons", "hint": "Any skill of this branch teaches them to carry a one-handed weapon in the left hand too: its actions join the battle bar. Works while holding two weapons."},
 	"light_armor": {"name": "Light armor", "group": "armor", "when": "light", "hint": "Works in a tunic, a gambeson, in leather or with no body armor."},
 	"medium_armor": {"name": "Medium armor", "group": "armor", "when": "medium", "hint": "Works in a scale coat or chainmail."},
 	"heavy_armor": {"name": "Heavy armor", "group": "armor", "when": "heavy", "hint": "Works in a coat of plates or plate."},
@@ -3353,12 +3353,12 @@ const ACTIONS := {
 	# Its picture is not painted yet (a Gemini prompt to write): until then its button shows its name.
 	# The backgrounds' and the winged's (step 18g-2), each opened by the skill of the same id. "thrown": an enemy within NET_RANGE in
 	# plain sight, whatever the weapon; "uses": how many times a battle. They borrow their branch's picture until theirs is painted.
-	"cast_the_net": {"name": "Cast the net", "short": "Net", "kind": "attack", "reach": "thrown", "ap": 4, "no_damage": true, "on_hit": "net", "once": true, "fatigue": 8, "icon": "bg_fisherman"},
-	"dirt_in_the_eyes": {"name": "Dirt in the eyes", "short": "Dirt", "kind": "attack", "reach": "adjacent", "ap": 2, "no_damage": true, "on_hit": "dirt", "cooldown": 2, "fatigue": 5, "icon": "bg_reaver"},
-	"set_a_snare": {"name": "Set a snare", "short": "Snare", "kind": "step", "ap": 3, "uses": 2, "cooldown": 1, "fatigue": 6, "icon": "bg_trapper"},
-	"bitter_draught": {"name": "Bitter draught", "short": "Draught", "kind": "ally", "ap": 3, "once": true, "fatigue": 5, "icon": "bg_herbalist"},
-	"play_dead": {"name": "Play dead", "short": "Play dead", "kind": "guard", "ap": 3, "once": true, "fatigue": 0, "icon": "bg_mummer"},
-	"wind_rider": {"name": "Wind rider", "short": "Wind", "kind": "guard", "ap": 0, "once": true, "fatigue": 0, "icon": "race_winged"},
+	"cast_the_net": {"name": "Cast the net", "short": "Net", "kind": "attack", "reach": "thrown", "ap": 4, "no_damage": true, "on_hit": "net", "once": true, "fatigue": 8, "icon": "cast_the_net"},
+	"dirt_in_the_eyes": {"name": "Dirt in the eyes", "short": "Dirt", "kind": "attack", "reach": "adjacent", "ap": 2, "no_damage": true, "on_hit": "dirt", "cooldown": 2, "fatigue": 5, "icon": "dirt_in_the_eyes"},
+	"set_a_snare": {"name": "Set a snare", "short": "Snare", "kind": "step", "ap": 3, "uses": 2, "cooldown": 1, "fatigue": 6, "icon": "set_a_snare"},
+	"bitter_draught": {"name": "Bitter draught", "short": "Draught", "kind": "ally", "ap": 3, "once": true, "fatigue": 5, "icon": "bitter_draught"},
+	"play_dead": {"name": "Play dead", "short": "Play dead", "kind": "guard", "ap": 3, "once": true, "fatigue": 0, "icon": "play_dead"},
+	"wind_rider": {"name": "Wind rider", "short": "Wind", "kind": "guard", "ap": 0, "once": true, "fatigue": 0, "icon": "wind_rider"},
 	"catch_breath": {"name": "Catch breath", "short": "Breathe", "kind": "rest", "ap": 0, "fatigue": 0, "icon": "catch_breath"},
 	# Step 23h-1: swaps an item of the bag with what is held (a window asks which: Battle.swap_from_bag). No picture yet.
 	"use_bag": {"name": "Bag", "short": "Bag", "kind": "bag", "ap": BAG_SWAP_AP, "fatigue": 3, "icon": "use_bag"},

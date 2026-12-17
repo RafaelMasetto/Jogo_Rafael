@@ -371,7 +371,7 @@ the menace clear.
 > must not look like farm pigs (no pink skin, no curly tails, no round bellies), warthogs, a cartoon, or demon pigs
 > with fire or glowing eyes: wild, heavy, real animals, the most dangerous thing in the forest.
 
-**`encounter_ants`** (step 29, 2026-12-16; not painted yet: the window shows no picture until it is)
+**`encounter_ants`** (step 29, 2026-12-16; painted 2026-12-17, in the game, its strip centred at 0.6)
 > [the style above]
 >
 > A brood of giant gold ants pouring out of the sand across a dry caravan road in the hills of the south, seen from
@@ -447,7 +447,7 @@ Every picture: the lair seen from cover, a little above, at the moment the compa
 > Grey-green moss, rotten leaves, pale mist, no sun: cold, still, and wrong. It must not look like a farmyard, a
 > pigsty, a swamp with water birds, or a pretty pond: a place the wood itself avoids.
 
-**`lair_ant_hill`** (step 29, 2026-12-16; not painted yet: the window shows no picture until it is)
+**`lair_ant_hill`** (step 29, 2026-12-16; painted 2026-12-17, in the game, its strip centred at 0.51)
 > [the style above]
 >
 > A gold-ant hill in a stony desert valley, seen from behind a boulder a little above, in the copper light of late

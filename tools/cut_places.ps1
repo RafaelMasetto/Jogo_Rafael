@@ -1,4 +1,4 @@
-﻿# Cuts the paintings of the places you enter (step 14b, art_source/gemini/places/) or of the events (step 15f,
+# Cuts the paintings of the places you enter (step 14b, art_source/gemini/places/) or of the events (step 15f,
 # art_source/gemini/event_pictures/) into the strips the game shows, in assets/illustrations/places/ or
 # assets/illustrations/events/ (tools/cut_place.gd: a 3:1 strip, 1080x360, painted, JPEG).
 #
@@ -18,6 +18,7 @@ $Centers = @{
     encounter_orcs = 0.42; lair_orc_warcamp = 0.44
     town_desert = 0.42; castle_desert = 0.42; game_over = 0.45
     lair_boar_wallow = 0.41; encounter_boars = 0.47  # step 26: the razorback's ridge and the great boar's crest whole
+    encounter_ants = 0.6; lair_ant_hill = 0.51  # step 29: the big ant and the spilled gold; the queen in the tunnel whole
     # events
     tavern_bully = 0.42; battle_dying_enemy = 0.6; battle_trophy_banner = 0.46; battle_widow_son = 0.38
     road_gallows_crow = 0.39; town_plague_gates = 0.43; battle_banshee = 0.37; road_leshy = 0.38

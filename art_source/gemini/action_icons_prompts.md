@@ -8,6 +8,167 @@ set. Until a picture comes, a plain blow's button shows its weapon and the other
 The five actions painted in 14a keep their icons: Aimed shot, Shield bash, Shield Wall, War Cry, and Wide swing
 (which the Roundhouse borrows).
 
+## Sheets C and D (painted and in the game, 2026-12-17)
+
+Both painted by the owner from the blocks below at the first try (`action_icons/sheet_c.jpeg`, `sheet_d.jpeg`) and cut as
+whole scenes like sheets B and E:
+
+    tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=2x2 --inset=12 --tolerance=-1 --size=48 res://art_source/gemini/action_icons/sheet_c.jpeg res://assets/ui/skill_icons bows crossbows shield_and_steel two_weapons
+    tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=3x2 --inset=12 --tolerance=-1 --size=48 res://art_source/gemini/action_icons/sheet_d.jpeg res://assets/ui/skill_icons cast_the_net dirt_in_the_eyes set_a_snare bitter_draught play_dead wind_rider
+
+Every icon sheet is now painted. Everything below this section is the history of sheets A, B and E and the cells' first
+drafts.
+
+### Sheet C: the four branch emblems (4 icons, 2x2)
+
+What it is for: the skill tree shows an emblem for each weapon branch; four of them borrow other pictures today (Bows,
+Crossbows, Shield and steel, Two weapons).
+
+1. A new Gemini chat (Hydrogen, thinking on High). Ask for a **square (1:1)** picture.
+2. Attach **`action_icons/sheet_b.jpeg`** and **`action_icons/sheet_e.jpeg`** (the style to copy).
+3. Paste the whole text below in one go.
+4. Save the picture as **`art_source/gemini/action_icons/sheet_c.png`** (or .jpeg). Claude cuts it into `bows`,
+   `crossbows`, `shield_and_steel`, `two_weapons`.
+
+> In exactly the same style as the two attached sheets.
+>
+> A sheet of 4 skill icons for a grim, low-fantasy mercenary game, arranged as an exact 2x2 grid of equal
+> square cells separated by thin near-black lines. Each cell holds one emblem, centred, with a margin all round,
+> on a plain very dark charcoal background. Painted style: bold, simple silhouettes that read at a small size,
+> a dark outline around each object, detailed but restrained shading, a clear light side and shadow side, lit
+> by warm firelight from the upper left. The base colours are weathered: worn iron, dark leather, dull brass,
+> aged wood, bone and soot; **on top of that, each icon has one strong accent colour of its own** (named in its
+> cell): fresh blood spatter in deep crimson, a burst of orange sparks, flying ochre wood chips, faded blue
+> shield paint, green fletching, brass glints. The accent is bold and saturated, so the icons are told
+> apart by colour as well as by shape. Plain, worn mercenary gear, not heroic or ornate; grim, bleak, weathered,
+> violent. No text, no letters, no numbers, no frames or borders inside the cells, no magical glow, no people's
+> faces in close-up.
+>
+> The 4 icons, left to right, top to bottom. Each is one emblem, still and at rest (these are the emblems of four ways of
+> fighting, not moves), and each is built around its own accent colour:
+>
+> 1. **Bows, the branch's emblem** (accent: honey-coloured yew). A single tall yew longbow standing unstrung and
+>    slightly curved, from the lower left to the upper right, its back pale honey sapwood and its belly dark orange
+>    heartwood, both plainly seen, with small carved horn nocks at the tips and a grip bound in worn green cloth; its
+>    loose bowstring hangs in one slow S from the upper nock and loops round the lower limb. Leaning across its foot,
+>    a soft round leather quiver with a frayed strap, five grey and white goose-feathered arrows standing in it at
+>    uneven heights, one feather broken. Calm, waiting, nothing in motion. It must **not** look like: the Aimed shot
+>    icon (not strung, not drawn, no arrow on the string, no target); a crossbow anywhere; a harp.
+> 2. **Crossbows, the branch's emblem** (accent: oiled walnut brown and dull brass). A heavy crossbow seen from above
+>    at a slant, lying still across the cell from the upper left to the lower right: the thick stock of oiled walnut
+>    worn pale where the cheek rests, the short black steel bow arms, the twisted hemp string at rest, an iron foot
+>    stirrup at the nose, a dull brass plate round the trigger with three scratched tally marks. Over the stock hangs
+>    an iron belt hook for drawing the string, on a broad strap; below it lie two short thick bolts with leather
+>    vanes, side by side. It must **not** look like: the Point blank icon (not from the front, not aimed at the
+>    viewer, no dust); a longbow or long arrows; a rifle.
+> 3. **Shield and steel, the branch's emblem** (accent: deep oxblood red). A round wooden shield painted deep oxblood red,
+>    much used, seen three-quarters from the right, its iron rim polished bright at the top edge by years of blows;
+>    over that rim, resting in a groove worn into it, lies the blade of a short broad arming sword, pointing up and to
+>    the left, both held still, ready, as one single tool. On the red boards, seven short tally cuts in two rows, and one
+>    replaced plank of raw new wood. The sword's grip is wrapped in the same red leather as the shield's strap, which
+>    shows hanging below. It must **not** look like: the Shields branch icon or the Shield Wall (never a shield alone,
+>    nor a row of them); the Shield bash (nothing is being struck, no impact lines); a heraldic coat of arms, crossed
+>    swords behind a shield, a trophy on a wall.
+> 4. **Two weapons, the branch's emblem** (accent: one hilt wrapped in bright verdigris green cord, the other in bone
+>    white). Two worn weapons hanging side by side, upright, points down, from one broad, cracked black leather belt
+>    that crosses the top of the cell: on the left a narrow sword, its grip bound in verdigris-green cord, on the
+>    right a small flanged iron mace, its grip bound in bone-white cord. Their shadows fall on the dark wall behind
+>    and there, and only there, they cross. The belt is worn through in two places where they have knocked
+>    for years, and an old brass ring joins the two hangers. Still, heavy, at rest, a traveller's tools after the
+>    day. It must **not** look like: the Parry icon or any X of crossed blades (they hang parallel, they never touch);
+>    a matched pair of twin swords or daggers; a shop display, a coat of arms; hands or a figure.
+
+### Sheet D: six actions (6 icons, 3 columns x 2 rows)
+
+What it is for: six action buttons that borrow their skill branch's picture today: Cast the net, Dirt in the eyes, Set a
+snare, Bitter draught, Play dead (the backgrounds' actions) and Wind rider (the winged's).
+
+1. A new Gemini chat (Hydrogen, thinking on High). Ask for a **3:2** picture (wider than tall).
+2. Attach **`action_icons/sheet_b.jpeg`** and **`action_icons/sheet_e.jpeg`** (the style to copy).
+3. Paste the whole text below in one go.
+4. Save the picture as **`art_source/gemini/action_icons/sheet_d.png`** (or .jpeg). Claude cuts it into
+   `cast_the_net`, `dirt_in_the_eyes`, `set_a_snare`, `bitter_draught`, `play_dead`, `wind_rider`.
+
+> In exactly the same style as the two attached sheets.
+>
+> A sheet of 6 skill icons for a grim, low-fantasy mercenary game, arranged as an exact grid of 3 columns and 2 rows of square cells of equal
+> square cells separated by thin near-black lines. Each cell holds one emblem, centred, with a margin all round,
+> on a plain very dark charcoal background. Painted style: bold, simple silhouettes that read at a small size,
+> a dark outline around each object, detailed but restrained shading, a clear light side and shadow side, lit
+> by warm firelight from the upper left. The base colours are weathered: worn iron, dark leather, dull brass,
+> aged wood, bone and soot; **on top of that, each icon has one strong accent colour of its own** (named in its
+> cell): fresh blood spatter in deep crimson, a burst of orange sparks, flying ochre wood chips, faded blue
+> shield paint, green fletching, brass glints. The accent is bold and saturated, so the icons are told
+> apart by colour as well as by shape. Plain, worn mercenary gear, not heroic or ornate; grim, bleak, weathered,
+> violent. No text, no letters, no numbers, no frames or borders inside the cells, no magical glow, no people's
+> faces in close-up.
+>
+> The 6 icons, left to right, top row first. Each is one emblem caught at its most telling instant, and each is built
+> around its own accent colour:
+>
+> 1. **Cast the net** (accent: sea-green cord with pale cork floats). Seen from below and a little behind, at the instant the
+>    throw opens: a big round fisherman's net, knotted from thick wet sea-green cord, spreads across two thirds of the
+>    cell like a huge uneven flower, flung from the lower left corner, where only two wet, red-knuckled hands and the frayed
+>    cuffs of a tarred wool jersey still show, fingers wide open, just empty. Round its rim fly small grey lead weights and
+>    a few pale, chewed cork floats, each dragging its piece of the edge at its own pace, so the mouth is ragged and not a
+>    perfect circle. Fine drops of cold water shake off the knots and catch the warm light. One big fish scale and a
+>    strand of brown weed are caught in the mesh. On the far right, half under the falling edge, the crest of an iron helmet
+>    and the point of a raised sword are already snagged and dragged down to one side. It must **not** look like: the
+>    Fisherman's emblem (nothing hung up to dry, no boat, no hook); a spider's web (heavy, wet, knotted rope, no spokes
+>    meeting in a centre); a catch of fish; a lasso; a modern sports net.
+> 2. **Dirt in the eyes** (accent: hot rust-brown earth with one raw pink eye). Very close, from the side: a filthy open hand in
+>    a fingerless leather glove, with black nails and a bent little finger that once broke and set badly, has just been
+>    thrust in from the left edge, and out of it bursts a dense fan of rust-brown dirt, thickest at the palm and ragged at
+>    the front: crumbs of clay, three small pebbles, a bent rusty nail, a torn dandelion root with its white hair, dry
+>    grass. On the right, cut off by the edge so that no whole face is seen, the target: the dented brow and cheek plate of
+>    an open iron helmet snapping backward, and in the gap one single eye, squeezed almost shut, raw pink and streaming,
+>    with grit on the lashes and a clean wet track running down through the dust. Behind the fan of dirt everything is a
+>    brown haze. It must **not** look like: the Reaver's emblem (no axe, no ship); a spell or a puff of magic
+>    powder (heavy lumps, real earth, no glow); an explosion; a farmer sowing seed; a slap or a punch (the hand never
+>    touches).
+> 3. **Set a snare** (accent: frost white and pale birch bark, with one thread of red wool). Seen from above, close to the ground,
+>    in cold early light: on a path of trodden snow between two dead bracken stems lies an open noose of thin, dark,
+>    greased cord, as wide as a boot, so well laid that only its upper half shows, the rest already dusted over with
+>    snow. From the knot the cord runs tight to a forked peg of pale birch, its bark peeling in curls, hammered into the
+>    frozen earth and notched by a knife, and from the notch up to a bent green sapling that leaves the cell at the top right
+>    like a drawn bow, trembling with force. A hand in a rabbit-fur mitten is just letting go of the peg with two fingers,
+>    as carefully as if it were asleep. A single thread of red wool, tied by the trapper as their own mark, hangs from
+>    the fork. One clear, big, nailed boot print in the snow points straight at the noose, a step away. It must **not** look
+>    like: the Trapper's emblem (no iron jaws, no pelt, no bow); a toothed bear trap; a gallows or a hangman's noose (flat on
+>    the ground, thin, with no thick coils); a caught animal; a fishing line.
+> 4. **Bitter draught** (accent: murky yellow-green, like pond water with the sun in it). Close and quiet: a small, squat,
+>    chipped horn cup with a split rim mended with pitch is tipped toward the viewer's right by a steady old hand with
+>    earth in the creases and a burnt thumb, and a thick, murky yellow-green liquid slides over the lip in one slow tongue,
+>    with a sliver of root, a bay leaf and some seeds going down with it. It is so bitter that the steam rising off it
+>    curls back on itself. Beneath the cup, cut off by the lower edge, only the cracked lips and the stubbled chin of a
+>    spent fighter, grey with dust, pulled into a grimace, a green drop already running down to the collar of a sweat-dark
+>    gambeson. On the left, hanging from the healer's wrist on a string, a bunch of dried wormwood and a tiny bone spoon.
+>    It must **not** look like: the Herbalist's emblem (no mortar, no basket of flowers); a glass potion bottle, anything that
+>    glows or bubbles; a toast or a tavern cup (the Call them out tankard is pewter, upside down and full of ale); a
+>    chalice; a poisoning.
+> 5. **Play dead** (accent: faded harlequin patches, mustard yellow and plum, on grey ground). Seen low along the ground: someone lies
+>    flat on their back among trampled grass and broken arrows, shown only from the chest to the top of the head and
+>    turned three quarters away, in a worn, patched player's jacket of faded mustard and plum diamonds, one brass bell still
+>    on the collar. An arrow stands upright out of the armpit, plainly held there by the arm. The limp hand lies palm up in
+>    the mud with a smear of something red that is too bright, and a crushed red berry beside it gives the trick away. A fat
+>    black crow has landed on the chest and leans down, head cocked, staring; and under the half-closed lashes one eye
+>    has slid open just enough to look straight back at it. Past them, out of focus, two pairs of heavy boots walk by
+>    without stopping. It must **not** look like: the Mummer's emblem (no mask, no juggling balls, no stage); a real
+>    corpse, a skull, a grave or anything gory; someone asleep; a jester laughing; the Last kindness icon (no second
+>    person tending them, no candlelight).
+> 6. **Wind rider** (accent: high cold sky blue with a rim of white gold). Seen from far above, looking down past a wing: one huge
+>    brown and cream wing, like a buzzard's, strong and torn, with two primaries missing and one bound with a strip of
+>    leather, sweeps in from the upper left, bent by the force of the air until its long finger-feathers spread and curl
+>    upward at the tips, every edge lit with white gold. The wind itself can be seen: three thick, pale blue streams, like
+>    combed wool, roll under the wing and lift it, carrying dry leaves, a loose feather and a torn scrap of pennant. Far
+>    below, tiny and tilted, a patchwork of brown fields, a thread of river and a cluster of toy-small shields and
+>    spears look up from their own shadows. It must **not** look like: the Winged's emblem (not a pair of open wings seen
+>    from the front, not a crest); an angel, a white dove or an eagle on a coat of arms; an arrow's fletching; a bird with
+>    a head and a beak; magic swirls.
+
+If a cell comes out wrong, ask in the same chat: *"The same sheet, with only cell N painted again: [what was wrong]."*
+If it writes text on the icons: *"The same sheet with no text, letters or numbers anywhere."*
+
 ## Where the picture goes
 
 Save the sheet as a PNG, at the size Gemini gives, here:

@@ -1192,13 +1192,16 @@ func _test_art() -> void:
 		"the human man has Gemini's action clips")
 	# The owner, 2026-12-16: the sets painted from the man's poses leave out the thrust's frame 5 (the fist across the
 	# chest, onto the shield) and the two-handed swing's frames 3 and 6 (the weapon back to the upper left, then flat).
+	# 2026-12-17: the human man's swing keeps his frame 3 too, played before frame 2 (the lower wind-up first): 5 frames.
 	for set_id in ["human_male", "human_female", "dwarf_male"]:
 		var set_anims := Paperdoll.animations_of(set_id)
-		_check(int(set_anims.get("attack_thrust", {}).get("frames", 0)) == 5 and int(set_anims.get("attack_heavy", {}).get("frames", 0)) == 4
+		_check(int(set_anims.get("attack_thrust", {}).get("frames", 0)) == 5 and int(set_anims.get("attack_heavy", {}).get("frames", 0)) == (5 if set_id == "human_male" else 4)
 			and int(set_anims.get("attack_slash", {}).get("frames", 0)) == 6,
 			"%s: the thrust keeps 5 frames, the two-handed swing 4, the slash all 6" % set_id)
 	var greatswordsman := PixelArt.unit_animations(_armed("greatsword"), GameData.TEAM_PLAYER)
-	_check(int(greatswordsman.get("attack", {}).get("frames", 0)) == 4, "a man with a greatsword swings in 4 frames")
+	_check(int(greatswordsman.get("attack", {}).get("frames", 0)) == 5, "a man with a greatsword swings in 5 frames (the lower wind-up, then the higher)")
+	var heavy_order: Array = load("res://tools/import_figure_actions.gd").get_script_constant_map()["KEEP_FRAMES_BY_SET"]["human_male"]["attack_heavy"]
+	_check(heavy_order == [0, 2, 1, 3, 4], "the man's swing plays his frame 3 before his frame 2")
 	var spearman := PixelArt.unit_animations(_armed("spear", "wooden_shield"), GameData.TEAM_PLAYER)
 	_check(int(spearman.get("attack", {}).get("frames", 0)) == 5, "a man with a spear and a shield thrusts in 5 frames")
 	var soldier := _armed("sword", "wooden_shield")

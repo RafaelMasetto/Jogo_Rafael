@@ -45,7 +45,10 @@ const OLD_POSE_SETS := ["human_male", "human_female", "dwarf_male"]
 const KEEP_FRAMES := {"attack_thrust": [0, 1, 2, 3, 5], "attack_heavy": [0, 1, 3, 4]}
 ## A set's own frames to keep (a frame may be shown twice), for a row with one bad frame: the dwarf woman's sheet C row 3
 ## crouches in frame 4 where the overhand thrust's hit should be held (kept by the owner, 2026-12-17), so the hit shows twice.
-const KEEP_FRAMES_BY_SET := {"dwarf_female": {"attack_thrust_over": [0, 1, 2, 2, 4, 5]}}
+## The human man's two-handed swing (the owner, 2026-12-17): his frame 3 is the lower wind-up (the fists at the shoulder) and
+## frame 2 the higher one (over the head), so they play 3 before 2; his frame 6 stays out (flat at the hip).
+const KEEP_FRAMES_BY_SET := {"dwarf_female": {"attack_thrust_over": [0, 1, 2, 2, 4, 5]},
+	"human_male": {"attack_heavy": [0, 2, 1, 3, 4]}}
 ## The stances: their last frames are the held guard, looped while the stance lasts.
 const HOLD := {"guard_one": 3, "guard_two": 3, "brace": 3}
 ## How far a pixel must change to belong to the added thing: finer for what is worn (a coat close to the skin's colour),

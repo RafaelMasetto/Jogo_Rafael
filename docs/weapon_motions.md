@@ -260,6 +260,10 @@ woman's weapons). To settle before the next set's bare sheet (the elves) is pain
   hanging point-down is no ready stance ("really ugly"). Paint the next bare sheet's row 1 from a frame-by-frame
   description, as the dwarf woman's row 3 was: a real guard (the weapon arm up, the weapon ready), the wind-up, the cut,
   the follow-through, back to the guard.
+- **The face and skin from the set's own reference, never from the pose guide** (2026-12-17): the dwarf woman's sheet A,
+  painted with the dwarf man's sheet attached for the poses, took his grim face and paler skin, so her attacks look a
+  little unlike her own standing sprite; her sheet C, painted with her sheet A only as a guide for the cells, kept her
+  reference's face and tan. Every bare-sheet prompt says which picture gives what.
 - **A thrust with a blade is not a thrust with a spear.** A2 serves both today, and both look wrong in places. A dagger, a
   short sword's point, a rapier (and the backlog's foils and small-swords) stab with the fist: the point leads from the fist,
   the arm is the whole reach (A2 as it is, or G1's lunge for the rapier family). A one-handed spear (spear, goblin spear,

@@ -6,6 +6,7 @@ extends SceneTree
 ##
 ## Usage (from the project folder):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/paperdoll_sheet.gd -- --out=C:/somewhere/sheet.png [--scale=4] [--sets=human_male,orc_female]
+## --weapons=a,b,... draws those weapons instead, one an outfit (a two-handed one with no shield).
 ##
 ## With --missing (no picture needed) it lists the gear that has no art of its own yet, by item and set,
 ## with what each borrows: the shopping list for the next PixelLab credits.
@@ -30,6 +31,7 @@ func _init() -> void:
 	var out := ""
 	var scale := 4
 	var only: Array = []
+	var weapons: Array = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.get_slice("=", 1)
@@ -37,6 +39,8 @@ func _init() -> void:
 			scale = int(a.get_slice("=", 1))
 		elif a.begins_with("--sets="):
 			only = Array(a.get_slice("=", 1).split(","))
+		elif a.begins_with("--weapons="):
+			weapons = Array(a.get_slice("=", 1).split(","))
 		elif a == "--missing":
 			_print_missing()
 			quit(0)
@@ -54,7 +58,16 @@ func _init() -> void:
 		if not only.is_empty() and not only.has(set_id):
 			continue
 		var row: Array = [_hands_image(set_id, sets[set_id])]
-		for outfit in OUTFITS:
+		var outfits := OUTFITS
+		if not weapons.is_empty():
+			outfits = []
+			for i in weapons.size():
+				var o: Array = OUTFITS[i % OUTFITS.size()].duplicate()
+				o[0] = weapons[i]
+				if GameData.WEAPONS[weapons[i]].get("two_handed", false):
+					o[3] = ""
+				outfits.append(o)
+		for outfit in outfits:
 			var c := _person(set_id, outfit)
 			if Paperdoll.set_for(c) != set_id:
 				continue

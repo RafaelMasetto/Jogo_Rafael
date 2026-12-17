@@ -20,16 +20,25 @@ extends SceneTree
 ##   --flip=NAME,... turns one upside down (the grip was painted at the top), --mirror=NAME,... mirrors one (the
 ##   weapons' sides, as the PixelLab pictures have them: an axe's bit on the left of the haft, a bow's string on the
 ##   right, a crossbow's bow at the top);
-## - it is shrunk to its height (Lanczos, so it stays painted; no palette snap, as the painted figures and icons), its
-##   half-clear pixels made clear or whole, and its edge pixels darkened by --outline (0 to 1, default 0.5) into the
-##   dark outline the PixelLab weapons have.
+## - it is shrunk to its height (Lanczos on premultiplied colours, so it stays painted and the clear background does not
+##   darken its edges; no palette snap, as the painted figures and icons) and drawn WIDEN times wider than true (Gemini
+##   paints true, slender shapes: a sword 32 px long came out 8 px wide, its blade a grey line; pixel art draws things
+##   thicker), its half-clear pixels made clear or whole, and a 1 px dark outline drawn around it, as the PixelLab
+##   weapons have (the height counts it). NAME:HEIGHT:WIDEN sets one weapon's widening (1 for a round head or a
+##   crossbow's bow, which would stretch).
 ## Options: --rows=N (default 2), --out=DIR (default res://assets/units/weapons/), --gap=PX (sheet pixels between the
-## pieces of one weapon, default 12), --preview=FILE.png (each new picture at 4x beside the one it replaces).
+## pieces of one weapon, default 12), --preview=FILE.png (each new picture at 4x beside the one it replaces),
+## --widen=F (every weapon's widening), --no-outline.
 ## Then let Godot import the pictures (--headless --import), and give the weapon "picture": NAME in GameData.WEAPONS
 ## (the painted attack clips keep its "art").
 
 const OUTLINE_COLOUR := Color("1b1a1d")
 const MAX_TILT := 25.0
+## How much wider than true a weapon is drawn: Gemini paints true, slender proportions, and a 2 px blade reads as a line
+## at the board's size; pixel art draws things thicker than they are (the PixelLab weapons do too).
+const WIDEN := 1.4
+## The opacity from which a shrunk pixel is kept whole.
+const HARDEN := 0.35
 const PREVIEW_SCALE := 4
 
 
@@ -38,7 +47,8 @@ func _init() -> void:
 	var rows := 2
 	var out_dir := "res://assets/units/weapons/"
 	var gap := 12
-	var outline := 0.5
+	var outline := true
+	var default_widen := WIDEN
 	var magenta := false
 	var preview_path := ""
 	var flip := PackedStringArray()
@@ -53,8 +63,10 @@ func _init() -> void:
 			out_dir = value
 		elif arg.begins_with("--gap="):
 			gap = int(value)
-		elif arg.begins_with("--outline="):
-			outline = float(value)
+		elif arg == "--no-outline":
+			outline = false
+		elif arg.begins_with("--widen="):
+			default_widen = float(value)
 		elif arg == "--key=magenta":
 			magenta = true
 		elif arg.begins_with("--preview="):
@@ -110,12 +122,15 @@ func _init() -> void:
 			img.flip_y()
 		if mirror.has(name):
 			img.flip_x()
-		var width := maxi(1, roundi(img.get_width() * height / float(img.get_height())))
-		img.resize(width, height, Image.INTERPOLATE_LANCZOS)
+		# The outline adds a pixel at each end, so the weapon itself is 2 px shorter than its height.
+		var inner := height - 2 if outline else height
+		var widen := float(spec.get_slice(":", 2)) if spec.get_slice_count(":") > 2 else default_widen
+		var width := maxi(1, roundi(img.get_width() * inner / float(img.get_height()) * widen))
+		img = _shrink(img, width, inner)
 		_harden(img)
 		img = img.get_region(img.get_used_rect())
-		if outline > 0.0:
-			_darken_edges(img, outline)
+		if outline:
+			img = _outlined(img)
 		img.save_png(out_dir.path_join(name + ".png"))
 		print("%s: %dx%d (sheet box %s, turned %.1f degrees)%s" % [name, img.get_width(), img.get_height(), box,
 			tilt if absf(tilt) > 0.5 and absf(tilt) <= MAX_TILT else 0.0, "" if old != null else ", new"])
@@ -311,26 +326,46 @@ func _pixel(img: Image, x: int, y: int) -> Color:
 	return img.get_pixel(x, y)
 
 
-## Half-clear pixels become clear (under half) or whole, as pixel art has no soft edges.
+## Shrinks to w x h without the clear background darkening the edges: the colours are weighted by their opacity
+## (premultiplied) while they are averaged.
+func _shrink(img: Image, w: int, h: int) -> Image:
+	var pre := img.duplicate() as Image
+	for y in pre.get_height():
+		for x in pre.get_width():
+			var c := pre.get_pixel(x, y)
+			pre.set_pixel(x, y, Color(c.r * c.a, c.g * c.a, c.b * c.a, c.a))
+	pre.resize(w, h, Image.INTERPOLATE_LANCZOS)
+	for y in h:
+		for x in w:
+			var c := pre.get_pixel(x, y)
+			if c.a > 0.01:
+				pre.set_pixel(x, y, Color(clampf(c.r / c.a, 0, 1), clampf(c.g / c.a, 0, 1), clampf(c.b / c.a, 0, 1), c.a))
+	return pre
+
+
+## Half-clear pixels become clear or whole, as pixel art has no soft edges. The bar is a little under half, so a bow's
+## string or a thin haft keeps its pixels.
 func _harden(img: Image) -> void:
 	for y in img.get_height():
 		for x in img.get_width():
 			var c := img.get_pixel(x, y)
-			img.set_pixel(x, y, Color(c.r, c.g, c.b, 1.0) if c.a >= 0.5 else Color(0, 0, 0, 0))
+			img.set_pixel(x, y, Color(c.r, c.g, c.b, 1.0) if c.a >= HARDEN else Color(0, 0, 0, 0))
 
 
-## Darkens every opaque pixel next to a clear one (or the picture's edge) towards the outline colour.
-func _darken_edges(img: Image, amount: float) -> void:
-	var src := img.duplicate() as Image
-	for y in img.get_height():
-		for x in img.get_width():
-			var c := src.get_pixel(x, y)
-			if c.a < 0.5:
+## The picture on a canvas 1 px bigger on every side, with a 1 px dark outline around it (every clear pixel touching an
+## opaque one side by side), as the PixelLab weapons have.
+func _outlined(img: Image) -> Image:
+	var out := Image.create(img.get_width() + 2, img.get_height() + 2, false, Image.FORMAT_RGBA8)
+	out.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i.ONE)
+	var src := out.duplicate() as Image
+	for y in out.get_height():
+		for x in out.get_width():
+			if src.get_pixel(x, y).a >= 0.5:
 				continue
-			if _pixel(src, x - 1, y).a < 0.5 or _pixel(src, x + 1, y).a < 0.5 \
-					or _pixel(src, x, y - 1).a < 0.5 or _pixel(src, x, y + 1).a < 0.5:
-				var d := c.lerp(OUTLINE_COLOUR, amount)
-				img.set_pixel(x, y, Color(d.r, d.g, d.b, 1.0))
+			if _pixel(src, x - 1, y).a >= 0.5 or _pixel(src, x + 1, y).a >= 0.5 \
+					or _pixel(src, x, y - 1).a >= 0.5 or _pixel(src, x, y + 1).a >= 0.5:
+				out.set_pixel(x, y, OUTLINE_COLOUR)
+	return out
 
 
 ## The weapon's picture today: its still picture when NAME is a weapon of GameData, else the file of that name.

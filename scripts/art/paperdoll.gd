@@ -162,7 +162,9 @@ const HANDS := {}
 const GRIP := 4
 const GRIPS := {"spear": 18, "undead_old_spear": 20, "goblin_spear": 12, "orc_axe": 8, "undead_bearded_axe": 8,
 	"orc_spiked_club": 6, "orc_cleaver": 6, "undead_flanged_mace": 6, "crossbow": 8,
-	"woodcutter_axe": 8, "orc_great_cleaver": 10}
+	"woodcutter_axe": 8, "orc_great_cleaver": 10,
+	# Sheet A of the Gemini weapons (2026-12-17).
+	"war_spear": 18, "partisan": 20, "dane_axe": 12, "morning_star": 5, "arbalest": 8}
 ## The set whose armour layers are the item icons.
 const ICON_SET := "human_male"
 ## Breathing: frames of the strip (0 = standing, 1 = the upper body 1 px lower), each IDLE_FRAME long.
@@ -496,7 +498,7 @@ static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array =
 	var art := still_art(w)
 	var weapon := _weapon(art, still_tint(w))
 	if weapon != null:
-		var bow := bool(w.get("ranged", false)) and art != "crossbow"
+		var bow := bool(w.get("ranged", false)) and art != "crossbow" and str(w.get("family", "")) != "crossbow"
 		var grip := GRIPS.get(art, GRIP) as int
 		if bow:
 			# Bows are held upright in the far hand, by the middle.

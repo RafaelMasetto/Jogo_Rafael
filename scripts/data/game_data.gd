@@ -125,7 +125,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
 		"ranged": false,
-		"fatigue": 5, "price": 300, "sprite": "broadsword", "art": "short_sword",
+		"fatigue": 5, "price": 300, "sprite": "broadsword", "art": "short_sword", "picture": "broadsword",
 		"desc": "Quality steel: more damage, as quick as a common sword.",
 	},
 	"spear": {
@@ -149,7 +149,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true,
 		"actions": ["thrust", "spearwall", "sweep"],
-		"fatigue": 10, "price": 260, "sprite": "war_spear", "art": "spear",
+		"fatigue": 10, "price": 260, "sprite": "war_spear", "art": "spear", "picture": "war_spear",
 		"desc": "Broad steel head, two-handed. Reaches 2 tiles.",
 	},
 	"axe": {
@@ -210,7 +210,7 @@ const WEAPONS := {
 		"hit_bonus": 5,
 		"ranged": true,
 		"two_handed": true,
-		"fatigue": 5, "price": 280, "sprite": "longbow", "art": "shortbow",
+		"fatigue": 5, "price": 280, "sprite": "longbow", "art": "shortbow", "picture": "longbow",
 		"desc": "Shoots from 2 to 7 tiles, with more force. Loses accuracy from 4 tiles on.",
 	},
 	"greatsword": {
@@ -307,7 +307,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 10,
 		"ranged": false,
-		"fatigue": 5, "price": 620, "sprite": "broadsword", "art": "short_sword", "art_tint": "fine", "late": true,
+		"fatigue": 5, "price": 620, "sprite": "broadsword", "art": "short_sword", "art_tint": "fine", "picture": "knights_sword", "late": true,
 		"desc": "A smith's masterpiece, light and long, balanced a finger from the guard. Hits often and hard.",
 	},
 	"partisan": {
@@ -320,7 +320,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true,
 		"actions": ["thrust", "spearwall", "sweep"],
-		"fatigue": 11, "price": 640, "sprite": "war_spear", "art": "spear", "art_tint": "fine", "late": true,
+		"fatigue": 11, "price": 640, "sprite": "war_spear", "art": "spear", "art_tint": "fine", "picture": "partisan", "late": true,
 		"desc": "A broad, winged blade on an ash pole, two-handed. Reaches 2 tiles, and the wings catch what it misses.",
 	},
 	"dane_axe": {
@@ -333,7 +333,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true, "ignores_shield": true,
 		"actions": ["downward_strike", "roundhouse"],
-		"fatigue": 15, "price": 680, "sprite": "war_axe", "art": "war_axe", "art_tint": "fine", "late": true,
+		"fatigue": 15, "price": 680, "sprite": "war_axe", "art": "war_axe", "art_tint": "fine", "picture": "dane_axe", "late": true,
 		"desc": "A long-hafted axe with a thin, wide bit, two-handed. Splits shields and helmets alike: the target's shield defense does not count.",
 	},
 	"battle_axe": {
@@ -344,7 +344,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
 		"ranged": false,
-		"fatigue": 6, "price": 420, "sprite": "axe", "art": "hand_axe", "art_tint": "fine", "late": true,
+		"fatigue": 6, "price": 420, "sprite": "axe", "art": "hand_axe", "art_tint": "fine", "picture": "battle_axe", "late": true,
 		"desc": "A one-handed axe of good steel with a bearded bit. As heavy-hitting as an axe gets with a shield.",
 	},
 	"war_bow": {
@@ -357,7 +357,7 @@ const WEAPONS := {
 		"ranged": true,
 		"two_handed": true,
 		"pierce": 1,
-		"fatigue": 6, "price": 600, "sprite": "longbow", "art": "shortbow", "art_tint": "fine", "late": true,
+		"fatigue": 6, "price": 600, "sprite": "longbow", "art": "shortbow", "art_tint": "fine", "picture": "war_bow", "late": true,
 		"desc": "A yew bow as tall as its archer and a hard pull. Shoots from 2 to 7 tiles; its bodkins ignore 1 point of armor.",
 	},
 	"arbalest": {
@@ -370,7 +370,7 @@ const WEAPONS := {
 		"ranged": true,
 		"two_handed": true,
 		"pierce": 3,
-		"fatigue": 10, "price": 640, "sprite": "bow", "art": "crossbow", "art_tint": "fine", "late": true,
+		"fatigue": 10, "price": 640, "sprite": "bow", "art": "crossbow", "art_tint": "fine", "picture": "arbalest", "late": true,
 		"desc": "A steel-bowed crossbow wound with a windlass. Shoots from 2 to 7 tiles, and the bolt ignores 3 points of armor.",
 	},
 	"morning_star": {
@@ -382,7 +382,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": false,
 		"pierce": 2,
-		"fatigue": 7, "price": 520, "sprite": "club", "art": "undead_flanged_mace", "art_tint": "fine", "late": true,
+		"fatigue": 7, "price": 520, "sprite": "club", "art": "undead_flanged_mace", "art_tint": "fine", "picture": "morning_star", "late": true,
 		"desc": "A spiked iron ball on a steel haft. Crushes and punches through mail: ignores 2 points of armor.",
 	},
 	"rondel_dagger": {
@@ -394,7 +394,7 @@ const WEAPONS := {
 		"hit_bonus": 15,
 		"ranged": false,
 		"pierce": 2,
-		"fatigue": 2, "price": 380, "sprite": "dagger", "art": "dagger", "art_tint": "fine", "late": true,
+		"fatigue": 2, "price": 380, "sprite": "dagger", "art": "dagger", "art_tint": "fine", "picture": "rondel_dagger", "late": true,
 		"desc": "A stiff, square blade made for the gaps in plate. Quick and sure, and ignores 2 points of armor.",
 	},
 	# ---- Step 23c: named pieces, one of each in a whole campaign ("unique"; Game.found_uniques). Never sold: found in the

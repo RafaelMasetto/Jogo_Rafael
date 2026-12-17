@@ -753,6 +753,27 @@ func _test_icons_and_missing_art() -> void:
 	for id in ["orc_headtaker", "orc_gutripper", "wraith_bow"]:
 		_check(Paperdoll.still_art(GameData.WEAPONS[id]) in ["orc_great_cleaver", "legion_bow"] and Paperdoll.still_tint(GameData.WEAPONS[id]) != "",
 			"the %s is the new picture recoloured" % id)
+	# 2026-12-17: Gemini's sheet A (art_source/gemini/weapons_prompts.md), cut by tools/cut_weapon_sheet.gd: the
+	# masterwork and late market weapons hold and show their own picture, untinted; their attacks keep the borrowed art.
+	for id in ["broadsword", "knights_sword", "rondel_dagger", "battle_axe", "morning_star", "war_spear", "partisan",
+			"dane_axe", "longbow", "war_bow", "arbalest"]:
+		var w: Dictionary = GameData.WEAPONS[id]
+		var path: String = Paperdoll.WEAPON_DIR + id + ".png"
+		_check(ResourceLoader.exists(path) and Paperdoll.still_art(w) == id and Paperdoll.still_tint(w) == ""
+			and not other["weapons"].has(id), "the %s is drawn from its own Gemini picture" % id)
+		if ResourceLoader.exists(path):
+			var file := (load(path) as Texture2D).get_image()
+			_check(Paperdoll.item_icon(id) != null and Paperdoll.item_icon(id).get_size() == file.get_used_rect().size
+				and file.get_height() >= 20, "the %s's icon is that picture (%s)" % [id, file.get_size()])
+		_check(str(w["art"]) != id, "the %s's attack clips keep the borrowed layer (%s)" % [id, w["art"]])
+	# The arbalest is a crossbow by its family, not its picture's name: held level, not upright like a bow.
+	var held := {}
+	for id in ["arbalest", "war_bow"]:
+		var archer := _armed(id)
+		var set_id: String = Paperdoll.set_for(archer)
+		held[id] = Paperdoll._held(archer, set_id, Paperdoll._sets()[set_id]).get_used_rect().size
+	_check(held["arbalest"].x > held["arbalest"].y and held["war_bow"].x < held["war_bow"].y,
+		"the arbalest is held level and the war bow upright (%s, %s)" % [held["arbalest"], held["war_bow"]])
 	var lumberjack := _armed("woodcutter_axe")
 	_check(PixelArt.unit_animations(lumberjack, GameData.TEAM_PLAYER).has("attack"), "a man with the woodcutter's axe still swings it with painted frames")
 	# Sheet E of the action icons (2026-12-16): sixteen pictures of their own, no longer borrowed.

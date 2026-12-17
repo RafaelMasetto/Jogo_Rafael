@@ -35,8 +35,14 @@ JPEG or WebP do too.
 ## What Claude does with a sheet
 
 ```
-tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_weapon_sheet.gd -- --rows=2 --preview=art_source/gemini/weapons/sheet_a_preview.png art_source/gemini/weapons/sheet_a.png sword:32 broadsword:38 knights_sword:42 rondel_dagger:24 battle_axe:34 morning_star:38 war_spear:58 partisan:60 dane_axe:56 longbow:48 war_bow:50 arbalest:38
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_weapon_sheet.gd -- --rows=2 --keep-tilt=battle_axe,dane_axe --preview=art_source/gemini/weapons/sheet_a_preview.png art_source/gemini/weapons/sheet_a.jpeg - broadsword:38 knights_sword:42 rondel_dagger:24 battle_axe:34 morning_star:38:1.15 war_spear:58 partisan:60 dane_axe:56 longbow:48 war_bow:50 arbalest:38:1
 ```
+
+**Sheet A is painted and in the game** (2026-12-17, the command above as it was run): the two axes kept as painted (their
+heads made the tool turn them 9 to 10 degrees), the morning star and the arbalest less widened (a round ball, a bow), the
+plain sword left out (`-`): it was the yardstick, and its PixelLab picture stays until the owner says otherwise. The first cut
+was too thin and faint (slender blades 2 px wide, the painted outline lost when shrunk): the tool now widens the weapons and
+draws a 1 px outline round them.
 
 The tool clears the green, finds the weapons left to right and row by row, stands each one up, shrinks it to its height in
 the game's pixels (the number after the name), darkens its edge into an outline, and writes `assets/units/weapons/<id>.png`;

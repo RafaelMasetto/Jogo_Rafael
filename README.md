@@ -1508,7 +1508,8 @@ tools/import_beasts.gd        copies the beasts' PixelLab figures from art_sourc
 tools/import_beast_animations.gd  the beasts' animations, from art_source/ to assets/units/beasts/anim/
 tools/import_paperdoll.gd     copies the paper-doll layers and weapons from art_source/ to assets/units/
 tools/paperdoll_sheet.gd      draws every paper-doll set in several outfits, to check the layers line up;
-                              with --missing, lists the gear that has no art of its own yet
+                              with --missing, lists the gear that has no art of its own yet;
+                              --weapons=a,b,... draws those weapons, one an outfit
 tools/import_animations.gd    fits every paper-doll layer to a set's animations (art_source/pixellab/anims/) and
                               writes the strips the battle plays (see *Animated figures*)
 tools/anim_fit.gd             the fitting itself (used by the two tools around it)
@@ -1761,7 +1762,7 @@ art yet, so it borrows the nearest layer, recoloured (`Paperdoll.BODY_ART` and `
 leather, chainmail and plate are the gambeson in brown, grey rings and dark steel; the iron and closed helmets are
 the hood as a mail coif; leather leggings and mail chausses are the people's trousers in brown and grey rings, and
 hobnailed boots their boots in iron grey;
-the buckler is drawn in code. A weapon's `"picture"` (with `"picture_tint"`), when it has one, is what the still figure holds and its icon (`Paperdoll.still_art`); its `"art"` stays the layer the painted attack clips swing, so the woodcutter's axe, the orc great cleaver and the legion bow (PixelLab Pixflux pictures, 2026-12-16, sources in `art_source/pixellab/weapons_pixflux/`; the Headtaker, Gutripper and Wraith bow are them recoloured) hold their own picture but still attack with the bearded axe, war axe and horn bow until painted (the war axe, greatsword, wooden and reinforced shields have their own PixelLab pictures since 2026-12-11; a shield's is `assets/units/weapons/<look>_shield.png`). Accessories are not shown on the figure; their icons are Pixel Engine pictures (2026-12-13; the Tusk of the First Chief 2026-12-16),
+the buckler is drawn in code. A weapon's `"picture"` (with `"picture_tint"`), when it has one, is what the still figure holds and its icon (`Paperdoll.still_art`); its `"art"` stays the layer the painted attack clips swing, so the woodcutter's axe, the orc great cleaver and the legion bow (PixelLab Pixflux pictures, 2026-12-16, sources in `art_source/pixellab/weapons_pixflux/`; the Headtaker, Gutripper and Wraith bow are them recoloured) hold their own picture but still attack with the bearded axe, war axe and horn bow until painted; since 2026-12-17 the eleven masterwork and late market weapons (broadsword to arbalest) hold their own Gemini picture (`art_source/gemini/weapons_prompts.md`, sheet A) and attack with their borrowed art too; a crossbow is held level by its family, whatever its picture is called (the war axe, greatsword, wooden and reinforced shields have their own PixelLab pictures since 2026-12-11; a shield's is `assets/units/weapons/<look>_shield.png`). Accessories are not shown on the figure; their icons are Pixel Engine pictures (2026-12-13; the Tusk of the First Chief 2026-12-16),
 `assets/ui/item_icons/<item id>.png`, used as they come (not snapped, so the ring keeps its blue stone), with the old code
 drawing for an accessory without one. Centaurs, and women of the undead, keep the 16x20 code drawing until their art exists.
 

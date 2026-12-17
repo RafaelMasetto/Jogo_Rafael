@@ -774,6 +774,16 @@ func _test_icons_and_missing_art() -> void:
 		held[id] = Paperdoll._held(archer, set_id, Paperdoll._sets()[set_id]).get_used_rect().size
 	_check(held["arbalest"].x > held["arbalest"].y and held["war_bow"].x < held["war_bow"].y,
 		"the arbalest is held level and the war bow upright (%s, %s)" % [held["arbalest"], held["war_bow"]])
+	# The PixelLab weapons shrunk to the figures' scale (2026-12-17, tools/weapon_art.gd): each picture is its length tall.
+	var lengths: Dictionary = preload("res://tools/weapon_art.gd").LENGTHS
+	var wrong := []
+	for art in lengths:
+		var pic := (load(Paperdoll.WEAPON_DIR + str(art) + ".png") as Texture2D).get_image()
+		if pic.get_used_rect().size.y != int(lengths[art]):
+			wrong.append("%s %d" % [art, pic.get_used_rect().size.y])
+	_check(wrong.is_empty(), "every PixelLab weapon is drawn at its length (%s)" % [wrong])
+	_check(int(lengths["short_sword"]) < 30 and int(lengths["dagger"]) < 18 and int(lengths["spear"]) < 50,
+		"a sword, a dagger and a spear are about their true length beside a 45 px man")
 	var lumberjack := _armed("woodcutter_axe")
 	_check(PixelArt.unit_animations(lumberjack, GameData.TEAM_PLAYER).has("attack"), "a man with the woodcutter's axe still swings it with painted frames")
 	# Sheet E of the action icons (2026-12-16): sixteen pictures of their own, no longer borrowed.

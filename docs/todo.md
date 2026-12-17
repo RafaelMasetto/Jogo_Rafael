@@ -9,7 +9,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
-  and late market weapons hold and show their own picture. **Next: the owner looks at them in play** (a market in a city
+  and late market weapons hold and show their own picture. **Every weapon is now at the figures' scale** (the owner): the
+  27 PixelLab ones shrunk too (`tools/weapon_art.gd`, `tools/shrink_weapons.gd`), as long as in their painted swings. **Next: the owner looks at them in play** (a market in a city
   from Hard times on, or a deadly warband); once approved, sheet B (the named weapons, its prompt ready), then the faction
   sheets, written then. The plain sword keeps its PixelLab picture unless the owner prefers sheet A's.
 - **Now: steps 23 and 24** (2026-12-14, the owner's ask before play-testing: more content from early to late game, and
@@ -294,6 +295,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: every PixelLab weapon at the figures' scale** (2026-12-17, no new save version). The owner, after sheet A was
+  cut shorter: the old weapons were oversized too (a dagger 25 px beside a 45 px man, and 11 to 18 px in its own painted
+  stab, so it shrank when it struck). `tools/weapon_art.gd` holds each one's length (a pixel about 4 cm, a weapon a sixth
+  longer than true: a sword 27, a dagger 15, a spear 46, the orcs' bigger, the goblins' smaller) and the shrink and
+  outline the Gemini cutter uses too; `tools/shrink_weapons.gd` writes the 27 from their full-size sources, which stay as
+  they are, and `tools/import_paperdoll.gd` shrinks them the same way, so a re-import keeps the scale. The grips scaled to
+  match (`Paperdoll.GRIPS`). The shields stay as they are. Tests: progression (every one at its length).
 - **Step 25d (part): the elf man's bare sheet A, worn things and hair in the game** (2026-12-17, no new save version). The
   owner's 9 sheets (`art_source/gemini/figures/elf_male/`), baked by `tools/import_figure_actions.gd elf_male`: the bare sheet
   passed every check of `figures_elves_prompts.md` at the first try (his right fist sits a little low in the guard frames,

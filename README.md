@@ -1482,7 +1482,8 @@ scripts/
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
 assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab; new ones from Gemini sheets,
-                              tools/cut_weapon_sheet.gd)
+                              tools/cut_weapon_sheet.gd), all at the figures' scale (about 4 cm a pixel,
+                              a sword 27 px beside a 45 px man; the lengths in tools/weapon_art.gd)
 assets/units/beasts/          wolves, wargs, dire wolves, giant and spitting spiders, boars and the cargo wagon (one PNG per look,
                               from PixelLab; tools/import_beasts.gd); the animated
                               looks' strips of frames in anim/<look>/
@@ -1545,7 +1546,11 @@ tools/cut_beast_sheet.gd       cuts a beast's Gemini animation sheet (6x5 frames
                               the beast importers read (step 23d, the dire wolf)
 tools/cut_weapon_sheet.gd      cuts a Gemini sheet of weapons (upright on chroma green, art_source/gemini/weapons_prompts.md)
                               into assets/units/weapons/<id>.png: green cleared, each weapon found and stood upright, shrunk
-                              to its height in pixels, edges darkened into an outline; --preview sets them beside the old ones
+                              to its height in pixels, widened, outlined; --preview sets them beside the old ones
+tools/weapon_art.gd           the weapons' scale (LENGTHS, the PixelLab ones' heights) and the shrink and outline the two
+                              tools below and import_paperdoll.gd share
+tools/shrink_weapons.gd       writes the PixelLab weapons into assets/units/weapons/ at their LENGTHS from the full-size
+                              sources (art_source/pixellab/weapons/, weapons_pixflux/); --preview shows old beside new
 tools/cut_ui_frames.gd        cuts the interface's five Gemini pictures into assets/ui/frames/: white taken out,
                               cropped, shrunk (Lanczos, kept painted) to the size they are drawn at
 tools/code_beasts_sheet.gd    step 29: every beast drawn in code (PixelArt.CODE_BEASTS) beside a grey wolf, each at its

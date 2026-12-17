@@ -223,7 +223,8 @@ tinted gambeson, and sits well under the hood and on a bare head.
 ## Weapons (separate 8-direction objects)
 
 **Since 2026-12-17 new weapons are painted in Gemini** (`art_source/gemini/weapons_prompts.md`, `tools/cut_weapon_sheet.gd`);
-the ones below stay as they are.
+the ones below stay as they are, but are shrunk to the figures' scale in the game (2026-12-17,
+`tools/shrink_weapons.gd` and the import, the lengths in `tools/weapon_art.gd`); their sources here stay full size.
 
 PixelLab has no weapon slot, so weapons are objects the game draws at the hand. Pro Flash, 48x48 (spears 48x64),
 low top-down, styled after the human man's south view (outline, shading and detail copied, palette not), drawn

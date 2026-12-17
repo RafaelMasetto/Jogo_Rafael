@@ -158,11 +158,11 @@ const HEAD_ART := {
 ## in the set's canvas pixels. Sets not listed find theirs from the bare body (see _hands()).
 const HANDS := {}
 ## Where the hand holds a weapon, from the bottom of its upright picture (pixels; default GRIP).
-## Long weapons are held further up the shaft.
+## Long weapons are held further up the shaft. Scaled with the pictures (2026-12-17: tools/weapon_art.gd, LENGTHS).
 const GRIP := 4
-const GRIPS := {"spear": 18, "undead_old_spear": 20, "goblin_spear": 12, "orc_axe": 8, "undead_bearded_axe": 8,
-	"orc_spiked_club": 6, "orc_cleaver": 6, "undead_flanged_mace": 6, "crossbow": 8,
-	"woodcutter_axe": 8, "orc_great_cleaver": 10,
+const GRIPS := {"spear": 15, "undead_old_spear": 16, "goblin_spear": 11, "orc_axe": 5, "undead_bearded_axe": 5,
+	"orc_spiked_club": 4, "orc_cleaver": 4, "undead_flanged_mace": 4, "crossbow": 5,
+	"woodcutter_axe": 6, "orc_great_cleaver": 7,
 	# Sheet A of the Gemini weapons (2026-12-17).
 	"war_spear": 14, "partisan": 15, "dane_axe": 10, "morning_star": 4, "arbalest": 6}
 ## The set whose armour layers are the item icons.

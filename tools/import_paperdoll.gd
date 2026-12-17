@@ -2,7 +2,8 @@ extends SceneTree
 ## Copies the PixelLab paper-doll art (art_source/pixellab, gdignored) into the game:
 ## - each set's bare master and item layers (hair looks, clothing, armour), south-east view, into
 ##   assets/units/paperdoll/<set>/<slot>-<name>.png (the PixelLab hash is dropped from the name);
-## - each weapon's south-east view, cropped to the weapon, into assets/units/weapons/<name>.png;
+## - each weapon's south-east view, cropped to the weapon and shrunk to the figures' scale (tools/weapon_art.gd), into
+##   assets/units/weapons/<name>.png;
 ## - assets/units/paperdoll/manifest.json, which the game reads to know what is there (an exported
 ##   game cannot list a res:// folder of pictures).
 ##
@@ -18,6 +19,7 @@ extends SceneTree
 const SOURCE := "res://art_source/pixellab/"
 const OUT := "res://assets/units/paperdoll/"
 const WEAPONS_OUT := "res://assets/units/weapons/"
+const WeaponArt := preload("res://tools/weapon_art.gd")
 const VIEW := "south-east"
 ## Sets whose first look is the plain head (no hair layer).
 const PLAIN_HEAD_SETS := ["winged_male", "winged_female"]
@@ -42,8 +44,12 @@ func _init() -> void:
 		if img == null:
 			continue
 		var used := img.get_used_rect()
-		img.get_region(used).save_png(out_dir.path_join(weapon + ".png"))
-		manifest["weapons"][weapon] = [used.size.x, used.size.y]
+		img = img.get_region(used)
+		# At the figures' scale (2026-12-17), as tools/shrink_weapons.gd writes it; shields stay as made.
+		if WeaponArt.LENGTHS.has(weapon):
+			img = WeaponArt.fit(img, int(WeaponArt.LENGTHS[weapon]))
+		img.save_png(out_dir.path_join(weapon + ".png"))
+		manifest["weapons"][weapon] = [img.get_width(), img.get_height()]
 		print("weapon %s: %dx%d" % [weapon, used.size.x, used.size.y])
 	var file := FileAccess.open(ProjectSettings.globalize_path(OUT + "manifest.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify(manifest, "\t", false) + "\n")

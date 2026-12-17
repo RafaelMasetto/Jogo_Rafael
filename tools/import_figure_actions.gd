@@ -67,6 +67,8 @@ const MIN_ROW_PIXELS := 12
 ## others keep a ghost of the body's outline; a worn thing is in every row.
 const ROW_SHARE := 0.25
 const ROW_SHARE_HELD := 0.5
+## A frame of a written weapon or shield row drawing under this share of the row's mean is said to be empty.
+const EMPTY_FRAME_SHARE := 0.25
 
 
 func _init() -> void:
@@ -112,7 +114,10 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 			for f in DirAccess.get_files_at(d):
 				DirAccess.remove_absolute(d.path_join(f))
 		DirAccess.make_dir_recursive_absolute(d)
-	_write(set_dir, clips, "bare", bare_cells, bare_cells, anchors, scale, cell, rest.get_size(), stand)
+	var body_rects: Array = []
+	for img in bare_cells:
+		body_rects.append((img as Image).get_used_rect())
+	_write(set_dir, clips, "bare", bare_cells, body_rects, anchors, scale, cell, rest.get_size(), stand)
 	var layers := 0
 	# One sheet per layer name: when a repaint was saved under another extension (weapon-hammer.jpeg beside the old
 	# weapon-hammer.png), the newest file wins and the bake says so, rather than the alphabetical last one quietly.
@@ -138,9 +143,22 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		if not held and not name.begins_with("shield-") and not name.begins_with("hair-"):
 			_fill_enclosed(layer, dressed)
 		var cells: Array = []
+		var bodies: Array = []
+		# A weapon sheet is played in one row, so a long blade may be painted on past its row's top, over the white of
+		# the row above (the owner, 2026-12-17): its frames are cut taller, with what crosses the edge joined on.
+		var reach: Array = _overhangs(layer, cell) if held else []
 		for k in COLS * ROWS:
-			cells.append(layer.get_region(_cell_rect(k, cell)))
-		layers += _write(set_dir, clips, name, cells, bare_cells, anchors, scale, cell, rest.get_size(), stand)
+			if reach.is_empty():
+				cells.append(layer.get_region(_cell_rect(k, cell)))
+				bodies.append(body_rects[k])
+				continue
+			var tall := Image.create(cell.x, cell.y + _overhang(cell), false, Image.FORMAT_RGBA8)
+			tall.blit_rect(reach[k], Rect2i(Vector2i.ZERO, (reach[k] as Image).get_size()), Vector2i.ZERO)
+			tall.blit_rect(layer, _cell_rect(k, cell), Vector2i(0, _overhang(cell)))
+			cells.append(tall)
+			var body: Rect2i = body_rects[k]
+			bodies.append(Rect2i(body.position + Vector2i(0, _overhang(cell)), body.size))
+		layers += _write(set_dir, clips, name, cells, bodies, anchors, scale, cell, rest.get_size(), stand)
 	# The clips in the set's manifest, beside PixelLab's.
 	var path := set_dir.path_join("anim").path_join("anims.json")
 	var manifest = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
@@ -159,21 +177,25 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 
 ## Writes a layer's strips, one per clip whose row has it; returns how many. A row has it when it draws at least
 ## ROW_SHARE of what the layer's busiest row draws: a weapon asked for in one row leaves a few stray pixels in the others.
-func _write(set_dir: String, clips: Array, name: String, cells: Array, bare_cells: Array, anchors: Array, scale: float, cell: Vector2i,
+func _write(set_dir: String, clips: Array, name: String, cells: Array, bodies: Array, anchors: Array, scale: float, cell: Vector2i,
 		size: Vector2i, stand: Rect2i) -> int:
 	var strips: Array = []
 	var counts: Array = []
+	var frames_of: Array = []
 	var set_id := set_dir.get_file()
 	for r in ROWS:
 		var keep: Array = _kept(set_id, clips[r])
 		var strip := Image.create(size.x * keep.size(), size.y, false, Image.FORMAT_RGBA8)
 		var pixels := 0
+		var per_frame: Array = []
 		for i in keep.size():
 			var k: int = r * COLS + int(keep[i])
-			var frame := _place(cells[k], (bare_cells[k] as Image).get_used_rect(), anchors[k], scale, size, stand)
-			pixels += _count(frame)
+			var frame := _place(cells[k], bodies[k], anchors[k], scale, size, stand)
+			per_frame.append(_count(frame))
+			pixels += per_frame[-1]
 			strip.blit_rect(frame, Rect2i(Vector2i.ZERO, size), Vector2i(size.x * i, 0))
 		strips.append(strip)
+		frames_of.append(per_frame)
 		counts.append(pixels * COLS / keep.size())  # per frame, as if six: a row cut to fewer frames still weighs the same
 	var busiest: int = counts.max()
 	var written := 0
@@ -181,7 +203,58 @@ func _write(set_dir: String, clips: Array, name: String, cells: Array, bare_cell
 		if name == "bare" or (counts[r] >= MIN_ROW_PIXELS and counts[r] >= busiest * (ROW_SHARE_HELD if name.begins_with("weapon-") or name.begins_with("shield-") else ROW_SHARE)):
 			(strips[r] as Image).save_png(set_dir.path_join("anim").path_join(clips[r]).path_join(name + ".png"))
 			written += 1
+			# A held thing Gemini left out of a frame (the elf's old spear, row 1, frame 5): said, to paint again.
+			if name.begins_with("weapon-") or name.begins_with("shield-"):
+				var mean := float(counts[r]) / COLS
+				for i in (frames_of[r] as Array).size():
+					if frames_of[r][i] < mean * EMPTY_FRAME_SHARE:
+						print("%s: %s, row %d, frame %d is (nearly) empty: paint it again" % [set_id, name, r + 1, int(_kept(set_id, clips[r])[i]) + 1])
 	return written
+
+
+## How far a weapon may reach up into the row above: a quarter of a cell.
+func _overhang(cell: Vector2i) -> int:
+	return cell.y / 4
+
+
+## Per cell, what of a weapon layer crosses its top edge into the row above (an image `_overhang` high, its bottom row
+## against the cell's top): only the pixels joined to the cell's own across the edge. They are taken out of `layer`, so
+## the frame above does not keep the tip at its feet. Nothing crosses: empty images, the frames as before.
+func _overhangs(layer: Image, cell: Vector2i) -> Array:
+	var ov := _overhang(cell)
+	var out: Array = []
+	var taken: Array = []
+	for k in COLS * ROWS:
+		var img := Image.create(cell.x, ov, false, Image.FORMAT_RGBA8)
+		out.append(img)
+		var r := k / COLS
+		if r == 0:
+			continue
+		var x0 := (k % COLS) * cell.x
+		var y0 := r * cell.y
+		var seen := {}
+		var todo: Array = []
+		for x in range(x0, x0 + cell.x):
+			if layer.get_pixel(x, y0).a <= 0.1:
+				continue
+			for dx in [-1, 0, 1]:
+				var p := Vector2i(x + dx, y0 - 1)
+				if p.x >= x0 and p.x < x0 + cell.x and not seen.has(p) and layer.get_pixelv(p).a > 0.1:
+					seen[p] = true
+					todo.append(p)
+		while not todo.is_empty():
+			var p: Vector2i = todo.pop_back()
+			img.set_pixel(p.x - x0, p.y - (y0 - ov), layer.get_pixelv(p))
+			taken.append(p)
+			for dy in [-1, 0, 1]:
+				for dx in [-1, 0, 1]:
+					var q := p + Vector2i(dx, dy)
+					if q.x >= x0 and q.x < x0 + cell.x and q.y >= y0 - ov and q.y < y0 and not seen.has(q) and layer.get_pixelv(q).a > 0.1:
+						seen[q] = true
+						todo.append(q)
+	for p in taken:
+		layer.set_pixelv(p, Color(0, 0, 0, 0))
+	return out
 
 
 ## A sheet folder's bare sheet, whatever it was saved as; "" without one.

@@ -208,28 +208,53 @@
 		]
 	},
 	"attack_slash": {
-		"frames": 6,
+		"frames": 6.0,
 		"time": 0.07,
 		"gemini": true
 	},
 	"attack_thrust": {
-		"frames": 6,
+		"frames": 6.0,
 		"time": 0.07,
 		"gemini": true
 	},
 	"attack_heavy": {
-		"frames": 6,
+		"frames": 6.0,
 		"time": 0.09,
 		"gemini": true
 	},
 	"attack_shoot": {
-		"frames": 6,
+		"frames": 6.0,
 		"time": 0.08,
 		"gemini": true
 	},
 	"death": {
-		"frames": 6,
+		"frames": 6.0,
 		"time": 0.1,
+		"gemini": true
+	},
+	"attack_thrust_two": {
+		"frames": 6,
+		"time": 0.08,
+		"gemini": true
+	},
+	"attack_pole_cut": {
+		"frames": 6,
+		"time": 0.09,
+		"gemini": true
+	},
+	"attack_thrust_over": {
+		"frames": 6,
+		"time": 0.07,
+		"gemini": true
+	},
+	"attack_hook": {
+		"frames": 6,
+		"time": 0.09,
+		"gemini": true
+	},
+	"brace_spear": {
+		"frames": 6,
+		"time": 0.09,
 		"gemini": true
 	}
 }

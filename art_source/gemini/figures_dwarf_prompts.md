@@ -140,10 +140,8 @@ need the same care as the two-handed"). With only "in row 1", Gemini laid the we
 the left in the ready frames, and gave the spear to both hands; the three painted with the frames said (hand axe, cleaver,
 orc cleaver) came out right. **Sheet A is painted** (2026-12-17) and every sheet of it is kept, the dagger repainted small and level at her hip, the
 swords in a guard (not hanging point-down, which the owner found "really ugly"); the clubs, maces, axes and cleavers keep
-hanging down in the ready frames. **Paint again over the old file: the buckler and the wooden shield**: in row 1, Gemini carried the buckler out on
-her swinging right arm (frames 3 and 4) and brought the wooden shield down onto her right fist (frame 4), so that her
-right hand seems to hold it (the owner, 2026-12-17); their prompts now keep each on her left arm at her chest, her right
-arm passing in front of it.
+hanging down in the ready frames. The buckler and the wooden shield were painted again (2026-12-17): the first tries put each on her swinging right arm
+in row 1; with the firmer prompts they stay on her left arm at her chest. **Sheet A is done.**
 
 **The spears are not painted again here.** The fault was never the spear's length but that Gemini drew it BEHIND her legs
 (the owner, 2026-12-17), which makes no sense and leaves holes in the baked layer. The one-handed spears now thrust
@@ -346,6 +344,12 @@ the guide for the size, the cells and the drawing, not the poses)
 > and apart as if setting a long spear's butt in the ground behind her back foot, the unseen point angled up to the lower
 > right at chest height; frames 4 to 6, held there, the hands tight, her shoulders rising and falling a little.
 > Flat pure white background, no shadow, no ground, no text, no grid lines. Keep the background pure white.
+
+**Painted 2026-12-17** (`c/actions_bare.jpeg`), looked at: rows 1, 2, 4 and 5 pass (row 5 squats rather than kneels);
+in row 3 frames 1, 2, 5 and 6 are right and frame 3 is the hit, but **frame 4 is wrong** (she crouches, the fist at her
+chest, where the hit should be held). She is also drawn a little differently from sheet A (a softer face turned more
+toward the viewer, a warmer tan). The owner's call: keep it (the code then plays frame 3 again in place of frame 4) or
+paint it again; every other sheet C picture attaches it, so decide before painting them.
 
 Look at rows 1 and 3 before going on: in row 1 both fists on one straight line to the lower right in every frame, the left
 one in front; in row 3 the right fist above the shoulder in every frame and the left fist up in front of the left shoulder,

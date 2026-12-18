@@ -13642,3 +13642,61 @@ msgstr "Marreta de cavaleiro"
 
 msgid "A smith's masterpiece: a steel head with a crushing face and a back spike, on a haft banded with steel, two-handed. Balanced for its weight, and it ignores 4 points of armor."
 msgstr "A obra-prima de um ferreiro: uma cabeça de aço com uma face de esmagar e um espigão atrás, num cabo cintado de aço, de duas mãos. Equilibrada para o seu peso, e ignora 4 pontos de armadura."
+
+msgid "Common"
+msgstr "Comum"
+
+msgid "Quality"
+msgstr "Qualidade"
+
+msgid "Professional"
+msgstr "Profissional"
+
+msgid "Masterwork"
+msgstr "Obra-prima"
+
+msgid "Named"
+msgstr "Renomada"
+
+msgid "Grade: %s, %d of %d (%s). Each grade up is a clear step: it hits harder, and costs more."
+msgstr "Grau: %s, %d de %d (%s). Cada grau acima é um passo claro: bate mais forte, e custa mais."
+
+msgid "Sold in every market."
+msgstr "Vendida em todo mercado."
+
+msgid "Sold in the markets of towns, cities and castles."
+msgstr "Vendida nos mercados de vilas, cidades e castelos."
+
+msgid "Sold in the markets of towns, cities and castles, most often in cities and castles."
+msgstr "Vendida nos mercados de vilas, cidades e castelos, mais vezes em cidades e castelos."
+
+msgid "Next up its path: %s (%s)."
+msgstr "A seguinte no seu caminho: %s (%s)."
+
+# Step 30f-1: loot, hunting and foraging
+msgid "Roots and berries"
+msgstr "Raízes e frutinhas"
+
+msgid "Wild garlic, nettles, hazelnuts and blackberries gathered round the camp. Thin fare, and it wilts in two days."
+msgstr "Alho-selvagem, urtigas, avelãs e amoras colhidos em volta do acampamento. Comida rala, e murcha em dois dias."
+
+msgid "Supplies taken: %s."
+msgstr "Suprimentos tomados: %s."
+
+msgid "From the land around the camp: %s."
+msgstr "Da terra em volta do acampamento: %s."
+
+msgid "Here a night in camp brings %d fresh meat: %s hunt."
+msgstr "Aqui uma noite de acampamento traz %d de carne fresca: %s caçam."
+
+msgid "No hunting here: it needs a Hunter or a Trapper in the company, and a forest or the hills out of the desert."
+msgstr "Sem caça aqui: é preciso um Caçador ou um Armadilheiro na companhia, e uma floresta ou colinas fora do deserto."
+
+msgid "The company forages %d to %d roots and berries a night here."
+msgstr "A companhia colhe de %d a %d raízes e frutinhas por noite aqui."
+
+msgid "Nothing to forage here: only grass and forest of a temperate land give it."
+msgstr "Nada para colher aqui: só o campo e a floresta de uma terra temperada dão."
+
+msgid "Hunts at camp: in a forest or the hills, each night brings 6 fresh meat (two hunters at most)."
+msgstr "Caça no acampamento: numa floresta ou nas colinas, cada noite traz 6 de carne fresca (dois caçadores no máximo)."

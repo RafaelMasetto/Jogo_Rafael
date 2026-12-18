@@ -116,6 +116,17 @@ func people_text() -> String:
 	return Loc.t("Humans and %s") % Loc.t(str(GameData.race(favored_race)["plural"])).to_lower()
 
 
+## Step 33a: how often a weapon of each grade is rolled into each kind of market's stock (missing: never). Villages sell
+## Common only, towns up to Professional; cities and castles favour the dearer. Masterwork is the late game's ("late",
+## below); Named is never sold.
+const MARKET_GRADES := {
+	"village": {"common": 4},
+	"town": {"common": 4, "quality": 2, "professional": 1},
+	"city": {"common": 3, "quality": 3, "professional": 2},
+	"castle": {"common": 2, "quality": 3, "professional": 3},
+}
+
+
 ## Refreshes the market stock. Expensive items show up less often.
 ## Villages sell only cheap gear; cities and castle quartermasters favour the good stuff.
 ## Step 23b: the late game's gear ("late") only in cities and castles, from Hard times on ("stage", WorldState.stage),
@@ -144,6 +155,14 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 			catalog.append(id)
 			weights.append(1)
 			total += 1
+			continue
+		var grade := GameData.item_grade(id)
+		if grade != "":  # step 33a: weapons by their grade (MARKET_GRADES); armor still by its price, until 33e
+			var gw := int(MARKET_GRADES.get(kind, MARKET_GRADES["town"]).get(grade, 0))
+			if gw > 0:
+				catalog.append(id)
+				weights.append(gw)
+				total += gw
 			continue
 		match kind:
 			"village":

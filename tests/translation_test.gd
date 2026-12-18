@@ -218,6 +218,8 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(cargo), "valuable cargo (ContractTypes.CARGOES)")
 	for entry in Reputation.LEVELS:
 		_add(texts, str(entry[1]), "standing (Reputation.LEVELS)")
+	for grade in GameData.GRADE_NAMES:
+		_add(texts, str(GameData.GRADE_NAMES[grade]), "grade (GameData.GRADE_NAMES)")  # step 33a
 	for entry in Glory.TIERS:
 		_add(texts, str(entry[1]), "Glory tier (Glory.TIERS)")
 	for entry in Mood.LEVELS:

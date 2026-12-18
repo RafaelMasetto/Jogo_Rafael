@@ -442,7 +442,17 @@ or just open `project.godot` in an installed Godot 4.7.
   (never anyone's basic trousers or boots), and accessories. Medium and strong warbands sometimes show up with better gear,
   leggings and boots included (and leave it behind).
 - **Market**: the stock changes every 3 days. It buys whatever you sell for half the price, except the basic
-  trousers and boots (*Not wanted*).
+  trousers and boots (*Not wanted*). Weapons are stocked by their grade (`Town.MARKET_GRADES`, below): villages sell
+  Common ones only, towns Common to Professional, cities and castles favour Quality and Professional; armor still by
+  its price.
+- **Weapon grades** (step 33a, `GameData.GRADES`): every weapon has one of five grades, **Common, Quality,
+  Professional, Masterwork, Named**, each a clear step up. A weapon people make sits on a **path** (`GameData.WEAPON_PATHS`,
+  one hand and two hands for each type; thrown weapons three grades), at its grade; the peoples' own weapons take theirs
+  from their place on their own ladder (Common to Masterwork); the named pieces are Named. The summary names the grade
+  ("sword (Professional)"), and the tooltip says which of the five it is, where it is sold and the next weapon up its
+  path. Prices sit in bands: Common up to 90, Quality 110 to 200, Professional 250 to 400, Masterwork 450 to 750, Named
+  1100 and up. The paths still have gaps, filled by step 33's new weapons (`docs/todo.md`); armor, shields and accessories
+  get their grades later in the step.
 - **Supplies** (step 30a, `Supplies`, `docs/supplies.md`): the company carries **food**, **tools** and **medicine**,
   counted in units (a unit of food feeds one person for a day), as things in the stash: a sack of grain (30 food,
   spoils in 40 days), bread and cheese (10, 5 days), salt pork and dried fish (20, 60 days), hardtack (25, 120 days),
@@ -478,6 +488,13 @@ or just open `project.godot` in an installed Godot 4.7.
   the Company screen too, with the beasts. The beasts **eat** after everyone (the mule 1 unit a night, the cart's horse
   2), counted in the food's days, and graze when there is none. On a **retreat** from a battle the cart is left behind
   half the time and the mule a quarter (a journal line). A new company of four sets out with 30 of its 60.
+- **Living off the land** (step 30f-1): a **won battle** leaves some of what the enemy carried, by faction and their
+  number (`Supplies.LOOT`): bandits bread, salt pork, bandages and scrap iron; orcs fresh meat and scrap iron; goblins
+  scrap iron and herbs; boars fresh meat; the undead, wolves, spiders and ants nothing (a journal line: *Supplies
+  taken*). Each **night in camp**, a **Hunter** or **Trapper** (two at most) brings 6 fresh meat in a forest or the hills
+  out of the desert, and the company **forages** 2 to 4 *roots and berries* (10 a whole one, wilting in 2 days) on grass
+  or in a forest of a temperate land; nothing in snow or sand. The camp button's and the camp's tooltips say what the
+  land brings there.
 - **Eating and hunger** (step 30b): each **midnight** everyone eats a unit of food, the company first (in its order),
   then an escort's people: a kind after another, the soonest to spoil first, so a stash of several kinds gives
   **variety** by itself. Those who ate have their mood moved each night by the kinds eaten over the last three nights:
@@ -490,36 +507,38 @@ or just open `project.godot` in an installed Godot 4.7.
   it. The Company screen shows *Hungry: N nights* beside the mood (its tooltip: every stage); the food counter's tooltip
   the kinds eaten lately and who is hungry.
 
-| Weapon | Damage | AP | Range | Hands | Fatigue | Price |
+| Weapon (grade) | Damage | AP | Range | Hands | Fatigue | Price |
 |---|---|---|---|---|---|---|
-| Sword / Broadsword | 11-18 / 14-22 | 4 | 1 | one | 4 / 5 | 80 / 300 |
-| Greatsword | 19-28 | 6 | 1 | two | 14 | 360 |
-| Spear / War spear | 9-14 / 12-19 | 5 | 1-2 | one / two | 4 / 10 | 60 / 260 |
-| Axe / War axe | 13-20 / 18-26 | 5 / 6 | 1 | one / two | 5 / 14 | 70 / 280 |
-| Woodcutter's axe | 14-22 | 5 | 1 | two | 12 | 60 |
-| Bow / Longbow | 9-14 / 11-18 | 5 | 2-6 / 2-7 | two | 4 / 5 | 70 / 280 |
-| Crossbow | 14-22 | 6 | 2-6 | two | 8 | 180 |
-| Dagger | 7-12 | 3 | 1 | one | 2 | 40 |
-| Club / Cleaver | 9-14 / 11-17 | 4 | 1 | one | 4 / 4 | 30 / 50 |
-| War hammer | 10-17 | 4 | 1 | one | 6 | 90 |
-| Flail | 10-17 | 5 | 1 | one | 7 | 130 |
-| Mallet / War maul (pierce 1 / 2) | 13-20 / 17-25 | 5 / 6 | 1 | two | 11 / 13 | 65 / 290 |
+| Sword (C) / Broadsword (P) | 11-18 / 14-22 | 4 | 1 | one | 4 / 5 | 80 / 300 |
+| Greatsword (P) | 19-28 | 6 | 1 | two | 14 | 360 |
+| Spear (C) / War spear (Q) | 9-14 / 12-19 | 5 | 1-2 | one / two | 4 / 10 | 60 / 190 |
+| Axe (C) / War axe (Q) | 13-20 / 18-26 | 5 / 6 | 1 | one / two | 5 / 14 | 70 / 200 |
+| Woodcutter's axe (C) | 14-22 | 5 | 1 | two | 12 | 60 |
+| Bow (C) / Longbow (P) | 9-14 / 11-18 | 5 | 2-6 / 2-7 | two | 4 / 5 | 70 / 280 |
+| Crossbow (Q) | 14-22 | 6 | 2-6 | two | 8 | 180 |
+| Dagger (C) | 7-12 | 3 | 1 | one | 2 | 40 |
+| Club (C) / Cleaver (C) | 9-14 / 11-17 | 4 | 1 | one | 4 / 4 | 30 / 50 |
+| War hammer (Q) | 10-17 | 4 | 1 | one | 6 | 120 |
+| Flail (Q) | 10-17 | 5 | 1 | one | 7 | 130 |
+| Mallet (C) / War maul (Q) (pierce 1 / 2) | 13-20 / 17-25 | 5 / 6 | 1 | two | 11 / 13 | 65 / 200 |
+| Battle axe (P) | 16-24 | 5 | 1 | one | 6 | 380 |
 | *Masterwork (step 23b):* Knight's sword | 16-25, +10 to hit | 4 | 1 | one | 5 | 620 |
 | Partisan | 15-23, +10 to hit | 5 | 1-2 | two | 11 | 640 |
 | Dane axe (splits shields) | 22-32 | 6 | 1 | two | 15 | 680 |
-| Battle axe | 16-24 | 5 | 1 | one | 6 | 420 |
 | War bow (pierce 1) | 13-21 | 5 | 2-7 | two | 6 | 600 |
 | Arbalest (pierce 3) | 18-28 | 6 | 2-7 | two | 10 | 640 |
 | Morning star (pierce 2) | 13-20 | 4 | 1 | one | 7 | 520 |
-| Rondel dagger (pierce 2, +15 to hit) | 9-14 | 3 | 1 | one | 2 | 380 |
+| Rondel dagger (pierce 2, +15 to hit) | 9-14 | 3 | 1 | one | 2 | 460 |
 | Knight's maul (pierce 4) | 21-31 | 6 | 1 | two | 14 | 700 |
+
+Grades (step 33a): C Common, Q Quality, P Professional; the masterwork rows are Masterwork, the named pieces below Named.
 
 **The late game's gear** (step 23b, `"late"` on the item): the masterwork weapons above and the pieces marked *late* in the
 armor table. Markets sell it only in **cities and castles from Hard times on**, in **towns too in Dark times**, never in
 villages (`Town.late_gear_sold`), and more often in Dark times. Enemies wear it only in the **deadly and legendary
 warbands**: the gear upgrades (`GameData.UPGRADES`) go one step further (broadsword → knight's sword, war spear → partisan,
-war axe → Dane axe, longbow → war bow, crossbow → arbalest, hammer and flanged mace → morning star, dagger → rondel dagger, war maul → knight's maul (and the mallet → war maul before it),
-bearded axe → battle axe, plate cuirass → knight's plate, closed helmet → great helm, mail chausses → plate greaves,
+war axe → Dane axe, longbow → war bow, crossbow → arbalest, hammer → morning star, dagger → rondel dagger, war maul → knight's maul (and the mallet → war maul before it),
+plate cuirass → knight's plate, closed helmet → great helm, mail chausses → plate greaves,
 hobnailed boots → sabatons, reinforced shield → heater shield), but only at an upgrade chance of 75% or more
 (`Combatant.LATE_UPGRADE_MIN`), and a legendary warband's gear may take two steps. The item's tooltip says where it is
 found. The pictures are borrowed until they have their own: the common weapon in bright steel (`"art_tint": "fine"`), the
@@ -805,14 +824,14 @@ a tavern in the North looks unlike one in the Desert, and every race has a calli
 | Farmer, Miller | no | villages | Health | a club, spear or cleaver |
 | Fisherman, Shepherd | no | villages | Initiative | a spear, club or dagger |
 | Woodcutter | no | villages | Health, Attack | a woodcutter's axe |
-| Hunter | some | anywhere | Aim, Initiative | a bow, gambeson, hood |
+| Hunter | some | anywhere | Aim, Initiative; **hunts at camp** (step 30f) | a bow, gambeson, hood |
 | Blacksmith | some | towns, cities | Health (+3), Attack, Resolve | a war hammer, gambeson |
 | Thief | some | towns, cities | Initiative, both Defenses | a dagger, gambeson, hood |
 | Monk | some | anywhere, rarely | Resolve (+5) | a club, gambeson, hood |
 | Rat-catcher | no | towns, cities | Initiative; very cheap; **+10 to hit goblins and beasts** | a dagger or club |
 | Watchman | some | villages, towns | Defense (+2), Resolve | a spear, gambeson, hood, maybe a shield |
 | Drover | some | towns, cities; the South and the Desert | Endurance, Initiative | a spear or club, gambeson |
-| Trapper | some | villages; the North | Aim, Endurance | a bow or crossbow, hood |
+| Trapper | some | villages; the North | Aim, Endurance; **hunts at camp** (step 30f) | a bow or crossbow, hood |
 | Barrow-warden | no | anywhere, rarely; the North | Resolve; **+10 Resolve against the undead** | a club, hood |
 | Reaver | yes | anywhere, rarely; the North | Attack | an axe, leather, hood |
 | Turncloak | yes | anywhere, rarely | Attack; loses heart | a spear or axe, gambeson, helmet |
@@ -1781,7 +1800,9 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               medicine (30d: a unit for 10 Health and a day of an injury, half speed and no injury
                               healing without it, the inn's healing free, the journal once, the Herbalist's 20),
                               carrying (30e: weights, the limit, the slower march, the mule and the cart bought, sold,
-                              fed and lost in a retreat, the save, the top bar's and the Company screen's load)
+                              fed and lost in a retreat, the save, the top bar's and the Company screen's load),
+                              living off the land (30f-1: a battle's supplies by faction, a haul in whole entries,
+                              hunting and foraging by terrain and climate, two hunters at most, a night in camp)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,
@@ -1790,7 +1811,9 @@ tests/factions_test.tscn      automated test of the enemy factions and lairs (wa
                               the late hordes; 23h-4: every orc weapon line's four grades, the shield-tusks, hurlers
                               and skullbreakers, almost no bows; 23h-5: every goblin weapon line's four grades, the
                               netters, snarers, poisoners and pole-hands, a trick in every gang; 23h-6: every undead
-                              weapon line's four grades, the javelineers, wardens, huscarls and reavers)
+                              weapon line's four grades, the javelineers, wardens, huscarls and reavers; 33a: every
+                              weapon's grade and path, the price bands, the grade in the summary and tooltip, the
+                              markets by grade)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders) and of the
                               glossary (every term's tip, the stats' names, the hoverable terms, in both languages)
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time

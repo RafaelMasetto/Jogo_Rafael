@@ -149,7 +149,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true,
 		"actions": ["thrust", "spearwall", "sweep"],
-		"fatigue": 10, "price": 260, "sprite": "war_spear", "art": "spear", "picture": "war_spear",
+		"fatigue": 10, "price": 190, "sprite": "war_spear", "art": "spear", "picture": "war_spear",
 		"desc": "Broad steel head, two-handed. Reaches 2 tiles.",
 	},
 	"axe": {
@@ -173,7 +173,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true, "ignores_shield": true,
 		"actions": ["downward_strike", "roundhouse"],
-		"fatigue": 14, "price": 280, "sprite": "war_axe", "art": "war_axe",
+		"fatigue": 14, "price": 200, "sprite": "war_axe", "art": "war_axe",
 		"desc": "Two-handed. Splits shields: the target's shield defense does not count. Slow and hard to land.",
 	},
 	"woodcutter_axe": {
@@ -268,7 +268,7 @@ const WEAPONS := {
 		"hit_bonus": 0,
 		"ranged": false,
 		"pierce": 1,
-		"fatigue": 6, "price": 90, "sprite": "club", "art": "hammer",
+		"fatigue": 6, "price": 120, "sprite": "club", "art": "hammer",
 		"desc": "Its head punches through mail. Ignores 1 point of armor.",
 	},
 	"flail": {
@@ -309,7 +309,7 @@ const WEAPONS := {
 		"ranged": false,
 		"two_handed": true,
 		"pierce": 2,
-		"fatigue": 13, "price": 290, "sprite": "club", "art": "war_axe", "picture": "hammer",
+		"fatigue": 13, "price": 200, "sprite": "club", "art": "war_axe", "picture": "hammer",
 		"desc": "A block of iron on a long ash haft, two-handed. Crushes through mail: ignores 2 points of armor.",
 	},
 	"crossbow": {
@@ -365,6 +365,7 @@ const WEAPONS := {
 		"fatigue": 15, "price": 680, "sprite": "war_axe", "art": "war_axe", "art_tint": "fine", "picture": "dane_axe", "late": true,
 		"desc": "A long-hafted axe with a thin, wide bit, two-handed. Splits shields and helmets alike: the target's shield defense does not count.",
 	},
+	# (Step 33a: the battle axe is Professional now, sold from the start, no longer late; it stays here with its kin.)
 	"battle_axe": {
 		"name": "Battle axe",
 		"family": "axe",
@@ -373,7 +374,7 @@ const WEAPONS := {
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
 		"ranged": false,
-		"fatigue": 6, "price": 420, "sprite": "axe", "art": "hand_axe", "art_tint": "fine", "picture": "battle_axe", "late": true,
+		"fatigue": 6, "price": 380, "sprite": "axe", "art": "hand_axe", "art_tint": "fine", "picture": "battle_axe",
 		"desc": "A one-handed axe of good steel with a bearded bit. As heavy-hitting as an axe gets with a shield.",
 	},
 	"war_bow": {
@@ -436,7 +437,7 @@ const WEAPONS := {
 		"hit_bonus": 15,
 		"ranged": false,
 		"pierce": 2,
-		"fatigue": 2, "price": 380, "sprite": "dagger", "art": "dagger", "art_tint": "fine", "picture": "rondel_dagger", "late": true,
+		"fatigue": 2, "price": 460, "sprite": "dagger", "art": "dagger", "art_tint": "fine", "picture": "rondel_dagger", "late": true,
 		"desc": "A stiff, square blade made for the gaps in plate. Quick and sure, and ignores 2 points of armor.",
 	},
 	# ---- Step 23c: named pieces, one of each in a whole campaign ("unique"; Game.found_uniques). Never sold: found in the
@@ -1455,6 +1456,34 @@ const UPGRADES := {
 	"grave_wrappings": "barrow_mail", "barrow_mail": "barrow_plate", "barrow_plate": "deathless_plate",
 	"grave_cap": "legion_helm", "legion_helm": "barrow_visor", "barrow_visor": "death_mask_helm",
 	"rotted_shield": "legion_shield", "legion_shield": "barrow_tower", "barrow_tower": "kings_ward",
+}
+
+## Step 33a: the grades of the weapons, low to high (docs/todo.md, step 33). A weapon people make sits on a path
+## (WEAPON_PATHS) at its grade; the peoples' own lines take theirs from their place on their ladder in UPGRADES (four
+## grades, Common to Masterwork); a named piece ("unique") is Named. Armor, shields and accessories get theirs in 33e.
+const GRADES := ["common", "quality", "professional", "masterwork", "named"]
+const GRADE_NAMES := {"common": "Common", "quality": "Quality", "professional": "Professional", "masterwork": "Masterwork",
+	"named": "Named"}
+## Step 33a: the paths of the weapons people make, a weapon at each grade (GRADES order; thrown weapons have three).
+## "" is a grade whose weapon is still to make (33c). Every weapon people make is on exactly one path.
+const WEAPON_PATHS := {
+	"sword": ["sword", "", "broadsword", "knights_sword", "mercy_of_saint_ilse"],
+	"two_handed_sword": ["", "", "greatsword", "", ""],
+	"spear": ["spear", "", "", "", ""],
+	"two_handed_spear": ["", "war_spear", "", "partisan", "the_long_answer"],
+	"axe": ["axe", "", "battle_axe", "", ""],
+	"two_handed_axe": ["woodcutter_axe", "war_axe", "", "dane_axe", ""],
+	"cleaver": ["cleaver", "", "", "", ""],
+	"two_handed_cleaver": ["", "", "", "", ""],
+	"blunt": ["club", "hammer", "", "morning_star", ""],
+	"two_handed_blunt": ["mallet", "war_maul", "", "knights_maul", ""],
+	"flail": ["", "flail", "", "", ""],
+	"two_handed_flail": ["", "", "", "", ""],
+	"dagger": ["dagger", "", "", "rondel_dagger", "the_last_word"],
+	"bow": ["bow", "", "longbow", "war_bow", "herons_neck"],
+	"crossbow": ["", "crossbow", "", "arbalest", "the_magistrate"],
+	"javelin": ["javelin", "", ""],
+	"throwing_axe": ["throwing_axe", "", ""],
 }
 
 ## Kits: the ready-made fighters of the enemies, the allies and the beasts (what used to be classes). Since step 12a
@@ -3757,7 +3786,10 @@ static func worn_text(id: String, lost: int) -> String:
 static func item_summary(id: String) -> String:
 	if WEAPONS.has(id):
 		var w: Dictionary = WEAPONS[id]
-		var parts: Array = [weapon_family_name(str(w.get("family", ""))).to_lower(), kind_word(weapon_kind(id)),
+		var family := weapon_family_name(str(w.get("family", ""))).to_lower()
+		if item_grade(id) != "":  # step 33a: "sword (Quality)"
+			family = "%s (%s)" % [family, grade_name(item_grade(id))]
+		var parts: Array = [family, kind_word(weapon_kind(id)),
 			Loc.t("damage %d-%d, %d AP") % [w["min_dmg"], w["max_dmg"], w["ap"]]]
 		if int(w["max_range"]) > 1:
 			parts.append(Loc.t("range %d-%d") % [w["min_range"], w["max_range"]])
@@ -4034,6 +4066,8 @@ static func item_details(id: String) -> String:
 		lines.append(item_desc(id))
 	if wear_tip(id) != "":
 		lines.append(wear_tip(id))
+	if grade_tip(id) != "":  # step 33a
+		lines.append(grade_tip(id))
 	if is_unique(id):  # step 23c
 		lines.append(Loc.t(str(item(id).get("story", ""))))
 		lines.append(Loc.t("One of a kind: there is no other in the world. Found in the hoards of deadly and legendary lairs, or on their warbands' chiefs."))
@@ -4107,6 +4141,83 @@ static func unique_ids() -> Array:
 ## Step 23b: the late game's gear: sold only in cities and castles from Hard times on, worn only by the strongest warbands.
 static func is_late(id: String) -> bool:
 	return bool(item(id).get("late", false))
+
+
+## Step 33a: the path of a weapon people make (a WEAPON_PATHS key), "" for one on none (the peoples' own, beasts').
+static func weapon_path(id: String) -> String:
+	if id == "":
+		return ""
+	for key in WEAPON_PATHS:
+		if WEAPON_PATHS[key].has(id):
+			return key
+	return ""
+
+
+## Step 33a: a weapon's grade (a GRADES id): its place on its path, a people's own by its place on their ladder
+## (UPGRADES), "named" for a named piece; "" for a natural weapon and, until 33e, for armor, shields and accessories.
+static func item_grade(id: String) -> String:
+	if not WEAPONS.has(id) or is_natural(id):
+		return ""
+	if is_unique(id):
+		return "named"
+	var path := weapon_path(id)
+	if path != "":
+		return str(GRADES[WEAPON_PATHS[path].find(id)])
+	if str(item(id).get("faction", "")) == "":
+		return ""
+	var steps := 0
+	var current := id
+	while steps < 3:
+		var below := ""
+		for key in UPGRADES:
+			if str(UPGRADES[key]) == current:
+				below = str(key)
+				break
+		if below == "":
+			break
+		current = below
+		steps += 1
+	return str(GRADES[steps])
+
+
+## Step 33a: a grade's name in the language played ("" for none).
+static func grade_name(grade: String) -> String:
+	return Loc.t(str(GRADE_NAMES[grade])) if GRADE_NAMES.has(grade) else ""
+
+
+## Step 33a: the next weapon up a weapon's path that is made ("" at the top, or off any path).
+static func next_on_path(id: String) -> String:
+	var path := weapon_path(id)
+	if path == "":
+		return ""
+	var line: Array = WEAPON_PATHS[path]
+	for i in range(line.find(id) + 1, line.size()):
+		if str(line[i]) != "":
+			return str(line[i])
+	return ""
+
+
+## Step 33a: a weapon's grade for its tooltip: what it is, which of the five, where it is sold and what comes next on its
+## path ("" for an item with no grade).
+static func grade_tip(id: String) -> String:
+	var grade := item_grade(id)
+	if grade == "":
+		return ""
+	var names: Array = GRADES.map(func(g): return grade_name(g))
+	var text := Loc.t("Grade: %s, %d of %d (%s). Each grade up is a clear step: it hits harder, and costs more.") \
+		% [grade_name(grade), GRADES.find(grade) + 1, GRADES.size(), ", ".join(names)]
+	if not is_loot_only(id) and not is_late(id):
+		match grade:
+			"common":
+				text += " " + Loc.t("Sold in every market.")
+			"quality":
+				text += " " + Loc.t("Sold in the markets of towns, cities and castles.")
+			"professional":
+				text += " " + Loc.t("Sold in the markets of towns, cities and castles, most often in cities and castles.")
+	var next := next_on_path(id)
+	if next != "":
+		text += " " + Loc.t("Next up its path: %s (%s).") % [item_name(next), grade_name(item_grade(next))]
+	return text
 
 
 static func is_loot_only(id: String) -> bool:
@@ -4200,6 +4311,7 @@ const BACKGROUNDS := {
 		"right_hand": "bow", "chest": "gambeson", "head": "hood",
 		"branches": ["bows", "light_armor", "skirmisher"],
 		"where": {"village": 5, "town": 3, "city": 2},
+		"perk": "Hunts at camp: in a forest or the hills, each night brings 6 fresh meat (two hunters at most).",
 	},
 	"woodcutter": {
 		"name": "Woodcutter", "plural": "Woodcutters",
@@ -4384,6 +4496,7 @@ const BACKGROUNDS := {
 		"right_hand": "bow", "weapons": ["bow", "crossbow"], "head": "hood",
 		"branches": ["bows", "crossbows", "footwork"],
 		"where": {"village": 2, "town": 1}, "regions": ["north"],
+		"perk": "Hunts at camp: in a forest or the hills, each night brings 6 fresh meat (two hunters at most).",
 	},
 	"drover": {
 		"name": "Drover", "plural": "Drovers",

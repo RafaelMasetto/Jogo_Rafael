@@ -11,7 +11,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   grades (Common, Quality, Professional, Masterwork, Named), a path through them for every weapon type, one hand and two,
   cleavers and flails their own types, thrown weapons on three; then armor of every kind, shields and accessories the same
   way; then each people's warbands by step (bandits: thugs, raiders, outlaws...), no more random gear upgrades; orcs with
-  no bows, crossbows or daggers. The paths and parts are a draft; **next: 33a**, the grades on the existing weapons.
+  no bows, crossbows or daggers. Every grade up must be a considerable step up (the owner). The paths and parts are a draft. **33a is done** (no
+  new save version): the grades on every weapon, the prices in bands, the grade in the summary and tooltip, the markets
+  by grade. **Next: 33b**, the cleaver and the flail as their own types, each with a skill branch of its own: its skills
+  to design with the owner first.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -106,7 +109,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **28c is done too** (save version 50): the negotiation table with the keyword labeller, the giver's rules by
   personality, three rounds, a third at signing and more days. **28d is done too**: the negotiator's AI as an option
   (Options; Gemma 3 4B reads the line and voices the giver, the keywords and written lines the fallback; the plugin
-  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** **Now: step 30, supplies**: its design is settled (`docs/supplies.md`, 2026-12-18, with the owner's answers); **30a is done** (save version 51): the supply items, the three counters in the top bar and the Company screen, the market's Supplies section with stand-in prices; **30b is done too** (save version 52): everyone eats at midnight, variety moves the mood, food spoils, hunger is harsh (mood, no healing, tired, wasting, death and desertion after a week). **30c is done too** (no new save version): mending on the road and in camp spends tools, a unit for every 10 points (20 with a Blacksmith); none, no mending. **30d is done too** (no new save version): healing spends medicine, a unit for 10 Health and for a day of an injury (twice as far with a Herbalist); none, wounds at half speed and injuries heal only at the inn or the surgeon. **30e is done too** (save version 53): supplies weigh, the company carries 15 a member, a mule +40, a cart +120; over it the march slows, down to half pace. **Next: 30f**, where supplies come from (loot, hunting and foraging, events, the negotiation's term, contracts paid in supplies). Worth a look in play: whether the start's 10 medicine lasts (a badly hurt company of four, 120 Health to heal, spends 12); whether 15 a member is too tight or too loose (a new company of four sets out with 30 of its 60). Worth a look in play: how fast a company burns tools after a hard battle (a camp mends 8 points a piece a day: 10 worn pieces eat 8 units a day). Also worth a look: whether 40 food (10 days for four) and a meal of each kind feel right; how fast a company starves. Steps 31 (seasons) and 32 (settlements' attachments, production and trade) are planned after it. Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
+  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** **Now: step 30, supplies**: its design is settled (`docs/supplies.md`, 2026-12-18, with the owner's answers); **30a is done** (save version 51): the supply items, the three counters in the top bar and the Company screen, the market's Supplies section with stand-in prices; **30b is done too** (save version 52): everyone eats at midnight, variety moves the mood, food spoils, hunger is harsh (mood, no healing, tired, wasting, death and desertion after a week). **30c is done too** (no new save version): mending on the road and in camp spends tools, a unit for every 10 points (20 with a Blacksmith); none, no mending. **30d is done too** (no new save version): healing spends medicine, a unit for 10 Health and for a day of an injury (twice as far with a Herbalist); none, wounds at half speed and injuries heal only at the inn or the surgeon. **30e is done too** (save version 53): supplies weigh, the company carries 15 a member, a mule +40, a cart +120; over it the march slows, down to half pace. **30f-1 is done too** (no new save version): a won battle leaves supplies by faction; Hunters and Trappers hunt at camp in forests and hills, and the company forages roots and berries on temperate grass and forest. **Next: 30f-2**, the events that pay in supplies and new ones about them. Worth a look in play: whether the start's 10 medicine lasts (a badly hurt company of four, 120 Health to heal, spends 12); whether 15 a member is too tight or too loose (a new company of four sets out with 30 of its 60). Worth a look in play: how fast a company burns tools after a hard battle (a camp mends 8 points a piece a day: 10 worn pieces eat 8 units a day). Also worth a look: whether 40 food (10 days for four) and a meal of each kind feel right; how fast a company starves. Steps 31 (seasons) and 32 (settlements' attachments, production and trade) are planned after it. Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
   ceiling 15% to 45%: too much or too little?); whether a talk and a signature at every contract slows the game (a
   setting to skip them, or "sign with my mark" after the first few, could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
@@ -312,6 +315,33 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 30f-1: loot, hunting and foraging** (2026-12-18, no new save version). A won battle leaves supplies by faction
+  and the foes' number (`Supplies.LOOT`, `loot`, times 0.5 to 1; `Game.take_battle_supplies`, a journal line), in whole
+  entries and a part one (`Supplies.entries_of`, `Game.gain_supply`). Each midnight in camp (not at the inn,
+  `_live_off_the_land`): the Hunters and Trappers (`Supplies.HUNTERS`, two at most, not when tired with hunger) bring 6
+  fresh meat each in a forest or the hills out of the desert, and the company forages 2 to 4 of a new kind, *roots and
+  berries* (10 units, 2 days, weight 3, never sold), on grass or in a forest of a temperate land (`land_yield`). The
+  Hunter and the Trapper have it as their perk; the camp button's and the camp state's tooltips say what the land brings
+  there (`WorldHUD.land_tip`). Foraging is automatic in camp, not a choice of its own as the design had it (a night in
+  camp is the work). Tests: the world test's living-off-the-land checks.
+- **Step 33a: weapon grades** (2026-12-18, the owner's design, no new save version): five grades, **Common, Quality,
+  Professional, Masterwork, Named** (`GameData.GRADES`, `GRADE_NAMES`). Every weapon people make is on a path
+  (`GameData.WEAPON_PATHS`: one hand and two for each type, the cleaver and the flail their own, thrown weapons on three
+  grades), at its grade; gaps are the weapons still to make (33c). The peoples' own weapons take their grade from their
+  place on their ladder in `UPGRADES` (Common to Masterwork, the last their late one); named pieces are Named
+  (`GameData.item_grade`). Prices in bands (Common up to 90, Quality 110-200, Professional 250-400, Masterwork 450-750,
+  Named 1100 and up): the war hammer 90 → 120, the war spear 260 → 190, the war axe 280 → 200, the war maul 290 → 200, the
+  rondel dagger 380 → 460, and the **battle axe** 420 → 380, **Professional, no longer late** (sold in towns and up from the
+  start; no warband steps up into it). Shown: the summary names the grade ("sword (Professional)"); the tooltip
+  (`GameData.grade_tip`) says which of the five it is, that each grade up is a clear step, where it is sold and the next
+  weapon up its path (`next_on_path`). Markets stock weapons by grade (`Town.MARKET_GRADES`): villages Common only (the war
+  hammer leaves them), towns Common to Professional, cities and castles favour Quality and Professional; Masterwork as
+  before (late), armor still by price. `UPGRADES` is unchanged until the paths are full (33c). Portuguese for the grades
+  (Comum, Qualidade, Profissional, Obra-prima, Renomada) and the new lines. README: *Weapon grades*, the market, the
+  weapons table's grades and prices, the masterwork paragraph brought up to date (no bearded axe → battle axe, no flanged
+  mace → morning star: the undead's lines stay their own since 23h-6). Tests: factions (every weapon's grade and path, the
+  bands, Masterwork only late and Named only unique, the peoples' ladders, the summary and tooltip, the markets by grade;
+  an orc piece's tooltip may now say Masterwork, never the market's line), translation (the grade names).
 - **The man-made mauls** (2026-12-18, the owner's ask, no new save version): three tiers of two-handed mace beside the
   orcs' four, in `GameData.WEAPONS`: the **mallet** (13-20, 5 AP, pierce 1, 65 crowns: a village's), the **war maul**
   (17-25, 6 AP, pierce 2, 290) and the **knight's maul** (21-31, 6 AP, pierce 4, no penalty to hit, 700, `"late"`: a
@@ -3154,7 +3184,11 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**30c.** Tools: mending on the road spends tools; none, no mending; the Blacksmith~~ Done (see *Done*);
     - ~~**30d.** Medicine: healing spends medicine; none, half speed and injuries stay; the Herbalist~~ Done (see *Done*);
     - ~~**30e.** Carrying: weights, the limit by company size, the mule and the cart, the slower march~~ Done (see *Done*);
-    - **30f.** Where they come from: loot, hunting and foraging, events, the negotiation term, contracts paid in supplies;
+    - **30f.** Where they come from, in three parts (Claude's split, 2026-12-18):
+      - ~~**30f-1.** Loot, hunting and foraging~~ Done (see *Done*);
+      - **30f-2.** Events: some of the events pay in supplies; new ones (a farmer's cart to buy cheap, a smuggler's
+        medicine, a spoiled sack, rats in the grain, a starving village begging for food);
+      - **30f-3.** The negotiation's supplies term (a grant given at signing) and contracts paid in supplies;
     - **30g.** Art and balance: the icons (Gemini), balance runs of a month's march, the first guesses tuned.
 31. **Seasons** (the owner, 2026-12-18, from step 30's design): a year of seasons on the world map, changing foraging and
     hunting (nothing in winter), how fast food spoils, the prices of food, the march (snow, mud) and the look of the map.
@@ -3199,14 +3233,17 @@ enemies, weapons and armor), and an interface of our own (the current one is too
 
     The rules (a draft): prices in bands, Common up to 90, Quality 110 to 200, Professional 250 to 400, Masterwork 450 to
     750, Named 1100 and up (the war spear, war axe and war maul come down to about 200; the battle axe from Masterwork to
-    Professional, no longer late); each grade up about 2 more average damage, or 5 to hit, or a point of pierce, each path
-    keeping its own trait (reach, splitting shields, pierce); villages sell Common, towns up to Professional, cities and
+    Professional, no longer late); **every grade up is a considerable step up**, so the player feels the company growing
+    stronger (the owner, 2026-12-18): a draft of about a quarter more average damage a grade (a Masterwork weapon about
+    twice its Common one), the higher grades surer and through more armor besides; each path keeps its own trait (reach,
+    splitting shields, pierce); the numbers of every path, the existing weapons' too, are spread out in 33c and tried in
+    33h's balance runs; villages sell Common, towns up to Professional, cities and
     castles favour the dearer, Masterwork as now (late), Named never; the grade named in every item's tooltip and line;
     `UPGRADES` follows the paths (the next grade), still used by `--company-gear`. The Toll-taker stays the orcs' and the
     Bell of the Barrow the undead's (a chief carries only their own people's named piece), so the human paths have Named
     pieces of their own. The peoples' own lines keep four grades each (Common to Masterwork) and their own named pieces.
     **Armor of every kind, shields and accessories the same way** (the owner, 2026-12-18): the same five grades, a clear
-    path through them. A draft of the paths, to settle in 33d (existing pieces where they fit; the gaps to fill with new
+    path through them. A draft of the paths, to settle in 33e (existing pieces where they fit; the gaps to fill with new
     ones): **body armor**, a path for each weight: light (padded gambeson, leather cuirass, boiled leather jack, a new
     Masterwork, a new Named), medium (a new Common, scale coat, chainmail, riveted mail, The Gilded Hauberk), heavy (a new
     Common, coat of plates, plate cuirass, Knight's plate, The Iron Saint); the thick tunic stays below Common, as clothes;
@@ -3216,20 +3253,24 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     reinforced shield, ...), the heater, the tower shield (... The Doorward); **accessories** by kind: the amulet (Resolve:
     bone amulet, ..., the Tusk of the First Chief is the orcs'), the ring (Initiative: silver ring, ..., the Ring of the
     Drowned Queen), the medallion (both: bronze medallion, ...). The peoples' own armor and shields keep their four grades.
-    Each step of a warband wears its grade too (33f).
+    Each step of a warband wears its grade too (33g).
     Parts (a draft):
-    - **33a.** The grades in the game: a `"grade"` on every weapon, shown (tooltips, market, Company screen, both
-      languages); the existing weapons sorted onto their paths and priced into the bands; the cleaver and the flail their
-      own types; the markets by grade; `UPGRADES` along the paths; tests, README;
-    - **33b.** The new weapons (43, ten of them Named, and the four new thrown ones), their numbers, pictures borrowed
-      (recoloured) until painted, their clips borrowed from the nearest way of fighting;
-    - **33c.** Their pictures: Gemini weapon sheets (`art_source/gemini/weapons_prompts.md`, sheet D on), for the owner to
+    - ~~**33a.** The grades in the game: a grade on every weapon (the peoples' lines by their place on their ladder, the
+      named pieces Named), shown (tooltips, market, Company screen, both languages); the existing weapons priced into the
+      bands (the battle axe Professional, no longer late); the markets sell weapons by grade; tests, README;~~ Done
+      (see *Done*);
+    - **33b.** The cleaver and the flail as types of their own, **each with a skill branch of its own** (the owner,
+      2026-12-18: their skills designed with the owner, as the other weapon branches); the orcs' cleavers and great
+      cleavers move with them; their actions, durability, armor numbers and fatigue by type;
+    - **33c.** The new weapons (43, ten of them Named, and the four new thrown ones), their numbers, pictures borrowed
+      (recoloured) until painted, their clips borrowed from the nearest way of fighting; `UPGRADES` along the paths;
+    - **33d.** Their pictures: Gemini weapon sheets (`art_source/gemini/weapons_prompts.md`, sheet D on), for the owner to
       paint;
-    - **33d.** Armor, shields and accessories: their paths settled with the owner, the grade on each, the existing ones
+    - **33e.** Armor, shields and accessories: their paths settled with the owner, the grade on each, the existing ones
       sorted and priced, the markets by grade (as 33a);
-    - **33e.** The new armor, shields and accessories, art borrowed (recoloured), then their Gemini and PixelLab art (the
+    - **33f.** The new armor, shields and accessories, art borrowed (recoloured), then their Gemini and PixelLab art (the
       paper-doll layers are PixelLab and the figures' sheets Gemini, as the rules say);
-    - **33f.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
+    - **33g.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
       carry and wear), the random gear upgrade taken out, the orcs' bows and archers taken out (old saves: their bows map
       to a thrown weapon or are sold), the late gear on the late steps' fighters;
-    - **33g.** Balance runs of every people by strength against young and late companies.
+    - **33h.** Balance runs of every people by strength against young and late companies.

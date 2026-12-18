@@ -42,6 +42,7 @@ func _ready() -> void:
 	_test_undead_kinds()  # step 23h-6
 	_test_ants()  # step 29
 	_test_named_pieces()
+	_test_weapon_grades()  # step 33a
 	_test_late_beasts()
 	_test_beast_actions()
 	_test_boars()  # step 26
@@ -538,6 +539,70 @@ func _test_late_gear() -> void:
 		_check(PixelArt.unit_texture(c, GameData.TEAM_ENEMY) != null, "a %s in knight's plate and a tower shield has a figure" % race_id)
 	_check(Paperdoll.shield_image("heater").get_size() != Paperdoll.shield_image("tower").get_size(), "the heater and the tower shield are drawn apart")
 
+# ------------------------------------------------------------------ step 33a: weapon grades
+
+func _test_weapon_grades() -> void:
+	# Every weapon people make is on exactly one path, at its grade; the paths hold only real weapons.
+	var bands := {"common": [0, 90], "quality": [110, 200], "professional": [250, 400], "masterwork": [450, 750], "named": [1100, 99999]}
+	var on_paths := {}
+	for path in GameData.WEAPON_PATHS:
+		var line: Array = GameData.WEAPON_PATHS[path]
+		var thrown := line.any(func(id): return id != "" and GameData.is_thrown(id))
+		_check(line.size() == (3 if thrown else GameData.GRADES.size()), "the %s path has a weapon place at each grade" % path)
+		for i in line.size():
+			var id := str(line[i])
+			if id == "":
+				continue
+			_check(GameData.WEAPONS.has(id) and not on_paths.has(id), "%s is a weapon, on one path only" % id)
+			on_paths[id] = true
+			var grade := str(GameData.GRADES[i])
+			_check(GameData.item_grade(id) == grade, "%s is %s" % [id, grade])
+			_check(GameData.is_late(id) == (grade == "masterwork"), "%s: Masterwork, and only it, is the late game's" % id)
+			_check(GameData.is_unique(id) == (grade == "named"), "%s: Named, and only it, is one of a kind" % id)
+			var price := int(GameData.item(id)["price"])
+			_check(price >= int(bands[grade][0]) and price <= int(bands[grade][1]), "%s costs %d, in the %s band" % [id, price, grade])
+	for id in GameData.WEAPONS:
+		if GameData.is_natural(id):
+			_check(GameData.item_grade(id) == "", "%s, a natural weapon, has no grade" % id)
+		elif str(GameData.item(id).get("faction", "")) == "":
+			_check(on_paths.has(id), "%s, a weapon people make, is on a path" % id)
+		else:
+			# The peoples' own: by their ladder, four grades, the last their late one; their named pieces Named.
+			var grade := GameData.item_grade(id)
+			_check(grade != "" and (grade == "named") == GameData.is_unique(id), "%s has a grade (%s)" % [id, grade])
+			if not GameData.is_unique(id):
+				_check((grade == "masterwork") == GameData.is_late(id), "%s: its people's last grade is Masterwork" % id)
+	_check(GameData.item_grade("orc_cleaver") == "common" and GameData.item_grade("orc_butcher_slab") == "quality"
+		and GameData.item_grade("orc_maw_cleaver") == "masterwork" and GameData.item_grade("the_toll_taker") == "named",
+		"the orc cleaver's ladder: Common to Masterwork; the Toll-taker Named")
+	_check(GameData.item_grade("chainmail") == "" and GameData.item_grade("fangs") == "", "armor waits for 33e; fangs have none")
+	_check(GameData.next_on_path("sword") == "broadsword" and GameData.next_on_path("mercy_of_saint_ilse") == ""
+		and GameData.next_on_path("woodcutter_axe") == "war_axe", "the next weapon up a path skips the ones still to make")
+	_check(not GameData.is_late("battle_axe") and GameData.item_grade("battle_axe") == "professional", "the battle axe is Professional now")
+	# Shown: the summary names the grade, the tooltip says what it is, where it is sold and what comes next.
+	_check(GameData.item_summary("broadsword").begins_with("sword (Professional)"), "the summary names the grade")
+	var tip := GameData.item_details("sword")
+	_check(tip.contains("Grade: Common, 1 of 5") and tip.contains("Sold in every market") and tip.contains("Next up its path: Broadsword (Professional)"),
+		"the tooltip explains the grade")
+	_check(GameData.item_details("knights_sword").contains("Grade: Masterwork") and not GameData.item_details("knights_sword").contains("Sold in every"),
+		"a Masterwork weapon's tooltip leaves the selling to its late line")
+	# Markets: villages sell Common weapons only, towns up to Professional, and Quality and Professional turn up.
+	for kind in Town.KINDS:
+		var town := Town.new()
+		town.kind = kind
+		var grades := {}
+		for i in 80:
+			town.refresh_market(_rng, i, 0)
+			for id in town.market:
+				if GameData.WEAPONS.has(id):
+					grades[GameData.item_grade(id)] = true
+		if kind == "village":
+			_check(grades.keys() == ["common"], "a village sells Common weapons only (%s)" % [grades.keys()])
+		else:
+			_check(grades.has("common") and grades.has("quality") and grades.has("professional") and not grades.has("named")
+				and not grades.has("masterwork"), "a %s sells Common to Professional weapons early on (%s)" % [kind, grades.keys()])
+
+
 # ------------------------------------------------------------------ step 23c: named pieces
 
 func _test_named_pieces() -> void:
@@ -745,7 +810,7 @@ func _test_faction_gear() -> void:
 		"an orc chief's named piece is an orc's (%s)" % [picks.keys()])
 	# The tooltip says who made it, and where its legendary grade is found.
 	_check(GameData.item_details("orc_hide_jerkin").contains("Orc make") and GameData.item_details("orc_skullreaver").contains("legendary grade")
-		and not GameData.item_details("orc_skullreaver").contains("Masterwork"), "a faction piece's tooltip: its maker, never sold, its grade")
+		and not GameData.item_details("orc_skullreaver").contains("Masterwork: sold"), "a faction piece's tooltip: its maker, never sold, its grade")
 	# The pictures: each new body armor borrows a layer until it is painted.
 	for id in ["orc_pot_plates", "goblin_lizard_scale", "barrow_plate"]:
 		_check(not Paperdoll.worn_layers("", id).is_empty(), "%s borrows a picture" % id)

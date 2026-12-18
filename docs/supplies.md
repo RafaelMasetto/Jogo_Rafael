@@ -1,0 +1,149 @@
+# Supplies: food, tools and medicine (step 30)
+
+The owner's ask (2026-12-17): "we don't have simple things like tools, food, medical supplies. Those are core systems for
+these kinds of games... we need to build on it at some point". Today the company has only gold and the stash of gear:
+wounds heal by themselves (faster at camp, with a Herbalist), injuries heal with time, worn armour is mended a little each
+day for free, and nobody eats. This step makes the road cost something besides wages.
+
+**A draft** (2026-12-18), from the owner's four choices of that day:
+
+1. **Both counters and stash items.** Supplies are real things in the stash (a sack of grain, a side of salt pork, a
+   tool roll, a bundle of bandages), bought, sold, looted and carried like gear, and the company always sees **three
+   counters** that add them up: food, tools, medicine.
+2. **Hunger is harsh**: mood, then health, then desertion and death.
+3. **Tools and medicine replace what is free today**: no tools, no mending on the road; no medicine, wounds heal at half
+   speed and injuries do not heal outside a settlement.
+4. **What the company can carry grows with its size**, and a pack mule or a cart raises it (and slows the march).
+
+The numbers below are a first guess, to be tuned in the balance part. The questions still open are at the end.
+
+## The three supplies
+
+Each supply is counted in **units**. A stash item holds a number of units and shows how many are left on it ("Salt pork,
+14 of 20"). The counters are the sums: **Food 86** (with "9 days" beside it: the units divided by what the company eats
+a day), **Tools 24**, **Medicine 11**. Hovering a counter says what it is, how many days or uses it is worth, where it
+comes from, what spends it, and what happens at zero (step 21's rule).
+
+### Food
+
+- **Eaten each day**: 1 unit per member of the company at midnight, also for the people of an escort walking with it (a
+  merchant eats too). A prisoner of a rescue on the way home: 1 too. Members away (step 15c) do not eat.
+- **The kinds**, each its own stash item, its own price and how long it keeps:
+
+  | Item | Units | Keeps | Where | Note |
+  |---|---|---|---|---|
+  | Bread and cheese | 10 | 5 days | villages, towns | cheapest, spoils fast |
+  | Sack of grain (porridge) | 30 | 40 days | villages, castles | cheap and heavy |
+  | Salt pork | 20 | 60 days | towns, cities | dearer, keeps |
+  | Dried fish | 20 | 60 days | coastal and river settlements | |
+  | Hardtack | 25 | 120 days | cities, castles | dear, light, keeps forever |
+  | Game (fresh meat) | 10-20 | 3 days | hunting, foraging, events | free, spoils fastest |
+
+- **Which is eaten first**: what spoils soonest. Food past its days **spoils**: the item turns to "spoiled" and is thrown
+  out at the next midnight (a log line).
+- **Variety** (an option to decide): eating two kinds or more in a day lifts mood a little; one kind for a week lowers
+  it a little. It makes buying more than the cheapest worth something.
+
+### Hunger (harsh, the owner's choice)
+
+A day ends **hungry** when there is not enough food for everyone. Then, for everyone who did not eat (the food that is
+left is shared out in the company's order, as wages are paid):
+
+| Hungry days in a row | What happens |
+|---|---|
+| 1 | mood falls sharply (as an unpaid day, Mood.UNPAID); no healing of wounds that day |
+| 2-3 | the same, and each starts a battle already tired (step 19's fatigue, a share of it built up before the first turn, so less Initiative) |
+| 4-6 | the same, and loses 10% of max HP each midnight (down to 1 HP, never below) |
+| 7+ | the same; at 1 HP, a chance each midnight to **die of hunger** (a log line, a grave like a fallen one); anyone Ready to quit **deserts by themselves** in the night, with no event to keep them (step 15c's event is skipped) |
+
+Eating again stops it at once; the count starts over after a full day fed. The top bar's food counter turns red at fewer
+than 2 days left, and a log line warns once at 2 days and once at 0.
+
+### Tools
+
+- **What spends them**: mending worn armour, weapons and shields on the road (step 20a's wear). Today the company mends
+  MEND_PER_DAY points a day for free (more at camp); from now on **each point mended on the road costs tools** (1 unit
+  for every 5 points, a first guess), and with no tools **nothing is mended** outside a smith. The smith in town still
+  mends everything for gold, with no tools.
+- **A Blacksmith** in the company (the background, step 22) mends twice as much for the same tools.
+- **The kinds**: Tool roll (10 units: hammers, rivets, awls, thread), Smith's kit (25 units, dearer, towns and cities),
+  Scrap iron (5 units, from loot: broken gear).
+- **Later uses** (not in this step unless the owner wants them): building a fortified camp before a night ambush,
+  repairing a caravan's wagon in an escort event, a ladder for a lair's wall.
+
+### Medicine
+
+- **What spends it**:
+  - **Wounds** (lost HP): healing on the road and at camp spends medicine, 1 unit for every 10 HP healed (a first guess).
+    With no medicine, wounds heal at **half speed**. The inn still heals everyone at once for gold, with no medicine.
+  - **Injuries** (step 20's lasting injuries): each day an injury heals on the road costs 1 unit; with no medicine,
+    **injuries do not heal outside a settlement** (in a settlement, a night at the inn or the surgeon treats them as
+    today).
+- **A Herbalist** (step 22b) makes medicine go twice as far (today they make healing faster: that stays, so the Herbalist
+  is worth more, not less). **A Monk** (the background): the same for injuries? (To decide.)
+- **The kinds**: Bandages (10 units, cheap, villages and towns), Herbs and salves (15 units, villages, forest regions),
+  Surgeon's chest (30 units, dear, cities and castles).
+
+## Carrying (by company size, the owner's choice)
+
+- Every stash item of supplies has a **weight**; gear does not count (the members wear and carry their own).
+- **The company can carry** 15 weight for each member (a first guess), plus **a pack mule** (+40) or **a cart** (+120),
+  bought in villages (the mule) and towns (the cart); one of each at most. They are shown on the Company screen.
+- **Over the limit**, the march is slower (step 13's travel pace: -10% for every 10% over, at most half pace), and the
+  top bar says so. Nothing is thrown away by itself.
+- **The mule and the cart** can be lost: a fled battle may lose the cart (an event), a sacked or ambushed night may take
+  the mule. Their upkeep: a little food a day (the mule 1, the cart's horse 2).
+
+## Where supplies come from
+
+- **The market**: every settlement sells the kinds its kind and region make (the tables above), **prices by settlement
+  and region**: food cheaper in villages and farm regions, tools in towns and mining regions, medicine in cities; a
+  **sacked** settlement sells no food and asks double for what is left; a town under a long siege (a defense contract) the
+  same. Selling supplies back: half price, as gear.
+- **Loot**: a won battle leaves some of what the enemy carried: bandits and deserters food, orcs meat (fresh), goblins
+  scrap iron, the undead nothing. In the loot window as items.
+- **Hunting and foraging**: a night at camp in a forest or hills region with a **Hunter** in the company (or a **Poacher**)
+  brings game; foraging (a camp choice, an hour's work) brings a little food in farm and forest regions, nothing in
+  desert or swamp. (The game has no seasons: foraging goes by region only.)
+- **Events**: some of the fifty-two events pay in supplies; new events about them: a farmer's cart to buy cheap, a
+  smuggler's medicine, a spoiled sack, rats in the grain, a starving village begging for food.
+- **The negotiation table** (step 28c already reads "supplies"): the giver adds a supply grant to the contract (food for
+  the march, or medicine), given at signing.
+- **Contracts that pay in supplies**: a village with no gold pays a hunt in grain and herbs (an option to decide).
+
+## The windows
+
+- **Top bar**: the three counters (food with its days, tools, medicine), each with its tooltip, red when low.
+- **Company screen and stash**: supply items in the stash with their units left, their days to spoil, their weight; the
+  carried weight against the limit; the mule and the cart.
+- **Market**: a *Supplies* section beside the gear, by kind, with buy 1 / buy many.
+- **Camp**: a line for what the night will eat, mend and heal, and what it will cost in supplies; Forage and Hunt.
+- **Art**: one icon per supply item, the three counters' icons, the mule and the cart: a Gemini sheet (prompts by Claude,
+  painted by the owner).
+
+## The parts (a draft)
+
+- **30a. The supply items and the counters**: the kinds in GameData, the stash entries with units and spoiling, the three
+  counters and their tooltips, the market's Supplies section, prices by settlement and region; the save (a new version,
+  older saves start with a few days of food and some tools and medicine).
+- **30b. Food and hunger**: eating at midnight (escorts too), spoiling, hunger's stages, death and desertion by hunger,
+  the warnings.
+- **30c. Tools**: mending on the road spends tools; none, no mending; the Blacksmith.
+- **30d. Medicine**: healing spends medicine; none, half speed and injuries stay; the Herbalist.
+- **30e. Carrying**: weights, the limit by company size, the mule and the cart, the slower march.
+- **30f. Where they come from**: loot, hunting and foraging, events, the negotiation term, contracts paid in supplies.
+- **30g. Art and balance**: the icons (Gemini), balance runs of a month's march (how much a company spends on food
+  against its wages), the tuning of every first guess above.
+
+## Questions still open (for the owner)
+
+1. **Variety** of food lifting mood: in or out?
+2. **Death by hunger**: as written (only at 1 HP, after a week), or sooner?
+3. **Desertion by hunger**: skip the event that keeps them (as written), or keep the event with fewer ways out?
+4. **Tools and medicine at zero**: exactly as written (no mending; half-speed wounds and no injuries healing on the
+   road), or softer for a young company in its first month (step 23g wanted the first month gentle)?
+5. **The mule and the cart**: in this step (30e), or later?
+6. **Seasons**: the game has none; foraging goes by region. Seasons (a winter that empties the land) would be a step of
+   their own: wanted?
+7. **The prices**: a day's food for one about 1 gold (wages are 6 to 17 a day each), so food is about a tenth of the
+   wages: too little to matter, or right?

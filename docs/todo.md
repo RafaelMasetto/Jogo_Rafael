@@ -100,7 +100,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **28c is done too** (save version 50): the negotiation table with the keyword labeller, the giver's rules by
   personality, three rounds, a third at signing and more days. **28d is done too**: the negotiator's AI as an option
   (Options; Gemma 3 4B reads the line and voices the giver, the keywords and written lines the fallback; the plugin
-  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** Next: the owner's pick (30, supplies, is planned: to design). Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
+  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** **Now: step 30, supplies**: its design is drafted (`docs/supplies.md`, 2026-12-18); seven questions are open for the owner, then 30a. Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
   ceiling 15% to 45%: too much or too little?); whether a talk and a signature at every contract slows the game (a
   setting to skip them, or "sign with my mark" after the first few, could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
@@ -3069,5 +3069,11 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     work on the road (mending armour and weapons away from a town) and by building camp; **medicine** (bandages, herbs)
     spent to heal the wounded and treat injuries on the road, so the inn and the surgeon are not the only cure. Each a
     stock in the stash with its own window line, prices by settlement and region, the negotiation table's "supplies"
-    term granting some (28c reads it already), contracts and events that pay in them, and the README's rules. A design
-    first (`docs/supplies.md`), the owner's choices, then parts.
+    term granting some (28c reads it already), contracts and events that pay in them, and the README's rules. **Designed
+    in a draft** (2026-12-18, `docs/supplies.md`) from the owner's four choices: supplies are **stash items and three
+    counters** (food, tools, medicine, in units); **hunger is harsh** (mood, then no healing, tiredness, lost HP, and after
+    a week death and desertion); **tools and medicine replace what is free today** (no tools, no mending on the road; no
+    medicine, wounds at half speed and injuries not healing outside a settlement); **what is carried grows with the
+    company's size**, a mule or a cart raising it. Parts (a draft): 30a the items and counters, 30b food and hunger, 30c
+    tools, 30d medicine, 30e carrying, 30f where they come from, 30g art and balance. Seven questions are open for the
+    owner at the end of the design, before 30a.

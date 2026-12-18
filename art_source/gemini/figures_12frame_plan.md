@@ -124,6 +124,8 @@ every action; it will pass the action along.
 
 1. Sheet 1, `swords/` (bare, 8 worn things and hair, 2 swords, 5 shields): the second pilot, with weapons and shields.
    Claude bakes it as soon as the code below is in, and it plays in the game.
+   **From sheet 4 (`daggers/`) on, every layer is painted over the mannequin** (the owner, 2026-12-18, after the pilot on
+   sheet 3): Claude makes `actions_mannequin.png` from the bare sheet, the layers attach it, the bake cuts them by colour.
 2. The rest of phase 1: axes, maces, daggers (13, 14), greatswords, great axes, bows, crossbows, throws, shield, body,
    then the spears and polearms with their guides, the flail, the maul once its picture exists.
 3. Phase 2, kind by kind.

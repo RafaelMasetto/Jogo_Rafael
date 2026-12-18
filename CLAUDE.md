@@ -92,6 +92,10 @@ started, prints the script errors and failed checks, and ends with one line per 
   humanoids keep PixelLab's idle, walk and hit; their **attacks and deaths come from Gemini** (step 25), a layer at a time:
   the set's bare actions sheet, then "the same sheet with only X added" for each worn layer, weapon and shield, always with
   the bare sheet attached again (`art_source/gemini/figures_prompts.md`, baked by `tools/import_figure_actions.gd`).
+  **From the elf woman's sheet 4 on, the layers are painted over the mannequin** (the owner, 2026-12-18): once a bare sheet
+  is in, Claude turns it into `actions_mannequin.png` (`tools/make_mannequin.gd`, a flat green figure) and every layer
+  attaches that instead; the bake sees the green and cuts each thing by its colour, far cleaner. A green thing (an elven
+  cloak) would need a mannequin of another key colour.
 - **Every Gemini prompt is extremely fleshed out** (the owner's rule, 2026-12-11), for every picture of every set
   (events, places, portraits, icons, anything painted): **the art must be splendid, creative, unique and
   detailed, and every picture as unlike every other as it can be.** A short prompt gets Gemini's average picture,

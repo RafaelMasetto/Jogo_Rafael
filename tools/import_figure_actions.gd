@@ -22,6 +22,8 @@ extends SceneTree
 ## Usage (from the project folder; then let Godot import the strips):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_figure_actions.gd [-- SET ... [sheet=12/axes ...]]
 ## (sheet=FOLDER bakes only that sheet of the sets named, as c or 12/axes: a whole set takes minutes)
+## A layer painted over the sheet's mannequin (actions_mannequin.png, tools/make_mannequin.gd; from sheet 4 of the elf woman
+## on, the owner's choice of 2026-12-18) is cut by its colour, not by its difference: the bake sees it by the green.
 ## (pilot=DIR also cuts the mannequin pilot's pictures, pilot-<layer>.*, painted over actions_mannequin.png, by their colour
 ## instead of their difference, and writes their strips to DIR/<clip>/, out of the game's art, to compare; 2026-12-18)
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
@@ -212,12 +214,13 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		var kind := name.trim_prefix("pilot-")  # what it is: weapon-..., shield-..., hair-..., or a worn thing
 		var held := kind.begins_with("weapon-")
 		var layer: Image
-		if pilot:
+		var keyed := pilot or _on_mannequin(dressed)
+		if keyed:
 			layer = _by_colour(dressed)
 		else:
 			layer = _difference(bare, dressed, TOLERANCE_HELD if held else float(TOLERANCE_WORN_BY_SET.get(set_id, TOLERANCE_WORN)), not held)
 		# Cut by colour, a thing has no holes to fill: what it surrounds is the mannequin's green (a fist in a sleeve).
-		if pilot:
+		if keyed:
 			pass
 		elif not held and not kind.begins_with("shield-") and not kind.begins_with("hair-"):
 			_fill_enclosed(layer, dressed, MAX_HOLE)
@@ -429,6 +432,23 @@ func _difference(bare: Image, dressed: Image, tolerance: float, fill: bool) -> I
 ## Green: its green above both its red and its blue by GREEN_MARGIN (the bright and the dark green, and the JPEG's blur of
 ## them into the white or into each other).
 const GREEN_MARGIN := 0.1
+## A picture is painted over the mannequin when at least this share of what is drawn on it is the mannequin's green (a
+## layer over the mannequin shows half or more of the green figure; one over the bare body, none).
+const MANNEQUIN_SHARE := 0.2
+
+
+func _on_mannequin(dressed: Image) -> bool:
+	var drawn := 0
+	var green := 0
+	for y in range(0, dressed.get_height(), 2):
+		for x in range(0, dressed.get_width(), 2):
+			var c := dressed.get_pixel(x, y)
+			if _white(c):
+				continue
+			drawn += 1
+			if c.g - maxf(c.r, c.b) > 0.25:
+				green += 1
+	return drawn > 0 and green >= drawn * MANNEQUIN_SHARE
 
 
 func _by_colour(dressed: Image) -> Image:

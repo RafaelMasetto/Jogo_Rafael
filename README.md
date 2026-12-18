@@ -1584,8 +1584,9 @@ tools/import_figure_actions.gd  bakes a paper-doll set's Gemini action sheets (b
                               its own order: KEEP_FRAMES_BY_SET); every sheet cut at 1344 wide, each frame keeping only
                               the thing's big pieces; sheet=12/axes bakes one sheet alone; pilot=DIR also cuts the
                               mannequin pilot's pictures (pilot-*) by colour and writes their strips to DIR, to compare
-tools/make_mannequin.gd       turns a 12-frame bare sheet into a flat green mannequin sheet, to paint a layer over and cut
-                              it by colour (the mannequin pilot, docs/todo.md)
+tools/make_mannequin.gd       turns a 12-frame bare sheet into a flat green mannequin sheet (actions_mannequin.png); from
+                              the elf woman's sheet 4 on every layer is painted over it, and the bake cuts any picture
+                              painted over the mannequin (it sees the green) by colour instead of by its difference
                               ; it reads a sheet saved as PNG, JPEG or WebP, whatever its name, and of two sheets with one name (a .png and a .jpeg) bakes the newer and says so;
                               a weapon painted on past its row's top into the row above (a greatsword held straight up) is followed
                               across the edge, up to a quarter of a cell; a weapon or shield frame left (nearly) empty is named, to paint again;

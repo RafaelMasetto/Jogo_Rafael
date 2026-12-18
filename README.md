@@ -1569,7 +1569,10 @@ tools/import_figure_actions.gd  bakes a paper-doll set's Gemini action sheets (b
                               and sheet B (in <set>/b/) into its guards, brace,
                               shield punch and thrown back (step 27); for the sets painted from the man's poses it leaves
                               out the thrust's frame 5 and the two-handed swing's frames 3 and 6 (KEEP_FRAMES; a set may keep its own frames, in
-                              its own order: KEEP_FRAMES_BY_SET)
+                              its own order: KEEP_FRAMES_BY_SET); every sheet cut at 1344 wide, each frame keeping only
+                              the thing's big pieces; sheet=12/axes bakes one sheet alone
+tools/make_mannequin.gd       turns a 12-frame bare sheet into a flat green mannequin sheet, to paint a layer over and cut
+                              it by colour (the mannequin pilot, docs/todo.md)
                               ; it reads a sheet saved as PNG, JPEG or WebP, whatever its name, and of two sheets with one name (a .png and a .jpeg) bakes the newer and says so;
                               a weapon painted on past its row's top into the row above (a greatsword held straight up) is followed
                               across the edge, up to a quarter of a cell; a weapon or shield frame left (nearly) empty is named, to paint again;

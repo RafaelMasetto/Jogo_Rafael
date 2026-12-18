@@ -185,7 +185,8 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	# weapon-hammer.png), the newest file wins and the bake says so, rather than the alphabetical last one quietly.
 	var newest := {}
 	for file in DirAccess.get_files_at(src):
-		if not (file.get_extension().to_lower() in ["png", "jpg", "jpeg", "webp"]) or file.get_basename() == "actions_bare":
+		# Not layers: the bare sheet, the mannequin (tools/make_mannequin.gd) and the mannequin pilot's pictures.
+		if not (file.get_extension().to_lower() in ["png", "jpg", "jpeg", "webp"]) or file.begins_with("actions_") or file.begins_with("pilot-"):
 			continue
 		var key := file.get_basename()
 		if newest.has(key):

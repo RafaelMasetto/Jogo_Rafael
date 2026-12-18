@@ -28,34 +28,71 @@ through. In the owner's words: intact (100% to 75%) it ignores any weapon's pene
 ### The draft
 
 The armor's **condition** is the layer's points now against its points whole (the body's layer or the head's, whichever
-the blow meets; whole means the pieces' full points, so armor left unmended from an earlier fight starts worn). Each
-condition has a **seal**, taken off the weapon's penetration (its through share, pierce included):
+the blow meets; whole means the pieces' full points, so armor left unmended from an earlier fight starts worn). Five
+steps (the owner), each with a **seal** taken off the weapon's penetration (its through share, pierce included):
 
-| Condition | Points left | Seal | A sword (20%) | A mace (30%) | A dagger (40%) | A rondel dagger or arbalest (50%) |
-|---|---|---|---|---|---|---|
-| **Whole** | 75% to 100% | 60% | nothing to Health | nothing | nothing | nothing |
-| **Worn** | 50% to 75% | 40% | nothing | nothing | nothing | 10% |
-| **Battered** | 25% to 50% | 20% | nothing | 10% | 20% | 30% |
-| **Broken** | under 25% | none | 20% | 30% | 40% | 50% |
-| **Gone** | 0 | | all of it | all | all | all |
+| Condition | Points left | Seal | A sword (20%) | A dagger (20%, below) | A mace (30%) | A crossbow (35%) | An arbalest (50%) |
+|---|---|---|---|---|---|---|---|
+| **Whole** | 80% to 100% | 60% | nothing to Health | nothing | nothing | nothing | nothing |
+| **Scuffed** | 60% to 80% | 45% | nothing | nothing | nothing | nothing | 5% |
+| **Worn** | 40% to 60% | 30% | nothing | nothing | nothing | 5% | 20% |
+| **Battered** | 20% to 40% | 15% | 5% | 5% | 15% | 20% | 35% |
+| **Broken** | under 20% | none | 20% | 20% | 30% | 35% | 50% |
+| *Gone* | 0 | | all of it | all | all | all | all |
 
-What gets through is the penetration **less the seal** (never below nothing), not all-or-nothing: a weapon just past the
-seal leaks a little. Everything that does not get through wears the armor, as now (times the weapon's "vs_armor"), and a
-blow that wears more than the armor has left breaks it and lands the rest on Health whole, as now. So:
+What gets through is the penetration **less the seal**, never below nothing: a weapon just past the seal leaks only the
+difference (the owner's pick). Everything that does not get through wears the armor, as now (times the weapon's
+"vs_armor"), and a blow that wears more than the armor has left breaks it and lands the rest on Health whole, as now. So:
 
-- a fighter in whole plate takes **no Health** from ordinary blows until their armor is down to three quarters, and
-  little until it is half gone: the heavy and medium armored can take punishment, as the owner asks;
-- light armor still protects badly: a gambeson has 6 points, so a 15-point blow breaks it at once and most of the blow
-  lands (the overflow rule, unchanged); with no armor, every blow lands whole;
-- the weapons made against armor matter more: the blunt weapons wear it fastest (their vs_armor 1.3, Dent the plate), the
-  dagger's Find the gap still ignores it (as now), and pierce counts once the armor is worn;
+- a fighter in plate takes **no Health** from ordinary blows (a sword, a mace) until their armor is Battered (under
+  40%), and little until it is Broken: the heavy and medium armored can take punishment, as the owner asks;
+- with no armor, every blow lands whole; light armor protects as long as its points last (see *The numbers*, below);
+- the weapons made against armor matter more: the blunt weapons wear it fastest (their vs_armor 1.3, Dent the plate),
+  pierce counts once the armor is worn, and **only an action made for it goes straight to Health** (the dagger's Find the
+  gap, below);
 - armor left unmended between fights starts worn, so tools, the road's mending and the smith matter more.
 
-Also: the seals are the same for every kind of armor (the points already make plate last longer than leather); the
-helmet's layer works the same way for head hits. The battle's tooltips and the side panel name the armor's condition
-(*Whole*, *Worn*, *Battered*, *Broken*) and say what it lets through; the strike plan's Health and armor numbers already
-come from `armor_split`, so they follow by themselves. It changes every fight, so balance runs of every people (33h) and a
-look in play; enemies in armor (orcs, the undead, deserters, robber barons) get tougher, beasts (no armor) do not change.
+The seals are the same for every kind of armor (the points make plate last longer than leather); the helmet's layer works
+the same way for head hits. The battle's tooltips and the side panel name the armor's condition and say what it lets
+through; the strike plan's Health and armor numbers come from `armor_split`, so they follow by themselves. It changes
+every fight, so balance runs of every people (33h) and a look in play: enemies in armor (orcs, the undead, deserters,
+robber barons) get tougher, beasts (no armor) do not change.
+
+### The dagger (the owner)
+
+A dagger that let 40% of every stab through any armor would be simply overpowered. So:
+
+- the dagger's penetration comes down from 40% to **20%** (as the sword's); it still wears armor badly (vs_armor 0.6): a
+  dagger is no weapon to break armor with;
+- **Find the gap** is the dagger's way past armor: it goes **straight to Health, all of it**, at the cost of accuracy:
+  **-20 to hit** (it did half damage and no penalty); still waits 2 turns. The Daggers branch follows: Seam-finder (tier
+  3) +10 to hit with it, as now; **Between the plates** (tier 5) halves its penalty (-10) and lets it be used every turn
+  (it gave three quarters of the damage); No gap to find (the heavy armor's skill) still lets only half of it through.
+- The rondel dagger keeps its pierce 2 (30%: it finds the gaps of battered armor), and The Last Word its pierce 3.
+
+### The numbers (the owner: "judging by the Gambeson 6, we're working on really low numbers, no?")
+
+Yes, against the blows. What counts is not the size of the numbers but how many blows the armor stands. Today:
+
+| | Points | Blows of a common sword (11 to 18, 14 on average) to wear it away |
+|---|---|---|
+| Health of a recruit | 30 to 50 | 2 to 4 |
+| Thick tunic / padded gambeson | 3 / 6 | under half a blow |
+| Leather cuirass / boiled leather jack | 12 / 18 | 1 |
+| Scale coat / chainmail / riveted mail | 20 / 28 / 36 | 1.5 to 2.5 |
+| Coat of plates / plate cuirass / knight's plate | 40 / 55 / 70 | 3 to 5 |
+| Leather leggings / mail chausses / plate greaves (body layer too) | 5 / 10 / 16 | |
+| Hobnailed boots / sabatons (body layer too) | 4 / 8 | |
+| Hood / iron helmet / kettle hat / closed helmet / great helm | 2 / 8 / 11 / 15 / 22 | the head's layer, its hits 1.25 times |
+
+So a man in a gambeson is all but naked after the first blow, and a man in chainmail, leather leggings and boots (37 in
+the body layer) after three. With seals that keep the flesh safe while the armor is whole, the armor points become **the
+number of blows a fighter stands before they bleed**, so they should be raised: a draft target, for a common one-handed
+blow, of about **2 blows for light armor, 4 for medium, 6 to 7 for heavy** before it is broken, legs, feet and helmet
+alike (about **three times today's points**: gambeson 6 to about 20, chainmail 28 to about 70, plate 55 to about 120;
+helmets the same way). Health stays as it is. It goes with the armor's grades (33e: a path through five grades for every
+slot, each grade a clear step), so 33b-1 would raise them all by one factor first and 33e spread them on their paths.
+Balance runs settle it.
 
 ## Part 2 (33b-2): cleavers, flails and polearms
 
@@ -176,16 +213,20 @@ blow surer, the own action better again, the third action, the plain blow strong
 
 ## The owner's answers (2026-12-18)
 
+First round:
 1. **Bleeding:** from damage that reaches flesh, at least some amount; and armor must hold first (part 1).
-2. **Two-handed cleavers** are close weapons, like a zweihander; pole cleavers are a question of their own (the draft:
-   polearms, above).
+2. **Two-handed cleavers** are close weapons, like a zweihander; pole cleavers are a question of their own (polearms).
 3. **The goblin pole-cleaver:** no preference (the draft: polearms).
 4. **Whirl:** every enemy who steps in, at lower accuracy; to test in play.
 
+Second round:
+1. **The dagger** must not ignore 40% of armor: an action of its own goes to Health, at lower accuracy (*The dagger*).
+2. **Five steps** of armor condition (the table).
+3. **The numbers** look low (*The numbers*).
+4. **The seal leaks only the difference**; **polearms are a type of their own with their own branch**; the grievous
+   wound's 6 Health needs testing in play; **no names changed**.
+
 ## Open questions for the owner
 
-1. **The seals:** 60% / 40% / 20% / none at 75%, 50% and 25%, taken off the penetration (a little leaks past the seal),
-   or all-or-nothing (under the seal nothing, over it the whole penetration)?
-2. **Polearms** a type of their own with their own branch (the draft), or not?
-3. **Grievous wounds** from 6 Health into flesh: right, or more?
-4. Any names to change (the new paths' weapons, the skills, the actions).
+1. **Raise the armor points** about three times in 33b-1 (the draft), so light armor stands about 2 blows, medium 4 and
+   heavy 6 to 7 before it is broken, or keep today's points?

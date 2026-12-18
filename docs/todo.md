@@ -15,8 +15,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   new save version): the grades on every weapon, the prices in bands, the grade in the summary and tooltip, the markets
   by grade. **Next: 33b**, drafted (2026-12-18, `docs/cleaver_and_flail_skills.md`) and gone through once with the owner:
   **33b-1, armor that holds** (whole armor keeps blows off the flesh until worn), then 33b-2, the cleaver, the flail and
-  the polearm as types with their branches. Four questions left in the draft (the seals, polearms as a type, the
-  grievous wound's threshold, names) before the code.
+  the polearm as types with their branches. Gone through twice (the seal leaks only the difference,
+  five conditions, polearms their own type and branch, the dagger's Find the gap); one question left before the code:
+  whether to raise the armor points about three times.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -3285,8 +3286,10 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       (see *Done*);
     - **33b.** Drafted in `docs/cleaver_and_flail_skills.md` (2026-12-18, with the owner's answers), in two parts:
       - **33b-1.** **Armor that holds** (the owner, 2026-12-18): whole armor keeps blows off the flesh, and lets more through
-        as it wears (a seal by condition, Whole, Worn, Battered, Broken, taken off the weapon's penetration), so the
-        armored can take punishment before blows find flesh; first, since the cleaver's wounds hang on it;
+        as it wears (a seal by condition in five steps, Whole, Scuffed, Worn, Battered, Broken, taken off the weapon's
+        penetration: only the difference leaks), so the armored can take punishment before blows find flesh; the dagger
+        no longer lets 40% through (20%), and its Find the gap goes straight to Health at -20 to hit; the armor points
+        perhaps raised about three times (the owner's call); first, since the cleaver's wounds hang on it;
       - **33b-2.** The cleaver, the flail and the **polearm** (glaives and bills: a type of their own, the draft) as types,
         **each with a skill branch of its own** (the owner); the cleaver's grievous wounds (a bleeding wound from enough
         Health into flesh), the flail's Whirl (every enemy who steps in, at lower accuracy), the polearm's Pull down; the

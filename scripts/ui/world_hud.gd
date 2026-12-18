@@ -411,7 +411,7 @@ func show_town(town: Town) -> void:
 		smith.add_theme_constant_override("separation", 10)
 		var mend := Game.smith_cost()
 		var smith_text := UIStyle.wrapped_label(tr("Smith: mends every worn piece of armor, weapon and shield at once, worn or in the stash.") if mend > 0 else tr("Smith: none of the company's gear is worn."))
-		smith_text.tooltip_text = tr("Gear worn in battle (armor, weapons and shields) mends a little each day on the road and more in camp; the smith mends it all now, for half of each piece's price for all of its points. A shield worn out breaks, and cannot be mended.")
+		smith_text.tooltip_text = tr("Gear worn in battle (armor, weapons and shields) mends a little each day on the road and more in camp, spending tools; the smith mends it all now, for half of each piece's price for all of its points. A shield worn out breaks, and cannot be mended.")
 		smith_text.mouse_filter = Control.MOUSE_FILTER_PASS
 		smith.add_child(smith_text)
 		var mend_btn := UIStyle.button(tr("Mend (%d gold)") % mend, 220)
@@ -1446,7 +1446,7 @@ static func supply_count_text(type: String) -> String:
 static func supplies_tip() -> String:
 	var lines: Array = [Loc.t("Food: %d units, %d days for %d people (a unit feeds one for a day).") % [Game.supply_total("food"),
 		Game.food_days(), Game.mouths()]]
-	lines.append(Loc.t("Tools: %d units, to mend gear on the road.") % Game.supply_total("tools"))
+	lines.append(Loc.t("Tools: %d units. Worn gear mends each day on the road and in camp, a unit for every %d points (twice as many with a Blacksmith); without tools only a smith mends it.") % [Game.supply_total("tools"), Game.tool_points()])
 	lines.append(Loc.t("Medicine: %d units, for the wounded and the injured.") % Game.supply_total("medicine"))
 	lines.append(Loc.t("Markets sell them; what the company carries is listed with the stash on the Company screen."))
 	# Step 30b: the meals.

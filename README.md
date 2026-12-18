@@ -458,7 +458,11 @@ or just open `project.godot` in an installed Godot 4.7.
   until step 32's production and trade): the worth times a factor for the kind of settlement (food cheapest in
   villages, tools in towns, medicine in cities) and for the region (food dear in the North and the Desert, cheap in
   the Heartlands; tools cheap in the North; medicine in the West), divided by the standing; selling pays half, by
-  the units left. Mending with tools (30c) and healing with medicine (30d) come next.
+  the units left. Healing with medicine (30d) comes next.
+- **Tools** (step 30c): the daily mending on the road and in camp (*Armor* below) spends them, a unit for every 10
+  points mended (twice as many with a **Blacksmith** in the company), the smallest entries first (scrap iron before a
+  tool roll). When they do not reach, each piece mends less; with none, nothing mends until the company buys more or
+  pays a smith, and the journal says so once (and once when they run out).
 - **Eating and hunger** (step 30b): each **midnight** everyone eats a unit of food, the company first (in its order),
   then an escort's people: a kind after another, the soonest to spoil first, so a stash of several kinds gives
   **variety** by itself. Those who ate have their mood moved each night by the kinds eaten over the last three nights:
@@ -541,7 +545,8 @@ through: the war hammer and spiked club 1, the flanged mace and crossbow 2, Poin
 Find the gap goes all through and wears nothing; the Shield bash's 2-5 lands whatever the armor. Dent the plate wears
 4 points more a blunt hit; Scar tissue gives back 3 points a hit, up to 9 a battle. The armor lost in a battle
 **stays off the pieces** (the body's layer: the body armor first, then the legs and the feet; the head's: the helmet) until mended: **3 points a day** for
-each worn piece on the road, **8 in camp**, and all at once by a **smith** in towns and cities, for half of each
+each worn piece on the road, **8 in camp**, spending **tools** (step 30c: a unit for every 10 points mended, 20 with a
+Blacksmith in the company; fewer tools mend less, none mend nothing), and all at once by a **smith** in towns and cities, for half of each
 piece's price for all of its points (*Smith* in the settlement window). The stash keeps each worn copy's wear
 (`Game.stash_wear`), the gear rows and the stash say "worn: 16 of 28 armor left", a worn piece sells for less (a fifth
 of its price at least, the rest by what it has left), and **loot comes worn** (20-70% of its points gone). A beast's
@@ -1748,7 +1753,9 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               stand-in prices, buying and selling, spoiling days, the save and an older save's start,
                               the top bar's counters, the market's and the Company screen's supplies), eating and hunger
                               (30b: one each, the soonest to spoil first, a kind each, the variety's mood, spoiling,
-                              the warnings, a night hungry, no healing, wasting, deserting and starving, the save)
+                              the warnings, a night hungry, no healing, wasting, deserting and starving, the save),
+                              tools (30c: a unit for every 10 points mended, the Blacksmith's 20, fewer tools mend
+                              less, none nothing, the journal once, the smallest entries first, a night in camp)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,

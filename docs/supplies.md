@@ -76,7 +76,7 @@ than 2 days left, and a log line warns once at 2 days and once at 0.
 
 - **What spends them**: mending worn armour, weapons and shields on the road (step 20a's wear). Today the company mends
   MEND_PER_DAY points a day for free (more at camp); from now on **each point mended on the road costs tools** (1 unit
-  for every 5 points, a first guess), and with no tools **nothing is mended** outside a smith. The smith in town still
+  for every 10 points: the design's first guess was 5, raised in 30c because a camp mends 8 points a piece a day), and with no tools **nothing is mended** outside a smith. The smith in town still
   mends everything for gold, with no tools.
 - **A Blacksmith** in the company (the background, step 22) mends twice as much for the same tools.
 - **The kinds**: Tool roll (10 units: hammers, rivets, awls, thread), Smith's kit (25 units, dearer, towns and cities),

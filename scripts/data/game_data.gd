@@ -3693,10 +3693,10 @@ static func wear_tip(id: String) -> String:
 	if item_points(id) <= 0:
 		return ""
 	if int(item(id).get("armor", 0)) > 0:
-		return Loc.t("Armor points: blows wear them down in battle; they stay worn until mended (a little each day on the road, more in camp, all at once at a smith).")
+		return Loc.t("Armor points: blows wear them down in battle; they stay worn until mended (a little each day on the road and more in camp, spending tools; all at once at a smith).")
 	if WEAPONS.has(id):
-		return Loc.t("Durability: each attack wears the weapon, more against armor; worn out, it does %d%% less damage until mended (on the road, in camp, at a smith).") % roundi(100 * (1.0 - WORN_WEAPON_DAMAGE))
-	return Loc.t("Durability: each blow that misses its bearer wears the shield, twice behind a Shield Wall; worn out, it breaks and is gone. It mends on the road, in camp and at a smith.")
+		return Loc.t("Durability: each attack wears the weapon, more against armor; worn out, it does %d%% less damage until mended (on the road and in camp with tools, or at a smith).") % roundi(100 * (1.0 - WORN_WEAPON_DAMAGE))
+	return Loc.t("Durability: each blow that misses its bearer wears the shield, twice behind a Shield Wall; worn out, it breaks and is gone. It mends on the road and in camp with tools, or at a smith.")
 
 
 ## "worn: 16 of 28 armor left" for an armor piece that has lost "lost" of its points; "durability 23 of 60" for a weapon or

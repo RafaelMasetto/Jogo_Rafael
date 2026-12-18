@@ -91,6 +91,11 @@ const DEATH_CHANCE := 0.25
 ## The food counter turns red, and the journal warns once, under this many days of food.
 const LOW_DAYS := 2
 
+# ---- step 30c: tools (Game.mend_with_tools)
+
+## A unit of tools mends this many points of worn gear on the road and in camp (twice as many with a Blacksmith).
+const TOOL_POINTS := 10
+
 
 ## The share of the fatigue pool a hungry fighter comes to a battle with.
 static func hunger_fatigue(days: int) -> float:

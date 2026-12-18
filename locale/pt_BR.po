@@ -10102,8 +10102,8 @@ msgstr "Armadura %d de %d: uma segunda camada de vida. Enquanto aguenta, parte d
 msgid "From: %s."
 msgstr "Vem de: %s."
 
-msgid "Worn pieces stay worn after the battle, until mended: a little each day on the road, more in camp, all at once at a smith in a town or city."
-msgstr "Peças gastas continuam gastas depois da batalha, até serem consertadas: um pouco a cada dia na estrada, mais no acampamento, tudo de uma vez num ferreiro de vila ou cidade."
+msgid "Worn pieces stay worn after the battle, until mended: a little each day on the road and more in camp while the tools last, all at once at a smith in a town or city."
+msgstr "Peças gastas continuam gastas depois da batalha, até serem consertadas: um pouco a cada dia na estrada e mais no acampamento enquanto houver ferramentas, tudo de uma vez num ferreiro de vila ou cidade."
 
 msgid "Mend (%d gold)"
 msgstr "Consertar (%d de ouro)"
@@ -10139,14 +10139,14 @@ msgstr "Escudo quebrado!"
 msgid "%s's %s breaks apart!"
 msgstr "%s: %s se despedaça!"
 
-msgid "Armor points: blows wear them down in battle; they stay worn until mended (a little each day on the road, more in camp, all at once at a smith)."
-msgstr "Pontos de armadura: os golpes os desgastam em batalha; continuam gastos até o conserto (um pouco a cada dia na estrada, mais no acampamento, tudo de uma vez num ferreiro)."
+msgid "Armor points: blows wear them down in battle; they stay worn until mended (a little each day on the road and more in camp, spending tools; all at once at a smith)."
+msgstr "Pontos de armadura: os golpes os desgastam em batalha; continuam gastos até o conserto (um pouco a cada dia na estrada e mais no acampamento, gastando ferramentas; tudo de uma vez num ferreiro)."
 
-msgid "Durability: each attack wears the weapon, more against armor; worn out, it does %d%% less damage until mended (on the road, in camp, at a smith)."
-msgstr "Durabilidade: cada ataque desgasta a arma, mais contra armadura; gasta, causa %d%% menos dano até o conserto (na estrada, no acampamento, num ferreiro)."
+msgid "Durability: each attack wears the weapon, more against armor; worn out, it does %d%% less damage until mended (on the road and in camp with tools, or at a smith)."
+msgstr "Durabilidade: cada ataque desgasta a arma, mais contra armadura; gasta, causa %d%% menos dano até o conserto (na estrada e no acampamento com ferramentas, ou num ferreiro)."
 
-msgid "Durability: each blow that misses its bearer wears the shield, twice behind a Shield Wall; worn out, it breaks and is gone. It mends on the road, in camp and at a smith."
-msgstr "Durabilidade: cada golpe que erra quem o carrega desgasta o escudo, o dobro atrás de uma Parede de escudos; gasto, ele quebra e se perde. Conserta-se na estrada, no acampamento e num ferreiro."
+msgid "Durability: each blow that misses its bearer wears the shield, twice behind a Shield Wall; worn out, it breaks and is gone. It mends on the road and in camp with tools, or at a smith."
+msgstr "Durabilidade: cada golpe que erra quem o carrega desgasta o escudo, o dobro atrás de uma Parede de escudos; gasto, ele quebra e se perde. Conserta-se na estrada e no acampamento com ferramentas, ou num ferreiro."
 
 msgid "durability %d of %d"
 msgstr "durabilidade %d de %d"
@@ -10160,8 +10160,8 @@ msgstr "Ferreiro: conserta de uma vez toda armadura, arma e escudo gastos, em us
 msgid "Smith: none of the company's gear is worn."
 msgstr "Ferreiro: nenhum equipamento da companhia está gasto."
 
-msgid "Gear worn in battle (armor, weapons and shields) mends a little each day on the road and more in camp; the smith mends it all now, for half of each piece's price for all of its points. A shield worn out breaks, and cannot be mended."
-msgstr "O equipamento gasto em batalha (armaduras, armas e escudos) se conserta um pouco a cada dia na estrada e mais no acampamento; o ferreiro conserta tudo agora, por metade do preço de cada peça por todos os seus pontos. Um escudo gasto quebra e não tem conserto."
+msgid "Gear worn in battle (armor, weapons and shields) mends a little each day on the road and more in camp, spending tools; the smith mends it all now, for half of each piece's price for all of its points. A shield worn out breaks, and cannot be mended."
+msgstr "O equipamento gasto em batalha (armaduras, armas e escudos) se conserta um pouco a cada dia na estrada e mais no acampamento, gastando ferramentas; o ferreiro conserta tudo agora, por metade do preço de cada peça por todos os seus pontos. Um escudo gasto quebra e não tem conserto."
 
 # Step 20a-3: the new pieces and the three armor branches
 msgid "%s is not where the blow lands: it is rolled again."
@@ -10552,8 +10552,8 @@ msgstr "Salários"
 msgid "Wages: the gold each fighter asks for every day, paid on paydays. A missed payday sours the mood, and someone Ready to quit leaves."
 msgstr "Salários: o ouro que cada lutador pede por dia, pago nos dias de pagamento. Um pagamento atrasado azeda o ânimo, e quem está Prestes a sair vai embora."
 
-msgid "Armor: a second layer of health. While it holds, part of each blow goes through to Health and the rest wears it down; worn pieces stay worn until mended on the road, in camp or by a smith."
-msgstr "Armadura: uma segunda camada de vida. Enquanto aguenta, parte de cada golpe passa para a Vida e o resto a desgasta; as peças gastas continuam gastas até serem consertadas na estrada, no acampamento ou por um ferreiro."
+msgid "Armor: a second layer of health. While it holds, part of each blow goes through to Health and the rest wears it down; worn pieces stay worn until mended on the road or in camp (with tools) or by a smith."
+msgstr "Armadura: uma segunda camada de vida. Enquanto aguenta, parte de cada golpe passa para a Vida e o resto a desgasta; as peças gastas continuam gastas até serem consertadas na estrada ou no acampamento (com ferramentas) ou por um ferreiro."
 
 msgid "Injuries"
 msgstr "Ferimentos"
@@ -13438,8 +13438,8 @@ msgstr "Não se vende nos mercados: vem da terra e do saque."
 msgid "Food: the company's provisions, counted in units: each midnight everyone eats one, and goes hungry without. Markets sell it, cheaper in villages and farm country, dearer in the North and the Desert; some kinds spoil in days, others keep for months."
 msgstr "Comida: as provisões da companhia, contadas em unidades: toda meia-noite cada um come uma, e passa fome sem ela. Os mercados a vendem, mais barata nas aldeias e no campo, mais cara no Norte e no Deserto; alguns tipos estragam em dias, outros duram meses."
 
-msgid "Tools: what the company mends its gear with on the road, counted in units. Markets sell them, cheaper in towns and in the North; scrap iron comes from the field."
-msgstr "Ferramentas: com o que a companhia conserta o equipamento na estrada, contadas em unidades. Os mercados as vendem, mais baratas nas vilas e no Norte; a sucata de ferro vem do campo."
+msgid "Tools: what the company mends its worn gear with on the road and in camp, counted in units; without them nothing mends until a smith. Markets sell them, cheaper in towns and in the North; scrap iron comes from the field."
+msgstr "Ferramentas: com o que a companhia conserta o equipamento gasto na estrada e no acampamento, contadas em unidades; sem elas nada se conserta até um ferreiro. Os mercados as vendem, mais baratas nas vilas e no Norte; a sucata de ferro vem do campo."
 
 msgid "Medicine: bandages, herbs and salves for the wounded and the injured, counted in units. Markets sell it, cheaper in cities and in the West; herbs lose their strength in a month."
 msgstr "Remédios: ataduras, ervas e unguentos para os feridos e os lesionados, contados em unidades. Os mercados os vendem, mais baratos nas cidades e no Oeste; as ervas perdem a força em um mês."
@@ -13450,8 +13450,8 @@ msgstr "%d d"
 msgid "Food: %d units, %d days for %d people (a unit feeds one for a day)."
 msgstr "Comida: %d unidades, %d dias para %d pessoas (uma unidade alimenta uma por um dia)."
 
-msgid "Tools: %d units, to mend gear on the road."
-msgstr "Ferramentas: %d unidades, para consertar o equipamento na estrada."
+msgid "Tools: %d units. Worn gear mends each day on the road and in camp, a unit for every %d points (twice as many with a Blacksmith); without tools only a smith mends it."
+msgstr "Ferramentas: %d unidades. O equipamento gasto se conserta a cada dia na estrada e no acampamento, uma unidade a cada %d pontos (o dobro com um Ferreiro); sem ferramentas, só um ferreiro o conserta."
 
 msgid "Medicine: %d units, for the wounded and the injured."
 msgstr "Remédios: %d unidades, para os feridos e os lesionados."
@@ -13551,3 +13551,9 @@ msgstr "Com fome: %s. Sem comida o ânimo cai, as feridas não saram, e depois d
 
 msgid "Hungry: %d nights"
 msgstr "Com fome: %d noites"
+# Step 30c: tools
+msgid "No tools: the worn gear is not mended on the road until the company buys more or finds a smith."
+msgstr "Sem ferramentas: o equipamento gasto não se conserta na estrada até a companhia comprar mais ou achar um ferreiro."
+
+msgid "The tools are used up: no more mending on the road."
+msgstr "As ferramentas acabaram: nada mais se conserta na estrada."

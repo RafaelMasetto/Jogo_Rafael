@@ -100,7 +100,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **28c is done too** (save version 50): the negotiation table with the keyword labeller, the giver's rules by
   personality, three rounds, a third at signing and more days. **28d is done too**: the negotiator's AI as an option
   (Options; Gemma 3 4B reads the line and voices the giver, the keywords and written lines the fallback; the plugin
-  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** **Now: step 30, supplies**: its design is settled (`docs/supplies.md`, 2026-12-18, with the owner's answers); **30a is done** (save version 51): the supply items, the three counters in the top bar and the Company screen, the market's Supplies section with stand-in prices; **30b is done too** (save version 52): everyone eats at midnight, variety moves the mood, food spoils, hunger is harsh (mood, no healing, tired, wasting, death and desertion after a week). **Next: 30c**, tools (mending on the road spends them; none, no mending; the Blacksmith). Worth a look in play: whether 40 food (10 days for four) and a meal of each kind feel right; how fast a company starves. Steps 31 (seasons) and 32 (settlements' attachments, production and trade) are planned after it. Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
+  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** **Now: step 30, supplies**: its design is settled (`docs/supplies.md`, 2026-12-18, with the owner's answers); **30a is done** (save version 51): the supply items, the three counters in the top bar and the Company screen, the market's Supplies section with stand-in prices; **30b is done too** (save version 52): everyone eats at midnight, variety moves the mood, food spoils, hunger is harsh (mood, no healing, tired, wasting, death and desertion after a week). **30c is done too** (no new save version): mending on the road and in camp spends tools, a unit for every 10 points (20 with a Blacksmith); none, no mending. **Next: 30d**, medicine (healing spends it; none, wounds at half speed and injuries not healing outside a settlement; the Herbalist). Worth a look in play: how fast a company burns tools after a hard battle (a camp mends 8 points a piece a day: 10 worn pieces eat 8 units a day). Also worth a look: whether 40 food (10 days for four) and a meal of each kind feel right; how fast a company starves. Steps 31 (seasons) and 32 (settlements' attachments, production and trade) are planned after it. Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
   ceiling 15% to 45%: too much or too little?); whether a talk and a signature at every contract slows the game (a
   setting to skip them, or "sign with my mark" after the first few, could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
@@ -306,6 +306,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 30c: tools** (2026-12-18, no new save version). The daily mending (3 points a worn piece on the road, 8 in camp)
+  goes through `Game.mend_with_tools`: a unit of tools for every `Supplies.TOOL_POINTS` (10) points mended, twice as many
+  with a Blacksmith in the company (`tool_points`); when the tools do not reach, each piece mends less (the most each can
+  within them, `_mend_need`); with none, nothing mends until more are bought or a smith is paid. `spend_supply` takes the
+  smallest entries first (scrap iron before a tool roll). The journal says once that nothing mends without tools (a flag,
+  cleared when mending resumes) and when they run out. The texts that said gear mends by itself (the armor and durability
+  tooltips, the battle's wear line, the smith's tooltip, the glossary's armor and tools) say it spends tools; the tools
+  counter's tooltip says what a unit mends. 10 points, not the design's first guess of 5: a camp mends 8 a piece a day,
+  and 5 would eat a tool roll a day after any battle. Tests: the world test's tools checks.
 - **Step 30b: food and hunger** (2026-12-18, **save version 52**). Each midnight (`Game._eat`, before the mood and the
   wages) every mouth eats a unit, the company first, then an escort's people: kinds in turn, the soonest to spoil first,
   then those eaten least lately. `food_log` keeps the kinds of the last three nights; those who ate get
@@ -3106,7 +3115,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**30a.** The supply items and the counters~~ Done (see *Done*);
     - ~~**30b.** Food and hunger: eating at midnight (escorts too), variety, spoiling, hunger's stages, death and desertion
       by hunger, the warnings~~ Done (see *Done*);
-    - **30c.** Tools: mending on the road spends tools; none, no mending; the Blacksmith;
+    - ~~**30c.** Tools: mending on the road spends tools; none, no mending; the Blacksmith~~ Done (see *Done*);
     - **30d.** Medicine: healing spends medicine; none, half speed and injuries stay; the Herbalist;
     - **30e.** Carrying: weights, the limit by company size, the mule and the cart, the slower march;
     - **30f.** Where they come from: loot, hunting and foraging, events, the negotiation term, contracts paid in supplies;

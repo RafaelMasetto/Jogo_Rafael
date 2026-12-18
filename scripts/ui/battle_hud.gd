@@ -531,7 +531,7 @@ static func armor_tip_for(d: Combatant, body_now: int, head_now: int) -> String:
 		lines.append(Loc.t("Body %d of %d (body armor, legs, feet and the rest); head %d of %d (the helmet).") % [body_now, d.body_armor(), head_now, d.head_armor()])
 		lines.append(head_line)
 	lines.append(Loc.t("From: %s.") % d.armor_breakdown())
-	lines.append(Loc.t("Worn pieces stay worn after the battle, until mended: a little each day on the road, more in camp, all at once at a smith in a town or city."))
+	lines.append(Loc.t("Worn pieces stay worn after the battle, until mended: a little each day on the road and more in camp while the tools last, all at once at a smith in a town or city."))
 	return "\n".join(lines)
 
 

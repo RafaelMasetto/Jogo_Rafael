@@ -43,6 +43,7 @@ func _ready() -> void:
 	_test_young_world()  # step 23g
 	_test_supplies()  # step 30a
 	_test_hunger()  # step 30b
+	_test_tools()  # step 30c
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -291,6 +292,63 @@ func _test_hunger() -> void:
 	Game.game_over = kept["over"]
 	Game.food_log = []
 	Game.food_warning = 0
+
+
+## Step 30c: mending on the road spends tools, a unit for every Supplies.TOOL_POINTS points (twice as many with a
+## Blacksmith); fewer tools mend less, none mend nothing (and the journal says so once); the smallest entries go first.
+func _test_tools() -> void:
+	var kept := {"company": Game.company.duplicate(), "supplies": Game.supplies.duplicate(true), "stash": Game.stash.duplicate(),
+		"wear": Game.stash_wear.duplicate(true), "log": Game.log_lines.duplicate(), "flags": Game.flags.duplicate()}
+	var a := _plain_recruit("farmer")
+	var b := _plain_recruit("miller")
+	Game.company = [a, b]
+	Game.stash = []
+	Game.stash_wear = {}
+	var armor := ""
+	for id in GameData.ARMORS:
+		if GameData.item_points(id) >= 30 and not GameData.is_unique(id):
+			armor = id
+			break
+	var wear := func():
+		Game.stash = [armor, armor, armor]
+		Game.stash_wear = {armor: [GameData.item_points(armor), GameData.item_points(armor), GameData.item_points(armor)]}
+	wear.call()
+	var worn := Game._mend_need(1000)
+	_check(worn > 0, "worn gear to mend (%d points)" % worn)
+	Game.supplies = [Supplies.entry("tool_roll", 1), Supplies.entry("scrap_iron", 1)]
+	var need := Game._mend_need(3)
+	var tools := Game.supply_total("tools")
+	_check(Game.mend_with_tools(3) == need and Game.supply_total("tools") == tools - ceili(need / float(Supplies.TOOL_POINTS)),
+		"a day's mending: a unit of tools for every %d points (%d points)" % [Supplies.TOOL_POINTS, need])
+	Game.supplies = [Supplies.entry("tool_roll", 1), Supplies.entry("scrap_iron", 1)]
+	_check(Game.spend_supply("tools", 3) == 3 and int(Game.supplies[0]["units"]) == 10 and int(Game.supplies[1]["units"]) == 2,
+		"the smallest entries are spent first: the scrap iron before the tool roll")
+	wear.call()
+	Game.supplies = [Supplies.entry("scrap_iron", 1, 1)]
+	var mended := Game.mend_with_tools(1000)
+	_check(mended > 0 and mended <= Supplies.TOOL_POINTS and Game.supply_total("tools") == 0, "one unit mends no more than %d points (%d)" % [Supplies.TOOL_POINTS, mended])
+	_check(_logged("The tools are used up"), "and the journal says the tools are used up")
+	var left := Game._mend_need(1000)
+	_check(Game.mend_with_tools(1000) == 0 and Game._mend_need(1000) == left and _logged("No tools: the worn gear"), "no tools: nothing mends, and the journal says so")
+	var lines := Game.log_lines.size()
+	Game.mend_with_tools(1000)
+	_check(Game.log_lines.size() == lines, "... once")
+	_check(Game.tool_points() == Supplies.TOOL_POINTS, "a unit mends %d points" % Supplies.TOOL_POINTS)
+	b.background_id = "blacksmith"
+	_check(Game.tool_points() == 2 * Supplies.TOOL_POINTS, "twice as many with a Blacksmith in the company")
+	_check(WorldHUD.supplies_tip().contains("a unit for every %d points" % (2 * Supplies.TOOL_POINTS)), "the counter's tooltip says what a unit mends")
+	Game.supplies = [Supplies.entry("tool_roll", 1)]
+	Game.flags.erase("no_tools_told")
+	Game.time_days = floorf(Game.time_days) + 0.9
+	var before := Game._mend_need(1000)
+	Game.advance_time(0.2, true)
+	_check(Game._mend_need(1000) < before and Game.supply_total("tools") < 10, "a night in camp mends, spending tools")
+	Game.company = kept["company"]
+	Game.supplies = kept["supplies"]
+	Game.stash = kept["stash"]
+	Game.stash_wear = kept["wear"]
+	Game.log_lines = kept["log"]
+	Game.flags = kept["flags"]
 
 
 ## A recruit with no traits, so the mood moves by the plain numbers.

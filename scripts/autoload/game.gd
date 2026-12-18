@@ -558,10 +558,10 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		if whole > 0:
 			merc.hp = mini(merc.max_hp, merc.hp + whole)
 			merc.heal_buffer -= whole
-	# Step 20a-1: the company mends its worn armor a little each day, more in camp.
+	# Step 20a-1: the company mends its worn armor a little each day, more in camp; step 30c: spending tools.
 	var mend := floori(time_days) - floori(time_days - dd)
 	if mend > 0:
-		_mend_all(mend * (MEND_PER_DAY_CAMPING if camping else MEND_PER_DAY))
+		mend_with_tools(mend * (MEND_PER_DAY_CAMPING if camping else MEND_PER_DAY))
 	# Injuries heal with time (twice as fast when camping).
 	for m in company:
 		var merc: Combatant = m
@@ -1025,6 +1025,70 @@ func take_stash_wear(index: int) -> int:
 	if lost > 0:
 		stash_wear[stash[index]].erase(lost)
 	return lost
+
+
+## Step 30c: mending on the road and in camp spends tools: a unit for every Supplies.TOOL_POINTS points mended (twice as
+## many with a Blacksmith in the company). Each worn piece mends up to "points" (as _mend_all), fewer when the tools do
+## not reach, none without them. Returns the points mended.
+func mend_with_tools(points: int) -> int:
+	var rate := tool_points()
+	var budget := supply_total("tools") * rate
+	var per := points
+	while per > 0 and _mend_need(per) > budget:
+		per -= 1
+	var need := _mend_need(per)
+	if need <= 0:
+		if _mend_need(points) > 0 and supply_total("tools") <= 0 and not bool(flags.get("no_tools_told", 0)):
+			add_log("[color=#ff8a70]%s[/color]" % tr("No tools: the worn gear is not mended on the road until the company buys more or finds a smith."))
+			flags["no_tools_told"] = 1
+		return 0
+	_mend_all(per)
+	spend_supply("tools", ceili(float(need) / rate))
+	flags.erase("no_tools_told")
+	if supply_total("tools") <= 0:
+		add_log("[color=#ff8a70]%s[/color]" % tr("The tools are used up: no more mending on the road."))
+	return need
+
+
+## The points of mending a tool unit buys: Supplies.TOOL_POINTS, twice that with a Blacksmith in the company.
+func tool_points() -> int:
+	var blacksmith := company.any(func(m): return m.background_id == "blacksmith")
+	return Supplies.TOOL_POINTS * (2 if blacksmith else 1)
+
+
+## How many points _mend_all(points) would mend (the company's worn pieces, their bags, the stash).
+func _mend_need(points: int) -> int:
+	if points <= 0:
+		return 0
+	var n := 0
+	for m in company:
+		var lost := 0
+		for slot in m.armor_wear:
+			lost += int(m.armor_wear[slot])
+		n += mini(points * m.armor_wear.size(), lost)
+		for e in m.bag:
+			n += mini(points, int(e.get("lost", 0)))
+	_tidy_stash_wear()
+	for id in stash_wear:
+		for lost in stash_wear[id]:
+			n += mini(points, int(lost))
+	return n
+
+
+## Takes "units" of a type out of the supplies, the smallest entries first (scrap iron before a whole tool roll); the
+## emptied ones go. Returns the units taken.
+func spend_supply(type: String, units: int) -> int:
+	var taken := 0
+	var entries := supplies.filter(func(e): return Supplies.type_of(str(e["kind"])) == type)
+	entries.sort_custom(func(a, b): return int(a["units"]) < int(b["units"]))
+	for e in entries:
+		if taken >= units:
+			break
+		var take := mini(units - taken, int(e["units"]))
+		e["units"] = int(e["units"]) - take
+		taken += take
+	supplies = supplies.filter(func(e): return int(e["units"]) > 0)
+	return taken
 
 
 ## Every worn piece of the company's, worn or in the stash, mends "points" (on the road, in camp: advance_time).

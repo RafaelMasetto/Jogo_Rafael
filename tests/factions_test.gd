@@ -492,7 +492,7 @@ func _test_late_gear() -> void:
 		_check(not GameData.is_loot_only(id) and not GameData.is_basic(id), "%s can be bought" % id)
 	# Each masterwork weapon is better than the one it follows in its family.
 	for pair in [["broadsword", "knights_sword"], ["war_spear", "partisan"], ["war_axe", "dane_axe"], ["longbow", "war_bow"],
-			["crossbow", "arbalest"], ["hammer", "morning_star"], ["dagger", "rondel_dagger"]]:
+			["crossbow", "arbalest"], ["hammer", "morning_star"], ["dagger", "rondel_dagger"], ["war_maul", "knights_maul"]]:
 		var a := GameData.item(pair[0])
 		var b := GameData.item(pair[1])
 		_check(GameData.UPGRADES.get(pair[0], "") == pair[1] and int(b["max_dmg"]) > int(a["max_dmg"]) and a["family"] == b["family"],

@@ -283,6 +283,35 @@ const WEAPONS := {
 		"fatigue": 7, "price": 130, "sprite": "club", "art": "flail",
 		"desc": "The chain swings around shields: the target's shield defense does not count. Clumsy.",
 	},
+	# The owner, 2026-12-18: man-made mauls, three tiers (the mallet, the war maul, the knight's maul below). Until their
+	# own pictures are cut (weapons_prompts.md, sheet C) they borrow the war axe's frames and the war hammer's picture, as
+	# the orc mauls do.
+	"mallet": {
+		"name": "Mallet",
+		"family": "mace",
+		"min_dmg": 13, "max_dmg": 20,
+		"ap": 5,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": -5,
+		"ranged": false,
+		"two_handed": true,
+		"pierce": 1,
+		"fatigue": 11, "price": 65, "sprite": "club", "art": "war_axe", "art_tint": "iron", "picture": "hammer", "picture_tint": "iron",
+		"desc": "The great wooden mallet that drives fence posts and palisade stakes: two-handed, cheap and heavy. Ignores 1 point of armor.",
+	},
+	"war_maul": {
+		"name": "War maul",
+		"family": "mace",
+		"min_dmg": 17, "max_dmg": 25,
+		"ap": 6,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": -5,
+		"ranged": false,
+		"two_handed": true,
+		"pierce": 2,
+		"fatigue": 13, "price": 290, "sprite": "club", "art": "war_axe", "picture": "hammer",
+		"desc": "A block of iron on a long ash haft, two-handed. Crushes through mail: ignores 2 points of armor.",
+	},
 	"crossbow": {
 		"name": "Crossbow",
 		"family": "crossbow",
@@ -384,6 +413,19 @@ const WEAPONS := {
 		"pierce": 2,
 		"fatigue": 7, "price": 520, "sprite": "club", "art": "undead_flanged_mace", "art_tint": "fine", "picture": "morning_star", "late": true,
 		"desc": "A spiked iron ball on a steel haft. Crushes and punches through mail: ignores 2 points of armor.",
+	},
+	"knights_maul": {
+		"name": "Knight's maul",
+		"family": "mace",
+		"min_dmg": 21, "max_dmg": 31,
+		"ap": 6,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 0,
+		"ranged": false,
+		"two_handed": true,
+		"pierce": 4,
+		"fatigue": 14, "price": 700, "sprite": "club", "art": "war_axe", "art_tint": "fine", "picture": "hammer", "picture_tint": "fine", "late": true,
+		"desc": "A smith's masterpiece: a steel head with a crushing face and a back spike, on a haft banded with steel, two-handed. Balanced for its weight, and it ignores 4 points of armor.",
 	},
 	"rondel_dagger": {
 		"name": "Rondel dagger",
@@ -1368,6 +1410,8 @@ const UPGRADES := {
 	# Step 23b: the masterwork step, only for the deadly and legendary warbands (Combatant.LATE_UPGRADE_MIN).
 	"broadsword": "knights_sword", "war_spear": "partisan", "war_axe": "dane_axe", "longbow": "war_bow", "crossbow": "arbalest",
 	"hammer": "morning_star", "dagger": "rondel_dagger",
+	# The man-made mauls (2026-12-18): the mallet to the war maul, the war maul to the knight's maul (the late step).
+	"mallet": "war_maul", "war_maul": "knights_maul",
 	"plate_armor": "full_plate", "closed_helmet": "great_helm", "mail_chausses": "plate_greaves", "hobnailed_boots": "sabatons",
 	"reinforced_shield": "heater_shield",
 	# Step 23f: each faction's own ladder, low to legendary (the last step "late"); an orc, goblin or undead never steps onto
@@ -1486,7 +1530,7 @@ const KITS := {
 	"bandit_brute": {
 		"title": "Brute", "plural": "Brutes", "background": "reaver",
 		"desc": "The biggest of the gang, with the biggest axe. Hits like a falling tree and guards like one.",
-		"right_hand": "woodcutter_axe", "weapons": ["woodcutter_axe", "woodcutter_axe", "war_axe", "greatsword"],
+		"right_hand": "woodcutter_axe", "weapons": ["woodcutter_axe", "woodcutter_axe", "war_axe", "greatsword", "mallet"],
 		"chest": "leather_armor", "head": "helmet",
 		"level": [2, 3],
 		"stats": {"max_hp": [44, 54], "melee_skill": [52, 60], "melee_defense": [0, 4], "ranged_defense": [2, 6],

@@ -1791,6 +1791,21 @@ func _test_actions() -> void:
 	_check(int(GameData.item("woodcutter_axe")["price"]) <= 120 and int(GameData.item("buckler")["price"]) <= 120
 		and not GameData.is_loot_only("woodcutter_axe") and not GameData.is_loot_only("buckler"), "both cheap enough for a village's market")
 	_check(GameData.UPGRADES.get("woodcutter_axe", "") == "war_axe", "a strong warband trades it for a war axe")
+	# The man-made mauls (2026-12-18): three tiers of two-handed mace, each harder-hitting and further through armor.
+	var mauler := Combatant.create("swordsman", _rng, false)
+	mauler.set_gear("left_hand", "")
+	var last := {"max_dmg": 0, "pierce": 0}
+	for id in ["mallet", "war_maul", "knights_maul"]:
+		mauler.set_gear("right_hand", id)
+		var m := GameData.item(id)
+		_check(mauler.is_two_handed() and mauler.weapon_family() == "mace" and not GameData.is_loot_only(id)
+			and int(m["max_dmg"]) > int(last["max_dmg"]) and int(m.get("pierce", 0)) > int(last.get("pierce", 0)),
+			"the %s: a two-handed mace, sold, harder and further through armor than the tier below" % id)
+		last = m
+	_check(int(GameData.item("mallet")["price"]) <= 120 and not GameData.is_late("war_maul") and GameData.is_late("knights_maul"),
+		"the mallet cheap enough for a village, the war maul in any town, the knight's maul a masterwork")
+	_check(GameData.UPGRADES.get("mallet", "") == "war_maul" and GameData.UPGRADES.get("war_maul", "") == "knights_maul"
+		and GameData.KITS["bandit_brute"]["weapons"].has("mallet"), "the mauls climb one ladder, and a brute may swing the mallet")
 
 	# The archer's aimed shot: anyone in reach, at +20%, 2 AP more; the crossbow's point blank: only at 2 tiles.
 	var shot: Array = b.ability_targets(archer, "aimed_shot")

@@ -13623,3 +13623,22 @@ msgstr "Acima do limite a marcha fica lenta: 10% acima, 10% mais lenta, no máxi
 
 msgid "The beasts eat %d units a night after them, counted in the days (they graze when there is none)."
 msgstr "Os animais comem %d unidades por noite depois deles, contadas nos dias (pastam quando não há)."
+
+#. 2026-12-18: the man-made mauls
+msgid "Mallet"
+msgstr "Malho"
+
+msgid "The great wooden mallet that drives fence posts and palisade stakes: two-handed, cheap and heavy. Ignores 1 point of armor."
+msgstr "O grande malho de madeira que crava mourões e estacas de paliçada: de duas mãos, barato e pesado. Ignora 1 ponto de armadura."
+
+msgid "War maul"
+msgstr "Marreta de guerra"
+
+msgid "A block of iron on a long ash haft, two-handed. Crushes through mail: ignores 2 points of armor."
+msgstr "Um bloco de ferro num longo cabo de freixo, de duas mãos. Esmaga através da malha: ignora 2 pontos de armadura."
+
+msgid "Knight's maul"
+msgstr "Marreta de cavaleiro"
+
+msgid "A smith's masterpiece: a steel head with a crushing face and a back spike, on a haft banded with steel, two-handed. Balanced for its weight, and it ignores 4 points of armor."
+msgstr "A obra-prima de um ferreiro: uma cabeça de aço com uma face de esmagar e um espigão atrás, num cabo cintado de aço, de duas mãos. Equilibrada para o seu peso, e ignora 4 pontos de armadura."

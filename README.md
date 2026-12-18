@@ -503,6 +503,7 @@ or just open `project.godot` in an installed Godot 4.7.
 | Club / Cleaver | 9-14 / 11-17 | 4 | 1 | one | 4 / 4 | 30 / 50 |
 | War hammer | 10-17 | 4 | 1 | one | 6 | 90 |
 | Flail | 10-17 | 5 | 1 | one | 7 | 130 |
+| Mallet / War maul (pierce 1 / 2) | 13-20 / 17-25 | 5 / 6 | 1 | two | 11 / 13 | 65 / 290 |
 | *Masterwork (step 23b):* Knight's sword | 16-25, +10 to hit | 4 | 1 | one | 5 | 620 |
 | Partisan | 15-23, +10 to hit | 5 | 1-2 | two | 11 | 640 |
 | Dane axe (splits shields) | 22-32 | 6 | 1 | two | 15 | 680 |
@@ -511,12 +512,13 @@ or just open `project.godot` in an installed Godot 4.7.
 | Arbalest (pierce 3) | 18-28 | 6 | 2-7 | two | 10 | 640 |
 | Morning star (pierce 2) | 13-20 | 4 | 1 | one | 7 | 520 |
 | Rondel dagger (pierce 2, +15 to hit) | 9-14 | 3 | 1 | one | 2 | 380 |
+| Knight's maul (pierce 4) | 21-31 | 6 | 1 | two | 14 | 700 |
 
 **The late game's gear** (step 23b, `"late"` on the item): the masterwork weapons above and the pieces marked *late* in the
 armor table. Markets sell it only in **cities and castles from Hard times on**, in **towns too in Dark times**, never in
 villages (`Town.late_gear_sold`), and more often in Dark times. Enemies wear it only in the **deadly and legendary
 warbands**: the gear upgrades (`GameData.UPGRADES`) go one step further (broadsword → knight's sword, war spear → partisan,
-war axe → Dane axe, longbow → war bow, crossbow → arbalest, hammer and flanged mace → morning star, dagger → rondel dagger,
+war axe → Dane axe, longbow → war bow, crossbow → arbalest, hammer and flanged mace → morning star, dagger → rondel dagger, war maul → knight's maul (and the mallet → war maul before it),
 bearded axe → battle axe, plate cuirass → knight's plate, closed helmet → great helm, mail chausses → plate greaves,
 hobnailed boots → sabatons, reinforced shield → heater shield), but only at an upgrade chance of 75% or more
 (`Combatant.LATE_UPGRADE_MIN`), and a legendary warband's gear may take two steps. The item's tooltip says where it is

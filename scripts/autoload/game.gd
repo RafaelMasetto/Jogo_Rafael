@@ -591,6 +591,7 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		_daily_mood(d)
 		if camping and not at_inn:
 			_mummers_night()
+			_live_off_the_land(d)  # step 30f-1
 		_pay_wages(d)
 		_come_back(d)
 	if world != null:
@@ -1354,6 +1355,57 @@ func mouths() -> int:
 ## How many days the food lasts at one unit a day for each mouth.
 func food_days() -> int:
 	return supply_total("food") / maxi(1, mouths() + beast_mouths())
+
+
+## Step 30f-1: adds "units" of a kind to the supplies (as whole entries and a part one), good from "on_day".
+func gain_supply(id: String, units: int, on_day := -1) -> void:
+	if units > 0 and Supplies.is_kind(id):
+		supplies.append_array(Supplies.entries_of(id, units, day() if on_day < 0 else on_day))
+
+
+## Step 30f-1: a won battle's supplies (Supplies.LOOT, by faction and foes), into the supplies; returns them.
+func take_battle_supplies(faction: String, foes: int) -> Dictionary:
+	var haul := Supplies.loot(faction, foes, rng)
+	for id in haul:
+		gain_supply(id, int(haul[id]))
+	if not haul.is_empty():
+		add_log(tr("Supplies taken: %s.") % Supplies.haul_text(haul))
+	return haul
+
+
+## Step 30f-1: who of the company hunts at camp (Supplies.HUNTERS: a Hunter, a Trapper), at most Supplies.HUNT_MOST.
+func hunters() -> Array:
+	return company.filter(func(m): return Supplies.HUNTERS.has(m.background_id) and m.hungry_days < Supplies.TIRED_FROM).slice(0, Supplies.HUNT_MOST)
+
+
+## Step 30f-1: what a night in camp at the company's place brings: {"game": units, "forage": units} (0 where the land
+## gives none: hunting in a forest or the hills out of the desert, foraging on grass or in a forest of a temperate land).
+func land_yield() -> Dictionary:
+	var out := {"game": 0, "forage": 0}
+	if world == null:
+		return out
+	var cell := world.world_to_cell(world.player_pos)
+	var terrain := world.terrain_at(cell)
+	var climate := world.climate_at(cell)
+	if (terrain == WorldState.Terrain.FOREST or terrain == WorldState.Terrain.HILLS) and climate != WorldState.Climate.DESERT:
+		out["game"] = hunters().size() * Supplies.HUNT_UNITS
+	if (terrain == WorldState.Terrain.GRASS or terrain == WorldState.Terrain.FOREST) and climate == WorldState.Climate.TEMPERATE:
+		out["forage"] = Supplies.FORAGE_UNITS[1]
+	return out
+
+
+## Step 30f-1: a night in camp: the hunters bring fresh meat, and the company forages (see land_yield).
+func _live_off_the_land(on_day: int) -> void:
+	var y := land_yield()
+	var haul := {}
+	if int(y["game"]) > 0:
+		haul["game"] = int(y["game"])
+	if int(y["forage"]) > 0:
+		haul["forage"] = rng.randi_range(Supplies.FORAGE_UNITS[0], Supplies.FORAGE_UNITS[1])
+	for id in haul:
+		gain_supply(id, int(haul[id]), on_day)
+	if not haul.is_empty():
+		add_log(tr("From the land around the camp: %s.") % Supplies.haul_text(haul))
 
 
 ## Step 30e: the units of food the beasts eat a night (the mule 1, the cart's horse 2).
@@ -3043,6 +3095,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			gold += loot
 			world.remove_party(party_id)
 			add_log(tr("Victory against %s! Loot: %d gold.") % [party_name, loot])
+			take_battle_supplies(str(pending_battle.get("faction", "")), (pending_battle.get("enemies", []) as Array).size())  # step 30f-1
 			var lair := world.lair_by_id(lair_id)
 			if lair != null:
 				world.remove_lair(lair_id)

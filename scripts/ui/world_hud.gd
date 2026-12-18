@@ -108,7 +108,7 @@ func update_status() -> void:
 		l.add_theme_color_override("font_color", UIStyle.BAD if red else UIStyle.TEXT)
 	_time_label.tooltip_text = tr("Time passes only while the company travels or camps: wounds heal and gear mends with it, wages fall due and contracts run out.") + "\n\n" + WorldState.stage_tip(Game.time_days, Game.glory)  # step 23a
 	if map.camping:
-		_state_label.tooltip_text = tr("In camp: time passes, the wounded heal and the gear mends faster than on the road. R breaks camp.")
+		_state_label.tooltip_text = tr("In camp: time passes, the wounded heal and the gear mends faster than on the road. R breaks camp.") + "\n" + land_tip()
 	elif moving:
 		_state_label.tooltip_text = tr("On the march: time passes. Space pauses; click elsewhere on the map to change the way.")
 	else:
@@ -118,6 +118,7 @@ func update_status() -> void:
 	_btn_pause.text = tr("Resume  [Space]") if map.paused else tr("Pause  [Space]")
 	_btn_pause.disabled = not moving and not map.camping
 	_btn_camp.text = tr("Break camp  [R]") if map.camping else tr("Camp  [R]")
+	_btn_camp.tooltip_text = tr("Time passes without traveling and the wounded heal faster.") + "\n" + land_tip()
 
 
 ## The top bar's Glory and relations button: the company's tier ("★ Nameless"); the tooltip has its Glory
@@ -1452,6 +1453,21 @@ static func supply_count_text(type: String) -> String:
 	if type == "load":
 		return "%s/%d" % [Supplies.weight_text(Game.carried_weight()), Game.carry_limit()]
 	return Loc.t("%d d") % Game.food_days() if type == "food" else str(Game.supply_total(type))
+
+
+## Step 30f-1: what a night in camp here brings from the land, and why (the camp's tooltips).
+static func land_tip() -> String:
+	var y := Game.land_yield()
+	var lines: Array = []
+	if int(y["game"]) > 0:
+		lines.append(Loc.t("Here a night in camp brings %d fresh meat: %s hunt.") % [int(y["game"]), ", ".join(Game.hunters().map(func(m): return m.display_name))])
+	else:
+		lines.append(Loc.t("No hunting here: it needs a Hunter or a Trapper in the company, and a forest or the hills out of the desert."))
+	if int(y["forage"]) > 0:
+		lines.append(Loc.t("The company forages %d to %d roots and berries a night here.") % [Supplies.FORAGE_UNITS[0], Supplies.FORAGE_UNITS[1]])
+	else:
+		lines.append(Loc.t("Nothing to forage here: only grass and forest of a temperate land give it."))
+	return "\n".join(lines)
 
 
 ## Step 30e: the load's tooltip: what is carried against the limit, where the limit comes from, and the pace.

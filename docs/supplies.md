@@ -118,7 +118,7 @@ than 2 days left, and a log line warns once at 2 days and once at 0.
   same. Selling supplies back: half price, as gear.
 - **Loot**: a won battle leaves some of what the enemy carried: bandits and deserters food, orcs meat (fresh), goblins
   scrap iron, the undead nothing. In the loot window as items.
-- **Hunting and foraging**: a night at camp in a forest or hills region with a **Hunter** in the company (or a **Poacher**)
+- **Hunting and foraging** (30f-1: foraging is automatic in camp, the night is the work): a night at camp in a forest or hills region with a **Hunter** in the company (or a **Poacher**)
   brings game; foraging (a camp choice, an hour's work) brings a little food in farm and forest regions, nothing in
   desert or swamp. The game has no seasons yet: foraging goes by region only until **step 31, seasons** (the owner,
   2026-12-18), which will change it (and the spoiling, the prices, the march).

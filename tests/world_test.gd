@@ -46,6 +46,7 @@ func _ready() -> void:
 	_test_tools()  # step 30c
 	_test_medicine()  # step 30d
 	_test_carrying()  # step 30e
+	_test_living_off_the_land()  # step 30f-1
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -485,6 +486,66 @@ func _test_carrying() -> void:
 	Game.log_lines = kept["log"]
 	Game.food_log = kept["food_log"]
 	Game.flags = kept["flags"]
+
+
+## Step 30f-1: a won battle's supplies, by faction; hunting and foraging at camp, by the land and the hunters.
+func _test_living_off_the_land() -> void:
+	var w := _generate(WorldSettings.from_preset(WorldSettings.PRESET_ORDER[0]), SEEDS[0])
+	var kept := {"world": Game.world, "supplies": Game.supplies.duplicate(true), "company": Game.company.duplicate(),
+		"log": Game.log_lines.duplicate(), "time": Game.time_days, "contracts": Game.contracts.duplicate(), "pos": w.player_pos}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var haul := Supplies.loot("bandits", 6, rng)
+	_check(int(haul.get("bread", 0)) >= 4 and int(haul.get("bread", 0)) <= 9 and haul.has("salt_pork"), "bandits leave bread and salt pork, by their number (%s)" % str(haul))
+	_check(Supplies.loot("undead", 8, rng).is_empty() and Supplies.loot("spiders", 8, rng).is_empty(), "the undead and the spiders leave nothing")
+	_check(Supplies.loot("orcs", 6, rng).has("game") and Supplies.loot("goblins", 6, rng).has("scrap_iron"), "orcs leave meat, goblins scrap iron")
+	var parts := Supplies.entries_of("game", 25, 3)
+	_check(parts.size() == 2 and int(parts[0]["units"]) == 15 and int(parts[1]["units"]) == 10 and int(parts[0]["spoils"]) == 6, "25 fresh meat: a whole one and 10, spoiling in 3 days")
+	Game.world = w
+	Game.contracts = []
+	Game.supplies = []
+	Game.company = [_plain_recruit("farmer")]
+	var got := Game.take_battle_supplies("boars", 4)
+	_check(Game.supply_total("food") == int(got.get("game", 0)) and Game.supply_total("food") > 0 and _logged("Supplies taken"), "a won battle's supplies go into the stash, and the journal says so")
+	var forest := Vector2i(-1, -1)
+	var desert := Vector2i(-1, -1)
+	for y in w.height:
+		for x in w.width:
+			var c := Vector2i(x, y)
+			if w.road.has(c) or w.track.has(c):
+				continue
+			if forest.x < 0 and w.terrain_at(c) == WorldState.Terrain.FOREST and w.climate_at(c) == WorldState.Climate.TEMPERATE:
+				forest = c
+			if desert.x < 0 and w.climate_at(c) == WorldState.Climate.DESERT and w.terrain_at(c) == WorldState.Terrain.GRASS:
+				desert = c
+	_check(forest.x >= 0, "a temperate forest to camp in")
+	w.player_pos = w.cell_center(forest)
+	_check(Game.land_yield() == {"game": 0, "forage": Supplies.FORAGE_UNITS[1]}, "a forest with no hunter: roots and berries only")
+	Game.company.append(_plain_recruit("hunter"))
+	Game.company.append(_plain_recruit("trapper"))
+	Game.company.append(_plain_recruit("hunter"))
+	_check(int(Game.land_yield()["game"]) == Supplies.HUNT_MOST * Supplies.HUNT_UNITS, "with hunters, fresh meat: %d (two hunt at most)" % (Supplies.HUNT_MOST * Supplies.HUNT_UNITS))
+	_check(WorldHUD.land_tip().contains("%d fresh meat" % (Supplies.HUNT_MOST * Supplies.HUNT_UNITS)), "the camp's tooltip says what the land brings")
+	Game.supplies = []
+	Game._live_off_the_land(Game.day())
+	_check(Supplies.total(Game.supplies.filter(func(e): return e["kind"] == "game"), "food") == 12
+		and Game.supplies.any(func(e): return e["kind"] == "forage" and int(e["units"]) >= Supplies.FORAGE_UNITS[0]) and _logged("From the land around the camp"),
+		"a night in camp: meat from the hunt and roots and berries, in the journal")
+	if desert.x >= 0:
+		w.player_pos = w.cell_center(desert)
+		_check(Game.land_yield() == {"game": 0, "forage": 0} and WorldHUD.land_tip().contains("Nothing to forage"), "the desert gives nothing")
+	w.player_pos = w.cell_center(forest)
+	Game.supplies = [Supplies.entry("hardtack", Game.day())]
+	Game.time_days = floorf(Game.time_days) + 0.9
+	Game.advance_time(0.2, true)
+	_check(Game.supplies.any(func(e): return e["kind"] == "game"), "camping through the night brings the hunt in")
+	Game.world = kept["world"]
+	w.player_pos = kept["pos"]
+	Game.supplies = kept["supplies"]
+	Game.company = kept["company"]
+	Game.log_lines = kept["log"]
+	Game.time_days = kept["time"]
+	Game.contracts = kept["contracts"]
 
 
 ## A recruit with no traits, so the mood moves by the plain numbers.

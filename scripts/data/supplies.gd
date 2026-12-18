@@ -33,6 +33,8 @@ const KINDS := {
 		"sold_in": ["city", "castle"], "desc": "Ship's biscuit, baked twice: dear and joyless, light, and it keeps for months."},
 	"game": {"type": "food", "name": "Fresh meat", "units": 15, "keeps": 3, "price": 10, "weight": 10, "sold_in": [],
 		"desc": "Venison, boar or whatever the hunters brought down. Free, and gone bad in three days."},
+	"forage": {"type": "food", "name": "Roots and berries", "units": 10, "keeps": 2, "price": 4, "weight": 3, "sold_in": [],
+		"desc": "Wild garlic, nettles, hazelnuts and blackberries gathered round the camp. Thin fare, and it wilts in two days."},
 	"tool_roll": {"type": "tools", "name": "Tool roll", "units": 10, "keeps": 0, "price": 24, "weight": 5,
 		"sold_in": ["village", "town", "city", "castle"],
 		"desc": "A leather roll of hammers, rivets, awls and waxed thread, for mending gear on the road."},
@@ -146,6 +148,54 @@ static func beast_tip(id: String) -> String:
 	var b: Dictionary = BEASTS[id]
 	return "\n".join([Loc.t(str(b["desc"])), Loc.t("Carries %d weight; eats %d food a night (it grazes when there is none).") % [int(b["carry"]), int(b["eats"])],
 		Loc.t("It may be left behind when the company retreats from a battle (%d%%).") % roundi(float(b["lost"]) * 100.0)])
+
+
+## Step 30f-1: living off the land. Each night in camp a Hunter or a Trapper (HUNTERS, at most HUNT_MOST of them count)
+## brings HUNT_UNITS of fresh meat in a forest or in the hills, out of the desert; and the company forages FORAGE_UNITS
+## (the least and the most) of roots and berries on grass or in a forest of a temperate land (nothing in snow or sand).
+const HUNTERS := ["hunter", "trapper"]
+const HUNT_UNITS := 6
+const HUNT_MOST := 2
+const FORAGE_UNITS := [2, 4]
+
+## Step 30f-1: what a won battle leaves of what the enemy carried, by faction: [kind, units for each foe]. The units are
+## that times the foes, times LOOT_SHARE (the least and the most), whole; the undead and the vermin carry nothing.
+const LOOT := {
+	"bandits": [["bread", 1.5], ["salt_pork", 1.0], ["bandages", 0.5], ["scrap_iron", 0.4]],
+	"orcs": [["game", 2.0], ["scrap_iron", 0.6]],
+	"goblins": [["scrap_iron", 1.0], ["herbs", 0.5]],
+	"boars": [["game", 4.0]],
+	"wolves": [],
+	"undead": [],
+	"spiders": [],
+	"ants": [],
+}
+const LOOT_SHARE := [0.5, 1.0]
+
+
+## Step 30f-1: the supplies a won battle leaves: {kind: units} for a faction and its foes' count.
+static func loot(faction: String, foes: int, rng: RandomNumberGenerator) -> Dictionary:
+	var out := {}
+	for pair in LOOT.get(faction, []):
+		var n := roundi(float(pair[1]) * foes * rng.randf_range(LOOT_SHARE[0], LOOT_SHARE[1]))
+		if n > 0:
+			out[str(pair[0])] = n
+	return out
+
+
+## "units" of a kind as entries, none fuller than a whole one (a haul of 25 fresh meat: one of 15, one of 10).
+static func entries_of(id: String, units: int, day: int) -> Array:
+	var out: Array = []
+	var full := int(kind(id).get("units", 1))
+	while units > 0:
+		out.append(entry(id, day, mini(units, full)))
+		units -= full
+	return out
+
+
+## "Fresh meat 12, scrap iron 3" (for the journal).
+static func haul_text(haul: Dictionary) -> String:
+	return ", ".join(haul.keys().map(func(id): return "%s %d" % [kind_name(id).to_lower(), int(haul[id])]))
 
 
 ## The share of the fatigue pool a hungry fighter comes to a battle with.

@@ -1635,7 +1635,11 @@ tools/make_mannequin.gd       turns a 12-frame bare sheet into a flat green mann
                               art_source/gemini/figures_12frame_plan.md) bake the same way, at about half the frame time;
                               the big weapons' sheets (greatsword, great axe, maul, spears, polearms) hold one clip in 6 by 2
                               tall cells, the figure small in the lower half, and their clips keep 32 pixels over the canvas
-                              for the blade held high (anims.json "above"; the battle draws them up into the frame's margin)
+                              for the blade held high (anims.json "above"; the battle draws them up into the frame's margin);
+                              such a sheet is cut at twice the width, laid out first by tools/make_tall_sheet.gd
+tools/make_tall_sheet.gd        lays a big weapon's painted bare sheet (actions_painted.*, 6 by 2) into cells twice as wide and
+                              tall, each frame at the bottom and to the side its PLACES letter says (L, C, R), away from its
+                              blade, as actions_bare.png: the room Gemini would not leave
 tools/sheet_to_png.gd           turns an actions sheet saved by hand from Gemini (its big JPEG, a WebP) into the 1344x756 PNG
                               the import reads, the background pure white again
 tools/figure_clips_sheet.gd     a picture of people's attack clips as the battle draws them, one row per RACE:SEX:WEAPON[:LEFT]

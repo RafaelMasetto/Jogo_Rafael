@@ -470,7 +470,7 @@ The plan's sheet 14 (`daggers2/`), painted fifth, over the mannequin like sheet 
 
 ## Sheet 6a: the greatsword's slash (one move, tall cells)
 
-The plan's sheet 3, first half, **one move a sheet** (the owner, 2026-12-18: on the 6-by-4 sheet the greatsword had no room over her head). Six columns by two rows, frames 1 to 6 on top and 7 to 12 below; **she is drawn small, in the lower half of each tall cell**, so the whole blade fits in every frame. **The slash is a level sweep**, not a blow from above (the owner: the first one read as an overhead arc): the blade drawn back level behind her right side, then swung **flat round in front of her at the height of her chest**, through the enemy at full reach, and carried on past her left side, all her weight turning with it. Where the blade turns toward the viewer or away (frames 6, 7 and 10) it is seen shorter, foreshortened: that is the sweep coming round, and it stays level.
+The plan's sheet 3, first half, **one move a sheet** (the owner, 2026-12-18: on the 6-by-4 sheet the greatsword had no room over her head). Six columns by two rows, frames 1 to 6 on top and 7 to 12 below; **she is drawn small, in the lower half of each tall cell**, so the whole blade fits in every frame. **The slash is a level sweep**, not a blow from above (the owner: the first one read as an overhead arc): the blade drawn back level behind her right side, then swung **flat round in front of her at the height of her chest**, through the enemy at full reach, and carried on past her left side, all her weight turning with it. Where the blade turns toward the viewer or away (frames 6, 7 and 10) it is seen shorter, foreshortened: that is the sweep coming round, and it stays level. **The bare sheet is painted** (2026-12-18; kept as `actions_painted.jpeg`): Gemini drew her bigger than asked, so Claude laid every frame into a cell twice as big (`tools/make_tall_sheet.gd`), away from its blade; the layers below attach the mannequin made from that, with plenty of white round her for the whole blade.
 
 **The bare sheet (first)**: **`elf_female/12/greatsword_slash/actions_bare.png`**  attach: `refs/elf_female_bare.png`
 
@@ -521,7 +521,7 @@ The plan's sheet 3, first half, **one move a sheet** (the owner, 2026-12-18: on 
 
 ## Sheet 6b: the greatsword's headsman's cut (one move, tall cells)
 
-The plan's sheet 3, second half, one move a sheet in tall cells like sheet 6a. **The headsman's cut** (it aims high, at the head) is the *Scheitelhau*, the scalp-stroke: the sword raised **straight up high over her head**, the whole blade standing tall in the empty upper half of the cell, then dropped straight down onto the enemy's head with a long lunge, all her weight behind it, the point sinking low.
+The plan's sheet 3, second half, one move a sheet in tall cells like sheet 6a. **The headsman's cut** (it aims high, at the head) is the *Scheitelhau*, the scalp-stroke: the sword raised **straight up high over her head**, the whole blade standing tall in the empty upper half of the cell, then dropped straight down onto the enemy's head with a long lunge, all her weight behind it, the point sinking low. **The bare sheet is painted** and laid out with room, as 6a's (2026-12-18).
 
 **The bare sheet (first)**: **`elf_female/12/greatsword_headsman/actions_bare.png`**  attach: `refs/elf_female_bare.png`
 

@@ -123,6 +123,13 @@ pixels taller, all of it above the set's canvas (`ABOVE_12`, anims.json `"above"
 frame's margin, so a blade held high is not cut either. Twice the pictures for those kinds (the worn things and hair on
 each move's sheet): the owner's call, sheets being cheap.
 
+Gemini does not draw her small when asked: the greatsword's two bare sheets came back with her two thirds of the cell tall
+(2026-12-18). So **Claude makes the room**: `tools/make_tall_sheet.gd` lays each frame of the painted sheet (saved as
+`actions_painted.*`), at the size it was painted, into a cell twice as wide and as tall, at the bottom and to the Left,
+Centre or Right, away from where its blade points, and writes `actions_bare.png` (2688 by 1512); the mannequin is made from
+that, and every layer is painted over the mannequin, with all that white round her. The bake cuts a one-clip sheet at twice
+the usual width, so the figure is still the size its cutting was tuned on.
+
 ## Which weapon plays which clip
 
 The clip is chosen from the action and the weapon: `<action>` for the weapon's kind (the family, two-handed or not, and

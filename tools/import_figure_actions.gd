@@ -174,8 +174,11 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	# Every sheet at the width the cutting was tuned on (MIN_SPECK, MAX_HOLE, the tolerances): Gemini's own JPEG is twice
 	# as wide, and at that size every stray speck of the body's outline was four times the pixels and passed for part of
 	# the thing (the elf woman's sheet 2, 2026-12-17). Shrunk smoothly, the JPEG's noise averages out too.
-	if bare.get_width() > SHEET_WIDTH:
-		bare.resize(SHEET_WIDTH, roundi(bare.get_height() * float(SHEET_WIDTH) / bare.get_width()), Image.INTERPOLATE_LANCZOS)
+	# A one-clip sheet laid into doubled cells (tools/make_tall_sheet.gd) is worked on twice as wide, so the figure in it is
+	# still the size the cutting was tuned on.
+	var width := work_width(_above > 0)
+	if bare.get_width() > width:
+		bare.resize(width, roundi(bare.get_height() * float(width) / bare.get_width()), Image.INTERPOLATE_LANCZOS)
 	var cell := Vector2i(bare.get_width() / _cols, bare.get_height() / _rows)
 	var stand := rest.get_used_rect()
 	var bare_cells: Array = []
@@ -324,6 +327,12 @@ func _write(set_dir: String, clips: Array, name: String, cells: Array, bodies: A
 					if frames_of[r][i] < mean * EMPTY_FRAME_SHARE:
 						print("%s: %s, %s, frame %d is (nearly) empty: paint it again" % [set_id, name, clips[r], int(_kept(set_id, clips[r])[i]) + 1])
 	return written
+
+
+## The widest a sheet is cut at: SHEET_WIDTH, or twice that for a one-clip sheet, whose cells tools/make_tall_sheet.gd
+## doubled around the figure as it was painted.
+static func work_width(one_clip: bool) -> int:
+	return SHEET_WIDTH * (2 if one_clip else 1)
 
 
 ## How far a weapon may reach up into the row above: a quarter of a cell.

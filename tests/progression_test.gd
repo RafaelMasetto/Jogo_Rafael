@@ -1223,6 +1223,19 @@ func _test_art() -> void:
 	Paperdoll._stack(frame, dot, 32)
 	_check(frame.get_used_rect().position == Vector2i(Paperdoll.MARGIN, Paperdoll.MARGIN - 32),
 		"a big weapon's clip is drawn up into the frame's margin, the figure where it always is")
+	# Step 25d: a one-clip bare sheet laid into doubled cells (tools/make_tall_sheet.gd), and cut at twice the width.
+	var painted := Image.create(12, 4, false, Image.FORMAT_RGBA8)
+	painted.fill(Color.WHITE)
+	painted.set_pixel(0, 0, Color.BLACK)  # frame 1's corner
+	painted.set_pixel(11, 3, Color.RED)  # frame 12's corner
+	var spread: Image = load("res://tools/make_tall_sheet.gd").spread(painted, "LCCCCCCCCCCR")
+	_check(spread != null and spread.get_size() == Vector2i(24, 8) and spread.get_pixel(0, 2) == Color.BLACK
+		and spread.get_pixel(23, 7) == Color.RED,
+		"a big weapon's bare sheet doubles round its figures: each at the bottom of its cell, to the side it is told")
+	_check(load("res://tools/make_tall_sheet.gd").spread(painted, "LCCCCCCCCCCX") == null, "only L, C or R places a frame")
+	var bake: GDScript = load("res://tools/import_figure_actions.gd")
+	_check(bake.work_width(true) == 2 * bake.work_width(false),
+		"a one-clip sheet is cut twice as wide, its figure the size the cutting was tuned on")
 	_check(Paperdoll.DEATH_CLIPS == ["die", "death"], "the death tries the 12-frame fall first")
 	var sheet_c: Array = (load("res://tools/import_figure_actions.gd").get_script_constant_map()["SHEETS"] as Dictionary)["c"]
 	_check(sheet_c.has("attack_thrust_two") and sheet_c.has("attack_thrust_over") and sheet_c.size() == 5,

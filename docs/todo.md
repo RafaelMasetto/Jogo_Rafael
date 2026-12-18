@@ -95,7 +95,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Now: step 28** (the owner's pick, 2026-12-17). **28a is done** (save version 48): every settlement's contract giver
   (role, name, personality, kept) and their two talks, the opening (Accept as offered or Decline) and the closing (the
   pay on the table); the ten portraits' prompts are written (`art_source/gemini/contract_givers_prompts.md`) for the owner
-  to paint, `reeve_m` and `steward_f` first. **Next: 28b**, signing (the parchment, the strokes, the seal), between Accept
+  to paint: **the two reeves are painted and in** (2026-12-17, cut by `tools/cut_givers.py`), the eight others next, with
+  `reeve_m` attached as the style. **Next: 28b**, signing (the parchment, the strokes, the seal), between Accept
   and the giver's answer; then 28c, the table. Worth a look in play: the talks' words, and whether a talk at every
   contract taken and paid is welcome or slows the game (a setting to skip them could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the

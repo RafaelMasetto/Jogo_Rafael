@@ -201,10 +201,13 @@ static func fill(text: String, g: Dictionary, town: Town, d: Dictionary, days: i
 	return "\n".join(out)
 
 
-## The target, as the giver names it: a warband by its name, a lair as "the orc warcamp", raiders by their people.
+## The target, as the giver names it: a warband by its name, a lair as "the orc warcamp", raiders by their people, beasts
+## in lower case inside the sentence ("a sounder of boars", as the board says it).
 static func _target_text(d: Dictionary) -> String:
 	if ContractTypes.is_defense(d):
 		return GameData.faction_name(str(d.get("faction", "bandits"))).to_lower()
+	if ContractTypes.type_of(d) == "hunt":
+		return Game.target_phrase(d).to_lower()
 	return Game.target_phrase(d)
 
 

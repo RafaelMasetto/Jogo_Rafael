@@ -1507,8 +1507,9 @@ assets/illustrations/places/  the painted pictures of the places you enter, 1080
 assets/illustrations/events/  the events' painted pictures, the same strips, named after the event (cut from
                               art_source/gemini/event_pictures/ by tools/cut_places.ps1 -Set events)
 assets/illustrations/givers/  the contract givers' portraits, 512x512 JPEG, one for each role and sex ("reeve_m.jpg";
-                              painted in Gemini from art_source/gemini/contract_givers_prompts.md; none yet: the
-                              talks draw a bust)
+                              painted in Gemini from art_source/gemini/contract_givers_prompts.md, cut from
+                              art_source/gemini/givers/ by tools/cut_givers.py; the reeves so far, the others
+                              draw a bust)
 assets/ui/skill_icons/        48 painted skill icons, 48x48: one per skill branch (named after it) and per battle
                               ability (painted in Gemini, cut from art_source/gemini/skill_icons/)
 assets/ui/frames/              the interface's painted pieces (Gemini, cut from art_source/gemini/ui/ by
@@ -1535,6 +1536,8 @@ tools/cut_icon_sheet.gd       cuts a painted sheet of icons (a 4x4 grid from Gem
                               clears the background, crops to the drawing, shrinks (--size=48); see the script
 tools/cut_place.gd            cuts a painted picture (16:9, Gemini) to a 3:1 strip at a chosen height and shrinks
                               it (Lanczos, kept painted) to 1080x360 JPEG
+tools/cut_givers.py           cuts the contract givers' portraits (step 28a) from art_source/gemini/givers/ to 512x512
+                              squares in assets/illustrations/givers/ (python tools/cut_givers.py; needs Pillow)
 tools/cut_places.ps1          runs it over every painting in art_source/gemini/places/ into
                               assets/illustrations/places/ (with -Set events, the event pictures into
                               assets/illustrations/events/); keeps each strip's height and the renamed tries

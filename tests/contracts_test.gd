@@ -2888,6 +2888,13 @@ func _test_givers() -> void:
 		_check(Givers.personality_name({"female": true, "personality": "cunning"}) == Loc.tg("Cunning", true), "%s: a woman's personality in her form" % lang)
 	Loc.set_language("en", false)
 	_check(Givers.fill("\"the silver chalice!\"", {}, town, {}, 0).begins_with("\"The"), "a paragraph starts with a capital, inside its quote too")
+	var hunt := {"type": "hunt", "party_name": "A sounder of boars", "reward": 100}
+	var kindly := {"name": "Ida", "female": false, "role": Givers.ROLES_BY_KIND[town.kind][0], "personality": "kindly"}
+	_check(Givers.opening_text(kindly, town, hunt, 5).contains("our flocks: a sounder of boars."), "a hunt's beasts in lower case inside the sentence")
+	_check(Givers.closing_text(kindly, town, hunt).begins_with("\"A sounder of boars, gone"), "... and with a capital at its start")
+	# Step 28a: the painted portraits are found (the reeves first); one not painted yet is "" (a bust).
+	_check(Givers.portrait_path({"role": "reeve", "female": false}) != "" and Givers.portrait_path({"role": "reeve", "female": true}) != "",
+		"the reeves' portraits are in the game")
 
 
 ## Step 28a: the talks: the board's Talk opens the giver's opening; Accept as offered takes it, Decline (and Esc) leave it

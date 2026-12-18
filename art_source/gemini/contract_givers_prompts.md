@@ -28,6 +28,9 @@ own is the person: their age, build, face, clothes, the one object that is their
 Paint `reeve_m` first, then `steward_f` with `reeve_m` attached as the style. Once the owner likes both side by side
 in the game, the other eight, each with `reeve_m` attached.
 
+**Done (2026-12-17):** `reeve_m` and `reeve_f`, both in the game and readable at the talks' size. Left: the guild
+masters, merchants, stewards and castellans (eight), each with `reeve_m` attached as the style.
+
 ## Where the pictures go
 
 Save each as a PNG or JPEG, at the size Gemini gives, in `art_source/gemini/givers/`, named as in the table
@@ -233,5 +236,5 @@ sieges and patrols, in a hard stone keep.
 
 ## Once painted
 
-Claude cuts each to a square around the face and shoulders, shrinks it to 512 by 512 and saves it as
+`python tools/cut_givers.py` crops each to a square, shrinks it to 512 by 512 and saves it as
 `assets/illustrations/givers/<file>.jpg`; `Givers.portrait_path` finds it and the talks show it instead of the bust.

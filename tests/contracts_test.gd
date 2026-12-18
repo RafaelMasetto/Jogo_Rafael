@@ -2894,8 +2894,9 @@ func _test_givers() -> void:
 	_check(Givers.opening_text(kindly, town, hunt, 5).contains("our flocks: a sounder of boars."), "a hunt's beasts in lower case inside the sentence")
 	_check(Givers.closing_text(kindly, town, hunt).begins_with("\"A sounder of boars, gone"), "... and with a capital at its start")
 	# Step 28a: the painted portraits are found (the reeves first); one not painted yet is "" (a bust).
-	_check(Givers.portrait_path({"role": "reeve", "female": false}) != "" and Givers.portrait_path({"role": "reeve", "female": true}) != "",
-		"the reeves' portraits are in the game")
+	for role in Givers.ROLES:
+		for female in [false, true]:
+			_check(Givers.portrait_path({"role": role, "female": female}) != "", "%s (%s): the portrait is in the game" % [role, "f" if female else "m"])
 
 
 ## Step 28a: the talks: the board's Talk opens the giver's opening; Accept as offered takes it, Decline (and Esc) leave it

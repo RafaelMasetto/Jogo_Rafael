@@ -95,8 +95,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Now: step 28** (the owner's pick, 2026-12-17). **28a is done** (save version 48): every settlement's contract giver
   (role, name, personality, kept) and their two talks, the opening (Accept as offered or Decline) and the closing (the
   pay on the table); the ten portraits' prompts are written (`art_source/gemini/contract_givers_prompts.md`) for the owner
-  to paint: **the two reeves are painted and in** (2026-12-17, cut by `tools/cut_givers.py`), the eight others next, with
-  `reeve_m` attached as the style. **28b is done too** (save version 49): Accept as offered opens the signing, the captain
+  to paint: **all ten are painted and in** (2026-12-17, cut by `tools/cut_givers.py`). **28b is done too** (save version 49): Accept as offered opens the signing, the captain
   signs with the mouse, the giver's wax seal comes down beside it, and the signature stays on the contract in the journal.
   **Next: 28c**, the negotiation table with the keyword labeller (the terms, the bags, the giver's written replies, three
   rounds). Worth a look in play: the talks' words; whether a talk and a signature at every contract is welcome or slows
@@ -2992,7 +2991,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     giver adds or takes back money bags (the game's rules decide the numbers, a model or a keyword labeller only reads the
     player's line); the contract signed with the mouse. Built as a general deal, for trading later. Parts (a draft):
     - ~~**28a.** The givers (persona data, portrait prompts) and the opening and closing contract events~~ Done (see *Done*);
-      their ten portraits are the owner's to paint (`art_source/gemini/contract_givers_prompts.md`);
+      their ten portraits are painted and in (`art_source/gemini/contract_givers_prompts.md`);
     - ~~**28b.** Signing (the parchment, the strokes, the seal; kept in the save)~~ Done (see *Done*);
     - **28c.** The table with the keyword labeller: the terms, the bags, the giver's written replies, the rounds; tests;
     - **28d.** The model inside the game (NobodyWho), if the owner keeps it after 28c: the labeller swapped in, its download,

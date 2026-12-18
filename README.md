@@ -183,7 +183,7 @@ or just open `project.godot` in an installed Godot 4.7.
 - **The contract giver** (step 28a, `Givers`). Each settlement has one person who hands out its contracts, kept for
   good (coming back means the same face): a **reeve** in a village, a **guild master** or a **merchant** in a town, a
   **steward** in a city, a **castellan** in a castle; a man or a woman, with a name and a **personality** (stingy, proud,
-  nervous, desperate, cunning or kindly) that colours what they say, and a portrait (a drawn bust until it is painted).
+  nervous, desperate, cunning or kindly) that colours what they say, and a painted portrait (one for each role and sex).
   An offer's **Talk** opens the **opening talk**: the giver's greeting, then what they ask, the pay and the days in
   their own words; **1. Accept as offered** (the whole offer in its tooltip) opens the **signing** (step 28b): the
   contract's terms on a parchment and a line at its foot, where you **sign with the mouse** (hold the left button and
@@ -1513,8 +1513,8 @@ assets/illustrations/events/  the events' painted pictures, the same strips, nam
                               art_source/gemini/event_pictures/ by tools/cut_places.ps1 -Set events)
 assets/illustrations/givers/  the contract givers' portraits, 512x512 JPEG, one for each role and sex ("reeve_m.jpg";
                               painted in Gemini from art_source/gemini/contract_givers_prompts.md, cut from
-                              art_source/gemini/givers/ by tools/cut_givers.py; the reeves so far, the others
-                              draw a bust)
+                              art_source/gemini/givers/ by tools/cut_givers.py; all ten are in; one missing would
+                              be drawn as a bust)
 assets/ui/skill_icons/        48 painted skill icons, 48x48: one per skill branch (named after it) and per battle
                               ability (painted in Gemini, cut from art_source/gemini/skill_icons/)
 assets/ui/frames/              the interface's painted pieces (Gemini, cut from art_source/gemini/ui/ by

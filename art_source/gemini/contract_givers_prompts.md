@@ -28,8 +28,8 @@ own is the person: their age, build, face, clothes, the one object that is their
 Paint `reeve_m` first, then `steward_f` with `reeve_m` attached as the style. Once the owner likes both side by side
 in the game, the other eight, each with `reeve_m` attached.
 
-**Done (2026-12-17):** `reeve_m` and `reeve_f`, both in the game and readable at the talks' size. Left: the guild
-masters, merchants, stewards and castellans (eight), each with `reeve_m` attached as the style.
+**Done (2026-12-17): all ten** are painted and in the game (`reeve_m` and `reeve_f` first, then the other eight),
+readable at the talks' size and unlike each other.
 
 ## Where the pictures go
 

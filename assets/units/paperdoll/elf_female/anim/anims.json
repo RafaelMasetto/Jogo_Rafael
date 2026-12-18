@@ -1,6 +1,6 @@
 {
 	"idle": {
-		"frames": 4,
+		"frames": 4.0,
 		"time": 0.22,
 		"hands": [
 			[
@@ -46,7 +46,7 @@
 		]
 	},
 	"walk": {
-		"frames": 8,
+		"frames": 8.0,
 		"time": 0.07,
 		"hands": [
 			[
@@ -132,7 +132,7 @@
 		]
 	},
 	"hit": {
-		"frames": 7,
+		"frames": 7.0,
 		"time": 0.06,
 		"hands": [
 			[
@@ -208,37 +208,61 @@
 		]
 	},
 	"sword_slash": {
-		"frames": 12,
+		"frames": 12.0,
 		"time": 0.035,
 		"gemini": true,
 		"twelve": true
 	},
 	"sword_parry": {
-		"frames": 12,
+		"frames": 12.0,
 		"time": 0.045,
 		"gemini": true,
-		"hold": 4,
+		"hold": 4.0,
 		"twelve": true
 	},
 	"axe_chop": {
-		"frames": 12,
+		"frames": 12.0,
 		"time": 0.035,
 		"gemini": true,
 		"twelve": true
 	},
 	"axe_hook": {
-		"frames": 12,
+		"frames": 12.0,
 		"time": 0.035,
 		"gemini": true,
 		"twelve": true
 	},
 	"mace_bash": {
-		"frames": 12,
+		"frames": 12.0,
 		"time": 0.035,
 		"gemini": true,
 		"twelve": true
 	},
 	"mace_daze": {
+		"frames": 12.0,
+		"time": 0.035,
+		"gemini": true,
+		"twelve": true
+	},
+	"dagger_stab": {
+		"frames": 12.0,
+		"time": 0.035,
+		"gemini": true,
+		"twelve": true
+	},
+	"dagger_gap": {
+		"frames": 12.0,
+		"time": 0.035,
+		"gemini": true,
+		"twelve": true
+	},
+	"dagger_kindness": {
+		"frames": 12,
+		"time": 0.035,
+		"gemini": true,
+		"twelve": true
+	},
+	"sickle_stab": {
 		"frames": 12,
 		"time": 0.035,
 		"gemini": true,

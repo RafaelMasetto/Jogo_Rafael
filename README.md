@@ -469,6 +469,15 @@ or just open `project.godot` in an installed Godot 4.7.
   With none, **wounds heal at half speed** and **injuries do not heal** on the road: only a night at the inn (which needs
   no medicine) or the surgeon heals them. The journal says so once when someone is left to heal without it, and when it
   runs out.
+- **Carrying** (step 30e): every supply has a **weight** (a sack of grain 15, salt pork and fresh meat 10, dried fish
+  and hardtack 6, bread and cheese 4; a tool roll 5, a smith's kit 15, scrap iron 5; bandages 1, herbs 2, a surgeon's
+  chest 8), less as it empties; gear does not count. The company carries **15 for each member**, plus **40 with a pack
+  mule** (villages and towns, 90 gold) and **120 with a cart and horse** (towns and cities, 220 gold), one of each at
+  most, sold back for half in the market's Supplies section. **Over the limit the march slows** by as much as the load
+  is over (10% over, 10% slower), down to half pace; the top bar shows the load (red over it, *Traveling, overloaded*),
+  the Company screen too, with the beasts. The beasts **eat** after everyone (the mule 1 unit a night, the cart's horse
+  2), counted in the food's days, and graze when there is none. On a **retreat** from a battle the cart is left behind
+  half the time and the mule a quarter (a journal line). A new company of four sets out with 30 of its 60.
 - **Eating and hunger** (step 30b): each **midnight** everyone eats a unit of food, the company first (in its order),
   then an escort's people: a kind after another, the soonest to spoil first, so a stash of several kinds gives
   **variety** by itself. Those who ate have their mood moved each night by the kinds eaten over the last three nights:
@@ -1768,7 +1777,9 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               tools (30c: a unit for every 10 points mended, the Blacksmith's 20, fewer tools mend
                               less, none nothing, the journal once, the smallest entries first, a night in camp),
                               medicine (30d: a unit for 10 Health and a day of an injury, half speed and no injury
-                              healing without it, the inn's healing free, the journal once, the Herbalist's 20)
+                              healing without it, the inn's healing free, the journal once, the Herbalist's 20),
+                              carrying (30e: weights, the limit, the slower march, the mule and the cart bought, sold,
+                              fed and lost in a retreat, the save, the top bar's and the Company screen's load)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,

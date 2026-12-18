@@ -45,6 +45,7 @@ func _ready() -> void:
 	_test_hunger()  # step 30b
 	_test_tools()  # step 30c
 	_test_medicine()  # step 30d
+	_test_carrying()  # step 30e
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -404,6 +405,86 @@ func _test_medicine() -> void:
 	Game.flags = kept["flags"]
 	Game.time_days = kept["time"]
 	Game.medicine_owed = 0.0
+
+
+## Step 30e: carrying: the supplies' weights, the limit by company size and beasts, the slower march, the mule and the
+## cart (bought, sold, fed, lost in a retreat, saved), the windows.
+func _test_carrying() -> void:
+	var w := _generate(WorldSettings.from_preset(WorldSettings.PRESET_ORDER[0]), SEEDS[0])
+	var kept := {"world": Game.world, "gold": Game.gold, "supplies": Game.supplies.duplicate(true), "town": Game.town_rep.duplicate(),
+		"company": Game.company.duplicate(), "contracts": Game.contracts.duplicate(), "beasts": Game.beasts.duplicate(),
+		"log": Game.log_lines.duplicate(), "food_log": Game.food_log.duplicate(true), "flags": Game.flags.duplicate()}
+	Game.world = w
+	Game.contracts = []
+	Game.flags = {}  # no pilgrims walking along
+	Game.company = [_plain_recruit("farmer"), _plain_recruit("hunter")]
+	Game.start_supplies()
+	_check(Game.beasts.is_empty() and Game.carry_limit() == 2 * Supplies.CARRY_PER_MEMBER, "a company of two carries %d, no beasts" % (2 * Supplies.CARRY_PER_MEMBER))
+	_check(is_equal_approx(Game.carried_weight(), 30.0) and not Game.overloaded() and is_equal_approx(Game.load_pace(), 1.0),
+		"a new company's supplies weigh 30: at the limit, full pace (%.1f)" % Game.carried_weight())
+	_check(is_equal_approx(Supplies.weight({"kind": "grain", "units": 15, "spoils": -1}), 7.5), "a half-empty sack of grain weighs half")
+	_check(is_equal_approx(Supplies.load_pace(33.0, 30.0), 0.9) and is_equal_approx(Supplies.load_pace(100.0, 30.0), Supplies.OVERLOAD_PACE),
+		"10% over the limit, 10% slower; at most half pace")
+	Game.supplies.append(Supplies.entry("smith_kit", Game.day()))
+	_check(Game.overloaded() and is_equal_approx(Game.load_pace(), 0.5) and is_equal_approx(Game.travel_pace(), Game.load_pace()),
+		"overloaded (45 of 30): the march slows (%.2f)" % Game.travel_pace())
+	_check(WorldHUD.supply_count_text("load") == "45/30" and WorldHUD.load_tip().contains("Overloaded"), "the top bar's load and its tooltip")
+	var village: Town = null
+	var city: Town = null
+	for t in w.towns:
+		if t.kind == "village" and village == null:
+			village = t
+		if t.kind == "city" and city == null:
+			city = t
+	if city == null:
+		city = w.towns[0]
+		city.kind = "city"
+	Game.town_rep[village.id] = 0
+	Game.town_rep[city.id] = 0
+	Game.gold = 1000
+	var mule := Game.beast_price(village, "mule")
+	_check(mule > 0 and Game.beast_price(village, "cart") == 0 and Game.beast_price(city, "cart") > 0, "a village sells the mule, a city the cart")
+	_check(Game.buy_beast(village, "mule") and Game.gold == 1000 - mule and Game.beasts == ["mule"] and not Game.buy_beast(village, "mule"),
+		"the mule bought, once")
+	_check(Game.carry_limit() == 2 * Supplies.CARRY_PER_MEMBER + 40 and not Game.overloaded(), "it carries 40 more: no longer overloaded")
+	_check(Game.food_days() == Game.supply_total("food") / 3, "it eats: the days of food count it")
+	var market := MarketView.new(village)
+	_check(market.find_child("BuyBeast_mule", true, false) == null and market.find_child("SellBeast_mule", true, false) != null, "the market sells the beast back, and no second one")
+	market.free()
+	var screen := CompanyScreen.new()
+	var load: Label = screen.find_child("LoadLabel", true, false)
+	_check(load != null and load.text.contains("/ %d" % Game.carry_limit()) and load.text.contains(Supplies.beast_name("mule").to_lower()), "the Company screen shows the load and the mule")
+	screen.free()
+	var food := Game.supply_total("food")
+	Game.food_log = []
+	Game._eat(Game.day() + 1)
+	_check(Game.supply_total("food") == food - 3, "a night: two members and the mule eat 3 units")
+	var d := Game.to_save_dict()
+	Game.beasts = []
+	_check(Game.apply_save_dict(d) and Game.beasts == ["mule"], "the beasts are saved")
+	d.erase("beasts")
+	_check(Game.apply_save_dict(d) and Game.beasts.is_empty(), "an older save has none")
+	Game.gold = 0
+	Game.beasts = ["mule"]
+	_check(Game.sell_beast(village, "mule") and Game.gold == Game.beast_sell_price(village, "mule") and Game.beasts.is_empty(), "the mule sold for half")
+	var lost := {"mule": 0, "cart": 0}
+	Game.rng.seed = 30
+	for i in 200:
+		Game.beasts = ["mule", "cart"]
+		for id in Game.lose_beasts_in_retreat():
+			lost[id] += 1
+	_check(lost["cart"] > 70 and lost["cart"] < 130 and lost["mule"] > 25 and lost["mule"] < 75, "a retreat leaves the cart behind half the time, the mule a quarter (%s of 200)" % str(lost))
+	_check(_logged("In the retreat the company left"), "and the journal says so")
+	Game.world = kept["world"]
+	Game.gold = kept["gold"]
+	Game.supplies = kept["supplies"]
+	Game.town_rep = kept["town"]
+	Game.company = kept["company"]
+	Game.contracts = kept["contracts"]
+	Game.beasts = kept["beasts"]
+	Game.log_lines = kept["log"]
+	Game.food_log = kept["food_log"]
+	Game.flags = kept["flags"]
 
 
 ## A recruit with no traits, so the mood moves by the plain numbers.

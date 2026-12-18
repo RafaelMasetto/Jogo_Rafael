@@ -890,6 +890,17 @@ static func _supplies_line() -> Control:
 		l.tooltip_text = "\n".join(lines)
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(l)
+	# Step 30e: the load against what the company can carry, and its beasts.
+	row.add_child(Supplies.icon("load", 22))
+	var load_text := Loc.t("Load %s / %d") % [Supplies.weight_text(Game.carried_weight()), Game.carry_limit()]
+	if not Game.beasts.is_empty():
+		load_text += " (%s)" % ", ".join(Game.beasts.map(func(id): return Supplies.beast_name(id).to_lower()))
+	var load := UIStyle.label(load_text, 14,
+		UIStyle.BAD if Game.overloaded() else UIStyle.TEXT)
+	load.name = "LoadLabel"
+	load.tooltip_text = WorldHUD.load_tip()
+	load.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(load)
 	return row
 
 

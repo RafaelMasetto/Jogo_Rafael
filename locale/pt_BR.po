@@ -13563,3 +13563,63 @@ msgstr "Sem remédios: a Vida volta na metade da velocidade, e os ferimentos só
 
 msgid "The medicine is used up: wounds heal at half speed, and injuries heal only at an inn or with a surgeon."
 msgstr "Os remédios acabaram: a Vida volta na metade da velocidade, e os ferimentos só saram numa estalagem ou com um cirurgião."
+# Step 30e: carrying
+msgid "Pack mule"
+msgstr "Mula de carga"
+
+msgid "A grey mule with a scarred rump and a wooden pack saddle. Stubborn, sure-footed, and it bites."
+msgstr "Uma mula cinzenta de anca cheia de cicatrizes e uma cangalha de madeira. Teimosa, de passo firme, e morde."
+
+msgid "Cart and horse"
+msgstr "Carroça e cavalo"
+
+msgid "A two-wheeled cart with a canvas cover and an old draught horse: slow to turn, slower to run from a fight."
+msgstr "Uma carroça de duas rodas com cobertura de lona e um velho cavalo de tiro: lenta para virar, mais lenta ainda para fugir de uma luta."
+
+msgid "Carries %d weight; eats %d food a night (it grazes when there is none)."
+msgstr "Carrega %d de peso; come %d de comida por noite (pasta quando não há)."
+
+msgid "It may be left behind when the company retreats from a battle (%d%%)."
+msgstr "Pode ficar para trás quando a companhia recua de uma batalha (%d%%)."
+
+msgid "Weighs %d when full."
+msgstr "Pesa %d quando cheio."
+
+msgid "weight %s"
+msgstr "peso %s"
+
+msgid "In the retreat the company left %s behind."
+msgstr "Na retirada a companhia deixou para trás: %s."
+
+msgid "Worth %d gold; your standing here divides it by %.2f."
+msgstr "Vale %d de ouro; sua reputação aqui o divide por %.2f."
+
+msgid "The market pays half of what it sells it for."
+msgstr "O mercado paga metade do que cobra."
+
+msgid "Load %s / %d"
+msgstr "Carga %s / %d"
+
+msgid "Traveling, overloaded"
+msgstr "Viajando, sobrecarregada"
+
+msgid "Load: the supplies weigh %s; the company can carry %d."
+msgstr "Carga: os suprimentos pesam %s; a companhia pode carregar %d."
+
+msgid "%d for each of the %d members (gear does not count: everyone carries their own)."
+msgstr "%d para cada um dos %d membros (o equipamento não conta: cada um carrega o seu)."
+
+msgid "%s: +%d, eats %d food a night."
+msgstr "%s: +%d, come %d de comida por noite."
+
+msgid "A pack mule (villages and towns) carries %d more, a cart (towns and cities) %d."
+msgstr "Uma mula de carga (aldeias e vilas) carrega %d a mais, uma carroça (vilas e cidades) %d."
+
+msgid "Overloaded: the march is %d%% slower (as much slower as the load is over, at most half pace). Sell or use up supplies, or buy a beast."
+msgstr "Sobrecarregada: a marcha está %d%% mais lenta (tanto mais lenta quanto a carga passa do limite, no máximo metade do passo). Venda ou gaste suprimentos, ou compre um animal."
+
+msgid "Over the limit the march slows: 10% over, 10% slower, at most to half pace."
+msgstr "Acima do limite a marcha fica lenta: 10% acima, 10% mais lenta, no máximo até metade do passo."
+
+msgid "The beasts eat %d units a night after them, counted in the days (they graze when there is none)."
+msgstr "Os animais comem %d unidades por noite depois deles, contadas nos dias (pastam quando não há)."

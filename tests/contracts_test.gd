@@ -1158,6 +1158,7 @@ func _feed() -> void:
 	grain["spoils"] = -1
 	pork["spoils"] = -1
 	Game.supplies = Game.supplies.filter(func(e): return Supplies.type_of(str(e["kind"])) != "food") + [grain, pork]
+	Game.debug_weightless = true  # step 30e: months of food would overload the company and slow it
 	Game.food_log = []
 
 

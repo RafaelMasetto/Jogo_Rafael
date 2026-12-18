@@ -18,34 +18,34 @@ const TYPE_COLORS := {"food": Color(0.86, 0.72, 0.42), "tools": Color(0.68, 0.72
 ## The kinds. "type"; "name" and "desc" (English, translated where shown); "units" a new one holds; "keeps", the days
 ## before it spoils (0: it keeps); "price", what a whole one is worth in gold (the market's stand-in, see price());
 ## "sold_in", the kinds of settlement whose market has it ([] : never sold, it only comes from loot or the land);
-## "regions", if set, the only regions where it is sold.
+## "regions", if set, the only regions where it is sold; "weight", what a whole one weighs (step 30e; less as it empties).
 const KINDS := {
-	"bread": {"type": "food", "name": "Bread and cheese", "units": 10, "keeps": 5, "price": 8,
+	"bread": {"type": "food", "name": "Bread and cheese", "units": 10, "keeps": 5, "price": 8, "weight": 4,
 		"sold_in": ["village", "town"], "desc": "Coarse loaves and a wheel of hard cheese. Cheap and good, but stale in a few days."},
-	"grain": {"type": "food", "name": "Sack of grain", "units": 30, "keeps": 40, "price": 22,
+	"grain": {"type": "food", "name": "Sack of grain", "units": 30, "keeps": 40, "price": 22, "weight": 15,
 		"sold_in": ["village", "castle"], "desc": "Oats and barley for porridge, morning and night. Cheap, plain, and heavy."},
-	"salt_pork": {"type": "food", "name": "Salt pork", "units": 20, "keeps": 60, "price": 22,
+	"salt_pork": {"type": "food", "name": "Salt pork", "units": 20, "keeps": 60, "price": 22, "weight": 10,
 		"sold_in": ["town", "city"], "desc": "A side of pork packed in salt: dear, but it keeps on the march."},
-	"dried_fish": {"type": "food", "name": "Dried fish", "units": 20, "keeps": 60, "price": 18,
+	"dried_fish": {"type": "food", "name": "Dried fish", "units": 20, "keeps": 60, "price": 18, "weight": 6,
 		"sold_in": ["village", "town", "city"], "regions": ["north", "west"],
 		"desc": "Split cod and herring, dried hard on the racks of the northern and western coasts."},
-	"hardtack": {"type": "food", "name": "Hardtack", "units": 25, "keeps": 120, "price": 34,
+	"hardtack": {"type": "food", "name": "Hardtack", "units": 25, "keeps": 120, "price": 34, "weight": 6,
 		"sold_in": ["city", "castle"], "desc": "Ship's biscuit, baked twice: dear and joyless, light, and it keeps for months."},
-	"game": {"type": "food", "name": "Fresh meat", "units": 15, "keeps": 3, "price": 10, "sold_in": [],
+	"game": {"type": "food", "name": "Fresh meat", "units": 15, "keeps": 3, "price": 10, "weight": 10, "sold_in": [],
 		"desc": "Venison, boar or whatever the hunters brought down. Free, and gone bad in three days."},
-	"tool_roll": {"type": "tools", "name": "Tool roll", "units": 10, "keeps": 0, "price": 24,
+	"tool_roll": {"type": "tools", "name": "Tool roll", "units": 10, "keeps": 0, "price": 24, "weight": 5,
 		"sold_in": ["village", "town", "city", "castle"],
 		"desc": "A leather roll of hammers, rivets, awls and waxed thread, for mending gear on the road."},
-	"smith_kit": {"type": "tools", "name": "Smith's kit", "units": 25, "keeps": 0, "price": 52, "sold_in": ["town", "city"],
+	"smith_kit": {"type": "tools", "name": "Smith's kit", "units": 25, "keeps": 0, "price": 52, "weight": 15, "sold_in": ["town", "city"],
 		"desc": "A small anvil, tongs, files, a bag of rivets and plates of spare iron: a smithy on a mule's back."},
-	"scrap_iron": {"type": "tools", "name": "Scrap iron", "units": 5, "keeps": 0, "price": 8, "sold_in": [],
+	"scrap_iron": {"type": "tools", "name": "Scrap iron", "units": 5, "keeps": 0, "price": 8, "weight": 5, "sold_in": [],
 		"desc": "Broken blades, rings of mail and bent rivets from the field: worth something to whoever mends."},
-	"bandages": {"type": "medicine", "name": "Bandages", "units": 10, "keeps": 0, "price": 16,
+	"bandages": {"type": "medicine", "name": "Bandages", "units": 10, "keeps": 0, "price": 16, "weight": 1,
 		"sold_in": ["village", "town", "city"], "desc": "Rolls of boiled linen and a pot of pine pitch for closing cuts."},
-	"herbs": {"type": "medicine", "name": "Herbs and salves", "units": 15, "keeps": 30, "price": 20,
+	"herbs": {"type": "medicine", "name": "Herbs and salves", "units": 15, "keeps": 30, "price": 20, "weight": 2,
 		"sold_in": ["village", "town"], "regions": ["heartlands", "west", "south", "east"],
 		"desc": "Yarrow, comfrey and willow bark, and salves of lard and honey. They lose their strength in a month."},
-	"surgeon_chest": {"type": "medicine", "name": "Surgeon's chest", "units": 30, "keeps": 0, "price": 75,
+	"surgeon_chest": {"type": "medicine", "name": "Surgeon's chest", "units": 30, "keeps": 0, "price": 75, "weight": 8,
 		"sold_in": ["city", "castle"], "desc": "Saws, needles, silk thread, poppy and strong wine in a brass-bound chest."},
 }
 
@@ -101,6 +101,51 @@ const TOOL_POINTS := 10
 const MEDICINE_HEALTH := 10
 const MEDICINE_INJURY_DAYS := 1
 const NO_MEDICINE_PACE := 0.5
+
+## Step 30e: what the company can carry: CARRY_PER_MEMBER for each member, and the beasts' share. Over it, the march
+## slows by as much as it is over (10% over, 10% slower), down to OVERLOAD_PACE at most.
+const CARRY_PER_MEMBER := 15
+const OVERLOAD_PACE := 0.5
+## The beasts: one of each at most. "carry", the weight it adds; "price" (by the settlement's standing, sold for half);
+## "eats", units of food a night (it grazes when there are none); "sold_in", the settlements that sell it; "lost", the
+## chance it is left behind when the company retreats from a battle.
+const BEASTS := {
+	"mule": {"name": "Pack mule", "carry": 40, "price": 90, "eats": 1, "sold_in": ["village", "town"], "lost": 0.25,
+		"desc": "A grey mule with a scarred rump and a wooden pack saddle. Stubborn, sure-footed, and it bites."},
+	"cart": {"name": "Cart and horse", "carry": 120, "price": 220, "eats": 2, "sold_in": ["town", "city"], "lost": 0.5,
+		"desc": "A two-wheeled cart with a canvas cover and an old draught horse: slow to turn, slower to run from a fight."},
+}
+
+
+## Step 30e: what an entry weighs: its kind's weight, by the units left.
+static func weight(e: Dictionary) -> float:
+	var k := kind(str(e["kind"]))
+	return float(k.get("weight", 0)) * int(e["units"]) / maxf(1.0, float(k.get("units", 1)))
+
+
+static func total_weight(entries: Array) -> float:
+	var w := 0.0
+	for e in entries:
+		w += weight(e)
+	return w
+
+
+## The march's pace for a load: 1 up to the limit, then slower by the share over it, down to OVERLOAD_PACE.
+static func load_pace(load: float, limit: float) -> float:
+	if limit <= 0.0:
+		return OVERLOAD_PACE if load > 0.0 else 1.0
+	return clampf(1.0 - maxf(0.0, load - limit) / limit, OVERLOAD_PACE, 1.0)
+
+
+static func beast_name(id: String) -> String:
+	return Loc.t(str(BEASTS.get(id, {}).get("name", id)))
+
+
+## A beast's tooltip: what it is, what it carries, eats and costs.
+static func beast_tip(id: String) -> String:
+	var b: Dictionary = BEASTS[id]
+	return "\n".join([Loc.t(str(b["desc"])), Loc.t("Carries %d weight; eats %d food a night (it grazes when there is none).") % [int(b["carry"]), int(b["eats"])],
+		Loc.t("It may be left behind when the company retreats from a battle (%d%%).") % roundi(float(b["lost"]) * 100.0)])
 
 
 ## The share of the fatigue pool a hungry fighter comes to a battle with.
@@ -224,6 +269,7 @@ static func sell_price(town: Town, e: Dictionary, day: int, standing: float) -> 
 static func entry_text(e: Dictionary, day: int) -> String:
 	var id := str(e["kind"])
 	var text := Loc.t("%s: %d of %d %s") % [kind_name(id), int(e["units"]), int(kind(id)["units"]), type_name(type_of(id)).to_lower()]
+	text += ", " + Loc.t("weight %s") % weight_text(weight(e))
 	var left := days_left(e, day)
 	if left == 0:
 		text += ", " + Loc.t("spoils today")
@@ -232,12 +278,18 @@ static func entry_text(e: Dictionary, day: int) -> String:
 	return text
 
 
+## A weight as shown: whole, or with a tenth when small ("2", "0.4").
+static func weight_text(w: float) -> String:
+	return str(roundi(w)) if w >= 10.0 or is_equal_approx(w, roundf(w)) else "%.1f" % w
+
+
 ## A kind's tooltip: what it is, how many units, how long it keeps, where it is sold.
 static func kind_tip(id: String) -> String:
 	var k := kind(id)
 	var lines: Array = [Loc.t(str(k["desc"]))]
 	lines.append(Loc.t("%d units of %s.") % [int(k["units"]), type_name(str(k["type"])).to_lower()])
 	lines.append(Loc.t("Keeps for %d days, then spoils.") % int(k["keeps"]) if int(k["keeps"]) > 0 else Loc.t("It keeps."))
+	lines.append(Loc.t("Weighs %d when full.") % int(k.get("weight", 0)))
 	if (k["sold_in"] as Array).is_empty():
 		lines.append(Loc.t("Not sold in markets: it comes from the land and from loot."))
 	return "\n".join(lines)
@@ -247,6 +299,8 @@ static func kind_tip(id: String) -> String:
 ## cross for medicine, in the type's colour.
 static func icon(kind_or_type: String, size := 32) -> Control:
 	var type := kind_or_type if TYPES.has(kind_or_type) else type_of(kind_or_type)
+	if kind_or_type == "load" or BEASTS.has(kind_or_type):  # step 30e: the load, the mule and the cart
+		type = "load"
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(size, size)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -271,6 +325,12 @@ static func _draw_icon(c: Control, type: String) -> void:
 			c.draw_colored_polygon(head, col)
 			head.append(head[0])
 			c.draw_polyline(head, dark, 1.2 * s, true)
+		"load":  # a pack frame with a bundle
+			c.draw_rect(Rect2(m + Vector2(-9, -10) * s, Vector2(18, 20) * s), Color(0.7, 0.55, 0.35))
+			c.draw_rect(Rect2(m + Vector2(-9, -10) * s, Vector2(18, 20) * s), dark, false, 1.2 * s)
+			c.draw_line(m + Vector2(-9, -2) * s, m + Vector2(9, -2) * s, dark, 1.5 * s)
+			c.draw_line(m + Vector2(-6, -13) * s, m + Vector2(-6, 12) * s, Color(0.45, 0.32, 0.2), 2.0 * s)
+			c.draw_line(m + Vector2(6, -13) * s, m + Vector2(6, 12) * s, Color(0.45, 0.32, 0.2), 2.0 * s)
 		_:  # a cross on a pale square
 			c.draw_rect(Rect2(m - Vector2(11, 11) * s, Vector2(22, 22) * s), Color(0.92, 0.88, 0.8))
 			c.draw_rect(Rect2(m - Vector2(3, 8) * s, Vector2(6, 16) * s), col.darkened(0.2))
@@ -284,4 +344,7 @@ static func all_texts() -> Array:
 	for id in KINDS:
 		out.append(str(KINDS[id]["name"]))
 		out.append(str(KINDS[id]["desc"]))
+	for id in BEASTS:
+		out.append(str(BEASTS[id]["name"]))
+		out.append(str(BEASTS[id]["desc"]))
 	return out

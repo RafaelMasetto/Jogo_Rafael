@@ -105,6 +105,10 @@ var food_log: Array = []
 var food_warning := 0
 ## Step 30d: the medicine spent but not yet taken out of the supplies (a part of a unit; not saved).
 var medicine_owed := 0.0
+## Step 30e: the company's beasts of burden (Supplies.BEASTS ids: "mule", "cart"; one of each at most).
+var beasts: Array = []
+## Tests only: the supplies weigh nothing (a test that feeds the company for months tests the contracts' paces, not loads).
+var debug_weightless := false
 var gold := 0
 var time_days := 1.25
 ## The company's contracts (see accept_contract), at most MAX_CONTRACTS.
@@ -1328,6 +1332,7 @@ func start_supplies() -> void:
 	food_log = []
 	food_warning = 0
 	medicine_owed = 0.0
+	beasts = []
 	supplies = []
 	for id in Supplies.START:
 		supplies.append(Supplies.entry(id, day()))
@@ -1348,7 +1353,80 @@ func mouths() -> int:
 
 ## How many days the food lasts at one unit a day for each mouth.
 func food_days() -> int:
-	return supply_total("food") / maxi(1, mouths())
+	return supply_total("food") / maxi(1, mouths() + beast_mouths())
+
+
+## Step 30e: the units of food the beasts eat a night (the mule 1, the cart's horse 2).
+func beast_mouths() -> int:
+	var n := 0
+	for id in beasts:
+		n += int(Supplies.BEASTS[id]["eats"])
+	return n
+
+
+## Step 30e: the weight the company can carry: Supplies.CARRY_PER_MEMBER a member, and what the beasts carry.
+func carry_limit() -> int:
+	var n := company.size() * Supplies.CARRY_PER_MEMBER
+	for id in beasts:
+		n += int(Supplies.BEASTS[id]["carry"])
+	return n
+
+
+## Step 30e: what the supplies weigh (gear does not count: everyone carries their own).
+func carried_weight() -> float:
+	return 0.0 if debug_weightless else Supplies.total_weight(supplies)
+
+
+func overloaded() -> bool:
+	return carried_weight() > carry_limit()
+
+
+## Step 30e: the march's pace for the load (1, down to Supplies.OVERLOAD_PACE when far over the limit).
+func load_pace() -> float:
+	return Supplies.load_pace(carried_weight(), carry_limit())
+
+
+## Step 30e: what a beast costs in a settlement (its worth, by the standing), 0 if it is not sold there.
+func beast_price(town: Town, id: String) -> int:
+	if not Supplies.BEASTS.has(id) or not (Supplies.BEASTS[id]["sold_in"] as Array).has(town.kind):
+		return 0
+	return maxi(1, roundi(int(Supplies.BEASTS[id]["price"]) / price_factor(town)))
+
+
+## What a settlement pays for one of the company's beasts: half its worth there.
+func beast_sell_price(town: Town, id: String) -> int:
+	return maxi(1, roundi(int(Supplies.BEASTS.get(id, {"price": 0})["price"]) / price_factor(town) * Supplies.SELL_SHARE))
+
+
+func buy_beast(town: Town, id: String) -> bool:
+	var cost := beast_price(town, id)
+	if cost <= 0 or beasts.has(id) or gold < cost:
+		return false
+	gold -= cost
+	beasts.append(id)
+	add_log(tr("Bought %s for %d gold.") % [Supplies.beast_name(id).to_lower(), cost])
+	return true
+
+
+func sell_beast(town: Town, id: String) -> bool:
+	if not beasts.has(id):
+		return false
+	var price := beast_sell_price(town, id)
+	beasts.erase(id)
+	gold += price
+	add_log(tr("Sold %s for %d gold.") % [Supplies.beast_name(id).to_lower(), price])
+	return true
+
+
+## Step 30e: after a retreat, each beast may be left behind (Supplies.BEASTS' "lost"). Returns the ids lost.
+func lose_beasts_in_retreat() -> Array:
+	var lost: Array = []
+	for id in beasts.duplicate():
+		if rng.randf() < float(Supplies.BEASTS[id]["lost"]):
+			beasts.erase(id)
+			lost.append(id)
+			add_log("[color=#ff8a70]%s[/color]" % tr("In the retreat the company left %s behind.") % Supplies.beast_name(id).to_lower())
+	return lost
 
 
 ## Step 30b: midnight, going into "on_day". Every mouth eats a unit of food: one kind after another, the soonest to spoil
@@ -1383,6 +1461,15 @@ func _eat(on_day: int) -> void:
 			_take_unit(k)
 			eaten[k] = true
 			fed += 1
+	# Step 30e: the beasts eat what is left, whatever it is (they graze when there is none).
+	var fodder := beast_mouths()
+	while fodder > 0:
+		var any := supplies.filter(func(e): return Supplies.type_of(str(e["kind"])) == "food" and int(e["units"]) > 0)
+		if any.is_empty():
+			break
+		any.sort_custom(func(a, b): return _soonest_spoil(str(a["kind"])) < _soonest_spoil(str(b["kind"])))
+		_take_unit(str(any[0]["kind"]))
+		fodder -= 1
 	supplies = supplies.filter(func(e): return int(e["units"]) > 0)
 	food_log.append(eaten.keys())
 	while food_log.size() > Supplies.VARIETY_DAYS:
@@ -2203,7 +2290,7 @@ func travel_pace() -> float:
 	# Step 15e: walking with pilgrims (Events "escort").
 	if Events.find_flag(Events.ESCORT_FLAG) != "":
 		pace = minf(pace, Events.ESCORT_PACE)
-	return pace
+	return pace * load_pace()  # step 30e: an overloaded company is slower still
 
 
 ## What a contract is about, in a few words: the warband, the chief, the lair, the treasure or the captives.
@@ -2991,6 +3078,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 					party.path = []
 			add_log("[color=#e0b060]%s[/color]" % tr("The company retreated from %s.") % party_name)
 			encounter_grace = RETREAT_GRACE
+			lose_beasts_in_retreat()
 	# A contract's target is gone: the warband beaten, or every one of it fell before the company
 	# withdrew; the lair destroyed. A bounty only needs its chief dead, even if the rest got away.
 	if outcome != GameData.Outcome.DEFEAT:
@@ -3120,6 +3208,7 @@ func to_save_dict() -> Dictionary:
 		"supplies": supplies.duplicate(true),  # step 30a (version 51)
 		"food_log": food_log.duplicate(true),  # step 30b (version 52)
 		"food_warning": food_warning,
+		"beasts": beasts.duplicate(),
 	}
 
 
@@ -3265,6 +3354,10 @@ func apply_save_dict(d: Dictionary) -> bool:
 				food_log.append(night.map(func(k): return str(k)).filter(func(k): return Supplies.is_kind(k)))
 	food_warning = clampi(int(d.get("food_warning", 0)), 0, 2)
 	medicine_owed = 0.0
+	beasts = []
+	for id in d.get("beasts", []):  # step 30e (save version 53)
+		if Supplies.BEASTS.has(str(id)) and not beasts.has(str(id)):
+			beasts.append(str(id))
 	for m in company:  # step 18d: a second weapon whose skill is gone (the tree was reworked since) waits in the stash
 		if m.has_two_weapons() and not m.can_hold_second():
 			stash.append(m.unequip("left_hand"))

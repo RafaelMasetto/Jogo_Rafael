@@ -135,6 +135,18 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 	list.add_child(head)
 	var count := 0
 	if buying:
+		# Step 30e: the beasts of burden, one of each at most.
+		for id in Supplies.BEASTS:
+			var cost := Game.beast_price(town, id)
+			if cost <= 0 or Game.beasts.has(id):
+				continue
+			var bb := _supply_row(list, id, Supplies.beast_name(id), Supplies.beast_tip(id), tr("Buy  %d") % cost)
+			bb.name = "BuyBeast_" + id
+			bb.disabled = Game.gold < cost
+			bb.tooltip_text = tr("Worth %d gold; your standing here divides it by %.2f.") % [int(Supplies.BEASTS[id]["price"]), Game.price_factor(town)]
+			bb.pressed.connect(func():
+				Game.buy_beast(town, id)
+				_rebuild())
 		for id in Supplies.sold_at(town, Game.day()):
 			var price := Game.supply_price(town, id)
 			var b := _supply_row(list, id, Supplies.kind_name(id), Supplies.kind_tip(id), tr("Buy  %d") % price)
@@ -149,6 +161,13 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 			var none := tr("No food for sale: the settlement was sacked.") if town.is_sacked(Game.day()) else tr("No supplies for sale here.")
 			list.add_child(UIStyle.label(none, 13, UIStyle.MUTED))
 		return
+	for id in Game.beasts:
+		var sb := _supply_row(list, id, Supplies.beast_name(id), Supplies.beast_tip(id), tr("Sell  %d") % Game.beast_sell_price(town, id))
+		sb.name = "SellBeast_" + str(id)
+		sb.tooltip_text = tr("The market pays half of what it sells it for.")
+		sb.pressed.connect(func():
+			Game.sell_beast(town, id)
+			_rebuild())
 	for i in Game.supplies.size():
 		var e: Dictionary = Game.supplies[i]
 		var id := str(e["kind"])
@@ -159,7 +178,7 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 			Game.sell_supply(town, i)
 			_rebuild())
 		count += 1
-	if count == 0:
+	if count == 0 and Game.beasts.is_empty():
 		list.add_child(UIStyle.label(tr("The company carries no supplies."), 13, UIStyle.MUTED))
 
 

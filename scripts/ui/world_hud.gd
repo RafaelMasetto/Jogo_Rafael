@@ -93,7 +93,7 @@ func update_status() -> void:
 	if map.camping:
 		state = tr("Camped (paused)") if map.paused else tr("Camped, healing")
 	elif moving:
-		state = tr("Paused") if map.paused else tr("Traveling")
+		state = tr("Paused") if map.paused else tr("Traveling, overloaded") if Game.overloaded() else tr("Traveling")  # step 30e
 	_state_label.text = state
 	# Step 21c: the top bar explains itself.
 	_gold_label.tooltip_text = Glossary.tip("gold") + "\n" + tr("Wages: %d gold per day") % Game.total_wages()
@@ -101,9 +101,11 @@ func update_status() -> void:
 	for type in _supply_labels:
 		var l: Label = _supply_labels[type]
 		l.text = supply_count_text(type)
-		l.tooltip_text = supply_tip
-		l.get_parent().tooltip_text = supply_tip
-		l.add_theme_color_override("font_color", UIStyle.BAD if type == "food" and Game.food_days() < Supplies.LOW_DAYS else UIStyle.TEXT)
+		l.tooltip_text = load_tip() if type == "load" else supply_tip
+		if type != "load":
+			l.get_parent().tooltip_text = supply_tip
+		var red := Game.food_days() < Supplies.LOW_DAYS if type == "food" else Game.overloaded() if type == "load" else false
+		l.add_theme_color_override("font_color", UIStyle.BAD if red else UIStyle.TEXT)
 	_time_label.tooltip_text = tr("Time passes only while the company travels or camps: wounds heal and gear mends with it, wages fall due and contracts run out.") + "\n\n" + WorldState.stage_tip(Game.time_days, Game.glory)  # step 23a
 	if map.camping:
 		_state_label.tooltip_text = tr("In camp: time passes, the wounded heal and the gear mends faster than on the road. R breaks camp.")
@@ -1408,10 +1410,18 @@ func _build_top_bar() -> void:
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		supplies.add_child(l)
 		_supply_labels[type] = l
-		if type != Supplies.TYPES[-1]:
-			var gap := Control.new()
-			gap.custom_minimum_size.x = 6
-			supplies.add_child(gap)
+		var gap := Control.new()
+		gap.custom_minimum_size.x = 6
+		supplies.add_child(gap)
+	# Step 30e: the load, red over the limit.
+	var load_icon := Supplies.icon("load", 22)
+	load_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	supplies.add_child(load_icon)
+	var load := UIStyle.label("", 15)
+	load.name = "Supply_load"
+	load.mouse_filter = Control.MOUSE_FILTER_PASS
+	supplies.add_child(load)
+	_supply_labels["load"] = load
 	row.add_child(supplies)
 	row.add_child(VSeparator.new())
 	_time_label = UIStyle.label("", 16)
@@ -1439,7 +1449,25 @@ func _build_top_bar() -> void:
 
 ## Step 30a: a counter of the top bar, beside its icon: the food in days ("10 d"), the tools and the medicine in units.
 static func supply_count_text(type: String) -> String:
+	if type == "load":
+		return "%s/%d" % [Supplies.weight_text(Game.carried_weight()), Game.carry_limit()]
 	return Loc.t("%d d") % Game.food_days() if type == "food" else str(Game.supply_total(type))
+
+
+## Step 30e: the load's tooltip: what is carried against the limit, where the limit comes from, and the pace.
+static func load_tip() -> String:
+	var lines: Array = [Loc.t("Load: the supplies weigh %s; the company can carry %d.") % [Supplies.weight_text(Game.carried_weight()), Game.carry_limit()]]
+	lines.append(Loc.t("%d for each of the %d members (gear does not count: everyone carries their own).") % [Supplies.CARRY_PER_MEMBER, Game.company.size()])
+	for id in Game.beasts:
+		lines.append(Loc.t("%s: +%d, eats %d food a night.") % [Supplies.beast_name(id), int(Supplies.BEASTS[id]["carry"]), int(Supplies.BEASTS[id]["eats"])])
+	if Game.beasts.is_empty():
+		lines.append(Loc.t("A pack mule (villages and towns) carries %d more, a cart (towns and cities) %d.") % [
+			int(Supplies.BEASTS["mule"]["carry"]), int(Supplies.BEASTS["cart"]["carry"])])
+	if Game.overloaded():
+		lines.append(Loc.t("Overloaded: the march is %d%% slower (as much slower as the load is over, at most half pace). Sell or use up supplies, or buy a beast.") % roundi((1.0 - Game.load_pace()) * 100.0))
+	else:
+		lines.append(Loc.t("Over the limit the march slows: 10% over, 10% slower, at most to half pace."))
+	return "\n".join(lines)
 
 
 ## What the counters are: each supply's units and what it means, and where they come from (step 21's rule).
@@ -1452,6 +1480,8 @@ static func supplies_tip() -> String:
 	lines.append(Loc.t("Markets sell them; what the company carries is listed with the stash on the Company screen."))
 	# Step 30b: the meals.
 	lines.append(Loc.t("Each midnight everyone eats a unit, the food that spoils soonest first, a different kind each where it can."))
+	if Game.beast_mouths() > 0:
+		lines.append(Loc.t("The beasts eat %d units a night after them, counted in the days (they graze when there is none).") % Game.beast_mouths())
 	var kinds := Game.food_kinds_lately()
 	if kinds > 0:
 		lines.append(Loc.t("Kinds of food in the last %d nights: %d, mood %+d each night (one kind lowers it, three or more raise it).") % [

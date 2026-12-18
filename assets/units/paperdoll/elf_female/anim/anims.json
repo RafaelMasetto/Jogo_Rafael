@@ -219,5 +219,17 @@
 		"gemini": true,
 		"hold": 4,
 		"twelve": true
+	},
+	"axe_chop": {
+		"frames": 12,
+		"time": 0.035,
+		"gemini": true,
+		"twelve": true
+	},
+	"axe_hook": {
+		"frames": 12,
+		"time": 0.035,
+		"gemini": true,
+		"twelve": true
 	}
 }

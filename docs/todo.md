@@ -7,6 +7,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
+- **Planned with the owner (2026-12-18): step 33**, weapon grades and warbands by step (at the end of this list): five
+  grades (Common, Quality, Professional, Masterwork, Named), a path through them for every weapon type, one hand and two,
+  cleavers and flails their own types, thrown weapons on three; then armor of every kind, shields and accessories the same
+  way; then each people's warbands by step (bandits: thugs, raiders, outlaws...), no more random gear upgrades; orcs with
+  no bows, crossbows or daggers. The paths and parts are a draft; **next: 33a**, the grades on the existing weapons.
+
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
   and late market weapons hold and show their own picture. **Every weapon is now at the figures' scale** (the owner): the
@@ -3159,3 +3165,71 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     makes and lacks; trade between settlements (caravans already travel: the escort and caravan contracts); the prices of
     supplies and gear from them, replacing step 30's stand-in (`Game.supply_price`). Not designed yet: to plan with the
     owner.
+33. **Weapon grades and warbands by step** (the owner, 2026-12-18). Every weapon people make sits on a **path** of its own,
+    a weapon at each of **five grades**: **Common, Quality, Professional, Masterwork, Named**. Every weapon type has a path
+    for one hand and one for two hands where both make sense; the **cleaver** and the **flail** are types of their own, with
+    their own paths (no longer an axe and a blunt weapon's side choices). **Thrown weapons** have **three grades** (Common,
+    Quality, Professional), besides the peoples' own thrown weapons found on the field. Enemies no longer get better
+    weapons at random as their warbands grow (`Combatant.upgrade_gear`, `Battle.GEAR_UPGRADE_CHANCE`): each people has
+    **warbands by step** instead, each step its own kind of fighters carrying that step's gear (the bandits, for one:
+    lowly thugs first, raiders in the middle, professional outlaws after, maybe something stronger last; the orcs, goblins
+    and undead the same way). **Peoples keep to their own weapons**: goblins never use mauls; **orcs never use daggers,
+    crossbows or bows** (their bows and archers go); the undead keep their full range until their lore is decided.
+    The paths (names are a draft; **new** is a weapon to make, the rest exist):
+
+    | Path | Common | Quality | Professional | Masterwork | Named |
+    |---|---|---|---|---|---|
+    | Sword, one hand | Sword | **Arming sword** | Broadsword | Knight's sword | Mercy of Saint Ilse |
+    | Sword, two hands | **Longsword** | **Bastard sword** | Greatsword | **Zweihander** | **new** |
+    | Spear, one hand | Spear | **Boar spear** | **Winged spear** | **Ox-tongue spear** | **new** |
+    | Spear, two hands | **Pitchfork** | War spear | **Halberd** | Partisan | The Long Answer |
+    | Axe, one hand | Axe | **Horseman's axe** | Battle axe | **Captain's axe** | **new** |
+    | Axe, two hands | Woodcutter's axe | War axe | **Broad axe** | Dane axe | **new** |
+    | Cleaver, one hand | Cleaver | **Chopper** | **Falchion** | **Grand messer** | **new** |
+    | Cleaver, two hands | **Billhook** | **War bill** | **Voulge** | **Glaive** | **new** |
+    | Blunt, one hand | Club | War hammer | **War mace** | Morning star | **new** |
+    | Blunt, two hands | Mallet | War maul | **Great hammer** | Knight's maul | **new** |
+    | Flail, one hand | **Ball and chain** | Flail | **Spiked flail** | **Twin flail** | **new** |
+    | Flail, two hands | **Threshing flail** | **War flail** | **Great flail** | **Knight's flail** | **new** |
+    | Dagger | Dagger | **Seax** | **Stiletto** | Rondel dagger | The Last Word |
+    | Bow | Bow | **Hunting bow** | Longbow | War bow | Heron's Neck |
+    | Crossbow | **Light crossbow** | Crossbow | **Heavy crossbow** | Arbalest | The Magistrate |
+    | Javelin (thrown) | Javelin | **Barbed javelin** | **Angon** | | |
+    | Throwing axe (thrown) | Throwing axe | **Francisca** | **Hurlbat** | | |
+
+    The rules (a draft): prices in bands, Common up to 90, Quality 110 to 200, Professional 250 to 400, Masterwork 450 to
+    750, Named 1100 and up (the war spear, war axe and war maul come down to about 200; the battle axe from Masterwork to
+    Professional, no longer late); each grade up about 2 more average damage, or 5 to hit, or a point of pierce, each path
+    keeping its own trait (reach, splitting shields, pierce); villages sell Common, towns up to Professional, cities and
+    castles favour the dearer, Masterwork as now (late), Named never; the grade named in every item's tooltip and line;
+    `UPGRADES` follows the paths (the next grade), still used by `--company-gear`. The Toll-taker stays the orcs' and the
+    Bell of the Barrow the undead's (a chief carries only their own people's named piece), so the human paths have Named
+    pieces of their own. The peoples' own lines keep four grades each (Common to Masterwork) and their own named pieces.
+    **Armor of every kind, shields and accessories the same way** (the owner, 2026-12-18): the same five grades, a clear
+    path through them. A draft of the paths, to settle in 33d (existing pieces where they fit; the gaps to fill with new
+    ones): **body armor**, a path for each weight: light (padded gambeson, leather cuirass, boiled leather jack, a new
+    Masterwork, a new Named), medium (a new Common, scale coat, chainmail, riveted mail, The Gilded Hauberk), heavy (a new
+    Common, coat of plates, plate cuirass, Knight's plate, The Iron Saint); the thick tunic stays below Common, as clothes;
+    **helmets**, open (hood, iron helmet, kettle hat, ...) and closed (... closed helmet, great helm, the Crown-helm of
+    Hrafn), to sort; **legs** (leather leggings, a new Quality, mail chausses, plate greaves, a new Named) and **feet**
+    (hobnailed boots, two new, sabatons, a new Named); **shields** by kind: the buckler, the round shield (wooden shield,
+    reinforced shield, ...), the heater, the tower shield (... The Doorward); **accessories** by kind: the amulet (Resolve:
+    bone amulet, ..., the Tusk of the First Chief is the orcs'), the ring (Initiative: silver ring, ..., the Ring of the
+    Drowned Queen), the medallion (both: bronze medallion, ...). The peoples' own armor and shields keep their four grades.
+    Each step of a warband wears its grade too (33f).
+    Parts (a draft):
+    - **33a.** The grades in the game: a `"grade"` on every weapon, shown (tooltips, market, Company screen, both
+      languages); the existing weapons sorted onto their paths and priced into the bands; the cleaver and the flail their
+      own types; the markets by grade; `UPGRADES` along the paths; tests, README;
+    - **33b.** The new weapons (43, ten of them Named, and the four new thrown ones), their numbers, pictures borrowed
+      (recoloured) until painted, their clips borrowed from the nearest way of fighting;
+    - **33c.** Their pictures: Gemini weapon sheets (`art_source/gemini/weapons_prompts.md`, sheet D on), for the owner to
+      paint;
+    - **33d.** Armor, shields and accessories: their paths settled with the owner, the grade on each, the existing ones
+      sorted and priced, the markets by grade (as 33a);
+    - **33e.** The new armor, shields and accessories, art borrowed (recoloured), then their Gemini and PixelLab art (the
+      paper-doll layers are PixelLab and the figures' sheets Gemini, as the rules say);
+    - **33f.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
+      carry and wear), the random gear upgrade taken out, the orcs' bows and archers taken out (old saves: their bows map
+      to a thrown weapon or are sold), the late gear on the late steps' fighters;
+    - **33g.** Balance runs of every people by strength against young and late companies.

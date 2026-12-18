@@ -1646,7 +1646,7 @@ tools/make_mannequin.gd       turns a 12-frame bare sheet into a flat green mann
                               painted over the mannequin (it sees the green) by colour instead of by its difference
                               ; it reads a sheet saved as PNG, JPEG or WebP, whatever its name, and of two sheets with one name (a .png and a .jpeg) bakes the newer and says so;
                               a weapon painted on past its row's top into the row above (a greatsword held straight up) is followed
-                              across the edge, up to a quarter of a cell; a weapon or shield frame left (nearly) empty is named, to paint again;
+                              across the edge, up to a quarter of a cell, and one flung out past its frame's right edge (a flail's ball at full reach) up to a third of a cell, every 12-frame clip keeping 32 pixels on each side of the canvas for it (anims.json "side"); a weapon or shield frame left (nearly) empty is named, to paint again;
                               the 12-frame sheets (in <set>/12/<folder>/: 6 by 4, two clips of 12 frames, SHEETS_12 in the tool,
                               art_source/gemini/figures_12frame_plan.md) bake the same way, at about half the frame time;
                               the big weapons' sheets (greatsword, great axe, maul, spears, polearms) hold one clip in 6 by 2

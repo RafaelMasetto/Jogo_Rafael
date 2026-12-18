@@ -167,7 +167,8 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	_rows = clips.size() * 2 if twelve else ROWS
 	_per_clip = FRAMES_12 if twelve else COLS
 	_above = ABOVE_12 if twelve and clips.size() == 1 else 0
-	_side = SIDE_12 if _above > 0 else 0
+	# Every 12-frame clip keeps room on each side: a flail's ball flung out at full reach left the 76-pixel canvas too.
+	_side = SIDE_12 if twelve else 0
 	var src := ProjectSettings.globalize_path(SOURCE).path_join(set_id).path_join(sheet)
 	var set_dir := ProjectSettings.globalize_path(OUT).path_join(set_id)
 	var rest := _load(set_dir.path_join("bare.png"))
@@ -245,6 +246,10 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 			_fill_enclosed(layer, dressed, MAX_HOLE)
 		elif kind.begins_with("hair-"):
 			_fill_enclosed(layer, dressed, MAX_HOLE_HAIR)  # silver or pale hair over pale skin: pinholes, not the face
+		# A held thing flung out past its cell's right edge, over the white beside the next frame (the flail's ball at full
+		# reach, 2026-12-18), is followed across the edge before each cell keeps its main parts, so the next frame does not
+		# keep a stray piece of it.
+		var side_reach: Array = reaches(layer, cell, _cols, _rows) if held and twelve else []
 		_keep_main_parts(layer, cell)
 		var cells: Array = []
 		var bodies: Array = []
@@ -253,16 +258,21 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		# (A one-clip sheet's tall cells leave the blade room in its own cell: nothing to follow.)
 		var reach: Array = _overhangs(layer, cell) if held and _above == 0 else []
 		for k in _cols * _rows:
-			if reach.is_empty():
+			var up := 0 if reach.is_empty() else _overhang(cell)
+			var right := 0 if side_reach.is_empty() else reach_width(cell)
+			if up == 0 and right == 0:
 				cells.append(layer.get_region(_cell_rect(k, cell)))
 				bodies.append(body_rects[k])
 				continue
-			var tall := Image.create(cell.x, cell.y + _overhang(cell), false, Image.FORMAT_RGBA8)
-			tall.blit_rect(reach[k], Rect2i(Vector2i.ZERO, (reach[k] as Image).get_size()), Vector2i.ZERO)
-			tall.blit_rect(layer, _cell_rect(k, cell), Vector2i(0, _overhang(cell)))
-			cells.append(tall)
+			var big := Image.create(cell.x + right, cell.y + up, false, Image.FORMAT_RGBA8)
+			if up > 0:
+				big.blit_rect(reach[k], Rect2i(Vector2i.ZERO, (reach[k] as Image).get_size()), Vector2i.ZERO)
+			big.blit_rect(layer, _cell_rect(k, cell), Vector2i(0, up))
+			if right > 0:
+				big.blit_rect(side_reach[k], Rect2i(Vector2i.ZERO, (side_reach[k] as Image).get_size()), Vector2i(cell.x, up))
+			cells.append(big)
 			var body: Rect2i = body_rects[k]
-			bodies.append(Rect2i(body.position + Vector2i(0, _overhang(cell)), body.size))
+			bodies.append(Rect2i(body.position + Vector2i(0, up), body.size))
 		layers += _write(set_dir, clips, name, cells, bodies, anchors, scale, cell, rest.get_size(), stand)
 	# The clips in the set's manifest, beside PixelLab's.
 	var path := set_dir.path_join("anim").path_join("anims.json")
@@ -279,6 +289,7 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 			entry["twelve"] = true
 		if _above > 0:
 			entry["above"] = _above
+		if _side > 0:
 			entry["side"] = _side
 		manifest[clips[r]] = entry
 	var out := FileAccess.open(path, FileAccess.WRITE)
@@ -339,6 +350,50 @@ func _write(set_dir: String, clips: Array, name: String, cells: Array, bodies: A
 ## doubled around the figure as it was painted.
 static func work_width(one_clip: bool) -> int:
 	return SHEET_WIDTH * (2 if one_clip else 1)
+
+
+## How far a held thing may reach past its cell's right edge, over the white beside the next frame: a third of a cell.
+static func reach_width(cell: Vector2i) -> int:
+	return cell.x / 3
+
+
+## Per cell, what of a held thing's layer crosses its right edge into the next cell (an image each_width wide, its
+## left column against the cell's right edge): only the pixels joined to the cell's own across the edge. They are taken
+## out of layer, so the next frame does not keep them. The last column has nothing beside it: empty images.
+static func reaches(layer: Image, cell: Vector2i, cols: int, rows: int) -> Array:
+	var rw := reach_width(cell)
+	var out: Array = []
+	var taken: Array = []
+	for k in cols * rows:
+		var img := Image.create(rw, cell.y, false, Image.FORMAT_RGBA8)
+		out.append(img)
+		if k % cols == cols - 1:
+			continue
+		var x1 := (k % cols + 1) * cell.x
+		var y0 := (k / cols) * cell.y
+		var seen := {}
+		var todo: Array = []
+		for y in range(y0, y0 + cell.y):
+			if layer.get_pixel(x1 - 1, y).a <= 0.1:
+				continue
+			for dy in [-1, 0, 1]:
+				var p := Vector2i(x1, y + dy)
+				if p.y >= y0 and p.y < y0 + cell.y and not seen.has(p) and layer.get_pixelv(p).a > 0.1:
+					seen[p] = true
+					todo.append(p)
+		while not todo.is_empty():
+			var p: Vector2i = todo.pop_back()
+			img.set_pixel(p.x - x1, p.y - y0, layer.get_pixelv(p))
+			taken.append(p)
+			for dy in [-1, 0, 1]:
+				for dx in [-1, 0, 1]:
+					var q: Vector2i = p + Vector2i(dx, dy)
+					if q.x >= x1 and q.x < x1 + rw and q.y >= y0 and q.y < y0 + cell.y and not seen.has(q) and layer.get_pixelv(q).a > 0.1:
+						seen[q] = true
+						todo.append(q)
+	for p in taken:
+		layer.set_pixelv(p, Color(0, 0, 0, 0))
+	return out
 
 
 ## How far a weapon may reach up into the row above: a quarter of a cell.

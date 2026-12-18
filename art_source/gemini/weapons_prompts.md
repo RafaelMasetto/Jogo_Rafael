@@ -169,6 +169,51 @@ the_long_answer:48 herons_neck:42 bell_of_the_barrow:23:1.15 the_last_word:15 th
 >    scales; brass fittings and a brass trigger; the string drawn back. Neat, precise, expensive, a judge's weapon, not a
 >    soldier's.
 
+## Sheet C: the orc mauls (four; the first is the maul the figures swing)
+
+Written 2026-12-18 for the 12-frame sheets' maul (the plan's sheet 12, `figures_12frame_plan.md`): the four two-handed
+orc maces of `GameData.WEAPONS` (the orc maul, the iron-shod maul, the ram's-head maul, the Gatebreaker) all borrow the war
+axe's picture and frames today. Each gets its own picture here; **the first, the orc maul, is also the maul every figure
+swings** (the art `maul`: `assets/units/weapons/maul.png` and `art_source/gemini/figures/refs/maul.png`, the others tinted
+from it as today). One row, on green, after sheet A (attach it, as the style). Cut with `--rows=1 --keep-tilt=orc_rams_head_maul
+... orc_maul:40 orc_iron_maul:40 orc_rams_head_maul:41 orc_gatebreaker:43` (a two-handed maul as long as a two-handed axe).
+A maul's head is a block set crossways on the haft's top, its two ends the striking faces: the head is wider than it is
+tall, standing out to both sides of the haft, unlike an axe's bit on one side.
+
+> Create an image, 16:9, on a flat pure chroma green background (#00FF00, the same green everywhere): a game sprite sheet of
+> four great two-handed orc mauls in one row, in crisp pixel art with a dark outline, in exactly the style of the attached
+> sheet (the same chunky pixel art, the same upright pose, the same outline and palette), each maul standing perfectly
+> straight up, seen flat from the side, the butt of the haft at the bottom and the head at the top, alone with clear green
+> space all round it, none touching another, all four about the same height, each as tall as a man to his shoulder. Each
+> head is a heavy block set CROSSWAYS on the top of the haft, standing out to BOTH sides of it, wider than it is tall, its
+> two ends the flat striking faces: never an axe's blade on one side, never a ball. Orc work: brutal, heavy, crude, dark
+> iron and dark wood, never elegant. No hands, no shadows, no ground, no text, no numbers, no grid lines. Four mauls, each
+> unlike the others:
+>
+> 1. The orc maul, the plainest: a long straight haft of pale ash, scarred and greasy, wrapped at its bottom in a strip of
+>    grubby brown leather tied off with cord; at its top, crossways, a stump of dark knotted hardwood the size of a man's
+>    head, roughly round in section, its two ends sawn flat and split with old cracks, bound near each end by a rough band of
+>    black iron hammered tight and nailed through with three square nails. Plain, ugly, honest: the club of a strong arm.
+> 2. The iron-shod maul: a haft of dark brown ash with two long iron straps riveted down its upper third; at its top,
+>    crossways, a block of black iron the size of a head, square in section, its edges bevelled, its two ends flat striking
+>    faces worn bright and pitted from use; a thick iron collar where the haft goes through the block. Squarer, darker and
+>    heavier than the first; all iron at the head.
+> 3. The ram's-head maul: a haft of black-stained wood wound in a spiral with thick dark leather; at its top a head cast in
+>    dull dark bronze in the shape of a ram's skull seen from the side, its broad brow the striking face on the RIGHT end and
+>    the back of the skull the other face on the LEFT, a great ridged horn curling round and down on each side of the skull,
+>    the empty eye socket a deep black hole, the bronze green-black in the hollows. Unmistakably a skull.
+> 4. The Gatebreaker, a warchief's maul: the longest and heaviest of the four, its haft thick and black, banded every hand's
+>    width with a ring of dull gold; at its top, crossways, a huge iron cylinder like the head of a battering ram, as wide as
+>    a man's shoulders, studded all round with rows of square rivets, its two flat ends ringed with gilded bands, a short
+>    thick chain hanging from its middle with three big yellowed teeth threaded on it. Grand, gilded, brutal: a weapon that
+>    broke a castle's gate.
+
+**When it is cut**: Claude copies the orc maul's picture to `assets/units/weapons/maul.png` and to
+`art_source/gemini/figures/refs/maul.png`, gives the four mauls `"art": "maul"` (each keeping its tint) and their own
+`"picture"`, and then the figures' maul sheets (`figures_12_elf_female.md`, sheets 9a and 9b) can be painted. Before switching the art, Claude checks what the sets
+without maul frames (every set but the elf woman's, for now) would play with it (`Paperdoll.attack_clips` falls back clip
+by clip), and keeps the war axe's art for them if they would lose their swing.
+
 ## Later sheets (written once sheet A is approved)
 
 - **The orcs' lines** (about 30: hewers, clubs, great cleavers, great axes, mauls, horn bows, cleavers, hammers), in sheets

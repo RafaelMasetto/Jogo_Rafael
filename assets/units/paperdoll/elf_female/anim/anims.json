@@ -293,11 +293,25 @@
 		"side": 32.0
 	},
 	"greataxe_roundhouse": {
-		"frames": 12,
+		"frames": 12.0,
 		"time": 0.05,
 		"gemini": true,
 		"twelve": true,
-		"above": 32,
+		"above": 32.0,
+		"side": 32.0
+	},
+	"flail_bash": {
+		"frames": 12,
+		"time": 0.035,
+		"gemini": true,
+		"twelve": true,
+		"side": 32
+	},
+	"flail_daze": {
+		"frames": 12,
+		"time": 0.035,
+		"gemini": true,
+		"twelve": true,
 		"side": 32
 	}
 }

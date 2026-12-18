@@ -1241,6 +1241,16 @@ func _test_art() -> void:
 		"a big weapon's bare sheet doubles round its figures: each at the bottom of its cell, to the side it is told")
 	_check(load("res://tools/make_tall_sheet.gd").spread(painted, "LCCCCCCCCCCX") == null, "only L, C or R places a frame")
 	var bake: GDScript = load("res://tools/import_figure_actions.gd")
+	# A flail's ball flung past its cell's right edge (2026-12-18): followed into the frame it belongs to, taken out of
+	# the next one, which keeps its own things.
+	var flung := Image.create(12, 4, false, Image.FORMAT_RGBA8)
+	for x in range(3, 8):
+		flung.set_pixel(x, 1, Color.WHITE)  # frame 1's chain, out past x = 6 into frame 2's cell
+	flung.set_pixel(10, 3, Color.RED)  # frame 2's own thing, not joined to it
+	var beyond: Array = bake.reaches(flung, Vector2i(6, 4), 2, 1)
+	_check((beyond[0] as Image).get_pixel(0, 1).a > 0.5 and (beyond[0] as Image).get_pixel(1, 1).a > 0.5
+		and flung.get_pixel(6, 1).a == 0.0 and flung.get_pixel(10, 3) == Color.RED and flung.get_pixel(5, 1).a > 0.5,
+		"a weapon flung past its frame's right edge is followed into its frame, the next frame's own things kept")
 	_check(bake.work_width(true) == 2 * bake.work_width(false),
 		"a one-clip sheet is cut twice as wide, its figure the size the cutting was tuned on")
 	_check(Paperdoll.DEATH_CLIPS == ["die", "death"], "the death tries the 12-frame fall first")

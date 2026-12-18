@@ -1,7 +1,7 @@
 class_name OptionsView
 extends VBoxContainer
 ## The options, used in the main menu and in the pause menu: the language, and how the game fills the
-## screen (window mode, window size, interface size; see DisplaySettings).
+## screen (window mode, window size, interface size; see DisplaySettings), battles, and the negotiator's AI (step 28d).
 
 signal language_chosen(code: String)
 signal closed
@@ -87,10 +87,69 @@ func _build() -> void:
 	# The hint rides in the label: the main menu's window does not scroll, and a note line would not fit at 720.
 	add_child(_choice_row(tr("Animation speed (hold Space to hurry the enemies)"), speeds, 3, tr("How fast the figures move and strike in battle. Holding Space hurries the enemies' turns too.")))
 
+	_add_negotiator()
+
 	var back := UIStyle.button(tr("Back  [Esc]"), 200)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(func(): closed.emit())
 	add_child(back)
+
+
+## Step 28d: the negotiator's AI: its switch, and where it stands (not in this build, the model to download, downloading,
+## ready), with the download's button.
+func _add_negotiator() -> void:
+	var ai: NegotiatorAI = Game.ai
+	if ai == null:
+		return
+	add_child(HSeparator.new())
+	var status := ai.status()
+	var can := status != "no_plugin" and status != "no_model" and status != "downloading"
+	var tip := tr("A small AI on this PC reads what you say at the negotiation table and speaks for the contract giver, in your language. The game still decides the gold and the terms by its own rules. Off: the table reads your words by itself and the giver answers in written lines.")
+	add_child(_choice_row(tr("Negotiator's AI"), [
+		[tr("Off: written lines"), not NegotiatorAI.enabled or not can, true, func(): NegotiatorAI.set_enabled(false)],
+		[tr("On: the AI speaks"), NegotiatorAI.enabled and can, can, func(): NegotiatorAI.set_enabled(true)],
+	], 2, tip))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	add_child(row)
+	var text := ""
+	match status:
+		"no_plugin":
+			text = tr("Not in this build of the game (its AI library is missing).")
+		"no_model":
+			text = tr("Its model is not on this PC yet: a download of 2.5 GB.") if ai.download_state != "failed" \
+				else tr("The download failed: %s.") % ai.last_error
+		"downloading":
+			text = tr("Checking the download...") if ai.download_state == "checking" \
+				else tr("Downloading the model: %d%%") % roundi(ai.progress() * 100.0)
+		"failed":
+			text = tr("The AI could not start (%s): the written lines answer.") % ai.last_error
+		_:
+			text = tr("Gemma 3 4B, on this PC. A round takes a few seconds on a graphics card, up to half a minute without one.")
+	var note := _note(text)
+	note.tooltip_text = tip
+	note.mouse_filter = Control.MOUSE_FILTER_PASS
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(note)
+	if status == "no_model":
+		var fetch := UIStyle.small_button(tr("Download (2.5 GB)"), 160, 14)
+		fetch.tooltip_text = tr("Downloads the model (Gemma 3 4B, from Hugging Face) into the game's own folder, checked once it is in. It takes a while; you can keep playing.")
+		fetch.pressed.connect(func():
+			ai.download_model()
+			_queue_build())
+		row.add_child(fetch)
+	elif status == "downloading" and ai.download_state == "downloading":
+		var stop := UIStyle.small_button(tr("Cancel"), 100, 14)
+		stop.tooltip_text = tr("Stops the download; what came so far is thrown away.")
+		stop.pressed.connect(func():
+			ai.cancel_download()
+			_queue_build())
+		row.add_child(stop)
+	if status == "downloading" and is_inside_tree():
+		get_tree().create_timer(0.5).timeout.connect(func():
+			if is_inside_tree():
+				_queue_build())
 
 
 func _heading(text: String) -> Label:

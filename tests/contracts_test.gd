@@ -71,6 +71,7 @@ func _ready() -> void:
 	_test_deal_labels()
 	_test_deal_rules()
 	_test_deal_game()
+	await _test_negotiator_ai()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -3205,6 +3206,54 @@ func _test_deal_game() -> void:
 	_check(hud.find_child("SignaturePad", true, false) != null, "Accept these terms goes to the signing")
 	hud.close_modal()
 	map.queue_free()
+
+
+## Step 28d: the negotiator's AI, without the model (the suites run offline): what it is told, how its answers are
+## checked, the fallback when it is off or missing, and Options. The real model: tests/negotiator_ai_try.tscn.
+func _test_negotiator_ai() -> void:
+	var was := NegotiatorAI.enabled
+	# The reader's answer: only known tags and terms, the old spelling with a hyphen too; anything else is nothing.
+	_check(NegotiatorAI.parse_labels("{\"about\": \"x\", \"tags\": [\"danger\", \"none\", \"bogus\"], \"terms\": [\"more-pay\", \"advance\"]}") ==
+		{"tags": ["danger"], "terms": ["more_pay", "advance"]}, "the reader's JSON, cleaned")
+	_check(NegotiatorAI.parse_labels("I think he is threatening you") == {}, "an answer that is not the JSON is nothing (the keywords take over)")
+	_check(NegotiatorAI.parse_labels("<think>hm</think>{\"about\": \"\", \"tags\": [], \"terms\": []}") == {"tags": [], "terms": []}, "thinking is stripped")
+	# The voice's answer: the gold filled in by the game, never a number of its own.
+	Loc.set_language("en", false)
+	_check(NegotiatorAI.clean_reply("\"Fine. {offer}, and not a coin more\"", 230) == "\"Fine. 230 gold, and not a coin more.\"", "the voice's words, the gold filled in, a full stop")
+	_check(NegotiatorAI.clean_reply("They *eat* men. {offer}!", 230) == "\"They eat men. 230 gold!\"", "emphasis keeps its word")
+	_check(NegotiatorAI.clean_reply("Fine, 300 crowns.", 230) == "", "a reply without {offer} is not shown")
+	_check(NegotiatorAI.clean_reply("{offer}, or 300 if you insist.", 230) == "", "a reply with a number of its own is not shown")
+	# What the voice is told.
+	var town := _start(2807)
+	var g := {"name": "Ida", "female": true, "role": Givers.ROLES_BY_KIND[town.kind][0], "personality": "stingy"}
+	var offer: Dictionary = town.contract_offers[0]
+	var en := NegotiatorAI.persona_prompt(g, town, offer, "en")
+	_check(en.contains("Ida") and en.contains("a woman") and en.contains(town.display_name) and en.contains(str(Givers.PERSONALITIES["stingy"]["desc"]))
+		and en.contains("{offer}") and en.contains("Answer in English"), "the voice knows who it is, where, how, and to write {offer}")
+	_check(NegotiatorAI.persona_prompt(g, town, offer, "pt").contains("Brazilian Portuguese"), "... and to answer in Portuguese")
+	var told := NegotiatorAI.round_prompt("We want more.", {"key": "raise", "granted": ["advance"], "refused": ["more_days"], "lines": ["loot"]}, {}, "en")
+	_check(told.contains("We want more.") and told.contains("raise your offer to {offer}") and told.contains("a third of it now")
+		and told.contains("refuse to give more time") and told.contains("loot"), "each round, it is told what the rules decided: %s" % told)
+	# Off (or missing), the table is the keyword table, the same numbers.
+	NegotiatorAI.enabled = false
+	_check(not Game.ai.in_use(), "off, the AI is not used")
+	var index := -1
+	for i in town.contract_offers.size():
+		if Game.accept_refusal(town.contract_offers[i]) == "":
+			index = i
+			break
+	var r: Dictionary = await Game.negotiate_with_ai(town, index, "They are deadly and many, a third up front.")
+	_check(not r.is_empty() and not r["ai_read"] and not r["ai_voice"] and not r.has("reply_text"), "off: the keyword labeller and the written lines (%s)" % str(r))
+	_check(Game.ai.status() in ["off", "no_plugin", "no_model"], "Options says why it is not in use (%s)" % Game.ai.status())
+	_check(NegotiatorAI.has_plugin() == ClassDB.class_exists("NobodyWhoModel"), "the plugin is found by its classes, if it is there")
+	# Options shows the switch, with its words.
+	var view := OptionsView.new()
+	add_child(view)
+	_check(_has_text(view, tr("Negotiator's AI")) and _find_button(view, tr("Off: written lines")) != null, "Options has the negotiator's AI")
+	var on := _find_button(view, tr("On: the AI speaks"))
+	_check(on != null and on.disabled == (Game.ai.status() in ["no_plugin", "no_model", "downloading"]), "On is greyed out while the AI cannot run")
+	view.free()
+	NegotiatorAI.enabled = was
 
 
 ## Step 24a: the interface's own look: carved-wood windows, buttons that stand and sink, a title plate on every

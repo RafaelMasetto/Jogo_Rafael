@@ -577,6 +577,8 @@ func _offer_row(town: Town, index: int) -> Control:
 const GIVER_PORTRAIT := Vector2(150, 150)
 ## The talk's choices for the number keys and Esc (Esc plays the last one).
 var _contract_choices: Array = []
+## Step 28d: which table is shown (an AI answer that comes back after the window changed is dropped).
+var _table_token := 0
 
 
 ## The opening talk (Givers): the giver's greeting and what they ask, then Accept as offered or Decline.
@@ -615,12 +617,16 @@ func show_contract_offer(town: Town, index: int) -> void:
 ## The table: the money bags the giver has put down and what they mean, the giver's last words, a line to type the
 ## captain's case, and Accept these terms or Walk away. "result" and "line": the round just played (Deal.play), or {}.
 func show_contract_table(town: Town, index: int, result: Dictionary = {}, line := "") -> void:
+	_table_token += 1
 	if index < 0 or index >= town.contract_offers.size() or Game.accept_refusal(town.contract_offers[index]) != "":
 		show_town(town)
 		return
 	var offer: Dictionary = town.contract_offers[index]
 	var g := Givers.of(town)
 	var d := Deal.of(offer, g, Game.town_reputation(town))
+	var with_ai := Game.ai != null and Game.ai.in_use()
+	if with_ai:
+		Game.ai.warm_up()  # step 28d: the model loads while the captain thinks of what to say
 	_open_modal(EVENT_SIZE, "contract")
 	_contract_head(town, g, ContractTypes.type_of(offer))
 	# The table: the bags, the gold, the round, the giver's patience and the terms granted.
@@ -665,13 +671,20 @@ func show_contract_table(town: Town, index: int, result: Dictionary = {}, line :
 		granted.tooltip_text = tr("Granted at the table: it goes into the contract you sign.")
 		granted.mouse_filter = Control.MOUSE_FILTER_PASS
 		info.add_child(granted)
-	# The giver's words, and what the captain said.
-	var words := Givers.fill(Loc.t(Deal.OPENS), g, town, offer, 0) if result.is_empty() else Deal.reply_text(result, d, g)
+	if with_ai:
+		var mark := UIStyle.label(tr("The AI listens") if Game.ai.state == "ready" else tr("The AI is waking up..."), 13, UIStyle.MUTED)
+		mark.name = "AIMark"
+		mark.tooltip_text = tr("The negotiator's AI (Options) reads what you say and speaks for %s. The game still decides the gold and the terms, by the same rules; if the AI is slow or fails, the written lines answer.") % Givers.title(g)
+		mark.mouse_filter = Control.MOUSE_FILTER_PASS
+		info.add_child(mark)
+	# The giver's words (the AI's when it spoke), and what the captain said.
+	var words := Givers.fill(Loc.t(Deal.OPENS), g, town, offer, 0) if result.is_empty() else str(result.get("reply_text", Deal.reply_text(result, d, g)))
 	if line != "":
 		words = tr("You: \"%s\"") % line.strip_edges() + "\n\n" + words
 	if d.get("over", false):
 		words += "\n\n" + tr("The talk is over: accept these terms, or walk away.")
 	_contract_page(words, [])
+	var page: Control = _modal_box.get_child(_modal_box.get_child_count() - 1)
 	if not d.get("over", false):
 		var say_row := HBoxContainer.new()
 		say_row.add_theme_constant_override("separation", 8)
@@ -690,7 +703,23 @@ func show_contract_table(town: Town, index: int, result: Dictionary = {}, line :
 			var text := said.text.strip_edges()
 			if text == "":
 				return
-			show_contract_table(town, index, Game.negotiate(town, index, text), text)
+			if not with_ai:
+				show_contract_table(town, index, Game.negotiate(town, index, text), text)
+				return
+			# Step 28d: the model takes a few seconds: the table waits, its buttons still, the giver thinking.
+			said.editable = false
+			say.disabled = true
+			for b in _contract_choices:
+				(b as Button).disabled = true
+			var thinking := UIStyle.label(tr("%s weighs your words...") % Givers.title(g), 14, UIStyle.GOLD)
+			thinking.name = "Thinking"
+			_modal_box.add_child(thinking)
+			_modal_box.move_child(thinking, page.get_index() + 1)
+			var token := _table_token
+			var r: Dictionary = await Game.negotiate_with_ai(town, index, text)
+			if token != _table_token or modal_kind != "contract":
+				return  # the window changed meanwhile
+			show_contract_table(town, index, r, text)
 		say.pressed.connect(speak)
 		said.text_submitted.connect(speak)
 		said.grab_focus.call_deferred()

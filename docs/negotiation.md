@@ -2,7 +2,8 @@
 
 The owner's ask of 2026-12-16, brainstormed with Claude the same day (step 28 of `docs/todo.md`). Built so far: the
 givers and their two talks (28a, `scripts/data/givers.gd`), signing (28b, `scripts/ui/signature_pad.gd`) and the table
-with the keyword labeller (28c, `scripts/data/deal.gd`; the numbers there, in `Deal.PERSONALITY`). Keeping the loot and
+with the keyword labeller (28c, `scripts/data/deal.gd`; the numbers there, in `Deal.PERSONALITY`), and the model as an
+option (28d, `scripts/ai/negotiator_ai.gd`: the reader and the voice, `{offer}` forced by a pattern). Keeping the loot and
 supplies are read but not granted (the loot is the company's anyway; the game has no food). The rest is still a draft. The owner's four wishes:
 
 1. Contracts get **events of their own**, as in Battle Brothers: taking one opens an event with the contract giver and

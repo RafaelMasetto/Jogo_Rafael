@@ -210,6 +210,17 @@ or just open `project.godot` in an installed Godot 4.7.
   goes to the signing (the parchment shows them); **Walk away** (`Esc`) keeps the table as it is on the offer, so the
   talk never starts over, and the board and the talk show the terms agreed. The third paid at signing comes off the pay
   at the end (the journal says how much is left).
+- **The negotiator's AI** (step 28d, `NegotiatorAI`, an option: Options, *Negotiator's AI*, off by default). A small model
+  on your own PC (Gemma 3 4B, through the NobodyWho plugin) reads your line at the table, with the same kinds of argument
+  and terms as the keywords, and **speaks for the giver** in character and in your language. The game still decides
+  every number by the same rules: the model may only write a placeholder where the gold goes (a pattern forces it, and
+  any number of its own throws the reply away), and the game puts the amount in; a sum far above the offer is still
+  absurd. The model loads as the table opens (a few seconds); while it thinks the table says "*the giver* weighs your
+  words..." (a round takes 3 to 8 seconds on a graphics card such as an RX 580, up to half a minute without one). If it
+  is slow (25 seconds) or fails, the keywords and the written lines answer. The plugin (145 MB) is not in git: a PC gets
+  it with `tools\get_negotiator_ai.ps1` (without it, Options says it is not in this build). The model (2.5 GB) downloads
+  from Options (*Download*, with its progress and *Cancel*; checked against its published checksum) into the game's own
+  folder (`user://models/`); a copy from the speed test (`tools/llm_spike/models/`) is used if it is there.
 - **Kinds of contract**, each with its own pay and marker on the map, the board and the journal
   (`ContractTypes`): a **warband** to beat (◆, any settlement); a **beast hunt** (▼, wolf packs and spider
   broods, villages and towns); a **bounty** (a ringed cross: the named chief must fall, and the contract is done
@@ -1467,6 +1478,7 @@ scripts/
   data/contract_types.gd      the kinds of contract: who posts them, their pay, their markers
   data/givers.gd              the contract givers (step 28a): roles, personalities, the talks' texts, portraits
   data/deal.gd                the negotiation table (step 28c): the keyword labeller, the giver's rules, the replies
+  ai/negotiator_ai.gd         the negotiator's AI (step 28d): the model's reader and voice, its checks, its download
   data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
   data/glory.gd               the company's fame: tiers, the Glory each deed wins, what each tier opens
   data/mood.gd                the company's mood: its levels, what moves it and how traits change that
@@ -1719,7 +1731,8 @@ tests/contracts_test.tscn     automated test of contracts (the days allowed, the
                               the contract, through the save and in the journal), and 28c's table (the labeller on
                               the eleven lines the model was tried on, every rule by personality, the ceiling, floor,
                               repeats, patience and rounds, the terms into the contract and the pay, the save, the
-                              window)
+                              window), and 28d's AI without its model (what it is told, how its answers are checked,
+                              the fallback, Options)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -2048,13 +2061,17 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--screenshot=FILE.png --screenshot-delay=S`: saves a screenshot and closes
 - `--new-game`: skips the main menu and starts a new campaign
 - `--load=SLOT`: skips the menu and loads a save (`autosave`, `slot_1`, `slot_2`, `slot_3`)
+- `--negotiator-ai`: the negotiator's AI on for this run only, the setting untouched (step 28d; it needs the plugin and
+  the model). `tests/negotiator_ai_try.tscn` (not one of the eight suites) plays five rounds through the real model and
+  prints what it read, what the rules did, what the giver said and the time
 - `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
 - `--open-menu=pause|save|load|company|skills|quest|setup|options`: opens that window on startup (useful with
   `--screenshot`); `skills` opens the company window on the skill tree; `quest` opens the contracts journal;
   `--open-town --open-menu=market` opens the first town's market; `--open-town --open-menu=contract_offer` the
   giver's talk about its board's first offer, `contract_paid` the closing talk (that offer taken and done; step 28a),
   `contract_sign` the signing with a sample signature on the line, `contract_signed` the same signed and sealed (28b),
-  `contract_table` the negotiation table after one round (28c);
+  `contract_table` the negotiation table after one round (28c; with `--negotiator-ai` the model reads and answers it:
+  take the screenshot late, `--screenshot-delay=30`);
   `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--open-menu=encounter[:FACTION]`, `lair[:KIND]`, `game_over`: with `--new-game`, opens the window of the first

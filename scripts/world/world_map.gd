@@ -148,7 +148,11 @@ func _ready() -> void:
 		elif Game.open_menu == "contract_table":  # step 28c: the table, after a round about the danger and an advance
 			Game.open_menu = ""
 			var line := tr("They are many and deadly, and my men are hungry. A third of the pay up front.")
-			hud.show_contract_table(town, 0, Game.negotiate(town, 0, line), line)
+			if Game.ai.in_use():  # with --negotiator-ai: the model reads and answers (take the screenshot late)
+				hud.show_contract_table(town, 0)
+				hud.show_contract_table(town, 0, await Game.negotiate_with_ai(town, 0, line), line)
+			else:
+				hud.show_contract_table(town, 0, Game.negotiate(town, 0, line), line)
 		elif Game.open_menu == "contract_paid":  # step 28a: the closing talk, the board's first offer taken and done
 			Game.open_menu = ""
 			if Game.contracts_to_claim(town).is_empty() and not town.contract_offers.is_empty() and Game.accept_contract(town, 0):

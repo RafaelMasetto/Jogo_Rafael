@@ -115,6 +115,9 @@ started, prints the script errors and failed checks, and ends with one line per 
 ## Per-machine setup (not in git)
 
 - **Godot**: put `Godot_v4.7.2-stable_win64.exe` and `..._console.exe` in `tools/godot/` (see the README).
+- **The negotiator's AI** (step 28d, optional): `tools\get_negotiator_ai.ps1` puts the NobodyWho plugin in
+  `addons/nobodywho/` (145 MB, not in git; then `--import`); the model (2.5 GB) downloads from the game's Options. Without
+  them the game and the eight suites run as before. Set up on the home PC 2026-12-17.
 - **Gemini**: nothing to set up. The owner paints by hand in Gemini; `tools/gemini_image.ps1` (which would need a
   `GEMINI_API_KEY`) is not used.
 - **PixelLab** (art): its MCP server has to be connected in that PC's Claude app; the art sources and prompts are

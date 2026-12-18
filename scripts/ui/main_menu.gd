@@ -186,7 +186,14 @@ func _show_options() -> void:
 	var view := OptionsView.new()
 	view.language_chosen.connect(_on_language_chosen)
 	view.closed.connect(_show_main)
-	_box.add_child(view)
+	# Step 28d: Options grew past 720 pixels (the negotiator's AI): it scrolls inside a box that fits the screen.
+	var scroll := ScrollContainer.new()
+	scroll.name = "OptionsScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(OptionsView.WIDTH, maxf(300.0, UIStyle.screen_size().y - 140.0))
+	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(view)
+	_box.add_child(scroll)
 
 
 ## A button for one language, written in that language (never translated) and lit when chosen.

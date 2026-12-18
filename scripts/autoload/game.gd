@@ -10,6 +10,7 @@ extends Node
 ##   --speed=N            speeds up game time
 ##   --autoplay           the AI controls your company in battles
 ##   --auto-travel        on the map, the company hunts the nearest warband on its own
+##   --negotiator-ai      the negotiator's AI on for this run (step 28d; it needs the plugin and the model)
 ##   --open-town          opens the first town at start
 ##   --open-town=KIND     opens the first settlement of that kind (village, town, city, castle) at start
 ##   --quit-on-end        (standalone battle) quits when the battle ends
@@ -120,6 +121,8 @@ var last_town_day := 1
 ## Events (step 15b, see Events): the one being played ({} when none), the day each last came, the days since the
 ## last of any, and their own dice (so events never change what the rest of a seeded campaign rolls).
 var event_now: Dictionary = {}
+## Step 28d: the negotiator's AI (an option; the table falls back to the keyword labeller and written lines without it).
+var ai: NegotiatorAI = null
 var event_days: Dictionary = {}
 var days_since_event := 0.0
 var event_rng := RandomNumberGenerator.new()
@@ -223,6 +226,10 @@ func _ready() -> void:
 	var save_dir_given := false
 	Loc.load_language()
 	BattleSettings.load_settings()
+	NegotiatorAI.load_settings()  # step 28d
+	ai = NegotiatorAI.new()
+	ai.name = "NegotiatorAI"
+	add_child(ai)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--lang="):
 			Loc.set_language(arg.get_slice("=", 1), false)
@@ -230,6 +237,8 @@ func _ready() -> void:
 			autoplay = true
 		elif arg == "--auto-travel":
 			auto_travel = true
+		elif arg == "--negotiator-ai":  # step 28d: the negotiator's AI on, this run only (the setting is not saved)
+			NegotiatorAI.enabled = true
 		elif arg == "--open-town":
 			open_town = true
 		elif arg.begins_with("--open-town="):
@@ -1301,6 +1310,41 @@ func negotiate(town: Town, index: int, line: String) -> Dictionary:
 	if d.get("over", false):
 		return {}
 	return Deal.play(d, Deal.label(line, int(d["base"])), g, deal_context(offer), line)
+
+
+## Step 28d: a round with the negotiator's AI, when it is on: the model reads the line (else the keyword labeller), the
+## giver's rules decide as always, and the model says the reply ("reply_text"; else the written lines, Deal.reply_text).
+## "ai_read" and "ai_voice" say which parts the model did. Await it.
+func negotiate_with_ai(town: Town, index: int, line: String) -> Dictionary:
+	if index < 0 or index >= town.contract_offers.size():
+		return {}
+	var offer: Dictionary = town.contract_offers[index]
+	var g := Givers.of(town)
+	var d := Deal.of(offer, g, town_reputation(town))
+	if d.get("over", false):
+		return {}
+	var labels: Dictionary = {}
+	if ai != null and ai.in_use():
+		if ai.state != "ready":
+			ai.warm_up()
+			while ai.state == "loading":
+				await get_tree().process_frame
+		labels = await ai.read_line(line, int(d["base"]))
+	var read_by_ai := not labels.is_empty()
+	if labels.is_empty():
+		labels = Deal.label(line, int(d["base"]))
+	# The offer may be gone if the board changed while waiting (it cannot on the map, but be safe).
+	if index >= town.contract_offers.size() or town.contract_offers[index] != offer:
+		return {}
+	var result := Deal.play(d, labels, g, deal_context(offer), line)
+	result["ai_read"] = read_by_ai
+	var said := ""
+	if ai != null and ai.in_use() and ai.state == "ready":
+		said = await ai.voice_reply("%d:%d" % [town.id, int(offer.get("id", index))], g, town, offer, d, line, result)
+	result["ai_voice"] = said != ""
+	if said != "":
+		result["reply_text"] = said  # the voice was told the terms; the table states them itself
+	return result
 
 
 ## The pay for every fulfilled contract the settlement gave; returns the gold received.

@@ -23,3 +23,6 @@ tools/llm_spike/addons/
 tools/llm_spike/models/
 tools/llm_spike/.godot/
 tools/llm_spike/*.log
+
+# The negotiator's AI library (step 28d, 145 MB, too big for git): tools/get_negotiator_ai.ps1 puts it here
+addons/nobodywho/

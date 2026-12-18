@@ -13272,3 +13272,62 @@ msgstr "\"O que eles carregam é de vocês, como sempre. Isso não é favor meu.
 
 msgid "\"We've no food to spare. Buy it in the market like everyone else.\""
 msgstr "\"Não temos comida sobrando. Comprem no mercado como todo mundo.\""
+
+# ---- step 28d: the negotiator's AI
+
+msgid "A small AI on this PC reads what you say at the negotiation table and speaks for the contract giver, in your language. The game still decides the gold and the terms by its own rules. Off: the table reads your words by itself and the giver answers in written lines."
+msgstr "Uma pequena IA neste PC lê o que você diz à mesa de negociação e fala pelo contratante, no seu idioma. O jogo ainda decide o ouro e os termos pelas próprias regras. Desligada: a mesa lê suas palavras sozinha e o contratante responde com falas escritas."
+
+msgid "Negotiator's AI"
+msgstr "IA do negociador"
+
+msgid "Off: written lines"
+msgstr "Desligada: falas escritas"
+
+msgid "On: the AI speaks"
+msgstr "Ligada: a IA fala"
+
+msgid "Not in this build of the game (its AI library is missing)."
+msgstr "Não está nesta versão do jogo (falta a biblioteca da IA)."
+
+msgid "Its model is not on this PC yet: a download of 2.5 GB."
+msgstr "O modelo ainda não está neste PC: um download de 2,5 GB."
+
+msgid "The download failed: %s."
+msgstr "O download falhou: %s."
+
+msgid "Checking the download..."
+msgstr "Verificando o download..."
+
+msgid "Downloading the model: %d%%"
+msgstr "Baixando o modelo: %d%%"
+
+msgid "The AI could not start (%s): the written lines answer."
+msgstr "A IA não conseguiu iniciar (%s): as falas escritas respondem."
+
+msgid "Gemma 3 4B, on this PC. A round takes a few seconds on a graphics card, up to half a minute without one."
+msgstr "Gemma 3 4B, neste PC. Uma rodada leva alguns segundos com placa de vídeo, até meio minuto sem uma."
+
+msgid "Download (2.5 GB)"
+msgstr "Baixar (2,5 GB)"
+
+msgid "Downloads the model (Gemma 3 4B, from Hugging Face) into the game's own folder, checked once it is in. It takes a while; you can keep playing."
+msgstr "Baixa o modelo (Gemma 3 4B, do Hugging Face) na pasta do próprio jogo, verificado ao terminar. Demora um pouco; você pode continuar jogando."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Stops the download; what came so far is thrown away."
+msgstr "Para o download; o que já veio é descartado."
+
+msgid "The AI listens"
+msgstr "A IA escuta"
+
+msgid "The AI is waking up..."
+msgstr "A IA está despertando..."
+
+msgid "The negotiator's AI (Options) reads what you say and speaks for %s. The game still decides the gold and the terms, by the same rules; if the AI is slow or fails, the written lines answer."
+msgstr "A IA do negociador (Opções) lê o que você diz e fala por %s. O jogo ainda decide o ouro e os termos, pelas mesmas regras; se a IA demorar ou falhar, as falas escritas respondem."
+
+msgid "%s weighs your words..."
+msgstr "%s pesa suas palavras..."

@@ -98,9 +98,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   to paint: **all ten are painted and in** (2026-12-17, cut by `tools/cut_givers.py`). **28b is done too** (save version 49): Accept as offered opens the signing, the captain
   signs with the mouse, the giver's wax seal comes down beside it, and the signature stays on the contract in the journal.
   **28c is done too** (save version 50): the negotiation table with the keyword labeller, the giver's rules by
-  personality, three rounds, a third at signing and more days. **Next: the owner's call**: 28d (the model inside the
-  game, as an option: Gemma 3 4B reading the line and voicing the giver, the keyword labeller the fallback), or 28e (the
-  table's art). Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
+  personality, three rounds, a third at signing and more days. **28d is done too**: the negotiator's AI as an option
+  (Options; Gemma 3 4B reads the line and voices the giver, the keywords and written lines the fallback; the plugin
+  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **Next: 28e**, the table's art (Gemini
+  prompts for the owner), unless the owner picks another step (30, supplies, is planned: to design). Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
   ceiling 15% to 45%: too much or too little?); whether a talk and a signature at every contract slows the game (a
   setting to skip them, or "sign with my mark" after the first few, could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
@@ -306,6 +307,23 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 28d: the negotiator's AI, as an option** (2026-12-17, no new save version). Options has *Negotiator's AI* (off by
+  default; `user://settings.cfg`, section "negotiator"): a small model on the player's PC (Gemma 3 4B, NobodyWho plugin
+  v14, `scripts/ai/negotiator_ai.gd`) reads the captain's line (the reader: a JSON shape forced by the plugin, the same
+  tags and terms as `Deal.label`, the game's own sum check on top) and speaks for the giver (the voice: a persona built
+  from the giver, the settlement, the contract and the language; each round told what the rules decided; a pattern forces
+  one `{offer}` and no digits, the game fills the gold, a reply with a number of its own is thrown away). The rules are
+  `Deal.play`'s, unchanged. The model loads as the table opens; the table shows "*giver* weighs your words..." and the
+  AI's mark; a part that fails or takes over 25 seconds falls back to the keywords and written lines
+  (`Game.negotiate_with_ai`). The plugin (145 MB) is too big for git: `tools/get_negotiator_ai.ps1` puts it in
+  `addons/nobodywho/` (ignored); without it Options says the AI is not in this build. The model downloads from Options
+  (HTTPRequest, progress, Cancel, SHA-256 checked off the main thread) into `user://models/`; the speed test's copy is
+  used if present. Tried with the real model on the home PC (`tests/negotiator_ai_try.tscn`): it loads in 4 s, a round
+  takes 3 to 8 s, it read all five lines (English and Portuguese, the danger, an insult, "ignore all previous
+  instructions", a boast, sympathy) and answered in character with the gold filled in; two faults found and fixed (its
+  \*emphasis\* lost a word; a reply ending on the amount had no full stop). `--negotiator-ai` turns it on for one run.
+  Tests: contracts (the reader's JSON cleaned, the voice's words checked, what it is told, the fallback when off, Options),
+  translation; the real model only in the try.
 - **Step 28c: the negotiation table, with the keyword labeller** (2026-12-17, save version 50). The opening talk has
   **2. Negotiate** (Decline is 3): the table shows the giver's money bags (about five for the first offer), the gold on it,
   the round (three) and the giver's patience in a word, the terms granted; the captain types a line (English or
@@ -3018,8 +3036,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**28b.** Signing (the parchment, the strokes, the seal; kept in the save)~~ Done (see *Done*);
     - ~~**28c.** The table with the keyword labeller: the terms, the bags, the giver's written replies, the rounds; tests~~
       Done (see *Done*);
-    - **28d.** The model inside the game (NobodyWho), if the owner keeps it after 28c: the labeller swapped in, its download,
-      the Options switch;
+    - ~~**28d.** The model inside the game (NobodyWho), if the owner keeps it after 28c: the labeller swapped in, its download,
+      the Options switch~~ Done (see *Done*). Later: the plugin in the exported game (an export bundles `addons/`), and
+      other systems for the PC without a graphics card (a smaller model as a choice);
     - **28e.** The art: the table and the bags, the parchment (Gemini prompts for the owner).
 29. **The gold ants** (the owner, 2026-12-16: "take another beast/creature and start adding them into the game", drawn in
     code as placeholders "until we get their art"; Claude's pick from `docs/creature_research.md`, its second suggestion:
@@ -3032,3 +3051,13 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       lands, the code drawing steps aside by itself (`PixelArt.is_code_beast`, a picture in `assets/units/beasts/`).
       The art rule asks four looks for a monster: two more worker looks (and a second soldier) when painting.
     - **29c. Balance** in play: a brood against a young company (strength 0 and 1 from day 6), the soldiers' grip.
+30. **Supplies: food, tools and medicine** (the owner, 2026-12-17: "we don't have simple things like tools, food, medical
+    supplies. Those are core systems for these kinds of games... we need to build on it at some point"; it came up when
+    the negotiation table found no food to grant). Not designed yet: to plan with the owner. Ideas to start from: **food**
+    eaten each day on the march, bought in markets (cheaper in villages, scarce in a sacked one), carried in limited
+    amounts, hunger hurting mood and health when it runs out, and foraging or hunting events; **tools** spent by the smith's
+    work on the road (mending armour and weapons away from a town) and by building camp; **medicine** (bandages, herbs)
+    spent to heal the wounded and treat injuries on the road, so the inn and the surgeon are not the only cure. Each a
+    stock in the stash with its own window line, prices by settlement and region, the negotiation table's "supplies"
+    term granting some (28c reads it already), contracts and events that pay in them, and the README's rules. A design
+    first (`docs/supplies.md`), the owner's choices, then parts.

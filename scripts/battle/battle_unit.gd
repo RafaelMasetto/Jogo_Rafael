@@ -239,6 +239,8 @@ func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: 
 	position = world_pos
 	ap = data.max_ap
 	max_fatigue = data.max_fatigue()
+	# Step 30b: two days or more without food, and they come to the battle already tired.
+	fatigue = roundi(max_fatigue * Supplies.hunger_fatigue(data.hungry_days))
 	portrait = PixelArt.unit_texture(data, team)
 	sprite = Sprite2D.new()
 	sprite.texture = portrait

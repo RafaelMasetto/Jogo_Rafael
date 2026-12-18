@@ -186,6 +186,7 @@ func _test_mood() -> void:
 		"two comrades killed, a wound and a new level all count (%d)" % a.mood)
 
 	# A night at the inn.
+	_feed()
 	for c in Game.company:
 		c.mood = 50
 	a.hp = a.max_hp - 5
@@ -803,6 +804,7 @@ func _test_chains() -> void:
 	var c: Combatant = Game.company[2]
 	var c_name := c.display_name
 	Game.lose_member(c, true)
+	_feed()
 	town.kind = "town"
 	_check(Game.kept.size() == 1 and not Game.company.has(c), "parted on good terms: kept")
 	_check(not Events.holds("town_deserter_back", {"town": town}), "not yet")
@@ -824,6 +826,7 @@ func _test_chains() -> void:
 	_check(again != null and Game.company.has(again) and again.wage == old_wage - cut and again.mood == 40 and Game.kept.is_empty(),
 		"back at a lower wage, mood 40")
 	Game.lose_member(again, true)
+	_feed()
 	Game.advance_time(float(Game.KEPT_DAYS + 1), false)
 	_check(Game.kept.is_empty(), "forgotten after sixty days")
 	a = Game.company[0]
@@ -1147,10 +1150,22 @@ func _check(condition: bool, what: String) -> void:
 
 ## A new campaign, with the starting settlement visited (so its board has an offer). Plenty of gold,
 ## so wages never make anyone desert while days go by.
+## Step 30b: plenty of food in two kinds that keep, so the checks that let days pass are not about hunger, and the
+## variety's mood stays at nothing (two kinds).
+func _feed() -> void:
+	var grain := Supplies.entry("grain", Game.day(), 5000)
+	var pork := Supplies.entry("salt_pork", Game.day(), 5000)
+	grain["spoils"] = -1
+	pork["spoils"] = -1
+	Game.supplies = Game.supplies.filter(func(e): return Supplies.type_of(str(e["kind"])) != "food") + [grain, pork]
+	Game.food_log = []
+
+
 func _start(seed_value: int) -> Town:
 	Game.debug_seed = seed_value
 	Game.new_campaign()
 	Game.gold = 100000
+	_feed()
 	var town: Town = Game.world.towns[0]
 	Game.visit_town(town)
 	_warband_first(town)
@@ -2725,6 +2740,7 @@ func _test_defense() -> void:
 
 ## Step 22b: a Mummer lifts the nights at camp, a Herbalist mends the company faster.
 func _test_background_days() -> void:
+	_feed()
 	var old := Game.company.map(func(m): return m.background_id)
 	for m in Game.company:
 		m.background_id = "farmer"

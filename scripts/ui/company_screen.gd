@@ -195,7 +195,18 @@ func _build_detail(m: Combatant) -> Control:
 	var mood_line := UIStyle.label(tr("Mood: %s (%d)") % [Mood.level_name(m.mood), m.mood], 13, Mood.color(m.mood))
 	mood_line.mouse_filter = Control.MOUSE_FILTER_STOP
 	mood_line.tooltip_text = Mood.tooltip(m.mood)
-	info.add_child(mood_line)
+	if m.hungry_days > 0:  # step 30b
+		var mood_row := HBoxContainer.new()
+		mood_row.add_theme_constant_override("separation", 12)
+		mood_row.add_child(mood_line)
+		var hunger := UIStyle.label(tr("Hungry: %d nights") % m.hungry_days, 13, UIStyle.BAD)
+		hunger.name = "HungerLine"
+		hunger.mouse_filter = Control.MOUSE_FILTER_STOP
+		hunger.tooltip_text = Supplies.hunger_text(m.hungry_days)
+		mood_row.add_child(hunger)
+		info.add_child(mood_row)
+	else:
+		info.add_child(mood_line)
 	info.add_child(UIStyle.trait_row(m, 13, "%s —" % m.race_name()))
 	if m.has_trait("flight") and not m.can_fly():
 		info.add_child(UIStyle.wrapped_label(tr("Too heavy to fly in %s.") % GameData.item_name(m.gear("chest")).to_lower(), 13, Color(0.7, 0.82, 0.95)))

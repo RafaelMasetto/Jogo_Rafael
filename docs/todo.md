@@ -100,7 +100,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **28c is done too** (save version 50): the negotiation table with the keyword labeller, the giver's rules by
   personality, three rounds, a third at signing and more days. **28d is done too**: the negotiator's AI as an option
   (Options; Gemma 3 4B reads the line and voices the giver, the keywords and written lines the fallback; the plugin
-  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** **Now: step 30, supplies**: its design is settled (`docs/supplies.md`, 2026-12-18, with the owner's answers); **30a is done** (save version 51): the supply items, the three counters in the top bar and the Company screen, the market's Supplies section with stand-in prices; nothing spends them yet. **Next: 30b**, food and hunger (eating at midnight, variety, spoiling, hunger's stages). Steps 31 (seasons) and 32 (settlements' attachments, production and trade) are planned after it. Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
+  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** **Now: step 30, supplies**: its design is settled (`docs/supplies.md`, 2026-12-18, with the owner's answers); **30a is done** (save version 51): the supply items, the three counters in the top bar and the Company screen, the market's Supplies section with stand-in prices; **30b is done too** (save version 52): everyone eats at midnight, variety moves the mood, food spoils, hunger is harsh (mood, no healing, tired, wasting, death and desertion after a week). **Next: 30c**, tools (mending on the road spends them; none, no mending; the Blacksmith). Worth a look in play: whether 40 food (10 days for four) and a meal of each kind feel right; how fast a company starves. Steps 31 (seasons) and 32 (settlements' attachments, production and trade) are planned after it. Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
   ceiling 15% to 45%: too much or too little?); whether a talk and a signature at every contract slows the game (a
   setting to skip them, or "sign with my mark" after the first few, could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
@@ -306,6 +306,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 30b: food and hunger** (2026-12-18, **save version 52**). Each midnight (`Game._eat`, before the mood and the
+  wages) every mouth eats a unit, the company first, then an escort's people: kinds in turn, the soonest to spoil first,
+  then those eaten least lately. `food_log` keeps the kinds of the last three nights; those who ate get
+  `Supplies.variety_mood` (one kind -3, two 0, three +1, four +2, five or more +3). Food past its day is thrown out at the
+  next midnight. Warnings once under two days and once at none (`food_warning`). Hunger (`Combatant.hungry_days`, saved):
+  -20 mood a night (as a missed payday), no healing; from the 2nd night 30% of the fatigue pool spent at a battle's start
+  (`BattleUnit.setup`); from the 4th, -10% of full health a night (not below 1); from the 7th, at 1 health a 25% chance a
+  night to starve (`Game._starve`: the gear to the stash, the others grieve as for one fallen) and one Ready to quit
+  deserts with no event. The Company screen's *Hungry: N nights* (its tooltip `Supplies.hunger_text`), the food counter's
+  tooltip with the variety and the hungry; the food glossary says it is eaten. `--hungry=N` (a test option) and the window
+  shot `company_hungry`. Tests: the world test's hunger checks; the contracts test feeds its company (`_feed`, two kinds
+  that keep) where it lets weeks go by, so those checks stay about what they test.
 - **Step 30a: the supply items and the counters** (2026-12-18, **save version 51**). `scripts/data/supplies.gd`
   (`Supplies`): food, tools and medicine in units, twelve kinds (bread and cheese, a sack of grain, salt pork, dried fish,
   hardtack, fresh meat; a tool roll, a smith's kit, scrap iron; bandages, herbs and salves, a surgeon's chest), each with
@@ -3092,8 +3104,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     later, will set the start); the mule and the cart in this step; seasons a step of their own (31); prices a stand-in
     behind one function until settlements' attachments and trade (32). Parts:
     - ~~**30a.** The supply items and the counters~~ Done (see *Done*);
-    - **30b.** Food and hunger: eating at midnight (escorts too), variety, spoiling, hunger's stages, death and desertion
-      by hunger, the warnings;
+    - ~~**30b.** Food and hunger: eating at midnight (escorts too), variety, spoiling, hunger's stages, death and desertion
+      by hunger, the warnings~~ Done (see *Done*);
     - **30c.** Tools: mending on the road spends tools; none, no mending; the Blacksmith;
     - **30d.** Medicine: healing spends medicine; none, half speed and injuries stay; the Herbalist;
     - **30e.** Carrying: weights, the limit by company size, the mule and the cart, the slower march;

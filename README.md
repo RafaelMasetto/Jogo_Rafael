@@ -458,8 +458,18 @@ or just open `project.godot` in an installed Godot 4.7.
   until step 32's production and trade): the worth times a factor for the kind of settlement (food cheapest in
   villages, tools in towns, medicine in cities) and for the region (food dear in the North and the Desert, cheap in
   the Heartlands; tools cheap in the North; medicine in the West), divided by the standing; selling pays half, by
-  the units left. Nothing spends them yet: eating and hunger (30b), mending with tools (30c) and healing with medicine
-  (30d) come next.
+  the units left. Mending with tools (30c) and healing with medicine (30d) come next.
+- **Eating and hunger** (step 30b): each **midnight** everyone eats a unit of food, the company first (in its order),
+  then an escort's people: a kind after another, the soonest to spoil first, so a stash of several kinds gives
+  **variety** by itself. Those who ate have their mood moved each night by the kinds eaten over the last three nights:
+  one kind -3, two nothing, three +1, four +2, five or more +3. Food is good through its day and **spoils** at the
+  midnight after (thrown out, a journal line). The journal warns once under two days of food and once when it is gone.
+  **Hunger is harsh**: a night without food drops the mood by 20 (as a missed payday), and the hungry do not heal; from
+  the 2nd night they come to battle with 30% of their fatigue pool spent; from the 4th they lose 10% of full health each
+  night (never below 1); from the 7th, one at 1 health dies in the night one time in four (their gear goes to the
+  stash, the others grieve as for one fallen) and one Ready to quit deserts with no event to keep them. One meal ends
+  it. The Company screen shows *Hungry: N nights* beside the mood (its tooltip: every stage); the food counter's tooltip
+  the kinds eaten lately and who is hungry.
 
 | Weapon | Damage | AP | Range | Hands | Fatigue | Price |
 |---|---|---|---|---|---|---|
@@ -1736,7 +1746,9 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               days' bands, early raiders and road watchers, the day's tooltip), the supplies (30a: a new
                               company's start, food in days, what each market sells by kind, region and sack, the
                               stand-in prices, buying and selling, spoiling days, the save and an older save's start,
-                              the top bar's counters, the market's and the Company screen's supplies)
+                              the top bar's counters, the market's and the Company screen's supplies), eating and hunger
+                              (30b: one each, the soonest to spoil first, a kind each, the variety's mood, spoiling,
+                              the warnings, a night hungry, no healing, wasting, deserting and starving, the save)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,
@@ -2120,6 +2132,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   to show the result page
 - `--mood=N`: with `--new-game`, the company starts at mood N (0 to 100); `--mood=10 --event=camp_desertion` opens
   the desertion event
+- `--hungry=N`: with `--new-game`, the company starts N nights hungry and with no food (step 30b; the window shots'
+  `company_hungry`)
 - `--show-tip=NAME`: shows the tooltip of the visible control of that name, as if hovered, in the HUD's own panel
   under it (Godot draws a real tooltip only for a real mouse); the window shots `tip_standing`, `tip_glory`, `tip_stat`
   and `tip_battle` use it for the longest tooltips

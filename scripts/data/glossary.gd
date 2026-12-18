@@ -26,7 +26,7 @@ const TERMS := {
 	"glory": {"name": "Glory", "lines": ["Glory: the company's fame. It only grows, with victories, destroyed lairs and contracts paid, more for dangerous ones; each tier pays more and opens better work and recruits."]},
 	"standing": {"name": "Standing", "lines": ["Standing: how a settlement or a house sees the company, from Hated to Honored. Contracts done raise it, failed ones lower it; it changes the pay, the prices and the work offered."]},
 	# Step 30a: the supplies (docs/supplies.md); what spends them comes with 30b to 30d.
-	"food": {"name": "Food", "lines": ["Food: the company's provisions, counted in units: a unit feeds one person for a day. Markets sell it, cheaper in villages and farm country, dearer in the North and the Desert; some kinds spoil in days, others keep for months."]},
+	"food": {"name": "Food", "lines": ["Food: the company's provisions, counted in units: each midnight everyone eats one, and goes hungry without. Markets sell it, cheaper in villages and farm country, dearer in the North and the Desert; some kinds spoil in days, others keep for months."]},
 	"tools": {"name": "Tools", "lines": ["Tools: what the company mends its gear with on the road, counted in units. Markets sell them, cheaper in towns and in the North; scrap iron comes from the field."]},
 	"medicine": {"name": "Medicine", "lines": ["Medicine: bandages, herbs and salves for the wounded and the injured, counted in units. Markets sell it, cheaper in cities and in the West; herbs lose their strength in a month."]},
 	"wages": {"name": "Wages", "lines": ["Wages: the gold each fighter asks for every day, paid on paydays. A missed payday sours the mood, and someone Ready to quit leaves."]},

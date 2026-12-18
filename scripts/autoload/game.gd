@@ -56,6 +56,7 @@ extends Node
 ##                        screenshots of level-ups and the skill tree; 450 XP = level 4)
 ##   --glory=N            a new campaign starts with N Glory (Glory.TIERS: 350 = Sung in the halls)
 ##   --mood=N             a new campaign's company starts at that mood (0-100)
+##   --hungry=N           a new campaign's company starts hungry for N nights, with no food (step 30b)
 ##   --stash=IDS          a new campaign's stash starts with these items (comma-separated ids; step 21b's shots)
 ##   --bag=IDS            a new campaign's first member's bag starts with these items (step 23h-1's shots)
 ##   --show-tip=NAME      the tooltip of the control of that name shows, as if hovered (step 21f's window shots)
@@ -98,6 +99,10 @@ var company: Array = []
 var stash: Array = []
 ## Step 30: the company's food, tools and medicine (Supplies: entries of {kind, units, spoils}), apart from the gear.
 var supplies: Array = []
+## Step 30b: the kinds of food eaten each of the last nights (Supplies.VARIETY_DAYS, newest last), and how far the
+## journal's food warnings have gone (0 none, 1 running low, 2 gone).
+var food_log: Array = []
+var food_warning := 0
 var gold := 0
 var time_days := 1.25
 ## The company's contracts (see accept_contract), at most MAX_CONTRACTS.
@@ -207,6 +212,8 @@ var debug_grant_xp := 0
 var debug_glory := 0
 ## --mood=N: a new campaign's company starts at that mood (the desertion event needs someone below 20).
 var debug_mood := -1
+## --hungry=N: a new campaign's company starts N nights hungry, with no food (step 30b: the screenshots).
+var debug_hungry := 0
 ## --stash=IDS: items a new campaign's stash starts with.
 var debug_stash: Array = []
 ## --bag=IDS: items a new campaign's first member carries in the bag (step 23h-1).
@@ -277,6 +284,8 @@ func _ready() -> void:
 			debug_grant_xp = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--glory="):
 			debug_glory = maxi(0, int(arg.get_slice("=", 1)))
+		elif arg.begins_with("--hungry="):
+			debug_hungry = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--mood="):
 			debug_mood = clampi(int(arg.get_slice("=", 1)), 0, Mood.MAX)
 		elif arg.begins_with("--show-tip="):
@@ -424,6 +433,10 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	found_uniques = []
 	event_people = {}
 	glory = debug_glory
+	if debug_hungry > 0:
+		supplies = supplies.filter(func(e): return Supplies.type_of(str(e["kind"])) != "food")
+		for m in company:
+			m.hungry_days = debug_hungry
 	if debug_mood >= 0:
 		for m in company:
 			m.mood = debug_mood
@@ -538,6 +551,8 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		if merc.hp >= merc.max_hp:
 			merc.heal_buffer = 0.0
 			continue
+		if merc.hungry_days > 0:  # step 30b: no healing while hungry
+			continue
 		merc.heal_buffer += merc.max_hp * rate * dd
 		var whole := floori(merc.heal_buffer)
 		if whole > 0:
@@ -553,6 +568,9 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		for healed in merc.tick_injuries(dd * (2.0 if camping else 1.0) * tending):
 			add_log(tr("%s has recovered: %s.") % [merc.display_name, healed])
 	for d in range(old_day + 1, day() + 1):
+		_eat(d)  # step 30b
+		if game_over:
+			break
 		_daily_mood(d)
 		if camping and not at_inn:
 			_mummers_night()
@@ -1192,6 +1210,8 @@ func pending_level_ups() -> int:
 
 ## The company sets out with Supplies.START (a new campaign, or an older save's company).
 func start_supplies() -> void:
+	food_log = []
+	food_warning = 0
 	supplies = []
 	for id in Supplies.START:
 		supplies.append(Supplies.entry(id, day()))
@@ -1213,6 +1233,144 @@ func mouths() -> int:
 ## How many days the food lasts at one unit a day for each mouth.
 func food_days() -> int:
 	return supply_total("food") / maxi(1, mouths())
+
+
+## Step 30b: midnight, going into "on_day". Every mouth eats a unit of food: one kind after another, the soonest to spoil
+## first and the kinds eaten least lately before the others, so a stash of several kinds gives variety by itself. The
+## company eats first, in its order, then an escort's people. Those of the company who ate are fed (their hunger over)
+## and their mood moves by the variety of the last nights; those who did not go hungry (Supplies, *Hunger*). Then what
+## has spoiled is thrown out, and the journal warns when the food runs low or out.
+func _eat(on_day: int) -> void:
+	if company.is_empty():
+		return
+	var need := mouths()
+	var eaten := {}
+	var fed := 0
+	var recent := {}
+	for night in food_log:
+		for k in night:
+			recent[k] = int(recent.get(k, 0)) + 1
+	while fed < need:
+		var kinds: Array = []
+		for e in supplies:
+			if Supplies.type_of(str(e["kind"])) == "food" and int(e["units"]) > 0 and not kinds.has(str(e["kind"])):
+				kinds.append(str(e["kind"]))
+		if kinds.is_empty():
+			break
+		kinds.sort_custom(func(a, b):
+			var sa := _soonest_spoil(a)
+			var sb := _soonest_spoil(b)
+			return sa < sb if sa != sb else int(recent.get(a, 0)) < int(recent.get(b, 0)))
+		for k in kinds:
+			if fed >= need:
+				break
+			_take_unit(k)
+			eaten[k] = true
+			fed += 1
+	supplies = supplies.filter(func(e): return int(e["units"]) > 0)
+	food_log.append(eaten.keys())
+	while food_log.size() > Supplies.VARIETY_DAYS:
+		food_log.pop_front()
+	var kinds_lately := {}
+	for night in food_log:
+		for k in night:
+			kinds_lately[k] = true
+	var hungry: Array = []
+	for i in company.size():
+		var m: Combatant = company[i]
+		if i < fed:
+			m.hungry_days = 0
+			_mood(m, Supplies.variety_mood(kinds_lately.size()))
+		else:
+			m.hungry_days += 1
+			hungry.append(m)
+	if not hungry.is_empty():
+		add_log("[color=#ff8a70]%s[/color]" % tr("No food for %s tonight.") % ", ".join(hungry.map(func(m): return m.display_name)))
+	for m in hungry:
+		_go_hungry(m)
+	# What has spoiled is thrown out (it was good through its day).
+	for e in supplies.duplicate():
+		if int(e["spoils"]) >= 0 and int(e["spoils"]) < on_day:
+			supplies.erase(e)
+			add_log(tr("%s spoiled and was thrown out (%d units of food).") % [Supplies.kind_name(str(e["kind"])), int(e["units"])])
+	_food_warnings()
+
+
+## How many kinds of food the company ate over the last nights (Supplies.VARIETY_DAYS).
+func food_kinds_lately() -> int:
+	var kinds := {}
+	for night in food_log:
+		for k in night:
+			kinds[k] = true
+	return kinds.size()
+
+
+## The day the soonest-spoiling food of a kind spoils (a big number for food that keeps).
+func _soonest_spoil(kind_id: String) -> int:
+	var best := 1 << 30
+	for e in supplies:
+		if str(e["kind"]) == kind_id and int(e["units"]) > 0 and int(e["spoils"]) >= 0:
+			best = mini(best, int(e["spoils"]))
+	return best
+
+
+## Takes a unit of a kind from its soonest-spoiling entry.
+func _take_unit(kind_id: String) -> void:
+	var pick: Dictionary = {}
+	for e in supplies:
+		if str(e["kind"]) != kind_id or int(e["units"]) <= 0:
+			continue
+		var spoils := int(e["spoils"]) if int(e["spoils"]) >= 0 else 1 << 30
+		if pick.is_empty() or spoils < (int(pick["spoils"]) if int(pick["spoils"]) >= 0 else 1 << 30):
+			pick = e
+	if not pick.is_empty():
+		pick["units"] = int(pick["units"]) - 1
+
+
+## A night without food for one of the company (hungry_days already counted): the mood falls; from Supplies.WASTING_FROM
+## nights on they waste away; from DEADLY_FROM on, at 1 health they may die, and if Ready to quit they desert.
+func _go_hungry(m: Combatant) -> void:
+	_mood(m, Supplies.HUNGRY_MOOD, "hunger")
+	if m.hungry_days >= Supplies.WASTING_FROM:
+		m.hp = maxi(1, m.hp - ceili(m.max_hp * Supplies.WASTING_SHARE))
+	if m.hungry_days < Supplies.DEADLY_FROM:
+		return
+	if m.hp <= 1 and rng.randf() < Supplies.DEATH_CHANCE:
+		_starve(m)
+	elif Mood.level(m.mood) == Mood.READY_TO_QUIT:
+		add_log("[color=#ff8a70]%s[/color]" % tr("%s slipped away in the night, too hungry to stay.") % m.display_name)
+		lose_member(m)
+
+
+## One of the company dies of hunger: what they wore goes to the stash, and the others grieve as for one fallen.
+func _starve(m: Combatant) -> void:
+	company.erase(m)
+	for slot in m.equipment:
+		var id := str(m.equipment[slot])
+		if id != "":
+			stash_add(id, int(m.armor_wear.get(slot, 0)))
+	for e in m.bag:
+		stash_add(str(e["id"]), int(e.get("lost", 0)))
+	m.bag.clear()
+	add_log("[color=#ff8a70]%s[/color]" % tr("%s starved to death in the night.") % m.display_name)
+	for other in company:
+		_mood(other, Mood.COMRADE_FELL, "comrade")
+	if company.is_empty():
+		game_over = true
+
+
+## The journal warns once when the food runs low (under Supplies.LOW_DAYS days) and once when it is gone.
+func _food_warnings() -> void:
+	if food_days() >= Supplies.LOW_DAYS:
+		food_warning = 0
+		return
+	if supply_total("food") <= 0:
+		if food_warning < 2:
+			add_log("[color=#ff8a70]%s[/color]" % tr("The food is gone. Tomorrow night the company goes hungry."))
+			food_warning = 2
+	elif food_warning < 1:
+		add_log("[color=#e0b060]%s[/color]" % tr("Food for less than two days left."))
+		food_warning = 1
 
 
 ## What a kind costs in a settlement's market (the stand-in rule until step 32: Supplies.price).
@@ -2844,6 +3002,8 @@ func to_save_dict() -> Dictionary:
 		"stash": stash.duplicate(),
 		"stash_wear": stash_wear.duplicate(true),  # step 20a-1 (version 41)
 		"supplies": supplies.duplicate(true),  # step 30a (version 51)
+		"food_log": food_log.duplicate(true),  # step 30b (version 52)
+		"food_warning": food_warning,
 	}
 
 
@@ -2981,6 +3141,13 @@ func apply_save_dict(d: Dictionary) -> bool:
 				supplies.append(entry)
 	elif meta is Dictionary and int(meta.get("version", SaveSystem.SAVE_VERSION)) < 51:
 		start_supplies()
+	# Step 30b (version 52): the last nights' kinds of food and the warnings given; older saves start afresh.
+	food_log = []
+	if d.get("food_log") is Array:
+		for night in d["food_log"]:
+			if night is Array:
+				food_log.append(night.map(func(k): return str(k)).filter(func(k): return Supplies.is_kind(k)))
+	food_warning = clampi(int(d.get("food_warning", 0)), 0, 2)
 	for m in company:  # step 18d: a second weapon whose skill is gone (the tree was reworked since) waits in the stash
 		if m.has_two_weapons() and not m.can_hold_second():
 			stash.append(m.unequip("left_hand"))

@@ -86,6 +86,8 @@ var hire_price := 0
 var wage := 0
 ## How they feel about the company (step 15a, see Mood): 0 to 100, apart from battle morale. Only the company's.
 var mood := Mood.START
+## Step 30b: the days in a row they went to bed without eating (0: fed). Only the company's; saved from version 52.
+var hungry_days := 0
 ## The day they joined the company (step 15c: "Harvest home" waits until they have been with it a while). Saves before
 ## version 27: 1, with the company from the start.
 var joined_day := 1
@@ -1921,7 +1923,7 @@ const SAVE_FIELDS := [
 	"display_name", "background_id", "kit_id", "race_id", "max_hp", "hp",
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "endurance", "max_ap",
 	"level", "xp", "level_ups", "skill_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
-	"mood", "joined_day", "grudge", "home_region", "days_from_home",
+	"mood", "joined_day", "grudge", "home_region", "days_from_home", "hungry_days",
 ]
 
 

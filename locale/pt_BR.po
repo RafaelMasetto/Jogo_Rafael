@@ -13435,8 +13435,8 @@ msgstr "Não estraga."
 msgid "Not sold in markets: it comes from the land and from loot."
 msgstr "Não se vende nos mercados: vem da terra e do saque."
 
-msgid "Food: the company's provisions, counted in units: a unit feeds one person for a day. Markets sell it, cheaper in villages and farm country, dearer in the North and the Desert; some kinds spoil in days, others keep for months."
-msgstr "Comida: as provisões da companhia, contadas em unidades: uma unidade alimenta uma pessoa por um dia. Os mercados a vendem, mais barata nas aldeias e no campo, mais cara no Norte e no Deserto; alguns tipos estragam em dias, outros duram meses."
+msgid "Food: the company's provisions, counted in units: each midnight everyone eats one, and goes hungry without. Markets sell it, cheaper in villages and farm country, dearer in the North and the Desert; some kinds spoil in days, others keep for months."
+msgstr "Comida: as provisões da companhia, contadas em unidades: toda meia-noite cada um come uma, e passa fome sem ela. Os mercados a vendem, mais barata nas aldeias e no campo, mais cara no Norte e no Deserto; alguns tipos estragam em dias, outros duram meses."
 
 msgid "Tools: what the company mends its gear with on the road, counted in units. Markets sell them, cheaper in towns and in the North; scrap iron comes from the field."
 msgstr "Ferramentas: com o que a companhia conserta o equipamento na estrada, contadas em unidades. Os mercados as vendem, mais baratas nas vilas e no Norte; a sucata de ferro vem do campo."
@@ -13497,3 +13497,57 @@ msgstr "Nada carregado."
 
 msgid "No gear. Items come from battle loot or town markets."
 msgstr "Nenhum equipamento. Os itens vêm do saque das batalhas ou dos mercados."
+# Step 30b: eating and hunger
+msgid "Hungry for %d nights: the mood falls each night without food, and wounds do not heal."
+msgstr "Com fome há %d noites: o ânimo cai a cada noite sem comida, e as feridas não saram."
+
+msgid "Comes to battle already tired (%d%% of the fatigue pool spent)."
+msgstr "Chega à batalha já cansado (%d%% da reserva de fadiga gasta)."
+
+msgid "From the %dnd night: comes to battle already tired."
+msgstr "A partir da %dª noite: chega à batalha já cansado."
+
+msgid "Wasting away: loses %d%% of full health each night."
+msgstr "Definhando: perde %d%% da vida total a cada noite."
+
+msgid "From the %dth night: loses health each night."
+msgstr "A partir da %dª noite: perde vida a cada noite."
+
+msgid "Starving: at 1 health, may die in the night; if Ready to quit, deserts."
+msgstr "Morrendo de fome: com 1 de vida, pode morrer durante a noite; se Prestes a sair, deserta."
+
+msgid "From the %dth night: may die of hunger, or desert."
+msgstr "A partir da %dª noite: pode morrer de fome, ou desertar."
+
+msgid "One meal ends it."
+msgstr "Uma refeição acaba com isso."
+
+msgid "No food for %s tonight."
+msgstr "Sem comida para %s esta noite."
+
+msgid "%s spoiled and was thrown out (%d units of food)."
+msgstr "%s estragou e foi jogado fora (%d unidades de comida)."
+
+msgid "%s slipped away in the night, too hungry to stay."
+msgstr "%s sumiu durante a noite, com fome demais para ficar."
+
+msgid "%s starved to death in the night."
+msgstr "%s morreu de fome durante a noite."
+
+msgid "The food is gone. Tomorrow night the company goes hungry."
+msgstr "A comida acabou. Amanhã à noite a companhia passa fome."
+
+msgid "Food for less than two days left."
+msgstr "Resta comida para menos de dois dias."
+
+msgid "Each midnight everyone eats a unit, the food that spoils soonest first, a different kind each where it can."
+msgstr "Toda meia-noite cada um come uma unidade, primeiro a comida que estraga antes, um tipo diferente cada um quando possível."
+
+msgid "Kinds of food in the last %d nights: %d, mood %+d each night (one kind lowers it, three or more raise it)."
+msgstr "Tipos de comida nas últimas %d noites: %d, ânimo %+d por noite (um tipo só o baixa, três ou mais o elevam)."
+
+msgid "Hungry: %s. Without food the mood falls, wounds do not heal, and after days they tire, waste away, desert or die."
+msgstr "Com fome: %s. Sem comida o ânimo cai, as feridas não saram, e depois de dias eles se cansam, definham, desertam ou morrem."
+
+msgid "Hungry: %d nights"
+msgstr "Com fome: %d noites"

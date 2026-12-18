@@ -42,6 +42,7 @@ func _ready() -> void:
 	_test_world_tips()
 	_test_young_world()  # step 23g
 	_test_supplies()  # step 30a
+	_test_hunger()  # step 30b
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -193,6 +194,115 @@ func _test_supplies() -> void:
 	Game.town_rep = kept_town
 	Game.company = kept_company
 	Game.contracts = kept_contracts
+
+
+## Step 30b: eating at midnight (one each, spoiling first, kinds shared out), the variety's mood, spoiling, the warnings,
+## hunger's stages (mood, no healing, tired, wasting, death and desertion), the save, the tooltips.
+func _test_hunger() -> void:
+	var w := _generate(WorldSettings.from_preset(WorldSettings.PRESET_ORDER[0]), SEEDS[0])
+	var kept := {"world": Game.world, "company": Game.company.duplicate(), "contracts": Game.contracts.duplicate(),
+		"supplies": Game.supplies.duplicate(true), "stash": Game.stash.duplicate(), "log": Game.log_lines.duplicate(),
+		"time": Game.time_days, "over": Game.game_over}
+	Game.world = w
+	Game.contracts = []
+	Game.time_days = 10.25
+	var a := _plain_recruit("farmer")
+	var b := _plain_recruit("hunter")
+	Game.company = [a, b]
+	Game.start_supplies()
+	Game.supplies = [Supplies.entry("grain", 10), Supplies.entry("bread", 10), Supplies.entry("salt_pork", 10)]
+	var food := Game.supply_total("food")
+	Game._eat(11)
+	_check(Game.supply_total("food") == food - 2 and a.hungry_days == 0 and b.hungry_days == 0, "two mouths eat two units, and are fed")
+	_check(Game.food_log.size() == 1 and Game.food_log[0].size() == 2 and Game.food_log[0].has("bread") and Game.food_log[0].has("grain"),
+		"a kind each, the soonest to spoil first: bread, then grain (%s)" % str(Game.food_log))
+	# Variety over the last three nights moves the mood of those who ate.
+	_check(Supplies.variety_mood(1) < 0 and Supplies.variety_mood(2) == 0 and Supplies.variety_mood(3) > 0
+		and Supplies.variety_mood(5) > Supplies.variety_mood(4) and Supplies.variety_mood(9) == Supplies.variety_mood(5), "one kind lowers the mood; the more kinds, the more it lifts")
+	Game.food_log = []
+	Game.supplies = [Supplies.entry("grain", 10)]
+	a.mood = 60
+	Game._eat(11)
+	_check(a.mood == 60 + Supplies.variety_mood(1), "porridge alone: the mood falls (%d)" % a.mood)
+	Game.food_log = [["bread", "grain"], ["salt_pork", "hardtack"]]
+	a.mood = 60
+	Game._eat(11)
+	_check(Game.food_kinds_lately() == 4 and a.mood == 60 + Supplies.variety_mood(4), "four kinds in three nights: the mood rises (%d)" % a.mood)
+	# Spoiling: food is good through its day, thrown out at the midnight after.
+	Game.supplies = [Supplies.entry("grain", 10), Supplies.entry("bread", 6)]  # the bread spoils on day 11
+	Game._eat(11)
+	_check(Game.supplies.any(func(e): return e["kind"] == "bread"), "good through its day")
+	Game._eat(12)
+	_check(not Game.supplies.any(func(e): return e["kind"] == "bread") and _logged("spoiled and was thrown out"), "thrown out the night after, and the journal says so")
+	# The warnings, and hunger.
+	Game.food_log = []
+	Game.food_warning = 0
+	Game.supplies = [Supplies.entry("grain", 10, 3)]
+	Game._eat(13)
+	_check(Game.food_warning == 1 and _logged("less than two days"), "the journal warns when the food runs low")
+	a.mood = 60
+	b.mood = 60
+	Game._eat(14)
+	_check(a.hungry_days == 0 and b.hungry_days == 1 and Game.supply_total("food") == 0, "one unit for two: the first is fed, the second goes hungry")
+	_check(b.mood == 60 + Supplies.HUNGRY_MOOD and _logged("No food for"), "a night hungry: the mood falls as on a missed payday")
+	_check(Game.food_warning == 2 and _logged("The food is gone"), "the journal says when the food is gone")
+	b.hp = b.max_hp - 10
+	var hp := b.hp
+	Game.advance_time(0.4, true)
+	_check(b.hp == hp, "the hungry do not heal")
+	_check(Supplies.hunger_fatigue(1) == 0.0 and Supplies.hunger_fatigue(Supplies.TIRED_FROM) > 0.0, "from the second night, to battle already tired")
+	b.hungry_days = Supplies.WASTING_FROM - 1
+	b.hp = b.max_hp
+	Game._eat(15)
+	_check(b.hp == b.max_hp - ceili(b.max_hp * Supplies.WASTING_SHARE), "the fourth night: wasting away")
+	_check(Combatant.from_dict(b.to_dict()).hungry_days == b.hungry_days, "the hungry nights are saved")
+	var tip := WorldHUD.supplies_tip()
+	_check(tip.contains(b.display_name) and Supplies.hunger_text(b.hungry_days).contains("Wasting away"), "the tooltips name the hungry and what hunger does")
+	# A week in: one Ready to quit slips away; one at 1 health may die, their gear left to the company.
+	b.hungry_days = Supplies.DEADLY_FROM
+	b.mood = 5
+	b.hp = b.max_hp
+	Game._eat(16)
+	_check(not Game.company.has(b) and _logged("too hungry to stay"), "starving and Ready to quit: deserts in the night")
+	a.hungry_days = Supplies.DEADLY_FROM
+	a.mood = 60
+	a.hp = 1
+	var c := _plain_recruit("miller")
+	Game.company = [c, a]
+	c.hungry_days = 0
+	var stash := Game.stash.size()
+	for night in 60:
+		if not Game.company.has(a):
+			break
+		a.hp = 1
+		a.mood = 60
+		Game.supplies = [Supplies.entry("grain", 17, 1)]  # one unit: the first, c, eats
+		Game._eat(17 + night)
+	_check(not Game.company.has(a) and _logged("starved to death") and Game.stash.size() > stash, "at 1 health a week in: dies in the night, the gear to the stash")
+	var d := Game.to_save_dict()
+	_check(d["food_log"] == Game.food_log and d.has("food_warning"), "the nights' kinds and the warning are saved")
+	Game.world = kept["world"]
+	Game.company = kept["company"]
+	Game.contracts = kept["contracts"]
+	Game.supplies = kept["supplies"]
+	Game.stash = kept["stash"]
+	Game.log_lines = kept["log"]
+	Game.time_days = kept["time"]
+	Game.game_over = kept["over"]
+	Game.food_log = []
+	Game.food_warning = 0
+
+
+## A recruit with no traits, so the mood moves by the plain numbers.
+func _plain_recruit(background: String) -> Combatant:
+	var m := Combatant.create_recruit(background, RandomNumberGenerator.new(), "human")
+	m.traits.clear()
+	m.hungry_days = 0
+	return m
+
+
+func _logged(text: String) -> bool:
+	return Game.log_lines.any(func(l): return str(l).contains(text))
 
 
 ## The painted pictures of the places (step 14b, PlacePictures): the 42 names they can have (40 before step 26), every picture in

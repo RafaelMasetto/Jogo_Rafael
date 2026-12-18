@@ -33,7 +33,7 @@ param(
     # Screen shapes to take (see above); all by default.
     [string[]]$Shapes = @(),
     # Windows to take (menu, setup, menu_options, menu_load, map, pause, options, save, company, company_away, levelup,
-    # talents, quest, journal, quest_none, relations, town, town_contracts, market, contract_offer, contract_paid, contract_sign, contract_signed, contract_table, castle, quartermaster,
+    # talents, quest, journal, quest_none, relations, town, town_contracts, market, company_hungry (30b), contract_offer, contract_paid, contract_sign, contract_signed, contract_table, castle, quartermaster,
     # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, battle, battle_mid, retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c); all by default.
     [string[]]$Windows = @(),
     [string[]]$Languages = @("en", "pt_BR")
@@ -83,6 +83,7 @@ $allWindows = @(
     @("tip_stat", "", 3, @("--new-game", $world, "--open-menu=company", "--show-tip=Stat_melee_defense")),
     @("tip_battle", "res://scenes/battle.tscn", 14, @("--seed=5", "--autoplay-rounds=3", "--show-tip=Stat_armor")),
     @("market", "", 3, @("--new-game", $world, "--open-town", "--open-menu=market")),
+    @("company_hungry", "", 3, @("--new-game", $world, "--hungry=5", "--open-menu=company")),  # step 30b: hunger on the Company screen
     @("contract_offer", "", 3, @("--new-game", $world, "--open-town", "--open-menu=contract_offer")),  # step 28a: the giver's talks
     @("contract_paid", "", 3, @("--new-game", $world, "--open-town", "--open-menu=contract_paid")),
     @("contract_sign", "", 3, @("--new-game", $world, "--open-town", "--open-menu=contract_sign")),  # step 28b: the signing

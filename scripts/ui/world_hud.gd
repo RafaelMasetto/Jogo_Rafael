@@ -103,7 +103,7 @@ func update_status() -> void:
 		l.text = supply_count_text(type)
 		l.tooltip_text = supply_tip
 		l.get_parent().tooltip_text = supply_tip
-		l.add_theme_color_override("font_color", UIStyle.BAD if type == "food" and Game.food_days() < 2 else UIStyle.TEXT)
+		l.add_theme_color_override("font_color", UIStyle.BAD if type == "food" and Game.food_days() < Supplies.LOW_DAYS else UIStyle.TEXT)
 	_time_label.tooltip_text = tr("Time passes only while the company travels or camps: wounds heal and gear mends with it, wages fall due and contracts run out.") + "\n\n" + WorldState.stage_tip(Game.time_days, Game.glory)  # step 23a
 	if map.camping:
 		_state_label.tooltip_text = tr("In camp: time passes, the wounded heal and the gear mends faster than on the road. R breaks camp.")
@@ -1449,7 +1449,17 @@ static func supplies_tip() -> String:
 	lines.append(Loc.t("Tools: %d units, to mend gear on the road.") % Game.supply_total("tools"))
 	lines.append(Loc.t("Medicine: %d units, for the wounded and the injured.") % Game.supply_total("medicine"))
 	lines.append(Loc.t("Markets sell them; what the company carries is listed with the stash on the Company screen."))
-	if Game.food_days() < 2:
+	# Step 30b: the meals.
+	lines.append(Loc.t("Each midnight everyone eats a unit, the food that spoils soonest first, a different kind each where it can."))
+	var kinds := Game.food_kinds_lately()
+	if kinds > 0:
+		lines.append(Loc.t("Kinds of food in the last %d nights: %d, mood %+d each night (one kind lowers it, three or more raise it).") % [
+			Supplies.VARIETY_DAYS, kinds, Supplies.variety_mood(kinds)])
+	var hungry := Game.company.filter(func(m): return m.hungry_days > 0)
+	if not hungry.is_empty():
+		lines.append(Loc.t("Hungry: %s. Without food the mood falls, wounds do not heal, and after days they tire, waste away, desert or die.") % ", ".join(
+			hungry.map(func(m): return "%s (%d)" % [m.display_name, m.hungry_days])))
+	if Game.food_days() < Supplies.LOW_DAYS:
 		lines.append(Loc.t("The food is running out."))
 	return "\n".join(lines)
 

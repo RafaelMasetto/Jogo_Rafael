@@ -100,7 +100,9 @@ extends RefCounted
 ## patience, the rounds, the terms granted) and a contract's "advance" (the gold paid at signing); older saves have none.
 ## v51: the company's supplies (step 30a): "supplies" (Supplies entries: kind, units, spoils); older saves' companies are
 ## given what a new one sets out with (Supplies.START).
-const SAVE_VERSION := 51
+## v52: hunger (step 30b): each fighter's "hungry_days", the campaign's "food_log" (the kinds of food eaten each of the
+## last nights) and "food_warning"; older saves: everyone fed, no nights remembered.
+const SAVE_VERSION := 52
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

@@ -71,6 +71,56 @@ const SELL_SHARE := 0.5
 const START := ["grain", "bread", "tool_roll", "tool_roll", "bandages"]
 
 
+# ---- step 30b: eating and hunger (docs/supplies.md, *Food* and *Hunger*)
+
+## Each midnight every mouth eats one unit of food (Game._eat). Variety: the kinds eaten over the last VARIETY_DAYS days
+## move the mood of those who ate, each night (VARIETY_MOOD; five or more kinds count as five).
+const VARIETY_DAYS := 3
+const VARIETY_MOOD := {1: -3, 2: 0, 3: 1, 4: 2, 5: 3}
+## Hunger (the owner's choice: harsh). A night without food: the mood falls as on a missed payday, and wounds do not heal
+## while hungry; from TIRED_FROM nights on they come to a battle with HUNGER_FATIGUE of their fatigue pool already spent;
+## from WASTING_FROM on they lose WASTING_SHARE of their full health each night (never below 1); from DEADLY_FROM on,
+## one at 1 HP dies with DEATH_CHANCE each night, and one Ready to quit deserts in the night with no event to keep them.
+const HUNGRY_MOOD := -20
+const TIRED_FROM := 2
+const HUNGER_FATIGUE := 0.3
+const WASTING_FROM := 4
+const WASTING_SHARE := 0.1
+const DEADLY_FROM := 7
+const DEATH_CHANCE := 0.25
+## The food counter turns red, and the journal warns once, under this many days of food.
+const LOW_DAYS := 2
+
+
+## The share of the fatigue pool a hungry fighter comes to a battle with.
+static func hunger_fatigue(days: int) -> float:
+	return HUNGER_FATIGUE if days >= TIRED_FROM else 0.0
+
+
+## The mood a night's meal gives for so many kinds eaten in the last VARIETY_DAYS days.
+static func variety_mood(kinds: int) -> int:
+	return int(VARIETY_MOOD.get(clampi(kinds, 1, 5), 0))
+
+
+## What hunger does after so many nights in a row, for a tooltip.
+static func hunger_text(days: int) -> String:
+	var lines: Array = [Loc.t("Hungry for %d nights: the mood falls each night without food, and wounds do not heal.") % days]
+	if days >= TIRED_FROM:
+		lines.append(Loc.t("Comes to battle already tired (%d%% of the fatigue pool spent).") % roundi(HUNGER_FATIGUE * 100))
+	else:
+		lines.append(Loc.t("From the %dnd night: comes to battle already tired.") % TIRED_FROM)
+	if days >= WASTING_FROM:
+		lines.append(Loc.t("Wasting away: loses %d%% of full health each night.") % roundi(WASTING_SHARE * 100))
+	else:
+		lines.append(Loc.t("From the %dth night: loses health each night.") % WASTING_FROM)
+	if days >= DEADLY_FROM:
+		lines.append(Loc.t("Starving: at 1 health, may die in the night; if Ready to quit, deserts."))
+	else:
+		lines.append(Loc.t("From the %dth night: may die of hunger, or desert.") % DEADLY_FROM)
+	lines.append(Loc.t("One meal ends it."))
+	return "\n".join(lines)
+
+
 static func kind(id: String) -> Dictionary:
 	return KINDS.get(id, {})
 

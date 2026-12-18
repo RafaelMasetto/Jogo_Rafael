@@ -277,6 +277,22 @@
 		"side": 32.0
 	},
 	"greatsword_headsman": {
+		"frames": 12.0,
+		"time": 0.05,
+		"gemini": true,
+		"twelve": true,
+		"above": 32.0,
+		"side": 32.0
+	},
+	"greataxe_strike": {
+		"frames": 12.0,
+		"time": 0.045,
+		"gemini": true,
+		"twelve": true,
+		"above": 32.0,
+		"side": 32.0
+	},
+	"greataxe_roundhouse": {
 		"frames": 12,
 		"time": 0.05,
 		"gemini": true,

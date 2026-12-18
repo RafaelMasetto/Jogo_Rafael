@@ -100,7 +100,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **28c is done too** (save version 50): the negotiation table with the keyword labeller, the giver's rules by
   personality, three rounds, a third at signing and more days. **28d is done too**: the negotiator's AI as an option
   (Options; Gemma 3 4B reads the line and voices the giver, the keywords and written lines the fallback; the plugin
-  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** **Now: step 30, supplies**: its design is drafted (`docs/supplies.md`, 2026-12-18); seven questions are open for the owner, then 30a. Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
+  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** **Now: step 30, supplies**: its design is settled (`docs/supplies.md`, 2026-12-18, with the owner's answers); **next: 30a**, the supply items and the counters. Steps 31 (seasons) and 32 (settlements' attachments, production and trade) are planned after it. Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
   ceiling 15% to 45%: too much or too little?); whether a talk and a signature at every contract slows the game (a
   setting to skip them, or "sign with my mark" after the first few, could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
@@ -3075,5 +3075,17 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     a week death and desertion); **tools and medicine replace what is free today** (no tools, no mending on the road; no
     medicine, wounds at half speed and injuries not healing outside a settlement); **what is carried grows with the
     company's size**, a mule or a cart raising it. Parts (a draft): 30a the items and counters, 30b food and hunger, 30c
-    tools, 30d medicine, 30e carrying, 30f where they come from, 30g art and balance. Seven questions are open for the
-    owner at the end of the design, before 30a.
+    tools, 30d medicine, 30e carrying, 30f where they come from, 30g art and balance. **The owner answered its seven questions**
+    (2026-12-18, at the end of the design): variety of food lifts mood, the more the better, and too little drops it;
+    death by hunger after a week; desertion by hunger skips the event; no grace at zero supplies (difficulty settings,
+    later, will set the start); the mule and the cart in this step; seasons a step of their own (31); prices a stand-in
+    behind one function until settlements' attachments and trade (32). **Next: 30a.**
+31. **Seasons** (the owner, 2026-12-18, from step 30's design): a year of seasons on the world map, changing foraging and
+    hunting (nothing in winter), how fast food spoils, the prices of food, the march (snow, mud) and the look of the map.
+    Not designed yet: to plan with the owner after step 30.
+32. **Settlements' attachments, production and trade** (the owner, 2026-12-18: settlements will have "attachments" in
+    many ways, which dictate what a settlement produces on its own, and that in turn the cost of things in settlements,
+    together with trade): farms, mills, mines, fisheries, herb gardens, smithies... attached to each settlement; what it
+    makes and lacks; trade between settlements (caravans already travel: the escort and caravan contracts); the prices of
+    supplies and gear from them, replacing step 30's stand-in (`Game.supply_price`). Not designed yet: to plan with the
+    owner.

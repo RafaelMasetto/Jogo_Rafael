@@ -5,7 +5,7 @@ these kinds of games... we need to build on it at some point". Today the company
 wounds heal by themselves (faster at camp, with a Herbalist), injuries heal with time, worn armour is mended a little each
 day for free, and nobody eats. This step makes the road cost something besides wages.
 
-**A draft** (2026-12-18), from the owner's four choices of that day:
+**The design** (2026-12-18), from the owner's four choices of that day and their answers to its questions (at the end):
 
 1. **Both counters and stash items.** Supplies are real things in the stash (a sack of grain, a side of salt pork, a
    tool roll, a bundle of bandages), bought, sold, looted and carried like gear, and the company always sees **three
@@ -15,7 +15,7 @@ day for free, and nobody eats. This step makes the road cost something besides w
    speed and injuries do not heal outside a settlement.
 4. **What the company can carry grows with its size**, and a pack mule or a cart raises it (and slows the march).
 
-The numbers below are a first guess, to be tuned in the balance part. The questions still open are at the end.
+The numbers below are a first guess, to be tuned in the balance part. The owner's answers to the design's questions are at the end.
 
 ## The three supplies
 
@@ -39,10 +39,23 @@ comes from, what spends it, and what happens at zero (step 21's rule).
   | Hardtack | 25 | 120 days | cities, castles | dear, light, keeps forever |
   | Game (fresh meat) | 10-20 | 3 days | hunting, foraging, events | free, spoils fastest |
 
-- **Which is eaten first**: what spoils soonest. Food past its days **spoils**: the item turns to "spoiled" and is thrown
+- **Which is eaten first**: what spoils soonest, shared across the kinds for variety (above). Food past its days **spoils**: the item turns to "spoiled" and is thrown
   out at the next midnight (a log line).
-- **Variety** (an option to decide): eating two kinds or more in a day lifts mood a little; one kind for a week lowers
-  it a little. It makes buying more than the cheapest worth something.
+- **Variety** (the owner, 2026-12-18: "the more, the better the mood lifting; low variety should also drop mood"): each
+  midnight the company counts the kinds of food it ate over the **last three days**, and everyone's mood moves by it:
+
+  | Kinds in three days | Mood each midnight |
+  |---|---|
+  | 1 | falls (more than a little: porridge, porridge, porridge) |
+  | 2 | nothing |
+  | 3 | rises a little |
+  | 4 | rises more |
+  | 5 or more | rises the most (a feast on the march) |
+
+  Each midnight the company eats **one unit of a different kind per member where it can** (spoiling first, then the
+  kinds it has eaten least lately), so a stash with several kinds gives variety by itself. The food counter's tooltip
+  says how many kinds the last three days had and what it does to mood. It makes buying more than the cheapest worth
+  something, and gives the loot's and hunting's food a value of its own.
 
 ### Hunger (harsh, the owner's choice)
 
@@ -91,20 +104,24 @@ than 2 days left, and a log line warns once at 2 days and once at 0.
   bought in villages (the mule) and towns (the cart); one of each at most. They are shown on the Company screen.
 - **Over the limit**, the march is slower (step 13's travel pace: -10% for every 10% over, at most half pace), and the
   top bar says so. Nothing is thrown away by itself.
-- **The mule and the cart** can be lost: a fled battle may lose the cart (an event), a sacked or ambushed night may take
+- **The mule and the cart are in this step** (30e, the owner, 2026-12-18). They can be lost: a fled battle may lose the cart (an event), a sacked or ambushed night may take
   the mule. Their upkeep: a little food a day (the mule 1, the cart's horse 2).
 
 ## Where supplies come from
 
-- **The market**: every settlement sells the kinds its kind and region make (the tables above), **prices by settlement
-  and region**: food cheaper in villages and farm regions, tools in towns and mining regions, medicine in cities; a
+- **The market**: every settlement sells the kinds its kind and region make (the tables above). **The prices are a stand-in
+  for now**: the owner (2026-12-18) plans for settlements to have **attachments** later (step 32: farms, mines, mills,
+  fisheries, herb gardens...) that decide what each produces, and that, with **trade** between them, will decide what
+  things cost. So 30a puts every supply's price behind one function of the settlement and the kind
+  (`Game.supply_price(town, kind)`), with a first rule by settlement kind and region that step 32 replaces: food cheaper in villages and farm regions, tools in towns and mining regions, medicine in cities; a
   **sacked** settlement sells no food and asks double for what is left; a town under a long siege (a defense contract) the
   same. Selling supplies back: half price, as gear.
 - **Loot**: a won battle leaves some of what the enemy carried: bandits and deserters food, orcs meat (fresh), goblins
   scrap iron, the undead nothing. In the loot window as items.
 - **Hunting and foraging**: a night at camp in a forest or hills region with a **Hunter** in the company (or a **Poacher**)
   brings game; foraging (a camp choice, an hour's work) brings a little food in farm and forest regions, nothing in
-  desert or swamp. (The game has no seasons: foraging goes by region only.)
+  desert or swamp. The game has no seasons yet: foraging goes by region only until **step 31, seasons** (the owner,
+  2026-12-18), which will change it (and the spoiling, the prices, the march).
 - **Events**: some of the fifty-two events pay in supplies; new events about them: a farmer's cart to buy cheap, a
   smuggler's medicine, a spoiled sack, rats in the grain, a starving village begging for food.
 - **The negotiation table** (step 28c already reads "supplies"): the giver adds a supply grant to the contract (food for
@@ -135,15 +152,18 @@ than 2 days left, and a log line warns once at 2 days and once at 0.
 - **30g. Art and balance**: the icons (Gemini), balance runs of a month's march (how much a company spends on food
   against its wages), the tuning of every first guess above.
 
-## Questions still open (for the owner)
+## The owner's answers (2026-12-18)
 
-1. **Variety** of food lifting mood: in or out?
-2. **Death by hunger**: as written (only at 1 HP, after a week), or sooner?
-3. **Desertion by hunger**: skip the event that keeps them (as written), or keep the event with fewer ways out?
-4. **Tools and medicine at zero**: exactly as written (no mending; half-speed wounds and no injuries healing on the
-   road), or softer for a young company in its first month (step 23g wanted the first month gentle)?
-5. **The mule and the cart**: in this step (30e), or later?
-6. **Seasons**: the game has none; foraging goes by region. Seasons (a winter that empties the land) would be a step of
-   their own: wanted?
-7. **The prices**: a day's food for one about 1 gold (wages are 6 to 17 a day each), so food is about a tenth of the
-   wages: too little to matter, or right?
+1. **Variety**: yes, and the more kinds the better the mood; low variety drops it (the table under *Food*).
+2. **Death by hunger**: after a week, as written; sooner would be far too harsh.
+3. **Desertion by hunger**: the event that keeps them is skipped, as written.
+4. **Tools and medicine at zero**: exactly as written, no first-month grace. **Difficulty settings** will come later and
+   decide, among other things, how many supplies a new company starts with (30a gives a fixed start for now, behind one
+   constant that the settings can take over).
+5. **The mule and the cart**: in this step (30e).
+6. **Seasons**: wanted, as a step of their own (**step 31**), after this one.
+7. **Prices**: they will depend on much more later: settlements will have **attachments** that decide what each produces,
+   and that, with **trade**, the cost of things (**step 32**). For now a stand-in rule by settlement kind and region,
+   behind one price function (*Where supplies come from*).
+
+The design is settled for 30a to start.

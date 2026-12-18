@@ -111,12 +111,12 @@ const EVENTS := {
 		"choices": [
 			{"text": "{name2} follows the tracks.", "needs": {"background": ["hunter", "trapper"]}, "outcomes": [
 				{"chance": 70, "text": "{name2} comes back at dusk with the stag across the shoulders. That night the company eats like lords.",
-					"effects": [["mood_all", 6], ["xp", 20, "name2"]]},
+					"effects": [["mood_all", 6], ["xp", 20, "name2"], ["supply", "game", 15]]},
 				{"chance": 30, "text": "{name2} brings back the stag, and news: the boot prints lead to a camp of armed men, not far.",
-					"effects": [["mood_all", 6], ["xp", 20, "name2"], ["reveal_party"]]},
+					"effects": [["mood_all", 6], ["xp", 20, "name2"], ["supply", "game", 15], ["reveal_party"]]},
 			]},
 			{"text": "Send two of the company after it.", "outcomes": [
-				{"chance": 40, "text": "They come back with the stag, muddy and proud.", "effects": [["mood_all", 5], ["time", 0.25]]},
+				{"chance": 40, "text": "They come back with the stag, muddy and proud.", "effects": [["mood_all", 5], ["time", 0.25], ["supply", "game", 15]]},
 				{"chance": 40, "text": "They come back with nothing but wet boots.", "effects": [["time", 0.25]]},
 				{"chance": 20, "text": "{name} turns an ankle in a hidden hole and is carried back cursing.",
 					"effects": [["injury", "wounded_leg"], ["time", 0.25]]},
@@ -226,7 +226,7 @@ const EVENTS := {
 		"choices": [
 			{"text": "Share the fire and the food, and listen.", "outcomes": [
 				{"chance": 60, "text": "Her directions are odd but exact: a lair the company did not know of, and what it guards. By dawn she is gone, and so is the last of the bread.",
-					"effects": [["reveal_lair"]]},
+					"effects": [["reveal_lair"], ["lose_supply", "bread", 1.0]]},
 				{"chance": 40, "text": "Her story is long and goes nowhere. In the morning she is gone, and so is a purse from the company's chest.",
 					"effects": [["gold", -30]]},
 			]},
@@ -345,7 +345,7 @@ const EVENTS := {
 			]},
 			{"text": "{name2} knows these people.", "needs": {"background": ["shepherd"]}, "outcomes": [
 				{"text": "{name2} walks over and talks with them, calling each by name. That evening they come back with bread, cheese and a cask of cider.",
-					"effects": [["rep", 5], ["mood_all", 5]]},
+					"effects": [["rep", 5], ["mood_all", 5], ["supply", "bread", 10]]},
 			]},
 		],
 	},
@@ -585,7 +585,7 @@ const EVENTS := {
 		],
 	},
 	"camp_bad_meat": {
-		"place": "camp", "cooldown": 30, "needs": {"members": 4},
+		"place": "camp", "cooldown": 30, "needs": {"members": 4, "supply": {"salt_pork": 5}},
 		"title": "Bad meat",
 		"text": "The salt pork from the last market has turned a colour that salt pork should not be. It is all the meat the company has, and everyone is hungry.",
 		"choices": [
@@ -597,7 +597,7 @@ const EVENTS := {
 			]},
 			{"text": "Throw it out, and go to sleep hungry.", "outcomes": [
 				{"text": "Nobody sleeps well on an empty belly, but everyone wakes up.",
-					"effects": [["mood_all", -4]]},
+					"effects": [["mood_all", -4], ["lose_supply", "salt_pork", 1.0]]},
 			]},
 			{"text": "{name2} has kept something back.", "needs": {"trait": ["thrifty"]}, "outcomes": [
 				{"text": "Out of {name2}'s pack come a hard cheese, half a sausage and the last good bread, saved for a day like this.",
@@ -605,7 +605,7 @@ const EVENTS := {
 			]},
 			{"text": "{name3} goes out for fresh meat.", "needs": {"background": ["hunter", "trapper"]}, "as": "name3", "outcomes": [
 				{"text": "An hour after dark {name3} is back with a pair of hares, and the pork goes to the crows.",
-					"effects": [["time", 0.2], ["mood_all", 3]]},
+					"effects": [["time", 0.2], ["mood_all", 3], ["lose_supply", "salt_pork", 1.0], ["supply", "game", 6]]},
 			]},
 			{"text": "{name4} says dwarves have eaten worse in the mines.", "needs": {"race": ["dwarf"]}, "as": "name4", "outcomes": [
 				{"chance": 80, "text": "{name4} eats a whole slab, to prove it, while the others watch. The others go to sleep hungry, but laughing.",
@@ -851,7 +851,7 @@ const EVENTS := {
 			]},
 			{"text": "Take nothing.", "outcomes": [
 				{"if": "alive", "text": "The village sends the company off with bread and a song, and the boy's eyes on its back.",
-					"effects": [["rep", 12], ["glory", 1], ["mood_all", 6], ["clear_flag", ["widow_alive", "widow_dead"]]]},
+					"effects": [["rep", 12], ["glory", 1], ["mood_all", 6], ["supply", "bread", 10], ["clear_flag", ["widow_alive", "widow_dead"]]]},
 				{"if": "dead", "text": "She holds the ring and does not look up.",
 					"effects": [["rep", 6], ["mood_all", 1], ["clear_flag", ["widow_alive", "widow_dead"]]]},
 			]},
@@ -1272,6 +1272,126 @@ const EVENTS := {
 			]},
 		],
 	},
+	# ---------------------------------------------------------------- batch 5 (step 30f-2): supplies
+	"road_farmers_cart": {
+		"place": "road", "cooldown": 25, "needs": {"road": true, "village": 6},
+		"title": "The farmer's cart",
+		"text": "An ox stands in the road with its head down and one forefoot lifted, and behind it a cart heaped with sacks and a crock of butter. The farmer, a broad man with a sunburnt neck, is picking a stone out of the hoof while his daughter holds the lead. They are taking the harvest to {settlement}, and they look at the company's spears the way farmers do.",
+		"choices": [
+			{"text": "Buy a sack of grain and a loaf and cheese off the cart (20 gold).", "cost": 20, "outcomes": [
+				{"text": "He takes the coin, counts it twice, and loads the sack onto the company's backs himself. \"Cheaper than the market,\" he says, \"and I'm spared the market's toll.\"",
+					"effects": [["gold", -20], ["supply", "grain", 30], ["supply", "bread", 10]]},
+			]},
+			{"text": "{name2} talks crops with him.", "needs": {"background": ["farmer", "miller"]}, "cost": 10, "outcomes": [
+				{"text": "Rain, rust, the price of seed and the reeve's thieving: by the time the hoof is clean they are old friends, and the sack goes for half. The daughter adds a second cheese when her father isn't looking.",
+					"effects": [["gold", -10], ["supply", "grain", 30], ["supply", "bread", 10], ["mood", 4, "name2"]]},
+			]},
+			{"text": "Take the cart.", "outcomes": [
+				{"text": "He does not fight. His daughter does, a little, and then stops. They walk back towards {settlement} without looking round, and {settlement} will hear all of it.",
+					"effects": [["supply", "grain", 60], ["supply", "bread", 10], ["rep", -10], ["mood_all", -2]]},
+			]},
+			{"text": "Wish them a good market, and walk on.", "outcomes": [
+				{"text": "The ox puts its foot down, tries it, and leans into the yoke. The cart creaks off behind you.", "effects": []},
+			]},
+		],
+	},
+	"road_smuggler": {
+		"place": "road", "cooldown": 40, "needs": {"far": 3}, "states": {"real": 60, "chalk": 40},
+		"title": "The smuggler's mule",
+		"text": "A man in a good coat gone to rags leads a mule off the road as the company comes up, and then, seeing he is seen, leads it back on again with a smile. Strapped to the mule are two brass-cornered chests. \"Surgeon's goods,\" he says, and opens one: rolled linen, needles in a case, blue glass jars of powder, a bottle of poppy. \"Fell off a guild wagon. Yours for twenty-five, and we never met.\"",
+		"choices": [
+			{"text": "Buy a chest (25 gold).", "cost": 25, "outcomes": [
+				{"if": "real", "text": "He is gone down the road before the coin has warmed in his hand. The chest is everything he said it was.",
+					"effects": [["gold", -25], ["supply", "surgeon_chest", 30]]},
+				{"if": "chalk", "text": "He is gone down the road before the coin has warmed in his hand. That night the jars turn out to hold chalk and sawdust, and the poppy is coloured water. The linen, at least, is linen.",
+					"effects": [["gold", -25], ["supply", "bandages", 10], ["mood_all", -1]]},
+			]},
+			{"text": "{name2} opens a jar before any coin changes hands.", "needs": {"background": ["herbalist", "monk"]}, "outcomes": [
+				{"if": "real", "text": "{name2} sniffs, tastes, and nods slowly. \"Willow, poppy, sulphur. Real.\" The man sighs and lets the second chest go for the same price as the first, to be done with it.",
+					"effects": [["gold", -25], ["supply", "surgeon_chest", 30], ["supply", "herbs", 15], ["mood", 3, "name2"]]},
+				{"if": "chalk", "text": "{name2} wets a finger, tastes, and spits. \"Chalk.\" The man is already running, and the mule, sensibly, stays with the company.",
+					"effects": [["supply", "bandages", 10], ["mood", 4, "name2"], ["mood_all", 2]]},
+			]},
+			{"text": "Take the chests from him.", "outcomes": [
+				{"if": "real", "text": "He does not argue with so many blades. He only asks, as he goes, that you remember he was robbed by honest men.",
+					"effects": [["supply", "surgeon_chest", 30], ["rep", -4]]},
+				{"if": "chalk", "text": "He does not argue with so many blades, and laughs as he goes. By the fire the company finds out why: chalk, sawdust and coloured water, and one honest roll of linen.",
+					"effects": [["supply", "bandages", 10], ["rep", -4]]},
+			]},
+			{"text": "Send him on his way.", "outcomes": [
+				{"text": "He tips his hat as if the company had done him a kindness, and perhaps it has.", "effects": []},
+			]},
+		],
+	},
+	"camp_wet_sack": {
+		"place": "camp", "cooldown": 30, "needs": {"supply": {"food": 20}},
+		"title": "The wet sack",
+		"text": "It rained in the night, and the rain found the one place where the canvas had worn through. In the grey morning {name} lifts the food sack and it sags like a drowned dog: the bottom of it sour, swollen and furred green.",
+		"choices": [
+			{"text": "Throw out everything it touched.", "outcomes": [
+				{"text": "A quarter of the stores go into a ditch. The crows are delighted. Nobody else is.",
+					"effects": [["lose_supply", "food", 0.25], ["mood_all", -1]]},
+			]},
+			{"text": "Dry what can be dried and boil the rest.", "outcomes": [
+				{"chance": 50, "text": "Spread on cloaks in the thin sun, most of it comes back to something like food. It tastes of wet canvas for a week.",
+					"effects": [["lose_supply", "food", 0.1], ["time", 0.3]]},
+				{"chance": 50, "text": "Most of it comes back to something like food, and some of it comes back up again that night.",
+					"effects": [["lose_supply", "food", 0.1], ["time", 0.3], ["hurt_some", 0.2, 1, 3]]},
+			]},
+			{"text": "{name2} sorts the good from the bad, grain by grain.", "needs": {"trait": ["thrifty"], "background": ["miller"]}, "outcomes": [
+				{"text": "{name2} sits cross-legged in the mud all morning, sifting, sniffing, sorting into two piles, and will not be hurried. The bad pile is very small.",
+					"effects": [["lose_supply", "food", 0.05], ["time", 0.3], ["mood", 3, "name2"]]},
+			]},
+		],
+	},
+	"camp_rats": {
+		"place": "camp", "cooldown": 30, "needs": {"supply": {"grain": 10}},
+		"title": "Rats in the grain",
+		"text": "Something squeals under the cart at dawn. When {name} drags the grain sack out, a dozen brown shapes pour out of the hole chewed in its bottom and are gone into the grass. Inside: droppings, chewed husks, and a warm nest of hairless pink young.",
+		"choices": [
+			{"text": "Sift out what is clean.", "outcomes": [
+				{"text": "It takes half the morning and a good deal of swearing. Half the sack is fit to eat. Probably.",
+					"effects": [["lose_supply", "grain", 0.5], ["time", 0.3]]},
+			]},
+			{"text": "Burn the sack, rats and all.", "outcomes": [
+				{"text": "The sack goes on the fire with everything in it. It stinks, and it is the last of the grain, but nobody will be sick.",
+					"effects": [["lose_supply", "grain", 1.0]]},
+			]},
+			{"text": "Shake it out and eat it as it is.", "outcomes": [
+				{"chance": 50, "text": "Porridge is porridge. Nobody looks too closely at the bowl.",
+					"effects": [["mood_all", -2]]},
+				{"chance": 50, "text": "Porridge is porridge, until the fever comes two days later.",
+					"effects": [["mood_all", -2], ["hurt_some", 0.33, 1, 3], ["time", 0.5]]},
+			]},
+			{"text": "{name2} has seen this a hundred times.", "needs": {"background": ["rat_catcher"]}, "outcomes": [
+				{"text": "{name2} has the sack hung from a branch, the hole sewn shut and three of the rats on a stick before breakfast. \"Only the bottom went,\" says {name2}. \"They always start at the bottom.\"",
+					"effects": [["lose_supply", "grain", 0.15], ["mood", 5, "name2"], ["mood_all", 1]]},
+			]},
+		],
+	},
+	"town_hungry_village": {
+		"place": "town", "cooldown": 40, "needs": {"kinds": ["village"], "supply": {"food": 30}},
+		"title": "Empty bellies",
+		"text": "The harvest in {settlement} failed, and then the tax-men came anyway. Children with big eyes and thin arms watch the company's packs from the doorways. The reeve, a stooped woman with a ring of keys at her belt, comes to meet you with her hands open. \"We can't pay for it,\" she says. \"I'm asking anyway.\"",
+		"choices": [
+			{"text": "Give them a quarter of the food.", "outcomes": [
+				{"text": "The sacks are opened in the square. Nobody in {settlement} will forget the company's name, and the company eats a little less proudly and a little more thinly for a while.",
+					"effects": [["lose_supply", "food", 0.25], ["rep", 12], ["glory", 3], ["mood_all", 2]]},
+			]},
+			{"text": "Sell them some, at a fair price.", "outcomes": [
+				{"text": "The reeve scrapes together what the village has: a few coins, a ring, a good knife. It is not much, and it is fair.",
+					"effects": [["lose_supply", "food", 0.2], ["gold", 25], ["rep", 4]]},
+			]},
+			{"text": "{name2} shows them how to make bread out of acorns.", "needs": {"background": ["farmer", "shepherd", "monk"]}, "outcomes": [
+				{"text": "{name2} has eaten acorn bread in a bad year and knows the trick of leaching out the bitterness. By evening there are loaves on every hearth, grey and heavy and filling.",
+					"effects": [["lose_supply", "food", 0.1], ["rep", 8], ["mood", 5, "name2"]]},
+			]},
+			{"text": "We have our own to feed.", "outcomes": [
+				{"text": "The reeve nods as though she expected nothing else. The children watch the company all the way out of the village.",
+					"effects": [["rep", -4], ["mood_all", -2]]},
+			]},
+		],
+	},
 }
 
 
@@ -1284,7 +1404,8 @@ const EVENTS := {
 ## "factions" (the beaten faction), "chief" (the beaten warband had a chief), "village" (a village within so many
 ## leagues; it becomes the event's settlement); step 15c: "members" (at least so many in the company), "region"
 ## (the region the company is in: heartlands, north, west, east, south, desert), "visited" (the settlement entered
-## was visited before this visit), "not_start" (not the settlement the campaign started from). An event about
+## was visited before this visit), "not_start" (not the settlement the campaign started from); step 30f-2: "supply" ({kind or type: units at least}
+## carried). An event about
 ## someone ("who" a filter) holds only when someone fits.
 static func holds(id: String, ctx: Dictionary) -> bool:
 	var e: Dictionary = EVENTS.get(id, {})
@@ -1386,6 +1507,10 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 					return false
 			"village":
 				if village_near(float(want)) == null:
+					return false
+			"supply":
+				# Step 30f-2: {kind or type: at least so many units carried}.
+				if want.keys().any(func(k): return Game.supply_units(str(k)) < int(want[k])):
 					return false
 	return true
 
@@ -1910,7 +2035,8 @@ static func _chance_from(spec: Array, m: Combatant) -> int:
 ## ({name}'s wage up by {raise}), "trait" (gained; one it clashes with goes, a race trait never), "leave" (days from,
 ## to, why, mood on coming back: away, kept, see Game.send_away), "desert" (gone for good, with what they wear),
 ## "flag" (a mark for later, with {name}), "hire" ({recruit} joins, "free" or for their "price"), "hurt" (a share of
-## the Health, {name} or a slot), "hurt_some" (a share, from and to how many members).
+## the Health, {name} or a slot), "hurt_some" (a share, from and to how many members). Step 30f-2: "supply" (a kind, units),
+## "lose_supply" (a kind or type, the share lost).
 static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: RandomNumberGenerator) -> void:
 	var lines: Array = result["lines"]
 	var m := member(ev)
@@ -2051,6 +2177,17 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 				if PLAIN_WEAPON.has(family):
 					Game.stash.append(str(PLAIN_WEAPON[family]))
 					lines.append(Loc.t("To the stash: %s") % GameData.item_name(str(PLAIN_WEAPON[family])))
+		"supply":
+			# Step 30f-2: [supply, kind, units]: to the supplies.
+			Game.gain_supply(str(effect[1]), int(effect[2]))
+			lines.append(Loc.t("Supplies: +%d %s") % [int(effect[2]), Supplies.kind_name(str(effect[1])).to_lower()])
+		"lose_supply":
+			# Step 30f-2: [lose_supply, kind or type, share]: that share of what is carried of it is lost (rounded up).
+			var what := str(effect[1])
+			var lost := Game.lose_supply(what, ceili(Game.supply_units(what) * float(effect[2])))
+			if lost > 0:
+				var name := Supplies.type_name(what) if Supplies.TYPES.has(what) else Supplies.kind_name(what)
+				lines.append(Loc.t("Supplies: -%d %s") % [lost, name.to_lower()])
 		"give_item":
 			var item := str(ev.get("_item", ""))
 			if item != "" and GameData.item(item).size() > 0:

@@ -2052,6 +2052,45 @@ escada descendo para o escuro. O ar que sobe cheira a poeira e bronze.
 
 ---
 
+# Batch 5: supplies (step 30f-2)
+
+Five events about the company's food and medicine (written straight into `scripts/data/events.gd`, 2026-12-18; the
+texts and both languages are there and in `locale/pt_BR.po`, the pictures' prompts in
+`art_source/gemini/event_pictures_prompts.md`). New words: `supply` (a kind, units: to the supplies), `lose_supply`
+(a kind or type, the share lost, the fullest first) and the condition `supply` ({kind or type: units carried}).
+
+### 53. `road_farmers_cart`: The farmer's cart / A carroça do lavrador
+- On a road with a village within 6 leagues (its settlement). Cooldown 25. A lame ox, a cart of sacks.
+- Buy a sack of grain and bread and cheese (20 gold) / [Farmer, Miller] talk crops (10 gold, mood +4) / take the cart
+  (60 grain, 10 bread, reputation -10, everyone -2) / walk on.
+
+### 54. `road_smuggler`: The smuggler's mule / A mula do contrabandista
+- On the road, 3 leagues from any settlement. Cooldown 40. *Hidden: 60% real, 40% chalk.*
+- Buy a chest (25 gold: a surgeon's chest, or only 10 bandages) / [Herbalist, Monk] open a jar first (real: a
+  surgeon's chest and herbs for 25; chalk: 10 bandages for nothing) / take the chests (reputation -4) / send him on.
+
+### 55. `camp_wet_sack`: The wet sack / O saco molhado
+- At camp with 20 food or more. Cooldown 30.
+- Throw out what it touched (a quarter of the food, everyone -1) / dry and boil (a tenth lost, 0.3 days; half the
+  time 1 to 3 sick) / [Thrifty, Miller] sort it grain by grain (a twentieth lost, 0.3 days, mood +3).
+
+### 56. `camp_rats`: Rats in the grain / Ratos nos grãos
+- At camp with 10 grain or more. Cooldown 30.
+- Sift (half the grain, 0.3 days) / burn it (all the grain) / eat it as it is (everyone -2; half the time 1 to 3 sick,
+  0.5 days) / [Rat-catcher] (15% lost, mood +5, everyone +1).
+
+### 57. `town_hungry_village`: Empty bellies / Barrigas vazias
+- Entering a village with 30 food or more. Cooldown 40.
+- Give a quarter of the food (reputation +12, Glory +3, everyone +2) / sell a fifth (25 gold, reputation +4) /
+  [Farmer, Shepherd, Monk] acorn bread (a tenth, reputation +8, mood +5) / refuse (reputation -4, everyone -2).
+
+Older events that now pay or cost supplies: the stag of `road_fresh_tracks` (15 fresh meat), the scavengers' bread
+(`battle_villagers_strip`, the Shepherd: 10 bread), the widow's village (`town_widow_return`, alive: 10 bread),
+`camp_bad_meat` (needs 5 salt pork; throwing it out or the hunter's hares lose it, the hares give 6 fresh meat),
+`camp_stranger_at_fire` (the last of the bread goes with her).
+
+---
+
 # Batches still to write
 
-- None left from the design's list: batch 4 brings the game to fifty-two events. New ideas go here.
+- None. New ideas go here.

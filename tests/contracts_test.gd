@@ -63,6 +63,7 @@ func _ready() -> void:
 	_test_events()
 	_test_chains()
 	_test_batch4()
+	_test_supply_events()  # step 30f-2
 	_test_tooltip_audit()
 	_test_look()
 	_test_givers()
@@ -238,8 +239,8 @@ func _test_events() -> void:
 		if not _effects_known(e["choices"]):
 			data_ok = false
 	_check(data_ok, "every event has a place, a title, a text, two choices or more and known effects")
-	_check(Events.EVENTS.size() == 52 and places.values().all(func(n): return n >= 3),
-		"fifty-two events (batches 1 to 4), three or more per place")
+	_check(Events.EVENTS.size() == 57 and places.values().all(func(n): return n >= 3),
+		"fifty-seven events (batches 1 to 5), three or more per place")
 
 	# Conditions and cooldowns.
 	var town := _start(1502)
@@ -631,6 +632,7 @@ func _test_company_people(town: Town) -> void:
 	_check(not event_scars, "no event gives a lasting injury")
 
 	# The challenge: a stranger, named and gendered in the texts, hired free on a win.
+	Game.gold = 1000  # the wages above leave little, and the stranger's price comes with the dice
 	town.kind = "town"
 	_check(Events.holds("town_challenge", {"town": town}), "the challenge: in a town")
 	Game.start_event("town_challenge", {"town": town})
@@ -640,7 +642,7 @@ func _test_company_people(town: Town) -> void:
 	_check(Events.page_text(ev).contains(stranger.display_name) and not Events.page_text(ev).contains("{"),
 		"{recruit} and {r:him|her} filled in")
 	_check(Events.fill("{r:him|her}", ev) == ("her" if stranger.is_female() else "him"), "{r:...} takes the stranger's sex")
-	_check(Events.choice_texts(ev).any(func(t): return str(t).contains("(%d gold)" % stranger.hire_price)), "{price}: what they ask")
+	_check(Events.choice_texts(ev).any(func(t): return str(t).contains("(%d gold)" % stranger.hire_price)), "{price}: what they ask (%d gold, %d in hand)" % [stranger.hire_price, Game.gold])
 	var best: Combatant = Game.company[0]
 	for m in Game.company:
 		if m.melee_skill > best.melee_skill:
@@ -935,6 +937,79 @@ func _test_chains() -> void:
 ## member fallen or hurt, a lair of the beaten faction), {toll}, {rival} and {fallen}, the new effects (an item,
 ## losing a trait, a random member's trait, the rival's reputation, a background's mood, the pilgrims' escort, a
 ## better weapon, skipping the settlement, the beaten faction's fight) and the Wild Hunt's rider coming back.
+## Step 30f-2: the events and supplies: the "supply" condition, the "supply" and "lose_supply" effects, the five new
+## events and the old ones that now pay in supplies.
+func _test_supply_events() -> void:
+	var town := _start(1530)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 30
+	Game.flags = {}
+	for m in Game.company:
+		m.background_id = "watchman"
+		m.traits = []
+	var a: Combatant = Game.company[0]
+	Game.supplies = [Supplies.entry("grain", Game.day()), Supplies.entry("bread", Game.day())]
+	_check(Game.supply_units("grain") == 30 and Game.supply_units("food") == 40, "the units carried, of a kind or a type")
+	_check(Events.holds("camp_rats", {}) and Events.holds("camp_wet_sack", {}), "rats and a wet sack: with grain and food carried")
+	_check(not Events.holds("camp_bad_meat", {}), "bad meat: not without salt pork")
+	var ev := {"id": "camp_rats", "name": a.display_name, "town_id": town.id, "ctx": {}}
+	var res := {"lines": [], "fight": {}, "reveal": {}}
+	Events.apply(["supply", "game", 15], ev, res, dice)
+	_check(Game.supply_units("game") == 15 and res["lines"].has("Supplies: +15 fresh meat"), "an event's supplies: to the stash, on the result page")
+	Events.apply(["lose_supply", "grain", 0.5], ev, res, dice)
+	_check(Game.supply_units("grain") == 15 and res["lines"].has("Supplies: -15 sack of grain"), "a share of a kind lost")
+	Events.apply(["lose_supply", "food", 0.25], ev, res, dice)
+	_check(Game.supply_units("food") == 30, "a share of the food lost, the fullest first (%d)" % Game.supply_units("food"))
+	# The rats: burning the sack loses the grain; the Rat-catcher's choice only with one.
+	Game.supplies = [Supplies.entry("grain", Game.day())]
+	_check(Game.start_event("camp_rats"), "the rats come")
+	_check(Events.choice_texts(Game.event_now).size() == 3, "three choices without a Rat-catcher")
+	Game.event_choose(1)
+	Game.end_event()
+	_check(Game.supply_units("grain") == 0 and not Events.holds("camp_rats", {}), "burned: no grain left, and no more rats")
+	a.background_id = "rat_catcher"
+	Game.supplies = [Supplies.entry("grain", Game.day())]
+	Game.start_event("camp_rats")
+	var texts := Events.choice_texts(Game.event_now)
+	_check(texts.size() == 4, "a Rat-catcher has a choice of their own")
+	Game.event_choose(3)
+	Game.end_event()
+	_check(Game.supply_units("grain") > 20, "and saves most of the grain (%d)" % Game.supply_units("grain"))
+	a.background_id = "watchman"
+	# The farmer's cart: the gold to buy, or the choice is not there.
+	Game.gold = 5
+	Game.start_event("road_farmers_cart")
+	_check(not Events.choice_texts(Game.event_now).any(func(t): return str(t).begins_with("Buy a sack")), "no gold: no buying off the cart")
+	Game.end_event()
+	Game.gold = 100
+	Game.supplies = []
+	Game.start_event("road_farmers_cart")
+	Game.event_choose(0)
+	Game.end_event()
+	_check(Game.gold == 80 and Game.supply_units("grain") == 30 and Game.supply_units("bread") == 10, "20 gold: a sack of grain and bread and cheese")
+	# The smuggler: real or chalk, the chest or only the linen.
+	Game.supplies = []
+	Events.apply(["supply", "surgeon_chest", 30], ev, res, dice)
+	_check(Game.supply_total("medicine") == 30, "the smuggler's chest: 30 medicine")
+	# The hungry village: only a village, only with food to give.
+	var village: Town = null
+	for t in Game.world.towns:
+		if t.kind == "village":
+			village = t
+			break
+	if village != null:
+		Game.supplies = Supplies.entries_of("salt_pork", 40, Game.day())
+		_check(Events.holds("town_hungry_village", {"town": village}) and not Events.holds("town_hungry_village", {"town": Game.world.towns.filter(func(t): return t.kind != "village")[0]}),
+			"empty bellies: in a village")
+		Game.supplies = []
+		_check(not Events.holds("town_hungry_village", {"town": village}), "and not without food to give")
+	# Bad meat: with salt pork; throwing it out loses it.
+	Game.supplies = [Supplies.entry("salt_pork", Game.day())]
+	_check(Events.holds("camp_bad_meat", {}), "bad meat: with salt pork")
+	_check(Events.EVENTS["road_fresh_tracks"]["choices"][0]["outcomes"][0]["effects"].has(["supply", "game", 15]), "the stag feeds the company: fresh meat")
+	_feed()
+
+
 func _test_batch4() -> void:
 	var town := _start(1520)
 	var world: WorldState = Game.world
@@ -1109,7 +1184,7 @@ func _effects_known(choices: Array) -> bool:
 		"flag_here", "clear_flag", "back", "stay_gone", "forget", "wage_down", "skill_point", "master_skill",
 		"upgrade_weapon", "plain_weapon", "give_item", "lose_item",
 		"item", "lose_trait", "trait_random", "rep_rival", "mood_bg", "xp_all", "escort", "skip_town", "best_weapon",
-		"fight_faction"]
+		"fight_faction", "supply", "lose_supply"]
 	for c in choices:
 		for o in c["outcomes"]:
 			for fx in o.get("effects", []):

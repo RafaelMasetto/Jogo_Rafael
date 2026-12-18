@@ -13700,3 +13700,169 @@ msgstr "Nada para colher aqui: só o campo e a floresta de uma terra temperada d
 
 msgid "Hunts at camp: in a forest or the hills, each night brings 6 fresh meat (two hunters at most)."
 msgstr "Caça no acampamento: numa floresta ou nas colinas, cada noite traz 6 de carne fresca (dois caçadores no máximo)."
+
+# Step 30f-2: supply events
+msgid "Supplies: +%d %s"
+msgstr "Suprimentos: +%d %s"
+
+msgid "Supplies: -%d %s"
+msgstr "Suprimentos: -%d %s"
+
+msgid "The farmer's cart"
+msgstr "A carroça do lavrador"
+
+msgid "An ox stands in the road with its head down and one forefoot lifted, and behind it a cart heaped with sacks and a crock of butter. The farmer, a broad man with a sunburnt neck, is picking a stone out of the hoof while his daughter holds the lead. They are taking the harvest to {settlement}, and they look at the company's spears the way farmers do."
+msgstr "Um boi está parado na estrada de cabeça baixa e uma pata dianteira erguida, e atrás dele uma carroça cheia de sacos e um pote de manteiga. O lavrador, um homem largo de nuca queimada de sol, tira uma pedra do casco enquanto a filha segura a corda. Estão levando a colheita para {settlement}, e olham para as lanças da companhia como lavradores olham."
+
+msgid "Buy a sack of grain and a loaf and cheese off the cart (20 gold)."
+msgstr "Comprar da carroça um saco de grãos, pão e queijo (20 de ouro)."
+
+msgid "He takes the coin, counts it twice, and loads the sack onto the company's backs himself. \"Cheaper than the market,\" he says, \"and I'm spared the market's toll.\""
+msgstr "Ele pega as moedas, conta duas vezes e ele mesmo põe o saco nas costas da companhia. — Mais barato que no mercado — diz —, e eu me livro do pedágio do mercado."
+
+msgid "{name2} talks crops with him."
+msgstr "{name2} conversa sobre lavoura com ele."
+
+msgid "Rain, rust, the price of seed and the reeve's thieving: by the time the hoof is clean they are old friends, and the sack goes for half. The daughter adds a second cheese when her father isn't looking."
+msgstr "Chuva, ferrugem, o preço da semente e a ladroagem do capataz: quando o casco está limpo os dois já são velhos amigos, e o saco sai pela metade. A filha põe um segundo queijo quando o pai não está olhando."
+
+msgid "Take the cart."
+msgstr "Tomar a carroça."
+
+msgid "He does not fight. His daughter does, a little, and then stops. They walk back towards {settlement} without looking round, and {settlement} will hear all of it."
+msgstr "Ele não luta. A filha luta, um pouco, e depois para. Os dois voltam a pé para {settlement} sem olhar para trás, e {settlement} vai ouvir tudo."
+
+msgid "Wish them a good market, and walk on."
+msgstr "Desejar-lhes uma boa feira e seguir em frente."
+
+msgid "The ox puts its foot down, tries it, and leans into the yoke. The cart creaks off behind you."
+msgstr "O boi apoia a pata, experimenta e se inclina na canga. A carroça sai rangendo atrás de vocês."
+
+msgid "The smuggler's mule"
+msgstr "A mula do contrabandista"
+
+msgid "A man in a good coat gone to rags leads a mule off the road as the company comes up, and then, seeing he is seen, leads it back on again with a smile. Strapped to the mule are two brass-cornered chests. \"Surgeon's goods,\" he says, and opens one: rolled linen, needles in a case, blue glass jars of powder, a bottle of poppy. \"Fell off a guild wagon. Yours for twenty-five, and we never met.\""
+msgstr "Um homem num bom casaco já em farrapos tira uma mula da estrada quando a companhia se aproxima e, vendo que foi visto, volta com ela para a estrada com um sorriso. Presos à mula há dois baús de cantos de latão. — Coisas de cirurgião — diz, e abre um: linho enrolado, agulhas num estojo, potes de vidro azul com pó, uma garrafa de papoula. — Caiu de uma carroça da guilda. É seu por vinte e cinco, e a gente nunca se viu."
+
+msgid "Buy a chest (25 gold)."
+msgstr "Comprar um baú (25 de ouro)."
+
+msgid "He is gone down the road before the coin has warmed in his hand. The chest is everything he said it was."
+msgstr "Ele some estrada abaixo antes que a moeda esquente na mão. O baú é tudo o que ele disse."
+
+msgid "He is gone down the road before the coin has warmed in his hand. That night the jars turn out to hold chalk and sawdust, and the poppy is coloured water. The linen, at least, is linen."
+msgstr "Ele some estrada abaixo antes que a moeda esquente na mão. À noite os potes se revelam cheios de giz e serragem, e a papoula é água tingida. O linho, pelo menos, é linho."
+
+msgid "{name2} opens a jar before any coin changes hands."
+msgstr "{name2} abre um pote antes de qualquer moeda trocar de mão."
+
+msgid "{name2} sniffs, tastes, and nods slowly. \"Willow, poppy, sulphur. Real.\" The man sighs and lets the second chest go for the same price as the first, to be done with it."
+msgstr "{name2} cheira, prova e acena devagar. — Salgueiro, papoula, enxofre. É verdadeiro. — O homem suspira e deixa o segundo baú ir pelo mesmo preço do primeiro, para acabar logo com aquilo."
+
+msgid "{name2} wets a finger, tastes, and spits. \"Chalk.\" The man is already running, and the mule, sensibly, stays with the company."
+msgstr "{name2} molha um dedo, prova e cospe. — Giz. — O homem já está correndo, e a mula, com bom senso, fica com a companhia."
+
+msgid "Take the chests from him."
+msgstr "Tomar os baús dele."
+
+msgid "He does not argue with so many blades. He only asks, as he goes, that you remember he was robbed by honest men."
+msgstr "Ele não discute com tantas lâminas. Só pede, ao ir embora, que se lembrem de que foi roubado por gente honesta."
+
+msgid "He does not argue with so many blades, and laughs as he goes. By the fire the company finds out why: chalk, sawdust and coloured water, and one honest roll of linen."
+msgstr "Ele não discute com tantas lâminas, e vai embora rindo. Junto ao fogo a companhia descobre por quê: giz, serragem e água tingida, e um rolo honesto de linho."
+
+msgid "Send him on his way."
+msgstr "Mandá-lo seguir caminho."
+
+msgid "He tips his hat as if the company had done him a kindness, and perhaps it has."
+msgstr "Ele toca o chapéu como se a companhia lhe tivesse feito um favor, e talvez tenha."
+
+msgid "The wet sack"
+msgstr "O saco molhado"
+
+msgid "It rained in the night, and the rain found the one place where the canvas had worn through. In the grey morning {name} lifts the food sack and it sags like a drowned dog: the bottom of it sour, swollen and furred green."
+msgstr "Choveu à noite, e a chuva achou o único lugar onde a lona estava gasta. Na manhã cinzenta {name} levanta o saco de comida e ele pende como um cão afogado: o fundo azedo, inchado e coberto de mofo verde."
+
+msgid "Throw out everything it touched."
+msgstr "Jogar fora tudo o que a água tocou."
+
+msgid "A quarter of the stores go into a ditch. The crows are delighted. Nobody else is."
+msgstr "Um quarto das provisões vai para uma vala. Os corvos ficam encantados. Mais ninguém."
+
+msgid "Dry what can be dried and boil the rest."
+msgstr "Secar o que dá para secar e ferver o resto."
+
+msgid "Spread on cloaks in the thin sun, most of it comes back to something like food. It tastes of wet canvas for a week."
+msgstr "Espalhada sobre capas no sol fraco, quase tudo volta a ser algo parecido com comida. Tem gosto de lona molhada por uma semana."
+
+msgid "Most of it comes back to something like food, and some of it comes back up again that night."
+msgstr "Quase tudo volta a ser algo parecido com comida, e parte volta de novo, pela boca, naquela noite."
+
+msgid "{name2} sorts the good from the bad, grain by grain."
+msgstr "{name2} separa o bom do ruim, grão por grão."
+
+msgid "{name2} sits cross-legged in the mud all morning, sifting, sniffing, sorting into two piles, and will not be hurried. The bad pile is very small."
+msgstr "{name2} passa a manhã toda sentad{2:o|a} de pernas cruzadas na lama, peneirando, cheirando, separando em dois montes, e não aceita pressa. O monte ruim é bem pequeno."
+
+msgid "Rats in the grain"
+msgstr "Ratos nos grãos"
+
+msgid "Something squeals under the cart at dawn. When {name} drags the grain sack out, a dozen brown shapes pour out of the hole chewed in its bottom and are gone into the grass. Inside: droppings, chewed husks, and a warm nest of hairless pink young."
+msgstr "Alguma coisa guincha debaixo da carroça ao amanhecer. Quando {name} arrasta o saco de grãos para fora, uma dúzia de vultos marrons escorre pelo buraco roído no fundo e some no capim. Dentro: fezes, cascas roídas e um ninho quente de filhotes rosados e pelados."
+
+msgid "Sift out what is clean."
+msgstr "Peneirar o que está limpo."
+
+msgid "It takes half the morning and a good deal of swearing. Half the sack is fit to eat. Probably."
+msgstr "Leva metade da manhã e muito palavrão. Metade do saco dá para comer. Provavelmente."
+
+msgid "Burn the sack, rats and all."
+msgstr "Queimar o saco, com ratos e tudo."
+
+msgid "The sack goes on the fire with everything in it. It stinks, and it is the last of the grain, but nobody will be sick."
+msgstr "O saco vai para o fogo com tudo dentro. Fede, e é o último dos grãos, mas ninguém vai adoecer."
+
+msgid "Shake it out and eat it as it is."
+msgstr "Sacudir e comer assim mesmo."
+
+msgid "Porridge is porridge. Nobody looks too closely at the bowl."
+msgstr "Mingau é mingau. Ninguém olha muito de perto para a tigela."
+
+msgid "Porridge is porridge, until the fever comes two days later."
+msgstr "Mingau é mingau, até a febre chegar dois dias depois."
+
+msgid "{name2} has seen this a hundred times."
+msgstr "{name2} já viu isso cem vezes."
+
+msgid "{name2} has the sack hung from a branch, the hole sewn shut and three of the rats on a stick before breakfast. \"Only the bottom went,\" says {name2}. \"They always start at the bottom.\""
+msgstr "Antes do desjejum {name2} já pendurou o saco num galho, costurou o buraco e pôs três dos ratos num espeto. — Só o fundo se perdeu — diz {name2}. — Eles sempre começam pelo fundo."
+
+msgid "Empty bellies"
+msgstr "Barrigas vazias"
+
+msgid "The harvest in {settlement} failed, and then the tax-men came anyway. Children with big eyes and thin arms watch the company's packs from the doorways. The reeve, a stooped woman with a ring of keys at her belt, comes to meet you with her hands open. \"We can't pay for it,\" she says. \"I'm asking anyway.\""
+msgstr "A colheita em {settlement} falhou, e os cobradores de impostos vieram mesmo assim. Crianças de olhos grandes e braços finos olham as mochilas da companhia das portas. A capataz, uma mulher curvada com um molho de chaves no cinto, vem ao seu encontro de mãos abertas. — Não temos como pagar — diz. — Estou pedindo mesmo assim."
+
+msgid "Give them a quarter of the food."
+msgstr "Dar a eles um quarto da comida."
+
+msgid "The sacks are opened in the square. Nobody in {settlement} will forget the company's name, and the company eats a little less proudly and a little more thinly for a while."
+msgstr "Os sacos são abertos na praça. Ninguém em {settlement} vai esquecer o nome da companhia, e a companhia come com um pouco menos de orgulho e um pouco menos de fartura por um tempo."
+
+msgid "Sell them some, at a fair price."
+msgstr "Vender um pouco, a um preço justo."
+
+msgid "The reeve scrapes together what the village has: a few coins, a ring, a good knife. It is not much, and it is fair."
+msgstr "A capataz junta o que a aldeia tem: umas moedas, um anel, uma boa faca. Não é muito, e é justo."
+
+msgid "{name2} shows them how to make bread out of acorns."
+msgstr "{name2} ensina a fazer pão de bolota."
+
+msgid "{name2} has eaten acorn bread in a bad year and knows the trick of leaching out the bitterness. By evening there are loaves on every hearth, grey and heavy and filling."
+msgstr "{name2} já comeu pão de bolota num ano ruim e conhece o truque de tirar o amargor. À noite há pães em todas as lareiras, cinzentos, pesados e que enchem a barriga."
+
+msgid "We have our own to feed."
+msgstr "Temos os nossos para alimentar."
+
+msgid "The reeve nods as though she expected nothing else. The children watch the company all the way out of the village."
+msgstr "A capataz acena como se não esperasse outra coisa. As crianças acompanham a companhia com os olhos até ela sair da aldeia."

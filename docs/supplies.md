@@ -122,7 +122,7 @@ than 2 days left, and a log line warns once at 2 days and once at 0.
   brings game; foraging (a camp choice, an hour's work) brings a little food in farm and forest regions, nothing in
   desert or swamp. The game has no seasons yet: foraging goes by region only until **step 31, seasons** (the owner,
   2026-12-18), which will change it (and the spoiling, the prices, the march).
-- **Events**: some of the fifty-two events pay in supplies; new events about them: a farmer's cart to buy cheap, a
+- **Events** (30f-2): some of the fifty-two events pay in supplies; new events about them: a farmer's cart to buy cheap, a
   smuggler's medicine, a spoiled sack, rats in the grain, a starving village begging for food.
 - **The negotiation table** (step 28c already reads "supplies"): the giver adds a supply grant to the contract (food for
   the march, or medicine), given at signing.

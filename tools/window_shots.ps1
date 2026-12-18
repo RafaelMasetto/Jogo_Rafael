@@ -34,7 +34,7 @@ param(
     [string[]]$Shapes = @(),
     # Windows to take (menu, setup, menu_options, menu_load, map, pause, options, save, company, company_away, levelup,
     # talents, quest, journal, quest_none, relations, town, town_contracts, market, company_hungry (30b), contract_offer, contract_paid, contract_sign, contract_signed, contract_table, castle, quartermaster,
-    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, battle, battle_mid, retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c); all by default.
+    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, event_supply (30f-2), battle, battle_mid, retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c); all by default.
     [string[]]$Windows = @(),
     [string[]]$Languages = @("en", "pt_BR")
 )
@@ -104,6 +104,7 @@ $allWindows = @(
     @("event_hunt", "", 3, @("--new-game", $world, "--event=camp_wild_hunt")),
     @("event_peddler", "", 3, @("--new-game", $world, "--event=road_peddler_amulet")),
     @("event_result", "", 3, @("--new-game", $world, "--event=town_beggar_child", "--event-choice=2")),
+    @("event_supply", "", 3, @("--new-game", $world, "--event=road_smuggler")),  # step 30f-2: the longest supply event
     @("battle", "res://scenes/battle.tscn", 2, @("--seed=5", "--mouse=700,330")),
     @("battle_mid", "res://scenes/battle.tscn", 14, @("--seed=5", "--autoplay-rounds=3")),
     @("retreat", "res://scenes/battle.tscn", 3, @("--seed=5", "--open-menu=retreat")),

@@ -1363,6 +1363,33 @@ func gain_supply(id: String, units: int, on_day := -1) -> void:
 		supplies.append_array(Supplies.entries_of(id, units, day() if on_day < 0 else on_day))
 
 
+## Step 30f-2: the units carried of a kind, or of a type (food, tools, medicine).
+func supply_units(kind_or_type: String) -> int:
+	if Supplies.TYPES.has(kind_or_type):
+		return supply_total(kind_or_type)
+	var n := 0
+	for e in supplies:
+		if str(e["kind"]) == kind_or_type:
+			n += int(e["units"])
+	return n
+
+
+## Step 30f-2: loses "units" of a kind or a type (spoiled, eaten by rats, given away), the fullest entries first.
+## Returns the units lost.
+func lose_supply(kind_or_type: String, units: int) -> int:
+	var lost := 0
+	var entries := supplies.filter(func(e): return str(e["kind"]) == kind_or_type or Supplies.type_of(str(e["kind"])) == kind_or_type)
+	entries.sort_custom(func(a, b): return int(a["units"]) > int(b["units"]))
+	for e in entries:
+		if lost >= units:
+			break
+		var take := mini(units - lost, int(e["units"]))
+		e["units"] = int(e["units"]) - take
+		lost += take
+	supplies = supplies.filter(func(e): return int(e["units"]) > 0)
+	return lost
+
+
 ## Step 30f-1: a won battle's supplies (Supplies.LOOT, by faction and foes), into the supplies; returns them.
 func take_battle_supplies(faction: String, foes: int) -> Dictionary:
 	var haul := Supplies.loot(faction, foes, rng)

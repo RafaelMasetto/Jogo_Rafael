@@ -141,6 +141,15 @@ or just open `project.godot` in an installed Godot 4.7.
     settlement's window), the saint's day. After a battle: the humming blade (a weapon better than any the company
     has, cursed or not), the captive guide (the faction's lair, or a trap with its own fighters), a proper burial
     for one who fell, the wounded wolf.
+  - **Batch 5, supplies** (step 30f-2), fifty-seven events in all. Events can give and take supplies, and some need
+    them carried: the farmer's cart on a road near a village (a sack of grain and bread for 20 gold, half with a
+    Farmer or Miller, or take the cart), the smuggler's mule far from any settlement (a surgeon's chest for 25 gold,
+    real or chalk; a Herbalist or Monk can tell), a wet sack at camp with 20 food (a quarter thrown out, or dried and
+    maybe sickening; a Thrifty one or a Miller saves nearly all), rats in the grain (with 10 grain: sift half, burn
+    it, eat it; a Rat-catcher saves most), empty bellies in a village with 30 food (give a quarter for reputation
+    and Glory, sell some, or a Farmer, Shepherd or Monk teaches acorn bread). Older ones pay in supplies too: the
+    stag (15 fresh meat), the scavengers' bread, the widow's village; bad meat needs salt pork, and throwing it out
+    loses it; the stranger at the fire takes the last bread.
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
@@ -1826,7 +1835,8 @@ tests/contracts_test.tscn     automated test of contracts (the days allowed, the
                               chains (flags, the returns' events, the kept deserter, the spared raider, the widow's
                               son and the smith's ore link by link, the reforging, saves) and batch 4's (the new
                               conditions, {toll}, {rival}, {fallen}, the pilgrims, the better weapon, the rival's
-                              reputation, losing a trait, the Wild Hunt's rider), and step 28a's contract givers
+                              reputation, losing a trait, the Wild Hunt's rider) and batch 5's (30f-2: supplies carried,
+                              given and lost, the rats, the farmer's cart, the hungry village), and step 28a's contract givers
                               (one for each settlement by its kind, kept, the same for an old save, saved; every
                               talk's text filled in both languages) and their talks (Talk, Accept as offered,
                               Decline and Esc, the closing paying one contract at a time, tooltips), and 28b's

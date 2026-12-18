@@ -82,7 +82,10 @@ const KEEP_FRAMES_BY_SET := {"dwarf_female": {"attack_thrust_over": [0, 1, 2, 2,
 	# The elf woman's sword parry (sheet 1, 2026-12-17): her frames 11 and 12 drop the guard to her chest, so the held loop
 	# (its last 4 frames) would flicker; it loops her roof, frames 9 and 10 (the sword level over her head), instead. Her
 	# frame 8 is a beat with the shield arm, the sword kept ready at her chest.
-	"elf_female": {"sword_parry": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 9]}}
+	# Her last kindness (sheet 5, 2026-12-18): frame 1 stands with the arms hanging and the figure a little bigger, not in
+	# the guard; frame 12 is the guard, so it opens the clip too.
+	"elf_female": {"sword_parry": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 9],
+		"dagger_kindness": [11, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}}
 ## The stances: their last frames are the held guard, looped while the stance lasts.
 const HOLD := {"guard_one": 3, "guard_two": 3, "brace": 3}
 ## How far a pixel must change to belong to the added thing: finer for what is worn (a coat close to the skin's colour),

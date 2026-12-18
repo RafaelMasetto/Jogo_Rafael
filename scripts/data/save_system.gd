@@ -94,7 +94,9 @@ extends RefCounted
 ## archers of an older save get the plain quiver as it loads (Game.apply_save_dict).
 ## v48: the contract givers (step 28a): each settlement's "giver" ({"name", "female", "role", "personality"}, Givers);
 ## older saves roll each one on dice seeded by the settlement's name and place, the giver it would have had.
-const SAVE_VERSION := 48
+## v49: signed contracts (step 28b): a contract's "signature" (the captain's strokes, SignaturePad.to_save); older saves'
+## contracts were taken unsigned.
+const SAVE_VERSION := 49
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

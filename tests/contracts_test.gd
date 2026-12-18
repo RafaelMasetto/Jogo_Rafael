@@ -67,6 +67,7 @@ func _ready() -> void:
 	_test_look()
 	_test_givers()
 	_test_giver_talks()
+	_test_signing()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -2919,8 +2920,27 @@ func _test_giver_talks() -> void:
 	hud.contract_key(-1)  # Esc: decline
 	_check(hud.modal_kind == "town" and town.contract_offers.size() == offers and Game.contracts.is_empty(), "Decline (Esc) leaves the offer on the board")
 	hud.show_contract_offer(town, 0)
-	hud.contract_key(0)  # 1: accept
-	_check(Game.contracts.size() == 1 and town.contract_offers.size() == offers - 1, "Accept as offered takes the contract")
+	hud.contract_key(0)  # 1: accept as offered: the signing (28b)
+	_check(Game.contracts.is_empty() and hud.find_child("SignaturePad", true, false) != null, "Accept as offered opens the signing")
+	var pad: SignaturePad = hud.find_child("SignaturePad", true, false)
+	var sign := _find_button(hud, "1.  " + tr("Sign the contract"))
+	_check(sign != null and sign.disabled, "Sign waits for a signature")
+	pad.start_stroke(Vector2(50, 50))
+	pad.add_point(Vector2(90, 50))
+	_check(sign.disabled and not pad.is_signed(), "a dash is not a signature")
+	hud.contract_key(1)  # 2: clear
+	_check(pad.strokes.is_empty(), "Clear wipes the line")
+	hud.contract_key(-1)  # Esc: back to the talk
+	_check(Game.contracts.is_empty() and _find_button(hud, "2.  " + tr("Decline  [Esc]")) != null, "Back (Esc) returns to the talk, nothing signed")
+	hud.contract_key(0)
+	pad = hud.find_child("SignaturePad", true, false)
+	pad.write(SignaturePad.sample())
+	sign = _find_button(hud, "1.  " + tr("Sign the contract"))
+	_check(pad.is_signed() and not sign.disabled, "a real signature opens Sign")
+	hud.contract_key(0)  # 1: sign
+	_check(Game.contracts.size() == 1 and town.contract_offers.size() == offers - 1, "Sign takes the contract")
+	_check(Game.contracts[0].get("signature", []) == SignaturePad.sample(), "the signature is kept on the contract")
+	_check(hud.find_child("Signature", true, false) != null and hud.find_child("Wax", true, false) != null, "the signed parchment, the seal pressed")
 	_check(hud.modal_kind == "contract" and _has_text(hud, tr("Continue")), "the giver answers, then Continue")
 	hud.contract_key(-1)
 	_check(hud.modal_kind == "town", "Continue goes back to the settlement")
@@ -2931,8 +2951,14 @@ func _test_giver_talks() -> void:
 			second = i
 			break
 	if second >= 0:
-		hud.show_contract_offer(town, second)
+		hud.show_contract_signing(town, second)
+		(hud.find_child("SignaturePad", true, false) as SignaturePad).write(SignaturePad.sample())
 		hud.contract_key(0)
+	# The journal shows the signature under the giver.
+	var view := QuestView.new()
+	add_child(view)
+	_check(view.find_child("SignedRow", true, false) != null, "the journal shows the signature on the contract")
+	view.free()
 	for c in Game.contracts:
 		c["done"] = true
 	var due := Game.contracts_to_claim(town).size()
@@ -2959,6 +2985,44 @@ func _test_giver_talks() -> void:
 	_check(_find_button(hud, "2.  " + tr("Decline  [Esc]")) != null, "Decline, with its key")
 	hud.close_modal()
 	map.queue_free()
+
+
+## Step 28b: the signature pad and the signed contract: how much ink counts, how much is kept, the saved form, the save.
+func _test_signing() -> void:
+	var pad := SignaturePad.new()
+	pad.start_stroke(Vector2(10, 10))
+	_check(not pad.is_signed() and pad.point_count() == 1, "a dot is not a signature")
+	pad.add_point(Vector2(11, 10))
+	_check(pad.point_count() == 1, "the pen must move a little before a new point")
+	pad.clear()
+	pad.write(SignaturePad.sample())
+	_check(pad.is_signed() and pad.ink_length() >= SignaturePad.MIN_LENGTH, "the sample is a signature (%d of ink)" % roundi(pad.ink_length()))
+	_check(pad.to_save() == SignaturePad.sample(), "a signature saves as it was written")
+	for i in 2000:
+		pad.start_stroke(Vector2(i % 400, 20))
+		pad.add_point(Vector2(i % 400, 80))
+	_check(pad.point_count() <= SignaturePad.MAX_POINTS, "at most %d points are kept (%d)" % [SignaturePad.MAX_POINTS, pad.point_count()])
+	pad.clear()
+	pad.start_stroke(Vector2(-50, 500))
+	_check(pad.strokes[0][0] == Vector2(0, SignaturePad.SIZE.y), "a point off the pad is pulled onto it")
+	pad.free()
+	_check(SignaturePad.from_save([[1.0, 2.0, 3.0], "x", [], [500, -9]]) == [PackedVector2Array([Vector2(1, 2)]),
+		PackedVector2Array([Vector2(SignaturePad.SIZE.x, 0)])], "a broken saved signature is read as well as it can be")
+	# A signed contract keeps its signature through the save; an unsigned one has none.
+	var town := _start(2803)
+	_check(Game.accept_contract(town, 0, SignaturePad.sample()), "a contract taken signed")
+	_check(Game.save_game("slot_1") and Game.load_game("slot_1", false), "saved and loaded")
+	var back: Array = Game.contracts[0].get("signature", [])
+	_check(back == SignaturePad.sample() and back[0][0] is int, "the signature comes back from the save, in whole numbers")
+	var unsigned := -1
+	for i in town.contract_offers.size():
+		if Game.accept_refusal(town.contract_offers[i]) == "":
+			unsigned = i
+			break
+	if unsigned >= 0:
+		Game.accept_contract(town, unsigned)
+		_check(not Game.contracts[-1].has("signature"), "a contract taken without signing (an old save, a test) has none")
+	_check(SaveSystem.SAVE_VERSION >= 49, "signed contracts are save version 49")
 
 
 ## Step 24a: the interface's own look: carved-wood windows, buttons that stand and sink, a title plate on every

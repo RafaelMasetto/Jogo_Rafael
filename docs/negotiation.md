@@ -1,7 +1,8 @@
 # Contract events, the negotiation table and signing
 
-The owner's ask of 2026-12-16, brainstormed with Claude the same day. A draft: nothing here is built yet (step 28 of
-`docs/todo.md`). The owner's four wishes:
+The owner's ask of 2026-12-16, brainstormed with Claude the same day (step 28 of `docs/todo.md`). Built so far: the
+givers and their two talks (28a, `scripts/data/givers.gd`) and signing (28b, `scripts/ui/signature_pad.gd`); the rest is
+still a draft. The owner's four wishes:
 
 1. Contracts get **events of their own**, as in Battle Brothers: taking one opens an event with the contract giver and
    flavor text; finishing one opens another, until the payment.

@@ -219,6 +219,53 @@ static func _capital_after_quote(para: String) -> String:
 	return para.left(at) + para.substr(at, 1).to_upper() + para.substr(at + 1)
 
 
+## Step 28b: the giver's wax seal, pressed beside the captain's signature: a red disc with a lumpy rim, a raised ring, and
+## the mark of their office (a sheaf for a reeve, a hammer for a guild master, a balance for a merchant, a key for a
+## steward, a tower for a castellan).
+const SEAL_WAX := Color(0.55, 0.09, 0.07)
+const SEAL_DARK := Color(0.33, 0.04, 0.03)
+const SEAL_LIGHT := Color(0.76, 0.24, 0.18)
+
+
+static func draw_seal(ci: CanvasItem, c: Vector2, r: float, role: String) -> void:
+	# The wax spreads unevenly: a ring of bumps, the same for a role each time.
+	var rim := PackedVector2Array()
+	var bumps := 22
+	for i in bumps:
+		var a := TAU * i / bumps
+		var wobble := 1.0 + 0.07 * sin(i * 2.3 + role.length()) + 0.04 * sin(i * 5.1)
+		rim.append(c + Vector2(cos(a), sin(a)) * r * wobble)
+	ci.draw_colored_polygon(rim, SEAL_WAX)
+	rim.append(rim[0])
+	ci.draw_polyline(rim, SEAL_DARK, 1.5, true)
+	ci.draw_arc(c, r * 0.72, 0.0, TAU, 36, SEAL_DARK, 2.0, true)
+	ci.draw_arc(c + Vector2(-1, -1), r * 0.72, PI * 1.05, PI * 1.6, 12, SEAL_LIGHT, 1.2, true)
+	var s := r * 0.42
+	var w := maxf(2.0, r * 0.09)
+	match role:
+		"reeve":  # a sheaf: three stalks bound in the middle
+			for k in [-1, 0, 1]:
+				ci.draw_line(c + Vector2(k * s * 0.35, s), c + Vector2(k * s * 0.6, -s), SEAL_DARK, w, true)
+			ci.draw_line(c + Vector2(-s * 0.4, 0), c + Vector2(s * 0.4, 0), SEAL_DARK, w, true)
+		"guild_master":  # a hammer
+			ci.draw_line(c + Vector2(0, -s * 0.4), c + Vector2(0, s), SEAL_DARK, w, true)
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.6, -s), Vector2(s * 1.2, s * 0.6)), SEAL_DARK)
+		"merchant":  # a balance
+			ci.draw_line(c + Vector2(0, -s), c + Vector2(0, s), SEAL_DARK, w, true)
+			ci.draw_line(c + Vector2(-s, -s * 0.5), c + Vector2(s, -s * 0.5), SEAL_DARK, w, true)
+			ci.draw_arc(c + Vector2(-s * 0.8, 0), s * 0.35, 0.0, PI, 8, SEAL_DARK, w, true)
+			ci.draw_arc(c + Vector2(s * 0.8, 0), s * 0.35, 0.0, PI, 8, SEAL_DARK, w, true)
+		"steward":  # a key
+			ci.draw_arc(c + Vector2(0, -s * 0.6), s * 0.38, 0.0, TAU, 14, SEAL_DARK, w, true)
+			ci.draw_line(c + Vector2(0, -s * 0.22), c + Vector2(0, s), SEAL_DARK, w, true)
+			ci.draw_line(c + Vector2(0, s * 0.6), c + Vector2(s * 0.4, s * 0.6), SEAL_DARK, w, true)
+			ci.draw_line(c + Vector2(0, s * 0.9), c + Vector2(s * 0.3, s * 0.9), SEAL_DARK, w, true)
+		_:  # a tower with its battlements
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.5, -s * 0.5), Vector2(s, s * 1.5)), SEAL_DARK)
+			for k in [-1, 0, 1]:
+				ci.draw_rect(Rect2(c + Vector2(k * s * 0.4 - s * 0.12, -s), Vector2(s * 0.24, s * 0.5)), SEAL_DARK)
+
+
 ## Every text of the givers, for the translation test.
 static func all_texts() -> Array:
 	var out: Array = []

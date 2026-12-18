@@ -167,7 +167,7 @@ func _build_contract(into: VBoxContainer, c: Dictionary) -> void:
 		cards.add_child(_giver_card(Game.escort_dest(c), str(c.get("party_name", "")), tr("Destination"), false))
 	else:
 		cards.add_child(_target_card(c))
-		cards.add_child(_giver_card(giver, town_name, tr("Given by")))
+		cards.add_child(_giver_card(giver, town_name, tr("Given by"), true, c.get("signature", [])))
 
 	into.add_child(_progress(c, giver))
 
@@ -327,7 +327,8 @@ func _client_card(c: Dictionary) -> Control:
 ## A settlement: its picture, who rules it, how far it is and a "Show on map" button. Titled by who
 ## gives contracts there ("The elders of ...") when it gave the company's, else by its own name.
 ## "fallback_name" names it when it no longer exists on the map (it cannot be shown then).
-func _giver_card(town: Town, fallback_name: String, heading: String, is_giver := true) -> Control:
+## Step 28b: "signature", the captain's signature on the contract (SignaturePad), shown small under the giver.
+func _giver_card(town: Town, fallback_name: String, heading: String, is_giver := true, signature = []) -> Control:
 	var card := _card()
 	var col := _card_column(card, heading)
 	var row := HBoxContainer.new()
@@ -352,6 +353,20 @@ func _giver_card(town: Town, fallback_name: String, heading: String, is_giver :=
 	info.add_child(UIStyle.wrapped_label(house.display_name if house != null else tr("free settlement"), 13, UIStyle.MUTED))
 	var town_pos := Game.world.cell_center(town.cell)
 	col.add_child(UIStyle.wrapped_label(tr("Distance: %s") % Game.direction_text(Game.world.player_pos, town_pos), 13, UIStyle.TEXT))
+	if signature is Array and not signature.is_empty():
+		var signed := HBoxContainer.new()
+		signed.name = "SignedRow"
+		signed.add_theme_constant_override("separation", 6)
+		signed.tooltip_text = tr("Your signature on the contract, sealed by %s.") % town.giver_title()
+		signed.mouse_filter = Control.MOUSE_FILTER_PASS
+		var caption := UIStyle.label(tr("Signed:"), 13, UIStyle.MUTED)
+		caption.tooltip_text = signed.tooltip_text
+		caption.mouse_filter = Control.MOUSE_FILTER_PASS
+		signed.add_child(caption)
+		var ink := SignaturePad.view(signature, Vector2(126, 30), UIStyle.TEXT)  # light, to read on the journal's dark wood
+		ink.tooltip_text = signed.tooltip_text
+		signed.add_child(ink)
+		col.add_child(signed)
 	_fill(col)
 	col.add_child(_map_button(town_pos, town.display_name))
 	return card

@@ -185,11 +185,14 @@ or just open `project.godot` in an installed Godot 4.7.
   **steward** in a city, a **castellan** in a castle; a man or a woman, with a name and a **personality** (stingy, proud,
   nervous, desperate, cunning or kindly) that colours what they say, and a portrait (a drawn bust until it is painted).
   An offer's **Talk** opens the **opening talk**: the giver's greeting, then what they ask, the pay and the days in
-  their own words; **1. Accept as offered** takes it (the whole offer in its tooltip) and the giver answers, **2. Decline**
-  (or `Esc`) leaves it on the board. **Collect** opens the **closing talk**, one contract at a time: the giver reacts to
+  their own words; **1. Accept as offered** (the whole offer in its tooltip) opens the **signing** (step 28b): the
+  contract's terms on a parchment and a line at its foot, where you **sign with the mouse** (hold the left button and
+  write; a dot or a dash does not count). **1. Sign the contract** takes it, and the giver presses a **wax seal** with the
+  mark of their office beside your signature (a sheaf, a hammer, a balance, a key or a tower) and answers; **2. Clear the
+  signature**, **3. Back** (or `Esc`) to the talk. The signature is kept on the contract (small: its strokes as whole
+  points) and shown under the giver in the journal. **2. Decline** (or `Esc`) leaves the offer on the board. **Collect** opens the **closing talk**, one contract at a time: the giver reacts to
   the deed and puts the pay on the table (**Take the pay**, or `Esc`). Hovering the giver's name or portrait says who they
-  are and what the personality means. The negotiation (typing your case to them) and signing come with steps 28b and
-  28c.
+  are and what the personality means. The negotiation (typing your case to them) comes with step 28c.
 - **Kinds of contract**, each with its own pay and marker on the map, the board and the journal
   (`ContractTypes`): a **warband** to beat (◆, any settlement); a **beast hunt** (▼, wolf packs and spider
   broods, villages and towns); a **bounty** (a ringed cross: the named chief must fall, and the contract is done
@@ -1489,6 +1492,8 @@ scripts/
   ui/away_list.gd             the Company screen's list of members away (why, and when they are due)
   ui/market_view.gd           town markets
   ui/quest_view.gd            the contracts journal (`J`)
+  ui/signature_pad.gd         the line where the captain signs a contract with the mouse (step 28b), and a signature drawn
+                              again small (the journal)
   ui/relations_view.gd        the Glory and relations window (`H`)
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
@@ -1687,7 +1692,9 @@ tests/contracts_test.tscn     automated test of contracts (the days allowed, the
                               reputation, losing a trait, the Wild Hunt's rider), and step 28a's contract givers
                               (one for each settlement by its kind, kept, the same for an old save, saved; every
                               talk's text filled in both languages) and their talks (Talk, Accept as offered,
-                              Decline and Esc, the closing paying one contract at a time, tooltips)
+                              Decline and Esc, the closing paying one contract at a time, tooltips), and 28b's
+                              signing (how much ink counts, the points kept, Clear and Back, the signature kept on
+                              the contract, through the save and in the journal)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -2020,7 +2027,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--open-menu=pause|save|load|company|skills|quest|setup|options`: opens that window on startup (useful with
   `--screenshot`); `skills` opens the company window on the skill tree; `quest` opens the contracts journal;
   `--open-town --open-menu=market` opens the first town's market; `--open-town --open-menu=contract_offer` the
-  giver's talk about its board's first offer, `contract_paid` the closing talk (that offer taken and done; step 28a);
+  giver's talk about its board's first offer, `contract_paid` the closing talk (that offer taken and done; step 28a),
+  `contract_sign` the signing with a sample signature on the line, `contract_signed` the same signed and sealed (28b);
   `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--open-menu=encounter[:FACTION]`, `lair[:KIND]`, `game_over`: with `--new-game`, opens the window of the first

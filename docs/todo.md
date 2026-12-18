@@ -96,9 +96,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (role, name, personality, kept) and their two talks, the opening (Accept as offered or Decline) and the closing (the
   pay on the table); the ten portraits' prompts are written (`art_source/gemini/contract_givers_prompts.md`) for the owner
   to paint: **the two reeves are painted and in** (2026-12-17, cut by `tools/cut_givers.py`), the eight others next, with
-  `reeve_m` attached as the style. **Next: 28b**, signing (the parchment, the strokes, the seal), between Accept
-  and the giver's answer; then 28c, the table. Worth a look in play: the talks' words, and whether a talk at every
-  contract taken and paid is welcome or slows the game (a setting to skip them could come).
+  `reeve_m` attached as the style. **28b is done too** (save version 49): Accept as offered opens the signing, the captain
+  signs with the mouse, the giver's wax seal comes down beside it, and the signature stays on the contract in the journal.
+  **Next: 28c**, the negotiation table with the keyword labeller (the terms, the bags, the giver's written replies, three
+  rounds). Worth a look in play: the talks' words; whether a talk and a signature at every contract is welcome or slows
+  the game (a setting to skip them, or "sign with my mark" after the first few, could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
   contract (the design: `docs/negotiation.md`). The AI runs inside the game (the owner's choice): the NobodyWho plugin and a
   small models were tried on the work PC (`tools/llm_spike/`, results in the design): the plugin works in 4.7.2; Gemma 3 4B (the pick)
@@ -302,6 +304,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 28b: signing the contract** (2026-12-17, save version 49). Accept as offered now opens the signing: the giver's
+  head as in the talks, and a parchment with the contract's terms (the board's full text) and a line at its foot
+  (`scripts/ui/signature_pad.gd`). The captain signs with the mouse: ink strokes, a new point every 3 pixels, 400 points
+  at most, 120 of ink to count (a dot or a dash does not); **1. Sign the contract** stays greyed until then, **2. Clear the
+  signature**, **3. Back** (or `Esc`) to the talk. Signing takes the contract with the signature on it (`"signature"`: each
+  stroke a flat list of whole points in the pad's 420 by 100 space; a JSON reload turns them back into whole numbers) and
+  shows the signed parchment: the giver's **wax seal** comes down beside it (drawn: a red disc, a raised ring, the mark of
+  the office: a sheaf, a hammer, a balance, a key, a tower; `Givers.draw_seal`), then their answer and Continue. The
+  journal's *Given by* card shows the signature small. Contracts taken before, or by `--take-contract` (which signs a
+  sample), load as they were. Not in 28b: the quill's scratch (the game has no sound yet) and "sign with my mark" (later,
+  in the design). Test options `--open-menu=contract_sign|contract_signed` (with `--open-town`), both in
+  `tools/window_shots.ps1`. Tests: contracts (ink, points, the saved form and a broken one, Clear, Back, Sign, the
+  signature on the contract, through the save and in the journal), translation.
 - **Step 28a: the contract givers and their talks** (2026-12-17, save version 48; the owner's pick of step 28 once the
   model was timed on the home PC). Each settlement has one giver, kept for good (`scripts/data/givers.gd`): a reeve
   (village), a guild master or a merchant (town), a steward (city) or a castellan (castle), a man or a woman (two in
@@ -2978,7 +2993,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     player's line); the contract signed with the mouse. Built as a general deal, for trading later. Parts (a draft):
     - ~~**28a.** The givers (persona data, portrait prompts) and the opening and closing contract events~~ Done (see *Done*);
       their ten portraits are the owner's to paint (`art_source/gemini/contract_givers_prompts.md`);
-    - **28b.** Signing (the parchment, the strokes, the seal; kept in the save);
+    - ~~**28b.** Signing (the parchment, the strokes, the seal; kept in the save)~~ Done (see *Done*);
     - **28c.** The table with the keyword labeller: the terms, the bags, the giver's written replies, the rounds; tests;
     - **28d.** The model inside the game (NobodyWho), if the owner keeps it after 28c: the labeller swapped in, its download,
       the Options switch;

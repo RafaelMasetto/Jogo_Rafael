@@ -22,7 +22,8 @@ extends Node
 ##                        company, skills (the company's skill tree), quest (the contract window), relations,
 ##                        market, contract_offer or contract_paid (together with --open-town: the market, or the
 ##                        giver's talk about the board's first offer, or its closing talk, that offer taken and
-##                        done; step 28a), retreat or sheet (in battle: the first enemy's
+##                        done; step 28a; contract_sign, the signing page with a sample signature on it, and
+##                        contract_signed, the same signed and sealed; step 28b), retreat or sheet (in battle: the first enemy's
 ##                        full sheet), encounter (the nearest warband's), lair (the nearest lair's) or
 ##                        game_over (the company's end window, the campaign going on)
 ##                        or options (in the main menu, or with --new-game on the map)
@@ -443,7 +444,7 @@ func new_campaign(settings: WorldSettings = null) -> void:
 				var type := ContractTypes.type_of(t.contract_offers[i])
 				var wanted := debug_contract_types.is_empty() or (debug_contract_types.has(type) \
 					and not contracts.any(func(c): return ContractTypes.type_of(c) == type))
-				if not (wanted and accept_contract(t, i)):
+				if not (wanted and accept_contract(t, i, SignaturePad.sample())):  # step 28b: signed, for the journal's pictures
 					i += 1
 			if contracts.size() >= debug_take_contract:
 				break
@@ -1230,8 +1231,9 @@ func accept_refusal(offer: Dictionary) -> String:
 	return ""
 
 
-## Takes the offer at "index" on a settlement's board; false if it cannot (see accept_refusal).
-func accept_contract(town: Town, index := 0) -> bool:
+## Takes the offer at "index" on a settlement's board; false if it cannot (see accept_refusal). Step 28b: "signature",
+## the captain's strokes on the contract (SignaturePad.to_save), kept on it for the journal.
+func accept_contract(town: Town, index := 0, signature: Array = []) -> bool:
 	if index < 0 or index >= town.contract_offers.size():
 		return false
 	var offer: Dictionary = town.contract_offers[index]
@@ -1248,6 +1250,8 @@ func accept_contract(town: Town, index := 0) -> bool:
 	c["done"] = false
 	c["accepted_day"] = day()
 	c["due_day"] = day() + int(offer.get("days", contract_days(int(offer.get("leagues", 3)))))
+	if not signature.is_empty():
+		c["signature"] = SignaturePad.strokes_to_save(SignaturePad.from_save(signature))  # whole numbers, inside the pad
 	var lair := world.lair_by_id(int(c.get("lair_id", -1)))
 	if ContractTypes.is_escort(c):
 		_start_escort(c, town)
@@ -2734,6 +2738,8 @@ func apply_save_dict(d: Dictionary) -> bool:
 	contracts = []
 	for sc in saved_contracts:
 		var c := SaveSystem.clean_offer(sc)
+		if c.has("signature"):  # step 28b: JSON gives back numbers as floats
+			c["signature"] = SignaturePad.strokes_to_save(SignaturePad.from_save(c["signature"]))
 		if not c.is_empty():
 			next_contract_id = maxi(next_contract_id, int(c.get("id", 0)) + 1)
 			contracts.append(c)

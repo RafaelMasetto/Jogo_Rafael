@@ -136,6 +136,15 @@ func _ready() -> void:
 		elif Game.open_menu == "contract_offer":  # step 28a: the opening talk about the board's first offer
 			Game.open_menu = ""
 			hud.show_contract_offer(town, 0)
+		elif Game.open_menu == "contract_sign" or Game.open_menu == "contract_signed":  # step 28b: the signing
+			var signed := Game.open_menu == "contract_signed"
+			Game.open_menu = ""
+			hud.show_contract_signing(town, 0)
+			var pad: SignaturePad = hud.find_child("SignaturePad", true, false)
+			if pad != null:
+				pad.write(SignaturePad.sample())
+				if signed:
+					hud.contract_key(0)
 		elif Game.open_menu == "contract_paid":  # step 28a: the closing talk, the board's first offer taken and done
 			Game.open_menu = ""
 			if Game.contracts_to_claim(town).is_empty() and not town.contract_offers.is_empty() and Game.accept_contract(town, 0):

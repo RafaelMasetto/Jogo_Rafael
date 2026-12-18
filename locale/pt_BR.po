@@ -13031,3 +13031,44 @@ msgstr "Bondoso"
 msgctxt "female"
 msgid "Kindly"
 msgstr "Bondosa"
+
+# ---- step 28b: signing the contract
+
+msgid "Your signature on the contract, sealed by %s."
+msgstr "Sua assinatura no contrato, selado por %s."
+
+msgid "Signed:"
+msgstr "Assinado:"
+
+msgid "Sign on the line: hold the left mouse button and write. A dot or a dash is not a signature."
+msgstr "Assine na linha: segure o botão esquerdo do mouse e escreva. Um ponto ou um traço não é uma assinatura."
+
+msgid "Sign on the line with the mouse."
+msgstr "Assine na linha com o mouse."
+
+msgid "Sign the contract"
+msgstr "Assinar o contrato"
+
+msgid "Takes the contract with your signature, kept on it in the journal. %s presses the seal of %s beside it."
+msgstr "Aceita o contrato com a sua assinatura, guardada nele no diário. %s imprime o selo de %s ao lado dela."
+
+msgid "Clear the signature"
+msgstr "Apagar a assinatura"
+
+msgid "Wipes the line clean, to sign again."
+msgstr "Limpa a linha, para assinar de novo."
+
+msgid "Back to the talk: nothing is signed yet."
+msgstr "Volta à conversa: nada foi assinado ainda."
+
+msgid "Signed: the seal waits for you."
+msgstr "Assinado: o selo espera por você."
+
+msgid "Contract"
+msgstr "Contrato"
+
+msgid "The seal of %s, pressed by %s: the contract is binding."
+msgstr "O selo de %s, impresso por %s: o contrato está firmado."
+
+msgid "%s presses a wax seal here once you have signed."
+msgstr "%s imprime um selo de cera aqui assim que você assinar."

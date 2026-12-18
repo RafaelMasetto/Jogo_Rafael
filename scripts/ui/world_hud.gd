@@ -593,7 +593,7 @@ func show_contract_offer(town: Town, index: int) -> void:
 	_contract_page(Givers.opening_text(g, town, offer, days), [])
 	var refusal := Game.accept_refusal(offer)
 	var accept := _talk_button(1, tr("Accept as offered (%d gold, %d days)") % [int(offer.get("reward", 0)), days],
-		func(): _accept_contract(town, index))
+		func(): show_contract_signing(town, index))
 	accept.disabled = refusal != ""
 	accept.tooltip_text = refusal if refusal != "" else Game.contract_offer_text(town, offer)
 	var decline := _talk_button(2, tr("Decline  [Esc]"), func(): show_town(town))
@@ -601,18 +601,113 @@ func show_contract_offer(town: Town, index: int) -> void:
 	_contract_choices = [accept, decline]
 
 
-func _accept_contract(town: Town, index: int) -> void:
+## Step 28b: the signing. The contract's terms on a parchment and a line at its foot: the captain signs with the mouse
+## (SignaturePad), Sign takes the contract with the signature, and the giver presses a wax seal beside it.
+func show_contract_signing(town: Town, index: int) -> void:
+	if index < 0 or index >= town.contract_offers.size() or Game.accept_refusal(town.contract_offers[index]) != "":
+		show_town(town)
+		return
+	var offer: Dictionary = town.contract_offers[index]
+	var g := Givers.of(town)
+	_open_modal(EVENT_SIZE, "contract")
+	_contract_head(town, g, ContractTypes.type_of(offer))
+	var page := _signing_page(town, offer)
+	var pad := SignaturePad.new()
+	pad.name = "SignaturePad"
+	pad.tooltip_text = tr("Sign on the line: hold the left mouse button and write. A dot or a dash is not a signature.")
+	page["pad_row"].add_child(pad)
+	page["pad_row"].add_child(_seal_spot(town, g, false))
+	var hint := UIStyle.label(tr("Sign on the line with the mouse."), 13, Color(0.35, 0.25, 0.15))
+	page["col"].add_child(hint)
+	UIStyle.ink(page["page"])
+	var sign := _talk_button(1, tr("Sign the contract"), func(): _sign_contract(town, index, pad))
+	sign.disabled = true
+	sign.tooltip_text = tr("Takes the contract with your signature, kept on it in the journal. %s presses the seal of %s beside it.") % [
+		Givers.title(g), town.display_name]
+	var clear := _talk_button(2, tr("Clear the signature"), func(): pad.clear())
+	clear.tooltip_text = tr("Wipes the line clean, to sign again.")
+	var back := _talk_button(3, tr("Back  [Esc]"), func(): show_contract_offer(town, index))
+	back.tooltip_text = tr("Back to the talk: nothing is signed yet.")
+	pad.changed.connect(func():
+		sign.disabled = not pad.is_signed()
+		hint.text = tr("Signed: the seal waits for you.") if pad.is_signed() else tr("Sign on the line with the mouse."))
+	_contract_choices = [sign, clear, back]
+
+
+## Sign: the contract is taken with the signature on it; then the signed parchment, sealed, and the giver's answer.
+func _sign_contract(town: Town, index: int, pad: SignaturePad) -> void:
+	if not pad.is_signed() or index < 0 or index >= town.contract_offers.size():
+		return
 	var offer: Dictionary = town.contract_offers[index].duplicate(true)
-	if not Game.accept_contract(town, index):
+	var signature := pad.to_save()
+	if not Game.accept_contract(town, index, signature):
 		show_town(town)
 		return
 	var g := Givers.of(town)
 	_open_modal(EVENT_SIZE, "contract")
 	_contract_head(town, g, ContractTypes.type_of(offer))
-	_contract_page(Givers.accept_text(g, town, offer), [tr("Contract accepted (%s): %s, %d gold.") % [
-		ContractTypes.type_name(ContractTypes.type_of(offer)).to_lower(), Game.contract_deed(offer), int(offer.get("reward", 0))]])
+	var page := _signing_page(town, offer)
+	var signed := SignaturePad.view(signature, SignaturePad.SIZE)
+	signed.name = "Signature"
+	page["pad_row"].add_child(signed)
+	var seal := _seal_spot(town, g, true)
+	page["pad_row"].add_child(seal)
+	page["col"].add_child(UIStyle.wrapped_label(Givers.accept_text(g, town, offer), 15, UIStyle.TEXT))
+	page["col"].add_child(UIStyle.term_text("•  " + tr("Contract accepted (%s): %s, %d gold.") % [
+		ContractTypes.type_name(ContractTypes.type_of(offer)).to_lower(), Game.contract_deed(offer), int(offer.get("reward", 0))], 14, UIStyle.GOLD))
+	UIStyle.ink(page["page"])
+	# The seal comes down onto the wax.
+	var wax: Control = seal.get_node("Wax")
+	wax.pivot_offset = wax.custom_minimum_size / 2.0
+	wax.scale = Vector2(1.6, 1.6)
+	wax.modulate.a = 0.0
+	var tween := create_tween().set_parallel()
+	tween.tween_property(wax, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(wax, "modulate:a", 1.0, 0.2)
 	var go := _talk_button(0, tr("Continue"), func(): show_town(town))
 	_contract_choices = [go]
+
+
+## The parchment of the signing: the terms, then a row for the signature and the seal. Returns its parts: "page" (to ink
+## once filled), "col" (the column of words) and "pad_row".
+func _signing_page(town: Town, offer: Dictionary) -> Dictionary:
+	var page := UIStyle.parchment()
+	page.name = "ContractParchment"
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	page.add_child(col)
+	_modal_box.add_child(page)
+	var head := UIStyle.label(tr("Contract"), 18, Color(0.3, 0.2, 0.1))
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(head)
+	col.add_child(UIStyle.wrapped_label(Game.contract_offer_text(town, offer), 14, UIStyle.TEXT))
+	var pad_row := HBoxContainer.new()
+	pad_row.add_theme_constant_override("separation", 16)
+	pad_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(pad_row)
+	return {"page": page, "col": col, "pad_row": pad_row}
+
+
+## Where the giver's wax seal goes, beside the signature: an empty ring until it is pressed, then the seal ("Wax"), with
+## the mark of the giver's office on it (Givers.draw_seal).
+func _seal_spot(town: Town, g: Dictionary, pressed: bool) -> Control:
+	var spot := CenterContainer.new()
+	spot.custom_minimum_size = Vector2(96, SignaturePad.SIZE.y)
+	var wax := Control.new()
+	wax.name = "Wax"
+	wax.custom_minimum_size = Vector2(76, 76)
+	wax.mouse_filter = Control.MOUSE_FILTER_PASS
+	wax.tooltip_text = tr("The seal of %s, pressed by %s: the contract is binding.") % [town.display_name, Givers.title(g)] if pressed \
+		else tr("%s presses a wax seal here once you have signed.") % Givers.title(g)
+	var role := str(g.get("role", "reeve"))
+	wax.draw.connect(func():
+		var c := wax.size / 2.0
+		if pressed:
+			Givers.draw_seal(wax, c, 34.0, role)
+		else:
+			wax.draw_arc(c, 30.0, 0.0, TAU, 40, Color(0.45, 0.33, 0.2, 0.5), 1.5, true))
+	spot.add_child(wax)
+	return spot
 
 
 ## The closing talk: the giver's reaction and the pay on the table, one contract at a time, then the settlement.

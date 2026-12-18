@@ -20,7 +20,9 @@ extends Node
 ##   --save-dir=FOLDER    uses another save folder (default: user://saves; with --auto-travel: user://saves_teste)
 ##   --open-menu=WHICH    opens a window at start (for screenshots): pause, save, load,
 ##                        company, skills (the company's skill tree), quest (the contract window), relations,
-##                        market (together with --open-town), retreat or sheet (in battle: the first enemy's
+##                        market, contract_offer or contract_paid (together with --open-town: the market, or the
+##                        giver's talk about the board's first offer, or its closing talk, that offer taken and
+##                        done; step 28a), retreat or sheet (in battle: the first enemy's
 ##                        full sheet), encounter (the nearest warband's), lair (the nearest lair's) or
 ##                        game_over (the company's end window, the campaign going on)
 ##                        or options (in the main menu, or with --new-game on the map)
@@ -1269,24 +1271,32 @@ func accept_contract(town: Town, index := 0) -> bool:
 ## The pay for every fulfilled contract the settlement gave; returns the gold received.
 func claim_contracts(town: Town) -> int:
 	var total := 0
-	for i in range(contracts.size() - 1, -1, -1):
-		var c: Dictionary = contracts[i]
-		if c.get("done", false) and contract_town(c) == town:
-			total += int(c["reward"])
-			match ContractTypes.type_of(c):
-				"stolen":
-					add_log("[color=#e0b060]%s[/color]" % tr("%s is back where it belongs. Contract reward received: %d gold.") % [
-						_capitalized(contract_deed(c)), int(c["reward"])])
-				"rescue":
-					add_log("[color=#e0b060]%s[/color]" % tr("The captives are home with their kin. Contract reward received: %d gold.") % int(c["reward"]))
-				_:
-					add_log("[color=#e0b060]%s[/color]" % tr("Contract reward received: %d gold.") % int(c["reward"]))
-			contracts.remove_at(i)
-			_reputation_for_contract(c, town)
-			add_glory(Glory.CONTRACT + Glory.CONTRACT_PER_TIER * int(c.get("tier", 1)) + (Glory.BOUNTY if ContractTypes.type_of(c) == "bounty" else 0))
-			_mood_all(Mood.CONTRACT_PAID, "contract")  # the pay is shared out
-	gold += total
+	for c in contracts_to_claim(town):
+		total += claim_contract(town, int(c.get("id", -1)))
 	return total
+
+
+## Step 28a: the pay for one fulfilled contract the settlement gave (its closing talk); returns the gold received (0
+## if it is not one to claim here).
+func claim_contract(town: Town, contract_id: int) -> int:
+	var c := contract_by_id(contract_id)
+	if c.is_empty() or not contracts_to_claim(town).has(c):
+		return 0
+	var pay := int(c["reward"])
+	match ContractTypes.type_of(c):
+		"stolen":
+			add_log("[color=#e0b060]%s[/color]" % tr("%s is back where it belongs. Contract reward received: %d gold.") % [
+				_capitalized(contract_deed(c)), pay])
+		"rescue":
+			add_log("[color=#e0b060]%s[/color]" % tr("The captives are home with their kin. Contract reward received: %d gold.") % pay)
+		_:
+			add_log("[color=#e0b060]%s[/color]" % tr("Contract reward received: %d gold.") % pay)
+	contracts.erase(c)
+	_reputation_for_contract(c, town)
+	add_glory(Glory.CONTRACT + Glory.CONTRACT_PER_TIER * int(c.get("tier", 1)) + (Glory.BOUNTY if ContractTypes.type_of(c) == "bounty" else 0))
+	_mood_all(Mood.CONTRACT_PAID, "contract")  # the pay is shared out
+	gold += pay
+	return pay
 
 
 ## Fulfilled contracts whose pay waits in a settlement.

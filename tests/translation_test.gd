@@ -224,6 +224,11 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(entry[1]), "mood (Mood.LEVELS)")
 	for text in Events.all_texts():
 		_add(texts, str(text), "event (Events.EVENTS)")
+	for text in Givers.all_texts():  # step 28a
+		_add(texts, str(text), "contract giver (Givers)")
+	for text in Givers.gendered_texts():  # a giver's role and personality: a woman's form too
+		_add(texts, str(text), "contract giver (Givers)")
+		_add(female, str(text), "contract giver (Givers)")
 	for id in GameData.RACES:
 		var r: Dictionary = GameData.RACES[id]
 		for key in ["name", "plural", "adjective"]:

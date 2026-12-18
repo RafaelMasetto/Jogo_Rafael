@@ -33,6 +33,9 @@ var market: Array = []
 var market_day := -100
 ## Sacked by a raid (ContractTypes "defense"): no recruits or market until this day.
 var sacked_until := -1
+## Step 28a: who hands out its contracts (Givers): {"name", "female", "role", "personality"}; rolled when first needed
+## (Givers.of), then kept.
+var giver: Dictionary = {}
 
 
 ## Still recovering from a raid that sacked it?
@@ -54,9 +57,9 @@ func has_tavern() -> bool:
 	return kind != "castle"
 
 
-## Who hands out contracts here: "The elders", "The council", "The city council" or "The castellan".
+## Who hands out contracts here: "Reeve Adela", "Guild master Tobias" (step 28a, Givers).
 func giver_title() -> String:
-	return {"village": Loc.t("The elders"), "city": Loc.t("The city council"), "castle": Loc.t("The castellan")}.get(kind, Loc.t("The council"))
+	return Givers.title(Givers.of(self))
 
 
 ## Refreshes the mercenaries available in the tavern. A famous company (see Glory) draws "extra" more,
@@ -197,6 +200,7 @@ func to_dict() -> Dictionary:
 		"sacked_until": sacked_until,
 		"market": market.duplicate(),
 		"market_day": market_day,
+		"giver": Givers.of(self).duplicate(),
 	}
 
 
@@ -230,4 +234,6 @@ static func from_dict(d: Dictionary) -> Town:
 			t.market.append(str(item_id))
 	t.market_day = int(d.get("market_day", -100))  # old saves: the market opens on the next visit
 	t.sacked_until = int(d.get("sacked_until", -1))
+	# Step 28a (save version 48): older saves have no giver; Givers.of rolls the one it would have had.
+	t.giver = Givers.clean(d.get("giver"))
 	return t

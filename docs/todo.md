@@ -92,12 +92,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   window; whether the oak frame is too heavy on the side panels. Worth a look in play
   from 23b: the prices against a late campaign's purse; the bright steel and the two new shields on the figures. Worth a look in play: a Deadly warband (a robber baron's, an orc warchief's) against a company of
   level 8 or so; whether Hard times on day 30 comes too soon; the stage in the top bar's day tooltip.
+- **Now: step 28** (the owner's pick, 2026-12-17). **28a is done** (save version 48): every settlement's contract giver
+  (role, name, personality, kept) and their two talks, the opening (Accept as offered or Decline) and the closing (the
+  pay on the table); the ten portraits' prompts are written (`art_source/gemini/contract_givers_prompts.md`) for the owner
+  to paint, `reeve_m` and `steward_f` first. **Next: 28b**, signing (the parchment, the strokes, the seal), between Accept
+  and the giver's answer; then 28c, the table. Worth a look in play: the talks' words, and whether a talk at every
+  contract taken and paid is welcome or slows the game (a setting to skip them could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
   contract (the design: `docs/negotiation.md`). The AI runs inside the game (the owner's choice): the NobodyWho plugin and a
   small models were tried on the work PC (`tools/llm_spike/`, results in the design): the plugin works in 4.7.2; Gemma 3 4B (the pick)
   labels 9 lines of 11 right and speaks well in both languages, but takes half a minute a round on the work PC.
-  The plan: the rule-based table first (28a-c), the model as an option after (28d). **Timed on the home PC's graphics card** (2026-12-17, an RX 580 with 8 GB; `docs/negotiation.md`, *The home PC's results*): a round takes about 3.5 to 5.5 seconds (the first 10 to 15, warming up), against 15 to 35 on its processor and half a minute on the work PC: playable on such a card. Still to try: forcing `{offer}` in the replies (`constrain_with_regex`; the amount was still written 2 times of 11). Not started
-  in the game; it comes after the current steps unless the owner says otherwise.
+  The plan: the rule-based table first (28a-c), the model as an option after (28d). **Timed on the home PC's graphics card** (2026-12-17, an RX 580 with 8 GB; `docs/negotiation.md`, *The home PC's results*): a round takes about 3.5 to 5.5 seconds (the first 10 to 15, warming up), against 15 to 35 on its processor and half a minute on the work PC: playable on such a card. Still to try: forcing `{offer}` in the replies (`constrain_with_regex`; the amount was still written 2 times of 11). 28a is
+  in the game (above).
 - **A study of historical arms and armour** (the owner's ask, 2026-12-15), to keep adding weapons for every faction and
   region and new animations for their actions: `docs/arms_and_armor.md` (armour and what beat it, every weapon family and
   how it was used, the techniques as action ideas, a palette per region, a backlog of about sixty weapons) and
@@ -295,6 +301,24 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 28a: the contract givers and their talks** (2026-12-17, save version 48; the owner's pick of step 28 once the
+  model was timed on the home PC). Each settlement has one giver, kept for good (`scripts/data/givers.gd`): a reeve
+  (village), a guild master or a merchant (town), a steward (city) or a castellan (castle), a man or a woman (two in
+  five), a name, and one of six personalities (stingy, proud, nervous, desperate, cunning, kindly). Saved on the
+  settlement (`"giver"`); an older save rolls each one on dice seeded by the settlement's name and place, the one it would
+  have had, and a giver wrong for its settlement is rolled again. The board's offers have **Talk** instead of Accept:
+  the **opening talk** (the portrait or a drawn bust, the name, settlement and personality with their tooltip, the kind
+  of contract) gives the personality's greeting and the contract's ask in the giver's words (ten, one per kind, with the
+  target, the pay and the days); **1. Accept as offered** (the whole offer in its tooltip) takes it and the giver answers
+  (six lines, one per personality), **2. Decline** or `Esc` leaves it on the board. **Collect** opens the **closing talk**,
+  one contract at a time (`Game.claim_contract`, the old `claim_contracts` now a loop over it): the reaction to the deed
+  (ten) and the pay on the table (six), then **Take the pay**. The board's "The elders" and the like are now the giver's
+  title ("Reeve Adela"). Texts fill `{g:his|her}` by the giver's sex. The portraits' prompts
+  (`art_source/gemini/contract_givers_prompts.md`: ten, one per role and sex, `reeve_m` first) are the owner's to paint.
+  Test options `--open-menu=contract_offer|contract_paid` (with `--open-town`), and both talks in `tools/window_shots.ps1`.
+  Not in 28a: a priest as a giver (rescues and escorts, in the design), the negotiation (28c) and signing (28b).
+  Tests: contracts (the givers by kind, kept, the same for an old save, saved and loaded, every text filled in both
+  languages and both sexes; the talks' buttons and keys, paying one contract at a time, the tooltips), translation.
 - **Step 25d (part): the 12-frame sheets in the bake; sheet 1's prompts** (2026-12-17, no new save version). The 12-frame
   pilot came out smooth, so the people's moves go to 12 frames, two clips a sheet (`art_source/gemini/figures_12frame_plan.md`,
   checked against every weapon and action in the game). `tools/import_figure_actions.gd` bakes `<set>/12/<folder>/` sheets
@@ -2951,7 +2975,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     contract is taken and another when it is paid; a table where the player types their case over three rounds and the
     giver adds or takes back money bags (the game's rules decide the numbers, a model or a keyword labeller only reads the
     player's line); the contract signed with the mouse. Built as a general deal, for trading later. Parts (a draft):
-    - **28a.** The givers (persona data, portrait prompts) and the opening and closing contract events;
+    - ~~**28a.** The givers (persona data, portrait prompts) and the opening and closing contract events~~ Done (see *Done*);
+      their ten portraits are the owner's to paint (`art_source/gemini/contract_givers_prompts.md`);
     - **28b.** Signing (the parchment, the strokes, the seal; kept in the save);
     - **28c.** The table with the keyword labeller: the terms, the bags, the giver's written replies, the rounds; tests;
     - **28d.** The model inside the game (NobodyWho), if the owner keeps it after 28c: the labeller swapped in, its download,

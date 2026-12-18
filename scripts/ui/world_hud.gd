@@ -432,7 +432,8 @@ func show_town(town: Town) -> void:
 		var pay: int = to_claim.reduce(func(total, c): return total + int(c["reward"]), 0)
 		claim_row.add_child(UIStyle.wrapped_label(tr("%s thanks you for this: %s.") % [town.giver_title(), deeds]))
 		var claim := UIStyle.button(tr("Collect %d gold") % pay, 220)
-		claim.pressed.connect(map.claim_contract.bind(town))
+		claim.tooltip_text = tr("Meet %s, who pays for each contract done.") % town.giver_title()
+		claim.pressed.connect(show_contract_paid.bind(town))  # step 28a: the closing talk
 		claim_row.add_child(claim)
 		_modal_box.add_child(claim_row)
 	# Stolen treasures owed to another settlement: a buyer here pays more, and the owner never forgets.
@@ -560,13 +561,177 @@ func _offer_row(town: Town, index: int) -> Control:
 	else:
 		text.add_child(UIStyle.wrapped_label(Game.contract_offer_text(town, offer)))
 	row.add_child(text)
-	var accept := UIStyle.button(tr("Accept"), 140)
+	# Step 28a: the giver is met first (the opening talk), where the contract is accepted or declined.
+	var accept := UIStyle.button(tr("Talk"), 140)
 	var refusal := Game.accept_refusal(offer)
 	accept.disabled = refusal != ""
-	accept.tooltip_text = refusal
-	accept.pressed.connect(map.accept_contract.bind(town, index))
+	accept.tooltip_text = refusal if refusal != "" else tr("Meet %s about this contract: hear it out, then accept it as offered or decline it.") % town.giver_title()
+	accept.pressed.connect(show_contract_offer.bind(town, index))
 	row.add_child(accept)
 	return row
+
+
+# ------------------------------------------------------------------ the contract giver's talks (step 28a)
+
+## The giver's portrait in the talks (a painted one, else a drawn bust).
+const GIVER_PORTRAIT := Vector2(150, 150)
+## The talk's choices for the number keys and Esc (Esc plays the last one).
+var _contract_choices: Array = []
+
+
+## The opening talk (Givers): the giver's greeting and what they ask, then Accept as offered or Decline.
+func show_contract_offer(town: Town, index: int) -> void:
+	if index < 0 or index >= town.contract_offers.size():
+		show_town(town)
+		return
+	var offer: Dictionary = town.contract_offers[index]
+	var g := Givers.of(town)
+	var type := ContractTypes.type_of(offer)
+	var days := int(offer.get("days", Game.contract_days(int(offer.get("leagues", 3)))))
+	_open_modal(EVENT_SIZE, "contract")
+	_contract_head(town, g, type)
+	_contract_page(Givers.opening_text(g, town, offer, days), [])
+	var refusal := Game.accept_refusal(offer)
+	var accept := _talk_button(1, tr("Accept as offered (%d gold, %d days)") % [int(offer.get("reward", 0)), days],
+		func(): _accept_contract(town, index))
+	accept.disabled = refusal != ""
+	accept.tooltip_text = refusal if refusal != "" else Game.contract_offer_text(town, offer)
+	var decline := _talk_button(2, tr("Decline  [Esc]"), func(): show_town(town))
+	decline.tooltip_text = tr("Leave the offer on the board: it stays there until it expires.")
+	_contract_choices = [accept, decline]
+
+
+func _accept_contract(town: Town, index: int) -> void:
+	var offer: Dictionary = town.contract_offers[index].duplicate(true)
+	if not Game.accept_contract(town, index):
+		show_town(town)
+		return
+	var g := Givers.of(town)
+	_open_modal(EVENT_SIZE, "contract")
+	_contract_head(town, g, ContractTypes.type_of(offer))
+	_contract_page(Givers.accept_text(g, town, offer), [tr("Contract accepted (%s): %s, %d gold.") % [
+		ContractTypes.type_name(ContractTypes.type_of(offer)).to_lower(), Game.contract_deed(offer), int(offer.get("reward", 0))]])
+	var go := _talk_button(0, tr("Continue"), func(): show_town(town))
+	_contract_choices = [go]
+
+
+## The closing talk: the giver's reaction and the pay on the table, one contract at a time, then the settlement.
+func show_contract_paid(town: Town) -> void:
+	var due := Game.contracts_to_claim(town)
+	if due.is_empty():
+		show_town(town)
+		return
+	var c: Dictionary = due[0]
+	var g := Givers.of(town)
+	var pay := int(c.get("reward", 0))
+	_open_modal(EVENT_SIZE, "contract")
+	_contract_head(town, g, ContractTypes.type_of(c))
+	_contract_page(Givers.closing_text(g, town, c), [])
+	var take := _talk_button(0, tr("Take the pay (%d gold)") % pay, func():
+		Game.claim_contract(town, int(c.get("id", -1)))
+		show_contract_paid(town))
+	take.tooltip_text = tr("The pay, and the company's standing and Glory for a contract done; everyone's mood rises a little as it is shared out.")
+	_contract_choices = [take]
+
+
+## Key 1, 2...: a choice of the talk shown; Esc: its last one (Decline, Continue or Take the pay).
+func contract_key(index: int) -> void:
+	if index < 0:
+		index = _contract_choices.size() - 1
+	if index < _contract_choices.size():
+		var b: Button = _contract_choices[index]
+		if not b.disabled:
+			b.pressed.emit()
+
+
+## The talk's head: the giver's portrait beside their name, the settlement and personality, and the kind of contract.
+func _contract_head(town: Town, g: Dictionary, type: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var tip := Givers.tip(g, town)
+	var portrait := _giver_portrait(g)
+	portrait.tooltip_text = tip
+	row.add_child(portrait)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 4)
+	var who_name := UIStyle.title(Givers.title(g), 26)
+	who_name.tooltip_text = tip
+	who_name.mouse_filter = Control.MOUSE_FILTER_PASS
+	col.add_child(who_name)
+	var who := UIStyle.label("%s  ·  %s" % [town.display_name, Givers.personality_name(g)], 15, UIStyle.MUTED)
+	who.tooltip_text = tip
+	who.mouse_filter = Control.MOUSE_FILTER_PASS
+	col.add_child(who)
+	var kind := HBoxContainer.new()
+	kind.add_theme_constant_override("separation", 6)
+	kind.add_child(ContractTypes.marker_icon(type))
+	var kind_name := UIStyle.label(ContractTypes.type_name(type), 15, UIStyle.GOLD)
+	kind_name.tooltip_text = ContractTypes.type_desc(type)
+	kind_name.mouse_filter = Control.MOUSE_FILTER_PASS
+	kind.add_child(kind_name)
+	col.add_child(kind)
+	row.add_child(col)
+	_modal_box.add_child(row)
+
+
+## The talk's words on a page of parchment, and below them what changed (gold lines), as on an event's result page.
+func _contract_page(text: String, lines: Array) -> void:
+	var page := UIStyle.parchment()
+	var page_col := VBoxContainer.new()
+	page_col.add_theme_constant_override("separation", 8)
+	page.add_child(page_col)
+	_modal_box.add_child(page)
+	page_col.add_child(UIStyle.wrapped_label(text, 15, UIStyle.TEXT))
+	for line in lines:
+		page_col.add_child(UIStyle.term_text("•  " + str(line), 14, UIStyle.GOLD))
+	UIStyle.ink(page)
+
+
+## A choice of the talk: "1.  Accept..." (number 0: no number, a single button, centred).
+func _talk_button(number: int, text: String, on_press: Callable) -> Button:
+	var b := UIStyle.button("%d.  %s" % [number, text] if number > 0 else text, EVENT_PICTURE.x if number > 0 else 260)
+	if number > 0:
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size.y = 36
+	else:
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(on_press)
+	_modal_box.add_child(b)
+	return b
+
+
+## The giver's painted portrait, or a bust drawn in its place until it is painted (Givers.PORTRAIT_DIR).
+func _giver_portrait(g: Dictionary) -> Control:
+	var path := Givers.portrait_path(g)
+	if path != "":
+		var pic := TextureRect.new()
+		pic.name = "GiverPortrait"
+		pic.texture = load(path)
+		pic.custom_minimum_size = GIVER_PORTRAIT
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		pic.clip_contents = true
+		pic.mouse_filter = Control.MOUSE_FILTER_PASS
+		return pic
+	var bust := Control.new()
+	bust.name = "GiverBust"
+	bust.custom_minimum_size = GIVER_PORTRAIT
+	bust.mouse_filter = Control.MOUSE_FILTER_PASS
+	bust.draw.connect(func():
+		var s := bust.size
+		bust.draw_rect(Rect2(Vector2.ZERO, s), Color(0.12, 0.09, 0.07))
+		var ink := Color(0.55, 0.44, 0.3)
+		var c := Vector2(s.x / 2.0, s.y * 0.4)
+		bust.draw_circle(c, s.x * 0.17, ink)
+		var shoulders := PackedVector2Array([Vector2(s.x * 0.16, s.y), Vector2(s.x * 0.22, s.y * 0.72),
+			Vector2(s.x * 0.4, s.y * 0.6), Vector2(s.x * 0.6, s.y * 0.6), Vector2(s.x * 0.78, s.y * 0.72), Vector2(s.x * 0.84, s.y)])
+		bust.draw_colored_polygon(shoulders, ink)
+		bust.draw_rect(Rect2(Vector2.ZERO, s), Color(0.62, 0.48, 0.28), false, 2.0))
+	return bust
 
 
 func show_encounter(party: EnemyParty, initiated: bool) -> void:

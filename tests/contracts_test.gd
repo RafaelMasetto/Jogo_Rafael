@@ -65,6 +65,8 @@ func _ready() -> void:
 	_test_batch4()
 	_test_tooltip_audit()
 	_test_look()
+	_test_givers()
+	_test_giver_talks()
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	Loc.set_language("en", false)
@@ -2818,6 +2820,137 @@ func _test_tooltip_audit() -> void:
 	_check(seen.is_empty(), "every label of the world's windows that names a term has a tooltip (%d without)" % seen.size())
 	Game.company[0].injuries.clear()
 	Game.stash.clear()
+	map.queue_free()
+
+
+## Step 28a: the contract givers: one for each settlement, by its kind, kept, the same for an old save, saved.
+func _test_givers() -> void:
+	var town := _start(2801)
+	var kinds := {}
+	for t in Game.world.towns:
+		var g := Givers.of(t)
+		kinds[t.kind] = true
+		_check(Givers.is_valid(g, t.kind), "%s (%s) has a giver right for its kind: %s" % [t.display_name, t.kind, str(g)])
+		_check(Givers.ROLES_BY_KIND[t.kind].has(str(g["role"])), "%s: a %s's giver is a %s" % [t.display_name, t.kind, str(g["role"])])
+		_check(Givers.of(t) == g, "%s keeps its giver" % t.display_name)
+		var kept := g.duplicate()
+		t.giver = {}
+		_check(Givers.of(t) == kept, "%s: an old save without a giver rolls the same one" % t.display_name)
+	_check(kinds.size() >= 3, "the world has several kinds of settlement (%d)" % kinds.size())
+	var roles := {}
+	var traits := {}
+	var women := 0
+	for i in 200:
+		var dice := RandomNumberGenerator.new()
+		dice.seed = i
+		var g := Givers.roll("town", dice)
+		roles[g["role"]] = true
+		traits[g["personality"]] = true
+		women += 1 if g["female"] else 0
+	_check(roles.size() == 2, "a town's giver is a guild master or a merchant")
+	_check(traits.size() == Givers.PERSONALITIES.size(), "every personality comes up (%d)" % traits.size())
+	_check(women > 40 and women < 120, "men and women both hand out contracts (%d women of 200)" % women)
+	_check(town.giver_title() == Givers.title(Givers.of(town)) and town.giver_title().ends_with(str(Givers.of(town)["name"])),
+		"the board names the giver: %s" % town.giver_title())
+	# Saved and loaded as they are; a broken one is rolled again.
+	town.giver = {"name": "Odile", "female": true, "role": Givers.ROLES_BY_KIND[town.kind][0], "personality": "cunning"}
+	var back := Town.from_dict(town.to_dict())
+	back.id = town.id
+	_check(back.giver == town.giver, "the giver is saved and loaded: %s" % str(back.giver))
+	var d := town.to_dict()
+	d["giver"] = {"name": "Odile", "role": "castellan", "personality": "cunning"} if town.kind != "castle" else {"name": "Odile", "role": "reeve"}
+	var odd := Town.from_dict(d)
+	odd.id = town.id
+	_check(Givers.is_valid(Givers.of(odd), odd.kind) and Givers.of(odd)["role"] != d["giver"]["role"], "a giver wrong for the settlement is rolled again")
+	_check(Game.save_game("slot_1") and Game.load_game("slot_1", false), "a game with givers saves and loads")
+	_check(Game.world.towns[town.id].giver == town.giver, "the giver comes back from the save")
+	_check(SaveSystem.SAVE_VERSION >= 48, "the givers are save version 48")
+	# The texts: every kind of contract with every personality, both sexes, both languages, nothing left to fill.
+	for lang in ["en", "pt_BR"]:
+		Loc.set_language(lang, false)
+		for type in ContractTypes.ORDER:
+			var offer := {"type": type, "party_name": "the Red Hand", "reward": 240, "chief": "Brother Ash", "treasure": 1,
+				"client_name": "Mother Hild", "faction": "orcs", "town": town.display_name}
+			for p in Givers.PERSONALITIES:
+				for female in [false, true]:
+					var g := {"name": "Ida", "female": female, "role": Givers.ROLES_BY_KIND[town.kind][0], "personality": p}
+					for text in [Givers.opening_text(g, town, offer, 6), Givers.accept_text(g, town, offer), Givers.closing_text(g, town, offer)]:
+						_check(not text.contains("{") and not text.contains("}"),
+							"%s, %s, %s: a talk's text has nothing left to fill: %s" % [lang, type, p, text])
+			var plain := {"name": "Ida", "female": false, "role": Givers.ROLES_BY_KIND[town.kind][0], "personality": "kindly"}
+			var opening := Givers.opening_text(plain, town, offer, 6)
+			_check(opening.contains("240") and (type == "defense" or opening.contains("6")), "%s, %s: the opening gives the pay and the days" % [lang, type])
+		var nervous := {"name": "Ida", "female": true, "role": Givers.ROLES_BY_KIND[town.kind][0], "personality": "nervous"}
+		if lang == "en":
+			_check(Givers.accept_text(nervous, town, {}).contains("both of her own"), "{g:his|her} takes the giver's sex")
+			nervous["female"] = false
+			_check(Givers.accept_text(nervous, town, {}).contains("both of his own"), "... his for a man")
+		_check(Givers.personality_name({"female": true, "personality": "cunning"}) == Loc.tg("Cunning", true), "%s: a woman's personality in her form" % lang)
+	Loc.set_language("en", false)
+	_check(Givers.fill("\"the silver chalice!\"", {}, town, {}, 0).begins_with("\"The"), "a paragraph starts with a capital, inside its quote too")
+
+
+## Step 28a: the talks: the board's Talk opens the giver's opening; Accept as offered takes it, Decline (and Esc) leave it
+## on the board; the closing pays one contract at a time; claim_contract pays only the one it is given.
+func _test_giver_talks() -> void:
+	var town := _start(2802)
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	var g := Givers.of(town)
+	hud.show_town(town)
+	_check(_find_button(hud, tr("Talk")) != null, "the board's offers have a Talk button")
+	var offers := town.contract_offers.size()
+	var offer: Dictionary = town.contract_offers[0].duplicate(true)
+	hud.show_contract_offer(town, 0)
+	_check(hud.modal_kind == "contract", "Talk opens the giver's talk")
+	_check(_has_text(hud, Givers.title(g)) and _has_text(hud, ContractTypes.type_name(ContractTypes.type_of(offer))), "it names the giver and the kind of contract")
+	_check(hud.find_child("GiverBust", true, false) != null or hud.find_child("GiverPortrait", true, false) != null, "it shows the giver's portrait (or a bust)")
+	var accept := _find_button(hud, "1.  " + tr("Accept as offered (%d gold, %d days)") % [int(offer["reward"]),
+		int(offer.get("days", Game.contract_days(int(offer.get("leagues", 3)))))])
+	_check(accept != null and not accept.disabled and accept.tooltip_text == Game.contract_offer_text(town, offer), "Accept as offered, with the whole offer in its tooltip")
+	hud.contract_key(-1)  # Esc: decline
+	_check(hud.modal_kind == "town" and town.contract_offers.size() == offers and Game.contracts.is_empty(), "Decline (Esc) leaves the offer on the board")
+	hud.show_contract_offer(town, 0)
+	hud.contract_key(0)  # 1: accept
+	_check(Game.contracts.size() == 1 and town.contract_offers.size() == offers - 1, "Accept as offered takes the contract")
+	_check(hud.modal_kind == "contract" and _has_text(hud, tr("Continue")), "the giver answers, then Continue")
+	hud.contract_key(-1)
+	_check(hud.modal_kind == "town", "Continue goes back to the settlement")
+	# A second one, both done: the closing pays them one at a time.
+	var second := -1
+	for i in town.contract_offers.size():
+		if Game.accept_refusal(town.contract_offers[i]) == "":
+			second = i
+			break
+	if second >= 0:
+		hud.show_contract_offer(town, second)
+		hud.contract_key(0)
+	for c in Game.contracts:
+		c["done"] = true
+	var due := Game.contracts_to_claim(town).size()
+	_check(due >= 1, "the contracts are done and wait to be paid (%d)" % due)
+	var gold := Game.gold
+	var first: Dictionary = Game.contracts_to_claim(town)[0]
+	_check(Game.claim_contract(Game.world.towns[1] if Game.world.towns[1] != town else Game.world.towns[2], int(first["id"])) == 0,
+		"another settlement does not pay it")
+	hud.show_contract_paid(town)
+	_check(hud.modal_kind == "contract" and _has_text(hud, tr("Take the pay (%d gold)") % int(first["reward"])), "the closing puts the pay on the table")
+	hud.contract_key(0)
+	_check(Game.gold == gold + int(first["reward"]) and Game.contracts_to_claim(town).size() == due - 1, "taking it pays that contract only")
+	while hud.modal_kind == "contract":
+		hud.contract_key(0)
+	_check(Game.contracts_to_claim(town).is_empty() and hud.modal_kind == "town", "then the next, then the settlement")
+	_check(Game.claim_contract(town, 999999) == 0, "a contract the company does not hold pays nothing")
+	# The talks' labels that name a term have tooltips.
+	var audit := preload("res://tests/tooltip_audit.gd")
+	hud.show_contract_offer(town, 0)
+	var missing: Array = audit.untipped(hud, "contract_offer")
+	for line in missing:
+		print("  no tooltip: ", line)
+	_check(missing.is_empty(), "every label of the opening talk that names a term has a tooltip")
+	_check(_find_button(hud, "2.  " + tr("Decline  [Esc]")) != null, "Decline, with its key")
+	hud.close_modal()
 	map.queue_free()
 
 

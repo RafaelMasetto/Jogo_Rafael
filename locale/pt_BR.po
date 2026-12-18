@@ -12806,3 +12806,228 @@ msgstr "Formigueiro de ouro"
 
 msgid "A lair of the %s: its garrison guards it, and it sends warbands out until it is destroyed. Its hoard: %d gold on top of what the garrison carries (%d a strength, times %d for this kind of lair)."
 msgstr "Um covil de %s: sua guarnição o guarda, e ele manda bandos para fora até ser destruído. Seu tesouro: %d de ouro além do que a guarnição carrega (%d por força, vezes %d para este tipo de covil)."
+
+# ---- step 28a: the contract givers and their talks (Givers)
+
+msgid "%s hands out every contract of %s: coming back means the same face."
+msgstr "%s entrega todos os contratos de %s: quem volta encontra o mesmo rosto."
+
+msgid "Meet %s, who pays for each contract done."
+msgstr "Encontrar %s, que paga cada contrato cumprido."
+
+msgid "Talk"
+msgstr "Conversar"
+
+msgid "Meet %s about this contract: hear it out, then accept it as offered or decline it."
+msgstr "Encontrar %s para tratar deste contrato: ouvir a proposta, depois aceitá-la como está ou recusá-la."
+
+msgid "Accept as offered (%d gold, %d days)"
+msgstr "Aceitar como está (%d de ouro, %d dias)"
+
+msgid "Decline  [Esc]"
+msgstr "Recusar  [Esc]"
+
+msgid "Leave the offer on the board: it stays there until it expires."
+msgstr "Deixar a oferta no quadro: ela fica lá até expirar."
+
+msgid "Take the pay (%d gold)"
+msgstr "Receber o pagamento (%d de ouro)"
+
+msgid "The pay, and the company's standing and Glory for a contract done; everyone's mood rises a little as it is shared out."
+msgstr "O pagamento, e a reputação e a Glória da companhia por um contrato cumprido; o ânimo de todos sobe um pouco quando ele é repartido."
+
+msgid "The village's reeve: chosen by the villagers to keep the peace, gather the lord's dues and speak for them."
+msgstr "O meirinho da aldeia: escolhido pelos aldeões para manter a paz, recolher os tributos do senhor e falar por eles."
+
+msgid "The head of the town's guilds: the council's purse is in that hand."
+msgstr "O chefe das guildas da vila: a bolsa do conselho está nessa mão."
+
+msgid "The richest merchant in town, who speaks for the council when there is fighting to pay for."
+msgstr "O mercador mais rico da vila, que fala pelo conselho quando há luta a pagar."
+
+msgid "The city's steward: the council's keeper of the treasury and the walls."
+msgstr "O intendente da cidade: guardião do tesouro e das muralhas, em nome do conselho."
+
+msgid "The castellan: keeps the castle and its lands for the noble house."
+msgstr "O castelão: guarda o castelo e suas terras para a casa nobre."
+
+msgid "Counts every coin twice, and parts with each one as if it were a tooth."
+msgstr "Conta cada moeda duas vezes, e se separa de cada uma como se fosse um dente."
+
+msgid "{giver} counts a stack of coins twice before looking up, then sweeps them into a drawer that locks."
+msgstr "{giver} conta uma pilha de moedas duas vezes antes de erguer os olhos, e então as varre para uma gaveta com tranca."
+
+msgid "\"Then it is agreed.\" {giver} writes the sum down, frowns at it, and writes it again a little smaller before catching your eye."
+msgstr "\"Então está combinado.\" {giver} anota a quantia, franze a testa para ela e a escreve de novo, um pouco menor, antes de encontrar o seu olhar."
+
+msgid "{giver} sets the purse down one coin at a time, as if every one of them hurt. \"Every last crown. Count it, if you must.\""
+msgstr "{giver} deposita a bolsa moeda por moeda, como se cada uma doesse. \"Até a última coroa. Conte, se precisar.\""
+
+msgid "Expects to be treated as a great person, and takes any slight to heart."
+msgstr "Espera ser tratado como alguém importante, e leva qualquer desfeita a peito."
+
+msgid "{giver} keeps you standing a long moment, chin raised, before deigning to notice the company at all."
+msgstr "{giver} deixa você de pé por um longo momento, de queixo erguido, antes de se dignar a notar a companhia."
+
+msgid "\"Good. See that you are worthy of the trust I place in you.\" {giver} waves you off like a servant."
+msgstr "\"Bom. Tratem de ser dignos da confiança que deposito em vocês.\" {giver} dispensa você com um gesto, como a um criado."
+
+msgid "\"As promised. {settlement} keeps its word, which is more than most can say.\" {giver} pushes the purse across without looking at it."
+msgstr "\"Como prometido. {settlement} cumpre a palavra, o que é mais do que muitos podem dizer.\" {giver} empurra a bolsa sobre a mesa sem olhar para ela."
+
+msgid "Jumps at every noise and frets over everything that could go wrong."
+msgstr "Pula a cada barulho e se aflige com tudo o que pode dar errado."
+
+msgid "{giver} jumps when the door opens, then laughs too loudly and wipes damp hands on a sleeve."
+msgstr "{giver} dá um pulo quando a porta se abre, depois ri alto demais e enxuga as mãos úmidas na manga."
+
+msgid "\"Thank the gods. Thank the gods.\" {giver} grips your hand with both of {g:his|her} own, and does not quite let go."
+msgstr "\"Graças aos deuses. Graças aos deuses.\" {giver} aperta a sua mão com as duas mãos e custa a soltá-la."
+
+msgid "{giver} lets out a breath that seems to have been held since the day you left. \"You're back. It's done. Here, here, take it.\""
+msgstr "{giver} solta um suspiro que parece preso desde o dia em que vocês partiram. \"Vocês voltaram. Está feito. Aqui, aqui, peguem.\""
+
+msgid "At the end of the rope: would give anything to see this done."
+msgstr "No limite das forças: daria qualquer coisa para ver isto resolvido."
+
+msgid "{giver} looks as if sleep has been a stranger for days, and is on {g:his|her} feet before you reach the table."
+msgstr "{giver} parece não dormir há dias, e já está de pé antes que você chegue à mesa."
+
+msgid "\"You'll do it? You'll truly do it?\" For a moment {giver} cannot say anything more at all."
+msgstr "\"Vocês vão fazer? Vão mesmo?\" Por um momento, {giver} não consegue dizer mais nada."
+
+msgid "{giver} counts nothing. \"Take it. Take all of it. You've given {settlement} back its nights.\""
+msgstr "{giver} não conta nada. \"Peguem. Peguem tudo. Vocês devolveram as noites a {settlement}.\""
+
+msgid "Smiles a great deal and means very little of it: always looking for the better side of a deal."
+msgstr "Sorri muito e quer dizer muito pouco com isso: sempre buscando o lado melhor de um acordo."
+
+msgid "{giver} smiles a warm, easy smile that never quite reaches the eyes, and pours you a cup of something good."
+msgstr "{giver} abre um sorriso caloroso e fácil que nunca chega aos olhos, e lhe serve uma taça de algo bom."
+
+msgid "\"A pleasure doing business.\" {giver} raises the cup, and you have the feeling of having been weighed and found useful."
+msgstr "\"Um prazer fazer negócio.\" {giver} ergue a taça, e você tem a sensação de ter sido pesado e achado útil."
+
+msgid "\"Splendid work. Truly.\" The purse comes out with a smile. {giver} watches you weigh it, as if wondering whether you'll notice anything."
+msgstr "\"Trabalho esplêndido. De verdade.\" A bolsa aparece com um sorriso. {giver} observa você sopesá-la, como quem se pergunta se você vai notar alguma coisa."
+
+msgid "Plain and decent, and fair with those who are fair in turn."
+msgstr "Simples e decente, e justo com quem é justo também."
+
+msgid "{giver} rises to greet the company, offers bread and ale, and asks after the wounded before speaking of business."
+msgstr "{giver} se levanta para receber a companhia, oferece pão e cerveja, e pergunta pelos feridos antes de falar de negócios."
+
+msgid "\"Then go with the gods. And come back, all of you, if you can.\" {giver} means it."
+msgstr "\"Então vão com os deuses. E voltem, todos vocês, se puderem.\" {giver} diz isso de coração."
+
+msgid "\"Well done, and thank you. From all of {settlement}.\" {giver} counts the purse out fairly, and adds a loaf for the road."
+msgstr "\"Muito bem, e obrigado. Em nome de toda {settlement}.\" {giver} conta a bolsa com justiça, e acrescenta um pão para a estrada."
+
+msgid "\"{target} has been on the roads too long. Travellers robbed, a farm burned, a carter left in a ditch. I want them gone, and I don't much care how. {reward} gold, and {days} days to do it.\""
+msgstr "\"{target} está nas estradas há tempo demais. Viajantes roubados, uma fazenda queimada, um carroceiro largado numa vala. Quero que sumam, e pouco me importa como. {reward} de ouro, e {days} dias para isso.\""
+
+msgid "\"Something is killing our flocks: {target}. The shepherds won't go out, and soon it'll be children it takes, not sheep. Hunt it down. {reward} gold, and {days} days.\""
+msgstr "\"Algo está matando nossos rebanhos: {target}. Os pastores não saem mais, e logo serão crianças, não ovelhas. Cacem isso. {reward} de ouro, e {days} dias.\""
+
+msgid "\"There is one I want dead: {deed}, who leads {target}. The rest are only hands; that one is the head. Bring proof it has fallen. {reward} gold, and {days} days.\""
+msgstr "\"Há alguém que eu quero morto: {deed}, que lidera {target}. Os outros são só mãos; essa é a cabeça. Tragam a prova de que caiu. {reward} de ouro, e {days} dias.\""
+
+msgid "\"Every band that troubles us crawls out of the same hole: {deed}. Burn it out, garrison and all, and they'll stop coming. {reward} gold, and {days} days.\""
+msgstr "\"Todo bando que nos atormenta sai do mesmo buraco: {deed}. Queimem tudo, guarnição e tudo, e eles vão parar de vir. {reward} de ouro, e {days} dias.\""
+
+msgid "\"{target} took {deed} from us. It means more to {settlement} than any sum of coin. Bring it back. {reward} gold, and {days} days to do it.\""
+msgstr "\"{target} nos tomou {deed}. Vale mais para {settlement} do que qualquer soma de moedas. Tragam de volta. {reward} de ouro, e {days} dias para isso.\""
+
+msgid "\"{target} came in the night and took our people. Mothers, sons, a girl of nine. Bring them home, whatever it takes. {reward} gold, and {days} days.\""
+msgstr "\"{target} veio à noite e levou nossa gente. Mães, filhos, uma menina de nove anos. Tragam-nos para casa, custe o que custar. {reward} de ouro, e {days} dias.\""
+
+msgid "\"I have a caravan going out: {deed}. The roads are watched, and my own guards won't be enough. Walk with them. {reward} gold, paid when it arrives, and {days} days.\""
+msgstr "\"Tenho uma caravana partindo: {deed}. As estradas estão vigiadas, e meus próprios guardas não vão bastar. Acompanhem-na. {reward} de ouro, pagos na chegada, e {days} dias.\""
+
+msgid "\"Someone important must travel: {deed}. If anything happens on the road, it'll be my head as well. Keep them alive. {reward} gold on arrival, and {days} days.\""
+msgstr "\"Alguém importante precisa viajar: {deed}. Se algo acontecer na estrada, a minha cabeça também rola. Mantenham essa pessoa viva. {reward} de ouro na chegada, e {days} dias.\""
+
+msgid "\"This goes out under your guard: {deed}. If thieves hear of it, and they will, they'll come for it. Don't let them break it open. {reward} gold on arrival, and {days} days.\""
+msgstr "\"Isto sai sob a sua guarda: {deed}. Se os ladrões souberem, e vão saber, virão atrás. Não deixem que o arrombem. {reward} de ouro na chegada, e {days} dias.\""
+
+msgid "\"Riders came in at dawn: a raid is coming, {target}, in {days} days. We have walls of a sort and a militia of a sort. We need swords that know their work. {reward} gold.\""
+msgstr "\"Cavaleiros chegaram ao amanhecer: um ataque está vindo, {target}, em {days} dias. Temos muralhas, por assim dizer, e uma milícia, por assim dizer. Precisamos de espadas que conheçam o ofício. {reward} de ouro.\""
+
+msgid "\"So {target} is done for. The carters are already talking about it.\""
+msgstr "\"Então {target} está acabado. Os carroceiros já não falam de outra coisa.\""
+
+msgid "\"{target}, gone at last. The shepherds were out at first light today, for the first time in weeks.\""
+msgstr "\"{target}, enfim se foi. Os pastores saíram ao primeiro raio de sol hoje, pela primeira vez em semanas.\""
+
+msgid "\"{deed} has fallen, then. Good. Without the head, the rest will scatter like crows.\""
+msgstr "\"Então {deed} caiu. Ótimo. Sem a cabeça, o resto vai se espalhar como corvos.\""
+
+msgid "\"{deed}, burned out. There'll be fewer bands on the roads this season. Maybe none.\""
+msgstr "\"{deed}, queimado até o fim. Haverá menos bandos nas estradas nesta estação. Talvez nenhum.\""
+
+msgid "\"{deed}!\" The whole room seems to breathe out at once. \"Back where it belongs.\""
+msgstr "\"{deed}!\" A sala inteira parece respirar aliviada de uma vez. \"De volta ao seu lugar.\""
+
+msgid "Outside, the captives are already in their families' arms; someone in the square is weeping and laughing at once."
+msgstr "Lá fora, os cativos já estão nos braços das famílias; alguém na praça chora e ri ao mesmo tempo."
+
+msgid "\"Every wagon in one piece, they tell me. My factor won't stop praising your people.\""
+msgstr "\"Todas as carroças inteiras, me dizem. Meu feitor não para de elogiar a sua gente.\""
+
+msgid "\"They arrived whole, and spoke well of the company. That will be remembered.\""
+msgstr "\"Chegou são e salvo, e falou bem da companhia. Isso não será esquecido.\""
+
+msgid "\"It arrived sealed and untouched. Not one coin short, they wrote me. Well done.\""
+msgstr "\"Chegou lacrado e intacto. Nem uma moeda a menos, me escreveram. Muito bem.\""
+
+msgid "\"The raiders are broken and {settlement} still stands. The militia are drinking to you already.\""
+msgstr "\"Os saqueadores foram esmagados e {settlement} continua de pé. A milícia já está brindando a vocês.\""
+
+msgid "Guild master"
+msgstr "Mestre da guilda"
+
+msgctxt "female"
+msgid "Guild master"
+msgstr "Mestra da guilda"
+
+msgid "Steward"
+msgstr "Intendente"
+
+msgctxt "female"
+msgid "Steward"
+msgstr "Intendente"
+
+msgid "Castellan"
+msgstr "Castelão"
+
+msgctxt "female"
+msgid "Castellan"
+msgstr "Castelã"
+
+msgid "Stingy"
+msgstr "Sovina"
+
+msgctxt "female"
+msgid "Stingy"
+msgstr "Sovina"
+
+msgid "Desperate"
+msgstr "Desesperado"
+
+msgctxt "female"
+msgid "Desperate"
+msgstr "Desesperada"
+
+msgid "Cunning"
+msgstr "Astuto"
+
+msgctxt "female"
+msgid "Cunning"
+msgstr "Astuta"
+
+msgid "Kindly"
+msgstr "Bondoso"
+
+msgctxt "female"
+msgid "Kindly"
+msgstr "Bondosa"

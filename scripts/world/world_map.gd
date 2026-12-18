@@ -133,6 +133,14 @@ func _ready() -> void:
 		if Game.open_menu == "market":
 			Game.open_menu = ""
 			hud.show_market(town)
+		elif Game.open_menu == "contract_offer":  # step 28a: the opening talk about the board's first offer
+			Game.open_menu = ""
+			hud.show_contract_offer(town, 0)
+		elif Game.open_menu == "contract_paid":  # step 28a: the closing talk, the board's first offer taken and done
+			Game.open_menu = ""
+			if Game.contracts_to_claim(town).is_empty() and not town.contract_offers.is_empty() and Game.accept_contract(town, 0):
+				Game.contracts[-1]["done"] = true
+			hud.show_contract_paid(town)
 	elif Game.open_menu.begins_with("encounter") or Game.open_menu.begins_with("lair") or Game.open_menu == "game_over":
 		_open_test_window(Game.open_menu)
 		Game.open_menu = ""
@@ -349,16 +357,6 @@ func mend_in_town(town: Town) -> void:
 	hud.show_town(town)
 
 
-func accept_contract(town: Town, index: int) -> void:
-	Game.accept_contract(town, index)
-	hud.show_town(town)
-
-
-func claim_contract(town: Town) -> void:
-	Game.claim_contracts(town)
-	hud.show_town(town)
-
-
 func sell_treasure(town: Town, contract_id: int) -> void:
 	Game.sell_treasure(town, contract_id)
 	hud.show_town(town)
@@ -561,6 +559,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		# An event's window: 1, 2... pick its numbered choices.
 		if hud.modal_kind == "event" and event.keycode >= KEY_1 and event.keycode <= KEY_9:
 			hud.event_key(event.keycode - KEY_1)
+			return
+		# Step 28a: a contract giver's talk: 1, 2... pick its choices, Esc its last one (Decline, Continue, Take the pay).
+		if hud.modal_kind == "contract" and event.keycode >= KEY_1 and event.keycode <= KEY_9:
+			hud.contract_key(event.keycode - KEY_1)
+			return
+		if hud.modal_kind == "contract" and event.keycode == KEY_ESCAPE:
+			hud.contract_key(-1)
 			return
 		if event.keycode == KEY_SPACE:
 			toggle_pause()

@@ -180,6 +180,16 @@ or just open `project.godot` in an installed Godot 4.7.
   then go back to the settlement that gave it to get paid (the pay waits, however long it takes). If time runs
   out, or the target is never seen again, the contract ends without pay. A warband that loses every fighter
   counts as beaten, even if the company withdrew.
+- **The contract giver** (step 28a, `Givers`). Each settlement has one person who hands out its contracts, kept for
+  good (coming back means the same face): a **reeve** in a village, a **guild master** or a **merchant** in a town, a
+  **steward** in a city, a **castellan** in a castle; a man or a woman, with a name and a **personality** (stingy, proud,
+  nervous, desperate, cunning or kindly) that colours what they say, and a portrait (a drawn bust until it is painted).
+  An offer's **Talk** opens the **opening talk**: the giver's greeting, then what they ask, the pay and the days in
+  their own words; **1. Accept as offered** takes it (the whole offer in its tooltip) and the giver answers, **2. Decline**
+  (or `Esc`) leaves it on the board. **Collect** opens the **closing talk**, one contract at a time: the giver reacts to
+  the deed and puts the pay on the table (**Take the pay**, or `Esc`). Hovering the giver's name or portrait says who they
+  are and what the personality means. The negotiation (typing your case to them) and signing come with steps 28b and
+  28c.
 - **Kinds of contract**, each with its own pay and marker on the map, the board and the journal
   (`ContractTypes`): a **warband** to beat (◆, any settlement); a **beast hunt** (▼, wolf packs and spider
   broods, villages and towns); a **bounty** (a ringed cross: the named chief must fall, and the contract is done
@@ -1435,6 +1445,7 @@ scripts/
   data/combatant.gd           a combatant's sheet (stats, gear and shield, XP, levels and skills, injuries, wage)
   data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
   data/contract_types.gd      the kinds of contract: who posts them, their pay, their markers
+  data/givers.gd              the contract givers (step 28a): roles, personalities, the talks' texts, portraits
   data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
   data/glory.gd               the company's fame: tiers, the Glory each deed wins, what each tier opens
   data/mood.gd                the company's mood: its levels, what moves it and how traits change that
@@ -1495,6 +1506,9 @@ assets/illustrations/places/  the painted pictures of the places you enter, 1080
                               Gemini, cut from art_source/gemini/places/ by tools/cut_places.ps1)
 assets/illustrations/events/  the events' painted pictures, the same strips, named after the event (cut from
                               art_source/gemini/event_pictures/ by tools/cut_places.ps1 -Set events)
+assets/illustrations/givers/  the contract givers' portraits, 512x512 JPEG, one for each role and sex ("reeve_m.jpg";
+                              painted in Gemini from art_source/gemini/contract_givers_prompts.md; none yet: the
+                              talks draw a bust)
 assets/ui/skill_icons/        48 painted skill icons, 48x48: one per skill branch (named after it) and per battle
                               ability (painted in Gemini, cut from art_source/gemini/skill_icons/)
 assets/ui/frames/              the interface's painted pieces (Gemini, cut from art_source/gemini/ui/ by
@@ -1667,7 +1681,10 @@ tests/contracts_test.tscn     automated test of contracts (the days allowed, the
                               chains (flags, the returns' events, the kept deserter, the spared raider, the widow's
                               son and the smith's ore link by link, the reforging, saves) and batch 4's (the new
                               conditions, {toll}, {rival}, {fallen}, the pilgrims, the better weapon, the rival's
-                              reputation, losing a trait, the Wild Hunt's rider)
+                              reputation, losing a trait, the Wild Hunt's rider), and step 28a's contract givers
+                              (one for each settlement by its kind, kept, the same for an old save, saved; every
+                              talk's text filled in both languages) and their talks (Talk, Accept as offered,
+                              Decline and Esc, the closing paying one contract at a time, tooltips)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -1999,7 +2016,9 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
 - `--open-menu=pause|save|load|company|skills|quest|setup|options`: opens that window on startup (useful with
   `--screenshot`); `skills` opens the company window on the skill tree; `quest` opens the contracts journal;
-  `--open-town --open-menu=market` opens the first town's market; `setup` is the new-world screen;
+  `--open-town --open-menu=market` opens the first town's market; `--open-town --open-menu=contract_offer` the
+  giver's talk about its board's first offer, `contract_paid` the closing talk (that offer taken and done; step 28a);
+  `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--open-menu=encounter[:FACTION]`, `lair[:KIND]`, `game_over`: with `--new-game`, opens the window of the first
   warband (of that faction: `bandits`, `orcs`, `goblins`, `undead`, `wolves`, `spiders`, `boars`, `ants`) or lair (of that kind:

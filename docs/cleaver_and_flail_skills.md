@@ -92,7 +92,25 @@ blow, of about **2 blows for light armor, 4 for medium, 6 to 7 for heavy** befor
 alike (about **three times today's points**: gambeson 6 to about 20, chainmail 28 to about 70, plate 55 to about 120;
 helmets the same way). Health stays as it is. It goes with the armor's grades (33e: a path through five grades for every
 slot, each grade a clear step), so 33b-1 would raise them all by one factor first and 33e spread them on their paths.
-Balance runs settle it.
+Balance runs settle it. **The owner: raise them three times** (2026-12-18).
+
+### Beasts (the owner)
+
+Beasts have armor too: a thick hide, a shell, chitin. They have it already (`"natural_armor"` on their kits, and Thick
+hide, +6, on the leaders and late ones), in the body's layer (a beast has no head layer), and it wears like any armor; it
+is whole again at every battle (nobody mends a wolf). With 33b-1 it holds like armor (the same five conditions and
+seals), and it is raised three times like every armor point. The owner's rule: **the stronger the beast's tier, the more
+armor**. It holds for every kind but one: the spitting spider (a late beast) has less than the common giant spider; the
+draft raises it.
+
+| Beast | Today | 33b-1 |
+|---|---|---|
+| Wolf / warg / dire wolf | 8 / 16 / 24 | 24 / 48 / 72 |
+| Giant spider / spitting spider / broodmother | 16 / 12 / 25 | 48 / **60** / 75 |
+| Boar / great boar / razorback | 10 / 14 / 22 | 30 / 42 / 66 |
+| Gold ant / ant soldier / ant queen | 14 / 20 / 24 | 42 / 60 / 72 |
+| Thick hide (a skill) | +6 | +18 |
+| The cargo wagon (not a beast: its boards) | 30 | 90 |
 
 ## Part 2 (33b-2): cleavers, flails and polearms
 
@@ -226,7 +244,10 @@ Second round:
 4. **The seal leaks only the difference**; **polearms are a type of their own with their own branch**; the grievous
    wound's 6 Health needs testing in play; **no names changed**.
 
+Third round:
+1. **Raise the armor points three times** (every piece, legs, feet and helmets, and the beasts').
+2. **Beasts have armor too**, more the stronger their tier (*Beasts*).
+
 ## Open questions for the owner
 
-1. **Raise the armor points** about three times in 33b-1 (the draft), so light armor stands about 2 blows, medium 4 and
-   heavy 6 to 7 before it is broken, or keep today's points?
+None for 33b-1; 33b-2's numbers wait for play.

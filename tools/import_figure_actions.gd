@@ -20,7 +20,8 @@ extends SceneTree
 ## charge (C5). A bare sheet may be saved as PNG, JPEG or WebP (actions_bare.*).
 ##
 ## Usage (from the project folder; then let Godot import the strips):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_figure_actions.gd [-- SET ...]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_figure_actions.gd [-- SET ... [sheet=12/axes ...]]
+## (sheet=FOLDER bakes only that sheet of the sets named, as c or 12/axes: a whole set takes minutes)
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
 
 const SOURCE := "res://art_source/gemini/figures/"
@@ -83,6 +84,8 @@ const HOLD := {"guard_one": 3, "guard_two": 3, "brace": 3}
 ## How far a pixel must change to belong to the added thing: finer for what is worn (a coat close to the skin's colour),
 ## coarser for weapons (a blade crossing the body's outline).
 const TOLERANCE_WORN := 0.06
+## The width every sheet is cut at (the size of the first sheets, which the numbers here were tuned on).
+const SHEET_WIDTH := 1344
 ## Sets whose worn sheets were saved another way than their bare sheet (the owner, 2026-12-16: the bare one as Gemini's
 ## 1344-wide picture, the worn ones as its 2688-wide JPEG, shrunk by tools/sheet_to_png.gd): every pixel of the body
 ## differs a little, and at 0.06 the hood and the trousers carried ghosts of her torso and face over the other layers.
@@ -107,7 +110,13 @@ var _per_clip := COLS
 
 
 func _init() -> void:
-	var wanted := Array(OS.get_cmdline_user_args())
+	var wanted := []
+	var only_sheets := []  # sheet=12/axes: that sheet alone (one set's whole bake takes minutes)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("sheet="):
+			only_sheets.append(a.trim_prefix("sheet="))
+		else:
+			wanted.append(a)
 	var root := ProjectSettings.globalize_path(SOURCE)
 	var done := 0
 	for set_id in DirAccess.get_directories_at(root):
@@ -115,9 +124,13 @@ func _init() -> void:
 			continue
 		var any := false
 		for sheet in SHEETS:
+			if not only_sheets.is_empty() and not only_sheets.has(sheet):
+				continue
 			if _bare_path(root.path_join(set_id).path_join(sheet)) != "":
 				any = _import_sheet(set_id, sheet) or any
 		for folder in SHEETS_12:
+			if not only_sheets.is_empty() and not only_sheets.has("12/" + folder):
+				continue
 			if _bare_path(root.path_join(set_id).path_join("12").path_join(folder)) != "":
 				any = _import_sheet(set_id, "12/" + folder) or any
 		if any:
@@ -139,6 +152,11 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		push_error("%s: no paper-doll set" % set_id)
 		return false
 	var bare := _load(_bare_path(src))
+	# Every sheet at the width the cutting was tuned on (MIN_SPECK, MAX_HOLE, the tolerances): Gemini's own JPEG is twice
+	# as wide, and at that size every stray speck of the body's outline was four times the pixels and passed for part of
+	# the thing (the elf woman's sheet 2, 2026-12-17). Shrunk smoothly, the JPEG's noise averages out too.
+	if bare.get_width() > SHEET_WIDTH:
+		bare.resize(SHEET_WIDTH, roundi(bare.get_height() * float(SHEET_WIDTH) / bare.get_width()), Image.INTERPOLATE_LANCZOS)
 	var cell := Vector2i(bare.get_width() / _cols, bare.get_height() / _rows)
 	var stand := rest.get_used_rect()
 	var bare_cells: Array = []
@@ -185,7 +203,10 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		var held := name.begins_with("weapon-")
 		var layer := _difference(bare, dressed, TOLERANCE_HELD if held else float(TOLERANCE_WORN_BY_SET.get(set_id, TOLERANCE_WORN)), not held)
 		if not held and not name.begins_with("shield-") and not name.begins_with("hair-"):
-			_fill_enclosed(layer, dressed)
+			_fill_enclosed(layer, dressed, MAX_HOLE)
+		elif name.begins_with("hair-"):
+			_fill_enclosed(layer, dressed, MAX_HOLE_HAIR)  # silver or pale hair over pale skin: pinholes, not the face
+		_keep_main_parts(layer, cell)
 		var cells: Array = []
 		var bodies: Array = []
 		# A weapon sheet is played in one row, so a long blade may be painted on past its row's top, over the white of
@@ -385,9 +406,82 @@ func _difference(bare: Image, dressed: Image, tolerance: float, fill: bool) -> I
 ## patches (the dwarf woman, whose bare sheet wears a grey top, 2026-12-16). Only gaps up to MAX_HOLE pixels (not a face
 ## inside a hood); hair is left out (it frames the face).
 const MAX_HOLE := 500
+## Hair is left open around the face, but pale hair over pale skin came out full of pinholes (the elf woman's long silver
+## hair, 2026-12-17): only those are filled.
+const MAX_HOLE_HAIR := 60
+## Per frame, the thing is its big pieces (at least this share of the frame's biggest) and what touches them (within
+## NEAR_PARTS pixels); the rest is the body's outline drawn a pixel or two off by Gemini, left loose around the figure
+## (lines down her legs in the hood's layer, specks around the shield's; the owner, 2026-12-17).
+const MAIN_PART_SHARE := 0.15
+const NEAR_PARTS := 2
 
 
-func _fill_enclosed(layer: Image, dressed: Image) -> void:
+func _keep_main_parts(layer: Image, cell: Vector2i) -> void:
+	for k in _cols * _rows:
+		var rect := _cell_rect(k, cell)
+		var w := rect.size.x
+		var h := rect.size.y
+		var label := PackedInt32Array()
+		label.resize(w * h)
+		label.fill(-1)
+		var sizes: Array[int] = []
+		var at_bottom: Array[bool] = []
+		for y in h:
+			for x in w:
+				if label[y * w + x] >= 0 or layer.get_pixel(rect.position.x + x, rect.position.y + y).a < 0.5:
+					continue
+				var id := sizes.size()
+				var n := 0
+				var bottom := false
+				var todo: Array[Vector2i] = [Vector2i(x, y)]
+				label[y * w + x] = id
+				while not todo.is_empty():
+					var p: Vector2i = todo.pop_back()
+					n += 1
+					bottom = bottom or p.y == h - 1
+					for dy in [-1, 0, 1]:
+						for dx in [-1, 0, 1]:
+							var q := p + Vector2i(dx, dy)
+							if q.x < 0 or q.y < 0 or q.x >= w or q.y >= h or label[q.y * w + q.x] >= 0:
+								continue
+							if layer.get_pixel(rect.position.x + q.x, rect.position.y + q.y).a < 0.5:
+								continue
+							label[q.y * w + q.x] = id
+							todo.append(q)
+				sizes.append(n)
+				at_bottom.append(bottom)
+		if sizes.size() <= 1:
+			continue
+		var biggest: int = sizes.max()
+		# Big pieces, and what touches a cell's foot: a weapon reaching into the row above starts at that cell's bottom.
+		var keep := PackedByteArray()
+		keep.resize(sizes.size())
+		for i in sizes.size():
+			keep[i] = 1 if sizes[i] >= maxi(MIN_SPECK, roundi(biggest * MAIN_PART_SHARE)) or at_bottom[i] else 0
+		# Small pieces within NEAR_PARTS of a big one stay (a strand of hair, a buckle, the tip past a fist).
+		var near := PackedByteArray()
+		near.resize(sizes.size())
+		for y in h:
+			for x in w:
+				var i := label[y * w + x]
+				if i < 0 or keep[i] == 0:
+					continue
+				for dy in range(-NEAR_PARTS, NEAR_PARTS + 1):
+					for dx in range(-NEAR_PARTS, NEAR_PARTS + 1):
+						var qx := x + dx
+						var qy := y + dy
+						if qx >= 0 and qy >= 0 and qx < w and qy < h:
+							var j := label[qy * w + qx]
+							if j >= 0 and keep[j] == 0:
+								near[j] = 1
+		for y in h:
+			for x in w:
+				var i := label[y * w + x]
+				if i >= 0 and keep[i] == 0 and near[i] == 0:
+					layer.set_pixel(rect.position.x + x, rect.position.y + y, Color(0, 0, 0, 0))
+
+
+func _fill_enclosed(layer: Image, dressed: Image, max_hole: int) -> void:
 	var w := layer.get_width()
 	var h := layer.get_height()
 	var outside := _outside(dressed)
@@ -423,7 +517,7 @@ func _fill_enclosed(layer: Image, dressed: Image) -> void:
 					continue
 				reached[q.y * w + q.x] = 1
 				todo.append(q)
-		if gap.size() <= MAX_HOLE:
+		if gap.size() <= max_hole:
 			for p in gap:
 				var c := dressed.get_pixelv(p)
 				layer.set_pixelv(p, Color(c.r, c.g, c.b, 1.0))

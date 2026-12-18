@@ -62,6 +62,8 @@ const SHEETS_12 := {
 }
 const FRAMES_12 := 12
 const ABOVE_12 := 32
+## And on each side of the canvas: a greatsword held level at full reach, swept to the left or right of her (6a, 2026-12-18).
+const SIDE_12 := 32
 ## A 12-frame clip's frame time: half a 6-frame clip's, so a move lasts the same; heavier moves and stances slower.
 const TIME_12 := 0.035
 const TIME_12_BY_CLIP := {"greatsword_slash": 0.045, "greatsword_headsman": 0.05, "greataxe_strike": 0.045,
@@ -122,6 +124,7 @@ var _cols := COLS
 var _rows := ROWS
 var _per_clip := COLS
 var _above := 0  # a one-clip 12-frame sheet: the pixels its clips keep over the set's canvas (ABOVE_12)
+var _side := 0  # and on each side of it (SIDE_12)
 var _pilot_out := ""  # pilot=DIR: where the mannequin pilot's strips go
 
 
@@ -164,6 +167,7 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	_rows = clips.size() * 2 if twelve else ROWS
 	_per_clip = FRAMES_12 if twelve else COLS
 	_above = ABOVE_12 if twelve and clips.size() == 1 else 0
+	_side = SIDE_12 if _above > 0 else 0
 	var src := ProjectSettings.globalize_path(SOURCE).path_join(set_id).path_join(sheet)
 	var set_dir := ProjectSettings.globalize_path(OUT).path_join(set_id)
 	var rest := _load(set_dir.path_join("bare.png"))
@@ -275,6 +279,7 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 			entry["twelve"] = true
 		if _above > 0:
 			entry["above"] = _above
+			entry["side"] = _side
 		manifest[clips[r]] = entry
 	var out := FileAccess.open(path, FileAccess.WRITE)
 	out.store_string(JSON.stringify(manifest, "\t", false) + "\n")
@@ -292,9 +297,10 @@ func _write(set_dir: String, clips: Array, name: String, cells: Array, bodies: A
 	var set_id := set_dir.get_file()
 	for r in clips.size():
 		var keep: Array = _kept(set_id, clips[r])
-		# A one-clip sheet's frames are taller by _above, all of it over the set's canvas: the figure where it always is.
-		var tall := Vector2i(size.x, size.y + _above)
-		var raised := Rect2i(stand.position + Vector2i(0, _above), stand.size)
+		# A one-clip sheet's frames are taller by _above, all of it over the set's canvas, and wider by _side on each side:
+		# the figure where it always is.
+		var tall := Vector2i(size.x + _side * 2, size.y + _above)
+		var raised := Rect2i(stand.position + Vector2i(_side, _above), stand.size)
 		var strip := Image.create(tall.x * keep.size(), tall.y, false, Image.FORMAT_RGBA8)
 		var pixels := 0
 		var per_frame: Array = []

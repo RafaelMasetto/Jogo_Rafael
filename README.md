@@ -1634,8 +1634,8 @@ tools/make_mannequin.gd       turns a 12-frame bare sheet into a flat green mann
                               the 12-frame sheets (in <set>/12/<folder>/: 6 by 4, two clips of 12 frames, SHEETS_12 in the tool,
                               art_source/gemini/figures_12frame_plan.md) bake the same way, at about half the frame time;
                               the big weapons' sheets (greatsword, great axe, maul, spears, polearms) hold one clip in 6 by 2
-                              tall cells, the figure small in the lower half, and their clips keep 32 pixels over the canvas
-                              for the blade held high (anims.json "above"; the battle draws them up into the frame's margin);
+                              tall cells, the figure small in the lower half, and their clips keep 32 pixels over the canvas and on each side
+                              for the blade held high or level (anims.json "above" and "side"; the battle draws them out into the frame's margin);
                               such a sheet is cut at twice the width, laid out first by tools/make_tall_sheet.gd
 tools/make_tall_sheet.gd        lays a big weapon's painted bare sheet (actions_painted.*, 6 by 2) into cells twice as wide and
                               tall, each frame at the bottom and to the side its PLACES letter says (L, C, R), away from its

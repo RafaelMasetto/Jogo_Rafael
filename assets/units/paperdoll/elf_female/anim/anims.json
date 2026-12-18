@@ -257,15 +257,31 @@
 		"twelve": true
 	},
 	"dagger_kindness": {
-		"frames": 12,
+		"frames": 12.0,
 		"time": 0.035,
 		"gemini": true,
 		"twelve": true
 	},
 	"sickle_stab": {
-		"frames": 12,
+		"frames": 12.0,
 		"time": 0.035,
 		"gemini": true,
 		"twelve": true
+	},
+	"greatsword_slash": {
+		"frames": 12.0,
+		"time": 0.045,
+		"gemini": true,
+		"twelve": true,
+		"above": 32.0,
+		"side": 32.0
+	},
+	"greatsword_headsman": {
+		"frames": 12,
+		"time": 0.05,
+		"gemini": true,
+		"twelve": true,
+		"above": 32,
+		"side": 32
 	}
 }

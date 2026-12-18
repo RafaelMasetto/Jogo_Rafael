@@ -119,8 +119,9 @@ a blade held up over her head has nowhere to go, so Gemini cut it at the cell's 
 small, in the lower half of each tall cell**, the upper half left empty for the weapon (in pixels she is even a little
 bigger than on the 6-by-4 sheets). The folder is named for its clip. The greatsword, the great axes, the mauls, the spears
 and the polearms (the rows marked *tall* above); the one-handed weapons keep two moves a sheet. Their clips are baked 32
-pixels taller, all of it above the set's canvas (`ABOVE_12`, anims.json `"above"`), and the battle draws them up into the
-frame's margin, so a blade held high is not cut either. Twice the pictures for those kinds (the worn things and hair on
+pixels taller, all of it above the set's canvas (`ABOVE_12`, anims.json `"above"`), and 32 wider on each side (`SIDE_12`,
+`"side"`), and the battle draws them out into the frame's margin, so a blade held high or level at full reach is not cut
+either. Twice the pictures for those kinds (the worn things and hair on
 each move's sheet): the owner's call, sheets being cheap.
 
 Gemini does not draw her small when asked: the greatsword's two bare sheets came back with her two thirds of the cell tall

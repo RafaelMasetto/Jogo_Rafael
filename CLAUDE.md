@@ -96,6 +96,11 @@ started, prints the script errors and failed checks, and ends with one line per 
   is in, Claude turns it into `actions_mannequin.png` (`tools/make_mannequin.gd`, a flat green figure) and every layer
   attaches that instead; the bake sees the green and cuts each thing by its colour, far cleaner. A green thing (an elven
   cloak) would need a mannequin of another key colour.
+- **Corrections carry forward** (the owner, 2026-12-18: "keep our corrections throughout our generations, so we keep
+  improving"): whatever a painted sheet teaches (a blade cut at the cell's top, a sweep shown flat-on that would slap
+  with its flat, a blade tipping back after the blow started) goes into the **shared text** of its prompt generator, not
+  only into that sheet's repair: `$WEAPON_RULES` and `$GRID` in `art_source/gemini/figures_12_prompts.ps1`, so every
+  later sheet, and every later set, is written with it.
 - **Every Gemini prompt is extremely fleshed out** (the owner's rule, 2026-12-11), for every picture of every set
   (events, places, portraits, icons, anything painted): **the art must be splendid, creative, unique and
   detailed, and every picture as unlike every other as it can be.** A short prompt gets Gemini's average picture,

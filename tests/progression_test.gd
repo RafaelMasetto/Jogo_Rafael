@@ -1223,6 +1223,13 @@ func _test_art() -> void:
 	Paperdoll._stack(frame, dot, 32)
 	_check(frame.get_used_rect().position == Vector2i(Paperdoll.MARGIN, Paperdoll.MARGIN - 32),
 		"a big weapon's clip is drawn up into the frame's margin, the figure where it always is")
+	var wide := Image.create(10 + Paperdoll.MARGIN * 2, 10 + Paperdoll.MARGIN * 2, false, Image.FORMAT_RGBA8)
+	Paperdoll._stack(wide, dot, 32, 32)
+	_check(wide.get_used_rect().position == Vector2i(Paperdoll.MARGIN - 32, Paperdoll.MARGIN - 32),
+		"and out into its side margins, for a blade held level at full reach")
+	_check(load("res://tools/import_figure_actions.gd").get_script_constant_map()["SIDE_12"] <= Paperdoll.MARGIN
+		and load("res://tools/import_figure_actions.gd").get_script_constant_map()["ABOVE_12"] <= Paperdoll.MARGIN,
+		"the room a big weapon's clip keeps fits in the frame's margin")
 	# Step 25d: a one-clip bare sheet laid into doubled cells (tools/make_tall_sheet.gd), and cut at twice the width.
 	var painted := Image.create(12, 4, false, Image.FORMAT_RGBA8)
 	painted.fill(Color.WHITE)

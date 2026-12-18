@@ -13072,3 +13072,203 @@ msgstr "O selo de %s, impresso por %s: o contrato está firmado."
 
 msgid "%s presses a wax seal here once you have signed."
 msgstr "%s imprime um selo de cera aqui assim que você assinar."
+
+# ---- step 28c: the negotiation table (Deal)
+
+msgid "A third of the pay at signing: %d gold."
+msgstr "Um terço do pagamento na assinatura: %d de ouro."
+
+msgid "At an end"
+msgstr "Esgotada"
+
+msgid "Wearing thin"
+msgstr "Por um fio"
+
+msgid "Strained"
+msgstr "Tensa"
+
+msgid "Calm"
+msgstr "Calma"
+
+msgid "A third of the pay at signing: %d gold"
+msgstr "Um terço do pagamento na assinatura: %d de ouro"
+
+msgid "%d more days to do it"
+msgstr "%d dias a mais para cumpri-lo"
+
+msgid "Negotiated: %d gold of it was paid at signing; %d gold is left to collect."
+msgstr "Negociado: %d de ouro foram pagos na assinatura; faltam receber %d de ouro."
+
+msgid "%d paid at signing"
+msgstr "%d pagos na assinatura"
+
+msgid "Accept the terms agreed (%d gold, %d days)"
+msgstr "Aceitar os termos acertados (%d de ouro, %d dias)"
+
+msgid "Negotiate"
+msgstr "Negociar"
+
+msgid "The talk at the table is over: %s will not haggle any more over this one."
+msgstr "A conversa à mesa acabou: %s não vai mais pechinchar por este."
+
+msgid "Sit down at the table and make your case, in your own words: the danger, the company's name, a third of the pay up front, more days... %s puts money on the table or takes it back by what you say, and is %s."
+msgstr "Sente-se à mesa e defenda seu caso, com suas próprias palavras: o perigo, o nome da companhia, um terço do pagamento adiantado, mais dias... %s põe dinheiro na mesa ou o tira de volta conforme o que você diz, e é %s."
+
+msgid "The money %s has put on the table: %d gold. Convincing arguments add bags; threats and insults take them back."
+msgstr "O dinheiro que %s pôs na mesa: %d de ouro. Argumentos convincentes acrescentam sacos; ameaças e insultos os tiram de volta."
+
+msgid "On the table: %d gold"
+msgstr "Na mesa: %d de ouro"
+
+msgid "The pay now. The first offer was %d gold; how far %s would go, nobody tells you."
+msgstr "O pagamento agora. A primeira oferta foi %d de ouro; até onde %s iria, ninguém lhe diz."
+
+msgid "%+d gold this round"
+msgstr "%+d de ouro nesta rodada"
+
+msgid "Round %d of %d"
+msgstr "Rodada %d de %d"
+
+msgid "Each line you say is a round; after the last, the terms stand as they are. Saying the same argument again counts for less."
+msgstr "Cada fala sua é uma rodada; depois da última, os termos ficam como estão. Repetir o mesmo argumento conta menos."
+
+msgid "Patience: %s"
+msgstr "Paciência: %s"
+
+msgid "How much more %s will put up with. Threats, insults and nonsense wear it down; at its end the talk is over, and what is on the table stays there."
+msgstr "Quanto mais %s vai aguentar. Ameaças, insultos e disparates a desgastam; quando ela acaba, a conversa termina, e o que está na mesa fica lá."
+
+msgid "Granted at the table: it goes into the contract you sign."
+msgstr "Concedido à mesa: entra no contrato que você assinar."
+
+msgid "You: \"%s\""
+msgstr "Você: \"%s\""
+
+msgid "The talk is over: accept these terms, or walk away."
+msgstr "A conversa acabou: aceite estes termos, ou vá embora."
+
+msgid "Make your case: the danger, your company's name, a third up front, more days..."
+msgstr "Defenda seu caso: o perigo, o nome da companhia, um terço adiantado, mais dias..."
+
+msgid "Say it  [Enter]"
+msgstr "Dizer  [Enter]"
+
+msgid "Say it to %s: in English or Portuguese, in your own words."
+msgstr "Dizer a %s: em português ou inglês, com suas próprias palavras."
+
+msgid "Accept these terms (%d gold)"
+msgstr "Aceitar estes termos (%d de ouro)"
+
+msgid "Walk away  [Esc]"
+msgstr "Ir embora  [Esc]"
+
+msgid "Back to the settlement. The offer stays on the board as the table left it; the talk does not start over."
+msgstr "De volta ao povoado. A oferta fica no quadro como a mesa a deixou; a conversa não recomeça."
+
+msgid "They are many and deadly, and my men are hungry. A third of the pay up front."
+msgstr "Eles são muitos e mortais, e meus homens estão com fome. Um terço do pagamento adiantado."
+
+msgid "{giver} sets the money on the table, bag by bag, and folds {g:his|her} hands. \"Well, captain? Make your case.\""
+msgstr "{giver} põe o dinheiro na mesa, saco por saco, e cruza as mãos. \"Então, capitão? Defenda seu caso.\""
+
+msgid "\"Hm. Fine. {offer}, and I'll be eating turnips all winter for it.\""
+msgstr "\"Hum. Está bem. {offer}, e vou comer nabo o inverno inteiro por causa disso.\""
+
+msgid "\"Words cost nothing, and that is what they are worth. {offer}.\""
+msgstr "\"Palavras não custam nada, e é isso que valem. {offer}.\""
+
+msgid "\"Then I'll take back what I was fool enough to offer. {offer}.\""
+msgstr "\"Então vou pegar de volta o que fui tolo de oferecer. {offer}.\""
+
+msgid "\"Not one copper more. {offer}, and that already hurts.\""
+msgstr "\"Nem um cobre a mais. {offer}, e isso já dói.\""
+
+msgid "\"Very well. I am not ungenerous with those who know their place. {offer}.\""
+msgstr "\"Muito bem. Não sou mesquinho com quem conhece o seu lugar. {offer}.\""
+
+msgid "\"You will find I am not moved so easily. {offer}.\""
+msgstr "\"Vai ver que não me comovo tão fácil. {offer}.\""
+
+msgid "\"You forget to whom you speak. For that: {offer}.\""
+msgstr "\"Você esquece com quem fala. Por isso: {offer}.\""
+
+msgid "\"I have been more than generous. {offer} is my last word.\""
+msgstr "\"Já fui mais do que generoso. {offer} é minha última palavra.\""
+
+msgid "\"Yes, yes, all right. {offer}. Just say you'll do it.\""
+msgstr "\"Sim, sim, está bem. {offer}. Só diga que vai fazer.\""
+
+msgid "\"I-I can't, not more than {offer}, the council will have my head.\""
+msgstr "\"E-eu não posso, não mais que {offer}, o conselho vai querer minha cabeça.\""
+
+msgid "\"There's no call for that! {offer}, and I'm only being fair.\""
+msgstr "\"Não precisa disso! {offer}, e só estou sendo justo.\""
+
+msgid "\"That's all there is, I swear it. {offer}, every last coin.\""
+msgstr "\"É tudo o que há, eu juro. {offer}, até a última moeda.\""
+
+msgid "\"Anything. Here. {offer}. Only go soon.\""
+msgstr "\"Qualquer coisa. Tome. {offer}. Só partam logo.\""
+
+msgid "\"I would give more if I had it. {offer} is all I can find.\""
+msgstr "\"Eu daria mais se tivesse. {offer} é tudo o que consigo juntar.\""
+
+msgid "\"Is that how it is? Then {offer}, and I'll find someone kinder.\""
+msgstr "\"É assim, então? Então {offer}, e vou procurar alguém mais gentil.\""
+
+msgid "\"There is no more. You can see the chest yourself. {offer}.\""
+msgstr "\"Não há mais. Pode ver o baú você mesmo. {offer}.\""
+
+msgid "\"Now that is worth paying for. {offer}, and we both come out well.\""
+msgstr "\"Isso, sim, vale a pena pagar. {offer}, e nós dois saímos ganhando.\""
+
+msgid "\"Charming. And yet: {offer}.\""
+msgstr "\"Encantador. E ainda assim: {offer}.\""
+
+msgid "\"Careless, captain. It just cost you. {offer}.\""
+msgstr "\"Descuidado, capitão. Isso acabou de lhe custar. {offer}.\""
+
+msgid "\"You've wrung me dry, and I admire it. {offer}, and not a bent coin more.\""
+msgstr "\"Você me espremeu até a última gota, e eu admiro isso. {offer}, e nem uma moeda torta a mais.\""
+
+msgid "\"That's fair. You're risking your necks for us. {offer}.\""
+msgstr "\"É justo. Vocês arriscam o pescoço por nós. {offer}.\""
+
+msgid "\"I understand, truly. But {offer} is what we can spare.\""
+msgstr "\"Eu entendo, de verdade. Mas {offer} é o que podemos dar.\""
+
+msgid "\"I'd hoped for better from you. {offer}.\""
+msgstr "\"Eu esperava mais de você. {offer}.\""
+
+msgid "\"We've nothing left to give, friend. {offer}, with our thanks.\""
+msgstr "\"Não temos mais nada para dar, amigo. {offer}, com nossa gratidão.\""
+
+msgid "\"Are you drunk, or mad? Talk sense, or don't talk.\""
+msgstr "\"Está bêbado, ou louco? Fale com juízo, ou não fale.\""
+
+msgid "\"Enough. I've heard all I mean to hear. Take it as it stands, or leave it.\""
+msgstr "\"Chega. Já ouvi tudo o que queria ouvir. Aceite como está, ou deixe.\""
+
+msgid "\"Well? Say something, or sign.\""
+msgstr "\"E então? Diga alguma coisa, ou assine.\""
+
+msgid "\"A third now, then. The rest when it's done.\""
+msgstr "\"Um terço agora, então. O resto quando estiver feito.\""
+
+msgid "\"Not a coin before the work is done.\""
+msgstr "\"Nem uma moeda antes do serviço feito.\""
+
+msgid "\"Take a couple of days more, then. No longer.\""
+msgstr "\"Leve uns dois dias a mais, então. Não mais que isso.\""
+
+msgid "\"The time is what it is.\""
+msgstr "\"O prazo é o que é.\""
+
+msgid "\"More days? The raiders won't wait for you, and neither can I.\""
+msgstr "\"Mais dias? Os saqueadores não vão esperar por vocês, e eu também não posso.\""
+
+msgid "\"Whatever they carry is yours, as it always is. That's no favour of mine.\""
+msgstr "\"O que eles carregam é de vocês, como sempre. Isso não é favor meu.\""
+
+msgid "\"We've no food to spare. Buy it in the market like everyone else.\""
+msgstr "\"Não temos comida sobrando. Comprem no mercado como todo mundo.\""

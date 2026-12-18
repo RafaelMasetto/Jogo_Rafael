@@ -144,8 +144,12 @@ func _build_contract(into: VBoxContainer, c: Dictionary) -> void:
 	terms.add_theme_constant_override("separation", 10)
 	into.add_child(terms)
 	terms.add_child(_term(tr("Kind"), ContractTypes.type_name(type), ContractTypes.color(type), "", ContractTypes.type_desc(type)))
-	terms.add_child(_term(tr("Reward"), tr("%d gold") % int(c.get("reward", 0)), UIStyle.GOLD, "",
-		tr("Paid when the work is done and the company comes back to the settlement that gave it (an escort: on arrival). Set when it was offered, by the danger, the distance, your standing there and your Glory.")))
+	var reward_tip := tr("Paid when the work is done and the company comes back to the settlement that gave it (an escort: on arrival). Set when it was offered, by the danger, the distance, your standing there and your Glory.")
+	var advance := int(c.get("advance", 0))
+	if advance > 0:  # step 28c: a third was paid at signing
+		reward_tip += "\n" + tr("Negotiated: %d gold of it was paid at signing; %d gold is left to collect.") % [advance, Game.pay_due(c)]
+	terms.add_child(_term(tr("Reward"), tr("%d gold") % int(c.get("reward", 0)), UIStyle.GOLD,
+		tr("%d paid at signing") % advance if advance > 0 else "", reward_tip))
 	var days_left := Game.contract_days_left(c)
 	if done:
 		terms.add_child(_term(tr("Time left"), tr("Done"), UIStyle.GOOD, tr("the pay waits for you")))
@@ -390,7 +394,7 @@ func _progress(c: Dictionary, giver: Town) -> Control:
 		var fallen := band_size - left
 		if fallen > 0:
 			fight_detail = UIStyle.wrapped_label(tr("Fallen in earlier fights: %s") % GameData.size_word(fallen), 13, UIStyle.MUTED)
-	var reward := int(c.get("reward", 0))
+	var reward := Game.pay_due(c)  # step 28c: less any third paid at signing
 	var deed := Game.contract_deed(c)
 	var name := str(c.get("party_name", ""))
 	var fight := tr("Beat the warband")

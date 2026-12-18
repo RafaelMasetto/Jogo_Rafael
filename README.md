@@ -190,9 +190,26 @@ or just open `project.godot` in an installed Godot 4.7.
   write; a dot or a dash does not count). **1. Sign the contract** takes it, and the giver presses a **wax seal** with the
   mark of their office beside your signature (a sheaf, a hammer, a balance, a key or a tower) and answers; **2. Clear the
   signature**, **3. Back** (or `Esc`) to the talk. The signature is kept on the contract (small: its strokes as whole
-  points) and shown under the giver in the journal. **2. Decline** (or `Esc`) leaves the offer on the board. **Collect** opens the **closing talk**, one contract at a time: the giver reacts to
+  points) and shown under the giver in the journal. **2. Negotiate** opens the table (below); **3. Decline** (or `Esc`)
+  leaves the offer on the board. **Collect** opens the **closing talk**, one contract at a time: the giver reacts to
   the deed and puts the pay on the table (**Take the pay**, or `Esc`). Hovering the giver's name or portrait says who they
-  are and what the personality means. The negotiation (typing your case to them) comes with step 28c.
+  are and what the personality means.
+- **The negotiation table** (step 28c, `Deal`). The opening talk's **2. Negotiate** sits you at the table: the giver puts
+  the offer down in **money bags** (about five for the first offer). **Type your case** in your own words, in English or
+  Portuguese, and press Enter: three rounds, one line each. The game reads the line for the kinds of argument (the
+  **danger** of a strong target, the company's **record**, **flattery**, a **threat**, an **insult**, **sympathy** for the
+  victims, a **plea**, or nonsense) and the terms asked (**more pay**, **a third of the pay up front**, **more days**,
+  keeping the loot, supplies), and **the game's own rules decide**, never the reader: by the giver's personality each
+  argument adds bags or takes them back, up to a hidden ceiling (15% above the first offer for the stingy to 45% for the
+  desperate, 10% more where the company is Liked or better) and down to a floor (80%). The danger of a weak target and a
+  Nameless company's boasts move nobody; the same argument again counts half, then not at all. Threats, insults and
+  nonsense wear the giver's **patience** (shown in a word); at its end, or after the third round, the talk is over and the
+  table stands as it is (a nervous giver pays a threat off, the others take money back). A good argument, or a plain ask
+  to a giver who is free with it, grants **a third paid at signing** and **two more days** (never more days against a
+  raid); the loot is the company's anyway and there is no food to spare, and the giver says so. **Accept these terms**
+  goes to the signing (the parchment shows them); **Walk away** (`Esc`) keeps the table as it is on the offer, so the
+  talk never starts over, and the board and the talk show the terms agreed. The third paid at signing comes off the pay
+  at the end (the journal says how much is left).
 - **Kinds of contract**, each with its own pay and marker on the map, the board and the journal
   (`ContractTypes`): a **warband** to beat (◆, any settlement); a **beast hunt** (▼, wolf packs and spider
   broods, villages and towns); a **bounty** (a ringed cross: the named chief must fall, and the contract is done
@@ -1449,6 +1466,7 @@ scripts/
   data/save_system.gd         save files (slots, safe reading/writing, version, old id migration)
   data/contract_types.gd      the kinds of contract: who posts them, their pay, their markers
   data/givers.gd              the contract givers (step 28a): roles, personalities, the talks' texts, portraits
+  data/deal.gd                the negotiation table (step 28c): the keyword labeller, the giver's rules, the replies
   data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
   data/glory.gd               the company's fame: tiers, the Glory each deed wins, what each tier opens
   data/mood.gd                the company's mood: its levels, what moves it and how traits change that
@@ -1694,7 +1712,10 @@ tests/contracts_test.tscn     automated test of contracts (the days allowed, the
                               talk's text filled in both languages) and their talks (Talk, Accept as offered,
                               Decline and Esc, the closing paying one contract at a time, tooltips), and 28b's
                               signing (how much ink counts, the points kept, Clear and Back, the signature kept on
-                              the contract, through the save and in the journal)
+                              the contract, through the save and in the journal), and 28c's table (the labeller on
+                              the eleven lines the model was tried on, every rule by personality, the ceiling, floor,
+                              repeats, patience and rounds, the terms into the contract and the pay, the save, the
+                              window)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
@@ -2028,7 +2049,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `--screenshot`); `skills` opens the company window on the skill tree; `quest` opens the contracts journal;
   `--open-town --open-menu=market` opens the first town's market; `--open-town --open-menu=contract_offer` the
   giver's talk about its board's first offer, `contract_paid` the closing talk (that offer taken and done; step 28a),
-  `contract_sign` the signing with a sample signature on the line, `contract_signed` the same signed and sealed (28b);
+  `contract_sign` the signing with a sample signature on the line, `contract_signed` the same signed and sealed (28b),
+  `contract_table` the negotiation table after one round (28c);
   `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--open-menu=encounter[:FACTION]`, `lair[:KIND]`, `game_over`: with `--new-game`, opens the window of the first

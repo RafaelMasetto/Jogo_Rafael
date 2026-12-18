@@ -97,9 +97,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   pay on the table); the ten portraits' prompts are written (`art_source/gemini/contract_givers_prompts.md`) for the owner
   to paint: **all ten are painted and in** (2026-12-17, cut by `tools/cut_givers.py`). **28b is done too** (save version 49): Accept as offered opens the signing, the captain
   signs with the mouse, the giver's wax seal comes down beside it, and the signature stays on the contract in the journal.
-  **Next: 28c**, the negotiation table with the keyword labeller (the terms, the bags, the giver's written replies, three
-  rounds). Worth a look in play: the talks' words; whether a talk and a signature at every contract is welcome or slows
-  the game (a setting to skip them, or "sign with my mark" after the first few, could come).
+  **28c is done too** (save version 50): the negotiation table with the keyword labeller, the giver's rules by
+  personality, three rounds, a third at signing and more days. **Next: the owner's call**: 28d (the model inside the
+  game, as an option: Gemma 3 4B reading the line and voicing the giver, the keyword labeller the fallback), or 28e (the
+  table's art). Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
+  ceiling 15% to 45%: too much or too little?); whether a talk and a signature at every contract slows the game (a
+  setting to skip them, or "sign with my mark" after the first few, could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
   contract (the design: `docs/negotiation.md`). The AI runs inside the game (the owner's choice): the NobodyWho plugin and a
   small models were tried on the work PC (`tools/llm_spike/`, results in the design): the plugin works in 4.7.2; Gemma 3 4B (the pick)
@@ -303,6 +306,26 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 28c: the negotiation table, with the keyword labeller** (2026-12-17, save version 50). The opening talk has
+  **2. Negotiate** (Decline is 3): the table shows the giver's money bags (about five for the first offer), the gold on it,
+  the round (three) and the giver's patience in a word, the terms granted; the captain types a line (English or
+  Portuguese) and the game reads it (`Deal.label`: words and phrases for eight kinds of argument and five terms, accents
+  and punctuation aside; a sum over three times the offer is absurd, a threat to kill is not the job's danger), then plays
+  it by the giver's rules (`Deal.play`, `scripts/data/deal.gd`): each personality scores each argument from -2 to +2
+  (`Deal.PERSONALITY`), a point is 7% of the first offer, up to a hidden ceiling (stingy 15% above it to desperate 45%,
+  +10% where the company is Liked or better) and down to a floor (80%); a weak target's danger and a Nameless company's
+  boasts count for nothing, an argument repeated half, then nothing; threats, insults and nonsense wear patience, which
+  ends the talk (a nervous giver pays a threat off). A third paid at signing and two more days are granted to a good
+  argument, or to a plain ask by a giver free with them (never more days against a raid); keeping the loot and supplies
+  get an answer and nothing else (the loot is the company's anyway; the game has no food). The giver answers in written
+  lines (four by personality for the gold, eleven more), and the game states the terms. **Accept these terms** goes to
+  the signing (the parchment lists them); **Walk away** keeps the table on the offer (`"deal"`), so it never starts over,
+  and the board, the talk ("Accept the terms agreed") and the signing show the terms. A contract keeps its `"advance"`,
+  paid at signing and taken off the pay at the end (`Game.pay_due`; escorts on arrival too; the journal's Reward says
+  it). The reader sits in `Game.negotiate`, ready for a model (28d). Test option `--open-menu=contract_table`. Tests:
+  contracts (the eleven lines the model was tried on, each rule by personality, ceiling, floor, repeats, patience,
+  rounds, terms, the replies in both languages, the terms into the contract and the pay, the save, the window and its
+  tooltips), translation.
 - **Step 28b: signing the contract** (2026-12-17, save version 49). Accept as offered now opens the signing: the giver's
   head as in the talks, and a parchment with the contract's terms (the board's full text) and a line at its foot
   (`scripts/ui/signature_pad.gd`). The captain signs with the mouse: ink strokes, a new point every 3 pixels, 400 points
@@ -2993,7 +3016,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**28a.** The givers (persona data, portrait prompts) and the opening and closing contract events~~ Done (see *Done*);
       their ten portraits are painted and in (`art_source/gemini/contract_givers_prompts.md`);
     - ~~**28b.** Signing (the parchment, the strokes, the seal; kept in the save)~~ Done (see *Done*);
-    - **28c.** The table with the keyword labeller: the terms, the bags, the giver's written replies, the rounds; tests;
+    - ~~**28c.** The table with the keyword labeller: the terms, the bags, the giver's written replies, the rounds; tests~~
+      Done (see *Done*);
     - **28d.** The model inside the game (NobodyWho), if the owner keeps it after 28c: the labeller swapped in, its download,
       the Options switch;
     - **28e.** The art: the table and the bags, the parchment (Gemini prompts for the owner).

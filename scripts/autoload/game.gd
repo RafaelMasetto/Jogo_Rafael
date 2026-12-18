@@ -23,7 +23,8 @@ extends Node
 ##                        market, contract_offer or contract_paid (together with --open-town: the market, or the
 ##                        giver's talk about the board's first offer, or its closing talk, that offer taken and
 ##                        done; step 28a; contract_sign, the signing page with a sample signature on it, and
-##                        contract_signed, the same signed and sealed; step 28b), retreat or sheet (in battle: the first enemy's
+##                        contract_signed, the same signed and sealed; step 28b; contract_table, the negotiation
+##                        table after a round; step 28c), retreat or sheet (in battle: the first enemy's
 ##                        full sheet), encounter (the nearest warband's), lair (the nearest lair's) or
 ##                        game_over (the company's end window, the campaign going on)
 ##                        or options (in the main menu, or with --new-game on the map)
@@ -1236,9 +1237,10 @@ func accept_refusal(offer: Dictionary) -> String:
 func accept_contract(town: Town, index := 0, signature: Array = []) -> bool:
 	if index < 0 or index >= town.contract_offers.size():
 		return false
-	var offer: Dictionary = town.contract_offers[index]
-	if accept_refusal(offer) != "":
+	if accept_refusal(town.contract_offers[index]) != "":
 		return false
+	# Step 28c: the terms the table left (the pay, more days, a third paid now).
+	var offer: Dictionary = Deal.applied(town.contract_offers[index])
 	var c: Dictionary = offer.duplicate()
 	c.erase("posted_day")
 	c.erase("expires_day")
@@ -1269,7 +1271,36 @@ func accept_contract(town: Town, index := 0, signature: Array = []) -> bool:
 	town.contract_offers.remove_at(index)
 	add_log("[color=#e0b060]%s[/color]" % tr("Contract accepted (%s): %s, %d gold.") % [
 		ContractTypes.type_name(c["type"]).to_lower(), contract_deed(c), c["reward"]])
+	if int(c.get("advance", 0)) > 0:
+		gold += int(c["advance"])
+		add_log("[color=#e0b060]%s[/color]" % tr("A third of the pay at signing: %d gold.") % int(c["advance"]))
 	return true
+
+
+## Step 28c: what a contract still pays when it is done (the pay, less what was paid at signing).
+static func pay_due(c: Dictionary) -> int:
+	return maxi(0, int(c.get("reward", 0)) - int(c.get("advance", 0)))
+
+
+## Step 28c: what the table needs to know about an offer: its kind, whether the target is strong (its rumoured strength
+## 2 or more, or a lair or a bounty), and the company's Glory tier.
+func deal_context(offer: Dictionary) -> Dictionary:
+	var type := ContractTypes.type_of(offer)
+	var strong := int(offer.get("est_tier", offer.get("tier", 1))) >= 2 or type == "lair" or type == "bounty"
+	return {"type": type, "danger": strong, "glory_tier": Glory.tier(glory)}
+
+
+## Step 28c: one round at the table about the offer at "index": the line is read (the keyword labeller, Deal.label) and
+## the giver's rules answer it (Deal.play). Returns the round's result ({} if there is no such offer or the talk is over).
+func negotiate(town: Town, index: int, line: String) -> Dictionary:
+	if index < 0 or index >= town.contract_offers.size():
+		return {}
+	var offer: Dictionary = town.contract_offers[index]
+	var g := Givers.of(town)
+	var d := Deal.of(offer, g, town_reputation(town))
+	if d.get("over", false):
+		return {}
+	return Deal.play(d, Deal.label(line, int(d["base"])), g, deal_context(offer), line)
 
 
 ## The pay for every fulfilled contract the settlement gave; returns the gold received.
@@ -1286,7 +1317,7 @@ func claim_contract(town: Town, contract_id: int) -> int:
 	var c := contract_by_id(contract_id)
 	if c.is_empty() or not contracts_to_claim(town).has(c):
 		return 0
-	var pay := int(c["reward"])
+	var pay := pay_due(c)  # step 28c: less any third paid at signing
 	match ContractTypes.type_of(c):
 		"stolen":
 			add_log("[color=#e0b060]%s[/color]" % tr("%s is back where it belongs. Contract reward received: %d gold.") % [
@@ -1419,7 +1450,7 @@ func _arrive_with_escort(town: Town) -> void:
 		var c: Dictionary = contracts[i]
 		if not ContractTypes.is_escort(c) or int(c.get("dest_id", -1)) != town.id or escort_client(c) == null:
 			continue
-		var reward := int(c.get("reward", 0))
+		var reward := pay_due(c)  # step 28c: less any third paid at signing
 		gold += reward
 		contracts.remove_at(i)
 		var name := str(c.get("client_name", ""))
@@ -2057,7 +2088,7 @@ func _fulfil_contract(c: Dictionary) -> void:
 	c["done"] = true
 	c["done_day"] = day()
 	var town := str(c.get("town", ""))
-	var reward := int(c.get("reward", 0))
+	var reward := pay_due(c)
 	var text := ""
 	match ContractTypes.type_of(c):
 		"bounty":

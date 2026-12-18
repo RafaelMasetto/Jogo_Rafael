@@ -429,7 +429,7 @@ func show_town(town: Town) -> void:
 		var claim_row := HBoxContainer.new()
 		claim_row.add_theme_constant_override("separation", 10)
 		var deeds := ", ".join(to_claim.map(func(c): return Game.contract_deed(c)))
-		var pay: int = to_claim.reduce(func(total, c): return total + int(c["reward"]), 0)
+		var pay: int = to_claim.reduce(func(total, c): return total + Game.pay_due(c), 0)  # step 28c: less any advance
 		claim_row.add_child(UIStyle.wrapped_label(tr("%s thanks you for this: %s.") % [town.giver_title(), deeds]))
 		var claim := UIStyle.button(tr("Collect %d gold") % pay, 220)
 		claim.tooltip_text = tr("Meet %s, who pays for each contract done.") % town.giver_title()
@@ -540,7 +540,7 @@ func _add_surgeon(town: Town) -> void:
 ## One offer on a contract board: who to deal with and the pay, then the rumours and where it was
 ## last seen (the whole offer in the tooltip), and Accept (greyed out, with the reason, if it can't).
 func _offer_row(town: Town, index: int) -> Control:
-	var offer: Dictionary = town.contract_offers[index]
+	var offer: Dictionary = Deal.applied(town.contract_offers[index])  # step 28c: as the table left it
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	var text := VBoxContainer.new()
@@ -592,13 +592,145 @@ func show_contract_offer(town: Town, index: int) -> void:
 	_contract_head(town, g, type)
 	_contract_page(Givers.opening_text(g, town, offer, days), [])
 	var refusal := Game.accept_refusal(offer)
-	var accept := _talk_button(1, tr("Accept as offered (%d gold, %d days)") % [int(offer.get("reward", 0)), days],
-		func(): show_contract_signing(town, index))
+	# Step 28c: after a talk at the table, Accept takes the terms agreed there.
+	var agreed := Deal.applied(offer)
+	var agreed_days := int(agreed.get("days", days))
+	var accept_text := tr("Accept the terms agreed (%d gold, %d days)") if Deal.touched(offer) else tr("Accept as offered (%d gold, %d days)")
+	var accept := _talk_button(1, accept_text % [int(agreed.get("reward", 0)), agreed_days], func(): show_contract_signing(town, index))
 	accept.disabled = refusal != ""
-	accept.tooltip_text = refusal if refusal != "" else Game.contract_offer_text(town, offer)
-	var decline := _talk_button(2, tr("Decline  [Esc]"), func(): show_town(town))
+	accept.tooltip_text = refusal if refusal != "" else Game.contract_offer_text(town, agreed)
+	var d: Dictionary = offer.get("deal", {})
+	var haggle := _talk_button(2, tr("Negotiate"), func(): show_contract_table(town, index))
+	haggle.disabled = refusal != "" or d.get("over", false)
+	haggle.tooltip_text = refusal if refusal != "" else (tr("The talk at the table is over: %s will not haggle any more over this one.") % Givers.title(g)
+		if d.get("over", false) else tr("Sit down at the table and make your case, in your own words: the danger, the company's name, a third of the pay up front, more days... %s puts money on the table or takes it back by what you say, and is %s.") % [
+			Givers.title(g), Givers.personality_name(g).to_lower()])
+	var decline := _talk_button(3, tr("Decline  [Esc]"), func(): show_town(town))
 	decline.tooltip_text = tr("Leave the offer on the board: it stays there until it expires.")
-	_contract_choices = [accept, decline]
+	_contract_choices = [accept, haggle, decline]
+
+
+# ------------------------------------------------------------------ the negotiation table (step 28c)
+
+## The table: the money bags the giver has put down and what they mean, the giver's last words, a line to type the
+## captain's case, and Accept these terms or Walk away. "result" and "line": the round just played (Deal.play), or {}.
+func show_contract_table(town: Town, index: int, result: Dictionary = {}, line := "") -> void:
+	if index < 0 or index >= town.contract_offers.size() or Game.accept_refusal(town.contract_offers[index]) != "":
+		show_town(town)
+		return
+	var offer: Dictionary = town.contract_offers[index]
+	var g := Givers.of(town)
+	var d := Deal.of(offer, g, Game.town_reputation(town))
+	_open_modal(EVENT_SIZE, "contract")
+	_contract_head(town, g, ContractTypes.type_of(offer))
+	# The table: the bags, the gold, the round, the giver's patience and the terms granted.
+	var table := PanelContainer.new()
+	table.name = "Table"
+	var wood := StyleBoxFlat.new()
+	wood.bg_color = Color(0.2, 0.13, 0.08)
+	wood.border_color = Color(0.36, 0.24, 0.13)
+	wood.set_border_width_all(2)
+	wood.set_corner_radius_all(4)
+	wood.set_content_margin_all(10)
+	table.add_theme_stylebox_override("panel", wood)
+	_modal_box.add_child(table)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	table.add_child(row)
+	var bags := _money_bags(Deal.bags(d), int(result.get("change", 0)))
+	bags.tooltip_text = tr("The money %s has put on the table: %d gold. Convincing arguments add bags; threats and insults take them back.") % [
+		Givers.title(g), int(d["offer"])]
+	row.add_child(bags)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 2)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(info)
+	var gold := UIStyle.label(tr("On the table: %d gold") % int(d["offer"]), 20, UIStyle.GOLD)
+	gold.tooltip_text = tr("The pay now. The first offer was %d gold; how far %s would go, nobody tells you.") % [int(d["base"]), Givers.title(g)]
+	gold.mouse_filter = Control.MOUSE_FILTER_PASS
+	info.add_child(gold)
+	var change := int(result.get("change", 0))
+	if change != 0:
+		info.add_child(UIStyle.label(tr("%+d gold this round") % change, 14, UIStyle.GOOD if change > 0 else UIStyle.BAD))
+	var rounds := UIStyle.label(tr("Round %d of %d") % [mini(int(d["round"]) + (0 if d.get("over", false) else 1), int(d["rounds"])), int(d["rounds"])], 14, UIStyle.TEXT)
+	rounds.tooltip_text = tr("Each line you say is a round; after the last, the terms stand as they are. Saying the same argument again counts for less.")
+	rounds.mouse_filter = Control.MOUSE_FILTER_PASS
+	info.add_child(rounds)
+	var patience := UIStyle.label(tr("Patience: %s") % Deal.patience_word(d), 14, UIStyle.MUTED)
+	patience.tooltip_text = tr("How much more %s will put up with. Threats, insults and nonsense wear it down; at its end the talk is over, and what is on the table stays there.") % Givers.title(g)
+	patience.mouse_filter = Control.MOUSE_FILTER_PASS
+	info.add_child(patience)
+	for term in Deal.terms_lines(d):
+		var granted := UIStyle.label("✓ " + term, 14, UIStyle.GOOD)
+		granted.tooltip_text = tr("Granted at the table: it goes into the contract you sign.")
+		granted.mouse_filter = Control.MOUSE_FILTER_PASS
+		info.add_child(granted)
+	# The giver's words, and what the captain said.
+	var words := Givers.fill(Loc.t(Deal.OPENS), g, town, offer, 0) if result.is_empty() else Deal.reply_text(result, d, g)
+	if line != "":
+		words = tr("You: \"%s\"") % line.strip_edges() + "\n\n" + words
+	if d.get("over", false):
+		words += "\n\n" + tr("The talk is over: accept these terms, or walk away.")
+	_contract_page(words, [])
+	if not d.get("over", false):
+		var say_row := HBoxContainer.new()
+		say_row.add_theme_constant_override("separation", 8)
+		var said := LineEdit.new()
+		said.name = "CaseLine"
+		said.max_length = 200
+		said.placeholder_text = tr("Make your case: the danger, your company's name, a third up front, more days...")
+		said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		said.custom_minimum_size.y = 34
+		say_row.add_child(said)
+		var say := UIStyle.button(tr("Say it  [Enter]"), 160)
+		say.tooltip_text = tr("Say it to %s: in English or Portuguese, in your own words.") % Givers.title(g)
+		say_row.add_child(say)
+		_modal_box.add_child(say_row)
+		var speak := func(_t = ""):
+			var text := said.text.strip_edges()
+			if text == "":
+				return
+			show_contract_table(town, index, Game.negotiate(town, index, text), text)
+		say.pressed.connect(speak)
+		said.text_submitted.connect(speak)
+		said.grab_focus.call_deferred()
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 12)
+	_modal_box.add_child(buttons)
+	var agreed := Deal.applied(offer)
+	var accept := UIStyle.button(tr("Accept these terms (%d gold)") % int(agreed.get("reward", 0)), 300)
+	accept.tooltip_text = Game.contract_offer_text(town, agreed) + ("\n" + "\n".join(Deal.terms_lines(d)) if not d["terms"].is_empty() else "")
+	accept.pressed.connect(func(): show_contract_signing(town, index))
+	buttons.add_child(accept)
+	var walk := UIStyle.button(tr("Walk away  [Esc]"), 220)
+	walk.tooltip_text = tr("Back to the settlement. The offer stays on the board as the table left it; the talk does not start over.")
+	walk.pressed.connect(func(): show_town(town))
+	buttons.add_child(walk)
+	_contract_choices = [accept, walk]
+
+
+## The money bags on the table: little sacks of coin in a row, the last ones lighter when they were just added.
+func _money_bags(count: int, change: int) -> Control:
+	var bags := Control.new()
+	bags.name = "MoneyBags"
+	bags.custom_minimum_size = Vector2(230, 84)
+	bags.mouse_filter = Control.MOUSE_FILTER_PASS
+	var fresh := 1 if change > 0 else 0
+	bags.draw.connect(func():
+		var n := mini(count, 12)
+		var per_row := 6
+		for i in n:
+			var col := i % per_row
+			var r := i / per_row
+			var c := Vector2(22 + col * 36 + (18 if r == 1 else 0), 54 - r * 30)
+			var cloth := Color(0.62, 0.48, 0.3) if i < n - fresh else Color(0.82, 0.66, 0.4)
+			bags.draw_circle(c, 15.0, cloth)
+			bags.draw_rect(Rect2(c + Vector2(-6, -20), Vector2(12, 7)), cloth.darkened(0.15))
+			bags.draw_line(c + Vector2(-8, -13), c + Vector2(8, -13), Color(0.3, 0.2, 0.1), 2.0)
+			bags.draw_arc(c, 15.0, 0.0, TAU, 20, Color(0.3, 0.2, 0.1), 1.2, true)
+			bags.draw_circle(c + Vector2(4, 4), 3.0, Color(0.9, 0.75, 0.3)))
+	return bags
 
 
 ## Step 28b: the signing. The contract's terms on a parchment and a line at its foot: the captain signs with the mouse
@@ -638,7 +770,7 @@ func show_contract_signing(town: Town, index: int) -> void:
 func _sign_contract(town: Town, index: int, pad: SignaturePad) -> void:
 	if not pad.is_signed() or index < 0 or index >= town.contract_offers.size():
 		return
-	var offer: Dictionary = town.contract_offers[index].duplicate(true)
+	var offer: Dictionary = Deal.applied(town.contract_offers[index])  # step 28c: the terms agreed at the table
 	var signature := pad.to_save()
 	if not Game.accept_contract(town, index, signature):
 		show_town(town)
@@ -655,6 +787,8 @@ func _sign_contract(town: Town, index: int, pad: SignaturePad) -> void:
 	page["col"].add_child(UIStyle.wrapped_label(Givers.accept_text(g, town, offer), 15, UIStyle.TEXT))
 	page["col"].add_child(UIStyle.term_text("•  " + tr("Contract accepted (%s): %s, %d gold.") % [
 		ContractTypes.type_name(ContractTypes.type_of(offer)).to_lower(), Game.contract_deed(offer), int(offer.get("reward", 0))], 14, UIStyle.GOLD))
+	if int(offer.get("advance", 0)) > 0:
+		page["col"].add_child(UIStyle.term_text("•  " + tr("A third of the pay at signing: %d gold.") % int(offer["advance"]), 14, UIStyle.GOLD))
 	UIStyle.ink(page["page"])
 	# The seal comes down onto the wax.
 	var wax: Control = seal.get_node("Wax")
@@ -680,7 +814,13 @@ func _signing_page(town: Town, offer: Dictionary) -> Dictionary:
 	var head := UIStyle.label(tr("Contract"), 18, Color(0.3, 0.2, 0.1))
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(head)
-	col.add_child(UIStyle.wrapped_label(Game.contract_offer_text(town, offer), 14, UIStyle.TEXT))
+	# Step 28c: the terms as the table left them (an offer's deal), or as they were (the signed page passes them in).
+	var terms := Deal.applied(offer) if offer.has("deal") else offer
+	var text := Game.contract_offer_text(town, terms)
+	if offer.get("deal") is Dictionary:
+		for line in Deal.terms_lines(offer["deal"]):
+			text += " " + line + "."
+	col.add_child(UIStyle.wrapped_label(text, 14, UIStyle.TEXT))
 	var pad_row := HBoxContainer.new()
 	pad_row.add_theme_constant_override("separation", 16)
 	pad_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -718,7 +858,7 @@ func show_contract_paid(town: Town) -> void:
 		return
 	var c: Dictionary = due[0]
 	var g := Givers.of(town)
-	var pay := int(c.get("reward", 0))
+	var pay := Game.pay_due(c)  # step 28c: less any third paid at signing
 	_open_modal(EVENT_SIZE, "contract")
 	_contract_head(town, g, ContractTypes.type_of(c))
 	_contract_page(Givers.closing_text(g, town, c), [])

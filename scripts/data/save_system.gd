@@ -96,7 +96,9 @@ extends RefCounted
 ## older saves roll each one on dice seeded by the settlement's name and place, the giver it would have had.
 ## v49: signed contracts (step 28b): a contract's "signature" (the captain's strokes, SignaturePad.to_save); older saves'
 ## contracts were taken unsigned.
-const SAVE_VERSION := 49
+## v50: the negotiation table (step 28c): an offer's "deal" (Deal: the gold on the table, the giver's hidden limits and
+## patience, the rounds, the terms granted) and a contract's "advance" (the gold paid at signing); older saves have none.
+const SAVE_VERSION := 50
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"
@@ -282,9 +284,14 @@ static func clean_offer(d) -> Dictionary:
 	var out: Dictionary = d.duplicate()
 	for key in ["party_id", "reward", "tier", "leagues", "direction", "days", "town_id", "accepted_day", "due_day",
 			"done_day", "army_size", "est_tier", "est_size", "id", "posted_day", "expires_day", "lair_id", "treasure",
-			"sale", "captives", "change", "house_id", "day", "house_change", "dest_id", "guard_count", "ambush_id", "cargo"]:
+			"sale", "captives", "change", "house_id", "day", "house_change", "dest_id", "guard_count", "ambush_id", "cargo",
+			"advance"]:
 		if out.has(key):
 			out[key] = int(out[key])
+	if out.has("deal"):  # step 28c: an offer's talk at the table
+		out["deal"] = Deal.clean(out["deal"])
+		if out["deal"].is_empty():
+			out.erase("deal")
 	if out.has("done"):
 		out["done"] = bool(out["done"])
 	return out

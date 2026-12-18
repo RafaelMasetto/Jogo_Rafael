@@ -13,9 +13,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   way; then each people's warbands by step (bandits: thugs, raiders, outlaws...), no more random gear upgrades; orcs with
   no bows, crossbows or daggers. Every grade up must be a considerable step up (the owner). The paths and parts are a draft. **33a is done** (no
   new save version): the grades on every weapon, the prices in bands, the grade in the summary and tooltip, the markets
-  by grade. **Next: 33b**, the cleaver and the flail as their own types, each with a skill branch of its own: **drafted**
-  (2026-12-18, `docs/cleaver_and_flail_skills.md`: the two types' numbers, their actions, both branches' eight skills, five
-  open questions), for the owner to go through before the code.
+  by grade. **Next: 33b**, drafted (2026-12-18, `docs/cleaver_and_flail_skills.md`) and gone through once with the owner:
+  **33b-1, armor that holds** (whole armor keeps blows off the flesh until worn), then 33b-2, the cleaver, the flail and
+  the polearm as types with their branches. Four questions left in the draft (the seals, polearms as a type, the
+  grievous wound's threshold, names) before the code.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -3226,11 +3227,12 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     | Sword, one hand | Sword | **Arming sword** | Broadsword | Knight's sword | Mercy of Saint Ilse |
     | Sword, two hands | **Longsword** | **Bastard sword** | Greatsword | **Zweihander** | **new** |
     | Spear, one hand | Spear | **Boar spear** | **Winged spear** | **Ox-tongue spear** | **new** |
-    | Spear, two hands | **Pitchfork** | War spear | **Halberd** | Partisan | The Long Answer |
+    | Spear, two hands | **Pitchfork** | War spear | **Ranseur** | Partisan | The Long Answer |
     | Axe, one hand | Axe | **Horseman's axe** | Battle axe | **Captain's axe** | **new** |
     | Axe, two hands | Woodcutter's axe | War axe | **Broad axe** | Dane axe | **new** |
     | Cleaver, one hand | Cleaver | **Chopper** | **Falchion** | **Grand messer** | **new** |
-    | Cleaver, two hands | **Billhook** | **War bill** | **Voulge** | **Glaive** | **new** |
+    | Cleaver, two hands | **Butcher's great cleaver** | **Great cleaver** | **War knife** | **Kriegsmesser** | **new** |
+    | Polearm (two hands) | **Billhook** | **Voulge** | **Glaive** | **Halberd** | **new** |
     | Blunt, one hand | Club | War hammer | **War mace** | Morning star | **new** |
     | Blunt, two hands | Mallet | War maul | **Great hammer** | Knight's maul | **new** |
     | Flail, one hand | **Ball and chain** | Flail | **Spiked flail** | **Twin flail** | **new** |
@@ -3269,10 +3271,14 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       named pieces Named), shown (tooltips, market, Company screen, both languages); the existing weapons priced into the
       bands (the battle axe Professional, no longer late); the markets sell weapons by grade; tests, README;~~ Done
       (see *Done*);
-    - **33b.** The cleaver and the flail as types of their own, **each with a skill branch of its own** (the owner,
-      2026-12-18: their skills designed with the owner, as the other weapon branches); the orcs' cleavers and great
-      cleavers move with them; their actions, durability, armor numbers and fatigue by type (the draft:
-      `docs/cleaver_and_flail_skills.md`);
+    - **33b.** Drafted in `docs/cleaver_and_flail_skills.md` (2026-12-18, with the owner's answers), in two parts:
+      - **33b-1.** **Armor that holds** (the owner, 2026-12-18): whole armor keeps blows off the flesh, and lets more through
+        as it wears (a seal by condition, Whole, Worn, Battered, Broken, taken off the weapon's penetration), so the
+        armored can take punishment before blows find flesh; first, since the cleaver's wounds hang on it;
+      - **33b-2.** The cleaver, the flail and the **polearm** (glaives and bills: a type of their own, the draft) as types,
+        **each with a skill branch of its own** (the owner); the cleaver's grievous wounds (a bleeding wound from enough
+        Health into flesh), the flail's Whirl (every enemy who steps in, at lower accuracy), the polearm's Pull down; the
+        orcs' cleavers and great cleavers and the goblins' pole-cleavers move with them;
     - **33c.** The new weapons (43, ten of them Named, and the four new thrown ones), their numbers, pictures borrowed
       (recoloured) until painted, their clips borrowed from the nearest way of fighting; `UPGRADES` along the paths;
     - **33d.** Their pictures: Gemini weapon sheets (`art_source/gemini/weapons_prompts.md`, sheet D on), for the owner to

@@ -227,7 +227,29 @@ const SEAL_DARK := Color(0.33, 0.04, 0.03)
 const SEAL_LIGHT := Color(0.76, 0.24, 0.18)
 
 
+## Step 28e: a seal's painted picture (tools/cut_negotiation.gd), one for each role and "drop" (the wax poured, not yet
+## pressed); null until it is in, and the seal is drawn in code.
+## Kept once loaded: a picture first loaded while drawing comes out a white block, so the windows load them before.
+static var _seal_pictures := {}
+
+
+static func seal_texture(role: String) -> Texture2D:
+	if not _seal_pictures.has(role):
+		var path := "res://assets/ui/negotiation/seal_%s.png" % role
+		_seal_pictures[role] = load(path) if ResourceLoader.exists(path) else null
+	return _seal_pictures[role]
+
+
+## Draws the seal of a role centred on c, about 2r across: its painted picture, or (until it is in) drawn in code.
 static func draw_seal(ci: CanvasItem, c: Vector2, r: float, role: String) -> void:
+	var t := seal_texture(role)
+	if t != null:
+		var fit := minf(2.2 * r / t.get_width(), 2.2 * r / t.get_height())
+		var size := t.get_size() * fit
+		ci.draw_texture_rect(t, Rect2((c - size / 2.0).round(), size), false)
+		return
+	if role == "drop":
+		return
 	# The wax spreads unevenly: a ring of bumps, the same for a role each time.
 	var rim := PackedVector2Array()
 	var bumps := 22

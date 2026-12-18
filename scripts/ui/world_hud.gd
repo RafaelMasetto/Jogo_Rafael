@@ -632,18 +632,14 @@ func show_contract_table(town: Town, index: int, result: Dictionary = {}, line :
 	# The table: the bags, the gold, the round, the giver's patience and the terms granted.
 	var table := PanelContainer.new()
 	table.name = "Table"
-	var wood := StyleBoxFlat.new()
-	wood.bg_color = Color(0.2, 0.13, 0.08)
-	wood.border_color = Color(0.36, 0.24, 0.13)
-	wood.set_border_width_all(2)
-	wood.set_corner_radius_all(4)
-	wood.set_content_margin_all(10)
-	table.add_theme_stylebox_override("panel", wood)
+	table.add_theme_stylebox_override("panel", _table_style())
 	_modal_box.add_child(table)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	table.add_child(row)
-	var bags := _money_bags(Deal.bags(d), int(result.get("change", 0)))
+	var change_now := int(result.get("change", 0))
+	var bags_before := Deal.bags(d.merged({"offer": int(d["offer"]) - change_now}, true))
+	var bags := _money_bags(Deal.bags(d), maxi(0, Deal.bags(d) - bags_before) if change_now > 0 else 0)
 	bags.tooltip_text = tr("The money %s has put on the table: %d gold. Convincing arguments add bags; threats and insults take them back.") % [
 		Givers.title(g), int(d["offer"])]
 	row.add_child(bags)
@@ -739,28 +735,65 @@ func show_contract_table(town: Town, index: int, result: Dictionary = {}, line :
 	_contract_choices = [accept, walk]
 
 
-## The money bags on the table: little sacks of coin in a row, the last ones lighter when they were just added.
-func _money_bags(count: int, change: int) -> Control:
+## The table's look: the giver's painted counting table (step 28e), or a plain wooden board until its picture is in.
+func _table_style() -> StyleBox:
+	if UIFrame.has_picture("negotiation/table"):
+		return UIFrame.make(UIFrame.Kind.TABLE)
+	var wood := StyleBoxFlat.new()
+	wood.bg_color = Color(0.2, 0.13, 0.08)
+	wood.border_color = Color(0.36, 0.24, 0.13)
+	wood.set_border_width_all(2)
+	wood.set_corner_radius_all(4)
+	wood.set_content_margin_all(10)
+	return wood
+
+
+## Which of the three painted purses each bag on the table is (so a row of them never looks stamped out).
+const BAG_LOOKS := [0, 1, 2, 1, 0, 2, 2, 0, 1, 0, 2, 1]
+
+
+## A money bag's painted picture (step 28e, tools/cut_negotiation.gd): look 0 to 2, the giver's old purses; "fresh",
+## the same just put down, coins spilling. Null until the pictures are in.
+static func bag_texture(look: int, fresh: bool) -> Texture2D:
+	var path := "res://assets/ui/negotiation/bag_%d.png" % (look % 3 + (4 if fresh else 1))
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+## The money bags on the table: purses of coin in two rows, the front one filled first, and the "fresh" last ones
+## those put down this round (just set down, coins spilling). Drawn in code (tan sacks) until the pictures are in.
+func _money_bags(count: int, fresh: int) -> Control:
 	var bags := Control.new()
 	bags.name = "MoneyBags"
 	bags.custom_minimum_size = Vector2(230, 84)
 	bags.mouse_filter = Control.MOUSE_FILTER_PASS
-	var fresh := 1 if change > 0 else 0
+	# Loaded here, not in the drawing: a picture first loaded while drawing comes out a white block.
+	var looks: Array = []
+	for i in 6:
+		looks.append(bag_texture(i % 3, i >= 3))
+	var painted: bool = looks[0] != null
 	bags.draw.connect(func():
 		var n := mini(count, 12)
 		var per_row := 6
-		for i in n:
-			var col := i % per_row
-			var r := i / per_row
+		# The back row first, so the front one stands before it.
+		var order: Array = range(n)
+		order.sort_custom(func(a, b): return a / per_row > b / per_row or (a / per_row == b / per_row and a < b))
+		for i in order:
+			var col: int = i % per_row
+			var r: int = i / per_row
+			var is_fresh: bool = i >= n - fresh
+			if painted:
+				var t: Texture2D = looks[BAG_LOOKS[i] + (3 if is_fresh else 0)]
+				var top := Vector2(4 + col * 34 + (17 if r == 1 else 0), bags.size.y - 46 - r * 24)
+				bags.draw_texture(t, top)
+				continue
 			var c := Vector2(22 + col * 36 + (18 if r == 1 else 0), 54 - r * 30)
-			var cloth := Color(0.62, 0.48, 0.3) if i < n - fresh else Color(0.82, 0.66, 0.4)
+			var cloth := Color(0.62, 0.48, 0.3) if not is_fresh else Color(0.82, 0.66, 0.4)
 			bags.draw_circle(c, 15.0, cloth)
 			bags.draw_rect(Rect2(c + Vector2(-6, -20), Vector2(12, 7)), cloth.darkened(0.15))
 			bags.draw_line(c + Vector2(-8, -13), c + Vector2(8, -13), Color(0.3, 0.2, 0.1), 2.0)
 			bags.draw_arc(c, 15.0, 0.0, TAU, 20, Color(0.3, 0.2, 0.1), 1.2, true)
 			bags.draw_circle(c + Vector2(4, 4), 3.0, Color(0.9, 0.75, 0.3)))
 	return bags
-
 
 ## Step 28b: the signing. The contract's terms on a parchment and a line at its foot: the captain signs with the mouse
 ## (SignaturePad), Sign takes the contract with the signature, and the giver presses a wax seal beside it.
@@ -789,8 +822,12 @@ func show_contract_signing(town: Town, index: int) -> void:
 	clear.tooltip_text = tr("Wipes the line clean, to sign again.")
 	var back := _talk_button(3, tr("Back  [Esc]"), func(): show_contract_offer(town, index))
 	back.tooltip_text = tr("Back to the talk: nothing is signed yet.")
+	var wax: Control = page["pad_row"].get_child(1).get_node("Wax")
 	pad.changed.connect(func():
 		sign.disabled = not pad.is_signed()
+		# Step 28e: once signed, the wax is poured beside the signature, waiting for the seal.
+		wax.set_meta("poured", pad.is_signed())
+		wax.queue_redraw()
 		hint.text = tr("Signed: the seal waits for you.") if pad.is_signed() else tr("Sign on the line with the mouse."))
 	_contract_choices = [sign, clear, back]
 
@@ -834,7 +871,10 @@ func _sign_contract(town: Town, index: int, pad: SignaturePad) -> void:
 ## The parchment of the signing: the terms, then a row for the signature and the seal. Returns its parts: "page" (to ink
 ## once filled), "col" (the column of words) and "pad_row".
 func _signing_page(town: Town, offer: Dictionary) -> Dictionary:
+	# Step 28e: the contract's own vellum, once painted; the ledger page until then.
 	var page := UIStyle.parchment()
+	if UIFrame.has_picture("negotiation/contract"):
+		page.add_theme_stylebox_override("panel", UIFrame.make(UIFrame.Kind.CONTRACT))
 	page.name = "ContractParchment"
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
@@ -869,10 +909,15 @@ func _seal_spot(town: Town, g: Dictionary, pressed: bool) -> Control:
 	wax.tooltip_text = tr("The seal of %s, pressed by %s: the contract is binding.") % [town.display_name, Givers.title(g)] if pressed \
 		else tr("%s presses a wax seal here once you have signed.") % Givers.title(g)
 	var role := str(g.get("role", "reeve"))
+	# Loaded here, not in the drawing (a picture first loaded while drawing comes out a white block).
+	Givers.seal_texture(role)
+	Givers.seal_texture("drop")
 	wax.draw.connect(func():
 		var c := wax.size / 2.0
 		if pressed:
 			Givers.draw_seal(wax, c, 34.0, role)
+		elif wax.get_meta("poured", false) and Givers.seal_texture("drop") != null:
+			Givers.draw_seal(wax, c, 34.0, "drop")
 		else:
 			wax.draw_arc(c, 30.0, 0.0, TAU, 40, Color(0.45, 0.33, 0.2, 0.5), 1.5, true))
 	spot.add_child(wax)

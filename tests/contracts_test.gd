@@ -3184,6 +3184,18 @@ func _test_deal_game() -> void:
 	_check(_find_button(hud, "2.  " + tr("Negotiate")) != null and _find_button(hud, "3.  " + tr("Decline  [Esc]")) != null, "the talk offers Negotiate")
 	hud.contract_key(1)
 	_check(hud.find_child("Table", true, false) != null and hud.find_child("MoneyBags", true, false) != null, "Negotiate opens the table, the bags on it")
+	# Step 28e: the painted pieces are in and drawn: the counting table, six bags, the five seals and the drop.
+	var table_panel: PanelContainer = hud.find_child("Table", true, false)
+	_check(UIFrame.has_picture("negotiation/table") and table_panel.get_theme_stylebox("panel") is UIFrame, "the table is the painted counting table")
+	var all_bags := true
+	for look in 3:
+		all_bags = all_bags and WorldHUD.bag_texture(look, false) != null and WorldHUD.bag_texture(look, true) != null
+	_check(all_bags, "the three purses, old and just put down")
+	var all_seals := true
+	for role in Givers.ROLES:
+		all_seals = all_seals and Givers.seal_texture(role) != null
+	_check(all_seals and Givers.seal_texture("drop") != null, "a painted seal for every giver's office, and the poured wax")
+	_check(UIFrame.has_picture("negotiation/contract"), "the contract's vellum")
 	var said: LineEdit = hud.find_child("CaseLine", true, false)
 	_check(said != null, "a line to type the case")
 	said.text = "They are deadly, and we broke the siege of Velmor."
@@ -3204,6 +3216,13 @@ func _test_deal_game() -> void:
 	_check(missing.is_empty(), "every label of the table that names a term has a tooltip")
 	hud.contract_key(0)
 	_check(hud.find_child("SignaturePad", true, false) != null, "Accept these terms goes to the signing")
+	var vellum: PanelContainer = hud.find_child("ContractParchment", true, false)
+	_check(vellum != null and (vellum.get_theme_stylebox("panel") as UIFrame).kind == UIFrame.Kind.CONTRACT, "the signing is on the contract's vellum")
+	var pad: SignaturePad = hud.find_child("SignaturePad", true, false)
+	var wax: Control = hud.find_child("Wax", true, false)
+	_check(not wax.get_meta("poured", false), "no wax before the signature")
+	pad.write(SignaturePad.sample())
+	_check(wax.get_meta("poured", false), "signed: the wax is poured beside it, waiting for the seal")
 	hud.close_modal()
 	map.queue_free()
 

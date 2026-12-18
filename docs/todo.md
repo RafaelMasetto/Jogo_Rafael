@@ -100,13 +100,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **28c is done too** (save version 50): the negotiation table with the keyword labeller, the giver's rules by
   personality, three rounds, a third at signing and more days. **28d is done too**: the negotiator's AI as an option
   (Options; Gemma 3 4B reads the line and voices the giver, the keywords and written lines the fallback; the plugin
-  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **Now: 28e**, the table's art: **its
-  prompts are written** (2026-12-18, `art_source/gemini/negotiation_prompts.md`): A the giver's counting table (a walnut
-  rim, a dark green counting cloth), B six money bags (three old purses, the same three just put down), C the contract
-  (a vellum indenture with its scalloped top edge), D the five givers' wax seals and an unpressed drop. **Next: the owner
-  paints them** (A to D, one chat, `ui/frame_a.png` attached), then Claude cuts them and wires them in place of the code
-  drawings (the table and the contract sliced in nine, the bags and seals cut from the white). Meanwhile another step:
-  the owner's pick (30, supplies, is planned: to design). Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
+  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** Next: the owner's pick (30, supplies, is planned: to design). Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
   ceiling 15% to 45%: too much or too little?); whether a talk and a signature at every contract slows the game (a
   setting to skip them, or "sign with my mark" after the first few, could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
@@ -312,6 +306,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 28e: the negotiation's art** (2026-12-18, no new save version). Four Gemini pictures painted by the owner from
+  `art_source/gemini/negotiation_prompts.md`, cut by `tools/cut_negotiation.gd` into `assets/ui/negotiation/`: the giver's
+  counting table (a walnut rim, a green counting cloth; `UIFrame.Kind.TABLE`, sliced in nine at 0.8) behind the bags and
+  the gold; six money bags (three purses, each also "just put down" with coins spilling: the bags added this round are the
+  fresh ones, in two rows, the back row behind); the contract, a vellum indenture with its scalloped top
+  (`UIFrame.Kind.CONTRACT`, at 0.85, its fold stretched across so the seal slits do not repeat); the five givers' wax
+  seals in their own waxes (`Givers.seal_texture`, `draw_seal` draws the picture) and the drop of wax, poured beside the
+  line once the signature counts. Each piece falls back to its code drawing while its picture is missing. Learned: a
+  picture first loaded inside a draw callback comes out as a white block, so the windows load the bags and seals before
+  they draw (the seals kept in `Givers._seal_pictures`). Tests: the contracts test checks each piece is in and drawn, the
+  vellum on the signing, and the wax poured once signed.
 - **Step 28d: the negotiator's AI, as an option** (2026-12-17, no new save version). Options has *Negotiator's AI* (off by
   default; `user://settings.cfg`, section "negotiator"): a small model on the player's PC (Gemma 3 4B, NobodyWho plugin
   v14, `scripts/ai/negotiator_ai.gd`) reads the captain's line (the reader: a JSON shape forced by the plugin, the same
@@ -3044,9 +3049,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**28d.** The model inside the game (NobodyWho), if the owner keeps it after 28c: the labeller swapped in, its download,
       the Options switch~~ Done (see *Done*). Later: the plugin in the exported game (an export bundles `addons/`), and
       other systems for the PC without a graphics card (a smaller model as a choice);
-    - **28e.** The art: the table and the bags, the parchment (Gemini prompts for the owner). The prompts are written
-      (2026-12-18, `art_source/gemini/negotiation_prompts.md`: the table, the bags, the contract, the seals); left: the
-      owner paints them, then Claude cuts them and wires them in (the code drawings stay as the fallback).
+    - ~~**28e.** The art: the table and the bags, the parchment (Gemini prompts for the owner)~~ Done (see *Done*).
 29. **The gold ants** (the owner, 2026-12-16: "take another beast/creature and start adding them into the game", drawn in
     code as placeholders "until we get their art"; Claude's pick from `docs/creature_research.md`, its second suggestion:
     the myrmekes of Herodotus, South and Desert, a brood with gold in the nest). Parts:

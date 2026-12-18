@@ -191,4 +191,6 @@ Until a picture is in, the game keeps drawing it in code, as today.
 
 ## Painted so far
 
-Nothing yet (prompts written 2026-12-18).
+All four, 2026-12-18, each kept at the first try (`table_a.jpeg`, `bags_b.jpeg`, `contract_c.jpeg`, `seals_d.jpeg`): the
+table's old chequer came as dashed stitching, the contract on a dark ground (taken out by the cut). Cut by
+`tools/cut_negotiation.gd` into `assets/ui/negotiation/`.

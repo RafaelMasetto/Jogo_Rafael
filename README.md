@@ -186,16 +186,19 @@ or just open `project.godot` in an installed Godot 4.7.
   nervous, desperate, cunning or kindly) that colours what they say, and a painted portrait (one for each role and sex).
   An offer's **Talk** opens the **opening talk**: the giver's greeting, then what they ask, the pay and the days in
   their own words; **1. Accept as offered** (the whole offer in its tooltip) opens the **signing** (step 28b): the
-  contract's terms on a parchment and a line at its foot, where you **sign with the mouse** (hold the left button and
-  write; a dot or a dash does not count). **1. Sign the contract** takes it, and the giver presses a **wax seal** with the
-  mark of their office beside your signature (a sheaf, a hammer, a balance, a key or a tower) and answers; **2. Clear the
+  contract's terms on a vellum indenture (its top edge cut in scallops, as a contract written twice on one skin and cut
+  apart) and a line at its foot, where you **sign with the mouse** (hold the left button and write; a dot or a dash does
+  not count). Once signed, the wax is poured beside the line; **1. Sign the contract** takes it, and the giver presses a
+  **wax seal** with the mark of their office into it (a sheaf in beeswax, a hammer in green wax, a balance, a key or a
+  tower in reds; step 28e) and answers; **2. Clear the
   signature**, **3. Back** (or `Esc`) to the talk. The signature is kept on the contract (small: its strokes as whole
   points) and shown under the giver in the journal. **2. Negotiate** opens the table (below); **3. Decline** (or `Esc`)
   leaves the offer on the board. **Collect** opens the **closing talk**, one contract at a time: the giver reacts to
   the deed and puts the pay on the table (**Take the pay**, or `Esc`). Hovering the giver's name or portrait says who they
   are and what the personality means.
 - **The negotiation table** (step 28c, `Deal`). The opening talk's **2. Negotiate** sits you at the table: the giver puts
-  the offer down in **money bags** (about five for the first offer). **Type your case** in your own words, in English or
+  the offer down in **money bags** on a counting table's green cloth (about five for the first offer; the bags put down
+  this round stand fresh, coins spilling at their foot). **Type your case** in your own words, in English or
   Portuguese, and press Enter: three rounds, one line each. The game reads the line for the kinds of argument (the
   **danger** of a strong target, the company's **record**, **flattery**, a **threat**, an **insult**, **sympathy** for the
   victims, a **plea**, or nonsense) and the terms asked (**more pay**, **a third of the pay up front**, **more days**,
@@ -1547,6 +1550,10 @@ assets/illustrations/givers/  the contract givers' portraits, 512x512 JPEG, one 
                               be drawn as a bust)
 assets/ui/skill_icons/        48 painted skill icons, 48x48: one per skill branch (named after it) and per battle
                               ability (painted in Gemini, cut from art_source/gemini/skill_icons/)
+assets/ui/negotiation/        step 28e: the giver's counting table and the contract (sliced in nine by UIFrame), the
+                              money bags (bag_1-3 old, bag_4-6 just put down), the givers' wax seals (seal_<role>, and
+                              seal_drop, the wax before it is pressed); painted in Gemini from
+                              art_source/gemini/negotiation_prompts.md; drawn in code while one is missing
 assets/ui/frames/              the interface's painted pieces (Gemini, cut from art_source/gemini/ui/ by
                               tools/cut_ui_frames.gd): window, plaque, button, page, strap, coin, trough, leather,
                               crest
@@ -1614,6 +1621,8 @@ tools/shrink_weapons.gd       writes the PixelLab weapons into assets/units/weap
                               sources (art_source/pixellab/weapons/, weapons_pixflux/); --preview shows old beside new
 tools/cut_ui_frames.gd        cuts the interface's five Gemini pictures into assets/ui/frames/: white taken out,
                               cropped, shrunk (Lanczos, kept painted) to the size they are drawn at
+tools/cut_negotiation.gd      step 28e: cuts the negotiation's four Gemini pictures (art_source/gemini/negotiation/)
+                              into assets/ui/negotiation/: the table, six bags, the contract, five seals and the drop
 tools/code_beasts_sheet.gd    step 29: every beast drawn in code (PixelArt.CODE_BEASTS) beside a grey wolf, each at its
                               battle scale, into a PNG: `-- OUT.png`
 tools/loot_stats.gd           step 23e-5: what a won battle leaves on average, by faction and strength (gold, items as
@@ -1733,7 +1742,8 @@ tests/contracts_test.tscn     automated test of contracts (the days allowed, the
                               the eleven lines the model was tried on, every rule by personality, the ceiling, floor,
                               repeats, patience and rounds, the terms into the contract and the pay, the save, the
                               window), and 28d's AI without its model (what it is told, how its answers are checked,
-                              the fallback, Options)
+                              the fallback, Options), and 28e's painted table, bags, contract and seals (each in,
+                              drawn, and the wax poured once signed)
 ```
 
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`

@@ -9,7 +9,7 @@ extends StyleBox
 ## (Step 24a drew all this in code; the owner found it "not looking good at all".)
 ## UIStyle hands these out (make_theme, title, header, parchment...), so every window takes them.
 
-enum Kind { WINDOW, BUTTON, PLATE, RULE, PARCHMENT, BAR, TOOLTIP, DIVIDER, STRIP }
+enum Kind { WINDOW, BUTTON, PLATE, RULE, PARCHMENT, BAR, TOOLTIP, DIVIDER, STRIP, TABLE, CONTRACT }
 
 const DIR := "res://assets/ui/frames/"
 const WOOD := Color(0.137, 0.106, 0.078)
@@ -33,7 +33,14 @@ const SLICES := {
 	"leather": [13, 13, 13, 13],
 	"trough": [4, 4, 4, 4],
 	"strap": [6, 0, 6, 0],
+	# Step 28e (tools/cut_negotiation.gd): the giver's counting table (its walnut rim) and the contract's vellum (its
+	# scalloped top, the pricked margins, the fold at its foot).
+	"negotiation/table": [26, 26, 28, 30],
+	"negotiation/contract": [70, 30, 70, 60],
 }
+## Step 28e: the table and the contract are drawn smaller than painted, their rims thinner.
+const TABLE_SCALE := 0.8
+const CONTRACT_SCALE := 0.85
 
 @export var kind: Kind = Kind.WINDOW
 ## The face's colour: kept for what asks for it (the old code-drawn look); the painted pieces have their own.
@@ -85,6 +92,18 @@ static func make(k: Kind, face_color: Color = WOOD, rim_color: Color = BRASS, is
 			f.set_content_margin_all(2)
 		Kind.STRIP:
 			f.set_content_margin_all(9)
+		Kind.TABLE:
+			# Inside the walnut rim, on the cloth.
+			f.content_margin_left = 26
+			f.content_margin_right = 28
+			f.content_margin_top = 24
+			f.content_margin_bottom = 28
+		Kind.CONTRACT:
+			# Inside the pricked margins, below the scallops and above the fold.
+			f.content_margin_left = 58
+			f.content_margin_right = 58
+			f.content_margin_top = 28
+			f.content_margin_bottom = 52
 		Kind.DIVIDER:
 			# A separator draws its box as high as the box's least size: room for the coin.
 			f.content_margin_top = 7
@@ -123,18 +142,30 @@ func _draw(ci: RID, rect: Rect2) -> void:
 			_nine(ci, rect, "page", false)
 		Kind.BAR:
 			_nine(ci, rect, "trough", false)
+		Kind.TABLE:
+			_draw_scaled(ci, rect, "negotiation/table", TABLE_SCALE)
+		Kind.CONTRACT:
+			_draw_scaled(ci, rect, "negotiation/contract", CONTRACT_SCALE, true)
+
+
+## Whether a piece's picture is in (step 28e: the table and the contract are drawn in code until theirs are).
+static func has_picture(file: String) -> bool:
+	return _texture(file) != null
 
 
 static func _texture(file: String) -> Texture2D:
 	if not _textures.has(file):
-		var path := DIR + file + ".png"
+		# A name with a folder ("negotiation/table") is under assets/ui/, the rest in DIR.
+		var path := ("res://assets/ui/" if file.contains("/") else DIR) + file + ".png"
 		_textures[file] = load(path) if ResourceLoader.exists(path) else null
 	return _textures[file]
 
 
 ## Draws a picture sliced in nine over r: its corners as they are, its sides repeated along the edges (`tiled`) or
 ## stretched, its middle stretched. A rect smaller than the corners takes only as much of them as fits.
-func _nine(ci: RID, r: Rect2, file: String, tiled: bool) -> void:
+## `stretch_across`: the top and bottom edges stretched even when `tiled` (step 28e: the contract's fold, whose two seal
+## slits must not repeat).
+func _nine(ci: RID, r: Rect2, file: String, tiled: bool, stretch_across := false) -> void:
 	var t := _texture(file)
 	if t == null or r.size.x < 1.0 or r.size.y < 1.0:
 		return
@@ -147,7 +178,8 @@ func _nine(ci: RID, r: Rect2, file: String, tiled: bool) -> void:
 	tl = (tl * fit).floor()
 	br = (br * fit).floor()
 	var mode := RenderingServer.NINE_PATCH_TILE_FIT if tiled else RenderingServer.NINE_PATCH_STRETCH
-	RenderingServer.canvas_item_add_nine_patch(ci, r, Rect2(Vector2.ZERO, size), t.get_rid(), tl, br, mode, mode, false, tint)
+	var mode_x := RenderingServer.NINE_PATCH_STRETCH if stretch_across else mode
+	RenderingServer.canvas_item_add_nine_patch(ci, r, Rect2(Vector2.ZERO, size), t.get_rid(), tl, br, mode_x, mode, false, tint)
 	# The middle, stretched rather than repeated, so no seam shows in it.
 	var middle := Rect2(r.position + tl, r.size - tl - br)
 	var source := Rect2(Vector2(s[0], s[1]), size - Vector2(s[0] + s[2], s[1] + s[3]))
@@ -169,9 +201,9 @@ func _draw_plate(ci: RID, rect: Rect2) -> void:
 
 
 ## A picture sliced in nine drawn at a scale: its corners and sides that much thinner (a strip's oak frame).
-func _draw_scaled(ci: RID, rect: Rect2, file: String, scale: float) -> void:
+func _draw_scaled(ci: RID, rect: Rect2, file: String, scale: float, stretch_across := false) -> void:
 	RenderingServer.canvas_item_add_set_transform(ci, Transform2D(0.0, Vector2(scale, scale), 0.0, rect.position))
-	_nine(ci, Rect2(Vector2.ZERO, rect.size / scale), file, true)
+	_nine(ci, Rect2(Vector2.ZERO, rect.size / scale), file, true, stretch_across)
 	RenderingServer.canvas_item_add_set_transform(ci, Transform2D())
 
 

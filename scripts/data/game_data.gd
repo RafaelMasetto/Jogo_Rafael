@@ -4460,7 +4460,7 @@ const BACKGROUNDS := {
 	"herbalist": {
 		"name": "Herbalist", "plural": "Herbalists",
 		"desc": "Knew every root in the wood, and which of them to keep away from children. Calm hands.",
-		"perk": "Tends the company: wounds and injuries heal a quarter faster (one herbalist is enough).",
+		"perk": "Tends the company: wounds and injuries heal a quarter faster, and medicine goes twice as far (one herbalist is enough).",
 		"stats": {"max_hp": [30, 40], "melee_skill": [38, 48], "ranged_skill": [28, 38], "melee_defense": [0, 6],
 			"ranged_defense": [0, 6], "initiative": [95, 108], "resolve": [46, 56]},
 		"prowess": {"resolve": 3, "initiative": 1},

@@ -103,6 +103,8 @@ var supplies: Array = []
 ## journal's food warnings have gone (0 none, 1 running low, 2 gone).
 var food_log: Array = []
 var food_warning := 0
+## Step 30d: the medicine spent but not yet taken out of the supplies (a part of a unit; not saved).
+var medicine_owed := 0.0
 var gold := 0
 var time_days := 1.25
 ## The company's contracts (see accept_contract), at most MAX_CONTRACTS.
@@ -542,6 +544,11 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 	encounter_grace = maxf(0.0, encounter_grace - dd)
 	var tending := healing_pace()
 	var rate := (HEAL_PER_DAY_CAMPING if camping else HEAL_PER_DAY) * tending
+	# Step 30d: healing spends medicine; without it wounds heal at half speed and injuries only at the inn.
+	var medicine := supply_total("medicine") > 0
+	if not medicine:
+		rate *= Supplies.NO_MEDICINE_PACE
+	var healed := 0
 	# The company, and the people of an escort walking with it.
 	var healing: Array = company.duplicate()
 	for c in contracts:
@@ -556,17 +563,23 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		merc.heal_buffer += merc.max_hp * rate * dd
 		var whole := floori(merc.heal_buffer)
 		if whole > 0:
+			healed += mini(whole, merc.max_hp - merc.hp)
 			merc.hp = mini(merc.max_hp, merc.hp + whole)
 			merc.heal_buffer -= whole
 	# Step 20a-1: the company mends its worn armor a little each day, more in camp; step 30c: spending tools.
 	var mend := floori(time_days) - floori(time_days - dd)
 	if mend > 0:
 		mend_with_tools(mend * (MEND_PER_DAY_CAMPING if camping else MEND_PER_DAY))
-	# Injuries heal with time (twice as fast when camping).
-	for m in company:
-		var merc: Combatant = m
-		for healed in merc.tick_injuries(dd * (2.0 if camping else 1.0) * tending):
-			add_log(tr("%s has recovered: %s.") % [merc.display_name, healed])
+	# Injuries heal with time (twice as fast when camping); step 30d: on the road only with medicine, a unit a day each.
+	var injury_days := 0.0
+	if medicine or at_inn:
+		for m in company:
+			var merc: Combatant = m
+			if not at_inn:
+				injury_days += merc.injuries.size() * dd
+			for recovered in merc.tick_injuries(dd * (2.0 if camping else 1.0) * tending):
+				add_log(tr("%s has recovered: %s.") % [merc.display_name, recovered])
+	use_medicine(float(healed) / medicine_health() + injury_days / medicine_injury_days(), not medicine and not at_inn)
 	for d in range(old_day + 1, day() + 1):
 		_eat(d)  # step 30b
 		if game_over:
@@ -582,6 +595,44 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		if world != null:
 			_check_contracts()
 		autosave()
+
+
+## Step 30d: the Health a unit of medicine heals (Supplies.MEDICINE_HEALTH, twice as much with a Herbalist).
+func medicine_health() -> int:
+	return Supplies.MEDICINE_HEALTH * (2 if _has_herbalist() else 1)
+
+
+## Step 30d: the days of an injury's healing a unit of medicine pays for (twice as many with a Herbalist).
+func medicine_injury_days() -> int:
+	return Supplies.MEDICINE_INJURY_DAYS * (2 if _has_herbalist() else 1)
+
+
+func _has_herbalist() -> bool:
+	return company.any(func(m): return m.background_id == "herbalist")
+
+
+## Step 30d: spends "units" of medicine (a part of a unit waits in medicine_owed). The journal says when it runs out, and
+## once, when someone is left to heal without it ("lacking": the healing was slowed for want of it).
+func use_medicine(units: float, lacking := false) -> void:
+	if lacking:
+		var hurt := company.any(func(m): return m.hp < m.max_hp or not m.injuries.is_empty())
+		if hurt and not bool(flags.get("no_medicine_told", 0)):
+			add_log("[color=#ff8a70]%s[/color]" % tr("No medicine: wounds heal at half speed, and injuries heal only at an inn or with a surgeon."))
+			flags["no_medicine_told"] = 1
+		return
+	if units <= 0.0:
+		return
+	medicine_owed += units
+	var whole := floori(medicine_owed)
+	if whole <= 0:
+		return
+	medicine_owed -= whole
+	spend_supply("medicine", whole)
+	flags.erase("no_medicine_told")
+	if supply_total("medicine") <= 0:
+		medicine_owed = 0.0
+		flags["no_medicine_told"] = 1
+		add_log("[color=#ff8a70]%s[/color]" % tr("The medicine is used up: wounds heal at half speed, and injuries heal only at an inn or with a surgeon."))
 
 
 ## How fast the company heals (step 22b): HERBALIST_HEAL with a Herbalist among them, else 1.
@@ -1276,6 +1327,7 @@ func pending_level_ups() -> int:
 func start_supplies() -> void:
 	food_log = []
 	food_warning = 0
+	medicine_owed = 0.0
 	supplies = []
 	for id in Supplies.START:
 		supplies.append(Supplies.entry(id, day()))
@@ -3212,6 +3264,7 @@ func apply_save_dict(d: Dictionary) -> bool:
 			if night is Array:
 				food_log.append(night.map(func(k): return str(k)).filter(func(k): return Supplies.is_kind(k)))
 	food_warning = clampi(int(d.get("food_warning", 0)), 0, 2)
+	medicine_owed = 0.0
 	for m in company:  # step 18d: a second weapon whose skill is gone (the tree was reworked since) waits in the stash
 		if m.has_two_weapons() and not m.can_hold_second():
 			stash.append(m.unequip("left_hand"))

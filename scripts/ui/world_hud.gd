@@ -515,7 +515,7 @@ func _add_surgeon(town: Town) -> void:
 		for i in m.injuries.size():
 			hurt.append([m, i])
 	var head := UIStyle.wrapped_label(tr("Surgeon: shortens injuries for gold. Scars for good are beyond any surgeon.") if not hurt.is_empty() else tr("Surgeon: nobody is injured."))
-	head.tooltip_text = tr("A passing injury heals a day at a time (faster in camp). The surgeon can halve what is left of it, once, for %d gold a day saved, or heal it at once for %d gold a day left; prices follow your standing here. A treated fighter's mood rises a little.") % [Game.SURGEON_DAY_PRICE, roundi(Game.SURGEON_DAY_PRICE * Game.SURGEON_NOW_FACTOR)]
+	head.tooltip_text = tr("A passing injury heals a day at a time (faster in camp), spending medicine on the road; without it, only at an inn. The surgeon can halve what is left of it, once, for %d gold a day saved, or heal it at once for %d gold a day left; prices follow your standing here. A treated fighter's mood rises a little.") % [Game.SURGEON_DAY_PRICE, roundi(Game.SURGEON_DAY_PRICE * Game.SURGEON_NOW_FACTOR)]
 	head.mouse_filter = Control.MOUSE_FILTER_PASS
 	_modal_box.add_child(head)
 	if refusal != "" and not hurt.is_empty():
@@ -1447,7 +1447,8 @@ static func supplies_tip() -> String:
 	var lines: Array = [Loc.t("Food: %d units, %d days for %d people (a unit feeds one for a day).") % [Game.supply_total("food"),
 		Game.food_days(), Game.mouths()]]
 	lines.append(Loc.t("Tools: %d units. Worn gear mends each day on the road and in camp, a unit for every %d points (twice as many with a Blacksmith); without tools only a smith mends it.") % [Game.supply_total("tools"), Game.tool_points()])
-	lines.append(Loc.t("Medicine: %d units, for the wounded and the injured.") % Game.supply_total("medicine"))
+	lines.append(Loc.t("Medicine: %d units. Healing on the road and in camp spends a unit for every %d Health and for every %d days of an injury (twice as far with a Herbalist); without medicine wounds heal at half speed and injuries heal only at an inn or with a surgeon.") % [
+		Game.supply_total("medicine"), Game.medicine_health(), Game.medicine_injury_days()])
 	lines.append(Loc.t("Markets sell them; what the company carries is listed with the stash on the Company screen."))
 	# Step 30b: the meals.
 	lines.append(Loc.t("Each midnight everyone eats a unit, the food that spoils soonest first, a different kind each where it can."))

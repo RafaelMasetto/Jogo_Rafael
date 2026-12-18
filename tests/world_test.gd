@@ -44,6 +44,7 @@ func _ready() -> void:
 	_test_supplies()  # step 30a
 	_test_hunger()  # step 30b
 	_test_tools()  # step 30c
+	_test_medicine()  # step 30d
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -349,6 +350,60 @@ func _test_tools() -> void:
 	Game.stash_wear = kept["wear"]
 	Game.log_lines = kept["log"]
 	Game.flags = kept["flags"]
+
+
+## Step 30d: healing on the road and in camp spends medicine (a unit for every 10 Health, a unit a day for each injury);
+## without it, wounds heal at half speed and injuries only at the inn; a Herbalist makes it go twice as far.
+func _test_medicine() -> void:
+	var kept := {"company": Game.company.duplicate(), "supplies": Game.supplies.duplicate(true), "contracts": Game.contracts.duplicate(),
+		"log": Game.log_lines.duplicate(), "flags": Game.flags.duplicate(), "time": Game.time_days}
+	var a := _plain_recruit("farmer")
+	var b := _plain_recruit("miller")
+	Game.company = [a, b]
+	Game.contracts = []
+	Game.flags.erase("no_medicine_told")
+	var hurt := func():
+		Game.time_days = floorf(Game.time_days) + 0.1  # no midnight in the next 0.8 days
+		Game.medicine_owed = 0.0
+		a.hp = 1
+		a.heal_buffer = 0.0
+		b.injuries = []
+		b.add_injury("wounded_arm", "melee_skill", -10, 5.0)
+	hurt.call()
+	Game.supplies = [Supplies.entry("surgeon_chest", 1)]
+	Game.advance_time(0.8, true)
+	var gained := a.hp - 1
+	var spent := 30 - Game.supply_total("medicine")
+	_check(gained == floori(a.max_hp * Game.HEAL_PER_DAY_CAMPING * 0.8), "with medicine, wounds heal at the full pace (%d Health)" % gained)
+	_check(spent == floori(gained / float(Supplies.MEDICINE_HEALTH) + 0.8 / Supplies.MEDICINE_INJURY_DAYS),
+		"a unit of medicine for every %d Health and a day of each injury (%d spent)" % [Supplies.MEDICINE_HEALTH, spent])
+	_check(is_equal_approx(float(b.injuries[0]["days_left"]), 5.0 - 1.6), "and the injury heals, twice as fast in camp")
+	hurt.call()
+	Game.supplies = []
+	Game.advance_time(0.8, true)
+	_check(a.hp - 1 == floori(a.max_hp * Game.HEAL_PER_DAY_CAMPING * Supplies.NO_MEDICINE_PACE * 0.8), "without medicine, wounds heal at half speed (%d)" % (a.hp - 1))
+	_check(is_equal_approx(float(b.injuries[0]["days_left"]), 5.0), "and the injury does not heal on the road")
+	_check(_logged("No medicine: wounds heal at half speed"), "the journal says there is no medicine")
+	var lines := Game.log_lines.size()
+	Game.advance_time(0.05, true)
+	_check(Game.log_lines.size() == lines, "... once")
+	Game.advance_time(0.1, true, true)
+	_check(float(b.injuries[0]["days_left"]) < 5.0, "at the inn the injury heals without medicine")
+	Game.supplies = [Supplies.entry("bandages", 1, 1)]
+	Game.use_medicine(1.5)
+	_check(Game.supply_total("medicine") == 0 and _logged("The medicine is used up"), "the journal says when the medicine is used up")
+	_check(Game.medicine_health() == Supplies.MEDICINE_HEALTH and Game.medicine_injury_days() == Supplies.MEDICINE_INJURY_DAYS, "a unit heals %d Health" % Supplies.MEDICINE_HEALTH)
+	b.background_id = "herbalist"
+	_check(Game.medicine_health() == 2 * Supplies.MEDICINE_HEALTH and Game.medicine_injury_days() == 2 * Supplies.MEDICINE_INJURY_DAYS,
+		"twice as far with a Herbalist in the company")
+	_check(WorldHUD.supplies_tip().contains("for every %d Health" % (2 * Supplies.MEDICINE_HEALTH)), "the counter's tooltip says what a unit heals")
+	Game.company = kept["company"]
+	Game.supplies = kept["supplies"]
+	Game.contracts = kept["contracts"]
+	Game.log_lines = kept["log"]
+	Game.flags = kept["flags"]
+	Game.time_days = kept["time"]
+	Game.medicine_owed = 0.0
 
 
 ## A recruit with no traits, so the mood moves by the plain numbers.

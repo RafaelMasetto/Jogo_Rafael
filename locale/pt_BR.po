@@ -8173,8 +8173,8 @@ msgstr "Herbalista"
 msgid "Knew every root in the wood, and which of them to keep away from children. Calm hands."
 msgstr "Conhecia toda raiz da mata, e quais delas manter longe das crianças. Mãos calmas."
 
-msgid "Tends the company: wounds and injuries heal a quarter faster (one herbalist is enough)."
-msgstr "Cuida da companhia: ferimentos e lesões saram um quarto mais depressa (basta um herbalista)."
+msgid "Tends the company: wounds and injuries heal a quarter faster, and medicine goes twice as far (one herbalist is enough)."
+msgstr "Cuida da companhia: ferimentos e lesões saram um quarto mais depressa, e os remédios rendem o dobro (basta um herbalista)."
 
 msgid "Fought for coin in a dozen wars, and walks beside wagons now."
 msgstr "Lutou por dinheiro numa dúzia de guerras, e agora anda ao lado de carroças."
@@ -10403,8 +10403,8 @@ msgstr "%s se fere: %s."
 msgid "%s was injured: %s"
 msgstr "%s se feriu: %s"
 
-msgid "Injuries: each lowers one stat until it heals, a day at a time (faster in camp). A blow that takes a quarter or more of full Health after the armor can injure on the spot, %d%% to %d%% of the time (more for a heavier blow); which injury depends on the blow (a cut, a thrust or a crushing blow) and where it landed (head or body), and a new one tests Resolve. The same injury twice keeps the worse penalty and adds the days."
-msgstr "Ferimentos: cada um baixa um atributo até sarar, um dia de cada vez (mais rápido no acampamento). Um golpe que tira um quarto ou mais da Vida máxima depois da armadura pode ferir na hora, de %d%% a %d%% das vezes (mais num golpe mais pesado); o ferimento depende do golpe (um corte, uma estocada ou um golpe esmagador) e de onde acertou (cabeça ou corpo), e um novo testa a Determinação. O mesmo ferimento duas vezes fica com a penalidade pior e soma os dias."
+msgid "Injuries: each lowers one stat until it heals, a day at a time (faster in camp), spending medicine on the road (without it, only at an inn or with a surgeon). A blow that takes a quarter or more of full Health after the armor can injure on the spot, %d%% to %d%% of the time (more for a heavier blow); which injury depends on the blow (a cut, a thrust or a crushing blow) and where it landed (head or body), and a new one tests Resolve. The same injury twice keeps the worse penalty and adds the days."
+msgstr "Ferimentos: cada um baixa um atributo até sarar, um dia de cada vez (mais rápido no acampamento), gastando remédios na estrada (sem eles, só numa estalagem ou com um cirurgião). Um golpe que tira um quarto ou mais da Vida máxima depois da armadura pode ferir na hora, de %d%% a %d%% das vezes (mais num golpe mais pesado); o ferimento depende do golpe (um corte, uma estocada ou um golpe esmagador) e de onde acertou (cabeça ou corpo), e um novo testa a Determinação. O mesmo ferimento duas vezes fica com a penalidade pior e soma os dias."
 msgid "Lost eye"
 msgstr "Olho perdido"
 
@@ -10461,8 +10461,8 @@ msgstr "Cirurgião: encurta ferimentos por ouro. Marcas para sempre estão além
 msgid "Surgeon: nobody is injured."
 msgstr "Cirurgião: ninguém está ferido."
 
-msgid "A passing injury heals a day at a time (faster in camp). The surgeon can halve what is left of it, once, for %d gold a day saved, or heal it at once for %d gold a day left; prices follow your standing here. A treated fighter's mood rises a little."
-msgstr "Um ferimento passageiro sara um dia de cada vez (mais rápido no acampamento). O cirurgião pode cortar pela metade o que falta, uma vez, por %d de ouro por dia poupado, ou curá-lo na hora por %d de ouro por dia restante; os preços seguem sua reputação aqui. O ânimo de quem é tratado sobe um pouco."
+msgid "A passing injury heals a day at a time (faster in camp), spending medicine on the road; without it, only at an inn. The surgeon can halve what is left of it, once, for %d gold a day saved, or heal it at once for %d gold a day left; prices follow your standing here. A treated fighter's mood rises a little."
+msgstr "Um ferimento passageiro sara um dia de cada vez (mais rápido no acampamento), gastando remédios na estrada; sem eles, só numa estalagem. O cirurgião pode cortar pela metade o que falta, uma vez, por %d de ouro por dia poupado, ou curá-lo na hora por %d de ouro por dia restante; os preços seguem sua reputação aqui. O ânimo de quem é tratado sobe um pouco."
 
 msgid "Halve (%d)"
 msgstr "Pela metade (%d)"
@@ -13441,8 +13441,8 @@ msgstr "Comida: as provisões da companhia, contadas em unidades: toda meia-noit
 msgid "Tools: what the company mends its worn gear with on the road and in camp, counted in units; without them nothing mends until a smith. Markets sell them, cheaper in towns and in the North; scrap iron comes from the field."
 msgstr "Ferramentas: com o que a companhia conserta o equipamento gasto na estrada e no acampamento, contadas em unidades; sem elas nada se conserta até um ferreiro. Os mercados as vendem, mais baratas nas vilas e no Norte; a sucata de ferro vem do campo."
 
-msgid "Medicine: bandages, herbs and salves for the wounded and the injured, counted in units. Markets sell it, cheaper in cities and in the West; herbs lose their strength in a month."
-msgstr "Remédios: ataduras, ervas e unguentos para os feridos e os lesionados, contados em unidades. Os mercados os vendem, mais baratos nas cidades e no Oeste; as ervas perdem a força em um mês."
+msgid "Medicine: bandages, herbs and salves for the wounded and the injured, counted in units. Healing on the road and in camp spends it, a unit for every 10 Health and for each day of an injury (twice as far with a Herbalist); without it wounds heal at half speed and injuries heal only at an inn or with a surgeon. Markets sell it, cheaper in cities and in the West; herbs lose their strength in a month."
+msgstr "Remédios: ataduras, ervas e unguentos para os feridos e os lesionados, contados em unidades. Curar na estrada e no acampamento os gasta, uma unidade a cada 10 de Vida e a cada dia de um ferimento (rendem o dobro com um Herbalista); sem eles, a Vida volta na metade da velocidade e os ferimentos só saram numa estalagem ou com um cirurgião. Os mercados os vendem, mais baratos nas cidades e no Oeste; as ervas perdem a força em um mês."
 
 msgid "%d d"
 msgstr "%d d"
@@ -13453,8 +13453,8 @@ msgstr "Comida: %d unidades, %d dias para %d pessoas (uma unidade alimenta uma p
 msgid "Tools: %d units. Worn gear mends each day on the road and in camp, a unit for every %d points (twice as many with a Blacksmith); without tools only a smith mends it."
 msgstr "Ferramentas: %d unidades. O equipamento gasto se conserta a cada dia na estrada e no acampamento, uma unidade a cada %d pontos (o dobro com um Ferreiro); sem ferramentas, só um ferreiro o conserta."
 
-msgid "Medicine: %d units, for the wounded and the injured."
-msgstr "Remédios: %d unidades, para os feridos e os lesionados."
+msgid "Medicine: %d units. Healing on the road and in camp spends a unit for every %d Health and for every %d days of an injury (twice as far with a Herbalist); without medicine wounds heal at half speed and injuries heal only at an inn or with a surgeon."
+msgstr "Remédios: %d unidades. Curar na estrada e no acampamento gasta uma unidade a cada %d de Vida e a cada %d dias de um ferimento (rendem o dobro com um Herbalista); sem remédios, a Vida volta na metade da velocidade e os ferimentos só saram numa estalagem ou com um cirurgião."
 
 msgid "Markets sell them; what the company carries is listed with the stash on the Company screen."
 msgstr "Os mercados os vendem; o que a companhia carrega aparece com o estoque na tela da Companhia."
@@ -13557,3 +13557,9 @@ msgstr "Sem ferramentas: o equipamento gasto não se conserta na estrada até a 
 
 msgid "The tools are used up: no more mending on the road."
 msgstr "As ferramentas acabaram: nada mais se conserta na estrada."
+
+msgid "No medicine: wounds heal at half speed, and injuries heal only at an inn or with a surgeon."
+msgstr "Sem remédios: a Vida volta na metade da velocidade, e os ferimentos só saram numa estalagem ou com um cirurgião."
+
+msgid "The medicine is used up: wounds heal at half speed, and injuries heal only at an inn or with a surgeon."
+msgstr "Os remédios acabaram: a Vida volta na metade da velocidade, e os ferimentos só saram numa estalagem ou com um cirurgião."

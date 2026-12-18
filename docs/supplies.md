@@ -93,7 +93,7 @@ than 2 days left, and a log line warns once at 2 days and once at 0.
     **injuries do not heal outside a settlement** (in a settlement, a night at the inn or the surgeon treats them as
     today).
 - **A Herbalist** (step 22b) makes medicine go twice as far (today they make healing faster: that stays, so the Herbalist
-  is worth more, not less). **A Monk** (the background): the same for injuries? (To decide.)
+  is worth more, not less). **A Monk** (the background): the same for injuries? (Left out in 30d: the owner can ask for it.)
 - **The kinds**: Bandages (10 units, cheap, villages and towns), Herbs and salves (15 units, villages, forest regions),
   Surgeon's chest (30 units, dear, cities and castles).
 

@@ -96,6 +96,12 @@ const LOW_DAYS := 2
 ## A unit of tools mends this many points of worn gear on the road and in camp (twice as many with a Blacksmith).
 const TOOL_POINTS := 10
 
+## Step 30d: a unit of medicine heals this much Health on the road and in camp, or an injury this many days (twice as
+## far with a Herbalist). With none, wounds heal at NO_MEDICINE_PACE and injuries only at an inn or with a surgeon.
+const MEDICINE_HEALTH := 10
+const MEDICINE_INJURY_DAYS := 1
+const NO_MEDICINE_PACE := 0.5
+
 
 ## The share of the fatigue pool a hungry fighter comes to a battle with.
 static func hunger_fatigue(days: int) -> float:

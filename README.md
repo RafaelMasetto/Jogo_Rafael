@@ -458,11 +458,17 @@ or just open `project.godot` in an installed Godot 4.7.
   until step 32's production and trade): the worth times a factor for the kind of settlement (food cheapest in
   villages, tools in towns, medicine in cities) and for the region (food dear in the North and the Desert, cheap in
   the Heartlands; tools cheap in the North; medicine in the West), divided by the standing; selling pays half, by
-  the units left. Healing with medicine (30d) comes next.
+  the units left.
 - **Tools** (step 30c): the daily mending on the road and in camp (*Armor* below) spends them, a unit for every 10
   points mended (twice as many with a **Blacksmith** in the company), the smallest entries first (scrap iron before a
   tool roll). When they do not reach, each piece mends less; with none, nothing mends until the company buys more or
   pays a smith, and the journal says so once (and once when they run out).
+- **Medicine** (step 30d): healing on the road and in camp spends it, a unit for every **10 Health** healed (the
+  company's and an escort's people) and a unit for **each day of an injury** (`Supplies.MEDICINE_HEALTH`,
+  `MEDICINE_INJURY_DAYS`); a **Herbalist** in the company makes it go twice as far (and still heals a quarter faster).
+  With none, **wounds heal at half speed** and **injuries do not heal** on the road: only a night at the inn (which needs
+  no medicine) or the surgeon heals them. The journal says so once when someone is left to heal without it, and when it
+  runs out.
 - **Eating and hunger** (step 30b): each **midnight** everyone eats a unit of food, the company first (in its order),
   then an escort's people: a kind after another, the soonest to spoil first, so a stash of several kinds gives
   **variety** by itself. Those who ate have their mood moved each night by the kinds eaten over the last three nights:
@@ -804,7 +810,7 @@ a tavern in the North looks unlike one in the Desert, and every race has a calli
 | Castle guard | yes | towns, cities | Defense, Resolve | a spear, gambeson, helmet, shield |
 | Free lance | highly | cities | everything; the dearest | a sword, axe or spear, chainmail, helmet, often a shield |
 | Mummer | some | towns, cities | Initiative; **+2 mood each night at camp to everyone less than Content** | a dagger |
-| Herbalist | some | villages | Resolve; **wounds and injuries heal a quarter faster** | a dagger, hood |
+| Herbalist | some | villages | Resolve; **wounds and injuries heal a quarter faster**, medicine goes twice as far | a dagger, hood |
 | Charcoal burner | no | only the Heartlands | Endurance, Health | a woodcutter's axe |
 | Tunnel-digger | some | only the North, and dwarves anywhere | Health, Endurance; **walking on hills costs no fatigue** | a war hammer |
 | Stone-keeper | some | only the West, and elves anywhere | Resolve; **opens choices in folklore events** | a club, hood |
@@ -1493,7 +1499,8 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   divided by the settlement's price factor, like its goods. The treated fighter's mood rises 3. Scars for good are beyond any
   surgeon. **A castle's surgeon** treats only a company **Liked** or better by its house (the owner), at the town price;
   otherwise the window says the house's surgeon is not for hire.
-- Injuries heal over time; **camping** or sleeping at the **inn** counts double.
+- Injuries heal over time; **camping** or sleeping at the **inn** counts double. On the road each day of an injury spends a
+  unit of **medicine** (step 30d); with none, injuries heal only at the inn or the surgeon.
   They show in red on the Company screen, the map panel and the battle sheet, with a tooltip on what they are and where
   they come from.
 
@@ -1759,7 +1766,9 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               (30b: one each, the soonest to spoil first, a kind each, the variety's mood, spoiling,
                               the warnings, a night hungry, no healing, wasting, deserting and starving, the save),
                               tools (30c: a unit for every 10 points mended, the Blacksmith's 20, fewer tools mend
-                              less, none nothing, the journal once, the smallest entries first, a night in camp)
+                              less, none nothing, the journal once, the smallest entries first, a night in camp),
+                              medicine (30d: a unit for 10 Health and a day of an injury, half speed and no injury
+                              healing without it, the inn's healing free, the journal once, the Herbalist's 20)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,

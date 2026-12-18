@@ -158,6 +158,12 @@ const HUNT_UNITS := 6
 const HUNT_MOST := 2
 const FORAGE_UNITS := [2, 4]
 
+## Step 30f-3: a village pays part of a contract in kind, IN_KIND_CHANCE of its offers: IN_KIND_SHARE of the pay, in
+## these kinds by these shares of its worth.
+const IN_KIND_CHANCE := 0.5
+const IN_KIND_SHARE := 1.0 / 3.0
+const IN_KIND := [["grain", 0.6], ["herbs", 0.4]]
+
 ## Step 30f-1: what a won battle leaves of what the enemy carried, by faction: [kind, units for each foe]. The units are
 ## that times the foes, times LOOT_SHARE (the least and the most), whole; the undead and the vermin carry nothing.
 const LOOT := {

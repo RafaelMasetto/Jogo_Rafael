@@ -867,6 +867,8 @@ func _sign_contract(town: Town, index: int, pad: SignaturePad) -> void:
 		ContractTypes.type_name(ContractTypes.type_of(offer)).to_lower(), Game.contract_deed(offer), int(offer.get("reward", 0))], 14, UIStyle.GOLD))
 	if int(offer.get("advance", 0)) > 0:
 		page["col"].add_child(UIStyle.term_text("•  " + tr("A third of the pay at signing: %d gold.") % int(offer["advance"]), 14, UIStyle.GOLD))
+	if offer.get("supplies") is Dictionary and not offer["supplies"].is_empty():  # step 30f-3
+		page["col"].add_child(UIStyle.term_text("•  " + tr("Supplies at signing: %s.") % Supplies.haul_text(offer["supplies"]), 14, UIStyle.GOLD))
 	UIStyle.ink(page["page"])
 	# The seal comes down onto the wax.
 	var wax: Control = seal.get_node("Wax")

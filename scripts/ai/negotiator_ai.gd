@@ -269,14 +269,16 @@ static func round_prompt(line: String, result: Dictionary, d: Dictionary, lang: 
 		_:
 			what = "you are not convinced; your offer stays at {offer}"
 	for t in result.get("granted", []):
-		what += {"advance": ", and you agree to pay a third of it now", "more_days": ", and you give two more days"}.get(t, "")
+		what += {"advance": ", and you agree to pay a third of it now", "more_days": ", and you give two more days",
+			"supplies": ", and you give them food for the road and bandages"}.get(t, "")
 	for t in result.get("refused", []):
 		what += {"advance": ", but you refuse to pay anything before the work is done",
-			"more_days": ", but you refuse to give more time"}.get(t, "")
+			"more_days": ", but you refuse to give more time",
+			"supplies": ", but you refuse to feed them: that is what the pay is for"}.get(t, "")
 	if result.get("lines", []).has("loot"):
 		what += "; the loot is the company's anyway, as always"
 	if result.get("lines", []).has("supplies"):
-		what += "; you have no food or supplies to spare"
+		what += "; the settlement was sacked and you have no food or supplies to spare"
 	return ("O capitão diz: \"%s\"\nO que acontece: %s.\nResponda." if lang == "pt" else "The captain says: \"%s\"\nWhat happens: %s.\nReply.") % [
 		line.left(200), what]
 

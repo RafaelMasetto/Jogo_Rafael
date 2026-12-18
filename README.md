@@ -218,10 +218,14 @@ or just open `project.godot` in an installed Godot 4.7.
   nonsense wear the giver's **patience** (shown in a word); at its end, or after the third round, the talk is over and the
   table stands as it is (a nervous giver pays a threat off, the others take money back). A good argument, or a plain ask
   to a giver who is free with it, grants **a third paid at signing** and **two more days** (never more days against a
-  raid); the loot is the company's anyway and there is no food to spare, and the giver says so. **Accept these terms**
+  raid) and **supplies** (step 30f-3: salt pork for every mouth and every day the contract allows, at most 120, and a
+  roll of bandages, given at signing; a kindly or proud giver grants them to a plain ask, a sacked settlement never);
+  the loot is the company's anyway, and the giver says so. **Accept these terms**
   goes to the signing (the parchment shows them); **Walk away** (`Esc`) keeps the table as it is on the offer, so the
   talk never starts over, and the board and the talk show the terms agreed. The third paid at signing comes off the pay
-  at the end (the journal says how much is left).
+  at the end (the journal says how much is left). **A village pays in kind** (step 30f-3): half its offers (not
+  escorts) pay a third of the pay in grain and herbs worth as much at market price, the gold less by it; the offer
+  says so, and they come with the gold when the work is done.
 - **The negotiator's AI** (step 28d, `NegotiatorAI`, an option: Options, *Negotiator's AI*, off by default). A small model
   on your own PC (Gemma 3 4B, through the NobodyWho plugin) reads your line at the table, with the same kinds of argument
   and terms as the keywords, and **speaks for the giver** in character and in your language. The game still decides
@@ -1836,7 +1840,8 @@ tests/contracts_test.tscn     automated test of contracts (the days allowed, the
                               son and the smith's ore link by link, the reforging, saves) and batch 4's (the new
                               conditions, {toll}, {rival}, {fallen}, the pilgrims, the better weapon, the rival's
                               reputation, losing a trait, the Wild Hunt's rider) and batch 5's (30f-2: supplies carried,
-                              given and lost, the rats, the farmer's cart, the hungry village), and step 28a's contract givers
+                              given and lost, the rats, the farmer's cart, the hungry village; 30f-3: supplies at the table and a
+                              village's pay in kind), and step 28a's contract givers
                               (one for each settlement by its kind, kept, the same for an old save, saved; every
                               talk's text filled in both languages) and their talks (Talk, Accept as offered,
                               Decline and Esc, the closing paying one contract at a time, tooltips), and 28b's
@@ -2183,7 +2188,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `--screenshot`); `skills` opens the company window on the skill tree; `quest` opens the contracts journal;
   `--open-town --open-menu=market` opens the first town's market; `--open-town --open-menu=contract_offer` the
   giver's talk about its board's first offer, `contract_paid` the closing talk (that offer taken and done; step 28a),
-  `contract_sign` the signing with a sample signature on the line, `contract_signed` the same signed and sealed (28b),
+  `contract_sign` the signing with a sample signature on the line, `contract_signed` the same signed and sealed (28b;
+  since 30f-3 with every term granted, the fullest page),
   `contract_table` the negotiation table after one round (28c; with `--negotiator-ai` the model reads and answers it:
   take the screenshot late, `--screenshot-delay=30`);
   `setup` is the new-world screen;

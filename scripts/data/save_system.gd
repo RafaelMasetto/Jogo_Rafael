@@ -103,7 +103,9 @@ extends RefCounted
 ## v52: hunger (step 30b): each fighter's "hungry_days", the campaign's "food_log" (the kinds of food eaten each of the
 ## last nights) and "food_warning"; older saves: everyone fed, no nights remembered.
 ## v53: the company's beasts of burden (step 30e): "beasts" (the mule, the cart); older saves have none.
-const SAVE_VERSION := 53
+## v54: contracts and offers may hold "supplies" (granted at the table, step 30f-3) and "in_kind" (a village's pay
+## in kind); older ones have neither.
+const SAVE_VERSION := 54
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"
@@ -293,6 +295,17 @@ static func clean_offer(d) -> Dictionary:
 			"advance"]:
 		if out.has(key):
 			out[key] = int(out[key])
+	for key in ["supplies", "in_kind"]:  # step 30f-3: supplies at signing, pay in kind (version 54)
+		if out.has(key):
+			var goods := {}
+			if out[key] is Dictionary:
+				for id in out[key]:
+					if Supplies.is_kind(str(id)) and int(out[key][id]) > 0:
+						goods[str(id)] = int(out[key][id])
+			if goods.is_empty():
+				out.erase(key)
+			else:
+				out[key] = goods
 	if out.has("deal"):  # step 28c: an offer's talk at the table
 		out["deal"] = Deal.clean(out["deal"])
 		if out["deal"].is_empty():

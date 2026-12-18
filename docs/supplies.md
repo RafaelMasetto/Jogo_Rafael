@@ -124,9 +124,11 @@ than 2 days left, and a log line warns once at 2 days and once at 0.
   2026-12-18), which will change it (and the spoiling, the prices, the march).
 - **Events** (30f-2): some of the fifty-two events pay in supplies; new events about them: a farmer's cart to buy cheap, a
   smuggler's medicine, a spoiled sack, rats in the grain, a starving village begging for food.
-- **The negotiation table** (step 28c already reads "supplies"): the giver adds a supply grant to the contract (food for
+- **The negotiation table** (30f-3: salt pork for every mouth and day, at most 120, and bandages; kindly and proud
+  givers grant it to a plain ask, a sacked settlement never; step 28c already read "supplies"): the giver adds a supply grant to the contract (food for
   the march, or medicine), given at signing.
-- **Contracts that pay in supplies**: a village with no gold pays a hunt in grain and herbs (an option to decide).
+- **Contracts that pay in supplies** (30f-3): half a village's offers, escorts aside, pay a third in grain and herbs
+  worth as much at market price.
 
 ## The windows
 

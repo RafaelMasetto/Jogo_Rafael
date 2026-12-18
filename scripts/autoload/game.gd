@@ -1790,6 +1790,10 @@ func accept_contract(town: Town, index := 0, signature: Array = []) -> bool:
 	if int(c.get("advance", 0)) > 0:
 		gold += int(c["advance"])
 		add_log("[color=#e0b060]%s[/color]" % tr("A third of the pay at signing: %d gold.") % int(c["advance"]))
+	if c.get("supplies") is Dictionary and not c["supplies"].is_empty():  # step 30f-3: granted at the table
+		for id in c["supplies"]:
+			gain_supply(str(id), int(c["supplies"][id]))
+		add_log("[color=#e0b060]%s[/color]" % tr("Supplies at signing: %s.") % Supplies.haul_text(c["supplies"]))
 	return true
 
 
@@ -1800,10 +1804,10 @@ static func pay_due(c: Dictionary) -> int:
 
 ## Step 28c: what the table needs to know about an offer: its kind, whether the target is strong (its rumoured strength
 ## 2 or more, or a lair or a bounty), and the company's Glory tier.
-func deal_context(offer: Dictionary) -> Dictionary:
+func deal_context(offer: Dictionary, town: Town = null) -> Dictionary:
 	var type := ContractTypes.type_of(offer)
 	var strong := int(offer.get("est_tier", offer.get("tier", 1))) >= 2 or type == "lair" or type == "bounty"
-	return {"type": type, "danger": strong, "glory_tier": Glory.tier(glory)}
+	return {"type": type, "danger": strong, "glory_tier": Glory.tier(glory), "sacked": town != null and town.is_sacked(day())}
 
 
 ## Step 28c: one round at the table about the offer at "index": the line is read (the keyword labeller, Deal.label) and
@@ -1816,7 +1820,7 @@ func negotiate(town: Town, index: int, line: String) -> Dictionary:
 	var d := Deal.of(offer, g, town_reputation(town))
 	if d.get("over", false):
 		return {}
-	return Deal.play(d, Deal.label(line, int(d["base"])), g, deal_context(offer), line)
+	return Deal.play(d, Deal.label(line, int(d["base"])), g, deal_context(offer, town), line)
 
 
 ## Step 28d: a round with the negotiator's AI, when it is on: the model reads the line (else the keyword labeller), the
@@ -1843,7 +1847,7 @@ func negotiate_with_ai(town: Town, index: int, line: String) -> Dictionary:
 	# The offer may be gone if the board changed while waiting (it cannot on the map, but be safe).
 	if index >= town.contract_offers.size() or town.contract_offers[index] != offer:
 		return {}
-	var result := Deal.play(d, labels, g, deal_context(offer), line)
+	var result := Deal.play(d, labels, g, deal_context(offer, town), line)
 	result["ai_read"] = read_by_ai
 	var said := ""
 	if ai != null and ai.in_use() and ai.state == "ready":
@@ -1877,6 +1881,10 @@ func claim_contract(town: Town, contract_id: int) -> int:
 			add_log("[color=#e0b060]%s[/color]" % tr("The captives are home with their kin. Contract reward received: %d gold.") % pay)
 		_:
 			add_log("[color=#e0b060]%s[/color]" % tr("Contract reward received: %d gold.") % pay)
+	if c.get("in_kind") is Dictionary and not c["in_kind"].is_empty():  # step 30f-3: a village pays part in kind
+		for id in c["in_kind"]:
+			gain_supply(str(id), int(c["in_kind"][id]))
+		add_log("[color=#e0b060]%s[/color]" % tr("Paid in kind: %s.") % Supplies.haul_text(c["in_kind"]))
 	contracts.erase(c)
 	_reputation_for_contract(c, town)
 	add_glory(Glory.CONTRACT + Glory.CONTRACT_PER_TIER * int(c.get("tier", 1)) + (Glory.BOUNTY if ContractTypes.type_of(c) == "bounty" else 0))
@@ -2775,6 +2783,7 @@ func _refresh_contract_offers(town: Town) -> void:
 		taken["r%d" % town.id] = true
 		on_board["defense"] = true
 		town.contract_offers.append(_make_defense_offer(town))
+		pay_in_kind(town, town.contract_offers[-1], rng.randf())  # step 30f-3
 	candidates.sort_custom(func(a, b): return a["dist"] < b["dist"])
 	while town.contract_offers.size() < want:
 		var pick: Dictionary = {}
@@ -2799,6 +2808,7 @@ func _refresh_contract_offers(town: Town) -> void:
 			town.contract_offers.append(_make_escort_offer(town, pick["dest"], pick["type"]))
 		else:
 			town.contract_offers.append(_make_offer(town, pick.get("party"), pick["type"], pick.get("lair")))
+		pay_in_kind(town, town.contract_offers[-1], rng.randf())  # step 30f-3
 
 
 ## How many offers a board wants: Town.offer_count(), one more where the company is Trusted or better,
@@ -2877,6 +2887,25 @@ func _make_offer(town: Town, party: EnemyParty, type := "warband", lair: Lair = 
 	return offer
 
 
+## Step 30f-3: a village short of gold pays part of a contract in kind (Supplies.IN_KIND_CHANCE, by the "roll" 0-1): a
+## share of the pay (IN_KIND_SHARE) in grain and herbs worth as much at their market price, the gold less by it. Never
+## an escort (the client pays) nor elsewhere than a village.
+func pay_in_kind(town: Town, offer: Dictionary, roll: float) -> void:
+	if town.kind != "village" or ContractTypes.is_escort(offer) or offer.has("in_kind") or roll >= Supplies.IN_KIND_CHANCE:
+		return
+	var cut := roundi(int(offer.get("reward", 0)) * Supplies.IN_KIND_SHARE)
+	var goods := {}
+	for pair in Supplies.IN_KIND:
+		var k := Supplies.kind(str(pair[0]))
+		var units := roundi(cut * float(pair[1]) / float(k["price"]) * int(k["units"]))
+		if units > 0:
+			goods[str(pair[0])] = units
+	if goods.is_empty():
+		return
+	offer["in_kind"] = goods
+	offer["reward"] = int(offer["reward"]) - cut
+
+
 ## An offer on a settlement's contract board, in the current language.
 ## (Saves before version 8 only have the text written when the offer was made.)
 func contract_offer_text(town: Town, offer: Dictionary) -> String:
@@ -2925,6 +2954,8 @@ func contract_offer_text(town: Town, offer: Dictionary) -> String:
 			text = tr("%s of %s pays %d gold to deal with %s (%s), last seen some %d leagues to the %s.") % [
 				giver, town.display_name, reward, name, est, leagues, where]
 	var days := int(offer.get("days", contract_days(leagues)))
+	if offer.get("in_kind") is Dictionary and not offer["in_kind"].is_empty():  # step 30f-3
+		text += " " + tr("On top of the gold, the village pays in kind: %s.") % Supplies.haul_text(offer["in_kind"])
 	return "%s %s" % [text, tr("The company would have %d days to do it.") % days]
 
 

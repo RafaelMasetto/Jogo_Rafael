@@ -14,8 +14,8 @@ extends RefCounted
 
 ## The kinds of argument the reader finds in a line.
 const TAGS := ["danger", "record", "flattery", "threat", "insult", "absurd", "sympathy", "plea"]
-## What a line may ask for. Only "more_pay", "advance" and "more_days" can be granted; the loot is the company's anyway
-## and there are no supplies to give (the giver says so).
+## What a line may ask for. "more_pay", "advance", "more_days" and (step 30f-3) "supplies" can be granted; the loot is
+## the company's anyway (the giver says so).
 const TERMS := ["more_pay", "advance", "more_days", "keep_loot", "supplies"]
 
 ## Rounds in a talk (perks and traits may give more later).
@@ -30,6 +30,11 @@ const FLOOR_SHARE := 0.8
 const ADVANCE_SHARE := 1.0 / 3.0
 ## More days: this many.
 const EXTRA_DAYS := 2
+## Step 30f-3: supplies granted at the table: SUPPLY_FOOD of food for each mouth and each day the contract allows (at
+## most SUPPLY_FOOD_MOST units), and a roll of bandages, given at signing.
+const SUPPLY_FOOD := "salt_pork"
+const SUPPLY_FOOD_MOST := 120
+const SUPPLY_MEDICINE := "bandages"
 ## A standing of Liked or better (Reputation) gives a giver this much more room.
 const LIKED_ROOM := 0.1
 ## A sum asked for more than this many times the first offer is absurd.
@@ -42,7 +47,7 @@ const ABSURD_FACTOR := 3.0
 const PERSONALITY := {
 	"stingy": {"room": 0.15, "patience": 3, "terms": [],
 		"tags": {"danger": 1, "record": 1, "flattery": 0, "threat": -2, "insult": -2, "absurd": 0, "sympathy": 0, "plea": 0}},
-	"proud": {"room": 0.25, "patience": 2, "terms": ["more_days"],
+	"proud": {"room": 0.25, "patience": 2, "terms": ["more_days", "supplies"],
 		"tags": {"danger": 1, "record": 0, "flattery": 2, "threat": -2, "insult": -2, "absurd": 0, "sympathy": 1, "plea": 0}},
 	"nervous": {"room": 0.3, "patience": 4, "terms": ["advance", "more_days"],
 		"tags": {"danger": 2, "record": 1, "flattery": 1, "threat": 1, "insult": -1, "absurd": 0, "sympathy": 1, "plea": 1}},
@@ -50,7 +55,7 @@ const PERSONALITY := {
 		"tags": {"danger": 2, "record": 1, "flattery": 1, "threat": -1, "insult": -1, "absurd": 0, "sympathy": 2, "plea": 1}},
 	"cunning": {"room": 0.25, "patience": 4, "terms": ["more_days"],
 		"tags": {"danger": 1, "record": 2, "flattery": 0, "threat": -2, "insult": -1, "absurd": 0, "sympathy": 0, "plea": 0}},
-	"kindly": {"room": 0.3, "patience": 4, "terms": ["advance", "more_days"],
+	"kindly": {"room": 0.3, "patience": 4, "terms": ["advance", "more_days", "supplies"],
 		"tags": {"danger": 1, "record": 1, "flattery": 1, "threat": -2, "insult": -2, "absurd": 0, "sympathy": 2, "plea": 2}},
 }
 ## What wears patience down, and by how much.
@@ -150,6 +155,8 @@ const REPLIES := {
 	"raid_days": "\"More days? The raiders won't wait for you, and neither can I.\"",
 	"loot": "\"Whatever they carry is yours, as it always is. That's no favour of mine.\"",
 	"supplies": "\"We've no food to spare. Buy it in the market like everyone else.\"",
+	"grant_supplies": "\"Food for the road, then, and bandages. Nobody will say we sent you out hungry.\"",
+	"refuse_supplies": "\"Feed yourselves. That's what the pay is for.\"",
 }
 ## The opening of the table: what the giver says as the bags go down.
 const OPENS := "{giver} sets the money on the table, bag by bag, and folds {g:his|her} hands. \"Well, captain? Make your case.\""
@@ -205,7 +212,15 @@ static func applied(offer: Dictionary) -> Dictionary:
 		out["days"] = int(out.get("days", Game.contract_days(int(out.get("leagues", 3))))) + EXTRA_DAYS
 	if d.get("terms", []).has("advance"):
 		out["advance"] = roundi(int(out["reward"]) * ADVANCE_SHARE)
+	if d.get("terms", []).has("supplies"):
+		out["supplies"] = supply_grant(int(out.get("days", Game.contract_days(int(out.get("leagues", 3))))))
 	return out
+
+
+## Step 30f-3: the supplies granted at the table, for a contract of so many days: {kind: units}.
+static func supply_grant(days: int) -> Dictionary:
+	var food := mini(SUPPLY_FOOD_MOST, Game.mouths() * maxi(1, days))
+	return {SUPPLY_FOOD: food, SUPPLY_MEDICINE: int(Supplies.kind(SUPPLY_MEDICINE)["units"])}
 
 
 ## Has the talk changed anything yet?
@@ -310,24 +325,26 @@ static func play(d: Dictionary, labels: Dictionary, g: Dictionary, ctx: Dictiona
 		result["key"] = "empty"
 	# The terms asked for.
 	var free: Array = p["terms"]
-	for t in ["advance", "more_days"]:
+	for t in ["advance", "more_days", "supplies"]:
 		if not terms.has(t) or d["terms"].has(t):
 			continue
 		if t == "more_days" and str(ctx.get("type", "")) == "defense":
 			result["refused"].append(t)
 			result["lines"].append("raid_days")
 			continue
+		if t == "supplies" and ctx.get("sacked", false):  # step 30f-3: a sacked settlement has no food to give
+			result["refused"].append(t)
+			result["lines"].append("supplies")
+			continue
 		if score > 0 or (score == 0 and free.has(t)):
 			d["terms"].append(t)
 			result["granted"].append(t)
-			result["lines"].append("grant_advance" if t == "advance" else "grant_days")
+			result["lines"].append({"advance": "grant_advance", "more_days": "grant_days", "supplies": "grant_supplies"}[t])
 		else:
 			result["refused"].append(t)
-			result["lines"].append("refuse_advance" if t == "advance" else "refuse_days")
+			result["lines"].append({"advance": "refuse_advance", "more_days": "refuse_days", "supplies": "refuse_supplies"}[t])
 	if terms.has("keep_loot"):
 		result["lines"].append("loot")
-	if terms.has("supplies"):
-		result["lines"].append("supplies")
 	d["patience"] = int(d["patience"]) - cost
 	if int(d["patience"]) <= 0:
 		d["over"] = true
@@ -370,6 +387,8 @@ static func terms_lines(d: Dictionary) -> Array:
 		out.append(Loc.t("A third of the pay at signing: %d gold") % roundi(int(d.get("offer", 0)) * ADVANCE_SHARE))
 	if d.get("terms", []).has("more_days"):
 		out.append(Loc.t("%d more days to do it") % EXTRA_DAYS)
+	if d.get("terms", []).has("supplies"):
+		out.append(Loc.t("Food for the march and a roll of bandages at signing"))
 	return out
 
 

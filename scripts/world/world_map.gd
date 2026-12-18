@@ -139,6 +139,9 @@ func _ready() -> void:
 		elif Game.open_menu == "contract_sign" or Game.open_menu == "contract_signed":  # step 28b: the signing
 			var signed := Game.open_menu == "contract_signed"
 			Game.open_menu = ""
+			if not town.contract_offers.is_empty():  # step 30f-3: every term granted, the fullest page
+				var d := Deal.of(town.contract_offers[0], Givers.of(town), Game.town_reputation(town))
+				d["terms"] = ["advance", "more_days", "supplies"]
 			hud.show_contract_signing(town, 0)
 			var pad: SignaturePad = hud.find_child("SignaturePad", true, false)
 			if pad != null:

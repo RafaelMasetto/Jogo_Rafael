@@ -64,6 +64,7 @@ func _ready() -> void:
 	_test_chains()
 	_test_batch4()
 	_test_supply_events()  # step 30f-2
+	_test_supply_contracts()  # step 30f-3
 	_test_tooltip_audit()
 	_test_look()
 	_test_givers()
@@ -939,6 +940,63 @@ func _test_chains() -> void:
 ## better weapon, skipping the settlement, the beaten faction's fight) and the Wild Hunt's rider coming back.
 ## Step 30f-2: the events and supplies: the "supply" condition, the "supply" and "lose_supply" effects, the five new
 ## events and the old ones that now pay in supplies.
+## Step 30f-3: supplies granted at the table, given at signing; a village's pay in kind, collected with the gold; saved.
+func _test_supply_contracts() -> void:
+	var town := _start(1540)
+	Game.contracts = []
+	var village: Town = null
+	for t in Game.world.towns:
+		if t.kind == "village":
+			village = t
+			break
+	var offer := {"type": "hunt", "reward": 300}
+	if village != null:
+		Game.pay_in_kind(village, offer, 0.9)
+		_check(not offer.has("in_kind") and offer["reward"] == 300, "a village pays all in gold half the time")
+		Game.pay_in_kind(village, offer, 0.1)
+		_check(offer.has("in_kind") and offer["reward"] == 200 and int(offer["in_kind"].get("grain", 0)) > 0 and int(offer["in_kind"].get("herbs", 0)) > 0,
+			"and the rest a third in grain and herbs (%s)" % str(offer))
+		var shown: Dictionary = town.contract_offers[0].duplicate()
+		shown["in_kind"] = offer["in_kind"]
+		_check(Game.contract_offer_text(town, shown).contains("pays in kind"), "the offer says so")
+	var big := {"type": "hunt", "reward": 300}
+	Game.pay_in_kind(Game.world.towns.filter(func(t): return t.kind != "village")[0], big, 0.0)
+	_check(not big.has("in_kind"), "only villages pay in kind")
+	var escort := {"type": "caravan", "reward": 300}
+	if village != null:
+		Game.pay_in_kind(village, escort, 0.0)
+		_check(not escort.has("in_kind"), "never an escort")
+	# Supplies at the table, given at signing.
+	var index := -1
+	for i in town.contract_offers.size():
+		if Game.accept_refusal(town.contract_offers[i]) == "" and not ContractTypes.is_escort(town.contract_offers[i]):
+			index = i
+			break
+	_check(index >= 0, "an offer to sign")
+	if index >= 0:
+		var o: Dictionary = town.contract_offers[index]
+		var d := Deal.of(o, Givers.of(town), Game.town_reputation(town))
+		d["terms"].append("supplies")
+		Game.supplies = []
+		_check(Game.accept_contract(town, index), "signed")
+		var c: Dictionary = Game.contracts[-1]
+		_check(c.has("supplies") and Game.supply_units("salt_pork") == int(c["supplies"]["salt_pork"]) and Game.supply_units("bandages") == 10
+			and _logged("Supplies at signing"), "the supplies granted come at signing (%s)" % str(c.get("supplies")))
+		var back := SaveSystem.clean_offer(JSON.parse_string(JSON.stringify(c)))
+		_check(back["supplies"] == c["supplies"], "and are kept in the save")
+		# Paid in kind when the work is done.
+		c["done"] = true
+		c["in_kind"] = {"grain": 30, "herbs": 15}
+		Game.supplies = []
+		_check(Game.claim_contract(Game.contract_town(c), int(c["id"])) > 0 and Game.supply_units("grain") == 30 and Game.supply_units("herbs") == 15
+			and _logged("Paid in kind"), "a village's pay in kind comes with the gold")
+	_feed()
+
+
+func _logged(text: String) -> bool:
+	return Game.log_lines.any(func(l): return str(l).contains(text))
+
+
 func _test_supply_events() -> void:
 	var town := _start(1530)
 	var dice := RandomNumberGenerator.new()
@@ -1784,7 +1842,10 @@ func _test_type_boards() -> void:
 					fits_ok = false
 				var tier := int(o["tier"])
 				var info: Dictionary = ContractTypes.TYPES[type]
-				if int(o["reward"]) != int(round(((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * Glory.pay_factor(Game.glory))):
+				var pay := int(round(((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * Glory.pay_factor(Game.glory)))
+				if o.has("in_kind"):  # step 30f-3: a village pays a third of it in kind
+					pay -= roundi(pay * Supplies.IN_KIND_SHARE)
+				if int(o["reward"]) != pay:
 					pay_ok = false
 				match type:
 					"bounty":
@@ -3195,7 +3256,20 @@ func _test_deal_rules() -> void:
 	_check(r["change"] > 0 and d["patience"] == 2, "a nervous giver pays a threat off, but it wears patience (%s)" % str(d))
 	_check(r["refused"] == ["more_days"] and r["lines"].has("raid_days"), "more days are never granted against a raid")
 	r = Deal.play(d, {"tags": [], "terms": ["keep_loot", "supplies"]}, nervous, danger)
-	_check(r["lines"].has("loot") and r["lines"].has("supplies") and r["granted"].is_empty(), "the loot and supplies get an answer, nothing more")
+	_check(r["lines"].has("loot") and r["lines"].has("refuse_supplies") and r["granted"].is_empty(), "the loot gets an answer; a nervous giver feeds nobody for a plain ask")
+	# Step 30f-3: supplies at the table: a kindly giver grants them to a plain ask, nobody in a sacked settlement.
+	d = Deal.start(offer, kindly, 0)
+	r = Deal.play(d, {"tags": [], "terms": ["supplies"]}, kindly, danger)
+	_check(r["granted"] == ["supplies"] and r["lines"].has("grant_supplies"), "a kindly giver grants supplies to a plain ask")
+	var sacked := danger.duplicate()
+	sacked["sacked"] = true
+	_check(Deal.play(Deal.start(offer, kindly, 0), {"tags": ["danger"], "terms": ["supplies"]}, kindly, sacked)["lines"].has("supplies"), "a sacked settlement has none to give")
+	var grant := Deal.supply_grant(5)
+	_check(int(grant[Deal.SUPPLY_FOOD]) == mini(Deal.SUPPLY_FOOD_MOST, Game.mouths() * 5) and int(grant[Deal.SUPPLY_MEDICINE]) == 10,
+		"the grant: food for every mouth and day, and a roll of bandages (%s)" % str(grant))
+	offer["deal"] = d
+	_check(Deal.applied(offer).has("supplies") and Deal.terms_lines(d).has("Food for the march and a roll of bandages at signing"), "it goes into the contract")
+	offer.erase("deal")
 	_check(Deal.play(Deal.start(offer, nervous, 0), {"tags": ["absurd"], "terms": ["more_pay"]}, nervous, danger)["key"] == "absurd", "nonsense gets its answer")
 	_check(Deal.play(Deal.start(offer, nervous, 0), {"tags": [], "terms": []}, nervous, danger)["key"] == "empty", "saying nothing gets its answer")
 	# What the deal does to the offer.

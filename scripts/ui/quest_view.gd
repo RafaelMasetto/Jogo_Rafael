@@ -148,6 +148,10 @@ func _build_contract(into: VBoxContainer, c: Dictionary) -> void:
 	var advance := int(c.get("advance", 0))
 	if advance > 0:  # step 28c: a third was paid at signing
 		reward_tip += "\n" + tr("Negotiated: %d gold of it was paid at signing; %d gold is left to collect.") % [advance, Game.pay_due(c)]
+	if c.get("in_kind") is Dictionary and not c["in_kind"].is_empty():  # step 30f-3
+		reward_tip += "\n" + tr("On top of the gold, the village pays in kind: %s.") % Supplies.haul_text(c["in_kind"])
+	if c.get("supplies") is Dictionary and not c["supplies"].is_empty():
+		reward_tip += "\n" + tr("Supplies at signing: %s.") % Supplies.haul_text(c["supplies"])
 	terms.add_child(_term(tr("Reward"), tr("%d gold") % int(c.get("reward", 0)), UIStyle.GOLD,
 		tr("%d paid at signing") % advance if advance > 0 else "", reward_tip))
 	var days_left := Game.contract_days_left(c)

@@ -13866,3 +13866,22 @@ msgstr "Temos os nossos para alimentar."
 
 msgid "The reeve nods as though she expected nothing else. The children watch the company all the way out of the village."
 msgstr "A capataz acena como se não esperasse outra coisa. As crianças acompanham a companhia com os olhos até ela sair da aldeia."
+
+# Step 30f-3: supplies at the table, pay in kind
+msgid "\"Food for the road, then, and bandages. Nobody will say we sent you out hungry.\""
+msgstr "\"Comida para a estrada, então, e ataduras. Ninguém vai dizer que mandamos vocês com fome.\""
+
+msgid "\"Feed yourselves. That's what the pay is for.\""
+msgstr "\"Alimentem-se vocês mesmos. É para isso que serve o pagamento.\""
+
+msgid "Food for the march and a roll of bandages at signing"
+msgstr "Comida para a marcha e um rolo de ataduras na assinatura"
+
+msgid "Supplies at signing: %s."
+msgstr "Suprimentos na assinatura: %s."
+
+msgid "Paid in kind: %s."
+msgstr "Pago em espécie: %s."
+
+msgid "On top of the gold, the village pays in kind: %s."
+msgstr "Além do ouro, a aldeia paga em espécie: %s."

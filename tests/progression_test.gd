@@ -1205,8 +1205,24 @@ func _test_art() -> void:
 			continue
 		if not baked_clips.has(Paperdoll.twelve_clip(_armed("" if weapon == "no_weapon" else weapon))):
 			unbaked.append(weapon)
-	_check(unbaked.is_empty() and sheets_12.size() == 27 and baked_clips.has("die"),
-		"every weapon's 12-frame clip has a sheet to be painted on (27 sheets, the death too) %s" % str(unbaked))
+	_check(unbaked.is_empty() and sheets_12.size() == 35 and baked_clips.has("die"),
+		"every weapon's 12-frame clip has a sheet to be painted on (35 sheets, the death too) %s" % str(unbaked))
+	# The big weapons' sheets hold one clip each, in tall cells (2026-12-18), their folder named for it.
+	var one_clip := []
+	for folder in sheets_12:
+		if (sheets_12[folder] as Array).size() == 1:
+			one_clip.append(folder)
+			if sheets_12[folder][0] != folder:
+				one_clip.append("(misnamed)")
+	_check(one_clip.size() == 17 and one_clip.has("greatsword_slash") and one_clip.has("maul_bash") and one_clip.has("pole_hook")
+		and not one_clip.has("(misnamed)"), "the greatswords, great axes, mauls, spears and polearms paint one move a sheet %s" % str(one_clip))
+	# A clip painted with room above (its "above") is stacked that much higher, into the frame's margin.
+	var frame := Image.create(10 + Paperdoll.MARGIN * 2, 10 + Paperdoll.MARGIN * 2, false, Image.FORMAT_RGBA8)
+	var dot := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+	dot.set_pixel(0, 0, Color.WHITE)
+	Paperdoll._stack(frame, dot, 32)
+	_check(frame.get_used_rect().position == Vector2i(Paperdoll.MARGIN, Paperdoll.MARGIN - 32),
+		"a big weapon's clip is drawn up into the frame's margin, the figure where it always is")
 	_check(Paperdoll.DEATH_CLIPS == ["die", "death"], "the death tries the 12-frame fall first")
 	var sheet_c: Array = (load("res://tools/import_figure_actions.gd").get_script_constant_map()["SHEETS"] as Dictionary)["c"]
 	_check(sheet_c.has("attack_thrust_two") and sheet_c.has("attack_thrust_over") and sheet_c.size() == 5,

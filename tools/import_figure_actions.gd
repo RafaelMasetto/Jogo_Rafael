@@ -40,21 +40,28 @@ const SHEETS := {
 }
 ## The 12-frame sheets (2026-12-17, art_source/gemini/figures_12frame_plan.md): in <set>/12/<folder>/, 6 by 4 cells, two
 ## clips of 12 frames each (rows 1-2 and rows 3-4, read like a book). "" is a half not painted (yet).
+## The big weapons' sheets hold ONE clip (the owner, 2026-12-18: a greatsword held up had no room in a cell four fifths
+## figure): 6 by 2 cells, the figure small in the lower half of each, its folder named for its clip; their clips keep
+## ABOVE_12 more pixels over the set's canvas for the blade (anims.json "above"), the room the battle's MARGIN gives.
 const SHEETS_12 := {
 	"swords": ["sword_slash", "sword_parry"], "swords2": ["sword_riposte", "sword_feint"],
-	"greatswords": ["greatsword_slash", "greatsword_headsman"], "greatswords2": ["greatsword_parry", "greatsword_riposte"],
+	"greatsword_slash": ["greatsword_slash"], "greatsword_headsman": ["greatsword_headsman"],
+	"greatsword_parry": ["greatsword_parry"], "greatsword_riposte": ["greatsword_riposte"],
 	"axes": ["axe_chop", "axe_hook"], "axes2": ["axe_kindling", ""],
-	"greataxes": ["greataxe_strike", "greataxe_roundhouse"], "greataxes2": ["greataxe_kindling", ""],
+	"greataxe_strike": ["greataxe_strike"], "greataxe_roundhouse": ["greataxe_roundhouse"],
+	"greataxe_kindling": ["greataxe_kindling"],
 	"maces": ["mace_bash", "mace_daze"], "maces2": ["mace_nerve", ""],
-	"flail": ["flail_bash", "flail_daze"], "mauls": ["maul_bash", "maul_daze"],
+	"flail": ["flail_bash", "flail_daze"], "maul_bash": ["maul_bash"], "maul_daze": ["maul_daze"],
 	"daggers": ["dagger_stab", "dagger_gap"], "daggers2": ["dagger_kindness", "sickle_stab"],
-	"spears": ["spear_thrust", "spear_thrust_two"], "spears2": ["spear_brace", "spear_sweep"],
-	"spears3": ["spear_stake", "spear_stake_two"], "polearms": ["pole_cut", "pole_hook"],
+	"spear_thrust": ["spear_thrust"], "spear_thrust_two": ["spear_thrust_two"], "spear_brace": ["spear_brace"],
+	"spear_sweep": ["spear_sweep"], "spear_stake": ["spear_stake"], "spear_stake_two": ["spear_stake_two"],
+	"pole_cut": ["pole_cut"], "pole_hook": ["pole_hook"],
 	"bows": ["bow_shoot", "bow_rain"], "crossbows": ["crossbow_shoot", "crossbow_reload"],
 	"throws": ["throw_over", "throw_flick"], "shield": ["shield_wall", "shield_bash"], "body": ["die", "punch"],
 	"freehand": ["collar", "dirt"], "tricks": ["net", "snare"], "voice": ["war_cry", "horn"], "care": ["bind", "call_out"],
 }
 const FRAMES_12 := 12
+const ABOVE_12 := 32
 ## A 12-frame clip's frame time: half a 6-frame clip's, so a move lasts the same; heavier moves and stances slower.
 const TIME_12 := 0.035
 const TIME_12_BY_CLIP := {"greatsword_slash": 0.045, "greatsword_headsman": 0.05, "greataxe_strike": 0.045,
@@ -110,10 +117,11 @@ const ROW_SHARE_HELD := 0.5
 const EMPTY_FRAME_SHARE := 0.25
 
 
-## The grid of the sheet being baked (6 by 5 for sheets A, B and C, 6 by 4 for the 12-frame ones) and its frames a clip.
+## The grid of the sheet being baked (6 by 5 for sheets A, B and C, 6 by 4 for the 12-frame ones, 6 by 2 for a one-clip one) and its frames a clip.
 var _cols := COLS
 var _rows := ROWS
 var _per_clip := COLS
+var _above := 0  # a one-clip 12-frame sheet: the pixels its clips keep over the set's canvas (ABOVE_12)
 var _pilot_out := ""  # pilot=DIR: where the mannequin pilot's strips go
 
 
@@ -153,8 +161,9 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	var twelve := sheet.begins_with("12/")
 	var clips: Array = SHEETS_12[sheet.trim_prefix("12/")] if twelve else SHEETS[sheet]
 	_cols = COLS
-	_rows = 4 if twelve else ROWS
+	_rows = clips.size() * 2 if twelve else ROWS
 	_per_clip = FRAMES_12 if twelve else COLS
+	_above = ABOVE_12 if twelve and clips.size() == 1 else 0
 	var src := ProjectSettings.globalize_path(SOURCE).path_join(set_id).path_join(sheet)
 	var set_dir := ProjectSettings.globalize_path(OUT).path_join(set_id)
 	var rest := _load(set_dir.path_join("bare.png"))
@@ -234,7 +243,8 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		var bodies: Array = []
 		# A weapon sheet is played in one row, so a long blade may be painted on past its row's top, over the white of
 		# the row above (the owner, 2026-12-17): its frames are cut taller, with what crosses the edge joined on.
-		var reach: Array = _overhangs(layer, cell) if held else []
+		# (A one-clip sheet's tall cells leave the blade room in its own cell: nothing to follow.)
+		var reach: Array = _overhangs(layer, cell) if held and _above == 0 else []
 		for k in _cols * _rows:
 			if reach.is_empty():
 				cells.append(layer.get_region(_cell_rect(k, cell)))
@@ -260,6 +270,8 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 			entry["hold"] = HOLD.get(clips[r], HOLD_12.get(clips[r], 0))
 		if twelve:
 			entry["twelve"] = true
+		if _above > 0:
+			entry["above"] = _above
 		manifest[clips[r]] = entry
 	var out := FileAccess.open(path, FileAccess.WRITE)
 	out.store_string(JSON.stringify(manifest, "\t", false) + "\n")
@@ -277,15 +289,18 @@ func _write(set_dir: String, clips: Array, name: String, cells: Array, bodies: A
 	var set_id := set_dir.get_file()
 	for r in clips.size():
 		var keep: Array = _kept(set_id, clips[r])
-		var strip := Image.create(size.x * keep.size(), size.y, false, Image.FORMAT_RGBA8)
+		# A one-clip sheet's frames are taller by _above, all of it over the set's canvas: the figure where it always is.
+		var tall := Vector2i(size.x, size.y + _above)
+		var raised := Rect2i(stand.position + Vector2i(0, _above), stand.size)
+		var strip := Image.create(tall.x * keep.size(), tall.y, false, Image.FORMAT_RGBA8)
 		var pixels := 0
 		var per_frame: Array = []
 		for i in keep.size():
 			var k: int = r * _per_clip + int(keep[i])
-			var frame := _place(cells[k], bodies[k], anchors[k], scale, size, stand)
+			var frame := _place(cells[k], bodies[k], anchors[k], scale, tall, raised)
 			per_frame.append(_count(frame))
 			pixels += per_frame[-1]
-			strip.blit_rect(frame, Rect2i(Vector2i.ZERO, size), Vector2i(size.x * i, 0))
+			strip.blit_rect(frame, Rect2i(Vector2i.ZERO, tall), Vector2i(tall.x * i, 0))
 		strips.append(strip)
 		frames_of.append(per_frame)
 		counts.append(pixels * _per_clip / maxi(1, keep.size()))  # per frame, as if all: a row cut to fewer frames still weighs the same

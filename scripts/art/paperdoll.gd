@@ -403,6 +403,9 @@ static func _action_frames(c: Combatant, set_id: String, info: Dictionary, clip:
 		if not ResourceLoader.exists("%s%s/anim/%s/%s.png" % [DIR, set_id, clip, part[0]]):
 			return []
 	var size := Vector2i(int(info["canvas"][0]), int(info["canvas"][1])) + Vector2i(MARGIN, MARGIN) * 2
+	# A big weapon's clip (a one-clip 12-frame sheet, 2026-12-18) is drawn taller, the extra all above the set's canvas,
+	# for the blade held high: it goes up into the MARGIN, the figure where it always is.
+	var above := mini(MARGIN, int(animations_of(set_id).get(clip, {}).get("above", 0)))
 	var frames: Array = []
 	for i in count:
 		var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
@@ -415,7 +418,7 @@ static func _action_frames(c: Combatant, set_id: String, info: Dictionary, clip:
 				# Crests and ponytails would poke through the top of a hood or helmet.
 				layer = layer.duplicate()
 				layer.fill_rect(Rect2i(0, 0, layer.get_width(), head.get_used_rect().position.y + 1), Color(0, 0, 0, 0))
-			_stack(img, layer)
+			_stack(img, layer, above)
 		frames.append(img)
 	return frames
 
@@ -772,9 +775,9 @@ static func _layer(set_id: String, layer: String, tint: String, anim := "", fram
 	return _images[key]
 
 
-static func _stack(img: Image, layer: Image) -> void:
+static func _stack(img: Image, layer: Image, above := 0) -> void:
 	if layer != null:
-		img.blend_rect(layer, Rect2i(Vector2i.ZERO, layer.get_size()), Vector2i(MARGIN, MARGIN))
+		img.blend_rect(layer, Rect2i(Vector2i.ZERO, layer.get_size()), Vector2i(MARGIN, MARGIN - above))
 
 
 ## Recolours a layer, keeping its shading and its dark outline:

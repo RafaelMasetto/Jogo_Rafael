@@ -68,7 +68,7 @@ the rest are moves for actions to come (each one a game design choice first: wha
 ## The sheets, by weapon kind
 
 A weapon is painted on every sheet of its kind, so its pictures cover its whole kit; worn things and hair on every
-sheet. Each sheet is a folder in `art_source/gemini/figures/elf_female/12/`, holding its bare sheet and its layers
+sheet. Each sheet is a folder in `art_source/gemini/figures/elf_female/12/` (a tall sheet's folder is named for its one clip), holding its bare sheet and its layers
 under the usual names (`actions_bare.png`, `top-gambeson.png`, `weapon-hand_axe.png`...). **Phase 1** is each kind's
 plain blow, so every fighter has her 12 frames; **phase 2** the actions.
 
@@ -76,22 +76,22 @@ plain blow, so every fighter has her 12 frames; **phase 2** the actions.
 |---|---|---|---|---|---|---|
 | 1 | `swords/` | sword **slash** | **parry** (held) | short sword, rusted sword | yes | 1 |
 | 2 | `swords2/` | **answering steel** (parry, then the riposte) | **false blow** (a feint, pulled back) | same | yes | 2 |
-| 3 | `greatswords/` | greatsword **slash** (the pilot's chop) | **headsman's cut** | greatsword | no | 1 |
-| 4 | `greatswords2/` | **parry**, two hands | **answering steel**, two hands | greatsword | no | 2 |
+| 3 | `greatsword_slash/`, `greatsword_headsman/` (tall) | greatsword **slash** (a level sweep at chest height) | **headsman's cut** | greatsword | no | 1 |
+| 4 | `greatsword_parry/`, `greatsword_riposte/` (tall) | **parry**, two hands | **answering steel**, two hands | greatsword | no | 2 |
 | 5 | `axes/` | axe **chop** | **hook shield** | hand axe, cleaver, orc cleaver, orc axe, bearded axe | yes | 1 |
 | 6 | `axes2/` | **make kindling** | (free) | same | yes | 2 |
-| 7 | `greataxes/` | **downward strike** | **roundhouse** | war axe, bearded axe | no | 1 |
-| 8 | `greataxes2/` | **make kindling**, two hands | (free) | same | no | 2 |
+| 7 | `greataxe_strike/`, `greataxe_roundhouse/` (tall) | **downward strike** | **roundhouse** | war axe, bearded axe | no | 1 |
+| 8 | `greataxe_kindling/` (tall) | **make kindling**, two hands | (none: one move) | same | no | 2 |
 | 9 | `maces/` | mace **bash** | **ring the helm** | club, hammer, flanged mace, spiked club | yes | 1 |
 | 10 | `maces2/` | **break their nerve** | (free) | same | yes | 2 |
 | 11 | `flail/` | flail **bash** (the ball circles once) | flail **ring the helm** | flail | yes | 1 (2 for the second clip) |
-| 12 | `mauls/` | maul **bash** (straight down, all the weight) | maul **ring the helm** | maul (new picture) | no | 1 |
+| 12 | `maul_bash/`, `maul_daze/` (tall) | maul **bash** (straight down, all the weight) | maul **ring the helm** | maul (new picture) | no | 1 |
 | 13 | `daggers/` | dagger **stab** | **find the gap** | dagger, shiv | yes | 1 |
 | 14 | `daggers2/` | **last kindness** (kneeling, down onto the fallen) | sickle **stab** (a hooking slash) | dagger, shiv; sickle | yes | 1 (the sickle), 2 |
-| 15 | `spears/` (guide) | **thrust**, one hand, overhand over a shield | **thrust**, two hands, like a piston | spear, goblin spear, old spear | yes, rows 1-2 | 1 |
-| 16 | `spears2/` (guide) | **levelled spear** (kneeling brace) | **sweep** (the shaft low across the legs) | same | no | 2 |
-| 17 | `spears3/` (guide) | **stake down**, one hand | **stake down**, two hands | same | yes, rows 1-2 | 2 |
-| 18 | `polearms/` (guide) | **pole cut** (the glaives' thrust) | **pole hook** (the hooks' thrust) | goblin spear | no | 1 |
+| 15 | `spear_thrust/`, `spear_thrust_two/` (tall, guide) | **thrust**, one hand, overhand over a shield | **thrust**, two hands, like a piston | spear, goblin spear, old spear | yes, rows 1-2 | 1 |
+| 16 | `spear_brace/`, `spear_sweep/` (tall, guide) | **levelled spear** (kneeling brace) | **sweep** (the shaft low across the legs) | same | no | 2 |
+| 17 | `spear_stake/`, `spear_stake_two/` (tall, guide) | **stake down**, one hand | **stake down**, two hands | same | yes, rows 1-2 | 2 |
+| 18 | `pole_cut/`, `pole_hook/` (tall, guide) | **pole cut** (the glaives' thrust) | **pole hook** (the hooks' thrust) | goblin spear | no | 1 |
 | 19 | `bows/` | bow **shoot** | **rain of arrows** (aimed high) | short bow, horn bow, goblin bow | no | 1 |
 | 20 | `crossbows/` | crossbow **shoot** | (free: a reload) | crossbow | no | 1 |
 | 21 | `throws/` | **throw**, overarm (javelins, pilums, axes) | **throw**, a flick (darts, knives) | spear, goblin spear, old spear, hand axe, orc axe; dagger, shiv | yes | 1 |
@@ -110,6 +110,18 @@ weapons painted again in the left hand); slip past, heels in the mud.
 
 **New pictures needed first**: the maul (the four two-handed maces use the war axe's today), and for phase 2 the net,
 the snare and the horn: into the next Gemini weapons sheet (`weapons_prompts.md`).
+
+## Tall sheets for the big weapons (the owner, 2026-12-18)
+
+The greatsword's first sheet (`greatswords_first/`, kept out of the bake) showed it: in a cell that is four fifths figure,
+a blade held up over her head has nowhere to go, so Gemini cut it at the cell's top or laid it flat across her head. So
+**the big weapons paint one move a sheet**: 6 columns by 2 rows, frames 1 to 6 on top and 7 to 12 below, **the figure
+small, in the lower half of each tall cell**, the upper half left empty for the weapon (in pixels she is even a little
+bigger than on the 6-by-4 sheets). The folder is named for its clip. The greatsword, the great axes, the mauls, the spears
+and the polearms (the rows marked *tall* above); the one-handed weapons keep two moves a sheet. Their clips are baked 32
+pixels taller, all of it above the set's canvas (`ABOVE_12`, anims.json `"above"`), and the battle draws them up into the
+frame's margin, so a blade held high is not cut either. Twice the pictures for those kinds (the worn things and hair on
+each move's sheet): the owner's call, sheets being cheap.
 
 ## Which weapon plays which clip
 

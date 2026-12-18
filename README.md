@@ -443,6 +443,23 @@ or just open `project.godot` in an installed Godot 4.7.
   leggings and boots included (and leave it behind).
 - **Market**: the stock changes every 3 days. It buys whatever you sell for half the price, except the basic
   trousers and boots (*Not wanted*).
+- **Supplies** (step 30a, `Supplies`, `docs/supplies.md`): the company carries **food**, **tools** and **medicine**,
+  counted in units (a unit of food feeds one person for a day), as things in the stash: a sack of grain (30 food,
+  spoils in 40 days), bread and cheese (10, 5 days), salt pork and dried fish (20, 60 days), hardtack (25, 120 days),
+  fresh meat (from the land, 3 days); a tool roll (10 tools), a smith's kit (25), scrap iron (5, from the field);
+  bandages (10 medicine), herbs and salves (15, 30 days), a surgeon's chest (30). The **top bar** shows the three
+  counters beside their icons (food in days, for the company and an escort's people; red under 2 days), the **Company
+  screen** lists each one after the gear in the stash, with what is left and when it spoils. A new company sets out
+  with a sack of grain, bread and cheese, two tool rolls and bandages (40 food, 20 tools, 10 medicine); difficulty
+  settings will set it later. The **market** has a *Supplies* section: each settlement sells what its kind and region
+  make (grain in villages and castles, salt pork in towns and cities, hardtack in cities and castles, dried fish in
+  the North and the West, herbs outside the North and the Desert, tools everywhere, the surgeon's chest in cities and
+  castles), as many as you want; a sacked one sells no food and asks double for the rest. Prices for now (a stand-in
+  until step 32's production and trade): the worth times a factor for the kind of settlement (food cheapest in
+  villages, tools in towns, medicine in cities) and for the region (food dear in the North and the Desert, cheap in
+  the Heartlands; tools cheap in the North; medicine in the West), divided by the standing; selling pays half, by
+  the units left. Nothing spends them yet: eating and hunger (30b), mending with tools (30c) and healing with medicine
+  (30d) come next.
 
 | Weapon | Damage | AP | Range | Hands | Fatigue | Price |
 |---|---|---|---|---|---|---|
@@ -1481,6 +1498,8 @@ scripts/
   data/contract_types.gd      the kinds of contract: who posts them, their pay, their markers
   data/givers.gd              the contract givers (step 28a): roles, personalities, the talks' texts, portraits
   data/deal.gd                the negotiation table (step 28c): the keyword labeller, the giver's rules, the replies
+  data/supplies.gd            the supplies (step 30a): food, tools and medicine, their kinds, units and spoiling, the
+                              markets' stand-in prices, the counters, the drawn icons
   ai/negotiator_ai.gd         the negotiator's AI (step 28d): the model's reader and voice, its checks, its download
   data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
   data/glory.gd               the company's fame: tiers, the Glory each deed wins, what each tier opens
@@ -1711,7 +1730,10 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               world's tooltips (21c: standing levels, Glory tiers, the side panel, kinds of settlement,
                               the market against the company's gear, prices, a warband's strength, contract kinds), a
                               young company's world (23g: day one's rabble, each people on its day, the first ten
-                              days' bands, early raiders and road watchers, the day's tooltip)
+                              days' bands, early raiders and road watchers, the day's tooltip), the supplies (30a: a new
+                              company's start, food in days, what each market sells by kind, region and sack, the
+                              stand-in prices, buying and selling, spoiling days, the save and an older save's start,
+                              the top bar's counters, the market's and the Company screen's supplies)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,

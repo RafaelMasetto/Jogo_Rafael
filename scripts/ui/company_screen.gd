@@ -774,9 +774,7 @@ func _build_stash(m: Combatant) -> Control:
 	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 4)
 	col.add_child(UIStyle.header(tr("Stash — click Equip to give it to %s") % m.display_name, 15))
-	if Game.stash.is_empty():
-		col.add_child(UIStyle.label(tr("Empty. Items come from battle loot or town markets."), 13, UIStyle.MUTED))
-		return col
+	col.add_child(_supplies_line())
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.custom_minimum_size.y = 100  # at least 3 items visible
@@ -785,6 +783,11 @@ func _build_stash(m: Combatant) -> Control:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 2)
 	scroll.add_child(list)
+	col.add_child(scroll)
+	if Game.stash.is_empty():
+		list.add_child(UIStyle.label(tr("No gear. Items come from battle loot or town markets."), 13, UIStyle.MUTED))
+		_add_supply_rows(list)
+		return col
 	for i in Game.stash.size():
 		var id: String = Game.stash[i]
 		var row := HBoxContainer.new()
@@ -836,8 +839,47 @@ func _build_stash(m: Combatant) -> Control:
 			bag.pressed.connect(_stash_to_bag.bind(i))
 			row.add_child(bag)
 		list.add_child(row)
-	col.add_child(scroll)
+	_add_supply_rows(list)
 	return col
+
+
+## Step 30a: the supplies carried, after the gear in the stash, each a thing of its own (sold in markets; spent on the
+## road in later parts).
+static func _add_supply_rows(list: VBoxContainer) -> void:
+	for e in Game.supplies:
+		var srow := HBoxContainer.new()
+		srow.add_theme_constant_override("separation", 8)
+		srow.add_child(Supplies.icon(str(e["kind"])))
+		var sline := UIStyle.wrapped_label(Supplies.entry_text(e, Game.day()), 14, UIStyle.TEXT)
+		sline.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sline.tooltip_text = Supplies.kind_tip(str(e["kind"]))
+		sline.mouse_filter = Control.MOUSE_FILTER_PASS
+		srow.add_child(sline)
+		list.add_child(srow)
+
+
+## Step 30a: the supplies the company carries, at the head of the stash: the three counters, and each entry (a sack of
+## grain, 30 of 30 food) on hovering them.
+static func _supplies_line() -> Control:
+	var row := HBoxContainer.new()
+	row.name = "SuppliesRow"
+	row.add_theme_constant_override("separation", 6)
+	for type in Supplies.TYPES:
+		row.add_child(Supplies.icon(type, 22))
+		var n := Game.supply_total(type)
+		var text := Loc.t("%s %d (%d days)") % [Supplies.type_name(type), n, Game.food_days()] if type == "food" \
+			else "%s %d" % [Supplies.type_name(type), n]
+		var l := UIStyle.label(text, 14, UIStyle.BAD if type == "food" and Game.food_days() < 2 else UIStyle.TEXT)
+		var lines: Array = [Glossary.tip(type)]
+		for e in Game.supplies:
+			if Supplies.type_of(str(e["kind"])) == type:
+				lines.append("•  " + Supplies.entry_text(e, Game.day()))
+		if lines.size() == 1:
+			lines.append(Loc.t("None carried."))
+		l.tooltip_text = "\n".join(lines)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(l)
+	return row
 
 
 static func _item_icon(id: String, size := 32) -> Control:

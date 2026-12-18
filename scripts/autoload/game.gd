@@ -96,6 +96,8 @@ var world: WorldState = null
 var company: Array = []
 ## Stash: stored items (ids from GameData.WEAPONS / ARMORS) that nobody is using.
 var stash: Array = []
+## Step 30: the company's food, tools and medicine (Supplies: entries of {kind, units, spoils}), apart from the gear.
+var supplies: Array = []
 var gold := 0
 var time_days := 1.25
 ## The company's contracts (see accept_contract), at most MAX_CONTRACTS.
@@ -399,6 +401,7 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	stash_wear = {}
 	gold = START_GOLD
 	time_days = 1.25
+	start_supplies()  # step 30a
 	contracts = []
 	next_contract_id = 1
 	reputation_events = []
@@ -1183,6 +1186,70 @@ func pending_level_ups() -> int:
 		if m.level_ups > 0 or m.skill_points > 0:
 			n += 1
 	return n
+
+
+# ---- step 30: supplies (docs/supplies.md)
+
+## The company sets out with Supplies.START (a new campaign, or an older save's company).
+func start_supplies() -> void:
+	supplies = []
+	for id in Supplies.START:
+		supplies.append(Supplies.entry(id, day()))
+
+
+## The units of a type the company carries (food, tools, medicine).
+func supply_total(type: String) -> int:
+	return Supplies.total(supplies, type)
+
+
+## Who eats each day: the company and the people of an escort walking with it.
+func mouths() -> int:
+	var n := company.size()
+	for c in contracts:
+		n += escort_people(c).size()
+	return n
+
+
+## How many days the food lasts at one unit a day for each mouth.
+func food_days() -> int:
+	return supply_total("food") / maxi(1, mouths())
+
+
+## What a kind costs in a settlement's market (the stand-in rule until step 32: Supplies.price).
+func supply_price(town: Town, id: String) -> int:
+	return Supplies.price(town, id, day(), price_factor(town))
+
+
+## What the market pays for a supply entry of the company's.
+func supply_sell_price(town: Town, index: int) -> int:
+	if index < 0 or index >= supplies.size():
+		return 0
+	return Supplies.sell_price(town, supplies[index], day(), price_factor(town))
+
+
+## Buys a whole one of a kind in a settlement's market (as many as wanted: the market does not run out yet).
+func buy_supply(town: Town, id: String) -> bool:
+	if not Supplies.sold_at(town, day()).has(id):
+		return false
+	var cost := supply_price(town, id)
+	if gold < cost:
+		return false
+	gold -= cost
+	supplies.append(Supplies.entry(id, day()))
+	add_log(tr("Bought %s for %d gold.") % [Supplies.kind_name(id), cost])
+	return true
+
+
+## Sells a supply entry in a settlement's market.
+func sell_supply(town: Town, index: int) -> bool:
+	if index < 0 or index >= supplies.size():
+		return false
+	var price := supply_sell_price(town, index)
+	var id := str(supplies[index]["kind"])
+	supplies.remove_at(index)
+	gold += price
+	add_log(tr("Sold %s for %d gold.") % [Supplies.kind_name(id), price])
+	return true
 
 
 func rest_cost() -> int:
@@ -2776,6 +2843,7 @@ func to_save_dict() -> Dictionary:
 		"glory": glory,
 		"stash": stash.duplicate(),
 		"stash_wear": stash_wear.duplicate(true),  # step 20a-1 (version 41)
+		"supplies": supplies.duplicate(true),  # step 30a (version 51)
 	}
 
 
@@ -2904,6 +2972,15 @@ func apply_save_dict(d: Dictionary) -> bool:
 			if saved_wear[id] is Array:
 				stash_wear[str(id)] = saved_wear[id].map(func(n): return int(n)).filter(func(n): return n > 0)
 	_tidy_stash_wear()
+	# Step 30a (version 51): the supplies; an older save's company is given what a new one sets out with.
+	supplies = []
+	if d.get("supplies") is Array:
+		for e in d["supplies"]:
+			var entry := Supplies.clean(e)
+			if not entry.is_empty():
+				supplies.append(entry)
+	elif meta is Dictionary and int(meta.get("version", SaveSystem.SAVE_VERSION)) < 51:
+		start_supplies()
 	for m in company:  # step 18d: a second weapon whose skill is gone (the tree was reworked since) waits in the stash
 		if m.has_two_weapons() and not m.can_hold_second():
 			stash.append(m.unequip("left_hand"))

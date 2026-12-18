@@ -98,7 +98,9 @@ extends RefCounted
 ## contracts were taken unsigned.
 ## v50: the negotiation table (step 28c): an offer's "deal" (Deal: the gold on the table, the giver's hidden limits and
 ## patience, the rounds, the terms granted) and a contract's "advance" (the gold paid at signing); older saves have none.
-const SAVE_VERSION := 50
+## v51: the company's supplies (step 30a): "supplies" (Supplies entries: kind, units, spoils); older saves' companies are
+## given what a new one sets out with (Supplies.START).
+const SAVE_VERSION := 51
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

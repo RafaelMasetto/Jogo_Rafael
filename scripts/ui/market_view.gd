@@ -76,11 +76,6 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 			bags.tooltip_text = Glossary.tip("bag")
 			bags.mouse_filter = Control.MOUSE_FILTER_PASS
 			col.add_child(bags)
-	if indices.is_empty():
-		var empty_text := tr("Nothing for sale. The stock changes every few days.") if buying \
-			else tr("Your stash is empty. Items come from battle loot.")
-		col.add_child(UIStyle.label(empty_text, 13, UIStyle.MUTED))
-		return col
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -88,6 +83,15 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 4)
 	scroll.add_child(list)
+	col.add_child(scroll)
+	# Step 30a: the supplies first, then the gear.
+	_add_supply_rows(list, buying)
+	if indices.is_empty():
+		var empty_text := tr("No gear for sale. The stock changes every few days.") if buying \
+			else tr("No gear in your stash. Items come from battle loot.")
+		list.add_child(UIStyle.label(empty_text, 13, UIStyle.MUTED))
+		return col
+	list.add_child(UIStyle.label(tr("Gear"), 15, UIStyle.GOLD))
 	for i in indices:
 		var id: String = items[i]
 		var row := HBoxContainer.new()
@@ -120,8 +124,73 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 			b.pressed.connect(_sell.bind(i))
 		row.add_child(b)
 		list.add_child(row)
-	col.add_child(scroll)
 	return col
+
+
+## Step 30a: the supplies in a list: what the market sells (Buy, as many as wanted) or what the company carries (Sell).
+func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
+	var head := UIStyle.label(tr("Supplies"), 15, UIStyle.GOLD)
+	head.tooltip_text = "\n".join(Supplies.TYPES.map(func(t): return Glossary.tip(t)))
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	list.add_child(head)
+	var count := 0
+	if buying:
+		for id in Supplies.sold_at(town, Game.day()):
+			var price := Game.supply_price(town, id)
+			var b := _supply_row(list, id, Supplies.kind_name(id), Supplies.kind_tip(id), tr("Buy  %d") % price)
+			b.name = "BuySupply_" + str(id)
+			b.disabled = Game.gold < price
+			b.tooltip_text = supply_price_tip(town, id, true)
+			b.pressed.connect(func():
+				Game.buy_supply(town, id)
+				_rebuild())
+			count += 1
+		if count == 0:
+			var none := tr("No food for sale: the settlement was sacked.") if town.is_sacked(Game.day()) else tr("No supplies for sale here.")
+			list.add_child(UIStyle.label(none, 13, UIStyle.MUTED))
+		return
+	for i in Game.supplies.size():
+		var e: Dictionary = Game.supplies[i]
+		var id := str(e["kind"])
+		var b := _supply_row(list, id, Supplies.entry_text(e, Game.day()), Supplies.kind_tip(id), tr("Sell  %d") % Game.supply_sell_price(town, i))
+		b.name = "SellSupply_%d" % i
+		b.tooltip_text = supply_price_tip(town, id, false)
+		b.pressed.connect(func():
+			Game.sell_supply(town, i)
+			_rebuild())
+		count += 1
+	if count == 0:
+		list.add_child(UIStyle.label(tr("The company carries no supplies."), 13, UIStyle.MUTED))
+
+
+## One supply's row: its icon, its line (the tooltip: what it is), and its button, returned to be wired.
+func _supply_row(list: VBoxContainer, id: String, text: String, tip: String, button_text: String) -> Button:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(Supplies.icon(id))
+	var line := UIStyle.wrapped_label(text, 14, UIStyle.TEXT)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.tooltip_text = tip
+	line.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(line)
+	var b := UIStyle.button(button_text, 140)
+	b.custom_minimum_size.y = 34
+	row.add_child(b)
+	list.add_child(row)
+	return b
+
+
+## Step 30a: where a supply's price comes from: its worth, the settlement's kind and region (the stand-in until
+## settlements make and trade their own), a sack, and the standing.
+static func supply_price_tip(town: Town, id: String, buying: bool) -> String:
+	var worth := int(Supplies.kind(id)["price"])
+	var place := Supplies.place_factor(town, Supplies.type_of(id), Game.day())
+	var text := Loc.t("Worth %d gold; here (%s, %s) times %.2f; your standing divides it by %.2f.") % [worth,
+		town.kind_name().to_lower(), WorldState.region_name(town.region), place, Game.price_factor(town)] if buying \
+		else Loc.t("The market pays half of what it sells it for, by the units left.")
+	if town.is_sacked(Game.day()):
+		text += "\n" + Loc.t("Sacked: everything costs twice as much, and there is no food.")
+	return text
 
 
 ## Step 21c: what an item changes for those of the company who wear something in its slot, grouped by what they wear:

@@ -41,6 +41,7 @@ func _ready() -> void:
 	_test_surgeon()
 	_test_world_tips()
 	_test_young_world()  # step 23g
+	_test_supplies()  # step 30a
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -96,6 +97,102 @@ func _test_surgeon() -> void:
 	Game.gold = kept_gold
 	Game.house_rep = kept_house
 	Game.town_rep = kept_town
+
+
+## Step 30a: the supplies: a new company's start, the counters, what each market sells (by kind, region, sacked), the
+## stand-in prices, buying and selling, spoiling days, the save (and an older save given the start), the windows.
+func _test_supplies() -> void:
+	var w := _generate(WorldSettings.from_preset(WorldSettings.PRESET_ORDER[0]), SEEDS[0])
+	var kept_world = Game.world
+	var kept_gold := Game.gold
+	var kept_supplies: Array = Game.supplies.duplicate(true)
+	var kept_town: Dictionary = Game.town_rep.duplicate()
+	var kept_company: Array = Game.company.duplicate()
+	var kept_contracts: Array = Game.contracts.duplicate()
+	Game.world = w
+	Game.contracts = []
+	Game.company = [Combatant.create_recruit("farmer", RandomNumberGenerator.new(), "human"),
+		Combatant.create_recruit("hunter", RandomNumberGenerator.new(), "human")]
+	Game.start_supplies()
+	_check(Game.supply_total("food") == 40 and Game.supply_total("tools") == 20 and Game.supply_total("medicine") == 10,
+		"a company sets out with 40 food, 20 tools and 10 medicine (%d, %d, %d)" % [Game.supply_total("food"), Game.supply_total("tools"), Game.supply_total("medicine")])
+	_check(Game.mouths() == 2 and Game.food_days() == 20, "the food in days: 40 units for two mouths, 20 days")
+	var village: Town = null
+	var city: Town = null
+	for t in w.towns:
+		if t.kind == "village" and village == null:
+			village = t
+		if t.kind == "city" and city == null:
+			city = t
+	if city == null:
+		city = w.towns[0]
+		city.kind = "city"
+	Game.town_rep[village.id] = 0
+	Game.town_rep[city.id] = 0
+	var day := Game.day()
+	var v_sold := Supplies.sold_at(village, day)
+	_check(v_sold.has("bread") and v_sold.has("grain") and not v_sold.has("hardtack") and not v_sold.has("game"), "a village sells bread and grain, no hardtack, never fresh meat (%s)" % str(v_sold))
+	_check(Supplies.sold_at(city, day).has("surgeon_chest") and not Supplies.sold_at(city, day).has("grain"), "a city sells the surgeon's chest, not grain")
+	var region := WorldNames.region_key(village.region)
+	_check(v_sold.has("dried_fish") == (region == "north" or region == "west"), "dried fish only in the North and the West")
+	# The stand-in prices: food cheaper in a village than in a city of the same region.
+	var same := village.region
+	var kept_region := city.region
+	city.region = same
+	_check(Supplies.place_factor(village, "food", day) < Supplies.place_factor(city, "food", day)
+		and Game.supply_price(village, "bread") == roundi(8 * Supplies.place_factor(village, "food", day)), "food is cheaper in a village than in a city")
+	_check(Supplies.place_factor(city, "medicine", day) < Supplies.place_factor(village, "medicine", day), "medicine is cheaper in a city")
+	city.region = kept_region
+	var kept_sack := village.sacked_until
+	village.sacked_until = day + 5
+	_check(Supplies.sold_at(village, day).all(func(id): return Supplies.type_of(id) != "food"), "a sacked village sells no food")
+	_check(is_equal_approx(Supplies.place_factor(village, "tools", day),
+		float(Supplies.SETTLEMENT_FACTOR["tools"]["village"]) * float(Supplies.REGION_FACTOR["tools"][region]) * Supplies.SACKED_FACTOR),
+		"and asks twice as much for the rest")
+	village.sacked_until = kept_sack
+	# Buying and selling.
+	Game.gold = 1000
+	var price := Game.supply_price(village, "grain")
+	var before := Game.supply_total("food")
+	_check(Game.buy_supply(village, "grain") and Game.gold == 1000 - price and Game.supply_total("food") == before + 30, "bought a sack of grain: 30 food, its price paid")
+	_check(not Game.buy_supply(village, "hardtack"), "not what the market does not sell")
+	var last: Dictionary = Game.supplies[-1]
+	_check(Supplies.days_left(last, day) == 40 and Supplies.entry_text(last, day).contains("spoils in 40 days"), "the grain spoils in 40 days, and says so")
+	_check(Supplies.days_left(Supplies.entry("tool_roll", day), day) == -1 and not Supplies.entry_text(Supplies.entry("tool_roll", day), day).contains("spoils"), "a tool roll keeps")
+	last["units"] = 15
+	var half := Game.supply_sell_price(village, Game.supplies.size() - 1)
+	_check(half == roundi(22 * Supplies.place_factor(village, "food", day) * 0.5 * 0.5), "half a sack sells for half of half its price (%d)" % half)
+	var gold := Game.gold
+	_check(Game.sell_supply(village, Game.supplies.size() - 1) and Game.gold == gold + half and Game.supply_total("food") == before, "sold: the gold in, the food out")
+	Game.gold = 0
+	_check(not Game.buy_supply(village, "bread"), "not without the gold")
+	# The save: kept as it was; unknown kinds and empty entries dropped.
+	_check(Supplies.clean({"kind": "nonsense", "units": 4}).is_empty() and Supplies.clean({"kind": "bread", "units": 0}).is_empty(), "unknown or empty entries are dropped")
+	_check(Supplies.clean({"kind": "bread", "units": 99.0, "spoils": 7.0}) == {"kind": "bread", "units": 10, "spoils": 7}, "an entry read back: whole numbers, no more than it holds")
+	var d := Game.to_save_dict()
+	_check(d["supplies"] == Game.supplies, "the supplies go into the save")
+	Game.supplies = []
+	_check(Game.apply_save_dict(d) and Game.supply_total("food") == before, "and come back")
+	d.erase("supplies")
+	d["meta"] = {"version": 50}
+	_check(Game.apply_save_dict(d) and Game.supply_total("food") == 40, "an older save's company is given a new one's supplies")
+	# The windows: the top bar's counters and their tooltip, the market's Supplies section.
+	_check(WorldHUD.supply_count_text("food") == "%d d" % Game.food_days() and WorldHUD.supply_count_text("tools") == str(Game.supply_total("tools")) and WorldHUD.supplies_tip().contains("a unit feeds one for a day"), "the top bar's counters and their tooltip")
+	Game.gold = 1000
+	var market := MarketView.new(village)
+	_check(market.find_child("BuySupply_grain", true, false) != null and market.find_child("SellSupply_0", true, false) != null, "the market buys and sells supplies")
+	var buy: Button = market.find_child("BuySupply_grain", true, false)
+	_check(buy.tooltip_text.contains("Worth 22 gold"), "the price's tooltip says where it comes from")
+	market.free()
+	var screen := CompanyScreen.new()
+	_check(screen.find_child("SuppliesRow", true, false) != null, "the Company screen shows the supplies with the stash")
+	screen.free()
+	Game.world = kept_world
+	Game.gold = kept_gold
+	Game.supplies = kept_supplies
+	Game.town_rep = kept_town
+	Game.company = kept_company
+	Game.contracts = kept_contracts
 
 
 ## The painted pictures of the places (step 14b, PlacePictures): the 42 names they can have (40 before step 26), every picture in

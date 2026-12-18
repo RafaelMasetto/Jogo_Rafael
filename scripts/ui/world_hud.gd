@@ -13,6 +13,8 @@ var modal_kind := ""
 
 var _root: Control
 var _gold_label: Label
+## Step 30a: the supplies' counters (food in days, tools, medicine), by type: an icon and a number each.
+var _supply_labels := {}
 var _time_label: Label
 var _state_label: Label
 var _contract_button: Button
@@ -95,6 +97,13 @@ func update_status() -> void:
 	_state_label.text = state
 	# Step 21c: the top bar explains itself.
 	_gold_label.tooltip_text = Glossary.tip("gold") + "\n" + tr("Wages: %d gold per day") % Game.total_wages()
+	var supply_tip := supplies_tip()
+	for type in _supply_labels:
+		var l: Label = _supply_labels[type]
+		l.text = supply_count_text(type)
+		l.tooltip_text = supply_tip
+		l.get_parent().tooltip_text = supply_tip
+		l.add_theme_color_override("font_color", UIStyle.BAD if type == "food" and Game.food_days() < 2 else UIStyle.TEXT)
 	_time_label.tooltip_text = tr("Time passes only while the company travels or camps: wounds heal and gear mends with it, wages fall due and contracts run out.") + "\n\n" + WorldState.stage_tip(Game.time_days, Game.glory)  # step 23a
 	if map.camping:
 		_state_label.tooltip_text = tr("In camp: time passes, the wounded heal and the gear mends faster than on the road. R breaks camp.")
@@ -1386,6 +1395,25 @@ func _build_top_bar() -> void:
 	_gold_label = UIStyle.label("", 16, Color(0.95, 0.8, 0.4))
 	row.add_child(_gold_label)
 	row.add_child(VSeparator.new())
+	var supplies := HBoxContainer.new()
+	supplies.name = "SuppliesBar"
+	supplies.add_theme_constant_override("separation", 4)
+	supplies.mouse_filter = Control.MOUSE_FILTER_PASS
+	for type in Supplies.TYPES:
+		var icon := Supplies.icon(type, 22)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		supplies.add_child(icon)
+		var l := UIStyle.label("", 15)
+		l.name = "Supply_" + type
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		supplies.add_child(l)
+		_supply_labels[type] = l
+		if type != Supplies.TYPES[-1]:
+			var gap := Control.new()
+			gap.custom_minimum_size.x = 6
+			supplies.add_child(gap)
+	row.add_child(supplies)
+	row.add_child(VSeparator.new())
 	_time_label = UIStyle.label("", 16)
 	_time_label.name = "DayLabel"  # step 23a: --show-tip
 	row.add_child(_time_label)
@@ -1407,6 +1435,23 @@ func _build_top_bar() -> void:
 	_relations_button.custom_minimum_size.y = 34
 	_relations_button.pressed.connect(func(): map.toggle_relations())
 	row.add_child(_relations_button)
+
+
+## Step 30a: a counter of the top bar, beside its icon: the food in days ("10 d"), the tools and the medicine in units.
+static func supply_count_text(type: String) -> String:
+	return Loc.t("%d d") % Game.food_days() if type == "food" else str(Game.supply_total(type))
+
+
+## What the counters are: each supply's units and what it means, and where they come from (step 21's rule).
+static func supplies_tip() -> String:
+	var lines: Array = [Loc.t("Food: %d units, %d days for %d people (a unit feeds one for a day).") % [Game.supply_total("food"),
+		Game.food_days(), Game.mouths()]]
+	lines.append(Loc.t("Tools: %d units, to mend gear on the road.") % Game.supply_total("tools"))
+	lines.append(Loc.t("Medicine: %d units, for the wounded and the injured.") % Game.supply_total("medicine"))
+	lines.append(Loc.t("Markets sell them; what the company carries is listed with the stash on the Company screen."))
+	if Game.food_days() < 2:
+		lines.append(Loc.t("The food is running out."))
+	return "\n".join(lines)
 
 
 func _build_side_panel() -> void:

@@ -13331,3 +13331,169 @@ msgstr "A IA do negociador (Opções) lê o que você diz e fala por %s. O jogo 
 
 msgid "%s weighs your words..."
 msgstr "%s pesa suas palavras..."
+
+# Step 30a: supplies
+msgid "Food"
+msgstr "Comida"
+
+msgid "Tools"
+msgstr "Ferramentas"
+
+msgid "Medicine"
+msgstr "Remédios"
+
+msgid "Bread and cheese"
+msgstr "Pão e queijo"
+
+msgid "Coarse loaves and a wheel of hard cheese. Cheap and good, but stale in a few days."
+msgstr "Pães grosseiros e uma roda de queijo duro. Baratos e bons, mas passados em poucos dias."
+
+msgid "Sack of grain"
+msgstr "Saco de grãos"
+
+msgid "Oats and barley for porridge, morning and night. Cheap, plain, and heavy."
+msgstr "Aveia e cevada para mingau, de manhã e à noite. Barato, sem graça e pesado."
+
+msgid "Salt pork"
+msgstr "Toucinho salgado"
+
+msgid "A side of pork packed in salt: dear, but it keeps on the march."
+msgstr "Uma manta de porco curtida no sal: cara, mas aguenta a marcha."
+
+msgid "Dried fish"
+msgstr "Peixe seco"
+
+msgid "Split cod and herring, dried hard on the racks of the northern and western coasts."
+msgstr "Bacalhau e arenque abertos, secos e duros nos varais das costas do norte e do oeste."
+
+msgid "Hardtack"
+msgstr "Biscoito de marinheiro"
+
+msgid "Ship's biscuit, baked twice: dear and joyless, light, and it keeps for months."
+msgstr "Biscoito de navio, assado duas vezes: caro e sem alegria, leve, e dura meses."
+
+msgid "Fresh meat"
+msgstr "Carne fresca"
+
+msgid "Venison, boar or whatever the hunters brought down. Free, and gone bad in three days."
+msgstr "Veado, javali ou o que os caçadores abaterem. De graça, e estragada em três dias."
+
+msgid "Tool roll"
+msgstr "Rolo de ferramentas"
+
+msgid "A leather roll of hammers, rivets, awls and waxed thread, for mending gear on the road."
+msgstr "Um rolo de couro com martelos, rebites, sovelas e linha encerada, para consertar o equipamento na estrada."
+
+msgid "Smith's kit"
+msgstr "Kit de ferreiro"
+
+msgid "A small anvil, tongs, files, a bag of rivets and plates of spare iron: a smithy on a mule's back."
+msgstr "Uma bigorna pequena, tenazes, limas, um saco de rebites e chapas de ferro de reserva: uma forja no lombo de uma mula."
+
+msgid "Scrap iron"
+msgstr "Sucata de ferro"
+
+msgid "Broken blades, rings of mail and bent rivets from the field: worth something to whoever mends."
+msgstr "Lâminas quebradas, elos de malha e rebites tortos do campo: valem algo para quem conserta."
+
+msgid "Bandages"
+msgstr "Ataduras"
+
+msgid "Rolls of boiled linen and a pot of pine pitch for closing cuts."
+msgstr "Rolos de linho fervido e um pote de piche de pinho para fechar cortes."
+
+msgid "Herbs and salves"
+msgstr "Ervas e unguentos"
+
+msgid "Yarrow, comfrey and willow bark, and salves of lard and honey. They lose their strength in a month."
+msgstr "Mil-folhas, confrei e casca de salgueiro, e unguentos de banha e mel. Perdem a força em um mês."
+
+msgid "Surgeon's chest"
+msgstr "Baú de cirurgião"
+
+msgid "Saws, needles, silk thread, poppy and strong wine in a brass-bound chest."
+msgstr "Serras, agulhas, linha de seda, papoula e vinho forte num baú reforçado de latão."
+
+msgid "%s: %d of %d %s"
+msgstr "%s: %d de %d de %s"
+
+msgid "spoils today"
+msgstr "estraga hoje"
+
+msgid "spoils in %d days"
+msgstr "estraga em %d dias"
+
+msgid "%d units of %s."
+msgstr "%d unidades de %s."
+
+msgid "Keeps for %d days, then spoils."
+msgstr "Dura %d dias, depois estraga."
+
+msgid "It keeps."
+msgstr "Não estraga."
+
+msgid "Not sold in markets: it comes from the land and from loot."
+msgstr "Não se vende nos mercados: vem da terra e do saque."
+
+msgid "Food: the company's provisions, counted in units: a unit feeds one person for a day. Markets sell it, cheaper in villages and farm country, dearer in the North and the Desert; some kinds spoil in days, others keep for months."
+msgstr "Comida: as provisões da companhia, contadas em unidades: uma unidade alimenta uma pessoa por um dia. Os mercados a vendem, mais barata nas aldeias e no campo, mais cara no Norte e no Deserto; alguns tipos estragam em dias, outros duram meses."
+
+msgid "Tools: what the company mends its gear with on the road, counted in units. Markets sell them, cheaper in towns and in the North; scrap iron comes from the field."
+msgstr "Ferramentas: com o que a companhia conserta o equipamento na estrada, contadas em unidades. Os mercados as vendem, mais baratas nas vilas e no Norte; a sucata de ferro vem do campo."
+
+msgid "Medicine: bandages, herbs and salves for the wounded and the injured, counted in units. Markets sell it, cheaper in cities and in the West; herbs lose their strength in a month."
+msgstr "Remédios: ataduras, ervas e unguentos para os feridos e os lesionados, contados em unidades. Os mercados os vendem, mais baratos nas cidades e no Oeste; as ervas perdem a força em um mês."
+
+msgid "%d d"
+msgstr "%d d"
+
+msgid "Food: %d units, %d days for %d people (a unit feeds one for a day)."
+msgstr "Comida: %d unidades, %d dias para %d pessoas (uma unidade alimenta uma por um dia)."
+
+msgid "Tools: %d units, to mend gear on the road."
+msgstr "Ferramentas: %d unidades, para consertar o equipamento na estrada."
+
+msgid "Medicine: %d units, for the wounded and the injured."
+msgstr "Remédios: %d unidades, para os feridos e os lesionados."
+
+msgid "Markets sell them; what the company carries is listed with the stash on the Company screen."
+msgstr "Os mercados os vendem; o que a companhia carrega aparece com o estoque na tela da Companhia."
+
+msgid "The food is running out."
+msgstr "A comida está acabando."
+
+msgid "No gear for sale. The stock changes every few days."
+msgstr "Nenhum equipamento à venda. O estoque muda a cada poucos dias."
+
+msgid "No gear in your stash. Items come from battle loot."
+msgstr "Nenhum equipamento no seu estoque. Os itens vêm do saque das batalhas."
+
+msgid "Supplies"
+msgstr "Suprimentos"
+
+msgid "No food for sale: the settlement was sacked."
+msgstr "Nenhuma comida à venda: o povoado foi saqueado."
+
+msgid "No supplies for sale here."
+msgstr "Nenhum suprimento à venda aqui."
+
+msgid "The company carries no supplies."
+msgstr "A companhia não carrega suprimentos."
+
+msgid "Worth %d gold; here (%s, %s) times %.2f; your standing divides it by %.2f."
+msgstr "Vale %d de ouro; aqui (%s, %s) vezes %.2f; sua reputação o divide por %.2f."
+
+msgid "The market pays half of what it sells it for, by the units left."
+msgstr "O mercado paga metade do que cobra, pelas unidades que restam."
+
+msgid "Sacked: everything costs twice as much, and there is no food."
+msgstr "Saqueado: tudo custa o dobro, e não há comida."
+
+msgid "%s %d (%d days)"
+msgstr "%s %d (%d dias)"
+
+msgid "None carried."
+msgstr "Nada carregado."
+
+msgid "No gear. Items come from battle loot or town markets."
+msgstr "Nenhum equipamento. Os itens vêm do saque das batalhas ou dos mercados."

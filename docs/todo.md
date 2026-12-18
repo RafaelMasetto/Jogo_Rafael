@@ -100,7 +100,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **28c is done too** (save version 50): the negotiation table with the keyword labeller, the giver's rules by
   personality, three rounds, a third at signing and more days. **28d is done too**: the negotiator's AI as an option
   (Options; Gemma 3 4B reads the line and voices the giver, the keywords and written lines the fallback; the plugin
-  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** **Now: step 30, supplies**: its design is settled (`docs/supplies.md`, 2026-12-18, with the owner's answers); **next: 30a**, the supply items and the counters. Steps 31 (seasons) and 32 (settlements' attachments, production and trade) are planned after it. Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
+  through `tools\get_negotiator_ai.ps1`, the model downloaded from Options). **28e is done too** (2026-12-18): the table, the bags, the contract and the givers' seals are painted (the owner, from `art_source/gemini/negotiation_prompts.md`) and in the game. **Step 28 is done.** **Now: step 30, supplies**: its design is settled (`docs/supplies.md`, 2026-12-18, with the owner's answers); **30a is done** (save version 51): the supply items, the three counters in the top bar and the Company screen, the market's Supplies section with stand-in prices; nothing spends them yet. **Next: 30b**, food and hunger (eating at midnight, variety, spoiling, hunger's stages). Steps 31 (seasons) and 32 (settlements' attachments, production and trade) are planned after it. Worth a look in play: the talks' words; how much the table pays off (a point is 7% of the offer, the
   ceiling 15% to 45%: too much or too little?); whether a talk and a signature at every contract slows the game (a
   setting to skip them, or "sign with my mark" after the first few, could come).
 - **Planned with the owner (2026-12-16): step 28**, contract events, a negotiation the player types and signing the
@@ -306,6 +306,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 30a: the supply items and the counters** (2026-12-18, **save version 51**). `scripts/data/supplies.gd`
+  (`Supplies`): food, tools and medicine in units, twelve kinds (bread and cheese, a sack of grain, salt pork, dried fish,
+  hardtack, fresh meat; a tool roll, a smith's kit, scrap iron; bandages, herbs and salves, a surgeon's chest), each with
+  its units, the days it keeps, its worth, where it is sold. `Game.supplies` holds the company's (entries of kind, units,
+  spoiling day), apart from the gear; `Game.supply_total`, `food_days` (over `mouths`: the company and an escort's
+  people), `supply_price` (the stand-in until step 32: the worth times a factor for the kind of settlement and the region,
+  doubled in a sacked one, divided by the standing), `buy_supply`, `sell_supply` (half, by the units left). A new company
+  sets out with 40 food, 20 tools, 10 medicine (`Supplies.START`); a save before version 51 is given the same. The top bar
+  shows the three counters beside drawn icons (food in days, red under 2), the Company screen the counters over the stash
+  and each supply after the gear, the market a *Supplies* section to buy and sell (a sacked settlement sells no food). Three
+  glossary terms (food, tools, medicine). Nothing spends them yet (30b to 30d). Tests: the world test's supplies checks.
 - **Step 28e: the negotiation's art** (2026-12-18, no new save version). Four Gemini pictures painted by the owner from
   `art_source/gemini/negotiation_prompts.md`, cut by `tools/cut_negotiation.gd` into `assets/ui/negotiation/`: the giver's
   counting table (a walnut rim, a green counting cloth; `UIFrame.Kind.TABLE`, sliced in nine at 0.8) behind the bags and
@@ -3079,7 +3090,15 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     (2026-12-18, at the end of the design): variety of food lifts mood, the more the better, and too little drops it;
     death by hunger after a week; desertion by hunger skips the event; no grace at zero supplies (difficulty settings,
     later, will set the start); the mule and the cart in this step; seasons a step of their own (31); prices a stand-in
-    behind one function until settlements' attachments and trade (32). **Next: 30a.**
+    behind one function until settlements' attachments and trade (32). Parts:
+    - ~~**30a.** The supply items and the counters~~ Done (see *Done*);
+    - **30b.** Food and hunger: eating at midnight (escorts too), variety, spoiling, hunger's stages, death and desertion
+      by hunger, the warnings;
+    - **30c.** Tools: mending on the road spends tools; none, no mending; the Blacksmith;
+    - **30d.** Medicine: healing spends medicine; none, half speed and injuries stay; the Herbalist;
+    - **30e.** Carrying: weights, the limit by company size, the mule and the cart, the slower march;
+    - **30f.** Where they come from: loot, hunting and foraging, events, the negotiation term, contracts paid in supplies;
+    - **30g.** Art and balance: the icons (Gemini), balance runs of a month's march, the first guesses tuned.
 31. **Seasons** (the owner, 2026-12-18, from step 30's design): a year of seasons on the world map, changing foraging and
     hunting (nothing in winter), how fast food spoils, the prices of food, the march (snow, mud) and the look of the map.
     Not designed yet: to plan with the owner after step 30.

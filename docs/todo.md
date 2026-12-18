@@ -13,8 +13,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   way; then each people's warbands by step (bandits: thugs, raiders, outlaws...), no more random gear upgrades; orcs with
   no bows, crossbows or daggers. Every grade up must be a considerable step up (the owner). The paths and parts are a draft. **33a is done** (no
   new save version): the grades on every weapon, the prices in bands, the grade in the summary and tooltip, the markets
-  by grade. **Next: 33b**, the cleaver and the flail as their own types, each with a skill branch of its own: its skills
-  to design with the owner first.
+  by grade. **Next: 33b**, the cleaver and the flail as their own types, each with a skill branch of its own: **drafted**
+  (2026-12-18, `docs/cleaver_and_flail_skills.md`: the two types' numbers, their actions, both branches' eight skills, five
+  open questions), for the owner to go through before the code.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -3261,7 +3262,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       (see *Done*);
     - **33b.** The cleaver and the flail as types of their own, **each with a skill branch of its own** (the owner,
       2026-12-18: their skills designed with the owner, as the other weapon branches); the orcs' cleavers and great
-      cleavers move with them; their actions, durability, armor numbers and fatigue by type;
+      cleavers move with them; their actions, durability, armor numbers and fatigue by type (the draft:
+      `docs/cleaver_and_flail_skills.md`);
     - **33c.** The new weapons (43, ten of them Named, and the four new thrown ones), their numbers, pictures borrowed
       (recoloured) until painted, their clips borrowed from the nearest way of fighting; `UPGRADES` along the paths;
     - **33d.** Their pictures: Gemini weapon sheets (`art_source/gemini/weapons_prompts.md`, sheet D on), for the owner to

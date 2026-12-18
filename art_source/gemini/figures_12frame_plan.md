@@ -141,6 +141,9 @@ every action; it will pass the action along.
   the way it moves
 - a long weapon may run past its row's top into the row above, never cut off flat
 - every frame of the clip shows the weapon (the bake names a frame left empty)
+- a weapon or shield one size in every frame (the elf woman's orc cleaver, 2026-12-17: twice as long, on a haft held by
+  its middle, where she pulled it to her hip): the prompts give its size against
+  her body, say it never grows or shrinks, and that she holds it at the handle's end (`$SIZE` in `figures_12_prompts.ps1`)
 - a held stance (parry, shield wall, levelled spear) ends in frames that loop while it lasts
 - for the spear and polearm sheets, a pose guide with a plain staff first
 

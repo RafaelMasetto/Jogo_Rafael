@@ -31,6 +31,9 @@ $GRID = 'Create an image, 16:9, keep the background pure white: a sprite sheet o
 
 # A weapon sheet's frame: the shared start and end of every "the same sheet with only X added" prompt.
 $EDIT = 'Create an image, 16:9: the attached sprite sheet (the first picture) redrawn exactly as it is, keep the background pure white, the same 24 frames, the same cells, the same {W} in the same poses pixel for pixel, the same size and position in every cell. Add only one thing: {THING} of the second attached picture'
+# Held things keep one size (2026-12-17: the elf woman's orc cleaver grew to twice its length on a haft held by its middle
+# where she pulled it to her hip). {ITEM} is "the weapon" or "the shield".
+$SIZE = '{ITEM} is one rigid object of a fixed size: draw it first in frame 1 of the first row, at the size said above for it (or, where none is said, as long as it would be in {P} hand beside {P} body in frame 1), and keep exactly that size in all 24 frames. It never grows or shrinks: raised behind {P} head, swung out at full reach, pulled down to {P} hip or seen at the edge of the cell, its length and its width are the same as in frame 1; only where it points toward or away from the viewer may it look a little shorter, never longer. It only turns and moves with {P} fist and arm; nothing is added to it and its handle never grows longer.'
 $TAIL = 'Which hand is which: {S} faces the viewer, so {P} RIGHT hand is the one on the LEFT side of the picture and {P} LEFT hand the one on the right side. Every frame named shows it: none left empty. Change nothing else: not a pose, not a hand, not the background. Keep the background pure white.'
 
 # The sheets. For each: its folder, its moves, the bare prompt's body, the weapons and how each move holds them.
@@ -123,7 +126,7 @@ foreach ($sh in $SHEETS) {
   L; L "**The weapons ($($sh.WEAPONS.Count))**: attach ``$dir/actions_bare.png``, then the weapon's reference."
   foreach ($w in $sh.WEAPONS) {
     L; L "**``$dir/weapon-$($w[0]).png``**  attach: ``$dir/actions_bare.png``, then ``refs/$($w[1])``"
-    L; L (Quote ((Fill $EDIT @{ THING = $w[2] }) + ', in all 24 frames. ' + (Fill $sh.HOLD @{ HOOK = $w[3] }) + ' ' + (Fill $TAIL)))
+    L; L (Quote ((Fill $EDIT @{ THING = $w[2] }) + ', in all 24 frames. ' + (Fill $sh.HOLD @{ HOOK = $w[3] }) + ' ' + (Fill $SIZE @{ ITEM = 'The weapon' }) + ' ' + (Fill $TAIL)))
     if ($sh.WEAPON_REPAIR -and $sh.WEAPON_REPAIR.ContainsKey($w[0])) {
       $r = $sh.WEAPON_REPAIR[$w[0]]
       L; L "**Repair of ``weapon-$($w[0])``**: $($r[0]). Save over it  attach: ``$dir/weapon-$($w[0]).png`` (the current one)"
@@ -134,7 +137,7 @@ foreach ($sh in $SHEETS) {
     L; L "**The shields (5)**: attach ``$dir/actions_bare.png``, then the shield's reference."
     foreach ($s in $SHIELDS) {
       L; L "**``$dir/shield-$($s[0]).png``**  attach: ``$dir/actions_bare.png``, then ``refs/$($s[1]).png``"
-      L; L (Quote ((Fill $EDIT @{ THING = $s[2] }) + '. ' + (Fill $sh.SHIELD @{ MOUNT = (Fill $s[3]) }) + ' ' + (Fill $TAIL)))
+      L; L (Quote ((Fill $EDIT @{ THING = $s[2] }) + '. ' + (Fill $sh.SHIELD @{ MOUNT = (Fill $s[3]) }) + ' ' + (Fill $SIZE @{ ITEM = 'The shield' }) + ' ' + (Fill $TAIL)))
     }
   }
 }

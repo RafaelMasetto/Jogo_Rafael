@@ -22,6 +22,8 @@ extends SceneTree
 ## Usage (from the project folder; then let Godot import the strips):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_figure_actions.gd [-- SET ... [sheet=12/axes ...]]
 ## (sheet=FOLDER bakes only that sheet of the sets named, as c or 12/axes: a whole set takes minutes)
+## (pilot=DIR also cuts the mannequin pilot's pictures, pilot-<layer>.*, painted over actions_mannequin.png, by their colour
+## instead of their difference, and writes their strips to DIR/<clip>/, out of the game's art, to compare; 2026-12-18)
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
 
 const SOURCE := "res://art_source/gemini/figures/"
@@ -107,6 +109,7 @@ const EMPTY_FRAME_SHARE := 0.25
 var _cols := COLS
 var _rows := ROWS
 var _per_clip := COLS
+var _pilot_out := ""  # pilot=DIR: where the mannequin pilot's strips go
 
 
 func _init() -> void:
@@ -115,6 +118,8 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("sheet="):
 			only_sheets.append(a.trim_prefix("sheet="))
+		elif a.begins_with("pilot="):
+			_pilot_out = a.trim_prefix("pilot=")
 		else:
 			wanted.append(a)
 	var root := ProjectSettings.globalize_path(SOURCE)
@@ -186,7 +191,9 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	var newest := {}
 	for file in DirAccess.get_files_at(src):
 		# Not layers: the bare sheet, the mannequin (tools/make_mannequin.gd) and the mannequin pilot's pictures.
-		if not (file.get_extension().to_lower() in ["png", "jpg", "jpeg", "webp"]) or file.begins_with("actions_") or file.begins_with("pilot-"):
+		if not (file.get_extension().to_lower() in ["png", "jpg", "jpeg", "webp"]) or file.begins_with("actions_"):
+			continue
+		if file.begins_with("pilot-") and _pilot_out == "":
 			continue
 		var key := file.get_basename()
 		if newest.has(key):
@@ -201,11 +208,20 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		var dressed := _load(src.path_join(file))
 		if dressed.get_size() != bare.get_size():
 			dressed.resize(bare.get_width(), bare.get_height(), Image.INTERPOLATE_LANCZOS)  # Gemini's big JPEG: smoothly, so its noise averages out
-		var held := name.begins_with("weapon-")
-		var layer := _difference(bare, dressed, TOLERANCE_HELD if held else float(TOLERANCE_WORN_BY_SET.get(set_id, TOLERANCE_WORN)), not held)
-		if not held and not name.begins_with("shield-") and not name.begins_with("hair-"):
+		var pilot := name.begins_with("pilot-")
+		var kind := name.trim_prefix("pilot-")  # what it is: weapon-..., shield-..., hair-..., or a worn thing
+		var held := kind.begins_with("weapon-")
+		var layer: Image
+		if pilot:
+			layer = _by_colour(dressed)
+		else:
+			layer = _difference(bare, dressed, TOLERANCE_HELD if held else float(TOLERANCE_WORN_BY_SET.get(set_id, TOLERANCE_WORN)), not held)
+		# Cut by colour, a thing has no holes to fill: what it surrounds is the mannequin's green (a fist in a sleeve).
+		if pilot:
+			pass
+		elif not held and not kind.begins_with("shield-") and not kind.begins_with("hair-"):
 			_fill_enclosed(layer, dressed, MAX_HOLE)
-		elif name.begins_with("hair-"):
+		elif kind.begins_with("hair-"):
 			_fill_enclosed(layer, dressed, MAX_HOLE_HAIR)  # silver or pale hair over pale skin: pinholes, not the face
 		_keep_main_parts(layer, cell)
 		var cells: Array = []
@@ -272,11 +288,16 @@ func _write(set_dir: String, clips: Array, name: String, cells: Array, bodies: A
 	for r in clips.size():
 		if clips[r] == "":
 			continue
-		if name == "bare" or (counts[r] >= MIN_ROW_PIXELS and counts[r] >= busiest * (ROW_SHARE_HELD if name.begins_with("weapon-") or name.begins_with("shield-") else ROW_SHARE)):
-			(strips[r] as Image).save_png(set_dir.path_join("anim").path_join(clips[r]).path_join(name + ".png"))
+		var kind := name.trim_prefix("pilot-")
+		if name == "bare" or (counts[r] >= MIN_ROW_PIXELS and counts[r] >= busiest * (ROW_SHARE_HELD if kind.begins_with("weapon-") or kind.begins_with("shield-") else ROW_SHARE)):
+			var dir := set_dir.path_join("anim").path_join(clips[r])
+			if name.begins_with("pilot-"):
+				dir = _pilot_out.path_join(clips[r])
+				DirAccess.make_dir_recursive_absolute(dir)
+			(strips[r] as Image).save_png(dir.path_join(name + ".png"))
 			written += 1
 			# A held thing Gemini left out of a frame (the elf's old spear, row 1, frame 5): said, to paint again.
-			if name.begins_with("weapon-") or name.begins_with("shield-"):
+			if kind.begins_with("weapon-") or kind.begins_with("shield-"):
 				var mean := float(counts[r]) / _per_clip
 				for i in (frames_of[r] as Array).size():
 					if frames_of[r][i] < mean * EMPTY_FRAME_SHARE:
@@ -399,6 +420,29 @@ func _difference(bare: Image, dressed: Image, tolerance: float, fill: bool) -> I
 			for p in add:
 				var c := dressed.get_pixelv(p)
 				layer.set_pixelv(p, Color(c.r, c.g, c.b, 1.0))
+	return layer
+
+
+## The mannequin pilot's cut (2026-12-18): the thing painted over actions_mannequin.png (tools/make_mannequin.gd) is every
+## pixel that is neither the background (the white joined to the sheet's edges) nor the mannequin's green. No comparison
+## with the bare sheet, so Gemini's small shifts of the figure no longer leave its outline in the layer.
+## Green: its green above both its red and its blue by GREEN_MARGIN (the bright and the dark green, and the JPEG's blur of
+## them into the white or into each other).
+const GREEN_MARGIN := 0.1
+
+
+func _by_colour(dressed: Image) -> Image:
+	var layer := Image.create(dressed.get_width(), dressed.get_height(), false, Image.FORMAT_RGBA8)
+	var outside := _outside(dressed)
+	for y in dressed.get_height():
+		for x in dressed.get_width():
+			if outside[y * dressed.get_width() + x]:
+				continue
+			var c := dressed.get_pixel(x, y)
+			if c.g - maxf(c.r, c.b) > GREEN_MARGIN or _white(c):
+				continue
+			layer.set_pixel(x, y, Color(c.r, c.g, c.b, 1.0))
+	_drop_specks(layer)
 	return layer
 
 

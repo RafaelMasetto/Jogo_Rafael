@@ -166,9 +166,14 @@ func _ready() -> void:
 				backgrounds.append(PLAYER_ARMY[i % PLAYER_ARMY.size()])
 				races.append(PLAYER_RACES[i % PLAYER_RACES.size()])
 		var company := _create_recruits(backgrounds, races)
-		for c in company:  # --company-gear=N (step 23e): every piece N steps up, as bought in a late market
-			for step in Game.debug_company_gear:
-				c.upgrade_gear(rng, 1.0)
+		for c in company:  # --company-gear=N (step 23e): every piece at grade N, as a late company wears it (33h: on its own
+			if Game.debug_company_gear <= 0:  # path since 33e, so a gambeson no longer climbs into plate: the body in mail)
+				continue
+			if c.gear("chest") == "" or GameData.armor_path(c.gear("chest")) == "light_armor" or GameData.item_grade(c.gear("chest")) == "":
+				c.set_gear("chest", str(GameData.ARMOR_PATHS["medium_armor"][0]))
+			if c.gear("head") == "":
+				c.set_gear("head", "hood")
+			c.gear_to_grade(mini(Game.debug_company_gear, GameData.GRADES.find("masterwork")), rng)
 		if Game.debug_company_level > 1:  # --company-level=N (step 18h): grown and their points spent from their pool
 			for c in company:
 				var growth := RandomNumberGenerator.new()
@@ -436,8 +441,20 @@ func _draw() -> void:
 
 # ------------------------------------------------------------------ turns
 
+## Step 33h: an autoplay battle (the balance runs) that drags on this long is stuck (two who cannot reach each other): it
+## prints who is still standing, and the company withdraws, so a run never hangs.
+const AUTOPLAY_MAX_ROUNDS := 150
+
+
 func _start_round() -> void:
 	round_number += 1
+	if autoplay and round_number > AUTOPLAY_MAX_ROUNDS and not is_over():
+		for u in units:
+			if u.is_alive():
+				print("STALEMATE: %s team=%d cell=%s hp=%d fleeing=%s dead=%s rooted=%s ap=%d kit=%s" % [u.data.display_name, u.team,
+					u.cell, u.data.hp, u.is_fleeing(), u.playing_dead, u.rooted, u.ap, u.data.kit_id])
+		_retreat()
+		return
 	turn_queue.clear()
 	for u in units:
 		if u.data.is_object():

@@ -1838,7 +1838,7 @@ const KITS := {
 		"desc": "A lord's armored soldier, gone over to his robber knight. Steel from head to foot and the drill to use it.",
 		"right_hand": "sword", "weapons": ["sword", "axe", "club", "spear", "billhook"], "chest": "coat_of_plates", "head": "helmet",
 		"left_hand": "wooden_shield", "shield_chance": 0.7,
-		"level": [3, 5],
+		"level": [2, 4],
 		"stats": {"max_hp": [42, 50], "melee_skill": [58, 64], "melee_defense": [10, 16], "ranged_defense": [10, 16],
 			"initiative": [90, 102], "resolve": [44, 54]},
 		"loot": 60,
@@ -1848,7 +1848,7 @@ const KITS := {
 		"title": "Renegade Captain", "plural": "Renegade Captains", "background": "reaver",
 		"desc": "Led a free company that a lord would not pay, and took the pay from the land instead. Whole provinces fear the name.",
 		"right_hand": "longsword", "chest": "plate_armor", "head": "closed_helmet", "accessory": "bronze_medallion",
-		"level": [9, 10],
+		"level": [8, 9],
 		"stats": {"max_hp": [50, 60], "melee_skill": [62, 68], "melee_defense": [12, 16], "ranged_defense": [16, 22],
 			"resolve": [60, 70]},
 		"loot": 300, "leader": true, "skills": ["war_cry"],
@@ -2004,7 +2004,7 @@ const KITS := {
 		"title": "Great Warchief", "plural": "Great Warchiefs", "race": "orc",
 		"desc": "Has gathered the clans under one banner of bones. The other warchiefs follow it into battle, and fear it more than the enemy.",
 		"right_hand": "orc_great_cleaver", "chest": "orc_pot_plates", "head": "orc_iron_mask", "accessory": "bone_amulet",
-		"level": [10, 11],
+		"level": [8, 10],
 		"stats": {"max_hp": [74, 86], "melee_skill": [62, 68], "ranged_skill": [10, 20], "melee_defense": [10, 14],
 			"ranged_defense": [12, 16], "initiative": [94, 106], "resolve": [76, 86]},
 		"loot": 320, "leader": true, "skills": ["war_cry"],
@@ -2121,7 +2121,7 @@ const KITS := {
 		"title": "Goblin King", "title_female": "Goblin Queen", "plural": "Goblin Kings", "race": "goblin",
 		"desc": "Sits on a throne of stolen shields under the mountain and sends overseers where it will not go itself. When it comes out, it comes with its teeth.",
 		"right_hand": "goblin_barbed_pike", "chest": "goblin_lizard_scale", "head": "goblin_spiked_helm", "accessory": "silver_ring",
-		"level": [9, 10],
+		"level": [8, 9],
 		"stats": {"max_hp": [34, 42], "melee_skill": [56, 62], "ranged_skill": [34, 44], "melee_defense": [14, 18],
 			"ranged_defense": [18, 24], "initiative": [118, 132], "resolve": [56, 66]},
 		"loot": 280, "leader": true, "skills": ["war_cry"],
@@ -2441,8 +2441,8 @@ const FACTIONS := {
 			["bandit_brute", "thug", "thug", "thug", "poacher", ["poacher", 0.5]],
 			["bandit_brute", "raider", "raider", "raider", "raider_archer", "raider_archer", ["raider", 0.5]],
 			["outlaw_captain", "bandit_brute", "deserter", "deserter", "deserter", "bandit_crossbowman", "bandit_crossbowman", "raider"],
-			["robber_baron", "sworn_blade", "sworn_blade", "sworn_blade", "deserter", "deserter", "bandit_crossbowman", "bandit_crossbowman", "bandit_brute", ["sworn_blade", 0.5]],
-			["renegade_captain", "robber_baron", "sworn_blade", "sworn_blade", "sworn_blade", "sworn_blade", "deserter", "deserter", "bandit_crossbowman", "bandit_crossbowman", "bandit_crossbowman", "bandit_brute"],
+			["robber_baron", "sworn_blade", "sworn_blade", "deserter", "deserter", "bandit_crossbowman", "bandit_brute", "raider"],
+			["renegade_captain", "robber_baron", "sworn_blade", "sworn_blade", "deserter", "deserter", "bandit_crossbowman", "bandit_crossbowman", "bandit_crossbowman", "bandit_brute", "bandit_brute"],
 		],
 	},
 	"orcs": {
@@ -2453,8 +2453,8 @@ const FACTIONS := {
 			["orc_warrior", "orc_warrior", "orc_whelp", "orc_whelp", "orc_spear_hurler"],
 			["orc_shield_tusk", "orc_warrior", "orc_warrior", "orc_warrior", "orc_shield_tusk", "orc_spear_hurler", "orc_axe_hurler"],
 			["orc_warlord", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_shield_tusk", "orc_warrior", "orc_spear_hurler", "orc_axe_hurler"],
-			["orc_warchief", "orc_ironback", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_skullbreaker", "orc_spear_hurler", "orc_axe_hurler"],
-			["orc_great_warchief", "orc_warchief", "orc_warlord", "orc_ironback", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_skullbreaker", "orc_spear_hurler", "orc_axe_hurler"],
+			["orc_warchief", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_shield_tusk", "orc_warrior", "orc_spear_hurler", "orc_axe_hurler"],
+			["orc_great_warchief", "orc_warlord", "orc_ironback", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_skullbreaker", "orc_warrior", "orc_spear_hurler", "orc_axe_hurler"],
 		],
 	},
 	"goblins": {
@@ -2477,8 +2477,8 @@ const FACTIONS := {
 			["grave_javelineer", "skeleton", "skeleton", "skeleton", "grave_javelineer", "skeleton_archer"],
 			["draugr", "grave_legionary", "grave_legionary", "grave_legionary", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
 			["draugr_lord", "draugr", "draugr_huscarl", "draugr_huscarl", "draugr_reaver", "barrow_warden", "grave_legionary", "grave_javelineer"],
-			["barrow_king", "draugr_champion", "draugr_champion", "draugr_reaver", "draugr_huscarl", "draugr_huscarl", "grave_legionary", "grave_legionary", "barrow_warden", "skeleton_archer"],
-			["barrow_king", "draugr_lord", "draugr_lord", "draugr_champion", "draugr_champion", "draugr_champion", "draugr_reaver", "draugr_reaver", "grave_legionary", "grave_legionary", "barrow_warden", "skeleton_archer", "skeleton_archer"],
+			["barrow_king", "draugr_champion", "draugr_reaver", "draugr_huscarl", "grave_legionary", "grave_legionary", "barrow_warden", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
+			["barrow_king", "draugr_lord", "draugr_champion", "draugr_champion", "draugr_reaver", "draugr", "grave_legionary", "grave_legionary", "barrow_warden", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
 		],
 	},
 	"wolves": {
@@ -2538,9 +2538,12 @@ const TIER_LEVELS := [0, 0, 1, 2, 3, 3]
 ## Weak and Normal Common, Strong Quality, Very strong Professional, Deadly and Legendary Masterwork; its leader one grade
 ## up (Masterwork at most: Named pieces come one of a kind, Battle._arm_chief_with_unique). Fixed, no dice: a Strong band
 ## always looks and fights like one.
-const TIER_GRADE := [0, 0, 1, 2, 3, 3]
-## Step 33g: the chance each piece of a warband of each strength comes a grade up ("Normal: Common, a few Quality").
-const TIER_GRADE_LIFT := [0.0, 0.25, 0.0, 0.0, 0.0, 0.0]
+## Step 33h (the balance runs): Deadly carries Professional with half its pieces Masterwork (all Masterwork, a level 8
+## company in late gear won 2 of 12, against 6 of 9 before 33g); its leader Masterwork.
+const TIER_GRADE := [0, 0, 1, 2, 2, 3]
+## Step 33g: the chance each piece of a warband of each strength comes a grade up ("Normal: Common, a few Quality"; 33h:
+## Deadly, half Masterwork).
+const TIER_GRADE_LIFT := [0.0, 0.25, 0.0, 0.0, 0.5, 0.0]
 
 
 ## Step 33g: the grade a fighter of a warband of this strength carries (a GRADES index); a leader one up.

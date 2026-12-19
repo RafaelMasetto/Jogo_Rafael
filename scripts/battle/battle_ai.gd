@@ -133,13 +133,15 @@ func stance_leaves_blow(unit: BattleUnit, id: String) -> bool:
 ## The best attack it can make from where it stands now (step 17d): [action, target] (target null for one that
 ## needs none, a Roundhouse; an area action, step 18b, comes as [action, null, tile]), or [] if none. Each is worth its score (action_score) per AP it costs, so a cheap blow
 ## and a dear one are weighed fairly; a Roundhouse adds up everyone it reaches.
-func best_action(unit: BattleUnit) -> Array:
+func best_action(unit: BattleUnit, hurting_only := false) -> Array:
 	var best: Array = []
 	var best_value := -INF
 	for id in unit.data.action_ids():
 		var kind := str(GameData.ACTIONS.get(id, {}).get("kind", ""))
 		if not ["attack", "around", "area"].has(kind) or not battle.can_use_ability(unit, id):
 			continue
+		if hurting_only and _pure_push(id):
+			continue  # step 33h: a blow that does damage, not a shove
 		if Game.debug_plain_ai and not Battle.is_plain(id):
 			continue  # --plain-ai: as before step 17, for the balance runs (17e)
 		var ap := maxi(1, battle.ability_ap(unit, id))
@@ -279,7 +281,17 @@ func fatigue_price(unit: BattleUnit, cost: int) -> float:
 func _may_rest(unit: BattleUnit) -> bool:
 	if unit.is_fleeing() or unit.data.never_tires() or unit.vip:
 		return false
-	return battle.zoc_threats(unit, unit.cell).is_empty() and battle.can_use_ability(unit, GameData.REST_ACTION)
+	# Step 33h: an enemy beside it too spent to strike even after its own breath is no threat (two worn-out fighters
+	# side by side, each waiting for the other, deadlocked a balance run for a thousand rounds).
+	var threats := battle.zoc_threats(unit, unit.cell).filter(func(e): return _could_strike(e))
+	return threats.is_empty() and battle.can_use_ability(unit, GameData.REST_ACTION)
+
+
+## Step 33h: whether "e" could afford its blow at its next turn, with the breath that turn gives back.
+func _could_strike(e: BattleUnit) -> bool:
+	if e.data.never_tires():
+		return true
+	return maxi(0, e.fatigue - e.data.turn_fatigue_recovery()) + battle.blow_fatigue(e) <= e.max_fatigue
 
 
 ## Step 19c, widened in 19d: it catches its breath at the start of its turn when it cannot attack anyone this turn
@@ -418,12 +430,17 @@ func _fight(unit: BattleUnit) -> void:
 		if unit.is_fleeing():
 			await flee(unit)
 			return
+		if unit.data.weapon()["ranged"] and battle.ammo_reason(unit) != "" and best_action(unit).is_empty():
+			return  # step 33h: nothing left to shoot: it holds its ground (it walked to "firing positions" forever, a foe at its heels)
 		var pick := best_action(unit)  # step 17d: any of its attacks, the plain blow among them
 		# A shove only pushes: with a stance to take instead, the last AP go to the stance (17e: the AI shoved away
 		# what it should have spent standing firm).
-		if not pick.is_empty() and str(GameData.ACTIONS[pick[0]].get("on_hit", "")) == "push" \
-				and GameData.ACTIONS[pick[0]].get("no_damage", false) and take_stance(unit) != "":
-			return  # take_turn takes the stance next
+		if not pick.is_empty() and _pure_push(str(pick[0])) and take_stance(unit) != "":
+			# Step 33h: a blow that does damage first, if it has one (a huscarl beside a spent archer shoved, then walled up
+			# instead, every turn for a thousand rounds); else take_turn takes the stance next.
+			pick = best_action(unit, true)
+			if pick.is_empty():
+				return
 		if not pick.is_empty():
 			await battle.use_ability(unit, pick[0], pick[1], pick[2] if pick.size() > 2 else Battle.NO_CELL)
 			await battle.get_tree().create_timer(0.2).timeout
@@ -440,6 +457,11 @@ func _fight(unit: BattleUnit) -> void:
 		if not approach.is_empty():
 			await battle.perform_move(unit, approach)
 		return
+
+
+## Step 33h: an action that only pushes and does no damage (the Shield shove).
+static func _pure_push(id: String) -> bool:
+	return str(GameData.ACTIONS.get(id, {}).get("on_hit", "")) == "push" and bool(GameData.ACTIONS.get(id, {}).get("no_damage", false))
 
 
 ## Best target that can be attacked from "from_cell", or null.

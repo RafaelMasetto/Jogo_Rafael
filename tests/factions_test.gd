@@ -430,10 +430,12 @@ func _test_campaign_stages() -> void:
 		_check((GameData.FACTIONS[faction]["tiers"] as Array).size() == GameData.MAX_TIER + 1, "%s has a warband for every strength" % faction)
 	# Every people faction brings a new chief in the late tiers, and new fighters in the middle ones.
 	var late_chiefs := {"bandits": "robber_baron", "orcs": "orc_warchief", "goblins": "goblin_overseer", "undead": "barrow_king"}
+	var legend_chiefs := {"bandits": "renegade_captain", "orcs": "orc_great_warchief", "goblins": "goblin_king", "undead": "barrow_king"}  # (33g)
 	for faction in late_chiefs:
 		for tier in [4, 5]:
 			var army := GameData.roll_army(faction, tier, _rng)
-			_check(army.has(late_chiefs[faction]), "%s: a %s leads a %s warband" % [faction, late_chiefs[faction], EnemyParty.TIER_NAMES[tier]])
+			var chief: String = late_chiefs[faction] if tier == 4 else legend_chiefs[faction]
+			_check(army.has(chief), "%s: a %s leads a %s warband" % [faction, chief, EnemyParty.TIER_NAMES[tier]])
 		_check(GameData.KITS[late_chiefs[faction]].get("leader", false), "%s is a chief" % late_chiefs[faction])
 		_check(not GameData.roll_army(faction, 1, _rng).has(late_chiefs[faction]), "%s: no %s in a Medium warband" % [faction, late_chiefs[faction]])
 	for kit_id in ["bandit_brute", "deserter", "bandit_crossbowman", "orc_bloodrager", "orc_ironback", "goblin_cutthroat",
@@ -670,14 +672,15 @@ func _test_warbands_by_step() -> void:
 		_check(names.size() == bands.size(), "%s: six different warbands" % faction)
 	_check(not GameData.KITS.has("orc_archer") and not GameData.WEAPONS.has("horn_bow"), "the orcs' archers and bows are gone")
 	_check(GameData.warband_grade(0) == 0 and GameData.warband_grade(2) == 1 and GameData.warband_grade(3) == 2 and GameData.warband_grade(3, true) == 3
-		and GameData.warband_grade(5, true) == 3, "the grades by strength, the leader one up, Masterwork at most")
+		and GameData.warband_grade(4) == 2 and GameData.warband_lift(4) == 0.5 and GameData.warband_grade(4, true) == 3
+		and GameData.warband_grade(5) == 3 and GameData.warband_grade(5, true) == 3, "the grades by strength (33h: Deadly Professional, half Masterwork), the leader one up, Masterwork at most")
 	# The same fighter, Weak and Deadly: a club and a tunic, then a war mace-like Masterwork and real armor.
 	var low := Combatant.create("raider", _seeded(9), true, "human", 0)
 	low.gear_to_grade(0, _seeded(9))
 	var high := Combatant.create("raider", _seeded(9), true, "human", 4)
-	high.gear_to_grade(3, _seeded(9))
+	high.gear_to_grade(3, _seeded(9))  # (a legendary raider)
 	_check(GameData.item_grade(low.gear("chest")) == "common" and GameData.item_grade(high.gear("chest")) == "masterwork"
-		and GameData.item_grade(high.gear("head")) == "masterwork", "a deadly raider wears Masterwork (%s, %s)" % [high.gear("chest"), high.gear("head")])
+		and GameData.item_grade(high.gear("head")) == "masterwork", "a legendary raider wears Masterwork (%s, %s)" % [high.gear("chest"), high.gear("head")])
 	# A thug keeps his tunic at Common; a strong band puts on leggings and boots.
 	var thug := Combatant.create("thug", _seeded(2), true, "human", 0)
 	thug.gear_to_grade(0, _seeded(2))
@@ -706,6 +709,9 @@ func _test_warbands_by_step() -> void:
 	_check(moved["stash"] == ["orc_heavy_javelin", "orc_chiefs_skewer"] and moved["army"] == ["orc_spear_hurler"]
 		and moved["company"][0]["equipment"]["right_hand"] == "orc_hewer", "an old save's orc bows and archers are mapped (%s)" % [moved])
 	_check(SaveSystem.SAVE_VERSION >= 57, "save version 57")
+	# Step 33h: the AI fixes the balance runs found: a pure shove is set aside for a real blow; an autoplay battle ends.
+	_check(BattleAI._pure_push("shield_shove") and not BattleAI._pure_push("slash") and not BattleAI._pure_push("bash"), "a shove is told from a blow")
+	_check(Battle.AUTOPLAY_MAX_ROUNDS >= 100, "an autoplay battle has a round limit")
 
 
 func _test_weapon_grades() -> void:
@@ -1019,7 +1025,7 @@ func _test_orcs_threat() -> void:
 	# The late hordes: more bloodragers, skullbreakers and ironbacks, fewer tuskers (step 23h-4: the skullbreakers).
 	var legend: Array = GameData.FACTIONS["orcs"]["tiers"][5]
 	_check(legend.count("orc_ironback") == 3 and legend.count("orc_bloodrager") == 2 and legend.count("orc_skullbreaker") == 2
-		and legend.count("orc_warrior") == 0 and legend.has("orc_great_warchief"), "the great horde: 3 ironbacks, 2 bloodragers, 2 skullbreakers, under a great warchief")
+		and legend.count("orc_warrior") == 1 and legend.has("orc_great_warchief"), "the great horde: 3 ironbacks, 2 bloodragers, 2 skullbreakers, a tusker, under a great warchief")
 	for id in ["blood_fury", "too_stubborn_to_fall"]:
 		_check(str(GameData.SKILLS[id].get("desc", "")).length() > 40 and GameData.SKILLS[id]["branch"] == "orc", "%s: an Orc skill that says what it does" % id)
 

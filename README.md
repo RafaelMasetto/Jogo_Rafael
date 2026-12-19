@@ -1032,7 +1032,8 @@ late campaign (step 23a), and its own chief. Stronger warbands are bigger and be
 warbands, one for each strength** (`GameData.FACTIONS[...]["bands"]`), each its own kind of band with its own fighters,
 not the same fighters better armed. **Their gear is fixed by their strength**, no dice (the random gear upgrades are
 gone): Weak and Normal carry and wear **Common** (Normal a few Quality pieces), Strong **Quality**, Very strong
-**Professional**, Deadly and Legendary **Masterwork** (`GameData.TIER_GRADE`, `Combatant.gear_to_grade`: each piece
+**Professional**, Deadly **Professional with half its pieces Masterwork** (step 33h's balance runs), Legendary
+**Masterwork** (`GameData.TIER_GRADE`, `TIER_GRADE_LIFT`, `Combatant.gear_to_grade`: each piece
 becomes the one of that grade on its own path or its people's ladder; clothes put on leggings, boots, a gambeson or a
 helmet from Quality up). **A leader only from Very strong on**, carrying a grade more (Masterwork at most); from Deadly on
 a leader may carry a Named piece (as before). The map names the band ("Raiders"; "Blood host, under Gorbag") and its
@@ -1048,8 +1049,8 @@ orc axe in a weapon hand; its orc archers spear hurlers).
 | Normal (Common, a few Quality) | **Brigands**: a brute, thugs, poachers (bow) | **Raiding pack**: warriors, whelps, a spear hurler | **Snare gang**: a netter, skirmishers, snarers, an archer | **Hollow ranks**: javelineers, skeletons, an archer |
 | Strong (Quality) | **Raiders**: a brute, raiders, raider archers | **War party**: shield-tusks, warriors, hurlers | **Raiding gang**: cutthroats, a netter, skirmishers, archers | **Grave legion**: a draugr, legionaries, a javelineer, archers |
 | Very strong (Professional) | **Outlaws**, under an **outlaw captain**: a brute, deserters, crossbowmen, a raider | **Blood host**, under a warlord: bloodragers, a skullbreaker, a shield-tusk, a warrior, hurlers | **Boss's crew**, under a boss: a poisoner, pole-hands, a cutthroat, a netter, a sharpshooter, archers | **Barrow guard**, under a draugr lord: draugr, huscarls, a reaver, a warden, a legionary, a javelineer |
-| Deadly (Masterwork) | **Robber knights**, under a robber baron: **sworn blades** (plate, sword and shield), deserters, crossbowmen, a brute | **Ironback horde**, under a warchief: ironbacks, bloodragers, skullbreakers, hurlers | **Overseer's horde**, under an overseer and a boss: cutthroats, a poisoner, pole-hands, a netter, sharpshooters | **Court under the hill**, under a barrow king: champions, a reaver, huscarls, legionaries, a warden, an archer |
-| Legendary (Masterwork, Named) | **The renegade company**, under a **renegade captain** and a robber baron: sworn blades, deserters, crossbowmen, a brute | **The great horde**, under a **great warchief**, a warchief and a warlord: ironbacks, bloodragers, skullbreakers, hurlers | **The King's Teeth**, under the **goblin king** and two overseers: cutthroats, a poisoner, pole-hands, sharpshooters, a netter | **The host of the dead kings**, under a barrow king and two draugr lords: champions, reavers, legionaries, a warden, archers |
+| Deadly (Professional, half Masterwork) | **Robber knights**, under a robber baron: two **sworn blades** (plate, sword and shield), deserters, a crossbowman, a brute, a raider | **Ironback horde**, under a warchief: ironbacks, bloodragers, a skullbreaker, a shield-tusk, a warrior, hurlers | **Overseer's horde**, under an overseer and a boss: cutthroats, a poisoner, pole-hands, a netter, sharpshooters | **Court under the hill**, under a barrow king: a champion, a reaver, a huscarl, legionaries, a warden, a javelineer, archers |
+| Legendary (Masterwork, Named) | **The renegade company**, under a **renegade captain** and a robber baron: sworn blades, deserters, crossbowmen, brutes | **The great horde**, under a **great warchief** and a warlord: ironbacks, bloodragers, skullbreakers, a warrior, hurlers | **The King's Teeth**, under the **goblin king** and two overseers: cutthroats, a poisoner, pole-hands, sharpshooters, a netter | **The host of the dead kings**, under a barrow king and a draugr lord: champions, a reaver, a draugr, legionaries, a warden, a javelineer, archers |
 
 **The campaign's three stages** (step 23a, `WorldState.stage`): *Early days*, *Hard times* and *Dark times*. A stage
 comes with the days or with the company's Glory, whichever is first: Hard times from day 30 or *Known on the roads*, Dark
@@ -2349,9 +2350,10 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   enemy of a kit does, so the balance runs try the trees on both sides (`tools\balance_runs.ps1 -CompanyLevel 11`)
 - `--company-size=N`: (standalone battle) the company has N people (1 to 10), the five backgrounds over again (step 23e;
   `tools\balance_runs.ps1 -CompanySize 8`)
-- `--company-gear=N`: (standalone battle) every piece the company wears and holds is upgraded N steps, as a company buys
-  it in a late market: 1 the middle game's gear, 2 the late game's masterwork where it has some (step 23e;
-  `tools\balance_runs.ps1 -CompanyGear 2`)
+- `--company-gear=N`: (standalone battle) every piece the company wears and holds at grade N on its own path (step 23e;
+  33h: 1 Quality, 2 Professional, 3 Masterwork), as a late company wears it: light or no body armor becomes mail (the
+  medium path), a bare head a helmet (`tools\balance_runs.ps1 -CompanyGear 2`). Since 33h an autoplay battle past 150
+  rounds prints who is still standing (`STALEMATE:`) and the company withdraws, so a run never hangs
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
 - `--mouse=X,Y`: in battle and on the map, pretends the mouse is at that point of the screen (to capture the tooltips)
 - `--map-zoom=Z`: the world map starts at zoom Z (`0.5`, `1` or `2`; `0.5` shows much more of the map)

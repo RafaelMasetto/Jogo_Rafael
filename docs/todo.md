@@ -34,8 +34,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   400) at its new fatigue; the gloves on the Company screen. **33f-1 is done** (no new save version): 38 new pieces, every
   armor, shield and accessory path full, ten of them Named, art borrowed. **33g is done** (save version 57): six named
   warbands per people, gear fixed by strength, leaders from Very strong on, no orc bows, lairs holding their own band.
-  **Next: 33h**, balance runs of every people by strength (`tools\balance_runs.ps1`, about 30 seconds a battle: keep them
-  small); **33f-2**, the new pieces' art (PixelLab layers, the gloves on the figures), alongside.
+  **33h is done**: the runs tuned the deadly bands (Professional, half Masterwork) and found two AI deadlocks, fixed;
+  **step 33 is done but for 33f-2's art** (the owner paints `art_source/gemini/armor_prompts.md`; the PixelLab layers wait
+  for the owner's go-ahead on credits). **Worth a look in play**: a level 5 company still seldom beats Very strong bands;
+  the legendary bandits are the hardest late fight. **Next**: step 34, the fog of war in battle (to design with the owner).
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up. **Step 34
   is planned**: a fog of war in battle (to design with the owner).
 
@@ -338,6 +340,27 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33h: the balance runs of the warbands by step** (2026-12-19, no new save version). The four peoples at every
+  strength, 3 seeds a line (`tools\balance_runs.ps1`), against the company each strength is meant for:
+  - A starting company: Weak 12 of 12 (quick), Normal 11 of 12, Strong 2 of 12 (about as before 33g); level 5 against Very
+    strong 0 of 12 (as before: worth the owner's eye, as 23h said).
+  - Deadly at first won 2 of 12 (6 of 9 before 33g), Legendary 1 of 12 (6 of 9): every deadly fighter in Masterwork, the
+    new deadly and legendary bands heavier than the old (more ironbacks, champions, sworn blades), and **the runs' late
+    company had lost its mail**: `--company-gear` stepped each piece up its own path since 33e, so a gambeson climbed to a
+    boiled jack, not to plate. Fixed: `--company-gear=N` puts every piece at grade N, the body in mail (the medium path).
+  - Tuned: **Deadly carries Professional with half its pieces Masterwork** (`TIER_GRADE`, `TIER_GRADE_LIFT`), its leader
+    Masterwork; the deadly and legendary bands back near their old weight (two ironbacks, one champion, two sworn blades
+    born a level lower; the deadly robber knights with one crossbowman, a brute and a raider); the renegade captain, the
+    great warchief and the goblin king born no higher than the old chiefs.
+  - **Two AI deadlocks the runs found** (a run hung for 25 minutes): an archer out of arrows walked to a new "firing
+    position" every turn with a huscarl at its heels, who never had the AP left to strike (now it holds its ground,
+    `BattleAI._fight`); and a shield-bearer whose best pick was a damage-less Shield shove took a stance instead of any
+    blow (now it takes its best real blow, `best_action(unit, true)`). An enemy too spent to strike no longer stops a
+    worn-out fighter catching its breath (`_could_strike`). Autoplay battles end after 150 rounds with a `STALEMATE:` line
+    of who is left, so a run can never hang again.
+  - Now: Deadly (level 8, eight people, Professional gear) 6 of 12 (goblins 3, orcs 1, undead 1, bandits 1); Legendary
+    (level 11, Masterwork gear) 7 of 12 (undead 3, orcs 2, goblins 2, bandits 0, as before 33g: the legendary bandits stay
+    the hardest). Tests: factions (the grades by strength, the AI's shove rule, the round limit); the eight suites pass.
 - **Step 33g: warbands by step** (2026-12-19, the owner's design in `docs/warbands_by_step.md`; **save version 57**). Each
   people (bandits, orcs, goblins, the undead) sends out **six different warbands, one per strength**, named
   (`FACTIONS[...]["bands"]`: Thugs, Brigands, Raiders, Outlaws, Robber knights, The renegade company; Whelp pack, Raiding
@@ -3558,7 +3581,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       Raiders, Outlaws, Robber knights, the renegade company), each with fixed gear of its grade; **no leader below Very
       strong**; **a lair keeps its own warband, with more fighters** and now and then one or two of another strength;
       **after 33e** (the owner), so each warband wears its grade too~~ Done (see *Done*);
-    - **33h.** Balance runs of every people by strength against young and late companies.
+    - ~~**33h.** Balance runs of every people by strength against young and late companies.~~ Done (see *Done*).
 34. **A fog of war in battle** (the owner, 2026-12-19, from 33e: closed helmets cost vision range). Today every fighter
     sees the whole field. With it, each side sees only what its fighters see: a sight range per fighter (closed helmets
     shorter, perhaps the night, the woods and the weather shorter too), the tiles out of sight dimmed, enemies there

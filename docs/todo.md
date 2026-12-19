@@ -24,7 +24,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   everyone who steps in; whether the AI uses Pull down and Whirl well. **33c is done too** (no new save version): 52
   new weapons (11 of them Named), every path full, the damage spread by grade (the Common's times 1.25, 1.55, 1.95, 2.3),
   the upgrades along the paths. **Worth a look in play**: how hard the late weapons hit (a Named two-hander 32-51) against
-  the tripled armor; 33h's balance runs settle it. **Next: 33d**, the Gemini prompts for the new weapons' pictures.
+  the tripled armor; 33h's balance runs settle it. **33d's prompts are written** (2026-12-18,
+  `art_source/gemini/weapons_prompts.md`, sheets D to H: the blades, the axes, maces and flails, the spears and polearms,
+  the thrown weapons, the eleven named): **the owner paints them** (after sheet A, attached as the style), then Claude cuts
+  each sheet and gives the weapons their own `"picture"`. **Next in code: 33e**, armor, shields and accessories on their
+  paths (to settle with the owner first: the draft paths in step 33).
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -3384,7 +3388,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**33c.** The new weapons (48, eleven of them Named, and the four new thrown ones), their numbers, pictures borrowed
       (recoloured) until painted, their clips borrowed from the nearest way of fighting; `UPGRADES` along the paths~~ Done (see *Done*);
     - **33d.** Their pictures: Gemini weapon sheets (`art_source/gemini/weapons_prompts.md`, sheet D on), for the owner to
-      paint;
+      paint; **the prompts are written** (sheets D to H, 52 weapons, 2026-12-18); left: the owner paints, Claude cuts;
     - **33e.** Armor, shields and accessories: their paths settled with the owner, the grade on each, the existing ones
       sorted and priced, the markets by grade (as 33a);
     - **33f.** The new armor, shields and accessories, art borrowed (recoloured), then their Gemini and PixelLab art (the

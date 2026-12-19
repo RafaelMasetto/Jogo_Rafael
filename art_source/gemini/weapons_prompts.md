@@ -228,6 +228,288 @@ its tint), and then the figures' maul sheets (`figures_12_elf_female.md`, sheets
 the art, Claude checks what the sets without maul frames (every set but the elf woman's, for now) would play with it
 (`Paperdoll.attack_clips` falls back clip by clip), and keeps the war axe's art for them if they would lose their swing.
 
+## Sheets D to H: the weapons of step 33c (52, written 2026-12-18)
+
+Step 33c gave every weapon type a path through five grades (`docs/todo.md`, step 33): 52 new weapons, borrowing another
+weapon's picture tinted by grade today (iron, plain, steel, fine, gilded). Each gets its own here, in five sheets: **D** the
+blades, **E** the axes, maces and flails and the big two-handers, **F** the spears and polearms, **G** the thrown weapons
+and a crossbow, **H** the eleven named weapons. Paint them in that order, each in a new chat, attaching sheet A (the style)
+and `art_source/pixellab/previews/weapons.png` as for every sheet. The grades must read at a glance: a **Common** weapon
+is plain, rough, cheap (iron, wood, cord, a little rust); a **Quality** one clean and well made; a **Professional** one a
+soldier's pride, bright steel and good leather; a **Masterwork** one a master's, mirror-bright with a mark of the maker; a
+**Named** one old and famous, each with its own story.
+
+**How a flail stands** (sheets E and H): there is no upright flail without a stiff chain, so the prompts ask for the
+chain drawn **straight up** above the handle, link on link, with the head at the very top, as if frozen at the top of a
+swing. The cutting tool then stands it like any weapon.
+
+**When a sheet is cut**: Claude gives each weapon `"picture": "<id>"` in `GameData.WEAPONS` (taking off its borrowed
+`"picture"` and `"picture_tint"`; the `"art"` and `"art_tint"` the figures swing stay), imports, and runs the tests.
+
+### Sheet D: the blades (twelve)
+
+Row 1 the one-handed blades, row 2 the two-handed ones. Cut with `--rows=2 ... chopper:21 falchion:27 grand_messer:30
+arming_sword:28 seax:18 stiletto:16 longsword:34 bastard_sword:36 zweihander:42 butchers_great_cleaver:36
+great_cleaver:38 war_knife:38`.
+
+> Create an image, 16:9, on a flat pure chroma green background (#00FF00, the same green everywhere): a game sprite sheet of
+> twelve medieval blades in crisp pixel art with a dark outline, in two rows of six, in exactly the style of the first
+> attached sheet (the same chunky pixel art, the same upright pose, the same outline and the same muted, worn, grimdark
+> palette), each blade standing perfectly straight up, seen flat from the side, the grip at the bottom and the point or the
+> blade's end at the top, every one alone with clear green space all round it, none touching another; the two-handed ones
+> in row 2 drawn longer than the one-handed ones in row 1, at their true lengths beside each other. Single-edged blades
+> have their edge on the LEFT and their thick back on the RIGHT. No hands, no belts, no scabbards, no shadows, no ground, no
+> text, no numbers, no grid lines. Twelve blades, each unlike every other:
+>
+> Row 1, left to right:
+> 1. A chopper, a heavy butcher's blade made into a weapon: a short, deep, almost square blade of dark grey iron, much taller
+>    than it is long, its edge on the LEFT straight and chipped, its back on the RIGHT as thick as a thumb and black with old
+>    grease, a round hole punched through its upper corner for hanging it on a hook; a short grip of two pale wooden slabs
+>    held by three big brass rivets, the wood stained dark. Brutal and squat, a kitchen tool gone to war.
+> 2. A falchion, a cleaver made into a soldier's sword: a single-edged blade that is narrow at the guard and widens toward
+>    its end, where it bellies out on the LEFT (the edge) and then cuts back in a sharp clipped point at the top; clean grey
+>    steel with one dark fuller along its back; a short straight crossguard of blackened iron, a grip of brown leather over
+>    cords, a small flat disc pommel. Broad-ended, heavy at the tip, unlike any sword.
+> 3. A grand messer, a burgher's long war knife: a long, slightly curved single-edged blade of bright steel, its edge on the
+>    LEFT, its back on the RIGHT straight until the last hand's width where it sweeps down into the point; a short straight
+>    crossguard, and sticking out sideways from the guard's middle, on the RIGHT, a small hook-shaped nail (the nail guard)
+>    to shield the knuckles; a grip of two smooth dark walnut slabs riveted with brass, ending in a pommel bent over like a
+>    bird's head. Long, curved, a knife grown into a sword.
+> 4. An arming sword, a quality soldier's sword: a straight double-edged blade of clean, evenly polished grey steel, a little
+>    longer and broader than a plain sword, a shallow fuller down its first half; a straight crossguard with small rounded
+>    knobs at its ends; a grip of dark blue-black leather over a wooden core; a wheel-shaped pommel of polished iron with a
+>    raised rim. Neat, balanced, honest: well made, nothing gilded.
+> 5. A seax, a long single-edged knife worn across the belly: a straight, thick blade with its edge on the LEFT and its back
+>    on the RIGHT running straight and then breaking at an angle down to the point two thirds of the way up (the broken
+>    back), the blade dark grey with a faint pattern of wavy lines; no crossguard at all, only a thin bronze collar; a long
+>    grip of pale antler, ridged and yellowed. A knife, but longer than any dagger.
+> 6. A stiletto, the shortest weapon of the sheet: a thin, stiff, three-sided spike of a blade with no edge at all, tapering
+>    to a needle, bright steel with a dark line down each face; a small crossguard bent into a shallow S; a grip of black
+>    horn wound in fine brass wire; a small ball pommel. Slim as a pen, made only to slide into mail.
+>
+> Row 2, left to right:
+> 7. A longsword of plain steel, a hand-and-a-half sword: a long straight double-edged blade of dull grey steel with a few
+>    nicks, a narrow fuller down half of it; a long plain straight crossguard of dark iron; a long grip, room for two hands,
+>    wrapped in plain brown cord; a pear-shaped iron pommel. Plain and cheap, but long: a peasant's idea of a knight's sword.
+> 8. A bastard sword: a long double-edged blade of clean steel, narrowing just above the guard into a short square unsharpened
+>    part (the ricasso) where a hand can grip, then widening into the blade; a crossguard whose arms bend gently up toward the
+>    point; a long grip of oxblood leather with a waist in its middle; a pommel shaped like a scent stopper, faceted. Longer
+>    and more shaped than the longsword.
+> 9. A zweihander, the tallest weapon of the sheet, as tall as its bearer: a very long, broad double-edged blade of bright
+>    steel; above a long leather-wrapped ricasso, two small curved hooks sticking out to each side (the parrying lugs); a
+>    huge wide crossguard with its arms ending in rings, and a ring standing out from its middle on each side; a long grip of
+>    black leather with a red silk tassel tied below it; a big faceted pommel. Grand, enormous, a master's weapon.
+> 10. A butcher's great cleaver, the slaughterhouse's two-handed blade: a long, very deep rectangular blade of dark grey iron,
+>     edge on the LEFT, a thick flat back on the RIGHT, its square end cut straight across; a long round wooden handle of pale
+>     beech, bare and worn smooth, with an iron ferrule at the blade and a leather loop at the bottom. A huge kitchen cleaver
+>     on a long handle, crude and plain.
+> 11. A great cleaver forged for war: a long single-edged blade, deep and straight, edge on the LEFT, its back on the RIGHT
+>     straight until it rises at the end into a short upturned corner; clean dark steel with a bright edge band; a short
+>     straight crossguard of iron and a long two-handed grip wound in black leather with a square iron pommel. A war blade, not
+>     a kitchen tool: cleaner and squarer than the butcher's.
+> 12. A war knife, a two-handed single-edged blade: long and only a little curved, edge on the LEFT, bright steel with a
+>     narrow fuller near its back on the RIGHT; a short S-shaped crossguard and a long grip of dark walnut slabs riveted with
+>     steel, long enough for two hands, ending in a pommel bent down like a bird's beak. A messer grown long for both hands,
+>     slimmer than the great cleaver.
+
+### Sheet E: axes, maces, flails and the big two-handers (twelve)
+
+Row 1 the one-handed ones, row 2 the two-handed ones. Every axe's bit on the LEFT. Cut with `--rows=2
+--keep-tilt=horsemans_axe,captains_axe,broad_axe ... horsemans_axe:21 captains_axe:22 war_mace:22 ball_and_chain:23
+spiked_flail:24 twin_flail:24 kriegsmesser:39 broad_axe:40 great_hammer:40 threshing_flail:42 war_flail:42
+great_flail:43`.
+
+> Create an image, 16:9, on a flat pure chroma green background (#00FF00, the same green everywhere): a game sprite sheet of
+> twelve medieval weapons in crisp pixel art with a dark outline, in two rows of six, in exactly the style of the first
+> attached sheet (the same chunky pixel art, the same upright pose, the same outline and palette), each weapon standing
+> perfectly straight up, seen flat from the side, the grip or butt at the bottom and the head at the top, every one alone
+> with clear green space all round it, none touching another; the two-handed ones in row 2 drawn longer, at their true
+> lengths. Every axe has its bit on the LEFT of the haft. Every flail is drawn with its chain held STRAIGHT UP above the
+> handle, link on link, and its head at the very top, as if frozen at the top of a swing. No hands, no shadows, no ground,
+> no text, no numbers, no grid lines. Twelve weapons, each unlike every other:
+>
+> Row 1, left to right:
+> 1. A horseman's axe: a slim haft of dark oiled ash, longer than a hand axe's, with a leather wrist loop at its bottom; at
+>    its top, on the LEFT, a narrow bit that flares into a short curved edge, of clean steel with a bright edge band; on the
+>    RIGHT, opposite the bit, a short straight square spike. Light and narrow, a rider's tool, not a woodsman's.
+> 2. A captain's axe, a masterwork: a bearded bit on the LEFT of the haft, its long beard hooking down along it, the steel
+>    patterned with dark wavy lines (forge-welded) and a bright mirror edge; a small brass inlay of a star at the bit's middle;
+>    a haft of black-stained ash bound every hand's width with a band of brass; a grip of oxblood leather and a brass butt-cap.
+>    The finest one-handed axe on the sheet.
+> 3. A war mace: a straight haft of iron, black and slender, a grip of dark brown leather with a steel ring below it; at its
+>    top a head of seven tall flat flanges standing out in a ring like the fins of an arrow, each flange with a curved outer
+>    edge, of dark grey steel worn bright on the edges, and a short square spike on top. Fins, not a ball, not spikes.
+> 4. A ball and chain, the plainest flail: a short handle of rough pale wood, split at its bottom and bound with cord; a short
+>    chain of six dark iron links held STRAIGHT UP from the handle's top; at the top a plain round ball of black cast iron, no
+>    spikes, pitted and dull, a little bigger than a fist. Cheap and crude.
+> 5. A spiked flail: a handle of dark wood bound in two spiral bands of steel with a steel cap at its bottom; a chain of eight
+>    forged steel links held STRAIGHT UP; at the top a round iron ball studded all over with short sharp pyramid spikes, its
+>    spikes bright on their points. Meaner and better made than the ball and chain.
+> 6. A twin flail, a masterwork: a handle of polished steel with a grip of red leather and a ring pommel; from its top TWO
+>    chains held STRAIGHT UP side by side, a little apart, each ending in its own head: on the LEFT a small spiked ball, on the
+>    RIGHT a short flanged cylinder; both heads bright steel with a gilded band. Two heads, unmistakably.
+>
+> Row 2, left to right:
+> 7. A kriegsmesser, the mercenaries' two-handed messer: a long broad curved single-edged blade of mirror-bright steel, edge on
+>    the LEFT, its back on the RIGHT sweeping down to the point, a narrow etched line along the back; a nail guard sticking out
+>    sideways from a short crossguard; a long two-handed grip of black leather with brass rivets and a pommel bent like a
+>    hawk's beak. The proudest blade of the sheet.
+> 8. A broad axe: a long straight haft of pale ash, waxed and clean, wrapped in leather at the bottom; at the top, on the LEFT,
+>    a very wide, flat, almost rectangular bit, its long straight edge bright, the bit as tall as a forearm and flat as a
+>    board (a carpenter's hewing axe made big), its back against the haft square and heavy. Wide and flat, not curved.
+> 9. A great hammer, a two-handed war hammer: a long haft of dark ash with steel straps riveted down its top third and a grip
+>    of brown leather; at its top, crossways, a head with a square flat face on the RIGHT, its face cut with a grid of small
+>    teeth, and on the LEFT a long curved beak like a crow's bill, a short spike on top. A hammer and a pick in one, big.
+> 10. A threshing flail, the farmer's own: a long straight handle of pale ash, worn smooth, as long as a man is tall to the
+>     chest; at its top a short wooden club (the swingle) of darker oak, as long as a forearm, joined to the handle by a loop of
+>     knotted leather thong and drawn STRAIGHT UP above it, the two pieces of wood in one line with the leather knot between
+>     them. All wood and leather, no iron at all.
+> 11. A war flail, a threshing flail made for war: the same long ash handle, but its swingle shod with three rings of iron
+>     and studded with rows of short iron spikes, joined by a short iron chain of three links drawn STRAIGHT UP; an iron cap
+>     on the handle's top. Clearly the farmer's tool armed with iron.
+> 12. A great flail: a long two-handed haft of dark wood banded in steel, a grip of black leather; a heavy chain of steel links
+>     drawn STRAIGHT UP from its top; at the top a long iron bar as long as a forearm, set lengthwise, studded with four rows
+>     of spikes. Longer and darker than the war flail, its head a spiked bar, not a club.
+
+### Sheet F: the spears and polearms (twelve)
+
+All long, one row each of six. Cut with `--rows=2 --keep-tilt=billhook,voulge,glaive,halberd ... knights_flail:43
+boar_spear:46 winged_spear:46 ox_tongue_spear:47 pitchfork:46 ranseur:48 billhook:46 voulge:47 glaive:48 halberd:48
+hunting_bow:38 heavy_crossbow:27:1`.
+
+> Create an image, 16:9, on a flat pure chroma green background (#00FF00, the same green everywhere): a game sprite sheet of
+> twelve long medieval weapons in crisp pixel art with a dark outline, in two rows of six, in exactly the style of the first
+> attached sheet (the same chunky pixel art, the same upright pose, the same outline and palette), each standing perfectly
+> straight up, seen flat from the side, the butt at the bottom and the head at the top, alone with clear green space all
+> round it, none touching another; the spears and polearms all about as tall as a man and a little more, the bow and the
+> crossbow at the end shorter, at their true lengths. The flail has its chain held STRAIGHT UP above the handle; the bow its
+> string on the RIGHT and its belly bulging to the LEFT; the crossbow its bow at the TOP and its stock's butt at the
+> bottom; every polearm's main blade or hook on the LEFT. No hands, no shadows, no ground, no text, no numbers, no grid
+> lines. Twelve weapons, each unlike every other:
+>
+> Row 1, left to right:
+> 1. A knight's flail, a masterwork two-hander: a long haft of polished steel tubing with a grip of red leather and a steel
+>    butt-ring; a short chain of bright links drawn STRAIGHT UP; at the top a heavy steel weight shaped like a short cylinder
+>    ringed with six sharp flanges, with a gilded band round its middle. Bright, precise, expensive.
+> 2. A boar spear: a stout shaft of dark brown ash, rough-barked near the bottom and smooth above; a broad leaf-shaped head of
+>    grey iron, wide as a palm; just below it a stout crossbar of iron, a hand wide, sticking out to both sides (to stop a boar
+>    running up the shaft); a strap of hide wound below the crossbar. A hunter's spear, thick and plain.
+> 3. A winged spear: a straight shaft of pale ash with a band of dark leather where the hands go; a long narrow steel head with
+>    a raised spine; below it two short, flat, triangular wings, angled a little up like a small arrowhead's barbs; an iron
+>    socket ringed with two raised bands. Neater and slimmer than the boar spear.
+> 4. An ox-tongue spear, a masterwork: a slim black-stained shaft with a spiral of thin brass wire; a very long broad head that
+>    tapers smoothly from a wide base to a sharp point like an ox's tongue, of mirror-bright steel with a dark etched line down
+>    its middle and a small gilded collar at its base. The longest and most elegant head of the row.
+> 5. A pitchfork made into a weapon: a pale, crooked, unpainted wooden pole, a little bent; at its top two long iron tines,
+>    straightened and filed sharp, set side by side, their bases bound to the pole with rope and a rusty iron band. A farm
+>    tool, two prongs, rough and poor.
+> 6. A ranseur: a long shaft of dark wood with iron studs near the top; at its top a long narrow spear point, and at its base
+>    two long thin side blades curving up and outward like a trident's outer prongs, but slimmer and hooked at their tips,
+>    all of clean steel. Three points, narrow and spiky, not the partisan's broad wings.
+>
+> Row 2, left to right:
+> 7. A billhook on a pole: a long rough pole of pale ash; at its top a broad curved hedging blade of dark iron, its edge on the
+>    LEFT, curving forward at the top into a sharp hook like a parrot's beak, with a short straight spike on its back on the
+>    RIGHT; the blade's socket nailed to the pole. A hedger's tool grown long, crude and dark.
+> 8. A voulge: a long pole of brown ash with a leather grip; at its top a tall, narrow cleaver blade of grey steel, much longer
+>    than it is wide, bound to the pole by two iron rings on its back on the RIGHT, its edge on the LEFT a straight line that
+>    sweeps up at the top into a sharp point above the pole's end. A tall flat blade on a stick.
+> 9. A glaive: a long pole of dark ash with a steel butt-spike; at its top a great curved single-edged blade like a huge knife,
+>    its edge on the LEFT curving forward, its back on the RIGHT straight, and on its back a small sharp hook pointing down;
+>    clean steel with a bright edge band and a small red tassel at the socket. A knife on a pole, curved and graceful.
+> 10. A halberd, a masterwork: a long haft of black wood strapped in steel down its top third; at the top a long square spike;
+>     below it on the LEFT a broad axe blade with a convex edge, bright as a mirror, and on the RIGHT a curved hook pointing
+>     down; a gilded rivet at the head's centre and a steel tassel-ring. Axe, spike and hook in one, grand and bright.
+> 11. A hunting bow: a straight bow of yew-backed wood, shorter than a longbow, its back a pale cream stripe and its belly a
+>     honey-brown, the tips wrapped in green-dyed thread; a grip of plain grey leather; strung, the string a thin pale line on
+>     the RIGHT, the belly bulging gently to the LEFT. A hunter's bow, neater than a peasant's.
+> 12. A heavy crossbow, standing on its butt: at the TOP a short thick steel bow (prod) with a small stirrup loop above it;
+>     below it a stock of dark oak bound with iron bands, and a curved iron lever (the goat's-foot spanning lever) hanging
+>     along its side on the LEFT, the string drawn back to the nut. Heavier than a hunting crossbow, lighter than an arbalest:
+>     no crank.
+
+### Sheet G: the thrown weapons and the light crossbow (five)
+
+One row. Cut with `--rows=1 --keep-tilt=francisca,hurlbat ... light_crossbow:22:1 barbed_javelin:36 angon:40 francisca:15
+hurlbat:15`.
+
+> Create an image, 16:9, on a flat pure chroma green background (#00FF00, the same green everywhere): a game sprite sheet of
+> five medieval missile weapons in one row, in crisp pixel art with a dark outline, in exactly the style of the attached
+> sheet (the same chunky pixel art, the same upright pose, the same outline and palette), each standing perfectly straight
+> up, seen flat from the side, alone with clear green space all round it, at their true lengths beside each other (the
+> javelins long, the axes small). The crossbow has its bow at the TOP and its stock's butt at the bottom; each axe its bit on
+> the LEFT. No hands, no shadows, no ground, no text, no numbers, no grid lines. Five weapons, each unlike every other:
+>
+> 1. A light crossbow, a hunter's, standing on its butt: at the TOP a slim bow of horn and wood bound with cord, its string
+>    pale; a short, light stock of pale walnut with a small belt hook of iron hanging at its side, a simple iron trigger.
+>    Small, light and plain: the smallest crossbow there is.
+> 2. A barbed javelin: a light shaft of pale ash as long as a man is tall to the chin, with a cord grip in its middle; at its
+>    top a narrow iron head with two long backward barbs like a fish-hook's, dark and sharp. Long, thin, the barbs the thing
+>    you see.
+> 3. An angon: a heavy throwing spear whose top third is all iron: a long, thin iron shank rising from a wooden shaft, ending
+>    in a small barbed point; the iron shank dark grey, the wood below brown, bound where they meet by a thick iron ring. Half
+>    iron, half wood, unlike any spear.
+> 4. A francisca: a short throwing axe, its haft of pale wood no longer than a forearm; its head on the LEFT a curved arched
+>    bit, its upper edge sweeping up and its lower edge curving deep down so the whole head looks like an S on its side, of
+>    dark iron with a bright edge. Small, arched, elegant.
+> 5. A hurlbat: a small throwing axe all of iron, haft and head forged in one piece: a short bit on the LEFT, a spike on the
+>    RIGHT, a spike on top, and a short spike at the haft's bottom too, so it has points all round; dark grey iron, a little
+>    rusty, a leather strip at the grip. Points everywhere: whichever way it turns, it bites.
+
+### Sheet H: the eleven named weapons of step 33c
+
+One of each in the world, each with its story in `GameData.WEAPONS` (`"story"`). On magenta like sheet B (gold and bronze
+read better on it). Row 1 the four one-handed ones, row 2 the seven long ones. Attach sheet B (if painted) and sheet A.
+Cut with `--rows=2 --key=magenta --keep-tilt=grandmothers_axe,treefall ... grandmothers_axe:21 the_butcher_of_veyle:22
+the_bishops_rod:23 the_penitent:24 the_bridge_warden:41 the_last_boar:46 treefall:41 red_harvest:39 the_ferry_hook:48
+anvil_song:40 threshing_day:43`.
+
+> Create an image, 16:9, on a flat pure magenta background (#FF00FF, the same magenta everywhere): a game sprite sheet of
+> eleven legendary medieval weapons, in crisp pixel art with a dark outline, in exactly the style of the attached sheets (the
+> same chunky pixel art, the same upright pose, the same outline and palette), row 1 four one-handed weapons, row 2 seven
+> long ones, each standing perfectly straight up, seen flat from the side, the grip or butt at the bottom, alone with clear
+> magenta space all round it, at their true lengths beside each other. Every axe has its bit on the LEFT; the two flails
+> their chains held STRAIGHT UP above the handle, the head at the top; every single-edged blade its edge on the LEFT. No
+> hands, no shadows, no ground, no text, no numbers, no grid lines. Each is famous, old and unlike any other weapon:
+>
+> Row 1, left to right:
+> 1. Grandmother's Axe: a plain small hand axe, a peasant's, its bit on the LEFT of grey iron worn thin and bright along the
+>    edge from fifty years of sharpening; its haft of ash gone almost black and glassy-smooth where one pair of hands held it,
+>    lighter and rougher only near the head; a little blue ribbon, faded, tied below the head. Humble and loved, the plainest
+>    named weapon there is.
+> 2. The Butcher of Veyle: a broad square cleaver, its blade dark grey and spotted with old rust, a round hanging hole in its
+>    top corner with a short loop of red cord through it; its edge on the LEFT bright and wavy from a hundred sharpenings; a
+>    handle of dark wood with three iron rivets, one of them missing. A butcher's tool that became a legend, ugly and true.
+> 3. The Bishop's Rod: a mace whose head is a cross: four short thick arms of gilded bronze standing out from the top of the
+>    haft, each arm ending in a flat square face, the gold rubbed off at the faces to the bronze beneath; a straight haft of
+>    silver-grey iron wound with purple cord; a small gilded ball at its bottom. Holy and heavy, gold and purple.
+> 4. The Penitent: a flail of three short knotted chains of black iron held STRAIGHT UP side by side from one handle, each
+>    chain ending in a small iron weight shaped like a teardrop; the handle of grey wood wound in rough undyed rope, with a
+>    small wooden prayer bead knotted at its bottom. Grim, ascetic, three chains.
+>
+> Row 2, left to right:
+> 5. The Bridge-Warden: a great two-handed sword, its long blade grey and nicked along both edges with dozens of small notches
+>    so its outline looks gnawed; a plain wide crossguard of dark iron, one arm bent a little; a long grip wound in faded
+>    green cloth; a round iron pommel stamped with a small bridge. Old, battered, still standing.
+> 6. The Last Boar: a winged boar spear blackened by smoke from its head to half its shaft, the rest of the shaft pale; its
+>    crossbar carved into the shape of two curved boar's tusks of yellowed ivory pointing out to the sides; the leaf head dark
+>    with a bright edge; a tuft of coarse black boar bristle bound below the crossbar. Dark, rustic, the tusks the thing you see.
+> 7. Treefall: a forester's great two-handed axe, its haft of rough grey oak as thick as a wrist with the bark still on near
+>    the bottom; at its top, on the LEFT, a huge long bit as long as a forearm, of dark iron with a bright curved edge, its back
+>    a heavy square poll; a sprig of green oak leaves tied below the head with twine. Huge, rough, a woodsman's pride.
+> 8. Red Harvest: a two-handed war knife with a long curved blade like a scythe's, edge on the LEFT, the steel bright with a
+>    reddish sheen near the edge; a nail guard of brass; a long grip of black leather; on the pommel a round brass seal with a
+>    sheaf of wheat; a short red sash tied at the guard. Bright, cruel, mercenary.
+> 9. The Ferry Hook: a long bill on a haft of black bog oak, dark and twisted; its blade on the LEFT dark iron, and its big
+>    forward hook worn bright silver from use; a ferryman's iron ring and a short length of wet-dark rope knotted below the
+>    head. The longest of the row, dark and river-worn.
+> 10. Anvil-Song: a smith's two-handed sledge, its haft of plain ash blackened by soot, its head a block of iron set crossways,
+>     the RIGHT face worn into a shallow cup by years at the anvil, the LEFT face flat and bright; small sparks of brass
+>     hammered into the head's sides like stars. Plain, heavy, glowing faintly orange at the cupped face as if still hot.
+> 11. Threshing Day: a war flail with a long handle of grey ash notched along its length with dozens of small cuts (one for
+>     each manor burned), and a swingle of black iron studded with spikes, joined by three dark links drawn STRAIGHT UP; a
+>     knot of red cloth, a rebel's ribbon, tied at the handle's top. Dark iron and grey wood, defiant.
+
 ## Later sheets (written once sheet A is approved)
 
 - **The orcs' lines** (about 30: hewers, clubs, great cleavers, great axes, mauls, horn bows, cleavers, hammers), in sheets

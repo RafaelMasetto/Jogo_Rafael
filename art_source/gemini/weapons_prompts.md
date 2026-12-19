@@ -32,6 +32,14 @@ JPEG or WebP do too.
 - If two weapons touch or overlap: *"The same sheet with clear green space around every weapon."*
 - If one weapon is wrong, ask for that one again by its number (left to right, top row first).
 
+**Sheets B to H are painted and in the game** (2026-12-19, 68 weapons, each now `"picture": "<id>"` with no borrowed
+picture or tint; the commands as written under each sheet, with three changes): the seven mauls of sheet C cut a little
+less widened (`:1.15`, their heads are broad blocks already); the three javelins of sheet G more (`javelin:34:2.2
+barbed_javelin:36:2 angon:40:2`: at 1.4 their narrow heads vanished into the shafts); every sheet read upright and the
+right way round, so no `--flip` or `--mirror`. The war maul's picture, enlarged ten times, is
+`art_source/gemini/figures/refs/maul.png` for the figures' maul sheets; the game's `maul.png` (the art the figures swing)
+waits until those sheets are painted.
+
 ## What Claude does with a sheet
 
 ```
@@ -238,9 +246,9 @@ like it.
 >    with gilded bands, a short thick chain hanging from its middle with three big yellowed teeth threaded on it. Grand,
 >    gilded, brutal: a weapon that broke a castle's gate. Rough and riveted where the knight's maul is smooth and fluted.
 
-**When it is cut**: Claude copies the war maul's picture to `assets/units/weapons/maul.png` and to
-`art_source/gemini/figures/refs/maul.png`, gives the seven mauls their own `"picture"` and `"art": "maul"` (each keeping
-its tint), and then the figures' maul sheets (`figures_12_elf_female.md`, sheets 9a and 9b) can be painted. Before switching
+**Cut 2026-12-19**: the seven have their own `"picture"`, and the war maul's is `art_source/gemini/figures/refs/maul.png`.
+**Still to do, once the figures' maul sheets are baked**: copy it to `assets/units/weapons/maul.png` and give the mauls
+`"art": "maul"` (each keeping its tint), and then the figures' maul sheets (`figures_12_elf_female.md`, sheets 9a and 9b) can be painted. Before switching
 the art, Claude checks what the sets without maul frames (every set but the elf woman's, for now) would play with it
 (`Paperdoll.attack_clips` falls back clip by clip), and keeps the war axe's art for them if they would lose their swing.
 

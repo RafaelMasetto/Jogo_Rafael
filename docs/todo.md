@@ -29,7 +29,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   the thrown weapons, the eleven named): **all painted and cut** (2026-12-19, with sheets B and C: 68 weapons now hold their own
   `"picture"`, see *Done*); sheet G has seven (the plain javelin and throwing axe added). **33g is drafted** (`docs/warbands_by_step.md`, six warbands per people,
   with the owner's answers of 2026-12-19). **Next in code: 33e**, armor, shields and accessories on their paths (to
-  settle with the owner first: the draft paths in step 33), then 33f, then 33g.
+  settle with the owner first: the draft paths in step 33), then 33f, then 33g. **33e is settled with the owner**
+  (2026-12-19, `docs/armor_paths.md`): ready to build, with a new hands slot. **Step 34 is planned**: a fog of war in
+  battle (to design with the owner).
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -3466,8 +3468,10 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       paint~~ Done (see *Done*, 2026-12-19);
     - **33e.** Armor, shields and accessories: their paths settled with the owner, the grade on each, the existing ones
       sorted and priced, the markets by grade (as 33a). **Drafted** in `docs/armor_paths.md` (2026-12-19: three body
-      weights, open and closed helmets, legs, feet, four shield kinds, three accessory kinds; about 38 new pieces for 33f;
-      four questions for the owner);
+      weights, open and closed helmets, legs, feet, four shield kinds, three accessory kinds), **settled with the owner the
+      same day**: a **hands slot** for gloves and gauntlets (a new save field), the heavy path keeps its armor and costs
+      more fatigue, closed helmets cost ranged accuracy (and vision range, with step 34's fog of war), every new piece
+      made (about 43, in 33f);
     - **33f.** The new armor, shields and accessories, art borrowed (recoloured), then their Gemini and PixelLab art (the
       paper-doll layers are PixelLab and the figures' sheets Gemini, as the rules say);
     - **33g.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
@@ -3478,3 +3482,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       strong**; **a lair keeps its own warband, with more fighters** and now and then one or two of another strength;
       **after 33e** (the owner), so each warband wears its grade too;
     - **33h.** Balance runs of every people by strength against young and late companies.
+34. **A fog of war in battle** (the owner, 2026-12-19, from 33e: closed helmets cost vision range). Today every fighter
+    sees the whole field. With it, each side sees only what its fighters see: a sight range per fighter (closed helmets
+    shorter, perhaps the night, the woods and the weather shorter too), the tiles out of sight dimmed, enemies there
+    hidden (or shown where last seen), and the AI playing by the same rule. A design to settle with the owner first:
+    the sight ranges, what is remembered, how hidden enemies are shown, scouts and skills that see farther, and what
+    the AI may know.

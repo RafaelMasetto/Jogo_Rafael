@@ -7,10 +7,10 @@ new pieces. Drafted 2026-12-19 from the game as it is. **Nothing is built until 
 
 ## The owner's answers (2026-12-19)
 
-1. **Gloves and gauntlets** were forgotten in the first armor design: the owner asks whether to add them (a hands slot,
-   below: proposed, waiting for the owner's yes).
+1. **Gloves and gauntlets** were forgotten in the first armor design: **a hands slot is added** (below).
 2. **The heavy path keeps its armor and is more tiring to wear** (its fatigue goes up, below).
-3. **Closed helmets cost ranged accuracy and vision range** (the battles have no vision range yet: below).
+3. **Closed helmets cost ranged accuracy and vision range**; vision range comes with **a fog of war in battle**, a step
+   of its own (step 34 of the todo). Until then a closed helmet costs ranged accuracy only.
 4. **All the new pieces are made** in 33f.
 
 The prices follow the weapons' bands (33a): Common up to 90, Quality 110 to 200, Professional 250 to 400, Masterwork 450 to
@@ -49,13 +49,14 @@ costs more fatigue than the medium one of a grade higher.
 
 **What a closed helmet costs** (the owner): ranged accuracy and vision range. Ranged accuracy is simple: its wearer
 shoots and throws at, say, -10 (-5 for a Masterwork or Named one, a better visor). **Vision range does not exist in the
-battles yet**: every fighter sees the whole field. It could mean one of these (question 5):
+battles yet**: every fighter sees the whole field. It could have meant one of these; **the owner chose the fog of war**
+(2026-12-19), step 34 of the todo, where a closed helmet sees less far:
 - a **short sight**: the wearer cannot shoot or throw beyond 4 tiles, nor see what an enemy farther away carries;
 - **blind flanks**: an enemy attacking from the wearer's side or back gets +10 to hit (the helm's narrow slit);
 - a true **fog of war** in battle: each side sees only what its fighters see, closed helms seeing less far (a big
   change to the battles and the AI, a step of its own).
 
-## Hands: gloves and gauntlets (proposed: a new slot, waiting for the owner's yes)
+## Hands: gloves and gauntlets (a new slot, the owner 2026-12-19)
 
 | Grade | Hands |
 |---|---|
@@ -113,11 +114,11 @@ their own named pieces, as their weapons do; 33g dresses each warband in its gra
 - The markets sell armor, shields and accessories by grade (`Town.MARKET_GRADES`, as the weapons).
 - Tests (every path full once 33f is in, each grade a step up, prices in bands), README.
 
-**The cost**: about 38 new pieces in 33f, 43 with the hands (the owner: make them all). Body armor, helmets, legs and feet are paper-doll layers: each needs
+**The cost**: about 43 new pieces in 33f, the hands' five among them (the owner: make them all). Body armor, helmets, legs and feet are paper-doll layers: each needs
 its PixelLab layer for every figure set, and its Gemini action layers (step 25). Shields and accessories are cheaper (a
 picture each). 33f borrows recoloured art first, as 33c did, so the game works before the art.
 
-## Still open
+## Settled
 
-5. **Gloves and gauntlets**: add the hands slot (above)?
-6. **Vision range** for closed helmets: a short sight, blind flanks, or a fog of war in battle (above)?
+Every question is answered (2026-12-19); 33e can be built: the paths and grades, the hands slot (its pieces borrow art
+until 33f), the heavy path's fatigue, the closed helmets' ranged accuracy, the markets by grade.

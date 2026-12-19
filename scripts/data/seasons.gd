@@ -41,6 +41,15 @@ const SUMMER_LESS := 1
 const WINTER_TIMES := 2
 const FOOD_PRICE_WHY := ["the stores are low before the harvest", "", "the harvest is in", "winter: little comes to market"]
 
+## Step 31c, the march by season: spring's MUD on temperate grass and forest off the roads, its fords running high
+## (FORD_SPRING times as slow); the Desert's SUMMER_HEAT; in winter the snowed land travels as snow does
+## (WorldState.CLIMATE_COST) and the North's own snow NORTH_WINTER times more, and the North's rivers freeze over
+## (crossed anywhere, as snow).
+const MUD := 1.25
+const FORD_SPRING := 2.0
+const SUMMER_HEAT := 1.2
+const NORTH_WINTER := 1.2
+
 ## The map's colour by season (multiplied into the day's light): spring a little greener, autumn golden, winter cold.
 const TINTS := [Color(0.94, 1.0, 0.92), Color(1, 1, 1), Color(1.0, 0.93, 0.8), Color(0.93, 0.96, 1.0)]
 
@@ -154,6 +163,8 @@ static func tip(day: int) -> String:
 	elif cover > 0.0:
 		lines.append(Loc.t("The snow is melting from the south (%d%% of the land still white).") % roundi(cover * 100.0))
 	lines.append(land_line(day))
+	if march_line(day) != "":
+		lines.append(march_line(day))
 	return "\n".join(lines)
 
 
@@ -175,6 +186,19 @@ static func land_line(day: int) -> String:
 		Season.WINTER:
 			parts.append(Loc.t("fresh food keeps twice as long"))
 	return Loc.t("%s: %s.") % [season_name(day), ", ".join(parts)]
+
+
+## Step 31c: what the season does to the march, in a line ("" when nothing).
+static func march_line(day: int) -> String:
+	match season(day):
+		Season.SPRING:
+			return Loc.t("The march: mud off the roads on grass and in forests (x%.2f), the fords running high (x%.1f).") % [MUD, FORD_SPRING]
+		Season.SUMMER:
+			return Loc.t("The march: the Desert's heat (x%.1f).") % SUMMER_HEAT
+		Season.WINTER:
+			return Loc.t("The march: snow off the roads (x%.1f), the North's x%.1f more; the North's rivers are frozen and can be crossed anywhere.") % [
+				WorldState.CLIMATE_COST[WorldState.Climate.SNOW], NORTH_WINTER]
+	return ""
 
 
 ## Every text, for the translation test.

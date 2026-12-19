@@ -161,7 +161,12 @@ or just open `project.godot` in an installed Godot 4.7.
   in spring, 1 or 2 in summer, 2 in autumn, **nothing in winter**; **hunting** 4 a hunter, 5 in autumn, **nothing in
   winter**; nothing either where snow still lies; **fresh food** (bread, fresh meat, roots and berries) keeps a day less
   in summer and twice as long in winter; **food prices** x1.25 in spring, x0.8 in autumn, x1.3 in winter. The day's
-  tooltip, the camp's and the market's food prices say so. The march and the world come in 31c and 31d.
+  tooltip, the camp's and the market's food prices say so. **31c**: the march by season, off the roads (roads and tracks
+  stay as they are): **spring mud** on temperate grass and forest (x1.25) and **fords running high** (x2); the
+  **Desert's summer heat** (x1.2); in **winter** the snowed land travels as snow (x1.3) and the North x1.2 more, and **the
+  North's rivers freeze** (drawn frozen only then) and can be crossed anywhere, as snow; at the thaw whoever stands on
+  the ice is put on the nearest bank. The map's hover says what the season does to a cell; warbands go by the same
+  costs. The world (warbands by season, events, cold camps) comes in 31d.
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
@@ -1883,7 +1888,8 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               the supply icons (30g), the seasons (31a: the calendar, thirds, the snow's cover coming
                               and melting, snowed cells nearest the North first, never the Desert, battles on snow,
                               the journal's winter; 31b: foraging, hunting, spoiling and food prices by season, nothing
-                              from the land in winter or under snow)
+                              from the land in winter or under snow; 31c: mud, high fords, the Desert's heat, winter's
+                              snow, the North's rivers frozen and crossed, the pathfinding refreshed, ashore at the thaw)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,

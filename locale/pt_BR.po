@@ -14613,3 +14613,34 @@ msgstr "%s: a comida custa x%.2f (%s); já contado no fator acima."
 
 msgid "%s: %s."
 msgstr "%s: %s."
+
+# Step 31c: the march by season
+msgid "The march: mud off the roads on grass and in forests (x%.2f), the fords running high (x%.1f)."
+msgstr "A marcha: lama fora das estradas, no campo e nas florestas (x%.2f), os vaus cheios (x%.1f)."
+
+msgid "The march: the Desert's heat (x%.1f)."
+msgstr "A marcha: o calor do Deserto (x%.1f)."
+
+msgid "The march: snow off the roads (x%.1f), the North's x%.1f more; the North's rivers are frozen and can be crossed anywhere."
+msgstr "A marcha: neve fora das estradas (x%.1f), a do Norte x%.1f a mais; os rios do Norte estão congelados e podem ser cruzados em qualquer ponto."
+
+msgid "Spring: the ford runs high (x%.1f)."
+msgstr "Primavera: o vau está cheio (x%.1f)."
+
+msgid "Winter: frozen over, it can be crossed."
+msgstr "Inverno: congelado, dá para cruzar."
+
+msgid "Winter: under snow."
+msgstr "Inverno: coberto de neve."
+
+msgid "Spring mud (x%.2f)."
+msgstr "Lama da primavera (x%.2f)."
+
+msgid "Summer heat (x%.1f)."
+msgstr "Calor do verão (x%.1f)."
+
+msgid "The North's winter (x%.1f)."
+msgstr "Inverno do Norte (x%.1f)."
+
+msgid "Frozen river (cross on the ice)"
+msgstr "Rio congelado (cruze sobre o gelo)"

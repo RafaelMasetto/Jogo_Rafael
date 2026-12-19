@@ -50,6 +50,7 @@ func _ready() -> void:
 	_test_supply_icons()  # step 30g
 	_test_seasons()  # step 31a
 	_test_seasons_land()  # step 31b
+	_test_seasons_march()  # step 31c
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -685,6 +686,57 @@ func _test_seasons_land() -> void:
 	Game.time_days = kept["time"]
 	w.player_pos = kept["pos"]
 	Game.update_season()
+
+
+## Step 31c: the march by season: spring's mud and high fords, the Desert's summer, winter's snow and the North's, the
+## North's rivers frozen and crossed in winter (the pathfinding refreshed), whoever stood on the ice put ashore at the thaw.
+func _test_seasons_march() -> void:
+	var w := _generate(WorldSettings.from_preset(WorldSettings.PRESET_ORDER[0]), SEEDS[0])
+	var grass := Vector2i(-1, -1)
+	var north_river := Vector2i(-1, -1)
+	var desert := Vector2i(-1, -1)
+	for y in w.height:
+		for x in w.width:
+			var c := Vector2i(x, y)
+			if w.road.has(c) or w.track.has(c) or w.bridges.has(c) or w.fords.has(c):
+				continue
+			if grass.x < 0 and w.terrain_at(c) == WorldState.Terrain.GRASS and w.climate_at(c) == WorldState.Climate.TEMPERATE and not w.river.has(c):
+				grass = c
+			if north_river.x < 0 and w.river.has(c) and w.climate_at(c) == WorldState.Climate.SNOW:
+				north_river = c
+			if desert.x < 0 and w.terrain_at(c) == WorldState.Terrain.GRASS and w.climate_at(c) == WorldState.Climate.DESERT:
+				desert = c
+	var set_season := func(day: int):
+		w.snow_cover = Seasons.snow_cover(day)
+		w.season = Seasons.season(day)
+		w.refresh_travel()
+	set_season.call(121)  # autumn: as ever
+	var plain := w.travel_cost(grass)
+	set_season.call(30)
+	_check(is_equal_approx(w.travel_cost(grass), plain * Seasons.MUD) and w.season_note(grass).begins_with("Spring mud"), "spring: mud on open ground (%.2f)" % w.travel_cost(grass))
+	if not w.fords.is_empty():
+		var ford: Vector2i = w.fords.keys()[0]
+		_check(is_equal_approx(w.travel_cost(ford), WorldState.FORD_COST * Seasons.FORD_SPRING), "and the fords run high")
+	set_season.call(210)
+	_check(is_equal_approx(w.travel_cost(grass), plain * WorldState.CLIMATE_COST[WorldState.Climate.SNOW]), "winter: the snowed land travels as snow")
+	_check(is_equal_approx(w.astar.get_point_weight_scale(grass), w.travel_cost(grass)), "and the pathfinding knows it")
+	if desert.x >= 0:
+		set_season.call(90)
+		_check(is_equal_approx(w.travel_cost(desert), WorldState.TRAVEL_COST[WorldState.Terrain.GRASS] * WorldState.CLIMATE_COST[WorldState.Climate.DESERT] * Seasons.SUMMER_HEAT),
+			"summer: the Desert's heat")
+	if north_river.x >= 0:
+		set_season.call(121)
+		_check(not w.is_walkable(north_river) and w.astar.is_point_solid(north_river), "a river of the North: impassable out of winter")
+		set_season.call(210)
+		_check(w.frozen(north_river) and w.is_walkable(north_river) and not w.astar.is_point_solid(north_river)
+			and w.terrain_description(north_river).begins_with("Frozen river"), "frozen in winter: crossed anywhere")
+		w.player_pos = w.cell_center(north_river)
+		set_season.call(241)
+		_check(not w.frozen(north_river) and w.is_walkable(w.world_to_cell(w.player_pos)), "at the thaw, whoever stood on the ice is put ashore")
+	else:
+		_check(true, "no river in the North on this map")
+	_check(Seasons.march_line(30).contains("mud") and Seasons.march_line(210).contains("frozen") and Seasons.march_line(121) == "",
+		"the day's tooltip says what the season does to the march")
 
 
 ## A recruit with no traits, so the mood moves by the plain numbers.

@@ -71,6 +71,8 @@ var region := PackedByteArray()        # Region per tile (not saved: rebuilt fro
 ## Game, not saved), and each cell's place in that advance (0 next to the North's snow, 1 the farthest; built on use).
 var snow_cover := 0.0
 var _snow_rank := PackedFloat32Array()
+## Step 31c: the season the march goes by (Seasons.Season; -1: none, while the world is made), set by Game with the snow.
+var season := -1
 var domain := PackedInt32Array()       # owning house per tile, -1 free, -2 nobody (not saved)
 var river := {}             # Vector2i -> true (impassable except at bridges and fords)
 var river_lines: Array = [] # PackedVector2Array per river (for drawing)
@@ -229,7 +231,12 @@ func is_walkable(c: Vector2i) -> bool:
 	var t := terrain_at(c)
 	if t == Terrain.WATER or t == Terrain.MOUNTAIN:
 		return false
-	return not river.has(c) or bridges.has(c) or fords.has(c)
+	return not river.has(c) or bridges.has(c) or fords.has(c) or frozen(c)
+
+
+## Step 31c: a river of the North in winter: frozen over, crossed anywhere.
+func frozen(c: Vector2i) -> bool:
+	return season == Seasons.Season.WINTER and river.has(c) and climate_at(c) == Climate.SNOW
 
 
 func travel_cost(c: Vector2i) -> float:
@@ -238,8 +245,84 @@ func travel_cost(c: Vector2i) -> float:
 	if track.has(c):
 		return TRACK_COST
 	if fords.has(c):
-		return FORD_COST
-	return float(TRAVEL_COST.get(terrain_at(c), 1.0)) * float(CLIMATE_COST.get(climate_at(c), 1.0))
+		return FORD_COST * (Seasons.FORD_SPRING if season == Seasons.Season.SPRING else 1.0)  # step 31c: high water
+	if frozen(c):
+		return float(CLIMATE_COST[Climate.SNOW]) * Seasons.NORTH_WINTER
+	return float(TRAVEL_COST.get(terrain_at(c), 1.0)) * float(CLIMATE_COST.get(climate_now(c), 1.0)) * season_factor(c)
+
+
+## Step 31c: the season's share of a cell's cost off the roads: spring's mud on temperate grass and forest, the Desert's
+## summer heat, the North's winter.
+func season_factor(c: Vector2i) -> float:
+	var cl := climate_at(c)
+	var t := terrain_at(c)
+	match season:
+		Seasons.Season.SPRING:
+			if cl == Climate.TEMPERATE and not snowed(c) and (t == Terrain.GRASS or t == Terrain.FOREST):
+				return Seasons.MUD
+		Seasons.Season.SUMMER:
+			if cl == Climate.DESERT:
+				return Seasons.SUMMER_HEAT
+		Seasons.Season.WINTER:
+			if cl == Climate.SNOW:
+				return Seasons.NORTH_WINTER
+	return 1.0
+
+
+## The centre of the nearest walkable cell to "pos" (rings outward), or "pos" itself if none is near.
+func _nearest_bank(pos: Vector2) -> Vector2:
+	var c := world_to_cell(pos)
+	for r in range(1, 6):
+		var best := Vector2i(-1, -1)
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var n := c + Vector2i(dx, dy)
+				if in_bounds(n) and is_walkable(n) and (best.x < 0 or cell_center(n).distance_to(pos) < cell_center(best).distance_to(pos)):
+					best = n
+		if best.x >= 0:
+			return cell_center(best)
+	return pos
+
+
+## Step 31c: the season's word on a cell, for the map's hover ("" when the season changes nothing there).
+func season_note(c: Vector2i) -> String:
+	if road.has(c) or track.has(c):
+		return ""
+	if fords.has(c) and season == Seasons.Season.SPRING:
+		return Loc.t("Spring: the ford runs high (x%.1f).") % Seasons.FORD_SPRING
+	if frozen(c):
+		return Loc.t("Winter: frozen over, it can be crossed.")
+	var f := season_factor(c)
+	if is_equal_approx(f, 1.0):
+		return Loc.t("Winter: under snow.") if snowed(c) else ""
+	match season:
+		Seasons.Season.SPRING:
+			return Loc.t("Spring mud (x%.2f).") % f
+		Seasons.Season.SUMMER:
+			return Loc.t("Summer heat (x%.1f).") % f
+	return Loc.t("The North's winter (x%.1f).") % f
+
+
+## Step 31c: the season changed, or the snow moved: the pathfinding takes the new costs and the frozen rivers. Whoever
+## stood on the ice when it thawed is put on the nearest bank (their way is cleared, to be found again).
+func refresh_travel() -> void:
+	if astar.region.size == Vector2i.ZERO:
+		return
+	if not is_walkable(world_to_cell(player_pos)):
+		player_pos = _nearest_bank(player_pos)
+		player_path = []
+	for p in parties:
+		if not is_walkable(world_to_cell(p.pos)):
+			p.pos = _nearest_bank(p.pos)
+			p.path = []
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			if is_walkable(c):
+				astar.set_point_solid(c, false)
+				astar.set_point_weight_scale(c, travel_cost(c))
+			else:
+				astar.set_point_solid(c, true)
 
 
 func terrain_description(c: Vector2i) -> String:
@@ -251,6 +334,8 @@ func terrain_description(c: Vector2i) -> String:
 		return Loc.t("Track (fast travel)")
 	if fords.has(c):
 		return Loc.t("Ford (slow crossing)")
+	if frozen(c):
+		return Loc.t("Frozen river (cross on the ice)")  # step 31c
 	if river.has(c):
 		return Loc.t("River (impassable: find a bridge or a ford)")
 	var cl := climate_now(c)  # step 31a: a snowy forest in winter

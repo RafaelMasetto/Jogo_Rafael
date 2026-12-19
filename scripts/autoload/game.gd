@@ -651,9 +651,17 @@ func use_medicine(units: float, lacking := false) -> void:
 
 
 ## Step 31a: the world as the day's season has it: how far winter's snow has come (WorldState.snow_cover).
+## Step 31c: and the season the march goes by; the pathfinding is refreshed when either changes.
 func update_season() -> void:
-	if world != null:
-		world.snow_cover = Seasons.snow_cover(day())
+	if world == null:
+		return
+	var cover := Seasons.snow_cover(day())
+	var now := Seasons.season(day())
+	if is_equal_approx(world.snow_cover, cover) and world.season == now:
+		return
+	world.snow_cover = cover
+	world.season = now
+	world.refresh_travel()
 
 
 ## How fast the company heals (step 22b): HERBALIST_HEAL with a Herbalist among them, else 1.

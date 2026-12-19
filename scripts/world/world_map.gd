@@ -717,6 +717,9 @@ func _update_hover() -> void:
 	var text := world.terrain_description(cell)
 	if world.is_walkable(cell) or world.fords.has(cell) or world.bridges.has(cell):  # step 21c: the number behind "slow"
 		text += "\n" + tr("Travel: %s the time of open ground") % ("×" + Loc.decimal(world.travel_cost(cell)))
+		var note := world.season_note(cell)  # step 31c
+		if note != "":
+			text += "\n" + note
 	var owner_id := world.domain_at(cell)
 	if owner_id >= 0 and world.house_by_id(owner_id) != null:
 		text += "\n" + tr("Lands of %s") % world.house_by_id(owner_id).display_name
@@ -837,7 +840,7 @@ func _draw_terrain() -> void:
 	# Rivers (frozen in the north). Rivers, tracks and roads are drawn as smooth curves (see
 	# _smooth_line), with soft edges.
 	for line in world.river_lines:
-		var frozen := world.climate_at(world.world_to_cell(line[0])) == WorldState.Climate.SNOW
+		var frozen := world.frozen(world.world_to_cell(line[0]))  # step 31c: the North's rivers freeze in winter
 		var curve := _smooth_line(line)
 		terrain_layer.draw_polyline(curve, Color("1f2a33") if not frozen else Color("6a7f88"), 12.0, true)
 		terrain_layer.draw_polyline(curve, Color("3a4d59") if not frozen else Color("b9c0c4"), 8.0, true)

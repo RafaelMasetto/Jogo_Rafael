@@ -14155,3 +14155,348 @@ msgstr "Retalhar"
 
 msgid "Cleave"
 msgstr "Rachar"
+
+msgid "Arming sword"
+msgstr "Espada de armas"
+
+msgid "A knight's sidearm made for any soldier: a straight blade, a cross guard, a wheel pommel. Quick and sure."
+msgstr "A arma de lado de um cavaleiro feita para qualquer soldado: lâmina reta, guarda em cruz, pomo de roda. Rápida e certeira."
+
+msgid "Longsword"
+msgstr "Espada longa"
+
+msgid "A hand-and-a-half blade, gripped in both hands. Long reach of arm, plain steel, no frills. Two-handed."
+msgstr "Uma lâmina de mão e meia, empunhada com as duas mãos. Braço longo, aço simples, sem enfeites. De duas mãos."
+
+msgid "Bastard sword"
+msgstr "Espada bastarda"
+
+msgid "A long blade with a grip long enough for two hands and a waisted ricasso. Two-handed, and it cuts deep."
+msgstr "Uma lâmina longa com cabo para duas mãos e um ricasso estreitado. De duas mãos, e corta fundo."
+
+msgid "Zweihander"
+msgstr "Montante"
+
+msgid "A sword as tall as its bearer, with parrying hooks below the guard. A master's weapon for breaking pike lines. Two-handed."
+msgstr "Uma espada da altura de quem a carrega, com ganchos de aparo abaixo da guarda. Arma de mestre para romper fileiras de piques. De duas mãos."
+
+msgid "The Bridge-Warden"
+msgstr "A Guardiã da Ponte"
+
+msgid "A great two-handed sword, its blade nicked along both edges. Two-handed."
+msgstr "Uma grande espada de duas mãos, a lâmina lascada nos dois fios. De duas mãos."
+
+msgid "A sergeant held the old toll bridge with it from dusk to dawn against a whole warband. In the morning the river ran red and he was still standing."
+msgstr "Um sargento segurou a velha ponte do pedágio com ela do anoitecer ao amanhecer contra um bando inteiro. De manhã o rio corria vermelho e ele ainda estava de pé."
+
+msgid "Boar spear"
+msgstr "Lança de javali"
+
+msgid "A broad leaf head with a crossbar behind it, so a charging beast cannot run up the shaft. Reaches 2 tiles."
+msgstr "Uma ponta larga de folha com uma travessa atrás, para que a fera em carga não suba pela haste. Alcança 2 quadrados."
+
+msgid "Winged spear"
+msgstr "Lança alada"
+
+msgid "A soldier's spear with two lugs below the head that catch a parry and hold a foe off. Reaches 2 tiles."
+msgstr "Uma lança de soldado com duas asas abaixo da ponta que prendem um aparo e mantêm o inimigo longe. Alcança 2 quadrados."
+
+msgid "Ox-tongue spear"
+msgstr "Lança língua-de-boi"
+
+msgid "A long, broad, tapering head like an ox's tongue, of fine steel on a light shaft. Reaches 2 tiles."
+msgstr "Uma ponta longa, larga e afilada como a língua de um boi, de aço fino numa haste leve. Alcança 2 quadrados."
+
+msgid "The Last Boar"
+msgstr "O Último Javali"
+
+msgid "A winged spear blackened by smoke, its crossbar carved with tusks. Reaches 2 tiles."
+msgstr "Uma lança alada enegrecida pela fumaça, a travessa entalhada com presas. Alcança 2 quadrados."
+
+msgid "A swineherd's daughter killed the great boar of the Hollow Wood with it, the beast that had eaten three hunters. She kept the spear and never herded pigs again."
+msgstr "A filha de um porqueiro matou com ela o grande javali do Bosque Oco, a fera que tinha comido três caçadores. Ela ficou com a lança e nunca mais cuidou de porcos."
+
+msgid "Pitchfork"
+msgstr "Forcado"
+
+msgid "A hay fork with its tines straightened and sharpened. Cheap, and it keeps a raider at two tines' length. Two-handed; reaches 2 tiles."
+msgstr "Um forcado de feno com os dentes endireitados e afiados. Barato, e mantém um saqueador a dois dentes de distância. De duas mãos; alcança 2 quadrados."
+
+msgid "Ranseur"
+msgstr "Ranseur"
+
+msgid "A long spear head with two hooked wings that trap a blade and turn a thrust aside. Two-handed; reaches 2 tiles."
+msgstr "Uma ponta longa de lança com duas asas em gancho que prendem uma lâmina e desviam uma estocada. De duas mãos; alcança 2 quadrados."
+
+msgid "Horseman's axe"
+msgstr "Machado de cavaleiro"
+
+msgid "A light axe with a narrow bit and a spike behind, made to be swung from the saddle. Steadier than a woodsman's."
+msgstr "Um machado leve de lâmina estreita e um espigão atrás, feito para ser brandido da sela. Mais firme que o de um lenhador."
+
+msgid "Captain's axe"
+msgstr "Machado de capitão"
+
+msgid "A bearded axe of patterned steel with a brass-bound haft, carried by those who lead from the front."
+msgstr "Um machado barbado de aço adamascado com o cabo cintado de latão, levado por quem lidera na frente."
+
+msgid "Grandmother's Axe"
+msgstr "O Machado da Avó"
+
+msgid "A plain hand axe, its haft worn smooth and dark by one pair of hands for fifty years."
+msgstr "Um machado de mão simples, o cabo gasto e escurecido por um só par de mãos durante cinquenta anos."
+
+msgid "When raiders came to Millbrook, an old widow stood in her doorway with the axe she split kindling with. Eleven came; none went home. Her grandchildren still argue over who may carry it."
+msgstr "Quando os saqueadores chegaram a Moinho-do-Riacho, uma velha viúva ficou na porta com o machado com que rachava gravetos. Vieram onze; nenhum voltou para casa. Os netos ainda brigam por quem pode carregá-lo."
+
+msgid "Broad axe"
+msgstr "Machado largo"
+
+msgid "A two-handed axe with a wide, flat bit, made for hewing beams and kept for hewing men. Splits shields: the target's shield defense does not count."
+msgstr "Um machado de duas mãos de lâmina larga e chata, feito para lavrar vigas e guardado para lavrar homens. Racha escudos: a defesa do escudo do alvo não conta."
+
+msgid "Treefall"
+msgstr "Queda-de-Árvore"
+
+msgid "A forester's great axe with a bit as long as a forearm. Splits shields: the target's shield defense does not count. Two-handed."
+msgstr "O grande machado de um guarda-florestal com uma lâmina do tamanho de um antebraço. Racha escudos: a defesa do escudo do alvo não conta. De duas mãos."
+
+msgid "The forester of Greywood cut down the oak gates of a robber lord's keep with it in three strokes. They say the lord surrendered at the second."
+msgstr "O guarda-florestal de Bosque-Cinzento derrubou com ele os portões de carvalho do castelo de um senhor salteador em três golpes. Dizem que o senhor se rendeu no segundo."
+
+msgid "Chopper"
+msgstr "Machadinha de corte"
+
+msgid "A heavy butcher's chopper with a spine as thick as a thumb. Made for bone, and it finds it."
+msgstr "Uma pesada machadinha de açougueiro com o lombo da grossura de um polegar. Feita para osso, e o encontra."
+
+msgid "Falchion"
+msgstr "Falchion"
+
+msgid "A broad, single-edged blade that widens toward the point: a cleaver made into a soldier's sword."
+msgstr "Uma lâmina larga de um só fio que se alarga para a ponta: um cutelo feito espada de soldado."
+
+msgid "Grand messer"
+msgstr "Messer grande"
+
+msgid "A long war knife of fine steel with a nail guard, the burghers' sword. Its cuts open a man like a sack."
+msgstr "Uma longa faca de guerra de aço fino com guarda de cravo, a espada dos burgueses. Seus cortes abrem um homem como um saco."
+
+msgid "The Butcher of Veyle"
+msgstr "O Açougueiro de Veyle"
+
+msgid "A broad cleaver with a hole in the blade for hanging it on its hook."
+msgstr "Um cutelo largo com um furo na lâmina para pendurá-lo no gancho."
+
+msgid "When the town of Veyle was sacked, its butcher held the door of his shop for a day and a night. The mercenaries who took the town paid his widow for the cleaver."
+msgstr "Quando a cidade de Veyle foi saqueada, seu açougueiro segurou a porta do açougue por um dia e uma noite. Os mercenários que tomaram a cidade pagaram à viúva pelo cutelo."
+
+msgid "Butcher's great cleaver"
+msgstr "Cutelo grande de açougueiro"
+
+msgid "The great cleaver that splits whole carcasses in the slaughterhouse, swung with both hands. Two-handed."
+msgstr "O grande cutelo que racha carcaças inteiras no matadouro, brandido com as duas mãos. De duas mãos."
+
+msgid "Great cleaver"
+msgstr "Cutelo grande"
+
+msgid "A cleaver's blade as long as a leg on a two-handed grip, forged for war. Two-handed."
+msgstr "Uma lâmina de cutelo do comprimento de uma perna num cabo de duas mãos, forjada para a guerra. De duas mãos."
+
+msgid "War knife"
+msgstr "Faca de guerra"
+
+msgid "A two-handed single-edged blade with a knife's grip lengthened for both hands. Two-handed."
+msgstr "Uma lâmina de um só fio para duas mãos, com o cabo de faca alongado para as duas mãos. De duas mãos."
+
+msgid "Kriegsmesser"
+msgstr "Kriegsmesser"
+
+msgid "The two-handed messer of the mercenary companies: a broad curved blade of fine steel that leaves wounds no surgeon closes. Two-handed."
+msgstr "O messer de duas mãos das companhias de mercenários: uma lâmina larga e curva de aço fino que deixa feridas que nenhum cirurgião fecha. De duas mãos."
+
+msgid "Red Harvest"
+msgstr "Colheita Vermelha"
+
+msgid "A two-handed war knife with a blade like a scythe's, and a captain's seal on the pommel. Two-handed."
+msgstr "Uma faca de guerra de duas mãos com lâmina de foice e o selo de um capitão no pomo. De duas mãos."
+
+msgid "A free company's captain named it for the summer she spent hired by both sides of one war. She was paid twice, and neither side was left to complain."
+msgstr "A capitã de uma companhia livre lhe deu esse nome pelo verão em que foi contratada pelos dois lados da mesma guerra. Foi paga duas vezes, e não sobrou nenhum lado para reclamar."
+
+msgid "Billhook"
+msgstr "Podão de haste"
+
+msgid "The hedger's hooked blade on a long pole: it cuts, and its hook drags a man off his feet. Two-handed; reaches 2 tiles."
+msgstr "A lâmina em gancho do sebeiro num cabo longo: corta, e o gancho arrasta um homem do chão. De duas mãos; alcança 2 quadrados."
+
+msgid "Voulge"
+msgstr "Vouge"
+
+msgid "A long cleaver blade bound to a pole, its top sharpened to a point. Two-handed; reaches 2 tiles."
+msgstr "Uma longa lâmina de cutelo presa a uma haste, o topo afiado em ponta. De duas mãos; alcança 2 quadrados."
+
+msgid "Glaive"
+msgstr "Glaive"
+
+msgid "A great knife blade on a pole, with a hook on its back to catch reins and shields. Two-handed; reaches 2 tiles."
+msgstr "Uma grande lâmina de faca numa haste, com um gancho nas costas para prender rédeas e escudos. De duas mãos; alcança 2 quadrados."
+
+msgid "Halberd"
+msgstr "Alabarda"
+
+msgid "An axe blade, a spike and a hook on one steel-strapped haft: the foot soldier's answer to the knight. Two-handed; reaches 2 tiles."
+msgstr "Uma lâmina de machado, um espigão e um gancho numa só haste cintada de aço: a resposta do soldado a pé ao cavaleiro. De duas mãos; alcança 2 quadrados."
+
+msgid "The Ferry Hook"
+msgstr "O Gancho da Balsa"
+
+msgid "A bill with a hook worn bright, on a haft of black bog oak. Two-handed; reaches 2 tiles."
+msgstr "Uma podoa de haste com o gancho gasto até brilhar, num cabo de carvalho negro do pântano. De duas mãos; alcança 2 quadrados."
+
+msgid "At the ford of Hesk a ferryman pulled a usurper from his horse with it and held him under until the river had its toll. The ford has had no king since."
+msgstr "No vau de Hesk um balseiro puxou com ela um usurpador do cavalo e o segurou debaixo d'água até o rio cobrar seu pedágio. O vau não teve mais rei desde então."
+
+msgid "War mace"
+msgstr "Maça de guerra"
+
+msgid "A flanged iron head on an iron haft, made to bend plate rather than cut it. Ignores 1 point of armor."
+msgstr "Uma cabeça de ferro com aletas num cabo de ferro, feita para dobrar a placa em vez de cortá-la. Ignora 1 ponto de armadura."
+
+msgid "The Bishop's Rod"
+msgstr "O Cajado do Bispo"
+
+msgid "A gilded mace with a cross for its head. Ignores 3 points of armor."
+msgstr "Uma maça dourada com uma cruz por cabeça. Ignora 3 pontos de armadura."
+
+msgid "A fighting bishop swore never to shed a drop of blood, so he carried this. He kept his oath through four wars and broke a great many bones."
+msgstr "Um bispo guerreiro jurou nunca derramar uma gota de sangue, então carregava isto. Manteve o juramento em quatro guerras e quebrou muitíssimos ossos."
+
+msgid "Great hammer"
+msgstr "Martelo grande"
+
+msgid "A two-handed war hammer with a square face and a beak behind. Ignores 3 points of armor."
+msgstr "Um martelo de guerra de duas mãos com face quadrada e um bico atrás. Ignora 3 pontos de armadura."
+
+msgid "Anvil-Song"
+msgstr "Canto da Bigorna"
+
+msgid "A smith's sledge with a head worn into a cup. Two-handed; ignores 5 points of armor."
+msgstr "A marreta de um ferreiro com a cabeça gasta em forma de concha. De duas mãos; ignora 5 pontos de armadura."
+
+msgid "A village smith forged swords for the lord who burned his forge. He came to collect the price with this, and every helm it met rang like his anvil."
+msgstr "Um ferreiro de aldeia forjava espadas para o senhor que queimou sua forja. Veio cobrar o preço com isto, e todo elmo que encontrou tiniu como sua bigorna."
+
+msgid "Ball and chain"
+msgstr "Bola e corrente"
+
+msgid "An iron ball on a short chain and a wooden handle. Clumsy, cheap, and it swings around shields."
+msgstr "Uma bola de ferro numa corrente curta e um cabo de madeira. Desajeitado, barato, e contorna escudos."
+
+msgid "Spiked flail"
+msgstr "Mangual com cravos"
+
+msgid "A spiked iron ball on a forged chain, the handle bound in steel. It swings around shields."
+msgstr "Uma bola de ferro com cravos numa corrente forjada, o cabo cintado de aço. Contorna escudos."
+
+msgid "Twin flail"
+msgstr "Mangual duplo"
+
+msgid "Two spiked heads on two chains from one steel handle: where one is parried, the other lands."
+msgstr "Duas cabeças com cravos em duas correntes de um só cabo de aço: onde uma é aparada, a outra acerta."
+
+msgid "The Penitent"
+msgstr "O Penitente"
+
+msgid "A flail of three knotted chains ending in iron weights. It swings around shields."
+msgstr "Um mangual de três correntes com nós terminando em pesos de ferro. Contorna escudos."
+
+msgid "The brothers of a scourging order carried it in their processions for a hundred years. The last of them took it to war and did his penance on others."
+msgstr "Os irmãos de uma ordem de flagelantes o levaram em suas procissões por cem anos. O último deles o levou à guerra e fez sua penitência nos outros."
+
+msgid "Threshing flail"
+msgstr "Mangual de debulha"
+
+msgid "The farmer's flail: a long handle and a swinging wooden club bound with leather. It swings around shields. Two-handed."
+msgstr "O mangual do lavrador: um cabo longo e um bastão de madeira solto preso com couro. Contorna escudos. De duas mãos."
+
+msgid "War flail"
+msgstr "Mangual de guerra"
+
+msgid "A threshing flail made for war: its swingle shod with iron bands and studs. It swings around shields. Two-handed."
+msgstr "Um mangual de debulha feito para a guerra: o malho calçado com bandas e cravos de ferro. Contorna escudos. De duas mãos."
+
+msgid "Great flail"
+msgstr "Mangual grande"
+
+msgid "A long two-handed haft with a heavy spiked bar on a chain. It swings around shields. Two-handed."
+msgstr "Um longo cabo de duas mãos com uma pesada barra de cravos numa corrente. Contorna escudos. De duas mãos."
+
+msgid "Knight's flail"
+msgstr "Mangual de cavaleiro"
+
+msgid "A steel two-handed flail with a flanged weight, made by an armourer who knew where plate gives. It swings around shields. Two-handed."
+msgstr "Um mangual de aço de duas mãos com um peso de aletas, feito por um armeiro que sabia onde a placa cede. Contorna escudos. De duas mãos."
+
+msgid "Threshing Day"
+msgstr "Dia de Debulha"
+
+msgid "A war flail with a swingle of black iron, its handle notched once for each manor burned. It swings around shields. Two-handed."
+msgstr "Um mangual de guerra com o malho de ferro negro, o cabo entalhado uma vez para cada solar queimado. Contorna escudos. De duas mãos."
+
+msgid "The leader of the great peasant rising carried it from village to village. When the knights came, they found the peasants had learned to thresh more than wheat."
+msgstr "O líder do grande levante camponês o levou de aldeia em aldeia. Quando os cavaleiros chegaram, viram que os camponeses tinham aprendido a debulhar mais que trigo."
+
+msgid "Seax"
+msgstr "Seax"
+
+msgid "A long single-edged knife with a broken back, worn across the belly. Quick, and longer than it looks."
+msgstr "Uma faca longa de um só fio com o dorso quebrado, usada atravessada na barriga. Rápida, e mais longa do que parece."
+
+msgid "Stiletto"
+msgstr "Estilete"
+
+msgid "A thin three-sided spike of a blade with no edge at all, made to slide into mail. Ignores 1 point of armor."
+msgstr "Uma lâmina fina de três faces, sem fio algum, feita para deslizar na malha. Ignora 1 ponto de armadura."
+
+msgid "Hunting bow"
+msgstr "Arco de caça"
+
+msgid "A yew-backed hunting bow with a heavier draw than a peasant's. Shoots from 2 to 6 tiles."
+msgstr "Um arco de caça de teixo com puxada mais pesada que a de um camponês. Atira de 2 a 6 quadrados."
+
+msgid "Light crossbow"
+msgstr "Besta leve"
+
+msgid "A hunter's crossbow spanned by hand with a belt hook. Shoots from 2 to 5 tiles; the bolt ignores 1 point of armor."
+msgstr "Uma besta de caçador armada à mão com um gancho de cinto. Atira de 2 a 5 quadrados; o virote ignora 1 ponto de armadura."
+
+msgid "Heavy crossbow"
+msgstr "Besta pesada"
+
+msgid "A crossbow with a steel prod spanned by a goat's-foot lever. Shoots from 2 to 6 tiles; the bolt ignores 2 points of armor."
+msgstr "Uma besta com arco de aço armada por uma alavanca pé-de-cabra. Atira de 2 a 6 quadrados; o virote ignora 2 pontos de armadura."
+
+msgid "Barbed javelin"
+msgstr "Dardo farpado"
+
+msgid "A javelin with a barbed iron head that will not easily come out. From the left hand; two throws a battle."
+msgstr "Um dardo com ponta de ferro farpada que não sai com facilidade. Da mão esquerda; dois arremessos por batalha."
+
+msgid "Angon"
+msgstr "Angon"
+
+msgid "A long iron-shanked throwing spear: it pierces a shield and drags it down. From the left hand; two throws a battle; ignores 1 point of armor."
+msgstr "Uma longa lança de arremesso de haste de ferro: atravessa um escudo e o puxa para baixo. Da mão esquerda; dois arremessos por batalha; ignora 1 ponto de armadura."
+
+msgid "Francisca"
+msgstr "Francisca"
+
+msgid "An arched throwing axe that bounces unpredictably when it lands. From the left hand; two throws a battle."
+msgstr "Um machado de arremesso arqueado que quica de modo imprevisível ao cair. Da mão esquerda; dois arremessos por batalha."
+
+msgid "Hurlbat"
+msgstr "Machado-estrela"
+
+msgid "A throwing axe with points on every side, so whichever way it turns, it bites. From the left hand; two throws a battle."
+msgstr "Um machado de arremesso com pontas para todos os lados, para que morda de qualquer jeito que gire. Da mão esquerda; dois arremessos por batalha."

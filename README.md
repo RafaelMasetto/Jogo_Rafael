@@ -520,31 +520,33 @@ or just open `project.godot` in an installed Godot 4.7.
   it. The Company screen shows *Hungry: N nights* beside the mood (its tooltip: every stage); the food counter's tooltip
   the kinds eaten lately and who is hungry.
 
-| Weapon (grade) | Damage | AP | Range | Hands | Fatigue | Price |
-|---|---|---|---|---|---|---|
-| Sword (C) / Broadsword (P) | 11-18 / 14-22 | 4 | 1 | one | 4 / 5 | 80 / 300 |
-| Greatsword (P) | 19-28 | 6 | 1 | two | 14 | 360 |
-| Spear (C) / War spear (Q) | 9-14 / 12-19 | 5 | 1-2 | one / two | 4 / 10 | 60 / 190 |
-| Axe (C) / War axe (Q) | 13-20 / 18-26 | 5 / 6 | 1 | one / two | 5 / 14 | 70 / 200 |
-| Woodcutter's axe (C) | 14-22 | 5 | 1 | two | 12 | 60 |
-| Bow (C) / Longbow (P) | 9-14 / 11-18 | 5 | 2-6 / 2-7 | two | 4 / 5 | 70 / 280 |
-| Crossbow (Q) | 14-22 | 6 | 2-6 | two | 8 | 180 |
-| Dagger (C) | 7-12 | 3 | 1 | one | 2 | 40 |
-| Club (C) / Cleaver (C) | 9-14 / 11-17 | 4 | 1 | one | 4 / 4 | 30 / 50 |
-| War hammer (Q) | 10-17 | 4 | 1 | one | 6 | 120 |
-| Flail (Q) | 10-17 | 5 | 1 | one | 7 | 130 |
-| Mallet (C) / War maul (Q) (pierce 1 / 2) | 13-20 / 17-25 | 5 / 6 | 1 | two | 11 / 13 | 65 / 200 |
-| Battle axe (P) | 16-24 | 5 | 1 | one | 6 | 380 |
-| *Masterwork (step 23b):* Knight's sword | 16-25, +10 to hit | 4 | 1 | one | 5 | 620 |
-| Partisan | 15-23, +10 to hit | 5 | 1-2 | two | 11 | 640 |
-| Dane axe (splits shields) | 22-32 | 6 | 1 | two | 15 | 680 |
-| War bow (pierce 1) | 13-21 | 5 | 2-7 | two | 6 | 600 |
-| Arbalest (pierce 3) | 18-28 | 6 | 2-7 | two | 10 | 640 |
-| Morning star (pierce 2) | 13-20 | 4 | 1 | one | 7 | 520 |
-| Rondel dagger (pierce 2, +15 to hit) | 9-14 | 3 | 1 | one | 2 | 460 |
-| Knight's maul (pierce 4) | 21-31 | 6 | 1 | two | 14 | 700 |
+| Path | Common | Quality | Professional | Masterwork | Named |
+|---|---|---|---|---|---|
+| Sword, one hand | Sword 11-18 | Arming sword 14-22 | Broadsword 17-28 | Knight's sword 21-35 | Mercy of Saint Ilse 25-41 |
+| Sword, two hands | Longsword 14-22 | Bastard sword 18-28 | Greatsword 22-34 | Zweihander 27-43 | The Bridge-Warden 32-51 |
+| Spear, one hand (reach 2) | Spear 9-14 | Boar spear 11-18 | Winged spear 14-22 | Ox-tongue spear 18-27 | The Last Boar 21-32 |
+| Spear, two hands (reach 2) | Pitchfork 12-18 | War spear 15-22 | Ranseur 19-28 | Partisan 23-35 | The Long Answer 28-41 |
+| Axe, one hand | Axe 13-20 | Horseman's axe 16-25 | Battle axe 20-31 | Captain's axe 25-39 | Grandmother's Axe 30-46 |
+| Axe, two hands (splits shields from Quality) | Woodcutter's axe 14-22 | War axe 18-28 | Broad axe 22-34 | Dane axe 27-43 | Treefall 32-51 |
+| Cleaver, one hand | Cleaver 11-17 | Chopper 14-21 | Falchion 17-26 | Grand messer 21-33 | The Butcher of Veyle 25-39 |
+| Cleaver, two hands | Butcher's great cleaver 15-23 | Great cleaver 19-29 | War knife 23-36 | Kriegsmesser 29-45 | Red Harvest 34-53 |
+| Polearm (two hands, reach 2) | Billhook 11-17 | Voulge 14-21 | Glaive 17-26 | Halberd 21-33 | The Ferry Hook 25-39 |
+| Blunt, one hand | Club 9-14 | War hammer 11-18 (p1) | War mace 14-22 (p1) | Morning star 18-27 (p2) | The Bishop's Rod 21-32 (p3) |
+| Blunt, two hands | Mallet 13-20 (p1) | War maul 16-25 (p2) | Great hammer 20-31 (p3) | Knight's maul 25-39 (p4) | Anvil-Song 30-46 (p5) |
+| Flail, one hand (past shields) | Ball and chain 9-14 | Flail 11-18 | Spiked flail 14-22 | Twin flail 18-27 | The Penitent 21-32 |
+| Flail, two hands (past shields) | Threshing flail 14-22 | War flail 18-28 | Great flail 22-34 | Knight's flail 27-43 | Threshing Day 32-51 |
+| Dagger | Dagger 7-12 | Seax 9-15 | Stiletto 11-19 (p1) | Rondel dagger 14-23 (p2) | The Last Word 16-28 (p3) |
+| Bow | Bow 9-14 | Hunting bow 11-18 | Longbow 14-22 | War bow 18-27 (p1) | Heron's Neck 21-32 (p1) |
+| Crossbow | Light crossbow 11-17 (p1) | Crossbow 14-21 (p2) | Heavy crossbow 17-26 (p2) | Arbalest 21-33 (p3) | The Magistrate 25-39 (p3) |
+| Javelin (thrown) | Javelin 8-14 | Barbed javelin 10-18 | Angon 12-22 (p1) |  |  |
+| Throwing axe (thrown) | Throwing axe 9-13 | Francisca 11-16 | Hurlbat 14-20 |  |  |
 
-Grades (step 33a): C Common, Q Quality, P Professional; the masterwork rows are Masterwork, the named pieces below Named.
+Step 33c: every path has a weapon at every grade, the Common's damage times 1.25, 1.55, 1.95 and 2.3 up the grades
+(thrown weapons three grades); "p" is pierce. The AP: daggers 3, swords, cleavers and one-handed blunt weapons 4, spears,
+axes, flails, polearms and bows 5, two-handed swords, axes, cleavers, blunt weapons and flails and crossbows 6. Prices:
+Common up to 90, Quality 170 (war spear 190, war axe and war maul 200, war hammer 120), Professional 340 (the old ones
+kept), Masterwork 620 (the old ones kept), Named 1100 to 1300. The new weapons borrow pictures, tinted by grade (iron,
+plain, steel, fine, gilded), until painted; the figures swing their type's clip (two-handed flails the war axe's).
 
 **The late game's gear** (step 23b, `"late"` on the item): the masterwork weapons above and the pieces marked *late* in the
 armor table. Markets sell it only in **cities and castles from Hard times on**, in **towns too in Dark times**, never in
@@ -557,7 +559,9 @@ hobnailed boots → sabatons, reinforced shield → heater shield), but only at 
 found. The pictures are borrowed until they have their own: the common weapon in bright steel (`"art_tint": "fine"`), the
 armor recoloured as plate; the heater and the tower shield are drawn in code (`Paperdoll._heater_or_tower_image`).
 
-**Named pieces** (step 23c, `"unique"` on the item, with a `"story"`): thirteen pieces of one of a kind, each found **once in
+**Named pieces** (step 23c, `"unique"` on the item, with a `"story"`): twenty-four pieces of one of a kind (thirteen from step 23c,
+eleven more weapons from step 33c: The Bridge-Warden, The Last Boar, Grandmother's Axe, Treefall, The Butcher of Veyle,
+Red Harvest, The Ferry Hook, The Bishop's Rod, Anvil-Song, The Penitent, Threshing Day), each found **once in
 a campaign** (`Game.found_uniques`, saved since version 45): Mercy of Saint Ilse (sword), The Toll-taker (two-handed axe),
 The Long Answer (two-handed spear), Heron's Neck (bow, 2-8 tiles), Bell of the Barrow (mace, pierce 3), The Last Word
 (dagger, +20 to hit, pierce 3), The Magistrate (crossbow), The Gilded Hauberk (medium, 44), The Iron Saint (heavy, 82),

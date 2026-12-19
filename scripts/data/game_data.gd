@@ -120,7 +120,7 @@ const WEAPONS := {
 	"broadsword": {
 		"name": "Broadsword",
 		"family": "sword",
-		"min_dmg": 14, "max_dmg": 22,
+		"min_dmg": 17, "max_dmg": 28,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -142,7 +142,7 @@ const WEAPONS := {
 	"war_spear": {
 		"name": "War spear",
 		"family": "spear",
-		"min_dmg": 12, "max_dmg": 19,
+		"min_dmg": 15, "max_dmg": 22,
 		"ap": 5,
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
@@ -166,7 +166,7 @@ const WEAPONS := {
 	"war_axe": {
 		"name": "War axe",
 		"family": "axe",
-		"min_dmg": 18, "max_dmg": 26,
+		"min_dmg": 18, "max_dmg": 28,
 		"ap": 6,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
@@ -204,7 +204,7 @@ const WEAPONS := {
 	"longbow": {
 		"name": "Longbow",
 		"family": "bow",
-		"min_dmg": 11, "max_dmg": 18,
+		"min_dmg": 14, "max_dmg": 22,
 		"ap": 5,
 		"min_range": 2, "max_range": 7,
 		"hit_bonus": 5,
@@ -216,7 +216,7 @@ const WEAPONS := {
 	"greatsword": {
 		"name": "Greatsword",
 		"family": "sword",
-		"min_dmg": 19, "max_dmg": 28,
+		"min_dmg": 22, "max_dmg": 34,
 		"ap": 6,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -262,7 +262,7 @@ const WEAPONS := {
 	"hammer": {
 		"name": "War hammer",
 		"family": "mace",
-		"min_dmg": 10, "max_dmg": 17,
+		"min_dmg": 11, "max_dmg": 18,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -274,7 +274,7 @@ const WEAPONS := {
 	"flail": {
 		"name": "Flail",
 		"family": "flail",
-		"min_dmg": 10, "max_dmg": 17,
+		"min_dmg": 11, "max_dmg": 18,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
@@ -302,7 +302,7 @@ const WEAPONS := {
 	"war_maul": {
 		"name": "War maul",
 		"family": "mace",
-		"min_dmg": 17, "max_dmg": 25,
+		"min_dmg": 16, "max_dmg": 25,
 		"ap": 6,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
@@ -315,7 +315,7 @@ const WEAPONS := {
 	"crossbow": {
 		"name": "Crossbow",
 		"family": "crossbow",
-		"min_dmg": 14, "max_dmg": 22,
+		"min_dmg": 14, "max_dmg": 21,
 		"ap": 6,
 		"min_range": 2, "max_range": 6,
 		"hit_bonus": 5,
@@ -331,7 +331,7 @@ const WEAPONS := {
 	"knights_sword": {
 		"name": "Knight's sword",
 		"family": "sword",
-		"min_dmg": 16, "max_dmg": 25,
+		"min_dmg": 21, "max_dmg": 35,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 10,
@@ -342,7 +342,7 @@ const WEAPONS := {
 	"partisan": {
 		"name": "Partisan",
 		"family": "spear",
-		"min_dmg": 15, "max_dmg": 23,
+		"min_dmg": 23, "max_dmg": 35,
 		"ap": 5,
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 10,
@@ -355,7 +355,7 @@ const WEAPONS := {
 	"dane_axe": {
 		"name": "Dane axe",
 		"family": "axe",
-		"min_dmg": 22, "max_dmg": 32,
+		"min_dmg": 27, "max_dmg": 43,
 		"ap": 6,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": -5,
@@ -369,7 +369,7 @@ const WEAPONS := {
 	"battle_axe": {
 		"name": "Battle axe",
 		"family": "axe",
-		"min_dmg": 16, "max_dmg": 24,
+		"min_dmg": 20, "max_dmg": 31,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -380,7 +380,7 @@ const WEAPONS := {
 	"war_bow": {
 		"name": "War bow",
 		"family": "bow",
-		"min_dmg": 13, "max_dmg": 21,
+		"min_dmg": 18, "max_dmg": 27,
 		"ap": 5,
 		"min_range": 2, "max_range": 7,
 		"hit_bonus": 5,
@@ -393,7 +393,7 @@ const WEAPONS := {
 	"arbalest": {
 		"name": "Arbalest",
 		"family": "crossbow",
-		"min_dmg": 18, "max_dmg": 28,
+		"min_dmg": 21, "max_dmg": 33,
 		"ap": 6,
 		"min_range": 2, "max_range": 7,
 		"hit_bonus": 5,
@@ -406,7 +406,7 @@ const WEAPONS := {
 	"morning_star": {
 		"name": "Morning star",
 		"family": "mace",
-		"min_dmg": 13, "max_dmg": 20,
+		"min_dmg": 18, "max_dmg": 27,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -418,7 +418,7 @@ const WEAPONS := {
 	"knights_maul": {
 		"name": "Knight's maul",
 		"family": "mace",
-		"min_dmg": 21, "max_dmg": 31,
+		"min_dmg": 25, "max_dmg": 39,
 		"ap": 6,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 0,
@@ -431,7 +431,7 @@ const WEAPONS := {
 	"rondel_dagger": {
 		"name": "Rondel dagger",
 		"family": "dagger",
-		"min_dmg": 9, "max_dmg": 14,
+		"min_dmg": 14, "max_dmg": 23,
 		"ap": 3,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 15,
@@ -446,7 +446,7 @@ const WEAPONS := {
 	"mercy_of_saint_ilse": {
 		"name": "Mercy of Saint Ilse",
 		"family": "sword",
-		"min_dmg": 18, "max_dmg": 27,
+		"min_dmg": 25, "max_dmg": 41,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 12,
@@ -474,7 +474,7 @@ const WEAPONS := {
 	"the_long_answer": {
 		"name": "The Long Answer",
 		"family": "spear",
-		"min_dmg": 17, "max_dmg": 25,
+		"min_dmg": 28, "max_dmg": 41,
 		"ap": 5,
 		"min_range": 1, "max_range": 2,
 		"hit_bonus": 12,
@@ -489,7 +489,7 @@ const WEAPONS := {
 	"herons_neck": {
 		"name": "Heron's Neck",
 		"family": "bow",
-		"min_dmg": 15, "max_dmg": 23,
+		"min_dmg": 21, "max_dmg": 32,
 		"ap": 5,
 		"min_range": 2, "max_range": 8,
 		"hit_bonus": 8,
@@ -518,7 +518,7 @@ const WEAPONS := {
 	"the_last_word": {
 		"name": "The Last Word",
 		"family": "dagger",
-		"min_dmg": 10, "max_dmg": 15,
+		"min_dmg": 16, "max_dmg": 28,
 		"ap": 3,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 20,
@@ -532,7 +532,7 @@ const WEAPONS := {
 	"the_magistrate": {
 		"name": "The Magistrate",
 		"family": "crossbow",
-		"min_dmg": 20, "max_dmg": 30,
+		"min_dmg": 25, "max_dmg": 39,
 		"ap": 6,
 		"min_range": 2, "max_range": 7,
 		"hit_bonus": 8,
@@ -941,6 +941,62 @@ const WEAPONS := {
 		"hit_bonus": 5, "ranged": true, "two_handed": true, "pierce": 1, "fatigue": 5, "price": 620, "sprite": "bow", "art": "orc_horn_bow", "art_tint": "gilded",
 		"picture": "legion_bow", "picture_tint": "gilded",
 		"loot_only": true, "faction": "undead", "late": true, "desc": "A pale bow whose arrows make no sound. Shoots from 2 to 7 tiles; ignores 1 point of armor."},
+	# ---- Step 33c: the new weapons on every path (WEAPON_PATHS), each grade a clear step (docs/todo.md, step 33): the
+	# Common's damage times 1.25, 1.55, 1.95 and 2.3 up the grades (thrown: three). Pictures borrowed, tinted by grade,
+	# until painted (iron, plain, steel, fine, gilded); the figures swing their type's borrowed clip (the two-handed
+	# flails the war axe's frames, as the mauls).
+	"arming_sword": {"name": "Arming sword", "family": "sword", "min_dmg": 14, "max_dmg": 22, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "fatigue": 4, "price": 170, "sprite": "sword", "art": "short_sword", "picture": "broadsword", "desc": "A knight's sidearm made for any soldier: a straight blade, a cross guard, a wheel pommel. Quick and sure."},
+	"longsword": {"name": "Longsword", "family": "sword", "min_dmg": 14, "max_dmg": 22, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "two_handed": true, "actions": ["slash", "overhead_cut"], "fatigue": 12, "price": 88, "sprite": "greatsword", "art": "greatsword", "art_tint": "iron", "picture": "greatsword", "picture_tint": "iron", "desc": "A hand-and-a-half blade, gripped in both hands. Long reach of arm, plain steel, no frills. Two-handed."},
+	"bastard_sword": {"name": "Bastard sword", "family": "sword", "min_dmg": 18, "max_dmg": 28, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "two_handed": true, "actions": ["slash", "overhead_cut"], "fatigue": 13, "price": 170, "sprite": "greatsword", "art": "greatsword", "picture": "greatsword", "desc": "A long blade with a grip long enough for two hands and a waisted ricasso. Two-handed, and it cuts deep."},
+	"zweihander": {"name": "Zweihander", "family": "sword", "min_dmg": 27, "max_dmg": 43, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": 10, "ranged": false, "two_handed": true, "actions": ["slash", "overhead_cut"], "fatigue": 15, "price": 620, "sprite": "greatsword", "art": "greatsword", "art_tint": "fine", "picture": "greatsword", "picture_tint": "fine", "late": true, "desc": "A sword as tall as its bearer, with parrying hooks below the guard. A master's weapon for breaking pike lines. Two-handed."},
+	"the_bridge_warden": {"name": "The Bridge-Warden", "family": "sword", "min_dmg": 32, "max_dmg": 51, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": 15, "ranged": false, "two_handed": true, "actions": ["slash", "overhead_cut"], "fatigue": 15, "price": 1200, "sprite": "greatsword", "art": "greatsword", "art_tint": "gilded", "picture": "greatsword", "picture_tint": "gilded", "unique": true, "loot_only": true, "desc": "A great two-handed sword, its blade nicked along both edges. Two-handed.", "story": "A sergeant held the old toll bridge with it from dusk to dawn against a whole warband. In the morning the river ran red and he was still standing."},
+	"boar_spear": {"name": "Boar spear", "family": "spear", "min_dmg": 11, "max_dmg": 18, "ap": 5, "min_range": 1, "max_range": 2, "hit_bonus": 10, "ranged": false, "fatigue": 4, "price": 170, "sprite": "spear", "art": "spear", "picture": "spear", "desc": "A broad leaf head with a crossbar behind it, so a charging beast cannot run up the shaft. Reaches 2 tiles."},
+	"winged_spear": {"name": "Winged spear", "family": "spear", "min_dmg": 14, "max_dmg": 22, "ap": 5, "min_range": 1, "max_range": 2, "hit_bonus": 10, "ranged": false, "fatigue": 5, "price": 340, "sprite": "spear", "art": "spear", "art_tint": "steel", "picture": "spear", "picture_tint": "steel", "desc": "A soldier's spear with two lugs below the head that catch a parry and hold a foe off. Reaches 2 tiles."},
+	"ox_tongue_spear": {"name": "Ox-tongue spear", "family": "spear", "min_dmg": 18, "max_dmg": 27, "ap": 5, "min_range": 1, "max_range": 2, "hit_bonus": 15, "ranged": false, "fatigue": 5, "price": 620, "sprite": "spear", "art": "spear", "art_tint": "fine", "picture": "spear", "picture_tint": "fine", "late": true, "desc": "A long, broad, tapering head like an ox's tongue, of fine steel on a light shaft. Reaches 2 tiles."},
+	"the_last_boar": {"name": "The Last Boar", "family": "spear", "min_dmg": 21, "max_dmg": 32, "ap": 5, "min_range": 1, "max_range": 2, "hit_bonus": 20, "ranged": false, "fatigue": 5, "price": 1200, "sprite": "spear", "art": "spear", "art_tint": "gilded", "picture": "spear", "picture_tint": "gilded", "unique": true, "loot_only": true, "desc": "A winged spear blackened by smoke, its crossbar carved with tusks. Reaches 2 tiles.", "story": "A swineherd's daughter killed the great boar of the Hollow Wood with it, the beast that had eaten three hunters. She kept the spear and never herded pigs again."},
+	"pitchfork": {"name": "Pitchfork", "family": "spear", "min_dmg": 12, "max_dmg": 18, "ap": 5, "min_range": 1, "max_range": 2, "hit_bonus": 10, "ranged": false, "two_handed": true, "actions": ["thrust", "spearwall", "sweep"], "fatigue": 9, "price": 72, "sprite": "war_spear", "art": "spear", "art_tint": "iron", "picture": "partisan", "picture_tint": "iron", "desc": "A hay fork with its tines straightened and sharpened. Cheap, and it keeps a raider at two tines' length. Two-handed; reaches 2 tiles."},
+	"ranseur": {"name": "Ranseur", "family": "spear", "min_dmg": 19, "max_dmg": 28, "ap": 5, "min_range": 1, "max_range": 2, "hit_bonus": 10, "ranged": false, "two_handed": true, "actions": ["thrust", "spearwall", "sweep"], "fatigue": 11, "price": 340, "sprite": "war_spear", "art": "spear", "art_tint": "steel", "picture": "partisan", "picture_tint": "steel", "desc": "A long spear head with two hooked wings that trap a blade and turn a thrust aside. Two-handed; reaches 2 tiles."},
+	"horsemans_axe": {"name": "Horseman's axe", "family": "axe", "min_dmg": 16, "max_dmg": 25, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": 0, "ranged": false, "fatigue": 5, "price": 170, "sprite": "axe", "art": "hand_axe", "picture": "battle_axe", "desc": "A light axe with a narrow bit and a spike behind, made to be swung from the saddle. Steadier than a woodsman's."},
+	"captains_axe": {"name": "Captain's axe", "family": "axe", "min_dmg": 25, "max_dmg": 39, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "fatigue": 6, "price": 620, "sprite": "axe", "art": "hand_axe", "art_tint": "fine", "picture": "battle_axe", "picture_tint": "fine", "late": true, "desc": "A bearded axe of patterned steel with a brass-bound haft, carried by those who lead from the front."},
+	"grandmothers_axe": {"name": "Grandmother's Axe", "family": "axe", "min_dmg": 30, "max_dmg": 46, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": 10, "ranged": false, "fatigue": 6, "price": 1200, "sprite": "axe", "art": "hand_axe", "art_tint": "gilded", "picture": "battle_axe", "picture_tint": "gilded", "unique": true, "loot_only": true, "desc": "A plain hand axe, its haft worn smooth and dark by one pair of hands for fifty years.", "story": "When raiders came to Millbrook, an old widow stood in her doorway with the axe she split kindling with. Eleven came; none went home. Her grandchildren still argue over who may carry it."},
+	"broad_axe": {"name": "Broad axe", "family": "axe", "min_dmg": 22, "max_dmg": 34, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "two_handed": true, "ignores_shield": true, "actions": ["downward_strike", "roundhouse"], "fatigue": 14, "price": 340, "sprite": "war_axe", "art": "war_axe", "art_tint": "steel", "picture": "dane_axe", "picture_tint": "steel", "desc": "A two-handed axe with a wide, flat bit, made for hewing beams and kept for hewing men. Splits shields: the target's shield defense does not count."},
+	"treefall": {"name": "Treefall", "family": "axe", "min_dmg": 32, "max_dmg": 51, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "two_handed": true, "ignores_shield": true, "actions": ["downward_strike", "roundhouse"], "fatigue": 15, "price": 1200, "sprite": "war_axe", "art": "war_axe", "art_tint": "gilded", "picture": "dane_axe", "picture_tint": "gilded", "unique": true, "loot_only": true, "desc": "A forester's great axe with a bit as long as a forearm. Splits shields: the target's shield defense does not count. Two-handed.", "story": "The forester of Greywood cut down the oak gates of a robber lord's keep with it in three strokes. They say the lord surrendered at the second."},
+	"chopper": {"name": "Chopper", "family": "cleaver", "min_dmg": 14, "max_dmg": 21, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 0, "ranged": false, "fatigue": 4, "price": 170, "sprite": "cleaver", "art": "cleaver", "picture": "cleaver", "desc": "A heavy butcher's chopper with a spine as thick as a thumb. Made for bone, and it finds it."},
+	"falchion": {"name": "Falchion", "family": "cleaver", "min_dmg": 17, "max_dmg": 26, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 0, "ranged": false, "fatigue": 5, "price": 340, "sprite": "cleaver", "art": "cleaver", "art_tint": "steel", "picture": "cleaver", "picture_tint": "steel", "desc": "A broad, single-edged blade that widens toward the point: a cleaver made into a soldier's sword."},
+	"grand_messer": {"name": "Grand messer", "family": "cleaver", "min_dmg": 21, "max_dmg": 33, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "fatigue": 5, "price": 620, "sprite": "cleaver", "art": "cleaver", "art_tint": "fine", "picture": "cleaver", "picture_tint": "fine", "late": true, "desc": "A long war knife of fine steel with a nail guard, the burghers' sword. Its cuts open a man like a sack."},
+	"the_butcher_of_veyle": {"name": "The Butcher of Veyle", "family": "cleaver", "min_dmg": 25, "max_dmg": 39, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 10, "ranged": false, "fatigue": 5, "price": 1200, "sprite": "cleaver", "art": "cleaver", "art_tint": "gilded", "picture": "cleaver", "picture_tint": "gilded", "unique": true, "loot_only": true, "desc": "A broad cleaver with a hole in the blade for hanging it on its hook.", "story": "When the town of Veyle was sacked, its butcher held the door of his shop for a day and a night. The mercenaries who took the town paid his widow for the cleaver."},
+	"butchers_great_cleaver": {"name": "Butcher's great cleaver", "family": "cleaver", "min_dmg": 15, "max_dmg": 23, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "two_handed": true, "fatigue": 9, "price": 90, "sprite": "axe", "art": "war_axe", "art_tint": "iron", "picture": "orc_great_cleaver", "picture_tint": "iron", "desc": "The great cleaver that splits whole carcasses in the slaughterhouse, swung with both hands. Two-handed."},
+	"great_cleaver": {"name": "Great cleaver", "family": "cleaver", "min_dmg": 19, "max_dmg": 29, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "two_handed": true, "fatigue": 10, "price": 170, "sprite": "axe", "art": "war_axe", "picture": "orc_great_cleaver", "desc": "A cleaver's blade as long as a leg on a two-handed grip, forged for war. Two-handed."},
+	"war_knife": {"name": "War knife", "family": "cleaver", "min_dmg": 23, "max_dmg": 36, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "two_handed": true, "fatigue": 11, "price": 340, "sprite": "axe", "art": "war_axe", "art_tint": "steel", "picture": "orc_great_cleaver", "picture_tint": "steel", "desc": "A two-handed single-edged blade with a knife's grip lengthened for both hands. Two-handed."},
+	"kriegsmesser": {"name": "Kriegsmesser", "family": "cleaver", "min_dmg": 29, "max_dmg": 45, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": 0, "ranged": false, "two_handed": true, "fatigue": 11, "price": 620, "sprite": "axe", "art": "war_axe", "art_tint": "fine", "picture": "orc_great_cleaver", "picture_tint": "fine", "late": true, "desc": "The two-handed messer of the mercenary companies: a broad curved blade of fine steel that leaves wounds no surgeon closes. Two-handed."},
+	"red_harvest": {"name": "Red Harvest", "family": "cleaver", "min_dmg": 34, "max_dmg": 53, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "two_handed": true, "fatigue": 12, "price": 1200, "sprite": "axe", "art": "war_axe", "art_tint": "gilded", "picture": "orc_great_cleaver", "picture_tint": "gilded", "unique": true, "loot_only": true, "desc": "A two-handed war knife with a blade like a scythe's, and a captain's seal on the pommel. Two-handed.", "story": "A free company's captain named it for the summer she spent hired by both sides of one war. She was paid twice, and neither side was left to complain."},
+	"billhook": {"name": "Billhook", "family": "polearm", "min_dmg": 11, "max_dmg": 17, "ap": 5, "min_range": 1, "max_range": 2, "hit_bonus": 5, "ranged": false, "two_handed": true, "fatigue": 9, "price": 68, "sprite": "war_spear", "art": "spear", "art_tint": "iron", "picture": "partisan", "picture_tint": "iron", "desc": "The hedger's hooked blade on a long pole: it cuts, and its hook drags a man off his feet. Two-handed; reaches 2 tiles."},
+	"voulge": {"name": "Voulge", "family": "polearm", "min_dmg": 14, "max_dmg": 21, "ap": 5, "min_range": 1, "max_range": 2, "hit_bonus": 5, "ranged": false, "two_handed": true, "fatigue": 10, "price": 170, "sprite": "war_spear", "art": "spear", "picture": "partisan", "desc": "A long cleaver blade bound to a pole, its top sharpened to a point. Two-handed; reaches 2 tiles."},
+	"glaive": {"name": "Glaive", "family": "polearm", "min_dmg": 17, "max_dmg": 26, "ap": 5, "min_range": 1, "max_range": 2, "hit_bonus": 5, "ranged": false, "two_handed": true, "fatigue": 11, "price": 340, "sprite": "war_spear", "art": "spear", "art_tint": "steel", "picture": "partisan", "picture_tint": "steel", "desc": "A great knife blade on a pole, with a hook on its back to catch reins and shields. Two-handed; reaches 2 tiles."},
+	"halberd": {"name": "Halberd", "family": "polearm", "min_dmg": 21, "max_dmg": 33, "ap": 5, "min_range": 1, "max_range": 2, "hit_bonus": 10, "ranged": false, "two_handed": true, "fatigue": 11, "price": 620, "sprite": "war_spear", "art": "spear", "art_tint": "fine", "picture": "partisan", "picture_tint": "fine", "late": true, "desc": "An axe blade, a spike and a hook on one steel-strapped haft: the foot soldier's answer to the knight. Two-handed; reaches 2 tiles."},
+	"the_ferry_hook": {"name": "The Ferry Hook", "family": "polearm", "min_dmg": 25, "max_dmg": 39, "ap": 5, "min_range": 1, "max_range": 2, "hit_bonus": 15, "ranged": false, "two_handed": true, "fatigue": 12, "price": 1200, "sprite": "war_spear", "art": "spear", "art_tint": "gilded", "picture": "partisan", "picture_tint": "gilded", "unique": true, "loot_only": true, "desc": "A bill with a hook worn bright, on a haft of black bog oak. Two-handed; reaches 2 tiles.", "story": "At the ford of Hesk a ferryman pulled a usurper from his horse with it and held him under until the river had its toll. The ford has had no king since."},
+	"war_mace": {"name": "War mace", "family": "mace", "min_dmg": 14, "max_dmg": 22, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 0, "ranged": false, "pierce": 1, "fatigue": 6, "price": 340, "sprite": "club", "art": "undead_flanged_mace", "art_tint": "steel", "picture": "morning_star", "picture_tint": "steel", "desc": "A flanged iron head on an iron haft, made to bend plate rather than cut it. Ignores 1 point of armor."},
+	"the_bishops_rod": {"name": "The Bishop's Rod", "family": "mace", "min_dmg": 21, "max_dmg": 32, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 10, "ranged": false, "pierce": 3, "fatigue": 7, "price": 1200, "sprite": "club", "art": "undead_flanged_mace", "art_tint": "gilded", "picture": "morning_star", "picture_tint": "gilded", "unique": true, "loot_only": true, "desc": "A gilded mace with a cross for its head. Ignores 3 points of armor.", "story": "A fighting bishop swore never to shed a drop of blood, so he carried this. He kept his oath through four wars and broke a great many bones."},
+	"great_hammer": {"name": "Great hammer", "family": "mace", "min_dmg": 20, "max_dmg": 31, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "two_handed": true, "pierce": 3, "fatigue": 13, "price": 340, "sprite": "club", "art": "war_axe", "art_tint": "steel", "picture": "hammer", "picture_tint": "steel", "desc": "A two-handed war hammer with a square face and a beak behind. Ignores 3 points of armor."},
+	"anvil_song": {"name": "Anvil-Song", "family": "mace", "min_dmg": 30, "max_dmg": 46, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "two_handed": true, "pierce": 5, "fatigue": 14, "price": 1200, "sprite": "club", "art": "war_axe", "art_tint": "gilded", "picture": "hammer", "picture_tint": "gilded", "unique": true, "loot_only": true, "desc": "A smith's sledge with a head worn into a cup. Two-handed; ignores 5 points of armor.", "story": "A village smith forged swords for the lord who burned his forge. He came to collect the price with this, and every helm it met rang like his anvil."},
+	"ball_and_chain": {"name": "Ball and chain", "family": "flail", "min_dmg": 9, "max_dmg": 14, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "ignores_shield": true, "fatigue": 6, "price": 56, "sprite": "club", "art": "flail", "art_tint": "iron", "picture": "flail", "picture_tint": "iron", "desc": "An iron ball on a short chain and a wooden handle. Clumsy, cheap, and it swings around shields."},
+	"spiked_flail": {"name": "Spiked flail", "family": "flail", "min_dmg": 14, "max_dmg": 22, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "ignores_shield": true, "fatigue": 7, "price": 340, "sprite": "club", "art": "flail", "art_tint": "steel", "picture": "flail", "picture_tint": "steel", "desc": "A spiked iron ball on a forged chain, the handle bound in steel. It swings around shields."},
+	"twin_flail": {"name": "Twin flail", "family": "flail", "min_dmg": 18, "max_dmg": 27, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": 0, "ranged": false, "ignores_shield": true, "fatigue": 8, "price": 620, "sprite": "club", "art": "flail", "art_tint": "fine", "picture": "flail", "picture_tint": "fine", "late": true, "desc": "Two spiked heads on two chains from one steel handle: where one is parried, the other lands."},
+	"the_penitent": {"name": "The Penitent", "family": "flail", "min_dmg": 21, "max_dmg": 32, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "ignores_shield": true, "fatigue": 8, "price": 1200, "sprite": "club", "art": "flail", "art_tint": "gilded", "picture": "flail", "picture_tint": "gilded", "unique": true, "loot_only": true, "desc": "A flail of three knotted chains ending in iron weights. It swings around shields.", "story": "The brothers of a scourging order carried it in their processions for a hundred years. The last of them took it to war and did his penance on others."},
+	"threshing_flail": {"name": "Threshing flail", "family": "flail", "min_dmg": 14, "max_dmg": 22, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": -10, "ranged": false, "two_handed": true, "ignores_shield": true, "fatigue": 11, "price": 88, "sprite": "club", "art": "war_axe", "art_tint": "iron", "picture": "flail", "picture_tint": "iron", "desc": "The farmer's flail: a long handle and a swinging wooden club bound with leather. It swings around shields. Two-handed."},
+	"war_flail": {"name": "War flail", "family": "flail", "min_dmg": 18, "max_dmg": 28, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": -10, "ranged": false, "two_handed": true, "ignores_shield": true, "fatigue": 12, "price": 170, "sprite": "club", "art": "war_axe", "picture": "flail", "desc": "A threshing flail made for war: its swingle shod with iron bands and studs. It swings around shields. Two-handed."},
+	"great_flail": {"name": "Great flail", "family": "flail", "min_dmg": 22, "max_dmg": 34, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": -10, "ranged": false, "two_handed": true, "ignores_shield": true, "fatigue": 13, "price": 340, "sprite": "club", "art": "war_axe", "art_tint": "steel", "picture": "flail", "picture_tint": "steel", "desc": "A long two-handed haft with a heavy spiked bar on a chain. It swings around shields. Two-handed."},
+	"knights_flail": {"name": "Knight's flail", "family": "flail", "min_dmg": 27, "max_dmg": 43, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "two_handed": true, "ignores_shield": true, "fatigue": 13, "price": 620, "sprite": "club", "art": "war_axe", "art_tint": "fine", "picture": "flail", "picture_tint": "fine", "late": true, "desc": "A steel two-handed flail with a flanged weight, made by an armourer who knew where plate gives. It swings around shields. Two-handed."},
+	"threshing_day": {"name": "Threshing Day", "family": "flail", "min_dmg": 32, "max_dmg": 51, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": 0, "ranged": false, "two_handed": true, "ignores_shield": true, "fatigue": 14, "price": 1200, "sprite": "club", "art": "war_axe", "art_tint": "gilded", "picture": "flail", "picture_tint": "gilded", "unique": true, "loot_only": true, "desc": "A war flail with a swingle of black iron, its handle notched once for each manor burned. It swings around shields. Two-handed.", "story": "The leader of the great peasant rising carried it from village to village. When the knights came, they found the peasants had learned to thresh more than wheat."},
+	"seax": {"name": "Seax", "family": "dagger", "min_dmg": 9, "max_dmg": 15, "ap": 3, "min_range": 1, "max_range": 1, "hit_bonus": 10, "ranged": false, "fatigue": 2, "price": 170, "sprite": "dagger", "art": "dagger", "picture": "rondel_dagger", "desc": "A long single-edged knife with a broken back, worn across the belly. Quick, and longer than it looks."},
+	"stiletto": {"name": "Stiletto", "family": "dagger", "min_dmg": 11, "max_dmg": 19, "ap": 3, "min_range": 1, "max_range": 1, "hit_bonus": 10, "ranged": false, "pierce": 1, "fatigue": 2, "price": 340, "sprite": "dagger", "art": "dagger", "art_tint": "steel", "picture": "rondel_dagger", "picture_tint": "steel", "desc": "A thin three-sided spike of a blade with no edge at all, made to slide into mail. Ignores 1 point of armor."},
+	"hunting_bow": {"name": "Hunting bow", "family": "bow", "min_dmg": 11, "max_dmg": 18, "ap": 5, "min_range": 2, "max_range": 6, "hit_bonus": 0, "ranged": true, "two_handed": true, "fatigue": 5, "price": 170, "sprite": "bow", "art": "shortbow", "picture": "longbow", "desc": "A yew-backed hunting bow with a heavier draw than a peasant's. Shoots from 2 to 6 tiles."},
+	"light_crossbow": {"name": "Light crossbow", "family": "crossbow", "min_dmg": 11, "max_dmg": 17, "ap": 6, "min_range": 2, "max_range": 5, "hit_bonus": 5, "ranged": true, "two_handed": true, "pierce": 1, "fatigue": 6, "price": 68, "sprite": "bow", "art": "crossbow", "art_tint": "iron", "picture": "arbalest", "picture_tint": "iron", "desc": "A hunter's crossbow spanned by hand with a belt hook. Shoots from 2 to 5 tiles; the bolt ignores 1 point of armor."},
+	"heavy_crossbow": {"name": "Heavy crossbow", "family": "crossbow", "min_dmg": 17, "max_dmg": 26, "ap": 6, "min_range": 2, "max_range": 6, "hit_bonus": 5, "ranged": true, "two_handed": true, "pierce": 2, "fatigue": 9, "price": 340, "sprite": "bow", "art": "crossbow", "art_tint": "steel", "picture": "arbalest", "picture_tint": "steel", "desc": "A crossbow with a steel prod spanned by a goat's-foot lever. Shoots from 2 to 6 tiles; the bolt ignores 2 points of armor."},
+	"barbed_javelin": {"name": "Barbed javelin", "family": "thrown", "kind": "pierce", "min_dmg": 10, "max_dmg": 18, "ap": 4, "min_range": 1, "max_range": 4, "hit_bonus": 0, "ranged": true, "throws": 2, "fatigue": 2, "price": 110, "sprite": "spear", "art": "spear", "desc": "A javelin with a barbed iron head that will not easily come out. From the left hand; two throws a battle."},
+	"angon": {"name": "Angon", "family": "thrown", "kind": "pierce", "min_dmg": 12, "max_dmg": 22, "ap": 4, "min_range": 1, "max_range": 4, "hit_bonus": 0, "ranged": true, "throws": 2, "pierce": 1, "fatigue": 3, "price": 260, "sprite": "spear", "art": "spear", "art_tint": "steel", "desc": "A long iron-shanked throwing spear: it pierces a shield and drags it down. From the left hand; two throws a battle; ignores 1 point of armor."},
+	"francisca": {"name": "Francisca", "family": "thrown", "kind": "cut", "min_dmg": 11, "max_dmg": 16, "ap": 4, "min_range": 1, "max_range": 3, "hit_bonus": 5, "ranged": true, "throws": 2, "fatigue": 2, "price": 110, "sprite": "axe", "art": "hand_axe", "desc": "An arched throwing axe that bounces unpredictably when it lands. From the left hand; two throws a battle."},
+	"hurlbat": {"name": "Hurlbat", "family": "thrown", "kind": "cut", "min_dmg": 14, "max_dmg": 20, "ap": 4, "min_range": 1, "max_range": 3, "hit_bonus": 5, "ranged": true, "throws": 2, "fatigue": 3, "price": 260, "sprite": "axe", "art": "hand_axe", "art_tint": "steel", "desc": "A throwing axe with points on every side, so whichever way it turns, it bites. From the left hand; two throws a battle."},
 	# ---- Natural weapons (beasts): never dropped, sold or worn by the company.
 	# Objects (a cargo wagon) have nothing to strike with: they never take a turn.
 	"no_weapon": {
@@ -1399,7 +1455,17 @@ const BODY_TYPES := {
 
 ## Better version of each item: strong warbands sometimes show up with it.
 const UPGRADES := {
-	"sword": "broadsword", "spear": "war_spear", "axe": "war_axe", "woodcutter_axe": "war_axe", "bow": "longbow",
+	# Step 33c: the weapons people make climb their paths (WEAPON_PATHS), a grade at a time, Common to Masterwork.
+	"sword": "arming_sword", "arming_sword": "broadsword", "broadsword": "knights_sword", "longsword": "bastard_sword", "bastard_sword": "greatsword", "greatsword": "zweihander",
+	"spear": "boar_spear", "boar_spear": "winged_spear", "winged_spear": "ox_tongue_spear", "pitchfork": "war_spear", "war_spear": "ranseur", "ranseur": "partisan",
+	"axe": "horsemans_axe", "horsemans_axe": "battle_axe", "battle_axe": "captains_axe", "woodcutter_axe": "war_axe", "war_axe": "broad_axe", "broad_axe": "dane_axe",
+	"cleaver": "chopper", "chopper": "falchion", "falchion": "grand_messer", "butchers_great_cleaver": "great_cleaver", "great_cleaver": "war_knife", "war_knife": "kriegsmesser",
+	"billhook": "voulge", "voulge": "glaive", "glaive": "halberd", "club": "hammer", "hammer": "war_mace", "war_mace": "morning_star",
+	"mallet": "war_maul", "war_maul": "great_hammer", "great_hammer": "knights_maul", "ball_and_chain": "flail", "flail": "spiked_flail", "spiked_flail": "twin_flail",
+	"threshing_flail": "war_flail", "war_flail": "great_flail", "great_flail": "knights_flail", "dagger": "seax", "seax": "stiletto", "stiletto": "rondel_dagger",
+	"bow": "hunting_bow", "hunting_bow": "longbow", "longbow": "war_bow", "light_crossbow": "crossbow", "crossbow": "heavy_crossbow", "heavy_crossbow": "arbalest",
+	"javelin": "barbed_javelin", "barbed_javelin": "angon", "throwing_axe": "francisca", "francisca": "hurlbat",
+	
 	"tunic": "gambeson", "gambeson": "leather_armor", "leather_armor": "chainmail", "chainmail": "plate_armor",
 	"scale_coat": "chainmail", "coat_of_plates": "plate_armor",
 	"hood": "helmet", "helmet": "closed_helmet",
@@ -1409,10 +1475,10 @@ const UPGRADES := {
 	"leather_boots": "hobnailed_boots", "fur_boots": "hobnailed_boots", "foot_wraps": "hobnailed_boots",
 	"rotted_boots": "hobnailed_boots",
 	# Step 23b: the masterwork step, only for the deadly and legendary warbands (Combatant.LATE_UPGRADE_MIN).
-	"broadsword": "knights_sword", "war_spear": "partisan", "war_axe": "dane_axe", "longbow": "war_bow", "crossbow": "arbalest",
-	"hammer": "morning_star", "dagger": "rondel_dagger",
+	
+	
 	# The man-made mauls (2026-12-18): the mallet to the war maul, the war maul to the knight's maul (the late step).
-	"mallet": "war_maul", "war_maul": "knights_maul",
+	
 	"plate_armor": "full_plate", "closed_helmet": "great_helm", "mail_chausses": "plate_greaves", "hobnailed_boots": "sabatons",
 	"reinforced_shield": "heater_shield",
 	# Step 23f: each faction's own ladder, low to legendary (the last step "late"); an orc, goblin or undead never steps onto
@@ -1467,23 +1533,24 @@ const GRADE_NAMES := {"common": "Common", "quality": "Quality", "professional": 
 ## Step 33a: the paths of the weapons people make, a weapon at each grade (GRADES order; thrown weapons have three).
 ## "" is a grade whose weapon is still to make (33c). Every weapon people make is on exactly one path.
 const WEAPON_PATHS := {
-	"sword": ["sword", "", "broadsword", "knights_sword", "mercy_of_saint_ilse"],
-	"two_handed_sword": ["", "", "greatsword", "", ""],
-	"spear": ["spear", "", "", "", ""],
-	"two_handed_spear": ["", "war_spear", "", "partisan", "the_long_answer"],
-	"axe": ["axe", "", "battle_axe", "", ""],
-	"two_handed_axe": ["woodcutter_axe", "war_axe", "", "dane_axe", ""],
-	"cleaver": ["cleaver", "", "", "", ""],
-	"two_handed_cleaver": ["", "", "", "", ""],
-	"blunt": ["club", "hammer", "", "morning_star", ""],
-	"two_handed_blunt": ["mallet", "war_maul", "", "knights_maul", ""],
-	"flail": ["", "flail", "", "", ""],
-	"two_handed_flail": ["", "", "", "", ""],
-	"dagger": ["dagger", "", "", "rondel_dagger", "the_last_word"],
-	"bow": ["bow", "", "longbow", "war_bow", "herons_neck"],
-	"crossbow": ["", "crossbow", "", "arbalest", "the_magistrate"],
-	"javelin": ["javelin", "", ""],
-	"throwing_axe": ["throwing_axe", "", ""],
+	"sword": ["sword", "arming_sword", "broadsword", "knights_sword", "mercy_of_saint_ilse"],
+	"two_handed_sword": ["longsword", "bastard_sword", "greatsword", "zweihander", "the_bridge_warden"],
+	"spear": ["spear", "boar_spear", "winged_spear", "ox_tongue_spear", "the_last_boar"],
+	"two_handed_spear": ["pitchfork", "war_spear", "ranseur", "partisan", "the_long_answer"],
+	"axe": ["axe", "horsemans_axe", "battle_axe", "captains_axe", "grandmothers_axe"],
+	"two_handed_axe": ["woodcutter_axe", "war_axe", "broad_axe", "dane_axe", "treefall"],
+	"cleaver": ["cleaver", "chopper", "falchion", "grand_messer", "the_butcher_of_veyle"],
+	"two_handed_cleaver": ["butchers_great_cleaver", "great_cleaver", "war_knife", "kriegsmesser", "red_harvest"],
+	"polearm": ["billhook", "voulge", "glaive", "halberd", "the_ferry_hook"],
+	"blunt": ["club", "hammer", "war_mace", "morning_star", "the_bishops_rod"],
+	"two_handed_blunt": ["mallet", "war_maul", "great_hammer", "knights_maul", "anvil_song"],
+	"flail": ["ball_and_chain", "flail", "spiked_flail", "twin_flail", "the_penitent"],
+	"two_handed_flail": ["threshing_flail", "war_flail", "great_flail", "knights_flail", "threshing_day"],
+	"dagger": ["dagger", "seax", "stiletto", "rondel_dagger", "the_last_word"],
+	"bow": ["bow", "hunting_bow", "longbow", "war_bow", "herons_neck"],
+	"crossbow": ["light_crossbow", "crossbow", "heavy_crossbow", "arbalest", "the_magistrate"],
+	"javelin": ["javelin", "barbed_javelin", "angon"],
+	"throwing_axe": ["throwing_axe", "francisca", "hurlbat"],
 }
 
 ## Kits: the ready-made fighters of the enemies, the allies and the beasts (what used to be classes). Since step 12a

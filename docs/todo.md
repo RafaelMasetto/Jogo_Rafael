@@ -21,7 +21,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   flail and the polearm as types with their branches, grievous wounds, Open the wound, Hack away, Whirl, Pull down,
   Cleave the helm. **Left of 33b-2: the art** (24 skill icons and 5 action icons: Gemini prompts to write for the owner;
   the axes', maces' and spears' icons and the nearest actions' borrowed until then). **Worth a look in play**: the grievous wound's 6 Health; Whirl's free blows at -15 on
-  everyone who steps in; whether the AI uses Pull down and Whirl well. **Next: 33c**, the new weapons on every path.
+  everyone who steps in; whether the AI uses Pull down and Whirl well. **33c is done too** (no new save version): 52
+  new weapons (11 of them Named), every path full, the damage spread by grade (the Common's times 1.25, 1.55, 1.95, 2.3),
+  the upgrades along the paths. **Worth a look in play**: how hard the late weapons hit (a Named two-hander 32-51) against
+  the tripled armor; 33h's balance runs settle it. **Next: 33d**, the Gemini prompts for the new weapons' pictures.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -322,6 +325,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33c: a weapon at every grade of every path** (2026-12-18, the owner's design; no new save version). 52 new
+  weapons in `GameData.WEAPONS` (generated, then kept by hand): the arming sword; the longsword, bastard sword, zweihander;
+  the boar spear, winged spear, ox-tongue spear; the pitchfork and ranseur; the horseman's axe and captain's axe; the broad
+  axe; the chopper, falchion, grand messer; the butcher's great cleaver, great cleaver, war knife, kriegsmesser; the
+  billhook, voulge, glaive, halberd; the war mace; the great hammer; the ball and chain, spiked flail, twin flail; the
+  threshing flail, war flail, great flail, knight's flail; the seax and stiletto; the hunting bow; the light and heavy
+  crossbows; the barbed javelin, angon, francisca and hurlbat; and **eleven named pieces** with their stories (The
+  Bridge-Warden, The Last Boar, Grandmother's Axe, Treefall, The Butcher of Veyle, Red Harvest, The Ferry Hook, The Bishop's
+  Rod, Anvil-Song, The Penitent, Threshing Day). **Every grade a clear step** (the owner): each path's damage is its
+  Common's times 1.25, 1.55, 1.95 and 2.3 (thrown: three grades), the old weapons above Common moved to it too (the
+  broadsword 17-28, the knight's sword 21-35, Mercy of Saint Ilse 25-41; the greatsword 22-34...); Masterwork +5 to hit,
+  Named +10; pierce climbing on the blunt, dagger, bow and crossbow paths. Prices in the bands (Quality 170, Professional
+  340, Masterwork 620, Named 1200). `WEAPON_PATHS` full; `UPGRADES` climbs every path Common to Masterwork (a raider's axe
+  steps up to the horseman's axe now, not the war axe). Pictures borrowed and tinted by grade (iron, plain, steel, fine,
+  gilded); the figures swing their type's clip, the two-handed flails the war axe's frames. Portuguese for every name,
+  description and story. README: the paths table, the named pieces. Tests: factions (every path full, each grade a fifth
+  more average damage at least, UPGRADES along every path, every weapon an icon; the masterwork pairs and the tooltip's
+  next weapon moved), progression (a raider's axe steps up to the horseman's axe, 26 thrown weapons, the two-handed flails'
+  frames), combat (the mauls' ladder through the great hammer).
 - **Step 33b-2: cleavers, flails and polearms** (2026-12-18, the owner's design, `docs/cleaver_and_flail_skills.md` part 2;
   no new save version). Three weapon types of their own (`GameData.WEAPON_FAMILIES`), each with its numbers
   (`WEAPON_ARMOR`, `WEAPON_KINDS`, `WEAPON_DURABILITY`, `FAMILY_BLOW_FATIGUE`), its actions (`FAMILY_ACTIONS`), its third
@@ -3359,8 +3381,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
         **each with a skill branch of its own** (the owner); the cleaver's grievous wounds (a bleeding wound from enough
         Health into flesh), the flail's Whirl (every enemy who steps in, at lower accuracy), the polearm's Pull down; the
         orcs' cleavers and great cleavers and the goblins' pole-cleavers move with them~~ Done (see *Done*); left: their 24 skill icons and 5 action icons (Gemini prompts for the owner);
-    - **33c.** The new weapons (43, ten of them Named, and the four new thrown ones), their numbers, pictures borrowed
-      (recoloured) until painted, their clips borrowed from the nearest way of fighting; `UPGRADES` along the paths;
+    - ~~**33c.** The new weapons (48, eleven of them Named, and the four new thrown ones), their numbers, pictures borrowed
+      (recoloured) until painted, their clips borrowed from the nearest way of fighting; `UPGRADES` along the paths~~ Done (see *Done*);
     - **33d.** Their pictures: Gemini weapon sheets (`art_source/gemini/weapons_prompts.md`, sheet D on), for the owner to
       paint;
     - **33e.** Armor, shields and accessories: their paths settled with the owner, the grade on each, the existing ones

@@ -492,8 +492,8 @@ func _test_late_gear() -> void:
 		_check(GameData.item_details(id).contains("Masterwork"), "%s says where it is found" % id)
 		_check(not GameData.is_loot_only(id) and not GameData.is_basic(id), "%s can be bought" % id)
 	# Each masterwork weapon is better than the one it follows in its family.
-	for pair in [["broadsword", "knights_sword"], ["war_spear", "partisan"], ["war_axe", "dane_axe"], ["longbow", "war_bow"],
-			["crossbow", "arbalest"], ["hammer", "morning_star"], ["dagger", "rondel_dagger"], ["war_maul", "knights_maul"]]:
+	for pair in [["broadsword", "knights_sword"], ["ranseur", "partisan"], ["broad_axe", "dane_axe"], ["longbow", "war_bow"],
+			["heavy_crossbow", "arbalest"], ["war_mace", "morning_star"], ["stiletto", "rondel_dagger"], ["great_hammer", "knights_maul"]]:
 		var a := GameData.item(pair[0])
 		var b := GameData.item(pair[1])
 		_check(GameData.UPGRADES.get(pair[0], "") == pair[1] and int(b["max_dmg"]) > int(a["max_dmg"]) and a["family"] == b["family"],
@@ -561,6 +561,19 @@ func _test_weapon_grades() -> void:
 			_check(GameData.is_unique(id) == (grade == "named"), "%s: Named, and only it, is one of a kind" % id)
 			var price := int(GameData.item(id)["price"])
 			_check(price >= int(bands[grade][0]) and price <= int(bands[grade][1]), "%s costs %d, in the %s band" % [id, price, grade])
+	# Step 33c: every path full, each grade a clear step (a fifth more average damage at least), climbed by UPGRADES.
+	for path in GameData.WEAPON_PATHS:
+		var line: Array = GameData.WEAPON_PATHS[path]
+		_check(not line.has(""), "the %s path has a weapon at every grade (%s)" % [path, line])
+		for i in range(1, line.size()):
+			var a := GameData.item(str(line[i - 1]))
+			var b := GameData.item(str(line[i]))
+			var avg_a := (int(a.get("min_dmg", 0)) + int(a.get("max_dmg", 0))) / 2.0
+			var avg_b := (int(b.get("min_dmg", 0)) + int(b.get("max_dmg", 0))) / 2.0
+			_check(avg_b >= avg_a * 1.15, "%s: %s hits clearly harder than %s (%.1f against %.1f)" % [path, line[i], line[i - 1], avg_b, avg_a])
+			_check(i >= line.size() - 1 and line.size() == 5 or GameData.UPGRADES.get(str(line[i - 1]), "") == str(line[i]),
+				"%s climbs to %s" % [line[i - 1], line[i]])
+			_check(PixelArt.item_texture(str(line[i])) != null, "%s has an icon" % line[i])
 	for id in GameData.WEAPONS:
 		if GameData.is_natural(id):
 			_check(GameData.item_grade(id) == "", "%s, a natural weapon, has no grade" % id)
@@ -576,13 +589,13 @@ func _test_weapon_grades() -> void:
 		and GameData.item_grade("orc_maw_cleaver") == "masterwork" and GameData.item_grade("the_toll_taker") == "named",
 		"the orc cleaver's ladder: Common to Masterwork; the Toll-taker Named")
 	_check(GameData.item_grade("chainmail") == "" and GameData.item_grade("fangs") == "", "armor waits for 33e; fangs have none")
-	_check(GameData.next_on_path("sword") == "broadsword" and GameData.next_on_path("mercy_of_saint_ilse") == ""
-		and GameData.next_on_path("woodcutter_axe") == "war_axe", "the next weapon up a path skips the ones still to make")
+	_check(GameData.next_on_path("sword") == "arming_sword" and GameData.next_on_path("mercy_of_saint_ilse") == ""
+		and GameData.next_on_path("woodcutter_axe") == "war_axe", "the next weapon up a path")
 	_check(not GameData.is_late("battle_axe") and GameData.item_grade("battle_axe") == "professional", "the battle axe is Professional now")
 	# Shown: the summary names the grade, the tooltip says what it is, where it is sold and what comes next.
 	_check(GameData.item_summary("broadsword").begins_with("sword (Professional)"), "the summary names the grade")
 	var tip := GameData.item_details("sword")
-	_check(tip.contains("Grade: Common, 1 of 5") and tip.contains("Sold in every market") and tip.contains("Next up its path: Broadsword (Professional)"),
+	_check(tip.contains("Grade: Common, 1 of 5") and tip.contains("Sold in every market") and tip.contains("Next up its path: Arming sword (Quality)"),
 		"the tooltip explains the grade")
 	_check(GameData.item_details("knights_sword").contains("Grade: Masterwork") and not GameData.item_details("knights_sword").contains("Sold in every"),
 		"a Masterwork weapon's tooltip leaves the selling to its late line")

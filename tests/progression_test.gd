@@ -213,7 +213,7 @@ func _test_gear() -> void:
 	var bandit := Combatant.create("raider", rng, true)
 	bandit.set_gear("right_hand", "axe")  # whichever of the raider's weapons it rolled
 	bandit.upgrade_gear(rng, 1.0)
-	_check(bandit.gear("right_hand") == "war_axe" and bandit.gear("chest") == "chainmail" and bandit.gear("head") == "helmet",
+	_check(bandit.gear("right_hand") == "horsemans_axe" and bandit.gear("chest") == "chainmail" and bandit.gear("head") == "helmet",
 		"a strong warband upgrades its gear")
 	_test_slots()
 	_test_bag()
@@ -225,7 +225,7 @@ func _test_gear() -> void:
 ## carry them with spares in the bag, the stash's Equip, each people's own.
 func _test_thrown() -> void:
 	var thrown: Array = GameData.WEAPONS.keys().filter(func(id): return GameData.is_thrown(id))
-	_check(thrown.size() == 22, "twenty-two thrown weapons (%d; steps 23h-4 to 23h-6: the orcs', goblins' and undead's grades)" % thrown.size())
+	_check(thrown.size() == 26, "twenty-six thrown weapons (%d; steps 23h-4 to 23h-6: the orcs', goblins' and undead's grades; 33c: four more of men's)" % thrown.size())
 	for id in thrown:
 		_check(GameData.item_slot(id) == "left_hand" and GameData.weapon_throws(id) > 0 and GameData.item_actions(id) == ["throw"]
 			and GameData.item_summary(id).contains("throws a battle") and PixelArt.item_texture(id) != null,

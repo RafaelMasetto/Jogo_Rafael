@@ -1806,7 +1806,7 @@ func _test_actions() -> void:
 		last = m
 	_check(int(GameData.item("mallet")["price"]) <= 120 and not GameData.is_late("war_maul") and GameData.is_late("knights_maul"),
 		"the mallet cheap enough for a village, the war maul in any town, the knight's maul a masterwork")
-	_check(GameData.UPGRADES.get("mallet", "") == "war_maul" and GameData.UPGRADES.get("war_maul", "") == "knights_maul"
+	_check(GameData.UPGRADES.get("mallet", "") == "war_maul" and GameData.UPGRADES.get("war_maul", "") == "great_hammer" and GameData.UPGRADES.get("great_hammer", "") == "knights_maul"
 		and GameData.KITS["bandit_brute"]["weapons"].has("mallet"), "the mauls climb one ladder, and a brute may swing the mallet")
 
 	# The archer's aimed shot: anyone in reach, at +20%, 2 AP more; the crossbow's point blank: only at 2 tiles.

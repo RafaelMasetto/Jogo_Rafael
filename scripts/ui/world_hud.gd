@@ -87,7 +87,8 @@ func mouse_screen_position() -> Vector2:
 
 func update_status() -> void:
 	_gold_label.text = tr("Gold: %d") % Game.gold
-	_time_label.text = tr("Day %d, %02d:00 (%s)") % [Game.day(), Game.hour(), Game.period_name()]
+	# Step 31a: the season beside the day; the time of day's name went to the tooltip to make room.
+	_time_label.text = tr("Day %d · %s, %02d:00") % [Game.day(), Seasons.season_name(Game.day()), Game.hour()]
 	var moving := not Game.world.player_path.is_empty()
 	var state := tr("Idle")
 	if map.camping:
@@ -106,7 +107,7 @@ func update_status() -> void:
 			l.get_parent().tooltip_text = supply_tip
 		var red := Game.food_days() < Supplies.LOW_DAYS if type == "food" else Game.overloaded() if type == "load" else false
 		l.add_theme_color_override("font_color", UIStyle.BAD if red else UIStyle.TEXT)
-	_time_label.tooltip_text = tr("Time passes only while the company travels or camps: wounds heal and gear mends with it, wages fall due and contracts run out.") + "\n\n" + WorldState.stage_tip(Game.time_days, Game.glory)  # step 23a
+	_time_label.tooltip_text = tr("Day %d, %02d:00 (%s).") % [Game.day(), Game.hour(), Game.period_name()] + "\n" + tr("Time passes only while the company travels or camps: wounds heal and gear mends with it, wages fall due and contracts run out.") + "\n\n" + Seasons.tip(Game.day()) + "\n\n" + WorldState.stage_tip(Game.time_days, Game.glory)  # step 23a; 31a the season
 	if map.camping:
 		_state_label.tooltip_text = tr("In camp: time passes, the wounded heal and the gear mends faster than on the road. R breaks camp.") + "\n" + land_tip()
 	elif moving:

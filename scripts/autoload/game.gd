@@ -220,6 +220,8 @@ var debug_glory := 0
 var debug_mood := -1
 ## --hungry=N: a new campaign's company starts N nights hungry, with no food (step 30b: the screenshots).
 var debug_hungry := 0
+## --day=N: a new campaign starts on day N (step 31a: the seasons' screenshots; day 181 is the first of winter).
+var debug_day := 0
 ## --stash=IDS: items a new campaign's stash starts with.
 var debug_stash: Array = []
 ## --bag=IDS: items a new campaign's first member carries in the bag (step 23h-1).
@@ -292,6 +294,8 @@ func _ready() -> void:
 			debug_glory = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--hungry="):
 			debug_hungry = maxi(0, int(arg.get_slice("=", 1)))
+		elif arg.begins_with("--day="):
+			debug_day = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--mood="):
 			debug_mood = clampi(int(arg.get_slice("=", 1)), 0, Mood.MAX)
 		elif arg.begins_with("--show-tip="):
@@ -415,7 +419,8 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	stash.clear()
 	stash_wear = {}
 	gold = START_GOLD
-	time_days = 1.25
+	time_days = 1.25 if debug_day <= 1 else float(debug_day) + 0.25
+	update_season()  # step 31a
 	start_supplies()  # step 30a
 	contracts = []
 	next_contract_id = 1
@@ -584,7 +589,12 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 			for recovered in merc.tick_injuries(dd * (2.0 if camping else 1.0) * tending):
 				add_log(tr("%s has recovered: %s.") % [merc.display_name, recovered])
 	use_medicine(float(healed) / medicine_health() + injury_days / medicine_injury_days(), not medicine and not at_inn)
+	if day() > old_day:
+		update_season()  # step 31a: the snow creeps on (or melts) a day at a time
 	for d in range(old_day + 1, day() + 1):
+		var arrival := Seasons.arrival(d)  # step 31a: a new season
+		if arrival != "":
+			add_log("[color=#a8c8e0]%s[/color]" % arrival)
 		_eat(d)  # step 30b
 		if game_over:
 			break
@@ -638,6 +648,12 @@ func use_medicine(units: float, lacking := false) -> void:
 		medicine_owed = 0.0
 		flags["no_medicine_told"] = 1
 		add_log("[color=#ff8a70]%s[/color]" % tr("The medicine is used up: wounds heal at half speed, and injuries heal only at an inn or with a surgeon."))
+
+
+## Step 31a: the world as the day's season has it: how far winter's snow has come (WorldState.snow_cover).
+func update_season() -> void:
+	if world != null:
+		world.snow_cover = Seasons.snow_cover(day())
 
 
 ## How fast the company heals (step 22b): HERBALIST_HEAL with a Herbalist among them, else 1.
@@ -3490,6 +3506,7 @@ func apply_save_dict(d: Dictionary) -> bool:
 		if m.has_two_weapons() and not m.can_hold_second():
 			stash.append(m.unequip("left_hand"))
 	game_over = company.is_empty()
+	update_season()  # step 31a: the snow of the day loaded
 	return true
 
 

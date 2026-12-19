@@ -67,6 +67,10 @@ var settings: WorldSettings = WorldSettings.legacy()
 var terrain := PackedByteArray()
 var climate := PackedByteArray()
 var region := PackedByteArray()        # Region per tile (not saved: rebuilt from the map)
+## Step 31a: how far winter's snow has come over the temperate land, 0 to 1 (Seasons.snow_cover of the day; set by
+## Game, not saved), and each cell's place in that advance (0 next to the North's snow, 1 the farthest; built on use).
+var snow_cover := 0.0
+var _snow_rank := PackedFloat32Array()
 var domain := PackedInt32Array()       # owning house per tile, -1 free, -2 nobody (not saved)
 var river := {}             # Vector2i -> true (impassable except at bridges and fords)
 var river_lines: Array = [] # PackedVector2Array per river (for drawing)
@@ -95,6 +99,7 @@ var _moist := PackedFloat32Array()
 
 
 func generate(rng: RandomNumberGenerator, new_settings: WorldSettings = null) -> void:
+	_snow_rank = PackedFloat32Array()  # step 31a: built again for the new map
 	settings = new_settings if new_settings != null else WorldSettings.from_preset("medium")
 	settings.clamp_values()
 	width = settings.map_size().x
@@ -150,6 +155,57 @@ func terrain_at(c: Vector2i) -> int:
 	return terrain[c.y * width + c.x]
 
 
+## Step 31a: is this temperate cell under winter's snow? The snow comes from the North's snow first (the cells nearest
+## it), a little ragged, and melts the other way.
+func snowed(c: Vector2i) -> bool:
+	if snow_cover <= 0.0 or climate_at(c) != Climate.TEMPERATE:
+		return false
+	if _snow_rank.size() != width * height:
+		_build_snow_rank()
+	return _snow_rank[c.y * width + c.x] < snow_cover
+
+
+## The climate as the land looks and is fought on today: the cell's own, or snow where winter has covered it.
+func climate_now(c: Vector2i) -> int:
+	return Climate.SNOW if snowed(c) else climate_at(c)
+
+
+## Each cell's distance from the North's snow (in steps), as a share of the farthest temperate cell's, with a little
+## noise so the snow line is ragged. With no snow on the map, the snow comes from the top edge.
+func _build_snow_rank() -> void:
+	_snow_rank.resize(width * height)
+	var dist := PackedInt32Array()
+	dist.resize(width * height)
+	dist.fill(-1)
+	var queue: Array[Vector2i] = []
+	for y in height:
+		for x in width:
+			if climate_at(Vector2i(x, y)) == Climate.SNOW:
+				dist[y * width + x] = 0
+				queue.append(Vector2i(x, y))
+	if queue.is_empty():
+		for x in width:
+			dist[x] = 0
+			queue.append(Vector2i(x, 0))
+	var head := 0
+	while head < queue.size():
+		var c: Vector2i = queue[head]
+		head += 1
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if n.x < 0 or n.y < 0 or n.x >= width or n.y >= height or dist[n.y * width + n.x] >= 0:
+				continue
+			dist[n.y * width + n.x] = dist[c.y * width + c.x] + 1
+			queue.append(n)
+	var most := 1
+	for i in dist.size():
+		if climate.size() != dist.size() or climate[i] == Climate.TEMPERATE:
+			most = maxi(most, dist[i])
+	for i in dist.size():
+		var noise := float(absi(hash(Vector2i(i % width, i / width))) % 1000) / 1000.0
+		_snow_rank[i] = clampf(float(dist[i]) / most * 0.9 + noise * 0.1, 0.0, 0.999)
+
+
 func climate_at(c: Vector2i) -> int:
 	if not in_bounds(c) or climate.size() != width * height:
 		return Climate.TEMPERATE
@@ -197,7 +253,7 @@ func terrain_description(c: Vector2i) -> String:
 		return Loc.t("Ford (slow crossing)")
 	if river.has(c):
 		return Loc.t("River (impassable: find a bridge or a ford)")
-	var cl := climate_at(c)
+	var cl := climate_now(c)  # step 31a: a snowy forest in winter
 	match terrain_at(c):
 		Terrain.FOREST:
 			return [Loc.t("Forest (slow travel)"), Loc.t("Snowy pine forest (slow travel)"),
@@ -239,7 +295,7 @@ func battle_terrain(pos: Vector2) -> String:
 
 ## Climate of the battlefield: "temperate", "snow" or "desert".
 func battle_climate(pos: Vector2) -> String:
-	return ["temperate", "snow", "desert"][climate_at(world_to_cell(pos))]
+	return ["temperate", "snow", "desert"][climate_now(world_to_cell(pos))]  # step 31a: winter's snow too
 
 
 func world_to_cell(p: Vector2) -> Vector2i:

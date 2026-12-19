@@ -48,6 +48,7 @@ func _ready() -> void:
 	_test_carrying()  # step 30e
 	_test_living_off_the_land()  # step 30f-1
 	_test_supply_icons()  # step 30g
+	_test_seasons()  # step 31a
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -569,6 +570,73 @@ func _test_supply_icons() -> void:
 			if file.ends_with(".png"):
 				_check(names.has(file.get_basename()), "the supply icon %s is one the game asks for" % file)
 	_check(painted >= 0, "supply icons painted: %d of %d" % [painted, names.size()])
+
+
+## Step 31a: the calendar (four seasons of 60 days from early spring), winter's snow creeping south over the temperate
+## land and melting back, battles on it fought on snow, the journal's new season.
+func _test_seasons() -> void:
+	_check(Seasons.season(1) == Seasons.Season.SPRING and Seasons.season(61) == Seasons.Season.SUMMER
+		and Seasons.season(121) == Seasons.Season.AUTUMN and Seasons.season(181) == Seasons.Season.WINTER
+		and Seasons.season(241) == Seasons.Season.SPRING and Seasons.year(241) == 2 and Seasons.year(240) == 1,
+		"four seasons of 60 days from day 1, spring first; the second year on day 241")
+	_check(Seasons.part_name(1) == "early spring" and Seasons.part_name(21) == "mid-spring" and Seasons.part_name(60) == "late spring"
+		and Seasons.part_name(210) == "midwinter", "each in thirds: early, middle, late")
+	_check(Seasons.days_left(1) == 60 and Seasons.days_left(60) == 1 and Seasons.next_name(60) == "Summer", "the days to the next season")
+	_check(Seasons.snow_cover(1) == 0.0 and Seasons.snow_cover(180) == 0.0 and is_equal_approx(Seasons.snow_cover(181), 1.0 / 20.0)
+		and Seasons.snow_cover(200) == 1.0 and Seasons.snow_cover(240) == 1.0 and is_equal_approx(Seasons.snow_cover(241), 0.95)
+		and Seasons.snow_cover(260) == 0.0, "the snow comes through winter's first third and melts through spring's (none the first spring)")
+	_check(Seasons.arrival(181).begins_with("Winter has come") and Seasons.arrival(1) == "" and Seasons.arrival(100) == "",
+		"the journal's line on a season's first day")
+	_check(Seasons.tip(210).contains("midwinter") and Seasons.tip(210).contains("fought on snow") and Seasons.tip(10).contains("Summer comes in 51 days"),
+		"the day's tooltip says the season and what it does")
+	var w := _generate(WorldSettings.from_preset(WorldSettings.PRESET_ORDER[0]), SEEDS[0])
+	var temperate: Array = []
+	var near_snow := Vector2i(-1, -1)
+	for y in w.height:
+		for x in w.width:
+			var c := Vector2i(x, y)
+			if w.climate_at(c) != WorldState.Climate.TEMPERATE:
+				continue
+			temperate.append(c)
+			if near_snow.x < 0:
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					if w.climate_at(c + d) == WorldState.Climate.SNOW and w.in_bounds(c + d):
+						near_snow = c
+	w.snow_cover = 0.0
+	_check(not temperate.any(func(c): return w.snowed(c)), "no snow out of winter")
+	w.snow_cover = 1.0
+	_check(temperate.all(func(c): return w.snowed(c) and w.climate_now(c) == WorldState.Climate.SNOW), "midwinter: all the temperate land under snow")
+	_check(w.battle_climate(w.cell_center(temperate[0])) == "snow", "and battles there are fought on snow")
+	w.snow_cover = 0.3
+	var white: int = temperate.filter(func(c): return w.snowed(c)).size()
+	_check(white > 0 and white < temperate.size(), "early winter: part of it (%d of %d cells)" % [white, temperate.size()])
+	if near_snow.x >= 0:
+		_check(w.snowed(near_snow), "the snow comes first next to the North's")
+	var desert: Array = []
+	for y in w.height:
+		for x in w.width:
+			if w.climate_at(Vector2i(x, y)) == WorldState.Climate.DESERT:
+				desert.append(Vector2i(x, y))
+	w.snow_cover = 1.0
+	_check(not desert.any(func(c): return w.snowed(c)), "never in the Desert")
+	# The journal and the world's snow, as time passes into winter.
+	var kept := {"time": Game.time_days, "log": Game.log_lines.duplicate(), "world": Game.world, "company": Game.company.duplicate(),
+		"contracts": Game.contracts.duplicate(), "supplies": Game.supplies.duplicate(true)}
+	Game.world = w
+	w.snow_cover = 0.0
+	Game.contracts = []
+	Game.company = [_plain_recruit("farmer")]
+	Game.supplies = Supplies.entries_of("hardtack", 100, 1)
+	Game.time_days = 180.9
+	Game.advance_time(0.2, false)
+	_check(_logged("Winter has come") and w.snow_cover > 0.0, "day 181: the journal says winter has come, and the snow begins")
+	Game.time_days = kept["time"]
+	Game.log_lines = kept["log"]
+	Game.world = kept["world"]
+	Game.company = kept["company"]
+	Game.contracts = kept["contracts"]
+	Game.supplies = kept["supplies"]
+	Game.update_season()
 
 
 ## A recruit with no traits, so the mood moves by the plain numbers.

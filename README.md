@@ -150,6 +150,15 @@ or just open `project.godot` in an installed Godot 4.7.
     and Glory, sell some, or a Farmer, Shepherd or Monk teaches acorn bread). Older ones pay in supplies too: the
     stag (15 fresh meat), the scavengers' bread, the widow's village; bad meat needs salt pork, and throwing it out
     loses it; the stranger at the fire takes the last bread.
+- **Seasons** (step 31, `Seasons`, `docs/seasons.md`): a year of four seasons of **60 days**, from early spring on day 1
+  (summer on day 61, autumn on 121, **winter on 181**, spring again on 241), each in thirds (early, middle, late). The top
+  bar reads "Day 12 · Spring, 06:00"; its tooltip names the part of the season, the year, the days to the next season and
+  what this one does (the time of day's name is there too, to make room). The journal notes each new season. **31a**: in
+  winter the **snow** creeps south over the temperate land from the North's snow, through winter's first third (a ragged
+  line, the cells nearest the snow first), and melts back the other way through spring's; the map draws it with the
+  North's snow art, and a battle fought on a snowed cell is fought on the snow battlefield (Winter-born and Salt-boiler
+  feel it). Spring is a little greener and autumn golden. What the seasons do to the land, food, the march and the
+  world comes in 31b to 31d.
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
@@ -1605,6 +1614,7 @@ scripts/
   data/deal.gd                the negotiation table (step 28c): the keyword labeller, the giver's rules, the replies
   data/supplies.gd            the supplies (step 30a): food, tools and medicine, their kinds, units and spoiling, the
                               markets' stand-in prices, the counters, the drawn icons
+  data/seasons.gd             the seasons (step 31): the calendar from the day, the snow's cover, the tints, the words
   ai/negotiator_ai.gd         the negotiator's AI (step 28d): the model's reader and voice, its checks, its download
   data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
   data/glory.gd               the company's fame: tiers, the Glory each deed wins, what each tier opens
@@ -1866,7 +1876,10 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               carrying (30e: weights, the limit, the slower march, the mule and the cart bought, sold,
                               fed and lost in a retreat, the save, the top bar's and the Company screen's load),
                               living off the land (30f-1: a battle's supplies by faction, a haul in whole entries,
-                              hunting and foraging by terrain and climate, two hunters at most, a night in camp)
+                              hunting and foraging by terrain and climate, two hunters at most, a night in camp),
+                              the supply icons (30g), the seasons (31a: the calendar, thirds, the snow's cover coming
+                              and melting, snowed cells nearest the North first, never the Desert, battles on snow,
+                              the journal's winter)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,
@@ -2257,6 +2270,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   the desertion event
 - `--hungry=N`: with `--new-game`, the company starts N nights hungry and with no food (step 30b; the window shots'
   `company_hungry`)
+- `--day=N`: with `--new-game`, the campaign starts on day N (step 31a; the window shots' `map_snowfall` 187, `map_winter`
+  210, `map_autumn` 130); the warbands and stages are as on day 1 until time passes
 - `--show-tip=NAME`: shows the tooltip of the visible control of that name, as if hovered, in the HUD's own panel
   under it (Godot draws a real tooltip only for a real mouse); the window shots `tip_standing`, `tip_glory`, `tip_stat`
   and `tip_battle` use it for the longest tooltips

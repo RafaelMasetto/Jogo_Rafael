@@ -18,6 +18,8 @@ var world: WorldState
 var hud: WorldHUD
 var camera: Camera2D
 var day_tint: CanvasModulate
+## Step 31a: the snow cover the terrain was last drawn with.
+var _drawn_snow := -1.0
 var terrain_layer: Node2D
 var domain_layer: Node2D
 var town_layer: Node2D
@@ -201,6 +203,9 @@ func _process(delta: float) -> void:
 		_clamp_camera()
 	_update_hover()
 	_update_day_tint()
+	if not is_equal_approx(_drawn_snow, world.snow_cover):  # step 31a: the snow came on (or melted) a day
+		_drawn_snow = world.snow_cover
+		terrain_layer.queue_redraw()
 	hud.update_status()
 	marker_layer.queue_redraw()
 
@@ -783,7 +788,7 @@ func _draw_ready_ground() -> void:
 			var grounds: Array = []
 			for cell in [Vector2i(vx - 1, vy - 1), Vector2i(vx, vy - 1), Vector2i(vx - 1, vy), Vector2i(vx, vy)]:
 				var c := Vector2i(clampi(cell.x, 0, world.width - 1), clampi(cell.y, 0, world.height - 1))
-				grounds.append(WorldArt.ground_kind(world.terrain_at(c), world.climate_at(c)))
+				grounds.append(WorldArt.ground_kind(world.terrain_at(c), world.climate_now(c)))  # step 31a: winter's snow
 			var tile := WorldArt.ground_tile(grounds)
 			if not tile.is_empty():
 				terrain_layer.draw_texture_rect_region(tile["texture"], Rect2(vx * t - half, vy * t - half, t, t), tile["region"])
@@ -800,7 +805,7 @@ func _draw_overlays(terrains: Array, clear: Dictionary) -> void:
 			if world.river.has(c) or clear.has(c) or not terrains.has(world.terrain_at(c)):
 				continue
 			var h := absi(hash(c))
-			var picture := WorldArt.overlay(world.terrain_at(c), world.climate_at(c), h)
+			var picture := WorldArt.overlay(world.terrain_at(c), world.climate_now(c), h)
 			if picture != null:
 				var size := picture.get_size()
 				# A few pixels off the grid, so forests and ranges do not stand in neat rows.
@@ -814,7 +819,7 @@ func _draw_terrain() -> void:
 		for x in world.width:
 			var c := Vector2i(x, y)
 			var variant := (x * 7 + y * 13) % 4
-			terrain_layer.draw_texture_rect(PixelArt.world_tile(world.terrain_at(c), variant, world.climate_at(c)), Rect2(x * t, y * t, t, t), false)
+			terrain_layer.draw_texture_rect(PixelArt.world_tile(world.terrain_at(c), variant, world.climate_now(c)), Rect2(x * t, y * t, t, t), false)
 	_draw_ready_ground()
 	# Settlements and lairs stand in clearings (no trees or rocks on their own cell); a lair also on
 	# a patch of dark trampled earth, so it shows among the trees around it.
@@ -1222,7 +1227,7 @@ func _update_day_tint() -> void:
 		c = dusk.lerp(night, (h - 19.5) / 1.5)
 	elif h >= 18.0:
 		c = day.lerp(dusk, (h - 18.0) / 1.5)
-	day_tint.color = c
+	day_tint.color = c * Seasons.tint(Game.day())  # step 31a: the season's colour
 
 
 # ------------------------------------------------------------------ camera

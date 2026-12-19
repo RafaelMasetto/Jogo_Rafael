@@ -234,6 +234,8 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(text), "the negotiation table (Deal)")
 	for text in Supplies.all_texts():  # step 30a
 		_add(texts, str(text), "supplies (Supplies)")
+	for text in Seasons.all_texts():  # step 31a
+		_add(texts, str(text), "the seasons (Seasons)")
 	for text in Givers.gendered_texts():  # a giver's role and personality: a woman's form too
 		_add(texts, str(text), "contract giver (Givers)")
 		_add(female, str(text), "contract giver (Givers)")

@@ -68,7 +68,7 @@ The **Desert** has no snow: its winter is mild (no heat penalty, foraging still 
 
 ## Parts (a draft)
 
-- **31a. The calendar and the look**: the season from the day, the top bar and its
+- **31a. The calendar and the look** (done 2026-12-19): the season from the day, the top bar and its
   tooltip, the journal's new season, the map's snow over the temperate land in winter (reusing the snow art, coming and
   going gradually) and the tints of spring and autumn, winter battles on the snow battlefield.
 - **31b. The land and food**: foraging and hunting by season, spoiling by season, food prices by season.

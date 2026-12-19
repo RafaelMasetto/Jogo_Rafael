@@ -1097,8 +1097,8 @@ msgid "Gold: %d"
 msgstr "Ouro: %d"
 
 #: scripts/ui/world_hud.gd
-msgid "Day %d, %02d:00 (%s)"
-msgstr "Dia %d, %02d:00 (%s)"
+msgid "Day %d, %02d:00 (%s)."
+msgstr "Dia %d, %02d:00 (%s)."
 
 #: scripts/ui/world_hud.gd
 msgid "Idle"
@@ -14500,3 +14500,76 @@ msgstr "Machado-estrela"
 
 msgid "A throwing axe with points on every side, so whichever way it turns, it bites. From the left hand; two throws a battle."
 msgstr "Um machado de arremesso com pontas para todos os lados, para que morda de qualquer jeito que gire. Da mão esquerda; dois arremessos por batalha."
+
+# Step 31a: the seasons
+msgid "Day %d · %s, %02d:00"
+msgstr "Dia %d · %s, %02d:00"
+
+msgid "Spring"
+msgstr "Primavera"
+
+msgid "Summer"
+msgstr "Verão"
+
+msgid "Autumn"
+msgstr "Outono"
+
+msgid "Winter"
+msgstr "Inverno"
+
+msgid "early spring"
+msgstr "início da primavera"
+
+msgid "mid-spring"
+msgstr "meio da primavera"
+
+msgid "late spring"
+msgstr "fim da primavera"
+
+msgid "early summer"
+msgstr "início do verão"
+
+msgid "midsummer"
+msgstr "pleno verão"
+
+msgid "late summer"
+msgstr "fim do verão"
+
+msgid "early autumn"
+msgstr "início do outono"
+
+msgid "mid-autumn"
+msgstr "meio do outono"
+
+msgid "late autumn"
+msgstr "fim do outono"
+
+msgid "early winter"
+msgstr "início do inverno"
+
+msgid "midwinter"
+msgstr "pleno inverno"
+
+msgid "late winter"
+msgstr "fim do inverno"
+
+msgid "Spring has come: the snow is going, and the roads will be mud for a while."
+msgstr "Chegou a primavera: a neve está indo embora, e as estradas vão virar lama por um tempo."
+
+msgid "Summer has come: long days, short nights, and the Desert at its cruelest."
+msgstr "Chegou o verão: dias longos, noites curtas, e o Deserto no seu pior."
+
+msgid "Autumn has come: the harvest is in, and the woods are full of nuts and fat deer."
+msgstr "Chegou o outono: a colheita foi recolhida, e as matas estão cheias de nozes e cervos gordos."
+
+msgid "Winter has come: the snow is creeping down from the North, and the nights in camp are cold."
+msgstr "Chegou o inverno: a neve vem descendo do Norte, e as noites no acampamento são frias."
+
+msgid "Season: %s (year %d). %s comes in %d days; a season lasts %d days."
+msgstr "Estação: %s (ano %d). %s chega em %d dias; uma estação dura %d dias."
+
+msgid "Winter: snow lies over the land (%d%% of the way south), and battles there are fought on snow."
+msgstr "Inverno: a neve cobre a terra (%d%% do caminho para o sul), e as batalhas ali são travadas na neve."
+
+msgid "The snow is melting from the south (%d%% of the land still white)."
+msgstr "A neve está derretendo a partir do sul (%d%% da terra ainda branca)."

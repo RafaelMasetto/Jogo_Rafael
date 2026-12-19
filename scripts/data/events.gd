@@ -105,7 +105,7 @@ const EVENTS := {
 		],
 	},
 	"road_fresh_tracks": {
-		"place": "road", "cooldown": 25, "needs": {"terrain": ["forest", "hills"]},
+		"place": "road", "cooldown": 25, "needs": {"terrain": ["forest", "hills"], "season": ["spring", "summer", "autumn"]},
 		"title": "Fresh tracks",
 		"text": "Across the path, pressed deep into the mud, the hoofprints of a stag: a big one, and not long gone. A fine supper is somewhere in those trees. Among the prints, half hidden, there is something else: the mark of a boot.",
 		"choices": [
@@ -178,7 +178,7 @@ const EVENTS := {
 	},
 	# ---------------------------------------------------------------- at camp
 	"camp_wolves": {
-		"place": "camp", "cooldown": 30, "needs": {"terrain": ["forest", "hills", "snow"], "far": 4},
+		"place": "camp", "cooldown": 30, "season_weight": {"winter": 2.0}, "needs": {"terrain": ["forest", "hills", "snow"], "far": 4},
 		"title": "Eyes in the dark",
 		"text": "Past midnight the horses start to stamp. At the edge of the firelight there are eyes, green and low, and more of them every time you count. The wolves are thin. Winter has been hard on them too.",
 		"choices": [
@@ -393,7 +393,7 @@ const EVENTS := {
 		],
 	},
 	"camp_harvest_home": {
-		"place": "camp", "cooldown": 30, "once_each": true,
+		"place": "camp", "cooldown": 30, "once_each": true, "needs": {"season": ["summer", "autumn"]},
 		"who": {"background": ["farmer", "shepherd", "miller"], "joined": 20},
 		"title": "Harvest home",
 		"text": "{name} has been quiet for days. Tonight it comes out: a letter from home, three weeks on a pedlar's cart. The grain is standing in the fields and there is no one to bring it in. \"Two weeks,\" says {name}. \"Three at the most. Then I come back. I swear it on my mother.\"",
@@ -995,7 +995,7 @@ const EVENTS := {
 		],
 	},
 	"road_nokk": {
-		"place": "road", "cooldown": 60, "needs": {"region": ["north"], "water": true}, "who": "trait_first:nervous,dimwitted",
+		"place": "road", "cooldown": 60, "needs": {"region": ["north"], "water": true, "season": ["spring", "summer", "autumn"]}, "who": "trait_first:nervous,dimwitted",
 		"title": "The music at the ford",
 		"text": "At the ford there is music: a fiddle, somewhere in the mist on the water, the sweetest tune anyone has ever heard. {name} stops, smiles, and walks into the river. The water is at {name}'s knees, then at {name}'s waist. In the mist, something pale sits on a rock and plays.",
 		"choices": [
@@ -1065,7 +1065,7 @@ const EVENTS := {
 	},
 	# ---------------------------------------------------------------- batch 4: at camp
 	"camp_wild_hunt": {
-		"place": "camp", "cooldown": 9999, "weight": 0.3, "needs": {"region": ["heartlands"]}, "who": "trait_first:brave,reckless",
+		"place": "camp", "cooldown": 9999, "weight": 0.3, "season_weight": {"winter": 2.0}, "needs": {"region": ["heartlands"]}, "who": "trait_first:brave,reckless",
 		"title": "The Wild Hunt",
 		"text": "The wind drops, and then the dogs come: baying in the sky, above the clouds, and horns, and hooves on nothing. The Wild Hunt is riding over the camp. The horses scream. Everyone throws themselves flat, except {name}, who stands up in the firelight and looks up, and up there something looks back.",
 		"choices": [
@@ -1274,7 +1274,7 @@ const EVENTS := {
 	},
 	# ---------------------------------------------------------------- batch 5 (step 30f-2): supplies
 	"road_farmers_cart": {
-		"place": "road", "cooldown": 25, "needs": {"road": true, "village": 6},
+		"place": "road", "cooldown": 25, "needs": {"road": true, "village": 6, "season": ["summer", "autumn"]},
 		"title": "The farmer's cart",
 		"text": "An ox stands in the road with its head down and one forefoot lifted, and behind it a cart heaped with sacks and a crock of butter. The farmer, a broad man with a sunburnt neck, is picking a stone out of the hoof while his daughter holds the lead. They are taking the harvest to {settlement}, and they look at the company's spears the way farmers do.",
 		"choices": [
@@ -1324,7 +1324,7 @@ const EVENTS := {
 		],
 	},
 	"camp_wet_sack": {
-		"place": "camp", "cooldown": 30, "needs": {"supply": {"food": 20}},
+		"place": "camp", "cooldown": 30, "season_weight": {"spring": 1.5, "autumn": 1.5, "winter": 0.5}, "needs": {"supply": {"food": 20}},
 		"title": "The wet sack",
 		"text": "It rained in the night, and the rain found the one place where the canvas had worn through. In the grey morning {name} lifts the food sack and it sags like a drowned dog: the bottom of it sour, swollen and furred green.",
 		"choices": [
@@ -1370,7 +1370,7 @@ const EVENTS := {
 		],
 	},
 	"town_hungry_village": {
-		"place": "town", "cooldown": 40, "needs": {"kinds": ["village"], "supply": {"food": 30}},
+		"place": "town", "cooldown": 40, "season_weight": {"winter": 2.0, "spring": 1.5, "autumn": 0.3}, "needs": {"kinds": ["village"], "supply": {"food": 30}},
 		"title": "Empty bellies",
 		"text": "The harvest in {settlement} failed, and then the tax-men came anyway. Children with big eyes and thin arms watch the company's packs from the doorways. The reeve, a stooped woman with a ring of keys at her belt, comes to meet you with her hands open. \"We can't pay for it,\" she says. \"I'm asking anyway.\"",
 		"choices": [
@@ -1405,7 +1405,8 @@ const EVENTS := {
 ## leagues; it becomes the event's settlement); step 15c: "members" (at least so many in the company), "region"
 ## (the region the company is in: heartlands, north, west, east, south, desert), "visited" (the settlement entered
 ## was visited before this visit), "not_start" (not the settlement the campaign started from); step 30f-2: "supply" ({kind or type: units at least}
-## carried). An event about
+## carried); step 31d: "season" (the seasons it comes in, Seasons.KEYS). An event's "season_weight" ({season: factor})
+## makes it likelier or rarer in a season. An event about
 ## someone ("who" a filter) holds only when someone fits.
 static func holds(id: String, ctx: Dictionary) -> bool:
 	var e: Dictionary = EVENTS.get(id, {})
@@ -1508,6 +1509,10 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 			"village":
 				if village_near(float(want)) == null:
 					return false
+			"season":
+				# Step 31d: only in these seasons (Seasons.KEYS).
+				if not want.has(Seasons.key(Game.day())):
+					return false
 			"supply":
 				# Step 30f-2: {kind or type: at least so many units carried}.
 				if want.keys().any(func(k): return Game.supply_units(str(k)) < int(want[k])):
@@ -1530,6 +1535,12 @@ static func available(place: String, ctx: Dictionary, priority := -1) -> Array:
 		if holds(id, ctx):
 			out.append(id)
 	return out
+
+
+## Step 31d: an event's weight among those that could come, its "weight" times its "season_weight" for today's season.
+static func weight_now(id: String) -> float:
+	var e: Dictionary = EVENTS.get(id, {})
+	return float(e.get("weight", 1.0)) * float(e.get("season_weight", {}).get(Seasons.key(Game.day()), 1.0))
 
 
 ## The places an event can come at ("place": one, or a list).
@@ -2454,7 +2465,7 @@ static func _terrain_near(world: WorldState, cell: Vector2i, kinds: Array) -> bo
 			var t := world.terrain_at(c)
 			if (kinds.has("forest") and t == WorldState.Terrain.FOREST) or (kinds.has("hills") and t == WorldState.Terrain.HILLS) \
 					or (kinds.has("mountains") and t == WorldState.Terrain.MOUNTAIN) \
-					or (kinds.has("snow") and world.climate_at(c) == WorldState.Climate.SNOW):
+					or (kinds.has("snow") and world.climate_now(c) == WorldState.Climate.SNOW):  # step 31d: winter's snow too
 				return true
 	return false
 

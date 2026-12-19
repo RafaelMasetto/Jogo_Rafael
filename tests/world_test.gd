@@ -51,6 +51,7 @@ func _ready() -> void:
 	_test_seasons()  # step 31a
 	_test_seasons_land()  # step 31b
 	_test_seasons_march()  # step 31c
+	_test_seasons_world()  # step 31d
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -737,6 +738,52 @@ func _test_seasons_march() -> void:
 		_check(true, "no river in the North on this map")
 	_check(Seasons.march_line(30).contains("mud") and Seasons.march_line(210).contains("frozen") and Seasons.march_line(121) == "",
 		"the day's tooltip says what the season does to the march")
+
+
+## Step 31d: the world by season: lairs' bands sooner or later by faction, free wolf packs, events' seasons and weights,
+## cold winter nights in camp (not the Winter-born).
+func _test_seasons_world() -> void:
+	_check(Seasons.band_pace("wolves", 200) > 1.0 and Seasons.band_pace("bandits", 200) < 1.0 and Seasons.band_pace("orcs", 200) < 1.0
+		and Seasons.band_pace("undead", 200) > 1.0 and Seasons.band_pace("bandits", 90) > 1.0 and Seasons.band_pace("bandits", 1) == 1.0,
+		"winter: fewer bandits and orcs, more wolves and undead; summer: more of everyone")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	var wolves := {"spring": 0, "winter": 0}
+	for i in 400:
+		if WorldState._free_faction(rng, 10) == "wolves":
+			wolves["spring"] += 1
+		if WorldState._free_faction(rng, 200) == "wolves":
+			wolves["winter"] += 1
+	_check(wolves["winter"] > wolves["spring"] + 40, "free bands: more wolf packs in winter (%s of 400)" % str(wolves))
+	var kept := {"time": Game.time_days, "company": Game.company.duplicate(), "world": Game.world}
+	Game.world = _generate(WorldSettings.from_preset(WorldSettings.PRESET_ORDER[0]), SEEDS[0])
+	var farmer := _plain_recruit("farmer")
+	Game.company = [farmer, _plain_recruit("miller")]
+	Game.time_days = 30.5
+	farmer.joined_day = 1
+	_check(not Events.holds("camp_harvest_home", {}), "the harvest home: not in spring")
+	Game.time_days = 130.5
+	farmer.joined_day = 100
+	_check(Events.holds("camp_harvest_home", {}), "... but in autumn")
+	_check(is_equal_approx(Events.weight_now("camp_wolves"), 1.0), "the wolves at camp: as ever in autumn")
+	Game.time_days = 200.5
+	_check(is_equal_approx(Events.weight_now("camp_wolves"), 2.0) and Events.weight_now("town_hungry_village") > 1.0, "twice as likely in winter, and the hungry village")
+	# A cold night in camp: everyone's mood falls, but not the Winter-born's.
+	var cold := _plain_recruit("farmer")
+	var born := _plain_recruit("farmer")
+	born.traits = ["winter_born"]
+	Game.company = [cold, born]
+	cold.mood = 50
+	born.mood = 50
+	Game._cold_night(200)
+	_check(cold.mood == 50 + Seasons.COLD_NIGHT and born.mood == 50, "a winter night in camp is cold (mood %d), not for the Winter-born" % Seasons.COLD_NIGHT)
+	Game._cold_night(130)
+	_check(cold.mood == 50 + Seasons.COLD_NIGHT, "an autumn night is not")
+	_check(Seasons.tip(200).contains("cold") and Seasons.world_line(130) == "", "the day's tooltip says what the season does on the roads")
+	Game.time_days = kept["time"]
+	Game.company = kept["company"]
+	Game.world = kept["world"]
+	Game.update_season()
 
 
 ## A recruit with no traits, so the mood moves by the plain numbers.

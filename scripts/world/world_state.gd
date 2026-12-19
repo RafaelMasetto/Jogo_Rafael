@@ -520,8 +520,8 @@ func _cell_near(rng: RandomNumberGenerator, center: Vector2i, min_d: int, max_d:
 
 
 ## Who roams without a lair: mostly bandits, sometimes a lone wolf pack.
-static func _free_faction(rng: RandomNumberGenerator) -> String:
-	return "wolves" if rng.randf() < 0.25 else "bandits"
+static func _free_faction(rng: RandomNumberGenerator, day := 1) -> String:
+	return "wolves" if rng.randf() < float(Seasons.FREE_WOLVES[Seasons.season(day)]) else "bandits"  # step 31d: by season
 
 
 ## Warbands of this lair still roaming.
@@ -549,7 +549,8 @@ func update_spawns(time_days: float, rng: RandomNumberGenerator, glory := 0) -> 
 		# Not while the company stands at the door.
 		if Vector2(lair.cell).distance_to(player_pos / TILE) < 6.0:
 			continue
-		lair.next_band_day = time_days + rng.randf_range(Lair.SPAWN_DAYS.x, Lair.SPAWN_DAYS.y)
+		# Step 31d: by the season, some peoples come out more often (wolves in winter) and some less (bandits).
+		lair.next_band_day = time_days + rng.randf_range(Lair.SPAWN_DAYS.x, Lair.SPAWN_DAYS.y) / Seasons.band_pace(lair.faction(), floori(time_days))
 		spawn_party(rng, mini(tier, lair.tier - 1), lair.faction(), lair)
 	if time_days >= next_lair_day:
 		next_lair_day = time_days + rng.randf_range(8.0, 14.0)
@@ -562,7 +563,7 @@ func update_spawns(time_days: float, rng: RandomNumberGenerator, glory := 0) -> 
 	var free := parties.filter(func(p): return p.lair_id < 0 or lair_by_id(p.lair_id) == null).size()
 	if parties.size() >= party_target() and free >= MIN_FREE_PARTIES:
 		return
-	spawn_party(rng, tier, _free_faction(rng))
+	spawn_party(rng, tier, _free_faction(rng, floori(time_days)))
 
 
 ## Step 23a: the campaign's stage (0 early, 1 middle, 2 late) on this day for a company this famous.

@@ -14644,3 +14644,10 @@ msgstr "Inverno do Norte (x%.1f)."
 
 msgid "Frozen river (cross on the ice)"
 msgstr "Rio congelado (cruze sobre o gelo)"
+
+# Step 31d: the world by season
+msgid "The roads: more warbands of every kind are out."
+msgstr "As estradas: há mais bandos de todo tipo por aí."
+
+msgid "The roads: fewer bandits and orcs (they keep to their camps), more wolves and undead; each night in camp is cold (mood %d, not the Winter-born; the inn is warm)."
+msgstr "As estradas: menos bandidos e orcs (ficam nos seus acampamentos), mais lobos e mortos-vivos; cada noite no acampamento é fria (ânimo %d, menos para os Filhos do Inverno; a estalagem é quente)."

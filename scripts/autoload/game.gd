@@ -601,6 +601,7 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		_daily_mood(d)
 		if camping and not at_inn:
 			_mummers_night()
+			_cold_night(d)  # step 31d
 			_live_off_the_land(d)  # step 30f-1
 		_pay_wages(d)
 		_come_back(d)
@@ -667,6 +668,15 @@ func update_season() -> void:
 ## How fast the company heals (step 22b): HERBALIST_HEAL with a Herbalist among them, else 1.
 func healing_pace() -> float:
 	return HERBALIST_HEAL if company.any(func(m): return m.background_id == "herbalist") else 1.0
+
+
+## Step 31d: a winter night in camp is cold: Seasons.COLD_NIGHT mood for everyone but the Winter-born (not at the inn).
+func _cold_night(on_day: int) -> void:
+	if Seasons.season(on_day) != Seasons.Season.WINTER:
+		return
+	for m in company:
+		if not m.has_trait("winter_born"):
+			_mood(m, Seasons.COLD_NIGHT)
 
 
 ## Step 22b: a night at camp with a Mummer lifts everyone who is less than Content (one Mummer is enough).
@@ -864,7 +874,7 @@ func _begin_event(place: String, ctx: Dictionary, urgent := false) -> bool:
 		return false
 	var weights := {}
 	for id in ids:
-		weights[id] = roundi(10.0 * float(Events.EVENTS[id].get("weight", 1.0)))
+		weights[id] = roundi(10.0 * Events.weight_now(id))  # step 31d: by season too
 	return start_event(str(Events._weighted(weights, event_rng)), ctx)
 
 

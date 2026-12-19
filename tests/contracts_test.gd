@@ -543,6 +543,10 @@ func _test_company_people(town: Town) -> void:
 	a.background_id = "farmer"
 	_check(not Events.holds("camp_harvest_home", {}), "a farmer who joined today: not yet")
 	a.joined_day = Game.day() - 20
+	if Seasons.season(Game.day()) == Seasons.Season.SPRING:  # step 31d: the harvest calls in summer and autumn only
+		_check(not Events.holds("camp_harvest_home", {}), "not in spring: the grain is not standing yet")
+		Game.time_days += 120.0
+		a.joined_day = Game.day() - 20
 	_check(Events.holds("camp_harvest_home", {}), "a farmer of twenty days: the harvest can call")
 	Game.start_event("camp_harvest_home")
 	_check(Game.event_now["name"] == a.display_name and Game.event_people["camp_harvest_home"] == [a.display_name],

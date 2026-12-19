@@ -50,6 +50,26 @@ const FORD_SPRING := 2.0
 const SUMMER_HEAT := 1.2
 const NORTH_WINTER := 1.2
 
+## Step 31d, the world by season. How often a lair sends a band out, by faction and season (more than 1: sooner; the
+## owner: fewer bandits and orcs in winter, they keep to their camps; more wolves and undead, hungry packs and long
+## nights; more of everyone in summer). Factions not named go as ever.
+const BANDS := {
+	"bandits": [1.0, 1.25, 1.0, 0.6],
+	"orcs": [1.0, 1.25, 1.0, 0.6],
+	"goblins": [1.0, 1.2, 1.0, 0.8],
+	"wolves": [1.0, 1.1, 1.0, 1.6],
+	"undead": [1.0, 1.1, 1.1, 1.6],
+	"spiders": [1.0, 1.3, 1.0, 0.5],
+	"boars": [1.0, 1.1, 1.2, 0.9],
+	"ants": [1.0, 1.3, 1.0, 0.4],
+}
+## The chance a free band (no lair) is a wolf pack, by season (the rest are bandits).
+const FREE_WOLVES := [0.25, 0.2, 0.25, 0.5]
+## Cold nights: each night in camp in winter, mood COLD_NIGHT for everyone but the Winter-born (the inn is warm).
+const COLD_NIGHT := -1
+## Events' seasons: the keys of an event's "season" condition and "season_weight".
+const KEYS := ["spring", "summer", "autumn", "winter"]
+
 ## The map's colour by season (multiplied into the day's light): spring a little greener, autumn golden, winter cold.
 const TINTS := [Color(0.94, 1.0, 0.92), Color(1, 1, 1), Color(1.0, 0.93, 0.8), Color(0.93, 0.96, 1.0)]
 
@@ -165,6 +185,8 @@ static func tip(day: int) -> String:
 	lines.append(land_line(day))
 	if march_line(day) != "":
 		lines.append(march_line(day))
+	if world_line(day) != "":
+		lines.append(world_line(day))
 	return "\n".join(lines)
 
 
@@ -186,6 +208,26 @@ static func land_line(day: int) -> String:
 		Season.WINTER:
 			parts.append(Loc.t("fresh food keeps twice as long"))
 	return Loc.t("%s: %s.") % [season_name(day), ", ".join(parts)]
+
+
+## Step 31d: how much sooner a faction's lairs send bands out this season.
+static func band_pace(faction: String, day: int) -> float:
+	var row: Array = BANDS.get(faction, [1.0, 1.0, 1.0, 1.0])
+	return float(row[season(day)])
+
+
+static func key(day: int) -> String:
+	return KEYS[season(day)]
+
+
+## Step 31d: the world in the season, in a line ("" when it is as ever).
+static func world_line(day: int) -> String:
+	match season(day):
+		Season.SUMMER:
+			return Loc.t("The roads: more warbands of every kind are out.")
+		Season.WINTER:
+			return Loc.t("The roads: fewer bandits and orcs (they keep to their camps), more wolves and undead; each night in camp is cold (mood %d, not the Winter-born; the inn is warm).") % COLD_NIGHT
+	return ""
 
 
 ## Step 31c: what the season does to the march, in a line ("" when nothing).

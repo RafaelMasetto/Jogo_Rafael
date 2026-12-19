@@ -166,7 +166,13 @@ or just open `project.godot` in an installed Godot 4.7.
   **Desert's summer heat** (x1.2); in **winter** the snowed land travels as snow (x1.3) and the North x1.2 more, and **the
   North's rivers freeze** (drawn frozen only then) and can be crossed anywhere, as snow; at the thaw whoever stands on
   the ice is put on the nearest bank. The map's hover says what the season does to a cell; warbands go by the same
-  costs. The world (warbands by season, events, cold camps) comes in 31d.
+  costs. **31d**: the world by season: a lair sends its bands out sooner or later by its people and the season
+  (`Seasons.BANDS`: in winter bandits and orcs x0.6, spiders x0.5, ants x0.4, wolves and the undead x1.6; in summer
+  everyone a little more); free bands are wolf packs half the time in winter (a quarter otherwise). **Events** take a
+  season: the harvest home in summer and autumn, the farmer's cart in summer and autumn, the stag's tracks and the Nøkk
+  not in winter; and are likelier or rarer by season (the wolves at camp and the Wild Hunt twice as likely in winter,
+  the hungry village in winter and spring, the wet sack in spring and autumn). **Cold nights**: each night in camp in
+  winter, mood -1, not for the Winter-born (the inn is warm). The day's tooltip says what the season does on the roads.
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
@@ -1889,7 +1895,8 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               and melting, snowed cells nearest the North first, never the Desert, battles on snow,
                               the journal's winter; 31b: foraging, hunting, spoiling and food prices by season, nothing
                               from the land in winter or under snow; 31c: mud, high fords, the Desert's heat, winter's
-                              snow, the North's rivers frozen and crossed, the pathfinding refreshed, ashore at the thaw)
+                              snow, the North's rivers frozen and crossed, the pathfinding refreshed, ashore at the thaw;
+                              31d: bands by season, free wolf packs, events' seasons and weights, cold nights)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,

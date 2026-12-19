@@ -157,7 +157,7 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 			total += 1
 			continue
 		var grade := GameData.item_grade(id)
-		if grade != "":  # step 33a: weapons by their grade (MARKET_GRADES); armor still by its price, until 33e
+		if grade != "":  # step 33a: weapons by their grade (MARKET_GRADES); 33e: armor, shields and accessories too
 			var gw := int(MARKET_GRADES.get(kind, MARKET_GRADES["town"]).get(grade, 0))
 			if gw > 0:
 				catalog.append(id)

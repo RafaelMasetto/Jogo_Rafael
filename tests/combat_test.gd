@@ -145,6 +145,15 @@ func _test_line_of_sight() -> void:
 	_check(b.reaches(archer, target.cell, archer.cell), "a bow reaches a target 3 tiles away with a clear path")
 	var base := b.hit_chance(archer, target, archer.cell)
 	_check(base == 70 - 10 + 0, "base bow chance (no extra distance or cover): %d" % base)
+	# Step 33e: a closed helmet costs the shot 10, a great helm (Masterwork, a better visor) 5; an open one nothing.
+	var worn_head := archer.data.gear("head")
+	archer.data.set_gear("head", "closed_helmet")
+	_check(b.hit_chance(archer, target, archer.cell) == base - 10, "a closed helmet costs the shot 10")
+	archer.data.set_gear("head", "great_helm")
+	_check(b.hit_chance(archer, target, archer.cell) == base - 5, "a great helm costs it 5")
+	archer.data.set_gear("head", "kettle_hat")
+	_check(b.hit_chance(archer, target, archer.cell) == base, "an open helmet costs nothing")
+	archer.data.set_gear("head", worn_head)
 	var blocker := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 3))
 	_check(b.reaches(archer, target.cell, archer.cell), "people in the way do not block the arrow")
 	_check(b.hit_chance(archer, target, archer.cell) == base - GameData.COVER_PENALTY, "people in the way take off 10%")
@@ -299,7 +308,7 @@ func _test_shields() -> void:
 	_check(Game.equip_from_stash(m, Game.stash.find("sword")) and Game.equip_from_stash(m, Game.stash.find("wooden_shield")) and m.gear("left_hand") == "wooden_shield",
 		"back to the sword, the shield comes back")
 	_check(Game.unequip_to_stash(m, "left_hand") and not m.has_shield() and Game.stash.has("wooden_shield"), "remove the shield")
-	_check(GameData.item_summary("wooden_shield").begins_with("defense +10") and GameData.item_summary("greatsword").contains("two-handed, fatigue 14;"),
+	_check(GameData.item_summary("wooden_shield").begins_with("round shield (Common), defense +10") and GameData.item_summary("greatsword").contains("two-handed, fatigue 14;"),
 		"summary of the shield and of the two-handed weapon")
 
 	# In battle: shield, shield wall and the war axe that splits shields.
@@ -493,7 +502,7 @@ func _test_skills() -> void:
 	heavy.traits = []  # no Quick or Slow
 	heavy.skills.append("broad_back")
 	heavy.set_gear("chest", "plate_armor")  # (chainmail is medium since 20a-3)
-	_check(heavy.fatigue_penalty() == heavy.gear_fatigue() - 11, "broad back: plate (22) takes only 11 off the fatigue pool")
+	_check(heavy.fatigue_penalty() == heavy.gear_fatigue() - 12, "broad back: plate (24) takes only 12 off the fatigue pool")
 	heavy.skills = ["second_skin"]
 	heavy.set_gear("chest", "chainmail")
 	_check(heavy.fatigue_penalty() == heavy.gear_fatigue() - 4, "second skin: chainmail (12) takes a third less (20a-3)")
@@ -2082,7 +2091,7 @@ func _test_armor_wears() -> void:
 	Game.stash_add("chainmail")
 	Game.stash_add("chainmail", 5)
 	_check([0, 1, 2].map(func(i): return Game.stash_entry_wear(i)) == [0, 5, 10], "a whole copy first, then the least worn")
-	_check(Game.smith_cost() == roundi(230 * Game.SMITH_SHARE * 15 / 84.0), "the smith asks by the points lost (%d)" % Game.smith_cost())
+	_check(Game.smith_cost() == roundi(280 * Game.SMITH_SHARE * 15 / 84.0), "the smith asks by the points lost (%d)" % Game.smith_cost())
 	_check(Game.take_stash_wear(2) == 10, "a copy taken out takes its wear")
 	Game.stash.remove_at(2)
 	Game.stash.remove_at(1)

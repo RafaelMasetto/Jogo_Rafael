@@ -222,6 +222,8 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(entry[2]), "armor condition (GameData.ARMOR_CONDITIONS)")  # step 33b-1
 	for grade in GameData.GRADE_NAMES:
 		_add(texts, str(GameData.GRADE_NAMES[grade]), "grade (GameData.GRADE_NAMES)")  # step 33a
+	for kind in GameData.ARMOR_KIND_NAMES:
+		_add(texts, str(GameData.ARMOR_KIND_NAMES[kind]), "armor kind (GameData.ARMOR_KIND_NAMES)")  # step 33e
 	for entry in Glory.TIERS:
 		_add(texts, str(entry[1]), "Glory tier (Glory.TIERS)")
 	for entry in Mood.LEVELS:

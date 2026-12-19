@@ -205,7 +205,7 @@ func _test_gear() -> void:
 	_check(not Game.unequip_to_stash(m, "head"), "does not remove what is not worn")
 	Game.stash.append("plate_armor")
 	_check(Game.equip_from_stash(m, Game.stash.find("plate_armor")) and m.gear("chest") == "plate_armor", "put on plate armor")
-	_check(m.total_armor() == 165 and m.gear_fatigue() == 33, "plate: armor 165, fatigue 33 (broadsword 5, plate 22, shield 6)")
+	_check(m.total_armor() == 165 and m.gear_fatigue() == 35, "plate: armor 165, fatigue 35 (broadsword 5, plate 24, shield 6)")
 	_check(not Game.equip_from_stash(m, 99), "an invalid index does not equip")
 
 	var rng := RandomNumberGenerator.new()
@@ -213,8 +213,8 @@ func _test_gear() -> void:
 	var bandit := Combatant.create("raider", rng, true)
 	bandit.set_gear("right_hand", "axe")  # whichever of the raider's weapons it rolled
 	bandit.upgrade_gear(rng, 1.0)
-	_check(bandit.gear("right_hand") == "horsemans_axe" and bandit.gear("chest") == "chainmail" and bandit.gear("head") == "helmet",
-		"a strong warband upgrades its gear")
+	_check(bandit.gear("right_hand") == "horsemans_axe" and bandit.gear("chest") == "boiled_jack" and bandit.gear("head") == "helmet",
+		"a strong warband upgrades its gear (33e: the leather cuirass up its own path, to the boiled jack)")
 	_test_slots()
 	_test_bag()
 	_test_quivers()
@@ -418,7 +418,7 @@ func _test_bag() -> void:
 
 ## The seven slots (step 8a): the tables, the bodies that have them and the saves that carry them.
 func _test_slots() -> void:
-	_check(GameData.GEAR_SLOTS.size() == 8 and GameData.GEAR_SLOTS.all(func(s): return GameData.SLOT_NAMES.has(s)), "eight slots (23h-1: the usable item), each with a name")
+	_check(GameData.GEAR_SLOTS.size() == 9 and GameData.GEAR_SLOTS.all(func(s): return GameData.SLOT_NAMES.has(s)), "nine slots (23h-1: the usable item; 33e: the hands), each with a name")
 	_check(GameData.BODY_TYPES["humanoid"] == GameData.GEAR_SLOTS, "a humanoid has all eight")
 	for id in GameData.ARMORS:
 		_check(GameData.GEAR_SLOTS.has(GameData.item_slot(id)) and GameData.item_slot(id) != "right_hand", "%s goes in a known slot" % id)
@@ -467,7 +467,7 @@ func _test_slots() -> void:
 	# A centaur has no legs or feet; a beast changes nothing but keeps its fangs.
 	var centaur := Combatant.create("spearman", rng, false, "centaur")
 	_check(centaur.body_type() == "centaur" and not centaur.has_slot("legs") and not centaur.has_slot("feet")
-		and centaur.has_slot("accessory") and centaur.has_slot("usable") and centaur.gear_slots().size() == 6, "a centaur has six slots (23h-1: the usable item)")
+		and centaur.has_slot("accessory") and centaur.has_slot("usable") and centaur.gear_slots().size() == 7, "a centaur has seven slots (23h-1: the usable item; 33e: the hands)")
 	_check(centaur.can_equip("chainmail") and centaur.unequip("legs") == "", "a centaur wears a chest piece, has no legs to undress")
 	var wolf := Combatant.create("wolf", rng, true)
 	_check(wolf.body_type() == "beast" and wolf.gear_slots().is_empty() and GameData.is_natural(wolf.gear("right_hand")), "a wolf keeps its fangs and has no slots")
@@ -568,7 +568,7 @@ func _test_accessories() -> void:
 			"%s: an accessory with %s" % [id, bonuses[id]])
 		var tex := PixelArt.item_texture(id)
 		_check(tex != null and tex.get_width() > 0 and tex.get_image().get_used_rect().size.x > 4, "icon for %s" % id)
-	_check(GameData.item_summary("bronze_medallion") == "Resolve +15, Initiative +5", "the summary lists the bonus (%s)" % GameData.item_summary("bronze_medallion"))
+	_check(GameData.item_summary("bronze_medallion") == "medallion (Professional), Resolve +15, Initiative +5", "the summary lists the bonus (%s)" % GameData.item_summary("bronze_medallion"))
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 33
@@ -2285,14 +2285,14 @@ func _test_gear_fatigue() -> void:
 	m.set_gear("chest", "plate_armor")
 	m.set_gear("head", "closed_helmet")
 	m.set_gear("legs", "mail_chausses")
-	_check(m.gear_fatigue() == 14 + 22 + 6 + 8 and m.max_fatigue() == maxi(GameData.MIN_FATIGUE_POOL, m.endurance - 50),
-		"plate, closed helmet, chausses and a greatsword take 50 off the pool")
+	_check(m.gear_fatigue() == 14 + 24 + 6 + 8 and m.max_fatigue() == maxi(GameData.MIN_FATIGUE_POOL, m.endurance - 52),
+		"plate (33e: 24), closed helmet, chausses and a greatsword take 52 off the pool")
 	_check(m.current_initiative() == init, "the heaviest gear takes nothing off Initiative")
 	m.endurance = 60
 	_check(m.max_fatigue() == GameData.MIN_FATIGUE_POOL, "the pool never goes below %d" % GameData.MIN_FATIGUE_POOL)
 	m.endurance = 100
 	m.skills = ["broad_back"]
-	_check(m.fatigue_penalty() == 50 - 11 and m.max_fatigue() == 100 - 39, "Broad back halves the plate's share (22 -> 11)")
+	_check(m.fatigue_penalty() == 52 - 12 and m.max_fatigue() == 100 - 40, "Broad back halves the plate's share (24 -> 12)")
 
 	# Flight: the winged fly in leather (fatigue 6), not in chainmail.
 	var bird := Combatant.create_recruit("hunter", rng, "winged")
@@ -2307,7 +2307,7 @@ func _test_gear_fatigue() -> void:
 		and GameData.item_summary("wooden_shield").contains("fatigue 6"), "armor, weapons and shields show their fatigue")
 	_check(not GameData.item_summary("bite").contains("fatigue"), "a bite shows none")
 	var tip := CompanyScreen.endurance_tip(m)
-	_check(tip.contains(str(m.max_fatigue())) and tip.contains("39") and tip.contains("Broad back"),
+	_check(tip.contains(str(m.max_fatigue())) and tip.contains("40") and tip.contains("Broad back"),
 		"the tooltip gives the pool, what the gear takes and Broad back's share")
 
 	# The oldest saves still get their Initiative back by the old weights (version 1: no body armor or helmet saved).

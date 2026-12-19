@@ -28,10 +28,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/weapons_prompts.md`, sheets D to H: the blades, the axes, maces and flails, the spears and polearms,
   the thrown weapons, the eleven named): **all painted and cut** (2026-12-19, with sheets B and C: 68 weapons now hold their own
   `"picture"`, see *Done*); sheet G has seven (the plain javelin and throwing axe added). **33g is drafted** (`docs/warbands_by_step.md`, six warbands per people,
-  with the owner's answers of 2026-12-19). **Next in code: 33e**, armor, shields and accessories on their paths (to
-  settle with the owner first: the draft paths in step 33), then 33f, then 33g. **33e is settled with the owner**
-  (2026-12-19, `docs/armor_paths.md`): ready to build, with a new hands slot. **Step 34 is planned**: a fog of war in
-  battle (to design with the owner).
+  with the owner's answers of 2026-12-19). **33e is done** (save version 56, `docs/armor_paths.md`): armor, shields and
+  accessories on their paths, the hands slot with five gloves, the heavy path's fatigue, closed helmets' -10 to shots and
+  throws, the markets by grade. **Worth a look in play**: the cheaper heavy armor (the coat of plates 200, the plate cuirass
+  400) at its new fatigue; the gloves on the Company screen. **Next in code: 33f**, the ~38 new pieces that fill the paths'
+  gaps (list in `docs/armor_paths.md`), their art borrowed first, then the gloves' paper-doll layer; then 33g. **Step 34
+  is planned**: a fog of war in battle (to design with the owner).
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -332,6 +334,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33e: armor, shields and accessories on their paths, and the hands** (2026-12-19, the owner's design in
+  `docs/armor_paths.md`; **save version 56**). `GameData.ARMOR_PATHS`: light, medium and heavy body armor, open and closed
+  helmets, hands, legs, feet, the buckler, round, heater and tower shields, the amulet, ring and medallion, each through the
+  five grades (gaps left for 33f); `item_grade`, `next_on_path` and the tooltip work for every piece (a people's own by its
+  ladder), the summary names the kind and grade ("closed helmet (Quality), head armor 45..."), the late flag goes with
+  Masterwork (the boiled leather jack and the heater shield are Professional now). Prices into the bands (leather cuirass
+  120, chainmail 280, coat of plates 200, plate cuirass 400, Knight's plate 750, closed helmet 190, mail chausses 260, plate
+  greaves 480, sabatons 450 and 26 armor, heater 400, bone amulet 90, iron torc and gilded ring 460). **The heavy path keeps
+  its armor and costs more fatigue** (the owner: coat of plates 20, plate cuirass 24, Knight's plate 28, the Iron Saint 26).
+  **Closed helmets** (`"closed"`, the peoples' too) cost -10 to hit with every shot and throw, -5 for a Masterwork or Named
+  one (`GameData.helm_ranged_hit`, in the hit chance and its breakdown); their sight comes with step 34's fog of war.
+  **The hands** (the owner: forgotten in the first armor design): a slot of their own for people and centaurs, after the
+  feet, counted with the body's layer and worn after the legs and feet; five gloves, leather gloves, riveted gloves, mail
+  mittens, plate gauntlets and a Named pair, The Saint's Hands, with its story; drawn as icons (`PixelArt.glove_image`)
+  until 33f's art, not yet on the figures; loot, chiefs' named pieces and the kits may hold them. `UPGRADES` climb the
+  armor paths, never across them. The markets stock armor by grade (`Town.MARKET_GRADES`, as the weapons), accessories now
+  and then. Portuguese for every new text and kind. Tests: factions (every path, each grade a step and in its band, the
+  heavy fatigue, closed helmets, the hands slot counted and saved, a village sells Common only), combat (a closed helmet
+  and a great helm on a bow shot); the eight suites pass.
 - **Step 33d: the weapons' own pictures** (2026-12-19, no new save version). The owner painted Gemini weapon sheets B to H
   (`art_source/gemini/weapons_prompts.md`); Claude cut them (`tools/cut_weapon_sheet.gd`, the commands written under each
   sheet) into 68 pictures in `assets/units/weapons/`: the seven named weapons of 23c (B), the seven mauls, man-made and orc
@@ -3466,8 +3487,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       (recoloured) until painted, their clips borrowed from the nearest way of fighting; `UPGRADES` along the paths~~ Done (see *Done*);
     - ~~**33d.** Their pictures: Gemini weapon sheets (`art_source/gemini/weapons_prompts.md`, sheet D on), for the owner to
       paint~~ Done (see *Done*, 2026-12-19);
-    - **33e.** Armor, shields and accessories: their paths settled with the owner, the grade on each, the existing ones
-      sorted and priced, the markets by grade (as 33a). **Drafted** in `docs/armor_paths.md` (2026-12-19: three body
+    - ~~**33e.** Armor, shields and accessories: their paths settled with the owner, the grade on each, the existing ones
+      sorted and priced, the markets by grade (as 33a).~~ Done (see *Done*). **Drafted** in `docs/armor_paths.md` (2026-12-19: three body
       weights, open and closed helmets, legs, feet, four shield kinds, three accessory kinds), **settled with the owner the
       same day**: a **hands slot** for gloves and gauntlets (a new save field), the heavy path keeps its armor and costs
       more fatigue, closed helmets cost ranged accuracy (and vision range, with step 34's fog of war), every new piece

@@ -478,17 +478,17 @@ or just open `project.godot` in an installed Godot 4.7.
   (never anyone's basic trousers or boots), and accessories. Medium and strong warbands sometimes show up with better gear,
   leggings and boots included (and leave it behind).
 - **Market**: the stock changes every 3 days. It buys whatever you sell for half the price, except the basic
-  trousers and boots (*Not wanted*). Weapons are stocked by their grade (`Town.MARKET_GRADES`, below): villages sell
-  Common ones only, towns Common to Professional, cities and castles favour Quality and Professional; armor still by
-  its price.
+  trousers and boots (*Not wanted*). Weapons, armor and shields are stocked by their grade (`Town.MARKET_GRADES`,
+  below; armor since step 33e): villages sell Common ones only, towns Common to Professional, cities and castles favour
+  Quality and Professional; accessories now and then in towns, cities and castles.
 - **Weapon grades** (step 33a, `GameData.GRADES`): every weapon has one of five grades, **Common, Quality,
   Professional, Masterwork, Named**, each a clear step up. A weapon people make sits on a **path** (`GameData.WEAPON_PATHS`,
   one hand and two hands for each type; thrown weapons three grades), at its grade; the peoples' own weapons take theirs
   from their place on their own ladder (Common to Masterwork); the named pieces are Named. The summary names the grade
   ("sword (Professional)"), and the tooltip says which of the five it is, where it is sold and the next weapon up its
   path. Prices sit in bands: Common up to 90, Quality 110 to 200, Professional 250 to 400, Masterwork 450 to 750, Named
-  1100 and up. The paths still have gaps, filled by step 33's new weapons (`docs/todo.md`); armor, shields and accessories
-  get their grades later in the step.
+  1100 and up. Every path is full since 33c; armor, shields and accessories have theirs since 33e (*Armor, shields and
+  accessories on paths*, below).
 - **Supplies** (step 30a, `Supplies`, `docs/supplies.md`): the company carries **food**, **tools** and **medicine**,
   counted in units (a unit of food feeds one person for a day), as things in the stash: a sack of grain (30 food,
   spoils in 40 days), bread and cheese (10, 5 days), salt pork and dried fish (20, 60 days), hardtack (25, 120 days),
@@ -571,13 +571,14 @@ Common up to 90, Quality 170 (war spear 190, war axe and war maul 200, war hamme
 kept), Masterwork 620 (the old ones kept), Named 1100 to 1300. The new weapons borrow pictures, tinted by grade (iron,
 plain, steel, fine, gilded), until painted; the figures swing their type's clip (two-handed flails the war axe's).
 
-**The late game's gear** (step 23b, `"late"` on the item): the masterwork weapons above and the pieces marked *late* in the
-armor table. Markets sell it only in **cities and castles from Hard times on**, in **towns too in Dark times**, never in
+**The late game's gear** (step 23b, `"late"` on the item): the Masterwork weapons above and the Masterwork armor, shields
+and accessories (step 33e: the late flag goes with the grade, so the boiled leather jack and the heater shield are
+Professional, no longer late). Markets sell it only in **cities and castles from Hard times on**, in **towns too in Dark times**, never in
 villages (`Town.late_gear_sold`), and more often in Dark times. Enemies wear it only in the **deadly and legendary
 warbands**: the gear upgrades (`GameData.UPGRADES`) go one step further (broadsword → knight's sword, war spear → partisan,
 war axe → Dane axe, longbow → war bow, crossbow → arbalest, hammer → morning star, dagger → rondel dagger, war maul → knight's maul (and the mallet → war maul before it),
 plate cuirass → knight's plate, closed helmet → great helm, mail chausses → plate greaves,
-hobnailed boots → sabatons, reinforced shield → heater shield), but only at an upgrade chance of 75% or more
+hobnailed boots → sabatons, mail mittens → plate gauntlets; 33e: armor climbs only its own path), but only at an upgrade chance of 75% or more
 (`Combatant.LATE_UPGRADE_MIN`), and a legendary warband's gear may take two steps. The item's tooltip says where it is
 found. The pictures are borrowed until they have their own: the common weapon in bright steel (`"art_tint": "fine"`), the
 armor recoloured as plate; the heater and the tower shield are drawn in code (`Paperdoll._heater_or_tower_image`).
@@ -642,7 +643,7 @@ of its price at least, the rest by what it has left), and **loot comes worn** (2
 hide and the skills' points come back whole for every battle.
 
 **Head hits and damage kinds** (step 20b). Armor has **two layers**: the **head** (the helmet's points) and the **body**
-(everything else: body armor, legs, feet, a beast's hide, the skills' and traits' points). A hit lands on the **head 20%**
+(everything else: body armor, legs, feet, hands (step 33e), a beast's hide, the skills' and traits' points). A hit lands on the **head 20%**
 of the time in melee and **15%** for a shot (`GameData.HEAD_HIT_MELEE`, `HEAD_HIT_RANGED`), **40%** for the Headsman's cut
 (its `"head_hit"`); beasts and the cargo wagon have no head to hit. A head hit does **a quarter more** (`HEAD_DAMAGE`) and
 meets the helmet alone: with no helmet, or the helmet gone, it lands whole, while the body's layer still holds. "Head!"
@@ -660,42 +661,37 @@ misses a shield's bearer wears the shield 1 (2 behind a Shield Wall). A **weapon
 rule). They mend like armor (3 points of mending a day on the road, 8 in camp, the smith), the gear rows say "durability 23 of 60" with a tooltip
 on what wears it, loot comes worn and a worn one sells for less (`GameData.item_points`, `Combatant.wear_gear`).
 
-| Armor, helmet, shield, legs or feet | Armor (step 33b-1: three times) | Defense / ranged | Fatigue | Price |
-|---|---|---|---|---|
-| Thick tunic (light, step 20a-3) | 9 | — | 0 | 15 |
-| Padded gambeson | 18 | — | 2 | 40 |
-| Leather cuirass | 36 | — | 6 | 100 |
-| Scale coat (medium, step 20a-3) | 60 | — | 9 | 160 |
-| Chainmail (medium) | 84 | — | 12 | 230 |
-| Coat of plates (heavy, step 20a-3) | 120 | — | 16 | 340 |
-| Plate cuirass | 165 | — | 22 | 480 |
-| Boiled leather jack (light, late) | 54 | — | 7 | 320 |
-| Riveted mail (medium, late) | 108 | — | 13 | 540 |
-| Knight's plate (heavy, late) | 210 | — | 26 | 900 |
-| Hood | 6 | — | 0 | 10 |
-| Iron helmet | 24 | — | 3 | 80 |
-| Closed helmet | 45 | — | 6 | 220 |
-| Kettle hat (step 23b) | 33 | — | 4 | 150 |
-| Great helm (late) | 66 | — | 9 | 460 |
-| Buckler (Shield bash, no wall) | — | +5 / +5 | 3 | 50 |
-| Wooden shield | — | +10 / +10 | 6 | 60 |
-| Reinforced shield | — | +15 / +20 | 12 | 250 |
-| Heater shield (late; durability 60) | — | +17 / +18 | 9 | 420 |
-| Tower shield (late; durability 80) | — | +20 / +32 | 18 | 520 |
-| Basic trousers and boots (each people's) | 0 | — | 0 | — |
-| Leather leggings | 15 | — | 2 | 70 |
-| Mail chausses | 30 | — | 8 | 200 |
-| Hobnailed boots | 12 | — | 3 | 60 |
-| Plate greaves (late) | 48 | — | 12 | 420 |
-| Sabatons (late) | 24 | — | 6 | 260 |
+**Armor, shields and accessories on paths** (step 33e, `GameData.ARMOR_PATHS`, `docs/armor_paths.md`): the weapons' five
+grades and price bands for everything worn, a path for each kind, each grade a clear step up (more armor, defense or
+bonus). Body armor by weight: the next grade of a weight always beats the one below, and the **heavy path costs more
+fatigue** (the owner: it keeps its armor and is more tiring to wear). **Closed helmets** (`"closed"`) give more armor but
+cost their wearer **-10 to hit with every shot and throw** (-5 for a Masterwork or Named one: a better visor;
+`GameData.helm_ranged_hit`; the hit chance's breakdown says so); their cost in sight comes with step 34's fog of war.
+**Gloves and gauntlets** have a slot of their own (**Hands**, step 33e, save version 56), their armor counted with the
+body's as the legs' and feet's is, worn down after the legs and feet; drawn as an icon until 33f's art, not yet on the
+figures. The thick tunic and the hood stay below Common, as clothes, with the basic trousers and boots (no grade). The
+gaps are 33f's new pieces. Each piece is in the table as name (armor or defense / ranged, fatigue; price):
 
-| Accessory | Bonus | Price |
-|---|---|---|
-| Bone amulet | Resolve +10 | 140 |
-| Silver ring | Initiative +10 | 160 |
-| Bronze medallion | Resolve +15, Initiative +5 | 280 |
-| Iron torc (late) | Resolve +22 | 420 |
-| Gilded ring (late) | Initiative +15, Resolve +5 | 440 |
+| Path | Common | Quality | Professional | Masterwork | Named |
+|---|---|---|---|---|---|
+| Light body armor | Padded gambeson (18, fatigue 2; 40) | Leather cuirass (36, fatigue 6; 120) | Boiled leather jack (54, fatigue 7; 320) | *to make (33f)* | *to make (33f)* |
+| Medium body armor | *to make (33f)* | Scale coat (60, fatigue 9; 160) | Chainmail (84, fatigue 12; 280) | Riveted mail (108, fatigue 13; 540) | The Gilded Hauberk (132, fatigue 11; 1300) |
+| Heavy body armor | *to make (33f)* | Coat of plates (120, fatigue 20; 200) | Plate cuirass (165, fatigue 24; 400) | Knight's plate (210, fatigue 28; 750) | The Iron Saint (246, fatigue 26; 1500) |
+| Open helmet | Iron helmet (24, fatigue 3; 80) | Kettle hat (33, fatigue 4; 150) | *to make (33f)* | *to make (33f)* | *to make (33f)* |
+| Closed helmet (-10 to hit with shots and throws, -5 Masterwork and Named) | *to make (33f)* | Closed helmet (45, fatigue 6; 190) | *to make (33f)* | Great helm (66, fatigue 9; 460) | *to make (33f)* |
+| Hands (gloves, step 33e) | Leather gloves (9, fatigue 1; 45) | Riveted gloves (13, fatigue 2; 130) | Mail mittens (17, fatigue 3; 280) | Plate gauntlets (22, fatigue 4; 480) | The Saint's Hands (28, fatigue 3; 1100) |
+| Legs | Leather leggings (15, fatigue 2; 70) | *to make (33f)* | Mail chausses (30, fatigue 8; 260) | Plate greaves (48, fatigue 12; 480) | *to make (33f)* |
+| Feet | Hobnailed boots (12, fatigue 3; 60) | *to make (33f)* | *to make (33f)* | Sabatons (26, fatigue 6; 450) | *to make (33f)* |
+| Buckler (Shield bash, no wall) | Buckler (+5 / +5, fatigue 3; 50) | *to make (33f)* | *to make (33f)* | *to make (33f)* | *to make (33f)* |
+| Round shield | Wooden shield (+10 / +10, fatigue 6; 60) | *to make (33f)* | Reinforced shield (+15 / +20, fatigue 12; 250) | *to make (33f)* | *to make (33f)* |
+| Heater | *to make (33f)* | *to make (33f)* | Heater shield (+17 / +18, fatigue 9; 400) | *to make (33f)* | *to make (33f)* |
+| Tower shield | *to make (33f)* | *to make (33f)* | *to make (33f)* | Tower shield (+20 / +32, fatigue 18; 520) | The Doorward (+22 / +34, fatigue 15; 1300) |
+| Amulet | Bone amulet (Resolve +10; 90) | *to make (33f)* | *to make (33f)* | Iron torc (Resolve +22; 460) | *to make (33f)* |
+| Ring | *to make (33f)* | Silver ring (Initiative +10; 160) | *to make (33f)* | Gilded ring (Initiative +15, Resolve +5; 460) | Ring of the Drowned Queen (Initiative +20, Resolve +5; 1100) |
+| Medallion | *to make (33f)* | *to make (33f)* | Bronze medallion (Resolve +15, Initiative +5; 280) | *to make (33f)* | *to make (33f)* |
+
+The peoples' own armor, helmets and shields keep their four grades by their ladder (Common to Masterwork), their named
+pieces Named (the Crown-helm of Hrafn, the Tusk of the First Chief). A Named piece is never sold.
 
 #### Skills
 
@@ -1909,7 +1905,9 @@ tests/factions_test.tscn      automated test of the enemy factions and lairs (wa
                               netters, snarers, poisoners and pole-hands, a trick in every gang; 23h-6: every undead
                               weapon line's four grades, the javelineers, wardens, huscarls and reavers; 33a: every
                               weapon's grade and path, the price bands, the grade in the summary and tooltip, the
-                              markets by grade)
+                              markets by grade; 33e: every armor, shield and accessory path, each grade a step up and
+                              in its band, the heavy path's fatigue, the closed helmets' cost to shooting, the hands
+                              slot worn, counted and saved, a village's market Common only)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders) and of the
                               glossary (every term's tip, the stats' names, the hoverable terms, in both languages)
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time

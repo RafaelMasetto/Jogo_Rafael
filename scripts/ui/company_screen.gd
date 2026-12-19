@@ -360,8 +360,8 @@ func _build_gear(m: Combatant) -> Control:
 		row.add_child(_item_icon(id, 24))
 		var slot_label := UIStyle.label(GameData.slot_name(slot), 13, EMPTY_SLOT_COLOR if empty else UIStyle.MUTED)
 		slot_label.custom_minimum_size.x = 92
-		if slot == "usable":  # step 23h-1: a new slot, explained
-			slot_label.tooltip_text = Glossary.tip("usable")
+		if slot == "usable" or slot == "hands":  # step 23h-1 (33e: the hands): a new slot, explained
+			slot_label.tooltip_text = Glossary.tip(slot)
 			slot_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(slot_label)
 		var summary := GameData.item_summary(id)

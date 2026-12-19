@@ -1382,6 +1382,9 @@ static func item_texture(id: String) -> Texture2D:
 		# Without its icon (step 8d; Pixel Engine drew the three of 2026-12-13): a small drawn picture.
 		_cache[key] = ImageTexture.create_from_image(accessory_image(str(GameData.item(id).get("look", ""))))
 		return _cache[key]
+	if GameData.item_slot(id) == "hands":  # step 33e: gloves and gauntlets, drawn until 33f's art
+		_cache[key] = ImageTexture.create_from_image(glove_image(str(GameData.item(id).get("look", ""))))
+		return _cache[key]
 	if GameData.item_slot(id) == "usable":  # step 23h-2: a quiver or a bolt case, drawn until it has art
 		_cache[key] = ImageTexture.create_from_image(quiver_image(str(GameData.item(id).get("look", "")), int(GameData.item(id).get("shots", 0)) > 12))
 		return _cache[key]
@@ -1419,6 +1422,58 @@ static func item_texture(id: String) -> Texture2D:
 	var tex := ImageTexture.create_from_image(img.get_region(region))
 	_cache[key] = tex
 	return tex
+
+
+## Step 33e: a glove's icon until it has art, 13x13, a right glove seen from the back, fingers up, thumb on the left:
+## "leather" (brown), "riveted" (brown with iron studs), "mail" (grey rings), "plate" (bright steel plates) or "gilded"
+## (steel with gold). Dark outline, lit from the upper left, like the accessories.
+static func glove_image(look: String) -> Image:
+	var img := Image.create(13, 13, false, Image.FORMAT_RGBA8)
+	var outline := Color("1c1512")
+	var base: Color = {"leather": Color("7a5232"), "riveted": Color("6e4a2c"), "mail": Color("8e9098"),
+		"plate": Color("c4c8d0"), "gilded": Color("c8ccd4")}.get(look, Color("7a5232"))
+	var shade := base.darkened(0.3)
+	# The hand: four fingers (columns 4-10, rows 1-6), the back of the hand (rows 6-9), the cuff (rows 9-12), the thumb
+	# (columns 1-3, rows 5-8).
+	var fill := {}
+	for x in range(4, 11):
+		for y in range(1, 7):
+			if x % 2 == 0 or y >= 3:  # the gaps between the fingers' tips
+				fill[Vector2i(x, y)] = true
+	for x in range(4, 11):
+		for y in range(6, 10):
+			fill[Vector2i(x, y)] = true
+	for x in range(3, 12):
+		for y in range(9, 12):
+			fill[Vector2i(x, y)] = true
+	for x in range(1, 4):
+		for y in range(5, 9):
+			if not (x == 1 and y == 8):
+				fill[Vector2i(x, y)] = true
+	for p in fill:
+		var lit: bool = p.x + p.y < 12
+		var c: Color = base if lit else shade
+		match look:
+			"riveted":
+				if p.y in [7, 8] and p.x in [5, 7, 9]:
+					c = Color("b8bcc4")  # the studs
+			"mail":
+				if (p.x + p.y) % 2 == 0 and p.y < 9:
+					c = c.darkened(0.25)  # the rings
+				if p.y >= 9:
+					c = Color("6a4a30")  # a leather cuff
+			"plate", "gilded":
+				if p.y in [3, 6, 9]:
+					c = c.darkened(0.35)  # the plates' edges
+				if look == "gilded" and (p.y == 10 or p.y == 6):
+					c = Color("d8b040")  # the gold bands
+		img.set_pixelv(p, c)
+	for p in fill:  # the outline around the shape
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = p + d
+			if q.x >= 0 and q.y >= 0 and q.x < 13 and q.y < 13 and not fill.has(q):
+				img.set_pixelv(q, outline)
+	return img
 
 
 ## An accessory's icon until it has art, 13x13: "ring" (a silver band with a stone), "amulet" (a bone tooth on

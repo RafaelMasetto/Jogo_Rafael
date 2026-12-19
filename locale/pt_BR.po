@@ -13661,8 +13661,8 @@ msgstr "Obra-prima"
 msgid "Named"
 msgstr "Renomada"
 
-msgid "Grade: %s, %d of %d (%s). Each grade up is a clear step: it hits harder, and costs more."
-msgstr "Grau: %s, %d de %d (%s). Cada grau acima é um passo claro: bate mais forte, e custa mais."
+msgid "Grade: %s, %d of %d (%s). Each grade up is a clear step: %s"
+msgstr "Grau: %s, %d de %d (%s). Cada grau acima é um passo claro: %s"
 
 msgid "Sold in every market."
 msgstr "Vendida em todo mercado."
@@ -14651,3 +14651,103 @@ msgstr "As estradas: há mais bandos de todo tipo por aí."
 
 msgid "The roads: fewer bandits and orcs (they keep to their camps), more wolves and undead; each night in camp is cold (mood %d, not the Winter-born; the inn is warm)."
 msgstr "As estradas: menos bandidos e orcs (ficam nos seus acampamentos), mais lobos e mortos-vivos; cada noite no acampamento é fria (ânimo %d, menos para os Filhos do Inverno; a estalagem é quente)."
+
+# Step 33e: armor, shields and accessories on paths; the hands
+msgid "Hands"
+msgstr "Mãos"
+
+msgid "open helmet"
+msgstr "elmo aberto"
+
+msgid "closed helmet"
+msgstr "elmo fechado"
+
+msgid "gloves"
+msgstr "luvas"
+
+msgid "leg armor"
+msgstr "proteção de pernas"
+
+msgid "boots"
+msgstr "botas"
+
+msgid "buckler"
+msgstr "broquel"
+
+msgid "round shield"
+msgstr "escudo redondo"
+
+msgid "heater shield"
+msgstr "escudo de cavaleiro"
+
+msgid "tower shield"
+msgstr "escudo torre"
+
+msgid "amulet"
+msgstr "amuleto"
+
+msgid "ring"
+msgstr "anel"
+
+msgid "medallion"
+msgstr "medalhão"
+
+msgid "it hits harder, and costs more."
+msgstr "bate mais forte, e custa mais."
+
+msgid "it defends better, and costs more."
+msgstr "defende melhor, e custa mais."
+
+msgid "its bonus is greater, and it costs more."
+msgstr "seu bônus é maior, e custa mais."
+
+msgid "it holds more, and costs more."
+msgstr "segura mais, e custa mais."
+
+msgid "Sold now and then in towns, cities and castles."
+msgstr "Vendido de vez em quando em vilas, cidades e castelos."
+
+msgid "%d to hit with shots and throws"
+msgstr "%d para acertar com disparos e arremessos"
+
+msgid "A closed helmet: more armor, but its narrow sight costs %d to hit with every shot and throw (%d for a Masterwork or Named one, with a better visor)."
+msgstr "Um elmo fechado: mais armadura, mas sua visão estreita custa %d para acertar em cada disparo e arremesso (%d num de Obra-prima ou Renomado, com uma viseira melhor)."
+
+msgid "Gloves and gauntlets: their armor counts with the body's, as the legs' and the feet's does."
+msgstr "Luvas e manoplas: sua armadura conta com a do corpo, como a das pernas e a dos pés."
+
+msgid "(closed helmet: −%d%%)"
+msgstr "(elmo fechado: −%d%%)"
+
+msgid "Leather gloves"
+msgstr "Luvas de couro"
+
+msgid "Riveted gloves"
+msgstr "Luvas rebitadas"
+
+msgid "Mail mittens"
+msgstr "Mitenes de malha"
+
+msgid "Plate gauntlets"
+msgstr "Manoplas de placas"
+
+msgid "The Saint's Hands"
+msgstr "As Mãos do Santo"
+
+msgid "Thick riding gloves of oiled leather: they keep a grip dry and a palm whole."
+msgstr "Grossas luvas de montaria de couro untado: mantêm a pegada seca e a palma inteira."
+
+msgid "Leather gloves with iron studs riveted over the backs and the knuckles."
+msgstr "Luvas de couro com tachas de ferro rebitadas no dorso e nos nós dos dedos."
+
+msgid "Mail sewn over padded mittens, the palms left in leather for the grip."
+msgstr "Malha costurada sobre mitenes acolchoadas, as palmas deixadas em couro para a pegada."
+
+msgid "Hourglass gauntlets of articulated steel plates, a knight's."
+msgstr "Manoplas de ampulheta de placas de aço articuladas, de cavaleiro."
+
+msgid "Gauntlets made to cover the relic hands of Saint Corvin, who caught a falling blade meant for a child. No blade has cut the hands inside them since."
+msgstr "Manoplas feitas para cobrir as mãos relíquias de São Corvino, que agarrou uma lâmina que caía sobre uma criança. Nenhuma lâmina cortou as mãos dentro delas desde então."
+
+msgid "Hands: a slot for gloves and gauntlets, from leather gloves to plate gauntlets. Their armor counts with the body's, as the legs' and the feet's does, and wears down after them; mended like any armor."
+msgstr "Mãos: um espaço para luvas e manoplas, das luvas de couro às manoplas de placas. Sua armadura conta com a do corpo, como a das pernas e a dos pés, e se gasta depois delas; consertada como qualquer armadura."

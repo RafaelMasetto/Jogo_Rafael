@@ -233,7 +233,7 @@ static func _dress(m: Combatant, src: Dictionary, rng: RandomNumberGenerator, se
 	if looks.randf() < float(r.get("female_share", 0.0)):
 		m.sex = "female"
 	m.hair_look = looks.randi() % 64
-	for slot in ["chest", "head", "left_hand", "accessory"]:
+	for slot in ["chest", "head", "left_hand", "hands", "accessory"]:  # (step 33e: the hands)
 		m.set_gear(slot, str(src.get(slot, "")))
 	m.put_on_basic_pair()
 	if src.has("shield_chance") and rng.randf() < float(src["shield_chance"]):
@@ -901,9 +901,9 @@ func worn_points() -> int:
 	return lost
 
 
-## The order a battle's lost body points come off the pieces: the body armor first, then the legs and the feet. The
-## head's layer is the helmet alone (step 20b).
-const WEAR_ORDER := ["chest", "legs", "feet"]
+## The order a battle's lost body points come off the pieces: the body armor first, then the legs, the feet and the hands
+## (step 33e). The head's layer is the helmet alone (step 20b).
+const WEAR_ORDER := ["chest", "legs", "feet", "hands"]
 
 
 # ---- step 20b: two layers, head and body
@@ -1195,7 +1195,7 @@ func wear_to_bag(slot: String) -> bool:
 
 ## Strong warbands sometimes show up with better gear (and leave it as loot).
 ## The slots roll in this order, the one from before the seven slots, so a seeded warband stays the same.
-const UPGRADE_ORDER := ["right_hand", "chest", "head", "left_hand", "legs", "feet", "accessory"]
+const UPGRADE_ORDER := ["right_hand", "chest", "head", "left_hand", "legs", "feet", "hands", "accessory"]
 
 
 func upgrade_gear(rng: RandomNumberGenerator, chance: float) -> void:

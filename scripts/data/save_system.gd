@@ -107,7 +107,8 @@ extends RefCounted
 ## in kind); older ones have neither.
 ## v55: armor points tripled (step 33b-1, GameData.ARMOR_SCALE): older saves' armor wear (worn, in bags, in the stash) is
 ## tripled with them, so each piece is as worn as it was.
-const SAVE_VERSION := 55
+## v56: a hands slot (gloves and gauntlets, step 33e): "equipment" may hold "hands"; older saves have it empty.
+const SAVE_VERSION := 56
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

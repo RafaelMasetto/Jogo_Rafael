@@ -105,7 +105,7 @@ var _injured: Array = []
 var _loot_items: Array = []
 
 ## Chance that each piece of a defeated enemy's gear goes to the company.
-const ITEM_DROP_CHANCE := {"right_hand": 0.2, "chest": 0.1, "head": 0.1, "left_hand": 0.15, "legs": 0.1, "feet": 0.1, "accessory": 0.25}
+const ITEM_DROP_CHANCE := {"right_hand": 0.2, "chest": 0.1, "head": 0.1, "left_hand": 0.15, "legs": 0.1, "feet": 0.1, "hands": 0.1, "accessory": 0.25}
 ## Alt held (or --hold-alt): each enemy's hit chance and damage over their head, and a red tint on the
 ## tiles the enemies can strike next turn.
 var _alt_shown := false
@@ -241,7 +241,7 @@ func _arm_chief_with_unique(army: Array) -> void:
 		if not GameData.KITS[chief.kit_id].get("leader", false) or chief.is_beast() or rng.randf() >= Game.CHIEF_UNIQUE_CHANCE:
 			continue
 		var ranged := 1 if bool(chief.weapon().get("ranged", false)) else 0
-		var slots: Array = ["right_hand", "chest", "head", "accessory"].filter(func(s): return chief.has_slot(s))
+		var slots: Array = ["right_hand", "chest", "head", "hands", "accessory"].filter(func(s): return chief.has_slot(s))
 		if not chief.is_two_handed() and chief.has_slot("left_hand"):
 			slots.append("left_hand")
 		var maker := GameData.race_maker(chief.race_id)  # step 23f: an orc, goblin or undead chief carries only its own make
@@ -1400,6 +1400,8 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		lines.append("   " + tr("(guard open: their defense counts for nothing)"))
 	elif wall_cover(target) > 0:
 		lines.append("   " + tr("(behind an ally's shield wall: −%d%%)") % wall_cover(target))
+	if ranged and GameData.helm_ranged_hit(attacker.data.gear("head")) != 0:  # step 33e
+		lines.append("   " + tr("(closed helmet: −%d%%)") % absi(GameData.helm_ranged_hit(attacker.data.gear("head"))))
 	var skill_hit := style_hit(attacker, attacker.cell) + attacker.data.skill_mod("hit") + attacker.data.skill_mod("ranged_hit" if ranged else "melee_hit") \
 		+ int(attacker.data.act_mod("", "hit")) + dug_in_bonus(attacker, attacker.cell)
 	if skill_hit != 0:
@@ -1876,6 +1878,7 @@ func _chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, at_c
 	chance += attacker.data.skill_mod("ranged_hit" if ranged else "melee_hit")  # Farsighted, Reckless...
 	if ranged:
 		chance += attacker.data.ranged_skill
+		chance += GameData.helm_ranged_hit(attacker.data.gear("head"))  # step 33e: a closed helmet's narrow sight
 		chance -= distance_penalty(attacker, BattleGrid.manhattan(from_cell, tcell))
 		if not attacker.data.knows("arcing_shot") and not GameData.ACTIONS.get(action, {}).get("over_heads", false):
 			chance -= cover_count(attacker, target, from_cell, tcell) * GameData.COVER_PENALTY

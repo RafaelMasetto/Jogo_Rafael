@@ -43,6 +43,7 @@ func _ready() -> void:
 	_test_ants()  # step 29
 	_test_named_pieces()
 	_test_weapon_grades()  # step 33a
+	_test_armor_grades()  # step 33e
 	_test_late_beasts()
 	_test_beast_actions()
 	_test_boars()  # step 26
@@ -498,7 +499,7 @@ func _test_late_gear() -> void:
 		var b := GameData.item(pair[1])
 		_check(GameData.UPGRADES.get(pair[0], "") == pair[1] and int(b["max_dmg"]) > int(a["max_dmg"]) and a["family"] == b["family"],
 			"%s follows %s, and hits harder" % [pair[1], pair[0]])
-	for pair in [["plate_armor", "full_plate"], ["closed_helmet", "great_helm"], ["reinforced_shield", "heater_shield"]]:
+	for pair in [["plate_armor", "full_plate"], ["closed_helmet", "great_helm"], ["mail_mittens", "plate_gauntlets"]]:  # (33e: along the paths)
 		_check(GameData.UPGRADES.get(pair[0], "") == pair[1], "%s follows %s" % [pair[1], pair[0]])
 	_check(int(GameData.item("full_plate")["armor"]) > int(GameData.item("plate_armor")["armor"]), "knight's plate outdoes the plate cuirass")
 	_check(int(GameData.item("tower_shield")["ranged_defense"]) > int(GameData.item("reinforced_shield")["ranged_defense"]), "a tower shield stops more arrows")
@@ -540,6 +541,96 @@ func _test_late_gear() -> void:
 	_check(Paperdoll.shield_image("heater").get_size() != Paperdoll.shield_image("tower").get_size(), "the heater and the tower shield are drawn apart")
 
 # ------------------------------------------------------------------ step 33a: weapon grades
+
+## Step 33e: armor, shields and accessories on their paths: each piece at its grade, priced in its band, each grade a step
+## up (more armor, defense or bonus), the late ones Masterwork, the heavy path's fatigue, closed helmets' cost to shooting,
+## the hands slot, the markets by grade.
+func _test_armor_grades() -> void:
+	var bands := {"common": [0, 90], "quality": [110, 200], "professional": [250, 400], "masterwork": [450, 750], "named": [1100, 99999]}
+	var on_paths := {}
+	var worth := func(id: String) -> int:
+		var a := GameData.item(id)
+		match str(a["slot"]):
+			"left_hand":
+				return int(a["defense"]) + int(a["ranged_defense"])
+			"accessory":
+				return GameData.item_bonus(id, "resolve") + GameData.item_bonus(id, "initiative")
+		return int(a["armor"])
+	for path in GameData.ARMOR_PATHS:
+		var line: Array = GameData.ARMOR_PATHS[path]
+		_check(line.size() == GameData.GRADES.size(), "the %s path has a place at each grade" % path)
+		_check(GameData.ARMOR_KIND_NAMES.has(path), "the %s path has a name" % path)
+		var last := ""
+		for i in line.size():
+			var id := str(line[i])
+			if id == "":
+				continue
+			_check(GameData.ARMORS.has(id) and not on_paths.has(id), "%s is a piece, on one path only" % id)
+			on_paths[id] = true
+			var grade := str(GameData.GRADES[i])
+			_check(GameData.item_grade(id) == grade, "%s is %s (%s)" % [id, grade, GameData.item_grade(id)])
+			_check(GameData.is_late(id) == (grade == "masterwork"), "%s: Masterwork, and only it, is the late game's" % id)
+			_check(GameData.is_unique(id) == (grade == "named"), "%s: Named, and only it, is one of a kind" % id)
+			var price := int(GameData.item(id)["price"])
+			_check(price >= int(bands[grade][0]) and price <= int(bands[grade][1]), "%s costs %d, in the %s band" % [id, price, grade])
+			_check(PixelArt.item_texture(id) != null, "%s has an icon" % id)
+			if last != "":
+				_check(int(worth.call(id)) > int(worth.call(last)), "%s: %s holds more than %s" % [path, id, last])
+			last = id
+	# Every piece people make is on a path, but the clothes (the tunic, the hood, the basic pair) and the quivers.
+	for id in GameData.ARMORS:
+		if GameData.is_basic(id) or id in ["tunic", "hood"] or GameData.item_slot(id) == "usable":
+			_check(GameData.item_grade(id) == "", "%s has no grade" % id)
+		elif str(GameData.item(id).get("faction", "")) == "":
+			_check(on_paths.has(id), "%s, a piece people make, is on a path" % id)
+		else:
+			_check(GameData.item_grade(id) != "", "%s, of a people's own, has a grade" % id)
+	_check(GameData.item_grade("orc_hide_jerkin") == "common" and GameData.item_grade("orc_black_warplate") == "masterwork"
+		and GameData.item_grade("crown_helm_of_hrafn") == "named", "the peoples' own armor by their ladder")
+	# The next grade of a weight beats the one below; the heavy path costs more fatigue than the medium one a grade up.
+	for i in range(1, 4):
+		var heavy := str(GameData.ARMOR_PATHS["heavy_armor"][i])
+		var medium := str(GameData.ARMOR_PATHS["medium_armor"][i + 1])
+		_check(int(GameData.item(heavy)["fatigue"]) > int(GameData.item(medium)["fatigue"]) + 4,
+			"%s is far more tiring than %s, a grade up" % [heavy, medium])
+	_check(int(GameData.item("coat_of_plates")["fatigue"]) == 20 and int(GameData.item("full_plate")["fatigue"]) == 28, "the heavy path's fatigue")
+	# Closed helmets: their wearers shoot and throw worse; better visors, less; open ones not at all.
+	_check(GameData.helm_ranged_hit("closed_helmet") == GameData.CLOSED_HELM_RANGED_HIT and GameData.helm_ranged_hit("great_helm") == GameData.CLOSED_HELM_RANGED_HIT_FINE
+		and GameData.helm_ranged_hit("helmet") == 0 and GameData.helm_ranged_hit("barrow_visor") < 0 and GameData.helm_ranged_hit("") == 0,
+		"closed helmets cost shots and throws")
+	_check(GameData.item_summary("closed_helmet").begins_with("closed helmet (Quality)") and GameData.item_summary("closed_helmet").contains("-10 to hit with shots and throws")
+		and GameData.item_details("closed_helmet").contains("narrow sight"), "a closed helmet says what it costs")
+	_check(GameData.item_summary("chainmail").begins_with("medium armor (Professional)") and GameData.item_summary("silver_ring").begins_with("ring (Quality)")
+		and GameData.item_summary("reinforced_shield").begins_with("round shield (Professional)"), "the summary names the kind and grade")
+	var tip := GameData.item_details("scale_coat")
+	_check(tip.contains("Grade: Quality, 2 of 5") and tip.contains("it holds more") and tip.contains("Next up its path: Chainmail (Professional)"), "an armor's tooltip explains its grade")
+	_check(GameData.item_details("bone_amulet").contains("now and then in towns"), "an accessory is sold now and then")
+	# The hands: a slot of their own on a body, on the gear lists, worn and worn down with the body.
+	_check(GameData.GEAR_SLOTS.has("hands") and GameData.BODY_TYPES["humanoid"].has("hands") and GameData.slot_name("hands") == "Hands", "a hands slot")
+	var m := Combatant.create_recruit("hunter", _rng, "human")
+	_check(m.has_slot("hands") and m.gear("hands") == "", "people have hands, bare at first")
+	var before := m.total_armor()
+	var head_before := m.head_armor()
+	m.set_gear("hands", "mail_mittens")
+	_check(m.total_armor() == before + 17 and m.head_armor() == head_before and m.body_armor() == before - head_before + 17,
+		"mittens add to the body's armor (%d to %d)" % [before, m.total_armor()])
+	_check(GameData.item_details("leather_gloves").contains("counts with the body's"), "gloves say where their armor counts")
+	var loaded := Combatant.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	_check(loaded.gear("hands") == "mail_mittens", "the hands are saved")
+	# Markets: armor by grade now; never a Named piece, the late ones only where late gear is sold.
+	var village := Town.new()
+	village.kind = "village"
+	var seen := {}
+	var dice := RandomNumberGenerator.new()
+	for day in 40:
+		dice.seed = day
+		village.refresh_market(dice, day, 0)
+		for id in village.market:
+			seen[id] = true
+	for id in seen:
+		var grade := GameData.item_grade(str(id))
+		_check(grade == "" or grade == "common", "a village sells only Common gear (%s is %s)" % [id, grade])
+
 
 func _test_weapon_grades() -> void:
 	# Every weapon people make is on exactly one path, at its grade; the paths hold only real weapons.
@@ -588,7 +679,7 @@ func _test_weapon_grades() -> void:
 	_check(GameData.item_grade("orc_cleaver") == "common" and GameData.item_grade("orc_butcher_slab") == "quality"
 		and GameData.item_grade("orc_maw_cleaver") == "masterwork" and GameData.item_grade("the_toll_taker") == "named",
 		"the orc cleaver's ladder: Common to Masterwork; the Toll-taker Named")
-	_check(GameData.item_grade("chainmail") == "" and GameData.item_grade("fangs") == "", "armor waits for 33e; fangs have none")
+	_check(GameData.item_grade("chainmail") == "professional" and GameData.item_grade("fangs") == "", "armor has its grade (33e); fangs have none")
 	_check(GameData.next_on_path("sword") == "arming_sword" and GameData.next_on_path("mercy_of_saint_ilse") == ""
 		and GameData.next_on_path("woodcutter_axe") == "war_axe", "the next weapon up a path")
 	_check(not GameData.is_late("battle_axe") and GameData.item_grade("battle_axe") == "professional", "the battle axe is Professional now")
@@ -628,7 +719,7 @@ func _test_named_pieces() -> void:
 		_check(GameData.item_details(id).contains("One of a kind"), "%s says it is one of a kind" % id)
 		_check(GameData.is_loot_only(id) and not GameData.is_late(id), "%s is never sold" % id)
 		_check(PixelArt.item_texture(id) != null, "%s has an icon" % id)
-	_check(slots.size() == 5, "named pieces for the weapon, the chest, the head, the shield and the accessory (%s)" % [slots.keys()])
+	_check(slots.size() == 6, "named pieces for the weapon, the chest, the head, the hands, the shield and the accessory (%s)" % [slots.keys()])
 	var city := Town.new()
 	city.kind = "city"
 	var sold := false

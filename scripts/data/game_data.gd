@@ -1265,20 +1265,21 @@ const WEAPONS := {
 const ARMORS := {
 	"tunic": {"slot": "chest", "name": "Thick tunic", "type": "light", "armor": 9, "fatigue": 0, "price": 15},  # step 20a-3: simple clothing
 	"gambeson": {"slot": "chest", "name": "Padded gambeson", "type": "light", "armor": 18, "fatigue": 2, "price": 40},
-	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 36, "fatigue": 6, "price": 100},
+	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 36, "fatigue": 6, "price": 120},
 	"scale_coat": {"slot": "chest", "name": "Scale coat", "type": "medium", "armor": 60, "fatigue": 9, "price": 160},  # step 20a-3
-	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "medium", "armor": 84, "fatigue": 12, "price": 230},
-	"coat_of_plates": {"slot": "chest", "name": "Coat of plates", "type": "heavy", "armor": 120, "fatigue": 16, "price": 340},  # step 20a-3
-	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 165, "fatigue": 22, "price": 480},
-	# Step 23b: the late game's body armor ("late": see the masterwork weapons).
-	"boiled_jack": {"slot": "chest", "name": "Boiled leather jack", "type": "light", "armor": 54, "fatigue": 7, "price": 320, "late": true},
+	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "medium", "armor": 84, "fatigue": 12, "price": 280},
+	"coat_of_plates": {"slot": "chest", "name": "Coat of plates", "type": "heavy", "armor": 120, "fatigue": 20, "price": 200},  # step 20a-3 (33e: fatigue 16 -> 20)
+	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 165, "fatigue": 24, "price": 400},
+	# Step 23b: the late game's body armor ("late": see the masterwork weapons). Step 33e: the boiled jack is Professional,
+	# no longer late; the heavy path costs more fatigue (the owner).
+	"boiled_jack": {"slot": "chest", "name": "Boiled leather jack", "type": "light", "armor": 54, "fatigue": 7, "price": 320},
 	"riveted_mail": {"slot": "chest", "name": "Riveted mail", "type": "medium", "armor": 108, "fatigue": 13, "price": 540, "late": true},
-	"full_plate": {"slot": "chest", "name": "Knight's plate", "type": "heavy", "armor": 210, "fatigue": 26, "price": 900, "late": true},
+	"full_plate": {"slot": "chest", "name": "Knight's plate", "type": "heavy", "armor": 210, "fatigue": 28, "price": 750, "late": true},
 	"hood": {"slot": "head", "name": "Hood", "armor": 6, "fatigue": 0, "price": 10, "look": "hood"},
 	"kettle_hat": {"slot": "head", "name": "Kettle hat", "armor": 33, "fatigue": 4, "price": 150, "look": "helmet"},  # step 23b
-	"great_helm": {"slot": "head", "name": "Great helm", "armor": 66, "fatigue": 9, "price": 460, "look": "great_helm", "late": true},  # step 23b
+	"great_helm": {"slot": "head", "name": "Great helm", "armor": 66, "fatigue": 9, "price": 460, "look": "great_helm", "closed": true, "late": true},  # step 23b
 	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 24, "fatigue": 3, "price": 80, "look": "helmet"},
-	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 45, "fatigue": 6, "price": 220, "look": "closed_helmet"},
+	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 45, "fatigue": 6, "price": 190, "look": "closed_helmet", "closed": true},
 	# Shields: add "defense" to Defense and "ranged_defense" to Ranged Def.
 	# Only with a one-handed weapon (see "two_handed" on the weapons).
 	# The buckler (step 17c): small, iron, held in the fist; it brings the Shield bash but no wall.
@@ -1286,7 +1287,7 @@ const ARMORS := {
 	"wooden_shield": {"slot": "left_hand", "name": "Wooden shield", "armor": 0, "durability": 30, "defense": 10, "ranged_defense": 10, "fatigue": 6, "price": 60, "look": "wooden"},
 	"reinforced_shield": {"slot": "left_hand", "name": "Reinforced shield", "armor": 0, "durability": 50, "defense": 15, "ranged_defense": 20, "fatigue": 12, "price": 250, "look": "reinforced"},
 	# Step 23b: a heater (a knight's: lighter and as good) and a tower shield (a wall to hide behind, heavy).
-	"heater_shield": {"slot": "left_hand", "name": "Heater shield", "armor": 0, "durability": 60, "defense": 17, "ranged_defense": 18, "fatigue": 9, "price": 420, "look": "heater", "late": true},
+	"heater_shield": {"slot": "left_hand", "name": "Heater shield", "armor": 0, "durability": 60, "defense": 17, "ranged_defense": 18, "fatigue": 9, "price": 400, "look": "heater"},  # step 33e: Professional, no longer late
 	# Step 23f: each faction's own armor, helmets and shields, four grades (see the faction weapons). Loot only.
 	"orc_hide_jerkin": {"slot": "chest", "art_as": "leather_armor", "name": "Hide jerkin", "type": "light", "armor": 30, "fatigue": 4, "price": 60, "loot_only": true, "faction": "orc",
 		"desc": "Thick boar hide sewn with bone plates."},
@@ -1300,9 +1301,9 @@ const ARMORS := {
 		"desc": "The top of a big skull, lined with fur."},
 	"orc_horned_helm": {"slot": "head", "name": "Horned helm", "armor": 27, "fatigue": 3, "price": 90, "look": "helmet", "loot_only": true, "faction": "orc",
 		"desc": "A crude iron pot with a bull's horns."},
-	"orc_iron_mask": {"slot": "head", "name": "Iron war-mask", "armor": 48, "fatigue": 6, "price": 240, "look": "closed_helmet", "loot_only": true, "faction": "orc",
+	"orc_iron_mask": {"slot": "head", "name": "Iron war-mask", "armor": 48, "fatigue": 6, "price": 240, "look": "closed_helmet", "closed": true, "loot_only": true, "faction": "orc",
 		"desc": "A closed helm with a snarling face of riveted iron."},
-	"orc_dread_helm": {"slot": "head", "name": "Dread helm", "armor": 66, "fatigue": 9, "price": 460, "look": "great_helm", "loot_only": true, "faction": "orc", "late": true,
+	"orc_dread_helm": {"slot": "head", "name": "Dread helm", "armor": 66, "fatigue": 9, "price": 460, "look": "great_helm", "closed": true, "loot_only": true, "faction": "orc", "late": true,
 		"desc": "A warchief's helm of black steel, crowned with the tusks of rivals."},
 	"orc_hide_shield": {"slot": "left_hand", "name": "Hide shield", "armor": 0, "durability": 30, "defense": 10, "ranged_defense": 10, "fatigue": 6, "price": 50, "look": "wooden",
 		"loot_only": true, "faction": "orc", "desc": "Hide stretched over a frame of bones."},
@@ -1324,9 +1325,9 @@ const ARMORS := {
 		"desc": "A pointed felt cap, dyed red. Goblins say it is not dye."},
 	"goblin_pot_helm": {"slot": "head", "name": "Pot helm", "armor": 18, "fatigue": 2, "price": 60, "look": "helmet", "loot_only": true, "faction": "goblin",
 		"desc": "A cooking pot with a chin strap."},
-	"goblin_spiked_helm": {"slot": "head", "name": "Spiked helm", "armor": 36, "fatigue": 4, "price": 200, "look": "closed_helmet", "loot_only": true, "faction": "goblin",
+	"goblin_spiked_helm": {"slot": "head", "name": "Spiked helm", "armor": 36, "fatigue": 4, "price": 200, "look": "closed_helmet", "closed": true, "loot_only": true, "faction": "goblin",
 		"desc": "A tall helm with a spike, to look bigger than it is."},
-	"goblin_crowned_helm": {"slot": "head", "name": "Crowned helm", "armor": 54, "fatigue": 6, "price": 440, "look": "great_helm", "loot_only": true, "faction": "goblin", "late": true,
+	"goblin_crowned_helm": {"slot": "head", "name": "Crowned helm", "armor": 54, "fatigue": 6, "price": 440, "look": "great_helm", "closed": true, "loot_only": true, "faction": "goblin", "late": true,
 		"desc": "A closed helm with a crown of iron teeth: a boss's, until someone takes it."},
 	"goblin_pot_lid": {"slot": "left_hand", "name": "Pot-lid buckler", "armor": 0, "durability": 15, "defense": 5, "ranged_defense": 5, "fatigue": 2, "price": 20, "look": "buckler",
 		"actions": ["shield_bash"], "loot_only": true, "faction": "goblin", "desc": "A pot lid with a handle. Good for a bash."},
@@ -1348,9 +1349,9 @@ const ARMORS := {
 		"desc": "A rusted iron cap from a grave."},
 	"legion_helm": {"slot": "head", "name": "Legion helm", "armor": 27, "fatigue": 3, "price": 90, "look": "helmet", "loot_only": true, "faction": "undead",
 		"desc": "The crested helm of the forgotten legion."},
-	"barrow_visor": {"slot": "head", "name": "Barrow visor", "armor": 45, "fatigue": 6, "price": 230, "look": "closed_helmet", "loot_only": true, "faction": "undead",
+	"barrow_visor": {"slot": "head", "name": "Barrow visor", "armor": 45, "fatigue": 6, "price": 230, "look": "closed_helmet", "closed": true, "loot_only": true, "faction": "undead",
 		"desc": "A closed helm with eye-rings, as the barrow guards wore."},
-	"death_mask_helm": {"slot": "head", "name": "Death-mask helm", "armor": 66, "fatigue": 8, "price": 460, "look": "great_helm", "loot_only": true, "faction": "undead", "late": true,
+	"death_mask_helm": {"slot": "head", "name": "Death-mask helm", "armor": 66, "fatigue": 8, "price": 460, "look": "great_helm", "closed": true, "loot_only": true, "faction": "undead", "late": true,
 		"desc": "A king's helm with a mask of beaten gold over a face that is no longer there."},
 	"rotted_shield": {"slot": "left_hand", "name": "Rotted shield", "armor": 0, "durability": 20, "defense": 8, "ranged_defense": 8, "fatigue": 5, "price": 15, "look": "wooden",
 		"loot_only": true, "faction": "undead", "desc": "A grave shield, its boards soft with rot."},
@@ -1373,13 +1374,23 @@ const ARMORS := {
 	"rotted_boots": {"slot": "feet", "name": "Rotted boots", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
 	# Better ones: in the markets, the loot and on strong warbands (UPGRADES).
 	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 15, "fatigue": 2, "price": 70},
-	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 30, "fatigue": 8, "price": 200},
+	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 30, "fatigue": 8, "price": 260},
 	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 12, "fatigue": 3, "price": 60},
-	"plate_greaves": {"slot": "legs", "name": "Plate greaves", "armor": 48, "fatigue": 12, "price": 420, "late": true},  # step 23b
-	"sabatons": {"slot": "feet", "name": "Sabatons", "armor": 24, "fatigue": 6, "price": 260, "late": true},  # step 23b
+	"plate_greaves": {"slot": "legs", "name": "Plate greaves", "armor": 48, "fatigue": 12, "price": 480, "late": true},  # step 23b
+	"sabatons": {"slot": "feet", "name": "Sabatons", "armor": 26, "fatigue": 6, "price": 450, "late": true},  # step 23b
+	# Step 33e: the hands (gloves and gauntlets, a slot of their own, the owner 2026-12-19), a path of five grades. Their
+	# points count with the body's, as the legs' and feet's do. Drawn as an icon (PixelArt.glove_image) until 33f's art.
+	"leather_gloves": {"slot": "hands", "name": "Leather gloves", "armor": 9, "fatigue": 1, "price": 45, "look": "leather",
+		"desc": "Thick riding gloves of oiled leather: they keep a grip dry and a palm whole."},
+	"riveted_gloves": {"slot": "hands", "name": "Riveted gloves", "armor": 13, "fatigue": 2, "price": 130, "look": "riveted",
+		"desc": "Leather gloves with iron studs riveted over the backs and the knuckles."},
+	"mail_mittens": {"slot": "hands", "name": "Mail mittens", "armor": 17, "fatigue": 3, "price": 280, "look": "mail",
+		"desc": "Mail sewn over padded mittens, the palms left in leather for the grip."},
+	"plate_gauntlets": {"slot": "hands", "name": "Plate gauntlets", "armor": 22, "fatigue": 4, "price": 480, "look": "plate", "late": true,
+		"desc": "Hourglass gauntlets of articulated steel plates, a knight's."},
 	# Accessories: "bonus" adds to stats (read by Combatant.current_resolve() and current_initiative()).
 	# "rare": seldom in a market, and never in a village's. "look": the icon drawn (PixelArt.item_texture).
-	"bone_amulet": {"slot": "accessory", "name": "Bone amulet", "armor": 0, "price": 140, "rare": true,
+	"bone_amulet": {"slot": "accessory", "name": "Bone amulet", "armor": 0, "price": 90, "rare": true,
 		"bonus": {"resolve": 10}, "look": "amulet"},
 	"silver_ring": {"slot": "accessory", "name": "Silver ring", "armor": 0, "price": 160, "rare": true,
 		"bonus": {"initiative": 10}, "look": "ring"},
@@ -1389,10 +1400,13 @@ const ARMORS := {
 	"gilded_hauberk": {"slot": "chest", "name": "The Gilded Hauberk", "type": "medium", "armor": 132, "fatigue": 11, "price": 1300,
 		"unique": true, "loot_only": true,
 		"story": "Each ring was dipped in gold for a prince's wedding. He wore it to his first battle instead, and came home."},
-	"the_iron_saint": {"slot": "chest", "name": "The Iron Saint", "type": "heavy", "armor": 246, "fatigue": 24, "price": 1500,
+	"the_iron_saint": {"slot": "chest", "name": "The Iron Saint", "type": "heavy", "armor": 246, "fatigue": 26, "price": 1500,
 		"unique": true, "loot_only": true,
 		"story": "Plate made for a statue of a warrior saint, and worn by a smith's son when raiders came for the shrine."},
-	"crown_helm_of_hrafn": {"slot": "head", "name": "Crown-helm of Hrafn", "faction": "undead", "armor": 78, "fatigue": 8, "price": 1200, "look": "great_helm",
+	"the_saints_hands": {"slot": "hands", "name": "The Saint's Hands", "armor": 28, "fatigue": 3, "price": 1100, "look": "gilded",
+		"unique": true, "loot_only": true,
+		"story": "Gauntlets made to cover the relic hands of Saint Corvin, who caught a falling blade meant for a child. No blade has cut the hands inside them since."},
+	"crown_helm_of_hrafn": {"slot": "head", "name": "Crown-helm of Hrafn", "faction": "undead", "armor": 78, "fatigue": 8, "price": 1200, "look": "great_helm", "closed": true,
 		"unique": true, "loot_only": true,
 		"story": "A northern king's helm, with a thin crown hammered into the brow. Draugr bow to it, it is said, before they swing."},
 	"the_doorward": {"slot": "left_hand", "name": "The Doorward", "armor": 0, "durability": 100, "defense": 22, "ranged_defense": 34,
@@ -1405,9 +1419,9 @@ const ARMORS := {
 		"bonus": {"initiative": 20, "resolve": 5}, "unique": true, "loot_only": true,
 		"story": "Pulled from the lake where a queen fled her own court. Whoever wears it always seems to move first."},
 	# Step 23b: two of the late game, rare and dear.
-	"iron_torc": {"slot": "accessory", "name": "Iron torc", "armor": 0, "price": 420, "rare": true, "late": true,
+	"iron_torc": {"slot": "accessory", "name": "Iron torc", "armor": 0, "price": 460, "rare": true, "late": true,
 		"bonus": {"resolve": 22}, "look": "amulet"},
-	"gilded_ring": {"slot": "accessory", "name": "Gilded ring", "armor": 0, "price": 440, "rare": true, "late": true,
+	"gilded_ring": {"slot": "accessory", "name": "Gilded ring", "armor": 0, "price": 460, "rare": true, "late": true,
 		"bonus": {"initiative": 15, "resolve": 5}, "look": "ring"},
 	# Step 23h-2: the quivers, in the usable-item slot. "ammo": what they hold (a bow needs arrows, a crossbow bolts:
 	# AMMO_FOR_FAMILY); "shots": how many a battle, all back after it (picked up, fletched anew). Every market has the plain
@@ -1432,10 +1446,11 @@ const BONUS_STATS := ["resolve", "initiative"]
 ## The eight places a unit wears gear, in the order the sheets show them. Weapons go in the right hand,
 ## shields in the left, body armor on the chest ("slot" on each item of ARMORS). Step 23h-1: the usable item ("usable"),
 ## the quivers' place from 23h-2 on.
-const GEAR_SLOTS := ["right_hand", "left_hand", "head", "chest", "legs", "feet", "accessory", "usable"]
+## Step 33e: the hands (gloves and gauntlets), after the feet.
+const GEAR_SLOTS := ["right_hand", "left_hand", "head", "chest", "legs", "feet", "hands", "accessory", "usable"]
 const SLOT_NAMES := {
 	"right_hand": "Right hand", "left_hand": "Left hand", "head": "Head", "chest": "Chest",
-	"legs": "Legs", "feet": "Feet", "accessory": "Accessory", "usable": "Usable item",
+	"legs": "Legs", "feet": "Feet", "hands": "Hands", "accessory": "Accessory", "usable": "Usable item",
 }
 ## Step 23h-1, the bag: how many items of any kind each person carries besides what they wear (Combatant.bag), the AP a
 ## swap of one with what they hold costs in battle (Battle.swap_from_bag), and the slots a swap may change in battle
@@ -1447,8 +1462,8 @@ const BAG_BATTLE_SLOTS := ["right_hand", "left_hand", "usable"]
 ## weapon stays in the right hand, but nothing can be put on or taken off.
 ## An item may list the bodies it "fit"s ("fit": ["humanoid"]); without it, it fits any body with its slot.
 const BODY_TYPES := {
-	"humanoid": ["right_hand", "left_hand", "head", "chest", "legs", "feet", "accessory", "usable"],
-	"centaur": ["right_hand", "left_hand", "head", "chest", "accessory", "usable"],
+	"humanoid": ["right_hand", "left_hand", "head", "chest", "legs", "feet", "hands", "accessory", "usable"],
+	"centaur": ["right_hand", "left_hand", "head", "chest", "hands", "accessory", "usable"],
 	"beast": [],
 	"object": [],  # a cargo wagon wears nothing
 }
@@ -1466,9 +1481,11 @@ const UPGRADES := {
 	"bow": "hunting_bow", "hunting_bow": "longbow", "longbow": "war_bow", "light_crossbow": "crossbow", "crossbow": "heavy_crossbow", "heavy_crossbow": "arbalest",
 	"javelin": "barbed_javelin", "barbed_javelin": "angon", "throwing_axe": "francisca", "francisca": "hurlbat",
 	
-	"tunic": "gambeson", "gambeson": "leather_armor", "leather_armor": "chainmail", "chainmail": "plate_armor",
-	"scale_coat": "chainmail", "coat_of_plates": "plate_armor",
-	"hood": "helmet", "helmet": "closed_helmet",
+	# Step 33e: armor climbs its own path (ARMOR_PATHS), a grade at a time; clothes into the first piece of theirs.
+	"tunic": "gambeson", "gambeson": "leather_armor", "leather_armor": "boiled_jack",
+	"scale_coat": "chainmail", "chainmail": "riveted_mail", "coat_of_plates": "plate_armor",
+	"hood": "helmet", "helmet": "kettle_hat",
+	"leather_gloves": "riveted_gloves", "riveted_gloves": "mail_mittens", "mail_mittens": "plate_gauntlets",
 	"wooden_shield": "reinforced_shield",
 	"wool_trousers": "leather_leggings", "hide_leggings": "leather_leggings", "patched_trousers": "leather_leggings",
 	"grave_rags": "leather_leggings", "leather_leggings": "mail_chausses",
@@ -1480,7 +1497,6 @@ const UPGRADES := {
 	# The man-made mauls (2026-12-18): the mallet to the war maul, the war maul to the knight's maul (the late step).
 	
 	"plate_armor": "full_plate", "closed_helmet": "great_helm", "mail_chausses": "plate_greaves", "hobnailed_boots": "sabatons",
-	"reinforced_shield": "heater_shield",
 	# Step 23f: each faction's own ladder, low to legendary (the last step "late"); an orc, goblin or undead never steps onto
 	# another maker's piece (Combatant.upgrade_gear checks "faction"), so their basic legs and feet stay as they are.
 	# (Step 23h-4: each orc weapon line on its own four grades; the cleaver no longer climbs into the axe.)
@@ -1552,6 +1568,39 @@ const WEAPON_PATHS := {
 	"javelin": ["javelin", "barbed_javelin", "angon"],
 	"throwing_axe": ["throwing_axe", "francisca", "hurlbat"],
 }
+
+## Step 33e: the paths of the armor, shields and accessories people make (the owner, 2026-12-19, docs/armor_paths.md), one
+## piece a grade (GRADES), "" for a grade still to make (33f). Body armor by weight (heavier: more armor, more fatigue; the
+## next grade of a weight always beats the one below), helmets open or closed (closed: more armor, worse at shooting),
+## gloves, legs and feet, four kinds of shield, three of accessory. The tunic and the hood stay below Common, as clothes.
+const ARMOR_PATHS := {
+	"light_armor": ["gambeson", "leather_armor", "boiled_jack", "", ""],
+	"medium_armor": ["", "scale_coat", "chainmail", "riveted_mail", "gilded_hauberk"],
+	"heavy_armor": ["", "coat_of_plates", "plate_armor", "full_plate", "the_iron_saint"],
+	"open_helmet": ["helmet", "kettle_hat", "", "", ""],
+	"closed_helmet": ["", "closed_helmet", "", "great_helm", ""],
+	"hands": ["leather_gloves", "riveted_gloves", "mail_mittens", "plate_gauntlets", "the_saints_hands"],
+	"legs": ["leather_leggings", "", "mail_chausses", "plate_greaves", ""],
+	"feet": ["hobnailed_boots", "", "", "sabatons", ""],
+	"buckler": ["buckler", "", "", "", ""],
+	"round_shield": ["wooden_shield", "", "reinforced_shield", "", ""],
+	"heater": ["", "", "heater_shield", "", ""],
+	"tower_shield": ["", "", "", "tower_shield", "the_doorward"],
+	"amulet": ["bone_amulet", "", "", "iron_torc", ""],
+	"ring": ["", "silver_ring", "", "gilded_ring", "ring_of_the_drowned_queen"],
+	"medallion": ["", "", "bronze_medallion", "", ""],
+}
+## Step 33e: what each armor path's pieces are called in an item's summary ("closed helmet (Quality), ...").
+const ARMOR_KIND_NAMES := {
+	"light_armor": "light armor", "medium_armor": "medium armor", "heavy_armor": "heavy armor",
+	"open_helmet": "open helmet", "closed_helmet": "closed helmet", "hands": "gloves", "legs": "leg armor", "feet": "boots",
+	"buckler": "buckler", "round_shield": "round shield", "heater": "heater shield", "tower_shield": "tower shield",
+	"amulet": "amulet", "ring": "ring", "medallion": "medallion",
+}
+## Step 33e: what a closed helmet costs its wearer's shots and throws (the owner: ranged accuracy; vision range comes with
+## step 34's fog of war); a Masterwork or Named one, with a better visor, half.
+const CLOSED_HELM_RANGED_HIT := -10
+const CLOSED_HELM_RANGED_HIT_FINE := -5
 
 ## Kits: the ready-made fighters of the enemies, the allies and the beasts (what used to be classes). Since step 12a
 ## nobody in the company has a kit: a recruit is a background and a race (see BACKGROUNDS).
@@ -3944,16 +3993,24 @@ static func item_summary(id: String) -> String:
 	var a := item(id)
 	if a.is_empty():
 		return ""
+	var kind := armor_kind(id)  # step 33e: "closed helmet (Quality), ..."
+	if kind != "" and item_grade(id) != "":
+		kind = "%s (%s)" % [kind, grade_name(item_grade(id))]
 	if a["slot"] == "accessory":
-		return bonus_text(id)
+		return (kind + ", " if kind != "" else "") + bonus_text(id)
 	if a["slot"] == "usable" and a.has("ammo"):  # step 23h-2
 		return Loc.t("%s, %d shots a battle, fatigue %d") % [ammo_word(str(a["ammo"])), int(a["shots"]), int(a.get("fatigue", 0))]
 	if a["slot"] == "left_hand":
-		return Loc.t("defense +%d, ranged +%d, fatigue %d") % [a["defense"], a["ranged_defense"], int(a.get("fatigue", 0))] + _actions_text(id)
+		return (kind + ", " if kind != "" else "") \
+			+ Loc.t("defense +%d, ranged +%d, fatigue %d") % [a["defense"], a["ranged_defense"], int(a.get("fatigue", 0))] + _actions_text(id)
 	var text := Loc.t("armor %d, fatigue %d") % [a["armor"], int(a.get("fatigue", 0))]
 	if a["slot"] == "head" and int(a["armor"]) > 0:  # step 20b: the head's own layer
 		text = Loc.t("head armor %d, fatigue %d") % [a["armor"], int(a.get("fatigue", 0))]
-	if a.has("type"):
+	if helm_ranged_hit(id) != 0:  # step 33e
+		text += ", " + Loc.t("%d to hit with shots and throws") % helm_ranged_hit(id)
+	if kind != "":
+		text = kind + ", " + text
+	elif a.has("type"):
 		text = {"light": Loc.t("light armor"), "medium": Loc.t("medium armor"), "heavy": Loc.t("heavy armor")}.get(a["type"], "") + ", " + text
 	return text
 
@@ -4209,6 +4266,11 @@ static func item_details(id: String) -> String:
 		lines.append(wear_tip(id))
 	if grade_tip(id) != "":  # step 33a
 		lines.append(grade_tip(id))
+	if helm_ranged_hit(id) != 0:  # step 33e
+		lines.append(Loc.t("A closed helmet: more armor, but its narrow sight costs %d to hit with every shot and throw (%d for a Masterwork or Named one, with a better visor).") \
+			% [absi(CLOSED_HELM_RANGED_HIT), absi(CLOSED_HELM_RANGED_HIT_FINE)])
+	if item_slot(id) == "hands":
+		lines.append(Loc.t("Gloves and gauntlets: their armor counts with the body's, as the legs' and the feet's does."))
 	match str(WEAPONS.get(id, {}).get("family", "")):  # step 33b-2: what the new types do
 		"cleaver":
 			lines.append(Loc.t("A cleaver: a blow that puts at least %d Health into flesh opens a grievous wound, which bleeds. Whole armor keeps it off the flesh.") % GRIEVOUS_MIN)
@@ -4341,16 +4403,37 @@ static func weapon_path(id: String) -> String:
 	return ""
 
 
-## Step 33a: a weapon's grade (a GRADES id): its place on its path, a people's own by its place on their ladder
-## (UPGRADES), "named" for a named piece; "" for a natural weapon and, until 33e, for armor, shields and accessories.
+## Step 33e: the path of a piece of armor, a shield or an accessory people make (an ARMOR_PATHS key), "" for one on none
+## (clothes, quivers, the peoples' own).
+static func armor_path(id: String) -> String:
+	if id == "":
+		return ""
+	for key in ARMOR_PATHS:
+		if ARMOR_PATHS[key].has(id):
+			return key
+	return ""
+
+
+## Step 33e: the line an item's path is (WEAPON_PATHS or ARMOR_PATHS), [] for one on none.
+static func path_line(id: String) -> Array:
+	var path := weapon_path(id)
+	if path != "":
+		return WEAPON_PATHS[path]
+	path = armor_path(id)
+	return ARMOR_PATHS[path] if path != "" else []
+
+
+## Step 33a: an item's grade (a GRADES id): its place on its path, a people's own by its place on their ladder
+## (UPGRADES), "named" for a named piece; "" for a natural weapon, clothes (the tunic, the hood, the basic pair) and the
+## quivers. Step 33e: armor, shields and accessories too.
 static func item_grade(id: String) -> String:
-	if not WEAPONS.has(id) or is_natural(id):
+	if is_natural(id) or is_basic(id) or item(id).is_empty() or item_slot(id) == "usable":
 		return ""
 	if is_unique(id):
 		return "named"
-	var path := weapon_path(id)
-	if path != "":
-		return str(GRADES[WEAPON_PATHS[path].find(id)])
+	var line := path_line(id)
+	if not line.is_empty():
+		return str(GRADES[line.find(id)])
 	if str(item(id).get("faction", "")) == "":
 		return ""
 	var steps := 0
@@ -4373,12 +4456,11 @@ static func grade_name(grade: String) -> String:
 	return Loc.t(str(GRADE_NAMES[grade])) if GRADE_NAMES.has(grade) else ""
 
 
-## Step 33a: the next weapon up a weapon's path that is made ("" at the top, or off any path).
+## Step 33a: the next item up an item's path that is made ("" at the top, or off any path; 33e: armor's paths too).
 static func next_on_path(id: String) -> String:
-	var path := weapon_path(id)
-	if path == "":
+	var line := path_line(id)
+	if line.is_empty():
 		return ""
-	var line: Array = WEAPON_PATHS[path]
 	for i in range(line.find(id) + 1, line.size()):
 		if str(line[i]) != "":
 			return str(line[i])
@@ -4392,9 +4474,19 @@ static func grade_tip(id: String) -> String:
 	if grade == "":
 		return ""
 	var names: Array = GRADES.map(func(g): return grade_name(g))
-	var text := Loc.t("Grade: %s, %d of %d (%s). Each grade up is a clear step: it hits harder, and costs more.") \
-		% [grade_name(grade), GRADES.find(grade) + 1, GRADES.size(), ", ".join(names)]
-	if not is_loot_only(id) and not is_late(id):
+	var step := Loc.t("it hits harder, and costs more.")
+	match item_slot(id):
+		"left_hand":
+			step = Loc.t("it defends better, and costs more.")
+		"accessory":
+			step = Loc.t("its bonus is greater, and it costs more.")
+		"chest", "head", "legs", "feet", "hands":
+			step = Loc.t("it holds more, and costs more.")
+	var text := Loc.t("Grade: %s, %d of %d (%s). Each grade up is a clear step: %s") \
+		% [grade_name(grade), GRADES.find(grade) + 1, GRADES.size(), ", ".join(names), step]
+	if is_rare(id) and not is_loot_only(id) and not is_late(id):  # step 33e: the accessories
+		text += " " + Loc.t("Sold now and then in towns, cities and castles.")
+	elif not is_loot_only(id) and not is_late(id):
 		match grade:
 			"common":
 				text += " " + Loc.t("Sold in every market.")
@@ -4406,6 +4498,40 @@ static func grade_tip(id: String) -> String:
 	if next != "":
 		text += " " + Loc.t("Next up its path: %s (%s).") % [item_name(next), grade_name(item_grade(next))]
 	return text
+
+
+## Step 33e: what kind of armor, shield or accessory a piece is, in words ("closed helmet", "round shield", "ring"), "" for
+## none (a weapon, clothes, a quiver).
+static func armor_kind(id: String) -> String:
+	var path := armor_path(id)
+	var key := path
+	if key == "":
+		var a := item(id)
+		match str(a.get("slot", "")):
+			"chest":
+				key = "%s_armor" % str(a.get("type", ""))
+			"head":
+				key = "closed_helmet" if is_closed_helm(id) else "open_helmet"
+			"hands", "legs", "feet":
+				key = str(a["slot"])
+			"left_hand":
+				key = {"buckler": "buckler", "wooden": "round_shield", "reinforced": "round_shield", "heater": "heater",
+					"tower": "tower_shield"}.get(str(a.get("look", "")), "")
+			"accessory":
+				key = str(a.get("look", ""))
+	return Loc.t(str(ARMOR_KIND_NAMES[key])) if ARMOR_KIND_NAMES.has(key) else ""
+
+
+## Step 33e: a closed helmet (a visor or a face plate): more armor, but its wearer shoots and throws worse.
+static func is_closed_helm(id: String) -> bool:
+	return bool(item(id).get("closed", false))
+
+
+## Step 33e: what a helmet costs its wearer's shots and throws (0 for an open one or none).
+static func helm_ranged_hit(id: String) -> int:
+	if not is_closed_helm(id):
+		return 0
+	return CLOSED_HELM_RANGED_HIT_FINE if item_grade(id) in ["masterwork", "named"] else CLOSED_HELM_RANGED_HIT
 
 
 static func is_loot_only(id: String) -> bool:

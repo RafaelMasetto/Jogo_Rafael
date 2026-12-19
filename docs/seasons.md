@@ -74,7 +74,7 @@ The **Desert** has no snow: its winter is mild (no heat penalty, foraging still 
 - **31b. The land and food** (done 2026-12-19): foraging and hunting by season, spoiling by season, food prices by season.
 - **31c. The march** (done 2026-12-19): mud, snow, high fords, the Desert's heat, the North's frozen rivers.
 - **31d. The world** (done 2026-12-19): warbands by season, events tagged by season, cold camps.
-- **31e. Balance**: `tools/march_sim.tscn` through a whole year; the first guesses tuned.
+- **31e. Balance** (done 2026-12-19: the numbers held, see the todo's *Done*): `tools/march_sim.tscn` through a whole year; the first guesses tuned.
 
 ## The owner's answers (2026-12-19)
 

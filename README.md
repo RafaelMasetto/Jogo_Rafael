@@ -1788,7 +1788,9 @@ tools/march_sim.tscn          step 30g: a month's march of a new company through
                               spoiling, mending, healing, hunting and foraging), a battle every few days and a market
                               topping up; a line a day and what each supply cost a day against the wages; `-- --days=30
                               --company=8 --terrain=forest --hunter --mule --battle-every=4 --hurt=0.7 --wear=0.6
-                              --faction=undead --market-every=7 --quiet` (a few seconds a run; saves in user://saves_march)
+                              --faction=undead --market-every=7 --quiet`, `--start-day=181` to start in winter (31e:
+                              a line for each season in the summary; a few seconds a run, a year about a minute; saves
+                              in user://saves_march)
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know, or with --fatigue
                               their Endurance, the gear's fatigue, the pool, the blow's cost, how many blows a fresh

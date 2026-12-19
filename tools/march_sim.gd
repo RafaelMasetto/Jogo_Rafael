@@ -12,7 +12,9 @@ extends Node
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tools/march_sim.tscn -- [--days=30]
 ##       [--company=4] [--seed=1] [--terrain=grass|forest|hills|desert] [--hunter] [--herbalist] [--blacksmith]
 ##       [--mule] [--cart] [--battle-every=5] [--hurt=0.4] [--wear=0.3] [--foes=6] [--faction=bandits]
-##       [--market-every=7] [--no-market] [--quiet]
+##       [--market-every=7] [--no-market] [--quiet] [--start-day=181]
+## Step 31e: the march goes through the seasons (it starts in early spring, or on --start-day), and the summary has a
+## line for each season it saw: food eaten and from the land, supplies' gold, hungry nights, days overloaded, the pace.
 
 var days := 30
 var company_size := 4
@@ -26,6 +28,8 @@ var foes := 6
 var faction := "bandits"
 var market_every := 7
 var quiet := false
+## Step 31e: the day the march starts (1, early spring; 181, the first winter).
+var start_day := 1
 ## What a careful player keeps: buy food under FOOD_LOW days up to FOOD_GOAL, tools and medicine under their LOW.
 const FOOD_LOW := 4
 const FOOD_GOAL := 10
@@ -55,6 +59,7 @@ func _ready() -> void:
 			"--market-every": market_every = int(value)
 			"--no-market": market_every = 0
 			"--quiet": quiet = true
+			"--start-day": start_day = maxi(1, int(value))
 	_run()
 	get_tree().quit()
 
@@ -81,8 +86,10 @@ func _run() -> void:
 			Game.beasts.append(b)
 	Game.contracts = []
 	Game.gold = 100000
-	Game.start_supplies()
-	Game.time_days = 1.0 + 7.0 / 24.0  # 7:00: the road until evening, then camp through midnight
+	Game.time_days = float(start_day) + 7.0 / 24.0  # 7:00: the road until evening, then camp through midnight
+	Game.update_season()
+	Game.start_supplies()  # on the start day, so its food keeps from then
+	var by_season := {}
 	var town: Town = Game.world.towns[0]
 	Game.town_rep[town.id] = 0
 	_place(terrain)
@@ -113,11 +120,15 @@ func _run() -> void:
 			var haul := Game.take_battle_supplies(faction, foes)
 			for id in haul:
 				looted[Supplies.type_of(id)] += int(haul[id])
+		var spent_before: int = spent["food"] + spent["tools"] + spent["medicine"]
 		# A market: topped up as a careful player would.
 		if market_every > 0 and day % market_every == 0:
 			_shop(town, bought, spent)
 		var before := _totals()
 		var gold_before := Game.gold
+		var season := Seasons.season_name(Game.day())
+		if not by_season.has(season):
+			by_season[season] = {"days": 0, "food": 0, "land": 0, "gold": 0, "hungry": 0, "overloaded": 0, "pace": 0.0, "cost": 0.0}
 		# The road, then the night in camp (midnight falls in camp: eating, hunting, foraging).
 		var t := 0.0
 		while t < ROAD_SHARE - 0.001:
@@ -139,6 +150,15 @@ func _run() -> void:
 			no_medicine += 1
 		if Game.overloaded():
 			overloaded += 1
+		var row: Dictionary = by_season[season]
+		row["days"] += 1
+		row["food"] += maxi(0, int(before["food"]) - int(after["food"]) + land_today)
+		row["land"] += land_today
+		row["gold"] += spent["food"] + spent["tools"] + spent["medicine"] - spent_before
+		row["hungry"] += Game.company.filter(func(m): return m.hungry_days > 0).size()
+		row["overloaded"] += 1 if Game.overloaded() else 0
+		row["pace"] += Game.load_pace()
+		row["cost"] += Game.world.travel_cost(Game.world.world_to_cell(Game.world.player_pos))
 		if not quiet:
 			var hp := 0
 			var max_hp := 0
@@ -162,6 +182,12 @@ func _run() -> void:
 		100.0 * (spent["food"] + spent["tools"] + spent["medicine"]) / maxf(1.0, wages)])
 	print("  hungry nights (members): %d | days without tools (worn gear): %d | without medicine (hurt): %d | overloaded: %d" % [
 		hungry_nights, no_tools, no_medicine, overloaded])
+	for name in by_season:
+		var r: Dictionary = by_season[name]
+		var n := float(maxi(1, int(r["days"])))
+		print("  %-7s %3d days: food %4.1f a day (land %4.1f) | supplies %4.1f gold a day | hungry %d | overloaded %d | load pace %.2f | ground x%.2f" % [
+			name, int(r["days"]), r["food"] / n, r["land"] / n, r["gold"] / n, int(r["hungry"]), int(r["overloaded"]),
+			r["pace"] / n, r["cost"] / n])
 	print("MARCH-RESULT: food=%.1f tools=%.1f medicine=%.1f land=%.1f supplies_gold=%.1f wages=%.1f hungry=%d no_tools=%d no_medicine=%d overloaded=%d" % [
 		used["food"] / d, used["tools"] / d, used["medicine"] / d, land / d,
 		(spent["food"] + spent["tools"] + spent["medicine"]) / d, wages / d, hungry_nights, no_tools, no_medicine, overloaded])
@@ -210,13 +236,16 @@ func _shop(town: Town, bought: Dictionary, spent: Dictionary) -> void:
 	var cheapest := {}
 	for id in sold:
 		var type := Supplies.type_of(id)
+		var keeps := Seasons.keeps(int(Supplies.kind(id)["keeps"]), Game.day())
+		if type == "food" and keeps > 0 and keeps < maxi(FOOD_GOAL, market_every):
+			continue  # a careful buyer: nothing that spoils before the next market
 		var per_unit := float(Game.supply_price(town, id)) / int(Supplies.kind(id)["units"])
 		if not cheapest.has(type) or per_unit < float(cheapest[type][1]):
 			cheapest[type] = [id, per_unit]
-	var want := {"food": func(): return Game.food_days() < FOOD_GOAL,
+	var want := {"food": func(): return Game.food_days() < maxi(FOOD_GOAL, market_every + 3),
 		"tools": func(): return Game.supply_total("tools") < TOOLS_LOW,
 		"medicine": func(): return Game.supply_total("medicine") < MEDICINE_LOW}
-	if Game.food_days() >= FOOD_LOW:
+	if Game.food_days() >= maxi(FOOD_LOW, market_every + 1):  # enough to reach the next market
 		want.erase("food")
 	for type in want:
 		if not cheapest.has(type):

@@ -445,31 +445,43 @@ hunting_bow:38 heavy_crossbow:27:1`.
 >     along its side on the LEFT, the string drawn back to the nut. Heavier than a hunting crossbow, lighter than an arbalest:
 >     no crank.
 
-### Sheet G: the thrown weapons and the light crossbow (five)
+### Sheet G: the thrown weapons and the light crossbow (seven)
 
-One row. Cut with `--rows=1 --keep-tilt=francisca,hurlbat ... light_crossbow:22:1 barbed_javelin:36 angon:40 francisca:15
-hurlbat:15`.
+One row. Cut with `--rows=1 --keep-tilt=throwing_axe,francisca,hurlbat ... light_crossbow:22:1 javelin:34
+barbed_javelin:36 angon:40 throwing_axe:14 francisca:15 hurlbat:15`. The plain javelin and throwing axe (the Common step of
+the two thrown paths: javelin → barbed javelin → angon, throwing axe → francisca → hurlbat) were added 2026-12-19: they
+borrowed the spear's and the hand axe's pictures. Each of the three on a path must read as a step up from the one before.
 
 > Create an image, 16:9, on a flat pure chroma green background (#00FF00, the same green everywhere): a game sprite sheet of
-> five medieval missile weapons in one row, in crisp pixel art with a dark outline, in exactly the style of the attached
+> seven medieval missile weapons in one row, in crisp pixel art with a dark outline, in exactly the style of the attached
 > sheet (the same chunky pixel art, the same upright pose, the same outline and palette), each standing perfectly straight
 > up, seen flat from the side, alone with clear green space all round it, at their true lengths beside each other (the
 > javelins long, the axes small). The crossbow has its bow at the TOP and its stock's butt at the bottom; each axe its bit on
-> the LEFT. No hands, no shadows, no ground, no text, no numbers, no grid lines. Five weapons, each unlike every other:
+> the LEFT. No hands, no shadows, no ground, no text, no numbers, no grid lines. Seven weapons, each unlike every other; the
+> three javelins climb from a cheap plain one to a fearsome iron one, and the three axes from a plain woodsman's to an
+> all-iron killer:
 >
 > 1. A light crossbow, a hunter's, standing on its butt: at the TOP a slim bow of horn and wood bound with cord, its string
 >    pale; a short, light stock of pale walnut with a small belt hook of iron hanging at its side, a simple iron trigger.
 >    Small, light and plain: the smallest crossbow there is.
-> 2. A barbed javelin: a light shaft of pale ash as long as a man is tall to the chin, with a cord grip in its middle; at its
+> 2. A plain javelin, the cheapest missile a mercenary buys: a light, straight shaft of pale unfinished ash, a little
+>    knotty, as long as a man is tall to the shoulder, with nothing on it but a few turns of rough brown cord at its middle
+>    for the grip; at its top a small plain leaf-shaped head of dull grey iron, no barbs, no ridge, a little rust at its
+>    socket; the bottom end cut square and bare. Simple, thin, cheap: the shortest and plainest of the three javelins.
+> 3. A barbed javelin: a light shaft of pale ash as long as a man is tall to the chin, with a cord grip in its middle; at its
 >    top a narrow iron head with two long backward barbs like a fish-hook's, dark and sharp. Long, thin, the barbs the thing
 >    you see.
-> 3. An angon: a heavy throwing spear whose top third is all iron: a long, thin iron shank rising from a wooden shaft, ending
+> 4. An angon: a heavy throwing spear whose top third is all iron: a long, thin iron shank rising from a wooden shaft, ending
 >    in a small barbed point; the iron shank dark grey, the wood below brown, bound where they meet by a thick iron ring. Half
 >    iron, half wood, unlike any spear.
-> 4. A francisca: a short throwing axe, its haft of pale wood no longer than a forearm; its head on the LEFT a curved arched
+> 5. A plain throwing axe, a woodsman's hatchet balanced to throw: a short straight haft of pale ash no longer than a
+>    forearm, its end cut square with a notch for the fingers; at its top, on the LEFT, a small plain wedge-shaped bit of
+>    dull grey iron, its edge straight and only a thin bright line, its back flat and short; no spike, no curve, no
+>    ornament. Small, plain and cheap: the smallest and simplest of the three axes.
+> 6. A francisca: a short throwing axe, its haft of pale wood no longer than a forearm; its head on the LEFT a curved arched
 >    bit, its upper edge sweeping up and its lower edge curving deep down so the whole head looks like an S on its side, of
 >    dark iron with a bright edge. Small, arched, elegant.
-> 5. A hurlbat: a small throwing axe all of iron, haft and head forged in one piece: a short bit on the LEFT, a spike on the
+> 7. A hurlbat: a small throwing axe all of iron, haft and head forged in one piece: a short bit on the LEFT, a spike on the
 >    RIGHT, a spike on top, and a short spike at the haft's bottom too, so it has points all round; dark grey iron, a little
 >    rusty, a leather strip at the grip. Points everywhere: whichever way it turns, it bites.
 
@@ -534,5 +546,8 @@ anvil_song:40 threshing_day:43`.
 - **The goblins' lines** (about 25: knives, hook blades, spears, pole-cleavers, bows, crank crossbows, scrap swords). Goblin
   weapons may carry green rags: cut those sheets on magenta (`--key=magenta`, the background asked as #FF00FF).
 - **The undead lines** (about 20: barrow blades, legion spears, draugr axes, maces, greatswords, long axes, bone bows).
+- **The enemies' thrown weapons** (20: the orcs' 8 javelins and throwing axes, the goblins' 8 darts and knives, the
+  undead's 4 pila), with the three lines above: **written after step 33g** (the owner, 2026-12-19), once the warbands by
+  step have settled which enemy weapons stay.
 - **Shields** (the code-drawn heater, tower and buckler, the factions' shields): seen from the front, a sheet of their own.
 - **Redos of the PixelLab weapons**, if sheet A's sword reads better than its PixelLab picture: the owner's call.

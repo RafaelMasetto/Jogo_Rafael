@@ -108,7 +108,9 @@ extends RefCounted
 ## v55: armor points tripled (step 33b-1, GameData.ARMOR_SCALE): older saves' armor wear (worn, in bags, in the stash) is
 ## tripled with them, so each piece is as worn as it was.
 ## v56: a hands slot (gloves and gauntlets, step 33e): "equipment" may hold "hands"; older saves have it empty.
-const SAVE_VERSION := 56
+## v57: warbands by step (step 33g): the orcs carry no bows; older saves' orc bows become orc throwing weapons of their
+## grade (an orc axe in a weapon hand) and their orc archers spear hurlers (GameData.ORC_BOW_IDS, migrate_orc_bows).
+const SAVE_VERSION := 57
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"
@@ -193,7 +195,30 @@ static func read(slot: String) -> Dictionary:
 		return {}
 	if version < ENGLISH_IDS_VERSION:
 		data = migrate_ids(data)
+	if version < ORC_BOWS_GONE_VERSION:
+		data = migrate_orc_bows(data)
 	return data
+
+
+## Step 33g: the save version from which the orcs carry no bows.
+const ORC_BOWS_GONE_VERSION := 57
+
+
+## Step 33g: an old save's orc bows and orc archers, anywhere in it (GameData.ORC_BOW_IDS); a bow in someone's weapon hand
+## becomes an orc axe of its grade (a thrown weapon is only held in the left hand).
+static func migrate_orc_bows(value, key := ""):
+	if value is Dictionary:
+		var out := {}
+		for k in value:
+			out[k] = migrate_orc_bows(value[k], str(k))
+		return out
+	if value is Array:
+		return value.map(func(v): return migrate_orc_bows(v))
+	if value is String:
+		if key == "right_hand" and GameData.ORC_BOW_IN_HAND.has(value):
+			return GameData.ORC_BOW_IN_HAND[value]
+		return GameData.ORC_BOW_IDS.get(value, value)
+	return value
 
 
 ## Translates the Portuguese ids of an old save (GameData.LEGACY_IDS), anywhere in it:

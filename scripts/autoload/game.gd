@@ -3099,7 +3099,7 @@ func start_lair_battle(lair: Lair) -> void:
 		"faction": lair.faction(),
 		"party_name": tr("the %s") % lair.kind_name().to_lower(),
 		"enemies": lair.garrison.duplicate(),
-		"tier": lair.tier,
+		"tier": GameData.garrison_step(lair.faction(), lair.tier),  # step 33g: a people's lair fights as the warband it sends
 		"terrain": "lair",
 		"climate": world.battle_climate(pos),
 		"loot": _roll_gold_loot(lair.garrison) + LAIR_HOARD * lair.tier * int(Lair.KINDS.get(lair.kind, {}).get("hoard", 1)),  # step 29: the ant hill's gold

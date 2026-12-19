@@ -1342,7 +1342,7 @@ func _test_art() -> void:
 		var dressed_anims := PixelArt.unit_animations(worn_kit, GameData.TEAM_PLAYER)
 		_check(dressed_anims.has("attack") and dressed_anims.has("death"), "... in %s" % kit[1])
 	for weapon in ["axe", "war_axe", "dagger", "club", "cleaver", "hammer", "flail", "crossbow", "morning_star", "orc_cleaver",
-			"orc_axe", "spiked_club", "horn_bow", "goblin_shiv", "goblin_spear"]:
+			"orc_axe", "spiked_club", "orc_great_cleaver", "goblin_shiv", "goblin_spear"]:
 		_check(PixelArt.unit_animations(_armed(weapon), GameData.TEAM_PLAYER).has("attack"), "... with a %s" % weapon)
 	# The rest of 25b (2026-12-15): the goblins' and the undead's last weapons and the four other shields.
 	for weapon in ["goblin_sickle", "goblin_bow", "rusted_sword", "old_spear", "bearded_axe", "woodcutter_axe"]:
@@ -2002,7 +2002,7 @@ func _test_kit_skills() -> void:
 	var beasts_learn := false
 	var techniques := false
 	for i in 300:
-		for kit_id in ["raider", "orc_archer", "raider_chief", "goblin_boss", "draugr_lord", "militia"]:
+		for kit_id in ["raider", "orc_spear_hurler", "raider_chief", "goblin_boss", "draugr_lord", "militia"]:
 			var m := Combatant.create(kit_id, dice, true, GameData.kit_race(kit_id))
 			var own: Array = GameData.KITS[kit_id].get("skills", []) + GameData.race(m.race_id).get("skills", [])  # step 23e-3: the race's too
 			var learned: Array = m.skills.filter(func(id): return not own.has(id))

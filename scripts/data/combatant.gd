@@ -1217,6 +1217,33 @@ func upgrade_gear(rng: RandomNumberGenerator, chance: float) -> void:
 		set_gear("accessory", "bronze_medallion")
 
 
+## Step 33g: an enemy's gear at its warband's grade (GameData.warband_grade, a GRADES index), no dice but "lift" (the
+## chance a piece comes a grade up): each piece becomes the one of that grade on its own line (GameData.grade_line, its
+## path or its people's ladder), so a Strong band always carries Quality. Clothes (a tunic, a hood, the basic pair) put on
+## their line's first piece from Quality up. An orc, goblin or undead stays in its own people's make.
+func gear_to_grade(grade: int, rng: RandomNumberGenerator, lift := 0.0) -> void:
+	var maker := GameData.race_maker(race_id)
+	for slot in UPGRADE_ORDER:
+		var id := gear(slot)
+		if id == "" or GameData.is_unique(id):
+			continue
+		var g := grade + (1 if lift > 0.0 and rng.randf() < lift else 0)
+		if GameData.item_grade(id) == "":
+			if g < 1 or not GameData.UPGRADES.has(id):
+				continue  # clothes stay clothes in the poorest bands
+			id = str(GameData.UPGRADES[id])
+		var line := GameData.grade_line(id)
+		if line.is_empty():
+			continue
+		var pick := str(line[clampi(g, 0, line.size() - 1)])
+		if str(GameData.item(pick).get("faction", "")) != maker:
+			continue
+		set_gear(slot, pick)
+	if is_two_handed():
+		set_gear("left_hand", "")
+	supply_ammo()
+
+
 ## Medallions come only with an upgrade chance this high (the strongest warbands), to this share of it.
 const MEDALLION_MIN_CHANCE := 0.6
 const MEDALLION_SHARE := 0.25

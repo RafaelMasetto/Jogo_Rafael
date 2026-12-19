@@ -44,6 +44,10 @@ static func create(new_id: int, new_tier: int, rng: RandomNumberGenerator, new_f
 	var band := Loc.t(str(GameData.faction(p.faction)["band"]))
 	# "Gorbag's warband": the chief's first name only.
 	p.display_name = band % p.leader.display_name.get_slice(" ", 0) if band.contains("%s") else band
+	if GameData.faction(p.faction).has("bands"):  # step 33g: the kind of warband it is ("Raiders"; "Blood host, under Gorbag")
+		p.display_name = GameData.band_name(p.faction, p.tier)
+		if p.chief_class() != "":
+			p.display_name = Loc.t("%s, under %s") % [p.display_name, p.leader.display_name.get_slice(" ", 0)]
 	p.idle_left = rng.randf_range(0.0, 0.4)
 	return p
 

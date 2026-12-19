@@ -205,6 +205,8 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 	for id in GameData.FACTIONS:
 		_add(texts, str(GameData.FACTIONS[id].get("name", "")), "faction " + id)
 		_add(texts, str(GameData.FACTIONS[id].get("band", "")), "faction " + id)
+		for band in GameData.FACTIONS[id].get("bands", []):  # step 33g
+			_add(texts, str(band), "warband of " + id)
 	for id in GameData.BEAST_LOOK_NAMES:
 		_add(texts, str(GameData.BEAST_LOOK_NAMES[id]), "beast " + id)
 	for entry in GameData.SIZE_WORDS:

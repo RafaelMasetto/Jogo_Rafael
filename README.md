@@ -475,8 +475,8 @@ or just open `project.godot` in an installed Godot 4.7.
   the bag (a kit's `"bag"`); the AI draws the spare when its hand is empty and no enemy is next to it. The side panel shows
   the throws left. Pictures borrowed from the nearest weapon until painted.
 - **Loot**: besides gold, defeated enemies sometimes leave weapons, armor, helmets, shields, leggings and boots
-  (never anyone's basic trousers or boots), and accessories. Medium and strong warbands sometimes show up with better gear,
-  leggings and boots included (and leave it behind).
+  (never anyone's basic trousers or boots), and accessories. Stronger warbands carry and wear better grades (step 33g,
+  *Warbands by step*), leggings and boots included, and leave them behind.
 - **Market**: the stock changes every 3 days. It buys whatever you sell for half the price, except the basic
   trousers and boots (*Not wanted*). **Gear is dear to buy** (the owner's price pass, 2026-12-19): a market asks a
   weapon's, armor's, shield's or accessory's worth **times 3 (Common), 3.5 (Quality) or 4 (Professional and up)**
@@ -1026,8 +1026,30 @@ AP taken back.
 ### Enemies
 
 Each faction has its own warbands, from weak (tier 0) to very strong (tier 3), then deadly (4) and legendary (5) in the
-late campaign (step 23a), and its own chief. Stronger warbands are bigger, bring their chief and come with better gear more
-often (`Battle.GEAR_UPGRADE_CHANCE`: none, 20%, 40%, 60%, 75%, 90%).
+late campaign (step 23a), and its own chief. Stronger warbands are bigger and better armed.
+
+**Warbands by step** (step 33g, the owner's design, `docs/warbands_by_step.md`): each people sends out **six different
+warbands, one for each strength** (`GameData.FACTIONS[...]["bands"]`), each its own kind of band with its own fighters,
+not the same fighters better armed. **Their gear is fixed by their strength**, no dice (the random gear upgrades are
+gone): Weak and Normal carry and wear **Common** (Normal a few Quality pieces), Strong **Quality**, Very strong
+**Professional**, Deadly and Legendary **Masterwork** (`GameData.TIER_GRADE`, `Combatant.gear_to_grade`: each piece
+becomes the one of that grade on its own path or its people's ladder; clothes put on leggings, boots, a gambeson or a
+helmet from Quality up). **A leader only from Very strong on**, carrying a grade more (Masterwork at most); from Deadly on
+a leader may carry a Named piece (as before). The map names the band ("Raiders"; "Blood host, under Gorbag") and its
+tooltip says which of the six it is, its grade and whether it has a leader. **A people's lair holds the warband it sends
+out, more of them** (half again), now and then a fighter of the band above or below, never another leader, and fights at
+that step (`GameData.roll_garrison`, `garrison_step`); beasts' lairs as before. **The orcs shoot no bows** any more: their
+archers and horn bows are gone (save version 57: an old save's orc bows become the orc throwing weapon of their grade, an
+orc axe in a weapon hand; its orc archers spear hurlers).
+
+| Strength (grade) | Bandits | Orcs | Goblins | The undead |
+|---|---|---|---|---|
+| Weak (Common) | **Thugs**: thugs (club, dagger, hatchet, woodcutter's axe, pitchfork; a tunic) | **Whelp pack**: whelps | **Tunnel rats**: skirmishers, snarers | **Restless bones**: skeletons |
+| Normal (Common, a few Quality) | **Brigands**: a brute, thugs, poachers (bow) | **Raiding pack**: warriors, whelps, a spear hurler | **Snare gang**: a netter, skirmishers, snarers, an archer | **Hollow ranks**: javelineers, skeletons, an archer |
+| Strong (Quality) | **Raiders**: a brute, raiders, raider archers | **War party**: shield-tusks, warriors, hurlers | **Raiding gang**: cutthroats, a netter, skirmishers, archers | **Grave legion**: a draugr, legionaries, a javelineer, archers |
+| Very strong (Professional) | **Outlaws**, under an **outlaw captain**: a brute, deserters, crossbowmen, a raider | **Blood host**, under a warlord: bloodragers, a skullbreaker, a shield-tusk, a warrior, hurlers | **Boss's crew**, under a boss: a poisoner, pole-hands, a cutthroat, a netter, a sharpshooter, archers | **Barrow guard**, under a draugr lord: draugr, huscarls, a reaver, a warden, a legionary, a javelineer |
+| Deadly (Masterwork) | **Robber knights**, under a robber baron: **sworn blades** (plate, sword and shield), deserters, crossbowmen, a brute | **Ironback horde**, under a warchief: ironbacks, bloodragers, skullbreakers, hurlers | **Overseer's horde**, under an overseer and a boss: cutthroats, a poisoner, pole-hands, a netter, sharpshooters | **Court under the hill**, under a barrow king: champions, a reaver, huscarls, legionaries, a warden, an archer |
+| Legendary (Masterwork, Named) | **The renegade company**, under a **renegade captain** and a robber baron: sworn blades, deserters, crossbowmen, a brute | **The great horde**, under a **great warchief**, a warchief and a warlord: ironbacks, bloodragers, skullbreakers, hurlers | **The King's Teeth**, under the **goblin king** and two overseers: cutthroats, a poisoner, pole-hands, sharpshooters, a netter | **The host of the dead kings**, under a barrow king and two draugr lords: champions, reavers, legionaries, a warden, archers |
 
 **The campaign's three stages** (step 23a, `WorldState.stage`): *Early days*, *Hard times* and *Dark times*. A stage
 comes with the days or with the company's Glory, whichever is first: Hard times from day 30 or *Known on the roads*, Dark
@@ -1076,7 +1098,7 @@ and how many blows it holds (step 19e).
 | Faction | Who fights | What to expect |
 |---|---|---|
 | Bandits | raiders (axe, club, cleaver, war hammer or flail), raider archers (bow or crossbow), the raider chief; from strong warbands on **brutes** (two-handed axe or greatsword), **deserters** (spear and often a shield, scale coat), **crossbowmen**; leading the deadly and legendary ones the **robber baron** (broadsword, coat of plates, reinforced shield, level 7-9) | the old warbands; the chiefs know the war cry |
-| Orcs | orc tuskers (cleaver, axe, spiked club or stone hammer), **shield-tusks** (a hide shield, a bone cap, level 2-3), **spear-hurlers** and **axe-hurlers** (heavy javelins or throwing axes, two spares in the bag, then a cleaver or axe) instead of archers, the orc tusk-lord; an **orc archer** (horn bow) only now and then in the strong hordes (step 23h-4: orcs almost never shoot bows); **whelps** (young, unarmored) in the strong bands, **bloodragers** (orc great cleaver or great axe, lots of Health, no guard), **skullbreakers** (a two-handed maul, scrap mail, level 3-5) and **ironbacks** (pot-iron plates and a door shield) later; the **orc warchief** (a two-handed Headtaker, pot-iron plates, level 8-10) leads the deadly and legendary, whose hordes are mostly bloodragers and ironbacks (step 23e-3) | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points); **blood fury** (+2 damage for each wound taken, up to +6); from very strong warbands on, **too stubborn to fall** (once a battle, a killing blow leaves 1 Health); their gear gets better with the warband, along their own ladder (step 23f, below) |
+| Orcs | orc tuskers (cleaver, axe, spiked club or stone hammer), **shield-tusks** (a hide shield, a bone cap, level 2-3), **spear-hurlers** and **axe-hurlers** (heavy javelins or throwing axes, two spares in the bag, then a cleaver or axe) instead of archers, the orc tusk-lord (step 33g: the orc archers and their bows are gone); **whelps** (young, unarmored) in the strong bands, **bloodragers** (orc great cleaver or great axe, lots of Health, no guard), **skullbreakers** (a two-handed maul, scrap mail, level 3-5) and **ironbacks** (pot-iron plates and a door shield) later; the **orc warchief** (a two-handed Headtaker, pot-iron plates, level 8-10) leads the deadly and legendary, whose hordes are mostly bloodragers and ironbacks (step 23e-3) | tough and hard-hitting, but easy to hit; **thick skin** (+8 armor points); **blood fury** (+2 damage for each wound taken, up to +6); from very strong warbands on, **too stubborn to fall** (once a battle, a killing blow leaves 1 Health); their gear gets better with the warband, along their own ladder (step 23f, below) |
 | Goblins | goblin sneaks (shiv, spear, sickle or scrap sword), goblin archers, the goblin boss; and since step 23h-5 their wits (the backgrounds' tricks, given by the kits): **snarers** (Set a snare, darts) from the weakest gangs, **netters** (Cast the net, spear) from strength 1, **poisoners** (Nightshade on the blade: their blades and throwing knives poison) and **pole-hands** (a two-handed polearm that reaches 2 tiles and sweeps) from strength 2 or 3; **cutthroats** (very quick, hard to hit, Dirt in the eyes) from very strong gangs on, **sharpshooters** (crank crossbow) and the **goblin overseer** (barbed pike, lizard-scale coat, level 7-9) in the late ones | many of them, fast and weak; **slippery**: free attacks against them hit 15% less often |
 | Undead | skeletons (rusted sword or barrow spear), draugr (bearded axe), the draugr lord; since step 23h-6 **grave javelineers** (pila in the left hand, a spare in the bag, then a sword) from the weakest hosts, **draugr huscarls** (a legion shield, mace, axe or sword) from strength 2, **draugr reavers** (a two-handed long axe that splits shields, level 3-4) and **barrow wardens** (skeletons with a two-handed rusted greatsword) from strength 3; **skeleton archers** from strong hosts on, **grave legionaries** (spear, legion shield and barrow mail); **draugr champions** (barrow greatsword and plate) and the **barrow king** (flanged mace or barrow greatsword, barrow plate, level 8-10) in the late ones | **undead**: no fear, never shaken, never flee. Arrows do little against skeletons; draugr hit hard |
 | Wolves | wolves, the warg (pack leader); two or three **dire wolves** (huge, a crushing bite that finds the joints of plate: a fifth of it past the armor, level 7-9) in the deadly and legendary packs (steps 23d, 23e-2) | fast packs that surround you; **pack hunters** (+10 to hit beside a packmate); wolves **hamstring** (a weaker bite that keeps you from moving on your next turn), wargs **drag down** (a hit costs AP), dire wolves do both; wargs and dire wolves have a **thick hide** (+6 armor) and **tearing jaws** (a wound bleeds, below) |
@@ -1098,7 +1120,7 @@ and how many blows it holds (step 19e).
     two-handed: orc great cleaver, Headtaker, Bonesplitter, Gutripper; orc great axe, twin-moon axe, chieftain's axe,
     Worldsplitter (Downward strike and Roundhouse; they split shields, as the war axe); orc maul, iron-shod maul, ram's-head
     maul, Gatebreaker (2 to 5 points of armor ignored); thrown: heavy javelin, barbed orc javelin, iron spit, Chief's skewer;
-    orc throwing axe, hurling axe, skull-splitter hatchet, Bloodmoon; horn bow, orc great bow, black-horn bow, Thunder-horn; hide jerkin,
+    orc throwing axe, hurling axe, skull-splitter hatchet, Bloodmoon; (the horn bows are gone since step 33g); hide jerkin,
     scrap mail, pot-iron plates, black warplate; bone cap, horned helm, iron war-mask, dread helm; hide, iron-bound and
     door shields, the skull wall.
   - Goblins (step 23h-5: every weapon line on its own four grades): shiv, notched knife, wyrmtooth knife, night-blade;

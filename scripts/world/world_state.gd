@@ -624,7 +624,7 @@ func _grow_lairs(s: int) -> void:
 		lair.tier += 1
 		var dice := RandomNumberGenerator.new()
 		dice.seed = hash([lair.id, lair.tier])
-		lair.garrison = GameData.roll_army(lair.faction(), lair.tier, dice)
+		lair.garrison = GameData.roll_garrison(lair.faction(), lair.tier, dice)
 
 
 # ------------------------------------------------------------------ lairs

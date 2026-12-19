@@ -205,10 +205,6 @@ func _ready() -> void:
 	_start_round()
 
 
-## Chance that each piece of an enemy's gear comes upgraded, by the warband's strength.
-const GEAR_UPGRADE_CHANCE := [0.0, 0.2, 0.4, 0.6, 0.75, 0.9]
-
-
 ## The standalone battle's company: a recruit of each background, of the race in the same place of "races".
 func _create_recruits(background_ids: Array, races: Array) -> Array:
 	var out: Array = []
@@ -223,10 +219,9 @@ func _create_army(kit_ids: Array, is_enemy: bool, tier := 0, races: Array = []) 
 	for i in kit_ids.size():
 		var race_id: String = races[i] if i < races.size() else GameData.kit_race(kit_ids[i])
 		var c := Combatant.create(kit_ids[i], rng, is_enemy, race_id, tier if is_enemy else 0)
-		if is_enemy:
-			c.upgrade_gear(rng, GEAR_UPGRADE_CHANCE[clampi(tier, 0, GEAR_UPGRADE_CHANCE.size() - 1)])
-			if tier >= GameData.MAX_TIER:  # step 23b: a legendary warband's gear may take two steps (a sword to a knight's)
-				c.upgrade_gear(rng, GEAR_UPGRADE_CHANCE[GameData.MAX_TIER])
+		if is_enemy:  # step 33g: the warband's grade, its leader one up (no more dice: GameData.TIER_GRADE)
+			var leader := bool(GameData.KITS.get(str(kit_ids[i]), {}).get("leader", false))
+			c.gear_to_grade(GameData.warband_grade(tier, leader), rng, GameData.warband_lift(tier))
 		army.append(c)
 	if is_enemy and tier >= Game.UNIQUE_MIN_TIER:
 		_arm_chief_with_unique(army)

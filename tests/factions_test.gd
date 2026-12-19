@@ -44,6 +44,7 @@ func _ready() -> void:
 	_test_named_pieces()
 	_test_weapon_grades()  # step 33a
 	_test_armor_grades()  # step 33e
+	_test_warbands_by_step()  # step 33g
 	_test_late_beasts()
 	_test_beast_actions()
 	_test_boars()  # step 26
@@ -92,7 +93,9 @@ func _test_warbands() -> void:
 			_check(p.leader != null and p.army.has(p.leader.kit_id), "%s: its token is one of its own" % faction)
 		_check(sizes[GameData.MAX_TIER] > sizes[0], "%s: stronger tiers are bigger (%s)" % [faction, sizes])
 	var orcs := EnemyParty.create(1, 2, _rng, "orcs")
-	_check(orcs.display_name.ends_with("'s warband") and orcs.leader.race_id == "orc", "orc bands are named after their warlord")
+	_check(orcs.display_name == "War party" and orcs.leader.race_id == "orc", "a strong orc band is a war party, with no leader (33g)")
+	var host := EnemyParty.create(1, 3, _rng, "orcs")
+	_check(host.display_name.begins_with("Blood host, under ") and host.chief_class() == "orc_warlord", "a blood host goes under its warlord (%s)" % host.display_name)
 	_check(EnemyParty.create(1, 0, _rng, "wolves").display_name == "A wolf pack", "a wolf pack has no chief's name")
 	_check(EnemyParty.create(1, 0, _rng, "nobody").faction == "bandits", "an unknown faction falls back to bandits")
 
@@ -635,6 +638,76 @@ func _test_armor_grades() -> void:
 		_check(grade == "" or grade == "common", "a village sells only Common gear (%s is %s)" % [id, grade])
 
 
+## Step 33g: six warbands per people, each its own kind and named; gear fixed at the warband's grade (its leader one up),
+## no leader below Very strong; no orc with a bow, dagger or crossbow, no goblin with a maul; a lair holds its own step,
+## more of them; an old save's orc bows and archers mapped.
+func _test_warbands_by_step() -> void:
+	for faction in ["bandits", "orcs", "goblins", "undead"]:
+		var bands: Array = GameData.FACTIONS[faction].get("bands", [])
+		_check(bands.size() == GameData.MAX_TIER + 1, "%s: a named warband for every strength" % faction)
+		var names := {}
+		for tier in GameData.MAX_TIER + 1:
+			names[str(bands[tier])] = true
+			var army := GameData.roll_army(faction, tier, _seeded(tier))
+			var leaders := army.filter(func(k): return bool(GameData.KITS[k].get("leader", false)))
+			_check(leaders.is_empty() == (tier < 3), "%s %s: a leader only from Very strong on (%s)" % [faction, bands[tier], leaders])
+			for kit_id in army:
+				var leader := bool(GameData.KITS[kit_id].get("leader", false))
+				var c := Combatant.create(str(kit_id), _seeded(tier * 31 + army.find(kit_id)), true, GameData.kit_race(str(kit_id)), tier)
+				var want := GameData.warband_grade(tier, leader)
+				c.gear_to_grade(want, _seeded(5))
+				for slot in ["right_hand", "left_hand", "chest", "head", "accessory"]:
+					var id := c.gear(slot)
+					var line := GameData.grade_line(id)
+					if id == "" or line.is_empty() or str(GameData.item(str(line[0])).get("faction", "")) != GameData.race_maker(c.race_id):
+						continue  # (an orc chief's man-made amulet stays as it is: they climb only their own make)
+					_check(line.find(id) == mini(want, line.size() - 1), "%s %s: %s carries %s at grade %d" % [faction, bands[tier], kit_id, id, want])
+				var w := c.weapon()
+				if faction == "orcs":
+					_check(not (str(w.get("family", "")) in ["bow", "crossbow", "dagger"]), "no orc carries a bow, crossbow or dagger (%s)" % c.gear("right_hand"))
+				if faction == "goblins":
+					_check(not (str(w.get("family", "")) == "mace" and bool(w.get("two_handed", false))), "no goblin swings a maul (%s)" % c.gear("right_hand"))
+		_check(names.size() == bands.size(), "%s: six different warbands" % faction)
+	_check(not GameData.KITS.has("orc_archer") and not GameData.WEAPONS.has("horn_bow"), "the orcs' archers and bows are gone")
+	_check(GameData.warband_grade(0) == 0 and GameData.warband_grade(2) == 1 and GameData.warband_grade(3) == 2 and GameData.warband_grade(3, true) == 3
+		and GameData.warband_grade(5, true) == 3, "the grades by strength, the leader one up, Masterwork at most")
+	# The same fighter, Weak and Deadly: a club and a tunic, then a war mace-like Masterwork and real armor.
+	var low := Combatant.create("raider", _seeded(9), true, "human", 0)
+	low.gear_to_grade(0, _seeded(9))
+	var high := Combatant.create("raider", _seeded(9), true, "human", 4)
+	high.gear_to_grade(3, _seeded(9))
+	_check(GameData.item_grade(low.gear("chest")) == "common" and GameData.item_grade(high.gear("chest")) == "masterwork"
+		and GameData.item_grade(high.gear("head")) == "masterwork", "a deadly raider wears Masterwork (%s, %s)" % [high.gear("chest"), high.gear("head")])
+	# A thug keeps his tunic at Common; a strong band puts on leggings and boots.
+	var thug := Combatant.create("thug", _seeded(2), true, "human", 0)
+	thug.gear_to_grade(0, _seeded(2))
+	_check(thug.gear("chest") == "tunic" and GameData.is_basic(thug.gear("legs")), "a thug wears a tunic and his own trousers")
+	var raider := Combatant.create("raider", _seeded(2), true, "human", 2)
+	raider.gear_to_grade(1, _seeded(2))
+	_check(raider.gear("legs") == "splinted_leggings" and raider.gear("feet") == "iron_toed_boots", "a raider of a strong band wears Quality leggings and boots")
+	# Names on the map: the kind of band, and its leader's name from Very strong on; the tooltip says what it is.
+	_check(EnemyParty.create(1, 0, _seeded(1), "bandits").display_name == "Thugs", "a weak bandit band is Thugs")
+	_check(WorldMap.band_line("bandits", 2).contains("warband 3 of 6") and WorldMap.band_line("bandits", 2).contains("Quality")
+		and WorldMap.band_line("bandits", 2).contains("no leader") and WorldMap.band_line("wolves", 2) == "", "the band's tooltip line")
+	# Lairs: their own step, more of them, a leader at most once.
+	for faction in ["bandits", "orcs", "goblins", "undead"]:
+		for lair_tier in [2, 3, 5]:
+			var step := GameData.garrison_step(faction, lair_tier)
+			var g := GameData.roll_garrison(faction, lair_tier, _seeded(lair_tier))
+			var band := GameData.roll_army(faction, step, _seeded(lair_tier))
+			_check(g.size() > band.size(), "%s lair %d: more fighters than its band (%d against %d)" % [faction, lair_tier, g.size(), band.size()])
+			var band_leaders := band.filter(func(k): return bool(GameData.KITS[k].get("leader", false))).size()
+			_check(g.filter(func(k): return bool(GameData.KITS[k].get("leader", false))).size() == band_leaders, "%s lair %d: no more leaders than its band" % [faction, lair_tier])
+	_check(GameData.garrison_step("bandits", 3) == 2 and GameData.garrison_step("wolves", 3) == 3, "a people's lair fights as the band it sends")
+	_check(JSON.stringify(GameData.roll_garrison("orcs", 3, _seeded(4))) == JSON.stringify(GameData.roll_garrison("orcs", 3, _seeded(4))), "a garrison is the same for the same dice")
+	# Old saves: the orcs' bows become their throwing weapons, in the hand an axe; their archers hurlers.
+	var old := {"stash": ["horn_bow", "orc_thunder_bow"], "army": ["orc_archer"], "company": [{"equipment": {"right_hand": "orc_great_bow"}}]}
+	var moved: Dictionary = SaveSystem.migrate_orc_bows(old)
+	_check(moved["stash"] == ["orc_heavy_javelin", "orc_chiefs_skewer"] and moved["army"] == ["orc_spear_hurler"]
+		and moved["company"][0]["equipment"]["right_hand"] == "orc_hewer", "an old save's orc bows and archers are mapped (%s)" % [moved])
+	_check(SaveSystem.SAVE_VERSION >= 57, "save version 57")
+
+
 func _test_weapon_grades() -> void:
 	# Every weapon people make is on exactly one path, at its grade; the paths hold only real weapons.
 	var bands := {"common": [0, 90], "quality": [110, 200], "professional": [250, 400], "masterwork": [450, 750], "named": [1100, 99999]}
@@ -946,7 +1019,7 @@ func _test_orcs_threat() -> void:
 	# The late hordes: more bloodragers, skullbreakers and ironbacks, fewer tuskers (step 23h-4: the skullbreakers).
 	var legend: Array = GameData.FACTIONS["orcs"]["tiers"][5]
 	_check(legend.count("orc_ironback") == 3 and legend.count("orc_bloodrager") == 2 and legend.count("orc_skullbreaker") == 2
-		and legend.count("orc_warrior") == 1, "a legendary horde: 3 ironbacks, 2 bloodragers, 2 skullbreakers, 1 tusker")
+		and legend.count("orc_warrior") == 0 and legend.has("orc_great_warchief"), "the great horde: 3 ironbacks, 2 bloodragers, 2 skullbreakers, under a great warchief")
 	for id in ["blood_fury", "too_stubborn_to_fall"]:
 		_check(str(GameData.SKILLS[id].get("desc", "")).length() > 40 and GameData.SKILLS[id]["branch"] == "orc", "%s: an Orc skill that says what it does" % id)
 

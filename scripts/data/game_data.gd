@@ -580,18 +580,7 @@ const WEAPONS := {
 		"fatigue": 5, "price": 45, "sprite": "club", "art": "orc_spiked_club", "loot_only": true, "faction": "orc",
 		"desc": "Iron spikes driven through a knotted club. Ignores 1 point of armor.",
 	},
-	"horn_bow": {
-		"name": "Horn bow",
-		"family": "bow",
-		"min_dmg": 10, "max_dmg": 17,
-		"ap": 5,
-		"min_range": 2, "max_range": 6,
-		"hit_bonus": -5,
-		"ranged": true,
-		"two_handed": true,
-		"fatigue": 5, "price": 120, "sprite": "bow", "art": "orc_horn_bow", "loot_only": true, "faction": "orc",
-		"desc": "A short orc bow of horn and sinew: a heavy pull, a heavy arrow. Shoots from 2 to 6 tiles.",
-	},
+
 	"goblin_shiv": {
 		"name": "Goblin shiv",
 		"family": "dagger",
@@ -714,15 +703,6 @@ const WEAPONS := {
 		"hit_bonus": -5, "ranged": false, "two_handed": true, "fatigue": 11, "price": 720, "sprite": "axe", "art": "war_axe", "art_tint": "gilded",
 		"picture": "orc_great_cleaver", "picture_tint": "gilded",
 		"loot_only": true, "faction": "orc", "late": true, "desc": "A warchief's great blade, hooked at the end to pull out what it opens. Two-handed."},
-	"orc_great_bow": {"name": "Orc great bow", "family": "bow", "min_dmg": 12, "max_dmg": 19, "ap": 5, "min_range": 2, "max_range": 6,
-		"hit_bonus": -5, "ranged": true, "two_handed": true, "fatigue": 6, "price": 240, "sprite": "bow", "art": "orc_horn_bow", "art_tint": "iron",
-		"loot_only": true, "faction": "orc", "desc": "A longer horn bow that only an orc can draw. Shoots from 2 to 6 tiles."},
-	"orc_blackhorn_bow": {"name": "Black-horn bow", "family": "bow", "min_dmg": 14, "max_dmg": 22, "ap": 5, "min_range": 2, "max_range": 7,
-		"hit_bonus": -5, "ranged": true, "two_handed": true, "fatigue": 7, "price": 420, "sprite": "bow", "art": "orc_horn_bow", "art_tint": "fine",
-		"loot_only": true, "faction": "orc", "desc": "Horns of a black bull, glued and bound with iron wire. Shoots from 2 to 7 tiles."},
-	"orc_thunder_bow": {"name": "Thunder-horn", "family": "bow", "min_dmg": 16, "max_dmg": 25, "ap": 5, "min_range": 2, "max_range": 7,
-		"hit_bonus": -5, "ranged": true, "two_handed": true, "fatigue": 8, "price": 660, "sprite": "bow", "art": "orc_horn_bow", "art_tint": "gilded",
-		"loot_only": true, "faction": "orc", "late": true, "desc": "Its string cracks like thunder, and its arrows go through shields. Shoots from 2 to 7 tiles."},
 	# Step 23h-4: the orcs' weapons of many kinds (the owner, 2026-12-15: "Factions should never have only one type of weapon").
 	# Each line on its own four grades (UPGRADES): cleavers (wide blows, the deepest cuts), axes (steadier), hammers (less
 	# damage, through armor), and two-handed cleavers, axes (they split shields, as the war axe) and mauls. Pictures borrowed.
@@ -1614,7 +1594,6 @@ const UPGRADES := {
 	"orc_maul": "orc_iron_maul", "orc_iron_maul": "orc_rams_head_maul", "orc_rams_head_maul": "orc_gatebreaker",
 	"orc_heavy_javelin": "orc_barbed_javelin", "orc_barbed_javelin": "orc_iron_spit", "orc_iron_spit": "orc_chiefs_skewer",
 	"orc_throwing_axe": "orc_hurling_axe", "orc_hurling_axe": "orc_skull_hatchet", "orc_skull_hatchet": "orc_bloodmoon_axe",
-	"horn_bow": "orc_great_bow", "orc_great_bow": "orc_blackhorn_bow", "orc_blackhorn_bow": "orc_thunder_bow",
 	"orc_hide_jerkin": "orc_scrap_mail", "orc_scrap_mail": "orc_pot_plates", "orc_pot_plates": "orc_black_warplate",
 	"orc_bone_cap": "orc_horned_helm", "orc_horned_helm": "orc_iron_mask", "orc_iron_mask": "orc_dread_helm",
 	"orc_hide_shield": "orc_iron_bound_shield", "orc_iron_bound_shield": "orc_door_shield", "orc_door_shield": "orc_skull_wall",
@@ -1820,7 +1799,62 @@ const KITS := {
 			"resolve": [50, 60]},
 		"loot": 200, "leader": true, "skills": ["war_cry"],
 		"look": {"plume": true},
+	},	# Step 33g: the bandits' warbands by step (docs/warbands_by_step.md): thugs and poachers at the bottom, an outlaw
+	# captain over the professionals, sworn blades with the robber knights, a renegade captain over a whole company.
+	"thug": {
+		"title": "Thug", "plural": "Thugs", "background": "reaver",
+		"desc": "A village tough out for a purse, with whatever was at hand when he left home.",
+		"right_hand": "club", "weapons": ["club", "club", "dagger", "axe", "woodcutter_axe", "pitchfork"],
+		"chest": "tunic", "head": "",
+		"level": [1, 1],
+		"stats": {"max_hp": [30, 38], "melee_skill": [44, 52], "melee_defense": [0, 4], "ranged_defense": [0, 4],
+			"initiative": [94, 106], "resolve": [26, 34]},
+		"loot": 8,
+		"look": {"mask": true},
 	},
+	"poacher": {
+		"title": "Poacher", "plural": "Poachers", "background": "reaver",
+		"desc": "Took a lord's deer for years before taking travellers' purses. A sure shot from behind a tree.",
+		"right_hand": "bow", "chest": "tunic", "head": "hood",
+		"level": [1, 2],
+		"stats": {"max_hp": [26, 34], "melee_skill": [32, 40], "ranged_skill": [52, 60], "melee_defense": [0, 6],
+			"ranged_defense": [6, 12], "initiative": [100, 112], "resolve": [26, 34]},
+		"loot": 12,
+		"look": {"mask": true},
+	},
+	"outlaw_captain": {
+		"title": "Outlaw Captain", "plural": "Outlaw Captains", "background": "border_veteran",
+		"desc": "Sold a lord's war for a better price, and kept the men who followed. Leads outlaws who were soldiers once.",
+		"right_hand": "sword", "weapons": ["sword", "spear", "axe"], "chest": "chainmail", "head": "closed_helmet", "left_hand": "wooden_shield",
+		"accessory": "bone_amulet",
+		"level": [4, 6],
+		"stats": {"max_hp": [42, 52], "melee_skill": [56, 62], "melee_defense": [8, 12], "ranged_defense": [12, 18],
+			"resolve": [48, 58]},
+		"loot": 100, "leader": true, "skills": ["war_cry"],
+		"look": {"plume": true},
+	},
+	"sworn_blade": {
+		"title": "Sworn Blade", "plural": "Sworn Blades", "background": "border_veteran",
+		"desc": "A lord's armored soldier, gone over to his robber knight. Steel from head to foot and the drill to use it.",
+		"right_hand": "sword", "weapons": ["sword", "axe", "club", "spear", "billhook"], "chest": "coat_of_plates", "head": "helmet",
+		"left_hand": "wooden_shield", "shield_chance": 0.7,
+		"level": [3, 5],
+		"stats": {"max_hp": [42, 50], "melee_skill": [58, 64], "melee_defense": [10, 16], "ranged_defense": [10, 16],
+			"initiative": [90, 102], "resolve": [44, 54]},
+		"loot": 60,
+		"look": {},
+	},
+	"renegade_captain": {
+		"title": "Renegade Captain", "plural": "Renegade Captains", "background": "reaver",
+		"desc": "Led a free company that a lord would not pay, and took the pay from the land instead. Whole provinces fear the name.",
+		"right_hand": "longsword", "chest": "plate_armor", "head": "closed_helmet", "accessory": "bronze_medallion",
+		"level": [9, 10],
+		"stats": {"max_hp": [50, 60], "melee_skill": [62, 68], "melee_defense": [12, 16], "ranged_defense": [16, 22],
+			"resolve": [60, 70]},
+		"loot": 300, "leader": true, "skills": ["war_cry"],
+		"look": {"plume": true},
+	},
+
 	# ---- Allies: they fight beside the company, driven by the AI, and are never hired (see Allies).
 	# Settlements' militia are townsfolk with a spear or a bow; castles send their men-at-arms.
 	"militia": {
@@ -1913,15 +1947,7 @@ const KITS := {
 		"loot": 24,
 		"look": {},
 	},
-	"orc_archer": {
-		"title": "Orc Archer", "plural": "Orc Archers", "race": "orc",
-		"right_hand": "horn_bow", "chest": "orc_hide_jerkin", "head": "",
-		"level": [1, 2],
-		"stats": {"max_hp": [36, 44], "melee_skill": [40, 50], "ranged_skill": [45, 55], "melee_defense": [3, 7],
-			"ranged_defense": [3, 7], "initiative": [90, 106], "resolve": [36, 44]},
-		"loot": 22,
-		"look": {},
-	},
+
 	"orc_warlord": {
 		"title": "Orc Tusk-lord", "plural": "Orc Tusk-lords", "race": "orc",
 		"right_hand": "orc_axe", "chest": "orc_scrap_mail", "head": "orc_horned_helm", "left_hand": "orc_iron_bound_shield",
@@ -1974,7 +2000,17 @@ const KITS := {
 			"ranged_defense": [10, 14], "initiative": [94, 106], "resolve": [70, 80]},
 		"loot": 240, "leader": true, "skills": ["war_cry"],
 		"look": {},
+	},	"orc_great_warchief": {
+		"title": "Great Warchief", "plural": "Great Warchiefs", "race": "orc",
+		"desc": "Has gathered the clans under one banner of bones. The other warchiefs follow it into battle, and fear it more than the enemy.",
+		"right_hand": "orc_great_cleaver", "chest": "orc_pot_plates", "head": "orc_iron_mask", "accessory": "bone_amulet",
+		"level": [10, 11],
+		"stats": {"max_hp": [74, 86], "melee_skill": [62, 68], "ranged_skill": [10, 20], "melee_defense": [10, 14],
+			"ranged_defense": [12, 16], "initiative": [94, 106], "resolve": [76, 86]},
+		"loot": 320, "leader": true, "skills": ["war_cry"],
+		"look": {},
 	},
+
 	# Step 23h-4: orcs of many kinds. A shield line, throwers instead of archers (the orcs almost never shoot bows), and the
 	# mauls. Their weapons climb their own lines with the warband (UPGRADES).
 	"orc_shield_tusk": {
@@ -2081,7 +2117,17 @@ const KITS := {
 			"ranged_defense": [16, 22], "initiative": [114, 128], "resolve": [50, 60]},
 		"loot": 160, "leader": true, "skills": ["war_cry"],
 		"look": {},
+	},	"goblin_king": {
+		"title": "Goblin King", "title_female": "Goblin Queen", "plural": "Goblin Kings", "race": "goblin",
+		"desc": "Sits on a throne of stolen shields under the mountain and sends overseers where it will not go itself. When it comes out, it comes with its teeth.",
+		"right_hand": "goblin_barbed_pike", "chest": "goblin_lizard_scale", "head": "goblin_spiked_helm", "accessory": "silver_ring",
+		"level": [9, 10],
+		"stats": {"max_hp": [34, 42], "melee_skill": [56, 62], "ranged_skill": [34, 44], "melee_defense": [14, 18],
+			"ranged_defense": [18, 24], "initiative": [118, 132], "resolve": [56, 66]},
+		"loot": 280, "leader": true, "skills": ["war_cry"],
+		"look": {},
 	},
+
 	# Step 23h-5: goblins of many kinds, and their wits (the owner: "known to fight with wits, so using poison, nets, etc."):
 	# the backgrounds' net, snare, poison and dirt, given by the kits ("skills"; the AI already uses them).
 	"goblin_netter": {
@@ -2379,7 +2425,9 @@ const KITS := {
 
 # ---------------------------------------------------------------- enemy factions
 
-## Enemy factions. "tiers": the warband of each strength (0 weak … 3 very strong, 4 deadly, 5 legendary; the lairs'
+## Enemy factions. Step 33g: a people's "bands" names the warband of each strength, each its own kind (the owner,
+## docs/warbands_by_step.md), its fighters carrying the strength's grade (TIER_GRADE), a leader only from Very strong on.
+## "tiers": the warband of each strength (0 weak … 3 very strong, 4 deadly, 5 legendary; the lairs'
 ## garrisons are one tier above the bands they send out). Each entry is a class id; a
 ## [class, chance] pair is there only with that chance. "leader": the class whose look is the token
 ## on the map. "band": the warband's name ("%s" = the leader's name, when it has one).
@@ -2387,49 +2435,50 @@ const KITS := {
 const FACTIONS := {
 	"bandits": {
 		"name": "Bandits", "leader": "raider_chief", "lair": "bandit_camp", "band": "%s's warband",
+		"bands": ["Thugs", "Brigands", "Raiders", "Outlaws", "Robber knights", "The renegade company"],
 		"tiers": [
-			["raider", "raider", ["raider_archer", 0.5], ["raider", 0.5]],
-			["raider", "raider", "raider", "raider_archer", ["raider_archer", 0.5]],
-			["raider_chief", "raider", "raider", "raider", "raider_archer", "raider_archer", ["bandit_brute", 0.5]],
-			["raider_chief", "bandit_brute", "raider", "raider", "raider", "deserter", "raider_archer", "raider_archer", "bandit_crossbowman"],
-			["robber_baron", "deserter", "deserter", "bandit_brute", "bandit_brute", "raider", "raider", "bandit_crossbowman", "bandit_crossbowman", "raider_archer"],
-			["robber_baron", "raider_chief", "deserter", "deserter", "deserter", "bandit_brute", "bandit_brute", "raider", "bandit_crossbowman", "bandit_crossbowman", "bandit_crossbowman"],
+			["thug", "thug", "thug", ["thug", 0.5]],
+			["bandit_brute", "thug", "thug", "thug", "poacher", ["poacher", 0.5]],
+			["bandit_brute", "raider", "raider", "raider", "raider_archer", "raider_archer", ["raider", 0.5]],
+			["outlaw_captain", "bandit_brute", "deserter", "deserter", "deserter", "bandit_crossbowman", "bandit_crossbowman", "raider"],
+			["robber_baron", "sworn_blade", "sworn_blade", "sworn_blade", "deserter", "deserter", "bandit_crossbowman", "bandit_crossbowman", "bandit_brute", ["sworn_blade", 0.5]],
+			["renegade_captain", "robber_baron", "sworn_blade", "sworn_blade", "sworn_blade", "sworn_blade", "deserter", "deserter", "bandit_crossbowman", "bandit_crossbowman", "bandit_crossbowman", "bandit_brute"],
 		],
 	},
 	"orcs": {
 		"name": "Orcs", "leader": "orc_warlord", "lair": "orc_warcamp", "band": "%s's warband",
+		"bands": ["Whelp pack", "Raiding pack", "War party", "Blood host", "Ironback horde", "The great horde"],
 		"tiers": [
-			# Step 23h-4: many kinds of orcs; hurlers instead of archers (an archer only now and then, in the strong warbands).
-			["orc_warrior", "orc_warrior", ["orc_spear_hurler", 0.4]],
-			["orc_warrior", "orc_warrior", "orc_shield_tusk", "orc_spear_hurler"],
-			["orc_warlord", "orc_warrior", "orc_warrior", "orc_shield_tusk", "orc_spear_hurler", ["orc_axe_hurler", 0.5], ["orc_whelp", 0.5]],
-			["orc_warlord", "orc_bloodrager", "orc_skullbreaker", "orc_warrior", "orc_warrior", "orc_shield_tusk", "orc_spear_hurler", "orc_axe_hurler", "orc_whelp", ["orc_archer", 0.25]],
-			["orc_warchief", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_warrior", "orc_shield_tusk", "orc_spear_hurler", "orc_axe_hurler", ["orc_archer", 0.3]],  # step 23e-3
-			["orc_warchief", "orc_warlord", "orc_ironback", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_skullbreaker", "orc_warrior", "orc_spear_hurler", "orc_axe_hurler", ["orc_archer", 0.3]],
+			["orc_whelp", "orc_whelp", "orc_whelp", ["orc_whelp", 0.5]],
+			["orc_warrior", "orc_warrior", "orc_whelp", "orc_whelp", "orc_spear_hurler"],
+			["orc_shield_tusk", "orc_warrior", "orc_warrior", "orc_warrior", "orc_shield_tusk", "orc_spear_hurler", "orc_axe_hurler"],
+			["orc_warlord", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_shield_tusk", "orc_warrior", "orc_spear_hurler", "orc_axe_hurler"],
+			["orc_warchief", "orc_ironback", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_skullbreaker", "orc_spear_hurler", "orc_axe_hurler"],
+			["orc_great_warchief", "orc_warchief", "orc_warlord", "orc_ironback", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_skullbreaker", "orc_spear_hurler", "orc_axe_hurler"],
 		],
 	},
 	"goblins": {
 		"name": "Goblins", "leader": "goblin_boss", "lair": "goblin_den", "band": "%s's gang",
+		"bands": ["Tunnel rats", "Snare gang", "Raiding gang", "Boss's crew", "Overseer's horde", "The King's Teeth"],
 		"tiers": [
-			# Step 23h-5: many kinds of goblins, and their wits: snarers, netters, poisoners, pole-hands.
-			["goblin_skirmisher", "goblin_skirmisher", "goblin_snarer", ["goblin_archer", 0.6]],
-			["goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_snarer", "goblin_netter", "goblin_archer"],
-			["goblin_boss", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_netter", "goblin_snarer", "goblin_archer", "goblin_archer", ["goblin_poisoner", 0.5]],
-			["goblin_boss", "goblin_cutthroat", "goblin_poisoner", "goblin_pole_hand", "goblin_netter", "goblin_skirmisher", "goblin_skirmisher", "goblin_snarer", "goblin_archer", "goblin_archer"],
-			["goblin_overseer", "goblin_boss", "goblin_cutthroat", "goblin_cutthroat", "goblin_poisoner", "goblin_pole_hand", "goblin_pole_hand", "goblin_netter", "goblin_skirmisher", "goblin_sharpshooter", "goblin_sharpshooter", "goblin_archer"],
-			["goblin_overseer", "goblin_boss", "goblin_boss", "goblin_cutthroat", "goblin_cutthroat", "goblin_cutthroat", "goblin_poisoner", "goblin_pole_hand", "goblin_pole_hand", "goblin_netter", "goblin_sharpshooter", "goblin_sharpshooter", "goblin_archer"],
+			["goblin_skirmisher", "goblin_skirmisher", "goblin_snarer", ["goblin_skirmisher", 0.6]],
+			["goblin_netter", "goblin_skirmisher", "goblin_skirmisher", "goblin_snarer", "goblin_snarer", "goblin_archer"],
+			["goblin_cutthroat", "goblin_cutthroat", "goblin_netter", "goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_archer", "goblin_archer"],
+			["goblin_boss", "goblin_poisoner", "goblin_pole_hand", "goblin_pole_hand", "goblin_cutthroat", "goblin_netter", "goblin_skirmisher", "goblin_sharpshooter", "goblin_archer", "goblin_archer"],
+			["goblin_overseer", "goblin_boss", "goblin_cutthroat", "goblin_cutthroat", "goblin_poisoner", "goblin_pole_hand", "goblin_pole_hand", "goblin_netter", "goblin_sharpshooter", "goblin_sharpshooter", "goblin_archer", "goblin_skirmisher"],
+			["goblin_king", "goblin_overseer", "goblin_overseer", "goblin_cutthroat", "goblin_cutthroat", "goblin_cutthroat", "goblin_poisoner", "goblin_pole_hand", "goblin_pole_hand", "goblin_sharpshooter", "goblin_sharpshooter", "goblin_sharpshooter", "goblin_netter"],
 		],
 	},
 	"undead": {
 		"name": "Undead", "leader": "draugr_lord", "lair": "undead_barrow", "band": "The restless dead",
+		"bands": ["Restless bones", "Hollow ranks", "Grave legion", "Barrow guard", "Court under the hill", "The host of the dead kings"],
 		"tiers": [
-			# Step 23h-6: many kinds of undead: javelineers, wardens, huscarls and reavers among the skeletons and draugr.
-			["skeleton", "skeleton", "grave_javelineer"],
-			["skeleton", "skeleton", "skeleton", "grave_javelineer", ["draugr", 0.5]],
-			["draugr", "draugr_huscarl", "skeleton", "skeleton", "grave_javelineer", "skeleton_archer"],
-			["draugr_lord", "draugr", "draugr_reaver", "grave_legionary", "barrow_warden", "skeleton", "grave_javelineer", "skeleton_archer"],
-			["barrow_king", "draugr_champion", "draugr_reaver", "draugr_huscarl", "grave_legionary", "grave_legionary", "barrow_warden", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
-			["barrow_king", "draugr_lord", "draugr_champion", "draugr_champion", "draugr_reaver", "draugr", "grave_legionary", "grave_legionary", "barrow_warden", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
+			["skeleton", "skeleton", "skeleton", ["skeleton", 0.5]],
+			["grave_javelineer", "skeleton", "skeleton", "skeleton", "grave_javelineer", "skeleton_archer"],
+			["draugr", "grave_legionary", "grave_legionary", "grave_legionary", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
+			["draugr_lord", "draugr", "draugr_huscarl", "draugr_huscarl", "draugr_reaver", "barrow_warden", "grave_legionary", "grave_javelineer"],
+			["barrow_king", "draugr_champion", "draugr_champion", "draugr_reaver", "draugr_huscarl", "draugr_huscarl", "grave_legionary", "grave_legionary", "barrow_warden", "skeleton_archer"],
+			["barrow_king", "draugr_lord", "draugr_lord", "draugr_champion", "draugr_champion", "draugr_champion", "draugr_reaver", "draugr_reaver", "grave_legionary", "grave_legionary", "barrow_warden", "skeleton_archer", "skeleton_archer"],
 		],
 	},
 	"wolves": {
@@ -2485,6 +2534,67 @@ const MAX_TIER := 5
 ## Step 18h: levels an enemy of a warband of each tier is born above its kit's "level" (people only: beasts learn no
 ## skills), so the stronger warbands bring the skills and actions of the trees into their fights.
 const TIER_LEVELS := [0, 0, 1, 2, 3, 3]
+## Step 33g: the grade (a GRADES index) a warband of each strength carries and wears (the owner, docs/warbands_by_step.md):
+## Weak and Normal Common, Strong Quality, Very strong Professional, Deadly and Legendary Masterwork; its leader one grade
+## up (Masterwork at most: Named pieces come one of a kind, Battle._arm_chief_with_unique). Fixed, no dice: a Strong band
+## always looks and fights like one.
+const TIER_GRADE := [0, 0, 1, 2, 3, 3]
+## Step 33g: the chance each piece of a warband of each strength comes a grade up ("Normal: Common, a few Quality").
+const TIER_GRADE_LIFT := [0.0, 0.25, 0.0, 0.0, 0.0, 0.0]
+
+
+## Step 33g: the grade a fighter of a warband of this strength carries (a GRADES index); a leader one up.
+static func warband_grade(tier: int, leader := false) -> int:
+	var grade := int(TIER_GRADE[clampi(tier, 0, TIER_GRADE.size() - 1)])
+	return mini(GRADES.find("masterwork"), grade + (1 if leader else 0))
+
+
+## Step 33g: the chance each piece of a warband of this strength comes a grade up.
+static func warband_lift(tier: int) -> float:
+	return float(TIER_GRADE_LIFT[clampi(tier, 0, TIER_GRADE_LIFT.size() - 1)])
+
+
+## Step 33g: the kind of warband a people sends out at this strength, in the language played ("Raiders", "Blood host");
+## a beast pack's or brood's name ("A wolf pack") for those with no "bands".
+static func band_name(faction_id: String, tier: int) -> String:
+	var f := faction(faction_id)
+	if f.has("bands"):
+		return Loc.t(str(f["bands"][clampi(tier, 0, f["bands"].size() - 1)]))
+	return Loc.t(str(f["band"])).replace("%s's ", "")
+
+
+## Step 33g: a lair's garrison: a people's lair holds the warband of its own step (the one it sends out, a strength
+## below the lair's) with more fighters, now and then one or two of another strength (a veteran of the band above,
+## hangers-on of the one below), never a second leader; a beast's lair as before, its own strength.
+static func roll_garrison(faction_id: String, lair_tier: int, rng: RandomNumberGenerator) -> Array:
+	if not faction(faction_id).has("bands"):
+		return roll_army(faction_id, lair_tier, rng)
+	var step := garrison_step(faction_id, lair_tier)
+	var army := roll_army(faction_id, step, rng)
+	var extra: Array = roll_army(faction_id, step, rng).filter(func(k): return not bool(KITS[k].get("leader", false)))
+	for i in range(extra.size() - 1, 0, -1):  # shuffled by the lair's own dice, so a seed always makes the same world
+		var k := rng.randi() % (i + 1)
+		var held = extra[i]
+		extra[i] = extra[k]
+		extra[k] = held
+	army.append_array(extra.slice(0, ceili(extra.size() / 2.0)))
+	for other in [step + 1, step - 1]:
+		if other < 0 or other > MAX_TIER or rng.randf() >= GARRISON_OTHER_CHANCE:
+			continue
+		var pool: Array = roll_army(faction_id, other, rng).filter(func(k): return not bool(KITS[k].get("leader", false)))
+		if not pool.is_empty():
+			army.append(pool[rng.randi() % pool.size()])
+	return army
+
+
+## Step 33g: the strength a people's lair's garrison fights at (its step: the bands it sends out, one below the lair's own
+## number); a beast's lair its own.
+static func garrison_step(faction_id: String, lair_tier: int) -> int:
+	return maxi(0, lair_tier - 1) if faction(faction_id).has("bands") else lair_tier
+
+
+## Step 33g: the chance a garrison takes in one fighter of the step above, and one of the step below.
+const GARRISON_OTHER_CHANCE := 0.5
 ## Step 23e: levels a beast of a deadly or legendary pack or brood is born above its kit's "level" (older, bigger beasts:
 ## the stats only, as beasts learn no skills); before, the late packs fell to a late company without a scratch.
 const BEAST_TIER_LEVELS := [0, 0, 0, 0, 3, 4]
@@ -3927,6 +4037,13 @@ const LEGACY_IDS := {
 	"campo": "field", "floresta": "forest", "colinas": "hills",
 }
 
+## Step 33g: the orcs carry no bows any more (the owner): an old save's orc bow becomes the orc throwing weapon of its
+## grade (an axe of its grade in someone's weapon hand), its orc archers spear hurlers (SaveSystem, saves before v57).
+const ORC_BOW_IDS := {"horn_bow": "orc_heavy_javelin", "orc_great_bow": "orc_barbed_javelin",
+	"orc_blackhorn_bow": "orc_iron_spit", "orc_thunder_bow": "orc_chiefs_skewer", "orc_archer": "orc_spear_hurler"}
+const ORC_BOW_IN_HAND := {"horn_bow": "orc_axe", "orc_great_bow": "orc_hewer", "orc_blackhorn_bow": "orc_crescent_axe",
+	"orc_thunder_bow": "orc_skullreaver"}
+
 ## Town names from saves made before version 6.
 const LEGACY_TOWN_NAMES := {
 	"Vila Pedrosa": "Stonebury", "Porto Cinzento": "Greyport", "Alto do Corvo": "Raven's Height",
@@ -4534,6 +4651,33 @@ static func armor_path(id: String) -> String:
 
 
 ## Step 33e: the line an item's path is (WEAPON_PATHS or ARMOR_PATHS), [] for one on none.
+## Step 33g: the line an item climbs by grade, Common to Masterwork (no Named): its path, or a people's own ladder
+## (UPGRADES among its maker's pieces); [] for clothes, natural weapons and quivers.
+static func grade_line(id: String) -> Array:
+	var line := path_line(id)
+	if not line.is_empty():
+		return line.filter(func(x): return str(x) != "" and not is_unique(str(x)))
+	var maker := str(item(id).get("faction", ""))
+	if maker == "" or is_unique(id):
+		return []
+	var root := id
+	var guard := 0
+	while guard < 8:
+		guard += 1
+		var below := ""
+		for key in UPGRADES:
+			if str(UPGRADES[key]) == root and str(item(str(key)).get("faction", "")) == maker:
+				below = str(key)
+				break
+		if below == "":
+			break
+		root = below
+	var out: Array = [root]
+	while UPGRADES.has(out[-1]) and str(item(str(UPGRADES[out[-1]])).get("faction", "")) == maker and out.size() < 8:
+		out.append(str(UPGRADES[out[-1]]))
+	return out
+
+
 static func path_line(id: String) -> Array:
 	var path := weapon_path(id)
 	if path != "":

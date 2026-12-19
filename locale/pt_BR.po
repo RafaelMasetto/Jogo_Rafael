@@ -14990,3 +14990,179 @@ msgstr "equipamento"
 
 msgid "Worth %d gold; the market asks %s times that for %s (looting is how a company arms itself cheaply), and your standing in %s divides it by %.2f."
 msgstr "Vale %d de ouro; o mercado pede %s vezes isso por %s (saquear é como uma companhia se arma barato), e sua reputação em %s divide por %.2f."
+
+# Step 33g: warbands by step
+msgid "Thugs"
+msgstr "Brutamontes"
+
+msgid "Brigands"
+msgstr "Salteadores"
+
+msgid "Outlaws"
+msgstr "Foras da lei"
+
+msgid "Robber knights"
+msgstr "Cavaleiros salteadores"
+
+msgid "The renegade company"
+msgstr "A companhia renegada"
+
+msgid "Whelp pack"
+msgstr "Bando de filhotes"
+
+msgid "Raiding pack"
+msgstr "Bando de pilhagem"
+
+msgid "War party"
+msgstr "Grupo de guerra"
+
+msgid "Blood host"
+msgstr "Hoste de sangue"
+
+msgid "Ironback horde"
+msgstr "Horda dos Costas-de-ferro"
+
+msgid "The great horde"
+msgstr "A grande horda"
+
+msgid "Tunnel rats"
+msgstr "Ratos de túnel"
+
+msgid "Snare gang"
+msgstr "Gangue das armadilhas"
+
+msgid "Raiding gang"
+msgstr "Gangue de pilhagem"
+
+msgid "Boss's crew"
+msgstr "Bando do chefe"
+
+msgid "Overseer's horde"
+msgstr "Horda do capataz"
+
+msgid "The King's Teeth"
+msgstr "Os Dentes do Rei"
+
+msgid "Restless bones"
+msgstr "Ossos inquietos"
+
+msgid "Hollow ranks"
+msgstr "Fileiras ocas"
+
+msgid "Grave legion"
+msgstr "Legião da cova"
+
+msgid "Barrow guard"
+msgstr "Guarda do túmulo"
+
+msgid "Court under the hill"
+msgstr "Corte sob a colina"
+
+msgid "The host of the dead kings"
+msgstr "A hoste dos reis mortos"
+
+msgid "%s, under %s"
+msgstr "%s, sob %s"
+
+msgid "%s: warband %d of %d of the %s, each its own kind of band; they carry %s gear."
+msgstr "%s: bando %d de %d dos %s, cada um de um tipo próprio; levam equipamento %s."
+
+msgid "Their leader carries a grade better."
+msgstr "Seu líder leva um grau acima."
+
+msgid "Their leader may carry a named piece, one of a kind."
+msgstr "Seu líder pode levar uma peça renomada, única."
+
+msgid "They have no leader: only the stronger warbands do."
+msgstr "Não têm líder: só os bandos mais fortes têm."
+
+msgid "It holds the %s it sends out, more of them, now and then a fighter of a stronger or weaker band."
+msgstr "Abriga os %s que manda para fora, em maior número, e às vezes um lutador de um bando mais forte ou mais fraco."
+
+msgid "Thug"
+msgstr "Brutamontes"
+
+msgid "A village tough out for a purse, with whatever was at hand when he left home."
+msgstr "Um valentão de aldeia atrás de uma bolsa, com o que tinha à mão quando saiu de casa."
+
+msgid "Poacher"
+msgstr "Caçador furtivo"
+
+msgid "Poachers"
+msgstr "Caçadores furtivos"
+
+msgid "Took a lord's deer for years before taking travellers' purses. A sure shot from behind a tree."
+msgstr "Roubou os cervos de um senhor por anos antes de roubar as bolsas dos viajantes. Um tiro certo de trás de uma árvore."
+
+msgid "Outlaw Captain"
+msgstr "Capitão Fora da Lei"
+
+msgid "Outlaw Captains"
+msgstr "Capitães Foras da Lei"
+
+msgid "Sold a lord's war for a better price, and kept the men who followed. Leads outlaws who were soldiers once."
+msgstr "Vendeu a guerra de um senhor por um preço melhor, e ficou com os homens que o seguiram. Lidera foras da lei que já foram soldados."
+
+msgid "A lord's armored soldier, gone over to his robber knight. Steel from head to foot and the drill to use it."
+msgstr "O soldado blindado de um senhor, passado para o lado do seu cavaleiro salteador. Aço da cabeça aos pés e o treino para usá-lo."
+
+msgid "Renegade Captain"
+msgstr "Capitão Renegado"
+
+msgid "Renegade Captains"
+msgstr "Capitães Renegados"
+
+msgid "Led a free company that a lord would not pay, and took the pay from the land instead. Whole provinces fear the name."
+msgstr "Liderou uma companhia livre que um senhor não quis pagar, e tirou o pagamento da terra. Províncias inteiras temem o nome."
+
+msgid "Great Warchief"
+msgstr "Grande Chefe de Guerra"
+
+msgid "Great Warchiefs"
+msgstr "Grandes Chefes de Guerra"
+
+msgid "Has gathered the clans under one banner of bones. The other warchiefs follow it into battle, and fear it more than the enemy."
+msgstr "Reuniu os clãs sob uma bandeira de ossos. Os outros chefes de guerra o seguem na batalha, e o temem mais que ao inimigo."
+
+msgid "Goblin King"
+msgstr "Rei Goblin"
+
+msgid "Goblin Kings"
+msgstr "Reis Goblins"
+
+msgid "Sits on a throne of stolen shields under the mountain and sends overseers where it will not go itself. When it comes out, it comes with its teeth."
+msgstr "Senta num trono de escudos roubados sob a montanha e manda capatazes aonde não quer ir. Quando sai, sai com seus dentes."
+
+msgid "Sworn Blade"
+msgstr "Lâmina Jurada"
+
+msgid "Sworn Blades"
+msgstr "Lâminas Juradas"
+
+msgctxt "female"
+msgid "Thug"
+msgstr "Brutamontes"
+
+msgctxt "female"
+msgid "Poacher"
+msgstr "Caçadora furtiva"
+
+msgctxt "female"
+msgid "Outlaw Captain"
+msgstr "Capitã Fora da Lei"
+
+msgctxt "female"
+msgid "Sworn Blade"
+msgstr "Lâmina Jurada"
+
+msgctxt "female"
+msgid "Renegade Captain"
+msgstr "Capitã Renegada"
+
+msgctxt "female"
+msgid "Great Warchief"
+msgstr "Grande Chefe de Guerra"
+
+msgctxt "female"
+msgid "Goblin Queen"
+msgstr "Rainha Goblin"

@@ -696,6 +696,8 @@ func _update_hover() -> void:
 	if party != null:
 		var lines: Array = ["%s  (%s, %s)" % [party.display_name, party.faction_name(), party.strength_name().to_lower()], tr("Numbers: %s") % party.rough_army()]
 		lines.append(strength_line(party.tier))  # step 21c
+		if band_line(party.faction, party.tier) != "":
+			lines.append(band_line(party.faction, party.tier))  # step 33g
 		var against := Game.open_contract_against(party.id)
 		if not against.is_empty():
 			lines.append(contract_line(against))
@@ -730,6 +732,10 @@ func _update_hover() -> void:
 func lair_tooltip(lair: Lair) -> String:
 	var lines: Array = ["%s  (%s)" % [lair.kind_name(), lair.strength_name()], tr("Garrison: %s") % lair.rough_garrison()]
 	lines.append(tr("A lair sends warbands out until it is destroyed; destroying it wins Glory, its hoard and the standing of the settlements near it."))  # step 21c
+	if GameData.faction(lair.faction()).has("bands"):  # step 33g: its own step's warband, more of them
+		var step := GameData.garrison_step(lair.faction(), lair.tier)
+		lines.append(tr("It holds the %s it sends out, more of them, now and then a fighter of a stronger or weaker band.") % GameData.band_name(lair.faction(), step).to_lower())
+		lines.append(band_line(lair.faction(), step))
 	var out := world.bands_of(lair)
 	if out > 0:
 		lines.append(tr("%d of its warbands roam nearby") % out if out > 1 else tr("One of its warbands roams nearby"))
@@ -743,6 +749,23 @@ func lair_tooltip(lair: Lair) -> String:
 ## Step 21c: what a warband's strength means: "Strength 2 of 4: the stronger, the more fighters and the higher their levels."
 static func strength_line(tier: int) -> String:
 	return Loc.t("Strength %d of %d: the stronger, the more fighters, the higher their levels and the better their gear.") % [tier + 1, EnemyParty.TIER_NAMES.size()]
+
+
+## Step 33g: what kind of warband a people's band is: "Raiders: warband 3 of 6 of the bandits; they carry Quality gear, and
+## have no leader." ("" for beasts.)
+static func band_line(faction_id: String, tier: int) -> String:
+	if not GameData.faction(faction_id).has("bands"):
+		return ""
+	var grade := GameData.grade_name(str(GameData.GRADES[GameData.warband_grade(tier)]))
+	var text := Loc.t("%s: warband %d of %d of the %s, each its own kind of band; they carry %s gear.") \
+		% [GameData.band_name(faction_id, tier), tier + 1, EnemyParty.TIER_NAMES.size(), GameData.faction_name(faction_id).to_lower(), grade]
+	if GameData.warband_grade(tier, true) > GameData.warband_grade(tier) and GameData.roll_army(faction_id, tier, RandomNumberGenerator.new()).any(func(k): return bool(GameData.KITS[k].get("leader", false))):
+		text += " " + Loc.t("Their leader carries a grade better.")
+	elif tier >= Game.UNIQUE_MIN_TIER:
+		text += " " + Loc.t("Their leader may carry a named piece, one of a kind.")
+	elif tier < 3:
+		text += " " + Loc.t("They have no leader: only the stronger warbands do.")
+	return text
 
 
 ## A tooltip line on a contract's target: "◆ Bounty from Ashford: Gorbag Bloodaxe".

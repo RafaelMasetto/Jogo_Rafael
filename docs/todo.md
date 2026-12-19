@@ -32,8 +32,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   accessories on their paths, the hands slot with five gloves, the heavy path's fatigue, closed helmets' -10 to shots and
   throws, the markets by grade. **Worth a look in play**: the cheaper heavy armor (the coat of plates 200, the plate cuirass
   400) at its new fatigue; the gloves on the Company screen. **33f-1 is done** (no new save version): 38 new pieces, every
-  armor, shield and accessory path full, ten of them Named, art borrowed. **Next: 33g** in code (the warbands by step,
-  `docs/warbands_by_step.md`); **33f-2**, the new pieces' art (PixelLab layers, the gloves on the figures), alongside.
+  armor, shield and accessory path full, ten of them Named, art borrowed. **33g is done** (save version 57): six named
+  warbands per people, gear fixed by strength, leaders from Very strong on, no orc bows, lairs holding their own band.
+  **Next: 33h**, balance runs of every people by strength (`tools\balance_runs.ps1`, about 30 seconds a battle: keep them
+  small); **33f-2**, the new pieces' art (PixelLab layers, the gloves on the figures), alongside.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up. **Step 34
   is planned**: a fog of war in battle (to design with the owner).
 
@@ -336,6 +338,27 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33g: warbands by step** (2026-12-19, the owner's design in `docs/warbands_by_step.md`; **save version 57**). Each
+  people (bandits, orcs, goblins, the undead) sends out **six different warbands, one per strength**, named
+  (`FACTIONS[...]["bands"]`: Thugs, Brigands, Raiders, Outlaws, Robber knights, The renegade company; Whelp pack, Raiding
+  pack, War party, Blood host, Ironback horde, The great horde; Tunnel rats, Snare gang, Raiding gang, Boss's crew,
+  Overseer's horde, The King's Teeth; Restless bones, Hollow ranks, Grave legion, Barrow guard, Court under the hill, The
+  host of the dead kings), each with its own fighters. **Gear fixed by strength**, the random upgrades gone
+  (`Battle.GEAR_UPGRADE_CHANCE` removed): `GameData.TIER_GRADE` (Common, Common with a quarter of the pieces Quality,
+  Quality, Professional, Masterwork, Masterwork) and `Combatant.gear_to_grade` (each piece to its grade on its path or its
+  people's ladder, `GameData.grade_line`; clothes into leggings, boots, a gambeson or a helmet from Quality up; a people
+  only in its own make). **Leaders only from Very strong on**, a grade up; Named pieces from Deadly on as before. New
+  fighters: the thug, the poacher, the outlaw captain, the sworn blade, the renegade captain, the great warchief, the
+  goblin king (and queen). **The orcs' archers and bows are gone**: old saves' orc bows become the orc throwing weapon of
+  their grade (an orc axe of it in a weapon hand), their archers spear hurlers (`SaveSystem.migrate_orc_bows`). **Lairs**:
+  a people's lair holds the warband it sends out, half again as many, now and then one fighter of the band above or below,
+  and fights at that step (`GameData.roll_garrison`, `garrison_step`). The map names each band ("Raiders"; "Blood host,
+  under Gorbag") and its tooltip says which of the six, its grade and its leader (`WorldMap.band_line`); a lair's says it
+  holds its band. Portuguese for every name and line, women's forms included. Tests: factions (six named bands each,
+  every fighter's gear at its grade, leaders from Very strong, no orc bow, crossbow or dagger, no goblin maul, garrisons,
+  the old-save mapping), progression; the eight suites pass. **Worth a look in play**: the early bands (thugs, whelps,
+  tunnel rats, restless bones) may be easy now, the lairs' garrisons a step weaker than before but bigger: 33h's balance
+  runs settle it.
 - **The price pass: gear is dear to buy** (2026-12-19, the owner's ask; no new save version). "Upgrading the company's
   equipment should be very costly": a market now asks a weapon's, armor's, shield's or accessory's worth times 3
   (Common, and the ungraded tunic and hood), 3.5 (Quality) or 4 (Professional, Masterwork) (`GameData.BUY_MARKUP`,
@@ -3524,13 +3547,13 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       - **33f-2.** Their art: the paper-doll layers (PixelLab: the new body armor, helmets, legs, feet and the gloves, a
         layer for each figure set), the gloves on the figures, the shields' and accessories' icons, and the figures'
         Gemini action layers where a piece changes the outline;
-    - **33g.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
+    - ~~**33g.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
       carry and wear), the random gear upgrade taken out, the orcs' bows and archers taken out (old saves: their bows map
       to a thrown weapon or are sold), the late gear on the late steps' fighters. **Drafted** in `docs/warbands_by_step.md`
       (2026-12-19) with the owner's answers: **six warbands per people, one per strength** (bandits: Thugs, Brigands,
       Raiders, Outlaws, Robber knights, the renegade company), each with fixed gear of its grade; **no leader below Very
       strong**; **a lair keeps its own warband, with more fighters** and now and then one or two of another strength;
-      **after 33e** (the owner), so each warband wears its grade too;
+      **after 33e** (the owner), so each warband wears its grade too~~ Done (see *Done*);
     - **33h.** Balance runs of every people by strength against young and late companies.
 34. **A fog of war in battle** (the owner, 2026-12-19, from 33e: closed helmets cost vision range). Today every fighter
     sees the whole field. With it, each side sees only what its fighters see: a sight range per fighter (closed helmets

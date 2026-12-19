@@ -59,7 +59,7 @@ static func create(new_id: int, new_kind: String, at: Vector2i, rng: RandomNumbe
 	var info: Dictionary = KINDS[l.kind]
 	l.tier = int(info["tier"])
 	l.display_name = info["name"]
-	l.garrison = GameData.roll_army(info["faction"], l.tier, rng)
+	l.garrison = GameData.roll_garrison(info["faction"], l.tier, rng)  # step 33g: its own step's warband, more of them
 	l.next_band_day = rng.randf_range(0.0, SPAWN_DAYS.y)
 	return l
 

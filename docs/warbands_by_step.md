@@ -1,4 +1,4 @@
-# Step 33g: warbands by step (a draft, settled in part with the owner)
+# Step 33g: warbands by step (built 2026-12-19; see docs/todo.md, Done)
 
 The owner, 2026-12-18: an enemy people does not just carry better weapons as it gets stronger; **each step is its own kind of
 warband**, with its own name and its own fighters. Bandits go from lowly thugs to raiders to professional outlaws and on.
@@ -56,7 +56,7 @@ another strength now and then: a veteran of the next band up, or hangers-on of t
 | 1 Normal | **Brigands** (poachers and runaways who have done this before) | thugs, poachers (new), a brute | the same, a few better; plain bows; hoods |
 | 2 Strong | **Raiders** (road raiders on stolen horses) | raiders, raider archers, brutes | horseman's axes, choppers, hammers, barbed javelins; hunting bows |
 | 3 Very strong | **Outlaws** (deserters who sell their skill) | the outlaw captain (new), deserters, crossbowmen, brutes | winged spears, broadswords, battle axes, glaives; crossbows; mail and helmets |
-| 4 Deadly | **Robber knights** (a lord's men gone bad) | the robber baron, men-at-arms (new), crossbowmen, deserters | knight's swords, captain's axes, halberds, morning stars; arbalests; plate |
+| 4 Deadly | **Robber knights** (a lord's men gone bad) | the robber baron, sworn blades (new), crossbowmen, deserters | knight's swords, captain's axes, halberds, morning stars; arbalests; plate |
 | 5 Legendary | **The renegade company** (a whole free company turned brigand) | its captain, robber knights as lieutenants, men-at-arms, arbalesters | the same, the captain and lieutenants with Named pieces |
 
 ## Orcs (no daggers, crossbows or bows: the orc archers go, their bows with them)

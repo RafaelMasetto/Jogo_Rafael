@@ -151,12 +151,12 @@ static func beast_tip(id: String) -> String:
 
 
 ## Step 30f-1: living off the land. Each night in camp a Hunter or a Trapper (HUNTERS, at most HUNT_MOST of them count)
-## brings HUNT_UNITS of fresh meat in a forest or in the hills, out of the desert; and the company forages FORAGE_UNITS
-## (the least and the most) of roots and berries on grass or in a forest of a temperate land (nothing in snow or sand).
+## brings HUNT_UNITS of fresh meat in a forest or in the hills, out of the desert; and the company forages roots and
+## berries on grass or in a forest of a temperate land (nothing in snow or sand). Step 31b: both by season (Seasons.FORAGE,
+## Seasons.hunt_units: summer's are the numbers of 30g, foraging 1 or 2).
 const HUNTERS := ["hunter", "trapper"]
 const HUNT_UNITS := 4
 const HUNT_MOST := 2
-const FORAGE_UNITS := [1, 2]
 
 ## Step 30f-3: a village pays part of a contract in kind, IN_KIND_CHANCE of its offers: IN_KIND_SHARE of the pay, in
 ## these kinds by these shares of its worth.
@@ -256,7 +256,7 @@ static func type_name(type: String) -> String:
 ## A new entry of a kind, bought or found on "day": full, spoiling after its days.
 static func entry(id: String, day: int, units := -1) -> Dictionary:
 	var k := kind(id)
-	var keeps := int(k.get("keeps", 0))
+	var keeps := Seasons.keeps(int(k.get("keeps", 0)), day)  # step 31b: fresh food by season
 	return {"kind": id, "units": int(k.get("units", 1)) if units < 0 else units, "spoils": day + keeps if keeps > 0 else -1}
 
 
@@ -306,6 +306,8 @@ static func place_factor(town: Town, type: String, day: int) -> float:
 	f *= float(REGION_FACTOR.get(type, {}).get(WorldNames.region_key(town.region), 1.0))
 	if town.is_sacked(day):
 		f *= SACKED_FACTOR
+	if type == "food":
+		f *= Seasons.food_price(day)  # step 31b
 	return f
 
 

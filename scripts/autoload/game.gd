@@ -1438,28 +1438,35 @@ func hunters() -> Array:
 
 ## Step 30f-1: what a night in camp at the company's place brings: {"game": units, "forage": units} (0 where the land
 ## gives none: hunting in a forest or the hills out of the desert, foraging on grass or in a forest of a temperate land).
-func land_yield() -> Dictionary:
-	var out := {"game": 0, "forage": 0}
+## Step 31b: by the season of "on_day" (today by default): Seasons.hunt_units a hunter, Seasons.forage's least and most
+## ("forage_least"); nothing in winter, nor where winter's snow still lies.
+func land_yield(on_day := -1) -> Dictionary:
+	var out := {"game": 0, "forage": 0, "forage_least": 0}
 	if world == null:
 		return out
+	var d := day() if on_day < 0 else on_day
 	var cell := world.world_to_cell(world.player_pos)
+	if world.snowed(cell):
+		return out
 	var terrain := world.terrain_at(cell)
 	var climate := world.climate_at(cell)
 	if (terrain == WorldState.Terrain.FOREST or terrain == WorldState.Terrain.HILLS) and climate != WorldState.Climate.DESERT:
-		out["game"] = hunters().size() * Supplies.HUNT_UNITS
+		out["game"] = hunters().size() * Seasons.hunt_units(d)
 	if (terrain == WorldState.Terrain.GRASS or terrain == WorldState.Terrain.FOREST) and climate == WorldState.Climate.TEMPERATE:
-		out["forage"] = Supplies.FORAGE_UNITS[1]
+		var f: Array = Seasons.forage(d)
+		out["forage"] = int(f[1])
+		out["forage_least"] = int(f[0])
 	return out
 
 
 ## Step 30f-1: a night in camp: the hunters bring fresh meat, and the company forages (see land_yield).
 func _live_off_the_land(on_day: int) -> void:
-	var y := land_yield()
+	var y := land_yield(on_day)
 	var haul := {}
 	if int(y["game"]) > 0:
 		haul["game"] = int(y["game"])
 	if int(y["forage"]) > 0:
-		haul["forage"] = rng.randi_range(Supplies.FORAGE_UNITS[0], Supplies.FORAGE_UNITS[1])
+		haul["forage"] = rng.randi_range(int(y["forage_least"]), int(y["forage"]))
 	for id in haul:
 		gain_supply(id, int(haul[id]), on_day)
 	if not haul.is_empty():

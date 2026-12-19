@@ -71,7 +71,7 @@ The **Desert** has no snow: its winter is mild (no heat penalty, foraging still 
 - **31a. The calendar and the look** (done 2026-12-19): the season from the day, the top bar and its
   tooltip, the journal's new season, the map's snow over the temperate land in winter (reusing the snow art, coming and
   going gradually) and the tints of spring and autumn, winter battles on the snow battlefield.
-- **31b. The land and food**: foraging and hunting by season, spoiling by season, food prices by season.
+- **31b. The land and food** (done 2026-12-19): foraging and hunting by season, spoiling by season, food prices by season.
 - **31c. The march**: mud, snow, high fords, the Desert's heat, the North's frozen rivers.
 - **31d. The world**: warbands by season, events tagged by season, cold camps.
 - **31e. Balance**: `tools/march_sim.tscn` through a whole year; the first guesses tuned.

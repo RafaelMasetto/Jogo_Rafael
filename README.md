@@ -157,8 +157,11 @@ or just open `project.godot` in an installed Godot 4.7.
   winter the **snow** creeps south over the temperate land from the North's snow, through winter's first third (a ragged
   line, the cells nearest the snow first), and melts back the other way through spring's; the map draws it with the
   North's snow art, and a battle fought on a snowed cell is fought on the snow battlefield (Winter-born and Salt-boiler
-  feel it). Spring is a little greener and autumn golden. What the seasons do to the land, food, the march and the
-  world comes in 31b to 31d.
+  feel it). Spring is a little greener and autumn golden. **31b**: the land and food by season: **foraging** 1 a night
+  in spring, 1 or 2 in summer, 2 in autumn, **nothing in winter**; **hunting** 4 a hunter, 5 in autumn, **nothing in
+  winter**; nothing either where snow still lies; **fresh food** (bread, fresh meat, roots and berries) keeps a day less
+  in summer and twice as long in winter; **food prices** x1.25 in spring, x0.8 in autumn, x1.3 in winter. The day's
+  tooltip, the camp's and the market's food prices say so. The march and the world come in 31c and 31d.
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
@@ -1879,7 +1882,8 @@ tests/world_test.tscn         automated test of the world generator (settings, r
                               hunting and foraging by terrain and climate, two hunters at most, a night in camp),
                               the supply icons (30g), the seasons (31a: the calendar, thirds, the snow's cover coming
                               and melting, snowed cells nearest the North first, never the Desert, battles on snow,
-                              the journal's winter)
+                              the journal's winter; 31b: foraging, hunting, spoiling and food prices by season, nothing
+                              from the land in winter or under snow)
 tests/factions_test.tscn      automated test of the enemy factions and lairs (warbands, looks, undead, piercing,
                               nimble, loot, where lairs show up, lair warbands, lair battles, old saves; 23e-2: the
                               late packs' Elders, Tearing jaws, the bigger late packs and broods; 26: the boars' kits,

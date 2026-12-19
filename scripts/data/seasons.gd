@@ -27,6 +27,20 @@ const ARRIVALS := [
 	"Autumn has come: the harvest is in, and the woods are full of nuts and fat deer.",
 	"Winter has come: the snow is creeping down from the North, and the nights in camp are cold.",
 ]
+## Step 31b, the land and food by season (docs/seasons.md). Foraging at camp, the least and the most a night, by season
+## (spring's shoots, summer's as before, autumn's nuts and berries, nothing in winter); hunting: Supplies.HUNT_UNITS a
+## hunter, HUNT_AUTUMN more in autumn (the deer are fat), nothing in winter (the owner); none where snow lies.
+const FORAGE := [[1, 1], [1, 2], [2, 2], [0, 0]]
+const HUNT_AUTUMN := 1
+## Food prices by season (the stores low before the harvest in spring, the harvest in autumn, winter dear).
+const FOOD_PRICE := [1.25, 1.0, 0.8, 1.3]
+## Fresh food (keeping FRESH_KEEPS days or fewer: bread, fresh meat, roots and berries) keeps SUMMER_LESS days less in
+## summer (at least one) and WINTER_TIMES as long in winter.
+const FRESH_KEEPS := 5
+const SUMMER_LESS := 1
+const WINTER_TIMES := 2
+const FOOD_PRICE_WHY := ["the stores are low before the harvest", "", "the harvest is in", "winter: little comes to market"]
+
 ## The map's colour by season (multiplied into the day's light): spring a little greener, autumn golden, winter cold.
 const TINTS := [Color(0.94, 1.0, 0.92), Color(1, 1, 1), Color(1.0, 0.93, 0.8), Color(0.93, 0.96, 1.0)]
 
@@ -91,6 +105,38 @@ static func tint(day: int) -> Color:
 	return TINTS[season(day)]
 
 
+## Step 31b: foraging a night at camp this season, [least, most].
+static func forage(day: int) -> Array:
+	return FORAGE[season(day)]
+
+
+## Step 31b: the fresh meat a hunter brings a night this season (0 in winter).
+static func hunt_units(day: int) -> int:
+	match season(day):
+		Season.WINTER:
+			return 0
+		Season.AUTUMN:
+			return Supplies.HUNT_UNITS + HUNT_AUTUMN
+	return Supplies.HUNT_UNITS
+
+
+static func food_price(day: int) -> float:
+	return FOOD_PRICE[season(day)]
+
+
+## Step 31b: how long a kind bought or found on "day" keeps (its "keeps"; 0 keeps for good): fresh food less in summer,
+## longer in winter.
+static func keeps(base: int, day: int) -> int:
+	if base <= 0 or base > FRESH_KEEPS:
+		return base
+	match season(day):
+		Season.SUMMER:
+			return maxi(1, base - SUMMER_LESS)
+		Season.WINTER:
+			return base * WINTER_TIMES
+	return base
+
+
 ## The journal's line when a season begins on "day" (empty when it does not).
 static func arrival(day: int) -> String:
 	if day <= 1 or day_in_season(day) != 0:
@@ -107,7 +153,28 @@ static func tip(day: int) -> String:
 		lines.append(Loc.t("Winter: snow lies over the land (%d%% of the way south), and battles there are fought on snow.") % roundi(cover * 100.0))
 	elif cover > 0.0:
 		lines.append(Loc.t("The snow is melting from the south (%d%% of the land still white).") % roundi(cover * 100.0))
+	lines.append(land_line(day))
 	return "\n".join(lines)
+
+
+## Step 31b: what the season does to the land and food, in a line.
+static func land_line(day: int) -> String:
+	var f: Array = forage(day)
+	var parts: Array = []
+	if season(day) == Season.WINTER:
+		parts.append(Loc.t("no foraging or hunting"))
+	else:
+		parts.append(Loc.t("foraging %d to %d a night") % [int(f[0]), int(f[1])] if f[0] != f[1] else Loc.t("foraging %d a night") % int(f[0]))
+		parts.append(Loc.t("a hunter brings %d fresh meat") % hunt_units(day))
+	var price := food_price(day)
+	if not is_equal_approx(price, 1.0):
+		parts.append(Loc.t("food costs x%.2f (%s)") % [price, Loc.t(FOOD_PRICE_WHY[season(day)])])
+	match season(day):
+		Season.SUMMER:
+			parts.append(Loc.t("fresh food spoils a day sooner"))
+		Season.WINTER:
+			parts.append(Loc.t("fresh food keeps twice as long"))
+	return Loc.t("%s: %s.") % [season_name(day), ", ".join(parts)]
 
 
 ## Every text, for the translation test.
@@ -116,4 +183,5 @@ static func all_texts() -> Array:
 	for p in PARTS:
 		out.append_array(p)
 	out.append_array(ARRIVALS)
+	out.append_array(FOOD_PRICE_WHY.filter(func(t): return t != ""))
 	return out

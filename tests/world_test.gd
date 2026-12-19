@@ -49,6 +49,7 @@ func _ready() -> void:
 	_test_living_off_the_land()  # step 30f-1
 	_test_supply_icons()  # step 30g
 	_test_seasons()  # step 31a
+	_test_seasons_land()  # step 31b
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -522,20 +523,22 @@ func _test_living_off_the_land() -> void:
 				desert = c
 	_check(forest.x >= 0, "a temperate forest to camp in")
 	w.player_pos = w.cell_center(forest)
-	_check(Game.land_yield() == {"game": 0, "forage": Supplies.FORAGE_UNITS[1]}, "a forest with no hunter: roots and berries only")
+	var season_forage: Array = Seasons.forage(Game.day())
+	_check(int(Game.land_yield()["game"]) == 0 and int(Game.land_yield()["forage"]) == int(season_forage[1]), "a forest with no hunter: roots and berries only")
 	Game.company.append(_plain_recruit("hunter"))
 	Game.company.append(_plain_recruit("trapper"))
 	Game.company.append(_plain_recruit("hunter"))
-	_check(int(Game.land_yield()["game"]) == Supplies.HUNT_MOST * Supplies.HUNT_UNITS, "with hunters, fresh meat: %d (two hunt at most)" % (Supplies.HUNT_MOST * Supplies.HUNT_UNITS))
-	_check(WorldHUD.land_tip().contains("%d fresh meat" % (Supplies.HUNT_MOST * Supplies.HUNT_UNITS)), "the camp's tooltip says what the land brings")
+	var hunt := Supplies.HUNT_MOST * Seasons.hunt_units(Game.day())
+	_check(int(Game.land_yield()["game"]) == hunt, "with hunters, fresh meat: %d (two hunt at most)" % hunt)
+	_check(WorldHUD.land_tip().contains("%d fresh meat" % hunt), "the camp's tooltip says what the land brings")
 	Game.supplies = []
 	Game._live_off_the_land(Game.day())
-	_check(Supplies.total(Game.supplies.filter(func(e): return e["kind"] == "game"), "food") == Supplies.HUNT_MOST * Supplies.HUNT_UNITS
-		and Game.supplies.any(func(e): return e["kind"] == "forage" and int(e["units"]) >= Supplies.FORAGE_UNITS[0]) and _logged("From the land around the camp"),
+	_check(Supplies.total(Game.supplies.filter(func(e): return e["kind"] == "game"), "food") == hunt
+		and Game.supplies.any(func(e): return e["kind"] == "forage" and int(e["units"]) >= int(season_forage[0])) and _logged("From the land around the camp"),
 		"a night in camp: meat from the hunt and roots and berries, in the journal")
 	if desert.x >= 0:
 		w.player_pos = w.cell_center(desert)
-		_check(Game.land_yield() == {"game": 0, "forage": 0} and WorldHUD.land_tip().contains("Nothing to forage"), "the desert gives nothing")
+		_check(int(Game.land_yield()["game"]) == 0 and int(Game.land_yield()["forage"]) == 0 and WorldHUD.land_tip().contains("Nothing to forage"), "the desert gives nothing")
 	w.player_pos = w.cell_center(forest)
 	Game.supplies = [Supplies.entry("hardtack", Game.day())]
 	Game.time_days = floorf(Game.time_days) + 0.9
@@ -636,6 +639,51 @@ func _test_seasons() -> void:
 	Game.company = kept["company"]
 	Game.contracts = kept["contracts"]
 	Game.supplies = kept["supplies"]
+	Game.update_season()
+
+
+## Step 31b: the land and food by season: foraging and hunting (nothing in winter, nor where snow lies), fresh food
+## keeping less in summer and longer in winter, food prices.
+func _test_seasons_land() -> void:
+	_check(Seasons.forage(1) == [1, 1] and Seasons.forage(61) == [1, 2] and Seasons.forage(121) == [2, 2] and Seasons.forage(181) == [0, 0],
+		"foraging: 1 in spring, 1 or 2 in summer, 2 in autumn, none in winter")
+	_check(Seasons.hunt_units(1) == Supplies.HUNT_UNITS and Seasons.hunt_units(121) == Supplies.HUNT_UNITS + 1 and Seasons.hunt_units(181) == 0,
+		"hunting: more in autumn, none in winter")
+	_check(Supplies.entry("bread", 61)["spoils"] == 61 + 4 and Supplies.entry("bread", 181)["spoils"] == 181 + 10
+		and Supplies.entry("bread", 1)["spoils"] == 1 + 5 and Supplies.entry("game", 181)["spoils"] == 181 + 6
+		and Supplies.entry("grain", 61)["spoils"] == 61 + 40 and Supplies.entry("tool_roll", 181)["spoils"] == -1,
+		"fresh food keeps a day less in summer and twice as long in winter; the rest as ever")
+	var w := _generate(WorldSettings.from_preset(WorldSettings.PRESET_ORDER[0]), SEEDS[0])
+	var town: Town = w.towns[0]
+	var spring := Supplies.price(town, "salt_pork", 1, 1.0)
+	var autumn := Supplies.price(town, "salt_pork", 121, 1.0)
+	var winter := Supplies.price(town, "salt_pork", 181, 1.0)
+	_check(spring > autumn and winter > spring and Supplies.price(town, "tool_roll", 1, 1.0) == Supplies.price(town, "tool_roll", 121, 1.0),
+		"food dear in spring and winter, cheap in autumn (%d, %d, %d); tools the same all year" % [spring, autumn, winter])
+	_check(Seasons.land_line(181).contains("no foraging or hunting") and Seasons.land_line(121).contains("x0.80"), "the season's line says so")
+	# At camp: a forest with a hunter gives nothing in winter, nor under spring's last snow.
+	var kept := {"world": Game.world, "company": Game.company.duplicate(), "time": Game.time_days, "pos": w.player_pos}
+	Game.world = w
+	Game.company = [_plain_recruit("hunter")]
+	for y in w.height:
+		for x in w.width:
+			var c := Vector2i(x, y)
+			if w.terrain_at(c) == WorldState.Terrain.FOREST and w.climate_at(c) == WorldState.Climate.TEMPERATE and not w.road.has(c):
+				w.player_pos = w.cell_center(c)
+	w.snow_cover = 0.0
+	Game.time_days = 121.5
+	_check(int(Game.land_yield()["game"]) == Supplies.HUNT_UNITS + 1 and int(Game.land_yield()["forage"]) == 2, "autumn in a forest: fat deer and nuts")
+	Game.time_days = 200.5
+	Game.update_season()
+	_check(int(Game.land_yield()["game"]) == 0 and int(Game.land_yield()["forage"]) == 0 and WorldHUD.land_tip().contains("no foraging or hunting in winter"),
+		"winter: nothing, and the camp's tooltip says why")
+	Game.time_days = 241.5
+	w.snow_cover = 1.0
+	_check(int(Game.land_yield()["game"]) == 0, "nothing where the snow still lies in early spring")
+	Game.world = kept["world"]
+	Game.company = kept["company"]
+	Game.time_days = kept["time"]
+	w.player_pos = kept["pos"]
 	Game.update_season()
 
 

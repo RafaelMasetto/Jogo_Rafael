@@ -1462,14 +1462,20 @@ static func supply_count_text(type: String) -> String:
 static func land_tip() -> String:
 	var y := Game.land_yield()
 	var lines: Array = []
+	var winter := Seasons.season(Game.day()) == Seasons.Season.WINTER
+	var snow := Game.world != null and Game.world.snowed(Game.world.world_to_cell(Game.world.player_pos))
+	if winter or snow:  # step 31b
+		lines.append(Loc.t("Nothing from the land here: no foraging or hunting in winter, nor where the snow lies."))
+		return "\n".join(lines)
 	if int(y["game"]) > 0:
 		lines.append(Loc.t("Here a night in camp brings %d fresh meat: %s hunt.") % [int(y["game"]), ", ".join(Game.hunters().map(func(m): return m.display_name))])
 	else:
 		lines.append(Loc.t("No hunting here: it needs a Hunter or a Trapper in the company, and a forest or the hills out of the desert."))
 	if int(y["forage"]) > 0:
-		lines.append(Loc.t("The company forages %d to %d roots and berries a night here.") % [Supplies.FORAGE_UNITS[0], Supplies.FORAGE_UNITS[1]])
+		lines.append(Loc.t("The company forages %d to %d roots and berries a night here.") % [int(y["forage_least"]), int(y["forage"])])
 	else:
 		lines.append(Loc.t("Nothing to forage here: only grass and forest of a temperate land give it."))
+	lines.append(Seasons.land_line(Game.day()))
 	return "\n".join(lines)
 
 

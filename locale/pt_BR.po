@@ -14573,3 +14573,43 @@ msgstr "Inverno: a neve cobre a terra (%d%% do caminho para o sul), e as batalha
 
 msgid "The snow is melting from the south (%d%% of the land still white)."
 msgstr "A neve está derretendo a partir do sul (%d%% da terra ainda branca)."
+
+# Step 31b: the land and food by season
+msgid "the stores are low before the harvest"
+msgstr "os estoques estão baixos antes da colheita"
+
+msgid "the harvest is in"
+msgstr "a colheita foi recolhida"
+
+msgid "winter: little comes to market"
+msgstr "inverno: pouco chega ao mercado"
+
+msgid "no foraging or hunting"
+msgstr "nada de coleta nem caça"
+
+msgid "foraging %d to %d a night"
+msgstr "coleta de %d a %d por noite"
+
+msgid "foraging %d a night"
+msgstr "coleta de %d por noite"
+
+msgid "a hunter brings %d fresh meat"
+msgstr "um caçador traz %d de carne fresca"
+
+msgid "food costs x%.2f (%s)"
+msgstr "a comida custa x%.2f (%s)"
+
+msgid "fresh food spoils a day sooner"
+msgstr "a comida fresca estraga um dia antes"
+
+msgid "fresh food keeps twice as long"
+msgstr "a comida fresca dura o dobro"
+
+msgid "Nothing from the land here: no foraging or hunting in winter, nor where the snow lies."
+msgstr "Nada da terra aqui: nada de coleta nem caça no inverno, nem onde a neve cobre o chão."
+
+msgid "%s: food costs x%.2f (%s); counted in the factor above."
+msgstr "%s: a comida custa x%.2f (%s); já contado no fator acima."
+
+msgid "%s: %s."
+msgstr "%s: %s."

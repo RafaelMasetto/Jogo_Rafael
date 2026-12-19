@@ -199,7 +199,7 @@ func _land_units() -> int:
 	var n := 0
 	for e in Game.supplies:
 		var id := str(e["kind"])
-		if ["game", "forage"].has(id) and int(e["spoils"]) == Game.day() + int(Supplies.kind(id)["keeps"]):
+		if ["game", "forage"].has(id) and int(e["spoils"]) == Game.day() + Seasons.keeps(int(Supplies.kind(id)["keeps"]), Game.day()):
 			n += int(e["units"])
 	return n
 

@@ -1,9 +1,17 @@
-# Step 33e: armor, shields and accessories on paths (a draft, to settle with the owner)
+# Step 33e: armor, shields and accessories on paths (a draft, settled in part with the owner)
 
 The owner, 2026-12-18: armor of every kind, shields and accessories follow the weapons' logic of 33a: the same five grades
 (Common, Quality, Professional, Masterwork, Named), a clear path through them for every kind, and every step up a
 considerable step up. 33e settles the paths and puts the existing pieces on them (grades, prices, markets); 33f makes the
 new pieces. Drafted 2026-12-19 from the game as it is. **Nothing is built until the owner settles it.**
+
+## The owner's answers (2026-12-19)
+
+1. **Gloves and gauntlets** were forgotten in the first armor design: the owner asks whether to add them (a hands slot,
+   below: proposed, waiting for the owner's yes).
+2. **The heavy path keeps its armor and is more tiring to wear** (its fatigue goes up, below).
+3. **Closed helmets cost ranged accuracy and vision range** (the battles have no vision range yet: below).
+4. **All the new pieces are made** in 33f.
 
 The prices follow the weapons' bands (33a): Common up to 90, Quality 110 to 200, Professional 250 to 400, Masterwork 450 to
 750, Named 1100 and up. "New" is a piece to make in 33f; its name is a suggestion. Numbers are armor points (already ×3,
@@ -19,25 +27,48 @@ coat would beat a Professional mail shirt for a third of the price.
 
 | Grade | Light (fatigue 2 to 8) | Medium (fatigue 9 to 13) | Heavy (fatigue 15 to 26) |
 |---|---|---|---|
-| Common | Padded gambeson (18) | **new**: ring jerkin, leather sewn with iron rings (42) | **new**: old breastplate, a dented soldier's plate on straps (75) |
-| Quality | Leather cuirass (36) | Scale coat (60) | Coat of plates (105) |
-| Professional | Boiled leather jack (54) | Chainmail (84) | Plate cuirass (140) |
-| Masterwork | **new**: brigandine of the duellist, velvet over riveted plates (72) | Riveted mail (108) | Knight's plate (180) |
-| Named | **new**, with a story (90) | The Gilded Hauberk (132) | The Iron Saint (220) |
+| Common | Padded gambeson (18) | **new**: ring jerkin, leather sewn with iron rings (42) | **new**: old breastplate, a dented soldier's plate on straps (90, fatigue 18) |
+| Quality | Leather cuirass (36) | Scale coat (60) | Coat of plates (120, fatigue 16 → 20) |
+| Professional | Boiled leather jack (54) | Chainmail (84) | Plate cuirass (165, fatigue 22 → 24) |
+| Masterwork | **new**: brigandine of the duellist, velvet over riveted plates (72) | Riveted mail (108) | Knight's plate (210, fatigue 26 → 28) |
+| Named | **new**, with a story (90) | The Gilded Hauberk (132) | The Iron Saint (246, fatigue 24 → 26) |
 
-The light and medium numbers are today's. The heavy path comes down a little (coat of plates 120 → 105, plate cuirass
-165 → 140, Knight's plate 210 → 180, Iron Saint 246 → 220) so that its Common is not a bargain; or the heavy pieces keep
-their numbers and their fatigue goes up instead (question 2).
+The light and medium numbers are today's. **The heavy path keeps its armor and is more tiring to wear** (the owner): its
+Common gives about a Professional mail shirt's armor, but at half again its fatigue, so it is no bargain; each heavy grade
+costs more fatigue than the medium one of a grade higher.
 
 ## Helmets: open and closed (the hood stays below Common)
 
-| Grade | Open (see well, less armor) | Closed (more armor, less sight: Initiative or ranged hit) |
+| Grade | Open (see well, less armor) | Closed (more armor, less sight: ranged accuracy and vision range) |
 |---|---|---|
 | Common | Iron helmet (24) | **new**: spangenhelm with a mail aventail (33) |
 | Quality | Kettle hat (33) | Closed helmet (45) |
 | Professional | **new**: sallet (42) | **new**: bascinet with a visor (56) |
 | Masterwork | **new**: barbute (52) | Great helm (66) |
 | Named | **new**, with a story (62) | **new**, with a story (78; the Crown-helm of Hrafn is the undead's) |
+
+**What a closed helmet costs** (the owner): ranged accuracy and vision range. Ranged accuracy is simple: its wearer
+shoots and throws at, say, -10 (-5 for a Masterwork or Named one, a better visor). **Vision range does not exist in the
+battles yet**: every fighter sees the whole field. It could mean one of these (question 5):
+- a **short sight**: the wearer cannot shoot or throw beyond 4 tiles, nor see what an enemy farther away carries;
+- **blind flanks**: an enemy attacking from the wearer's side or back gets +10 to hit (the helm's narrow slit);
+- a true **fog of war** in battle: each side sees only what its fighters see, closed helms seeing less far (a big
+  change to the battles and the AI, a step of its own).
+
+## Hands: gloves and gauntlets (proposed: a new slot, waiting for the owner's yes)
+
+| Grade | Hands |
+|---|---|
+| Common | **new**: leather gloves (9) |
+| Quality | **new**: riveted gloves, leather with iron studs on the backs (13) |
+| Professional | **new**: mail mittens (17) |
+| Masterwork | **new**: plate gauntlets (22) |
+| Named | **new**, with a story (28) |
+
+A hands slot is more than five pieces: the Company screen gets a new slot, the save a new field (a version bump), every
+figure set a new paper-doll layer (PixelLab) and every Gemini action sheet a gloves layer, the enemies' kits a pair each
+(the peoples' own: orc hide wraps, goblin rag mitts, the dead's rusted gauntlets). Its armor counts with the body's, as
+the legs' and feet's do.
 
 ## Legs and feet: one path each
 
@@ -82,16 +113,11 @@ their own named pieces, as their weapons do; 33g dresses each warband in its gra
 - The markets sell armor, shields and accessories by grade (`Town.MARKET_GRADES`, as the weapons).
 - Tests (every path full once 33f is in, each grade a step up, prices in bands), README.
 
-**The cost to weigh**: about 38 new pieces in 33f. Body armor, helmets, legs and feet are paper-doll layers: each needs
+**The cost**: about 38 new pieces in 33f, 43 with the hands (the owner: make them all). Body armor, helmets, legs and feet are paper-doll layers: each needs
 its PixelLab layer for every figure set, and its Gemini action layers (step 25). Shields and accessories are cheaper (a
 picture each). 33f borrows recoloured art first, as 33c did, so the game works before the art.
 
-## Questions for the owner
+## Still open
 
-1. The kinds: three body weights, open and closed helmets, one path for legs and one for feet, four shield kinds, three
-   accessory kinds. Too many, too few?
-2. The heavy path: bring its armor down (as above), or keep its armor and raise its fatigue?
-3. Closed helmets: should they cost something besides weight (a little Initiative, or ranged hit), so the open path has a
-   reason to exist?
-4. About 38 new pieces: all of them, or start with the body armor, helmets and shields and leave legs, feet and
-   accessories with gaps for now?
+5. **Gloves and gauntlets**: add the hands slot (above)?
+6. **Vision range** for closed helmets: a short sight, blind flanks, or a fog of war in battle (above)?

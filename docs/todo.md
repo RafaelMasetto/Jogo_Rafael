@@ -27,8 +27,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   the tripled armor; 33h's balance runs settle it. **33d's prompts are written** (2026-12-18,
   `art_source/gemini/weapons_prompts.md`, sheets D to H: the blades, the axes, maces and flails, the spears and polearms,
   the thrown weapons, the eleven named): **the owner paints them** (after sheet A, attached as the style), then Claude cuts
-  each sheet and gives the weapons their own `"picture"`. **Next in code: 33e**, armor, shields and accessories on their
-  paths (to settle with the owner first: the draft paths in step 33).
+  each sheet and gives the weapons their own `"picture"`; sheets B to E are painted (2026-12-19), sheet G now has seven
+  (the plain javelin and throwing axe added). **33g is drafted** (`docs/warbands_by_step.md`, six warbands per people,
+  with the owner's answers of 2026-12-19). **Next in code: 33e**, armor, shields and accessories on their paths (to
+  settle with the owner first: the draft paths in step 33), then 33f, then 33g.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -3460,5 +3462,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       paper-doll layers are PixelLab and the figures' sheets Gemini, as the rules say);
     - **33g.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
       carry and wear), the random gear upgrade taken out, the orcs' bows and archers taken out (old saves: their bows map
-      to a thrown weapon or are sold), the late gear on the late steps' fighters;
+      to a thrown weapon or are sold), the late gear on the late steps' fighters. **Drafted** in `docs/warbands_by_step.md`
+      (2026-12-19) with the owner's answers: **six warbands per people, one per strength** (bandits: Thugs, Brigands,
+      Raiders, Outlaws, Robber knights, the renegade company), each with fixed gear of its grade; **no leader below Very
+      strong**; **a lair keeps its own warband, with more fighters** and now and then one or two of another strength;
+      **after 33e** (the owner), so each warband wears its grade too;
     - **33h.** Balance runs of every people by strength against young and late companies.

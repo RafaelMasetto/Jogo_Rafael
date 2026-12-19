@@ -499,7 +499,7 @@ func _test_late_gear() -> void:
 		var b := GameData.item(pair[1])
 		_check(GameData.UPGRADES.get(pair[0], "") == pair[1] and int(b["max_dmg"]) > int(a["max_dmg"]) and a["family"] == b["family"],
 			"%s follows %s, and hits harder" % [pair[1], pair[0]])
-	for pair in [["plate_armor", "full_plate"], ["closed_helmet", "great_helm"], ["mail_mittens", "plate_gauntlets"]]:  # (33e: along the paths)
+	for pair in [["plate_armor", "full_plate"], ["bascinet", "great_helm"], ["mail_mittens", "plate_gauntlets"]]:  # (33e: along the paths)
 		_check(GameData.UPGRADES.get(pair[0], "") == pair[1], "%s follows %s" % [pair[1], pair[0]])
 	_check(int(GameData.item("full_plate")["armor"]) > int(GameData.item("plate_armor")["armor"]), "knight's plate outdoes the plate cuirass")
 	_check(int(GameData.item("tower_shield")["ranged_defense"]) > int(GameData.item("reinforced_shield")["ranged_defense"]), "a tower shield stops more arrows")
@@ -560,6 +560,9 @@ func _test_armor_grades() -> void:
 		var line: Array = GameData.ARMOR_PATHS[path]
 		_check(line.size() == GameData.GRADES.size(), "the %s path has a place at each grade" % path)
 		_check(GameData.ARMOR_KIND_NAMES.has(path), "the %s path has a name" % path)
+		_check(not line.has(""), "the %s path has a piece at every grade (33f: %s)" % [path, line])
+		for k in range(1, line.size() - 1):
+			_check(GameData.UPGRADES.get(str(line[k - 1]), "") == str(line[k]), "%s climbs to %s" % [line[k - 1], line[k]])
 		var last := ""
 		for i in line.size():
 			var id := str(line[i])
@@ -588,7 +591,7 @@ func _test_armor_grades() -> void:
 	_check(GameData.item_grade("orc_hide_jerkin") == "common" and GameData.item_grade("orc_black_warplate") == "masterwork"
 		and GameData.item_grade("crown_helm_of_hrafn") == "named", "the peoples' own armor by their ladder")
 	# The next grade of a weight beats the one below; the heavy path costs more fatigue than the medium one a grade up.
-	for i in range(1, 4):
+	for i in range(0, 4):
 		var heavy := str(GameData.ARMOR_PATHS["heavy_armor"][i])
 		var medium := str(GameData.ARMOR_PATHS["medium_armor"][i + 1])
 		_check(int(GameData.item(heavy)["fatigue"]) > int(GameData.item(medium)["fatigue"]) + 4,
@@ -719,7 +722,7 @@ func _test_named_pieces() -> void:
 		_check(GameData.item_details(id).contains("One of a kind"), "%s says it is one of a kind" % id)
 		_check(GameData.is_loot_only(id) and not GameData.is_late(id), "%s is never sold" % id)
 		_check(PixelArt.item_texture(id) != null, "%s has an icon" % id)
-	_check(slots.size() == 6, "named pieces for the weapon, the chest, the head, the hands, the shield and the accessory (%s)" % [slots.keys()])
+	_check(slots.size() == 8, "named pieces for every slot but the usable item (33f: the legs and feet too) (%s)" % [slots.keys()])
 	var city := Town.new()
 	city.kind = "city"
 	var sold := false

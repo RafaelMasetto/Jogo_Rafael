@@ -720,9 +720,12 @@ func _test_icons_and_missing_art() -> void:
 	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
 		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()
-	_check(other["accessories"] == ["ring_of_the_drowned_queen", "iron_torc", "gilded_ring"]
+	_check(other["accessories"] == ["ring_of_the_drowned_queen", "iron_torc", "gilded_ring", "saints_pendant", "oathstone",
+			"the_widows_locket", "copper_ring", "falconers_ring", "tin_medal", "silver_medal", "gilded_medallion", "the_captains_star"]
 		and other["shields"] == ["buckler", "heater_shield", "orc_door_shield", "orc_skull_wall", "goblin_pot_lid",
-			"goblin_troll_hide_shield", "barrow_tower", "kings_ward", "tower_shield", "the_doorward"],  # step 23f: the factions' new ones too
+			"goblin_troll_hide_shield", "barrow_tower", "kings_ward", "tower_shield", "the_doorward", "steel_buckler",
+			"spiked_buckler", "duellists_buckler", "the_masters_buckler", "board_heater", "painted_heater", "knights_heater",
+			"the_last_blazon", "wicker_pavise", "boarded_pavise", "iron_faced_pavise"],  # step 23f: the factions' new ones too; 33f's
 		"drawn in code: the buckler, and 23b's and 23c's shields and accessories, which have no pictures yet (%s)" % [other])
 	# 2026-12-13: the three accessories' icons (Pixel Engine), loaded as they are; 2026-12-16 the Tusk of the First Chief.
 	for id in ["bone_amulet", "silver_ring", "bronze_medallion", "tusk_of_the_first_chief"]:

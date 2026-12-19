@@ -31,8 +31,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   with the owner's answers of 2026-12-19). **33e is done** (save version 56, `docs/armor_paths.md`): armor, shields and
   accessories on their paths, the hands slot with five gloves, the heavy path's fatigue, closed helmets' -10 to shots and
   throws, the markets by grade. **Worth a look in play**: the cheaper heavy armor (the coat of plates 200, the plate cuirass
-  400) at its new fatigue; the gloves on the Company screen. **Next in code: 33f**, the ~38 new pieces that fill the paths'
-  gaps (list in `docs/armor_paths.md`), their art borrowed first, then the gloves' paper-doll layer; then 33g. **Step 34
+  400) at its new fatigue; the gloves on the Company screen. **33f-1 is done** (no new save version): 38 new pieces, every
+  armor, shield and accessory path full, ten of them Named, art borrowed. **Next: 33g** in code (the warbands by step,
+  `docs/warbands_by_step.md`); **33f-2**, the new pieces' art (PixelLab layers, the gloves on the figures), alongside. **Step 34
   is planned**: a fog of war in battle (to design with the owner).
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
@@ -334,6 +335,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33f-1: every armor, shield and accessory path full** (2026-12-19, no new save version). 38 new pieces in
+  `GameData.ARMORS` (`docs/armor_paths.md`): body armor (ring jerkin, old breastplate, duellist's brigandine, The Red Jack),
+  helmets (spangenhelm, sallet, bascinet, barbute, The Bellman's Kettle, The Houndskull), legs and feet (splinted leggings,
+  iron-toed and splinted boots, The Marcher's Greaves, The Long Road), shields (steel, spiked and duellist's bucklers, The
+  Master's Buckler; iron-rimmed and bossed war shields, The Sea-King's Board; board, painted and knight's heaters, The Last
+  Blazon; wicker, boarded and iron-faced pavises), accessories (saint's pendant, oathstone, The Widow's Locket; copper and
+  falconer's rings; tin and silver medals, gilded medallion, The Captain's Star). Ten Named, each with its story; prices in
+  the bands; each grade holds more than the one below (armor, defense plus ranged, or bonus); the new heavy Common (old
+  breastplate, 90 armor, fatigue 18) costs far more fatigue than the medium Quality. `ARMOR_PATHS` full; `UPGRADES` climb
+  every path Common to Masterwork (the old jumps, closed helmet to great helm, hobnailed boots to sabatons, now through
+  the new grades). Art borrowed: `"art_as"` for body, legs and feet, the kind's look for helmets, shields and accessories.
+  Portuguese for every name, description and story. Tests: factions (every path full and climbed, the heavy fatigue from
+  Common, named pieces for every worn slot); the eight suites pass.
 - **Step 33e: armor, shields and accessories on their paths, and the hands** (2026-12-19, the owner's design in
   `docs/armor_paths.md`; **save version 56**). `GameData.ARMOR_PATHS`: light, medium and heavy body armor, open and closed
   helmets, hands, legs, feet, the buckler, round, heater and tower shields, the amulet, ring and medallion, each through the
@@ -3494,7 +3508,11 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       more fatigue, closed helmets cost ranged accuracy (and vision range, with step 34's fog of war), every new piece
       made (about 43, in 33f);
     - **33f.** The new armor, shields and accessories, art borrowed (recoloured), then their Gemini and PixelLab art (the
-      paper-doll layers are PixelLab and the figures' sheets Gemini, as the rules say);
+      paper-doll layers are PixelLab and the figures' sheets Gemini, as the rules say), in two parts:
+      - ~~**33f-1.** The 38 new pieces in the game, every path full, art borrowed~~ Done (see *Done*);
+      - **33f-2.** Their art: the paper-doll layers (PixelLab: the new body armor, helmets, legs, feet and the gloves, a
+        layer for each figure set), the gloves on the figures, the shields' and accessories' icons, and the figures'
+        Gemini action layers where a piece changes the outline;
     - **33g.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
       carry and wear), the random gear upgrade taken out, the orcs' bows and archers taken out (old saves: their bows map
       to a thrown weapon or are sold), the late gear on the late steps' fighters. **Drafted** in `docs/warbands_by_step.md`

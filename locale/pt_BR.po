@@ -14751,3 +14751,232 @@ msgstr "Manoplas feitas para cobrir as mãos relíquias de São Corvino, que aga
 
 msgid "Hands: a slot for gloves and gauntlets, from leather gloves to plate gauntlets. Their armor counts with the body's, as the legs' and the feet's does, and wears down after them; mended like any armor."
 msgstr "Mãos: um espaço para luvas e manoplas, das luvas de couro às manoplas de placas. Sua armadura conta com a do corpo, como a das pernas e a dos pés, e se gasta depois delas; consertada como qualquer armadura."
+
+# Step 33f: the new armor, shields and accessories
+msgid "Ring jerkin"
+msgstr "Gibão de anéis"
+
+msgid "A leather jerkin sewn all over with iron rings: a poor man's mail."
+msgstr "Um gibão de couro todo costurado com anéis de ferro: a malha do pobre."
+
+msgid "Old breastplate"
+msgstr "Peitoral velho"
+
+msgid "A dented soldier's breastplate on leather straps, a generation old and heavy for what it covers."
+msgstr "Um peitoral de soldado amassado, em correias de couro, de uma geração atrás e pesado para o que cobre."
+
+msgid "Duellist's brigandine"
+msgstr "Brigantina de duelista"
+
+msgid "Small steel plates riveted inside a coat of velvet: as light as a jack, nearly as hard as mail."
+msgstr "Pequenas placas de aço rebitadas por dentro de um casaco de veludo: leve como um gibão, quase tão dura quanto malha."
+
+msgid "The Red Jack"
+msgstr "O Gibão Vermelho"
+
+msgid "A jack of boiled leather dyed red with madder, worn by the captain of the Red Company through forty fights. It was never cut through, they say, because nobody dared to strike first."
+msgstr "Um gibão de couro fervido tingido de vermelho com garança, usado pelo capitão da Companhia Vermelha em quarenta combates. Nunca foi cortado, dizem, porque ninguém ousava golpear primeiro."
+
+msgid "Spangenhelm"
+msgstr "Spangenhelm"
+
+msgid "An old helm of riveted iron bands, a mail curtain hanging over the face and neck."
+msgstr "Um elmo antigo de faixas de ferro rebitadas, uma cortina de malha caindo sobre o rosto e o pescoço."
+
+msgid "Sallet"
+msgstr "Celada"
+
+msgid "A smooth steel helm with a long tail over the neck, open at the face."
+msgstr "Um elmo liso de aço com uma longa cauda sobre a nuca, aberto no rosto."
+
+msgid "Bascinet"
+msgstr "Bacinete"
+
+msgid "A pointed steel helm with a hinged visor and a mail collar."
+msgstr "Um elmo pontudo de aço com viseira articulada e gola de malha."
+
+msgid "Barbute"
+msgstr "Barbuta"
+
+msgid "A master's helm drawn from one sheet of steel, cut away at the face in a narrow T."
+msgstr "Um elmo de mestre tirado de uma só chapa de aço, aberto no rosto num T estreito."
+
+msgid "The Bellman's Kettle"
+msgstr "O Chapéu do Sineiro"
+
+msgid "The kettle hat of a town's bellman, who rang the alarm from the tower and held its stair alone. Seven arrows struck it; the bell never stopped."
+msgstr "O chapéu de ferro do sineiro de uma vila, que tocou o alarme da torre e segurou a escada sozinho. Sete flechas o acertaram; o sino nunca parou."
+
+msgid "The Houndskull"
+msgstr "O Crânio de Cão"
+
+msgid "A bascinet with a long snouted visor, made for a knight who swore to hunt down his brother's killer. He wore it eleven years, and took it off only once, at the end."
+msgstr "Um bacinete com uma longa viseira em focinho, feito para um cavaleiro que jurou caçar o assassino do irmão. Usou-o onze anos, e só o tirou uma vez, no fim."
+
+msgid "Splinted leggings"
+msgstr "Perneiras talhadas"
+
+msgid "Leather leggings with strips of iron riveted down the shins and thighs."
+msgstr "Perneiras de couro com tiras de ferro rebitadas nas canelas e coxas."
+
+msgid "The Marcher's Greaves"
+msgstr "As Grevas do Guarda-Marca"
+
+msgid "The greaves of a march-warden who walked the border wall every night for thirty years. The steel is worn thin at the knee, from kneeling at the graves of his men."
+msgstr "As grevas de um guarda-marca que percorreu a muralha da fronteira toda noite por trinta anos. O aço está gasto no joelho, de se ajoelhar nos túmulos de seus homens."
+
+msgid "Iron-toed boots"
+msgstr "Botas de bico de ferro"
+
+msgid "Hobnailed boots with an iron cap over the toes and a plate at the heel."
+msgstr "Botas cravejadas com uma capa de ferro sobre os dedos e uma placa no calcanhar."
+
+msgid "Splinted boots"
+msgstr "Botas talhadas"
+
+msgid "Tall boots with iron splints down the shin and a riveted steel toe."
+msgstr "Botas altas com talas de ferro pela canela e bico de aço rebitado."
+
+msgid "The Long Road"
+msgstr "A Longa Estrada"
+
+msgid "Sabatons of a knight who walked barefoot to the holy city in penance and came home in these, given by a smith on the way who would take no pay."
+msgstr "Escarpes de um cavaleiro que foi descalço à cidade santa em penitência e voltou com estes, dados por um ferreiro no caminho que não aceitou pagamento."
+
+msgid "Steel buckler"
+msgstr "Broquel de aço"
+
+msgid "A small round fist-shield of hammered steel, a boss in the middle."
+msgstr "Um pequeno escudo de punho, redondo, de aço batido, com um umbo no meio."
+
+msgid "Spiked buckler"
+msgstr "Broquel cravado"
+
+msgid "A steel buckler with a long spike on its boss, as much a weapon as a guard."
+msgstr "Um broquel de aço com um longo espigão no umbo, tanto arma quanto guarda."
+
+msgid "Duellist's buckler"
+msgstr "Broquel de duelista"
+
+msgid "A master's buckler with a hooked rim that catches a blade and turns it."
+msgstr "Um broquel de mestre com a borda em gancho, que prende uma lâmina e a desvia."
+
+msgid "The Master's Buckler"
+msgstr "O Broquel do Mestre"
+
+msgid "The buckler of a fencing master who taught three kings. Its face is scored with ten thousand turned blows, and not one went through."
+msgstr "O broquel de um mestre de esgrima que ensinou três reis. Sua face está riscada por dez mil golpes desviados, e nenhum atravessou."
+
+msgid "Iron-rimmed shield"
+msgstr "Escudo de borda de ferro"
+
+msgid "A round shield of linden boards, its rim bound with iron."
+msgstr "Um escudo redondo de tábuas de tília, a borda presa com ferro."
+
+msgid "Bossed war shield"
+msgstr "Escudo de guerra de umbo"
+
+msgid "A master's round shield faced with leather over steel bands, a great steel boss in the middle."
+msgstr "Um escudo redondo de mestre, coberto de couro sobre faixas de aço, um grande umbo de aço no meio."
+
+msgid "The Sea-King's Board"
+msgstr "A Tábua do Rei do Mar"
+
+msgid "The round shield of a sea-king, painted with a longship. When his own ship went down, it floated him home."
+msgstr "O escudo redondo de um rei do mar, pintado com um navio longo. Quando seu próprio navio afundou, ele o levou boiando para casa."
+
+msgid "Board heater"
+msgstr "Escudo de tábuas"
+
+msgid "A plain heater shield of boards under rawhide, a militia's."
+msgstr "Um escudo de cavaleiro simples, de tábuas sob couro cru, de milícia."
+
+msgid "Painted heater"
+msgstr "Escudo pintado"
+
+msgid "A heater faced with linen and painted with its bearer's colours, rimmed in iron."
+msgstr "Um escudo de cavaleiro coberto de linho e pintado com as cores do portador, com borda de ferro."
+
+msgid "Knight's heater"
+msgstr "Escudo do cavaleiro"
+
+msgid "A knight's shield of laminated wood and steel, light for its strength, blazoned in gold."
+msgstr "Um escudo de cavaleiro de madeira laminada e aço, leve para sua força, brasonado em ouro."
+
+msgid "The Last Blazon"
+msgstr "O Último Brasão"
+
+msgid "A heater whose arms nobody can name any more: the house that bore them died to the last man holding a river ford, and the shield was all that came back."
+msgstr "Um escudo cujas armas ninguém sabe mais nomear: a casa que as levava morreu até o último homem segurando um vau, e o escudo foi tudo o que voltou."
+
+msgid "Wicker pavise"
+msgstr "Pavês de vime"
+
+msgid "A tall shield of woven willow over a frame, cheap and light for its size, that stops an arrow more often than not."
+msgstr "Um escudo alto de salgueiro trançado sobre uma armação, barato e leve para o tamanho, que para uma flecha mais vezes que não."
+
+msgid "Boarded pavise"
+msgstr "Pavês de tábuas"
+
+msgid "A tall shield of planks under canvas, a ridge down its middle."
+msgstr "Um escudo alto de pranchas sob lona, com uma crista no meio."
+
+msgid "Iron-faced pavise"
+msgstr "Pavês de face de ferro"
+
+msgid "A pavise faced with iron sheets, heavy enough to stand on its own."
+msgstr "Um pavês coberto de chapas de ferro, pesado o bastante para ficar de pé sozinho."
+
+msgid "Saint's pendant"
+msgstr "Pingente de santo"
+
+msgid "A pewter saint on a leather cord, blessed at a roadside shrine."
+msgstr "Um santo de estanho num cordão de couro, abençoado num santuário de estrada."
+
+msgid "Oathstone"
+msgstr "Pedra do juramento"
+
+msgid "A black stone carved with an old oath, worn by those who swore it."
+msgstr "Uma pedra negra entalhada com um juramento antigo, usada por quem o jurou."
+
+msgid "The Widow's Locket"
+msgstr "O Medalhão da Viúva"
+
+msgid "A locket with a lock of a woman's hair, worn by a soldier who promised to come home. He did, eleven times."
+msgstr "Um relicário com uma mecha de cabelo de mulher, usado por um soldado que prometeu voltar para casa. Voltou, onze vezes."
+
+msgid "Copper ring"
+msgstr "Anel de cobre"
+
+msgid "A plain copper band, worn for luck by men who need it."
+msgstr "Um aro simples de cobre, usado para dar sorte por quem precisa dela."
+
+msgid "Falconer's ring"
+msgstr "Anel do falcoeiro"
+
+msgid "A silver ring with a falcon's eye of amber, said to quicken the hand."
+msgstr "Um anel de prata com um olho de falcão em âmbar, que dizem apressar a mão."
+
+msgid "Tin medal"
+msgstr "Medalha de estanho"
+
+msgid "A tin medal given out after a war nobody remembers."
+msgstr "Uma medalha de estanho distribuída depois de uma guerra de que ninguém se lembra."
+
+msgid "Silver medal"
+msgstr "Medalha de prata"
+
+msgid "A silver medal of a city's militia, given for a siege held."
+msgstr "Uma medalha de prata da milícia de uma cidade, dada por um cerco resistido."
+
+msgid "Gilded medallion"
+msgstr "Medalhão dourado"
+
+msgid "A gilded medallion of a lord's household guard, with his arms in enamel."
+msgstr "Um medalhão dourado da guarda pessoal de um senhor, com suas armas em esmalte."
+
+msgid "The Captain's Star"
+msgstr "A Estrela do Capitão"
+
+msgid "A star of gold a dying captain gave the youngest of his company, and the company with it. It has passed hand to hand since, and every bearer has led."
+msgstr "Uma estrela de ouro que um capitão moribundo deu ao mais jovem de sua companhia, e a companhia junto. Passou de mão em mão desde então, e todo portador liderou."

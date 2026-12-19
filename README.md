@@ -545,24 +545,21 @@ or just open `project.godot` in an installed Godot 4.7.
 
 | Path | Common | Quality | Professional | Masterwork | Named |
 |---|---|---|---|---|---|
-| Sword, one hand | Sword 11-18 | Arming sword 14-22 | Broadsword 17-28 | Knight's sword 21-35 | Mercy of Saint Ilse 25-41 |
-| Sword, two hands | Longsword 14-22 | Bastard sword 18-28 | Greatsword 22-34 | Zweihander 27-43 | The Bridge-Warden 32-51 |
-| Spear, one hand (reach 2) | Spear 9-14 | Boar spear 11-18 | Winged spear 14-22 | Ox-tongue spear 18-27 | The Last Boar 21-32 |
-| Spear, two hands (reach 2) | Pitchfork 12-18 | War spear 15-22 | Ranseur 19-28 | Partisan 23-35 | The Long Answer 28-41 |
-| Axe, one hand | Axe 13-20 | Horseman's axe 16-25 | Battle axe 20-31 | Captain's axe 25-39 | Grandmother's Axe 30-46 |
-| Axe, two hands (splits shields from Quality) | Woodcutter's axe 14-22 | War axe 18-28 | Broad axe 22-34 | Dane axe 27-43 | Treefall 32-51 |
-| Cleaver, one hand | Cleaver 11-17 | Chopper 14-21 | Falchion 17-26 | Grand messer 21-33 | The Butcher of Veyle 25-39 |
-| Cleaver, two hands | Butcher's great cleaver 15-23 | Great cleaver 19-29 | War knife 23-36 | Kriegsmesser 29-45 | Red Harvest 34-53 |
-| Polearm (two hands, reach 2) | Billhook 11-17 | Voulge 14-21 | Glaive 17-26 | Halberd 21-33 | The Ferry Hook 25-39 |
-| Blunt, one hand | Club 9-14 | War hammer 11-18 (p1) | War mace 14-22 (p1) | Morning star 18-27 (p2) | The Bishop's Rod 21-32 (p3) |
-| Blunt, two hands | Mallet 13-20 (p1) | War maul 16-25 (p2) | Great hammer 20-31 (p3) | Knight's maul 25-39 (p4) | Anvil-Song 30-46 (p5) |
-| Flail, one hand (past shields) | Ball and chain 9-14 | Flail 11-18 | Spiked flail 14-22 | Twin flail 18-27 | The Penitent 21-32 |
-| Flail, two hands (past shields) | Threshing flail 14-22 | War flail 18-28 | Great flail 22-34 | Knight's flail 27-43 | Threshing Day 32-51 |
-| Dagger | Dagger 7-12 | Seax 9-15 | Stiletto 11-19 (p1) | Rondel dagger 14-23 (p2) | The Last Word 16-28 (p3) |
-| Bow | Bow 9-14 | Hunting bow 11-18 | Longbow 14-22 | War bow 18-27 (p1) | Heron's Neck 21-32 (p1) |
-| Crossbow | Light crossbow 11-17 (p1) | Crossbow 14-21 (p2) | Heavy crossbow 17-26 (p2) | Arbalest 21-33 (p3) | The Magistrate 25-39 (p3) |
-| Javelin (thrown) | Javelin 8-14 | Barbed javelin 10-18 | Angon 12-22 (p1) |  |  |
-| Throwing axe (thrown) | Throwing axe 9-13 | Francisca 11-16 | Hurlbat 14-20 |  |  |
+| Light body armor | Padded gambeson (18, fatigue 2; 40) | Leather cuirass (36, fatigue 6; 120) | Boiled leather jack (54, fatigue 7; 320) | Duellist's brigandine (72, fatigue 8; 520) | The Red Jack (90, fatigue 7; 1200) |
+| Medium body armor | Ring jerkin (42, fatigue 8; 75) | Scale coat (60, fatigue 9; 160) | Chainmail (84, fatigue 12; 280) | Riveted mail (108, fatigue 13; 540) | The Gilded Hauberk (132, fatigue 11; 1300) |
+| Heavy body armor | Old breastplate (90, fatigue 18; 85) | Coat of plates (120, fatigue 20; 200) | Plate cuirass (165, fatigue 24; 400) | Knight's plate (210, fatigue 28; 750) | The Iron Saint (246, fatigue 26; 1500) |
+| Open helmet | Iron helmet (24, fatigue 3; 80) | Kettle hat (33, fatigue 4; 150) | Sallet (42, fatigue 5; 280) | Barbute (52, fatigue 6; 500) | The Bellman's Kettle (62, fatigue 5; 1100) |
+| Closed helmet (-10 to hit with shots and throws, -5 Masterwork and Named) | Spangenhelm (33, fatigue 5; 85) | Closed helmet (45, fatigue 6; 190) | Bascinet (56, fatigue 7; 320) | Great helm (66, fatigue 9; 460) | The Houndskull (78, fatigue 8; 1200) |
+| Hands (gloves, step 33e) | Leather gloves (9, fatigue 1; 45) | Riveted gloves (13, fatigue 2; 130) | Mail mittens (17, fatigue 3; 280) | Plate gauntlets (22, fatigue 4; 480) | The Saint's Hands (28, fatigue 3; 1100) |
+| Legs | Leather leggings (15, fatigue 2; 70) | Splinted leggings (22, fatigue 5; 150) | Mail chausses (30, fatigue 8; 260) | Plate greaves (48, fatigue 12; 480) | The Marcher's Greaves (58, fatigue 11; 1100) |
+| Feet | Hobnailed boots (12, fatigue 3; 60) | Iron-toed boots (16, fatigue 4; 130) | Splinted boots (20, fatigue 5; 270) | Sabatons (26, fatigue 6; 450) | The Long Road (32, fatigue 5; 1100) |
+| Buckler (Shield bash, no wall) | Buckler (+5 / +5, fatigue 3; 50) | Steel buckler (+7 / +6, fatigue 3; 140) | Spiked buckler (+9 / +7, fatigue 4; 290) | Duellist's buckler (+11 / +9, fatigue 4; 520) | The Master's Buckler (+13 / +11, fatigue 3; 1100) |
+| Round shield | Wooden shield (+10 / +10, fatigue 6; 60) | Iron-rimmed shield (+12 / +13, fatigue 8; 140) | Reinforced shield (+15 / +20, fatigue 12; 250) | Bossed war shield (+18 / +23, fatigue 12; 520) | The Sea-King's Board (+20 / +26, fatigue 11; 1150) |
+| Heater | Board heater (+11 / +11, fatigue 6; 70) | Painted heater (+14 / +14, fatigue 7; 170) | Heater shield (+17 / +18, fatigue 9; 400) | Knight's heater (+20 / +21, fatigue 9; 560) | The Last Blazon (+23 / +24, fatigue 8; 1200) |
+| Tower shield | Wicker pavise (+12 / +17, fatigue 13; 80) | Boarded pavise (+15 / +23, fatigue 14; 180) | Iron-faced pavise (+18 / +27, fatigue 16; 360) | Tower shield (+20 / +32, fatigue 18; 520) | The Doorward (+22 / +34, fatigue 15; 1300) |
+| Amulet | Bone amulet (Resolve +10; 90) | Saint's pendant (Resolve +14; 160) | Oathstone (Resolve +18; 300) | Iron torc (Resolve +22; 460) | The Widow's Locket (Resolve +28; 1100) |
+| Ring | Copper ring (Initiative +6; 60) | Silver ring (Initiative +10; 160) | Falconer's ring (Initiative +13; 300) | Gilded ring (Initiative +15, Resolve +5; 460) | Ring of the Drowned Queen (Initiative +20, Resolve +5; 1100) |
+| Medallion | Tin medal (Resolve +5, Initiative +3; 70) | Silver medal (Resolve +8, Initiative +4; 170) | Bronze medallion (Resolve +15, Initiative +5; 280) | Gilded medallion (Resolve +18, Initiative +8; 500) | The Captain's Star (Resolve +22, Initiative +10; 1150) |
 
 Step 33c: every path has a weapon at every grade, the Common's damage times 1.25, 1.55, 1.95 and 2.3 up the grades
 (thrown weapons three grades); "p" is pierce. The AP: daggers 3, swords, cleavers and one-handed blunt weapons 4, spears,
@@ -669,8 +666,12 @@ cost their wearer **-10 to hit with every shot and throw** (-5 for a Masterwork 
 `GameData.helm_ranged_hit`; the hit chance's breakdown says so); their cost in sight comes with step 34's fog of war.
 **Gloves and gauntlets** have a slot of their own (**Hands**, step 33e, save version 56), their armor counted with the
 body's as the legs' and feet's is, worn down after the legs and feet; drawn as an icon until 33f's art, not yet on the
-figures. The thick tunic and the hood stay below Common, as clothes, with the basic trousers and boots (no grade). The
-gaps are 33f's new pieces. Each piece is in the table as name (armor or defense / ranged, fatigue; price):
+figures. The thick tunic and the hood stay below Common, as clothes, with the basic trousers and boots (no grade). **Every
+path is full** since step 33f: 38 new pieces, ten of them Named with their stories (the Red Jack, the Bellman's Kettle,
+the Houndskull, the Marcher's Greaves, the Long Road, the Master's Buckler, the Sea-King's Board, the Last Blazon, the
+Widow's Locket, the Captain's Star); `UPGRADES` climb every path Common to Masterwork. Their art is borrowed until painted:
+body armor, legs and feet wear the nearest piece's layers (`"art_as"`), helmets, shields and accessories their kind's
+look. Each piece is in the table as name (armor or defense / ranged, fatigue; price):
 
 | Path | Common | Quality | Professional | Masterwork | Named |
 |---|---|---|---|---|---|

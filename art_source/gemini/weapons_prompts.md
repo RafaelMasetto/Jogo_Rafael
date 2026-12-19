@@ -182,45 +182,61 @@ anyone's hands). One row, on green, after sheet A (attach it, as the style). Cut
 two-handed maul as long as a two-handed axe). A maul's head is a block set crossways on the haft's top, its two ends the
 striking faces: the head is wider than it is tall, standing out to both sides of the haft, unlike an axe's bit on one side.
 
+**Brought up to step 33c** (2026-12-19): the three man-made mauls are now three grades of the two-handed blunt path,
+**mallet (Common) → war maul (Quality) → great hammer (Professional, sheet E) → knight's maul (Masterwork) → Anvil-Song
+(Named, sheet H)**, and the orc mauls a line of their own (the orc maul Common, the iron-shod maul Quality, the ram's-head
+maul Professional, the Gatebreaker Masterwork). So each must read as a clear step above the one before; and the knight's
+maul, which once had a toothed face and a spike, would now be the great hammer's twin (a toothed face and a crow's beak):
+it is rewritten below as a fluted, flanged steel head with no beak and no teeth, the great hammer's step up and nothing
+like it.
+
 > Create an image, 16:9, on a flat pure chroma green background (#00FF00, the same green everywhere): a game sprite sheet of
 > seven great two-handed mauls in one row, in crisp pixel art with a dark outline, in exactly the style of the attached
 > sheet (the same chunky pixel art, the same upright pose, the same outline and palette), each maul standing perfectly
 > straight up, seen flat from the side, the butt of the haft at the bottom and the head at the top, alone with clear green
 > space all round it, none touching another, all seven about the same height, each as tall as a man to his shoulder. Each
 > head is a heavy block set CROSSWAYS on the top of the haft, standing out to BOTH sides of it, wider than it is tall, its
-> two ends the flat striking faces: never an axe's blade on one side, never a ball. The first three are made by men, in a
-> village, a town forge and a master's workshop; the last four by orcs, brutal, crude, dark iron and dark wood. No hands, no
-> shadows, no ground, no text, no numbers, no grid lines. Seven mauls, each unlike every other:
+> two ends the flat striking faces: never an axe's blade on one side, never a ball, never a pick's beak. The first three
+> are made by men and are three grades of one path, each a plain step above the one before: a cheap village tool, a sound
+> town-forged weapon, a master's showpiece; the last four by orcs, brutal, crude, dark iron and dark wood, and they too climb
+> from a crude club to a warchief's treasure. No hands, no shadows, no ground, no text, no numbers, no grid lines. Seven
+> mauls, each unlike every other:
 >
-> 1. The mallet, a farmer's tool: a haft of plain pale ash, straight and smooth, a little shorter than the others; at its
->    top, crossways, a great barrel-shaped head of pale grey-brown elm wood, round in section, as thick as a man's thigh,
->    its two ends flat and bruised dark from driving fence posts, a thin iron hoop shrunk round each end to stop it
->    splitting. No iron but the hoops: wood, honest and cheap.
-> 2. The war maul, a soldier's weapon from a town forge: a straight haft of dark oiled ash, wrapped in brown leather where
->    the hands go and fitted with two iron straps riveted down its upper part; at its top, crossways, a block of dark grey
->    forged iron, square in section, as long as a forearm, its edges bevelled, its two ends flat square striking faces worn
->    a little bright. Plain, solid, workmanlike: the maul to set beside a war hammer.
-> 3. The knight's maul, a master's piece: a haft of black-stained ash banded every hand's width with a ring of bright steel,
->    a grip of oxblood-red leather; at its top, crossways, a head of polished steel, its RIGHT end a broad square face cut
->    with a grid of small pyramid teeth for grip, its LEFT end drawn out into a short thick spike curving a little down, a
->    small brass cap on top of the head where the haft comes through. Bright, precise, expensive: the finest of the seven.
+> 1. The mallet, a farmer's tool, the cheapest of the seven: a haft of plain pale ash, straight and smooth, a little
+>    shorter than the others, with no wrapping at all, only the wood darkened by sweaty hands near its bottom; at its top,
+>    crossways, a great barrel-shaped head of pale grey-brown elm wood, round in section, as thick as a man's thigh, its two
+>    ends flat and bruised dark from driving fence posts, a hairline crack running along it, a thin rusty iron hoop shrunk
+>    round each end to stop it splitting. No iron but the hoops: wood, honest, cheap, a little battered.
+> 2. The war maul, a soldier's weapon from a town forge, clearly a step up from the mallet: a straight haft of dark oiled
+>    ash, wrapped in brown leather where the hands go and fitted with two iron straps riveted down its upper part; at its
+>    top, crossways, a block of dark grey forged iron, square in section, as long as a forearm, its edges bevelled, its two
+>    ends flat square striking faces worn a little bright. Plain, solid, clean, well made but undecorated: iron and leather,
+>    nothing shiny but the worn faces.
+> 3. The knight's maul, a master's piece, the finest of the three men's mauls by far: a haft of black-stained ash banded
+>    every hand's width with a ring of mirror-bright steel and ending in a pointed steel butt-cap, a grip of oxblood-red
+>    leather bound with brass wire; at its top, crossways, a long head of polished steel shaped like a short thick column
+>    lying on its side, its sides cut into six deep flutes running end to end so it catches the light in bright and dark
+>    stripes, its two ends broad round faces, each ringed by a raised rim of brass; a small square brass plate on the head's
+>    middle, stamped with the maker's mark. Symmetrical, gleaming, both ends the same: no teeth on its faces, no beak, no
+>    spike (that is the great hammer, a grade below). Bright, precise, expensive.
 > 4. The orc maul, the plainest of the orcs': a long straight haft of pale ash, scarred and greasy, wrapped at its bottom in
 >    a strip of grubby brown leather tied off with cord; at its top, crossways, a stump of dark knotted hardwood the size of a
 >    man's head, roughly round in section, its two ends sawn flat and split with old cracks, bound near each end by a rough
 >    band of black iron hammered tight and nailed through with three square nails. Ugly and honest: the club of a strong arm.
-> 5. The iron-shod maul: a haft of dark brown ash with two long iron straps riveted down its upper third; at its top,
->    crossways, a block of black iron the size of a head, rough-cast and pitted, its edges uneven, its two ends flat striking
->    faces scarred with dents; a thick crude iron collar where the haft goes through the block, its rivets standing out.
->    Squarer and heavier than the orc maul, all iron at the head, but cruder than the man-made war maul.
-> 6. The ram's-head maul: a haft of black-stained wood wound in a spiral with thick dark leather; at its top a head cast in
->    dull dark bronze in the shape of a ram's skull seen from the side, its broad brow the striking face on the RIGHT end and
->    the back of the skull the other face on the LEFT, a great ridged horn curling round and down on each side of the skull,
->    the empty eye socket a deep black hole, the bronze green-black in the hollows. Unmistakably a skull.
-> 7. The Gatebreaker, a warchief's maul: the longest and heaviest of the seven, its haft thick and black, banded every hand's
->    width with a ring of dull gold; at its top, crossways, a huge iron cylinder like the head of a battering ram, as wide as
->    a man's shoulders, studded all round with rows of square rivets, its two flat ends ringed with gilded bands, a short
->    thick chain hanging from its middle with three big yellowed teeth threaded on it. Grand, gilded, brutal: a weapon that
->    broke a castle's gate.
+> 5. The iron-shod maul, the orcs' step up: a haft of dark brown ash with two long iron straps riveted down its upper third;
+>    at its top, crossways, a block of black iron the size of a head, rough-cast and pitted, its edges uneven, its two ends
+>    flat striking faces scarred with dents; a thick crude iron collar where the haft goes through the block, its rivets
+>    standing out. Squarer and heavier than the orc maul, all iron at the head, but cruder than the man-made war maul.
+> 6. The ram's-head maul, a veteran orc's pride: a haft of black-stained wood wound in a spiral with thick dark leather; at
+>    its top a head cast in dull dark bronze in the shape of a ram's skull seen from the side, its broad brow the striking
+>    face on the RIGHT end and the back of the skull the other face on the LEFT, a great ridged horn curling round and down
+>    on each side of the skull, the empty eye socket a deep black hole, the bronze green-black in the hollows. Unmistakably
+>    a skull.
+> 7. The Gatebreaker, a warchief's maul, the top of the orcs' line: the longest and heaviest of the seven, its haft thick
+>    and black, banded every hand's width with a ring of dull gold; at its top, crossways, a huge iron cylinder like the head
+>    of a battering ram, as wide as a man's shoulders, studded all round with rows of square rivets, its two flat ends ringed
+>    with gilded bands, a short thick chain hanging from its middle with three big yellowed teeth threaded on it. Grand,
+>    gilded, brutal: a weapon that broke a castle's gate. Rough and riveted where the knight's maul is smooth and fluted.
 
 **When it is cut**: Claude copies the war maul's picture to `assets/units/weapons/maul.png` and to
 `art_source/gemini/figures/refs/maul.png`, gives the seven mauls their own `"picture"` and `"art": "maul"` (each keeping
@@ -359,7 +375,8 @@ great_flail:43`.
 >    board (a carpenter's hewing axe made big), its back against the haft square and heavy. Wide and flat, not curved.
 > 9. A great hammer, a two-handed war hammer: a long haft of dark ash with steel straps riveted down its top third and a grip
 >    of brown leather; at its top, crossways, a head with a square flat face on the RIGHT, its face cut with a grid of small
->    teeth, and on the LEFT a long curved beak like a crow's bill, a short spike on top. A hammer and a pick in one, big.
+>    teeth, and on the LEFT a long curved beak like a crow's bill, a short spike on top. A hammer and a pick in one, big:
+>    lopsided (face one side, beak the other), never a maul's even block with the same face at both ends.
 > 10. A threshing flail, the farmer's own: a long straight handle of pale ash, worn smooth, as long as a man is tall to the
 >     chest; at its top a short wooden club (the swingle) of darker oak, as long as a forearm, joined to the handle by a loop of
 >     knotted leather thong and drawn STRAIGHT UP above it, the two pieces of wood in one line with the leather knot between

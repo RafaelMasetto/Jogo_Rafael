@@ -2201,7 +2201,7 @@ func _test_reputation_effects() -> void:
 	var recruit: Combatant = town.recruits[0] if not town.recruits.is_empty() else null
 	var neutral_buy := Game.buy_price(town, item)
 	var neutral_sell := Game.sell_price(town, item)
-	_check(neutral_buy == int(GameData.item(item)["price"]) and neutral_sell == GameData.sell_price(item), "Neutral: the usual prices")
+	_check(neutral_buy == roundi(int(GameData.item(item)["price"]) * GameData.buy_markup(item)) and neutral_sell == GameData.sell_price(item), "Neutral: the usual prices")
 	var band := Game.world.spawn_party(Game.rng, 2, "bandits")
 	var neutral_pay := int(Game._make_offer(town, band, "warband")["reward"])
 	var neutral_offers := Game.offers_wanted(town)
@@ -2227,7 +2227,7 @@ func _test_reputation_effects() -> void:
 	_check(Game.offers_wanted(town) == 0, "Hostile: no work")
 	Game.visit_town(town)
 	_check(town.contract_offers.is_empty(), "the board takes its offers down")
-	_check(Game.buy_price(town, item) == roundi(int(GameData.item(item)["price"]) / 0.9), "and prices are worse")
+	_check(Game.buy_price(town, item) == roundi(int(GameData.item(item)["price"]) * GameData.buy_markup(item) / 0.9), "and prices are worse")
 	Game.town_rep[town.id] = 0
 	Game.visit_town(town)
 	_check(not town.contract_offers.is_empty(), "back to Neutral: work again")

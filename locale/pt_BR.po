@@ -14980,3 +14980,13 @@ msgstr "A Estrela do Capitão"
 
 msgid "A star of gold a dying captain gave the youngest of his company, and the company with it. It has passed hand to hand since, and every bearer has led."
 msgstr "Uma estrela de ouro que um capitão moribundo deu ao mais jovem de sua companhia, e a companhia junto. Passou de mão em mão desde então, e todo portador liderou."
+
+# The price pass (2026-12-19): gear is dear to buy
+msgid "%s gear"
+msgstr "equipamento %s"
+
+msgid "gear"
+msgstr "equipamento"
+
+msgid "Worth %d gold; the market asks %s times that for %s (looting is how a company arms itself cheaply), and your standing in %s divides it by %.2f."
+msgstr "Vale %d de ouro; o mercado pede %s vezes isso por %s (saquear é como uma companhia se arma barato), e sua reputação em %s divide por %.2f."

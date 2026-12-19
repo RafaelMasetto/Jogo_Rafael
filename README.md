@@ -478,7 +478,12 @@ or just open `project.godot` in an installed Godot 4.7.
   (never anyone's basic trousers or boots), and accessories. Medium and strong warbands sometimes show up with better gear,
   leggings and boots included (and leave it behind).
 - **Market**: the stock changes every 3 days. It buys whatever you sell for half the price, except the basic
-  trousers and boots (*Not wanted*). Weapons, armor and shields are stocked by their grade (`Town.MARKET_GRADES`,
+  trousers and boots (*Not wanted*). **Gear is dear to buy** (the owner's price pass, 2026-12-19): a market asks a
+  weapon's, armor's, shield's or accessory's worth **times 3 (Common), 3.5 (Quality) or 4 (Professional and up)**
+  (`GameData.BUY_MARKUP`, `Game.buy_price`; the tunic and the hood 3), still divided by the standing's factor, and still
+  pays half the worth for what it buys; quivers, supplies and beasts of burden keep their price. So **looting is the way
+  to arm a company** (stronger enemies for stronger gear), or selling loot and doing contracts until a piece can be bought:
+  a Common sword costs 240 and resells for 40, a starting company's 350 gold buys one. The Buy button's tooltip says why. Weapons, armor and shields are stocked by their grade (`Town.MARKET_GRADES`,
   below; armor since step 33e): villages sell Common ones only, towns Common to Professional, cities and castles favour
   Quality and Professional; accessories now and then in towns, cities and castles.
 - **Weapon grades** (step 33a, `GameData.GRADES`): every weapon has one of five grades, **Common, Quality,
@@ -1802,7 +1807,7 @@ tools/window_shots.ps1        screenshots every window at every screen shape, in
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges, grown to their
                               level and taught skills; step 18a: levels to 99, the points' rhythm, veterans,
-                              pools of whole branches, the reset of a save on an older tree), Endurance (ranges, race bonus, level ups, old saves,
+                              pools of whole branches, the reset of a save on an older tree), the market (the price pass: gear at 3 to 4 times its worth by grade), Endurance (ranges, race bonus, level ups, old saves,
                               its tooltip), step 21b's breakdowns (every stat of forty recruits sums to the sheet, the
                               sources named, the gear compared, on the screen), the gear's fatigue and the fatigue pool (Broad back, flight, item
                               texts, the oldest saves' Initiative; fatigue in battle is in the combat and battle

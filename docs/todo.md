@@ -33,7 +33,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   throws, the markets by grade. **Worth a look in play**: the cheaper heavy armor (the coat of plates 200, the plate cuirass
   400) at its new fatigue; the gloves on the Company screen. **33f-1 is done** (no new save version): 38 new pieces, every
   armor, shield and accessory path full, ten of them Named, art borrowed. **Next: 33g** in code (the warbands by step,
-  `docs/warbands_by_step.md`); **33f-2**, the new pieces' art (PixelLab layers, the gloves on the figures), alongside. **Step 34
+  `docs/warbands_by_step.md`); **33f-2**, the new pieces' art (PixelLab layers, the gloves on the figures), alongside.
+  **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up. **Step 34
   is planned**: a fog of war in battle (to design with the owner).
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
@@ -335,6 +336,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **The price pass: gear is dear to buy** (2026-12-19, the owner's ask; no new save version). "Upgrading the company's
+  equipment should be very costly": a market now asks a weapon's, armor's, shield's or accessory's worth times 3
+  (Common, and the ungraded tunic and hood), 3.5 (Quality) or 4 (Professional, Masterwork) (`GameData.BUY_MARKUP`,
+  `buy_markup`, `Game.buy_price`), still divided by the standing's factor; it still pays half the worth for what it buys,
+  so loot sells as before. Quivers, supplies and beasts of burden keep their price. The Buy button's tooltip says the
+  markup and why (looting is how a company arms itself cheaply). Contract pay, wages and the starting gold (350) are
+  unchanged: a Common sword is 240, a Quality piece 385 to 700, a Professional one 1000 to 1600, against a first
+  contract's 200 or so. Tests: progression (the markup by grade, quivers and clothes, the tooltip), contracts (standing
+  still divides it); the eight suites pass. **Worth a look in play**: whether a young company can still afford its first
+  upgrades, and whether 33h's balance runs need the starting gold or contract pay moved.
 - **Step 33f-1: every armor, shield and accessory path full** (2026-12-19, no new save version). 38 new pieces in
   `GameData.ARMORS` (`docs/armor_paths.md`): body armor (ring jerkin, old breastplate, duellist's brigandine, The Red Jack),
   helmets (spangenhelm, sallet, bascinet, barbute, The Bellman's Kettle, The Houndskull), legs and feet (splinted leggings,

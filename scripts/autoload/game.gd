@@ -2319,9 +2319,10 @@ func hire_cost(town: Town, recruit: Combatant) -> int:
 	return maxi(1, roundi(recruit.hire_price / price_factor(town)))
 
 
-## What an item costs in a settlement's market.
+## What an item costs in a settlement's market: its worth times the market's markup on gear (GameData.buy_markup, the
+## owner's price pass of 2026-12-19), divided by the standing's factor.
 func buy_price(town: Town, item_id: String) -> int:
-	return maxi(1, roundi(int(GameData.item(item_id).get("price", 0)) / price_factor(town)))
+	return maxi(1, roundi(int(GameData.item(item_id).get("price", 0)) * GameData.buy_markup(item_id) / price_factor(town)))
 
 
 ## What a settlement's market pays for an item; a worn one ("lost" armor points, step 20a-1) less, by what it has left.

@@ -831,12 +831,21 @@ func _test_market() -> void:
 	Game.stash.clear()
 	Game.gold = 0
 	_check(not Game.buy_item(town, 0), "no gold, no buying")
-	Game.gold = 1000
+	Game.gold = 10000  # (the price pass: gear is dear)
 	var id: String = town.market[0]
 	var size_before := town.market.size()
-	_check(Game.buy_item(town, 0), "buy")
-	_check(Game.gold == 1000 - int(GameData.item(id)["price"]) and Game.stash == [id] and town.market.size() == size_before - 1,
+	var cost := Game.buy_price(town, id)
+	_check(Game.gold >= cost and Game.buy_item(town, 0), "buy")
+	_check(Game.gold == 10000 - cost and Game.stash == [id] and town.market.size() == size_before - 1,
 		"gold deducted and item in the stash")
+	# The owner's price pass (2026-12-19): gear costs 3 to 4 times its worth, by grade; it still sells for half its worth.
+	_check(Game.buy_price(town, "sword") == 240 and Game.buy_price(town, "arming_sword") == roundi(int(GameData.item("arming_sword")["price"]) * 3.5)
+		and Game.buy_price(town, "broadsword") == int(GameData.item("broadsword")["price"]) * 4 and Game.buy_price(town, "knights_sword") == int(GameData.item("knights_sword")["price"]) * 4,
+		"a market asks 3, 3.5 and 4 times the worth by grade")
+	_check(Game.buy_price(town, "arrow_quiver") == int(GameData.item("arrow_quiver")["price"]) and Game.buy_price(town, "tunic") == 45,
+		"quivers keep their price; ungraded clothes three times")
+	_check(MarketView.price_tip(town, "broadsword", true).contains("4.0 times") and MarketView.price_tip(town, "broadsword", true).contains("Professional"),
+		"the price's tooltip says why it is dear")
 	var gold_before := Game.gold
 	_check(Game.sell_item(town, 0), "sell")
 	_check(Game.gold == gold_before + GameData.sell_price(id) and Game.stash.is_empty() and town.market.has(id),

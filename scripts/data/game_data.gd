@@ -3882,6 +3882,20 @@ const WIND_TILES := 4
 
 ## Fraction of the price the market pays when buying one of your items.
 const SELL_FACTOR := 0.5
+## The owner, 2026-12-19: arming a company from the market is very costly; loot is the way to gear up (dangerous: stronger
+## enemies for stronger gear), or selling loot and doing contracts until a piece can be bought. A market asks an item's
+## worth times this, by its grade (the dearer grades dearer still); it still pays half the worth for what it buys. The
+## quivers, the supplies and the beasts of burden keep their price.
+const BUY_MARKUP := {"common": 3.0, "quality": 3.5, "professional": 4.0, "masterwork": 4.0, "named": 4.0}
+## The markup of gear with no grade (the tunic, the hood).
+const BUY_MARKUP_UNGRADED := 3.0
+
+
+## What a market asks for an item, as a multiple of its worth (BUY_MARKUP): 1 for what is not gear.
+static func buy_markup(id: String) -> float:
+	if not (WEAPONS.has(id) or ARMORS.has(id)) or item_slot(id) == "usable" or is_basic(id) or is_natural(id):
+		return 1.0
+	return float(BUY_MARKUP.get(item_grade(id), BUY_MARKUP_UNGRADED))
 
 # ---------------------------------------------------------------- old saves
 

@@ -56,6 +56,7 @@ func _ready() -> void:
 	_test_enemies_grow()
 	_test_armor_wears()
 	_test_armor_holds()  # step 33b-1
+	_test_new_types()  # step 33b-2
 	_test_head_hits()
 	_test_battle_injuries()
 	_test_lasting_injuries()
@@ -2172,6 +2173,97 @@ func _test_armor_holds() -> void:
 		"an old save's armor wear tripled, a weapon's durability as it was")
 	m.bag = []
 	m.armor_wear = {}
+
+
+## Step 33b-2: the cleaver, the flail and the polearm as types: their numbers, the weapons moved, their actions and rules,
+## their branches.
+func _test_new_types() -> void:
+	for family in ["cleaver", "flail", "polearm"]:
+		_check(GameData.WEAPON_FAMILIES.has(family) and GameData.WEAPON_ARMOR.has(family) and GameData.WEAPON_KINDS.has(family)
+			and GameData.WEAPON_DURABILITY.has(family) and GameData.FAMILY_BLOW_FATIGUE.has(family) and GameData.FAMILY_ACTIONS.has(family),
+			"%s: a type with all its numbers" % family)
+		var third := str(GameData.THIRD_ACTIONS.get(family, ""))
+		_check(GameData.ACTIONS.has(third) and GameData.SKILLS.has(third) and int(GameData.SKILLS[third]["tier"]) == 6, "%s: its third action and its skill (%s)" % [family, third])
+	for branch in ["cleavers", "flails", "polearms"]:
+		var tiers: Array = GameData.branch_skills(branch).map(func(id): return GameData.skill_tier(id))
+		tiers.sort()
+		_check(tiers == [1, 2, 3, 4, 5, 6, 7, 8], "the %s branch: eight tiers (%s)" % [branch, tiers])
+	_check(GameData.SKILL_TREE_VERSION == 11, "a new tree: everyone's points come back")
+	for id in ["cleaver", "orc_cleaver", "orc_butcher_slab", "orc_maw_cleaver", "orc_great_cleaver", "orc_gutripper"]:
+		_check(GameData.WEAPONS[id]["family"] == "cleaver", "%s is a cleaver" % id)
+	_check(GameData.WEAPONS["flail"]["family"] == "flail" and GameData.WEAPONS["the_toll_taker"]["family"] == "axe", "the flail is a flail; the Toll-taker stays an axe")
+	for id in ["goblin_pole_cleaver", "goblin_crows_beak", "goblin_gutting_glaive", "goblin_moonhook"]:
+		_check(GameData.WEAPONS[id]["family"] == "polearm" and GameData.item_actions(id) == ["strike", "pull_down", "sweep"], "%s is a polearm" % id)
+	_check(GameData.item_details("cleaver").contains("grievous wound") and GameData.item_details("flail").contains("swings around shields")
+		and GameData.item_details("goblin_moonhook").contains("A polearm"), "the tooltips say what each type does")
+	var b := _make_battle()
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "cleaver")
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	for slot in ["legs", "feet"]:
+		foe.data.set_gear(slot, "")
+	_check(u.data.action_ids().slice(0, 2) == ["chop", "open_the_wound"], "a cleaver: Chop and Open the wound (%s)" % [u.data.action_ids()])
+	u.data.skills = ["hack_away"]
+	_check(u.data.action_ids().has("hack_away"), "Hack away with its skill")
+	u.data.skills = []
+	# Grievous wounds: 6 Health into flesh, 4 with Let it run, any with Open the wound; a sword none.
+	_check(b.grievous_min(u) == GameData.GRIEVOUS_MIN and b.grievous_min(u, "open_the_wound") == 1, "a grievous wound from 6 Health, from any with Open the wound")
+	u.data.skills = ["let_it_run"]
+	_check(b.grievous_min(u) == GameData.GRIEVOUS_MIN_SKILLED, "Let it run: from 4")
+	u.data.skills = []
+	b.open_grievous(u, foe, 5)
+	_check(foe.bleed_turns == 0, "5 Health: no grievous wound")
+	b.open_grievous(u, foe, 6)
+	_check(foe.bleed_turns == GameData.BLEED_TURNS and foe.bleed == GameData.BLEED_DAMAGE, "6 Health: it bleeds")
+	var bleeding := b._blow_outcome(u, foe, 20).x
+	foe.bleed_turns = 0
+	foe.bleed = 0
+	u.data.skills = ["the_butchers_block"]
+	foe.bleed_turns = 2
+	_check(b._blow_outcome(u, foe, 20).x > bleeding, "the butcher's block: harder on the bleeding")
+	foe.bleed_turns = 0
+	u.data.skills = []
+	var sword := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 4), "sword")
+	_check(b.grievous_min(sword) == 0, "a sword opens no grievous wound")
+	# Open the wound meets the armor one condition more worn.
+	foe.data.set_gear("chest", "chainmail")
+	foe.armor_lost = 84 - 24  # battered: seal 15%; one worse, broken: none
+	_check(b.armor_split(u, foe, 20, "open_the_wound").x > b.armor_split(u, foe, 20).x, "Open the wound finds the gaps of battered mail")
+	foe.armor_lost = 0
+	_check(b.action_desc(u, "open_the_wound").contains("one condition more worn"), "and says so")
+	# The flail: every flail ignores shields; Whirl strikes whoever steps next to it.
+	var flail := _armed(b, GameData.TEAM_ENEMY, Vector2i(7, 3), "flail")
+	_check(b.breaks_shield(flail), "a flail swings around shields")
+	_check(flail.data.action_ids().slice(0, 2) == ["bash", "daze"], "a flail: Bash and Ring the helm")
+	flail.whirling = true
+	_check(b.whirl_threats(sword, Vector2i(5, 4), Vector2i(6, 3)).has(flail) and not b.whirl_threats(sword, Vector2i(7, 4), Vector2i(6, 3)).has(flail),
+		"a whirling flail strikes whoever steps next to it, not who was there already")
+	flail.whirl_struck.append(sword)
+	_check(not b.whirl_threats(sword, Vector2i(5, 4), Vector2i(6, 3)).has(flail), "... each once")
+	flail.clear_stances()
+	_check(not flail.whirling and flail.whirl_struck.is_empty(), "it stops at their next turn")
+	_check(b.action_hit(flail, "whirl_blow") == GameData.WHIRL_HIT, "Whirl's free blows: -15")
+	flail.data.skills = ["never_still"]
+	_check(b.action_hit(flail, "whirl_blow") == GameData.WHIRL_HIT + 10, "Never still: only -5")
+	flail.data.skills = []
+	var before := b.hit_chance(foe, u, foe.cell)
+	foe.wrapped = true
+	_check(b.hit_chance(foe, u, foe.cell) == maxi(5, before - GameData.WRAP_LESS), "a wrapped weapon strikes less surely")
+	foe.wrapped = false
+	# The polearm: Strike and Pull down; the hook drags one tile closer, off balance; Cleave the helm aims at the head.
+	var pole := _armed(b, GameData.TEAM_PLAYER, Vector2i(2, 6), "goblin_pole_cleaver")
+	var far := _armed(b, GameData.TEAM_ENEMY, Vector2i(4, 6), "sword")
+	_check(b.pull_cell(pole, far) == Vector2i(3, 6), "the hook drags a tile closer")
+	far.cell = Vector2i(3, 6)
+	_check(b.pull_cell(pole, far) == Battle.NO_CELL, "... and not one already next to them")
+	_check(b.ap_lost(pole, "pull_down") == GameData.SWEEP_AP, "Pull down: off balance")
+	pole.data.skills = ["off_the_horse", "cleave_the_helm"]
+	_check(b.ap_lost(pole, "pull_down") == GameData.SWEEP_AP + 1 and b.action_cooldown(pole, "pull_down") == 2, "Off the horse: 1 AP more, sooner again")
+	_check(pole.data.action_ids().has("cleave_the_helm") and b.head_chance(pole, far, "cleave_the_helm") == GameData.HEAD_HIT_MELEE + 40, "Cleave the helm: 60% at the head")
+	pole.data.skills = ["hedge_and_hook"]
+	_check(b.hook_threats(far, Vector2i(3, 9), Vector2i(2, 8)).has(pole) and not b.hook_threats(far, Vector2i(2, 8), Vector2i(2, 7)).has(pole),
+		"Hedge and hook: whoever steps into the reach")
+	pole.hook_used = true
+	_check(not b.hook_threats(far, Vector2i(3, 9), Vector2i(2, 8)).has(pole), "... once between their turns")
 
 
 ## Step 20a-3: the three armor branches' rules (what happens during a hit is played out in the battle input test).

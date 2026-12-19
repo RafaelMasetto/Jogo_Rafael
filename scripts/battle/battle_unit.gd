@@ -35,6 +35,17 @@ var spearwall := false:  # step 27: a stance taken or dropped changes the pose
 		spearwall = value
 		refresh_pose()
 var spearwall_struck: Array = []
+## Step 33b-2, until this unit's next turn: Whirl (a flail kept moving: every enemy who steps next to it draws a free blow,
+## those already struck listed), the same without the stance after any flail attack (Never still), whether Hedge and hook
+## has pulled someone down, and whether its weapon is wrapped (Wrap the weapon: it strikes less surely).
+var whirling := false:  # a stance taken or dropped changes the pose
+	set(value):
+		whirling = value
+		refresh_pose()
+var whirl_free := false
+var whirl_struck: Array = []
+var hook_used := false
+var wrapped := false
 var shield_hooked := false
 var ap_penalty := 0
 ## Step 18b, until this unit's next turn: the Answering steel stance, the Defense its hits have earned it (Sword song), and
@@ -318,6 +329,10 @@ func clear_stances() -> void:
 	spearwall = false
 	answering = false
 	spearwall_struck = []
+	whirling = false  # step 33b-2
+	whirl_free = false
+	whirl_struck = []
+	hook_used = false
 	refresh_pose()
 	queue_redraw()
 
@@ -325,7 +340,7 @@ func clear_stances() -> void:
 ## Step 27: the pose its stances call for: a guard for Parry, Levelled spear and Answering steel, braced for Shield Wall and
 ## Heels in the mud, none otherwise.
 func wanted_pose() -> String:
-	if parrying or spearwall or answering:
+	if parrying or spearwall or answering or whirling:
 		return "guard"
 	if shield_wall or heels:
 		return "brace"

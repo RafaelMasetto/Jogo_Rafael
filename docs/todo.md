@@ -17,8 +17,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   55): armor that holds (five conditions, each a seal off the weapon's penetration), the dagger at 20% and Find the gap
   straight to Health at -20, every armor point three times (beasts too, by tier). **Worth a look in play**: how long
   fights against the armored last now (balance runs come with 33h), whether 0-Health hits on whole armor feel right.
-  **Next: 33b-2**, the cleaver, the flail and the polearm as types with their branches (the draft is settled but for
-  the grievous wound's threshold, to test in play).
+  **33b-2 is done too** (no new save version; the skill tree's version 11 gives everyone's points back): the cleaver, the
+  flail and the polearm as types with their branches, grievous wounds, Open the wound, Hack away, Whirl, Pull down,
+  Cleave the helm. **Left of 33b-2: the art** (24 skill icons and 5 action icons: Gemini prompts to write for the owner;
+  the axes', maces' and spears' icons and the nearest actions' borrowed until then). **Worth a look in play**: the grievous wound's 6 Health; Whirl's free blows at -15 on
+  everyone who steps in; whether the AI uses Pull down and Whirl well. **Next: 33c**, the new weapons on every path.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -319,6 +322,30 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33b-2: cleavers, flails and polearms** (2026-12-18, the owner's design, `docs/cleaver_and_flail_skills.md` part 2;
+  no new save version). Three weapon types of their own (`GameData.WEAPON_FAMILIES`), each with its numbers
+  (`WEAPON_ARMOR`, `WEAPON_KINDS`, `WEAPON_DURABILITY`, `FAMILY_BLOW_FATIGUE`), its actions (`FAMILY_ACTIONS`), its third
+  action (`THIRD_ACTIONS`) and **its own branch of eight skills** (*Cleavers*, *Flails*, *Polearms*; `SKILL_TREE_VERSION` 11,
+  so everyone's skill points come back). Moved: the cleaver and the orcs' four cleavers and four great cleavers to the
+  cleavers, the flail to the flails, the goblins' four pole-cleavers to the polearms (Strike, Pull down, Sweep); the
+  Toll-taker stays an axe; the vineyard hand suggests Cleavers. The **cleaver**: Chop and **Open the wound** (1 AP more,
+  -10, meets the armor one condition more worn, bleeds from any Health into flesh), and every cleaver's **grievous wounds**
+  (6 Health into flesh, 4 with Let it run, bleed as Tearing jaws; `Battle.grievous_min`, `open_grievous`); **Hack away**
+  (two chops at -10, the second at another enemy if the first falls), The butcher's block (+25% on the bleeding). The
+  **flail**: Bash and Ring the helm, **every flail ignores shields** (`Battle.breaks_shield`); **Whirl** (a stance: every
+  enemy who steps next to them draws a free blow at -15, `whirl_threats`, the action `whirl_blow`), Wrap the weapon (-15 to
+  hit until the target's next turn's end), Never still (whirling after every flail attack, -5). The **polearm**: **Strike**
+  and **Pull down** (the hook drags the target a tile closer if free, off balance; `pull_cell`, `_pull`), **Cleave the
+  helm** (2 AP more, the head 60% of the time), Hedge and hook (once between turns the first to step into reach is pulled
+  down, `hook_threats`). The figures play the axe's chop for cleavers, the flail's bash, the two-handed thrust and the
+  pole cut for polearms. The AI weighs grievous wounds, Hack away's second chop, Pull down, and takes Whirl against
+  enemies coming on. Tooltips: each action's, and a line on each type in the weapon's tooltip. Portuguese for everything
+  new (the branches Cutelos, Manguais, Armas de haste). Left: the 24 skill icons and 5 action icons (the branches borrow the axes',
+  maces' and spears' icons, the actions the nearest painted ones, until painted). README: the types' armor numbers, the two actions in the actions table, *Cleavers, flails and polearms* with
+  the three branches. Tests: combat (the types and their numbers, the branches, the weapons moved, grievous wounds, the
+  butcher's block, Open the wound against battered mail, every flail past shields, Whirl's threats and its -15, a wrapped
+  weapon, the hook's tile, Off the horse, Cleave the helm, Hedge and hook), battle input (an open wound bleeding, Hack
+  away, Pull down dragging, a whirling flail's free blow; the heavy-blow check no longer rolls a scar).
 - **Step 30g: art and balance** (2026-12-18, no new save version). The supplies' icons: `art_source/gemini/supply_icons_prompts.md`,
   three sheets (A food 3x3, B tools and medicine 4x2, C the mule and the cart 2x1), 19 icons named by the game's ids,
   each with its own object, colour and *must not look like*, the counters made bold for 22 pixels; the cutting
@@ -3328,10 +3355,10 @@ enemies, weapons and armor), and an interface of our own (the current one is too
         weapon's penetration: only the difference leaks), so the armored can take punishment before blows find flesh; the
         dagger no longer lets 40% through (20%), and its Find the gap goes straight to Health at -20 to hit; every armor
         point three times, beasts' too (the owner)~~ Done (see *Done*);
-      - **33b-2.** The cleaver, the flail and the **polearm** (glaives and bills: a type of their own, the draft) as types,
+      - ~~**33b-2.** The cleaver, the flail and the **polearm** (glaives and bills: a type of their own, the owner) as types,
         **each with a skill branch of its own** (the owner); the cleaver's grievous wounds (a bleeding wound from enough
         Health into flesh), the flail's Whirl (every enemy who steps in, at lower accuracy), the polearm's Pull down; the
-        orcs' cleavers and great cleavers and the goblins' pole-cleavers move with them;
+        orcs' cleavers and great cleavers and the goblins' pole-cleavers move with them~~ Done (see *Done*); left: their 24 skill icons and 5 action icons (Gemini prompts for the owner);
     - **33c.** The new weapons (43, ten of them Named, and the four new thrown ones), their numbers, pictures borrowed
       (recoloured) until painted, their clips borrowed from the nearest way of fighting; `UPGRADES` along the paths;
     - **33d.** Their pictures: Gemini weapon sheets (`art_source/gemini/weapons_prompts.md`, sheet D on), for the owner to

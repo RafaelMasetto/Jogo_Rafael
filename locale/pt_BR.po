@@ -2991,14 +2991,14 @@ msgstr "Funciona empunhando uma lança."
 msgid "Axes"
 msgstr "Machados"
 
-msgid "Works while wielding an axe or a cleaver."
-msgstr "Funciona empunhando um machado ou um cutelo."
+msgid "Works while wielding an axe."
+msgstr "Funciona empunhando um machado."
 
 msgid "Maces and hammers"
 msgstr "Maças e martelos"
 
-msgid "Works while wielding a club, mace, hammer or flail."
-msgstr "Funciona empunhando porrete, maça, martelo ou mangual."
+msgid "Works while wielding a club, mace or hammer."
+msgstr "Funciona empunhando porrete, maça ou martelo."
 
 msgid "Daggers"
 msgstr "Adagas"
@@ -13930,3 +13930,228 @@ msgstr "%s acerta %s (%d%%, tirou %d): a armadura aguenta tudo."
 
 msgid "%s hits %s on the head (%d%%, rolled %d): the helmet takes all of it."
 msgstr "%s acerta %s na cabeça (%d%%, tirou %d): o elmo aguenta tudo."
+
+msgid "Grievous wound!"
+msgstr "Ferida grave!"
+
+msgid "A grievous wound: %s bleeds %d Health a turn."
+msgstr "Uma ferida grave: %s sangra %d de Vida por turno."
+
+msgid "Pulled down!"
+msgstr "Puxado!"
+
+msgid "%s is hooked and pulled off balance."
+msgstr "%s é fisgado e puxado, desequilibrado."
+
+msgid "Whirl!"
+msgstr "Roda!"
+
+msgid "Hedge and hook!"
+msgstr "Cerca e gancho!"
+
+msgid "The chain wraps %s's weapon: they strike %d%% less surely until the end of their next turn."
+msgstr "A corrente enrola a arma de %s: acerta com %d%% a menos de segurança até o fim do seu próximo turno."
+
+msgid "A chop aimed at the gaps, at %d%% less to hit: it meets the armor as if one condition more worn, and any Health it puts into flesh opens a bleeding wound."
+msgstr "Uma machadada nas brechas, com %d%% a menos de acerto: encontra a armadura como se ela estivesse um estado mais gasta, e qualquer Vida que chegue à carne abre uma ferida que sangra."
+
+msgid "A chop aimed at the gaps: it meets the armor as if one condition more worn, and any Health it puts into flesh opens a bleeding wound."
+msgstr "Uma machadada nas brechas: encontra a armadura como se ela estivesse um estado mais gasta, e qualquer Vida que chegue à carne abre uma ferida que sangra."
+
+msgid "Two chops in one action, each at %d%% less to hit; if the first one brings the target down, the second goes to another enemy in reach."
+msgstr "Duas machadadas numa só ação, cada uma com %d%% a menos de acerto; se a primeira derruba o alvo, a segunda vai a outro inimigo ao alcance."
+
+msgid "Until their next turn, every enemy who steps next to them draws a free blow of the flail, at %d%% less to hit."
+msgstr "Até o seu próximo turno, todo inimigo que chega ao lado leva um golpe livre do mangual, com %d%% a menos de acerto."
+
+msgid "The hook drags the target a tile toward them, if the tile is free, and a hit costs it %d AP on its next turn."
+msgstr "O gancho arrasta o alvo um quadrado na sua direção, se o quadrado estiver livre, e um acerto lhe custa %d PA no próximo turno."
+
+msgid "A heavy blow from above at the head: it lands on the head %d%% of the time."
+msgstr "Um golpe pesado de cima, na cabeça: acerta a cabeça %d%% das vezes."
+
+msgid "%s sets the flail whirling: whoever steps next to them is struck."
+msgstr "%s põe o mangual a rodar: quem chegar ao lado é golpeado."
+
+msgid "Hack away!"
+msgstr "Retalhar!"
+
+msgid "A cleaver: a blow that puts at least %d Health into flesh opens a grievous wound, which bleeds. Whole armor keeps it off the flesh."
+msgstr "Um cutelo: um golpe que põe ao menos %d de Vida na carne abre uma ferida grave, que sangra. Armadura inteira o mantém longe da carne."
+
+msgid "A flail: its chain swings around shields, so the target's shield defense does not count."
+msgstr "Um mangual: a corrente contorna escudos, então a defesa do escudo do alvo não conta."
+
+msgid "A polearm: a blade on a long haft, two-handed, that cuts and hooks from 2 tiles away."
+msgstr "Uma arma de haste: uma lâmina num cabo longo, de duas mãos, que corta e fisga a 2 quadrados de distância."
+
+msgid "Butcher's hand"
+msgstr "Mão de açougueiro"
+
+msgid "+5 to hit with the Chop."
+msgstr "+5 de acerto com a Machadada."
+
+msgid "Swing from the shoulder"
+msgstr "Golpe do ombro"
+
+msgid "Every attack with a cleaver costs 2 fatigue less."
+msgstr "Todo ataque com cutelo custa 2 de fadiga a menos."
+
+msgid "Find the meat"
+msgstr "Achar a carne"
+
+msgid "Open the wound costs 1 AP less and loses only 5 to hit."
+msgstr "Abrir a ferida custa 1 PA a menos e perde só 5 de acerto."
+
+msgid "Steady chopping"
+msgstr "Cortar firme"
+
+msgid "+5 to hit with every cleaver attack."
+msgstr "+5 de acerto com todo ataque de cutelo."
+
+msgid "Let it run"
+msgstr "Deixar correr"
+
+msgid "Their grievous wounds open from 4 Health into flesh, not 6, and bleed a turn longer. Open the wound can be used every turn."
+msgstr "Suas feridas graves abrem a partir de 4 de Vida na carne, não 6, e sangram um turno a mais. Abrir a ferida pode ser usada todo turno."
+
+msgid "Hack away"
+msgstr "Retalhar"
+
+msgid "Opens the Hack away action with any cleaver: two chops in one action, for the blow's AP and 2 more, each 10% less sure; the second at another enemy next to them if the first one falls."
+msgstr "Abre a ação Retalhar com qualquer cutelo: duas machadadas numa só ação, pelos PA do golpe e mais 2, cada uma 10% menos certeira; a segunda em outro inimigo ao lado se o primeiro cair."
+
+msgid "Heavy spine"
+msgstr "Lombo pesado"
+
+msgid "+3 damage with the Chop."
+msgstr "+3 de dano com a Machadada."
+
+msgid "The butcher's block"
+msgstr "O cepo do açougueiro"
+
+msgid "Their cleaver does a quarter more damage to anyone who is bleeding. Hack away waits 1 turn less."
+msgstr "Seu cutelo causa um quarto a mais de dano a quem estiver sangrando. Retalhar espera 1 turno a menos."
+
+msgid "Flail drills"
+msgstr "Treino de mangual"
+
+msgid "Keep it moving"
+msgstr "Sem parar"
+
+msgid "Every attack with a flail costs 3 fatigue less."
+msgstr "Todo ataque com mangual custa 3 de fadiga a menos."
+
+msgid "Short chain"
+msgstr "Corrente curta"
+
+msgid "Feel the swing"
+msgstr "Sentir o balanço"
+
+msgid "+5 to hit with every flail attack."
+msgstr "+5 de acerto com todo ataque de mangual."
+
+msgid "Wrap the weapon"
+msgstr "Enrolar a arma"
+
+msgid "A hit with Ring the helm also wraps the target's weapon: it strikes 15% less surely until the end of its next turn. Ring the helm waits 1 turn less."
+msgstr "Um acerto com a Badalada também enrola a arma do alvo: ele acerta com 15% a menos de segurança até o fim do seu próximo turno. A Badalada espera 1 turno a menos."
+
+msgid "Opens the Whirl action with any flail: a stance in which every enemy who steps next to them draws a free Bash, each 15% less sure."
+msgstr "Abre a ação Roda com qualquer mangual: uma postura em que todo inimigo que chega ao lado leva uma Pancada livre, cada uma 15% menos certeira."
+
+msgid "Iron head"
+msgstr "Cabeça de ferro"
+
+msgid "Never still"
+msgstr "Nunca parado"
+
+msgid "After any attack with a flail they keep whirling until their next turn, as in Whirl, without taking the stance; Whirl's free blows lose only 5 to hit."
+msgstr "Depois de qualquer ataque com mangual continua rodando até o seu próximo turno, como na Roda, sem tomar a postura; os golpes livres da Roda perdem só 5 de acerto."
+
+msgid "Pole drills"
+msgstr "Treino de haste"
+
+msgid "+5 to hit with the Strike."
+msgstr "+5 de acerto com o Golpe."
+
+msgid "Hands apart"
+msgstr "Mãos afastadas"
+
+msgid "Every attack with a polearm costs 2 fatigue less."
+msgstr "Todo ataque com arma de haste custa 2 de fadiga a menos."
+
+msgid "Crook of the blade"
+msgstr "Curva da lâmina"
+
+msgid "Pull down hits 10% more often."
+msgstr "Puxar acerta 10% mais vezes."
+
+msgid "Second rank"
+msgstr "Segunda fileira"
+
+msgid "+5 to hit with every polearm attack."
+msgstr "+5 de acerto com todo ataque de arma de haste."
+
+msgid "Off the horse"
+msgstr "Do cavalo ao chão"
+
+msgid "Pull down costs its target 1 AP more and waits 1 turn less."
+msgstr "Puxar custa ao alvo 1 PA a mais e espera 1 turno a menos."
+
+msgid "Cleave the helm"
+msgstr "Rachar o elmo"
+
+msgid "Opens the Cleave the helm action with any polearm: a heavy blow from above, for 2 AP more, that lands on the head 60% of the time."
+msgstr "Abre a ação Rachar o elmo com qualquer arma de haste: um golpe pesado de cima, por 2 PA a mais, que acerta a cabeça 60% das vezes."
+
+msgid "Weight of the head"
+msgstr "Peso da lâmina"
+
+msgid "+3 damage with the Strike."
+msgstr "+3 de dano com o Golpe."
+
+msgid "Hedge and hook"
+msgstr "Cerca e gancho"
+
+msgid "Once between their turns, the first enemy to step into the polearm's reach is pulled down, as by Pull down, without an action. Cleave the helm waits 1 turn less."
+msgstr "Uma vez entre os seus turnos, o primeiro inimigo que entra no alcance da arma de haste é puxado, como por Puxar, sem gastar ação. Rachar o elmo espera 1 turno a menos."
+
+msgid "Cleavers"
+msgstr "Cutelos"
+
+msgid "Works while wielding a cleaver, a falchion or a great cleaver."
+msgstr "Funciona empunhando um cutelo, um falchion ou um cutelo grande."
+
+msgid "Flails"
+msgstr "Manguais"
+
+msgid "Works while wielding a flail."
+msgstr "Funciona empunhando um mangual."
+
+msgid "Polearms"
+msgstr "Armas de haste"
+
+msgid "Works while wielding a polearm: a bill, a glaive, a halberd."
+msgstr "Funciona empunhando uma arma de haste: uma fouce de guerra, uma glaive, uma alabarda."
+
+msgid "Polearm"
+msgstr "Arma de haste"
+
+msgid "Open the wound"
+msgstr "Abrir a ferida"
+
+msgid "Wound"
+msgstr "Ferida"
+
+msgid "Pull down"
+msgstr "Puxar"
+
+msgid "Pull"
+msgstr "Puxar"
+
+msgid "Hack"
+msgstr "Retalhar"
+
+msgid "Cleave"
+msgstr "Rachar"

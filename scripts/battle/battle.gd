@@ -546,6 +546,9 @@ func _next_turn() -> void:
 ## Step 18c: drops the stances at the start of the turn; The wall stands keeps a Shield Wall up for its fatigue, until they
 ## move (_pay_step) or take another stance. Who waited and acts now has paid already.
 func _drop_stances(u: BattleUnit) -> void:
+	u.whirl_free = false  # step 33b-2: Never still and Hedge and hook last until their next turn
+	u.whirl_struck = []
+	u.hook_used = false
 	var keep := u.shield_wall and u.data.knows("the_wall_stands") and not u.is_fleeing()
 	var cost := 0 if u.has_waited else action_fatigue(u, "shield_wall")
 	if not keep or not can_afford(u, cost):
@@ -1904,8 +1907,8 @@ func first_shot_misses(target: BattleUnit, ranged: bool) -> bool:
 
 ## Does the attacker's weapon (or the action: a Hook shield) split shields (the target's shield and wall do not count)?
 func breaks_shield(attacker: BattleUnit, action := "") -> bool:
-	return bool(attacker.data.weapon().get("ignores_shield", false)) \
-		or bool(GameData.ACTIONS.get(action, {}).get("ignores_shield", false))
+	return bool(attacker.data.weapon().get("ignores_shield", false)) or attacker.data.weapon_family() == "flail" \
+		or bool(GameData.ACTIONS.get(action, {}).get("ignores_shield", false))  # (step 33b-2: every flail)
 
 
 ## The target's defense against this attacker: stat + shield (+ Shield Wall) + a Shield brother
@@ -2063,6 +2066,8 @@ func _after_attack(u: BattleUnit, cost: int) -> void:
 	u.last_hit = target
 	if not u.is_alive() or not units.has(u):
 		return
+	if u.data.knows("never_still") and u.data.weapon_family() == "flail":
+		u.whirl_free = true  # step 33b-2
 	if not u.loosed and u.data.weapon()["ranged"] and u.data.knows("loose_and_run"):
 		u.loosed = true
 		u.free_steps += GameData.LOOSE_TILES
@@ -2178,6 +2183,8 @@ func origin_hits(u: BattleUnit, target: BattleUnit, from_cell: Vector2i, ranged:
 		list.append(["pruning_cut", -GameData.PRUNED_LESS])
 	if u.blinded:
 		list.append(["dirt_in_the_eyes", -GameData.DIRT_LESS])
+	if u.wrapped:  # step 33b-2
+		list.append(["wrap_the_weapon", -GameData.WRAP_LESS])
 	if target.netted:
 		list.append(["cast_the_net", GameData.NETTED_HIT])
 	if enemies_of(u).any(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, from_cell) == 1 and e.data.knows("smoke_and_soot")):
@@ -2386,6 +2393,7 @@ func _end_origin_turn(u: BattleUnit) -> void:
 	u.salted = false
 	u.netted = false
 	u.blinded = false
+	u.wrapped = false  # step 33b-2
 	u.stood = mini(GameData.STONE_TURNS, u.stood + 1) if u.cell == u.stone_cell else 0
 	u.stone_cell = u.cell
 
@@ -2599,6 +2607,8 @@ func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action :=
 		mult *= GameData.GLANCE_SHARE  # step 20a-3
 	if head:
 		mult *= GameData.HEAD_DAMAGE  # step 20b
+	if d.knows("the_butchers_block") and d.weapon_family() == "cleaver" and target.bleed_turns > 0:
+		mult *= GameData.BUTCHER_SHARE  # step 33b-2
 	var blow := maxi(0, int(round(raw * mult)))
 	if attacker.blow_share != 1.0:
 		blow = int(round(blow * attacker.blow_share))  # step 18d: the other hand's free blow
@@ -2643,7 +2653,11 @@ func armor_split(attacker: BattleUnit, target: BattleUnit, blow: int, action := 
 	if target.data.knows("well_oiled"):
 		vs *= GameData.OILED_WEAR  # step 20a-3
 	# Step 33b-1, armor that holds: the layer's condition seals off part of the through share; only the rest reaches Health.
-	through = maxf(0.0, through - GameData.condition_seal(target.layer_condition(head)))
+	var condition := target.layer_condition(head)
+	var gap := int(GameData.ACTIONS.get(action, {}).get("gap_step", 0))  # step 33b-2: Open the wound meets it as more worn
+	if condition >= 0 and gap > 0:
+		condition = mini(condition + gap, GameData.ARMOR_CONDITIONS.size() - 1)
+	through = maxf(0.0, through - GameData.condition_seal(condition))
 	var past := int(round(blow * through))
 	var rest := blow - past
 	var wear := int(round(rest * vs))
@@ -2902,6 +2916,15 @@ func path_risk(unit: BattleUnit, path: Array) -> Dictionary:
 			threats.append([e, chance])
 			damage += p_pass * chance / 100.0 * expected_damage(e, unit)
 			p_pass *= 1.0 - chance / 100.0
+		for e in whirl_threats(unit, from, step):  # step 33b-2
+			if threats.any(func(t): return t[0] == e):
+				continue
+			if not risky.has(step):
+				risky.append(step)
+			var chance := hit_chance(e, unit, e.cell, step, true, "whirl_blow")
+			threats.append([e, chance])
+			damage += p_pass * chance / 100.0 * expected_damage(e, unit)
+			p_pass *= 1.0 - chance / 100.0
 		if halted_by == null:
 			halted_by = halter_at(unit, from, step)
 			if halted_by != null and not risky.has(step):
@@ -2917,6 +2940,84 @@ func spearwall_threats(unit: BattleUnit, from: Vector2i, to: Vector2i) -> Array:
 	return enemies_of(unit).filter(func(e): return (e.spearwall or (e.spearwall_struck.is_empty() and e.data.knows("hedge_of_points"))) \
 		and exerts_zoc(e) and not e.spearwall_struck.has(unit) \
 		and _spear_reaches(e, to) and not _spear_reaches(e, from))
+
+
+## Step 33b-2: the enemies whose flail is whirling (Whirl, or Never still after an attack) that "unit" steps next to, stepping
+## from "from" to "to": next to it at "to", not at "from", not yet struck by it since its turn.
+func whirl_threats(unit: BattleUnit, from: Vector2i, to: Vector2i) -> Array:
+	return enemies_of(unit).filter(func(e): return (e.whirling or e.whirl_free) and e.data.weapon_family() == "flail" \
+		and exerts_zoc(e) and not e.whirl_struck.has(unit) \
+		and BattleGrid.manhattan(e.cell, to) == 1 and BattleGrid.manhattan(e.cell, from) != 1)
+
+
+## Step 33b-2: the enemies with Hedge and hook who have not pulled anyone down since their turn and whose polearm "unit"
+## steps into the reach of (in reach at "to", not at "from").
+func hook_threats(unit: BattleUnit, from: Vector2i, to: Vector2i) -> Array:
+	return enemies_of(unit).filter(func(e): return e.data.knows("hedge_and_hook") and e.data.weapon_family() == "polearm" \
+		and not e.hook_used and exerts_zoc(e) and reaches(e, to, e.cell) and not reaches(e, from, e.cell))
+
+
+## Step 33b-2: the smallest Health into flesh that opens a cleaver's grievous wound with this action (0: it does not).
+func grievous_min(attacker: BattleUnit, action := "") -> int:
+	if attacker.data.weapon_family() != "cleaver":
+		return 0
+	if GameData.ACTIONS.get(action, {}).get("wound", false):
+		return 1
+	return GameData.GRIEVOUS_MIN_SKILLED if attacker.data.knows("let_it_run") else GameData.GRIEVOUS_MIN
+
+
+## Step 33b-2: a cleaver's blow that put enough Health into flesh opens a grievous wound: it bleeds (the Tearing jaws rule),
+## a turn longer with Let it run. The undead and objects do not bleed.
+func _grievous_wound(attacker: BattleUnit, target: BattleUnit, dmg: int, action := "") -> void:
+	if not open_grievous(attacker, target, dmg, action):
+		return
+	tally(attacker, "grievous_wound")
+	_float_text(target, tr("Grievous wound!"), Color(0.9, 0.3, 0.3), 26.0)
+	hud.log_message(tr("A grievous wound: %s bleeds %d Health a turn.") % [_name_bb(target), target.bleed])
+
+
+## Step 33b-2: the wound's bleeding itself (no words): true if the blow opened one.
+func open_grievous(attacker: BattleUnit, target: BattleUnit, dmg: int, action := "") -> bool:
+	var least := grievous_min(attacker, action)
+	if least <= 0 or dmg < least or not target.is_alive() or not target.bleeds():
+		return false
+	target.bleed = mini(GameData.BLEED_MOST, target.bleed + GameData.BLEED_DAMAGE)
+	target.bleed_turns = GameData.BLEED_TURNS + (1 if attacker.data.knows("let_it_run") else 0)
+	target.queue_redraw()
+	return true
+
+
+## Step 33b-2: where a polearm's hook drags "target", one tile toward "u" along the longer way between them (NO_CELL if it is
+## already next to them, or the tile is taken).
+func pull_cell(u: BattleUnit, target: BattleUnit) -> Vector2i:
+	var diff := u.cell - target.cell
+	if BattleGrid.manhattan(u.cell, target.cell) <= 1:
+		return NO_CELL
+	var step := Vector2i(signi(diff.x), 0) if absi(diff.x) >= absi(diff.y) else Vector2i(0, signi(diff.y))
+	var dest := target.cell + step
+	if dest == u.cell or not grid.in_bounds(dest) or grid.blocked.has(dest) or unit_at(dest) != null:
+		return NO_CELL
+	return dest
+
+
+## Step 33b-2: Pull down: the hook drags the target a tile toward them, if it can go, and throws it off balance.
+func _pull(u: BattleUnit, target: BattleUnit) -> void:
+	if not target.is_alive() or not units.has(target):
+		return
+	if immovable(target):
+		_stands_firm(target)
+		return
+	var dest := pull_cell(u, target)
+	if dest != NO_CELL and not target.data.is_object():
+		target.rooted = false
+		if target.wall_kept:
+			target.set_shield_wall(false)
+		await target.move_along([dest], grid)
+		target.settle(perch_height(dest))
+		_spring_snare(target)
+	if _lose_ap(target, ap_lost(u, "pull_down")):
+		_float_text(target, tr("Pulled down!"), Color(0.95, 0.85, 0.5), 26.0)
+		hud.log_message(tr("%s is hooked and pulled off balance.") % _name_bb(target))
 
 
 ## Step 18d: whether the hand that holds the spear reaches the tile.
@@ -3162,6 +3263,25 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 				if await free_attack(e, unit, e.data.hand_of("thrust")):
 					stopped = true
 					break
+		if not stopped:  # step 33b-2: a whirling flail strikes whoever steps next to it
+			for e in whirl_threats(unit, from_cell, unit.cell):
+				if not unit.is_alive() or not units.has(e):
+					break
+				e.whirl_struck.append(unit)
+				_float_text(e, tr("Whirl!"), Color(0.85, 0.9, 1.0), 26.0)
+				if await _blow_with(e, unit, "right_hand", true, "whirl_blow"):
+					stopped = true
+					break
+		if not stopped and unit.is_alive():  # step 33b-2: Hedge and hook
+			for e in hook_threats(unit, from_cell, unit.cell):
+				if not units.has(e):
+					break
+				e.hook_used = true
+				tally(e, "hedge_and_hook")
+				_float_text(e, tr("Hedge and hook!"), Color(0.85, 0.9, 1.0), 26.0)
+				await _pull(e, unit)
+				stopped = true
+				break
 		if flying and step != path[-1] and (grid.blocked.has(unit.cell) or there != null):
 			unit.dived = true  # step 18g: Diving strike
 		if unit.is_alive() and (not flying or step == path[-1]) and _spring_snare(unit):  # step 18g-2
@@ -3368,6 +3488,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		target.data.hp = maxi(0, target.data.hp - dmg)
 		_role_on_wound(target)  # step 18f
 		_origin_on_wound(attacker, target)  # step 18g
+		_grievous_wound(attacker, target, dmg, action)  # step 33b-2
 		if dmg > 0 and target.bleeds():
 			grid.add_blood(target.cell, heavy)
 		var foe := attacker.team != target.team  # step 18b: an arrow of their own rain earns them nothing
@@ -3673,6 +3794,9 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 			var lost := ap_lost(attacker, "daze" if effect == "daze" else "sweep")
 			if _lose_ap(target, lost):
 				_float_text(target, tr("Dazed!") if effect == "daze" else tr("Off balance!"), Color(0.95, 0.85, 0.5), 26.0)
+			if effect == "daze" and attacker.data.knows("wrap_the_weapon") and attacker.data.weapon_family() == "flail" and not target.data.is_object():
+				target.wrapped = true  # step 33b-2
+				hud.log_message(tr("The chain wraps %s's weapon: they strike %d%% less surely until the end of their next turn.") % [whom, GameData.WRAP_LESS])
 		"hook":
 			if target.data.has_shield():
 				target.shield_hooked = true
@@ -3729,6 +3853,8 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 				morale_check(target, GameData.NERVE_BONUS)
 			if can_lose and target.morale == before:
 				hud.log_message(tr("%s keeps their nerve.") % whom)
+		"pull":  # step 33b-2
+			await _pull(attacker, target)
 		"push":
 			if not await _push(attacker, target) and not immovable(target):
 				hud.log_message(tr("%s has nowhere to go: the shove only staggers them.") % whom)
@@ -3929,6 +4055,17 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("A thrust through boot and earth: a hit also pins the target, who cannot move on their next turn.")
 		"make_kindling":
 			text = tr("A blow at the boards: a hit also splits the target's shield, which defends only half for the rest of the battle.")
+		"open_the_wound":  # step 33b-2
+			text = tr("A chop aimed at the gaps, at %d%% less to hit: it meets the armor as if one condition more worn, and any Health it puts into flesh opens a bleeding wound.") % -action_hit(u, id) \
+				if action_hit(u, id) < 0 else tr("A chop aimed at the gaps: it meets the armor as if one condition more worn, and any Health it puts into flesh opens a bleeding wound.")
+		"hack_away":
+			text = tr("Two chops in one action, each at %d%% less to hit; if the first one brings the target down, the second goes to another enemy in reach.") % -action_hit(u, id)
+		"whirl":
+			text = tr("Until their next turn, every enemy who steps next to them draws a free blow of the flail, at %d%% less to hit.") % -action_hit(u, "whirl_blow")
+		"pull_down":
+			text = tr("The hook drags the target a tile toward them, if the tile is free, and a hit costs it %d AP on its next turn.") % ap_lost(u, id)
+		"cleave_the_helm":
+			text = tr("A heavy blow from above at the head: it lands on the head %d%% of the time.") % head_chance(u, u, id)
 		"break_their_nerve":
 			text = tr("A blow to rattle the bravest, at %d%% less to hit: after a hit, the target keeps its nerve on a Resolve roll or loses a step of morale.") \
 				% -action_hit(u, id)
@@ -4366,6 +4503,24 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			u.queue_redraw()
 			_float_text(u, tr("Levelled spear!"), Color(0.85, 0.9, 1.0), 26.0)
 			hud.log_message(tr("%s levels the spear: whoever steps into reach is struck first.") % _name_bb(u))
+		"whirl":  # step 33b-2
+			u.whirling = true
+			u.whirl_struck = []
+			u.queue_redraw()
+			_float_text(u, tr("Whirl!"), Color(0.85, 0.9, 1.0), 26.0)
+			hud.log_message(tr("%s sets the flail whirling: whoever steps next to them is struck.") % _name_bb(u))
+		"hack_away":  # step 33b-2: two chops; the second at another enemy in reach if the first falls
+			_float_text(u, tr("Hack away!"), Color(1.0, 0.82, 0.45), 26.0)
+			hud.log_message(tr("%s uses %s.") % [_name_bb(u), "[color=#f0d070]%s[/color]" % GameData.action_name(id)])
+			await _resolve_attack(u, target, false, 0, id)
+			var next: BattleUnit = target if units.has(target) and target.is_alive() else null
+			if next == null and u.is_alive():
+				for e in enemies_of(u):
+					if e.is_alive() and reaches(u, e.cell, u.cell):
+						next = e
+						break
+			if next != null and u.is_alive():
+				await _resolve_attack(u, next, false, 0, id)
 		"answering_steel":
 			u.answering = true
 			u.queue_redraw()

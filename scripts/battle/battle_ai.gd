@@ -105,6 +105,8 @@ func take_stance(unit: BattleUnit) -> String:
 		and BattleGrid.manhattan(e.cell, unit.cell) <= SHIELD_WALL_THREAT + 2)
 	if not coming.is_empty() and battle.can_use_ability(unit, "spearwall") and stance_leaves_blow(unit, "spearwall"):
 		return "spearwall"
+	if coming.size() >= 1 and battle.can_use_ability(unit, "whirl") and stance_leaves_blow(unit, "whirl"):
+		return "whirl"  # step 33b-2: a flail kept whirling against whoever comes on
 	var archers := battle.enemies_of(unit).any(func(e): return e.is_alive() and not e.is_fleeing() and e.data.weapon()["ranged"])
 	# Step 18b: Answering steel with someone next to them who may well miss.
 	var beside := battle.enemies_of(unit).filter(func(e): return battle.exerts_zoc(e) and BattleGrid.manhattan(e.cell, unit.cell) == 1)
@@ -210,6 +212,10 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 		avg = (r.x + r.y) / 2.0
 		var worn := battle.wear_range(unit, target, id)  # step 20a-1: armor worn brings the next blows closer
 		score += chance * (worn.x + worn.y) / 2.0 * ARMOR_WEAR_VALUE
+	if id == "hack_away":  # step 33b-2: two chops
+		score += chance * avg
+	if battle.grievous_min(unit, id) > 0 and target.bleeds() and target.bleed_turns <= 0 and avg >= battle.grievous_min(unit, id):
+		score += chance * GameData.BLEED_DAMAGE * GameData.BLEED_TURNS * 0.7  # step 33b-2: a grievous wound bleeds on
 	score += chance * avg
 	if avg >= target.data.hp:
 		score += 12.0 * chance
@@ -219,6 +225,8 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 				score += chance * battle.ap_lost(unit, "daze") * AP_DENIED_VALUE
 			"off_balance":
 				score += chance * battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE
+			"pull":  # step 33b-2: off balance, and dragged closer (a little)
+				score += chance * (battle.ap_lost(unit, "pull_down") * AP_DENIED_VALUE + 0.5)
 			"hook":
 				if target.data.has_shield() and not target.shield_hooked:
 					score += chance * target.data.shield_defense(false) / 2.0

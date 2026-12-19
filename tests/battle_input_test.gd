@@ -199,6 +199,46 @@ func _test_third_actions() -> void:
 	await _until_hit(us, "break_their_nerve", foe, func(): return foe.morale != GameData.Morale.STEADY)
 	_check(foe.morale == GameData.Morale.SHAKEN, "a hit of Break their nerve costs one step of morale")
 	foe.set_morale(GameData.Morale.STEADY)
+	# Step 33b-2: the cleaver's open wound, the polearm's hook, the flail's whirl.
+	foe.data.set_gear("chest", "")
+	foe.data.set_gear("head", "")
+	foe.bleed = 0
+	foe.bleed_turns = 0
+	us.data.set_gear("right_hand", "cleaver")
+	await _until_hit(us, "open_the_wound", foe, func(): return foe.bleed_turns > 0)
+	_check(foe.bleed_turns > 0 and _battle.hud._log.get_parsed_text().contains("grievous wound"), "a hit of Open the wound on bare flesh bleeds, and the log says so")
+	foe.bleed = 0
+	foe.bleed_turns = 0
+	var hp_before := foe.data.hp
+	await _until_hit(us, "hack_away", foe, func(): return foe.data.hp < hp_before)
+	_check(foe.data.hp < hp_before, "Hack away chops")
+	foe.data.hp = foe.data.max_hp
+	foe.bleed = 0
+	foe.bleed_turns = 0
+	us.data.set_gear("right_hand", "goblin_pole_cleaver")
+	_place(foe, Vector2i(5, 2))
+	await _until_hit(us, "pull_down", foe, func(): return foe.cell == Vector2i(4, 2))
+	_check(foe.cell == Vector2i(4, 2) and foe.ap_penalty > 0, "a hit of Pull down drags the target a tile closer, off balance")
+	foe.ap_penalty = 0
+	us.data.set_gear("right_hand", "flail")
+	us.data.skills = ["whirl"]
+	us.cooldowns = {}
+	us.ap = us.data.max_ap
+	us.fatigue = 0
+	await _battle.use_ability(us, "whirl")
+	_check(us.whirling, "Whirl: the stance is taken")
+	_place(foe, Vector2i(5, 2))
+	foe.ap = foe.data.max_ap
+	us.ap = us.data.max_ap
+	var auto_end := BattleSettings.auto_end_turn
+	BattleSettings.auto_end_turn = false  # our turn stays open while the enemy is walked in
+	await _battle.perform_move(foe, [Vector2i(4, 2)])
+	BattleSettings.auto_end_turn = auto_end
+	_check(us.whirl_struck.has(foe), "whoever steps next to a whirling flail draws a free blow")
+	us.clear_stances()
+	us.data.skills = []
+	us.data.set_gear("right_hand", "club")
+	_place(foe, Vector2i(4, 2))
 	foe.data.set_gear("chest", "chainmail")
 	us.data.skills = ["dent_the_plate"]
 	foe.armor_lost = 0
@@ -223,6 +263,7 @@ func _test_third_actions() -> void:
 	# Step 20c: a heavy blow injures on the spot, by its kind and the part it hit, says so, and the end window names it.
 	foe.data.injuries.clear()
 	_battle.force_injury = "yes"
+	_battle.force_scar = "no"  # (a lasting scar would take the injury's place, one time in twenty)
 	us.data.injuries.clear()
 	_check(_battle._injure(foe, us, us.data.max_hp, true, "") and us.data.injuries.size() == 1, "a heavy blow injures")
 	var club_kind := _battle.attack_kind(foe)
@@ -230,6 +271,7 @@ func _test_third_actions() -> void:
 	_check(_battle.hud._log.get_parsed_text().contains("is injured"), "the log tells the injury")
 	_check(not _battle._injure(foe, us, 1, false, ""), "a light blow never injures, whatever the roll")
 	_battle.force_injury = ""
+	_battle.force_scar = ""
 	_check(_battle._hurt_in_battle.has(us.data), "the end window will name it")
 	us.data.tick_injuries(99.0)
 	_battle._hurt_in_battle.clear()

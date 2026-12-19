@@ -250,7 +250,7 @@ const WEAPONS := {
 	},
 	"cleaver": {
 		"name": "Cleaver",
-		"family": "axe",
+		"family": "cleaver",
 		"min_dmg": 11, "max_dmg": 17,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
@@ -273,7 +273,7 @@ const WEAPONS := {
 	},
 	"flail": {
 		"name": "Flail",
-		"family": "mace",
+		"family": "flail",
 		"min_dmg": 10, "max_dmg": 17,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
@@ -548,7 +548,7 @@ const WEAPONS := {
 	# but the company can take them from the field, use them and sell them.
 	"orc_cleaver": {
 		"name": "Orc cleaver",
-		"family": "axe",
+		"family": "cleaver",
 		"min_dmg": 14, "max_dmg": 21,
 		"ap": 5,
 		"min_range": 1, "max_range": 1,
@@ -703,14 +703,14 @@ const WEAPONS := {
 	"orc_bonebreaker": {"name": "Bonebreaker", "family": "mace", "min_dmg": 17, "max_dmg": 25, "ap": 4, "min_range": 1, "max_range": 1,
 		"hit_bonus": 0, "ranged": false, "pierce": 3, "fatigue": 8, "price": 620, "sprite": "club", "art": "orc_spiked_club", "art_tint": "gilded",
 		"loot_only": true, "faction": "orc", "late": true, "desc": "A maul of black iron with a jaw-bone for a guard. Ignores 3 points of armor."},
-	"orc_great_cleaver": {"name": "Orc great cleaver", "family": "axe", "min_dmg": 18, "max_dmg": 27, "ap": 6, "min_range": 1, "max_range": 1,
+	"orc_great_cleaver": {"name": "Orc great cleaver", "family": "cleaver", "min_dmg": 18, "max_dmg": 27, "ap": 6, "min_range": 1, "max_range": 1,
 		"hit_bonus": -5, "ranged": false, "two_handed": true, "fatigue": 9, "price": 260, "sprite": "axe", "art": "war_axe", "art_tint": "iron",
 		"picture": "orc_great_cleaver", "loot_only": true, "faction": "orc", "desc": "A cleaver as long as a man, swung with both hands. Two-handed."},
-	"orc_headtaker": {"name": "Headtaker", "family": "axe", "min_dmg": 21, "max_dmg": 31, "ap": 6, "min_range": 1, "max_range": 1,
+	"orc_headtaker": {"name": "Headtaker", "family": "cleaver", "min_dmg": 21, "max_dmg": 31, "ap": 6, "min_range": 1, "max_range": 1,
 		"hit_bonus": -5, "ranged": false, "two_handed": true, "fatigue": 10, "price": 440, "sprite": "axe", "art": "war_axe", "art_tint": "fine",
 		"picture": "orc_great_cleaver", "picture_tint": "fine",
 		"loot_only": true, "faction": "orc", "desc": "A two-handed blade of black iron, notched for every chief it has beheaded. Two-handed."},
-	"orc_gutripper": {"name": "Gutripper", "family": "axe", "min_dmg": 24, "max_dmg": 35, "ap": 6, "min_range": 1, "max_range": 1,
+	"orc_gutripper": {"name": "Gutripper", "family": "cleaver", "min_dmg": 24, "max_dmg": 35, "ap": 6, "min_range": 1, "max_range": 1,
 		"hit_bonus": -5, "ranged": false, "two_handed": true, "fatigue": 11, "price": 720, "sprite": "axe", "art": "war_axe", "art_tint": "gilded",
 		"picture": "orc_great_cleaver", "picture_tint": "gilded",
 		"loot_only": true, "faction": "orc", "late": true, "desc": "A warchief's great blade, hooked at the end to pull out what it opens. Two-handed."},
@@ -726,13 +726,13 @@ const WEAPONS := {
 	# Step 23h-4: the orcs' weapons of many kinds (the owner, 2026-12-15: "Factions should never have only one type of weapon").
 	# Each line on its own four grades (UPGRADES): cleavers (wide blows, the deepest cuts), axes (steadier), hammers (less
 	# damage, through armor), and two-handed cleavers, axes (they split shields, as the war axe) and mauls. Pictures borrowed.
-	"orc_butcher_slab": {"name": "Butcher's slab", "family": "axe", "min_dmg": 15, "max_dmg": 24, "ap": 5, "min_range": 1, "max_range": 1,
+	"orc_butcher_slab": {"name": "Butcher's slab", "family": "cleaver", "min_dmg": 15, "max_dmg": 24, "ap": 5, "min_range": 1, "max_range": 1,
 		"hit_bonus": -5, "ranged": false, "fatigue": 7, "price": 220, "sprite": "cleaver", "art": "orc_cleaver", "art_tint": "iron",
 		"loot_only": true, "faction": "orc", "desc": "A cleaver as broad as a spade, for carving cattle or men. Hits hard, misses often."},
-	"orc_flaying_cleaver": {"name": "Flaying cleaver", "family": "axe", "min_dmg": 16, "max_dmg": 27, "ap": 5, "min_range": 1, "max_range": 1,
+	"orc_flaying_cleaver": {"name": "Flaying cleaver", "family": "cleaver", "min_dmg": 16, "max_dmg": 27, "ap": 5, "min_range": 1, "max_range": 1,
 		"hit_bonus": -5, "ranged": false, "fatigue": 7, "price": 400, "sprite": "cleaver", "art": "orc_cleaver", "art_tint": "fine",
 		"loot_only": true, "faction": "orc", "desc": "A long cleaver with a hooked tip for peeling hide. Its blows go deep, when they land."},
-	"orc_maw_cleaver": {"name": "Maw of the Clan", "family": "axe", "min_dmg": 18, "max_dmg": 31, "ap": 5, "min_range": 1, "max_range": 1,
+	"orc_maw_cleaver": {"name": "Maw of the Clan", "family": "cleaver", "min_dmg": 18, "max_dmg": 31, "ap": 5, "min_range": 1, "max_range": 1,
 		"hit_bonus": -5, "ranged": false, "fatigue": 8, "price": 660, "sprite": "cleaver", "art": "orc_cleaver", "art_tint": "gilded",
 		"loot_only": true, "faction": "orc", "late": true, "desc": "A clan's war-cleaver, its back toothed like a jaw. Every chief who carried it died with it in hand."},
 	"orc_crescent_axe": {"name": "Black crescent", "family": "axe", "min_dmg": 18, "max_dmg": 28, "ap": 5, "min_range": 1, "max_range": 1,
@@ -750,7 +750,7 @@ const WEAPONS := {
 	"orc_anvilfist": {"name": "Anvilfist", "family": "mace", "min_dmg": 16, "max_dmg": 23, "ap": 4, "min_range": 1, "max_range": 1,
 		"hit_bonus": 0, "ranged": false, "pierce": 5, "fatigue": 8, "price": 680, "sprite": "club", "art": "hammer", "art_tint": "gilded",
 		"loot_only": true, "faction": "orc", "late": true, "desc": "The horn of a stolen anvil on an iron haft. Plate folds under it: ignores 5 points of armor."},
-	"orc_bonesplitter": {"name": "Bonesplitter", "family": "axe", "min_dmg": 22, "max_dmg": 33, "ap": 6, "min_range": 1, "max_range": 1,
+	"orc_bonesplitter": {"name": "Bonesplitter", "family": "cleaver", "min_dmg": 22, "max_dmg": 33, "ap": 6, "min_range": 1, "max_range": 1,
 		"hit_bonus": -5, "ranged": false, "two_handed": true, "fatigue": 10, "price": 560, "sprite": "axe", "art": "war_axe", "art_tint": "fine",
 		"picture": "orc_great_cleaver", "picture_tint": "fine",
 		"loot_only": true, "faction": "orc", "desc": "A great cleaver with a spine of iron as thick as a finger, for cutting through the bone. Two-handed."},
@@ -845,20 +845,20 @@ const WEAPONS := {
 	"goblin_grinning_edge": {"name": "Grinning Edge", "family": "sword", "min_dmg": 14, "max_dmg": 21, "ap": 4, "min_range": 1, "max_range": 1,
 		"hit_bonus": 10, "ranged": false, "pierce": 1, "fatigue": 3, "price": 600, "sprite": "sword", "art": "short_sword", "art_tint": "gilded",
 		"loot_only": true, "faction": "goblin", "late": true, "desc": "A knight's sword cut down to goblin length, its guard bent into a grin. Very sure; ignores 1 point of armor."},
-	"goblin_pole_cleaver": {"name": "Pole-cleaver", "family": "spear", "min_dmg": 10, "max_dmg": 16, "ap": 5, "min_range": 1, "max_range": 2,
-		"hit_bonus": 5, "ranged": false, "two_handed": true, "actions": ["thrust", "spearwall", "sweep"], "fatigue": 5, "price": 60,
+	"goblin_pole_cleaver": {"name": "Pole-cleaver", "family": "polearm", "min_dmg": 10, "max_dmg": 16, "ap": 5, "min_range": 1, "max_range": 2,
+		"hit_bonus": 5, "ranged": false, "two_handed": true, "actions": ["strike", "pull_down", "sweep"], "fatigue": 5, "price": 60,
 		"sprite": "spear", "art": "goblin_spear", "art_tint": "iron",
 		"loot_only": true, "faction": "goblin", "desc": "A butcher's cleaver nailed to a long pole. Two-handed; reaches 2 tiles and sweeps legs."},
-	"goblin_crows_beak": {"name": "Crow's beak", "family": "spear", "min_dmg": 12, "max_dmg": 19, "ap": 5, "min_range": 1, "max_range": 2,
-		"hit_bonus": 5, "ranged": false, "two_handed": true, "actions": ["thrust", "spearwall", "sweep"], "fatigue": 6, "price": 220,
+	"goblin_crows_beak": {"name": "Crow's beak", "family": "polearm", "min_dmg": 12, "max_dmg": 19, "ap": 5, "min_range": 1, "max_range": 2,
+		"hit_bonus": 5, "ranged": false, "two_handed": true, "actions": ["strike", "pull_down", "sweep"], "fatigue": 6, "price": 220,
 		"sprite": "spear", "art": "goblin_spear", "art_tint": "iron",
 		"loot_only": true, "faction": "goblin", "desc": "A long pole with a hooked iron beak for dragging riders down. Two-handed; reaches 2 tiles."},
-	"goblin_gutting_glaive": {"name": "Gutting glaive", "family": "spear", "min_dmg": 14, "max_dmg": 22, "ap": 5, "min_range": 1, "max_range": 2,
-		"hit_bonus": 5, "ranged": false, "two_handed": true, "actions": ["thrust", "spearwall", "sweep"], "fatigue": 7, "price": 400,
+	"goblin_gutting_glaive": {"name": "Gutting glaive", "family": "polearm", "min_dmg": 14, "max_dmg": 22, "ap": 5, "min_range": 1, "max_range": 2,
+		"hit_bonus": 5, "ranged": false, "two_handed": true, "actions": ["strike", "pull_down", "sweep"], "fatigue": 7, "price": 400,
 		"sprite": "spear", "art": "goblin_spear", "art_tint": "fine",
 		"loot_only": true, "faction": "goblin", "desc": "A curved blade on a pole twice a goblin's height, hooked at the back. Two-handed; reaches 2 tiles."},
-	"goblin_moonhook": {"name": "Moonhook", "family": "spear", "min_dmg": 17, "max_dmg": 26, "ap": 5, "min_range": 1, "max_range": 2,
-		"hit_bonus": 5, "ranged": false, "two_handed": true, "pierce": 1, "actions": ["thrust", "spearwall", "sweep"], "fatigue": 7, "price": 660,
+	"goblin_moonhook": {"name": "Moonhook", "family": "polearm", "min_dmg": 17, "max_dmg": 26, "ap": 5, "min_range": 1, "max_range": 2,
+		"hit_bonus": 5, "ranged": false, "two_handed": true, "pierce": 1, "actions": ["strike", "pull_down", "sweep"], "fatigue": 7, "price": 660,
 		"sprite": "spear", "art": "goblin_spear", "art_tint": "gilded",
 		"loot_only": true, "faction": "goblin", "late": true, "desc": "A crescent of pale steel on a black pole, the goblin king's own. Two-handed; reaches 2 tiles; ignores 1 point of armor."},
 	# The undead: the grave-gear of a forgotten legion and the barrow kings.
@@ -2617,7 +2617,8 @@ const CATCH_BREATH_RECOVERY := 15
 const FATIGUE_INITIATIVE_SHARE := 0.5
 ## A weapon's plain blow costs this much fatigue, by its type; a two-handed melee weapon's TWO_HANDED_BLOW_FATIGUE.
 ## An action costs its own "fatigue", or the blow's and its "fatigue_extra" (see GameData.ACTIONS).
-const FAMILY_BLOW_FATIGUE := {"dagger": 7, "sword": 10, "spear": 10, "axe": 13, "mace": 13, "bow": 8, "crossbow": 8, "natural": 8, "thrown": 8}
+const FAMILY_BLOW_FATIGUE := {"dagger": 7, "sword": 10, "spear": 10, "axe": 13, "mace": 13, "bow": 8, "crossbow": 8, "natural": 8, "thrown": 8,
+	"cleaver": 11, "flail": 14, "polearm": 12}  # (step 33b-2: the cleaver, the flail and the polearm)
 const TWO_HANDED_BLOW_FATIGUE := 20
 ## Step 19d: Second wind (survivor) gives back SECOND_WIND_SHARE of the pool, once a battle, at the start of a turn
 ## with at least SECOND_WIND_AT of it spent. No step or blow costs less than 1 fatigue, whatever the skills.
@@ -2822,6 +2823,7 @@ static func _pick_stars(rng: RandomNumberGenerator) -> int:
 const WEAPON_FAMILIES := {
 	"sword": "Sword", "spear": "Spear", "axe": "Axe", "mace": "Blunt weapon", "dagger": "Dagger",
 	"bow": "Bow", "crossbow": "Crossbow", "natural": "Natural weapon", "thrown": "Thrown weapon",
+	"cleaver": "Cleaver", "flail": "Flail", "polearm": "Polearm",  # step 33b-2
 }
 
 ## Step 20a-1, armor that wears down (docs/fatigue_and_injuries.md): armor is a second layer of health, its points the
@@ -2831,6 +2833,7 @@ const WEAPON_FAMILIES := {
 const WEAPON_ARMOR := {
 	"sword": [0.20, 1.0], "spear": [0.25, 1.0], "axe": [0.15, 1.3], "mace": [0.30, 1.3], "dagger": [0.20, 0.6],  # 33b-1: the dagger 0.40 to 0.20
 	"bow": [0.15, 0.8], "crossbow": [0.35, 1.0], "natural": [0.15, 0.8], "thrown": [0.25, 1.0],
+	"cleaver": [0.15, 1.1], "flail": [0.30, 1.3], "polearm": [0.20, 1.2],  # step 33b-2
 }
 ## Step 20b, head hits (docs/fatigue_and_injuries.md, *Where a blow lands*): a hit lands on the head HEAD_HIT_MELEE% of the
 ## time in melee, HEAD_HIT_RANGED% for a shot, plus an action's "head_hit" (the Headsman's cut aims high); only on a body
@@ -2845,7 +2848,7 @@ const HEAD_DAMAGE := 1.25
 ## armor is its own "through" and "vs_armor" (WEAPON_ARMOR), not its kind.
 const WEAPON_KINDS := {
 	"sword": "cut", "axe": "cut", "mace": "blunt", "dagger": "pierce", "spear": "pierce", "bow": "pierce",
-	"crossbow": "pierce", "natural": "pierce", "thrown": "pierce",
+	"crossbow": "pierce", "natural": "pierce", "thrown": "pierce", "cleaver": "cut", "flail": "blunt", "polearm": "cut",
 }
 ## Each point of "pierce" (a weapon's, a skill's, an action's) lets this much more of the blow through.
 const PIERCE_THROUGH := 0.05
@@ -2876,7 +2879,8 @@ const SCAR_POINTS := 9  # (was 3)
 ## Each attack wears the weapon WEAPON_USE_WEAR, and a hit on armor still there ARMOR_EDGE_WEAR more (heavy armor twice
 ## that); a blow that misses a shield's bearer wears the shield SHIELD_MISS_WEAR (WALL_MISS_WEAR behind a Shield Wall).
 ## A weapon worn out does WORN_WEAPON_DAMAGE of its damage until mended; a shield worn out breaks, and is gone.
-const WEAPON_DURABILITY := {"sword": 60, "spear": 50, "axe": 50, "mace": 70, "dagger": 40, "bow": 50, "crossbow": 60, "thrown": 30}
+const WEAPON_DURABILITY := {"sword": 60, "spear": 50, "axe": 50, "mace": 70, "dagger": 40, "bow": 50, "crossbow": 60, "thrown": 30,
+	"cleaver": 45, "flail": 55, "polearm": 50}
 const TWO_HANDED_DURABILITY := 20
 const WEAPON_USE_WEAR := 1
 const ARMOR_EDGE_WEAR := 1
@@ -2914,7 +2918,7 @@ const SKILL_TIER_LEVELS := [2, 3, 4, 5, 6, 7, 9, 11]
 ## whose skills were learned on an older tree gets every point back and draws a new pool (Combatant.reset_skills).
 const POOL_BRANCHES_RANGE := [3, 5]
 const POOL_SUGGESTED_WEIGHT := 3
-const SKILL_TREE_VERSION := 10
+const SKILL_TREE_VERSION := 11  # step 33b-2: the Cleavers, Flails and Polearms branches
 ## What a skill did to the sheet once and no longer does, undone when a save of an older tree gives the points back:
 ## skill -> [the first tree without it, {stat: amount}] (Combatant.from_dict). Second wind's Health went with step 18f, the
 ## backgrounds' and the dwarves' with 18g.
@@ -2924,8 +2928,13 @@ const SKILL_GROUPS := {"weapons": "Weapons", "styles": "Fighting styles", "armor
 const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
 	"spears": {"name": "Spears", "group": "weapons", "when": "spear", "hint": "Works while wielding a spear."},
-	"axes": {"name": "Axes", "group": "weapons", "when": "axe", "hint": "Works while wielding an axe or a cleaver."},
-	"maces": {"name": "Maces and hammers", "group": "weapons", "when": "mace", "hint": "Works while wielding a club, mace, hammer or flail."},
+	"axes": {"name": "Axes", "group": "weapons", "when": "axe", "hint": "Works while wielding an axe."},
+	"maces": {"name": "Maces and hammers", "group": "weapons", "when": "mace", "hint": "Works while wielding a club, mace or hammer."},
+	# Step 33b-2: the cleaver, the flail and the polearm, types of their own (docs/cleaver_and_flail_skills.md); their
+	# pictures borrowed from the axes', maces' and spears' until painted.
+	"cleavers": {"name": "Cleavers", "group": "weapons", "when": "cleaver", "icon": "axes", "hint": "Works while wielding a cleaver, a falchion or a great cleaver."},
+	"flails": {"name": "Flails", "group": "weapons", "when": "flail", "icon": "maces", "hint": "Works while wielding a flail."},
+	"polearms": {"name": "Polearms", "group": "weapons", "when": "polearm", "icon": "spears", "hint": "Works while wielding a polearm: a bill, a glaive, a halberd."},
 	"daggers": {"name": "Daggers", "group": "weapons", "when": "dagger", "hint": "Works while wielding a dagger or a knife."},
 	"bows": {"name": "Bows", "group": "weapons", "when": "bow", "hint": "Works while wielding a bow."},
 	"crossbows": {"name": "Crossbows", "group": "weapons", "when": "crossbow", "hint": "Works while wielding a crossbow."},
@@ -3062,6 +3071,33 @@ const SKILLS := {
 	"bolt_through": {"branch": "crossbows", "tier": 6, "name": "Bolt through", "desc": "Opens the Bolt through action with any crossbow: a bolt that hits goes on to the enemy behind."},
 	"heavy_bolts": {"branch": "crossbows", "tier": 7, "name": "Heavy bolts", "desc": "A crossbow's bolts let 15% more of the blow through armor.", "mods": {"pierce": 3}},
 	"dug_in": {"branch": "crossbows", "tier": 8, "name": "Dug in", "desc": "On a turn in which they have not moved, crossbow shots hit 15% more often. Bolt through goes on to a third enemy."},
+	# Cleavers (step 33b-2, docs/cleaver_and_flail_skills.md)
+	"butchers_hand": {"branch": "cleavers", "tier": 1, "name": "Butcher's hand", "desc": "+5 to hit with the Chop.", "acts": {"plain": {"hit": 5}}},
+	"swing_from_the_shoulder": {"branch": "cleavers", "tier": 2, "name": "Swing from the shoulder", "desc": "Every attack with a cleaver costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
+	"find_the_meat": {"branch": "cleavers", "tier": 3, "name": "Find the meat", "desc": "Open the wound costs 1 AP less and loses only 5 to hit.", "acts": {"open_the_wound": {"ap": -1, "hit": 5}}},
+	"steady_chopping": {"branch": "cleavers", "tier": 4, "name": "Steady chopping", "desc": "+5 to hit with every cleaver attack.", "mods": {"hit": 5}},
+	"let_it_run": {"branch": "cleavers", "tier": 5, "name": "Let it run", "desc": "Their grievous wounds open from 4 Health into flesh, not 6, and bleed a turn longer. Open the wound can be used every turn.", "acts": {"open_the_wound": {"cooldown": -1}}},
+	"hack_away": {"branch": "cleavers", "tier": 6, "name": "Hack away", "desc": "Opens the Hack away action with any cleaver: two chops in one action, for the blow's AP and 2 more, each 10% less sure; the second at another enemy next to them if the first one falls."},
+	"heavy_spine": {"branch": "cleavers", "tier": 7, "name": "Heavy spine", "desc": "+3 damage with the Chop.", "acts": {"plain": {"add": 3}}},
+	"the_butchers_block": {"branch": "cleavers", "tier": 8, "name": "The butcher's block", "desc": "Their cleaver does a quarter more damage to anyone who is bleeding. Hack away waits 1 turn less.", "acts": {"hack_away": {"cooldown": -1}}},
+	# Flails
+	"flail_drills": {"branch": "flails", "tier": 1, "name": "Flail drills", "desc": "+5 to hit with the Bash.", "acts": {"plain": {"hit": 5}}},
+	"keep_it_moving": {"branch": "flails", "tier": 2, "name": "Keep it moving", "desc": "Every attack with a flail costs 3 fatigue less.", "mods": {"blow_fatigue": -3}},
+	"short_chain": {"branch": "flails", "tier": 3, "name": "Short chain", "desc": "Ring the helm costs 1 AP less.", "acts": {"daze": {"ap": -1}}},
+	"feel_the_swing": {"branch": "flails", "tier": 4, "name": "Feel the swing", "desc": "+5 to hit with every flail attack.", "mods": {"hit": 5}},
+	"wrap_the_weapon": {"branch": "flails", "tier": 5, "name": "Wrap the weapon", "desc": "A hit with Ring the helm also wraps the target's weapon: it strikes 15% less surely until the end of its next turn. Ring the helm waits 1 turn less.", "acts": {"daze": {"cooldown": -1}}},
+	"whirl": {"branch": "flails", "tier": 6, "name": "Whirl", "desc": "Opens the Whirl action with any flail: a stance in which every enemy who steps next to them draws a free Bash, each 15% less sure."},
+	"iron_head": {"branch": "flails", "tier": 7, "name": "Iron head", "desc": "+3 damage with the Bash.", "acts": {"plain": {"add": 3}}},
+	"never_still": {"branch": "flails", "tier": 8, "name": "Never still", "desc": "After any attack with a flail they keep whirling until their next turn, as in Whirl, without taking the stance; Whirl's free blows lose only 5 to hit.", "acts": {"whirl_blow": {"hit": 10}}},
+	# Polearms
+	"pole_drills": {"branch": "polearms", "tier": 1, "name": "Pole drills", "desc": "+5 to hit with the Strike.", "acts": {"plain": {"hit": 5}}},
+	"hands_apart": {"branch": "polearms", "tier": 2, "name": "Hands apart", "desc": "Every attack with a polearm costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
+	"crook_of_the_blade": {"branch": "polearms", "tier": 3, "name": "Crook of the blade", "desc": "Pull down hits 10% more often.", "acts": {"pull_down": {"hit": 10}}},
+	"second_rank": {"branch": "polearms", "tier": 4, "name": "Second rank", "desc": "+5 to hit with every polearm attack.", "mods": {"hit": 5}},
+	"off_the_horse": {"branch": "polearms", "tier": 5, "name": "Off the horse", "desc": "Pull down costs its target 1 AP more and waits 1 turn less.", "acts": {"pull_down": {"ap_lost": 1, "cooldown": -1}}},
+	"cleave_the_helm": {"branch": "polearms", "tier": 6, "name": "Cleave the helm", "desc": "Opens the Cleave the helm action with any polearm: a heavy blow from above, for 2 AP more, that lands on the head 60% of the time."},
+	"weight_of_the_head": {"branch": "polearms", "tier": 7, "name": "Weight of the head", "desc": "+3 damage with the Strike.", "acts": {"plain": {"add": 3}}},
+	"hedge_and_hook": {"branch": "polearms", "tier": 8, "name": "Hedge and hook", "desc": "Once between their turns, the first enemy to step into the polearm's reach is pulled down, as by Pull down, without an action. Cleave the helm waits 1 turn less.", "acts": {"cleave_the_helm": {"cooldown": -1}}},
 	# ---- The fighting styles (step 18c): eight tiers each, all first guesses.
 	# Shields: defence
 	"shieldbearer": {"branch": "shields", "tier": 1, "name": "Shieldbearer", "desc": "The shield defends half again as much."},
@@ -3317,6 +3353,14 @@ const AIMED_SHOT_EXTRA_AP := 2
 const SHIELD_BASH_AP := 4
 const SHIELD_BASH_DAMAGE := Vector2i(2, 5)
 const ROUNDHOUSE_HIT := -10
+## Step 33b-2: Whirl's free blows (every enemy who steps next to a whirling flail), to hit; a cleaver's grievous wound opens
+## from this much Health into flesh (GRIEVOUS_MIN_SKILLED with Let it run); The butcher's block's damage against the
+## bleeding; Wrap the weapon's to hit off the target until the end of its next turn.
+const WHIRL_HIT := -15
+const GRIEVOUS_MIN := 6
+const GRIEVOUS_MIN_SKILLED := 4
+const BUTCHER_SHARE := 1.25
+const WRAP_LESS := 15
 const ROUNDHOUSE_EXTRA_AP := 1
 ## Step 17b. Parry: +20 Defense against blows (not arrows) until their next turn. Daze: a hit costs the target
 ## 2 AP on its next turn; a Sweep 3 (and no damage).
@@ -3417,6 +3461,17 @@ const ACTIONS := {
 	"make_kindling": {"name": "Make kindling", "short": "Kindling", "kind": "attack", "reach": "weapon", "on_hit": "splinter", "cooldown": 2, "fatigue_extra": 4, "icon": "make_kindling"},
 	"break_their_nerve": {"name": "Break their nerve", "short": "Nerve", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "nerve", "cooldown": 3, "fatigue_extra": 5, "icon": "break_their_nerve"},
 	"last_kindness": {"name": "Last kindness", "short": "Kindness", "kind": "attack", "reach": "weapon", "ap_extra": 1, "mercy": true, "cooldown": 2, "fatigue_extra": 4, "icon": "last_kindness"},
+	# Step 33b-2 (docs/cleaver_and_flail_skills.md): the polearm's plain blow and the three new types' own and third actions.
+	# "gap_step": it meets the armor as if that many conditions more worn; "wound": its wound bleeds from any Health that
+	# reaches flesh (a cleaver's grievous wound, Battle.GRIEVOUS_MIN otherwise). Whirl's free blow ("whirl_blow") is no button.
+	# Their icons are borrowed from the nearest painted action until their own are painted.
+	"strike": {"name": "Strike", "short": "Strike", "kind": "attack", "plain": true, "reach": "weapon", "icon": "strike"},
+	"open_the_wound": {"name": "Open the wound", "short": "Wound", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "gap_step": 1, "wound": true, "cooldown": 2, "fatigue_extra": 3, "icon": "hook_shield"},
+	"pull_down": {"name": "Pull down", "short": "Pull", "kind": "attack", "reach": "weapon", "on_hit": "pull", "cooldown": 3, "fatigue_extra": 4, "throws_back": true, "icon": "sweep"},
+	"hack_away": {"name": "Hack away", "short": "Hack", "kind": "attack", "reach": "weapon", "ap_extra": 2, "hit": -10, "cooldown": 3, "fatigue_extra": 6, "icon": "roundhouse"},
+	"whirl": {"name": "Whirl", "short": "Whirl", "kind": "stance", "ap": 4, "fatigue": 10, "cooldown": 3, "icon": "whirl_of_steel"},
+	"whirl_blow": {"name": "Whirl", "short": "Whirl", "kind": "attack", "reach": "adjacent", "hit": WHIRL_HIT, "fatigue_extra": 0, "icon": "whirl_of_steel"},
+	"cleave_the_helm": {"name": "Cleave the helm", "short": "Cleave", "kind": "attack", "reach": "weapon", "ap_extra": 2, "head_hit": 40, "cooldown": 3, "fatigue_extra": 8, "icon": "overhead_cut"},
 	"rain_of_arrows": {"name": "Rain of arrows", "short": "Rain", "kind": "area", "reach": "weapon", "ap_extra": 2, "hit": -20, "over_heads": true, "cooldown": 3, "fatigue_extra": 8, "icon": "rain_of_arrows"},
 	"bolt_through": {"name": "Bolt through", "short": "Through", "kind": "attack", "reach": "weapon", "ap_extra": 1, "through": 1, "cooldown": 2, "fatigue_extra": 4, "icon": "bolt_through"},
 	# The free hand's (step 18c), each opened by the skill of the same id.
@@ -3463,12 +3518,14 @@ const FAMILY_ACTIONS := {
 	"sword": ["slash", "parry"], "spear": ["thrust", "spearwall"], "axe": ["chop", "hook_shield"],
 	"mace": ["bash", "daze"], "dagger": ["stab", "find_the_gap"], "bow": ["shoot", "aimed_shot"],
 	"crossbow": ["shoot", "point_blank"], "natural": ["bite"], "thrown": ["throw"],
+	"cleaver": ["chop", "open_the_wound"], "flail": ["bash", "daze"], "polearm": ["strike", "pull_down"],  # step 33b-2
 }
 ## Step 18b: each weapon type's third action, for every weapon of the type (those with their own list too); only whoever
 ## knows the skill of the same id has it (Combatant.action_ids).
 const THIRD_ACTIONS := {
 	"sword": "answering_steel", "spear": "stake_down", "axe": "make_kindling", "mace": "break_their_nerve",
 	"dagger": "last_kindness", "bow": "rain_of_arrows", "crossbow": "bolt_through",
+	"cleaver": "hack_away", "flail": "whirl", "polearm": "cleave_the_helm",  # step 33b-2
 }
 ## A shield's actions, unless the shield lists its own. (The Shield bash is the buckler's, when it comes in 17c.)
 const SHIELD_ACTIONS := ["shield_wall", "shield_shove"]
@@ -4085,6 +4142,13 @@ static func item_details(id: String) -> String:
 		lines.append(wear_tip(id))
 	if grade_tip(id) != "":  # step 33a
 		lines.append(grade_tip(id))
+	match str(WEAPONS.get(id, {}).get("family", "")):  # step 33b-2: what the new types do
+		"cleaver":
+			lines.append(Loc.t("A cleaver: a blow that puts at least %d Health into flesh opens a grievous wound, which bleeds. Whole armor keeps it off the flesh.") % GRIEVOUS_MIN)
+		"flail":
+			lines.append(Loc.t("A flail: its chain swings around shields, so the target's shield defense does not count."))
+		"polearm":
+			lines.append(Loc.t("A polearm: a blade on a long haft, two-handed, that cuts and hooks from 2 tiles away."))
 	if is_unique(id):  # step 23c
 		lines.append(Loc.t(str(item(id).get("story", ""))))
 		lines.append(Loc.t("One of a kind: there is no other in the world. Found in the hoards of deadly and legendary lairs, or on their warbands' chiefs."))
@@ -4644,7 +4708,7 @@ const BACKGROUNDS := {
 		"prowess": {"endurance": 4, "melee_skill": 2},
 		"endurance": [98, 113], "pool_branches": 3, "price": 60,
 		"right_hand": "cleaver",
-		"branches": ["axes", "light_armor", "survivor"],
+		"branches": ["cleavers", "light_armor", "survivor"],
 		"where": {"village": 2, "town": 1, "city": 1}, "regions": ["south"], "only": true,
 	},
 	"salt_boiler": {

@@ -594,7 +594,10 @@ through: the war hammer and spiked club 1, the flanged mace and crossbow 2, Poin
 | Sword | 20% | 1.0 |
 | Spear | 25% | 1.0 |
 | Axe | 15% | 1.3 |
-| Blunt (club, hammer, flail, maces) | 30% | 1.3 |
+| Blunt (club, hammer, maces) | 30% | 1.3 |
+| Cleaver (step 33b-2) | 15% | 1.1 |
+| Flail (step 33b-2; every flail ignores shields) | 30% | 1.3 |
+| Polearm (step 33b-2) | 20% | 1.2 |
 | Dagger | 20% (40% before step 33b-1) | 0.6 |
 | Bow | 15% | 0.8 |
 | Crossbow | 35% | 1.0 |
@@ -695,6 +698,27 @@ balances them).
 | 7 | **Last kindness** | **Rain of arrows** | **Bolt through** |
 | 9 | Quick stab: attacks cost 1 AP less | Soft marks: +3 damage with a bow, armor or not (step 20a-3) | Heavy bolts: bolts let 15% more through armor (step 20a-3) |
 | 11 | Knife and smoke: after a hit, nobody next to them gets a free attack until their next turn; Last kindness doubles below half Health | Eagle eye: +1 range, half the distance penalty; the Rain spares friends | Dug in: +15 to hit without having moved; Bolt through goes on to a third |
+
+**Cleavers, flails and polearms** (step 33b-2, `docs/cleaver_and_flail_skills.md`): three weapon types of their own, each
+with its branch. The **cleaver** (the cleaver and the orcs' cleavers and great cleavers) chops (`Chop`, and **Open the
+wound**) and opens **grievous wounds**: a blow that puts at least 6 Health into flesh bleeds as the wolves' bites do
+(`Battle.grievous_min`, `open_grievous`; whole armor keeps it off the flesh). The **flail** keeps Bash and Ring the helm,
+and every flail ignores shields. The **polearm** (the goblins' pole-cleavers, glaives and hooks, reach 2) has the
+**Strike** and **Pull down**. Their third actions: **Hack away** (two chops, each 10% less sure; the second at another
+enemy if the first falls), **Whirl** (a stance: every enemy who steps next to them draws a free blow, 15% less sure;
+`Battle.whirl_threats`), **Cleave the helm** (2 AP more, lands on the head 60% of the time). The skill tree's version went
+up (11): everyone's skill points come back.
+
+| Level | Cleavers | Flails | Polearms |
+|---|---|---|---|
+| 2 | Butcher's hand: Chop +5 to hit | Flail drills: Bash +5 to hit | Pole drills: Strike +5 to hit |
+| 3 | Swing from the shoulder: 2 fatigue less | Keep it moving: 3 less | Hands apart: 2 less |
+| 4 | Find the meat: Open the wound 1 AP less, only -5 | Short chain: Ring the helm 1 AP less | Crook of the blade: Pull down +10 to hit |
+| 5 | Steady chopping: +5 to hit, every attack | Feel the swing: the same | Second rank: the same |
+| 6 | Let it run: grievous from 4 Health, a turn longer; Open the wound every turn | Wrap the weapon: Ring the helm wraps the weapon (-15 to hit until its next turn's end), 1 turn sooner | Off the horse: Pull down 1 AP more lost, 1 turn sooner |
+| 7 | **Hack away** | **Whirl** | **Cleave the helm** |
+| 9 | Heavy spine: +3 damage with the Chop | Iron head: +3 with the Bash | Weight of the head: +3 with the Strike |
+| 11 | The butcher's block: a quarter more damage to the bleeding; Hack away 1 turn sooner | Never still: whirling after every flail attack, the free blows only -5 | Hedge and hook: once between turns, the first to step into reach is pulled down; Cleave the helm 1 turn sooner |
 
 A skill betters a single action through its `"acts"` (`Combatant.act_mod`; `"plain"`: the weapon's own blow, its free
 attacks too), or everything its branch works for through its `"mods"` (`Combatant.skill_mod`). The old armor-ignoring
@@ -1298,7 +1322,9 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   | Sweep | the war spear | 4 AP | 3 | an enemy next to them: no damage, a hit costs them 3 AP on their next turn |
   | Hook shield | axes (not the war axe) | a blow's AP | 2 | a blow that ignores the shield, at 10% less to hit; a hit leaves it hooked aside (it counts for nothing, for anyone) until their next turn |
   | Roundhouse | the war axe and the woodcutter's axe | a blow's AP + 1 | 2 | a blow at every enemy next to them, each at 10% less to hit |
-  | Ring the helm | maces (club, hammer, flail...) | a blow's AP + 1 | 3 | a hit also costs the target 2 AP on their next turn |
+  | Ring the helm | maces and flails | a blow's AP + 1 | 3 | a hit also costs the target 2 AP on their next turn |
+  | Open the wound (step 33b-2) | cleavers | a blow's AP + 1 | 2 | at 10% less to hit: meets the armor one condition more worn, and any Health into flesh bleeds |
+  | Pull down (step 33b-2) | polearms | a blow's AP | 3 | the hook drags the target a tile closer (if free); a hit costs it 3 AP on its next turn |
   | Find the gap | daggers | a blow's AP | 2 | -20 to hit, but all of it goes straight to Health (step 33b-1) |
   | Aimed shot | bows | a shot's AP + 2 | 2 | a shot at an enemy in reach at +20% to hit |
   | Point blank | the crossbow | a shot's AP | 2 | a shot at an enemy exactly 2 tiles away, at +20% to hit |
@@ -1794,14 +1820,19 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               by kind and part, the same injury twice, Endurance, the tooltip), lasting injuries (20d: for good,
                               never twice, saved, by blow, the scarred recruits, the tooltip), bleeding (23e-2: more
                               with each wound up to 9, two turns, never the last Health, not the undead; 23e-3: Blood
-                              fury up to +6, Too stubborn to fall once a battle)
+                              fury up to +6, Too stubborn to fall once a battle), armor that holds (33b-1: the five
+                              conditions and seals, the dagger and Find the gap, armor three times, the beasts' hide by
+                              tier, mending, old saves), the cleaver, flail and polearm (33b-2: their numbers, the
+                              weapons moved, grievous wounds, Open the wound, the butcher's block, Whirl, the hook,
+                              Cleave the helm, the branches)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the Bag action and its window (step 23h-1: armor greyed, a swap's AP and fatigue, Esc),
                               a real shot spending an arrow and the side panel's count (23h-2), real throws emptying
                               the hand, the spare from the bag and the weapons given back (23h-3),
                               the animation speed, hurrying the AI with Space held, the rolls in the log and
                               hovering names in it, the action picked first (nothing without one, key 1 picks the
-                              blow, it stays picked), what a hit leaves (a daze, a hooked shield, a shove) and a
+                              blow, it stays picked), what a hit leaves (a daze, a hooked shield, a shove; 33b-2: an open wound bleeding, Hack
+                              away, Pull down dragging a tile closer, a whirling flail's free blow) and a
                               spearwall's blow in a real battle, four to fifteen action buttons fitting the
                               board's width, each with its icon, and the third actions played out in a second
                               battle (18b: staked, split, shaken, dented, answered, gone through, the Rain of

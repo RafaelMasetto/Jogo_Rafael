@@ -317,6 +317,8 @@ static func attack_clip(c: Combatant) -> String:
 		return "attack_shoot"
 	if str(w.get("family", "")) == "spear":
 		return "attack_thrust_two" if bool(w.get("two_handed", false)) else "attack_thrust_over"
+	if str(w.get("family", "")) == "polearm":  # step 33b-2: the two-handed spear's thrust until a polearm sheet is painted
+		return "attack_thrust_two"
 	if str(w.get("family", "")) == "dagger":
 		return "attack_thrust"
 	if bool(w.get("two_handed", false)):
@@ -358,8 +360,12 @@ static func twelve_clip(c: Combatant) -> String:
 	match family:
 		"sword":
 			return "greatsword_slash" if two else "sword_slash"
-		"axe":
+		"axe", "cleaver":  # (step 33b-2: a cleaver chops as an axe)
 			return "greataxe_strike" if two else "axe_chop"
+		"flail":
+			return "flail_bash"
+		"polearm":
+			return "pole_cut"
 		"mace":
 			return "maul_bash" if two else "mace_bash"
 		"dagger":

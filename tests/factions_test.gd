@@ -119,7 +119,7 @@ func _test_combatants() -> void:
 	_check(Combatant.create("draugr", _rng, true).is_fearless(), "a draugr is fearless")
 	_check(not Combatant.create("orc_warrior", _rng, true).is_fearless(), "an orc can be frightened")
 	var orc := Combatant.create("orc_warrior", _rng, true)
-	_check(orc.has_trait("thick_skin") and orc.total_armor() == int(GameData.item(orc.gear("chest")).get("armor", 0)) + int(GameData.item(orc.gear("head")).get("armor", 0)) + int(GameData.item(orc.gear("legs")).get("armor", 0)) + int(GameData.item(orc.gear("feet")).get("armor", 0)) + 8, "orcs have thick skin (8 armor points)")
+	_check(orc.has_trait("thick_skin") and orc.total_armor() == int(GameData.item(orc.gear("chest")).get("armor", 0)) + int(GameData.item(orc.gear("head")).get("armor", 0)) + int(GameData.item(orc.gear("legs")).get("armor", 0)) + int(GameData.item(orc.gear("feet")).get("armor", 0)) + 24, "orcs have thick skin (24 armor points)")
 	# The same orc in a different team colour, and an orc vs a human: different figures.
 	var human := Combatant.create("raider", _rng, true)
 	human.set_gear("right_hand", orc.gear("right_hand"))
@@ -705,7 +705,7 @@ func _test_beast_actions() -> void:
 			_check(GameData.ACTIONS.has(id) and GameData.ACTIONS[id].has("on_hit"), "... %s does something besides its damage" % id)
 	# Thick hide adds to the hide's armor; Pack hunter is a flanker's bonus.
 	var warg := Combatant.create("warg", _rng, true)
-	_check(warg.total_armor() == int(GameData.KITS["warg"]["natural_armor"]) + 6, "a warg's thick hide: 6 more armor (%d)" % warg.total_armor())
+	_check(warg.total_armor() == int(GameData.KITS["warg"]["natural_armor"]) + 18, "a warg's thick hide: 18 more armor (%d)" % warg.total_armor())
 	_check(Combatant.create("wolf", _rng, true).skill_mod("flank_hit") == 10, "a wolf hunts as a pack: +10 to hit beside a packmate")
 	# Nobody in the company can learn them.
 	var merc := Combatant.create_recruit("hunter", _rng, "human")
@@ -1079,7 +1079,7 @@ func _test_boars() -> void:
 	_check(GameData.KITS["boar"]["stats"]["max_hp"][0] > GameData.KITS["wolf"]["stats"]["max_hp"][0] and boar.total_armor() > int(GameData.KITS["wolf"]["natural_armor"]),
 		"a wild boar is harder to kill than a wolf")
 	_check(GameData.KITS["boar"]["stats"]["initiative"][1] < GameData.KITS["wolf"]["stats"]["initiative"][0], "... and slower")
-	_check(razor.max_hp > great.max_hp and great.max_hp > boar.max_hp and great.total_armor() == int(GameData.KITS["great_boar"]["natural_armor"]) + 6,
+	_check(razor.max_hp > great.max_hp and great.max_hp > boar.max_hp and great.total_armor() == int(GameData.KITS["great_boar"]["natural_armor"]) + 18,
 		"the great boar and the razorback: bigger, and a thick hide (%d armor)" % great.total_armor())
 	_check(is_equal_approx(GameData.WEAPONS["razor_tusks"].get("through", 0.0), 0.20), "the razor tusks: a fifth past the armor")
 	_check(PixelArt.unit_texture(razor, GameData.TEAM_ENEMY).get_height() > PixelArt.unit_texture(boar, GameData.TEAM_ENEMY).get_height(),

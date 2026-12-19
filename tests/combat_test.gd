@@ -55,6 +55,7 @@ func _ready() -> void:
 	_test_origin_actions()
 	_test_enemies_grow()
 	_test_armor_wears()
+	_test_armor_holds()  # step 33b-1
 	_test_head_hits()
 	_test_battle_injuries()
 	_test_lasting_injuries()
@@ -630,7 +631,7 @@ func _test_races() -> void:
 	# Race traits are a chance now (step 12b): these two get theirs, and nothing else.
 	human.traits = ["versatile"]
 	dwarf.traits = ["thick_skin"]
-	_check(dwarf.total_armor() == human.total_armor() + 8, "thick skin: a dwarf has 8 armor points more")
+	_check(dwarf.total_armor() == human.total_armor() + 24, "thick skin: a dwarf has 24 armor points more")
 	_check(human.xp_with_bonus(100) == 110 and dwarf.xp_with_bonus(100) == 100, "versatile: a human gains 10% more XP")
 
 	# Winged: the class's chainmail becomes leather (to fly); in heavy armor they do not fly.
@@ -911,7 +912,7 @@ func _test_allies() -> void:
 	var thug := _add_unit(w, "raider", GameData.TEAM_ENEMY, Vector2i(4, 3))
 	thug.data.set_gear("left_hand", "")
 	w._mark_vip(cart.data)
-	_check(cart.data.is_object() and cart.vip and cart.data.total_armor() == 30, "the wagon is an object, the VIP, with thick planks")
+	_check(cart.data.is_object() and cart.vip and cart.data.total_armor() == 90, "the wagon is an object, the VIP, with thick planks")
 	_check(w.surround_bonus(hand, thug) == 0, "a wagon surrounds nobody")
 	_check(not w.exerts_zoc(cart) and not w.zoc_cells(thug).has(Vector2i(5, 2)), "a wagon pins nobody")
 	_check(w.fighting_count(GameData.TEAM_PLAYER) == 1 and w.allies_fighting() == 0, "a wagon is not a fighter")
@@ -1849,7 +1850,7 @@ func _test_actions() -> void:
 	stabber.data.set_gear("right_hand", "dagger")
 	var raw := stabber.data.weapon_damage()
 	var gap := b.damage_range(stabber, front, "find_the_gap")
-	_check(gap.y == maxi(1, int(round(raw.y * 0.5))) and front.data.total_armor() > 0, "find the gap: half the damage, no armor taken off (%d)" % gap.y)
+	_check(gap.y == raw.y and front.data.total_armor() > 0, "find the gap: all of the damage, whatever the armor (%d)" % gap.y)
 	front.data.set_gear("left_hand", "wooden_shield")
 	axe.data.set_gear("left_hand", "wooden_shield")
 	axe.cell = Vector2i(4, 3)
@@ -2040,34 +2041,34 @@ func _test_armor_wears() -> void:
 	foe.data.set_gear("chest", "chainmail")
 	for slot in ["legs", "feet"]:
 		foe.data.set_gear(slot, "")
-	_check(foe.armor_max() == 28 and foe.armor_now() == 28, "chainmail: 28 armor points (%d)" % foe.armor_max())
-	# A sword lets 20% through and wears the rest at 1.0.
-	_check(b.armor_split(u, foe, 20) == Vector2i(4, 16), "a blow of 20 on mail: 4 on Health, 16 off the mail (%s)" % b.armor_split(u, foe, 20))
-	foe.armor_lost = 20
+	_check(foe.armor_max() == 84 and foe.armor_now() == 84, "chainmail: 84 armor points (%d)" % foe.armor_max())
+	# A sword lets 20% through and wears the rest at 1.0; step 33b-1: whole mail seals all of it off.
+	_check(b.armor_split(u, foe, 20) == Vector2i(0, 20), "a blow of 20 on whole mail: nothing on Health, 20 off the mail (%s)" % b.armor_split(u, foe, 20))
+	foe.armor_lost = 76
 	_check(b.armor_split(u, foe, 20) == Vector2i(12, 8), "with 8 left the mail gives: what it cannot hold lands whole (%s)" % b.armor_split(u, foe, 20))
-	foe.armor_lost = 28
+	foe.armor_lost = 84
 	_check(foe.armor_now() == 0 and b.armor_split(u, foe, 20) == Vector2i(20, 0), "no armor left: the whole blow lands")
 	foe.armor_lost = 0
 	_check(b.armor_split(u, foe, 20, "find_the_gap") == Vector2i(20, 0), "find the gap: all through, nothing worn")
 	u.data.set_gear("right_hand", "axe")
-	_check(b.armor_split(u, foe, 20) == Vector2i(3, 22), "an axe: 15%% through, and the rest wears it at 1.3 (%s)" % b.armor_split(u, foe, 20))
+	_check(b.armor_split(u, foe, 20) == Vector2i(0, 26), "an axe on whole mail: nothing through, and the blow wears it at 1.3 (%s)" % b.armor_split(u, foe, 20))
 	u.data.set_gear("right_hand", "hammer")
 	_check(is_equal_approx(u.data.armor_through().x, GameData.WEAPON_ARMOR["mace"][0] + GameData.PIERCE_THROUGH), "a hammer's pierce: 5% more through")
 	u.data.set_gear("right_hand", "sword")
-	_check(b._blow_outcome(u, foe, 20) == Vector2i(4, 16), "the blow's outcome: Health and wear")
-	_check(b.armor_line(u, foe).contains("28 of 28") and BattleHUD.armor_tip_for(foe.data, 28, 0).contains("Chainmail 28"), "the odds and the tooltip tell the armor")
+	_check(b._blow_outcome(u, foe, 20) == Vector2i(0, 20), "the blow's outcome: Health and wear")
+	_check(b.armor_line(u, foe).contains("84 of 84") and BattleHUD.armor_tip_for(foe.data, 84, 0).contains("Chainmail 84"), "the odds and the tooltip tell the armor")
 	# Kept after the battle, on the pieces: the body first, then the legs.
 	foe.data.set_gear("legs", "leather_leggings")
-	foe.armor_lost = 30
+	foe.armor_lost = 90
 	foe.armor_back = 0
 	b._fought_by[foe.data] = foe
 	foe.team = GameData.TEAM_PLAYER
 	b._keep_wear()
-	_check(foe.data.armor_wear == {"chest": 28, "legs": 2}, "30 lost: the mail whole, then 2 off the leggings (%s)" % foe.data.armor_wear)
-	_check(foe.data.armor_left() == foe.data.total_armor() - 30, "what is left counts every piece")
-	_check(Combatant.from_dict(foe.data.to_dict()).armor_wear == {"chest": 28, "legs": 2}, "saved and loaded worn")
+	_check(foe.data.armor_wear == {"chest": 84, "legs": 6}, "90 lost: the mail whole, then 6 off the leggings (%s)" % foe.data.armor_wear)
+	_check(foe.data.armor_left() == foe.data.total_armor() - 90, "what is left counts every piece")
+	_check(Combatant.from_dict(foe.data.to_dict()).armor_wear == {"chest": 84, "legs": 6}, "saved and loaded worn")
 	foe.data.mend_armor(5)
-	_check(foe.data.armor_wear == {"chest": 23, "legs": 2}, "mended: the most worn first")
+	_check(foe.data.armor_wear == {"chest": 69, "legs": 6}, "mended: the most worn first, 5 points of mending 15 of armor (%s)" % foe.data.armor_wear)
 	foe.data.set_gear("chest", "plate_armor")
 	_check(not foe.data.armor_wear.has("chest"), "another piece comes whole")
 	b._fought_by.clear()
@@ -2080,20 +2081,20 @@ func _test_armor_wears() -> void:
 	Game.stash_add("chainmail")
 	Game.stash_add("chainmail", 5)
 	_check([0, 1, 2].map(func(i): return Game.stash_entry_wear(i)) == [0, 5, 10], "a whole copy first, then the least worn")
-	_check(Game.smith_cost() == roundi(230 * Game.SMITH_SHARE * 15 / 28.0), "the smith asks by the points lost (%d)" % Game.smith_cost())
+	_check(Game.smith_cost() == roundi(230 * Game.SMITH_SHARE * 15 / 84.0), "the smith asks by the points lost (%d)" % Game.smith_cost())
 	_check(Game.take_stash_wear(2) == 10, "a copy taken out takes its wear")
 	Game.stash.remove_at(2)
 	Game.stash.remove_at(1)
 	_check(Game.stash_entry_wear(0) == 0 or Game.stash_entry_wear(0) == 5, "a copy that left without its wear: the list follows the stash")
 	Game.stash.clear()
 	Game.stash_wear.clear()
-	Game.stash_add("chainmail", 14)
+	Game.stash_add("chainmail", 42)
 	Game._mend_all(Game.MEND_PER_DAY_CAMPING)
-	_check(Game.stash_entry_wear(0) == 14 - Game.MEND_PER_DAY_CAMPING, "the stash mends in camp too")
-	_check(GameData.worn_text("chainmail", 14).contains("14 of 28"), "worn: 14 of 28 armor left")
+	_check(Game.stash_entry_wear(0) == 42 - Game.MEND_PER_DAY_CAMPING * GameData.ARMOR_SCALE, "the stash mends in camp too (armor three points to one)")
+	_check(GameData.worn_text("chainmail", 14).contains("70 of 84"), "worn: 70 of 84 armor left")
 	# Step 20a-2: weapons and shields wear too.
 	_check(GameData.item_points("sword") == 60 and GameData.item_points("war_axe") == 70 and GameData.item_points("wooden_shield") == 30
-		and GameData.item_points("bite") == 0 and GameData.item_points("chainmail") == 28, "durability: a sword 60, a war axe 70, a wooden shield 30, a bite none")
+		and GameData.item_points("bite") == 0 and GameData.item_points("chainmail") == 84, "durability: a sword 60, a war axe 70, a wooden shield 30, a bite none")
 	var smith := u.data
 	smith.set_gear("left_hand", "wooden_shield")
 	_check(not smith.wear_gear("right_hand", 59) and smith.durability_left("right_hand") == 1 and not smith.worn_out("right_hand"), "59 of 60 worn: still whole enough")
@@ -2109,6 +2110,68 @@ func _test_armor_wears() -> void:
 	_check(Game.stash_entry_wear(0) == 25 and Game.smith_cost() == roundi(80 * Game.SMITH_SHARE * 25 / 60.0), "a worn sword in the stash, and its mending's price")
 	Game.stash = kept
 	Game.stash_wear = kept_wear
+
+
+## Step 33b-1: armor that holds: five conditions, each a seal off the weapon's penetration; the dagger and Find the gap;
+## every armor point tripled, beasts too; mending and old saves in the new points.
+func _test_armor_holds() -> void:
+	var c := GameData.armor_condition
+	_check([c.call(100, 100), c.call(80, 100), c.call(79, 100), c.call(60, 100), c.call(59, 100), c.call(40, 100), c.call(39, 100),
+		c.call(20, 100), c.call(19, 100), c.call(1, 100), c.call(0, 100), c.call(5, 0)] == [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, -1, -1],
+		"five conditions: Whole from 80%, Scuffed 60%, Worn 40%, Battered 20%, Broken below; none left, gone")
+	_check([0, 1, 2, 3, 4, -1].map(func(i): return roundi(100 * GameData.condition_seal(i))) == [60, 45, 30, 15, 0, 0], "their seals: 60, 45, 30, 15, none")
+	var b := _make_battle()
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "mace")
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	foe.data.set_gear("chest", "chainmail")
+	for slot in ["legs", "feet"]:
+		foe.data.set_gear(slot, "")
+	u.data.set_gear("right_hand", "club")  # a blunt weapon: 30% through, wears at 1.3
+	var steps := []
+	for left in [84, 60, 40, 24, 8]:
+		foe.armor_lost = 84 - left
+		steps.append(b.armor_split(u, foe, 20).x)
+	_check(steps == [0, 0, 0, 3, 14], "a club's 20 on mail: nothing to Health until it is battered, then only past the seal (%s)" % [steps])
+	foe.armor_lost = 84 - 24
+	_check(foe.layer_condition(false) == 3 and b.armor_line(u, foe).contains("battered"), "the odds name the armor's condition")
+	_check(BattleHUD.armor_tip_for(foe.data, 24, 0).contains("Battered: blows reach Health only with more than 15% penetration"),
+		"the armor's tooltip tells its condition and what it lets through")
+	foe.armor_lost = 0
+	# Armor left unmended starts worn: the condition is against the pieces' whole points.
+	foe.data.set_wear("chest", 60)
+	_check(foe.layer_condition(false) == 3, "mail 60 worn from an earlier fight starts the battle battered")
+	foe.data.set_wear("chest", 0)
+	# The dagger: 20% through, and Find the gap straight to Health at -20 to hit.
+	u.data.set_gear("right_hand", "dagger")
+	_check(is_equal_approx(u.data.armor_through().x, 0.2), "a dagger lets 20% through, not 40%")
+	_check(b.armor_split(u, foe, 20).x == 0 and b.armor_split(u, foe, 20, "find_the_gap") == Vector2i(20, 0), "whole mail stops a stab; Find the gap goes through all of it")
+	_check(b.action_hit(u, "find_the_gap") == -20 and b.action_desc(u, "find_the_gap").contains("20% less to hit"), "Find the gap: -20 to hit")
+	u.data.skills = ["seam_finder", "between_the_plates"]
+	_check(b.action_hit(u, "find_the_gap") == 0 and b.action_cooldown(u, "find_the_gap") == 1, "Seam-finder and Between the plates: no penalty, every turn")
+	u.data.skills = []
+	# Every armor point tripled; the beasts' hide by their tier.
+	_check(GameData.item_points("chainmail") == 84 and GameData.item_points("gambeson") == 18
+		and GameData.item_points("plate_armor") == 165 and GameData.item_points("helmet") == 24, "armor three times: gambeson 18, chainmail 84, plate 165, a helmet 24")
+	var hide := func(kit): return int(GameData.KITS[kit].get("natural_armor", 0))
+	for line in [["wolf", "warg", "dire_wolf"], ["giant_spider", "spitting_spider", "spider_broodmother"], ["boar", "great_boar", "razorback"],
+			["gold_ant", "ant_soldier", "ant_queen"]]:
+		_check(hide.call(line[0]) < hide.call(line[1]) and hide.call(line[1]) < hide.call(line[2]), "%s: the stronger, the more hide (%s)" % [line[0], line.map(hide)])
+	_check(hide.call("wolf") == 24 and int(GameData.SKILLS["thick_hide"]["mods"]["armor"]) == 18, "a wolf's hide 24, Thick hide +18")
+	# Mending: a point of mending is three of armor, one of durability; old saves' armor wear tripled.
+	var m := foe.data
+	m.set_wear("chest", 30)
+	m.set_gear("right_hand", "sword")
+	m.set_wear("right_hand", 4)
+	_check(m.wear_units() == 14, "30 armor lost is 10 points of mending, 4 of a sword's durability 4 (%d)" % m.wear_units())
+	m.mend_armor(5)
+	_check(int(m.armor_wear.get("chest", 0)) == 15 and int(m.armor_wear.get("right_hand", 0)) == 4, "5 points of mending: 15 of armor, the most worn first (%s)" % m.armor_wear)
+	m.set_wear("chest", 10)
+	m.bag = [{"id": "helmet", "lost": 4}, {"id": "dagger", "lost": 4}]
+	m.scale_armor_wear(GameData.ARMOR_SCALE)
+	_check(int(m.armor_wear["chest"]) == 30 and int(m.armor_wear["right_hand"]) == 4 and int(m.bag[0]["lost"]) == 12 and int(m.bag[1]["lost"]) == 4,
+		"an old save's armor wear tripled, a weapon's durability as it was")
+	m.bag = []
+	m.armor_wear = {}
 
 
 ## Step 20a-3: the three armor branches' rules (what happens during a hit is played out in the battle input test).
@@ -2132,15 +2195,17 @@ func _test_armor_branches() -> void:
 	# Medium: well oiled, rings that turn.
 	foe.data.set_gear("chest", "chainmail")
 	foe.data.skills = []
-	var plain := b.armor_split(u, foe, 20)
+	foe.armor_lost = 70  # step 33b-1: broken mail, 14 of 84 left, so blows find flesh
+	var plain := b.armor_split(u, foe, 10)
 	foe.data.skills = ["well_oiled"]
-	_check(b.armor_split(u, foe, 20).y < plain.y, "well oiled: the armor wears a quarter less (%s against %s)" % [b.armor_split(u, foe, 20), plain])
+	_check(b.armor_split(u, foe, 10).y < plain.y, "well oiled: the armor wears a quarter less (%s against %s)" % [b.armor_split(u, foe, 10), plain])
 	foe.data.skills = ["rings_that_turn"]
-	_check(b.armor_split(u, foe, 20).x < plain.x, "rings that turn: a sword lets less through")
+	_check(b.armor_split(u, foe, 10).x < plain.x, "rings that turn: a sword lets less through")
 	u.data.set_gear("right_hand", "club")
-	var club := b.armor_split(u, foe, 20)
+	var club := b.armor_split(u, foe, 10)
 	foe.data.skills = []
-	_check(b.armor_split(u, foe, 20) == club, "... a club as much as ever")
+	_check(b.armor_split(u, foe, 10) == club, "... a club as much as ever")
+	foe.armor_lost = 0
 	u.data.set_gear("right_hand", "sword")
 	# Heavy: no gap to find, arrows glance off, the last plate, rooted.
 	foe.data.set_gear("chest", "plate_armor")
@@ -2148,9 +2213,11 @@ func _test_armor_branches() -> void:
 	_check(b.armor_split(u, foe, 20, "find_the_gap").x < 20 and b.armor_split(u, foe, 20, "find_the_gap").y > 0, "no gap to find: only half goes through")
 	foe.data.skills = []
 	u.data.set_gear("right_hand", "bow")
+	foe.armor_lost = foe.armor_max() - 10  # step 33b-1: broken plate, so an arrow finds flesh
 	var shot := b.damage_range(u, foe)
 	foe.data.skills = ["arrows_glance_off"]
 	_check(b.damage_range(u, foe).y < shot.y, "arrows glance off a man in plate")
+	foe.armor_lost = 0
 	u.data.set_gear("right_hand", "greatsword")
 	foe.data.skills = ["the_last_plate"]
 	foe.data.max_hp = 40
@@ -2227,8 +2294,8 @@ func _test_head_hits() -> void:
 	for slot in ["legs", "feet"]:
 		foe.data.set_gear(slot, "")
 	# Two layers: the helmet's and the rest.
-	_check(foe.data.has_head() and foe.data.head_armor() == 8 and foe.data.body_armor() == 28 and foe.armor_now() == 36,
-		"two layers: head 8 (the helmet), body 28 (%d, %d)" % [foe.data.head_armor(), foe.data.body_armor()])
+	_check(foe.data.has_head() and foe.data.head_armor() == 24 and foe.data.body_armor() == 84 and foe.armor_now() == 108,
+		"two layers: head 24 (the helmet), body 84 (%d, %d)" % [foe.data.head_armor(), foe.data.body_armor()])
 	# Where a hit lands.
 	_check(b.head_chance(u, foe) == GameData.HEAD_HIT_MELEE and b.head_chance(u, foe, "overhead_cut") == GameData.HEAD_HIT_MELEE + 20,
 		"a blow lands on the head 20%% of the time, the Headsman's cut 40%%")
@@ -2245,15 +2312,15 @@ func _test_head_hits() -> void:
 			heads += 1
 	_check(heads > 40 and heads < 130, "rolled, about one hit in five lands on the head (%d of 400)" % heads)
 	# A head hit: a quarter more, on the helmet alone.
-	_check(b._blow_outcome(u, foe, 20) == Vector2i(4, 16), "a body hit of 20: 4 on Health, 16 off the mail")
-	_check(b._blow_outcome(u, foe, 20, "", true) == Vector2i(17, 8),
-		"a head hit of 20 is 25: 5 through, the helmet holds 8 and gives, 12 more land (%s)" % b._blow_outcome(u, foe, 20, "", true))
-	foe.head_lost = 8
-	_check(foe.head_now() == 0 and foe.body_now() == 28 and b._blow_outcome(u, foe, 20, "", true) == Vector2i(25, 0),
+	_check(b._blow_outcome(u, foe, 20) == Vector2i(0, 20), "a body hit of 20 on whole mail: nothing on Health, 20 off the mail")
+	_check(b._blow_outcome(u, foe, 20, "", true) == Vector2i(1, 24),
+		"a head hit of 20 is 25: the whole helmet holds 24 and gives, 1 more lands (%s)" % b._blow_outcome(u, foe, 20, "", true))
+	foe.head_lost = 24
+	_check(foe.head_now() == 0 and foe.body_now() == 84 and b._blow_outcome(u, foe, 20, "", true) == Vector2i(25, 0),
 		"the helmet gone: a head hit lands whole, the body's layer untouched")
 	_check(b.armor_line(u, foe).contains("Head (20%)") and b.armor_line(u, foe).contains("no helmet"), "the odds give the head's own line")
 	foe.head_lost = 0
-	_check(b.armor_line(u, foe).contains("helmet -") and b.armor_line(u, foe).contains("8 of 8"), "... with the helmet's wear")
+	_check(b.armor_line(u, foe).contains("helmet -") and b.armor_line(u, foe).contains("24 of 24"), "... with the helmet's wear")
 	# Kept after the battle: the helmet its own, the body its own.
 	foe.armor_lost = 5
 	foe.head_lost = 3
@@ -2261,13 +2328,13 @@ func _test_head_hits() -> void:
 	b._fought_by[foe.data] = foe
 	b._keep_wear()
 	_check(foe.data.armor_wear == {"chest": 5, "head": 3}, "after the battle, the mail and the helmet each keep their own wear (%s)" % foe.data.armor_wear)
-	_check(foe.data.head_left() == 5 and foe.data.body_left() == 23, "and their layers read it back")
+	_check(foe.data.head_left() == 21 and foe.data.body_left() == 79, "and their layers read it back")
 	foe.data.wear_armor(50)
 	_check(int(foe.data.armor_wear.get("head", 0)) == 3, "body losses never spill onto the helmet")
 	foe.data.armor_wear.clear()
 	b._fought_by.clear()
 	# The sheet: body and head.
-	_check(BattleHUD.armor_value(foe.data, 28, 8) == "28/28, head 8/8" and BattleHUD.armor_tip_for(foe.data, 28, 8).contains("head 8 of 8"),
+	_check(BattleHUD.armor_value(foe.data, 84, 24) == "84/84, head 24/24" and BattleHUD.armor_tip_for(foe.data, 84, 24).contains("head 24 of 24"),
 		"the sheet shows both layers, and the tooltip says what each is")
 	_check(BattleHUD.armor_value(wolf.data, wolf.body_now(), 0) == "%d/%d" % [wolf.body_now(), wolf.data.body_armor()], "a beast: one layer")
 	# Spread the blow: what would break the body's layer goes on the helmet.
@@ -2275,8 +2342,8 @@ func _test_head_hits() -> void:
 	foe.spread_used = false
 	foe.armor_lost = 0
 	foe.head_lost = 0
-	var spread := b._armor_skills_on_hit(u, foe, Vector2i(5, 32), 1, 50)
-	_check(spread.y == 27 and foe.head_lost == 5, "spread the blow: the mail keeps a point, the helmet takes the rest (%s, helmet %d)" % [spread, foe.head_lost])
+	var spread := b._armor_skills_on_hit(u, foe, Vector2i(5, 96), 1, 50)
+	_check(spread.y == 83 and foe.head_lost == 13, "spread the blow: the mail keeps a point, the helmet takes the rest (%s, helmet %d)" % [spread, foe.head_lost])
 	foe.data.skills = []
 	foe.head_lost = 0
 	# Damage kinds.
@@ -2289,12 +2356,14 @@ func _test_head_hits() -> void:
 	_check(GameData.item_summary("sword").contains("cuts") and GameData.item_summary("helmet").contains("head armor"),
 		"the summaries say how a weapon wounds and what a helmet covers")
 	foe.data.skills = ["rings_that_turn"]
-	var cut := b.armor_split(u, foe, 20)
+	foe.armor_lost = 70  # step 33b-1: broken mail (14 of 84), so the cut gets through at all
+	var cut := b.armor_split(u, foe, 10)
 	u.data.set_gear("right_hand", "spear")
-	var thrust := b.armor_split(u, foe, 20)
+	var thrust := b.armor_split(u, foe, 10)
 	foe.data.skills = []
-	var bare := b.armor_split(u, foe, 20)
-	_check(cut == Vector2i(2, 18) and thrust == bare, "rings that turn: a cut lets 10%% less through, a thrust is untouched (%s, %s)" % [cut, thrust])
+	var bare := b.armor_split(u, foe, 10)
+	foe.armor_lost = 0
+	_check(cut == Vector2i(1, 9) and thrust == bare, "rings that turn: a cut lets 10%% less through, a thrust is untouched (%s, %s)" % [cut, thrust])
 
 
 ## Step 20c: injuries during battle: the chance by the blow's share of full Health, beasts, the undead and objects, the injury
@@ -2459,18 +2528,21 @@ func _test_weapon_branches() -> void:
 	u.data.set_gear("right_hand", "war_spear")
 	u.data.skills = ["heel_on_the_shaft", "keep_at_bay"]
 	_check(b.ability_ap(u, "spearwall") == 3 and b.ability_ap(u, "sweep") == 3 and b.ap_lost(u, "sweep") == 4, "the war spear's stance and Sweep: cheaper, and 4 AP lost")
-	# Find the gap: three quarters of the damage, still no armor.
+	# Find the gap (step 33b-1): all of the damage, -10 to hit instead of -20, every turn.
 	foe.data.set_gear("chest", "chainmail")
 	u.data.set_gear("right_hand", "dagger")
 	u.data.skills = ["between_the_plates"]
-	_check(b.damage_range(u, foe, "find_the_gap").y == roundi(u.data.weapon_damage().y * 0.75), "between the plates: three quarters of the damage")
+	_check(b.damage_range(u, foe, "find_the_gap").y == u.data.weapon_damage().y and b.action_hit(u, "find_the_gap") == -10
+		and b.action_cooldown(u, "find_the_gap") == 1, "between the plates: -10 to hit instead of -20, every turn")
 	# Bows against light armor, crossbows against heavy.
 	u.cell = Vector2i(2, 3)
 	u.data.set_gear("right_hand", "bow")
 	u.data.skills = []
+	foe.armor_lost = foe.armor_max() - int(foe.data.body_armor() * 0.19)  # step 33b-1: broken mail, so a bow finds flesh
 	var heavy := b.damage_range(u, foe)
 	u.data.skills = ["soft_marks", "heavy_bolts"]
 	_check(b.damage_range(u, foe).y > heavy.y, "soft marks (20a-3): more damage with a bow, armor or not")
+	foe.armor_lost = 0
 	foe.data.set_gear("chest", "")
 	u.data.skills = []
 	var light := b.damage_range(u, foe)
@@ -2479,10 +2551,12 @@ func _test_weapon_branches() -> void:
 	u.data.set_gear("right_hand", "crossbow")
 	_check(b.damage_range(u, foe).x == int(GameData.WEAPONS["crossbow"]["min_dmg"]), "heavy bolts: nothing against no armor")
 	foe.data.set_gear("chest", "chainmail")
+	foe.armor_lost = foe.armor_max() - int(foe.data.body_armor() * 0.25)  # step 33b-1: battered mail
 	u.data.skills = []
 	var plain_bolt := b.damage_range(u, foe)
 	u.data.skills = ["soft_marks", "heavy_bolts"]
 	_check(b.damage_range(u, foe).x > plain_bolt.x, "heavy bolts: more against chainmail")
+	foe.armor_lost = 0
 	# Point blank a tile farther; Dug in only without having moved.
 	u.data.skills = ["near_enough", "dug_in"]
 	_check(b.ability_targets(u, "point_blank") == [foe], "near enough: point blank at 3 tiles")
@@ -2921,8 +2995,8 @@ func _test_role_skills() -> void:
 	for i in 5:
 		b._role_on_wound(u)
 	_check(u.armor_now() == armor and u.armor_back == 3 * GameData.SCAR_POINTS, "scar tissue: points back for each hit, up to 3 hits (nothing worn yet: nothing to give back)")
-	u.armor_lost = 20
-	_check(u.armor_now() == mini(u.armor_max(), armor) - 20 + 3 * GameData.SCAR_POINTS, "... and once worn, they count")
+	u.armor_lost = 40
+	_check(u.armor_now() == mini(u.armor_max(), armor) - 40 + 3 * GameData.SCAR_POINTS, "... and once worn, they count")
 	u.armor_lost = 0
 	u.armor_back = 0
 	u.data.set_gear("chest", "")

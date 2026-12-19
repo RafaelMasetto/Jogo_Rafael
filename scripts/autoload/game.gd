@@ -1030,7 +1030,8 @@ func wear_to_bag(merc: Combatant, slot: String) -> bool:
 ## other copies of that id are whole). The stash itself keeps plain ids, so everything that adds or takes items works
 ## as before; _tidy_stash_wear drops the entries of copies that left (the most worn first).
 var stash_wear := {}
-## Armor points mended a day, for each worn piece of the company's (worn or in the stash): on the road, and in camp.
+## Points mended a day, for each worn piece of the company's (worn or in the stash): on the road, and in camp (step 33b-1:
+## a point of a weapon's or shield's durability, or GameData.ARMOR_SCALE points of armor).
 const MEND_PER_DAY := 3
 const MEND_PER_DAY_CAMPING := 8
 ## A smith (towns and cities) mends everything at once: this share of a piece's price for all of its points.
@@ -1049,6 +1050,22 @@ func stash_add(item_id: String, lost := 0) -> void:
 		if not stash_wear.has(item_id):
 			stash_wear[item_id] = []
 		stash_wear[item_id].append(lost)
+
+
+## Step 33b-1: a save from before version 55 counted armor wear in the old points; the armor's points were tripled
+## (GameData.ARMOR_SCALE), so its wear is too (the company's, those away and kept, their bags, the stash), each piece as
+## worn as it was.
+func _scale_old_armor_wear() -> void:
+	var people: Array = company.duplicate()
+	for a in away:
+		people.append(a["member"])
+	for k in kept:
+		people.append(k["member"])
+	for m in people:
+		m.scale_armor_wear(GameData.ARMOR_SCALE)
+	for id in stash_wear:
+		if GameData.mend_scale(id) > 1:
+			stash_wear[id] = stash_wear[id].map(func(n): return mini(int(n) * GameData.ARMOR_SCALE, GameData.item_points(id)))
 
 
 ## Drops the wear of copies no longer in the stash (the most worn go first), and empty lists.
@@ -1118,16 +1135,13 @@ func _mend_need(points: int) -> int:
 		return 0
 	var n := 0
 	for m in company:
-		var lost := 0
-		for slot in m.armor_wear:
-			lost += int(m.armor_wear[slot])
-		n += mini(points * m.armor_wear.size(), lost)
+		n += mini(points * m.armor_wear.size(), m.wear_units())  # step 33b-1: armor points count a third
 		for e in m.bag:
-			n += mini(points, int(e.get("lost", 0)))
+			n += mini(points, ceili(float(e.get("lost", 0)) / GameData.mend_scale(str(e["id"]))))
 	_tidy_stash_wear()
 	for id in stash_wear:
 		for lost in stash_wear[id]:
-			n += mini(points, int(lost))
+			n += mini(points, ceili(float(lost) / GameData.mend_scale(id)))
 	return n
 
 
@@ -1151,11 +1165,12 @@ func spend_supply(type: String, units: int) -> int:
 func _mend_all(points: int) -> void:
 	for m in company:
 		m.mend_armor(points * m.armor_wear.size())  # each worn piece its share
-		for e in m.bag:  # step 23h-1: what is in the bag mends too
-			e["lost"] = maxi(0, int(e.get("lost", 0)) - points)
+		for e in m.bag:  # step 23h-1: what is in the bag mends too (step 33b-1: armor three points to one)
+			e["lost"] = maxi(0, int(e.get("lost", 0)) - points * GameData.mend_scale(str(e["id"])))
 	_tidy_stash_wear()
 	for id in stash_wear:
-		stash_wear[id] = stash_wear[id].map(func(lost): return maxi(0, int(lost) - points)).filter(func(lost): return lost > 0)
+		var scale := GameData.mend_scale(id)
+		stash_wear[id] = stash_wear[id].map(func(lost): return maxi(0, int(lost) - points * scale)).filter(func(lost): return lost > 0)
 	_tidy_stash_wear()
 
 
@@ -3448,6 +3463,8 @@ func apply_save_dict(d: Dictionary) -> bool:
 			if saved_wear[id] is Array:
 				stash_wear[str(id)] = saved_wear[id].map(func(n): return int(n)).filter(func(n): return n > 0)
 	_tidy_stash_wear()
+	if meta is Dictionary and int(meta.get("version", SaveSystem.SAVE_VERSION)) < 55:
+		_scale_old_armor_wear()  # step 33b-1
 	# Step 30a (version 51): the supplies; an older save's company is given what a new one sets out with.
 	supplies = []
 	if d.get("supplies") is Array:

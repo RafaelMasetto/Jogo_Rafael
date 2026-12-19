@@ -965,18 +965,45 @@ func wear_armor(lost: int, head_lost := 0) -> int:
 
 ## Mends "points" of armor over the worn pieces, the most worn first (step 20a-1: on the road, in camp, at a smith).
 ## Returns the points mended.
+## Step 33b-1: "points" are points of mending: one mends a point of a weapon's or shield's durability, or
+## GameData.ARMOR_SCALE points of armor (GameData.mend_scale). Returns the points of mending spent.
 func mend_armor(points: int) -> int:
 	var mended := 0
 	while points > 0 and not armor_wear.is_empty():
 		var worst: String = armor_wear.keys()[0]
 		for slot in armor_wear:
-			if int(armor_wear[slot]) > int(armor_wear[worst]):
+			if _wear_units(slot) > _wear_units(worst):
 				worst = slot
-		var fix := mini(points, int(armor_wear[worst]))
-		set_wear(worst, int(armor_wear[worst]) - fix)
+		var scale := GameData.mend_scale(gear(worst))
+		var fix := mini(points, _wear_units(worst))
+		set_wear(worst, maxi(0, int(armor_wear[worst]) - fix * scale))
 		points -= fix
 		mended += fix
 	return mended
+
+
+## Step 33b-1: an older save's armor wear, in the old points, times "factor" (worn pieces and bag items of armor only;
+## weapons' and shields' durability is as it was).
+func scale_armor_wear(factor: int) -> void:
+	for slot in armor_wear.keys():
+		if GameData.mend_scale(gear(slot)) > 1:
+			set_wear(slot, mini(int(armor_wear[slot]) * factor, GameData.item_points(gear(slot))))
+	for e in bag:
+		if GameData.mend_scale(str(e["id"])) > 1:
+			e["lost"] = mini(int(e.get("lost", 0)) * factor, GameData.item_points(str(e["id"])))
+
+
+## Step 33b-1: a slot's wear in points of mending (its armor points lost a third as many).
+func _wear_units(slot: String) -> int:
+	return ceili(float(armor_wear.get(slot, 0)) / GameData.mend_scale(gear(slot)))
+
+
+## Step 33b-1: every worn piece's wear in points of mending.
+func wear_units() -> int:
+	var n := 0
+	for slot in armor_wear:
+		n += _wear_units(slot)
+	return n
 
 
 ## [through, vs_armor] of the weapon in the hand at work (GameData.WEAPON_ARMOR; the weapon's own win), the through

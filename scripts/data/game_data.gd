@@ -1207,22 +1207,22 @@ const WEAPONS := {
 ## "look" is the helmet's appearance (see PixelArt.unit_texture).
 ## Body armor "type": "light", "medium" (step 20a-3) or "heavy", for the skill tree (no body armor counts as light).
 const ARMORS := {
-	"tunic": {"slot": "chest", "name": "Thick tunic", "type": "light", "armor": 3, "fatigue": 0, "price": 15},  # step 20a-3: simple clothing
-	"gambeson": {"slot": "chest", "name": "Padded gambeson", "type": "light", "armor": 6, "fatigue": 2, "price": 40},
-	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 12, "fatigue": 6, "price": 100},
-	"scale_coat": {"slot": "chest", "name": "Scale coat", "type": "medium", "armor": 20, "fatigue": 9, "price": 160},  # step 20a-3
-	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "medium", "armor": 28, "fatigue": 12, "price": 230},
-	"coat_of_plates": {"slot": "chest", "name": "Coat of plates", "type": "heavy", "armor": 40, "fatigue": 16, "price": 340},  # step 20a-3
-	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 55, "fatigue": 22, "price": 480},
+	"tunic": {"slot": "chest", "name": "Thick tunic", "type": "light", "armor": 9, "fatigue": 0, "price": 15},  # step 20a-3: simple clothing
+	"gambeson": {"slot": "chest", "name": "Padded gambeson", "type": "light", "armor": 18, "fatigue": 2, "price": 40},
+	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 36, "fatigue": 6, "price": 100},
+	"scale_coat": {"slot": "chest", "name": "Scale coat", "type": "medium", "armor": 60, "fatigue": 9, "price": 160},  # step 20a-3
+	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "medium", "armor": 84, "fatigue": 12, "price": 230},
+	"coat_of_plates": {"slot": "chest", "name": "Coat of plates", "type": "heavy", "armor": 120, "fatigue": 16, "price": 340},  # step 20a-3
+	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 165, "fatigue": 22, "price": 480},
 	# Step 23b: the late game's body armor ("late": see the masterwork weapons).
-	"boiled_jack": {"slot": "chest", "name": "Boiled leather jack", "type": "light", "armor": 18, "fatigue": 7, "price": 320, "late": true},
-	"riveted_mail": {"slot": "chest", "name": "Riveted mail", "type": "medium", "armor": 36, "fatigue": 13, "price": 540, "late": true},
-	"full_plate": {"slot": "chest", "name": "Knight's plate", "type": "heavy", "armor": 70, "fatigue": 26, "price": 900, "late": true},
-	"hood": {"slot": "head", "name": "Hood", "armor": 2, "fatigue": 0, "price": 10, "look": "hood"},
-	"kettle_hat": {"slot": "head", "name": "Kettle hat", "armor": 11, "fatigue": 4, "price": 150, "look": "helmet"},  # step 23b
-	"great_helm": {"slot": "head", "name": "Great helm", "armor": 22, "fatigue": 9, "price": 460, "look": "great_helm", "late": true},  # step 23b
-	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 8, "fatigue": 3, "price": 80, "look": "helmet"},
-	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 15, "fatigue": 6, "price": 220, "look": "closed_helmet"},
+	"boiled_jack": {"slot": "chest", "name": "Boiled leather jack", "type": "light", "armor": 54, "fatigue": 7, "price": 320, "late": true},
+	"riveted_mail": {"slot": "chest", "name": "Riveted mail", "type": "medium", "armor": 108, "fatigue": 13, "price": 540, "late": true},
+	"full_plate": {"slot": "chest", "name": "Knight's plate", "type": "heavy", "armor": 210, "fatigue": 26, "price": 900, "late": true},
+	"hood": {"slot": "head", "name": "Hood", "armor": 6, "fatigue": 0, "price": 10, "look": "hood"},
+	"kettle_hat": {"slot": "head", "name": "Kettle hat", "armor": 33, "fatigue": 4, "price": 150, "look": "helmet"},  # step 23b
+	"great_helm": {"slot": "head", "name": "Great helm", "armor": 66, "fatigue": 9, "price": 460, "look": "great_helm", "late": true},  # step 23b
+	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 24, "fatigue": 3, "price": 80, "look": "helmet"},
+	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 45, "fatigue": 6, "price": 220, "look": "closed_helmet"},
 	# Shields: add "defense" to Defense and "ranged_defense" to Ranged Def.
 	# Only with a one-handed weapon (see "two_handed" on the weapons).
 	# The buckler (step 17c): small, iron, held in the fist; it brings the Shield bash but no wall.
@@ -1232,21 +1232,21 @@ const ARMORS := {
 	# Step 23b: a heater (a knight's: lighter and as good) and a tower shield (a wall to hide behind, heavy).
 	"heater_shield": {"slot": "left_hand", "name": "Heater shield", "armor": 0, "durability": 60, "defense": 17, "ranged_defense": 18, "fatigue": 9, "price": 420, "look": "heater", "late": true},
 	# Step 23f: each faction's own armor, helmets and shields, four grades (see the faction weapons). Loot only.
-	"orc_hide_jerkin": {"slot": "chest", "art_as": "leather_armor", "name": "Hide jerkin", "type": "light", "armor": 10, "fatigue": 4, "price": 60, "loot_only": true, "faction": "orc",
+	"orc_hide_jerkin": {"slot": "chest", "art_as": "leather_armor", "name": "Hide jerkin", "type": "light", "armor": 30, "fatigue": 4, "price": 60, "loot_only": true, "faction": "orc",
 		"desc": "Thick boar hide sewn with bone plates."},
-	"orc_scrap_mail": {"slot": "chest", "art_as": "chainmail", "name": "Scrap mail", "type": "medium", "armor": 24, "fatigue": 11, "price": 180, "loot_only": true, "faction": "orc",
+	"orc_scrap_mail": {"slot": "chest", "art_as": "chainmail", "name": "Scrap mail", "type": "medium", "armor": 72, "fatigue": 11, "price": 180, "loot_only": true, "faction": "orc",
 		"desc": "Rings, links and nails of every size, hammered into a shirt."},
-	"orc_pot_plates": {"slot": "chest", "art_as": "coat_of_plates", "name": "Pot-iron plates", "type": "heavy", "armor": 48, "fatigue": 20, "price": 400, "loot_only": true, "faction": "orc",
+	"orc_pot_plates": {"slot": "chest", "art_as": "coat_of_plates", "name": "Pot-iron plates", "type": "heavy", "armor": 144, "fatigue": 20, "price": 400, "loot_only": true, "faction": "orc",
 		"desc": "Iron plates hammered from a whole village's pots, riveted to hide."},
-	"orc_black_warplate": {"slot": "chest", "art_as": "full_plate", "name": "Black warplate", "type": "heavy", "armor": 64, "fatigue": 25, "price": 820, "loot_only": true, "faction": "orc", "late": true,
+	"orc_black_warplate": {"slot": "chest", "art_as": "full_plate", "name": "Black warplate", "type": "heavy", "armor": 192, "fatigue": 25, "price": 820, "loot_only": true, "faction": "orc", "late": true,
 		"desc": "Plates of blackened orc steel as thick as a thumb, spiked at the shoulders."},
-	"orc_bone_cap": {"slot": "head", "name": "Bone cap", "armor": 4, "fatigue": 1, "price": 25, "look": "helmet", "loot_only": true, "faction": "orc",
+	"orc_bone_cap": {"slot": "head", "name": "Bone cap", "armor": 12, "fatigue": 1, "price": 25, "look": "helmet", "loot_only": true, "faction": "orc",
 		"desc": "The top of a big skull, lined with fur."},
-	"orc_horned_helm": {"slot": "head", "name": "Horned helm", "armor": 9, "fatigue": 3, "price": 90, "look": "helmet", "loot_only": true, "faction": "orc",
+	"orc_horned_helm": {"slot": "head", "name": "Horned helm", "armor": 27, "fatigue": 3, "price": 90, "look": "helmet", "loot_only": true, "faction": "orc",
 		"desc": "A crude iron pot with a bull's horns."},
-	"orc_iron_mask": {"slot": "head", "name": "Iron war-mask", "armor": 16, "fatigue": 6, "price": 240, "look": "closed_helmet", "loot_only": true, "faction": "orc",
+	"orc_iron_mask": {"slot": "head", "name": "Iron war-mask", "armor": 48, "fatigue": 6, "price": 240, "look": "closed_helmet", "loot_only": true, "faction": "orc",
 		"desc": "A closed helm with a snarling face of riveted iron."},
-	"orc_dread_helm": {"slot": "head", "name": "Dread helm", "armor": 22, "fatigue": 9, "price": 460, "look": "great_helm", "loot_only": true, "faction": "orc", "late": true,
+	"orc_dread_helm": {"slot": "head", "name": "Dread helm", "armor": 66, "fatigue": 9, "price": 460, "look": "great_helm", "loot_only": true, "faction": "orc", "late": true,
 		"desc": "A warchief's helm of black steel, crowned with the tusks of rivals."},
 	"orc_hide_shield": {"slot": "left_hand", "name": "Hide shield", "armor": 0, "durability": 30, "defense": 10, "ranged_defense": 10, "fatigue": 6, "price": 50, "look": "wooden",
 		"loot_only": true, "faction": "orc", "desc": "Hide stretched over a frame of bones."},
@@ -1256,21 +1256,21 @@ const ARMORS := {
 		"loot_only": true, "faction": "orc", "desc": "A door torn from a keep, with a grip nailed on. Almost nothing gets through."},
 	"orc_skull_wall": {"slot": "left_hand", "name": "Skull wall", "armor": 0, "durability": 80, "defense": 19, "ranged_defense": 30, "fatigue": 17, "price": 560, "look": "tower",
 		"loot_only": true, "faction": "orc", "late": true, "desc": "A great shield of black iron, hung with the skulls of champions."},
-	"goblin_patched_jerkin": {"slot": "chest", "art_as": "gambeson", "name": "Patched jerkin", "type": "light", "armor": 5, "fatigue": 1, "price": 20, "loot_only": true, "faction": "goblin",
+	"goblin_patched_jerkin": {"slot": "chest", "art_as": "gambeson", "name": "Patched jerkin", "type": "light", "armor": 15, "fatigue": 1, "price": 20, "loot_only": true, "faction": "goblin",
 		"desc": "Rags and scraps of leather sewn together with sinew."},
-	"goblin_scrap_shirt": {"slot": "chest", "art_as": "leather_armor", "name": "Scrap-ring shirt", "type": "light", "armor": 12, "fatigue": 4, "price": 110, "loot_only": true, "faction": "goblin",
+	"goblin_scrap_shirt": {"slot": "chest", "art_as": "leather_armor", "name": "Scrap-ring shirt", "type": "light", "armor": 36, "fatigue": 4, "price": 110, "loot_only": true, "faction": "goblin",
 		"desc": "Rings picked from the dead, threaded on a leather shirt."},
-	"goblin_lizard_scale": {"slot": "chest", "art_as": "scale_coat", "name": "Lizard-scale coat", "type": "medium", "armor": 22, "fatigue": 8, "price": 280, "loot_only": true, "faction": "goblin",
+	"goblin_lizard_scale": {"slot": "chest", "art_as": "scale_coat", "name": "Lizard-scale coat", "type": "medium", "armor": 66, "fatigue": 8, "price": 280, "loot_only": true, "faction": "goblin",
 		"desc": "The scales of a cave lizard, overlapping like a fish's. Light for what it stops."},
-	"goblin_shadow_mail": {"slot": "chest", "art_as": "riveted_mail", "name": "Shadow mail", "type": "medium", "armor": 32, "fatigue": 9, "price": 620, "loot_only": true, "faction": "goblin", "late": true,
+	"goblin_shadow_mail": {"slot": "chest", "art_as": "riveted_mail", "name": "Shadow mail", "type": "medium", "armor": 96, "fatigue": 9, "price": 620, "loot_only": true, "faction": "goblin", "late": true,
 		"desc": "Fine blackened mail that makes no sound, for the boss's own guards."},
-	"goblin_red_cap": {"slot": "head", "name": "Red cap", "armor": 2, "fatigue": 0, "price": 10, "look": "hood", "loot_only": true, "faction": "goblin",
+	"goblin_red_cap": {"slot": "head", "name": "Red cap", "armor": 6, "fatigue": 0, "price": 10, "look": "hood", "loot_only": true, "faction": "goblin",
 		"desc": "A pointed felt cap, dyed red. Goblins say it is not dye."},
-	"goblin_pot_helm": {"slot": "head", "name": "Pot helm", "armor": 6, "fatigue": 2, "price": 60, "look": "helmet", "loot_only": true, "faction": "goblin",
+	"goblin_pot_helm": {"slot": "head", "name": "Pot helm", "armor": 18, "fatigue": 2, "price": 60, "look": "helmet", "loot_only": true, "faction": "goblin",
 		"desc": "A cooking pot with a chin strap."},
-	"goblin_spiked_helm": {"slot": "head", "name": "Spiked helm", "armor": 12, "fatigue": 4, "price": 200, "look": "closed_helmet", "loot_only": true, "faction": "goblin",
+	"goblin_spiked_helm": {"slot": "head", "name": "Spiked helm", "armor": 36, "fatigue": 4, "price": 200, "look": "closed_helmet", "loot_only": true, "faction": "goblin",
 		"desc": "A tall helm with a spike, to look bigger than it is."},
-	"goblin_crowned_helm": {"slot": "head", "name": "Crowned helm", "armor": 18, "fatigue": 6, "price": 440, "look": "great_helm", "loot_only": true, "faction": "goblin", "late": true,
+	"goblin_crowned_helm": {"slot": "head", "name": "Crowned helm", "armor": 54, "fatigue": 6, "price": 440, "look": "great_helm", "loot_only": true, "faction": "goblin", "late": true,
 		"desc": "A closed helm with a crown of iron teeth: a boss's, until someone takes it."},
 	"goblin_pot_lid": {"slot": "left_hand", "name": "Pot-lid buckler", "armor": 0, "durability": 15, "defense": 5, "ranged_defense": 5, "fatigue": 2, "price": 20, "look": "buckler",
 		"actions": ["shield_bash"], "loot_only": true, "faction": "goblin", "desc": "A pot lid with a handle. Good for a bash."},
@@ -1280,21 +1280,21 @@ const ARMORS := {
 		"loot_only": true, "faction": "goblin", "desc": "The shoulder blade of something very large."},
 	"goblin_troll_hide_shield": {"slot": "left_hand", "name": "Troll-hide shield", "armor": 0, "durability": 55, "defense": 16, "ranged_defense": 20, "fatigue": 8, "price": 440, "look": "heater",
 		"loot_only": true, "faction": "goblin", "late": true, "desc": "Hide that heals its own cuts, stretched over iron."},
-	"grave_wrappings": {"slot": "chest", "art_as": "tunic", "name": "Grave wrappings", "type": "light", "armor": 4, "fatigue": 1, "price": 10, "loot_only": true, "faction": "undead",
+	"grave_wrappings": {"slot": "chest", "art_as": "tunic", "name": "Grave wrappings", "type": "light", "armor": 12, "fatigue": 1, "price": 10, "loot_only": true, "faction": "undead",
 		"desc": "Burial cloth, stiff with age and worse."},
-	"barrow_mail": {"slot": "chest", "art_as": "chainmail", "name": "Barrow mail", "type": "medium", "armor": 24, "fatigue": 11, "price": 200, "loot_only": true, "faction": "undead",
+	"barrow_mail": {"slot": "chest", "art_as": "chainmail", "name": "Barrow mail", "type": "medium", "armor": 72, "fatigue": 11, "price": 200, "loot_only": true, "faction": "undead",
 		"desc": "Mail from a barrow, rusted black but whole."},
-	"barrow_plate": {"slot": "chest", "art_as": "plate_armor", "name": "Barrow plate", "type": "heavy", "armor": 46, "fatigue": 19, "price": 400, "loot_only": true, "faction": "undead",
+	"barrow_plate": {"slot": "chest", "art_as": "plate_armor", "name": "Barrow plate", "type": "heavy", "armor": 138, "fatigue": 19, "price": 400, "loot_only": true, "faction": "undead",
 		"desc": "A champion's burial plate, green with age, that no blade has dented in a thousand years."},
-	"deathless_plate": {"slot": "chest", "art_as": "full_plate", "name": "Deathless plate", "type": "heavy", "armor": 62, "fatigue": 24, "price": 820, "loot_only": true, "faction": "undead", "late": true,
+	"deathless_plate": {"slot": "chest", "art_as": "full_plate", "name": "Deathless plate", "type": "heavy", "armor": 186, "fatigue": 24, "price": 820, "loot_only": true, "faction": "undead", "late": true,
 		"desc": "The plate of a barrow king, cold as the hill, of a steel nobody makes."},
-	"grave_cap": {"slot": "head", "name": "Grave cap", "armor": 5, "fatigue": 2, "price": 30, "look": "helmet", "loot_only": true, "faction": "undead",
+	"grave_cap": {"slot": "head", "name": "Grave cap", "armor": 15, "fatigue": 2, "price": 30, "look": "helmet", "loot_only": true, "faction": "undead",
 		"desc": "A rusted iron cap from a grave."},
-	"legion_helm": {"slot": "head", "name": "Legion helm", "armor": 9, "fatigue": 3, "price": 90, "look": "helmet", "loot_only": true, "faction": "undead",
+	"legion_helm": {"slot": "head", "name": "Legion helm", "armor": 27, "fatigue": 3, "price": 90, "look": "helmet", "loot_only": true, "faction": "undead",
 		"desc": "The crested helm of the forgotten legion."},
-	"barrow_visor": {"slot": "head", "name": "Barrow visor", "armor": 15, "fatigue": 6, "price": 230, "look": "closed_helmet", "loot_only": true, "faction": "undead",
+	"barrow_visor": {"slot": "head", "name": "Barrow visor", "armor": 45, "fatigue": 6, "price": 230, "look": "closed_helmet", "loot_only": true, "faction": "undead",
 		"desc": "A closed helm with eye-rings, as the barrow guards wore."},
-	"death_mask_helm": {"slot": "head", "name": "Death-mask helm", "armor": 22, "fatigue": 8, "price": 460, "look": "great_helm", "loot_only": true, "faction": "undead", "late": true,
+	"death_mask_helm": {"slot": "head", "name": "Death-mask helm", "armor": 66, "fatigue": 8, "price": 460, "look": "great_helm", "loot_only": true, "faction": "undead", "late": true,
 		"desc": "A king's helm with a mask of beaten gold over a face that is no longer there."},
 	"rotted_shield": {"slot": "left_hand", "name": "Rotted shield", "armor": 0, "durability": 20, "defense": 8, "ranged_defense": 8, "fatigue": 5, "price": 15, "look": "wooden",
 		"loot_only": true, "faction": "undead", "desc": "A grave shield, its boards soft with rot."},
@@ -1316,11 +1316,11 @@ const ARMORS := {
 	"grave_rags": {"slot": "legs", "name": "Grave rags", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
 	"rotted_boots": {"slot": "feet", "name": "Rotted boots", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
 	# Better ones: in the markets, the loot and on strong warbands (UPGRADES).
-	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 5, "fatigue": 2, "price": 70},
-	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 10, "fatigue": 8, "price": 200},
-	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 4, "fatigue": 3, "price": 60},
-	"plate_greaves": {"slot": "legs", "name": "Plate greaves", "armor": 16, "fatigue": 12, "price": 420, "late": true},  # step 23b
-	"sabatons": {"slot": "feet", "name": "Sabatons", "armor": 8, "fatigue": 6, "price": 260, "late": true},  # step 23b
+	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 15, "fatigue": 2, "price": 70},
+	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 30, "fatigue": 8, "price": 200},
+	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 12, "fatigue": 3, "price": 60},
+	"plate_greaves": {"slot": "legs", "name": "Plate greaves", "armor": 48, "fatigue": 12, "price": 420, "late": true},  # step 23b
+	"sabatons": {"slot": "feet", "name": "Sabatons", "armor": 24, "fatigue": 6, "price": 260, "late": true},  # step 23b
 	# Accessories: "bonus" adds to stats (read by Combatant.current_resolve() and current_initiative()).
 	# "rare": seldom in a market, and never in a village's. "look": the icon drawn (PixelArt.item_texture).
 	"bone_amulet": {"slot": "accessory", "name": "Bone amulet", "armor": 0, "price": 140, "rare": true,
@@ -1330,13 +1330,13 @@ const ARMORS := {
 	"bronze_medallion": {"slot": "accessory", "name": "Bronze medallion", "armor": 0, "price": 280, "rare": true,
 		"bonus": {"resolve": 15, "initiative": 5}, "look": "medallion"},
 	# Step 23c: the named pieces that are worn (see the named weapons).
-	"gilded_hauberk": {"slot": "chest", "name": "The Gilded Hauberk", "type": "medium", "armor": 44, "fatigue": 11, "price": 1300,
+	"gilded_hauberk": {"slot": "chest", "name": "The Gilded Hauberk", "type": "medium", "armor": 132, "fatigue": 11, "price": 1300,
 		"unique": true, "loot_only": true,
 		"story": "Each ring was dipped in gold for a prince's wedding. He wore it to his first battle instead, and came home."},
-	"the_iron_saint": {"slot": "chest", "name": "The Iron Saint", "type": "heavy", "armor": 82, "fatigue": 24, "price": 1500,
+	"the_iron_saint": {"slot": "chest", "name": "The Iron Saint", "type": "heavy", "armor": 246, "fatigue": 24, "price": 1500,
 		"unique": true, "loot_only": true,
 		"story": "Plate made for a statue of a warrior saint, and worn by a smith's son when raiders came for the shrine."},
-	"crown_helm_of_hrafn": {"slot": "head", "name": "Crown-helm of Hrafn", "faction": "undead", "armor": 26, "fatigue": 8, "price": 1200, "look": "great_helm",
+	"crown_helm_of_hrafn": {"slot": "head", "name": "Crown-helm of Hrafn", "faction": "undead", "armor": 78, "fatigue": 8, "price": 1200, "look": "great_helm",
 		"unique": true, "loot_only": true,
 		"story": "A northern king's helm, with a thin crown hammered into the brow. Draugr bow to it, it is said, before they swing."},
 	"the_doorward": {"slot": "left_hand", "name": "The Doorward", "armor": 0, "durability": 100, "defense": 22, "ranged_defense": 34,
@@ -1675,7 +1675,7 @@ const KITS := {
 		"right_hand": "no_weapon", "chest": "", "head": "",
 		"endurance": [0, 0], "stats": {"max_hp": [72, 88], "melee_skill": [0, 0], "ranged_skill": [0, 0], "melee_defense": [0, 0],
 			"ranged_defense": [9, 11], "initiative": [0, 0], "resolve": [100, 100]},
-		"natural_armor": 30, "object": true,
+		"natural_armor": 90, "object": true,
 		"art": ["cargo_wagon"],
 		"look": {},
 	},
@@ -2032,7 +2032,7 @@ const KITS := {
 		"level": [1, 2],
 		"endurance": [105, 120], "stats": {"max_hp": [27, 33], "melee_skill": [50, 60], "ranged_skill": [0, 0], "melee_defense": [13, 17],
 			"ranged_defense": [13, 17], "initiative": [114, 136], "resolve": [36, 44]},
-		"natural_armor": 8, "loot": 6, "skills": ["pack_hunter"],
+		"natural_armor": 24, "loot": 6, "skills": ["pack_hunter"],
 		"art": ["wolf_grey", "wolf_black", "wolf_red", "wolf_scarred", "wolf_mangy", "wolf_brindled"],
 		"look": {},
 	},
@@ -2042,7 +2042,7 @@ const KITS := {
 		"level": [4, 6],
 		"endurance": [115, 130], "stats": {"max_hp": [40, 52], "melee_skill": [55, 61], "ranged_skill": [0, 0], "melee_defense": [6, 10],
 			"ranged_defense": [8, 12], "initiative": [108, 124], "resolve": [55, 65]},
-		"natural_armor": 16, "loot": 24, "leader": true, "skills": ["pack_hunter", "thick_hide", "tearing_jaws"],
+		"natural_armor": 48, "loot": 24, "leader": true, "skills": ["pack_hunter", "thick_hide", "tearing_jaws"],
 		"art": ["warg"],
 		"look": {},
 	},
@@ -2052,7 +2052,7 @@ const KITS := {
 		"level": [1, 2],
 		"endurance": [95, 110], "stats": {"max_hp": [36, 44], "melee_skill": [52, 64], "ranged_skill": [0, 0], "melee_defense": [8, 12],
 			"ranged_defense": [8, 12], "initiative": [98, 118], "resolve": [45, 55]},
-		"natural_armor": 16, "loot": 10, "skills": ["venom"],
+		"natural_armor": 48, "loot": 10, "skills": ["venom"],
 		"art": ["spider_black", "spider_cave", "spider_venom"],
 		"look": {},
 	},
@@ -2062,7 +2062,7 @@ const KITS := {
 		"level": [4, 6],
 		"endurance": [110, 125], "stats": {"max_hp": [60, 72], "melee_skill": [56, 62], "ranged_skill": [0, 0], "melee_defense": [2, 6],
 			"ranged_defense": [4, 6], "initiative": [90, 110], "resolve": [75, 85]},
-		"natural_armor": 25, "loot": 40, "leader": true, "skills": ["venom", "thick_hide"],
+		"natural_armor": 75, "loot": 40, "leader": true, "skills": ["venom", "thick_hide"],
 		"art": ["spider_skullback"],
 		"look": {},
 	},
@@ -2073,7 +2073,7 @@ const KITS := {
 		"level": [7, 9],
 		"endurance": [125, 140], "stats": {"max_hp": [72, 86], "melee_skill": [62, 68], "ranged_skill": [0, 0], "melee_defense": [10, 14],
 			"ranged_defense": [10, 14], "initiative": [104, 118], "resolve": [80, 90]},
-		"natural_armor": 24, "loot": 60, "leader": true, "skills": ["pack_hunter", "thick_hide", "tearing_jaws"],
+		"natural_armor": 72, "loot": 60, "leader": true, "skills": ["pack_hunter", "thick_hide", "tearing_jaws"],
 		"art": ["wolf_dire", "wolf_dire_tawny", "wolf_dire_pale"],
 		"look": {},
 	},
@@ -2083,7 +2083,7 @@ const KITS := {
 		"level": [5, 7],
 		"endurance": [100, 115], "stats": {"max_hp": [44, 54], "melee_skill": [30, 40], "ranged_skill": [56, 64], "melee_defense": [8, 12],
 			"ranged_defense": [14, 18], "initiative": [100, 116], "resolve": [55, 65]},
-		"natural_armor": 12, "loot": 30,
+		"natural_armor": 60, "loot": 30,
 		"art": ["spider_spitting"],
 		"look": {},
 	},
@@ -2094,7 +2094,7 @@ const KITS := {
 		"level": [1, 2],
 		"endurance": [110, 125], "stats": {"max_hp": [30, 36], "melee_skill": [48, 56], "ranged_skill": [0, 0], "melee_defense": [8, 12],
 			"ranged_defense": [10, 14], "initiative": [96, 112], "resolve": [50, 60]},
-		"natural_armor": 10, "loot": 8, "skills": ["headlong_charge"],
+		"natural_armor": 30, "loot": 8, "skills": ["headlong_charge"],
 		"art": ["boar_brown", "boar_black", "boar_grizzled", "boar_red"],
 		"look": {},
 	},
@@ -2104,7 +2104,7 @@ const KITS := {
 		"level": [4, 6],
 		"endurance": [125, 140], "stats": {"max_hp": [48, 58], "melee_skill": [54, 60], "ranged_skill": [0, 0], "melee_defense": [4, 8],
 			"ranged_defense": [8, 12], "initiative": [92, 106], "resolve": [70, 80]},
-		"natural_armor": 14, "loot": 30, "leader": true, "skills": ["headlong_charge", "thick_hide", "dies_hard"],
+		"natural_armor": 42, "loot": 30, "leader": true, "skills": ["headlong_charge", "thick_hide", "dies_hard"],
 		"art": ["boar_great", "boar_great_black"],
 		"look": {},
 	},
@@ -2114,7 +2114,7 @@ const KITS := {
 		"level": [7, 9],
 		"endurance": [135, 150], "stats": {"max_hp": [70, 82], "melee_skill": [60, 66], "ranged_skill": [0, 0], "melee_defense": [6, 10],
 			"ranged_defense": [10, 14], "initiative": [98, 112], "resolve": [85, 95]},
-		"natural_armor": 22, "loot": 70, "leader": true, "skills": ["headlong_charge", "thick_hide", "ripping_tusks", "dies_hard"],
+		"natural_armor": 66, "loot": 70, "leader": true, "skills": ["headlong_charge", "thick_hide", "ripping_tusks", "dies_hard"],
 		"art": ["boar_razorback", "boar_white"],
 		"look": {},
 	},
@@ -2128,7 +2128,7 @@ const KITS := {
 		"level": [1, 2],
 		"endurance": [110, 125], "stats": {"max_hp": [20, 26], "melee_skill": [46, 54], "ranged_skill": [0, 0], "melee_defense": [10, 14],
 			"ranged_defense": [12, 16], "initiative": [110, 124], "resolve": [55, 65]},
-		"natural_armor": 14, "loot": 14, "skills": ["pack_hunter"],
+		"natural_armor": 42, "loot": 14, "skills": ["pack_hunter"],
 		"art": ["ant_gold", "ant_red"],
 		"look": {},
 	},
@@ -2139,7 +2139,7 @@ const KITS := {
 		"level": [3, 5],
 		"endurance": [115, 130], "stats": {"max_hp": [34, 42], "melee_skill": [52, 60], "ranged_skill": [0, 0], "melee_defense": [8, 12],
 			"ranged_defense": [12, 16], "initiative": [100, 114], "resolve": [65, 75]},
-		"natural_armor": 20, "loot": 30, "skills": ["pack_hunter", "thick_hide"],
+		"natural_armor": 60, "loot": 30, "skills": ["pack_hunter", "thick_hide"],
 		"art": ["ant_soldier"],
 		"look": {},
 	},
@@ -2150,7 +2150,7 @@ const KITS := {
 		"level": [5, 7],
 		"endurance": [120, 135], "stats": {"max_hp": [62, 74], "melee_skill": [54, 60], "ranged_skill": [0, 0], "melee_defense": [4, 8],
 			"ranged_defense": [8, 12], "initiative": [86, 100], "resolve": [85, 95]},
-		"natural_armor": 24, "loot": 90, "leader": true, "skills": ["thick_hide", "dies_hard"],
+		"natural_armor": 72, "loot": 90, "leader": true, "skills": ["thick_hide", "dies_hard"],
 		"art": ["ant_queen"],
 		"look": {},
 	},
@@ -2529,8 +2529,8 @@ const TRAITS := {
 	# ---- Race traits: only from a race's "fixed_traits" or "chance_traits" (race true)
 	"versatile": {"name": "Versatile", "desc": "Learns fast: gains 10% more XP.", "kind": "good", "race": true,
 		"mods": {"xp": 10}},
-	"thick_skin": {"name": "Thick skin", "desc": "+8 armor points of their own, added to the gear's.", "kind": "good",
-		"race": true, "mods": {"armor": 8}},
+	"thick_skin": {"name": "Thick skin", "desc": "+24 armor points of their own, added to the gear's.", "kind": "good",
+		"race": true, "mods": {"armor": 24}},
 	"forest_born": {"name": "Forest-born", "desc": "Trees do not block their ranged attacks (rocks still do).",
 		"kind": "good", "race": true},
 	"gallop": {"name": "Gallop", "desc": "The first 2 tiles moved each turn cost no AP.", "kind": "good", "race": true},
@@ -2829,7 +2829,7 @@ const WEAPON_FAMILIES := {
 ## weapon type's "through" share goes to Health, the rest wears the armor, times its "vs_armor"; once the armor is
 ## gone, blows land on Health whole. [through, vs_armor] by weapon type; a weapon's own "through" / "vs_armor" win.
 const WEAPON_ARMOR := {
-	"sword": [0.20, 1.0], "spear": [0.25, 1.0], "axe": [0.15, 1.3], "mace": [0.30, 1.3], "dagger": [0.40, 0.6],
+	"sword": [0.20, 1.0], "spear": [0.25, 1.0], "axe": [0.15, 1.3], "mace": [0.30, 1.3], "dagger": [0.20, 0.6],  # 33b-1: the dagger 0.40 to 0.20
 	"bow": [0.15, 0.8], "crossbow": [0.35, 1.0], "natural": [0.15, 0.8], "thrown": [0.25, 1.0],
 }
 ## Step 20b, head hits (docs/fatigue_and_injuries.md, *Where a blow lands*): a hit lands on the head HEAD_HIT_MELEE% of the
@@ -2849,10 +2849,27 @@ const WEAPON_KINDS := {
 }
 ## Each point of "pierce" (a weapon's, a skill's, an action's) lets this much more of the blow through.
 const PIERCE_THROUGH := 0.05
+## Step 33b-1: Find the gap, the dagger's way past armor: all of the blow to Health, at this to hit (it did half damage).
+const FIND_GAP_HIT := -20
+## Step 33b-1, armor that holds (docs/cleaver_and_flail_skills.md, part 1): a layer's condition is its points now against
+## its points whole, in five steps, each with a seal taken off the weapon's through share (only the difference gets to
+## Health): [the least share of its points for that step, id, name, seal]. At 0 points the armor is gone and every blow
+## lands whole (as before).
+const ARMOR_CONDITIONS := [
+	[0.8, "whole", "Whole", 0.60],
+	[0.6, "scuffed", "Scuffed", 0.45],
+	[0.4, "worn", "Worn", 0.30],
+	[0.2, "battered", "Battered", 0.15],
+	[0.0, "broken", "Broken", 0.0],
+]
+## Step 33b-1: every armor point was tripled (the owner, 2026-12-18), so a piece stands blows for longer. A point of a
+## weapon's or a shield's durability mends as ARMOR_SCALE points of armor (Game.mend_with_tools: the same days and tools
+## a piece as before), and saves of an older version have their armor wear tripled (SaveSystem).
+const ARMOR_SCALE := 3
 ## Dent the plate: the armor points each hit of a blunt weapon wears besides. Scar tissue: the points each hit gives
 ## back (up to SCARS_MAX hits).
-const DENT_WEAR := 4
-const SCAR_POINTS := 3
+const DENT_WEAR := 12  # step 33b-1: tripled with the armor (was 4)
+const SCAR_POINTS := 9  # (was 3)
 
 ## Step 20a-2, weapons and shields wear (docs/fatigue_and_injuries.md): a weapon's durability by its type (a two-handed one
 ## TWO_HANDED_DURABILITY more; a weapon's own "durability" wins; natural weapons never wear), a shield's in its entry.
@@ -3017,13 +3034,13 @@ const SKILLS := {
 	"long_echo": {"branch": "maces", "tier": 5, "name": "Long echo", "desc": "Ring the helm costs its target 1 AP more and waits 1 turn less.", "acts": {"daze": {"ap_lost": 1, "cooldown": -1}}},
 	"break_their_nerve": {"branch": "maces", "tier": 6, "name": "Break their nerve", "desc": "Opens the Break their nerve action with any blunt weapon: on a hit, the target holds on to its nerve or loses a step of morale."},
 	"bruiser": {"branch": "maces", "tier": 7, "name": "Bruiser", "desc": "+3 damage with the Bash.", "acts": {"plain": {"add": 3}}},
-	"dent_the_plate": {"branch": "maces", "tier": 8, "name": "Dent the plate", "desc": "Each hit with a blunt weapon wears the target's armor 4 points more."},
+	"dent_the_plate": {"branch": "maces", "tier": 8, "name": "Dent the plate", "desc": "Each hit with a blunt weapon wears the target's armor 12 points more."},
 	# Daggers
 	"knife_drills": {"branch": "daggers", "tier": 1, "name": "Knife drills", "desc": "+5 to hit with the Stab.", "acts": {"plain": {"hit": 5}}},
 	"light_hand": {"branch": "daggers", "tier": 2, "name": "Light hand", "desc": "Every attack with a dagger costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
 	"seam_finder": {"branch": "daggers", "tier": 3, "name": "Seam-finder", "desc": "Find the gap hits 10% more often.", "acts": {"find_the_gap": {"hit": 10}}},
 	"close_work": {"branch": "daggers", "tier": 4, "name": "Close work", "desc": "+5 to hit with every dagger attack.", "mods": {"hit": 5}},
-	"between_the_plates": {"branch": "daggers", "tier": 5, "name": "Between the plates", "desc": "Find the gap does three quarters of the damage instead of half, and can be used every turn.", "acts": {"find_the_gap": {"damage": 0.25, "cooldown": -1}}},
+	"between_the_plates": {"branch": "daggers", "tier": 5, "name": "Between the plates", "desc": "Find the gap loses only 10 to hit instead of 20, and can be used every turn.", "acts": {"find_the_gap": {"hit": 10, "cooldown": -1}}},
 	"last_kindness": {"branch": "daggers", "tier": 6, "name": "Last kindness", "desc": "Opens the Last kindness action with any dagger: double damage to whoever is reeling, staked down or below a quarter of their Health; half to anyone else."},
 	"quick_stab": {"branch": "daggers", "tier": 7, "name": "Quick stab", "desc": "Every attack with a dagger costs 1 AP less.", "mods": {"attack_ap": -1}},
 	"knife_and_smoke": {"branch": "daggers", "tier": 8, "name": "Knife and smoke", "desc": "After a hit with a dagger, enemies next to them get no free attack when they step away, until their next turn. Last kindness doubles against anyone below half Health."},
@@ -3148,13 +3165,13 @@ const SKILLS := {
 	"practised_arm": {"branch": "veteran", "tier": 7, "name": "Practised arm", "desc": "Their weapon never does less than the middle of its damage."},
 	"know_the_name": {"branch": "veteran", "tier": 8, "name": "They know the name", "desc": "When they bring an enemy down, its comrades nearby roll to keep their nerve at 30 less."},
 	# Survivor: lives through it
-	"hardy": {"branch": "survivor", "tier": 1, "name": "Hardy", "desc": "+8 armor points, and 5 more fatigue comes back at the start of each turn.", "mods": {"armor": 8, "fatigue_recovery": 5}},
+	"hardy": {"branch": "survivor", "tier": 1, "name": "Hardy", "desc": "+24 armor points, and 5 more fatigue comes back at the start of each turn.", "mods": {"armor": 24, "fatigue_recovery": 5}},
 	"bind_the_wound": {"branch": "survivor", "tier": 2, "name": "Bind the wound", "desc": "Opens the Bind the wound action: gives 6 to 10 Health back to an ally next to them, or to themselves, and stops any bleeding; each person once a battle."},
 	"stubborn": {"branch": "survivor", "tier": 3, "name": "Back to the wall", "desc": "Below half of their Health, +10 Defense and +10 Ranged Def."},
 	"heels_in_the_mud": {"branch": "survivor", "tier": 4, "name": "Heels in the mud", "desc": "Opens the Heels in the mud action: until their next turn nothing pushes them, swings them round, stakes them down or costs them AP."},
 	"second_wind": {"branch": "survivor", "tier": 5, "name": "Second wind", "desc": "Once a battle, starting a turn with three quarters of their fatigue spent, they get half of it back."},
 	"clots_fast": {"branch": "survivor", "tier": 6, "name": "Clots fast", "desc": "Starting a turn below half of their Health, they get 3 Health back."},
-	"scar_tissue": {"branch": "survivor", "tier": 7, "name": "Scar tissue", "desc": "Each hit of a weapon on them gives back 3 armor points, up to 9 a battle."},
+	"scar_tissue": {"branch": "survivor", "tier": 7, "name": "Scar tissue", "desc": "Each hit of a weapon on them gives back 9 armor points, up to 27 a battle."},
 	"hard_to_bury": {"branch": "survivor", "tier": 8, "name": "Hard to bury", "desc": "Struck down, they are always found alive if the company wins, and half of the time after a retreat."},
 	# Leadership: what those beside them do
 	"watchful_eye": {"branch": "leadership", "tier": 1, "name": "Watchful eye", "desc": "Allies next to them hit 5% more often.", "mods": {"guide": 5}},
@@ -3255,7 +3272,7 @@ const SKILLS := {
 	# Step 23e: the beasts' (their kits' "skills").
 	"pack_hunter": {"branch": "beast", "tier": 1, "name": "Pack hunter", "desc": "+10 to hit when another of its pack is already next to the prey.", "mods": {"flank_hit": 10}},
 	"venom": {"branch": "beast", "tier": 1, "name": "Venom", "desc": "Its bites poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."},
-	"thick_hide": {"branch": "beast", "tier": 1, "name": "Thick hide", "desc": "+6 armor: a hide, or a shell, that blades slide off.", "mods": {"armor": 6}},
+	"thick_hide": {"branch": "beast", "tier": 1, "name": "Thick hide", "desc": "+18 armor: a hide, or a shell, that blades slide off.", "mods": {"armor": 18}},
 	# Step 23e-2: the late beasts against plate (the owner, 2026-12-15).
 	"tearing_jaws": {"branch": "beast", "tier": 1, "name": "Tearing jaws", "desc": "Its bites tear: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
 	# Step 23e-3: the orcs, a real threat at every strength (the owner, 2026-12-15).
@@ -3388,7 +3405,7 @@ const ACTIONS := {
 	"overhead_cut": {"name": "Headsman's cut", "short": "Headsman", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -15, "damage": 1.5, "head_hit": 20, "cooldown": 2, "fatigue_extra": 8, "icon": "overhead_cut"},
 	"hook_shield": {"name": "Hook shield", "short": "Hook", "kind": "attack", "reach": "weapon", "hit": -10, "ignores_shield": true, "on_hit": "hook", "cooldown": 2, "fatigue_extra": 2, "icon": "hook_shield"},
 	"daze": {"name": "Ring the helm", "short": "Ring", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "daze", "cooldown": 3, "fatigue_extra": 3, "throws_back": true, "icon": "daze"},
-	"find_the_gap": {"name": "Find the gap", "short": "Gap", "kind": "attack", "reach": "weapon", "damage": 0.5, "ignores_armor": true, "cooldown": 2, "fatigue_extra": 0, "icon": "find_the_gap"},
+	"find_the_gap": {"name": "Find the gap", "short": "Gap", "kind": "attack", "reach": "weapon", "hit": FIND_GAP_HIT, "ignores_armor": true, "cooldown": 2, "fatigue_extra": 0, "icon": "find_the_gap"},
 	"sweep": {"name": "Sweep", "short": "Sweep", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "off_balance", "cooldown": 3, "fatigue": 10, "throws_back": true, "icon": "sweep"},
 	"shield_shove": {"name": "Shield shove", "short": "Shove", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "push", "cooldown": 2, "fatigue": 8, "motion": "shield_punch", "throws_back": true, "icon": "shield_shove"},
 	"roundhouse": {"name": "Roundhouse", "short": "Roundhouse", "kind": "around", "ap_extra": ROUNDHOUSE_EXTRA_AP, "hit": ROUNDHOUSE_HIT, "cooldown": 2, "fatigue_extra": 8, "icon": "roundhouse"},
@@ -4141,6 +4158,46 @@ static func unique_ids() -> Array:
 ## Step 23b: the late game's gear: sold only in cities and castles from Hard times on, worn only by the strongest warbands.
 static func is_late(id: String) -> bool:
 	return bool(item(id).get("late", false))
+
+
+## Step 33b-1: the condition (an ARMOR_CONDITIONS index) of a layer with "now" of its "whole" points; -1 when it has none
+## left (or never had any).
+static func armor_condition(now: int, whole: int) -> int:
+	if now <= 0 or whole <= 0:
+		return -1
+	var share := float(now) / float(whole)
+	for i in ARMOR_CONDITIONS.size():
+		if share >= float(ARMOR_CONDITIONS[i][0]):
+			return i
+	return ARMOR_CONDITIONS.size() - 1
+
+
+## Step 33b-1: the seal of a condition (taken off a blow's through share); none for a layer that is gone.
+static func condition_seal(condition: int) -> float:
+	return float(ARMOR_CONDITIONS[condition][3]) if condition >= 0 and condition < ARMOR_CONDITIONS.size() else 0.0
+
+
+## Step 33b-1: a condition's name in the language played ("Gone" for -1).
+static func condition_name(condition: int) -> String:
+	if condition < 0 or condition >= ARMOR_CONDITIONS.size():
+		return Loc.t("Gone")
+	return Loc.t(str(ARMOR_CONDITIONS[condition][2]))
+
+
+## Step 33b-1: what a condition lets through, for a tooltip.
+static func condition_tip(condition: int) -> String:
+	if condition < 0:
+		return Loc.t("Gone: no armor left on this layer; every blow lands on Health whole.")
+	var seal := roundi(100 * condition_seal(condition))
+	if seal <= 0:
+		return Loc.t("%s: each blow's whole penetration reaches Health (a sword 20%%, a mace 30%%), and the rest wears what is left.") % condition_name(condition)
+	return Loc.t("%s: blows reach Health only with more than %d%% penetration, and only the part past it (a sword has 20%%, a mace 30%%; each point of pierce 5%% more). The rest wears the armor; once its points are gone, blows land whole.") % [condition_name(condition), seal]
+
+
+## Step 33b-1: how many points of mending a piece's lost point is: an armor point a third of a weapon's or shield's
+## durability point (ARMOR_SCALE).
+static func mend_scale(id: String) -> int:
+	return ARMOR_SCALE if int(item(id).get("armor", 0)) > 0 else 1
 
 
 ## Step 33a: the path of a weapon people make (a WEAPON_PATHS key), "" for one on none (the peoples' own, beasts').

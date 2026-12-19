@@ -577,7 +577,16 @@ The dagger strikes three times a turn standing still.
 piece has **armor points**, added up (with a beast's hide and skills such as Thick skin, Hardy and Iron hide). While
 the armor has points, a blow is split: the weapon's **through** share lands on Health, and the rest **wears the
 armor**, times the weapon's **vs. armor**; if that breaks the armor, what it could not hold lands on Health whole.
-With no armor left, blows land whole. By weapon type (`GameData.WEAPON_ARMOR`; each point of *pierce* lets 5% more
+With no armor left, blows land whole. **Armor that holds** (step 33b-1, `GameData.ARMOR_CONDITIONS`,
+`docs/cleaver_and_flail_skills.md`): each layer (the body's, the head's) has a **condition** by its points left of its
+points whole (so armor left unmended starts a fight worn): **Whole** from 80%, **Scuffed** from 60%, **Worn** from 40%,
+**Battered** from 20%, **Broken** below. Each **seals** off part of the through share, 60%, 45%, 30%, 15% and nothing:
+only what is past the seal reaches Health (a mace's 30% gets through nothing until the armor is battered, then 15%),
+and everything else wears the armor. So the armored take punishment before blows find flesh. The odds name the
+target's condition, the armor's tooltip tells each layer's and what it lets through. **Every armor point was tripled**
+with it (the owner, 2026-12-18): a gambeson 18, chainmail 84, plate 165, an iron helmet 24, a wolf's hide 24, Thick hide
++18; a point of mending is a point of a weapon's or shield's durability or 3 of armor (`GameData.ARMOR_SCALE`), so a piece
+mends in the same days and tools as before; saves before version 55 have their armor wear tripled too. By weapon type (`GameData.WEAPON_ARMOR`; each point of *pierce* lets 5% more
 through: the war hammer and spiked club 1, the flanged mace and crossbow 2, Point blank with Into the breastplate 2):
 
 | Weapon type | Through | vs. armor |
@@ -586,15 +595,16 @@ through: the war hammer and spiked club 1, the flanged mace and crossbow 2, Poin
 | Spear | 25% | 1.0 |
 | Axe | 15% | 1.3 |
 | Blunt (club, hammer, flail, maces) | 30% | 1.3 |
-| Dagger | 40% | 0.6 |
+| Dagger | 20% (40% before step 33b-1) | 0.6 |
 | Bow | 15% | 0.8 |
 | Crossbow | 35% | 1.0 |
 | Fangs and bites | 15% | 0.8 |
 
-Find the gap goes all through and wears nothing; the Shield bash's 2-5 lands whatever the armor. Dent the plate wears
-4 points more a blunt hit; Scar tissue gives back 3 points a hit, up to 9 a battle. The armor lost in a battle
-**stays off the pieces** (the body's layer: the body armor first, then the legs and the feet; the head's: the helmet) until mended: **3 points a day** for
-each worn piece on the road, **8 in camp**, spending **tools** (step 30c: a unit for every 10 points mended, 20 with a
+Find the gap goes all through and wears nothing, at -20 to hit (step 33b-1; it did half the damage); the Shield bash's
+2-5 lands whatever the armor. Dent the plate wears 12 points more a blunt hit; Scar tissue gives back 9 points a hit, up to
+27 a battle. The armor lost in a battle
+**stays off the pieces** (the body's layer: the body armor first, then the legs and the feet; the head's: the helmet) until mended: **3 points of mending a day** for
+each worn piece on the road, **8 in camp** (a point of mending is 3 of armor), spending **tools** (step 30c: a unit for every 10 points mended, 20 with a
 Blacksmith in the company; fewer tools mend less, none mend nothing), and all at once by a **smith** in towns and cities, for half of each
 piece's price for all of its points (*Smith* in the settlement window). The stash keeps each worn copy's wear
 (`Game.stash_wear`), the gear rows and the stash say "worn: 16 of 28 armor left", a worn piece sells for less (a fifth
@@ -617,37 +627,37 @@ and puts the rest of the wear on the other one.
 wooden 30, reinforced 50). Each attack wears the weapon 1, and 1 more on armor still there (2 on heavy armor); each blow that
 misses a shield's bearer wears the shield 1 (2 behind a Shield Wall). A **weapon worn out** does 25% less damage until mended
 (the battle panel says so); a **shield worn out breaks** and is gone, its wall with it, in the middle of a fight too (the owner's
-rule). They mend like armor (3 a day on the road, 8 in camp, the smith), the gear rows say "durability 23 of 60" with a tooltip
+rule). They mend like armor (3 points of mending a day on the road, 8 in camp, the smith), the gear rows say "durability 23 of 60" with a tooltip
 on what wears it, loot comes worn and a worn one sells for less (`GameData.item_points`, `Combatant.wear_gear`).
 
-| Armor, helmet, shield, legs or feet | Armor | Defense / ranged | Fatigue | Price |
+| Armor, helmet, shield, legs or feet | Armor (step 33b-1: three times) | Defense / ranged | Fatigue | Price |
 |---|---|---|---|---|
-| Thick tunic (light, step 20a-3) | 3 | — | 0 | 15 |
-| Padded gambeson | 6 | — | 2 | 40 |
-| Leather cuirass | 12 | — | 6 | 100 |
-| Scale coat (medium, step 20a-3) | 20 | — | 9 | 160 |
-| Chainmail (medium) | 28 | — | 12 | 230 |
-| Coat of plates (heavy, step 20a-3) | 40 | — | 16 | 340 |
-| Plate cuirass | 55 | — | 22 | 480 |
-| Boiled leather jack (light, late) | 18 | — | 7 | 320 |
-| Riveted mail (medium, late) | 36 | — | 13 | 540 |
-| Knight's plate (heavy, late) | 70 | — | 26 | 900 |
-| Hood | 2 | — | 0 | 10 |
-| Iron helmet | 8 | — | 3 | 80 |
-| Closed helmet | 15 | — | 6 | 220 |
-| Kettle hat (step 23b) | 11 | — | 4 | 150 |
-| Great helm (late) | 22 | — | 9 | 460 |
+| Thick tunic (light, step 20a-3) | 9 | — | 0 | 15 |
+| Padded gambeson | 18 | — | 2 | 40 |
+| Leather cuirass | 36 | — | 6 | 100 |
+| Scale coat (medium, step 20a-3) | 60 | — | 9 | 160 |
+| Chainmail (medium) | 84 | — | 12 | 230 |
+| Coat of plates (heavy, step 20a-3) | 120 | — | 16 | 340 |
+| Plate cuirass | 165 | — | 22 | 480 |
+| Boiled leather jack (light, late) | 54 | — | 7 | 320 |
+| Riveted mail (medium, late) | 108 | — | 13 | 540 |
+| Knight's plate (heavy, late) | 210 | — | 26 | 900 |
+| Hood | 6 | — | 0 | 10 |
+| Iron helmet | 24 | — | 3 | 80 |
+| Closed helmet | 45 | — | 6 | 220 |
+| Kettle hat (step 23b) | 33 | — | 4 | 150 |
+| Great helm (late) | 66 | — | 9 | 460 |
 | Buckler (Shield bash, no wall) | — | +5 / +5 | 3 | 50 |
 | Wooden shield | — | +10 / +10 | 6 | 60 |
 | Reinforced shield | — | +15 / +20 | 12 | 250 |
 | Heater shield (late; durability 60) | — | +17 / +18 | 9 | 420 |
 | Tower shield (late; durability 80) | — | +20 / +32 | 18 | 520 |
 | Basic trousers and boots (each people's) | 0 | — | 0 | — |
-| Leather leggings | 5 | — | 2 | 70 |
-| Mail chausses | 10 | — | 8 | 200 |
-| Hobnailed boots | 4 | — | 3 | 60 |
-| Plate greaves (late) | 16 | — | 12 | 420 |
-| Sabatons (late) | 8 | — | 6 | 260 |
+| Leather leggings | 15 | — | 2 | 70 |
+| Mail chausses | 30 | — | 8 | 200 |
+| Hobnailed boots | 12 | — | 3 | 60 |
+| Plate greaves (late) | 48 | — | 12 | 420 |
+| Sabatons (late) | 24 | — | 6 | 260 |
 
 | Accessory | Bonus | Price |
 |---|---|---|
@@ -681,7 +691,7 @@ balances them).
 | 3 | Light hand: 2 fatigue less an attack | Easy draw: 2 less | Steady crank: 2 less |
 | 4 | Seam-finder: Find the gap +10 to hit | Held string: Aimed shot 1 AP less | Near enough: Point blank at 3 tiles too |
 | 5 | Close work: +5 to hit, every attack | Deadeye: the same | Rested stock: the same |
-| 6 | Between the plates: Find the gap at three quarters of the damage, every turn | Arcing shot: people in the way don't hinder; Aimed shot +5 to hit | Into the breastplate: Point blank a quarter more damage, 10% more of it through the armor |
+| 6 | Between the plates: Find the gap -10 to hit instead of -20, every turn | Arcing shot: people in the way don't hinder; Aimed shot +5 to hit | Into the breastplate: Point blank a quarter more damage, 10% more of it through the armor |
 | 7 | **Last kindness** | **Rain of arrows** | **Bolt through** |
 | 9 | Quick stab: attacks cost 1 AP less | Soft marks: +3 damage with a bow, armor or not (step 20a-3) | Heavy bolts: bolts let 15% more through armor (step 20a-3) |
 | 11 | Knife and smoke: after a hit, nobody next to them gets a free attack until their next turn; Last kindness doubles below half Health | Eagle eye: +1 range, half the distance penalty; the Rain spares friends | Dug in: +15 to hit without having moved; Bolt through goes on to a third |
@@ -740,13 +750,13 @@ two of their skills do the same thing. The skills in bold open an **action** (st
 
 | Level | Survivor: lives through it | Leadership: what those beside them do | On the move |
 |---|---|---|---|
-| 2 | Hardy: +8 armor points, 5 more fatigue back a turn | Watchful eye: allies beside them +5 to hit | Quick feet: +5 Initiative, a tile 1 fatigue less |
+| 2 | Hardy: +24 armor points, 5 more fatigue back a turn | Watchful eye: allies beside them +5 to hit | Quick feet: +5 Initiative, a tile 1 fatigue less |
 | 3 | **Bind the wound** | In step: allies who start their turn beside them get 3 more fatigue back | Moving target: after 2 tiles in a turn, +5 Defense and +10 Ranged Def. until the next |
 | 4 | Back to the wall: below half Health, +10 Defense and Ranged Def. | Steady voice: allies within 3 tiles +10 Resolve on every morale roll | **Slip past** |
 | 5 | **Heels in the mud** | That one first: an enemy they hit is +10% easier for their allies until their next turn | Walks it off: after a turn without an attack, 8 more fatigue back |
 | 6 | Second wind: once a battle, half the fatigue back | Battle sense: beside an enemy they count as two for the surround bonus | Sprinter: the first tile each turn is free |
 | 7 | Clots fast: 3 Health back at the start of a turn below half | **Sound the horn** | Through the gap: can pass through an enemy's tile (free attacks as ever) |
-| 9 | Scar tissue: each weapon's hit gives back 3 armor points, up to 9 a battle | Nobody runs: no ally beside them flees, at worst shaken | Runs them ragged: a melee blow that misses them costs its striker 1 AP |
+| 9 | Scar tissue: each weapon's hit gives back 9 armor points, up to 27 a battle | Nobody runs: no ally beside them flees, at worst shaken | Runs them ragged: a melee blow that misses them costs its striker 1 AP |
 | 11 | Hard to bury: fallen, always found alive after a victory, half the time after a retreat | On my word: once a turn, an attack that hits brings a free attack from an ally next to that enemy | Seven-league stride: a tile costs 1 AP instead of 2 |
 
 The tooltips of an attack name each of these that counts and its number; the side panel and the sheet show what lasts (a moving
@@ -877,7 +887,7 @@ look and the names, and gives **race traits**: some every one of them has, some 
 | Race | In the tavern | Price | Race traits |
 |---|---|---|---|
 | Humans | common | x1 | **Versatile** (half of them): +10% XP; Ambitious (25%): +5% XP, +5 Resolve; Resilient (20%): +5 Health |
-| Dwarves | uncommon | x1.3 | **Thick skin** (60%): +8 armor points of their own; Headstrong (30%): +10 Resolve; Stocky (25%): +5 Health, −5 Initiative |
+| Dwarves | uncommon | x1.3 | **Thick skin** (60%): +24 armor points of their own; Headstrong (30%): +10 Resolve; Stocky (25%): +5 Health, −5 Initiative |
 | Elves | rare | x1.6 | **Forest-born** (60%): trees do not block their ranged attacks; Keen-eyed (35%): +5 to hit with bows; Graceful (25%): +3 Defense, +5 Initiative |
 | Centaurs | rare | x1.7 | **Gallop** (all): the first 2 tiles of each turn cost no AP; Powerful flanks (30%): +1 damage; Proud (25%): +10 Resolve |
 | Winged | rare | x1.7 | **Flight** (all); Sharp-eyed (30%): +5 to hit with bows; Hollow-boned (30%): −5 Health, +5 Initiative |
@@ -1289,7 +1299,7 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   | Hook shield | axes (not the war axe) | a blow's AP | 2 | a blow that ignores the shield, at 10% less to hit; a hit leaves it hooked aside (it counts for nothing, for anyone) until their next turn |
   | Roundhouse | the war axe and the woodcutter's axe | a blow's AP + 1 | 2 | a blow at every enemy next to them, each at 10% less to hit |
   | Ring the helm | maces (club, hammer, flail...) | a blow's AP + 1 | 3 | a hit also costs the target 2 AP on their next turn |
-  | Find the gap | daggers | a blow's AP | 2 | half the damage, but no armor stops it |
+  | Find the gap | daggers | a blow's AP | 2 | -20 to hit, but all of it goes straight to Health (step 33b-1) |
   | Aimed shot | bows | a shot's AP + 2 | 2 | a shot at an enemy in reach at +20% to hit |
   | Point blank | the crossbow | a shot's AP | 2 | a shot at an enemy exactly 2 tiles away, at +20% to hit |
   | **Answering steel** | swords, with its skill | 3 AP | | until their next turn, the first blow that misses them draws a free attack back, if the sword reaches |

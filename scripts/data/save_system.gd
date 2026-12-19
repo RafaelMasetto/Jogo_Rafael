@@ -105,7 +105,9 @@ extends RefCounted
 ## v53: the company's beasts of burden (step 30e): "beasts" (the mule, the cart); older saves have none.
 ## v54: contracts and offers may hold "supplies" (granted at the table, step 30f-3) and "in_kind" (a village's pay
 ## in kind); older ones have neither.
-const SAVE_VERSION := 54
+## v55: armor points tripled (step 33b-1, GameData.ARMOR_SCALE): older saves' armor wear (worn, in bags, in the stash) is
+## tripled with them, so each piece is as worn as it was.
+const SAVE_VERSION := 55
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

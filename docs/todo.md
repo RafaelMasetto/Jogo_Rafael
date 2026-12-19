@@ -13,11 +13,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   way; then each people's warbands by step (bandits: thugs, raiders, outlaws...), no more random gear upgrades; orcs with
   no bows, crossbows or daggers. Every grade up must be a considerable step up (the owner). The paths and parts are a draft. **33a is done** (no
   new save version): the grades on every weapon, the prices in bands, the grade in the summary and tooltip, the markets
-  by grade. **Next: 33b**, drafted (2026-12-18, `docs/cleaver_and_flail_skills.md`) and gone through once with the owner:
-  **33b-1, armor that holds** (whole armor keeps blows off the flesh until worn), then 33b-2, the cleaver, the flail and
-  the polearm as types with their branches. Gone through twice (the seal leaks only the difference,
-  five conditions, polearms their own type and branch, the dagger's Find the gap); one question left before the code:
-  whether to raise the armor points about three times.
+  by grade. 33b is designed with the owner (2026-12-18, `docs/cleaver_and_flail_skills.md`). **33b-1 is done** (save version
+  55): armor that holds (five conditions, each a seal off the weapon's penetration), the dagger at 20% and Find the gap
+  straight to Health at -20, every armor point three times (beasts too, by tier). **Worth a look in play**: how long
+  fights against the armored last now (balance runs come with 33h), whether 0-Health hits on whole armor feel right.
+  **Next: 33b-2**, the cleaver, the flail and the polearm as types with their branches (the draft is settled but for
+  the grievous wound's threshold, to test in play).
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -318,6 +319,27 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33b-1: armor that holds** (2026-12-18, the owner's design, `docs/cleaver_and_flail_skills.md` part 1; save version
+  55). Each armor layer (the body's, the head's) has a **condition** by its points now against its points whole
+  (`GameData.ARMOR_CONDITIONS`, `armor_condition`; `BattleUnit.layer_whole`, `layer_condition`): Whole from 80%, Scuffed
+  from 60%, Worn from 40%, Battered from 20%, Broken below; armor left unmended starts a fight worn. Each **seals** off
+  60%, 45%, 30%, 15% or nothing of the weapon's through share, and only what is past it reaches Health
+  (`Battle.armor_split`): a sword or a mace gets nothing through mail until it is battered. A blow the armor took whole
+  takes **no Health** (it took at least 1 before): the board shows *Armor!* and the journal says the armor (or the
+  helmet) took it all. **The dagger** lets 20% through (40% before); **Find the gap** goes straight to Health whole at
+  **-20 to hit** (`GameData.FIND_GAP_HIT`; it did half the damage); Between the plates halves the penalty and lets it be
+  used every turn. **Every armor point three times** (the owner): every piece (84, faction and named ones too), the
+  beasts' hide (the spitting spider raised above the giant spider first: the stronger the tier, the more hide), the cargo
+  wagon's planks, Thick skin, Hardy and Thick hide; Dent the plate 12, Scar tissue 9 a hit. **Mending** counts a point of a
+  weapon's or shield's durability as 3 of armor (`GameData.ARMOR_SCALE`, `mend_scale`; `Combatant.mend_armor`,
+  `wear_units`; `Game._mend_need`, `_mend_all`), so a piece mends in the same days and tools as before; saves before
+  version 55 have their armor wear tripled (`Game._scale_old_armor_wear`, `Combatant.scale_armor_wear`). Shown: the armor's
+  tooltip names each layer's condition and what it lets through (`GameData.condition_tip`), the odds line the target's
+  condition. Portuguese for the conditions and every new or changed line. README: *Armor that holds*, the armor table
+  three times, the dagger, Find the gap, the skills' numbers. Tests: combat (the conditions and seals, a club through
+  every condition, the odds and the tooltip, worn armor starting worn, the dagger and Find the gap, armor three times,
+  the beasts' hide by tier, mending in the new points, an old save's wear; every old check moved to the new numbers),
+  progression and factions (the new numbers), battle input (a head hit the helmet took whole says so).
 - **Step 30f-3: supplies at the table, pay in kind** (2026-12-18, **save version 54**). The table grants "supplies"
   as it grants an advance (a good argument, or a plain ask to a kindly or proud giver; never in a sacked settlement,
   `deal_context`'s "sacked"): `Deal.supply_grant`, salt pork for every mouth and day the contract allows (at most 120)
@@ -3285,11 +3307,11 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       bands (the battle axe Professional, no longer late); the markets sell weapons by grade; tests, README;~~ Done
       (see *Done*);
     - **33b.** Drafted in `docs/cleaver_and_flail_skills.md` (2026-12-18, with the owner's answers), in two parts:
-      - **33b-1.** **Armor that holds** (the owner, 2026-12-18): whole armor keeps blows off the flesh, and lets more through
-        as it wears (a seal by condition in five steps, Whole, Scuffed, Worn, Battered, Broken, taken off the weapon's
-        penetration: only the difference leaks), so the armored can take punishment before blows find flesh; the dagger
-        no longer lets 40% through (20%), and its Find the gap goes straight to Health at -20 to hit; the armor points
-        perhaps raised about three times (the owner's call); first, since the cleaver's wounds hang on it;
+      - ~~**33b-1.** **Armor that holds** (the owner, 2026-12-18): whole armor keeps blows off the flesh, and lets more
+        through as it wears (a seal by condition in five steps, Whole, Scuffed, Worn, Battered, Broken, taken off the
+        weapon's penetration: only the difference leaks), so the armored can take punishment before blows find flesh; the
+        dagger no longer lets 40% through (20%), and its Find the gap goes straight to Health at -20 to hit; every armor
+        point three times, beasts' too (the owner)~~ Done (see *Done*);
       - **33b-2.** The cleaver, the flail and the **polearm** (glaives and bills: a type of their own, the draft) as types,
         **each with a skill branch of its own** (the owner); the cleaver's grievous wounds (a bleeding wound from enough
         Health into flesh), the flail's Whirl (every enemy who steps in, at lower accuracy), the polearm's Pull down; the

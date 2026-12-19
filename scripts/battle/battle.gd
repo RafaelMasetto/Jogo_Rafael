@@ -2580,7 +2580,7 @@ func _damage_after_armor(attacker: BattleUnit, target: BattleUnit, raw: int, act
 
 
 ## Step 20a-1: [Health taken, armor points worn] by a blow of "raw" (the weapon's roll) on the target as it is now. The
-## blow is the roll with what the skills and the action add and multiply (an Overhead cut's 1.5, Find the gap's 0.5);
+## blow is the roll with what the skills and the action add and multiply (an Overhead cut's 1.5);
 ## then the armor's layer takes its share (armor_split), and last what softens a wound (Rides the blow, Ward marks...).
 ## Step 20b: on the head ("head"), the blow does HEAD_DAMAGE times as much and meets the head's layer alone.
 func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action := "", head := false) -> Vector2i:
@@ -2613,6 +2613,10 @@ func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action :=
 		dealt = maxi(GameData.ANCESTRAL_LEAST, dealt)
 	if target.data.knows("the_last_plate") and target.armor_max() > 0 and target.armor_now() * 2 >= target.armor_max():
 		dealt = mini(dealt, maxi(1, int(target.data.max_hp * GameData.LAST_PLATE_MOST)))  # step 20a-3
+	# Step 33b-1: a blow the armor took whole (nothing past its seal, nothing left over when it broke) takes no Health;
+	# any other hit takes at least 1.
+	if split.x <= 0 and split.y > 0 and dealt <= 0:
+		return Vector2i(0, split.y)
 	return Vector2i(maxi(1, dealt), split.y)
 
 
@@ -2638,6 +2642,8 @@ func armor_split(attacker: BattleUnit, target: BattleUnit, blow: int, action := 
 		through = maxf(0.0, through - GameData.RINGS_LESS)  # step 20a-3; step 20b: every cut, by its kind
 	if target.data.knows("well_oiled"):
 		vs *= GameData.OILED_WEAR  # step 20a-3
+	# Step 33b-1, armor that holds: the layer's condition seals off part of the through share; only the rest reaches Health.
+	through = maxf(0.0, through - GameData.condition_seal(target.layer_condition(head)))
 	var past := int(round(blow * through))
 	var rest := blow - past
 	var wear := int(round(rest * vs))
@@ -2812,7 +2818,8 @@ func armor_line(attacker: BattleUnit, target: BattleUnit, action := "") -> Strin
 	var ignores: bool = GameData.ACTIONS.get(action, {}).get("ignores_armor", false)
 	if target.body_now() > 0 and not ignores:
 		var wear := wear_range(attacker, target, action)
-		lines.append(tr("Armor: -%d-%d  (target armor: %d of %d)") % [wear.x, wear.y, target.body_now(), target.data.body_armor()])
+		lines.append(tr("Armor: -%d-%d  (target armor: %d of %d)") % [wear.x, wear.y, target.body_now(), target.data.body_armor()]
+			+ ", " + GameData.condition_name(target.layer_condition(false)).to_lower())  # step 33b-1
 	var head := head_chance(attacker, target, action)
 	if head > 0 and not GameData.ACTIONS.get(action, {}).get("no_damage", false):
 		var hurt := head_damage_range(attacker, target, action)
@@ -3374,11 +3381,18 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			_add_xp(attacker.data, dealt * GameData.XP_PER_DAMAGE)
 			if target.data.hp <= 0:
 				_add_xp(attacker.data, GameData.XP_PER_KILL)
-		_float_text(target, "-%d" % dmg, Color(1.0, 0.42, 0.35))
-		if head:  # step 20b
-			hud.log_message(tr("%s hits %s on the head (%d%%, rolled %d): [color=#ff8a70]%d damage[/color].") % [who, whom, chance, roll, dmg])
+		if dmg <= 0 and outcome.y > 0:  # step 33b-1: the armor took it all
+			_float_text(target, tr("Armor!"), Color(0.78, 0.8, 0.84))
+			if head:
+				hud.log_message(tr("%s hits %s on the head (%d%%, rolled %d): the helmet takes all of it.") % [who, whom, chance, roll])
+			else:
+				hud.log_message(tr("%s hits %s (%d%%, rolled %d): the armor takes all of it.") % [who, whom, chance, roll])
 		else:
-			hud.log_message(tr("%s hits %s (%d%%, rolled %d): [color=#ff8a70]%d damage[/color].") % [who, whom, chance, roll, dmg])
+			_float_text(target, "-%d" % dmg, Color(1.0, 0.42, 0.35))
+			if head:  # step 20b
+				hud.log_message(tr("%s hits %s on the head (%d%%, rolled %d): [color=#ff8a70]%d damage[/color].") % [who, whom, chance, roll, dmg])
+			else:
+				hud.log_message(tr("%s hits %s (%d%%, rolled %d): [color=#ff8a70]%d damage[/color].") % [who, whom, chance, roll, dmg])
 		if heavy:
 			_shake_board()
 			if target.data.hp <= 0:
@@ -3890,8 +3904,9 @@ func action_desc(u: BattleUnit, id: String) -> String:
 		"daze":
 			text = tr("A blow to the head: a hit also costs the target %d AP on their next turn.") % ap_lost(u, id)
 		"find_the_gap":
-			text = tr("A stab between the plates: %d%% of the damage, but no armor stops it.") \
-				% roundi(100.0 * (float(a["damage"]) + u.data.act_mod(id, "damage")))
+			text = tr("A stab between the plates: all of it goes straight to Health, whatever the armor, but %d%% less to hit.") \
+				% -action_hit(u, id) if action_hit(u, id) < 0 \
+				else tr("A stab between the plates: all of it goes straight to Health, whatever the armor.")  # step 33b-1
 		"point_blank":
 			text = (tr("A shot at an enemy 2 or 3 tiles away: +%d%% to hit.") if u.data.act_mod(id, "range") > 0 \
 				else tr("A shot at an enemy exactly 2 tiles away: +%d%% to hit.")) % action_hit(u, id)

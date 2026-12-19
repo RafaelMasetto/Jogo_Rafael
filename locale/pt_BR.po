@@ -8409,8 +8409,11 @@ msgstr "%s mantém a coragem."
 msgid "+%d%% defense against blows and arrows until their next turn."
 msgstr "+%d%% de defesa contra golpes e flechas até o próximo turno."
 
-msgid "A stab between the plates: %d%% of the damage, but no armor stops it."
-msgstr "Uma estocada entre as placas: %d%% do dano, mas nenhuma armadura a detém."
+msgid "A stab between the plates: all of it goes straight to Health, whatever the armor, but %d%% less to hit."
+msgstr "Uma estocada entre as placas: vai toda direto para a Vida, seja qual for a armadura, mas com %d%% a menos de acerto."
+
+msgid "A stab between the plates: all of it goes straight to Health, whatever the armor."
+msgstr "Uma estocada entre as placas: vai toda direto para a Vida, seja qual for a armadura."
 
 msgid "A shot at an enemy 2 or 3 tiles away: +%d%% to hit."
 msgstr "Um tiro num inimigo a 2 ou 3 casas: +%d%% de acerto."
@@ -8679,8 +8682,8 @@ msgstr "+5 de acerto com todo ataque de adaga."
 msgid "Between the plates"
 msgstr "Entre as placas"
 
-msgid "Find the gap does three quarters of the damage instead of half, and can be used every turn."
-msgstr "Achar a brecha causa três quartos do dano em vez de metade, e pode ser usada todo turno."
+msgid "Find the gap loses only 10 to hit instead of 20, and can be used every turn."
+msgstr "Achar a brecha perde só 10 de acerto em vez de 20, e pode ser usada todo turno."
 
 msgid "Last kindness"
 msgstr "Última gentileza"
@@ -10096,8 +10099,8 @@ msgstr "gasta: restam %d de %d de armadura"
 msgid "Armor: none. Every blow lands on Health whole."
 msgstr "Armadura: nenhuma. Todo golpe cai inteiro na Vida."
 
-msgid "Armor %d of %d: a second layer of health. While it holds, part of each blow goes through to Health (more for daggers, maces and crossbows) and the rest wears it down (faster under axes and maces); once it is gone, blows land on Health whole."
-msgstr "Armadura %d de %d: uma segunda camada de vida. Enquanto aguenta, parte de cada golpe passa para a Vida (mais com adagas, maças e bestas) e o resto a desgasta (mais rápido sob machados e maças); quando acaba, os golpes caem inteiros na Vida."
+msgid "Armor %d of %d: it keeps blows off the flesh while it holds. Its condition (Whole, Scuffed, Worn, Battered, Broken, by the points left) decides how much of a weapon's penetration still reaches Health; the rest wears it down (faster under axes and maces); once it is gone, blows land on Health whole."
+msgstr "Armadura %d de %d: mantém os golpes longe da carne enquanto aguenta. Seu estado (Inteira, Arranhada, Gasta, Surrada, Rompida, pelos pontos que restam) decide quanto da penetração de uma arma ainda chega à Vida; o resto a desgasta (mais rápido sob machados e maças); quando acaba, os golpes caem inteiros na Vida."
 
 msgid "From: %s."
 msgstr "Vem de: %s."
@@ -10108,20 +10111,20 @@ msgstr "Peças gastas continuam gastas depois da batalha, até serem consertadas
 msgid "Mend (%d gold)"
 msgstr "Consertar (%d de ouro)"
 
-msgid "+8 armor points of their own, added to the gear's."
-msgstr "+8 pontos de armadura próprios, somados aos do equipamento."
+msgid "+24 armor points of their own, added to the gear's."
+msgstr "+24 pontos de armadura próprios, somados aos do equipamento."
 
-msgid "Each hit with a blunt weapon wears the target's armor 4 points more."
-msgstr "Cada acerto com arma contundente desgasta a armadura do alvo 4 pontos a mais."
+msgid "Each hit with a blunt weapon wears the target's armor 12 points more."
+msgstr "Cada acerto com arma contundente desgasta a armadura do alvo 12 pontos a mais."
 
 msgid "Point blank does a quarter more damage and 10% more of it goes through armor."
 msgstr "À queima-roupa causa um quarto a mais de dano e 10% a mais dele atravessa a armadura."
 
-msgid "+8 armor points, and 5 more fatigue comes back at the start of each turn."
-msgstr "+8 pontos de armadura, e 5 de fadiga a mais voltam no início de cada turno."
+msgid "+24 armor points, and 5 more fatigue comes back at the start of each turn."
+msgstr "+24 pontos de armadura, e 5 de fadiga a mais voltam no início de cada turno."
 
-msgid "Each hit of a weapon on them gives back 3 armor points, up to 9 a battle."
-msgstr "Cada acerto de arma que recebem devolve 3 pontos de armadura, até 9 por batalha."
+msgid "Each hit of a weapon on them gives back 9 armor points, up to 27 a battle."
+msgstr "Cada acerto de arma que recebem devolve 9 pontos de armadura, até 27 por batalha."
 
 # Step 20a-2: weapons and shields wear
 msgid "The smith mended the company's gear (%d gold)."
@@ -11452,8 +11455,8 @@ msgstr "Estanca o sangramento (%d de Vida por turno)"
 msgid "Bleeding: %d Health at the start of their next %d turn(s), never the last; Bind the wound stops it"
 msgstr "Sangrando: %d de Vida no início dos próximos %d turno(s), nunca o último; Atar a ferida estanca"
 
-msgid "+6 armor: a hide, or a shell, that blades slide off."
-msgstr "+6 de armadura: um couro, ou uma carapaça, em que as lâminas escorregam."
+msgid "+18 armor: a hide, or a shell, that blades slide off."
+msgstr "+18 de armadura: um couro, ou uma carapaça, em que as lâminas escorregam."
 
 msgid "Only beasts have these, from birth. Always works."
 msgstr "Só as feras têm estas, de nascença. Sempre funciona."
@@ -13885,3 +13888,45 @@ msgstr "Pago em espécie: %s."
 
 msgid "On top of the gold, the village pays in kind: %s."
 msgstr "Além do ouro, a aldeia paga em espécie: %s."
+
+msgid "Whole"
+msgstr "Inteira"
+
+msgid "Scuffed"
+msgstr "Arranhada"
+
+msgid "Worn"
+msgstr "Gasta"
+
+msgid "Battered"
+msgstr "Surrada"
+
+msgid "Broken"
+msgstr "Rompida"
+
+msgid "Gone"
+msgstr "Perdida"
+
+msgid "Gone: no armor left on this layer; every blow lands on Health whole."
+msgstr "Perdida: não resta armadura nesta camada; todo golpe cai inteiro na Vida."
+
+msgid "%s: each blow's whole penetration reaches Health (a sword 20%%, a mace 30%%), and the rest wears what is left."
+msgstr "%s: toda a penetração de cada golpe chega à Vida (uma espada 20%%, uma maça 30%%), e o resto desgasta o que sobra."
+
+msgid "%s: blows reach Health only with more than %d%% penetration, and only the part past it (a sword has 20%%, a mace 30%%; each point of pierce 5%% more). The rest wears the armor; once its points are gone, blows land whole."
+msgstr "%s: os golpes só chegam à Vida com mais de %d%% de penetração, e só a parte que passa disso (uma espada tem 20%%, uma maça 30%%; cada ponto de perfuração 5%% a mais). O resto desgasta a armadura; quando seus pontos acabam, os golpes caem inteiros."
+
+msgid "Body: %s"
+msgstr "Corpo: %s"
+
+msgid "Head: %s"
+msgstr "Cabeça: %s"
+
+msgid "Armor!"
+msgstr "Armadura!"
+
+msgid "%s hits %s (%d%%, rolled %d): the armor takes all of it."
+msgstr "%s acerta %s (%d%%, tirou %d): a armadura aguenta tudo."
+
+msgid "%s hits %s on the head (%d%%, rolled %d): the helmet takes all of it."
+msgstr "%s acerta %s na cabeça (%d%%, tirou %d): o elmo aguenta tudo."

@@ -526,9 +526,14 @@ static func armor_tip_for(d: Combatant, body_now: int, head_now: int) -> String:
 	if whole <= 0:
 		var none := Loc.t("Armor: none. Every blow lands on Health whole.")
 		return none + "\n" + head_line if head_line != "" else none
-	var lines: Array = [Loc.t("Armor %d of %d: a second layer of health. While it holds, part of each blow goes through to Health (more for daggers, maces and crossbows) and the rest wears it down (faster under axes and maces); once it is gone, blows land on Health whole.") % [body_now + head_now, whole]]
+	var lines: Array = [Loc.t("Armor %d of %d: it keeps blows off the flesh while it holds. Its condition (Whole, Scuffed, Worn, Battered, Broken, by the points left) decides how much of a weapon's penetration still reaches Health; the rest wears it down (faster under axes and maces); once it is gone, blows land on Health whole.") % [body_now + head_now, whole]]
 	if d.has_head():  # step 20b: two layers
 		lines.append(Loc.t("Body %d of %d (body armor, legs, feet and the rest); head %d of %d (the helmet).") % [body_now, d.body_armor(), head_now, d.head_armor()])
+	# Step 33b-1: each layer's condition and what it lets through.
+	lines.append(Loc.t("Body: %s") % GameData.condition_tip(GameData.armor_condition(body_now, d.body_armor())))
+	if d.has_head() and d.head_armor() > 0:
+		lines.append(Loc.t("Head: %s") % GameData.condition_tip(GameData.armor_condition(head_now, d.head_armor())))
+	if d.has_head():
 		lines.append(head_line)
 	lines.append(Loc.t("From: %s.") % d.armor_breakdown())
 	lines.append(Loc.t("Worn pieces stay worn after the battle, until mended: a little each day on the road and more in camp while the tools last, all at once at a smith in a town or city."))

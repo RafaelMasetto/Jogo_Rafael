@@ -379,6 +379,17 @@ func layer_now(head: bool) -> int:
 	return head_now() if head else body_now()
 
 
+## Step 33b-1: a layer's points whole (the body's or the head's), what its condition is measured against: so armor left
+## unmended from an earlier fight starts worn.
+func layer_whole(head: bool) -> int:
+	return data.head_armor() if head else data.body_armor()
+
+
+## Step 33b-1: the condition of the layer a hit meets (GameData.ARMOR_CONDITIONS index; -1 when none is left).
+func layer_condition(head: bool) -> int:
+	return GameData.armor_condition(layer_now(head), layer_whole(head))
+
+
 ## Step 20a-1: the points it lost in this battle, less those Scar tissue gave back.
 func armor_worn() -> int:
 	return maxi(0, armor_lost - armor_back)

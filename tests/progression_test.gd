@@ -191,7 +191,7 @@ func _test_gear() -> void:
 	for slot in ["right_hand", "chest", "head", "left_hand"]:
 		m.set_gear(slot, str(GameData.KITS["swordsman"][slot]))
 	_check(m.gear("right_hand") == "sword" and m.gear("chest") == "chainmail" and m.gear("head") == "helmet" and m.gear("left_hand") == "wooden_shield", "the class's starting gear")
-	_check(m.total_armor() == 36 and m.gear_fatigue() == 25, "armor 36 (chainmail 28, helmet 8) and fatigue 25 (sword 4 + chainmail 12 + helmet 3 + shield 6)")
+	_check(m.total_armor() == 108 and m.gear_fatigue() == 25, "armor 108 (chainmail 84, helmet 24) and fatigue 25 (sword 4 + chainmail 12 + helmet 3 + shield 6)")
 	_check(m.current_initiative() == m.initiative + m.skill_mod("initiative") + m.gear_bonus("initiative"),
 		"the gear takes nothing off Initiative (step 19b)")
 	_check(m.max_fatigue() == maxi(GameData.MIN_FATIGUE_POOL, m.endurance - m.fatigue_penalty()), "the fatigue pool: Endurance less the gear's fatigue")
@@ -200,12 +200,12 @@ func _test_gear() -> void:
 	_check(Game.equip_from_stash(m, 0), "equip from the stash")
 	_check(m.gear("right_hand") == "broadsword" and Game.stash == ["sword"], "the old sword goes back to the stash")
 	_check(Game.unequip_to_stash(m, "head") and m.gear("head") == "" and Game.stash.has("helmet"), "remove the helmet")
-	_check(m.total_armor() == 28, "no helmet: armor 28")
+	_check(m.total_armor() == 84, "no helmet: armor 84")
 	_check(not Game.unequip_to_stash(m, "right_hand") and m.gear("right_hand") == "broadsword", "the weapon slot cannot be left empty")
 	_check(not Game.unequip_to_stash(m, "head"), "does not remove what is not worn")
 	Game.stash.append("plate_armor")
 	_check(Game.equip_from_stash(m, Game.stash.find("plate_armor")) and m.gear("chest") == "plate_armor", "put on plate armor")
-	_check(m.total_armor() == 55 and m.gear_fatigue() == 33, "plate: armor 55, fatigue 33 (broadsword 5, plate 22, shield 6)")
+	_check(m.total_armor() == 165 and m.gear_fatigue() == 33, "plate: armor 165, fatigue 33 (broadsword 5, plate 22, shield 6)")
 	_check(not Game.equip_from_stash(m, 99), "an invalid index does not equip")
 
 	var rng := RandomNumberGenerator.new()
@@ -490,7 +490,7 @@ func _test_legs_and_feet() -> void:
 		var pair := GameData.basic_pair(race_id)
 		_check(GameData.item_slot(pair["legs"]) == "legs" and GameData.item_slot(pair["feet"]) == "feet"
 			and GameData.is_basic(pair["legs"]) and GameData.is_basic(pair["feet"]), "%s: a basic pair of legs and feet" % race_id)
-	var stats := {"leather_leggings": [5, 2], "mail_chausses": [10, 8], "hobnailed_boots": [4, 3]}
+	var stats := {"leather_leggings": [15, 2], "mail_chausses": [30, 8], "hobnailed_boots": [12, 3]}  # step 33b-1: armor x3
 	for id in stats:
 		_check(GameData.item(id)["armor"] == stats[id][0] and GameData.item(id)["fatigue"] == stats[id][1] and not GameData.is_basic(id),
 			"%s: armor %d, fatigue %d" % [id, stats[id][0], stats[id][1]])
@@ -514,7 +514,7 @@ func _test_legs_and_feet() -> void:
 	var fatigue := m.gear_fatigue()
 	m.equip("mail_chausses")
 	m.equip("hobnailed_boots")
-	_check(m.total_armor() == armor + 14 and m.gear_fatigue() == fatigue + 11, "chausses and hobnailed boots: +14 armor, +11 fatigue")
+	_check(m.total_armor() == armor + 42 and m.gear_fatigue() == fatigue + 11, "chausses and hobnailed boots: +42 armor, +11 fatigue")
 	_check(Game.unequip_to_stash(m, "feet") and m.gear("feet") == "", "boots can be taken off")
 	var upgraded := Combatant.create("raider", rng, true)
 	upgraded.upgrade_gear(rng, 1.0)

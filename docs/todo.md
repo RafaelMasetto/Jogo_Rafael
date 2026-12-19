@@ -3546,7 +3546,11 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       - ~~**33f-1.** The 38 new pieces in the game, every path full, art borrowed~~ Done (see *Done*);
       - **33f-2.** Their art: the paper-doll layers (PixelLab: the new body armor, helmets, legs, feet and the gloves, a
         layer for each figure set), the gloves on the figures, the shields' and accessories' icons, and the figures'
-        Gemini action layers where a piece changes the outline;
+        Gemini action layers where a piece changes the outline. **The Gemini prompts are written** (2026-12-19,
+        `art_source/gemini/armor_prompts.md`): sheet A the 15 accessories (a row per kind, Common to Named), B the 5
+        gloves, C the bucklers and round shields, D the heaters and tower shields, with their cut commands; the owner
+        paints them. Left: Claude cuts them and wires the shields' own pictures and the gloves' icons; the PixelLab layers
+        (listed there; credits: ask the owner first);
     - ~~**33g.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
       carry and wear), the random gear upgrade taken out, the orcs' bows and archers taken out (old saves: their bows map
       to a thrown weapon or are sold), the late gear on the late steps' fighters. **Drafted** in `docs/warbands_by_step.md`

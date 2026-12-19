@@ -3457,7 +3457,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - **33d.** Their pictures: Gemini weapon sheets (`art_source/gemini/weapons_prompts.md`, sheet D on), for the owner to
       paint; **the prompts are written** (sheets D to H, 52 weapons, 2026-12-18); left: the owner paints, Claude cuts;
     - **33e.** Armor, shields and accessories: their paths settled with the owner, the grade on each, the existing ones
-      sorted and priced, the markets by grade (as 33a);
+      sorted and priced, the markets by grade (as 33a). **Drafted** in `docs/armor_paths.md` (2026-12-19: three body
+      weights, open and closed helmets, legs, feet, four shield kinds, three accessory kinds; about 38 new pieces for 33f;
+      four questions for the owner);
     - **33f.** The new armor, shields and accessories, art borrowed (recoloured), then their Gemini and PixelLab art (the
       paper-doll layers are PixelLab and the figures' sheets Gemini, as the rules say);
     - **33g.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they

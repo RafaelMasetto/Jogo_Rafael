@@ -47,6 +47,7 @@ func _ready() -> void:
 	_test_medicine()  # step 30d
 	_test_carrying()  # step 30e
 	_test_living_off_the_land()  # step 30f-1
+	_test_supply_icons()  # step 30g
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -528,7 +529,7 @@ func _test_living_off_the_land() -> void:
 	_check(WorldHUD.land_tip().contains("%d fresh meat" % (Supplies.HUNT_MOST * Supplies.HUNT_UNITS)), "the camp's tooltip says what the land brings")
 	Game.supplies = []
 	Game._live_off_the_land(Game.day())
-	_check(Supplies.total(Game.supplies.filter(func(e): return e["kind"] == "game"), "food") == 12
+	_check(Supplies.total(Game.supplies.filter(func(e): return e["kind"] == "game"), "food") == Supplies.HUNT_MOST * Supplies.HUNT_UNITS
 		and Game.supplies.any(func(e): return e["kind"] == "forage" and int(e["units"]) >= Supplies.FORAGE_UNITS[0]) and _logged("From the land around the camp"),
 		"a night in camp: meat from the hunt and roots and berries, in the journal")
 	if desert.x >= 0:
@@ -546,6 +547,28 @@ func _test_living_off_the_land() -> void:
 	Game.log_lines = kept["log"]
 	Game.time_days = kept["time"]
 	Game.contracts = kept["contracts"]
+
+
+## Step 30g: the supplies' icons: a painted one where it is in assets/ui/supply_icons/, else the drawn one; every
+## name the prompts ask for is one the game shows.
+func _test_supply_icons() -> void:
+	var names: Array = Supplies.KINDS.keys() + Supplies.TYPES + ["load"] + Supplies.BEASTS.keys()
+	_check(names.size() == 19, "19 supply icons, as the prompts list (%d)" % names.size())
+	var painted := 0
+	for id in names:
+		var tex := Supplies.icon_texture(id)
+		var icon := Supplies.icon(id, 32)
+		if tex != null:
+			painted += 1
+			_check(icon is TextureRect and (icon as TextureRect).texture == tex, "the painted icon of %s is shown" % id)
+		else:
+			_check(not icon is TextureRect and icon.custom_minimum_size == Vector2(32, 32), "no picture of %s yet: the drawn one" % id)
+		icon.free()
+	if DirAccess.dir_exists_absolute(Supplies.ICON_DIR):
+		for file in DirAccess.get_files_at(Supplies.ICON_DIR):
+			if file.ends_with(".png"):
+				_check(names.has(file.get_basename()), "the supply icon %s is one the game asks for" % file)
+	_check(painted >= 0, "supply icons painted: %d of %d" % [painted, names.size()])
 
 
 ## A recruit with no traits, so the mood moves by the plain numbers.

@@ -13701,8 +13701,8 @@ msgstr "A companhia colhe de %d a %d raízes e frutinhas por noite aqui."
 msgid "Nothing to forage here: only grass and forest of a temperate land give it."
 msgstr "Nada para colher aqui: só o campo e a floresta de uma terra temperada dão."
 
-msgid "Hunts at camp: in a forest or the hills, each night brings 6 fresh meat (two hunters at most)."
-msgstr "Caça no acampamento: numa floresta ou nas colinas, cada noite traz 6 de carne fresca (dois caçadores no máximo)."
+msgid "Hunts at camp: in a forest or the hills, each night brings 4 fresh meat (two hunters at most)."
+msgstr "Caça no acampamento: numa floresta ou nas colinas, cada noite traz 4 de carne fresca (dois caçadores no máximo)."
 
 # Step 30f-2: supply events
 msgid "Supplies: +%d %s"

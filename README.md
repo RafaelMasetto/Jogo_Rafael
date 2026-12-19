@@ -504,8 +504,8 @@ or just open `project.godot` in an installed Godot 4.7.
 - **Living off the land** (step 30f-1): a **won battle** leaves some of what the enemy carried, by faction and their
   number (`Supplies.LOOT`): bandits bread, salt pork, bandages and scrap iron; orcs fresh meat and scrap iron; goblins
   scrap iron and herbs; boars fresh meat; the undead, wolves, spiders and ants nothing (a journal line: *Supplies
-  taken*). Each **night in camp**, a **Hunter** or **Trapper** (two at most) brings 6 fresh meat in a forest or the hills
-  out of the desert, and the company **forages** 2 to 4 *roots and berries* (10 a whole one, wilting in 2 days) on grass
+  taken*). Each **night in camp**, a **Hunter** or **Trapper** (two at most) brings 4 fresh meat in a forest or the hills
+  out of the desert, and the company **forages** 1 or 2 *roots and berries* (10 a whole one, wilting in 2 days) on grass
   or in a forest of a temperate land; nothing in snow or sand. The camp button's and the camp's tooltips say what the
   land brings there.
 - **Eating and hunger** (step 30b): each **midnight** everyone eats a unit of food, the company first (in its order),
@@ -1633,6 +1633,7 @@ assets/units/beasts/          wolves, wargs, dire wolves, giant and spitting spi
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons;
                               the bridge and ford from Pixel Engine
 assets/ui/item_icons/         the accessories' icons (Pixel Engine), one PNG per item id
+assets/ui/supply_icons/       step 30g: the supplies' painted icons (kinds, types, load, beasts by id; until painted, drawn)
 assets/illustrations/         large pictures (the main menu backdrop)
 assets/illustrations/places/  the painted pictures of the places you enter, 1080x360 JPEG strips (painted in
                               Gemini, cut from art_source/gemini/places/ by tools/cut_places.ps1)
@@ -1729,6 +1730,11 @@ tools/code_beasts_sheet.gd    step 29: every beast drawn in code (PixelArt.CODE_
 tools/loot_stats.gd           step 23e-5: what a won battle leaves on average, by faction and strength (gold, items as
                               sold worn, the late pieces among them and what they would cost to buy); `-- --rolls=100
                               --tiers=4,5 --factions=orcs` (about 4 minutes for all four factions at 100 rolls)
+tools/march_sim.tscn          step 30g: a month's march of a new company through the game's own time (eating, hunger,
+                              spoiling, mending, healing, hunting and foraging), a battle every few days and a market
+                              topping up; a line a day and what each supply cost a day against the wages; `-- --days=30
+                              --company=8 --terrain=forest --hunter --mule --battle-every=4 --hurt=0.7 --wear=0.6
+                              --faction=undead --market-every=7 --quiet` (a few seconds a run; saves in user://saves_march)
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know, or with --fatigue
                               their Endurance, the gear's fatigue, the pool, the blow's cost, how many blows a fresh

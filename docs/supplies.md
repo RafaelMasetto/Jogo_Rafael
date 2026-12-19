@@ -151,7 +151,7 @@ than 2 days left, and a log line warns once at 2 days and once at 0.
 - **30d. Medicine**: healing spends medicine; none, half speed and injuries stay; the Herbalist.
 - **30e. Carrying**: weights, the limit by company size, the mule and the cart, the slower march.
 - **30f. Where they come from**: loot, hunting and foraging, events, the negotiation term, contracts paid in supplies.
-- **30g. Art and balance**: the icons (Gemini), balance runs of a month's march (how much a company spends on food
+- **30g. Art and balance** (done 2026-12-18: the icon prompts; foraging 1 or 2, hunting 4, after `tools/march_sim.tscn`): the icons (Gemini), balance runs of a month's march (how much a company spends on food
   against its wages), the tuning of every first guess above.
 
 ## The owner's answers (2026-12-18)

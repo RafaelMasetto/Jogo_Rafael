@@ -154,9 +154,9 @@ static func beast_tip(id: String) -> String:
 ## brings HUNT_UNITS of fresh meat in a forest or in the hills, out of the desert; and the company forages FORAGE_UNITS
 ## (the least and the most) of roots and berries on grass or in a forest of a temperate land (nothing in snow or sand).
 const HUNTERS := ["hunter", "trapper"]
-const HUNT_UNITS := 6
+const HUNT_UNITS := 4
 const HUNT_MOST := 2
-const FORAGE_UNITS := [2, 4]
+const FORAGE_UNITS := [1, 2]
 
 ## Step 30f-3: a village pays part of a contract in kind, IN_KIND_CHANCE of its offers: IN_KIND_SHARE of the pay, in
 ## these kinds by these shares of its worth.
@@ -351,9 +351,29 @@ static func kind_tip(id: String) -> String:
 	return "\n".join(lines)
 
 
-## A small drawn icon for a kind or a type (until step 30g's painted ones): a sack for food, a hammer for tools, a
-## cross for medicine, in the type's colour.
+## Step 30g: where the painted icons go (art_source/gemini/supply_icons_prompts.md), one per kind, type ("food",
+## "tools", "medicine"), "load" and beast, named by its id.
+const ICON_DIR := "res://assets/ui/supply_icons/"
+
+
+## The painted icon of a kind, a type, the load or a beast; null until it is painted.
+static func icon_texture(id: String) -> Texture2D:
+	var path := ICON_DIR + id + ".png"
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+## A small icon for a kind or a type: its painted picture (step 30g) when there is one, else a drawn one (a sack for
+## food, a hammer for tools, a cross for medicine, a pack frame for the load and the beasts, in the type's colour).
 static func icon(kind_or_type: String, size := 32) -> Control:
+	var painted := icon_texture(kind_or_type)
+	if painted != null:
+		var tr := TextureRect.new()
+		tr.texture = painted
+		tr.custom_minimum_size = Vector2(size, size)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return tr
 	var type := kind_or_type if TYPES.has(kind_or_type) else type_of(kind_or_type)
 	if kind_or_type == "load" or BEASTS.has(kind_or_type):  # step 30e: the load, the mule and the cart
 		type = "load"

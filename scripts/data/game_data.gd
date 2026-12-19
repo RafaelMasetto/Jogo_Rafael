@@ -4368,7 +4368,7 @@ const BACKGROUNDS := {
 		"right_hand": "bow", "chest": "gambeson", "head": "hood",
 		"branches": ["bows", "light_armor", "skirmisher"],
 		"where": {"village": 5, "town": 3, "city": 2},
-		"perk": "Hunts at camp: in a forest or the hills, each night brings 6 fresh meat (two hunters at most).",
+		"perk": "Hunts at camp: in a forest or the hills, each night brings 4 fresh meat (two hunters at most).",
 	},
 	"woodcutter": {
 		"name": "Woodcutter", "plural": "Woodcutters",
@@ -4553,7 +4553,7 @@ const BACKGROUNDS := {
 		"right_hand": "bow", "weapons": ["bow", "crossbow"], "head": "hood",
 		"branches": ["bows", "crossbows", "footwork"],
 		"where": {"village": 2, "town": 1}, "regions": ["north"],
-		"perk": "Hunts at camp: in a forest or the hills, each night brings 6 fresh meat (two hunters at most).",
+		"perk": "Hunts at camp: in a forest or the hills, each night brings 4 fresh meat (two hunters at most).",
 	},
 	"drover": {
 		"name": "Drover", "plural": "Drovers",

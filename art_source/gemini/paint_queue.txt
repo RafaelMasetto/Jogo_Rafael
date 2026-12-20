@@ -9,4 +9,5 @@ gemini_figures_pilot_prompts.md
 gear_layers_prompts.md
 armor_prompts.md
 supply_icons_prompts.md
+skill_pictures_repairs_prompts.md
 figures_12_elf_female.md

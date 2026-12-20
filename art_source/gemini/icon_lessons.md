@@ -1,0 +1,74 @@
+# What painted icons and small scenes have taught us (Gemini)
+
+The owner, 2026-12-20: "let's fix everything that looks weird, it's gonna help improve generation of future stuff". This
+file is the shared text for every prompt that asks Gemini for **icons or small scenes on a sheet** (skill and action
+icons, item icons, supply icons, any grid of little pictures): read it before writing such a prompt, put its rules into the
+set's shared style block, and add to it whenever a painted sheet teaches something new (CLAUDE.md, *Corrections carry
+forward*). The figure sheets have their own rules (`$WEAPON_RULES` and `$GRID` in `figures_12_prompts.ps1`).
+
+Each lesson says what went wrong, on which picture, and the words that prevent it. The words are in the style block of
+`skill_pictures_1_prompts.md` (the *skill style*), ready to copy.
+
+## 1. Headless bodies
+
+**What happened** (the 16 skill sheets, 2026-12-20): asked for "no faces in close-up, never a whole person", Gemini painted
+torsos whose collar ends in nothing: a mail shirt pulled on by nobody (Second skin), a back carrying a sack with no head
+(Broad back), a captain with an empty neck (Watchful eye), a jerkin shoved by a pole (Long pole), an archer shooting at an
+empty jerkin (Parting shot).
+
+**The rule:** every body in a cell has its head, or the cell's own edge cuts it off. Either frame it so the **top edge cuts
+across the chest or the shoulders** (the head is above the picture), or show the head: **in a helmet whose face is lost in
+shadow, under a hood, or from behind**. Never a collar, a neck or a pair of shoulders with nothing above them. "No faces"
+means hidden faces, not missing heads; say how each face is hidden.
+
+## 2. Parts with nobody in them
+
+**What happened:** empty helmets floating in a ring round a fist (Brute force), a pauldron and a cloak hanging in the air
+(Rides the blow), a fist growing out of the straw (Plays to the crowd), an arm fixed straight onto a wing (Diving strike),
+two arms rising from the bottom holding swords out sideways (Eyes on both sides).
+
+**The rule:** a hand, an arm, a wing, a leg **comes in from the cell's edge**, where its body is, or belongs to a body we
+see. Armour and helmets are **worn** (somebody inside, cut by an edge if need be) or **lying on the ground**, never hanging
+in the air. A winged person's wings grow from the shoulder blades of a whole upper body. One person's two arms come from
+one body: say where that body is (seen from above, from behind...).
+
+## 3. Light grounds that fill the cell
+
+**What happened:** two cells (Pack hunter, Blood trail) painted the whole cell as bright white snow; at 48 pixels among
+sixty dark icons they read as blank squares.
+
+**The rule:** the scene stands on **a small patch of ground in the middle of the plain dark charcoal background**. Snow is
+a drift or a strip, water a pool, sky a band: **never a light ground, sky or water reaching the cell's edges**. Say it in
+the style block, and again in any cell about snow, sky, mist, salt or water.
+
+## 4. Directions turned round
+
+**What happened:** "his back to the wall" came out as a knight facing the wall, seen from behind (Back to the wall); "an
+enemy's back slammed against a rock" as a figure seen from behind, facing the rock (Against the wall).
+
+**The rule:** say **where we look from and which way the chest and face point**: "seen from the front: his chest and
+face-plate toward us, the wall behind him, its stones showing round his shoulders". Never rely on an idiom ("back to the
+wall", "against", "faces") alone.
+
+## 5. Symbols drawn as flat shapes
+
+**What happened:** "a hard white sun disc above it" became a flat white circle that reads as a hole (Between fire and sun).
+
+**The rule:** show light, heat, sound or time **by what they do to things**: glare and short hard shadows, shimmering air,
+ripples, a guttering candle. No drawn sun, moon, halo or ring floating in the dark.
+
+## 6. Creatures drifting to a common animal
+
+**What happened:** the old dire wolf (Elder) came out as a clean grey-and-white husky, not the rust-and-soot war-beast of
+the creatures' design sheet.
+
+**The rule:** in every cell that shows a creature, **repeat its line from the design sheet** (`event_pictures_prompts.md`,
+*The creatures*): its colours, its shape and its *must not look like*; "a wolf" alone gets Gemini's average wolf.
+
+## 7. What did work (keep doing it)
+
+- One strong accent colour per cell, named in the cell, different on every cell of the sheet: the sheets read at 48 pixels.
+- Small whole scenes on the dark charcoal ground, lit from the upper left, attached earlier sheets as the style: every
+  sheet matched the set at the first try.
+- A concrete object that carries the idea (an hourglass for speed, a thistle seed for stillness, a coin for a decision).
+- A *must not look like* list naming the nearest other icon of the set.

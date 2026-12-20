@@ -18,8 +18,13 @@ skirmisher, the veteran, the survivor and the first two leadership skills. Attac
 > well as by shape. Each icon shows one skill of a hardened fighter: what the skill does, as one telling moment or one
 > telling object, never a generic weapon on its own. Plain, worn mercenary and peasant gear, not heroic, not ornate, no
 > gold leaf; grim, bleak, weathered, violent. No text, no letters, no numbers, no Roman numerals, no runes that read as
-> writing, no frames or borders inside the cells, no magical glow, no faces in close-up, never a whole person: only hands,
-> arms, boots, a shoulder, a piece of armour.
+> writing, no frames or borders inside the cells, no magical glow. **People:** no face is ever seen (it is lost in a
+> helmet's shadow, under a hood, or the head is seen from behind), but every body has its head or is cut off by the cell's
+> own edge: never a collar or a neck with nothing above it. A hand, an arm, a wing or a leg comes in from the cell's edge,
+> where its body is, or belongs to a body we see; armour and helmets are worn by somebody or lie on the ground, never
+> float in the air. Say which way each body faces. **Ground:** each scene stands on a small patch of ground in the middle
+> of the dark charcoal background; snow, water, sky or mist never fill a cell to its edges. Light and heat are shown by
+> what they fall on, never by a drawn sun or moon disc. (These rules: `art_source/gemini/icon_lessons.md`.)
 
 ## Sheet 6: shield and steel, two weapons, the first three of the duelist
 

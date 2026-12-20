@@ -37,9 +37,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   weapon's `"picture"` before its `"art"` and `CLIP_WEAPON`, so each maul swings its own; 9c's bare sheet is laid out by
   `make_tall_sheet.gd` and gets its mannequin, as 9a's.
 - **A picture for every skill is in (2026-12-20)**: all 249 skills show a painted picture of their own, no more branch
-  emblem with a tier numeral (16 Gemini sheets, `art_source/gemini/skill_pictures_*_prompts.md`; see *Done*). **Worth a
-  look**: two cells are bright snow scenes (Pack hunter, Blood trail) among dark icons; repaint them on a dark ground if
-  they jar.
+  emblem with a tier numeral (16 Gemini sheets, `art_source/gemini/skill_pictures_*_prompts.md`; see *Done*). **Next**: the
+  owner paints the repair sheet (sheet 17, `skill_pictures_repairs_prompts.md`, in the paint queue): sixteen weak cells
+  (two snow scenes filling the cell, headless bodies, floating armour, people facing the wrong way), then Claude cuts it
+  over the old ones. What they taught is in `art_source/gemini/icon_lessons.md` (CLAUDE.md points to it), for every later
+  icon set.
 - **Planned with the owner (2026-12-18): step 33**, weapon grades and warbands by step (at the end of this list): five
   grades (Common, Quality, Professional, Masterwork, Named), a path through them for every weapon type, one hand and two,
   cleavers and flails their own types, thrown weapons on three; then armor of every kind, shields and accessories the same
@@ -390,6 +392,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: the lessons of the skill pictures, and their repair sheet** (2026-12-20, the owner: "fix everything that looks
+  weird, it's gonna help improve generation of future stuff"). Sixteen of the 258 new icons were weak; new
+  `art_source/gemini/icon_lessons.md` says why and the words that prevent it (headless bodies, parts with nobody in them,
+  light grounds filling a cell, directions turned round, drawn sun discs, creatures drifting to a common animal) and what
+  worked; CLAUDE.md (*Corrections carry forward*) sends every later icon prompt to it, and the *skill style* of the three
+  skill-picture files carries its rules. `skill_pictures_repairs_prompts.md`: sheet 17, the sixteen restaged, in the
+  paint queue. Tests: none needed (no game file changed).
 - **Art: a picture for every skill, and sheet F** (2026-12-20, the owner's ask of 2026-12-19). The 249 skills that showed
   their branch's emblem with their tier now each have a painted picture of their own: 16 Gemini sheets
   (`art_source/gemini/skill_pictures_1_prompts.md` to `_3_`), cut by `tools/cut_icon_sheet.gd` into

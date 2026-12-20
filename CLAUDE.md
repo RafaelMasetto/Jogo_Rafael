@@ -131,7 +131,10 @@ started, prints the script errors and failed checks, and ends with one line per 
   improving"): whatever a painted sheet teaches (a blade cut at the cell's top, a sweep shown flat-on that would slap
   with its flat, a blade tipping back after the blow started) goes into the **shared text** of its prompt generator, not
   only into that sheet's repair: `$WEAPON_RULES` and `$GRID` in `art_source/gemini/figures_12_prompts.ps1`, so every
-  later sheet, and every later set, is written with it.
+  later sheet, and every later set, is written with it. For **icons and small scenes on a sheet** (skills, actions,
+  items, supplies) the shared text is `art_source/gemini/icon_lessons.md` (2026-12-20: no headless bodies, no floating
+  parts, no light ground filling a cell, say which way a body faces, no drawn sun discs, repeat a creature's design):
+  read it before writing such a prompt and add what each new sheet teaches.
 - **Every Gemini prompt is extremely fleshed out** (the owner's rule, 2026-12-11), for every picture of every set
   (events, places, portraits, icons, anything painted): **the art must be splendid, creative, unique and
   detailed, and every picture as unlike every other as it can be.** A short prompt gets Gemini's average picture,

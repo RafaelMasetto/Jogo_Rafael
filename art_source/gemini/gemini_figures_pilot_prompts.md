@@ -4,14 +4,14 @@ The owner's question (2026-12-19): can Gemini make the character models too, ins
 generations? What PixelLab still does for figures is three things: a new beast's first sprite, a people's bare body with its
 idle, walk and hit, and the paper-doll layers of what they wear (the free peoples' mail, plate, scale and helmets are all the
 gambeson or the hood recoloured, `Paperdoll.BODY_ART`, `HEAD_ART`; step 33f-2's layers wait on credits). This pilot tries
-the first and the last with three pictures, painted from the paint queue like any other:
+the first and the last with four pictures, painted from the paint queue like any other:
 
-1. **The gold ant's whole sheet, with no PixelLab sprite.** A beast's still is its sheet's first frame already (since the
+1. **The gold ant's whole animation, with no PixelLab sprite.** A beast's still is its sheet's first frame already (since the
    dire wolf), so PixelLab's picture was only ever the reference the sheet was painted from, and Gemini "made right" the
    boars' anyway. Here Gemini designs the ant straight into the sheet from its line in the creatures' design sheet
    (`event_pictures_prompts.md`, *The creatures*), with the wild boar's sheet attached for the layout and the art only.
-   Saved where the beasts' sheets go, so `tools/cut_beast_sheet.gd` cuts it as it cuts the boars, and the code drawing
-   steps aside by itself (`PixelArt.is_code_beast`).
+   In 12-frame clips, two sheets (below). Saved where the beasts' sheets go, and once cut the code drawing steps aside
+   by itself (`PixelArt.is_code_beast`).
 2. **The elf woman's chainmail and 3. her iron helmet, as still paper-doll layers.** Painted over the still mannequin
    (`pilot/elf_female_still_mannequin.png`: `figures/refs/elf_female_bare.png`, the set's `bare.png` enlarged, through
    `tools/make_mannequin.gd`), so they can be cut by their colour, as the action sheets' layers are. Once in, Claude cuts
@@ -24,50 +24,98 @@ whether a Gemini layer sits on PixelLab's body pixel-exact and looks crisp besid
 the boots). If both hold, the conventions in `CLAUDE.md` change (PixelLab kept for the tiles and map pieces) and the
 gold ants' other looks, the soldier and the queen, and 33f-2's layers, are written for Gemini.
 
-## 1. The gold ant (`ant_gold`)
+## 1. The gold ant (`ant_gold`), in 12-frame clips
 
 Its look in the game is `ant_gold` (`GameData` creature `gold_ant`, the worker); the rust-red one, `ant_red`, follows from
-the kept sheet if the pilot holds. **No nugget in the jaws**, unlike the design sheet: at the board's size it is two pixels,
+the kept sheets if the pilot holds. **No nugget in the jaws**, unlike the design sheet: at the board's size it is two pixels,
 and it would pop in and out between the idle and the bite. Its gold is the dust in its seams and hairs.
 
-<!-- paint: art_source/gemini/beasts/ant_gold.png | attach: art_source/gemini/beasts/boar_brown.png | prefix: Create an image, 16:9. | note: pilot: no PixelLab sprite, Gemini designs the ant -->
+**Twelve frames a clip, two clips a sheet** (the owner, 2026-12-20: the people's 12-frame idea, `figures_12frame_plan.md`,
+for the beasts too). The 6x5 beast sheet gave six frames a clip, two flinches and a four-frame death, and its walk row was
+never played (a beast crosses a tile at the gallop). Here every clip the game plays has twelve: **sheet A** the idle and the
+scuttle (the walk), **sheet B** the bite and the death; the hit is cut from the death's first frames and back, as the 6x5
+hit is from its flinches. Same length in play as six (each frame half as long, as the people's 0.035 s), only smoother; an
+ant's six legs need the in-between frames more than a wolf's four. Sheet B attaches sheet A, so it is the same ant.
+`tools/cut_beast_sheet.gd` learns the two-sheet layout once they are in (the old 6x5 looks stay as they are).
 
-> A sprite sheet of pixel-art animation frames for a 2D tactical game, on a flat pure white background: exactly 6 columns
-> and 5 rows of equal cells, one frame in each, every frame the same size and seen exactly from the side, the ant facing
-> right, its feet on the same ground line in every cell of a row, no shadow, no ground, no text, no numbers, no grid lines,
-> the background pure white (#FFFFFF) and nothing else. Crisp pixel art with a dark outline, the same ant in every frame.
-> Use the attached picture only for the layout of the sheet, the size of the cells and the figure in them, and its pixel
-> art (the size of the pixels, the dark outline, the few hard-edged shades, the light from the upper left); not for the
-> animal: there is no boar in this sheet.
+<!-- paint-style: ant -->
+
+> Crisp pixel art for a 2D tactical game, with a dark outline, the same ant in every frame. The animal is a **giant
+> gold-digging ant of the southern deserts, as big as a fox**: low and long, its body in three clear parts. Behind, a big
+> round glossy **gaster**, the size of its head and thorax together, carried a little raised; then a **pinched waist** of two
+> small beads; then a narrow, humped thorax; and in front a **broad wedge of a head** carried forward and a little low,
+> wider than the thorax, with tiny clustered black eyes on its sides and **short, curved scissor jaws** that close across
+> each other like shears. Two long **elbowed feelers** spring from the front of the head, bent sharply in the middle, and
+> are **never still**: in every frame they sweep, tap and point somewhere new. **Six thin, jointed legs**, all from the
+> thorax, splayed wide and stepping high, three on the near side drawn whole and the three on the far side showing past
+> them, darker; each leg ends in a small hooked foot. Its shell is **hard and lacquered like a beetle's**, a deep
+> **amber-brown going to black at every joint**, with a sharp pale highlight along the top of the gaster and the dome of the
+> head; a **fringe of short tawny hairs** stands at every joint of the legs, around the waist and along the edge of the
+> gaster (the old writers said their skins were sold as furs), and **gold dust is caught in every seam and every hair,
+> glinting** in tiny bright yellow points, more of it on the jaws and the front feet, which dig.
 >
-> The animal is a **giant gold-digging ant of the southern deserts, as big as a fox**: low and long, its body in three
-> clear parts. Behind, a big round glossy **gaster**, the size of its head and thorax together, carried a little raised;
-> then a **pinched waist** of two small beads; then a narrow, humped thorax; and in front a **broad wedge of a head** carried
-> forward and a little low, wider than the thorax, with tiny clustered black eyes on its sides and **short, curved scissor
-> jaws** that close across each other like shears. Two long **elbowed feelers** spring from the front of the head, bent
-> sharply in the middle, and are **never still**: in every frame they sweep, tap and point somewhere new. **Six thin,
-> jointed legs**, all from the thorax, splayed wide and stepping high, three on the near side drawn whole and the three on
-> the far side showing past them, darker; each leg ends in a small hooked foot. Its shell is **hard and lacquered like a
-> beetle's**, a deep **amber-brown going to black at every joint**, with a sharp pale highlight along the top of the gaster
-> and the dome of the head; a **fringe of short tawny hairs** stands at every joint of the legs, around the waist and along
-> the edge of the gaster (the old writers said their skins were sold as furs), and **gold dust is caught in every seam and
-> every hair, glinting** in tiny bright yellow points, more of it on the jaws and the front feet, which dig; a few grains
-> fall from it as it runs.
->
-> Row 1: standing still, alive (6 frames: the gaster pulsing slowly, the jaws working open and shut a little, the feelers
-> sweeping and tapping the air, one front foot lifting and setting down). Row 2: walking (6 frames, the ant's own gait: three
-> legs on the ground at once, the front and back legs of one side with the middle leg of the other, then the other three,
-> the body level and gliding, not bobbing like a dog). Row 3: a fast scuttle (6 frames: the body low and straight, the legs
-> a blur of quick steps, the feelers swept back along the head, a trail of glittering sand kicked up behind in two of them).
-> Row 4: a biting lunge (6 frames: the front of the body rising, the jaws opening wide as shears, a dart forward with the
-> head low, the jaws snapping shut, the gaster curling under in the snap, back to standing). Row 5: flinching from a blow
-> (2 frames: the feelers jerking back flat, the body recoiling and the legs bunching), then dying (4 frames: knocked over
-> onto its side, rolling onto its back, the six legs curling up tight above it, lying still).
+> The sheet: on a flat pure white background (#FFFFFF) and nothing else, exactly 6 columns and 4 rows of equal cells, one
+> frame in each, the ant the same size in every cell, filling about two thirds of the cell's width, seen exactly from the
+> side and facing right, its feet on the same ground line in every cell of a row; no shadow, no ground, no text, no
+> numbers, no grid lines. The sheet holds two moves of twelve frames each, read like a book: frames 1 to 6 on the first row
+> of the move, frames 7 to 12 on the row below. The motion is smooth and even: each frame moves only a little further than
+> the one before it, like the frames of a film, never a jump, and no frame repeats another.
 >
 > It must not look like a spider (no eight legs, no fangs, no web, no hairy round body), a beetle (no wing cases, no
 > horn), a scorpion (no claws, no stinging tail), a cockroach (no flat body, no long whips), a cartoon ant (no face, no
 > big eyes, no upright stance, no smile) or anything metal: it is not made of gold, not a statue and not shiny all over;
 > it is a living insect with a lacquered shell and gold dust in its fur.
+
+**Sheet A: the idle and the scuttle.** The boar's sheet is attached for the pixel art only (its five rows are not this
+sheet's four).
+
+<!-- paint: art_source/gemini/beasts/ant_gold_a.png | attach: art_source/gemini/beasts/boar_brown.png | prefix: Create an image, 16:9. | note: pilot: no PixelLab sprite, 12-frame clips -->
+
+> [the ant above]
+>
+> Use the attached picture only for its pixel art (the size of the pixels, the dark outline, the few hard-edged shades,
+> the light from the upper left) and for how big a beast stands in a cell; not for the animal (there is no boar here) and
+> not for the layout (this sheet has 4 rows, not 5).
+>
+> Rows 1 and 2: standing still, alive, a loop (frame 12 leads straight back into frame 1). The body stays where it is, the
+> six feet planted, and everything small moves: frames 1 to 3, the feelers sweep slowly forward and down until their tips
+> almost touch the ground ahead, the jaws parting a little; frames 4 to 6, the feelers tap the ground twice, the gaster
+> swelling slightly as it breathes; frames 7 to 9, the head lifts and turns a little, the feelers rising high and apart as
+> if tasting the air, the front near foot lifting off the ground; frames 10 to 12, the foot set down again, the jaws
+> working shut, the feelers coming back to where they began, the gaster settling.
+>
+> Rows 3 and 4: a fast scuttle, a loop (frame 12 leads straight back into frame 1), the ant's own gait: three legs on the
+> ground at once, the front and back legs of one side with the middle leg of the other, while the other three swing
+> forward, then the other way round. Frames 1 to 6: the near front leg, the near back leg and the far middle leg push back
+> on the ground while the other three swing forward, high and quick, and come down; frames 7 to 12: the same with the sides
+> changed. The body stays low and level and glides forward, it does not bob like a dog's; the feelers are swept back along
+> the head; in frames 5, 6, 11 and 12 a little spray of glittering sand flies from the back feet.
+
+**Sheet B: the bite and the death.** Attach sheet A: the same ant.
+
+<!-- paint: art_source/gemini/beasts/ant_gold_b.png | attach: art_source/gemini/beasts/ant_gold_a.png | prefix: Create an image, 16:9. | note: pilot: 12-frame clips, the same ant as sheet A -->
+
+> [the ant above]
+>
+> The ant is exactly the one in the attached sheet, in the same pixel art, size and colours, its cells the same size and
+> its feet on the same ground lines; only its moves are new.
+>
+> Rows 1 and 2: a biting lunge, which starts and ends standing as in frame 1 of the attached sheet. Frame 1: standing,
+> feelers forward, pointing at the enemy ahead. Frame 2: the feelers flatten back, the body sinks lower on bent legs.
+> Frame 3: the front of the body begins to rise, the jaws starting to open. Frame 4: the head and thorax raised high, the
+> front legs lifting off the ground, the jaws opened wide as shears. Frame 5: the gaster curls under, the whole body coiled
+> back, the jaws at their widest. Frame 6: the dart forward begins, the head dropping low and shooting ahead. Frame 7: the
+> strike, the body stretched out long and low, the jaws snapping shut in front of it (this is the blow). Frame 8: the jaws
+> clamped shut, the head wrenching up and sideways as if tearing. Frame 9: the head jerking back, the jaws opening a
+> little. Frame 10: the body drawing back, the front legs coming down. Frame 11: settling, the gaster uncurling. Frame 12:
+> standing as in frame 1.
+>
+> Rows 3 and 4: struck and dying. Frame 1: standing as in frame 1 of the attached sheet. Frame 2: the blow lands: the
+> feelers jerk back flat, the head snaps up. Frame 3: the body recoils away to the left, the legs bunching under it.
+> Frame 4: it staggers, the near legs buckling. Frame 5: it tips onto its side, the far legs in the air. Frame 6: lying on
+> its side, the legs kicking. Frame 7: rolling onto its back. Frame 8: on its back, all six legs flailing in the air. Frame
+> 9: the legs slowing, beginning to curl in. Frame 10: the legs curled halfway. Frame 11: the six legs curled tight above
+> it, a last twitch of a feeler. Frame 12: still, on its back, legs curled, feelers limp on the ground.
 
 ## 2. and 3. The elf woman's chainmail and iron helmet (still layers)
 
@@ -131,4 +179,14 @@ headwear sits on it.
 
 ## Painted so far
 
-Nothing yet.
+2026-12-19, by the owner from the paint queue, each at the first try:
+
+- `beasts/ant_gold.jpeg`: the **first, 6x5 take** (written before the 12-frame sheets), 1344x756. A clean ant at once,
+  with no PixelLab start: three parts, six legs stepping, elbowed feelers, a death on its back with the legs curled. Darker
+  and plainer than asked (a chestnut brown, the gold dust hardly shows), one odd bite frame (row 4, the fifth). Kept as the
+  fallback, and to set beside the 12-frame sheets.
+- `pilot/elf_female_top-chainmail.jpeg`: very good. Gemini kept the mannequin's pixel grid (one art pixel to the
+  mannequin's six), the mail a checker of greys, the brown belt, the brass hem and the rust at the hip all there, the
+  mannequin's greens untouched around it.
+- `pilot/elf_female_head-helmet.jpeg`: good. A plain iron cap with its nasal on the face's side, on the same grid; it
+  sits a little high and the dent's scratch reads as a mark on the dome.

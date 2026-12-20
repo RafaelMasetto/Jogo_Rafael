@@ -8,14 +8,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
 - **Figures from Gemini, no PixelLab: a pilot** (2026-12-19, the owner asked whether Gemini can make the character models
-  instead of waiting on PixelLab's limits). Three pictures, first in the paint queue
-  (`art_source/gemini/gemini_figures_pilot_prompts.md`): the gold ant's whole sheet with no PixelLab sprite
-  (`beasts/ant_gold.png`, cut by `tools/cut_beast_sheet.gd` as the boars'), and the elf woman's chainmail and iron helmet
-  as still paper-doll layers painted over her still mannequin (`pilot/elf_female_still_mannequin.png`). **Not painted
-  yet.** Once they are in: cut them (the still layers need a small cutting tool, registered by the mannequin's green, to
-  write then), show them in battle beside the recoloured gambeson and hood, and if the owner likes them change the
-  conventions in `CLAUDE.md` (PixelLab kept for tiles and map pieces) and write the ants' other figures and 33f-2's
-  layers for Gemini.
+  instead of waiting on PixelLab's limits; `art_source/gemini/gemini_figures_pilot_prompts.md`, first in the paint queue).
+  **Painted** (2026-12-19, first tries, judged in the file's *Painted so far*): the gold ant as a 6x5 sheet with no
+  PixelLab sprite (`beasts/ant_gold.jpeg`, clean), and the elf woman's chainmail and iron helmet as still layers over her
+  still mannequin (`pilot/`, on the mannequin's own pixel grid). **Then the owner (2026-12-20): the beasts in 12-frame clips
+  too**, as the people's: the ant's prompt is now two sheets, `beasts/ant_gold_a.png` (idle, scuttle) and `ant_gold_b.png`
+  (bite, death; the hit cut from the death's start), **to paint**. **Left, in code**: `tools/cut_beast_sheet.gd` to learn
+  the two 6x4 sheets (12 frames a clip, half the time a frame in `tools/import_beast_animations.gd`), the ant's look wired
+  in (`tools/import_beasts.gd`); a small tool to cut a still layer, registered by the mannequin's green, onto the set's
+  76x76 canvas, and the two layers in `Paperdoll.BODY_ART`/`HEAD_ART` for the elf woman; then the owner judges them in
+  battle, and if they hold, `CLAUDE.md`'s conventions change and the ants' other figures and 33f-2's layers go to Gemini.
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,

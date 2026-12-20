@@ -37,9 +37,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **33h is done**: the runs tuned the deadly bands (Professional, half Masterwork) and found two AI deadlocks, fixed;
   **step 33 is done but for 33f-2's art** (the owner paints `art_source/gemini/armor_prompts.md`; the PixelLab layers wait
   for the owner's go-ahead on credits). **Worth a look in play**: a level 5 company still seldom beats Very strong bands;
-  the legendary bandits are the hardest late fight. **Next**: step 34, the fog of war in battle (to design with the owner).
-  **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up. **Step 34
-  is planned**: a fog of war in battle (to design with the owner).
+  the legendary bandits are the hardest late fight. **Next**: step 34, the fog of war in battle: **drafted** in
+  `docs/fog_of_war.md` (2026-12-19), nine questions waiting for the owner's answers; nothing built yet.
+  **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
   and the cutting tool (`tools/cut_weapon_sheet.gd`) are written; **sheet A is painted and in** (2026-12-17): the eleven masterwork
@@ -3587,4 +3587,15 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     shorter, perhaps the night, the woods and the weather shorter too), the tiles out of sight dimmed, enemies there
     hidden (or shown where last seen), and the AI playing by the same rule. A design to settle with the owner first:
     the sight ranges, what is remembered, how hidden enemies are shown, scouts and skills that see farther, and what
-    the AI may know.
+    the AI may know. **Drafted** in `docs/fog_of_war.md` (2026-12-19): sight 7 along the line a shot takes (closed
+    helmets -2, eye traits, Eagle eye, night -3), the ground always known, the tiles out of sight dimmed, enemies there
+    hidden and outlined where last seen, "Spotted!" stopping a move, the AI by the same rule; nine questions for the owner.
+    Its parts, once settled:
+    - **34a.** Sight and the veil: the sight number and its tooltips, the side's sight, the dimmed tiles, hidden enemies
+      (board, turn order as "?"), blows and shots only at seen targets, the Options switch and `--no-fog`;
+    - **34b.** Memory: the outlines where last seen, the quick unseen turns and their log lines, Alt for what is known;
+    - **34c.** Spotted: a move stops when a new enemy comes into sight, for both sides;
+    - **34d.** The AI by the same rule: targets among the seen, the last-seen places, advancing blind, garrisons holding,
+      the beasts' senses;
+    - **34e.** Night: the battle's hour, the darker board, who sees in the dark;
+    - **34f.** Balance runs with the fog: young and late companies, field, forest and lair.

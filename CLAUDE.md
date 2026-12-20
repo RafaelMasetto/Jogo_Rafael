@@ -138,7 +138,9 @@ started, prints the script errors and failed checks, and ends with one line per 
   `addons/nobodywho/` (145 MB, not in git; then `--import`); the model (2.5 GB) downloads from the game's Options. Without
   them the game and the eight suites run as before. Set up on the home PC 2026-12-17.
 - **Gemini**: nothing to set up. The owner paints by hand in Gemini; `tools/gemini_image.ps1` (which would need a
-  `GEMINI_API_KEY`) is not used.
+  `GEMINI_API_KEY`) is not used. A desktop shortcut "Paint queue" opens the paint queue: target `powershell.exe -NoProfile
+  -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "<repo>\tools\paint_queue.ps1"`, start in the repo. Made on the
+  home PC 2026-12-19.
 - **PixelLab** (art): its MCP server has to be connected in that PC's Claude app; the art sources and prompts are
   in `art_source/` and `art_source/pixellab/variants.md`.
 - The work PC has no Python: edit files with the editor tools or PowerShell, not Python scripts.

@@ -50,7 +50,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   new save version): each fighter's sight, the veil over what the company does not see, the hidden enemies (not drawn, a
   hooded ? in the turn order, unnamed in the log), shots only at what the shooter sees, a striker seen; **the AI still
   sees everything** until 34c. **Worth a look in play**: how the veil reads, and whether sight 7 feels right on the
-  bigger board. **Next**: 34b, Spotted! (a move stops when a new enemy comes into sight). **Step 35** (hiding and surprise) waits for its own design.
+  bigger board. **34b is done** (no new save version): Spotted!, a move stops where a new enemy comes into sight, for
+  both sides. **Next**: 34c, the AI by the same rule. **Step 35** (hiding and surprise) waits for its own design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
@@ -352,6 +353,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 34b: Spotted!** (2026-12-19, no new save version). A move stops on the tile where a new enemy comes into its
+  side's sight (`Battle._spot`, in `perform_move` after each step; the first tile they can stand on, for a flyer or
+  someone passing through a friend); the steps not taken keep their AP and fatigue. "Spotted!" floats over the one who
+  saw them; for the company the log names who ("Spotted: two raiders!"). The enemy's moves stop the same way, by its
+  own fighters' views (`enemy_seen_cells`, `sighted_by`), though its choices still know everyone until 34c; a walk to
+  strike that stops short does not strike (as before), and the AI's attack walk counts as interrupted. The glossary's
+  Sight says it.
+  - **Balance** (3 seeds a line): a starting company against Normal 11 of 12 (an undead seed lost), the late company against
+    Deadly 5 of 12 (as in 34a).
+  - Tests: the combat test (each side's sight, Spotted! with nothing new and with an enemy come into sight); the battle
+    input test a real walk down a cleared lane stopping where the enemy comes into sight, its AP kept, the log's line, and
+    no stop for an enemy already in sight. save 59, progression 9114, combat 2388, world 1308, factions 3895, translation
+    13153, contracts 1845, battle input 204 (progression and world count the other session's new checks too).
 - **Step 34a: sight and the veil** (2026-12-19, no new save version: a battle is never saved halfway; `docs/fog_of_war.md`).
   - **Sight** (`Combatant.sight`, `sight_parts`, `GameData.SIGHT_*`): 7 for everyone, a closed helmet -2 (-1 for a
     Masterwork or Named one, `helm_sight`), Farsighted, Keen-eyed and Sharp-eyed +1, Shortsighted -2, the cliff lookout's
@@ -379,7 +393,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - Tests: the combat test's `_test_fog` (33 checks: the sight's numbers and tooltip, what is seen past rocks and trees,
     the Forest-born, the side's sight with an ally, the hidden not drawn, the veil, the log, a striker seen and hidden
     again, a closed helmet stopping a 6-tile shot, the Alt reach); the battle input test the fog in a real battle (the
-    veil, each enemy drawn exactly when seen, the hooded ?, Tab). TESTS- **Step 34-0: the bigger board** (2026-12-19, no new save version; the owner: "let's make the board bigger. Double the
+    veil, each enemy drawn exactly when seen, the hooded ?, Tab). save 59, progression 9038, combat 2384, world 1299,
+    factions 3905, translation 13144, contracts 1845, battle input 197.
+- **Step 34-0: the bigger board** (2026-12-19, no new save version; the owner: "let's make the board bigger. Double the
   current size. Gotta think about late game fights where there's gonna be a lot more fighters in a single battle").
   - `Battle.MAP_W`/`MAP_H` **24 by 16** (was 12 by 8), the owner's pick of three shapes.
   - **The camera**: the board is clipped to its view (`Battle.view_rect`, a `Control` with `clip_contents`) and scaled
@@ -3663,7 +3679,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**34a.** Sight and the veil: the sight number and its tooltips, the side's sight, the dimmed tiles, hidden enemies
       (board, turn order as "?"), shots only at what the shooter sees, a striker seen, the quick unseen turns and their
       log lines, Alt for the seen, a test-only `--no-fog`~~ Done (see *Done*);
-    - **34b.** Spotted: a move stops when a new enemy comes into sight, for both sides;
+    - ~~**34b.** Spotted: a move stops when a new enemy comes into sight, for both sides~~ Done (see *Done*);
     - **34c.** The AI by the same rule: targets among the seen, the last-seen places, advancing blind, garrisons holding,
       the beasts' senses (wolves and boars smell within 3, spiders feel within 4);
     - **34d.** Night: the battle's hour, the darker board, who sees in the dark (the undead; the goblins and the dwarves

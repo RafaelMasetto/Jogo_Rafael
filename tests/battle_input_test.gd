@@ -35,6 +35,7 @@ func _ready() -> void:
 	await _test_bag()
 	await _test_ammo_shot()
 	await _test_throw()
+	await _test_spotted()
 	_test_tooltip_audit()
 	_battle.queue_free()
 	await get_tree().process_frame
@@ -148,6 +149,51 @@ func _test_keys() -> void:
 		_check(acting.picked == plain, "the blow stays picked for the next one")
 	focused.queue_free()
 
+
+## Step 34b: Spotted! A fighter walking down a clear lane toward an enemy out of sight halts on the tile where it comes into
+## sight, keeps the action points of the steps not taken, and the log names it. (The rest of both sides is set aside for
+## the test, and the lane cleared of trees and rocks.)
+func _test_spotted() -> void:
+	var ready := await _wait_for_turn()
+	_check(ready, "spotted: a player's turn comes")
+	if not ready:
+		return
+	var b := _battle
+	var mover := b.current
+	var foe: BattleUnit = null
+	for u in b.units:
+		if u.team != mover.team and not u.data.is_object():
+			foe = u
+			break
+	if foe == null or mover.team != GameData.TEAM_PLAYER:
+		return
+	var kept := b.units.duplicate()
+	b.units = [mover, foe]
+	var x := 12
+	for y in b.grid.height:
+		b.grid.blocked.erase(Vector2i(x, y))
+		b.grid.obstacles.erase(Vector2i(x, y))
+	var s := b.sight_of(mover)
+	_place(mover, Vector2i(x, 1))
+	_place(foe, Vector2i(x, 1 + s + 2))
+	b.revealed.clear()  # seen striking earlier in the battle: not for this test
+	b.refresh_fog()
+	_check(not b.shown(foe), "spotted: the enemy starts out of sight (%d tiles off, sight %d)" % [s + 2, s])
+	mover.ap = mover.data.max_ap
+	mover.fatigue = 0
+	mover.free_steps = 0
+	var ap := mover.ap
+	var path: Array = [Vector2i(x, 2), Vector2i(x, 3), Vector2i(x, 4), Vector2i(x, 5)]
+	await b.perform_move(mover, path)
+	_check(mover.cell == Vector2i(x, 3), "spotted: the move stops on the tile where the enemy comes into sight (%s)" % mover.cell)
+	_check(mover.ap == ap - 2 * b.step_ap(mover), "spotted: the steps not taken keep their AP (%d of %d)" % [mover.ap, ap])
+	_check(b.shown(foe) and foe.visible, "spotted: the enemy is now seen")
+	_check(b.hud._log.get_parsed_text().contains("Spotted:"), "spotted: the log names who was spotted")
+	# Walking on toward an enemy already in sight: no stop.
+	await b.perform_move(mover, [Vector2i(x, 4)])
+	_check(mover.cell == Vector2i(x, 4), "spotted: an enemy already in sight stops nobody")
+	b.units = kept
+	b.refresh_fog()
 
 ## Step 34a: in a real battle the fog is on: the veil over what the company does not see, every enemy drawn exactly when
 ## the company sees them (or saw them strike), the turn order's portraits hooded for the hidden.

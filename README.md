@@ -1525,7 +1525,13 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   - **A shot needs the shooter's own sight of the target**: a bow shoots no farther than its archer sees (a closed
     helmet's 5 tiles cut a bow's 6). For both sides.
   - **An enemy who strikes is seen** ("... is seen as they strike"), until the end of their next turn.
-  - In 34a the AI still knows where everyone is; 34c makes it play by the same rule.
+  - **Spotted!** (step 34b): a move **stops on the tile where a new enemy comes into its side's sight** (the first tile
+    it can stand on, for a flyer or someone passing through a friend); the steps not taken keep their action points.
+    "Spotted!" floats over the one who saw them, and for the company the log names who ("Spotted: two raiders!"). The
+    enemy's moves stop the same way, by what its own fighters see (`Battle.sighted_by`, `enemy_seen_cells`). A walk to
+    strike that stops short does not strike.
+  - In 34a and 34b the AI still knows where everyone is for its choices; 34c makes it play by the same rule.
+
 #### Zone of control
 
 - Anyone with a melee weapon "pins" the tiles next to them (**amber** border on the blue tiles).
@@ -1923,7 +1929,8 @@ tests/combat_test.tscn        automated test of line of sight, the fog of war (3
                               Cleave the helm, the branches)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the camera (34-0: the wheel, a right drag, a right click, the follow, Z) and the fog in a
-                              real battle (34a: the veil, the hidden not drawn, the hooded ? in the turn order),
+                              real battle (34a: the veil, the hidden not drawn, the hooded ? in the turn order; 34b: a
+                              walk stopped where an enemy comes into sight, its AP kept, the log's Spotted),
                               the Bag action and its window (step 23h-1: armor greyed, a swap's AP and fatigue, Esc),
                               a real shot spending an arrow and the side panel's count (23h-2), real throws emptying
                               the hand, the spare from the bag and the weapons given back (23h-3),

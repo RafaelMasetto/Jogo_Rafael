@@ -624,6 +624,9 @@ var fog := true
 var _views := {}
 ## What the company's side (the company and its allies) sees: Vector2i -> true.
 var seen_cells := {}
+## Step 34b: what the enemy's side truly sees (its fighters' views), for the Spotted! stop; the AI still knows everyone
+## until 34c.
+var enemy_seen_cells := {}
 ## Enemies seen as they struck: unit -> "this" (struck in its own turn) or "next" (seen until the end of its next turn).
 var revealed := {}
 ## The trees and rocks by tile, darkened under the veil.
@@ -722,9 +725,10 @@ func refresh_fog() -> void:
 			grid.set_veil({}, false)
 		return
 	seen_cells = {}
+	enemy_seen_cells = {}
 	for u in units:
-		if u.team == GameData.TEAM_PLAYER and u.is_alive() and not u.data.is_object():
-			seen_cells.merge(view_of(u))
+		if u.is_alive() and not u.data.is_object():
+			(seen_cells if u.team == GameData.TEAM_PLAYER else enemy_seen_cells).merge(view_of(u))
 	var changed := false
 	for u in units:
 		var show := shown(u)
@@ -752,6 +756,24 @@ func _fog_signature() -> Array:
 		key.append(u.team)
 		key.append(sight_of(u) if u.team == GameData.TEAM_PLAYER else 0)
 	return key
+
+
+## Step 34b: the enemies of "team" its side's fighters see now (by their views, not by who struck).
+func sighted_by(team: int) -> Array:
+	var cells := seen_cells if team == GameData.TEAM_PLAYER else enemy_seen_cells
+	return units.filter(func(o): return o.team != team and o.is_alive() and not o.data.is_object() and cells.has(o.cell))
+
+
+## Step 34b: Spotted! A step that brings enemies into its side's sight who were not in it: the log names them (for the
+## company's side), "Spotted!" floats over the one who saw them; true if any.
+func _spot(unit: BattleUnit, before: Array) -> bool:
+	var fresh := sighted_by(unit.team).filter(func(o): return not before.has(o))
+	if fresh.is_empty():
+		return false
+	_float_text(unit, tr("Spotted!"), Color(1.0, 0.86, 0.45), 26.0)
+	if unit.team == GameData.TEAM_PLAYER and hud != null:
+		hud.log_message("[color=#e0b060]%s[/color]" % tr("Spotted: %s!") % ", ".join(fresh.map(func(o): return _name_bb(o))))
+	return true
 
 
 ## Each frame: whatever moved anyone (pushes and pulls too) brings the fog up to date.
@@ -3620,7 +3642,12 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 		await unit.take_off()
 	var unseen := not shown(unit)  # step 34a
 	var stopped := false
+	var spotted := false  # step 34b: a new enemy came into sight: the move stops at the first tile they can stand on
+	refresh_fog()
+	var sighted := sighted_by(unit.team) if fog else []
 	for step in path:
+		if spotted and can_land(unit, unit.cell):
+			break
 		var next_cell: Vector2i = step
 		var there := unit_at(next_cell)
 		if not can_pay_step(unit) or (not flying and there != null and not can_pass_through(unit, there)):
@@ -3649,6 +3676,9 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 		_pay_step(unit)
 		await unit.move_along([next_cell], grid, flying)
 		refresh_fog()  # step 34a: the step may bring someone into sight, or out of it
+		if fog and _spot(unit, sighted):
+			spotted = true  # step 34b: Spotted! (the steps not taken keep their AP)
+			sighted = sighted_by(unit.team)
 		if not stopped:
 			for e in spearwall_threats(unit, from_cell, unit.cell):
 				if not unit.is_alive() or not units.has(e):
@@ -5178,7 +5208,7 @@ func _shoot_arrow(from: BattleUnit, to: BattleUnit) -> void:
 ## Text that rises and fades over the unit. "drop" lowers the starting point
 ## (so it doesn't overlap the damage number).
 func _float_text(target: BattleUnit, text: String, color: Color, drop := 0.0) -> void:
-	if not shown(target):
+	if not shown(target) or effects == null:
 		return  # step 34a: nothing floats over someone out of sight
 	var l := Label.new()
 	l.text = text

@@ -15217,3 +15217,13 @@ msgid "The company sees what any of its fighters sees; the rest of the field is 
 msgstr "A companhia vê o que qualquer um dos seus combatentes vê; o resto do campo fica escurecido e os inimigos ali, escondidos. Um disparo precisa que o próprio atirador veja o alvo: um arco não atira mais longe do que seu arqueiro enxerga. Um inimigo que ataca fica visível até o fim do seu próximo turno."
 msgid "%d sight"
 msgstr "%d de visão"
+
+#: step 34b (Spotted!)
+msgid "Spotted!"
+msgstr "Avistado!"
+
+msgid "Spotted: %s!"
+msgstr "À vista: %s!"
+
+msgid "Spotted!: a move stops on the tile where a new enemy comes into sight; the steps not taken keep their action points. The enemy's moves stop the same way."
+msgstr "Avistado!: um movimento para na casa onde um novo inimigo entra no campo de visão; os passos não dados guardam seus pontos de ação. Os movimentos do inimigo param do mesmo jeito."

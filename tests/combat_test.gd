@@ -119,6 +119,11 @@ func _add_unit(b: Battle, kit_id: String, team: int, cell: Vector2i) -> BattleUn
 	return u
 
 
+func _place_at(b: Battle, u: BattleUnit, cell: Vector2i) -> void:
+	u.cell = cell
+	u.position = b.grid.cell_to_world(cell)
+
+
 static func _sorted(cells: Array) -> Array:
 	var copy := cells.duplicate()
 	copy.sort_custom(func(a, b): return a.x < b.x or (a.x == b.x and a.y < b.y))
@@ -226,6 +231,18 @@ func _test_fog() -> void:
 	b.refresh_fog()
 	var reach := b.enemy_reach_cells(GameData.TEAM_PLAYER)
 	_check(reach.is_empty() and not b.shown(far) and not b.shown(behind), "and not of the hidden (%d tiles)" % reach.size())
+	# Step 34b: each side's own sight, and Spotted! (a step bringing new enemies into it).
+	b.refresh_fog()
+	var seen_by_us := b.sighted_by(GameData.TEAM_PLAYER)
+	_check(not seen_by_us.has(far) and not seen_by_us.has(behind), "spotted: the company's side's sight leaves out the hidden")
+	var seen_by_them := b.sighted_by(GameData.TEAM_ENEMY)
+	_check(seen_by_them.all(func(o): return o.team == GameData.TEAM_PLAYER) and b.enemy_seen_cells.has(far.cell),
+		"spotted: the enemy's side has a sight of its own, from its fighters' tiles")
+	var before := b.sighted_by(GameData.TEAM_PLAYER)
+	_check(not b._spot(us, before), "spotted: nothing new in sight, no stop")
+	_place_at(b, far, Vector2i(3, 11))
+	b.refresh_fog()
+	_check(b._spot(us, before), "spotted: an enemy come into sight stops the move")
 
 # ------------------------------------------------------------------ line of sight
 

@@ -7,4 +7,5 @@ mode: a new chat for each picture, Helium, thinking on High
 
 armor_prompts.md
 supply_icons_prompts.md
+cleaver_flail_polearm_icons_prompts.md
 figures_12_elf_female.md

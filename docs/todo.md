@@ -22,6 +22,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
   "Show files" and a drag).
+- **A picture for every skill (the owner, 2026-12-19)**: until now a skill without an action showed its branch's emblem with
+  its tier (I to VIII); the owner wants one each. 249 skills, on 16 Gemini sheets (`art_source/gemini/skill_pictures_1_prompts.md`,
+  `_2_`, `_3_`: sheets 1 to 16, 4x4, the last 3x3; in the paint queue after sheet F, sheets 2 to 16 waiting for sheet 1,
+  the style test). No code: a skill's own picture already wins (`SkillIcons.skill_icon`). **Next**: the owner paints sheet 1;
+  Claude cuts it (the command under each sheet) and the owner judges it in the skill tree before the other fifteen.
 - **Planned with the owner (2026-12-18): step 33**, weapon grades and warbands by step (at the end of this list): five
   grades (Common, Quality, Professional, Masterwork, Named), a path through them for every weapon type, one hand and two,
   cleavers and flails their own types, thrown weapons on three; then armor of every kind, shields and accessories the same

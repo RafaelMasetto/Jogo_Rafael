@@ -11,4 +11,5 @@ supply_icons_prompts.md
 cleaver_flail_polearm_icons_prompts.md
 skill_pictures_1_prompts.md
 skill_pictures_2_prompts.md
+skill_pictures_3_prompts.md
 figures_12_elf_female.md

@@ -1829,6 +1829,10 @@ tools/import_figure_actions.gd  bakes a paper-doll set's Gemini action sheets (b
                               mannequin pilot's pictures (pilot-*) by colour and writes their strips to DIR, to compare
 tools/cut_still_layer.gd      cuts a paper-doll layer Gemini painted over a set's still mannequin onto the set's canvas,
                               fitted to its idle, walk and hit (the figures pilot, 2026-12-20; see *Figures*)
+tools/gear_layers.gd          step 33f-2's gear layers from Gemini, seven peoples a picture: make (the mannequin and
+                              dressed sheets), prompts (gear_layers_prompts.md from gear_layers/pieces.md), cut [ID...]
+tools/still_layer.gd          the cutting both share: the stretch checked by the greens, each art pixel read from the
+                              middle of its block, the layer fitted to the idle, walk and hit
 tools/make_mannequin.gd       turns a 12-frame bare sheet into a flat green mannequin sheet (actions_mannequin.png); from
                               the elf woman's sheet 4 on every layer is painted over it, and the bake cuts any picture
                               painted over the mannequin (it sees the green) by colour instead of by its difference
@@ -2168,6 +2172,15 @@ are not lost:
 ```
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_still_layer.gd -- art_source/gemini/pilot/elf_female_top-chainmail.jpeg art_source/gemini/pilot/elf_female_still_mannequin.png elf_female top-chainmail
 ```
+
+**The gear's layers** (step 33f-2, 2026-12-20) are painted seven peoples a picture: one piece worn by the six men (the
+skeleton and the draugr too, for what the dead wear) on `art_source/gemini/gear_layers/mannequins_men.png` (or
+`_men_dead`), then by the six women, the men's picture attached so the piece is the same on everyone
+(`art_source/gemini/gear_layers_prompts.md`, written by `tools/gear_layers.gd -- prompts` from `gear_layers/pieces.md`:
+edit the descriptions there). `tools/gear_layers.gd -- cut ID` cuts each painted picture into the layer of every people
+still without art for the piece, fitted, and writes a `_check.png` beside it (`gear_layers/cut.json` keeps who was cut, so
+a repainted picture cuts them again). **A helmet's own layer** is `head-<item>` (`head-sallet`); without one, it wears its
+look's (`head-helmet`), as before.
 
 To check how every set looks in several outfits, with the hands marked:
 

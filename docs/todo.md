@@ -19,8 +19,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   code**: `tools/cut_beast_sheet.gd` to learn the two 6x4 sheets (12 frames a clip, half the time a frame in
   `tools/import_beast_animations.gd`) and the ant's look wired in (`tools/import_beasts.gd`). **Settled (the owner,
   2026-12-20): figures and gear come from Gemini now**, PixelLab only for the map's tiles and pieces (`CLAUDE.md`,
-  *Figures, gear and animations from Gemini*). **Next art prompts to write**: the ants' other figures (the rust-red
-  worker, the soldier, the queen) and 33f-2's paper-doll layers, for Gemini.
+  *Figures, gear and animations from Gemini*). **The ant's two 12-frame sheets are painted** (2026-12-20,
+  `beasts/ant_gold_a.jpeg`, `_b.jpeg`), not looked at or cut yet: the cutter's 12-frame layout comes next in code.
+  **33f-2's layers are written** (2026-12-20, `art_source/gemini/gear_layers_prompts.md`, second in the paint queue): 60
+  pieces in 120 pictures, seven peoples a picture (the owner's choice), cut by `tools/gear_layers.gd -- cut ID`. **The
+  first piece painted is the test** of seven a picture: if its figures come out blurred or off the grid, rewrite with
+  fewer. Still to write: the ants' other figures (the rust-red worker, the soldier, the queen).
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -388,6 +392,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33f-2 (part): the gear layers' Gemini prompts** (2026-12-20, no new save version). New `tools/gear_layers.gd`:
+  `make` writes the peoples' mannequin sheets (16:9, 210x118 art pixels six times: the six men, the six men with the
+  skeleton and the draugr, the six women) and the same peoples dressed, for the style; `prompts` writes
+  `art_source/gemini/gear_layers_prompts.md` (second in the paint queue) from `gear_layers/pieces.md`, a description for
+  each of the 60 pieces still without art, the women's picture attaching the men's; `cut` cuts each painted picture into
+  the missing peoples' layers, fitted, with a check picture. The cutting is shared with `tools/cut_still_layer.gd` in
+  `tools/still_layer.gd` (cuts the pilot's chainmail byte for byte as before); a made-up painting of the men's sheet,
+  stretched to 1344x756 and saved as JPEG, cut back with no pixel wrong. A helmet now looks for its own layer
+  (`head-<item>`) before its look's. Tests: the progression test checks the helmet lookup, the layer names, the sheets
+  (16:9, every people inside and apart) and that every piece without art has its description.
 - **Step 34e: the balance runs with the fog** (2026-12-20, no new save version), **and so all of step 34**. `tools\balance_runs.ps1`
   gained `-Terrain` (`--battle-terrain`; on lair ground the garrison holds), `-Hour` (`--battle-hour`) and `-NoFog`, so the same
   seeds can be fought with and without the fog. 3 seeds a line; wins with the fog against without:
@@ -3772,8 +3786,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
         Gemini action layers where a piece changes the outline. **The Gemini prompts are written** (2026-12-19,
         `art_source/gemini/armor_prompts.md`): sheet A the 15 accessories (a row per kind, Common to Named), B the 5
         gloves, C the bucklers and round shields, D the heaters and tower shields, with their cut commands. **Painted, cut
-        and in the game** (2026-12-19, see *Done*). Left: the paper-doll layers, as Gemini prompts over each set's still
-        mannequin (the list: `tools/paperdoll_sheet.gd -- --missing`);
+        and in the game** (2026-12-19, see *Done*). Left: the paper-doll layers: **the Gemini prompts are written**
+        (2026-12-20, `art_source/gemini/gear_layers_prompts.md`, 60 pieces in 120 pictures, `tools/gear_layers.gd`), to
+        paint and cut; then the gloves on the figures (no hands layer is drawn yet: code, then their prompts);
     - ~~**33g.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
       carry and wear), the random gear upgrade taken out, the orcs' bows and archers taken out (old saves: their bows map
       to a thrown weapon or are sold), the late gear on the late steps' fighters. **Drafted** in `docs/warbands_by_step.md`

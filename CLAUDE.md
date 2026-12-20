@@ -111,11 +111,14 @@ started, prints the script errors and failed checks, and ends with one line per 
     walk, run, attack, two flinches and a death, `art_source/gemini/beast_sprites_prompts.md`), cut by
     `tools/cut_beast_sheet.gd`, which learns the 12-frame layout with the ant. Gemini also paints **variations** (new
     looks of a beast) from a kept sheet.
-  - **Paper-doll gear**: each piece's still layer is painted over the set's still mannequin (`tools/make_mannequin.gd` on
-    `art_source/gemini/figures/refs/<set>_bare.png`), "the same picture with only X added", with one of the set's own
-    pictures attached for the style; `tools/cut_still_layer.gd` cuts it onto the set's canvas as `top-<item>`,
-    `bottoms-`, `shoes-` or `head-<look>` and fits it to the idle, walk and hit. Then the piece goes on the set's action
-    sheets (below); until it does, those clips keep its recoloured stand-in.
+  - **Paper-doll gear**: each piece's still layer is painted over the peoples' mannequins, **seven peoples a picture**
+    (the owner, 2026-12-20): one piece worn by the six men (with the skeleton and the draugr when they wear it), then by
+    the six women with the men's picture attached, so it looks the same on everyone; the same peoples in their own
+    clothes are attached for the style. `tools/gear_layers.gd` makes the sheets, writes the prompts from
+    `art_source/gemini/gear_layers/pieces.md` (a new piece gets its description there) and cuts each picture into
+    `top-<item>`, `bottoms-`, `shoes-` or `head-<item>`, fitted to the idle, walk and hit. One figure alone is cut by
+    `tools/cut_still_layer.gd` (the pilot's way). Then the piece goes on the set's action sheets (below); until it
+    does, those clips keep its recoloured stand-in.
   - **People's bodies**: the sets made keep PixelLab's bare body and its idle, walk and hit. A new people's bare body,
     and its idle, walk and hit, are Gemini's too (not tried yet: begin with a pilot, as the gear's).
   - **Attacks and deaths** (step 25), a layer at a time: the set's bare actions sheet, then "the same sheet with only X

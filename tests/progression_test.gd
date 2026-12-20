@@ -830,8 +830,17 @@ func _test_icons_and_missing_art() -> void:
 			_check(pic != null and pic.get_width() == SkillIcons.SIZE, "the action %s has its own %d px icon" % [id, SkillIcons.SIZE])
 		elif pic != null:  # the 17f sheet, once the owner has painted it (art_source/gemini/action_icons_prompts.md)
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
-	_check(SkillIcons.skill_icon("keep_at_bay") == SkillIcons.picture("spears") and SkillIcons.skill_mark("keep_at_bay") == 5,
-		"a skill without its own icon shows its branch's, marked V for tier 5")
+	# The owner, 2026-12-19: a picture for every skill (art_source/gemini/skill_pictures_*_prompts.md, 16 sheets).
+	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null)
+	_check(no_own.is_empty(), "every skill has its own picture (missing: %s)" % ", ".join(no_own))
+	var bad_size: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) != null and SkillIcons.picture(s).get_width() != SkillIcons.SIZE)
+	_check(bad_size.is_empty(), "every skill's picture is %d px (not: %s)" % [SkillIcons.SIZE, ", ".join(bad_size)])
+	_check(SkillIcons.skill_icon("keep_at_bay") == SkillIcons.picture("keep_at_bay") and SkillIcons.skill_mark("keep_at_bay") == 0,
+		"Keep at bay shows its own picture, with no tier numeral")
+	for b in ["cleavers", "flails", "polearms"]:  # sheet F (cleaver_flail_polearm_icons_prompts.md)
+		_check(SkillIcons.branch_picture(b) == SkillIcons.picture(b) and SkillIcons.picture(b) != null, "the branch %s has its own emblem (sheet F)" % b)
+	for id in ["strike", "open_the_wound", "hack_away", "whirl", "pull_down", "cleave_the_helm"]:
+		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (sheet F)" % id)
 	_check(SkillIcons.skill_icon("war_cry") == SkillIcons.picture("war_cry") and SkillIcons.skill_mark("war_cry") == 0,
 		"War cry, a skill with its own icon, shows it unmarked")
 	_check(SkillIcons.picture("no_such_branch") == null and SkillIcons.icon_rect(null, 24).custom_minimum_size == Vector2(24, 24),
@@ -1327,6 +1336,37 @@ func _test_art() -> void:
 		"an elf woman in the painted chainmail and helmet still swings the painted maul")
 	elf_woman.set_gear("chest", "gambeson")
 	elf_woman.set_gear("head", "")
+	# Step 33f-2 (2026-12-20): the gear's layers painted in Gemini, seven peoples a picture (tools/gear_layers.gd). A helmet
+	# looks for its own layer before its look's; the sheets hold every people apart; every piece still without art has its
+	# description, so the prompts cover it.
+	_check(Paperdoll.set_layers("elf_female", "", "head", "kettle_hat") == [["head-helmet", ""]],
+		"a helmet with no layer of its own wears its look's (the elf woman's kettle hat is her iron helmet)")
+	var gear := load("res://tools/gear_layers.gd")
+	_check(gear.layer_name("sallet") == "head-sallet" and gear.layer_name("mail_chausses") == "bottoms-mail-chausses",
+		"a piece's layer is named as the paper doll looks for it, a helmet by its own id")
+	var sheet_size: Vector2i = gear.get_script_constant_map()["SHEET"]
+	_check(sheet_size.x * 9 == sheet_size.y * 16 or abs(float(sheet_size.x) / sheet_size.y - 16.0 / 9.0) < 0.01,
+		"the gear sheets are 16:9, as Gemini paints them")
+	for sheet in ["men", "men_dead", "women"]:
+		var places: Dictionary = gear.layout(sheet)
+		var boxes: Array = []
+		var inside := true
+		for set_id in places:
+			var body := (Paperdoll._layer(set_id, "bare", "") as Image).get_used_rect()
+			var box := Rect2i(body.position + Vector2i(places[set_id]), body.size)
+			inside = inside and Rect2i(Vector2i.ZERO, sheet_size).encloses(box)
+			for other in boxes:
+				inside = inside and not (other as Rect2i).grow(2).intersects(box)
+			boxes.append(box)
+		_check(inside, "the %s sheet holds every people inside it, apart from each other" % sheet)
+	_check(gear.sheets_for(["dwarf_male", "elf_female"]) == ["men", "women"] and gear.sheets_for(["skeleton", "orc_female"]) == ["men_dead", "women"],
+		"a piece is painted on the men's sheet (with the dead when they wear it) and the women's")
+	var described: Dictionary = gear.pieces()
+	var undescribed: Array = []
+	for id in Paperdoll.missing_layers():
+		if not described.has(id):
+			undescribed.append(id)
+	_check(undescribed.is_empty(), "every piece still without art has its description for the Gemini prompts (%s)" % [undescribed])
 	var sheet_c: Array = (load("res://tools/import_figure_actions.gd").get_script_constant_map()["SHEETS"] as Dictionary)["c"]
 	_check(sheet_c.has("attack_thrust_two") and sheet_c.has("attack_thrust_over") and sheet_c.size() == 5,
 		"sheet C's rows hold both spear thrusts")

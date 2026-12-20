@@ -7,6 +7,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
+- **The peoples' bodies at their right sizes: a pilot** (2026-12-20, the owner: dwarves and goblins far too big and
+  thick, orcs thin and weak-looking). PixelLab drew every people at about 42-47 art pixels tall and the battle shows them
+  at one scale. Targets: human 46, elf 47, dwarf about 36 (as broad), goblin about 33 (wiry), orc about 54 (half again a
+  human's bulk). **The pilot's prompts are written** (`art_source/gemini/bodies_prompts.md`, first in the paint queue after
+  the figures pilot): the goblin man and the orc man, each one 6x4 sheet of the basics (idle 6, walk 12, hit 6) in
+  Gemini, bare. **Next once painted**: a tool to cut a basics sheet (cells from the white, shrunk to the height, on the
+  canvas by the feet; the orc may need a bigger canvas) and a look at them beside the human and the old bodies; if they
+  hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
+  painted caught up on a sheet of the three peoples. The gear painting goes on meanwhile.
 - **Figures from Gemini, no PixelLab: a pilot** (2026-12-19, the owner asked whether Gemini can make the character models
   instead of waiting on PixelLab's limits; `art_source/gemini/gemini_figures_pilot_prompts.md`, first in the paint queue).
   **Painted** (2026-12-19, first tries, judged in the file's *Painted so far*): the gold ant as a 6x5 sheet with no
@@ -401,6 +410,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: the body pilot's prompts** (2026-12-20, no new save version). `art_source/gemini/bodies_prompts.md`: the goblin
+  man and the orc man redrawn at their right proportions, each a 6x4 sheet of idle, walk and hit, bare, with the people as
+  they are now and the human man attached (`bodies/refs/`). Tests: none needed (no game file changed).
 - **Step 33f-2 (part): the scale coat requeued, a texture rule for every gear prompt** (2026-12-20, no new save
   version). The owner: repaint the scale coat (both sheets came as mail). Its description now draws the scales as stepped
   rows of rounded tiles, never a checker, and the shared text of every gear prompt says how mail, scales, plate, leather

@@ -15,7 +15,11 @@
 # A picture is done once a file of its name exists (.png, .jpg, .jpeg or .webp, or a numbered try _2, _3...); it waits
 # while one of its attachments does not exist yet (the mannequin Claude makes, an earlier sheet).
 #
-# Filing: a new picture in Downloads goes to the picture on show, named by what it really is (PNG, JPEG, WebP). A second
+# Painting several at once: Copy prompt starts the text with the picture's name (Gemini is asked to write it as its reply's
+# first line) and puts the picture on the "In Gemini now" list. A download goes to the only picture on that list; with
+# several, a window shows the download and asks which picture it is; with none, it goes to the picture on show.
+#
+# Filing: a new picture in Downloads goes to the picture chosen as above, named by what it really is (PNG, JPEG, WebP). A second
 # try of a hand-written sheet is numbered (sheet_a_2); a figure sheet is replaced (the bake reads one file), the old one
 # kept in art_source/gemini/_replaced/ (not in git).
 
@@ -132,6 +136,19 @@ function Get-PaintItems([string]$RootDir) {
     return $items
 }
 
+function Get-ShortName($Item) {
+    # The picture's name as the owner sees it and Gemini is asked to repeat: armor/sheet_a, elf_female/12/swords/head-hood.
+    return (($Item.Target -replace '^art_source/gemini/', '') -replace '^figures/', '') -replace '\.\w+$', ''
+}
+
+function Get-CopyText($Item) {
+    # The text copied for Gemini: the picture's name first, so the chat and its reply carry it, then the prompt.
+    $name = Get-ShortName $Item
+    $head = "Picture name: $name`n`n(The name above is only for keeping track of this chat: write it, alone, as the very " +
+        'first line of your reply. Never draw it, or any other text, in the picture.)'
+    return (($head + "`n`n" + $Item.Prompt) -replace "`n", "`r`n")
+}
+
 function Find-Picture([string]$RootDir, [string]$RelPath) {
     # The file saved for this name: any image extension, else the latest numbered try. $null if none.
     $full = Join-Path $RootDir $RelPath
@@ -243,6 +260,9 @@ function Invoke-SelfTest {
     Check ($items[0].Grid -eq '6x4' -and $items[2].Grid -eq '6x2') 'figure grids from the heading'
     Check ($items[3].Prompt -eq "A wide 5:3 picture.`n`nDark icons, firelight.`n`nFifteen amulets.") "style and prefix: $($items[3].Prompt)"
     Check ($items[3].Note -eq 'ask for 5:3' -and $items[3].Grid -eq '5x3' -and $items[3].Tries -eq 'number') 'marker fields'
+    Check ((Get-ShortName $items[1]) -eq 'elf/12/sw/head-hood' -and (Get-ShortName $items[3]) -eq 'icons/sheet_a') 'short names'
+    $ct = Get-CopyText $items[3]
+    Check ($ct.StartsWith("Picture name: icons/sheet_a`r`n") -and $ct.EndsWith("Fifteen amulets.")) 'the copied text starts with the name'
     Check ((Get-ItemState $tmp $items[0]).State -eq 'ready') 'bare sheet ready'
     Check ((Get-ItemState $tmp $items[1]).State -eq 'waiting') 'hood waits for the bare sheet'
     Check ((Get-ItemState $tmp $items[4]).State -eq 'waiting') 'sheet B waits for sheet A'
@@ -323,6 +343,7 @@ $script:lastFiled = $null
 $script:seen = @{}
 $script:pending = @{}
 $script:startTime = Get-Date
+$script:inGemini = New-Object System.Collections.Generic.List[string]   # keys of the pictures whose prompt was copied
 
 function Update-Queue {
     $script:items = @(Get-PaintItems $Root)
@@ -335,12 +356,14 @@ function Find-Same($it) {
     $m = @($script:items | Where-Object { $_.Target -eq $it.Target -and $_.Line -eq $it.Line })
     if ($m.Count) { return $m[0] } else { return $null }
 }
+function Get-Key($it) { return $it.Target + '|' + $it.Line }
+function Find-ByKey([string]$key) { return @($script:items | Where-Object { (Get-Key $_) -eq $key })[0] }
 function Get-State($it) { return $script:states[$it.Target + '|' + $it.Line] }
 function Get-Ready { return @($script:items | Where-Object { (Get-State $_).State -eq 'ready' }) }
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'Paint queue'
-$form.Size = New-Object System.Drawing.Size(560, 790)
+$form.Size = New-Object System.Drawing.Size(880, 790)
 $form.TopMost = $true
 $form.Font = New-Object System.Drawing.Font('Segoe UI', 9)
 
@@ -388,7 +411,18 @@ $btnGrid = New-Button 'Show the grid' 380 570 155
 $btnOpenPic = New-Button 'Open the picture' 380 606 155
 $btnUndo = New-Button 'Undo the filing' 380 642 155
 $lblStatus = New-Object System.Windows.Forms.Label
-$lblStatus.SetBounds(10, 716, 530, 18); $lblStatus.ForeColor = [System.Drawing.Color]::DimGray
+$lblStatus.SetBounds(10, 716, 840, 18); $lblStatus.ForeColor = [System.Drawing.Color]::DimGray
+
+# In Gemini now: every picture whose prompt was copied. A download goes to it when it is the only one; with several,
+# the queue asks which one the picture is.
+$lblGem = New-Object System.Windows.Forms.Label
+$lblGem.SetBounds(555, 8, 300, 36)
+$lblGem.Text = "In Gemini now (prompt copied). A download is asked about when there are several here."
+$lstGem = New-Object System.Windows.Forms.ListBox
+$lstGem.SetBounds(555, 48, 300, 344); $lstGem.HorizontalScrollbar = $true
+$btnGemShow = New-Button 'Show it' 555 400 145
+$btnGemDone = New-Button 'Finished with it' 710 400 145
+$form.Controls.AddRange(@($lblGem, $lstGem))
 
 $form.Controls.AddRange(@($lblCount, $lblMode, $lblTitle, $lblTarget, $lblAttach, $lblNote, $txtPrompt, $chkWatch, $chkTop, $lblFiled, $pic, $lblStatus))
 
@@ -421,6 +455,45 @@ function Show-Item($it) {
     if ($s.State -eq 'waiting') { $notes += 'Waits for: ' + (($s.Missing | ForEach-Object { Split-Path -Leaf $_ }) -join ', ') }
     $lblNote.Text = $notes -join '  '
     $txtPrompt.Text = $it.Prompt -replace "`n", "`r`n"
+    Update-GemList
+}
+
+function Update-GemList {
+    $lstGem.Items.Clear()
+    foreach ($k in @($script:inGemini)) {
+        $it = Find-ByKey $k
+        if ($null -eq $it) { [void]$script:inGemini.Remove($k); continue }
+        $mark = if ((Get-State $it).State -eq 'done') { '   (filed)' } else { '' }
+        [void]$lstGem.Items.Add((Get-ShortName $it) + $mark)
+    }
+}
+
+function Select-Picture([string]$file, $candidates) {
+    # Asks which picture a download is: the download shown large, a button for each picture in Gemini now.
+    $dlg = New-Object System.Windows.Forms.Form
+    $dlg.Text = 'Which picture is this? (the name is the first line of Gemini''s reply and the chat''s title)'
+    $dlg.Size = New-Object System.Drawing.Size(1180, 640); $dlg.TopMost = $true; $dlg.StartPosition = 'CenterScreen'
+    $pb = New-Object System.Windows.Forms.PictureBox
+    $pb.SetBounds(10, 10, 800, 580); $pb.SizeMode = 'Zoom'; $pb.BorderStyle = 'FixedSingle'
+    $pb.Image = Load-Image $file
+    $dlg.Controls.Add($pb)
+    $script:chosen = $null
+    $y = 10
+    foreach ($c in $candidates) {
+        $b = New-Object System.Windows.Forms.Button
+        $b.SetBounds(820, $y, 335, 52); $b.TextAlign = 'MiddleLeft'
+        $b.Text = (Get-ShortName $c) + "`n" + $c.Heading
+        $b.Tag = $c
+        $b.Add_Click({ param($sender, $e) $script:chosen = $sender.Tag; $dlg.Close() })
+        $dlg.Controls.Add($b)
+        $y += 58
+    }
+    $none = New-Object System.Windows.Forms.Button
+    $none.SetBounds(820, $y + 10, 335, 40); $none.Text = 'None of these: leave it in Downloads'
+    $none.Add_Click({ $script:chosen = $null; $dlg.Close() })
+    $dlg.Controls.Add($none)
+    [void]$dlg.ShowDialog($form)
+    return $script:chosen
 }
 
 function Show-Next {
@@ -439,7 +512,13 @@ function Move-InReady([int]$step) {
 
 $btnPrompt.Add_Click({
     # The text in a variable first: inside a method's brackets the comma of -replace would split it into two arguments.
-    if ($script:current) { $text = $script:current.Prompt -replace "`n", "`r`n"; [System.Windows.Forms.Clipboard]::SetText($text); $lblStatus.Text = 'Prompt copied: paste it in Gemini (Ctrl+V).' }
+    if (-not $script:current) { return }
+    $text = Get-CopyText $script:current
+    [System.Windows.Forms.Clipboard]::SetText($text)
+    $k = Get-Key $script:current
+    if (-not $script:inGemini.Contains($k)) { $script:inGemini.Add($k) }
+    Update-GemList
+    $lblStatus.Text = 'Prompt copied, its name first (' + (Get-ShortName $script:current) + '): paste it in Gemini (Ctrl+V).'
 })
 $btnFiles.Add_Click({
     if (-not $script:current) { return }
@@ -464,6 +543,9 @@ $btnSource.Add_Click({
     if ($script:current) { Start-Process notepad.exe (Join-Path $Root ('art_source/gemini/' + $script:current.Source)) }
 })
 $btnSkip.Add_Click({ Move-InReady 1 })
+$btnGemShow.Add_Click({ $i = $lstGem.SelectedIndex; if ($i -ge 0 -and $i -lt $script:inGemini.Count) { $it = Find-ByKey $script:inGemini[$i]; if ($it) { Show-Item $it } } })
+$lstGem.Add_DoubleClick({ $i = $lstGem.SelectedIndex; if ($i -ge 0 -and $i -lt $script:inGemini.Count) { $it = Find-ByKey $script:inGemini[$i]; if ($it) { Show-Item $it } } })
+$btnGemDone.Add_Click({ $i = $lstGem.SelectedIndex; if ($i -ge 0 -and $i -lt $script:inGemini.Count) { $script:inGemini.RemoveAt($i); Update-GemList } })
 $btnBack.Add_Click({ Move-InReady -1 })
 $btnRefresh.Add_Click({ $keep = $script:current; Update-Queue; $same = Find-Same $keep; if ($same) { Show-Item $same } else { Show-Next } })
 
@@ -563,10 +645,17 @@ $timer.Add_Tick({
         $prev = $script:pending[$f.FullName]
         if ($null -eq $prev -or $prev -ne $f.Length -or $f.Length -eq 0) { $script:pending[$f.FullName] = $f.Length; continue }
         $script:pending.Remove($f.FullName)
-        if (-not $script:current) { $script:seen[$f.FullName] = $true; $lblStatus.Text = 'A new download, but no picture is on show: ' + $f.Name; continue }
         if (-not (Get-ImageExt $f.FullName)) { $script:seen[$f.FullName] = $true; $lblStatus.Text = 'Not a picture, left in Downloads: ' + $f.Name; continue }
+        $cands = @($script:inGemini | ForEach-Object { Find-ByKey $_ } | Where-Object { $_ })
+        if ($cands.Count -gt 1) {
+            $timer.Stop()
+            try { $item = Select-Picture $f.FullName $cands } finally { $timer.Start() }
+            if ($null -eq $item) { $script:seen[$f.FullName] = $true; $lblStatus.Text = 'Left in Downloads: ' + $f.Name; continue }
+        }
+        elseif ($cands.Count -eq 1) { $item = $cands[0] }
+        elseif ($script:current) { $item = $script:current }
+        else { $script:seen[$f.FullName] = $true; $lblStatus.Text = 'A new download, but no picture is on show: ' + $f.Name; continue }
         try {
-            $item = $script:current
             $script:lastFiled = Save-Picture $Root $item $f.FullName
             $script:seen[$f.FullName] = $true
             $script:filedItem = $item
@@ -576,7 +665,8 @@ $timer.Add_Tick({
             Update-Queue
             $same = Find-Same $item
             if ($same) { Show-Item $same }
-            $lblStatus.Text = 'Filed. Good? Next >.  Not good? Ask Gemini again and download: it is filed as a redo.'
+            Update-GemList
+            $lblStatus.Text = 'Filed as ' + (Get-ShortName $item) + '. Not good? Ask Gemini again and download: it is filed as a redo. Finished with it? Take it off the list.'
             [System.Media.SystemSounds]::Asterisk.Play()
         }
         catch { $lblStatus.Text = 'Could not file ' + $f.Name + ' yet, trying again: ' + $_.Exception.Message }

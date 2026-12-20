@@ -22,6 +22,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
   "Show files" and a drag).
+- **The maul's next sheets are written (2026-12-20)** for the owner to paint (`figures_12_elf_female.md`, from the generator):
+  on sheets 9a and 9b a weapon layer for each of the eight other two-handed maces (mallet, great hammer, knight's maul,
+  Anvil-Song, the four orc mauls; their refs in `art_source/gemini/figures/refs/<id>.png`, ten times their pictures), and
+  a new tall sheet 9c, `maul_nerve/` (break their nerve: a rising blow from below, then the maul held looming over him),
+  with every maul on it. **When they are baked (Claude)**: `Paperdoll._action_frames` should try the layer named for the
+  weapon's `"picture"` before its `"art"` and `CLIP_WEAPON`, so each maul swings its own; 9c's bare sheet is laid out by
+  `make_tall_sheet.gd` and gets its mannequin, as 9a's.
 - **A picture for every skill (the owner, 2026-12-19)**: until now a skill without an action showed its branch's emblem with
   its tier (I to VIII); the owner wants one each. 249 skills, on 16 Gemini sheets (`art_source/gemini/skill_pictures_1_prompts.md`,
   `_2_`, `_3_`: sheets 1 to 16, 4x4, the last 3x3; in the paint queue after sheet F, sheets 2 to 16 waiting for sheet 1,

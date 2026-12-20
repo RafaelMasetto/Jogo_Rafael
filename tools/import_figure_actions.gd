@@ -51,7 +51,7 @@ const SHEETS_12 := {
 	"greataxe_strike": ["greataxe_strike"], "greataxe_roundhouse": ["greataxe_roundhouse"],
 	"greataxe_kindling": ["greataxe_kindling"],
 	"maces": ["mace_bash", "mace_daze"], "maces2": ["mace_nerve", ""],
-	"flail": ["flail_bash", "flail_daze"], "maul_bash": ["maul_bash"], "maul_daze": ["maul_daze"],
+	"flail": ["flail_bash", "flail_daze"], "maul_bash": ["maul_bash"], "maul_daze": ["maul_daze"], "maul_nerve": ["maul_nerve"],
 	"daggers": ["dagger_stab", "dagger_gap"], "daggers2": ["dagger_kindness", "sickle_stab"],
 	"spear_thrust": ["spear_thrust"], "spear_thrust_two": ["spear_thrust_two"], "spear_brace": ["spear_brace"],
 	"spear_sweep": ["spear_sweep"], "spear_stake": ["spear_stake"], "spear_stake_two": ["spear_stake_two"],
@@ -67,7 +67,7 @@ const SIDE_12 := 32
 ## A 12-frame clip's frame time: half a 6-frame clip's, so a move lasts the same; heavier moves and stances slower.
 const TIME_12 := 0.035
 const TIME_12_BY_CLIP := {"greatsword_slash": 0.045, "greatsword_headsman": 0.05, "greataxe_strike": 0.045,
-	"greataxe_roundhouse": 0.05, "maul_bash": 0.05, "maul_daze": 0.05, "die": 0.05, "bow_shoot": 0.04, "bow_rain": 0.045,
+	"greataxe_roundhouse": 0.05, "maul_bash": 0.05, "maul_daze": 0.05, "maul_nerve": 0.05, "die": 0.05, "bow_shoot": 0.04, "bow_rain": 0.045,
 	"crossbow_shoot": 0.04, "crossbow_reload": 0.05, "sword_parry": 0.045, "greatsword_parry": 0.045, "shield_wall": 0.045,
 	"spear_brace": 0.045}
 ## The 12-frame stances: their last frames looped while the stance lasts.

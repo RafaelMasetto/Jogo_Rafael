@@ -85,7 +85,8 @@ plain blow, so every fighter has her 12 frames; **phase 2** the actions.
 | 9 | `maces/` | mace **bash** | **ring the helm** | club, hammer, flanged mace, spiked club | yes | 1 |
 | 10 | `maces2/` | **break their nerve** | (free) | same | yes | 2 |
 | 11 | `flail/` | flail **bash** (the ball circles once) | flail **ring the helm** | flail | yes | 1 (2 for the second clip) |
-| 12 | `maul_bash/`, `maul_daze/` (tall) | maul **bash** (straight down, all the weight) | maul **ring the helm** | maul (new picture) | no | 1 |
+| 12 | `maul_bash/`, `maul_daze/` (tall) | maul **bash** (straight down, all the weight) | maul **ring the helm** | every maul (2026-12-19: each of the nine two-handed maces its own layer) | no | 1 |
+| 12c | `maul_nerve/` (tall) | maul **break their nerve** (a rising blow from below, then held looming over him) | (none: one move) | every maul | no | 2 |
 | 13 | `daggers/` | dagger **stab** | **find the gap** | dagger, shiv | yes | 1 |
 | 14 | `daggers2/` | **last kindness** (kneeling, down onto the fallen) | sickle **stab** (a hooking slash) | dagger, shiv; sickle | yes | 1 (the sickle), 2 |
 | 15 | `spear_thrust/`, `spear_thrust_two/` (tall, guide) | **thrust**, one hand, overhand over a shield | **thrust**, two hands, like a piston | spear, goblin spear, old spear | yes, rows 1-2 | 1 |

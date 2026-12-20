@@ -1237,8 +1237,8 @@ func _test_art() -> void:
 			continue
 		if not baked_clips.has(Paperdoll.twelve_clip(_armed("" if weapon == "no_weapon" else weapon))):
 			unbaked.append(weapon)
-	_check(unbaked.is_empty() and sheets_12.size() == 35 and baked_clips.has("die"),
-		"every weapon's 12-frame clip has a sheet to be painted on (35 sheets, the death too) %s" % str(unbaked))
+	_check(unbaked.is_empty() and sheets_12.size() == 36 and baked_clips.has("die"),
+		"every weapon's 12-frame clip has a sheet to be painted on (36 sheets, the death too, the maul's break their nerve 2026-12-19) %s" % str(unbaked))
 	# The big weapons' sheets hold one clip each, in tall cells (2026-12-18), their folder named for it.
 	var one_clip := []
 	for folder in sheets_12:
@@ -1246,7 +1246,7 @@ func _test_art() -> void:
 			one_clip.append(folder)
 			if sheets_12[folder][0] != folder:
 				one_clip.append("(misnamed)")
-	_check(one_clip.size() == 17 and one_clip.has("greatsword_slash") and one_clip.has("maul_bash") and one_clip.has("pole_hook")
+	_check(one_clip.size() == 18 and one_clip.has("greatsword_slash") and one_clip.has("maul_bash") and one_clip.has("maul_nerve") and one_clip.has("pole_hook")
 		and not one_clip.has("(misnamed)"), "the greatswords, great axes, mauls, spears and polearms paint one move a sheet %s" % str(one_clip))
 	# A clip painted with room above (its "above") is stacked that much higher, into the frame's margin.
 	var frame := Image.create(10 + Paperdoll.MARGIN * 2, 10 + Paperdoll.MARGIN * 2, false, Image.FORMAT_RGBA8)

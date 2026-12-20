@@ -364,7 +364,7 @@ function Get-Ready { return @($script:items | Where-Object { (Get-State $_).Stat
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'Paint queue'
 $form.Size = New-Object System.Drawing.Size(880, 790)
-$form.TopMost = $true
+$form.TopMost = $false  # a normal window, so Alt+Tab works (the owner, 2026-12-19); "Always on top" sets it
 $form.Font = New-Object System.Drawing.Font('Segoe UI', 9)
 
 $lblCount = New-Object System.Windows.Forms.Label
@@ -399,7 +399,7 @@ $btnRefresh = New-Button 'Refresh' 355 436 90
 $chkWatch = New-Object System.Windows.Forms.CheckBox
 $chkWatch.Text = 'File new downloads here'; $chkWatch.Checked = $true; $chkWatch.SetBounds(10, 472, 200, 22)
 $chkTop = New-Object System.Windows.Forms.CheckBox
-$chkTop.Text = 'Always on top'; $chkTop.Checked = $true; $chkTop.SetBounds(215, 472, 130, 22)
+$chkTop.Text = 'Always on top'; $chkTop.Checked = $false; $chkTop.SetBounds(215, 472, 130, 22)
 $chkTop.Add_CheckedChanged({ $form.TopMost = $chkTop.Checked })
 
 $lblFiled = New-Object System.Windows.Forms.Label

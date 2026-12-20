@@ -7,6 +7,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
+- **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
+  reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
+  paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
+  "Show files" and a drag).
 - **Planned with the owner (2026-12-18): step 33**, weapon grades and warbands by step (at the end of this list): five
   grades (Common, Quality, Professional, Masterwork, Named), a path through them for every weapon type, one hand and two,
   cleavers and flails their own types, thrown weapons on three; then armor of every kind, shields and accessories the same

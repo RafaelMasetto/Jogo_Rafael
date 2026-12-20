@@ -21,7 +21,7 @@ of herbs.
 
 ## How to paint each sheet
 
-1. A new Gemini chat (Hydrogen, thinking on High). Ask for a **square (1:1)** picture for sheets A and B, **wide (2:1)**
+1. A new Gemini chat (Helium, thinking on High); or the paint queue (`tools\paint_queue.ps1`), which copies each sheet's text and files and files the picture. Ask for a **square (1:1)** picture for sheets A and B, **wide (2:1)**
    for sheet C.
 2. Attach **`art_source/gemini/action_icons/sheet_b.jpeg`** and **`art_source/gemini/action_icons/sheet_e.jpeg`** (the
    style to copy). For sheets B and C, attach your kept **sheet A** too and say *"in exactly the same style as the
@@ -36,6 +36,7 @@ edges."* One icon wrong: ask for that cell again by its number (left to right, t
 
 ## The shared style (the start of every sheet's text)
 
+<!-- paint-style: shared style -->
 > A sheet of icons for a grim, low-fantasy mercenary game, arranged as an exact grid of equal square cells separated by
 > thin near-black lines. Each cell holds one object, centred, with a margin all round, on a plain very dark charcoal
 > background. Painted style: bold, simple silhouettes that read at a small size, a dark outline around each object,
@@ -48,6 +49,7 @@ edges."* One icon wrong: ask for that cell again by its number (left to right, t
 
 ## Sheet A: food (3x3, 9 icons)
 
+<!-- paint: art_source/gemini/supply_icons/sheet_a.png | attach: art_source/gemini/action_icons/sheet_b.jpeg; art_source/gemini/action_icons/sheet_e.jpeg | prefix: Create an image, square 1:1. | grid: 3x3 -->
 > [the shared style above]
 >
 > An exact 3x3 grid. The 9 icons, left to right, top to bottom:
@@ -93,6 +95,7 @@ edges."* One icon wrong: ask for that cell again by its number (left to right, t
 
 ## Sheet B: tools and medicine (4x2, 8 icons)
 
+<!-- paint: art_source/gemini/supply_icons/sheet_b.png | attach: art_source/gemini/action_icons/sheet_b.jpeg; art_source/gemini/action_icons/sheet_e.jpeg; art_source/gemini/supply_icons/sheet_a.png | prefix: Create an image, square 1:1, in exactly the same style as the attached sheets. | grid: 4x2 -->
 > [the shared style above]
 >
 > An exact grid of 4 columns and 2 rows of equal square cells. The top row is tools, the bottom row medicine. The 8
@@ -133,6 +136,7 @@ edges."* One icon wrong: ask for that cell again by its number (left to right, t
 
 ## Sheet C: the beasts of burden (2x1, 2 icons, wide picture)
 
+<!-- paint: art_source/gemini/supply_icons/sheet_c.png | attach: art_source/gemini/action_icons/sheet_b.jpeg; art_source/gemini/action_icons/sheet_e.jpeg; art_source/gemini/supply_icons/sheet_a.png | prefix: Create an image, wide 2:1, in exactly the same style as the attached sheets. | grid: 2x1 -->
 > [the shared style above]
 >
 > An exact grid of 2 equal square cells side by side, on a wide 2:1 picture. Each beast is seen from the side, standing,

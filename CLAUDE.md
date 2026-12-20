@@ -78,9 +78,19 @@ started, prints the script errors and failed checks, and ends with one line per 
   Claude in Chrome spent too much of the Claude limits; this way Claude works on other systems while the owner paints).
   **Claude does not paint through Claude in Chrome** any more, unless the owner asks for a given batch. The prompt file
   says, for each picture: its file name, the pictures to attach (an earlier sheet as the style, a reference), and the
-  text to paste, ready as it is (the owner's Gemini: Hydrogen, thinking on High). Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
+  text to paste, ready as it is (the owner's Gemini: Helium, thinking on High). Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
   wires them into the game. Don't paint these with PixelLab or through `tools/gemini_image.ps1`. PixelLab stays
   for the pixel art: figures, paper-doll gear, animations, map pieces and tiles.
+- **The paint queue** (the owner, 2026-12-19: make the hand painting quicker, never at the cost of quality): the owner
+  paints from `tools\paint_queue.ps1`, a window that shows the next picture, copies its prompt and attachments, and files
+  each download under its name. **Every new prompt file must work in it**: name the file in
+  `art_source/gemini/paint_queue.txt` (in painting order; take it out once its last picture is in), and above each
+  picture's blockquote put `<!-- paint: art_source/gemini/<folder>/<name>.png | attach: <path>; <path> | prefix: Create
+  an image, 16:9. | grid: 5x3 -->` (paths from the repository's root; `prefix` is anything the owner would otherwise
+  type, the size first; `note` a word to the owner), and `<!-- paint-style: NAME -->` above a shared style's blockquote
+  so "[the NAME above]" is filled in. The figure files written by `figures_12_prompts.ps1` need no markers. Check with
+  `tools\paint_queue.ps1 -List` and `-Show NAME`. Never fake or skip a painted layer to save pictures (the owner turned
+  down hair copied by code: Gemini's hair moves with each frame).
 - **Weapons from Gemini** (the owner, 2026-12-17): the pictures the figures hold and the market shows (one upright picture
   per weapon) are painted in Gemini by the owner, sheets of a dozen on chroma green, from
   `art_source/gemini/weapons_prompts.md`, and cut by `tools/cut_weapon_sheet.gd`; no more PixelLab weapon objects.

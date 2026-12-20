@@ -1,0 +1,10 @@
+# The paint queue's list (tools/paint_queue.ps1): the prompt files whose pictures are still to paint, in painting order.
+# A picture already saved is skipped by itself, so a file can stay here until its last picture is in; take it out then.
+# Figure files (figures_12_*.md) are read as they are; any other file needs a <!-- paint: ... --> marker above each
+# picture's prompt (the format is at the top of tools/paint_queue.ps1).
+
+mode: a new chat for each picture, Helium, thinking on High
+
+armor_prompts.md
+supply_icons_prompts.md
+figures_12_elf_female.md

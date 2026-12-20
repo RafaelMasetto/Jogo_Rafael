@@ -23,7 +23,7 @@ set's sheets are painted. The peoples' own shields and accessories come with the
 
 ## How to paint a sheet
 
-1. A new Gemini chat (Hydrogen, thinking on High).
+1. A new Gemini chat (Helium, thinking on High). Or the paint queue (`tools\paint_queue.ps1`): it copies each sheet's text and files, and files the picture.
 2. **Sheets A and B** (icons): attach **`art_source/gemini/action_icons/sheet_b.jpeg`** and
    **`art_source/gemini/action_icons/sheet_e.jpeg`** (the icon style to copy, as the supply icons do), and for B the
    sheet A you kept too; ask for a **wide 5:3** picture for A, a **wide 5:1** for B. **Sheets C and D** (shields): attach **`art_source/gemini/weapons/sheet_a.jpeg`** (the weapons' style: the
@@ -38,6 +38,7 @@ its number (left to right, top row first).
 
 ## The icon style (the start of sheets A and B)
 
+<!-- paint-style: icon style -->
 > A sheet of item icons for a grim, low-fantasy mercenary game, arranged as an exact grid of equal square cells separated
 > by thin near-black lines. Each cell holds one object, centred, with a margin all round, on a plain very dark charcoal
 > background. Painted style: bold, simple silhouettes that read at 32 pixels, a dark outline around each object, detailed
@@ -54,6 +55,7 @@ The amulets give Resolve, the rings Initiative, the medallions both. Cut to `ass
 the three Pixel Engine icons there; this sheet replaces those three too, so the fifteen look like one set: the owner's
 call once it is cut).
 
+<!-- paint: art_source/gemini/armor/sheet_a.png | attach: art_source/gemini/action_icons/sheet_b.jpeg; art_source/gemini/action_icons/sheet_e.jpeg | prefix: Create an image, wide 5:3. | grid: 5x3 -->
 > [the icon style above]
 >
 > An exact 5x3 grid: row 1 five amulets on cords, row 2 five finger rings, row 3 five medallions on ribbons or chains,
@@ -125,6 +127,7 @@ Cut to `assets/ui/item_icons/<id>.png` (32x32); the game draws its own small glo
 and loads these once `PixelArt.item_texture` reads the hands from that folder (Claude, when it is cut). On the figures,
 the gloves are a PixelLab layer (*PixelLab layers*, below).
 
+<!-- paint: art_source/gemini/armor/sheet_b.png | attach: art_source/gemini/action_icons/sheet_b.jpeg; art_source/gemini/action_icons/sheet_e.jpeg; art_source/gemini/armor/sheet_a.png | prefix: Create an image, wide 5:1, in exactly the same style as the attached sheets. | grid: 5x1 -->
 > [the icon style above]
 >
 > An exact 5x1 grid of five square cells in one row. Five right-hand gloves, each seen from the back of the hand, fingers
@@ -157,6 +160,7 @@ each, **seen straight from the front**, upright, the top at the top. Today they 
 `Paperdoll`: Claude adds that when the sheets are cut). **Sizes in the game** (the human figure 45 px): a buckler 12 px,
 a round shield 20 to 22, a heater 22 to 24, a pavise or tower shield 30 to 32 (`cut_weapon_sheet.gd` heights below).
 
+<!-- paint-style: shield style -->
 > Create an image, 16:9, on a flat pure chroma green background (#00FF00, the same green everywhere): a game sprite
 > sheet of ten medieval shields in crisp pixel art with a dark outline, in exactly the style of the attached weapons
 > sheet (the same chunky pixel art with few colours, the same outline, the same muted, worn, grimdark palette), in two
@@ -168,6 +172,7 @@ a round shield 20 to 22, a heater 22 to 24, a pavise or tower shield 30 to 32 (`
 
 ## Sheet C: bucklers and round shields (2 rows of 5)
 
+<!-- paint: art_source/gemini/armor/sheet_c.png | attach: art_source/gemini/weapons/sheet_a.jpeg -->
 > [the shield style above]
 >
 > Row 1, five **bucklers** (small round fist-shields, as wide as a forearm is long, the smallest shields of the sheet):
@@ -205,6 +210,7 @@ the_sea_kings_board:22:1` (round things: no widening).
 
 ## Sheet D: heaters and tower shields (2 rows of 5)
 
+<!-- paint: art_source/gemini/armor/sheet_d.png | attach: art_source/gemini/weapons/sheet_a.jpeg; art_source/gemini/armor/sheet_c.png | note: sheet C is attached too, for the same style -->
 > [the shield style above]
 >
 > Row 1, five **heater shields** (a knight's shape: a flat top, sides curving down to a point, as tall as a man's

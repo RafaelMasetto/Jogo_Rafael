@@ -16,7 +16,7 @@ they read in a battle, paint sheet B and the faction sheets (written once A is a
 
 ## How to paint a sheet
 
-A new Gemini chat, Hydrogen, thinking on High. Attach `art_source/pixellab/previews/weapons.png` (the PixelLab weapons: the
+A new Gemini chat, Helium, thinking on High. Attach `art_source/pixellab/previews/weapons.png` (the PixelLab weapons: the
 scale of detail, the upright pose, which way each kind faces), and for every sheet after A the sheet A that was kept as well
 (the style). Paste the sheet's prompt as it is.
 

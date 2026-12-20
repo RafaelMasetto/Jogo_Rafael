@@ -87,7 +87,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   dawn and dusk, the board darker. **34e is done, and so all of step 34**: the balance runs with the fog in the forest
   and at lairs, against the same seeds without it, came out about even (no tuning); night battles on the field too.
   **Worth a look in play**: a young company's lair fights run a few rounds longer (the garrison holds its ground).
-  **Next**: step 35, hiding and surprise, to design with the owner. **Step 35** (hiding and surprise) waits for its own design.
+  **Next**: step 35, hiding and surprise, to design with the owner. **Step 36 is drafted** (2026-12-20,
+  `docs/armor_by_weight.md`): the armor branches by the fighter's Load, not the chest's type; questions for the owner. **Step 35** (hiding and surprise) waits for its own design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
@@ -3827,3 +3828,10 @@ enemies, weapons and armor), and an interface of our own (the current one is too
 35. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog): a fighter standing still
     by trees seen only from nearer; a band that ambushes the company starting unseen in cover; a camp caught asleep.
     A design to settle with the owner first.
+36. **Armor branches by weight** (the owner, 2026-12-20, from `docs/armor_research_battle_brothers.md`: in Battle
+    Brothers and Legends the armor perks read the armor's numbers, not a type on the piece; `use the overall idea, but
+    different enough as to be ours`). The Light, Medium and Heavy armor branches would work by the fighter's **Load** (the
+    weight of all five armor slots), in bands, instead of the chest piece's `type`; option B measures the Load against the
+    fighter's own Endurance, so the same armor sits differently on each. **Drafted** in `docs/armor_by_weight.md`
+    (2026-12-20), five questions for the owner; nothing built. Parts once settled: 36a the Load, its bands and tooltips;
+    36b balance runs.

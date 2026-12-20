@@ -1,11 +1,20 @@
-# Step 36: armor branches by weight (draft, 2026-12-20)
+# Step 35: armor branches by weight (draft, 2026-12-20; was drafted as 36, moved ahead of hiding and surprise)
 
 The owner, 2026-12-20, after the research in `docs/armor_research_battle_brothers.md`: Battle Brothers and its Legends mod
 **do not tie an armor perk to a type written on the piece; the perks read the armor's numbers** (its weight, its points).
 Ours ties each armor branch to the `"type"` on the chest piece. This step makes our Light, Medium and Heavy armor
 branches go by **what a fighter carries**, not by a word on one piece.
 
-Drafted from the game as it is. **Nothing is built until the owner settles the questions at the end.**
+Drafted from the game as it is, then answered in part by the owner the same day (*The owner's answers* below).
+**Nothing is built until the open questions at the end are settled.**
+
+## The owner's answers (2026-12-20)
+
+1. Option A or B: **asked how B works** (explained below, with a middle way); still open.
+2. **All five armor slots count**, certainly.
+3. **Soft edges** to start with (a skill fades as the Load leaves its band).
+4. **Load** will do for now.
+5. **Before hiding and surprise**: "much more important". It becomes step 35; hiding and surprise step 36.
 
 ## How it works today
 
@@ -82,18 +91,27 @@ With these edges the kits above fall where they should (a full light kit 8-25, m
 moves between bands by what they put on: plate greaves on a light fighter can make them medium; a light fighter in a
 great helm and mail chausses is medium. The edges are first guesses, for the balance runs to settle.
 
-**Option B, the load on the fighter** (ours alone): the band is the Load **as a share of the fighter's Endurance**
-(their stamina; about 85 to 115 at hire, median 95, growing with levels): Light up to 25%, Medium 26% to 45%, Heavy
-over 45%. With an Endurance of 100 the kits fall as in option A (light kit 8-25%, mail 31-35%, plate 48-59%). But:
-- a thin recruit (Endurance 84) in the duellist's kit (Load 25) is at 30%: medium for them;
-- a broad veteran (Endurance 120) in the coat of plates kit (Load 48) is at 40%: medium for them, and only the
-  knight's plate kit (59, 49%) makes them heavy;
-- as a fighter's Endurance grows with their levels, the same armor sits lighter on them.
-It ties the armor skills to our own fatigue system (Endurance already sets the fatigue pool the armor drains) and makes
-the choice personal: which fighter can carry plate and still be "light enough" for the Light skills, and which needs
-real plate to count as heavy. The cost: the band of a piece can't be read off the piece alone, only off the fighter in
-it (the tooltips must say "for Aldric: 31 of 100, medium").
+**Option B, the Load on the fighter** (ours alone): the band is the Load **as a share of the fighter's Endurance** (the
+stamina that already sets their fatigue pool; about 85 to 115 at hire, median 95, growing with levels and practice):
+Light up to 25%, Medium 26% to 45%, Heavy over 45%. The same kits on three fighters:
 
+| Kit (Load) | A thin recruit, Endurance 84 | An average one, 100 | A broad veteran, 120 |
+|---|---|---|---|
+| Boiled jack kit (16) | 19% light | 16% light | 13% light |
+| Duellist's brigandine kit (25) | 30% medium | 25% light | 21% light |
+| Riveted mail kit (35) | 42% medium | 35% medium | 29% medium |
+| Coat of plates kit (48) | 57% heavy | 48% heavy | 40% medium |
+| Knight's plate kit (59) | 70% heavy | 59% heavy | 49% heavy |
+
+- **The same armor sits differently on each**: a broad veteran keeps the Light skills in a good brigandine; a thin
+  recruit in it is already medium.
+- **As a fighter grows stronger, armor sits lighter on them.** The catch: a very strong veteran (Endurance 140) in the
+  knight's plate kit is at 42%, medium, and loses the Heavy skills in the heaviest armor there is. "Heavy" means heavy
+  *for him*; At home in anything (a Medium skill) would keep his Heavy skills working.
+- **The tooltips must name the fighter**: "Load 35 of Aldric's Endurance 100: 35%, medium", as a piece alone can no
+  longer say its band.
+- **A middle way**: Endurance moves the edges only halfway: share = Load / ((Endurance + 100) / 2). The veteran with 140
+  in the knight's plate kit is then at 49%, heavy; the thin recruit (84) in the brigandine kit at 27%, just medium.
 **Everything else that read the chest's type reads the band**: the edge's double wear on heavy armor (a Heavy band
 target), the unused `heavy_damage` / `light_damage` keys.
 
@@ -112,27 +130,39 @@ it), no longer as the rule.
 **What it does not change**: no save change (the Load is worked out from what is worn); the armor's numbers stay; the
 skills keep their effects.
 
-## The other ways (for the owner to choose)
+## Soft edges (the owner's answer 3)
 
-- **Body and helmet only** (as Battle Brothers and Legends): fewer pieces to think about, but our legs, feet and hands
-  would weigh on the fatigue pool and count for nothing else. Bands would then be about 0-14, 15-22, 23 and up.
-- **Soft edges instead of bands**: each skill fades as the Load leaves its band, no cliff at one point. Closer to how
-  both games' perks behave, so less our own, and each armor skill then needs its own curve and a tooltip showing how much of it works now
-  ("+5 Defense at Load 25 or less: +3 at 28"). Could come later, for a few skills only.
+Each armor skill is at **full strength inside its band** and **fades over the next 10 points outside it** (10 of Load
+in option A, 10 points of share in B), to nothing:
+
+- Light skills: full up to 25, fading to nothing at 35.
+- Medium skills: full from 26 to 42 (45% in B), fading to nothing 10 below and 10 above.
+- Heavy skills: full from 43 (over 45% in B), fading to nothing 10 below.
+
+A skill with a number fades with it, rounded: Slip aside's +5 Defense is +4 at 27, +2 at 31, nothing at 35; Iron hide's
+15% more armor points is 9% at 39. Its tooltip says how much works now and why ("+4 of 5: Load 27, light up to 25").
+
+**A skill with no number** (Thin air's roll again, Rooted's "nothing pushes them", The mail takes it, A step aside...)
+cannot be partly on. Two ways, for the owner:
+- **as a chance**: at 60% strength it works 60% of the times it would (one roll each time); or
+- **only at full strength**: inside the band it works, outside it does not (a hard edge for these alone).
+
+## Other ways, not taken (for the record)
+
+- **Body and helmet only** (as Battle Brothers and Legends): not taken, the owner wants all five slots.
+- **Hard bands**: not taken to start with; soft edges first.
 - **The heavy side by armor points left** (Battle Forged): a Heavy skill weakening as the armor is chewed down. Several
-  of ours already read the armor left (Iron hide, The last plate); the band rule could stay for the rest.
+  of ours already read the armor left (Iron hide, The last plate); it could come later for a few skills.
 
 ## Parts, once settled
 
-- **36a.** The Load and its bands, the armor branches by band, the edge's wear by band, the Load on the Company screen,
-  the side panel and the tooltips, the skill texts, the glossary; tests.
-- **36b.** Balance runs (young and late companies): the bands' edges tuned.
+- **35a.** The Load and its bands (A or B), the soft edges, the armor branches by band, the edge's wear by band, the
+  Load on the Company screen, the side panel and the tooltips, the skill texts, the glossary; tests.
+- **35b.** Balance runs (young and late companies): the edges and the fade tuned.
 
-## Questions for the owner
+## Open questions for the owner
 
-1. **Option A or B**: the bands by the Load itself (A: light up to 25, medium 26-42, heavy 43 and up), or by the Load as
-   a share of the fighter's Endurance (B: up to 25%, 26-45%, over 45%), so the same armor sits differently on each?
-2. **What counts in the Load**: all five armor slots (proposed, and ours), or body and helmet only?
-3. **Hard bands** (a skill works or not), or **soft edges** that fade?
-4. **The name**: "Load" (or "Weight", "Burden")?
-5. **When**: before step 35 (hiding and surprise, not designed yet), or after it?
+1. **Option A, B, or B's middle way**: the bands by the Load itself, by the Load as a share of the fighter's Endurance,
+   or with Endurance moving the edges halfway?
+2. **The skills with no number**: fading as a chance, or working only at full strength?
+3. **The fade's width**: 10 points outside the band, to tune by the balance runs?

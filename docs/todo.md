@@ -95,8 +95,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **Worth a look in play**: a young company's lair fights run a few rounds longer (the garrison holds its ground).
   **Next: step 35, the armor branches by the fighter's Load** (the owner, 2026-12-20: before hiding and surprise, "much
   more important"): drafted in `docs/armor_by_weight.md`, answered in part (all five armor slots, soft edges, the name
-  Load); **open**: option A (the Load itself) or B (the Load against the fighter's Endurance), and how a yes-or-no skill
-  fades. **Step 36** (hiding and surprise, was 35) waits for its own design.
+  Load); **open**: the guard for option B, and how a yes-or-no skill
+  fades. **B chosen** (2026-12-20), with the owner's guard: a fighter must not lose an armor tree by growing stronger;
+  open: which guard (the frame, Endurance at hire, proposed). **Step 36** (hiding and surprise, was 35) waits for its own
+  design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
@@ -3858,9 +3860,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     different enough as to be ours`; before hiding and surprise, `much more important`). The Light, Medium and Heavy armor
     branches would work by the fighter's **Load** (the weight of **all five armor slots**, the owner), with **soft edges**
     (a skill fades as the Load leaves its band), instead of the chest piece's `type`. **Drafted** in
-    `docs/armor_by_weight.md` (2026-12-20); answered: all five slots, soft edges, the name Load, before hiding; **open**:
-    option A (bands by the Load) or B (by the Load as a share of the fighter's Endurance, or halfway), and how a
-    yes-or-no skill fades. Parts once settled: 35a the Load, its bands, the fading and the tooltips; 35b balance runs.
+    `docs/armor_by_weight.md` (2026-12-20); answered: all five slots, soft edges, the name Load, before hiding; option B (the
+    Load as a share of the fighter's Endurance), guarded so no tree is lost by growing stronger; **open**: which guard
+    (the frame: Endurance at hire, proposed), and how a yes-or-no skill fades. Parts once settled: 35a the Load, its bands, the fading and the tooltips; 35b balance runs.
 36. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog; was step 35, moved after
     the armor by weight on 2026-12-20): a fighter standing still by trees seen only from nearer; a band that ambushes the
     company starting unseen in cover; a camp caught asleep. A design to settle with the owner first.

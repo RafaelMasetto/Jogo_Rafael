@@ -10,7 +10,9 @@ Drafted from the game as it is, then answered in part by the owner the same day 
 
 ## The owner's answers (2026-12-20)
 
-1. Option A or B: **asked how B works** (explained below, with a middle way); still open.
+1. Option A or B: asked how B works (explained below), then **B**, with a guard: **a fighter who spent skill points on an
+   armor tree must not lose it by becoming stronger** ("we must watch out"). Three ways to keep that, under *Option B's
+   guard*; one to choose.
 2. **All five armor slots count**, certainly.
 3. **Soft edges** to start with (a skill fades as the Load leaves its band).
 4. **Load** will do for now.
@@ -130,6 +132,24 @@ it), no longer as the rule.
 **What it does not change**: no save change (the Load is worked out from what is worn); the armor's numbers stay; the
 skills keep their effects.
 
+## Option B's guard: no tree lost to growing stronger
+
+As B stands, Endurance only grows (levels, practice), so a fighter who built the Heavy tree in plate would slide to
+medium as they grew, and lose it. Three ways to stop that:
+
+1. **The frame** (proposed): the bands are measured against the fighter's **Endurance at hire**, kept for life (a new
+   save field; an older save takes the Endurance they have as their frame). The thin recruit and the broad one still sit
+   differently in the same armor, which is B's point; growing stronger never moves a band, and pays instead through the
+   bigger fatigue pool. Tooltip: "Load 35 against Aldric's frame of 95: 37%, medium".
+2. **Strength only adds**: the bands by the Endurance they have now, but a band the Load alone would reach (A's edges) is
+   never lost. Nothing is ever lost, but a fighter away from 100 often gets two neighbouring branches at once (a
+   veteran of 140 in the knight's plate: Heavy by the Load, Medium by the share): generous.
+3. **The invested tree holds**: the bands by the Endurance they have now, but the armor tree in which they know the most
+   skills counts as reached whenever the Load alone would reach it. Exactly the owner's guard, but the hardest to put in
+   a tooltip.
+
+The middle way above (Endurance moving the edges halfway) only halves the slide; it does not stop it.
+
 ## Soft edges (the owner's answer 3)
 
 Each armor skill is at **full strength inside its band** and **fades over the next 10 points outside it** (10 of Load
@@ -162,7 +182,6 @@ cannot be partly on. Two ways, for the owner:
 
 ## Open questions for the owner
 
-1. **Option A, B, or B's middle way**: the bands by the Load itself, by the Load as a share of the fighter's Endurance,
-   or with Endurance moving the edges halfway?
+1. **B's guard**: the frame (Endurance at hire, proposed), strength only adds, or the invested tree holds?
 2. **The skills with no number**: fading as a chance, or working only at full strength?
 3. **The fade's width**: 10 points outside the band, to tune by the balance runs?

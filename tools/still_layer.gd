@@ -23,12 +23,21 @@ const GREEN := 2
 
 ## Cuts the layer of one set from the painting and writes it, fitted, under assets/units/paperdoll/<set>/. `origin` is the
 ## canvas point at the mannequin picture's (0, 0); `stretch` the painting's size over the mannequin picture's. With
-## `check_path`, also writes a picture to look at (the bare body with the layer, beside the layer alone). Returns the
-## layer's pixel count (0: nothing found, nothing written).
-static func cut(painted: Image, set_id: String, layer_name: String, origin: Vector2, stretch: Vector2, check_path := "") -> int:
+## `check_path`, also writes a picture to look at (the bare body with the layer, beside the layer alone). `known` carries
+## the fit from one figure of a picture to the next (a picture has one stretch): empty, the full search runs and fills it;
+## filled, only the offset is fine-tuned around it, far quicker. Returns the layer's pixel count (0: nothing found, nothing
+## written).
+static func cut(painted: Image, set_id: String, layer_name: String, origin: Vector2, stretch: Vector2, check_path := "",
+		known := {}) -> int:
 	var set_dir := ProjectSettings.globalize_path(OUT + set_id)
 	var bare := load_image(set_dir.path_join("bare.png"))
-	var fit := register(painted, bare, origin, stretch)
+	var fit: Dictionary
+	if known.has("scale"):
+		fit = register(painted, bare, origin, known["scale"], 0, known["offset"], 4, 1)
+	else:
+		fit = register(painted, bare, origin, stretch)
+		known["scale"] = fit["scale"]
+		known["offset"] = fit["offset"]
 	var layer := Image.create(bare.get_width(), bare.get_height(), false, Image.FORMAT_RGBA8)
 	var pixels := 0
 	for cy in bare.get_height():
@@ -50,7 +59,8 @@ static func cut(painted: Image, set_id: String, layer_name: String, origin: Vect
 
 ## The stretch from the mannequin's pixels to the painting's, checked: the scale and offset (in the painting's pixels) that
 ## put the most of the painting's greens on the bare body and the fewest off it. A small search around Gemini's own stretch.
-static func register(painted: Image, bare: Image, origin: Vector2, stretch: Vector2) -> Dictionary:
+static func register(painted: Image, bare: Image, origin: Vector2, stretch: Vector2, scales := 3, around := Vector2.ZERO,
+		reach := 12, step := 3) -> Dictionary:
 	var inside: Array[Vector2i] = []
 	var outside: Array[Vector2i] = []
 	var near := bare.get_used_rect().grow(3)
@@ -64,13 +74,13 @@ static func register(painted: Image, bare: Image, origin: Vector2, stretch: Vect
 	# Four samples a pixel, near its block's corners, so a block read off-centre scores less: the best fit is the one that
 	# keeps every corner in its block. Ties go to the fit nearest Gemini's own stretch.
 	var corners := [Vector2(-0.35, -0.35), Vector2(0.35, -0.35), Vector2(-0.35, 0.35), Vector2(0.35, 0.35)]
-	for sx in range(-3, 4):
-		for sy in range(-3, 4):
+	for sx in range(-scales, scales + 1):
+		for sy in range(-scales, scales + 1):
 			var scale := stretch * Vector2(1.0 + sx * 0.005, 1.0 + sy * 0.005)
 			var block := scale * ZOOM
-			for ox in range(-12, 13, 3):
-				for oy in range(-12, 13, 3):
-					var fit := {"scale": scale, "offset": Vector2(ox, oy)}
+			for ox in range(-reach, reach + 1, step):
+				for oy in range(-reach, reach + 1, step):
+					var fit := {"scale": scale, "offset": around + Vector2(ox, oy)}
 					var score := 0
 					var covered := 0
 					for p in inside:
@@ -90,7 +100,7 @@ static func register(painted: Image, bare: Image, origin: Vector2, stretch: Vect
 								score -= 2
 					var far := absi(sx) + absi(sy) + (absi(ox) + absi(oy)) / 3.0
 					if score > best["score"] or (score == best["score"] and far < best["far"]):
-						best = {"score": score, "far": far, "scale": scale, "offset": Vector2(ox, oy),
+						best = {"score": score, "far": far, "scale": scale, "offset": around + Vector2(ox, oy),
 							"match": 100 * covered / (inside.size() * corners.size())}
 	return best
 
@@ -143,24 +153,36 @@ static func _class(c: Color) -> int:
 
 
 ## The layer on its idle, walk and hit, fitted frame by frame as tools/import_animations.gd fits PixelLab's layers.
+## Each set's fitter and its frames' warp fields, kept for the run: they are the same for every layer of the set (the
+## field is the slow part of fitting).
+static var _fitters := {}
+
+
 static func _fit_animations(set_id: String, set_dir: String, rest: Image, layer: Image, layer_name: String) -> void:
-	var fit = AnimFit.new(rest)
+	if not _fitters.has(set_id):
+		var fitter = AnimFit.new(rest)
+		var anims := {}
+		for anim in ["idle", "walk", "hit"]:
+			var frames: Array = []
+			var dir := ProjectSettings.globalize_path(ANIM_SOURCE).path_join(set_id).path_join(anim)
+			while true:
+				var f := load_image(dir.path_join("frame_%03d.png" % frames.size()))
+				if f == null:
+					break
+				frames.append(f)
+			if not frames.is_empty():
+				anims[anim] = {"frames": frames, "fields": frames.map(func(f): return fitter.field(f))}
+		_fitters[set_id] = {"fit": fitter, "anims": anims}
+	var fit = _fitters[set_id]["fit"]
 	var clipped := ["bottoms", "shoes"].has(layer_name.get_slice("-", 0))
-	for anim in ["idle", "walk", "hit"]:
-		var frames: Array = []
-		var dir := ProjectSettings.globalize_path(ANIM_SOURCE).path_join(set_id).path_join(anim)
-		while true:
-			var f := load_image(dir.path_join("frame_%03d.png" % frames.size()))
-			if f == null:
-				break
-			frames.append(f)
-		if frames.is_empty():
-			continue
+	for anim in _fitters[set_id]["anims"]:
+		var frames: Array = _fitters[set_id]["anims"][anim]["frames"]
+		var fields: Array = _fitters[set_id]["anims"][anim]["fields"]
 		var moved: Array = []
-		for f in frames:
-			var img: Image = fit.warp(layer, fit.field(f))
+		for i in frames.size():
+			var img: Image = fit.warp(layer, fields[i])
 			if clipped:
-				fit.clip(img, f)
+				fit.clip(img, frames[i])
 			moved.append(img)
 		var size: Vector2i = moved[0].get_size()
 		var strip := Image.create(size.x * moved.size(), size.y, false, Image.FORMAT_RGBA8)

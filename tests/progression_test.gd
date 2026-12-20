@@ -700,13 +700,12 @@ func _test_icons_and_missing_art() -> void:
 		var used := tex.get_image().get_used_rect().size if tex != null else Vector2i.ZERO
 		_check(used.x >= 3 and used.y >= 3, "%s has an icon (%s)" % [id, used])
 	var missing := Paperdoll.missing_layers()
-	var sets := Paperdoll._sets().size()
 	# Group A of the missing gear (2026-12-11): the human man and woman have their own armour, helmets, legs and
 	# feet; the other sets still borrow (art_source/pixellab/variants.md).
 	var group_a := ["leather_armor", "chainmail", "plate_armor", "helmet", "closed_helmet", "leather_leggings", "mail_chausses", "hobnailed_boots"]
 	for id in ["leather_leggings", "mail_chausses", "hobnailed_boots"]:
-		_check(missing.has(id) and missing[id].size() == sets - 2 and not missing[id].has("human_male") and not missing[id].has("human_female"),
-			"%s has its own art on humans and waits for it in the other sets" % id)
+		_check(not missing.get(id, {}).has("human_male") and not missing.get(id, {}).has("human_female"),
+			"%s has its own art on humans (the other sets get theirs from step 33f-2's Gemini sheets)" % id)
 	for id in group_a:
 		var slot := GameData.item_slot(id)
 		var parts := Paperdoll.set_layers("human_female", "", slot, id)
@@ -715,8 +714,11 @@ func _test_icons_and_missing_art() -> void:
 		_check(not missing.has(id) or not missing[id].has("human_male"), "%s is no longer missing on the human man" % id)
 	_check(Paperdoll.set_layers("orc_male", "orc", "chest", "gambeson") == [["top-orc-bone-armor", ""]],
 		"an orc's chosen look (bone armour for any chest piece) is not replaced by a layer of the same name")
-	_check(Paperdoll.set_layers("dwarf_male", "", "chest", "chainmail") == [["top-gambeson", "mail"]],
-		"a set without its own chainmail still borrows the gambeson, recoloured")
+	# (Step 33f-2 paints the free peoples' chainmail one by one: whoever has none yet borrows, whoever has it wears it.)
+	for set_id in ["dwarf_male", "dwarf_female", "elf_male", "winged_male", "winged_female"]:
+		var own := ResourceLoader.exists("res://assets/units/paperdoll/%s/top-chainmail.png" % set_id)
+		_check(Paperdoll.set_layers(set_id, "", "chest", "chainmail") == ([["top-chainmail", ""]] if own else [["top-gambeson", "mail"]]),
+			"the %s wears its own chainmail when it has one, else the gambeson recoloured" % set_id)
 	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
 		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()

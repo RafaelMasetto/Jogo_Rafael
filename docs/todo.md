@@ -22,9 +22,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   *Figures, gear and animations from Gemini*). **The ant's two 12-frame sheets are painted** (2026-12-20,
   `beasts/ant_gold_a.jpeg`, `_b.jpeg`), not looked at or cut yet: the cutter's 12-frame layout comes next in code.
   **33f-2's layers are written** (2026-12-20, `art_source/gemini/gear_layers_prompts.md`, second in the paint queue): 60
-  pieces in 120 pictures, seven peoples a picture (the owner's choice), cut by `tools/gear_layers.gd -- cut ID`. **The
-  first piece painted is the test** of seven a picture: if its figures come out blurred or off the grid, rewrite with
-  fewer. Still to write: the ants' other figures (the rust-red worker, the soldier, the queen).
+  pieces in 120 pictures, seven peoples a picture (the owner's choice), cut by `tools/gear_layers.gd -- cut`. **Seven a
+  picture works** (2026-12-20: on the mannequins' grid, crisp, every people matched 94-100%). **Painted so far: 39
+  pictures; cut and in the game: 52 layers** (the tunic, leather cuirass, ring jerkin and scale coat on everyone who
+  lacked them; the chainmail, boiled jack, coat of plates and old breastplate on the men). **Next**: cut the rest
+  painted (`cut` alone skips what is cut), then on as the owner paints. **To repaint**: the women's scale coat (it came as
+  mail with a row of scales at the hem). Still to write: the ants' other figures (the rust-red worker, the soldier, the
+  queen).
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -394,6 +398,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33f-2 (part): the first gear layers from Gemini in the game** (2026-12-20, no new save version). The owner's
+  first pictures of `gear_layers_prompts.md`, cut by `tools/gear_layers.gd -- cut`: 52 layers (the tunic, leather cuirass,
+  ring jerkin, scale coat, chainmail, boiled jack, coat of plates and old breastplate), each fitted to its people's idle,
+  walk and hit, with a `_check.png` beside each picture. The cut is quicker (a picture's stretch searched once, then
+  only each people's offset; each people's warp fields kept for the run), saves `cut.json` after every picture, and
+  skips a picture already cut (`--again` to force). Tests: the progression test's chainmail and leggings checks now hold
+  as the layers come (whoever has the piece wears it, whoever has not borrows).
 - **Art: the lessons of the skill pictures, and their repair sheet** (2026-12-20, the owner: "fix everything that looks
   weird, it's gonna help improve generation of future stuff"). Sixteen of the 258 new icons were weak; new
   `art_source/gemini/icon_lessons.md` says why and the words that prevent it (headless bodies, parts with nobody in them,

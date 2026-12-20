@@ -2181,7 +2181,8 @@ skeleton and the draugr too, for what the dead wear) on `art_source/gemini/gear_
 (`art_source/gemini/gear_layers_prompts.md`, written by `tools/gear_layers.gd -- prompts` from `gear_layers/pieces.md`:
 edit the descriptions there). `tools/gear_layers.gd -- cut ID` cuts each painted picture into the layer of every people
 still without art for the piece, fitted, and writes a `_check.png` beside it (`gear_layers/cut.json` keeps who was cut, so
-a repainted picture cuts them again). **A helmet's own layer** is `head-<item>` (`head-sallet`); without one, it wears its
+a repainted picture cuts them again); `cut` alone cuts every picture not cut yet (one whose check picture is older than
+it), `--again` every one. **A helmet's own layer** is `head-<item>` (`head-sallet`); without one, it wears its
 look's (`head-helmet`), as before.
 
 To check how every set looks in several outfits, with the hands marked:

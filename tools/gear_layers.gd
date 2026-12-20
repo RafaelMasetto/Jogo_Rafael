@@ -11,7 +11,8 @@ extends SceneTree
 ##   cut [ID ...]   cuts every painted picture (all, or those pieces) into each missing set's layer, named as
 ##             Paperdoll.set_layers looks for it (top-, bottoms-, shoes- or head-<item>), fitted to the idle, walk and hit
 ##             (tools/still_layer.gd), and writes <picture>_check.png; the sets cut are kept in gear_layers/cut.json, so a
-##             repainted picture cuts them again
+##             repainted picture cuts them again; a picture already cut (its check picture newer) is skipped, unless
+##             --again
 ##
 ## Usage (from the project folder), then let Godot import the new pictures (--import):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/gear_layers.gd -- make
@@ -260,6 +261,8 @@ static func _quote(body: String) -> String:
 
 
 func _cut(only: Array) -> void:
+	var again := only.has("--again")
+	only.erase("--again")
 	var missing := Paperdoll.missing_layers()
 	var record := _cut_record()
 	var all := pieces()
@@ -275,9 +278,13 @@ func _cut(only: Array) -> void:
 			var path := _painted("%s_%s" % [id, sheet])
 			if path == "":
 				continue
+			var check_path := path.get_basename() + "_check.png"
+			if not again and FileAccess.file_exists(check_path) and FileAccess.get_modified_time(check_path) >= FileAccess.get_modified_time(path):
+				continue  # cut already, and not painted again since
 			var painted := StillLayer.load_image(path)
 			var stretch := Vector2(painted.get_size()) / Vector2(SHEET * ZOOM)
 			var places := layout(sheet)
+			var known := {}
 			var check := Image.create(SHEET.x, SHEET.y, false, Image.FORMAT_RGBA8)
 			check.fill(Color(0.85, 0.85, 0.82))
 			for set_id in places:
@@ -286,7 +293,7 @@ func _cut(only: Array) -> void:
 				check.blend_rect(bare, Rect2i(Vector2i.ZERO, bare.get_size()), at)
 				if not set_id in sets:
 					continue
-				if StillLayer.cut(painted, set_id, layer_name(id), -Vector2(at), stretch) > 0:
+				if StillLayer.cut(painted, set_id, layer_name(id), -Vector2(at), stretch, "", known) > 0:
 					var layer := StillLayer.load_image(ProjectSettings.globalize_path("%s%s/%s.png" % [StillLayer.OUT, set_id, layer_name(id)]))
 					check.blend_rect(layer, Rect2i(Vector2i.ZERO, layer.get_size()), at)
 					var cut_sets: Array = record.get(id, [])
@@ -297,10 +304,15 @@ func _cut(only: Array) -> void:
 				else:
 					push_warning("%s %s: nothing found on the %s" % [id, sheet, set_id])
 			check.resize(SHEET.x * 4, SHEET.y * 4, Image.INTERPOLATE_NEAREST)
-			check.save_png(path.get_basename() + "_check.png")
+			check.save_png(check_path)
+			_save_record(record)  # after every picture, so a run stopped halfway keeps who was cut
+	_save_record(record)
+	print("%d layers cut" % done)
+
+
+static func _save_record(record: Dictionary) -> void:
 	var file := FileAccess.open(DIR + "cut.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(record, "\t", true) + "\n")
-	print("%d layers cut" % done)
 
 
 ## The sets already cut for each piece (gear_layers/cut.json).

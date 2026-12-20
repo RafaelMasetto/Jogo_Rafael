@@ -309,6 +309,12 @@ if ($List) {
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
+# A mistake in a button's code shows in the status line instead of the big crash dialog.
+[System.Windows.Forms.Application]::SetUnhandledExceptionMode([System.Windows.Forms.UnhandledExceptionMode]::CatchException)
+[System.Windows.Forms.Application]::add_ThreadException({
+    param($sender, $e)
+    if ($lblStatus) { $lblStatus.Text = 'Something went wrong (tell Claude): ' + $e.Exception.Message }
+})
 
 $script:items = @()
 $script:states = @{}
@@ -432,7 +438,8 @@ function Move-InReady([int]$step) {
 }
 
 $btnPrompt.Add_Click({
-    if ($script:current) { [System.Windows.Forms.Clipboard]::SetText($script:current.Prompt -replace "`n", "`r`n"); $lblStatus.Text = 'Prompt copied: paste it in Gemini (Ctrl+V).' }
+    # The text in a variable first: inside a method's brackets the comma of -replace would split it into two arguments.
+    if ($script:current) { $text = $script:current.Prompt -replace "`n", "`r`n"; [System.Windows.Forms.Clipboard]::SetText($text); $lblStatus.Text = 'Prompt copied: paste it in Gemini (Ctrl+V).' }
 })
 $btnFiles.Add_Click({
     if (-not $script:current) { return }
@@ -471,7 +478,8 @@ $btnAll.Add_Click({
         $row = New-Object System.Windows.Forms.ListViewItem($s.State)
         [void]$row.SubItems.Add(($it.Target -replace '^art_source/gemini/', ''))
         [void]$row.SubItems.Add($it.Heading)
-        [void]$row.SubItems.Add((($s.Missing | ForEach-Object { Split-Path -Leaf $_ }) -join ', '))
+        $waits = if ($s.State -eq 'waiting') { ($s.Missing | ForEach-Object { Split-Path -Leaf $_ }) -join ', ' } else { '' }
+        [void]$row.SubItems.Add($waits)
         $row.Tag = $it
         if ($s.State -eq 'ready') { $row.ForeColor = [System.Drawing.Color]::DarkGreen } elseif ($s.State -eq 'done') { $row.ForeColor = [System.Drawing.Color]::Gray }
         [void]$lv.Items.Add($row)

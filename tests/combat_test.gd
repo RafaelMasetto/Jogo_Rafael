@@ -192,7 +192,7 @@ func _test_fog() -> void:
 	_check(b._name_bb(far).contains("someone unseen") and b._name_bb(far).contains(BattleHUD.UNSEEN_MARK) and b._name_bb(near).contains(near.data.display_name),
 		"in the log the hidden have no name")
 	_check(b.tile_tip(Vector2i(3, 14), GameData.TEAM_PLAYER).contains("Out of sight"), "a tile under the veil says so")
-	_check(b.side_sees(GameData.TEAM_ENEMY, us), "the enemy (in 34a) sees everyone")
+	_check(b.side_sees(GameData.TEAM_ENEMY, us) == b.enemy_seen_cells.has(us.cell), "step 34c: the enemy sees by its own fighters' sight")
 	var mate := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 13))
 	b.refresh_fog()
 	_check(b.shown(far), "what an ally sees, the side sees")
@@ -243,6 +243,64 @@ func _test_fog() -> void:
 	_place_at(b, far, Vector2i(3, 11))
 	b.refresh_fog()
 	_check(b._spot(us, before), "spotted: an enemy come into sight stops the move")
+	_test_fog_ai()
+
+
+## Step 34c: the AI by the same rule: it knows only the enemies its side sees (or saw striking) and those it senses, it
+## remembers where it last saw them and goes there (else toward their side), a lair's garrison holds its ground at first.
+func _test_fog_ai() -> void:
+	var b := _make_battle([Vector2i(10, 12)])
+	b.fog = true
+	var us := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(8, 5))
+	var raider := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(18, 5))
+	b.refresh_fog()
+	_check(not b.known_enemies(raider).has(us) and not b.side_sees(GameData.TEAM_ENEMY, us), "ai: an enemy 10 tiles off does not know the company is there")
+	var cells := b.search_cells(raider)
+	_check(not cells.is_empty() and cells.all(func(c): return c.x == BattleGrid.front_column(Battle.MAP_W, true)),
+		"ai: knowing nobody, it heads for the company's side (its front column)")
+	_place_at(b, raider, Vector2i(14, 5))
+	b.refresh_fog()
+	_check(b.known_enemies(raider).has(us) and b.last_seen.get(us) == us.cell, "ai: in sight, known, and remembered where")
+	_place_at(b, raider, Vector2i(18, 5))
+	_place_at(b, us, Vector2i(8, 2))
+	b.refresh_fog()
+	_check(not b.known_enemies(raider).has(us) and b.search_cells(raider) == [Vector2i(8, 5)], "ai: out of sight again, it goes where it last saw them")
+	b.revealed[us] = "next"
+	b.refresh_fog()
+	_check(b.known_enemies(raider).has(us), "ai: a company fighter who strikes is seen by the enemy too")
+	b.revealed.clear()
+	# The beasts' senses.
+	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(11, 5))
+	_check(b.sense_of(wolf) == "smell" and b.sense_of(raider) == "", "ai: wolves smell, raiders do not")
+	_place_at(b, us, Vector2i(9, 5))
+	_place_at(b, wolf, Vector2i(11, 6))
+	b.grid.blocked[Vector2i(10, 6)] = true
+	b.grid.obstacles[Vector2i(10, 6)] = "rock"
+	b.grid.blocked[Vector2i(10, 5)] = true
+	b.refresh_fog()
+	_check(b.senses(wolf, us) and b.known_enemies(wolf).has(us), "ai: a wolf smells the company within 3 tiles, rocks or not")
+	_place_at(b, wolf, Vector2i(14, 9))
+	_check(not b.senses(wolf, us), "ai: and not farther")
+	var spider := _add_unit(b, "giant_spider", GameData.TEAM_ENEMY, Vector2i(11, 7))
+	_check(b.sense_of(spider) == "tremor", "ai: spiders feel")
+	b.round_number = 5
+	_check(not b.senses(spider, us), "ai: a spider does not feel someone standing still")
+	b._moved_at[us] = 5
+	_check(b.senses(spider, us), "ai: it feels them move, within 4 tiles")
+	# A lair's garrison.
+	b.garrison = true
+	b.round_number = 1
+	b.units.erase(wolf)
+	b.units.erase(spider)
+	_place_at(b, us, Vector2i(2, 14))
+	b.refresh_fog()
+	_check(b.sighted_by(GameData.TEAM_ENEMY).is_empty() and b.garrison_holding(raider), "ai: a lair's garrison holds its ground, nobody seen")
+	b.round_number = Battle.GARRISON_HOLD_ROUNDS + 1
+	_check(not b.garrison_holding(raider), "ai: and leaves it after the first rounds")
+	b._garrison_roused = false
+	b.round_number = 1
+	b.reveal(us)
+	_check(not b.garrison_holding(raider), "ai: or when a blow is struck")
 
 # ------------------------------------------------------------------ line of sight
 

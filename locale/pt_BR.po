@@ -15227,3 +15227,12 @@ msgstr "À vista: %s!"
 
 msgid "Spotted!: a move stops on the tile where a new enemy comes into sight; the steps not taken keep their action points. The enemy's moves stop the same way."
 msgstr "Avistado!: um movimento para na casa onde um novo inimigo entra no campo de visão; os passos não dados guardam seus pontos de ação. Os movimentos do inimigo param do mesmo jeito."
+#: step 34c (the AI by the same rule)
+msgid "The garrison leaves its ground."
+msgstr "A guarnição deixa sua posição."
+
+msgid "They cannot see that tile."
+msgstr "Não enxerga essa casa."
+
+msgid "The enemy sees by the same rule and goes where it last saw the company. Wolves and boars smell the company within 3 tiles, through trees and in the dark; spiders feel the steps of anyone who moved within 4. A lair's garrison holds its ground until it sees someone, a blow is struck, or 3 rounds pass."
+msgstr "O inimigo enxerga pela mesma regra e vai aonde viu a companhia pela última vez. Lobos e javalis farejam a companhia a até 3 casas, através das árvores e no escuro; aranhas sentem os passos de quem se moveu a até 4. A guarnição de um covil mantém sua posição até ver alguém, um golpe ser dado ou 3 rodadas passarem."

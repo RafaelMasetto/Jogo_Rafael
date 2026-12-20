@@ -62,7 +62,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   hooded ? in the turn order, unnamed in the log), shots only at what the shooter sees, a striker seen; **the AI still
   sees everything** until 34c. **Worth a look in play**: how the veil reads, and whether sight 7 feels right on the
   bigger board. **34b is done** (no new save version): Spotted!, a move stops where a new enemy comes into sight, for
-  both sides. **Next**: 34c, the AI by the same rule. **Step 35** (hiding and surprise) waits for its own design.
+  both sides. **34c is done** (no new save version): the AI plays fair (it knows only what its side sees or senses,
+  remembers where, heads for the company's side when blind), wolves and boars smell, spiders feel, a lair's garrison
+  holds its ground at first. **Worth a look in play**: whether the blind enemy feels clever or lost, and the garrisons'
+  wait. **Next**: 34d, night. **Step 35** (hiding and surprise) waits for its own design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
@@ -368,6 +371,30 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   first in `paint_queue.txt`: the gold ant's sheet designed by Gemini from its design-sheet line (the boar's sheet attached
   for the layout only), and the elf woman's chainmail and iron helmet as still layers over a still mannequin made from
   `figures/refs/elf_female_bare.png` by `tools/make_mannequin.gd`. Tests: none needed (no game file changed).
+- **Step 34c: the AI by the same rule** (2026-12-19, no new save version). The AI (the enemy, and whoever it plays)
+  chooses only among `Battle.known_enemies`: those its side sees (`side_sees` now by the enemy's own fighters' views too)
+  or saw striking (`reveal` works both ways: a company fighter who strikes is seen by the enemy until the end of their
+  next turn), and those it senses. Every `enemies_of` in `battle_ai.gd` is `known_enemies` now.
+  - **Memory** (`last_seen`): each side remembers where it last saw each of the other's fighters, and forgets it once it
+    sees that tile without them. **Blind**, the AI walks to those places, else toward the company's front column
+    (`search_cells`, in `path_to_approach`).
+  - **The beasts' senses** (`SENSES`, `sense_of` by the beasts' people of the kind, `senses`): wolves and boars smell the
+    company within 3 tiles (`SMELL_RANGE`), through trees and in the dark; spiders feel within 4 (`TREMOR_RANGE`) anyone who
+    moved since their last turn (`_moved_at`). A sense finds someone for the beast's choices; a shot still needs sight.
+  - **A lair's garrison** (a battle on lair ground) **holds its ground** (`garrison_holding`, in `_fight`) until it sees
+    someone, a blow is struck either way (`_rouse`), or `GARRISON_HOLD_ROUNDS` (3) pass; the log says "The garrison leaves
+    its ground."
+  - A Rain of arrows falls only on a tile the shooter sees (the player's aim and tooltip, which list only the known; the
+    AI's chosen tiles); a net is thrown only at an enemy its thrower sees.
+  - The glossary's Sight says how the enemy sees, the senses and the garrison.
+  - **Balance** (3 seeds a line): a starting company against Normal 17 of 18 (wolves and spiders too; an undead seed lost),
+    the late company against Deadly 5 of 12, no stalemate; on the open field the armies meet in two rounds, so the fog
+    changes little there (the balance runs fight on the field only; the forest and lair battles are worth a look in play).
+  - Tests: the combat test's `_test_fog_ai` (an enemy not knowing the company 10 tiles off and heading for its front
+    column, knowing and remembering in sight, going where it last saw them, a striker seen by the enemy, a wolf smelling
+    past rocks within 3 and not farther, a spider feeling only those who moved, a garrison holding and roused by time and
+    by a blow). save 59, progression 9114, combat 2402, world 1318, factions 3900, translation 13162, contracts 1845,
+    battle input 204 (progression and world count the other session's checks too).
 - **Step 34b: Spotted!** (2026-12-19, no new save version). A move stops on the tile where a new enemy comes into its
   side's sight (`Battle._spot`, in `perform_move` after each step; the first tile they can stand on, for a flyer or
   someone passing through a friend); the steps not taken keep their AP and fatigue. "Spotted!" floats over the one who
@@ -3695,8 +3722,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       (board, turn order as "?"), shots only at what the shooter sees, a striker seen, the quick unseen turns and their
       log lines, Alt for the seen, a test-only `--no-fog`~~ Done (see *Done*);
     - ~~**34b.** Spotted: a move stops when a new enemy comes into sight, for both sides~~ Done (see *Done*);
-    - **34c.** The AI by the same rule: targets among the seen, the last-seen places, advancing blind, garrisons holding,
-      the beasts' senses (wolves and boars smell within 3, spiders feel within 4);
+    - ~~**34c.** The AI by the same rule: targets among the seen, the last-seen places, advancing blind, garrisons holding,
+      the beasts' senses (wolves and boars smell within 3, spiders feel within 4)~~ Done (see *Done*);
     - **34d.** Night: the battle's hour, the darker board, who sees in the dark (the undead; the goblins and the dwarves
       to ask);
     - **34e.** Balance runs with the fog: young and late companies, field, forest and lair.

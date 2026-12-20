@@ -1530,7 +1530,14 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
     "Spotted!" floats over the one who saw them, and for the company the log names who ("Spotted: two raiders!"). The
     enemy's moves stop the same way, by what its own fighters see (`Battle.sighted_by`, `enemy_seen_cells`). A walk to
     strike that stops short does not strike.
-  - In 34a and 34b the AI still knows where everyone is for its choices; 34c makes it play by the same rule.
+  - **The AI by the same rule** (step 34c): the enemy (and whoever the AI plays) chooses only among the enemies its side
+    sees, or saw striking (a company fighter who strikes is seen by the enemy too), and those it senses
+    (`Battle.known_enemies`). It remembers where it last saw each (`last_seen`, forgotten once it sees that tile empty) and
+    goes there; knowing nobody, it heads for the company's front column (`search_cells`). **Wolves and boars smell** the
+    company within 3 tiles, through trees and in the dark; **spiders feel** the steps of anyone who moved within 4 (since
+    their last turn); a sense finds someone for the beast's choices, it does not let it shoot (`Battle.SENSES`). **A lair's
+    garrison holds its ground** until it sees someone, a blow is struck, or 3 rounds pass (`GARRISON_HOLD_ROUNDS`; "The
+    garrison leaves its ground."). A Rain of arrows falls only on a tile the shooter sees, a net only at an enemy they see.
 
 #### Zone of control
 

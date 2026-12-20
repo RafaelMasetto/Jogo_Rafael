@@ -337,6 +337,7 @@ func _log_vip() -> void:
 func _build_scene(terrain_kind: String) -> void:
 	_set_trait_place(terrain_kind)
 	fog = not Game.debug_no_fog  # step 34a
+	garrison = terrain_kind == "lair"  # step 34c: a lair's garrison holds its ground at first
 	board_clip = Control.new()
 	board_clip.clip_contents = true
 	board_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE  # the clicks go on to _unhandled_input
@@ -674,12 +675,94 @@ func view_of(u: BattleUnit) -> Dictionary:
 	return cells
 
 
-## Does the side "team" see "u"? Its own always; the company's side what its fighters see and whoever was seen striking;
-## the enemy, in 34a, everyone. Without the fog, everyone everyone.
+## Does the side "team" see "u"? Its own always; the other side's fighters when one of its own sees them, or when they were
+## seen striking (step 34c: the enemy too, no longer everyone). Without the fog, everyone everyone.
 func side_sees(team: int, u: BattleUnit) -> bool:
-	if not fog or u.team == team or team != GameData.TEAM_PLAYER:
+	if not fog or u.team == team:
 		return true
-	return seen_cells.has(u.cell) or revealed.has(u)
+	var cells := seen_cells if team == GameData.TEAM_PLAYER else enemy_seen_cells
+	return cells.has(u.cell) or revealed.has(u)
+
+
+## Step 34c: where each fighter was last seen by the other side (unit -> tile), for the AI to go and look; forgotten once
+## the other side sees that tile and nobody is there.
+var last_seen := {}
+## Step 34c: the round each fighter last moved (the spiders feel it).
+var _moved_at := {}
+## Step 34c: the beasts' senses (docs/fog_of_war.md): wolves and boars smell the company within SMELL_RANGE, through trees
+## and in the dark; spiders feel within TREMOR_RANGE anyone who moved since their last turn. A sense finds where someone is,
+## for the beast's own choices; it does not let it shoot.
+const SMELL_RANGE := 3
+const TREMOR_RANGE := 4
+const SENSES := {"wolves": "smell", "boars": "smell", "spiders": "tremor"}
+## Step 34c: a lair's garrison holds its ground until it sees someone, is struck, or this many rounds pass.
+const GARRISON_HOLD_ROUNDS := 3
+var garrison := false
+var _garrison_roused := false
+
+
+## Step 34c: the sense a fighter has ("smell", "tremor" or ""), by the beasts' people their kind belongs to.
+func sense_of(u: BattleUnit) -> String:
+	for faction in SENSES:
+		var f: Dictionary = GameData.FACTIONS.get(faction, {})
+		if str(f.get("leader", "")) == u.data.kit_id:
+			return str(SENSES[faction])
+		for tier in f.get("tiers", []):
+			for entry in tier:
+				if (entry[0] if entry is Array else entry) == u.data.kit_id:
+					return str(SENSES[faction])
+	return ""
+
+
+## Step 34c: does "u" sense "e" (smell, or the tremor of their steps)?
+func senses(u: BattleUnit, e: BattleUnit) -> bool:
+	match sense_of(u):
+		"smell":
+			return BattleGrid.manhattan(u.cell, e.cell) <= SMELL_RANGE
+		"tremor":
+			return BattleGrid.manhattan(u.cell, e.cell) <= TREMOR_RANGE and int(_moved_at.get(e, -99)) >= round_number - 1
+	return false
+
+
+## Step 34c: the enemies "u" knows of now: those its side sees (or saw striking), and those it senses. What the AI chooses
+## among.
+func known_enemies(u: BattleUnit) -> Array:
+	return enemies_of(u).filter(func(e): return side_sees(u.team, e) or senses(u, e))
+
+
+## Step 34c: where "u" goes when it knows of no enemy: where they were last seen; else toward their side of the field (the
+## enemy knows where the company came from: its front column).
+func search_cells(u: BattleUnit) -> Array:
+	var cells: Array = []
+	for e in enemies_of(u):
+		if last_seen.has(e) and not cells.has(last_seen[e]):
+			cells.append(last_seen[e])
+	if not cells.is_empty():
+		return cells
+	var col := BattleGrid.front_column(MAP_W, u.team != GameData.TEAM_PLAYER)
+	for y in grid.height:
+		if grid.is_walkable(Vector2i(col, y)):
+			cells.append(Vector2i(col, y))
+	return cells
+
+
+## Step 34c: whether a lair's garrison still holds its ground ("u" one of it): nobody seen, nobody struck, the first rounds.
+func garrison_holding(u: BattleUnit) -> bool:
+	if not fog or not garrison or _garrison_roused or u.team != GameData.TEAM_ENEMY:
+		return false
+	if round_number > GARRISON_HOLD_ROUNDS or not sighted_by(GameData.TEAM_ENEMY).is_empty():
+		_rouse()
+		return false
+	return true
+
+
+## Step 34c: the garrison leaves its ground (it saw someone, someone struck, or its time ran out): said once in the log.
+func _rouse() -> void:
+	if _garrison_roused or not garrison:
+		return
+	_garrison_roused = true
+	if hud != null and fog:
+		hud.log_message("[color=#e0b060]%s[/color]" % tr("The garrison leaves its ground."))
 
 
 ## Is "u" shown to the player (on the board, in the turn order, in the log by name)?
@@ -695,10 +778,11 @@ func shown_unit_at(cell: Vector2i) -> BattleUnit:
 
 ## "u" struck: seen by everyone until the end of its next turn (a shot gives away where it came from).
 func reveal(u: BattleUnit) -> void:
-	if not fog or u == null or u.team == GameData.TEAM_PLAYER:
+	if not fog or u == null:
 		return
 	var was := shown(u)
 	revealed[u] = "this" if u == current else "next"
+	_rouse()  # step 34c: a blow struck either way rouses a lair's garrison
 	if not was:
 		refresh_fog()
 		if hud != null:
@@ -729,6 +813,14 @@ func refresh_fog() -> void:
 	for u in units:
 		if u.is_alive() and not u.data.is_object():
 			(seen_cells if u.team == GameData.TEAM_PLAYER else enemy_seen_cells).merge(view_of(u))
+	# Step 34c: each side remembers where it last saw the other's fighters, and forgets a tile it sees empty of them.
+	for u in units:
+		var other := GameData.TEAM_ENEMY if u.team == GameData.TEAM_PLAYER else GameData.TEAM_PLAYER
+		var looking := seen_cells if other == GameData.TEAM_PLAYER else enemy_seen_cells
+		if side_sees(other, u):
+			last_seen[u] = u.cell
+		elif last_seen.has(u) and looking.has(last_seen[u]):
+			last_seen.erase(u)
 	var changed := false
 	for u in units:
 		var show := shown(u)
@@ -1216,8 +1308,11 @@ func _aim_area(cell: Vector2i) -> void:
 	if not in_range(current, cell, current.cell):
 		hud.set_hint(tr("%s cannot reach that tile from here.") % GameData.action_name(id))
 		return
+	if fog and not sees(current, cell):  # step 34c: the volley falls where the shooter sees
+		hud.set_hint(tr("They cannot see that tile."))
+		return
 	var struck := area_targets(current, cell)
-	if struck.is_empty():
+	if struck.filter(func(o): return shown(o)).is_empty():
 		hud.set_hint(tr("Nobody there to shoot at."))
 		return
 	var friends := struck.filter(func(u): return u.team == current.team)
@@ -1636,8 +1731,10 @@ func _area_tooltip(u: BattleUnit, id: String, cell: Vector2i) -> String:
 	var name := GameData.action_name(id)
 	if not in_range(u, cell, u.cell):
 		return tr("%s cannot reach that tile from here.") % name
+	if fog and not sees(u, cell):
+		return tr("They cannot see that tile.")  # step 34c
 	var lines: Array = [name]
-	for e in area_targets(u, cell):
+	for e in area_targets(u, cell).filter(func(o): return shown(o)):
 		var dmg := damage_range(u, e, id)
 		var line := tr("%s: %d%% to hit, %d-%d damage") % [e.data.display_name, ability_chance(u, id, e), dmg.x, dmg.y]
 		lines.append(line + ("  " + tr("(your own side!)") if e.team == u.team else ""))
@@ -3674,6 +3771,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 			break
 		var from_cell := unit.cell
 		_pay_step(unit)
+		_moved_at[unit] = round_number  # step 34c: the spiders feel it
 		await unit.move_along([next_cell], grid, flying)
 		refresh_fog()  # step 34a: the step may bring someone into sight, or out of it
 		if fog and _spot(unit, sighted):
@@ -4711,7 +4809,7 @@ func _targets_of(u: BattleUnit, id: String) -> Array:
 				return enemies_of(u).filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) == 1)
 			if str(a.get("reach", "weapon")) == "thrown":  # step 18g-2
 				return enemies_of(u).filter(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, u.cell) <= GameData.NET_RANGE \
-					and (BattleGrid.manhattan(e.cell, u.cell) <= 1 or grid.clear_line(u.cell, e.cell)))
+					and (BattleGrid.manhattan(e.cell, u.cell) <= 1 or grid.clear_line(u.cell, e.cell)) and (not fog or sees(u, e.cell)))
 			var only := int(a.get("range", 0))  # Point blank: at that distance only (step 18b: or a little farther)
 			var most := only + int(u.data.act_mod(id, "range"))
 			return enemies_of(u).filter(func(e): return e.is_alive() and reaches(u, e.cell, u.cell) \

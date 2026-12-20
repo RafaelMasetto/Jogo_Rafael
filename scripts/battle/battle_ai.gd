@@ -83,7 +83,7 @@ func _draw_spare(unit: BattleUnit) -> void:
 	var d := unit.data
 	if unit.is_fleeing() or d.gear("left_hand") != "" or d.is_two_handed() or not battle.can_use_ability(unit, GameData.BAG_ACTION):
 		return
-	if battle.enemies_of(unit).any(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, unit.cell) == 1):
+	if battle.known_enemies(unit).any(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, unit.cell) == 1):
 		return
 	for i in d.bag.size():
 		var id := str(d.bag[i]["id"])
@@ -100,16 +100,16 @@ func take_stance(unit: BattleUnit) -> String:
 		return ""
 	if Game.debug_plain_ai:
 		return "shield_wall" if battle.can_use_ability(unit, "shield_wall") else ""
-	var coming := battle.enemies_of(unit).filter(func(e): return e.is_alive() and not e.is_fleeing() \
+	var coming := battle.known_enemies(unit).filter(func(e): return e.is_alive() and not e.is_fleeing() \
 		and not e.data.weapon()["ranged"] and not battle.reaches(unit, e.cell, unit.cell) \
 		and BattleGrid.manhattan(e.cell, unit.cell) <= SHIELD_WALL_THREAT + 2)
 	if not coming.is_empty() and battle.can_use_ability(unit, "spearwall") and stance_leaves_blow(unit, "spearwall"):
 		return "spearwall"
 	if coming.size() >= 1 and battle.can_use_ability(unit, "whirl") and stance_leaves_blow(unit, "whirl"):
 		return "whirl"  # step 33b-2: a flail kept whirling against whoever comes on
-	var archers := battle.enemies_of(unit).any(func(e): return e.is_alive() and not e.is_fleeing() and e.data.weapon()["ranged"])
+	var archers := battle.known_enemies(unit).any(func(e): return e.is_alive() and not e.is_fleeing() and e.data.weapon()["ranged"])
 	# Step 18b: Answering steel with someone next to them who may well miss.
-	var beside := battle.enemies_of(unit).filter(func(e): return battle.exerts_zoc(e) and BattleGrid.manhattan(e.cell, unit.cell) == 1)
+	var beside := battle.known_enemies(unit).filter(func(e): return battle.exerts_zoc(e) and BattleGrid.manhattan(e.cell, unit.cell) == 1)
 	if beside.any(func(e): return battle.hit_chance(e, unit, e.cell) <= ANSWER_BELOW) and battle.can_use_ability(unit, "answering_steel") \
 			and stance_leaves_blow(unit, "answering_steel"):
 		return "answering_steel"
@@ -188,7 +188,7 @@ func _area_centers(unit: BattleUnit, targets: Array) -> Array:
 	var cells: Array = []
 	for e in targets:
 		for c in battle.area_cells(e.cell):
-			if not cells.has(c) and battle.in_range(unit, c, unit.cell):
+			if not cells.has(c) and battle.in_range(unit, c, unit.cell) and (not battle.fog or battle.sees(unit, c)):  # step 34c
 				cells.append(c)
 	return cells
 
@@ -334,7 +334,7 @@ func _skill_start(unit: BattleUnit) -> void:
 		if not tired.is_empty():
 			tired.sort_custom(func(a, b): return a.fatigue > b.fatigue)
 			await battle.use_ability(unit, "bitter_draught", tired[0])
-	if battle.can_use_ability(unit, "wind_rider") and not battle.enemies_of(unit).is_empty() and best_action(unit).is_empty() \
+	if battle.can_use_ability(unit, "wind_rider") and not battle.known_enemies(unit).is_empty() and best_action(unit).is_empty() \
 			and path_to_attack_position(unit).is_empty():
 		await battle.use_ability(unit, "wind_rider")  # nobody in reach: the wind may bring them there
 	if _adjacent_enemies(unit, unit.cell) == 0:
@@ -353,7 +353,7 @@ func _skill_end(unit: BattleUnit) -> void:
 	await _bind(unit)
 	await _lay_snare(unit)  # step 18g-2
 	if unit.data.hp * 2 < unit.data.max_hp and _adjacent_enemies(unit, unit.cell) > 0 and battle.can_use_ability(unit, "play_dead") \
-			and battle.enemies_of(unit).any(func(e): return battle.exerts_zoc(e) and battle.has_other_prey(e, unit)):
+			and battle.known_enemies(unit).any(func(e): return battle.exerts_zoc(e) and battle.has_other_prey(e, unit)):
 		await battle.use_ability(unit, "play_dead")  # badly hurt, with others about to take the blows
 		return
 	if _adjacent_enemies(unit, unit.cell) > 0 and battle.can_use_ability(unit, "heels_in_the_mud") and stance_leaves_blow(unit, "heels_in_the_mud"):
@@ -364,7 +364,7 @@ func _skill_end(unit: BattleUnit) -> void:
 func _lay_snare(unit: BattleUnit) -> void:
 	if not battle.can_use_ability(unit, "set_a_snare") or _adjacent_enemies(unit, unit.cell) > 0:
 		return
-	var coming := battle.enemies_of(unit).filter(func(e): return battle.exerts_zoc(e) and BattleGrid.manhattan(e.cell, unit.cell) <= SNARE_NEAR)
+	var coming := battle.known_enemies(unit).filter(func(e): return battle.exerts_zoc(e) and BattleGrid.manhattan(e.cell, unit.cell) <= SNARE_NEAR)
 	if coming.is_empty():
 		return
 	coming.sort_custom(func(a, b): return BattleGrid.manhattan(a.cell, unit.cell) < BattleGrid.manhattan(b.cell, unit.cell))
@@ -412,7 +412,7 @@ func _bind(unit: BattleUnit) -> void:
 
 
 func _enemy_within(unit: BattleUnit, distance: int) -> bool:
-	for e in battle.enemies_of(unit):
+	for e in battle.known_enemies(unit):
 		if e.is_alive() and not e.is_fleeing() and BattleGrid.manhattan(e.cell, unit.cell) <= distance:
 			return true
 	return false
@@ -448,6 +448,8 @@ func _fight(unit: BattleUnit) -> void:
 		# A unit already stopped by a free attack does not try to move again this turn.
 		if interrupted:
 			return
+		if battle.garrison_holding(unit):
+			return  # step 34c: a lair's garrison holds its ground at first
 		var attack_path := path_to_attack_position(unit)
 		if not attack_path.is_empty():
 			await battle.perform_move(unit, attack_path)
@@ -470,7 +472,7 @@ func best_target(unit: BattleUnit, from_cell: Vector2i, available_ap: int) -> Ba
 		return null
 	var best: BattleUnit = null
 	var best_score := -INF
-	for e in battle.enemies_of(unit):
+	for e in battle.known_enemies(unit):
 		var enemy: BattleUnit = e
 		if not battle.reaches(unit, enemy.cell, from_cell) or not battle.may_strike(unit, enemy):
 			continue
@@ -517,7 +519,7 @@ func path_to_attack_position(unit: BattleUnit) -> Array:
 		var steps: int = flood[c]["dist"]
 		var danger := _adjacent_enemies(unit, cell)
 		var risk := _risk_of(unit, flood, cell)
-		for e in battle.enemies_of(unit):
+		for e in battle.known_enemies(unit):
 			var enemy: BattleUnit = e
 			if not battle.reaches(unit, enemy.cell, cell) or not battle.may_strike(unit, enemy):
 				continue
@@ -539,9 +541,11 @@ func path_to_approach(unit: BattleUnit) -> Array:
 	if max_steps <= 0:
 		return []
 	var sources: Array = []
-	for e in battle.enemies_of(unit):
+	for e in battle.known_enemies(unit):
 		if battle.may_strike(unit, e):  # step 18e: called out, it goes for who called
 			sources.append(e.cell)
+	if sources.is_empty() and battle.fog:
+		sources = battle.search_cells(unit)  # step 34c: nobody known: where they were last seen, else toward their side
 	if sources.is_empty():
 		return []
 	# A cargo's wagon draws half of the melee fighters: they go for the loot, not the nearest foe.
@@ -607,7 +611,7 @@ func path_to_safety(unit: BattleUnit) -> Array:
 ## Lower is safer.
 func _safety_score(unit: BattleUnit, cell: Vector2i, steps: int, risk: int) -> float:
 	var nearest := 99
-	for e in battle.enemies_of(unit):
+	for e in battle.known_enemies(unit):
 		if e.is_alive() and not e.is_fleeing():
 			nearest = mini(nearest, BattleGrid.manhattan(e.cell, cell))
 	var friends := 0
@@ -623,7 +627,7 @@ func _safety_score(unit: BattleUnit, cell: Vector2i, steps: int, risk: int) -> f
 func _wagon_for(unit: BattleUnit) -> BattleUnit:
 	if unit.data.weapon()["ranged"] or absi(unit.data.display_name.hash()) % 2 == 1:
 		return null
-	for e in battle.enemies_of(unit):
+	for e in battle.known_enemies(unit):
 		if e.vip and e.data.is_object() and e.is_alive():
 			return e
 	return null
@@ -673,7 +677,7 @@ func _approach_score(field: Dictionary, cell: Vector2i, ideal: int) -> float:
 
 func _adjacent_enemies(unit: BattleUnit, cell: Vector2i) -> int:
 	var n := 0
-	for e in battle.enemies_of(unit):
+	for e in battle.known_enemies(unit):
 		if BattleGrid.manhattan(e.cell, cell) == 1:
 			n += 1
 	return n

@@ -23,12 +23,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `beasts/ant_gold_a.jpeg`, `_b.jpeg`), not looked at or cut yet: the cutter's 12-frame layout comes next in code.
   **33f-2's layers are written** (2026-12-20, `art_source/gemini/gear_layers_prompts.md`, second in the paint queue): 60
   pieces in 120 pictures, seven peoples a picture (the owner's choice), cut by `tools/gear_layers.gd -- cut`. **Seven a
-  picture works** (2026-12-20: on the mannequins' grid, crisp, every people matched 94-100%). **Painted so far: 39
-  pictures; cut and in the game: 52 layers** (the tunic, leather cuirass, ring jerkin and scale coat on everyone who
-  lacked them; the chainmail, boiled jack, coat of plates and old breastplate on the men). **Next**: cut the rest
-  painted (`cut` alone skips what is cut), then on as the owner paints. **To repaint**: the women's scale coat (it came as
-  mail with a row of scales at the hem). Still to write: the ants' other figures (the rust-red worker, the soldier, the
-  queen).
+  picture works** (2026-12-20: on the mannequins' grid, crisp, every people matched 94-100%). **Painted and cut: 39
+  pictures, 21 pieces, 192 layers in the game** (every chest piece of the free peoples, the hood, the iron, closed and
+  kettle helmets, the spangenhelm, and the sallet on the men; `gear_layers/cut.json`). **Next**: cut each new picture as
+  the owner paints (`cut` alone skips what is cut, about a minute a picture). **To repaint**: the women's scale coat (it
+  came as mail with a row of scales at the hem). Still to write: the ants' other figures (the rust-red worker, the
+  soldier, the queen).
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -398,6 +398,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33f-2 (part): the gear layers of the first 39 pictures** (2026-12-20, no new save version): 140 more layers cut
+  (the riveted mail, duellist's brigandine, knight's plate, plate cuirass, Gilded Hauberk, Red Jack and Iron Saint; the
+  hood, iron helmet, kettle hat, spangenhelm, closed helmet and sallet; the women's chainmail, boiled jack, coat of
+  plates and old breastplate), 192 in all. The cut searches a sheet's stretch coarsely once, then settles each people's
+  offset on the painting's own grid (the offset whose blocks are the most even inside): a re-cut of the tunic this way
+  matches the full search's within a few pixels.
 - **Step 33f-2 (part): the first gear layers from Gemini in the game** (2026-12-20, no new save version). The owner's
   first pictures of `gear_layers_prompts.md`, cut by `tools/gear_layers.gd -- cut`: 52 layers (the tunic, leather cuirass,
   ring jerkin, scale coat, chainmail, boiled jack, coat of plates and old breastplate), each fitted to its people's idle,

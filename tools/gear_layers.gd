@@ -284,7 +284,7 @@ func _cut(only: Array) -> void:
 			var painted := StillLayer.load_image(path)
 			var stretch := Vector2(painted.get_size()) / Vector2(SHEET * ZOOM)
 			var places := layout(sheet)
-			var known := {}
+			var known := {"first": true}
 			var check := Image.create(SHEET.x, SHEET.y, false, Image.FORMAT_RGBA8)
 			check.fill(Color(0.85, 0.85, 0.82))
 			for set_id in places:

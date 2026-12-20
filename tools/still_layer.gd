@@ -34,10 +34,16 @@ static func cut(painted: Image, set_id: String, layer_name: String, origin: Vect
 	var fit: Dictionary
 	if known.has("scale"):
 		fit = register(painted, bare, origin, known["scale"], 0, known["offset"], 4, 1)
+	elif known.has("first"):
+		# The first figure of a sheet: a coarse search (each next figure fine-tunes its own offset around it).
+		fit = register(painted, bare, origin, stretch, 3, Vector2.ZERO, 12, 6)
+		known["scale"] = fit["scale"]
+		known["offset"] = fit["offset"]
 	else:
 		fit = register(painted, bare, origin, stretch)
 		known["scale"] = fit["scale"]
 		known["offset"] = fit["offset"]
+	fit["offset"] = _settle(painted, bare, origin, fit)
 	var layer := Image.create(bare.get_width(), bare.get_height(), false, Image.FORMAT_RGBA8)
 	var pixels := 0
 	for cy in bare.get_height():
@@ -55,6 +61,36 @@ static func cut(painted: Image, set_id: String, layer_name: String, origin: Vect
 		_check(bare, layer, check_path)
 	_fit_animations(set_id, set_dir, bare, layer, layer_name)
 	return pixels
+
+
+## The last few pixels of the offset, settled on the painting's own grid: the offset whose blocks are the most even
+## inside (a block read off-centre mixes two art pixels' colours), within 2 painting pixels of the fit found.
+static func _settle(painted: Image, bare: Image, origin: Vector2, fit: Dictionary) -> Vector2:
+	var area := bare.get_used_rect().grow(6).intersection(Rect2i(Vector2i.ZERO, bare.get_size()))
+	var block: Vector2 = fit["scale"] * ZOOM
+	var best := Vector2(fit["offset"])
+	var least := INF
+	for dx in range(-2, 3):
+		for dy in range(-2, 3):
+			var trial := {"scale": fit["scale"], "offset": Vector2(fit["offset"]) + Vector2(dx, dy)}
+			var spread := 0.0
+			for cy in range(area.position.y, area.end.y):
+				for cx in range(area.position.x, area.end.x):
+					var centre := _centre(Vector2i(cx, cy), origin, trial)
+					var mean := Color(0, 0, 0)
+					var samples: Array[Color] = []
+					for i in 3:
+						for j in 3:
+							var c := _pixel(painted, centre + (Vector2(i, j) - Vector2.ONE) * block * 0.3)
+							samples.append(c)
+							mean += c
+					mean /= 9.0
+					for c in samples:
+						spread += (c.r - mean.r) ** 2 + (c.g - mean.g) ** 2 + (c.b - mean.b) ** 2
+			if spread < least - 0.0001 or (absf(spread - least) <= 0.0001 and absi(dx) + absi(dy) == 0):
+				least = spread
+				best = Vector2(fit["offset"]) + Vector2(dx, dy)
+	return best
 
 
 ## The stretch from the mannequin's pixels to the painting's, checked: the scale and offset (in the painting's pixels) that

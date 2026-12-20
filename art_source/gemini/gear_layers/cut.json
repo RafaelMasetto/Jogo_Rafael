@@ -5,12 +5,28 @@
 		"elf_male",
 		"winged_male",
 		"orc_male",
-		"goblin_male"
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
 	],
 	"chainmail": [
 		"dwarf_male",
 		"elf_male",
 		"winged_male",
+		"goblin_male",
+		"dwarf_female",
+		"winged_female",
+		"goblin_female"
+	],
+	"closed_helmet": [
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
 		"goblin_male"
 	],
 	"coat_of_plates": [
@@ -19,7 +35,77 @@
 		"elf_male",
 		"winged_male",
 		"orc_male",
-		"goblin_male"
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
+	"duellists_brigandine": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
+	"full_plate": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
+	"gilded_hauberk": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
+	"helmet": [
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"dwarf_female",
+		"winged_female"
+	],
+	"hood": [
+		"orc_male",
+		"skeleton",
+		"draugr_male",
+		"orc_female"
+	],
+	"kettle_hat": [
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"dwarf_female",
+		"winged_female"
 	],
 	"leather_armor": [
 		"dwarf_male",
@@ -35,7 +121,25 @@
 		"elf_male",
 		"winged_male",
 		"orc_male",
-		"goblin_male"
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
+	"plate_armor": [
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
 	],
 	"ring_jerkin": [
 		"human_male",
@@ -51,7 +155,61 @@
 		"orc_female",
 		"goblin_female"
 	],
+	"riveted_mail": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
+	"sallet": [
+		"dwarf_male",
+		"elf_male",
+		"winged_male"
+	],
 	"scale_coat": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
+	"spangenhelm": [
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male"
+	],
+	"the_iron_saint": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
+	"the_red_jack": [
 		"human_male",
 		"dwarf_male",
 		"elf_male",

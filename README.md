@@ -404,8 +404,9 @@ or just open `project.godot` in an installed Godot 4.7.
   background and race branches always. Some skills raise a stat once (Sturdy: +10 Health). Each background has three branches that fit it (marked ◆), and the tree says which
   branches the gear in use turns on. Skills that the current gear switches off are greyed out.
   Each branch has a **painted icon** before its name (step 14a); hovering a skill shows the icon beside what it
-  does, and the panel under the tree shows it large. A skill with no picture of its own shows its branch's,
-  marked with its tier (I to VIII); the battle actions (Shield Wall, War Cry, Aimed shot, Shield bash, and, since sheet
+  does, and the panel under the tree shows it large. Every skill has a picture of its own (2026-12-20, 16 sheets from
+  `art_source/gemini/skill_pictures_*_prompts.md`); one without would show its branch's, marked with its tier (I to
+  VIII). The battle actions (Shield Wall, War Cry, Aimed shot, Shield bash, and, since sheet
   E, the Roundhouse) have their own, also on their buttons in battle and in those buttons'
   tooltips. (The Techniques branch went with step 17a: its abilities came to the gear, and whoever had learned one
   got the skill point back when the save loaded.) The other actions name their pictures too (`GameData.ACTIONS`,
@@ -1777,8 +1778,9 @@ assets/illustrations/givers/  the contract givers' portraits, 512x512 JPEG, one 
                               painted in Gemini from art_source/gemini/contract_givers_prompts.md, cut from
                               art_source/gemini/givers/ by tools/cut_givers.py; all ten are in; one missing would
                               be drawn as a bust)
-assets/ui/skill_icons/        48 painted skill icons, 48x48: one per skill branch (named after it) and per battle
-                              ability (painted in Gemini, cut from art_source/gemini/skill_icons/)
+assets/ui/skill_icons/        the painted skill icons, 48x48: one per skill branch (named after it), per battle
+                              action and per skill (painted in Gemini, cut from art_source/gemini/skill_icons/,
+                              action_icons/ and skill_pictures/)
 assets/ui/negotiation/        step 28e: the giver's counting table and the contract (sliced in nine by UIFrame), the
                               money bags (bag_1-3 old, bag_4-6 just put down), the givers' wax seals (seal_<role>, and
                               seal_drop, the wax before it is pressed); painted in Gemini from

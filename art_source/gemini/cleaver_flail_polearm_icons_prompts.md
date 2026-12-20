@@ -1,5 +1,8 @@
 # Cleavers, flails and polearms: the icons (step 33b-2, Gemini prompts)
 
+**Painted and in the game** (2026-12-20): `action_icons/sheet_f.jpeg`, the owner's Gemini, every cell right at the first
+try; cut with the command below (`.jpeg`) and wired in `GameData`.
+
 Step 33b-2 made the cleaver, the flail and the polearm weapon types with their own skill branches
 (`docs/cleaver_and_flail_skills.md`). Until now they borrow other pictures (`GameData.SKILL_BRANCHES` and `ACTIONS`,
 each `"icon"`):

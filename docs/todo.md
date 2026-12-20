@@ -36,11 +36,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   with every maul on it. **When they are baked (Claude)**: `Paperdoll._action_frames` should try the layer named for the
   weapon's `"picture"` before its `"art"` and `CLIP_WEAPON`, so each maul swings its own; 9c's bare sheet is laid out by
   `make_tall_sheet.gd` and gets its mannequin, as 9a's.
-- **A picture for every skill (the owner, 2026-12-19)**: until now a skill without an action showed its branch's emblem with
-  its tier (I to VIII); the owner wants one each. 249 skills, on 16 Gemini sheets (`art_source/gemini/skill_pictures_1_prompts.md`,
-  `_2_`, `_3_`: sheets 1 to 16, 4x4, the last 3x3; in the paint queue after sheet F, sheets 2 to 16 waiting for sheet 1,
-  the style test). No code: a skill's own picture already wins (`SkillIcons.skill_icon`). **Next**: the owner paints sheet 1;
-  Claude cuts it (the command under each sheet) and the owner judges it in the skill tree before the other fifteen.
+- **A picture for every skill is in (2026-12-20)**: all 249 skills show a painted picture of their own, no more branch
+  emblem with a tier numeral (16 Gemini sheets, `art_source/gemini/skill_pictures_*_prompts.md`; see *Done*). **Worth a
+  look**: two cells are bright snow scenes (Pack hunter, Blood trail) among dark icons; repaint them on a dark ground if
+  they jar.
 - **Planned with the owner (2026-12-18): step 33**, weapon grades and warbands by step (at the end of this list): five
   grades (Common, Quality, Professional, Masterwork, Named), a path through them for every weapon type, one hand and two,
   cleavers and flails their own types, thrown weapons on three; then armor of every kind, shields and accessories the same
@@ -53,10 +52,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   fights against the armored last now (balance runs come with 33h), whether 0-Health hits on whole armor feel right.
   **33b-2 is done too** (no new save version; the skill tree's version 11 gives everyone's points back): the cleaver, the
   flail and the polearm as types with their branches, grievous wounds, Open the wound, Hack away, Whirl, Pull down,
-  Cleave the helm. **Left of 33b-2: the art**: its prompts are written (2026-12-19,
-  `art_source/gemini/cleaver_flail_polearm_icons_prompts.md`, in the paint queue): one 3x3 sheet, the three branch emblems,
-  the polearm's Strike and the five actions; the other 21 skills show their branch's emblem with the tier, as every branch's;
-  the axes', maces' and spears' icons and the nearest actions' borrowed until it is painted and cut. **Worth a look in play**: the grievous wound's 6 Health; Whirl's free blows at -15 on
+  Cleave the helm. **33b-2's art is in too** (2026-12-20, sheet F of
+  `art_source/gemini/cleaver_flail_polearm_icons_prompts.md`): the three branch emblems, the polearm's Strike and the five actions. **Worth a look in play**: the grievous wound's 6 Health; Whirl's free blows at -15 on
   everyone who steps in; whether the AI uses Pull down and Whirl well. **33c is done too** (no new save version): 52
   new weapons (11 of them Named), every path full, the damage spread by grade (the Common's times 1.25, 1.55, 1.95, 2.3),
   the upgrades along the paths. **Worth a look in play**: how hard the late weapons hit (a Named two-hander 32-51) against
@@ -392,6 +389,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: a picture for every skill, and sheet F** (2026-12-20, the owner's ask of 2026-12-19). The 249 skills that showed
+  their branch's emblem with their tier now each have a painted picture of their own: 16 Gemini sheets
+  (`art_source/gemini/skill_pictures_1_prompts.md` to `_3_`), cut by `tools/cut_icon_sheet.gd` into
+  `assets/ui/skill_icons/<skill id>.png`, which `SkillIcons.skill_icon` already prefers. Sheet F
+  (`cleaver_flail_polearm_icons_prompts.md`) gives the Cleavers, Flails and Polearms branches their emblems and the Strike,
+  Open the wound, Hack away, Whirl, Pull down and Cleave the helm their pictures (`GameData`: the branches borrow no more,
+  the actions name their own). All 17 sheets painted by the owner at the first try. No new save version. Tests:
+  progression (every skill has its own 48 px picture; sheet F's emblems and actions); the eight suites pass but for twelve progression checks on the
+  tunic's animation strips, from another session's gear layers being cut at the same time (not part of this change).
 - **Step 33f-2 (part): the gear layers' Gemini prompts** (2026-12-20, no new save version). New `tools/gear_layers.gd`:
   `make` writes the peoples' mannequin sheets (16:9, 210x118 art pixels six times: the six men, the six men with the
   skeleton and the draugr, the six women) and the same peoples dressed, for the style; `prompts` writes
@@ -736,8 +742,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   down, `hook_threats`). The figures play the axe's chop for cleavers, the flail's bash, the two-handed thrust and the
   pole cut for polearms. The AI weighs grievous wounds, Hack away's second chop, Pull down, and takes Whirl against
   enemies coming on. Tooltips: each action's, and a line on each type in the weapon's tooltip. Portuguese for everything
-  new (the branches Cutelos, Manguais, Armas de haste). Left: the icons, one sheet of nine (`cleaver_flail_polearm_icons_prompts.md`, prompts written 2026-12-19; the branches borrow the axes',
-  maces' and spears' icons, the actions the nearest painted ones, until painted). README: the types' armor numbers, the two actions in the actions table, *Cleavers, flails and polearms* with
+  new (the branches Cutelos, Manguais, Armas de haste). The icons: one sheet of nine (`cleaver_flail_polearm_icons_prompts.md`, sheet F), painted and in since 2026-12-20. README: the types' armor numbers, the two actions in the actions table, *Cleavers, flails and polearms* with
   the three branches. Tests: combat (the types and their numbers, the branches, the weapons moved, grievous wounds, the
   butcher's block, Open the wound against battered mail, every flail past shields, Whirl's threats and its -15, a wrapped
   weapon, the hook's tile, Off the horse, Cleave the helm, Hedge and hook), battle input (an open wound bleeding, Hack
@@ -3766,7 +3771,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       - ~~**33b-2.** The cleaver, the flail and the **polearm** (glaives and bills: a type of their own, the owner) as types,
         **each with a skill branch of its own** (the owner); the cleaver's grievous wounds (a bleeding wound from enough
         Health into flesh), the flail's Whirl (every enemy who steps in, at lower accuracy), the polearm's Pull down; the
-        orcs' cleavers and great cleavers and the goblins' pole-cleavers move with them~~ Done (see *Done*); left: their icons (one sheet of nine, its prompts written 2026-12-19, for the owner to paint);
+        orcs' cleavers and great cleavers and the goblins' pole-cleavers move with them~~ Done (see *Done*), its icons too (2026-12-20);
     - ~~**33c.** The new weapons (48, eleven of them Named, and the four new thrown ones), their numbers, pictures borrowed
       (recoloured) until painted, their clips borrowed from the nearest way of fighting; `UPGRADES` along the paths~~ Done (see *Done*);
     - ~~**33d.** Their pictures: Gemini weapon sheets (`art_source/gemini/weapons_prompts.md`, sheet D on), for the owner to

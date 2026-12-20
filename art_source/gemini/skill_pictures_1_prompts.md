@@ -1,5 +1,9 @@
 # A picture for every skill, part 1: the weapon skills (sheets 1 to 5)
 
+**All 16 sheets painted and in the game** (2026-12-20, `skill_pictures/sheet_01.jpeg` to `sheet_16.jpeg`, every one at the
+first try; cut with the commands under each sheet, `.jpeg`). Two cells are bright snow scenes among dark icons (sheet 12
+cell 11, Pack hunter; sheet 13 cell 7, Blood trail): repaint on a dark ground if they jar in the game.
+
 The owner, 2026-12-19: **every skill gets a picture of its own**. Until now only the branches and the skills that open an
 action had one; every other skill showed its branch's emblem with its tier in Roman numerals (`SkillIcons.skill_icon`:
 a skill's own picture wins as soon as `assets/ui/skill_icons/<skill id>.png` exists, and then no numeral is drawn).

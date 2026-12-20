@@ -3284,9 +3284,9 @@ const SKILL_BRANCHES := {
 	"maces": {"name": "Maces and hammers", "group": "weapons", "when": "mace", "hint": "Works while wielding a club, mace or hammer."},
 	# Step 33b-2: the cleaver, the flail and the polearm, types of their own (docs/cleaver_and_flail_skills.md); their
 	# pictures borrowed from the axes', maces' and spears' until painted.
-	"cleavers": {"name": "Cleavers", "group": "weapons", "when": "cleaver", "icon": "axes", "hint": "Works while wielding a cleaver, a falchion or a great cleaver."},
-	"flails": {"name": "Flails", "group": "weapons", "when": "flail", "icon": "maces", "hint": "Works while wielding a flail."},
-	"polearms": {"name": "Polearms", "group": "weapons", "when": "polearm", "icon": "spears", "hint": "Works while wielding a polearm: a bill, a glaive, a halberd."},
+	"cleavers": {"name": "Cleavers", "group": "weapons", "when": "cleaver", "hint": "Works while wielding a cleaver, a falchion or a great cleaver."},
+	"flails": {"name": "Flails", "group": "weapons", "when": "flail", "hint": "Works while wielding a flail."},
+	"polearms": {"name": "Polearms", "group": "weapons", "when": "polearm", "hint": "Works while wielding a polearm: a bill, a glaive, a halberd."},
 	"daggers": {"name": "Daggers", "group": "weapons", "when": "dagger", "hint": "Works while wielding a dagger or a knife."},
 	"bows": {"name": "Bows", "group": "weapons", "when": "bow", "hint": "Works while wielding a bow."},
 	"crossbows": {"name": "Crossbows", "group": "weapons", "when": "crossbow", "hint": "Works while wielding a crossbow."},
@@ -3818,12 +3818,12 @@ const ACTIONS := {
 	# reaches flesh (a cleaver's grievous wound, Battle.GRIEVOUS_MIN otherwise). Whirl's free blow ("whirl_blow") is no button.
 	# Their icons are borrowed from the nearest painted action until their own are painted.
 	"strike": {"name": "Strike", "short": "Strike", "kind": "attack", "plain": true, "reach": "weapon", "icon": "strike"},
-	"open_the_wound": {"name": "Open the wound", "short": "Wound", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "gap_step": 1, "wound": true, "cooldown": 2, "fatigue_extra": 3, "icon": "hook_shield"},
-	"pull_down": {"name": "Pull down", "short": "Pull", "kind": "attack", "reach": "weapon", "on_hit": "pull", "cooldown": 3, "fatigue_extra": 4, "throws_back": true, "icon": "sweep"},
-	"hack_away": {"name": "Hack away", "short": "Hack", "kind": "attack", "reach": "weapon", "ap_extra": 2, "hit": -10, "cooldown": 3, "fatigue_extra": 6, "icon": "roundhouse"},
-	"whirl": {"name": "Whirl", "short": "Whirl", "kind": "stance", "ap": 4, "fatigue": 10, "cooldown": 3, "icon": "whirl_of_steel"},
+	"open_the_wound": {"name": "Open the wound", "short": "Wound", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "gap_step": 1, "wound": true, "cooldown": 2, "fatigue_extra": 3, "icon": "open_the_wound"},
+	"pull_down": {"name": "Pull down", "short": "Pull", "kind": "attack", "reach": "weapon", "on_hit": "pull", "cooldown": 3, "fatigue_extra": 4, "throws_back": true, "icon": "pull_down"},
+	"hack_away": {"name": "Hack away", "short": "Hack", "kind": "attack", "reach": "weapon", "ap_extra": 2, "hit": -10, "cooldown": 3, "fatigue_extra": 6, "icon": "hack_away"},
+	"whirl": {"name": "Whirl", "short": "Whirl", "kind": "stance", "ap": 4, "fatigue": 10, "cooldown": 3, "icon": "whirl"},
 	"whirl_blow": {"name": "Whirl", "short": "Whirl", "kind": "attack", "reach": "adjacent", "hit": WHIRL_HIT, "fatigue_extra": 0, "icon": "whirl_of_steel"},
-	"cleave_the_helm": {"name": "Cleave the helm", "short": "Cleave", "kind": "attack", "reach": "weapon", "ap_extra": 2, "head_hit": 40, "cooldown": 3, "fatigue_extra": 8, "icon": "overhead_cut"},
+	"cleave_the_helm": {"name": "Cleave the helm", "short": "Cleave", "kind": "attack", "reach": "weapon", "ap_extra": 2, "head_hit": 40, "cooldown": 3, "fatigue_extra": 8, "icon": "cleave_the_helm"},
 	"rain_of_arrows": {"name": "Rain of arrows", "short": "Rain", "kind": "area", "reach": "weapon", "ap_extra": 2, "hit": -20, "over_heads": true, "cooldown": 3, "fatigue_extra": 8, "icon": "rain_of_arrows"},
 	"bolt_through": {"name": "Bolt through", "short": "Through", "kind": "attack", "reach": "weapon", "ap_extra": 1, "through": 1, "cooldown": 2, "fatigue_extra": 4, "icon": "bolt_through"},
 	# The free hand's (step 18c), each opened by the skill of the same id.

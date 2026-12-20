@@ -17,8 +17,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (2026-12-20, `tools/cut_still_layer.gd`; the elf woman wears them, fitted to her idle, walk and hit; her painted blows
   keep the stand-ins): **the owner judges them** (`art_source/gemini/pilot/pilot_comparison.png`, and in play). **Left, in
   code**: `tools/cut_beast_sheet.gd` to learn the two 6x4 sheets (12 frames a clip, half the time a frame in
-  `tools/import_beast_animations.gd`) and the ant's look wired in (`tools/import_beasts.gd`). If both hold, `CLAUDE.md`'s
-  conventions change and the ants' other figures and 33f-2's layers go to Gemini.
+  `tools/import_beast_animations.gd`) and the ant's look wired in (`tools/import_beasts.gd`). **Settled (the owner,
+  2026-12-20): figures and gear come from Gemini now**, PixelLab only for the map's tiles and pieces (`CLAUDE.md`,
+  *Figures, gear and animations from Gemini*). **Next art prompts to write**: the ants' other figures (the rust-red
+  worker, the soldier, the queen) and 33f-2's paper-doll layers, for Gemini.
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -65,8 +67,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   armor, shield and accessory path full, ten of them Named, art borrowed. **33g is done** (save version 57): six named
   warbands per people, gear fixed by strength, leaders from Very strong on, no orc bows, lairs holding their own band.
   **33h is done**: the runs tuned the deadly bands (Professional, half Masterwork) and found two AI deadlocks, fixed;
-  **step 33 is done but for 33f-2's PixelLab layers** (the painted art is in since 2026-12-19: the shields', gloves' and
-  accessories' pictures; the PixelLab layers wait for the owner's go-ahead on credits). **Worth a look in play**: a level 5 company still seldom beats Very strong bands;
+  **step 33 is done but for 33f-2's paper-doll layers** (the painted art is in since 2026-12-19: the shields', gloves' and
+  accessories' pictures; the layers are Gemini's since 2026-12-20, their prompts to write). **Worth a look in play**: a level 5 company still seldom beats Very strong bands;
   the legendary bandits are the hardest late fight. **Step 34, the fog of war in battle, is settled** with the owner
   (`docs/fog_of_war.md`, 2026-12-19: sight 7, hidden enemies vanish, an archer shoots only what they see, Spotted! stops
   a move, the AI plays fair, night in, no Options switch). **34-0 is done** (no new save version): the board is **24 by
@@ -383,6 +385,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Docs: figures and gear come from Gemini** (2026-12-20, the owner, after the pilot). `CLAUDE.md`'s art rules: no more
+  PixelLab first sprites, paper-doll layers or animations; new beasts in 12-frame clips on two sheets; gear layers over
+  the set's still mannequin, cut by `tools/cut_still_layer.gd`; PixelLab kept for the map's tiles and pieces. The todo's
+  33f-2, 23e-4 and 29b say so. Tests: none needed (no game file changed).
 - **Art: the Gemini figures pilot's chainmail and helmet in the game** (2026-12-20, no new save version). New
   `tools/cut_still_layer.gd` cuts a layer Gemini painted over a set's still mannequin onto the set's canvas (each art pixel
   read from the middle of its block, the stretch checked by the mannequin's greens) and fits it to the idle, walk and hit
@@ -3446,7 +3452,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
         at all against late game companies");
       - **23e-4. The pack's alpha and the brood's queen** (the owner, 2026-12-15): a Dire wolf alpha, far stronger, and a
         special spider, to raise the late stakes: each a new creature with its line in the design sheet (*The creatures*),
-        its first sprite from PixelLab and its Gemini animation sheet, its own actions and skills, leading the legendary
+        its Gemini animation sheets (no PixelLab sprite since 2026-12-20), its own actions and skills, leading the legendary
         packs and broods;
       - ~~**23e-5. The late gear's prices**~~ Measured, kept (see *Done*; the owner's call from play) against a late campaign's income (a full late kit about 3,000 gold a person; a big
         contract pays about 800; 8 people at level 10 cost about 200 a day): first how much late gear the deadly and
@@ -3602,9 +3608,10 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     code as placeholders "until we get their art"; Claude's pick from `docs/creature_research.md`, its second suggestion:
     the myrmekes of Herodotus, South and Desert, a brood with gold in the nest). Parts:
     - ~~**29a. The ants in the game, drawn in code**~~ Done (see *Done*);
-    - **29b. Their art** (the owner's): the three figures' first sprites (PixelLab: a worker in two looks, the soldier,
-      the queen; the design sheet's lines in `art_source/gemini/event_pictures_prompts.md`, *The creatures*), then their
-      Gemini sheets (`beast_sprites_prompts.md`: to write when the sprites are in); the map token and the hill's icon
+    - **29b. Their art** (the owner's): the three figures (a worker in two looks, the soldier, the queen; the design
+      sheet's lines in `art_source/gemini/event_pictures_prompts.md`, *The creatures*) as Gemini sheets with no PixelLab
+      sprite (2026-12-20: the gold worker's 12-frame sheets are in `gemini_figures_pilot_prompts.md`, the rest to write);
+      the map token and the hill's icon
       (PixelLab); the two place pictures, `encounter_ants` and `lair_ant_hill` (painted by the owner and in, 2026-12-17). As each
       lands, the code drawing steps aside by itself (`PixelArt.is_code_beast`, a picture in `assets/units/beasts/`).
       The art rule asks four looks for a monster: two more worker looks (and a second soldier) when painting.
@@ -3743,16 +3750,17 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       same day**: a **hands slot** for gloves and gauntlets (a new save field), the heavy path keeps its armor and costs
       more fatigue, closed helmets cost ranged accuracy (and vision range, with step 34's fog of war), every new piece
       made (about 43, in 33f);
-    - **33f.** The new armor, shields and accessories, art borrowed (recoloured), then their Gemini and PixelLab art (the
-      paper-doll layers are PixelLab and the figures' sheets Gemini, as the rules say), in two parts:
+    - **33f.** The new armor, shields and accessories, art borrowed (recoloured), then their Gemini art (the paper-doll
+      layers were PixelLab's until 2026-12-20; now painted over each set's still mannequin, `tools/cut_still_layer.gd`), in
+      two parts:
       - ~~**33f-1.** The 38 new pieces in the game, every path full, art borrowed~~ Done (see *Done*);
-      - **33f-2.** Their art: the paper-doll layers (PixelLab: the new body armor, helmets, legs, feet and the gloves, a
+      - **33f-2.** Their art: the paper-doll layers (Gemini since 2026-12-20: the new body armor, helmets, legs, feet and the gloves, a
         layer for each figure set), the gloves on the figures, the shields' and accessories' icons, and the figures'
         Gemini action layers where a piece changes the outline. **The Gemini prompts are written** (2026-12-19,
         `art_source/gemini/armor_prompts.md`): sheet A the 15 accessories (a row per kind, Common to Named), B the 5
         gloves, C the bucklers and round shields, D the heaters and tower shields, with their cut commands. **Painted, cut
-        and in the game** (2026-12-19, see *Done*). Left: the PixelLab layers
-        (listed there; credits: ask the owner first);
+        and in the game** (2026-12-19, see *Done*). Left: the paper-doll layers, as Gemini prompts over each set's still
+        mannequin (the list: `tools/paperdoll_sheet.gd -- --missing`);
     - ~~**33g.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
       carry and wear), the random gear upgrade taken out, the orcs' bows and archers taken out (old saves: their bows map
       to a thrown weapon or are sold), the late gear on the late steps' fighters. **Drafted** in `docs/warbands_by_step.md`

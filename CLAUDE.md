@@ -80,7 +80,8 @@ started, prints the script errors and failed checks, and ends with one line per 
   says, for each picture: its file name, the pictures to attach (an earlier sheet as the style, a reference), and the
   text to paste, ready as it is (the owner's Gemini: Helium, thinking on High). Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
   wires them into the game. Don't paint these with PixelLab or through `tools/gemini_image.ps1`. PixelLab stays
-  for the pixel art: figures, paper-doll gear, animations, map pieces and tiles.
+  only for the map's pixel art: tiles, map pieces and the battlefield's pieces; figures, their gear and their animations
+  come from Gemini too (below, the owner, 2026-12-20).
 - **The paint queue** (the owner, 2026-12-19: make the hand painting quicker, never at the cost of quality): the owner
   paints from `tools\paint_queue.ps1`, a window that shows the next picture, copies its prompt and attachments, and files
   each download under its name. **Every new prompt file must work in it**: name the file in
@@ -98,18 +99,31 @@ started, prints the script errors and failed checks, and ends with one line per 
 - **Weapons from Gemini** (the owner, 2026-12-17): the pictures the figures hold and the market shows (one upright picture
   per weapon) are painted in Gemini by the owner, sheets of a dozen on chroma green, from
   `art_source/gemini/weapons_prompts.md`, and cut by `tools/cut_weapon_sheet.gd`; no more PixelLab weapon objects.
-- **Animations from Gemini** (the owner, 2026-12-14): PixelLab makes a figure's first sprite; **Gemini animates the beasts and
-  monsters** (whole figures with nothing to swap): a sheet of 30 side-on frames, 6 by 5 on white (idle, walk, run, attack,
-  two flinches and a death), with the figure's sprite attached, painted by the owner from Claude's prompts (as the
-  painted art above, since 2026-12-16), cut by `tools/cut_beast_sheet.gd` (`art_source/gemini/beast_sprites_prompts.md`).
-  Gemini also paints **variations** of such figures (new looks of a beast). The paper-doll
-  humanoids keep PixelLab's idle, walk and hit; their **attacks and deaths come from Gemini** (step 25), a layer at a time:
-  the set's bare actions sheet, then "the same sheet with only X added" for each worn layer, weapon and shield, always with
-  the bare sheet attached again (`art_source/gemini/figures_prompts.md`, baked by `tools/import_figure_actions.gd`).
-  **From the elf woman's sheet 4 on, the layers are painted over the mannequin** (the owner, 2026-12-18): once a bare sheet
-  is in, Claude turns it into `actions_mannequin.png` (`tools/make_mannequin.gd`, a flat green figure) and every layer
-  attaches that instead; the bake sees the green and cuts each thing by its colour, far cleaner. A green thing (an elven
-  cloak) would need a mannequin of another key colour.
+- **Figures, gear and animations from Gemini** (the owner, 2026-12-20, after the pilot of
+  `art_source/gemini/gemini_figures_pilot_prompts.md`: Gemini's chainmail and helmet sat beside PixelLab's as well as its
+  own, and its ant came clean with no PixelLab start). **No more PixelLab for figures or gear**: no first sprites, no
+  paper-doll layers, no animations. All painted by the owner from Claude's prompts, as the painted art above:
+  - **Beasts and monsters** (whole figures with nothing to swap): no first sprite; Gemini designs the creature straight
+    into its animation sheet from its line in the creatures' design sheet, an existing beast's sheet attached for the
+    pixel art only. **New ones in 12-frame clips** (the owner, 2026-12-20, the people's idea): two sheets of 6 by 4 on
+    white, two clips each read like a book, A the idle and the move, B the attack and the death (the hit is cut from the
+    death's first frames and back); the gold ant is the first. The older looks keep their 30-frame sheets (6 by 5: idle,
+    walk, run, attack, two flinches and a death, `art_source/gemini/beast_sprites_prompts.md`), cut by
+    `tools/cut_beast_sheet.gd`, which learns the 12-frame layout with the ant. Gemini also paints **variations** (new
+    looks of a beast) from a kept sheet.
+  - **Paper-doll gear**: each piece's still layer is painted over the set's still mannequin (`tools/make_mannequin.gd` on
+    `art_source/gemini/figures/refs/<set>_bare.png`), "the same picture with only X added", with one of the set's own
+    pictures attached for the style; `tools/cut_still_layer.gd` cuts it onto the set's canvas as `top-<item>`,
+    `bottoms-`, `shoes-` or `head-<look>` and fits it to the idle, walk and hit. Then the piece goes on the set's action
+    sheets (below); until it does, those clips keep its recoloured stand-in.
+  - **People's bodies**: the sets made keep PixelLab's bare body and its idle, walk and hit. A new people's bare body,
+    and its idle, walk and hit, are Gemini's too (not tried yet: begin with a pilot, as the gear's).
+  - **Attacks and deaths** (step 25), a layer at a time: the set's bare actions sheet, then "the same sheet with only X
+    added" for each worn layer, weapon and shield (`art_source/gemini/figures_prompts.md`, baked by
+    `tools/import_figure_actions.gd`). **From the elf woman's sheet 4 on, the layers are painted over the mannequin** (the
+    owner, 2026-12-18): once a bare sheet is in, Claude turns it into `actions_mannequin.png` (`tools/make_mannequin.gd`,
+    a flat green figure) and every layer attaches that instead; the bake sees the green and cuts each thing by its
+    colour, far cleaner. A green thing (an elven cloak) would need a mannequin of another key colour.
 - **Corrections carry forward** (the owner, 2026-12-18: "keep our corrections throughout our generations, so we keep
   improving"): whatever a painted sheet teaches (a blade cut at the cell's top, a sweep shown flat-on that would slap
   with its flat, a blade tipping back after the blow started) goes into the **shared text** of its prompt generator, not
@@ -145,8 +159,8 @@ started, prints the script errors and failed checks, and ends with one line per 
   `GEMINI_API_KEY`) is not used. A desktop shortcut "Paint queue" opens the paint queue: target `powershell.exe -NoProfile
   -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "<repo>\tools\paint_queue.ps1"`, start in the repo. Made on the
   home PC 2026-12-19.
-- **PixelLab** (art): its MCP server has to be connected in that PC's Claude app; the art sources and prompts are
-  in `art_source/` and `art_source/pixellab/variants.md`.
+- **PixelLab** (art, only the map's tiles and pieces since 2026-12-20): its MCP server has to be connected in that PC's
+  Claude app; the art sources and prompts are in `art_source/` and `art_source/pixellab/variants.md`.
 - The work PC has no Python: edit files with the editor tools or PowerShell, not Python scripts.
 - **A second Claude account** (both PCs): a second instance of the Claude desktop app, open beside the first, from
   `tools\launch_claude_second.ps1`, after https://chadtimbl.in/writings/files/multi-account-claude-setup-guide.md

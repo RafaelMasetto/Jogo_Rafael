@@ -2046,7 +2046,7 @@ needs its own rule (search for `has_skill`). A new branch is an entry in `GameDa
 `"when"` is a weapon type (the `"family"` on each weapon), `"light"`, `"heavy"`, `"shield"` or `""` (always).
 Backgrounds list the branches that suit them in `"branches"`.
 
-### Figures (PixelLab paper dolls)
+### Figures (paper dolls)
 
 Every humanoid with PixelLab art (human, dwarf, elf, winged, orc and goblin men and women, skeletons and draugr)
 is stacked in the game from layers (`scripts/art/paperdoll.gd`), so whatever they wear and hold shows on them:
@@ -2175,8 +2175,8 @@ To check how every set looks in several outfits, with the hands marked:
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/paperdoll_sheet.gd -- --out=C:\somewhere\sheet.png
 ```
 
-To list the gear that still has no art of its own, by item and set, with what each borrows (the shopping list
-for the next PixelLab credits: the armour, helmets, legs and feet of the non-human sets and the buckler, drawn in the step 10 direction; prices by group in `art_source/pixellab/variants.md`):
+To list the gear that still has no art of its own, by item and set, with what each borrows (the list of layers to paint
+in Gemini, since 2026-12-20, over each set's still mannequin: see *A layer painted in Gemini* above):
 
 ```
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/paperdoll_sheet.gd -- --missing
@@ -2190,7 +2190,7 @@ Pixel Engine (model `pe_image_v1`) already delivers real pixels, at the requeste
 Its early tests (a dwarf swordsman with breathing frames, and a Gemini version) are kept in `art_source/` and
 `art_source/pixel_engine/`. Since 2026-12-13 it also drew the three accessory icons (32x32), the bridge
 (48x24) and the ford (32x24), 6 credits each; their originals are in `art_source/pixel_engine/`. It suits single
-objects that sit on no figure; the paper-doll gear stays with PixelLab, whose layers fit its figures.
+objects that sit on no figure. Figures and their gear come from Gemini since 2026-12-20 (*Figures*).
 
 To convert an image from another AI (flat magenta background), keep the original in `art_source/` and run:
 

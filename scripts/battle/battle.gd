@@ -32,11 +32,13 @@ extends Node2D
 
 enum State { BUSY, PLAYER_INPUT, ENDED }
 
-## Where the board's top-left corner sits on the canvas; at least this, and centered in the room left of
+## Where the board's view's top-left corner sits on the canvas; at least this, and centered in the room left of
 ## the side panel on a wider or taller canvas (see _layout()).
 const BOARD_MIN_ORIGIN := Vector2(32, 84)
-const MAP_W := 12
-const MAP_H := 8
+## Step 34-0 (the owner, 2026-12-19): the board is twice as wide and twice as tall as the old 12 by 8, for the late fights'
+## many fighters. A camera shows it (see *The camera*): the whole board at half size, or close up at full size.
+const MAP_W := 24
+const MAP_H := 16
 const NO_CELL := Vector2i(-1000, -1000)
 
 ## The standalone battle's company: backgrounds, as a new campaign would hire them.
@@ -62,7 +64,24 @@ var effects: Node2D
 ## Drawn over the units: the odds over each enemy while Alt is held (see _draw_overlay).
 var overlay: Node2D
 var hud: BattleHUD
-var board_origin := BOARD_MIN_ORIGIN
+## The part of the canvas the board is seen through (see _layout()); the board is clipped to it.
+var view_rect := Rect2(BOARD_MIN_ORIGIN, Vector2(768, 512))
+## Holds the board and clips it to view_rect.
+var board_clip: Control
+## The camera (step 34-0): the board's scale (fit_zoom shows all of it, 1.0 is close up), the board point at the view's
+## centre, and a heavy blow's shake on top.
+var zoom := 1.0
+var fit_zoom := 1.0
+var cam_center := Vector2.ZERO
+var shake_offset := Vector2.ZERO
+var _cam_tween: Tween
+## A right or middle drag moving the view: where it began, and whether it moved far enough to be a drag (a right click
+## that did not move opens the sheet when let go).
+var _drag_button := 0
+var _drag_from := Vector2.ZERO
+var _dragged := false
+var _mouse_in_window := true
+var _camera_set := false
 var ai: BattleAI
 
 var autoplay := false
@@ -317,9 +336,12 @@ func _log_vip() -> void:
 
 func _build_scene(terrain_kind: String) -> void:
 	_set_trait_place(terrain_kind)
+	board_clip = Control.new()
+	board_clip.clip_contents = true
+	board_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE  # the clicks go on to _unhandled_input
+	add_child(board_clip)
 	board = Node2D.new()
-	board.position = board_origin
-	add_child(board)
+	board_clip.add_child(board)
 
 	grid = BattleGrid.new()
 	board.add_child(grid)
@@ -376,10 +398,13 @@ func _build_scene(terrain_kind: String) -> void:
 ## Deploys an army: melee in the front column,
 ## spears and bows in the back column (if a column fills up, uses the other, then the one ahead).
 ## "allies": they fight on "team"'s side, driven by the AI (BattleUnit.ally).
+## Step 34-0: the columns are near the middle (BattleGrid.front_column), the front lines DEPLOY_GAP apart; the rows nearest
+## the middle fill first, so a small band stands in the centre and a big one spreads up and down.
 func _spawn_army(combatants: Array, team: int, allies := false) -> void:
-	var front_col := 1 if team == GameData.TEAM_PLAYER else MAP_W - 2
-	var back_col := 0 if team == GameData.TEAM_PLAYER else MAP_W - 1
-	var reserve_col := 2 if team == GameData.TEAM_PLAYER else MAP_W - 3
+	var left := team == GameData.TEAM_PLAYER
+	var front_col := BattleGrid.front_column(MAP_W, left)
+	var back_col := front_col - 1 if left else front_col + 1
+	var reserve_col := front_col + 1 if left else front_col - 1
 
 	var rows: Array = []
 	var keys := {}
@@ -417,26 +442,179 @@ func _spawn_army(combatants: Array, team: int, allies := false) -> void:
 		units.append(u)
 
 
-## Centers the board in the room left of the side panel, between the top bar and the bottom bar, and puts
-## the bottom bar under it. On the 1280x720 canvas that is BOARD_MIN_ORIGIN.
+## Fits the view of the board in the room left of the side panel, between the top bar and the bottom bar, centred,
+## and puts the bottom bar under it. The whole board shows at fit_zoom: half size when the room holds it so (on the
+## 1280x720 canvas exactly), so each art pixel is one screen pixel and the art stays sharp; full size on a canvas big
+## enough; smaller still on a canvas too small for half.
 func _layout() -> void:
 	var screen := UIStyle.screen_size()
-	var board_size := Vector2(MAP_W, MAP_H) * BattleGrid.TILE
+	var board_size := board_pixels()
 	var room_w := screen.x - BattleHUD.SIDE_PANEL_WIDTH
 	var room_h := screen.y - BattleHUD.BOTTOM_BAR_HEIGHT - 12.0 - BOARD_MIN_ORIGIN.y
-	board_origin = Vector2(
-		maxf(BOARD_MIN_ORIGIN.x, floorf((room_w - board_size.x) / 2.0)),
-		BOARD_MIN_ORIGIN.y + maxf(0.0, floorf((room_h - board_size.y) / 2.0)))
-	board.position = board_origin
+	var room := Vector2(room_w - BOARD_MIN_ORIGIN.x - 24.0, room_h)
+	var raw := minf(room.x / board_size.x, room.y / board_size.y)
+	fit_zoom = 1.0 if raw >= 1.0 else (0.5 if raw >= 0.5 else raw)
+	var view := (board_size * fit_zoom).floor()
+	view_rect = Rect2(Vector2(
+		maxf(BOARD_MIN_ORIGIN.x, floorf((room_w - view.x) / 2.0)),
+		BOARD_MIN_ORIGIN.y + maxf(0.0, floorf((room_h - view.y) / 2.0))), view)
+	board_clip.position = view_rect.position
+	board_clip.size = view_rect.size
+	if not _camera_set:
+		_camera_set = true
+		# The battle opens on the whole board (or close up with --battle-zoom, for the screenshots).
+		zoom = fit_zoom
+		cam_center = board_size / 2.0
+		if Game.debug_battle_zoom > 0.0:
+			zoom = 1.0 if Game.debug_battle_zoom >= 1.0 else fit_zoom
+	elif zoom < 1.0 or fit_zoom >= 1.0:
+		zoom = fit_zoom  # a new fit (the window changed) replaces the old one
+	_apply_camera()
 	queue_redraw()
-	hud.layout(Rect2(board_origin, board_size))
+	hud.layout(view_rect)
 
 
 func _draw() -> void:
 	# Frame around the battlefield.
-	var r := Rect2(board_origin - Vector2(6, 6), Vector2(MAP_W * BattleGrid.TILE, MAP_H * BattleGrid.TILE) + Vector2(12, 12))
+	var r := Rect2(view_rect.position - Vector2(6, 6), view_rect.size + Vector2(12, 12))
 	draw_rect(r, Color(0.07, 0.055, 0.04), true)
 	draw_rect(r, Color(0.48, 0.36, 0.2), false, 3.0)
+
+
+# ------------------------------------------------------------------ the camera (step 34-0)
+
+## How fast the arrow keys and the screen's edge move the view: canvas pixels a second.
+const PAN_SPEED := 700.0
+## How near the window's edge the mouse moves the view (close up only).
+const EDGE_PAN := 10.0
+## A right or middle press that moves this far is a drag of the view, not a click.
+const DRAG_START := 6.0
+## Close up, whoever acts is brought into view when they stand outside the view's middle (this share of it on each side
+## is the border).
+const FOLLOW_BORDER := 0.22
+
+
+## The board's size in its own pixels (full size).
+func board_pixels() -> Vector2:
+	return Vector2(MAP_W, MAP_H) * BattleGrid.TILE
+
+
+## Is the view close up (part of the board), not the whole board?
+func close_up() -> bool:
+	return zoom > fit_zoom + 0.001
+
+
+## The board point "c" kept so the view does not leave the board at zoom "z" (centred where the board is smaller).
+func _clamp_center(c: Vector2, z: float) -> Vector2:
+	var half := view_rect.size / (2.0 * z)
+	var size := board_pixels()
+	var out := c
+	for axis in 2:
+		if half[axis] * 2.0 >= size[axis]:
+			out[axis] = size[axis] / 2.0
+		else:
+			out[axis] = clampf(c[axis], half[axis], size[axis] - half[axis])
+	return out
+
+
+## Places the board under the view: its scale and where cam_center falls (the view's centre), and the shake.
+func _apply_camera() -> void:
+	if board == null:
+		return
+	cam_center = _clamp_center(cam_center, zoom)
+	board.scale = Vector2(zoom, zoom)
+	board.position = (view_rect.size / 2.0 - cam_center * zoom + shake_offset).round()
+
+
+## The canvas point "p" on the board (in its own pixels).
+func screen_to_board(p: Vector2) -> Vector2:
+	return (p - view_rect.position - board.position) / zoom
+
+
+## The board point "p" on the canvas.
+func board_to_screen(p: Vector2) -> Vector2:
+	return view_rect.position + board.position + p * zoom
+
+
+## Close up or the whole board: "z" at least 1 is close up. "focus" (a canvas point) stays where it is on screen, as
+## under the mouse wheel; without it, the view's centre.
+func set_zoom(z: float, focus := Vector2(-1, -1)) -> void:
+	var new_zoom := 1.0 if z >= 1.0 and fit_zoom < 1.0 else fit_zoom
+	if is_equal_approx(new_zoom, zoom):
+		return
+	var anchor := view_rect.size / 2.0 if focus.x < 0.0 else focus - view_rect.position
+	var point := cam_center + (anchor - view_rect.size / 2.0) / zoom
+	zoom = new_zoom
+	cam_center = point - (anchor - view_rect.size / 2.0) / zoom
+	if _cam_tween != null:
+		_cam_tween.kill()
+	_apply_camera()
+	_refresh_overlay()
+	_update_hover()
+
+
+## Moves the view by "delta" canvas pixels.
+func pan_by(delta: Vector2) -> void:
+	if not close_up() or delta == Vector2.ZERO:
+		return
+	if _cam_tween != null:
+		_cam_tween.kill()
+	cam_center += delta / zoom
+	_apply_camera()
+	_update_hover()
+
+
+## Close up, brings "u" into the view if they stand outside its middle (whoever's turn it is: the camera follows).
+func follow(u: BattleUnit) -> void:
+	if not close_up() or u == null or board == null:
+		return
+	var seen := view_rect.size / zoom
+	var top_left := cam_center - seen / 2.0 + seen * FOLLOW_BORDER
+	if Rect2(top_left, seen * (1.0 - 2.0 * FOLLOW_BORDER)).has_point(u.position):
+		return
+	var target := _clamp_center(u.position, zoom)
+	if _cam_tween != null:
+		_cam_tween.kill()
+	_cam_tween = create_tween()
+	_cam_tween.tween_method(func(v: Vector2):
+		cam_center = v
+		_apply_camera(), cam_center, target, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+## Close up: the arrow keys and the mouse at the window's edge move the view (in real time, whatever the battle's speed).
+func _pan_by_keys(delta: float) -> void:
+	if not close_up() or hud == null or hud.is_dialog_open() or state == State.ENDED:
+		return
+	var dir := Vector2.ZERO
+	if Input.is_key_pressed(KEY_LEFT):
+		dir.x -= 1
+	if Input.is_key_pressed(KEY_RIGHT):
+		dir.x += 1
+	if Input.is_key_pressed(KEY_UP):
+		dir.y -= 1
+	if Input.is_key_pressed(KEY_DOWN):
+		dir.y += 1
+	if dir == Vector2.ZERO and _mouse_in_window and get_window().has_focus() and Game.screenshot_mouse.x < 0.0 \
+			and DisplayServer.get_name() != "headless":
+		var m := get_viewport().get_mouse_position()
+		var size := get_viewport().get_visible_rect().size
+		if m.x <= EDGE_PAN:
+			dir.x -= 1
+		elif m.x >= size.x - EDGE_PAN:
+			dir.x += 1
+		if m.y <= EDGE_PAN:
+			dir.y -= 1
+		elif m.y >= size.y - EDGE_PAN:
+			dir.y += 1
+	if dir != Vector2.ZERO:
+		pan_by(dir.normalized() * PAN_SPEED * delta / maxf(0.01, Engine.time_scale))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT:
+		_mouse_in_window = false
+	elif what == NOTIFICATION_WM_MOUSE_ENTER:
+		_mouse_in_window = true
 
 
 # ------------------------------------------------------------------ turns
@@ -515,6 +693,7 @@ func _next_turn() -> void:
 	if not current.has_waited:
 		count_down_cooldowns(current)
 	current.set_active(true)
+	follow(current)  # step 34-0: close up, the camera brings whoever acts into view
 	grid.set_active_cell(current.cell)
 	hud.update_queue(current, turn_queue)
 	hud.show_unit(current)
@@ -615,7 +794,8 @@ func _can_still_act(u: BattleUnit) -> bool:
 
 # ------------------------------------------------------------------ player input
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_pan_by_keys(delta)
 	# Alt is polled, not caught as an event: letting go of it over another window still hides the overlay.
 	var alt := Game.debug_hold_alt or (Input.is_key_pressed(KEY_ALT) and state != State.ENDED)
 	if alt != _alt_shown:
@@ -708,19 +888,33 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and _drag_button != 0:
+		# Step 34-0: a right or middle drag moves the view (close up).
+		if not _dragged and (event as InputEventMouseMotion).position.distance_to(_drag_from) >= DRAG_START:
+			_dragged = true
+		if _dragged:
+			pan_by(-(event as InputEventMouseMotion).relative)
 	if event is InputEventMouseMotion:
 		if _key_target != null and (event as InputEventMouseMotion).relative.length() > 0.5:
 			_key_target = null  # the mouse takes over again
 		_update_hover()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+		set_zoom(1.0, (event as InputEventMouseButton).position)  # step 34-0: close up, where the mouse is
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		set_zoom(0.0)  # the whole board
+	elif event is InputEventMouseButton and (event.button_index == MOUSE_BUTTON_RIGHT or event.button_index == MOUSE_BUTTON_MIDDLE):
+		if event.pressed:
+			_drag_button = event.button_index
+			_drag_from = (event as InputEventMouseButton).position
+			_dragged = false
+		elif event.button_index == _drag_button:
+			var was_drag := _dragged
+			_drag_button = 0
+			_dragged = false
+			if not was_drag and event.button_index == MOUSE_BUTTON_RIGHT:
+				_on_right_click()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_on_board_click(_mouse_cell())
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and picked_action() != "":
-		_cancel_aiming()  # a right click takes the picked action back, before it opens any sheet
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		# Anyone's full sheet, at any moment: it changes nothing in the fight.
-		var who := unit_at(_mouse_cell())
-		if who != null and state != State.ENDED:
-			hud.open_sheet(who)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and picked_action() != "" \
 			and state == State.PLAYER_INPUT and not hud.is_dialog_open():
 		_cancel_aiming()
@@ -733,6 +927,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_end_turn_requested()
 		elif event.keycode == KEY_W:
 			_on_wait_requested()
+		elif event.keycode == KEY_Z:
+			set_zoom(0.0 if close_up() else 1.0)  # step 34-0: the whole board or close up
 		elif event.keycode >= KEY_0 and event.keycode <= KEY_9 and state == State.PLAYER_INPUT:
 			var list := abilities_for(current)
 			var index: int = event.keycode - KEY_1 if event.keycode != KEY_0 else 9  # 0: the tenth (step 18e)
@@ -740,10 +936,23 @@ func _unhandled_input(event: InputEvent) -> void:
 				_on_ability_requested(list[index]["id"])
 
 
+## A right click that did not drag the view: takes the picked action back, or else opens the sheet of whoever is there.
+func _on_right_click() -> void:
+	if picked_action() != "":
+		_cancel_aiming()  # a right click takes the picked action back, before it opens any sheet
+		return
+	# Anyone's full sheet, at any moment: it changes nothing in the fight.
+	var who := unit_at(_mouse_cell())
+	if who != null and state != State.ENDED:
+		hud.open_sheet(who)
+
+
+## The tile under the mouse; none (-1, -1) outside the view of the board (step 34-0: the board runs on under the panels).
 func _mouse_cell() -> Vector2i:
-	if Game.screenshot_mouse.x >= 0.0:  # --mouse=X,Y (screenshots)
-		return grid.world_to_cell(Game.screenshot_mouse - board_origin)
-	return grid.world_to_cell(grid.get_local_mouse_position())
+	var p := Game.screenshot_mouse if Game.screenshot_mouse.x >= 0.0 else get_global_mouse_position()  # --mouse=X,Y (screenshots)
+	if not view_rect.has_point(p):
+		return Vector2i(-1, -1)
+	return grid.world_to_cell(screen_to_board(p))
 
 
 func _on_board_click(cell: Vector2i) -> void:
@@ -1075,6 +1284,7 @@ func _draw_overlay() -> void:
 		return
 	# Two short lines (the chance, the damage) so the labels of enemies side by side don't overlap.
 	var font := ThemeDB.fallback_font
+	var inv := 1.0 / zoom  # step 34-0: the labels keep their size when the whole board shows at half size
 	for e in enemies_of(current):
 		var u: BattleUnit = e
 		var dmg := damage_range(current, u)
@@ -1084,13 +1294,15 @@ func _draw_overlay() -> void:
 		var w := maxf(font.get_string_size(chance, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x,
 			font.get_string_size(damage, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
 		var bottom := u.position + Vector2(0, u.bar_top() - 4.0)
-		var box := Rect2(bottom + Vector2(-w / 2.0 - 4.0, -34.0), Vector2(w + 8.0, 32.0))
+		overlay.draw_set_transform(bottom, 0.0, Vector2(inv, inv))
+		var box := Rect2(Vector2(-w / 2.0 - 4.0, -34.0), Vector2(w + 8.0, 32.0))
 		overlay.draw_rect(box, Color(0.05, 0.03, 0.03, 0.85))
 		overlay.draw_rect(box, Color(0.95, 0.76, 0.3) if ready else Color(0.42, 0.35, 0.28), false, 1.5)
-		overlay.draw_string(font, Vector2(box.position.x, bottom.y - 19.0), chance, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 16,
+		overlay.draw_string(font, Vector2(box.position.x, -19.0), chance, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 16,
 			Color(1.0, 0.92, 0.7) if ready else Color(0.7, 0.66, 0.6))
-		overlay.draw_string(font, Vector2(box.position.x, bottom.y - 5.0), damage, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 13,
+		overlay.draw_string(font, Vector2(box.position.x, -5.0), damage, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 13,
 			Color(1.0, 0.55, 0.45) if ready else Color(0.62, 0.5, 0.46))
+	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## The mouse went over a portrait in the turn order (or left it: null): light that unit up on the board.
@@ -1113,7 +1325,7 @@ func _update_hover() -> void:
 		_key_target = null
 	# The enemy Tab picked stands in for the mouse; its tooltip sits by it.
 	var cell := _key_target.cell if _key_target != null else _mouse_cell()
-	var anchor := board_origin + _key_target.position + Vector2(24, -70) if _key_target != null else Vector2(-1, -1)
+	var anchor := board_to_screen(_key_target.position) + Vector2(24, -70) if _key_target != null else Vector2(-1, -1)
 	if not grid.in_bounds(cell):
 		grid.set_hover(Vector2i(-1, -1), [])
 		hud.set_tooltip("")
@@ -4802,6 +5014,9 @@ func _float_text(target: BattleUnit, text: String, color: Color, drop := 0.0) ->
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size = Vector2(240, 30)
 	l.position = target.position + Vector2(-120, -128 + drop)
+	# Step 34-0: as big on screen when the whole board shows at half size (grown from its foot, over the head).
+	l.pivot_offset = Vector2(120, 128 - drop)
+	l.scale = Vector2.ONE / zoom
 	effects.add_child(l)
 	var t := l.create_tween().set_parallel(true)
 	t.tween_property(l, "position:y", l.position.y - 30.0, 0.9)
@@ -4883,12 +5098,16 @@ func is_heavy_blow(target: BattleUnit, dmg: int) -> bool:
 	return float(dmg) >= HEAVY_BLOW_SHARE * float(target.data.max_hp)
 
 
-## A short shake of the whole board (a heavy blow); it always comes back to board_origin.
+## A short shake of the whole board (a heavy blow); it always comes back to where the camera holds it.
 func _shake_board() -> void:
 	var t := create_tween()
-	for offset in [Vector2(6, -3), Vector2(-5, 3), Vector2(3, -2), Vector2(-2, 1)]:
-		t.tween_property(board, "position", board_origin + offset, 0.035)
-	t.tween_property(board, "position", board_origin, 0.04)
+	var set_shake := func(v: Vector2) -> void:
+		shake_offset = v
+		_apply_camera()
+	var from := Vector2.ZERO
+	for offset in [Vector2(6, -3), Vector2(-5, 3), Vector2(3, -2), Vector2(-2, 1), Vector2.ZERO]:
+		t.tween_method(set_shake, from, offset, 0.035 if offset != Vector2.ZERO else 0.04)
+		from = offset
 
 
 ## A name in the log: in its side's colour, and a link ("unit:<id>") that lights the unit up when hovered.

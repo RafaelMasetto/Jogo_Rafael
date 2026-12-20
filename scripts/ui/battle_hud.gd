@@ -1202,6 +1202,8 @@ func open_keys() -> void:
 		[tr("Left click, enemy"), tr("Use the picked attack; the weapon's own blow walks to the best tile first if it must (asks if the way gives a free attack)")],
 		[tr("Hover"), tr("The odds, the cost and the way")],
 		[tr("Right click"), tr("Anyone's full sheet")],
+		[tr("Mouse wheel, Z"), tr("The whole board, or close up where the mouse is")],
+		[tr("Arrows, drag, edge"), tr("Close up: move the view (the arrow keys, dragging with the right or middle button, or the mouse at the window's edge)")],
 		[tr("Alt (hold)"), tr("Every enemy's odds and the tiles they can strike next turn")],
 		[tr("Tab / Shift+Tab"), tr("Pick the next / previous enemy you can strike this turn")],
 		[tr("Enter"), tr("Use the picked attack on the picked enemy")],

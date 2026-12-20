@@ -1353,6 +1353,8 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
 | See hit chance / damage | Hover over the enemy (out of reach: the path to strike it from, and the AP left) |
 | Everyone's odds and the enemies' reach | Hold `Alt` |
 | A unit's full sheet (gear, trait, skills, wounds) | Right click on it or on its portrait in the turn order (`Esc` or any click closes it) |
+| The whole board, or close up (step 34-0) | The mouse wheel (up: close up, where the mouse is; down: the whole board) or `Z` |
+| Move the view, close up | The arrow keys, dragging with the right or middle mouse button, or the mouse at the window's edge |
 | Wait (move your turn to the end of the round) | `W` or the *Wait* button |
 | End turn | `Space` or the *End turn* button |
 | Hurry the enemies' and allies' turns | Hold `Space` while they act |
@@ -1491,8 +1493,20 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
 - The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks,
   a **lair** is cramped with both, and a fight at a settlement's walls (a raid, see *World map*) is among
   its **fences, huts and crates**. However crowded, every battlefield leaves the melee a way through: at least
-  three lanes that share no tile cross it from one deployment edge to the other (`BattleGrid.MIN_LANES`), so one
-  man standing in a gap never shuts a side out.
+  three lanes that share no tile cross it from one deployment edge to the other (`BattleGrid.MIN_LANES`; six on the
+  16 rows of today's board, `BattleGrid.min_lanes`), so one man standing in a gap never shuts a side out.
+- **The board** (step 34-0, the owner, 2026-12-19: room for the late fights' many fighters) is **24 tiles by 16**, twice
+  as wide and as tall as the first one (12 by 8). It opens on the whole board, at half size (on the 1280x720 canvas each
+  art pixel is then one screen pixel, so the art stays sharp); the mouse wheel or `Z` brings it close up at full size,
+  where the mouse is, and back. Close up, the view follows whoever acts (when they stand outside its middle) and moves
+  with the arrow keys, a right or middle drag, or the mouse at the window's edge. The labels over the fighters (the odds
+  under `Alt`, the floating words) keep their size at either zoom.
+- **Deploying** (step 34-0): each army stands **nearer the middle**, three columns deep (`BattleGrid.front_column`): the
+  melee in the front column, the shooters behind, the reserve a step ahead; the front lines start **11 tiles apart**
+  (`BattleGrid.DEPLOY_GAP`), so they meet in the second or third round, and behind each army is room to flank, fall
+  back and flee (each side still flees through its own edge). The rows nearest the middle fill first. Trees and rocks
+  keep off the front and back columns; the obstacles and the painted features are as many more as the bigger board has
+  room for, so the ground is as crowded as before (`BattleGrid.obstacle_scale`).
 
 #### Zone of control
 
@@ -2371,6 +2385,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `lair` or `settlement` (a village's fences, huts and crates)
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn; `--open-menu=sheet`, the first
   enemy's full sheet; `--open-menu=keys`, the list of battle keys
+- `--battle-zoom=Z`: (battle) opens close up (`1`) instead of on the whole board (step 34-0: the `battle_close` window shot)
 - `--hold-alt`: (battle) acts as if `Alt` were held: the odds over the enemies and their reach, for screenshots
 - `--take-contract[=N]`: a new campaign starts with N contracts already taken (1 by default, at most 3: the
   starting settlement's offers first, then the nearest ones'), to try the journal:

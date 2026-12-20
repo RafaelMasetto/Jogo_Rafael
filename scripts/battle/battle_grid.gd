@@ -39,7 +39,9 @@ var _hover_cell := Vector2i(-1, -1)
 ## walls: fences, huts and stacked crates, a track through it) — changes the amount and kind of obstacles.
 ## climate: "temperate", "snow" or "desert" — changes the ground and obstacle colours.
 ## faction: at a lair, whose it is (GameData.FACTIONS), for the painted pieces it leaves about (field_set).
-## The two columns on each edge stay clear for deploying the troops.
+## Each side's front and back columns stay clear for deploying the troops (deploy_columns).
+## The numbers of obstacles below were set on the old 12 by 8 board, whose 8 middle columns took them; a bigger board
+## takes as many more as it has room for (obstacle_scale), so the ground is as crowded as it was.
 func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field", new_climate: String = "temperate",
 		faction: String = "") -> void:
 	width = w
@@ -81,19 +83,22 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 	# a single gap let one enemy in the gap shut the melee out (a bug report, 2026-12-10). A field that keeps failing
 	# gets fewer obstacles (one fewer every 10 tries), and an empty one if nothing works.
 	var good := false
+	var k := obstacle_scale(w, h)
+	var clear := deploy_columns(w)
+	var lanes := min_lanes(h)
 	for attempt in 100:
 		blocked.clear()
 		obstacles.clear()
-		var wanted := maxi(0, rng.randi_range(min_obstacles, max_obstacles) - int(attempt / 10.0))
+		var wanted := maxi(0, int(round(rng.randi_range(min_obstacles, max_obstacles) * k)) - int(attempt / 10.0 * k))
 		var tries := 0
-		while obstacles.size() < wanted and tries < 500:
+		while obstacles.size() < wanted and tries < 500 * k:
 			tries += 1
-			var c := Vector2i(rng.randi_range(2, w - 3), rng.randi_range(0, h - 1))
-			if blocked.has(c) or terrain[c] == "road":
+			var c := Vector2i(rng.randi_range(0, w - 1), rng.randi_range(0, h - 1))
+			if blocked.has(c) or terrain[c] == "road" or clear.has(c.x):
 				continue
 			blocked[c] = true
 			obstacles[c] = _settlement_obstacle(rng) if kind == "settlement" else ("tree" if rng.randf() < tree_chance else "rock")
-		if _all_connected() and lanes_across(MIN_LANES) >= MIN_LANES:
+		if _all_connected() and lanes_across(lanes) >= lanes:
 			good = true
 			break
 	if not good:
@@ -106,6 +111,37 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 	# The painted pieces get their own random numbers, seeded from the field's, so the battle's rolls stay the same.
 	scatter_pieces(kind, rng.state, faction)
 	queue_redraw()
+
+
+## Step 34-0 (the owner, 2026-12-19): on the bigger board the armies deploy nearer the middle, each three columns deep,
+## their front lines DEPLOY_GAP tiles apart (they meet in the second or third round); behind them is room to flank, to
+## fall back and to flee. On the old 12-wide board this gives the old columns (the edges).
+const DEPLOY_GAP := 11
+
+
+## The front column of the side on the left (the company's) or on the right (the enemy's), on a board "w" wide.
+static func front_column(w: int, left: bool) -> int:
+	var f := maxi(1, floori((w - 1 - DEPLOY_GAP) / 2.0))
+	return f if left else w - 1 - f
+
+
+## The columns kept clear of trees and rocks for deploying: each side's back and front (the reserve column, a step ahead,
+## may have some).
+static func deploy_columns(w: int) -> Array:
+	var left := front_column(w, true)
+	var right := front_column(w, false)
+	return [left - 1, left, right, right + 1]
+
+
+## How many times the old board's obstacles a board takes: its tiles out of the deploying columns against the old 12
+## by 8 board's 64 (8 columns of 8).
+static func obstacle_scale(w: int, h: int) -> float:
+	return maxf(1.0, (w - 4) * h / 64.0)
+
+
+## How many separate lanes must cross a board "h" tall: MIN_LANES on the old 8 rows, as many more on more.
+static func min_lanes(h: int) -> int:
+	return maxi(MIN_LANES, floori(MIN_LANES * h / 8.0))
 
 
 # ------------------------------------------------------------------ painted pieces (step 16)
@@ -184,7 +220,8 @@ func scatter_pieces(kind: String, seed: int, faction: String = "") -> void:
 	if open.is_empty():
 		return
 	# The features first: they are the field's landmarks (a lair's leavings), and the grass pieces fill in around them.
-	var middle: Array = open.filter(func(c): return c.x >= 3 and c.x <= width - 4)
+	var clear := deploy_columns(width)
+	var middle: Array = open.filter(func(c): return not clear.has(c.x) and c.x >= 1 and c.x <= width - 2)
 	if not middle.is_empty():
 		# A lair's features are its own leavings only (the climate's fire rings and cart wheels would crowd them out).
 		var feature_list: Array = by_kind["feature"]
@@ -193,7 +230,8 @@ func scatter_pieces(kind: String, seed: int, faction: String = "") -> void:
 			if not own_features.is_empty():
 				feature_list = own_features
 		var feature_range := LAIR_FEATURES if kind == "lair" else FEATURES
-		var features := prng.randi_range(feature_range.x, feature_range.y)
+		# As many more on a bigger board as it has tiles (the counts are the old 12 by 8 board's).
+		var features := int(round(prng.randi_range(feature_range.x, feature_range.y) * maxf(1.0, width * height / 96.0)))
 		var done := 0
 		for i in features * GRASS_TRIES:
 			if done >= features:

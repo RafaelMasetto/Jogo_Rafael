@@ -15166,3 +15166,16 @@ msgstr "Grande Chefe de Guerra"
 msgctxt "female"
 msgid "Goblin Queen"
 msgstr "Rainha Goblin"
+
+#: scripts/ui/battle_hud.gd (step 34-0)
+msgid "Mouse wheel, Z"
+msgstr "Roda do mouse, Z"
+
+msgid "The whole board, or close up where the mouse is"
+msgstr "O campo inteiro, ou de perto onde está o mouse"
+
+msgid "Arrows, drag, edge"
+msgstr "Setas, arrastar, borda"
+
+msgid "Close up: move the view (the arrow keys, dragging with the right or middle button, or the mouse at the window's edge)"
+msgstr "De perto: move a vista (as setas, arrastando com o botão direito ou do meio, ou o mouse na borda da janela)"

@@ -951,18 +951,20 @@ func _test_allies() -> void:
 	d.entities = Node2D.new()
 	d.add_child(d.entities)
 	var company: Array = []
-	for i in 10:
+	for i in 20:  # step 34-0: the two columns hold 16 each now
 		company.append(Combatant.create(["swordsman", "spearman", "archer"][i % 3], _rng, false))
 	var guards: Array = []
-	for i in 8:
+	for i in 14:
 		guards.append(Combatant.create("militia", _rng, false))
 	d._spawn_army(company, GameData.TEAM_PLAYER)
 	d._spawn_army(guards, GameData.TEAM_PLAYER, true)
 	var allied := d.units.filter(func(u): return u.ally)
-	_check(d.units.size() == 18 and allied.size() == 8, "a full company and 8 allies all find a place (%d)" % d.units.size())
-	_check(allied.all(func(u): return u.cell.x <= 2) and d.units.filter(func(u): return u.cell.x == 2).size() == 2,
+	var front := BattleGrid.front_column(Battle.MAP_W, true)
+	_check(d.units.size() == 34 and allied.size() == 14, "20 of the company and 14 allies all find a place (%d)" % d.units.size())
+	_check(d.units.all(func(u): return u.cell.x >= front - 1 and u.cell.x <= front + 1), "step 34-0: they deploy in the company's three columns near the middle (%d to %d)" % [front - 1, front + 1])
+	_check(allied.all(func(u): return u.cell.x <= front + 1) and d.units.filter(func(u): return u.cell.x == front + 1).size() == 2,
 		"the allies take the company's side, and a third column once its two are full")
-	_check(d.units.filter(func(u): return u.is_company()).size() == 10, "the company stays the company")
+	_check(d.units.filter(func(u): return u.is_company()).size() == 20, "the company stays the company")
 
 
 ## Settlements that like the company send their militia (Allies, Game.militia_town).
@@ -1119,7 +1121,26 @@ func _test_battle_lanes() -> void:
 			worst = mini(worst, f.lanes_across(99) if f._all_connected() else 0)
 			f.free()
 	g.free()
-	_check(worst >= BattleGrid.MIN_LANES, "300 fields of every kind: at least %d lanes across each (fewest %d)" % [BattleGrid.MIN_LANES, worst])
+	_check(worst >= BattleGrid.min_lanes(Battle.MAP_H), "300 fields of every kind: at least %d lanes across each (fewest %d)" % [BattleGrid.min_lanes(Battle.MAP_H), worst])
+	# Step 34-0: the bigger board's numbers, and the deploying columns kept clear.
+	_check(Battle.MAP_W == 24 and Battle.MAP_H == 16, "the board is 24 by 16")
+	_check(BattleGrid.front_column(24, true) == 6 and BattleGrid.front_column(24, false) == 17 and BattleGrid.front_column(12, true) == 1 \
+		and BattleGrid.front_column(12, false) == 10, "the front lines stand 11 apart (columns 6 and 17); on a 12-wide board, the old edges")
+	_check(BattleGrid.deploy_columns(24) == [5, 6, 17, 18] and BattleGrid.min_lanes(16) == 6 and is_equal_approx(BattleGrid.obstacle_scale(24, 16), 5.0)
+		and is_equal_approx(BattleGrid.obstacle_scale(12, 8), 1.0), "the clear columns, six lanes on 16 rows, five times the old obstacles")
+	var clear_ok := true
+	var crowd_ok := true
+	for kind in ["field", "forest", "lair"]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 77
+		var f := BattleGrid.new()
+		f.generate(rng, Battle.MAP_W, Battle.MAP_H, kind, "temperate")
+		for c in f.blocked:
+			clear_ok = clear_ok and not BattleGrid.deploy_columns(Battle.MAP_W).has(c.x)
+		crowd_ok = crowd_ok and f.obstacles.size() >= (25 if kind == "field" else 50)
+		f.free()
+	_check(clear_ok, "no tree or rock on either side's front and back columns")
+	_check(crowd_ok, "the bigger board is as crowded as the old (a field 25 obstacles or more, a forest or lair 50)")
 
 
 func _test_battle_pieces() -> void:
@@ -1154,7 +1175,7 @@ func _test_battle_pieces() -> void:
 				ok = ok and not r.intersects(Rect2(g.pieces[j]["pos"], g.pieces[j]["texture"].get_size() * BattleGrid.PIECE_SCALE))
 			if kind == "feature":
 				var col := int((r.position.x + r.size.x / 2.0) / BattleGrid.TILE)
-				ok = ok and col >= 2 and col <= g.width - 3
+				ok = ok and col >= 1 and col <= g.width - 2 and not BattleGrid.deploy_columns(g.width).has(col)  # step 34-0
 		_check(ok, "seed %d: on the board, off blocked tiles and other pieces, features in the middle" % seed)
 		total += g.pieces.size()
 		var grass := g.pieces.filter(func(p): return str(available[p["name"]]["kind"]) == "grass").size()

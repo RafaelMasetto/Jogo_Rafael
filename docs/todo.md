@@ -37,8 +37,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **33h is done**: the runs tuned the deadly bands (Professional, half Masterwork) and found two AI deadlocks, fixed;
   **step 33 is done but for 33f-2's art** (the owner paints `art_source/gemini/armor_prompts.md`; the PixelLab layers wait
   for the owner's go-ahead on credits). **Worth a look in play**: a level 5 company still seldom beats Very strong bands;
-  the legendary bandits are the hardest late fight. **Next**: step 34, the fog of war in battle: **drafted** in
-  `docs/fog_of_war.md` (2026-12-19), nine questions waiting for the owner's answers; nothing built yet.
+  the legendary bandits are the hardest late fight. **Step 34, the fog of war in battle, is settled** with the owner
+  (`docs/fog_of_war.md`, 2026-12-19: sight 7, hidden enemies vanish, an archer shoots only what they see, Spotted! stops
+  a move, the AI plays fair, night in, no Options switch). **34-0 is done** (no new save version): the board is **24 by
+  16**, with a camera (the whole board at half size, close up at full size with the wheel or Z, following whoever acts)
+  and the armies deployed nearer the middle, 11 tiles apart; the balance runs came out as before. **Worth a look in
+  play**: the camera's feel (the edge panning, the follow), and the half-size view's readability. **Next**: 34a, sight
+  and the veil. **Step 35** (hiding and surprise) waits for its own design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
@@ -340,6 +345,33 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 34-0: the bigger board** (2026-12-19, no new save version; the owner: "let's make the board bigger. Double the
+  current size. Gotta think about late game fights where there's gonna be a lot more fighters in a single battle").
+  - `Battle.MAP_W`/`MAP_H` **24 by 16** (was 12 by 8), the owner's pick of three shapes.
+  - **The camera**: the board is clipped to its view (`Battle.view_rect`, a `Control` with `clip_contents`) and scaled
+    under it. It opens on the **whole board at half size** (`fit_zoom`: on the 1280x720 canvas the view is the old
+    board's 768 by 512, and each art pixel one screen pixel, so the art stays sharp; full size on a canvas big enough;
+    smaller on one too small); the **mouse wheel** or **Z** goes **close up** at full size, where the mouse is, and back.
+    Close up the view **follows whoever acts** (when they stand outside its middle, `FOLLOW_BORDER`) and moves with the
+    **arrow keys**, a **right or middle drag** (a right click that does not drag still opens the sheet, now when let go),
+    or the mouse at the **window's edge**. The tile under the mouse counts only inside the view. The odds under Alt and
+    the floating words keep their size at either zoom; a heavy blow's shake rides on the camera.
+  - **Deploying nearer the middle** (`BattleGrid.front_column`, `DEPLOY_GAP` 11): the front lines start 11 tiles apart
+    (columns 6 and 17; they were 9), three columns deep each, the rows nearest the middle first; behind each army, room
+    to flank, fall back and flee (each side still flees through its own edge). The trees and rocks keep off each side's
+    front and back columns (`deploy_columns`; on a 12-wide board they are the old edge columns), and are as many more as
+    the board has room for (`obstacle_scale`: 5 times the old counts), the lanes across as many more (`min_lanes`: 6), the
+    painted features 4 times.
+  - The battle keys (F1) and the README list the zoom and the moving view; `--battle-zoom=1` opens close up, for the new
+    `battle_close` window shot.
+  - **Balance** (3 seeds a line): a starting company against Normal bands 12 of 12 (11 of 12 in 33h); the late company
+    (level 8, eight people, Professional gear) against Deadly 6 of 12 (goblins 3, bandits, orcs and undead 1 each), as in 33h.
+  - Tests: the combat test checks the board's size, the front columns 11 apart (the old edges on a 12-wide board), the clear
+    columns, six lanes, the crowding, and a company of 20 with 14 allies in its three columns; the battle input test the camera
+    with real input (opens on the whole board, the wheel close up keeping the spot under the mouse, the view stopping at the
+    board's edges, a right drag moving it and opening no sheet, a still right click opening one, the follow, no tile outside
+    the view, Z back). save 59, progression 9038, combat 2351, world 1299, factions 3900, translation 13105, contracts 1845,
+    battle input 193.
 - **Step 33h: the balance runs of the warbands by step** (2026-12-19, no new save version). The four peoples at every
   strength, 3 seeds a line (`tools\balance_runs.ps1`), against the company each strength is meant for:
   - A starting company: Weak 12 of 12 (quick), Normal 11 of 12, Strong 2 of 12 (about as before 33g); level 5 against Very
@@ -3587,15 +3619,22 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     shorter, perhaps the night, the woods and the weather shorter too), the tiles out of sight dimmed, enemies there
     hidden (or shown where last seen), and the AI playing by the same rule. A design to settle with the owner first:
     the sight ranges, what is remembered, how hidden enemies are shown, scouts and skills that see farther, and what
-    the AI may know. **Drafted** in `docs/fog_of_war.md` (2026-12-19): sight 7 along the line a shot takes (closed
-    helmets -2, eye traits, Eagle eye, night -3), the ground always known, the tiles out of sight dimmed, enemies there
-    hidden and outlined where last seen, "Spotted!" stopping a move, the AI by the same rule; nine questions for the owner.
-    Its parts, once settled:
+    the AI may know. **Settled** in `docs/fog_of_war.md` (2026-12-19, with the owner's answers): sight 7 along the line a
+    shot takes (closed helmets -2, eye traits, Eagle eye, night -3), the ground always known, the tiles out of sight
+    dimmed, hidden enemies vanishing until seen again (no outline), an archer shooting only what they see themselves,
+    "Spotted!" stopping a move, the AI playing fair, night in this step, no Options switch (the fog is the game). Its parts:
+    - ~~**34-0.** The bigger board (the owner, before the fog): 24 by 16, twice as wide and as tall, the camera (the whole
+      board at half size or close up, following whoever acts), the armies nearer the middle, front lines 11 apart~~ Done
+      (see *Done*);
     - **34a.** Sight and the veil: the sight number and its tooltips, the side's sight, the dimmed tiles, hidden enemies
-      (board, turn order as "?"), blows and shots only at seen targets, the Options switch and `--no-fog`;
-    - **34b.** Memory: the outlines where last seen, the quick unseen turns and their log lines, Alt for what is known;
-    - **34c.** Spotted: a move stops when a new enemy comes into sight, for both sides;
-    - **34d.** The AI by the same rule: targets among the seen, the last-seen places, advancing blind, garrisons holding,
-      the beasts' senses;
-    - **34e.** Night: the battle's hour, the darker board, who sees in the dark;
-    - **34f.** Balance runs with the fog: young and late companies, field, forest and lair.
+      (board, turn order as "?"), shots only at what the shooter sees, a striker seen, the quick unseen turns and their
+      log lines, Alt for the seen, a test-only `--no-fog`;
+    - **34b.** Spotted: a move stops when a new enemy comes into sight, for both sides;
+    - **34c.** The AI by the same rule: targets among the seen, the last-seen places, advancing blind, garrisons holding,
+      the beasts' senses (wolves and boars smell within 3, spiders feel within 4);
+    - **34d.** Night: the battle's hour, the darker board, who sees in the dark (the undead; the goblins and the dwarves
+      to ask);
+    - **34e.** Balance runs with the fog: young and late companies, field, forest and lair.
+35. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog): a fighter standing still
+    by trees seen only from nearer; a band that ambushes the company starting unseen in cover; a camp caught asleep.
+    A design to settle with the owner first.

@@ -24,6 +24,7 @@ func _ready() -> void:
 	_battle = BATTLE_SCENE.instantiate()
 	add_child(_battle)
 	await _test_keys()
+	await _test_camera()
 	await _test_speed()
 	_test_log()
 	await _test_aiming()
@@ -145,6 +146,84 @@ func _test_keys() -> void:
 		_check(acting.ap < ap or _battle.current != acting or not acting.is_alive(), "the blow was paid for")
 		_check(acting.picked == plain, "the blow stays picked for the next one")
 	focused.queue_free()
+
+
+## Step 34-0: the bigger board's camera, with real input: it opens on the whole board, the wheel goes close up where the
+## mouse is and back, a right drag moves the view (and opens no sheet), a right click that does not move opens one,
+## the view never leaves the board, whoever acts is brought into view, and the tile under the mouse counts only inside it.
+func _test_camera() -> void:
+	var ready := await _wait_for_player_turn()
+	_check(ready, "camera: a player's turn comes")
+	if not ready:
+		return
+	var b := _battle
+	var size := b.board_pixels()
+	_check(size == Vector2(24, 16) * BattleGrid.TILE, "camera: the board is 24 by 16 tiles")
+	_check(b.fit_zoom <= 1.0 and is_equal_approx(b.zoom, b.fit_zoom) and not b.close_up(), "camera: the battle opens on the whole board (zoom %.2f)" % b.zoom)
+	_check(b.view_rect.size.is_equal_approx((size * b.fit_zoom).floor()), "camera: the view holds the whole board at that zoom")
+	_check(b.board_to_screen(Vector2.ZERO).distance_to(b.view_rect.position) < 1.5 and b.board_to_screen(size).distance_to(b.view_rect.end) < 1.5,
+		"camera: the board's corners on the view's corners")
+	if b.fit_zoom >= 1.0:
+		return  # a canvas big enough shows it all at full size: no close up
+	# The wheel: close up, the board point under the mouse staying under it.
+	var at := b.view_rect.position + b.view_rect.size * Vector2(0.3, 0.6)
+	var under := b.screen_to_board(at)
+	_mouse_button(MOUSE_BUTTON_WHEEL_UP, at, true)
+	_check(b.close_up() and is_equal_approx(b.zoom, 1.0), "camera: the wheel up goes close up, at full size")
+	_check(b.screen_to_board(at).distance_to(under) < 1.5, "camera: where the mouse was, the same spot of the board stays under it")
+	# The view never leaves the board.
+	b.pan_by(Vector2(99999, 99999))
+	_check(b.screen_to_board(b.view_rect.end).distance_to(size) < 1.5, "camera: pushed past the corner, the view stops at the board's edge")
+	b.pan_by(Vector2(-99999, -99999))
+	_check(b.screen_to_board(b.view_rect.position).distance_to(Vector2.ZERO) < 1.5, "camera: and at the other corner")
+	# A right drag moves the view and opens no sheet.
+	var mid := b.view_rect.get_center()
+	var before := b.cam_center
+	_mouse_button(MOUSE_BUTTON_RIGHT, mid, true)
+	var motion := InputEventMouseMotion.new()
+	motion.button_mask = MOUSE_BUTTON_MASK_RIGHT
+	motion.position = mid - Vector2(80, 40)
+	motion.relative = Vector2(-80, -40)
+	_battle._unhandled_input(motion)
+	_mouse_button(MOUSE_BUTTON_RIGHT, mid - Vector2(80, 40), false)
+	_check(b.cam_center.distance_to(before + Vector2(80, 40)) < 1.5, "camera: a right drag moves the view (%s to %s)" % [before, b.cam_center])
+	_check(not b.hud.is_sheet_open(), "camera: a drag opens no sheet")
+	# Whoever acts is brought into view.
+	b.follow(b.current)
+	for _i in 120:
+		await get_tree().process_frame
+	var spot := b.board_to_screen(b.current.position)
+	_check(b.view_rect.has_point(spot), "camera: close up, whoever acts is brought into view")
+	# A right click that does not move: their sheet.
+	var cell_mid := b.board_to_screen(b.grid.cell_rect(b.current.cell).get_center())
+	Game.screenshot_mouse = cell_mid
+	_check(b._mouse_cell() == b.current.cell, "camera: the tile under the mouse, close up")
+	_mouse_button(MOUSE_BUTTON_RIGHT, cell_mid, true)
+	_mouse_button(MOUSE_BUTTON_RIGHT, cell_mid, false)
+	_check(b.hud.is_sheet_open(), "camera: a right click without a drag opens the sheet")
+	_press(KEY_ESCAPE)
+	Game.screenshot_mouse = Vector2(4, 4)
+	_check(b._mouse_cell() == Vector2i(-1, -1), "camera: outside the view, no tile is under the mouse")
+	Game.screenshot_mouse = Vector2(-1, -1)
+	# Z: back to the whole board.
+	_press(KEY_Z)
+	_check(not b.close_up() and is_equal_approx(b.zoom, b.fit_zoom), "camera: Z goes back to the whole board")
+	_check(b.board_to_screen(Vector2.ZERO).distance_to(b.view_rect.position) < 1.5, "camera: all of it in view again")
+
+
+func _mouse_button(button: MouseButton, at: Vector2, pressed: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.position = at
+	e.global_position = at
+	e.pressed = pressed
+	# Straight to the battle, in canvas pixels (pushed through the viewport, a headless window of another size would
+	# move them), as the map's test sends its wheel.
+	_battle._unhandled_input(e)
+	if button == MOUSE_BUTTON_WHEEL_UP or button == MOUSE_BUTTON_WHEEL_DOWN:
+		var up := e.duplicate()
+		up.pressed = false
+		_battle._unhandled_input(up)
 
 
 ## Step 18b: the third actions in a battle of their own, held at a player's turn (nobody else acts meanwhile): what each hit

@@ -674,9 +674,11 @@ body's as the legs' and feet's is, worn down after the legs and feet; drawn as a
 figures. The thick tunic and the hood stay below Common, as clothes, with the basic trousers and boots (no grade). **Every
 path is full** since step 33f: 38 new pieces, ten of them Named with their stories (the Red Jack, the Bellman's Kettle,
 the Houndskull, the Marcher's Greaves, the Long Road, the Master's Buckler, the Sea-King's Board, the Last Blazon, the
-Widow's Locket, the Captain's Star); `UPGRADES` climb every path Common to Masterwork. Their art is borrowed until painted:
-body armor, legs and feet wear the nearest piece's layers (`"art_as"`), helmets, shields and accessories their kind's
-look. Each piece is in the table as name (armor or defense / ranged, fatigue; price):
+Widow's Locket, the Captain's Star); `UPGRADES` climb every path Common to Masterwork. The shields, gloves and accessories
+have their own painted pictures (step 33f-2, Gemini, `art_source/gemini/armor_prompts.md`): every shield is held and shown
+as its own (`"picture"`, `Paperdoll.shield_picture`), the peoples' shields as their kind's; the rest is borrowed until
+painted: body armor, legs and feet wear the nearest piece's layers (`"art_as"`), helmets their kind's look, and a glove
+shows on the figure only once its PixelLab layer is made. Each piece is in the table as name (armor or defense / ranged, fatigue; price):
 
 | Path | Common | Quality | Professional | Masterwork | Named |
 |---|---|---|---|---|---|
@@ -1749,15 +1751,18 @@ scripts/
   ui/battle_hud.gd            battle interface
 assets/units/paperdoll/       the PixelLab paper-doll layers: a folder per race and sex, and manifest.json
 assets/units/weapons/         the weapons the figures hold (one PNG each, from PixelLab; new ones from Gemini sheets,
-                              tools/cut_weapon_sheet.gd), all at the figures' scale (about 4 cm a pixel,
+                              tools/cut_weapon_sheet.gd), and the shields' own pictures (<id>.png, step 33f-2, which
+                              also replaced the wooden and reinforced ones), all at the figures' scale (about 4 cm a pixel,
                               a sword 27 px beside a 45 px man; the lengths in tools/weapon_art.gd)
 assets/units/beasts/          wolves, wargs, dire wolves, giant and spitting spiders, boars and the cargo wagon (one PNG per look,
                               from PixelLab; tools/import_beasts.gd); the animated
                               looks' strips of frames in anim/<look>/
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons;
                               the bridge and ford from Pixel Engine
-assets/ui/item_icons/         the accessories' icons (Pixel Engine), one PNG per item id
-assets/ui/supply_icons/       step 30g: the supplies' painted icons (kinds, types, load, beasts by id; until painted, drawn)
+assets/ui/item_icons/         the accessories' and gloves' icons, one PNG per item id, 32x32 (Gemini, armor sheets A and
+                              B, step 33f-2; the Tusk of the First Chief from Pixel Engine)
+assets/ui/supply_icons/       step 30g: the supplies' painted icons (kinds, types, load, beasts by id; until painted, drawn):
+                              all 19 are in (2026-12-19, sheets A to C)
 assets/illustrations/         large pictures (the main menu backdrop)
 assets/illustrations/places/  the painted pictures of the places you enter, 1080x360 JPEG strips (painted in
                               Gemini, cut from art_source/gemini/places/ by tools/cut_places.ps1)
@@ -1828,7 +1833,9 @@ tools/make_mannequin.gd       turns a 12-frame bare sheet into a flat green mann
                               the big weapons' sheets (greatsword, great axe, maul, spears, polearms) hold one clip in 6 by 2
                               tall cells, the figure small in the lower half, and their clips keep 32 pixels over the canvas and on each side
                               for the blade held high or level (anims.json "above" and "side"; the battle draws them out into the frame's margin);
-                              such a sheet is cut at twice the width, laid out first by tools/make_tall_sheet.gd
+                              such a sheet is cut at twice the width, laid out first by tools/make_tall_sheet.gd; a clip
+                              painted with one weapon for its kind (the maul's, Paperdoll.CLIP_WEAPON) lends it to every
+                              weapon of that kind with no layer of its own there (every two-handed mace swings the maul)
 tools/make_tall_sheet.gd        lays a big weapon's painted bare sheet (actions_painted.*, 6 by 2) into cells twice as wide and
                               tall, each frame at the bottom and to the side its PLACES letter says (L, C, R), away from its
                               blade, as actions_bare.png: the room Gemini would not leave

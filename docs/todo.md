@@ -50,8 +50,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   armor, shield and accessory path full, ten of them Named, art borrowed. **33g is done** (save version 57): six named
   warbands per people, gear fixed by strength, leaders from Very strong on, no orc bows, lairs holding their own band.
   **33h is done**: the runs tuned the deadly bands (Professional, half Masterwork) and found two AI deadlocks, fixed;
-  **step 33 is done but for 33f-2's art** (the owner paints `art_source/gemini/armor_prompts.md`; the PixelLab layers wait
-  for the owner's go-ahead on credits). **Worth a look in play**: a level 5 company still seldom beats Very strong bands;
+  **step 33 is done but for 33f-2's PixelLab layers** (the painted art is in since 2026-12-19: the shields', gloves' and
+  accessories' pictures; the PixelLab layers wait for the owner's go-ahead on credits). **Worth a look in play**: a level 5 company still seldom beats Very strong bands;
   the legendary bandits are the hardest late fight. **Step 34, the fog of war in battle, is settled** with the owner
   (`docs/fog_of_war.md`, 2026-12-19: sight 7, hidden enemies vanish, an archer shoots only what they see, Spotted! stops
   a move, the AI plays fair, night in, no Options switch). **34-0 is done** (no new save version): the board is **24 by
@@ -395,6 +395,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     past rocks within 3 and not farther, a spider feeling only those who moved, a garrison holding and roused by time and
     by a blow). save 59, progression 9114, combat 2402, world 1318, factions 3900, translation 13162, contracts 1845,
     battle input 204 (progression and world count the other session's checks too).
+- **Step 33f-2 (part): the armor's painted pictures** (2026-12-19, no new save version). The owner painted the four
+  sheets of `art_source/gemini/armor_prompts.md` (through the paint queue); cut as written there: the 15 accessories
+  and the 5 gloves to `assets/ui/item_icons/` (32x32, `tools/cut_icon_sheet.gd`; the Pixel Engine bone amulet, silver
+  ring and bronze medallion replaced, so the fifteen are one set), the 20 shields to `assets/units/weapons/<id>.png`
+  (`tools/cut_weapon_sheet.gd`, a buckler 12 px to a tower shield 32). Every shield has `"picture": "<id>"` and is held
+  and shown as it (`Paperdoll.shield_picture`; its `look` still picks its attack layer); the wooden, reinforced, heater
+  and tower pictures are the new ones, so the peoples' shields of those kinds borrow them; only the goblins' pot lid is
+  still drawn in code. The gloves' icons show in the market and the Company screen (`Paperdoll.item_icon` reads the
+  hands from the icons folder). **Step 30g's art too**: the supplies' three sheets (`supply_icons_prompts.md`; of the
+  food's two takes the second, its pork and grain bag reading better small; sheet B came with its grid in the middle half
+  of a square picture, cut from that band) are cut to `assets/ui/supply_icons/` (48x48), all 19 icons, so the top bar,
+  the market and the stash show them instead of the drawn ones. Tests: the progression test checks every shield's and
+  glove's picture and that only the pot lid is drawn; the world test that every supply icon is painted.
+  **And the elf woman's maul** (step 25d's sheets 9a and 9b): the 18 layers painted, baked with no warnings
+  (`maul_bash`, the overhead smash, played by every two-handed mace; `maul_daze`, ringing the helm, baked for when the
+  skills' clips are played). Every two-handed mace borrows the painted maul in those clips (`Paperdoll.CLIP_WEAPON`)
+  while its own "art" stays the war axe elsewhere; the progression test checks the war maul, mallet, knight's maul and
+  orc maul swing it in twelve frames. Worth a look in play: the maul's head touches the top of the frame at the top of
+  the swing (frame 6).
 - **Step 34b: Spotted!** (2026-12-19, no new save version). A move stops on the tile where a new enemy comes into its
   side's sight (`Battle._spot`, in `perform_move` after each step; the first tile they can stand on, for a flyer or
   someone passing through a friend); the steps not taken keep their AP and fatigue. "Spotted!" floats over the one who
@@ -3695,8 +3714,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
         layer for each figure set), the gloves on the figures, the shields' and accessories' icons, and the figures'
         Gemini action layers where a piece changes the outline. **The Gemini prompts are written** (2026-12-19,
         `art_source/gemini/armor_prompts.md`): sheet A the 15 accessories (a row per kind, Common to Named), B the 5
-        gloves, C the bucklers and round shields, D the heaters and tower shields, with their cut commands; the owner
-        paints them. Left: Claude cuts them and wires the shields' own pictures and the gloves' icons; the PixelLab layers
+        gloves, C the bucklers and round shields, D the heaters and tower shields, with their cut commands. **Painted, cut
+        and in the game** (2026-12-19, see *Done*). Left: the PixelLab layers
         (listed there; credits: ask the owner first);
     - ~~**33g.** Warbands by step: each people's steps designed with the owner (names, who is in each, which grade they
       carry and wear), the random gear upgrade taken out, the orcs' bows and archers taken out (old saves: their bows map

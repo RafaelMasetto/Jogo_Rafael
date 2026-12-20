@@ -215,9 +215,8 @@ static func item_icon(id: String) -> Image:
 			if not parts.is_empty():
 				img = _layer(ICON_SET, parts[0][0], parts[0][1])
 		"left_hand":
-			if str(item.get("look", "")) != "":
-				img = shield_image(str(item["look"]))
-		"accessory":
+			img = shield_picture(item)
+		"accessory", "hands":  # step 33f-2: the gloves' painted icons too
 			var path := ITEM_ICON_DIR + id + ".png"
 			if ResourceLoader.exists(path):
 				img = _rgba((load(path) as Texture2D).get_image())
@@ -342,6 +341,9 @@ const POLE_MOTION := {"goblin_pole_cleaver": "pole_cut", "goblin_gutting_glaive"
 ## Weapon pictures whose 12-frame move is not their family's: the flail swings, the sickles hook, darts and knives are flicked.
 const ART_MOTION := {"flail": "flail_bash", "goblin_sickle": "sickle_stab"}
 const FLICKED_ART := ["goblin_shiv", "dagger"]
+## Clips painted with one weapon for its whole kind (2026-12-19): every two-handed mace swings the elf woman's painted
+## war maul in the maul's clips, whatever picture it borrows elsewhere ("art"), until its own layer is painted there.
+const CLIP_WEAPON := {"maul_bash": "maul", "maul_daze": "maul"}
 
 
 ## The 12-frame clip of a person's plain blow (2026-12-17, figures_12frame_plan.md): by the right hand's weapon, its family,
@@ -404,7 +406,10 @@ static func _action_frames(c: Combatant, set_id: String, info: Dictionary, clip:
 			parts.append(["shield-" + shield_look, ""])
 		var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
 		if str(w.get("art", "")) != "":
-			parts.append(["weapon-" + str(w["art"]), str(w.get("art_tint", ""))])
+			var weapon := ["weapon-" + str(w["art"]), str(w.get("art_tint", ""))]
+			if CLIP_WEAPON.has(clip) and not ResourceLoader.exists("%s%s/anim/%s/%s.png" % [DIR, set_id, clip, weapon[0]]):
+				weapon = ["weapon-" + str(CLIP_WEAPON[clip]), ""]
+			parts.append(weapon)
 	for part in parts:
 		if not ResourceLoader.exists("%s%s/anim/%s/%s.png" % [DIR, set_id, clip, part[0]]):
 			return []
@@ -540,9 +545,10 @@ static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array =
 		hands = _hands(set_id, info)
 	var near: Vector2i = hands[0] + Vector2i(MARGIN, MARGIN)
 	var far: Vector2i = hands[1] + Vector2i(MARGIN, MARGIN)
-	var shield_look := str(GameData.item(c.gear("left_hand")).get("look", ""))
+	var shield_item := GameData.item(c.gear("left_hand"))
+	var shield_look := str(shield_item.get("look", ""))
 	if shield_look != "" and shield_look != "buckler":
-		var shield := shield_image(shield_look)
+		var shield := shield_picture(shield_item)
 		img.blend_rect(shield, Rect2i(Vector2i.ZERO, shield.get_size()), far - shield.get_size() / 2 + Vector2i(1, 0))
 	# A second weapon (step 18d): held upright in the far hand, by the grip, as a guard.
 	var second: Dictionary = GameData.WEAPONS.get(c.gear("left_hand"), {})
@@ -566,7 +572,7 @@ static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array =
 			img.blend_rect(weapon, Rect2i(Vector2i.ZERO, weapon.get_size()), near - Vector2i(grip, weapon.get_height() / 2))
 	# The buckler (17c) is small enough to vanish behind the weapon: held up in the fist, over it and a little below.
 	if shield_look == "buckler":
-		var buckler := shield_image(shield_look)
+		var buckler := shield_picture(shield_item)
 		img.blend_rect(buckler, Rect2i(Vector2i.ZERO, buckler.get_size()), far - buckler.get_size() / 2 + Vector2i(1, 3))
 	return img
 
@@ -632,6 +638,18 @@ static func _weapon(art: String, tint: String) -> Image:
 				img = _tint(img, tint)
 		_images[key] = img
 	return _images[key]
+
+
+## Step 33f-2: the picture a shield is held and shown with: its own (Gemini, "picture" in GameData.ARMORS) when that file
+## is there, else its look's (shield_image()). null for an item that is not a shield.
+static func shield_picture(item: Dictionary) -> Image:
+	var own := str(item.get("picture", ""))
+	if own != "":
+		var art := _weapon(own, "")
+		if art != null:
+			return art
+	var look := str(item.get("look", ""))
+	return shield_image(look) if look != "" else null
 
 
 ## A shield's picture: its PixelLab art when there is one, else a round shield drawn in code in the PixelLab style:
@@ -888,9 +906,10 @@ static func missing_other_art() -> Dictionary:
 		match GameData.item_slot(id):
 			"left_hand":
 				var look := str(GameData.ARMORS[id].get("look", ""))
-				if not ResourceLoader.exists(WEAPON_DIR + look + "_shield.png"):
+				var own := str(GameData.ARMORS[id].get("picture", ""))
+				if not ResourceLoader.exists(WEAPON_DIR + look + "_shield.png") and (own == "" or not ResourceLoader.exists(WEAPON_DIR + own + ".png")):
 					shields.append(id)  # still drawn in code
-			"accessory":
+			"accessory", "hands":
 				if not ResourceLoader.exists(ITEM_ICON_DIR + id + ".png"):
 					accessories.append(id)  # still drawn in code
 	return {"weapons": weapons, "shields": shields, "accessories": accessories}

@@ -160,4 +160,4 @@ edges."* One icon wrong: ask for that cell again by its number (left to right, t
     tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=2x1 --inset=12 --trim --size=48 res://art_source/gemini/supply_icons/sheet_c.png res://assets/ui/supply_icons mule cart
 
 Then `--import`. The names are the game's own ids (`Supplies.KINDS`, `Supplies.TYPES`, `load`, `Supplies.BEASTS`); a
-picture missing keeps the drawn icon. Painted so far: none.
+picture missing keeps the drawn icon. Painted and cut 2026-12-19, all three (sheet A from `sheet_a_2.jpeg`; sheet B's grid filled only the middle half of a square picture, so it was cut from the band y 512 to 1536).

@@ -574,7 +574,7 @@ func _test_supply_icons() -> void:
 		for file in DirAccess.get_files_at(Supplies.ICON_DIR):
 			if file.ends_with(".png"):
 				_check(names.has(file.get_basename()), "the supply icon %s is one the game asks for" % file)
-	_check(painted >= 0, "supply icons painted: %d of %d" % [painted, names.size()])
+	_check(painted == names.size(), "every supply icon is painted (%d of %d)" % [painted, names.size()])
 
 
 ## Step 31a: the calendar (four seasons of 60 days from early spring), winter's snow creeping south over the temperate

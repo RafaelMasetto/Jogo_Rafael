@@ -720,13 +720,33 @@ func _test_icons_and_missing_art() -> void:
 	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
 		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()
-	_check(other["accessories"] == ["ring_of_the_drowned_queen", "iron_torc", "gilded_ring", "saints_pendant", "oathstone",
-			"the_widows_locket", "copper_ring", "falconers_ring", "tin_medal", "silver_medal", "gilded_medallion", "the_captains_star"]
-		and other["shields"] == ["buckler", "heater_shield", "orc_door_shield", "orc_skull_wall", "goblin_pot_lid",
-			"goblin_troll_hide_shield", "barrow_tower", "kings_ward", "tower_shield", "the_doorward", "steel_buckler",
-			"spiked_buckler", "duellists_buckler", "the_masters_buckler", "board_heater", "painted_heater", "knights_heater",
-			"the_last_blazon", "wicker_pavise", "boarded_pavise", "iron_faced_pavise"],  # step 23f: the factions' new ones too; 33f's
-		"drawn in code: the buckler, and 23b's and 23c's shields and accessories, which have no pictures yet (%s)" % [other])
+	# Step 33f-2: Gemini's armor sheets A to D gave every accessory, glove and market shield its own picture; only the
+	# goblins' pot lid (a buckler's look, drawn in code) is left.
+	_check(other["accessories"] == [] and other["shields"] == ["goblin_pot_lid"],
+		"drawn in code: only the goblins' pot-lid buckler (%s)" % [other])
+	for id in ["buckler", "steel_buckler", "spiked_buckler", "duellists_buckler", "the_masters_buckler", "wooden_shield",
+			"iron_rimmed_shield", "reinforced_shield", "bossed_war_shield", "the_sea_kings_board", "board_heater",
+			"painted_heater", "heater_shield", "knights_heater", "the_last_blazon", "wicker_pavise", "boarded_pavise",
+			"iron_faced_pavise", "tower_shield", "the_doorward"]:
+		var path: String = Paperdoll.WEAPON_DIR + id + ".png"
+		_check(str(GameData.ARMORS[id].get("picture", "")) == id and ResourceLoader.exists(path),
+			"the %s has its own Gemini picture" % id)
+		if ResourceLoader.exists(path):
+			var file := (load(path) as Texture2D).get_image()
+			var held := Paperdoll.shield_picture(GameData.ARMORS[id])
+			_check(held != null and held.get_size() == file.get_size(), "the %s is held as that picture" % id)
+			_check(Paperdoll.item_icon(id) != null and Paperdoll.item_icon(id).get_size() == file.get_used_rect().size,
+				"the %s's icon is that picture" % id)
+	_check(Paperdoll.shield_picture(GameData.ARMORS["the_doorward"]).get_size().y > Paperdoll.shield_picture(GameData.ARMORS["buckler"]).get_size().y * 2,
+		"a tower shield stands far taller than a buckler")
+	for id in ["leather_gloves", "riveted_gloves", "mail_mittens", "plate_gauntlets", "the_saints_hands"]:
+		var path: String = Paperdoll.ITEM_ICON_DIR + id + ".png"
+		_check(ResourceLoader.exists(path), "the %s has its painted icon" % id)
+		if ResourceLoader.exists(path):
+			var file := (load(path) as Texture2D).get_image()
+			_check(Paperdoll.item_icon(id) != null and Paperdoll.item_icon(id).get_size() == file.get_used_rect().size,
+				"the %s's icon is that picture" % id)
+			_check(PixelArt.item_texture(id).get_size() == Vector2(file.get_used_rect().size), "the %s's market and company icon is that picture" % id)
 	# 2026-12-13: the three accessories' icons (Pixel Engine), loaded as they are; 2026-12-16 the Tusk of the First Chief.
 	for id in ["bone_amulet", "silver_ring", "bronze_medallion", "tusk_of_the_first_chief"]:
 		var icon := Paperdoll.item_icon(id)
@@ -1266,6 +1286,24 @@ func _test_art() -> void:
 	_check(bake.work_width(true) == 2 * bake.work_width(false),
 		"a one-clip sheet is cut twice as wide, its figure the size the cutting was tuned on")
 	_check(Paperdoll.DEATH_CLIPS == ["die", "death"], "the death tries the 12-frame fall first")
+	# 2026-12-19: the elf woman's maul sheets are baked; every two-handed mace swings their painted maul (CLIP_WEAPON).
+	var elf_woman := Combatant.create("swordsman", RandomNumberGenerator.new(), false, "elf")
+	elf_woman.sex = "female"
+	elf_woman.hair_look = 0
+	elf_woman.set_gear("left_hand", "")
+	for slot in ["chest", "legs", "feet", "head", "hands"]:
+		elf_woman.set_gear(slot, "")
+	elf_woman.set_gear("chest", "gambeson")
+	elf_woman.set_gear("legs", "wool_trousers")
+	elf_woman.set_gear("feet", "leather_boots")
+	var elf_anims := Paperdoll.animations_of("elf_female")
+	_check(int(elf_anims.get("maul_bash", {}).get("frames", 0)) == 12 and int(elf_anims.get("maul_daze", {}).get("frames", 0)) == 12,
+		"the elf woman has the maul's two clips, twelve frames each")
+	for id in ["war_maul", "mallet", "knights_maul", "orc_maul"]:
+		elf_woman.set_gear("right_hand", id)
+		var clip_frames := Paperdoll._action_frames(elf_woman, "elf_female", Paperdoll._sets()["elf_female"], "maul_bash", 12)
+		_check(Paperdoll.twelve_clip(elf_woman) == "maul_bash" and clip_frames.size() == 12,
+			"an elf woman with a %s swings the painted maul in its twelve frames" % id)
 	var sheet_c: Array = (load("res://tools/import_figure_actions.gd").get_script_constant_map()["SHEETS"] as Dictionary)["c"]
 	_check(sheet_c.has("attack_thrust_two") and sheet_c.has("attack_thrust_over") and sheet_c.size() == 5,
 		"sheet C's rows hold both spear thrusts")

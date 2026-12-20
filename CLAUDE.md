@@ -91,7 +91,8 @@ started, prints the script errors and failed checks, and ends with one line per 
   so "[the NAME above]" is filled in. The figure files written by `figures_12_prompts.ps1` need no markers. Check with
   `tools\paint_queue.ps1 -List` and `-Show NAME`. The owner paints several at once: each copied prompt starts with the
   picture's name (`armor/sheet_a`), which Gemini is asked to write as its reply's first line, and when more than one
-  picture is "in Gemini" a download asks which it is (2026-12-19, after downloads were filed under the picture on show). Never fake or skip a painted layer to save pictures (the owner turned
+  picture is "in Gemini" a download asks which it is (2026-12-19, after downloads were filed under the picture on show). **Gemini paints at most
+  four pictures at once** (the owner, 2026-12-19), given each one's refs and prompt rightly: plan batches of up to four. Never fake or skip a painted layer to save pictures (the owner turned
   down hair copied by code: Gemini's hair moves with each frame).
 - **Weapons from Gemini** (the owner, 2026-12-17): the pictures the figures hold and the market shows (one upright picture
   per weapon) are painted in Gemini by the owner, sheets of a dozen on chroma green, from

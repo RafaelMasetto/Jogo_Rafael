@@ -83,7 +83,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   remembers where, heads for the company's side when blind), wolves and boars smell, spiders feel, a lair's garrison
   holds its ground at first. **Worth a look in play**: whether the blind enemy feels clever or lost, and the garrisons'
   wait. **34d is done** (no new save version): night battles, everyone but the undead seeing 3 less at night and 1 at
-  dawn and dusk, the board darker. **Next**: 34e, the balance runs with the fog. **Step 35** (hiding and surprise) waits for its own design.
+  dawn and dusk, the board darker. **34e is done, and so all of step 34**: the balance runs with the fog in the forest
+  and at lairs, against the same seeds without it, came out about even (no tuning); night battles on the field too.
+  **Worth a look in play**: a young company's lair fights run a few rounds longer (the garrison holds its ground).
+  **Next**: step 35, hiding and surprise, to design with the owner. **Step 35** (hiding and surprise) waits for its own design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
@@ -385,6 +388,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 34e: the balance runs with the fog** (2026-12-20, no new save version), **and so all of step 34**. `tools\balance_runs.ps1`
+  gained `-Terrain` (`--battle-terrain`; on lair ground the garrison holds), `-Hour` (`--battle-hour`) and `-NoFog`, so the same
+  seeds can be fought with and without the fog. 3 seeds a line; wins with the fog against without:
+  - A starting company against Normal bands of six peoples (wolves and spiders too): in the forest 16 of 18 against 17;
+    on lair ground 15 against 17, 13.4 rounds against 10.1 (the garrison holds its ground three rounds); in the field at
+    night 18 of 18.
+  - The late company (level 8, eight people, Professional gear) against Deadly bands of four peoples: in the forest 7 of 12
+    against 5, on lair ground 6 against 5.
+  - No stalemate, no battle without a result. The fog shifts the odds by a battle or two either way, within the noise of
+    3 seeds: no number changed. The eight suites are as at 34d (only the runs' script changed).
 - **Docs: figures and gear come from Gemini** (2026-12-20, the owner, after the pilot). `CLAUDE.md`'s art rules: no more
   PixelLab first sprites, paper-doll layers or animations; new beasts in 12-frame clips on two sheets; gear layers over
   the set's still mannequin, cut by `tools/cut_still_layer.gd`; PixelLab kept for the map's tiles and pieces. The todo's
@@ -3789,7 +3802,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       the beasts' senses (wolves and boars smell within 3, spiders feel within 4)~~ Done (see *Done*);
     - ~~**34d.** Night: the battle's hour, the darker board, who sees in the dark (the undead only, the owner 2026-12-20)~~
       Done (see *Done*);
-    - **34e.** Balance runs with the fog: young and late companies, field, forest and lair.
+    - ~~**34e.** Balance runs with the fog: young and late companies, field, forest and lair~~ Done (see *Done*): **step 34
+      is done**.
 35. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog): a fighter standing still
     by trees seen only from nearer; a band that ambushes the company starting unseen in cover; a camp caught asleep.
     A design to settle with the owner first.

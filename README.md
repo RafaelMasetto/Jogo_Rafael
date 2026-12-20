@@ -2438,6 +2438,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   33h: 1 Quality, 2 Professional, 3 Masterwork), as a late company wears it: light or no body armor becomes mail (the
   medium path), a bare head a helmet (`tools\balance_runs.ps1 -CompanyGear 2`). Since 33h an autoplay battle past 150
   rounds prints who is still standing (`STALEMATE:`) and the company withdraws, so a run never hangs
+- The balance runs also take `-Terrain K` (`--battle-terrain`), `-Hour H` (`--battle-hour`) and `-NoFog` (`--no-fog`),
+  to compare the same seeds with and without the fog of war, in the forest, at a lair or at night (step 34e)
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
 - `--mouse=X,Y`: in battle and on the map, pretends the mouse is at that point of the screen (to capture the tooltips)
 - `--map-zoom=Z`: the world map starts at zoom Z (`0.5`, `1` or `2`; `0.5` shows much more of the map)

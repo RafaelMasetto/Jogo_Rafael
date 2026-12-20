@@ -1,4 +1,4 @@
-# Step 34: a fog of war in battle (settled with the owner, 2026-12-19)
+# Step 34: a fog of war in battle (settled with the owner, 2026-12-19; built 2026-12-19 and 20, see docs/todo.md, Done)
 
 The owner, 2026-12-19, while settling 33e: closed helmets should cost **ranged accuracy and vision range**, the vision
 range "with Fog of War in battle". The accuracy is in (33e: -10 to hit with a shot, -5 for a Masterwork or Named closed

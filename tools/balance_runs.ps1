@@ -14,6 +14,10 @@
 # Step 23e: -CompanySize N (up to 10, the five backgrounds over again) and -CompanyGear N (every piece N steps up, as bought
 # in the market: 1 the middle game's gear, 2 the late game's) make a late company to try the deadly and legendary warbands.
 #
+# Step 34e: -Terrain K fights on that ground (field, forest, hills, lair or settlement; `--battle-terrain`; on lair ground the
+# garrison holds at first), -Hour H at that hour (`--battle-hour`: 22 for night), -NoFog without the fog of war (`--no-fog`),
+# to see what the fog changes on the same seeds.
+#
 # The battles run one after another (they share the test save folder).
 
 param(
@@ -24,6 +28,9 @@ param(
     [int]$CompanyLevel = 1,
     [int]$CompanySize = 0,
     [int]$CompanyGear = 0,
+    [string]$Terrain = "field",
+    [int]$Hour = 12,
+    [switch]$NoFog,
     [string]$Out = (Join-Path $env:TEMP "laminas_balance.csv")
 )
 
@@ -44,6 +51,8 @@ foreach ($faction in $Factions) {
                 if ($CompanyLevel -gt 1) { $gameArgs += "--company-level=$CompanyLevel" }
                 if ($CompanySize -gt 0) { $gameArgs += "--company-size=$CompanySize" }
                 if ($CompanyGear -gt 0) { $gameArgs += "--company-gear=$CompanyGear" }
+                $gameArgs += @("--battle-terrain=$Terrain", "--battle-hour=$Hour")  # step 34e
+                if ($NoFog) { $gameArgs += "--no-fog" }
                 $text = (& $godot @gameArgs 2>&1 | Out-String)
                 $result = [regex]::Match($text, "RESULT: (\w+) \| rounds=(\d+) \| players_alive=(\d+) \| enemies_alive=(\d+)")
                 if (-not $result.Success) {

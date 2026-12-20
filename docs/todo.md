@@ -7,6 +7,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
+- **Figures from Gemini, no PixelLab: a pilot** (2026-12-19, the owner asked whether Gemini can make the character models
+  instead of waiting on PixelLab's limits). Three pictures, first in the paint queue
+  (`art_source/gemini/gemini_figures_pilot_prompts.md`): the gold ant's whole sheet with no PixelLab sprite
+  (`beasts/ant_gold.png`, cut by `tools/cut_beast_sheet.gd` as the boars'), and the elf woman's chainmail and iron helmet
+  as still paper-doll layers painted over her still mannequin (`pilot/elf_female_still_mannequin.png`). **Not painted
+  yet.** Once they are in: cut them (the still layers need a small cutting tool, registered by the mannequin's green, to
+  write then), show them in battle beside the recoloured gambeson and hood, and if the owner likes them change the
+  conventions in `CLAUDE.md` (PixelLab kept for tiles and map pieces) and write the ants' other figures and 33f-2's
+  layers for Gemini.
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -355,6 +364,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: the prompts of the Gemini figures pilot** (2026-12-19, no new save version). `art_source/gemini/gemini_figures_pilot_prompts.md`,
+  first in `paint_queue.txt`: the gold ant's sheet designed by Gemini from its design-sheet line (the boar's sheet attached
+  for the layout only), and the elf woman's chainmail and iron helmet as still layers over a still mannequin made from
+  `figures/refs/elf_female_bare.png` by `tools/make_mannequin.gd`. Tests: none needed (no game file changed).
 - **Step 34b: Spotted!** (2026-12-19, no new save version). A move stops on the tile where a new enemy comes into its
   side's sight (`Battle._spot`, in `perform_move` after each step; the first tile they can stand on, for a flyer or
   someone passing through a friend); the steps not taken keep their AP and fatigue. "Spotted!" floats over the one who

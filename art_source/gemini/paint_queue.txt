@@ -5,6 +5,7 @@
 
 mode: a new chat for each picture, Helium, thinking on High
 
+gemini_figures_pilot_prompts.md
 armor_prompts.md
 supply_icons_prompts.md
 cleaver_flail_polearm_icons_prompts.md

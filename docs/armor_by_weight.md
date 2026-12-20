@@ -10,9 +10,10 @@ Drafted from the game as it is, then answered in part by the owner the same day 
 
 ## The owner's answers (2026-12-20)
 
-1. Option A or B: asked how B works (explained below), then **B**, with a guard: **a fighter who spent skill points on an
-   armor tree must not lose it by becoming stronger** ("we must watch out"). Three ways to keep that, under *Option B's
-   guard*; one to choose.
+1. Option A or B: asked how B works, then B with a guard: **a fighter who spent skill points on an armor tree must not
+   lose it by becoming stronger**. None of the first three guards pleased the owner; of three new directions he chose
+   **"strength gives room"** (*The rule*, below): the bands by the Load itself, and Endurance only widening the edges.
+   "Let's go with 2 for now. With play we can decide for sure later."
 2. **All five armor slots count**, certainly.
 3. **Soft edges** to start with (a skill fades as the Load leaves its band).
 4. **Load** will do for now.
@@ -72,8 +73,9 @@ is only the idea that **the skills read what the fighter actually carries, not a
   trees by type but gives each perk its own test.
 - **Our skills stay ours**: Slip aside, Second skin, Iron hide and the rest keep their effects; nothing becomes a Nimble,
   a Battle Forged or a Lithe (no "up to 60% less damage", no "5% of the armor left", no 20-40 window).
-- **And one thing neither game has (option B below): the load measured against the fighter's own strength.** Plate is
-  heavy on a thin archer and only medium on a broad-backed veteran; a fighter's band is how the kit sits on them.
+- **And one thing neither game has: the fighter's own strength widens their bands** (*The rule*, below). A strong
+  fighter stays at home a few points further past every edge; a slight one feels each edge sooner; and since strength
+  only widens, nobody loses a tree by growing stronger.
 
 ## The proposal
 
@@ -93,7 +95,8 @@ With these edges the kits above fall where they should (a full light kit 8-25, m
 moves between bands by what they put on: plate greaves on a light fighter can make them medium; a light fighter in a
 great helm and mail chausses is medium. The edges are first guesses, for the balance runs to settle.
 
-**Option B, the Load on the fighter** (ours alone): the band is the Load **as a share of the fighter's Endurance** (the
+**Option B, the Load on the fighter** (drafted; **not the rule chosen**, see *The rule* below, which keeps its point in
+another way): the band is the Load **as a share of the fighter's Endurance** (the
 stamina that already sets their fatigue pool; about 85 to 115 at hire, median 95, growing with levels and practice):
 Light up to 25%, Medium 26% to 45%, Heavy over 45%. The same kits on three fighters:
 
@@ -132,35 +135,35 @@ it), no longer as the rule.
 **What it does not change**: no save change (the Load is worked out from what is worn); the armor's numbers stay; the
 skills keep their effects.
 
-## Option B's guard: no tree lost to growing stronger
+## The rule: strength gives room (chosen 2026-12-20, for now)
 
-As B stands, Endurance only grows (levels, practice), so a fighter who built the Heavy tree in plate would slide to
-medium as they grew, and lose it. Three ways to stop that:
+**The bands go by the Load itself** (option A's edges): Light up to 25, Medium 26 to 42, Heavy 43 and up.
 
-1. **The frame** (proposed): the bands are measured against the fighter's **Endurance at hire**, kept for life (a new
-   save field; an older save takes the Endurance they have as their frame). The thin recruit and the broad one still sit
-   differently in the same armor, which is B's point; growing stronger never moves a band, and pays instead through the
-   bigger fatigue pool. Tooltip: "Load 35 against Aldric's frame of 95: 37%, medium".
-2. **Strength only adds**: the bands by the Endurance they have now, but a band the Load alone would reach (A's edges) is
-   never lost. Nothing is ever lost, but a fighter away from 100 often gets two neighbouring branches at once (a
-   veteran of 140 in the knight's plate: Heavy by the Load, Medium by the share): generous.
-3. **The invested tree holds**: the bands by the Endurance they have now, but the armor tree in which they know the most
-   skills counts as reached whenever the Load alone would reach it. Exactly the owner's guard, but the hardest to put in
-   a tooltip.
+**Soft edges** (the owner's answer 3): an armor skill is at **full strength inside its band** and **fades over the next
+10 points of Load outside it**, to nothing.
 
-The middle way above (Endurance moving the edges halfway) only halves the slide; it does not stop it.
+**The fighter's Endurance gives room**: each band's full-strength stretch is **widened on both sides by the fighter's
+Room**, Room = (Endurance - 100) / 5, rounded, between -5 and +5 (first guesses, to settle in play). A strong fighter
+stays at full strength a few points further past each edge; a slight one has narrower bands and sharper edges. The fade
+of 10 starts where the widened stretch ends.
 
-## Soft edges (the owner's answer 3)
+| Fighter | Room | Light full | Medium full | Heavy full |
+|---|---|---|---|---|
+| Slight, Endurance 84 | -3 | up to 22 | 29 to 39 | from 46 |
+| Average, 100 | 0 | up to 25 | 26 to 42 | from 43 |
+| Strong, 120 | +4 | up to 29 | 22 to 46 | from 39 |
+| Very strong, 140 | +5 | up to 30 | 21 to 47 | from 38 |
 
-Each armor skill is at **full strength inside its band** and **fades over the next 10 points outside it** (10 of Load
-in option A, 10 points of share in B), to nothing:
-
-- Light skills: full up to 25, fading to nothing at 35.
-- Medium skills: full from 26 to 42 (45% in B), fading to nothing 10 below and 10 above.
-- Heavy skills: full from 43 (over 45% in B), fading to nothing 10 below.
-
-A skill with a number fades with it, rounded: Slip aside's +5 Defense is +4 at 27, +2 at 31, nothing at 35; Iron hide's
-15% more armor points is 9% at 39. Its tooltip says how much works now and why ("+4 of 5: Load 27, light up to 25").
+- **Growing stronger never takes a tree away**: Endurance only grows with levels and practice, and Room only widens with
+  it, so every band reaches as far as it did, or farther. (Only a fall in Endurance, from hunger's wasting, could narrow
+  it, and that is not growth.)
+- **The slight and the strong still differ in the same armor**: the duellist's brigandine kit (Load 25) is full Light
+  for an average fighter, 70% for a slight one (3 past his 22), and comfortably Light for a strong one.
+- **The strong get some overlap**: a very strong fighter in the riveted mail kit (35) has Medium at full and Heavy at
+  70% (3 short of his 38). It is the reward for strength; the balance runs and play say if it is too much.
+- A skill with a number fades with it, rounded: Slip aside's +5 Defense, for an average fighter, is +4 at Load 27, +2
+  at 31, nothing at 35; Iron hide's 15% more armor points is 9% at 39. Its tooltip says how much works and why ("+4 of
+  5: Load 27; light up to 25 for Aldric, Endurance 100").
 
 **A skill with no number** (Thin air's roll again, Rooted's "nothing pushes them", The mail takes it, A step aside...)
 cannot be partly on. Two ways, for the owner:
@@ -169,6 +172,10 @@ cannot be partly on. Two ways, for the owner:
 
 ## Other ways, not taken (for the record)
 
+- **Option B as drafted** (the band by the Load's share of Endurance): a fighter growing stronger would slide out of a
+  heavier tree. The guards offered for it (the frame: Endurance at hire kept for life; strength only adds, two trees at
+  once; the invested tree holds) did not please the owner, nor two other directions (race and traits shifting the
+  bands; each armor skill known stretching its tree's band). The last could still come on top later.
 - **Body and helmet only** (as Battle Brothers and Legends): not taken, the owner wants all five slots.
 - **Hard bands**: not taken to start with; soft edges first.
 - **The heavy side by armor points left** (Battle Forged): a Heavy skill weakening as the armor is chewed down. Several
@@ -176,12 +183,12 @@ cannot be partly on. Two ways, for the owner:
 
 ## Parts, once settled
 
-- **35a.** The Load and its bands (A or B), the soft edges, the armor branches by band, the edge's wear by band, the
-  Load on the Company screen, the side panel and the tooltips, the skill texts, the glossary; tests.
-- **35b.** Balance runs (young and late companies): the edges and the fade tuned.
+- **35a.** The Load, its bands, the Room and the soft edges; the armor branches by them; the edge's wear by the target's
+  band; the Load on the Company screen, the side panel and the tooltips; the skill texts; the glossary; tests.
+- **35b.** Balance runs (young and late companies): the edges, the Room and the fade tuned.
 
 ## Open questions for the owner
 
-1. **B's guard**: the frame (Endurance at hire, proposed), strength only adds, or the invested tree holds?
-2. **The skills with no number**: fading as a chance, or working only at full strength?
-3. **The fade's width**: 10 points outside the band, to tune by the balance runs?
+1. **The skills with no number**: fading as a chance, or working only at full strength?
+2. **The numbers** (the edges 25 / 26-42 / 43, the fade of 10, the Room of (Endurance - 100) / 5 within ±5): first
+   guesses, to settle with the balance runs and in play?

@@ -412,8 +412,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (`maul_bash`, the overhead smash, played by every two-handed mace; `maul_daze`, ringing the helm, baked for when the
   skills' clips are played). Every two-handed mace borrows the painted maul in those clips (`Paperdoll.CLIP_WEAPON`)
   while its own "art" stays the war axe elsewhere; the progression test checks the war maul, mallet, knight's maul and
-  orc maul swing it in twelve frames. Worth a look in play: the maul's head touches the top of the frame at the top of
-  the swing (frame 6).
+  orc maul swing it in twelve frames. At the top of the swing (frame 6) the head stops 2 px below the top of the room the
+  clip keeps over her (`ABOVE_12`), whole (looked at 2026-12-20: it only seemed cut in the cropped preview).
 - **Step 34b: Spotted!** (2026-12-19, no new save version). A move stops on the tile where a new enemy comes into its
   side's sight (`Battle._spot`, in `perform_move` after each step; the first tile they can stand on, for a flyer or
   someone passing through a friend); the steps not taken keep their AP and fatigue. "Spotted!" floats over the one who

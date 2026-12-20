@@ -31,6 +31,8 @@ stand-in until it is painted on them too. Gloves are not here: the figures draw 
 >
 > Add only one thing, the same on every figure: the piece described below, worn as it would sit on a real body and fitted to each one's own build (wider on the broad ones, longer on the tall ones, smaller on the small ones), each the same piece in the same colours, with the same marks and the same wear, only its size and cut fitted to the body. A winged figure's wings stay exactly as they are, mannequin green: the piece passes under them. Draw it in crisp pixel art exactly like the second attached picture, which shows the same peoples dressed by this game's own artist (for the style only: do not copy their clothes): the same big square pixels, each pixel of a mannequin one pixel of the art, the same dark outline, the same few flat shades with hard edges, the light from the upper left. Nothing on the added thing is green: no green tint, no green reflection, no green shadow or rim of light on it, and no white outline around it; where it covers a figure, the figure does not show through. Which hand is which: the figures face the lower right, so each one's RIGHT hand is the one on the LEFT side of the figure. Change nothing else: not a pose, not a hand, not a wing, not the mannequins' greens, not the background; no ground, no shadow, no text, no other figure.
 >
+> Every texture must read at this size, from across a battlefield: mail is a fine even checker of single grey pixels; scales are stepped rows of small rounded tiles, each with a pale top edge and a dark tip, the rows offset like brickwork, never a checker; plate is broad smooth shapes with one bright highlight and dark hollows; leather is flat colour with a few creases and stitch lines; cloth is soft folds. Two pieces of a different make must never share a texture.
+>
 > The grade must read at a glance: a Common piece is plain, rough and cheap (iron, leather, cord, a little rust); a Quality one clean and well made; a Professional one a soldier's pride (bright steel, good leather, a little brass); a Masterwork one a master's, mirror-bright, with a maker's mark; a Named one old and famous, the one thing on a battlefield you would look at twice.
 
 <!-- paint-style: men and dead sheet -->
@@ -39,6 +41,8 @@ stand-in until it is painted on them too. Gloves are not here: the figures draw 
 >
 > Add only one thing, the same on every figure: the piece described below, worn as it would sit on a real body and fitted to each one's own build (wider on the broad ones, longer on the tall ones, smaller on the small ones), each the same piece in the same colours, with the same marks and the same wear, only its size and cut fitted to the body. A winged figure's wings stay exactly as they are, mannequin green: the piece passes under them. Draw it in crisp pixel art exactly like the second attached picture, which shows the same peoples dressed by this game's own artist (for the style only: do not copy their clothes): the same big square pixels, each pixel of a mannequin one pixel of the art, the same dark outline, the same few flat shades with hard edges, the light from the upper left. Nothing on the added thing is green: no green tint, no green reflection, no green shadow or rim of light on it, and no white outline around it; where it covers a figure, the figure does not show through. Which hand is which: the figures face the lower right, so each one's RIGHT hand is the one on the LEFT side of the figure. Change nothing else: not a pose, not a hand, not a wing, not the mannequins' greens, not the background; no ground, no shadow, no text, no other figure.
 >
+> Every texture must read at this size, from across a battlefield: mail is a fine even checker of single grey pixels; scales are stepped rows of small rounded tiles, each with a pale top edge and a dark tip, the rows offset like brickwork, never a checker; plate is broad smooth shapes with one bright highlight and dark hollows; leather is flat colour with a few creases and stitch lines; cloth is soft folds. Two pieces of a different make must never share a texture.
+>
 > The grade must read at a glance: a Common piece is plain, rough and cheap (iron, leather, cord, a little rust); a Quality one clean and well made; a Professional one a soldier's pride (bright steel, good leather, a little brass); a Masterwork one a master's, mirror-bright, with a maker's mark; a Named one old and famous, the one thing on a battlefield you would look at twice.
 
 <!-- paint-style: women sheet -->
@@ -46,6 +50,8 @@ stand-in until it is painted on them too. Gloves are not here: the figures draw 
 > The first attached picture redrawn exactly as it is, keep the background pure white: the same 6 figures, in the same places and the same poses, pixel for pixel, each the same size. Every figure is a mannequin, a flat silhouette in two greens only, bright green for the body and dark green for its outline and inner lines, standing seen three-quarters from above and facing the lower right. They are, in the top row from left to right: a human woman, of middling build, a dwarf woman, short, broad and sturdy, an elf woman, tall and slender, with long pointed ears swept back; in the bottom row from left to right: a winged woman, of an owl-like, bird-headed folk with a small beak, her two great feathered wings folded at her sides, an orc woman, tall and strong, with heavy shoulders and tusks, a goblin woman, small and wiry, with big ears and long thin arms. Keep every mannequin exactly as it is wherever it shows: the same two flat greens, no shading, no face, no skin, no hair, no other colour on it.
 >
 > Add only one thing, the same on every figure: the piece described below, worn as it would sit on a real body and fitted to each one's own build (wider on the broad ones, longer on the tall ones, smaller on the small ones), each the same piece in the same colours, with the same marks and the same wear, only its size and cut fitted to the body. A winged figure's wings stay exactly as they are, mannequin green: the piece passes under them. Draw it in crisp pixel art exactly like the second attached picture, which shows the same peoples dressed by this game's own artist (for the style only: do not copy their clothes): the same big square pixels, each pixel of a mannequin one pixel of the art, the same dark outline, the same few flat shades with hard edges, the light from the upper left. Nothing on the added thing is green: no green tint, no green reflection, no green shadow or rim of light on it, and no white outline around it; where it covers a figure, the figure does not show through. Which hand is which: the figures face the lower right, so each one's RIGHT hand is the one on the LEFT side of the figure. Change nothing else: not a pose, not a hand, not a wing, not the mannequins' greens, not the background; no ground, no shadow, no text, no other figure.
+>
+> Every texture must read at this size, from across a battlefield: mail is a fine even checker of single grey pixels; scales are stepped rows of small rounded tiles, each with a pale top edge and a dark tip, the rows offset like brickwork, never a checker; plate is broad smooth shapes with one bright highlight and dark hollows; leather is flat colour with a few creases and stitch lines; cloth is soft folds. Two pieces of a different make must never share a texture.
 >
 > The grade must read at a glance: a Common piece is plain, rough and cheap (iron, leather, cord, a little rust); a Quality one clean and well made; a Professional one a soldier's pride (bright steel, good leather, a little brass); a Masterwork one a master's, mirror-bright, with a maker's mark; a Named one old and famous, the one thing on a battlefield you would look at twice.
 
@@ -111,13 +117,13 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 > [the men sheet above]
 >
-> The thing to add: **the scale coat**. A scale coat: a coat from the shoulders to the middle of the thighs, **covered in small overlapping iron scales like a fish's**, each scale pointing down, in rows, a light edge on each scale's rim catching the light from the upper left; the scales sewn on a brown leather backing that shows at the neck and the hem. **Short sleeves of scales** to above the elbow; a split at the front of the skirt; a broad leather belt. Iron grey with a warm, oiled sheen; **one row near the hem of bronze scales**, replacements. Quality. It must not look like mail (no rings), a dragon's hide or plate.
+> The thing to add: **the scale coat**. A scale coat: a coat from the shoulders to the middle of the thighs, **covered all over, chest, belly, back, skirt and sleeves, in overlapping iron scales like a fish's or a roof's shingles**, every scale pointing down. At this size draw the scales as **clear stepped rows of small rounded tiles**: each row a band two pixels high, each scale in it two or three pixels wide with a **pale curved top edge and a dark pointed bottom tip**, the tips of one row overlapping the tops of the row below, the rows **offset by half a scale like brickwork**, so the whole coat reads as horizontal scalloped stripes from across the field. Never a checkerboard of single grey and dark pixels: that is mail, and this is not mail. The scales are sewn on a **brown leather backing** that shows only at the neck opening and the hem; **short sleeves of scales** to above the elbow; a split at the front of the skirt; a **broad brown leather belt** with an iron buckle. Iron grey with a warm, oiled sheen, the pale tops catching the light from the upper left; **one row near the hem of bronze scales**, replacements. Quality. It must not look like chainmail (no rings, no fine checker), a dragon's hide or plate.
 
 <!-- paint: art_source/gemini/gear_layers/scale_coat_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/scale_coat_men.png | prefix: Create an image, 16:9. | note: Scale coat, women -->
 
 > [the women sheet above]
 >
-> The thing to add: **the scale coat**. A scale coat: a coat from the shoulders to the middle of the thighs, **covered in small overlapping iron scales like a fish's**, each scale pointing down, in rows, a light edge on each scale's rim catching the light from the upper left; the scales sewn on a brown leather backing that shows at the neck and the hem. **Short sleeves of scales** to above the elbow; a split at the front of the skirt; a broad leather belt. Iron grey with a warm, oiled sheen; **one row near the hem of bronze scales**, replacements. Quality. It must not look like mail (no rings), a dragon's hide or plate.
+> The thing to add: **the scale coat**. A scale coat: a coat from the shoulders to the middle of the thighs, **covered all over, chest, belly, back, skirt and sleeves, in overlapping iron scales like a fish's or a roof's shingles**, every scale pointing down. At this size draw the scales as **clear stepped rows of small rounded tiles**: each row a band two pixels high, each scale in it two or three pixels wide with a **pale curved top edge and a dark pointed bottom tip**, the tips of one row overlapping the tops of the row below, the rows **offset by half a scale like brickwork**, so the whole coat reads as horizontal scalloped stripes from across the field. Never a checkerboard of single grey and dark pixels: that is mail, and this is not mail. The scales are sewn on a **brown leather backing** that shows only at the neck opening and the hem; **short sleeves of scales** to above the elbow; a split at the front of the skirt; a **broad brown leather belt** with an iron buckle. Iron grey with a warm, oiled sheen, the pale tops catching the light from the upper left; **one row near the hem of bronze scales**, replacements. Quality. It must not look like chainmail (no rings, no fine checker), a dragon's hide or plate.
 >
 > It is exactly the piece the figures wear in the third attached picture, painted before this one: the same design, the same colours, the same marks and wear; only fitted to these bodies.
 
@@ -357,7 +363,7 @@ Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `hea
 
 ### 18. Kettle hat (`kettle_hat`, head, quality)
 
-Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `head-kettle-hat`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-kettle-hat`).
 
 <!-- paint: art_source/gemini/gear_layers/kettle_hat_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Kettle hat, men -->
 
@@ -375,7 +381,7 @@ Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `hea
 
 ### 19. Spangenhelm (`spangenhelm`, head, common)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, orc_female, orc_male, winged_female, winged_male (as `head-spangenhelm`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `head-spangenhelm`).
 
 <!-- paint: art_source/gemini/gear_layers/spangenhelm_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Spangenhelm, men -->
 
@@ -411,7 +417,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 21. Sallet (`sallet`, head, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `head-sallet`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-sallet`).
 
 <!-- paint: art_source/gemini/gear_layers/sallet_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Sallet, men -->
 
@@ -429,7 +435,7 @@ Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `hea
 
 ### 22. Bascinet (`bascinet`, head, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, orc_female, orc_male, winged_female, winged_male (as `head-bascinet`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `head-bascinet`).
 
 <!-- paint: art_source/gemini/gear_layers/bascinet_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Bascinet, men -->
 
@@ -447,7 +453,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 23. Barbute (`barbute`, head, masterwork)
 
-Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `head-barbute`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-barbute`).
 
 <!-- paint: art_source/gemini/gear_layers/barbute_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Barbute, men -->
 
@@ -483,7 +489,7 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 
 ### 25. The Bellman's Kettle (`the_bellmans_kettle`, head, named)
 
-Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `head-the-bellmans-kettle`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-the-bellmans-kettle`).
 
 <!-- paint: art_source/gemini/gear_layers/the_bellmans_kettle_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: The Bellman's Kettle, men -->
 
@@ -771,7 +777,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 41. Bone cap (`orc_bone_cap`, head, common)
 
-Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `head-orc-bone-cap`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-orc-bone-cap`).
 
 <!-- paint: art_source/gemini/gear_layers/orc_bone_cap_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Bone cap, men -->
 
@@ -789,7 +795,7 @@ Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `hea
 
 ### 42. Horned helm (`orc_horned_helm`, head, quality)
 
-Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `head-orc-horned-helm`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-orc-horned-helm`).
 
 <!-- paint: art_source/gemini/gear_layers/orc_horned_helm_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Horned helm, men -->
 
@@ -807,7 +813,7 @@ Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `hea
 
 ### 43. Iron war-mask (`orc_iron_mask`, head, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, orc_female, orc_male, winged_female, winged_male (as `head-orc-iron-mask`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `head-orc-iron-mask`).
 
 <!-- paint: art_source/gemini/gear_layers/orc_iron_mask_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Iron war-mask, men -->
 
@@ -897,7 +903,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 48. Red cap (`goblin_red_cap`, head, common)
 
-Cut for: draugr_male, orc_female, orc_male, skeleton (as `head-goblin-red-cap`).
+Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `head-goblin-red-cap`).
 
 <!-- paint: art_source/gemini/gear_layers/goblin_red_cap_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Red cap, men and the dead -->
 
@@ -915,7 +921,7 @@ Cut for: draugr_male, orc_female, orc_male, skeleton (as `head-goblin-red-cap`).
 
 ### 49. Pot helm (`goblin_pot_helm`, head, quality)
 
-Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `head-goblin-pot-helm`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-goblin-pot-helm`).
 
 <!-- paint: art_source/gemini/gear_layers/goblin_pot_helm_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Pot helm, men -->
 
@@ -933,7 +939,7 @@ Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `hea
 
 ### 50. Spiked helm (`goblin_spiked_helm`, head, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, orc_female, orc_male, winged_female, winged_male (as `head-goblin-spiked-helm`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `head-goblin-spiked-helm`).
 
 <!-- paint: art_source/gemini/gear_layers/goblin_spiked_helm_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Spiked helm, men -->
 
@@ -1041,7 +1047,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 56. Grave cap (`grave_cap`, head, common)
 
-Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `head-grave-cap`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-grave-cap`).
 
 <!-- paint: art_source/gemini/gear_layers/grave_cap_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Grave cap, men -->
 
@@ -1059,7 +1065,7 @@ Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `hea
 
 ### 57. Legion helm (`legion_helm`, head, quality)
 
-Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `head-legion-helm`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-legion-helm`).
 
 <!-- paint: art_source/gemini/gear_layers/legion_helm_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Legion helm, men -->
 
@@ -1077,7 +1083,7 @@ Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `hea
 
 ### 58. Barrow visor (`barrow_visor`, head, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, orc_female, orc_male, winged_female, winged_male (as `head-barrow-visor`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `head-barrow-visor`).
 
 <!-- paint: art_source/gemini/gear_layers/barrow_visor_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Barrow visor, men -->
 

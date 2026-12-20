@@ -27,11 +27,16 @@ orange; the hem uneven where the leather was cut by eye. Common: rough, heavy, c
 leather shows between the rings) or a studded biker's vest.
 
 ## scale_coat
-A scale coat: a coat from the shoulders to the middle of the thighs, **covered in small overlapping iron scales like a
-fish's**, each scale pointing down, in rows, a light edge on each scale's rim catching the light from the upper left; the
-scales sewn on a brown leather backing that shows at the neck and the hem. **Short sleeves of scales** to above the elbow;
-a split at the front of the skirt; a broad leather belt. Iron grey with a warm, oiled sheen; **one row near the hem of
-bronze scales**, replacements. Quality. It must not look like mail (no rings), a dragon's hide or plate.
+A scale coat: a coat from the shoulders to the middle of the thighs, **covered all over, chest, belly, back, skirt and
+sleeves, in overlapping iron scales like a fish's or a roof's shingles**, every scale pointing down. At this size draw the
+scales as **clear stepped rows of small rounded tiles**: each row a band two pixels high, each scale in it two or three
+pixels wide with a **pale curved top edge and a dark pointed bottom tip**, the tips of one row overlapping the tops of the
+row below, the rows **offset by half a scale like brickwork**, so the whole coat reads as horizontal scalloped stripes from
+across the field. Never a checkerboard of single grey and dark pixels: that is mail, and this is not mail. The scales are
+sewn on a **brown leather backing** that shows only at the neck opening and the hem; **short sleeves of scales** to above
+the elbow; a split at the front of the skirt; a **broad brown leather belt** with an iron buckle. Iron grey with a warm,
+oiled sheen, the pale tops catching the light from the upper left; **one row near the hem of bronze scales**,
+replacements. Quality. It must not look like chainmail (no rings, no fine checker), a dragon's hide or plate.
 
 ## chainmail
 Chainmail, the hauberk of a sellsword who has worn it for years: a shirt of riveted iron rings from the shoulders to the

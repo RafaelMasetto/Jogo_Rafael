@@ -855,7 +855,8 @@ static func _rgba(img: Image) -> Image:
 
 
 ## Which worn items still lack their own art, for each set: {item id: {set id: "what it borrows"}}.
-## An item has its own art in a set when every layer it is drawn with exists in that set, untinted.
+## An item has its own art in a set when every layer it is drawn with exists in that set, untinted (and, for a helmet,
+## is its own, not its look's: step 33f-2).
 ## Otherwise it is a stand-in ("bottoms-wool-trousers, mail": a layer recoloured) or has nothing to
 ## draw ("nothing": drawn bare). Covers chest, legs, feet and head; a people's basic pair counts only for
 ## that people's sets. Shields, accessories and weapons are listed by missing_other_art().
@@ -880,6 +881,11 @@ static func missing_layers() -> Dictionary:
 					lacking = "nothing (%s missing)" % part[0]
 				elif str(part[1]) != "" and lacking == "":
 					lacking = "%s, %s" % [part[0], part[1]]
+			# Step 33f-2: a helmet worn as its look's layer (a kettle hat drawn as the iron helmet) still lacks its own.
+			var look := str(GameData.item(id).get("look", ""))
+			if slot == "head" and lacking == "" and look != "" and look != id and parts.size() == 1 \
+					and str(parts[0][0]) == "head-" + look.replace("_", "-"):
+				lacking = "%s (its look's)" % parts[0][0]
 			if lacking != "":
 				if not out.has(id):
 					out[id] = {}

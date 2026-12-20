@@ -26,8 +26,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   picture works** (2026-12-20: on the mannequins' grid, crisp, every people matched 94-100%). **Painted and cut: 39
   pictures, 21 pieces, 192 layers in the game** (every chest piece of the free peoples, the hood, the iron, closed and
   kettle helmets, the spangenhelm, and the sallet on the men; `gear_layers/cut.json`). **Next**: cut each new picture as
-  the owner paints (`cut` alone skips what is cut, about a minute a picture). **To repaint**: the women's scale coat (it
-  came as mail with a row of scales at the hem). Still to write: the ants' other figures (the rust-red worker, the
+  the owner paints (`cut` alone skips what is cut, about a minute a picture). **To repaint**: the scale coat, men's and women's
+  (2026-12-20, the owner: both came as mail with a row of scales at the hem; requeued, its description and every gear
+  prompt now say how each texture reads at this size). Still to write: the ants' other figures (the rust-red worker, the
   soldier, the queen).
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
@@ -400,6 +401,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33f-2 (part): the scale coat requeued, a texture rule for every gear prompt** (2026-12-20, no new save
+  version). The owner: repaint the scale coat (both sheets came as mail). Its description now draws the scales as stepped
+  rows of rounded tiles, never a checker, and the shared text of every gear prompt says how mail, scales, plate, leather
+  and cloth each read at this size (a correction carried forward, `CLAUDE.md`); the old pictures are in
+  `art_source/gemini/_replaced/` (not in git), the cut layers stay until the new ones are cut. `Paperdoll.missing_layers`
+  counts a helmet drawn as its look's layer (a kettle hat as the iron helmet) as still missing, so each helmet keeps its
+  own picture: the kettle hat and sallet re-cut onto the humans and goblins too (15 layers). Tests: all eight.
 - **Step 33f-2 (part): the gear layers of the first 39 pictures** (2026-12-20, no new save version): 140 more layers cut
   (the riveted mail, duellist's brigandine, knight's plate, plate cuirass, Gilded Hauberk, Red Jack and Iron Saint; the
   hood, iron helmet, kettle hat, spangenhelm, closed helmet and sallet; the women's chainmail, boiled jack, coat of

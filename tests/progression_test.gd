@@ -1320,9 +1320,11 @@ func _test_art() -> void:
 	# no frames of them yet, keep the recoloured stand-ins instead of falling back to the lunge.
 	_check(Paperdoll.set_layers("elf_female", "", "chest", "chainmail") == [["top-chainmail", ""]],
 		"the elf woman wears her own painted chainmail")
-	for id in ["helmet", "kettle_hat", "sallet"]:
-		_check(Paperdoll.set_layers("elf_female", "", "head", id) == [["head-helmet", ""]],
-			"the elf woman's %s is her own painted iron helmet (the look's layer)" % id)
+	for id in ["helmet", "kettle_hat", "sallet", "barbute"]:
+		var own_head: String = "head-" + str(id).replace("_", "-")
+		var want: String = own_head if ResourceLoader.exists("res://assets/units/paperdoll/elf_female/%s.png" % own_head) else "head-helmet"
+		_check(Paperdoll.set_layers("elf_female", "", "head", id) == [[want, ""]],
+			"the elf woman's %s is its own painted layer, or else her painted iron helmet (the look's)" % id)
 	for layer in ["top-chainmail", "head-helmet"]:
 		for anim in ["idle", "walk", "hit"]:
 			var fitted := Paperdoll._layer("elf_female", "anim/%s/%s" % [anim, layer], "")
@@ -1341,8 +1343,11 @@ func _test_art() -> void:
 	# Step 33f-2 (2026-12-20): the gear's layers painted in Gemini, seven peoples a picture (tools/gear_layers.gd). A helmet
 	# looks for its own layer before its look's; the sheets hold every people apart; every piece still without art has its
 	# description, so the prompts cover it.
-	_check(Paperdoll.set_layers("elf_female", "", "head", "kettle_hat") == [["head-helmet", ""]],
-		"a helmet with no layer of its own wears its look's (the elf woman's kettle hat is her iron helmet)")
+	_check(not ResourceLoader.exists("res://assets/units/paperdoll/elf_female/head-the-bellmans-kettle.png")
+		and Paperdoll.set_layers("elf_female", "", "head", "the_bellmans_kettle") == [["head-helmet", ""]]
+		and Paperdoll.missing_layers().get("the_bellmans_kettle", {}).has("elf_female")
+		or ResourceLoader.exists("res://assets/units/paperdoll/elf_female/head-the-bellmans-kettle.png"),
+		"a helmet with no layer of its own wears its look's, and still counts as missing its own")
 	var gear := load("res://tools/gear_layers.gd")
 	_check(gear.layer_name("sallet") == "head-sallet" and gear.layer_name("mail_chausses") == "bottoms-mail-chausses",
 		"a piece's layer is named as the paper doll looks for it, a helmet by its own id")

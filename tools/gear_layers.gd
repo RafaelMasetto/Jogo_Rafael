@@ -247,7 +247,11 @@ static func _style(count: int, top: String, bottom: String) -> String:
 		"it; where it covers a figure, the figure does not show through. Which hand is which: the figures face the lower " +
 		"right, so each one's RIGHT hand is the one on the LEFT side of the figure. Change nothing else: not a pose, not " +
 		"a hand, not a wing, not the mannequins' greens, not the background; no ground, no shadow, no text, no other " +
-		"figure.\n\nThe grade must read at a glance: a Common piece is plain, rough and cheap (iron, leather, cord, a " +
+		"figure.\n\nEvery texture must read at this size, from across a battlefield: mail is a fine even checker of " +
+		"single grey pixels; scales are stepped rows of small rounded tiles, each with a pale top edge and a dark tip, the " +
+		"rows offset like brickwork, never a checker; plate is broad smooth shapes with one bright highlight and dark " +
+		"hollows; leather is flat colour with a few creases and stitch lines; cloth is soft folds. Two pieces of a different " +
+		"make must never share a texture.\n\nThe grade must read at a glance: a Common piece is plain, rough and cheap (iron, leather, cord, a " +
 		"little rust); a Quality one clean and well made; a Professional one a soldier's pride (bright steel, good leather, " +
 		"a little brass); a Masterwork one a master's, mirror-bright, with a maker's mark; a Named one old and famous, the " +
 		"one thing on a battlefield you would look at twice.") % [count, top, bottom]

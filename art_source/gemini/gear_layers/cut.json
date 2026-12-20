@@ -105,7 +105,12 @@
 		"elf_male",
 		"winged_male",
 		"dwarf_female",
-		"winged_female"
+		"winged_female",
+		"human_male",
+		"goblin_male",
+		"human_female",
+		"elf_female",
+		"goblin_female"
 	],
 	"leather_armor": [
 		"dwarf_male",
@@ -172,7 +177,9 @@
 	"sallet": [
 		"dwarf_male",
 		"elf_male",
-		"winged_male"
+		"winged_male",
+		"human_male",
+		"goblin_male"
 	],
 	"scale_coat": [
 		"human_male",

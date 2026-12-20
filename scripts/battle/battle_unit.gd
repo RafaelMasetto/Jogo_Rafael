@@ -672,7 +672,7 @@ func move_along(path: Array, grid: BattleGrid, flying := false) -> void:
 		var target := grid.cell_to_world(next_cell)
 		face(target.x - position.x)
 		var t := create_tween()
-		t.tween_property(self, "position", target, 0.16)
+		t.tween_property(self, "position", target, 0.16 if visible else 0.01)  # step 34a: out of sight, no walk to watch
 		if not flying and not walking:
 			var hop := create_tween()
 			hop.tween_property(sprite, "position:y", rest_y - 6.0, 0.08)

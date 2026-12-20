@@ -25,6 +25,7 @@ func _ready() -> void:
 	add_child(_battle)
 	await _test_keys()
 	await _test_camera()
+	_test_fog_in_battle()
 	await _test_speed()
 	_test_log()
 	await _test_aiming()
@@ -147,6 +148,31 @@ func _test_keys() -> void:
 		_check(acting.picked == plain, "the blow stays picked for the next one")
 	focused.queue_free()
 
+
+## Step 34a: in a real battle the fog is on: the veil over what the company does not see, every enemy drawn exactly when
+## the company sees them (or saw them strike), the turn order's portraits hooded for the hidden.
+func _test_fog_in_battle() -> void:
+	var b := _battle
+	b.refresh_fog()
+	_check(b.fog and b.grid.veil_on and not b.seen_cells.is_empty(), "fog: on in a real battle, the veil drawn")
+	var right := true
+	var hidden := 0
+	for u in b.units:
+		if u.team == GameData.TEAM_PLAYER:
+			right = right and u.visible and b.shown(u)
+			continue
+		var should := b.seen_cells.has(u.cell) or b.revealed.has(u)
+		right = right and b.shown(u) == should and u.visible == should
+		if not should:
+			hidden += 1
+	_check(right, "fog: the company always shown, each enemy shown exactly when seen")
+	var hooded := 0
+	for entry in b.hud._queue_entries:
+		if not b.shown(entry[0]):
+			hooded += 1
+	var in_queue := ([b.current] + b.turn_queue).filter(func(u): return u != null and not b.shown(u)).size()
+	_check(hooded == mini(in_queue, b.hud._queue_entries.size()), "fog: a hooded ? in the turn order for each hidden enemy (%d)" % hooded)
+	_check(b.strike_targets(b.current).all(func(e): return b.shown(e)), "fog: Tab offers only enemies in sight")
 
 ## Step 34-0: the bigger board's camera, with real input: it opens on the whole board, the wheel goes close up where the
 ## mouse is and back, a right drag moves the view (and opens no sheet), a right click that does not move opens one,

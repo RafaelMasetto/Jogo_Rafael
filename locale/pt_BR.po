@@ -8112,8 +8112,8 @@ msgstr "Sentinela dos penhascos"
 msgid "Watched sea and valley from a ledge no one else could reach. Misses nothing, and is rarely hit."
 msgstr "Vigiava o mar e o vale de uma saliência que ninguém mais alcançava. Não deixa passar nada, e raramente é atingido."
 
-msgid "Sees ambushes coming (opens a choice in some events)."
-msgstr "Percebe emboscadas de longe (abre uma escolha em alguns eventos)."
+msgid "Sees ambushes coming (opens a choice in some events), and 2 tiles farther in battle."
+msgstr "Percebe emboscadas de longe (abre uma escolha em alguns eventos), e enxerga 2 casas mais longe em batalha."
 
 msgid "Vineyard hand"
 msgstr "Vinhateiro"
@@ -15179,3 +15179,41 @@ msgstr "Setas, arrastar, borda"
 
 msgid "Close up: move the view (the arrow keys, dragging with the right or middle button, or the mouse at the window's edge)"
 msgstr "De perto: move a vista (as setas, arrastando com o botão direito ou do meio, ou o mouse na borda da janela)"
+#: step 34a (the fog of war)
+msgid "In battle its wearer sees %d tiles less far (%d for a Masterwork or Named one)."
+msgstr "Em batalha, quem o usa enxerga %d casas a menos (%d com um Obra-prima ou Renomado)."
+
+msgid "%s is seen as they strike."
+msgstr "%s se revela ao atacar."
+
+msgid "someone unseen"
+msgstr "alguém fora de vista"
+
+msgid "Something moves beyond sight."
+msgstr "Algo se move fora de vista."
+
+msgid "An enemy out of sight: they act here, but no one of the company sees who, or where."
+msgstr "Um inimigo fora de vista: age aqui, mas ninguém da companhia vê quem é, nem onde."
+
+msgid "Sight"
+msgstr "Visão"
+
+msgid "%d for everyone"
+msgstr "%d para todos"
+
+msgid "Sight %d: %s."
+msgstr "Visão %d: %s."
+
+msgid "Never less than %d."
+msgstr "Nunca menos de %d."
+
+msgid "Out of sight: no one of the company sees this tile (too far, or trees and rocks in the way). An enemy may stand here unseen."
+msgstr "Fora de vista: ninguém da companhia vê esta casa (longe demais, ou árvores e pedras no caminho). Um inimigo pode estar aqui sem ser visto."
+
+msgid "Sight: how many tiles away a fighter sees in battle, counted as moves are, along a line trees and rocks do not block (the line a shot takes; the Forest-born see through trees, the flying over them). The tiles next to them are always seen. 7 for everyone; a closed helmet takes 2 away (1 with a Masterwork or Named visor), the keen-eyed traits add 1, Shortsighted takes 2, a cliff lookout sees 2 farther, Eagle eye 1."
+msgstr "Visão: a quantas casas um combatente enxerga em batalha, contadas como os passos, numa linha que árvores e pedras não bloqueiam (a linha de um disparo; os Filhos do bosque veem através das árvores, quem voa por cima delas). As casas ao lado são sempre vistas. 7 para todos; um elmo fechado tira 2 (1 com uma viseira Obra-prima ou Renomada), os traços de olhar aguçado somam 1, Míope tira 2, uma Sentinela dos penhascos enxerga 2 mais longe, Olho de águia 1."
+
+msgid "The company sees what any of its fighters sees; the rest of the field is dimmed and the enemies there hidden. A shot needs the shooter's own sight of the target: a bow shoots no farther than its archer sees. An enemy who strikes is seen until the end of their next turn."
+msgstr "A companhia vê o que qualquer um dos seus combatentes vê; o resto do campo fica escurecido e os inimigos ali, escondidos. Um disparo precisa que o próprio atirador veja o alvo: um arco não atira mais longe do que seu arqueiro enxerga. Um inimigo que ataca fica visível até o fim do seu próximo turno."
+msgid "%d sight"
+msgstr "%d de visão"

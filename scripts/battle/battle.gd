@@ -336,6 +336,7 @@ func _log_vip() -> void:
 
 func _build_scene(terrain_kind: String) -> void:
 	_set_trait_place(terrain_kind)
+	fog = not Game.debug_no_fog  # step 34a
 	board_clip = Control.new()
 	board_clip.clip_contents = true
 	board_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE  # the clicks go on to _unhandled_input
@@ -378,9 +379,11 @@ func _build_scene(terrain_kind: String) -> void:
 		s.scale = Vector2(k, k)
 		s.position = grid.cell_to_world(cell)
 		entities.add_child(s)
+		_obstacle_sprites[cell] = s  # step 34a: darkened under the veil
 
 	hud = BattleHUD.new()
 	add_child(hud)
+	hud.is_shown = shown  # step 34a: hidden enemies are a `?` in the turn order
 	hud.end_turn_requested.connect(_on_end_turn_requested)
 	hud.wait_requested.connect(_on_wait_requested)
 	hud.retreat_requested.connect(_on_retreat_requested)
@@ -610,6 +613,153 @@ func _pan_by_keys(delta: float) -> void:
 		pan_by(dir.normalized() * PAN_SPEED * delta / maxf(0.01, Engine.time_scale))
 
 
+# ------------------------------------------------------------------ the fog of war (step 34a)
+
+## Step 34a (docs/fog_of_war.md, settled with the owner 2026-12-19): each fighter sees GameData.SIGHT_BASE tiles, more or
+## less (Combatant.sight), along the line a shot takes; the company's side sees what any of its fighters sees, the rest
+## of the board under a veil and the enemies there hidden. A shot needs the shooter's own sight of the target. In 34a the
+## AI still knows where everyone is (34c makes it play by the same rule). --no-fog turns it off (the older tests).
+var fog := true
+## Each fighter's view: unit -> {"cell", "sight", "cells": {Vector2i: true}}, made again when they move or see farther.
+var _views := {}
+## What the company's side (the company and its allies) sees: Vector2i -> true.
+var seen_cells := {}
+## Enemies seen as they struck: unit -> "this" (struck in its own turn) or "next" (seen until the end of its next turn).
+var revealed := {}
+## The trees and rocks by tile, darkened under the veil.
+var _obstacle_sprites := {}
+## The round the log last said something moved beyond sight (once a round).
+var _unseen_move_round := -1
+## What the fog was last worked out from (the fighters' tiles and sights, who is revealed): unchanged, nothing to redo.
+var _fog_key := []
+
+
+## How many tiles away "u" sees in this battle (34d adds the night).
+func sight_of(u: BattleUnit) -> int:
+	return u.data.sight()
+
+
+## Do they see through trees? The Forest-born (they shoot through them too) and whoever flies (from above).
+func sees_through_trees(u: BattleUnit) -> bool:
+	return u.data.has_trait("forest_born") or u.data.can_fly()
+
+
+## Does "u", standing at "from", see "cell"? The tiles next to them always; farther, within their sight and along a line
+## trees and rocks do not block.
+func sees(u: BattleUnit, cell: Vector2i, from := NO_CELL) -> bool:
+	var at := u.cell if from == NO_CELL else from
+	var d := BattleGrid.manhattan(at, cell)
+	if d <= 1:
+		return true
+	return d <= sight_of(u) and grid.clear_line(at, cell, sees_through_trees(u))
+
+
+## Every tile "u" sees from where they stand (kept until they move or their sight changes).
+func view_of(u: BattleUnit) -> Dictionary:
+	var s := sight_of(u)
+	var v: Dictionary = _views.get(u, {})
+	if not v.is_empty() and v["cell"] == u.cell and int(v["sight"]) == s:
+		return v["cells"]
+	var cells := {}
+	for dy in range(-s, s + 1):
+		var w := s - absi(dy)
+		for dx in range(-w, w + 1):
+			var c := u.cell + Vector2i(dx, dy)
+			if grid.in_bounds(c) and sees(u, c):
+				cells[c] = true
+	_views[u] = {"cell": u.cell, "sight": s, "cells": cells}
+	return cells
+
+
+## Does the side "team" see "u"? Its own always; the company's side what its fighters see and whoever was seen striking;
+## the enemy, in 34a, everyone. Without the fog, everyone everyone.
+func side_sees(team: int, u: BattleUnit) -> bool:
+	if not fog or u.team == team or team != GameData.TEAM_PLAYER:
+		return true
+	return seen_cells.has(u.cell) or revealed.has(u)
+
+
+## Is "u" shown to the player (on the board, in the turn order, in the log by name)?
+func shown(u: BattleUnit) -> bool:
+	return side_sees(GameData.TEAM_PLAYER, u)
+
+
+## The unit at "cell" as the player sees it: none there if it is hidden in the fog.
+func shown_unit_at(cell: Vector2i) -> BattleUnit:
+	var u := unit_at(cell)
+	return u if u != null and shown(u) else null
+
+
+## "u" struck: seen by everyone until the end of its next turn (a shot gives away where it came from).
+func reveal(u: BattleUnit) -> void:
+	if not fog or u == null or u.team == GameData.TEAM_PLAYER:
+		return
+	var was := shown(u)
+	revealed[u] = "this" if u == current else "next"
+	if not was:
+		refresh_fog()
+		if hud != null:
+			hud.log_message("[color=#e0b060]%s[/color]" % tr("%s is seen as they strike.") % _name_bb(u))
+
+
+## At the end of "u"'s turn: seen for striking in this turn, they stay seen through the next; from the next, no longer.
+func _end_reveal(u: BattleUnit) -> void:
+	if not revealed.has(u):
+		return
+	if revealed[u] == "this":
+		revealed[u] = "next"
+	else:
+		revealed.erase(u)
+
+
+## Works the fog out again: what the company's side sees, the veil, the enemies shown or hidden (the fallen too: once
+## seen, a body stays), the trees and rocks under the veil darkened, the turn order's "?".
+func refresh_fog() -> void:
+	if grid == null:
+		return
+	if not fog:
+		if grid.veil_on:
+			grid.set_veil({}, false)
+		return
+	seen_cells = {}
+	for u in units:
+		if u.team == GameData.TEAM_PLAYER and u.is_alive() and not u.data.is_object():
+			seen_cells.merge(view_of(u))
+	var changed := false
+	for u in units:
+		var show := shown(u)
+		if u.visible != show:
+			u.visible = show
+			changed = true
+	if corpses != null:
+		for c in corpses.get_children():
+			if c is BattleUnit and not c.visible and seen_cells.has(c.cell):
+				c.visible = true
+	for c in _obstacle_sprites:
+		(_obstacle_sprites[c] as Sprite2D).modulate = Color(0.55, 0.55, 0.62) if not seen_cells.has(c) else Color.WHITE
+	grid.set_veil(seen_cells, true)
+	_fog_key = _fog_signature()
+	if changed and hud != null:
+		hud.update_queue(current, turn_queue)
+
+
+## What the fog depends on: everyone's tile and sight, and who is revealed (a change means the fog must be worked out
+## again: a push, a pull, a fall, a helmet knocked off...).
+func _fog_signature() -> Array:
+	var key: Array = [revealed.size()]
+	for u in units:
+		key.append(u.cell)
+		key.append(u.team)
+		key.append(sight_of(u) if u.team == GameData.TEAM_PLAYER else 0)
+	return key
+
+
+## Each frame: whatever moved anyone (pushes and pulls too) brings the fog up to date.
+func _fog_tick() -> void:
+	if fog and grid != null and _fog_signature() != _fog_key:
+		refresh_fog()
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_MOUSE_EXIT:
 		_mouse_in_window = false
@@ -693,7 +843,9 @@ func _next_turn() -> void:
 	if not current.has_waited:
 		count_down_cooldowns(current)
 	current.set_active(true)
-	follow(current)  # step 34-0: close up, the camera brings whoever acts into view
+	refresh_fog()  # step 34a
+	if shown(current):
+		follow(current)  # step 34-0: close up, the camera brings whoever acts into view
 	grid.set_active_cell(current.cell)
 	hud.update_queue(current, turn_queue)
 	hud.show_unit(current)
@@ -723,7 +875,8 @@ func _next_turn() -> void:
 			hud.set_hint(tr("%s is panicking and won't obey: running for the map edge.") % current.data.display_name)
 		elif current.ally:
 			hud.set_hint(tr("%s fights beside the company, on their own.") % current.data.display_name)
-		await get_tree().create_timer(0.4).timeout
+		if shown(current):  # step 34a: an enemy out of sight takes its turn at once
+			await get_tree().create_timer(0.4).timeout
 		if state == State.ENDED:
 			return
 		if current.is_company() and Game.debug_retreat_round > 0 and round_number >= Game.debug_retreat_round:
@@ -757,6 +910,7 @@ func _end_turn() -> void:
 		return
 	if current != null:
 		current.set_active(false)
+		_end_reveal(current)  # step 34a
 		current.steps_taken = 0  # step 18f
 		if not turn_queue.has(current):
 			current.read_hit = 0  # step 18c
@@ -796,6 +950,7 @@ func _can_still_act(u: BattleUnit) -> bool:
 
 func _process(delta: float) -> void:
 	_pan_by_keys(delta)
+	_fog_tick()  # step 34a
 	# Alt is polled, not caught as an event: letting go of it over another window still hides the overlay.
 	var alt := Game.debug_hold_alt or (Input.is_key_pressed(KEY_ALT) and state != State.ENDED)
 	if alt != _alt_shown:
@@ -942,7 +1097,7 @@ func _on_right_click() -> void:
 		_cancel_aiming()  # a right click takes the picked action back, before it opens any sheet
 		return
 	# Anyone's full sheet, at any moment: it changes nothing in the fight.
-	var who := unit_at(_mouse_cell())
+	var who := shown_unit_at(_mouse_cell())
 	if who != null and state != State.ENDED:
 		hud.open_sheet(who)
 
@@ -961,7 +1116,7 @@ func _on_board_click(cell: Vector2i) -> void:
 	if is_area(picked_action()) and can_use_ability(current, picked_action()):
 		_aim_area(cell)  # step 18b: a tile, not an enemy, is picked
 		return
-	var target := unit_at(cell)
+	var target := shown_unit_at(cell)  # step 34a: a hidden enemy's tile is an empty tile, as far as the player knows
 	if kind_of(picked_action()) == "step" and can_use_ability(current, picked_action()):  # step 18e
 		if pick_cells(current, picked_action()).has(cell):
 			_use_at(picked_action(), null, cell)
@@ -1082,11 +1237,14 @@ func strike_targets(u: BattleUnit) -> Array:
 	var id := u.picked if u != null and u.data.action_ids().has(u.picked) else ""
 	if id != "" and not is_main_blow(u, id):
 		for e in ability_targets(u, id):
-			now.append([e, ability_chance(u, id, e)])
+			if side_sees(u.team, e):  # step 34a: only those in sight
+				now.append([e, ability_chance(u, id, e)])
 		now.sort_custom(func(a, b): return a[1] > b[1])
 		return now.map(func(pair): return pair[0])
 	for e in enemies_of(u):
 		var enemy: BattleUnit = e
+		if not side_sees(u.team, enemy):
+			continue  # step 34a: Tab picks only enemies in sight
 		if can_attack(u, enemy, u.cell):
 			now.append([enemy, hit_chance(u, enemy, u.cell)])
 			continue
@@ -1121,7 +1279,7 @@ func _cycle_target(step: int) -> void:
 func _on_enter() -> void:
 	if state != State.PLAYER_INPUT or hud.is_dialog_open():
 		return
-	var target := _key_target if _key_target != null and units.has(_key_target) else unit_at(_mouse_cell())
+	var target := _key_target if _key_target != null and units.has(_key_target) else shown_unit_at(_mouse_cell())
 	if target != null and (target.team != current.team or kind_of(picked_action()) == "ally"):
 		_strike(target)
 
@@ -1287,6 +1445,8 @@ func _draw_overlay() -> void:
 	var inv := 1.0 / zoom  # step 34-0: the labels keep their size when the whole board shows at half size
 	for e in enemies_of(current):
 		var u: BattleUnit = e
+		if not shown(u):
+			continue  # step 34a
 		var dmg := damage_range(current, u)
 		var chance := "%d%%" % hit_chance(current, u, current.cell)
 		var damage := "%d-%d" % [dmg.x, dmg.y]
@@ -1334,7 +1494,7 @@ func _update_hover() -> void:
 			hud.show_unit(current)
 		return
 
-	var hovered := unit_at(cell)
+	var hovered := shown_unit_at(cell)  # step 34a: nobody there, as far as the player knows, if hidden
 	hud.show_unit(hovered if hovered != null else current)
 	hud.highlight_in_queue(hovered)
 
@@ -1420,6 +1580,8 @@ func tile_tip(cell: Vector2i, team: int) -> String:
 			lines.append(tr("A flyer can land on it and fight from up there."))
 	if grid.snares.has(cell) and int(grid.snares[cell]) == team:
 		lines.append(tr("Your snare: the first enemy to step here is caught."))
+	if team == GameData.TEAM_PLAYER and grid.veiled(cell):  # step 34a
+		lines.append(tr("Out of sight: no one of the company sees this tile (too far, or trees and rocks in the way). An enemy may stand here unseen."))
 	return "\n".join(lines)
 
 
@@ -1925,8 +2087,12 @@ func in_range(attacker: BattleUnit, target_cell: Vector2i, from_cell: Vector2i) 
 func reaches(attacker: BattleUnit, target_cell: Vector2i, from_cell: Vector2i) -> bool:
 	if not in_range(attacker, target_cell, from_cell):
 		return false
-	return BattleGrid.manhattan(from_cell, target_cell) <= 1 \
-		or grid.clear_line(from_cell, target_cell, attacker.data.has_trait("forest_born"))
+	var d := BattleGrid.manhattan(from_cell, target_cell)
+	if d <= 1:
+		return true
+	if fog and d > sight_of(attacker):
+		return false  # step 34a: a shot needs the shooter's own sight of the target
+	return grid.clear_line(from_cell, target_cell, attacker.data.has_trait("forest_born"))
 
 
 ## Step 18e: whoever was called out can strike nobody but who called, while they stand on the field.
@@ -3122,7 +3288,7 @@ func path_risk(unit: BattleUnit, path: Array) -> Dictionary:
 	for step in path:
 		if halted_by != null:
 			p_pass = 0.0  # they were stopped a tile ago
-		var here := zoc_threats(unit, from)
+		var here := zoc_threats(unit, from).filter(func(e): return side_sees(unit.team, e))  # step 34a: who is known
 		if quiet and not here.is_empty():
 			quiet = false
 			here = []
@@ -3134,7 +3300,7 @@ func path_risk(unit: BattleUnit, path: Array) -> Dictionary:
 			damage += p_pass * chance / 100.0 * expected_damage(e, unit)
 			p_pass *= 0.0 if holds_fast(e) else 1.0 - chance / 100.0  # step 18f: Nobody gets past
 		# A Spearwall (17b) strikes whoever steps into its reach, once each.
-		for e in spearwall_threats(unit, from, step):
+		for e in spearwall_threats(unit, from, step).filter(func(o): return side_sees(unit.team, o)):
 			if threats.any(func(t): return t[0] == e):
 				continue
 			if not risky.has(step):
@@ -3143,7 +3309,7 @@ func path_risk(unit: BattleUnit, path: Array) -> Dictionary:
 			threats.append([e, chance])
 			damage += p_pass * chance / 100.0 * expected_damage(e, unit)
 			p_pass *= 1.0 - chance / 100.0
-		for e in whirl_threats(unit, from, step):  # step 33b-2
+		for e in whirl_threats(unit, from, step).filter(func(o): return side_sees(unit.team, o)):  # step 33b-2
 			if threats.any(func(t): return t[0] == e):
 				continue
 			if not risky.has(step):
@@ -3296,7 +3462,7 @@ func enemy_reach_cells(team: int) -> Dictionary:
 	var cells := {}
 	for u in units:
 		var e: BattleUnit = u
-		if e.team == team or not e.is_alive() or e.is_fleeing() or e.data.is_object():
+		if e.team == team or not e.is_alive() or e.is_fleeing() or e.data.is_object() or not side_sees(team, e):  # step 34a: the known only
 			continue
 		var budget := maxi(0, e.data.max_ap - e.data.attack_ap())
 		var steps := 0 if e.rooted else turn_free_steps(e) + floori(budget / float(step_ap(e)))
@@ -3452,6 +3618,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 		return
 	if flying:
 		await unit.take_off()
+	var unseen := not shown(unit)  # step 34a
 	var stopped := false
 	for step in path:
 		var next_cell: Vector2i = step
@@ -3481,6 +3648,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 		var from_cell := unit.cell
 		_pay_step(unit)
 		await unit.move_along([next_cell], grid, flying)
+		refresh_fog()  # step 34a: the step may bring someone into sight, or out of it
 		if not stopped:
 			for e in spearwall_threats(unit, from_cell, unit.cell):
 				if not unit.is_alive() or not units.has(e):
@@ -3524,12 +3692,16 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 		await unit.land(perch_height(unit.cell))
 	if unit == current and unit.is_alive():
 		grid.set_active_cell(unit.cell)
+	if unseen and not shown(unit) and unit.is_alive() and _unseen_move_round != round_number:
+		_unseen_move_round = round_number  # once a round is enough
+		hud.log_message("[color=#9a8a70]%s[/color]" % tr("Something moves beyond sight."))  # step 34a
 	hud.refresh()
 	if _alt_shown:
 		_refresh_overlay()  # whoever moved changes what the enemies can reach
 
 
 func perform_attack(attacker: BattleUnit, target: BattleUnit) -> void:
+	reveal(attacker)  # step 34a
 	attacker.ap -= attacker.data.attack_ap()
 	_spend_ammo(attacker)  # step 23h-2
 	var cost := blow_fatigue(attacker)
@@ -3578,6 +3750,7 @@ func _attack_beat(attacker: BattleUnit, target: BattleUnit) -> void:
 ## Free attack (zone of control or retreat): costs the attacker no AP.
 ## Returns true if it hit.
 func free_attack(attacker: BattleUnit, target: BattleUnit, hand := "right_hand") -> bool:
+	reveal(attacker)  # step 34a
 	_float_text(attacker, tr("Free attack!"), Color(1.0, 0.78, 0.35), 26.0)
 	hud.log_message(tr("%s strikes at %s's open guard.") % [_name_bb(attacker), _name_bb(target)])
 	return await _blow_with(attacker, target, hand, true)
@@ -3645,6 +3818,7 @@ func _other_hand(u: BattleUnit, target: BattleUnit, action: String) -> void:
 ## "bonus": added to the chance, still within 5 to 95%. "action": the action it is (step 17b): its chance and
 ## damage, and what a hit does besides (on_hit); one with "no_damage" (a Sweep, a Shove) only does that.
 func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bonus := 0, action := "") -> bool:
+	reveal(attacker)  # step 34a: whoever strikes is seen
 	var was := attacker.data.hold(action)  # step 18d: the hand that strikes, and what it strikes with
 	var hand := attacker.data.hand
 	var w := attacker.data.weapon()
@@ -5004,6 +5178,8 @@ func _shoot_arrow(from: BattleUnit, to: BattleUnit) -> void:
 ## Text that rises and fades over the unit. "drop" lowers the starting point
 ## (so it doesn't overlap the damage number).
 func _float_text(target: BattleUnit, text: String, color: Color, drop := 0.0) -> void:
+	if not shown(target):
+		return  # step 34a: nothing floats over someone out of sight
 	var l := Label.new()
 	l.text = text
 	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # text smoothed, as in the interface (UIStyle.smooth_text)
@@ -5117,6 +5293,8 @@ func _name_bb(u: BattleUnit) -> String:
 		color = ALLY_COLOR if u.ally else "#8fc0ff"
 	if u.vip:
 		color = VIP_COLOR
+	if not shown(u):  # step 34a: out of sight, no name
+		return BattleHUD.UNSEEN_MARK + "[color=%s]%s[/color]" % [color, tr("someone unseen")]
 	return "[url=unit:%d][color=%s]%s[/color][/url]" % [u.get_instance_id(), color, u.data.display_name]
 
 

@@ -46,8 +46,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   a move, the AI plays fair, night in, no Options switch). **34-0 is done** (no new save version): the board is **24 by
   16**, with a camera (the whole board at half size, close up at full size with the wheel or Z, following whoever acts)
   and the armies deployed nearer the middle, 11 tiles apart; the balance runs came out as before. **Worth a look in
-  play**: the camera's feel (the edge panning, the follow), and the half-size view's readability. **Next**: 34a, sight
-  and the veil. **Step 35** (hiding and surprise) waits for its own design.
+  play**: the camera's feel (the edge panning, the follow), and the half-size view's readability. **34a is done** (no
+  new save version): each fighter's sight, the veil over what the company does not see, the hidden enemies (not drawn, a
+  hooded ? in the turn order, unnamed in the log), shots only at what the shooter sees, a striker seen; **the AI still
+  sees everything** until 34c. **Worth a look in play**: how the veil reads, and whether sight 7 feels right on the
+  bigger board. **Next**: 34b, Spotted! (a move stops when a new enemy comes into sight). **Step 35** (hiding and surprise) waits for its own design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
@@ -349,7 +352,34 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
-- **Step 34-0: the bigger board** (2026-12-19, no new save version; the owner: "let's make the board bigger. Double the
+- **Step 34a: sight and the veil** (2026-12-19, no new save version: a battle is never saved halfway; `docs/fog_of_war.md`).
+  - **Sight** (`Combatant.sight`, `sight_parts`, `GameData.SIGHT_*`): 7 for everyone, a closed helmet -2 (-1 for a
+    Masterwork or Named one, `helm_sight`), Farsighted, Keen-eyed and Sharp-eyed +1, Shortsighted -2, the cliff lookout's
+    background +2 (in its perk, not a new skill: a calling's skills would have meant reworking its tree), Eagle eye +1,
+    at least 2. On the battle's side panel (beside Range; Morale on a row of its own) and the Company screen, with its
+    tooltip (`BattleHUD.sight_tip`) and the glossary's "Sight"; the closed helmets' summary says "-2 sight", their
+    details the rest.
+  - **What a fighter sees** (`Battle.sees`, `view_of`, kept until they move): within their sight along the line a shot
+    takes (`BattleGrid.clear_line`; the Forest-born through trees, the flying over them), the tiles next to them always.
+    **The company's side** sees what any of its fighters sees (`seen_cells`, `refresh_fog`, made again after every step,
+    at each turn and whenever anyone's tile changes, `_fog_tick`).
+  - **The veil** (`BattleGrid.set_veil`, `_draw_veil`): the tiles out of sight dimmed, lighter at the edge; the trees and
+    rocks there darkened; a dimmed tile's tooltip says it is out of sight.
+  - **The hidden**: an enemy out of sight is not drawn (`shown`), a body only once seen; the turn order shows it as a
+    hooded "?" (`BattleHUD.is_shown`); its turn goes at once (no pause, its steps instant); the log names it "someone
+    unseen" and leaves out a line that names only the unseen (`BattleHUD.UNSEEN_MARK`), and says "Something moves
+    beyond sight." once a round; hovering, clicking, Enter and Tab treat its tile as empty (`shown_unit_at`); a way's
+    warning (`path_risk`) names only the known threats; Alt shows the reach of the known only; no floating words over it.
+  - **A shot needs the shooter's own sight** (`Battle.reaches`): a closed helmet's 5 tiles cut a bow's 6. Both sides.
+  - **A striker is seen** (`reveal`, `_end_reveal`): from the blow until the end of their next turn, with a log line.
+  - In 34a **the AI still knows where everyone is** (34c makes it fair). `--no-fog` (tests only) turns it off; the
+    combat test's hand-built battles run without it, `_test_fog` with it.
+  - **Balance** (3 seeds a line): a starting company against Normal 12 of 12, the late company against Deadly 5 of 12 (6 in
+    34-0: one goblin seed lost); the fog barely changes the AI's battles yet, as it still sees everyone.
+  - Tests: the combat test's `_test_fog` (33 checks: the sight's numbers and tooltip, what is seen past rocks and trees,
+    the Forest-born, the side's sight with an ally, the hidden not drawn, the veil, the log, a striker seen and hidden
+    again, a closed helmet stopping a 6-tile shot, the Alt reach); the battle input test the fog in a real battle (the
+    veil, each enemy drawn exactly when seen, the hooded ?, Tab). TESTS- **Step 34-0: the bigger board** (2026-12-19, no new save version; the owner: "let's make the board bigger. Double the
   current size. Gotta think about late game fights where there's gonna be a lot more fighters in a single battle").
   - `Battle.MAP_W`/`MAP_H` **24 by 16** (was 12 by 8), the owner's pick of three shapes.
   - **The camera**: the board is clipped to its view (`Battle.view_rect`, a `Control` with `clip_contents`) and scaled
@@ -3630,9 +3660,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**34-0.** The bigger board (the owner, before the fog): 24 by 16, twice as wide and as tall, the camera (the whole
       board at half size or close up, following whoever acts), the armies nearer the middle, front lines 11 apart~~ Done
       (see *Done*);
-    - **34a.** Sight and the veil: the sight number and its tooltips, the side's sight, the dimmed tiles, hidden enemies
+    - ~~**34a.** Sight and the veil: the sight number and its tooltips, the side's sight, the dimmed tiles, hidden enemies
       (board, turn order as "?"), shots only at what the shooter sees, a striker seen, the quick unseen turns and their
-      log lines, Alt for the seen, a test-only `--no-fog`;
+      log lines, Alt for the seen, a test-only `--no-fog`~~ Done (see *Done*);
     - **34b.** Spotted: a move stops when a new enemy comes into sight, for both sides;
     - **34c.** The AI by the same rule: targets among the seen, the last-seen places, advancing blind, garrisons holding,
       the beasts' senses (wolves and boars smell within 3, spiders feel within 4);

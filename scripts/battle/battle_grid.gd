@@ -706,6 +706,7 @@ func _draw() -> void:
 	_draw_pieces()
 	_draw_marks()
 	_draw_snares()
+	_draw_veil()
 
 	var line := Color(0, 0, 0, 0.16)
 	for x in width + 1:
@@ -740,6 +741,44 @@ func _draw() -> void:
 		draw_rect(Rect2(center - Vector2(5, 5), Vector2(10, 10)), dot, true)
 	if in_bounds(_hover_cell):
 		draw_rect(cell_rect(_hover_cell).grow(-1), marker, false, 2.0)
+
+
+# ------------------------------------------------------------------ the veil (step 34a)
+
+## The tiles the company's side sees (Battle.seen_cells); the veil dims every other one. Off (empty, `veil_on` false) without
+## the fog.
+var seen: Dictionary = {}
+var veil_on := false
+## The veil's darkness: deep on the tiles out of sight, lighter on those next to a seen one (a soft edge).
+const VEIL := Color(0.02, 0.02, 0.05, 0.5)
+const VEIL_EDGE := Color(0.02, 0.02, 0.05, 0.3)
+
+
+func set_veil(cells: Dictionary, on: bool) -> void:
+	seen = cells
+	veil_on = on
+	queue_redraw()
+
+
+## Is the tile out of the company's side's sight (under the veil)?
+func veiled(c: Vector2i) -> bool:
+	return veil_on and not seen.has(c)
+
+
+func _draw_veil() -> void:
+	if not veil_on:
+		return
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			if seen.has(c):
+				continue
+			var edge := false
+			for d in DIRS:
+				if seen.has(c + d):
+					edge = true
+					break
+			draw_rect(cell_rect(c), VEIL_EDGE if edge else VEIL, true)
 
 
 ## The enemies' reach: a red tint, and a red line along its edge so it reads on brown ground too.

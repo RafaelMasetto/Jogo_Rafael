@@ -154,7 +154,15 @@ func set_round(n: int) -> void:
 	_round_label.text = tr("Round %d") % n
 
 
+## Step 34a: marks the name of someone out of sight in a log line (Battle._name_bb); a line that names nobody else, only
+## the unseen, is left out (`someone unseen stops to catch their breath` says nothing).
+const UNSEEN_MARK := "\u2063"
+
+
 func log_message(text: String) -> void:
+	if text.contains(UNSEEN_MARK) and not text.contains("[url=unit:"):
+		return
+	text = text.replace(UNSEEN_MARK, "")
 	_log.append_text(Glossary.linked(text) + "\n")  # step 21a: the terms in it explain themselves on hover
 	if Game.print_battle_log:
 		print("  | ", _strip_bbcode(text))
@@ -173,6 +181,12 @@ static func log_unit(meta: Variant) -> BattleUnit:
 static func _strip_bbcode(text: String) -> String:
 	var re := RegEx.create_from_string("\\[/?[a-z]+(=[^\\]]*)?\\]")
 	return re.sub(text, "", true)
+
+
+## Step 34a: whether the player sees a unit (Battle.shown); an enemy out of sight is a hooded `?` in the turn order.
+var is_shown: Callable = func(_u): return true
+## The hooded portrait of an enemy out of sight.
+const UNSEEN_COLOR := Color(0.16, 0.13, 0.12)
 
 
 func update_queue(current: BattleUnit, queue: Array) -> void:
@@ -202,6 +216,18 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 		sb.set_border_width_all(3 if i == 0 else 2)
 		sb.set_content_margin_all(2)
 		box.add_theme_stylebox_override("panel", sb)
+		if not is_shown.call(u):  # step 34a: someone acts, not who or where
+			sb.bg_color = UNSEEN_COLOR
+			var q := UIStyle.label("?", 22, UIStyle.MUTED)
+			q.custom_minimum_size = Vector2(32, 40)
+			q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			q.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			box.add_child(q)
+			box.tooltip_text = tr("An enemy out of sight: they act here, but no one of the company sees who, or where.")
+			_queue_entries.append([u, sb, sb.border_color, sb.get_border_width(SIDE_TOP)])
+			_queue_box.add_child(box)
+			continue
 		box.tooltip_text = "%s (%s)" % [u.data.display_name, u.data.full_title()]
 		if u.ally:
 			box.tooltip_text += " — " + (tr("must survive") if u.vip else tr("ally"))
@@ -376,7 +402,21 @@ func stat_tip(u: BattleUnit, key: String) -> String:
 			return tr("Range %s: %s.") % [_stat_values(u)["range"], GameData.item_name(d.gear("right_hand"))] + "\n" + Glossary.tip("range")
 		"morale":
 			return GameData.morale_name(u.morale, d.is_female()) + "\n" + Glossary.tip("morale")
+		"sight":
+			return sight_tip(d)
 	return ""
+
+
+## Step 34a: the sight's tooltip (the battle's panel and sheet, the company's sheet): the number, where it comes from, what it is.
+static func sight_tip(d: Combatant) -> String:
+	var parts: Array = [Loc.t("%d for everyone") % GameData.SIGHT_BASE]
+	for p in d.sight_parts():
+		parts.append("%s %+d" % [str(p[0]), int(p[1])])
+	var lines: Array = [Loc.t("Sight %d: %s.") % [d.sight(), ", ".join(parts)]]
+	if d.sight() == GameData.SIGHT_MIN and GameData.SIGHT_BASE + d.sight_parts().reduce(func(a, p): return a + int(p[1]), 0) < GameData.SIGHT_MIN:
+		lines.append(Loc.t("Never less than %d.") % GameData.SIGHT_MIN)
+	lines.append(Glossary.tip("sight"))
+	return "\n".join(lines)
 
 
 ## Step 21d: what this battle adds to a defense beyond the sheet's (_defense_text's parts): the shield's wear, the Shield
@@ -457,6 +497,7 @@ func _stat_values(u: BattleUnit) -> Dictionary:
 		"ranged_defense": _defense_text(u, true),
 		"initiative": str(d.current_initiative()),
 		"range": range_text,
+		"sight": str(d.sight()),  # step 34a
 		"resolve": str(d.current_resolve()),
 		"morale": GameData.morale_name(u.morale, d.is_female()),
 		"fatigue": "—" if d.never_tires() else "%d / %d" % [u.fatigue, u.max_fatigue],
@@ -1000,7 +1041,8 @@ func _stat_entries() -> Array:
 		["melee", tr("Attack"), "melee_skill"], ["defense", tr("Defense"), "melee_defense"],
 		["ranged", tr("Aim"), "ranged_skill"], ["ranged_defense", tr("Ranged Def."), "ranged_defense"],
 		["initiative", tr("Initiative"), "initiative"], ["resolve", tr("Resolve"), "resolve"],
-		["range", tr("Range"), "range"], ["morale", tr("Morale"), "morale"],
+		["range", tr("Range"), "range"], ["sight", tr("Sight"), "sight"],  # step 34a
+		["morale", tr("Morale"), "morale"],
 	]
 
 

@@ -809,6 +809,33 @@ func max_range() -> int:
 	return r
 
 
+## Step 34a: how many tiles away they see in battle (GameData.SIGHT_*), before what the battle adds (the night, 34d).
+func sight() -> int:
+	var s := GameData.SIGHT_BASE
+	for p in sight_parts():
+		s += int(p[1])
+	return maxi(GameData.SIGHT_MIN, s)
+
+
+## Step 34a: what changes their sight, as [[source, amount], ...] (the helmet, the eyes' traits, the cliff lookout's eye,
+## Eagle eye), for the tooltips.
+func sight_parts() -> Array:
+	var parts: Array = []
+	var helm := GameData.helm_sight(gear("head"))
+	if helm != 0:
+		parts.append([GameData.item_name(gear("head")), helm])
+	for t in GameData.SIGHT_KEEN_TRAITS:
+		if has_trait(t):
+			parts.append([GameData.trait_name(t, is_female()), GameData.SIGHT_KEEN])
+	if has_trait("shortsighted"):
+		parts.append([GameData.trait_name("shortsighted", is_female()), GameData.SIGHT_SHORT])
+	if background_id == "cliff_lookout":
+		parts.append([GameData.background_name(background_id, is_female()), GameData.SIGHT_LOOKOUT])
+	if knows("eagle_eye"):
+		parts.append([GameData.skill_name("eagle_eye"), GameData.SIGHT_EAGLE_EYE])
+	return parts
+
+
 ## Minimum range of the current weapon (step 18g, Parting shot: bows and crossbows shoot right beside them too).
 func min_range() -> int:
 	var w := weapon()

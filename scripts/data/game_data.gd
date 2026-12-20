@@ -1685,6 +1685,18 @@ const ARMOR_KIND_NAMES := {
 ## step 34's fog of war); a Masterwork or Named one, with a better visor, half.
 const CLOSED_HELM_RANGED_HIT := -10
 const CLOSED_HELM_RANGED_HIT_FINE := -5
+## Step 34a (the fog of war, docs/fog_of_war.md): how many tiles away a fighter sees, counted as distance is, along a line
+## trees and rocks do not block (the line a shot takes). A closed helmet takes some away (less with a better visor), the eyes'
+## traits and skills add or take, never below SIGHT_MIN; the tiles next to them are always seen.
+const SIGHT_BASE := 7
+const SIGHT_CLOSED_HELM := -2
+const SIGHT_CLOSED_HELM_FINE := -1
+const SIGHT_KEEN := 1  # Farsighted, Keen-eyed, Sharp-eyed
+const SIGHT_SHORT := -2  # Shortsighted
+const SIGHT_LOOKOUT := 2  # the cliff lookout's background
+const SIGHT_EAGLE_EYE := 1  # the bows' Eagle eye
+const SIGHT_MIN := 2
+const SIGHT_KEEN_TRAITS := ["farsighted", "keen_eyed", "sharp_eyed"]
 
 ## Kits: the ready-made fighters of the enemies, the allies and the beasts (what used to be classes). Since step 12a
 ## nobody in the company has a kit: a recruit is a background and a race (see BACKGROUNDS).
@@ -4247,6 +4259,7 @@ static func item_summary(id: String) -> String:
 		text = Loc.t("head armor %d, fatigue %d") % [a["armor"], int(a.get("fatigue", 0))]
 	if helm_ranged_hit(id) != 0:  # step 33e
 		text += ", " + Loc.t("%d to hit with shots and throws") % helm_ranged_hit(id)
+		text += ", " + Loc.t("%d sight") % helm_sight(id)  # step 34a
 	if kind != "":
 		text = kind + ", " + text
 	elif a.has("type"):
@@ -4508,6 +4521,7 @@ static func item_details(id: String) -> String:
 	if helm_ranged_hit(id) != 0:  # step 33e
 		lines.append(Loc.t("A closed helmet: more armor, but its narrow sight costs %d to hit with every shot and throw (%d for a Masterwork or Named one, with a better visor).") \
 			% [absi(CLOSED_HELM_RANGED_HIT), absi(CLOSED_HELM_RANGED_HIT_FINE)])
+		lines.append(Loc.t("In battle its wearer sees %d tiles less far (%d for a Masterwork or Named one).") % [absi(SIGHT_CLOSED_HELM), absi(SIGHT_CLOSED_HELM_FINE)])  # step 34a
 	if item_slot(id) == "hands":
 		lines.append(Loc.t("Gloves and gauntlets: their armor counts with the body's, as the legs' and the feet's does."))
 	match str(WEAPONS.get(id, {}).get("family", "")):  # step 33b-2: what the new types do
@@ -4798,6 +4812,13 @@ static func helm_ranged_hit(id: String) -> int:
 	if not is_closed_helm(id):
 		return 0
 	return CLOSED_HELM_RANGED_HIT_FINE if item_grade(id) in ["masterwork", "named"] else CLOSED_HELM_RANGED_HIT
+
+
+## Step 34a: what a helmet costs its wearer's sight (0 for an open one or none).
+static func helm_sight(id: String) -> int:
+	if not is_closed_helm(id):
+		return 0
+	return SIGHT_CLOSED_HELM_FINE if item_grade(id) in ["masterwork", "named"] else SIGHT_CLOSED_HELM
 
 
 static func is_loot_only(id: String) -> bool:
@@ -5150,7 +5171,7 @@ const BACKGROUNDS := {
 	"cliff_lookout": {
 		"name": "Cliff lookout", "plural": "Cliff lookouts",
 		"desc": "Watched sea and valley from a ledge no one else could reach. Misses nothing, and is rarely hit.",
-		"perk": "Sees ambushes coming (opens a choice in some events).",
+		"perk": "Sees ambushes coming (opens a choice in some events), and 2 tiles farther in battle.",
 		"stats": {"max_hp": [30, 40], "melee_skill": [40, 50], "ranged_skill": [50, 61], "melee_defense": [0, 6],
 			"ranged_defense": [12, 19], "initiative": [108, 121], "resolve": [32, 42]},
 		"prowess": {"ranged_defense": 3, "initiative": 3, "ranged_skill": 1},

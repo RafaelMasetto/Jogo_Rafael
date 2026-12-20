@@ -35,6 +35,7 @@ func _ready() -> void:
 	_test_battle_marks()
 	_test_ai_actions()
 	_test_battle_lanes()
+	_test_fog()
 	_test_actions()
 	_test_fatigue()
 	_test_ammo()
@@ -82,6 +83,7 @@ func _check(condition: bool, what: String) -> void:
 ## Empty field (12x8), no scene: only for testing the rules.
 func _make_battle(rocks: Array = []) -> Battle:
 	var b := Battle.new()
+	b.fog = false  # step 34a: these tests are of the rules without the fog (_test_fog turns it on)
 	b.grid = BattleGrid.new()
 	b.add_child(b.grid)
 	b.grid.width = Battle.MAP_W
@@ -122,6 +124,108 @@ static func _sorted(cells: Array) -> Array:
 	copy.sort_custom(func(a, b): return a.x < b.x or (a.x == b.x and a.y < b.y))
 	return copy
 
+
+# ------------------------------------------------------------------ the fog of war (step 34a)
+
+## Step 34a: each fighter's sight and where it comes from, what a fighter and the company's side see (trees and rocks
+## in the way, the tiles next to them always), enemies shown or hidden, a shot only at what the shooter sees, a striker
+## seen until the end of their next turn, the Alt reach and the names in the log for the known only, no fog with --no-fog.
+func _test_fog() -> void:
+	var b := _make_battle([Vector2i(6, 5)])
+	b.fog = true
+	var us := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 5))
+	var d := us.data
+	d.traits = []
+	d.set_gear("head", "")
+	d.background_id = "watchman"
+	_check(d.sight() == GameData.SIGHT_BASE and GameData.SIGHT_BASE == 7 and d.sight_parts().is_empty(), "everyone sees 7 tiles (%d)" % d.sight())
+	d.set_gear("head", "closed_helmet")
+	_check(d.sight() == 5 and d.sight_parts().size() == 1, "a closed helmet takes 2 away (%d)" % d.sight())
+	d.set_gear("head", "great_helm")
+	_check(d.sight() == 6, "a great helm (Masterwork, a better visor) 1 (%d)" % d.sight())
+	d.set_gear("head", "kettle_hat")
+	_check(d.sight() == 7, "an open helmet nothing")
+	d.traits = ["keen_eyed"]
+	_check(d.sight() == 8, "Keen-eyed adds 1")
+	d.traits = ["shortsighted"]
+	d.set_gear("head", "closed_helmet")
+	_check(d.sight() == 3, "Shortsighted takes 2 (with a closed helmet, 3)")
+	d.background_id = "cliff_lookout"
+	d.traits = []
+	d.set_gear("head", "")
+	_check(d.sight() == 9, "a cliff lookout sees 2 farther")
+	d.background_id = "watchman"
+	_check(GameData.helm_sight("closed_helmet") == -2 and GameData.helm_sight("great_helm") == -1 and GameData.helm_sight("helmet") == 0,
+		"what each helmet costs the sight")
+	_check(GameData.item_details("closed_helmet").contains("sees 2 tiles less far") and GameData.item_summary("closed_helmet").contains("-2 sight"),
+		"a closed helmet's summary and details say so")
+	var tip := BattleHUD.sight_tip(d)
+	_check(tip.contains("Sight 7") and tip.contains("7 for everyone") and tip.contains("Sight:"), "the sight's tooltip: the number, where it comes from, what it is")
+
+	# What they see: within 7, the rock at (6, 5) in the way, the tiles next to them always.
+	_check(b.sees(us, Vector2i(3, 12)) and not b.sees(us, Vector2i(3, 13)), "they see 7 tiles away, not 8")
+	_check(not b.sees(us, Vector2i(8, 5)) and b.sees(us, Vector2i(5, 5)), "a rock hides what is behind it")
+	b.grid.blocked[Vector2i(3, 4)] = true
+	b.grid.obstacles[Vector2i(3, 4)] = "tree"
+	_check(not b.sees(us, Vector2i(3, 2)), "a tree hides what is behind it")
+	d.traits = ["forest_born"]
+	_check(b.sees(us, Vector2i(3, 2)) and not b.sees(us, Vector2i(8, 5)), "the Forest-born see through trees, not rocks")
+	d.traits = []
+	_check(b.sees(us, Vector2i(4, 6)) and b.sees(us, Vector2i(3, 4)), "the tiles next to them always")
+	var view := b.view_of(us)
+	_check(view.has(Vector2i(3, 12)) and not view.has(Vector2i(8, 5)) and b.view_of(us) == view, "their view, kept until they move")
+
+	# The side's sight: enemies in it shown, the rest hidden (the turn order's ?, the board, the log, the Alt reach).
+	var near := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(3, 9))
+	var far := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(3, 14))
+	var behind := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(8, 5))
+	b.refresh_fog()
+	_check(b.shown(near) and not b.shown(far) and not b.shown(behind) and b.shown(us), "within sight shown; too far or behind a rock hidden")
+	_check(near.visible and not far.visible and not behind.visible, "the hidden are not drawn")
+	_check(b.grid.veiled(Vector2i(3, 14)) and not b.grid.veiled(Vector2i(3, 9)), "the tiles out of sight are under the veil")
+	_check(b.shown_unit_at(Vector2i(3, 14)) == null and b.shown_unit_at(Vector2i(3, 9)) == near, "the hidden: nobody there, as the player sees it")
+	_check(b._name_bb(far).contains("someone unseen") and b._name_bb(far).contains(BattleHUD.UNSEEN_MARK) and b._name_bb(near).contains(near.data.display_name),
+		"in the log the hidden have no name")
+	_check(b.tile_tip(Vector2i(3, 14), GameData.TEAM_PLAYER).contains("Out of sight"), "a tile under the veil says so")
+	_check(b.side_sees(GameData.TEAM_ENEMY, us), "the enemy (in 34a) sees everyone")
+	var mate := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 13))
+	b.refresh_fog()
+	_check(b.shown(far), "what an ally sees, the side sees")
+	mate.data.hp = 0
+	b.units.erase(mate)
+	b.refresh_fog()
+	_check(not b.shown(far), "and no longer when they are gone")
+
+	# A striker is seen until the end of their next turn (struck in their own turn).
+	b.current = far
+	b.reveal(far)
+	_check(b.shown(far) and far.visible, "an enemy who strikes is seen")
+	b._end_reveal(far)
+	_check(b.shown(far), "still seen through their next turn")
+	b._end_reveal(far)
+	b.current = null
+	b.refresh_fog()
+	_check(not b.shown(far), "and hidden again after it")
+
+	# A shot needs the shooter's own sight.
+	var archer := _add_unit(b, "archer", GameData.TEAM_PLAYER, Vector2i(20, 2))
+	archer.data.traits = []
+	archer.data.background_id = "watchman"
+	archer.data.set_gear("head", "")
+	var mark := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(20, 8))
+	_check(b.reaches(archer, mark.cell, archer.cell), "a bow reaches 6 tiles with its archer seeing them")
+	archer.data.set_gear("head", "closed_helmet")
+	_check(not b.reaches(archer, mark.cell, archer.cell), "in a closed helmet (sight 5) the archer cannot shoot 6 tiles away")
+	b.fog = false
+	_check(b.reaches(archer, mark.cell, archer.cell) and b.shown(far), "without the fog (--no-fog), as before")
+	b.fog = true
+	archer.data.set_gear("head", "")
+	_check(not b.enemy_reach_cells(GameData.TEAM_PLAYER).is_empty(), "Alt shows the reach of the enemies in sight")
+	for e in [near, mark]:
+		b.units.erase(e)
+	b.refresh_fog()
+	var reach := b.enemy_reach_cells(GameData.TEAM_PLAYER)
+	_check(reach.is_empty() and not b.shown(far) and not b.shown(behind), "and not of the hidden (%d tiles)" % reach.size())
 
 # ------------------------------------------------------------------ line of sight
 

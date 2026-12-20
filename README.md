@@ -1507,7 +1507,25 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   back and flee (each side still flees through its own edge). The rows nearest the middle fill first. Trees and rocks
   keep off the front and back columns; the obstacles and the painted features are as many more as the bigger board has
   room for, so the ground is as crowded as before (`BattleGrid.obstacle_scale`).
-
+- **The fog of war** (step 34a, settled with the owner, `docs/fog_of_war.md`): each fighter has a **Sight**, how many
+  tiles away they see, counted as moves are, along the line a shot takes (trees and rocks block it; the Forest-born see
+  through trees, the flying over them); the tiles next to them are always seen. **7 for everyone**; a closed helmet
+  takes 2 away (1 with a Masterwork or Named visor), Farsighted, Keen-eyed and Sharp-eyed add 1, Shortsighted takes 2, a
+  cliff lookout sees 2 farther (their background), Eagle eye 1; never less than 2 (`Combatant.sight`, `GameData.SIGHT_*`).
+  It shows on the side panel and the Company screen, its tooltip saying where it comes from; a closed helmet's summary
+  says "-2 sight".
+  - **The company's side** (the company and its allies) sees what any of its fighters sees. The rest of the board is
+    **dimmed** (softer at the edge of sight; the trees and rocks there darker), and its tooltip says it is out of sight.
+    The ground is always known; only the fighters hide.
+  - **An enemy out of sight is not drawn** and leaves no mark: it vanishes until seen again. The turn order keeps its
+    place as a hooded **?** (someone acts, not who). Its turn goes by at once; the log says "Something moves beyond
+    sight." (once a round) and leaves out what only the unseen do. Hovering, clicking, Tab and Enter treat its tile as
+    empty; a way's warning names only the known threats (a hidden one still strikes). Alt shows the reach of the enemies
+    in sight only.
+  - **A shot needs the shooter's own sight of the target**: a bow shoots no farther than its archer sees (a closed
+    helmet's 5 tiles cut a bow's 6). For both sides.
+  - **An enemy who strikes is seen** ("... is seen as they strike"), until the end of their next turn.
+  - In 34a the AI still knows where everyone is; 34c makes it play by the same rule.
 #### Zone of control
 
 - Anyone with a melee weapon "pins" the tiles next to them (**amber** border on the blue tiles).
@@ -1865,7 +1883,9 @@ tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolle
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the
                               list of art still missing, and a painted icon for every skill branch and ability (on
                               the tree and in its tooltips)
-tests/combat_test.tscn        automated test of line of sight, zone of control, morale, injuries, shields, skills,
+tests/combat_test.tscn        automated test of line of sight, the fog of war (34a: sight and where it comes from, what a
+                              fighter and the side see, the hidden, a shot only at what the shooter sees, a striker
+                              seen), zone of control, morale, injuries, shields, skills,
                               the battle's tooltips (21d: every stat, the Shield Wall, marks, the weapon, the tile, the
                               end window's columns),
                               races (flight, landing on rocks, fences and crates, gallop, thick skin, forest-born),
@@ -1902,6 +1922,8 @@ tests/combat_test.tscn        automated test of line of sight, zone of control, 
                               weapons moved, grievous wounds, Open the wound, the butcher's block, Whirl, the hook,
                               Cleave the helm, the branches)
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
+                              the camera (34-0: the wheel, a right drag, a right click, the follow, Z) and the fog in a
+                              real battle (34a: the veil, the hidden not drawn, the hooded ? in the turn order),
                               the Bag action and its window (step 23h-1: armor greyed, a swap's AP and fatigue, Esc),
                               a real shot spending an arrow and the side panel's count (23h-2), real throws emptying
                               the hand, the spare from the bag and the weapons given back (23h-3),
@@ -2392,6 +2414,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `lair` or `settlement` (a village's fences, huts and crates)
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn; `--open-menu=sheet`, the first
   enemy's full sheet; `--open-menu=keys`, the list of battle keys
+- `--no-fog`: (battle) no fog of war (step 34a): every fighter sees the whole field, as before. For tests only; the
+  player has no such option (the owner: the fog is a feature of the game)
 - `--battle-zoom=Z`: (battle) opens close up (`1`) instead of on the whole board (step 34-0: the `battle_close` window shot)
 - `--hold-alt`: (battle) acts as if `Alt` were held: the odds over the enemies and their reach, for screenshots
 - `--take-contract[=N]`: a new campaign starts with N contracts already taken (1 by default, at most 3: the

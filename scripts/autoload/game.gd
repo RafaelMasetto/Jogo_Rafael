@@ -50,6 +50,7 @@ extends Node
 ##   --battle-climate=C   (standalone battle) temperate, snow or desert ground
 ##   --battle-terrain=K   (standalone battle) field, forest, hills or lair
 ##   --battle-zoom=Z      a battle opens close up (1) instead of on the whole board (step 34-0; screenshots)
+##   --no-fog             battles without the fog of war (step 34a; tests only, not a player's option)
 ##   --window-size=WxH    opens a window of that size this time only (to test screen sizes; see
 ##                        tools/window_shots.ps1), ignoring the saved display settings
 ##   --ui-scale=F         interface size this time only (1, 0.9, 0.8 or 0.7; see DisplaySettings)
@@ -215,6 +216,8 @@ var debug_battle_climate := "temperate"
 var debug_battle_terrain := "field"
 ## --battle-zoom=Z: a battle opens close up (Z at least 1) instead of showing the whole board (step 34-0, screenshots).
 var debug_battle_zoom := 0.0
+## --no-fog: battles without the fog of war (step 34a): every fighter sees the whole field, as before. Tests only.
+var debug_no_fog := false
 ## --grant-xp=N: XP every mercenary of a new campaign starts with.
 var debug_grant_xp := 0
 ## --glory=N: the Glory a new campaign starts with.
@@ -348,6 +351,8 @@ func _ready() -> void:
 			var cell := arg.get_slice("=", 1).split(",")
 			if cell.size() == 2:
 				debug_map_focus = Vector2i(int(cell[0]), int(cell[1]))
+		elif arg == "--no-fog":
+			debug_no_fog = true
 		elif arg.begins_with("--battle-zoom="):
 			debug_battle_zoom = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--battle-climate="):

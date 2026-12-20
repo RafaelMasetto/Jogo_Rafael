@@ -34,6 +34,10 @@ const QUEUE_ENTRY_WIDTH := 44.0
 
 var _root: Control
 var _round_label: Label
+## Step 34d: the time of day the battle is fought at (by day, dawn, dusk or night) and what its light costs sight.
+var _light_label: Label
+var light := 0
+var light_kind := "day"
 var _queue_box: HBoxContainer
 var _portrait: TextureRect
 var _name_label: Label
@@ -149,6 +153,16 @@ func _process(_delta: float) -> void:
 
 
 # ------------------------------------------------------------------ API used by the battle
+
+## Step 34d: the battle's light (GameData.light_sight's number, light_kind's name), beside the round.
+func set_light(amount: int, kind: String) -> void:
+	light = amount
+	light_kind = kind
+	var names := {"day": tr("By day"), "dawn": tr("Dawn"), "dusk": tr("Dusk"), "night": tr("Night")}
+	_light_label.text = names.get(kind, "")
+	_light_label.tooltip_text = tr("Fought by day: everyone sees as far as their Sight.") if amount == 0 \
+		else tr("Fought at %s: everyone sees %d tile(s) less than their Sight; the undead see in the dark. Night is 21:00 to 5:00 (3 less), dawn 5:00 to 7:00 and dusk 18:00 to 21:00 (1 less).") % [str(names.get(kind, "")).to_lower(), absi(amount)]
+
 
 func set_round(n: int) -> void:
 	_round_label.text = tr("Round %d") % n
@@ -403,17 +417,20 @@ func stat_tip(u: BattleUnit, key: String) -> String:
 		"morale":
 			return GameData.morale_name(u.morale, d.is_female()) + "\n" + Glossary.tip("morale")
 		"sight":
-			return sight_tip(d)
+			return sight_tip(d, light)
 	return ""
 
 
 ## Step 34a: the sight's tooltip (the battle's panel and sheet, the company's sheet): the number, where it comes from, what it is.
-static func sight_tip(d: Combatant) -> String:
+static func sight_tip(d: Combatant, light := 0) -> String:
 	var parts: Array = [Loc.t("%d for everyone") % GameData.SIGHT_BASE]
 	for p in d.sight_parts():
 		parts.append("%s %+d" % [str(p[0]), int(p[1])])
-	var lines: Array = [Loc.t("Sight %d: %s.") % [d.sight(), ", ".join(parts)]]
-	if d.sight() == GameData.SIGHT_MIN and GameData.SIGHT_BASE + d.sight_parts().reduce(func(a, p): return a + int(p[1]), 0) < GameData.SIGHT_MIN:
+	if light != 0:  # step 34d
+		parts.append(Loc.t("the undead see in the dark") if d.has_trait("undead") else Loc.t("the dark %+d") % light)
+	var lines: Array = [Loc.t("Sight %d: %s.") % [GameData.battle_sight(d, light), ", ".join(parts)]]
+	var raw: int = GameData.SIGHT_BASE + d.sight_parts().reduce(func(a, p): return a + int(p[1]), 0) + (0 if d.has_trait("undead") else light)
+	if raw < GameData.SIGHT_MIN:
 		lines.append(Loc.t("Never less than %d.") % GameData.SIGHT_MIN)
 	lines.append(Glossary.tip("sight"))
 	return "\n".join(lines)
@@ -497,7 +514,7 @@ func _stat_values(u: BattleUnit) -> Dictionary:
 		"ranged_defense": _defense_text(u, true),
 		"initiative": str(d.current_initiative()),
 		"range": range_text,
-		"sight": str(d.sight()),  # step 34a
+		"sight": str(GameData.battle_sight(d, light)),  # step 34a; 34d: less at night
 		"resolve": str(d.current_resolve()),
 		"morale": GameData.morale_name(u.morale, d.is_female()),
 		"fatigue": "—" if d.never_tires() else "%d / %d" % [u.fatigue, u.max_fatigue],
@@ -944,6 +961,9 @@ func _build_top_bar() -> void:
 	row.add_child(VSeparator.new())
 	_round_label = UIStyle.label(tr("Round %d") % 1, 18)
 	row.add_child(_round_label)
+	_light_label = UIStyle.label("", 16, Color(0.62, 0.69, 0.88))  # step 34d: set by set_light
+	_light_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(_light_label)
 	row.add_child(VSeparator.new())
 	row.add_child(UIStyle.label(tr("Order:"), 15, UIStyle.MUTED))
 	_queue_box = HBoxContainer.new()

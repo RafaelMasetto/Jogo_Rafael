@@ -15236,3 +15236,35 @@ msgstr "Não enxerga essa casa."
 
 msgid "The enemy sees by the same rule and goes where it last saw the company. Wolves and boars smell the company within 3 tiles, through trees and in the dark; spiders feel the steps of anyone who moved within 4. A lair's garrison holds its ground until it sees someone, a blow is struck, or 3 rounds pass."
 msgstr "O inimigo enxerga pela mesma regra e vai aonde viu a companhia pela última vez. Lobos e javalis farejam a companhia a até 3 casas, através das árvores e no escuro; aranhas sentem os passos de quem se moveu a até 4. A guarnição de um covil mantém sua posição até ver alguém, um golpe ser dado ou 3 rodadas passarem."
+#: step 34d (night)
+msgid "Night: everyone sees %d tiles less, but the undead."
+msgstr "Noite: todos enxergam %d casas a menos, menos os mortos-vivos."
+
+msgid "Half-light: everyone sees %d tile less, but the undead."
+msgstr "Meia-luz: todos enxergam %d casa a menos, menos os mortos-vivos."
+
+msgid "By day"
+msgstr "De dia"
+
+msgid "Dawn"
+msgstr "Alvorada"
+
+msgid "Dusk"
+msgstr "Crepúsculo"
+
+msgid "Fought by day: everyone sees as far as their Sight."
+msgstr "Luta de dia: todos enxergam até onde vai sua Visão."
+
+msgid "Fought at %s: everyone sees %d tile(s) less than their Sight; the undead see in the dark. Night is 21:00 to 5:00 (3 less), dawn 5:00 to 7:00 and dusk 18:00 to 21:00 (1 less)."
+msgstr "Luta nesta hora (%s): todos enxergam %d casa(s) a menos que sua Visão; os mortos-vivos enxergam no escuro. A noite vai das 21:00 às 5:00 (3 a menos), a alvorada das 5:00 às 7:00 e o crepúsculo das 18:00 às 21:00 (1 a menos)."
+
+msgid "the undead see in the dark"
+msgstr "os mortos-vivos enxergam no escuro"
+
+msgid "the dark %+d"
+msgstr "o escuro %+d"
+msgid "Night"
+msgstr "Noite"
+
+msgid "At night (21:00 to 5:00) everyone sees 3 tiles less, at dawn (5:00 to 7:00) and dusk (18:00 to 21:00) 1 less, and the board is darker; the undead see in the dark. A battle is fought at the world's hour."
+msgstr "À noite (das 21:00 às 5:00) todos enxergam 3 casas a menos, na alvorada (das 5:00 às 7:00) e no crepúsculo (das 18:00 às 21:00) 1 a menos, e o campo fica mais escuro; os mortos-vivos enxergam no escuro. Uma batalha acontece na hora do mundo."

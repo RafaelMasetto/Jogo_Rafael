@@ -219,6 +219,8 @@ func _test_fog_in_battle() -> void:
 	var in_queue := ([b.current] + b.turn_queue).filter(func(u): return u != null and not b.shown(u)).size()
 	_check(hooded == mini(in_queue, b.hud._queue_entries.size()), "fog: a hooded ? in the turn order for each hidden enemy (%d)" % hooded)
 	_check(b.strike_targets(b.current).all(func(e): return b.shown(e)), "fog: Tab offers only enemies in sight")
+	_check(b.battle_hour == 12 and b.light() == 0 and b.hud._light_label.text == "By day" and b.hud._light_label.tooltip_text != "",
+		"night: the standalone battle is fought at noon, said beside the round with its tooltip")
 
 ## Step 34-0: the bigger board's camera, with real input: it opens on the whole board, the wheel goes close up where the
 ## mouse is and back, a right drag moves the view (and opens no sheet), a right click that does not move opens one,

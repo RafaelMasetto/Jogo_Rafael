@@ -1540,6 +1540,11 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
     their last turn); a sense finds someone for the beast's choices, it does not let it shoot (`Battle.SENSES`). **A lair's
     garrison holds its ground** until it sees someone, a blow is struck, or 3 rounds pass (`GARRISON_HOLD_ROUNDS`; "The
     garrison leaves its ground."). A Rain of arrows falls only on a tile the shooter sees, a net only at an enemy they see.
+  - **Night** (step 34d): a battle is fought at the world's hour. **At night** (21:00 to 5:00) everyone sees **3 tiles less**,
+    at **dawn** (5:00 to 7:00) and **dusk** (18:00 to 21:00) 1 less, never below 2; **the undead see in the dark** (the
+    owner: they alone). The board is drawn darker (blue at night, dimmer in the half-light; the interface is not), the
+    time shows beside the round with its tooltip, the log says it at the start, and the Sight's tooltip counts the dark
+    (`GameData.light_sight`, `battle_sight`).
 
 #### Zone of control
 
@@ -2435,6 +2440,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `lair` or `settlement` (a village's fences, huts and crates)
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn; `--open-menu=sheet`, the first
   enemy's full sheet; `--open-menu=keys`, the list of battle keys
+- `--battle-hour=H`: (standalone battle) the hour it is fought at, 0 to 23 (step 34d; noon by default, 22 for a night
+  battle: the `battle_night` window shot)
 - `--no-fog`: (battle) no fog of war (step 34a): every fighter sees the whole field, as before. For tests only; the
   player has no such option (the owner: the fog is a feature of the game)
 - `--battle-zoom=Z`: (battle) opens close up (`1`) instead of on the whole board (step 34-0: the `battle_close` window shot)

@@ -301,6 +301,25 @@ func _test_fog_ai() -> void:
 	b.round_number = 1
 	b.reveal(us)
 	_check(not b.garrison_holding(raider), "ai: or when a blow is struck")
+	# Step 34d: the night (the owner: only the undead see in the dark).
+	_check(GameData.light_sight(23) == -3 and GameData.light_sight(3) == -3 and GameData.light_sight(5) == -1 and GameData.light_sight(19) == -1
+		and GameData.light_sight(12) == 0 and GameData.light_sight(7) == 0, "night: 3 less at night, 1 at dawn and dusk, none by day")
+	_check(GameData.light_kind(22) == "night" and GameData.light_kind(6) == "dawn" and GameData.light_kind(20) == "dusk" and GameData.light_kind(13) == "day",
+		"night: the light's names")
+	us.data.traits = []
+	us.data.set_gear("head", "")
+	us.data.background_id = "watchman"
+	b.battle_hour = 23
+	_check(b.sight_of(us) == 4, "night: a fighter who sees 7 by day sees 4 at night (%d)" % b.sight_of(us))
+	var ghoul := _add_unit(b, "draugr", GameData.TEAM_ENEMY, Vector2i(20, 14))
+	_check(ghoul.data.has_trait("undead") and b.sight_of(ghoul) == ghoul.data.sight(), "night: the undead see in the dark")
+	us.data.set_gear("head", "closed_helmet")
+	us.data.traits = ["shortsighted"]
+	_check(b.sight_of(us) == GameData.SIGHT_MIN, "night: never below 2")
+	_check(BattleHUD.sight_tip(us.data, -3).contains("the dark -3") and BattleHUD.sight_tip(ghoul.data, -3).contains("see in the dark"),
+		"night: the sight's tooltip says what the dark takes")
+	b.battle_hour = 12
+	_check(b.sight_of(ghoul) == ghoul.data.sight(), "night: by day, as their Sight")
 
 # ------------------------------------------------------------------ line of sight
 

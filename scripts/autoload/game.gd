@@ -51,6 +51,7 @@ extends Node
 ##   --battle-terrain=K   (standalone battle) field, forest, hills or lair
 ##   --battle-zoom=Z      a battle opens close up (1) instead of on the whole board (step 34-0; screenshots)
 ##   --no-fog             battles without the fog of war (step 34a; tests only, not a player's option)
+##   --battle-hour=H      (standalone battle) the hour it is fought at, 0-23 (step 34d: 22 for a night battle; noon by default)
 ##   --window-size=WxH    opens a window of that size this time only (to test screen sizes; see
 ##                        tools/window_shots.ps1), ignoring the saved display settings
 ##   --ui-scale=F         interface size this time only (1, 0.9, 0.8 or 0.7; see DisplaySettings)
@@ -218,6 +219,8 @@ var debug_battle_terrain := "field"
 var debug_battle_zoom := 0.0
 ## --no-fog: battles without the fog of war (step 34a): every fighter sees the whole field, as before. Tests only.
 var debug_no_fog := false
+## --battle-hour=H: the standalone battle's hour (step 34d; a campaign's battle takes the world's).
+var debug_battle_hour := 12
 ## --grant-xp=N: XP every mercenary of a new campaign starts with.
 var debug_grant_xp := 0
 ## --glory=N: the Glory a new campaign starts with.
@@ -351,6 +354,8 @@ func _ready() -> void:
 			var cell := arg.get_slice("=", 1).split(",")
 			if cell.size() == 2:
 				debug_map_focus = Vector2i(int(cell[0]), int(cell[1]))
+		elif arg.begins_with("--battle-hour="):
+			debug_battle_hour = clampi(int(arg.get_slice("=", 1)), 0, 23)
 		elif arg == "--no-fog":
 			debug_no_fog = true
 		elif arg.begins_with("--battle-zoom="):

@@ -1698,6 +1698,10 @@ const SIGHT_SHORT := -2  # Shortsighted
 const SIGHT_LOOKOUT := 2  # the cliff lookout's background
 const SIGHT_EAGLE_EYE := 1  # the bows' Eagle eye
 const SIGHT_MIN := 2
+## Step 34d: the battle's hour (the world's) costs sight: at night (21:00 to 5:00) 3 tiles, at dawn (5:00 to 7:00) and dusk
+## (18:00 to 21:00) 1. The undead see in the dark (the owner, 2026-12-20: they alone).
+const SIGHT_NIGHT := -3
+const SIGHT_TWILIGHT := -1
 const SIGHT_KEEN_TRAITS := ["farsighted", "keen_eyed", "sharp_eyed"]
 
 ## Kits: the ready-made fighters of the enemies, the allies and the beasts (what used to be classes). Since step 12a
@@ -4814,6 +4818,31 @@ static func helm_ranged_hit(id: String) -> int:
 	if not is_closed_helm(id):
 		return 0
 	return CLOSED_HELM_RANGED_HIT_FINE if item_grade(id) in ["masterwork", "named"] else CLOSED_HELM_RANGED_HIT
+
+
+## Step 34d: what the light at "hour" costs sight (0 by day).
+static func light_sight(hour: int) -> int:
+	if hour >= 21 or hour < 5:
+		return SIGHT_NIGHT
+	if hour < 7 or hour >= 18:
+		return SIGHT_TWILIGHT
+	return 0
+
+
+## Step 34d: the light at "hour": "night", "dawn", "dusk" or "day".
+static func light_kind(hour: int) -> String:
+	if hour >= 21 or hour < 5:
+		return "night"
+	if hour < 7:
+		return "dawn"
+	if hour >= 18:
+		return "dusk"
+	return "day"
+
+
+## Step 34d: how far "d" sees in a battle at that light ("light": light_sight's), the undead unhindered by the dark.
+static func battle_sight(d: Combatant, light: int) -> int:
+	return maxi(SIGHT_MIN, d.sight() + (0 if d.has_trait("undead") else light))
 
 
 ## Step 34a: what a helmet costs its wearer's sight (0 for an open one or none).

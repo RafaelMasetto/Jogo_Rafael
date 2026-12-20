@@ -18,7 +18,7 @@ owner had the board made bigger (step 34-0, below).
 4. **An archer shoots what they see themselves**: if nothing blocks their view of the target, they can shoot. Another
    fighter seeing it is not enough.
 5. **The AI plays fair**: it sees only what its side sees.
-6. **Night is in this step.**
+6. **Night is in this step.** Who sees in the dark: **the undead only** (asked 2026-12-20).
 7. The beasts' senses as proposed (wolves and boars smell, spiders feel); no others for now.
 8. **Hiding and surprise** get a step of their own, after 34.
 9. **No Options switch**: the fog is a feature of the game.
@@ -109,8 +109,8 @@ The enemy sees by the same sight.
 ### Night
 
 The battle takes the world's hour: **night** (21:00 to 5:00) costs 3 sight, dawn and dusk 1. The board is drawn darker
-at night (a blue-black tint), a little at dawn and dusk. **The undead see in the dark** and lose nothing; whether the
-goblins and the dwarves do too is asked when 34e is built.
+at night (a blue-black tint), a little at dawn and dusk. **The undead see in the dark** and lose nothing; **they alone**
+(the owner, 2026-12-20: not the goblins, not the dwarves). Dawn is 5:00 to 7:00, dusk 18:00 to 21:00. Built in 34d.
 
 ### On screen and in the tooltips
 

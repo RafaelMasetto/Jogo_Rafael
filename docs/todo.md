@@ -72,7 +72,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   both sides. **34c is done** (no new save version): the AI plays fair (it knows only what its side sees or senses,
   remembers where, heads for the company's side when blind), wolves and boars smell, spiders feel, a lair's garrison
   holds its ground at first. **Worth a look in play**: whether the blind enemy feels clever or lost, and the garrisons'
-  wait. **Next**: 34d, night. **Step 35** (hiding and surprise) waits for its own design.
+  wait. **34d is done** (no new save version): night battles, everyone but the undead seeing 3 less at night and 1 at
+  dawn and dusk, the board darker. **Next**: 34e, the balance runs with the fog. **Step 35** (hiding and surprise) waits for its own design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
@@ -374,6 +375,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 34d: night** (2026-12-20, no new save version). A battle is fought at the world's hour (`Battle.battle_hour`:
+  `Game.hour()` in a campaign, `--battle-hour` in the standalone one, noon by default). At night (21:00 to 5:00) everyone
+  sees 3 tiles less (`GameData.SIGHT_NIGHT`), at dawn (5:00 to 7:00) and dusk (18:00 to 21:00) 1 less
+  (`SIGHT_TWILIGHT`), never below 2 (`light_sight`, `battle_sight`, `Battle.sight_of`); **only the undead see in the dark**
+  (the owner, 2026-12-20). The board is drawn darker (a `CanvasModulate`: blue at night, dimmer in the half-light; the
+  interface, on its own layer, keeps its colours); the time shows beside the round ("By day", "Dawn", "Dusk", "Night")
+  with its tooltip; the log says it at the start; the side panel's Sight counts the dark and its tooltip says so ("the
+  dark -3", "the undead see in the dark"); the glossary's Sight too. A `battle_night` window shot (`--battle-hour=22`).
+  - No balance run: the runs fight at noon; night battles come in the campaign only (34e).
+  - Tests: the combat test (the light by the hour and its names, 7 becoming 4 at night, the undead unhindered, never
+    below 2, the tooltip, by day as before); the battle input test the standalone battle at noon with its label and
+    tooltip. save 59, progression 9119, combat 2409, world 1318, factions 3898, translation 13195, contracts 1845, battle
+    input 205.
 - **Art: the prompts of the Gemini figures pilot** (2026-12-19, no new save version). `art_source/gemini/gemini_figures_pilot_prompts.md`,
   first in `paint_queue.txt`: the gold ant's sheet designed by Gemini from its design-sheet line (the boar's sheet attached
   for the layout only), and the elf woman's chainmail and iron helmet as still layers over a still mannequin made from
@@ -3750,8 +3764,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**34b.** Spotted: a move stops when a new enemy comes into sight, for both sides~~ Done (see *Done*);
     - ~~**34c.** The AI by the same rule: targets among the seen, the last-seen places, advancing blind, garrisons holding,
       the beasts' senses (wolves and boars smell within 3, spiders feel within 4)~~ Done (see *Done*);
-    - **34d.** Night: the battle's hour, the darker board, who sees in the dark (the undead; the goblins and the dwarves
-      to ask);
+    - ~~**34d.** Night: the battle's hour, the darker board, who sees in the dark (the undead only, the owner 2026-12-20)~~
+      Done (see *Done*);
     - **34e.** Balance runs with the fog: young and late companies, field, forest and lair.
 35. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog): a fighter standing still
     by trees seen only from nearer; a band that ambushes the company starting unseen in cover; a camp caught asleep.

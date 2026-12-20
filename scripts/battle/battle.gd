@@ -337,6 +337,7 @@ func _log_vip() -> void:
 func _build_scene(terrain_kind: String) -> void:
 	_set_trait_place(terrain_kind)
 	fog = not Game.debug_no_fog  # step 34a
+	battle_hour = Game.hour() if campaign else Game.debug_battle_hour  # step 34d
 	garrison = terrain_kind == "lair"  # step 34c: a lair's garrison holds its ground at first
 	board_clip = Control.new()
 	board_clip.clip_contents = true
@@ -385,6 +386,13 @@ func _build_scene(terrain_kind: String) -> void:
 	hud = BattleHUD.new()
 	add_child(hud)
 	hud.is_shown = shown  # step 34a: hidden enemies are a `?` in the turn order
+	hud.set_light(light(), GameData.light_kind(battle_hour) if fog else "day")  # step 34d
+	if light() != 0:
+		var dark := CanvasModulate.new()  # the board drawn darker (the interface, on its own layer, is not)
+		dark.color = NIGHT_TINT if light() == GameData.SIGHT_NIGHT else TWILIGHT_TINT
+		add_child(dark)
+		hud.log_message("[color=#9fb0e0]%s[/color]" % (tr("Night: everyone sees %d tiles less, but the undead.") if light() == GameData.SIGHT_NIGHT
+			else tr("Half-light: everyone sees %d tile less, but the undead.")) % absi(light()))
 	hud.end_turn_requested.connect(_on_end_turn_requested)
 	hud.wait_requested.connect(_on_wait_requested)
 	hud.retreat_requested.connect(_on_retreat_requested)
@@ -638,9 +646,21 @@ var _unseen_move_round := -1
 var _fog_key := []
 
 
-## How many tiles away "u" sees in this battle (34d adds the night).
+## Step 34d: the board's tint at night and in the half-light of dawn and dusk.
+const NIGHT_TINT := Color(0.55, 0.6, 0.82)
+const TWILIGHT_TINT := Color(0.88, 0.8, 0.78)
+## Step 34d: the battle's hour (the world's in a campaign; --battle-hour in the standalone one, noon by default).
+var battle_hour := 12
+
+
+## What the battle's light costs sight (GameData.light_sight): 0 by day.
+func light() -> int:
+	return GameData.light_sight(battle_hour) if fog else 0
+
+
+## How many tiles away "u" sees in this battle: their sight, less what the night takes (step 34d; not from the undead).
 func sight_of(u: BattleUnit) -> int:
-	return u.data.sight()
+	return GameData.battle_sight(u.data, light())
 
 
 ## Do they see through trees? The Forest-born (they shoot through them too) and whoever flies (from above).

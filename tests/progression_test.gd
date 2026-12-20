@@ -1304,6 +1304,29 @@ func _test_art() -> void:
 		var clip_frames := Paperdoll._action_frames(elf_woman, "elf_female", Paperdoll._sets()["elf_female"], "maul_bash", 12)
 		_check(Paperdoll.twelve_clip(elf_woman) == "maul_bash" and clip_frames.size() == 12,
 			"an elf woman with a %s swings the painted maul in its twelve frames" % id)
+	# 2026-12-20, the Gemini figures pilot: the elf woman's chainmail and iron helmet, painted over her still mannequin and
+	# cut by tools/cut_still_layer.gd, are her own layers, fitted to her idle, walk and hit; her painted blows, which have
+	# no frames of them yet, keep the recoloured stand-ins instead of falling back to the lunge.
+	_check(Paperdoll.set_layers("elf_female", "", "chest", "chainmail") == [["top-chainmail", ""]],
+		"the elf woman wears her own painted chainmail")
+	for id in ["helmet", "kettle_hat", "sallet"]:
+		_check(Paperdoll.set_layers("elf_female", "", "head", id) == [["head-helmet", ""]],
+			"the elf woman's %s is her own painted iron helmet (the look's layer)" % id)
+	for layer in ["top-chainmail", "head-helmet"]:
+		for anim in ["idle", "walk", "hit"]:
+			var fitted := Paperdoll._layer("elf_female", "anim/%s/%s" % [anim, layer], "")
+			var frames := int(elf_anims[anim]["frames"])
+			_check(fitted != null and fitted.get_width() == frames * 76 and fitted.get_used_rect().size.x > 0,
+				"%s is fitted to the elf woman's %s, %d frames" % [layer, anim, frames])
+	_check(Paperdoll.set_layers("elf_female", "", "chest", "chainmail", "maul_bash") == [["top-gambeson", "mail"]]
+		and Paperdoll.set_layers("elf_female", "", "head", "helmet", "maul_bash") == [["head-hood", "mail"]],
+		"a painted clip with no frames of the new layers keeps the stand-ins")
+	elf_woman.set_gear("chest", "chainmail")
+	elf_woman.set_gear("head", "helmet")
+	_check(Paperdoll._action_frames(elf_woman, "elf_female", Paperdoll._sets()["elf_female"], "maul_bash", 12).size() == 12,
+		"an elf woman in the painted chainmail and helmet still swings the painted maul")
+	elf_woman.set_gear("chest", "gambeson")
+	elf_woman.set_gear("head", "")
 	var sheet_c: Array = (load("res://tools/import_figure_actions.gd").get_script_constant_map()["SHEETS"] as Dictionary)["c"]
 	_check(sheet_c.has("attack_thrust_two") and sheet_c.has("attack_thrust_over") and sheet_c.size() == 5,
 		"sheet C's rows hold both spear thrusts")

@@ -190,3 +190,11 @@ headwear sits on it.
   mannequin's greens untouched around it.
 - `pilot/elf_female_head-helmet.jpeg`: good. A plain iron cap with its nasal on the face's side, on the same grid; it
   sits a little high and the dent's scratch reads as a mark on the dome.
+
+**Cut and in the game** (2026-12-20): `tools/cut_still_layer.gd` reads each art pixel from the middle of its block (Gemini
+stretched the mannequin to 756x1344, a block 21.6 by 21.3 of its pixels; the cut finds that stretch from the greens, 99% of
+the body's samples matching) and writes `assets/units/paperdoll/elf_female/top-chainmail.png` and `head-helmet.png`,
+fitted to her idle, walk and hit; its check pictures are `pilot/*_check.png`. `pilot/pilot_comparison.png` shows, from the
+left, the old stand-ins (the gambeson and hood recoloured), her in the painted pieces, the human woman in PixelLab's own
+chainmail and helmet, and her eight walk frames. Her painted blows keep the stand-ins until the pieces are painted on the
+action sheets too.

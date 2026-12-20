@@ -13,11 +13,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   PixelLab sprite (`beasts/ant_gold.jpeg`, clean), and the elf woman's chainmail and iron helmet as still layers over her
   still mannequin (`pilot/`, on the mannequin's own pixel grid). **Then the owner (2026-12-20): the beasts in 12-frame clips
   too**, as the people's: the ant's prompt is now two sheets, `beasts/ant_gold_a.png` (idle, scuttle) and `ant_gold_b.png`
-  (bite, death; the hit cut from the death's start), **to paint**. **Left, in code**: `tools/cut_beast_sheet.gd` to learn
-  the two 6x4 sheets (12 frames a clip, half the time a frame in `tools/import_beast_animations.gd`), the ant's look wired
-  in (`tools/import_beasts.gd`); a small tool to cut a still layer, registered by the mannequin's green, onto the set's
-  76x76 canvas, and the two layers in `Paperdoll.BODY_ART`/`HEAD_ART` for the elf woman; then the owner judges them in
-  battle, and if they hold, `CLAUDE.md`'s conventions change and the ants' other figures and 33f-2's layers go to Gemini.
+  (bite, death; the hit cut from the death's start), **to paint**. **The chainmail and helmet are in the game**
+  (2026-12-20, `tools/cut_still_layer.gd`; the elf woman wears them, fitted to her idle, walk and hit; her painted blows
+  keep the stand-ins): **the owner judges them** (`art_source/gemini/pilot/pilot_comparison.png`, and in play). **Left, in
+  code**: `tools/cut_beast_sheet.gd` to learn the two 6x4 sheets (12 frames a clip, half the time a frame in
+  `tools/import_beast_animations.gd`) and the ant's look wired in (`tools/import_beasts.gd`). If both hold, `CLAUDE.md`'s
+  conventions change and the ants' other figures and 33f-2's layers go to Gemini.
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -382,6 +383,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: the Gemini figures pilot's chainmail and helmet in the game** (2026-12-20, no new save version). New
+  `tools/cut_still_layer.gd` cuts a layer Gemini painted over a set's still mannequin onto the set's canvas (each art pixel
+  read from the middle of its block, the stretch checked by the mannequin's greens) and fits it to the idle, walk and hit
+  without rewriting `anims.json`. The elf woman's `top-chainmail` and `head-helmet` are her own layers now (the helmet is
+  the look's: the kettle hat, sallet and barbute too); `Paperdoll.set_layers` takes a clip, and a painted action clip
+  keeps the recoloured stand-in for a layer it has no frames of, so she keeps her painted blows. Tests: the progression
+  test checks her layers, their fitted strips, and that she still swings the painted maul in them.
 - **Step 34d: night** (2026-12-20, no new save version). A battle is fought at the world's hour (`Battle.battle_hour`:
   `Game.hour()` in a campaign, `--battle-hour` in the standalone one, noon by default). At night (21:00 to 5:00) everyone
   sees 3 tiles less (`GameData.SIGHT_NIGHT`), at dawn (5:00 to 7:00) and dusk (18:00 to 21:00) 1 less

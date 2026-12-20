@@ -391,12 +391,12 @@ static func _action_frames(c: Combatant, set_id: String, info: Dictionary, clip:
 	var parts: Array = [["bare", ""]]
 	var kind := _kind(c.race_id)
 	for slot in WORN_ORDER:
-		parts.append_array(set_layers(set_id, kind, slot, c.gear(slot)))
+		parts.append_array(set_layers(set_id, kind, slot, c.gear(slot), clip))
 	var looks: Array = info["hair"]
 	var hair := str(looks[posmod(c.hair_look, looks.size())]) if not looks.is_empty() else ""
 	if hair != "":
 		parts.append([hair, ""])
-	var head_parts := set_layers(set_id, kind, "head", c.gear("head"))
+	var head_parts := set_layers(set_id, kind, "head", c.gear("head"), clip)
 	parts.append_array(head_parts)
 	if not clip in DEATH_CLIPS:
 		if GameData.WEAPONS.has(c.gear("left_hand")) and not GameData.is_thrown(c.gear("left_hand")):
@@ -940,7 +940,10 @@ static func worn_layers(kind: String, id: String) -> Array:
 ## "top-chainmail", "head-closed-helmet": PixelLab art made for it, step 8d's missing gear) in place of a
 ## recoloured stand-in from BODY_ART or HEAD_ART; the tables' untinted entries (an orc's bone armour for any
 ## chest piece) are choices, not stand-ins, and stay. `slot` is the item's slot; for the head, `id` is the item.
-static func set_layers(set_id: String, kind: String, slot: String, id: String) -> Array:
+## With `clip` (one of Gemini's action clips, step 25), the own layer only if it is drawn for that clip too: a layer cut
+## from a still painting (tools/cut_still_layer.gd, 2026-12-20) has the idle, walk and hit but no action sheets yet, so
+## the clip keeps the stand-in rather than losing the painted blow.
+static func set_layers(set_id: String, kind: String, slot: String, id: String, clip := "") -> Array:
 	if id == "":
 		return []
 	var parts: Array
@@ -954,7 +957,8 @@ static func set_layers(set_id: String, kind: String, slot: String, id: String) -
 		own_name = "%s-%s" % [SLOT_PREFIX.get(slot, slot), id.replace("_", "-")]
 	var stand_in := parts.is_empty() or parts.any(func(p): return str(p[1]) != "")
 	if stand_in and own_name != "" and ResourceLoader.exists("%s%s/%s.png" % [DIR, set_id, own_name]):
-		return [[own_name, ""]]
+		if clip == "" or ResourceLoader.exists("%s%s/anim/%s/%s.png" % [DIR, set_id, clip, own_name]):
+			return [[own_name, ""]]
 	return parts
 
 

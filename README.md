@@ -1827,6 +1827,8 @@ tools/import_figure_actions.gd  bakes a paper-doll set's Gemini action sheets (b
                               its own order: KEEP_FRAMES_BY_SET); every sheet cut at 1344 wide, each frame keeping only
                               the thing's big pieces; sheet=12/axes bakes one sheet alone; pilot=DIR also cuts the
                               mannequin pilot's pictures (pilot-*) by colour and writes their strips to DIR, to compare
+tools/cut_still_layer.gd      cuts a paper-doll layer Gemini painted over a set's still mannequin onto the set's canvas,
+                              fitted to its idle, walk and hit (the figures pilot, 2026-12-20; see *Figures*)
 tools/make_mannequin.gd       turns a 12-frame bare sheet into a flat green mannequin sheet (actions_mannequin.png); from
                               the elf woman's sheet 4 on every layer is painted over it, and the bake cuts any picture
                               painted over the mannequin (it sees the green) by colour instead of by its difference
@@ -2129,7 +2131,8 @@ with the standing figure in the middle, on its feet. `PixelArt.beast_animations(
 no folder stands still as before.
 
 **Humans (man and woman) have their own art for all the armour** (2026-12-11): leather cuirass, chainmail, plate,
-iron and closed helmets, leather leggings, mail chausses and hobnailed boots. On the other peoples some gear has no
+iron and closed helmets, leather leggings, mail chausses and hobnailed boots; the elf woman her own chainmail and iron
+helmet, painted in Gemini (2026-12-20, the figures pilot). On the other peoples some gear has no
 art yet, so it borrows the nearest layer, recoloured (`Paperdoll.BODY_ART` and `HEAD_ART`):
 leather, chainmail and plate are the gambeson in brown, grey rings and dark steel; the iron and closed helmets are
 the hood as a mail coif; leather leggings and mail chausses are the people's trousers in brown and grey rings, and
@@ -2154,6 +2157,18 @@ written as `-` (`top-chainmail`, `head-closed-helmet`); the tables' untinted ent
 any chest piece, are chosen looks and stay. Any other new layer is used once a table in `Paperdoll` names it (or,
 for a weapon, its `"art"` in `GameData.WEAPONS`). After new layers, run `tools/import_animations.gd` too, so they
 follow the idle, walk and recoil frames (see *Animated figures*).
+**A layer painted in Gemini** (the figures pilot, 2026-12-20, `art_source/gemini/gemini_figures_pilot_prompts.md`): the
+piece is painted over the set's still mannequin (`tools/make_mannequin.gd` on `art_source/gemini/figures/refs/<set>_bare.png`),
+then `tools/cut_still_layer.gd` cuts it onto the set's canvas under the name above and fits it to the idle, walk and hit
+itself (without rewriting `anims.json`); let Godot import the new pictures. The elf woman's chainmail and iron helmet are
+the first (the helmet is the look's, so her kettle hat, sallet and barbute wear it too). Gemini's action clips keep the
+recoloured stand-in for a piece until it is painted on their sheets too (`set_layers` with a clip), so the painted blows
+are not lost:
+
+```
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_still_layer.gd -- art_source/gemini/pilot/elf_female_top-chainmail.jpeg art_source/gemini/pilot/elf_female_still_mannequin.png elf_female top-chainmail
+```
+
 To check how every set looks in several outfits, with the hands marked:
 
 ```

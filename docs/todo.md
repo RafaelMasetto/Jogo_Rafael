@@ -70,8 +70,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Step 38, every monster its own kit** (2026-12-21, the owner): **the design sheet is written** (`docs/monster_kits.md`):
   three actions of their own for every beast, passives, a role for each step up a kind; the undead, orcs and goblins one
   signature action and one passive each on top of their gear, their leaders full kits (settled with the owner; two of each
-  left open if they feel samey in play). **The owner approves or changes it.** Nothing coded yet; the code also waits for
-  the step 35 files.
+  left open if they feel samey in play). **Approved by the owner as written** (2026-12-21). **Next**: 38a, the shared
+  mechanics, once the other session's step 35 work is committed (the same files); meanwhile step 37's prompts can be
+  rewritten for the new kits (38i), so the owner can paint while the code waits.
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are written** (25 sheets,
   `beast_actions_prompts.md`) but **held out of the paint queue** (none painted) until step 38's kits are settled: they
   paint Lock jaws for the queen, Hamstring and Drag down for the dire wolf and other actions those kits move; rewritten for
@@ -4006,5 +4007,5 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     but the heart of the brood), Thick hide turned into plain armor, the shared new mechanics (summon, aura, bond,
     interpose, burrow, leap, charge in a line, cocoon, ground, taunt, rise again, armor wear). The undead, orcs and goblins,
     whose weapons give them actions already: one signature action and one passive each, the leaders full kits (the owner,
-    2026-12-21; two of each if they feel samey in play, to be worked out then). **The owner approves or changes it.** Then
+    2026-12-21; two of each if they feel samey in play, to be worked out then). **Approved as written** (2026-12-21). Then
     38a-38i as the sheet's *order of work*; step 37's prompts are rewritten for the new kits (38i).

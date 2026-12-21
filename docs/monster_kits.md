@@ -1,7 +1,7 @@
 # Monster kits: every monster its own actions and passives
 
-*A design sheet for the owner to approve (2026-12-21). Nothing here is in the game yet. Numbers are first guesses, to be
-tuned by the balance runs.*
+*A design sheet, **approved by the owner as written** (2026-12-21). Nothing here is in the game yet. Numbers are first
+guesses, to be tuned by the balance runs.*
 
 ## Why
 

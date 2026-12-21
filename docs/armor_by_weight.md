@@ -225,3 +225,19 @@ for it. Ways, for the owner (none built):
   costs more fatigue at a heavy Load, so the heavy act later and tire on the move;
 - **a stronger Light tree**: bigger numbers, or a signature of its own;
 - **both**, then the balance runs again.
+### Rhythm, the light's signature (2026-12-21)
+
+The owner: "give light a signature of its own first, without touching heavy yet", and of three (Footwork, Rhythm, Second
+breath) chose **Rhythm**: every attack that misses a fighter at a light Load adds a beat, up to 4; each beat is +3 to both
+Defenses, times their Light strength; an attack that lands ends it. No skill needed; enemies at a light Load have it too.
+
+The runs again, before and with Rhythm (3 seeds, four peoples):
+
+| Build | Late, before | Late, with Rhythm | Mid, before | Mid, with Rhythm |
+|---|---|---|---|---|
+| Heavy | 9 of 12 | 10 of 12 | 12 of 12 | 12 of 12 |
+| Medium | 4 of 12 | 3 of 12 | 11 of 12 | 11 of 12 |
+| Light | 3 of 12 | 5 of 12 (31 rounds, was 24) | 9 of 12 | 10 of 12 (4.8 left, was 4.1) |
+
+Light now lasts longer and edges past medium late; heavy still leads. Still open: the edges (21 and 36) and whether a
+heavy Load should cost something.

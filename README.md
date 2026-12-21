@@ -886,6 +886,11 @@ piece's type:
   off, No gap to find and The last plate the same); **one with none works as a chance** equal to its strength (Thin air,
   Only a scratch, A step aside, The mail takes it, Spread the blow, Rooted; `Battle.armor_skill_fires`; Rooted's is
   rolled at the push itself). The skill tree and the sheets say how much works ("70% at their Load").
+- **Rhythm** (step 35b, the owner's pick of a signature for the light): **every attack that misses a fighter at a light Load
+  adds a beat**, up to 4; each beat is **+3 to both Defenses**, times their Light strength, **until an attack lands** on them
+  (`GameData.RHYTHM_DEFENSE`, `RHYTHM_MOST`; `Battle._keep_rhythm`). No skill is needed: the light Load gives it, as the
+  heavy one gives armor; enemies at a light Load have it too. "Rhythm +6" floats up at each beat; the unit's marks and the
+  odds' breakdown show it.
 - *At home in anything* lends the Light and Heavy skills the Medium ones' strength. The chest's `type` (light, medium,
   heavy) stays as its path's name. Both soft edges overlap a little: in a mail kit some of the Light or Heavy skills
   still work.

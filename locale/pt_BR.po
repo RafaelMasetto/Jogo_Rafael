@@ -15330,3 +15330,15 @@ msgstr "Carga: o peso de toda a armadura que um combatente veste (corpo, cabeça
 
 msgid "A fighter's Endurance gives them room: every band widens by 1 on both sides for every 5 Endurance above 100 (at most 5), and narrows the same below. Growing stronger only widens it, so no armor skill is lost by becoming stronger."
 msgstr "O Vigor de um combatente dá folga: cada faixa se alarga 1 de cada lado a cada 5 de Vigor acima de 100 (no máximo 5), e estreita do mesmo jeito abaixo. Ficar mais forte só alarga, então nenhuma habilidade de armadura se perde por ficar mais forte."
+#: step 35b (Rhythm)
+msgid "Rhythm"
+msgstr "Ritmo"
+
+msgid "Rhythm +%d"
+msgstr "Ritmo +%d"
+
+msgid "Rhythm: %d attacks have missed them in a row: +%d to both Defenses (at their light Load); an attack that lands ends it."
+msgstr "Ritmo: %d ataques seguidos erraram: +%d nas duas Defesas (com a Carga leve); um ataque que acerta acaba com ele."
+
+msgid "Rhythm: the light Load's own gift, no skill needed. Every attack that misses a fighter at a light Load adds a beat, up to 4; each beat is +3 to both Defenses, times how much of the Light band their Load is in. An attack that lands on them ends it. The longer they go untouched, the harder they are to touch."
+msgstr "Ritmo: o dom próprio da Carga leve, sem precisar de habilidade. Cada ataque que erra um combatente com Carga leve soma um compasso, até 4; cada compasso dá +3 nas duas Defesas, vezes o quanto a Carga está na faixa leve. Um ataque que acerta acaba com ele. Quanto mais tempo sem ser tocado, mais difícil de tocar."

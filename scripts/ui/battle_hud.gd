@@ -480,6 +480,8 @@ func marks_tip(u: BattleUnit, shield := false) -> String:
 	var stance := _stance_text(u)
 	if stance != "":
 		lines.append_array(stance.split("  ·  "))
+	if u.rhythm > 0:  # step 35b
+		lines.append(tr("Rhythm: %d attacks have missed them in a row: +%d to both Defenses (at their light Load); an attack that lands ends it.") % [u.rhythm, u.rhythm_defense()])
 	return "\n".join(lines)
 
 

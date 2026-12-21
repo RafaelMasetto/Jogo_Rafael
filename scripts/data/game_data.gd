@@ -3255,6 +3255,11 @@ const LOAD_FADE := 10
 const ROOM_STEP := 5
 const ROOM_MAX := 5
 const LOAD_BANDS := ["light", "medium", "heavy"]
+## Step 35b, Rhythm (the owner's pick of a signature for the light, 2026-12-21): every attack that misses a fighter at a light
+## Load adds a beat, up to RHYTHM_MOST; each beat is +RHYTHM_DEFENSE to both Defenses, times their Light strength, until
+## an attack lands on them. Nobody needs a skill for it: the light Load alone gives it, as the heavy one gives armor.
+const RHYTHM_DEFENSE := 3
+const RHYTHM_MOST := 4
 const SCRATCH_MARGIN := 10
 const SCRATCH_SHARE := 0.5
 const OILED_WEAR := 0.75
@@ -4315,6 +4320,8 @@ static func kind_word(kind: String) -> String:
 
 
 static func skill_name(id: String) -> String:
+	if id == "rhythm":
+		return Loc.t("Rhythm")  # step 35b: the light Load's own, not a skill, but shown among the defenses as one
 	var name := str(SKILLS.get(id, {}).get("name", ""))
 	return Loc.t(name) if name != "" else id
 

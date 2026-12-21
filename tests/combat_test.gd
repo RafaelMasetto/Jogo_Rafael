@@ -426,7 +426,25 @@ func _test_load() -> void:
 	_check(GameData.item_details("plate_greaves").contains("Adds 12 to the Load") and not GameData.item_details("sword").contains("Load"),
 		"load: an armor piece says what it adds to the Load")
 	_check(GameData.branch_hint("light_armor").contains("light Load") and Glossary.term_name("load") == "Load", "load: the branches and the glossary say it")
-
+	# Step 35b, Rhythm: every miss on a fighter at a light Load adds a beat (+3 to both Defenses, up to 4), a hit ends it.
+	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
+	u.data.skills = []
+	u.data.test_load = 10
+	var plain_hit := b.hit_chance(foe, u, foe.cell)
+	for i in 6:
+		b._keep_rhythm(u, false)
+	_check(u.rhythm == GameData.RHYTHM_MOST and u.rhythm_defense() == 12 and u.role_defenses(false).has(["rhythm", 12]) and u.role_defenses(true).has(["rhythm", 12]),
+		"rhythm: misses add beats, up to 4: +12 to both Defenses")
+	_check(b.hit_chance(foe, u, foe.cell) == plain_hit - 12, "rhythm: the striker's chance falls by it (%d against %d)" % [b.hit_chance(foe, u, foe.cell), plain_hit])
+	u.data.test_load = 30
+	_check(u.rhythm_defense() == 6, "rhythm: at half the Light band, half of it (%d)" % u.rhythm_defense())
+	b._keep_rhythm(u, true)
+	_check(u.rhythm == 0 and u.rhythm_defense() == 0 and b.hit_chance(foe, u, foe.cell) == plain_hit, "rhythm: an attack that lands ends it")
+	u.data.test_load = 52
+	b._keep_rhythm(u, false)
+	_check(u.rhythm == 0, "rhythm: no beats at a heavy Load")
+	u.data.test_load = -1
+	_check(GameData.skill_name("rhythm") == "Rhythm" and Glossary.term_name("rhythm") == "Rhythm", "rhythm: its name and glossary term")
 # ------------------------------------------------------------------ line of sight
 
 func _test_line_of_sight() -> void:

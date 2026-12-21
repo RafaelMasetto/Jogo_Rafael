@@ -2875,6 +2875,20 @@ func immovable(u: BattleUnit, roll := false) -> bool:
 	return s >= 1.0 or (roll and s > 0.0 and rng.randf() < s)
 
 
+## Step 35b, Rhythm: a miss on a fighter at a light Load adds a beat (up to RHYTHM_MOST), an attack that lands ends it.
+func _keep_rhythm(u: BattleUnit, hit: bool) -> void:
+	if hit:
+		if u.rhythm > 0:
+			u.rhythm = 0
+			u.queue_redraw()
+		return
+	if u.data.is_object() or u.data.band_strength("light") <= 0.0 or u.rhythm >= GameData.RHYTHM_MOST:
+		return
+	u.rhythm += 1
+	if u.rhythm_defense() > 0:
+		_float_text(u, tr("Rhythm +%d") % u.rhythm_defense(), Color(0.7, 0.95, 0.85), 26.0)
+
+
 ## Step 35a: sets the once-flag "flag" of "u" and says whether the armor skill "id" works this time (armor_skill_fires).
 func _spend_once(u: BattleUnit, flag: String, id: String) -> bool:
 	u.set(flag, true)
@@ -4067,6 +4081,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 	note_practice(attacker, "ranged_skill" if w["ranged"] else "melee_skill")  # step 22c: a blow swung, hit or miss
 	if not hit:
 		note_practice(target, "ranged_defense" if w["ranged"] else "melee_defense")
+	_keep_rhythm(target, hit)  # step 35b
 
 	if w["ranged"] and not a.get("no_damage", false):  # (a bowman throws a net or dirt with the hand)
 		attacker.face_towards(target.position)

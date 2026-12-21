@@ -415,10 +415,24 @@ func armor_max() -> int:
 	return data.total_armor()
 
 
+## Step 35b: the beats of Rhythm it has (attacks that missed it in a row, at a light Load), up to GameData.RHYTHM_MOST.
+var rhythm := 0
+
+
+## Step 35b: what its Rhythm adds to both Defenses now: RHYTHM_DEFENSE a beat, times its Light strength.
+func rhythm_defense() -> int:
+	if rhythm <= 0 or data == null:
+		return 0
+	return roundi(GameData.RHYTHM_DEFENSE * rhythm * data.band_strength("light"))
+
+
 ## Step 18f: the defense its roles' skills give it whatever stands around it: [[skill, amount], ...] (Battle.role_defenses
 ## adds what depends on the enemies beside it).
 func role_defenses(ranged: bool) -> Array:
 	var list: Array = []
+	var beat := rhythm_defense()  # step 35b: Rhythm, the light Load's own
+	if beat > 0:
+		list.append(["rhythm", beat])
 	var untouched := roundi(GameData.UNTOUCHED_DEFENSE * data.skill_strength("not_yet_touched"))  # step 35a: by the Load
 	if not touched and untouched > 0:  # step 20a-3
 		list.append(["not_yet_touched", untouched])

@@ -14,6 +14,7 @@ extends RefCounted
 ##   Taunt       taunt() (as Call them out, from afar)
 ##   Rise again  GameData.REASSEMBLE: note_fall(), raise_bones(), scatter_bones()
 ##   Armor wear  knock_armor()
+##   The ants    grip(), check_holds(), haul_cell(), haul(), scent_hits(), rally(), rally_scent(), call_the_brood() (step 38b)
 ## and what several of them need: AP lost for more than a turn (weaken()).
 ##
 ## The rules' tests run without a scene: whatever shows or says something checks for one (_say, _float).
@@ -237,6 +238,7 @@ func surface_cells(u: BattleUnit, tiles := GameData.BURROW_TILES) -> Array:
 ## Comes up at "cell": where it stands from now on, its turn to take.
 func surface(u: BattleUnit, cell: Vector2i) -> void:
 	u.buried = false
+	u.come_up()
 	u.cell = cell
 	u.position = battle.grid.cell_to_world(cell)
 	u.visible = true
@@ -539,6 +541,122 @@ func knock_armor(target: BattleUnit, head := false) -> int:
 	_say((Loc.t("%s's helmet: %s now (%d points lost).") if head else Loc.t("%s's armor: %s now (%d points lost).")) \
 		% [_name(target), GameData.condition_name(now).to_lower(), lost])
 	return lost
+
+
+# ------------------------------------------------------------------ the ants (step 38b)
+
+## "u"'s jaws close on "target" and hold: it cannot move while they do (check_holds).
+func grip(u: BattleUnit, target: BattleUnit) -> void:
+	target.held_by = u
+	target.rooted = true
+	target.queue_redraw()
+
+
+## Whether "u" still holds "target": beside it, on its feet, neither off balance nor dazed, nor running.
+func holds(u: BattleUnit, target: BattleUnit) -> bool:
+	return battle.units.has(u) and u.is_alive() and not u.is_fleeing() and not u.out_of_it() and u.ap_penalty <= 0 \
+		and BattleGrid.manhattan(u.cell, target.cell) == 1
+
+
+## Whoever is no longer held (its holder dead, gone, pushed off, dazed or off balance) is free at once: a friend can do it.
+func check_holds() -> void:
+	for u in battle.units:
+		if u.held_by != null and not holds(u.held_by, u):
+			u.held_by = null
+			u.rooted = u.netted
+			u.queue_redraw()
+			if not u.rooted:
+				_float(u, Loc.t("Let go!"), Color(0.6, 0.9, 0.55))
+				_say(Loc.t("The jaws let %s go.") % _name(u))
+
+
+## Already seized by something: gripped, netted, staked down or off balance.
+func seized(u: BattleUnit) -> bool:
+	return u.rooted or u.netted or u.ap_penalty > 0
+
+
+## Where "u" steps back to when it hauls "target" onto its own tile: straight away from it, else to a side. NO_CELL for nowhere.
+func haul_cell(u: BattleUnit, target: BattleUnit) -> Vector2i:
+	var away := u.cell - target.cell
+	for d in [away, Vector2i(away.y, away.x), Vector2i(-away.y, -away.x)]:
+		var c: Vector2i = u.cell + d
+		if battle.grid.is_walkable(c) and battle.unit_at(c) == null:
+			return c
+	return Battle.NO_CELL
+
+
+## The ant steps back and drags "target" onto the tile it leaves. Whoever was gripped stays so, in its jaws now.
+func haul(u: BattleUnit, target: BattleUnit) -> void:
+	var to := haul_cell(u, target)
+	if to == Battle.NO_CELL or target.data.is_object():
+		return
+	if battle.immovable(target, true):
+		battle._stands_firm(target)
+		return
+	var from := u.cell
+	if target.held_by != null:
+		target.held_by = u
+	if target.wall_kept:
+		target.set_shield_wall(false)
+	_say(Loc.t("%s drags %s out of the line.") % [_name(u), _name(target)])
+	await u.move_along([to], battle.grid)
+	await target.move_along([from], battle.grid)
+	target.settle(battle.perch_height(from))
+	_arrived(target)
+	_arrived(u)
+
+
+## Whether the queen's mark on "target" guides "u" (an ant).
+func marked(target: BattleUnit, u: BattleUnit) -> bool:
+	return target.brood_marked_until >= battle.round_number and target.brood_marked_until > 0 and target.team != u.team \
+		and GameData.kin_of(u.data.kit_id) == "ants"
+
+
+## Whether a Rally scent works on "u": the queen who gave it still stands.
+func rallied(u: BattleUnit) -> bool:
+	return u.rallied_by != null and battle.units.has(u.rallied_by) and u.rallied_by.is_alive()
+
+
+## What the brood's scents and numbers add to "u"'s attack on "target": [[id, %], ...].
+func scent_hits(u: BattleUnit, target: BattleUnit, ranged: bool) -> Array:
+	var list: Array = []
+	if not ranged and u.data.knows("swarm"):
+		var others: int = battle.mates_beside(u, target.cell).filter(func(o): return GameData.kin_of(o.data.kit_id) == "ants").size()
+		if others > 0:
+			list.append(["swarm", mini(GameData.SWARM_MOST, others * GameData.SWARM_HIT)])
+	if rallied(u):
+		list.append(["rally_scent", GameData.RALLY_SCENT])
+	if marked(target, u):
+		list.append(["mark_for_the_brood", GameData.BROOD_MARK])
+	return list
+
+
+## The ants near enough for "u"'s Rally scent (not herself).
+func rally(u: BattleUnit) -> Array:
+	return battle.units.filter(func(o): return o != u and o.team == u.team and o.is_alive() and not o.out_of_it() \
+		and GameData.kin_of(o.data.kit_id) == "ants" and BattleGrid.manhattan(o.cell, u.cell) <= GameData.RALLY_SCENT_RANGE)
+
+
+func rally_scent(u: BattleUnit) -> void:
+	for o in rally(u):
+		o.rallied_by = u
+		o.add_fatigue(-GameData.RALLY_SCENT_FATIGUE)
+	_say(Loc.t("%s gives off a scent that rallies the brood: +%d to hit and Resolve until her next turn.") % [_name(u), GameData.RALLY_SCENT])
+
+
+## Workers out of the ground at the edge nearest to her.
+func call_the_brood(u: BattleUnit) -> void:
+	var cells := edge_cells(u.cell, GameData.BROOD_CALL if battle.enemy_tier >= GameData.CALL_FULL_TIER else 1)
+	for c in cells:
+		summon("gold_ant", u.team, c)
+	_say(Loc.t("%s calls the brood: %d more come up out of the ground at the edge of the field.") % [_name(u), cells.size()])
+
+
+## An ant was wounded and lives: those near it are quicker next round.
+func alarm(u: BattleUnit) -> void:
+	for o in battle.units:
+		if o != u and o.team == u.team and GameData.kin_of(o.data.kit_id) == "ants" and BattleGrid.manhattan(o.cell, u.cell) <= GameData.ALARM_SCENT_RANGE:
+			o.alarmed_round = battle.round_number + 1
 
 
 # ------------------------------------------------------------------ what the player reads

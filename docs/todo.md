@@ -73,9 +73,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   three actions of their own for every beast, passives, a role for each step up a kind; the undead, orcs and goblins one
   signature action and one passive each on top of their gear, their leaders full kits (settled with the owner; two of each
   left open if they feel samey in play). **Approved by the owner as written** (2026-12-21). **38a is done** (2026-12-21): the
-  shared mechanics, built and tested, no monster using them yet. **Next: 38b, the ants' kits** (their actions, passives and
-  AI on `Battle.mech`; the passives need pictures in `assets/ui/skill_icons/`, a prompt to write for the owner). 38i, step
-  37's prompts for the new kits, is done (2026-12-21).
+  shared mechanics. **38b is done** (2026-12-21): the ants' kits, their icons to paint (`monster_icons_prompts.md`, sheet A).
+  **Worth a look in play**: whether a new company finds a Normal ant brood too hard (8 of 14 won in the runs, as with the old
+  ants), and whether a hold that lasts feels fair. **Next: 38c, the wolves' kits.** 38i, step 37's prompts for the new kits,
+  is done (2026-12-21).
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
   kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
   own actions in a sheet A (two clips) and B (one) per look, the first look of a kind in full and the others as variations,
@@ -465,6 +466,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 38b: the ants' kits** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section says what changed on
+  the way). **Worker**: Formic spray, Haul away, Burrow; Swarm, Alarm scent. **Soldier**: Lock jaws (now for as long as it stays
+  beside him), Crushing hold, Shield the brood; Helmet head (a third less from a lone attacker), Soldier caste; the hardest
+  bite of the three. **Queen**: Rally scent, Call the brood, Mark for the brood; Heart of the hill, Heavy with eggs; a weak
+  bite, and she lets the enemy come to her. Pack hunter, Thick hide (its 18 armor is in the shells now) and Dies hard are gone
+  from the ants. The AI uses all nine actions. A hold ends when the one who holds is killed, pushed off, dazed or knocked off
+  balance (`Mechanics.check_holds`). Balance: a new company against a Normal brood as before (8 of 14 won, 9 of 14 with the old
+  ants), the strong broods longer and dearer but still won. Tests: `combat_test`, `battle_input_test`, `factions_test`. **The
+  icons are to paint** (`art_source/gemini/monster_icons_prompts.md`, sheet A, in the queue); until then the actions borrow
+  pictures and the passives show the Beast emblem (`TO_PAINT` in `progression_test`). Clips waiting in step 37's sheets play
+  by themselves once baked (each action's `motion`; Burrow only sinks for now).
 - **Step 38a: the monsters' shared mechanics** (2026-12-21, no new save version). The twelve mechanics of `docs/monster_kits.md`,
   each built once in `scripts/battle/battle_mechanics.gd` (`Battle.mech`) for the kits of 38b on: summon, the leaders' auras and
   bonds (`GameData.AURAS`, `BONDS`, `kin_of`), interpose, burrow, leap, a charge into someone and a run through several, the
@@ -4075,3 +4087,4 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     2026-12-21; two of each if they feel samey in play, to be worked out then). **Approved as written** (2026-12-21). Then
     38a-38i as the sheet's *order of work*; step 37's prompts are rewritten for the new kits (38i).
     - ~~**38a. The shared mechanics**~~ Done (see *Done*).
+    - ~~**38b. The ants' kits**~~ Done (see *Done*).

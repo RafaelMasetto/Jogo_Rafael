@@ -1,8 +1,8 @@
 # Monster kits: every monster its own actions and passives
 
 *A design sheet, **approved by the owner as written** (2026-12-21). **38a, the shared mechanics,
-is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); no monster uses them yet. Numbers are first guesses, to be
-tuned by the balance runs.*
+is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); **38b, the ants, is in** (2026-12-21); the others wait
+for their parts. Numbers are first guesses, to be tuned by the balance runs.*
 
 ## Why
 
@@ -343,7 +343,7 @@ the walk.
 
 - ~~**38a**: the shared mechanics (summon, aura, bond, interpose, burrow, leap, charge in a line, ground, cocoon, taunt, rise
   again, armor wear), each with tests.~~ Done 2026-12-21 (see below).
-- **38b**: the ants (they are the newest, and the clearest case).
+- ~~**38b**: the ants (they are the newest, and the clearest case).~~ Done 2026-12-21 (see below).
 - **38c**: the wolves, **38d** the spiders, **38e** the boars.
 - **38f**: the undead (signatures, passives, the two lords' kits).
 - **38g**: the orcs, **38h** the goblins (the same).
@@ -366,4 +366,20 @@ Each part: tooltips with the numbers and the answer, translations, the AI, tests
   standing the battle is won, bones or no bones.
 - The **summoned** act from the next round, leave no loot, and do not march on with a warband that survives.
 - **Auras** do not add up with the same one from a second leader, never reach the leader, and stop while it flees.
-- A passive's name, description, picture (`assets/ui/skill_icons/`) and place in a kit come with the kit's own part.
+- (38b) A passive's name, description, picture (`assets/ui/skill_icons/`) and place in a kit come with the kit's own part.
+
+## How 38b built the ants
+
+- **Helmet head** changed: beasts have no head to be hit on in this game, so "blows to its head do a third less" would have
+  done nothing. Instead, **while no more than one enemy stands next to it, blows do a third less**: it keeps its head to them.
+  The answer is to get round it with two; a shot does not care. (The orc warrior's Thick skull is fine as written: orcs have
+  heads.)
+- **Lock jaws** now holds for as long as the soldier stays beside the target, as the sheet says (before, for one turn). It lets
+  go when it is killed, pushed off, dazed, knocked off balance or fleeing.
+- **Haul away** takes over a hold: a man gripped by the soldier is dragged off in the worker's own jaws, still held.
+- **Crushing hold** cannot miss (100%). **Mark for the brood** lasts this round and the next. The queen's **Call** brings one
+  worker in a brood below Very strong, two from there on.
+- **The queen lets them come**: while others of her brood fight, she does not walk up to an enemy within 6 tiles.
+- **Tuned by the runs**: the soldier's bite 10-15 (11-17 before), the spray 30% of the bite, the crush 60%. A new company against
+  a Normal brood, 14 seeds: 8 won and 2.2 dead a battle, against 9 and 2.0 with the old ants. Very strong and Legendary broods:
+  12 of 12 won as before, but in 16 rounds instead of 10, with 0.5 dead a battle instead of 0.1.

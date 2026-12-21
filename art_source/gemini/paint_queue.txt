@@ -9,6 +9,7 @@ gemini_figures_pilot_prompts.md
 bodies_prompts.md
 ant_brood_prompts.md
 beast_actions_prompts.md
+monster_icons_prompts.md
 gear_layers_prompts.md
 armor_prompts.md
 supply_icons_prompts.md

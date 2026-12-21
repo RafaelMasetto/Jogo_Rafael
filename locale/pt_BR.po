@@ -15466,7 +15466,7 @@ msgid "Your own side laid this: it does nothing to them."
 msgstr "Foi o seu próprio lado que pôs isto: não faz nada aos seus."
 
 msgid "Web on the ground: a step onto it costs a second tile's AP, and whoever ends their turn on it is netted (no moving on their next turn, %d%% easier to hit). Flyers pass over it."
-msgstr "Teia no chão: pisar nela custa o PA de um segundo quadrado, e quem termina o turno sobre ela fica enredado (sem se mover no próximo turno, %d%% mais fácil de acertar). Quem voa passa por cima."
+msgstr "Teia no chão: pisar nela custa o PA de uma segunda casa, e quem termina o turno sobre ela fica enredado (sem se mover no próximo turno, %d%% mais fácil de acertar). Quem voa passa por cima."
 
 msgid "Acid on the ground: whoever ends their turn on it loses %d to %d Health (never the last), and their body armor drops a condition. Gone after round %d."
 msgstr "Ácido no chão: quem termina o turno sobre ele perde de %d a %d de Vida (nunca a última), e a armadura do corpo cai uma condição. Some depois da rodada %d."
@@ -15533,3 +15533,175 @@ msgstr "De guarda: recebe o primeiro golpe destinado a um companheiro ao lado, e
 
 msgid "Weakened: %d AP less at the start of their turn"
 msgstr "Fraqueza: %d PA a menos no início do turno"
+
+#: step 38b (the ants' kits)
+msgid "%s is held fast in the jaws of %s and cannot move."
+msgstr "%s continua nas mandíbulas de %s e não pode se mover."
+
+msgid "%s is held fast in the jaws: no moving until they let go."
+msgstr "As mandíbulas seguram %s: sem se mover até que soltem."
+
+msgid "Jaws that close on a leg and hold it, for %d%% of the damage at %d%% less to hit: whoever they hold cannot move while it stays beside them. It lets go if it is killed, pushed off, dazed or knocked off balance."
+msgstr "Mandíbulas que se fecham numa perna e a prendem, com %d%% do dano e %d%% a menos para acertar: quem elas seguram não se move enquanto ela estiver ao lado. Ela solta se for morta, empurrada, atordoada ou desequilibrada."
+
+msgid "A squirt of acid at someone up to %d tiles away: %d%% of the damage, all of it straight to Health, whatever the armor."
+msgstr "Um esguicho de ácido em alguém a até %d casas: %d%% do dano, todo direto na Vida, seja qual for a armadura."
+
+msgid "Seizes someone already gripped, netted or off balance and drags them a tile its way, out of their line: no damage. Whoever keeps their feet cannot be dragged."
+msgstr "Agarra alguém já preso, enredado ou desequilibrado e o arrasta uma casa para o seu lado, para fora da linha: sem dano. Quem firma os pés não pode ser arrastado."
+
+msgid "Digs into the ground: out of reach until its next turn, when it comes up on a free tile within %d. Ends its turn. Once per battle."
+msgstr "Cava e some na terra: fora de alcance até seu próximo turno, quando sai numa casa livre a até %d. Encerra o turno. Uma vez por batalha."
+
+msgid "A slow squeeze of whoever is in its jaws: it cannot miss, for %d%% of the damage, a third of it past the armor, and the armor drops a condition. Make it let go first: kill it, push it, daze it or knock it off balance."
+msgstr "Um aperto lento em quem está nas suas mandíbulas: não erra, com %d%% do dano, um terço dele através da armadura, e a armadura cai uma condição. Faça-a soltar antes: mate, empurre, atordoe ou desequilibre."
+
+msgid "Until its next turn, the first blow meant for an ant next to it lands on the soldier instead, and it bites back at once. A shot gets past it."
+msgstr "Até seu próximo turno, o primeiro golpe destinado a uma formiga ao lado acerta a soldado, que morde de volta na hora. Um disparo passa por ela."
+
+msgid "Every ant within %d tiles: +%d to hit, +%d Resolve and %d fatigue back, until her next turn. It ends if she falls."
+msgstr "Toda formiga a até %d casas: +%d para acertar, +%d de Determinação e %d de fadiga de volta, até o próximo turno dela. Acaba se ela cair."
+
+msgid "%d more workers come up out of the ground at the edge of the field nearest to her; they act from the next round. Twice per battle (%d left)."
+msgstr "Mais %d operárias saem da terra na borda do campo mais próxima dela; agem a partir da próxima rodada. Duas vezes por batalha (restam %d)."
+
+msgid "Marks an enemy in sight, with no roll: this round and the next every ant hits them %d%% more often, and the soldiers go for them."
+msgstr "Marca um inimigo à vista, sem rolagem: nesta rodada e na próxima toda formiga o acerta %d%% mais vezes, e as soldados vão atrás dele."
+
+msgid "No ant near enough."
+msgstr "Nenhuma formiga perto o bastante."
+
+msgid "On guard already."
+msgstr "Já está de guarda."
+
+msgid "%s digs itself into the ground."
+msgstr "%s cava e some na terra."
+
+msgid "Shields the brood!"
+msgstr "Protege a ninhada!"
+
+msgid "%s sets itself in front of the brood: the next blow at an ant beside it is its own."
+msgstr "%s se põe à frente da ninhada: o próximo golpe numa formiga ao lado será seu."
+
+msgid "Rally scent!"
+msgstr "Cheiro de reunir!"
+
+msgid "Call the brood!"
+msgstr "Chama a ninhada!"
+
+msgid "Marked!"
+msgstr "Na mira!"
+
+msgid "%s marks %s for the brood: every ant goes for them."
+msgstr "%s marca %s para a ninhada: todas as formigas vão atrás."
+
+msgid "Let go!"
+msgstr "Soltou!"
+
+msgid "The jaws let %s go."
+msgstr "As mandíbulas soltam %s."
+
+msgid "%s drags %s out of the line."
+msgstr "%s arrasta %s para fora da linha."
+
+msgid "%s gives off a scent that rallies the brood: +%d to hit and Resolve until her next turn."
+msgstr "%s solta um cheiro que reúne a ninhada: +%d para acertar e de Determinação até seu próximo turno."
+
+msgid "%s calls the brood: %d more come up out of the ground at the edge of the field."
+msgstr "%s chama a ninhada: mais %d saem da terra na borda do campo."
+
+msgid "Marked for the brood: every ant hits them %d%% more often, to the end of round %d"
+msgstr "Na mira da ninhada: toda formiga acerta %d%% mais vezes, até o fim da rodada %d"
+
+msgid "Rallied by the queen: +%d to hit and Resolve"
+msgstr "Reunida pela rainha: +%d para acertar e de Determinação"
+
+msgid "Alarmed: +%d Initiative in round %d"
+msgstr "Em alarme: +%d de Iniciativa na rodada %d"
+
+msgid "In the jaws of %s: cannot move until it is killed, pushed off, dazed or knocked off balance"
+msgstr "Nas mandíbulas de %s: sem se mover até que ela seja morta, empurrada, atordoada ou desequilibrada"
+
+msgid "Small jaws for so great a body, crusted with gold dust: she feeds, she does not fight."
+msgstr "Mandíbulas pequenas para um corpo tão grande, incrustadas de pó de ouro: ela come, não luta."
+
+msgid "Formic spray"
+msgstr "Jato fórmico"
+
+msgid "Spray"
+msgstr "Jato"
+
+msgid "Haul away"
+msgstr "Arrastar"
+
+msgid "Haul"
+msgstr "Arrastar"
+
+msgid "Burrow"
+msgstr "Cavar"
+
+msgid "Crushing hold"
+msgstr "Aperto esmagador"
+
+msgid "Crush"
+msgstr "Esmagar"
+
+msgid "Shield the brood"
+msgstr "Proteger a ninhada"
+
+msgid "Rally scent"
+msgstr "Cheiro de reunir"
+
+msgid "Rally"
+msgstr "Reunir"
+
+msgid "Call the brood"
+msgstr "Chamar a ninhada"
+
+msgid "Call"
+msgstr "Chamar"
+
+msgid "Mark for the brood"
+msgstr "Marcar para a ninhada"
+
+msgid "Mark"
+msgstr "Marcar"
+
+msgid "Swarm"
+msgstr "Enxame"
+
+msgid "+5 to hit for each other ant next to its prey, up to +15. Alone it is a poor fighter: break the swarm up, or put your back to a wall."
+msgstr "+5 para acertar por outra formiga ao lado da presa, até +15. Sozinha luta mal: disperse o enxame, ou fique de costas para um muro."
+
+msgid "Alarm scent"
+msgstr "Cheiro de alarme"
+
+msgid "A wounded ant gives off an alarm: every ant within 3 tiles gets +10 Initiative in the next round. One that dies at the first blow warns nobody."
+msgstr "Uma formiga ferida dá o alarme: toda formiga a até 3 casas ganha +10 de Iniciativa na próxima rodada. A que morre no primeiro golpe não avisa ninguém."
+
+msgid "Helmet head"
+msgstr "Cabeça de elmo"
+
+msgid "Its head is its shield: while no more than one enemy stands next to it, it keeps its head to them and blows do a third less. Get round it with two; a shot does not care."
+msgstr "A cabeça é seu escudo: enquanto há no máximo um inimigo ao lado, ela mantém a cabeça voltada para ele e os golpes causam um terço a menos. Cerque-a com dois; um disparo não se importa."
+
+msgid "Soldier caste"
+msgstr "Casta das soldados"
+
+msgid "Never wavers while a queen of its brood is on the field. Bring her down first, or beat the soldiers to the last."
+msgstr "Nunca vacila enquanto uma rainha da ninhada está em campo. Derrube-a primeiro, ou vença as soldados até a última."
+
+msgid "Heart of the hill"
+msgstr "Coração do formigueiro"
+
+msgid "While she lives, the ants within 6 tiles never waver. When she falls, every ant on the field tests its nerve at -30: kill her and the brood breaks."
+msgstr "Enquanto ela vive, as formigas a até 6 casas nunca vacilam. Quando ela cai, toda formiga em campo testa a coragem com -30: mate-a e a ninhada se desfaz."
+
+msgid "Heavy with eggs"
+msgstr "Pesada de ovos"
+
+msgid "She drags herself 2 tiles a turn at most, and nothing pushes her, pulls her or knocks her off balance. She cannot get away from you either."
+msgstr "Ela se arrasta no máximo 2 casas por turno, e nada a empurra, puxa ou desequilibra. Também não consegue fugir de você."
+
+msgid "Guard"
+msgstr "Guardar"

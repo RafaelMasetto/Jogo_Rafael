@@ -339,6 +339,8 @@ func _test_shared_mechanics() -> void:
 	b.mech.note_fall(bony, "cut")
 	_check(b.mech.bones.is_empty(), "it stands up only once")
 
+	_test_ant_kits()
+
 	# Where the summoned come in, and which bodies can be raised.
 	var edges: Array = b.mech.edge_cells(Vector2i(3, 5), 3)
 	_check(edges.size() == 3 and edges[0] == Vector2i(0, 5) and edges.all(func(c): return c.x == 0), "the nearest tiles of the board's edge (%s)" % [edges])
@@ -349,6 +351,134 @@ func _test_shared_mechanics() -> void:
 	_check(b.mech.bodies_near(mate, 4).size() == 3 and b.mech.bodies_near(mate, 1).is_empty(), "... a free one within reach, yes")
 	var come: BattleUnit = b.mech.summon("skeleton", GameData.TEAM_ENEMY, Vector2i(2, 2))
 	_check(b.units.has(come) and come.summoned and not b._enemies_left().has("skeleton") and b._enemies_left().has("spider_broodmother"), "the summoned fight, but do not march on with the warband")
+
+
+## Step 38b: the ants' kits by the rules: whom each action can be used on, what the scents and the swarm add, the hold and what
+## breaks it, the soldier's head and caste, the queen's weight, and what the AI does with them.
+func _test_ant_kits() -> void:
+	var b := _make_battle()
+	b.ai = BattleAI.new(b)
+	b.round_number = 2
+	var merc := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var ant := _add_unit(b, "gold_ant", GameData.TEAM_ENEMY, Vector2i(6, 5))
+	var soldier := _add_unit(b, "ant_soldier", GameData.TEAM_ENEMY, Vector2i(5, 4))
+	for u in [merc, ant, soldier]:
+		u.ap = 9
+	# The spray: two tiles off, past any armor.
+	merc.data.set_gear("chest", "chainmail")
+	_check(b.damage_range(ant, merc, "formic_spray").x >= 1 and b.wear_range(ant, merc, "formic_spray") == Vector2i.ZERO and b.damage_range(ant, merc, "formic_spray").y <= 5, "the spray does a little, all of it past the mail")
+	ant.cell = Vector2i(7, 5)
+	_check(b.ability_targets(ant, "formic_spray") == [merc], "... from two tiles off")
+	ant.cell = Vector2i(8, 5)
+	_check(b.ability_targets(ant, "formic_spray").is_empty(), "... and no farther")
+	ant.cell = Vector2i(6, 5)
+	# Swarm: +5 for each other ant beside the prey, up to 15, of its own kin only.
+	_check(b.mech.scent_hits(ant, merc, false) == [["swarm", 5]] and b.mech.scent_hits(soldier, merc, false).is_empty(), "Swarm: +5 for the other ant beside him, the workers' alone")
+	var extra: Array = [Vector2i(4, 5), Vector2i(5, 6)].map(func(c): return _add_unit(b, "gold_ant", GameData.TEAM_ENEMY, c))
+	_check(b.mech.scent_hits(ant, merc, false) == [["swarm", 15]], "three others: +15, the most")
+	for u in extra:
+		b.units.erase(u)
+	# The hold: while the soldier stays beside him; what makes it let go.
+	_check(b.ability_targets(soldier, "crushing_hold").is_empty() and b.ability_targets(ant, "haul_away").is_empty(), "nobody held: nothing to crush, nobody to haul")
+	b.mech.grip(soldier, merc)
+	b.mech.check_holds()
+	_check(merc.rooted and b.move_steps(merc, 9) == 0 and b.ability_targets(soldier, "crushing_hold") == [merc] and b.ability_targets(ant, "haul_away") == [merc], "held: he cannot move, and can be crushed or hauled")
+	_check(b.hit_chance(soldier, merc, soldier.cell, Battle.NO_CELL, false, "crushing_hold") == 100, "a crushing hold cannot miss")
+	var whole: int = b.armor_split(soldier, merc, 30).x
+	_check(whole == 0 and b.armor_split(soldier, merc, 30, "crushing_hold").x == 10, "a third of it goes past whole mail, where a bite is stopped")
+	soldier.ap_penalty = 2
+	b.mech.check_holds()
+	_check(not merc.rooted and merc.held_by == null, "dazed or off balance, the soldier lets go")
+	soldier.ap_penalty = 0
+	b.mech.grip(soldier, merc)
+	soldier.cell = Vector2i(5, 3)
+	b.mech.check_holds()
+	_check(not merc.rooted, "pushed off, it lets go")
+	soldier.cell = Vector2i(5, 4)
+	b.mech.grip(soldier, merc)
+	b.units.erase(soldier)
+	b.mech.check_holds()
+	_check(not merc.rooted, "killed, it lets go")
+	b.units.append(soldier)
+	# Where it hauls him: straight back, or to a side with something behind it.
+	_check(b.mech.haul_cell(ant, merc) == Vector2i(7, 5), "the ant steps straight back")
+	b.grid.blocked[Vector2i(7, 5)] = true
+	_check([Vector2i(6, 4), Vector2i(6, 6)].has(b.mech.haul_cell(ant, merc)), "... or aside, a rock behind it")
+	b.grid.blocked = {}
+	# Helmet head: against one enemy, not two, and not a shot.
+	var mate := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(12, 12))
+	b.force_part = "body"
+	soldier.armor_lost = 999
+	var alone := b.damage_range(merc, soldier)
+	mate.cell = Vector2i(4, 4)
+	var pair := b.damage_range(merc, soldier)
+	_check(alone.y < pair.y and absi(alone.y - roundi(pair.y * 2.0 / 3.0)) <= 1, "one enemy beside it: a third less; two get round it (%s, %s)" % [alone, pair])
+	b.force_part = ""
+	mate.cell = Vector2i(12, 12)
+	soldier.armor_lost = 0
+	# The caste and the queen.
+	var queen := _add_unit(b, "ant_queen", GameData.TEAM_ENEMY, Vector2i(20, 3))
+	queen.ap = 9
+	soldier.data.resolve = -500
+	b.morale_check(soldier, -500)
+	_check(soldier.morale == GameData.Morale.STEADY, "a soldier never wavers with a queen on the field, however far")
+	_check(b.move_steps(queen, 9) == 2 and b.immovable(queen), "heavy with eggs: two tiles, and nothing moves her")
+	queen.steps_taken = 2
+	_check(not b.can_pay_step(queen) and b.move_steps(queen, 9) == 0, "... a turn, not a move")
+	queen.steps_taken = 0
+	# Her scents.
+	_check(b.ability_block_reason(queen, "rally_scent") == "No ant near enough.", "nobody near, no rally")
+	ant.cell = Vector2i(18, 3)
+	ant.fatigue = 30
+	b.mech.rally_scent(queen)
+	_check(ant.rallied_by == queen and ant.fatigue == 20 and b.mech.scent_hits(ant, merc, true) == [["rally_scent", 10]], "rallied: +10 to hit, 10 fatigue back")
+	var nerve := b.morale_chance(ant, -40)
+	ant.rallied_by = null
+	_check(nerve == b.morale_chance(ant, -40) + 10, "... and +10 Resolve")
+	merc.brood_marked_until = 3
+	_check(b.mech.scent_hits(ant, merc, true) == [["mark_for_the_brood", 15]] and b.mech.scent_hits(merc, ant, false).is_empty(), "marked: every ant +15 to hit him")
+	b.round_number = 4
+	_check(not b.mech.marked(merc, ant), "... for two rounds")
+	b.round_number = 2
+	merc.brood_marked_until = 0
+	# The alarm: those near a wounded ant, next round.
+	ant.cell = Vector2i(6, 5)
+	var quick := b.round_initiative_of(soldier)
+	b.mech.alarm(ant)
+	_check(b.round_initiative_of(soldier) == quick and queen.alarmed_round < 0, "the alarm does nothing yet, nor far away")
+	b.round_number = 3
+	_check(b.round_initiative_of(soldier) == quick + 10, "... +10 Initiative the next round")
+	# The call: at the edge by her, fewer in a weak brood, twice a battle.
+	b.enemy_tier = 3
+	var before := b.units.size()
+	b.mech.call_the_brood(queen)
+	_check(b.units.size() == before + 2 and b.units.slice(-2).all(func(u): return u.summoned and BattleGrid.manhattan(u.cell, queen.cell) == 3 and u.data.kit_id == "gold_ant"), "two workers come up at the edge nearest her")
+	b.enemy_tier = 1
+	b.mech.call_the_brood(queen)
+	_check(b.units.size() == before + 3, "one in a weak brood")
+	queen.spent = ["call_the_brood", "call_the_brood"]
+	_check(not b.can_use_ability(queen, "call_the_brood"), "twice a battle")
+	# The AI: whom she marks, that she lets them come, and who goes under for an archer.
+	for u in b.units.slice(before):
+		b.units.erase(u)
+	b.known_enemies(queen)
+	merc.cell = Vector2i(17, 4)
+	ant.cell = Vector2i(16, 5)
+	_check(b.ai.mark_pick(queen) == merc, "she marks the one her ants are at")
+	_check(b.ai._holds_back(queen) and b.ai.path_to_approach(queen).is_empty(), "she does not walk up to the enemy while the brood fights")
+	merc.brood_marked_until = 4
+	_check(b.ai.attack_score(soldier, merc, soldier.cell) > 1.5 * b.ai.attack_score(soldier, mate, soldier.cell), "the soldiers want the one she marked")
+	merc.brood_marked_until = 0
+	var archer := _add_unit(b, "raider_archer", GameData.TEAM_PLAYER, Vector2i(16, 10))
+	_check(b.ai.should_burrow(ant, [merc, archer]) and BattleGrid.manhattan(b.ai.burrow_exit(_under(b, ant)), archer.cell) == 1, "a worker goes under the ground for the archer")
+	b.mech.surface(ant, Vector2i(16, 5))
+	merc.cell = Vector2i(16, 4)
+	_check(not b.ai.should_burrow(ant, [merc, archer]), "... not with an enemy at its side")
+
+
+func _under(b: Battle, u: BattleUnit) -> BattleUnit:
+	b.mech.burrow(u)
+	return u
 
 
 # ------------------------------------------------------------------ the fog of war (step 34a)

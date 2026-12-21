@@ -1083,22 +1083,22 @@ const WEAPONS := {
 		"name": "Mandibles", "family": "natural", "kind": "cut",
 		"min_dmg": 7, "max_dmg": 11, "ap": 3, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false,
 		"natural": true, "price": 0, "sprite": "",
-		"actions": ["bite"],
+		"actions": ["bite", "formic_spray", "haul_away", "burrow"],  # step 38b
 		"desc": "Small, quick jaws like shears: three bites a turn standing still.",
 	},
 	"soldier_mandibles": {
 		"name": "Soldier's mandibles", "family": "natural", "kind": "cut",
-		"min_dmg": 11, "max_dmg": 17, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false,
+		"min_dmg": 10, "max_dmg": 15, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false,
 		"natural": true, "price": 0, "sprite": "",
-		"actions": ["bite", "lock_jaws"],
+		"actions": ["bite", "lock_jaws", "crushing_hold", "shield_the_brood"],  # step 38b
 		"desc": "Jaws as long as a forearm, hooked at the tips, that close and do not let go.",
 	},
 	"queen_mandibles": {
 		"name": "Queen's mandibles", "family": "natural", "kind": "cut",
-		"min_dmg": 15, "max_dmg": 22, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "pierce": 1,
+		"min_dmg": 8, "max_dmg": 12, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": -10, "ranged": false,
 		"natural": true, "price": 0, "sprite": "",
-		"actions": ["bite", "lock_jaws"],
-		"desc": "Great jaws crusted with gold dust, that shear through mail. Ignores 1 point of armor.",
+		"actions": ["bite", "rally_scent", "call_the_brood", "mark_for_the_brood"],  # step 38b: she is no fighter
+		"desc": "Small jaws for so great a body, crusted with gold dust: she feeds, she does not fight.",
 	},
 	# Step 26: the boars' tusks, that gash (cut) and bowl a man over.
 	"tusks": {
@@ -2416,7 +2416,7 @@ const KITS := {
 		"level": [1, 2],
 		"endurance": [110, 125], "stats": {"max_hp": [20, 26], "melee_skill": [46, 54], "ranged_skill": [0, 0], "melee_defense": [10, 14],
 			"ranged_defense": [12, 16], "initiative": [110, 124], "resolve": [55, 65]},
-		"natural_armor": 42, "loot": 14, "skills": ["pack_hunter"],
+		"natural_armor": 42, "loot": 14, "skills": ["swarm", "alarm_scent"],  # step 38b
 		"art": ["ant_gold", "ant_red"],
 		"look": {},
 	},
@@ -2427,7 +2427,7 @@ const KITS := {
 		"level": [3, 5],
 		"endurance": [115, 130], "stats": {"max_hp": [34, 42], "melee_skill": [52, 60], "ranged_skill": [0, 0], "melee_defense": [8, 12],
 			"ranged_defense": [12, 16], "initiative": [100, 114], "resolve": [65, 75]},
-		"natural_armor": 60, "loot": 30, "skills": ["pack_hunter", "thick_hide"],
+		"natural_armor": 78, "loot": 30, "skills": ["helmet_head", "soldier_caste"],  # step 38b (Thick hide's 18 armor in the shell)
 		"art": ["ant_soldier"],
 		"look": {},
 	},
@@ -2438,7 +2438,7 @@ const KITS := {
 		"level": [5, 7],
 		"endurance": [120, 135], "stats": {"max_hp": [62, 74], "melee_skill": [54, 60], "ranged_skill": [0, 0], "melee_defense": [4, 8],
 			"ranged_defense": [8, 12], "initiative": [86, 100], "resolve": [85, 95]},
-		"natural_armor": 72, "loot": 90, "leader": true, "skills": ["thick_hide", "dies_hard"],
+		"natural_armor": 90, "loot": 90, "leader": true, "skills": ["heart_of_the_hill", "heavy_with_eggs"],  # step 38b
 		"art": ["ant_queen"],
 		"look": {},
 	},
@@ -3695,6 +3695,13 @@ const SKILLS := {
 	# Step 26: the boars'.
 	"headlong_charge": {"branch": "beast", "tier": 1, "name": "Headlong charge", "desc": "It charges with its head down: the first attack of a turn does 1 more damage for each tile it ran before it, up to +4."},
 	"ripping_tusks": {"branch": "beast", "tier": 1, "name": "Ripping tusks", "desc": "Its tusks rip: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
+	# Step 38b: the gold ants' (their numbers beside Battle.mech's, above).
+	"swarm": {"branch": "beast", "tier": 1, "name": "Swarm", "desc": "+5 to hit for each other ant next to its prey, up to +15. Alone it is a poor fighter: break the swarm up, or put your back to a wall."},
+	"alarm_scent": {"branch": "beast", "tier": 1, "name": "Alarm scent", "desc": "A wounded ant gives off an alarm: every ant within 3 tiles gets +10 Initiative in the next round. One that dies at the first blow warns nobody."},
+	"helmet_head": {"branch": "beast", "tier": 1, "name": "Helmet head", "desc": "Its head is its shield: while no more than one enemy stands next to it, it keeps its head to them and blows do a third less. Get round it with two; a shot does not care."},
+	"soldier_caste": {"branch": "beast", "tier": 1, "name": "Soldier caste", "desc": "Never wavers while a queen of its brood is on the field. Bring her down first, or beat the soldiers to the last."},
+	"heart_of_the_hill": {"branch": "beast", "tier": 1, "name": "Heart of the hill", "desc": "While she lives, the ants within 6 tiles never waver. When she falls, every ant on the field tests its nerve at -30: kill her and the brood breaks."},
+	"heavy_with_eggs": {"branch": "beast", "tier": 1, "name": "Heavy with eggs", "desc": "She drags herself 2 tiles a turn at most, and nothing pushes her, pulls her or knocks her off balance. She cannot get away from you either."},
 	"dies_hard": {"branch": "beast", "tier": 1, "name": "Dies hard", "desc": "Once a battle, a blow that would kill it leaves it 1 Health: it fights on with a mortal wound."},
 }
 ## The skill "mods" the rules know (a test checks every skill uses only these).
@@ -3819,6 +3826,17 @@ const ACTIONS := {
 	"gore": {"name": "Gore", "short": "Gore", "kind": "attack", "plain": true, "reach": "weapon", "icon": "gore"},
 	# Step 29: the gold ants' soldiers and queen: jaws that close on a leg and hold it (the stake's rule; its icon borrowed).
 	"lock_jaws": {"name": "Lock jaws", "short": "Lock", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "lock_jaws", "icon": "hamstring"},
+	# Step 38b, the ants' kits (docs/monster_kits.md). "reach" "sight": whoever it sees within "range"; "needs": only an enemy already
+	# "held" (gripped, netted or off balance) or in its own jaws ("my_hold"); "certain": it cannot miss; "past_armor": at least this
+	# share goes past the armor, whatever its condition. Their icons are borrowed until painted; "motion", their clips' names.
+	"formic_spray": {"name": "Formic spray", "short": "Spray", "kind": "attack", "reach": "sight", "range": 2, "ap": 3, "damage": 0.3, "ignores_armor": true, "cooldown": 2, "fatigue": 6, "motion": "formic_spray", "icon": "spit"},
+	"haul_away": {"name": "Haul away", "short": "Haul", "kind": "attack", "reach": "adjacent", "needs": "held", "ap": 4, "no_damage": true, "on_hit": "haul", "cooldown": 2, "fatigue": 8, "motion": "haul_away", "icon": "drag_down"},
+	"burrow": {"name": "Burrow", "short": "Burrow", "kind": "guard", "ap": 3, "once": true, "fatigue": 6, "motion": "burrow", "icon": "bite"},
+	"crushing_hold": {"name": "Crushing hold", "short": "Crush", "kind": "attack", "reach": "adjacent", "needs": "my_hold", "ap": 4, "certain": true, "damage": 0.6, "past_armor": 0.34, "on_hit": "crush", "cooldown": 1, "fatigue_extra": 2, "motion": "crushing_hold", "icon": "hamstring"},
+	"shield_the_brood": {"name": "Shield the brood", "short": "Guard", "kind": "guard", "ap": 3, "fatigue": 6, "motion": "shield_the_brood", "icon": "bite"},
+	"rally_scent": {"name": "Rally scent", "short": "Rally", "kind": "shout", "ap": 4, "cooldown": 3, "fatigue": 6, "motion": "rally_scent", "icon": "beast"},
+	"call_the_brood": {"name": "Call the brood", "short": "Call", "kind": "shout", "ap": 5, "uses": 2, "fatigue": 8, "motion": "call_the_brood", "icon": "beast"},
+	"mark_for_the_brood": {"name": "Mark for the brood", "short": "Mark", "kind": "attack", "reach": "sight", "ap": 3, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 4, "motion": "mark_for_the_brood", "icon": "blinding_spit"},
 	"bowl_over": {"name": "Bowl over", "short": "Bowl", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 5, "throws_back": true, "motion": "bowl_over", "icon": "bowl_over"},
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "fatigue_extra": 4, "icon": "aimed_shot"},
@@ -4058,6 +4076,22 @@ const BONDS := {
 ## What covers the ground: how many rounds after the one it was laid in it lasts (0: the whole battle).
 const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}}
 const ACID_DAMAGE := Vector2i(2, 4)
+## Step 38b, the ants: Swarm (to hit for each other ant beside the prey, and the most), Alarm scent (Initiative next round, to
+## those within so many tiles), Helmet head (the share of a blow it takes facing one enemy), Heavy with eggs (tiles a turn), the
+## queen's Rally scent (to hit, Resolve, fatigue back, how far), her Mark (to hit; for this round and the next), and the workers
+## her Call brings (a brood weaker than CALL_FULL_TIER, one).
+const SWARM_HIT := 5
+const SWARM_MOST := 15
+const ALARM_SCENT := 10
+const ALARM_SCENT_RANGE := 3
+const HELMET_HEAD_SHARE := 2.0 / 3.0
+const HEAVY_TILES := 2
+const RALLY_SCENT := 10
+const RALLY_SCENT_FATIGUE := 10
+const RALLY_SCENT_RANGE := 4
+const BROOD_MARK := 15
+const BROOD_CALL := 2
+const CALL_FULL_TIER := 3
 const BURROW_TILES := 5
 const CUT_FREE_BLADE_AP := 3
 ## The skeletons' passive that stands them up again, once, with this share of their Health; a killing blow of this kind breaks
@@ -4364,6 +4398,8 @@ static func kind_word(kind: String) -> String:
 
 
 static func skill_name(id: String) -> String:
+	if not SKILLS.has(id) and ACTIONS.has(id):
+		return action_name(id)  # step 38b: what an action left on someone, among the parts of the odds
 	var name := str(SKILLS.get(id, {}).get("name", ""))
 	return Loc.t(name) if name != "" else id
 

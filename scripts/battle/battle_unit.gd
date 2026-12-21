@@ -167,6 +167,12 @@ var running := false
 var weakened: Array = []
 var summoned := false
 var risen := false
+## Step 38b, the ants. Whose jaws hold it (with "rooted": it cannot move while they do, Mechanics.check_holds). The queen whose
+## Rally scent it follows, until her next turn. The last round its Mark for the brood lasts. The round Alarm scent speeds it up.
+var held_by: BattleUnit = null
+var rallied_by: BattleUnit = null
+var brood_marked_until := 0
+var alarmed_round := -1
 ## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
 var blow_share := 1.0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
@@ -964,6 +970,22 @@ func play_death() -> void:
 	if bleeds():
 		t.parallel().tween_method(_set_blood, 0.0, 1.0, 0.9)
 	await t.finished
+
+
+## Step 38b: digs itself in: it sinks and is gone. come_up() puts it back.
+func dig_in() -> void:
+	var t := create_tween().set_parallel(true)
+	t.tween_property(sprite, "position:y", rest_y + 16.0, 0.35 if visible else 0.01)
+	t.tween_property(self, "modulate:a", 0.0, 0.35 if visible else 0.01)
+	await t.finished
+
+
+func come_up() -> void:
+	sprite.position.y = rest_y
+	if not is_inside_tree():
+		modulate.a = 1.0
+		return
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.25)
 
 
 ## Step 38a: up again after a fall: the standing pose, no blood under it, no tint.

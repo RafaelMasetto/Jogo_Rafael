@@ -1220,6 +1220,82 @@ func _test_shared_mechanics() -> void:
 	_check(foe.data.hp == hp and told.call("steps in front of the blow") == steps + 1 and not other.interposing, "the guard takes the blow meant for the other, once")
 	_check(told.call("open guard") == back + 1, "... and strikes back")
 
+	# Step 38b, the ants' actions at work: a hold that lasts, a crush that cannot miss, a haul, a spray, a guard, a scent, a call.
+	var kits := {foe: "gold_ant", other: "ant_soldier"}
+	for u in kits:
+		u.data.kit_id = kits[u]
+		u.data.set_gear("right_hand", GameData.KITS[kits[u]]["right_hand"])
+		u.data.skills = GameData.KITS[kits[u]]["skills"].duplicate()
+	var fresh := func(u: BattleUnit, cell: Vector2i):
+		_place(u, cell)
+		u.ap = 9
+		u.fatigue = 0
+		u.cooldowns = {}
+		u.spent = []
+	us.data.melee_skill = 0
+	us.data.set_gear("chest", "chainmail")
+	fresh.call(us, Vector2i(5, 6))
+	fresh.call(foe, Vector2i(6, 6))
+	fresh.call(other, Vector2i(5, 5))
+	await _until(func():
+		fresh.call(other, Vector2i(5, 5))
+		await _battle.use_ability(other, "lock_jaws", us), func(): return us.held_by == other)
+	_check(us.rooted and _battle.hud._stance_text(us).contains("In the jaws of"), "held, and the sheet says by whom")
+	hp = us.data.hp
+	us.armor_lost = 0
+	fresh.call(other, Vector2i(5, 5))
+	await _battle.use_ability(other, "crushing_hold", us)
+	_check(us.data.hp < hp and us.layer_condition(false) >= 1, "crushed: some of it past whole mail, and the mail a condition worse")
+	await _until(func():
+		fresh.call(foe, Vector2i(6, 6))
+		_place(us, Vector2i(5, 6))
+		us.rooted = true
+		await _battle.use_ability(foe, "haul_away", us), func(): return us.cell == Vector2i(6, 6))
+	_check(us.cell == Vector2i(6, 6) and foe.cell == Vector2i(7, 6) and us.held_by == foe and us.rooted, "hauled out of the line, into the worker's own jaws")
+	_place(foe, Vector2i(8, 6))
+	mech.check_holds()
+	_check(not us.rooted and told.call("let") > 0, "it steps off, and he is free")
+	hp = us.data.hp
+	await _until(func():
+		fresh.call(foe, Vector2i(8, 6))
+		await _battle.use_ability(foe, "formic_spray", us), func(): return us.data.hp < hp)
+	_check(us.data.hp < hp and hp - us.data.hp <= 8, "the spray burns from two tiles off")
+	fresh.call(other, Vector2i(8, 7))
+	await _battle.use_ability(other, "shield_the_brood")
+	_check(other.interposing and other.ap == 6 and _battle.ability_block_reason(other, "shield_the_brood") == "On guard already.", "the soldier shields the brood")
+	other.interposing = false
+	var queen: BattleUnit = mech.summon("ant_queen", GameData.TEAM_ENEMY, Vector2i(9, 5))
+	fresh.call(queen, Vector2i(9, 5))
+	await _battle.use_ability(queen, "rally_scent")
+	_check(foe.rallied_by == queen and other.rallied_by == queen and _battle.hud._stance_text(foe).contains("Rallied by the queen"), "the queen rallies them")
+	queen.ap = 9
+	await _battle.use_ability(queen, "mark_for_the_brood", us)
+	_place(foe, Vector2i(7, 6))
+	_check(_battle.mech.marked(us, foe) and _battle.hud._stance_text(us).contains("Marked for the brood") and _battle._attack_tooltip(foe, us).contains("Mark for the brood"), "she marks him: the sheet and the odds say so")
+	queen.ap = 9
+	var many: int = _battle.units.size()
+	await _battle.use_ability(queen, "call_the_brood")
+	_check(_battle.units.size() == many + 1 and _battle.units[-1].position == _battle.grid.cell_to_world(_battle.units[-1].cell), "she calls a worker up")
+	queen.ap_penalty = 0
+	await _battle._on_hit_effect(us, queen, "off_balance")
+	_check(queen.ap_penalty == 0, "nothing knocks her off balance")
+	fresh.call(foe, Vector2i(8, 6))
+	await _battle.use_ability(foe, "burrow")
+	_check(foe.buried and foe.resting and foe.ap == 0, "a worker digs itself in, and its turn is over")
+	mech.surface(foe, Vector2i(8, 6))
+	foe.resting = false
+	for u in [_battle.units[-1], queen]:
+		_battle.units.erase(u)
+		u.queue_free()
+	_battle.turn_queue = _battle.turn_queue.filter(func(u): return _battle.units.has(u))
+	us.brood_marked_until = 0
+	us.armor_lost = 0
+	us.data.melee_skill = 300
+	for u in kits:
+		u.data.skills = []
+		u.data.set_gear("right_hand", "sword")
+	fresh.call(us, Vector2i(5, 6))
+
 	# A cocoon: cut open by hand; the turn of whoever is inside passes, poisoned.
 	_place(mate, Vector2i(5, 7))
 	us.set_morale(GameData.Morale.STEADY)
@@ -1264,7 +1340,7 @@ func _test_shared_mechanics() -> void:
 			break
 	_check(_battle.state == Battle.State.PLAYER_INPUT and _battle.current == us, "the round goes on to the next")
 	_check(told.call("hangs in the cocoon") >= 1 and mate.data.hp <= hp - GameData.POISON_DAMAGE, "the turn of the wrapped passes, and the poison works")
-	_check(not foe.buried and foe.visible and told.call("bursts out of the ground") == 1, "the burrower came up on its turn")
+	_check(not foe.buried and foe.visible and told.call("bursts out of the ground") == 2, "the burrower came up on its turn")
 	_check(_battle.units.has(dead) and dead.data.hp == 167 and dead.risen and dead.get_parent() == _battle.entities and mech.bones.is_empty() and _battle.grid.bones.is_empty(),
 		"the bones stood up with a third of their Health (%d)" % dead.data.hp)
 	_check(is_zero_approx(dead.sprite.rotation) and dead.sprite.modulate == Color.WHITE, "... on their feet")

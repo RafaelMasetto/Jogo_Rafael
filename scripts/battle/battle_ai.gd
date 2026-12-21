@@ -60,6 +60,9 @@ func take_turn(unit: BattleUnit) -> void:
 		await battle.use_ability(unit, GameData.REST_ACTION)
 		return
 	await _help_out(unit)  # step 38a
+	await _brood_start(unit)  # step 38b
+	if unit.buried:
+		return
 	if not unit.is_fleeing() and _should_war_cry(unit):
 		await battle.use_ability(unit, "war_cry")
 	await _skill_start(unit)  # step 18e
@@ -86,6 +89,61 @@ func _help_out(unit: BattleUnit) -> void:
 		await battle.use_ability(unit, "cut_free", battle.ability_targets(unit, "cut_free")[0])
 	if battle.can_use_ability(unit, "scatter_bones"):
 		await battle.use_ability(unit, "scatter_bones")
+
+
+## Step 38b, the ants before they fight: the queen calls workers as soon as an enemy is known, marks the one most of the brood can
+## get at, and rallies whoever is near once they are at it; a soldier beside a queen (or an ant below half its Health) with an
+## enemy at her side guards her first; a worker goes under the ground when an enemy archer nobody has reached stands within its dig.
+func _brood_start(unit: BattleUnit) -> void:
+	if unit.is_fleeing() or Game.debug_plain_ai:
+		return
+	var foes := battle.known_enemies(unit).filter(func(e): return e.is_alive() and not e.is_fleeing() and not e.data.is_object())
+	if foes.is_empty():
+		return
+	if battle.can_use_ability(unit, "call_the_brood"):
+		await battle.use_ability(unit, "call_the_brood")
+	if battle.can_use_ability(unit, "mark_for_the_brood"):
+		var prey := mark_pick(unit)
+		if prey != null:
+			await battle.use_ability(unit, "mark_for_the_brood", prey)
+	if battle.can_use_ability(unit, "rally_scent") and battle.mech.rally(unit).filter(func(o): \
+			return foes.any(func(e): return BattleGrid.manhattan(e.cell, o.cell) <= 3)).size() >= 2:
+		await battle.use_ability(unit, "rally_scent")
+	if battle.can_use_ability(unit, "shield_the_brood") and battle.mates_beside(unit).any(func(o): \
+			return (o.data.knows("heart_of_the_hill") or o.data.hp * 2 < o.data.max_hp) and _adjacent_enemies(o, o.cell) > 0):
+		await battle.use_ability(unit, "shield_the_brood")
+	if battle.can_use_ability(unit, "burrow") and should_burrow(unit, foes):
+		await battle.use_ability(unit, "burrow")
+
+
+## Step 38b: whom the queen marks: in her sight, not marked yet, the one with the most ants within 4 tiles; the weakest of those.
+func mark_pick(unit: BattleUnit) -> BattleUnit:
+	var best: BattleUnit = null
+	var best_score := 0.0
+	for e in battle.ability_targets(unit, "mark_for_the_brood"):
+		if e.is_fleeing() or battle.mech.marked(e, unit):
+			continue
+		var near := battle.units.filter(func(o): return o.team == unit.team and o != unit and o.is_alive() and not o.is_fleeing() \
+			and BattleGrid.manhattan(o.cell, e.cell) <= 4).size()
+		var score := near + (1.0 - float(e.data.hp) / float(maxi(1, e.data.max_hp)))
+		if near > 0 and score > best_score:
+			best_score = score
+			best = e
+	return best
+
+
+## Step 38b: two at most under the ground at once; nobody beside it to fight already.
+func should_burrow(unit: BattleUnit, foes: Array) -> bool:
+	if _adjacent_enemies(unit, unit.cell) > 0 or battle.units.filter(func(o): return o.team == unit.team and o.buried).size() >= 2:
+		return false
+	return foes.any(func(e): return e.data.weapon()["ranged"] and BattleGrid.manhattan(e.cell, unit.cell) > 2 \
+		and BattleGrid.manhattan(e.cell, unit.cell) <= GameData.BURROW_TILES + 1 \
+		and _adjacent_enemies(e, e.cell) == 0)
+
+
+## Step 38b: a queen with others of her brood still fighting lets the enemy come: she does not walk up to them.
+func _holds_back(unit: BattleUnit) -> bool:
+	return unit.data.knows("heavy_with_eggs") and battle.fighting_count(unit.team) > 1 and _enemy_within(unit, 6)
 
 
 ## Step 38a: where a burrower comes up: beside an archer rather than a melee fighter, with its kin next to the same prey, away
@@ -233,6 +291,8 @@ func _area_centers(unit: BattleUnit, targets: Array) -> Array:
 ## (half its defense, for everyone who strikes after), a push (a little), a shield bash's few points whatever the armor.
 func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	if id == "mark_for_the_brood":
+		return 0.0  # step 38b: _brood_start's
 	if id == "call_them_out":  # step 18e: only to draw a melee enemy off one of its side in a worse state than itself
 		if target.called_by != null or target.is_fleeing() or target.data.weapon()["ranged"]:
 			return 0.0
@@ -286,6 +346,11 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"root", "hamstring", "grip":  # step 18b (step 29: the gold ants' grip): worth most against one who must walk to strike, little against an archer
 				if not target.rooted and not target.data.is_object():
 					score += chance * (1.0 if target.data.weapon()["ranged"] else ROOT_VALUE)
+			"haul":  # step 38b: out of their line, among its own
+				score += chance * (1.5 + 1.5 * battle.mates_beside(target).size() + battle.mates_beside(unit).size())
+			"crush":
+				if target.layer_condition(false) >= 0:
+					score += chance * 4.0
 			"splinter":
 				if target.data.has_shield() and not target.shield_split:
 					score += chance * target.data.shield_defense(false) / 2.0
@@ -300,7 +365,14 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 		score *= 0.6
 	if target.vip:
 		score = score * 1.3 + 3.0
-	return score
+	return _scented(unit, target, score)
+
+
+## Step 38b: the queen's mark draws every ant, the soldiers most.
+func _scented(unit: BattleUnit, target: BattleUnit, score: float) -> float:
+	if not battle.mech.marked(target, unit):
+		return score
+	return score * (1.8 if unit.data.knows("soldier_caste") else 1.25) + 1.0
 
 
 ## Step 19d: what spending "cost" fatigue is worth, in points of damage: FATIGUE_PRICE a point, more the more tired it
@@ -387,6 +459,8 @@ func _skill_end(unit: BattleUnit) -> void:
 		return
 	await _bind(unit)
 	await _lay_snare(unit)  # step 18g-2
+	if battle.can_use_ability(unit, "shield_the_brood"):  # step 38b: AP to spare beside an ant
+		await battle.use_ability(unit, "shield_the_brood")
 	if unit.data.hp * 2 < unit.data.max_hp and _adjacent_enemies(unit, unit.cell) > 0 and battle.can_use_ability(unit, "play_dead") \
 			and battle.known_enemies(unit).any(func(e): return battle.exerts_zoc(e) and battle.has_other_prey(e, unit)):
 		await battle.use_ability(unit, "play_dead")  # badly hurt, with others about to take the blows
@@ -532,12 +606,14 @@ func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> 
 		score *= 0.6  # whoever flees no longer threatens anyone
 	if target.vip:
 		score = score * 1.3 + 3.0  # the one the company must protect: the enemies go for them
-	return score
+	return _scented(unit, target, score)
 
 
 ## Path to the best tile from which it can still attack this turn.
 func path_to_attack_position(unit: BattleUnit) -> Array:
 	var w := unit.data.weapon()
+	if _holds_back(unit):
+		return []  # step 38b
 	if unit.ap < unit.data.attack_ap() or not battle.can_afford(unit, battle.blow_fatigue(unit)):
 		return []
 	# Step 19c: walks only as far as leaves the breath for the blow.
@@ -572,6 +648,8 @@ func path_to_attack_position(unit: BattleUnit) -> Array:
 
 ## Path to close in on the enemies.
 func path_to_approach(unit: BattleUnit) -> Array:
+	if _holds_back(unit):
+		return []  # step 38b
 	var max_steps := battle.move_steps(unit, unit.ap)
 	if max_steps <= 0:
 		return []
@@ -579,6 +657,10 @@ func path_to_approach(unit: BattleUnit) -> Array:
 	for e in battle.known_enemies(unit):
 		if battle.may_strike(unit, e):  # step 18e: called out, it goes for who called
 			sources.append(e.cell)
+	if unit.data.knows("soldier_caste"):  # step 38b: the soldiers go for whom the queen marked
+		var prey := battle.known_enemies(unit).filter(func(e): return battle.mech.marked(e, unit) and battle.may_strike(unit, e))
+		if not prey.is_empty():
+			sources = prey.map(func(e): return e.cell)
 	if sources.is_empty() and battle.fog:
 		sources = battle.search_cells(unit)  # step 34c: nobody known: where they were last seen, else toward their side
 	if sources.is_empty():

@@ -34,6 +34,8 @@ const QUEUE_ENTRY_WIDTH := 44.0
 
 var _root: Control
 var _round_label: Label
+## The round being fought (step 38b: what lasts a number of rounds is told by it).
+var battle_round := 0
 ## Step 34d: the time of day the battle is fought at (by day, dawn, dusk or night) and what its light costs sight.
 var _light_label: Label
 var light := 0
@@ -165,6 +167,7 @@ func set_light(amount: int, kind: String) -> void:
 
 
 func set_round(n: int) -> void:
+	battle_round = n
 	_round_label.text = tr("Round %d") % n
 
 
@@ -678,7 +681,15 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Scar tissue (+%d armor)") % (u.scars * GameData.SCAR_POINTS))
 	if u.marked_by != null and is_instance_valid(u.marked_by) and u.marked_by.is_alive():
 		parts.append(tr("Marked by %s: their allies hit %d%% more often") % [u.marked_by.data.display_name, GameData.MARKED_HIT])
-	if u.netted:  # step 18g-2
+	if u.brood_marked_until > 0 and u.brood_marked_until >= battle_round:  # step 38b
+		parts.append(tr("Marked for the brood: every ant hits them %d%% more often, to the end of round %d") % [GameData.BROOD_MARK, u.brood_marked_until])
+	if u.rallied_by != null and is_instance_valid(u.rallied_by) and u.rallied_by.is_alive():
+		parts.append(tr("Rallied by the queen: +%d to hit and Resolve") % GameData.RALLY_SCENT)
+	if u.alarmed_round > 0 and u.alarmed_round >= battle_round:
+		parts.append(tr("Alarmed: +%d Initiative in round %d") % [GameData.ALARM_SCENT, u.alarmed_round])
+	if u.held_by != null and is_instance_valid(u.held_by):
+		parts.append(tr("In the jaws of %s: cannot move until it is killed, pushed off, dazed or knocked off balance") % u.held_by.data.display_name)
+	elif u.netted:  # step 18g-2
 		parts.append(tr("In the net: cannot move, %d%% easier to hit") % GameData.NETTED_HIT)
 	elif u.rooted:
 		parts.append(tr("Staked to the ground: cannot move"))

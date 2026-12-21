@@ -1159,11 +1159,25 @@ func _test_ants() -> void:
 		_check(army.has("ant_queen") == (tier >= 3), "a tier %d brood %s a queen" % [tier, "has" if tier >= 3 else "has no"])
 	# Each kind: its jaws, its skills, and a figure drawn in code until painted.
 	var soldier := Combatant.create("ant_soldier", _seeded(4), true, "human", 2)
-	_check(soldier.is_beast() and soldier.action_ids().has("lock_jaws") and soldier.knows("thick_hide"), "a soldier's jaws lock on")
+	_check(soldier.is_beast() and soldier.action_ids().has("lock_jaws") and not soldier.knows("thick_hide"), "a soldier's jaws lock on")
 	_check(GameData.ACTIONS["lock_jaws"]["on_hit"] == "grip", "Lock jaws grips")
 	var worker := Combatant.create("gold_ant", _seeded(4), true)
-	_check(worker.weapon()["ap"] == 3 and worker.knows("pack_hunter") and not worker.action_ids().has("lock_jaws"), "a worker bites quickly, in a swarm")
-	_check(Combatant.create("ant_queen", _seeded(4), true).knows("dies_hard"), "the queen dies hard")
+	_check(worker.weapon()["ap"] == 3 and worker.knows("swarm") and not worker.action_ids().has("lock_jaws"), "a worker bites quickly, in a swarm")
+	# Step 38b: three actions of its own for each, no other monster's; passives of its own; the queen the worst biter of the three.
+	var own := {"gold_ant": ["formic_spray", "haul_away", "burrow"], "ant_soldier": ["lock_jaws", "crushing_hold", "shield_the_brood"],
+		"ant_queen": ["rally_scent", "call_the_brood", "mark_for_the_brood"]}
+	for kit_id in own:
+		var ant := Combatant.create(kit_id, _seeded(4), true)
+		_check(ant.action_ids().slice(0, 4) == ["bite"] + own[kit_id], "%s: a bite and three actions of its own (%s)" % [kit_id, ant.action_ids()])
+		for w in GameData.WEAPONS:
+			if w != ant.gear("right_hand"):
+				for id in own[kit_id]:
+					_check(not GameData.WEAPONS[w].get("actions", []).has(id), "%s is no other's (%s)" % [id, w])
+		var passives: Array = GameData.KITS[kit_id]["skills"]
+		_check(passives.size() == 2 and passives.all(func(s): return GameData.KITS.keys().all(func(k): return k == kit_id or not GameData.KITS[k].get("skills", []).has(s))),
+			"%s: two passives, its own (%s)" % [kit_id, passives])
+	var bites := own.keys().map(func(k): return Combatant.create(k, _seeded(4), true).weapon())
+	_check(bites[1]["max_dmg"] > bites[0]["max_dmg"] and bites[1]["max_dmg"] > bites[2]["max_dmg"] and int(bites[2]["hit_bonus"]) == -10, "the soldier bites hardest, the queen is no fighter")
 	for kit_id in ["gold_ant", "ant_soldier", "ant_queen"]:
 		for look in GameData.KITS[kit_id]["art"]:
 			# Drawn in code until Gemini paints it (the gold ant is painted since 2026-12-21, animated in 12-frame clips).

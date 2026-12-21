@@ -6,7 +6,10 @@
 mode: a new chat for each picture, Helium, thinking on High
 
 gemini_figures_pilot_prompts.md
+bodies_prompts.md
+ant_brood_prompts.md
 gear_layers_prompts.md
 armor_prompts.md
 supply_icons_prompts.md
+weapons_prompts.md
 figures_12_elf_female.md

@@ -16,8 +16,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   old face; the hit cringes); **the orc is to repaint** (the owner): a stone troll with no tusks, a smeared face sunk in
   the shoulders, an idle of six copies; the second try (`orc_male_basics_b.jpeg`, painted 2026-12-21) puts the face and
   tusks first: the hit row shows an orc's face and tusks, the idle breathes, but in most idle and walk frames the face is
-  still a lump with two yellow dots, and the sheet came at half the first's size (1344x756). **The owner judges it**
-  (keep it, or a third try). **Next once the orc holds**: a tool to cut a basics sheet (cells from the white, shrunk to the height, on the
+  still a lump with two yellow dots, and the sheet came at half the first's size (1344x756). The owner asked for **a third try**
+  (`orc_male_basics_c`, in the queue): the second try attached for the body, the head a fifth of his height and raised,
+  the face spelled out pixel by pixel (red eyes, a dark brow, tusks two pixels wide and pale). **Next once the orc holds**: a tool to cut a basics sheet (cells from the white, shrunk to the height, on the
   canvas by the feet; the orc may need a bigger canvas) and a look at them beside the human and the old bodies; if they
   hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
   painted caught up on a sheet of the three peoples. The gear painting goes on meanwhile.
@@ -42,8 +43,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   peoples, the Bellman's Kettle, the Houndskull, the leather and splinted leggings; `gear_layers/cut.json`). **The scale
   coat is repainted** (2026-12-21) and reads as scales on the sheet; cut small, the women's still looks a little like mail:
   worth a look in play. **Next**: cut each new picture as the owner paints (`cut` alone skips what is cut, about a minute
-  a picture). Still to write: the ants' other figures (the rust-red worker, the
-  soldier, the queen).
+  a picture). **The ants' other figures are written** (2026-12-21, `art_source/gemini/ant_brood_prompts.md`, in the
+  queue): the red worker as the gold ant's sheets recoloured, the soldier and the queen each in two 12-frame sheets.
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -123,7 +124,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   and late market weapons hold and show their own picture. **Every weapon is now at the figures' scale** (the owner): the
   27 PixelLab ones shrunk too (`tools/weapon_art.gd`, `tools/shrink_weapons.gd`), as long as in their painted swings. **Next: the owner looks at them in play** (a market in a city
   from Hard times on, or a deadly warband); once approved, sheet B (the named weapons, its prompt ready), then the faction
-  sheets, written then. The plain sword keeps its PixelLab picture unless the owner prefers sheet A's.
+  sheets: **all painted and in but the enemies' own** (sheets A to H, 2026-12-19); **sheets I to P are written**
+  (2026-12-21, `weapons_prompts.md`, in the queue): the 94 orc, goblin and undead weapons and the enemies' thrown ones. The plain sword keeps its PixelLab picture unless the owner prefers sheet A's.
 - **Now: steps 23 and 24** (2026-12-14, the owner's ask before play-testing: more content from early to late game, and
   an interface of our own), at the end of this list, under *Content and look*. **23a is done** (no new save version): the
   campaign's three stages, Deadly and Legendary warbands, lairs that grow, fourteen new enemy kits. **23b is done too** (no
@@ -3742,7 +3744,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**29a. The ants in the game, drawn in code**~~ Done (see *Done*);
     - **29b. Their art** (the owner's): the three figures (a worker in two looks, the soldier, the queen; the design
       sheet's lines in `art_source/gemini/event_pictures_prompts.md`, *The creatures*) as Gemini sheets with no PixelLab
-      sprite (2026-12-20: the gold worker's 12-frame sheets are in `gemini_figures_pilot_prompts.md`, the rest to write);
+      sprite (2026-12-20: the gold worker's 12-frame sheets are in `gemini_figures_pilot_prompts.md`, in the game 2026-12-21; the red
+      worker, the soldier and the queen in `ant_brood_prompts.md`, written 2026-12-21);
       the map token and the hill's icon
       (PixelLab); the two place pictures, `encounter_ants` and `lair_ant_hill` (painted by the owner and in, 2026-12-17). As each
       lands, the code drawing steps aside by itself (`PixelArt.is_code_beast`, a picture in `assets/units/beasts/`).

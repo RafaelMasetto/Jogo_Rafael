@@ -103,6 +103,50 @@ sheet attached for the layout, as it came right.
 > face must never be a blank lump with dots for eyes: a big, brutal, battle-scarred **orc**, his tusks and his scowl the
 > first thing anyone sees.
 
+**Second try** (`bodies/orc_male_basics_b.jpeg`, 2026-12-21): better. The bulk holds, the idle breathes, and **the hit row
+(frames 2 to 5) is an orc at last**: the jaw thrown open, the tusks and teeth bared, a red eye under the brow. But in the
+idle and most of the walk the face is still a lump with two yellow dots for tusks, the head still low between the
+shoulders, and the sheet came at half the first's size (1344x756), so each art pixel is a smudge. **The third try** (the
+owner asked for it) attaches the second try for the body and points at its hit frames for the face, makes the head a
+fifth of his height and lifts it, and spells out the face pixel by pixel, the way the small figures of this game are
+drawn: at this size a face is a handful of pixels, so each must be named.
+
+<!-- paint: art_source/gemini/bodies/orc_male_basics_c.png | attach: art_source/gemini/bodies/orc_male_basics_b.jpeg; art_source/gemini/bodies/refs/orc_male_now.png; art_source/gemini/bodies/refs/human_male.png | prefix: Create a large, high-resolution image, 16:9. | note: the orc man, third try: his face in every frame -->
+
+> [the body sheet above]
+>
+> The first attached picture is the last try at this very sheet: **keep its layout, its body, its bulk, its colours and its
+> moves exactly** (the six idle frames, the twelve-frame stomp, the six-frame hit), and change only what is said here. Its
+> hit row, frames 2 to 5, has the face this orc must have **in every one of the 24 frames**: the heavy brow, the red eye,
+> the open jaw with the tusks. The second attached picture is his face and skin as the game has them now; the third is the
+> human man, for the scale (the orc stands a head taller than him and twice as broad).
+>
+> **The head**: bigger than in the first attached sheet, **about a fifth of his height**, and **raised**: the whole face,
+> from the top of the brow to the bottom of the chin, sits **above the line of the shoulders**, pushed forward on the thick
+> neck like a bull's, never sunk between the shoulders. The face is turned three-quarters toward the viewer, as the body
+> is, so both eyes and both tusks show.
+>
+> **The face, drawn in clear pixels** (it must read at a glance even when the picture is shrunk to the size of a thumb):
+> a **brow ridge** as one thick band of the darkest green-grey right across the face, overhanging; under it **two eyes, each
+> a single bright red pixel with a dark pixel beside it**, deep in the shadow of the brow; a **broad flat nose**, a lighter
+> grey-green blob with two dark nostril pixels; a **wide mouth**, one dark line across the lower face, slightly open in a
+> sneer even at rest; and **two tusks, each two pixels wide and three to four pixels tall, pale bone-yellow with a dark
+> outline**, rising from the corners of the lower jaw past the upper lip, one on each side of the mouth, the brightest
+> things on his head. A **jutting underjaw**, squarer and wider than the brow. **Small pointed ears** at the sides of the
+> head, a little lower than the eyes. Bald, the top of the skull lit pale where the light from the upper left falls on it.
+> The same face, the same size, in the same place on the head, in every frame: only the mouth opens wider in the hit.
+>
+> **The body as in the first attached sheet**: enormous rounded shoulders, a deep barrel chest and a heavy hard gut, arms
+> as thick as a man's legs ending in huge fists, thick legs planted wide, each foot joined to its leg; the grey-green skin
+> with a cold blue cast, darker in the hollows of the muscles; old pale scars across the chest and one shoulder; plain dark
+> grey cloth briefs. **Standing still he breathes** (no two idle frames alike: the chest rising and falling, the fists
+> flexing); **walking he stomps**, the shoulders rolling, the head steady and forward; **struck** he barely rocks back,
+> the jaw thrown open on the tusks, then leans in again.
+>
+> Draw the figure big: it fills **four fifths of its cell's height**, the art pixels crisp, square and clearly separate,
+> never smudged. He must not look like a troll, a stone golem, an ogre, an ape or a hulk-like giant, and his face must
+> never be a blank lump with two dots: a big, brutal, battle-scarred orc whose **tusks and scowl show in every frame**.
+
 The first try's prompt, kept as it was:
 
 <!-- (painted: art_source/gemini/bodies/orc_male_basics.jpeg) -->

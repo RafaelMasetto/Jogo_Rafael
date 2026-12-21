@@ -332,10 +332,11 @@ signature.*
 Every new action wants a clip of its own in the Gemini sheets (step 37's way: 12-frame clips). Until one is painted, it
 borrows the nearest clip it has (the attack, or the step 37 clip of the same family), as the weapons' actions do today.
 
-**Step 37's sheets are held** (taken out of the paint queue, 2026-12-21, none painted yet): its queen sheet paints Lock
-jaws, which she loses; the dire wolves' paint Hamstring and Drag down, which they lose; the broodmother's paints Web, the
-great boar's and razorback's Bowl over. Once the kits are approved, `beast_actions_prompts.md` is rewritten for them
-(three action clips a kind, one sheet per action pair) and goes back in the queue.
+**Step 37's prompts are rewritten for these kits** (2026-12-21, `art_source/gemini/beast_actions_prompts.md`, back in
+the paint queue): every beast's clips, a sheet A of two clips and a sheet B of one per kind, the first look of a kind in
+full and the others as variations, and the spiderling as a new creature (a design still, then its own sheets; its line
+in the creatures' design sheet of `event_pictures_prompts.md`). Moves that only walk (Circle the prey, Scuttle back) play
+the walk.
 
 ## The order of work (a draft)
 

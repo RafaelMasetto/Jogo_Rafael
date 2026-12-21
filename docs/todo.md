@@ -72,11 +72,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   signature action and one passive each on top of their gear, their leaders full kits (settled with the owner; two of each
   left open if they feel samey in play). **Approved by the owner as written** (2026-12-21). **Next**: 38a, the shared
   mechanics, once the other session's step 35 work is committed (the same files); meanwhile step 37's prompts can be
-  rewritten for the new kits (38i), so the owner can paint while the code waits.
-- **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are written** (25 sheets,
-  `beast_actions_prompts.md`) but **held out of the paint queue** (none painted) until step 38's kits are settled: they
-  paint Lock jaws for the queen, Hamstring and Drag down for the dire wolf and other actions those kits move; rewritten for
-  the new kits then. **The code (37b) waits** for the other session's step 35 work to be committed, as it touches the same
+  rewritten for the new kits (38i, done 2026-12-21), so the owner paints while the code waits.
+- **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
+  kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
+  own actions in a sheet A (two clips) and B (one) per look, the first look of a kind in full and the others as variations,
+  and the spiderling, a new creature (its design still first, then its idle-scurry and bite-death sheets). **The owner
+  paints them**; nothing of the first version had been painted. **The code (37b) waits** for the other session's step 35 work to be committed, as it touches the same
   files (`battle.gd`, `battle_unit.gd`, `game_data.gd`).
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
@@ -3989,10 +3990,12 @@ enemies, weapons and armor), and an interface of our own (the current one is too
 37. **The monsters' own actions animated** (the owner, 2026-12-21: "monsters have specific actions of their own. We need
     to give each monster their own animations for such actions"). Today every beast plays its plain bite, gore or spit for
     all its actions. The battle already plays an action's own clip (its `motion`) when the figure has one.
-    - **37a. The prompts** are written (`art_source/gemini/beast_actions_prompts.md`; **held out of the queue** since 2026-12-21,
-      none painted, until step 38's kits are settled: they paint actions some monsters lose): 25 sheets of 12-frame
-      clips: the wolves' hamstring and drag down, the spiders' web, the spitting spider's blinding spit, the boars' bowl over
-      and charge, the ant soldier's and queen's lock jaws; one full prompt per kind, the other looks as variations.
+    - **37a. The prompts** are written (`art_source/gemini/beast_actions_prompts.md`, in the queue), **rewritten 2026-12-21 for
+      step 38's kits** (the first version painted actions some monsters lost; none of it was painted): 50 pictures of
+      12-frame clips, each kind's three actions (sheet A two clips, sheet B one; Circle the prey and Scuttle back play the
+      walk), one full prompt per kind and the other looks as variations, no kind attaching another's sheet; the spiderling a
+      new creature (design still, sheets A and B; its line in `event_pictures_prompts.md`). Burrow's clip is split: frames
+      1-6 where the ant digs, 7-12 where it comes up.
     - **37b. The code** (to do once the other session's step 35 work is committed, the same files): each action's `motion`
       (`hamstring`, `drag_down`, `web`, `blinding_spit`, `bowl_over`, `lock_jaws`); the boars' `charge` played for the first
       blow after a run (Headlong charge); `play_shot` taking the motion (the blinding spit); `tools/cut_beast_sheet.gd` cutting

@@ -20,6 +20,7 @@ extends SceneTree
 ## bite, rows 3-4 the death. The hit is the death's first frames and back (as the 6x5 hit is its flinches).
 ## tools/import_beast_animations.gd plays a 12-frame clip at half the time a frame, so it lasts as long as six.
 
+const SheetWhite := preload("res://tools/sheet_white.gd")
 const COLS := 6
 const ROWS := 5
 const ROWS_12 := 4
@@ -119,71 +120,15 @@ func _cut(path: String, rows: int, size: Vector2i = Vector2i.ZERO) -> Dictionary
 	for r in rows:
 		var row := []
 		for c in COLS:
-			row.append(_clear_white(sheet.get_region(Rect2i(c * cell.x, r * cell.y, cell.x, cell.y))))
+			row.append(SheetWhite.clear(sheet.get_region(Rect2i(c * cell.x, r * cell.y, cell.x, cell.y)), white_floor, MIN_PATCH))
 		cells.append(row)
 	return {"cell": cell, "cells": cells, "size": sheet.get_size()}
-
-
-## The white around the beast made clear: a flood from the cell's edges through near-white pixels only.
-func _clear_white(img: Image) -> Image:
-	var w := img.get_width()
-	var h := img.get_height()
-	var seen := PackedByteArray()
-	seen.resize(w * h)
-	var stack: Array[Vector2i] = []
-	for x in w:
-		stack.append(Vector2i(x, 0))
-		stack.append(Vector2i(x, h - 1))
-	for y in h:
-		stack.append(Vector2i(0, y))
-		stack.append(Vector2i(w - 1, y))
-	while not stack.is_empty():
-		var p: Vector2i = stack.pop_back()
-		if p.x < 0 or p.y < 0 or p.x >= w or p.y >= h or seen[p.y * w + p.x]:
-			continue
-		seen[p.y * w + p.x] = 1
-		var c := img.get_pixel(p.x, p.y)
-		if not _white(c):
-			continue
-		img.set_pixel(p.x, p.y, Color(0.1, 0.06, 0.04, 0.0))
-		stack.append(p + Vector2i.RIGHT)
-		stack.append(p + Vector2i.LEFT)
-		stack.append(p + Vector2i.DOWN)
-		stack.append(p + Vector2i.UP)
-	# White the legs fence in (between them, under the belly): a patch of white too big to be a highlight.
-	for y in h:
-		for x in w:
-			if seen[y * w + x] or not _white(img.get_pixel(x, y)):
-				continue
-			var patch: Array[Vector2i] = []
-			var todo: Array[Vector2i] = [Vector2i(x, y)]
-			while not todo.is_empty():
-				var p: Vector2i = todo.pop_back()
-				if p.x < 0 or p.y < 0 or p.x >= w or p.y >= h or seen[p.y * w + p.x] or not _white(img.get_pixel(p.x, p.y)):
-					continue
-				seen[p.y * w + p.x] = 1
-				patch.append(p)
-				todo.append_array([p + Vector2i.RIGHT, p + Vector2i.LEFT, p + Vector2i.DOWN, p + Vector2i.UP])
-			if patch.size() >= MIN_PATCH:
-				for p in patch:
-					img.set_pixel(p.x, p.y, Color(0.1, 0.06, 0.04, 0.0))
-	return img
-
-
-## The sheet's white (and the near-white of its edges), never a beast's cream fur.
-func _white(c: Color) -> bool:
-	return minf(c.r, minf(c.g, c.b)) >= white_floor and maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b)) <= 0.08
 
 
 ## A frame shrunk by `scale` and set on the canvas: feet on its bottom row, across it where it stood in its cell.
 func _place(frame: Image, scale: float, cell: Vector2i) -> Image:
 	var used := frame.get_used_rect()
-	var part := frame.get_region(used)
-	part.resize(maxi(1, roundi(used.size.x * scale)), maxi(1, roundi(used.size.y * scale)), Image.INTERPOLATE_CUBIC)
-	for y in part.get_height():
-		for x in part.get_width():
-			var c := part.get_pixel(x, y)
-			part.set_pixel(x, y, Color(c.r, c.g, c.b, 1.0) if c.a > 0.5 else Color(0, 0, 0, 0))
+	var part := SheetWhite.shrink(frame, scale)
 	var out := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
 	# Its middle where its middle was in the cell, the cell's middle at the canvas's.
 	var mid := (used.position.x + used.size.x / 2.0 - cell.x / 2.0) * scale + CANVAS.x / 2.0

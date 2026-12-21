@@ -1887,6 +1887,11 @@ tools/cut_beast_sheet.gd       cuts a beast's Gemini animation sheet (6x5 frames
                               the beast importers read (step 23d, the dire wolf); two sheets A,B of 6x4 (the gold ant on)
                               give 12-frame clips (A idle and walk, B bite and death, the hit from the death's start),
                               which import_beast_animations.gd plays at half the time a frame
+tools/cut_body_sheet.gd        cuts a people's bare body painted in Gemini (6x4 on white: idle 6, walk 12, hit 6) into its
+                              frames at its right height, on its set's canvas by the feet (art_source/gemini/bodies/<set>/),
+                              and a comparison beside the human and the old body (<set>_compare.png); not in the game yet
+tools/sheet_white.gd           the white cleared round a figure painted on white, a shrink with hard edges and the pale fringe
+                              it leaves cleared: shared by the beast and body cutters
 tools/cut_weapon_sheet.gd      cuts a Gemini sheet of weapons (upright on chroma green, art_source/gemini/weapons_prompts.md)
                               into assets/units/weapons/<id>.png: green cleared, each weapon found and stood upright, shrunk
                               to its height in pixels, widened, outlined; --preview sets them beside the old ones

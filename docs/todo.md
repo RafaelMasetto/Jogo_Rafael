@@ -19,9 +19,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   still a lump with two yellow dots, and the sheet came at half the first's size (1344x756). The owner asked for **a third try**
   (`orc_male_basics_c`, in the queue): the second try attached for the body, the head a fifth of his height and raised,
   the face spelled out pixel by pixel (red eyes, a dark brow, tusks two pixels wide and pale). **The third try holds**
-  (2026-12-21): eyes and tusks in every frame, full size. **Next (Claude, code)**: a tool to cut a basics sheet (cells from the white, shrunk to the height, on the
-  canvas by the feet; the orc may need a bigger canvas) and a look at them beside the human and the old bodies; if they
-  hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
+  (2026-12-21): eyes and tusks in every frame, full size. **The cutter is written** (2026-12-21, `tools/cut_body_sheet.gd`): both cut,
+  `art_source/gemini/bodies/<set>/` and `<set>_compare.png` beside the human and the old body: the goblin 33 tall and
+  503 body pixels (the old one 43 and 968, the human 46 and 660), the orc 54 and 1297 (the old one 43 and 830), on their
+  sets' own canvases. **The owner judges them** (the compare pictures); if they hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
   painted caught up on a sheet of the three peoples. The gear painting goes on meanwhile.
 - **Figures from Gemini, no PixelLab: a pilot** (2026-12-19, the owner asked whether Gemini can make the character models
   instead of waiting on PixelLab's limits; `art_source/gemini/gemini_figures_pilot_prompts.md`, first in the paint queue).
@@ -442,6 +443,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     closed helmet, sallet and spangenhelm, the leather and splinted leggings, the Bellman's Kettle, the Houndskull, the
     repainted scale coat); 28 pieces in all.
   - Tests: the ant's 12-frame clips (`factions_test`), each maul's own picture in its three clips (`progression_test`).
+  - **The bodies' cutter** (`tools/cut_body_sheet.gd`): a people's basics sheet cut at its height onto its set's canvas,
+    with a comparison picture; the goblin and orc pilots cut. The white clearing is shared with the beast cutter
+    (`tools/sheet_white.gd`), with a clean-up of the pale fringe a shrink leaves; a test in `progression_test`.
   - Later the same day: **the red worker** (`ant_red`) cut and in (the cutter scales a sheet B saved at half size to its
     A's); 9 more gear pieces cut (every legwear and boot, the orc hide jerkin on the men), 37 pieces, 362 layers; the orc
     body's third try kept; the soldier's and queen's third tries written as design stills first.

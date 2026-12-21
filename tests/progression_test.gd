@@ -1336,6 +1336,20 @@ func _test_art() -> void:
 			var frames := Paperdoll._action_frames(elf_woman, "elf_female", Paperdoll._sets()["elf_female"], clip, 12)
 			_check(ResourceLoader.exists("res://assets/units/paperdoll/elf_female/anim/%s/%s.png" % [clip, own]) and frames.size() == 12
 				and (frames[6] as Image).get_data() != plain[clip], "an elf woman's %s swings its own picture in %s" % [id, clip])
+	# 2026-12-21: the cutters of sheets painted on white (tools/sheet_white.gd): the white round a figure goes, its colours
+	# stay, and the pale fringe a shrink leaves at its edge is cleared while a pale coloured pixel is kept.
+	var white_tool := preload("res://tools/sheet_white.gd")
+	var on_white := Image.create(12, 12, false, Image.FORMAT_RGBA8)
+	on_white.fill(Color.WHITE)
+	on_white.fill_rect(Rect2i(4, 4, 4, 4), Color(0.4, 0.6, 0.2))
+	white_tool.clear(on_white)
+	_check(on_white.get_pixel(0, 0).a == 0.0 and on_white.get_pixel(5, 5).a == 1.0 and on_white.get_used_rect() == Rect2i(4, 4, 4, 4),
+		"the white round a on_white figure is cleared, the figure kept")
+	on_white.set_pixel(3, 5, Color(0.8, 0.8, 0.8))
+	on_white.set_pixel(3, 6, Color(0.95, 0.85, 0.5))
+	white_tool.clear_fringe(on_white)
+	_check(on_white.get_pixel(3, 5).a == 0.0 and on_white.get_pixel(3, 6).a == 1.0 and on_white.get_pixel(4, 4).a == 1.0,
+		"a pale grey fringe at a figure's edge is cleared, a pale coloured pixel and the figure kept")
 	# 2026-12-20, the Gemini figures pilot: the elf woman's chainmail and iron helmet, painted over her still mannequin and
 	# cut by tools/cut_still_layer.gd, are her own layers, fitted to her idle, walk and hit; her painted blows, which have
 	# no frames of them yet, keep the recoloured stand-ins instead of falling back to the lunge.

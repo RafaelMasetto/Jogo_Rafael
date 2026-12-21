@@ -317,3 +317,56 @@ mannequins once (2026-12-21) and such words are the likeliest trigger.
 > She must not look like: the first picture's slight body; a troll, an ogre or a stone golem; a hulk-like giant; a
 > bodybuilder posing; the orc man with a woman's face (she is a little smaller, her shoulders narrower and her hips wider
 > than his); a green-skinned human woman. A big, battle-hardened orc woman, her tusks and her scowl in every frame.
+
+**First try** (`bodies/orc_female_basics.jpeg`, 2026-12-21; cut at 51 tall, 25 wide, 805 body pixels): the height is
+right, the layout and the moves hold (the idle shifts, the walk strides, the hit recoils), but **she is slim, not heavy**:
+the shoulders, arms and legs of the human woman made taller, the head small and low. And **her face is an orc's only in the
+hit row** (frames 2 and 3: the jaw open, the tusks bared); everywhere else it is a plain grey-green face with two dark
+eyes and no tusks, as the orc man's second try. The sheet also came at half size (1344x756), as his second try did. **The
+second try** (the owner asked for it) takes his third try's lessons: her first try attached for the layout and the moves,
+the orc man's third try for the face drawn pixel by pixel and the bulk of his folk, the head raised and a fifth of her
+height, the face spelled out, a large picture asked for; and her heaviness put in measures against the two others.
+
+<!-- paint: art_source/gemini/bodies/orc_female_basics_b.png | attach: art_source/gemini/bodies/orc_female_basics.jpeg; art_source/gemini/bodies/orc_male_basics_c.jpeg; art_source/gemini/bodies/refs/human_female.png | prefix: Create a large, high-resolution image, 16:9. | note: the orc woman, second try: heavier, her face in every frame -->
+
+> [the body sheet, woman above]
+>
+> The first attached picture is the last try at this very sheet: **keep its layout, its colours and its moves** (the six
+> idle frames, the twelve-frame stride, the six-frame hit) and its plain dark grey linen chest band and shorts, and change
+> what is said here: **her build, which is far too slight, and her face, which is an orc's only in the hit row**. The
+> second attached picture is this game's orc man, painted for these sheets: **she is of his folk**, the same grey-green
+> skin with a cold blue cast, the same pixel art, **the same clearly drawn face in every frame**, and **nearly his bulk**:
+> a little shorter than him, her shoulders a little narrower and her hips wider, but no slimmer in the arms and legs. The
+> third attached picture is the human woman, for the scale: the orc woman stands **a head taller than her** and is
+> **twice as broad** across the shoulders and the hips.
+>
+> **The head**: **about a fifth of her height**, and **raised**: the whole face, from the top of the brow to the bottom of
+> the chin, sits **above the line of the shoulders**, carried up and a little forward on a thick neck, never sunk between
+> the shoulders. Turned three-quarters toward the viewer, as the body is, so both eyes and both tusks show. Her head is
+> drawn without hair (her braids are drawn on separately), round and smooth on top, lit pale where the light from the
+> upper left falls on it.
+>
+> **The face, drawn in clear pixels**, as the orc man's (it must read at a glance even when the picture is shrunk to the
+> size of a thumb): a **brow ridge** as one band of the darkest grey-green across the face, a little lighter than his but
+> plainly there; under it **two eyes, each a single bright red pixel with a dark pixel beside it**, in the shadow of the
+> brow; a **broad flat nose**, a lighter grey-green blob with two dark nostril pixels; a **wide mouth**, one dark line
+> across the lower face, set hard even at rest; and **two tusks, each two pixels wide and three pixels tall, pale
+> bone-yellow with a dark outline**, rising from the corners of the lower jaw past the upper lip, one on each side of the
+> mouth, the brightest things on her head (shorter than his, but always there). A **strong, square jaw**. **Small pointed
+> ears** at the sides of the head, a little lower than the eyes. The same face, the same size, in the same place on the
+> head, **in every one of the 24 frames**: only the mouth opens in the hit, baring the tusks.
+>
+> **The body, strong and heavy**: **broad, round shoulders**, thick with muscle, as wide as the orc man's chest; **heavy
+> arms**, each upper arm as thick as the human woman's leg, **the forearms thicker still**, ending in **big hands that
+> close into fists**; a **deep, broad chest** and a **thick, solid waist**, barely taken in (a fighter's trunk, not a
+> slim one); **wide, heavy hips**; **long, thick legs**, the thighs as wide as her waist is deep, planted wide; **big flat
+> feet**, each joined to its leg. **Old pale scars** on one shoulder and one forearm. She stands **upright and square**,
+> chin up, weight forward, menacing. **Standing still she breathes** (no two idle frames alike: the chest and shoulders
+> rising and falling, the fists flexing); **walking she strides**, long and heavy, the shoulders rolling, the head steady;
+> **struck** she barely rocks back, bares her tusks, and leans in again.
+>
+> Draw the figure big: it fills **four fifths of its cell's height**, the art pixels crisp, square and clearly separate,
+> never smudged. She must not look like: the first attached picture's slight body; a green-skinned human woman; a troll, an
+> ogre or a stone golem; a hulk-like giant; a bodybuilder posing; the orc man with a woman's face (her shoulders a little
+> narrower and her hips wider than his). A big, battle-hardened orc woman, **her tusks and her scowl showing in every
+> frame**.

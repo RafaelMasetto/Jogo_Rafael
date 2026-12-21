@@ -28,8 +28,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   asked; his idle barely breathes), **the goblin woman** (32 and 449; the old one 46 and 734: small, hunched, big ears, the
   hit flinches), **the orc woman** (51 and 805; the old one 46 and 583): tall, but **slim, not heavy**, the shoulders and
   arms a human woman's, and her tusks show only in the hit row, the rest a plain face with dark eyes, much as the orc man's
-  second try; Claude thinks she wants a second try (the orc man's lesson: the face spelled out pixel by pixel, the body
-  heavier). The dwarf woman is still to paint. **The owner judges** the compare pictures;
+  second try, and at half size (1344x756). **Her second try is written** (the owner asked, 2026-12-21:
+  `orc_female_basics_b`, in the queue): her first try attached for the layout and moves, the orc man's third try for the
+  face pixel by pixel and the bulk, the head a fifth of her height and raised, her heaviness measured against him and the
+  human woman. The dwarf woman is still to paint. **The owner judges** the compare pictures;
   if they hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
   painted caught up on a sheet of the three peoples. The gear painting goes on meanwhile.
 - **Figures from Gemini, no PixelLab: a pilot** (2026-12-19, the owner asked whether Gemini can make the character models

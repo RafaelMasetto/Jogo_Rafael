@@ -14,8 +14,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   the figures pilot): the goblin man and the orc man, each one 6x4 sheet of the basics (idle 6, walk 12, hit 6) in
   Gemini, bare. **Painted** (2026-12-21): **the goblin holds** (`bodies/goblin_male_basics.jpeg`: small, wiry, hunched, the
   old face; the hit cringes); **the orc is to repaint** (the owner): a stone troll with no tusks, a smeared face sunk in
-  the shoulders, an idle of six copies; the second try's prompt (`orc_male_basics_b`, in the queue) puts the face and
-  tusks first and attaches the goblin's sheet for the layout. **Next once the orc holds**: a tool to cut a basics sheet (cells from the white, shrunk to the height, on the
+  the shoulders, an idle of six copies; the second try (`orc_male_basics_b.jpeg`, painted 2026-12-21) puts the face and
+  tusks first: the hit row shows an orc's face and tusks, the idle breathes, but in most idle and walk frames the face is
+  still a lump with two yellow dots, and the sheet came at half the first's size (1344x756). **The owner judges it**
+  (keep it, or a third try). **Next once the orc holds**: a tool to cut a basics sheet (cells from the white, shrunk to the height, on the
   canvas by the feet; the orc may need a bigger canvas) and a look at them beside the human and the old bodies; if they
   hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
   painted caught up on a sheet of the three peoples. The gear painting goes on meanwhile.
@@ -54,8 +56,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   emblem with a tier numeral (16 Gemini sheets, `art_source/gemini/skill_pictures_*_prompts.md`; see *Done*). **The repair
   sheet 17 is cut** (2026-12-21) over the sixteen weak icons; eleven hold. Five came with open helmets filled with flat
   black, reading as empty (Against the wall, Long pole, Parting shot, Brute force, Rides the blow): **sheet 18**, their
-  repaint (the owner), is written (`skill_pictures_repairs_prompts.md`, in the paint queue; 3 by 2, the sixth cell a
-  second Brute force), then Claude cuts it over them. What they taught is in `art_source/gemini/icon_lessons.md` (lesson 7:
+  repaint, is painted and cut over them (2026-12-21; every helmet now has a face or a visor; Brute force from cell 6, the
+  side view, cell 4 left uncut: swap the names in the command to try it). What they taught is in `art_source/gemini/icon_lessons.md` (lesson 7:
   never ask for a face "in shadow"), for every later icon set.
 - **Planned with the owner (2026-12-18): step 33**, weapon grades and warbands by step (at the end of this list): five
   grades (Common, Quality, Professional, Masterwork, Named), a path through them for every weapon type, one hand and two,

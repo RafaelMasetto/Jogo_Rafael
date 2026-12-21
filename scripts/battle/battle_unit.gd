@@ -460,7 +460,9 @@ func set_highlighted(value: bool) -> void:
 func bar_top() -> float:
 	if sprite == null or sprite.texture == null:
 		return -94.0
-	return -sprite.texture.get_height() * absf(sprite.scale.y) - BAR_GAP + rest_y
+	# Step 37: a beast's own action (a spider rearing up) may be taller than its idle: the bar stays where it was.
+	var tex: Texture2D = _anims["idle"]["texture"] if _anims.has("idle") else sprite.texture
+	return -tex.get_height() * absf(sprite.scale.y) - BAR_GAP + rest_y
 
 
 ## Turns the sprite to the right (dir_x > 0) or left (dir_x < 0).
@@ -717,6 +719,10 @@ func settle(height := 0.0) -> void:
 	queue_redraw()
 
 
+## The clip that carries the blow in hand ("" when the figure lunges instead): it brings the figure back by itself.
+var _blow_clip := ""
+
+
 ## The blow, in two beats: a wind-up (a step back, leaning away) and the strike (a quick lunge, leaning in).
 ## The hit is decided when it returns; then recover() follows through and settles back into the stance.
 func lunge(target_pos: Vector2, motion := "attack") -> void:
@@ -725,7 +731,9 @@ func lunge(target_pos: Vector2, motion := "attack") -> void:
 	# an action with a motion of its own (the Shield shove's punch) plays that when the figure has it.
 	if motion != "attack" and not _anims.has(motion):
 		motion = "attack"
+	_blow_clip = ""
 	if play_anim(motion):
+		_blow_clip = motion
 		var a: Dictionary = _anims[motion]
 		var wait := create_tween()
 		wait.tween_interval(float(a["time"]) * int(a["frames"]) / 2.0)
@@ -744,11 +752,14 @@ func lunge(target_pos: Vector2, motion := "attack") -> void:
 
 
 ## Step 23d: a shot (a bow, a spit): a figure with an attack clip of its own plays it, and the missile flies from its middle
-## frame (the spitting spider's spit); the others shoot at once.
-func play_shot() -> void:
-	if not play_anim("attack"):
+## frame (the spitting spider's spit); the others shoot at once. Step 37: an action with a motion of its own (the blinding
+## spit) plays that when the figure has it.
+func play_shot(motion := "attack") -> void:
+	if not _anims.has(motion):
+		motion = "attack"
+	if not play_anim(motion):
 		return
-	var a: Dictionary = _anims["attack"]
+	var a: Dictionary = _anims[motion]
 	var wait := create_tween()
 	wait.tween_interval(float(a["time"]) * int(a["frames"]) / 2.0)
 	await wait.finished
@@ -756,7 +767,7 @@ func play_shot() -> void:
 
 ## After the blow: a follow-through a little past the lunge, then back into the stance with a small settle.
 func recover() -> void:
-	if anim == "attack" or anim == "shield_punch":
+	if _blow_clip != "" and anim == _blow_clip:
 		return  # its own clip carries it back into the stance
 	var t := create_tween().set_parallel(true)
 	t.tween_property(sprite, "position", _rest() + _strike_dir * (LUNGE + 4.0), 0.05)

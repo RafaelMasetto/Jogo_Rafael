@@ -1904,6 +1904,8 @@ tools/cut_beast_sheet.gd       cuts a beast's Gemini animation sheet (6x5 frames
                               the beast importers read (step 23d, the dire wolf); two sheets A,B of 6x4 (the gold ant on)
                               give 12-frame clips (A idle and walk, B bite and death, the hit from the death's start),
                               which import_beast_animations.gd plays at half the time a frame
+tools/cut_beast_actions.gd     cuts a beast's action sheet (Gemini, two rows of six a clip) into the clips of its own
+                              actions, at its own size, a leap kept in the air; import_beast_animations.gd bakes them
 tools/cut_body_sheet.gd        cuts a people's bare body painted in Gemini (6x4 on white: idle 6, walk 12, hit 6) into its
                               frames at its right height, on its set's canvas by the feet (art_source/gemini/bodies/<set>/),
                               and a comparison beside the human and the old body (<set>_compare.png); not in the game yet
@@ -2131,7 +2133,9 @@ the look's still being the sheet's first frame, cut by `tools/cut_beast_sheet.gd
 and black wolves and the warg are replaced). A figure with an **attack** clip plays it instead of the lunge (the blow lands on its middle
 frame), and one with a **death** clip plays it and lies on its last frame instead of toppling over (`BattleUnit.lunge()`,
 `play_death()`); a shooter with one plays it before its missile flies (`play_shot()`: the spitting spider); the others lunge,
-shoot and topple as before. **People** (step 25): a paper-doll set may have Gemini's action clips (`attack_slash`,
+shoot and topple as before. **A beast's own actions** (step 37) play clips of their own, twelve frames, when its look has them (the
+action's `motion` in `GameData.ACTIONS`): so far Hamstring for every wolf but the grey, the warg's Drag down, the black spider's Web and the spitting spider's
+Blinding spit; a look whose clip is not painted yet plays its bite. **People** (step 25): a paper-doll set may have Gemini's action clips (`attack_slash`,
 `attack_thrust`, `attack_heavy`, `attack_shoot`, `death`, painted as "the same sheet with only X added" and baked by
 `tools/import_figure_actions.gd` from `art_source/gemini/figures/<set>/`); a person plays their weapon's blow
 (`Paperdoll.attack_clip()`) and their death when every part of them is painted for it, so far the human man in any of his armour, legwear, boots and

@@ -3811,15 +3811,15 @@ const ACTIONS := {
 	"bite": {"name": "Bite", "short": "Bite", "kind": "attack", "plain": true, "reach": "weapon", "icon": "bite"},
 	"spit": {"name": "Spit", "short": "Spit", "kind": "attack", "plain": true, "reach": "weapon", "icon": "spit"},  # step 23d: the spitting spider (only beasts spit)
 	# Step 23e: the beasts' own (their natural weapons' "actions").
-	"hamstring": {"name": "Hamstring", "short": "Hamstring", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.6, "on_hit": "hamstring", "cooldown": 2, "fatigue_extra": 4, "icon": "hamstring"},
-	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "icon": "drag_down"},
-	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "icon": "web"},
-	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "icon": "blinding_spit"},
+	"hamstring": {"name": "Hamstring", "short": "Hamstring", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.6, "on_hit": "hamstring", "cooldown": 2, "fatigue_extra": 4, "motion": "hamstring", "icon": "hamstring"},
+	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
+	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},
+	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "motion": "blinding_spit", "icon": "blinding_spit"},
 	# Step 26: the boars' (their tusks' "actions").
 	"gore": {"name": "Gore", "short": "Gore", "kind": "attack", "plain": true, "reach": "weapon", "icon": "gore"},
 	# Step 29: the gold ants' soldiers and queen: jaws that close on a leg and hold it (the stake's rule; its icon borrowed).
-	"lock_jaws": {"name": "Lock jaws", "short": "Lock", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "icon": "hamstring"},
-	"bowl_over": {"name": "Bowl over", "short": "Bowl", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 5, "throws_back": true, "icon": "bowl_over"},
+	"lock_jaws": {"name": "Lock jaws", "short": "Lock", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "lock_jaws", "icon": "hamstring"},
+	"bowl_over": {"name": "Bowl over", "short": "Bowl", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 5, "throws_back": true, "motion": "bowl_over", "icon": "bowl_over"},
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "fatigue_extra": 4, "icon": "aimed_shot"},
 	"point_blank": {"name": "Point blank", "short": "Point blank", "kind": "attack", "reach": "weapon", "range": 2, "hit": 20, "cooldown": 2, "fatigue_extra": 0, "icon": "point_blank"},

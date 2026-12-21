@@ -1767,7 +1767,32 @@ func _test_attack_and_fall() -> void:
 	_check(spitter.anim == "attack", "a spitting spider rears up to spit before the glob flies")
 	raider.play_shot()
 	_check(raider.anim != "attack", "... and shoots at once")
+	_test_beast_actions(b, merc)
 	_test_sheet_b_poses(b)
+
+
+## Step 37: a beast's own action plays its own clip (painted in Gemini, tools/cut_beast_actions.gd), comes back to the
+## idle by itself, and the health bar stays; a look whose clip is not painted yet plays its plain bite.
+func _test_beast_actions(b: Battle, merc: BattleUnit) -> void:
+	for t in [["wolf", "wolf_black", ["hamstring", "harry"]], ["warg", "warg", ["drag_down", "lunge", "call_the_hunt"]], ["dire_wolf", "wolf_dire", ["bone_breaker", "shake_and_fling", "dread_howl"]],
+			["giant_spider", "spider_black", ["web", "pounce", "reel_in"]], ["spitting_spider", "spider_spitting", ["blinding_spit", "acid_spatter"]]]:
+		var baked := PixelArt.beast_animations(t[1])
+		for clip in t[2]:
+			_check(baked.has(clip) and int(baked[clip]["frames"]) == 12, "%s has its %s, twelve frames" % [t[1], clip])
+	var warg := _add_unit(b, "warg", GameData.TEAM_ENEMY, Vector2i(8, 3))
+	var bar := warg.bar_top()
+	warg.lunge(merc.position, str(GameData.ACTIONS["drag_down"]["motion"]))
+	_check(warg.anim == "drag_down", "a warg drags a man down with its own clip")
+	_check(is_equal_approx(warg.bar_top(), bar), "... its health bar where it was")
+	warg.recover()
+	_check(warg.anim == "drag_down", "... which carries it back by itself")
+	warg._process(5.0)
+	_check(warg.anim == "idle", "... to its idle")
+	warg.lunge(merc.position, "web")
+	_check(warg.anim == "attack", "a clip the look has not got: its plain bite")
+	var spider := _add_unit(b, "spitting_spider", GameData.TEAM_ENEMY, Vector2i(8, 5))
+	spider.play_shot(str(GameData.ACTIONS["blinding_spit"]["motion"]))
+	_check(spider.anim == "blinding_spit", "the blinding spit is a spray, not the plain spit")
 
 
 ## Step 27: sheet B's clips in battle, with stand-in clips (the art is not painted yet): a stance's pose held and come back
@@ -1824,7 +1849,9 @@ func _test_sheet_b_poses(b: Battle) -> void:
 	_check(u.anim == "hit" or not u._anims.has("hit"), "... and the shoved recoils as before")
 	for id in GameData.ACTIONS:
 		var a: Dictionary = GameData.ACTIONS[id]
-		if a.has("motion"):
+		if a.has("motion") and a["motion"] == id:
+			pass  # step 37: a beast's own action, whose clip bears its name (_test_beast_actions)
+		elif a.has("motion"):
 			_check(Paperdoll.action_clips(u.data).any(func(p): return p[0] == a["motion"]), "%s's motion %s is a clip the figures have" % [id, a["motion"]])
 	for id in ["shield_shove", "shield_bash", "sweep", "daze", "bowl_over"]:
 		_check(bool(GameData.ACTIONS[id].get("throws_back", false)), "%s throws its target back" % id)

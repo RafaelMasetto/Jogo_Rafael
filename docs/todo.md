@@ -31,7 +31,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   second try, and at half size (1344x756). **Her second try is written** (the owner asked, 2026-12-21:
   `orc_female_basics_b`, in the queue): her first try attached for the layout and moves, the orc man's third try for the
   face pixel by pixel and the bulk, the head a fifth of her height and raised, her heaviness measured against him and the
-  human woman. The dwarf woman is still to paint. **The owner judges** the compare pictures;
+  human woman. **It holds** (2026-12-21: 51 tall, 29 wide, 939 pixels; broad, red eyes and tusks in every frame). **The dwarf
+  woman is painted and cut too** (35 tall, 26 wide, 606 pixels, the old one 44 and 844; short and stout; the idle barely
+  moves). **All six new bodies are in; the owner judges** the compare pictures;
   if they hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
   painted caught up on a sheet of the three peoples. The gear painting goes on meanwhile.
 - **Figures from Gemini, no PixelLab: a pilot** (2026-12-19, the owner asked whether Gemini can make the character models
@@ -71,14 +73,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   three actions of their own for every beast, passives, a role for each step up a kind; the undead, orcs and goblins one
   signature action and one passive each on top of their gear, their leaders full kits (settled with the owner; two of each
   left open if they feel samey in play). **Approved by the owner as written** (2026-12-21). **Next**: 38a, the shared
-  mechanics, once the other session's step 35 work is committed (the same files); meanwhile step 37's prompts can be
+  mechanics (step 35's work is committed, so nothing holds it any more); meanwhile step 37's prompts can be
   rewritten for the new kits (38i, done 2026-12-21), so the owner paints while the code waits.
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
   kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
   own actions in a sheet A (two clips) and B (one) per look, the first look of a kind in full and the others as variations,
   and the spiderling, a new creature (its design still first, then its idle-scurry and bite-death sheets). **The owner
-  paints them**; nothing of the first version had been painted. **The code (37b) waits** for the other session's step 35 work to be committed, as it touches the same
-  files (`battle.gd`, `battle_unit.gd`, `game_data.gd`).
+  paints them**. **37b's code is done** (2026-12-21, see *Done*) and **the first seventeen sheets and the spiderling's design are
+  painted**: cut and baked are the black, red, scarred, mangy and brindled wolves, the warg, the rust and tawny dire wolves,
+  the pale one's howl, the black spider and the spitting spider (Hamstring, Drag down, Web and Blinding spit play in battle
+  now; the other clips wait for step 38's actions, whose `motion` takes the clip's name: `harry`, `lunge`, `call_the_hunt`,
+  `bone_breaker`, `shake_and_fling`, `dread_howl`, `pounce`, `reel_in`, `acid_spatter`). **Two are to repaint** (in the queue; right
+  moves, wrong coat): the grey wolf (`wolf_grey_a2`, paler and softer than its own sheet) and the pale dire wolf's sheet A
+  (`wolf_dire_pale_a2`, blue-white instead of ivory). The spiderling's sheets A and B and the broodmother's are open to paint.
+  **Next**: cut each new sheet (`tools/cut_beast_actions.gd`, the commands in the prompt file), and 38a.
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -456,6 +464,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 37b: the monsters' own actions play their own clips** (2026-12-21, no new save version). Hamstring, Drag down, Web,
+  Blinding spit, Bowl over and Lock jaws carry their `motion`; `BattleUnit.lunge()` and `play_shot()` play it when the
+  look has the clip, the plain bite or spit otherwise, and the clip carries the beast back by itself; the health bar keeps
+  its height while a spider rears. `tools/cut_beast_actions.gd` cuts an action sheet (rows found by where the beasts are:
+  Gemini spaces them unevenly, and gave the black spider one too many), `tools/import_beast_animations.gd` bakes any extra
+  clip with a crop of its own, 0.05 s a frame. Cut: five wolves, the warg, the three dire wolves
+  (the pale one's howl only), the black spider, the spitting spider (25 clips). **Worth a look in play**: whether 0.6 s reads well for the web and the drag. Tests (`combat_test`): the clips
+  baked, played, back to the idle, the fallback.
 - **A spitting spider in the Very strong broods** (2026-12-21, no new save version; the owner's ask): one beside the
   broodmother and her four giant spiders (`GameData.FACTIONS["spiders"]["tiers"]`), so the third spider is met before the
   deadly broods (three there, four in the legendary). Balance (6 seeds each, 8 fighters, open field): level 3 in starting
@@ -4031,7 +4047,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       walk), one full prompt per kind and the other looks as variations, no kind attaching another's sheet; the spiderling a
       new creature (design still, sheets A and B; its line in `event_pictures_prompts.md`). Burrow's clip is split: frames
       1-6 where the ant digs, 7-12 where it comes up.
-    - **37b. The code** (to do once the other session's step 35 work is committed, the same files): each action's `motion`
+    - **37b. The code** (**done 2026-12-21**, but the boars' `charge`, which step 38 makes an action of its own; the cutter
+      is a new `tools/cut_beast_actions.gd`): each action's `motion`
       (`hamstring`, `drag_down`, `web`, `blinding_spit`, `bowl_over`, `lock_jaws`); the boars' `charge` played for the first
       blow after a run (Headlong charge); `play_shot` taking the motion (the blinding spit); `tools/cut_beast_sheet.gd` cutting
       an action sheet (6 by 4 or 6 by 2) at the look's own scale, set where its still stands; `import_beast_animations.gd`

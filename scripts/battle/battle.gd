@@ -4128,7 +4128,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 
 	if w["ranged"] and not a.get("no_damage", false):  # (a bowman throws a net or dirt with the hand)
 		attacker.face_towards(target.position)
-		await attacker.play_shot()  # step 23d: a figure with its own clip (the spitting spider) rears up first
+		await attacker.play_shot(str(a.get("motion", "attack")))  # step 23d: a figure with its own clip (the spitting spider) rears up first
 		await _shoot_arrow(attacker, target)
 	else:
 		await attacker.lunge(target.position, str(a.get("motion", "attack")))

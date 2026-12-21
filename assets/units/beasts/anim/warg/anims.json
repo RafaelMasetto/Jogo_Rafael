@@ -18,5 +18,17 @@
 	"death": {
 		"frames": 4,
 		"time": 0.1
+	},
+	"call_the_hunt": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"drag_down": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"lunge": {
+		"frames": 12,
+		"time": 0.05
 	}
 }

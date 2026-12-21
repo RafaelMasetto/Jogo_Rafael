@@ -1557,7 +1557,9 @@ func _test_art() -> void:
 		_check(beast_anims.has("idle") and beast_anims.has("walk") and beast_anims.has("hit"), "%s has idle, walk and hit" % look)
 		var beast_still := PixelArt.unit_texture(beast, GameData.TEAM_ENEMY)
 		var frame_size := Vector2i.ZERO
-		for anim_name in beast_anims:
+		for anim_name in ["idle", "walk", "hit", "attack", "death"]:
+			if not beast_anims.has(anim_name):
+				continue
 			var a: Dictionary = beast_anims[anim_name]
 			var tex: Texture2D = a["texture"]
 			var n := int(a["frames"])
@@ -1579,6 +1581,21 @@ func _test_art() -> void:
 		_check(runner.play_anim("walk") and runner.play_anim("hit"), "%s runs and flinches" % look)
 		_check(runner.drop_weapon() == null, "%s drops no fangs" % look)
 		runner.free()
+	# Step 37: the clips of a beast's own actions have a crop each; every clip is stood on its bottom centre, so it must begin
+	# with the beast on its feet where its idle stands, or it would jump.
+	for look in ["wolf_black", "wolf_red", "wolf_scarred", "wolf_mangy", "wolf_brindled", "warg", "wolf_dire", "wolf_dire_tawny",
+			"wolf_dire_pale", "spider_black", "spider_spitting"]:
+		var clips := PixelArt.beast_animations(look)
+		for clip in clips:
+			if clip in ["idle", "walk", "hit", "attack", "death"]:
+				continue
+			var tex: Texture2D = clips[clip]["texture"]
+			var n := int(clips[clip]["frames"])
+			var size := Vector2i(tex.get_width() / n, tex.get_height())
+			var used := tex.get_image().get_region(Rect2i(Vector2i.ZERO, size)).get_used_rect()
+			_check(tex.get_width() == size.x * n and used.end.y == size.y and absi(used.position.x * 2 + used.size.x - size.x) <= 6,
+				"%s %s: whole frames, beginning on its feet where it stands (%s in %s)" % [look, clip, used, size])
+			_check(PixelArt.pixel_scale(tex) == PixelArt.pixel_scale(clips["idle"]["texture"]), "%s %s has the figure's scale" % [look, clip])
 	var still_beast := Combatant.create("wolf", rng, true)
 	still_beast.look_id = "cargo_wagon"
 	_check(PixelArt.unit_animations(still_beast, GameData.TEAM_ENEMY).is_empty(), "the wagon has no animations")

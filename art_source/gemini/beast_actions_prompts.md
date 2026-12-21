@@ -39,8 +39,29 @@ frame for frame) and **its own animation sheet** (the animal). A kind never atta
 warg is no longer the grey wolf's variation, nor the broodmother the black spider's (CLAUDE.md: Gemini copies the body and
 the poses of whatever it is given).
 
-**Cut by `tools/cut_beast_sheet.gd`** once it learns the action sheets (step 37b): each frame shrunk by the scale that
-stands the clip's first frame as tall as the look's still, set where the still stands.
+**Cut by `tools/cut_beast_actions.gd`** (step 37b), its rows found by where the beasts are, the whole sheet shrunk by the
+scale that stands its first frame as tall as the look's still, a leap kept in the air; then baked by
+`tools/import_beast_animations.gd`. The commands used:
+
+| Sheet | Arguments after `--` |
+|---|---|
+| the wolves (black, red, scarred, mangy, brindled) | `.../actions/wolf_black_a.jpeg wolf_black hamstring,harry` |
+| warg | `.../actions/warg_a.jpeg warg drag_down,lunge`; `warg_b.jpeg warg call_the_hunt silk=call_the_hunt scale=0.322` |
+| dire wolves (rust, tawny; pale B) | `.../actions/wolf_dire_a.jpeg wolf_dire bone_breaker,shake_and_fling`; `wolf_dire_b.jpeg wolf_dire dread_howl silk=dread_howl scale=0.429` |
+| black spider | `.../actions/spider_black_a.jpeg spider_black web,pounce rows=1,2,4,5 silk=web like=attack`; `spider_black_b.jpeg spider_black reel_in silk=reel_in like=attack` |
+| spitting spider | `.../actions/spider_spitting_a.jpeg spider_spitting blinding_spit,acid_spatter silk=acid_spatter` |
+
+**Painted so far** (2026-12-21). **In the game: the black, red, scarred, mangy and brindled wolves, the warg (A, B),
+the rust and the tawny dire wolves (A, B), the pale one's howl (B), the black spider (A, B) and the spitting spider**, each its
+own animal, the blow on frame 6 (the brindled and the scarred wolves a little paler than their own sheets: worth a look in
+play). **The pale dire wolf's sheet A is to repaint** (`wolf_dire_pale_a2`, below): its moves are right, but its coat came a
+cold blue-white, not its own ivory, and so white that it cuts away with the background. The black spider came with a row too many (six copies of its stance,
+row 3, left out). **The grey wolf's moves hold, but not its animal**: paler and greyer than its own sheet, the dark
+outline thin, so it would change its coat whenever it hamstrings; not cut, **its repaint is below** (`wolf_grey_a2`). Its
+first sheet still gives the other wolves their moves. **The spiderling's design holds**: long legs, fuzzy, the thread and
+the torn silk; its abdomen came as a big pale egg, not a small pea, and without the smudge: kept, it reads at once as a
+hatchling unlike every other spider, and its text now says so. The shared text below learned from these: the rows counted
+and evenly spaced, the outline and the colours held to the animal's own sheet.
 
 <!-- paint-style: action sheet -->
 
@@ -54,7 +75,10 @@ stands the clip's first frame as tall as the look's still, set where the still s
 > and even: each frame moves only a little further than the one before it, like the frames of a film, never a jump, and
 > no frame repeats another. The beast **stays inside its own cell** in every frame, even when it leaps or runs: it moves in
 > place, as on a treadmill, and never crosses into the next cell. The beast is exactly the same in every frame: the same
-> size, the same build, the same colours and marks. Only the beast: no enemy, no person, no other animal is drawn (unless
+> size, the same build, the same colours and marks. **It is the animal of its own attached sheet, pixel for pixel in
+> style**: the same depth of colour, never paler, greyer or softer, and the same **thick near-black outline**, unbroken all
+> round it. The sheet has **exactly as many rows as said below, not one more**, evenly spaced from the top to the bottom.
+> Only the beast: no enemy, no person, no other animal is drawn (unless
 > the move says so); where it bites or strikes, it strikes the empty air in front of it, at the height the move gives. No
 > motion lines, no sound lines, no glow, no magic sparkles.
 
@@ -91,6 +115,22 @@ stands the clip's first frame as tall as the look's still, set where the still s
 > Frame 8: it **springs backward** off its front legs, the body turning half away, the tail low. Frame 9: all four feet
 > off the ground in the back-leap. Frame 10: landing, crouched, the lips curled in a snarl. Frame 11: panting, the tongue
 > out, the eyes still on its prey. Frame 12: standing as in frame 1.
+
+### `wolf_grey`, the repaint (its first sheet for the moves, its own sheet for the animal)
+
+<!-- paint: art_source/gemini/beasts/actions/wolf_grey_a2.png | attach: art_source/gemini/beasts/actions/wolf_grey_a.jpeg; art_source/gemini/beasts/wolf_grey.png | prefix: Create an image, 16:9. | note: the grey wolf again: the same moves, but in its own coat and outline -->
+
+> [the action sheet above]
+>
+> Redraw the first attached sheet **move for move, frame for frame**: the same two moves (rows 1 and 2 the hamstring, rows
+> 3 and 4 the harry), the same poses, in the same cells. **The first attached sheet is right in its moves but wrong in its
+> animal**: its wolf is too pale, too plain grey, too soft, its outline too thin. **Take the wolf itself only from the
+> second attached sheet**, exactly as it is there: a lean timber wolf of **warm, brownish mid-grey**, a **much darker,
+> almost purple-black saddle** along the back and up the neck, dark ear tips, **warm cream** on the muzzle, the throat, the
+> belly, the front of the near legs and the tail's tip, the far legs in dark brown shade, small yellow eyes, a long narrow
+> muzzle; and round all of it a **thick, near-black outline, two big pixels wide**, unbroken along the back, the legs and
+> the tail. The same big square pixels as the second sheet, the same few flat shades: no soft fur texture, no fine grey
+> hairs. Laid beside the second attached sheet, no one could tell the two wolves apart.
 
 ### The other wolves (each attaches the grey wolf's sheet A kept, then its own sheet)
 
@@ -271,6 +311,18 @@ cunning: everything it does is heavy, deliberate and huge.*
 > attached sheet, exactly as it is there: **the pale winter dire wolf: huge, pale grey-white with an iron-grey mane**. Keep
 > its own size, build, colours and marks in every frame; its moves are the rust dire wolf's.
 
+<!-- paint: art_source/gemini/beasts/actions/wolf_dire_pale_a2.png | attach: art_source/gemini/beasts/actions/wolf_dire_pale_a.jpeg; art_source/gemini/beasts/dire_wolf_pale.png | prefix: Create an image, 16:9. | note: the pale dire wolf's sheet A again: the same moves, in its own ivory coat -->
+
+> [the action sheet above]
+>
+> Redraw the first attached sheet **move for move, frame for frame**: the same two moves (rows 1 and 2 the bone-breaker,
+> rows 3 and 4 the shake and fling), the same poses, in the same cells. **The first attached sheet is right in its moves but
+> wrong in its colours**: its wolf is a cold blue-white with a green-grey mane. **Take every colour only from the second
+> attached sheet**, exactly as it is there: a **warm ivory, cream-yellow coat**, clearly darker than the white background
+> and never white or blue; a **dark purple-grey mane**, the lower legs and the far legs the same purple-grey; **three rust-red
+> scars** raked across the flank and one on the shoulder, pale blue eyes; a thick near-black outline all round. Laid beside
+> the second attached sheet, no one could tell the two wolves apart.
+
 <!-- paint: art_source/gemini/beasts/actions/wolf_dire_pale_b.png | attach: art_source/gemini/beasts/actions/wolf_dire_b.png; art_source/gemini/beasts/dire_wolf_pale.png | prefix: Create an image, 16:9. | note: wolf_dire_pale: the rust dire wolf's sheet B, its own look -->
 
 > [the action sheet above]
@@ -425,10 +477,10 @@ beast for the pixel art (a kindred spider's sheet would make Gemini copy its bod
 
 > The **spiderling**: a giant spider's young, **the size of a cat**, all legs: a tiny body carried high on **eight legs
 > twice too long for it**, thin and jointed, that bob and jerk like a crane fly's. Its head and front body are a small
-> fuzzy ball; behind, its abdomen is a **small round pea**, pale and soft. It is **brown and fuzzy**, softer and lighter
+> fuzzy ball; behind, its abdomen is a **big smooth pale egg**, cream and
+> buttery yellow, bigger than the rest of its body, as if it still wore the egg it hatched from. It is **brown and fuzzy**, softer and lighter
 > than a grown spider: **warm tan going to dark brown at the joints**, its hairs sticking out like thistledown. A cluster
-> of **glossy black bead eyes**, far too big for its head, gives it an eager, hungry stare. On its back, **a faint creamy
-> smudge**, the first trace of its mother's skull pattern, not yet formed. Its own marks: **a single white silk thread
+> of **glossy black bead eyes**, far too big for its head, gives it an eager, hungry stare. Its own marks: **a single white silk thread
 > trailing behind it**, as if still tied to its mother, and **specks of torn white egg-sac silk** stuck to its legs. It is
 > **not** a grown spider shrunk, not black, not glassy white, not red-striped, not the bone-white spitting spider, not a
 > tick, not a crab, never cute or cartoon-like: a small, quick, unpleasant thing.

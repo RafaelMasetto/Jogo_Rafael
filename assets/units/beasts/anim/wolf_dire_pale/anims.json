@@ -18,5 +18,9 @@
 	"death": {
 		"frames": 4,
 		"time": 0.1
+	},
+	"dread_howl": {
+		"frames": 12,
+		"time": 0.05
 	}
 }

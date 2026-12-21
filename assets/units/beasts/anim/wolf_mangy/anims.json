@@ -18,5 +18,13 @@
 	"death": {
 		"frames": 4,
 		"time": 0.1
+	},
+	"hamstring": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"harry": {
+		"frames": 12,
+		"time": 0.05
 	}
 }

@@ -18,5 +18,13 @@
 	"death": {
 		"frames": 4,
 		"time": 0.1
+	},
+	"acid_spatter": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"blinding_spit": {
+		"frames": 12,
+		"time": 0.05
 	}
 }

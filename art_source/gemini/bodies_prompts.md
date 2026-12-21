@@ -326,6 +326,11 @@ eyes and no tusks, as the orc man's second try. The sheet also came at half size
 second try** (the owner asked for it) takes his third try's lessons: her first try attached for the layout and the moves,
 the orc man's third try for the face drawn pixel by pixel and the bulk of his folk, the head raised and a fifth of her
 height, the face spelled out, a large picture asked for; and her heaviness put in measures against the two others.
+**Painted, and it holds** (`bodies/orc_female_basics_b.jpeg`, 2026-12-21; cut at 51 tall, 29 wide, 939 body pixels, the
+first try 25 and 805): broad shoulders, thick arms and thighs, red eyes and pale tusks in every row, the hit a roar with the
+jaw open. The idle barely moves. Still half size (1344x756), which cost nothing once cut. **The dwarf woman is painted too**
+(`bodies/dwarf_female_basics.jpeg`; 35 tall, 26 wide, 606 pixels, the old one 44 and 844): short, stout, bald as asked, a
+clear stride and flinch; her idle is six near copies, as the dwarf man's.
 
 <!-- paint: art_source/gemini/bodies/orc_female_basics_b.png | attach: art_source/gemini/bodies/orc_female_basics.jpeg; art_source/gemini/bodies/orc_male_basics_c.jpeg; art_source/gemini/bodies/refs/human_female.png | prefix: Create a large, high-resolution image, 16:9. | note: the orc woman, second try: heavier, her face in every frame -->
 

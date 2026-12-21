@@ -47,15 +47,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   peoples but the women's barbute (Gemini refused it once: its description is reworded), the Bellman's Kettle, the
   Houndskull, every legwear and boot of the free peoples, the orc hide jerkin on the men; `gear_layers/cut.json`). **The scale
   coat is repainted** (2026-12-21) and reads as scales on the sheet; cut small, the women's still looks a little like mail:
-  worth a look in play. **Next**: cut each new picture as the owner paints (`cut` alone skips what is cut, about a minute
+  worth a look in play. **The women's pieces are to repaint** (2026-12-21, the owner: they came out as the men's, broad
+  and boxy, sitting wrong on the women's narrower bodies): the generator now says the men's picture is for the design only,
+  each piece made for each woman (narrower shoulders, shaped over the chest, taken in at the waist, wider at the hips,
+  within her outline). The 26 women's pictures painted so far are kept in `gear_layers/first_women/` and back in the
+  queue; their old layers stay in the game until each repaint is cut. **Next**: cut each new picture as the owner paints (`cut` alone skips what is cut, about a minute
   a picture). **The ants' other figures are written** (2026-12-21, `art_source/gemini/ant_brood_prompts.md`, in the
   queue). **The red worker is in the game** (2026-12-21: its two sheets, a clean recolour of the gold ant's; sheet B came at half
-  size and the cutter now scales it to A's). **The soldier and the queen came out as the worker twice** (first tries a
-  worker with a bigger head and a bee; second tries, with the proportions spelled out, still the worker's body: the gold
-  ant's sheet attached for the pixel art made Gemini copy its body and poses). **Third tries** (the owner: make them better):
-  a **design still** of each first (one big picture, only the boar attached), judged by the owner, then the sheets attach it
-  (`ant_soldier_design`, `ant_queen_design`, then `*3_a`, `*3_b`). A lesson for every new beast: never attach a kindred
-  creature's sheet, even for the style.
+  size and the cutter now scales it to A's). **The soldier and the queen are in** (2026-12-21, third tries: a design still each first,
+  only the boar attached, then the sheets from it; the first two tries came out as the worker, the gold ant's sheet attached
+  for the pixel art made Gemini copy its body; CLAUDE.md has the lesson). The four ants stand 21, 20, 27 and 30 pixels
+  high; the 12-frame sheets get their pale fringe cleared. **The gold ants are all painted.**
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,

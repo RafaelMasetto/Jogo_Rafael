@@ -29,6 +29,9 @@ const CANVAS := Vector2i(96, 80)
 const MIN_PATCH := 20
 ## How light a pixel must be to count as the sheet's white (a white beast needs it stricter: the 5th argument).
 var white_floor := 0.88
+## The 12-frame sheets (painted 2026-12-20 on) get their pale fringe cleared after the shrink (SheetWhite.clear_fringe);
+## the older 30-frame looks are cut as they were (the snow wolf's white fur would read as fringe).
+var fringe := false
 
 
 func _init() -> void:
@@ -43,6 +46,7 @@ func _init() -> void:
 	if args.size() > 4:
 		white_floor = float(args[4])
 	var paths := String(args[0]).split(",")
+	fringe = paths.size() == 2
 	var cell := Vector2i.ZERO
 	var frames := {}
 	var first: Image
@@ -129,6 +133,8 @@ func _cut(path: String, rows: int, size: Vector2i = Vector2i.ZERO) -> Dictionary
 func _place(frame: Image, scale: float, cell: Vector2i) -> Image:
 	var used := frame.get_used_rect()
 	var part := SheetWhite.shrink(frame, scale)
+	if fringe:
+		SheetWhite.clear_fringe(part)
 	var out := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
 	# Its middle where its middle was in the cell, the cell's middle at the canvas's.
 	var mid := (used.position.x + used.size.x / 2.0 - cell.x / 2.0) * scale + CANVAS.x / 2.0

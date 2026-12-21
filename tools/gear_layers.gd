@@ -217,7 +217,19 @@ func _prompts() -> void:
 			text.append("")
 			var body := "[the %s above]\n\nThe thing to add: **the %s**. %s" % [STYLE_NAME[sheet], name.to_lower() if not name.begins_with("The ") else name.substr(4), all[id]]
 			if lead != "":
-				body += "\n\nIt is exactly the piece the figures wear in the third attached picture, painted before this one: the same design, the same colours, the same marks and wear; only fitted to these bodies."
+				# The owner, 2026-12-21: the women's pieces came out as the men's, broad and boxy, sitting wrong on the women's
+				# narrower bodies ("it looks extremely weird"): the men's picture is for the design only, never its shape.
+				body += ("\n\nThe third attached picture is the same piece painted on the men, before this one: take from it **only its " +
+					"design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it " +
+					"reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece " +
+					"is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its " +
+					"shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her " +
+					"chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the " +
+					"waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. " +
+					"Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for " +
+					"the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her " +
+					"body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc " +
+					"strong, the goblin small): fit each one.")
 			text.append(_quote(body))
 			text.append("")
 			pictures += 1

@@ -58,6 +58,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   only the boar attached, then the sheets from it; the first two tries came out as the worker, the gold ant's sheet attached
   for the pixel art made Gemini copy its body; CLAUDE.md has the lesson). The four ants stand 21, 20, 27 and 30 pixels
   high; the 12-frame sheets get their pale fringe cleared. **The gold ants are all painted.**
+- **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are written** (25 sheets, in the
+  queue, `beast_actions_prompts.md`); **the code (37b) waits** for the other session's step 35 work to be committed, as it
+  touches the same files (`battle.gd`, `battle_unit.gd`, `game_data.gd`).
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -3966,3 +3969,15 @@ enemies, weapons and armor), and an interface of our own (the current one is too
 36. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog; was step 35, moved after
     the armor by weight on 2026-12-20): a fighter standing still by trees seen only from nearer; a band that ambushes the
     company starting unseen in cover; a camp caught asleep. A design to settle with the owner first.
+37. **The monsters' own actions animated** (the owner, 2026-12-21: "monsters have specific actions of their own. We need
+    to give each monster their own animations for such actions"). Today every beast plays its plain bite, gore or spit for
+    all its actions. The battle already plays an action's own clip (its `motion`) when the figure has one.
+    - **37a. The prompts** are written (`art_source/gemini/beast_actions_prompts.md`, in the queue): 25 sheets of 12-frame
+      clips: the wolves' hamstring and drag down, the spiders' web, the spitting spider's blinding spit, the boars' bowl over
+      and charge, the ant soldier's and queen's lock jaws; one full prompt per kind, the other looks as variations.
+    - **37b. The code** (to do once the other session's step 35 work is committed, the same files): each action's `motion`
+      (`hamstring`, `drag_down`, `web`, `blinding_spit`, `bowl_over`, `lock_jaws`); the boars' `charge` played for the first
+      blow after a run (Headlong charge); `play_shot` taking the motion (the blinding spit); `tools/cut_beast_sheet.gd` cutting
+      an action sheet (6 by 4 or 6 by 2) at the look's own scale, set where its still stands; `import_beast_animations.gd`
+      baking the extra clips; tests.
+    - **37c. Cut each sheet** as the owner paints it, and a look in play.

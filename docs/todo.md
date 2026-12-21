@@ -150,9 +150,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   Room and soft edges, the yes-or-no skills as a chance, the Load on the Company screen and in the tooltips. **Worth a look
   in play**: how the soft edges feel (a mail kit keeps some Light and Heavy skills), and whether strong fighters get too
   much room. **35b** (2026-12-21): the edges moved to 21 and 36, Rhythm made a Light skill and the Light and Medium trees
-  buffed (late runs: heavy 10 of 12, medium 7, light 5). **Open, the owner to choose**: price armor by what it gives, as
-  Battle Brothers does (ours prices by grade, so heavy is the cheapest armor per point; `docs/armor_research_battle_brothers.md`,
-  *Prices*), and whether a heavy Load should cost something (`docs/armor_by_weight.md`, *35b*). **Step 36** (hiding and surprise, was 35) waits for its own
+  buffed (late runs: heavy 10 of 12, medium 7, light 5). **35c is done** (2026-12-21): armor priced by what it gives, heavy body
+  armor sold only in cities and castles. **Worth a look in play**: whether a company can still arm itself at a fair pace.
+  **Open, the owner to choose**: whether a heavy Load should cost something in a fight (`docs/armor_by_weight.md`, *35b*). **Step 36** (hiding and surprise, was 35) waits for its own
   design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
@@ -456,6 +456,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 35c: armor priced by what it gives** (2026-12-21, no new save version; the owner's pick after the Battle Brothers
+  price research, `docs/armor_research_battle_brothers.md`, *Prices*). The grades stay (loot, warbands, markets), but no
+  longer set the price of body armor, helmets, gloves, leg armor and boots: a piece's worth goes by its points, each
+  dearer on a heavier piece, and by how little it tires. Body armor, light / medium / heavy: Common 40 / 100 / 240, Quality
+  90 / 190 / 420, Professional 190 / 330 / 720, Masterwork 330 / 540 / 1150 (before: 40 / 75 / 85 up to 520 / 540 / 750). Gloves,
+  boots and leg armor cost far less, a great helm more than a barbute; the peoples' own pieces by the same rule. A whole
+  heavy kit is worth about what it was, a light one less, so loot brings no more gold. **Heavy body armor is sold only in cities and
+  castles** (`Town.HEAVY_ARMOR_KINDS`). The tooltips say both. Tests (`factions_test`): light < medium < heavy at each grade,
+  in price and a point; each path climbing; the four kinds of market; the tooltips.
 - **Step 35b (part): the Light and Medium armor trees buffed, Rhythm a skill** (2026-12-21, no new save version: a saved
   Not yet touched loads as Rhythm, `GameData.RENAMED_SKILLS`). The owner: the light and medium edge must come from their
   skills, not from free gifts of the Load. **Rhythm** is the Light tree's tier 2 in Not yet touched's place (up to 5
@@ -4003,8 +4012,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       Heavy from 36; late, heavy 11 of 12, medium 5, light 3; mid 12, 12, 11. **The Light and Medium trees buffed**
       (2026-12-21, the owner: no free gifts of the Load, their edge from their skills): Rhythm a Light skill in Not yet
       touched's place (up to 5 beats), bigger numbers, A step aside's opening, Quick reflexes' first strike; late, heavy 10
-      of 12, medium 7, light 5; mid 12, 12, 11. Open: whether armor should be priced by what it gives (the owner's question;
-      `docs/armor_research_battle_brothers.md`, *Prices*), a cost for a heavy Load.
+      of 12, medium 7, light 5; mid 12, 12, 11. Open: a cost for a heavy Load.
+    - ~~**35c.** Armor priced by what it gives, heavy body armor sold in cities and castles only~~ Done (see *Done*).
 36. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog; was step 35, moved after
     the armor by weight on 2026-12-20): a fighter standing still by trees seen only from nearer; a band that ambushes the
     company starting unseen in cover; a camp caught asleep. A design to settle with the owner first.

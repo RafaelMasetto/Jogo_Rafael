@@ -245,8 +245,11 @@ static func price_tip(town: Town, id: String, buying: bool, lost := 0) -> String
 		if markup > 1.0:  # the owner's price pass: gear is dear to buy, loot is the way to arm a company
 			var grade := GameData.item_grade(id)
 			var what := Loc.t("%s gear") % GameData.grade_name(grade) if grade != "" else Loc.t("gear")
-			return Loc.t("Worth %d gold; the market asks %s times that for %s (looting is how a company arms itself cheaply), and your standing in %s divides it by %.2f.") \
+			var text_buy := Loc.t("Worth %d gold; the market asks %s times that for %s (looting is how a company arms itself cheaply), and your standing in %s divides it by %.2f.") \
 				% [worth, String.num(markup, 1), what, town.display_name, f]
+			if GameData.priced_by_armor(id):  # step 35c
+				text_buy += " " + Loc.t("Armor is worth what it gives: its points (%d), each dearer on a heavier piece, and more if it tires little.") % int(GameData.item(id)["armor"])
+			return text_buy
 		return Loc.t("Worth %d gold; your standing in %s divides it by %.2f.") % [worth, town.display_name, f]
 	var text := Loc.t("The market pays half its worth (%d of %d), times %.2f for your standing in %s.") % [GameData.sell_price(id), worth, f, town.display_name]
 	if lost > 0:

@@ -2491,7 +2491,7 @@ func _test_armor_wears() -> void:
 	Game.stash_add("chainmail")
 	Game.stash_add("chainmail", 5)
 	_check([0, 1, 2].map(func(i): return Game.stash_entry_wear(i)) == [0, 5, 10], "a whole copy first, then the least worn")
-	_check(Game.smith_cost() == roundi(280 * Game.SMITH_SHARE * 15 / 84.0), "the smith asks by the points lost (%d)" % Game.smith_cost())
+	_check(Game.smith_cost() == roundi(int(GameData.item("chainmail")["price"]) * Game.SMITH_SHARE * 15 / 84.0), "the smith asks by the points lost (%d)" % Game.smith_cost())
 	_check(Game.take_stash_wear(2) == 10, "a copy taken out takes its wear")
 	Game.stash.remove_at(2)
 	Game.stash.remove_at(1)

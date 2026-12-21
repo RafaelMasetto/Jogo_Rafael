@@ -486,14 +486,20 @@ or just open `project.godot` in an installed Godot 4.7.
   to arm a company** (stronger enemies for stronger gear), or selling loot and doing contracts until a piece can be bought:
   a Common sword costs 240 and resells for 40, a starting company's 350 gold buys one. The Buy button's tooltip says why. Weapons, armor and shields are stocked by their grade (`Town.MARKET_GRADES`,
   below; armor since step 33e): villages sell Common ones only, towns Common to Professional, cities and castles favour
-  Quality and Professional; accessories now and then in towns, cities and castles.
+  Quality and Professional; accessories now and then in towns, cities and castles. **Heavy body armor is sold only in cities
+  and castles** (step 35c, `Town.HEAVY_ARMOR_KINDS`), at any grade; its tooltip says so.
+- **Armor is priced by what it gives** (step 35c, the owner, 2026-12-21): body armor, helmets, gloves, leg armor and boots
+  have no price band by grade (weapons, shields and accessories keep theirs, below). Their worth goes by the points they
+  hold, each dearer on a heavier piece, and by how little they tire; so at each grade light body armor costs less than
+  medium, and medium than heavy (Quality: 90, 190 and 420), and gloves and boots cost far less than before. The smith asks a share
+  of the worth, so heavy armor costs more to mend too. The Buy button's tooltip says where the worth comes from.
 - **Weapon grades** (step 33a, `GameData.GRADES`): every weapon has one of five grades, **Common, Quality,
   Professional, Masterwork, Named**, each a clear step up. A weapon people make sits on a **path** (`GameData.WEAPON_PATHS`,
   one hand and two hands for each type; thrown weapons three grades), at its grade; the peoples' own weapons take theirs
   from their place on their own ladder (Common to Masterwork); the named pieces are Named. The summary names the grade
   ("sword (Professional)"), and the tooltip says which of the five it is, where it is sold and the next weapon up its
   path. Prices sit in bands: Common up to 90, Quality 110 to 200, Professional 250 to 400, Masterwork 450 to 750, Named
-  1100 and up. Every path is full since 33c; armor, shields and accessories have theirs since 33e (*Armor, shields and
+  1100 and up. Every path is full since 33c; shields and accessories have theirs since 33e, armor its path but no band (step 35c) (*Armor, shields and
   accessories on paths*, below).
 - **Supplies** (step 30a, `Supplies`, `docs/supplies.md`): the company carries **food**, **tools** and **medicine**,
   counted in units (a unit of food feeds one person for a day), as things in the stash: a sack of grain (30 food,
@@ -551,14 +557,14 @@ or just open `project.godot` in an installed Godot 4.7.
 
 | Path | Common | Quality | Professional | Masterwork | Named |
 |---|---|---|---|---|---|
-| Light body armor | Padded gambeson (18, fatigue 2; 40) | Leather cuirass (36, fatigue 6; 120) | Boiled leather jack (54, fatigue 7; 320) | Duellist's brigandine (72, fatigue 8; 520) | The Red Jack (90, fatigue 7; 1200) |
-| Medium body armor | Ring jerkin (42, fatigue 8; 75) | Scale coat (60, fatigue 9; 160) | Chainmail (84, fatigue 12; 280) | Riveted mail (108, fatigue 13; 540) | The Gilded Hauberk (132, fatigue 11; 1300) |
-| Heavy body armor | Old breastplate (90, fatigue 18; 85) | Coat of plates (120, fatigue 20; 200) | Plate cuirass (165, fatigue 24; 400) | Knight's plate (210, fatigue 28; 750) | The Iron Saint (246, fatigue 26; 1500) |
-| Open helmet | Iron helmet (24, fatigue 3; 80) | Kettle hat (33, fatigue 4; 150) | Sallet (42, fatigue 5; 280) | Barbute (52, fatigue 6; 500) | The Bellman's Kettle (62, fatigue 5; 1100) |
-| Closed helmet (-10 to hit with shots and throws, -5 Masterwork and Named) | Spangenhelm (33, fatigue 5; 85) | Closed helmet (45, fatigue 6; 190) | Bascinet (56, fatigue 7; 320) | Great helm (66, fatigue 9; 460) | The Houndskull (78, fatigue 8; 1200) |
-| Hands (gloves, step 33e) | Leather gloves (9, fatigue 1; 45) | Riveted gloves (13, fatigue 2; 130) | Mail mittens (17, fatigue 3; 280) | Plate gauntlets (22, fatigue 4; 480) | The Saint's Hands (28, fatigue 3; 1100) |
-| Legs | Leather leggings (15, fatigue 2; 70) | Splinted leggings (22, fatigue 5; 150) | Mail chausses (30, fatigue 8; 260) | Plate greaves (48, fatigue 12; 480) | The Marcher's Greaves (58, fatigue 11; 1100) |
-| Feet | Hobnailed boots (12, fatigue 3; 60) | Iron-toed boots (16, fatigue 4; 130) | Splinted boots (20, fatigue 5; 270) | Sabatons (26, fatigue 6; 450) | The Long Road (32, fatigue 5; 1100) |
+| Light body armor | Padded gambeson (18, fatigue 2; 40) | Leather cuirass (36, fatigue 6; 90) | Boiled leather jack (54, fatigue 7; 190) | Duellist's brigandine (72, fatigue 8; 330) | The Red Jack (90, fatigue 7; 1100) |
+| Medium body armor | Ring jerkin (42, fatigue 8; 100) | Scale coat (60, fatigue 9; 190) | Chainmail (84, fatigue 12; 330) | Riveted mail (108, fatigue 13; 540) | The Gilded Hauberk (132, fatigue 11; 1400) |
+| Heavy body armor | Old breastplate (90, fatigue 18; 240) | Coat of plates (120, fatigue 20; 420) | Plate cuirass (165, fatigue 24; 720) | Knight's plate (210, fatigue 28; 1150) | The Iron Saint (246, fatigue 26; 2400) |
+| Open helmet | Iron helmet (24, fatigue 3; 70) | Kettle hat (33, fatigue 4; 130) | Sallet (42, fatigue 5; 230) | Barbute (52, fatigue 6; 380) | The Bellman's Kettle (62, fatigue 5; 1100) |
+| Closed helmet (-10 to hit with shots and throws, -5 Masterwork and Named) | Spangenhelm (33, fatigue 5; 90) | Closed helmet (45, fatigue 6; 190) | Bascinet (56, fatigue 7; 330) | Great helm (66, fatigue 9; 560) | The Houndskull (78, fatigue 8; 1300) |
+| Hands (gloves, step 33e) | Leather gloves (9, fatigue 1; 30) | Riveted gloves (13, fatigue 2; 65) | Mail mittens (17, fatigue 3; 120) | Plate gauntlets (22, fatigue 4; 210) | The Saint's Hands (28, fatigue 3; 1100) |
+| Legs | Leather leggings (15, fatigue 2; 45) | Splinted leggings (22, fatigue 5; 90) | Mail chausses (30, fatigue 8; 170) | Plate greaves (48, fatigue 12; 360) | The Marcher's Greaves (58, fatigue 11; 1100) |
+| Feet | Hobnailed boots (12, fatigue 3; 35) | Iron-toed boots (16, fatigue 4; 65) | Splinted boots (20, fatigue 5; 110) | Sabatons (26, fatigue 6; 190) | The Long Road (32, fatigue 5; 1100) |
 | Buckler (Shield bash, no wall) | Buckler (+5 / +5, fatigue 3; 50) | Steel buckler (+7 / +6, fatigue 3; 140) | Spiked buckler (+9 / +7, fatigue 4; 290) | Duellist's buckler (+11 / +9, fatigue 4; 520) | The Master's Buckler (+13 / +11, fatigue 3; 1100) |
 | Round shield | Wooden shield (+10 / +10, fatigue 6; 60) | Iron-rimmed shield (+12 / +13, fatigue 8; 140) | Reinforced shield (+15 / +20, fatigue 12; 250) | Bossed war shield (+18 / +23, fatigue 12; 520) | The Sea-King's Board (+20 / +26, fatigue 11; 1150) |
 | Heater | Board heater (+11 / +11, fatigue 6; 70) | Painted heater (+14 / +14, fatigue 7; 170) | Heater shield (+17 / +18, fatigue 9; 400) | Knight's heater (+20 / +21, fatigue 9; 560) | The Last Blazon (+23 / +24, fatigue 8; 1200) |
@@ -666,7 +672,7 @@ rule). They mend like armor (3 points of mending a day on the road, 8 in camp, t
 on what wears it, loot comes worn and a worn one sells for less (`GameData.item_points`, `Combatant.wear_gear`).
 
 **Armor, shields and accessories on paths** (step 33e, `GameData.ARMOR_PATHS`, `docs/armor_paths.md`): the weapons' five
-grades and price bands for everything worn, a path for each kind, each grade a clear step up (more armor, defense or
+grades for everything worn (and price bands for shields and accessories; armor has none since step 35c), a path for each kind, each grade a clear step up (more armor, defense or
 bonus). Body armor by weight: the next grade of a weight always beats the one below, and the **heavy path costs more
 fatigue** (the owner: it keeps its armor and is more tiring to wear). **Closed helmets** (`"closed"`) give more armor but
 cost their wearer **-10 to hit with every shot and throw** (-5 for a Masterwork or Named one: a better visor;
@@ -684,14 +690,14 @@ shows on the figure only once its PixelLab layer is made. Each piece is in the t
 
 | Path | Common | Quality | Professional | Masterwork | Named |
 |---|---|---|---|---|---|
-| Light body armor | Padded gambeson (18, fatigue 2; 40) | Leather cuirass (36, fatigue 6; 120) | Boiled leather jack (54, fatigue 7; 320) | *to make (33f)* | *to make (33f)* |
-| Medium body armor | *to make (33f)* | Scale coat (60, fatigue 9; 160) | Chainmail (84, fatigue 12; 280) | Riveted mail (108, fatigue 13; 540) | The Gilded Hauberk (132, fatigue 11; 1300) |
-| Heavy body armor | *to make (33f)* | Coat of plates (120, fatigue 20; 200) | Plate cuirass (165, fatigue 24; 400) | Knight's plate (210, fatigue 28; 750) | The Iron Saint (246, fatigue 26; 1500) |
-| Open helmet | Iron helmet (24, fatigue 3; 80) | Kettle hat (33, fatigue 4; 150) | *to make (33f)* | *to make (33f)* | *to make (33f)* |
-| Closed helmet (-10 to hit with shots and throws, -5 Masterwork and Named) | *to make (33f)* | Closed helmet (45, fatigue 6; 190) | *to make (33f)* | Great helm (66, fatigue 9; 460) | *to make (33f)* |
-| Hands (gloves, step 33e) | Leather gloves (9, fatigue 1; 45) | Riveted gloves (13, fatigue 2; 130) | Mail mittens (17, fatigue 3; 280) | Plate gauntlets (22, fatigue 4; 480) | The Saint's Hands (28, fatigue 3; 1100) |
-| Legs | Leather leggings (15, fatigue 2; 70) | *to make (33f)* | Mail chausses (30, fatigue 8; 260) | Plate greaves (48, fatigue 12; 480) | *to make (33f)* |
-| Feet | Hobnailed boots (12, fatigue 3; 60) | *to make (33f)* | *to make (33f)* | Sabatons (26, fatigue 6; 450) | *to make (33f)* |
+| Light body armor | Padded gambeson (18, fatigue 2; 40) | Leather cuirass (36, fatigue 6; 90) | Boiled leather jack (54, fatigue 7; 190) | *to make (33f)* | *to make (33f)* |
+| Medium body armor | *to make (33f)* | Scale coat (60, fatigue 9; 190) | Chainmail (84, fatigue 12; 330) | Riveted mail (108, fatigue 13; 540) | The Gilded Hauberk (132, fatigue 11; 1400) |
+| Heavy body armor | *to make (33f)* | Coat of plates (120, fatigue 20; 420) | Plate cuirass (165, fatigue 24; 720) | Knight's plate (210, fatigue 28; 1150) | The Iron Saint (246, fatigue 26; 2400) |
+| Open helmet | Iron helmet (24, fatigue 3; 70) | Kettle hat (33, fatigue 4; 130) | *to make (33f)* | *to make (33f)* | *to make (33f)* |
+| Closed helmet (-10 to hit with shots and throws, -5 Masterwork and Named) | *to make (33f)* | Closed helmet (45, fatigue 6; 190) | *to make (33f)* | Great helm (66, fatigue 9; 560) | *to make (33f)* |
+| Hands (gloves, step 33e) | Leather gloves (9, fatigue 1; 30) | Riveted gloves (13, fatigue 2; 65) | Mail mittens (17, fatigue 3; 120) | Plate gauntlets (22, fatigue 4; 210) | The Saint's Hands (28, fatigue 3; 1100) |
+| Legs | Leather leggings (15, fatigue 2; 45) | *to make (33f)* | Mail chausses (30, fatigue 8; 170) | Plate greaves (48, fatigue 12; 360) | *to make (33f)* |
+| Feet | Hobnailed boots (12, fatigue 3; 35) | *to make (33f)* | *to make (33f)* | Sabatons (26, fatigue 6; 190) | *to make (33f)* |
 | Buckler (Shield bash, no wall) | Buckler (+5 / +5, fatigue 3; 50) | *to make (33f)* | *to make (33f)* | *to make (33f)* | *to make (33f)* |
 | Round shield | Wooden shield (+10 / +10, fatigue 6; 60) | *to make (33f)* | Reinforced shield (+15 / +20, fatigue 12; 250) | *to make (33f)* | *to make (33f)* |
 | Heater | *to make (33f)* | *to make (33f)* | Heater shield (+17 / +18, fatigue 9; 400) | *to make (33f)* | *to make (33f)* |

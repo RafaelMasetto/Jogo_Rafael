@@ -13,6 +13,9 @@ new pieces. Drafted 2026-12-19 from the game as it is. **Nothing is built until 
    of its own (step 34 of the todo). Until then a closed helmet costs ranged accuracy only.
 4. **All the new pieces are made** in 33f.
 
+**Since step 35c (2026-12-21) what is worn for its armor is priced by what it gives, not by these bands** (README, *Market*);
+shields and accessories keep them. As settled in 33e:
+
 The prices follow the weapons' bands (33a): Common up to 90, Quality 110 to 200, Professional 250 to 400, Masterwork 450 to
 750, Named 1100 and up. "New" is a piece to make in 33f; its name is a suggestion. Numbers are armor points (already ×3,
 33b-1) or, for shields, Defense / ranged Defense.

@@ -15403,3 +15403,13 @@ msgstr "Duas vezes por batalha, um golpe que romperia a armadura que atinge (cab
 msgid "Rhythm: a skill of the Light armor branch (tier 2). Every attack that misses them adds a beat, up to 5; each beat is +3 to both Defenses, times how much of the Light band their Load is in. An attack that lands on them ends it. The longer they go untouched, the harder they are to touch."
 msgstr "Ritmo: uma habilidade do ramo de armadura leve (estágio 2). Cada ataque que erra soma uma batida, até 5; cada batida dá +3 nas duas Defesas, vezes o quanto da faixa leve a sua Carga ocupa. Um ataque que acerta acaba com ele. Quanto mais tempo ficam sem ser tocados, mais difíceis de tocar."
 
+#: step 35c (armor priced by what it gives)
+msgid "Heavy body armor: sold only in the markets of cities and castles."
+msgstr "Armadura de corpo pesada: vendida só nos mercados de cidades e castelos."
+
+msgid "Masterwork: sold only in cities and castles, from Hard times on, and worn by the deadly and legendary warbands."
+msgstr "Obra-prima: vendida só em cidades e castelos a partir dos Tempos difíceis, e usada pelos bandos mortais e lendários."
+
+msgid "Armor is worth what it gives: its points (%d), each dearer on a heavier piece, and more if it tires little."
+msgstr "Uma armadura vale o que dá: seus pontos (%d), cada um mais caro numa peça mais pesada, e mais se cansa pouco."
+

@@ -493,7 +493,7 @@ func _test_late_gear() -> void:
 	var late: Array = (GameData.WEAPONS.keys() + GameData.ARMORS.keys()).filter(func(id): return GameData.is_late(id) and GameData.item(id).get("faction", "") == "")
 	_check(late.size() >= 18, "the late game has its gear (%d pieces)" % late.size())
 	for id in late:
-		_check(int(GameData.item(id)["price"]) >= 250, "%s is dear (%d)" % [id, int(GameData.item(id)["price"])])
+		_check(int(GameData.item(id)["price"]) >= (190 if GameData.priced_by_armor(id) else 250), "%s is dear (%d)" % [id, int(GameData.item(id)["price"])])
 		_check(PixelArt.item_texture(id) != null, "%s has an icon" % id)
 		_check(GameData.item_details(id).contains("Masterwork"), "%s says where it is found" % id)
 		_check(not GameData.is_loot_only(id) and not GameData.is_basic(id), "%s can be bought" % id)
@@ -580,11 +580,35 @@ func _test_armor_grades() -> void:
 			_check(GameData.is_late(id) == (grade == "masterwork"), "%s: Masterwork, and only it, is the late game's" % id)
 			_check(GameData.is_unique(id) == (grade == "named"), "%s: Named, and only it, is one of a kind" % id)
 			var price := int(GameData.item(id)["price"])
-			_check(price >= int(bands[grade][0]) and price <= int(bands[grade][1]), "%s costs %d, in the %s band" % [id, price, grade])
+			if GameData.priced_by_armor(id):  # step 35c: by what it gives, no band but the Named's
+				_check(last == "" or price > int(GameData.item(last)["price"]), "%s costs more than %s" % [id, last])
+				_check(grade != "named" or price >= 1100, "%s, a Named piece, is dear" % id)
+			else:
+				_check(price >= int(bands[grade][0]) and price <= int(bands[grade][1]), "%s costs %d, in the %s band" % [id, price, grade])
 			_check(PixelArt.item_texture(id) != null, "%s has an icon" % id)
 			if last != "":
 				_check(int(worth.call(id)) > int(worth.call(last)), "%s: %s holds more than %s" % [path, id, last])
 			last = id
+	# Step 35c, priced by what it gives: at each grade light < medium < heavy, and each point dearer the heavier it is.
+	var per := func(id: String) -> float:
+		return float(GameData.item(id)["price"]) / float(GameData.item(id)["armor"])
+	for i in 4:
+		var row: Array = ["light_armor", "medium_armor", "heavy_armor"].map(func(p): return str(GameData.ARMOR_PATHS[p][i]))
+		for k in [1, 2]:
+			_check(int(GameData.item(row[k])["price"]) > int(GameData.item(row[k - 1])["price"]) and per.call(row[k]) > per.call(row[k - 1]),
+				"%s costs more than %s, and more a point" % [row[k], row[k - 1]])
+	_check(GameData.item_details("coat_of_plates").contains("only in the markets of cities and castles") and GameData.item_details("full_plate").contains("only in cities and castles, from")
+		and not GameData.item_details("chainmail").contains("Heavy body armor"), "heavy body armor says where it is sold")
+	for kind in Town.KINDS:
+		var place := Town.new()
+		place.kind = kind
+		var heavy_seen := false
+		for day in 60:
+			place.refresh_market(_rng, day, 2)
+			heavy_seen = heavy_seen or place.market.any(func(id): return GameData.is_heavy_body(str(id)))
+		_check(heavy_seen == Town.HEAVY_ARMOR_KINDS.has(kind), "heavy body armor in a %s's market: %s" % [kind, heavy_seen])
+	_check(MarketView.price_tip(Town.new(), "chainmail", true).contains("its points (84)") and not MarketView.price_tip(Town.new(), "sword", true).contains("its points"),
+		"the price's tooltip says an armor's worth goes by its points")
 	# Every piece people make is on a path, but the clothes (the tunic, the hood, the basic pair) and the quivers.
 	for id in GameData.ARMORS:
 		if GameData.is_basic(id) or id in ["tunic", "hood"] or GameData.item_slot(id) == "usable":

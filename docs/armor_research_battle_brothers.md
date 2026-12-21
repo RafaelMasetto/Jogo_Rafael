@@ -190,7 +190,10 @@ and player reports, less sure):
 - **The helmets, legs, feet and hands** already price closer to Battle Brothers within their path (gloves 5 to 22 a point),
   but between paths the same: a great helm (66) costs less than a barbute (52).
 
-**The question**: price by grade, as now, or by what the piece gives?
+**Answered** (the owner, 2026-12-21): by what the piece gives, the grades kept (step 35c; the table above is from before it).
+Gold per point of body armor now, light / medium / heavy: Common 2.2 / 2.4 / 2.7, Quality 2.5 / 3.2 / 3.5, Professional 3.5 / 3.9 / 4.4,
+Masterwork 4.6 / 5.0 / 5.5; Named pieces stay dear for being Named. Ours climbs more gently than Battle Brothers' (1.3 to 28),
+as the markup of 3 to 4 already makes the market dear. Heavy body armor is sold only in cities and castles.
 
 - In-Depth Perks Guide (Of Flesh and Faith Updated), Steam: https://steamcommunity.com/sharedfiles/filedetails/?id=2001196860
 - Battle Brothers wiki snippets (via search; the pages themselves refuse automated reads): https://battlebrothers.fandom.com/wiki/Perks, https://battlebrothers.fandom.com/wiki/Attributes

@@ -1242,23 +1242,26 @@ const WEAPONS := {
 ## Combatant.max_fatigue); weapons have one too; accessories never do. It no longer lowers Initiative.
 ## "look" is the helmet's appearance (see PixelArt.unit_texture).
 ## Body armor "type": "light", "medium" (step 20a-3) or "heavy", for the skill tree (no body armor counts as light).
+## "price" of what is worn for its armor (step 35c, the owner, 2026-12-21: "price by what it gives"): by the points it holds
+## and how light it is for them, each point dearer on a heavier piece, whatever the slot; the grade is no price band here (it
+## still is for weapons, shields and accessories). So at each grade light costs less than medium, and medium than heavy.
 const ARMORS := {
 	"tunic": {"slot": "chest", "name": "Thick tunic", "type": "light", "armor": 9, "fatigue": 0, "price": 15},  # step 20a-3: simple clothing
 	"gambeson": {"slot": "chest", "name": "Padded gambeson", "type": "light", "armor": 18, "fatigue": 2, "price": 40},
-	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 36, "fatigue": 6, "price": 120},
-	"scale_coat": {"slot": "chest", "name": "Scale coat", "type": "medium", "armor": 60, "fatigue": 9, "price": 160},  # step 20a-3
-	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "medium", "armor": 84, "fatigue": 12, "price": 280},
-	"coat_of_plates": {"slot": "chest", "name": "Coat of plates", "type": "heavy", "armor": 120, "fatigue": 20, "price": 200},  # step 20a-3 (33e: fatigue 16 -> 20)
-	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 165, "fatigue": 24, "price": 400},
+	"leather_armor": {"slot": "chest", "name": "Leather cuirass", "type": "light", "armor": 36, "fatigue": 6, "price": 90},
+	"scale_coat": {"slot": "chest", "name": "Scale coat", "type": "medium", "armor": 60, "fatigue": 9, "price": 190},  # step 20a-3
+	"chainmail": {"slot": "chest", "name": "Chainmail", "type": "medium", "armor": 84, "fatigue": 12, "price": 330},
+	"coat_of_plates": {"slot": "chest", "name": "Coat of plates", "type": "heavy", "armor": 120, "fatigue": 20, "price": 420},  # step 20a-3 (33e: fatigue 16 -> 20)
+	"plate_armor": {"slot": "chest", "name": "Plate cuirass", "type": "heavy", "armor": 165, "fatigue": 24, "price": 720},
 	# Step 23b: the late game's body armor ("late": see the masterwork weapons). Step 33e: the boiled jack is Professional,
 	# no longer late; the heavy path costs more fatigue (the owner).
-	"boiled_jack": {"slot": "chest", "name": "Boiled leather jack", "type": "light", "armor": 54, "fatigue": 7, "price": 320},
+	"boiled_jack": {"slot": "chest", "name": "Boiled leather jack", "type": "light", "armor": 54, "fatigue": 7, "price": 190},
 	"riveted_mail": {"slot": "chest", "name": "Riveted mail", "type": "medium", "armor": 108, "fatigue": 13, "price": 540, "late": true},
-	"full_plate": {"slot": "chest", "name": "Knight's plate", "type": "heavy", "armor": 210, "fatigue": 28, "price": 750, "late": true},
+	"full_plate": {"slot": "chest", "name": "Knight's plate", "type": "heavy", "armor": 210, "fatigue": 28, "price": 1150, "late": true},
 	"hood": {"slot": "head", "name": "Hood", "armor": 6, "fatigue": 0, "price": 10, "look": "hood"},
-	"kettle_hat": {"slot": "head", "name": "Kettle hat", "armor": 33, "fatigue": 4, "price": 150, "look": "helmet"},  # step 23b
-	"great_helm": {"slot": "head", "name": "Great helm", "armor": 66, "fatigue": 9, "price": 460, "look": "great_helm", "closed": true, "late": true},  # step 23b
-	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 24, "fatigue": 3, "price": 80, "look": "helmet"},
+	"kettle_hat": {"slot": "head", "name": "Kettle hat", "armor": 33, "fatigue": 4, "price": 130, "look": "helmet"},  # step 23b
+	"great_helm": {"slot": "head", "name": "Great helm", "armor": 66, "fatigue": 9, "price": 560, "look": "great_helm", "closed": true, "late": true},  # step 23b
+	"helmet": {"slot": "head", "name": "Iron helmet", "armor": 24, "fatigue": 3, "price": 70, "look": "helmet"},
 	"closed_helmet": {"slot": "head", "name": "Closed helmet", "armor": 45, "fatigue": 6, "price": 190, "look": "closed_helmet", "closed": true},
 	# Shields: add "defense" to Defense and "ranged_defense" to Ranged Def.
 	# Only with a one-handed weapon (see "two_handed" on the weapons).
@@ -1271,21 +1274,21 @@ const ARMORS := {
 	# Step 23b: a heater (a knight's: lighter and as good) and a tower shield (a wall to hide behind, heavy).
 	"heater_shield": {"slot": "left_hand", "picture": "heater_shield", "name": "Heater shield", "armor": 0, "durability": 60, "defense": 17, "ranged_defense": 18, "fatigue": 9, "price": 400, "look": "heater"},  # step 33e: Professional, no longer late
 	# Step 23f: each faction's own armor, helmets and shields, four grades (see the faction weapons). Loot only.
-	"orc_hide_jerkin": {"slot": "chest", "art_as": "leather_armor", "name": "Hide jerkin", "type": "light", "armor": 30, "fatigue": 4, "price": 60, "loot_only": true, "faction": "orc",
+	"orc_hide_jerkin": {"slot": "chest", "art_as": "leather_armor", "name": "Hide jerkin", "type": "light", "armor": 30, "fatigue": 4, "price": 75, "loot_only": true, "faction": "orc",
 		"desc": "Thick boar hide sewn with bone plates."},
-	"orc_scrap_mail": {"slot": "chest", "art_as": "chainmail", "name": "Scrap mail", "type": "medium", "armor": 72, "fatigue": 11, "price": 180, "loot_only": true, "faction": "orc",
+	"orc_scrap_mail": {"slot": "chest", "art_as": "chainmail", "name": "Scrap mail", "type": "medium", "armor": 72, "fatigue": 11, "price": 240, "loot_only": true, "faction": "orc",
 		"desc": "Rings, links and nails of every size, hammered into a shirt."},
-	"orc_pot_plates": {"slot": "chest", "art_as": "coat_of_plates", "name": "Pot-iron plates", "type": "heavy", "armor": 144, "fatigue": 20, "price": 400, "loot_only": true, "faction": "orc",
+	"orc_pot_plates": {"slot": "chest", "art_as": "coat_of_plates", "name": "Pot-iron plates", "type": "heavy", "armor": 144, "fatigue": 20, "price": 550, "loot_only": true, "faction": "orc",
 		"desc": "Iron plates hammered from a whole village's pots, riveted to hide."},
-	"orc_black_warplate": {"slot": "chest", "art_as": "full_plate", "name": "Black warplate", "type": "heavy", "armor": 192, "fatigue": 25, "price": 820, "loot_only": true, "faction": "orc", "late": true,
+	"orc_black_warplate": {"slot": "chest", "art_as": "full_plate", "name": "Black warplate", "type": "heavy", "armor": 192, "fatigue": 25, "price": 1000, "loot_only": true, "faction": "orc", "late": true,
 		"desc": "Plates of blackened orc steel as thick as a thumb, spiked at the shoulders."},
 	"orc_bone_cap": {"slot": "head", "name": "Bone cap", "armor": 12, "fatigue": 1, "price": 25, "look": "helmet", "loot_only": true, "faction": "orc",
 		"desc": "The top of a big skull, lined with fur."},
-	"orc_horned_helm": {"slot": "head", "name": "Horned helm", "armor": 27, "fatigue": 3, "price": 90, "look": "helmet", "loot_only": true, "faction": "orc",
+	"orc_horned_helm": {"slot": "head", "name": "Horned helm", "armor": 27, "fatigue": 3, "price": 80, "look": "helmet", "loot_only": true, "faction": "orc",
 		"desc": "A crude iron pot with a bull's horns."},
-	"orc_iron_mask": {"slot": "head", "name": "Iron war-mask", "armor": 48, "fatigue": 6, "price": 240, "look": "closed_helmet", "closed": true, "loot_only": true, "faction": "orc",
+	"orc_iron_mask": {"slot": "head", "name": "Iron war-mask", "armor": 48, "fatigue": 6, "price": 210, "look": "closed_helmet", "closed": true, "loot_only": true, "faction": "orc",
 		"desc": "A closed helm with a snarling face of riveted iron."},
-	"orc_dread_helm": {"slot": "head", "name": "Dread helm", "armor": 66, "fatigue": 9, "price": 460, "look": "great_helm", "closed": true, "loot_only": true, "faction": "orc", "late": true,
+	"orc_dread_helm": {"slot": "head", "name": "Dread helm", "armor": 66, "fatigue": 9, "price": 560, "look": "great_helm", "closed": true, "loot_only": true, "faction": "orc", "late": true,
 		"desc": "A warchief's helm of black steel, crowned with the tusks of rivals."},
 	"orc_hide_shield": {"slot": "left_hand", "name": "Hide shield", "armor": 0, "durability": 30, "defense": 10, "ranged_defense": 10, "fatigue": 6, "price": 50, "look": "wooden",
 		"loot_only": true, "faction": "orc", "desc": "Hide stretched over a frame of bones."},
@@ -1295,21 +1298,21 @@ const ARMORS := {
 		"loot_only": true, "faction": "orc", "desc": "A door torn from a keep, with a grip nailed on. Almost nothing gets through."},
 	"orc_skull_wall": {"slot": "left_hand", "name": "Skull wall", "armor": 0, "durability": 80, "defense": 19, "ranged_defense": 30, "fatigue": 17, "price": 560, "look": "tower",
 		"loot_only": true, "faction": "orc", "late": true, "desc": "A great shield of black iron, hung with the skulls of champions."},
-	"goblin_patched_jerkin": {"slot": "chest", "art_as": "gambeson", "name": "Patched jerkin", "type": "light", "armor": 15, "fatigue": 1, "price": 20, "loot_only": true, "faction": "goblin",
+	"goblin_patched_jerkin": {"slot": "chest", "art_as": "gambeson", "name": "Patched jerkin", "type": "light", "armor": 15, "fatigue": 1, "price": 25, "loot_only": true, "faction": "goblin",
 		"desc": "Rags and scraps of leather sewn together with sinew."},
-	"goblin_scrap_shirt": {"slot": "chest", "art_as": "leather_armor", "name": "Scrap-ring shirt", "type": "light", "armor": 36, "fatigue": 4, "price": 110, "loot_only": true, "faction": "goblin",
+	"goblin_scrap_shirt": {"slot": "chest", "art_as": "leather_armor", "name": "Scrap-ring shirt", "type": "light", "armor": 36, "fatigue": 4, "price": 100, "loot_only": true, "faction": "goblin",
 		"desc": "Rings picked from the dead, threaded on a leather shirt."},
-	"goblin_lizard_scale": {"slot": "chest", "art_as": "scale_coat", "name": "Lizard-scale coat", "type": "medium", "armor": 66, "fatigue": 8, "price": 280, "loot_only": true, "faction": "goblin",
+	"goblin_lizard_scale": {"slot": "chest", "art_as": "scale_coat", "name": "Lizard-scale coat", "type": "medium", "armor": 66, "fatigue": 8, "price": 240, "loot_only": true, "faction": "goblin",
 		"desc": "The scales of a cave lizard, overlapping like a fish's. Light for what it stops."},
-	"goblin_shadow_mail": {"slot": "chest", "art_as": "riveted_mail", "name": "Shadow mail", "type": "medium", "armor": 96, "fatigue": 9, "price": 620, "loot_only": true, "faction": "goblin", "late": true,
+	"goblin_shadow_mail": {"slot": "chest", "art_as": "riveted_mail", "name": "Shadow mail", "type": "medium", "armor": 96, "fatigue": 9, "price": 520, "loot_only": true, "faction": "goblin", "late": true,
 		"desc": "Fine blackened mail that makes no sound, for the boss's own guards."},
 	"goblin_red_cap": {"slot": "head", "name": "Red cap", "armor": 6, "fatigue": 0, "price": 10, "look": "hood", "loot_only": true, "faction": "goblin",
 		"desc": "A pointed felt cap, dyed red. Goblins say it is not dye."},
-	"goblin_pot_helm": {"slot": "head", "name": "Pot helm", "armor": 18, "fatigue": 2, "price": 60, "look": "helmet", "loot_only": true, "faction": "goblin",
+	"goblin_pot_helm": {"slot": "head", "name": "Pot helm", "armor": 18, "fatigue": 2, "price": 50, "look": "helmet", "loot_only": true, "faction": "goblin",
 		"desc": "A cooking pot with a chin strap."},
-	"goblin_spiked_helm": {"slot": "head", "name": "Spiked helm", "armor": 36, "fatigue": 4, "price": 200, "look": "closed_helmet", "closed": true, "loot_only": true, "faction": "goblin",
+	"goblin_spiked_helm": {"slot": "head", "name": "Spiked helm", "armor": 36, "fatigue": 4, "price": 150, "look": "closed_helmet", "closed": true, "loot_only": true, "faction": "goblin",
 		"desc": "A tall helm with a spike, to look bigger than it is."},
-	"goblin_crowned_helm": {"slot": "head", "name": "Crowned helm", "armor": 54, "fatigue": 6, "price": 440, "look": "great_helm", "closed": true, "loot_only": true, "faction": "goblin", "late": true,
+	"goblin_crowned_helm": {"slot": "head", "name": "Crowned helm", "armor": 54, "fatigue": 6, "price": 420, "look": "great_helm", "closed": true, "loot_only": true, "faction": "goblin", "late": true,
 		"desc": "A closed helm with a crown of iron teeth: a boss's, until someone takes it."},
 	"goblin_pot_lid": {"slot": "left_hand", "name": "Pot-lid buckler", "armor": 0, "durability": 15, "defense": 5, "ranged_defense": 5, "fatigue": 2, "price": 20, "look": "buckler",
 		"actions": ["shield_bash"], "loot_only": true, "faction": "goblin", "desc": "A pot lid with a handle. Good for a bash."},
@@ -1319,21 +1322,21 @@ const ARMORS := {
 		"loot_only": true, "faction": "goblin", "desc": "The shoulder blade of something very large."},
 	"goblin_troll_hide_shield": {"slot": "left_hand", "name": "Troll-hide shield", "armor": 0, "durability": 55, "defense": 16, "ranged_defense": 20, "fatigue": 8, "price": 440, "look": "heater",
 		"loot_only": true, "faction": "goblin", "late": true, "desc": "Hide that heals its own cuts, stretched over iron."},
-	"grave_wrappings": {"slot": "chest", "art_as": "tunic", "name": "Grave wrappings", "type": "light", "armor": 12, "fatigue": 1, "price": 10, "loot_only": true, "faction": "undead",
+	"grave_wrappings": {"slot": "chest", "art_as": "tunic", "name": "Grave wrappings", "type": "light", "armor": 12, "fatigue": 1, "price": 15, "loot_only": true, "faction": "undead",
 		"desc": "Burial cloth, stiff with age and worse."},
-	"barrow_mail": {"slot": "chest", "art_as": "chainmail", "name": "Barrow mail", "type": "medium", "armor": 72, "fatigue": 11, "price": 200, "loot_only": true, "faction": "undead",
+	"barrow_mail": {"slot": "chest", "art_as": "chainmail", "name": "Barrow mail", "type": "medium", "armor": 72, "fatigue": 11, "price": 240, "loot_only": true, "faction": "undead",
 		"desc": "Mail from a barrow, rusted black but whole."},
-	"barrow_plate": {"slot": "chest", "art_as": "plate_armor", "name": "Barrow plate", "type": "heavy", "armor": 138, "fatigue": 19, "price": 400, "loot_only": true, "faction": "undead",
+	"barrow_plate": {"slot": "chest", "art_as": "plate_armor", "name": "Barrow plate", "type": "heavy", "armor": 138, "fatigue": 19, "price": 530, "loot_only": true, "faction": "undead",
 		"desc": "A champion's burial plate, green with age, that no blade has dented in a thousand years."},
-	"deathless_plate": {"slot": "chest", "art_as": "full_plate", "name": "Deathless plate", "type": "heavy", "armor": 186, "fatigue": 24, "price": 820, "loot_only": true, "faction": "undead", "late": true,
+	"deathless_plate": {"slot": "chest", "art_as": "full_plate", "name": "Deathless plate", "type": "heavy", "armor": 186, "fatigue": 24, "price": 960, "loot_only": true, "faction": "undead", "late": true,
 		"desc": "The plate of a barrow king, cold as the hill, of a steel nobody makes."},
 	"grave_cap": {"slot": "head", "name": "Grave cap", "armor": 15, "fatigue": 2, "price": 30, "look": "helmet", "loot_only": true, "faction": "undead",
 		"desc": "A rusted iron cap from a grave."},
-	"legion_helm": {"slot": "head", "name": "Legion helm", "armor": 27, "fatigue": 3, "price": 90, "look": "helmet", "loot_only": true, "faction": "undead",
+	"legion_helm": {"slot": "head", "name": "Legion helm", "armor": 27, "fatigue": 3, "price": 80, "look": "helmet", "loot_only": true, "faction": "undead",
 		"desc": "The crested helm of the forgotten legion."},
-	"barrow_visor": {"slot": "head", "name": "Barrow visor", "armor": 45, "fatigue": 6, "price": 230, "look": "closed_helmet", "closed": true, "loot_only": true, "faction": "undead",
+	"barrow_visor": {"slot": "head", "name": "Barrow visor", "armor": 45, "fatigue": 6, "price": 190, "look": "closed_helmet", "closed": true, "loot_only": true, "faction": "undead",
 		"desc": "A closed helm with eye-rings, as the barrow guards wore."},
-	"death_mask_helm": {"slot": "head", "name": "Death-mask helm", "armor": 66, "fatigue": 8, "price": 460, "look": "great_helm", "closed": true, "loot_only": true, "faction": "undead", "late": true,
+	"death_mask_helm": {"slot": "head", "name": "Death-mask helm", "armor": 66, "fatigue": 8, "price": 570, "look": "great_helm", "closed": true, "loot_only": true, "faction": "undead", "late": true,
 		"desc": "A king's helm with a mask of beaten gold over a face that is no longer there."},
 	"rotted_shield": {"slot": "left_hand", "name": "Rotted shield", "armor": 0, "durability": 20, "defense": 8, "ranged_defense": 8, "fatigue": 5, "price": 15, "look": "wooden",
 		"loot_only": true, "faction": "undead", "desc": "A grave shield, its boards soft with rot."},
@@ -1355,20 +1358,20 @@ const ARMORS := {
 	"grave_rags": {"slot": "legs", "name": "Grave rags", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
 	"rotted_boots": {"slot": "feet", "name": "Rotted boots", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
 	# Better ones: in the markets, the loot and on strong warbands (UPGRADES).
-	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 15, "fatigue": 2, "price": 70},
-	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 30, "fatigue": 8, "price": 260},
-	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 12, "fatigue": 3, "price": 60},
-	"plate_greaves": {"slot": "legs", "name": "Plate greaves", "armor": 48, "fatigue": 12, "price": 480, "late": true},  # step 23b
-	"sabatons": {"slot": "feet", "name": "Sabatons", "armor": 26, "fatigue": 6, "price": 450, "late": true},  # step 23b
+	"leather_leggings": {"slot": "legs", "name": "Leather leggings", "armor": 15, "fatigue": 2, "price": 45},
+	"mail_chausses": {"slot": "legs", "name": "Mail chausses", "armor": 30, "fatigue": 8, "price": 170},
+	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 12, "fatigue": 3, "price": 35},
+	"plate_greaves": {"slot": "legs", "name": "Plate greaves", "armor": 48, "fatigue": 12, "price": 360, "late": true},  # step 23b
+	"sabatons": {"slot": "feet", "name": "Sabatons", "armor": 26, "fatigue": 6, "price": 190, "late": true},  # step 23b
 	# Step 33e: the hands (gloves and gauntlets, a slot of their own, the owner 2026-12-19), a path of five grades. Their
 	# points count with the body's, as the legs' and feet's do. Drawn as an icon (PixelArt.glove_image) until 33f's art.
-	"leather_gloves": {"slot": "hands", "name": "Leather gloves", "armor": 9, "fatigue": 1, "price": 45, "look": "leather",
+	"leather_gloves": {"slot": "hands", "name": "Leather gloves", "armor": 9, "fatigue": 1, "price": 30, "look": "leather",
 		"desc": "Thick riding gloves of oiled leather: they keep a grip dry and a palm whole."},
-	"riveted_gloves": {"slot": "hands", "name": "Riveted gloves", "armor": 13, "fatigue": 2, "price": 130, "look": "riveted",
+	"riveted_gloves": {"slot": "hands", "name": "Riveted gloves", "armor": 13, "fatigue": 2, "price": 65, "look": "riveted",
 		"desc": "Leather gloves with iron studs riveted over the backs and the knuckles."},
-	"mail_mittens": {"slot": "hands", "name": "Mail mittens", "armor": 17, "fatigue": 3, "price": 280, "look": "mail",
+	"mail_mittens": {"slot": "hands", "name": "Mail mittens", "armor": 17, "fatigue": 3, "price": 120, "look": "mail",
 		"desc": "Mail sewn over padded mittens, the palms left in leather for the grip."},
-	"plate_gauntlets": {"slot": "hands", "name": "Plate gauntlets", "armor": 22, "fatigue": 4, "price": 480, "look": "plate", "late": true,
+	"plate_gauntlets": {"slot": "hands", "name": "Plate gauntlets", "armor": 22, "fatigue": 4, "price": 210, "look": "plate", "late": true,
 		"desc": "Hourglass gauntlets of articulated steel plates, a knight's."},
 	# Accessories: "bonus" adds to stats (read by Combatant.current_resolve() and current_initiative()).
 	# "rare": seldom in a market, and never in a village's. "look": the icon drawn (PixelArt.item_texture).
@@ -1379,16 +1382,16 @@ const ARMORS := {
 	"bronze_medallion": {"slot": "accessory", "name": "Bronze medallion", "armor": 0, "price": 280, "rare": true,
 		"bonus": {"resolve": 15, "initiative": 5}, "look": "medallion"},
 	# Step 23c: the named pieces that are worn (see the named weapons).
-	"gilded_hauberk": {"slot": "chest", "name": "The Gilded Hauberk", "type": "medium", "armor": 132, "fatigue": 11, "price": 1300,
+	"gilded_hauberk": {"slot": "chest", "name": "The Gilded Hauberk", "type": "medium", "armor": 132, "fatigue": 11, "price": 1400,
 		"unique": true, "loot_only": true,
 		"story": "Each ring was dipped in gold for a prince's wedding. He wore it to his first battle instead, and came home."},
-	"the_iron_saint": {"slot": "chest", "name": "The Iron Saint", "type": "heavy", "armor": 246, "fatigue": 26, "price": 1500,
+	"the_iron_saint": {"slot": "chest", "name": "The Iron Saint", "type": "heavy", "armor": 246, "fatigue": 26, "price": 2400,
 		"unique": true, "loot_only": true,
 		"story": "Plate made for a statue of a warrior saint, and worn by a smith's son when raiders came for the shrine."},
 	"the_saints_hands": {"slot": "hands", "name": "The Saint's Hands", "armor": 28, "fatigue": 3, "price": 1100, "look": "gilded",
 		"unique": true, "loot_only": true,
 		"story": "Gauntlets made to cover the relic hands of Saint Corvin, who caught a falling blade meant for a child. No blade has cut the hands inside them since."},
-	"crown_helm_of_hrafn": {"slot": "head", "name": "Crown-helm of Hrafn", "faction": "undead", "armor": 78, "fatigue": 8, "price": 1200, "look": "great_helm", "closed": true,
+	"crown_helm_of_hrafn": {"slot": "head", "name": "Crown-helm of Hrafn", "faction": "undead", "armor": 78, "fatigue": 8, "price": 1300, "look": "great_helm", "closed": true,
 		"unique": true, "loot_only": true,
 		"story": "A northern king's helm, with a thin crown hammered into the brow. Draugr bow to it, it is said, before they swing."},
 	"the_doorward": {"slot": "left_hand", "picture": "the_doorward", "name": "The Doorward", "armor": 0, "durability": 100, "defense": 22, "ranged_defense": 34,
@@ -1409,39 +1412,39 @@ const ARMORS := {
 	# clear step. Art borrowed until painted: body, legs and feet wear the nearest piece's layers ("art_as"), helmets,
 	# shields and accessories their kind's "look".
 	# Body armor.
-	"ring_jerkin": {"slot": "chest", "art_as": "scale_coat", "name": "Ring jerkin", "type": "medium", "armor": 42, "fatigue": 8, "price": 75,
+	"ring_jerkin": {"slot": "chest", "art_as": "scale_coat", "name": "Ring jerkin", "type": "medium", "armor": 42, "fatigue": 8, "price": 100,
 		"desc": "A leather jerkin sewn all over with iron rings: a poor man's mail."},
-	"old_breastplate": {"slot": "chest", "art_as": "coat_of_plates", "name": "Old breastplate", "type": "heavy", "armor": 90, "fatigue": 18, "price": 85,
+	"old_breastplate": {"slot": "chest", "art_as": "coat_of_plates", "name": "Old breastplate", "type": "heavy", "armor": 90, "fatigue": 18, "price": 240,
 		"desc": "A dented soldier's breastplate on leather straps, a generation old and heavy for what it covers."},
-	"duellists_brigandine": {"slot": "chest", "art_as": "boiled_jack", "name": "Duellist's brigandine", "type": "light", "armor": 72, "fatigue": 8, "price": 520, "late": true,
+	"duellists_brigandine": {"slot": "chest", "art_as": "boiled_jack", "name": "Duellist's brigandine", "type": "light", "armor": 72, "fatigue": 8, "price": 330, "late": true,
 		"desc": "Small steel plates riveted inside a coat of velvet: as light as a jack, nearly as hard as mail."},
-	"the_red_jack": {"slot": "chest", "art_as": "boiled_jack", "name": "The Red Jack", "type": "light", "armor": 90, "fatigue": 7, "price": 1200,
+	"the_red_jack": {"slot": "chest", "art_as": "boiled_jack", "name": "The Red Jack", "type": "light", "armor": 90, "fatigue": 7, "price": 1100,
 		"unique": true, "loot_only": true,
 		"story": "A jack of boiled leather dyed red with madder, worn by the captain of the Red Company through forty fights. It was never cut through, they say, because nobody dared to strike first."},
 	# Helmets: open (helmet look) and closed (closed_helmet or great_helm look, "closed").
-	"spangenhelm": {"slot": "head", "name": "Spangenhelm", "armor": 33, "fatigue": 5, "price": 85, "look": "closed_helmet", "closed": true,
+	"spangenhelm": {"slot": "head", "name": "Spangenhelm", "armor": 33, "fatigue": 5, "price": 90, "look": "closed_helmet", "closed": true,
 		"desc": "An old helm of riveted iron bands, a mail curtain hanging over the face and neck."},
-	"sallet": {"slot": "head", "name": "Sallet", "armor": 42, "fatigue": 5, "price": 280, "look": "helmet",
+	"sallet": {"slot": "head", "name": "Sallet", "armor": 42, "fatigue": 5, "price": 230, "look": "helmet",
 		"desc": "A smooth steel helm with a long tail over the neck, open at the face."},
-	"bascinet": {"slot": "head", "name": "Bascinet", "armor": 56, "fatigue": 7, "price": 320, "look": "closed_helmet", "closed": true,
+	"bascinet": {"slot": "head", "name": "Bascinet", "armor": 56, "fatigue": 7, "price": 330, "look": "closed_helmet", "closed": true,
 		"desc": "A pointed steel helm with a hinged visor and a mail collar."},
-	"barbute": {"slot": "head", "name": "Barbute", "armor": 52, "fatigue": 6, "price": 500, "look": "helmet", "late": true,
+	"barbute": {"slot": "head", "name": "Barbute", "armor": 52, "fatigue": 6, "price": 380, "look": "helmet", "late": true,
 		"desc": "A master's helm drawn from one sheet of steel, cut away at the face in a narrow T."},
 	"the_bellmans_kettle": {"slot": "head", "name": "The Bellman's Kettle", "armor": 62, "fatigue": 5, "price": 1100, "look": "helmet",
 		"unique": true, "loot_only": true,
 		"story": "The kettle hat of a town's bellman, who rang the alarm from the tower and held its stair alone. Seven arrows struck it; the bell never stopped."},
-	"the_houndskull": {"slot": "head", "name": "The Houndskull", "armor": 78, "fatigue": 8, "price": 1200, "look": "great_helm", "closed": true,
+	"the_houndskull": {"slot": "head", "name": "The Houndskull", "armor": 78, "fatigue": 8, "price": 1300, "look": "great_helm", "closed": true,
 		"unique": true, "loot_only": true,
 		"story": "A bascinet with a long snouted visor, made for a knight who swore to hunt down his brother's killer. He wore it eleven years, and took it off only once, at the end."},
 	# Legs and feet.
-	"splinted_leggings": {"slot": "legs", "art_as": "leather_leggings", "name": "Splinted leggings", "armor": 22, "fatigue": 5, "price": 150,
+	"splinted_leggings": {"slot": "legs", "art_as": "leather_leggings", "name": "Splinted leggings", "armor": 22, "fatigue": 5, "price": 90,
 		"desc": "Leather leggings with strips of iron riveted down the shins and thighs."},
 	"the_marchers_greaves": {"slot": "legs", "art_as": "plate_greaves", "name": "The Marcher's Greaves", "armor": 58, "fatigue": 11, "price": 1100,
 		"unique": true, "loot_only": true,
 		"story": "The greaves of a march-warden who walked the border wall every night for thirty years. The steel is worn thin at the knee, from kneeling at the graves of his men."},
-	"iron_toed_boots": {"slot": "feet", "art_as": "hobnailed_boots", "name": "Iron-toed boots", "armor": 16, "fatigue": 4, "price": 130,
+	"iron_toed_boots": {"slot": "feet", "art_as": "hobnailed_boots", "name": "Iron-toed boots", "armor": 16, "fatigue": 4, "price": 65,
 		"desc": "Hobnailed boots with an iron cap over the toes and a plate at the heel."},
-	"splinted_boots": {"slot": "feet", "art_as": "hobnailed_boots", "name": "Splinted boots", "armor": 20, "fatigue": 5, "price": 270,
+	"splinted_boots": {"slot": "feet", "art_as": "hobnailed_boots", "name": "Splinted boots", "armor": 20, "fatigue": 5, "price": 110,
 		"desc": "Tall boots with iron splints down the shin and a riveted steel toe."},
 	"the_long_road": {"slot": "feet", "art_as": "sabatons", "name": "The Long Road", "armor": 32, "fatigue": 5, "price": 1100,
 		"unique": true, "loot_only": true,
@@ -4573,6 +4576,8 @@ static func item_details(id: String) -> String:
 			"undead": "From the barrows: only the undead carry it, and no market sells it; taken from them on the field."}.get(maker, "")))
 	if is_late(id) and maker != "":
 		lines.append(Loc.t("Their legendary grade: only their deadly and legendary warbands carry it."))
+	elif is_late(id) and is_heavy_body(id):  # step 35c
+		lines.append(Loc.t("Masterwork: sold only in cities and castles, from Hard times on, and worn by the deadly and legendary warbands."))
 	elif is_late(id):  # step 23b
 		lines.append(Loc.t("Masterwork: sold only in cities and castles from Hard times on (in towns too in Dark times), and worn by the deadly and legendary warbands."))
 	return "\n".join(lines)
@@ -4798,6 +4803,8 @@ static func grade_tip(id: String) -> String:
 		% [grade_name(grade), GRADES.find(grade) + 1, GRADES.size(), ", ".join(names), step]
 	if is_rare(id) and not is_loot_only(id) and not is_late(id):  # step 33e: the accessories
 		text += " " + Loc.t("Sold now and then in towns, cities and castles.")
+	elif is_heavy_body(id) and not is_loot_only(id) and not is_late(id):  # step 35c
+		text += " " + Loc.t("Heavy body armor: sold only in the markets of cities and castles.")
 	elif not is_loot_only(id) and not is_late(id):
 		match grade:
 			"common":
@@ -4810,6 +4817,16 @@ static func grade_tip(id: String) -> String:
 	if next != "":
 		text += " " + Loc.t("Next up its path: %s (%s).") % [item_name(next), grade_name(item_grade(next))]
 	return text
+
+
+## Step 35c: heavy body armor is sold only where there are armorers for it, in cities and castles (Town.refresh_market).
+static func is_heavy_body(id: String) -> bool:
+	return armor_path(id) == "heavy_armor"
+
+
+## Step 35c: whether a piece is worn for its armor points, and so priced by them.
+static func priced_by_armor(id: String) -> bool:
+	return int(item(id).get("armor", 0)) > 0 and item_slot(id) in ["chest", "head", "legs", "feet", "hands"]
 
 
 ## Step 33e: what kind of armor, shield or accessory a piece is, in words ("closed helmet", "round shield", "ring"), "" for

@@ -125,6 +125,8 @@ const MARKET_GRADES := {
 	"city": {"common": 3, "quality": 3, "professional": 2},
 	"castle": {"common": 2, "quality": 3, "professional": 3},
 }
+## Step 35c: the only markets that sell heavy body armor, at any grade and stage.
+const HEAVY_ARMOR_KINDS := ["city", "castle"]
 
 
 ## Refreshes the market stock. Expensive items show up less often.
@@ -140,6 +142,8 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 			continue  # beasts' fangs, faction gear and everyone's basic clothes never show up in a market
 		if GameData.item_ammo(id) != "":
 			continue  # step 23h-2: quivers are always on sale, outside the dice (below)
+		if GameData.is_heavy_body(id) and not HEAVY_ARMOR_KINDS.has(kind):
+			continue  # step 35c
 		var price := int(GameData.item(id)["price"])
 		var w := 4 if price <= 120 else (2 if price <= 300 else 1)
 		if GameData.is_late(id):

@@ -2519,7 +2519,7 @@ const FACTIONS := {
 			["giant_spider", "giant_spider"],
 			["giant_spider", "giant_spider", "giant_spider"],
 			["spider_broodmother", "giant_spider", "giant_spider", ["giant_spider", 0.5]],
-			["spider_broodmother", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
+			["spider_broodmother", "spitting_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],  # one spitter (the owner, 2026-12-21)
 			["spider_broodmother", "spider_broodmother", "spitting_spider", "spitting_spider", "spitting_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],  # step 23e-2: bigger
 			["spider_broodmother", "spider_broodmother", "spitting_spider", "spitting_spider", "spitting_spider", "spitting_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider", "giant_spider"],
 		],

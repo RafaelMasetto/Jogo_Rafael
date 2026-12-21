@@ -150,7 +150,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   Room and soft edges, the yes-or-no skills as a chance, the Load on the Company screen and in the tooltips. **Worth a look
   in play**: how the soft edges feel (a mail kit keeps some Light and Heavy skills), and whether strong fighters get too
   much room. **35b** (2026-12-21): the edges moved to 21 and 36, Rhythm made a Light skill and the Light and Medium trees
-  buffed (late runs: heavy 10 of 12, medium 7, light 5). **35c is done** (2026-12-21): armor priced by what it gives, heavy body
+  buffed (late runs: heavy 10 of 12, medium 7, light 5). **A spitting spider joins the Very strong broods** (2026-12-21, see *Done*). **35c is done** (2026-12-21): armor priced by what it gives, heavy body
   armor sold only in cities and castles. **Worth a look in play**: whether a company can still arm itself at a fair pace.
   **Open, the owner to choose**: whether a heavy Load should cost something in a fight (`docs/armor_by_weight.md`, *35b*). **Step 36** (hiding and surprise, was 35) waits for its own
   design.
@@ -456,6 +456,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **A spitting spider in the Very strong broods** (2026-12-21, no new save version; the owner's ask): one beside the
+  broodmother and her four giant spiders (`GameData.FACTIONS["spiders"]["tiers"]`), so the third spider is met before the
+  deadly broods (three there, four in the legendary). Balance (6 seeds each, 8 fighters, open field): level 3 in starting
+  gear won 6 of 6 before and after (rounds 9.3 to 11.8, dead 6 to 4 in all, standing at the end 40 to 38 of 48); level 5
+  a gear step up won 6 of 6 before and after. Tests (`factions_test`): how many spitting spiders each strength brings.
 - **Step 35c: armor priced by what it gives** (2026-12-21, no new save version; the owner's pick after the Battle Brothers
   price research, `docs/armor_research_battle_brothers.md`, *Prices*). The grades stay (loot, warbands, markets), but no
   longer set the price of body armor, helmets, gloves, leg armor and boots: a piece's worth goes by its points, each

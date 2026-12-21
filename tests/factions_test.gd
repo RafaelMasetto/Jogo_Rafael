@@ -1229,13 +1229,14 @@ func _seeded(s: int) -> RandomNumberGenerator:
 # ------------------------------------------------------------------ step 23d: the late beasts
 
 func _test_late_beasts() -> void:
-	# Only the deadly and legendary packs and broods bring them.
+	# Only the deadly and legendary packs bring dire wolves; a very strong brood has one spitting spider, the later ones more.
 	for tier in GameData.MAX_TIER + 1:
 		var wolves: Array = EnemyParty.create(1, tier, _rng, "wolves").army
 		var spiders: Array = EnemyParty.create(1, tier, _rng, "spiders").army
 		var late := tier >= 4
 		_check(wolves.has("dire_wolf") == late, "a tier %d wolf pack %s dire wolves" % [tier, "has" if late else "has no"])
-		_check(spiders.has("spitting_spider") == late, "a tier %d brood %s spitting spiders" % [tier, "has" if late else "has no"])
+		var spitters: int = [0, 0, 0, 1, 3, 4][tier]
+		_check(spiders.count("spitting_spider") == spitters, "a tier %d brood has %d spitting spiders" % [tier, spitters])
 	# Each has a look of its own, bigger for the dire wolf than for the warg.
 	var dire := Combatant.create("dire_wolf", _rng, true)
 	var warg := Combatant.create("warg", _rng, true)

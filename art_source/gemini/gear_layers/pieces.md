@@ -178,11 +178,12 @@ highlight, the holes black dots; **brass edging around the visor's rim**. Profes
 a plague doctor's mask or the closed helmet (the beak is longer, the crown taller).
 
 ## barbute
-A barbute, a master's helm drawn from one sheet of steel: it covers the **whole head and the cheeks down to the jaw**, its
-face opening cut in a **narrow T** (a slit across the eyes, a narrower one down over the nose and mouth), the steel smooth
-and unbroken; a **low ridge** over the crown. Mirror-bright silver, a crisp white light on the crown and the cheekbones, the
-T a sharp black shape; **a maker's mark, a tiny stamped crowned letter, at the brow**. Masterwork. It must not look like a
-Spartan helmet with a crest, the closed helmet (no hinged visor) or a mask.
+A barbute, a master's battle helmet of the fifteenth century, raised from one sheet of steel: a rounded helmet that comes
+**down over the back and sides of the head to the jaw line**, with a **T-shaped opening** at the front (a level opening at
+eye height, a narrower upright one below its middle), the steel smooth and unbroken; a **low ridge** over the crown.
+Mirror-bright silver, a crisp white light on the crown and the sides, the T opening a sharp dark shape; **a maker's mark, a
+tiny stamped crowned letter, above the opening**. Masterwork. It must not look like the closed helmet (no hinged visor) or
+an ancient Greek helmet with a crest.
 
 ## great_helm
 A great helm: a **flat-topped steel cylinder** that covers the whole head down to the shoulders, its front flat and

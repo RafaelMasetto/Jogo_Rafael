@@ -36,6 +36,7 @@ const TERMS := {
 	"scar": {"name": "Scarred for good", "lines": ["Scarred for good: a lasting injury never heals, and its penalty stays. It comes to about one in %d of the fallen who are rescued alive, in place of a passing injury, and very rarely from a blow that takes half of full Health or more. It lowers the mood when it happens; a scarred recruit asks a quarter less to join, for each scar."]},
 	# Step 23h-1.
 	"bag": {"name": "Bag", "lines": ["Bag: up to %d items of any kind a fighter carries besides what they wear, each as worn as it was put in. Outside a fight anything in it can be swapped with what they wear, for nothing; in battle only a weapon, a shield or the usable item, for %d AP (the Bag action)."]},
+	"load": {"name": "Load", "context": "armor", "lines": ["Load: the weight of all the armor a fighter wears (body, head, legs, feet and hands; each piece's fatigue). The Light, Medium and Heavy armor skills work by it: Light in full up to 25, Medium from 26 to 42, Heavy from 43; outside its band a skill fades over 10 points, to nothing (a skill with a number gives part of it, one with none works as a chance).", "A fighter's Endurance gives them room: every band widens by 1 on both sides for every 5 Endurance above 100 (at most 5), and narrows the same below. Growing stronger only widens it, so no armor skill is lost by becoming stronger."]},
 	"hands": {"name": "Hands", "lines": ["Hands: a slot for gloves and gauntlets, from leather gloves to plate gauntlets. Their armor counts with the body's, as the legs' and the feet's does, and wears down after them; mended like any armor."]},
 	"usable": {"name": "Usable item", "lines": ["Usable item: a slot for something carried to be used in battle: a quiver of arrows for a bow, a case of bolts for a crossbow. A bow or a crossbow shoots nothing without its own there, and only as many shots a battle as it holds; it is full again after the battle. Every market sells them."]},
 }
@@ -43,7 +44,7 @@ const TERMS := {
 
 ## The term's name, translated ("Ranged Def.").
 static func term_name(id: String) -> String:
-	return Loc.t(str(TERMS.get(id, {}).get("name", id)))
+	return Loc.t(str(TERMS.get(id, {}).get("name", id)), str(TERMS.get(id, {}).get("context", "")))  # step 35a: "Load" is the armor's, not the menu's
 
 
 ## The term's whole tip, translated: "Morale: how a fighter holds in this battle...".

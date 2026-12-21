@@ -273,6 +273,7 @@ func _build_stats(m: Combatant) -> Control:
 		[tr("Endurance"), tr("%d  (pool %d)") % [m.endurance, m.max_fatigue()] if m.fatigue_penalty() > 0 else str(m.endurance), "endurance", m.breakdown_text("endurance") + "\n" + endurance_tip(m)],
 		[tr("Armor"), BattleHUD.armor_value(m, m.body_left(), m.head_left()), "", BattleHUD.armor_tip_for(m, m.body_left(), m.head_left())],  # step 20a-1; step 20b: body and head
 		[tr("Sight"), str(m.sight()), "", BattleHUD.sight_tip(m)],  # step 34a
+		[tr("Load", "armor"), BattleHUD.load_value(m), "", BattleHUD.load_tip(m)],  # step 35a ("Load" alone is the menu's)
 	]
 	for r in rows:
 		# The name, its Prowess flames (what they mean on hover), and the practice gathered in a thin bar under them.
@@ -760,7 +761,10 @@ func _tree_info(m: Combatant) -> Control:
 	var status := ""
 	var status_color := UIStyle.MUTED
 	if m.has_skill(id):
-		if m.skill_active(id):
+		if m.skill_active(id) and m.skill_strength(id) < 1.0:  # step 35a: an armor skill partly on, by the Load
+			status = tr("Learned; at their Load (%d) it works at %d%%.") % [m.armor_load(), roundi(m.skill_strength(id) * 100)] + " " + GameData.branch_hint(branch)
+			status_color = CAN_LEARN
+		elif m.skill_active(id):
 			status = tr("Learned.")
 			status_color = CAN_LEARN
 		else:

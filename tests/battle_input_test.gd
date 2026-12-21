@@ -460,6 +460,9 @@ func _test_third_actions() -> void:
 		"a weapon worn out does a quarter less")
 	# Step 20a-3: what the armor branches do during a hit.
 	foe.data.set_gear("chest", "chainmail")
+	var foe_endurance := foe.data.endurance
+	foe.data.endurance = 100  # step 35a: Room 0
+	foe.data.test_load = 30  # a mail kit: the Medium skills in full
 	foe.data.skills = ["mail_takes_it"]
 	foe.mail_took = false
 	var held := _battle._armor_skills_on_hit(us, foe, Vector2i(6, 10), 1, 50)
@@ -469,6 +472,7 @@ func _test_third_actions() -> void:
 	foe.spread_used = false
 	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(5, 99), 1, 50).y == foe.body_now() - 1, "spread the blow: the armor keeps a point, once a battle")
 	foe.data.set_gear("chest", "")  # the light armor's next
+	foe.data.test_load = 6
 	foe.data.skills = ["only_a_scratch"]
 	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(8, 10), 45, 50) == Vector2i(4, 5), "only a scratch: a hit within 10 of its chance does half")
 	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(8, 10), 20, 50) == Vector2i(8, 10), "... a clean hit does all")
@@ -479,6 +483,8 @@ func _test_third_actions() -> void:
 	await _battle._step_aside(foe, us)
 	_check(foe.cell != spot and foe.stepped, "a step aside: back one tile after a miss")
 	foe.data.skills = []
+	foe.data.test_load = -1
+	foe.data.endurance = foe_endurance
 	us.data.set_wear("right_hand", 0)
 	await _battle._resolve_attack(us, foe)
 	_check(int(us.data.armor_wear.get("right_hand", 0)) >= GameData.WEAPON_USE_WEAR, "an attack wears the weapon")

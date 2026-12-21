@@ -15268,3 +15268,65 @@ msgstr "Noite"
 
 msgid "At night (21:00 to 5:00) everyone sees 3 tiles less, at dawn (5:00 to 7:00) and dusk (18:00 to 21:00) 1 less, and the board is darker; the undead see in the dark. A battle is fought at the world's hour."
 msgstr "À noite (das 21:00 às 5:00) todos enxergam 3 casas a menos, na alvorada (das 5:00 às 7:00) e no crepúsculo (das 18:00 às 21:00) 1 a menos, e o campo fica mais escuro; os mortos-vivos enxergam no escuro. Uma batalha acontece na hora do mundo."
+
+#: step 35a (the Load)
+msgctxt "armor"
+msgid "Load"
+msgstr "Carga"
+
+msgid "light"
+msgstr "leve"
+
+msgid "medium"
+msgstr "média"
+
+msgid "heavy"
+msgstr "pesada"
+
+msgid "none"
+msgstr "nenhuma"
+
+msgid "%d, %s"
+msgstr "%d, %s"
+
+msgid "Load %d: the weight of their armor (%s)."
+msgstr "Carga %d: o peso da sua armadura (%s)."
+
+msgid "full up to %d"
+msgstr "inteiras até %d"
+
+msgid "full from %d"
+msgstr "inteiras a partir de %d"
+
+msgid "full from %d to %d"
+msgstr "inteiras de %d a %d"
+
+msgid "%s skills: %s for them; now %d%%."
+msgstr "Habilidades de %s: %s para este combatente; agora %d%%."
+
+msgid "Endurance %d gives them a Room of %+d: each band widens by 1 for every %d Endurance above 100 (narrows below), at most %d."
+msgstr "Vigor %d dá uma Folga de %+d: cada faixa se alarga 1 a cada %d de Vigor acima de 100 (estreita abaixo), no máximo %d."
+
+msgid "Learned; at their Load (%d) it works at %d%%."
+msgstr "Aprendida; com a Carga atual (%d) funciona a %d%%."
+
+msgid "(%d%% at their Load)"
+msgstr "(%d%% com a Carga atual)"
+
+msgid "Works at a light Load (the weight of all the armor worn): in full up to 25, fading to nothing by 35; a strong fighter has more room."
+msgstr "Funciona com Carga leve (o peso de toda a armadura vestida): inteira até 25, sumindo até 35; um combatente forte tem mais folga."
+
+msgid "Works at a medium Load (the weight of all the armor worn): in full from 26 to 42, fading 10 either side; a strong fighter has more room."
+msgstr "Funciona com Carga média (o peso de toda a armadura vestida): inteira de 26 a 42, sumindo ao longo de 10 de cada lado; um combatente forte tem mais folga."
+
+msgid "Works at a heavy Load (the weight of all the armor worn): in full from 43, fading to nothing 10 below; a strong fighter has more room."
+msgstr "Funciona com Carga pesada (o peso de toda a armadura vestida): inteira a partir de 43, sumindo até 10 abaixo; um combatente forte tem mais folga."
+
+msgid "Adds %d to the Load, the weight of the armor worn, by which the Light, Medium and Heavy armor skills work."
+msgstr "Soma %d à Carga, o peso da armadura vestida, pela qual funcionam as habilidades de armadura leve, média e pesada."
+
+msgid "Load: the weight of all the armor a fighter wears (body, head, legs, feet and hands; each piece's fatigue). The Light, Medium and Heavy armor skills work by it: Light in full up to 25, Medium from 26 to 42, Heavy from 43; outside its band a skill fades over 10 points, to nothing (a skill with a number gives part of it, one with none works as a chance)."
+msgstr "Carga: o peso de toda a armadura que um combatente veste (corpo, cabeça, pernas, pés e mãos; a fadiga de cada peça). As habilidades de armadura leve, média e pesada funcionam por ela: leve inteira até 25, média de 26 a 42, pesada a partir de 43; fora da sua faixa uma habilidade some ao longo de 10 pontos (uma com número dá parte dele, uma sem número funciona como uma chance)."
+
+msgid "A fighter's Endurance gives them room: every band widens by 1 on both sides for every 5 Endurance above 100 (at most 5), and narrows the same below. Growing stronger only widens it, so no armor skill is lost by becoming stronger."
+msgstr "O Vigor de um combatente dá folga: cada faixa se alarga 1 de cada lado a cada 5 de Vigor acima de 100 (no máximo 5), e estreita do mesmo jeito abaixo. Ficar mais forte só alarga, então nenhuma habilidade de armadura se perde por ficar mais forte."

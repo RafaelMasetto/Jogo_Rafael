@@ -419,8 +419,9 @@ func armor_max() -> int:
 ## adds what depends on the enemies beside it).
 func role_defenses(ranged: bool) -> Array:
 	var list: Array = []
-	if not touched and data.knows("not_yet_touched"):  # step 20a-3
-		list.append(["not_yet_touched", GameData.UNTOUCHED_DEFENSE])
+	var untouched := roundi(GameData.UNTOUCHED_DEFENSE * data.skill_strength("not_yet_touched"))  # step 35a: by the Load
+	if not touched and untouched > 0:  # step 20a-3
+		list.append(["not_yet_touched", untouched])
 	if data.hp * 2 < data.max_hp and data.knows("stubborn"):
 		list.append(["stubborn", GameData.CORNERED_DEFENSE])
 	if ran and data.knows("moving_target"):

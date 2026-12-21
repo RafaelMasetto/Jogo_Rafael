@@ -3244,6 +3244,17 @@ const WORN_WEAPON_DAMAGE := 0.75
 ## oiled's wear, Rings that turn's through less, Iron hide's points, Like hitting an anvil's fatigue, Arrows glance off's share,
 ## The last plate's most a hit takes (of the Health).
 const UNTOUCHED_DEFENSE := 5
+## Step 35a (docs/armor_by_weight.md): a fighter's **Load** is the weight (`fatigue`) of the armor in these slots. The armor
+## branches work by it: Light at full up to LOAD_LIGHT_MAX, Medium from there to LOAD_HEAVY_MIN - 1, Heavy from
+## LOAD_HEAVY_MIN; each band widened on both sides by the fighter's Room, (Endurance - 100) / ROOM_STEP within
+## ±ROOM_MAX (strength gives room: it only widens as they grow); outside it a skill fades over LOAD_FADE, to nothing.
+const LOAD_SLOTS := ["chest", "head", "legs", "feet", "hands"]
+const LOAD_LIGHT_MAX := 25
+const LOAD_HEAVY_MIN := 43
+const LOAD_FADE := 10
+const ROOM_STEP := 5
+const ROOM_MAX := 5
+const LOAD_BANDS := ["light", "medium", "heavy"]
 const SCRATCH_MARGIN := 10
 const SCRATCH_SHARE := 0.5
 const OILED_WEAR := 0.75
@@ -3296,9 +3307,9 @@ const SKILL_BRANCHES := {
 	"two_handed": {"name": "Two-handed", "group": "styles", "when": "two_handed", "hint": "Works while wielding a two-handed melee weapon (not a bow or a crossbow)."},
 	"duelist": {"name": "Free hand", "group": "styles", "when": "free_hand", "hint": "A one-handed weapon and nothing in the other hand: all for the attack. Works while wielding a one-handed melee weapon with no shield."},
 	"two_weapons": {"name": "Two weapons", "group": "styles", "when": "two_weapons", "hint": "Any skill of this branch teaches them to carry a one-handed weapon in the left hand too: its actions join the battle bar. Works while holding two weapons."},
-	"light_armor": {"name": "Light armor", "group": "armor", "when": "light", "hint": "Works in a tunic, a gambeson, in leather or with no body armor."},
-	"medium_armor": {"name": "Medium armor", "group": "armor", "when": "medium", "hint": "Works in a scale coat or chainmail."},
-	"heavy_armor": {"name": "Heavy armor", "group": "armor", "when": "heavy", "hint": "Works in a coat of plates or plate."},
+	"light_armor": {"name": "Light armor", "group": "armor", "when": "light", "hint": "Works at a light Load (the weight of all the armor worn): in full up to 25, fading to nothing by 35; a strong fighter has more room."},
+	"medium_armor": {"name": "Medium armor", "group": "armor", "when": "medium", "hint": "Works at a medium Load (the weight of all the armor worn): in full from 26 to 42, fading 10 either side; a strong fighter has more room."},
+	"heavy_armor": {"name": "Heavy armor", "group": "armor", "when": "heavy", "hint": "Works at a heavy Load (the weight of all the armor worn): in full from 43, fading to nothing 10 below; a strong fighter has more room."},
 	"vanguard": {"name": "Vanguard", "group": "roles", "when": "", "hint": "The front line: takes the blows and holds the enemy. Always works."},
 	"skirmisher": {"name": "Skirmisher", "group": "roles", "when": "", "hint": "Hits where it hurts and slips away. Always works."},
 	"veteran": {"name": "Veteran", "group": "roles", "when": "", "hint": "Experience and nerve; leads the others. Always works."},
@@ -4530,6 +4541,8 @@ static func item_details(id: String) -> String:
 		lines.append(Loc.t("In battle its wearer sees %d tiles less far (%d for a Masterwork or Named one).") % [absi(SIGHT_CLOSED_HELM), absi(SIGHT_CLOSED_HELM_FINE)])  # step 34a
 	if item_slot(id) == "hands":
 		lines.append(Loc.t("Gloves and gauntlets: their armor counts with the body's, as the legs' and the feet's does."))
+	if LOAD_SLOTS.has(item_slot(id)) and int(item(id).get("fatigue", 0)) > 0:  # step 35a
+		lines.append(Loc.t("Adds %d to the Load, the weight of the armor worn, by which the Light, Medium and Heavy armor skills work.") % int(item(id).get("fatigue", 0)))
 	match str(WEAPONS.get(id, {}).get("family", "")):  # step 33b-2: what the new types do
 		"cleaver":
 			lines.append(Loc.t("A cleaver: a blow that puts at least %d Health into flesh opens a grievous wound, which bleeds. Whole armor keeps it off the flesh.") % GRIEVOUS_MIN)

@@ -157,19 +157,25 @@ func _test_skill_tree() -> void:
 	s.skills = ["true_edge", "crossed_steel", "dodge", "iron_hide", "quick_reflexes"]
 	s.set_gear("right_hand", "sword")
 	s.set_gear("chest", "chainmail")
+	s.endurance = 100  # step 35a: Room 0, the plain edges
+	s.test_load = 31  # a mail kit: the Light skills at 40% (6 past 25), the Heavy ones at none
 	var armor := s.total_armor()
-	_check(s.skill_active("true_edge") and s.skill_mod("hit") == 5 and s.skill_mod("defense") == 0, "with a sword in chainmail: True edge works, dodge adds no Defense")
+	_check(s.skill_active("true_edge") and s.skill_mod("hit") == 5 and s.skill_mod("defense") == 2,
+		"with a sword in a mail kit (Load 31): True edge works, Slip aside gives 2 of its 5 Defense (%d)" % s.skill_mod("defense"))
 	var pieces := func(): return s.equipment.values().reduce(func(sum, id): return sum + int(GameData.item(id).get("armor", 0)), 0)
 	_check(not s.knows("iron_hide") and armor == pieces.call() + s.skill_mod("armor") and s.armor_type() == "medium", "chainmail is medium armor now (20a-3): no iron hide")
 	s.set_gear("chest", "plate_armor")
+	s.test_load = 52  # a plate kit
 	_check(s.knows("iron_hide") and not s.skill_active("dodge") and s.total_armor() == roundi(pieces.call() * GameData.IRON_HIDE_SHARE) + s.skill_mod("armor"),
 		"iron hide works in plate: 15%% more points (%d), dodge doesn't" % s.total_armor())
 	s.set_gear("chest", "leather_armor")
+	s.test_load = 6
 	_check(s.total_armor() == pieces.call() + s.skill_mod("armor"), "leather: no iron hide")
 	_check(s.skill_mod("defense") == 5 and s.skill_mod("ranged_defense") == 5, "leather: dodge adds its Defense")
 	_check(s.current_initiative() == s.initiative + 15, "quick reflexes: +15 Initiative in light armor")
 	s.unequip("chest")
 	_check(s.armor_type() == "light" and s.skill_active("dodge"), "no body armor counts as light")
+	s.test_load = -1
 	s.set_gear("right_hand", "crossbow")
 	_check(s.weapon_family() == "crossbow" and s.branch_active("crossbows") and not s.branch_active("bows") and not s.branch_active("swords"),
 		"a crossbow works the crossbows branch, not the bows one (18b)")
@@ -2412,7 +2418,10 @@ func _test_gear_fatigue() -> void:
 	_check(m.max_fatigue() == GameData.MIN_FATIGUE_POOL, "the pool never goes below %d" % GameData.MIN_FATIGUE_POOL)
 	m.endurance = 100
 	m.skills = ["broad_back"]
-	_check(m.fatigue_penalty() == 52 - 12 and m.max_fatigue() == 100 - 40, "Broad back halves the plate's share (24 -> 12)")
+	m.set_gear("feet", "sabatons")  # step 35a: a whole plate kit (Load 48), so Broad back works in full
+	m.set_gear("hands", "plate_gauntlets")
+	_check(m.armor_load() == 48 and m.fatigue_penalty() == m.gear_fatigue() - 12 and m.max_fatigue() == 100 - (m.gear_fatigue() - 12),
+		"Broad back halves the plate's share (24 -> 12), in a whole plate kit (Load %d)" % m.armor_load())
 
 	# Flight: the winged fly in leather (fatigue 6), not in chainmail.
 	var bird := Combatant.create_recruit("hunter", rng, "winged")
@@ -2427,7 +2436,7 @@ func _test_gear_fatigue() -> void:
 		and GameData.item_summary("wooden_shield").contains("fatigue 6"), "armor, weapons and shields show their fatigue")
 	_check(not GameData.item_summary("bite").contains("fatigue"), "a bite shows none")
 	var tip := CompanyScreen.endurance_tip(m)
-	_check(tip.contains(str(m.max_fatigue())) and tip.contains("40") and tip.contains("Broad back"),
+	_check(tip.contains(str(m.max_fatigue())) and tip.contains(str(m.fatigue_penalty())) and tip.contains("Broad back"),
 		"the tooltip gives the pool, what the gear takes and Broad back's share")
 
 	# The oldest saves still get their Initiative back by the old weights (version 1: no body armor or helmet saved).

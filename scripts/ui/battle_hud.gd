@@ -563,7 +563,34 @@ static func scars_label(d: Combatant, font_size := 13) -> Label:
 
 ## Step 20a-1: the armor's tooltip on the panel and the sheet: what it is, its points and where they come from, what changes them.
 func armor_tip(u: BattleUnit) -> String:
-	return armor_tip_for(u.data, u.body_now(), u.head_now())
+	return armor_tip_for(u.data, u.body_now(), u.head_now()) + "\n\n" + load_tip(u.data)  # step 35a: the Load too
+
+
+## Step 35a: "31, medium": the Load and the band it falls in by the plain edges.
+static func load_value(d: Combatant) -> String:
+	var names := {"light": Loc.t("light"), "medium": Loc.t("medium"), "heavy": Loc.t("heavy")}
+	return Loc.t("%d, %s") % [d.armor_load(), names[d.load_band()]]
+
+
+## Step 35a: the Load's tooltip (the Company screen, the battle's Armor row): the number and each piece's share, how much
+## of each armor branch works for them now and between which Loads, their Room and where it comes from; then the glossary.
+static func load_tip(d: Combatant) -> String:
+	var parts: Array = []
+	for slot in GameData.LOAD_SLOTS:
+		var w := int(GameData.item(d.gear(slot)).get("fatigue", 0))
+		if w > 0:
+			parts.append("%s %d" % [Loc.t(str(GameData.SLOT_NAMES[slot])).to_lower(), w])
+	var lines: Array = [Loc.t("Load %d: the weight of their armor (%s).") % [d.armor_load(), ", ".join(parts) if not parts.is_empty() else Loc.t("none")]]
+	for band in GameData.LOAD_BANDS:
+		var span := d.band_span(band)
+		var name := GameData.branch_name(band + "_armor")
+		var where := Loc.t("full up to %d") % span.y if band == "light" else (Loc.t("full from %d") % span.x if band == "heavy" 
+			else Loc.t("full from %d to %d") % [span.x, span.y])
+		lines.append(Loc.t("%s skills: %s for them; now %d%%.") % [name, where, roundi(d.band_strength(band) * 100)])
+	lines.append(Loc.t("Endurance %d gives them a Room of %+d: each band widens by 1 for every %d Endurance above 100 (narrows below), at most %d.") \
+		% [d.endurance, d.load_room(), GameData.ROOM_STEP, GameData.ROOM_MAX])
+	lines.append(Glossary.tip("load"))
+	return "\n".join(lines)
 
 
 ## Step 20b: the sheet's armor value: "20 / 28" for the body, with the head beside it when there is a helmet ("20 / 28,
@@ -1415,6 +1442,9 @@ func open_sheet(u: BattleUnit) -> void:
 		_sheet_box.add_child(UIStyle.header(tr("Skills"), 16))
 		for id in d.skills:
 			var line := "%s — %s" % [GameData.skill_name(id), GameData.skill_desc(id)]
+			var part := d.skill_strength(id)
+			if part > 0.0 and part < 1.0:  # step 35a: an armor skill partly on, by the Load
+				line += " " + tr("(%d%% at their Load)") % roundi(part * 100)
 			_sheet_box.add_child(UIStyle.term_text(line, 13, Color(0.85, 0.78, 0.55) if d.skill_active(id) else UIStyle.MUTED))
 	if not d.injuries.is_empty():
 		var hurt := UIStyle.wrapped_label(tr("Wounded: %s") % ", ".join(d.injuries.map(func(inj): return d.injury_text(inj))), 13, UIStyle.BAD)

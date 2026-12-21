@@ -108,7 +108,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   Load); a yes-or-no skill fades as a chance.
   **The rule chosen** (2026-12-20, "for now; with play we can decide for sure later"): the bands by the Load
   itself, soft edges, and the fighter's Endurance widening each band (strength gives room, so nobody loses a tree by
-  growing stronger); a yes-or-no skill fades as a chance (2026-12-21). **Settled: next is 35a.** **Step 36** (hiding and surprise, was 35) waits for its own
+  growing stronger); a yes-or-no skill fades as a chance (2026-12-21). **35a is done** (2026-12-21, no new save version): the armor branches by the Load, with the
+  Room and soft edges, the yes-or-no skills as a chance, the Load on the Company screen and in the tooltips. **Worth a look
+  in play**: how the soft edges feel (a mail kit keeps some Light and Heavy skills), and whether strong fighters get too
+  much room. **Next**: 35b, the balance runs. **Step 36** (hiding and surprise, was 35) waits for its own
   design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
@@ -411,6 +414,34 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 35a: the armor branches by the Load** (2026-12-21, no new save version; `docs/armor_by_weight.md`, settled with the
+  owner 2026-12-20 and 21). The Light, Medium and Heavy armor branches no longer go by the chest piece's `type`:
+  - **The Load** (`Combatant.armor_load`): the `fatigue` of the armor in `GameData.LOAD_SLOTS` (body, head, legs, feet,
+    hands), the pieces' own weight. **Bands**: Light in full up to 25, Medium 26 to 42, Heavy from 43; **soft edges**:
+    a skill fades over 10 points of Load outside its band (`band_span`, `fade`, `band_strength`). **Strength gives room**:
+    each band widens on both sides by (Endurance - 100) / 5 within ±5 (`load_room`), so growing stronger never takes a
+    tree away (the owner's guard); a slight fighter feels each edge sooner.
+  - **Every armor skill by its strength** (`branch_strength`, `skill_strength`; `branch_active` is any part of it):
+    the mods (`skill_mod`, now `skill_modf` unrounded: Slip aside, Quick reflexes, Swings freely, Neither slow nor
+    bare, Unyielding) and the numbers in the code (Not yet touched, Hard to pin, Light step, Second skin and Broad back,
+    Iron hide, Rings that turn, Well oiled, Like hitting an anvil, Arrows glance off, No gap to find, The last plate) give
+    their share; **the yes-or-no ones work as a chance** equal to it (the owner, 2026-12-21: `Battle.armor_skill_fires`
+    for Thin air, Only a scratch, A step aside, The mail takes it, Spread the blow; Rooted rolled at the push or pull
+    itself, a preview counting it only in full). At home in anything lends the Light and Heavy branches the Medium one's
+    strength. An edge's extra wear and the (unused) damage keys go by the target's heavy strength.
+  - **On screen**: a "Load" row on the Company screen ("31, medium") and the Load in the battle's Armor tooltip, with each
+    piece's share, each branch's span and strength, and the Room (`BattleHUD.load_value`, `load_tip`); the skill tree and
+    the battle sheet say how much of an armor skill works ("70% at their Load"); the three branches' hints say their
+    Load; an armor piece's details say what it adds; the glossary's "Load" (`msgctxt "armor"` in Portuguese, "Carga",
+    since "Load" alone is the menu's "Carregar").
+  - `Combatant.test_load` (tests only, never saved) sets the Load as if worn.
+  - **Balance** (3 seeds a line): a starting company against Normal 11 of 12, the late company against Deadly 6 of 12 (5
+    in 34c).
+  - Tests: the combat test's `_test_load` (the five slots, the Room, the spans, the fade, no band's strength ever falling
+    as Endurance grows at any Load, Slip aside's share, At home in anything, Iron hide, Light step, Broad back, a
+    yes-or-no skill always in full and about 3 in 10 at 30%, Rooted's preview and push, the tooltip, the item line, the
+    hint and the glossary); the older armor checks given kits' Loads. save 59, progression 9801, combat 2433, world 1318,
+    factions 3905, translation 13243, contracts 1845, battle input 205.
 - **Art: the body pilot's prompts** (2026-12-20, no new save version). `art_source/gemini/bodies_prompts.md`: the goblin
   man and the orc man redrawn at their right proportions, each a 6x4 sheet of idle, walk and hit, bare, with the people as
   they are now and the human man attached (`bodies/refs/`). Tests: none needed (no game file changed).
@@ -3883,7 +3914,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     (a skill fades as the Load leaves its band), instead of the chest piece's `type`. **Drafted** in
     `docs/armor_by_weight.md` (2026-12-20); answered: all five slots, soft edges, the name Load, before hiding; the bands by the
     Load itself with the fighter's Endurance widening them (strength gives room: nobody loses a tree by growing stronger;
-    the owner, "for now"); a yes-or-no skill fades as a chance (2026-12-21). **Settled**; the numbers to settle in play. Parts once settled: 35a the Load, its bands, the fading and the tooltips; 35b balance runs.
+    the owner, "for now"); a yes-or-no skill fades as a chance (2026-12-21). **Settled**; the numbers to settle in play. Parts:
+    - ~~**35a.** The Load, its bands, the Room, the soft edges and the chance, the tooltips~~ Done (see *Done*);
+    - **35b.** Balance runs: the edges, the Room and the fade tuned (young and late companies, light and heavy builds).
 36. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog; was step 35, moved after
     the armor by weight on 2026-12-20): a fighter standing still by trees seen only from nearer; a band that ambushes the
     company starting unseen in cover; a camp caught asleep. A design to settle with the owner first.

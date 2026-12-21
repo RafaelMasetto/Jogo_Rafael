@@ -658,7 +658,8 @@ and puts the rest of the wear on the other one.
 
 **Weapons and shields wear too** (step 20a-2). Every weapon has a **durability** by its type (sword 60, spear and axe 50, blunt
 70, dagger 40, bow 50, crossbow 60; two-handed ones 20 more; natural weapons never wear) and every shield its own (buckler 20,
-wooden 30, reinforced 50). Each attack wears the weapon 1, and 1 more on armor still there (2 on heavy armor); each blow that
+wooden 30, reinforced 50). Each attack wears the weapon 1, and 1 more on armor still there (2 on a heavy Load, by its
+strength: step 35a); each blow that
 misses a shield's bearer wears the shield 1 (2 behind a Shield Wall). A **weapon worn out** does 25% less damage until mended
 (the battle panel says so); a **shield worn out breaks** and is gone, its wall with it, in the middle of a fight too (the owner's
 rule). They mend like armor (3 points of mending a day on the road, 8 in camp, the smith), the gear rows say "durability 23 of 60" with a tooltip
@@ -866,10 +867,28 @@ worth having in the line. The six in bold open an **action** (18g-2; the table o
 **Poison** (Nightshade on the blade) is the game's first lasting harm: 2 Health at the start of each of the next two turns, never
 the last one, nothing to the undead; another hit starts it again. The spiders are to use the same rule (`BattleUnit.poison`).
 
-**The armor branches** (step 20a-3, Claude's draft taken by the owner as it was; first guesses): three, eight tiers each. A
-**tunic**, a **gambeson**, **leather** or nothing is light armor; a **scale coat** or **chainmail** medium; a **coat of plates**
-or **plate** heavy. (Chainmail counted as heavy before 20a-3.) Each branch works only in its own armor; *At home in
-anything* lets a man in medium armor use the Light and Heavy skills he knows too.
+**The armor branches** (step 20a-3, Claude's draft taken by the owner as it was; first guesses): three, eight tiers each.
+**Since step 35a they work by the fighter's Load** (`docs/armor_by_weight.md`, settled with the owner), not by the chest
+piece's type:
+
+- The **Load** is the weight (`fatigue`) of all the armor worn: **body, head, legs, feet and hands**
+  (`Combatant.armor_load`), the pieces' own weight whatever eases the fatigue. A gambeson kit weighs about 8, a mail kit
+  31-35, a plate kit 48-59. It shows on the Company screen ("Load 31, medium") and in the battle's Armor tooltip, with
+  each piece's share and how much of each branch works; each armor piece's details say what it adds.
+- **Bands**: the Light skills work in full up to a Load of 25, the Medium from 26 to 42, the Heavy from 43
+  (`GameData.LOAD_LIGHT_MAX`, `LOAD_HEAVY_MIN`). **Soft edges**: outside its band a skill fades over 10 points of Load, to
+  nothing (`LOAD_FADE`, `Combatant.band_strength`).
+- **Strength gives room**: each band widens on both sides by the fighter's **Room**, (Endurance - 100) / 5 within ±5
+  (`load_room`): a strong fighter stays at full strength further past each edge, a slight one feels each edge sooner.
+  Endurance only grows, so **nobody loses an armor tree by becoming stronger**.
+- A skill with a number gives its share (Slip aside's +5 Defense is +4 at Load 27, +2 at 31, nothing at 35; Iron hide,
+  Broad back, Second skin, Light step, Hard to pin, Rings that turn, Well oiled, Like hitting an anvil, Arrows glance
+  off, No gap to find and The last plate the same); **one with none works as a chance** equal to its strength (Thin air,
+  Only a scratch, A step aside, The mail takes it, Spread the blow, Rooted; `Battle.armor_skill_fires`; Rooted's is
+  rolled at the push itself). The skill tree and the sheets say how much works ("70% at their Load").
+- *At home in anything* lends the Light and Heavy skills the Medium ones' strength. The chest's `type` (light, medium,
+  heavy) stays as its path's name. Both soft edges overlap a little: in a mail kit some of the Light or Heavy skills
+  still work.
 
 | Level | Light armor: not being there | Medium armor: a bit of both | Heavy armor: let them come |
 |---|---|---|---|
@@ -1916,7 +1935,8 @@ tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolle
                               fitted, frame sizes, idle, walk and recoil in battle), an icon for every item and the
                               list of art still missing, and a painted icon for every skill branch and ability (on
                               the tree and in its tooltips)
-tests/combat_test.tscn        automated test of line of sight, the fog of war (34a: sight and where it comes from, what a
+tests/combat_test.tscn        automated test of line of sight, the Load (35a: the five slots, the Room, the soft
+                              edges, strength never taking a tree, a skill's share and chance), the fog of war (34a: sight and where it comes from, what a
                               fighter and the side see, the hidden, a shot only at what the shooter sees, a striker
                               seen), zone of control, morale, injuries, shields, skills,
                               the battle's tooltips (21d: every stat, the Shield Wall, marks, the weapon, the tile, the

@@ -36,6 +36,7 @@ func _ready() -> void:
 	_test_ai_actions()
 	_test_battle_lanes()
 	_test_fog()
+	_test_load()
 	_test_actions()
 	_test_fatigue()
 	_test_ammo()
@@ -320,6 +321,111 @@ func _test_fog_ai() -> void:
 		"night: the sight's tooltip says what the dark takes")
 	b.battle_hour = 12
 	_check(b.sight_of(ghoul) == ghoul.data.sight(), "night: by day, as their Sight")
+
+# ------------------------------------------------------------------ the Load (step 35a)
+
+## Step 35a (docs/armor_by_weight.md): the Load is the weight of the armor in the five slots; the armor branches work by
+## it, in bands with soft edges, each band widened by the fighter's Room (strength only widens it); a skill with a number
+## gives its share, one with none works as a chance; the edge's wear and the screens go by it too.
+func _test_load() -> void:
+	var m := Combatant.create("swordsman", _rng, false)
+	for slot in GameData.LOAD_SLOTS:
+		m.set_gear(slot, "")
+	m.traits = []
+	m.endurance = 100
+	_check(m.armor_load() == 0 and m.load_band() == "light", "load: nothing worn weighs nothing")
+	for pair in [["chest", "plate_armor"], ["head", "closed_helmet"], ["legs", "plate_greaves"], ["feet", "sabatons"], ["hands", "plate_gauntlets"]]:
+		m.set_gear(pair[0], pair[1])
+	m.set_gear("right_hand", "greatsword")
+	_check(m.armor_load() == 24 + 6 + 12 + 6 + 4 and m.load_band() == "heavy", "load: all five armor slots count, the weapon not (%d)" % m.armor_load())
+	# The Room: (Endurance - 100) / 5 within ±5.
+	var rooms := []
+	for e in [80, 84, 100, 120, 140, 200]:
+		m.endurance = e
+		rooms.append(m.load_room())
+	_check(rooms == [-4, -3, 0, 4, 5, 5], "load: the Room by Endurance (%s)" % [rooms])
+	m.endurance = 100
+	_check(m.band_span("light") == Vector2i(-1000, 25) and m.band_span("medium") == Vector2i(26, 42) and m.band_span("heavy") == Vector2i(43, 100000),
+		"load: the plain bands at Endurance 100")
+	m.endurance = 120
+	_check(m.band_span("light").y == 29 and m.band_span("medium") == Vector2i(22, 46) and m.band_span("heavy").x == 39, "load: Endurance 120 widens each band by 4")
+	m.endurance = 100
+	# The soft edges.
+	_check(is_equal_approx(Combatant.fade(25, Vector2i(-1000, 25)), 1.0) and is_equal_approx(Combatant.fade(27, Vector2i(-1000, 25)), 0.8)
+		and is_equal_approx(Combatant.fade(35, Vector2i(-1000, 25)), 0.0) and is_equal_approx(Combatant.fade(39, Vector2i(43, 100000)), 0.6),
+		"load: full in the band, fading over 10 outside it")
+	# Growing stronger never takes a tree away.
+	var never_less := true
+	for load in range(0, 70, 3):
+		m.test_load = load
+		m.endurance = 60
+		var before := {}
+		for band in GameData.LOAD_BANDS:
+			before[band] = m.band_strength(band)
+		for e in range(60, 160, 5):
+			m.endurance = e
+			for band in GameData.LOAD_BANDS:
+				never_less = never_less and m.band_strength(band) >= before[band] - 0.0001
+				before[band] = m.band_strength(band)
+	_check(never_less, "load: as Endurance grows, no band's strength ever falls, at any Load")
+	m.endurance = 100
+	# A skill with a number gives its share; At home in anything lends the Medium strength.
+	m.skills = ["dodge"]
+	m.test_load = 27
+	_check(m.skill_mod("defense") == 4 and is_equal_approx(m.skill_strength("dodge"), 0.8), "load: Slip aside at Load 27 gives 4 of its 5 Defense")
+	m.test_load = 31
+	_check(m.skill_mod("defense") == 2, "load: 2 at Load 31")
+	m.test_load = 35
+	_check(m.skill_mod("defense") == 0 and not m.knows("dodge"), "load: nothing at Load 35")
+	m.skills = ["dodge", "at_home_in_anything"]
+	_check(m.skill_mod("defense") == 5 and m.knows("dodge"), "load: At home in anything, full at a medium Load, lends the Light skills its strength")
+	m.skills = ["iron_hide"]
+	m.test_load = 39
+	_check(is_equal_approx(m.iron_hide_share(), 1.0 + 0.15 * 0.6), "load: Iron hide at 60% gives 9% more points")
+	m.skills = ["light_step"]
+	m.test_load = 30
+	_check(m.step_fatigue() == roundi(GameData.STEP_FATIGUE * 0.5), "load: Light step at half strength takes half the step's fatigue off")
+	m.test_load = 52
+	_check(m.step_fatigue() == GameData.STEP_FATIGUE, "load: none at a heavy Load")
+	m.skills = ["broad_back"]
+	_check(m.fatigue_penalty() == m.gear_fatigue() - 12, "load: Broad back in full at Load 52")
+	m.test_load = 38
+	_check(m.fatigue_penalty() == m.gear_fatigue() - 6, "load: half of it at Load 38 (half strength)")
+	# A skill with no number works as a chance.
+	var b := _make_battle()
+	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
+	u.data.endurance = 100
+	u.data.skills = ["thin_air"]
+	u.data.test_load = 25
+	var always := true
+	for i in 20:
+		always = always and b.armor_skill_fires(u, "thin_air")
+	_check(always, "load: a yes-or-no skill always works at full strength (no roll)")
+	u.data.test_load = 32
+	var fired := 0
+	for i in 1000:
+		if b.armor_skill_fires(u, "thin_air"):
+			fired += 1
+	_check(fired > 230 and fired < 370, "load: at 30% strength it works about 3 times in 10 (%d of 1000)" % fired)
+	u.data.test_load = 40
+	_check(not b.armor_skill_fires(u, "thin_air"), "load: never at no strength")
+	u.data.skills = ["rooted"]
+	u.data.test_load = 38
+	_check(not b.immovable(u), "load: Rooted at half strength: a preview does not count it")
+	var held := 0
+	for i in 400:
+		if b.immovable(u, true):
+			held += 1
+	_check(held > 140 and held < 260, "load: a real push stops about half the time (%d of 400)" % held)
+	u.data.test_load = -1
+	# The screens.
+	m.test_load = -1
+	m.skills = []
+	_check(BattleHUD.load_value(m) == "52, heavy" and BattleHUD.load_tip(m).contains("Load 52") and BattleHUD.load_tip(m).contains("chest 24")
+		and BattleHUD.load_tip(m).contains("Room of +0") and BattleHUD.load_tip(m).contains("Load:"), "load: the value and its tooltip (%s)" % BattleHUD.load_value(m))
+	_check(GameData.item_details("plate_greaves").contains("Adds 12 to the Load") and not GameData.item_details("sword").contains("Load"),
+		"load: an armor piece says what it adds to the Load")
+	_check(GameData.branch_hint("light_armor").contains("light Load") and Glossary.term_name("load") == "Load", "load: the branches and the glossary say it")
 
 # ------------------------------------------------------------------ line of sight
 
@@ -640,25 +746,34 @@ func _test_skill_tree_in_battle() -> void:
 	hero.data.skills.append("sprinter")
 	_check(b.turn_free_steps(hero) == 1, "sprinter: 1 free tile")
 	hero.data.skills = []
+	var hero_endurance := hero.data.endurance
+	hero.data.endurance = 100  # step 35a: Room 0, the plain edges
 	hero.data.set_gear("chest", "leather_armor")
+	hero.data.test_load = 6
 	hero.data.skills.append("light_step")
 	_check(b.step_fatigue(hero) == 0 and b.turn_free_steps(hero) == 0, "light step: no fatigue for a tile in leather, and no free AP")
 	hero.data.set_gear("chest", "chainmail")
-	_check(b.step_fatigue(hero) == GameData.STEP_FATIGUE, "light step does nothing in chainmail")
+	hero.data.test_load = 36  # step 35a: a mail kit past the Light skills' fade
+	_check(b.step_fatigue(hero) == GameData.STEP_FATIGUE, "light step does nothing in a mail kit (Load 36)")
 	hero.data.skills = []
 
 	# Unyielding: Resolve for morale checks in heavy armor.
 	hero.data.skills.append("unyielding")
 	hero.data.set_gear("chest", "plate_armor")
+	hero.data.test_load = 52  # a plate kit
 	_check(hero.data.current_resolve() == hero.data.resolve + 10, "unyielding: +10 Resolve in plate")
 	hero.data.set_gear("chest", "chainmail")
+	hero.data.test_load = 30  # a mail kit, short of the Heavy skills' fade
 	_check(hero.data.current_resolve() == hero.data.resolve, "... not in chainmail, medium armor since 20a-3")
 	hero.data.skills.append("at_home_in_anything")
 	_check(hero.data.current_resolve() == hero.data.resolve + 10, "at home in anything: in medium armor the heavy skills work too")
 	hero.data.skills.erase("at_home_in_anything")
 	hero.data.set_gear("chest", "")
+	hero.data.test_load = 0
 	_check(hero.data.current_resolve() == hero.data.resolve, "unyielding does nothing without heavy armor")
 	hero.data.skills = []
+	hero.data.test_load = -1
+	hero.data.endurance = hero_endurance
 
 	# Keep at bay: free attacks with a spear.
 	hero.data.set_gear("right_hand", "spear")
@@ -699,15 +814,20 @@ func _test_skills() -> void:
 	var heavy := Combatant.create("swordsman", _rng, false)
 	heavy.traits = []  # no Quick or Slow
 	heavy.skills.append("broad_back")
+	heavy.endurance = 100  # step 35a: Room 0
+	heavy.test_load = 52  # a plate kit
 	heavy.set_gear("chest", "plate_armor")  # (chainmail is medium since 20a-3)
 	_check(heavy.fatigue_penalty() == heavy.gear_fatigue() - 12, "broad back: plate (24) takes only 12 off the fatigue pool")
 	heavy.skills = ["second_skin"]
+	heavy.test_load = 30  # a mail kit
 	heavy.set_gear("chest", "chainmail")
 	_check(heavy.fatigue_penalty() == heavy.gear_fatigue() - 4, "second skin: chainmail (12) takes a third less (20a-3)")
 	heavy.skills = ["broad_back"]
 	heavy.set_gear("chest", "plate_armor")
 	heavy.set_gear("chest", "leather_armor")
+	heavy.test_load = 6
 	_check(heavy.fatigue_penalty() == heavy.gear_fatigue(), "broad back does nothing in light armor")
+	heavy.test_load = -1
 
 	# Save: skills survive the round trip; old saves get points for levels already gained.
 	m.skill_points = 1
@@ -2504,7 +2624,9 @@ func _test_armor_branches() -> void:
 	_check(GameData.item("scale_coat")["type"] == "medium" and GameData.item("chainmail")["type"] == "medium" and GameData.item("coat_of_plates")["type"] == "heavy"
 		and int(GameData.item("tunic")["fatigue"]) == 0, "a scale coat and chainmail are medium, a coat of plates heavy, a tunic weighs nothing")
 	_check(GameData.item_summary("scale_coat").begins_with("medium armor"), "the summary says medium")
-	# Light: not yet touched, hard to pin.
+	# Light: not yet touched, hard to pin (step 35a: by the Load, Room 0).
+	foe.data.endurance = 100
+	foe.data.test_load = 6
 	foe.data.skills = ["not_yet_touched", "hard_to_pin"]
 	_check(foe.role_defenses(false).has(["not_yet_touched", GameData.UNTOUCHED_DEFENSE]), "not yet touched: +5 Defense until the first hit")
 	foe.touched = true
@@ -2514,6 +2636,7 @@ func _test_armor_branches() -> void:
 	b.units.erase(mate)
 	# Medium: well oiled, rings that turn.
 	foe.data.set_gear("chest", "chainmail")
+	foe.data.test_load = 30  # a mail kit
 	foe.data.skills = []
 	foe.armor_lost = 70  # step 33b-1: broken mail, 14 of 84 left, so blows find flesh
 	var plain := b.armor_split(u, foe, 10)
@@ -2529,6 +2652,7 @@ func _test_armor_branches() -> void:
 	u.data.set_gear("right_hand", "sword")
 	# Heavy: no gap to find, arrows glance off, the last plate, rooted.
 	foe.data.set_gear("chest", "plate_armor")
+	foe.data.test_load = 52  # a plate kit
 	foe.data.skills = ["no_gap_to_find"]
 	_check(b.armor_split(u, foe, 20, "find_the_gap").x < 20 and b.armor_split(u, foe, 20, "find_the_gap").y > 0, "no gap to find: only half goes through")
 	foe.data.skills = []
@@ -2549,7 +2673,9 @@ func _test_armor_branches() -> void:
 	foe.data.skills = ["rooted"]
 	_check(b.immovable(foe), "rooted: nothing moves them in plate")
 	foe.data.set_gear("chest", "chainmail")
+	foe.data.test_load = 30
 	_check(not b.immovable(foe), "... not in mail")
+	foe.data.test_load = -1
 
 
 # ------------------------------------------------------------------ the AI and balance (step 18h)
@@ -2657,7 +2783,9 @@ func _test_head_hits() -> void:
 	_check(BattleHUD.armor_value(foe.data, 84, 24) == "84/84, head 24/24" and BattleHUD.armor_tip_for(foe.data, 84, 24).contains("head 24 of 24"),
 		"the sheet shows both layers, and the tooltip says what each is")
 	_check(BattleHUD.armor_value(wolf.data, wolf.body_now(), 0) == "%d/%d" % [wolf.body_now(), wolf.data.body_armor()], "a beast: one layer")
-	# Spread the blow: what would break the body's layer goes on the helmet.
+	# Spread the blow: what would break the body's layer goes on the helmet (step 35a: at a medium Load).
+	foe.data.endurance = 100
+	foe.data.test_load = 30
 	foe.data.skills = ["spread_the_blow"]
 	foe.spread_used = false
 	foe.armor_lost = 0
@@ -2684,6 +2812,7 @@ func _test_head_hits() -> void:
 	var bare := b.armor_split(u, foe, 10)
 	foe.armor_lost = 0
 	_check(cut == Vector2i(1, 9) and thrust == bare, "rings that turn: a cut lets 10%% less through, a thrust is untouched (%s, %s)" % [cut, thrust])
+	foe.data.test_load = -1
 
 
 ## Step 20c: injuries during battle: the chance by the blow's share of full Health, beasts, the undead and objects, the injury

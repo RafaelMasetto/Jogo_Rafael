@@ -6,7 +6,7 @@ Ours ties each armor branch to the `"type"` on the chest piece. This step makes 
 branches go by **what a fighter carries**, not by a word on one piece.
 
 Drafted from the game as it is, then settled with the owner on 2026-12-20 and 21 (*The owner's answers* below).
-**Settled; ready to build as 35a.**
+**Settled; built as 35a (2026-12-21, see docs/todo.md, Done).**
 
 ## The owner's answers (2026-12-20)
 

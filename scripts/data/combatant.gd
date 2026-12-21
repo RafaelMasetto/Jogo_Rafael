@@ -582,8 +582,8 @@ func total_armor() -> int:
 	var worn := 0
 	for id in equipment.values():
 		worn += int(GameData.item(id).get("armor", 0))
-	if knows("iron_hide"):  # step 20a-3: the pieces' points 15% more
-		worn = roundi(worn * GameData.IRON_HIDE_SHARE)
+	if knows("iron_hide"):  # step 20a-3: the pieces' points 15% more (step 35a: less as the Load leaves heavy)
+		worn = roundi(worn * iron_hide_share())
 	return worn + natural + skill_mod("armor")
 
 
@@ -600,10 +600,10 @@ func gear_fatigue() -> int:
 ## the body armor's share.
 func fatigue_penalty() -> int:
 	var total := gear_fatigue()
-	if has_skill("broad_back") and skill_active("broad_back"):
-		total -= int(int(GameData.item(gear("chest")).get("fatigue", 0)) / 2.0)
-	elif knows("second_skin"):  # step 20a-3: a third less
-		total -= int(int(GameData.item(gear("chest")).get("fatigue", 0)) / 3.0)
+	# Broad back halves the body armor's share, Second skin (step 20a-3) takes a third off: the better one, each for its
+	# strength at the Load (step 35a).
+	var chest := int(GameData.item(gear("chest")).get("fatigue", 0))
+	total -= int(maxf(chest / 2.0 * skill_strength("broad_back"), chest / 3.0 * skill_strength("second_skin")))
 	if has_skill("sack_hauler"):
 		total -= GameData.SACK_FATIGUE  # step 18g
 	return maxi(0, total)
@@ -795,9 +795,69 @@ func weapon_family() -> String:
 	return str(weapon().get("family", ""))
 
 
-## "light" or "heavy" (no body armor counts as light).
+## The chest piece's `type` ("light", "medium" or "heavy"; none counts as light): since step 35a only the name of its
+## path (the market sorts by it). What the armor skills go by is the Load (armor_load, band_strength).
 func armor_type() -> String:
 	return str(GameData.item(gear("chest")).get("type", "light"))
+
+
+# ------------------------------------------------------------------ the Load (step 35a)
+
+## Step 35a, tests only: the Load as if worn (-1: worked out from what is worn). Never saved.
+var test_load := -1
+
+
+## Step 35a: the Load, the weight (`fatigue`) of the armor worn in GameData.LOAD_SLOTS (body, head, legs, feet, hands):
+## the pieces' own weight, whatever eases the fatigue (Broad back, Second skin).
+func armor_load() -> int:
+	if test_load >= 0:
+		return test_load
+	var total := 0
+	for slot in GameData.LOAD_SLOTS:
+		total += int(GameData.item(gear(slot)).get("fatigue", 0))
+	return total
+
+
+## Step 35a: how much each band widens for them, on both sides: (Endurance - 100) / ROOM_STEP, within ±ROOM_MAX. It only
+## grows as their Endurance grows, so nobody loses an armor tree by becoming stronger.
+func load_room() -> int:
+	return clampi(roundi((endurance - 100) / float(GameData.ROOM_STEP)), -GameData.ROOM_MAX, GameData.ROOM_MAX)
+
+
+## Step 35a: the Loads at which a band's skills work at full strength for them: [lowest, highest].
+func band_span(band: String) -> Vector2i:
+	var r := load_room()
+	match band:
+		"light":
+			return Vector2i(-1000, GameData.LOAD_LIGHT_MAX + r)
+		"medium":
+			return Vector2i(GameData.LOAD_LIGHT_MAX + 1 - r, GameData.LOAD_HEAVY_MIN - 1 + r)
+		"heavy":
+			return Vector2i(GameData.LOAD_HEAVY_MIN - r, 100000)
+	return Vector2i(-1000, 100000)
+
+
+## Step 35a: how much of a band's skills works at a Load: all inside the span, fading over LOAD_FADE outside it.
+static func fade(load: int, span: Vector2i) -> float:
+	if load < span.x:
+		return clampf(1.0 - (span.x - load) / float(GameData.LOAD_FADE), 0.0, 1.0)
+	if load > span.y:
+		return clampf(1.0 - (load - span.y) / float(GameData.LOAD_FADE), 0.0, 1.0)
+	return 1.0
+
+
+## Step 35a: how much of the band's armor skills works for them now (0 to 1).
+func band_strength(band: String) -> float:
+	return fade(armor_load(), band_span(band))
+
+
+## Step 35a: the band their Load falls in by the plain edges (light up to 25, medium to 42, heavy from 43), for the
+## labels; what works is band_strength's.
+func load_band() -> String:
+	var load := armor_load()
+	if load <= GameData.LOAD_LIGHT_MAX:
+		return "light"
+	return "medium" if load < GameData.LOAD_HEAVY_MIN else "heavy"
 
 
 ## Maximum range of the current weapon (Eagle eye: bows reach 1 tile farther).
@@ -943,7 +1003,12 @@ func has_head() -> bool:
 ## The head's layer whole: the helmet's points (Iron hide's share too).
 func head_armor() -> int:
 	var p := piece_armor("head")
-	return roundi(p * GameData.IRON_HIDE_SHARE) if knows("iron_hide") else p
+	return roundi(p * iron_hide_share()) if knows("iron_hide") else p
+
+
+## Step 35a: what Iron hide multiplies the armor's points by, at its strength (1.15 at full).
+func iron_hide_share() -> float:
+	return 1.0 + (GameData.IRON_HIDE_SHARE - 1.0) * skill_strength("iron_hide")
 
 
 ## The body's layer whole: every other point (body armor, legs, feet, hide, skills and traits).
@@ -1523,11 +1588,8 @@ func branch_active(branch: String) -> bool:
 	match when:
 		"":
 			return true
-		"light", "heavy":
-			# Step 20a-3: At home in anything: in medium armor, the Light and Heavy skills work too.
-			return armor_type() == when or (armor_type() == "medium" and has_skill("at_home_in_anything"))
-		"medium":
-			return armor_type() == "medium"
+		"light", "medium", "heavy":
+			return branch_strength(branch) > 0.0  # step 35a: by the Load, any part of it
 		"shield":
 			return has_shield()
 		"two_handed":  # two-handed melee weapons only: bows and crossbows have their own branch
@@ -1556,14 +1618,38 @@ func skill_active(id: String) -> bool:
 	return branch_active(GameData.skill_branch(id))
 
 
+## Step 35a: how much of a branch works now (0 to 1): an armor branch by the band's strength at their Load (At home in
+## anything: the Light and Heavy ones at least as much as the Medium one); any other all or nothing.
+func branch_strength(branch: String) -> float:
+	var when := str(GameData.SKILL_BRANCHES.get(branch, {}).get("when", ""))
+	if GameData.LOAD_BANDS.has(when):
+		var s := band_strength(when)
+		if when != "medium" and has_skill("at_home_in_anything"):
+			s = maxf(s, band_strength("medium"))
+		return s
+	return 1.0 if branch_active(branch) else 0.0
+
+
+## Step 35a: how much of a skill they know works now (0: not known, or nothing of it).
+func skill_strength(id: String) -> float:
+	return branch_strength(GameData.skill_branch(id)) if has_skill(id) else 0.0
+
+
 ## Sum of one skill bonus ("hit", "defense", ... see GameData.SKILL_MOD_KEYS) from the skills
 ## they know whose branch works with the current gear.
 func skill_mod(key: String) -> int:
-	var total := trait_mod(key)  # traits always count (Lucky's Defense, Thick skin's armor...)
+	return roundi(skill_modf(key))
+
+
+## The same, unrounded: an armor skill counts for its strength at their Load (step 35a: +5 Defense at 80% is 4).
+func skill_modf(key: String) -> float:
+	var total := float(trait_mod(key))  # traits always count (Lucky's Defense, Thick skin's armor...)
 	for id in skills:
 		var mods: Dictionary = GameData.SKILLS.get(id, {}).get("mods", {})
-		if mods.has(key) and skill_active(id):
-			total += int(mods[key])
+		if mods.has(key):
+			var s := skill_strength(id)
+			if s > 0.0:
+				total += float(mods[key]) * s
 	return total
 
 
@@ -1581,8 +1667,8 @@ func act_mod(action: String, key: String) -> float:
 	for id in skills:
 		var acts: Dictionary = GameData.SKILLS.get(id, {}).get("acts", {})
 		var found: Dictionary = acts.get("plain" if plain else action, {})
-		if found.has(key) and skill_active(id):
-			total += float(found[key])
+		if found.has(key):
+			total += float(found[key]) * skill_strength(id)  # step 35a: an armor skill for its strength
 	hand = was
 	return total
 
@@ -1838,9 +1924,9 @@ func blow_fatigue() -> int:
 
 ## Step 19d: what a tile walked costs them in fatigue (less with Quick feet), never below 1.
 func step_fatigue() -> int:
-	if skill_mod("no_step_fatigue") > 0:
-		return 0  # step 22b: a Tunnel-digger on hills; step 18f: Light step
-	return maxi(1, GameData.STEP_FATIGUE + skill_mod("step_fatigue"))
+	var free := clampf(skill_modf("no_step_fatigue"), 0.0, 1.0)  # step 22b: a Tunnel-digger on hills; step 18f: Light step
+	var cost := maxi(1, GameData.STEP_FATIGUE + skill_mod("step_fatigue"))
+	return roundi(cost * (1.0 - free))  # step 35a: Light step fading with the Load
 
 
 ## Step 19d: the fatigue that comes back at the start of each of their turns (more with Hardy).

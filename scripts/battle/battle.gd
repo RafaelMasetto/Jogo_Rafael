@@ -2369,8 +2369,8 @@ func surround_bonus(attacker: BattleUnit, target: BattleUnit, at_cell := NO_CELL
 			most = maxi(most, counts)
 	if target.data.knows("eyes_on_both_sides"):
 		allies -= most  # step 18d: the second enemy is watched too
-	if target.data.knows("hard_to_pin"):
-		return allies * 5  # step 20a-3: half
+	if target.data.knows("hard_to_pin"):  # step 20a-3: half; step 35a: less of it as the Load leaves light
+		return roundi(allies * (10.0 - 5.0 * target.data.skill_strength("hard_to_pin")))
 	return allies * 10
 
 
@@ -2827,8 +2827,31 @@ func walk_fatigue(u: BattleUnit, steps: int) -> int:
 
 
 ## Whether nothing pushes this unit or swings it round: its heels in the mud (step 18e) or its Deck legs.
-func immovable(u: BattleUnit) -> bool:
-	return u.heels or u.data.knows("deck_legs") or u.data.knows("rooted")  # step 20a-3: Rooted
+## Step 35a: Rooted below full strength (the Load off heavy) holds as a chance, rolled only when a push or a pull
+## happens ("roll"); a preview counts it only at full strength.
+func immovable(u: BattleUnit, roll := false) -> bool:
+	if u.heels or u.data.knows("deck_legs"):
+		return true
+	var s := u.data.skill_strength("rooted")  # step 20a-3: Rooted
+	return s >= 1.0 or (roll and s > 0.0 and rng.randf() < s)
+
+
+## Step 35a: sets the once-flag "flag" of "u" and says whether the armor skill "id" works this time (armor_skill_fires).
+func _spend_once(u: BattleUnit, flag: String, id: String) -> bool:
+	u.set(flag, true)
+	return armor_skill_fires(u, id)
+
+
+## Step 35a: set by a push or a pull that the target's Rooted stopped (the log then says they stood firm, not that they
+## had nowhere to go).
+var _firm := false
+
+
+## Step 35a: whether an armor skill that cannot be partly on works this time: always at full strength, else as a chance
+## equal to its strength (the owner, 2026-12-21). Rolled only below full strength.
+func armor_skill_fires(u: BattleUnit, id: String) -> bool:
+	var s := u.data.skill_strength(id)
+	return s >= 1.0 or (s > 0.0 and rng.randf() < s)
 
 
 ## Whether they walk away from everyone with no free attack: slipping (Knife and smoke, Nobody saw a thing), or fleeing with
@@ -3128,7 +3151,7 @@ func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action :=
 	# Step 18b: what their skills add to this action, and to blows against light or heavy armor.
 	var d := attacker.data
 	var was := d.hold(action)
-	raw += int(d.act_mod(action, "add")) + d.skill_mod("heavy_damage" if target.data.armor_type() == "heavy" else "light_damage")
+	raw += int(d.act_mod(action, "add")) + d.skill_mod("heavy_damage" if target.data.band_strength("heavy") >= 0.5 else "light_damage")  # step 35a: by the Load
 	raw += role_damage(attacker, target) + origin_damage(attacker, target)  # steps 18f, 18g
 	var mult := damage_mult(attacker, target) * (float(a.get("damage", 1.0)) + d.act_mod(action, "damage"))
 	if target.data.has_trait("undead") and d.knows("lays_them_to_rest"):
@@ -3136,7 +3159,7 @@ func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action :=
 	if a.get("mercy", false):
 		mult *= GameData.MERCY_DAMAGE if is_helpless(attacker, target) else GameData.MERCY_WEAK
 	if d.weapon()["ranged"] and target.data.knows("arrows_glance_off"):
-		mult *= GameData.GLANCE_SHARE  # step 20a-3
+		mult *= lerpf(1.0, GameData.GLANCE_SHARE, target.data.skill_strength("arrows_glance_off"))  # step 20a-3; 35a: by its strength
 	if head:
 		mult *= GameData.HEAD_DAMAGE  # step 20b
 	if d.knows("the_butchers_block") and d.weapon_family() == "cleaver" and target.bleed_turns > 0:
@@ -3154,7 +3177,9 @@ func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action :=
 	if attacker.blow_share == 1.0 and attacker.data.knows("ancestral_steel"):
 		dealt = maxi(GameData.ANCESTRAL_LEAST, dealt)
 	if target.data.knows("the_last_plate") and target.armor_max() > 0 and target.armor_now() * 2 >= target.armor_max():
-		dealt = mini(dealt, maxi(1, int(target.data.max_hp * GameData.LAST_PLATE_MOST)))  # step 20a-3
+		# Step 20a-3; step 35a: below full strength the most a hit takes grows toward all of their Health.
+		var most := lerpf(1.0, GameData.LAST_PLATE_MOST, target.data.skill_strength("the_last_plate"))
+		dealt = mini(dealt, maxi(1, int(target.data.max_hp * most)))
 	# Step 33b-1: a blow the armor took whole (nothing past its seal, nothing left over when it broke) takes no Health;
 	# any other hit takes at least 1.
 	if split.x <= 0 and split.y > 0 and dealt <= 0:
@@ -3174,16 +3199,18 @@ func armor_split(attacker: BattleUnit, target: BattleUnit, blow: int, action := 
 	if GameData.ACTIONS.get(action, {}).get("ignores_armor", false):
 		if not target.data.knows("no_gap_to_find"):
 			return Vector2i(blow, 0)
-		var half := int(blow / 2.0)  # step 20a-3, No gap to find: half goes through, the rest meets the armor
+		# Step 20a-3, No gap to find: half goes through, the rest meets the armor (step 35a: less of it meets the armor as
+		# the Load leaves heavy).
+		var half := int(blow * (1.0 - 0.5 * target.data.skill_strength("no_gap_to_find")))
 		var met := armor_split(attacker, target, blow - half, "", head)
 		return Vector2i(half + met.x, met.y)
 	var ways := attacker.data.armor_through()
 	var through := clampf(ways.x + attacker.data.act_mod(action, "pierce") * GameData.PIERCE_THROUGH, 0.0, 1.0)
 	var vs := maxf(0.05, ways.y)
 	if target.data.knows("rings_that_turn") and attack_kind(attacker, action) == "cut":
-		through = maxf(0.0, through - GameData.RINGS_LESS)  # step 20a-3; step 20b: every cut, by its kind
+		through = maxf(0.0, through - GameData.RINGS_LESS * target.data.skill_strength("rings_that_turn"))  # step 20a-3; step 20b: every cut, by its kind
 	if target.data.knows("well_oiled"):
-		vs *= GameData.OILED_WEAR  # step 20a-3
+		vs *= lerpf(1.0, GameData.OILED_WEAR, target.data.skill_strength("well_oiled"))  # step 20a-3; 35a: by its strength
 	# Step 33b-1, armor that holds: the layer's condition seals off part of the through share; only the rest reaches Health.
 	var condition := target.layer_condition(head)
 	var gap := int(GameData.ACTIONS.get(action, {}).get("gap_step", 0))  # step 33b-2: Open the wound meets it as more worn
@@ -3536,8 +3563,9 @@ func pull_cell(u: BattleUnit, target: BattleUnit) -> Vector2i:
 func _pull(u: BattleUnit, target: BattleUnit) -> void:
 	if not target.is_alive() or not units.has(target):
 		return
-	if immovable(target):
+	if immovable(target, true):  # step 35a: Rooted below full strength, a chance
 		_stands_firm(target)
+		_firm = true
 		return
 	var dest := pull_cell(u, target)
 	if dest != NO_CELL and not target.data.is_object():
@@ -3980,14 +4008,15 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		target.opened = false  # step 18c: the open guard is for one attack
 	var roll := rng.randi_range(1, 100)
 	var hit := roll <= chance
-	if hit and not target.thin_used and target.data.knows("thin_air"):  # step 20a-3: rolled again
+	if hit and not target.thin_used and target.data.knows("thin_air") and armor_skill_fires(target, "thin_air"):  # step 20a-3: rolled again
 		target.thin_used = true
 		tally(target, "thin_air")
 		hud.log_message(tr("%s is not where the blow lands: it is rolled again.") % _name_bb(target))
 		roll = rng.randi_range(1, 100)
 		hit = roll <= chance
 	if not a.get("no_damage", false):  # step 20a-2: the weapon wears, more on armor still there
-		var edge := GameData.ARMOR_EDGE_WEAR * (2 if target.data.armor_type() == "heavy" else 1) if hit and target.body_now() > 0 else 0
+		# Step 35a: an edge wears twice on heavy armor, by how heavy the target's Load is.
+		var edge := roundi(GameData.ARMOR_EDGE_WEAR * (1.0 + target.data.band_strength("heavy"))) if hit and target.body_now() > 0 else 0
 		_wear_weapon(attacker, hand, GameData.WEAPON_USE_WEAR + edge)
 	_take_measure(attacker, target)  # step 18f
 	if w["ranged"]:  # step 18g: Sees it coming, Stage feint: the first one is past
@@ -4026,8 +4055,9 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		if head:
 			_float_text(target, tr("Head!"), Color(1.0, 0.8, 0.45), 24.0)
 		_wear_armor(attacker, target, outcome.y, hand, head)  # step 20a-1
-		if outcome.y > 0 and not w["ranged"] and target.data.knows("like_an_anvil") and not attacker.data.never_tires():
-			_spend_fatigue(attacker, GameData.ANVIL_FATIGUE)  # step 20a-3
+		var anvil := roundi(GameData.ANVIL_FATIGUE * target.data.skill_strength("like_an_anvil"))  # step 35a: by its strength
+		if outcome.y > 0 and not w["ranged"] and anvil > 0 and not attacker.data.never_tires():
+			_spend_fatigue(attacker, anvil)  # step 20a-3
 			tally(target, "like_an_anvil")
 		if attacker.data.knows("killing_stroke") and dmg < target.data.hp and target.data.hp - dmg <= GameData.KILLING_STROKE:
 			dmg = target.data.hp  # step 18g
@@ -4145,8 +4175,10 @@ func _push_back(u: BattleUnit, foe: BattleUnit) -> void:
 ## Step 18c: pushes "target" one tile straight away from "u", if it can go there. Torn off a stake (18b). A cargo stays put.
 func _push(u: BattleUnit, target: BattleUnit) -> bool:
 	var dest := push_cell(u, target)
-	if immovable(target):  # steps 18e, 18g
+	_firm = false
+	if immovable(target, true):  # steps 18e, 18g; 35a: Rooted below full strength, a chance
 		_stands_firm(target)
+		_firm = true
 		return false
 	if dest == NO_CELL or target.data.is_object():
 		return false
@@ -4203,18 +4235,17 @@ func _mastery_on_hit(attacker: BattleUnit, target: BattleUnit, hand: String) -> 
 ## Step 20b: on the layer the hit met ("head" or the body); Spread the blow puts the wear past it on the other layer.
 func _armor_skills_on_hit(attacker: BattleUnit, target: BattleUnit, outcome: Vector2i, roll: int, chance: int, head := false) -> Vector2i:
 	var d := target.data
-	if d.knows("only_a_scratch") and roll > chance - GameData.SCRATCH_MARGIN:
+	if d.knows("only_a_scratch") and roll > chance - GameData.SCRATCH_MARGIN and armor_skill_fires(target, "only_a_scratch"):
 		outcome = Vector2i(maxi(1, int(ceil(outcome.x * GameData.SCRATCH_SHARE))), int(outcome.y * GameData.SCRATCH_SHARE))
 		tally(target, "only_a_scratch")
 		hud.log_message(tr("%s takes only a scratch.") % _name_bb(target))
 	var layer := target.layer_now(head)
-	if d.knows("mail_takes_it") and not target.mail_took and layer > 0:
-		target.mail_took = true
+	# Step 35a: below full strength (the Load off medium) these two are a chance; the once is spent either way.
+	if d.knows("mail_takes_it") and not target.mail_took and layer > 0 and _spend_once(target, "mail_took", "mail_takes_it"):
 		tally(target, "mail_takes_it")
 		hud.log_message(tr("%s's armor takes the whole blow.") % _name_bb(target))
 		outcome = Vector2i(0, mini(layer, outcome.y + outcome.x))
-	if d.knows("spread_the_blow") and not target.spread_used and layer > 1 and outcome.y >= layer:
-		target.spread_used = true
+	if d.knows("spread_the_blow") and not target.spread_used and layer > 1 and outcome.y >= layer and _spend_once(target, "spread_used", "spread_the_blow"):
 		tally(target, "spread_the_blow")
 		var past := outcome.y - (layer - 1)
 		outcome.y = layer - 1
@@ -4232,6 +4263,9 @@ func _armor_skills_on_hit(attacker: BattleUnit, target: BattleUnit, outcome: Vec
 func _step_aside(u: BattleUnit, foe: BattleUnit) -> void:
 	if u.stepped or not u.is_alive() or not units.has(u) or not foe.is_alive() or u.rooted or immovable(u) or u.data.is_object() \
 			or not u.data.knows("step_aside") or BattleGrid.manhattan(u.cell, foe.cell) != 1:
+		return
+	if not armor_skill_fires(u, "step_aside"):
+		u.stepped = true  # step 35a: below full strength, a chance; the once between turns is spent either way
 		return
 	var dest := push_cell(foe, u)
 	if dest == NO_CELL:
@@ -4405,10 +4439,10 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 		"pull":  # step 33b-2
 			await _pull(attacker, target)
 		"push":
-			if not await _push(attacker, target) and not immovable(target):
+			if not await _push(attacker, target) and not _firm:
 				hud.log_message(tr("%s has nowhere to go: the shove only staggers them.") % whom)
 		"swing_round":  # step 18c
-			if can_swing_round(attacker, target):
+			if can_swing_round(attacker, target) and not immovable(target, true):  # step 35a: Rooted, a chance
 				hud.log_message(tr("%s swings %s round by the collar: they trade places.") % [_name_bb(attacker), whom])
 				await _swap(attacker, target)
 			_lose_ap(target, GameData.DAZE_AP)

@@ -18,7 +18,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   tusks first: the hit row shows an orc's face and tusks, the idle breathes, but in most idle and walk frames the face is
   still a lump with two yellow dots, and the sheet came at half the first's size (1344x756). The owner asked for **a third try**
   (`orc_male_basics_c`, in the queue): the second try attached for the body, the head a fifth of his height and raised,
-  the face spelled out pixel by pixel (red eyes, a dark brow, tusks two pixels wide and pale). **Next once the orc holds**: a tool to cut a basics sheet (cells from the white, shrunk to the height, on the
+  the face spelled out pixel by pixel (red eyes, a dark brow, tusks two pixels wide and pale). **The third try holds**
+  (2026-12-21): eyes and tusks in every frame, full size. **Next (Claude, code)**: a tool to cut a basics sheet (cells from the white, shrunk to the height, on the
   canvas by the feet; the orc may need a bigger canvas) and a look at them beside the human and the old bodies; if they
   hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
   painted caught up on a sheet of the three peoples. The gear painting goes on meanwhile.
@@ -38,13 +39,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   back between frames 5 and 6 (abrupt on the sheet).
   **33f-2's layers are written** (2026-12-20, `art_source/gemini/gear_layers_prompts.md`, second in the paint queue): 60
   pieces in 120 pictures, seven peoples a picture (the owner's choice), cut by `tools/gear_layers.gd -- cut`. **Seven a
-  picture works** (2026-12-20: on the mannequins' grid, crisp, every people matched 94-100%). **Painted and cut: 28
-  pieces, 285 layers in the game** (2026-12-21: every chest piece of the free peoples, the hood, every helmet of the free
-  peoples, the Bellman's Kettle, the Houndskull, the leather and splinted leggings; `gear_layers/cut.json`). **The scale
+  picture works** (2026-12-20: on the mannequins' grid, crisp, every people matched 94-100%). **Painted and cut: 37
+  pieces, 362 layers in the game** (2026-12-21: every chest piece of the free peoples, the hood, every helmet of the free
+  peoples but the women's barbute (Gemini refused it once: its description is reworded), the Bellman's Kettle, the
+  Houndskull, every legwear and boot of the free peoples, the orc hide jerkin on the men; `gear_layers/cut.json`). **The scale
   coat is repainted** (2026-12-21) and reads as scales on the sheet; cut small, the women's still looks a little like mail:
   worth a look in play. **Next**: cut each new picture as the owner paints (`cut` alone skips what is cut, about a minute
   a picture). **The ants' other figures are written** (2026-12-21, `art_source/gemini/ant_brood_prompts.md`, in the
-  queue): the red worker as the gold ant's sheets recoloured, the soldier and the queen each in two 12-frame sheets.
+  queue). **The red worker is in the game** (2026-12-21: its two sheets, a clean recolour of the gold ant's; sheet B came at half
+  size and the cutter now scales it to A's). **The soldier and the queen came out as the worker twice** (first tries a
+  worker with a bigger head and a bee; second tries, with the proportions spelled out, still the worker's body: the gold
+  ant's sheet attached for the pixel art made Gemini copy its body and poses). **Third tries** (the owner: make them better):
+  a **design still** of each first (one big picture, only the boar attached), judged by the owner, then the sheets attach it
+  (`ant_soldier_design`, `ant_queen_design`, then `*3_a`, `*3_b`). A lesson for every new beast: never attach a kindred
+  creature's sheet, even for the style.
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -434,6 +442,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     closed helmet, sallet and spangenhelm, the leather and splinted leggings, the Bellman's Kettle, the Houndskull, the
     repainted scale coat); 28 pieces in all.
   - Tests: the ant's 12-frame clips (`factions_test`), each maul's own picture in its three clips (`progression_test`).
+  - Later the same day: **the red worker** (`ant_red`) cut and in (the cutter scales a sheet B saved at half size to its
+    A's); 9 more gear pieces cut (every legwear and boot, the orc hide jerkin on the men), 37 pieces, 362 layers; the orc
+    body's third try kept; the soldier's and queen's third tries written as design stills first.
 - **Step 35a: the armor branches by the Load** (2026-12-21, no new save version; `docs/armor_by_weight.md`, settled with the
   owner 2026-12-20 and 21). The Light, Medium and Heavy armor branches no longer go by the chest piece's `type`:
   - **The Load** (`Combatant.armor_load`): the `fatigue` of the armor in `GameData.LOAD_SLOTS` (body, head, legs, feet,

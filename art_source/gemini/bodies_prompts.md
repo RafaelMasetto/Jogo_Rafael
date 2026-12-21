@@ -147,6 +147,10 @@ drawn: at this size a face is a handful of pixels, so each must be named.
 > never smudged. He must not look like a troll, a stone golem, an ogre, an ape or a hulk-like giant, and his face must
 > never be a blank lump with two dots: a big, brutal, battle-scarred orc whose **tusks and scowl show in every frame**.
 
+**Third try** (`bodies/orc_male_basics_c.jpeg`, 2026-12-21): **it holds**. The red eyes, the dark brow and the pale tusks show
+in every one of the 24 frames, the head sits above the shoulders, the hit roars with the jaw open, and the sheet came at full
+size (2688x1512). Kept for the pilot's cut.
+
 The first try's prompt, kept as it was:
 
 <!-- (painted: art_source/gemini/bodies/orc_male_basics.jpeg) -->

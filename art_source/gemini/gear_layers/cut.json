@@ -136,11 +136,30 @@
 		"dwarf_female",
 		"winged_female"
 	],
+	"hobnailed_boots": [
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male"
+	],
 	"hood": [
 		"orc_male",
 		"skeleton",
 		"draugr_male",
 		"orc_female"
+	],
+	"iron_toed_boots": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male"
 	],
 	"kettle_hat": [
 		"dwarf_male",
@@ -169,6 +188,20 @@
 		"orc_male",
 		"goblin_male",
 		"skeleton",
+		"draugr_male",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
+	"mail_chausses": [
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
 		"draugr_male"
 	],
 	"old_breastplate": [
@@ -185,6 +218,12 @@
 		"orc_female",
 		"goblin_female"
 	],
+	"orc_hide_jerkin": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male"
+	],
 	"plate_armor": [
 		"dwarf_male",
 		"elf_male",
@@ -196,6 +235,16 @@
 		"winged_female",
 		"orc_female",
 		"goblin_female"
+	],
+	"plate_greaves": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male"
 	],
 	"ring_jerkin": [
 		"human_male",
@@ -224,6 +273,16 @@
 		"winged_female",
 		"orc_female",
 		"goblin_female"
+	],
+	"sabatons": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male"
 	],
 	"sallet": [
 		"dwarf_male",
@@ -264,7 +323,7 @@
 		"orc_female",
 		"goblin_female"
 	],
-	"splinted_leggings": [
+	"splinted_boots": [
 		"human_male",
 		"dwarf_male",
 		"elf_male",
@@ -273,6 +332,22 @@
 		"goblin_male",
 		"skeleton",
 		"draugr_male"
+	],
+	"splinted_leggings": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
 	],
 	"the_bellmans_kettle": [
 		"human_male",
@@ -315,6 +390,26 @@
 		"winged_female",
 		"orc_female",
 		"goblin_female"
+	],
+	"the_long_road": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male"
+	],
+	"the_marchers_greaves": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male"
 	],
 	"the_red_jack": [
 		"human_male",

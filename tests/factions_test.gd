@@ -1153,9 +1153,11 @@ func _test_ants() -> void:
 			u.look_id = look
 			var tex := PixelArt.unit_texture(u, GameData.TEAM_ENEMY)
 			_check(tex != null and tex.get_width() >= 20, "%s has a figure (%d wide)" % [look, tex.get_width() if tex else 0])
-	var w := PixelArt.unit_texture(worker, GameData.TEAM_ENEMY).get_width()
+	# On screen: a painted look and a code drawing have pixels of different sizes (PixelArt.pixel_scale).
+	var wt := PixelArt.unit_texture(worker, GameData.TEAM_ENEMY)
 	var queen := Combatant.create("ant_queen", _seeded(4), true)
-	_check(PixelArt.unit_texture(queen, GameData.TEAM_ENEMY).get_width() > w, "the queen is bigger than a worker")
+	var qt := PixelArt.unit_texture(queen, GameData.TEAM_ENEMY)
+	_check(qt.get_width() * PixelArt.pixel_scale(qt) > wt.get_width() * PixelArt.pixel_scale(wt), "the queen is bigger than a worker")
 	_check(PixelArt.lair_texture("ant_hill") != PixelArt.lair_texture("bandit_camp"), "the hill has its own map icon")
 	# They carry gold dust: a brood pays more than a wolf pack of the same strength.
 	var ants := 0

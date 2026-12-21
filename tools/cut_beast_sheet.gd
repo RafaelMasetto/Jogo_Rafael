@@ -47,7 +47,8 @@ func _init() -> void:
 	var first: Image
 	if paths.size() == 2:
 		var a := _cut(paths[0], ROWS_12)
-		var b := _cut(paths[1], ROWS_12)
+		# Gemini saves a sheet at either of two sizes: sheet B is scaled to sheet A's, so their frames match.
+		var b := _cut(paths[1], ROWS_12, a.get("size", Vector2i.ZERO))
 		if a.is_empty() or b.is_empty():
 			quit(1)
 			return
@@ -105,12 +106,14 @@ func _init() -> void:
 
 ## A sheet cut into its cells (6 columns, `rows` rows), each with its white made clear: {"cell": a cell's size,
 ## "cells": the rows of frames}, or {} when the sheet cannot be read.
-func _cut(path: String, rows: int) -> Dictionary:
+func _cut(path: String, rows: int, size: Vector2i = Vector2i.ZERO) -> Dictionary:
 	var sheet := Image.load_from_file(path)
 	if sheet == null:
 		push_error("cannot read " + path)
 		return {}
 	sheet.convert(Image.FORMAT_RGBA8)
+	if size != Vector2i.ZERO and sheet.get_size() != size:
+		sheet.resize(size.x, size.y, Image.INTERPOLATE_NEAREST)
 	var cell := Vector2i(sheet.get_width() / COLS, sheet.get_height() / rows)
 	var cells := []
 	for r in rows:
@@ -118,7 +121,7 @@ func _cut(path: String, rows: int) -> Dictionary:
 		for c in COLS:
 			row.append(_clear_white(sheet.get_region(Rect2i(c * cell.x, r * cell.y, cell.x, cell.y))))
 		cells.append(row)
-	return {"cell": cell, "cells": cells}
+	return {"cell": cell, "cells": cells, "size": sheet.get_size()}
 
 
 ## The white around the beast made clear: a flood from the cell's edges through near-white pixels only.

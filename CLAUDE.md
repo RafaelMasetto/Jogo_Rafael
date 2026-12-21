@@ -110,7 +110,10 @@ started, prints the script errors and failed checks, and ends with one line per 
     death's first frames and back); the gold ant is the first. The older looks keep their 30-frame sheets (6 by 5: idle,
     walk, run, attack, two flinches and a death, `art_source/gemini/beast_sprites_prompts.md`), cut by
     `tools/cut_beast_sheet.gd`, which learns the 12-frame layout with the ant. Gemini also paints **variations** (new
-    looks of a beast) from a kept sheet.
+    looks of a beast) from a kept sheet. **A new creature's attachments** (2026-12-21, the ant soldier and queen came out
+    as the worker twice): never attach a kindred creature's sheet, even "for the pixel art only" (Gemini copies its body
+    and poses); attach an unrelated beast's for the style, and for a creature unlike any painted yet, paint a **design
+    still** first (one big picture), which the sheets then attach.
   - **Paper-doll gear**: each piece's still layer is painted over the peoples' mannequins, **seven peoples a picture**
     (the owner, 2026-12-20): one piece worn by the six men (with the skeleton and the draugr when they wear it), then by
     the six women with the men's picture attached, so it looks the same on everyone; the same peoples in their own

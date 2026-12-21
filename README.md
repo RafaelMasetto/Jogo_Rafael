@@ -875,13 +875,14 @@ piece's type:
   (`Combatant.armor_load`), the pieces' own weight whatever eases the fatigue. A gambeson kit weighs about 8, a mail kit
   31-35, a plate kit 48-59. It shows on the Company screen ("Load 31, medium") and in the battle's Armor tooltip, with
   each piece's share and how much of each branch works; each armor piece's details say what it adds.
-- **Bands**: the Light skills work in full up to a Load of 25, the Medium from 26 to 42, the Heavy from 43
+- **Bands**: the Light skills work in full up to a Load of 21, the Medium from 22 to 35, the Heavy from 36 (25 and 43 at
+  first; moved in 35b so the Quality kits fall where they look)
   (`GameData.LOAD_LIGHT_MAX`, `LOAD_HEAVY_MIN`). **Soft edges**: outside its band a skill fades over 10 points of Load, to
   nothing (`LOAD_FADE`, `Combatant.band_strength`).
 - **Strength gives room**: each band widens on both sides by the fighter's **Room**, (Endurance - 100) / 5 within ±5
   (`load_room`): a strong fighter stays at full strength further past each edge, a slight one feels each edge sooner.
   Endurance only grows, so **nobody loses an armor tree by becoming stronger**.
-- A skill with a number gives its share (Slip aside's +5 Defense is +4 at Load 27, +2 at 31, nothing at 35; Iron hide,
+- A skill with a number gives its share (Slip aside's +5 Defense is +4 at Load 23, +2 at 27, nothing at 31; Iron hide,
   Broad back, Second skin, Light step, Hard to pin, Rings that turn, Well oiled, Like hitting an anvil, Arrows glance
   off, No gap to find and The last plate the same); **one with none works as a chance** equal to its strength (Thin air,
   Only a scratch, A step aside, The mail takes it, Spread the blow, Rooted; `Battle.armor_skill_fires`; Rooted's is

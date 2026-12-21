@@ -15342,3 +15342,14 @@ msgstr "Ritmo: %d ataques seguidos erraram: +%d nas duas Defesas (com a Carga le
 
 msgid "Rhythm: the light Load's own gift, no skill needed. Every attack that misses a fighter at a light Load adds a beat, up to 4; each beat is +3 to both Defenses, times how much of the Light band their Load is in. An attack that lands on them ends it. The longer they go untouched, the harder they are to touch."
 msgstr "Ritmo: o dom próprio da Carga leve, sem precisar de habilidade. Cada ataque que erra um combatente com Carga leve soma um compasso, até 4; cada compasso dá +3 nas duas Defesas, vezes o quanto a Carga está na faixa leve. Um ataque que acerta acaba com ele. Quanto mais tempo sem ser tocado, mais difícil de tocar."
+msgid "Works at a light Load (the weight of all the armor worn): in full up to 21, fading to nothing by 31; a strong fighter has more room."
+msgstr "Funciona com Carga leve (o peso de toda a armadura vestida): inteira até 21, sumindo até 31; um combatente forte tem mais folga."
+
+msgid "Works at a medium Load (the weight of all the armor worn): in full from 22 to 35, fading 10 either side; a strong fighter has more room."
+msgstr "Funciona com Carga média (o peso de toda a armadura vestida): inteira de 22 a 35, sumindo ao longo de 10 de cada lado; um combatente forte tem mais folga."
+
+msgid "Works at a heavy Load (the weight of all the armor worn): in full from 36, fading to nothing 10 below; a strong fighter has more room."
+msgstr "Funciona com Carga pesada (o peso de toda a armadura vestida): inteira a partir de 36, sumindo até 10 abaixo; um combatente forte tem mais folga."
+
+msgid "Load: the weight of all the armor a fighter wears (body, head, legs, feet and hands; each piece's fatigue). The Light, Medium and Heavy armor skills work by it: Light in full up to 21, Medium from 22 to 35, Heavy from 36; outside its band a skill fades over 10 points, to nothing (a skill with a number gives part of it, one with none works as a chance)."
+msgstr "Carga: o peso de toda a armadura que um combatente veste (corpo, cabeça, pernas, pés e mãos; a fadiga de cada peça). As habilidades de armadura leve, média e pesada funcionam por ela: leve inteira até 21, média de 22 a 35, pesada a partir de 36; fora da sua faixa uma habilidade some ao longo de 10 pontos (uma com número dá parte dele, uma sem número funciona como uma chance)."

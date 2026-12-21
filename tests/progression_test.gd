@@ -158,10 +158,10 @@ func _test_skill_tree() -> void:
 	s.set_gear("right_hand", "sword")
 	s.set_gear("chest", "chainmail")
 	s.endurance = 100  # step 35a: Room 0, the plain edges
-	s.test_load = 31  # a mail kit: the Light skills at 40% (6 past 25), the Heavy ones at none
+	s.test_load = 26  # a mail kit: the Light skills at half (5 past 21), the Heavy ones at none (10 short of 36)
 	var armor := s.total_armor()
-	_check(s.skill_active("true_edge") and s.skill_mod("hit") == 5 and s.skill_mod("defense") == 2,
-		"with a sword in a mail kit (Load 31): True edge works, Slip aside gives 2 of its 5 Defense (%d)" % s.skill_mod("defense"))
+	_check(s.skill_active("true_edge") and s.skill_mod("hit") == 5 and s.skill_mod("defense") == 3,
+		"with a sword in a mail kit (Load 26): True edge works, Slip aside gives 3 of its 5 Defense (%d)" % s.skill_mod("defense"))
 	var pieces := func(): return s.equipment.values().reduce(func(sum, id): return sum + int(GameData.item(id).get("armor", 0)), 0)
 	_check(not s.knows("iron_hide") and armor == pieces.call() + s.skill_mod("armor") and s.armor_type() == "medium", "chainmail is medium armor now (20a-3): no iron hide")
 	s.set_gear("chest", "plate_armor")

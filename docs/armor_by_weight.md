@@ -138,7 +138,9 @@ skills keep their effects.
 
 ## The rule: strength gives room (chosen 2026-12-20, for now)
 
-**The bands go by the Load itself** (option A's edges): Light up to 25, Medium 26 to 42, Heavy 43 and up.
+**The bands go by the Load itself**: Light up to 21, Medium 22 to 35, Heavy 36 and up (**moved in 35b**, 2026-12-21, the owner:
+at first option A's 25 / 26-42 / 43, which left the Quality kits a band too light; the tables below use the first edges).
+The two bands' fades now overlap more: a medium kit of 33 has the Heavy skills at 70%.
 
 **Soft edges** (the owner's answer 3): an armor skill is at **full strength inside its band** and **fades over the next
 10 points of Load outside it**, to nothing.
@@ -241,3 +243,8 @@ The runs again, before and with Rhythm (3 seeds, four peoples):
 
 Light now lasts longer and edges past medium late; heavy still leads. Still open: the edges (21 and 36) and whether a
 heavy Load should cost something.
+### The edges moved (2026-12-21)
+
+The owner: move the edges. Light up to 21, Medium 22-35, Heavy from 36. The runs again (3 seeds, four peoples): late, heavy
+11 of 12, medium 5, light 3; mid, heavy 12, medium 12, light 11. Within the noise of 3 seeds, light went back from 5 to 3
+late (fewer light enemies keep their Rhythm too); heavy still leads. Open: a cost for a heavy Load.

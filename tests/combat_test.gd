@@ -345,10 +345,10 @@ func _test_load() -> void:
 		rooms.append(m.load_room())
 	_check(rooms == [-4, -3, 0, 4, 5, 5], "load: the Room by Endurance (%s)" % [rooms])
 	m.endurance = 100
-	_check(m.band_span("light") == Vector2i(-1000, 25) and m.band_span("medium") == Vector2i(26, 42) and m.band_span("heavy") == Vector2i(43, 100000),
+	_check(m.band_span("light") == Vector2i(-1000, 21) and m.band_span("medium") == Vector2i(22, 35) and m.band_span("heavy") == Vector2i(36, 100000),
 		"load: the plain bands at Endurance 100")
 	m.endurance = 120
-	_check(m.band_span("light").y == 29 and m.band_span("medium") == Vector2i(22, 46) and m.band_span("heavy").x == 39, "load: Endurance 120 widens each band by 4")
+	_check(m.band_span("light").y == 25 and m.band_span("medium") == Vector2i(18, 39) and m.band_span("heavy").x == 32, "load: Endurance 120 widens each band by 4")
 	m.endurance = 100
 	# The soft edges.
 	_check(is_equal_approx(Combatant.fade(25, Vector2i(-1000, 25)), 1.0) and is_equal_approx(Combatant.fade(27, Vector2i(-1000, 25)), 0.8)
@@ -371,37 +371,37 @@ func _test_load() -> void:
 	m.endurance = 100
 	# A skill with a number gives its share; At home in anything lends the Medium strength.
 	m.skills = ["dodge"]
+	m.test_load = 23
+	_check(m.skill_mod("defense") == 4 and is_equal_approx(m.skill_strength("dodge"), 0.8), "load: Slip aside at Load 23 gives 4 of its 5 Defense")
 	m.test_load = 27
-	_check(m.skill_mod("defense") == 4 and is_equal_approx(m.skill_strength("dodge"), 0.8), "load: Slip aside at Load 27 gives 4 of its 5 Defense")
+	_check(m.skill_mod("defense") == 2, "load: 2 at Load 27")
 	m.test_load = 31
-	_check(m.skill_mod("defense") == 2, "load: 2 at Load 31")
-	m.test_load = 35
-	_check(m.skill_mod("defense") == 0 and not m.knows("dodge"), "load: nothing at Load 35")
+	_check(m.skill_mod("defense") == 0 and not m.knows("dodge"), "load: nothing at Load 31")
 	m.skills = ["dodge", "at_home_in_anything"]
 	_check(m.skill_mod("defense") == 5 and m.knows("dodge"), "load: At home in anything, full at a medium Load, lends the Light skills its strength")
 	m.skills = ["iron_hide"]
-	m.test_load = 39
+	m.test_load = 32
 	_check(is_equal_approx(m.iron_hide_share(), 1.0 + 0.15 * 0.6), "load: Iron hide at 60% gives 9% more points")
 	m.skills = ["light_step"]
-	m.test_load = 30
+	m.test_load = 26
 	_check(m.step_fatigue() == roundi(GameData.STEP_FATIGUE * 0.5), "load: Light step at half strength takes half the step's fatigue off")
 	m.test_load = 52
 	_check(m.step_fatigue() == GameData.STEP_FATIGUE, "load: none at a heavy Load")
 	m.skills = ["broad_back"]
 	_check(m.fatigue_penalty() == m.gear_fatigue() - 12, "load: Broad back in full at Load 52")
-	m.test_load = 38
-	_check(m.fatigue_penalty() == m.gear_fatigue() - 6, "load: half of it at Load 38 (half strength)")
+	m.test_load = 31
+	_check(m.fatigue_penalty() == m.gear_fatigue() - 6, "load: half of it at Load 31 (half strength)")
 	# A skill with no number works as a chance.
 	var b := _make_battle()
 	var u := _armed(b, GameData.TEAM_PLAYER, Vector2i(4, 3), "sword")
 	u.data.endurance = 100
 	u.data.skills = ["thin_air"]
-	u.data.test_load = 25
+	u.data.test_load = 21
 	var always := true
 	for i in 20:
 		always = always and b.armor_skill_fires(u, "thin_air")
 	_check(always, "load: a yes-or-no skill always works at full strength (no roll)")
-	u.data.test_load = 32
+	u.data.test_load = 28
 	var fired := 0
 	for i in 1000:
 		if b.armor_skill_fires(u, "thin_air"):
@@ -410,7 +410,7 @@ func _test_load() -> void:
 	u.data.test_load = 40
 	_check(not b.armor_skill_fires(u, "thin_air"), "load: never at no strength")
 	u.data.skills = ["rooted"]
-	u.data.test_load = 38
+	u.data.test_load = 31
 	_check(not b.immovable(u), "load: Rooted at half strength: a preview does not count it")
 	var held := 0
 	for i in 400:
@@ -436,7 +436,7 @@ func _test_load() -> void:
 	_check(u.rhythm == GameData.RHYTHM_MOST and u.rhythm_defense() == 12 and u.role_defenses(false).has(["rhythm", 12]) and u.role_defenses(true).has(["rhythm", 12]),
 		"rhythm: misses add beats, up to 4: +12 to both Defenses")
 	_check(b.hit_chance(foe, u, foe.cell) == plain_hit - 12, "rhythm: the striker's chance falls by it (%d against %d)" % [b.hit_chance(foe, u, foe.cell), plain_hit])
-	u.data.test_load = 30
+	u.data.test_load = 26
 	_check(u.rhythm_defense() == 6, "rhythm: at half the Light band, half of it (%d)" % u.rhythm_defense())
 	b._keep_rhythm(u, true)
 	_check(u.rhythm == 0 and u.rhythm_defense() == 0 and b.hit_chance(foe, u, foe.cell) == plain_hit, "rhythm: an attack that lands ends it")
@@ -781,7 +781,7 @@ func _test_skill_tree_in_battle() -> void:
 	hero.data.test_load = 52  # a plate kit
 	_check(hero.data.current_resolve() == hero.data.resolve + 10, "unyielding: +10 Resolve in plate")
 	hero.data.set_gear("chest", "chainmail")
-	hero.data.test_load = 30  # a mail kit, short of the Heavy skills' fade
+	hero.data.test_load = 26  # a mail kit, short of the Heavy skills' fade
 	_check(hero.data.current_resolve() == hero.data.resolve, "... not in chainmail, medium armor since 20a-3")
 	hero.data.skills.append("at_home_in_anything")
 	_check(hero.data.current_resolve() == hero.data.resolve + 10, "at home in anything: in medium armor the heavy skills work too")

@@ -3983,7 +3983,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       Load costs nothing in a fight but fatigue. Waiting for the owner: the edges, and how to make the Load cost something
       (Initiative, the step's fatigue) or the Light tree stronger. **Rhythm built** (2026-12-21, the owner: a signature for
       the light first, heavy untouched): every miss on a fighter at a light Load adds a beat (+3 to both Defenses, up to 4),
-      a hit ends it; light late 3 → 5 of 12, mid 9 → 10; heavy still leads (10 of 12). Open: the edges, a cost for heavy.
+      a hit ends it; light late 3 → 5 of 12, mid 9 → 10; heavy still leads (10 of 12). **The edges moved** (2026-12-21, the owner): Light up to 21, Medium 22-35,
+      Heavy from 36; late, heavy 11 of 12, medium 5, light 3; mid 12, 12, 11. Open: a cost for a heavy Load.
 36. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog; was step 35, moved after
     the armor by weight on 2026-12-20): a fighter standing still by trees seen only from nearer; a band that ambushes the
     company starting unseen in cover; a camp caught asleep. A design to settle with the owner first.

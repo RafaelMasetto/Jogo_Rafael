@@ -69,7 +69,43 @@ then the human man (this game's own pixel art, and the scale to measure against)
 
 ## 2. The orc man
 
-<!-- paint: art_source/gemini/bodies/orc_male_basics.png | attach: art_source/gemini/bodies/refs/orc_male_now.png; art_source/gemini/bodies/refs/human_male.png | prefix: Create an image, 16:9. | note: pilot: the orc man, big and thick -->
+**First try** (`bodies/orc_male_basics.jpeg`, 2026-12-21): big and heavy, but **a stone troll, not an orc** (the owner asked
+for a repaint): no tusks to be seen, the face a smear with a few yellow dots, the "small head, a seventh of his height"
+sunk down between the shoulders so it barely shows, the idle row six copies of one frame, a foot loose from its leg in
+several frames. **The second try** below keeps the bulk and puts the face first: a head a sixth of his height, pushed
+forward on the thick neck, its brow, eyes, nose, jaw and two big tusks drawn clearly; the idle breathing; the goblin's
+sheet attached for the layout, as it came right.
+
+<!-- paint: art_source/gemini/bodies/orc_male_basics_b.png | attach: art_source/gemini/bodies/refs/orc_male_now.png; art_source/gemini/bodies/refs/human_male.png; art_source/gemini/bodies/goblin_male_basics.jpeg | prefix: Create an image, 16:9. | note: the orc man again: an orc's face and tusks, not a troll -->
+
+> [the body sheet above]
+>
+> The third attached picture is another people's sheet painted for this game: take from it only **the layout** (6 by 4
+> cells, what each row does, how big a figure stands in its cell) and the pixel art; **not the goblin**.
+>
+> The figure is **an orc man, huge and heavy**: he would stand **a head taller** than the human man in the second attached
+> picture and **twice as broad**. **His face comes first and must read clearly at this size**, exactly as in the first
+> attached picture: the **grey-green skin with a cold blue cast**; a **heavy, jutting brow ridge** in one dark band over
+> **small deep-set eyes that glint red**; a **broad, flat, squashed nose**; a **huge underslung jaw** pushed forward past
+> the upper face; and **two big yellowed tusks**, each as long as his nose, jutting **straight up** from the lower jaw past
+> the upper lip on either side of the mouth, **pale against the dark skin so they show in every frame**. His **head is
+> about a sixth of his height**, carried **forward and up on the neck, never sunk down between the shoulders**: the whole
+> face, brow to chin, is above the line of the shoulders, the ears small and pointed at its sides. Bald.
+> Redraw the body **massive and powerful** (not the first picture's, which is too thin and stooped): **enormous rounded
+> shoulders**; a **neck as thick as his head**, rising from the shoulders, not swallowing the head; a **deep barrel chest**
+> and a **heavy hard gut**; **arms as thick as a man's legs**, the forearms heavier than the upper arms, ending in **huge
+> fists**; **thick, solid legs** planted wide, each foot joined to its leg, **big flat feet** with blunt toes. **Old pale
+> scars** across his chest and one shoulder. He stands **upright and square**, chest out, chin up, weight forward,
+> menacing. Standing still, **he breathes**: in each of the six frames the chest and shoulders rise or fall a little and
+> the fists flex, so **no two frames of row 1 are alike**. When he walks he stomps, his shoulders rolling; when struck he
+> barely rocks back, a grunt with the tusks bared, then leans in again.
+> He must not look like a troll, a stone golem, an ogre, an ape, a hulk-like green giant or a bodybuilder posing, and his
+> face must never be a blank lump with dots for eyes: a big, brutal, battle-scarred **orc**, his tusks and his scowl the
+> first thing anyone sees.
+
+The first try's prompt, kept as it was:
+
+<!-- (painted: art_source/gemini/bodies/orc_male_basics.jpeg) -->
 
 > [the body sheet above]
 >

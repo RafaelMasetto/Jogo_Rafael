@@ -12,7 +12,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   at one scale. Targets: human 46, elf 47, dwarf about 36 (as broad), goblin about 33 (wiry), orc about 54 (half again a
   human's bulk). **The pilot's prompts are written** (`art_source/gemini/bodies_prompts.md`, first in the paint queue after
   the figures pilot): the goblin man and the orc man, each one 6x4 sheet of the basics (idle 6, walk 12, hit 6) in
-  Gemini, bare. **Next once painted**: a tool to cut a basics sheet (cells from the white, shrunk to the height, on the
+  Gemini, bare. **Painted** (2026-12-21): **the goblin holds** (`bodies/goblin_male_basics.jpeg`: small, wiry, hunched, the
+  old face; the hit cringes); **the orc is to repaint** (the owner): a stone troll with no tusks, a smeared face sunk in
+  the shoulders, an idle of six copies; the second try's prompt (`orc_male_basics_b`, in the queue) puts the face and
+  tusks first and attaches the goblin's sheet for the layout. **Next once the orc holds**: a tool to cut a basics sheet (cells from the white, shrunk to the height, on the
   canvas by the feet; the orc may need a bigger canvas) and a look at them beside the human and the old bodies; if they
   hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
   painted caught up on a sheet of the three peoples. The gear painting goes on meanwhile.
@@ -22,40 +25,38 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   PixelLab sprite (`beasts/ant_gold.jpeg`, clean), and the elf woman's chainmail and iron helmet as still layers over her
   still mannequin (`pilot/`, on the mannequin's own pixel grid). **Then the owner (2026-12-20): the beasts in 12-frame clips
   too**, as the people's: the ant's prompt is now two sheets, `beasts/ant_gold_a.png` (idle, scuttle) and `ant_gold_b.png`
-  (bite, death; the hit cut from the death's start), **to paint**. **The chainmail and helmet are in the game**
+  (bite, death; the hit cut from the death's start), painted 2026-12-20. **The chainmail and helmet are in the game**
   (2026-12-20, `tools/cut_still_layer.gd`; the elf woman wears them, fitted to her idle, walk and hit; her painted blows
-  keep the stand-ins): **the owner judges them** (`art_source/gemini/pilot/pilot_comparison.png`, and in play). **Left, in
-  code**: `tools/cut_beast_sheet.gd` to learn the two 6x4 sheets (12 frames a clip, half the time a frame in
-  `tools/import_beast_animations.gd`) and the ant's look wired in (`tools/import_beasts.gd`). **Settled (the owner,
-  2026-12-20): figures and gear come from Gemini now**, PixelLab only for the map's tiles and pieces (`CLAUDE.md`,
-  *Figures, gear and animations from Gemini*). **The ant's two 12-frame sheets are painted** (2026-12-20,
-  `beasts/ant_gold_a.jpeg`, `_b.jpeg`), not looked at or cut yet: the cutter's 12-frame layout comes next in code.
+  keep the stand-ins): **the owner judges them** (`art_source/gemini/pilot/pilot_comparison.png`, and in play). **Settled
+  (the owner, 2026-12-20): figures and gear come from Gemini now**, PixelLab only for the map's tiles and pieces
+  (`CLAUDE.md`, *Figures, gear and animations from Gemini*). **The gold ant is in the game** (2026-12-21, see *Done*): its
+  two 12-frame sheets cut by `tools/cut_beast_sheet.gd` (A,B), played at half the time a frame. **Worth a look in play**:
+  the ant's size beside the wolves (21 pixels high, 48 long, about a grey wolf's length), and the death's flip onto its
+  back between frames 5 and 6 (abrupt on the sheet).
   **33f-2's layers are written** (2026-12-20, `art_source/gemini/gear_layers_prompts.md`, second in the paint queue): 60
   pieces in 120 pictures, seven peoples a picture (the owner's choice), cut by `tools/gear_layers.gd -- cut`. **Seven a
-  picture works** (2026-12-20: on the mannequins' grid, crisp, every people matched 94-100%). **Painted and cut: 39
-  pictures, 21 pieces, 192 layers in the game** (every chest piece of the free peoples, the hood, the iron, closed and
-  kettle helmets, the spangenhelm, and the sallet on the men; `gear_layers/cut.json`). **Next**: cut each new picture as
-  the owner paints (`cut` alone skips what is cut, about a minute a picture). **To repaint**: the scale coat, men's and women's
-  (2026-12-20, the owner: both came as mail with a row of scales at the hem; requeued, its description and every gear
-  prompt now say how each texture reads at this size). Still to write: the ants' other figures (the rust-red worker, the
+  picture works** (2026-12-20: on the mannequins' grid, crisp, every people matched 94-100%). **Painted and cut: 28
+  pieces, 285 layers in the game** (2026-12-21: every chest piece of the free peoples, the hood, every helmet of the free
+  peoples, the Bellman's Kettle, the Houndskull, the leather and splinted leggings; `gear_layers/cut.json`). **The scale
+  coat is repainted** (2026-12-21) and reads as scales on the sheet; cut small, the women's still looks a little like mail:
+  worth a look in play. **Next**: cut each new picture as the owner paints (`cut` alone skips what is cut, about a minute
+  a picture). Still to write: the ants' other figures (the rust-red worker, the
   soldier, the queen).
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
   "Show files" and a drag).
-- **The maul's next sheets are written (2026-12-20)** for the owner to paint (`figures_12_elf_female.md`, from the generator):
-  on sheets 9a and 9b a weapon layer for each of the eight other two-handed maces (mallet, great hammer, knight's maul,
-  Anvil-Song, the four orc mauls; their refs in `art_source/gemini/figures/refs/<id>.png`, ten times their pictures), and
-  a new tall sheet 9c, `maul_nerve/` (break their nerve: a rising blow from below, then the maul held looming over him),
-  with every maul on it. **When they are baked (Claude)**: `Paperdoll._action_frames` should try the layer named for the
-  weapon's `"picture"` before its `"art"` and `CLIP_WEAPON`, so each maul swings its own; 9c's bare sheet is laid out by
-  `make_tall_sheet.gd` and gets its mannequin, as 9a's.
+- **The maul's sheets 9a-9c are baked (2026-12-21, see *Done*)**: the elf woman's nine two-handed maces each swing their own
+  picture in the bash, the daze and the rising blow (`maul_nerve`). **Left**: nothing plays the daze or the rising blow
+  yet (only the plain blow, `twelve_clip`); wiring the actions' own clips (Daze, Break their nerve) is for later. On the
+  daze sheet four mauls show their head end-on in the thrust frames, the plain maul side-on: **worth a look in play**.
 - **A picture for every skill is in (2026-12-20)**: all 249 skills show a painted picture of their own, no more branch
-  emblem with a tier numeral (16 Gemini sheets, `art_source/gemini/skill_pictures_*_prompts.md`; see *Done*). **Next**: the
-  owner paints the repair sheet (sheet 17, `skill_pictures_repairs_prompts.md`, in the paint queue): sixteen weak cells
-  (two snow scenes filling the cell, headless bodies, floating armour, people facing the wrong way), then Claude cuts it
-  over the old ones. What they taught is in `art_source/gemini/icon_lessons.md` (CLAUDE.md points to it), for every later
-  icon set.
+  emblem with a tier numeral (16 Gemini sheets, `art_source/gemini/skill_pictures_*_prompts.md`; see *Done*). **The repair
+  sheet 17 is cut** (2026-12-21) over the sixteen weak icons; eleven hold. Five came with open helmets filled with flat
+  black, reading as empty (Against the wall, Long pole, Parting shot, Brute force, Rides the blow): **sheet 18**, their
+  repaint (the owner), is written (`skill_pictures_repairs_prompts.md`, in the paint queue; 3 by 2, the sixth cell a
+  second Brute force), then Claude cuts it over them. What they taught is in `art_source/gemini/icon_lessons.md` (lesson 7:
+  never ask for a face "in shadow"), for every later icon set.
 - **Planned with the owner (2026-12-18): step 33**, weapon grades and warbands by step (at the end of this list): five
   grades (Common, Quality, Professional, Masterwork, Named), a path through them for every weapon type, one hand and two,
   cleavers and flails their own types, thrown weapons on three; then armor of every kind, shields and accessories the same
@@ -414,6 +415,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: the gold ant, the mauls' own swings and the skills' repair sheet** (2026-12-21, no new save version).
+  - **The gold ant from Gemini, no PixelLab sprite**: `tools/cut_beast_sheet.gd` takes two sheets, `A,B`, of 6 by 4 (12-frame
+    clips read like a book: A the idle and the scuttle, B the bite and the death; the hit is the death's first frames and
+    back), and `tools/import_beast_animations.gd` plays a 12-frame clip at half the time a frame. `ant_gold` stands 21
+    pixels high (`import_beasts.gd`), no longer drawn in code; the red ant, the soldier and the queen still are.
+  - **Each maul its own swing**: the elf woman's sheets 9a, 9b and the new tall 9c (`maul_nerve`, the rising blow) baked
+    with a layer for each of the nine two-handed maces; `Paperdoll._action_frames` tries the weapon's `"picture"` layer
+    before its `"art"` and `CLIP_WEAPON`.
+  - **Sheet 17 cut** over the sixteen weak skill pictures; the five with black-filled helmets are to repaint (sheet 18,
+    written), and `icon_lessons.md` has lesson 7 (never a face "in shadow"). **The orc body's second try** is written.
+  - **Step 33f-2's gear layers (part)**: 14 more pictures cut, 98 layers (the barbute, bascinet and great helm, the women's
+    closed helmet, sallet and spangenhelm, the leather and splinted leggings, the Bellman's Kettle, the Houndskull, the
+    repainted scale coat); 28 pieces in all.
+  - Tests: the ant's 12-frame clips (`factions_test`), each maul's own picture in its three clips (`progression_test`).
 - **Step 35a: the armor branches by the Load** (2026-12-21, no new save version; `docs/armor_by_weight.md`, settled with the
   owner 2026-12-20 and 21). The Light, Medium and Heavy armor branches no longer go by the chest piece's `type`:
   - **The Load** (`Combatant.armor_load`): the `fatigue` of the armor in `GameData.LOAD_SLOTS` (body, head, legs, feet,

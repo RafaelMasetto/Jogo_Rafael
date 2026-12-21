@@ -1142,7 +1142,13 @@ func _test_ants() -> void:
 	_check(Combatant.create("ant_queen", _seeded(4), true).knows("dies_hard"), "the queen dies hard")
 	for kit_id in ["gold_ant", "ant_soldier", "ant_queen"]:
 		for look in GameData.KITS[kit_id]["art"]:
-			_check(PixelArt.is_code_beast(look) and GameData.BEAST_LOOK_NAMES.has(look), "%s is drawn in code and named" % look)
+			# Drawn in code until Gemini paints it (the gold ant is painted since 2026-12-21, animated in 12-frame clips).
+			var painted := ResourceLoader.exists(PixelArt.BEAST_DIR + look + ".png")
+			_check((painted or PixelArt.is_code_beast(look)) and GameData.BEAST_LOOK_NAMES.has(look), "%s is drawn in code or painted, and named" % look)
+			if painted:
+				var anims := PixelArt.beast_animations(look)
+				_check(anims.size() == 5 and int(anims["idle"]["frames"]) == 12 and is_equal_approx(float(anims["walk"]["time"]), 0.03),
+						"%s plays 12-frame clips at half the time a frame" % look)
 			var u := Combatant.create(kit_id, _seeded(5), true)
 			u.look_id = look
 			var tex := PixelArt.unit_texture(u, GameData.TEAM_ENEMY)
@@ -1223,7 +1229,10 @@ func _test_late_beasts() -> void:
 				continue
 			var anims := PixelArt.beast_animations(look)
 			var clips := ["idle", "walk", "hit", "attack", "death"].filter(func(c): return anims.has(c))
-			_check(clips.size() == 5 and int(anims["walk"]["frames"]) == 6 and int(anims["death"]["frames"]) == 4,
+			# A 30-frame sheet gives a 6-frame walk and a 4-frame death; two 6x4 sheets (the gold ant) 12 frames each.
+			var twelve := clips.size() == 5 and int(anims["walk"]["frames"]) == 12
+			_check(clips.size() == 5 and (twelve and int(anims["death"]["frames"]) == 12
+				or int(anims["walk"]["frames"]) == 6 and int(anims["death"]["frames"]) == 4),
 				"the %s (%s) has all five clips (%s)" % [look, kit_id, clips])
 	_check(PixelArt.unit_texture(dire, GameData.TEAM_ENEMY).get_height() > PixelArt.unit_texture(warg, GameData.TEAM_ENEMY).get_height(),
 		"a dire wolf stands taller than a warg")

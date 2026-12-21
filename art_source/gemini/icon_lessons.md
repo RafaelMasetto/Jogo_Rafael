@@ -17,8 +17,8 @@ torsos whose collar ends in nothing: a mail shirt pulled on by nobody (Second sk
 empty jerkin (Parting shot).
 
 **The rule:** every body in a cell has its head, or the cell's own edge cuts it off. Either frame it so the **top edge cuts
-across the chest or the shoulders** (the head is above the picture), or show the head: **in a helmet whose face is lost in
-shadow, under a hood, or from behind**. Never a collar, a neck or a pair of shoulders with nothing above them. "No faces"
+across the chest or the shoulders** (the head is above the picture), or show the head: **behind a closed visor, a dim face
+under a nasal or a hood, or from behind** (not "a face lost in shadow": lesson 7). Never a collar, a neck or a pair of shoulders with nothing above them. "No faces"
 means hidden faces, not missing heads; say how each face is hidden.
 
 ## 2. Parts with nobody in them
@@ -65,7 +65,19 @@ the creatures' design sheet.
 **The rule:** in every cell that shows a creature, **repeat its line from the design sheet** (`event_pictures_prompts.md`,
 *The creatures*): its colours, its shape and its *must not look like*; "a wolf" alone gets Gemini's average wolf.
 
-## 7. What did work (keep doing it)
+## 7. A face "lost in shadow" painted as a black hole
+
+**What happened** (the repair sheet 17, 2026-12-21): asked for heads "in a helmet whose face is lost in shadow", Gemini
+filled every open helmet with **flat solid black** (Against the wall, Long pole, Parting shot's enemy, Brute force's three
+enemies, Rides the blow). On the dark charcoal ground the black reads as an empty helmet, the very fault of lesson 2.
+
+**The rule:** never ask for a face "in shadow". Say what is **seen** in the helmet instead: **a closed visor or face-plate**
+of iron with a narrow eye-slit or breathing holes, **a nasal bar over a dim face** whose nose, cheek and jaw catch a little
+of the firelight, or **a mail coif and a scarf** pulled up to the eyes; or turn the head away (from behind, in profile
+under a brim). The inside of a helmet is **never a flat black shape**; say so in the cell. Faces may be dim and small, but
+something of a face or of the iron in front of it must be there.
+
+## 8. What did work (keep doing it)
 
 - One strong accent colour per cell, named in the cell, different on every cell of the sheet: the sheets read at 48 pixels.
 - Small whole scenes on the dark charcoal ground, lit from the upper left, attached earlier sheets as the style: every

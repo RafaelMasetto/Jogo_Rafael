@@ -75,7 +75,9 @@ func _import_look(look: String) -> bool:
 			var inside := crop.intersection(Rect2i(Vector2i.ZERO, canvas))
 			strip.blit_rect(frames[i], inside, Vector2i(crop.size.x * i, 0) + inside.position - crop.position)
 		strip.save_png(out_dir.path_join(anim + ".png"))
-		manifest[anim] = {"frames": frames.size(), "time": ANIMS[anim]}
+		# A 12-frame clip (the gold ant on) plays at half the time a frame: as long as six, only smoother.
+		var time: float = ANIMS[anim] / 2.0 if frames.size() >= 12 else ANIMS[anim]
+		manifest[anim] = {"frames": frames.size(), "time": time}
 		print("%s %s: %d frames of %dx%d" % [look, anim, frames.size(), crop.size.x, crop.size.y])
 	var file := FileAccess.open(out_dir.path_join("anims.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify(manifest, "\t", false) + "\n")

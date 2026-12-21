@@ -14,9 +14,15 @@ extends SceneTree
 ## HEIGHT: the standing figure's height in pixels on the board (default 60). WHITE (default 0.88): how light the sheet's
 ## white is; a white beast (the snow wolf) takes a stricter one, 0.97, so its fur is not taken for the white. Then run tools/import_beasts.gd and
 ## tools/import_beast_animations.gd.
+##
+## The 12-frame clips (the owner, 2026-12-20; the gold ant first): SHEET is two sheets joined by a comma, A,B, each 6
+## columns by 4 rows, two clips of twelve read like a book. A: rows 1-2 the idle, rows 3-4 the walk; B: rows 1-2 the
+## bite, rows 3-4 the death. The hit is the death's first frames and back (as the 6x5 hit is its flinches).
+## tools/import_beast_animations.gd plays a 12-frame clip at half the time a frame, so it lasts as long as six.
 
 const COLS := 6
 const ROWS := 5
+const ROWS_12 := 4
 const CANVAS := Vector2i(96, 80)
 ## An enclosed patch of white at least this big (in the sheet's pixels) is background, not a highlight.
 const MIN_PATCH := 20
@@ -30,30 +36,55 @@ func _init() -> void:
 		print("Usage: ... --script res://tools/cut_beast_sheet.gd -- SHEET LOOK FOLDER [HEIGHT]")
 		quit(1)
 		return
-	var sheet := Image.load_from_file(String(args[0]))
-	sheet.convert(Image.FORMAT_RGBA8)
 	var look := String(args[1])
 	var folder := String(args[2])
 	var height := int(args[3]) if args.size() > 3 else 60
 	if args.size() > 4:
 		white_floor = float(args[4])
-	var cell := Vector2i(sheet.get_width() / COLS, sheet.get_height() / ROWS)
-	var cells := []
-	for r in ROWS:
-		var row := []
-		for c in COLS:
-			row.append(_clear_white(sheet.get_region(Rect2i(c * cell.x, r * cell.y, cell.x, cell.y))))
-		cells.append(row)
+	var paths := String(args[0]).split(",")
+	var cell := Vector2i.ZERO
+	var frames := {}
+	var first: Image
+	if paths.size() == 2:
+		var a := _cut(paths[0], ROWS_12)
+		var b := _cut(paths[1], ROWS_12)
+		if a.is_empty() or b.is_empty():
+			quit(1)
+			return
+		if a["cell"] != b["cell"]:
+			push_error("sheets A and B are not the same size: cells %s and %s" % [a["cell"], b["cell"]])
+			quit(1)
+			return
+		cell = a["cell"]
+		var ca: Array = a["cells"]
+		var cb: Array = b["cells"]
+		var death: Array = cb[2] + cb[3]
+		# The hit: the blow lands (the death's first frames, the reel back), then the same way back to the stance.
+		frames = {
+			"idle": ca[0] + ca[1],
+			"walk": ca[2] + ca[3],
+			"hit": [ca[0][0], death[0], death[1], death[2], death[2], death[2], death[1], death[1], death[0], death[0], ca[0][0], ca[0][0]],
+			"attack": cb[0] + cb[1],
+			"death": death,
+		}
+		first = ca[0][0]
+	else:
+		var s := _cut(paths[0], ROWS)
+		if s.is_empty():
+			quit(1)
+			return
+		cell = s["cell"]
+		var cells: Array = s["cells"]
+		frames = {
+			"idle": cells[0],
+			"walk": cells[2],
+			"hit": [cells[0][0], cells[4][0], cells[4][1], cells[4][1], cells[4][0], cells[0][0]],
+			"attack": cells[3],
+			"death": (cells[4] as Array).slice(2, 6),
+		}
+		first = cells[0][0]
 	# One scale for every frame: the first idle frame stands `height` pixels tall.
-	var first: Image = cells[0][0]
 	var scale := float(height) / first.get_used_rect().size.y
-	var frames := {
-		"idle": cells[0],
-		"walk": cells[2],
-		"hit": [cells[0][0], cells[4][0], cells[4][1], cells[4][1], cells[4][0], cells[0][0]],
-		"attack": cells[3],
-		"death": (cells[4] as Array).slice(2, 6),
-	}
 	var anims_dir := ProjectSettings.globalize_path("res://art_source/pixellab/anims_beasts/" + look)
 	for anim in frames:
 		var dir := anims_dir.path_join(anim)
@@ -66,10 +97,28 @@ func _init() -> void:
 		print("%s %s: %d frames" % [look, anim, list.size()])
 	var still_dir := ProjectSettings.globalize_path("res://art_source/pixellab/beasts/" + folder)
 	DirAccess.make_dir_recursive_absolute(still_dir)
-	var still := _place(cells[0][0], scale, cell)
+	var still := _place(first, scale, cell)
 	still.save_png(still_dir.path_join("east.png"))
 	print("%s: still %s on a %s canvas (scale %.3f)" % [look, still.get_used_rect().size, CANVAS, scale])
 	quit()
+
+
+## A sheet cut into its cells (6 columns, `rows` rows), each with its white made clear: {"cell": a cell's size,
+## "cells": the rows of frames}, or {} when the sheet cannot be read.
+func _cut(path: String, rows: int) -> Dictionary:
+	var sheet := Image.load_from_file(path)
+	if sheet == null:
+		push_error("cannot read " + path)
+		return {}
+	sheet.convert(Image.FORMAT_RGBA8)
+	var cell := Vector2i(sheet.get_width() / COLS, sheet.get_height() / rows)
+	var cells := []
+	for r in rows:
+		var row := []
+		for c in COLS:
+			row.append(_clear_white(sheet.get_region(Rect2i(c * cell.x, r * cell.y, cell.x, cell.y))))
+		cells.append(row)
+	return {"cell": cell, "cells": cells}
 
 
 ## The white around the beast made clear: a flood from the cell's edges through near-white pixels only.

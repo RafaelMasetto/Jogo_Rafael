@@ -40,8 +40,9 @@ replaces the sixteen icons.
 > well as by shape. Each icon shows one skill of a hardened fighter: what the skill does, as one telling moment or one
 > telling object, never a generic weapon on its own. Plain, worn mercenary and peasant gear, not heroic, not ornate, no
 > gold leaf; grim, bleak, weathered, violent. No text, no letters, no numbers, no Roman numerals, no runes that read as
-> writing, no frames or borders inside the cells, no magical glow. **People:** no face is ever seen (it is lost in a
-> helmet's shadow, under a hood, or the head is seen from behind), but every body has its head or is cut off by the cell's
+> writing, no frames or borders inside the cells, no magical glow. **People:** no face is seen up close (it is behind a
+> closed visor, dim under a nasal or a hood, or the head is seen from behind; the inside of a helmet is never a flat black
+> shape), but every body has its head or is cut off by the cell's
 > own edge: never a collar or a neck with nothing above it. A hand, an arm, a wing or a leg comes in from the cell's edge,
 > where its body is, or belongs to a body we see; armour and helmets are worn by somebody or lie on the ground, never
 > float in the air. Say which way each body faces. **Ground:** each scene stands on a small patch of ground in the middle
@@ -137,3 +138,68 @@ replaces the sixteen icons.
 The command, once it is saved:
 
     tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --inset=12 --tolerance=-1 --size=48 res://art_source/gemini/skill_pictures/sheet_17.png res://assets/ui/skill_icons eyes_on_both_sides second_skin broad_back stubborn watchful_eye pack_hunter elder blood_trail against_the_wall long_pole parting_shot between_fire_and_sun diving_strike brute_force rides_the_blow plays_to_the_crowd
+
+## Sheet 18: the five black faces painted again
+
+**Sheet 17 came in** (2026-12-21) and holds for eleven cells, cut over the old icons. Five open helmets came out filled
+with flat black (`icon_lessons.md`, lesson 7): Against the wall, Long pole, Parting shot, Brute force and Rides the blow
+read as empty helmets on the dark ground. The owner asked for them again. Sheet 18 has six cells, 3 by 2: the five, and a
+second try of Brute force (three faces in one cell, the hardest), so the better one can be kept. Each keeps its accent and
+idea; every helmet now says what is seen in it. Save it as `art_source/gemini/skill_pictures/sheet_18.png`.
+
+<!-- paint-style: repair style 18 -->
+> A sheet of 6 skill icons for a grim, low-fantasy mercenary game, arranged as an exact grid of 3 columns and 2 rows of
+> equal square cells separated by thin near-black lines. Each cell is one small scene, centred, with a clear margin all
+> round so nothing touches the cell's edge, on a plain, flat, very dark charcoal background. Painted style exactly as the
+> attached sheets: bold, simple silhouettes that read at a very small size (48 pixels), a dark outline around each thing,
+> detailed but restrained shading, a clear light side and shadow side, lit by warm firelight from the upper left. Weathered
+> base colours (worn iron, dark leather, dull brass, aged wood, bone and soot) and **one strong, saturated accent colour
+> per cell**, named in it. Plain, worn mercenary gear, grim and bleak. No text, no letters, no numbers, no frames inside the
+> cells, no magical glow. **Every person has a whole head.** **The inside of a helmet is never a flat black shape**: where
+> a helmet is open we see a dim, grim face in it (nose, cheekbone and jaw catching a little firelight, the eyes in shadow
+> under the brim), and where it is closed we see its iron face-plate or visor with a narrow eye-slit, lit on its upper
+> left edge. Hands, arms and legs belong to bodies we see or come in from the cell's edge; armour is worn, never floating.
+> Each scene stands on a small patch of ground in the middle of the dark background, never filling the cell.
+
+<!-- paint: art_source/gemini/skill_pictures/sheet_18.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/skill_pictures/sheet_12.jpeg | prefix: Create an image, 3:2, in exactly the same style as the attached sheets. | grid: 3x2 -->
+> [the repair style 18 above]
+>
+> The first attached sheet has these same scenes with one fault: their open helmets are filled with solid black and look
+> empty. Keep their staging and colours, and put a face or a visor in every helmet. The 6 icons, left to right, top to
+> bottom:
+>
+> 1. **Against the wall** (accent: verdigris). Seen **from the front**: an enemy soldier slammed with his back flat against
+>    a rock face behind him, the rock seamed with **verdigris-green** copper ore round his shoulders, his arms flung out
+>    against the stone, his chest toward us. He wears an open iron kettle hat, and under its brim we see **his face**: a
+>    stubbled jaw clenched, a broken nose, the mouth open in a gasp, the eyes wide and white in the brim's shadow. A war
+>    pick's head swings in from the right edge toward his chest. Not seen from behind; the helmet is not empty.
+> 2. **Long pole** (accent: plum). Seen from the side: a bargeman's long pole with a forked iron foot comes in from the
+>    left edge (the hands holding it are out of the picture), a **plum** rag tied round it, and its fork has caught an enemy
+>    in the chest at the right: the enemy from his head to his knees, toppling backward, one arm flailing, one foot leaving
+>    the ground. On his head a **closed sallet with its visor down**, a narrow black eye-slit across a curved iron face, the
+>    lit iron round it clearly a helmet with a head inside; his tail of mail swings out behind his neck as he falls.
+> 3. **Parting shot** (accent: saffron). Seen from the side, two men chest to chest: on the left the archer from the knees
+>    up, a hood over his head turned away from us, twisting back as he draws a short recurved horn bow, a **saffron**
+>    streamer on its tip; on the right, close enough to touch, an enemy raising his sword, wearing an **iron helmet with a
+>    nasal bar**, and behind the nasal **his face** in profile toward the archer: a heavy brow, a bearded jaw, the mouth
+>    open in a shout. The arrow points at his chest from arm's length.
+> 4. **Brute force** (accent: mustard). Seen from behind and a little above: a big fighter from the waist up, an iron cap
+>    on his head, his arm in a **mustard** sleeve swinging a flanged mace; in front of him, facing him, three enemies
+>    crowding close, each a man from the chest up: the left one in a **closed great helm**, its flat iron face lit, with a
+>    cross-shaped slit; the middle one in an **open helmet showing his face**, eyes squeezed shut and mouth twisted as the
+>    mace takes him, his head snapping sideways; the right one in a **mail coif** pulled up to his nose, only his angry eyes
+>    and brow showing above it. Three heads, three different helmets, no empty one.
+> 5. **Rides the blow** (accent: violet). Seen from the front: a soldier from the waist up in mail with a plate pauldron on
+>    his left shoulder, turning his body away with the blow as a spiked mace glances off the pauldron in a few sparks; his
+>    shoulder rolls back and a **violet** cloak swirls round him with the turn. On his head a **bascinet with its pointed
+>    visor down**, the visor's beak and its rows of breathing holes lit by the sparks, turned a little away from the blow.
+> 6. **Brute force, a second way** (accent: mustard). Seen **from the side**: a big fighter on the left, from the waist up,
+>    an iron cap on his head and his **bearded face in profile**, teeth bared, his arm in a **mustard** sleeve driving a
+>    flanged mace in a wide swing into a knot of three enemies on the right, all facing him and all wearing **open
+>    helmets with their faces showing**: the nearest knocked back, his face screwed up, his helmet flying off his head; the
+>    two behind him flinching, one raising a forearm, one's mouth open in fear. Every head has a face; nothing floats but
+>    the one helmet knocked off a head we see.
+
+The command, once it is saved (cell 6 is the second Brute force: cut it instead of cell 4 by swapping the names):
+
+    tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=3x2 --inset=12 --tolerance=-1 --size=48 res://art_source/gemini/skill_pictures/sheet_18.png res://assets/ui/skill_icons against_the_wall long_pole parting_shot brute_force rides_the_blow -

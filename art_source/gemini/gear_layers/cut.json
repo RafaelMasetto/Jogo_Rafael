@@ -1,4 +1,25 @@
 {
+	"barbute": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"goblin_male"
+	],
+	"bascinet": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
 	"boiled_jack": [
 		"human_male",
 		"dwarf_male",
@@ -27,7 +48,12 @@
 		"elf_male",
 		"winged_male",
 		"orc_male",
-		"goblin_male"
+		"goblin_male",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
 	],
 	"coat_of_plates": [
 		"human_male",
@@ -87,6 +113,22 @@
 		"orc_female",
 		"goblin_female"
 	],
+	"great_helm": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
 	"helmet": [
 		"dwarf_male",
 		"elf_male",
@@ -119,6 +161,15 @@
 		"dwarf_female",
 		"elf_female",
 		"winged_female"
+	],
+	"leather_leggings": [
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male"
 	],
 	"old_breastplate": [
 		"human_male",
@@ -179,7 +230,12 @@
 		"elf_male",
 		"winged_male",
 		"human_male",
-		"goblin_male"
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"goblin_female"
 	],
 	"scale_coat": [
 		"human_male",
@@ -200,7 +256,51 @@
 		"elf_male",
 		"winged_male",
 		"orc_male",
-		"goblin_male"
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
+	"splinted_leggings": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male"
+	],
+	"the_bellmans_kettle": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"goblin_female"
+	],
+	"the_houndskull": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"skeleton",
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
 	],
 	"the_iron_saint": [
 		"human_male",

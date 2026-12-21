@@ -23,6 +23,8 @@ const LOOKS := {
 	"boar_brown": "boar_1_brown/gemini/east.png", "boar_black": "boar_2_black/east.png", "boar_grizzled": "boar_3_grizzled/east.png",
 	"boar_red": "boar_4_red/east.png", "boar_great": "boar_5_great/gemini/east.png", "boar_great_black": "boar_6_great_black/east.png",
 	"boar_razorback": "boar_7_razorback/gemini/east.png", "boar_white": "boar_8_white/east.png",
+	# The pilot of figures from Gemini with no PixelLab sprite (2026-12-20): the gold ant, from its two 12-frame sheets.
+	"ant_gold": "ant_1_gold/east.png",
 }
 
 

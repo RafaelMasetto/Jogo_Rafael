@@ -342,8 +342,9 @@ const POLE_MOTION := {"goblin_pole_cleaver": "pole_cut", "goblin_gutting_glaive"
 const ART_MOTION := {"flail": "flail_bash", "goblin_sickle": "sickle_stab"}
 const FLICKED_ART := ["goblin_shiv", "dagger"]
 ## Clips painted with one weapon for its whole kind (2026-12-19): every two-handed mace swings the elf woman's painted
-## war maul in the maul's clips, whatever picture it borrows elsewhere ("art"), until its own layer is painted there.
-const CLIP_WEAPON := {"maul_bash": "maul", "maul_daze": "maul"}
+## war maul in the maul's clips, whatever picture it borrows elsewhere ("art"), until its own layer is painted there
+## (the elf woman's eight other mauls are, since 2026-12-21: _action_frames() tries the weapon's "picture" first).
+const CLIP_WEAPON := {"maul_bash": "maul", "maul_daze": "maul", "maul_nerve": "maul"}
 
 
 ## The 12-frame clip of a person's plain blow (2026-12-17, figures_12frame_plan.md): by the right hand's weapon, its family,
@@ -407,7 +408,12 @@ static func _action_frames(c: Combatant, set_id: String, info: Dictionary, clip:
 		var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
 		if str(w.get("art", "")) != "":
 			var weapon := ["weapon-" + str(w["art"]), str(w.get("art_tint", ""))]
-			if CLIP_WEAPON.has(clip) and not ResourceLoader.exists("%s%s/anim/%s/%s.png" % [DIR, set_id, clip, weapon[0]]):
+			# A weapon painted in this clip under its own picture swings that (the maul sheets 9a-9c, 2026-12-21); then the
+			# picture it borrows ("art"), then the one weapon the clip was painted with.
+			var own := "weapon-" + str(w.get("picture", ""))
+			if str(w.get("picture", "")) != "" and ResourceLoader.exists("%s%s/anim/%s/%s.png" % [DIR, set_id, clip, own]):
+				weapon = [own, ""]
+			elif CLIP_WEAPON.has(clip) and not ResourceLoader.exists("%s%s/anim/%s/%s.png" % [DIR, set_id, clip, weapon[0]]):
 				weapon = ["weapon-" + str(CLIP_WEAPON[clip]), ""]
 			parts.append(weapon)
 	for part in parts:

@@ -323,6 +323,14 @@
 		"side": 32.0
 	},
 	"maul_daze": {
+		"frames": 12.0,
+		"time": 0.05,
+		"gemini": true,
+		"twelve": true,
+		"above": 32.0,
+		"side": 32.0
+	},
+	"maul_nerve": {
 		"frames": 12,
 		"time": 0.05,
 		"gemini": true,

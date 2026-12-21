@@ -1321,6 +1321,21 @@ func _test_art() -> void:
 		var clip_frames := Paperdoll._action_frames(elf_woman, "elf_female", Paperdoll._sets()["elf_female"], "maul_bash", 12)
 		_check(Paperdoll.twelve_clip(elf_woman) == "maul_bash" and clip_frames.size() == 12,
 			"an elf woman with a %s swings the painted maul in its twelve frames" % id)
+	# 2026-12-21: the maul sheets 9a-9c are baked with every two-handed mace's own layer (its "picture"), and 9c's rising
+	# blow (maul_nerve) too: each maul swings its own picture, no longer the war maul's.
+	_check(int(elf_anims.get("maul_nerve", {}).get("frames", 0)) == 12, "the elf woman has the maul's rising blow, twelve frames")
+	elf_woman.set_gear("right_hand", "war_maul")
+	var plain: Dictionary = {}
+	for clip in ["maul_bash", "maul_daze", "maul_nerve"]:
+		var frames := Paperdoll._action_frames(elf_woman, "elf_female", Paperdoll._sets()["elf_female"], clip, 12)
+		plain[clip] = (frames[6] as Image).get_data() if frames.size() == 12 else PackedByteArray()
+	for id in ["mallet", "great_hammer", "knights_maul", "anvil_song", "orc_maul", "orc_iron_maul", "orc_rams_head_maul", "orc_gatebreaker"]:
+		elf_woman.set_gear("right_hand", id)
+		var own := "weapon-" + str(GameData.WEAPONS[id]["picture"])
+		for clip in ["maul_bash", "maul_daze", "maul_nerve"]:
+			var frames := Paperdoll._action_frames(elf_woman, "elf_female", Paperdoll._sets()["elf_female"], clip, 12)
+			_check(ResourceLoader.exists("res://assets/units/paperdoll/elf_female/anim/%s/%s.png" % [clip, own]) and frames.size() == 12
+				and (frames[6] as Image).get_data() != plain[clip], "an elf woman's %s swings its own picture in %s" % [id, clip])
 	# 2026-12-20, the Gemini figures pilot: the elf woman's chainmail and iron helmet, painted over her still mannequin and
 	# cut by tools/cut_still_layer.gd, are her own layers, fitted to her idle, walk and hit; her painted blows, which have
 	# no frames of them yet, keep the recoloured stand-ins instead of falling back to the lunge.

@@ -22,7 +22,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (2026-12-21): eyes and tusks in every frame, full size. **The cutter is written** (2026-12-21, `tools/cut_body_sheet.gd`): both cut,
   `art_source/gemini/bodies/<set>/` and `<set>_compare.png` beside the human and the old body: the goblin 33 tall and
   503 body pixels (the old one 43 and 968, the human 46 and 660), the orc 54 and 1297 (the old one 43 and 830), on their
-  sets' own canvases. **The owner judges them** (the compare pictures); if they hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
+  sets' own canvases. **The women and the dwarves are written** (2026-12-21, in the queue: the dwarf man about 36, the dwarf
+  woman 35, the goblin woman 32, the orc woman 51; references in `bodies/refs/`). **The owner judges** the compare pictures;
+  if they hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
   painted caught up on a sheet of the three peoples. The gear painting goes on meanwhile.
 - **Figures from Gemini, no PixelLab: a pilot** (2026-12-19, the owner asked whether Gemini can make the character models
   instead of waiting on PixelLab's limits; `art_source/gemini/gemini_figures_pilot_prompts.md`, first in the paint queue).
@@ -3956,7 +3958,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       **Run** (2026-12-21, `docs/armor_by_weight.md`, *35b*): the edges fit the late kits, not the early ones (21 and 36
       proposed); and **heavy armor wins** in every run (late 9 of 12 against 4 medium, 3 light), whatever the edges: a heavy
       Load costs nothing in a fight but fatigue. Waiting for the owner: the edges, and how to make the Load cost something
-      (Initiative, the step's fatigue) or the Light tree stronger.
+      (Initiative, the step's fatigue) or the Light tree stronger. **Rhythm built** (2026-12-21, the owner: a signature for
+      the light first, heavy untouched): every miss on a fighter at a light Load adds a beat (+3 to both Defenses, up to 4),
+      a hit ends it; light late 3 → 5 of 12, mid 9 → 10; heavy still leads (10 of 12). Open: the edges, a cost for heavy.
 36. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog; was step 35, moved after
     the armor by weight on 2026-12-20): a fighter standing still by trees seen only from nearer; a band that ambushes the
     company starting unseen in cover; a camp caught asleep. A design to settle with the owner first.

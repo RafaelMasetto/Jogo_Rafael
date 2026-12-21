@@ -169,3 +169,151 @@ The first try's prompt, kept as it was:
 > not stooped. When he walks he stomps, his shoulders rolling; when struck he barely rocks back, a grunt, then leans in
 > again. He must not look like an ape, a troll, an ogre, a hulk-like green giant or a bodybuilder posing: a big, brutal,
 > battle-scarred orc, heavy in every part.
+
+## The women and the dwarves (written 2026-12-21)
+
+The pilot held (the goblin man and the orc man, cut by `tools/cut_body_sheet.gd`), so the other bodies that are the wrong
+size follow, the same way: **the dwarf man** (now 42 tall and 872 body pixels; to reach **about 36**, as broad as now),
+**the dwarf woman** (44 and 844; **about 35**), **the goblin woman** (46 and 734, bigger than the human woman; **about
+32**, wiry as her man) and **the orc woman** (46 and 583, no bigger than the human woman's 579; **about 51**, a head taller
+than the human woman and far heavier). The human and elf men and women stay as they are.
+
+Each attaches its people **now** (bare, then dressed: its face, skin and ears, not its body), the human man or woman (the
+scale), and a kept sheet for the layout: the goblin and orc women **their own men's sheets** (the same people, so the same
+face and skin; but **a woman's body**, the prompt says how it differs), the dwarf man the goblin man's sheet (for the layout
+only: nothing like a dwarf's body, so nothing to copy), the dwarf woman the dwarf man's sheet once it is in. Cut each with
+`tools/cut_body_sheet.gd`:
+
+    tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_body_sheet.gd -- art_source/gemini/bodies/dwarf_male_basics.jpeg dwarf_male 36
+    (dwarf_female 35, goblin_female 32, orc_female 51)
+
+**The women's underclothes.** The women's mannequins wear a plain grey band over the chest and plain grey briefs. Their
+prompts call these **plain, modest underclothes of dark grey linen** and say what they are for (the base under armour
+painted on separately); never "bare" or "nothing else" on a woman's body: Gemini refused a helmet painted over the women's
+mannequins once (2026-12-21) and such words are the likeliest trigger.
+
+<!-- paint-style: body sheet, woman -->
+
+> A sprite sheet of pixel-art animation frames for a 2D tactical game, on a flat pure white background (#FFFFFF) and
+> nothing else: exactly 6 columns and 4 rows of equal cells, one frame in each cell, the figure the same size in every cell,
+> filling about four fifths of the cell's height, its feet on the same ground line in every cell of a row. Crisp pixel art
+> exactly like the attached pictures, which are this game's own: big square pixels, a dark outline, a few flat shades with
+> hard edges, the light from the upper left. In every frame the figure is seen as in the attached pictures: a
+> three-quarter view from slightly above, the body turned towards the lower right; it never turns around, its front always
+> faces the viewer. Which hand is which: it faces the viewer, so its RIGHT hand is the one on the LEFT side of the picture.
+> She is a fighter's **base figure, the body her armour and clothes are painted over later**, so she is dressed only in
+> **plain, modest underclothes of dark grey linen**: a **wide band of grey cloth wrapped round her chest** from the armpits
+> to below the bust, and **plain grey shorts**; no other clothes, no belt, no jewellery, no hair (her hair is drawn on
+> separately), nothing in her hands. The arms hang a little apart from the body, so the outline reads.
+>
+> Row 1: standing still, alive, a loop (frame 6 leads back into frame 1): breathing, the chest and shoulders rising and
+> falling, a slight shift of the weight, the hands loose; the feet a stride apart, the left foot a little forward.
+> Rows 2 and 3: walking toward the lower right, in place (the figure does not move across its cell), twelve frames read
+> like a book, a loop (frame 12 leads back into frame 1): frames 1 to 6 the left foot steps forward while the right arm
+> swings forward, frames 7 to 12 the right foot steps forward while the left arm swings forward; the body rises a little
+> as each foot passes under it. Row 4: struck by a blow from the lower right: frame 1 standing as in row 1; frame 2 the
+> blow lands, the head snaps back and the shoulders jerk; frame 3 recoiling, leaning back, the arms flung up a little;
+> frame 4 a half step back, staggering; frame 5 recovering, leaning forward again; frame 6 standing as in frame 1.
+>
+> The motion is smooth and even, like the frames of a film: each frame moves only a little further than the one before
+> it, never a jump. The body is exactly the same in every frame: the same size, the same proportions, the same face. No
+> motion lines, no shadow on the ground, no effects, no text, no numbers, no grid lines: only the figure.
+
+## 3. The dwarf man
+
+<!-- paint: art_source/gemini/bodies/dwarf_male_basics.png | attach: art_source/gemini/bodies/refs/dwarf_male_now.png; art_source/gemini/bodies/refs/human_male.png; art_source/gemini/bodies/goblin_male_basics.jpeg | prefix: Create a large, high-resolution image, 16:9. | note: the dwarf man: short and as broad as now -->
+
+> [the body sheet above]
+>
+> The third attached picture is another people's sheet painted for this game: take from it only **the layout** (6 by 4
+> cells, what each row does, how big a figure stands in its cell) and the pixel art; **not the goblin**, nothing of its
+> body or face.
+>
+> The figure is **a dwarf man, short and immensely solid**: he would stand only **to the shoulder of the human man** in the
+> second attached picture, but **as broad as him or broader**, built like a stone doorpost. Take from the first attached
+> picture **his face, his skin and his bald head**: the ruddy pink skin, the heavy brow over small deep-set eyes, the
+> big broad nose, the jutting jaw, the small ears. Bald, and **beardless here**: his great beard is drawn on separately, so
+> his chin and jaw show. **Not the first picture's proportions**: there he is a man's height made wide. Redraw him
+> **short in the legs and long in the body**: his head about a **fifth of his height**, set on **a neck so thick it is
+> hardly there**; **shoulders as wide as a door's lintel**, round and heavy with muscle; a **deep barrel chest** and a
+> **solid, rounded belly**, hard, not soft; **arms as long and thick as his legs**, the forearms like hams, the hands broad,
+> square and calloused, big for his size; **short, thick, slightly bowed legs**, as long as a third of his height, ending in
+> **broad flat feet**. His weight sits low: he looks impossible to push over. He stands **planted and square**, feet wide,
+> chin up. When he walks he **marches**, short heavy strides, arms swinging stiffly, the body hardly rising; when struck he
+> rocks on his heels like a barrel and comes straight back.
+> He must not look like: the first picture's tall, wide man; a fat man (his bulk is muscle and bone); a child or a gnome
+> with a pointed hat; a hobbit (no big hairy feet, no soft round face); the goblin of the third picture; a bodybuilder
+> posing. A short, broad, hard dwarf, his strength in his shoulders and his stance.
+
+## 4. The dwarf woman
+
+<!-- paint: art_source/gemini/bodies/dwarf_female_basics.png | attach: art_source/gemini/bodies/refs/dwarf_female_now.png; art_source/gemini/bodies/refs/human_female.png; art_source/gemini/bodies/dwarf_male_basics.png | prefix: Create a large, high-resolution image, 16:9. | note: the dwarf woman: short and sturdy, after the dwarf man -->
+
+> [the body sheet, woman above]
+>
+> The third attached picture is this game's dwarf man, painted just before her: **her sheet has the same layout, the same
+> pixel art and the same scale of people**, and she is plainly of his folk; but **she is a woman**, as described here.
+>
+> The figure is **a dwarf woman, short and sturdy**: she would stand **to the shoulder of the human woman** in the second
+> attached picture, a little shorter than the dwarf man, and **broad**, though less massive than him. Take from the first
+> attached picture **her face and her skin**: the warm rosy skin, the round face with high, full cheeks, the strong small
+> nose, the steady eyes under straight brows, the small ears; her head is drawn **without hair** here (her braids are drawn
+> on separately), round and smooth. **Not the first picture's proportions**: there she is nearly a woman's full height.
+> Redraw her **short in the legs and long in the body**: her head about a **fifth of her height** on a short, strong neck;
+> **broad, square shoulders**; a **strong, thick waist** and wide hips; **sturdy arms**, round with muscle, the hands
+> broad and capable; **short, solid legs**, about a third of her height, ending in broad flat feet. She stands **square and
+> steady**, feet apart, chin up, hands loose at her sides. When she walks she **strides**, brisk and short, arms swinging;
+> when struck she plants her feet, sways back and comes straight back.
+> She must not look like: the first picture's tall woman; a child, a girl or a doll; a fat woman (her bulk is strength); the
+> dwarf man with a woman's face (she is narrower in the shoulders and wider in the hips than he); a gnome or a hobbit. A
+> short, broad, strong dwarf woman.
+
+## 5. The goblin woman
+
+<!-- paint: art_source/gemini/bodies/goblin_female_basics.png | attach: art_source/gemini/bodies/refs/goblin_female_now.png; art_source/gemini/bodies/refs/human_female.png; art_source/gemini/bodies/goblin_male_basics.jpeg | prefix: Create a large, high-resolution image, 16:9. | note: the goblin woman: small and wiry, after the goblin man -->
+
+> [the body sheet, woman above]
+>
+> The third attached picture is this game's goblin man, painted for these sheets: **her sheet has the same layout, the same
+> pixel art, the same mossy green skin and the same small, wiry build of his folk**; but **she is a woman**, as described
+> here.
+>
+> The figure is **a goblin woman, small and wiry**: she would stand only **as high as the chest of the human woman** in the
+> second attached picture, about as tall as the goblin man. Take from the first attached picture **her face, her skin and
+> her ears**: the mossy green skin, darker in the creases; the **long pointed ears** sticking out sideways and drooping a
+> little at the tips; the sly, narrow yellow eyes; the **small sharp nose** (smaller than the man's hooked one); the wide
+> mouth with one small tusk showing at a corner when she grins. Her head is drawn **without hair** here (it is drawn on
+> separately). **Not the first picture's body**: there she is as tall as a human woman. Redraw her **lean and spindly**:
+> **a big head for her size**, about a quarter of her height; **narrow, sloping shoulders**; a **thin, flat body**, the ribs
+> faintly showing above the chest band, a narrow waist; **long thin arms** reaching past her hips, with **knobbly hands
+> and long fingers**; **thin, slightly bowed legs**, knobbly at the knee; **big flat bare feet** with long toes. She
+> stands **hunched forward a little**, head pushed out, weight on her toes, quick and wary. When she walks she
+> **slinks**, light and quick, her long arms swinging; when struck she flinches and ducks, then darts back.
+> She must not look like: the first picture's tall body; the goblin man (her shoulders narrower, her face finer); a child, a
+> fairy, a pixie or an elf; a cartoon; anything pretty and harmless. A small, thin, sharp-eyed goblin woman.
+
+## 6. The orc woman
+
+<!-- paint: art_source/gemini/bodies/orc_female_basics.png | attach: art_source/gemini/bodies/refs/orc_female_now.png; art_source/gemini/bodies/refs/human_female.png; art_source/gemini/bodies/orc_male_basics_c.jpeg | prefix: Create a large, high-resolution image, 16:9. | note: the orc woman: tall and heavy, after the orc man -->
+
+> [the body sheet, woman above]
+>
+> The third attached picture is this game's orc man, painted for these sheets: **her sheet has the same layout, the same
+> pixel art, the same grey-green skin and the same clearly drawn face of his folk** (the red eyes, the dark brow, the
+> tusks); but **she is a woman**, as described here, smaller than him and far from slight.
+>
+> The figure is **an orc woman, tall and powerful**: she would stand **a head taller than the human woman** in the second
+> attached picture and **half again as broad**, a little shorter than the orc man. Take from the first attached picture
+> **her face and her skin**: the grey-green skin with a cold blue cast; and draw her face **as clearly as the orc man's**,
+> in clear pixels in every frame: a **heavy brow** in a dark band over **small red eyes**, a **broad flat nose**, a strong
+> jaw, and **two short pale tusks** rising from her lower jaw at the corners of the mouth; small pointed ears. Her head is
+> drawn **without hair** here (her braids are drawn on separately), about **a sixth of her height**, carried up and
+> forward above the shoulders. **Not the first picture's body**: there she is as slight as a human woman. Redraw her
+> **strong and heavy**: **broad, round shoulders**, thick with muscle; **long, heavy arms**, the forearms thick, the hands
+> big; a **deep chest** and a **thick, strong waist**; **wide hips**; **long, thick legs**, planted wide; big flat feet.
+> **Old pale scars** on one shoulder and one forearm. She stands **upright and square**, chin up, weight forward,
+> menacing. When she walks she **strides**, long and heavy, the shoulders rolling; when struck she barely rocks back,
+> bares her tusks, and leans in again.
+> She must not look like: the first picture's slight body; a troll, an ogre or a stone golem; a hulk-like giant; a
+> bodybuilder posing; the orc man with a woman's face (she is a little smaller, her shoulders narrower and her hips wider
+> than his); a green-skinned human woman. A big, battle-hardened orc woman, her tusks and her scowl in every frame.

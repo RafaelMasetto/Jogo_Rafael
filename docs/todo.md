@@ -58,9 +58,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   only the boar attached, then the sheets from it; the first two tries came out as the worker, the gold ant's sheet attached
   for the pixel art made Gemini copy its body; CLAUDE.md has the lesson). The four ants stand 21, 20, 27 and 30 pixels
   high; the 12-frame sheets get their pale fringe cleared. **The gold ants are all painted.**
-- **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are written** (25 sheets, in the
-  queue, `beast_actions_prompts.md`); **the code (37b) waits** for the other session's step 35 work to be committed, as it
-  touches the same files (`battle.gd`, `battle_unit.gd`, `game_data.gd`).
+- **Step 38, every monster its own kit** (2026-12-21, the owner): **the design sheet is written** (`docs/monster_kits.md`):
+  three actions of their own for every beast and undead, passives, a role for each step up a kind. **The owner approves or
+  changes it**, and says how far the orcs and goblins go. Nothing coded yet; the code also waits for the step 35 files.
+- **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are written** (25 sheets,
+  `beast_actions_prompts.md`) but **held out of the paint queue** (none painted) until step 38's kits are settled: they
+  paint Lock jaws for the queen, Hamstring and Drag down for the dire wolf and other actions those kits move; rewritten for
+  the new kits then. **The code (37b) waits** for the other session's step 35 work to be committed, as it touches the same
+  files (`battle.gd`, `battle_unit.gd`, `game_data.gd`).
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -3972,7 +3977,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
 37. **The monsters' own actions animated** (the owner, 2026-12-21: "monsters have specific actions of their own. We need
     to give each monster their own animations for such actions"). Today every beast plays its plain bite, gore or spit for
     all its actions. The battle already plays an action's own clip (its `motion`) when the figure has one.
-    - **37a. The prompts** are written (`art_source/gemini/beast_actions_prompts.md`, in the queue): 25 sheets of 12-frame
+    - **37a. The prompts** are written (`art_source/gemini/beast_actions_prompts.md`; **held out of the queue** since 2026-12-21,
+      none painted, until step 38's kits are settled: they paint actions some monsters lose): 25 sheets of 12-frame
       clips: the wolves' hamstring and drag down, the spiders' web, the spitting spider's blinding spit, the boars' bowl over
       and charge, the ant soldier's and queen's lock jaws; one full prompt per kind, the other looks as variations.
     - **37b. The code** (to do once the other session's step 35 work is committed, the same files): each action's `motion`
@@ -3981,3 +3987,12 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       an action sheet (6 by 4 or 6 by 2) at the look's own scale, set where its still stands; `import_beast_animations.gd`
       baking the extra clips; tests.
     - **37c. Cut each sheet** as the owner paints it, and a look in play.
+38. **Every monster its own kit** (the owner, 2026-12-21: "I don't want a stronger monster of a kind to just have a stronger
+    damage while doing the exact same action"; more mechanics from the monsters keep the battles from repeating). Today the
+    stronger of a kind mostly does the weaker's actions harder, and the ant queen is her brood's best biter. **The design
+    sheet is written** (`docs/monster_kits.md`): three actions of their own for every beast and undead, besides the plain
+    blow, one to three passives, a different role for each step up a kind (the ant soldier the fighter, the queen no fighter
+    but the heart of the brood), Thick hide turned into plain armor, the shared new mechanics (summon, aura, bond,
+    interpose, burrow, leap, charge in a line, cocoon, ground, taunt, rise again, armor wear). **The owner approves or
+    changes it**, and decides how far the orcs and goblins go (three actions each, or one signature and a passive). Then
+    38a-38i as the sheet's *order of work*; step 37's prompts are rewritten for the new kits (38i).

@@ -5,8 +5,8 @@ The owner, 2026-12-20, after the research in `docs/armor_research_battle_brother
 Ours ties each armor branch to the `"type"` on the chest piece. This step makes our Light, Medium and Heavy armor
 branches go by **what a fighter carries**, not by a word on one piece.
 
-Drafted from the game as it is, then answered in part by the owner the same day (*The owner's answers* below).
-**Nothing is built until the open questions at the end are settled.**
+Drafted from the game as it is, then settled with the owner on 2026-12-20 and 21 (*The owner's answers* below).
+**Settled; ready to build as 35a.**
 
 ## The owner's answers (2026-12-20)
 
@@ -18,6 +18,7 @@ Drafted from the game as it is, then answered in part by the owner the same day 
 3. **Soft edges** to start with (a skill fades as the Load leaves its band).
 4. **Load** will do for now.
 5. **Before hiding and surprise**: "much more important". It becomes step 35; hiding and surprise step 36.
+6. (2026-12-21) **A skill with no number fades as a chance** equal to its strength.
 
 ## How it works today
 
@@ -166,9 +167,8 @@ of 10 starts where the widened stretch ends.
   5: Load 27; light up to 25 for Aldric, Endurance 100").
 
 **A skill with no number** (Thin air's roll again, Rooted's "nothing pushes them", The mail takes it, A step aside...)
-cannot be partly on. Two ways, for the owner:
-- **as a chance**: at 60% strength it works 60% of the times it would (one roll each time); or
-- **only at full strength**: inside the band it works, outside it does not (a hard edge for these alone).
+cannot be partly on: it works **as a chance** equal to its strength (the owner, 2026-12-21): at 70% it works 7 times in
+10 that it would, one roll each time, and its tooltip says so ("70%: Load 35; heavy from 38 for Aldric").
 
 ## Other ways, not taken (for the record)
 
@@ -187,8 +187,9 @@ cannot be partly on. Two ways, for the owner:
   band; the Load on the Company screen, the side panel and the tooltips; the skill texts; the glossary; tests.
 - **35b.** Balance runs (young and late companies): the edges, the Room and the fade tuned.
 
-## Open questions for the owner
+## Settled (2026-12-21)
 
-1. **The skills with no number**: fading as a chance, or working only at full strength?
-2. **The numbers** (the edges 25 / 26-42 / 43, the fade of 10, the Room of (Endurance - 100) / 5 within ±5): first
+The skills with no number fade as a chance (the owner). Left to play and the balance runs:
+
+- **The numbers** (the edges 25 / 26-42 / 43, the fade of 10, the Room of (Endurance - 100) / 5 within ±5): first
    guesses, to settle with the balance runs and in play?

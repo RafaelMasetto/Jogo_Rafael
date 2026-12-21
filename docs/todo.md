@@ -105,10 +105,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **Worth a look in play**: a young company's lair fights run a few rounds longer (the garrison holds its ground).
   **Next: step 35, the armor branches by the fighter's Load** (the owner, 2026-12-20: before hiding and surprise, "much
   more important"): drafted in `docs/armor_by_weight.md`, answered in part (all five armor slots, soft edges, the name
-  Load); **open**: how a yes-or-no skill
+  Load); a yes-or-no skill fades as a chance; settled, next 35a
   fades. **The rule chosen** (2026-12-20, "for now; with play we can decide for sure later"): the bands by the Load
   itself, soft edges, and the fighter's Endurance widening each band (strength gives room, so nobody loses a tree by
-  growing stronger); open: how a yes-or-no skill fades. **Step 36** (hiding and surprise, was 35) waits for its own
+  growing stronger); a yes-or-no skill fades as a chance (2026-12-21). **Settled: next is 35a.** **Step 36** (hiding and surprise, was 35) waits for its own
   design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
@@ -3883,7 +3883,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     (a skill fades as the Load leaves its band), instead of the chest piece's `type`. **Drafted** in
     `docs/armor_by_weight.md` (2026-12-20); answered: all five slots, soft edges, the name Load, before hiding; the bands by the
     Load itself with the fighter's Endurance widening them (strength gives room: nobody loses a tree by growing stronger;
-    the owner, "for now"); **open**: how a yes-or-no skill fades; the numbers to settle in play. Parts once settled: 35a the Load, its bands, the fading and the tooltips; 35b balance runs.
+    the owner, "for now"); a yes-or-no skill fades as a chance (2026-12-21). **Settled**; the numbers to settle in play. Parts once settled: 35a the Load, its bands, the fading and the tooltips; 35b balance runs.
 36. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog; was step 35, moved after
     the armor by weight on 2026-12-20): a fighter standing still by trees seen only from nearer; a band that ambushes the
     company starting unseen in cover; a camp caught asleep. A design to settle with the owner first.

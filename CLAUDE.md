@@ -155,8 +155,10 @@ started, prints the script errors and failed checks, and ends with one line per 
   size, skin, colours and object, and a *must not look like* list; a new creature gets its line there first,
   unlike every other. Gemini otherwise paints every spirit as the same gaunt grey ghoul.
 - **Every monster its own kit** (the owner, 2026-12-21): a stronger monster of a kind never does the weaker one's actions
-  with bigger numbers. Every beast and undead has three actions no other monster has (besides its plain blow), one to
-  three passives (at least one its own), and a role of its own within its kind; toughness is a number, not a passive.
+  with bigger numbers. Every beast has three actions no other monster has (besides its plain blow), one to three
+  passives (at least one its own), and a role of its own within its kind; the armed peoples (undead, orcs, goblins) one
+  signature action and one passive of their own on top of their gear, their leaders full kits. Toughness is a number,
+  not a passive.
   A new monster gets its kit in `docs/monster_kits.md` first, with the answer the player can find to each mechanic.
 - **Stage and commit only your own files** (`git add PATH`, never `git add -A` or `git commit -a`), and look at
   `git diff --cached --stat` before committing: another session may be working in the same folder, and a plain

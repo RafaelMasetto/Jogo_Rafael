@@ -24,9 +24,11 @@ in nature is an egg-layer and no fighter, is the best biter of her brood.
 
 ## The rules
 
-1. **Every monster has three actions no other monster has**, besides its plain blow (Bite, Gore, its weapon's). The plain
-   blow can be shared within a kind.
-2. **One to three passives**, at least one its own. A passive shared within a kind is fine (the spiders' Venom); never
+1. **Every beast has three actions no other monster has**, besides its plain blow (Bite, Gore, Spit). The plain blow
+   can be shared within a kind. **The armed peoples** (undead, orcs, goblins), whose weapons already give them actions, get
+   **one signature action and one passive of their own** on top of their gear; **their leaders keep full kits** (three
+   actions of their own and passives). Settled with the owner, 2026-12-21.
+2. **Beasts: one to three passives**, at least one its own. A passive shared within a kind is fine (the spiders' Venom); never
    one shared across kinds.
 3. **A stronger monster of a kind has a different role**, not the weaker one's kit with bigger numbers. The numbers go up
    too, but the stronger one does other things.
@@ -44,7 +46,7 @@ Each is built once, in the battle, for every kit that uses it.
 
 | Mechanic | What it does | Used by |
 |---|---|---|
-| **Summon** | puts new units on the field (at the edge, beside the summoner, or on a corpse) | queen, broodmother, Draugr Lord, Barrow King |
+| **Summon** | puts new units on the field (at the edge, beside the summoner, or on a corpse) | queen, broodmother, Draugr Lord, Barrow King, Great Warchief, Goblin King |
 | **Aura** | a passive on everyone of a side within N tiles | queen, warg, broodmother, Draugr Lord, Barrow King, great boar |
 | **Bond** | when the leader dies, a test of nerve or a penalty for its kin | queen, warg, broodmother, Draugr Lord |
 | **Interpose** | takes a blow meant for an ally next to it | ant soldier |
@@ -206,119 +208,124 @@ Role: fury. Slashes everything round it and cannot be held.
   defense).
 - Bowl over goes.
 
-## The undead
+## The armed peoples: undead, orcs and goblins
+
+*Settled with the owner (2026-12-21): they fight with weapons, which already give them two actions each (three with a
+shield), so each gets **one signature action and one passive of its own** on top of its gear, and a passive its whole
+kind shares where it has one. **The leaders keep full kits**: three actions of their own and their passives, because a
+commander must feel different from the ranks.* **Left open** (the owner, 2026-12-21): if in play they do not feel unique
+enough to fight, the ranks go up to two signature actions and two passives each; to be worked out then. Bandits and the other men stay as they are: they fight as the player's
+men do, from their gear and their skills.
+
+### The undead
 
 *Skeletons are brittle and relentless: they get up again unless broken, and they fight in rank. The draugr are strength
 and grave-cold. The lords raise the dead and command them.*
 
-Their weapons keep their own actions (a skeleton's sword still slashes); these are theirs as well.
+Shared passives: the skeletons' **Reassemble** (slain by a blade, a point or an arrow, it stands up again next turn at a
+third of its Health, once; a blunt blow, or a man who spends 3 AP standing on the bones, finishes it) and **Hollow ribs**
+(kept: arrows pass through); the draugr's **Cold flesh** (kept: no bleed, no poison).
 
-### Skeleton
-- **Bone toss**: 3 AP, range 3. Hurls its own skull or a bone: little damage, a chance to daze. Cooldown 3.
-- **Dogged**: 2 AP, a guard until its next turn: if the man next to it steps away, it follows him a tile, for free.
-- **Heap of bones**: 3 AP, once a battle. Collapses into a heap until its next turn: blades and arrows do half, blunt
-  blows do double.
-- Passives: **Reassemble** (the skeletons': slain by a blade, a point or an arrow, it stands up again next turn at a third
-  of its Health, once; a blunt blow, or a man who spends 3 AP standing on the bones, finishes it); **Hollow ribs** (kept:
-  arrows pass through).
+| Unit | Signature action | Passive of its own |
+|---|---|---|
+| Skeleton | **Heap of bones**: 3 AP, once a battle. Collapses into a heap until its next turn: blades and arrows do half, blunt blows double. | **Dogged**: when the man next to it steps away, it follows him a tile, for free. |
+| Skeleton archer | **Grave-cold arrow**: +1 AP. The man loses 1 AP and 10 Initiative next turn. Cooldown 2. | **Ranked volley**: +10 to hit for each other skeleton archer that shot the same man this round. |
+| Grave legionary | **Lock shields**: 4 AP, a stance: with another shielded legionary next to it, both get +15 defense and arrows from in front do nothing. | **Legion drill**: +5 defense for each legionary next to it, at most +15. |
+| Grave javelineer | **Pilum in the shield**: a throw at a shielded man fouls his shield (no defense from it) until he spends 3 AP to wrench it free. Cooldown 2. | **Over the ranks**: its throws go over the heads of its own side. |
+| Barrow warden | **None shall pass**: 4 AP, a stance: an enemy who steps next to it takes a free blow and stops there. | **Grave oath**: when an undead next to it falls, it gets 3 AP at once and +10 to hit the killer. |
+| Draugr | **Grave grip**: 3 AP. A cold hand on the man's arm: +15 fatigue, and he cannot catch breath next turn. Cooldown 2. | **Unfeeling**: the first wound of a battle does nothing. |
+| Draugr huscarl | **Sworn swap**: 3 AP. Trades places with an undead next to it and raises its shield at once (a shield wall). Cooldown 2. | **Lord's shield**: +10 defense while its leader is within 3. |
+| Draugr reaver | **Raider's rush**: runs straight up to 3 tiles and chops, +5 to hit. Cooldown 3. | **Long reach**: its long axe reaches 2 tiles at the end of the rush. |
+| Draugr champion | **Champion's challenge**: 3 AP, an enemy in sight: next turn he can attack only the champion (or no one). Cooldown 4. | **Deathless**: once a battle, a blow that would kill it leaves it at 1 Health, and every enemy within 3 tests his nerve. |
 
-### Skeleton archer
-- **Ranked volley**: its shot gets +10 to hit for each other skeleton archer that shot the same man this round.
-- **Grave-cold arrow**: +1 AP. The man loses 1 AP and 10 Initiative next turn. Cooldown 2.
-- **Rattle back**: 3 AP. Up to 2 tiles away, with no free attacks. Cooldown 2.
-- Passives: **Reassemble**; **Hollow ribs**.
-
-### Grave legionary
-- **Lock shields**: 4 AP, a stance: with another shielded legionary next to it, both get +15 defense and arrows from in
-  front do nothing.
-- **Advance in step**: 3 AP. It and every legionary next to it move one tile the same way, together.
-- **Hold the line**: 2 AP, a guard: it cannot be pushed, pulled or thrown, and an enemy who walks past it takes a free
-  thrust.
-- Passives: **Reassemble**; **Legion drill** (+5 defense for each legionary next to it, at most +15).
-
-### Grave javelineer
-- **Pilum in the shield**: throws a pilum at a shielded man: his shield is fouled (no defense from it) until he spends 3
-  AP to wrench it free. Cooldown 2.
-- **Over the ranks**: its throw goes over the heads of its own side, at -10. Cooldown 1.
-- **Pin to the earth**: a pilum at a man who is down or off balance: rooted (he cannot move) until he spends 2 AP to pull
-  it out. Cooldown 3.
-- Passives: **Reassemble**; **Hollow ribs**.
-
-### Barrow warden
-- **Door-ward sweep**: its greatsword at everyone in front of it (three tiles), -10 to hit. Cooldown 3.
-- **None shall pass**: 4 AP, a stance: an enemy who steps next to it takes a free blow and stops there.
-- **Grave oath**: when an undead next to it falls, it gets 3 AP at once and +10 to hit its killer.
-- Passives: **Reassemble**; **Ancient vigil** (no flank bonus against it, cannot be surprised).
-
-### Draugr
-- **Grave grip**: 3 AP. A cold hand on the man's arm: +15 fatigue and he cannot catch breath next turn. Cooldown 2.
-- **Barrow stench**: 3 AP, everyone living next to it: -10 Resolve and +5 fatigue. Cooldown 3.
-- **Corpse strength**: +1 AP. A blow that ignores the man's shield and throws him back a tile. Cooldown 2.
-- Passives: **Cold flesh** (no bleed, no poison: kept as it is); **Unfeeling** (the first wound of a battle does nothing).
-
-### Draugr huscarl
-- **Sworn swap**: 3 AP. Trades places with an undead next to it and raises its shield at once (a shield wall).
-- **Rim-hook**: pulls a man's shield down with the rim of its own: opened, his shield gives nothing until his turn.
-  Cooldown 2.
-- **Iron rim**: a shield blow that pushes the man 2 tiles. Cooldown 2.
-- Passives: **Cold flesh**; **Lord's shield** (+10 defense while its leader is within 3).
-
-### Draugr reaver
-- **Split shield and arm**: its long axe on a shield: the shield loses half its durability and the arm behind it takes the
-  blow's half. Cooldown 3.
-- **Raider's rush**: runs straight up to 3 tiles and chops, +5 to hit. Cooldown 3.
-- **Dead man's frenzy**: 2 AP. Until its next turn: +5 damage, -15 defense.
-- Passives: **Cold flesh**; **Raider's reach** (its long axe reaches 2 tiles in the rush).
-
-### Draugr champion
-- **Champion's challenge**: 3 AP, an enemy in sight: next turn he can attack only the champion (or no one). Cooldown 4.
-- **Grave cleave**: its greatsword at everyone next to it. Cooldown 3.
-- **Deathless**: once a battle, a blow that would kill it leaves it at 1 Health, and every enemy within 3 tests his nerve.
-- Passives: **Cold flesh**; **Tireless** (its blows cost no fatigue).
-
-### Draugr Lord
+#### Draugr Lord (leader)
 Role: the commander. Raises the fallen, drives his dead.
 - **Raise the fallen**: 5 AP, twice a battle. A corpse within 4 tiles, of either side, stands up as a skeleton in that
   man's own gear. (A slain mercenary rising against his friends: the bodies are worth guarding.)
 - **Command of the dead**: 4 AP. An undead within 4 gets 4 AP at once. Cooldown 2.
 - **Grave chill**: 5 AP, once a battle. Every enemy within 3: -10 to hit and -15 Initiative for two turns.
-- Passives: **Lord of the barrow** (undead within 5 get +5 to hit); **Bound to him** (when he falls, his skeletons lose
-  2 AP for two turns: the binding falters).
+- Passives: **Cold flesh**; **Lord of the barrow** (undead within 5 get +5 to hit); **Bound to him** (when he falls, his
+  skeletons lose 2 AP for two turns: the binding falters).
 
-### Barrow King (Queen)
+#### Barrow King (Queen) (leader)
 Role: the old king. Wakes the host, freezes men with a word, feeds on life.
 - **Wake the host**: 6 AP, once a battle. Three skeletons claw up out of the ground around him.
 - **Word of the king**: 5 AP, once a battle. Every enemy within 4 tests his nerve; who fails loses his next turn, frozen
   with dread.
 - **Crown's due**: 4 AP, a man next to him: drains 8-12 Health past the armor and heals the king as much. Cooldown 2.
-- Passives: **The dead march at his word** (every undead gets +2 AP in the first round); **Throne-sitter** (+15 armor in
-  any turn he did not move).
+- Passives: **Cold flesh**; **The dead march at his word** (every undead gets +2 AP in the first round); **Throne-sitter**
+  (+15 armor in any turn he did not move).
 
-## Orcs and goblins (open question)
+### The orcs
 
-They are peoples with gear: their weapons already give them two actions each, and some goblins have a background action
-(the netter's net, the snarer's snare, the poisoner's nightshade, the cutthroat's dirt). **The owner to decide**: three
-actions of their own each, as the monsters, or one signature action and one passive each, on top of their gear? A first
-idea of the signatures:
+*Strength, rage and fear of the chief.*
 
-| Unit | Signature action | Passive |
+| Unit | Signature action | Passive of its own |
 |---|---|---|
-| Orc whelp | **Prove yourself**: +15 to hit the man an older orc just hit | Eager (+10 Initiative) |
-| Orc warrior | **Tusk butt**: a headbutt, daze | Thick skull (blows to the head do less) |
-| Orc bloodrager | **Blood frenzy**: +damage, -defense, heals 5 on each hit | Feeds on pain (wounded: +AP) |
-| Orc ironback | **Iron advance**: walks through blows, takes half from free attacks | Ironback (cannot be pushed) |
-| Orc shield-tusk | **Spiked shield ram**: push and bleed | Wall of tusks (+def beside another shield-tusk) |
-| Orc spear/axe hurler | **Two at once**: throws two at -15 | Strong arm (+range) |
-| Orc skullbreaker | **Skull-splitter**: head hit +40 | Trophy-taker (a kill frightens those near) |
-| Orc warlord / warchief | **Bellowed order**: an orc acts again | Fear of the chief (orcs near do not flee) |
-| Goblin skirmisher | **Stab and scurry**: blow and a free step back | Slippery (+defense against free attacks) |
-| Goblin archer | **Shoot from cover**: +def behind an ally | Small target |
-| Goblin cutthroat | (Dirt in the eyes, kept) **Knife in the back**: x2 from behind | Backstabber |
-| Goblin sharpshooter | **Eye shot**: blinds | Patient (+hit if it did not move) |
-| Goblin pole-hand | **Leg cut**: off balance from 2 tiles | Behind the others |
-| Goblin boss / overseer / king | **Whip them on**: a goblin acts again, and loses Health | Cowards' master (goblins near do not flee) |
+| Orc whelp | **Prove yourself**: +15 to hit, +2 damage on a man an older orc hit this round. Cooldown 2. | **Eager**: +10 Initiative. |
+| Orc warrior | **Tusk butt**: 3 AP, a headbutt: little damage, dazed. Cooldown 3. | **Thick skull**: blows to its head do a third less. |
+| Orc bloodrager | **Blood frenzy**: 2 AP. Until its next turn: +4 damage, -15 defense, 5 Health back for each blow that wounds. Cooldown 3. | **Feeds on pain**: under half Health, +1 AP a turn. |
+| Orc ironback | **Iron advance**: 2 AP. This turn it walks through blows: free attacks on it do half. Cooldown 2. | **Ironback**: cannot be pushed, pulled or thrown. |
+| Orc shield-tusk | **Spiked ram**: a shield blow that pushes the man a tile and opens a wound that bleeds. Cooldown 2. | **Wall of tusks**: +10 defense beside another shield-tusk. |
+| Orc spear hurler | **Pinning throw**: a javelin at the legs: he cannot move next turn. Cooldown 3. | **Strong arm**: +1 range to its throws. |
+| Orc axe hurler | **Two at once**: 6 AP, throws two axes at -15, at one man or two next to each other. Cooldown 3. | **Close throw**: no penalty for throwing at a man next to it. |
+| Orc skullbreaker | **Skull-splitter**: +1 AP, +40 chance to hit the head. Cooldown 2. | **Trophy-taker**: each kill makes every enemy within 3 test his nerve. |
 
-Bandits and the other men stay as they are: they fight as the player's men do, from their gear and their skills.
+#### Orc warlord (leader)
+- **Bellowed order**: 4 AP. An orc within 4 gets 4 AP at once. Cooldown 2.
+- **Blood oath**: 5 AP, once a battle. Every orc within 4: +4 damage for two turns.
+- **Make an example**: +1 AP, -5 to hit. If it kills, every enemy within 3 tests his nerve and every orc within 3 gets
+  +10 Resolve. Cooldown 3.
+- Passives: **Fear of the chief** (orcs within 5 do not flee while it lives).
+
+#### Orc warchief (leader)
+- **Drive them forward**: 4 AP, once a battle. Every orc moves up to 2 tiles toward the enemy at once, for free.
+- **Throw down**: 5 AP. Grabs a man next to it and slams him down: dazed and off balance. Cooldown 3.
+- **Hunt the chief**: 3 AP. Every orc gets +15 to hit the enemy's leader (the player's captain) for two turns. Cooldown 4.
+- Passives: **Warchief's due** (5 Health back each time an orc within 4 kills); **Fear of the chief**.
+
+#### Great Warchief (leader)
+- **Gather the clans**: 6 AP, once a battle. Two orc warriors come in at the nearest edge.
+- **Bone banner**: 4 AP, once a battle. Plants its banner on a tile next to it: orcs within 3 of the banner get +10
+  Resolve and never flee while it stands (an enemy next to it can tear it down for 4 AP).
+- **Earth-shaker**: 6 AP. Its great cleaver into the ground: everyone next to it, friend or foe, is off balance and takes
+  a little damage. Cooldown 3.
+- Passives: **Feared above all** (orcs never flee while it lives; when it falls, every orc tests its nerve at -20).
+
+### The goblins
+
+*Small, many, cowardly and full of tricks. Four of them already have a trick from their background, which is their
+signature.*
+
+| Unit | Signature action | Passive of its own |
+|---|---|---|
+| Goblin skirmisher | **Stab and scurry**: its blow, then a free step back. Cooldown 2. | **Slippery**: +15 defense against free attacks. |
+| Goblin archer | **Shoot from behind**: +1 AP. A shot over a goblin next to it, who shields it: +15 ranged defense until its next turn. Cooldown 2. | **Small target**: +5 ranged defense. |
+| Goblin cutthroat | **Dirt in the eyes** (kept). | **Knife in the back**: double damage on a man it strikes from behind. |
+| Goblin sharpshooter | **Eye shot**: +1 AP, -15 to hit: blinded (as dirt). Cooldown 3. | **Patient**: +10 to hit in a turn it did not move. |
+| Goblin netter | **Cast the net** (kept). | **Biggest first**: +10 to hit the largest man (an orc, a man in plate). |
+| Goblin snarer | **Set a snare** (kept). | **Knows the ground**: its own snares never catch a goblin. |
+| Goblin poisoner | **Nightshade** (kept). | **Lingering**: its poison lasts a turn longer. |
+| Goblin pole-hand | **Leg cut**: from 2 tiles, off balance. Cooldown 2. | **Behind the others**: +10 defense while a goblin stands between it and the man it strikes. |
+
+#### Goblin boss (leader)
+- **Whip them on**: 3 AP. A goblin within 3 gets 4 AP at once and loses 3 Health. Cooldown 2.
+- **Behind you, lads**: 2 AP, a guard until its next turn: the first blow on it goes to a goblin next to it instead.
+- **Shiny ones first**: 3 AP. Every goblin gets +10 to hit the best-armored enemy for two turns. Cooldown 4.
+- Passives: **Cowards' master** (goblins within 5 do not flee while it lives).
+
+#### Goblin overseer (leader)
+- **Crack the whip**: 4 AP, once a battle. Every goblin within 3 gets +1 AP for two turns and loses 2 Health.
+- **Loose!**: 5 AP, once a battle. Every goblin archer and sharpshooter shoots at once, for free, at the man it marks.
+- **Net them!**: 3 AP. A goblin netter gets its net back (one more cast). Once a battle.
+- Passives: **Counts the dead** (goblins do not flee until half of them have fallen).
+
+#### Goblin King (Queen) (leader)
+- **Throne of shields**: 4 AP, a stance: +20 defense, and every goblin next to it +10.
+- **Bring me its head!**: 3 AP, an enemy in sight. Every goblin gets +15 to hit him; the one who kills him gets 4 AP.
+  Cooldown 4.
+- **The King's Teeth**: 6 AP, once a battle. Three goblin cutthroats come up out of the tunnels at the nearest edge.
+- Passives: **Royal coward** (once a battle, under half Health, it trades places with any goblin within 3).
 
 ## The art this needs
 
@@ -336,8 +343,8 @@ great boar's and razorback's Bowl over. Once the kits are approved, `beast_actio
   armor wear), each with tests.
 - **38b**: the ants (they are the newest, and the clearest case).
 - **38c**: the wolves, **38d** the spiders, **38e** the boars.
-- **38f**: the skeletons, **38g** the draugr and their lords.
-- **38h**: orcs and goblins, once the owner decides how far.
+- **38f**: the undead (signatures, passives, the two lords' kits).
+- **38g**: the orcs, **38h** the goblins (the same).
 - **38i**: the beast action prompts rewritten for the new kits; then balance runs per kind.
 
 Each part: tooltips with the numbers and the answer, translations, the AI, tests, the README.

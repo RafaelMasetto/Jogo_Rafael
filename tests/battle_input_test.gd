@@ -469,7 +469,7 @@ func _test_third_actions() -> void:
 	_check(held.x == 0 and held.y == 16 and foe.mail_took, "the mail takes it: nothing through, all on the mail (%s)" % held)
 	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(6, 10), 1, 50) == Vector2i(6, 10), "... once between their turns")
 	foe.data.skills = ["spread_the_blow"]
-	foe.spread_used = false
+	foe.spread_used = 0
 	_check(_battle._armor_skills_on_hit(us, foe, Vector2i(5, 99), 1, 50).y == foe.body_now() - 1, "spread the blow: the armor keeps a point, once a battle")
 	foe.data.set_gear("chest", "")  # the light armor's next
 	foe.data.test_load = 6

@@ -15353,3 +15353,53 @@ msgstr "Funciona com Carga pesada (o peso de toda a armadura vestida): inteira a
 
 msgid "Load: the weight of all the armor a fighter wears (body, head, legs, feet and hands; each piece's fatigue). The Light, Medium and Heavy armor skills work by it: Light in full up to 21, Medium from 22 to 35, Heavy from 36; outside its band a skill fades over 10 points, to nothing (a skill with a number gives part of it, one with none works as a chance)."
 msgstr "Carga: o peso de toda a armadura que um combatente veste (corpo, cabeça, pernas, pés e mãos; a fadiga de cada peça). As habilidades de armadura leve, média e pesada funcionam por ela: leve inteira até 21, média de 22 a 35, pesada a partir de 36; fora da sua faixa uma habilidade some ao longo de 10 pontos (uma com número dá parte dele, uma sem número funciona como uma chance)."
+
+#: step 35b (the Light and Medium trees buffed, Rhythm a skill)
+msgid "First strike: +%d%% (Quick reflexes; they have not acted yet this round)"
+msgstr "Primeiro golpe: +%d%% (Reflexos rápidos; ainda não agiu nesta rodada)"
+
+msgid "Rhythm: %d attacks have missed them in a row: +%d to both Defenses (a Light armor skill, for its share at their Load); an attack that lands ends it."
+msgstr "Ritmo: %d ataques seguidos erraram: +%d nas duas Defesas (uma habilidade de armadura leve, pela sua parte na Carga); um ataque que acerta acaba com ele."
+
+msgid "+8 Defense and +8 Ranged Def. at a light Load."
+msgstr "+8 de Defesa e +8 de Def. à distância com Carga leve."
+
+msgid "Every attack that misses them adds a beat, up to 5: +3 to both Defenses each. An attack that lands on them ends it."
+msgstr "Cada ataque que erra soma uma batida, até 5: +3 nas duas Defesas cada. Um ataque que acerta acaba com ele."
+
+msgid "At a light Load, the tiles they move cost no fatigue, and they move one tile more each turn for free."
+msgstr "Com Carga leve, as casas que anda não custam fadiga, e anda uma casa a mais por turno, de graça."
+
+msgid "+20 Initiative at a light Load, and their blows do 10% more to a foe who has not acted yet this round."
+msgstr "+20 de Iniciativa com Carga leve, e seus golpes causam 10% a mais num inimigo que ainda não agiu nesta rodada."
+
+msgid "A hit that barely landed (rolled within 15 of its chance) does half the damage."
+msgstr "Um acerto por pouco (rolado a até 15 da chance) causa metade do dano."
+
+msgid "After a melee blow misses them, their next attack on that striker gets +10 to hit, until the end of the next round; and once between their turns they step one tile back from the striker, if it is free, with no free attack."
+msgstr "Depois que um golpe corpo a corpo erra, seu próximo ataque contra quem golpeou ganha +10 para acertar, até o fim da rodada seguinte; e uma vez entre seus turnos recuam uma casa de quem golpeou, se estiver livre, sem ataque livre."
+
+msgid "Enemies beside them give no bonus for surrounding them."
+msgstr "Inimigos ao lado não dão bônus por cercá-los."
+
+msgid "Body armor and helmet take a third less off their fatigue pool."
+msgstr "A armadura do corpo e o elmo tiram um terço a menos da reserva de fadiga."
+
+msgid "Blows wear their armor a third less."
+msgstr "Os golpes desgastam sua armadura um terço a menos."
+
+msgid "At a medium Load, every attack costs 3 fatigue less and has +5 to hit."
+msgstr "Com Carga média, todo ataque custa 3 de fadiga a menos e tem +5 para acertar."
+
+msgid "Cuts (swords, axes and every other cutting blow) let 20% less of a blow through their armor, thrusts 10% less."
+msgstr "Cortes (espadas, machados e todo golpe cortante) fazem 20% a menos do golpe atravessar sua armadura, estocadas 10% a menos."
+
+msgid "+8 Defense and +10 Initiative at a medium Load."
+msgstr "+8 de Defesa e +10 de Iniciativa com Carga média."
+
+msgid "Twice a battle, a blow that would break the armor it strikes (head or body) leaves it 1 point, and the other layer takes the rest of the wear."
+msgstr "Duas vezes por batalha, um golpe que romperia a armadura que atinge (cabeça ou corpo) a deixa com 1 ponto, e a outra camada recebe o resto do desgaste."
+
+msgid "Rhythm: a skill of the Light armor branch (tier 2). Every attack that misses them adds a beat, up to 5; each beat is +3 to both Defenses, times how much of the Light band their Load is in. An attack that lands on them ends it. The longer they go untouched, the harder they are to touch."
+msgstr "Ritmo: uma habilidade do ramo de armadura leve (estágio 2). Cada ataque que erra soma uma batida, até 5; cada batida dá +3 nas duas Defesas, vezes o quanto da faixa leve a sua Carga ocupa. Um ataque que acerta acaba com ele. Quanto mais tempo ficam sem ser tocados, mais difíceis de tocar."
+

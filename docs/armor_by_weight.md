@@ -248,3 +248,24 @@ heavy Load should cost something.
 The owner: move the edges. Light up to 21, Medium 22-35, Heavy from 36. The runs again (3 seeds, four peoples): late, heavy
 11 of 12, medium 5, light 3; mid, heavy 12, medium 12, light 11. Within the noise of 3 seeds, light went back from 5 to 3
 late (fewer light enemies keep their Rhythm too); heavy still leads. Open: a cost for a heavy Load.
+
+### The Light and Medium trees buffed (2026-12-21)
+
+The owner: "we actually need to buff medium and light. Since their advantage doesnt come from direct armor numbers, it
+must come from other sources", and, of free gifts of the Load (a signature for each band): "a free buff for the sake of
+it... I like Rythm idea, so lets make it into a skill"; for medium, "buff their skills, not a signature move".
+
+- **Rhythm** is the Light tree's tier 2, in Not yet touched's place, up to 5 beats; nobody has it without the skill.
+- **Light**: Slip aside +8/+8; Light step one free tile a turn; Quick reflexes +20 Initiative and +10% damage on a foe
+  who has not acted yet this round; Only a scratch within 15; A step aside leaves an opening (+10 to hit the striker who
+  missed, until the end of the next round); Hard to pin, no surrounding bonus.
+- **Medium**: Second skin takes the helmet's third too; Well oiled a third less wear; Swings freely 3 fatigue less and +5
+  to hit; Rings that turn, cuts 20%, thrusts 10%; Neither slow nor bare +8 Defense, +10 Initiative; Spread the blow twice
+  a battle.
+
+The runs again (3 seeds, four peoples): late, heavy 10 of 12, medium 7 (was 5), light 5 (was 3); mid, heavy 12, medium
+12, light 11. Light now loses mostly to bandits and the undead, medium to orcs and the undead. Heavy still leads, but
+these runs give every build armor of the same grade; ours prices by grade, so heavy is also the cheapest armor per point
+(`docs/armor_research_battle_brothers.md`, *Prices*): priced by what it gives, the fair match would be equal gold, not
+equal grade.
+

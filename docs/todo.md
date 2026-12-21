@@ -149,8 +149,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   growing stronger); a yes-or-no skill fades as a chance (2026-12-21). **35a is done** (2026-12-21, no new save version): the armor branches by the Load, with the
   Room and soft edges, the yes-or-no skills as a chance, the Load on the Company screen and in the tooltips. **Worth a look
   in play**: how the soft edges feel (a mail kit keeps some Light and Heavy skills), and whether strong fighters get too
-  much room. **35b's runs are done** (2026-12-21): heavy armor wins every run; the owner to choose the edges and how a
-  heavy Load should cost something (`docs/armor_by_weight.md`, *35b*). **Step 36** (hiding and surprise, was 35) waits for its own
+  much room. **35b** (2026-12-21): the edges moved to 21 and 36, Rhythm made a Light skill and the Light and Medium trees
+  buffed (late runs: heavy 10 of 12, medium 7, light 5). **Open, the owner to choose**: price armor by what it gives, as
+  Battle Brothers does (ours prices by grade, so heavy is the cheapest armor per point; `docs/armor_research_battle_brothers.md`,
+  *Prices*), and whether a heavy Load should cost something (`docs/armor_by_weight.md`, *35b*). **Step 36** (hiding and surprise, was 35) waits for its own
   design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
@@ -454,6 +456,20 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 35b (part): the Light and Medium armor trees buffed, Rhythm a skill** (2026-12-21, no new save version: a saved
+  Not yet touched loads as Rhythm, `GameData.RENAMED_SKILLS`). The owner: the light and medium edge must come from their
+  skills, not from free gifts of the Load. **Rhythm** is the Light tree's tier 2 in Not yet touched's place (up to 5
+  beats of +3 to both Defenses; nobody has it without the skill, enemies included; its icon is Not yet touched's).
+  **Light**: Slip aside +8/+8, Light step one free tile a turn, Quick reflexes +20 Initiative and +10% damage on a foe who
+  has not acted yet this round (`Battle.yet_to_act`, on the damage line), Only a scratch within 15, A step aside's
+  opening (+10 to hit the striker who missed, until the end of the next round; `Battle.opening_on`, in the odds), Hard to
+  pin no surrounding bonus at all. **Medium**: Second skin takes the helmet's third too, Well oiled a third less wear,
+  Swings freely 3 fatigue less and +5 to hit, Rings that turn cuts 20% and thrusts 10%, Neither slow nor bare +8 Defense
+  and +10 Initiative, Spread the blow twice a battle. Runs (3 seeds, four peoples): late, heavy 10 of 12, medium 7 (was
+  5), light 5 (was 3); mid 12, 12, 11. Also the Battle Brothers price research (`docs/armor_research_battle_brothers.md`,
+  *Prices and where armor is sold*). Tests: Rhythm as a skill and the old save's, the opening and its end, the first
+  strike, Swings freely's aim, Hard to pin at full and half, Spread twice and not thrice, Rings on a thrust, Light step's
+  tile, Second skin with the helmet (`combat_test`, `progression_test`).
 - **Art: the gold ant, the mauls' own swings and the skills' repair sheet** (2026-12-21, no new save version).
   - **The gold ant from Gemini, no PixelLab sprite**: `tools/cut_beast_sheet.gd` takes two sheets, `A,B`, of 6 by 4 (12-frame
     clips read like a book: A the idle and the scuttle, B the bite and the death; the hit is the death's first frames and
@@ -3984,7 +4000,11 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       (Initiative, the step's fatigue) or the Light tree stronger. **Rhythm built** (2026-12-21, the owner: a signature for
       the light first, heavy untouched): every miss on a fighter at a light Load adds a beat (+3 to both Defenses, up to 4),
       a hit ends it; light late 3 → 5 of 12, mid 9 → 10; heavy still leads (10 of 12). **The edges moved** (2026-12-21, the owner): Light up to 21, Medium 22-35,
-      Heavy from 36; late, heavy 11 of 12, medium 5, light 3; mid 12, 12, 11. Open: a cost for a heavy Load.
+      Heavy from 36; late, heavy 11 of 12, medium 5, light 3; mid 12, 12, 11. **The Light and Medium trees buffed**
+      (2026-12-21, the owner: no free gifts of the Load, their edge from their skills): Rhythm a Light skill in Not yet
+      touched's place (up to 5 beats), bigger numbers, A step aside's opening, Quick reflexes' first strike; late, heavy 10
+      of 12, medium 7, light 5; mid 12, 12, 11. Open: whether armor should be priced by what it gives (the owner's question;
+      `docs/armor_research_battle_brothers.md`, *Prices*), a cost for a heavy Load.
 36. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog; was step 35, moved after
     the armor by weight on 2026-12-20): a fighter standing still by trees seen only from nearer; a band that ambushes the
     company starting unseen in cover; a camp caught asleep. A design to settle with the owner first.

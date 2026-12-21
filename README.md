@@ -882,29 +882,34 @@ piece's type:
 - **Strength gives room**: each band widens on both sides by the fighter's **Room**, (Endurance - 100) / 5 within ±5
   (`load_room`): a strong fighter stays at full strength further past each edge, a slight one feels each edge sooner.
   Endurance only grows, so **nobody loses an armor tree by becoming stronger**.
-- A skill with a number gives its share (Slip aside's +5 Defense is +4 at Load 23, +2 at 27, nothing at 31; Iron hide,
+- A skill with a number gives its share (Slip aside's +8 Defense is +6 at Load 23, +3 at 27, nothing at 31; Iron hide,
   Broad back, Second skin, Light step, Hard to pin, Rings that turn, Well oiled, Like hitting an anvil, Arrows glance
   off, No gap to find and The last plate the same); **one with none works as a chance** equal to its strength (Thin air,
   Only a scratch, A step aside, The mail takes it, Spread the blow, Rooted; `Battle.armor_skill_fires`; Rooted's is
   rolled at the push itself). The skill tree and the sheets say how much works ("70% at their Load").
-- **Rhythm** (step 35b, the owner's pick of a signature for the light): **every attack that misses a fighter at a light Load
-  adds a beat**, up to 4; each beat is **+3 to both Defenses**, times their Light strength, **until an attack lands** on them
-  (`GameData.RHYTHM_DEFENSE`, `RHYTHM_MOST`; `Battle._keep_rhythm`). No skill is needed: the light Load gives it, as the
-  heavy one gives armor; enemies at a light Load have it too. "Rhythm +6" floats up at each beat; the unit's marks and the
-  odds' breakdown show it.
+- **Rhythm** (step 35b, the Light tree's tier 2, in *Not yet touched*'s place): **every attack that misses them adds a
+  beat**, up to 5; each beat is **+3 to both Defenses**, times the skill's strength at their Load, **until an attack lands**
+  on them (`GameData.RHYTHM_DEFENSE`, `RHYTHM_MOST`; `Battle._keep_rhythm`). It was first a free gift of the light Load; the
+  owner made it a skill ("a free buff for the sake of it"). "Rhythm +6" floats up at each beat; the unit's marks and the
+  odds' breakdown show it. A save that knew Not yet touched knows Rhythm (`GameData.RENAMED_SKILLS`).
+- **The Light and Medium trees buffed** (step 35b, the owner: their edge must come from their skills, not from armor
+  numbers): bigger numbers, and the Light tree some offense: **A step aside's opening** (a melee miss on them gives their
+  next attack on that striker +10 to hit until the end of the next round; `Battle.opening_on`, shown in the odds) and
+  **Quick reflexes' first strike** (+10% damage on a foe who has not acted yet this round; `Battle.yet_to_act`, shown on
+  the damage line); Medium the fighter who keeps swinging and whose armor lasts.
 - *At home in anything* lends the Light and Heavy skills the Medium ones' strength. The chest's `type` (light, medium,
   heavy) stays as its path's name. Both soft edges overlap a little: in a mail kit some of the Light or Heavy skills
   still work.
 
 | Level | Light armor: not being there | Medium armor: a bit of both | Heavy armor: let them come |
 |---|---|---|---|
-| 2 | Slip aside: +5 Defense and Ranged Def. | Second skin: body armor takes a third less off the fatigue pool | Broad back: body armor takes half as much off the fatigue pool |
-| 3 | Not yet touched: +5 Defense and Ranged Def. more until the first hit of the battle | Well oiled: blows wear the armor a quarter less | Iron hide: the armor's points 15% more |
-| 4 | Light step: tiles cost no fatigue | Swings freely: attacks cost 2 fatigue less | Unyielding: +10 Resolve |
-| 5 | Quick reflexes: +15 Initiative | Rings that turn: cuts (swords, axes) let 10% less through | Like hitting an anvil: a melee blow the armor takes costs its striker 4 fatigue |
-| 6 | Only a scratch: a hit that landed by 10 or less does half | Neither slow nor bare: +5 Defense, +5 Initiative | Arrows glance off: shots do a third less |
-| 7 | A step aside: once between turns, after a melee miss, one tile back from the striker with no free attack | The mail takes it: once between turns, a hit only wears the armor | Rooted: nothing pushes them or swings them round (as Deck legs, which stays) |
-| 9 | Hard to pin: half the surrounding bonus against them | Spread the blow: once a battle, a blow that would break the layer it strikes leaves it 1 point; the other layer takes the rest | No gap to find: Find the gap goes through only half their armor |
+| 2 | Slip aside: +8 Defense and Ranged Def. | Second skin: body armor and helmet take a third less off the fatigue pool | Broad back: body armor takes half as much off the fatigue pool |
+| 3 | Rhythm: each miss on them +3 to both Defenses, up to 5 beats, until a hit lands | Well oiled: blows wear the armor a third less | Iron hide: the armor's points 15% more |
+| 4 | Light step: tiles cost no fatigue, and one free tile each turn | Swings freely: attacks cost 3 fatigue less, +5 to hit | Unyielding: +10 Resolve |
+| 5 | Quick reflexes: +20 Initiative; +10% damage on a foe who has not acted yet this round | Rings that turn: cuts let 20% less through, thrusts 10% | Like hitting an anvil: a melee blow the armor takes costs its striker 4 fatigue |
+| 6 | Only a scratch: a hit that landed by 15 or less does half | Neither slow nor bare: +8 Defense, +10 Initiative | Arrows glance off: shots do a third less |
+| 7 | A step aside: a melee miss on them gives +10 to hit that striker until the end of the next round; once between turns, one tile back from the striker with no free attack | The mail takes it: once between turns, a hit only wears the armor | Rooted: nothing pushes them or swings them round (as Deck legs, which stays) |
+| 9 | Hard to pin: no surrounding bonus against them | Spread the blow: twice a battle, a blow that would break the layer it strikes leaves it 1 point; the other layer takes the rest | No gap to find: Find the gap goes through only half their armor |
 | 11 | Thin air: once between turns, the first hit on them is rolled again | At home in anything: the Light and Heavy skills work in medium armor | The last plate: while half the armor is left, no hit takes more than a quarter of their Health |
 
 The free

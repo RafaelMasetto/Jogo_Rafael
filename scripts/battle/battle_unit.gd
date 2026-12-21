@@ -94,6 +94,8 @@ var struck := false
 var steps_taken := 0
 var landed_on: BattleUnit = null
 var measures := {}
+## Step 35b, A step aside's openings: striker -> [to-hit bonus, round made] (Battle.opening_on).
+var openings := {}
 var scars := 0
 ## Step 20a-1: the armor points it lost in this battle (they go to the pieces at the end: Battle._keep_wear), and those
 ## Scar tissue gave back.
@@ -101,13 +103,12 @@ var armor_lost := 0
 var armor_back := 0
 ## Step 20b: the points the head's layer (the helmet) lost in this battle; armor_lost is the body's.
 var head_lost := 0
-## Step 20a-3, the armor branches: hit yet this battle (Not yet touched); used between their turns (A step aside, Thin air,
-## The mail takes it; reset at the start of their turn); used this battle (Spread the blow).
-var touched := false
+## Step 20a-3, the armor branches: used between their turns (A step aside, Thin air, The mail takes it; reset at the start
+## of their turn); used this battle (Spread the blow). (Not yet touched's "touched" went with step 35b: Rhythm took its place.)
 var stepped := false
 var thin_used := false
 var mail_took := false
-var spread_used := false
+var spread_used := 0  # step 35b: how many times Spread the blow was tried this battle (GameData.SPREAD_TIMES)
 var marked_by: BattleUnit = null
 ## Step 18g, the backgrounds' and races' skills. This turn: the attacks made (Harvest swing, Thundering charge), whether it
 ## began it hot (Used to the heat), flew over something (Diving strike), and has used its push, its trample, its free tiles after
@@ -415,27 +416,24 @@ func armor_max() -> int:
 	return data.total_armor()
 
 
-## Step 35b: the beats of Rhythm it has (attacks that missed it in a row, at a light Load), up to GameData.RHYTHM_MOST.
+## Step 35b: the beats of Rhythm it has (attacks that missed it in a row, with the skill), up to GameData.RHYTHM_MOST.
 var rhythm := 0
 
 
-## Step 35b: what its Rhythm adds to both Defenses now: RHYTHM_DEFENSE a beat, times its Light strength.
+## Step 35b: what its Rhythm adds to both Defenses now: RHYTHM_DEFENSE a beat, times the skill's strength at its Load.
 func rhythm_defense() -> int:
 	if rhythm <= 0 or data == null:
 		return 0
-	return roundi(GameData.RHYTHM_DEFENSE * rhythm * data.band_strength("light"))
+	return roundi(GameData.RHYTHM_DEFENSE * rhythm * data.skill_strength("rhythm"))
 
 
 ## Step 18f: the defense its roles' skills give it whatever stands around it: [[skill, amount], ...] (Battle.role_defenses
 ## adds what depends on the enemies beside it).
 func role_defenses(ranged: bool) -> Array:
 	var list: Array = []
-	var beat := rhythm_defense()  # step 35b: Rhythm, the light Load's own
+	var beat := rhythm_defense()  # step 35b: Rhythm, in Not yet touched's place
 	if beat > 0:
 		list.append(["rhythm", beat])
-	var untouched := roundi(GameData.UNTOUCHED_DEFENSE * data.skill_strength("not_yet_touched"))  # step 35a: by the Load
-	if not touched and untouched > 0:  # step 20a-3
-		list.append(["not_yet_touched", untouched])
 	if data.hp * 2 < data.max_hp and data.knows("stubborn"):
 		list.append(["stubborn", GameData.CORNERED_DEFENSE])
 	if ran and data.knows("moving_target"):

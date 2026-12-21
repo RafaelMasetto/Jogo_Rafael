@@ -3240,10 +3240,9 @@ const SHIELD_MISS_WEAR := 1
 const WALL_MISS_WEAR := 2
 const WORN_WEAPON_DAMAGE := 0.75
 
-## Step 20a-3, the armor branches' numbers (first guesses): Not yet touched's Defense, Only a scratch's margin and share, Well
+## Step 20a-3, the armor branches' numbers (first guesses): Only a scratch's margin and share, Well
 ## oiled's wear, Rings that turn's through less, Iron hide's points, Like hitting an anvil's fatigue, Arrows glance off's share,
 ## The last plate's most a hit takes (of the Health).
-const UNTOUCHED_DEFENSE := 5
 ## Step 35a (docs/armor_by_weight.md): a fighter's **Load** is the weight (`fatigue`) of the armor in these slots. The armor
 ## branches work by it: Light at full up to LOAD_LIGHT_MAX, Medium from there to LOAD_HEAVY_MIN - 1, Heavy from
 ## LOAD_HEAVY_MIN; each band widened on both sides by the fighter's Room, (Endurance - 100) / ROOM_STEP within
@@ -3255,15 +3254,22 @@ const LOAD_FADE := 10
 const ROOM_STEP := 5
 const ROOM_MAX := 5
 const LOAD_BANDS := ["light", "medium", "heavy"]
-## Step 35b, Rhythm (the owner's pick of a signature for the light, 2026-12-21): every attack that misses a fighter at a light
-## Load adds a beat, up to RHYTHM_MOST; each beat is +RHYTHM_DEFENSE to both Defenses, times their Light strength, until
-## an attack lands on them. Nobody needs a skill for it: the light Load alone gives it, as the heavy one gives armor.
+## Step 35b, Rhythm (the owner's pick for the light, 2026-12-21; a free gift of the light Load at first, then made the Light
+## tree's tier-2 skill in Not yet touched's place, the owner: "a free buff for the sake of it"): every attack that misses them
+## adds a beat, up to RHYTHM_MOST; each beat is +RHYTHM_DEFENSE to both Defenses, times the skill's strength, until an attack
+## lands on them.
 const RHYTHM_DEFENSE := 3
-const RHYTHM_MOST := 4
-const SCRATCH_MARGIN := 10
+const RHYTHM_MOST := 5
+## Step 35b (the owner, 2026-12-21: the trees buffed, not free gifts): A step aside's opening, Quick reflexes' first strike, Spread
+## the blow's times a battle, Rings that turn's less for a thrust.
+const STEP_ASIDE_OPENING := 10
+const FIRST_STRIKE := 0.10
+const SPREAD_TIMES := 2
+const RINGS_LESS_THRUST := 0.10
+const SCRATCH_MARGIN := 15
 const SCRATCH_SHARE := 0.5
-const OILED_WEAR := 0.75
-const RINGS_LESS := 0.10
+const OILED_WEAR := 2.0 / 3.0
+const RINGS_LESS := 0.20
 const IRON_HIDE_SHARE := 1.15
 const ANVIL_FATIGUE := 4
 const GLANCE_SHARE := 2.0 / 3.0
@@ -3514,22 +3520,22 @@ const SKILLS := {
 	"whirl_of_steel": {"branch": "two_weapons", "tier": 8, "name": "Whirl of steel", "desc": "Opens the Whirl of steel action: both weapons strike every enemy next to them, each at 10% less to hit."},
 	# ---- The armor branches (step 20a-3, the owner's go-ahead on Claude's draft, docs/fatigue_and_injuries.md): eight tiers each.
 	# Light armor: not being there
-	"dodge": {"branch": "light_armor", "tier": 1, "name": "Slip aside", "desc": "+5 Defense and +5 Ranged Def. in light armor.", "mods": {"defense": 5, "ranged_defense": 5}},
-	"not_yet_touched": {"branch": "light_armor", "tier": 2, "name": "Not yet touched", "desc": "+5 Defense and +5 Ranged Def. more until the first hit they take in a battle."},
-	"light_step": {"branch": "light_armor", "tier": 3, "name": "Light step", "desc": "In light armor, the tiles they move cost no fatigue.", "mods": {"no_step_fatigue": 1}},
-	"quick_reflexes": {"branch": "light_armor", "tier": 4, "name": "Quick reflexes", "desc": "+15 Initiative in light armor.", "mods": {"initiative": 15}},
-	"only_a_scratch": {"branch": "light_armor", "tier": 5, "name": "Only a scratch", "desc": "A hit that barely landed (rolled within 10 of its chance) does half the damage."},
-	"step_aside": {"branch": "light_armor", "tier": 6, "name": "A step aside", "desc": "Once between their turns, after a melee blow misses them, they step one tile back from the striker, if it is free, with no free attack."},
-	"hard_to_pin": {"branch": "light_armor", "tier": 7, "name": "Hard to pin", "desc": "Enemies beside them give half the bonus for surrounding them."},
+	"dodge": {"branch": "light_armor", "tier": 1, "name": "Slip aside", "desc": "+8 Defense and +8 Ranged Def. at a light Load.", "mods": {"defense": 8, "ranged_defense": 8}},
+	"rhythm": {"branch": "light_armor", "tier": 2, "name": "Rhythm", "desc": "Every attack that misses them adds a beat, up to 5: +3 to both Defenses each. An attack that lands on them ends it."},
+	"light_step": {"branch": "light_armor", "tier": 3, "name": "Light step", "desc": "At a light Load, the tiles they move cost no fatigue, and they move one tile more each turn for free.", "mods": {"no_step_fatigue": 1, "free_steps": 1}},
+	"quick_reflexes": {"branch": "light_armor", "tier": 4, "name": "Quick reflexes", "desc": "+20 Initiative at a light Load, and their blows do 10% more to a foe who has not acted yet this round.", "mods": {"initiative": 20}},
+	"only_a_scratch": {"branch": "light_armor", "tier": 5, "name": "Only a scratch", "desc": "A hit that barely landed (rolled within 15 of its chance) does half the damage."},
+	"step_aside": {"branch": "light_armor", "tier": 6, "name": "A step aside", "desc": "After a melee blow misses them, their next attack on that striker gets +10 to hit, until the end of the next round; and once between their turns they step one tile back from the striker, if it is free, with no free attack."},
+	"hard_to_pin": {"branch": "light_armor", "tier": 7, "name": "Hard to pin", "desc": "Enemies beside them give no bonus for surrounding them."},
 	"thin_air": {"branch": "light_armor", "tier": 8, "name": "Thin air", "desc": "Once between their turns, the first blow that hits them is rolled again."},
 	# Medium armor: a bit of both
-	"second_skin": {"branch": "medium_armor", "tier": 1, "name": "Second skin", "desc": "Body armor takes a third less off their fatigue pool."},
-	"well_oiled": {"branch": "medium_armor", "tier": 2, "name": "Well oiled", "desc": "Blows wear their armor a quarter less."},
-	"swings_freely": {"branch": "medium_armor", "tier": 3, "name": "Swings freely", "desc": "In medium armor, every attack costs 2 fatigue less.", "mods": {"blow_fatigue": -2}},
-	"rings_that_turn": {"branch": "medium_armor", "tier": 4, "name": "Rings that turn", "desc": "Cuts (swords, axes and every other cutting blow) let 10% less of a blow through their armor."},
-	"neither_slow_nor_bare": {"branch": "medium_armor", "tier": 5, "name": "Neither slow nor bare", "desc": "+5 Defense and +5 Initiative in medium armor.", "mods": {"defense": 5, "initiative": 5}},
+	"second_skin": {"branch": "medium_armor", "tier": 1, "name": "Second skin", "desc": "Body armor and helmet take a third less off their fatigue pool."},
+	"well_oiled": {"branch": "medium_armor", "tier": 2, "name": "Well oiled", "desc": "Blows wear their armor a third less."},
+	"swings_freely": {"branch": "medium_armor", "tier": 3, "name": "Swings freely", "desc": "At a medium Load, every attack costs 3 fatigue less and has +5 to hit.", "mods": {"blow_fatigue": -3, "hit": 5}},
+	"rings_that_turn": {"branch": "medium_armor", "tier": 4, "name": "Rings that turn", "desc": "Cuts (swords, axes and every other cutting blow) let 20% less of a blow through their armor, thrusts 10% less."},
+	"neither_slow_nor_bare": {"branch": "medium_armor", "tier": 5, "name": "Neither slow nor bare", "desc": "+8 Defense and +10 Initiative at a medium Load.", "mods": {"defense": 8, "initiative": 10}},
 	"mail_takes_it": {"branch": "medium_armor", "tier": 6, "name": "The mail takes it", "desc": "Once between their turns, a hit only wears their armor, while it has points: nothing goes through to Health."},
-	"spread_the_blow": {"branch": "medium_armor", "tier": 7, "name": "Spread the blow", "desc": "Once a battle, a blow that would break the armor it strikes (head or body) leaves it 1 point, and the other layer takes the rest of the wear."},
+	"spread_the_blow": {"branch": "medium_armor", "tier": 7, "name": "Spread the blow", "desc": "Twice a battle, a blow that would break the armor it strikes (head or body) leaves it 1 point, and the other layer takes the rest of the wear."},
 	"at_home_in_anything": {"branch": "medium_armor", "tier": 8, "name": "At home in anything", "desc": "In medium armor, the Light and Heavy armor skills they know work too."},
 	# Heavy armor: let them come
 	"broad_back": {"branch": "heavy_armor", "tier": 1, "name": "Broad back", "desc": "Body armor takes only half as much off their fatigue pool."},
@@ -3905,6 +3911,8 @@ const SKILL_ACTIONS := ["by_the_collar", "false_blow", "whirl_of_steel", "slip_p
 ## Step 12f's technique skills, gone with step 17a (their actions came to the gear): whoever had learned one gets
 ## its skill point back when the save loads (Combatant.from_dict).
 const RETIRED_SKILLS := ["aimed_shot", "shield_bash", "wide_swing"]
+## Step 35b: skills renamed; a save holding the old id learns the new one (Combatant.from_dict).
+const RENAMED_SKILLS := {"not_yet_touched": "rhythm"}
 ## Skills with numbers.
 const FREE_ATTACK_DODGE := 25     # Fleet-footed
 const EXECUTIONER_BONUS := 0.3    # Executioner
@@ -4320,8 +4328,6 @@ static func kind_word(kind: String) -> String:
 
 
 static func skill_name(id: String) -> String:
-	if id == "rhythm":
-		return Loc.t("Rhythm")  # step 35b: the light Load's own, not a skill, but shown among the defenses as one
 	var name := str(SKILLS.get(id, {}).get("name", ""))
 	return Loc.t(name) if name != "" else id
 

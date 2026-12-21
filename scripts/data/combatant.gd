@@ -603,7 +603,8 @@ func fatigue_penalty() -> int:
 	# Broad back halves the body armor's share, Second skin (step 20a-3) takes a third off: the better one, each for its
 	# strength at the Load (step 35a).
 	var chest := int(GameData.item(gear("chest")).get("fatigue", 0))
-	total -= int(maxf(chest / 2.0 * skill_strength("broad_back"), chest / 3.0 * skill_strength("second_skin")))
+	var helm := int(GameData.item(gear("head")).get("fatigue", 0))  # step 35b: Second skin takes the helmet's third too
+	total -= int(maxf(chest / 2.0 * skill_strength("broad_back"), (chest + helm) / 3.0 * skill_strength("second_skin")))
 	if has_skill("sack_hauler"):
 		total -= GameData.SACK_FATIGUE  # step 18g
 	return maxi(0, total)
@@ -2276,7 +2277,8 @@ static func from_dict(d: Dictionary) -> Combatant:
 	var saved_skills = d.get("skills", d.get("talents", []))
 	var refunded := 0
 	if saved_skills is Array:
-		for id in saved_skills:
+		for old_id in saved_skills:
+			var id := str(GameData.RENAMED_SKILLS.get(str(old_id), str(old_id)))  # step 35b: Not yet touched is Rhythm now
 			if GameData.SKILLS.has(str(id)) and not m.skills.has(str(id)):
 				m.skills.append(str(id))
 			elif GameData.RETIRED_SKILLS.has(str(id)) or (m.kit_id == "" and int(d.get("skill_tree", 1)) < GameData.SKILL_TREE_VERSION):
@@ -2293,7 +2295,8 @@ static func from_dict(d: Dictionary) -> Combatant:
 	# they already learned (a skill of another background or race they could learn before stays theirs).
 	var saved_pool = d.get("skill_pool", null)
 	if saved_pool is Array:
-		for id in saved_pool:
+		for old_id in saved_pool:
+			var id := str(GameData.RENAMED_SKILLS.get(str(old_id), str(old_id)))
 			if GameData.SKILLS.has(str(id)) and not m.skill_pool.has(str(id)):
 				m.skill_pool.append(str(id))
 	elif m.kit_id == "" and m.background_id != "":

@@ -1997,8 +1997,11 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		lines.append("   " + tr("(target %s: +%d%%)") % [GameData.morale_name(target.morale, target.data.is_female()).to_lower(), GameData.MORALE_DEFENSE_PENALTY[target.morale]])
 	var dmg := damage_range(attacker, target)
 	var dmg_line := tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp]
-	if damage_mult(attacker, target) > 1.0:
+	if attacker.data.has_skill("executioner") and target.data.hp * 2 < target.data.max_hp:
 		dmg_line += "  " + tr("Mercy stroke!")
+	var first := roundi(100.0 * GameData.FIRST_STRIKE * attacker.data.skill_strength("quick_reflexes"))
+	if first > 0 and yet_to_act(target):  # step 35b
+		dmg_line += "  " + tr("First strike: +%d%% (Quick reflexes; they have not acted yet this round)") % first
 	lines.append(dmg_line)
 	if armor_line(attacker, target) != "":
 		lines.append(armor_line(attacker, target))  # step 20a-1
@@ -2408,8 +2411,8 @@ func surround_bonus(attacker: BattleUnit, target: BattleUnit, at_cell := NO_CELL
 			most = maxi(most, counts)
 	if target.data.knows("eyes_on_both_sides"):
 		allies -= most  # step 18d: the second enemy is watched too
-	if target.data.knows("hard_to_pin"):  # step 20a-3: half; step 35a: less of it as the Load leaves light
-		return roundi(allies * (10.0 - 5.0 * target.data.skill_strength("hard_to_pin")))
+	if target.data.knows("hard_to_pin"):  # step 20a-3: half; step 35a: less of it as the Load leaves light; step 35b: none
+		return roundi(allies * 10.0 * (1.0 - target.data.skill_strength("hard_to_pin")))
 	return allies * 10
 
 
@@ -2531,6 +2534,9 @@ func role_hits(u: BattleUnit, target: BattleUnit, from_cell: Vector2i, ranged: b
 	var marker := marker_of(target)
 	if marker != null and marker != u and marker.team == u.team:
 		list.append(["that_one_first", GameData.MARKED_HIT])
+	var opening := opening_on(u, target)  # step 35b: A step aside
+	if opening > 0 and not free:
+		list.append(["step_aside", opening])
 	list.append_array(origin_hits(u, target, from_cell, ranged, free))  # step 18g
 	return list
 
@@ -2875,14 +2881,15 @@ func immovable(u: BattleUnit, roll := false) -> bool:
 	return s >= 1.0 or (roll and s > 0.0 and rng.randf() < s)
 
 
-## Step 35b, Rhythm: a miss on a fighter at a light Load adds a beat (up to RHYTHM_MOST), an attack that lands ends it.
+## Step 35b, Rhythm (the Light tree's tier 2): a miss on a fighter who knows it adds a beat (up to RHYTHM_MOST), an attack
+## that lands ends it; the beats count for the skill's strength at their Load.
 func _keep_rhythm(u: BattleUnit, hit: bool) -> void:
 	if hit:
 		if u.rhythm > 0:
 			u.rhythm = 0
 			u.queue_redraw()
 		return
-	if u.data.is_object() or u.data.band_strength("light") <= 0.0 or u.rhythm >= GameData.RHYTHM_MOST:
+	if u.data.is_object() or u.data.skill_strength("rhythm") <= 0.0 or u.rhythm >= GameData.RHYTHM_MOST:
 		return
 	u.rhythm += 1
 	if u.rhythm_defense() > 0:
@@ -2893,6 +2900,34 @@ func _keep_rhythm(u: BattleUnit, hit: bool) -> void:
 func _spend_once(u: BattleUnit, flag: String, id: String) -> bool:
 	u.set(flag, true)
 	return armor_skill_fires(u, id)
+
+
+## Step 35b: Spread the blow works SPREAD_TIMES a battle; each try is spent whether its chance fires or not.
+func _spend_spread(u: BattleUnit) -> bool:
+	u.spread_used += 1
+	return armor_skill_fires(u, "spread_the_blow")
+
+
+## Step 35b, A step aside's opening: a melee blow (not a free one) that misses a fighter who knows it leaves the striker
+## open: their next attack on that striker, until the end of the next round, gets STEP_ASIDE_OPENING to hit (for the skill's
+## strength at their Load). Kept in "openings": striker -> [bonus, round it was made].
+func _leave_opening(u: BattleUnit, foe: BattleUnit) -> void:
+	var bonus := roundi(GameData.STEP_ASIDE_OPENING * u.data.skill_strength("step_aside"))
+	if bonus > 0 and u.is_alive() and not u.data.is_object():
+		u.openings[foe] = [bonus, round_number]
+
+
+## Step 35b: the opening "u" has on "target" now (0: none, or it was made more than a round ago).
+func opening_on(u: BattleUnit, target: BattleUnit) -> int:
+	var o = u.openings.get(target, null)
+	if o == null or round_number > int(o[1]) + 1:
+		return 0
+	return int(o[0])
+
+
+## Step 35b, Quick reflexes: whether "u" has yet to act this round (still waiting in the queue, not begun).
+func yet_to_act(u: BattleUnit) -> bool:
+	return u != current and turn_queue.has(u) and not u.has_waited
 
 
 ## Step 35a: set by a push or a pull that the target's Rooted stopped (the log then says they stood firm, not that they
@@ -3177,9 +3212,12 @@ func distance_penalty(attacker: BattleUnit, distance: int) -> int:
 
 ## Multiplier for the weapon's raw damage (Executioner: +30% against anyone below half health).
 func damage_mult(attacker: BattleUnit, target: BattleUnit) -> float:
+	var mult := 1.0
 	if attacker.data.has_skill("executioner") and target.data.hp * 2 < target.data.max_hp:
-		return 1.0 + GameData.EXECUTIONER_BONUS
-	return 1.0
+		mult += GameData.EXECUTIONER_BONUS
+	if yet_to_act(target):  # step 35b, Quick reflexes: a foe who has not acted yet this round, for its strength at the Load
+		mult += GameData.FIRST_STRIKE * attacker.data.skill_strength("quick_reflexes")
+	return mult
 
 
 ## Damage of a blow (x = minimum, y = maximum), with armor already subtracted; of that action, if one is given.
@@ -3260,8 +3298,10 @@ func armor_split(attacker: BattleUnit, target: BattleUnit, blow: int, action := 
 	var ways := attacker.data.armor_through()
 	var through := clampf(ways.x + attacker.data.act_mod(action, "pierce") * GameData.PIERCE_THROUGH, 0.0, 1.0)
 	var vs := maxf(0.05, ways.y)
-	if target.data.knows("rings_that_turn") and attack_kind(attacker, action) == "cut":
-		through = maxf(0.0, through - GameData.RINGS_LESS * target.data.skill_strength("rings_that_turn"))  # step 20a-3; step 20b: every cut, by its kind
+	if target.data.knows("rings_that_turn"):  # step 20a-3; step 20b: every cut, by its kind; step 35b: thrusts too, less
+		var kind := attack_kind(attacker, action)
+		var less := GameData.RINGS_LESS if kind == "cut" else (GameData.RINGS_LESS_THRUST if kind == "pierce" else 0.0)
+		through = maxf(0.0, through - less * target.data.skill_strength("rings_that_turn"))
 	if target.data.knows("well_oiled"):
 		vs *= lerpf(1.0, GameData.OILED_WEAR, target.data.skill_strength("well_oiled"))  # step 20a-3; 35a: by its strength
 	# Step 33b-1, armor that holds: the layer's condition seals off part of the through share; only the rest reaches Health.
@@ -4082,6 +4122,9 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 	if not hit:
 		note_practice(target, "ranged_defense" if w["ranged"] else "melee_defense")
 	_keep_rhythm(target, hit)  # step 35b
+	attacker.openings.erase(target)  # step 35b: A step aside's opening is spent on the next attack at the striker
+	if not hit and not w["ranged"] and not free:
+		_leave_opening(target, attacker)
 
 	if w["ranged"] and not a.get("no_damage", false):  # (a bowman throws a net or dirt with the hand)
 		attacker.face_towards(target.position)
@@ -4105,7 +4148,6 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		var head := _roll_head(attacker, target, action)  # step 20b: where it lands
 		var outcome := _armor_skills_on_hit(attacker, target, _blow_outcome(attacker, target, rng.randi_range(raw.x, raw.y), action, head), roll, chance, head)
 		var dmg := outcome.x
-		target.touched = true  # step 20a-3: Not yet touched is over
 		if head:
 			_float_text(target, tr("Head!"), Color(1.0, 0.8, 0.45), 24.0)
 		_wear_armor(attacker, target, outcome.y, hand, head)  # step 20a-1
@@ -4299,7 +4341,8 @@ func _armor_skills_on_hit(attacker: BattleUnit, target: BattleUnit, outcome: Vec
 		tally(target, "mail_takes_it")
 		hud.log_message(tr("%s's armor takes the whole blow.") % _name_bb(target))
 		outcome = Vector2i(0, mini(layer, outcome.y + outcome.x))
-	if d.knows("spread_the_blow") and not target.spread_used and layer > 1 and outcome.y >= layer and _spend_once(target, "spread_used", "spread_the_blow"):
+	if d.knows("spread_the_blow") and target.spread_used < GameData.SPREAD_TIMES and layer > 1 and outcome.y >= layer \
+			and _spend_spread(target):
 		tally(target, "spread_the_blow")
 		var past := outcome.y - (layer - 1)
 		outcome.y = layer - 1

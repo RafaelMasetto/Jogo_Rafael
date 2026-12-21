@@ -148,11 +148,54 @@ helm), close to Battle Brothers' and Legends' ranges.
 hitpoint damage while the armor holds, plates that make armor tougher but heavier) are close to what our five slots and
 the hands slot already are; a cloak or tabard slot could be a later step.
 
-## Sources
+## Prices and where armor is sold (read 2026-12-21, the owner's question after 35b)
+
+**What Battle Brothers does** (the Legends source's item tables, `buildscript/python/armor/defs.py` and `helmet/defs.py`;
+the shop scripts and the price multipliers are not in the public repository, so those come from the wiki's trade notes
+and player reports, less sure):
+
+- **The item is the tier**: no grade on a piece; a gambeson is a gambeson. Each armor has one worth, its durability and its
+  fatigue.
+- **Price grows much faster than armor.** Gold per point of durability, body armor: tunic about 1.3, gambeson 4, mail
+  shirt and basic mail 8-10, hauberk and scale 18-21, full plate 28-29, a named southern plate 43. Plate holds about 8 times
+  a tunic's points and costs about 20 times as much per point. Helmets the same: a leather cap 2 a point, a kettle helm 5,
+  a full helm about 15. Heavy armor is a **gold sink**: the best protection is what a rich company pays for.
+- **Worth follows condition**: a piece is worth its value times its condition left (`legend_armor.nut`, `getValue`), so
+  worn loot sells for less and a repair restores its worth.
+- **Named armor**: the same base with its durability and fatigue rolled in a range (a named full hauberk 125-150 against the
+  plain 115), worth about twice the plain piece; mostly from loot and lairs, rarely in shops.
+- **Where it is sold**: the marketplace sells cheap clothes and light armor; the **armorsmith**, a building only some
+  settlements have (larger ones, military ones, more with a blast furnace or a similar place attached), sells mail and
+  plate, the better pieces rarer; prices move with the settlement's size, its attached places, the company's relations
+  (up to about 30%) and the economy difficulty.
+
+**What ours does** (`GameData.ARMORS`, `Town.MARKET_GRADES`, `GameData.BUY_MARKUP`):
+
+- **The grade is the tier, on every path**, and the price sits in the grade's band whatever the piece gives: Common up to
+  90, Quality 110-200, Professional 250-400, Masterwork 450-750, Named 1100 and up. The market stocks by grade (villages
+  Common, towns up to Professional, cities and castles favouring Quality and Professional).
+- So **heavy armor is the cheapest protection there is**, the opposite of Battle Brothers. Gold per point of body armor:
+
+  | Grade | Light | Medium | Heavy |
+  |---|---|---|---|
+  | Common | gambeson 18 for 40 (2.2) | ring jerkin 42 for 75 (1.8) | old breastplate 90 for 85 (0.9) |
+  | Quality | leather cuirass 36 for 120 (3.3) | scale coat 60 for 160 (2.7) | coat of plates 120 for 200 (1.7) |
+  | Professional | boiled jack 54 for 320 (5.9) | chainmail 84 for 280 (3.3) | plate cuirass 165 for 400 (2.4) |
+  | Masterwork | duellist's brigandine 72 for 520 (7.2) | riveted mail 108 for 540 (5.0) | knight's plate 210 for 750 (3.6) |
+  | Named | the Red Jack 90 for 1200 (13.3) | the Gilded Hauberk 132 for 1300 (9.8) | the Iron Saint 246 for 1500 (6.1) |
+
+  A Quality coat of plates (120) costs less than a Professional boiled jack (54); at every grade heavy gives two to three
+  times the armor for about the same gold, and is sold in the same markets. Only its fatigue holds it back, which is what
+  35b's runs show.
+- **The helmets, legs, feet and hands** already price closer to Battle Brothers within their path (gloves 5 to 22 a point),
+  but between paths the same: a great helm (66) costs less than a barbute (52).
+
+**The question**: price by grade, as now, or by what the piece gives?
 
 - In-Depth Perks Guide (Of Flesh and Faith Updated), Steam: https://steamcommunity.com/sharedfiles/filedetails/?id=2001196860
 - Battle Brothers wiki snippets (via search; the pages themselves refuse automated reads): https://battlebrothers.fandom.com/wiki/Perks, https://battlebrothers.fandom.com/wiki/Attributes
 - Steam discussion, decayed great helm: https://steamcommunity.com/app/365360/discussions/0/4578439633208282682
 - Stabilized perk mod (medium armor in vanilla): https://www.nexusmods.com/battlebrothers/mods/525
 - Legends source: https://github.com/Battle-Brothers-Legends/Legends-public (branch development: `scripts/items/legend_armor/legend_armor.nut`, `legend_armor_upgrade.nut`, `armor_upgrades/*`, `cloak/*`, `scripts/items/legend_helmets/legend_helmet.nut`, `helm/legend_helmet_mountain_helmet.nut`, `vanity/legend_helmet_hunter_cap.nut`, `scripts/skills/perks/perk_legend_lithe.nut`, `perk_legend_balance.nut`, `perk_legend_immovable_object.nut`)
+- Legends armor and helmet tables (prices, durability, fatigue, named ranges): https://github.com/Battle-Brothers-Legends/Legends-public/blob/development/buildscript/python/armor/defs.py, https://github.com/Battle-Brothers-Legends/Legends-public/blob/development/buildscript/python/helmet/defs.py, `scripts/items/legend_armor/legend_armor.nut`, `legend_named_armor.nut`
 - Legends wiki (perk trees and perk texts): https://github.com/Battle-Brothers-Legends/Legends-public/wiki/Perk-Trees, https://github.com/Battle-Brothers-Legends/Legends-public/wiki/Perks

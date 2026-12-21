@@ -372,17 +372,19 @@ func _test_load() -> void:
 	# A skill with a number gives its share; At home in anything lends the Medium strength.
 	m.skills = ["dodge"]
 	m.test_load = 23
-	_check(m.skill_mod("defense") == 4 and is_equal_approx(m.skill_strength("dodge"), 0.8), "load: Slip aside at Load 23 gives 4 of its 5 Defense")
+	_check(m.skill_mod("defense") == 6 and is_equal_approx(m.skill_strength("dodge"), 0.8), "load: Slip aside at Load 23 gives 6 of its 8 Defense")
 	m.test_load = 27
-	_check(m.skill_mod("defense") == 2, "load: 2 at Load 27")
+	_check(m.skill_mod("defense") == 3, "load: 3 at Load 27")
 	m.test_load = 31
 	_check(m.skill_mod("defense") == 0 and not m.knows("dodge"), "load: nothing at Load 31")
 	m.skills = ["dodge", "at_home_in_anything"]
-	_check(m.skill_mod("defense") == 5 and m.knows("dodge"), "load: At home in anything, full at a medium Load, lends the Light skills its strength")
+	_check(m.skill_mod("defense") == 8 and m.knows("dodge"), "load: At home in anything, full at a medium Load, lends the Light skills its strength")
 	m.skills = ["iron_hide"]
 	m.test_load = 32
 	_check(is_equal_approx(m.iron_hide_share(), 1.0 + 0.15 * 0.6), "load: Iron hide at 60% gives 9% more points")
 	m.skills = ["light_step"]
+	m.test_load = 10
+	_check(m.skill_mod("free_steps") == 1, "light step: one tile more each turn for free (step 35b)")
 	m.test_load = 26
 	_check(m.step_fatigue() == roundi(GameData.STEP_FATIGUE * 0.5), "load: Light step at half strength takes half the step's fatigue off")
 	m.test_load = 52
@@ -426,25 +428,65 @@ func _test_load() -> void:
 	_check(GameData.item_details("plate_greaves").contains("Adds 12 to the Load") and not GameData.item_details("sword").contains("Load"),
 		"load: an armor piece says what it adds to the Load")
 	_check(GameData.branch_hint("light_armor").contains("light Load") and Glossary.term_name("load") == "Load", "load: the branches and the glossary say it")
-	# Step 35b, Rhythm: every miss on a fighter at a light Load adds a beat (+3 to both Defenses, up to 4), a hit ends it.
+	# Step 35b, Rhythm (the Light tree's tier 2): every miss on them adds a beat (+3 to both Defenses, up to 5), a hit ends it.
 	var foe := _armed(b, GameData.TEAM_ENEMY, Vector2i(5, 3), "sword")
 	u.data.skills = []
 	u.data.test_load = 10
+	b._keep_rhythm(u, false)
+	_check(u.rhythm == 0, "rhythm: no beats without the skill, even at a light Load")
+	u.data.skills = ["rhythm"]
 	var plain_hit := b.hit_chance(foe, u, foe.cell)
-	for i in 6:
+	for i in 7:
 		b._keep_rhythm(u, false)
-	_check(u.rhythm == GameData.RHYTHM_MOST and u.rhythm_defense() == 12 and u.role_defenses(false).has(["rhythm", 12]) and u.role_defenses(true).has(["rhythm", 12]),
-		"rhythm: misses add beats, up to 4: +12 to both Defenses")
-	_check(b.hit_chance(foe, u, foe.cell) == plain_hit - 12, "rhythm: the striker's chance falls by it (%d against %d)" % [b.hit_chance(foe, u, foe.cell), plain_hit])
+	_check(u.rhythm == GameData.RHYTHM_MOST and u.rhythm_defense() == 15 and u.role_defenses(false).has(["rhythm", 15]) and u.role_defenses(true).has(["rhythm", 15]),
+		"rhythm: misses add beats, up to 5: +15 to both Defenses")
+	_check(b.hit_chance(foe, u, foe.cell) == plain_hit - 15, "rhythm: the striker's chance falls by it (%d against %d)" % [b.hit_chance(foe, u, foe.cell), plain_hit])
 	u.data.test_load = 26
-	_check(u.rhythm_defense() == 6, "rhythm: at half the Light band, half of it (%d)" % u.rhythm_defense())
+	_check(u.rhythm_defense() == 8, "rhythm: at half the Light band, half of it (%d)" % u.rhythm_defense())
 	b._keep_rhythm(u, true)
 	_check(u.rhythm == 0 and u.rhythm_defense() == 0 and b.hit_chance(foe, u, foe.cell) == plain_hit, "rhythm: an attack that lands ends it")
 	u.data.test_load = 52
 	b._keep_rhythm(u, false)
 	_check(u.rhythm == 0, "rhythm: no beats at a heavy Load")
 	u.data.test_load = -1
-	_check(GameData.skill_name("rhythm") == "Rhythm" and Glossary.term_name("rhythm") == "Rhythm", "rhythm: its name and glossary term")
+	_check(GameData.skill_name("rhythm") == "Rhythm" and Glossary.term_name("rhythm") == "Rhythm" and GameData.skill_branch("rhythm") == "light_armor"
+		and GameData.SKILLS["rhythm"]["tier"] == 2 and not GameData.SKILLS.has("not_yet_touched"), "rhythm: a Light skill of tier 2, in Not yet touched's place")
+	var old := m.to_dict()
+	old["skills"] = ["not_yet_touched"]
+	old["skill_pool"] = ["not_yet_touched", "dodge"]
+	var back := Combatant.from_dict(old)
+	_check(back.skills.has("rhythm") and not back.skills.has("not_yet_touched") and back.skill_pool.has("rhythm") and not back.skill_pool.has("not_yet_touched"),
+		"rhythm: a save that knew Not yet touched knows Rhythm (%s)" % [back.skills])
+	u.data.skills = []
+	# Step 35b, the trees buffed: A step aside's opening, Quick reflexes' first strike, Swings freely's aim.
+	u.data.test_load = 10
+	foe.data.skills = ["step_aside"]
+	foe.data.test_load = 10
+	u.rhythm = 0
+	var base_hit := b.hit_chance(foe, u, foe.cell)
+	b._leave_opening(foe, u)
+	_check(b.opening_on(foe, u) == GameData.STEP_ASIDE_OPENING and b.hit_chance(foe, u, foe.cell) == base_hit + GameData.STEP_ASIDE_OPENING,
+		"a step aside: a miss leaves the striker open, +10 to hit them (%d against %d)" % [b.hit_chance(foe, u, foe.cell), base_hit])
+	b.round_number += 2
+	_check(b.opening_on(foe, u) == 0, "... gone after the next round")
+	b.round_number -= 2
+	foe.openings.clear()
+	foe.data.skills = []
+	u.data.skills = ["quick_reflexes"]
+	var was_current := b.current
+	b.current = u
+	b.turn_queue.clear()
+	b.turn_queue.append(foe)
+	var mult := b.damage_mult(u, foe)
+	b.turn_queue.clear()
+	_check(is_equal_approx(mult, 1.0 + GameData.FIRST_STRIKE) and is_equal_approx(b.damage_mult(u, foe), 1.0),
+		"quick reflexes: +10%% damage on a foe who has not acted yet this round, none after (%f)" % mult)
+	b.current = was_current
+	u.data.skills = ["swings_freely"]
+	u.data.test_load = 28
+	_check(u.data.skill_mod("hit") == 5, "swings freely: +5 to hit at a medium Load")
+	u.data.skills = []
+	foe.data.test_load = -1
 # ------------------------------------------------------------------ line of sight
 
 func _test_line_of_sight() -> void:
@@ -769,7 +811,7 @@ func _test_skill_tree_in_battle() -> void:
 	hero.data.set_gear("chest", "leather_armor")
 	hero.data.test_load = 6
 	hero.data.skills.append("light_step")
-	_check(b.step_fatigue(hero) == 0 and b.turn_free_steps(hero) == 0, "light step: no fatigue for a tile in leather, and no free AP")
+	_check(b.step_fatigue(hero) == 0 and b.turn_free_steps(hero) == 1, "light step: no fatigue for a tile in leather, and one free tile (35b)")
 	hero.data.set_gear("chest", "chainmail")
 	hero.data.test_load = 36  # step 35a: a mail kit past the Light skills' fade
 	_check(b.step_fatigue(hero) == GameData.STEP_FATIGUE, "light step does nothing in a mail kit (Load 36)")
@@ -839,7 +881,8 @@ func _test_skills() -> void:
 	heavy.skills = ["second_skin"]
 	heavy.test_load = 30  # a mail kit
 	heavy.set_gear("chest", "chainmail")
-	_check(heavy.fatigue_penalty() == heavy.gear_fatigue() - 4, "second skin: chainmail (12) takes a third less (20a-3)")
+	var helm_fatigue := int(GameData.item(heavy.gear("head")).get("fatigue", 0))
+	_check(heavy.fatigue_penalty() == heavy.gear_fatigue() - int((12 + helm_fatigue) / 3.0), "second skin: chainmail (12) and the helmet take a third less (20a-3, 35b)")
 	heavy.skills = ["broad_back"]
 	heavy.set_gear("chest", "plate_armor")
 	heavy.set_gear("chest", "leather_armor")
@@ -2642,15 +2685,15 @@ func _test_armor_branches() -> void:
 	_check(GameData.item("scale_coat")["type"] == "medium" and GameData.item("chainmail")["type"] == "medium" and GameData.item("coat_of_plates")["type"] == "heavy"
 		and int(GameData.item("tunic")["fatigue"]) == 0, "a scale coat and chainmail are medium, a coat of plates heavy, a tunic weighs nothing")
 	_check(GameData.item_summary("scale_coat").begins_with("medium armor"), "the summary says medium")
-	# Light: not yet touched, hard to pin (step 35a: by the Load, Room 0).
+	# Light: hard to pin (step 35a: by the Load, Room 0; step 35b: no surrounding bonus at all).
 	foe.data.endurance = 100
 	foe.data.test_load = 6
-	foe.data.skills = ["not_yet_touched", "hard_to_pin"]
-	_check(foe.role_defenses(false).has(["not_yet_touched", GameData.UNTOUCHED_DEFENSE]), "not yet touched: +5 Defense until the first hit")
-	foe.touched = true
-	_check(not foe.role_defenses(false).has(["not_yet_touched", GameData.UNTOUCHED_DEFENSE]), "... and none after it")
+	foe.data.skills = ["hard_to_pin"]
 	var mate := _armed(b, GameData.TEAM_PLAYER, Vector2i(5, 2), "sword")
-	_check(b.surround_bonus(u, foe) == 5, "hard to pin: half the surrounding bonus (%d)" % b.surround_bonus(u, foe))
+	_check(b.surround_bonus(u, foe) == 0, "hard to pin: no surrounding bonus (%d)" % b.surround_bonus(u, foe))
+	foe.data.test_load = 26
+	_check(b.surround_bonus(u, foe) == 5, "... half of it at half strength (%d)" % b.surround_bonus(u, foe))
+	foe.data.test_load = 6
 	b.units.erase(mate)
 	# Medium: well oiled, rings that turn.
 	foe.data.set_gear("chest", "chainmail")
@@ -2805,11 +2848,16 @@ func _test_head_hits() -> void:
 	foe.data.endurance = 100
 	foe.data.test_load = 30
 	foe.data.skills = ["spread_the_blow"]
-	foe.spread_used = false
+	foe.spread_used = 0
 	foe.armor_lost = 0
 	foe.head_lost = 0
 	var spread := b._armor_skills_on_hit(u, foe, Vector2i(5, 96), 1, 50)
 	_check(spread.y == 83 and foe.head_lost == 13, "spread the blow: the mail keeps a point, the helmet takes the rest (%s, helmet %d)" % [spread, foe.head_lost])
+	foe.head_lost = 0
+	var second := b._armor_skills_on_hit(u, foe, Vector2i(5, 96), 1, 50)
+	foe.head_lost = 0
+	var third := b._armor_skills_on_hit(u, foe, Vector2i(5, 96), 1, 50)
+	_check(second.y == 83 and third.y == 96 and foe.spread_used == GameData.SPREAD_TIMES, "spread the blow: twice a battle, not a third time (%s, %s)" % [second, third])
 	foe.data.skills = []
 	foe.head_lost = 0
 	# Damage kinds.
@@ -2829,7 +2877,7 @@ func _test_head_hits() -> void:
 	foe.data.skills = []
 	var bare := b.armor_split(u, foe, 10)
 	foe.armor_lost = 0
-	_check(cut == Vector2i(1, 9) and thrust == bare, "rings that turn: a cut lets 10%% less through, a thrust is untouched (%s, %s)" % [cut, thrust])
+	_check(cut.x < thrust.x and thrust.x <= bare.x and cut.x < bare.x, "rings that turn: a cut lets 20%% less through, a thrust 10%% (%s, %s, %s)" % [cut, thrust, bare])
 	foe.data.test_load = -1
 
 

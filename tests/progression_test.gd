@@ -160,8 +160,8 @@ func _test_skill_tree() -> void:
 	s.endurance = 100  # step 35a: Room 0, the plain edges
 	s.test_load = 26  # a mail kit: the Light skills at half (5 past 21), the Heavy ones at none (10 short of 36)
 	var armor := s.total_armor()
-	_check(s.skill_active("true_edge") and s.skill_mod("hit") == 5 and s.skill_mod("defense") == 3,
-		"with a sword in a mail kit (Load 26): True edge works, Slip aside gives 3 of its 5 Defense (%d)" % s.skill_mod("defense"))
+	_check(s.skill_active("true_edge") and s.skill_mod("hit") == 5 and s.skill_mod("defense") == 4,
+		"with a sword in a mail kit (Load 26): True edge works, Slip aside gives 4 of its 8 Defense (%d)" % s.skill_mod("defense"))
 	var pieces := func(): return s.equipment.values().reduce(func(sum, id): return sum + int(GameData.item(id).get("armor", 0)), 0)
 	_check(not s.knows("iron_hide") and armor == pieces.call() + s.skill_mod("armor") and s.armor_type() == "medium", "chainmail is medium armor now (20a-3): no iron hide")
 	s.set_gear("chest", "plate_armor")
@@ -171,8 +171,8 @@ func _test_skill_tree() -> void:
 	s.set_gear("chest", "leather_armor")
 	s.test_load = 6
 	_check(s.total_armor() == pieces.call() + s.skill_mod("armor"), "leather: no iron hide")
-	_check(s.skill_mod("defense") == 5 and s.skill_mod("ranged_defense") == 5, "leather: dodge adds its Defense")
-	_check(s.current_initiative() == s.initiative + 15, "quick reflexes: +15 Initiative in light armor")
+	_check(s.skill_mod("defense") == 8 and s.skill_mod("ranged_defense") == 8, "leather: dodge adds its Defense")
+	_check(s.current_initiative() == s.initiative + 20, "quick reflexes: +20 Initiative at a light Load")
 	s.unequip("chest")
 	_check(s.armor_type() == "light" and s.skill_active("dodge"), "no body armor counts as light")
 	s.test_load = -1

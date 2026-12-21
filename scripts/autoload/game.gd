@@ -50,6 +50,7 @@ extends Node
 ##   --battle-climate=C   (standalone battle) temperate, snow or desert ground
 ##   --battle-terrain=K   (standalone battle) field, forest, hills or lair
 ##   --battle-zoom=Z      a battle opens close up (1) instead of on the whole board (step 34-0; screenshots)
+##   --company-armor=B    (standalone battle) the company in a light, medium or heavy build (step 35b; balance runs)
 ##   --no-fog             battles without the fog of war (step 34a; tests only, not a player's option)
 ##   --battle-hour=H      (standalone battle) the hour it is fought at, 0-23 (step 34d: 22 for a night battle; noon by default)
 ##   --window-size=WxH    opens a window of that size this time only (to test screen sizes; see
@@ -204,6 +205,9 @@ var debug_company_size := 0
 ## --company-gear=N (step 23e): every piece of the standalone battle's company is upgraded N steps (GameData.UPGRADES),
 ## as a company buys it in the market: 1 the middle game's gear, 2 the late game's masterwork where it has some.
 var debug_company_gear := 0
+## --company-armor=B (standalone battle, step 35b): the company in one armor build, light, medium or heavy, at the grade of
+## --company-gear, its learned armor skills turned to the same tiers of that build's branch (the balance runs).
+var debug_company_armor := ""
 ## --vip: the standalone battle's first ally must survive (an escort's client).
 var debug_vip := false
 ## --hold-alt: the battle shows its Alt overlay all the time (for screenshots).
@@ -348,6 +352,8 @@ func _ready() -> void:
 			debug_company_size = clampi(int(arg.get_slice("=", 1)), 1, MAX_COMPANY)
 		elif arg.begins_with("--company-gear="):
 			debug_company_gear = maxi(0, int(arg.get_slice("=", 1)))
+		elif arg.begins_with("--company-armor="):
+			debug_company_armor = arg.get_slice("=", 1)
 		elif arg.begins_with("--map-zoom="):
 			debug_map_zoom = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--map-focus="):

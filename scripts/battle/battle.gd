@@ -193,18 +193,27 @@ func _ready() -> void:
 			if c.gear("head") == "":
 				c.set_gear("head", "hood")
 			c.gear_to_grade(mini(Game.debug_company_gear, GameData.GRADES.find("masterwork")), rng)
+			if Game.debug_company_armor != "":  # --company-armor=B (step 35b)
+				_dress_build(c, Game.debug_company_armor, mini(Game.debug_company_gear, GameData.GRADES.find("masterwork")))
 		if Game.debug_company_level > 1:  # --company-level=N (step 18h): grown and their points spent from their pool
 			for c in company:
 				var growth := RandomNumberGenerator.new()
 				growth.seed = hash([rng.seed, c.display_name, "company_level"])
 				c.grow_to(Game.debug_company_level, GameData.kit_focus("", c.gear("right_hand")), growth)
 				c.learn_as_kit(growth)
+				if Game.debug_company_armor != "":
+					_train_build(c, Game.debug_company_armor)  # step 35b
 				c.hp = c.max_hp
 		for c in company:  # --skills=ID,...
 			for id in Game.debug_skills:
 				if GameData.SKILLS.has(str(id)) and not c.skills.has(str(id)):
 					c.skills.append(str(id))
 		_spawn_army(company, GameData.TEAM_PLAYER)
+		if Game.print_battle_log:  # step 35b: each fighter's Load, for the balance runs
+			for c in company:
+				print("LOAD: %s load=%d endurance=%d room=%d light=%.2f medium=%.2f heavy=%.2f armor_skills=%s" % [c.display_name, c.armor_load(),
+					c.endurance, c.load_room(), c.band_strength("light"), c.band_strength("medium"), c.band_strength("heavy"),
+					",".join(c.skills.filter(func(id): return GameData.skill_branch(id).ends_with("_armor")))])
 		_ally_roster = _create_allies(Game.debug_allies)  # --allies=CLASS,CLASS...
 		_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		if Game.debug_vip and not _ally_roster.is_empty():  # --vip: the first ally must survive
@@ -227,6 +236,36 @@ func _ready() -> void:
 			_player_roster.append(u.data)
 	_player_start = _player_roster.size()
 	_start_round()
+
+
+## Step 35b, --company-armor: dresses a company fighter in one armor build at a grade: the body on that build's path, the
+## head on the open helmets (the closed ones for heavy), the legs, feet and hands at the grade (Common for light, so a
+## light kit stays light).
+func _dress_build(c: Combatant, build: String, grade: int) -> void:
+	if not GameData.LOAD_BANDS.has(build):
+		return
+	var g := maxi(0, grade)
+	c.set_gear("chest", str(GameData.ARMOR_PATHS[build + "_armor"][g]))
+	c.set_gear("head", str(GameData.ARMOR_PATHS["closed_helmet" if build == "heavy" else "open_helmet"][g]))
+	for slot in ["legs", "feet", "hands"]:
+		c.set_gear(slot, str(GameData.ARMOR_PATHS[slot][0 if build == "light" else g]))
+
+
+## Step 35b, --company-armor: the armor skills a fighter learned turned to the same tiers of the build's own branch.
+func _train_build(c: Combatant, build: String) -> void:
+	var target := build + "_armor"
+	var kept: Array = []
+	for id in c.skills:
+		var branch := GameData.skill_branch(id)
+		if branch.ends_with("_armor") and branch != target:
+			var tier := int(GameData.SKILLS[id].get("tier", 0))
+			for other in GameData.SKILLS:
+				if GameData.skill_branch(other) == target and int(GameData.SKILLS[other].get("tier", 0)) == tier and not kept.has(other) and not c.skills.has(other):
+					kept.append(other)
+					break
+		else:
+			kept.append(id)
+	c.skills = kept
 
 
 ## The standalone battle's company: a recruit of each background, of the race in the same place of "races".

@@ -115,7 +115,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   growing stronger); a yes-or-no skill fades as a chance (2026-12-21). **35a is done** (2026-12-21, no new save version): the armor branches by the Load, with the
   Room and soft edges, the yes-or-no skills as a chance, the Load on the Company screen and in the tooltips. **Worth a look
   in play**: how the soft edges feel (a mail kit keeps some Light and Heavy skills), and whether strong fighters get too
-  much room. **Next**: 35b, the balance runs. **Step 36** (hiding and surprise, was 35) waits for its own
+  much room. **35b's runs are done** (2026-12-21): heavy armor wins every run; the owner to choose the edges and how a
+  heavy Load should cost something (`docs/armor_by_weight.md`, *35b*). **Step 36** (hiding and surprise, was 35) waits for its own
   design.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
@@ -3937,6 +3938,10 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     the owner, "for now"); a yes-or-no skill fades as a chance (2026-12-21). **Settled**; the numbers to settle in play. Parts:
     - ~~**35a.** The Load, its bands, the Room, the soft edges and the chance, the tooltips~~ Done (see *Done*);
     - **35b.** Balance runs: the edges, the Room and the fade tuned (young and late companies, light and heavy builds).
+      **Run** (2026-12-21, `docs/armor_by_weight.md`, *35b*): the edges fit the late kits, not the early ones (21 and 36
+      proposed); and **heavy armor wins** in every run (late 9 of 12 against 4 medium, 3 light), whatever the edges: a heavy
+      Load costs nothing in a fight but fatigue. Waiting for the owner: the edges, and how to make the Load cost something
+      (Initiative, the step's fatigue) or the Light tree stronger.
 36. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog; was step 35, moved after
     the armor by weight on 2026-12-20): a fighter standing still by trees seen only from nearer; a band that ambushes the
     company starting unseen in cover; a camp caught asleep. A design to settle with the owner first.

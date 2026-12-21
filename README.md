@@ -2477,6 +2477,10 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   33h: 1 Quality, 2 Professional, 3 Masterwork), as a late company wears it: light or no body armor becomes mail (the
   medium path), a bare head a helmet (`tools\balance_runs.ps1 -CompanyGear 2`). Since 33h an autoplay battle past 150
   rounds prints who is still standing (`STALEMATE:`) and the company withdraws, so a run never hangs
+- `--company-armor=B`: (standalone battle, with `--company-gear`) the company in a light, medium or heavy build at that
+  grade (body on the build's path, open helmets or closed for heavy, the limbs at the grade, Common for light), its learned
+  armor skills turned to the same tiers of that branch; with `--battle-log` each fighter's Load, Room and branch strengths
+  are printed (`LOAD:`). `tools\balance_runs.ps1 -CompanyArmor heavy` (step 35b)
 - The balance runs also take `-Terrain K` (`--battle-terrain`), `-Hour H` (`--battle-hour`) and `-NoFog` (`--no-fog`),
   to compare the same seeds with and without the fog of war, in the forest, at a lair or at night (step 34e)
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)

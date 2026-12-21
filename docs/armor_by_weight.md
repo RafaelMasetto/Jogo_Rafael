@@ -193,3 +193,35 @@ The skills with no number fade as a chance (the owner). Left to play and the bal
 
 - **The numbers** (the edges 25 / 26-42 / 43, the fade of 10, the Room of (Endurance - 100) / 5 within ±5): first
    guesses, to settle with the balance runs and in play?
+## 35b: what the balance runs found (2026-12-21)
+
+The runs' company can now be dressed in one build (`--company-armor`, `tools\balance_runs.ps1 -CompanyArmor`): the body on
+the build's path at the grade, open helmets (closed for heavy), the limbs at the grade (Common for light), and its learned
+armor skills turned to that branch. 3 seeds a line, four peoples:
+
+| Build | Late: level 8, eight people, Professional, vs Deadly | Mid: level 5, six people, Quality, vs Strong |
+|---|---|---|
+| Heavy (Load 47 / 37) | 9 of 12, 4.5 left standing | 12 of 12, 5.8 left |
+| Medium (Load 33 / 24) | 4 of 12, 2.5 left | 11 of 12, 4.7 left |
+| Light (Load 18 / 16) | 3 of 12, 2.1 left | 9 of 12, 4.1 left |
+
+**1. The edges fit the late kits, not the early ones.** The kits by grade (the limbs at the same grade; light keeps Common
+limbs):
+
+| Build | Common | Quality | Professional | Masterwork |
+|---|---|---|---|---|
+| Light | 11 | 16 | 18 | 20 |
+| Medium | 17 (light) | 24 (light) | 33 | 41 |
+| Heavy | 29 (medium) | 37 (medium) | 47 | 59 |
+
+With the edges at 25 and 43, a Quality coat of plates kit counts as medium and the early mail kits as light. Edges at
+**21 and 36** (light up to 21, medium 22-35, heavy 36 and up) would put the Quality kits where they look like they belong,
+and the Professional and Masterwork ones too (a Masterwork mail kit with plate greaves, 41, would lean heavy: it is heavy).
+
+**2. Heavy armor wins whatever the edges.** The heavy kits carry far more armor points, and a heavy Load costs nothing in a
+fight but fatigue (no Initiative, no movement); the Light tree's numbers (+5 Defense, +15 Initiative...) do not make up
+for it. Ways, for the owner (none built):
+- **The Load weighs on the fighter**: Initiative falls with the Load (say 1 for every 2 points over 20), and/or a step
+  costs more fatigue at a heavy Load, so the heavy act later and tire on the move;
+- **a stronger Light tree**: bigger numbers, or a signature of its own;
+- **both**, then the balance runs again.

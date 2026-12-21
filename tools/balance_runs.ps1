@@ -16,7 +16,8 @@
 #
 # Step 34e: -Terrain K fights on that ground (field, forest, hills, lair or settlement; `--battle-terrain`; on lair ground the
 # garrison holds at first), -Hour H at that hour (`--battle-hour`: 22 for night), -NoFog without the fog of war (`--no-fog`),
-# to see what the fog changes on the same seeds.
+# to see what the fog changes on the same seeds. Step 35b: -CompanyArmor light|medium|heavy dresses the company in that build
+# (`--company-armor`, with -CompanyGear's grade) and turns its armor skills to that branch.
 #
 # The battles run one after another (they share the test save folder).
 
@@ -31,6 +32,7 @@ param(
     [string]$Terrain = "field",
     [int]$Hour = 12,
     [switch]$NoFog,
+    [string]$CompanyArmor = "",
     [string]$Out = (Join-Path $env:TEMP "laminas_balance.csv")
 )
 
@@ -53,6 +55,7 @@ foreach ($faction in $Factions) {
                 if ($CompanyGear -gt 0) { $gameArgs += "--company-gear=$CompanyGear" }
                 $gameArgs += @("--battle-terrain=$Terrain", "--battle-hour=$Hour")  # step 34e
                 if ($NoFog) { $gameArgs += "--no-fog" }
+                if ($CompanyArmor -ne "") { $gameArgs += "--company-armor=$CompanyArmor" }  # step 35b
                 $text = (& $godot @gameArgs 2>&1 | Out-String)
                 $result = [regex]::Match($text, "RESULT: (\w+) \| rounds=(\d+) \| players_alive=(\d+) \| enemies_alive=(\d+)")
                 if (-not $result.Success) {

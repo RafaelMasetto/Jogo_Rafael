@@ -23,7 +23,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/bodies/<set>/` and `<set>_compare.png` beside the human and the old body: the goblin 33 tall and
   503 body pixels (the old one 43 and 968, the human 46 and 660), the orc 54 and 1297 (the old one 43 and 830), on their
   sets' own canvases. **The women and the dwarves are written** (2026-12-21, in the queue: the dwarf man about 36, the dwarf
-  woman 35, the goblin woman 32, the orc woman 51; references in `bodies/refs/`). **The owner judges** the compare pictures;
+  woman 35, the goblin woman 32, the orc woman 51; references in `bodies/refs/`). **Three are painted and cut**
+  (2026-12-21): **the dwarf man** (36 tall, 30 wide, 719 pixels; the old one 42 and 872: short, broad, bald and beardless as
+  asked; his idle barely breathes), **the goblin woman** (32 and 449; the old one 46 and 734: small, hunched, big ears, the
+  hit flinches), **the orc woman** (51 and 805; the old one 46 and 583): tall, but **slim, not heavy**, the shoulders and
+  arms a human woman's, and her tusks show only in the hit row, the rest a plain face with dark eyes, much as the orc man's
+  second try; Claude thinks she wants a second try (the orc man's lesson: the face spelled out pixel by pixel, the body
+  heavier). The dwarf woman is still to paint. **The owner judges** the compare pictures;
   if they hold, the women and the dwarves, then each people's clothes and hair over its new mannequin, and the gear already
   painted caught up on a sheet of the three peoples. The gear painting goes on meanwhile.
 - **Figures from Gemini, no PixelLab: a pilot** (2026-12-19, the owner asked whether Gemini can make the character models
@@ -51,7 +57,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   and boxy, sitting wrong on the women's narrower bodies): the generator now says the men's picture is for the design only,
   each piece made for each woman (narrower shoulders, shaped over the chest, taken in at the waist, wider at the hips,
   within her outline). The 26 women's pictures painted so far are kept in `gear_layers/first_women/` and back in the
-  queue; their old layers stay in the game until each repaint is cut. **Next**: cut each new picture as the owner paints (`cut` alone skips what is cut, about a minute
+  queue; their old layers stay in the game until each repaint is cut. **The orc pot plates are cut** (2026-12-21, the men's
+  and the first women's picture made for women: 24 layers). **Next**: cut each new picture as the owner paints (`cut` alone skips what is cut, about a minute
   a picture). **The ants' other figures are written** (2026-12-21, `art_source/gemini/ant_brood_prompts.md`, in the
   queue). **The red worker is in the game** (2026-12-21: its two sheets, a clean recolour of the gold ant's; sheet B came at half
   size and the cutter now scales it to A's). **The soldier and the queen are in** (2026-12-21, third tries: a design still each first,

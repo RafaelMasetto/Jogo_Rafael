@@ -224,6 +224,20 @@
 		"elf_male",
 		"winged_male"
 	],
+	"orc_pot_plates": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"orc_male",
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female",
+		"orc_female",
+		"goblin_female"
+	],
 	"plate_armor": [
 		"dwarf_male",
 		"elf_male",

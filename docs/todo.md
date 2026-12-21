@@ -105,8 +105,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **Worth a look in play**: a young company's lair fights run a few rounds longer (the garrison holds its ground).
   **Next: step 35, the armor branches by the fighter's Load** (the owner, 2026-12-20: before hiding and surprise, "much
   more important"): drafted in `docs/armor_by_weight.md`, answered in part (all five armor slots, soft edges, the name
-  Load); a yes-or-no skill fades as a chance; settled, next 35a
-  fades. **The rule chosen** (2026-12-20, "for now; with play we can decide for sure later"): the bands by the Load
+  Load); a yes-or-no skill fades as a chance.
+  **The rule chosen** (2026-12-20, "for now; with play we can decide for sure later"): the bands by the Load
   itself, soft edges, and the fighter's Endurance widening each band (strength gives room, so nobody loses a tree by
   growing stronger); a yes-or-no skill fades as a chance (2026-12-21). **Settled: next is 35a.** **Step 36** (hiding and surprise, was 35) waits for its own
   design.

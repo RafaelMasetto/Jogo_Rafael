@@ -3881,6 +3881,10 @@ const ACTIONS := {
 	"bitter_draught": {"name": "Bitter draught", "short": "Draught", "kind": "ally", "ap": 3, "once": true, "fatigue": 5, "icon": "bitter_draught"},
 	"play_dead": {"name": "Play dead", "short": "Play dead", "kind": "guard", "ap": 3, "once": true, "fatigue": 0, "icon": "play_dead"},
 	"wind_rider": {"name": "Wind rider", "short": "Wind", "kind": "guard", "ap": 0, "once": true, "fatigue": 0, "icon": "wind_rider"},
+	# Step 38a: what the moment opens to anyone (Battle.actions_of): a friend in a cocoon beside them, an enemy's bones underfoot.
+	# Their icons are borrowed. ("reach" "sight", for the kits: an enemy in sight, no farther than "range".)
+	"cut_free": {"name": "Cut them free", "short": "Free", "kind": "ally", "ap": 4, "fatigue": 6, "icon": "slash"},
+	"scatter_bones": {"name": "Scatter the bones", "short": "Scatter", "kind": "guard", "ap": 3, "fatigue": 6, "icon": "bash"},
 	"catch_breath": {"name": "Catch breath", "short": "Breathe", "kind": "rest", "ap": 0, "fatigue": 0, "icon": "catch_breath"},
 	# Step 23h-1: swaps an item of the bag with what is held (a window asks which: Battle.swap_from_bag). No picture yet.
 	"use_bag": {"name": "Bag", "short": "Bag", "kind": "bag", "ap": BAG_SWAP_AP, "fatigue": 3, "icon": "use_bag"},
@@ -4032,6 +4036,35 @@ const HEAD_GOLD := 5
 const ADAPTABLE_PRACTICE := 1.5
 ## Step 18g-2, the new actions (first guesses).
 const NET_RANGE := 3
+## Step 38a, the shared mechanics of the monsters' kits (docs/monster_kits.md, Battle.mech). The leaders' auras, by the passive
+## that gives each: whom it reaches ("kin", see kin_of; never the leader itself) within "range" tiles, and what it does: "hit",
+## "defense" or "resolve" added, "steadfast" (they take no test of nerve at all), "no_flight" (shaken at the worst). The same
+## passive on two leaders counts once. The passives come to their kits in 38b on.
+const AURAS := {
+	"heart_of_the_hill": {"kin": "ants", "range": 6, "steadfast": true},
+	"pack_leader": {"kin": "wolves", "range": 5, "resolve": 10, "no_flight": true},
+	"mother_of_the_brood": {"kin": "spiders", "range": 5, "resolve": 10},
+	"sire_of_the_sounder": {"kin": "boars", "range": 4, "hit": 5},
+	"lord_of_the_barrow": {"kin": "undead", "range": 5, "hit": 5},
+}
+## What a leader's fall does to its kin anywhere on the field: "test" (a test of nerve with this on their Resolve, in place of
+## the chief's fall's), "ap" and "turns" (AP they lose at the start of that many turns), only those of "race" when it names one.
+const BONDS := {
+	"heart_of_the_hill": {"kin": "ants", "test": -30},
+	"pack_leader": {"kin": "wolves", "test": 0},
+	"mother_of_the_brood": {"kin": "spiders", "test": 0},
+	"bound_to_him": {"kin": "undead", "race": "skeleton", "ap": 2, "turns": 2},
+}
+## What covers the ground: how many rounds after the one it was laid in it lasts (0: the whole battle).
+const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}}
+const ACID_DAMAGE := Vector2i(2, 4)
+const BURROW_TILES := 5
+const CUT_FREE_BLADE_AP := 3
+## The skeletons' passive that stands them up again, once, with this share of their Health; a killing blow of this kind breaks
+## them for good.
+const REASSEMBLE := "reassemble"
+const REASSEMBLE_HEALTH := 1.0 / 3.0
+const REASSEMBLE_BROKEN_BY := "blunt"
 const NETTED_HIT := 10
 const DIRT_LESS := 20
 const SNARE_AP := 2
@@ -4475,6 +4508,25 @@ static func other_races() -> Array:
 ## Races that can be hired (human included).
 static func playable_races() -> Array:
 	return RACES.keys().filter(func(id): return RACES[id].get("playable", true))
+
+
+## Step 38a: the people a kit belongs to, for the leaders' auras and bonds: its FACTIONS id for a beast ("wolves", "ants"...),
+## "undead", "orcs" or "goblins" by its race, a kit's own "kin" if it names one, "" for everyone else.
+static func kin_of(kit_id: String) -> String:
+	if _kins.has(kit_id):
+		return _kins[kit_id]
+	var kin := str(KITS.get(kit_id, {}).get("kin", ""))
+	if kin == "":
+		kin = str({"orc": "orcs", "goblin": "goblins", "skeleton": "undead", "draugr": "undead"}.get(kit_race(kit_id), ""))
+	if kin == "" and kit_race(kit_id) == "beast":
+		for f in BEAST_FACTIONS:
+			if FACTIONS[f]["leader"] == kit_id or FACTIONS[f]["tiers"].any(func(tier): return tier.any(func(e): return (e[0] if e is Array else e) == kit_id)):
+				kin = f
+	_kins[kit_id] = kin
+	return kin
+
+
+static var _kins := {}
 
 
 ## The race a class is born as (orcs, goblins, the undead, beasts); human for the rest.

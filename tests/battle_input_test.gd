@@ -41,6 +41,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await _test_third_actions()
 	await _test_fighting_styles()
+	await _test_shared_mechanics()
 	_check(is_equal_approx(Engine.time_scale, 8.0) and is_equal_approx(BattleUnit.time_factor, 1.0),
 		"the battle over, the speed it began with comes back (%.1f)" % Engine.time_scale)
 	if _failures.is_empty():
@@ -1127,6 +1128,151 @@ func _test_origin_actions(us: BattleUnit) -> void:
 
 
 ## Until the battle waits for the player again.
+## Step 38a: the monsters' shared mechanics at work in a real battle: a leap, a charge and a trample, someone stepping in, a
+## cocoon cut open and one whose turn passes, a burrower that comes up on its turn, bones that stand up, someone summoned.
+func _test_shared_mechanics() -> void:
+	Game.autoplay_rounds = 0
+	_battle = BATTLE_SCENE.instantiate()
+	add_child(_battle)
+	if not await _wait_for_turn():
+		_check(false, "the mechanics' battle reaches a player's turn")
+		return
+	var us := _battle.current
+	var foes: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_ENEMY)
+	var mates: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER and u != us)
+	var foe: BattleUnit = foes[0]
+	var other: BattleUnit = foes[1]
+	var mate: BattleUnit = mates[0]
+	_battle.fog = false
+	_battle.grid.set_veil({}, false)
+	_battle.grid.blocked = {}
+	_battle.grid.obstacles = {}
+	var x := 0
+	for u in _battle.units:
+		u.data.traits = []
+		u.data.skills = []
+		u.data.max_hp = 500
+		u.data.hp = 500
+		u.data.melee_skill = 300
+		u.data.melee_defense = 0
+		u.data.set_gear("left_hand", "")
+		u.data.set_gear("right_hand", "sword")
+		u.visible = true
+		_place(u, Vector2i(23, x))
+		x += 1
+	var mech = _battle.mech
+	var told := func(text: String) -> int: return _battle.hud._log.get_parsed_text().count(text)
+	_battle.state = Battle.State.BUSY
+
+	# A leap past an enemy's side: no free attack.
+	_place(foe, Vector2i(3, 3))
+	_place(mate, Vector2i(3, 4))
+	_place(us, Vector2i(7, 3))
+	var openings: int = told.call("open guard")
+	await mech.leap(foe, mech.leap_cells(foe, us, 3, true)[0])
+	_check(foe.cell == Vector2i(6, 3) and told.call("open guard") == openings and is_equal_approx(foe.position.x, _battle.grid.cell_to_world(foe.cell).x), "a leap lands beside its prey, with no free attack on the way")
+
+	# A charge: runs at no AP and strikes; a levelled spear on the way stops it.
+	_place(foe, Vector2i(3, 3))
+	_place(mate, Vector2i(3, 12))
+	foe.ap = 1
+	foe.fatigue = 0
+	us.data.melee_skill = -300
+	var hp: int = us.data.hp
+	await _until(func():
+		_place(foe, Vector2i(3, 3))
+		await mech.charge_into(foe, us, 4, ""), func(): return us.data.hp < hp)
+	_check(foe.cell == Vector2i(6, 3) and foe.ap == 1 and foe.fatigue == 0 and us.data.hp < hp, "a charge runs up and strikes, its run paid for by the action")
+	us.data.melee_skill = 300
+	us.data.set_gear("right_hand", "spear")
+	hp = us.data.hp
+	await _until(func():
+		us.spearwall = true
+		us.spearwall_struck = []
+		_place(foe, Vector2i(3, 3))
+		await mech.charge_into(foe, us, 4, ""), func(): return foe.cell == Vector2i(5, 3))
+	_check(foe.cell == Vector2i(5, 3), "a levelled spear stops the charge")
+	us.spearwall = false
+	us.data.set_gear("right_hand", "sword")
+
+	# A trample: both in the way struck, and it ends behind them.
+	_place(foe, Vector2i(5, 3))
+	_place(us, Vector2i(7, 3))
+	_place(mate, Vector2i(8, 3))
+	us.data.melee_skill = -300
+	mate.data.melee_skill = -300
+	var blows: int = told.call("rolled")
+	await mech.charge_through(foe, mech.run_through(foe, Vector2i(1, 0), 4), "")
+	_check(foe.cell == Vector2i(9, 3) and told.call("rolled") >= blows + 2, "a trample strikes the two in its way and ends behind them (%s)" % foe.cell)
+
+	# Someone on guard takes the blow, and strikes back.
+	_place(us, Vector2i(5, 6))
+	_place(foe, Vector2i(6, 6))
+	_place(other, Vector2i(7, 6))
+	us.data.melee_skill = 300
+	mech.stand_guard(other)
+	_check(_battle._guard_lines(us, "slash", foe).size() == 1 and _battle.hud._stance_text(other).contains("Stands guard"), "the odds and the sheet say who stands guard")
+	other.data.set_gear("right_hand", "spear")
+	hp = foe.data.hp
+	var steps: int = told.call("steps in front of the blow")
+	var back: int = told.call("open guard")
+	await _battle._resolve_attack(us, foe)
+	_check(foe.data.hp == hp and told.call("steps in front of the blow") == steps + 1 and not other.interposing, "the guard takes the blow meant for the other, once")
+	_check(told.call("open guard") == back + 1, "... and strikes back")
+
+	# A cocoon: cut open by hand; the turn of whoever is inside passes, poisoned.
+	_place(mate, Vector2i(5, 7))
+	us.set_morale(GameData.Morale.STEADY)
+	mech.wrap(mate)
+	_check(mate._silk != null and _battle.hud._stance_text(mate).contains("In a cocoon"), "wrapped, and the sheet says so")
+	_battle.state = Battle.State.PLAYER_INPUT
+	us.ap = 9
+	us.fatigue = 0
+	_battle._refresh_player_view()
+	_battle._on_ability_requested("cut_free")
+	_check(_battle.picked_action() == "cut_free", "cutting free is picked like any help")
+	_battle._on_board_click(mate.cell)
+	await _idle()
+	_check(not mate.cocooned and us.ap == 6 and told.call("out of the cocoon") == 1, "cut free for 3 AP with a sword")
+	mech.wrap(mate)
+	_battle.state = Battle.State.BUSY
+	hp = mate.data.hp
+	# The burrower's turn after it: it comes up beside someone.
+	_place(foe, Vector2i(9, 9))
+	mech.burrow(foe)
+	_check(not foe.visible and _battle.unit_at(Vector2i(9, 9)) == null, "dug in, it is gone from the board")
+	# Bones: they stand up at the start of the next round.
+	var dead: BattleUnit = foes[2]
+	_place(dead, Vector2i(14, 9))
+	dead.data.skills = [GameData.REASSEMBLE]
+	dead.data.hp = 0
+	await _battle._kill_unit(dead, us, "cut")
+	_check(not _battle.units.has(dead) and mech.bones.size() == 1 and _battle.grid.bones == [Vector2i(14, 9)], "it falls, and its bones are marked")
+	var come: BattleUnit = mech.summon("wolf", GameData.TEAM_ENEMY, Vector2i(0, 15))
+	_check(come.position == _battle.grid.cell_to_world(Vector2i(0, 15)) and come.get_parent() == _battle.entities, "the summoned stand where they came in")
+	mech.weaken(us, 2, 1)
+	# The rest of this round is only these; then the next round begins, everyone in it.
+	_battle.turn_queue = [mate, foe]
+	for u in _battle.units:
+		u.data.melee_skill = -300
+		u.data.initiative = 500 if u == us else 1
+	_battle.turn_queue = [mate, foe]
+	_battle._end_turn()
+	for _i in 6000:
+		await get_tree().process_frame
+		if _battle.state == Battle.State.PLAYER_INPUT and _battle.current == us:
+			break
+	_check(_battle.state == Battle.State.PLAYER_INPUT and _battle.current == us, "the round goes on to the next")
+	_check(told.call("hangs in the cocoon") >= 1 and mate.data.hp <= hp - GameData.POISON_DAMAGE, "the turn of the wrapped passes, and the poison works")
+	_check(not foe.buried and foe.visible and told.call("bursts out of the ground") == 1, "the burrower came up on its turn")
+	_check(_battle.units.has(dead) and dead.data.hp == 167 and dead.risen and dead.get_parent() == _battle.entities and mech.bones.is_empty() and _battle.grid.bones.is_empty(),
+		"the bones stood up with a third of their Health (%d)" % dead.data.hp)
+	_check(is_zero_approx(dead.sprite.rotation) and dead.sprite.modulate == Color.WHITE, "... on their feet")
+	_check(us.ap == us.data.max_ap - 2 and us.weakened.is_empty(), "the weakened begin their turn with less AP (%d)" % us.ap)
+	_battle.queue_free()
+	await get_tree().process_frame
+
+
 func _idle() -> void:
 	for _i in 3000:
 		await get_tree().process_frame

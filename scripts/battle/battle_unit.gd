@@ -155,6 +155,18 @@ var prop_used := false
 ## Step 26: Dies hard spent (a boar left 1 Health once a battle).
 var hard_used := false
 var made_do := false
+## Step 38a (docs/monster_kits.md, Battle.mech). Until its next turn: whether it takes the first blow meant for one of its side
+## next to it. Under the ground until its next turn, and where it dug in. In a cocoon until a friend cuts it free. On the run of
+## a charge (its steps cost nothing). AP it loses at the start of its turns: [{"ap", "turns" (-1: the whole battle)}]. Put on
+## the field during the battle; stood up again after falling.
+var interposing := false
+var buried := false
+var burrowed_at := Vector2i.ZERO
+var cocooned := false
+var running := false
+var weakened: Array = []
+var summoned := false
+var risen := false
 ## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
 var blow_share := 1.0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
@@ -285,6 +297,19 @@ func is_alive() -> bool:
 ## One of the company's own (the player gives them orders), not an ally or an enemy.
 func is_company() -> bool:
 	return team == GameData.TEAM_PLAYER and not ally
+
+
+## Step 38a: on the field's list but out of the fight for now: under the ground, or in a cocoon.
+func out_of_it() -> bool:
+	return buried or cocooned
+
+
+## Step 38a: the AP it loses at the start of its next turn to what weakens it.
+func weakness() -> int:
+	var total := 0
+	for w in weakened:
+		total += int(w["ap"])
+	return total
 
 
 func is_fleeing() -> bool:
@@ -939,6 +964,47 @@ func play_death() -> void:
 	if bleeds():
 		t.parallel().tween_method(_set_blood, 0.0, 1.0, 0.9)
 	await t.finished
+
+
+## Step 38a: up again after a fall: the standing pose, no blood under it, no tint.
+func stand_up() -> void:
+	_blood = 0.0
+	visible = true
+	sprite.rotation = 0.0
+	sprite.position = _rest()
+	sprite.modulate = Color.WHITE
+	refresh_look()  # the weapon it let go of is back in its hand
+	if _anims.has("idle"):
+		play_anim("idle")
+	queue_redraw()
+
+
+## Step 38a: the silk of a cocoon, drawn over the figure (a child after it), there while it is wrapped.
+var _silk: Node2D
+
+
+func refresh_silk() -> void:
+	if cocooned and _silk == null:
+		_silk = Node2D.new()
+		_silk.draw.connect(_draw_silk)
+		add_child(_silk)
+	elif not cocooned and _silk != null:
+		_silk.queue_free()
+		_silk = null
+	sprite.self_modulate = Color(0.75, 0.75, 0.8) if cocooned else Color.WHITE
+	queue_redraw()
+
+
+func _draw_silk() -> void:
+	var high := maxf(40.0, -bar_top() - 6.0)
+	var pale := Color(0.93, 0.94, 0.97)
+	_silk.draw_set_transform(Vector2(0, -high / 2.0), 0.0, Vector2(0.42, 1.0))
+	_silk.draw_circle(Vector2.ZERO, high / 2.0, Color(pale, 0.62))
+	_silk.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for i in 7:  # the threads round it
+		var y := -high * (0.1 + 0.13 * i)
+		var w := 0.42 * high * sqrt(maxf(0.0, 0.25 - pow(y / high + 0.5, 2.0)))
+		_silk.draw_line(Vector2(-w, y + 3.0), Vector2(w, y - 3.0), pale, 2.0)
 
 
 func _set_blood(amount: float) -> void:

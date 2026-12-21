@@ -15413,3 +15413,123 @@ msgstr "Obra-prima: vendida só em cidades e castelos a partir dos Tempos difíc
 msgid "Armor is worth what it gives: its points (%d), each dearer on a heavier piece, and more if it tires little."
 msgstr "Uma armadura vale o que dá: seus pontos (%d), cada um mais caro numa peça mais pesada, e mais se cansa pouco."
 
+#: step 38a (the shared mechanics of the monsters' kits)
+msgid "%s will lose %d AP a turn for the rest of the battle."
+msgstr "%s vai perder %d PA por turno pelo resto da batalha."
+
+msgid "%s will lose %d AP on each of their next %d turns."
+msgstr "%s vai perder %d PA em cada um dos próximos %d turnos."
+
+msgid "Out of the ground!"
+msgstr "Saiu da terra!"
+
+msgid "%s bursts out of the ground!"
+msgstr "%s irrompe da terra!"
+
+msgid "Cocooned!"
+msgstr "No casulo!"
+
+msgid "%s is wrapped in silk: out of the fight until a friend next to them cuts them free."
+msgstr "A seda envolve %s: fora da luta até que um companheiro ao lado corte o casulo."
+
+msgid "%s stops on the web and sticks to it: no moving on their next turn."
+msgstr "%s para sobre a teia, e ela não solta: sem se mover no próximo turno."
+
+msgid "The acid on the ground burns %s: %d Health lost."
+msgstr "O ácido no chão queima %s: %d de Vida perdida."
+
+msgid "The bones of %s still stir: scatter them, or they stand up again next round."
+msgstr "Os ossos de %s ainda se mexem: espalhe-os, ou eles se levantam na próxima rodada."
+
+msgid "Bones scattered!"
+msgstr "Ossos espalhados!"
+
+msgid "%s kicks the bones of %s apart: they will not stand up again."
+msgstr "%s chuta e espalha os ossos de %s: não vão se levantar de novo."
+
+msgid "Rises again!"
+msgstr "Levanta de novo!"
+
+msgid "%s pulls itself together and stands up again."
+msgstr "%s se recompõe e fica de pé outra vez."
+
+msgid "Armor eaten!"
+msgstr "Armadura corroída!"
+
+msgid "%s's helmet: %s now (%d points lost)."
+msgstr "Elmo de %s: agora %s (%d pontos perdidos)."
+
+msgid "%s's armor: %s now (%d points lost)."
+msgstr "Armadura de %s: agora %s (%d pontos perdidos)."
+
+msgid "Your own side laid this: it does nothing to them."
+msgstr "Foi o seu próprio lado que pôs isto: não faz nada aos seus."
+
+msgid "Web on the ground: a step onto it costs a second tile's AP, and whoever ends their turn on it is netted (no moving on their next turn, %d%% easier to hit). Flyers pass over it."
+msgstr "Teia no chão: pisar nela custa o PA de um segundo quadrado, e quem termina o turno sobre ela fica enredado (sem se mover no próximo turno, %d%% mais fácil de acertar). Quem voa passa por cima."
+
+msgid "Acid on the ground: whoever ends their turn on it loses %d to %d Health (never the last), and their body armor drops a condition. Gone after round %d."
+msgstr "Ácido no chão: quem termina o turno sobre ele perde de %d a %d de Vida (nunca a última), e a armadura do corpo cai uma condição. Some depois da rodada %d."
+
+msgid "The bones of %s: next round they stand up again with a third of their Health, once. Someone standing on them can scatter them for %d AP; a blunt weapon's killing blow leaves none."
+msgstr "Os ossos de %s: na próxima rodada se levantam com um terço da Vida, uma única vez. Quem estiver sobre eles pode espalhá-los por %d PA; o golpe fatal de uma arma de impacto não deixa nenhum."
+
+msgid "%s is weakened: %d AP less this turn."
+msgstr "A fraqueza pesa em %s: %d PA a menos neste turno."
+
+msgid "%s hangs in the cocoon and cannot act."
+msgstr "%s continua no casulo e não pode agir."
+
+msgid "Web on the way: %d more AP."
+msgstr "Teia no caminho: %d PA a mais."
+
+msgid "Steps in!"
+msgstr "Entra na frente!"
+
+msgid "%s steps in front of the blow meant for %s."
+msgstr "%s entra na frente do golpe destinado a %s."
+
+msgid "Cuts a friend next to them out of a cocoon: they can act and be struck again. %d AP, or %d with a blade in hand."
+msgstr "Corta o casulo de um companheiro ao lado: ele volta a agir e a poder ser atingido. %d PA, ou %d com uma lâmina na mão."
+
+msgid "Kicks apart the bones they stand on, which will not stand up again."
+msgstr "Chuta e espalha os ossos sob seus pés, que não vão se levantar de novo."
+
+msgid "No friend in a cocoon next to them."
+msgstr "Nenhum companheiro num casulo ao lado."
+
+msgid "Cut free!"
+msgstr "Livre!"
+
+msgid "%s cuts %s out of the cocoon."
+msgstr "%s corta o casulo e liberta %s."
+
+msgid "Not next to them, or not in a cocoon."
+msgstr "Não está ao lado, ou não está num casulo."
+
+msgid "Out of the cocoon: they can act again on their next turn."
+msgstr "Fora do casulo: volta a agir no próximo turno."
+
+msgid "%s stands guard: this blow lands on them instead, and they strike back. A shot gets past."
+msgstr "%s está de guarda: este golpe acerta nele em vez do alvo, e ele revida. Um disparo passa."
+
+msgid "Cut them free"
+msgstr "Libertar do casulo"
+
+msgid "Free"
+msgstr "Libertar"
+
+msgid "Scatter the bones"
+msgstr "Espalhar os ossos"
+
+msgid "Scatter"
+msgstr "Espalhar"
+
+msgid "In a cocoon: out of the fight, poisoned each turn, until a friend next to them cuts them free"
+msgstr "Num casulo: fora da luta, com veneno a cada turno, até que um companheiro ao lado corte o casulo"
+
+msgid "Stands guard: takes the first blow meant for a friend next to it, and strikes back"
+msgstr "De guarda: recebe o primeiro golpe destinado a um companheiro ao lado, e revida"
+
+msgid "Weakened: %d AP less at the start of their turn"
+msgstr "Fraqueza: %d PA a menos no início do turno"

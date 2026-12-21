@@ -684,6 +684,12 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Staked to the ground: cannot move"))
 	if u.blinded:
 		parts.append(tr("Dirt in the eyes: strikes %d%% less surely") % GameData.DIRT_LESS)
+	if u.cocooned:  # step 38a
+		parts.append(tr("In a cocoon: out of the fight, poisoned each turn, until a friend next to them cuts them free"))
+	if u.interposing:
+		parts.append(tr("Stands guard: takes the first blow meant for a friend next to it, and strikes back"))
+	if u.weakness() > 0:
+		parts.append(tr("Weakened: %d AP less at the start of their turn") % u.weakness())
 	if u.playing_dead:
 		parts.append(tr("Plays dead: left alone while someone else is near"))
 	if u.shield_split:

@@ -1,7 +1,8 @@
 # Monster kits: every monster its own actions and passives
 
-*A design sheet, **approved by the owner as written** (2026-12-21). Nothing here is in the game yet. Numbers are first
-guesses, to be tuned by the balance runs.*
+*A design sheet, **approved by the owner as written** (2026-12-21). **38a, the shared mechanics,
+is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); no monster uses them yet. Numbers are first guesses, to be
+tuned by the balance runs.*
 
 ## Why
 
@@ -340,8 +341,8 @@ the walk.
 
 ## The order of work (a draft)
 
-- **38a**: the shared mechanics (summon, aura, bond, interpose, leap, charge in a line, ground, cocoon, taunt, rise again,
-  armor wear), each with tests.
+- ~~**38a**: the shared mechanics (summon, aura, bond, interpose, burrow, leap, charge in a line, ground, cocoon, taunt, rise
+  again, armor wear), each with tests.~~ Done 2026-12-21 (see below).
 - **38b**: the ants (they are the newest, and the clearest case).
 - **38c**: the wolves, **38d** the spiders, **38e** the boars.
 - **38f**: the undead (signatures, passives, the two lords' kits).
@@ -349,3 +350,20 @@ the walk.
 - **38i**: the beast action prompts rewritten for the new kits; then balance runs per kind.
 
 Each part: tooltips with the numbers and the answer, translations, the AI, tests, the README.
+
+## How 38a settled what the sheet left open
+
+- **Interpose** takes a blow, not a shot: an archer is one answer to a guard.
+- A **charge** or a **trample** pays its run with the action, but free attacks, a Levelled spear, a snare and a Halt! stop it
+  as they stop a walk: the spear is the answer to a boar. A **leap** gives no free attack.
+- **Burrow** leaves the field but still counts as standing for its side; it comes up at the start of its next turn.
+- **In a cocoon** nobody can strike you and you hold nobody; if all of the company still in the fight is wrapped, the battle is
+  lost. Poisoned each turn, never to death.
+- A **web on the ground** lasts the battle and costs a second tile's AP; who ends a turn on it is netted, but not twice
+  running, so they can walk off. **Acid** lasts the next round, 2-4 Health, never the last. Neither touches the side that laid
+  it; flyers pass over the web.
+- **Reassemble**: the bones rise at the start of the next round, on their tile or a free one beside it. With no other enemy
+  standing the battle is won, bones or no bones.
+- The **summoned** act from the next round, leave no loot, and do not march on with a warband that survives.
+- **Auras** do not add up with the same one from a second leader, never reach the leader, and stop while it flees.
+- A passive's name, description, picture (`assets/ui/skill_icons/`) and place in a kit come with the kit's own part.

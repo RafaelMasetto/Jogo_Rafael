@@ -63,6 +63,7 @@ func _ready() -> void:
 	_test_battle_injuries()
 	_test_lasting_injuries()
 	_test_armor_branches()
+	_test_shared_mechanics()  # step 38a
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -129,6 +130,225 @@ static func _sorted(cells: Array) -> Array:
 	var copy := cells.duplicate()
 	copy.sort_custom(func(a, b): return a.x < b.x or (a.x == b.x and a.y < b.y))
 	return copy
+
+
+# ------------------------------------------------------------------ the monsters' shared mechanics (step 38a)
+
+## Step 38a: the rules of Battle.mech without a scene: kin, auras, bonds, who steps in, burrowers and the cocooned out of the
+## count, the ways of a leap and a charge, the web's and the acid's tiles, bones, armor knocked down, edges and free tiles.
+## (What moves, falls and takes turns is in battle_input_test.)
+func _test_shared_mechanics() -> void:
+	_check(GameData.kin_of("gold_ant") == "ants" and GameData.kin_of("ant_queen") == "ants" and GameData.kin_of("dire_wolf") == "wolves" \
+		and GameData.kin_of("spitting_spider") == "spiders" and GameData.kin_of("razorback") == "boars", "each beast knows its kin")
+	_check(GameData.kin_of("skeleton") == "undead" and GameData.kin_of("draugr_lord") == "undead" and GameData.kin_of("raider") == "", "the undead are kin, men are nobody's")
+	for id in GameData.BONDS:
+		_check(GameData.BONDS[id].has("test") or GameData.BONDS[id].has("ap"), "the bond %s does something" % id)
+
+	# Auras: within reach, for the kin only, never for the leader itself, once however many leaders.
+	var b := _make_battle()
+	var warg := _add_unit(b, "warg", GameData.TEAM_ENEMY, Vector2i(5, 5))
+	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(8, 5))
+	var spider := _add_unit(b, "giant_spider", GameData.TEAM_ENEMY, Vector2i(5, 8))
+	var merc := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(15, 12))
+	var before := b.morale_chance(wolf, 0)
+	warg.data.skills = ["pack_leader"]
+	_check(b.morale_chance(wolf, 0) == before + 10 and b.mech.aura(spider, "resolve") == 0 and b.mech.aura(warg, "resolve") == 0, "Pack leader: +10 Resolve to the wolves near, to nobody else")
+	_check(b.kept_from_running(wolf) and not b.kept_from_running(spider), "... and they do not run")
+	wolf.cell = Vector2i(11, 5)
+	_check(b.mech.aura(wolf, "resolve") == 0 and not b.kept_from_running(wolf), "6 tiles away the pack leader is not heard")
+	wolf.cell = Vector2i(8, 5)
+	var second := _add_unit(b, "warg", GameData.TEAM_ENEMY, Vector2i(8, 8))
+	second.data.skills = ["pack_leader"]
+	_check(b.mech.aura(wolf, "resolve") == 10, "two pack leaders count once")
+	warg.morale = GameData.Morale.FLEEING
+	second.data.skills = []
+	_check(b.mech.aura(wolf, "resolve") == 0, "a leader on the run leads nobody")
+	warg.morale = GameData.Morale.STEADY
+	var boar := _add_unit(b, "boar", GameData.TEAM_ENEMY, Vector2i(14, 12))
+	var sire := _add_unit(b, "great_boar", GameData.TEAM_ENEMY, Vector2i(14, 10))
+	sire.data.skills = []
+	var odds := b.hit_chance(boar, merc, boar.cell)
+	sire.data.skills = ["sire_of_the_sounder"]
+	_check(b.hit_chance(boar, merc, boar.cell) == odds + 5 and b.role_hits(boar, merc, boar.cell, false).has(["sire_of_the_sounder", 5]), "Sire of the sounder: +5 to hit, among the parts of the odds")
+	var queen := _add_unit(b, "ant_queen", GameData.TEAM_ENEMY, Vector2i(1, 1))
+	var ant := _add_unit(b, "gold_ant", GameData.TEAM_ENEMY, Vector2i(3, 1))
+	queen.data.skills = ["heart_of_the_hill"]
+	ant.data.resolve = -500
+	b.morale_check(ant, -500)
+	_check(ant.morale == GameData.Morale.STEADY and b.mech.steadfast(ant), "by the Heart of the hill an ant never wavers")
+
+	# Bonds: whose, and how hard the test; the skeletons lose AP, a draugr does not.
+	_check(int(b.mech.bond_of(queen, ant)["test"]) == -30 and b.mech.bond_of(queen, wolf).is_empty() and b.mech.bond_of(ant, queen).is_empty(), "the queen's fall tests her ants, at -30")
+	var lord := _add_unit(b, "draugr_lord", GameData.TEAM_ENEMY, Vector2i(20, 1))
+	var bony := _add_unit(b, "skeleton", GameData.TEAM_ENEMY, Vector2i(22, 1))
+	var draugr := _add_unit(b, "draugr", GameData.TEAM_ENEMY, Vector2i(22, 3))
+	lord.data.skills = ["bound_to_him"]
+	b.mech.break_bonds(lord)
+	_check(bony.weakness() == 2 and draugr.weakness() == 0, "the lord falls: his skeletons lose 2 AP a turn, his draugr none")
+	_check(b.mech.pay_weakness(bony) == 2 and b.mech.pay_weakness(bony) == 2 and b.mech.pay_weakness(bony) == 0, "... for two turns")
+	b.mech.weaken(merc, 2, -1)
+	for i in 5:
+		b.mech.pay_weakness(merc)
+	_check(merc.weakness() == 2, "a weakness for the whole battle stays")
+	merc.weakened = []
+
+	# Interpose: next to the target, against blows and not shots, while it stands guard.
+	b = _make_battle()
+	merc = _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	queen = _add_unit(b, "ant_queen", GameData.TEAM_ENEMY, Vector2i(6, 5))
+	var soldier := _add_unit(b, "ant_soldier", GameData.TEAM_ENEMY, Vector2i(7, 5))
+	_check(b.mech.interposer(merc, queen, false) == null, "nobody on guard, nobody steps in")
+	b.mech.stand_guard(soldier)
+	_check(b.mech.interposer(merc, queen, false) == soldier and b.mech.interposer(merc, queen, true) == null and b.mech.interposer(merc, soldier, false) == null, "the guard takes a blow for the one beside it: not a shot, nor its own")
+	soldier.cell = Vector2i(9, 5)
+	_check(b.mech.interposer(merc, queen, false) == null, "... only beside it")
+
+	# Burrow: off the field, still in the fight; it comes up within 5 tiles.
+	ant = _add_unit(b, "gold_ant", GameData.TEAM_ENEMY, Vector2i(6, 8))
+	b.mech.burrow(ant)
+	_check(not b.enemies_of(merc).has(ant) and b.unit_at(Vector2i(6, 8)) == null and b.fighting_count(GameData.TEAM_ENEMY) == 3, "under the ground nobody can reach it, but it still fights for its side")
+	_check(not b.shown(ant) and not b.may_strike(merc, ant) and not b.exerts_zoc(ant), "... nor see it, nor is held by it")
+	var ups: Array = b.mech.surface_cells(ant)
+	_check(ups.all(func(c): return BattleGrid.manhattan(c, Vector2i(6, 8)) <= 5 and b.unit_at(c) == null) and ups.size() > 20, "it can come up on any free tile within 5")
+	var archer := _add_unit(b, "raider_archer", GameData.TEAM_PLAYER, Vector2i(4, 9))
+	b.ai = BattleAI.new(b)
+	var exit: Vector2i = b.ai.burrow_exit(ant)
+	_check(BattleGrid.manhattan(exit, archer.cell) == 1, "it comes up beside the archer (%s)" % exit)
+	b.mech.surface(ant, exit)
+	_check(ant.cell == exit and not ant.buried and b.enemies_of(merc).has(ant), "... and is back on the field")
+
+	# Leap: over people for a spider, along a clear line for a warg.
+	b = _make_battle([Vector2i(6, 7)])
+	warg = _add_unit(b, "warg", GameData.TEAM_ENEMY, Vector2i(4, 4))
+	merc = _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(8, 4))
+	_add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(6, 4))
+	_check(b.mech.leap_cells(warg, merc, 3, true) == [Vector2i(7, 4)], "a leap in a line lands in front of him, over whoever is between")
+	_check(b.mech.leap_cells(warg, merc, 2, true).is_empty() and b.mech.leap_cells(warg, merc, 4).size() == 1 and b.mech.leap_cells(warg, merc, 5).size() == 4, "no farther than it leaps")
+	warg.cell = Vector2i(5, 7)
+	merc.cell = Vector2i(8, 7)
+	_check(b.mech.leap_cells(warg, merc, 3, true).is_empty() and b.mech.leap_cells(warg, merc, 3).has(Vector2i(7, 7)), "a rock on the way stops a leap in a line, not a pounce")
+	warg.rooted = true
+	_check(b.mech.leap_cells(warg, merc, 5).is_empty(), "held, it leaps nowhere")
+
+	# A charge: straight, every tile free, and at least one of them.
+	b = _make_battle([Vector2i(4, 9)])
+	boar = _add_unit(b, "boar", GameData.TEAM_ENEMY, Vector2i(4, 4))
+	merc = _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(8, 4))
+	_check(b.mech.run_path(boar, merc, 4) == [Vector2i(5, 4), Vector2i(6, 4), Vector2i(7, 4)], "a charge runs straight up to him")
+	_check(b.mech.run_path(boar, merc, 2).is_empty(), "... no farther than it runs")
+	merc.cell = Vector2i(8, 5)
+	_check(b.mech.run_path(boar, merc, 9).is_empty(), "... never on a slant")
+	merc.cell = Vector2i(5, 4)
+	_check(b.mech.run_path(boar, merc, 4).is_empty(), "... and not at someone already beside it")
+	merc.cell = Vector2i(4, 11)
+	_check(b.mech.run_path(boar, merc, 9).is_empty(), "a rock stops a charge")
+	merc.cell = Vector2i(6, 4)
+	var next := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(7, 4))
+	var plan: Dictionary = b.mech.run_through(boar, Vector2i(1, 0), 4)
+	_check(plan["path"] == [Vector2i(5, 4)] and plan["struck"] == [merc, next] and plan["end"] == Vector2i(8, 4), "a trample goes through the two in its way, to the first empty tile")
+	_check(b.mech.run_through(boar, Vector2i(1, 0), 3).is_empty() and b.mech.run_through(boar, Vector2i(1, 0), 4, 1).is_empty(), "no room within its run, or one too many: no trample")
+	_check(b.mech.run_through(boar, Vector2i(-1, 0), 4).is_empty(), "nobody that way, no trample")
+	boar.ap = 0
+	_check(not b.can_pay_step(boar), "with no AP it does not walk")
+	boar.running = true
+	_check(b.can_pay_step(boar) and b.move_steps(boar, 0) > 20, "... but the charge's run is paid for")
+	b._pay_step(boar)
+	_check(boar.ap == 0 and boar.steps_taken == 1 and boar.fatigue == 0, "... and each tile counts for a Headlong charge")
+
+	# Cocoon: out of the fight, and what a friend can do about it.
+	b = _make_battle()
+	merc = _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var mate := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 6))
+	spider = _add_unit(b, "spider_broodmother", GameData.TEAM_ENEMY, Vector2i(6, 5))
+	for u in [merc, mate, spider]:
+		u.ap = 9
+	mate.data.set_gear("right_hand", "sword")
+	_check(not b.actions_of(mate).has("cut_free"), "nobody to cut free, no such action")
+	b.mech.wrap(merc)
+	_check(b.company_fighting() == 1 and b.fighting_count(GameData.TEAM_PLAYER) == 1 and not b.can_attack(spider, merc, spider.cell) and not b.exerts_zoc(merc), "in a cocoon: out of the fight, not struck, holding nobody")
+	_check(not b.known_enemies(spider).has(merc) and b.move_steps(merc, 9) == 0, "... nobody goes for them, and they go nowhere")
+	_check(b.actions_of(mate)[-1] == "cut_free" and b.ability_targets(mate, "cut_free") == [merc] and b.ability_ap(mate, "cut_free") == 3 and b.can_use_ability(mate, "cut_free"), "a friend beside them can cut them free, 3 AP with a blade")
+	mate.data.set_gear("right_hand", "club")
+	_check(b.ability_ap(mate, "cut_free") == 4, "4 AP without one")
+	_check(b._friend_tooltip(mate, "cut_free", merc).contains("Out of the cocoon") and b.action_desc(mate, "cut_free").contains("3 with a blade"), "the tooltips say so")
+	b.mech.wrap(mate)
+	_check(b.is_over(), "all in cocoons, the fight is lost")
+	b.mech.unwrap(mate)
+	b.mech.unwrap(merc)
+	_check(not b.is_over() and b.can_attack(spider, merc, spider.cell), "cut free, back in the fight")
+
+	# The ground: a web costs a second tile's AP, holds who stops on it one turn in two; acid burns and eats armor; neither
+	# touches the side that laid it.
+	b.mech.lay_ground([Vector2i(5, 4), Vector2i(5, 3)], "web", GameData.TEAM_ENEMY)
+	merc.free_steps = 0
+	merc.ap = 3
+	_check(not b.can_pay_step(merc, Vector2i(5, 4)) and b.can_pay_step(merc, Vector2i(4, 5)) and b.can_pay_step(spider, Vector2i(5, 4)), "a step onto the web costs 4 AP, not to the spiders")
+	merc.ap = 9
+	_check(b.path_steps(merc, [Vector2i(5, 4), Vector2i(5, 3), Vector2i(5, 2)]) == 5, "two webs on a way of three tiles: five tiles' AP")
+	var reach := b.move_flood(merc, 3)
+	_check(reach.has(Vector2i(5, 4)) and int(reach[Vector2i(5, 4)]["dist"]) == 2 and int(reach[Vector2i(4, 3)]["dist"]) == 3 and not reach.has(Vector2i(5, 3)) and not reach.has(Vector2i(5, 2)), "the ways go round it where they can")
+	for c in reach:
+		_check(b.path_steps(merc, BattleGrid.path_to(reach, c)) == int(reach[c]["dist"]), "the way to %s costs what it says" % c)
+	b._pay_step(merc, Vector2i(5, 4))
+	_check(merc.ap == 5, "the web took 4 AP")
+	merc.cell = Vector2i(5, 4)
+	b.mech.end_on_ground(merc, false)
+	_check(merc.rooted and merc.netted, "a turn ended on the web: netted")
+	merc.rooted = false
+	merc.netted = false
+	b.mech.end_on_ground(merc, true)
+	_check(not merc.rooted, "... but not again after the turn it was held")
+	_check(b.tile_tip(Vector2i(5, 4), GameData.TEAM_PLAYER).contains("Web on the ground") and b.tile_tip(Vector2i(5, 4), GameData.TEAM_ENEMY).contains("Your own side"), "the tile says what it is")
+	b.round_number = 3
+	b.mech.lay_ground([Vector2i(5, 4)], "acid", GameData.TEAM_ENEMY)
+	merc.data.set_gear("chest", "chainmail")
+	merc.data.hp = 40
+	b.mech.end_on_ground(merc, false)
+	_check(merc.data.hp >= 36 and merc.data.hp <= 38 and merc.layer_condition(false) == 1, "a turn ended in acid: 2 to 4 Health and a condition of the armor")
+	merc.data.hp = 1
+	b.mech.end_on_ground(merc, false)
+	_check(merc.data.hp == 1, "acid does not kill")
+	b.grid.clear_old_ground(4)
+	_check(b.grid.ground.size() == 2, "the acid lasts the next round")
+	b.grid.clear_old_ground(5)
+	_check(b.grid.ground.keys() == [Vector2i(5, 3)], "... and no longer; the web stays")
+
+	# Armor knocked down a condition at a time, whatever its points, to nothing.
+	mate.data.set_gear("chest", "chainmail")
+	mate.armor_lost = 0
+	for want in [1, 2, 3, 4, -1]:
+		b.mech.knock_armor(mate)
+		_check(mate.layer_condition(false) == want, "the armor drops to condition %d (%d)" % [want, mate.layer_condition(false)])
+	_check(b.mech.knock_armor(mate) == 0, "no armor left, nothing to lose")
+
+	# Bones: once, not after a blunt blow; and scattered by whoever stands on them.
+	bony = _add_unit(b, "skeleton", GameData.TEAM_ENEMY, Vector2i(10, 10))
+	bony.data.skills = [GameData.REASSEMBLE]
+	b.mech.note_fall(bony, "blunt")
+	_check(b.mech.bones.is_empty(), "a mace leaves no bones to stand up")
+	b.mech.note_fall(bony, "cut")
+	_check(b.mech.bones.size() == 1 and b.mech.ready_bones().is_empty(), "a sword does, but not before the next round")
+	b.units.erase(bony)
+	b.round_number += 1
+	_check(b.mech.ready_bones().size() == 1 and b.tile_tip(Vector2i(10, 10), GameData.TEAM_PLAYER).contains("stand up again"), "the next round they are ready, and the tile says so")
+	mate.cell = Vector2i(10, 10)
+	_check(b.actions_of(mate)[-1] == "scatter_bones" and b.can_use_ability(mate, "scatter_bones") and b.ability_ap(mate, "scatter_bones") == 3, "whoever stands on them can scatter them")
+	b.mech.scatter_bones(mate)
+	_check(b.mech.bones.is_empty() and not b.actions_of(mate).has("scatter_bones"), "scattered, they stay down")
+	bony.risen = true
+	b.mech.note_fall(bony, "cut")
+	_check(b.mech.bones.is_empty(), "it stands up only once")
+
+	# Where the summoned come in, and which bodies can be raised.
+	var edges: Array = b.mech.edge_cells(Vector2i(3, 5), 3)
+	_check(edges.size() == 3 and edges[0] == Vector2i(0, 5) and edges.all(func(c): return c.x == 0), "the nearest tiles of the board's edge (%s)" % [edges])
+	var round_cells: Array = b.mech.cells_round(mate.cell, 4)
+	_check(round_cells.size() == 4 and round_cells.all(func(c): return BattleGrid.manhattan(c, mate.cell) == 1), "the four tiles beside someone, not their own")
+	_check(b.mech.bodies_near(mate, 4).is_empty(), "nobody raises a body someone stands on")
+	mate.cell = Vector2i(10, 12)
+	_check(b.mech.bodies_near(mate, 4).size() == 3 and b.mech.bodies_near(mate, 1).is_empty(), "... a free one within reach, yes")
+	var come: BattleUnit = b.mech.summon("skeleton", GameData.TEAM_ENEMY, Vector2i(2, 2))
+	_check(b.units.has(come) and come.summoned and not b._enemies_left().has("skeleton") and b._enemies_left().has("spider_broodmother"), "the summoned fight, but do not march on with the warband")
 
 
 # ------------------------------------------------------------------ the fog of war (step 34a)

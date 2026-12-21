@@ -72,9 +72,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Step 38, every monster its own kit** (2026-12-21, the owner): **the design sheet is written** (`docs/monster_kits.md`):
   three actions of their own for every beast, passives, a role for each step up a kind; the undead, orcs and goblins one
   signature action and one passive each on top of their gear, their leaders full kits (settled with the owner; two of each
-  left open if they feel samey in play). **Approved by the owner as written** (2026-12-21). **Next**: 38a, the shared
-  mechanics (step 35's work is committed, so nothing holds it any more); meanwhile step 37's prompts can be
-  rewritten for the new kits (38i, done 2026-12-21), so the owner paints while the code waits.
+  left open if they feel samey in play). **Approved by the owner as written** (2026-12-21). **38a is done** (2026-12-21): the
+  shared mechanics, built and tested, no monster using them yet. **Next: 38b, the ants' kits** (their actions, passives and
+  AI on `Battle.mech`; the passives need pictures in `assets/ui/skill_icons/`, a prompt to write for the owner). 38i, step
+  37's prompts for the new kits, is done (2026-12-21).
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
   kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
   own actions in a sheet A (two clips) and B (one) per look, the first look of a kind in full and the others as variations,
@@ -464,6 +465,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 38a: the monsters' shared mechanics** (2026-12-21, no new save version). The twelve mechanics of `docs/monster_kits.md`,
+  each built once in `scripts/battle/battle_mechanics.gd` (`Battle.mech`) for the kits of 38b on: summon, the leaders' auras and
+  bonds (`GameData.AURAS`, `BONDS`, `kin_of`), interpose, burrow, leap, a charge into someone and a run through several, the
+  cocoon, web and acid on the ground (`BattleGrid.ground`; the ways round a web cost what they should), taunt, bones that
+  stand up again, armor knocked down a condition; and AP lost for several turns. **No monster uses them yet**, so nothing
+  changes in play: the same six battles came out the same, round for round. Two actions the moment opens to anyone
+  (`Battle.actions_of`, icons borrowed): **Cut them free** (4 AP, 3 with a blade) and **Scatter the bones** (3 AP); the AI does
+  both. What the sheet left open is settled in its last section. Tests: the rules (`combat_test`), a real battle
+  (`battle_input_test`).
 - **Step 37b: the monsters' own actions play their own clips** (2026-12-21, no new save version). Hamstring, Drag down, Web,
   Blinding spit, Bowl over and Lock jaws carry their `motion`; `BattleUnit.lunge()` and `play_shot()` play it when the
   look has the clip, the plain bite or spit otherwise, and the clip carries the beast back by itself; the health bar keeps
@@ -4064,3 +4074,4 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     whose weapons give them actions already: one signature action and one passive each, the leaders full kits (the owner,
     2026-12-21; two of each if they feel samey in play, to be worked out then). **Approved as written** (2026-12-21). Then
     38a-38i as the sheet's *order of work*; step 37's prompts are rewritten for the new kits (38i).
+    - ~~**38a. The shared mechanics**~~ Done (see *Done*).

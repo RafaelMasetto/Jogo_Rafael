@@ -59,6 +59,7 @@ func take_turn(unit: BattleUnit) -> void:
 	if should_catch_breath(unit):  # step 19c: too tired to strike, and nobody next to them to strike first
 		await battle.use_ability(unit, GameData.REST_ACTION)
 		return
+	await _help_out(unit)  # step 38a
 	if not unit.is_fleeing() and _should_war_cry(unit):
 		await battle.use_ability(unit, "war_cry")
 	await _skill_start(unit)  # step 18e
@@ -74,6 +75,40 @@ func take_turn(unit: BattleUnit) -> void:
 		return
 	if should_rest_at_end(unit):  # step 19d: nothing more to do, nobody next to it: the breath is free
 		await battle.use_ability(unit, GameData.REST_ACTION)
+
+
+## Step 38a: a friend in a cocoon beside it is cut free first (one more to fight), and an enemy's bones under its feet are
+## scattered before they stand up again.
+func _help_out(unit: BattleUnit) -> void:
+	if unit.is_fleeing() or unit.vip:
+		return
+	if battle.can_use_ability(unit, "cut_free"):
+		await battle.use_ability(unit, "cut_free", battle.ability_targets(unit, "cut_free")[0])
+	if battle.can_use_ability(unit, "scatter_bones"):
+		await battle.use_ability(unit, "scatter_bones")
+
+
+## Step 38a: where a burrower comes up: beside an archer rather than a melee fighter, with its kin next to the same prey, away
+## from the others; near where it dug in if it knows of nobody.
+func burrow_exit(unit: BattleUnit) -> Vector2i:
+	var best := unit.burrowed_at
+	var best_score := -INF
+	for c in battle.mech.surface_cells(unit):
+		var score := -0.05 * BattleGrid.manhattan(c, unit.burrowed_at)
+		var foes := 0
+		for e in battle.known_enemies(unit):
+			var d := BattleGrid.manhattan(e.cell, c)
+			if d != 1:
+				score -= 0.1 * mini(d, 8)
+				continue
+			foes += 1
+			score += (6.0 if e.data.weapon()["ranged"] else 3.0) + battle.mates_beside(unit, e.cell).size()
+		if foes > 1:
+			score -= 2.5 * (foes - 1)
+		if score > best_score:
+			best_score = score
+			best = c
+	return best
 
 
 ## Step 23h-3: with the left hand empty (its thrown weapon all thrown) and a spare to throw in the bag, it takes the spare

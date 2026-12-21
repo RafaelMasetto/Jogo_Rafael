@@ -1,0 +1,560 @@
+extends RefCounted
+## Step 38a (docs/monster_kits.md): the shared mechanics of the monsters' kits, each built once for every kit that uses it.
+## Battle holds one (Battle.mech) and calls it at the right moments; the kits' actions (38b on) call the functions here:
+##
+##   Summon      summon(), edge_cells(), cells_round(), bodies_near(), take_body()
+##   Aura        GameData.AURAS: aura(), steadfast(), kept_by_leader(), aura_lines()
+##   Bond        GameData.BONDS: bond_of(), break_bonds()
+##   Interpose   stand_guard(), interposer()
+##   Burrow      burrow(), surface_cells(), surface()
+##   Leap        leap_cells(), leap()
+##   Charge      run_path(), charge_into(); run_through(), charge_through()
+##   Cocoon      wrap(), cut_free()
+##   Ground      lay_ground(), extra_steps(), end_on_ground() (the tiles are BattleGrid.ground)
+##   Taunt       taunt() (as Call them out, from afar)
+##   Rise again  GameData.REASSEMBLE: note_fall(), raise_bones(), scatter_bones()
+##   Armor wear  knock_armor()
+## and what several of them need: AP lost for more than a turn (weaken()).
+##
+## The rules' tests run without a scene: whatever shows or says something checks for one (_say, _float).
+
+## Where a fighter under the ground is: off the board, near nobody.
+const UNDERGROUND := Vector2i(-2000, -2000)
+
+var battle: Battle
+## The skeletons that may stand up again: {"unit", "cell", "round" (when they rise)}.
+var bones: Array = []
+## Everyone who fell in this battle, where they lie: {"unit", "cell"} (a corpse raised is taken out, see take_body).
+var fallen: Array = []
+
+
+func _init(owner_battle: Battle) -> void:
+	battle = owner_battle
+
+
+func _say(text: String) -> void:
+	if battle.hud != null:
+		battle.hud.log_message(text)
+
+
+func _float(u: BattleUnit, text: String, color := Color(0.95, 0.85, 0.5)) -> void:
+	if battle.hud != null:
+		battle._float_text(u, text, color, 26.0)
+
+
+func _name(u: BattleUnit) -> String:
+	return battle._name_bb(u) if battle.hud != null else u.data.display_name
+
+
+# ------------------------------------------------------------------ summon
+
+## Puts a new fighter of a kit on the field at "cell" (free: see edge_cells, cells_round), at the warband's strength. It acts
+## from the next round. It is not of the warband that came: it leaves no loot, and does not march on with the survivors.
+func summon(kit_id: String, team: int, cell: Vector2i) -> BattleUnit:
+	var enemy := team == GameData.TEAM_ENEMY
+	var c: Combatant = battle._create_army([kit_id], enemy, battle.enemy_tier if enemy else 0, [], false)[0]
+	var u := BattleUnit.new()
+	(battle.entities if battle.entities != null else battle).add_child(u)
+	u.setup(c, team, cell, battle.grid.cell_to_world(cell), not enemy)
+	u.summoned = true
+	battle.units.append(u)
+	battle.refresh_fog()
+	if u.is_inside_tree():
+		u.modulate.a = 0.0
+		u.create_tween().tween_property(u, "modulate:a", 1.0, 0.4)
+	return u
+
+
+## Up to "count" free tiles on the board's edge, the nearest to "near" first.
+func edge_cells(near: Vector2i, count: int) -> Array:
+	var cells: Array = []
+	for x in battle.grid.width:
+		for y in battle.grid.height:
+			if x == 0 or y == 0 or x == battle.grid.width - 1 or y == battle.grid.height - 1:
+				cells.append(Vector2i(x, y))
+	return _nearest_free(cells, near, count)
+
+
+## Up to "count" free tiles within "tiles" of "center", the nearest first.
+func cells_round(center: Vector2i, count: int, tiles := 3) -> Array:
+	return _nearest_free(_within(center, tiles), center, count)
+
+
+func _within(center: Vector2i, tiles: int) -> Array:
+	var cells: Array = []
+	for dy in range(-tiles, tiles + 1):
+		var w := tiles - absi(dy)
+		for dx in range(-w, w + 1):
+			cells.append(center + Vector2i(dx, dy))
+	return cells
+
+
+func _nearest_free(cells: Array, near: Vector2i, count: int) -> Array:
+	var free := cells.filter(func(c): return battle.grid.is_walkable(c) and battle.unit_at(c) == null)
+	free.sort_custom(func(a, b): return [BattleGrid.manhattan(a, near), a.x, a.y] < [BattleGrid.manhattan(b, near), b.x, b.y])
+	return free.slice(0, count)
+
+
+## The bodies within "tiles" of "u" that could be raised (nobody standing on them, no wagon), of either side, the nearest first.
+func bodies_near(u: BattleUnit, tiles: int) -> Array:
+	var list := fallen.filter(func(f): return is_instance_valid(f["unit"]) and not f["unit"].data.is_object() \
+		and BattleGrid.manhattan(f["cell"], u.cell) <= tiles and battle.grid.is_walkable(f["cell"]) and battle.unit_at(f["cell"]) == null)
+	list.sort_custom(func(a, b): return BattleGrid.manhattan(a["cell"], u.cell) < BattleGrid.manhattan(b["cell"], u.cell))
+	return list
+
+
+## The body is gone from the ground (it was raised): it cannot be raised twice.
+func take_body(body: Dictionary) -> void:
+	fallen.erase(body)
+	bones = bones.filter(func(b): return b["unit"] != body["unit"])
+	body["unit"].hide()
+	_mark_bones()
+
+
+# ------------------------------------------------------------------ aura and bond
+
+## The auras (GameData.AURAS) that reach "u" now: [skill, rule] each, a skill once whoever has it.
+func auras_on(u: BattleUnit) -> Array:
+	var list: Array = []
+	for id in GameData.AURAS:
+		var rule: Dictionary = GameData.AURAS[id]
+		if GameData.kin_of(u.data.kit_id) == str(rule["kin"]) and battle.units.any(func(o): return o != u and o.team == u.team and o.is_alive() \
+				and not o.is_fleeing() and not o.out_of_it() and o.data.knows(id) and BattleGrid.manhattan(o.cell, u.cell) <= int(rule["range"])):
+			list.append([id, rule])
+	return list
+
+
+## What the auras on "u" add to a thing ("hit", "defense", "resolve"): [[skill, amount], ...].
+func aura_lines(u: BattleUnit, key: String) -> Array:
+	var list: Array = []
+	for a in auras_on(u):
+		if int(a[1].get(key, 0)) != 0:
+			list.append([a[0], int(a[1][key])])
+	return list
+
+
+func aura(u: BattleUnit, key: String) -> int:
+	var total := 0
+	for line in aura_lines(u, key):
+		total += int(line[1])
+	return total
+
+
+## Never wavers: no test of nerve at all while the leader's aura holds.
+func steadfast(u: BattleUnit) -> bool:
+	return auras_on(u).any(func(a): return a[1].get("steadfast", false))
+
+
+## May be shaken, but does not run while the leader's aura holds.
+func kept_by_leader(u: BattleUnit) -> bool:
+	return auras_on(u).any(func(a): return a[1].get("no_flight", false))
+
+
+## The bond (a GameData.BONDS rule) between the fallen "dead" and "u"; {} for none.
+func bond_of(dead: BattleUnit, u: BattleUnit) -> Dictionary:
+	if u.team != dead.team or u == dead:
+		return {}
+	for id in GameData.BONDS:
+		var rule: Dictionary = GameData.BONDS[id]
+		if dead.data.knows(id) and GameData.kin_of(u.data.kit_id) == str(rule["kin"]) and str(rule.get("race", u.data.race_id)) == u.data.race_id:
+			return rule
+	return {}
+
+
+## The leader fell: what its bonds take off its kin at once (their test of nerve comes with the fall's, Battle._morale_after_death).
+func break_bonds(dead: BattleUnit) -> void:
+	for u in battle.units:
+		var rule := bond_of(dead, u)
+		if int(rule.get("ap", 0)) > 0:
+			weaken(u, int(rule["ap"]), int(rule["turns"]))
+
+
+## "u" loses "ap" at the start of each of its next "turns" turns (-1: for the rest of the battle).
+func weaken(u: BattleUnit, ap: int, turns: int) -> void:
+	u.weakened.append({"ap": ap, "turns": turns})
+	_say((Loc.t("%s will lose %d AP a turn for the rest of the battle.") % [_name(u), ap]) if turns < 0 \
+		else Loc.t("%s will lose %d AP on each of their next %d turns.") % [_name(u), ap, turns])
+
+
+## At the start of "u"'s turn: the AP it has lost to that now, a turn of it spent.
+func pay_weakness(u: BattleUnit) -> int:
+	var lost := u.weakness()
+	for w in u.weakened:
+		if int(w["turns"]) > 0:
+			w["turns"] = int(w["turns"]) - 1
+	u.weakened = u.weakened.filter(func(w): return int(w["turns"]) != 0)
+	return lost
+
+
+# ------------------------------------------------------------------ interpose and taunt
+
+## Until its next turn, the first blow meant for one of its side next to it lands on "u" instead, and it strikes back.
+func stand_guard(u: BattleUnit) -> void:
+	u.interposing = true
+	u.queue_redraw()
+
+
+## Who takes the blow "attacker" means for "target" (a blow, not a shot): the one standing guard next to it; null for nobody.
+func interposer(attacker: BattleUnit, target: BattleUnit, ranged: bool) -> BattleUnit:
+	if ranged or attacker.team == target.team:
+		return null
+	for o in battle.units:
+		if o != target and o != attacker and o.team == target.team and o.interposing and o.is_alive() and not o.is_fleeing() \
+				and not o.out_of_it() and BattleGrid.manhattan(o.cell, target.cell) == 1:
+			return o
+	return null
+
+
+## On its next turn "target" can strike nobody but "u" (the rule of Call them out, which this shares).
+func taunt(u: BattleUnit, target: BattleUnit) -> void:
+	target.called_by = u
+
+
+# ------------------------------------------------------------------ burrow
+
+## Digs in: off the field until its next turn. Nobody sees, reaches or counts on it; it still stands for its side.
+func burrow(u: BattleUnit) -> void:
+	u.burrowed_at = u.cell
+	u.buried = true
+	u.cell = UNDERGROUND
+	u.rooted = false
+	u.netted = false
+	u.visible = false
+	battle.revealed.erase(u)
+	battle.refresh_fog()
+
+
+## Where it may come up: every free tile within "tiles" of where it dug in; if there is none, the nearest free ones.
+func surface_cells(u: BattleUnit, tiles := GameData.BURROW_TILES) -> Array:
+	var most: int = battle.grid.width + battle.grid.height
+	var cells := _nearest_free(_within(u.burrowed_at, tiles), u.burrowed_at, 1000)
+	while cells.is_empty() and tiles < most:
+		tiles += 1
+		cells = _nearest_free(_within(u.burrowed_at, tiles), u.burrowed_at, 1000)
+	return cells
+
+
+## Comes up at "cell": where it stands from now on, its turn to take.
+func surface(u: BattleUnit, cell: Vector2i) -> void:
+	u.buried = false
+	u.cell = cell
+	u.position = battle.grid.cell_to_world(cell)
+	u.visible = true
+	battle._moved_at[u] = battle.round_number
+	battle.refresh_fog()
+	if battle.shown(u):
+		_float(u, Loc.t("Out of the ground!"))
+		_say(Loc.t("%s bursts out of the ground!") % _name(u))
+
+
+# ------------------------------------------------------------------ leap and charge
+
+## The tiles next to "target" a leap of "tiles" can land on, the nearest first. "in_line": only straight along a row or a
+## column with no tree or rock on the way (a warg's); otherwise over whatever is there (a spider's).
+func leap_cells(u: BattleUnit, target: BattleUnit, tiles: int, in_line := false) -> Array:
+	if u.rooted:
+		return []
+	var cells := BattleGrid.DIRS.map(func(d): return target.cell + d).filter(func(c): return battle.grid.is_walkable(c) \
+		and battle.unit_at(c) == null and BattleGrid.manhattan(c, u.cell) <= tiles and (not in_line or _open_line(u.cell, c)))
+	cells.sort_custom(func(a, b): return [BattleGrid.manhattan(a, u.cell), a.x, a.y] < [BattleGrid.manhattan(b, u.cell), b.x, b.y])
+	return cells
+
+
+func _open_line(a: Vector2i, b: Vector2i) -> bool:
+	if a.x != b.x and a.y != b.y:
+		return false
+	var step := (b - a).sign()
+	var c := a
+	while c != b:
+		c += step
+		if battle.grid.blocked.has(c):
+			return false
+	return true
+
+
+## Leaps to "cell" (one of leap_cells): over everyone, with no free attack on the way.
+func leap(u: BattleUnit, cell: Vector2i) -> void:
+	u.moved = true
+	if u.wall_kept:
+		u.set_shield_wall(false)
+	await u.take_off()
+	await u.move_along([cell], battle.grid, true)
+	await u.land(battle.perch_height(cell))
+	_arrived(u)
+
+
+func _arrived(u: BattleUnit) -> void:
+	battle._moved_at[u] = battle.round_number
+	battle._spring_snare(u)
+	battle.refresh_fog()
+	if u == battle.current:
+		battle.grid.set_active_cell(u.cell)
+
+
+## The way a straight run takes to a tile next to "target", up to "tiles" long: along a row or a column, every tile free.
+## [] when it cannot (too near for a run, too far, something in the way).
+func run_path(u: BattleUnit, target: BattleUnit, tiles: int) -> Array:
+	var gap := BattleGrid.manhattan(u.cell, target.cell) - 1
+	if u.rooted or gap < 1 or gap > tiles or not (u.cell.x == target.cell.x or u.cell.y == target.cell.y):
+		return []
+	var step := (target.cell - u.cell).sign()
+	var path: Array = []
+	for i in range(1, gap + 1):
+		var c := u.cell + step * i
+		if not battle.grid.is_walkable(c) or battle.unit_at(c) != null:
+			return []
+		path.append(c)
+	return path
+
+
+## Runs along the path at no AP (the action paid for it). Free attacks, levelled spears, snares and a Halt! stop it as they
+## stop any move: that is the answer to a charge. True if it got to the end.
+func _run(u: BattleUnit, path: Array) -> bool:
+	if path.is_empty():
+		return u.is_alive()
+	u.running = true
+	await battle.perform_move(u, path)
+	u.running = false
+	return u.is_alive() and battle.units.has(u) and u.cell == path[-1]
+
+
+## Runs straight at "target" and strikes it with "action" at the end. True if the blow landed.
+func charge_into(u: BattleUnit, target: BattleUnit, tiles: int, action: String) -> bool:
+	var path := run_path(u, target, tiles)
+	if path.is_empty() or not await _run(u, path):
+		return false
+	if not battle.units.has(target) or not target.is_alive() or not battle.may_strike(u, target):
+		return false
+	return await battle._resolve_attack(u, target, false, 0, action)
+
+
+## A run straight along "dir" through the enemies in the way: {"path" (the free tiles before the first), "struck" (up to "most"
+## of them, in order), "end" (the first empty tile behind them)}, all within "tiles". {} when there is nobody to run through,
+## or no room behind them.
+func run_through(u: BattleUnit, dir: Vector2i, tiles: int, most := 99) -> Dictionary:
+	if u.rooted:
+		return {}
+	var path: Array = []
+	var struck: Array = []
+	for i in range(1, tiles + 1):
+		var c := u.cell + dir * i
+		if not battle.grid.is_walkable(c):
+			return {}
+		var there := battle.unit_at(c)
+		if there == null:
+			if not struck.is_empty():
+				return {"path": path, "struck": struck, "end": c}
+			path.append(c)
+			continue
+		if there.team == u.team or there.data.is_object() or there.out_of_it() or struck.size() >= most:
+			return {}
+		struck.append(there)
+	return {}
+
+
+## Runs through (a plan of run_through): each one in the way is struck with "action", and it ends on the empty tile behind.
+## What stops the run up to the first of them stops it all.
+func charge_through(u: BattleUnit, plan: Dictionary, action: String) -> void:
+	if plan.is_empty() or not await _run(u, plan["path"]):
+		return
+	for e in plan["struck"]:
+		if u.is_alive() and battle.units.has(u) and battle.units.has(e) and e.is_alive():
+			await battle._resolve_attack(u, e, false, 0, action)
+	if not u.is_alive() or not battle.units.has(u) or battle.unit_at(plan["end"]) != null:
+		return
+	u.steps_taken += plan["struck"].size() + 1
+	await u.move_along([plan["end"]], battle.grid)
+	_arrived(u)
+
+
+# ------------------------------------------------------------------ cocoon
+
+## Wraps "target": out of the fight (it neither acts nor can be struck, and holds nobody), poisoned at the start of each of
+## its turns, until one of its side next to it cuts it free (the action cut_free).
+func wrap(target: BattleUnit) -> void:
+	target.cocooned = true
+	target.clear_stances()
+	target.rooted = false
+	target.netted = false
+	target.refresh_silk()
+	_float(target, Loc.t("Cocooned!"))
+	_say(Loc.t("%s is wrapped in silk: out of the fight until a friend next to them cuts them free.") % _name(target))
+
+
+func unwrap(target: BattleUnit) -> void:
+	target.cocooned = false
+	target.refresh_silk()
+
+
+# ------------------------------------------------------------------ the ground
+
+## Covers the tiles with "kind" (GameData.GROUND): "web" to the end of the battle, "acid" to the end of the next round. It does
+## nothing to the side that laid it.
+func lay_ground(cells: Array, kind: String, team: int) -> void:
+	var rounds := int(GameData.GROUND[kind]["rounds"])
+	for c in cells:
+		if battle.grid.is_walkable(c):
+			battle.grid.set_ground(c, kind, team, battle.round_number + rounds if rounds > 0 else 0)
+
+
+## What lies on "cell" for "u" ("" for nothing, or its own side's).
+func ground_for(u: BattleUnit, cell: Vector2i) -> String:
+	var g: Dictionary = battle.grid.ground.get(cell, {})
+	return "" if g.is_empty() or int(g["team"]) == u.team else str(g["kind"])
+
+
+## The tiles that cost "u" another tile's AP to step on (a flyer goes over them).
+func slow_cells(u: BattleUnit) -> Dictionary:
+	var cells := {}
+	if not u.data.can_fly():
+		for c in battle.grid.ground:
+			if ground_for(u, c) == "web":
+				cells[c] = true
+	return cells
+
+
+func extra_steps(u: BattleUnit, path: Array) -> int:
+	if battle.grid.ground.is_empty():
+		return 0
+	var slow := slow_cells(u)
+	return path.filter(func(c): return slow.has(c)).size()
+
+
+## The end of "u"'s turn on such a tile. "was_held": it could not move this turn (whoever is netted by the web gets one turn to
+## walk off it). The acid weakens and never kills, as a poison.
+func end_on_ground(u: BattleUnit, was_held: bool) -> void:
+	if not u.is_alive() or u.out_of_it():
+		return
+	match ground_for(u, u.cell):
+		"web":
+			if was_held:
+				return
+			if u.heels:
+				battle._stands_firm(u)
+				return
+			u.rooted = true
+			u.netted = true
+			u.queue_redraw()
+			_float(u, Loc.t("Netted!"))
+			_say(Loc.t("%s stops on the web and sticks to it: no moving on their next turn.") % _name(u))
+		"acid":
+			var lost := mini(battle.rng.randi_range(GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y), u.data.hp - 1)
+			if lost > 0:
+				u.data.hp -= lost
+				_float(u, "-%d" % lost, Color(0.6, 0.85, 0.4))
+				_say(Loc.t("The acid on the ground burns %s: %d Health lost.") % [_name(u), lost])
+			knock_armor(u)
+			u.queue_redraw()
+
+
+# ------------------------------------------------------------------ rise again
+
+## Someone fell, to a blow of "kind" ("cut", "pierce", "blunt"): remembered where they lie, and whether their bones may stand up
+## again (GameData.REASSEMBLE: once a battle, unless a blunt blow broke them).
+func note_fall(u: BattleUnit, kind: String) -> void:
+	fallen.append({"unit": u, "cell": u.cell})
+	if u.risen or kind == GameData.REASSEMBLE_BROKEN_BY or not u.data.knows(GameData.REASSEMBLE):
+		return
+	bones.append({"unit": u, "cell": u.cell, "round": battle.round_number + 1})
+	_mark_bones()
+	_say(Loc.t("The bones of %s still stir: scatter them, or they stand up again next round.") % _name(u))
+
+
+## The enemy's bones "u" stands on, {} for none.
+func bones_under(u: BattleUnit) -> Dictionary:
+	for b in bones:
+		if b["cell"] == u.cell and b["unit"].team != u.team:
+			return b
+	return {}
+
+
+func scatter_bones(u: BattleUnit) -> void:
+	var b := bones_under(u)
+	if b.is_empty():
+		return
+	bones.erase(b)
+	_mark_bones()
+	_float(u, Loc.t("Bones scattered!"))
+	_say(Loc.t("%s kicks the bones of %s apart: they will not stand up again.") % [_name(u), _name(b["unit"])])
+
+
+## The bones whose round has come and that have a tile to stand on: their own, or a free one next to it.
+func ready_bones() -> Array:
+	return bones.filter(func(b): return int(b["round"]) <= battle.round_number and not _rising_cells(b).is_empty())
+
+
+func _rising_cells(b: Dictionary) -> Array:
+	return cells_round(b["cell"], 1, 1)
+
+
+## The start of a round: they stand up again, with a share of their Health and whatever armor the first fall left them.
+func raise_bones() -> void:
+	for b in ready_bones():
+		var cells := _rising_cells(b)
+		if cells.is_empty():
+			continue  # the one before took the last tile
+		var u: BattleUnit = b["unit"]
+		bones.erase(b)
+		fallen = fallen.filter(func(f): return f["unit"] != u)
+		u.risen = true
+		u.data.hp = maxi(1, roundi(u.data.max_hp * GameData.REASSEMBLE_HEALTH))
+		u.set_morale(GameData.Morale.STEADY)
+		u.cell = cells[0]
+		u.position = battle.grid.cell_to_world(u.cell)
+		if battle.entities != null and u.get_parent() == battle.corpses:
+			u.reparent(battle.entities)
+		battle.units.append(u)
+		u.stand_up()
+		battle.refresh_fog()
+		if battle.shown(u):
+			_float(u, Loc.t("Rises again!"), Color(0.75, 0.9, 1.0))
+			_say(Loc.t("%s pulls itself together and stands up again.") % _name(u))
+	_mark_bones()
+
+
+func _mark_bones() -> void:
+	battle.grid.set_bones(bones.map(func(b): return b["cell"]))
+
+
+# ------------------------------------------------------------------ armor wear
+
+## Knocks a layer of "target"'s armor ("head" or the body's) down to the next condition, whatever its points (a broken one gives
+## out). Returns the points it lost.
+func knock_armor(target: BattleUnit, head := false) -> int:
+	var condition := target.layer_condition(head)
+	if condition < 0:
+		return 0
+	var left := 0
+	if condition < GameData.ARMOR_CONDITIONS.size() - 1:
+		# The most points that are still of the next condition: just under this one's least share.
+		left = maxi(0, ceili(float(GameData.ARMOR_CONDITIONS[condition][0]) * target.layer_whole(head) - 0.0001) - 1)
+	var lost := target.layer_now(head) - left
+	if head:
+		target.head_lost += lost
+	else:
+		target.armor_lost += lost
+	target.queue_redraw()
+	var now := target.layer_condition(head)
+	_float(target, Loc.t("Armor eaten!"), Color(0.75, 0.78, 0.82))
+	_say((Loc.t("%s's helmet: %s now (%d points lost).") if head else Loc.t("%s's armor: %s now (%d points lost).")) \
+		% [_name(target), GameData.condition_name(now).to_lower(), lost])
+	return lost
+
+
+# ------------------------------------------------------------------ what the player reads
+
+## What a tile's web, acid or stirring bones do, for its tooltip, to the side "team".
+func tile_lines(cell: Vector2i, team: int) -> Array:
+	var lines: Array = []
+	var g: Dictionary = battle.grid.ground.get(cell, {})
+	if not g.is_empty():
+		if int(g["team"]) == team:
+			lines.append(Loc.t("Your own side laid this: it does nothing to them."))
+		elif g["kind"] == "web":
+			lines.append(Loc.t("Web on the ground: a step onto it costs a second tile's AP, and whoever ends their turn on it is netted (no moving on their next turn, %d%% easier to hit). Flyers pass over it.") % GameData.NETTED_HIT)
+		else:
+			lines.append(Loc.t("Acid on the ground: whoever ends their turn on it loses %d to %d Health (never the last), and their body armor drops a condition. Gone after round %d.") % [GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y, int(g["until"])])
+	for b in bones:
+		if b["cell"] == cell and b["unit"].team != team:
+			lines.append(Loc.t("The bones of %s: next round they stand up again with a third of their Health, once. Someone standing on them can scatter them for %d AP; a blunt weapon's killing blow leaves none.") % [b["unit"].data.display_name, int(GameData.ACTIONS["scatter_bones"]["ap"])])
+	return lines

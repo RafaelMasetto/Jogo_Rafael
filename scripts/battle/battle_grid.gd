@@ -363,6 +363,60 @@ func _draw_snares() -> void:
 		draw_line(at + Vector2(15, 0), at + Vector2(22, -12), cord, 2.5)
 
 
+## Step 38a: what covers the ground (GameData.GROUND, Battle.mech.lay_ground): tile -> {"kind": "web" or "acid", "team" (whose),
+## "until" (the last round it is there; 0: the whole battle)}. And the tiles where bones may still stand up.
+var ground := {}
+var bones: Array = []
+
+
+func set_ground(c: Vector2i, kind: String, team: int, until: int) -> void:
+	ground[c] = {"kind": kind, "team": team, "until": until}
+	queue_redraw()
+
+
+## Takes away what lasted until before this round.
+func clear_old_ground(round_number: int) -> void:
+	for c in ground.keys():
+		if int(ground[c]["until"]) > 0 and int(ground[c]["until"]) < round_number:
+			ground.erase(c)
+			queue_redraw()
+
+
+func set_bones(cells: Array) -> void:
+	bones = cells
+	queue_redraw()
+
+
+## A web: threads from the corners and two rings across them. Acid: a green pool with bubbles. Stirring bones: pale corners round
+## the tile (the body lies over its middle).
+func _draw_ground() -> void:
+	for c in ground:
+		var r := cell_rect(c).grow(-2)
+		var mid := r.get_center()
+		if ground[c]["kind"] == "web":
+			var silk := Color(0.92, 0.93, 0.97, 0.75)
+			var ends: Array = []
+			for i in 8:
+				ends.append(mid + Vector2.RIGHT.rotated(TAU * i / 8.0) * r.size.x * 0.5)
+				draw_line(mid, ends[i], silk, 1.5)
+			for share in [0.4, 0.75]:
+				for i in 8:
+					draw_line(mid.lerp(ends[i], share), mid.lerp(ends[(i + 1) % 8], share), silk, 1.5)
+		else:
+			draw_set_transform(mid, 0.0, Vector2(1.0, 0.72))
+			draw_circle(Vector2.ZERO, r.size.x * 0.46, Color(0.35, 0.62, 0.12, 0.5))
+			draw_circle(Vector2(-3, 2), r.size.x * 0.32, Color(0.62, 0.86, 0.22, 0.5))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for p in [Vector2(-10, -4), Vector2(8, 5), Vector2(2, -9)]:
+				draw_arc(mid + p, 3.0, 0.0, TAU, 10, Color(0.85, 0.98, 0.5, 0.9), 1.5)
+	for c in bones:
+		var r := cell_rect(c).grow(-3)
+		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var at: Vector2 = r.get_center() + corner * r.size / 2.0
+			draw_line(at, at - Vector2(corner.x * 16.0, 0), Color(0.78, 0.92, 1.0, 0.95), 3.0)
+			draw_line(at, at - Vector2(0, corner.y * 16.0), Color(0.78, 0.92, 1.0, 0.95), 3.0)
+
+
 func _count_marks(kind: String) -> int:
 	return marks.filter(func(m): return m["kind"] == kind).size()
 
@@ -447,10 +501,11 @@ static func manhattan(a: Vector2i, b: Vector2i) -> int:
 ## "flying": flies over obstacles and people, but only lands on a free tile or a perch (is_perch)
 ## (the result only has tiles where it can land, each with the full path in "path").
 ## "passable": tiles with someone on them who can be walked through but not stopped on (allies).
+## "slow": tiles that count as two to step on (step 38a, a web on the ground); "dist" is then what the path costs, in tiles.
 func flood(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary = {}, flying := false,
-		passable: Dictionary = {}) -> Dictionary:
-	if not danger.is_empty() or flying or not passable.is_empty():
-		return _flood_safe(origin, max_steps, occupied, danger, flying, passable)
+		passable: Dictionary = {}, slow: Dictionary = {}) -> Dictionary:
+	if not danger.is_empty() or flying or not passable.is_empty() or not slow.is_empty():
+		return _flood_safe(origin, max_steps, occupied, danger, flying, passable, slow)
 	var result := {origin: {"dist": 0, "prev": origin}}
 	var frontier: Array = [origin]
 	while not frontier.is_empty():
@@ -494,11 +549,13 @@ func distance_field(sources: Array, flying := false) -> Dictionary:
 ## Flyers pass over obstacles and people, and everyone passes through "passable" tiles, but the tiles nobody
 ## can stop on are left out of the result (they are only passed through).
 func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger: Dictionary, flying := false,
-		passable: Dictionary = {}) -> Dictionary:
-	var layers: Array = [{origin: {"risk": 0, "prev": origin}}]
-	for k in range(1, max_steps + 1):
-		var prev_layer: Dictionary = layers[k - 1]
-		var layer := {}
+		passable: Dictionary = {}, slow: Dictionary = {}) -> Dictionary:
+	# One layer for each cost: the tiles reached for exactly that much ("from": the cost at the tile before).
+	var layers: Array = [{origin: {"risk": 0, "prev": origin, "from": 0}}]
+	for _k in max_steps:
+		layers.append({})
+	for k in range(0, max_steps):
+		var prev_layer: Dictionary = layers[k]
 		for c in prev_layer:
 			var cur: Vector2i = c
 			var risk: int = prev_layer[cur]["risk"] + (1 if danger.has(cur) else 0)
@@ -508,9 +565,12 @@ func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger:
 					continue
 				if not flying and (not is_walkable(n) or occupied.has(n)):
 					continue
+				var at := k + (2 if slow.has(n) else 1)
+				if at > max_steps:
+					continue
+				var layer: Dictionary = layers[at]
 				if not layer.has(n) or risk < int(layer[n]["risk"]):
-					layer[n] = {"risk": risk, "prev": cur}
-		layers.append(layer)
+					layer[n] = {"risk": risk, "prev": cur, "from": k}
 
 	var result := {origin: {"dist": 0, "prev": origin, "risk": 0, "path": []}}
 	for k in range(1, layers.size()):
@@ -525,8 +585,11 @@ func _flood_safe(origin: Vector2i, max_steps: int, occupied: Dictionary, danger:
 			# Rebuilds the path going back layer by layer.
 			var path: Array = [cell]
 			var back := cell
-			for j in range(k, 1, -1):
-				back = layers[j][back]["prev"]
+			var j := k
+			while int(layers[j][back]["from"]) > 0:
+				var step: Dictionary = layers[j][back]
+				j = int(step["from"])
+				back = step["prev"]
 				path.push_front(back)
 			result[cell] = {"dist": k, "prev": path[-2] if path.size() > 1 else origin, "risk": risk, "path": path}
 	return result
@@ -705,6 +768,7 @@ func _draw() -> void:
 	_draw_ready_ground()
 	_draw_pieces()
 	_draw_marks()
+	_draw_ground()  # step 38a
 	_draw_snares()
 	_draw_veil()
 

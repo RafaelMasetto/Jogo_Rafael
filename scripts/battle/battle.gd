@@ -83,6 +83,11 @@ var _dragged := false
 var _mouse_in_window := true
 var _camera_set := false
 var ai: BattleAI
+## Step 38a: the shared mechanics of the monsters' kits (docs/monster_kits.md).
+const Mechanics := preload("res://scripts/battle/battle_mechanics.gd")
+var mech := Mechanics.new(self)
+## The strength (tier) of the warband fought, for whoever its leaders summon.
+var enemy_tier := 0
 
 var autoplay := false
 var campaign := false
@@ -167,7 +172,8 @@ func _ready() -> void:
 		_ally_roster = _create_allies(Game.pending_battle.get("allies", []))
 		_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		_mark_vip(Game.pending_battle.get("vip"))
-		_enemy_roster = _create_army(Game.pending_battle["enemies"], true, int(Game.pending_battle.get("tier", 0)))
+		enemy_tier = int(Game.pending_battle.get("tier", 0))
+		_enemy_roster = _create_army(Game.pending_battle["enemies"], true, enemy_tier)
 		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
 		hud.log_message("[color=#e0b060]%s[/color]" % tr("Battle against %s!") % Game.pending_battle["party_name"])
 		if Game.pending_battle.has("allies_from"):  # the militia (an escort says so in _log_vip)
@@ -225,6 +231,7 @@ func _ready() -> void:
 			tier = Game.debug_enemy_tier
 			enemies = GameData.roll_army(Game.debug_enemy_faction, tier, rng)
 			foes = GameData.faction_name(Game.debug_enemy_faction)
+		enemy_tier = tier
 		_enemy_roster = _create_army(enemies, true, tier)
 		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
 		hud.log_message("[color=#e0b060]%s[/color]" % tr("Ambush on the road! %s block the company's path.") % foes)
@@ -277,7 +284,7 @@ func _create_recruits(background_ids: Array, races: Array) -> Array:
 
 
 ## "races": the race of each one (in the same order); if missing, the class's race (human for most).
-func _create_army(kit_ids: Array, is_enemy: bool, tier := 0, races: Array = []) -> Array:
+func _create_army(kit_ids: Array, is_enemy: bool, tier := 0, races: Array = [], named_gear := true) -> Array:
 	var army: Array = []
 	for i in kit_ids.size():
 		var race_id: String = races[i] if i < races.size() else GameData.kit_race(kit_ids[i])
@@ -286,7 +293,7 @@ func _create_army(kit_ids: Array, is_enemy: bool, tier := 0, races: Array = []) 
 			var leader := bool(GameData.KITS.get(str(kit_ids[i]), {}).get("leader", false))
 			c.gear_to_grade(GameData.warband_grade(tier, leader), rng, GameData.warband_lift(tier))
 		army.append(c)
-	if is_enemy and tier >= Game.UNIQUE_MIN_TIER:
+	if named_gear and is_enemy and tier >= Game.UNIQUE_MIN_TIER:  # (not for whoever is summoned: step 38a)
 		_arm_chief_with_unique(army)
 	return army
 
@@ -737,6 +744,8 @@ func view_of(u: BattleUnit) -> Dictionary:
 ## Does the side "team" see "u"? Its own always; the other side's fighters when one of its own sees them, or when they were
 ## seen striking (step 34c: the enemy too, no longer everyone). Without the fog, everyone everyone.
 func side_sees(team: int, u: BattleUnit) -> bool:
+	if u.buried and u.team != team:
+		return false  # step 38a: under the ground
 	if not fog or u.team == team:
 		return true
 	var cells := seen_cells if team == GameData.TEAM_PLAYER else enemy_seen_cells
@@ -786,7 +795,7 @@ func senses(u: BattleUnit, e: BattleUnit) -> bool:
 ## Step 34c: the enemies "u" knows of now: those its side sees (or saw striking), and those it senses. What the AI chooses
 ## among.
 func known_enemies(u: BattleUnit) -> Array:
-	return enemies_of(u).filter(func(e): return side_sees(u.team, e) or senses(u, e))
+	return enemies_of(u).filter(func(e): return not e.cocooned and (side_sees(u.team, e) or senses(u, e)))  # (step 38a: nobody in a cocoon)
 
 
 ## Step 34c: where "u" goes when it knows of no enemy: where they were last seen; else toward their side of the field (the
@@ -956,6 +965,12 @@ func _start_round() -> void:
 					u.cell, u.data.hp, u.is_fleeing(), u.playing_dead, u.rooted, u.ap, u.data.kit_id])
 		_retreat()
 		return
+	grid.clear_old_ground(round_number)  # step 38a: the acid of the round before is gone
+	if not mech.ready_bones().is_empty():
+		state = State.BUSY
+		mech.raise_bones()
+		if hud != null:
+			await get_tree().create_timer(0.4).timeout
 	turn_queue.clear()
 	for u in units:
 		if u.data.is_object():
@@ -978,6 +993,12 @@ func _next_turn() -> void:
 		return
 
 	current = turn_queue.pop_front()
+	if current.buried:  # step 38a: a burrower comes up, then takes its turn
+		state = State.BUSY
+		mech.surface(current, ai.burrow_exit(current))
+	if current.cocooned:
+		current.poison = maxi(current.poison, 1)  # step 38a: the cocoon poisons as long as it holds
+	current.interposing = false
 	current.ap = current.data.max_ap
 	current.free_steps = turn_free_steps(current)
 	current.resting = false
@@ -1013,6 +1034,10 @@ func _next_turn() -> void:
 		current.ap = maxi(0, current.ap - current.ap_penalty)
 		hud.log_message(tr("%s is still reeling: %d AP lost.") % [_name_bb(current), current.ap_penalty])
 		current.ap_penalty = 0
+	var weak := mech.pay_weakness(current)  # step 38a
+	if weak > 0:
+		current.ap = maxi(0, current.ap - weak)
+		hud.log_message(tr("%s is weakened: %d AP less this turn.") % [_name_bb(current), weak])
 	if not current.has_waited:
 		count_down_cooldowns(current)
 	current.set_active(true)
@@ -1025,6 +1050,13 @@ func _next_turn() -> void:
 	_try_rally(current)
 	_refresh_overlay()
 
+	if current.cocooned:  # step 38a: the turn passes
+		state = State.BUSY
+		hud.set_player_controls(false, false)
+		hud.log_message(tr("%s hangs in the cocoon and cannot act.") % _name_bb(current))
+		await get_tree().create_timer(0.4).timeout
+		_end_turn()
+		return
 	var ai_plays_company := autoplay or round_number <= Game.autoplay_rounds
 	if current.is_company() and not ai_plays_company and not current.is_fleeing():
 		_ai_turn = false
@@ -1089,9 +1121,12 @@ func _end_turn() -> void:
 			current.read_hit = 0  # step 18c
 			current.called_by = null  # step 18e
 			_end_origin_turn(current)  # step 18g
+		var held := current.rooted
 		if current.rooted and not turn_queue.has(current):  # step 18b: that was the turn it could not move
 			current.rooted = false
 			current.queue_redraw()
+		if units.has(current) and not turn_queue.has(current) and not grid.ground.is_empty():
+			mech.end_on_ground(current, held)  # step 38a: on a web or in acid
 	reachable = {}
 	_key_target = null
 	grid.clear_highlights()
@@ -1310,7 +1345,7 @@ func _on_board_click(cell: Vector2i) -> void:
 
 ## The attack the player picked for the acting unit (step 17a), if it still has it; "" if none.
 func picked_action() -> String:
-	if current == null or current.picked == "" or not current.data.action_ids().has(current.picked):
+	if current == null or current.picked == "" or not actions_of(current).has(current.picked):
 		return ""
 	return current.picked
 
@@ -1410,7 +1445,7 @@ func _move_and_strike(target: BattleUnit, plan: Dictionary) -> void:
 func strike_targets(u: BattleUnit) -> Array:
 	var now: Array = []
 	var later: Array = []
-	var id := u.picked if u != null and u.data.action_ids().has(u.picked) else ""
+	var id := u.picked if u != null and actions_of(u).has(u.picked) else ""
 	if id != "" and not is_main_blow(u, id):
 		for e in ability_targets(u, id):
 			if side_sees(u.team, e):  # step 34a: only those in sight
@@ -1513,7 +1548,7 @@ func _on_retreat_requested() -> void:
 ## that fighter's next turns, until another is picked or it is taken back (its key again, Esc, a right click); a
 ## click on an enemy then uses it. The rest (a stance, a shout, a Roundhouse) happen at once.
 func _on_ability_requested(id: String) -> void:
-	if state != State.PLAYER_INPUT or hud.is_dialog_open() or not current.data.action_ids().has(id):
+	if state != State.PLAYER_INPUT or hud.is_dialog_open() or not actions_of(current).has(id):
 		return
 	if ability_needs_target(id):
 		if picked_action() == id:
@@ -1707,7 +1742,7 @@ func _update_hover() -> void:
 				tip += "\n" + tr("Pick an action first (1, 2...), then click.")
 		elif hovered == null and reachable.has(cell) and cell != current.cell:
 			path = BattleGrid.path_to(reachable, cell)
-			var cost := move_cost(current, path.size())
+			var cost := move_cost(current, path_steps(current, path))
 			var verb := tr("Fly") if current.data.can_fly() else tr("Move")
 			tip = tr("%s %d tile(s)\nCost: %d AP (%d left)") % [verb, path.size(), cost, current.ap - cost]
 			var free := mini(current.free_steps, path.size())
@@ -1727,6 +1762,8 @@ func _update_hover() -> void:
 					tip += "\n" + line
 			if risk["halted_by"] != null:  # step 18g
 				tip += "\n" + _halt_line(risk["halted_by"])
+			if path_steps(current, path) > path.size():  # step 38a
+				tip += "\n" + tr("Web on the way: %d more AP.") % (cost - move_cost(current, path.size()))
 			if _snare_line(current, path) != "":  # step 18g-2
 				tip += "\n" + _snare_line(current, path)
 	# Step 21d: with nothing else to say, a unit's marks, or what the tile is.
@@ -1756,6 +1793,7 @@ func tile_tip(cell: Vector2i, team: int) -> String:
 			lines.append(tr("A flyer can land on it and fight from up there."))
 	if grid.snares.has(cell) and int(grid.snares[cell]) == team:
 		lines.append(tr("Your snare: the first enemy to step here is caught."))
+	lines.append_array(mech.tile_lines(cell, team))  # step 38a
 	if team == GameData.TEAM_PLAYER and grid.veiled(cell):  # step 34a
 		lines.append(tr("Out of sight: no one of the company sees this tile (too far, or trees and rocks in the way). An enemy may stand here unseen."))
 	return "\n".join(lines)
@@ -1769,6 +1807,8 @@ func _friend_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 			lines.append(tr("Their wound has been bound already this battle.") if target.bound else tr("Not next to them, or with no wound to bind."))
 		elif id == "bitter_draught":  # step 18g-2
 			lines.append(tr("Not next to them, or not tired."))
+		elif id == "cut_free":  # step 38a
+			lines.append(tr("Not next to them, or not in a cocoon."))
 		else:
 			lines.append(tr("They cannot trade places with them from here."))
 		return "\n".join(lines)
@@ -1778,6 +1818,8 @@ func _friend_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 			lines.append(tr("Stops the bleeding (%d Health a turn)") % target.bleed)
 	elif id == "bitter_draught":  # step 18g-2
 		lines.append(tr("%d fatigue back (%d of %d now)") % [mini(GameData.DRAUGHT_FATIGUE, target.fatigue), target.fatigue, target.max_fatigue])
+	elif id == "cut_free":  # step 38a
+		lines.append(tr("Out of the cocoon: they can act again on their next turn."))
 	else:
 		lines.append(tr("They change tiles; nobody gets a free attack on either."))
 	var reason := ability_block_reason(u, id)
@@ -1815,6 +1857,7 @@ func _action_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 		return "%s\n%s" % [target.data.display_name, tr("%s cannot reach them from here.") % name]
 	var lines: Array = ["%s: %s" % [name, target.data.display_name]]
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	lines.append_array(_guard_lines(u, id, target))  # step 38a
 	if a.get("sure", false):
 		lines.append(tr("No roll: on their next turn they can strike nobody else."))  # step 18e
 	else:
@@ -1920,6 +1963,17 @@ func _spring_snare(u: BattleUnit) -> bool:
 ## Step 18g: who would stop the move where it comes next to them (Halt!).
 func _halt_line(u: BattleUnit) -> String:
 	return tr("%s will cry halt: the move stops next to them.") % u.data.display_name
+
+
+## Step 38a: who will take the blow in the target's place (Mechanics.interposer), if anyone the player sees.
+func _guard_lines(u: BattleUnit, id: String, target: BattleUnit) -> Array:
+	var was := u.data.hold(id)
+	var ranged := bool(u.data.weapon()["ranged"])
+	u.data.hand = was
+	var guard := mech.interposer(u, target, ranged)
+	if guard == null or not shown(guard):
+		return []
+	return [tr("%s stands guard: this blow lands on them instead, and they strike back. A shot gets past.") % guard.data.display_name]
 
 
 func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
@@ -2028,7 +2082,7 @@ func unit_at(cell: Vector2i) -> BattleUnit:
 
 
 func enemies_of(unit: BattleUnit) -> Array:
-	return units.filter(func(u): return u.team != unit.team)
+	return units.filter(func(u): return u.team != unit.team and not u.buried)  # (step 38a: nor under the ground)
 
 
 func occupied_cells(except: BattleUnit = null) -> Dictionary:
@@ -2079,8 +2133,10 @@ func turn_free_steps(u: BattleUnit) -> int:
 ## How many tiles can be moved with "ap_budget" AP (plus the free tiles left from the gallop). Step 19c: and with the
 ## fatigue left, keeping "fatigue_reserve" for what comes after (a blow); whoever flees runs whatever their fatigue.
 func move_steps(u: BattleUnit, ap_budget: int, fatigue_reserve := 0) -> int:
-	if u.rooted:
+	if u.rooted or u.cocooned:
 		return 0  # step 18b: staked to the ground
+	if u.running:
+		return grid.width + grid.height  # step 38a: the action has paid for the run
 	var steps := u.free_steps + floori(maxi(0, ap_budget) / float(step_ap(u)))
 	var per := step_fatigue(u)
 	if per > 0 and not u.is_fleeing():
@@ -2099,20 +2155,34 @@ func step_ap(u: BattleUnit) -> int:
 	return GameData.LEAGUE_MOVE_COST if u.data.knows("seven_league_stride") else GameData.MOVE_COST
 
 
-func can_pay_step(u: BattleUnit) -> bool:
-	return not u.rooted and (u.free_steps > 0 or u.ap >= step_ap(u)) and (u.is_fleeing() or can_afford(u, walk_fatigue(u, 1)))
+## "cell": the tile stepped on, which may cost a second tile's AP (step 38a: a web on the ground, Mechanics.slow_cells).
+func can_pay_step(u: BattleUnit, cell := NO_CELL) -> bool:
+	if u.rooted or u.cocooned:
+		return false
+	if u.running:
+		return true  # step 38a
+	return u.free_steps * step_ap(u) + u.ap >= step_ap(u) * (1 + mech.extra_steps(u, [cell])) \
+		and (u.is_fleeing() or can_afford(u, walk_fatigue(u, 1)))
 
 
-func _pay_step(u: BattleUnit) -> void:
+## Step 38a: how many tiles' worth of AP a path costs: its tiles, and one more for each web on the way.
+func path_steps(u: BattleUnit, path: Array) -> int:
+	return path.size() + mech.extra_steps(u, path)
+
+
+func _pay_step(u: BattleUnit, cell := NO_CELL) -> void:
 	u.moved = true  # step 18b: Dug in counts only for who has not
 	_count_step(u)
 	if u.wall_kept:
 		u.set_shield_wall(false)  # step 18c: The wall stands only where it is
+	if u.running:
+		return  # step 38a: a charge's run is in its action's cost
 	var effort := walk_fatigue(u, 1)
-	if u.free_steps > 0:
-		u.free_steps -= 1
-	else:
-		u.ap -= step_ap(u)
+	for _i in 1 + mech.extra_steps(u, [cell]):  # step 38a: a web costs a second tile
+		if u.free_steps > 0:
+			u.free_steps -= 1
+		else:
+			u.ap -= step_ap(u)
 	_spend_fatigue(u, effort)  # step 19c: free tiles are free of AP, not of effort (step 18g: but with Endless stride)
 
 
@@ -2230,7 +2300,7 @@ func fatigue_line(u: BattleUnit, cost: int) -> String:
 ## Tiles "u" reaches with up to "max_steps" steps (flying, if able), avoiding
 ## the enemy zone of control whenever possible, passing through its own side's people. See BattleGrid.flood().
 func move_flood(u: BattleUnit, max_steps: int) -> Dictionary:
-	return grid.flood(u.cell, max_steps, blocking_cells(u), zoc_cells(u), u.data.can_fly(), ally_cells(u))
+	return grid.flood(u.cell, max_steps, blocking_cells(u), zoc_cells(u), u.data.can_fly(), ally_cells(u), mech.slow_cells(u))
 
 
 ## Can it stop on this tile? (Open ground, or a low obstacle for a flyer, and nobody else.)
@@ -2251,7 +2321,10 @@ func perch_height(cell: Vector2i) -> float:
 ## A path cut short to end on a tile it can stop on and afford (not on top of an ally it passes through, nor,
 ## for a flyer, over a tree).
 func _landing_path(u: BattleUnit, path: Array) -> Array:
-	var cut := path.slice(0, mini(move_steps(u, u.ap), path.size()))
+	var cut := path.duplicate()
+	var most := move_steps(u, u.ap)
+	while path_steps(u, cut) > most:
+		cut.pop_back()
 	while not cut.is_empty() and not can_land(u, cut[-1]):
 		cut.pop_back()
 	return cut
@@ -2278,6 +2351,8 @@ func reaches(attacker: BattleUnit, target_cell: Vector2i, from_cell: Vector2i) -
 
 ## Step 18e: whoever was called out can strike nobody but who called, while they stand on the field.
 func may_strike(u: BattleUnit, target: BattleUnit) -> bool:
+	if target.out_of_it():
+		return false  # step 38a: in a cocoon, or under the ground
 	if caller_of(u) != null:
 		return caller_of(u) == target
 	return not target.playing_dead or not has_other_prey(u, target)
@@ -2405,7 +2480,7 @@ func surround_bonus(attacker: BattleUnit, target: BattleUnit, at_cell := NO_CELL
 	var most := 0  # how much the one who counts most counts (Battle sense, step 18f: as two)
 	for dir in BattleGrid.DIRS:
 		var other := unit_at(tcell + dir)
-		if other != null and other != attacker and other.team == attacker.team and not other.is_fleeing() and not other.data.is_object():
+		if other != null and other != attacker and other.team == attacker.team and not other.is_fleeing() and not other.data.is_object() and not other.cocooned:
 			var counts := 2 if other.data.knows("battle_sense") else 1
 			allies += counts
 			most = maxi(most, counts)
@@ -2538,6 +2613,7 @@ func role_hits(u: BattleUnit, target: BattleUnit, from_cell: Vector2i, ranged: b
 	if opening > 0 and not free:
 		list.append(["step_aside", opening])
 	list.append_array(origin_hits(u, target, from_cell, ranged, free))  # step 18g
+	list.append_array(mech.aura_lines(u, "hit"))  # step 38a
 	return list
 
 
@@ -2549,6 +2625,7 @@ func role_defenses(u: BattleUnit, ranged: bool, at_cell := NO_CELL, attacker: Ba
 		if more > 0:
 			list.append(["wall_of_one", more])
 	list.append_array(origin_defenses(u, attacker, ranged, at_cell))  # step 18g
+	list.append_array(mech.aura_lines(u, "defense"))  # step 38a
 	return list
 
 
@@ -2569,7 +2646,7 @@ func role_damage(u: BattleUnit, target: BattleUnit) -> int:
 func mates_beside(u: BattleUnit, at_cell := NO_CELL) -> Array:
 	var cell := u.cell if at_cell == NO_CELL else at_cell
 	return units.filter(func(o): return o != u and o.team == u.team and BattleGrid.manhattan(o.cell, cell) == 1 \
-		and o.is_alive() and not o.is_fleeing() and not o.data.is_object())
+		and o.is_alive() and not o.is_fleeing() and not o.data.is_object() and not o.cocooned)
 
 
 ## Who has marked this unit (That one first) and still stands, or null.
@@ -2593,7 +2670,7 @@ func voice_bonus(u: BattleUnit) -> int:
 
 ## Whether someone next to them keeps them from running (Nobody runs).
 func kept_from_running(u: BattleUnit) -> bool:
-	return mates_beside(u).any(func(o): return o.data.knows("nobody_runs"))
+	return mates_beside(u).any(func(o): return o.data.knows("nobody_runs")) or mech.kept_by_leader(u)  # (step 38a: a leader's aura)
 
 
 ## The fatigue that comes back at the start of their turn: their own, and the roles' (In step, Walks it off).
@@ -3507,7 +3584,7 @@ func expected_damage(attacker: BattleUnit, target: BattleUnit) -> float:
 
 ## Exerts a zone of control: alive, with a melee weapon and not fleeing.
 func exerts_zoc(u: BattleUnit) -> bool:
-	return u.is_alive() and not u.is_fleeing() and not u.playing_dead and not u.data.weapon()["ranged"] and not u.data.is_object()
+	return u.is_alive() and not u.is_fleeing() and not u.playing_dead and not u.data.weapon()["ranged"] and not u.data.is_object() and not u.out_of_it()
 
 
 ## Enemies that get a free attack if "unit" leaves "cell".
@@ -3710,7 +3787,7 @@ func strike_plan(attacker: BattleUnit, target: BattleUnit) -> Dictionary:
 	if best_key.is_empty():
 		return {}
 	var path := BattleGrid.path_to(flood, best)
-	return {"path": path, "cell": best, "ap_left": attacker.ap - move_cost(attacker, path.size()) - ap_cost,
+	return {"path": path, "cell": best, "ap_left": attacker.ap - move_cost(attacker, path_steps(attacker, path)) - ap_cost,
 		"chance": -int(best_key[2]), "risk": path_risk(attacker, path)}
 
 
@@ -3745,7 +3822,7 @@ func enemy_reach_cells(team: int) -> Dictionary:
 func fighting_count(team: int) -> int:
 	var n := 0
 	for u in units:
-		if u.team == team and u.is_alive() and not u.is_fleeing() and not u.data.is_object():
+		if u.team == team and u.is_alive() and not u.is_fleeing() and not u.data.is_object() and not u.cocooned:  # (step 38a)
 			n += 1
 	return n
 
@@ -3759,7 +3836,8 @@ func morale_advantage(team: int) -> int:
 
 ## Chance of passing a morale check (5 to 95%).
 func morale_chance(u: BattleUnit, bonus: int) -> int:
-	var chance := u.data.current_resolve() + bonus + morale_advantage(u.team) + voice_bonus(u)  # step 18f: Steady voice
+	var chance := u.data.current_resolve() + bonus + morale_advantage(u.team) + voice_bonus(u) \
+		+ mech.aura(u, "resolve")  # step 18f: Steady voice; step 38a: a leader's aura
 	if hears_horn(u):
 		chance += GameData.HORN_RESOLVE  # step 18e
 	if u.data.has_trait("shoulder_to_shoulder") and allies_next_to(u) == 0:
@@ -3784,6 +3862,8 @@ func morale_check(u: BattleUnit, bonus: int) -> void:
 		return  # a wagon feels nothing
 	if u.data.is_fearless():
 		return  # the undead feel no fear
+	if u.out_of_it() or mech.steadfast(u):
+		return  # step 38a: in a cocoon, under the ground, or beside a queen
 	if u.vip and u.morale == GameData.Morale.SHAKEN:
 		return  # a VIP may be shaken, but has nowhere to run
 	if u.morale == GameData.Morale.SHAKEN and (u.data.has_skill("fearless") or kept_from_running(u)):
@@ -3842,7 +3922,10 @@ func _morale_after_death(dead: BattleUnit, killer: BattleUnit = null) -> void:
 		if u.team == dead.team:
 			if u.data.knows("seen_worse"):
 				continue  # step 18g
-			if leader and u.ally == dead.ally:  # a chief's fall shakes their own warband
+			var bond := mech.bond_of(dead, u)
+			if bond.has("test"):  # step 38a: their own leader fell
+				morale_check(u, int(bond["test"]) + (fear if near else 0))
+			elif leader and u.ally == dead.ally:  # a chief's fall shakes their own warband
 				morale_check(u, GameData.MORALE_BONUS_LEADER_DIED + (fear if near else 0))
 			elif near:
 				morale_check(u, GameData.MORALE_BONUS_ALLY_DIED + fear)
@@ -3850,6 +3933,7 @@ func _morale_after_death(dead: BattleUnit, killer: BattleUnit = null) -> void:
 			if rng.randi_range(1, 100) <= clampi(u.data.current_resolve() + morale_advantage(u.team) + voice_bonus(u), 5, 95):
 				u.set_morale(GameData.Morale.STEADY)
 				_float_text(u, tr("Regained courage!"), Color(0.6, 0.9, 0.55), 26.0)
+	mech.break_bonds(dead)  # step 38a
 
 
 ## Map edge each side flees through.
@@ -3884,11 +3968,11 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 	refresh_fog()
 	var sighted := sighted_by(unit.team) if fog else []
 	for step in path:
-		if spotted and can_land(unit, unit.cell):
+		if spotted and not unit.running and can_land(unit, unit.cell):  # (step 38a: nothing seen stops a charge)
 			break
 		var next_cell: Vector2i = step
 		var there := unit_at(next_cell)
-		if not can_pay_step(unit) or (not flying and there != null and not can_pass_through(unit, there)):
+		if not can_pay_step(unit, next_cell) or (not flying and there != null and not can_pass_through(unit, there)):
 			break
 		if not stopped:
 			var openings := zoc_threats(unit, unit.cell)
@@ -3911,7 +3995,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 		if not unit.is_alive() or (stopped and can_land(unit, unit.cell)):
 			break
 		var from_cell := unit.cell
-		_pay_step(unit)
+		_pay_step(unit, next_cell)
 		_moved_at[unit] = round_number  # step 34c: the spiders feel it
 		await unit.move_along([next_cell], grid, flying)
 		refresh_fog()  # step 34a: the step may bring someone into sight, or out of it
@@ -4093,6 +4177,17 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 	var w := attacker.data.weapon()
 	var raw := attacker.data.weapon_damage()
 	attacker.data.hand = was
+	var guard := mech.interposer(attacker, target, w["ranged"])
+	if guard != null:  # step 38a: someone steps in, takes the blow, and strikes back at once
+		guard.interposing = false
+		guard.queue_redraw()
+		_float_text(guard, tr("Steps in!"), Color(0.85, 0.9, 1.0), 26.0)
+		hud.log_message(tr("%s steps in front of the blow meant for %s.") % [_name_bb(guard), _name_bb(target)])
+		var landed := await _resolve_attack(attacker, guard, free, bonus, action)
+		if guard.is_alive() and units.has(guard) and not guard.is_fleeing() and attacker.is_alive() and units.has(attacker) \
+				and reaches(guard, attacker.cell, guard.cell):
+			await free_attack(guard, attacker)
+		return landed
 	var a: Dictionary = GameData.ACTIONS.get(action, {})
 	var chance := hit_chance(attacker, target, attacker.cell, NO_CELL, free, action)
 	if bonus != 0 and chance > 0:  # (0: a first shot seen coming)
@@ -4196,7 +4291,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		if target.data.hp <= 0:
 			_float_text(target, Loc.tg("Killed!", target.data.is_female()), Color(1.0, 0.3, 0.25), 26.0)
 			hud.log_message("%s [color=#ff8a70]%s[/color]" % [whom, tr("is down!")])
-			await _kill_unit(target, attacker)
+			await _kill_unit(target, attacker, attack_kind(attacker, action))
 			_mastery_on_hit(attacker, target, hand)
 			_role_on_hit(attacker, target, w["ranged"], free)
 			await _carry_through(attacker, hand)
@@ -4572,7 +4667,8 @@ func lay_down(u: BattleUnit) -> void:
 
 
 ## Removes the fallen unit from the field (lay_down()) and plays its fall. "killer": who brought it down.
-func _kill_unit(u: BattleUnit, killer: BattleUnit = null) -> void:
+## "kind": the blow's ("cut", "pierce", "blunt"), for whoever may stand up again (step 38a, Mechanics.note_fall).
+func _kill_unit(u: BattleUnit, killer: BattleUnit = null, kind := "") -> void:
 	if killer != null:
 		_role_on_kill(killer, u)  # step 18f
 	lay_down(u)
@@ -4580,6 +4676,7 @@ func _kill_unit(u: BattleUnit, killer: BattleUnit = null) -> void:
 	# The weapon falls from the hand and lies beside the body (16d).
 	grid.add_dropped(u.cell, u.drop_weapon(), absf(u.sprite.scale.y), signf(u.sprite.scale.x))
 	await u.play_death()
+	mech.note_fall(u, kind)  # step 38a
 	if u.vip:
 		_vip_fallen = true
 		if u.data.is_object():
@@ -4630,7 +4727,7 @@ func abilities_for(u: BattleUnit) -> Array:
 	var list: Array = []
 	if u == null or u.data == null:
 		return list
-	for id in u.data.action_ids():
+	for id in actions_of(u):
 		if not GameData.ACTIONS.has(id):
 			continue
 		var a: Dictionary = GameData.ACTIONS[id]
@@ -4638,6 +4735,25 @@ func abilities_for(u: BattleUnit) -> Array:
 			"target": ability_needs_target(id), "desc": action_desc(u, id),
 			"item": u.data.gear(u.data.hand_of(id)) if a.get("plain", false) else ""})
 	return list
+
+
+## Step 38a: the actions "u" has now: those of its gear and its skills, and those the moment opens (last, so the others keep
+## their keys): Cut them free beside a friend in a cocoon, Scatter the bones standing on an enemy's.
+func actions_of(u: BattleUnit) -> Array:
+	var ids := u.data.action_ids()
+	if u.cocooned or u.data.is_object():
+		return ids
+	if units.any(func(o): return o.cocooned and o.team == u.team and BattleGrid.manhattan(o.cell, u.cell) == 1):
+		ids.append("cut_free")
+	if not mech.bones_under(u).is_empty():
+		ids.append("scatter_bones")
+	return ids
+
+
+## Step 38a: whether either hand holds a blade (a cutting weapon), which opens a cocoon faster.
+func _has_blade(u: BattleUnit) -> bool:
+	return ["right_hand", "left_hand"].any(func(slot): return GameData.WEAPONS.has(u.data.gear(slot)) \
+		and GameData.weapon_kind(u.data.gear(slot)) == "cut")
 
 
 ## What the action does, for its button's tooltip.
@@ -4760,6 +4876,10 @@ func action_desc(u: BattleUnit, id: String) -> String:
 				else tr("A bolt that hits goes on to the enemy behind the target.")
 		"shield_shove":
 			text = tr("Shoves an enemy next to them one tile straight back, if the tile is free: no damage.")
+		"cut_free":  # step 38a
+			text = tr("Cuts a friend next to them out of a cocoon: they can act and be struck again. %d AP, or %d with a blade in hand.") % [int(a["ap"]), GameData.CUT_FREE_BLADE_AP]
+		"scatter_bones":
+			text = tr("Kicks apart the bones they stand on, which will not stand up again.")
 		"catch_breath":
 			text = tr("Ends the turn and gets back %d fatigue at once, besides the %d that comes back at the start of each turn. Each enemy next to them gets a free attack first.") % [u.data.catch_breath_recovery(), u.data.turn_fatigue_recovery()]
 		_:
@@ -4811,6 +4931,8 @@ func ability_ap(u: BattleUnit, id: String) -> int:
 		return ceili((shield_wall_ap(u) if id == "shield_wall" else maxi(0, int(a["ap"]) + int(u.data.act_mod(id, "ap")))) / 2.0)
 	if id == "shield_wall":
 		return shield_wall_ap(u)
+	if id == "cut_free" and _has_blade(u):
+		return GameData.CUT_FREE_BLADE_AP  # step 38a
 	var less := int(u.data.act_mod(id, "ap"))  # step 18b: a skill that makes this action cheaper
 	if a.has("ap"):
 		return maxi(0, int(a["ap"]) + less)
@@ -4858,13 +4980,13 @@ func can_drink(u: BattleUnit) -> bool:
 ## Step 18e: whether two of a side can change tiles: neither staked down, each able to stand on the other's, the other not
 ## fleeing.
 func can_trade(u: BattleUnit, mate: BattleUnit) -> bool:
-	return not u.rooted and not mate.rooted and not mate.is_fleeing() and grid.can_stand(mate.cell, u.data.can_fly()) \
+	return not u.rooted and not mate.rooted and not mate.cocooned and not mate.is_fleeing() and grid.can_stand(mate.cell, u.data.can_fly()) \
 		and grid.can_stand(u.cell, mate.data.can_fly())
 
 
 ## Step 18e: whether there is a wound to bind: hurt, not bound yet this battle, and not one of the undead.
 func can_bind(u: BattleUnit) -> bool:
-	return u.data.hp < u.data.max_hp and not u.bound and not u.salted and not u.data.has_trait("undead")
+	return u.data.hp < u.data.max_hp and not u.bound and not u.cocooned and not u.salted and not u.data.has_trait("undead")
 
 
 ## Step 18b: whether it is aimed at a tile and strikes everyone round it (Rain of arrows).
@@ -4888,7 +5010,7 @@ func area_cells(center: Vector2i) -> Array:
 func area_targets(u: BattleUnit, center: Vector2i) -> Array:
 	var cells := area_cells(center)
 	var spares := u.data.knows("eagle_eye")
-	return units.filter(func(o): return o != u and o.is_alive() and cells.has(o.cell) and (o.team != u.team or not spares))
+	return units.filter(func(o): return o != u and o.is_alive() and not o.cocooned and cells.has(o.cell) and (o.team != u.team or not spares))
 
 
 ## Step 18b: the enemies a "through" action (Bolt through) goes on to after "target", nearest first: those in line behind
@@ -4954,13 +5076,16 @@ func _targets_of(u: BattleUnit, id: String) -> Array:
 		"ally":  # step 18e
 			return units.filter(func(o): return o.team == u.team and o.is_alive() and not o.data.is_object() \
 				and (BattleGrid.manhattan(o.cell, u.cell) == 1 or (o == u and a.get("self", false))) \
-				and (can_trade(u, o) if id == "trade_places" else can_drink(o) if id == "bitter_draught" else can_bind(o)))
+				and (o.cocooned if id == "cut_free" else can_trade(u, o) if id == "trade_places" else can_drink(o) if id == "bitter_draught" else can_bind(o)))
 		"attack":
 			if str(a.get("reach", "weapon")) == "adjacent":
 				return enemies_of(u).filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) == 1)
 			if str(a.get("reach", "weapon")) == "thrown":  # step 18g-2
 				return enemies_of(u).filter(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, u.cell) <= GameData.NET_RANGE \
 					and (BattleGrid.manhattan(e.cell, u.cell) <= 1 or grid.clear_line(u.cell, e.cell)) and (not fog or sees(u, e.cell)))
+			if str(a.get("reach", "weapon")) == "sight":  # step 38a: whoever they see, whatever the weapon ("range": no farther)
+				return enemies_of(u).filter(func(e): return e.is_alive() and not e.data.is_object() and sees(u, e.cell) \
+					and BattleGrid.manhattan(e.cell, u.cell) <= int(a.get("range", 99)))
 			var only := int(a.get("range", 0))  # Point blank: at that distance only (step 18b: or a little farther)
 			var most := only + int(u.data.act_mod(id, "range"))
 			return enemies_of(u).filter(func(e): return e.is_alive() and reaches(u, e.cell, u.cell) \
@@ -4986,7 +5111,7 @@ func push_cell(u: BattleUnit, target: BattleUnit) -> Vector2i:
 func ability_block_reason(u: BattleUnit, id: String) -> String:
 	if u == null or u.is_fleeing():
 		return tr("Fleeing units don't obey.")
-	if not GameData.ACTIONS.has(id) or not u.data.action_ids().has(id):
+	if not GameData.ACTIONS.has(id) or not actions_of(u).has(id):
 		if id == "war_cry":
 			return tr("Needs the War Cry skill.")
 		if GameData.SKILL_ACTIONS.has(id) and not u.data.has_skill(id):
@@ -5038,7 +5163,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 				return tr("Staked to the ground.") if u.rooted and id == "slip_past" else tr("No free tile next to them.")
 		"ally":
 			if ability_targets(u, id).is_empty():
-				return tr("Nobody next to them has a wound to bind.") if id == "bind_the_wound" \
+				return tr("No friend in a cocoon next to them.") if id == "cut_free" \
+					else tr("Nobody next to them has a wound to bind.") if id == "bind_the_wound" \
 					else tr("Nobody next to them is tired.") if id == "bitter_draught" else tr("Nobody next to them can trade places.")
 		"shout":
 			if id == "war_cry" and war_cry_targets(u).is_empty():
@@ -5248,7 +5374,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			hud.log_message(tr("%s and %s trade places.") % [_name_bb(u), _name_bb(target)])
 			await _swap(u, target)
 		"call_them_out":
-			target.called_by = u
+			mech.taunt(u, target)
 			_float_text(u, tr("Come here!"), Color(1.0, 0.85, 0.4), 26.0)
 			hud.log_message(tr("%s calls %s out: on their next turn they can strike nobody else.") % [_name_bb(u), _name_bb(target)])
 		"heels_in_the_mud":
@@ -5268,6 +5394,12 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 				else tr("%s binds their own wound: %d Health back.") % [_name_bb(u), back])
 			if stanched:
 				hud.log_message(tr("The bleeding stops."))
+		"cut_free":  # step 38a
+			mech.unwrap(target)
+			_float_text(target, tr("Cut free!"), Color(0.6, 0.9, 0.55), 26.0)
+			hud.log_message(tr("%s cuts %s out of the cocoon.") % [_name_bb(u), _name_bb(target)])
+		"scatter_bones":
+			mech.scatter_bones(u)
 		"shield_bash":
 			await _shield_bash(u, target)
 		"catch_breath":
@@ -5431,7 +5563,7 @@ func _shield_wound(u: BattleUnit, target: BattleUnit, dmg: int) -> void:
 			_add_xp(u.data, GameData.XP_PER_KILL)
 		_float_text(target, Loc.tg("Killed!", target.data.is_female()), Color(1.0, 0.3, 0.25), 26.0)
 		hud.log_message("%s [color=#ff8a70]%s[/color]" % [_name_bb(target), tr("is down!")])
-		await _kill_unit(target, u)
+		await _kill_unit(target, u, "blunt")
 		return
 	await target.play_hurt(false, true)  # step 27: a shield's blow throws back
 
@@ -5592,7 +5724,7 @@ func _count_team(team: int) -> int:
 func company_fighting() -> int:
 	var n := 0
 	for u in units:
-		if u.is_company() and u.is_alive() and not u.is_fleeing():
+		if u.is_company() and u.is_alive() and not u.is_fleeing() and not u.cocooned:  # step 38a: all in cocoons, the fight is lost
 			n += 1
 	return n
 
@@ -5622,7 +5754,7 @@ func end_outcome() -> int:
 func _enemies_left() -> Array:
 	var left: Array = []
 	for u in units + _escaped:
-		if u.team == GameData.TEAM_ENEMY and u.is_alive():
+		if u.team == GameData.TEAM_ENEMY and u.is_alive() and not u.summoned:  # (step 38a: the summoned stay behind)
 			left.append(u.data.kit_id)
 	return left
 

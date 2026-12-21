@@ -1641,6 +1641,26 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   around (18d). Enemies do not carry two weapons yet. It never spends its last AP on a Shield shove when it
   could take a stance instead (17e).
 
+#### The monsters' mechanics
+
+Built in step 38a (`scripts/battle/battle_mechanics.gd`) for the monsters' new kits (`docs/monster_kits.md`); **no monster uses
+them until its kit is in** (38b on). What each does, and the answer to it:
+
+| Mechanic | What it does | The answer |
+|---|---|---|
+| Summon | new fighters come in, at the edge or beside the one who called; they act from the next round | reach the caller |
+| Aura, bond | a leader near makes its kin braver or surer, or keeps them from running; its fall tests their nerve or costs them AP | bring the leader down |
+| Stands guard | takes the first blow meant for the one beside it, and strikes back | shoot, or strike the guard |
+| Burrow | under the ground until its next turn, then up on a free tile within 5 | keep somebody beside the archers |
+| Leap | lands beside its prey with no free attack | close ranks, no free tile beside him |
+| Charge, trample | runs straight at someone, or through several | a Levelled spear, a snare, something in the way |
+| Cocoon | out of the fight, poisoned each turn, neither acting nor struck; all wrapped, the battle is lost | **Cut them free**: a friend beside them, 4 AP, 3 with a blade |
+| Web on the ground | a step onto it costs a second tile's AP; a turn ended on it nets you | walk round it, or fly |
+| Acid on the ground | a turn ended on it: 2-4 Health (never the last) and the body armor drops a condition | step out of it; gone after the next round |
+| Rising bones | the fallen stand up next round with a third of their Health, once (pale corners round the tile) | a blunt killing blow, or **Scatter the bones**: 3 AP, standing on them |
+
+Tiles, sheets and odds say all of this under the mouse. The two actions show, after the others, only when they can be used.
+
 #### Allies
 
 - Some fights bring **allies**: fighters on the company's side whom the AI leads (the militia of a friendly
@@ -1767,6 +1787,7 @@ scripts/
                               allies)
   battle/battle_grid.gd       grid, terrain, paths (going around zones of control), line of sight, highlights
   battle/battle_unit.gd       visuals and animations of each combatant (including the morale and wall icons)
+  battle/battle_mechanics.gd  the monsters' shared mechanics (step 38a, *The monsters' mechanics*; Battle.mech)
   battle/battle_ai.gd         combat AI (the enemies and the allies; fleeing, the actions weighed per AP, stances)
   art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons

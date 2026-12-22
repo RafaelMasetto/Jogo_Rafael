@@ -771,15 +771,7 @@ var _garrison_roused := false
 
 ## Step 34c: the sense a fighter has ("smell", "tremor" or ""), by the beasts' people their kind belongs to.
 func sense_of(u: BattleUnit) -> String:
-	for faction in SENSES:
-		var f: Dictionary = GameData.FACTIONS.get(faction, {})
-		if str(f.get("leader", "")) == u.data.kit_id:
-			return str(SENSES[faction])
-		for tier in f.get("tiers", []):
-			for entry in tier:
-				if (entry[0] if entry is Array else entry) == u.data.kit_id:
-					return str(SENSES[faction])
-	return ""
+	return str(SENSES.get(GameData.kin_of(u.data.kit_id), ""))  # (step 38d: a spiderling too, in no brood's list)
 
 
 ## Step 34c: does "u" sense "e" (smell, or the tremor of their steps)?
@@ -2485,6 +2477,8 @@ func _give_back_thrown() -> void:
 ## +10% melee hit chance for each other ally next to the target (+20% for one with Battle sense).
 ## "at_cell": where the target is (or would be); by default, its own tile.
 func surround_bonus(attacker: BattleUnit, target: BattleUnit, at_cell := NO_CELL) -> int:
+	if target.data.knows("eight_eyes"):
+		return 0  # step 38d
 	var tcell := target.cell if at_cell == NO_CELL else at_cell
 	var allies := 0
 	var most := 0  # how much the one who counts most counts (Battle sense, step 18f: as two)
@@ -3140,6 +3134,8 @@ func _origin_on_hit(u: BattleUnit, target: BattleUnit, ranged: bool, free: bool,
 		target.pruned = true
 	if u.data.knows("salt_in_the_wound"):
 		target.salted = true
+	if ranged and blow and u.data.knows("corrosive"):
+		mech.knock_armor(target)  # step 38d
 	if free or ranged or not blow:
 		return
 	if not u.poled and u.data.max_range() >= 2 and u.data.knows("long_pole"):
@@ -3170,7 +3166,7 @@ func _origin_on_wound(u: BattleUnit, target: BattleUnit) -> void:
 		target.tricks[u] = mini(GameData.TRICK_MAX, int(target.tricks.get(u, 0)) + GameData.TRICK_DEFENSE)
 	if target.is_alive() and (u.data.knows("nightshade") or u.data.knows("venom")) and not target.data.has_trait("undead") and not target.data.is_object():  # step 23e: a spider's Venom too
 		tally(u, "poison")
-		target.poison = GameData.POISON_TURNS
+		target.poison = maxi(target.poison, mech.poison_turns(u))  # step 38d: a broodmother's a turn longer
 		target.queue_redraw()
 	if target.is_alive() and (u.data.knows("tearing_jaws") or u.data.knows("ripping_tusks")) and target.bleeds_on():  # step 23e-2: the undead do not bleed; step 26: a razorback's tusks too
 		tally(u, "bleed")
@@ -4595,6 +4591,8 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 	match effect:
 		"off_balance" when target.data.knows("heavy_with_eggs"):
 			_stands_firm(target)  # step 38b
+		"cocoon":  # step 38d
+			mech.wrap(target)
 		"bone":  # step 38c
 			mech.break_bone(target)
 		"fling":
@@ -4830,6 +4828,20 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("A bite at the legs, for %d%% of the damage at %d%% less to hit: a hit keeps the target from moving on its next turn.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id)]
 		"lock_jaws":  # step 29: the gold ants'
 			text = tr("Jaws that close on a leg and hold it, for %d%% of the damage at %d%% less to hit: whoever they hold cannot move while it stays beside them. It lets go if it is killed, pushed off, dazed or knocked off balance.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id)]
+		"pounce":  # step 38d: the spiders'
+			text = tr("Leaps up to %d tiles, over whoever is in the way, onto an enemy and bites, at %d%% more to hit, with no free attack. It needs a free tile beside its prey. Once per battle.") % [int(a["range"]), action_hit(u, id)]
+		"reel_in":
+			text = tr("Drags someone in a web or a net, up to %d tiles away, a tile nearer, with no roll: no damage, and they are still caught.") % int(a["range"])
+		"acid_spatter":
+			text = tr("Spatters a tile and those next to it with acid, with no roll: every enemy there loses %d to %d Health and a condition of their body armor. The acid stays to the end of the next round, for whoever ends a turn in it.") % [GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y]
+		"scuttle_back":
+			text = tr("Runs up to %d tiles from its enemies, with no free attack on it. Corner it, or shoot back.") % GameData.SCUTTLE_TILES
+		"spawn":
+			text = tr("%d spiderlings come out of her: quick, 10 Health, a small bite; they act from the next round, and run once she is dead. Twice per battle (%d left).") % [GameData.SPAWN_COUNT, uses_left(u, id)]
+		"cocoon":
+			text = tr("Wraps an enemy next to her who is netted, held or off balance: out of the fight and poisoned each turn, until a friend beside them cuts them free (%d AP, %d with a blade).") % [int(GameData.ACTIONS["cut_free"]["ap"]), GameData.CUT_FREE_BLADE_AP]
+		"silk_the_ground":
+			text = tr("Covers three tiles across her front with web, for the whole battle: a step onto one costs a second tile's AP, and whoever ends a turn on one is netted. It does not hold spiders.")
 		"harry":  # step 38c: the wolves'
 			text = tr("A quick bite, then a tile back out of reach, with no free attack on it for that.")
 		"circle_the_prey":
@@ -5030,6 +5042,10 @@ func step_cells(u: BattleUnit) -> Array:
 
 ## Step 18g-2: the tiles a "step" action can be used on: where Slip past can go, or the free tiles with no snare yet.
 func pick_cells(u: BattleUnit, id: String) -> Array:
+	if id == "scuttle_back":  # step 38d
+		return mech.scuttle_cells(u).keys()
+	if id == "silk_the_ground":
+		return BattleGrid.DIRS.map(func(dir): return u.cell + dir).filter(func(c): return grid.is_walkable(c))
 	if id == "circle_the_prey":
 		return mech.circle_cells(u).keys()  # step 38c
 	if id != "set_a_snare":
@@ -5137,6 +5153,10 @@ func ability_targets(u: BattleUnit, id: String) -> Array:
 	match str(GameData.ACTIONS.get(id, {}).get("needs", "")):  # step 38b
 		"held":
 			found = found.filter(func(e): return mech.seized(e) and not e.data.is_object() and mech.haul_cell(u, e) != NO_CELL)
+		"netted":  # step 38d
+			found = found.filter(func(e): return e.netted and pull_cell(u, e) != NO_CELL)
+		"seized":
+			found = found.filter(func(e): return mech.seized(e) and not e.data.is_object())
 		"my_hold":
 			found = found.filter(func(e): return e.held_by == u)
 	if kind_of(id) != "ally":
@@ -5247,6 +5267,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 		"shout":
 			if id == "war_cry" and war_cry_targets(u).is_empty():
 				return tr("No enemy near enough to frighten.")
+			if id == "spawn" and mech.cells_round(u.cell, 1, 2).is_empty():
+				return tr("No free tile next to them.")  # step 38d
 			if id == "call_the_hunt" and mech.hunt_prey(u) == null:
 				return tr("No prey in sight.")  # step 38c
 			if id == "dread_howl" and howl_targets(u).is_empty():
@@ -5489,6 +5511,25 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 				else tr("%s binds their own wound: %d Health back.") % [_name_bb(u), back])
 			if stanched:
 				hud.log_message(tr("The bleeding stops."))
+		"pounce":  # step 38d
+			_float_text(u, tr("Pounce!"), Color(1.0, 0.82, 0.45), 26.0)
+			hud.log_message(tr("%s leaps at %s.") % [_name_bb(u), _name_bb(target)])
+			await mech.leap(u, mech.leap_cells(u, target, int(a["range"]))[0])
+			await _resolve_attack(u, target, false, 0, id)
+		"reel_in":
+			await mech.reel_in(u, target)
+		"acid_spatter":
+			_float_text(u, tr("Acid spatter!"), Color(0.75, 0.95, 0.4), 26.0)
+			mech.acid_spatter(u, cell)
+		"scuttle_back":
+			await mech.scuttle(u, cell)
+		"spawn":
+			_float_text(u, tr("Spawn!"), Color(1.0, 0.85, 0.4), 26.0)
+			mech.spawn(u)
+		"silk_the_ground":
+			mech.lay_ground(mech.silk_cells(u, cell), "web", u.team)
+			_float_text(u, tr("Silk!"), Color(0.92, 0.93, 0.97), 26.0)
+			hud.log_message(tr("%s covers the ground before her with web.") % _name_bb(u))
 		"harry":  # step 38c
 			_float_text(u, tr("Harry!"), Color(1.0, 0.82, 0.45), 26.0)
 			await _resolve_attack(u, target, false, 0, id)

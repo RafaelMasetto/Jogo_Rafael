@@ -2,7 +2,8 @@
 
 Every monster has actions and passives of its own since step 38 (`docs/monster_kits.md`). Until its picture is painted an
 action borrows another's and a passive shows the Beast branch's emblem. One sheet a kind, as its kit comes into the game;
-**sheet A: the gold ants** (38b), with *Cut them free* (38a); **sheet B: the wolves** (38c), with *Scatter the bones*.
+**sheet A: the gold ants** (38b), with *Cut them free* (38a); **sheet B: the wolves** (38c), with *Scatter the bones*; **sheet C: the
+spiders** (38d), with two of the boars'.
 
 The style is the skill icons' (`skill_pictures_repairs_prompts.md`), its rules `icon_lessons.md`. The ants' shapes and colours
 are their lines in the creatures' design sheet (`event_pictures_prompts.md`, *The creatures*) and their own battle sheets.
@@ -36,7 +37,7 @@ names in the table's order; then each action's `icon` in `GameData.ACTIONS` take
 > ground in the middle of the dark charcoal background; sand, dust, mist or light never fill a cell to its edges. Scent and
 > sound are shown by what they do (drifting motes, lifted feelers), never by drawn rings, waves or symbols.
 
-## Sheet A: the gold ants
+## Sheet A: the gold ants (painted and in, 2026-12-21)
 
 <!-- paint: art_source/gemini/monster_icons/sheet_a.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/action_icons/sheet_e.jpeg; art_source/gemini/beasts/ant_gold_a.jpeg; art_source/gemini/beasts/ant_soldier_design.jpeg; art_source/gemini/beasts/ant_queen_design.jpeg | prefix: Create an image, square 1:1, painted in exactly the same style as the first two attached sheets. | grid: 4x4 | note: the gold ants' icons; the last three attachments only show what the ants look like -->
 > [the monster icon style above]
@@ -175,3 +176,68 @@ names in the table's order; then each action's `icon` in `GameData.ACTIONS` take
 > 12. **Scatter the bones** (the dead kept from rising; accent: moss green). A heavy hobnailed boot, the leg cut off by the top edge,
 >    a **moss-green** wrapping round its shin, kicking through a heap of yellowed bones; a jawless skull, two ribs and a finger
 >    bone fly to the right, a rusted sword hilt stays in the dust. Bones only: not a snake, not a whole skeleton.
+
+## Sheet C: the spiders, and two of the boars' (12 cells, 4 across and 3 down)
+
+38d's: the giant spider, the spitting spider, the broodmother and her young; the last two cells are the boars' (38e), so that
+sheet comes out even. **To cut**: `--grid=4x3 --size=48`, then as sheet A; the passives come off `TO_PAINT`.
+
+| Cell | Name | File |
+|---|---|---|
+| 1-4 | Pounce, Reel in, Eight eyes, Acid spatter | `pounce`, `reel_in`, `eight_eyes`, `acid_spatter` |
+| 5-8 | Scuttle back, Corrosive, Spawn spiderlings, Cocoon | `scuttle_back`, `corrosive`, `spawn`, `cocoon` |
+| 9-12 | Silk the ground, Mother of the brood, Bristling, Blind rage | `silk_the_ground`, `mother_of_the_brood`, `bristling`, `blind_rage` |
+
+<!-- paint: art_source/gemini/monster_icons/sheet_c.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/action_icons/sheet_e.jpeg; art_source/gemini/beasts/spider_black.png; art_source/gemini/beasts/spider_spitting.png; art_source/gemini/beasts/spider_skullback.png; art_source/gemini/beasts/spiderling_design.jpeg; art_source/gemini/beasts/boar_razorback.png | prefix: Create an image, 4:3, painted in exactly the same style as the first two attached sheets. | grid: 4x3 | note: the spiders' icons and two of the boars'; the last five attachments only show what the beasts look like -->
+> [the monster icon style above]
+>
+> **This sheet has 12 icons, not 16: exactly 4 across and 3 down**, equal square cells, everything else as said above. The
+> first two attached sheets are the **style**. The other five are figures of five beasts, attached **only to show what each
+> looks like**: paint them in the style of the first two, larger and in full detail, never as pixels and never in rows of
+> poses. They are, in order:
+> - the **giant spider**: glossy black, a round body, long thin legs, small red eyes;
+> - the **spitting spider**: bone-white, high on very long legs, pale swollen venom sacs showing under its skin;
+> - the **broodmother**: huge, brown and hairy, a pale mark like a skull on the back of her great round abdomen;
+> - the **spiderling**: her young, no bigger than a cat, all legs, fuzzy, grey-brown;
+> - the **razorback**: a boar as high as a man's chest, slate-grey and scarred, a ridge of long stiff bristles like blades
+>   down its spine, two pairs of yellowed tusks, the lower ones curling back almost into rings.
+> Every spider has exactly eight legs, no feelers and no pinched waist: none is an ant, a crab or a tick.
+>
+> The 12 icons, left to right, top to bottom:
+>
+> 1. **Pounce** (a leap from far off onto one man; accent: vermilion). Seen from below and in front, as the man under it would:
+>    the giant spider in the air coming down at us, all eight legs spread wide like a hand, fangs open in the middle of the
+>    cell, a **vermilion** hourglass mark on its belly. Nothing under it but a few falling leaves.
+> 2. **Reel in** (drags a caught man along its silk; accent: pearl white). A man on his side, in a leather jack and an iron nasal
+>    helmet, his legs wound in web, slides over the dirt from right to left on a taut **pearl-white** thread, his fingers
+>    clawing at a root; at the left edge only two black front legs and the end of the thread between them.
+> 3. **Eight eyes** (sees all round itself; accent: ruby). The giant spider's face alone, straight from the front, very close: two
+>    great **ruby** eyes, two smaller beside them and four little ones above, wet and round; in the two biggest a tiny
+>    reflection of a man with a raised sword, one in each. Dark hair round them, the tops of the fangs below.
+> 4. **Acid spatter** (a splash that eats at everyone near; accent: lime green). A round iron shield lying face up on a patch of
+>    dirt, a splash of **lime green** burst across it like a dropped egg, drops flying out to the four sides, each eating a smoking
+>    hole where it lands: one in the shield's rim, one in a leather glove beside it. No spider in the cell.
+> 5. **Scuttle back** (away before anyone can strike; accent: cobalt blue). The spitting spider seen from the side running
+>    **backwards** to the left, its long white legs a tangle, its face still toward the right; in front of it an axe has just
+>    bitten into the empty ground, a **cobalt-blue** rag tied round its haft, held by a fist from the right edge.
+> 6. **Corrosive** (its spit ruins armour; accent: verdigris). A steel breastplate standing on the ground, seen from the front, empty
+>    and set down on its lower rim like a bell, half eaten away: a hole with ragged edges in its middle, green trails running
+>    from it down the steel, everything round the hole turned to flaking **verdigris**. Unlike cell 4: one thing, no splash.
+> 7. **Spawn spiderlings** (her young pour out of her; accent: honey yellow). The broodmother from behind, her great abdomen with its
+>    pale skull mark filling the upper half; from under it five or six fuzzy spiderlings spill toward us down a small heap of
+>    torn **honey-yellow** egg silk, the nearest one largest, all legs.
+> 8. **Cocoon** (a man wrapped and out of the fight; accent: dusty rose). A man-sized bundle of white silk hanging head up from a
+>    bare branch at the top of the cell, turning a little, wrapped tight and closed: only the toe of one boot and a corner of a
+>    **dusty-rose** cloak stick out at the bottom; one long brown hairy leg from the left edge still lays a thread on it.
+> 9. **Silk the ground** (webbed ground that holds whoever stops on it; accent: silver). Seen from above at a slant: a patch of dark
+>    grass covered by a wide, sagging sheet of web, **silver** with dew along its threads; an iron-shod boot, the leg cut off by
+>    the top edge, stuck in the middle and pulling the web up in a tent.
+> 10. **Mother of the brood** (they are brave while she lives; accent: warm brown gold). The broodmother from the front, low, her front
+>    legs curved out round a cluster of five spiderlings that huddle under her face, their small eyes and hers lit the same
+>    **warm brown gold**. Close and guarding: unlike cell 7, nobody comes out of anybody.
+> 11. **Bristling** (a wound makes its next blow harder; accent: fire red). The shoulder and neck of an ordinary **brown boar** from the
+>    side, one arrow stuck in it, every bristle on the ridge standing straight up like a brush, their tips **fire red** in the
+>    light; its small eye rolled back toward the arrow. Not the razorback: short bristles, brown hide.
+> 12. **Blind rage** (hurt, it stops at nothing; accent: burnt orange). The razorback's head from the front, crashing through a wall
+>    of split wooden palings straight at us, both eyes screwed shut and streaming, its curled tusks full of splinters, its
+>    breath a cloud lit **burnt orange**. The broken wood flies out toward the edges.

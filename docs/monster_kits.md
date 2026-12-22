@@ -1,8 +1,8 @@
 # Monster kits: every monster its own actions and passives
 
 *A design sheet, **approved by the owner as written** (2026-12-21). **38a, the shared mechanics,
-is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); **38b, the ants, and 38c, the wolves, are in**
-(2026-12-21); the others wait for their parts. Numbers are first guesses, to be tuned by the balance runs.*
+is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); **38b, the ants, 38c, the wolves, and
+38d, the spiders, are in** (2026-12-21); the others wait for their parts. Numbers are first guesses, to be tuned by the balance runs.*
 
 ## Why
 
@@ -344,7 +344,7 @@ the walk.
 - ~~**38a**: the shared mechanics (summon, aura, bond, interpose, burrow, leap, charge in a line, ground, cocoon, taunt, rise
   again, armor wear), each with tests.~~ Done 2026-12-21 (see below).
 - ~~**38b**: the ants (they are the newest, and the clearest case).~~ Done 2026-12-21 (see below).
-- ~~**38c**: the wolves~~ (done 2026-12-21, see below), **38d** the spiders, **38e** the boars.
+- ~~**38c**: the wolves~~ (done 2026-12-21, see below), ~~**38d** the spiders~~ (done 2026-12-21, see below), **38e** the boars.
 - **38f**: the undead (signatures, passives, the two lords' kits).
 - **38g**: the orcs, **38h** the goblins (the same).
 - **38i**: the beast action prompts rewritten for the new kits; then balance runs per kind.
@@ -399,3 +399,18 @@ Each part: tooltips with the numbers and the answer, translations, the AI, tests
   skill 62-68, Health 44-56; dire wolf: skill 70-76, Health 80-94) with Thick hide's 18 armor; a wolf bites for 10-15. The same
   18 battles: Normal and Very strong packs 12 of 12 won as before, with 0.3 dead a battle; Legendary 5 of 6 (6 of 6 before),
   12 rounds (8) and 0.7 dead (none).
+
+## How 38d built the spiders
+
+- **Reel in** and **Acid spatter** need no roll: the first works only on somebody already caught, the second is a splash. The
+  spatter spares her own side; what it does at once is what the acid on the ground does later (2-4 Health, a condition).
+- **Cocoon** is rolled (a netted man is 10% easier), on whoever is netted, held or off balance beside her.
+- **Silk the ground** lies **across** her front: the tile picked and the two at its sides, also under people. Whoever ends a
+  turn there is netted, and then she can wrap them.
+- **Eight eyes** takes away the +10 for each friend beside it.
+- **The spiderling** (`spiderling`): 10 Health, Initiative 130-145, a bite of 4-6 for 3 AP, no venom. Only ever spawned; they run
+  as soon as no broodmother is left. Painted by the owner the same day (two 12-frame sheets), 17 pixels high beside the ants' 21.
+- **Tuned by the runs**: more Endurance for all three (they were out of breath in long fights), the broodmother's bite 12-18 but
+  surer, the spitter's Aim 64-72 and Health 50-60. The same battles: all won, as before, but a new company loses 0.4 men a
+  battle to a Normal brood, a middle one 1.0 to a Very strong brood, a late one 0.6 to a Legendary one; the old spiders never
+  killed anybody.

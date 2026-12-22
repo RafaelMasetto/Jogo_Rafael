@@ -342,6 +342,7 @@ func _test_shared_mechanics() -> void:
 
 	_test_ant_kits()
 	_test_wolf_kits()
+	_test_spider_kits()
 
 	# Where the summoned come in, and which bodies can be raised.
 	var edges: Array = b.mech.edge_cells(Vector2i(3, 5), 3)
@@ -540,6 +541,68 @@ func _test_wolf_kits() -> void:
 	# Every one of them says what it does.
 	for pair in [[wolf, "harry"], [wolf, "circle_the_prey"], [warg, "lunge"], [warg, "call_the_hunt"], [dire, "bone_breaker"], [dire, "dread_howl"], [dire, "shake_and_fling"]]:
 		_check(b.action_desc(pair[0], pair[1]).length() > 60, "the tooltip says what %s does" % pair[1])
+
+
+## Step 38d: the spiders' kits by the rules: whom a pounce, a reel and a cocoon reach, where a spitter runs and spatters, the
+## silk, the eyes, the mother's venom and what the AI picks.
+func _test_spider_kits() -> void:
+	var b := _make_battle()
+	b.ai = BattleAI.new(b)
+	var merc := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var mate := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 6))
+	var spider := _add_unit(b, "giant_spider", GameData.TEAM_ENEMY, Vector2i(9, 5))
+	spider.ap = 9
+	_check(b.ability_targets(spider, "pounce") == [merc, mate], "it pounces on either from four tiles off (%s)" % [b.ability_targets(spider, "pounce").size()])
+	_check(b.ability_targets(spider, "reel_in").is_empty(), "nobody in a web, nobody to reel in")
+	spider.cell = Vector2i(8, 5)
+	merc.netted = true
+	merc.rooted = true
+	_check(b.ability_targets(spider, "reel_in") == [merc] and b.pull_cell(spider, merc) == Vector2i(6, 5), "a man in a web, three tiles off: a tile nearer")
+	_check(b.ai.action_score(spider, merc, "reel_in") == 4.5, "... worth more out of his friend's side")
+	merc.cell = Vector2i(7, 5)
+	_check(b.ability_targets(spider, "reel_in").is_empty(), "... not one already beside it")
+	# Eight eyes.
+	mate.cell = Vector2i(8, 4)
+	_check(b.surround_bonus(merc, spider) == 0, "two beside it gain nothing from each other")
+	spider.data.skills = []
+	_check(b.surround_bonus(merc, spider) == 10, "... as they would without its eight eyes")
+	# The mother: whom she can wrap, her venom, her silk.
+	var mother := _add_unit(b, "spider_broodmother", GameData.TEAM_ENEMY, Vector2i(7, 6))
+	mother.ap = 9
+	_check(b.ability_targets(mother, "cocoon") == [merc], "she wraps whoever is caught beside her")
+	merc.netted = false
+	merc.rooted = false
+	_check(b.ability_targets(mother, "cocoon").is_empty(), "... and nobody who is not")
+	_check(b.mech.poison_turns(mother) == 3 and b.mech.poison_turns(spider) == 2, "her venom works three turns, the others' two")
+	_check(_sorted(b.mech.silk_cells(mother, Vector2i(7, 5))) == [Vector2i(6, 5), Vector2i(7, 5), Vector2i(8, 5)], "her silk: three tiles across her front")
+	_check(b.ai.silk_pick(mother) == Vector2i(7, 5), "... on the side her enemy is")
+	b.mech.lay_ground(b.mech.silk_cells(mother, Vector2i(7, 5)), "web", GameData.TEAM_ENEMY)
+	_check(b.ai.silk_pick(mother) == Battle.NO_CELL and b.grid.ground.size() == 3, "... once a place")
+	# Her young: beside her, two at a time, and they run when she is gone.
+	b.mech.spawn(mother)
+	var young: Array = b.units.slice(-2)
+	_check(young.all(func(u): return u.data.kit_id == "spiderling" and u.summoned and BattleGrid.manhattan(u.cell, mother.cell) <= 2), "two spiderlings come out of her")
+	_check(b.sense_of(young[0]) == "tremor", "... and feel as she does")
+	b.units.erase(mother)
+	b.mech.break_bonds(mother)
+	_check(young.all(func(u): return u.is_fleeing()) and not spider.is_fleeing(), "she falls, and her young run")
+	for u in young:
+		b.units.erase(u)
+	# The spitter: away from whoever is beside it, a spatter on two or on good armor, a condition a hit.
+	var spitter := _add_unit(b, "spitting_spider", GameData.TEAM_ENEMY, Vector2i(12, 5))
+	spitter.ap = 9
+	b.units.erase(spider)
+	merc.cell = Vector2i(13, 5)
+	mate.cell = Vector2i(20, 14)
+	var off: Vector2i = b.ai.scuttle_pick(spitter)
+	_check(BattleGrid.manhattan(off, Vector2i(12, 5)) == 3 and BattleGrid.manhattan(off, merc.cell) == 4, "it scuttles as far as it can still spit from (%s)" % off)
+	_check(b.ai.spatter_pick(spitter) == Battle.NO_CELL, "one man in a jerkin is not worth a spatter")
+	merc.data.set_gear("chest", "chainmail")
+	_check(b.ai.spatter_pick(spitter) != Battle.NO_CELL, "a man in mail is")
+	var hp := merc.data.hp
+	b.mech.acid_spatter(spitter, Vector2i(14, 5))
+	_check(merc.data.hp < hp and merc.layer_condition(false) == 1 and b.grid.ground[Vector2i(14, 5)]["kind"] == "acid", "the spatter burns him, eats at his mail and stays on the ground")
+	_check(b.ability_block_reason(spitter, "acid_spatter") == "", "... with somebody in its reach")
 
 
 func _under(b: Battle, u: BattleUnit) -> BattleUnit:

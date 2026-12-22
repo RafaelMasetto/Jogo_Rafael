@@ -73,11 +73,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   three actions of their own for every beast, passives, a role for each step up a kind; the undead, orcs and goblins one
   signature action and one passive each on top of their gear, their leaders full kits (settled with the owner; two of each
   left open if they feel samey in play). **Approved by the owner as written** (2026-12-21). **38a is done** (2026-12-21): the
-  shared mechanics. **38b and 38c are done** (2026-12-21): the ants' and the wolves' kits, their icons to paint
-  (`monster_icons_prompts.md`, sheets A and B).
+  shared mechanics. **38b, 38c and 38d are done** (2026-12-21): the ants', the wolves' and the spiders' kits, their icons
+  to paint for the last two (`monster_icons_prompts.md`, sheets B and C; the ants' sheet A is in).
   **Worth a look in play**: whether a new company finds a Normal ant brood too hard (8 of 14 won in the runs, as with the old
-  ants), whether a hold that lasts feels fair, and whether a dire wolf's broken bone (2 AP a turn, the whole battle) is too much.
-  **Next: 38d, the spiders' kits** (with the spiderling, a new creature). 38i, step 37's prompts for the new kits,
+  ants), whether a hold that lasts feels fair, and whether a dire wolf's broken bone (2 AP a turn, the whole battle) is too much,
+  and how much armor the spitters' acid ruins. **Next: 38e, the boars' kits.** 38i, step 37's prompts for the new kits,
   is done (2026-12-21).
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
   kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
@@ -471,6 +471,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 38d: the spiders' kits** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section). **Giant spider**:
+  Web, Pounce, Reel in; Venom (the spiders' own), Eight eyes. **Spitting spider**: Blinding spit, Acid spatter, Scuttle back;
+  Venom, Corrosive. **Broodmother**: Spawn spiderlings, Cocoon, Silk the ground; Venom a turn longer, Mother of the brood. **The
+  spiderling** is a new creature, only ever spawned: the owner's two sheets are cut (17 pixels high) and animated. Thick hide is gone from them. A beast's sense goes by its kin now (`Battle.sense_of`). Balance: still won,
+  but no longer without a loss. Tests: `combat_test`, `battle_input_test`, `factions_test`. **The spiders' icons are to
+  paint** (`monster_icons_prompts.md`, sheet C, in the queue); **the ants' are in** (sheet A, painted 2026-12-21, sixteen with Cut
+  them free).
 - **Step 38c: the wolves' kits** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section). **Wolf**: Hamstring,
   Harry, Circle the prey; Pack hunter (the wolves' alone), Scent of blood. **Warg**: Drag down, Lunge, Call the hunt; Tearing jaws
   (its own now), Pack leader. **Dire wolf**: Bone-breaker, Dread howl, Shake and fling; Bloodlust, Hide like iron. Their painted
@@ -4100,3 +4107,4 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**38a. The shared mechanics**~~ Done (see *Done*).
     - ~~**38b. The ants' kits**~~ Done (see *Done*).
     - ~~**38c. The wolves' kits**~~ Done (see *Done*).
+    - ~~**38d. The spiders' kits**~~ Done (see *Done*).

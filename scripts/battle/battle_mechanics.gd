@@ -14,6 +14,7 @@ extends RefCounted
 ##   Taunt       taunt() (as Call them out, from afar)
 ##   Rise again  GameData.REASSEMBLE: note_fall(), raise_bones(), scatter_bones()
 ##   Armor wear  knock_armor()
+##   The spiders reel_in(), acid_spatter(), burn(), scuttle_cells(), scuttle(), spawn(), silk_cells(), poison_turns() (step 38d)
 ##   The wolves  back_off(), circle_cells(), circle(), hunt_prey(), call_the_hunt(), break_bone(), fling() (step 38c)
 ##   The ants    grip(), check_holds(), haul_cell(), haul(), scent_hits(), rally(), rally_scent(), call_the_brood() (step 38b)
 ## and what several of them need: AP lost for more than a turn (weaken()).
@@ -169,6 +170,14 @@ func break_bonds(dead: BattleUnit) -> void:
 		var rule := bond_of(dead, u)
 		if int(rule.get("ap", 0)) > 0:
 			weaken(u, int(rule["ap"]), int(rule["turns"]))
+	# Step 38d: the young run once nobody of the kind they follow is left (KITS "flees_without").
+	for u in battle.units:
+		var needs := str(GameData.KITS.get(u.data.kit_id, {}).get("flees_without", ""))
+		if u.team == dead.team and needs != "" and dead.data.knows(needs) and not u.is_fleeing() \
+				and not battle.units.any(func(o): return o.team == u.team and o.is_alive() and o.data.knows(needs)):
+			u.set_morale(GameData.Morale.FLEEING)
+			_float(u, Loc.t("Fleeing!"), Color(0.96, 0.95, 0.88))
+			_say(Loc.t("%s runs, its mother dead.") % _name(u))
 
 
 ## "u" loses "ap" at the start of each of its next "turns" turns (-1: for the rest of the battle).
@@ -441,13 +450,18 @@ func end_on_ground(u: BattleUnit, was_held: bool) -> void:
 			_float(u, Loc.t("Netted!"))
 			_say(Loc.t("%s stops on the web and sticks to it: no moving on their next turn.") % _name(u))
 		"acid":
-			var lost := mini(battle.rng.randi_range(GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y), u.data.hp - 1)
-			if lost > 0:
-				u.data.hp -= lost
-				_float(u, "-%d" % lost, Color(0.6, 0.85, 0.4))
-				_say(Loc.t("The acid on the ground burns %s: %d Health lost.") % [_name(u), lost])
-			knock_armor(u)
-			u.queue_redraw()
+			burn(u)
+
+
+## Acid on someone: a little Health (never the last), and the body armor down a condition.
+func burn(u: BattleUnit) -> void:
+	var lost := mini(battle.rng.randi_range(GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y), u.data.hp - 1)
+	if lost > 0:
+		u.data.hp -= lost
+		_float(u, "-%d" % lost, Color(0.6, 0.85, 0.4))
+		_say(Loc.t("The acid burns %s: %d Health lost.") % [_name(u), lost])
+	knock_armor(u)
+	u.queue_redraw()
 
 
 # ------------------------------------------------------------------ rise again
@@ -762,6 +776,73 @@ func fling(u: BattleUnit, target: BattleUnit) -> void:
 			_float(there, Loc.t("Off balance!"))
 	if target.is_alive() and battle._lose_ap(target, lost):
 		_float(target, Loc.t("Off balance!"))
+
+
+# ------------------------------------------------------------------ the spiders (step 38d)
+
+## Reel in: someone in a web dragged a tile nearer (Battle.pull_cell), still in it.
+func reel_in(u: BattleUnit, target: BattleUnit) -> void:
+	if battle.immovable(target, true):
+		battle._stands_firm(target)
+		return
+	var to := battle.pull_cell(u, target)
+	if to == Battle.NO_CELL:
+		return
+	_say(Loc.t("%s reels %s in on its silk.") % [_name(u), _name(target)])
+	await target.move_along([to], battle.grid)
+	target.settle(battle.perch_height(to))
+	_arrived(target)
+	check_holds()
+
+
+## Acid spatter on "cell" and the tiles next to it: every enemy there burned at once, with no roll, and the acid stays.
+func acid_spatter(u: BattleUnit, cell: Vector2i) -> void:
+	_say(Loc.t("%s spatters the ground with acid.") % _name(u))
+	var cells: Array = battle.area_cells(cell)
+	for e in battle.enemies_of(u):
+		if e.is_alive() and not e.out_of_it() and not e.data.is_object() and cells.has(e.cell):
+			burn(e)
+	lay_ground(cells, "acid", u.team)
+
+
+## Where a spitter can scuttle to: free tiles up to SCUTTLE_TILES of walking away (a BattleGrid.flood).
+func scuttle_cells(u: BattleUnit) -> Dictionary:
+	if u.rooted:
+		return {}
+	var flood := battle.grid.flood(u.cell, GameData.SCUTTLE_TILES, battle.occupied_cells(u))
+	var out := {}
+	for c in flood:
+		if c != u.cell:
+			out[c] = BattleGrid.path_to(flood, c)
+	return out
+
+
+func scuttle(u: BattleUnit, cell: Vector2i) -> void:
+	var way: Array = scuttle_cells(u)[cell]
+	u.moved = true
+	_say(Loc.t("%s scuttles back out of reach.") % _name(u))
+	await u.move_along(way, battle.grid)
+	_arrived(u)
+
+
+## The free tiles by a broodmother her young come out on.
+func spawn(u: BattleUnit) -> void:
+	var cells := cells_round(u.cell, GameData.SPAWN_COUNT, 2)
+	for c in cells:
+		summon("spiderling", u.team, c)
+	_say(Loc.t("%d spiderlings pour out of %s.") % [cells.size(), _name(u)])
+
+
+## Silk the ground: the tile picked beside her and the two at its sides, a line across her front.
+func silk_cells(u: BattleUnit, cell: Vector2i) -> Array:
+	var dir := cell - u.cell
+	var side := Vector2i(dir.y, dir.x)
+	return [cell, cell + side, cell - side].filter(func(c): return battle.grid.is_walkable(c))
+
+
+## How many turns "u"'s venom works.
+func poison_turns(u: BattleUnit) -> int:
+	return GameData.POISON_TURNS + (GameData.MOTHER_VENOM_TURNS if u.data.knows("mother_of_the_brood") else 0)
 
 
 # ------------------------------------------------------------------ what the player reads

@@ -1029,13 +1029,13 @@ const WEAPONS := {
 		"pierce": 1,
 		"natural": true,
 		"price": 0, "sprite": "",
-		"actions": ["bite", "web"],  # step 23e
+		"actions": ["bite", "web", "pounce", "reel_in"],  # step 38d
 		"desc": "Fangs that slip between the plates. Ignores 1 point of armor.",
 	},
 	"brood_fangs": {
 		"name": "Brood-mother's fangs",
 		"family": "natural",
-		"min_dmg": 14, "max_dmg": 21,
+		"min_dmg": 12, "max_dmg": 18,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
@@ -1043,8 +1043,16 @@ const WEAPONS := {
 		"pierce": 2,
 		"natural": true,
 		"price": 0, "sprite": "",
-		"actions": ["bite", "web"],  # step 23e
+		"actions": ["bite", "spawn", "cocoon", "silk_the_ground"],  # step 38d
 		"desc": "Fangs as long as daggers. Ignores 2 points of armor.",
+	},
+	# Step 38d: the spiderling's, a pinprick; there are always more of them.
+	"spiderling_fangs": {
+		"name": "Spiderling's fangs", "family": "natural",
+		"min_dmg": 4, "max_dmg": 6, "ap": 3, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false,
+		"natural": true, "price": 0, "sprite": "",
+		"actions": ["bite"],
+		"desc": "Fangs like needles, that a good boot leather nearly stops.",
 	},
 	# Step 23d: the late beasts' weapons.
 	"dire_bite": {
@@ -1065,7 +1073,7 @@ const WEAPONS := {
 	"acid_spit": {
 		"name": "Acid spit",
 		"family": "natural",
-		"actions": ["spit", "blinding_spit"],  # step 23e: the second
+		"actions": ["spit", "blinding_spit", "acid_spatter", "scuttle_back"],  # step 38d
 
 		"missile": "spit",  # a green glob flies, not an arrow (Battle._shoot_arrow)
 		"min_dmg": 11, "max_dmg": 17,
@@ -2338,9 +2346,9 @@ const KITS := {
 		"title": "Giant Spider", "plural": "Giant Spiders", "race": "beast",
 		"right_hand": "fangs", "chest": "", "head": "",
 		"level": [1, 2],
-		"endurance": [95, 110], "stats": {"max_hp": [36, 44], "melee_skill": [52, 64], "ranged_skill": [0, 0], "melee_defense": [8, 12],
+		"endurance": [110, 125], "stats": {"max_hp": [36, 44], "melee_skill": [52, 64], "ranged_skill": [0, 0], "melee_defense": [8, 12],
 			"ranged_defense": [8, 12], "initiative": [98, 118], "resolve": [45, 55]},
-		"natural_armor": 48, "loot": 10, "skills": ["venom"],
+		"natural_armor": 48, "loot": 10, "skills": ["venom", "eight_eyes"],  # step 38d
 		"art": ["spider_black", "spider_cave", "spider_venom"],
 		"look": {},
 	},
@@ -2348,10 +2356,23 @@ const KITS := {
 		"title": "Spider Broodmother", "plural": "Spider Broodmothers", "race": "beast",
 		"right_hand": "brood_fangs", "chest": "", "head": "",
 		"level": [4, 6],
-		"endurance": [110, 125], "stats": {"max_hp": [60, 72], "melee_skill": [56, 62], "ranged_skill": [0, 0], "melee_defense": [2, 6],
+		"endurance": [125, 140], "stats": {"max_hp": [64, 76], "melee_skill": [62, 68], "ranged_skill": [0, 0], "melee_defense": [2, 6],
 			"ranged_defense": [4, 6], "initiative": [90, 110], "resolve": [75, 85]},
-		"natural_armor": 75, "loot": 40, "leader": true, "skills": ["venom", "thick_hide"],
+		"natural_armor": 93, "loot": 40, "leader": true, "skills": ["venom", "mother_of_the_brood"],  # step 38d (Thick hide's 18 armor in the hide)
 		"art": ["spider_skullback"],
+		"look": {},
+	},
+	# Step 38d: what a broodmother spawns in the fight (never in a brood that comes): "flees_without": runs once no one with this
+	# passive is left on its side.
+	"spiderling": {
+		"title": "Spiderling", "plural": "Spiderlings", "race": "beast", "kin": "spiders", "flees_without": "mother_of_the_brood",
+		"desc": "A giant spider's young, the size of a cat and all legs. One is nothing; they come two at a time.",
+		"right_hand": "spiderling_fangs", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [80, 90], "stats": {"max_hp": [10, 10], "melee_skill": [48, 56], "ranged_skill": [0, 0], "melee_defense": [16, 20],
+			"ranged_defense": [18, 22], "initiative": [130, 145], "resolve": [30, 40]},
+		"natural_armor": 0, "loot": 0,
+		"art": ["spiderling"],
 		"look": {},
 	},
 	# Step 23d: the late packs' beasts, with looks of their own.
@@ -2369,9 +2390,9 @@ const KITS := {
 		"title": "Spitting spider", "plural": "Spitting spiders", "race": "beast",
 		"right_hand": "acid_spit", "chest": "", "head": "",
 		"level": [5, 7],
-		"endurance": [100, 115], "stats": {"max_hp": [44, 54], "melee_skill": [30, 40], "ranged_skill": [56, 64], "melee_defense": [8, 12],
+		"endurance": [115, 130], "stats": {"max_hp": [50, 60], "melee_skill": [30, 40], "ranged_skill": [64, 72], "melee_defense": [8, 12],
 			"ranged_defense": [14, 18], "initiative": [100, 116], "resolve": [55, 65]},
-		"natural_armor": 60, "loot": 30,
+		"natural_armor": 60, "loot": 30, "skills": ["venom", "corrosive"],  # step 38d
 		"art": ["spider_spitting"],
 		"look": {},
 	},
@@ -2643,6 +2664,7 @@ const BEAST_LOOK_NAMES := {
 	"spider_black": "Black spider", "spider_cave": "Cave spider", "spider_venom": "Venom spider",
 	"spider_skullback": "Skull-backed broodmother",
 	"wolf_dire": "Dire wolf", "wolf_dire_tawny": "Old dire wolf", "wolf_dire_pale": "Pale dire wolf", "spider_spitting": "Spitting spider",
+	"spiderling": "Spiderling",  # step 38d
 	"boar_brown": "Wild boar", "boar_black": "Black boar", "boar_grizzled": "Grizzled boar", "boar_red": "Red boar",  # step 26
 	"boar_great": "Great boar", "boar_great_black": "Black great boar", "boar_razorback": "Razorback", "boar_white": "White boar",
 	"ant_gold": "Gold ant", "ant_red": "Red gold ant", "ant_soldier": "Gold-ant soldier", "ant_queen": "Gold-ant queen",  # step 29
@@ -3695,6 +3717,10 @@ const SKILLS := {
 	# Step 26: the boars'.
 	"headlong_charge": {"branch": "beast", "tier": 1, "name": "Headlong charge", "desc": "It charges with its head down: the first attack of a turn does 1 more damage for each tile it ran before it, up to +4."},
 	"ripping_tusks": {"branch": "beast", "tier": 1, "name": "Ripping tusks", "desc": "Its tusks rip: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
+	# Step 38d: the spiders'.
+	"eight_eyes": {"branch": "beast", "tier": 1, "name": "Eight eyes", "desc": "It sees all round itself: those beside it who strike together gain nothing from one another. Numbers do not help; a sure hand does."},
+	"corrosive": {"branch": "beast", "tier": 1, "name": "Corrosive", "desc": "Each of its spits that hits takes a condition off the body armor it lands on. Send the lightly dressed at it, and get there fast."},
+	"mother_of_the_brood": {"branch": "beast", "tier": 1, "name": "Mother of the brood", "desc": "The spiders within 5 tiles get +10 Resolve, and her venom works a turn longer. When she falls every spider tests its nerve, and her spiderlings run: go for her."},
 	# Step 38c: the wolves'.
 	"scent_of_blood": {"branch": "beast", "tier": 1, "name": "Scent of blood", "desc": "+10 to hit whoever is bleeding or below half their Health. Bind your wounded, and keep them out of its reach."},
 	"pack_leader": {"branch": "beast", "tier": 1, "name": "Pack leader", "desc": "The wolves within 5 tiles get +10 Resolve and do not run while it lives. When it falls, every wolf tests its nerve: kill it first."},
@@ -3830,7 +3856,15 @@ const ACTIONS := {
 	# Step 26: the boars' (their tusks' "actions").
 	"gore": {"name": "Gore", "short": "Gore", "kind": "attack", "plain": true, "reach": "weapon", "icon": "gore"},
 	# Step 29: the gold ants' soldiers and queen: jaws that close on a leg and hold it (the stake's rule; its icon borrowed).
-	"lock_jaws": {"name": "Lock jaws", "short": "Lock", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "lock_jaws", "icon": "hamstring"},
+	"lock_jaws": {"name": "Lock jaws", "short": "Lock", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "lock_jaws", "icon": "lock_jaws"},
+	# Step 38d, the spiders' kits. "needs" "netted": in a net or a web, and there is room to drag them; "seized": held in any way.
+	"pounce": {"name": "Pounce", "short": "Pounce", "kind": "attack", "reach": "leap", "range": 4, "ap": 5, "hit": 15, "once": true, "fatigue_extra": 6, "motion": "pounce", "icon": "bite"},
+	"reel_in": {"name": "Reel in", "short": "Reel", "kind": "attack", "reach": "sight", "range": 3, "needs": "netted", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 6, "motion": "reel_in", "icon": "web"},
+	"acid_spatter": {"name": "Acid spatter", "short": "Spatter", "kind": "area", "reach": "weapon", "ap": 6, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 8, "motion": "acid_spatter", "icon": "spit"},
+	"scuttle_back": {"name": "Scuttle back", "short": "Scuttle", "kind": "step", "ap": 3, "cooldown": 2, "fatigue": 6, "icon": "slip_past"},
+	"spawn": {"name": "Spawn spiderlings", "short": "Spawn", "kind": "shout", "ap": 5, "uses": 2, "fatigue": 8, "motion": "spawn", "icon": "beast"},
+	"cocoon": {"name": "Cocoon", "short": "Cocoon", "kind": "attack", "reach": "adjacent", "needs": "seized", "ap": 6, "no_damage": true, "on_hit": "cocoon", "cooldown": 4, "fatigue": 10, "motion": "cocoon", "icon": "web"},
+	"silk_the_ground": {"name": "Silk the ground", "short": "Silk", "kind": "step", "ap": 4, "cooldown": 3, "fatigue": 8, "motion": "silk_the_ground", "icon": "web"},
 	# Step 38c, the wolves' kits. "reach" "leap": whoever a leap of "range" tiles lands beside ("in_line": straight, nothing in the
 	# way); "maims": the chance of a lasting injury times this.
 	"harry": {"name": "Harry", "short": "Harry", "kind": "attack", "reach": "weapon", "ap": 4, "cooldown": 2, "fatigue_extra": 2, "motion": "harry", "icon": "bite"},
@@ -3842,15 +3876,15 @@ const ACTIONS := {
 	"shake_and_fling": {"name": "Shake and fling", "short": "Fling", "kind": "attack", "reach": "adjacent", "ap": 5, "on_hit": "fling", "throws_back": true, "cooldown": 2, "fatigue_extra": 6, "motion": "shake_and_fling", "icon": "bowl_over"},
 	# Step 38b, the ants' kits (docs/monster_kits.md). "reach" "sight": whoever it sees within "range"; "needs": only an enemy already
 	# "held" (gripped, netted or off balance) or in its own jaws ("my_hold"); "certain": it cannot miss; "past_armor": at least this
-	# share goes past the armor, whatever its condition. Their icons are borrowed until painted; "motion", their clips' names.
-	"formic_spray": {"name": "Formic spray", "short": "Spray", "kind": "attack", "reach": "sight", "range": 2, "ap": 3, "damage": 0.3, "ignores_armor": true, "cooldown": 2, "fatigue": 6, "motion": "formic_spray", "icon": "spit"},
-	"haul_away": {"name": "Haul away", "short": "Haul", "kind": "attack", "reach": "adjacent", "needs": "held", "ap": 4, "no_damage": true, "on_hit": "haul", "cooldown": 2, "fatigue": 8, "motion": "haul_away", "icon": "drag_down"},
-	"burrow": {"name": "Burrow", "short": "Burrow", "kind": "guard", "ap": 3, "once": true, "fatigue": 6, "motion": "burrow", "icon": "bite"},
-	"crushing_hold": {"name": "Crushing hold", "short": "Crush", "kind": "attack", "reach": "adjacent", "needs": "my_hold", "ap": 4, "certain": true, "damage": 0.6, "past_armor": 0.34, "on_hit": "crush", "cooldown": 1, "fatigue_extra": 2, "motion": "crushing_hold", "icon": "hamstring"},
-	"shield_the_brood": {"name": "Shield the brood", "short": "Guard", "kind": "guard", "ap": 3, "fatigue": 6, "motion": "shield_the_brood", "icon": "bite"},
-	"rally_scent": {"name": "Rally scent", "short": "Rally", "kind": "shout", "ap": 4, "cooldown": 3, "fatigue": 6, "motion": "rally_scent", "icon": "beast"},
-	"call_the_brood": {"name": "Call the brood", "short": "Call", "kind": "shout", "ap": 5, "uses": 2, "fatigue": 8, "motion": "call_the_brood", "icon": "beast"},
-	"mark_for_the_brood": {"name": "Mark for the brood", "short": "Mark", "kind": "attack", "reach": "sight", "ap": 3, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 4, "motion": "mark_for_the_brood", "icon": "blinding_spit"},
+	# share goes past the armor, whatever its condition. "motion", their clips' names.
+	"formic_spray": {"name": "Formic spray", "short": "Spray", "kind": "attack", "reach": "sight", "range": 2, "ap": 3, "damage": 0.3, "ignores_armor": true, "cooldown": 2, "fatigue": 6, "motion": "formic_spray", "icon": "formic_spray"},
+	"haul_away": {"name": "Haul away", "short": "Haul", "kind": "attack", "reach": "adjacent", "needs": "held", "ap": 4, "no_damage": true, "on_hit": "haul", "cooldown": 2, "fatigue": 8, "motion": "haul_away", "icon": "haul_away"},
+	"burrow": {"name": "Burrow", "short": "Burrow", "kind": "guard", "ap": 3, "once": true, "fatigue": 6, "motion": "burrow", "icon": "burrow"},
+	"crushing_hold": {"name": "Crushing hold", "short": "Crush", "kind": "attack", "reach": "adjacent", "needs": "my_hold", "ap": 4, "certain": true, "damage": 0.6, "past_armor": 0.34, "on_hit": "crush", "cooldown": 1, "fatigue_extra": 2, "motion": "crushing_hold", "icon": "crushing_hold"},
+	"shield_the_brood": {"name": "Shield the brood", "short": "Guard", "kind": "guard", "ap": 3, "fatigue": 6, "motion": "shield_the_brood", "icon": "shield_the_brood"},
+	"rally_scent": {"name": "Rally scent", "short": "Rally", "kind": "shout", "ap": 4, "cooldown": 3, "fatigue": 6, "motion": "rally_scent", "icon": "rally_scent"},
+	"call_the_brood": {"name": "Call the brood", "short": "Call", "kind": "shout", "ap": 5, "uses": 2, "fatigue": 8, "motion": "call_the_brood", "icon": "call_the_brood"},
+	"mark_for_the_brood": {"name": "Mark for the brood", "short": "Mark", "kind": "attack", "reach": "sight", "ap": 3, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 4, "motion": "mark_for_the_brood", "icon": "mark_for_the_brood"},
 	"bowl_over": {"name": "Bowl over", "short": "Bowl", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 5, "throws_back": true, "motion": "bowl_over", "icon": "bowl_over"},
 	# More than a blow.
 	"aimed_shot": {"name": "Aimed shot", "short": "Aimed", "kind": "attack", "reach": "weapon", "ap_extra": AIMED_SHOT_EXTRA_AP, "hit": AIMED_SHOT_HIT, "cooldown": 2, "fatigue_extra": 4, "icon": "aimed_shot"},
@@ -3915,7 +3949,7 @@ const ACTIONS := {
 	"wind_rider": {"name": "Wind rider", "short": "Wind", "kind": "guard", "ap": 0, "once": true, "fatigue": 0, "icon": "wind_rider"},
 	# Step 38a: what the moment opens to anyone (Battle.actions_of): a friend in a cocoon beside them, an enemy's bones underfoot.
 	# Their icons are borrowed. ("reach" "sight", for the kits: an enemy in sight, no farther than "range".)
-	"cut_free": {"name": "Cut them free", "short": "Free", "kind": "ally", "ap": 4, "fatigue": 6, "icon": "slash"},
+	"cut_free": {"name": "Cut them free", "short": "Free", "kind": "ally", "ap": 4, "fatigue": 6, "icon": "cut_free"},
 	"scatter_bones": {"name": "Scatter the bones", "short": "Scatter", "kind": "guard", "ap": 3, "fatigue": 6, "icon": "bash"},
 	"catch_breath": {"name": "Catch breath", "short": "Breathe", "kind": "rest", "ap": 0, "fatigue": 0, "icon": "catch_breath"},
 	# Step 23h-1: swaps an item of the bag with what is held (a window asks which: Battle.swap_from_bag). No picture yet.
@@ -4090,6 +4124,10 @@ const BONDS := {
 ## What covers the ground: how many rounds after the one it was laid in it lasts (0: the whole battle).
 const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}}
 const ACID_DAMAGE := Vector2i(2, 4)
+## Step 38d, the spiders: how many a Spawn brings, how far one scuttles back, the turns a mother's venom works longer.
+const SPAWN_COUNT := 2
+const SCUTTLE_TILES := 3
+const MOTHER_VENOM_TURNS := 1
 ## Step 38c, the wolves: Scent of blood and Circle the prey (to hit), the tiles a circling wolf goes and those Call the hunt
 ## gives each wolf, the AP a broken bone costs every turn, how far a Dread howl is heard, the AP a kill gives a Dire wolf.
 const SCENT_OF_BLOOD := 10

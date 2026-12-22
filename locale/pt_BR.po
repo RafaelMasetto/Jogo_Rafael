@@ -15435,8 +15435,8 @@ msgstr "A seda envolve %s: fora da luta até que um companheiro ao lado corte o 
 msgid "%s stops on the web and sticks to it: no moving on their next turn."
 msgstr "%s para sobre a teia, e ela não solta: sem se mover no próximo turno."
 
-msgid "The acid on the ground burns %s: %d Health lost."
-msgstr "O ácido no chão queima %s: %d de Vida perdida."
+msgid "The acid burns %s: %d Health lost."
+msgstr "O ácido queima %s: %d de Vida perdida."
 
 msgid "The bones of %s still stir: scatter them, or they stand up again next round."
 msgstr "Os ossos de %s ainda se mexem: espalhe-os, ou eles se levantam na próxima rodada."
@@ -15829,3 +15829,124 @@ msgstr "Couro de ferro"
 
 msgid "Its wounds do not bleed: a cleaver opens nothing in it. Heavy blows and blunt weapons do as well as ever."
 msgstr "Suas feridas não sangram: um cutelo não abre nada nele. Golpes pesados e armas de impacto funcionam como sempre."
+
+#: step 38d (the spiders' kits)
+msgid "Leaps up to %d tiles, over whoever is in the way, onto an enemy and bites, at %d%% more to hit, with no free attack. It needs a free tile beside its prey. Once per battle."
+msgstr "Salta até %d casas, por cima de quem estiver no caminho, sobre um inimigo e morde, com %d%% a mais para acertar, sem ataque livre. Precisa de uma casa livre ao lado da presa. Uma vez por batalha."
+
+msgid "Drags someone in a web or a net, up to %d tiles away, a tile nearer, with no roll: no damage, and they are still caught."
+msgstr "Puxa alguém preso numa teia ou rede, a até %d casas, uma casa para perto, sem rolagem: sem dano, e continua preso."
+
+msgid "Spatters a tile and those next to it with acid, with no roll: every enemy there loses %d to %d Health and a condition of their body armor. The acid stays to the end of the next round, for whoever ends a turn in it."
+msgstr "Respinga ácido numa casa e nas vizinhas, sem rolagem: todo inimigo ali perde de %d a %d de Vida e uma condição da armadura do corpo. O ácido fica até o fim da próxima rodada, para quem terminar o turno nele."
+
+msgid "Runs up to %d tiles from its enemies, with no free attack on it. Corner it, or shoot back."
+msgstr "Corre até %d casas para longe dos inimigos, sem ataque livre. Encurrale-a, ou atire de volta."
+
+msgid "%d spiderlings come out of her: quick, 10 Health, a small bite; they act from the next round, and run once she is dead. Twice per battle (%d left)."
+msgstr "%d filhotes de aranha saem dela: rápidos, 10 de Vida, uma mordida pequena; agem a partir da próxima rodada e fogem quando ela morre. Duas vezes por batalha (restam %d)."
+
+msgid "Wraps an enemy next to her who is netted, held or off balance: out of the fight and poisoned each turn, until a friend beside them cuts them free (%d AP, %d with a blade)."
+msgstr "Envolve um inimigo ao lado que esteja enredado, preso ou desequilibrado: fora da luta e com veneno a cada turno, até que um companheiro ao lado corte o casulo (%d PA, %d com uma lâmina)."
+
+msgid "Covers three tiles across her front with web, for the whole battle: a step onto one costs a second tile's AP, and whoever ends a turn on one is netted. It does not hold spiders."
+msgstr "Cobre três casas à sua frente com teia, pela batalha inteira: pisar numa custa o PA de uma segunda casa, e quem termina o turno nela fica enredado. Não prende aranhas."
+
+msgid "Pounce!"
+msgstr "Salto!"
+
+msgid "Acid spatter!"
+msgstr "Respingo ácido!"
+
+msgid "Spawn!"
+msgstr "Prole!"
+
+msgid "Silk!"
+msgstr "Seda!"
+
+msgid "%s covers the ground before her with web."
+msgstr "%s cobre de teia o chão à sua frente."
+
+msgid "%s runs, its mother dead."
+msgstr "%s foge: a mãe morreu."
+
+msgid "%s reels %s in on its silk."
+msgstr "%s puxa %s pelo fio de seda."
+
+msgid "%s spatters the ground with acid."
+msgstr "%s respinga o chão de ácido."
+
+msgid "%s scuttles back out of reach."
+msgstr "%s recua depressa para fora de alcance."
+
+msgid "%d spiderlings pour out of %s."
+msgstr "%d filhotes de aranha saem de %s."
+
+msgid "Pounce"
+msgstr "Salto"
+
+msgid "Reel in"
+msgstr "Puxar pelo fio"
+
+msgid "Reel"
+msgstr "Puxar"
+
+msgid "Acid spatter"
+msgstr "Respingo ácido"
+
+msgid "Spatter"
+msgstr "Respingar"
+
+msgid "Scuttle back"
+msgstr "Recuar depressa"
+
+msgid "Scuttle"
+msgstr "Recuar"
+
+msgid "Spawn spiderlings"
+msgstr "Soltar filhotes"
+
+msgid "Spawn"
+msgstr "Prole"
+
+msgid "Cocoon"
+msgstr "Casulo"
+
+msgid "Silk the ground"
+msgstr "Tecer o chão"
+
+msgid "Silk"
+msgstr "Tecer"
+
+msgid "Spiderling"
+msgstr "Filhote de aranha"
+
+msgid "Spiderlings"
+msgstr "Filhotes de aranha"
+
+msgid "A giant spider's young, the size of a cat and all legs. One is nothing; they come two at a time."
+msgstr "Um filhote de aranha gigante, do tamanho de um gato e só pernas. Um não é nada; eles vêm de dois em dois."
+
+msgid "Spiderling's fangs"
+msgstr "Presas de filhote"
+
+msgid "Fangs like needles, that a good boot leather nearly stops."
+msgstr "Presas como agulhas, que um bom couro de bota quase detém."
+
+msgid "Eight eyes"
+msgstr "Oito olhos"
+
+msgid "It sees all round itself: those beside it who strike together gain nothing from one another. Numbers do not help; a sure hand does."
+msgstr "Enxerga tudo ao redor: os que a atacam juntos não ganham nada uns com os outros. Número não ajuda; mão firme, sim."
+
+msgid "Corrosive"
+msgstr "Corrosiva"
+
+msgid "Each of its spits that hits takes a condition off the body armor it lands on. Send the lightly dressed at it, and get there fast."
+msgstr "Cada cusparada que acerta tira uma condição da armadura do corpo atingida. Mande os de roupa leve contra ela, e depressa."
+
+msgid "Mother of the brood"
+msgstr "Mãe da ninhada"
+
+msgid "The spiders within 5 tiles get +10 Resolve, and her venom works a turn longer. When she falls every spider tests its nerve, and her spiderlings run: go for her."
+msgstr "As aranhas a até 5 casas têm +10 de Determinação, e o veneno dela dura um turno a mais. Quando ela cai, toda aranha testa a coragem e seus filhotes fogem: vá atrás dela."

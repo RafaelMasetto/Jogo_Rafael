@@ -1343,6 +1343,55 @@ func _test_shared_mechanics() -> void:
 	_battle._origin_on_kill(other, us)
 	_check(other.ap == 5, "a kill gives it 4 AP at once")
 	_battle.current = was_current
+	# Step 38d, the spiders' at work: a pounce, a reel, a cocoon, a corrosive spit, a scuttle, a brood.
+	other.data.skills = []
+	other.data.kit_id = "giant_spider"
+	other.data.set_gear("right_hand", "fangs")
+	fresh.call(us, Vector2i(5, 10))
+	_place(mate, Vector2i(1, 1))
+	fresh.call(other, Vector2i(9, 10))
+	await _battle.use_ability(other, "pounce", us)
+	_check(BattleGrid.manhattan(other.cell, us.cell) == 1 and not _battle.can_use_ability(other, "pounce"), "it pounces from four tiles off, once")
+	us.netted = true
+	us.rooted = true
+	fresh.call(other, Vector2i(8, 10))
+	await _battle.use_ability(other, "reel_in", us)
+	_check(us.cell == Vector2i(6, 10) and us.netted and us.rooted and other.ap == 6, "reeled in a tile, still in the web")
+	other.data.kit_id = "spider_broodmother"
+	other.data.set_gear("right_hand", "brood_fangs")
+	await _until(func():
+		fresh.call(other, Vector2i(7, 10))
+		await _battle.use_ability(other, "cocoon", us), func(): return us.cocooned)
+	_check(us.cocooned and other.ap == 3, "caught beside her, he is wrapped")
+	mech.unwrap(us)
+	us.netted = false
+	us.rooted = false
+	fresh.call(other, Vector2i(7, 10))
+	await _battle.use_ability(other, "spawn")
+	var brood: Array = _battle.units.filter(func(u): return u.data.kit_id == "spiderling")
+	_check(brood.size() == 2 and brood[0].portrait != null and brood[0].portrait.get_width() > 8, "two spiderlings, with a figure of their own")
+	await _battle.use_ability(other, "silk_the_ground", null, Vector2i(6, 10))
+	_check(_battle.grid.ground.size() == 3 and other.ap == 0, "she silks the ground before her")
+	_battle.grid.ground = {}
+	for u in brood:
+		_battle.units.erase(u)
+		u.queue_free()
+	other.data.kit_id = "spitting_spider"
+	other.data.set_gear("right_hand", "acid_spit")
+	other.data.skills = ["venom", "corrosive"]
+	other.data.ranged_skill = 300
+	us.data.set_gear("chest", "chainmail")
+	us.armor_lost = 0
+	await _until(func():
+		fresh.call(other, Vector2i(8, 10))
+		await _battle.use_ability(other, "spit", us), func(): return us.armor_lost > 0)
+	_check(us.layer_condition(false) >= 1 and told.call("armor:") > 0, "a spit that lands takes a condition off his mail, and the log says so")
+	fresh.call(other, Vector2i(7, 10))
+	openings = told.call("open guard")
+	await _battle.use_ability(other, "scuttle_back", null, Vector2i(10, 10))
+	_check(other.cell == Vector2i(10, 10) and told.call("open guard") == openings, "it scuttles back three tiles, with no free attack")
+	us.poison = 0
+	_battle.turn_queue = _battle.turn_queue.filter(func(u): return _battle.units.has(u))
 	other.data.kit_id = "ant_soldier"
 	other.data.set_gear("right_hand", "soldier_mandibles")
 	other.data.skills = ["helmet_head", "soldier_caste"]

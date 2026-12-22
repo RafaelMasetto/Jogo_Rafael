@@ -62,6 +62,7 @@ func take_turn(unit: BattleUnit) -> void:
 	await _help_out(unit)  # step 38a
 	await _brood_start(unit)  # step 38b
 	await _pack_start(unit)  # step 38c
+	await _web_start(unit)  # step 38d
 	if unit.buried:
 		return
 	if not unit.is_fleeing() and _should_war_cry(unit):
@@ -129,6 +130,79 @@ func _pack_start(unit: BattleUnit) -> void:
 			await battle.use_ability(unit, "call_the_hunt")
 	if battle.can_use_ability(unit, "dread_howl") and battle.howl_targets(unit).size() >= 2:
 		await battle.use_ability(unit, "dread_howl")
+
+
+## Step 38d, the spiders before they fight. A spitter with an enemy at its side scuttles off first; it spatters two or more
+## together, or one in good armor. A broodmother wraps whoever is caught beside her, then breeds, then silks the side most
+## enemies stand on.
+func _web_start(unit: BattleUnit) -> void:
+	if unit.is_fleeing() or Game.debug_plain_ai:
+		return
+	if battle.can_use_ability(unit, "scuttle_back") and _adjacent_enemies(unit, unit.cell) > 0:
+		var away := scuttle_pick(unit)
+		if away != Battle.NO_CELL:
+			await battle.use_ability(unit, "scuttle_back", null, away)
+	if battle.can_use_ability(unit, "acid_spatter"):
+		var at := spatter_pick(unit)
+		if at != Battle.NO_CELL:
+			await battle.use_ability(unit, "acid_spatter", null, at)
+	if battle.can_use_ability(unit, "cocoon"):
+		var caught := battle.ability_targets(unit, "cocoon")
+		caught.sort_custom(func(a, b): return a.data.hp > b.data.hp)  # the one who would last longest
+		await battle.use_ability(unit, "cocoon", caught[0])
+	if battle.can_use_ability(unit, "spawn") and _enemy_within(unit, 8):
+		await battle.use_ability(unit, "spawn")
+	if battle.can_use_ability(unit, "silk_the_ground"):
+		var front := silk_pick(unit)
+		if front != Battle.NO_CELL:
+			await battle.use_ability(unit, "silk_the_ground", null, front)
+
+
+## Step 38d: the tile farthest from its enemies a spitter can run to (nobody at its side there), still within its spit of one.
+func scuttle_pick(unit: BattleUnit) -> Vector2i:
+	var best := Battle.NO_CELL
+	var best_far := 0
+	for c in battle.mech.scuttle_cells(unit):
+		if _adjacent_enemies(unit, c) > 0:
+			continue
+		var near := 99
+		for e in battle.known_enemies(unit):
+			near = mini(near, BattleGrid.manhattan(e.cell, c))
+		if near <= unit.data.max_range() and near > best_far:
+			best_far = near
+			best = c
+	return best
+
+
+## Step 38d: where a spatter is worth its 6 AP: two enemies or more, or one whose armor is still whole or scuffed.
+func spatter_pick(unit: BattleUnit) -> Vector2i:
+	var best := Battle.NO_CELL
+	var best_worth := 1.9
+	for c in _area_centers(unit, battle.ability_targets(unit, "acid_spatter")):
+		var cells := battle.area_cells(c)
+		var worth := 0.0
+		for e in battle.known_enemies(unit):
+			if e.is_alive() and not e.data.is_object() and cells.has(e.cell):
+				worth += 1.0 + (1.0 if e.layer_condition(false) in [0, 1] and e.layer_whole(false) >= 60 else 0.0)
+		if worth > best_worth:
+			best_worth = worth
+			best = c
+	return best
+
+
+## Step 38d: the side of a broodmother with the most enemies on the three tiles across it that have no web yet; NO_CELL for none.
+func silk_pick(unit: BattleUnit) -> Vector2i:
+	var best := Battle.NO_CELL
+	var most := 0
+	for c in battle.pick_cells(unit, "silk_the_ground"):
+		var cells: Array = battle.mech.silk_cells(unit, c)
+		if cells.any(func(t): return battle.grid.ground.has(t)):
+			continue
+		var caught := battle.known_enemies(unit).filter(func(e): return cells.has(e.cell) and not e.netted and not e.data.is_object()).size()
+		if caught > most:
+			most = caught
+			best = c
+	return best
 
 
 ## Step 38c: the tile a wolf circles to before its bite, or NO_CELL: only with AP for one bite and no more (else a second bite is
@@ -324,6 +398,10 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
 	if id == "mark_for_the_brood":
 		return 0.0  # step 38b: _brood_start's
+	if id == "acid_spatter":
+		return 0.0  # step 38d: _web_start's
+	if id == "reel_in":  # step 38d: out of his line, toward its fangs
+		return 3.0 + 1.5 * battle.mates_beside(target).size()
 	if id == "call_them_out":  # step 18e: only to draw a melee enemy off one of its side in a worse state than itself
 		if target.called_by != null or target.is_fleeing() or target.data.weapon()["ranged"]:
 			return 0.0
@@ -379,6 +457,8 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"root", "hamstring", "grip":  # step 18b (step 29: the gold ants' grip): worth most against one who must walk to strike, little against an archer
 				if not target.rooted and not target.data.is_object():
 					score += chance * (1.0 if target.data.weapon()["ranged"] else ROOT_VALUE)
+			"cocoon":  # step 38d (mostly _web_start's)
+				score += chance * 18.0
 			"bone":  # step 38c: every turn from now on
 				if not target.bone_broken:
 					score += chance * GameData.BROKEN_BONE_AP * AP_DENIED_VALUE * 2.0

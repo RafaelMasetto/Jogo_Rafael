@@ -14,5 +14,6 @@ armor_prompts.md
 supply_icons_prompts.md
 goods_icons_prompts.md
 event_pictures_trade_prompts.md
+event_pictures_scenes_prompts.md
 weapons_prompts.md
 figures_12_elf_female.md

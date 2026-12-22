@@ -7,6 +7,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
+- **To paint: seventeen second scenes of fourteen events** (the owner, 2026-12-22: "if you feel an event needs more than one art, just write
+  the prompts, I'll paint it"): `art_source/gemini/event_pictures_scenes_prompts.md`, in the queue after the trade events' pictures (four
+  wait for one of those, which they attach). The game asks for each already and shows the event's first picture until it is in: once
+  painted, only `tools\cut_places.ps1 -Set events` and `--import` are left.
 - **Now: step 32, settlements' attachments, production and trade** (the owner's pick, 2026-12-22, as work that waits for no
   painting): **settled with the owner** (`docs/trade.md`: carts real on the map, warbands that burn and hold attachments, gear
   by the wares too, trade goods and valuables also as loot, the peoples' own attachments many and varied). **32a is done**
@@ -517,6 +521,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Events with more than one picture** (2026-12-22, no new save version). The owner asked for more art where an event needs it. All
+  sixty-four were read against their paintings; fourteen need more, seventeen pictures in all. Three open on another scene by their hidden state and showed
+  the wrong one (the widow's son and the widow's door when he is dead; the married member back in person under the picture of a
+  young stranger with a letter); fourteen are where a choice turns the scene over (the ditch's ambush and its real carter, the rescue at the
+  ford, the hanged man's grave, the empty cart's owner and its robbers, the ride with the Hunt, the sleeping polisher, the gully,
+  the tomb's pay and its officer sitting up, the wedding, the two smashed workshops, the shut town from inside).
+  - Code: `"pictures"` by state on an event, `"picture"` on an outcome, kept on the pages after it; `Events.picture()` falls back on
+    the event's first picture until the scene is painted.
+  - Tests: contracts (each scene named by its outcome or state, the fallback, a prompt for every one), world (the files' names).
 - **Whose armor fits whom** (2026-12-22, no new save version). The owner: undead armor only, of the enemies'. `GameData.fits_race`: the
   free peoples wear their own armor and the undead's (but the grave wrappings and cap); orcs' and goblins' chest pieces and helmets
   fit only them, and they wear nothing else. Weapons, shields, gloves and accessories stay for anyone. It mirrors step 23f's rule the

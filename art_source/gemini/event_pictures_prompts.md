@@ -4,6 +4,8 @@ A painted picture at the top of each event's window (`docs/events.md`, *Pictures
 Gemini by hand with these prompts (the rule in `CLAUDE.md`); Claude crops, shrinks and places them in the window.
 Until an event has its own, the window shows a stand-in (the main menu's backdrop).
 
+The second scenes of the events that need more than one picture are in `event_pictures_scenes_prompts.md` (batch 7).
+
 Batch 1: the twelve events already in the game (`docs/event_texts.md`, batch 1). The next batches come with their
 events (15c, 15d, 15e).
 

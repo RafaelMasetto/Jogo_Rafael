@@ -1296,8 +1296,8 @@ func show_event_result(result: Dictionary) -> void:
 
 
 func _event_head(ev: Dictionary) -> void:
-	# The event's own painted picture (15f), else the stand-in.
-	var painted := PlacePictures.strip(str(ev.get("id", "")), EVENT_PICTURE, PlacePictures.EVENT_DIR)
+	# The scene's own painted picture, else the event's (15f), else the stand-in.
+	var painted := PlacePictures.strip(Events.picture(ev), EVENT_PICTURE, PlacePictures.EVENT_DIR)
 	if painted != null:
 		_modal_box.add_child(painted)
 	else:

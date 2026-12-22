@@ -68,6 +68,9 @@ or just open `project.godot` in an installed Godot 4.7.
   archer by their Aim). Then a result page: what happened and a plain list of what changed (gold, reputation,
   Glory, mood, XP, an injury, time lost, a newcomer, a place marked on the map), and *Continue*, or *To arms!* when
   it turns into a fight on the spot. Some events have a second page of choices. The log keeps a line for each.
+  **Fourteen events have more than one picture** (2026-12-22): where the event opens on another scene (the widow's son found
+  dead) or a choice turns the scene over (the ambush at the ditch, the officer in the tomb sitting up), that scene shows its own
+  (`Events.picture()`; the event's first picture until it is painted).
   - **Choices from the company's people** (step 15c): some choices show only when a member has a background, trait
     or race that fits, and their button says who and why: *[Hunter] Ada knows wolves.*, *[Farsighted] Brokk watches
     the trees.*, in the member's form in Portuguese (*[Caçadora]*). That member is the one the choice is about: the
@@ -1994,7 +1997,8 @@ assets/ui/supply_icons/       step 30g: the supplies' painted icons (kinds, type
 assets/illustrations/         large pictures (the main menu backdrop)
 assets/illustrations/places/  the painted pictures of the places you enter, 1080x360 JPEG strips (painted in
                               Gemini, cut from art_source/gemini/places/ by tools/cut_places.ps1)
-assets/illustrations/events/  the events' painted pictures, the same strips, named after the event (cut from
+assets/illustrations/events/  the events' painted pictures, the same strips, named after the event, or the event and a
+                              scene of it (road_man_in_ditch_ambush; the event's first picture shows until painted; cut from
                               art_source/gemini/event_pictures/ by tools/cut_places.ps1 -Set events)
 assets/illustrations/givers/  the contract givers' portraits, 512x512 JPEG, one for each role and sex ("reeve_m.jpg";
                               painted in Gemini from art_source/gemini/contract_givers_prompts.md, cut from
@@ -2261,7 +2265,7 @@ tests/translation_test.tscn   automated test of the translations (every text tra
 tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
                               running out, a vanished warband, old saves), each kind of contract (escorts too), the contracts journal
                               and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)
-                              and the events (conditions, cooldowns, the clock, choices, pages, effects, saves, never a scar,
+                              and the events (conditions, cooldowns, the clock, choices, pages, effects, saves, never a scar, the second scenes' pictures,
                               21e's choice tooltips: who, and nothing of the odds, costs or gains),
                               batch 2's events about the company's people (desertion, leaving and coming back,
                               raises, traits, the stranger, sickness, once for each member, saves) and batch 3's

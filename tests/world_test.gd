@@ -1704,7 +1704,7 @@ func _test_place_pictures() -> void:
 			continue
 		event_pictures += 1
 		var id := file.get_basename()
-		_check(Events.EVENTS.has(id), "the event picture %s is named after an event" % file)
+		_check(Events.all_pictures().has(id), "the event picture %s is named after an event, or one of its scenes" % file)
 		var tex: Texture2D = load(PlacePictures.path(id, PlacePictures.EVENT_DIR)) if PlacePictures.path(id, PlacePictures.EVENT_DIR) != "" else null
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the event picture %s loads, a 3:1 strip" % file)

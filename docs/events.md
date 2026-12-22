@@ -111,6 +111,12 @@ A choice can leave a mark that a later event looks for (the owner's choice: simp
 
 ## Pictures
 
+**More than one where an event needs it** (the owner, 2026-12-22): when an event opens on another scene by its hidden state (the
+widow's son found dead) or a choice turns the scene over (the tomb's officer sits up), that scene has a picture of its own, named
+`<event>_<scene>`: `"pictures": {state: name}` on the event, `"picture": name` on the outcome (`scripts/data/events.gd`). It stays on
+the pages after it, and until it is painted the event's first picture shows. The first seventeen, for fourteen events, are in
+`art_source/gemini/event_pictures_scenes_prompts.md`. A new event is written with this in mind; most still need only one.
+
 **One painted picture per event** (the owner's choice), in the step 10 direction (`docs/world_art_prompts.md`),
 like the large illustrations of step 14b (320x180 shown at 4x). **Painted by the owner in Gemini, from prompts**
 (the owner's rule, in `CLAUDE.md`): Claude writes one prompt per event into

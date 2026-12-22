@@ -372,6 +372,34 @@ func _test_events() -> void:
 	_check(not r["next"] and r["fight"]["kits"].size() == 6 and r["fight"]["faction"] == "bandits", "bait: an ambush, six bandits")
 	Game.end_event()
 
+	# Second scenes: an outcome's own picture, a state's from the start, and the event's first one until it is painted.
+	Game.start_event("road_man_in_ditch")
+	_check(Game.event_now["picture"] == "" and Events.picture(Game.event_now) == "road_man_in_ditch", "an event opens on its own picture")
+	Game.event_now["state"] = "real"
+	Game.event_choose(0)
+	_check(Game.event_now["picture"] == "road_man_in_ditch_carter", "a choice that turns the scene over names its picture")
+	Game.event_choose(1)
+	_check(Game.event_now["picture"] == "road_man_in_ditch_carter", "kept on the page after")
+	Game.end_event()
+	var dice := RandomNumberGenerator.new()
+	var by_state := {}
+	for i in 40:
+		dice.seed = i
+		var son := Events.start("battle_widow_son", {}, dice)
+		by_state[son["state"]] = son["picture"]
+	_check(by_state == {"alive": "", "dead": "battle_widow_son_dead"}, "the widow's son: another picture when he is dead (%s)" % by_state)
+	_check(Events.picture({"id": "tavern_bully", "picture": "no_such_scene"}) == "tavern_bully"
+		and Events.picture({"id": "tavern_bully", "picture": "town_fair"}) == "town_fair",
+		"a scene not painted yet shows the event's first picture; a painted one its own")
+	var scenes := Events.all_pictures().filter(func(p): return not Events.EVENTS.has(p))
+	_check(scenes.size() == 17, "seventeen second scenes (%d)" % scenes.size())
+	var prompts := FileAccess.get_file_as_string("res://art_source/gemini/event_pictures_scenes_prompts.md")
+	_check(scenes.all(func(p): return prompts.contains("paint: art_source/gemini/event_pictures/%s.png" % p)),
+		"every one has its prompt in the paint queue")
+	for id in Events.EVENTS:
+		for state in Events.EVENTS[id].get("pictures", {}):
+			_check(Events.EVENTS[id]["texts"].has(state), "%s: the picture's state %s is one it can open on" % [id, state])
+
 	# Contests: the best archer goes up, and the chance follows their Aim.
 	Game.start_event("town_fair", {"town": town})
 	var best: Combatant = Game.company[0]

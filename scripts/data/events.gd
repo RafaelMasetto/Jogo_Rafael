@@ -19,6 +19,8 @@ extends RefCounted
 ## "pair:trait" when {name} or {name2} has it), "chance_from" (a stat of the choice's member, see _chance_from()),
 ## "chance_vs" (their stat against {recruit}'s), "if" (only in that hidden state), "text", "effects" (see apply()) and
 ## "page" (a second page: "choices").
+## Pictures: an event shows the one named after it. "pictures" ({state: name}) is another for a hidden state it opens on, and an
+## outcome's "picture" one for the scene it leads to, kept on the pages after it (see picture()).
 ## Worked-out amounts, filled in texts as {raise}, {bonus}, {fine} and {price} (see _amounts()).
 
 ## The clock: no event within MIN_GAP days of the last one; after that, the chance of one on the road or at camp
@@ -144,7 +146,7 @@ const EVENTS := {
 								"effects": [["time", 0.5], ["mood_all", 2]]},
 						]},
 					]}},
-				{"if": "real", "text": "{name2} watches the trees a long while. Nothing moves. Only a hurt man, then: a carter from {settlement}, robbed of his mule and his wages. When his wound is bound he looks at the company's weapons a long time.\n\"I can't go home with nothing,\" he says.",
+				{"if": "real", "picture": "road_man_in_ditch_carter", "text": "{name2} watches the trees a long while. Nothing moves. Only a hurt man, then: a carter from {settlement}, robbed of his mule and his wages. When his wound is bound he looks at the company's weapons a long time.\n\"I can't go home with nothing,\" he says.",
 					"effects": [], "page": {"choices": [
 						{"text": "Take him on.", "outcomes": [
 							{"text": "He limps along beside the wagon, and by evening he is telling the cook how to do his job.",
@@ -157,7 +159,7 @@ const EVENTS := {
 					]}},
 			]},
 			{"text": "Go and help him.", "outcomes": [
-				{"if": "real", "text": "He is a carter from {settlement}, robbed of his mule and his wages. When his wound is bound he looks at the company's weapons a long time.\n\"I can't go home with nothing,\" he says.",
+				{"if": "real", "picture": "road_man_in_ditch_carter", "text": "He is a carter from {settlement}, robbed of his mule and his wages. When his wound is bound he looks at the company's weapons a long time.\n\"I can't go home with nothing,\" he says.",
 					"effects": [], "page": {"choices": [
 						{"text": "Take him on.", "outcomes": [
 							{"text": "He limps along beside the wagon, and by evening he is telling the cook how to do his job.",
@@ -168,7 +170,7 @@ const EVENTS := {
 								"effects": [["rep", 4], ["mood_all", 2]]},
 						]},
 					]}},
-				{"if": "bait", "text": "Arrows hiss out of the trees. The \"wounded\" man rolls aside with a knife in his hand.",
+				{"if": "bait", "picture": "road_man_in_ditch_ambush", "text": "Arrows hiss out of the trees. The \"wounded\" man rolls aside with a knife in his hand.",
 					"effects": [["fight", ["raider", "raider", "raider", "raider", "raider_archer", "raider_archer"], "bandits"]]},
 			]},
 			{"text": "Ride on.", "outcomes": [
@@ -457,13 +459,13 @@ const EVENTS := {
 		"text": "It turns out {name} has been finding reasons to come back to {settlement} for a while now. Today {name} comes to you with a face scrubbed clean and says it straight: there is someone here. They want to marry. {name} wants to stay.",
 		"choices": [
 			{"text": "Give them your blessing.", "outcomes": [
-				{"text": "Half the village comes to the wedding. The company drinks to {name}'s health, and marches on one blade short.",
+				{"picture": "town_sweetheart_wedding", "text": "Half the village comes to the wedding. The company drinks to {name}'s health, and marches on one blade short.",
 					"effects": [["leave", 30, 45, "married", 70], ["mood_all", 3], ["rep", 5]]},
 			]},
 			{"text": "Pay for a wedding feast (40 gold), and ask {name} to stay on.", "cost": 40, "outcomes": [
-				{"chance": 50, "text": "The feast goes on till dawn. In the morning {name} shoulders a pack after all: \"They'll wait for me. I'll come back to them between contracts.\"",
+				{"chance": 50, "picture": "town_sweetheart_wedding", "text": "The feast goes on till dawn. In the morning {name} shoulders a pack after all: \"They'll wait for me. I'll come back to them between contracts.\"",
 					"effects": [["gold", -40], ["mood_all", 6], ["mood", 25], ["rep", 6]]},
-				{"chance": 50, "text": "The feast is a good one. In the morning {name} is not at the gate.",
+				{"chance": 50, "picture": "town_sweetheart_wedding", "text": "The feast is a good one. In the morning {name} is not at the gate.",
 					"effects": [["gold", -40], ["mood_all", 6], ["leave", 30, 45, "married", 70], ["rep", 8]]},
 			]},
 			{"text": "Refuse: the company needs {name}.", "outcomes": [
@@ -471,9 +473,9 @@ const EVENTS := {
 					"effects": [["mood", -25]]},
 			]},
 			{"text": "{name2} weds them at the village shrine.", "needs": {"background": ["monk"]}, "distinct": true, "outcomes": [
-				{"chance": 65, "text": "{name2} says the old words, and asks for nothing. After, {name} takes {name2} aside: \"I'll come back to them between contracts. Tell the captain.\"",
+				{"chance": 65, "picture": "town_sweetheart_wedding", "text": "{name2} says the old words, and asks for nothing. After, {name} takes {name2} aside: \"I'll come back to them between contracts. Tell the captain.\"",
 					"effects": [["mood", 25], ["mood", 4, "name2"], ["mood_all", 4]]},
-				{"chance": 35, "text": "{name2} says the old words, and asks for nothing. In the morning {name} is not at the gate.",
+				{"chance": 35, "picture": "town_sweetheart_wedding", "text": "{name2} says the old words, and asks for nothing. In the morning {name} is not at the gate.",
 					"effects": [["leave", 30, 45, "married", 70], ["mood_all", 3], ["rep", 5]]},
 			]},
 		],
@@ -640,6 +642,7 @@ const EVENTS := {
 		"recruit": "kin",
 		"title": "Word from {settlement}",
 		"text": "{name} turns up at the fire with the same pack and a new scar on the knuckles. \"Don't ask,\" {name} says. \"Is there stew?\"",
+		"pictures": {"back": "return_married_back"},
 		"texts": {
 			"back": "{name} turns up at the fire with the same pack and a new scar on the knuckles. \"Don't ask,\" {name} says. \"Is there stew?\"",
 			"kin": "A young {r:man|woman} with {name}'s chin and {name}'s way of standing walks into camp with a letter. {name} is staying in {settlement} for good: there is a child coming. \"And I'm {recruit},\" says the stranger. \"{name} says you'd take me in {name}'s place. I've done this work before.\"",
@@ -810,6 +813,7 @@ const EVENTS := {
 		"recruit": ["reaver"], "recruit_level": [1, 1], "recruit_name": "Ansel", "recruit_sex": "male",
 		"title": "Red hair",
 		"text": "Among the bandits on their knees there is a boy with red hair and a scar through his eyebrow. When he sees the little horse, his face comes apart.",
+		"pictures": {"dead": "battle_widow_son_dead"},
 		"texts": {
 			"alive": "Among the bandits on their knees there is a boy with red hair and a scar through his eyebrow. When he sees the little horse, his face comes apart.",
 			"dead": "Among the dead there is a boy with red hair and a scar through his eyebrow. He looks younger than sixteen.",
@@ -838,6 +842,7 @@ const EVENTS := {
 		"states_flag": {"widow_alive": "alive", "widow_dead": "dead"},
 		"title": "The widow's door",
 		"text": "She sees him from the door and does not run, as if running might wake her. Then she runs.",
+		"pictures": {"dead": "town_widow_return_dead"},
 		"texts": {
 			"alive": "She sees him from the door and does not run, as if running might wake her. Then she runs.",
 			"dead": "She sees the company's faces from the door, and the ring in your hand, and sits down on the step.",
@@ -989,7 +994,7 @@ const EVENTS := {
 				{"text": "It flies off, laughing, and the company walks on faster than before.", "effects": [["mood_all", -1]]},
 			]},
 			{"text": "{name2} cuts the man down and buries him.", "needs": {"background": ["barrow_warden"]}, "outcomes": [
-				{"text": "{name2} digs quickly and well. When it is done the crow drops to the fresh earth, says \"Thank you,\" and tells {name2} where the hanged man's friends are camped.",
+				{"picture": "road_gallows_crow_grave", "text": "{name2} digs quickly and well. When it is done the crow drops to the fresh earth, says \"Thank you,\" and tells {name2} where the hanged man's friends are camped.",
 					"effects": [["time", 0.2], ["reveal_lair"], ["mood", 4, "name2"]]},
 			]},
 		],
@@ -1000,17 +1005,17 @@ const EVENTS := {
 		"text": "At the ford there is music: a fiddle, somewhere in the mist on the water, the sweetest tune anyone has ever heard. {name} stops, smiles, and walks into the river. The water is at {name}'s knees, then at {name}'s waist. In the mist, something pale sits on a rock and plays.",
 		"choices": [
 			{"text": "Run in after {name}.", "outcomes": [
-				{"chance": 70, "text": "The current is cold and strong, but the hands that grab {name} are stronger. The music stops all at once.",
+				{"chance": 70, "picture": "road_nokk_rescue", "text": "The current is cold and strong, but the hands that grab {name} are stronger. The music stops all at once.",
 					"effects": [["hurt", 0.33], ["mood_all", 2]]},
-				{"chance": 30, "text": "{name} fights them, half drowned, all the way to the bank.", "effects": [["injury", "concussion"], ["mood_all", -2]]},
+				{"chance": 30, "picture": "road_nokk_rescue", "text": "{name} fights them, half drowned, all the way to the bank.", "effects": [["injury", "concussion"], ["mood_all", -2]]},
 			]},
 			{"text": "Shout. Throw something. Make noise.", "outcomes": [
 				{"chance": 50, "text": "The tune breaks. {name} stands in the river, blinking, and wades back alone.", "effects": [["mood", -4]]},
-				{"chance": 50, "text": "The music only gets louder, and the others have to go in after {name} after all.",
+				{"chance": 50, "picture": "road_nokk_rescue", "text": "The music only gets louder, and the others have to go in after {name} after all.",
 					"effects": [["injury", "concussion"], ["mood_all", -2]]},
 			]},
 			{"text": "{name2} holds on to {name}.", "needs": {"trait": ["steady"]}, "distinct": true, "outcomes": [
-				{"text": "{name2} wades in, takes {name} by the belt, and does not let go, whatever the music says. Afterwards {name} cannot remember the tune, and does not want to.",
+				{"picture": "road_nokk_rescue", "text": "{name2} wades in, takes {name} by the belt, and does not let go, whatever the music says. Afterwards {name} cannot remember the tune, and does not want to.",
 					"effects": [["trait", "brave"], ["mood", 5, "name2"]]},
 			]},
 		],
@@ -1073,7 +1078,7 @@ const EVENTS := {
 				{"text": "The Hunt passes. In the morning there are hoofprints burnt into the grass all round the camp.", "effects": [["mood_all", -4], ["mood", -6]]},
 			]},
 			{"text": "Let {name} answer it.", "outcomes": [
-				{"text": "{name} raises a hand, and a riderless black horse comes down out of the sky. {name} gets on, and is gone.",
+				{"picture": "camp_wild_hunt_rider", "text": "{name} raises a hand, and a riderless black horse comes down out of the sky. {name} gets on, and is gone.",
 					"effects": [["mood_others", -6], ["leave", 10, 30, "hunt", 50]]},
 			]},
 			{"text": "Everyone: watch, and keep still.", "outcomes": [
@@ -1132,14 +1137,14 @@ const EVENTS := {
 				{"text": "Three days later the chalk is washed off and the gates open.", "effects": [["time", 3]]},
 			]},
 			{"text": "Bribe the guard (30 gold).", "cost": 30, "outcomes": [
-				{"chance": 70, "text": "A side door opens. Inside, the streets are empty.", "effects": [["gold", -30]]},
-				{"chance": 30, "text": "The door opens, and the sickness comes out with the company.", "effects": [["gold", -30], ["hurt_some", 0.33, 1, 3]]},
+				{"chance": 70, "picture": "town_plague_gates_inside", "text": "A side door opens. Inside, the streets are empty.", "effects": [["gold", -30]]},
+				{"chance": 30, "picture": "town_plague_gates_inside", "text": "The door opens, and the sickness comes out with the company.", "effects": [["gold", -30], ["hurt_some", 0.33, 1, 3]]},
 			]},
 			{"text": "Go on to the next settlement.", "outcomes": [
 				{"text": "The company turns its back on the smoke.", "effects": [["skip_town"]]},
 			]},
 			{"text": "{name2} knows a way over the wall.", "needs": {"background": ["thief"]}, "outcomes": [
-				{"text": "{name2} finds the drain, the loose stones and the sleeping sentry, in that order.", "effects": [["rep", -3], ["mood", 3, "name2"]]},
+				{"picture": "town_plague_gates_inside", "text": "{name2} finds the drain, the loose stones and the sleeping sentry, in that order.", "effects": [["rep", -3], ["mood", 3, "name2"]]},
 			]},
 		],
 	},
@@ -1186,7 +1191,7 @@ const EVENTS := {
 		"choices": [
 			{"text": "Let him lead.", "outcomes": [
 				{"if": "true", "text": "He leads the company to a hill above their camp, and then he runs, as promised.", "effects": [["reveal_lair", "faction"]]},
-				{"if": "trap", "text": "He leads the company into a gully, and the gully is full of his friends.", "effects": [["fight_faction", {
+				{"if": "trap", "picture": "battle_captive_guide_gully", "text": "He leads the company into a gully, and the gully is full of his friends.", "effects": [["fight_faction", {
 					"bandits": ["raider", "raider", "raider", "raider_archer", "raider_archer"],
 					"orcs": ["orc_warrior", "orc_warrior", "orc_shield_tusk", "orc_spear_hurler"],
 					"goblins": ["goblin_skirmisher", "goblin_skirmisher", "goblin_skirmisher", "goblin_archer", "goblin_archer"]}]]},
@@ -1261,14 +1266,14 @@ const EVENTS := {
 		"text": "The fighting has cracked open a door in the hillside: stone, carved with the letters of the old empire, and behind it stairs going down into the dark. The air that comes up smells of dust and bronze.",
 		"choices": [
 			{"text": "Go down with torches.", "outcomes": [
-				{"if": "treasure", "text": "A legionary officer on a stone bed, and around him his pay, never spent.", "effects": [["gold", 120], ["item", "silver_ring"]]},
-				{"if": "legion", "text": "The officer sits up. So do the forty men around him.", "effects": [["fight", ["skeleton", "skeleton", "skeleton", "skeleton", "skeleton"], "undead"]]},
+				{"if": "treasure", "picture": "battle_legion_tomb_pay", "text": "A legionary officer on a stone bed, and around him his pay, never spent.", "effects": [["gold", 120], ["item", "silver_ring"]]},
+				{"if": "legion", "picture": "battle_legion_tomb_wakes", "text": "The officer sits up. So do the forty men around him.", "effects": [["fight", ["skeleton", "skeleton", "skeleton", "skeleton", "skeleton"], "undead"]]},
 			]},
 			{"text": "Seal it again.", "outcomes": [
 				{"text": "The company rolls stones against the door. Somewhere below, something knocks, once.", "effects": [["mood_all", -1]]},
 			]},
 			{"text": "{name2} goes down alone, and quietly.", "needs": {"background": ["barrow_warden"]}, "outcomes": [
-				{"text": "{name2} knows how to take from the dead without waking them.", "effects": [["gold", 120], ["item", "silver_ring"], ["mood", 4, "name2"]]},
+				{"picture": "battle_legion_tomb_pay", "text": "{name2} knows how to take from the dead without waking them.", "effects": [["gold", 120], ["item", "silver_ring"], ["mood", 4, "name2"]]},
 			]},
 		],
 	},
@@ -1449,7 +1454,7 @@ const EVENTS := {
 			]},
 			{"text": "Take both purses, and sit down exactly halfway.", "outcomes": [
 				{"chance": 55, "text": "Each sees swords near his rival's door and keeps his boys at home. In the morning both thank you, separately, and warmly. The company laughs about it for a week.", "effects": [["gold", 85], ["mood_all", 3]]},
-				{"chance": 45, "text": "At midnight both workshops are smashed at once. At a quarter past, two master weavers come round the same corner, looking for you, and for the first time in years they are in agreement.", "effects": [["rep", -9], ["mood_all", -1]]},
+				{"chance": 45, "picture": "town_two_guilds_smashed", "text": "At midnight both workshops are smashed at once. At a quarter past, two master weavers come round the same corner, looking for you, and for the first time in years they are in agreement.", "effects": [["rep", -9], ["mood_all", -1]]},
 			]},
 			{"text": "{name2} gets them drunk in the same room.", "needs": {"background": ["mummer", "fair_champion"], "trait": ["drinker"]}, "cost": 5, "outcomes": [
 				{"text": "By the third jug they have discovered that they both hate the garrison. By the fifth they have cut the contract down the middle. {name2} is carried to bed on a bolt of blue cloth, which the company is told to keep.", "effects": [["gold", -5], ["goods", "dyed_cloth", 1], ["goods", "fine_linen", 1], ["rep", 8], ["mood", 5, "name2"]]},
@@ -1486,11 +1491,11 @@ const EVENTS := {
 				{"text": "The horse was right about the road. People run out when they see it, and stop running when they see the box. A woman takes the hat and goes back inside. The merchant's partner counts the load twice, and pays what honesty is worth.", "effects": [["gold", 40], ["rep", 10], ["time", 0.3]]},
 			]},
 			{"text": "Follow the blood back up the road.", "outcomes": [
-				{"chance": 50, "text": "Half a league back, the hat's owner is sitting in a ditch, holding his own arm together and swearing without stopping for breath. He had thrown himself off when they came, and rolled. He insists the company take a block of his salt.", "effects": [["gold", 30], ["goods", "salt", 1], ["rep", 8], ["time", 0.3]]},
-				{"chance": 50, "text": "Half a league back, some men are dividing a purse beside something under a cloak. They look up. Nobody bothers to say anything.", "effects": [["rep", 6], ["fight", ["raider", "raider", "raider_archer"], "bandits"]]},
+				{"chance": 50, "picture": "road_empty_cart_alive", "text": "Half a league back, the hat's owner is sitting in a ditch, holding his own arm together and swearing without stopping for breath. He had thrown himself off when they came, and rolled. He insists the company take a block of his salt.", "effects": [["gold", 30], ["goods", "salt", 1], ["rep", 8], ["time", 0.3]]},
+				{"chance": 50, "picture": "road_empty_cart_robbers", "text": "Half a league back, some men are dividing a purse beside something under a cloak. They look up. Nobody bothers to say anything.", "effects": [["rep", 6], ["fight", ["raider", "raider", "raider_archer"], "bandits"]]},
 			]},
 			{"text": "{name2} reads the road.", "needs": {"background": ["hunter", "trapper", "drover"]}, "outcomes": [
-				{"text": "{name2} walks back a little way, bent double, touching nothing. \"Four of them. One limps. They went that way, and they are not hurrying.\" The merchant is found under a hedge, alive, and pays for it.", "effects": [["reveal_party"], ["gold", 30], ["rep", 8], ["xp", 20, "name2"], ["time", 0.2]]},
+				{"picture": "road_empty_cart_alive", "text": "{name2} walks back a little way, bent double, touching nothing. \"Four of them. One limps. They went that way, and they are not hurrying.\" The merchant is found under a hedge, alive, and pays for it.", "effects": [["reveal_party"], ["gold", 30], ["rep", 8], ["xp", 20, "name2"], ["time", 0.2]]},
 			]},
 			{"text": "See what is under the canvas.", "outcomes": [
 				{"text": "Salt, and tin, and a child's wooden horse wrapped in a shirt. The company takes the salt and the tin. The horse goes on down the road alone, pulling its hat.", "effects": [["goods", "salt", 1], ["goods", "tin", 1], ["rep", -12], ["mood_all", -2]]},
@@ -1507,13 +1512,13 @@ const EVENTS := {
 			]},
 			{"text": "Tie them up again, tighter.", "outcomes": [
 				{"chance": 55, "text": "Nothing more happens. Everybody lies awake to make sure of it.", "effects": [["mood_all", -3]]},
-				{"chance": 45, "text": "The next morning {name} is found sitting by the embers, asleep, with raw red fingers and a rag, still polishing.", "effects": [["mood", -10], ["mood_all", -3], ["hurt", 0.15]]},
+				{"chance": 45, "picture": "camp_grave_goods_polisher", "text": "The next morning {name} is found sitting by the embers, asleep, with raw red fingers and a rag, still polishing.", "effects": [["mood", -10], ["mood_all", -3], ["hurt", 0.15]]},
 			]},
 			{"text": "{name2} knows how such things are quieted.", "needs": {"background": ["barrow_warden", "monk"], "trait": ["superstitious", "pious"]}, "outcomes": [
 				{"text": "Salt in a ring, an iron nail through the sacking, and a few low words that {name2} will not repeat afterwards. The things stay where they are put. Mostly.", "effects": [["mood", 4, "name2"], ["mood_all", 1], ["xp", 15, "name2"]]},
 			]},
 			{"text": "Sit up tonight and see who does it.", "outcomes": [
-				{"chance": 60, "text": "It is {name}, eyes shut, humming, buffing away with a sleeve. Woken, {name} is furious with everyone. The laughing goes on until sunrise, rather higher than usual.", "effects": [["mood", -3], ["mood_all", 3]]},
+				{"chance": 60, "picture": "camp_grave_goods_polisher", "text": "It is {name}, eyes shut, humming, buffing away with a sleeve. Woken, {name} is furious with everyone. The laughing goes on until sunrise, rather higher than usual.", "effects": [["mood", -3], ["mood_all", 3]]},
 				{"chance": 40, "text": "Towards the third hour every ember goes out at once. When somebody gets a flame lit, the row is there, polished, and one thing longer than it was.", "effects": [["goods", "old_coins", 1], ["mood_all", -5]]},
 			]},
 		],
@@ -1771,7 +1776,7 @@ static func start(id: String, ctx: Dictionary, rng: RandomNumberGenerator) -> Di
 	var ev := {
 		"id": id, "name": who.display_name, "town_id": town.id if town != null else -1, "state": state,
 		"choices": [], "text": text, "ctx": {"faction": ctx.get("faction", ""), "loot": ctx.get("loot", 0)},
-		"days": away_days,
+		"days": away_days, "picture": str(e.get("pictures", {}).get(state, "")),
 	}
 	if not ctx.get("fallen", []).is_empty():
 		ev["fallen"] = str(ctx["fallen"][0])
@@ -2038,6 +2043,33 @@ static func title(ev: Dictionary) -> String:
 	return fill(Loc.t(str(EVENTS[ev["id"]]["title"])), ev)
 
 
+## The picture the event shows now (a name in PlacePictures.EVENT_DIR): its scene's own once that is painted, else the
+## event's first one.
+static func picture(ev: Dictionary) -> String:
+	var scene := str(ev.get("picture", ""))
+	if scene != "" and PlacePictures.path(scene, PlacePictures.EVENT_DIR) != "":
+		return scene
+	return str(ev.get("id", ""))
+
+
+## Every picture the events can show: one named after each event, and its other scenes' (for the pictures' test).
+static func all_pictures() -> Array:
+	var out: Array = EVENTS.keys()
+	for id in EVENTS:
+		out.append_array(EVENTS[id].get("pictures", {}).values())
+		_scene_pictures(EVENTS[id]["choices"], out)
+	return out
+
+
+static func _scene_pictures(choices: Array, out: Array) -> void:
+	for c in choices:
+		for o in c["outcomes"]:
+			if o.has("picture") and not out.has(o["picture"]):
+				out.append(o["picture"])
+			if o.has("page"):
+				_scene_pictures(o["page"]["choices"], out)
+
+
 ## The page's text, in the language played, with the names filled in.
 static func page_text(ev: Dictionary) -> String:
 	var text := fill(Loc.t(str(ev["text"])), ev)
@@ -2104,6 +2136,8 @@ static func choose(ev: Dictionary, index: int, rng: RandomNumberGenerator) -> Di
 	ev["_as"] = str(choice.get("_who", "name"))  # whose traits and stats the outcome's chances read
 	var outcome := _roll_outcome(choice["outcomes"], ev, rng)
 	result["text"] = fill(Loc.t(str(outcome.get("text", ""))), ev)
+	if outcome.has("picture"):
+		ev["picture"] = str(outcome["picture"])
 	for effect in outcome.get("effects", []):
 		apply(effect, ev, result, rng)
 	if outcome.has("page"):

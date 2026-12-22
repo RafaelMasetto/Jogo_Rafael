@@ -1,7 +1,7 @@
 # Playing together: local and online co-op (step 40)
 
-The owner (2026-12-22): "Can we make it coop? Online and local coop". **A draft: nothing is in the game yet.** Seven questions for the
-owner are at the end, each with a suggested answer.
+The owner (2026-12-22): "Can we make it coop? Online and local coop". **Settled with the owner**
+(2026-12-22: every suggested answer accepted, at the end). Nothing is in the game yet; **40a comes after step 36**.
 
 ## In short
 
@@ -135,10 +135,11 @@ a player leaving in the middle. Two games on one PC talk to each other in a scri
 **What it costs from then on**: every new battle action must play the same everywhere. No dice but the battle's, nothing that depends on
 frames or on what is drawn. The test above is what catches it.
 
-## The parts (a draft)
+## The parts
 
 - **40a. Local co-op**: whose fighter is whose, the colours, the name at each turn, the Company screen, the save. **Small**, and already a game for two.
-- **40b. The gamepad**, in battle. **Medium.** Waits for nobody and nobody waits for it.
+- **40b. The gamepad**, in battle. **Medium.** **Set aside** until the owner wants to play on a sofa; nothing else waits for it.
+- **After 40a the owner decides** whether to go on, having played it with a friend.
 - **40c. The orders**: one function for them all, the fog off the frames, the fingerprint, the recorded battle, the same battle on the owner's two PCs.
   Nothing to see in the game. **Medium.** It decides whether 40d works.
 - **40d. An online battle**: joining by address, the captain's campaign, the others there in its battles and on a waiting screen in between. **Medium.**
@@ -152,7 +153,7 @@ After each part the owner plays with somebody before the next begins. **Stopping
 
 **Painting: none.** The colours and marks are drawn in code.
 
-## Questions for the owner
+## Questions for the owner (answered 2026-12-22: all as suggested)
 
 1. **How many players?** *Suggested: two, with the code ready for four.* A company starts with four people and holds ten: with four players each
    would begin with one, and watch most of the battle.

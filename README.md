@@ -151,6 +151,11 @@ or just open `project.godot` in an installed Godot 4.7.
     and Glory, sell some, or a Farmer, Shepherd or Monk teaches acorn bread). Older ones pay in supplies too: the
     stag (15 fresh meat), the scavengers' bread, the widow's village; bad meat needs salt pork, and throwing it out
     loses it; the stranger at the fire takes the last bread.
+  - **The seven about trade** (batch 6, step 32f-2): three jars of wine cheap before the gates close (from an honest man in a hurry, or
+    out of somebody's cellar), a village's grain hidden from its lord, two weavers and one contract, a dragonfly in amber (or in
+    resin), a merchant's cart come home with nobody on it; and two about what the company carries: **grave goods** that will not lie
+    still in the pack, and **stolen silver** that an old man knows. They give and take trade goods and valuables (the "goods" and
+    "lose_goods" effects, the "goods" and "house" conditions); their pictures are to paint.
 - **Seasons** (step 31, `Seasons`, `docs/seasons.md`): a year of four seasons of **60 days**, from early spring on day 1
   (summer on day 61, autumn on 121, **winter on 181**, spring again on 241), each in thirds (early, middle, late). The top
   bar reads "Day 12 · Spring, 06:00"; its tooltip names the part of the season, the year, the days to the next season and

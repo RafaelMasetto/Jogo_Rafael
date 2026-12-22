@@ -17176,10 +17176,10 @@ msgid "When you were last here, day %d: %s"
 msgstr "Em sua última visita, no dia %d: %s"
 
 msgid "Wares"
-msgstr "Mercadorias"
+msgstr "Produtos"
 
 msgid "Wares: what a settlement lives on (grain, meat, fish, herbs, cloth, hides, timber, iron). What stands around it makes one or a few of them; the merchants' carts bring some of the rest. What it has plenty of is cheap in its market; what it is short of is dear, and what it has none of is not for sale."
-msgstr "Mercadorias: do que um povoado vive (grãos, carne, peixe, ervas, tecido, peles, madeira, ferro). O que há ao redor dele produz uma ou algumas; as carroças dos mercadores trazem parte do resto. O que ele tem com fartura é barato em seu mercado; o que tem pouco é caro, e o que não tem não está à venda."
+msgstr "Produtos: do que um povoado vive (grãos, carne, peixe, ervas, tecido, peles, madeira, ferro). O que há ao redor dele produz uma ou algumas; as carroças dos mercadores trazem parte do resto. O que ele tem com fartura é barato em seu mercado; o que tem pouco é caro, e o que não tem não está à venda."
 
 # ---- The catalogue (Attachments)
 
@@ -18285,3 +18285,251 @@ msgstr "Mercadorias e objetos de valor: coisas que a companhia leva só para ven
 
 msgid "weight %s each"
 msgstr "peso %s cada"
+
+# ---- Batch 6 of the events: trade (step 32f-2)
+
+msgid "Before the gates close"
+msgstr "Antes que os portões fechem"
+
+msgid "A merchant stands in the square of {settlement} beside three great wine jars, turning his hat in his hands. The sun is going down.\n\"I must be out of the gates before they close,\" he says, not quite looking at you, \"and I cannot take these with me. Three jars of the black southern. Eighty gold for the lot. It is worth twice that, and you know it.\""
+msgstr "Um mercador está na praça de {settlement} ao lado de três grandes jarros de vinho, girando o chapéu nas mãos. O sol está se pondo.\n— Preciso passar pelos portões antes que fechem — diz ele, sem olhar bem para você —, e não posso levar isto comigo. Três jarros do negro do sul. Oitenta de ouro por tudo. Vale o dobro, e você sabe."
+
+msgid "Buy the three jars (80 gold)."
+msgstr "Comprar os três jarros (80 de ouro)."
+
+msgid "He is gone before the last jar is roped down, running, his hat left lying on the stones. The wine is exactly what he said it was."
+msgstr "Ele some antes que o último jarro seja amarrado, correndo, o chapéu esquecido nas pedras. O vinho é exatamente o que ele disse que era."
+
+msgid "He is gone before the last jar is roped down. A quarter of an hour later the watch comes round the corner, asking about a cellar broken into. They can prove nothing, and they look at the company for a long time."
+msgstr "Ele some antes que o último jarro seja amarrado. Um quarto de hora depois a guarda dobra a esquina, perguntando por uma adega arrombada. Não conseguem provar nada, e olham para a companhia por um bom tempo."
+
+msgid "{name2} asks him who is coming after him."
+msgstr "{name2} pergunta quem vem atrás dele."
+
+msgid "\"My wife's brothers,\" the merchant admits. \"All five.\" {name2} laughs so hard, and so loudly, that the price comes down by thirty just to make it stop."
+msgstr "— Os irmãos da minha mulher — admite o mercador. — Os cinco. {name2} ri tanto, e tão alto, que o preço cai trinta só para aquilo parar."
+
+msgid "The merchant looks at {name2}, recognises a colleague, and simply runs. The jars stay. {name2} has a fair idea whose cellar they came from, and their owner is very glad to have them back."
+msgstr "O mercador olha para {name2}, reconhece alguém do ramo, e simplesmente corre. Os jarros ficam. {name2} tem uma boa ideia de que adega eles vieram, e o dono fica muito contente em tê-los de volta."
+
+msgid "Ask the watch to have a look at the jars first."
+msgstr "Pedir à guarda que dê uma olhada nos jarros antes."
+
+msgid "The watch has no quarrel with him, but by the time they have said so the gates are shut. He sits down on his jars and tells you, at some length, what he thinks of careful people."
+msgstr "A guarda não tem nada contra ele, mas quando termina de dizer isso os portões já fecharam. Ele se senta nos jarros e conta, com vagar, o que acha de gente cuidadosa."
+
+msgid "The watch knows those jars. They were in the steward's cellar this morning. There is a reward, and a merchant with no hat being walked to the lock-up."
+msgstr "A guarda conhece aqueles jarros. De manhã estavam na adega do intendente. Há uma recompensa, e um mercador sem chapéu a caminho da cela."
+
+msgid "Wish him luck."
+msgstr "Desejar-lhe sorte."
+
+msgid "He looks at the sun, and at the jars, and starts to roll the first of them towards the gate with his foot."
+msgstr "Ele olha para o sol, e para os jarros, e começa a rolar o primeiro deles com o pé em direção ao portão."
+
+msgid "Under the chapel floor"
+msgstr "Sob o chão da capela"
+
+msgid "{name} leans on the wrong board in the chapel of {settlement}, and it tips. Underneath, sack upon sack of grain, dry and sweet-smelling, reaches back into the dark. When you look up, the whole village is standing in the door. The reeve is holding a hayfork, badly.\n\"The lord's men took their share,\" she says. \"Then they came back and took the next one. We told them that was all there was.\""
+msgstr "{name} se apoia na tábua errada na capela de {settlement}, e ela vira. Embaixo, saco sobre saco de grãos, secos e cheirosos, some na escuridão. Quando você ergue os olhos, a aldeia inteira está parada na porta. A administradora segura um forcado, sem jeito.\n— Os homens do senhor levaram a parte deles — diz ela. — Depois voltaram e levaram a seguinte. Dissemos que era só o que havia."
+
+msgid "Put the board back. You saw nothing."
+msgstr "Pôr a tábua de volta. Vocês não viram nada."
+
+msgid "The hayfork comes down, slowly. That evening there is bread and cheese on the company's table that nobody remembers ordering, and nobody will take money for it."
+msgstr "O forcado desce, devagar. Naquela noite há na mesa da companhia pão e queijo que ninguém lembra de ter pedido, e ninguém aceita dinheiro por eles."
+
+msgid "Point out that silence is worth a sack."
+msgstr "Observar que o silêncio vale um saco."
+
+msgid "The reeve hands up a sack without a word. It is the quietest bargain the company has ever made, and none of you can find anything to say about it on the road."
+msgstr "A administradora entrega um saco sem uma palavra. É o acordo mais silencioso que a companhia já fez, e na estrada nenhum de vocês acha o que dizer sobre ele."
+
+msgid "Tell the lord's steward."
+msgstr "Contar ao intendente do senhor."
+
+msgid "The steward pays promptly, and sends carts. You are gone before they come, but not before the children have learned what the company looks like."
+msgstr "O intendente paga na hora, e manda carroças. Vocês vão embora antes que elas cheguem, mas não antes que as crianças aprendam a cara da companhia."
+
+msgid "{name2} shows them a better place."
+msgstr "{name2} mostra a eles um lugar melhor."
+
+msgid "\"The chapel is the first place anyone looks,\" says {name2}, and leads the reeve to a dry well, a false bottom and a layer of clay. By morning the chapel floor is only a floor. The reeve kisses {name2} on both cheeks."
+msgstr "— A capela é o primeiro lugar onde todos olham — diz {name2}, e leva a administradora até um poço seco, um fundo falso e uma camada de barro. De manhã o chão da capela é só um chão. A administradora beija {name2} nas duas faces."
+
+msgid "One contract, two weavers"
+msgstr "Um contrato, dois tecelões"
+
+msgid "Two master weavers of {settlement} are bidding for one contract, new cloaks for the whole garrison, and tonight somebody is going to break somebody's looms. Both have had the same idea about what to do. They meet in front of your table, each with a purse, each pretending not to see the other.\n\"One night's watch at my door,\" says the tall one.\n\"At mine,\" says the wide one. \"And for more.\""
+msgstr "Dois mestres tecelões de {settlement} disputam um só contrato, capas novas para toda a guarnição, e hoje à noite alguém vai quebrar os teares de alguém. Os dois tiveram a mesma ideia do que fazer. Encontram-se diante da sua mesa, cada um com uma bolsa, cada um fingindo não ver o outro.\n— Uma noite de guarda na minha porta — diz o alto.\n— Na minha — diz o largo. — E por mais."
+
+msgid "Stand at the tall one's door."
+msgstr "Ficar na porta do alto."
+
+msgid "Nobody comes. At dawn the tall one, who has not slept either, pays you in coin and in crimson."
+msgstr "Ninguém aparece. Ao amanhecer o alto, que também não dormiu, paga em moeda e em carmesim."
+
+msgid "They come with mallets, six of them, apprentices mostly. It is short and noisy. {name} stops a mallet with an eyebrow, and the looms are saved."
+msgstr "Eles vêm com malhos, seis deles, aprendizes na maioria. É rápido e barulhento. {name} para um malho com a sobrancelha, e os teares se salvam."
+
+msgid "Stand at the wide one's door."
+msgstr "Ficar na porta do largo."
+
+msgid "Nobody comes. The wide one pays what he said, coin by coin, watching each of them go."
+msgstr "Ninguém aparece. O largo paga o que disse, moeda por moeda, vendo cada uma ir embora."
+
+msgid "They come over the roof. {name} goes up after them and comes down with them, faster than anyone meant to. The looms are saved."
+msgstr "Eles vêm pelo telhado. {name} sobe atrás deles e desce com eles, mais rápido do que qualquer um pretendia. Os teares se salvam."
+
+msgid "Take both purses, and sit down exactly halfway."
+msgstr "Aceitar as duas bolsas, e sentar exatamente no meio do caminho."
+
+msgid "Each sees swords near his rival's door and keeps his boys at home. In the morning both thank you, separately, and warmly. The company laughs about it for a week."
+msgstr "Cada um vê espadas perto da porta do rival e segura seus rapazes em casa. De manhã os dois agradecem, em separado, e com entusiasmo. A companhia ri disso por uma semana."
+
+msgid "At midnight both workshops are smashed at once. At a quarter past, two master weavers come round the same corner, looking for you, and for the first time in years they are in agreement."
+msgstr "À meia-noite as duas oficinas são destruídas ao mesmo tempo. Um quarto de hora depois, dois mestres tecelões dobram a mesma esquina, procurando vocês, e pela primeira vez em anos estão de acordo."
+
+msgid "{name2} gets them drunk in the same room."
+msgstr "{name2} embebeda os dois na mesma sala."
+
+msgid "By the third jug they have discovered that they both hate the garrison. By the fifth they have cut the contract down the middle. {name2} is carried to bed on a bolt of blue cloth, which the company is told to keep."
+msgstr "No terceiro jarro descobrem que os dois detestam a guarnição. No quinto, já cortaram o contrato ao meio. {name2} é levad{o|a} para a cama sobre uma peça de pano azul, que mandam a companhia guardar."
+
+msgid "The dragonfly"
+msgstr "A libélula"
+
+msgid "An old woman unties a kerchief on your table in {settlement}. In it lies a lump of amber as big as a goose egg, and in the amber, wings spread, a whole dragonfly.\n\"My mother found it,\" she says. \"My mother is dead. Sixty gold.\"\nIt is the finest piece anyone at the table has ever seen. That is what is wrong with it."
+msgstr "Uma velha desamarra um lenço na sua mesa em {settlement}. Dentro há um pedaço de âmbar do tamanho de um ovo de ganso, e no âmbar, de asas abertas, uma libélula inteira.\n— Minha mãe achou — diz ela. — Minha mãe morreu. Sessenta de ouro.\nÉ a peça mais bonita que qualquer um à mesa já viu. É isso que há de errado com ela."
+
+msgid "She counts the coins twice and ties them in the kerchief where the dragonfly was. It never goes soft, never clouds, and every merchant you show it to goes very quiet."
+msgstr "Ela conta as moedas duas vezes e as amarra no lenço onde estava a libélula. O âmbar nunca amolece, nunca embaça, e todo mercador a quem vocês o mostram fica muito quieto."
+
+msgid "By the fire that night it goes soft, and the dragonfly's leg comes off in {name}'s fingers. Pine resin. The dragonfly, at least, was real."
+msgstr "Junto ao fogo naquela noite ela amolece, e a perna da libélula sai nos dedos de {name}. Resina de pinheiro. A libélula, pelo menos, era de verdade."
+
+msgid "{name2} rubs it on a sleeve and holds it to a straw."
+msgstr "{name2} esfrega a peça na manga e a aproxima de uma palha."
+
+msgid "The straw leaps to it and clings. {name2} says nothing at all, very carefully, until the woman has her gold, and then says a good deal."
+msgstr "A palha salta até ela e gruda. {name2} não diz nada, com muito cuidado, até a velha estar com o ouro, e então diz bastante coisa."
+
+msgid "The straw lies there. {name2} looks at the old woman. The old woman looks at {name2}, sighs, buys the table a round, and leaves by the kitchen."
+msgstr "A palha fica onde está. {name2} olha para a velha. A velha olha para {name2}, suspira, paga uma rodada para a mesa, e sai pela cozinha."
+
+msgid "Give her five gold for the story, and leave her the stone."
+msgstr "Dar a ela cinco de ouro pela história, e deixar a pedra."
+
+msgid "She looks at the coins for some time. Then she tells you about her mother, properly, and it is a better story than the first one. She has to be asked to leave when the tavern closes."
+msgstr "Ela olha as moedas por algum tempo. Então conta sobre a mãe, de verdade, e é uma história melhor que a primeira. Precisam pedir que ela saia quando a taverna fecha."
+
+msgid "Tell her to try the next table."
+msgstr "Mandá-la tentar a mesa ao lado."
+
+msgid "She ties up the dragonfly, wishes you good health, and tries the next table. They buy it."
+msgstr "Ela embrulha a libélula, deseja saúde a vocês, e tenta a mesa ao lado. Eles compram."
+
+msgid "Nobody on the box"
+msgstr "Ninguém na boleia"
+
+msgid "A merchant's cart comes down the road towards the company at a walk. The horse knows the way home and is taking it. The reins drag in the mud. There is a hat on the box, blood on the tailboard, and most of a load still under the canvas. There is nobody."
+msgstr "Uma carroça de mercador vem pela estrada em direção à companhia, a passo. O cavalo sabe o caminho de casa e vai por ele. As rédeas se arrastam na lama. Há um chapéu na boleia, sangue na tampa de trás, e quase toda a carga ainda sob a lona. Não há ninguém."
+
+msgid "Lead it home to {settlement}."
+msgstr "Levá-la para casa, em {settlement}."
+
+msgid "The horse was right about the road. People run out when they see it, and stop running when they see the box. A woman takes the hat and goes back inside. The merchant's partner counts the load twice, and pays what honesty is worth."
+msgstr "O cavalo tinha razão sobre a estrada. As pessoas saem correndo quando a veem, e param de correr quando veem a boleia. Uma mulher pega o chapéu e volta para dentro. O sócio do mercador conta a carga duas vezes, e paga o que a honestidade vale."
+
+msgid "Follow the blood back up the road."
+msgstr "Seguir o sangue estrada acima."
+
+msgid "Half a league back, the hat's owner is sitting in a ditch, holding his own arm together and swearing without stopping for breath. He had thrown himself off when they came, and rolled. He insists the company take a block of his salt."
+msgstr "Meia légua atrás, o dono do chapéu está sentado numa vala, segurando o próprio braço e xingando sem parar para respirar. Tinha se jogado quando eles vieram, e rolado. Faz questão de que a companhia leve uma carga do seu sal."
+
+msgid "Half a league back, some men are dividing a purse beside something under a cloak. They look up. Nobody bothers to say anything."
+msgstr "Meia légua atrás, uns homens dividem uma bolsa ao lado de alguma coisa debaixo de uma capa. Eles erguem os olhos. Ninguém se dá ao trabalho de dizer nada."
+
+msgid "{name2} reads the road."
+msgstr "{name2} lê a estrada."
+
+msgid "{name2} walks back a little way, bent double, touching nothing. \"Four of them. One limps. They went that way, and they are not hurrying.\" The merchant is found under a hedge, alive, and pays for it."
+msgstr "{name2} volta um pedaço, curvad{o|a}, sem tocar em nada. — Quatro. Um deles manca. Foram por ali, e não estão com pressa. O mercador é achado sob uma sebe, vivo, e paga por isso."
+
+msgid "See what is under the canvas."
+msgstr "Ver o que há sob a lona."
+
+msgid "Salt, and tin, and a child's wooden horse wrapped in a shirt. The company takes the salt and the tin. The horse goes on down the road alone, pulling its hat."
+msgstr "Sal, e estanho, e um cavalinho de madeira embrulhado numa camisa. A companhia leva o sal e o estanho. O cavalo segue sozinho pela estrada, puxando seu chapéu."
+
+msgid "What the dead keep"
+msgstr "O que os mortos guardam"
+
+msgid "{name} wakes the camp before dawn. The things you took from the dead have moved. They were at the bottom of a pack, tied up in sacking. Now they lie in a neat row beside the embers, polished bright, facing the road you came by. Nobody will admit to having done it. The one on watch saw nothing, and is very white."
+msgstr "{name} acorda o acampamento antes do amanhecer. As coisas que vocês tiraram dos mortos saíram do lugar. Estavam no fundo de uma mochila, amarradas em aniagem. Agora estão numa fileira certinha ao lado das brasas, polidas, viradas para a estrada por onde vocês vieram. Ninguém admite ter feito isso. Quem estava de guarda não viu nada, e está muito branco."
+
+msgid "Bury them here, with whatever words anyone remembers."
+msgstr "Enterrá-las aqui, com as palavras de que alguém se lembrar."
+
+msgid "It turns out everyone remembers some. The hole is small, and it is filled in very quickly. The company marches lighter all day, and not only by the weight."
+msgstr "Acontece que todos se lembram de algumas. O buraco é pequeno, e é tapado muito depressa. A companhia marcha mais leve o dia todo, e não só pelo peso."
+
+msgid "Tie them up again, tighter."
+msgstr "Amarrá-las de novo, mais apertado."
+
+msgid "Nothing more happens. Everybody lies awake to make sure of it."
+msgstr "Não acontece mais nada. Todos ficam acordados para ter certeza."
+
+msgid "The next morning {name} is found sitting by the embers, asleep, with raw red fingers and a rag, still polishing."
+msgstr "Na manhã seguinte encontram {name} sentad{o|a} junto às brasas, dormindo, com os dedos em carne viva e um trapo, ainda polindo."
+
+msgid "{name2} knows how such things are quieted."
+msgstr "{name2} sabe como se acalmam essas coisas."
+
+msgid "Salt in a ring, an iron nail through the sacking, and a few low words that {name2} will not repeat afterwards. The things stay where they are put. Mostly."
+msgstr "Sal em volta, um prego de ferro atravessado na aniagem, e umas palavras baixas que {name2} não repete depois. As coisas ficam onde são postas. Quase sempre."
+
+msgid "Sit up tonight and see who does it."
+msgstr "Ficar de vigia esta noite e ver quem faz isso."
+
+msgid "It is {name}, eyes shut, humming, buffing away with a sleeve. Woken, {name} is furious with everyone. The laughing goes on until sunrise, rather higher than usual."
+msgstr "É {name}, de olhos fechados, cantarolando, lustrando com a manga. Ao acordar, {name} fica com raiva de todo mundo. As risadas vão até o sol nascer, um pouco mais agudas que de costume."
+
+msgid "Towards the third hour every ember goes out at once. When somebody gets a flame lit, the row is there, polished, and one thing longer than it was."
+msgstr "Lá pela terceira hora todas as brasas se apagam de uma vez. Quando alguém consegue acender uma chama, a fileira está lá, polida, e com uma coisa a mais do que tinha."
+
+msgid "Names scratched in silver"
+msgstr "Nomes riscados na prata"
+
+msgid "One of the company's packs comes open on the steps of the inn at {settlement}, and something silver rolls into the gutter. An old man stops it with his stick. He looks at it for a long time without picking it up.\n\"There ought to be a scratch on the back of that,\" he says. \"My daughter did it, when she was six. We never told her we'd seen.\"\nThere is a scratch on the back."
+msgstr "Uma das mochilas da companhia se abre nos degraus da estalagem de {settlement}, e uma coisa de prata rola para a sarjeta. Um velho a para com a bengala. Olha para ela por um bom tempo sem apanhá-la.\n— Devia haver um risco atrás disso — diz ele. — Foi minha filha, quando tinha seis anos. Nunca contamos a ela que tínhamos visto.\nHá um risco atrás."
+
+msgid "Give it back to him."
+msgstr "Devolver a ele."
+
+msgid "He does not thank you. He puts it inside his shirt, and stands there, and then takes off his hat to the company, one by one. The innkeeper, who has been watching, does not charge for the beds."
+msgstr "Ele não agradece. Guarda a coisa dentro da camisa, fica ali parado, e então tira o chapéu para a companhia, um por um. O estalajadeiro, que estava olhando, não cobra pelas camas."
+
+msgid "{name2} asks him who took it, and when."
+msgstr "{name2} pergunta quem levou aquilo, e quando."
+
+msgid "He remembers everything: the day, the horses, the one with the split lip, the way they rode. {name2} asks good questions, gently. The silver goes back to the old man, and the company now knows where to look."
+msgstr "Ele se lembra de tudo: o dia, os cavalos, o de lábio partido, o caminho que tomaram. {name2} faz boas perguntas, com delicadeza. A prata volta para o velho, e a companhia agora sabe onde procurar."
+
+msgid "Sell it to him, for what he has."
+msgstr "Vender a ele, pelo que ele tiver."
+
+msgid "What he has is eleven gold and a good knife. He lays them on the step in a row, very carefully, and does not haggle. Several people have stopped to look."
+msgstr "O que ele tem são onze de ouro e uma boa faca. Ele os põe em fileira no degrau, com muito cuidado, e não regateia. Várias pessoas pararam para olhar."
+
+msgid "Tell him he is mistaken."
+msgstr "Dizer que ele está enganado."
+
+msgid "\"Yes,\" he says after a while. \"I expect there are a great many of them.\" He is still standing there when the company leaves in the morning."
+msgstr "— Sim — diz ele depois de um tempo. — Imagino que haja muitas iguais. Ele ainda está ali parado quando a companhia parte de manhã."
+
+msgid "Goods: +%d %s"
+msgstr "Mercadorias: +%d %s"
+
+msgid "Goods: -%d %s"
+msgstr "Mercadorias: -%d %s"

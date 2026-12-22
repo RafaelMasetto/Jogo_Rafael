@@ -64,6 +64,7 @@ func _ready() -> void:
 	_test_chains()
 	_test_batch4()
 	_test_supply_events()  # step 30f-2
+	_test_trade_events()  # step 32f-2
 	_test_supply_contracts()  # step 30f-3
 	_test_tooltip_audit()
 	_test_look()
@@ -240,8 +241,8 @@ func _test_events() -> void:
 		if not _effects_known(e["choices"]):
 			data_ok = false
 	_check(data_ok, "every event has a place, a title, a text, two choices or more and known effects")
-	_check(Events.EVENTS.size() == 57 and places.values().all(func(n): return n >= 3),
-		"fifty-seven events (batches 1 to 5), three or more per place")
+	_check(Events.EVENTS.size() == 64 and places.values().all(func(n): return n >= 3),
+		"sixty-four events (batches 1 to 6), three or more per place")
 
 	# Conditions and cooldowns.
 	var town := _start(1502)
@@ -1072,6 +1073,60 @@ func _test_supply_events() -> void:
 	_feed()
 
 
+## Batch 6 (step 32f-2): the events about trade and what the company carries to sell: when they come, what they give and take.
+func _test_trade_events() -> void:
+	var town := _start(1540)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 40
+	Game.flags = {}
+	Game.goods = {}
+	for m in Game.company:
+		m.background_id = "watchman"
+		m.traits = []
+	var a: Combatant = Game.company[0]
+	for id in ["town_late_load", "town_hidden_grain", "town_two_guilds", "town_amber_seller", "road_empty_cart", "camp_grave_goods", "town_stolen_silver"]:
+		var e: Dictionary = Events.EVENTS[id]
+		for c in e["choices"]:
+			for b in c.get("needs", {}).get("background", []):
+				_check(GameData.BACKGROUNDS.has(b), "%s: %s is a background" % [id, b])
+			for t in c.get("needs", {}).get("trait", []):
+				_check(GameData.TRAITS.has(t), "%s: %s is a trait" % [id, t])
+			_check(e.has("states") == c["outcomes"].any(func(o): return o.has("if")) or c["outcomes"].size() == 1, "%s: its hidden state decides" % id)
+		_check(e["choices"].filter(func(c): return not c.has("needs") and not c.has("cost")).size() >= 1, "%s: a choice for any company" % id)
+	# When they come.
+	var village: Town = Game.world.towns.filter(func(t): return t.kind == "village")[0]
+	var house := village.house_id
+	village.house_id = -1
+	_check(not Events.holds("town_hidden_grain", {"town": village}), "no lord, nothing to hide")
+	village.house_id = Game.world.houses[0].id
+	_check(Events.holds("town_hidden_grain", {"town": village}), "a lord's village hides its grain")
+	village.house_id = house
+	_check(not Events.holds("camp_grave_goods", {}) and not Events.holds("town_stolen_silver", {"town": town}), "nothing stirs in an empty pack")
+	Game.goods = {"kings_comb": 1, "old_coins": 2, "amber": 1, "silver_spoons": 2}
+	_check(Events.holds("camp_grave_goods", {}) and Events.holds("town_stolen_silver", {"town": town}), "grave goods and stolen silver are remembered")
+	# What they give and take.
+	Game.start_event("camp_grave_goods")
+	Game.event_choose(0)
+	Game.end_event()
+	_check(Game.goods == {"amber": 1, "silver_spoons": 2}, "buried: every grave good, and nothing else")
+	Game.start_event("town_stolen_silver", {"town": town})
+	_check(Events.choice_texts(Game.event_now).size() == 4, "a Watchman knows what to ask")
+	Game.event_choose(0)
+	Game.end_event()
+	_check(int(Game.goods["silver_spoons"]) == 1, "one given back")
+	var ev := {"id": "town_late_load", "name": a.display_name, "town_id": town.id, "ctx": {}}
+	var res := {"lines": [], "fight": {}, "reveal": {}}
+	Events.apply(["goods", "wine", 3], ev, res, dice)
+	_check(int(Game.goods["wine"]) == 3 and res["lines"].has("Goods: +3 wine"), "three jars of wine, on the result page")
+	Events.apply(["lose_goods", ["salt", "wine"], 2], ev, res, dice)
+	_check(int(Game.goods["wine"]) == 1 and res["lines"].has("Goods: -2 wine"), "two gone, of what is carried")
+	Game.gold = 20
+	Game.start_event("town_late_load", {"town": town})
+	_check(not Events.choice_texts(Game.event_now).any(func(t): return str(t).begins_with("Buy")), "no gold: no buying the jars")
+	Game.end_event()
+	Game.goods = {}
+
+
 func _test_batch4() -> void:
 	var town := _start(1520)
 	var world: WorldState = Game.world
@@ -1246,7 +1301,7 @@ func _effects_known(choices: Array) -> bool:
 		"flag_here", "clear_flag", "back", "stay_gone", "forget", "wage_down", "skill_point", "master_skill",
 		"upgrade_weapon", "plain_weapon", "give_item", "lose_item",
 		"item", "lose_trait", "trait_random", "rep_rival", "mood_bg", "xp_all", "escort", "skip_town", "best_weapon",
-		"fight_faction", "supply", "lose_supply"]
+		"fight_faction", "supply", "lose_supply", "goods", "lose_goods"]
 	for c in choices:
 		for o in c["outcomes"]:
 			for fx in o.get("effects", []):
@@ -1259,6 +1314,8 @@ func _effects_known(choices: Array) -> bool:
 				if str(fx[0]) == "fight" and not fx[1].all(func(k): return GameData.KITS.has(str(k))):
 					return false
 				if ["trait", "lose_trait", "trait_random"].has(str(fx[0])) and not GameData.TRAITS.has(str(fx[1])):
+					return false
+				if (str(fx[0]) == "goods" and not Goods.is_known(str(fx[1]))) or (str(fx[0]) == "lose_goods" and not fx[1].all(func(g): return Goods.is_known(str(g)))):
 					return false
 				if str(fx[0]) == "item" and GameData.item(str(fx[1])).is_empty():
 					return false

@@ -2091,6 +2091,47 @@ Older events that now pay or cost supplies: the stag of `road_fresh_tracks` (15 
 
 ---
 
+# Batch 6: trade (step 32f-2)
+
+Seven, written with their code (the full texts are in `scripts/data/events.gd` and `locale/pt_BR.po`; the owner reviews them there or
+in play). Their pictures' prompts: `art_source/gemini/event_pictures_trade_prompts.md`.
+
+### 58. `town_late_load`: Before the gates close / Antes que os portões fechem
+- Entering a town or a city. Cooldown 40. *Hidden: 65% honest, 35% hunted.*
+- Buy the three jars (80 gold: 3 wine; hunted: reputation -5) / [Thief, Drover] ask who is after him (honest: 3 wine for 50; hunted: 40
+  gold, reputation +6) / have the watch look (honest: reputation +1; hunted: 30 gold, reputation +6) / wish him luck.
+
+### 59. `town_hidden_grain`: Under the chapel floor / Sob o chão da capela
+- Entering a noble house's village. Cooldown 45, likelier in autumn and winter.
+- Put the board back (bread, reputation +10, everyone +2) / a sack for silence (30 grain, reputation -6, everyone -2) / tell the steward
+  (60 gold, the house +8, reputation -16, everyone -4) / [Thief, Farmer, Rat-catcher] a better place (reputation +14, Glory +1).
+
+### 60. `town_two_guilds`: One contract, two weavers / Um contrato, dois tecelões
+- Entering a town or a city. Cooldown 45.
+- The tall one's door (25 gold, dyed cloth; 40% a swollen eye) / the wide one's (55 gold; 40% a concussion) / both purses (55%: 85 gold,
+  everyone +3; 45%: reputation -9) / [Mummer, Fair champion, Drinker] get them drunk (dyed cloth, fine linen, reputation +8).
+
+### 61. `town_amber_seller`: The dragonfly / A libélula
+- In a settlement with a tavern. Cooldown 40. *Hidden: half amber, half resin.*
+- Buy it (60 gold: an amber, or nothing) / [Herbalist, Monk, Salt-boiler] try it on a straw first / five gold for the story (everyone +3,
+  reputation +2) / the next table.
+
+### 62. `road_empty_cart`: Nobody on the box / Ninguém na boleia
+- On a road. Cooldown 40.
+- Lead it home (40 gold, reputation +10, 0.3 days) / follow the blood (half the time the merchant alive: 30 gold, salt, reputation +8;
+  half the time a fight with three bandits) / [Hunter, Trapper, Drover] read the road (a warband revealed, 30 gold, reputation +8) / take the load
+  (salt, tin, reputation -12, everyone -2).
+
+### 63. `camp_grave_goods`: What the dead keep / O que os mortos guardam
+- At camp with grave goods in the packs. Cooldown 25.
+- Bury them (all of them gone, everyone +5) / tie them tighter (everyone -3; 45% {name} -10 and hurt) / [Barrow-warden, Monk,
+  Superstitious, Pious] salt and iron (everyone +1) / sit up and see (60% it is {name}, asleep: everyone +3; 40% one more old coin, everyone -5).
+
+### 64. `town_stolen_silver`: Names scratched in silver / Nomes riscados na prata
+- Entering a settlement with stolen silver in the packs. Cooldown 35.
+- Give it back (reputation +10, Glory +2, everyone +3) / [Watchman, Castle guard, Border veteran, Grudge-keeper] ask who took it (given back,
+  a warband revealed, reputation +10) / sell it to him (14 gold, reputation -4, everyone -2) / he is mistaken (reputation -6, everyone -3).
+
 # Batches still to write
 
 - None. New ideas go here.

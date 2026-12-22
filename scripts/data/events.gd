@@ -1392,6 +1392,151 @@ const EVENTS := {
 			]},
 		],
 	},
+	# ---------------------------------------------------------------- batch 6: trade (step 32f-2)
+	"town_late_load": {
+		"place": "town", "cooldown": 40, "needs": {"kinds": ["town", "city"]}, "states": {"honest": 65, "hunted": 35},
+		"title": "Before the gates close",
+		"text": "A merchant stands in the square of {settlement} beside three great wine jars, turning his hat in his hands. The sun is going down.\n\"I must be out of the gates before they close,\" he says, not quite looking at you, \"and I cannot take these with me. Three jars of the black southern. Eighty gold for the lot. It is worth twice that, and you know it.\"",
+		"choices": [
+			{"text": "Buy the three jars (80 gold).", "cost": 80, "outcomes": [
+				{"if": "honest", "text": "He is gone before the last jar is roped down, running, his hat left lying on the stones. The wine is exactly what he said it was.", "effects": [["gold", -80], ["goods", "wine", 3]]},
+				{"if": "hunted", "text": "He is gone before the last jar is roped down. A quarter of an hour later the watch comes round the corner, asking about a cellar broken into. They can prove nothing, and they look at the company for a long time.", "effects": [["gold", -80], ["goods", "wine", 3], ["rep", -5]]},
+			]},
+			{"text": "{name2} asks him who is coming after him.", "needs": {"background": ["thief", "drover"]}, "cost": 50, "outcomes": [
+				{"if": "honest", "text": "\"My wife's brothers,\" the merchant admits. \"All five.\" {name2} laughs so hard, and so loudly, that the price comes down by thirty just to make it stop.", "effects": [["gold", -50], ["goods", "wine", 3], ["mood", 4, "name2"]]},
+				{"if": "hunted", "text": "The merchant looks at {name2}, recognises a colleague, and simply runs. The jars stay. {name2} has a fair idea whose cellar they came from, and their owner is very glad to have them back.", "effects": [["gold", 40], ["rep", 6], ["mood", 4, "name2"]]},
+			]},
+			{"text": "Ask the watch to have a look at the jars first.", "outcomes": [
+				{"if": "honest", "text": "The watch has no quarrel with him, but by the time they have said so the gates are shut. He sits down on his jars and tells you, at some length, what he thinks of careful people.", "effects": [["rep", 1]]},
+				{"if": "hunted", "text": "The watch knows those jars. They were in the steward's cellar this morning. There is a reward, and a merchant with no hat being walked to the lock-up.", "effects": [["gold", 30], ["rep", 6]]},
+			]},
+			{"text": "Wish him luck.", "outcomes": [
+				{"text": "He looks at the sun, and at the jars, and starts to roll the first of them towards the gate with his foot.", "effects": []},
+			]},
+		],
+	},
+	"town_hidden_grain": {
+		"place": "town", "cooldown": 45, "season_weight": {"autumn": 2.0, "winter": 1.5}, "needs": {"kinds": ["village"], "house": true},
+		"title": "Under the chapel floor",
+		"text": "{name} leans on the wrong board in the chapel of {settlement}, and it tips. Underneath, sack upon sack of grain, dry and sweet-smelling, reaches back into the dark. When you look up, the whole village is standing in the door. The reeve is holding a hayfork, badly.\n\"The lord's men took their share,\" she says. \"Then they came back and took the next one. We told them that was all there was.\"",
+		"choices": [
+			{"text": "Put the board back. You saw nothing.", "outcomes": [
+				{"text": "The hayfork comes down, slowly. That evening there is bread and cheese on the company's table that nobody remembers ordering, and nobody will take money for it.", "effects": [["supply", "bread", 10], ["rep", 10], ["mood_all", 2]]},
+			]},
+			{"text": "Point out that silence is worth a sack.", "outcomes": [
+				{"text": "The reeve hands up a sack without a word. It is the quietest bargain the company has ever made, and none of you can find anything to say about it on the road.", "effects": [["supply", "grain", 30], ["rep", -6], ["mood_all", -2]]},
+			]},
+			{"text": "Tell the lord's steward.", "outcomes": [
+				{"text": "The steward pays promptly, and sends carts. You are gone before they come, but not before the children have learned what the company looks like.", "effects": [["gold", 60], ["rep_house", 8], ["rep", -16], ["mood_all", -4]]},
+			]},
+			{"text": "{name2} shows them a better place.", "needs": {"background": ["thief", "farmer", "rat_catcher"]}, "outcomes": [
+				{"text": "\"The chapel is the first place anyone looks,\" says {name2}, and leads the reeve to a dry well, a false bottom and a layer of clay. By morning the chapel floor is only a floor. The reeve kisses {name2} on both cheeks.", "effects": [["rep", 14], ["glory", 1], ["mood", 5, "name2"]]},
+			]},
+		],
+	},
+	"town_two_guilds": {
+		"place": "town", "cooldown": 45, "needs": {"kinds": ["town", "city"]},
+		"title": "One contract, two weavers",
+		"text": "Two master weavers of {settlement} are bidding for one contract, new cloaks for the whole garrison, and tonight somebody is going to break somebody's looms. Both have had the same idea about what to do. They meet in front of your table, each with a purse, each pretending not to see the other.\n\"One night's watch at my door,\" says the tall one.\n\"At mine,\" says the wide one. \"And for more.\"",
+		"choices": [
+			{"text": "Stand at the tall one's door.", "outcomes": [
+				{"chance": 60, "text": "Nobody comes. At dawn the tall one, who has not slept either, pays you in coin and in crimson.", "effects": [["gold", 25], ["goods", "dyed_cloth", 1], ["rep", 2]]},
+				{"chance": 40, "text": "They come with mallets, six of them, apprentices mostly. It is short and noisy. {name} stops a mallet with an eyebrow, and the looms are saved.", "effects": [["gold", 25], ["goods", "dyed_cloth", 1], ["injury", "swollen_eye"], ["rep", 3]]},
+			]},
+			{"text": "Stand at the wide one's door.", "outcomes": [
+				{"chance": 60, "text": "Nobody comes. The wide one pays what he said, coin by coin, watching each of them go.", "effects": [["gold", 55]]},
+				{"chance": 40, "text": "They come over the roof. {name} goes up after them and comes down with them, faster than anyone meant to. The looms are saved.", "effects": [["gold", 55], ["injury", "concussion"], ["rep", 2]]},
+			]},
+			{"text": "Take both purses, and sit down exactly halfway.", "outcomes": [
+				{"chance": 55, "text": "Each sees swords near his rival's door and keeps his boys at home. In the morning both thank you, separately, and warmly. The company laughs about it for a week.", "effects": [["gold", 85], ["mood_all", 3]]},
+				{"chance": 45, "text": "At midnight both workshops are smashed at once. At a quarter past, two master weavers come round the same corner, looking for you, and for the first time in years they are in agreement.", "effects": [["rep", -9], ["mood_all", -1]]},
+			]},
+			{"text": "{name2} gets them drunk in the same room.", "needs": {"background": ["mummer", "fair_champion"], "trait": ["drinker"]}, "cost": 5, "outcomes": [
+				{"text": "By the third jug they have discovered that they both hate the garrison. By the fifth they have cut the contract down the middle. {name2} is carried to bed on a bolt of blue cloth, which the company is told to keep.", "effects": [["gold", -5], ["goods", "dyed_cloth", 1], ["goods", "fine_linen", 1], ["rep", 8], ["mood", 5, "name2"]]},
+			]},
+		],
+	},
+	"town_amber_seller": {
+		"place": "town", "cooldown": 40, "needs": {"tavern": true}, "states": {"amber": 50, "resin": 50},
+		"title": "The dragonfly",
+		"text": "An old woman unties a kerchief on your table in {settlement}. In it lies a lump of amber as big as a goose egg, and in the amber, wings spread, a whole dragonfly.\n\"My mother found it,\" she says. \"My mother is dead. Sixty gold.\"\nIt is the finest piece anyone at the table has ever seen. That is what is wrong with it.",
+		"choices": [
+			{"text": "Buy it (60 gold).", "cost": 60, "outcomes": [
+				{"if": "amber", "text": "She counts the coins twice and ties them in the kerchief where the dragonfly was. It never goes soft, never clouds, and every merchant you show it to goes very quiet.", "effects": [["gold", -60], ["goods", "amber", 1]]},
+				{"if": "resin", "text": "By the fire that night it goes soft, and the dragonfly's leg comes off in {name}'s fingers. Pine resin. The dragonfly, at least, was real.", "effects": [["gold", -60], ["mood_all", -1]]},
+			]},
+			{"text": "{name2} rubs it on a sleeve and holds it to a straw.", "needs": {"background": ["herbalist", "monk", "salt_boiler"]}, "cost": 60, "outcomes": [
+				{"if": "amber", "text": "The straw leaps to it and clings. {name2} says nothing at all, very carefully, until the woman has her gold, and then says a good deal.", "effects": [["gold", -60], ["goods", "amber", 1], ["mood", 4, "name2"]]},
+				{"if": "resin", "text": "The straw lies there. {name2} looks at the old woman. The old woman looks at {name2}, sighs, buys the table a round, and leaves by the kitchen.", "effects": [["mood_all", 2], ["mood", 3, "name2"]]},
+			]},
+			{"text": "Give her five gold for the story, and leave her the stone.", "cost": 5, "outcomes": [
+				{"text": "She looks at the coins for some time. Then she tells you about her mother, properly, and it is a better story than the first one. She has to be asked to leave when the tavern closes.", "effects": [["gold", -5], ["mood_all", 3], ["rep", 2]]},
+			]},
+			{"text": "Tell her to try the next table.", "outcomes": [
+				{"text": "She ties up the dragonfly, wishes you good health, and tries the next table. They buy it.", "effects": []},
+			]},
+		],
+	},
+	"road_empty_cart": {
+		"place": "road", "cooldown": 40, "needs": {"road": true},
+		"title": "Nobody on the box",
+		"text": "A merchant's cart comes down the road towards the company at a walk. The horse knows the way home and is taking it. The reins drag in the mud. There is a hat on the box, blood on the tailboard, and most of a load still under the canvas. There is nobody.",
+		"choices": [
+			{"text": "Lead it home to {settlement}.", "outcomes": [
+				{"text": "The horse was right about the road. People run out when they see it, and stop running when they see the box. A woman takes the hat and goes back inside. The merchant's partner counts the load twice, and pays what honesty is worth.", "effects": [["gold", 40], ["rep", 10], ["time", 0.3]]},
+			]},
+			{"text": "Follow the blood back up the road.", "outcomes": [
+				{"chance": 50, "text": "Half a league back, the hat's owner is sitting in a ditch, holding his own arm together and swearing without stopping for breath. He had thrown himself off when they came, and rolled. He insists the company take a block of his salt.", "effects": [["gold", 30], ["goods", "salt", 1], ["rep", 8], ["time", 0.3]]},
+				{"chance": 50, "text": "Half a league back, some men are dividing a purse beside something under a cloak. They look up. Nobody bothers to say anything.", "effects": [["rep", 6], ["fight", ["raider", "raider", "raider_archer"], "bandits"]]},
+			]},
+			{"text": "{name2} reads the road.", "needs": {"background": ["hunter", "trapper", "drover"]}, "outcomes": [
+				{"text": "{name2} walks back a little way, bent double, touching nothing. \"Four of them. One limps. They went that way, and they are not hurrying.\" The merchant is found under a hedge, alive, and pays for it.", "effects": [["reveal_party"], ["gold", 30], ["rep", 8], ["xp", 20, "name2"], ["time", 0.2]]},
+			]},
+			{"text": "See what is under the canvas.", "outcomes": [
+				{"text": "Salt, and tin, and a child's wooden horse wrapped in a shirt. The company takes the salt and the tin. The horse goes on down the road alone, pulling its hat.", "effects": [["goods", "salt", 1], ["goods", "tin", 1], ["rep", -12], ["mood_all", -2]]},
+			]},
+		],
+	},
+	"camp_grave_goods": {
+		"place": "camp", "cooldown": 25, "needs": {"goods": ["old_coins", "arm_ring", "kings_comb", "burial_mask"]},
+		"title": "What the dead keep",
+		"text": "{name} wakes the camp before dawn. The things you took from the dead have moved. They were at the bottom of a pack, tied up in sacking. Now they lie in a neat row beside the embers, polished bright, facing the road you came by. Nobody will admit to having done it. The one on watch saw nothing, and is very white.",
+		"choices": [
+			{"text": "Bury them here, with whatever words anyone remembers.", "outcomes": [
+				{"text": "It turns out everyone remembers some. The hole is small, and it is filled in very quickly. The company marches lighter all day, and not only by the weight.", "effects": [["lose_goods", ["old_coins", "arm_ring", "kings_comb", "burial_mask"], 99], ["mood_all", 5]]},
+			]},
+			{"text": "Tie them up again, tighter.", "outcomes": [
+				{"chance": 55, "text": "Nothing more happens. Everybody lies awake to make sure of it.", "effects": [["mood_all", -3]]},
+				{"chance": 45, "text": "The next morning {name} is found sitting by the embers, asleep, with raw red fingers and a rag, still polishing.", "effects": [["mood", -10], ["mood_all", -3], ["hurt", 0.15]]},
+			]},
+			{"text": "{name2} knows how such things are quieted.", "needs": {"background": ["barrow_warden", "monk"], "trait": ["superstitious", "pious"]}, "outcomes": [
+				{"text": "Salt in a ring, an iron nail through the sacking, and a few low words that {name2} will not repeat afterwards. The things stay where they are put. Mostly.", "effects": [["mood", 4, "name2"], ["mood_all", 1], ["xp", 15, "name2"]]},
+			]},
+			{"text": "Sit up tonight and see who does it.", "outcomes": [
+				{"chance": 60, "text": "It is {name}, eyes shut, humming, buffing away with a sleeve. Woken, {name} is furious with everyone. The laughing goes on until sunrise, rather higher than usual.", "effects": [["mood", -3], ["mood_all", 3]]},
+				{"chance": 40, "text": "Towards the third hour every ember goes out at once. When somebody gets a flame lit, the row is there, polished, and one thing longer than it was.", "effects": [["goods", "old_coins", 1], ["mood_all", -5]]},
+			]},
+		],
+	},
+	"town_stolen_silver": {
+		"place": "town", "cooldown": 35, "needs": {"goods": ["silver_spoons", "wedding_chain", "bishops_ring", "church_candlesticks"]},
+		"title": "Names scratched in silver",
+		"text": "One of the company's packs comes open on the steps of the inn at {settlement}, and something silver rolls into the gutter. An old man stops it with his stick. He looks at it for a long time without picking it up.\n\"There ought to be a scratch on the back of that,\" he says. \"My daughter did it, when she was six. We never told her we'd seen.\"\nThere is a scratch on the back.",
+		"choices": [
+			{"text": "Give it back to him.", "outcomes": [
+				{"text": "He does not thank you. He puts it inside his shirt, and stands there, and then takes off his hat to the company, one by one. The innkeeper, who has been watching, does not charge for the beds.", "effects": [["lose_goods", ["silver_spoons", "wedding_chain", "bishops_ring", "church_candlesticks"], 1], ["rep", 10], ["glory", 2], ["mood_all", 3]]},
+			]},
+			{"text": "{name2} asks him who took it, and when.", "needs": {"background": ["watchman", "castle_guard", "border_veteran"], "trait": ["grudge_keeper"]}, "outcomes": [
+				{"text": "He remembers everything: the day, the horses, the one with the split lip, the way they rode. {name2} asks good questions, gently. The silver goes back to the old man, and the company now knows where to look.", "effects": [["lose_goods", ["silver_spoons", "wedding_chain", "bishops_ring", "church_candlesticks"], 1], ["reveal_party"], ["rep", 10], ["xp", 15, "name2"]]},
+			]},
+			{"text": "Sell it to him, for what he has.", "outcomes": [
+				{"text": "What he has is eleven gold and a good knife. He lays them on the step in a row, very carefully, and does not haggle. Several people have stopped to look.", "effects": [["lose_goods", ["silver_spoons", "wedding_chain", "bishops_ring", "church_candlesticks"], 1], ["gold", 14], ["rep", -4], ["mood_all", -2]]},
+			]},
+			{"text": "Tell him he is mistaken.", "outcomes": [
+				{"text": "\"Yes,\" he says after a while. \"I expect there are a great many of them.\" He is still standing there when the company leaves in the morning.", "effects": [["rep", -6], ["mood_all", -3]]},
+			]},
+		],
+	},
 }
 
 
@@ -1516,6 +1661,14 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 			"supply":
 				# Step 30f-2: {kind or type: at least so many units carried}.
 				if want.keys().any(func(k): return Game.supply_units(str(k)) < int(want[k])):
+					return false
+			"goods":
+				# Step 32f-2: one of these trade goods or valuables is carried.
+				if not want.any(func(g): return Game.goods.has(str(g))):
+					return false
+			"house":
+				# Step 32f-2: the settlement belongs to a noble house.
+				if town == null or town.house_id < 0:
 					return false
 	return true
 
@@ -2199,6 +2352,18 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 			if lost > 0:
 				var name := Supplies.type_name(what) if Supplies.TYPES.has(what) else Supplies.kind_name(what)
 				lines.append(Loc.t("Supplies: -%d %s") % [lost, name.to_lower()])
+		"goods":
+			# Step 32f-2: [goods, id, loads]: trade goods or valuables.
+			Game.gain_goods({str(effect[1]): int(effect[2])})
+			lines.append(Loc.t("Goods: +%d %s") % [int(effect[2]), Goods.good_name(str(effect[1])).to_lower()])
+		"lose_goods":
+			# Step 32f-2: [lose_goods, [ids], how many]: of those carried, in this order.
+			var left := int(effect[2])
+			for id in effect[1]:
+				var gone := Game.lose_goods(str(id), left)
+				left -= gone
+				if gone > 0:
+					lines.append(Loc.t("Goods: -%d %s") % [gone, Goods.good_name(str(id)).to_lower()])
 		"give_item":
 			var item := str(ev.get("_item", ""))
 			if item != "" and GameData.item(item).size() > 0:

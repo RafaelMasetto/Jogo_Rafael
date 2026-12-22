@@ -25,7 +25,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   the first winter's markets. **32f-1 is done** (2026-12-22, save version
   62): trade goods in the markets, valuables as loot from every enemy; **their 48 icons are to paint** (three sheets,
   `art_source/gemini/goods_icons_prompts.md`, in the queue). **Worth a look in play**: whether a trade run is worth planning, whether the
-  loot feels richer. **Next: 32f-2**, the events about trade. Also open and free of painting:
+  loot feels richer. **32f-2 is done** (2026-12-22,
+  no new save version): seven events about trade and about what the company carries, **their pictures to paint**
+  (`art_source/gemini/event_pictures_trade_prompts.md`, in the queue). **And so all of step 32 is done.** **To cut**: the paintings
+  the owner has saved since 2026-12-22 (the women's gear, monster icon sheets I and J, weapon sheet Q; untracked until cut). **Next: the
+  owner's call** (step 36's design; or the paintings). Also open and free of painting:
   the elf woman's baked clips no action plays yet (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse,
   break their nerve), step 36's design.
 - **The peoples' bodies at their right sizes: a pilot** (2026-12-20, the owner: dwarves and goblins far too big and
@@ -505,6 +509,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 32f-2: seven events about trade** (2026-12-22, no new save version), **and so all of step 32**. Batch 6 of `Events` (sixty-four in
+  all): the late load, the hidden grain, the two weavers, the dragonfly, the empty cart; and two that come from what the company carries,
+  grave goods that will not lie still and stolen silver somebody knows. New conditions "goods" and "house", new effects "goods" and
+  "lose_goods". Texts in both languages, listed in `docs/event_texts.md`; seven pictures' prompts for the owner.
 - **Step 32f-1: trade goods, and valuables as loot** (2026-12-22, save version 62). `Goods`: fourteen trade goods by region
   (`GOODS`, made and wanted), sold by the load (`Town.goods`, `restock`), with a price that drifts and a market that tires of them
   (`Town.glut`); and thirty-two **valuables** (`VALUABLES`), four for each enemy, the finest only on the strongest bands. They take the
@@ -4065,7 +4073,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**32e.** Seasons and balance~~ Done (see *Done*);
     - **32f.** In two parts:
       - ~~**32f-1.** Trade goods and valuables: their markets, the loot of every enemy~~ Done (see *Done*); their icons to paint;
-      - **32f-2.** The events about trade.
+      - ~~**32f-2.** The events about trade~~ Done (see *Done*); their pictures to paint. **Step 32 is done.**
 33. **Weapon grades and warbands by step** (the owner, 2026-12-18). Every weapon people make sits on a **path** of its own,
     a weapon at each of **five grades**: **Common, Quality, Professional, Masterwork, Named**. Every weapon type has a path
     for one hand and one for two hands where both make sense; the **cleaver** and the **flail** are types of their own, with

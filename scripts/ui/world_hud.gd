@@ -1090,7 +1090,7 @@ func show_encounter(party: EnemyParty, initiated: bool) -> void:
 		intro % party.display_name, party.strength_name(), party.rough_army(), Game.company.size()], 15, UIStyle.TEXT)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(body)
-	_add_militia_line()
+	_add_militia_line(party)
 	var fight := UIStyle.button(tr("Fight!"), 200)
 	fight.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	fight.pressed.connect(map.confirm_fight.bind(party))
@@ -1102,7 +1102,17 @@ func show_encounter(party: EnemyParty, initiated: bool) -> void:
 ## The encounter windows' lines about allies: an escort's client (who must live) and their guards, and
 ## "The militia of Ashford will fight beside the company." when a settlement nearby that likes the
 ## company would send them (Game.militia_town).
-func _add_militia_line() -> void:
+func _add_militia_line(party: EnemyParty = null) -> void:
+	var cart := Game.cart_under(party)  # step 32b
+	if cart != null:
+		var saving := UIStyle.wrapped_label(tr("They are robbing %s's cart, of %s. The merchant and %d guards fight beside the company; beat the robbers and the merchant pays.") % [
+			cart.merchant, Game.world.towns[cart.home].display_name, cart.guards(Game.world)], 15, ALLY_TEXT)
+		saving.name = "CartLine"
+		saving.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		saving.tooltip_text = tr("A cart saved pays %d gold, %d more for each strength of the band above Weak, and raises your standing by %d with its own settlement and %d with the one it trades with. If you withdraw, they take what it carries.") % [
+			Trade.RESCUE_GOLD, Trade.RESCUE_GOLD_PER_TIER, Trade.RESCUE_STANDING, Trade.RESCUE_STANDING_OTHER]
+		saving.mouse_filter = Control.MOUSE_FILTER_PASS
+		_modal_box.add_child(saving)
 	var escort := Game.escort_contract()
 	var client := Game.escort_client(escort)
 	if client != null:

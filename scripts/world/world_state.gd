@@ -94,9 +94,11 @@ var lairs: Array = []       # Lair
 var next_lair_id := 1
 ## Day when a new lair may appear (replacing destroyed ones).
 var next_lair_day := 12.0
-## Step 32a (Trade): the merchants' carts, and how many days a cart takes between two settlements (not saved).
+## Step 32b (Trade): the merchants' carts (TradeCart). Not saved: how many days a cart takes between two settlements, and what
+## has just befallen the carts, for the map to tell if the company is near ({"what", "cart", "party", "pos"}).
 var carts: Array = []
 var cart_ways := {}
+var cart_news: Array = []
 
 # Generation scratch data (not saved).
 var _elev := PackedFloat32Array()
@@ -752,7 +754,7 @@ func to_dict() -> Dictionary:
 		"lairs": lairs.map(func(l): return l.to_dict()),
 		"next_lair_id": next_lair_id,
 		"next_lair_day": next_lair_day,
-		"carts": carts.duplicate(true),
+		"carts": carts.map(func(c): return c.to_dict()),
 	}
 
 
@@ -834,7 +836,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 		var lair_rng := RandomNumberGenerator.new()
 		lair_rng.seed = hash(str(d.get("terrain", "")))
 		w._place_lairs(lair_rng)
-	w.carts = Trade.clean_carts(d.get("carts"), w.towns.size())
+	w.carts = Trade.clean_carts(w, d.get("carts"))
 	# Step 32a (save version 58): an older save's settlements get their attachments from the map, and a month of trade.
 	if w.towns.any(func(t): return t.stores.is_empty()):
 		w.carts = []

@@ -200,8 +200,11 @@ func _task_text(c: Dictionary, town_name: String) -> String:
 		return tr("The warband is beaten. Return to %s to collect the pay.") % town_name
 	match ContractTypes.type_of(c):
 		"caravan":
-			return tr("Guard the caravan of %s on the road to %s, marked on the map. In every fight on the way %s must live; the pay comes on arrival.") % [
+			var caravan := tr("Guard the caravan of %s on the road to %s, marked on the map. In every fight on the way %s must live; the pay comes on arrival.") % [
 				str(c.get("client_name", "")), name, str(c.get("client_name", ""))]
+			if int(c.get("cart", -1)) >= 0 and Game.world != null and int(c["cart"]) < Game.world.carts.size():  # step 32b
+				caravan += " " + tr("It carries %s for the market there.") % Trade.load_text(Game.world.carts[int(c["cart"])].load)
+			return caravan
 		"defense":
 			return tr("Defend %s: %s, marked on the map, will fall on it on day %d. Beat them on the road, or wait at the walls, where the militia fights beside the company; then collect the pay there.") % [
 				town_name, name, int(c.get("due_day", Game.day()))]

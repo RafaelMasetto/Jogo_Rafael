@@ -1401,6 +1401,33 @@ const ATTACHMENT_PALETTE := {
 }
 
 
+## Step 32b: a merchant's cart on the map, facing right, at two screen pixels a pixel.
+const CART_DRAWING := [
+	"..xxxxxxx.............",
+	".xXxxXxxXx............",
+	".xXxxXxxXx.......kb...",
+	".xXxxXxxXx......kbbb..",
+	".wwwwwwwwwWWWWbbbbb.b.",
+	".wWwWwWwWw....bbbbb...",
+	"..kkk.kkk.....bbbbb...",
+	".kWoWkWoWk....b.b.b...",
+	"..kkk.kkk.....b.b.b...",
+]
+
+
+static func cart_texture() -> Texture2D:
+	if _cache.has("trade_cart"):
+		return _cache["trade_cart"]
+	var palette := ATTACHMENT_PALETTE.duplicate()
+	palette["X"] = Color("b9ae92")
+	var img := _draw_layers([CART_DRAWING], palette, Vector2i(22, CART_DRAWING.size() + 1))
+	_add_outline(img)
+	img.resize(img.get_width() * 2, img.get_height() * 2, Image.INTERPOLATE_NEAREST)
+	var tex := ImageTexture.create_from_image(img)
+	_cache["trade_cart"] = tex
+	return tex
+
+
 static func attachment_texture(ware: String) -> Texture2D:
 	var key := "attachment|" + ware
 	if _cache.has(key):

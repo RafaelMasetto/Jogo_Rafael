@@ -112,7 +112,9 @@ extends RefCounted
 ## grade (an orc axe in a weapon hand) and their orc archers spear hurlers (GameData.ORC_BOW_IDS, migrate_orc_bows).
 ## v58: settlements' attachments and stores (step 32a, Trade): each town's "attachments", "stores", "seen" and "seen_day",
 ## the world's "carts"; older saves get their attachments from the map, and a month of trade behind them.
-const SAVE_VERSION := 58
+## v59: the merchants' carts on the map (step 32b, TradeCart): "carts" with their place, path, merchant, attacker and contract;
+## a warband's "prey", "sated_until" and "booty"; older saves' carts start at home, their warbands with none.
+const SAVE_VERSION := 59
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"
@@ -322,7 +324,7 @@ static func clean_offer(d) -> Dictionary:
 	for key in ["party_id", "reward", "tier", "leagues", "direction", "days", "town_id", "accepted_day", "due_day",
 			"done_day", "army_size", "est_tier", "est_size", "id", "posted_day", "expires_day", "lair_id", "treasure",
 			"sale", "captives", "change", "house_id", "day", "house_change", "dest_id", "guard_count", "ambush_id", "cargo",
-			"advance"]:
+			"advance", "cart"]:
 		if out.has(key):
 			out[key] = int(out[key])
 	for key in ["supplies", "in_kind"]:  # step 30f-3: supplies at signing, pay in kind (version 54)

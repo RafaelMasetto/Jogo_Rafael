@@ -99,6 +99,8 @@ static func why_text(why: String) -> String:
 			return Loc.t("a stolen treasure sold")
 		"lair_destroyed":
 			return Loc.t("a lair destroyed nearby")
+		"cart_saved":
+			return Loc.t("a merchant's cart saved from robbers")
 		"rival_served":
 			return Loc.t("serving a rival house")
 	return why

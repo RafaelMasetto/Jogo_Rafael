@@ -24,6 +24,9 @@ var terrain_layer: Node2D
 var domain_layer: Node2D
 var town_layer: Node2D
 var lair_layer: Node2D
+## Step 32b: the carts' tokens, by TradeCart.id, and their ring.
+var cart_tokens := {}
+const CART_RING := Color(0.85, 0.72, 0.42)
 ## Ids of the lairs drawn on lair_layer (redrawn when a lair is destroyed or a new one appears).
 var _lair_signature := ""
 ## Shows the noble houses' lands (key B). Kept between visits to the map.
@@ -111,6 +114,8 @@ func _ready() -> void:
 	hud.map = self
 	add_child(hud)
 
+	if Game.debug_cart_attack:  # --cart-attack
+		_stage_cart_attack()
 	_sync_tokens()
 	_update_day_tint()
 
@@ -233,6 +238,9 @@ func _advance(dd: float) -> void:
 	for p in world.parties:
 		var party: EnemyParty = p
 		party.update(dd, world, world.player_pos, can_detect, Game.rng, Game.detect_factor(), Game.time_days)
+	var cart_news := Game.tell_cart_news()  # step 32b
+	if cart_news != "":
+		hud.flash_hint(cart_news, 5.0)
 
 	if _check_encounter():
 		return
@@ -291,6 +299,30 @@ func confirm_lair_attack(lair: Lair) -> void:
 func leave_lair() -> void:
 	modal_open = false
 	hud.close_modal()
+
+
+## --cart-attack (screenshots, step 32b): the first settlement's cart a few tiles from the company with bandits upon it, and
+## another passing by.
+func _stage_cart_attack() -> void:
+	Game.debug_cart_attack = false
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1
+	for i in mini(2, world.carts.size()):
+		var c: TradeCart = world.carts[i]
+		var dest: Town = world.towns[(c.home + 1) % world.towns.size()]
+		c.dest = dest.id
+		c.contract = -1
+		c.turned = false
+		c.load = {"grain": 14.0, "cloth": 13.0, "iron": 13.0}
+		c.path = world.find_path(world.player_pos, dest.cell)
+		c.pos = c.path[mini(3 + 3 * i, c.path.size() - 1)]
+		if i == 0:
+			var band := EnemyParty.create(world.next_party_id, 1, dice)
+			world.next_party_id += 1
+			band.pos = c.pos + Vector2(26, 4)
+			band.prey = c.id
+			world.parties.push_front(band)  # the one --open-menu=encounter opens
+			Trade.attack(world, c, band)
 
 
 ## --open-menu=encounter[:FACTION], lair[:KIND] or game_over (for screenshots): the nearest warband's or lair's
@@ -664,6 +696,14 @@ func _party_at(pos: Vector2) -> EnemyParty:
 	return null
 
 
+## Step 32b: the merchant's cart under the mouse, or null.
+func _cart_at(pos: Vector2) -> TradeCart:
+	for c in world.carts:
+		if c.on_road() and pos.distance_to(c.pos + Vector2(0, -8)) < 20.0:
+			return c
+	return null
+
+
 func _lair_at(pos: Vector2) -> Lair:
 	for l in world.lairs:
 		var lair: Lair = l
@@ -701,6 +741,11 @@ func _update_hover() -> void:
 		var against := Game.open_contract_against(party.id)
 		if not against.is_empty():
 			lines.append(contract_line(against))
+		var robbed := Game.cart_under(party)  # step 32b
+		if robbed != null:
+			lines.append(tr("They are robbing %s's cart: its guards fight beside you if you come in time.") % robbed.merchant)
+		elif not party.booty.is_empty():
+			lines.append(tr("They carry what they robbed off a cart: %s.") % Trade.load_text(party.booty))
 		lines.append(tr("Click to attack"))
 		hud.set_tooltip("\n".join(lines))
 		return
@@ -711,6 +756,10 @@ func _update_hover() -> void:
 	var town := _town_at(pos)
 	if town != null:
 		hud.set_tooltip(settlement_tooltip(town))
+		return
+	var cart := _cart_at(pos)  # step 32b
+	if cart != null:
+		hud.set_tooltip(Trade.cart_tip(world, cart))
 		return
 	var cell := world.world_to_cell(pos)
 	if not world.in_bounds(cell):
@@ -1254,10 +1303,37 @@ func _sync_tokens() -> void:
 			token.marker = marker
 			token.badge = badge
 			token.queue_redraw()
+	_sync_carts()
 	for id in party_tokens.keys():
 		if not alive.has(id):
 			party_tokens[id].queue_free()
 			party_tokens.erase(id)
+
+
+## Step 32b: a token for each merchant's cart on the road (TradeCart), red and named while a warband is on it.
+func _sync_carts() -> void:
+	for c in world.carts:
+		var token: MapToken = cart_tokens.get(c.id)
+		if not c.on_road():
+			if token != null:
+				token.queue_free()
+				cart_tokens.erase(c.id)
+			continue
+		if token == null:
+			token = MapToken.new()
+			token_layer.add_child(token)
+			var ready := WorldArt.token("cart")
+			token.setup(ready if ready != null else PixelArt.cart_texture(), CART_RING, true)
+			token.badge_above = true
+			token.position = c.pos
+			cart_tokens[c.id] = token
+		token.face(c.pos.x - token.position.x)
+		token.position = c.pos
+		var badge := tr("Under attack!") if c.attacker >= 0 else ""
+		if token.badge != badge:
+			token.badge = badge
+			token.ring_color = Color(1.0, 0.4, 0.32) if c.attacker >= 0 else CART_RING
+			token.queue_redraw()
 
 
 func _update_day_tint() -> void:

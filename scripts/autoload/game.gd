@@ -36,6 +36,7 @@ extends Node
 ##   --mouse=X,Y          puts the mouse at that screen point before the screenshot (see --screenshot)
 ##   --world=PRESET       world preset for new campaigns: small, medium (default), large,
 ##                        frozen_north, civilized, wild_lands
+##   --cart-attack        a merchant's cart near the company, bandits upon it (for screenshots, step 32b)
 ##   --world-seed=N       generates the same world every time (like --seed, for the map only)
 ##   --houses=N           number of noble houses in new worlds
 ##   --enemies=FACTION[:TIER]  (standalone battle) fights that faction (bandits, orcs, goblins,
@@ -216,6 +217,7 @@ var debug_hold_alt := false
 var debug_map_zoom := 0.0
 ## --map-focus=X,Y: the world map camera starts on this cell instead of following the company.
 var debug_map_focus := Vector2i(-1, -1)
+var debug_cart_attack := false
 ## --battle-climate=C, --battle-terrain=K: the standalone battle's battlefield (for screenshots).
 var debug_battle_climate := "temperate"
 var debug_battle_terrain := "field"
@@ -354,6 +356,8 @@ func _ready() -> void:
 			debug_company_gear = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--company-armor="):
 			debug_company_armor = arg.get_slice("=", 1)
+		elif arg == "--cart-attack":
+			debug_cart_attack = true
 		elif arg.begins_with("--map-zoom="):
 			debug_map_zoom = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--map-focus="):
@@ -630,6 +634,7 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		_pay_wages(d)
 		_come_back(d)
 	if world != null:
+		_move_carts(dd)  # step 32b
 		world.update_spawns(time_days, rng, glory)
 	if day() > old_day:
 		if world != null:
@@ -2078,6 +2083,11 @@ func _start_escort(c: Dictionary, giver: Town) -> void:
 	var dest := escort_dest(c)
 	if dest == null:
 		return
+	if type == "caravan":  # step 32b: the caravan is one of the settlement's own carts, when one is at home
+		var cart := Trade.hire(world, giver, dest, int(c.get("id", 0)))
+		if cart != null:
+			c["cart"] = cart.id
+			add_log(tr("The caravan carries %s for the market of %s.") % [Trade.load_text(cart.load), dest.display_name])
 	var from := world.cell_center(giver.cell)
 	var path := world.find_path(from, dest.cell)
 	var mid: Vector2 = path[path.size() / 2] if not path.is_empty() else from.lerp(world.cell_center(dest.cell), 0.5)
@@ -2101,6 +2111,7 @@ func _arrive_with_escort(town: Town) -> void:
 		if ContractTypes.type_of(c) == "caravan":
 			add_log("[color=#e0b060]%s[/color]" % tr("The caravan of %s reaches %s safely. Contract reward received: %d gold.") % [
 				name, town.display_name, reward])
+			Trade.deliver(world, int(c.get("id", 0)), day())  # step 32b: what it carried is in the market
 		elif ContractTypes.type_of(c) == "cargo":
 			add_log("[color=#e0b060]%s[/color]" % tr("%s reaches %s safely. Contract reward received: %d gold.") % [
 				_capitalized(name), town.display_name, reward])
@@ -3109,6 +3120,7 @@ func start_battle(party: EnemyParty) -> void:
 	}
 	_raid_at_walls(pending_battle, party)
 	_add_escort(pending_battle)
+	_add_cart(pending_battle, party)  # step 32b
 	_add_militia(pending_battle)
 	print("BATTLE: day=%.2f | %s (%s) | enemies=%d | company=%d | allies=%d" % [
 		time_days, party.display_name, party.strength_name(), party.army.size(), company.size(),
@@ -3156,6 +3168,97 @@ func _add_escort(battle: Dictionary) -> void:
 		return
 	battle["allies"] = people
 	battle["vip"] = escort_client(c)
+
+
+## Step 32b: the cart this warband is robbing, or null.
+func cart_under(party: EnemyParty) -> TradeCart:
+	if world == null or party == null:
+		return null
+	for c in world.carts:
+		if c.attacker == party.id:
+			return c
+	return null
+
+
+## Step 32b: the cart's merchant and guards fight beside a company that comes to help ("cart": TradeCart.id).
+func _add_cart(battle: Dictionary, party: EnemyParty) -> void:
+	battle["booty"] = party.booty.duplicate()
+	var cart := cart_under(party)
+	if cart == null:
+		return
+	var people := cart.people(world)
+	battle["cart"] = cart.id
+	battle["cart_merchant"] = people[0]
+	battle["allies"] = battle.get("allies", []) + people
+
+
+## Step 32b, after a battle: a cart being robbed is saved when its robbers are gone (its merchant pays, if they live, and
+## two settlements hear of it), or lost to them; and what the band had robbed before is the company's.
+func _cart_after_battle(battle: Dictionary, outcome: int) -> void:
+	var party := world.party_by_id(int(battle.get("party_id", -1)))
+	var beaten := party == null and outcome != GameData.Outcome.DEFEAT
+	if beaten and outcome == GameData.Outcome.VICTORY:
+		var taken := Trade.booty_supplies(battle.get("booty", {}))
+		for id in taken:
+			gain_supply(id, int(taken[id]))
+		if not taken.is_empty():
+			add_log(tr("Off a cart they had robbed: %s.") % Supplies.haul_text(taken))
+	var cart_id := int(battle.get("cart", -1))
+	if cart_id < 0 or cart_id >= world.carts.size():
+		return
+	var cart: TradeCart = world.carts[cart_id]
+	if not beaten:
+		if party != null and cart.attacker == party.id:
+			Trade.rob(world, cart, party)
+			party.leave_carts(time_days)
+			add_log("[color=#ff8a70]%s[/color]" % tr("%s made off with everything on %s's cart.") % [party.display_name, cart.merchant])
+		return
+	cart.attacker = -1
+	var home: Town = world.towns[cart.home]
+	var other: Town = world.towns[cart.dest]
+	var merchant = battle.get("cart_merchant")
+	if merchant is Combatant and merchant.hp > 0:
+		var reward := roundi((Trade.RESCUE_GOLD + Trade.RESCUE_GOLD_PER_TIER * int(battle.get("tier", 0))) * price_factor(home))
+		gold += reward
+		add_log("[color=#e0b060]%s[/color]" % tr("%s's cart is saved, and %s hears of it: %d gold for the company.") % [cart.merchant, home.display_name, reward])
+	else:
+		add_log("[color=#e0b060]%s[/color]" % tr("%s fell beside the cart, but it goes on: %s will remember who came.") % [cart.merchant, home.display_name])
+		cart.bury_merchant(world)
+	change_reputation(home, Trade.RESCUE_STANDING, 0, "cart_saved")
+	change_reputation(other, Trade.RESCUE_STANDING_OTHER, 0, "cart_saved")
+
+
+## Step 32b: the merchants' carts go on, and those of a caravan contract that came to nothing are lost.
+func _move_carts(dd: float) -> void:
+	for c in world.carts:
+		if c.contract >= 0 and contract_by_id(c.contract).is_empty():
+			Trade.lose(world, c, day())
+	Trade.move_carts(world, dd, day())
+
+
+## How near the company must be, in tiles, to see what befalls a cart on the road.
+const CART_NEWS_TILES := 9.0
+
+
+## Step 32b: what has just befallen the carts the company can see (the map asks at each step): written in the journal. Returns
+## the last line, for a hint on the screen.
+func tell_cart_news() -> String:
+	var said := ""
+	for n in world.cart_news:
+		if world.player_pos.distance_to(n["pos"]) > CART_NEWS_TILES * WorldState.TILE:
+			continue
+		var cart: TradeCart = world.carts[int(n["cart"])]
+		var from := world.player_pos.direction_to(n["pos"])
+		match str(n["what"]):
+			"attacked":
+				said = tr("%s fell upon %s's cart, to the %s! Hurry, and it can be saved.") % [n["party"], cart.merchant, direction_name(_direction_index(from))]
+			"robbed":
+				said = tr("%s robbed %s's cart.") % [n["party"], cart.merchant]
+			"driven_off":
+				said = tr("The guards of %s's cart drove off %s.") % [cart.merchant, n["party"]]
+		add_log("[color=#e0b060]%s[/color]" % said)
+	world.cart_news.clear()
+	return said
 
 
 ## A settlement that likes the company sends its militia to a fight near its walls (see Allies and
@@ -3277,6 +3380,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			add_log("[color=#e0b060]%s[/color]" % tr("The company retreated from %s.") % party_name)
 			encounter_grace = RETREAT_GRACE
 			lose_beasts_in_retreat()
+	_cart_after_battle(pending_battle, outcome)  # step 32b
 	# A contract's target is gone: the warband beaten, or every one of it fell before the company
 	# withdrew; the lair destroyed. A bounty only needs its chief dead, even if the rest got away.
 	if outcome != GameData.Outcome.DEFEAT:

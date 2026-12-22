@@ -17509,3 +17509,74 @@ msgstr "Fazedores de pregos"
 
 msgid "Horseshoes and nails by the barrel; nobody knows more about either."
 msgstr "Ferraduras e pregos aos barris; ninguém entende mais de nenhum dos dois."
+
+# ---- Step 32b: the merchants' carts
+
+msgid "The caravan carries %s for the market of %s."
+msgstr "A caravana leva %s para o mercado de %s."
+
+msgid "Off a cart they had robbed: %s."
+msgstr "De uma carroça que haviam roubado: %s."
+
+msgid "%s made off with everything on %s's cart."
+msgstr "Agora é de %s tudo o que havia na carroça de %s."
+
+msgid "%s's cart is saved, and %s hears of it: %d gold for the company."
+msgstr "A carroça de %s está salva, e %s fica sabendo: %d de ouro para a companhia."
+
+msgid "%s fell beside the cart, but it goes on: %s will remember who came."
+msgstr "%s morreu ao lado da carroça, mas ela segue viagem: %s vai lembrar de quem veio."
+
+msgid "%s fell upon %s's cart, to the %s! Hurry, and it can be saved."
+msgstr "%s atacando a carroça de %s, ao %s! Depressa, ainda dá para salvá-la."
+
+msgid "%s robbed %s's cart."
+msgstr "Roubada por %s: a carroça de %s."
+
+msgid "The guards of %s's cart drove off %s."
+msgstr "Os guardas da carroça de %s puseram %s para correr."
+
+msgid "a merchant's cart saved from robbers"
+msgstr "a carroça de um mercador salva de ladrões"
+
+msgid "It carries %s for the market there."
+msgstr "Leva %s para o mercado de lá."
+
+msgid "They are robbing %s's cart, of %s. The merchant and %d guards fight beside the company; beat the robbers and the merchant pays."
+msgstr "Estão roubando a carroça de %s, de %s. Quem a conduz e %d guardas lutam ao lado da companhia; vença os ladrões e a recompensa é sua."
+
+msgid "A cart saved pays %d gold, %d more for each strength of the band above Weak, and raises your standing by %d with its own settlement and %d with the one it trades with. If you withdraw, they take what it carries."
+msgstr "Uma carroça salva paga %d de ouro, mais %d por grau de força do bando acima de Fraco, e aumenta sua reputação em %d com o povoado dela e em %d com aquele com que ela negocia. Se você recuar, eles levam a carga."
+
+msgid "%s's cart, of %s"
+msgstr "Carroça de %s, de %s"
+
+msgid "Going home to %s, empty."
+msgstr "Voltando para casa, em %s, vazia."
+
+msgid "On the way to %s, empty: it goes to buy."
+msgstr "A caminho de %s, vazia: vai comprar."
+
+msgid "Going home to %s with %s."
+msgstr "Voltando para casa, em %s, com %s."
+
+msgid "On the way to %s with %s."
+msgstr "A caminho de %s com %s."
+
+msgid "%d guards walk with it."
+msgstr "%d guardas a acompanham."
+
+msgid "Under attack by %s! Attack them before they are done and its guards fight beside you; save the cart and the merchant pays."
+msgstr "Atacada por %s! Ataque-os antes que terminem e os guardas dela lutam ao seu lado; salve a carroça e a recompensa é sua."
+
+msgid "What it carries is cheap where it comes from and wanted where it goes. Bandits, orcs and goblins rob such carts."
+msgstr "O que ela leva é barato de onde vem e faz falta para onde vai. Bandidos, orcs e goblins roubam carroças assim."
+
+msgid "They are robbing %s's cart: its guards fight beside you if you come in time."
+msgstr "Estão roubando a carroça de %s: os guardas dela lutam ao seu lado se você chegar a tempo."
+
+msgid "They carry what they robbed off a cart: %s."
+msgstr "Levam o que roubaram de uma carroça: %s."
+
+msgid "Under attack!"
+msgstr "Sob ataque!"

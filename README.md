@@ -23,6 +23,7 @@ or just open `project.godot` in an installed Godot 4.7.
 |---|---|
 | Travel | Click on the map |
 | Attack a warband | Click the warband (you will chase it) |
+| Save a merchant's cart | Click the warband robbing it, before it is done |
 | Attack a lair | Click the lair (camp, warcamp, den, barrow or nest) |
 | Visit a settlement | Click the village, town, city or castle |
 | Pause / resume travel | `Space` |
@@ -527,11 +528,23 @@ or just open `project.godot` in an installed Godot 4.7.
     herbs and the surgeon's chest; cloth into bandages; timber into the cart; iron into the tools. Hides, and the gear, follow in
     step 32d.
   - Behind the word is a store in days of the settlement's needs, up to 20 (Short from 1.5, Enough from 5, Plenty from 12).
-    What a place does not make runs down to Short and stays there, as people make do with less. **The merchants' carts** (one a
-    town, two a city) carry what one place has plenty of to where it is short, up to three days away, and come back loaded; 15 in
-    a hundred are robbed. They work out of sight until step 32b. A **sack** leaves a place with no food and little of the rest.
+    What a place does not make runs down to Short and stays there, as people make do with less. A **sack** leaves a place with no food and little of the rest.
   - The settlement's window lists what stands around it; its tooltip on the map says what it makes and, once visited, how it
     was supplied when the company was last there. A new campaign begins with a month of trade behind it.
+- **The merchants' carts** (step 32b, `TradeCart`, `Trade`): a town has one and a city two, each with a merchant of its own and 2 or
+  3 guards. They cross the map (10 tiles a day on open ground; the company makes 18) to the place, up to three days away, where a round
+  trip does the most good, with up to three wares out and three back; the markets change **when a cart arrives**. They rest between
+  trips, three days in winter and one in spring. Hover one for whose it is, where it goes and what it carries.
+  - **Bandits, orcs and goblins rob them**: a band that sees one within 6 tiles runs it down (never near the walls) and is busy with it
+    for **half a day**, *Under attack!* over the cart; the journal says so if the company is within 9 tiles. **Attack the band in
+    that time** and the merchant and the guards fight beside the company. Win, and the cart goes on: the merchant, if alive, pays 40
+    gold and 25 more for each strength of the band above Weak, and the standing rises by 4 with the cart's settlement and 2 with the
+    one it trades with. Withdraw, and they take the load.
+  - **If nobody comes**, the robbers win 40% of the time when Weak, 65% Medium, 90% Strong, always from Very strong on; or else the
+    guards drive them off, one robber fewer. A robbed cart goes home empty, and the place it was meant for goes without. The band
+    carries what it took: beat it later and its food, medicine and tools are yours (hides and timber wait for step 32f).
+  - **The caravan contract's caravan** is one of the settlement's own carts (when one is at home): the journal says what it carries,
+    which reaches the other market with it. If the contract is lost, so is the cart, and another is built in 10 days.
 - **Tools** (step 30c): the daily mending on the road and in camp (*Armor* below) spends them, a unit for every 10
   points mended (twice as many with a **Blacksmith** in the company), the smallest entries first (scrap iron before a
   tool roll). When they do not reach, each piece mends less; with none, nothing mends until the company buys more or
@@ -1843,6 +1856,7 @@ scripts/
   data/deal.gd                the negotiation table (step 28c): the keyword labeller, the giver's rules, the replies
   data/supplies.gd            the supplies (step 30a): food, tools and medicine, their kinds, units and spoiling, the
                               markets' prices (by the wares, step 32a), the counters, the drawn icons
+  world/trade_cart.gd         a merchant's cart (step 32b): its trip, load, people, and the band upon it
   data/attachments.gd         the 56 varieties of what stands around a settlement (step 32a): name, words, ware, whose
   data/seasons.gd             the seasons (step 31): the calendar from the day, the snow's cover, the tints, the words
   ai/negotiator_ai.gd         the negotiator's AI (step 28d): the model's reader and voice, its checks, its download
@@ -2044,7 +2058,7 @@ tools/march_sim.tscn          step 30g: a month's march of a new company through
                               in user://saves_march)
 tools/trade_sim.tscn          step 32: settlements' attachments and trade (the game's own Trade) on generated worlds: how many
                               places make each ware, how scarce each is with the carts and without, the carts on the road, how
-                              often a level changes; `-- --worlds=8 --presets=medium`, or `--one=medium:1` for one world
+                              often a level changes, how many carts the world's warbands attack and rob (32b); `-- --worlds=8 --presets=medium`, or `--one=medium:1` for one world
                               settlement by settlement (about ten seconds a preset; saves nothing)
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know, or with --fatigue
@@ -2625,6 +2639,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
 - `--mouse=X,Y`: in battle and on the map, pretends the mouse is at that point of the screen (to capture the tooltips)
 - `--map-zoom=Z`: the world map starts at zoom Z (`0.5`, `1` or `2`; `0.5` shows much more of the map)
+- `--cart-attack`: bandits upon a merchant's cart near the company, and another cart passing (with `--open-menu=encounter`, the
+  robbers' window)
 - `--map-focus=X,Y`: the world map camera starts on that cell and stays there (to capture the far north or south)
 - `--enemies=FACTION[:TIER]`: (standalone battle) fights that faction (`bandits`, `orcs`, `goblins`, `undead`,
   `wolves`, `spiders`) at that strength (0 to 5; default 2)

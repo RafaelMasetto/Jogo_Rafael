@@ -31,6 +31,11 @@ var repath_left := 0.0
 ## A raid: the settlement's cell it marches on (-1, -1 when it does not) and the day it means to arrive.
 var raid_cell := Vector2i(-1, -1)
 var raid_day := 0.0
+## Step 32b: the cart it hunts or is robbing (TradeCart.id, or -1), the day until which it leaves the carts alone, and the
+## wares it has robbed ({ware: how much}): whoever beats it takes them.
+var prey := -1
+var sated_until := 0.0
+var booty: Dictionary = {}
 
 
 static func create(new_id: int, new_tier: int, rng: RandomNumberGenerator, new_faction := "bandits") -> EnemyParty:
@@ -117,6 +122,8 @@ static func summarize(classes: Array) -> String:
 ## "detect": how much farther than usual thieves (ContractTypes.THIEVES) notice the company: more while it
 ## carries a valuable cargo (Game.detect_factor). "now": the day (Game.time_days), for a raid's march.
 func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool, rng: RandomNumberGenerator, detect := 1.0, now := 0.0) -> void:
+	if _robbing(dd, world, now):  # step 32b: busy with a cart, it sees nothing else
+		return
 	var dist := pos.distance_to(player_pos) / WorldState.TILE
 	var keen := detect if ContractTypes.THIEVES.has(faction) else 1.0
 
@@ -138,6 +145,8 @@ func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool,
 	if is_raiding() and mode != Mode.CHASE:
 		_march(dd, world, now)
 		return
+	if _hunt(dd, world, now):  # step 32b
+		return
 	if mode == Mode.IDLE:
 		idle_left -= dd
 		if idle_left <= 0.0:
@@ -154,6 +163,59 @@ func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool,
 	if mode != Mode.IDLE:
 		var speed := CHASE_SPEED if mode == Mode.CHASE else WANDER_SPEED
 		pos = world.travel(pos, path, speed * dd)
+
+
+## Step 32b: with a cart in its hands it stays there until it is done (Trade.finish_attack). True while it is.
+func _robbing(dd: float, world: WorldState, now: float) -> bool:
+	if prey < 0 or prey >= world.carts.size() or world.carts[prey].attacker != id:
+		return false
+	var cart: TradeCart = world.carts[prey]
+	cart.attack_left -= dd
+	if cart.attack_left > 0.0:
+		return true
+	Trade.finish_attack(world, cart, self, now)
+	leave_carts(now)
+	return true
+
+
+## Step 32b: a band of robbers that sees a cart goes after it. True while it does.
+func _hunt(dd: float, world: WorldState, now: float) -> bool:
+	if mode == Mode.CHASE or not Trade.ROBBERS.has(faction) or now < sated_until:
+		prey = -1
+		return false
+	var cart: TradeCart = Trade.prey_for(world, pos)
+	if cart == null:
+		if prey >= 0:  # it got away
+			prey = -1
+			path = []
+			mode = Mode.IDLE
+			idle_left = 0.2
+		return false
+	if cart.id != prey:
+		prey = cart.id
+		repath_left = 0.0
+	if pos.distance_to(cart.pos) <= Trade.CART_REACHED * WorldState.TILE:
+		path = []
+		mode = Mode.IDLE
+		Trade.attack(world, cart, self)
+		return true
+	repath_left -= dd
+	if repath_left <= 0.0 or path.is_empty():
+		path = world.find_path(pos, world.world_to_cell(cart.pos))
+		path.append(cart.pos)
+		repath_left = 0.04
+	mode = Mode.WANDER
+	pos = world.travel(pos, path, CHASE_SPEED * dd)
+	return true
+
+
+## Step 32b: done with the carts for a while.
+func leave_carts(now: float) -> void:
+	prey = -1
+	sated_until = snappedf(now + Trade.SATED_DAYS, 0.01)
+	mode = Mode.IDLE
+	idle_left = 0.2
+	path = []
 
 
 func is_raiding() -> bool:
@@ -201,6 +263,9 @@ func to_dict() -> Dictionary:
 		"repath_left": repath_left,
 		"raid_cell": SaveSystem.cell_to_array(raid_cell),
 		"raid_day": raid_day,
+		"prey": prey,
+		"sated_until": sated_until,
+		"booty": booty.duplicate(),
 	}
 
 
@@ -231,4 +296,10 @@ static func from_dict(d: Dictionary) -> EnemyParty:
 	if d.has("raid_cell"):  # saves before version 17 had no raids
 		p.raid_cell = SaveSystem.array_to_cell(d["raid_cell"])
 		p.raid_day = float(d.get("raid_day", 0.0))
+	p.prey = int(d.get("prey", -1))  # step 32b (version 59)
+	p.sated_until = float(d.get("sated_until", 0.0))
+	if d.get("booty") is Dictionary:
+		for ware in d["booty"]:
+			if Trade.WARES.has(str(ware)):
+				p.booty[str(ware)] = float(d["booty"][ware])
 	return p

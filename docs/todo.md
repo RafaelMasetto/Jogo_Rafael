@@ -10,9 +10,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Now: step 32, settlements' attachments, production and trade** (the owner's pick, 2026-12-22, as work that waits for no
   painting): **settled with the owner** (`docs/trade.md`: carts real on the map, warbands that burn and hold attachments, gear
   by the wares too, trade goods and valuables also as loot, the peoples' own attachments many and varied). **32a is done**
-  (2026-12-22, save version 58): the attachments, the wares' levels, the supplies' prices by them. **Worth a look in play**: the
-  attachments' drawings on the map (in code until PixelLab's allowance is back, 2027-01-07), whether the levels are easy to read,
-  whether prices move enough to plan a march by. **Next: 32b**, the merchants' carts on the map. Also open and free of painting:
+  (2026-12-22, save version 58): the attachments, the wares' levels, the supplies' prices by them. **32b is done** (2026-12-22, save
+  version 59): the merchants' carts on the map, robbed by warbands and saved by the company. **Worth a look in play**: the
+  attachments' and the cart's drawings on the map (in code until PixelLab's allowance is back, 2027-01-07), whether the levels are
+  easy to read, whether prices move enough to plan a march by, how often a robbery is near enough to reach in half a day, whether
+  the merchant's pay (40 gold and up) is worth the fight. **Next: 32c**, attachments burnt and held, the news, two new contracts.
+  Also open and free of painting:
   the elf woman's baked clips no action plays yet (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse,
   break their nerve), step 36's design.
 - **The peoples' bodies at their right sizes: a pilot** (2026-12-20, the owner: dwarves and goblins far too big and
@@ -492,6 +495,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 32b: the merchants' carts on the map** (2026-12-22, save version 59). `TradeCart` (`WorldState.carts`): a town has one cart, a
+  city two, each with a merchant and guards who are always the same people. `Trade.send_out` picks the trip that does the most good,
+  `move_carts` walks them (from `Game.advance_time`, so nights at the inn count too), and the stores change on arrival. Bandits, orcs
+  and goblins hunt them (`EnemyParty._hunt`, `Trade.attack`): half a day upon the cart, in which the company can attack the band with
+  the merchant and guards as allies (`Game._add_cart`, `_cart_after_battle`): saved, it pays and two settlements think better of the
+  company; left, the robbers win by their strength (`ROB_CHANCE`) and carry the load (`EnemyParty.booty`) until somebody beats them.
+  The caravan contract takes one of the settlement's carts (`Trade.hire`, `deliver`, `lose`). Tokens, tooltips, the journal's news
+  of what happens within 9 tiles, a line in the encounter window, `--cart-attack` for pictures. `tools/trade_sim.tscn` now lets the
+  world's own warbands loose on the carts: in a medium world 5.4 carts are on the road, 16 trips in a hundred are attacked and 8
+  robbed, an attack somewhere every two or three days. Three staged robberies played through from the map to the battle and back.
 - **Step 32a: settlements' attachments and what they have plenty of** (2026-12-22, save version 58). Around every settlement stand
   its attachments (`Town.attachments`: a village and a castle one, a town two, a city three), chosen from the land with no dice
   (`Trade.assign`: each ware first to the place that suits it best, then what suits each place, the common ones weighing less) and
@@ -4003,7 +4016,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     `docs/trade.md` (2026-12-22). Parts:
     - ~~**32a.** The attachments and the levels: chosen from the map, drawn in code; the stores, prices and what is on sale~~ Done
       (see *Done*);
-    - **32b.** The carts on the map: they travel, trade and are robbed; the caravan contract's caravan is one of them.
+    - ~~**32b.** The carts on the map: they travel, trade and are robbed; the caravan contract's caravan is one of them~~ Done
+      (see *Done*);
     - **32c.** Trouble: attachments burnt and held, the news, the contracts to clear one and to bring a ware.
     - **32d.** Gear by the wares, and the 32 gifts of the peoples' own attachments.
     - **32e.** Seasons and balance.

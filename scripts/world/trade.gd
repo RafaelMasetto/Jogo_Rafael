@@ -3,8 +3,8 @@ extends RefCounted
 ## Step 32a (docs/trade.md): what settlements make, use and lack. Every settlement has **attachments** (Attachments)
 ## chosen from the land around it, each making one of eight **wares**; a **store** of each ware, in days of its needs, which
 ## shows as one of four **levels** (None, Short, Enough, Plenty), and the level sets the price and what is on sale (Supplies).
-## The towns' merchants carry what one place has plenty of to where it is short: for now out of sight (WorldState.carts);
-## step 32b puts their carts on the map.
+## The towns' merchants carry what one place has plenty of to where it is short, on carts that cross the map
+## (WorldState.carts, TradeCart; step 32b), where warbands rob them and the company can save them.
 ##
 ## Nothing here is rolled with the campaign's dice: the same map always gets the same attachments.
 
@@ -49,13 +49,36 @@ const RECOVER_DAYS := 3.0
 const RECOVER := 0.2
 
 ## The carts: tiles of open ground a day; how far they go, one way, in days; what they carry, of how many wares, each way;
-## how many days of store must part two places for a trip; how many in a hundred are robbed (until step 32b's warbands).
+## how many days of store must part two places for a trip; the days of rest between trips, by season (the roads are bad in
+## winter); their guards, by the settlement they belong to.
 const CART_SPEED := 10.0
 const CART_REACH := 3.0
 const CART_LOAD := 40.0
 const CART_WARES := 3
 const CART_GAP := 6.0
-const CART_ROBBED := 15
+const CART_REST := [1, 0, 0, 3]
+const CART_GUARDS := {"town": 2, "city": 3}
+## Warbands (step 32b): who robs carts, from how many tiles they see one, how near the walls it is safe, how long the robbery
+## takes, in days (the company's chance to come), and how long a band leaves the carts alone after one.
+const ROBBERS := ["bandits", "orcs", "goblins"]
+const CART_SIGHT := 6.0
+const CART_REACHED := 0.6
+const SAFE_NEAR := 1.5
+const ATTACK_DAYS := 0.5
+const SATED_DAYS := 4.0
+## How often the robbers win when nobody comes, by the band's strength (Weak to Legendary).
+const ROB_CHANCE := [0.4, 0.65, 0.9, 1.0, 1.0, 1.0]
+## A cart lost for good (the company let its merchant fall) is built again in so many days.
+const LOST_DAYS := 10
+## What the company gets for a cart it saves: gold, and more by the band's strength; the standing with the cart's own
+## settlement and with the one it trades with.
+const RESCUE_GOLD := 40
+const RESCUE_GOLD_PER_TIER := 25
+const RESCUE_STANDING := 4
+const RESCUE_STANDING_OTHER := 2
+## A band's robbed wares, as supplies for the company that beats it: the kind, for each full share of a cart (CART_LOAD / 3).
+## Hides and timber are of no use on the road (step 32f makes them goods).
+const BOOTY := {"grain": "grain", "meat": "salt_pork", "fish": "dried_fish", "herbs": "herbs", "cloth": "bandages", "iron": "tool_roll"}
 ## The days a new world's trade runs before the campaign begins, so its markets look lived in.
 const RUN_IN_DAYS := 30
 
@@ -268,11 +291,11 @@ static func price_factor(t: Town, ware: String) -> float:
 	return float(PRICE[level(t, ware)]) if WARES.has(ware) else 1.0
 
 
-## A day passes: every settlement makes and uses its wares, and the carts set out and come home.
+## A day passes: every settlement makes and uses its wares, and the carts that rest at home look for a trip.
 static func daily(w: WorldState, day: int) -> void:
 	for t in w.towns:
 		_make_and_use(t)
-	_run_carts(w, day)
+	send_out(w, day)
 	for t in w.towns:
 		for ware in WARES:
 			t.stores[ware] = _tidy(clampf(t.stores[ware], 0.0, MOST_DAYS))
@@ -307,71 +330,189 @@ static func sack(t: Town) -> void:
 static func run_in(w: WorldState, last_day: int) -> void:
 	for i in RUN_IN_DAYS:
 		daily(w, last_day - RUN_IN_DAYS + i)
+		for step in 4:
+			move_carts(w, 0.25, last_day - RUN_IN_DAYS + i)
 
 
-# ------------------------------------------------------------------ the carts, out of sight until step 32b
+# ------------------------------------------------------------------ the carts (step 32b)
 
-## Each town's merchants have a cart, each city's two (WorldState.carts, made when first needed). A cart at home goes where
-## a round trip does the most good, with up to CART_WARES wares out and as many back.
-## A cart: {"home": town id, "to": town id or -1 (at home), "arrives" and "back": the days, "turned": on its way back,
-## "robbed": 0, or 1 on the way out, 2 on the way back, "load": {ware: how much}}.
-static func _run_carts(w: WorldState, day: int) -> void:
-	if w.carts.is_empty():
-		for t in w.towns:
-			for i in int(CARTS.get(t.kind, 0)):
-				w.carts.append(_at_home(t.id))
-	for i in w.carts.size():
-		var c: Dictionary = w.carts[i]
-		var home: Town = w.towns[c["home"]]
-		if c["to"] < 0:
-			_set_out(w, c, home, day, i)
-			continue
-		var dest: Town = w.towns[c["to"]]
-		if not c["turned"] and day >= c["arrives"]:
-			c["turned"] = true
-			if c["robbed"] == 1:
-				c["load"] = {}  # nothing arrives, and there is nothing to trade for the way back
-			else:
-				_unload(dest, c["load"])
-				c["load"] = _take(dest, _cargo(dest, home))
-				if c["robbed"] == 2:
-					c["load"] = {}
-		if day >= c["back"]:
-			_unload(home, c["load"])
-			w.carts[i] = _at_home(home.id)
-
-
-static func _at_home(town_id: int) -> Dictionary:
-	return {"home": town_id, "to": -1, "arrives": 0.0, "back": 0.0, "turned": false, "robbed": 0, "load": {}}
-
-
-static func _set_out(w: WorldState, c: Dictionary, home: Town, day: int, index: int) -> void:
-	var dest: Town = null
-	var best := 0.0
-	var best_way := 0.0
+## Each town's merchants have a cart, each city's two; made when a world has none.
+static func make_carts(w: WorldState) -> void:
 	for t in w.towns:
-		if t == home:
+		for i in int(CARTS.get(t.kind, 0)):
+			var c := TradeCart.new()
+			c.id = w.carts.size()
+			c.home = t.id
+			w.carts.append(c)
+	for c in w.carts:
+		_ready_at_home(w, c, 0)
+
+
+## A cart back at home, resting until "rest_until".
+static func _ready_at_home(w: WorldState, c: TradeCart, rest_until: int) -> void:
+	c.dest = -1
+	c.turned = false
+	c.load = {}
+	c.path = []
+	c.attacker = -1
+	c.attack_left = 0.0
+	c.contract = -1
+	c.pos = w.cell_center(w.towns[c.home].cell)
+	c.rest_until = rest_until
+	if c.merchant == "":
+		c.merchant = c.people(w)[0].display_name
+
+
+## The carts at home set out, each where a round trip does the most good, with up to CART_WARES wares out and as many back.
+static func send_out(w: WorldState, day: int) -> void:
+	if w.carts.is_empty():
+		make_carts(w)
+	for c in w.carts:
+		if c.dest >= 0 or day < c.rest_until:
 			continue
-		var way := cart_days(w, home, t)
-		if way > CART_REACH:
+		var home: Town = w.towns[c.home]
+		var dest: Town = null
+		var best := 0.0
+		for t in w.towns:
+			if t == home:
+				continue
+			var way := cart_days(w, home, t)
+			if way > CART_REACH:
+				continue
+			var v := 0.0
+			for ware in _cargo(home, t) + _cargo(t, home):
+				v += absf(float(home.stores[ware]) - float(t.stores[ware]))
+			v /= 0.6 + way
+			if v > best:
+				best = v
+				dest = t
+		if dest != null:
+			c.dest = dest.id
+			c.load = _take(home, _cargo(home, dest))
+			_head_for(w, c, dest)
+
+
+static func _head_for(w: WorldState, c: TradeCart, t: Town) -> void:
+	c.path = w.find_path(c.pos, t.cell)
+	if c.path.is_empty() or c.path[-1] != w.cell_center(t.cell):
+		c.path.append(w.cell_center(t.cell))
+
+
+## The carts move on for "dd" days (every step of the clock, Game.advance_time). One with a warband on it stands still.
+static func move_carts(w: WorldState, dd: float, day: int) -> void:
+	for c in w.carts:
+		if not c.on_road():
 			continue
-		var v := 0.0
-		for ware in _cargo(home, t) + _cargo(t, home):
-			v += absf(float(home.stores[ware]) - float(t.stores[ware]))
-		v /= 0.6 + way
-		if v > best:
-			best = v
-			best_way = way
-			dest = t
-	if dest == null:
+		if c.attacker >= 0:
+			if w.party_by_id(c.attacker) != null:
+				continue
+			c.attacker = -1  # the band on it is gone
+		if c.path.is_empty():
+			_head_for(w, c, w.towns[c.heading()])
+		c.pos = w.travel(c.pos, c.path, CART_SPEED * dd)
+		if c.path.is_empty():
+			_arrive(w, c, day)
+
+
+static func _arrive(w: WorldState, c: TradeCart, day: int) -> void:
+	var home: Town = w.towns[c.home]
+	if c.turned:
+		_unload(home, c.load)
+		_ready_at_home(w, c, day + int(CART_REST[Seasons.season(maxi(1, day))]))
 		return
-	c["to"] = dest.id
-	c["arrives"] = _tidy(day + best_way)
-	c["back"] = _tidy(day + best_way * 2.0)
-	c["turned"] = false
-	var roll := absi(hash([day, home.id, index]))
-	c["robbed"] = (1 + (roll / 100) % 2) if roll % 100 < CART_ROBBED else 0
-	c["load"] = _take(home, _cargo(home, dest))
+	var dest: Town = w.towns[c.dest]
+	_unload(dest, c.load)
+	c.turned = true
+	c.load = _take(dest, _cargo(dest, home))
+	_head_for(w, c, home)
+
+
+## The cart a warband at "pos" would hunt: the nearest in sight, or null.
+static func prey_for(w: WorldState, pos: Vector2) -> TradeCart:
+	var best: TradeCart = null
+	var best_d := CART_SIGHT * WorldState.TILE
+	for c in w.carts:
+		var d := pos.distance_to(c.pos)
+		if d <= best_d and c.can_be_hunted(w):
+			best = c
+			best_d = d
+	return best
+
+
+## A warband falls on a cart: both stand still for ATTACK_DAYS.
+static func attack(w: WorldState, c: TradeCart, party: EnemyParty) -> void:
+	c.attacker = party.id
+	c.attack_left = ATTACK_DAYS
+	w.cart_news.append({"what": "attacked", "cart": c.id, "party": party.display_name, "pos": c.pos})
+
+
+## The time is up and nobody came. The robbers win by ROB_CHANCE of their strength, and take the load; or else the guards
+## drive them off, one robber fewer.
+static func finish_attack(w: WorldState, c: TradeCart, party: EnemyParty, now: float) -> void:
+	var roll := (absi(hash([c.id, party.id, floori(now * 100.0)])) % 1000) / 1000.0
+	if roll < float(ROB_CHANCE[clampi(party.tier, 0, ROB_CHANCE.size() - 1)]):
+		rob(w, c, party)
+		return
+	c.attacker = -1
+	if party.army.size() > 1:
+		party.army.remove_at(party.army.size() - 1 if party.army[-1] != party.chief_class() else 0)
+	w.cart_news.append({"what": "driven_off", "cart": c.id, "party": party.display_name, "pos": c.pos})
+
+
+## The load goes to the band (EnemyParty.booty) and the cart runs for home, empty.
+static func rob(w: WorldState, c: TradeCart, party: EnemyParty) -> void:
+	for ware in c.load:
+		party.booty[ware] = _tidy(float(party.booty.get(ware, 0.0)) + float(c.load[ware]))
+	c.load = {}
+	c.attacker = -1
+	c.turned = true
+	_head_for(w, c, w.towns[c.home])
+	w.cart_news.append({"what": "robbed", "cart": c.id, "party": party.display_name, "pos": c.pos})
+
+
+## What a band robbed, as supplies for the company, {kind: units} (BOOTY).
+static func booty_supplies(booty: Dictionary) -> Dictionary:
+	var out := {}
+	for ware in booty:
+		if not BOOTY.has(ware):
+			continue
+		var kind := str(BOOTY[ware])
+		var units := roundi(float(booty[ware]) / (CART_LOAD / CART_WARES) * int(Supplies.kind(kind)["units"]))
+		if units > 0:
+			out[kind] = units
+	return out
+
+
+## A caravan contract is signed (Game._start_escort): one of the settlement's carts at home goes with the company, loaded for
+## the destination, off the map until it arrives. null when every cart is out: the merchant hires a wagon.
+static func hire(w: WorldState, from: Town, to: Town, contract_id: int) -> TradeCart:
+	if w.carts.is_empty():
+		make_carts(w)
+	for c in w.carts:
+		if c.home != from.id or c.dest >= 0:
+			continue
+		c.dest = to.id
+		c.contract = contract_id
+		var wares := _cargo(from, to)
+		if wares.is_empty():  # nothing the other much lacks: what there is most of
+			wares = [WARES.reduce(func(a, b): return b if float(from.stores[b]) > float(from.stores[a]) else a)]
+		c.load = _take(from, wares)
+		return c
+	return null
+
+
+## The company brought its caravan in: the cart trades there and goes home by itself.
+static func deliver(w: WorldState, contract_id: int, day: int) -> void:
+	for c in w.carts:
+		if c.contract == contract_id:
+			c.contract = -1
+			c.pos = w.cell_center(w.towns[c.dest].cell)
+			_arrive(w, c, day)
+
+
+## A caravan contract came to nothing: its cart is lost, and built again in LOST_DAYS.
+static func lose(w: WorldState, c: TradeCart, day: int) -> void:
+	_ready_at_home(w, c, day + LOST_DAYS)
 
 
 ## The wares a cart would take from one settlement to another: those the two are furthest apart in, in days of store.
@@ -397,8 +538,10 @@ static func _take(from: Town, wares: Array) -> Dictionary:
 
 
 static func _unload(to: Town, load: Dictionary) -> void:
+	if to.stores.is_empty():
+		first_stores(to)
 	for ware in load:
-		to.stores[ware] = _tidy(float(to.stores[ware]) + float(load[ware]) / float(USES.get(to.kind, 1.0)))
+		to.stores[ware] = _tidy(minf(MOST_DAYS, float(to.stores[ware]) + float(load[ware]) / float(USES.get(to.kind, 1.0))))
 
 
 ## The days a cart takes between two settlements, by the best way there is (kept in WorldState.cart_ways). INF for those too
@@ -449,6 +592,32 @@ static func seen_text(seen: Dictionary) -> String:
 	return "; ".join(parts)
 
 
+## "grain, cloth" (the wares of a load, the most first).
+static func load_text(load: Dictionary) -> String:
+	var wares: Array = load.keys()
+	wares.sort_custom(func(a, b): return float(load[a]) > float(load[b]) or (load[a] == load[b] and str(a) < str(b)))
+	return ", ".join(wares.map(func(x): return ware_name(str(x)).to_lower()))
+
+
+## A cart's tooltip on the map: whose it is, where it goes, what it carries, who guards it, and who is on it.
+static func cart_tip(w: WorldState, c: TradeCart) -> String:
+	var home: Town = w.towns[c.home]
+	var lines: Array = [Loc.t("%s's cart, of %s") % [c.merchant, home.display_name]]
+	if c.load.is_empty():
+		lines.append(Loc.t("Going home to %s, empty.") % home.display_name if c.turned else Loc.t("On the way to %s, empty: it goes to buy.") % w.towns[c.dest].display_name)
+	elif c.turned:
+		lines.append(Loc.t("Going home to %s with %s.") % [home.display_name, load_text(c.load)])
+	else:
+		lines.append(Loc.t("On the way to %s with %s.") % [w.towns[c.dest].display_name, load_text(c.load)])
+	lines.append(Loc.t("%d guards walk with it.") % c.guards(w))
+	var party := w.party_by_id(c.attacker)
+	if party != null:
+		lines.append(Loc.t("Under attack by %s! Attack them before they are done and its guards fight beside you; save the cart and the merchant pays.") % party.display_name)
+	else:
+		lines.append(Loc.t("What it carries is cheap where it comes from and wanted where it goes. Bandits, orcs and goblins rob such carts."))
+	return "\n".join(lines)
+
+
 ## Every text shown from the tables above, for the translation test.
 static func all_texts() -> Array:
 	return WARE_NAMES.values() + WARE_USES.values() + LEVEL_NAMES + ["plenty of %s", "short of %s", "no %s",
@@ -479,16 +648,15 @@ static func clean_stores(d) -> Dictionary:
 
 
 ## The carts read back, or [] (they are made again, at home) when any of them is broken.
-static func clean_carts(list, towns: int) -> Array:
+static func clean_carts(w: WorldState, list) -> Array:
 	var out: Array = []
-	for c in list if list is Array else []:
-		if not c is Dictionary or int(c.get("home", -1)) < 0 or int(c["home"]) >= towns or int(c.get("to", -1)) >= towns:
+	for d in list if list is Array else []:
+		var c := TradeCart.from_dict(d, w.towns.size())
+		if c == null:
 			return []
-		var load := {}
-		if c.get("load") is Dictionary:
-			for ware in c["load"]:
-				if WARES.has(str(ware)):
-					load[str(ware)] = float(c["load"][ware])
-		out.append({"home": int(c["home"]), "to": int(c.get("to", -1)), "arrives": float(c.get("arrives", 0.0)),
-			"back": float(c.get("back", 0.0)), "turned": bool(c.get("turned", false)), "robbed": int(c.get("robbed", 0)), "load": load})
+		c.id = out.size()
+		out.append(c)
+	for c in out:
+		if c.merchant == "" or c.dest < 0:
+			_ready_at_home(w, c, c.rest_until)
 	return out

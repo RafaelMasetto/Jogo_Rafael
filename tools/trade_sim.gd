@@ -3,7 +3,9 @@ extends Node
 ## each preset it makes some worlds and runs their days, and prints: how many attachments a world has for each ware, the
 ## worlds where a ware is made nowhere, how many varieties repeat; how often a ware is None, Short, Enough or Plenty, with
 ## the carts and with none; the carts on the road at a time; how often the levels change; the widest price ratio between two
-## places a cart's reach apart; and the slowest day and world, in milliseconds.
+## places a cart's reach apart; the slowest day and world, in milliseconds; and (step 32b) how the carts fare among the
+## world's own warbands, which roam and grow as in a campaign where the company stays out of it: how many trips, how many carts
+## were attacked, robbed and saved by their guards.
 ##
 ## Usage (from the project folder; about ten seconds a preset at 8 worlds; presets can run side by side, nothing is saved):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tools/trade_sim.tscn -- [--worlds=8]
@@ -64,6 +66,9 @@ func _run_preset(preset: String) -> void:
 	var own := 0
 	var road := 0
 	var changes := 0
+	var fate := {"attacked": 0, "robbed": 0, "driven_off": 0}
+	var trips := 0
+	var bands := 0
 	var gap := 0.0
 	var slowest := 0
 	var assign_ms := 0
@@ -96,11 +101,18 @@ func _run_preset(preset: String) -> void:
 		var last := {}
 		for d in range(1, days + 1):
 			var t1 := Time.get_ticks_msec()
+			var resting := w.carts.filter(func(c): return c.dest < 0)
 			Trade.daily(w, d)
+			trips += resting.filter(func(c): return c.dest >= 0).size() if d > WARM_UP else 0
+			_roam(w, d)
 			slowest = maxi(slowest, Time.get_ticks_msec() - t1)
+			for n in w.cart_news:
+				fate[n["what"]] += 1 if d > WARM_UP else 0
+			w.cart_news.clear()
 			if d <= WARM_UP:
 				continue
-			road += w.carts.filter(func(c): return c["to"] >= 0).size()
+			bands += w.parties.size()
+			road += w.carts.filter(func(c): return c.on_road()).size()
 			for t in w.towns:
 				for ware in Trade.WARES:
 					var l := Trade.level(t, ware)
@@ -124,6 +136,22 @@ func _run_preset(preset: String) -> void:
 	print("   with carts: " + _share(with_carts))
 	print("   carts on the road %.1f, level changes a settlement a day %.2f, widest price ratio within reach %.2f, assign %d ms, slowest day %d ms" % [
 		road / counted, float(changes) / counted / (float(settlements) / worlds), gap, assign_ms, slowest])
+	print("   warbands %.1f; trips a day %.2f; attacked %.1f in a hundred trips, robbed %.1f, driven off %.1f" % [bands / counted, trips / counted,
+		100.0 * fate["attacked"] / maxi(1, trips), 100.0 * fate["robbed"] / maxi(1, trips), 100.0 * fate["driven_off"] / maxi(1, trips)])
+
+
+## A day of the map: the carts and the warbands move, and new bands come, with the company far away.
+const STEPS := 40
+var _dice := RandomNumberGenerator.new()
+
+
+func _roam(w: WorldState, d: int) -> void:
+	for i in STEPS:
+		var now := d + float(i) / STEPS
+		Trade.move_carts(w, 1.0 / STEPS, d)
+		for p in w.parties:
+			p.update(1.0 / STEPS, w, Vector2(-9999, -9999), false, _dice, 1.0, now)
+	w.update_spawns(float(d), _dice, 0)
 
 
 func _print_one(preset: String, s: int) -> void:

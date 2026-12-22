@@ -43,6 +43,7 @@ func _ready() -> void:
 	_test_young_world()  # step 23g
 	_test_supplies()  # step 30a
 	_test_trade()  # step 32a
+	_test_carts()  # step 32b
 	_test_hunger()  # step 30b
 	_test_tools()  # step 30c
 	_test_medicine()  # step 30d
@@ -211,6 +212,177 @@ func _test_supplies() -> void:
 	Game.contracts = kept_contracts
 
 
+## Step 32b (docs/trade.md): the carts cross the map and trade on arrival; robbers see one, fall on it, and take its load or are
+## driven off; the company saves it (its people as allies, the pay, the standing) or loses it; the booty of a beaten band; the
+## caravan contract's cart; the save.
+func _test_carts() -> void:
+	var w := _generate(WorldSettings.from_preset("medium"), SEEDS[0])
+	var kept := {"world": Game.world, "gold": Game.gold, "rep": Game.town_rep.duplicate(), "house": Game.house_rep.duplicate(),
+		"supplies": Game.supplies.duplicate(true), "company": Game.company.duplicate(), "contracts": Game.contracts.duplicate(),
+		"events": Game.reputation_events.duplicate(true), "battle": Game.pending_battle.duplicate(), "over": Game.game_over}
+	Game.world = w
+	Game.contracts = []
+	w.parties.clear()
+	for t in w.towns:
+		_stock(t, Trade.Level.ENOUGH)
+	Trade.make_carts(w)
+	var c: TradeCart = w.carts[0]
+	var home: Town = w.towns[c.home]
+	var near: Array = w.towns.filter(func(t): return t != home and Trade.cart_days(w, home, t) <= Trade.CART_REACH)
+	_check(not near.is_empty() and c.merchant != "" and c.merchant == c.people(w)[0].display_name, "a cart has a merchant, always the same (%s)" % c.merchant)
+	_check(c.people(w).size() == 1 + c.guards(w) and c.people(w)[1].display_name == c.people(w)[1].display_name, "and guards")
+	# A trip: it sets out from the settlement with plenty, is on the road, and the stores change when it arrives.
+	home.stores["iron"] = 20.0
+	near[0].stores["iron"] = 2.0
+	near[0].stores["fish"] = 20.0
+	home.stores["fish"] = 2.0
+	Trade.send_out(w, 200)
+	_check(c.dest >= 0 and c.load.has("iron") and c.on_road() and home.stores["iron"] < 20.0, "it sets out with what home has plenty of")
+	var dest: Town = w.towns[c.dest]
+	var iron: float = dest.stores["iron"]
+	Trade.move_carts(w, 0.05, 200)
+	_check(c.pos.distance_to(w.cell_center(home.cell)) > 1.0 and dest.stores["iron"] == iron, "on the road, nothing has arrived yet")
+	for i in 400:
+		if c.turned:
+			break
+		Trade.move_carts(w, 0.05, 200)
+	_check(c.turned and dest.stores["iron"] > iron, "arrived: the iron is in the other market")
+	for i in 400:
+		if c.dest < 0:
+			break
+		Trade.move_carts(w, 0.05, 200)
+	_check(c.dest < 0 and c.rest_until == 200 + int(Trade.CART_REST[Seasons.season(200)]) and int(Trade.CART_REST[3]) > int(Trade.CART_REST[1]),
+		"home again, resting longer in winter")
+	# Robbers: they see it, run it down, and stand on it while it lasts.
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 5
+	var far := Vector2(-99999, -99999)
+	var set_up := func(tier: int, faction := "bandits") -> EnemyParty:
+		w.parties.clear()
+		w.cart_news.clear()
+		c.dest = dest.id
+		c.turned = false
+		c.attacker = -1
+		c.load = {"grain": 14.0, "iron": 13.0, "hides": 13.0}
+		c.path = w.find_path(w.cell_center(home.cell), dest.cell)
+		c.pos = c.path[c.path.size() / 2]
+		c.path = c.path.slice(c.path.size() / 2)
+		var p := EnemyParty.create(900 + tier, tier, dice, faction)
+		p.pos = c.pos + Vector2(40, 0)
+		w.parties.append(p)
+		return p
+	var wolves: EnemyParty = set_up.call(1, "wolves")
+	wolves.update(0.05, w, far, false, dice, 1.0, 200.0)
+	_check(wolves.prey < 0 and c.attacker < 0, "wolves leave the carts alone")
+	var band: EnemyParty = set_up.call(5)
+	c.pos = w.cell_center(home.cell)
+	band.pos = c.pos + Vector2(20, 0)
+	_check(not c.can_be_hunted(w), "nobody robs it at the walls")
+	band = set_up.call(5)
+	for i in 40:
+		if c.attacker >= 0:
+			break
+		band.update(0.02, w, far, false, dice, 1.0, 200.0)
+	_check(c.attacker == band.id and w.cart_news.size() == 1 and w.cart_news[0]["what"] == "attacked", "bandits run it down")
+	var at := c.pos
+	Trade.move_carts(w, 0.2, 200)
+	_check(c.pos == at and Game.cart_under(band) == c, "it stands still under them")
+	band.update(0.02, w, band.pos, true, dice, 1.0, 200.0)
+	_check(band.mode != EnemyParty.Mode.CHASE, "and they do not turn on the company meanwhile")
+	_check(Trade.cart_tip(w, c).contains("Under attack") and Trade.cart_tip(w, c).contains(band.display_name), "the cart's tooltip says so")
+	band.update(Trade.ATTACK_DAYS, w, far, false, dice, 1.0, 200.5)
+	_check(c.attacker < 0 and c.load.is_empty() and c.turned and band.booty == {"grain": 14.0, "iron": 13.0, "hides": 13.0}, "nobody came: a legendary band takes everything")
+	_check(band.sated_until > 200.5 and Trade.prey_for(w, band.pos) == null, "and leaves the carts alone for a while")
+	# Weak robbers are sometimes driven off, with one fewer.
+	var off := 0
+	for i in 60:
+		band = set_up.call(0)
+		var size := band.army.size()
+		Trade.attack(w, c, band)
+		Trade.finish_attack(w, c, band, 200.0 + i * 0.37)
+		if c.attacker < 0 and not c.load.is_empty():
+			off += 1
+			_check(band.army.size() == maxi(1, size - 1) and band.booty.is_empty(), "driven off: one robber fewer, nothing taken")
+	_check(off > 15 and off < 55, "weak robbers are driven off about six times in ten (%d of 60)" % off)
+	# The company comes: the cart's people are its allies; beaten robbers leave the cart, its pay and what they had robbed before.
+	Game.company = [_plain_recruit("farmer")]
+	Game.gold = 100
+	Game.town_rep[home.id] = 0
+	Game.town_rep[dest.id] = 0
+	Game.supplies = []
+	band = set_up.call(1)
+	band.booty = {"grain": 13.333, "timber": 9.0}
+	Trade.attack(w, c, band)
+	var battle := {"party_id": band.id, "tier": 1, "faction": "bandits", "enemies": band.army.duplicate(), "party_name": band.display_name, "loot": 0}
+	Game._add_cart(battle, band)
+	_check(battle["cart"] == c.id and battle["allies"].size() == 1 + c.guards(w) and battle["allies"][0] == battle["cart_merchant"], "the merchant and the guards fight beside the company")
+	Game.pending_battle = battle
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(c.attacker < 0 and c.load.has("iron") and not c.turned, "saved, the cart goes on with its load")
+	_check(Game.gold == 100 + Trade.RESCUE_GOLD + Trade.RESCUE_GOLD_PER_TIER and int(Game.town_rep[home.id]) == Trade.RESCUE_STANDING
+		and int(Game.town_rep[dest.id]) == Trade.RESCUE_STANDING_OTHER, "the merchant pays, and two settlements hear of it (%d gold)" % Game.gold)
+	_check(Game.supplies.any(func(e): return e["kind"] == "grain" and int(e["units"]) == 30), "the grain the band had robbed before is the company's")
+	# A merchant who falls pays nothing, and another takes over; a retreat leaves the cart to the robbers.
+	band = set_up.call(1)
+	Trade.attack(w, c, band)
+	battle = {"party_id": band.id, "tier": 1, "faction": "bandits", "enemies": band.army.duplicate(), "party_name": band.display_name, "loot": 0}
+	Game._add_cart(battle, band)
+	battle["cart_merchant"].hp = 0
+	Game.pending_battle = battle
+	var gold := Game.gold
+	var merchant := c.merchant
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(Game.gold == gold and c.buried == 1 and c.merchant != "" and (c.merchant != merchant or c.people(w)[0].display_name == c.merchant), "a fallen merchant pays nothing, and another takes the reins")
+	band = set_up.call(1)
+	Trade.attack(w, c, band)
+	battle = {"party_id": band.id, "tier": 1, "faction": "bandits", "enemies": band.army.duplicate(), "party_name": band.display_name, "loot": 0}
+	Game._add_cart(battle, band)
+	Game.pending_battle = battle
+	Game.finish_battle(GameData.Outcome.RETREAT, {"enemies_left": band.army.duplicate()}, false)
+	_check(c.load.is_empty() and c.turned and band.booty.has("iron") and band.prey < 0, "the company withdrew: they take the load")
+	# The news: only of what the company could see.
+	w.player_pos = c.pos
+	_check(Game.tell_cart_news().contains(c.merchant) and w.cart_news.is_empty(), "what befalls a cart nearby is told")
+	w.cart_news.append({"what": "robbed", "cart": c.id, "party": "X", "pos": c.pos + Vector2(9999, 0)})
+	_check(Game.tell_cart_news() == "" and w.cart_news.is_empty(), "not what happens far away")
+	# The save, with a cart under attack and a band with its booty.
+	band = set_up.call(2)
+	band.booty = {"fish": 5.5}
+	band.prey = c.id
+	Trade.attack(w, c, band)
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(w.to_dict(), "", false, true)))
+	_check(back.carts[0].to_dict() == c.to_dict() and back.parties[0].booty == band.booty and back.parties[0].prey == c.id, "a robbery comes back from the save")
+	var d: Dictionary = w.to_dict()
+	d["carts"] = w.carts.map(func(x): return {"home": x.home, "to": 1, "load": {}})
+	_check(WorldState.from_dict(d).carts.all(func(x): return x.dest < 0 and x.merchant != ""), "a save of version 58: every cart starts at home")
+	# The caravan contract takes one of the settlement's carts; brought in, it trades there and goes home; lost, it is built again.
+	w.parties.clear()
+	Trade._ready_at_home(w, c, 0)
+	for t in w.towns:
+		_stock(t, Trade.Level.ENOUGH)
+	home.stores["cloth"] = 20.0
+	dest.stores["cloth"] = 2.0
+	var hired := Trade.hire(w, home, dest, 77)
+	_check(hired != null and hired.home == home.id and hired.load.has("cloth") and not hired.on_road(), "the caravan is a cart of the town, off the map beside the company")
+	var cloth: float = dest.stores["cloth"]
+	Trade.deliver(w, 77, 200)
+	_check(dest.stores["cloth"] > cloth and hired.contract < 0 and hired.turned and hired.on_road(), "brought in: its cloth is in the market, and it goes home by itself")
+	Trade._ready_at_home(w, hired, 0)
+	hired = Trade.hire(w, home, dest, 78)
+	Game._move_carts(0.01)
+	_check(hired.dest < 0 and hired.rest_until == Game.day() + Trade.LOST_DAYS, "the contract gone, the cart is lost, and built again in some days")
+	Game.world = kept["world"]
+	Game.gold = kept["gold"]
+	Game.town_rep = kept["rep"]
+	Game.house_rep = kept["house"]
+	Game.supplies = kept["supplies"]
+	Game.company = kept["company"]
+	Game.contracts = kept["contracts"]
+	Game.reputation_events = kept["events"]
+	Game.pending_battle = kept["battle"]
+	Game.game_over = kept["over"]
+
+
 ## Step 32a: puts a settlement at one level of every ware.
 func _stock(t: Town, level: int) -> void:
 	for ware in Trade.WARES:
@@ -274,7 +446,7 @@ func _test_trade() -> void:
 	var carts := 0
 	for t in w.towns:
 		carts += int(Trade.CARTS[t.kind])
-	_check(w.carts.size() == carts and w.carts.any(func(c): return c["to"] >= 0), "a cart a town, two a city, some on the road")
+	_check(w.carts.size() == carts and w.carts.any(func(c): return c.dest >= 0), "a cart a town, two a city, some on the road")
 	# A cart's goods leave one store and reach the other.
 	var a: Town = w.towns[0]
 	var b: Town = w.towns[1]
@@ -301,7 +473,7 @@ func _test_trade() -> void:
 	var d: Dictionary = JSON.parse_string(JSON.stringify(w.to_dict(), "", false, true))
 	var back := WorldState.from_dict(d)
 	_check(back.towns.map(func(t): return [t.stores, t.seen, t.seen_day]) == w.towns.map(func(t): return [t.stores, t.seen, t.seen_day]), "the stores and what was seen come back from the save")
-	_check(back.towns[2].attachments == w.towns[2].attachments and back.carts == w.carts, "and the attachments and the carts")
+	_check(back.towns[2].attachments == w.towns[2].attachments and back.carts.map(func(c): return c.to_dict()) == w.carts.map(func(c): return c.to_dict()), "and the attachments and the carts")
 	for td in d["towns"]:
 		for key in ["attachments", "stores", "seen", "seen_day"]:
 			td.erase(key)
@@ -309,7 +481,7 @@ func _test_trade() -> void:
 	var old := WorldState.from_dict(d)
 	_check(old.towns.all(func(t): return t.attachments.size() == int(Trade.PLACES[t.kind]) and t.stores.size() == Trade.WARES.size() and t.seen_day == -1)
 		and not old.carts.is_empty(), "an older save's settlements get attachments, stores and carts")
-	_check(Trade.clean_carts([{"home": 99}], 3).is_empty() and Trade.clean_attachments([{"id": "nonsense"}]).is_empty() and Trade.clean_stores({"grain": 2}).is_empty(), "broken entries are dropped")
+	_check(Trade.clean_carts(w, [{"home": 99}]).is_empty() and Trade.clean_attachments([{"id": "nonsense"}]).is_empty() and Trade.clean_stores({"grain": 2}).is_empty(), "broken entries are dropped")
 	# The windows.
 	var kept_world = Game.world
 	Game.world = w

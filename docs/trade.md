@@ -198,14 +198,16 @@ carts robbed:
 - A settlement's levels change about once every two days (eight wares together): prices move between visits, not at every look.
 - **Thrown out on the way**: people using a short ware at the full pace (half of everything ran out for good), and carts
   from the villages too (12 on the road in a medium world, too crowded beside its warbands).
-- **Not tried yet**: seasons, burnt attachments, and real warbands catching carts (the 15% is a guess).
+- **With real warbands** (32b, 3 worlds a preset, nobody fighting them): of a hundred trips 10 to 24 are attacked and 6 to 13 robbed
+  (medium 16 and 8), so the 15% above was a little dark. In a medium world 33% of the wares are Short, 24% Enough, 43% Plenty.
+- **Not tried yet**: seasons and burnt attachments.
 
 ## The parts (a draft)
 
 - **32a. The attachments and the levels** (done 2026-12-22, save version 58): chosen from the map, drawn in code beside their settlements, their tooltips;
   the stores and the four levels; `Supplies.price` and what is on sale from them; the market says each ware's level and
   why. The carts still work out of sight. A new save version.
-- **32b. The carts on the map**: they travel, trade and are robbed; the caravan contract's caravan is one of them.
+- **32b. The carts on the map** (done 2026-12-22, save version 59; what was built is in the README, *The merchants' carts*): they travel, trade and are robbed; the caravan contract's caravan is one of them.
 - **32c. Trouble**: attachments burnt and held, the news, the two new contracts.
 - **32d. Gear by the wares**, and the 32 gifts of the peoples' own attachments.
 - **32e. Seasons and balance**: what is made by season, carts by season, `tools/march_sim.tscn` through a year against today's
